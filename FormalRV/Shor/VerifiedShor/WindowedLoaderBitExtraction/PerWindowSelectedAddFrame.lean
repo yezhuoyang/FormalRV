@@ -1,5 +1,13 @@
-/- WindowedLoaderBitExtraction — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.StateBuilderReconstruction
+
+/-!
+# Frame helper for the window-2 selected-add gate
+
+This module proves `toyWindow2SelectedAddGate_commute_update_inactive`: the composed window-size-2
+selected-add gate commutes with an update at any position above the SQIR/Cuccaro layout that is not
+the window bits or the equality flag. It is the frame step used to run one window's gate on a
+multi-window input.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

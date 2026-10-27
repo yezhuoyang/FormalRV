@@ -1,5 +1,17 @@
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.OFPostStepValues
 
+/-!
+# Mathlib's continued-fraction numerators and denominators for `o/2^m` and `o/m`
+
+This module computes the first numerators and denominators of `GenContFract.of` for `o/2^m`
+(`mathlib_dens_one_div`, `mathlib_dens_one_nondiv`, `mathlib_dens_two_div`,
+`mathlib_dens_div_general`) and for a general `o/m` (`mathlib_nums_zero_eq`, `mathlib_dens_zero_eq`,
+`mathlib_dens_one_eq_nondiv`, `mathlib_nums_one_eq_nondiv`). `stream_succ_euclidean` shows that
+Mathlib's stream shifts like one Euclidean step, from `o/m` to `m/(o % m)`. The integer-valued
+denominator `mathlib_dens_int_gen` for arbitrary `(o, m)` comes with its spec, base case,
+non-negativity and Fibonacci lower bound (`mathlib_dens_int_gen_fib_ge`).
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **Mathlib's `dens 1` for `o/2^m`, divisible case**: when `o % 2^m = 0`,

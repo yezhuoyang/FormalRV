@@ -1,6 +1,15 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
+/-!
+# Public Shor setting and circuit-sizing predicates
+
+This module defines the public, stable names of the verified Shor setup: `ShorSetting`, an alias for
+`BasicSettingRelaxed` (the Shor setting without an upper bound on the data register), and
+`CircuitSizing`, an alias for `VerifiedCircuitSizing` (the data register has at least one bit, holds
+`N` and is wide enough for `2*N`).
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic

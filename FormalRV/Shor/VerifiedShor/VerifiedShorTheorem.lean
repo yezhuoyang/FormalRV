@@ -5,6 +5,17 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
+/-!
+# The verified SQIR Shor theorem
+
+This module proves the final verified Shor theorem `Shor_correct_with_sqir_verified_modmult_usable`:
+under `BasicSettingRelaxed` and `VerifiedCircuitSizing`, with `a · ainv ≡ 1 (mod N)`, Shor's
+algorithm with the verified SQIR multiplier family `f_modmult_circuit_verified_bits` succeeds with
+probability at least `κ/(log₂ N)⁴`, with no residual sizing hypothesis.
+`Shor_correct_with_sqir_verified_modmult_canonical_bits` is the corollary at
+`bits = Nat.log2 (2*N) + 1`, and `Shor_correct_verified_no_modmult_axioms` is the headline alias.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

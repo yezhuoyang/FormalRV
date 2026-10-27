@@ -4,6 +4,19 @@ import FormalRV.QFT.IQFTDefinitions
 import FormalRV.QFT.IQFTCircuitCorrectness
 import FormalRV.Arithmetic.Correctness  -- for `FormalRV.SQIRPort.f_to_vec_congr` (moved here)
 
+/-!
+# Inverse-QFT correctness at arbitrary width
+
+This module proves that the inverse-QFT layer evaluates to the ideal matrix at every width,
+`uc_eval_real_QFTinv_layer_eq_IQFT_matrix`, by reducing it to column equality
+(`layer_matrix_correctness_iff_countdownColumn`) and proving each column equal to an `IQFT_matrix`
+column (`countdownColumn_eq_IQFT_column`) through the successor entry decomposition
+`countdownColumn_succ_entry_eq_IQFT_entry`. It proves that the layer is well typed
+(`wellTyped_real_QFTinv_layer`), that the `SQIRPort` circuit pieces and their lifts equal the
+framework ones (`real_QFTinv_layer_bridge`, `real_QFTinv_layer_map_id_bridge`), and the framework
+wrappers `uc_eval_QFTinv_eq_IQFT_matrix` and `wellTyped_QFTinv`.
+-/
+
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
 open FormalRV.Framework.BaseUCom

@@ -1,5 +1,15 @@
-/- WindowedSwapLoaderWithDataClear — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear.LoaderAdapterBitExtraction
+
+/-!
+# Windowed loaded-state encoding and the SWAP-based loader
+
+This module defines `windowed2LoadedInput`, the state a loader produces by installing window `n`'s
+bits `x.testBit (2n)` and `x.testBit (2n+1)` at `b0Idx n` and `b1Idx n`, and proves its readbacks
+(`windowed2LoadedInput_read_b0`, `windowed2LoadedInput_read_b1`) and data-position preservation
+(`windowed2LoadedInput_at_disjoint`). It defines the SWAP-based loader gate
+`windowedSwapLoadAdapter`, recursive on the number of windows, and proves that it preserves
+positions disjoint from all sources and targets (`windowedSwapLoadAdapter_preserves_disjoint`).
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

@@ -1,6 +1,19 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ControlledModAddLayer
 
+/-!
+# Controlled modular-addition layout and contract
+
+This module defines the register layout `ControlledModAddLayout` and the contract
+`ControlledModAddImpl`, the first reusable interface below `VerifiedModMulFamily`: a controlled
+modular adder given as a `Gate` together with its six-conjunct cleanliness bundle stated through the
+layout. It gives the SQIR/Cuccaro layout and implementation (`sqirCuccaroLayout`,
+`sqirCuccaroImpl`), projection aliases for each conjunct (`clean_wellTyped`, `clean_targetDecode`,
+`clean_readZero`, `clean_topCarryFalse`, `clean_flagFalse`, `clean_controlPreserved`), and the
+target-decode smoke theorems `ControlledModAddImpl.targetDecode_eq_of_clean` and
+`sqirCuccaroImpl_targetDecode_eq`.
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 namespace ControlledModAdd
 open FormalRV.SQIRPort

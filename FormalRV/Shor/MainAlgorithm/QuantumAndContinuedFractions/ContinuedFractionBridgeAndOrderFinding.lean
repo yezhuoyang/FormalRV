@@ -1,5 +1,17 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ContinuedFractionInvariants
 
+/-!
+# First continued-fraction bridge steps and the order-finding post-processor
+
+This module bridges the ported `ContinuedFraction` to Mathlib's `GenContFract` at the first steps:
+the base cases `ContinuedFraction_zero`, `cf_bridge_nums_zero`, `cf_bridge_dens_zero` and
+`cf_bridge_full_zero`, the step `cf_of_div_succ_step`, and the step-1 bridges `cf_bridge_dens_one`
+and `cf_bridge_nums_one`. It then defines the post-processor of SQIR's `Shor.v`: `OF_post_step` (the
+denominator of a convergent of `o/2^m`), `OF_post'` (walk the convergents and return the first
+denominator that verifies as the order, or 0), `OF_post` (`2m + 2` iterations), and the real 0/1
+indicator `r_found`.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **Base case for slice 2 bridge** (Phase 3, r_found_1 prep, added

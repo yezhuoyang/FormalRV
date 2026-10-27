@@ -1,5 +1,18 @@
-/- IQFTCircuitCorrectness — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QFT.IQFTCircuitCorrectness.OneAndTwoQubitCorrectness
+
+/-!
+# Two-qubit inverse-QFT correctness by basis columns
+
+This module, part 2 of `IQFTCircuitCorrectness`, computes the action of `real_QFTinv2_candidate` on
+each two-qubit basis vector (`real_QFTinv2_candidate_on_basis_zero` to
+`real_QFTinv2_candidate_on_basis_three`) and assembles the matrix equality
+`uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix`, hence `uc_eval_real_QFTinv_eq_IQFT_matrix_two`. It
+derives the two-qubit action on a Fourier state (`real_QFTinv_two_on_fourier_state`) and, given
+matrix correctness, on Fourier-weighted Kronecker states
+(`real_QFTinv_on_fourier_weighted_kron_state_from_matrix_correct`). It also collects index-split and
+phase lemmas for the arbitrary-width proof (`IQFT_matrix_apply`, `IQFT_index_split`,
+`iqft_index_reconstruct`, `inv_sqrt_pow_two_succ_factor`).
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

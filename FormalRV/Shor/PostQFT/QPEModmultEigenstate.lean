@@ -1,20 +1,18 @@
-/-
-  FormalRV.Shor.PostQFT.QPEModmultEigenstate
-  ──────────────────────────────────────────
-  The MODULAR-EXPONENTIATION instantiation of the black-box QPE correctness:
-  the controlled modular-multiplier family is a QPE oracle whose combined
-  eigenstate carries the LSB-first eigenvalue `exp(2πi · 2^i · k/r)`, so QPE
-  recovers the phase `k/r`.
-
-  Relocated here (2026-06-10) out of `QFT/IQFTRecursiveArbitrary.lean`: these
-  are Shor-specific (they reference `ModMulImpl`, `modmult_eigenstate_combined`,
-  `a^j % N`), so they belong in Shor, NOT in the QFT or QPE folders.  They build
-  on the QPE-generic headline `QPE_var_lsb_on_eigenstate_from_real_QFTinv`
-  (now in `QPE/QPECorrectness.lean`) by discharging its eigenvalue hypothesis
-  via `modmult_eigenstate_combined_eigen_lsb`.
--/
 import FormalRV.QPE.QPECorrectness
 import FormalRV.Shor.OrderFinding.FourierEigenstate
+
+/-!
+# QPE on the modular-multiplier eigenstates
+
+This module instantiates black-box QPE correctness for modular exponentiation: the controlled
+modular-multiplier family is a QPE oracle whose combined eigenstate carries the LSB-first eigenvalue
+`exp(2πi · 2^i · k/r)`, so QPE recovers the phase `k/r`. It writes the combined eigenstate as an
+orbit sum (`modmult_eigenstate_combined_as_sum`, `modmult_combined_action_as_orbit_sum`), proves the
+eigenvalue equation `modmult_eigenstate_combined_eigen_lsb`, and discharges the eigenvalue
+hypothesis of `QPE_var_lsb_on_eigenstate_from_real_QFTinv` in `QPE_var_lsb_on_modmult_eigenstate`.
+`orbit_decomposition_combined_matrix` is the matrix-level orbit decomposition used toward
+`Shor_final_state_lsb_eq_shor_orbit_state`.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

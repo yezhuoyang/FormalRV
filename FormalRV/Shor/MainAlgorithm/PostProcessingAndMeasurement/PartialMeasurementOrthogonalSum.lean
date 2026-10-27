@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.PartialMeasurementBasis
 
+/-!
+# Partial measurement of an orthogonal superposition
+
+This module proves the partial-measurement formula for a superposition `∑ⱼ |basisⱼ⟩ ⊗ βⱼ` with
+orthonormal `βⱼ` (`prob_partial_meas_basis_sum_kron_orth`), the Born-rule homogeneity
+`prob_partial_meas_smul_right`, and `normSq_one_div_sqrt` (`‖1/√r‖² = 1/r`).
+`prob_partial_meas_qpe_orth_sum` combines them for the QPE output: measuring the `(1/√r)`-weighted
+sum of `qpe_phase_state m (j/r) ⊗ βⱼ` gives `1/r` times the sum of the single-phase probabilities.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **Orthogonal-superposition partial-measurement formula**: for an

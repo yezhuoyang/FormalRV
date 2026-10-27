@@ -19,6 +19,14 @@ import FormalRV.QPE.QPEAmplitude
 import FormalRV.Shor.OrderFinding.Eigenstate
 import FormalRV.Shor.OrderFinding.TotientLowerBound
 
+/-!
+# Quantum primitives of the SQIR Shor port
+
+This module defines the circuit and state primitives that the SQIR Shor port uses: `BaseUCom`,
+`uc_well_typed`, `QState`, `basis_vector`, the unitary action `uc_eval`, the partial-measurement
+probability `prob_partial_meas`, the qubit relabelling `map_qubits`, and the variable-multiplier
+phase estimations `QPE_var` and `QPE_var_lsb` (with the reverse index `revIndex`).
+-/
 
 namespace FormalRV.SQIRPort
 

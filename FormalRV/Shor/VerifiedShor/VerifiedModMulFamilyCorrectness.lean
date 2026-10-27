@@ -2,6 +2,17 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ShorSuccessProbabilityTheorems
 import FormalRV.Shor.VerifiedShor.VerifiedShorTheorem
 
+/-!
+# Verified Shor success theorems and the `VerifiedModMulFamily` interface
+
+This module states the verified Shor success bound `probability_of_success ≥ κ/(log₂ N)⁴` for the
+verified SQIR multiplier family `f_modmult_circuit_verified_bits`: at the canonical width
+`canonicalBits N` (`correct`), at a data-register width the user picks (`correct_general`), and for
+a user-supplied family (`correct_parametric`). It defines `VerifiedModMulFamily a N bits anc`, the
+interface a verified modular multiplier implements (a family with `ModMulImpl` and well-typedness),
+so that another multiplier plugs into the Shor theorem without new proofs.
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic

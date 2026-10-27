@@ -1,92 +1,3 @@
-/-
-  FormalRV.Shor.ProgramAdapters.CircBaseComFF
-  ═══════════════════════════════════════════
-  **A FEED-FORWARD-FAITHFUL LOWERING — and the record-band question that outlives it.**
-
-  ## 2026-08-18 — THE DEFECT THIS FILE WAS BUILT AROUND HAS BEEN FIXED AT THE SOURCE
-
-  This header used to open with a section called "The defect", quoting `Circ.toBaseCom` as
-
-      | .measure q _, env, off => some (Com.meas (off + q.eval env aenv) Com.cskip Com.cskip)
-      | .cif c b,     env, off => … some (Com.meas (off + c.eval env aenv) b' Com.cskip)
-
-  and arguing that the `_` — the CLASSICAL SLOT — was **discarded**, so the outcome survived only on
-  the quantum wire and a `cif` sitting at a different `embed` offset than its `mz` branched on a
-  DIFFERENT wire than the one measured.  Its last paragraph said *"Editing `Circ.toBaseCom` is not
-  available: it is frozen-layer code …"*.
-
-  **That is now history.  `Circ.toBaseCom` WAS edited, and it honours the record index**
-  (`Shor/Program/GateLangLower.lean:97-99` and `:102-105`):
-
-      | .measure q c, env, off =>
-          some (Com.meas (off + q.eval env aenv)
-                  (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip)
-      | .cif c b,     env, off => … some (Com.meas (c.eval env aenv) b' Com.cskip)
-
-  The canonical rail now RECORDS onto index `c` and BRANCHES on index `c`, and neither index is
-  shifted by `off` — which is precisely this file's discipline at `recBase = 0`.
-
-  ⇒ **§3 has been restated.**  It used to prove the defect (`toBaseCom_composite_reads_the_wrong_wire`,
-  `defect_is_inhabited`, `toBaseCom_composite_is_fine_at_zero_base`).  Those three statements are now
-  FALSE of the current `Circ.toBaseCom` — its `.cif` no longer emits `off + c` — so they have been
-  REPLACED, in place and named here so the change is not silent, by theorems saying what the canonical
-  rail does now.  Nothing was weakened: the new §3 has FEWER hypotheses than the old one (the fix holds
-  at every base, where the defect needed `0 < base`).
-
-  ## WHERE THE TWO RAILS STAND — read this before assuming they are interchangeable
-
-  **CONVERGED — the two CLASSICAL arms.**  `toBaseComFF … recBase` and `Circ.toBaseCom` emit the same
-  shape; the sole difference is the record BASE: `recBase + c` here, bare `c` there.  Setting
-  `recBase = 0` makes them agree up to `Nat.zero_add`.
-
-  That difference is not cosmetic, and it is the reason this file still has content.  `recBase = 0`
-  lays the record band ON TOP OF the qubit index space — and `recBandDisjoint_fails_at_zero`
-  (§FF-H.2) proves `RecBandDisjoint dim 0` is UNSATISFIABLE for `Circ.measure q q`.  So the canonical
-  rail is the FF rail with the record band's disjointness obligation pushed onto the caller, exactly
-  as `GateLangLower.lean`'s own arm comment says ("RECORDS START AT |0>… A SLOT IS WRITTEN AT MOST
-  ONCE… a precondition on the INPUT STATE, not something this arm can enforce").
-
-  **STILL DIVERGENT — the general `.ctrl` arm.**  `Circ.toBaseCom` was rewired (2026-08-13) to lower
-  the BODY and compile the control with `Com.control?` (`GateLangLower.lean:177-180`); §1 below still
-  carries the RETIRED route (`Circ.toGate?` + `Gate.ctrlBy`), which refuses every body outside
-  {I,X,CX}.  `rails_diverge_at_general_ctrl` (§3) exhibits a body where the two visibly part: FF
-  returns `none` where the canonical rail hands the leaf to `Com.control?`.
-  ⇒ The old line "`toBaseComFF` is `toBaseCom` with two arms changed" is withdrawn: as of today the
-  classical arms differ only by `recBase`, and the arm that actually differs is `.ctrl`.
-
-  ## What this lowering is
-
-  `toBaseComFF`'s two classical arms:
-
-  * `.measure q c` COPIES the outcome onto a RECORD WIRE `recBase + c`, using the pattern
-    `Com.meas j (embedU (X r)) cskip` that `DensityStepChannels.record_wire_copies_the_outcome`
-    (`:347`) already proves copies an outcome;
-  * `.cif c b` branches on that record wire `recBase + c`.
-
-  The record index `recBase + c` does **not** mention `off`, so `Circ.embed` cannot shift it — which is
-  precisely `runAt`'s slot discipline, now expressed on a rail that also sees `H` and superposition.
-  `Circ.toBaseCom` now does the same thing at `recBase = 0`; what `recBase` buys on top of that is a
-  record band that can be placed DISJOINT from the qubits (§FF-H.2).
-
-  ## WHAT IS AND IS NOT PROVED HERE — read before quoting anything below
-
-  PROVED: the two arm equations (by `rfl`, so they anchor the definition); the CONVERGENCE of the two
-  rails' classical arms on the composite shape, as an equation with no side hypotheses; a DIVERGENCE
-  witness at the general `.ctrl` arm; and an offset-INDEPENDENCE equation for the record wire.
-
-  NOT PROVED, and deliberately not claimed:
-  * **No totality theorem.**  There is no `lowerReadyFF_sound` yet.  `toBaseCom`'s costs four helper
-    lemmas about `foldl`/`foldr` over `Option` (`CircBaseComBridge.lean:445-470`); the FF analogues
-    are not written, so nothing here says the FF image of the whole G25 program EXISTS.
-  * **No channel equation.**  Nothing here computes `c_eval` of an FF image.
-  * **No wire conditions.**  Faithfulness of the record band needs `recBase` disjoint from the
-    computational band and the record wires starting in `|0⟩`.  Those are REAL hypotheses that a
-    consumer must supply; this module does not discharge them and states no theorem that needs them.
-  * ⇒ **This module does not yet make any existing density theorem transport.**  It establishes the
-    obstruction and the shape of the repair.
-
-  Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
--/
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 -- §FF-H needs the density semantics (`DensityMat`, `c_eval`); `BaseComFold` is the same route
@@ -99,6 +10,42 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge
 -- §FF-H.6's coherent version reuses `CircPairRail.cif_pair_channel` + `embedU_X_pair`, both raw-`Com`.
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Feed-forward-faithful lowering of `Circ` with a record band
+
+This module defines `toBaseComFF`, a lowering of `Circ` to `BaseCom` in which `.measure q c` copies
+the outcome onto the record wire `recBase + c` and `.cif c b` branches on that wire
+(`toBaseComFF_measure`, `toBaseComFF_cif`); the record index does not mention the `embed` offset, so
+placement cannot shift it. Its classical arms agree with `Circ.toBaseCom` at `recBase = 0`
+(`toBaseCom_composite_records_and_reads_one_slot`, `toBaseCom_composite_record_is_base_free`), the
+general `.ctrl` arm still diverges (`rails_diverge_at_general_ctrl`), and a positive `recBase` lets
+the record band sit disjoint from the qubits, which `recBandDisjoint_fails_at_zero` shows is
+impossible at `0`. It proves the FF image exists through sequencing and the three loop forms, with
+`lowerReady` sound for it (`lowerReady_soundFF`), gives a wire auditor of the old offset discipline
+(`measWires`, `cifGuardWires`, `orphanGuards`) and a test for compute-bodied conditionals
+(`hasComputeBodiedCif`). It then sets up a feed-forward Hoare triple `HTripleFF` and its
+record-indexed form `HTripleRec` with sequencing and consequence rules, the record-band side
+conditions `RecBandDisjoint` and `RecBandClear`, and shows that a recording measurement grows the
+record and that `Circ.mz` records and resets (`ff_measure_grows_the_record`,
+`ff_mz_records_and_resets`).
+
+## The two rails
+
+The classical arms of `toBaseComFF … recBase` and `Circ.toBaseCom` have the same shape and differ only
+in the record base: `recBase + c` here, bare `c` there. At `recBase = 0` the record band lies on top
+of the qubit index space, so the canonical rail is this rail with the record band's disjointness
+obligation pushed onto the caller. The general `.ctrl` arm still differs: §1 keeps the route through
+`Circ.toGate?` and `Gate.ctrlBy`, which refuses every body outside `{I, X, CX}`, while
+`Circ.toBaseCom` lowers the body and hands it to `Com.control?`.
+
+## Side conditions
+
+A faithful record band needs `recBase` disjoint from the computational band and the record wires
+starting in `|0⟩` (`RecBandDisjoint`, `RecBandClear`). These are real hypotheses that a consumer must
+supply: this module states them, and `ff_measure_grows_the_record` takes the content of
+`RecBandClear` at its wire as a hypothesis, but nothing here discharges them.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComFF
 

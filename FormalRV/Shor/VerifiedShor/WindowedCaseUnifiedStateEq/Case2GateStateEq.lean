@@ -1,6 +1,16 @@
-/- WindowedCaseUnifiedStateEq — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper
+
+/-!
+# Workspace facts and full state equality of the toy window-2 case-2 gate
+
+This module proves that the case-2 selected-add gate forces the Cuccaro internal flag at position 1
+to `false` (`toyWindow2Case2Gate_internalFlagFalse`), restores the carry-in at position 2
+(`toyWindow2Case2Gate_carryInRestored`), and gives its output at the target and read positions
+(`toyWindow2Case2Gate_targetBit`, `toyWindow2Case2Gate_readBit`). With the per-position helpers of
+`Case2StateEquality` it assembles `toyWindow2Case2Gate_state_eq`, the full state equality of the
+gate.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

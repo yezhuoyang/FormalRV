@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.ConvergentBoundsAndOrder
 
+/-!
+# Mathlib-side post-processing step `mathlib_OF_post_step`
+
+This module defines `mathlib_OF_post_step`, the integer denominator of Mathlib's `GenContFract.of`
+convergent at a step, and its Nat-valued version `mathlib_OF_post_step_nat`, as the target the
+ported `OF_post_step` is bridged to. It proves their spec and non-negativity, monotonicity in the
+step (`mathlib_OF_post_step_mono`, `mathlib_OF_post_step_nat_mono_le`), the Fibonacci lower bound
+(`mathlib_OF_post_step_fib_ge`, `mathlib_OF_post_step_nat_fib_ge`), and positivity at non-terminated
+steps (`mathlib_OF_post_step_nat_pos`).
+-/
 
 namespace FormalRV.SQIRPort
 

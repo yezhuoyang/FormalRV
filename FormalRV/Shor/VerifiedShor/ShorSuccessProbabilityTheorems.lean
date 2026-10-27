@@ -1,6 +1,18 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ModularMultiplicationGates
 
+/-!
+# The verified modular-multiplication gate and its QPE family
+
+This module gives the public interface of the verified modular multiplier in namespace `ModMul`: the
+ancilla width `ancillaWidth`, the total dimension `totalDim`, and the gate `gateMCP` in the
+`encodeDataZeroAnc` layout, with its action on encoded inputs (`gateMCP_apply_encode`) and
+well-typedness (`gateMCP_wellTyped`). `satisfiesMultiplyCircuitProperty` shows the compiled gate
+satisfies `MultiplyCircuitProperty`, and the per-QPE-iteration family `circuitFamily` satisfies
+`ModMulImpl` (`circuitFamily_modMulImpl`), per iterate (`circuitFamily_perIterate`), and is
+well-typed (`circuitFamily_wellTyped`).
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 namespace ModMul
 open FormalRV.SQIRPort

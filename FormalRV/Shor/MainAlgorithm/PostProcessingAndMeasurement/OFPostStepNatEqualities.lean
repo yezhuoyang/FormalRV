@@ -20,7 +20,17 @@ import FormalRV.Shor.OrderFinding.Eigenstate
 import FormalRV.Shor.OrderFinding.TotientLowerBound
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge
 
+/-!
+# Equalities between `mathlib_OF_post_step_nat` and `OF_post_step`
 
+This module equates the Mathlib-based post-processing denominator with the ported one at particular
+steps: at a step `n` before termination (`mathlib_OF_post_step_nat_eq_OF_post_step_at_n`), at step 1
+(`mathlib_OF_post_step_nat_eq_OF_post_step_one`), and at step 0, where both are `1`
+(`mathlib_OF_post_step_zero`, `mathlib_OF_post_step_nat_eq_OF_post_step_zero`). It also proves two
+arithmetic lemmas of the exact-rational case `s_closest m k r · r = k · 2^m` with `gcd(k, r) = 1`:
+`r ∣ 2^m` (`r_dvd_two_pow_of_exact`) and `gcd (s_closest m k r) (2^m) = 2^m / r`
+(`gcd_s_closest_two_pow_eq`).
+-/
 
 namespace FormalRV.SQIRPort
 

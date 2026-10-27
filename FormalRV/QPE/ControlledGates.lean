@@ -1,54 +1,32 @@
-/-
-  FormalRV.SQIRPort.ControlledGates
-
-  Smallest-vertical-slice toward replacing the `control` stub in
-  `Framework/UnitaryOps.lean:972`.
-
-  Background:
-  - `BaseUnitary 1` has ONE constructor: `R θ φ λ` (general single-qubit
-    rotation). Gates like `X`, `H`, `T` are defined as specific R instances
-    (`U_X := R π 0 π`, `U_H := R (π/2) 0 π`, `U_T := R 0 0 (π/4)`, etc.).
-  - `BaseUnitary 2` has ONE constructor: `CNOT`.
-  - There is NO `BaseUnitary 3` constructor — `CCX` is a derived 16-gate
-    circuit (H, T, T†, CNOT). `UCom.app3` therefore has no real instances
-    in `BaseUCom` and the `control q (UCom.app3 _ _ _ _) = SKIP` clause is
-    vacuous.
-  - The actual blocker is `control q (UCom.app1 _ _) = SKIP`, which strips
-    every single-qubit gate from any controlled circuit. Because
-    `BaseUnitary 1` is entirely `R θ φ λ`, the correct replacement must
-    handle the full general rotation (no easy partial fix on `X` only at
-    the BaseUnitary level).
-
-  Modular-multiplier oracle gate-subset analysis:
-  - `f_modmult_circuit` in `SQIRPort/Shor.lean` is itself an `axiom`
-    (no concrete construction). The review chain uses an abstract
-    `u : Nat → BaseUCom (n + anc)` constrained by `ModMulImpl u`.
-  - A canonical RCIR implementation would use only `{X, CNOT, CCX}`,
-    where `CCX` decomposes to `{H, T, T†, CNOT}`. So even the "X-only"
-    intuition pulls in `H` and `T` via CCX.
-  - For `QPE_MMI_correct`'s proof, the oracle is universally quantified
-    over `BaseUCom`, so the fix must handle arbitrary `R θ φ λ`.
-
-  This file's deliverable (Step 4 of the user's plan): introduce
-  `controlled_X` as the simplest concrete case — it equals `CNOT` —
-  and prove its matrix-level correctness via the framework's existing
-  `pad_ctrl σx` definition. This is the BASE CASE for the future
-  full controlled-R port; it does not yet fix `control` globally.
-
-  The next theorems needed (sketched at the bottom of the file as
-  future work) are:
-  - `controlled_H_correct`: controlled-H = H-conjugated controlled-Z.
-  - `controlled_Rz_correct`: controlled-Rz(λ) via Rz(λ/2); CNOT; Rz(-λ/2); CNOT.
-  - `controlled_R_correct`: the full general-rotation decomposition.
-  Each adds a piece of the future `control` rewrite without touching
-  the global stub.
--/
-
 import FormalRV.Core.QuantumGate
 import FormalRV.Core.UnitarySem
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.PadAction
 import FormalRV.QPE.QPE
+
+/-!
+# Controlled gates and the semantics of the control compiler
+
+This module proves the matrix semantics of controlled `BaseUCom` gates: `controlled_X` (which is
+`CNOT`) and the five-gate `controlled_Rz` equal `pad_ctrl` of their target matrices
+(`uc_eval_controlled_X_eq_pad_ctrl`, `uc_eval_controlled_Rz_eq_pad_ctrl`), and so does the
+controlled general rotation, through the identity `rotation_eq_exp_smul_ABXBXC`
+(`uc_eval_controlled_R_eq_pad_ctrl`, `uc_eval_control_app1_R_eq_pad_ctrl`), with CCX as a controlled
+CNOT (`uc_eval_CCX_eq_controlled_CNOT`). Its main theorem `uc_eval_control_eq_proj_decomp` gives
+`uc_eval (control q c) = pad_u dim q proj0 + pad_u dim q proj1 * uc_eval c` for every well-typed
+circuit `c` in which `q` is fresh. From it the module derives phase kickback on eigenstates and the
+controlled-powers cascade on a common eigenstate
+(`uc_eval_controlled_powers_on_common_eigenstate_recursive`, stated with `phase_projector_product`).
+
+## Gate set
+
+`BaseUnitary 1` has the single constructor `R θ φ λ`, of which `U_X = R π 0 π`,
+`U_H = R (π/2) 0 π` and `U_T = R 0 0 (π/4)` are instances, and `BaseUnitary 2` has the single
+constructor `CNOT`. There is no three-qubit primitive: `CCX` is a derived circuit, so the `app3`
+clause of `control` never applies to a `BaseUCom`. A controlled single-qubit gate must therefore
+handle the general rotation, which is why the file proves the controlled `R` and not only the
+controlled `X`.
+-/
 
 namespace FormalRV.SQIRPort
 

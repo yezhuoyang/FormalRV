@@ -1,5 +1,14 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.KhinchinConvergentRecovery
 
+/-!
+# Integer-valued, coprime numerators and denominators of `GenContFract.of`
+
+This module proves that the numerators and denominators of Mathlib's `GenContFract.of v` are
+integer-valued (`dens_int_valued_pair`, `dens_int_valued`, `nums_int_valued_pair`,
+`nums_int_valued`), the determinant identity `of_v_determinant`, and from it that the integer
+numerator and denominator at each step are coprime (`of_v_nums_dens_coprime`).
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **Denominators of `GenContFract.of v` are integer-valued** (paired

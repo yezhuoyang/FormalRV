@@ -1,5 +1,15 @@
-/- ToyWindow2Case3StateEquality — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.WindowBitPreservation
+
+/-!
+# Cuccaro workspace and bit extraction for the toy window-2 case-3 gate
+
+This module proves that the case-3 selected-add gate restores the Cuccaro workspace (the internal
+dirty flag, `toyWindow2Case3Gate_internalFlagFalse`; the carry-in at position 2,
+`toyWindow2Case3Gate_carryInRestored`; and the top carry, `toyWindow2Case3Gate_topCarryFalse`),
+leaves the read register at `0` (`toyWindow2Case3Gate_readVal`), and gives its output bits at the
+target and read positions `2 + 2*i + 1` and `2 + 2*i + 2` (`toyWindow2Case3Gate_targetBit`,
+`toyWindow2Case3Gate_readBit`).
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

@@ -1,5 +1,16 @@
-/- PhaseKickback — Part5 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QPE.PhaseKickback.UniformSuperpositionEigenstate
+
+/-!
+# The pre-QFT QPE state in explicit Fourier form
+
+This module, part 5 of `PhaseKickback`, converts `phase_projector_product` into an explicit
+phase-weighted sum over basis control states, using the control bit `controlBit` (MSB-first,
+`controlBit_eq_digit`) and the phase prefix `phase_prefix` (`phase_projector_product_on_kron_basis`,
+`phase_projector_product_on_uniform_control_sum`). With the QPE eigenvalues `qpeEigenvalue` the
+prefix becomes `exp(2πi·x·θ)` (`phase_prefix_qpe_eq_exp_val`), giving
+`QPE_pre_QFT_on_eigenstate_fourier_form`: Hadamards and the shifted controlled powers map
+`|0^m⟩ ⊗ ψ` to `(1/√2^m) · ∑_x exp(2πi·x·θ) · |x⟩ ⊗ ψ`.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

@@ -1,5 +1,14 @@
-/- ToyWindow2CaseNoOpHelper — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper.Case3StateEqAndCase1Companion
+
+/-!
+# Per-position helpers for the toy window-2 case-1 gate
+
+This module proves per-position facts of the case-1 (`v = 1`) selected-add gate at window size 2: it
+preserves `true` at the window-0 bit `b0Idx` and `false` at the window-1 bit `b1Idx`
+(`toyWindow2Case1Gate_preserves_b0Idx`, `toyWindow2Case1Gate_preserves_b1Idx`), and gives its output
+at the target and read positions `2 + 2*i + 1` and `2 + 2*i + 2` (`toyWindow2Case1Gate_targetBit`,
+`toyWindow2Case1Gate_readBit`).
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

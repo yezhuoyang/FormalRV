@@ -1,5 +1,17 @@
 import FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.OFPostStepNatEqualities
 
+/-!
+# Euclidean-iteration bounds and gcd lemmas for the continued-fraction post-processing
+
+This module proves facts about the ported Euclidean iteration `euclidean_iter` and the
+continued-fraction state `cf_aux_full`. `cf_aux_full_q_inv` is the denominator invariant
+`q_curr' · o' + q_prev' · m' = q_curr · o + q_prev · m` along the iteration, and
+`cf_aux_full_q_bound` the bound on the current denominator it implies. `eucl_iter_fib_bound` is
+Lamé's theorem for the iteration, giving the depth bound `eucl_iter_le_two_m_plus_one`
+(`j ≤ 2m + 1`); `eucl_iter_gcd_preserved` shows the gcd is preserved, and
+`euclidean_iter_succ_first_eq_prev_second` peels a step from the right.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **cf_aux_full denominator invariant** (added 2026-05-24, exact-rational

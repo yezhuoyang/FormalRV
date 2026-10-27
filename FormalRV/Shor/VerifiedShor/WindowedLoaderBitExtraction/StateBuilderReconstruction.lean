@@ -1,5 +1,20 @@
-/- WindowedLoaderBitExtraction — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.ParametricSelectedAddFrame
+
+/-!
+# Data preservation by the shifted selected add and the control-false modular add
+
+This module proves that the `q_start`-parametric selected-add gate preserves the data register at
+positions disjoint from the window and outside it
+(`toyWindow2SelectedAddGate_qstart_preserves_data_at_disjoint`,
+`toyWindow2SelectedAddGate_qstart_preserves_data_outside_window`), and that the `q_start` controlled
+modular add preserves the state at positions outside its layout, including the data and the region
+above the flag of the Architecture D input (`sqir_modAdd_qstart_preserves_at_outside`,
+`sqir_modAdd_qstart_preserves_data_on_gidneyComputeInput`,
+`sqir_modAdd_qstart_preserves_above_flag_on_gidneyComputeInput`). For a control reading `false` it
+gives the target decode, workspace and clean bundle of the controlled modular add at the
+Architecture D positions (`sqir_style_controlledModAddConst_candidate_clean_control_false_gidney`),
+with the second ancilla `gidneyFlagPos'`.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

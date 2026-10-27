@@ -1,10 +1,19 @@
-/- WindowedShorConnection — Â§1-3 multiplier interface obligation + reduction + headline connection.
-   Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.VerifiedShor
 import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 import FormalRV.Arithmetic.ModExp
+
+/-!
+# Multiplier interface `EncodeRoundTripModMul` and its connection to the Shor bound
+
+This module defines `EncodeRoundTripModMul N bits anc`, the pluggable multiplier interface: a
+well-typed gate family that, for each constant `c` with an inverse modulo `N`, maps
+`encodeDataZeroAnc` of `x` to that of `(c*x) % N`. The invertibility guard is needed, since
+well-typed gates are injective on basis states while `x ↦ (c*x) % N` is not for non-invertible `c`.
+`EncodeRoundTripModMul.toVerifiedModMulFamily` turns any instance into a `VerifiedModMulFamily`, and
+`shor_correct_of_encodeRoundTrip` gives the Shor success bound `≥ κ/(log₂ N)⁴` for it.
+-/
 
 namespace FormalRV.Arithmetic.WindowedShorConnection
 

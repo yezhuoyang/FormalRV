@@ -1,40 +1,29 @@
-/-
-  FormalRV.Shor.ProgramAdapters.CircBaseComBridge
-  ──────────────────────────────────────────────
-  The `Circ` → `BaseCom` lowering, with THEOREMS.
-
-  `GateLangLower.lean` defines `Circ.comReady`, `Circ.toBaseCom` and `Circ.toBaseCom!` and contains
-  **zero theorems**; repo-wide, `SemiClassicalWeld.lean` was its only consumer.  This module is the
-  first proof-level statement about that lowering, and it exists because the lowering had a silent
-  soundness hole.
-
-  ## Why this is not in `GateLangLower.lean`
-
-  That module is in the FROZEN program layer (`check_layering` R8: the frozen layer may import only
-  itself, `Core/*` and Mathlib) and has a **4-module import closure**.  `#verify_clean` lives in
-  `FormalRV.Verifier.ProofGate`, which is neither.  Gating from outside is the same choice
-  `FormalRV/Contract/README.md` records for the obligation layer.
-
-  ## THE DEFECT THIS MODULE PINS
-
-  `Circ.toBaseCom!` is `(… ).getD Com.cskip` (`GateLangLower.lean:127`) — a lowering that FAILS
-  becomes the IDENTITY, silently.  `Circ.comReady` is the intended totality guard, but its `.ctrl`
-  arm is `b.comReady`, which for `b = .Rz _ _` falls through to `| _ => true`.  Meanwhile the
-  general `.ctrl` arm of `toBaseCom` routes the body through `toGate?`, which is `none` on `.Rz`
-  (`GateLang.lean:984`) because `Gate` is `{I,X,CX,CCX,seq}` with no Z.
-
-  Since `Circ.CZ a b = .ctrl a (.Rz b 0)`, that made **every controlled phase in the language lower
-  to `none`** while `comReady` reported `true` — so a weld written through `toBaseCom!` over any
-  program containing a `CZ` was a true theorem about `Com.cskip`.  That is the paper's own
-  `maskedPhaseFlips` (`GidneyPrograms.lean:298`) and hence `phaseupPP`.  Same class as the recorded
-  "loop4 is an identity" defect.
-
-  `§1` proves the repair.  `§2` proves, in the kernel, that `comReady` is STILL not a sound totality
-  guard for other bodies — recorded as a theorem rather than a comment, because a comment is what
-  let this survive in the first place.
--/
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Theorems about the `Circ` to `BaseCom` lowering
+
+This module proves the properties of `Circ.toBaseCom` that `GateLangLower` defines without theorems.
+Controlled and classically controlled phases lower, to the standard controlled-`Rz` decomposition
+(`cz_toBaseCom_isSome`, `cphase_toBaseCom`, `cphaseC_toBaseCom`), and so do the recording
+constructors (`mzRecord_toBaseCom`, `mzInto_toBaseCom`, `measure_toBaseCom`); sequencing and the
+three loop forms lower as explicit folds (`toBaseCom_seq`, `toBaseCom_forRange_foldl`,
+`toBaseCom_forRangeDown_foldl`, `toBaseCom_forRangeH_foldr`, `toBaseCom_cifPar_foldl`) that keep
+their `H` gates (`toBaseCom_keeps_H`). `lowerReady` is a sound totality guard (`lowerReady_sound`),
+and its call-tolerant form `lowerReadyUC` is preserved by placement, reversal, expansion and
+`instantiate` (`lowerReadyUC_instantiate`), so an instantiated program lowers
+(`instantiated_program_lowers`); `ctrl_of_loop_fails_lowerReadyUC` records where that hypothesis
+fails. `comReady_not_sound` shows in the kernel that `Circ.comReady` is not a sound guard. The module
+is outside `GateLangLower` so that `#verify_clean` can gate it.
+
+`Circ.comReady`'s `.ctrl` arm only asks that the body be `comReady`, so it accepts a measurement under a
+quantum control, which the lowering refuses; `comReady_not_sound` is that witness, and `comReady` must
+never justify a total lowering. A total wrapper such as `(c.toBaseCom aenv dim env 0).getD Com.cskip`
+would turn a failed lowering into a true theorem about the identity, so statements here are about
+`Circ.toBaseCom … = some …`. `GateLangLower` is in the frozen program layer, which by rule R8 of
+`check_layering.py` imports no proof module, and `#verify_clean` lives in `FormalRV.Verifier.ProofGate`.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 

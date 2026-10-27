@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ContinuedFractionBridgeAndOrderFinding
 
+/-!
+# Shor setting, states and success-probability statements
+
+This module ports the definitions of SQIR's `Shor.v`: the parameter predicate `BasicSetting`, the
+multiplier specifications `MultiplyCircuitProperty` and `ModMulImpl`, the states
+`Shor_initial_state` and `Shor_final_state`, and `probability_of_success`. It defines the
+success-probability constant `κ = 4·exp(−2)/π²` (`κ_pos`), the closest integer `s_closest m k r` to
+`k · 2^m / r`, and proves `Order_r_lt_N`, `s_closest_ub` and `s_closest_injective`.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-! ## §3. SQIR `Shor.v` definitions (lines 14–65). -/

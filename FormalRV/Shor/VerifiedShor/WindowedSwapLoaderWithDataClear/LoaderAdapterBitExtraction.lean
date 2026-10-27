@@ -1,5 +1,16 @@
-/- WindowedSwapLoaderWithDataClear — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear.MultiWindowFoldCorrect
+
+/-!
+# Multi-window multiply-add spec and the bit-extracting loader
+
+This module proves `toyWindowed2SelectedAddGate_state_mul_correct`, the full-state correctness of
+the multi-window selected-add gate as a multiply-add, and packages it as the contract
+`Window2MulAddSpec` with the instance `toyWindow2MulAddSpecImpl`. For the loader it defines the
+LSB-first window-bit decoders `windowed2_b0_of_x` and `windowed2_b1_of_x`, proves that the decoded
+multi-window value is `x` modulo `4^numWin` (`windowBits2_at_of_x`, `windowed2Value_of_x_mod`), and
+defines the loader gate `windowedLoadAdapter` with its frame property
+`windowedLoadAdapter_preserves_disjoint`.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

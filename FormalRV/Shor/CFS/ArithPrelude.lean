@@ -1,23 +1,3 @@
-/-
-  FormalRV.Shor.CFS.ArithPrelude — the shared NARROW Mathlib import surface for the CFS
-  residue-arithmetic files (RNS / modular arithmetic / CRT / group residues).
-
-  These files previously each did `import Mathlib` (the whole ~7500-module umbrella) and,
-  because most CFS files carry no Mathlib import of their own, the umbrella flowed
-  transitively to the whole subtree.  Narrowing an individual file broke its importers
-  (they lost transitively-provided `ZMod`/`Nat.Prime`/…).  This module is the coordinated
-  fix: ONE narrow union of the arithmetic Mathlib the residue component actually uses, so
-  every file that imports it (directly or transitively) is self-sufficient — no file relies
-  on another re-exporting the full umbrella.
-
-  Contains NO declarations; it is purely an import surface.  Named for its core (residue
-  arithmetic) but also carries the SMALL analytic surface the Ekerå success / period-finding
-  consumers need transitively (`Nat.dist`, `Real.sqrt`, the `ℂ`/exp Circle infrastructure) —
-  a shared union so the whole residue-and-success component is self-sufficient.  Closure is a
-  small fraction of the full `import Mathlib` umbrella.  Files with genuinely heavy, file-local
-  analysis (e.g. the trigamma p-series bound) still import their own extra modules on top.
--/
-
 -- Modular arithmetic + the `[MOD n]` / `[ZMOD n]` notations and ModEq lemmas.
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Int.ModEq
@@ -52,3 +32,14 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.Prime
+
+/-!
+# Shared Mathlib import surface for the CFS residue arithmetic
+
+This module contains no declarations: it imports the narrow union of Mathlib that the CFS
+residue-arithmetic files (RNS, modular arithmetic, CRT, group residues) use, so that every file
+importing it, directly or transitively, is self-sufficient without the full `Mathlib` umbrella. It
+also carries the small analytic surface that the Ekerå success and period-finding consumers need
+transitively (`Nat.dist`, `Real.sqrt`, the complex exponential and `Circle`). Files with heavier
+file-local analysis import their own extra modules on top.
+-/

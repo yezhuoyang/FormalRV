@@ -1,6 +1,16 @@
-/- WindowedShorConnection — Â§5e the target<->windows SWAP cascade (h_tw).
-   Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.SwapAtoms
+
+/-!
+# The SWAP cascade between the target register and the window registers
+
+This module defines `swapTargetWindows`, the cascade of SWAPs between the target register and the
+window registers over windows `0..numWin-1`, and proves its frame property
+(`swapTargetWindows_preserves_disjoint`) and its reads at the target sources `4k+3`, `4k+5` and the
+window positions `b0Idx k`, `b1Idx k` (`swapTargetWindows_read_t0`, `swapTargetWindows_read_t1`,
+`swapTargetWindows_read_b0`, `swapTargetWindows_read_b1`). `swapTargetWindows_apply` gives the
+cascade's action on the multi-window input, and `swapTargetWindows_h_tw` instantiates it as the SWAP
+step of the in-place multiplier at the concrete layout.
+-/
 
 namespace FormalRV.Arithmetic.WindowedShorConnection
 

@@ -1,6 +1,15 @@
-/- ToyWindow2CaseNoOpHelper — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality
+
+/-!
+# Full state equality of the toy window-2 case-3 gate, and case-1 companions
+
+This module proves `toyWindow2Case3Gate_state_eq`, the full state equality of the case-3 (`v = 3`)
+selected-add gate at window size 2, from its per-position helpers. It also proves the case-1
+companions used by the case-1 state equality: the gate leaves the Cuccaro read register at `0`
+(`toyWindow2Case1Gate_readVal`) and leaves `false` above the layout
+(`toyWindow2Case1Gate_aboveLayoutFalse`).
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

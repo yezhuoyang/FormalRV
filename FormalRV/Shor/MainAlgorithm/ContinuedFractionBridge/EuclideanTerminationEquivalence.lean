@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.CFAuxDepthMatching
 
+/-!
+# Termination of Mathlib's continued fraction against Euclidean termination
+
+This module proves that `GenContFract.of (o/m)` terminates exactly when the Euclidean iteration of
+`(o, m)` does. The base cases are `terminated_at_0_when_mod_zero` and its converse
+`mod_zero_of_terminated_at_0`, the step is the real-valued shift `cf_of_div_succ_step_R`, and the
+two directions are `eucl_terminated_of_mathlib_terminated` and
+`mathlib_terminated_of_eucl_terminated`.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **ℝ-version of `cf_of_div_succ_step`** (added 2026-05-24): the (n+1)-th

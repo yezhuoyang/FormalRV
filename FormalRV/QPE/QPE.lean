@@ -1,18 +1,20 @@
-/-
-  FormalRV.Framework.QPE — Quantum Phase Estimation circuit.
-
-  Lean translation skeleton of `SQIR/examples/QPEGeneral.v`.
-  QPE applied to a unitary U with eigenstate |ψ⟩ (eigenvalue e^(2πi·θ))
-  outputs an n-bit approximation of θ.
-
-  Status: SCAFFOLDING. The circuit is defined; the correctness theorem
-  (success probability ≥ 4/π² for n-bit precision) is sorried — it requires
-  significant analysis of the inverse QFT applied to the right input state.
--/
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.NDSem
 import FormalRV.Core.DensitySem
 import FormalRV.Core.QuantumLib
+
+/-!
+# The quantum phase estimation circuit
+
+This module defines, polymorphic in the register width and after SQIR's `QPEGeneral.v`, the
+inverse-QFT circuit pieces `controlled_Rz`, `inverse_qft_phase_ladder`, `bit_reversal_swaps` and
+`real_QFTinv_layer`, with `QFTinv n := real_QFTinv_layer n`; `controlled_powers f n`, which applies
+`f i` controlled on qubit `i`; and `QPE k n c`, Hadamards on the measurement register, the
+controlled powers, then `QFTinv k`. The forward `QFT` is a stub equal to `npar_H` (`QFT_eq_npar_H`).
+The module proves only unfolding, well-typedness and base-case lemmas (`uc_eval_QPE`,
+`uc_eval_controlled_powers_succ`, `uc_eval_QFTinv_zero_eq_one`); the matrix correctness of
+`real_QFTinv_layer` is `SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix`.
+-/
 
 namespace FormalRV.Framework
 

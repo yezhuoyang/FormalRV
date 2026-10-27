@@ -1,27 +1,3 @@
-/-
-  FormalRV.Shor.ProgramAdapters.Equiv — the AST ≡ repo-gate bridge.
-
-  Goal: show the AST gadgets act on basis states exactly like the repo's proven `Gate` objects, so
-  the existing correctness proofs (`modmult_correct`, `ModMulImpl`,
-  `Shor_correct_parametric_modmult`, …) transfer to the AST program with no re-proving.
-
-  Two notions appear here.
-
-  * SYNTACTIC (the goal, and what is now proved up to the capstone `modMulMCP_toGate`):
-    `Circ.toGate env c = g` — the AST translates to the repo's `Gate` object as a TERM. Nothing has
-    to be re-proved and no semantic bridge is needed: every existing theorem about the repo object
-    is literally a theorem about the AST program.
-
-    This works because the language has THREE loop constructors covering the three association
-    shapes the repo actually uses: `forRange` (left-assoc accumulate, `I` first — `modmult_prefix_gate`,
-    `cuccaro_prepareConstRead`, `modmult_swap_acc_mult_aux`, `reverse_register_swap_aux`),
-    `forRangeH` (head-first, `I` last — `cuccaro_maj_chain`), and `forRangeDown` (descending
-    accumulate — `cuccaro_uma_chain_reverse`, `cuccaro_maj_chain_inv`).
-
-  * SEMANTIC (`Represents env c g := ∀ f, c.applyNat env f = Gate.applyNat g f`): the weaker
-    fallback, insensitive to `Gate.seq` association. Kept for the one gadget whose library form uses
-    the other association (`majChain`; see the Status note at the end of the file).
--/
 import FormalRV.Shor.Program.Gadgets
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Correctness
@@ -30,6 +6,24 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.ModMult.ModMultDef
+
+/-!
+# The AST gadgets translate to the repository's verified `Gate` terms
+
+This module shows that the `Circ` gadgets of `shorGadgets` are the repository's proven `Gate`
+objects, so existing correctness proofs (`modmult_correct`, `ModMulImpl`,
+`Shor_correct_parametric_modmult`) transfer to the AST program without re-proving. The main notion
+is syntactic, `Circ.toGate env c = g`: with the three loop rules `toGate_forRange`,
+`toGate_forRangeH` and `toGate_forRangeDown` covering the three association shapes the repository
+uses, it proves term equality bottom-up for the constant reads, the Cuccaro chains and adder, the
+swap family, the add-constant family and comparators, the controlled modular add, and the
+multipliers, up to the capstone `modMulMCP_toGate`:
+`Circ.toGate [] (cModMulMCP bits N a ainv) = modmult_MCP_gate bits N a ainv`. The weaker semantic
+notion `Represents` (equal action on basis states) covers the library's `majChain`, which uses
+`forRange` where the repository's chain recurses head-first (`majChain_represents`).
+`decide`-checked anchors pin the hand-written concrete circuits to the gadget-library expansion at
+small sizes.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.Equiv
 

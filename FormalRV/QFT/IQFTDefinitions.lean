@@ -1,6 +1,19 @@
 import FormalRV.QPE.PhaseKickback
 import FormalRV.QPE.QPEAmplitude
 
+/-!
+# Definitions for the inverse-QFT correctness proofs
+
+This module defines the ideal inverse-QFT matrix `IQFT_matrix` and the `n`-qubit inverse-QFT circuit
+in namespace `FormalRV.SQIRPort` (`real_QFTinv_on`, `real_QFTinv2_candidate`,
+`inverse_qft_phase_ladder`, `bit_reversal_swaps`, `real_QFTinv_layer`), together with the QPE
+circuits `real_QPE` and `real_QPE_layer`. It also defines the helpers the correctness proofs work
+with: basis actions of the SWAP cascade and the phase ladder (`swapBits`, `applySwapsFrom`,
+`inverse_qft_ladder_phase`, `countdown_output`, `countdownColumn`), the dimension split
+(`embedWithExtraBit`, `cumulative_extra_phase`) and index splits (`iqftHighBit`, `iqftLowBits`). It
+contains definitions only.
+-/
+
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
 open FormalRV.Framework.BaseUCom

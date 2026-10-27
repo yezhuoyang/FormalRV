@@ -1,6 +1,23 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.MultiplierStepLayerIntro
 
+/-!
+# Multiplier-step layout and the SQIR/Cuccaro step proved through interfaces
+
+This module defines `MultiplierStepLayout`, which adds the multiplier-register positions and install
+machinery to a `ControlledModAddLayout`, and its SQIR/Cuccaro instance `sqirCuccaroLayout`. It
+exposes the layout's position, disjointness, input-encoding and install-commutation facts as public
+aliases (`sqirCuccaro_controlIdx_injective`, `sqirCuccaro_input_eq_install_with_j`,
+`sqirCuccaro_controlledModAdd_commute_install`, and per-position step facts). Through these
+interfaces it proves the multiplier step's well-typedness
+(`sqirCuccaro_step_gate_wellTyped_via_interface`), preservation of all control bits
+(`sqirCuccaro_step_preserves_all_control_bits_via_interface`), the one-step state equality
+(`sqirCuccaro_step_state_eq_real_via_interface`) and the prefix and constant-gate chains
+(`sqirCuccaro_prefix_state_eq_from_real_via_interface`,
+`sqirCuccaro_const_gate_state_eq_from_real_via_interface`), each checked against the direct SQIR
+form (`…_matches_old`, `…_real_sqir_form`).
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 namespace MultiplierStep
 open FormalRV.SQIRPort

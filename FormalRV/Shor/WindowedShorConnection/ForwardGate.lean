@@ -1,6 +1,14 @@
-/- WindowedShorConnection — Â§4 concrete windowed layout + proven forward gate.
-   Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.Obligation
+
+/-!
+# Concrete windowed layout and the forward gate
+
+This module fixes the concrete window-size-2 layout (`wnumWin`, and the window-register indices
+`wb0Idx`, `wb1Idx` placed above the data and workspace) and defines `windowedForwardGate c N bits`,
+which SWAP-loads `x` into the window registers and runs the multi-window selected add.
+`windowedForwardGate_apply` proves that for even `bits` and `x < N` it maps
+`encodeDataZeroAnc bits anc x` to `windowed2Input ((c * x) % N) (wb0Idx bits) (wb1Idx bits)`.
+-/
 
 namespace FormalRV.Arithmetic.WindowedShorConnection
 

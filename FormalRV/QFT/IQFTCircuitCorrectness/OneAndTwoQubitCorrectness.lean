@@ -1,7 +1,18 @@
-/- IQFTCircuitCorrectness — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QPE.PhaseKickback
 import FormalRV.QPE.QPEAmplitude
 import FormalRV.QFT.IQFTDefinitions
+
+/-!
+# Inverse-QFT matrix on Fourier states, and one- and two-qubit building blocks
+
+This module, part 1 of `IQFTCircuitCorrectness`, proves that the ideal matrix `IQFT_matrix m` maps
+the Fourier-weighted superposition `(1/√2^m) · ∑_x exp(2πi·x·θ)·|x⟩` to `qpe_phase_state m θ`
+(`IQFT_matrix_on_fourier_weighted_state`). It proves one-qubit circuit correctness
+(`uc_eval_real_QFTinv_eq_IQFT_matrix_one`, `real_QFTinv_one_on_fourier_state`) and, for the
+two-qubit proof, the gate lemmas `uc_eval_H_zero_two_eq_pad_u` and `uc_eval_H_one_two_eq_pad_u` and
+the basis columns of `IQFT_matrix 2` (`IQFT_matrix_two_on_basis_zero` to
+`IQFT_matrix_two_on_basis_three`).
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

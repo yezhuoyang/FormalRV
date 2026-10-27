@@ -1,28 +1,18 @@
-/-
-  FormalRV.QPE.QPECorrectness
-  ───────────────────────────
-  THE semantic-correctness theorems for Quantum Phase Estimation, on an
-  ABSTRACT (black-box) oracle family `f : Nat → BaseUCom anc`.  These are the
-  QPE-generic results — they make NO reference to modular exponentiation (that
-  instantiation is Shor's job: `Shor/PostQFT/QPEModmultEigenstate.lean`).
-
-  Relocated here (2026-06-10) out of `QFT/IQFTRecursiveArbitrary.lean`, where
-  they had been developed alongside the inverse-QFT correctness but did not
-  belong: they are QPE's semantics, not the QFT's.  The QFT file now holds only
-  the inverse-QFT correctness + the SQIRPort↔Framework bridges they depend on,
-  which this file imports.
-
-  THE headline:
-    • `QPE_var_on_eigenstate_from_real_QFTinv`  — MSB-first: for an eigenstate
-      `ψ` of each oracle `f i` with eigenvalue `qpeEigenvalue m i θ`, running
-      `QPE_var m anc f` on `|0^m⟩ ⊗ ψ` yields `qpe_phase_state m θ ⊗ ψ`.
-    • `QPE_var_lsb_on_eigenstate_from_real_QFTinv` — the LSB-first analogue
-      (eigenvalue `exp(2πi · 2^i · θ)`), the convention Shor uses.
-  Both are UNCONDITIONAL (no `h_IQFT` hypothesis) — the inverse-QFT matrix
-  correctness is now proven for arbitrary `n`.  The measurement peak bound
-  `qpe_prob_peak_bound` (≥ 4/π²) lives in `QPEAmplitude.lean`.
--/
 import FormalRV.QFT.IQFTRecursiveArbitrary
+
+/-!
+# QPE correctness on an abstract oracle family
+
+This module proves the semantic correctness of quantum phase estimation for a black-box oracle
+family `f : Nat → BaseUCom anc`, with no reference to modular exponentiation. For a common
+eigenstate `ψ` of the oracles, running `QPE_var m anc f` on `|0^m⟩ ⊗ ψ` yields
+`qpe_phase_state m θ ⊗ ψ` (`QPE_var_on_eigenstate_from_real_QFTinv`, MSB-first), and
+`QPE_var_lsb_on_eigenstate_from_real_QFTinv` is the LSB-first form with eigenvalues
+`exp(2πi · 2^i · θ)`, exposed as `qpe_on_eigenstate_correct`. Both are unconditional, through the
+lifted inverse-QFT layer (`real_QFTinv_layer_lifted_on_kron`). The peak bound `qpe_prob_peak_bound`
+is in `QPEAmplitude`, and Shor's modular-exponentiation instance is in
+`Shor/PostQFT/QPEModmultEigenstate.lean`.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

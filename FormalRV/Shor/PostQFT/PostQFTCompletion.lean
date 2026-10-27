@@ -7,6 +7,18 @@ import FormalRV.QFT.IQFTRecursiveArbitrary
 -- `orbit_decomposition_combined_matrix`, etc.
 import FormalRV.Shor.PostQFT.QPEModmultEigenstate
 
+/-!
+# QPE on the orbit superposition and the closure of `QPE_MMI_correct`
+
+This module applies the LSB-first QPE circuit `QPE_var_lsb` to the Shor initial state written as the
+`(1/√r)`-weighted sum of combined modular-multiplier eigenstates (`QPE_var_lsb_on_orbit_sum`,
+`QPE_var_lsb_on_Shor_initial_raw`) and identifies the result with the orbit state
+(`Shor_final_state_lsb_eq_shor_orbit_state`). From that state equality,
+`qpe_semantics_measurement_eq_from_lsb` discharges the QPE-semantics hypothesis of
+`QPE_MMI_correct_modulo_qpe_semantics`, giving the theorem `QPE_MMI_correct` (the probability of
+measuring `s_closest m k r` is at least `4/(π² r)`). It then states `Shor_correct_var` on top of it.
+-/
+
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
 open FormalRV.Framework.BaseUCom

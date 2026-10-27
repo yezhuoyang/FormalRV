@@ -1,12 +1,13 @@
-/-
-  FormalRV.Shor.VerifiedShor.RelaxedSetting
-  ─────────────────────────────────────────
-  Shor-algorithm SETTING predicates for the verified modular multiplier.
-  Relocated here (from Arithmetic/ModMult) so the ModMult folder stays purely
-  about modular multiplication: these mention `Order` / QPE register sizing —
-  Shor setup, not modmult arithmetic. No proofs.
--/
 import FormalRV.Arithmetic.ModMult
+
+/-!
+# Relaxed Shor setting and verified-circuit sizing predicates
+
+This module defines the Shor setting predicates for the verified modular multiplier:
+`BasicSettingRelaxed`, the `BasicSetting` of the Shor port without the unused bound `2^n ≤ 2N`, and
+`VerifiedCircuitSizing`, the sizing requirement `2N ≤ 2^bits` of the verified SQIR multiplier. It
+contains no proofs.
+-/
 
 namespace FormalRV.Arithmetic
 

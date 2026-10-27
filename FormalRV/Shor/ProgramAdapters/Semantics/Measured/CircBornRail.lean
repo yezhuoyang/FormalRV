@@ -1,34 +1,18 @@
-/-
-  FormalRV.Shor.ProgramAdapters.CircBornRail — **THE MISSING DEFINITION: AN OUTCOME PROBABILITY OVER
-  `Circ` DENOTATIONS.**
-
-  ## Why this file exists
-
-  The audit found that the gap between "the shipped circuit transports the state correctly" (proved,
-  `CircPairFragment`) and "an outcome is observed with probability p" was a MISSING DEFINITION, not a
-  missing proof: `c_eval` yields a `DensityMat`, and nothing in the repository maps that to a
-  probability.  `probability_of_outcome` (`QuantumLib`) is for state VECTORS; the GE2021
-  `bornWeightOn` column is likewise vector-side.
-
-  ## AND THE PAIR RAIL IS EXACTLY WHAT MAKES IT PROVABLE
-
-  `CircPairFragment.dFrag_superposition` gives, for the shipped gadgets,
-
-      c_eval C (∑∑ α x · conj(α y) • |F x⟩⟨F y|)
-        = ∑∑ (α x · conj(α y) · κ (F x) (F y)) • |dSem (F x)⟩⟨dSem (F y)|
-
-  and `κ f f = 1` is a FIELD of `IsPair`, not an accident.  So on the DIAGONAL the coefficient is
-  exactly `|α x|²` — which is the Born weight.  ⇒ Once `trace` is available on `outerOf`, the
-  outcome probability of the shipped circuit's final state is a sum of `|α x|²` over the branches
-  whose `dSem` label matches the reading, with no further assumption.
-
-  §1 defines the probability; §2 proves the keystone trace law that makes §1 computable.
-
-  This file deliberately stops at the keystone.  Wiring it to `EkeraDLPSuccess.successProb` is the
-  next step and is NOT done here — see §3.
--/
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Outcome probability of a density matrix and the trace laws behind it
+
+`c_eval` yields a `DensityMat`, and this module defines the map to a probability: `outcomeProb`, the
+probability `Tr(P_b ρ P_bᴴ)` of reading `b` on one wire, and `totalWeight`, the trace. It proves the
+trace laws that make it computable on the pair rail: `Tr |f⟩⟨g|` is the Kronecker delta on labels
+(`trace_outerOf`, `trace_outerOf_of_ne`, `trace_outerOf_delta`), a basis state has trace and total
+weight `1` (`trace_pureOf`, `totalWeight_pureOf`), and the trace of a superposition `superOf S α F`
+is `∑ |α x|²` (`trace_superOf`). Together with `CircPairRail`'s superposition transport, the outcome
+probability of a shipped circuit's final state is a sum of squared amplitudes over the branches
+whose label matches the reading; connecting it to `EkeraDLPSuccess.successProb` is not done here.
+-/
 
 set_option autoImplicit false
 

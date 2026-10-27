@@ -1,32 +1,21 @@
-/-
-  FormalRV.SQIRPort.Eigenstate — modular-multiplier eigenstate
-  infrastructure for the QPE orbit decomposition (Phase 4.A + 4.C).
-
-  This module hosts the discrete-Fourier machinery that underlies the
-  Shor orbit decomposition
-
-      |1⟩_n  =  (1/√r) · ∑_{k<r} ψ_k                              (†)
-
-  where the ψ_k are joint eigenstates of the modular-multiplier family
-  `{U_{a^{2^i}}}` with phases `(2^i · k / r) mod 1`. The forward
-  direction (4.A: building the ψ_k) and the inversion direction (4.C:
-  recovering |1⟩_n from the ψ_k) both rely on the same finite-group
-  Fourier orthogonality fact:
-
-      ∑_{k<r} exp(2πi · j · k / r)  =  if j ≡ 0 mod r then r else 0.
-
-  This file establishes that fact (`fourier_orthogonality_fin`) and
-  derives the column-sum corollary that drives (†). Both are pure
-  mathlib + complex analysis — no QuantumLib infrastructure required.
-  Downstream consumers in `SQIRPort/Shor.lean` will use these to close
-  the `h_orbit_exists` existential of
-  `QPE_MMI_correct_assuming_orbit_factorization`.
--/
-
 import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import FormalRV.Core.QuantumLib
+
+/-!
+# Modular-multiplier eigenstates and the Shor orbit decomposition
+
+This module builds the discrete-Fourier machinery behind the orbit decomposition
+`|1⟩ = (1/√r) · ∑_{k<r} ψ_k`, where the `ψ_k` are joint eigenstates of the modular multipliers
+`U_{a^{2^i}}`. It proves finite Fourier orthogonality on `Fin r` (`fourier_orthogonality_fin`,
+`character_vector_orthogonality`), defines the eigenstates `modmult_eigenstate` and their extension
+by an ancilla register `modmult_eigenstate_combined`, and proves them orthonormal
+(`modmult_eigenstate_orthonormal`, `modmult_eigenstate_combined_orthonormal`) using orbit
+injectivity (`modmult_orbit_injective`). The decomposition itself is `orbit_decomposition_pointwise`
+and `orbit_decomposition_combined_pointwise`, and the shift identities `exp_mod_r_shift`,
+`sum_fin_add_mod` and `character_vector_shift_identity` prepare the eigenvalue theorem.
+-/
 
 namespace FormalRV.SQIRPort
 

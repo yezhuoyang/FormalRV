@@ -1,63 +1,40 @@
-/-
-  FormalRV.Shor.Program.WiresFootprint
-  ════════════════════════════════════
-  **THE PARAMETRIC `Circ.wires` CALCULUS — a footprint without a full traversal.**
-
-  ## Why this file exists
-
-  `Circ.wires` is a LIST-VALUED fold.  Every footprint claim this repo has made so far was closed by
-  reducing that list all the way to a literal and reading it off (`rfl` / `#eval`).  That works up to
-  a few thousand entries and then stops working: the GE2021 stage-4 modular exponentiation at the
-  shipped `numWinMul = 8` has a **16800-entry** wire list, and a single `rfl` over it exceeds the
-  project's `-M 8000` kernel budget outright.  A bigger `rfl` cannot fix that — the cost is in the
-  size of the normal form, not in the heartbeat count.
-
-  The way out is to stop computing the list.  A COVERAGE claim (`q` is touched) needs only ONE
-  branch of the fold; a CONFINEMENT claim (only these wires are touched) needs the fold's
-  characterisation but not its value.  Both are available from four structural facts:
-
-  * `Circ.wires` of a `seq` is the APPEND of the two sides (`Circ.wires_seq`);
-  * `Circ.wires` of a `forRange` is the UNION over the loop index of the body's wire sets
-    (`Circ.mem_wires_forRange_iff` — an `iff`, so it serves coverage AND confinement);
-  * `Circ.instantiate` turns a `forRange` into a LEFT-FOLDED `seq` chain, whose wire set is again
-    that union (`Circ.mem_wires_instantiate_forRange_iff`);
-  * `Circ.instantiate` unfolds a `.call` to the substituted body (`Circ.instantiate_call_eq`).
-
-  Chaining them peels a deep program down to the ONE leaf that touches the wire in question, and the
-  only thing that is ever evaluated is that leaf.  Measured on GE2021 stage 4: the full-traversal
-  form does not elaborate at all at `numWinMul = 8`; the peeled form closes in seconds.
-
-  ## What is proved here
-
-  | lemma | shape | direction |
-  |---|---|---|
-  | `mem_foldl_append_iff` | `foldl (· ++ g ·)` | ↔ |
-  | `Circ.wires_seq`, `Circ.writeWires_seq` | `seq` | `=` (`rfl`) |
-  | `Circ.mem_wires_seq_left` / `_right` | `seq` | ← |
-  | `Circ.mem_wires_foldl_seq_iff` | `foldl (.seq · (f ·))` | ↔ |
-  | `Circ.wires_forRange`, `Circ.mem_wires_forRange_iff` | `forRange` (uninstantiated) | `=` / ↔ |
-  | `Circ.wires_forRangeDown`, `Circ.mem_wires_forRangeDown_iff` | `forRangeDown` | `=` / ↔ |
-  | `Circ.instantiate_forRange` / `_forRangeH` / `_forRangeDown` / `_seq` / `_call` | unfolding | `=` (`rfl` + `find`) |
-  | `Circ.mem_wires_instantiate_forRange_iff` (+ `_at`, `_at_blt`) | instantiated `forRange` | ↔ / ← |
-  | `Circ.mem_wires_instantiate_forRangeDown_iff` (+ `_at`) | instantiated `forRangeDown` | ↔ / ← |
-  | `Circ.mem_wires_instantiate_seq_left` / `_right` | instantiated `seq` | ← |
-  | `Circ.mem_wires_instantiate_call` | instantiated `.call` | ← |
-  | `Circ.mem_wires_instantiate_embed` | instantiated `.embed` | ← |
-  | `Circ.mem_wires_of_elem` | Bool → Prop landing pad | ← |
-
-  **THE `.call` ARM IS THE TRAP THIS FILE IS BUILT AROUND.**  `Circ.wires` has NO `.call` arm, so
-  on an un-instantiated leaf it reports `[]` and EVERY coverage claim is false while EVERY
-  confinement claim is vacuously true.  That is why the whole calculus is stated on
-  `Circ.instantiate …`, never on a raw `.call`.  `Circ.instantiate_call_eq` is the only lemma that
-  crosses that boundary, and it demands a `genv.find` witness to do it.
-
-  **THE `.inv` ARM IS NOT COVERED.**  `Circ.instantiate` resolves `.inv` by `Circ.reverse` of the
-  already-inlined body, and `Circ.reverse` is not a structural congruence for `wires` in the shape
-  these lemmas use.  A footprint claim under an `.inv` must reduce it; there is no peel lemma here
-  and deliberately no vacuous one.
--/
 import FormalRV.QParam.GateLang
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Parametric `Circ.wires` calculus: footprints without a full traversal
+
+`Circ.wires` is a list-valued fold, and reducing it to a literal does not scale (the GE2021 stage-4
+modular exponentiation at `numWinMul = 8` has a 16,800-entry wire list). This module proves the
+structural facts that let a footprint claim peel a deep program down to the one leaf touching a
+wire: `seq` is an append (`Circ.wires_seq`), a `forRange` is the union over its index
+(`Circ.mem_wires_forRange_iff`, `Circ.mem_wires_forRangeDown_iff`), and `Circ.instantiate` unfolds
+loops into left-folded `seq` chains and calls into substituted bodies
+(`Circ.mem_wires_instantiate_forRange_iff`, `Circ.instantiate_call_eq`,
+`Circ.mem_wires_instantiate_call`, `Circ.mem_wires_instantiate_embed`). Coverage uses these as
+membership transfers, and confinement runs them backwards (`Circ.not_mem_wires_instantiate_seq`,
+`Circ.not_mem_wires_instantiate_forRange`, `Circ.not_mem_wires_instantiate_call`). Because
+`Circ.wires` has no `.call` arm (`Circ.wires_call_is_empty`), the calculus is stated on
+`Circ.instantiate`, and `Circ.control_forRange_touches_twelve` and
+`Circ.control_forRange_misses_thirteen` are non-vacuity controls; reversed calls are not covered.
+
+## Why peel instead of reduce
+
+A single `rfl` over the 16,800-entry list exceeds the project's `-M 8000` kernel budget, and a larger
+budget does not help: the cost is the size of the normal form, not the heartbeat count. A coverage
+claim (`q` is touched) needs only one branch of the fold, and a confinement claim (only these wires
+are touched) needs the fold's characterisation but not its value, so the only thing ever evaluated
+is the leaf that touches the wire in question.
+
+## Scope
+
+`Circ.wires` reports `[]` on an un-instantiated `.call`, so there every coverage claim is false and
+every confinement claim vacuously true; the calculus is therefore stated on `Circ.instantiate …`,
+never on a raw `.call`, and `Circ.instantiate_call_eq` is the only lemma that crosses that boundary,
+given a `genv.find` witness. It requires `isRev n = false`: a reversed call is instantiated as
+`Circ.reverse` of the inlined body, which is not a structural congruence for `wires` in the shape
+these lemmas use, so a footprint claim under a reversed call must reduce it.
+-/
 
 namespace FormalRV.Shor.Program.GateLang
 

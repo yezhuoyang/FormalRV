@@ -1,6 +1,16 @@
-/- WindowedMultiplyAddSpecification — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.WindowedCaseUnifiedStateEq
+
+/-!
+# Reusable no-op helpers and the unified case-1 state equality
+
+This module proves the reusable no-op facts behind the case state equalities: a `CCX` whose control
+AND reads false is the identity (`ccx_guard_false_noop`), a gate that is the identity on the
+X-flipped input stays so under X-conjugation (`x_conjugate_noop`), the modular adder is the identity
+above the layout (`mod_add_above_layout_noop_on_F`) and on the whole `Case3Input` state when its
+control is false (`mod_add_state_eq_when_control_false_on_Case3Input`). With them,
+`toyWindow2Case1Gate_state_eq_unified` gives the case-1 state equality for all four window inputs.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

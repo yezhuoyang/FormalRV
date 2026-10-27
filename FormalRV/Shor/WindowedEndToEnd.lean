@@ -1,40 +1,38 @@
-/-
-  FormalRV.Shor.WindowedEndToEnd — the windowed Shor pipeline, BOTH axes verified,
-  bundled honestly in one place.
-
-  ## What is CLOSED (kernel-clean, `[propext, Classical.choice, Quot.sound]`)
-
-  • **SEMANTICS — the full Shor success theorem.**
-    `WindowedShorConnection.windowed_shor_correct`: the windowed modular-multiplier QPE family
-    achieves `probability_of_success ≥ κ / (log₂ N)⁴`.  This is the END-TO-END semantic
-    composition — not merely "computes `a·x mod N`", but the actual Shor success-probability
-    bound — assembled from the proven in-place round-trip
-    (`windowedInplaceModMulGate_roundTrip`: `|x⟩|0⟩ ↦ |(c·x)%N⟩|0⟩`), the two SWAP cascades
-    (`swapTargetWindows_h_tw`, `windowed_unload_concrete`), full well-typedness, and the
-    modular-inverse arithmetic.  Nothing is `sorry`/axiom/`native_decide`.
-
-  • **RESOURCES — the paper-matched Toffoli count.**
-    `WindowedComposed.toffoli_modExp`: the full modular exponentiation composed from the
-    babbush lookup-addition Gidney implements has Toffoli count
-    `numMults · 2 · numWin · ((2^w − 1) + 2·bits)`, bridged to the paper's reported total by
-    `WindowedComposedCost.total_gap` / `rsa2048_head_to_head` (RSA-2048: 2 578 993 152 vs the
-    paper's 2 622 824 448, gap fully attributed to runway-folding + rounding).
-
-  ## The HONEST unification nuance
-
-  The two results are proven on two circuit *variants*:
-    - SEMANTICS rides on `windowedInplaceModMulGate` (SQIR-Cuccaro + `windowed2SelectedAddGate`,
-      a modular adder per window).
-    - the paper-optimal COUNT rides on `modExp` (the babbush `unaryQROM` lookup-addition).
-  Giving the *count-optimal* babbush circuit the *same* Shor-success guarantee requires one
-  further fact, named precisely below (`BabbushLookupAddValueSpec`) and NOT faked: the general
-  `applyNat` correctness of `babbushLookupAdd` (that on a basis state it nets the accumulator
-  update `acc ↦ acc + T[address]`).  This is the EGate / measurement-uncompute analogue of the
-  proven Gate-level `Lookup.unary_lookup_iteration_correct`, and is the single remaining bridge.
--/
 import FormalRV.Shor.WindowedShorConnection
 import FormalRV.Shor.WindowedComposed
 import FormalRV.Shor.WindowedComposedCost
+
+/-!
+# Windowed Shor: success bound and Toffoli count in one statement
+
+This module bundles the two results of the windowed Shor pipeline in
+`windowed_shor_verified_both_axes`: the success bound `probability_of_success ≥ κ/(log₂ N)⁴` for the
+windowed modular-multiplier QPE family (`WindowedShorConnection.windowed_shor_correct`) and the
+structural Toffoli count `numMults · 2 · numWin · ((2^w − 1) + 2·bits)` of the composed
+exponentiation (`WindowedComposed.toffoli_modExp`), which `WindowedComposedCost` relates to the
+paper's total. The two results are about two circuit variants: the semantics about
+`windowedInplaceModMulGate`, a modular adder per window, and the count about `modExp`, built from
+the babbush lookup-addition. The structure `BabbushLookupAddValueSpec` names the per-primitive value
+fact that would join them (on a basis state `babbushLookupAdd` updates the accumulator by
+`acc ↦ acc + T[address]`), and `babbush_step_matches_fold` is the step that follows from it.
+
+## Ingredients
+
+The success bound is assembled from the in-place round trip `windowedInplaceModMulGate_roundTrip`
+(`|x⟩|0⟩ ↦ |(c·x)%N⟩|0⟩`), the two SWAP cascades (`swapTargetWindows_h_tw`,
+`windowed_unload_concrete`), well-typedness and the modular-inverse arithmetic. On the count side,
+`WindowedComposedCost.rsa2048_head_to_head` compares 2,578,993,152 Toffolis at RSA-2048 with the
+paper's 2,622,824,448, the gap (`total_gap`) attributed to lookup rounding and runway folding.
+
+## Scope
+
+`BabbushLookupAddValueSpec` is the measured-uncompute analogue of the Gate-level
+`Lookup.unary_lookup_iteration_correct`. As stated (unguarded) it is uninstantiable for any
+everywhere-positive table (`MeasUncomputeValue.babbushLookupAddValueSpec_unsatisfiable`), so
+`babbush_step_matches_fold` is conditional on a hypothesis no decoder meets; the guarded form is
+`BabbushLookupAddValueSpecOn`, and `MeasUncomputeAt.babbushLookupAddAt` is the value-correct
+lookup-add.
+-/
 
 namespace FormalRV.Shor.WindowedEndToEnd
 

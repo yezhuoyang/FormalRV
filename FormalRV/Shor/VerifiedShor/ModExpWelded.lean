@@ -1,20 +1,3 @@
-/-
-  FormalRV.Arithmetic.ModMult.ModExpWelded — WS1a: the WELDED modexp theorem.
-
-  Audit gap H5/H6: the verified Shor *semantics* rode on the family
-  `f_modmult_circuit_verified_bits`, while the RSA-2048 *resource counts* rode on
-  DIFFERENT, never-semantically-verified `Gate`/`EGate` chains. This file welds
-  semantics + well-typedness + resource count onto ONE term — the same family the
-  headline `Shor_correct_verified_no_modmult_axioms` already consumes.
-
-  The weld is airtight by `family_iterate_gate` (rfl): the gate the count is taken
-  on IS the gate underlying iterate `i` of the verified family.
-
-  No `sorry`, no new `axiom`, no `native_decide`. Reuses:
-    • semantics:  `f_modmult_circuit_verified_bits_MMI`        (ModMulImpl)
-    • well-typed: `f_modmult_circuit_verified_bits_uc_well_typed`
-    • per-gate T-count: `tcount_sqir_modmult_MCP_gate_shor` = 112·bits² (constant)
--/
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.VerifiedShorTheorem
 import FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily
@@ -22,6 +5,20 @@ import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Verifier.ProofGate
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 import FormalRV.Arithmetic.ModExp
+
+/-!
+# Success bound and resource count of Shor on one modular-exponentiation term
+
+This module puts the Shor semantics, well-typedness and resource count on one term, the verified
+family `f_modmult_circuit_verified_bits` that the headline `Shor_correct_verified_no_modmult_axioms`
+consumes. Iterate `i` of that family is, by `rfl`, the `Gate.toUCom` of the gate whose count is
+taken (`family_iterate_gate`), so the per-iterate T-count is `112·bits²`
+(`tcount_verified_family_iterate`) and the chain over `m` iterates totals `m · 112·bits²`
+(`tcount_verified_modexp_chain`). `shor_modexp_welded` and `shor_resource_welded` state the success
+bound and the count in one theorem about one circuit, and `shor_resource_welded_one_object` states
+them on the single syntactic per-iterate gate `shorModExpGate` (`family_eq_toUCom_shorModExpGate`)
+at the relaxed setting with canonical bit width.
+-/
 
 namespace FormalRV.Arithmetic
 

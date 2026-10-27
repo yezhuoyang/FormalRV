@@ -1,5 +1,17 @@
-/- WindowedSwapLoaderWithDataClear — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear.LoadedStateEncoding
+
+/-!
+# Source-index arithmetic, readbacks and data clearing of the windowed SWAP loader
+
+This module proves the source-index facts of the windowed SWAP loader (the two data sources of a
+window lie below `bits`, differ from each other and from every position above the data:
+`src0_lt_bits`, `src1_lt_bits`, `src0_ne_src1`, `src0_ne_above`, `src1_ne_above`) and the Boolean
+bridges `testBit_eq_decide` and `nat_to_funbool_eq_testBit`. It proves that the loader installs
+window `k`'s bits at `b0Idx k` and `b1Idx k` (`windowedSwapLoadAdapter_read_b0`,
+`windowedSwapLoadAdapter_read_b1`) and clears the data register at the even and odd source positions
+(`windowedSwapLoadAdapter_clears_data_even`, `windowedSwapLoadAdapter_clears_data_odd`), with
+`encodeDataZeroAnc_above` for the positions above the data.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

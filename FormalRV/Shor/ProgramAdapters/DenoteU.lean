@@ -1,73 +1,51 @@
-/-
-  FormalRV.Shor.ProgramAdapters.DenoteU — the frozen program's COMPOSITIONAL (stage-by-stage) denotation.
-
-  `Denote.lean` gave `shorProgram` a meaning by matching the whole 4-stage skeleton and returning
-  the repo's `probability_of_success` in one blob.  That left its assumption A1 wide: the entire
-  skeleton `npar_H ; controlled-powers ; QFTinv ; measure_phase` was interpreted *as a unit* by
-  fiat.
-
-  This file narrows A1 to a THREE-ENTRY NAME DICTIONARY and PROVES the composition.  Each syntactic
-  node is denoted into one named object that already exists in this repo:
-
-      prim "npar_H" [m]        ↦ Framework.BaseUCom.npar_H m          (Core/UnitaryOps.lean:861)
-      forRange j 0 m …         ↦ Framework.BaseUCom.npar m …          (Core/UnitaryOps.lean:829)
-      ctrl (var j) …           ↦ Framework.BaseUCom.control i …       (Core/UnitaryOps.lean:991)
-      embed (var m) …          ↦ SQIRPort.map_qubits (· + m) …        (QuantumPrimitives.lean:135)
-      call "modMulMCP" [args]  ↦ Gate.toUCom … (Circ.toGate [] (Equiv.cModMulMCP … args …))
-      prim "QFTinv" [m]        ↦ Framework.BaseUCom.QFTinv m          (QPE/QPE.lean:104, the REAL
-                                 gate-decomposed inverse QFT: bit-reversal SWAPs + controlled-Rz
-                                 ladders + H — not a stub)
-      seq a b                  ↦ Framework.UCom.seq (⟦a⟧) (⟦b⟧)
-      prim "measure_phase" [m] ↦ the Born-rule sum `bornPhaseSum` below
-
-  and then `denoteU_shorPrefix` PROVES, by `rfl`, that the composition of those entries in the
-  order the program writes them is *literally* the repo's `SQIRPort.QPE_var_lsb`, so
-  `denoteProbU cfg shorProgram = some (probability_of_success …)` and the existing kernel-clean
-  bound `astShorProgram_correct_wt` applies verbatim.
-
-  ────────────────────────────────────────────────────────────────────────────────────────
-  WHAT THIS BUYS OVER `Denote.lean` (stated precisely, no overclaim)
-  ────────────────────────────────────────────────────────────────────────────────────────
-  DISCHARGED (was assumed in `Denote.lean`, is now a `rfl` theorem here):
-    * A1's COMPOSITION.  That `npar_H m ; controlled-powers ; QFTinv m` composes to
-      `QPE_var_lsb m anc F` is `shorProgram_skeleton_eq_QPE_var_lsb` / `denoteU_shorPrefix` —
-      proved, not declared.  In particular the ORDER of the three stages, the fact that the
-      controlled-powers loop is `npar` over exactly `m` iterations with `control i` at iteration
-      `i`, and the fact that the oracle sits at qubit offset `m` (the `embed` node) are all
-      checked against the program text.
-    * A2 (LSB re-indexing).  The oracle at iteration `i` is obtained by EVALUATING the program's
-      own argument expressions in the environment extended with the loop binder `(jVar, i)`; the
-      resulting `a ^ (2 ^ (m-1-i)) % N` is definitionally `astModMulFamily … (revIndex m i)`,
-      which is what `QPE_var_lsb` feeds its stage `i`.  Nothing about the re-indexing is assumed.
-
-  STILL INTERPRETED BY FIAT (an irreducible name→definition dictionary — this is what a
-  denotational semantics *is* — plus one state):
-    D1. `"npar_H"` means `Framework.BaseUCom.npar_H`, `"QFTinv"` means
-        `Framework.BaseUCom.QFTinv`, `"measure_phase"` means the Born-rule sum `bornPhaseSum`.
-        These three names are uninterpreted in `Circ` (`Circ.toGate` sends `prim` to `Gate.I`),
-        so a dictionary is unavoidable; what is NOT assumed any more is how they compose.
-    D2. The INPUT STATE `|0⟩_m ⊗ |1⟩_bits ⊗ |0⟩_anc` (`SQIRPort.Shor_initial_state`) is supplied
-        by `bornPhaseSum`; the frozen program has no state-preparation node, so this cannot be
-        read off the text.
-    D3. (= `Denote.lean`'s A3) the gadget NAME `"modMulMCP"` is interpreted as `Equiv.cModMulMCP`.
-        Anchored — not assumed — at `bits = 2, 3` by the `decide`-checked examples at the end of
-        `Equiv.lean`; parametrically in `bits` it remains an interpretation.
-    D4. (= `Denote.lean`'s A4) the order `r` comes from the configuration, not from syntax.
-
-  ON `control`'s `app3 ↦ SKIP` CLAUSE (Core/UnitaryOps.lean:995), which looks like a hole:
-    it is VACUOUS here.  `BaseUnitary` has exactly two constructors, `R : BaseUnitary 1` and
-    `CNOT : BaseUnitary 2` (Core/QuantumGate.lean:39-41), so `UCom.app3 : U 3 → …` can never be
-    populated in a `BaseUCom` — and independently, `Gate.toUCom` emits a Toffoli as
-    `BaseUCom.CCX`, which is the Clifford+T sequence `H;CNOT;T†;CNOT;…` (Core/QuantumGate.lean:189),
-    i.e. `app1`/`app2`/`seq` only.  `control` therefore descends into every gate of the oracle.
-    This denotation routes `ctrl` to the repo's `control` and to nothing else (a "better" control
-    would be a different theorem about a different circuit).
-
-  WHAT IS *PROVEN* DOWNSTREAM (unchanged, merely transported): the arithmetic
-  (`Equiv.modMulMCP_toGate` : the AST gadget's `Circ.toGate` IS the verified `modmult_MCP_gate`)
-  and the whole Shor analysis (`SQIRPort.Shor_correct_var`, kernel-clean).
--/
 import FormalRV.Shor.ProgramAdapters.Denote
+
+/-!
+# Compositional, stage-by-stage denotation of the frozen Shor program
+
+This module narrows the interpretation of `Denote` to a three-entry name dictionary and proves the
+composition: `denoteU` denotes each node of the program's `seq` spine into an existing object
+(`npar_H` to `BaseUCom.npar_H`, the loop to `BaseUCom.npar`, `ctrl` to `BaseUCom.control`, `embed`
+to `map_qubits`, the `modMulMCP` call to `Gate.toUCom` of `Circ.toGate [] (Equiv.cModMulMCP …)`,
+`QFTinv` to the gate-decomposed `BaseUCom.QFTinv`, and `measure_phase` to the Born-rule sum
+`bornPhaseSum`). `shorProgram_skeleton_eq_QPE_var_lsb` and `denoteU_shorPrefix` prove by `rfl` that
+the stages, in the order the program writes them, compose to `SQIRPort.QPE_var_lsb`, with the LSB
+re-indexing read from the program's own argument expressions. Hence
+`denoteProbU cfg shorProgram = some (probability_of_success …)` (`denoteProbU_shorProgram`, agreeing
+with `Denote.denoteShorProgram`), and `shorProgram_succeedsU` states the success bound about the
+frozen program. The dictionary entries, the input state supplied by `bornPhaseSum`, the gadget name
+and the order `r` remain interpretations; mangled programs denote nothing and changed arguments
+denote a different number.
+
+## Proved here, assumed as a unit in `Denote`
+
+- `Denote`'s A1, the composition: `npar_H m`, the controlled powers and `QFTinv m` compose to
+  `QPE_var_lsb m anc F`, including the order of the stages, the controlled-powers loop being `npar`
+  over exactly `m` iterations with `control i` at iteration `i`, and the oracle at offset `m` (the
+  `embed` node), all checked against the program text.
+- `Denote`'s A2, the LSB re-indexing: the oracle at iteration `i` comes from evaluating the program's
+  own argument expressions with the loop binder bound to `i`, and the resulting
+  `a ^ (2 ^ (m-1-i)) % N` is definitionally `astModMulFamily … (revIndex m i)`.
+
+## Still interpretation
+
+A name-to-definition dictionary is what a denotational semantics is, plus one state:
+
+- D1. `"npar_H"`, `"QFTinv"` and `"measure_phase"` mean `BaseUCom.npar_H`, `BaseUCom.QFTinv` and
+  `bornPhaseSum`. These names are uninterpreted in `Circ` (`Circ.toGate` sends `prim` to `Gate.I`).
+- D2. The input state `|0⟩_m ⊗ |1⟩_bits ⊗ |0⟩_anc` (`Shor_initial_state`) is supplied by
+  `bornPhaseSum`; the program has no state-preparation node.
+- D3. (`Denote`'s A3) the gadget name `"modMulMCP"` means `Equiv.cModMulMCP`, anchored by
+  `decide`-checked examples in `Equiv.lean` at small `bits`; parametrically it is an interpretation.
+- D4. (`Denote`'s A4) the order `r` comes from the configuration, not from syntax.
+
+`control`'s `app3 ↦ SKIP` clause is vacuous here: `BaseUnitary` has only `R` (one qubit) and `CNOT`,
+so `UCom.app3` is never populated in a `BaseUCom`, and `Gate.toUCom` emits a Toffoli as the
+Clifford+T sequence `BaseUCom.CCX`. `control` therefore descends into every gate of the oracle, and
+`ctrl` is routed to it and nothing else. Proved downstream and transported unchanged: the arithmetic
+(`Equiv.modMulMCP_toGate`: the gadget's `Circ.toGate` is the verified `modmult_MCP_gate`), the Shor
+analysis (`SQIRPort.Shor_correct_var`) and the success bound `astShorProgram_correct_wt`.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.DenoteU
 

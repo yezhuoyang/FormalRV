@@ -1,6 +1,23 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear
 
+/-!
+# Windowed SWAP loader: apply theorem, selected-add composition and overlap diagnostics
+
+This module proves the behaviour of the windowed SWAP loader under exact coverage
+`2 * numWin = bits`: every data position is the even or odd source of some window
+(`data_position_is_source`), the loader's action on `encodeDataZeroAnc` inputs
+(`windowedSwapLoadAdapter_apply_encodeDataZeroAnc`), and its composition with the selected add
+(`windowedSwapLoadAdapter_then_selectedAdd_apply`,
+`windowedSwapLoadAdapter_then_selectedAdd_apply_clean`), with bounded-distinctness read lemmas
+(`windowed2Input_read_b0_bounded`, `windowed2Input_read_b1_bounded`). It also records diagnostics:
+the candidate reverse-SWAP unloader `windowedSwapUnloadAdapterDiag` reads the old data back and
+loses an accumulator bit at small sizes (`unloadDiag_data_msb_reads_old_x_at_numWin_1`,
+`unloadDiag_ancilla_receives_acc_at_numWin_1_bits_4`), and the Cuccaro accumulator positions
+`cuccaroBPos` overlap the data positions `dataPos` (`cuccaroBPos_dataPos_eq_iff`,
+`cuccaroBPos_in_data_range`).
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort

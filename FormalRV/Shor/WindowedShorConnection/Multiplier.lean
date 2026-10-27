@@ -1,6 +1,18 @@
-/- WindowedShorConnection — Â§7-8b windowed in-place mod-mul (unconditional) + well-typedness.
-   Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.Parity
+
+/-!
+# The windowed in-place modular multiplier and its well-typedness
+
+This module defines `windowedInplaceModMulGate c N ainv bits`: the forward load and selected add,
+the SWAP between target and windows, clearing `x` by a selected add of `(N - ainv) % N`, and the
+unload, with `ainv` the inverse of `c`. `windowedInplaceModMulGate_roundTrip` proves it maps
+`encodeDataZeroAnc` of `x` to that of `(c * x) % N`. It proves the well-typedness of the parts: the
+target-window SWAP cascade (`swapTargetWindows_wellTyped`), the SWAP loader
+(`windowedSwapLoadAdapter_wellTyped`), one window's selected add
+(`toyWindow2SelectedAddGate_wellTyped`), the multi-window cascade
+(`windowed2SelectedAddGate_wellTyped`) and its concrete instance
+(`windowedSelectedAdd_wellTyped_concrete`).
+-/
 
 namespace FormalRV.Arithmetic.WindowedShorConnection
 

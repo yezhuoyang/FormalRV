@@ -1,6 +1,15 @@
-/- WindowedShorConnection — Â§5-5c tightened residual + in-place composition glue.
-   Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.ForwardGate
+
+/-!
+# In-place composition of the windowed multiplier
+
+This module defines `WindowedCompletion`, a completion-style interface for the windowed circuit that
+yields an `EncodeRoundTripModMul` (`WindowedCompletion.toEncodeRoundTripModMul`) and hence the Shor
+bound (`shor_correct_of_windowedCompletion`). It proves the in-place composition
+`windowedInplaceModMul_roundTrip`: forward, SWAP target and windows, clear, and unload round-trip
+`encodeDataZeroAnc` given the forward, SWAP and unload facts, and `windowedUnload_of_involutive`
+reduces the unload fact to the SWAP loader being an involution.
+-/
 
 namespace FormalRV.Arithmetic.WindowedShorConnection
 

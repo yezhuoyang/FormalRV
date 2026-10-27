@@ -1,5 +1,16 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.QuantumPrimitives
 
+/-!
+# Order, modular exponentiation and the ported continued-fraction iteration
+
+This module defines the number-theoretic primitives of the SQIR Shor port: the multiplicative order
+`Order`, `modexp`, the continued-fraction iteration `cf_aux` with `ContinuedFraction`, its
+full-state version `cf_aux_full` and the Euclidean iteration `euclidean_iter`. It proves their
+unfolding lemmas (`cf_aux_zero`, `cf_aux_succ_pos`, `cf_aux_succ_zero`, `cf_aux_full_2_nondiv`,
+`cf_aux_full_3_nondiv2`), that `cf_aux` is the projection of `cf_aux_full`
+(`cf_aux_eq_cf_aux_full_proj`), and termination and stabilization (`cf_aux_full_terminate`,
+`cf_aux_terminate`, `eucl_iter_terminates`).
+-/
 
 namespace FormalRV.SQIRPort
 

@@ -1,49 +1,26 @@
-/-
-  FormalRV.Shor.ProgramAdapters.BaseComCPTP
-  ═════════════════════════════════════════
-  **EVERY WELL-FORMED `BaseCom` IS A QUANTUM CHANNEL.**
-
-  `c_eval` is defined on ALL of `BaseCom`, including terms whose `embedU` is ill-typed or whose
-  `meas` names a wire off the device.  On those it is still a function — just not a channel.  So
-  "the program's density image is a channel" is a real obligation, and until now the repo had none:
-  `c_eval` had **no** trace-preservation and **no** positivity theorem anywhere (grep
-  `c_eval.*trace` / `c_eval.*PosSemidef` → 0 structural results).
-
-  This module supplies both, once, by structural induction, for every `BaseCom` satisfying a single
-  well-formedness predicate:
-
-      ComOK C   ≜   every `embedU u` has `UCom.WellTyped dim u`,
-                    every `meas n` has `n < dim`.
-
-  ⇒ `c_eval C` is trace-preserving and positivity-preserving.  Nothing about what the program
-  COMPUTES is claimed or required.
-
-  **NOT "CPTP".**  COMPLETE positivity is proved NOWHERE in this repo — `Core/DensitySem.lean:23`
-  says the `Superoperator` type deliberately does not enforce it, and a repo-wide grep for
-  `CompletelyPositive` hits only Mathlib.  Say "positivity-preserving and trace-preserving"; do not
-  upgrade positive to completely positive, which is what the term CPTP asserts.
-
-  ## ABSTRACTION BOUNDARY
-
-  Only `BaseCom`, `c_eval`, `uc_eval` and `Matrix`.  No `Circ`, no lowering, no wires-of-a-gadget, no
-  paper.  Both papers' columns, and any future one, consume it unchanged.
-
-  ## SCOPE
-
-  * This is CPTP-ness, **not** correctness.  It says the image is a channel; it says nothing about
-    which channel.
-  * `ComOK` is a Prop-valued inductive, not a decidable `Bool`.  A caller must build it, and for a
-    lowered `Circ` that means discharging the wire conditions — which is exactly where a layout
-    hypothesis is spent, and it is not free.
-  * Over `ℂ` the positivity statements need `open scoped ComplexOrder`; without it `PartialOrder ℂ`
-    does not synthesise.
-
-  Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
--/
 import FormalRV.Core.DensitySem
 import FormalRV.Core.UComUnitary
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Every well-formed `BaseCom` is trace- and positivity-preserving
+
+`c_eval` is defined on all of `BaseCom`, including terms with an ill-typed `embedU` or a `meas` off
+the device, where it is not a channel. This module proves by structural induction that for every
+command satisfying `ComOK` (every `embedU u` is `UCom.WellTyped dim u` and every `meas n` has
+`n < dim`) the image `c_eval C` is trace-preserving (`c_eval_trace_preserving`), and that every
+`BaseCom` preserves positive semidefiniteness with no side condition (`c_eval_psd_preserving`).
+`ComOK` composes over `useq` folds (`comOK_foldl`, `comOK_foldr`), and
+`meas_off_device_breaks_completeness` shows the device bound is needed for trace. Complete
+positivity is not proved, and the result says the image is a channel, not which channel; it mentions
+only `BaseCom`, `c_eval`, `uc_eval` and `Matrix`.
+
+`ComOK` is a `Prop`-valued inductive, not a decidable check: a caller must build it, and for a
+lowered `Circ` that means discharging the wire conditions, which is where a layout hypothesis is
+spent. The positivity statements over `ℂ` need `open scoped ComplexOrder`, without which
+`PartialOrder ℂ` is not synthesised.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.BaseComCPTP
 

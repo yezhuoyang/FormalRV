@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.MathlibOFPostStep
 
+/-!
+# Values of `OF_post_step` at the first steps
+
+This module evaluates the ported post-processing step `OF_post_step` on `o/2^m`: it is `1` at step 0
+(`OF_post_step_zero`), with explicit values at step 1 in the divisible and non-divisible cases
+(`OF_post_step_one_div`, `OF_post_step_one_nondiv`), at step 2 and at a general step in the
+divisible case (`OF_post_step_two_div`, `OF_post_step_div_general`), and at step 1 for `o < 2^m`,
+the Shor case (`OF_post_step_one_shor`).
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **`OF_post_step` at step 0 is 1** (Phase 3 r_found_1 bridge, added

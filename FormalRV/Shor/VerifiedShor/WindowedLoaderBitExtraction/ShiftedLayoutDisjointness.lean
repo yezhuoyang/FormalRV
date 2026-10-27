@@ -1,6 +1,17 @@
-/- WindowedLoaderBitExtraction — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification
+
+/-!
+# Readbacks and disjointness of the `q_start`-shifted windowed layout
+
+This module proves readbacks of the `q_start`-parametric multi-window encoding: it reads `false` at
+positions disjoint from the window bits (`windowed2Input_qstart_zero_at_disjoint`) and the installed
+window bits at `b0Idx` and `b1Idx` (`windowed2Input_qstart_read_b0_bounded`,
+`windowed2Input_qstart_read_b1_bounded`). For the shifted layout it proves that the accumulator
+positions lie above and differ from every data position (`shifted_cuccaro_b_pos_ge`,
+`shifted_cuccaro_b_above_data`, `shifted_cuccaro_b_ne_data`, `data_ne_shifted_cuccaro_b`) and that
+the Cuccaro-to-data SWAP has disjoint source and destination (`shifted_swap_src_ne_dst`).
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

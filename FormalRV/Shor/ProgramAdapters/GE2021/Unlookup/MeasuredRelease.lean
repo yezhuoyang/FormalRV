@@ -1,53 +1,40 @@
-/-
-  FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.MeasuredRelease
-  ═════════════════════════════════════════════════════════════
-  CERTIFICATE tier.  **The frozen program's MEASUREMENT-BASED UNCOMPUTE step, on the density
-  rail.**
-
-  ## Which gadget, and why this one
-
-  `powerProductRelease` (`GidneyPrograms.lean:318`) is the repo's paper-faithful measured uncompute:
-
-      forRangeDown i < k.  forRange S in [1, 2^i).
-        H (pp+S+2^i) ⨾ measure (pp+S+2^i) ⨾ cif (pp+S+2^i) (CZ (pp+S) (addr+i) ⨾ X (pp+S+2^i))
-
-  X-basis measure, outcome-conditioned CZ correction, layer by layer — what GE2021 main.tex:595 asks
-  for, citing Berry et al. appendix C.  It is a LEAF (no `call` in its body), which is why it is the
-  cheapest gadget in the program to close vertically.
-
-  ## WHY THIS CANNOT BE DONE ON `Circ.denote`
-
-  `Circ.Z q = .Rz q 0` and `Circ.CZ a b = .ctrl a (.Rz b 0)` (`GateLang.lean:199-202`), and
-  `Circ.denote` sends `.Rz` to the IDENTITY (`GateLang.lean:936`).  So under `denote` the entire
-  outcome-conditioned correction — the whole content of measurement-based uncomputation — is `skip`.
-  A `denote`-level theorem about this gadget would be a true theorem about a circuit with its phases
-  deleted.
-
-  ⇒ The statement has to live on `c_eval : BaseCom dim → Superoperator dim` (`Core/DensitySem.lean:36`),
-  whose `Com.meas` arm is the genuine two-projector channel.  That is what §2 does.
-
-  ## The one lemma that was missing
-
-  `Circ.measure q c` lowers to `Com.meas q cskip cskip = measure q`, and `Circ.cif c b` lowers to
-  `Com.meas c b cskip` (`GateLangLower.lean:78-83`) — so the program's *measure-then-condition* idiom
-  lowers to TWO measurements of the same wire, where `MeasuredLookupUncompute.measBitUncompute` has
-  one.  §1 is the bridge: measuring a wire twice is measuring it once.  It is elementary — projector
-  idempotence and orthogonality — and it was not in `Core/DensitySem.lean`.
-
-  ## Scope
-
-  §1 is ∀-`dim`, ∀-branch.  §2 identifies the program's step with `measBitUncompute` up to `c_equiv`,
-  which is what lets `MeasuredLookupUncompute.measWordUncompute_perfect` and
-  `Gidney2025.…DeferredMeasurePrimitive.coherentClearWord_qrom` apply to the shipped term.  Composing
-  the loop over `(i, S)` and discharging those theorems' phase hypothesis `hP` are separate steps and
-  are NOT done here.
--/
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Shor.Program.GidneyPrograms
 import FormalRV.Shor.ProgramAdapters.GE2021.QROM.LeafBridge
 import FormalRV.Shor.MeasuredLookupUncompute
 import FormalRV.Shor.MeasuredANDUncompute
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The frozen program's measurement-based uncompute step on the density rail
+
+The paper-faithful measured uncompute `powerProductRelease` and the QROM release are X-basis
+measurements with an outcome-conditioned `CZ` correction, and because `Circ.denote` sends `Rz`
+(hence `Z` and `CZ`) to the identity, their content can only be stated on `c_eval`, whose `Com.meas`
+arm is the two-projector channel. This module proves that measuring a wire twice across a branch is
+measuring it once (`c_equiv_measure_meas`) and gives the exact lowering of the per-bit step
+`measStep q s body` (`measStep_toBaseCom`), which is `measBitUncompute` plus an outcome recorded on
+wire `s`; at the alias `s := q` the correction never fires (`measStep_at_the_alias_never_corrects`).
+It collapses the corrected reader's `H ⨾ CX ⨾ H` correction to one `embedU` of `CZ`
+(`czBody_c_equiv_embedU_CZ`) and pins the frozen corrected reader's body to the library form
+(`qromSegCohBody_is_library`). For the shipped unlookup `ge2021Unlookup` it pins the shape by `rfl`
+(`ge2021Unlookup_shape`), lowers its measure-all and reset-all stages (`unlkMeasureAll_toBaseCom`,
+`unlkResetAll_toBaseCom`), and shows they are `measBitUncompute` pulled apart
+(`unlk_stages_are_measBitUncompute_deferred`).
+
+## Which gadget
+
+`powerProductRelease` is the measured uncompute GE2021 asks for (main.tex:595, citing Berry et al.,
+appendix C): layer by layer, X-basis measure each power-product wire and, on outcome 1, apply the
+`CZ` correction and reset the wire. Its inner body is `measStep` with `body := CZ …`, and it contains
+no `call`, which makes it the cheapest gadget of the program to close vertically.
+
+## Scope
+
+§1 holds at every `dim` and for every pair of branches. Composing the step over the loop indices and
+discharging the phase hypothesis `hP` of `measWordUncompute_perfect` are separate steps and are not
+done here.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease
 

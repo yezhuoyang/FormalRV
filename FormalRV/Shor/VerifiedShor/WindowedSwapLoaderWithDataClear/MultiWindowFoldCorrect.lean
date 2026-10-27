@@ -1,6 +1,19 @@
-/- WindowedSwapLoaderWithDataClear — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction
+
+/-!
+# Multi-window selected-add fold correctness and its arithmetic aggregation
+
+This module proves that applying the window-size-2 selected-add gates over the windows performs the
+iterated step spec, first for a prefix of `m` windows and then for all
+(`toyWindowed2SelectedAddGate_correct_prefix`, `toyWindowed2SelectedAddGate_correct`). It aggregates
+the arithmetic: with the decoded multiplier `windowed2Value` and the running table sum
+`windowed2TableSum`, the iterated step equals `acc + a * x` modulo `N`
+(`windowedStepSpecIter2_eq_acc_plus_tableSum_mod`,
+`windowed2TableSum_mod_eq_mul_windowed2Value_mod`, `windowedStepSpecIter2_eq_mul_mod`).
+`toyWindowed2SelectedAddGate_target_mul_correct` is the circuit-facing corollary on the target
+register.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

@@ -1,5 +1,14 @@
-/- WindowedLoaderBitExtraction — Part5 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.PerWindowSelectedAddFrame
+
+/-!
+# Per-window selected add on a multi-window input
+
+This module proves `toyWindow2SelectedAddGate_on_windowed2Input`: on the multi-window encoding
+`windowed2Input`, the window-size-2 selected-add gate for window `k < numWin` performs that window's
+accumulator update, with the other windows' bits as a frame. The auxiliary
+`toyWindow2SelectedAddGate_active_extended` extends the single-window active case to the
+multi-window input.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

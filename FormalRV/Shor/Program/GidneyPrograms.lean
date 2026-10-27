@@ -1,22 +1,22 @@
-/-
-  FormalRV.Shor.Program.GidneyPrograms — the GE2021 and Gidney-2025 programs in the MINIMAL
-  language (`GateLang`), with simple fast tests.
-
-  The point of this file is to show that the minimal core is enough: **everything in both
-  papers is an ordinary circuit.**  There is no `prim` and no paper-specific primitive.  In
-  particular the five things that used to be opaque are now gadgets built from X/CX/CCX/H/Rz
-  plus measurement and classical feedback:
-
-      npar_H        -> a loop of H
-      QFTinv        -> `scIQFT`: H + classically-controlled Rz, driven by measured bits
-      measure_phase -> a loop of `measure`
-      phaseup       -> an AND ladder with CZ leaves (CZ = ctrl + Rz)
-      cosetPrep     -> H on the runway band + a controlled modular add
-
-  `mz` (measure-and-reset) is likewise no longer primitive: it is
-  `measure q c ; cif c (X q)` — which is also what Gidney's measured uncompute physically does.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# GE2021 and Gidney 2025 gadgets in the minimal circuit language, with fast tests
+
+This module shows that the minimal core of `GateLang` is enough for both papers: everything is an
+ordinary circuit, with no `prim` and no paper-specific primitive. Its gadget library `gidneyGadgets`
+builds the formerly opaque operations from `X`, `CX`, `CCX`, `H`, `Rz`, measurement and classical
+feedback: `npar_H` as a loop of `H`, `QFTinv` as the semi-classical `scIQFT`, `measure_phase` as a
+loop of `measure`, `phaseup` as an AND ladder with `CZ` leaves, `cosetPrep` as `H` on the runway
+band plus a controlled modular add, and `mz` as `measure q c ; cif c (X q)`. The measured
+AND-uncompute release cell `measANDNRelease` is an X-basis measurement with a conditional phase
+fixup, as both papers describe, with the negative controls `zBasisReleaseOLD` and
+`measNoFixupRelease`. The tests define the paper's EXOR transform `tbarGE` and its table-slice
+family `tbarGEAt`, `tbarFamGE` (`tbarGEAt_zero`, `tbarFamGE_below`) and check by `#guard` the
+corrected carry release, the cost column of the corrected adder, the coset preparation, the
+power-product release and the GE2021 measured unlookup. The two top-level programs are not here; the
+acceptance criterion for a replacement is in `Gidney2025PaperCost`.
+-/
 
 namespace FormalRV.Shor.Program.GidneyPrograms
 

@@ -1,5 +1,19 @@
-/- WindowedLoaderBitExtraction — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction.ShiftedLayoutDisjointness
+
+/-!
+# `q_start`-parametric selected-add gates, their frame, and the Architecture D input
+
+This module makes the window-size-2 selected-add gates parametric in the base `q_start` of the
+Cuccaro workspace (`toyWindow2Case1Gate_qstart`, `toyWindow2Case2Gate_qstart`,
+`toyWindow2Case3Gate_qstart`, `toyWindow2SelectedAddGate_qstart`) and proves their frame property:
+they commute with an update at any position disjoint from the layout
+(`sqir_modAdd_qstart_commute_update_disjoint`,
+`toyWindow2SelectedAddGate_qstart_commute_update_disjoint`, and its data-position corollary). For
+Architecture D, which reads window `k` from bits `2k` and `2k+1` of the data register, it defines
+the positions `gidneyB0Idx`, `gidneyB1Idx`, `gidneyFlagPos` and the compute input
+`gidneyComputeInput`, with its readbacks (`gidneyComputeInput_data`, `gidneyComputeInput_b0`,
+`gidneyComputeInput_b1`, `gidneyComputeInput_at_flagPos`) and the shifted-layout distinctness facts.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

@@ -1,5 +1,12 @@
-/- WindowedCaseUnifiedStateEq — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedCaseUnifiedStateEq.Case1NoOpStateEqFT
+
+/-!
+# Case-1 gate is the identity on the (false, false) window input
+
+This module proves `toyWindow2Case1Gate_state_eq_FF_noop`: on
+`toyWindow2Case3Input acc b0Idx b1Idx false false` the window-size-2 case-1 selected-add gate
+returns exactly its input, because its firing condition `b0 ∧ ¬b1` is false.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

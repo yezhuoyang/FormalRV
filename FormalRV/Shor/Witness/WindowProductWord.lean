@@ -1,17 +1,17 @@
-/-
-  The product of the window products over an exponent word.
-
-  `WindowProducts` gives one window: `winProd g h N w mx m j a`, a number below `N`.  A windowed
-  residue-number exponentiation (Gidney 2025, loop 1) reads the `m`-bit exponent word `y` in `W`
-  windows of `w` bits and multiplies the selected window products; `winWord` is that product over
-  the integers.  It is below `N ^ W` (`winWord_lt`), which is why a residue system with
-  `∏ P ≥ N ^ W` holds it without wrap-around, and modulo `N` it is the two-base power
-  `g ^ (y mod 2^mx) * h ^ (y / 2^mx)` (`winWord_mod_of_lt`), for every window layout that covers
-  the word, including a window that straddles `mx`.
--/
 import Mathlib.Tactic
 import FormalRV.Shor.Witness.WindowProducts
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Product of the window products over an exponent word
+
+A windowed residue-number exponentiation (Gidney 2025, loop 1) reads the `m`-bit exponent word `y`
+in `W` windows of `w` bits and multiplies the selected window products `winProd`; this module
+defines that product over the integers, `winWord`. It is below `N ^ W` (`winWord_lt`), so a residue
+system with `∏ P ≥ N ^ W` holds it without wrap-around, and modulo `N` it is the two-base power
+`g ^ (y mod 2^mx) * h ^ (y / 2^mx)` (`winWord_mod`, `winWord_mod_of_lt`) for every window layout
+that covers the word, including a window that straddles `mx` (`sum_winExpG`, `sum_winExpH`).
+-/
 
 set_option autoImplicit false
 

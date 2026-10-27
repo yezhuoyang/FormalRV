@@ -1,5 +1,14 @@
-/- WindowedMultiplyAddSpecification — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification.ReusableGuardAndCase1Unified
+
+/-!
+# Case-2 no-op state equalities and the unified case-2 state equality
+
+This module proves that the window-size-2 case-2 selected-add gate, which fires only on window bits
+`(false, true)`, is the identity on the other three inputs (`toyWindow2Case2Gate_state_eq_TT_noop`,
+`toyWindow2Case2Gate_state_eq_TF_noop`, `toyWindow2Case2Gate_state_eq_FF_noop`), using the reusable
+no-op helpers. `toyWindow2Case2Gate_state_eq_unified` combines them with the firing case into one
+state equality for arbitrary `(b0, b1)`.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

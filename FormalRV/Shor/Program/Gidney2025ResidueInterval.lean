@@ -1,21 +1,18 @@
-/-
-  FormalRV.Shor.Program.Gidney2025ResidueInterval: cyclic intervals of residues, and how far two
-  of them are apart as sets.
-
-  `cycInterval T W a` is the set `{(s + a) mod T : s < W}`: the values a masked accumulator word
-  takes when the mask value `s` runs over `[0, W)` and the rest of the word is `a`. An interval no
-  longer than the modulus lists its points once (`cycInterval_injOn`, `card_cycInterval`). Two
-  intervals of one length whose starts are at cyclic distance `devNum T a b`
-  (`Gidney2025ResidueDistance`) differ in at most twice that many points
-  (`card_symmDiff_cycInterval_le`); the length of the interval plays no part in that bound.
-
-  Pure finite-set arithmetic: no program object and no state vector appears here. Used by the
-  masked-state distance of the Gidney 2025 audit (finding S2, stage 6, theorem T5).
--/
 import Mathlib.Tactic
 import Mathlib.Data.Finset.SymmDiff
 import FormalRV.Shor.Program.Gidney2025ResidueDistance
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Cyclic intervals of residues and their symmetric difference
+
+This module defines `cycInterval T W a = {(s + a) mod T : s < W}`, the values a masked accumulator
+word takes when the mask value `s` runs over `[0, W)`. An interval no longer than the modulus lists
+its points once (`cycInterval_injOn`, `card_cycInterval`), and two intervals of one length whose
+starts are at cyclic distance `devNum T a b` differ in at most twice that many points
+(`card_symmDiff_cycInterval_le`), whatever the length. It is pure finite-set arithmetic, used by the
+masked-state distance of the Gidney 2025 audit.
+-/
 
 set_option autoImplicit false
 

@@ -1,5 +1,17 @@
-/- WindowedMultiplyAddSpecification — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification.Case2NoOpReusable
+
+/-!
+# Case-3 no-ops, composed selected-add correctness and its spec form
+
+This module proves that the case-3 selected-add gate, which fires only on window bits
+`(true, true)`, is the identity on the other inputs and gives the unified case-3 state equality
+(`toyWindow2Case3Gate_state_eq_unified`). From the three unified case equalities it proves
+`toyWindow2SelectedAddGate_correct`, the correctness of the composed window-size-2 selected-add
+gate, with the target-decode bridge `cuccaro_target_val_Case3Input`. The spec wrapper encodes two
+window bits as `windowBits2_to_v`, bridges to `windowedStepSpec` (`windowedStepSpec_window2_bool`,
+`toyWindow2SelectedAddGate_correct_spec`), and packages the result as the contract
+`Window2SelectedAddSpec` with the instance `toyWindow2SelectedAddSpecImpl`.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

@@ -1,29 +1,22 @@
-/-
-  FormalRV.Shor.CFS.EkeraLemma7 — the FAITHFUL Ekerå–Håstad Lemma 7 (1702.00249,
-  `lemma-probability-good-pair`): a specific good pair occurs with probability ≥ 2^{-(m+ℓ+2)}.
-
-  This formalises the paper's ACTUAL argument (NOT the factorised two-1-register-peak idealisation),
-  built bottom-up from its three claims:
-
-    * `sum_unit_vectors_sq_ge`  — `claim-sum-unit-vectors` (constructive interference): a sum of `N`
-      unit phasors all within angle `π/4` has squared modulus `≥ N²/2`.  Elementary: the real part
-      is `≥ N·cos(π/4) = N/√2`.
-    * `good_pair_angle_le`      — the good-pair condition `|{dj+2^m k}_{2^(ℓ+m)}| ≤ 2^{m-2}` forces
-      every per-`b` phase angle `(2π/2^(ℓ+m))·(b−2^{ℓ-1})·{dj+2^m k}` to be `≤ π/4` (the paper's
-      bound, l.646–651).
-    * `sq_sum_le_card_mul_sum_sq` / `sum_Te_sq_ge` — `claim-sum-Te-2`: Cauchy–Schwarz gives
-      `∑_e T_e² ≥ (∑_e T_e)² / (#e) = 2^{3ℓ+m−1}`.
-
-  The per-outcome phase here is the paper's EXACT fixed formula `(b − 2^{ℓ-1})·{dj + 2^m k}` — a
-  function of the outcome `(j,k)` and the summation index `b`, NOT a per-outcome free choice; the
-  good-pair hypothesis is genuinely used.  No `sorry`, no `native_decide`, no axioms beyond prelude.
--/
 import FormalRV.Shor.CFS.ArithPrelude
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Algebra.Order.Chebyshev
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Ekerå–Håstad Lemma 7: a good pair occurs with probability at least 2^-(m+ℓ+2)
+
+This module formalises the argument of Lemma 7 of Ekerå–Håstad (arXiv:1702.00249,
+`lemma-probability-good-pair`) from its three claims: constructive interference of unit phasors
+within angle `π/4` (`sum_unit_vectors_sq_ge`), the per-`b` phase-angle bound forced by the good-pair
+condition (`good_pair_angle_le`), and the Cauchy–Schwarz bound on `∑_e T_e²` (`sum_Te_sq_ge`). The
+per-outcome phase is the paper's fixed formula `(b − 2^{ℓ-1})·{dj + 2^m k}`, so the good-pair
+hypothesis is used. `ekera_lemma7` assembles the probability floor from the counting claims as
+hypotheses, and `ekera_lemma7_unconditional` discharges them with the explicit index sets `ehE` and
+`ehBe` (`ehE_card_le`, `eh_per_b_count`, `ehTtot`).
+-/
 
 namespace FormalRV.CFS.EkeraLemma7
 

@@ -1,25 +1,20 @@
-/-
-  FormalRV.Shor.WindowedComposedCost — the BRIDGE between the structurally-composed Toffoli
-  count of `WindowedComposed.modExp` (built from `babbushLookupAdd`) and the paper's reported
-  total `WindowedCostModel.toffoliCount`.  This is what closes the user's concern: the counts
-  are no longer verified in isolation — the full-mod-exp structural count and the paper number
-  are related by ONE proven identity, with the gap NAMED, not hand-waved.
-
-  Per lookup-addition, the paper charges (main.tex l.712, `g_mul`-corrected)
-      perLookupToffoli = 2n + n·g_pad/g_sep + 2^{g_exp+g_mul}
-  whereas the circuit we actually build (`babbushLookupAdd`) costs
-      structPerLookup  = (2^{g_exp+g_mul} − 1) + 2n.
-  The difference is EXACTLY `1 + n·g_pad/g_sep`:
-      • `+1`           : the paper rounds the babbush lookup `2^w − 1` up to `2^w`;
-      • `+n·g_pad/g_sep`: the runway-folding additions (main.tex l.695 — "several small additions
-                          to temporarily reduce the runway registers") that a single
-                          lookup-addition does not contain.
-  Both terms are real modelling choices in the paper; our composed circuit is HONEST about
-  omitting them (it is the bare lookup-add-uncompute loop), and the total gap is therefore
-  exactly `LookupAdditionCount · (1 + n·g_pad/g_sep)`.
--/
 import FormalRV.Arithmetic.Windowed.WindowedCostModel
 import FormalRV.Shor.WindowedComposed
+
+/-!
+# Structural Toffoli count against the paper's reported total
+
+This module relates the structural count of `WindowedComposed.modExp` to the paper's total
+`WindowedCostModel.toffoliCount` by one proven identity. Per lookup-addition the paper charges
+`2n + n·g_pad/g_sep + 2^{g_exp+g_mul}` (main.tex l.712) while the built circuit costs
+`structPerLookup = (2^{g_exp+g_mul} − 1) + 2n`, so the gap is exactly `1 + n·g_pad/g_sep`
+(`perLookup_gap`): the paper rounds the lookup up to `2^w` and charges runway-folding additions that
+a lookup-addition does not contain. The total gap is the lookup-addition count times that
+(`total_gap`), the structural count is a lower bound on the paper's (`structToffoliCount_le_paper`),
+and at RSA-2048 the per-lookup costs are `5119` and `5206` over `503,808` lookup-additions
+(`rsa2048_head_to_head`), with the concrete circuit's `EGate.toffoli` equal to the structural model
+(`rsa2048_structural_circuit_toffoli`, `rsa2048_circuit_matches_model`).
+-/
 
 namespace FormalRV.Shor.WindowedComposedCost
 

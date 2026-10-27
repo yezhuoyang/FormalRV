@@ -3,8 +3,6 @@ import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.QParam.Elab
 
-set_option autoImplicit false
-
 /-!
 # A record-parity grid of `CZ`s on basis pairs
 
@@ -13,12 +11,11 @@ mask selects and that reads `1`: the lowering of `when ⊕ k < W . (c[cb + k] �
 (`Circ.cifPar`, a fold of `Com.meas` on the record wires). On a basis pair whose records agree, the
 grid multiplies each label by the sign of its count (`mpp_pair`); on any pair, by the product of
 its selected cells' record coefficients (`mpp_pair_any`). An elaborated grid, at any argument
-expressions, lowers to `mppCom` (`mppCom_lower`).
-
-Moved from `GidneyEkera2021/Semantic/FullState/Lookup/MaskedPhase.lean` §3 (2026-10-09), where it was
-proved for GE2021's `maskedPhaseParity`, so that Gidney2025's inline phaseup grids use the same
-lemmas instead of a copy.
+expressions, lowers to `mppCom` (`mppCom_lower`). GE2021's `maskedPhaseParity` and Gidney 2025's
+inline phaseup grids use these lemmas.
 -/
+
+set_option autoImplicit false
 
 namespace FormalRV.Shor.ProgramAdapters.ParityGridPair
 

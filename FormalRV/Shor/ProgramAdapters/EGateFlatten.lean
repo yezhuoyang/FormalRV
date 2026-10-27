@@ -1,33 +1,20 @@
-/-
-  FormalRV.Shor.ProgramAdapters.EGateFlatten
-  ──────────────────────────────────────────
-  SHARED INFRASTRUCTURE: the total ATOM FLATTENER for `Gate` / `EGate`, and its soundness.
-
-  ## Which obligation this discharges
-
-  NONE.  This is a third IR bridge beside `CircGateBridge` and `CircEGateBridge`: a way to turn a
-  LIST equality (decidable in linear time) into an equality of ACTIONS at every state, quotienting
-  away the two action-neutral differences that block a `rfl`/`decide` transport —
-
-  * `.seq` ASSOCIATION      (`eflat (.seq a b) = eflat a ++ eflat b`), and
-  * `Gate.I` PADDING        (`gflat .I = []`).
-
-  It carries no GE2021 content, no configuration, and no obligation vocabulary, which is why it
-  lives beside the other bridges rather than inside a certificate.
-
-  ## What this module DELIBERATELY does not import
-
-  * `FormalRV.Contract.*` — the flattener is an IR fact, not an obligation.
-  * `FormalRV.Shor.Program.GateLang` / `CircEGateBridge` / `CircEGateRail` — nothing here mentions
-    `Circ`; a `Circ` consumer composes this with `toEGate` itself.
-  * `MeasUncomputeAt` — no QROM, no `pos` map, no depth induction.
-
-  Its entire mathematical import is `FormalRV.Shor.MeasUncompute` (for `EGate`).
-
-  Every declaration below moved VERBATIM out of `GE2021QROMForall` §4.
--/
 import FormalRV.Shor.MeasUncompute
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Atom flattener for `Gate` and `EGate` and its soundness
+
+This module defines the atom flatteners `gflat` (a `Gate` to its non-identity atoms) and `eflat` (an
+`EGate` to its reversible and measured atoms), which quotient away `.seq` association and `Gate.I`
+padding, so that an equality of atom lists, decidable in linear time, transports to an equality of
+actions at every state. The T-count is a function of the atom list (`gflat_tcount`, `eflat_tcount`,
+`tcount_eq_of_eflat_eq`), the atom list has the same action as the term
+(`applyNat_eq_eapply_eflat`), and equal atom lists give equal actions (`applyNat_eq_of_eflat_eq`);
+`eflat_quotients_association_and_padding` shows `eflat` is not injective. `eflat_foldl_seq` and
+`range_map_desc` support flattening arguments over loops for all parameters. It is an IR bridge
+beside `CircGateBridge` and `CircEGateBridge`, with `MeasUncompute` (for `EGate`) as its only
+mathematical import, and discharges no obligation.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.EGateFlatten
 

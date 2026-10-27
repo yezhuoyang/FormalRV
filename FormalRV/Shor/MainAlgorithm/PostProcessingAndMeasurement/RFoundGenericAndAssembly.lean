@@ -1,5 +1,16 @@
 import FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.RFoundExactRationalCase
 
+/-!
+# Order recovery `r_found_1` and the closing lemmas of the post-processing
+
+This module proves the generic branch `TODO_r_found_1_core_generic`
+(`s_closest m k r · r ≠ k · 2^m`) of the claim that the continued-fraction post-processor `OF_post`
+returns `r` on the outcome `s_closest m k r` when `gcd(k, r) = 1`, and combines it with the
+exact-rational branch in `TODO_r_found_1_core`. `r_found_1` follows by unfolding the indicator
+`r_found`. The module also states `phi_n_over_n_lowerbound` from `phi_n_over_n_lowerbound_proved`
+and proves `prob_partial_meas_nonneg`.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **Generic branch of `r_found_1_core`**: case when

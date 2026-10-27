@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.QPEPeakBound
 
+/-!
+# Recovering `k/r` as a convergent of `s_closest m k r / 2^m`
+
+This module proves that `s_closest m k r / 2^m` is within `1/(2·2^m)` of `k/r`
+(`s_closest_close_to_k_over_r`), that under `BasicSetting` this is at most `1/(2r²)`
+(`khinchin_precond`, `khinchin_applies_to_s_closest`), and hence, by Legendre's criterion in
+Mathlib, that `k/r` is a convergent of `s_closest m k r / 2^m` when `gcd(k, r) = 1`
+(`k_over_r_is_convergent`).
+-/
+
 namespace FormalRV.SQIRPort
 
 /-! ### Phase-3 building blocks for `r_found_1` (added 2026-05-23)

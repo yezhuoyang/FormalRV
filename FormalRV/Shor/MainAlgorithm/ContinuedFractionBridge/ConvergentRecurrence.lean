@@ -1,5 +1,17 @@
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.CFAuxStreamMatchingStrong
 
+/-!
+# Convergent recurrence for `GenContFract.of` and the `OF_post_step` bridge
+
+This module proves the convergent recurrence `of_convs_succ_via_fract`: the `(n+1)`-th convergent of
+`v` is `⌊v⌋ + 1/(n-th convergent of (Int.fract v)⁻¹)`, and its swap form `of_convs_succ_lt` for
+`0 < o < m`. It connects Mathlib's convergents at termination (`mathlib_convs_at_term`) and the
+generalised integer denominators `mathlib_dens_int_gen` to `mathlib_OF_post_step`, and equates the
+Nat-valued Mathlib step with the ported `OF_post_step` in the divisible case
+(`mathlib_OF_post_step_nat_eq_OF_post_step_div_general`) and at non-boundary steps
+(`mathlib_OF_post_step_nat_eq_OF_post_step_nonboundary`).
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **Convergent recurrence for `GenContFract.of`** (Phase 3 r_found_1

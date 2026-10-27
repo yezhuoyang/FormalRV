@@ -1,5 +1,16 @@
 import FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.PartialMeasurementOrthogonalSum
 
+/-!
+# QPE success bound from an orthonormal orbit decomposition
+
+This module proves the QPE success bound `≥ 4/(π² r)` for measuring `s_closest m k r` on a state of
+the orbit form `(1/√r) ∑ⱼ qpe_phase_state m (j/r) ⊗ βⱼ` with orthonormal `βⱼ`
+(`QPE_MMI_correct_from_orbit`), then for any state equal to that form
+(`QPE_MMI_correct_from_orbit_state_eq`, `QPE_MMI_correct_from_Shor_orbit_state`).
+`QPE_MMI_correct_assuming_orbit_factorization` states the bound for the Shor setting
+(`BasicSetting`, `ModMulImpl`) under the hypothesis that such an orbit decomposition exists.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **`QPE_MMI_correct_from_orbit`** (added 2026-05-24): state-

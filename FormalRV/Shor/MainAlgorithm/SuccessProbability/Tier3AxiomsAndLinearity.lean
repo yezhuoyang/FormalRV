@@ -1,5 +1,16 @@
 import FormalRV.Shor.MainAlgorithm.SuccessProbability.SpecializedShorVersion
 
+/-!
+# Order and modular-inverse facts, and linearity of `uc_eval`
+
+This module proves the number-theoretic supporting facts of SQIR's `NumTheory.v`: `ord a N`
+satisfies `Order` when `gcd(a, N) = 1` (`ord_Order`), the modular inverse is below the modulus
+(`modinv_upper_bound`), and `a · modinv a N ≡ 1 (mod N)` under `Order a r N`
+(`Order_modinv_correct`). It also lifts `uc_eval` linearity to state-vector superpositions:
+distribution over finite sums (`uc_eval_mul_sum`), scalars (`uc_eval_mul_smul`) and scaled sums
+(`uc_eval_mul_sum_smul`).
+-/
+
 namespace FormalRV.SQIRPort
 
 /-! ### Tier-3 number-theoretic supporting axioms (Coq: `NumTheory.v`) -/

@@ -1,6 +1,19 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.SqirModMulFamilyInstance
 
+/-!
+# SQIR/Cuccaro instance of the verified-multiplier contract
+
+This module packages the existing SQIR/Cuccaro modular-multiplier family `ModMul.circuitFamily` as
+an instance of the generic `VerifiedModMulFamily` interface (`verifiedSqirModMulFamily`), and shows
+that `correct_general` factors through it by applying the generic `shorCorrect`
+(`correct_general_via_interface`); another verified multiplier would supply its own
+`VerifiedModMulFamily` instance. Its documentation describes the controlled-modular-addition
+contract `ControlledModAddImpl` below `VerifiedModMulFamily`: a gate with the six-conjunct clean
+bundle (well-typed, target decode, read zero, top carry and flag false, control preserved) on the
+Cuccaro layout, which excludes other register layouts and measurement-based adders.
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic

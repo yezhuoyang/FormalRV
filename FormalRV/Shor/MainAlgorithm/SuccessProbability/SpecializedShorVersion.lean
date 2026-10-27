@@ -20,6 +20,16 @@ import FormalRV.Shor.OrderFinding.Eigenstate
 import FormalRV.Shor.OrderFinding.TotientLowerBound
 import FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement
 
+/-!
+# Conditional Shor success bound and the specialised setting
+
+This module proves `Shor_correct_var_conditional`: in `BasicSetting` with a well-typed `ModMulImpl`
+family, the success probability `probability_of_success` is at least `κ / (log₂ N)^4`, given the QPE
+success bound `≥ 4/(π² r)` and the totient bound `φ(r)/r ≥ exp(−2)/(log₂ N)^4` as hypotheses;
+`Shor_correct_var_from_QPE_and_totient` is an alias. For the specialised version of SQIR's `Shor.v`
+it defines the ancilla count `modmult_rev_anc`, the modular inverse `modinv` and the order function
+`ord`.
+-/
 
 namespace FormalRV.SQIRPort
 

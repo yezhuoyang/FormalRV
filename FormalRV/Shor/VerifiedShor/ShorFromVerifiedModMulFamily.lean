@@ -3,6 +3,20 @@ import FormalRV.Arithmetic.ModularAdder
 import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Arithmetic.ModMult
 
+/-!
+# `ModMulImpl` for the verified modular-multiplier family
+
+This module proves that the verified SQIR modular-multiplier family implements Shor's oracle
+contract: from the per-iterate inverse arithmetic `pow_iter_inverse_mod` and the lifting
+`MultiplyCircuitProperty_of_mod`, every iterate satisfies `MultiplyCircuitProperty`
+(`f_modmult_circuit_verified_per_iterate`), so the family satisfies `ModMulImpl` and is well-typed
+(`f_modmult_circuit_verified_MMI`, `f_modmult_circuit_verified_uc_well_typed`). It gives the same
+facts from `BasicSetting` and for the bits-parameterized family
+(`f_modmult_circuit_verified_bits_MMI`, `f_modmult_circuit_verified_bits_uc_well_typed`).
+`Shor_correct_with_sqir_verified_modmult_bits` states the success bound for that family under
+`BasicSetting` and the sizing `2 * N ≤ 2^bits`, which hold together only when `N` is a power of two.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

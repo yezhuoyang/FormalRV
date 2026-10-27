@@ -1,5 +1,16 @@
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.EuclideanTerminationEquivalence
 
+/-!
+# Euclidean iteration against Mathlib's continued-fraction stream
+
+This module proves `eucl_iter_match_stream`: for `v = o/m` with `m > 0`, Mathlib's stream entry
+`s.get? i` of `GenContFract.of v` is `⟨1, x⟩` with `x` the quotient of the `(i+1)`-th Euclidean
+iterate of `(o, m)`, at every non-terminated step. With it, `cf_aux_full_matches_mathlib_strong`
+shows that the depth-`(n+2)` output of `cf_aux_full` on `(o, m, 0, 1, 1, 0)` equals Mathlib's
+`contsAux` numerators and denominators at `n+1` and `n+2` when the fraction is not terminated at
+`n+1`, by applying `cf_aux_full_general_match` at `K = 0`.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **Eucl iter ↔ mathlib stream correspondence** (added 2026-05-24):

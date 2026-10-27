@@ -1,5 +1,18 @@
 import FormalRV.Shor.MainAlgorithm.SuccessProbability.Tier3AxiomsAndLinearity
 
+/-!
+# QPE on an eigenstate at `m = 0`, the dimension cast, and the orbit-state reduction
+
+This module proves the base case of QPE on an eigenstate: `QPE_var 0 anc f` is the identity
+(`QPE_var_zero_eq_one`), so it maps `|0^0⟩ ⊗ ψ` to `qpe_phase_state 0 θ ⊗ ψ`
+(`QPE_var_on_eigenstate_zero`); its comments record why the general case is not provable over the
+current `control` definition. It gives the dimension bridge `dim_assoc_eq` for the combined register
+and the invariance `prob_partial_meas_cast` of partial measurement under `QState.cast`. It defines
+the orbit superposition `shor_orbit_state` and proves `QPE_MMI_correct_modulo_qpe_semantics`, the
+QPE success bound for `Shor_final_state` given that its measurement probability equals that of
+`shor_orbit_state`.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-! ## §11. `QPE_var_on_eigenstate` — semantic foundation for QPE correctness

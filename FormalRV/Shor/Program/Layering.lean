@@ -1,51 +1,40 @@
-/-
-  FormalRV.Shor.Program.Layering — TOFFOLI LAYERS, WIDTHS, DEPTH AND BATCH COUNT for `Circ`.
-
-  ## Why this exists
-
-  `Circ` had no circuit-depth notion at all.  `CostSym` answers "how many Toffolis"; `CircGround.depth`
-  is AST nesting depth, not circuit depth; `ObliviousRunwayAdder.ParallelDepth.parallelDepth` is a
-  critical-path depth on `Gate`, over ALL gates rather than Toffoli layers, and `Circ.toGate` drops
-  `ctrl` so the `Gate` rail cannot see a controlled subcircuit anyway.
-
-  Every parallelism claim about these programs is a claim about layer WIDTHS.  Cain–Xu's
-  time-efficient architecture is priced from exactly two of them (arXiv:2603.28627):
-
-      "the circuits are comprised of ≈ 4 log(n) parallel layers of Toffoli gates, each acting on
-       a potentially different subset of logical qubits"                              (main.tex:760)
-      "At each step, the maximum possible number of Toffolis are implemented, corresponding to
-       either P … or the number of remaining Toffoli gates in the current Toffoli layer,
-       whichever quantity is smaller."                                                (main.tex:762)
-
-  The second sentence is `∑_ℓ ⌈w_ℓ / P⌉` — `batchCount` below — and it is NOT the same as the layer
-  count whenever any `w_ℓ > P`.  Neither quantity can be discussed without extracting `{w_ℓ}` from
-  a circuit, which is what this module does.
-
-  ## What is extracted
-
-  `toffSupports` walks the AST and returns, for every operation this repository's cost model
-  charges as a Toffoli, the full set of wires it acts on — **including accumulated `ctrl` wires**.
-  That inclusion is the point: two Toffolis that share a control cannot run in the same layer, and
-  a controlled adder shares its control with everything.  A supports list that dropped `ctrl` would
-  report the parallelism of a circuit nobody is running.
-
-  It mirrors `GateLang.Circ.costN?` case for case, and returns `none` in exactly the same places —
-  an un-inlined `call`, an unresolved `inv`, a `prim`, an `H`/`measure`/`cif` under a quantum
-  control, or more controls than `Gate` can express.  So `toffSupports` and `cost` are two readings
-  of one walk, and `layerWidths_sum_eq_toffCount` (checked per program, not assumed) says the total
-  width equals the Toffoli count.  Without that link the histogram could be about a different
-  circuit than the ledger.
-
-  `asapSchedule` is greedy as-soon-as-possible on the resulting dependency structure: an operation
-  runs one tick after the latest of the wires it touches becomes free.  ASAP is optimal for
-  makespan under pure wire-exclusion, so `toffoliDepth` is the true minimum layer count for the
-  given gate ORDER — not merely an upper bound.  It does not reorder commuting gates, so a smarter
-  compiler could do better; the number is therefore an honest depth for the circuit as written,
-  which is the object being priced.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# Toffoli layers, depth and batch count for `Circ`
+
+This module extracts the parallel structure of a circuit's Toffolis. `opSupports` (`supportsOf`)
+walks the AST and returns, for every operation the cost model charges as a Toffoli, the full set of
+wires it acts on including accumulated `ctrl` wires, mirroring `GateLang.Circ.costN?` case for case;
+a `#guard` that the total width equals the Toffoli count on the test circuits ties it to the
+ledger. A greedy as-soon-as-possible schedule (`stepSched`) gives the layer-width histogram
+`layerWidths`, `toffoliDepth`, `maxLayerWidth` and `toffTotal`, and `batchCount` is
+`∑_ℓ ⌈w_ℓ / P⌉`, the number of magic-state batches at parallelism `P` in Cain–Xu's time-efficient
+architecture (arXiv:2603.28627), which exceeds the layer count whenever a layer is wider than `P`
+(`batchExcess`). The `#guard` validations use serial chains, disjoint layers and shared-control
+layers. The ASAP scheduler
+`tickOf`, `readyAfter`, `asapFrom`, `asapAcc` and `circDepth?` is the one
+`FormalRV/QParam/DepthOne.lean` proves equal to its examples' schedulers (`asapAcc_fst`,
+`asapDepth_eq_acc`).
+
+## Why layer widths
+
+The cost model answers how many Toffolis, not how deep. Every parallelism claim about these programs
+is a claim about layer widths, and Cain–Xu price their time-efficient architecture from two of them:
+"≈ 4 log(n) parallel layers of Toffoli gates" (main.tex:760), and at each step "the maximum possible
+number of Toffolis", either `P` or the Toffolis remaining in the current layer, whichever is smaller
+(main.tex:762). The second is `batchCount`, which differs from the layer count whenever some
+`w_ℓ > P`.
+
+## Supports and schedule
+
+Accumulated `ctrl` wires are part of a support because two Toffolis that share a control cannot run
+in one layer, and a controlled adder shares its control with everything; supports that dropped
+`ctrl` would report the parallelism of a different circuit. ASAP is optimal for makespan under pure
+wire exclusion, so `toffoliDepth` is the minimum layer count for the given supports and gate order,
+not merely an upper bound. It does not reorder commuting gates, so it is the depth of the circuit as
+written, which is the object being priced.
+-/
 
 namespace FormalRV.Shor.Program.Layering
 

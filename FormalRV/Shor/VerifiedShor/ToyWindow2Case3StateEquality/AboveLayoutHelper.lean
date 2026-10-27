@@ -1,5 +1,14 @@
-/- ToyWindow2Case3StateEquality — Part5 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.WorkspaceAndBitExtraction
+
+/-!
+# Above-layout frame of the toy window-2 case-3 gate
+
+This module proves `toyWindow2Case3Gate_aboveLayoutFalse`: the case-3 selected-add gate leaves
+`false` at every position `q ≥ 2 + 2*bits + 1` above the SQIR/Cuccaro layout that is distinct from
+the window bits `b0Idx`, `b1Idx` and the equality flag `flagIdx`. The modular adder commutes with
+the trivial update at `q`, as do the `CCX` layers, so the output at `q` is the input's value there,
+which is `false`.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

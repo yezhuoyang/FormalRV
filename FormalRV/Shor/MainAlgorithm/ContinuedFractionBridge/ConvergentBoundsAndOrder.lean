@@ -20,6 +20,17 @@ import FormalRV.Shor.OrderFinding.Eigenstate
 import FormalRV.Shor.OrderFinding.TotientLowerBound
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions
 
+/-!
+# Convergent denominators, step bounds and the order check of `OF_post'`
+
+This module proves `dens_eq_r_at_convs_eq_kr`: when the `n`-th convergent of `v` equals `k/r` with
+`gcd(k, r) = 1`, its denominator is `r`. A Fibonacci lower bound on denominators
+(`dens_eq_fib_bound`, `pow_two_le_fib`, `fib_step_bound`) bounds the step at which `r` can appear by
+`2m + 1` (`N_step_le_2m_plus_1`). On the order side, `modexp_eq_one_iff_dvd` characterises
+`a^d mod N = 1` by divisibility by the order, and the SQIR port lemmas `OF_post'_zero_or_modexp`,
+`OF_post'_dvd_r`, `OF_post'_nonzero_pre` and `OF_post'_nonzero_equal` show that the post-processing
+`OF_post'` returns `0` or a multiple of `r`, and stays fixed once nonzero.
+-/
 
 namespace FormalRV.SQIRPort
 

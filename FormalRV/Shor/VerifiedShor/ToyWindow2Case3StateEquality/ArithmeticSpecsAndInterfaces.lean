@@ -1,6 +1,18 @@
-/- ToyWindow2Case3StateEquality — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ReservedExtensionSlot
+
+/-!
+# Windowed-lookup arithmetic specs, interfaces and the toy case-3 gate
+
+This module defines the pure arithmetic of a windowed-lookup modular multiplication: the window
+value `windowValue`, the window count `numWindows`, the table value `tableValue`
+(`(a * 2^(k*w) * v) % N`) and the one-step accumulator update `windowedStepSpec`, with their bound
+and zero lemmas (`windowValue_lt`, `tableValue_lt_N`, `windowedStepSpec_lt_N`). It defines the
+interfaces `WindowLayout`, `LookupTableImpl` and `WindowedLookupModMulSpec`, with the instances
+`identityLookupTable` and `trivialSpec`, and the case-3 (`v = 3`) selected-add gate at window size
+2, `toyWindow2Case3Gate`, its input encoding `toyWindow2Case3Input`, its spec interface
+`Window2LookupCase3Spec`, and its correctness `toyWindow2Case3Gate_correct`.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

@@ -1,5 +1,14 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ShorStatesAndHeadlineStatements
 
+/-!
+# QPE peak bound at the closest integer `s_closest`
+
+This module bridges `s_closest` to the analytic QPE peak bound:
+`qpe_phase_discrepancy_s_closest_le_half` shows that `s_closest m k r` is within half a step of
+`2^m · k/r`, so `qpe_prob_at_s_closest_ge` gives the ideal-amplitude probability
+`qpe_prob m (s_closest m k r) (k/r) ≥ 4/π²`. `QPE_MMI_correct_conditional` states the Shor QPE
+success bound conditional on a peak hypothesis for the modular-multiplier family.
+-/
 
 namespace FormalRV.SQIRPort
 

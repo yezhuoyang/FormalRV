@@ -1,5 +1,14 @@
-/- ToyWindow2CaseNoOpHelper — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper.Case1PerPositionHelpers
+
+/-!
+# Workspace facts and full state equality of the toy window-2 case-1 gate
+
+This module proves that the case-1 selected-add gate forces the Cuccaro internal flag at position 1
+to `false` (`toyWindow2Case1Gate_internalFlagFalse`), restores the carry-in at position 2
+(`toyWindow2Case1Gate_carryInRestored`) and the external equality flag at `flagIdx`
+(`toyWindow2Case1Gate_restores_flagIdx`). With the per-position helpers it assembles
+`toyWindow2Case1Gate_state_eq`, the full state equality of the gate on its input encoding.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

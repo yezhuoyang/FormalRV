@@ -1,39 +1,32 @@
-/-
-  FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.FoldAlgebra
-  ═════════════════════════════════════════════════════════
-  CERTIFICATE tier.  **SWEEP ALGEBRA — how to lift a PER-BIT channel identity to a WHOLE
-  `forRange` sweep, generically.**
-
-  ## Why this exists
-
-  `Circ.toBaseCom` lowers a `Circ.forRange` to a LEFT-NESTED `List.foldl` of `Com.useq`
-  (`LeafBridge.toBaseCom_forRange_foldl`).  Every sweep-shaped gadget in this repo therefore arrives
-  as such a fold, and every per-bit theorem — `Deferral.deferred_single_wire` is the current example —
-  has to be lifted across one.  Nothing in the repo did that.  This module does it once.
-
-  ## The shape
-
-  A shipped measured-uncompute emits its per-bit work in THREE separate sweeps (measure-all,
-  correct-all, reset-all) while the theory is stated about ONE fused sweep.  §3's `three_sweeps_fuse`
-  is exactly that identity:
-
-      (∏ₖ M k) ⨾ (∏ₖ C k) ⨾ (∏ₖ R k)   ⩮   ∏ₖ (M k ⨾ C k ⨾ R k)
-
-  given (a) the per-bit fusion `M k ⨾ C k ⨾ R k ⩮ F k`, (b) the cross-bit commutations, and (c) the
-  indices are pairwise distinct (`List.Nodup`).  (c) is not bookkeeping — it is where the LAYOUT
-  obligation enters, and `Unlookup/PosDistinct.unlkPos_inj` is what discharges it for this gadget.
-
-  ## Method note
-
-  Everything is proved POINTWISE on density matrices rather than by chaining `c_useq_assoc`.  That is
-  not laziness: `c_eval (Com.useq a b) ρ = c_eval b (c_eval a ρ)` holds by `rfl`, so at the pointwise
-  level `useq`-associativity is DEFINITIONAL and costs nothing, whereas a `c_equiv`-level chain pays
-  an explicit `c_useq_assoc` at every regrouping.  The commutation proofs below are 3–6 lines each as
-  a result.
--/
 import FormalRV.Core.DensitySem
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Sweep algebra: lifting per-bit channel identities to whole `forRange` sweeps
+
+`Circ.toBaseCom` lowers a `forRange` to a left-nested fold of `Com.useq`, and this module lifts
+per-bit theorems across such folds once. It defines the block product `blockProd` and proves that it
+peels from the left and the right (`blockProd_cons`, `blockProd_snoc`), is congruent in its factors,
+commutes with a block that commutes with every factor (`blockProd_comm`), and splits and reindexes
+(`blockProd_append`, `blockProd_map`, `blockProd_flatMap`). `three_sweeps_fuse` shows that a
+measure-all, correct-all, reset-all sequence is `c_equiv` to the fused per-bit sweep, given the
+per-bit fusion, the cross-bit commutations and pairwise distinct indices, which is where the layout
+obligation enters. Every `forRange` and `forRangeDown` lowers to a `blockProd` of its cells
+(`toBaseCom_forRange_blockProd`, `forRange_blockProd_congr`), also with the cell hypothesis assumed
+only inside the loop's range (`forRange_blockProd_congr_of_lt`,
+`forRangeDown_blockProd_congr_of_lt`), and a measurement-free sweep is exactly `npar`
+(`blockProd_embedU_npar`). Proofs are pointwise on density matrices, where `useq` associativity is
+definitional.
+
+The fold shape is `toBaseCom_forRange_foldl`. A shipped measured-uncompute emits its per-bit work as
+three sweeps while the theory states one fused sweep, and `three_sweeps_fuse` is the identity
+`(∏ₖ M k) ⨾ (∏ₖ C k) ⨾ (∏ₖ R k) ≃ ∏ₖ (M k ⨾ C k ⨾ R k)` under (a) the per-bit fusion
+`M k ⨾ C k ⨾ R k ≃ F k`, (b) the cross-bit commutations and (c) `List.Nodup` of the indices; for the
+unlookup gadget (c) is discharged by `unlkPos_inj`. Working pointwise, `c_eval (Com.useq a b) ρ` is
+`c_eval b (c_eval a ρ)` by `rfl`, so regrouping is free, whereas a `c_equiv` chain would pay a
+`c_useq_assoc` at every step.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 

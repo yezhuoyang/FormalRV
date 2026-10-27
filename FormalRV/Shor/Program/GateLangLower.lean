@@ -1,42 +1,27 @@
-/-
-  FormalRV.Shor.Program.GateLangLower — lowering `Circ` into the repo's FULL quantum IR.
-
-  `Circ.toGate?` targets `Gate` = X/CX/CCX, the reversible-classical fragment, so it refuses
-  `H`, `Rz`, `measure` and `cif` — exactly the constructors GE2021's interleaved, recycled
-  semi-classical QFT is made of.  The fix is to lower into a richer target.  The repo already
-  has one:
-
-      UCom U dim   : seq | app1 | app2 | app3            -- carries H, Rz, CNOT, …
-      Com  U dim   : cskip | useq | embedU | meas        -- `meas n c₁ c₂` = measure wire `n`,
-                                                            run `c₁` if 1, `c₂` if 0
-
-  `Com.meas` is measurement WITH classical branching, so our `measure`/`cif` pair lowers
-  directly, and the derived `mz q c = measure q c ; cif c (X q)` becomes
-  `Com.meas q (X q) cskip` — measure, flip back if it read 1.  That is measure-and-reset stated
-  as what it physically is.
-
-  ## The classical-bit convention
-
-  Our `measure q c` stores an outcome in classical register slot `c`, and `cif c body` may use
-  it arbitrarily later.  `Com.meas` instead FUSES measurement with its use, so a stored bit has
-  no direct counterpart.  We therefore lower under the convention that a classical slot is
-  identified with the wire it was measured from, i.e. `cif c body ↦ Com.meas c body cskip`.
-  This is sound because measuring an already-collapsed wire is idempotent — re-measuring
-  returns the same outcome — so repeated uses of one measurement lower to repeated `meas` on a
-  wire that has already collapsed.  Programs must therefore use `measure q q`.
-
-  ## An honest limitation, stated up front
-
-  Every gate in the target is NONCOMPUTABLE: `BaseUCom.H`/`X`/`Rz`/`CNOT` live inside
-  `noncomputable section` (Core/QuantumGate.lean:71-204) because they carry real angles, and
-  `Gate.toUCom` is a `noncomputable def`.  So this lowering CANNOT be `#eval`-ed, flattened, or
-  numerically welded the way `toGate?` was.  Anything proved about it has to be proved, not
-  evaluated.  That is a property of the repo's quantum IR, not of this lowering — and it is
-  precisely why the reversible fragment was the part we could check numerically.
--/
 import FormalRV.QParam.GateLang
 import FormalRV.Core.GateToUComDef
 import FormalRV.Core.ControlCompile
+
+/-!
+# Lowering `Circ` into the density IR `BaseCom`
+
+`Circ.toGate?` targets the reversible fragment `X`/`CX`/`CCX` and refuses `H`, `Rz`, `measure` and
+`cif`; this module lowers `Circ` into `BaseCom` instead (`Circ.toBaseCom`), whose `Com.meas` is
+measurement with classical branching. `Circ.comReady` is the accepted fragment (no un-inlined `call`,
+unresolved `inv` or `prim`), and `Circ.toBaseCom_of_parBody` and `Circ.toBaseCom_isSome_of_parBody`
+cover parallel bodies. The target gates are noncomputable (`BaseUCom.H`, `X`, `Rz`, `CNOT` and
+`Gate.toUCom` carry real angles), so the lowering cannot be evaluated and is reasoned about by proof.
+
+## The classical-record convention
+
+`Com` has no classical store, so a record lives on a wire. `measure q c` lowers to
+`Com.meas q (X c) cskip`, which flips record wire `c` on outcome 1, and `cif c body` lowers to
+`Com.meas c body cskip`, which runs `body` exactly when record `c` reads 1; neither record index is
+shifted by the `embed` offset, as in `Circ.runAt`. The flip writes `c XOR outcome`, so it is an
+assignment only under two disciplines: records start at `|0⟩`, a precondition on the input state that
+the lowering cannot enforce, and each slot is written at most once, which `checkFile` in
+`FormalRV/QParamSpec/Parser.lean` enforces.
+-/
 
 namespace FormalRV.Shor.Program.GateLang
 

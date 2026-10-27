@@ -22,3 +22,18 @@ import FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification
 import FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction
 import FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear
 import FormalRV.Shor.VerifiedShor.ShorAPIDeprecationCompat
+
+/-!
+# Verified Shor: the end-to-end theorem and its supporting layers
+
+This module imports the parts of the verified Shor development: the relaxed setting and its QPE
+results (`RelaxedSetting`, `RelaxedBasicSetting`, `RelaxedQPE_MMI`), Shor from a verified
+modular-multiplier family (`ShorFromVerifiedModMulFamily`, `VerifiedModMulFamilyCorrectness`,
+`SqirModMulFamilyInstance`), the headline `VerifiedShorTheorem`, the welded modular exponentiation
+`ModExpWelded`, the sizing and setting lemmas, the multiplier interface layers
+(`ControlledModAddLayer`, `MultiplierStepLayerIntro`, `McpAdapterLayerIntro`,
+`ReservedExtensionSlot`), the windowed-multiplier state equalities (`ToyWindow2Case3StateEquality`,
+`ToyWindow2CaseNoOpHelper`, `WindowedCaseUnifiedStateEq`, `WindowedMultiplyAddSpecification`,
+`WindowedLoaderBitExtraction`, `WindowedSwapLoaderWithDataClear`) and the compatibility aliases
+`ShorAPIDeprecationCompat`. Importing it gives the whole layer.
+-/

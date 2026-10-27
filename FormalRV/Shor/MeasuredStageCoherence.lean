@@ -1,32 +1,22 @@
-/-
-  FormalRV.Shor.MeasuredStageCoherence — OFF-DIAGONAL (coherence) outer-product preservation for
-  measured `EGate` circuits.
-  ════════════════════════════════════════════════════════════════════════════════════════════
-
-  `eGate_toCom_basis` proves the DIAGONAL fact `c_eval (EGate.toCom dim g) |f⟩⟨f| = |applyNat g f⟩⟨…|`.
-  Type A needs the OFF-DIAGONAL fact `c_eval (EGate.toCom dim g) |f₁⟩⟨f₂| = |applyNat g f₁⟩⟨applyNat g f₂|`
-  for f₁ ≠ f₂ (the coherence QPE actually creates — e.g. one branch has control bit `j = 1`, the other
-  `j = 0`).  A measured `EGate` preserves such an outer product EXACTLY when every measured (`mz`) wire
-  carries the SAME value on both branches at fire time (otherwise the measurement decoheres the pair):
-  `MeasCompatible g f₁ f₂` captures precisely that per-`mz` condition.
-
-  Reusable engine (no `FormalRV.Audit.*` dependency):
-    * `conj_outer_product₂` — `M (ψ₁ψ₂ᴴ) Mᴴ = (Mψ₁)(Mψ₂)ᴴ` (two-vector unitary conjugation);
-    * `embedU_toUCom_outer` — a base gate preserves outer products (permutation on the basis);
-    * `measReset_outer` — the measure-reset channel preserves `|f₁⟩⟨f₂|` WHEN `f₁ q = f₂ q`
-        (the mz clean-measurement slice — cross-branch coherence survives iff the measured wire agrees);
-    * `MeasCompatible` + `eGate_toCom_outer` — the whole-EGate off-diagonal lift by induction;
-    * `eGate_toCom_outer_conj` — the routing SHELL: an `A ; B ; C` circuit (A,C unitary base gates)
-        preserves outer products iff the inner `B` does — the reusable CNOT-in/CNOT-out wrapper.
-
-  NOT diagonal-only: every result here is stated for TWO possibly-different basis states, and
-  `measReset_outer` genuinely requires only `f₁ q = f₂ q` (NOT `f₁ = f₂`).  No `sorry`, no
-  `native_decide`, no axioms beyond the prelude (enforced by `#verify_clean`).
--/
 import FormalRV.Shor.EGateToUnitaryBridge
 import FormalRV.Shor.EGateShift
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
 import FormalRV.Verifier
+
+/-!
+# Off-diagonal outer-product preservation for measured `EGate` circuits
+
+`eGate_toCom_basis` is the diagonal fact for a measured `EGate`; QPE also needs the off-diagonal
+one, `c_eval (EGate.toCom dim g) |f₁⟩⟨f₂| = |applyNat g f₁⟩⟨applyNat g f₂|`. This module proves it
+when every `mz` wire carries the same value on both branches when it fires (`MeasCompatible`,
+`eGate_toCom_outer`), from `conj_outer_product₂`, `embedU_toUCom_outer` and `measReset_outer`, which
+needs only `f₁ q = f₂ q`; `eGate_toCom_outer_conj` is the unitary `A ; B ; C` wrapper. It derives
+`MeasCompatible` from shifting, bounded footprints and avoided wires (`MeasCompatible_shiftEGate`,
+`MeasCompatible_of_boundedBy`, `MeasCompatible_of_agree_except`). For measured wires that differ
+across branches it states the interface `PhasePerfectPreserving` and proves the off-diagonal
+phase-perfection of Gidney's temporary-AND uncompute (`measANDUncompute_outer`), which survives a
+data-dependent ancilla because both outcomes land on the same cleaned state.
+-/
 
 namespace FormalRV.Shor.MeasuredStageCoherence
 

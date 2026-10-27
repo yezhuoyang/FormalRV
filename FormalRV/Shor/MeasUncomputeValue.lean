@@ -1,58 +1,37 @@
-/-
-  FormalRV.Shor.MeasUncomputeValue — discharging the named obligation
-  `BabbushLookupAddValueSpec` (Boolean value-correctness of the measured
-  lookup-add `babbushLookupAdd`), HONESTLY.
-
-  ## What is proven here
-
-  1. **The general `unaryQROM` selection lemma** (`unaryQROM_selects_word`,
-     plus `unaryQROM_frame` / `unaryQROM_anc_cleared`): the recursive
-     measurement-uncompute babbush QROM `MeasUncompute.unaryQROM` reads
-     EXACTLY the addressed table row — on any state with clean AND-ancillas,
-     each output position `outBase + j` is XOR'd with
-     `f ctrl && (T address).testBit j`, the ancillas come back `false`, and
-     every other position is untouched.  This is the `EGate` analogue of the
-     Gate-level `lookupReadAt_selects`, proven by induction on the recursion
-     depth (it does NOT follow from `lookupReadAt_selects`: `unaryQROM` is a
-     different circuit — the `2^w − 1`-Toffoli merged-AND tree, not the flat
-     `2w·2^w` multi-iteration).
-
-  2. **The unguarded `BabbushLookupAddValueSpec` is UNINSTANTIABLE**
-     (`babbushLookupAddValueSpec_unsatisfiable`): for ANY table `T` that is
-     everywhere positive and ANY parameters, NO decoder pair `decAcc`/`decAddr`
-     satisfies the `∀ f` spec — the all-`false` state is a fixed point of the
-     whole circuit (`babbushLookupAdd_const_false`), so the spec would force
-     `decAcc f₀ = decAcc f₀ + T (decAddr f₀) > decAcc f₀`.
-
-  3. **A LAYOUT finding** (`babbushLookupAdd_misses_table`): `unaryQROM`
-     deposits the table word at the STRIDE-1 positions `outBase + j`, while
-     the Cuccaro adder consumes its addend at the STRIDE-2 positions
-     `q_start + 2·j + 2`.  Whenever the output word is disjoint from the
-     adder block (the natural reading of the parameter list), the adder adds
-     the state's own addend register — the looked-up value NEVER reaches the
-     accumulator, and the final accumulator is provably independent of `T`.
-     A contiguous word can meet a stride-2 register in at most one position,
-     so the only width at which `babbushLookupAdd` genuinely performs
-     `acc += T[addr]` is `W = 1` with `outBase = q_start + 2` (1-bit table
-     words feeding addend bit 0).  Fixing `W ≥ 2` needs `unaryQROM` to take a
-     position MAP (as `lookupReadAt` does) instead of the hard-coded
-     `fun j => outBase + j` — a change to `MeasUncompute.lean`, out of scope
-     here (this file adds no changes to existing files).
-
-  4. **The guarded spec, instantiated on the true regime**
-     (`BabbushLookupAddValueSpecOn` + `babbushLookupAddValueSpecOn_holds`):
-     with `W = 1`, `outBase = q_start + 2`, honest decoders
-     `decAcc = decodeReg (fun i => q_start + 2*i + 1) bits` (the Cuccaro
-     augend) and `decAddr = decodeReg (fun i => addrBase + i) w` (the QROM
-     address), and `P` = the clean-input family (ctrl set, ancillas + carry +
-     addend clean, table value a single bit, no overflow), every `f ∈ P`
-     satisfies `decAcc (applyNat (babbushLookupAdd …) f) = decAcc f + T (decAddr f)`.
-     The guard is necessary: cleanliness (dirty ancillas corrupt the read),
-     `T (addr) ≤ 1` (the W = 1 layout transports one bit), and
-     `acc + T addr < 2^bits` (the spec's RHS has no `% 2^bits`).
--/
 import FormalRV.Shor.WindowedEndToEnd
 import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
+
+/-!
+# Value correctness of the measured lookup-add `babbushLookupAdd`
+
+This module proves the selection lemma for the merged-AND QROM `MeasUncompute.unaryQROM`
+(`unaryQROM_selects_word`, with `unaryQROM_frame` and `unaryQROM_anc_cleared`): on a state with
+clean AND-ancillas it XORs exactly the addressed table row into the output word and clears its
+ancillas, by induction on the recursion depth. It shows that the unguarded
+`BabbushLookupAddValueSpec` is uninstantiable for any everywhere-positive table, because the
+all-false state is a fixed point of the circuit (`babbushLookupAdd_const_false`,
+`babbushLookupAddValueSpec_unsatisfiable`). It records the layout finding
+`babbushLookupAdd_misses_table`: the QROM writes the word at stride-1 positions while the Cuccaro
+adder reads its addend at stride 2, so with the word disjoint from the adder the accumulator is
+independent of the table. The guarded spec `BabbushLookupAddValueSpecOn` holds on the regime where
+the circuit does add, one-bit words at `outBase = q_start + 2` (`babbushLookupAddValueSpecOn_holds`,
+inhabited by `cleanLookupAddInput_nonempty`); `MeasUncomputeAt` gives the variant correct at any
+width.
+
+The selection lemma XORs each output position `outBase + j` with `f ctrl && (T address).testBit j`.
+It does not follow from the `Gate`-level `lookupReadAt_selects`, because `unaryQROM` is a different
+circuit: the merged-AND tree of `2^w − 1` Toffolis, not the flat multi-iteration read. The unguarded
+spec fails because at the all-false state `f₀` it would force
+`decAcc f₀ = decAcc f₀ + T (decAddr f₀) > decAcc f₀`.
+
+The layout: the Cuccaro adder reads its addend at `q_start + 2·j + 2`, and a contiguous word meets a
+stride-2 register in at most one position, so the only regime where `babbushLookupAdd` performs
+`acc += T[addr]` is `W = 1` with `outBase = q_start + 2`. There the decoders are
+`decAcc = decodeReg (fun i => q_start + 2*i + 1) bits` (the Cuccaro augend) and
+`decAddr = decodeReg (fun i => addrBase + i) w` (the QROM address), and the guard `CleanLookupAddInput`
+is necessary: clean ancillas, carry and addend (dirty ancillas corrupt the read), `T addr ≤ 1` (one bit
+is transported), and `acc + T addr < 2^bits` (the spec's right-hand side has no `% 2^bits`).
+-/
 
 namespace FormalRV.Shor.MeasUncomputeValue
 

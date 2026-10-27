@@ -1,5 +1,16 @@
-/- ToyWindow2Case3StateEquality — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.ArithmeticSpecsAndInterfaces
+
+/-!
+# Toy window-2 selected-add gates for cases 1 and 2, and the composed gate
+
+This module defines the window-size-2 selected-add gates for the window values `v = 1` and `v = 2`
+(`toyWindow2Case1Gate`, `toyWindow2Case2Gate`) and proves their correctness
+(`toyWindow2Case1Gate_correct`, `toyWindow2Case2Gate_correct`), with the arithmetic helpers
+`tableValue_window2_v1_eq`, `tableValue_window2_v2_eq`, `windowedStepSpec_window2_v1` and
+`windowedStepSpec_window2_v2`. It defines the composed gate `toyWindow2SelectedAddGate` (case 1,
+then case 2, then case 3) and `windowedStepSpec_window2_v0`, the `v = 0` step that leaves the
+accumulator unchanged.
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

@@ -5,6 +5,20 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
+/-!
+# Shor correctness at the relaxed setting `BasicSettingRelaxed`
+
+`BasicSettingRelaxed` drops the upper bound `2^bits ≤ 2N` of `BasicSetting`
+(`BasicSettingRelaxed_of_BasicSetting`), and this module re-proves the continued-fraction steps
+under it: `s_closest_ub_relaxed`, `s_closest_injective_relaxed`, the canonical sizing
+`VerifiedCircuitSizing_canonical_pow2_succ`, and `r_found_1_relaxed` through the canonical-width
+bridge `BasicSetting_at_canonical_n_of_BasicSettingRelaxed`. `Shor_correct_var_relaxed_with_bound`
+and `Shor_correct_with_sqir_verified_modmult_relaxed` state the success bound for the verified SQIR
+multiplier with the setup separated into `BasicSettingRelaxed`, `VerifiedCircuitSizing` and a
+residual hypothesis `2 ^ bits ≤ 2 * N`. The QPE chain (`QPE_MMI_correct` and its supports) still
+takes the strict setting, although it uses only `N ≤ 2^n`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate

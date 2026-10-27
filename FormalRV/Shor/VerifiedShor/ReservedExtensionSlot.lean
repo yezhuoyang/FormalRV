@@ -1,6 +1,21 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.McpAdapterLayerIntro
 
+/-!
+# MCP adapter layout and the SQIR/Cuccaro MCP bridge through interfaces
+
+This module defines `MCPAdapterLayout`, the level-3 layout that maps the MCP encoding to the shifted
+multiplier layout, and its SQIR/Cuccaro instance `sqirCuccaroLayout`. It exposes the MCP encoding,
+shift and adapter facts as public aliases (`sqirCuccaro_encode_data`, `shift_applyNat_at_lo`,
+`sqirCuccaro_encodeAdapter_correct`, `sqirCuccaro_encodeAdapter_reverse`), and proves through these
+interfaces the in-place candidate state equality, the MCP gate's action on encoded inputs and its
+well-typedness, and that it satisfies `MultiplyCircuitProperty`
+(`sqirCuccaro_inplace_candidate_state_eq_real_via_interface`,
+`sqirCuccaro_gateMCP_apply_encode_real_via_interfaces`,
+`sqirCuccaro_gateMCP_wellTyped_real_via_interfaces`,
+`sqirCuccaro_satisfiesMultiplyCircuitProperty_real_via_interfaces`).
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 namespace MCPAdapter
 open FormalRV.SQIRPort

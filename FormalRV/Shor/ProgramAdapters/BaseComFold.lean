@@ -1,34 +1,20 @@
-/-
-  FormalRV.Shor.ProgramAdapters.BaseComFold
-  ═════════════════════════════════════════
-  **THE CHANNEL OF A `useq`-FOLD IS THE COMPOSITION OF THE PER-CELL CHANNELS.**
-
-  ## Why this is its own module
-
-  Every loop lowering in this repo — `toBaseCom_forRange_foldl`, `toBaseCom_forRangeDown_foldl`,
-  `toBaseCom_forRangeH_foldr` and their `toBaseComFF` twins — produces a `BaseCom` of the shape
-
-      (List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip
-
-  and every consumer that then wants the CHANNEL has to push `c_eval` through that fold.  Doing it
-  per-consumer is the duplication this module removes.
-
-  ABSTRACTION BOUNDARY, deliberately drawn here.  The statement below mentions **only** `BaseCom`,
-  `Com.useq` and `c_eval`.  It says nothing about `Circ`, about lowering, about wires, or about any
-  paper.  That is why it lives beside neither `CircForRangeChannel` (which is `Circ`-level and carries
-  loop INVARIANT rules) nor a paper adapter: it is a fact about the density semantics of a fold, and
-  both papers' loop columns can consume it unchanged.
-
-  WHAT THIS IS NOT.  It is a RE-ASSOCIATION result, not a semantic one — it does not say what any
-  cell computes, and it introduces no Kraus form, no positivity and no trace claim.  A caller supplies
-  the per-cell channel; this module only guarantees the composite is their left-to-right composition,
-  in the loop's own order.
-
-  Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
--/
 import FormalRV.Core.DensitySem
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The channel of a `useq` fold is the composition of the per-cell channels
+
+Every loop lowering produces a `BaseCom` of the shape
+`(List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip`, and this module pushes
+`c_eval` through that fold once for all consumers: `c_eval_foldl_useq` and `c_eval_foldl_useq_cskip`
+give the left-to-right composition of the per-cell channels in the loop's order. The controls
+`c_eval_foldl_useq_two`, `c_eval_foldl_useq_two_reversed` and `c_eval_foldl_useq_cardinality` show
+that the order matters and that no cell is dropped or duplicated. Over the fold, trace preservation
+and positivity are inherited from the cells (`trace_preserved_foldl`, `psd_preserved_foldl`), with
+the two-operator Kraus facts `trace_kraus_two` and `psd_kraus_two`. It is a re-association result
+that mentions only `BaseCom`, `Com.useq` and `c_eval` and says nothing about what a cell computes.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.BaseComFold
 

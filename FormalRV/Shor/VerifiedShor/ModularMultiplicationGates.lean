@@ -1,6 +1,14 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.CanonicalBitWidth
 
+/-!
+# Canonical bit width of the verified modular multiplier
+
+This module defines `canonicalBits N = Nat.log2 (2 * N) + 1`, the canonical data-register width of
+the verified modular multiplier, and proves that it always satisfies the sizing requirements for
+`0 < N` (`circuitSizing_canonical`, from `CircuitSizing.canonical`).
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic

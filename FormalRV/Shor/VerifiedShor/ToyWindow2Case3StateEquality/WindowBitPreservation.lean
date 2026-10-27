@@ -1,5 +1,13 @@
-/- ToyWindow2Case3StateEquality — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality.CasesV1V2AndComposedGate
+
+/-!
+# Window-bit preservation by the toy window-2 case-3 gate
+
+This module proves that the case-3 selected-add gate preserves the value `true` at the external
+window-bit positions `b0Idx` and `b1Idx` (`toyWindow2Case3Gate_preserves_b0Idx`,
+`toyWindow2Case3Gate_preserves_b1Idx`) and restores the equality flag at `flagIdx`
+(`toyWindow2Case3Gate_restores_flagIdx`).
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

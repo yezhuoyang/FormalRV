@@ -1,5 +1,15 @@
-/- ToyWindow2CaseNoOpHelper — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper.Case1StateEquality
+
+/-!
+# Per-position helpers for the toy window-2 case-2 gate
+
+Case 2 (`v = 2`, `b0 = false`, `b1 = true`) normalises with an X-flip on `b0Idx`, where case 1 flips
+`b1Idx`. This module proves that the case-2 selected-add gate leaves the Cuccaro read register at
+`0` (`toyWindow2Case2Gate_readVal`), leaves `false` above the layout
+(`toyWindow2Case2Gate_aboveLayoutFalse`), preserves the window bits
+(`toyWindow2Case2Gate_preserves_b0Idx`, `toyWindow2Case2Gate_preserves_b1Idx`) and restores the
+equality flag (`toyWindow2Case2Gate_restores_flagIdx`).
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

@@ -1,5 +1,19 @@
-/- WindowedMultiplyAddSpecification — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification.Case3NoOpAndComposedCorrect
+
+/-!
+# Multi-window spec, full-state selected-add spec and the multi-window input encoding
+
+This module defines the multi-window arithmetic at window size 2: the per-window value
+`windowBits2_at`, the iterated step `windowedStepSpecIter2` with its bound
+`windowedStepSpecIter2_lt_N`, and the circuit skeleton `windowed2SelectedAddGate`. It proves the
+full-state correctness of the composed selected-add gate (`toyWindow2SelectedAddGate_state_eq_spec`)
+and packages it as the contract `Window2SelectedAddStateSpec` with the instance
+`toyWindow2SelectedAddStateSpecImpl`. It defines the multi-window input encoding `windowed2Input`
+with its readbacks (`windowed2Input_read_b0`, `windowed2Input_read_b1`), target extraction
+(`cuccaro_target_val_windowed2Input`) and workspace frame (`windowed2Input_at_low`), and its
+`q_start`-parametric form `windowed2Input_qstart`, which agrees with it at `q_start = 2`
+(`windowed2Input_eq_qstart_2`).
+-/
 
 namespace FormalRV.Shor.VerifiedShor
 namespace Windowed

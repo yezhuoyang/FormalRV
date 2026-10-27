@@ -1,5 +1,14 @@
-/- PhaseKickback — Part6 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QPE.PhaseKickback.FourierFormQPE
+
+/-!
+# Control-register circuits factor through `kron_vec`
+
+This module, part 6 of `PhaseKickback`, proves that circuits acting only on the control register act
+on `kron_vec χ ψ` through the control component `χ` alone: a CNOT with both qubits in the control
+register (`pad_ctrl_control_kron_vec_factors`) and, by structural induction, any well-typed
+`BaseUCom m` lifted to `m + anc` qubits (`uc_eval_control_register_circuit_kron_vec`). This applies
+to any control-side circuit, such as the inverse QFT of QPE.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

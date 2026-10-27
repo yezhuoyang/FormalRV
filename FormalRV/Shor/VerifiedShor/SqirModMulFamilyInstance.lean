@@ -1,6 +1,14 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.VerifiedModMulFamilyCorrectness
 
+/-!
+# Shor success bound for any verified modular-multiplier family
+
+This module proves `VerifiedModMulFamily.shorCorrect`, the application-facing theorem: for any
+`F : VerifiedModMulFamily a N bits anc` and a relaxed Shor setting `ShorSetting a r N m bits`, the
+success probability of Shor's algorithm with oracle family `F.family` is at least `κ/(log₂ N)⁴`.
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 namespace VerifiedModMulFamily
 open FormalRV.SQIRPort

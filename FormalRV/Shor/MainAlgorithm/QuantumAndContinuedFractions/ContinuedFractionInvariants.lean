@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.OrderAndContinuedFractionDefs
 
+/-!
+# Invariants of the continued-fraction state `cf_aux_full`
+
+This module proves structural facts about the ported continued-fraction iteration: the
+step-at-the-end expression `cf_aux_full_succ_step`, invariance of the output under extra depth after
+termination (`cf_aux_full_depth_invariant`), and stability of the Euclidean iteration once it has
+terminated (`eucl_iter_stable`). `nondiv_of_not_terminated_zero` derives `o % m ≠ 0` from
+non-termination of Mathlib's `GenContFract.of (o/m)` at step 0.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-- **cf_aux_full's "step at end" expression** (added 2026-05-24): when the
