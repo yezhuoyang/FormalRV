@@ -3,13 +3,17 @@ import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 import FormalRV.QParamSpecSys.Services.GadgetServices
 
 /-!
-Admission for the native `Contracted_extraction.compile` opt-in boundary. The selected protocol
-is an assumption: it must measure the exact signed code checks and supply its decoder records,
-using only the reserved workspace, time and services. This is not a proof of fault tolerance.
-The first supported source is one block's extraction followed by decode. All fields below bind
-that complete source to the complete emitted trace; no extraction is accepted by the ordinary
-strict primitive checker. Symbolic programs are checked at an explicitly supplied environment.
+# Admission of contracted extraction protocols
+
+This module admits the native `Contracted_extraction.compile` opt-in boundary (`Contract`, `certify`,
+`Certificate`, `FileCertificate`). The selected protocol is an assumption: it must measure the exact signed
+code checks and supply its decoder records, using only the reserved workspace, time and services. This is
+not a proof of fault tolerance. The first supported source is one block's extraction followed by decode, and
+all fields bind that complete source to the complete emitted trace (`complete_source`, `services_fit`,
+`implementation_services_fit`, `prefix_qubits_fit`); no extraction is accepted by the ordinary strict
+primitive checker. Symbolic programs are checked at an explicitly supplied environment.
 -/
+
 namespace FormalRV.Compile.ContractedExtraction
 open FormalRV.System.SysProg FormalRV.QEC.Parametric FormalRV.QParamSpecSys
 open FormalRV.QParamQEC.Syntax (File CodeBlock)

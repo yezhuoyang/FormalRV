@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlLowering
 import FormalRV.Compile.Lowering.Scoped.ScopedEmbeddingContext
 
-/-! Accepted nested guards generate both branch contexts and reserve the same total band
-on taken and skipped outcomes. Resource and allocation histories are induction conclusions. -/
+/-!
+# Branch contexts of accepted nested guards
+
+This module proves that accepted nested guards generate both branch contexts and reserve the same total band
+on taken and skipped outcomes (`reservations_attach`, `sequence_reserved`, `Lowered.reserved`,
+`Lowered.windows`, `Lowered.empty`). `Lowered.origin`, `Lowered.contexts` and `Lowered.resources` derive the
+resource and allocation histories as induction conclusions.
+-/
+
 namespace FormalRV.Compile.ScopedControlLowering
 
 open TranslationValidation (Environment)

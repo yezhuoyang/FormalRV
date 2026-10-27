@@ -1,8 +1,17 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedAllocationContext
 
-/-! Allocation readiness at the actual placement, including root-level continuations.
-Every retained band is separated after relocation and ends below the next allocation cursor.
-Unlike the nested-body import bound, this admits existing root bands at zero outer offset. -/
+/-!
+# Allocation readiness at the actual placement
+
+This module defines allocation readiness at the actual placement, including root-level continuations.
+`Separated` says the bands of distinct reservations in a ledger are disjoint, and `Ready` says the ledger
+covers the active ports and that every retained band is separated after relocation and ends below the next
+allocation cursor. Unlike the nested-body import bound, readiness admits existing root bands at zero outer
+offset: `of_scoped` derives it from a scoped allocation with imports and `root` at offset zero.
+`Ready.prepare`, `Ready.write`, `Ready.writeFamily` and `Ready.allocated` keep readiness through preparations,
+record writes and fresh allocations.
+-/
+
 namespace FormalRV.Compile.PlacedAllocation
 
 open FormalRV.QEC.Parametric (IdxExpr)

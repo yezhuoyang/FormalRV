@@ -2,9 +2,15 @@ import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextLowering
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordMask
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordBinderContext
 
-/-! Accepted recursive body lowering supplies loop reentry and exact new record histories.
-The entry mask retains the shape of imported ranges and optional branches. Reentry uses
-the source effects proved from the actual replay, rather than assuming an output history. -/
+/-!
+# Loop reentry for recursive record-context bodies
+
+This module proves that accepted recursive body lowering supplies loop reentry and exact new record histories
+(`initial`, `correct`, `step`). The entry mask `entry` retains the shape of imported ranges and optional
+branches and is idempotent (`entry_twice`). Reentry uses the source effects proved from the actual replay
+rather than assuming an output history.
+-/
+
 namespace FormalRV.Compile.RecordContextLoopReentry
 
 open FormalRV.QParamPPM

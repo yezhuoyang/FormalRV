@@ -2,9 +2,16 @@ import FormalRV.Compile.Lowering.Scoped.Placed.PlacedAllocation
 import FormalRV.Compile.Lowering.Loops.LoopBodySlots
 import FormalRV.Compile.Lowering.Records.SymbolicLoopAffine
 
-/-! A loop's retained allocation ledger is checked once for binder independence. Readiness at
-the first iteration then supplies readiness at every affine slot, including table-valued
-pitches, without a caller-provided allocation proof for each iteration. -/
+/-!
+# Loop admission from placed allocation readiness
+
+A loop's retained allocation ledger is checked once for binder independence: `reservationFree` and `stable`
+check that the base, every reservation band and every active port are free of the loop binder. `band_fixed`,
+`moved_free` and `transfer` show that readiness then moves between binder values, and `iterations` and `enter`
+give readiness at every affine slot, including table-valued pitches, without a caller-provided allocation
+proof for each iteration.
+-/
+
 namespace FormalRV.Compile.PlacedLoopAdmission
 
 open FormalRV.QEC.Parametric (IdxExpr)

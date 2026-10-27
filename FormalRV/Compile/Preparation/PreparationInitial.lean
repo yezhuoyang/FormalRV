@@ -2,9 +2,13 @@ import FormalRV.Compile.Execution.ObservedPreparationExecution
 import FormalRV.Compile.Execution.ExecutionEncoding
 
 /-!
-The initial active-register observation must recover the original logical input. A finite
-operator certificate establishes this from an explicit encoder and a selected discarded basis
-state. The resulting theorem works for every logical density, including unnormalized branches.
+# Initial observation of the logical input
+
+The initial active-register observation must recover the original logical input. A finite operator
+`Certificate` establishes this from an explicit encoder and a selected discarded basis state, and
+`Certificate.correct` holds for every logical density, including unnormalized branches. Initial inactive code
+blocks carry fixed encoded junk: `checkEncoding` and `EncodingCertificate` give their encoding matrix with
+`EncodingCertificate.isometry` and `EncodingCertificate.codespace`.
 -/
 
 namespace FormalRV.Compile.PreparationInitial

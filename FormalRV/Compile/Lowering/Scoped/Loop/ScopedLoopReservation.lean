@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopPortReturn
 
-/-! Retain a loop's full logical allocation envelope at the caller's depth. This allocation
-phase preserves the record field for the separately proved family-return phase. Individual
-body reservations, including skipped preparations, are covered by the returned envelope. -/
+/-!
+# Logical allocation envelope of a loop at the caller depth
+
+This module retains a loop's full logical allocation envelope at the caller's depth (`next`, `close`,
+`envelope`). This allocation phase preserves the record field for the separately proved family-return phase,
+and individual body reservations, including skipped preparations, are covered by the returned envelope
+(`allocated`, `depths`, `reenter`, `body_reservation`, `ready`).
+-/
+
 namespace FormalRV.Compile.ScopedLoopReservation
 
 open TranslationValidation (Environment)

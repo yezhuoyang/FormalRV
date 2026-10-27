@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.Source.SourceCounterExpansion
 import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 
-/-! An unused target counter does not affect canonical source replay. Transport preserves the
-actual target actions and all cursor histories; in particular, it does not erase the environment
-stored in a target measurement protocol. Freshness is checked against every source operand. -/
+/-!
+# Unused target counters in canonical source replay
+
+This module proves that an unused target counter does not affect canonical source replay: `factors`,
+`ordinary`, `preparation`, `replay` and `hidden` transport matches between contexts that differ only in the
+counter. The transport preserves the actual target actions and all cursor histories; in particular, it does
+not erase the environment stored in a target measurement protocol. Freshness is checked against every source
+operand.
+-/
+
 namespace FormalRV.Compile.SourceCounterReplay
 
 open FormalRV.QParamPPM

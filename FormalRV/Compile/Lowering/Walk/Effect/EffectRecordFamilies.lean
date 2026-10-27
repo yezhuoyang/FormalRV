@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Walk.Loop.LoopReentryContext
 import FormalRV.Compile.Lowering.Records.RecordFamilies
 
-/-! Loop effects invalidate only the record namespaces a body can write. Scalar and retained
-family entries keep their shape, but affected rows become uncertain. Filtered actual histories
-prove safe reentry on every branch, including mixed-register and overlapping writer families. -/
+/-!
+# Loop-effect masks on retained record families
+
+Loop effects invalidate only the record namespaces a body can write. `mask` keeps the shape of scalar and
+retained-family entries but makes affected rows uncertain (`outcomes`, `entry`, `known`, `cell`). Filtered
+actual histories (`masked`, `masked_writes`, `history`) prove safe re-entry on every branch, including
+mixed-register and overlapping writer families (`reenter`); `mask_twice` shows that masking is idempotent.
+-/
+
 namespace FormalRV.Compile.EffectRecordFamilies
 
 open TranslationValidation (Environment)

@@ -1,9 +1,16 @@
 import FormalRV.Compile.Validation.TranslationValidation
 import Mathlib.Data.Finset.Card
 
-/-! Distinct-parent arithmetic used by R1: each operand contributes one exactly when no earlier
-operand has the same family and block. Logical indices and Pauli axes do not distinguish parents.
-Expressions are shown before the OCaml arithmetic simplifier; every valuation is covered. -/
+/-!
+# Distinct-parent arithmetic for merged measurements
+
+This module verifies the distinct-parent arithmetic used by R1: each operand contributes one exactly when
+no earlier operand has the same family and block (`key`, `equalIndex`, `first`, `count`, with
+`equalIndex_eval`, `first_eval` and `count_eval`). Logical indices and Pauli axes do not distinguish
+parents. Expressions are shown before the OCaml arithmetic simplifier; every valuation is covered.
+`exact_count` and `count_bound` relate the count to the number of distinct parents.
+-/
+
 namespace FormalRV.Compile.ParentCount
 
 open FormalRV.QParamQEC.Syntax

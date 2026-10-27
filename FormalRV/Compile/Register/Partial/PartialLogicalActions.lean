@@ -1,8 +1,16 @@
 import FormalRV.Compile.Register.Partial.PartialLogicalObservation
 import FormalRV.Compile.Register.Logical.LogicalSubsystemActions
 
-/-! An operator acting at a bound storage port is observed at its exact source slot, including
-sparse source registers. Zero insertion and partial trace use the same generated support. -/
+/-!
+# Operator actions at bound ports of a partial logical layout
+
+This module proves that an operator acting at a bound storage port is observed at its exact source
+slot, including sparse source registers. `inclusion_action`, `physical_action` and `observation_action`
+transport an axis through the zero insertion, the physical decoding and the observation, and
+`bound_action` combines them; `axis_cast` handles width casts. Zero insertion and partial trace use the
+same generated support.
+-/
+
 namespace FormalRV.Compile.PartialLogicalActions
 
 open PartialLogicalLayout PartialLogicalObservation

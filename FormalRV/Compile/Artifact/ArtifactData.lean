@@ -1,8 +1,14 @@
 import Lean.Elab.Command
 
-/-! Generated plan declarations need kernel checking, but their large terms do not need
-editor-reference indexes. Scope the metadata setting to each generated declaration; ordinary
-proofs retain their normal editor information. This delegates all elaboration to Lean. -/
+/-!
+# The `artifact_data` command for generated plan declarations
+
+Generated plan declarations need kernel checking, but their large terms do not need editor-reference
+indexes. This module defines the command `artifact_data` (elaborated by `elabArtifactData`), which scopes
+the metadata setting to each generated declaration; ordinary proofs retain their normal editor
+information. It delegates all elaboration to Lean.
+-/
+
 namespace FormalRV.Compile.ArtifactData
 open Lean Lean.Elab Lean.Elab.Command
 

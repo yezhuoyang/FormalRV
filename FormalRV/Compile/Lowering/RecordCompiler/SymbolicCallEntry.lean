@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Call.CallEntryAdmission
 
-/-! A callee uses the published administrative scalar names for its four resource bases.
-These symbolic offsets are independent of the parameter environment. Their values are still
-captured in the caller before simultaneous argument binding. -/
+/-!
+# Symbolic resource bases of a callee
+
+This module gives a callee the published administrative scalar names for its four resource bases (`offsets`);
+these symbolic offsets are independent of the parameter environment, and their values are captured in the
+caller before simultaneous argument binding (`hidden_value`, `values`). `windows`, `invariant` and `floors`
+establish the callee's entry invariants.
+-/
+
 namespace FormalRV.Compile.SymbolicCallEntry
 
 open FormalRV.QParamPPM

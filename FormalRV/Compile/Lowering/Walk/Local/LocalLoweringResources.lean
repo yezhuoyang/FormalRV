@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringTarget
 import FormalRV.Compile.Lowering.Resources.ReservationTraversal
 
-/-! Resource windows are derived from the successful lowering walk, in all four namespaces.
-No prior intermediate allocation schedule or successful output-band check is assumed. -/
+/-!
+# Resource windows of local lowering
+
+Resource windows are derived from the successful lowering walk, in all four namespaces. This module defines
+the allocation `bases` and the emitted `Result.bands`, and proves `step_windows`, `singleton_windows` and
+`resource_windows`, which supplies the complete allocation invariant, and `bands_checked`, by which each
+output namespace passes its check at the final generated allocation cursor. No prior intermediate allocation
+schedule or successful output-band check is assumed.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM

@@ -4,8 +4,16 @@ import FormalRV.Compile.Code.FastEncodingCompleteness
 import Mathlib.Data.List.Sublists
 import Mathlib.Algebra.Order.BigOperators.Group.List
 
-/-! Declaration-level existence of signed stabilizer code vectors, without an encoder receipt.
-The ordered projector expansion retains redundant checks and all signed dependencies. -/
+/-!
+# Existence of signed stabilizer code vectors from the declaration
+
+This module proves the existence of signed stabilizer code vectors at the declaration level, without an
+encoder receipt. The ordered projector expansion (`projector_eq_prod`) retains redundant checks and all
+signed dependencies, and its trace is positive (`projector_trace_positive`, `projector_ne_zero`).
+`nonzero_codespace` shows signed consistency suffices for a nonzero checked codespace, and
+`signed_consistent_iff` that it is also necessary.
+-/
+
 namespace FormalRV.Compile.SignedCodespaceExistence
 
 open FormalRV.QParamQEC.Syntax FormalRV.Framework.PauliSem FormalRV.Framework.PPMUpdate

@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 
-/-! Extensional environment transport preserves scoped origins, retained record families,
-allocation ledgers and the local conditions used by the common compiler. -/
+/-!
+# Extensional environment transport for scoped lowering
+
+This module proves that extensional environment transport preserves scoped origins, retained record families,
+allocation ledgers and the local conditions used by the common compiler: `Equivalent.family_context`,
+`Equivalent.families`, `Equivalent.scoped`, `Equivalent.scoped_sparse`, `Equivalent.scoped_resources`,
+`Equivalent.allocated`, `Equivalent.imports`, `Equivalent.ground_target`, `Equivalent.scoped_leaf`,
+`Equivalent.scoped_sequence` and `Equivalent.scoped_conditions`.
+-/
+
 namespace FormalRV.Compile.EnvironmentTransport
 
 theorem Equivalent.family_context (h : Equivalent a b) (family : RecordFamilies.Family) :

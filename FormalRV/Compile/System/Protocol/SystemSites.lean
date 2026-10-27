@@ -1,9 +1,17 @@
 import FormalRV.QParamSpecSys.Core.RangeEncoding
 import FormalRV.QParamSpecSys.Execution.Lifetimes
 
-/-! Exact physical addresses for the compiler's counted spans. These local transport facts are
-independent of scheduling. Shape acceptance is separate from readiness, resource admission and
-quantum initialization. A zero count denotes no keys and cannot be a reached allocation. -/
+/-!
+# Exact physical addresses for counted spans
+
+This module gives exact physical addresses for the compiler's counted spans. `encode` is the raw ranged
+branch of the OCaml `site_block`, and `encode_keys`, `encode_length`, `encode_unique`, `singleton_keys`,
+`mem_keys` and `valid_span` describe its keys; `counted` builds the allocation or release of a span
+(`counted_shape`, `allocated_keys`, `released_keys`), and `disjoint_spans` composes reserved intervals
+locally. These local transport facts are independent of scheduling. Shape acceptance is separate from
+readiness, resource admission and quantum initialization. A zero count denotes no keys and cannot be a
+reached allocation.
+-/
 
 namespace FormalRV.Compile.SystemSites
 

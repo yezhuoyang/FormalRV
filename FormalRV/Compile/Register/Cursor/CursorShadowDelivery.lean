@@ -2,8 +2,14 @@ import FormalRV.Compile.Register.Cursor.CursorDeliveryReduction
 import FormalRV.Compile.Register.Partial.PartialLogicalShadowObservation
 import FormalRV.Compile.Register.SpectatorReset
 
-/-! The actual signed delivery can be analyzed on the totalized source register. The added
-zero shadows remain spectators of the reset, and observation is the existing cursor observation. -/
+/-!
+# Signed delivery on the totalized source register
+
+The actual signed delivery can be analyzed on the totalized source register. The added zero shadows remain
+spectators of the reset (`extendPartition`, `extend_reset`), and observation is the existing cursor
+observation (`supported`).
+-/
+
 namespace FormalRV.Compile.CursorShadowDelivery
 
 open AddressedPauliMatrix TranslationValidation PreparationExecution SystemTensorEmbedding

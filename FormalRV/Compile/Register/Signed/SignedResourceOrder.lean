@@ -3,8 +3,15 @@ import FormalRV.Compile.Preparation.MagicStatePermutation
 import FormalRV.Compile.Register.Inventory.InventoryBlockChart
 import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 
-/-! Exact conversion from resource block order to source little-endian port order. The CCZ
-tensor index reverses its three port bits; its joint ket is invariant under that reversal. -/
+/-!
+# Resource block order converted to source port order
+
+This module gives the exact conversion from resource block order to source little-endian port order.
+It defines the per-species port permutation `order` and the reader `read`, and proves `read_logical`
+and `named_ket`. The CCZ tensor index reverses its three port bits (`triple_bits`); its joint ket is
+invariant under that reversal.
+-/
+
 namespace FormalRV.Compile.SignedResourceOrder
 
 open PreparationExecution SystemTensorEmbedding SystemTensorPermutation

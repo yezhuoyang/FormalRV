@@ -1,8 +1,16 @@
 import FormalRV.Compile.Register.Signed.SignedCCZObservation
 import FormalRV.Compile.CodeBlock.BlockEncodingFamily
 
-/-! A named signed resource in recursive inventory-block coordinates. Unused logical slots
-are explicit zero states, and the CCZ chart preserves the joint three-port state. -/
+/-!
+# Signed resource chart in inventory-block coordinates
+
+This module places a named signed resource in recursive inventory-block coordinates. It defines the
+physical and logical coordinates `physical` and `logical`, the hidden logical slots `Hidden` with their
+explicit zero state `zero`, and the resource encoder `block`, and proves `zero_column` and `prepared`.
+Unused logical slots are explicit zero states, and the CCZ chart (`triple`) preserves the joint
+three-port state.
+-/
+
 namespace FormalRV.Compile.SignedResourceChart
 
 open BlockEncoding PreparationExecution

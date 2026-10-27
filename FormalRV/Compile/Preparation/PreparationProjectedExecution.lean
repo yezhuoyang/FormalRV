@@ -2,9 +2,14 @@ import FormalRV.Compile.Preparation.PreparationObservedSimulation
 import FormalRV.Compile.Preparation.KrausDiagram
 
 /-!
-Preparation simulation on the actual parent codespaces. Finite projected matrix-unit
-certificates allow physical and logical resets to have different numbers of Kraus operators.
-The whole execution still carries the existing two-sided parent-code invariant.
+# Preparation simulation on the parent codespaces
+
+This module proves preparation simulation on the actual parent codespaces. Finite projected matrix-unit
+certificates allow physical and logical resets to have different numbers of Kraus operators
+(`PreparationCompatible`, `AtomCompatible`, `preparation_natural`, `atom_natural`). The whole execution still
+carries the existing two-sided parent-code invariant (`Compatible`, `compatible_of_original`), and
+`atom_correct`, `derivation_correct` and `execution_correct` give the simulation over the actual parametric
+AST semantics.
 -/
 
 namespace FormalRV.Compile.PreparationProjectedExecution

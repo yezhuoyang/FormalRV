@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveReturnHistory
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursivePortReturnHistory
 
-/-! The native recursive stub returns record and port barriers together. Their histories must
-refer to the same input cursor on each exit branch. Derive both from the executable replay
-receipt, using the existing history relations and a checked source-effect table. -/
+/-!
+# Joint record and port return of a native recursive stub
+
+The native recursive stub returns record and port barriers together, and their histories must refer to the
+same input cursor on each exit branch. This module defines the joint `Transition` and derives it from the
+executable replay receipt (`atoms`, `densePlan`, `plan`), using the existing history relations and a checked
+source-effect table; `certified` states that both native return interfaces hold for the same predecessor
+cursor.
+-/
+
 namespace FormalRV.Compile.RecursiveStubReturn
 
 open FormalRV.QParamPPM

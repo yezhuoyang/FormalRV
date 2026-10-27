@@ -3,13 +3,16 @@ import FormalRV.PauliRotation.Semantics.BasisAction
 import Mathlib.Data.Fin.SuccPred
 
 /-!
-An appended Pauli occupies the highest numbered wire in the existing `opsMat` convention.
-The canonical surgery instrument instead names its carrier as the final tensor factor. This
-module identifies these coordinates explicitly: `(data, carrier)` is encoded as
-`data + 2 ^ n * carrier`. It is a simultaneous row/column reindexing, not a physical SWAP gate.
+# Surgery carrier coordinates in the Pauli tensor convention
 
-All four signed phases and all appended Paulis are preserved. State and instrument transport
-must use the same equivalence; this file does not introduce any new system-gate semantics.
+An appended Pauli occupies the highest numbered wire in the existing `opsMat` convention, while the
+canonical surgery instrument names its carrier as the final tensor factor. This module identifies these
+coordinates explicitly with `surgeryIndex`: `(data, carrier)` is encoded as `data + 2 ^ n * carrier`
+(`surgeryIndex_val`, `surgeryIndex_succ`). It is a simultaneous row/column reindexing, not a physical
+SWAP gate. `opsMat_highBit` and `signedMatrix_append` factor out the carrier, and
+`signedMatrix_connection`, `signedMatrix_bare` and `signedMatrix_parent` give the retained connection,
+bare and parent observables. All four signed phases and all appended Paulis are preserved. State and
+instrument transport must use the same equivalence; this file introduces no new system-gate semantics.
 -/
 
 namespace FormalRV.Compile.SystemSurgeryTensor

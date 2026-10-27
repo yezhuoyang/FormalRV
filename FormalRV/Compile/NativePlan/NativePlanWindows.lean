@@ -1,10 +1,17 @@
 import FormalRV.Compile.NativePlan.NativePlanAllocation
 import FormalRV.Compile.Lowering.Resources.ReservationProducer
 
-/-! Uniform allocation windows from actual native leaf admission. These results consume the
-existing symbolic checks, not sampled environments or assumed resource windows. Gadget frames
-are arbitrary. The resulting derivations are inputs to the existing composition/producer
-theorems; no alternative resource semantics is introduced. -/
+/-!
+# Allocation windows from native leaf admission
+
+This module derives uniform allocation windows from actual native leaf admission: `call_derivation` for a
+checked ordinary call composed with its callee induction hypothesis, `measurement_windows`,
+`measurement_derivation`, `measurement_body` and `measurement_producer` for measurements, and
+`preparation_windows` and `rotation_windows`. These results consume the existing symbolic checks, not sampled
+environments or assumed resource windows, and gadget frames are arbitrary. The resulting derivations are
+inputs to the existing composition and producer theorems; no alternative resource semantics is introduced.
+-/
+
 namespace FormalRV.Compile.NativePlanWindows
 open NativeLoweringPlan NativePlanReservations NativePlanMeasurements TranslationValidation
 open FormalRV.QParamQEC.Syntax

@@ -1,9 +1,17 @@
 import FormalRV.Compile.NativePlan.NativePlanPortBounds
 
-/-! Check parent extraction after all native loop relocations, directly in the emitted syntax.
-The existing scoped counter is exact for addressed parents once distinct origins are separated.
-Every claim holds at arbitrary parameter values, without loop unrolling or a supplied history.
+/-!
+# Parent extraction checked in the emitted syntax
+
+This module checks parent extraction after all native loop relocations, directly in the emitted syntax.
+`separate`, `parentsCheck` and `widthCheck` check distinct parent origins and merged widths, with
+`separate_sound`, `parent_keys`, `parent_count` and `width_sound`; `difference` cancels native relocation
+prefixes before normalization can reassociate their sums. The existing scoped counter is exact for addressed
+parents once distinct origins are separated. `checkFile` checks every extraction of a file, and `file_extract`
+and `file_site` show that every extraction has explicit parents and workspace. Every claim holds at arbitrary
+parameter values, without loop unrolling or a supplied history.
 -/
+
 namespace FormalRV.Compile.EmittedExtraction
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)

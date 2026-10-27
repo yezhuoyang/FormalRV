@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveLowering
 
-/-! First-order semantic obligations extracted from the same scoped lowering receipt.
-The plan retains measurement declarations, rotation bands, moved operands and lexical ranges.
-Its soundness theorem avoids unfolding a concrete proof-carrying receipt at each use site. -/
+/-!
+# Semantic obligations extracted from scoped lowering
+
+This module extracts first-order semantic obligations from the same scoped lowering receipt: a plan is a list
+of `Requirement`s, with `Requirement.Holds` and `Holds`, built by `leaf`, `sequence`, `control` and
+`recursive`. The plan retains measurement declarations, rotation bands, moved operands and lexical ranges, and
+its soundness theorems (`leaf_sound`, `sequence_sound`, `control_sound`, `recursive_sound`) avoid unfolding a
+concrete proof-carrying receipt at each use site.
+-/
+
 namespace FormalRV.Compile.ScopedConditionPlan
 
 open FormalRV.QParamQEC.Syntax (Band LTarget)

@@ -2,9 +2,15 @@ import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceConditions
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedMeasurementReplay
 import FormalRV.Compile.Execution.Dynamic.DynamicReplayProducer
 
-/-! Sequence replay propagates readiness of the actual placed allocation bands. This is the
-common proof for nested-region callers and unrelocated root continuations; neither intermediate
-readiness nor the resulting replay is supplied by the caller. -/
+/-!
+# Sequence replay with placed allocation readiness
+
+Sequence replay propagates readiness of the actual placed allocation bands. This module is the common proof
+for nested-region callers and unrelocated root continuations: `leaf_ready` and `ready` carry readiness through
+a leaf and a lowered sequence, `leaf_matched` matches a leaf, and `replay` builds the sequence replay. Neither
+intermediate readiness nor the resulting replay is supplied by the caller.
+-/
+
 namespace FormalRV.Compile.PlacedSequenceReplay
 
 open FormalRV.QParamPPM

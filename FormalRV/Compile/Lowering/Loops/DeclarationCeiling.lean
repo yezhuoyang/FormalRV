@@ -1,9 +1,14 @@
 import FormalRV.Compile.Lowering.Resources.SymbolicBoundWalk
 import FormalRV.Compile.Lowering.Records.CallSubstitution
 
-/-! Lexical loop declaration ceilings reuse the certified symbolic interval walk. The temporary
-binder separates body occurrences from an equally named outer parameter in the endpoints.
-Acceptance proves bounds at every iteration; no last-trip monotonicity assumption is used. -/
+/-!
+# Lexical loop declaration ceilings
+
+This module computes lexical loop declaration ceilings with the certified symbolic interval walk: `generate`
+renames the loop binder to a temporary name (`rename`, `rename_eval`), which separates body occurrences from
+an equally named outer parameter in the endpoints. `sound` and `covers_local` prove that acceptance bounds the
+expression at every iteration; no last-trip monotonicity assumption is used.
+-/
 
 namespace FormalRV.Compile.DeclarationCeiling
 

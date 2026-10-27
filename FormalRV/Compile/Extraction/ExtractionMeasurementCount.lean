@@ -1,8 +1,13 @@
 import FormalRV.Compile.Extraction.SignedExtraction
 
-/-! Count actual measurement instructions in an accepted extraction circuit. This connects the
-signed-code instrument checker to physical work, without a noise or decoder-correction theorem.
+/-!
+# Counting measurements in an accepted extraction circuit
+
+This module counts the actual measurement instructions in an accepted extraction circuit (`measured`,
+`tokenMeasured`, `check_measurements`, `decoded_count`, `source_measurements`). It connects the signed-code
+instrument checker to physical work, without a noise or decoder-correction theorem.
 -/
+
 namespace FormalRV.Compile.ExtractionMeasurementCount
 open FormalRV.System.SysProg FormalRV.QParamSpecSys
 open SystemSurgery

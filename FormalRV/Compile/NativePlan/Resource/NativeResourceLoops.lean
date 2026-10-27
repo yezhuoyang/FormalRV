@@ -1,9 +1,15 @@
 import FormalRV.Compile.NativePlan.Resource.NativeResourceRelocation
 import FormalRV.Compile.NativePlan.NativePlanLoopWindows
 
-/-! Construct an emitted native range from its accepted placement and pitch, plus the body
-induction hypothesis. Iteration windows and unused pitch are derived here, not supplied by
-each example. Bounds, tables, nonzero lower endpoints and outer call frames remain arbitrary. -/
+/-!
+# Emitted native ranges from placement and pitch
+
+This module constructs an emitted native range (`range`) from its accepted placement and pitch, plus the body
+induction hypothesis. Iteration windows and unused pitch are derived here, not supplied by each example
+(`free`, `pitch_eval`, `pitches_eval`, `placement`, `placement_eval`, `placement_room`). Bounds, tables,
+nonzero lower endpoints and outer call frames remain arbitrary.
+-/
+
 namespace FormalRV.Compile.NativeResourceLoops
 open FormalRV.QParamQEC.Syntax TranslationValidation NativeLoweringPlan
 open NativePlanWindows NativeResourceComposition ReservationTraversal

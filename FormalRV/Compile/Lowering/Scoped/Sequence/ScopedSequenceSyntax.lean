@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Leaf.ScopedLeafSyntax
 import FormalRV.Compile.Target.TargetFuel
 
-/-! Source-structural decoding of the record-aware compiler's exact emitted sequence.
-The compiler result determines every action, placement and sufficient syntax budget. -/
+/-!
+# Exact decoding of the scoped sequence output
+
+This module defines the source-structural decoding `Lowered.decoding` of the record-aware compiler's exact
+emitted sequence, with its tree `Lowered.tree` and syntax budget `Lowered.budget`. The compiler result
+determines every action, placement and sufficient syntax budget (`Lowered.expands`, `Lowered.sufficient`).
+-/
+
 namespace FormalRV.Compile.ScopedSequenceRecords
 
 open FormalRV.QParamQEC.Syntax (Gadget)

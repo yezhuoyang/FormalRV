@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Counter.RecordCompilerCounterLowering
 import FormalRV.Compile.Lowering.RecordCompiler.Descending.RecordCompilerDescendingExecution
 
-/-! Complete caller return and a common compiler receipt for accepted counter-loop lowering.
-All source histories, resource frontiers, active-port branches and target decoding are derived
-from its checked body passes and generated budget/record certificates. -/
+/-!
+# Caller return and receipt of an accepted counter loop
+
+This module gives the complete caller return and a common compiler receipt for accepted counter-loop lowering:
+`summary`, `core` and `after` describe the returned state, `positions`, `ready`, `histories` and `correct`
+prove it, and `output` and `certificate` package the receipt. All source histories, resource frontiers,
+active-port branches and target decoding are derived from the checked body passes and the generated budget and
+record certificates.
+-/
+
 namespace FormalRV.Compile.RecordCompilerCounterReturn
 
 open FormalRV.QParamPPM

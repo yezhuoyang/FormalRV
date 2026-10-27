@@ -2,9 +2,12 @@ import FormalRV.Compile.Execution.ExecutionLaws
 import FormalRV.Compile.Code.EncodingIsometry
 
 /-!
-Transport an entire source execution between logical and encoded Hilbert spaces. The proof
-preserves branch order, all C/M records, lazy guards, loop expansion and resolved calls. Its
-local obligations are Pauli intertwiners, rather than assumed source/target channel equalities.
+# Transporting a source execution between logical and encoded spaces
+
+This module transports an entire source execution between logical and encoded Hilbert spaces (`stateMap`).
+The proof preserves branch order, all C/M records, lazy guards, loop expansion and resolved calls
+(`run_natural`, `measured_map`, `sourceLeaf_natural`, `eval_natural`). Its local obligations are Pauli
+intertwiners (`Compatible`, `ProductCompatible`), not assumed source/target channel equalities.
 -/
 
 namespace FormalRV.Compile.EncodingSimulation

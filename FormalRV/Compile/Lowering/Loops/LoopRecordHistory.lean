@@ -3,9 +3,15 @@ import FormalRV.Compile.Lowering.Loops.LoopBodyLowering
 import FormalRV.Compile.Lowering.Walk.FamilyCompilerContext
 import FormalRV.Compile.Lowering.Calls.CallReturn
 
-/-! Reconstruct retained family writes from the body compiler's actual branch histories.
-Each row is evaluated under the loop binder and translated into its allocated record slot.
-The family summary has exactly the same newest-first order, including skipped writes. -/
+/-!
+# Retained record-family writes from compiled loop-body histories
+
+This module reconstructs retained family writes from the body compiler's actual branch histories: each row is
+evaluated under the loop binder and translated into its allocated record slot, and the family summary has
+exactly the same newest-first order, including skipped writes (`compiled_tracked`, `lookup`). `used`,
+`row_bounded`, `execute_bounded` and `compiled_bounded` bound the record slots the writes use.
+-/
+
 namespace FormalRV.Compile.LoopRecordHistory
 
 open FormalRV.QEC.Parametric (IdxExpr)

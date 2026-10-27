@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceFraming
 
-/-! Construct framed decoding for compiler-generated sequences, embeddings and runtime guards.
-The proof preserves both active branch behavior and the reservation of an untaken branch. -/
+/-!
+# Framed decoding of sequences, embeddings and runtime guards
+
+This module constructs framed decoding for compiler-generated sequences, embeddings and runtime guards:
+`check` is the executable admission, and `accepted` shows that an accepted derivation yields a `Certificate`
+built by `construct`, with `related_ceiling` and `ceiling` bounding the replay. The proof preserves both
+active branch behavior and the reservation of an untaken branch.
+-/
+
 namespace FormalRV.Compile.ScopedControlFraming
 
 open FormalRV.QParamQEC.Syntax

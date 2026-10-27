@@ -1,10 +1,15 @@
 import FormalRV.Compile.Validation.CallFrame
 
 /-!
-A conservative traversal of the actual exported source and target programs. It consumes every
-target instruction and threads measurement bindings and allocation history between local checks.
-Success is executable translation evidence at the supplied parameter environment, not yet a
-whole-program quantum-correctness theorem. Unsupported syntax returns a named error.
+# Traversal validation of exported source and target programs
+
+This module defines a conservative traversal of the actual exported source and target programs. It
+consumes every target instruction and threads measurement bindings and allocation history (`State`,
+`OutcomeBinding`, `CheckedMeasurement`) between local checks (`checkMeasurementPrefix`,
+`checkPreparationPrefix`, `validatePrefix`, `validateCall`, `validateAtDepth`). `validateProgram`,
+`validateHeader`, `validateFile` and `checkFile` lift it to whole programs and files. Success is
+executable translation evidence at the supplied parameter environment, not a whole-program
+quantum-correctness theorem. Unsupported syntax returns a named error.
 -/
 
 namespace FormalRV.Compile.ValidationTraversal

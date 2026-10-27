@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerIteration
 
-/-! Retained-loop compilation parameterized by the recursive body compiler. Both probe and
-positioned passes return compositional receipts. The result constructs iteration histories,
-caller returns, and a receipt consumable by the very same compiler at the next nesting level. -/
+/-!
+# Retained-loop compilation over a recursive body compiler
+
+This module compiles retained loops parameterized by the recursive body compiler: `lower` produces a `Result`
+whose probe and positioned passes both return compositional receipts (`Result.entry`, `Result.summary`,
+`Result.program`, `Result.tree`). `Result.initial_context`, `Result.initial_ready`, `ready`, `leave` and
+`correct` construct iteration histories and caller returns, and `output` and `certificate` give a receipt
+consumable by the same compiler at the next nesting level.
+-/
+
 namespace FormalRV.Compile.RecordCompilerLoop
 
 open FormalRV.QParamPPM

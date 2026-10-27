@@ -1,8 +1,14 @@
 import FormalRV.Compile.Register.Cursor.CursorSourceFactors
 import FormalRV.Compile.Preparation.CanonicalPreparation
 
-/-! Derive the whole source Pauli-product observation equation from successful independent
-source interpretation and target grounding, preserving factor order and signed Y actions. -/
+/-!
+# Source Pauli-product observation equation
+
+This module derives the whole source Pauli-product observation equation from successful independent source
+interpretation and target grounding (`factor_action`, `product_action`, `compatible`), preserving factor order
+and signed Y actions.
+-/
+
 namespace FormalRV.Compile.CursorSourceActions
 
 open FormalRV.QParamPPM

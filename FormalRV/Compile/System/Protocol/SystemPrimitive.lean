@@ -3,15 +3,22 @@ import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.Algebra.Module.Torsion.Free
 
 /-!
-The controlled-X matrices used by the retained-word surgery interpretation agree with the
-repository's independent `Gate.applyNat` CNOT action. `applyMat` is the existing permutation
-matrix of that Boolean action. The fresh check occupies high wire `n`, while each data wire
-`q` must satisfy `q < n`; both matrix indices use the explicit surgery tensor equivalence.
+# Surgery controlled-X matrices agree with the Boolean CNOT action
 
-The proof reuses the two existing CNOT rotation theorems and cancels their common nonzero
-global phase. No gate, circuit, or channel interpreter is defined here. `Framework.Gate`
-has no CZ or CY constructor, so this Boolean endpoint makes no claim about their phases.
-Physical address placement, preparation, readout and routing remain separate contracts.
+This module proves that the controlled-X matrices used by the retained-word surgery interpretation agree
+with the repository's independent `Gate.applyNat` CNOT action; `applyMat` is the existing permutation
+matrix of that Boolean action. `cnot_projector` removes the common phase of the rotation dictionary,
+`cnot_control_high` and `cnot_target_high` identify check-to-data and data-to-check CNOTs with the
+canonical controlled-X and target-parity primitives, and `signed_single_eq_axis`, `axis_data_reindex`
+and `axis_check_reindex` relate single-site words and axes to the surgery tensor.
+
+## Conventions and scope
+
+The fresh check occupies high wire `n`, while each data wire `q` must satisfy `q < n`; both matrix
+indices use the explicit surgery tensor equivalence. The proof reuses the two existing CNOT rotation
+theorems and cancels their common nonzero global phase. No gate, circuit, or channel interpreter is
+defined here. `Framework.Gate` has no CZ or CY constructor, so this Boolean endpoint makes no claim about
+their phases. Physical address placement, preparation, readout and routing remain separate contracts.
 -/
 
 namespace FormalRV.Compile.SystemPrimitive

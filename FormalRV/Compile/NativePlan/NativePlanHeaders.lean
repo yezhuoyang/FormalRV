@@ -1,9 +1,16 @@
 import FormalRV.Compile.NativePlan.NativePlanCalls
 
-/-! Check native header capacities against the same body plans. Classical capacities bound
-the separate syndrome/record namespaces; they are not a count of emitted record events.
-Data capacity rounds the source width up by code.k, and encoded ancillas use their own family.
-Operand range validity and allocation freshness are separate from these declaration bounds. -/
+/-!
+# Header capacities of native plans
+
+This module checks native header capacities against the same body plans (`rootCheck`, `gadgetCheck`,
+`localCheck`, `checkFile`). Classical capacities bound the separate syndrome and record namespaces; they are
+not a count of emitted record events (`capacity`, `capacity_bounds`, `classical_bound`). Data capacity rounds
+the source width up by `code.k` (`dataBlocks`, `data_capacity`), and encoded ancillas use their own family.
+`root_bound` and `gadget_bound` state the bounds an accepted check gives. Operand range validity and
+allocation freshness are separate from these declaration bounds.
+-/
+
 namespace FormalRV.Compile.NativePlanHeaders
 
 open FormalRV.QParamQEC.Syntax

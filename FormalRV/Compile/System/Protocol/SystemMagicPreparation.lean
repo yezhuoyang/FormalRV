@@ -3,15 +3,21 @@ import FormalRV.Compile.Validation.TranslationValidation
 import FormalRV.QParamSpecSys.Execution.Lifetimes
 
 /-!
-A scoped QEC preparation witness for the exact logical allocation and magic-delivery pair at
-explicit source and system boundaries. Both suffixes are retained. The physical port is read
-from the actual allocation and matched in full, including order, to the actual delivery.
-Logical-band indices never determine physical ancilla offsets.
+# Scoped QEC preparation witness for magic-state delivery
 
-The caller binds the supplied code to its source declaration. A same-width system request does
-not identify an encoding. This witness proves neither whole-program translation correctness nor
-an injection or a factory's encoded output state. Timing, workspace, availability and release
-remain the existing resource certificate's obligations; factory-state meaning is external.
+This module defines `QecPreparationWitness`, a scoped QEC preparation witness for the exact logical
+allocation and magic-delivery pair at explicit source and system boundaries, checked by `read`. Both
+suffixes are retained (`source_split`, `system_split`, `source_boundary`, `system_boundary`). The
+physical port is read from the actual allocation and matched in full, including order, to the actual
+delivery (`actual_delivery`, `code_and_extents`, `port_nonempty`, `indexed_operations`); logical-band
+indices never determine physical ancilla offsets.
+
+## Scope
+
+The caller binds the supplied code to its source declaration. A same-width system request does not
+identify an encoding. This witness proves neither whole-program translation correctness nor an injection
+or a factory's encoded output state. Timing, workspace, availability and release remain the existing
+resource certificate's obligations; factory-state meaning is external.
 -/
 
 namespace FormalRV.Compile.SystemMagicPreparation

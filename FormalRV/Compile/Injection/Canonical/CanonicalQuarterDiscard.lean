@@ -1,8 +1,16 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalHelperDiscard
 import FormalRV.Compile.Injection.Canonical.CanonicalQuarterCorrect
 
-/-! Discarding the actual quarter-capsule helper gives four equally weighted branches
-of the signed rotation on all remaining wires. Old helper correlations are unrestricted. -/
+/-!
+# Quarter capsule with its helper discarded
+
+This module proves that discarding the actual quarter-capsule helper gives four equally weighted branches of
+the signed rotation on all remaining wires, with no restriction on the old helper correlations.
+`reset_commutes` and `readout_commutes` move the rotation past the helper reset and readout, `branch` and
+`branch_compatible` give the per-branch equations, and `correct` and `correct_compatible` state the observed
+capsule (`observe`, `output`); `sum_output` sums the four branches.
+-/
+
 namespace FormalRV.Compile.CanonicalQuarterDiscard
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation

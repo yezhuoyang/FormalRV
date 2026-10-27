@@ -1,10 +1,16 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerCertificate
 import FormalRV.Compile.Lowering.Walk.Source.SourceCounterExpansion
 
-/-! Decode the retained ascending counter and singleton source-binder structure used for a
-descending loop. Body instructions are supplied by a compiler receipt. The decoded tree keeps
-the administrative counter in each target environment; it is never identified with a tree
-whose environments omit that counter. -/
+/-!
+# Decoding of the descending counter-loop structure
+
+This module decodes the retained ascending counter and singleton source-binder structure used for a descending
+loop: `program`, `innerTree`, `tree` and `decoding` give the syntax and its decoding, with the source index
+`lowerIndex` and the iteration environment `iteration` (`lower_value`, `iteration_value`, `spine_inner`,
+`spine_tree`). Body instructions are supplied by a compiler receipt. The decoded tree keeps the administrative
+counter in each target environment and is never identified with a tree whose environments omit that counter.
+-/
+
 namespace FormalRV.Compile.DescendingCounterSyntax
 
 open FormalRV.QParamQEC.Syntax (Prog Gadget)

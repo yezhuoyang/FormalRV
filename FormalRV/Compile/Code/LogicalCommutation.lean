@@ -1,7 +1,14 @@
 import FormalRV.Compile.Code.SignedPauliMatrix
 
-/-! The checked X/Z symplectic table implies commutation for every compatible logical
-axis, including Y = i X Z. No additional logical representative commutation check is assumed. -/
+/-!
+# Logical commutation from the checked symplectic table
+
+This module shows that the checked X/Z symplectic table implies commutation for every compatible logical
+axis, including `Y = i X Z`: `compatible` proves that selected logicals of the same axis, or at distinct
+indices, commute, using `representative`, `y_left`, `y_right` and `distinct`. No additional logical
+representative commutation check is assumed.
+-/
+
 namespace FormalRV.Compile.LogicalCommutation
 
 open FormalRV.Framework.PauliSem FormalRV.Framework.PPMUpdate

@@ -2,9 +2,15 @@ import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalStructure
 import FormalRV.Compile.FileCertificate.PhysicalFileCoverage
 import FormalRV.Compile.FileCertificate.FileQuantum
 
-/-! Quantum certificate coverage from constructed hierarchical file receipts. Global header,
-scope, replay, decoding and initial logical layout are conclusions, not supplied certificates.
-The remaining premises are local source bounds, code validity and virtual physical layout. -/
+/-!
+# Quantum certificate coverage of hierarchical file receipts
+
+This module derives quantum certificate coverage from constructed hierarchical file receipts
+(`FileReceipt.quantum_complete`), and `FileReceipt.common_quantum_complete` reaches the common sparse-capable
+producer. Global header, scope, replay, decoding and initial logical layout are conclusions, not supplied
+certificates. The remaining premises are local source bounds, code validity and virtual physical layout.
+-/
+
 namespace FormalRV.Compile.HierarchicalLowering
 
 open TranslationValidation

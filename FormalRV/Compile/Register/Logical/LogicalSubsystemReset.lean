@@ -1,8 +1,15 @@
 import FormalRV.Compile.Register.Logical.LogicalSubsystemObservation
 import FormalRV.Compile.Register.WireObservationChart
 
-/-! Reset of selected wires is independent of the ordering of the untouched spectator
-wires. This permits the delivery and source-observation proofs to use one common completion. -/
+/-!
+# Selected-wire reset independent of spectator ordering
+
+This module proves that reset of the selected wires is independent of the ordering of the untouched
+spectator wires: `independent` for two logical-subsystem certificates and `chart_independent` for wire
+observation charts. This permits the delivery and source-observation proofs to use one common
+completion.
+-/
+
 namespace FormalRV.Compile.LogicalSubsystemReset
 
 open LogicalSubsystem PreparationExecution

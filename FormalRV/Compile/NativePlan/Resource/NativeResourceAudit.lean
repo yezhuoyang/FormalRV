@@ -1,12 +1,20 @@
 import FormalRV.Compile.NativePlan.NativePlanArtifact
 import FormalRV.Compile.Lowering.Resources.ReservationProducer
 
-/-! Resource-only whole-file admission. The independent target interpreter expands retained
-calls and loops at an explicit parameter environment; the existing reservation producer then
-constructs the allocation derivation. Neither source quantum histories nor caller-supplied
-local window proofs are inputs. Exhaustion, unsupported syntax, overlap and insufficient
-headers are errors. Acceptance is per environment, not universal acceptance of a parameter
-family. These bounds describe the four QEC address spaces, not physical service work or time. -/
+/-!
+# Resource-only whole-file admission
+
+This module defines resource-only whole-file admission. `certify` builds a `Certificate`: the independent
+target interpreter expands retained calls and loops at an explicit parameter environment, and the existing
+reservation producer constructs the allocation derivation. Neither source quantum histories nor
+caller-supplied local window proofs are inputs. Exhaustion, unsupported syntax, overlap and insufficient
+headers are errors. `complete` shows that composed resource proofs discharge the actual checker,
+`Certificate.windows` and `Certificate.checked` derive all four bounds and pairwise disjointness, and
+`ArtifactCertificate` with `certifyArtifact` pairs the result with source-linked plan admission. Acceptance is
+per environment, not universal acceptance of a parameter family. These bounds describe the four QEC address
+spaces, not physical service work or time.
+-/
+
 namespace FormalRV.Compile.NativeResourceAudit
 
 open FormalRV.QParamQEC.Syntax TranslationValidation

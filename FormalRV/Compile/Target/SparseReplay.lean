@@ -1,7 +1,15 @@
 import FormalRV.Compile.Execution.Dynamic.DynamicReplaySimulation
 
-/-! Replay with unused allocation slots. Administrative reservations change neither physical
-execution nor source observation. Existing consecutive-allocation receipts remain unchanged. -/
+/-!
+# Replay with unused allocation slots
+
+This module defines replay with unused allocation slots. A `Plan` interleaves matched atoms with
+administrative cursor advances (`advance`, `advanceState`), and `Plan.run` executes it. These
+reservations change neither physical execution nor source observation (`Plan.erases`, `Plan.cursors`),
+and `Plan.correct` proves the plan correct from the existing matched-atom laws `LocalLaws` alone, with
+no new quantum axiom. Existing consecutive-allocation receipts remain unchanged.
+-/
+
 namespace FormalRV.Compile.SparseReplay
 
 open FormalRV.QParamPPM

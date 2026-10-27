@@ -2,9 +2,16 @@ import FormalRV.Compile.Code.SignedCodespaceExistence
 import FormalRV.Compile.Code.DeclaredLogicalMatrices
 import FormalRV.Compile.CodeBlock.LogicalEncoderSearch
 
-/-! A nonzero seed for the signed logical encoder, derived from the code declaration.
-Conjugating by a declared logical X cancels the unwanted trace term when adding its logical Z.
-Thus the joint positive projector has the same nonzero trace as the stabilizer projector. -/
+/-!
+# A nonzero seed for the signed logical encoder
+
+This module derives a nonzero seed for the signed logical encoder from the code declaration. Conjugating by a
+declared logical X cancels the unwanted trace term when adding its logical Z (`trace_cancel`,
+`x_commutes_projector`), so the joint positive projector has the same nonzero trace as the stabilizer
+projector (`joint_trace`, `joint_ne_zero`). `zero_column_exists` concludes that some seed gives a nonzero
+zero column.
+-/
+
 namespace FormalRV.Compile.LogicalProjectorExistence
 
 open FormalRV.QParamQEC.Syntax CodeInterpretation SignedPauliMatrix EncodingCompleteness

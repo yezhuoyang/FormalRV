@@ -1,7 +1,14 @@
 import FormalRV.Compile.Register.Partial.PartialLogicalCross
 
-/-! Zero shadows realize exactly the existing sparse logical observation, on arbitrary input
-operators. This is a quantum partial-trace identity, not just agreement on classical basis bits. -/
+/-!
+# Zero shadows realize the sparse logical observation
+
+This module proves that zero shadows realize exactly the existing sparse logical observation, on
+arbitrary input operators. It defines the shadow extension `extend` (`extend_entry`) and the shadowed
+observation `observe`, and proves `correct`. This is a quantum partial-trace identity, not just
+agreement on classical basis bits.
+-/
+
 namespace FormalRV.Compile.PartialLogicalShadowObservation
 
 open PartialLogicalLayout SystemTensorEmbedding SystemTensorPermutation PreparationExecution

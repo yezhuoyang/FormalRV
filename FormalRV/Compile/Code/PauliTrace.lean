@@ -1,8 +1,14 @@
 import FormalRV.Compile.Code.PauliWordMatrix
 import Mathlib.LinearAlgebra.Matrix.Trace
 
-/-! The trace of a full-width signed Pauli word. Only scalar identities have nonzero trace;
-the scalar retains the phase of the authoritative signed multiplication. -/
+/-!
+# Trace of a full-width signed Pauli word
+
+This module computes the trace of a full-width signed Pauli word (`signed_trace`): only scalar identities
+have nonzero trace, `phaseScalar p.phase * 2^n`, and the scalar retains the phase of the authoritative
+signed multiplication. `local_trace` and `tensor_trace` are the one-site and tensor steps.
+-/
+
 namespace FormalRV.Compile.PauliTrace
 
 open FormalRV.Framework.PauliSem FormalRV.PauliRotation SignedPauliMatrix

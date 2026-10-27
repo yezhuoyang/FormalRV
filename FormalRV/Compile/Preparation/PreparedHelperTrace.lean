@@ -2,8 +2,15 @@ import FormalRV.Compile.Execution.Preparation.PreparationObservation
 import FormalRV.Compile.Preparation.PreparationStates
 import FormalRV.Compile.Preparation.PreparationPositivity
 
-/-! Reading and discarding a reset helper leaves a scalar-weighted spectator state.
-The spectator input may be entangled with the old helper before reset. -/
+/-!
+# Reading and discarding a reset helper
+
+Reading and discarding a reset helper leaves a scalar-weighted spectator state; the spectator input may be
+entangled with the old helper before reset. This module proves the general laws `tensor_trace`,
+`readout_reset`, `projector_tensor` and `projector_reindex`, and for the Y state `yDensity` the readout
+weights and resets `y_readout_weight`, `y_readout_reset` and `y_tensor_readout`.
+-/
+
 namespace FormalRV.Compile.PreparedHelperTrace
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation

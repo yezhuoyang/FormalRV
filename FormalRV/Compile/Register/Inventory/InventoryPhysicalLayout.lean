@@ -1,8 +1,17 @@
 import FormalRV.Compile.Register.Block.BlockRegister
 import FormalRV.Compile.Register.LayoutSearch
 
-/-! Generate the full physical register layout from the actual inventory. Every local wire
-of every distinct block participates, including identity positions in its logical operators. -/
+/-!
+# Physical register layout generated from the block inventory
+
+This module generates the full physical register layout from the actual inventory. Every local wire of
+every distinct block participates, including identity positions in its logical operators. `selected`
+and `ordered` list the placed wires (injective by `selected_injective` and `ordered_injective`, within
+the register by `capacity`), `positions` and `generate` build the layout (`generated_wire`), and the
+full encoder `full` is an isometry (`full_isometry`) whose image is exactly the vectors fixed by all its
+checks (`full_complete`).
+-/
+
 namespace FormalRV.Compile.InventoryPhysicalLayout
 
 open AddressedPauliMatrix TranslationValidation

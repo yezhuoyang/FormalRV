@@ -1,10 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.Source.SourceEffects
 import FormalRV.Compile.FileCertificate.ConstructedTraversal
 
-/-! Compute and check source gadget write effects before lowering. Recursive calls are handled
-by a finite Boolean fixed-point search. A checked post-fixed point is sound at every call depth;
-if the search budget is too small, the result conservatively allows all writes. No callee
-history, export list or caller-supplied effect certificate is needed by `inferred_sound`. -/
+/-!
+# Source gadget write-effect inference
+
+This module computes and checks source gadget write effects before lowering. An effect `Table` maps each
+gadget to its flags, `check` tests it and `infer` finds it by the finite Boolean fixed-point search `iterate`,
+which handles recursive calls. A checked post-fixed point is sound at every call depth (`checked_sound`); if
+the search budget is too small, the result conservatively allows all writes. No callee history, export list or
+caller-supplied effect certificate is needed by `inferred_sound`.
+-/
+
 namespace FormalRV.Compile.EffectInference
 
 open FormalRV.QParamPPM

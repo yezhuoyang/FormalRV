@@ -1,10 +1,14 @@
 import FormalRV.Compile.Execution.ExecutionEncoding
 
 /-!
-The declared source register is part of the input contract, including wires absent from the
-executed body. This finite receipt checks the complete declared data interval, its physical block
-inventory, and the canonical logical X/Z action of every data wire. Padding and the data offset
-remain explicit; no completeness claim about arbitrary physical codespace states is required.
+# Canonical input receipt for the declared source register
+
+The declared source register is part of the input contract, including wires absent from the executed body.
+This finite receipt (`check`, `certify`, `Certificate`) checks the complete declared data interval, its
+physical block inventory, and the canonical logical X/Z action of every data wire
+(`Certificate.header_bounds`, `Certificate.physical_layout`, `Certificate.data_block_present`,
+`Certificate.canonical_wire`, `Certificate.data_action`). Padding and the data offset remain explicit; no
+completeness claim about arbitrary physical codespace states is required.
 -/
 
 namespace FormalRV.Compile.CanonicalInput

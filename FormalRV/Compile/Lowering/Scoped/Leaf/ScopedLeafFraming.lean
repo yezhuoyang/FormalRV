@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Calls.CallAtomicCorrespondence
 import FormalRV.Compile.Lowering.Scoped.Call.CallSurgeryCorrespondence
 
-/-! Construct framed decoding and replay correspondence from actual scoped leaf emission.
-No target-decoder success or semantic compatibility proof is supplied by the caller. -/
+/-!
+# Framed decoding of scoped leaf emission
+
+This module constructs framed decoding and replay correspondence from actual scoped leaf emission: `construct`
+builds a `Certificate` for operands that are call-`Local`, with `reflexive` giving the atom compatibility. No
+target-decoder success or semantic compatibility proof is supplied by the caller.
+-/
+
 namespace FormalRV.Compile.ScopedLeafFraming
 
 open FormalRV.QParamQEC.Syntax

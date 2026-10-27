@@ -4,9 +4,16 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopSyntax
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedLoopAdmission
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopBudget
 
-/-! Accepted common body lowering constructs a complete caller return state for a retained
-loop. Canonical iteration replay supplies both branch histories; the endpoint derives the
-returned contexts, resource floors, allocation envelope and caller lexical environment. -/
+/-!
+# Caller return state of a retained effect loop
+
+This module proves that accepted common body lowering constructs a complete caller return state for a retained
+loop (`exit_correct`, `exit_admitted`, `exit_budgeted`, with the variants `exit_correct_placed`,
+`exit_correct_placed_context`, `exit_admitted_context` and `exit_budgeted_context`). Canonical iteration
+replay supplies both branch histories, and the endpoint derives the returned contexts, resource floors,
+allocation envelope and caller lexical environment.
+-/
+
 namespace FormalRV.Compile.ScopedEffectLoopIterations
 
 open FormalRV.QParamPPM

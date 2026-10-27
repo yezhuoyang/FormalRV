@@ -1,6 +1,12 @@
 import FormalRV.Compile.Lowering.Scoped.Leaf.ScopedLeafReplay
 
-/-! Local instruction conditions shared by scoped sequence replay interfaces. -/
+/-!
+# Local instruction conditions of scoped sequences
+
+This module defines `Lowered.Conditions`, the local instruction conditions on a scoped sequence lowering that
+the scoped sequence replay interfaces share.
+-/
+
 namespace FormalRV.Compile.ScopedSequenceRecords
 
 open TranslationValidation (Environment)

@@ -2,8 +2,17 @@ import FormalRV.Compile.Validation.ReachableMergeSigns
 import FormalRV.Compile.System.Protocol.SystemTensorEmbedding
 import FormalRV.Compile.Code.PauliWordMatrix
 
-/-! Interpret the actual signed merged declarations in the same basis as the ideal merge
-instrument. Appended ancillas and decoded signs are derived from the declared Pauli strings. -/
+/-!
+# Signed merged declarations in the ideal merge basis
+
+This module interprets the actual signed merged declarations in the same basis as the ideal merge
+instrument (`flatten`). Appended ancillas and decoded signs are derived from the declared Pauli strings
+(`append_matrix`, `outcome_matrix`). `declared_checks` and `declared_checks_fixed` show that every
+outcome-signed declared generator fixes the flattened ideal merge branch, and
+`declared_bad_dependency_zero` shows that a dependency among the signed checks with a nontrivial scalar
+forces the branch to zero, rather than removing that outcome from the semantics.
+-/
+
 namespace FormalRV.Compile.MergedDeclarationSemantics
 
 open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation

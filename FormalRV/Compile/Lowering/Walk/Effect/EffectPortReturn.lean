@@ -1,9 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.Effect.EffectInference
 import FormalRV.Compile.Lowering.Records.SymbolicPorts
 
-/-! R1 recursive stubs invalidate prepared-port imports only when inferred source effects
-permit a preparation. A successful return lookup is preserved on every execution branch;
-the caller supplies no recursive port history or semantic effect certificate. -/
+/-!
+# Prepared-port imports at an R1 recursive stub
+
+R1 recursive stubs invalidate prepared-port imports only when inferred source effects permit a preparation
+(`returned`). A successful return lookup is preserved on every execution branch (`lookup_origin`,
+`inferred_lookup`); the caller supplies no recursive port history or semantic effect certificate.
+-/
+
 namespace FormalRV.Compile.EffectPortReturn
 
 open FormalRV.QParamPPM

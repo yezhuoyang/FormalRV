@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Calls.CallLocalOperands
 import FormalRV.Compile.Lowering.Walk.Local.LocalLowering
 
-/-! Exact decoding correspondence for call-local preparation, frame and rotation primitives.
-Delivery species and bands remain explicit in both syntaxes. -/
+/-!
+# Decoding correspondence for call-local atomic primitives
+
+This module proves the exact decoding correspondence for call-local preparation, frame and rotation
+primitives: under the zero target context `zero`, `preparation`, `frame`, `rotation` and `conditional` decode
+the relocated primitive as the original one, and `target`, `selector` and `selectors` move the operands and
+record selectors. Delivery species and bands remain explicit in both syntaxes.
+-/
+
 namespace FormalRV.Compile.CallAtomicCorrespondence
 
 open FormalRV.QParamQEC.Syntax

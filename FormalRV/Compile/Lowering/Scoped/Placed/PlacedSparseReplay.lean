@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedSequenceReplay
 import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 
-/-! Independent sparse replay for placed sequence continuations. Unused allocation slots
-are retained in the static cursor, while canonical producer refinement determines the actual
-branch cursor. Readiness, contexts, resource floors and emitted decoding are conclusions. -/
+/-!
+# Sparse replay for placed sequence continuations
+
+This module proves independent sparse replay for placed sequence continuations (`correct`, packaged as
+`certifies`). Unused allocation slots are retained in the static cursor, while canonical producer refinement
+determines the actual branch cursor. Readiness, contexts, resource floors and emitted decoding are
+conclusions.
+-/
+
 namespace FormalRV.Compile.PlacedSparseReplay
 
 open TranslationValidation (Environment)

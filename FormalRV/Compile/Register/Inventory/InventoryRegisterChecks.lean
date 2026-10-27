@@ -1,8 +1,15 @@
 import FormalRV.Compile.Register.Inventory.InventoryRegisterActions
 import FormalRV.Compile.Register.Block.BlockRegisterChecks
 
-/-! Relate the generated encoder's internal checks to the actual addressed interpreter checks.
-This connection allows reconstruction and decoding on the interpreter's reachable codespace. -/
+/-!
+# Inventory encoder checks matched to the addressed interpreter
+
+This module relates the generated encoder's internal checks to the actual addressed interpreter checks.
+It defines the placed check operator `placedOperator` and proves `full_check_exists`, `placed_signed`
+and `checks_declared`. The connection gives `reconstruct`, which allows reconstruction and decoding on
+the interpreter's reachable codespace.
+-/
+
 namespace FormalRV.Compile.InventoryRegisterChecks
 
 open AddressedPauliMatrix TranslationValidation SignedPauliMatrix

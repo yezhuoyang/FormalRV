@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Calls.CallBinderSubstitution
 
-/-! The record-return substitution rule after renaming its bound trip. Caller actuals and
-the caller record base must remain outside the trip's scope. These conditions correspond to
-Rules1.protect_export_binder; the OCaml fresh-name search is independently regression tested. -/
+/-!
+# Record-return substitution after renaming the bound trip
+
+This module proves the record-return substitution rule after renaming its bound trip: `rename_raw` and
+`rename_index` rename the trip variable to a fresh name, `under_eq` shows the substitution is unchanged under
+a binder that no argument names, and `endpoint` and `endpoint_full` evaluate the returned endpoint. Caller
+actuals and the caller record base must remain outside the trip's scope. These conditions correspond to
+Rules1.protect_export_binder; the OCaml fresh-name search is regression tested separately.
+-/
+
 namespace FormalRV.Compile.ReturnedRecordBinder
 
 open FormalRV.QEC.Parametric (IdxExpr)

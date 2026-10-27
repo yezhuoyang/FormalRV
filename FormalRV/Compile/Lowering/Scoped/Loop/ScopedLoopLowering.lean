@@ -2,9 +2,17 @@ import FormalRV.Compile.Lowering.Scoped.EffectLoop.ScopedEffectLoopExit
 import FormalRV.Compile.Lowering.Scoped.ScopedConditionAdmission
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopEnvironment
 
-/-! Construct a retained loop body at generated resource positions. A probe proposes pitches;
-the second lowering is checked against the exact increment and budget certificates. Only that
-checked second receipt supplies emitted syntax and replay. No probe semantics are assumed. -/
+/-!
+# Retained loop bodies at generated resource positions
+
+This module constructs a retained loop body at generated resource positions: `lower` produces a `Result`,
+where a probe proposes pitches (`suggest`, `place`) and the second lowering is checked against the exact
+increment and budget certificates. Only that checked second receipt supplies emitted syntax and replay
+(`Result.program`, `Result.tree`, `Result.decoding`), and no probe semantics are assumed. `Result.correct`,
+`Result.correct_admitted`, `correct_lowered`, `correct_scoped` and `correct_scoped_context` give the loop's
+correctness.
+-/
+
 namespace FormalRV.Compile.ScopedLoopLowering
 
 open FormalRV.QParamPPM

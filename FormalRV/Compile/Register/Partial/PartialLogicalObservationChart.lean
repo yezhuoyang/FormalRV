@@ -1,8 +1,14 @@
 import FormalRV.Compile.Register.WireObservationChart
 import FormalRV.Compile.Register.Partial.PartialLogicalShadowObservation
 
-/-! The concrete sparse cursor observation satisfies the wire-chart laws. Consequently a
-source/resource product chart with the same proved bit laws has exactly the same partial trace. -/
+/-!
+# Sparse cursor observation as a wire chart
+
+This module shows that the concrete sparse cursor observation satisfies the wire-chart laws: it builds
+the `WireObservationChart` `certificate` and proves `observe` and `correct`. Consequently a
+source/resource product chart with the same proved bit laws has exactly the same partial trace.
+-/
+
 namespace FormalRV.Compile.PartialLogicalObservationChart
 
 open PartialLogicalLayout PartialLogicalSwapBits PartialLogicalSwap

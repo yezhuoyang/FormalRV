@@ -1,9 +1,15 @@
 import FormalRV.Compile.Execution.Guarded.GuardedTargetExecution
 import FormalRV.Compile.Execution.SourceExecution
 
-/-! File-scope checks for retained guards. Headers are shared with the existing validator;
-all statically reserved protocol bands are audited across both runtime outcomes. Source data
-references use independently expanded source contexts and the declared source width. -/
+/-!
+# File-scope checks for retained guards
+
+This module checks file scope for retained guards (`check`). Headers are shared with the existing validator
+(`headers`); all statically reserved protocol bands are audited across both runtime outcomes (`collect`,
+`checkBands`, `checkBands_sound`, `bands`). Source data references use independently expanded source
+contexts and the declared source width (`sourceBounds`).
+-/
+
 namespace FormalRV.Compile.DynamicFileScope
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

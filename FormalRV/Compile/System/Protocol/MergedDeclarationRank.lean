@@ -1,9 +1,17 @@
 import FormalRV.Compile.Code.CodeRankPlaced
 import FormalRV.Compile.Code.CanonicalStabilizer
 
-/-! Binary supports of the actual appended merged Pauli declarations. The new ancilla has
-an X coordinate and a zero Z coordinate; keeping both in the ambient vector avoids treating
-the abstract extra rank coordinate as a physical qubit without a proved embedding. -/
+/-!
+# Binary supports of appended merged Pauli declarations
+
+This module computes the binary supports of the actual appended merged Pauli declarations. The new
+ancilla has an X coordinate and a zero Z coordinate (`appendVector`, `appendVector_injective`,
+`append_support`); keeping both in the ambient vector avoids treating the abstract extra rank coordinate
+as a physical qubit without a proved embedding. `rows` and `span` give the check supports, and
+`declared_span` and `declared_rank` state the rank formula on the actual signed declaration's full
+physical binary supports.
+-/
+
 namespace FormalRV.Compile.MergedDeclarationRank
 
 open FormalRV.Framework.PauliSem CodeRankCertificate CodeRankPlaced

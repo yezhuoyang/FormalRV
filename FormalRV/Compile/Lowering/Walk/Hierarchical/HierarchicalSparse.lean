@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalCorrect
 import FormalRV.Compile.Target.SparseReplayRefinement
 
-/-! Accepted hierarchical lowering with sparse incoming reservations. The existing exact
-compiler invariant is retained for a shadow cursor at the static allocation boundary; actual
-active ports and records are unchanged. Intermediate sparse histories are constructed. -/
+/-!
+# Hierarchical lowering with sparse incoming reservations
+
+This module treats accepted hierarchical lowering with sparse incoming reservations. `SparseInvariant` keeps
+the existing exact compiler invariant for a shadow cursor at the static allocation boundary (`staticCursor`);
+actual active ports and records are unchanged (`sparse_invariant`, `sparse_invariants`). `sparse_correct` and
+`sparse_compilation` construct a canonical sparse replay, its return invariant and the intermediate sparse
+histories.
+-/
+
 namespace FormalRV.Compile.HierarchicalLowering
 
 open FormalRV.QParamPPM

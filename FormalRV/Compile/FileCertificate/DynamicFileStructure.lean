@@ -3,9 +3,15 @@ import FormalRV.Compile.Register.Signed.SignedDelivery
 import FormalRV.Compile.Preparation.PreparationDeliveryLayout
 import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 
-/-! File-level structural production for dynamic execution. This stage generates code and
-replay evidence and validates physical resource bounds. Quantum layout/observation evidence
-is a separate stage; structural acceptance is not advertised as complete certification. -/
+/-!
+# File-level structural production for dynamic execution
+
+This module produces file-level structural evidence for dynamic execution (`certify`, `Certificate`,
+`certify_complete`). This stage generates code and replay evidence and validates physical resource bounds
+(`Certificate.rank`, `Certificate.delivery_checked`, `Certificate.executed`). Quantum layout and observation
+evidence is a separate stage; structural acceptance is not advertised as complete certification.
+-/
+
 namespace FormalRV.Compile.DynamicFileStructure
 
 open FormalRV.QParamPPM

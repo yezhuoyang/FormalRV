@@ -1,8 +1,14 @@
 import FormalRV.Compile.Execution.Dynamic.DynamicReplaySimulation
 
-/-! Uniform composition of independently matched loop bodies. The induction quantifies over
-all trip counts and all parameter-dependent cursor paths; no list of witness environments is
-enumerated. Each body may itself be a nested loop, call expansion or retained runtime guard. -/
+/-!
+# Uniform composition of matched loop bodies
+
+This module composes independently matched loop bodies uniformly (`range`, with `range_erases`,
+`range_cursors`, `headfirst` and `empty_range`). The induction quantifies over all trip counts and all
+parameter-dependent cursor paths; no list of witness environments is enumerated. Each body may itself be a
+nested loop, call expansion or retained runtime guard.
+-/
+
 namespace FormalRV.Compile.ParametricReplay
 
 open FormalRV.QParamPPM

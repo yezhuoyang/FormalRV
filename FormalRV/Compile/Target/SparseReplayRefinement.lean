@@ -1,8 +1,17 @@
 import FormalRV.Compile.Target.SparseReplayCoverage
 
-/-! Reuse exact-reservation matching after a branch leaves unused allocation slots.
-The sparse cursor has the same active ports and records, but may reserve fewer slots.
-Advances remain exactly those computed at preparation leaves by the executable producer. -/
+/-!
+# Exact-reservation matching reused for sparse cursors
+
+This module reuses exact-reservation matching after a branch leaves unused allocation slots. The sparse
+cursor is related to the dense one by `Below`: it has the same active ports and records, but may
+reserve fewer slots. `atom_refinement`, `atoms_refinement`, `reserves_refinement` and
+`selector_refinement` carry matching across this relation, `top` and `dense_ceiling` bound the
+reservations, and `refine_dense` and `dense_accepted` construct the producer's canonical sparse
+derivation from exact local matching. Advances remain exactly those computed at preparation leaves by
+the executable producer.
+-/
+
 namespace FormalRV.Compile.SparseReplay
 
 open FormalRV.QParamPPM

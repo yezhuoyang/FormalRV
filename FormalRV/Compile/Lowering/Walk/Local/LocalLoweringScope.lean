@@ -2,9 +2,15 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringFile
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringData
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 
-/-! Construct the local fragment's whole-file structural receipt. Header agreement, source
-data bounds and all four allocation checks are proved from input conditions and lowering;
-no successful whole-file scope check is an assumption. -/
+/-!
+# Whole-file structural receipt of the local fragment
+
+This module constructs the local fragment's whole-file structural receipt (`FileReceipt`, built by
+`file_correct`). Header agreement, source data bounds and all four allocation checks are proved from input
+conditions and lowering (`generated_conditions`, `scope_checked`); no successful whole-file scope check is an
+assumption.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM

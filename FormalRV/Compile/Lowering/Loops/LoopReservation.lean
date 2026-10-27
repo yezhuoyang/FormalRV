@@ -1,9 +1,18 @@
 import FormalRV.Compile.Artifact.ArtifactSurface
 import FormalRV.Compile.Lowering.Resources.ResourcePitch
 
-/-! The shared native loop reservation admits an unconditional slot only after checking
-that the actual natural trip count is at most one. A guard-looking binder is a hint, not
-evidence. The same admitted extent is consumed by totals, R2 allocation and SSA probing. -/
+/-!
+# Native loop reservation for single-trip slots
+
+This module defines the shared native loop reservation `reserved`, which admits an unconditional slot only
+after `atMostOne` checks that the actual natural trip count (`actual`) is at most one (`singleton`); a
+guard-looking binder is a hint, not evidence. `atMostOne_sound`, `singleton_bound`, `covers`, `iteration_room`
+and `later_allocation_separated` prove that the reserved extent covers every iteration and keeps later
+allocations separate; the same admitted extent is consumed by totals, R2 allocation and SSA probing.
+`old_name_only_collision`, `three_trips_preserved` and `zero_modulus_not_boolean` are concrete checks of the
+rule.
+-/
+
 namespace FormalRV.Compile.LoopReservation
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation

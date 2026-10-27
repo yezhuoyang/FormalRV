@@ -2,9 +2,15 @@ import FormalRV.Compile.Lowering.Scoped.ScopedScalarHistory
 import FormalRV.Compile.Lowering.Scoped.EffectLoop.ScopedEffectLoopHistories
 import FormalRV.Compile.Lowering.Loops.LoopRecordFamilyHistory
 
-/-! The accepted common body supplies its escaping loop record family. Exact scoped branch
-histories reconstruct every predecessor path; the family retains iteration-before-site order
-and exports no fictional writes on skipped branches or zero-trip loops. -/
+/-!
+# Escaping loop record family of the common body
+
+This module shows that the accepted common body supplies its escaping loop record `family`: exact scoped
+branch histories reconstruct every predecessor path (`Relates`, `path`, `row`, `ledger`), and `returned`
+proves that the family retains iteration-before-site order and exports no fictional writes on skipped branches
+or zero-trip loops.
+-/
+
 namespace FormalRV.Compile.ScopedLoopRecordReturn
 
 open TranslationValidation (Environment)

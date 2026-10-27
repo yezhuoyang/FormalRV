@@ -2,8 +2,15 @@ import FormalRV.Compile.Register.Partial.PartialLogicalInput
 import FormalRV.Compile.Register.CanonicalPreparationChart
 import FormalRV.Compile.Register.Cursor.CursorRegister
 
-/-! The declared data interval determines the input isometry. Every other modeled source
-bit, including data padding and unbound scratch, is explicitly initialized to zero. -/
+/-!
+# Input isometry from the declared data interval
+
+The declared data interval determines the input isometry. This module builds the input `chart`, the `encoder`
+and the `sourceEncoder` for the declared data bits, with `isometry`, `recovers` and `globalSpace`. Every other
+modeled source bit, including data padding and unbound scratch, is explicitly initialized to zero
+(`canonical_zero`, `bound`).
+-/
+
 namespace FormalRV.Compile.CursorDeclaredInput
 
 open AddressedPauliMatrix TranslationValidation EncodingIsometry

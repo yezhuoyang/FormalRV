@@ -1,8 +1,15 @@
 import FormalRV.Compile.Execution.Preparation.PreparationExecution
 import FormalRV.QParamPPM.T.TPreparation
 
-/-! The canonical named T/Y service kets are exactly the prepared columns used by the
-existing injection algebra. Normalization and phases are equal, not assumed up to phase. -/
+/-!
+# Named T/Y service kets as prepared injection columns
+
+This module proves that the canonical named T/Y service kets are exactly the prepared columns used by the
+injection algebra: `t_column` and `y_column` identify the `column` of each ket with `TPreparation.prepT` and
+`QuarterRotEncapsulation.prepY`, with normalization and phases equal rather than equal up to phase.
+`t_invariant` and `y_invariant` state the Pauli invariants of the two columns.
+-/
+
 namespace FormalRV.Compile.NamedInjectionPreparation
 
 open FormalRV.Framework FormalRV.QParamPPM

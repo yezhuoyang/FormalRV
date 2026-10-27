@@ -1,8 +1,17 @@
 import FormalRV.Compile.Target.SparseReplay
 
-/-! Proof-producing matching of real allocation bands, including gaps left by parameter
-branches and loop pitches. Backward allocation and incorrect species/band sizes are rejected
-by the unchanged exact atom matcher after a monotone administrative advance. -/
+/-!
+# Proof-producing matching of sparse allocation bands
+
+This module defines proof-producing matching of real allocation bands, including gaps left by parameter
+branches and loop pitches. `gap` and `ceiling` compute the administrative advance (monotone by
+`advance_monotone`, bounded under guards by `guard_ceiling`), and `certify` and `certifyAll` build a
+`Certificate` from a `Prefix` (`Certificate.erases`, `certify_leaf_complete`); `summary`,
+`summary_seq` and `summary_guard` give its cursor summary. Backward allocation and incorrect
+species/band sizes are rejected by the unchanged exact atom matcher after a monotone administrative
+advance.
+-/
+
 namespace FormalRV.Compile.SparseReplay
 
 open FormalRV.QParamPPM

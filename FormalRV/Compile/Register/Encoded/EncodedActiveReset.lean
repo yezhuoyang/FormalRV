@@ -1,8 +1,18 @@
 import FormalRV.Compile.CodeBlock.BlockEncoding
 import FormalRV.Compile.Execution.Preparation.PreparationObservation
 
-/-! Encoded reset/rebinding on the reachable codespace. General encoders need a codespace
-condition on the old active block; equality on every physical input is not assumed. -/
+/-!
+# Encoded reset and rebinding on the reachable codespace
+
+This module proves encoded reset and rebinding on the reachable codespace. For an isometric encoder
+`E`, `decodePort` decodes one port of a joint state; `decode_encode`, `trace_encodePort` and
+`decode_trace` relate decoding to encoding and partial trace, and `fresh_correct` shows that decoding
+after delivering a fresh encoded resource equals delivering its logical state to the decoded old state.
+General encoders need a codespace condition on the old active block (`reconstruct`,
+`active_reconstruction`); equality on every physical input is not assumed. `checked_fresh_correct`
+states the result for a checked `BlockEncoding.Certificate`.
+-/
+
 namespace FormalRV.Compile.EncodedActiveReset
 
 open PreparationExecution PreparationObservation EncodingIsometry

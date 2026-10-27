@@ -1,8 +1,15 @@
 import FormalRV.Compile.Execution.Parametric.ParametricControlFlow
 
-/-! Syntax-directed replay construction. The recursive premises describe source subprograms,
-not whole expanded replay plans. Calls use the actual lookup, argument and placement context.
-Loop premises quantify over arbitrary trips, so nesting does not require witness enumeration. -/
+/-!
+# Syntax-directed replay derivations for source programs
+
+This module defines syntax-directed replay construction. The inductive `Derivation` has recursive
+premises that describe source subprograms, not whole expanded replay plans, and `Derivation.plan` reads
+the replay plan off a derivation. Calls use the actual lookup, argument and placement context (`calls`,
+`expansion`). Loop premises quantify over arbitrary trips, so nesting does not require witness
+enumeration.
+-/
+
 namespace FormalRV.Compile.SourceComposition
 
 open FormalRV.QParamPPM

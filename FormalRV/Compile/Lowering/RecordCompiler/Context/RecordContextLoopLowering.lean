@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextLoopExecution
 
-/-! Generate checked positions for a retained loop whose body uses recursive record contexts.
-Both body passes use the program dispatcher. The second receipt supplies execution, syntax,
-and exact recursive histories; the first pass only proposes resource pitches. -/
+/-!
+# Retained loops with recursive record-context bodies
+
+This module generates checked positions for a retained loop whose body uses recursive record contexts: `lower`
+produces a `Result`, with `Result.entry`, `Result.summary`, `Result.program` and `Result.tree`. Both body
+passes use the program dispatcher; the first pass only proposes resource pitches, and the second receipt
+supplies execution, syntax and exact recursive histories (`Result.initial_context`, `Result.initial_ready`,
+`Result.correct`, `Result.certifies`).
+-/
+
 namespace FormalRV.Compile.RecordContextLoopLowering
 
 open FormalRV.QParamPPM

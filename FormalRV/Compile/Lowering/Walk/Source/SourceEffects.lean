@@ -1,11 +1,19 @@
 import FormalRV.Compile.Source.SourceComposition
 import FormalRV.Compile.Lowering.Walk.Loop.LoopEntry
 
-/-! Source-directed write effects for every structural constructor, including recursive calls.
-An absent effect proves preservation on every exit branch. The analysis does not enumerate loop
-trips, and call effects are obtained from the source gadget body rather than supplied summaries.
-This is the semantic obligation needed when retaining imported bindings at loop entry; agreement
-with the OCaml export-based effect analysis remains a separate lowering obligation. -/
+/-!
+# Source-directed write effects
+
+This module computes source-directed write effects (`Flags`, `body`, `calls`, `summary`) for every structural
+constructor, including recursive calls. An absent effect proves preservation on every exit branch: `Keeps`
+states that unwritten bindings are unchanged between two cursors, `Branches` that every output cursor has an
+input ancestor with them unchanged, and `sound` proves it uniformly over the source composition relation.
+Reservation is deliberately excluded, since a skipped guard can still reserve fresh bands. The analysis does
+not enumerate loop trips, and call effects are obtained from the source gadget body rather than supplied
+summaries. This is the semantic obligation needed when retaining imported bindings at loop entry; agreement
+with the OCaml export-based effect analysis is a separate lowering obligation.
+-/
+
 namespace FormalRV.Compile.SourceEffects
 
 open FormalRV.QParamPPM

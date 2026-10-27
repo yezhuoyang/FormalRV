@@ -1,9 +1,17 @@
 import FormalRV.Compile.NativePlan.NativePlanHeaders
 
-/-! Source-linked operands and native prepared-port transitions. Lookup refuses uncertain
-or potentially aliasing newer writers. Numeric operand agreement holds for every environment.
-This checks the finite exported contexts; global dynamic allocation/history coherence and
-classical selector provenance remain separate from these local equations. -/
+/-!
+# Source-linked operands and prepared-port transitions of native plans
+
+This module checks source-linked operands and native prepared-port transitions. Port `lookup` refuses
+uncertain or potentially aliasing newer writers (`lookup_sound`), and numeric operand agreement holds for
+every environment (`sameFactor`, `factor_values`, `data_address`). The port transitions `prepared`, `barrier`,
+`loopBarrier`, `loopPorts` and `callPorts` are checked by `portsCheck`, and operands by `placementCheck` and
+`operandsCheck`; `check` and `checkFile` combine them. This checks the finite exported contexts; global
+dynamic allocation and history coherence and classical selector provenance are separate from these local
+equations.
+-/
+
 namespace FormalRV.Compile.NativePlanOperands
 open NativeLoweringPlan NativePlanReservations TranslationValidation
 open FormalRV.QParamQEC.Syntax

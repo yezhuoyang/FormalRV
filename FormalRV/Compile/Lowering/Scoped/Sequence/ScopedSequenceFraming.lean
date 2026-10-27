@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Leaf.ScopedLeafFraming
 import FormalRV.Compile.Target.TargetDerivationComplete
 
-/-! Framed decoding of the scoped sequence compiler's generated instructions. A finite check
-requires local logical operands and local conditional selectors; all semantic receipts follow. -/
+/-!
+# Framed decoding of scoped sequence lowering
+
+This module proves framed decoding of the scoped sequence compiler's generated instructions. The finite
+`check` requires local logical operands and local conditional selectors; all semantic receipts follow:
+`construct` builds the `Certificate` and `accepted` states the result for a checked lowering.
+-/
+
 namespace FormalRV.Compile.ScopedSequenceFraming
 
 open FormalRV.QParamQEC.Syntax

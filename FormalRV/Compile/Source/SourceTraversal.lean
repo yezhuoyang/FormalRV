@@ -2,9 +2,17 @@ import FormalRV.Compile.Source.SourceComposition
 import FormalRV.Compile.Preparation.CanonicalPreparation
 import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 
-/-! Lift local source obligations through the retained source syntax. Calls use the actual
-callee lookup and placement. Loop obligations quantify over trips; no expanded-tree check is
-an input to the induction. Runtime guards require both branches to be admissible. -/
+/-!
+# Lifting local source obligations through source syntax
+
+This module lifts local source obligations through the retained source syntax. The inductive `All`
+holds a leaf predicate at every reachable leaf: calls use the actual callee lookup and placement, loop
+obligations quantify over trips, and no expanded-tree check is an input to the induction. Runtime
+guards require both branches to be admissible. `All.expanded` and `sequence` transfer it to the
+expanded actions (`Holds`), and `LeafBounds`, `checks` and `All.bounds` instantiate it with the
+numerical leaf bounds.
+-/
+
 namespace FormalRV.Compile.SourceTraversal
 
 open FormalRV.QParamPPM

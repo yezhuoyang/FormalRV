@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Calls.RecordFamilySubstitution
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordBinderContext
 
-/-! Capture-checked substitution through a complete recursive record summary. Loop bounds
-use the outer substitution; loop bodies drop shadowed keys. Every represented write and its
-position in the history is preserved, including optional writes and nested retained families. -/
+/-!
+# Capture-checked substitution in recursive record summaries
+
+This module defines capture-checked substitution through a complete recursive record summary: `checked` tests
+for capture and `substitute` applies the substitution. Loop bounds use the outer substitution, and loop bodies
+drop shadowed keys. Every represented write and its position in the history is preserved, including optional
+writes and nested retained families (`scalar`, `represents`, `execution`).
+-/
+
 namespace FormalRV.Compile.RecursiveRecordSubstitution
 
 open FormalRV.QEC.Parametric (IdxExpr)

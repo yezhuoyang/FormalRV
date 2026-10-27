@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Program.ScopedProgramRecords
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopPortHistory
 
-/-! Accepted program lowering supplies exact active-port extensions, including retained
-loops. Canonical replay identifies the same output cursors as the existing record proof. -/
+/-!
+# Exact active-port extensions of scoped program lowering
+
+Accepted program lowering supplies exact active-port extensions, including retained loops. This module proves
+the loop case `loop`, the whole program case `correct`, and `of_replay`, in which canonical replay identifies
+the same output cursors as the existing record proof.
+-/
+
 namespace FormalRV.Compile.ScopedProgramPorts
 
 open TranslationValidation (Environment)

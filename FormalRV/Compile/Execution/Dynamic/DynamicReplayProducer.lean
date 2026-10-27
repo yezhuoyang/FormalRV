@@ -1,8 +1,16 @@
 import FormalRV.Compile.Execution.Dynamic.DynamicReplay
 import FormalRV.Compile.Execution.Dynamic.DynamicAtomCoverage
 
-/-! Executable production of source-aware replay plans. All branch cursors are checked by the
-same independent atom matcher; target coverage and runtime source recipes are retained together. -/
+/-!
+# Producing source-aware replay plans
+
+This module produces source-aware replay plans executably (`certify`, `certifyAll`, `Certificate`). All
+branch cursors are checked by the same independent atom matcher; target coverage and runtime source recipes
+are retained together (`Certificate.erases`, `Certificate.cursors`, `Certificate.reservations`).
+`certify_complete` and `certifyAll_complete` show the producer succeeds whenever the atoms match
+(`certify_leaf_complete`, `summary_seq`, `summary_guard`).
+-/
+
 namespace FormalRV.Compile.DynamicReplayProducer
 
 open FormalRV.QParamPPM

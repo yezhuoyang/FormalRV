@@ -1,7 +1,12 @@
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopRecordReturn
 
-/-! Accepted effect-based body lowering constructs every iteration, exact write history,
-and escaping record family. All family rows and intermediate predecessor paths are derived. -/
+/-!
+# Escaping record family of an effect loop
+
+This module proves `record_exports`: accepted effect-based body lowering constructs every iteration, the exact
+write history and the escaping record family. All family rows and intermediate predecessor paths are derived.
+-/
+
 namespace FormalRV.Compile.ScopedEffectLoopIterations
 
 open TranslationValidation (Environment)

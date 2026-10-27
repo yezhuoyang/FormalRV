@@ -1,7 +1,14 @@
 import FormalRV.Compile.Artifact.ArtifactSurface
 import FormalRV.Compile.Index.IndexScope
 
-/-! The index folder preserves the lexical condition required by a loop bound. -/
+/-!
+# Index folding preserves binder freedom
+
+This module proves that the index folder preserves the lexical condition required by a loop bound:
+`coefficient_free`, `append_free`, `combine_free` and `fold_free` show that `foldIndex` and its helpers keep
+an expression free of a binder that it was free of.
+-/
+
 namespace FormalRV.Compile.BoundNormalization
 
 open FormalRV.QEC.Parametric (IdxExpr)

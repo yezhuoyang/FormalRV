@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.Resources.ReservationTraversal
 
-/-! Uniform resource envelopes for recursive calls. A level reserves its own storage followed
-by disjoint child regions; the number of children includes retained-loop multiplicity.
-These arithmetic laws apply independently to every virtual resource namespace. -/
+/-!
+# Uniform resource envelopes for recursive calls
+
+This module defines the envelope `width cost children depth` of a recursive call: a level reserves its own
+storage followed by disjoint child regions, and the number of children includes retained-loop
+multiplicity. `step` gives the recurrence `width (depth + 1) = cost + children * width depth`, and
+`local_before_child`, `child_inside` and `children_disjoint` place the child regions (`childBase`).
+`underestimated_binary_child` shows that charging a binary recursion only `cost * 2` underestimates it.
+These arithmetic laws apply independently to every virtual resource namespace.
+-/
+
 namespace FormalRV.Compile.RecursiveResourceEnvelope
 
 def nodes (children : Nat) : Nat → Nat

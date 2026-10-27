@@ -2,11 +2,14 @@ import FormalRV.Compile.Execution.Guarded.GuardedObservation
 import FormalRV.Compile.Execution.Guarded.GuardedTargetExecution
 
 /-!
-Composition through actual retained QEC guards with branch-local cursor bookkeeping.
-Erasing the cursors recovers the independent physical target execution. Skipped bodies
-reserve their syntactic preparation bands while preserving active quantum/record observation.
-Local quantum certificates remain separate premises; this module supplies the control-flow
-composition theorem, not a complete-file certificate producer for compound guards.
+# Composition through retained QEC guards
+
+This module composes execution through actual retained QEC guards with branch-local cursor bookkeeping
+(`run`, `Derivation`). Erasing the cursors recovers the independent physical target execution (`run_erases`,
+`denote_erases`). Skipped bodies reserve their syntactic preparation bands while preserving active
+quantum/record observation (`run_reservations`). Local quantum certificates remain separate premises; this
+module supplies the control-flow composition theorem (`Derivation.correct`, `compiled_execution_correct`),
+not a complete-file certificate producer for compound guards.
 -/
 
 namespace FormalRV.Compile.GuardedExecutionSimulation

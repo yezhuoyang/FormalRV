@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Walk.Effect.EffectLoopEntry
 import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSparse
 
-/-! Restore imported bindings at a loop boundary while retaining the actual cursor's allocation
-history. Potentially written bindings are masked; the next slot supplies all four resource floors.
-This result does not transport the loop binder or relocate a body into its reserved slot. -/
+/-!
+# Imported bindings restored at a loop boundary
+
+This module restores imported bindings at a loop boundary while retaining the actual cursor's allocation
+history. `entry` masks potentially written bindings, and the next slot supplies all four resource floors
+(`restore`, `initial`, `branches`); `entry_idempotent` shows that reusing a masked entry cannot weaken imports
+a second time. This result does not transport the loop binder or relocate a body into its reserved slot.
+-/
+
 namespace FormalRV.Compile.LoopReentryContext
 
 open FormalRV.QParamPPM

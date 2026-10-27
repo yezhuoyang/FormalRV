@@ -2,11 +2,17 @@ import FormalRV.Compile.CodeBlock.ExactMatrixCompleteness
 import FormalRV.Compile.Preparation.PreparationTrace
 
 /-!
-Complete encoders compose by tensor product and arbitrary bijective virtual layout. Constructors
-consume checked local code evidence; they never recheck a whole-program dense Gram matrix.
-Completeness refers to every common fixed vector, not only product states. The density laws
-therefore retain off-diagonal terms and entanglement across blocks and external spectators.
+# Complete block encoders under tensor product and virtual layout
+
+This module defines the complete block-encoder `Certificate` and shows that complete encoders compose by
+tensor product (`pair`, `pair_intertwines`) and arbitrary bijective virtual layout (`reindex`,
+`reindex_intertwines`). Constructors (`ofExact`, `identity`) consume checked local code evidence; they never
+recheck a whole-program dense Gram matrix. Completeness refers to every common fixed vector, not only
+product states (`Certificate.projector_fixed`, `Certificate.range_iff`), so the density laws retain
+off-diagonal terms and entanglement across blocks and external spectators: `spectator_measurement` allows
+an arbitrary joint matrix on the logical input and its spectators.
 -/
+
 namespace FormalRV.Compile.BlockEncoding
 
 open EncodingIsometry PreparationTrace

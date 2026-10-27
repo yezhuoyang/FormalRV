@@ -1,9 +1,17 @@
 import FormalRV.Compile.Lowering.Walk.FactorCompilation
 import FormalRV.Compile.Lowering.Resources.LogicalRelocation
 
-/-! Allocation-depth preserving prepared-port lookup. Erasure recovers the existing checked
-lookup, while relocation commutes with successful lookup and factor lowering. Barriers retain
-their original meaning; adding an origin cannot make an uncertain lookup succeed. -/
+/-!
+# Allocation-depth preserving prepared-port lookup
+
+This module defines prepared-port exports tagged with their allocation depth (`Export`), the lookup `resolve`
+and factor lowering `lower`. Erasure recovers the existing checked lookup (`erase_prepare`, `resolve_erase`,
+`lower_erase`), while relocation commutes with successful lookup and factor lowering (`resolve_move`,
+`lower_move`, `relocation`). Barriers retain their original meaning; adding an origin cannot make an uncertain
+lookup succeed. `sound`, `list_sound`, `Bounded` and `prepared_bounds` give soundness and band bounds of the
+lowered factors.
+-/
+
 namespace FormalRV.Compile.ScopedPortRelocation
 
 open FormalRV.QEC.Parametric (IdxExpr)

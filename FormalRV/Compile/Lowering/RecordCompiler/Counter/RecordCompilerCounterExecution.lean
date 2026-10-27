@@ -1,9 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerPairSchedule
 import FormalRV.Compile.Lowering.RecordCompiler.Descending.DescendingCounterReplay
 
-/-! Derive the descending source replay and exact record histories from an accepted body
-receipt in the actual counter/source-binder environment. Per-trip replay and output histories
-are conclusions. Admission and resource inequalities are still supplied by the loop checker. -/
+/-!
+# Descending source replay of a counter-loop body receipt
+
+This module proves `histories`: an accepted body receipt in the actual counter and source-binder environment
+yields the descending source replay and exact record histories. Per-trip replay and output histories are
+conclusions; admission and resource inequalities are supplied by the loop checker.
+-/
+
 namespace FormalRV.Compile.RecordCompilerCounterExecution
 
 open FormalRV.QParamPPM

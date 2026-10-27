@@ -1,9 +1,17 @@
 import FormalRV.Compile.Lowering.Walk.ContextHistory
 import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSparse
 
-/-! Parameter-choice exits retain the entry bindings in both arms and reserve disjoint bands.
-Only one arm contributes writes. The shared exit weakens both new prefixes, matching the
-compiler's refusal to use an unresolved conditional output as a definite producer. -/
+/-!
+# Compiler contexts at a parameter-choice exit
+
+Parameter-choice exits retain the entry bindings in both arms and reserve disjoint bands. This module defines
+the second arm's entry `secondEntry`, which starts after the first arm's bands with the original active
+bindings, and the shared exit `join`. Only one arm contributes writes: `skipped` is the empty history of the
+unselected arm, and `left_history`, `right_history` and `second_history` give the relative history of each
+outcome. The shared exit weakens both new prefixes, matching the compiler's refusal to use an unresolved
+conditional output as a definite producer.
+-/
+
 namespace FormalRV.Compile.ChoiceContext
 
 open TranslationValidation (Environment)

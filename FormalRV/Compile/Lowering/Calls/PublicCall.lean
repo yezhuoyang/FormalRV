@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Records.CallSubstitution
 
-/-! Checked scalar argument rebasing for public gadget calls. Offsets and original arguments are
-both evaluated in the caller, before installing any callee formal. This local rule does not prove
-that a compiler traversal selected the correct offset for every internal namespace. -/
+/-!
+# Scalar argument rebasing for public gadget calls
+
+This module defines checked scalar argument rebasing for public gadget calls (`bindings`, `rebase`): offsets
+and original arguments are both evaluated in the caller, before any callee formal is installed.
+`variable_eval`, `accepted_shape`, `expression_eval` and `accepted_variable` give the evaluation of the
+rebased arguments. This local rule does not prove that a compiler traversal selected the correct offset for
+every internal namespace.
+-/
 
 namespace FormalRV.Compile.PublicCall
 open FormalRV.QEC.Parametric (IdxExpr)

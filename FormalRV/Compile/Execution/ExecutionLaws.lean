@@ -2,11 +2,15 @@ import FormalRV.Compile.Execution.ExecutionMatch
 import FormalRV.Compile.Execution.AddressedExecution
 
 /-!
-Concrete quantum laws for the execution matcher. The source leaf interpreter reads only the
-source context and source factors. Its target counterpart reads the independently expanded
-QEC protocol and record selectors. Accepted signed supports derive all matrix hypotheses;
-the only state premise is initial membership in the global addressed parent code spaces.
-Preparation and synthesis are explicit unsupported leaves in this measurement/frame fragment.
+# Concrete quantum laws for the execution matcher
+
+This module gives the execution matcher its concrete quantum laws. The source leaf interpreter `sourceLeaf`
+reads only the source context and source factors; its target counterpart reads the independently expanded
+QEC protocol and record selectors. Accepted signed supports derive all matrix hypotheses (`Atom.correct`,
+`derivation_correct`), and `checked_execution_correct` is the translation-validation theorem: every
+virtual placement, loop count and finite call depth is quantified, and acceptance and initial membership in
+the global addressed parent code spaces are the only premises. Preparation and synthesis are explicit
+unsupported leaves in this measurement/frame fragment.
 -/
 
 namespace FormalRV.Compile.ExecutionLaws

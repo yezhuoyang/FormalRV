@@ -1,9 +1,14 @@
 import FormalRV.Compile.Lowering.Loops.LoopPortReturn
 import FormalRV.Compile.Lowering.Loops.LoopExitPosition
 
-/-! Combine constructed loop replay with its enclosing allocation state, exact returned record
-family and production-style uncertainty barriers for escaping prepared ports. The caller does
-not supply iteration histories, return positions or post-loop lookup laws. -/
+/-!
+# Exit state of a compiled loop
+
+This module proves `correct`: constructed loop replay combines with its enclosing allocation state, the exact
+returned record family and production-style uncertainty barriers for escaping prepared ports. The caller does
+not supply iteration histories, return positions or post-loop lookup laws.
+-/
+
 namespace FormalRV.Compile.CompiledLoopExit
 
 open TranslationValidation (Environment)

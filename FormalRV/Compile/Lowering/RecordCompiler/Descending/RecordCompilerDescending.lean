@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerSchedule
 import FormalRV.Compile.Lowering.Scoped.ScopedDescendingBudget
 
-/-! Construct a decreasing-binder body at increasing resource positions. The second pass is
-checked against its own emitted cursor increments. This module constructs source execution
-histories; target counter lowering and caller record-summary packaging are separate interfaces. -/
+/-!
+# Descending-binder loop bodies at ascending resource positions
+
+This module constructs a decreasing-binder body at increasing resource positions: `lower` produces a `Result`
+placed by `place`, and the second pass is checked against its own emitted cursor increments (`Result.entry`,
+`Result.initial_context`, `Result.initial_ready`, `Result.iteration_ready`, `Result.lexical`). It constructs
+source execution histories; target counter lowering and caller record-summary packaging are separate
+interfaces.
+-/
+
 namespace FormalRV.Compile.RecordCompilerDescending
 
 open FormalRV.QParamPPM

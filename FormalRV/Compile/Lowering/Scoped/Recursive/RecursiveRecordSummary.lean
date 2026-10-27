@@ -1,10 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.RecordFamilyGuards
 import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 
-/-! Retained record summaries with arbitrary nested ranges, sequential writes, guarded
-execution and relocation. Histories are newest first; syntax sequences run left to right.
-Bounds are evaluated outside the binder, and each executing iteration has its own history.
-The environment-indexed reader is a semantic checker, not a compiler loop-unrolling rule. -/
+/-!
+# Retained recursive record summaries
+
+This module defines retained record summaries (`Summary`) with arbitrary nested ranges, sequential writes,
+guarded execution and relocation, and the relation `Represents` between a summary and an actual write history.
+Histories are newest first; syntax sequences run left to right. Bounds are evaluated outside the binder, and
+each executing iteration has its own history. The environment-indexed reader `read` is a semantic checker, not
+a compiler loop-unrolling rule; `read_sound`, `read_range_last` and `Tracks.selector` state its soundness.
+-/
+
 namespace FormalRV.Compile.RecursiveRecordSummary
 
 open FormalRV.QParamPPM (CReg)

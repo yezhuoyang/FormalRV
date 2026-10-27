@@ -1,8 +1,15 @@
 import FormalRV.Compile.Register.Cursor.CursorLogicalLayout
 
-/-! Preparation resets complete physical blocks, including their unused logical slots. Distinct
-active logical coordinates alone do not show that an unrelated source slot is preserved.
-This finite check excludes every unaffected active port from the entire emitted block band. -/
+/-!
+# Whole-block isolation of a preparation
+
+Preparation resets complete physical blocks, including their unused logical slots, so distinct active logical
+coordinates alone do not show that an unrelated source slot is preserved. The finite `check` (with `replaced`
+and `inBand`) excludes every unaffected active port from the entire emitted block band (`checked_unaffected`),
+and `fresh_band_suffices` shows that the check passes when every resolved port lies in another family or below
+the next allocation cursor.
+-/
+
 namespace FormalRV.Compile.CursorPreparationIsolation
 
 open FormalRV.QParamPPM

@@ -3,8 +3,16 @@ import FormalRV.Compile.Injection.Canonical.CanonicalInjectionReset
 import FormalRV.Compile.Injection.ExternalQuarterExecution
 import FormalRV.Descent.CoherentPPM
 
-/-! Exact interpretation of the existing quarterRot syntax with canonical source services.
-The only premises resolve source names and the actual Y carrier; no channel law is supplied. -/
+/-!
+# Exact interpretation of the canonical quarterRot syntax
+
+This module interprets the `quarterRot` syntax exactly with the canonical source services. The only premises
+resolve source names and the actual Y carrier; no channel law is supplied. `ancilla_word`, `x_words` and
+`joint_words` resolve the helper and joint source words, `append_product` and `single_product` express their
+products as padded local axes, and `eval_pin` reduces the capsule's evaluation to
+`ExternalQuarterExecution.run` on the resolved operators.
+-/
+
 namespace FormalRV.Compile.CanonicalQuarterExecution
 
 open FormalRV.QParamPPM FormalRV.Framework Instrument

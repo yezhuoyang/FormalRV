@@ -1,8 +1,16 @@
 import FormalRV.Compile.Source.SourceTraversal
 
-/-! Numerical source preconditions discharge the leaf obligations used by SourceTraversal.
-Data placement is checked against both the declaration and modeled capacity; ancilla indices
-are separate source slots and do not inherit a data embedding or a physical block offset. -/
+/-!
+# Numerical source preconditions for traversal leaf obligations
+
+This module shows that numerical source preconditions discharge the leaf obligations used by
+`SourceTraversal`. The predicate `Factor` states the numerical bounds of one source factor, and `data`,
+`word`, `words`, `measurement`, `frame`, `rotation` and `preparation` discharge the leaf obligations
+for each instruction kind. Data placement is checked against both the declaration and the modeled
+capacity; ancilla indices are separate source slots and do not inherit a data embedding or a physical
+block offset.
+-/
+
 namespace FormalRV.Compile.SourceLeafBounds
 
 open FormalRV.QParamPPM

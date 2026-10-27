@@ -2,8 +2,15 @@ import FormalRV.Compile.Preparation.CanonicalPreparation
 import FormalRV.Compile.Register.WireObservationChart
 import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 
-/-! Exact bit laws for the independently defined contiguous source reset partition.
-The low and high source wires are spectators; the middle destination is the active port. -/
+/-!
+# Bit laws of the contiguous source reset partition
+
+This module proves exact bit laws for the independently defined contiguous source reset partition: the low and
+high source wires are spectators and the middle destination is the active port (`ports`). It builds the wire
+observation chart `certificate` from the basis equivalence `index` and the spectator equivalence `hidden`
+(`canonical_index`), and `fromBound` and `boundedPorts` state it for a destination within a declared width.
+-/
+
 namespace FormalRV.Compile.CanonicalPreparationChart
 
 open SystemTensorEmbedding

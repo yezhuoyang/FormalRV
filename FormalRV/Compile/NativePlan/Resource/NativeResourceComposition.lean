@@ -2,9 +2,17 @@ import FormalRV.Compile.NativePlan.NativePlanWindows
 import FormalRV.Compile.Target.TargetComposition
 import FormalRV.Compile.NativePlan.Resource.NativeResourceAudit
 
-/-! Construct decoding and allocation evidence together from the native primitive checks.
-The continuation is the structural induction hypothesis. Protocol bands and intermediate
-allocation windows are derived from admission, rather than supplied by the caller. -/
+/-!
+# Decoding and allocation evidence from native primitive checks
+
+This module constructs decoding and allocation evidence together from the native primitive checks. A
+`Certificate` combines both; `empty`, `measurement`, `preparation`, `rotation`, `guard`, `call` and `range`
+build it for each construct, with the continuation as the structural induction hypothesis. Protocol bands and
+intermediate allocation windows are derived from admission, rather than supplied by the caller.
+`Certificate.expanded`, `Certificate.produced` and `Certificate.file_checked` give the resulting decoding and
+resource facts.
+-/
+
 namespace FormalRV.Compile.NativeResourceComposition
 open FormalRV.QParamQEC.Syntax TranslationValidation NativeLoweringPlan
 open NativePlanWindows ReservationTraversal

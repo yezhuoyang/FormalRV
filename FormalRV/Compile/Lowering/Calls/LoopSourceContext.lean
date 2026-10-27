@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.Source.SourceContextTransport
 import FormalRV.Compile.Execution.CheckedExecution
 
-/-! Retained loops bind source scalars without replacing the caller's placement map.
-The target environment is separate: embeddings may change source placement while keeping
-the target's resource and parameter interpretation. -/
+/-!
+# Source contexts of retained loops
+
+This module lets retained loops bind source scalars without replacing the caller's placement map: `bind` and
+`iteration` bind a loop variable in a source context, and `Scalars` states that the source scalars agree with
+the target environment. The target environment is separate, so embeddings may change source placement while
+keeping the target's resource and parameter interpretation. `checked`, `scalars_bind`, `scalars_rebind` and
+`index` prove the binding and index agreement.
+-/
+
 namespace FormalRV.Compile.LoopSourceContext
 
 open FormalRV.QParamPPM.Instrument (Context)

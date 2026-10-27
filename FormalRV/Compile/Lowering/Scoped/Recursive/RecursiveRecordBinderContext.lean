@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveContextTransport
 import FormalRV.Compile.Lowering.Walk.RecordFamilyBinderContext
 
-/-! Recursive record imports survive a checked rebinding. Range bounds are evaluated in
-their enclosing scope; an inner binder shadows the changed name only inside its body. -/
+/-!
+# Recursive record imports across a checked rebinding
+
+Recursive record imports survive a checked rebinding. `free` checks that a summary does not mention the
+rebound binder; range bounds are evaluated in their enclosing scope, and an inner binder shadows the changed
+name only inside its body (`shadow`, `commute`). `remove`, `represented` and `tracks` show that the summary's
+meaning is unchanged by the rebinding.
+-/
+
 namespace FormalRV.Compile.RecursiveRecordBinderContext
 
 open TranslationValidation (Environment)

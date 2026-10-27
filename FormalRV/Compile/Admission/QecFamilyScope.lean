@@ -1,10 +1,16 @@
 import FormalRV.Compile.Admission.QecCallProjection
 
-/-! Structural family admission before R2 erases family actuals.
-This ABI has no family relocation operand, so family arguments must be identity bindings.
-The walk inspects all source call occurrences, including unexecuted guards/loops and unused
-gadgets. It does not prove family extent bounds, body addressing, or quantum semantics.
+/-!
+# Structural family admission before R2 erases family actuals
+
+This ABI has no family relocation operand, so family arguments must be identity bindings: `identity`
+decides `IdentityBinding` (`identity_iff`), and on such calls the family-aware `project` agrees with the
+scalar projection (`project_sound`, `project_complete`, `project_substitution`). `checkCalls` walks all
+source call occurrences (`Occurs`), including unexecuted guards and loops and unused gadgets
+(`checkCalls_sound`, `checkCalls_complete`), and `check` admits a file (`checked_program`, `checked_gadget`,
+`checked_declarations`). It does not prove family extent bounds, body addressing, or quantum semantics.
 -/
+
 namespace FormalRV.Compile.QecFamilyScope
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)

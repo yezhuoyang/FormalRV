@@ -3,14 +3,19 @@ import FormalRV.PauliRotation.Semantics.CommBridge
 import FormalRV.QParamPPM.Instrument
 
 /-!
-The signed stabilizer representation has a concrete quantum interpretation. Its real-phase
-and commutation checks imply Hermiticity, involution, and matrix commutation; they are no longer
-separate matrix assumptions. The proof reuses the existing tensor Pauli interpreter and its
-commutation-sign theorem, retaining the signed representation's complete global phase.
+# Matrix semantics of the signed stabilizer representation
 
-The bridge applies at the declared width. A state being in the code space remains a necessary
-input-state premise. Rank, distance, and the correctness of arbitrary external wire layouts
-are not asserted here.
+This module gives the signed stabilizer representation a concrete quantum interpretation `signedMatrix`.
+Its real-phase and commutation checks imply Hermiticity, involution and matrix commutation
+(`signedMatrix_hermitian`, `signedMatrix_involution`, `signedMatrix_commutes`), so these are not separate
+matrix assumptions. The proof reuses the existing tensor Pauli interpreter and its commutation-sign theorem,
+retaining the signed representation's complete global phase. `checked_code_measurement` is the concrete
+code-to-instrument endpoint: it covers every positive number of new-check rounds, parent extraction,
+final-pair decoding, split, and arbitrary entangled inputs in the declared code space, with no independent
+matrix or operator correctness hypotheses.
+
+The bridge applies at the declared width. A state being in the code space remains a necessary input-state
+premise. Rank, distance, and the correctness of arbitrary external wire layouts are not asserted here.
 -/
 
 namespace FormalRV.Compile.SignedPauliMatrix

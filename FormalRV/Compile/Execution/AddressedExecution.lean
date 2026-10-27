@@ -3,11 +3,17 @@ import FormalRV.Compile.Execution.TargetExecution
 import FormalRV.Compile.Validation.ValidatedSequence
 
 /-!
-The concrete addressed signed-Pauli interpreter supplies the operator model used by target
-execution. A total lookup has a zero fallback, but acceptance proves that every used factor
-has a successful signed interpretation. A finite inventory fixes the global parent code
-spaces. Each action is checked against that inventory; different actions need not commute.
-The results concern ideal quantum instruments and leave preparation services explicit.
+# Addressed signed-Pauli operator model for target execution
+
+The concrete addressed signed-Pauli interpreter supplies the operator model (`model`) used by target
+execution. A total lookup has a zero fallback, but acceptance proves that every used factor has a
+successful signed interpretation (`checked_factors_defined`). A finite inventory fixes the global parent
+code spaces (`globalize`, `GlobalSpace`). Each action is checked against that inventory (`checkAction`,
+`checkExecutionAction`); different actions need not commute. The checked laws include
+`checked_projective_preserves`, `checked_frame_preserves`, `checked_measurement_leaf`,
+`checked_rotation_preserves` and `checked_densityLeaf_preserves`, and examples accept independent and
+mixed-Y actions and refuse missing global blocks, aliases and anticommuting single actions. The results
+concern ideal quantum instruments and leave preparation services explicit.
 -/
 
 namespace FormalRV.Compile.AddressedExecution

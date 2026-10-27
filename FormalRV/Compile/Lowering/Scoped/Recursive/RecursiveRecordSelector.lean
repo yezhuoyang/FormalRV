@@ -6,10 +6,17 @@ import FormalRV.Compile.Lowering.Calls.RecordFamilySubstitution
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordDisjoint
 import FormalRV.Compile.Lowering.Records.RecordBandNormalization
 
-/-! Symbolic selection through retained recursive record summaries. Substitutions are
-simultaneous and evaluated in the reader's environment, keeping the requested source index
-outside producer binders. A later uncertain write stops lookup. Range selection requires a
-proved nonempty range and a definite write in its last iteration; it never unrolls a loop. -/
+/-!
+# Symbolic selection through recursive record summaries
+
+This module defines symbolic selection through retained recursive record summaries: the receipt `Read` and the
+selectors `indexed`, `indexedAt` and `resolve`. Substitutions are simultaneous and evaluated in the reader's
+environment, keeping the requested source index outside producer binders, and a later uncertain write stops
+lookup. Range selection requires a proved nonempty range (`nonempty`, `nonempty_sound`) and a definite write
+in its last iteration; it never unrolls a loop. `Read.latest`, `Read.lookup` and `Read.execution` give the
+semantics of an accepted read.
+-/
+
 namespace FormalRV.Compile.RecursiveRecordSelector
 
 -- Indexed family receipts below additionally select earlier iterations of scalar-row ranges.

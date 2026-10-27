@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceRecords
 
-/-! Exact decoding of all relocated plain leaves, including explicit state delivery and
-rotation workspace. Conditional selectors are handled by ScopedConditional. -/
+/-!
+# Decoding of relocated plain leaves
+
+This module decodes all relocated plain leaves exactly, including explicit state delivery and rotation
+workspace: `action`, `preparation`, `frame`, `rotation` and `rotation_atomic` decode each form, and `decoding`
+combines them. Conditional selectors are handled by `ScopedConditional`.
+-/
+
 namespace FormalRV.Compile.ScopedLeafSyntax
 
 open FormalRV.QParamQEC.Syntax

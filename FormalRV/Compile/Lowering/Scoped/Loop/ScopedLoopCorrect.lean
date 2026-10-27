@@ -1,8 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopReturn
 
-/-! Accepted positioned body lowering constructs both the semantic return and the scoped
-allocation context. Returned histories, origin separation and successful replay are conclusions.
-The body acceptance and its local semantic and iteration-room conditions remain explicit. -/
+/-!
+# Correctness of positioned scoped loop lowering
+
+This module proves `correct`: accepted positioned body lowering constructs both the semantic return and the
+scoped allocation context. Returned histories, origin separation and successful replay are conclusions, while
+the body acceptance and its local semantic and iteration-room conditions remain explicit.
+-/
+
 namespace FormalRV.Compile.ScopedLoopCorrect
 
 open FormalRV.QParamPPM

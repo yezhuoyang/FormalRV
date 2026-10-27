@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Walk.CompilerContext
 
-/-! Closing a runtime guard weakens only its new export prefix. Existing bindings survive;
-new bindings describe both taken writes and the empty history of a skipped branch. -/
+/-!
+# Export weakening when a runtime guard closes
+
+Closing a runtime guard weakens only its new export prefix (`port`, `record`). Existing bindings survive; new
+bindings describe both taken writes (`ports_taken`, `records_taken`) and the empty history of a skipped branch
+(`ports_skipped`, `records_skipped`).
+-/
+
 namespace FormalRV.Compile.GuardExports
 
 open TranslationValidation (Environment)

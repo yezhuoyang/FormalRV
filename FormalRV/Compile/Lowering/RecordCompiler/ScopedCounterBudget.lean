@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Counter.CounterResourceSubstitution
 
-/-! Generate bounds for emitted counter positions by checking a source-index substitution.
-The existing descending bound walk supplies every numeric inequality, including symbolic
-table maxima. The target program itself is never rewritten by this resource-only check. -/
+/-!
+# Resource bounds for emitted counter positions
+
+This module generates bounds for emitted counter positions by checking a source-index substitution: `generate`
+produces a `Certificate`, and `Certificate.ordered`, `Certificate.initial`, `Certificate.finish`,
+`Certificate.logical_initial`, `Certificate.logical_iteration`, `Certificate.empty` and `Certificate.growth`
+give the positions of every iteration and the exit (`Certificate.exit`). The descending bound walk supplies
+every numeric inequality, including symbolic table maxima, and the target program itself is never rewritten by
+this resource-only check.
+-/
+
 namespace FormalRV.Compile.ScopedCounterBudget
 
 open FormalRV.QEC.Parametric (IdxExpr)

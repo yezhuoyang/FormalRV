@@ -2,8 +2,14 @@ import FormalRV.Compile.Lowering.Resources.ProgramRelocation
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveContext
 import FormalRV.Compile.Lowering.Scoped.ScopedSurgeryLowering
 
-/-! Validate the actual relocated surgery instructions, including all four resource
-namespaces. The temporary unplaced protocol need not itself pass an addressed-code check. -/
+/-!
+# Validation of relocated surgery instructions
+
+This module validates the actual relocated surgery instructions, including all four resource namespaces
+(`checked`, `emitted`, `checked_scoped`, `final_pair`, `measurement`). The temporary unplaced protocol need
+not itself pass an addressed-code check.
+-/
+
 namespace FormalRV.Compile.RelocatedSurgery
 
 open FormalRV.QParamQEC.Syntax

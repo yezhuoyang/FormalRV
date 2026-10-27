@@ -2,10 +2,14 @@ import FormalRV.Compile.Code.SignedPauliMatrix
 import FormalRV.PPM.Rules.PPMUpdateInvariants
 
 /-!
-Multiplication of the authoritative signed Pauli strings agrees with their existing tensor-matrix
-interpretation. Local overlaps retain all four phases, including imaginary intermediate products.
-The word rules distinguish ordinary product order from chronological application order, where each
-new operation multiplies on the left. All factors must have the same declared width.
+# Signed Pauli string multiplication agrees with tensor matrices
+
+This module shows that multiplication of the authoritative signed Pauli strings agrees with their tensor
+matrix interpretation (`signedMatrix_mul`, `tensor_mul`, `pauliMatrix_mul`). Local overlaps retain all four
+phases, including imaginary intermediate products (`phaseScalar_mul`). The word rules distinguish ordinary
+product order (`signedMatrix_product`) from chronological application order, where each new operation
+multiplies on the left (`signedMatrix_chronological`, `signedMatrix_chronological_word`). All factors must
+have the same declared width.
 -/
 
 namespace FormalRV.Compile.PauliWordMatrix

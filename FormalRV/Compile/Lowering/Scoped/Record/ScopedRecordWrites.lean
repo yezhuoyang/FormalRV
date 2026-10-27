@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.Record.ScopedRecordContext
 
-/-! A relocated measurement's actual record update establishes its generated origin context.
-The final-pair proof accounts for natural subtraction at the lower endpoint. -/
+/-!
+# Origin context of a relocated measurement's record write
+
+A relocated measurement's actual record update establishes its generated origin context. This module defines
+the positioned entry `positioned`, proves that pushing it keeps the context (`push`), and proves `measurement`
+for a lowered measurement leaf. The `final_pair` proof accounts for natural subtraction at the lower endpoint.
+-/
+
 namespace FormalRV.Compile.ScopedRecordWrites
 
 open FormalRV.QParamPPM

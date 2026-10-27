@@ -1,10 +1,17 @@
 import FormalRV.Compile.Lowering.Records.RecordFamilies
 import FormalRV.Compile.Lowering.Walk.CompilerContext
 
-/-! Extend the joint compiler context with retained record families. Scalar contexts embed
-without changing their interpretation. Preparations preserve record families; scalar writes
-and completed record families enter the same newest-first context. Selector acceptance here
-is evaluated in the parameter environment; symbolic selector generation remains separate. -/
+/-!
+# Compiler context with retained record families
+
+This module extends the joint compiler context with retained record families: `State` and `Invariant`, with
+`State.ofScalar` and `Invariant.ofScalar` embedding scalar contexts without changing their interpretation.
+Preparations preserve record families (`Invariant.prepare`); scalar writes and completed record families enter
+the same newest-first context (`Invariant.write`, `Invariant.writeFamily`). Selector acceptance
+(`Invariant.selector`, `conditionalFrame`) is evaluated in the parameter environment; symbolic selector
+generation remains separate.
+-/
+
 namespace FormalRV.Compile.FamilyCompilerContext
 
 open FormalRV.QParamPPM

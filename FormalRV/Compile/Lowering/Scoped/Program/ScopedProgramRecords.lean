@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Program.ScopedProgramLowering
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopRecursiveRecords
 
-/-! Recursive record summaries accompany the checked program dispatcher. Each constructor
-derives its history from accepted lowering; sequences compose the actual predecessor stores.
-The same producer supplies replay, returned contexts and the final record execution. -/
+/-!
+# Recursive record summaries of the program dispatcher
+
+Recursive record summaries accompany the checked program dispatcher. `summary` reads the summary off a
+lowering derivation, and `correct_context` and `correct` derive its history constructor by constructor from
+accepted lowering; sequences compose the actual predecessor stores. The same producer supplies replay,
+returned contexts and the final record execution, packaged as `certifies`.
+-/
+
 namespace FormalRV.Compile.ScopedProgramRecords
 
 open TranslationValidation (Environment)

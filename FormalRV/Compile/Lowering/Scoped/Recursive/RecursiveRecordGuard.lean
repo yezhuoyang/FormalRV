@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordConditional
 
-/-! Runtime guards resolve their selector against recursive histories. The resolved band is
-already placed, and guard syntax retains its body without expanding any parametric loops. -/
+/-!
+# Runtime guards over recursive record histories
+
+Runtime guards resolve their selector against recursive histories. `lower` produces a `Result` whose resolved
+band is already placed (`Result.lookup`), and the guard syntax `Result.program` retains its body without
+expanding any parametric loops; `Result.decoding` decodes it.
+-/
+
 namespace FormalRV.Compile.RecursiveRecordGuard
 
 open FormalRV.QParamPPM

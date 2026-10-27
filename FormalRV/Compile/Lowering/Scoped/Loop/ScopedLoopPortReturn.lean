@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Loops.PortBarrierHistory
 import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortHistoryChoices
 
-/-! The common scoped body's exact histories justify its production loop-port summary.
-One finite barrier list accounts for arbitrarily many iterations and all guarded outcomes.
-Caller ports retain their origins; possibly overwritten ports cannot be read through barriers. -/
+/-!
+# Loop-port summary from exact scoped body histories
+
+This module justifies the production loop-port summary from the common scoped body's exact histories: one
+finite barrier list (`markers`, `ports`) accounts for arbitrarily many iterations and all guarded outcomes
+(`supported`, `step`, `repeated`, `returned`). Caller ports retain their origins (`source_move`, `placed`,
+`prepared_member`), and possibly overwritten ports cannot be read through barriers.
+-/
+
 namespace FormalRV.Compile.ScopedLoopPortReturn
 
 open TranslationValidation (Environment)

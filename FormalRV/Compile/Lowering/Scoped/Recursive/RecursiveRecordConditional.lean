@@ -2,9 +2,15 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordSelector
 import FormalRV.Compile.Lowering.Scoped.ScopedFamilyConditional
 import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 
-/-! Conditional frames consume the accumulated recursive record context. Record bands are
-already placed in that context; operand origins are relocated exactly once. The accepted
-selector is used directly by source matching and by decoding the emitted instruction. -/
+/-!
+# Conditional frames over recursive record contexts
+
+Conditional frames consume the accumulated recursive record context. Record bands are already placed in that
+context, and operand origins are relocated exactly once. `lower` produces a `Result` whose accepted selector
+is used directly by source matching and by decoding the emitted instruction (`Result.instruction`,
+`Result.decoding`, `Result.matched`, `Result.sparse_matched`, `Result.replay`).
+-/
+
 namespace FormalRV.Compile.RecursiveRecordConditional
 
 open FormalRV.QParamPPM

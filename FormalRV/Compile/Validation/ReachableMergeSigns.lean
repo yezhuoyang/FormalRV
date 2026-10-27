@@ -1,9 +1,16 @@
 import FormalRV.QEC.Semantics.CanonicalSurgery
 import FormalRV.Verifier.ProofGate
 
-/-! Signed merged checks on the actual ideal merge branches. Impossible decoded outcomes remain
-zero branches. A reachable nonzero branch cannot satisfy a dependency with scalar phase other
-than +1. This is separate from the binary rank calculation, which cannot detect a bad sign. -/
+/-!
+# Signed merged checks on reachable merge branches
+
+This module studies signed merged checks (`checks`) on the actual ideal merge branches. Every signed
+check and their product fix the branch (`checks_fixed`, `product_fixed`), and impossible decoded
+outcomes remain zero branches: a reachable nonzero branch cannot satisfy a dependency with scalar phase
+other than +1 (`bad_dependency_zero`, `extracted_bad_dependency_zero`). This is separate from the
+binary rank calculation, which cannot detect a bad sign.
+-/
+
 namespace FormalRV.Compile.ReachableMergeSigns
 
 open Matrix FormalRV.PauliRotation FormalRV.QEC.Semantics.Instr

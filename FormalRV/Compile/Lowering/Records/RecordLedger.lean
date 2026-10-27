@@ -1,8 +1,16 @@
 import FormalRV.Compile.Execution.ExecutionSimulation
 
-/-! Latest-writer semantics of exported records. Histories are newest first, just as R1's
-export lists. Calls concatenate histories, guards contribute only executed writes, and loop
-exports may summarize many writes. A skipped summary must prove absence of a matching key. -/
+/-!
+# Latest-writer semantics of exported records
+
+This module gives the latest-writer semantics of exported records: a history of `Write`s is newest first, as
+in R1's export lists, and `latest`, `apply` and `lookup` read it. Calls concatenate histories
+(`latest_append`, `apply_append`), guards contribute only executed writes (`optional_absent`), and loop
+exports may summarize many writes (`affine_loop`); a skipped summary must prove absence of a matching key
+(`absent`, `unique`). `shifted` and `latest_shifted` translate record bands, and `resolve` with
+`resolve_sound` produces a sound lookup `Decision`.
+-/
+
 namespace FormalRV.Compile.RecordLedger
 
 open FormalRV.QParamPPM

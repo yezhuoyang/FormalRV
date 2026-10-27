@@ -1,9 +1,14 @@
 import FormalRV.Compile.Lowering.Resources.ResourceFrame
 
-/-! Canonical surgery validity survives a virtual call frame. The exact parent count,
-merged type declaration, preparation band, extraction workspace, split yields and independent
-resource histories are transported together. The merged block name must not alias the
-logical family: its extraction address denotes the merged block, not a resource port. -/
+/-!
+# Canonical surgery validity under a virtual call frame
+
+This module proves that canonical surgery validity survives a virtual call frame (`valid`, `checked`,
+`band_at`): the exact parent count, merged type declaration, preparation band, extraction workspace, split
+yields and independent resource histories are transported together. The merged block name must not alias the
+logical family, because its extraction address denotes the merged block, not a resource port.
+-/
+
 namespace FormalRV.Compile.FramedProtocol
 
 open FormalRV.QParamQEC.Syntax

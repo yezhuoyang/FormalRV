@@ -1,9 +1,18 @@
 import FormalRV.Compile.NativePlan.NativeLocalContracts
 import FormalRV.Compile.NativePlan.Resource.NativeResourceGraph
 
-/-! Public family endpoint: D1/D2 artifact admission and D3 allocation use identical objects.
-The only source associations are the existing exact, formal-renaming and normalization gates.
-No resource inequality, graph closure or per-example allocation proof is an input. -/
+/-!
+# Public family endpoint of native plan admission
+
+This module is the public family endpoint: D1/D2 artifact admission and D3 allocation use identical objects.
+`Admission` lists the only source associations, the existing exact, formal-renaming and normalization gates,
+and `certify` builds a `Certificate` that pairs the admission with the allocation certificate of
+`NativeResourceGraph`. Its projections `Certificate.source_parsed`, `Certificate.source_association`,
+`Certificate.target_lines`, `Certificate.local_contracts`, `Certificate.selected_code`,
+`Certificate.resources` and `Certificate.physical_storage` give the admitted facts. No resource inequality,
+graph closure or per-example allocation proof is an input.
+-/
+
 namespace FormalRV.Compile.NativeFamilyArtifact
 open FormalRV.QParamQEC.Syntax NativeLoweringPlan TranslationValidation
 

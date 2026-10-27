@@ -1,10 +1,17 @@
 import FormalRV.Compile.CodeBlock.CodeBlockProducer
 
-/-! Generate signed local encoders from declarations. Project one computational seed into the
-joint +1 eigenspace of stabilizers and declared logical Zs, then apply the declared logical Xs
-to enumerate logical basis columns. This retains phases which plain projected seeds cannot
-express. Every candidate passes the complete existing certifier. Universal mathematical seed
-existence for every valid declaration remains a separate coverage obligation. -/
+/-!
+# Generating signed local encoders from declarations
+
+This module generates signed local encoders from code declarations. It projects one computational seed into
+the joint `+1` eigenspace of the stabilizers and declared logical Zs (`zeroColumn`), then applies the
+declared logical Xs to enumerate logical basis columns (`column`, `candidate`); this retains phases that
+plain projected seeds cannot express. `searchSeeds` and `generate` search the seeds, and every candidate
+passes the complete existing certifier (`searchSeeds_complete`, `generate_complete_of_candidate`,
+`generate_complete_of_receipt`). Universal mathematical seed existence for every valid declaration is a
+separate coverage obligation.
+-/
+
 namespace FormalRV.Compile.LogicalEncoderSearch
 
 /- Universal declaration-level coverage is now proved in `LogicalEncoderComplete.generate_iff`.

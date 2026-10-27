@@ -2,9 +2,15 @@ import FormalRV.Compile.Register.AddressedActionComplete
 import FormalRV.Compile.Register.PreparationLayoutComplete
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 
-/-! Local numeric/address requirements suffice for every physical action in a guarded tree.
-The requirements mention logical operands and exact preparation bands, not physical Pauli
-checks or a successful whole-file certificate. All guarded branches must satisfy them. -/
+/-!
+# Local requirements for every physical action in a guarded tree
+
+This module shows that local numeric and address requirements (`Operands`, `Leaf`, `All`) suffice for every
+physical action in a guarded tree (`leaf_checked`, `all_checked`, `sequence`). The requirements mention
+logical operands and exact preparation bands, not physical Pauli checks or a successful whole-file
+certificate. All guarded branches must satisfy them.
+-/
+
 namespace FormalRV.Compile.PhysicalActionRequirements
 
 open FormalRV.QParamQEC.Syntax (CodeBlock)

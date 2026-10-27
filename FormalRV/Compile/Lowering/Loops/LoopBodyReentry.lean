@@ -2,9 +2,14 @@ import FormalRV.Compile.Lowering.Loops.LoopBodyLowering
 import FormalRV.Compile.Lowering.Walk.Loop.LoopReentryContext
 import FormalRV.Compile.Lowering.Walk.SparseSourceEffects
 
-/-! Accepted loop-body lowering constructs the next boundary's joint context. Inferred source
-effects, sparse replay and reconstructed histories are combined here; none is a caller-supplied
-receipt. Binder transport and relocation to the next iteration remain separate operations. -/
+/-!
+# Re-entry context of an accepted loop body
+
+This module proves `correct`: accepted loop-body lowering constructs the joint context of the next boundary.
+Inferred source `effects`, sparse replay and reconstructed histories are combined here, and none is a
+caller-supplied receipt. Binder transport and relocation to the next iteration remain separate operations.
+-/
+
 namespace FormalRV.Compile.LoopBodyReentry
 
 open FormalRV.QParamPPM

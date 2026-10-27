@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.SparseSourceEffects
 import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortHistory
 
-/-! The native recursive preparation barrier has an actual finite write history on each
-execution branch. Sparse reservations do not create ports, and CCZ delivery writes all three.
-The existing scoped call-return interface receives this history directly from replay. -/
+/-!
+# Port history of the native recursive preparation barrier
+
+The native recursive preparation barrier has an actual finite write history on each execution branch.
+`Transition` relates two preparation cursors under an effect mask; `atom`, `atoms` and `replay` build it from
+replay, and `densePlan` and `plan` from the plan. Sparse reservations do not create ports, and CCZ delivery
+writes all three. The existing scoped call-return interface receives this history directly from replay
+(`Transition.scoped`, `inferred`, `certified`).
+-/
+
 namespace FormalRV.Compile.RecursivePortReturnHistory
 
 open FormalRV.QParamPPM

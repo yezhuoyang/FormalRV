@@ -1,10 +1,17 @@
 import FormalRV.Compile.NativePlan.Resource.NativeResourceRelocation
 import FormalRV.Compile.Target.TargetContinuation
 
-/-! Build resource certificates by walking the actual native sequence tree. No intermediate
-cursor equalities or instruction schedule are supplied by the caller. Primitive receipts use
-the existing admission checks, and sequence seams use native coverage. Unsupported controls
-return `none`; this constructor does not claim whole-plan completeness. -/
+/-!
+# Resource certificates from the native sequence tree
+
+This module builds resource certificates by walking the actual native sequence tree. A `Segment` is a checked
+native segment that can precede any already certified continuation; `join`, `transparent`, `guarded`, `frame`
+and `conditional` build segments, and `generate` follows the exported source tree, including skipped no-ops.
+No intermediate cursor equalities or instruction schedule are supplied by the caller. Primitive receipts use
+the existing admission checks, and sequence seams use native coverage. Unsupported controls return `none`;
+this constructor does not claim whole-plan completeness.
+-/
+
 namespace FormalRV.Compile.NativeResourceConstruction
 open FormalRV.QParamQEC.Syntax TranslationValidation NativeLoweringPlan
 open NativePlanWindows NativeResourceComposition ReservationTraversal

@@ -1,7 +1,12 @@
 import FormalRV.Compile.Execution.CanonicalSourceExecution
 import FormalRV.Compile.FileCertificate.DecodedArtifact
 
-/-! Raw accepted files, fixed canonical source registers, and decoded target branch equality. -/
+/-!
+# Raw files with canonical source registers and decoded branch equality
+
+This module certifies raw accepted files with fixed canonical source registers and decoded target branch
+equality (`certify`, `Certificate`, `Certificate.execution`, `Certificate.correct`).
+-/
 
 namespace FormalRV.Compile.CanonicalDecodedArtifact
 

@@ -1,7 +1,14 @@
 import FormalRV.Compile.Injection.InjectionRecordInstrument
 
-/-! Exact selected-data instruments for the actual injection capsules. The output list
-includes all branch weights, all record writes, and the records preserved on skipped branches. -/
+/-!
+# Selected-data instruments for the injection capsules
+
+This module proves exact selected-data instruments for the actual injection capsules: `quarter`, `tail`,
+`gate`, `guard`, `corrected_prefix` and `complete` treat the capsule's parts, and `correct` proves that the
+whole observed capsule equals the ideal instrument `InjectionRecordInstrument.ideal`. The output list includes
+all branch weights, all record writes and the records preserved on skipped branches.
+-/
+
 namespace FormalRV.Compile.SelectedTCorrectness
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation

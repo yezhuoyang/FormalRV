@@ -3,9 +3,16 @@ import FormalRV.Compile.Register.Partial.PartialLogicalObservation
 import FormalRV.Compile.Register.Inventory.InventoryRegisterChecks
 import FormalRV.Compile.Preparation.PreparationPositivity
 
-/-! The actual cursor's partial source bindings and the checked physical inventory determine
-one quantum register. Unbound source slots are explicitly initialized to zero. The recovery,
-codespace and trace laws below concern the interpreter's declared signed parent checks. -/
+/-!
+# Quantum register from the cursor's source bindings
+
+The actual cursor's partial source bindings and the checked physical inventory determine one quantum register:
+a `Cursor` is a logical layout certificate, with its `mapping` and `layout`, and `full`, `observation` and
+`initial` build the register, its observation and its initial encoding. Unbound source slots are explicitly
+initialized to zero. The recovery, codespace and trace laws (`initial_recovers`, `initial_globalSpace`,
+`trace`, `positive`, `initial_positive`) concern the interpreter's declared signed parent checks.
+-/
+
 namespace FormalRV.Compile.CursorRegister
 
 open AddressedPauliMatrix TranslationValidation EncodingIsometry

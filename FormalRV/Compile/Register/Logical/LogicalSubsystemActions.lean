@@ -1,8 +1,15 @@
 import FormalRV.Compile.Register.Logical.LogicalSubsystem
 import FormalRV.Compile.CodeBlock.CanonicalLogicalAction
 
-/-! A generated active/hidden split transports each selected physical logical axis to its
-exact active source axis. The resulting Kraus observation equations are derived uniformly. -/
+/-!
+# Logical axis actions transported through a logical subsystem split
+
+This module shows that a generated active/hidden split transports each selected physical logical axis
+to its exact active source axis (`split_axis`). The resulting action on the encoded block
+(`block_action`) and the Kraus observation equations (`observation_action`) are derived uniformly from
+it.
+-/
+
 namespace FormalRV.Compile.LogicalSubsystemActions
 
 open LogicalSubsystem SystemTensorEmbedding SystemTensorPermutation

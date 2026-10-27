@@ -2,8 +2,13 @@ import FormalRV.Compile.Register.Cursor.CursorPreparationQuantum
 import FormalRV.Compile.Register.Inventory.InventoryDeliveryModel
 import FormalRV.Compile.Register.Cursor.CursorOrdinaryReplay
 
-/-! The generated cursor replay implements canonical source preparation. The resource request,
-destination bounds, and fresh active bindings are checked independently of quantum inputs. -/
+/-!
+# Cursor replay implementing canonical source preparation
+
+This module proves `correct`: the generated cursor replay implements canonical source preparation. The
+resource request, destination bounds and fresh active bindings are checked independently of quantum inputs.
+-/
+
 namespace FormalRV.Compile.CursorPreparationReplay
 
 open FormalRV.QParamPPM

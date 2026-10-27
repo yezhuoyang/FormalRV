@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.Source.SourceContextTransport
 
-/-! Agreement away from one administrative scalar. A fresh target loop counter may differ
-without changing source indices, placements or record addresses. This is weaker than agreement
-on every name; no equality of stored source or target environments is asserted. -/
+/-!
+# Source contexts that differ in one administrative scalar
+
+This module defines agreement away from one administrative scalar (`Apart`). A fresh target loop counter may
+differ without changing source indices, placements or record addresses (`Apart.index`, `Apart.predicate`,
+`Apart.site`, `hidden`). This is weaker than agreement on every name; no equality of stored source or target
+environments is asserted.
+-/
+
 namespace FormalRV.Compile.SourceCounterContext
 
 open FormalRV.QParamPPM

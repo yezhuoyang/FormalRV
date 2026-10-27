@@ -1,8 +1,14 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalRotation
 import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 
-/-! A common quantum certificate connects the actual QEC rotation file to the exact source
-unitary, including arbitrary encoded inputs and the entire unchanged classical record store. -/
+/-!
+# Certified QEC rotation file versus the exact source unitary
+
+This module proves `correct`: a common quantum certificate connects the actual QEC rotation file to the exact
+source unitary, including arbitrary encoded inputs and the entire unchanged classical record store. `outputs`
+and `observed` give the certified outputs and their observation.
+-/
+
 namespace FormalRV.Compile.CertifiedRotationInstrument
 
 open FormalRV.QParamPPM Instrument CanonicalSourceExecution

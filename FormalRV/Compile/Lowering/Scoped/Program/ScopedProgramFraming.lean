@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopFraming
 import FormalRV.Compile.Lowering.Scoped.Program.ScopedProgramLowering
 
-/-! Extract relative syntax from actual scoped program construction and prove its framed
-decoding matches the compiler's symbolically relocated output, including retained ranges. -/
+/-!
+# Framed decoding of scoped program lowering
+
+This module extracts relative syntax from actual scoped program construction (`relative`, `check`) and proves
+that its framed decoding matches the compiler's symbolically relocated output, including retained ranges
+(`relocated`). `construct` builds the framing evidence from the lowering derivation and `accepted` states the
+result for an accepted lowering.
+-/
+
 namespace FormalRV.Compile.ScopedProgramFraming
 
 open FormalRV.QParamQEC.Syntax

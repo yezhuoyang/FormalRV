@@ -1,8 +1,14 @@
 import FormalRV.Compile.Target.SparseReplayProducer
 import FormalRV.Compile.FileCertificate.CursorReplayLocals
 
-/-! Derive all quantum leaf laws and reachable layouts for sparse replay from finite checks.
-Unused allocation slots are skipped without activating source ports or changing records. -/
+/-!
+# Quantum leaf laws for sparse replay
+
+This module derives all quantum leaf laws and reachable layouts for sparse replay from finite checks
+(`Plan.quantum_laws`, `quantumLeaf`, `observation`, `Certificate.quantum_correct`). Unused allocation slots are
+skipped without activating source ports or changing records.
+-/
+
 namespace FormalRV.Compile.SparseReplay
 
 open FormalRV.QParamPPM

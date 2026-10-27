@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedAllocation
 import FormalRV.Compile.Lowering.Scoped.ScopedSurgeryLowering
 
-/-! Exact surgery parent counting from separated placed reservations. Imported parents need
-not precede the outer offset: disjointness of their actual bands supplies alias reflection. -/
+/-!
+# Exact surgery parent count from placed reservations
+
+This module counts surgery parents exactly from separated placed reservations. Imported parents need not
+precede the outer offset: disjointness of their actual bands supplies alias reflection. `Coherent` states that
+logical-ancilla factors of a target at the same patch carry the same allocation depth, `coherent` derives it
+from a separated ledger, `exact` gives the exact parent count, and `placed` and `parents` apply it to a
+lowered surgery result (`ScopedSurgeryLowering.Result`).
+-/
+
 namespace FormalRV.Compile.PlacedParentCount
 
 open FormalRV.QParamQEC.Syntax (LFactor LTarget)

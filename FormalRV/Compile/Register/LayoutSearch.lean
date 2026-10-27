@@ -3,9 +3,17 @@ import FormalRV.Compile.Register.PlacedBlockEncoding
 import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Data.Fin.Embedding
 
-/-! Complete finite reference search for virtual layout permutations. Every bounded injective
-placement extends to a permutation, including its unused spectator wires. This exhaustive
-fallback proves coverage; it is not a claim of efficient large-layout search. -/
+/-!
+# Exhaustive search for layout permutations
+
+This module defines a complete finite reference search `generate` for virtual layout permutations. Every
+bounded injective placement extends to a permutation, including its unused spectator wires
+(`extension_exists`), and the search covers alias-free bounded layouts exactly (`generate_complete`); the
+generated permutation implements the actual ambient signed-Pauli interpretation (`generated_address`,
+`addressed_matrix`). This exhaustive fallback proves coverage; it is not a claim of efficient large-layout
+search.
+-/
+
 namespace FormalRV.Compile.LayoutSearch
 
 theorem extension_exists (place : Fin n → Fin (n + k)) (h : Function.Injective place) :

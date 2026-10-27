@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseHistories
 
-/-! Sparse refinement changes reservation counters without changing record stores. Accepted
-scoped control lowering therefore supplies exact histories for every canonical sparse exit. -/
+/-!
+# Exact record histories under sparse scoped replay
+
+Sparse refinement changes reservation counters without changing record stores. This module proves
+`correct_records`: accepted scoped control lowering therefore supplies exact record histories for every
+canonical sparse exit.
+-/
+
 namespace FormalRV.Compile.ScopedSparseReplay
 
 open FormalRV.QParamPPM

@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.EffectLoop.ScopedEffectLoopIterations
 
-/-! Exact record and active-port histories for every iteration of an accepted common body.
-The original reentry induction is reused; canonical producer determinism fixes all output
-cursors before both histories are attached, including skipped preparation branches. -/
+/-!
+# Record and port histories of every effect-loop iteration
+
+This module proves exact record and active-port histories for every iteration of an accepted common body
+(`context_histories`, `context_histories_placed`, `context_histories_placed_context`). It reuses the reentry
+induction, and canonical producer determinism fixes all output cursors before both histories are attached,
+including skipped preparation branches.
+-/
+
 namespace FormalRV.Compile.ScopedEffectLoopIterations
 
 open TranslationValidation (Environment)

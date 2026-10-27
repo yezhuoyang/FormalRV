@@ -1,9 +1,15 @@
 import FormalRV.Compile.Register.VirtualLayout
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-/-! Virtual placement preserves the full signed Pauli commutation test. The proof counts
-anticommuting tensor positions; unused ambient wires contribute zero. Distinct inventory
-blocks have disjoint physical images, without any geometric assumption. -/
+/-!
+# Signed commutation test under virtual placement
+
+Virtual placement preserves the full signed Pauli commutation test. The proof counts anticommuting tensor
+positions (`anti`, `commutes_sum`); unused ambient wires contribute zero (`outside`). Operators on the same
+block keep their commutation (`same_block`), and distinct inventory blocks have disjoint physical images,
+without any geometric assumption (`different_blocks`).
+-/
+
 namespace FormalRV.Compile.AmbientCommutation
 
 open FormalRV.Framework.PauliSem

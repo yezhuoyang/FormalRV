@@ -7,9 +7,17 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveContextTransport
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordChoice
 import FormalRV.Compile.Lowering.RecordCompiler.RecordChoiceSyntax
 
-/-! The program compiler accumulates recursive record histories in its state and consumes
-them when lowering conditional frames. Existing admitted blocks and retained ranges supply
-their generated summaries; sequences thread both resource state and record context. -/
+/-!
+# Record-context program compiler for conditional frames
+
+This module defines the program compiler that accumulates recursive record histories in its `State` and
+consumes them when lowering conditional frames: `lower` builds the inductive derivation `Lowered`, with
+`extend`, `guarded`, `secondEntry` and `choice` updating the state. Admitted blocks and retained ranges supply
+their generated summaries, and sequences thread both resource state and record context. `Lowered.ports`,
+`Lowered.records`, `Lowered.ordered` and `Lowered.ready` describe the output, and `Lowered.correct`,
+`Lowered.correct_histories` and `Lowered.certifies` give replay, exact histories and the compiler receipt.
+-/
+
 namespace FormalRV.Compile.RecordContextLowering
 
 open FormalRV.QParamPPM

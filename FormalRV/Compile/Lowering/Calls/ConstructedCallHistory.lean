@@ -1,10 +1,18 @@
 import FormalRV.Compile.Lowering.Walk.LoweringHistory
 import FormalRV.Compile.Lowering.Calls.CallReturnContext
 
-/-! Construct the history inputs of the call-return theorem from accepted callee lowering.
-This covers the accepted local/sequence/guard/embedding fragment, uniformly in arguments and
-caller allocation bases. The callee syntax is decoded at its local frame; general retained-call
-syntax and arbitrary loop/parameter-choice callee lowering remain separate obligations. -/
+/-!
+# History inputs of the call-return theorem from accepted callee lowering
+
+This module constructs the history inputs of the call-return theorem from accepted callee lowering:
+`HistoryReceipt.returned` and `returning_history` build callee execution, emitted local syntax and caller
+export tracking together, packaged as `ReturnReceipt` with `returnState` and `returnCursor`. It covers the
+accepted local, sequence, guard and embedding fragment, uniformly in arguments and caller allocation bases,
+with the callee syntax decoded at its local frame. General retained-call syntax and arbitrary loop or
+parameter-choice callee lowering remain separate obligations. The declarations live in the namespace
+`HierarchicalLowering`.
+-/
+
 namespace FormalRV.Compile.HierarchicalLowering
 
 open FormalRV.QParamPPM

@@ -2,11 +2,18 @@ import FormalRV.Compile.NativePlan.NativePlanReservations
 import FormalRV.Compile.SyntaxComparison.ProtocolSyntaxComparison
 import FormalRV.Compile.NativePlan.NativeParentCount
 
-/-! Resource admission for actual native measurement leaves. Exact extraction demand counts
-scoped parent blocks; the allocator may reserve either that demand or the operand envelope.
-The emitted eight-instruction protocol is compared with the existing surgery template.
-Source operand resolution and the allocation facts relating scoped to final addressed parents
-remain separate obligations. No claim about fault tolerance is made. -/
+/-!
+# Resource admission of native measurement leaves
+
+This module admits the resources of actual native measurement leaves. Exact extraction demand counts scoped
+parent blocks (`width`, `width_exact`); the allocator may reserve either that demand or the operand envelope
+(`envelope`, `width_bound`). The emitted eight-instruction protocol is compared with the existing surgery
+template (`expected`, `Certificate`, `generate`, `bodyCheck`), and `Certificate.cursor_bounds` and
+`Certificate.footprint` give its resource bounds; `localCheck`, `check` and `checkFile` are the gate. Source
+operand resolution and the allocation facts relating scoped to final addressed parents are separate
+obligations. No claim about fault tolerance is made.
+-/
+
 namespace FormalRV.Compile.NativePlanMeasurements
 open NativeLoweringPlan NativePlanReservations FormalRV.QParamQEC.Syntax
 open TranslationValidation

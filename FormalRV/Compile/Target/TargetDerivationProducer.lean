@@ -1,8 +1,15 @@
 import FormalRV.Compile.Target.TargetComposition
 
-/-! Construct target composition derivations from the emitted syntax. Protocol recognition
-uses the existing decoder, including explicit helper preparation. Loops and gadget bodies are
-visited automatically; neither a target tree nor its derivation is an input. -/
+/-!
+# Target composition derivations produced from emitted syntax
+
+This module constructs target composition derivations from the emitted syntax. `certify` builds a
+`Certificate` (with `Certificate.expands`), recognizing protocols with the existing decoder, including
+explicit helper preparation, and primitives with `primitive`; loops are handled by `Iterations` and
+`iterations`. Loops and gadget bodies are visited automatically; neither a target tree nor its
+derivation is an input.
+-/
+
 namespace FormalRV.Compile.TargetDerivationProducer
 
 open FormalRV.QParamQEC.Syntax

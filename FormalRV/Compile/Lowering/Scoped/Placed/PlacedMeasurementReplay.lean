@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedParentCount
 import FormalRV.Compile.Lowering.Scoped.ScopedMeasurementReplay
 
-/-! Measurement replay from placed allocation readiness. The emitted merge, syndrome
-extraction, decode and split use the exact scoped parent count without requiring imported
-root reservations to precede the outer offset. Existing operand and code checks are retained. -/
+/-!
+# Measurement replay from placed allocation readiness
+
+This module derives measurement replay from placed allocation readiness. The emitted merge, syndrome
+extraction, decode and split use the exact scoped parent count without requiring imported root reservations to
+precede the outer offset; the existing operand and code checks are retained. Its theorems `checked`, `matched`
+and `ordinary` cover a lowered `measP` leaf.
+-/
+
 namespace FormalRV.Compile.PlacedMeasurementReplay
 
 open FormalRV.QParamPPM

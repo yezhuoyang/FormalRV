@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.Program.ScopedProgramLowering
 
-/-! Accepted program lowering appends scoped exports and advances all reservation counters.
-These structural facts also cover zero-trip retained loops and are available at guard return. -/
+/-!
+# Export growth of scoped program lowering
+
+Accepted program lowering appends scoped exports and advances all reservation counters. This module proves
+these structural facts for ports (`ports`), records (`records`) and reservation order (`ordered`), with `slot`
+for a bounded loop slot; they also cover zero-trip retained loops and are available at guard return.
+-/
+
 namespace FormalRV.Compile.ScopedProgramGrowth
 
 open TranslationValidation (Environment)

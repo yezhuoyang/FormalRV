@@ -1,7 +1,13 @@
 import FormalRV.Compile.Register.Partial.PartialLogicalLayout
 
-/-! Replacing a contiguous source interval by fresh injective storage coordinates preserves
-the partial layout. Source holes outside the interval remain absent. -/
+/-!
+# Rebinding a source interval in a partial logical layout
+
+This module shows that replacing a contiguous source interval by fresh injective storage coordinates
+preserves the partial layout. It defines the updated map `mapping` (`inside` and `outside` the
+interval) and the resulting layout `certificate`; source holes outside the interval remain absent.
+-/
+
 namespace FormalRV.Compile.PartialLogicalRebind
 
 variable {sourceWidth storageWidth count : Nat}

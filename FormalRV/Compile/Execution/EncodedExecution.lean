@@ -2,10 +2,13 @@ import FormalRV.Compile.Execution.RankedExecution
 import FormalRV.Compile.Execution.ExecutionEncoding
 
 /-!
-The public encoded-execution endpoint combines actual source/target matching, concrete code
-rank and signs, and a checked logical-to-physical encoder. Its input is an arbitrary logical
-density matrix. Initial physical codespace membership and all local quantum laws are derived
-from finite certificates, rather than requested from the caller.
+# Encoded-execution endpoint
+
+The public encoded-execution endpoint (`check`, `certify`, `Certificate`) combines actual source/target
+matching, concrete code rank and signs, and a checked logical-to-physical encoder. Its input is an arbitrary
+logical density matrix. Initial physical codespace membership and all local quantum laws are derived from
+finite certificates rather than requested from the caller (`check_sound`, `checked_correct_with_matrix`,
+`Certificate.correct`).
 -/
 
 namespace FormalRV.Compile.EncodedExecution

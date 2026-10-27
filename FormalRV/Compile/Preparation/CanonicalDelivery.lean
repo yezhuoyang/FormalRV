@@ -3,13 +3,17 @@ import FormalRV.Compile.Preparation.PreparationTensor
 import FormalRV.Compile.Preparation.PreparationTrace
 
 /-!
-An addressed ideal delivery constructor for contiguous virtual code blocks. The actual emitted
-band fixes the physical subsystem; an encoder certificate cannot redirect it to another block.
-One-port resources select logical columns zero and one, fixing the other logical qubits to zero.
-CCZ uses three separate blocks and the complete entangled three-qubit named state.
+# Addressed ideal delivery for contiguous code blocks
 
-This constructor covers the stated contiguous placement. General virtual placements and final
-output observations still require their own addressed evidence.
+This module defines an addressed ideal delivery constructor for contiguous virtual code blocks: `place` and
+`start` locate the blocks, `onePort` and `encoder` build the resource encoder from an exact code encoder
+certificate, and `check` and `certify` produce a `Certificate` whose `Certificate.carrier` is an isometric,
+normalized carrier (`Certificate.isometry`, `Certificate.normalized`, `Certificate.trace`). The actual emitted
+band fixes the physical subsystem (`Certificate.partition_port`, `Certificate.band_address`); an encoder
+certificate cannot redirect it to another block. One-port resources select logical columns zero and one,
+fixing the other logical qubits to zero (`slot`), and CCZ uses three separate blocks and the complete
+entangled three-qubit named state (`physicalCard`). The constructor covers only this contiguous placement;
+general virtual placements and final output observations need their own addressed evidence.
 -/
 
 namespace FormalRV.Compile.CanonicalDelivery

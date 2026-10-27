@@ -1,11 +1,15 @@
 import FormalRV.Compile.Execution.Preparation.PreparationExecution
 
 /-!
-Proof-producing execution matching with evolving preparation ports. The matcher threads both
-the newest record writer and the source allocation cursor through sequences, expanded loops,
-and independently expanded calls. Preparation must name the correct species and exact fresh
-band. Measurement/frame matching reuses the existing independent source-address checks with
-the port environment at that program point, rather than a fixed initial ancilla map.
+# Execution matching with evolving preparation ports
+
+This module is a proof-producing execution matcher with evolving preparation ports (`check`, `certify`,
+`certifyAll`, `check_sound`). The matcher threads both the newest record writer and the source allocation
+`Cursor` through sequences, expanded loops and independently expanded calls. Preparation must name the
+correct species and exact fresh band. Measurement/frame matching reuses the existing independent
+source-address checks with the port environment at that program point, rather than a fixed initial ancilla
+map. Under `DeliveryLaws`, `Derivation.correct` and `checked_execution_correct` give the quantum
+conclusion.
 -/
 
 namespace FormalRV.Compile.PreparationMatch

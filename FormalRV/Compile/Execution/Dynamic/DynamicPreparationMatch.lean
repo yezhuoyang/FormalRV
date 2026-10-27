@@ -1,8 +1,15 @@
 import FormalRV.Compile.Execution.Guarded.GuardedExecutionSimulation
 
-/-! Generate preparation/record matching evidence for every branch cursor of a retained guard.
-The join retains both taken and skipped active bindings, but reserves the same physical band.
-This is executable structural certification; quantum observation laws remain separate. -/
+/-!
+# Preparation and record matching for every branch cursor of a retained guard
+
+This module generates preparation/record matching evidence for every branch cursor of a retained guard
+(`checkAtoms`, `certify`, `certifyAll`, `Derivation`). The join retains both taken and skipped active
+bindings but reserves the same physical band (`reserve`, `atom_reserved`, `atoms_reserved`,
+`Derivation.reserved`), and `certifyAll_sound` states soundness. This is executable structural
+certification; quantum observation laws remain separate.
+-/
+
 namespace FormalRV.Compile.DynamicPreparationMatch
 
 open FormalRV.QParamPPM

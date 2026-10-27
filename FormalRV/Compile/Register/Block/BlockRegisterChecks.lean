@@ -1,7 +1,13 @@
 import FormalRV.Compile.Register.Block.BlockRegisterOperators
 
-/-! The complete tensor certificate's checks are exactly its local block checks lifted at
-each block port. This exposes their syntax for connection to the physical interpreter. -/
+/-!
+# Checks of the composed block encoder
+
+The complete tensor certificate's checks are exactly its local block checks lifted at each block port
+(`repeated_checks`, `flat_checks`, `flat_check_exists`). This exposes their syntax for connection to the
+physical interpreter.
+-/
+
 namespace FormalRV.Compile.BlockRegisterChecks
 
 open BlockEncoding BlockRegister

@@ -1,7 +1,15 @@
 import FormalRV.Compile.Register.Logical.LogicalSubsystem
 
-/-! Generate a common register decomposition from two disjoint injective wire selections.
-The resulting layout includes every selected wire and a complete spectator complement. -/
+/-!
+# Common register decomposition from two disjoint wire selections
+
+This module generates one register decomposition from two disjoint injective wire selections. The
+combined selection `combine` is injective (`injective`) and fits in the register (`capacity`);
+`positions` and `generate` build the logical-subsystem layout, which includes every selected wire and a
+complete spectator complement. `left_wire` and `right_wire` state that the layout places each selected
+wire where its selection says.
+-/
+
 namespace FormalRV.Compile.DisjointLogicalSelection
 
 variable {left right width : Nat} (p : Fin left → Fin width) (q : Fin right → Fin width)

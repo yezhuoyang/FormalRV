@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerCertificate
 
-/-! Loop reentry and iteration for a compositional receipt, independent of which recursive
-compiler constructed its body. Exact histories and effects come from that body receipt. -/
+/-!
+# Loop reentry and iteration for a compositional receipt
+
+This module gives loop reentry and iteration for a compositional receipt, independent of which recursive
+compiler constructed its body: `correct`, `step` and `histories` take the exact histories and effects from
+that body receipt. `tree`, `program` and `decoding` give the retained loop syntax and decoding, and
+`source_range` its source replay.
+-/
+
 namespace FormalRV.Compile.RecordCompilerIteration
 
 open FormalRV.QParamPPM

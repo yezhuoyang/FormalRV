@@ -3,18 +3,22 @@ import FormalRV.Compile.Code.CanonicalStabilizer
 import FormalRV.PauliRotation.Semantics.Core
 
 /-!
-Interpret the actual QEC code declaration's signed rows as signed Pauli operators: the
-row's sign becomes the operator's phase and each written letter its site. Duplicate and
-out-of-range supports are rejected. Selected logical indices are not replaced by logical
-zero. Logical Y is `i X̄ Z̄`, with multiplication phases retained at overlaps. A declared
-`logX`/`logZ` row is read as written — a general code's representative need not be a
-uniform X or Z word — and only the symplectic table decides whether it is a basis.
+# Signed Pauli interpretation of a QEC code declaration
 
-The checker below certifies widths, commuting stabilizers, centralizing logical
-representatives, and their complete logical X/Z symplectic commutation table. It does not
-certify stabilizer rank, distance, completeness of the logical basis, or a nonzero
-codespace. The matrix adapter at the end reads the same integer supports and accepts an
-explicit virtual-wire placement, without any geometric assumptions.
+This module interprets the actual QEC code declaration's signed rows as signed Pauli operators
+(`signedCodeOper`, `interpretCode`): the row's sign becomes the operator's phase and each written letter its
+site. Duplicate and out-of-range supports are rejected. Selected logical indices are not replaced by
+logical zero (`selectedLogical`). Logical Y is `i X̄ Z̄` (`logicalY`), with multiplication phases retained at
+overlaps. A declared `logX`/`logZ` row is read as written, since a general code's representative need not be
+a uniform X or Z word, and only the symplectic table decides whether it is a basis.
+
+The checker `checkCode` certifies widths, commuting stabilizers, centralizing logical representatives and
+their complete logical X/Z symplectic commutation table (`checkCode_sound`, `checkCode_basis`,
+`checked_symplectic`, `checked_logical`, `checked_merged_valid`). It does not certify stabilizer rank,
+distance, completeness of the logical basis, or a nonzero codespace. Examples check the Steane, LP2,
+five-qubit and `yyCode` declarations and refuse malformed ones. The matrix adapter at the end
+(`matrixCodeOper`, `logicalMatrix`, `resolvedParents`) reads the same integer supports and accepts an
+explicit virtual-wire placement, without geometric assumptions.
 -/
 
 namespace FormalRV.Compile.CodeInterpretation

@@ -2,10 +2,13 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 import FormalRV.QParamQEC.IdxRead
 
 /-!
-Every accepted printed index is independently reparsed by the total precedence-climbing
-reader. Combined with the proved printer folding law, this rules out arithmetic meaning
-collisions (including truncated subtraction, nested powers and array indices) for checked
-renderings. It is an index-level inverse certificate, not a full file grammar inverse.
+# Reparsing printed indices
+
+Every accepted printed index is independently reparsed by the total precedence-climbing reader: `check` and
+`checkRaw` are sound (`check_sound`, `checkRaw_sound`). Combined with the proved printer folding law, this
+rules out arithmetic meaning collisions (including truncated subtraction, nested powers and array indices)
+for checked renderings: `same_render_same_value` shows two checked indices with the same rendering evaluate
+equally. It is an index-level inverse certificate, not a full file grammar inverse.
 -/
 
 namespace FormalRV.Compile.ArtifactIndexParse

@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedLoopAdmission
 import FormalRV.Compile.Lowering.RecordCompiler.LoopPairContext
 
-/-! Allocation readiness for two simultaneously changing scalar bindings. The actual frontier
-may depend on either binder; retained reservations and ports must be independent of both. -/
+/-!
+# Allocation readiness for two changing bindings
+
+This module proves allocation readiness for two simultaneously changing scalar bindings: the actual frontier
+may depend on either binder, while retained reservations and ports must be independent of both. `fixed` and
+`band_fixed` show that expressions and reservations free of both names are unchanged, and `transfer` carries
+readiness between iterations.
+-/
+
 namespace FormalRV.Compile.PlacedPairAdmission
 
 open FormalRV.QEC.Parametric (IdxExpr)

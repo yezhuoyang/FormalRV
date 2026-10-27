@@ -1,8 +1,16 @@
 import FormalRV.Compile.Register.Partial.PartialLogicalLayout
 
-/-! Complete a partial source selection with separate shadow slots for unbound source wires.
-These are mathematical scratch coordinates for the zero-input observation proof, not emitted
-physical allocations. Every bound port remains at its original storage coordinate. -/
+/-!
+# Shadow slots completing a partial source selection
+
+This module completes a partial source selection with separate shadow slots for unbound source wires.
+These are mathematical scratch coordinates for the zero-input observation proof, not emitted physical
+allocations. The total selection `selection` keeps every bound port at its original storage coordinate
+(`bound`), sends unbound ones to shadows (`unbound`), is injective (`injective`) and yields a full
+layout `certificate` (`full_support`, `fresh_disjoint`); `basis` with `basis_bit` pads a storage basis
+state with zero shadows.
+-/
+
 namespace FormalRV.Compile.PartialLogicalShadow
 
 open PartialLogicalLayout

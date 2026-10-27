@@ -2,8 +2,15 @@ import FormalRV.Compile.Injection.Canonical.CanonicalPaddedOperator
 import FormalRV.Compile.Register.WireObservationOperators
 import FormalRV.QParamPPM.Pauli.PauliBasisConjugation
 
-/-! Exact index conversion for the canonical source Pauli operators. A source wire `i`
-is the older circuit wire `width - i - 1`; no basis-state relabeling is left implicit. -/
+/-!
+# Index conversion for the canonical source Pauli axes
+
+This module converts the canonical source Pauli operators to padded circuit operators exactly: a source wire
+`i` is the circuit wire `width - i - 1`, and no basis-state relabeling is left implicit. `axis` and
+`logical_word` identify a one-wire axis and a logical word with `pad_u` of the local matrix `localAxis`, and
+`product` identifies the canonical source product with the Pauli product of `circuitWords`.
+-/
+
 namespace FormalRV.Compile.CanonicalInjectionAxes
 
 open FormalRV.Framework FormalRV.PauliRotation FormalRV.PPM.Prog

@@ -1,8 +1,14 @@
 import FormalRV.Compile.Target.SparseReplayProducer
 
-/-! Coverage of sparse replay for the canonical reservation convention. Unlike arbitrary
-semantic replay plans, these derivations use exactly the advances computed by the producer.
-Acceptance is a conclusion of local matching and structural composition. -/
+/-!
+# Sparse replay derivations for the canonical reservation convention
+
+This module covers sparse replay for the canonical reservation convention. Unlike arbitrary semantic
+replay plans, the inductive `Derivation` uses exactly the advances computed by the producer.
+Acceptance is a conclusion of local matching and structural composition (`Derivation.nonempty`,
+`Derivation.complete`, `Derivation.accepted`).
+-/
+
 namespace FormalRV.Compile.SparseReplay
 
 open FormalRV.QParamPPM

@@ -1,7 +1,16 @@
 import FormalRV.Compile.Register.Disjoint.DisjointLogicalChart
 
-/-! Rebinding a source port selects the new resource coordinate in the common register.
-The old destination values and unused resource values become hidden coordinates. -/
+/-!
+# Wire chart for rebinding a source port to a resource
+
+Rebinding a source port selects the new resource coordinate in the common register of
+`DisjointLogicalChart`. This module defines the rebound selection `selection` (with `selection_at` for
+rebound ports and `selection_outside` for untouched ones), the coordinate rearrangement `rewire` with
+its bit laws `source_bit` and `untouched`, and the post-rebinding chart index `afterIndex` and
+certificate `after`. The old destination values and the unused resource values become hidden
+coordinates.
+-/
+
 namespace FormalRV.Compile.DisjointRebindingChart
 
 variable {source resource count width : Nat} {S R : Type*}

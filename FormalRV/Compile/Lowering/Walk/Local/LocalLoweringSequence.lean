@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringSound
 
-/-! Successful local lowering constructs a source derivation and its final invariant.
-The induction threads the actual generated state through arbitrary sequence nesting. It
-requires local code/operand conditions, but no supplied histories or intermediate cursors. -/
+/-!
+# Source derivation of local sequence lowering
+
+Successful local lowering constructs a source derivation and its final invariant, returned as a `Receipt` by
+`single_correct` and `lower_correct`. The induction threads the actual generated state through arbitrary
+sequence nesting. It requires the entry invariant and local code and operand conditions, but no supplied
+histories or intermediate cursors.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM

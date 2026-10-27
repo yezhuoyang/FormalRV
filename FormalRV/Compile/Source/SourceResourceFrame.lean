@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Resources.ResourceFrame
 import FormalRV.Compile.Execution.ExecutionMatch
 
-/-! Moving prepared logical ports preserves the independent source interpreter's operand
-matching. Data addressing and placement remain fixed, and invalid or missing source ports
-remain errors. This is uniform in the scalar and placement context. -/
+/-!
+# Prepared-port moves preserve source operand matching
+
+This module proves that moving prepared logical ports preserves the independent source interpreter's
+operand matching. `addressing` applies a call frame to one family's addressing, and `factor`, `source`
+and `matching` lift it through operand matching. Data addressing and placement remain fixed, and invalid
+or missing source ports remain errors. This is uniform in the scalar and placement context.
+-/
+
 namespace FormalRV.Compile.SourceResourceFrame
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

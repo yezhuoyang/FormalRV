@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextLoopReturn
 
-/-! Compile source sequences across recursive-loop returns. Returned recursive record
-summaries are authoritative; the flat cache need not grow across a retained loop. Loop body
-receipts currently come from `RecordContextLoopLowering`, with its stated body admission. -/
+/-!
+# Source sequences across recursive-loop returns
+
+This module compiles source sequences across recursive-loop returns: `lower` builds the inductive derivation
+`Lowered`, with `range` wrapping a retained loop. Returned recursive record summaries are authoritative, so
+the flat cache need not grow across a retained loop. Loop body receipts come from `RecordContextLoopLowering`,
+with its stated body admission. `Lowered.ports`, `Lowered.ordered`, `Lowered.ready`,
+`Lowered.correct_histories_context`, `Lowered.correct_context` and `Lowered.certifies_context` give the output
+facts and the receipt.
+-/
+
 namespace FormalRV.Compile.RecordContextProgram
 
 open FormalRV.QParamPPM

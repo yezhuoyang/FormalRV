@@ -1,8 +1,15 @@
 import FormalRV.Compile.CodeBlock.EncoderCompletenessFromRank
 
-/-! Universal coverage of the signed logical encoder reference producer. All premises concern
-the declared code: structural checks, signed consistency, and its actual binary stabilizer rank.
-No accepted candidate, supplied witness, or full-projector equation remains assumed. -/
+/-!
+# Universal coverage of the signed logical encoder producer
+
+This module proves universal coverage of the signed logical encoder reference producer. All premises concern
+the declared code: structural checks, signed consistency and its actual binary stabilizer rank.
+`full_projector` discharges the full-projector premise from rank, `generate_complete` concludes coverage,
+and `generate_iff` shows the finite generator succeeds exactly on the supported code declarations. No
+accepted candidate, supplied witness or full-projector equation remains assumed.
+-/
+
 namespace FormalRV.Compile.LogicalEncoderComplete
 
 open FormalRV.QParamQEC.Syntax CodeInterpretation CodeRankCertificate LogicalEncoderSearch

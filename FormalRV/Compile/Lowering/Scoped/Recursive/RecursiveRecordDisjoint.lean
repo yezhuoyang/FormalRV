@@ -3,9 +3,15 @@ import FormalRV.Compile.Lowering.Records.SymbolicSelectorRange
 import FormalRV.Compile.Lowering.Records.LoopLatestWriter
 import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 
-/-! A sufficient, valuation-independent disjointness check for recursive writer histories.
-Queries stay outside loop binders. Strict natural inequalities allow, for example, a guarded
-family writing 2*i+1 to preserve the caller's c[0], for every trip count and guard outcome. -/
+/-!
+# Disjointness check for recursive writer histories
+
+This module defines a sufficient, valuation-independent disjointness check for recursive writer histories:
+`apart` compares a query index with one entry and `check` walks a summary, with soundness `apart_sound` and
+`sound`. Queries stay outside loop binders. Strict natural inequalities allow, for example, a guarded family
+writing `2*i+1` to preserve the caller's `c[0]`, for every trip count and guard outcome.
+-/
+
 namespace FormalRV.Compile.RecursiveRecordDisjoint
 
 open FormalRV.QParamPPM (CReg)

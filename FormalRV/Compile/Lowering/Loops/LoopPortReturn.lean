@@ -2,10 +2,16 @@ import FormalRV.Compile.Lowering.Loops.LoopPortBarriers
 import FormalRV.Compile.Lowering.Loops.CompiledLoopRecords
 import FormalRV.Compile.Artifact.ArtifactSurface
 
-/-! The production loop exit keeps uncertainty barriers for newly prepared ports. Constant
-source slots keep precise barriers; symbolic slots hide arbitrary writes. Actual active ports
-are preserved, including skipped branches, while definite caller reads must cross every barrier.
-Repeated iterations have the same lookup barrier as one symbolic body summary. -/
+/-!
+# Port uncertainty barriers at loop exit
+
+This module proves that the production loop exit keeps uncertainty barriers for newly prepared ports: constant
+source slots keep precise barriers, and symbolic slots hide arbitrary writes. `prepend`, `tracked` and
+`lookup` preserve the actual active ports, including skipped branches, while definite caller reads must cross
+every barrier; `lookup_summary` shows that repeated iterations have the same lookup barrier as one symbolic
+body `summary`.
+-/
+
 namespace FormalRV.Compile.LoopPortReturn
 
 open TranslationValidation (Environment)

@@ -3,11 +3,20 @@ import FormalRV.Compile.NativePlan.Resource.NativeResourceLoops
 import FormalRV.Compile.Lowering.Loops.LoopReservation
 import FormalRV.Compile.NativePlan.QecPhysicalCapacity
 
-/-! Construct finite resource contracts for native regions, checking the actual placed syntax.
-The native plan supplies relative cursors and loop pitches. The checker accumulates symbolic
-placement in the four spaces and checks leaf bands after placement, so nested relocation does
-not require a second instruction-tree equivalence proof. Calls are left for graph assembly.
+/-!
+# Finite resource contracts for native regions
+
+This module constructs finite resource contracts for native regions, checking the actual placed syntax. A
+`Region` is an environment-independent region proof with a certified continuation, and `Region.resources`
+shows that every successful decoding respects all four reservations; `empty`, `join`, `seams`, `measured`,
+`prepared`, `rotated`, `framed`, `guarded`, `optional`, `ranged` and `leaf` build regions, and `generate`
+walks the native regions once. The native plan supplies relative cursors and loop pitches. The checker
+accumulates symbolic placement in the four spaces and checks leaf bands after placement, so nested relocation
+does not require a second instruction-tree equivalence proof. Calls are left for graph assembly. `FileRegion`,
+built by `file`, carries the declared register capacities, with `FileRegion.resources` and
+`FileRegion.physical_storage`.
 -/
+
 namespace FormalRV.Compile.NativeResourceRegions
 
 open FormalRV.QParamQEC.Syntax TranslationValidation NativeLoweringPlan

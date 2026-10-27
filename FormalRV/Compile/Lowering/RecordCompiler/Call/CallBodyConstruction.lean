@@ -1,10 +1,16 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Call.CallEntryAdmission
 import FormalRV.Compile.Lowering.RecordCompiler.RecursiveRecordCompiler
 
-/-! Construct a complete callee-body receipt using the common compiler. Source-call replay,
-callee entry, output histories and body decoding follow from the generated receipt. This is
-an environment-indexed proof adapter: the target here is the generated body, not yet the
-published retained-call instruction or its caller-visible returned compiler context. -/
+/-!
+# Callee-body receipt from the common compiler
+
+This module constructs a complete callee-body receipt with the common compiler: `generate` produces a
+`Result`, and `Result.histories` and `Result.certifies` show that source-call replay, callee entry, output
+histories and body decoding follow from the generated receipt. It is an environment-indexed proof adapter
+(`Result.environment`, `Result.context`): the target here is the generated body, not the published
+retained-call instruction or its caller-visible returned compiler context.
+-/
+
 namespace FormalRV.Compile.CallBodyConstruction
 
 open FormalRV.QParamPPM

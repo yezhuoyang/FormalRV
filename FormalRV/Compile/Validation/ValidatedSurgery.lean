@@ -2,10 +2,15 @@ import FormalRV.Compile.Validation.TranslationValidation
 import FormalRV.QParamPPM.Instrument
 
 /-!
-The bridge from an accepted, exported OCaml QEC block to the proved quantum instrument.
-Source factors are interpreted independently, after the checked logical-to-block addressing map.
-The physical realization of a base code remains an explicit parameter; checking syntax does not
-prove that an external decoder, encoder, or magic-state factory meets its physical contract.
+# Accepted QEC blocks bridged to the quantum instrument
+
+This module is the bridge from an accepted, exported OCaml QEC block to the proved quantum instrument.
+Source factors are interpreted independently by an `OperatorModel`, after the checked logical-to-block
+addressing map (`sourceObservable`, `denoteMeasurement`). `checked_measurement_correct` shows that
+accepted concrete instructions implement the independently interpreted source product, and
+`checked_measurement_records` that they preserve the selected source register and bit. The physical
+realization of a base code remains an explicit parameter; checking syntax does not prove that an
+external decoder, encoder, or magic-state factory meets its physical contract.
 -/
 
 namespace FormalRV.Compile.TranslationValidation

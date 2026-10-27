@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringContext
 
-/-! Source-derived metadata and matching for the local symbolic rotation constructor.
-Workspace bands are translated by the current compiler context; sign, exponent, service
-cost and the complete addressed axis remain independently checked. -/
+/-!
+# Matching of the local symbolic rotation constructor
+
+This module gives source-derived metadata and matching for the local symbolic rotation constructor
+(`rotation_shape`, `rotation_band_translation`, `rotation_match`). Workspace bands are translated by the
+current compiler context; sign, exponent, service cost and the complete addressed axis remain independently
+checked.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM

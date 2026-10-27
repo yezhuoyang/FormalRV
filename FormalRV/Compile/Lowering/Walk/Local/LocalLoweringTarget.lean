@@ -1,7 +1,15 @@
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringSequence
 
-/-! Construct decoding derivations for the exact instruction lists emitted by local lowering.
-The syntax budget is computed from the generated items; decoding success is a conclusion. -/
+/-!
+# Decoding derivations for local lowering output
+
+This module constructs decoding derivations for the exact instruction lists emitted by local lowering:
+`decode_frame`, `decode_conditional`, `decode_preparation` and `decode_rotation` for each operation, and
+`target_derivation` and `emitted_expands` for the whole list. The syntax budget is computed from the generated
+items; decoding success is a conclusion. `compilation` constructs both source and target sides from successful
+lowering.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamQEC.Syntax

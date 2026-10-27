@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Records.RecordLedger
 
-/-! A loop executes iterations before body sites; exported summaries group by site first.
-These orders are interchangeable for record lookup only when distinct iterations cannot
-write the same source key. Body sites may overwrite one another within an iteration. Optional
-and nested writes are represented by arbitrary finite cell histories in newest-first order. -/
+/-!
+# Iteration-major versus site-grouped loop record order
+
+This module compares the order in which a loop executes, iterations before body sites (`executed`), with the
+site-first grouping of exported summaries (`grouped`). `transpose` and `lookup` prove the two orders are
+interchangeable for record lookup when distinct iterations cannot write the same source key (`SeparatedRows`);
+body sites may overwrite one another within an iteration, and optional and nested writes are arbitrary finite
+cell histories in newest-first order. `affine_same`, `disjoint_intervals`, `short_loop` and `short_lookup`
+discharge the separation condition in common cases.
+-/
+
 namespace FormalRV.Compile.LoopRecordSummary
 
 open FormalRV.QParamPPM

@@ -1,8 +1,17 @@
 import FormalRV.Compile.Lowering.Scoped.Leaf.ScopedLeafLowering
 
-/-! Executable scoped leaves construct instructions, resource positions and returned ports.
-Prepared parents retain their origins until relocation; their demand advances both the
-syndrome and physical workspace cursors. Imported record families survive the leaf return. -/
+/-!
+# Emission of executable scoped leaves
+
+This module emits executable scoped leaves: `lower` produces a `Result` with its instructions, resource
+positions and returned ports (`Result.after`, `Result.bindings`, `Result.instructions`, `Result.ports`).
+Prepared parents retain their origins until relocation, and their demand advances both the syndrome and
+physical workspace cursors (`Result.bounded`, `Result.ordered`, `Result.allocated`, `physical_stop`,
+`syndrome_stop`, `record_stop`); imported record families survive the leaf return. `acceptance`,
+`Result.surgery`, `Result.measurement_instructions`, `Result.decoding` and `Result.checked` connect the
+emission to the accepted leaf and its decoding.
+-/
+
 namespace FormalRV.Compile.ScopedLeafEmission
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

@@ -2,8 +2,16 @@ import FormalRV.Compile.Register.Block.BlockObservation
 import FormalRV.Compile.System.Protocol.SystemTensorPermutation
 import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 
-/-! Partial trace depends on the selected source wires, not the chosen spectator coordinates.
-Charts may use nested source/resource products; only their exact bit laws are required. -/
+/-!
+# Wire observation charts and partial trace
+
+Partial trace depends on the selected source wires, not the chosen spectator coordinates. A `Certificate` is a
+chart for selected `ports`; charts may use nested source and resource products, and only their exact bit laws
+are required. `hidden` and `hiddenEquiv` relate the spectator coordinates of two charts (`source_index`,
+`zero`, `index`, `hidden_inverse`), `reduce` shows that both give the same partial trace, and `extend` adds
+wires.
+-/
+
 namespace FormalRV.Compile.WireObservationChart
 
 open scoped BigOperators
