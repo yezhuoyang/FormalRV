@@ -43,16 +43,16 @@ code/operand/delivery conditions. Computational validators can discharge specifi
 conditions for a particular source and target. A theorem about a Lean function
 is not automatically a theorem about every run of the OCaml executable.
 
-The multi-family layout path has pending L4/L5 Lean obligations; several optional
-passes still use the R1 fallback. Ideal code/surgery semantics omit noise and do
+The multi-family layout path is proved (`compile_soundM_multi`, `compile_sound_certifiedM`); several
+optional passes still use the R1 fallback. Ideal code/surgery semantics omit noise and do
 not prove fault-tolerant distance. The system side has separate physical
 resource/protocol certificates; native VM admission is independent executable
 evidence. See [current pass coverage](Passes/README.md) before choosing an endpoint.
 
 ## Subject map
 
-The implementation is organized by subject, not as the former flat collection.
-Existing declaration namespaces were preserved through that move. Use the
+The implementation is organized by subject. Declaration namespaces keep their names when a file
+moves, so a namespace need not match its folder. Use the
 [code map](../../docs/codemap/README.md) for current paths and callers:
 
 ```powershell
@@ -65,31 +65,34 @@ python3 scripts/codemap/codemap.py search "surgery measurement"
 
 | Folder | What it holds |
 |---|---|
+| [Lowering/](Lowering/README.md) | The Lean reference of the R1 lowering walk and its scoped mirror: walk, calls, loops, records, resources and record-compiler receipts (rows below). |
+| [SysPasses/](SysPasses/) | Soundness of the staged `.qec` → `.sysprog` checkers ([design](../../docs/design/QEC_TO_SYS_PASSES.md), §7). |
+| [Passes/](Passes/README.md) | `.qppm` → `.qec` as verified passes: hygiene, desugaring, selection, the optional fusion and readout passes, layout, and the end-to-end, validation and certification theorems. |
 | `Validation/` | Translation validation of one emitted R1 measurement (lattice-surgery) block, plus the four-namespace call-frame algebra that validation is stated over. |
 | `Index/` | Natural-number index normal forms, lexical scope invariance, sum bounds and scalar-environment agreement. |
 | `Code/` | Signed and addressed Pauli matrices and the stabilizer code declaration: interpretation, GF(2) rank certificates, exact encoder isometry and completeness. |
-| `Execution/` | Source and target execution semantics and their matching: every *Execution file, simulation laws, encoded/checked execution, guarded, dynamic and parametric replay. |
+| [Execution/](Execution/README.md) | Independent source and target execution views and their matching, transport of a matched execution to encoded states, and guarded, dynamic, parametric and preparation replay. |
 | `Artifact/` | Total reader and renderer for emitted .qppm/.qec text and the commands that embed artifact text as Lean data. |
 | `System/Protocol/` | R2 (.sysprog) protocol-block certificates and the primitives they use: surgery and extraction blocks, check and controlled primitives, key addressing, tensor embedding/permutation, magic delivery ports, the merged-surgery declaration. |
 | `Preparation/` | Ideal Kraus models of T/Y/CCZ magic-state preparation and delivery: states, trace, positivity, delivery layout. |
 | `CodeBlock/` | Certified code blocks: block tensor encoders, matrix encoders, logical encoder search and completeness from rank. |
-| `Register/` | Quantum register layouts and observation charts: block registers, inventory layouts, logical subsystems, partial and disjoint layouts, cursor-derived registers, wire observation, signed resource charts and delivery, encoded resets. |
+| [Register/](Register/README.md) | Quantum register layouts and observation charts: block, inventory, cursor, partial and disjoint layouts, logical subsystems, signed resource delivery and encoded resets. |
 | `Lowering/Resources/` | Resource windows and bounds: reservation traversal, loop pitch suprema, resource frames and relocation, the certified symbolic bound walk. |
 | `Source/` | Source side (.qppm): scope, call fuel, index translation, renaming/normalization and compositional source derivations. |
 | `Lowering/Records/` | Exported record ledger: newest-writer histories, record families, symbolic last-writer lookup, affine loop summaries, port history, call-argument substitution in exported indices. |
 | `Target/` | Target side (.qec) compositional decoding: target fuel, composition, continuation, derivation producers, sparse replay with reservation gaps. |
 | `FileCertificate/` | Whole-file quantum certificates: file structure, coverage, probability, fuel independence, decoded-artifact endpoints, cursor replay over a file. |
-| `Injection/` | Consumption of magic states: exact channel equations for T/Y injection and quarter rotations with external records, and the selected-data instruments built on them. |
-| `Lowering/Walk/` | Lean reference of the R1 lowering walk with a threaded compiler context: factors, local sequences, guards, hierarchical bodies, parameter choices, source write effects, loop entry and binder contexts. |
+| [Injection/](Injection/README.md) | Consumption of magic states: exact channel equations for T/Y injection and quarter rotations with external records, and the selected-data instruments built on them. |
+| [Lowering/Walk/](Lowering/Walk/README.md) | Lean reference of the R1 lowering walk with a threaded compiler context: factors, local sequences, guards, hierarchical bodies, parameter choices, source write effects, loop entry and binder contexts. |
 | `Lowering/Calls/` | QEC calling convention above the walk: call return and binder substitution, local operands, framed operand normalization, public and declaration calls. |
 | `Lowering/Loops/` | Loop body lowering: body slots and re-entry, compiled loop iterations and exits, loop record/port histories, port barriers, loop reservation and declaration ceilings. |
-| `Lowering/Scoped/` | Scope-aware mirror of the lowering walk with origin-tagged records and ports: every Scoped*/Placed* file plus the recursive record histories and relocated surgery they depend on. |
+| [Lowering/Scoped/](Lowering/Scoped/README.md) | Scope-aware mirror of the lowering walk with origin-tagged records and ports: every Scoped*/Placed* file plus the recursive record histories and relocated surgery they depend on. |
 | `SyntaxComparison/` | Finite structural comparison of a lowering result against emitted .qec body syntax: per-construct matchers, replay equivalence, target body production and shape inversion. |
-| `Lowering/RecordCompiler/` | Compositional record-compiler receipts on top of the scoped mirror: record contexts, receipt composition for loops, choices, counter and descending loops, call entry and callee-body construction. |
+| [Lowering/RecordCompiler/](Lowering/RecordCompiler/README.md) | Compositional record-compiler receipts on top of the scoped mirror: record contexts, receipt composition for loops, choices, counter and descending loops, call entry and callee-body construction. |
 | `Admission/` | Lean twins of the per-concern OCaml admission checks named in emitted certificates: .qec scope, families and capacities, the recursion contract (ranked calls, resource envelope, reported multiplicity). |
 | `Extraction/` | Syndrome extraction and maintenance: direct, scheduled, signed and contracted extraction, storage bands, measurement counts, decoder resources, explicit maintenance checks. |
 | `System/Physical/` | R2 physical execution certificates: native-address frame execution, guard assembly, physical instruments and channels, preparation plans, encoder Clifford words, decode scope. |
-| `NativePlan/` | Validation of the plan exported by the actual OCaml lowering walk and its call-graph resource composition; the authoritative R1 endpoint. |
+| [NativePlan/](NativePlan/README.md) | Admission of the plan exported by the actual OCaml lowering walk against its source and emitted text, and the resource certificates built from that admission. |
 
 </details>
 
