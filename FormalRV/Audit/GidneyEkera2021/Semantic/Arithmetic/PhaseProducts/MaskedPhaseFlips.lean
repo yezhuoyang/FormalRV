@@ -33,9 +33,7 @@ open FormalRV.Framework.BaseCom
 open scoped BigOperators
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 
-/-! ## §1 THE ARTIFACT, AS PARSED -/
-
-/-! ## §2 THE LOWERING
+/-! ## §2 The lowering
 
 The `.prog`'s two `for`s ARE the two `BasisAsc.ascCom` levels of `BasisCZ.czGridCom`; the mask
 is the elaboration-time `GPred`, so the absent cells are `Com.cskip` and nothing is controlled. -/
@@ -44,7 +42,7 @@ noncomputable def mpfCom (dim : Nat) (msk : Nat → Nat → Bool) (ppLow ppHigh 
     BaseCom dim :=
   czGridCom dim msk (fun i => ppLow + i) (fun j => ppHigh + j) nL nH
 
-/-! ## §3 THE ENCODED INPUT
+/-! ## §3 The encoded input
 
 Two contiguous bands, and the ONLY thing the row needs of them is what each wire holds.  `hsep`
 is the block's own `ppLow + 2^kL ≤ ppHigh`; without it the high band's write would sit on top of
@@ -59,15 +57,13 @@ theorem mpf_cell_count (T u v i j : Nat) :
   simp only [bitN]
   cases Nat.testBit T j <;> cases Nat.testBit u i <;> cases Nat.testBit v j <;> rfl
 
-/-! ## §4 THE EXPONENT, AS THE ARTIFACT WRITES IT
+/-! ## §4 The exponent, as the artifact writes it
 
 `harr` is the clause that makes this about `Tbar` AND NOT ABOUT AN EMPTY TABLE: `Ctx.lookupArr`
 returns the constant `0` family for a name it does not carry, so without it every `bit(Tbar[..])`
 would evaluate to `0` and the exponent would be `0` — green, and about nothing. -/
 
-/-! ## §5 THE ROW -/
-
-/-! ## §6 THE ANTI-VACUITY WITNESSES -/
+/-! ## §6 The anti-vacuity witnesses -/
 
 /-- the probe table: row `0` is `3 = 11₂`, every other row empty.  Chosen so that SOME `(u, v)`
     gives an ODD exponent — see `mpf_witness_sign_is_negative`. -/

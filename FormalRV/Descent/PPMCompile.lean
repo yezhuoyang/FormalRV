@@ -224,7 +224,7 @@ theorem foldr_bridge (off : Nat) (F : Nat → Option (List Rot)) (G : Nat → Op
           | none => simp [h k, hg, hf]
           | some g' => simp [h k, hg, hf, gateRots_shift_seq]
 
-/-! ## §2. RULE-BY-RULE SOUNDNESS.
+/-! ## §2. Rule-by-rule soundness.
 
 Standard PL discipline: **one lemma per translation rule, each with a LOCAL obligation.**  The
 rule for `seq` assumes its two subprograms are already correctly compiled and establishes the
@@ -382,7 +382,7 @@ theorem rots?_eq_toGate? (c : Circ) (hf : c.ctrlFree = true)
   soundAt c hf env aenv off
 
 
-/-! ## §3. COMPILATION CORRECTNESS — inherited from `lowerGate_denote`. -/
+/-! ## §3. Compilation correctness — inherited from `lowerGate_denote`. -/
 
 /-- The compiled PPM program, in closed form. -/
 theorem toPPM?_eq (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : ArrEnv)
@@ -440,7 +440,7 @@ theorem toPPM?_magicT (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv :
   show (gateRots (gateShift off g)).countP _ = _
   rw [gateRots_countPi8 (gateShift off g), tcount_gateShift]
 
-/-! ## §4. THE VANILLA SHOR ARITHMETIC, COMPILED. -/
+/-! ## §4. The vanilla Shor arithmetic, compiled. -/
 
 open FormalRV.Shor.Program.Gadgets (shorGadgets)
 

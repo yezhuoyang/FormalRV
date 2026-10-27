@@ -260,7 +260,7 @@ theorem sqir_style_modAddConst_clean_candidate_clean
   · exact sqir_style_modAddConst_clean_candidate_flag_restored bits N c x
       hbits hN_pos hN hN2 hc_pos hc hx
 
-/-! ## Tick 64 — c = 0 identity case. -/
+/-! ## c = 0 identity case. -/
 
 /-- The wrapper at `c = 0` reduces to `Gate.I`. -/
 theorem sqir_style_modAddConst_clean_gate_zero_eq
@@ -336,7 +336,7 @@ theorem sqir_style_modAddConst_clean_gate_zero_clean
     rw [Gate.applyNat_I]
     exact update_eq _ _ _
 
-/-! ## Tick 64 — Deliverable C: total clean theorem. -/
+/-! ## Deliverable C: total clean theorem. -/
 
 /-- **HEADLINE Deliverable C — total clean modular add-constant theorem.**
 
@@ -388,7 +388,7 @@ theorem sqir_style_modAddConst_clean_gate_clean
     exact sqir_style_modAddConst_clean_candidate_clean bits N c x
       hbits hN_pos hN hN2 hc_pos hc hx
 
-/-! ## Tick 64 — Deliverable D: `BasicSetting`-derived wrapper. -/
+/-! ## Deliverable D: `BasicSetting`-derived wrapper. -/
 
 /-- **HEADLINE Deliverable D — BasicSetting-derived total clean
 mod-add-constant theorem.**  At `bits := n + 1`, the SQIR-faithful

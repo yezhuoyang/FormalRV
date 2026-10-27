@@ -47,7 +47,7 @@ theorem guard_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hr : SProp'.holds gDefs (fuel F v) c gL4Req.requires) : LoopGuard v :=
   HoareLoop4LoopAdmission.guard_of_requires F c v hv hr
 
-/-! ## §3 ONE TRIP: THE STEP'S PARSED ROW, CONSUMED -/
+/-! ## §3 One trip: the step's parsed row, consumed -/
 
 /-- the loop's cells other than its record band, at accumulator `x` -/
 def core (v : String → Nat) (x : Nat) : List (Nat × Bool) :=
@@ -129,10 +129,7 @@ theorem band_sv : band (stepValues v j a) =
 end trip
 
 
-/-! ## §4 THE FOLD -/
-
-
-/-! ## §5 THE PARSED ROW -/
+/-! ## §5 The parsed row -/
 
 def recordBand : Band := .range .q (.var "cb")
   (.add (.var "cb") (.mul (.var "W4") HoareLoop4Admission.sizeExpr))

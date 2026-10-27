@@ -171,7 +171,7 @@ theorem T1_gap_at_d3 :
     stripRouting.roundsPerMerge 3 = 3 ∧ cainXuRouting.roundsPerMerge 3 = 2 :=
   ⟨rfl, rfl⟩
 
-/-! ## §3. T4 — WHAT THE VERIFIER CANNOT SEE, ON AN LP CODE.
+/-! ## §3. T4 — what the verifier cannot see, on an LP code.
 
 `verify_surgery_gadget = dimensions_consistent && tau_s_sufficient && merged_is_qldpc
 && merged_is_css && targets_logical_correctly`. The CSS conjunct rejects anticommuting merges;
@@ -260,7 +260,7 @@ theorem T4d_fix_costs_no_time (qec : QECCode) (v : BoolVec) (tau bound : Nat) :
     (canonicalZSurgery qec v tau bound).tau_s = (canonicalXSurgery qec v tau bound).tau_s :=
   rfl
 
-/-! ## §4. T3 — PARALLEL PPM: THE NON-INTERFERENCE CONDITION, AND WHAT IT COSTS.
+/-! ## §4. T3 — parallel PPM: the non-interference condition, and what it costs.
 
 `CycleSchedule.wellFormed` admits a `par` junction exactly when the branches occupy
 DISJOINT VIRTUAL-QUBIT RANGES (`CycleOp.disjoint`).  That is the repository's
@@ -358,7 +358,7 @@ theorem T3d_witness_gadgets_verify :
     ∧ SurgeryGadget.verify_surgery_gadget gZoriented = true := by
   refine ⟨?_, ?_⟩ <;> decide
 
-/-! ## §5. T5 — THE NEGATIVE RESULT.  SPACE HAS NO BOUNDED ERROR.
+/-! ## §5. T5 — the negative result.  space has no bounded error.
 
 Cain–Xu App. C.1: a low-rate graph-based surgery gadget uses an ancilla system of size
 `|A| = O(|P̄| log³|P̄|)`, where `|P̄|` is the PHYSICAL Hamming weight of the measured
@@ -566,7 +566,7 @@ theorem T2c_family_footprints :
         (canonicalXSurgery (lp39.toQECCode 7 3) ((logicalX lp39).getD 0 []) 2 8) = 78 := by
   refine ⟨?_, ?_, ?_⟩ <;> decide
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean canonicalX_footprint
 #verify_clean canonicalX_meas_per_round

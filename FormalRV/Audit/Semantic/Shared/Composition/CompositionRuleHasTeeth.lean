@@ -94,7 +94,7 @@ theorem seqWriter_hpres_has_teeth :
 #verify_clean FormalRV.Audit.CompositionTeeth.seqWriter_hpres_has_teeth
 #verify_clean FormalRV.QParamSpec.QParamSpec.Meaning.seqWriter_hpres_is_satisfiable
 
-/-! ## §2.  THE SPLIT EVERY COMPOSITE-CLEANLINESS ROW NEEDS.
+/-! ## §2.  The split every composite-cleanliness row needs.
 
 Seven of the remaining open rows are CLEANLINESS composites whose `ensures` is a `⊗` of all-`|0⟩`
 bands (`gidney2025`, `ge2021Ideal`, `cainxu2026`, `gApproxModexp`, `gOnePrime`,

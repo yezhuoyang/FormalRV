@@ -52,7 +52,7 @@ open FormalRV.QParamSpec.CorpusArithResourceCuccaro
    ccPrepC_cost_G ccPrepM_cost_G ccMajChainInv_cost_G ccUmaChainRev_cost_G)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 
-/-! ## §1 THE TRANSPORT — `ccMajChain` AND `ccAdder`, FROM THE `runway.prog` LANE
+/-! ## §1 The transport — `ccMajChain` and `ccAdder`, from the `runway.prog` lane
 
 THIS IS THE WHOLE "BLOCKER".  `CorpusArithResourceSmall` proved both lemmas over `orwG`
 because the five runway rows could not be stated without them.  `runway.prog` opens with
@@ -80,7 +80,7 @@ theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) :
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } :=
   FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv []
 
-/-! ## §2 THE SIX `clifford` SHAPES, AS VALUES
+/-! ## §2 The six `clifford` shapes, as values
 
 Every `clifford` line in `cuccaro.prog`'s cascade is built from three pieces: `m * bits`, a bare
 literal, and `popc(bits, ·)` at either a parameter or `2^bits − parameter`.  The six lemmas below
@@ -230,7 +230,7 @@ theorem v_F (F : Nat) (c : Ctx) (B C NN m j k₁ k₂ k₃ : Nat)
     (valN_mul cucGD (F+2) c _ _ k₃ (popcN (2^B - C) B) (valN_lit _ _ _ _)
       (v_popc_sub F c B C "cst" hb hc hleC))
 
-/-! ## §3 THE NEGATIVE-CONTROL DRIVER — ONE LEMMA, FIFTEEN CONTROLS
+/-! ## §3 The negative-control driver — one lemma, fifteen controls
 
 Everything else in this file shows the block is SATISFIED by the priced cost.  Only a
 refutation shows the column can REJECT, and a column that cannot reject is green and dead.
@@ -389,7 +389,7 @@ theorem ccAdder_two_bit_cost :
 #print axioms ccAdder_two_bit_cost
 
 
-/-! ## §6 `ccAddConst` — `prep ⨾ ccAdder ⨾ prep`, THE FIRST COMPOSITE
+/-! ## §6 `ccAddConst` — `prep ⨾ ccAdder ⨾ prep`, the first composite
 
 THE FUEL ARITHMETIC, ONCE, BECAUSE EVERY ROW BELOW REPEATS IT.  `elab_call_idM` spends ONE unit
 entering the call, and `elab_seq` spends ONE PER NESTING LEVEL of the right-nested body.  A
@@ -477,7 +477,7 @@ theorem ccAddConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccAddConst_refutes_a_wrong_clifford
 
 
-/-! ## §7 `ccSubConst` — `ccAddConst` at `2^bits − N`, and the ℕ-MONUS BOUNDARY
+/-! ## §7 `ccSubConst` — `ccAddConst` at `2^bits − N`, and the ℕ-monus boundary
 
 The cost side's argument is `GExpr.sub`, which is ℕ MONUS; the `resource` line's is
 `SExpr.sub`, which is TRUE subtraction over ℂ.  They agree only under `N ≤ 2^bits` — the row's own
@@ -1428,7 +1428,7 @@ theorem ccModAddCleanGate_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
 #print axioms ccModAddCleanGate_refutes_a_wrong_clifford
 
 
-/-! ## §18 `ccCtrlModAddConst` — THE TOP OF THE CASCADE
+/-! ## §18 `ccCtrlModAddConst` — the top of the cascade
 
 FIVE statements under a guard, citing FOUR of the rows above plus one `CX`.  Its `resource` line
 is IDENTICAL to `ccModAddClean`'s, and that is a claim about the circuit, not a coincidence: the
@@ -1555,7 +1555,7 @@ theorem ccCtrlModAddConst_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
 #print axioms ccCtrlModAddConst_refutes_a_wrong_clifford
 
 
-/-! ## §19 ANTI-VACUITY — THE PARAMETRIC THEOREMS REPRODUCE THE MEASURED WALK
+/-! ## §19 Anti-vacuity — the parametric theorems reproduce the measured walk
 
 Each `_cost` above is a claim at ABSTRACT parameters.  These instantiate it at concrete ones and
 pin the SAME numbers `#eval Circ.cost? …` reports, so the parametric statements are not merely
@@ -1717,7 +1717,7 @@ theorem ccCtrlModAddConst_costs_nothing_at_cst_zero :
 #print axioms ccCtrlModAddConst_costs_nothing_at_cst_zero
 
 
-/-! ## §20 WHAT THIS FILE DOES **NOT** CLOSE
+/-! ## §20 What this file does not close
 
 `cuccaro.prog`'s RESOURCE column is now complete — all 23 gadgets carry a discharged
 `specCostOK`.  Three things remain open and none of them is a resource row:

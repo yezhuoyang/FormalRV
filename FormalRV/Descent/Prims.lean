@@ -129,7 +129,7 @@ end Anchors
 #guard (primBody "npar_H" [.var "m", .var "k"]).isNone   -- wrong arity is refused too
 
 
-/-! ## §1. (A) `npar_H` — COMPILABLE EXACTLY.
+/-! ## §1. (A) `npar_H` — compilable exactly.
 
 `H = Z_{π/4} · X_{π/4} · Z_{π/4}` (`hGate`, GateDictionary.lean:54) — three `RAngle.piQuarter`
 rotations, EXACT, Clifford, zero magic `T`.  What is missing is only that `Circ.rots?` refuses
@@ -596,7 +596,7 @@ theorem nparH_magicT (a s k : Nat) :
   exact hLayerRots_countPi8 k
 
 
-/-! ## §2. (B) `measure_phase` — EMITTED DIRECTLY INTO PPM.
+/-! ## §2. (B) `measure_phase` — emitted directly into PPM.
 
 ### §2.1 The structural obstacle, in the theorems
 
@@ -753,7 +753,7 @@ theorem lowerMz_eq_bare_plus_correct (c q : Nat) :
       = [PPMStmt.measure c [⟨q, PKind.z⟩]] ++ [PPMStmt.correct [c] [⟨q, PKind.x⟩] []] := rfl
 
 
-/-! ## §3. (C) `QFTinv` — THE OBSTRUCTION, PROVED.
+/-! ## §3. (C) `QFTinv` — the obstruction, proved.
 
 ### §3.1 The four angles
 
@@ -887,7 +887,7 @@ theorem rzCost_rot_iff (k : Nat) : rzCost k = { rot := 1 } ↔ 3 ≤ k := by
   | 2 => simp [rzCost]
   | (n + 3) => simp [rzCost]
 
-/-! ### §3.4 THE FROZEN PROGRAM, AFTER `prim` EXPANSION — what is left
+/-! ### §3.4 The frozen program, after `prim` expansion — what is left
 
 Expanding §0's environment over `shorProgram` (ShorFull.lean:33) replaces two of the three
 `prim`s by real bodies and leaves `QFTinv` standing.  The result STILL does not compile, and the

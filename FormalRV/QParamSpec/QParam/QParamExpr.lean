@@ -39,7 +39,7 @@ namespace FormalRV.QParamSpec.QParamSpec
 
 open Complex
 
-/-! ## §0 CONTEXTS
+/-! ## §0 Contexts
 
 Three binder classes reach an expression, and they are kept apart because the grammar keeps them
 apart (§4 "THE FIVE BINDERS"):
@@ -331,7 +331,7 @@ def SProp'.subst (fuel : Nat) (v : String) (r : SExpr) : SProp' → SProp'
                       else .exLt w (SExpr.subst fuel v r bd) (bo.subst fuel v r)
   | .allAmp a bo   => .allAmp a (bo.subst fuel v r)
 
-/-! ## §4 THE ONE INTERPRETER
+/-! ## §4 The one interpreter
 
 `SExpr.evalF` and `SProp'.holds` are the ONLY functions out of these types.  There is no
 `evalNat`, no `holdsAt`, no per-lane unfolding set — the mistake `SpecAst.lean` §0.1's rule 0
@@ -489,7 +489,7 @@ noncomputable def SProp'.holds (de : DefEnv) (fuel : ℕ) : Ctx → SProp' → P
   | c, .allAmp a bo   =>
       ∀ f : ℕ → ℂ, SProp'.holds de fuel { c with amps := (a, f) :: c.amps } bo
 
-/-! ## §4a THE GUARD A `requires` PUTS ON THE BLOCK'S OTHER COLUMNS
+/-! ## §4a The guard a `requires` puts on the block's other columns
 
 **WHY THE ANTECEDENT AND NOT THE WHOLE `requires`.**  `Shor.prog`'s `spec shor` opens
 `∀ r < N .` and its `requires` is `BasicSetting(a,r,N,m,bits) → …` — an IMPLICATION, because the
@@ -512,7 +512,7 @@ def SProp'.guard : SProp' → SProp'
 theorem SProp'.guard_of_not_imp (p : SProp') (h : ∀ l r, p ≠ .imp l r) : p.guard = .tt := by
   cases p <;> simp [SProp'.guard] at * <;> exact absurd rfl (h _ _)
 
-/-! ## §4b THE `c`-BANDS A PREDICATE READS
+/-! ## §4b The `c`-bands a predicate reads
 
 `Pr[ rFound(c[0,m), m, r, a, N) ]` is an EVENT, not a band read: the band is an ARGUMENT.  To give
 it a characteristic projector we must know which record bits the event depends on, so we collect
@@ -543,7 +543,7 @@ def SProp'.cBands : SProp' → List (SExpr × SExpr)
   | .allAmp _ p => p.cBands
   | _ => []
 
-/-! ## §V ANTI-VACUITY — COMPILED EVIDENCE THAT THE LEAVES MEAN WHAT §1 SAYS
+/-! ## §V Anti-vacuity — compiled evidence that the leaves mean what §1 says
 
 `SExpr.evalF` is NONCOMPUTABLE (it goes through `Real.sqrt`/`Real.exp`/`Real.pi`), so this
 column cannot be a `#guard` — it has to be PROVED.  That is the honest trade: the language is

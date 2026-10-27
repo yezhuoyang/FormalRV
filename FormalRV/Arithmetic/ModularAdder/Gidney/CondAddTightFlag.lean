@@ -23,7 +23,7 @@ namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 
-/-! ## §1 THE TWO PREPS ARE `WellTyped (3 * bits)` TOO
+/-! ## §1 The two preps are `WellTyped (3 * bits)` too
 
 `prepareConstRead` writes only `read_idx k = 3k` for `k < bits`, so its span is `3*bits - 2`; the
 shipped bound is again `adder_n_qubits`.  The masked one additionally READS `flagIdx`, so its
@@ -62,7 +62,7 @@ theorem prepareMaskedConstRead_wt_at (D : Nat) :
         exact ⟨hf, by unfold read_idx; omega, hdisj k (by omega)⟩
       · rw [if_neg hb]; exact hD
 
-/-! ## §2 AT A KNOWN FLAG VALUE, THE MASKED PREP **IS** THE UNMASKED ONE
+/-! ## §2 At a known flag value, the masked prep is the unmasked one
 
 The whole content of the file, and it splits cleanly by the flag: `CX flagIdx t` on a state whose
 `flagIdx` reads `true` is `X t`, and on one that reads `false` is the IDENTITY.  The preps never
@@ -134,7 +134,7 @@ theorem masked_is_id_flag_false (flagIdx : Nat) :
         exact update_self Z (read_idx k)
       · rw [if_neg hb]; rfl
 
-/-! ## §3 …SO THE CONDITIONAL GATE COLLAPSES ONTO `addConstGate` -/
+/-! ## §3 …so the conditional gate collapses onto `addConstGate` -/
 
 theorem condAdd_is_addConst_at_known_flag (bits N flagIdx : Nat) (flag : Bool) (Z : Nat → Bool)
     (hbits : 2 ≤ bits) (hZ : Z flagIdx = flag) (hflag : 3 * bits ≤ flagIdx) :
@@ -167,7 +167,7 @@ theorem condAdd_is_addConst_at_known_flag (bits N flagIdx : Nat) (flag : Bool) (
       rw [masked_is_id_flag_false flagIdx bits N Y2 hY2flag hdisj,
           prepareConstRead_zero_id bits Y2]
 
-/-! ## §4 THE STATE EQUATION, AT THE TIGHT HYPOTHESIS
+/-! ## §4 The state equation, at the tight hypothesis
 
 `3 * bits ≤ flagIdx`, where the shipped lemma wants `3 * bits + 2 ≤ flagIdx`.  Both give the
 same conclusion; this one admits `gLoop2Step`'s `flagIdx = 3*n + 1`. -/

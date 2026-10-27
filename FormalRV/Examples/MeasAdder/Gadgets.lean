@@ -63,7 +63,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder.Spec
 
-/-! ## §1 THE ELEVEN BLOCKS, AS LEAN CONSTANTS -/
+/-! ## §1 The eleven blocks, as Lean constants -/
 
 qparmspec_def addMeasuredReq  from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyAddMeasured"
 qparmspec_def forwardReq      from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyForward"
@@ -108,7 +108,7 @@ theorem look_m (dim n m i cb : Nat) :
     (gCtx dim n m i cb).lookupVar "m" = ((m : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtx_vars]
 
-/-! ## §2 THE COSTS THE BLOCKS NAME -/
+/-! ## §2 The costs the blocks name -/
 
 def firstCost       : Cost := { t := 7, toff := 1, cliff := 2 }
 def interiorCost    : Cost := { t := 7, toff := 1, cliff := 3 }
@@ -123,7 +123,7 @@ def measReverseCost (n : Nat) : Cost := { cliff := 10 * n - 3, meas := n }
 def addMeasuredCost (n : Nat) : Cost :=
   { t := 7 * n, toff := n, cliff := 14 * n - 6, rot := 0, meas := n }
 
-/-! ## §3 EACH BLOCK **IS** THE PARSE, AND EACH EVALUATES TO ITS COST
+/-! ## §3 Each block is the parse, and each evaluates to its cost
 
 The six CONSTANT-cost gadgets need no cast lemma at all; the five parametric ones need
 `Nat.cast_sub` under the gadget's own `requires`. -/
@@ -199,7 +199,7 @@ theorem firstRev_R_count_parsed (dim n m i cb : Nat) :
     specCostOK firstRevReq measDefs 64 (gCtx dim n m i cb) firstRevCost :=
   constCol _ dim n m i cb firstRevCost firstRev_resource_is_the_parse
 
-/-! ### §3b THE FIVE PARAMETRIC BLOCKS -/
+/-! ### §3b The five parametric blocks -/
 
 theorem cascade_resource_is_the_parse :
     cascadeReq.resource =
@@ -318,7 +318,7 @@ theorem gadget_resources_are_fully_meant :
       Prod.mk.injEq] at hk <;>
     rcases hk with ⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩ <;> rfl
 
-/-! ## §4 THE WELD — EACH GADGET REALLY COSTS WHAT ITS BLOCK SAYS
+/-! ## §4 The weld — each gadget really costs what its block says
 
 Each cites the lane's own `#verify_clean` lemma from `FormalRV/QParamSpec/MeasAdderResource.lean` §R2.
 WITHOUT THIS SECTION §3 WOULD SAY ONLY "the block evaluates to these numbers". -/
@@ -419,7 +419,7 @@ theorem measReverse_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hn
   simp only [measReverseCost, hj, Cost.mk.injEq]
   and_intros <;> first | rfl | omega
 
-/-! ## §5 **THE COMPOSITION — THREE LEVELS, AND IT CLOSES EXACTLY**
+/-! ## §5 The composition — three levels, and it closes exactly
 
 THESE ARE STATEMENTS ABOUT THE COSTS THE GADGET BLOCKS NAME, so a gadget number that drifts
 takes the level above it red.  Each is `omega` over §2's definitions — no circuit is re-walked. -/
@@ -489,7 +489,7 @@ theorem program_cost_from_the_gadget_tree (n : Nat) (hn : 2 ≤ n) :
     firstRevCost, Cost.mk.injEq]
   omega
 
-/-! ## §6 **THE CALCULUS, LIVE** — a column derived by the GENERIC SEQUENCE RULE
+/-! ## §6 The calculus, live — a column derived by the generic sequence rule
 
 §5's four `*_is_*` lemmas are arithmetic facts about `Cost`s; they do not, by themselves, say
 anything about a CIRCUIT.  This section is the difference: `gidneyForward`'s body is literally
@@ -569,7 +569,7 @@ theorem forward_via_the_sequence_rule (env : VarEnv) (dim n m i cb : Nat)
     (last_R_count_parsed_holds dim n m i cb env hi)
     (forward_resourceSum dim n m i cb hn hm)
 
-/-! ## §7 **THE N-ARY RULE, ON A HAND-BUILT TRIPLE — IT DOES *NOT* CLOSE §V's GAP**
+/-! ## §7 The N-ary rule, on a hand-built triple — it does *not* close §V's gap
 
 **RETRACTED 2026-08-21.  THIS SECTION CLAIMED TO CLOSE §V's GAP.  IT DOES NOT.**  The claim
 was: *"`gidneyAddMeasured` NOW HAS ITS OWN PARSED COLUMN — and no lemma about it exists"*.  An
@@ -708,7 +708,7 @@ theorem addMeasured_via_the_calculus (env : VarEnv) (dim n m i cb : Nat) (hn : 2
   Meaning.SpecCost.conseq (addMeasured_via_the_sequence_rule env dim n m i cb hn)
     (addMeasured_resourceSame dim n m i cb hn)
 
-/-! ## §V WHAT THIS FILE DOES **NOT** CLAIM
+/-! ## §V What this file does not claim
 
 **`gidneyAddMeasured` HAS NO PER-GADGET COST LEMMA — STILL OPEN.  (A 2026-08-21 edit claimed
 this was RESOLVED by §7; that claim was FALSE and is withdrawn — see §7's header.)**

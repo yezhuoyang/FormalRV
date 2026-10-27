@@ -24,8 +24,6 @@ open FormalRV.Framework.PauliSem
 open FormalRV.Framework.PPMOp
 open FormalRV.Framework.SurgeryCorrect
 
-/-! ## §1. GF(2) inner product is symmetric: `dotBit_comm` lives in `QEC/GF2Linear.lean`. -/
-
 /-! ## §2. The code state with its logical-X generators -/
 
 /-- The stabilizer state of a CSS code together with all `k` logical-X generators

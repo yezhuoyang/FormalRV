@@ -37,7 +37,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisCarryTree
 
-/-! ## §1 THE TWO BLOCK SUMMARIES -/
+/-! ## §1 The two block summaries -/
 
 /-- `p[a, a+m)` — the block PROPAGATE.  The empty block propagates (`true`): it is the unit of
 `&&`, and that is what makes `pSpan_split` hold at `k = 0`. -/
@@ -74,7 +74,7 @@ of the round invariant.  The circuit needs no gate to establish it. -/
 theorem gSpan_one (p g a : Nat) : gSpan p g a 1 = Nat.testBit g a := by
   rw [gSpan_succ, gSpan_zero, Nat.add_zero, Bool.and_false, Bool.xor_false]
 
-/-! ## §2 THE COMPOSITION LAW -/
+/-! ## §2 The composition law -/
 
 /-- blocks compose under `&&`. -/
 theorem pSpan_split (p a m : Nat) :
@@ -176,7 +176,7 @@ theorem gSpan_split_is_satisfiable :
   refine ⟨?_, by decide⟩
   exact gSpan_split 7 1 0 1 2
 
-/-! ## §6 THE (p,g) CARRY **IS** THE RIPPLE CARRY
+/-! ## §6 The (p,g) carry is the ripple carry
 
 ⭐ `CainXu2026.prog`'s `qclaCompute` builds `g = u AND v` and `p = u XOR v` and then runs the
 tree, but its `ensures` is written with `carryWord` — the MAJ3 ripple carry — not with `cWordPG`.

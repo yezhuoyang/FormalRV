@@ -136,7 +136,7 @@ theorem mcpGateAction_from_chain (bits N a ainv u : Nat)
         mcpEnc_off bits _ _ q (by omega) hanc]
 
 
-/-! ## §2  THE MODEXP INDUCTION, RE-FED FROM THE BRIDGE
+/-! ## §2  The modexp induction, re-fed from the bridge
 
 Every theorem below has the SAME statement as its `ModexpInduction` original plus `hnp`; the
 proofs are the originals with `mcpGateAction_from_chain` in the slot where
@@ -243,7 +243,7 @@ theorem shorWorkClean_wire_of_modexp_via_chain (dim m bits N a ainv R q : Nat)
   shorWorkClean_wire_of_R2 dim m bits R q hfit hq C2 C3 (modexpLoop m bits N a ainv m) hrel
     (shor_hR2_via_chain m bits N a ainv R q hbits hN hN2 hinv hnp hR hqw) htail
 
-/-! ## §3  THE `shor` ROW, VIA THE CHAIN
+/-! ## §3  The `shor` row, via the chain
 
 Same statements as `RowClose.shorWorkClean_proved` / `RowClose.shor_correct`, plus `hnp`.
 The lowering split, the nparH pin, the loop's outer relabel and the keeps-zero tail are the
@@ -312,7 +312,7 @@ theorem shor_correct_via_chain (de : DefEnv) (Fs : Nat) (c : Ctx)
 
 end FormalRV.QParamSpec.CorpusShorRow.Chain
 
-/-! ## §4  AXIOM GATE -/
+/-! ## §4  Axiom gate -/
 
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.Chain.mcpGateAction_from_chain
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.Chain.mcpCst_pos

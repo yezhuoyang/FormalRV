@@ -24,7 +24,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ### §30g THE SPEC HALF — three `define`s, one of them a DOUBLE Σ TWICE OVER -/
+/-! ### §30g The spec half — three `define`s, one of them a double Σ twice over -/
 
 qparmspec_def gU3Req from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3"
 
@@ -131,7 +131,7 @@ theorem gCliffU3_lookup :
   ⟨_, rfl, rfl, rfl⟩
 
 
-/-! ### §30h THE THREE `U3` LINES, OFF THE PARSE -/
+/-! ### §30h The three `U3` lines, off the parse -/
 
 set_option maxHeartbeats 1000000 in
 theorem toffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → Nat)
@@ -426,7 +426,7 @@ theorem cliffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → 
       hvent]
   rw [u3Total_cliff_eq w3 W3a W3b e md tv vC tanf tbar hWa hWb]
 
-/-! ### §30i **`gUnloop3` — THE TWENTY-SECOND COLUMN, WELDED** -/
+/-! ### §30i `gUnloop3` — the twenty-second column, welded -/
 
 /-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
 
@@ -483,7 +483,7 @@ theorem gUnloop3_R_count_parsed_holds
     (gUnloop3_R_count_parsed dim w3 W3a W3b e md tv vA vC tanf tbar hWa hWb)
 
 
-/-! ### §30j THE CONTROLS -/
+/-! ### §30j The controls -/
 
 /-- A concrete cost-column witness at the corrected minimum fuel 52. The source
 semantic preconditions are separate from this `SpecCost` claim. -/

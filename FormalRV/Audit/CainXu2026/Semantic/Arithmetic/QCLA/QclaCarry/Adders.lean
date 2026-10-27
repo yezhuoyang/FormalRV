@@ -30,7 +30,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ## §29 `qclaCompute`, LOWERED
+/-! ## §29 `qclaCompute`, lowered
 
     qclaInitG(n, qa, qb, st, qz)              for 0 ≤ k < n:  CCX(qa+st*k, qb+st*k, qz+k+1)
     qclaInitP(n-1, qa+st, qb+st, st)          for 0 ≤ k < n-1: CX (…+st*k, …+st*k)
@@ -87,7 +87,7 @@ theorem qclaInitP_lower_gate (dim m qa qb st F : Nat) (env venv : VarEnv) :
   rw [Nat.zero_add, Nat.zero_add]
   rfl
 
-/-! ## §30 WHAT `qclaCompute` COMPUTES
+/-! ## §30 What `qclaCompute` computes
 
     stage 1  qclaInitG   z band  ⟵  `2·(u AND v)`         (targets are `qz`, controls `qa`/`qb`)
     stage 2  qclaInitP   b band  ⟵  `u XOR v` ABOVE BIT 0  (targets are `qb`, controls `qa`)
@@ -144,7 +144,7 @@ theorem bitWord_cPG_cmp (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) (w : Nat
   funext k
   exact cPG_cmp_eq_carryAtB n u v hu hv k
 
-/-! ## §32 THE VALUE CHAIN FOR `carryAt` / `carryWord`
+/-! ## §32 The value chain for `carryAt` / `carryWord`
 
 `qclaCompute`'s `ensures` names `carryWord(n,u,v)`, which is a `Σ` over `carryAt`, which is a
 RECURSIVE `define` whose body calls `maj3` — three `define`s deep.  **AN UNRESOLVED `app`
@@ -371,12 +371,12 @@ Same driver as §23.  THE FUEL IS `F + (2n + 2)`, AND IT IS THE `carryWord` CHAI
 (§33): `xorN` would have been happy with `n + 1`.  A writer's values are all read at the SAME fuel
 as its bands, so the whole row is priced by its most deeply nested `define`. -/
 
-/-! ## §36 THE WELD AND THE WITNESS FOR `qclaCompute`
+/-! ## §36 The weld and the witness for `qclaCompute`
 
 §35 is about `computeGate`.  THE WELD is what says `computeGate` is the circuit the `.prog`
 actually elaborates to — without it the row would be a true theorem about a Lean definition. -/
 
-/-! ## §37 THE `requires` COLUMN WAS ONE WIRE SHORT — WHAT WAS WRONG AND WHY
+/-! ## §37 The `requires` column was one wire short — what was wrong and why
 
 `qclaInitG` writes the band `q[qz + 1, qz + n + 1)`, and for THAT band
 `∀ i < n . ∀ j < n . qX + st*i ≠ qz + j + 1` is exactly right.  Four blocks whose `qz` band is one
@@ -404,14 +404,14 @@ of being DERIVED from `SpecBlock.pre`, so nothing but this section stops the two
 Deriving them needs `SProp'.holds` elimination lemmas and is a corpus-wide change, not a CainXu
 one. -/
 
-/-! ## §38 `qclaComputeInv` — THE SECOND ENCODING, AND THE COMPOSITE'S FRAME
+/-! ## §38 `qclaComputeInv` — the second encoding, and the composite's frame
 
 THE INVERSE ROW IS THE ONE THAT NEEDS `computeGate_enc` (a `BasisFn` equality at EVERY wire),
 where §35 needed only the CELLS: its `act` is `computeInvGate` applied to the POST encoding, and
 the only cheap way to know that state is to say the forward circuit produced it.  §21 is the same
 argument one band narrower. -/
 
-/-! ## §39 `qclaComputeInv` — THE THREE STAGES REVERSED
+/-! ## §39 `qclaComputeInv` — the three stages reversed
 
 `qclaCompute` runs `G ; P ; Carry`; `qclaComputeInv` runs `CarryInv ; P ; G`.  The middle two
 cancel because `cxLevel`/`ccxLevel` are involutions, the outer two because §26 already showed the
@@ -461,9 +461,7 @@ theorem qclaComputeInv_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEn
 qparmspec_def cxComputeInvReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaComputeInv"
 
-/-! ## §40 **THE `qclaComputeInv` ROW** — §35 with the two writers swapped -/
-
-/-! ## §41 `qclaOutOfPlace` — THE HEADLINE ADDER
+/-! ## §41 `qclaOutOfPlace` — the headline adder
 
     qclaCompute(n, lg, qa, qb, st, qz, qx)      qz ⟵ carry word, qb ⟵ propagate word
     qclaSumOut(n, qb, st, qz)                   qz ⟵ carry ⊕ propagate, on the LOW n wires
@@ -478,7 +476,7 @@ THE `CX(qa, qz)` IS NOT AN AFTERTHOUGHT.  `qclaInitP` runs from index 1, so `qb`
 `v₀` and never becomes `u₀ ⊕ v₀`; this single CX is where `u₀` finally reaches the sum, and it is
 the whole reason the artifact's `ensures` on `qclaCompute` says `xorN(n, u − u%2, v)`. -/
 
-/-! ## §42 WHAT `qclaOutOfPlace` COMPUTES
+/-! ## §42 What `qclaOutOfPlace` computes
 
 **THE SUM BIT IS `c ⊕ u ⊕ v` AND THE TOP BIT IS THE CARRY-OUT** — `CarryAddBridge` is where
 those become `Nat.testBit (u + v)`, and it does so by meeting `Adder.carry`, which the Arithmetic
@@ -494,7 +492,7 @@ than `qclaCompute`'s. -/
 qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaOutOfPlace"
 
-/-! ## §44 `qclaInPlace` — EIGHT STAGES, LOWERED
+/-! ## §44 `qclaInPlace` — eight stages, lowered
 
     1  qclaInitG(n - 1, qa, qb, st, qz)          qz ⟵ generate word, width n-1
     2  qclaInitP(n, qa, qb, st)                  FULL WIDTH, FROM INDEX 0 — unlike `qclaCompute`
@@ -679,12 +677,12 @@ through `computeInv_cancels`, which is an equality of WHOLE STATES — so this p
 full `BasisFn` equality (`hC`) at that point, and that is why every intermediate needs an `off`
 fact and not just four band facts. -/
 
-/-! ## §47 **THE `qclaInPlace` ROW** — `ensures |(u + v) % 2^n⟩` ON THE OPERAND BAND -/
+/-! ## §47 The `qclaInPlace` row — `ensures |(u + v) % 2^n⟩` on the operand band -/
 
 qparmspec_def cxInPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaInPlace"
 
-/-! ## §48 THE ADDER IS THE IDENTITY ON AN ALL-ZERO BLOCK
+/-! ## §48 The adder is the identity on an all-zero block
 
 ⭐ **THIS IS WHAT MAKES A RUNWAY LOOP TRACTABLE WITHOUT A FRAME LEMMA.**  `qclaRunwayAdd` runs the
 piece adder on EVERY piece, but its row names only ONE piece's bands — and `basisOf` pads every

@@ -26,7 +26,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE FILE, BOUND -/
+/-! ## §1 The file, bound -/
 
 prog_env cxGadgets from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 qparmspec_defs cxDefs from "FormalRV/Audit/CainXu2026/CainXu2026.prog"

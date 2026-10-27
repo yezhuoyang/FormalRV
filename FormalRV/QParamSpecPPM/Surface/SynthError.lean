@@ -73,7 +73,7 @@ theorem truncation_circuit_bound {d : ℕ} (c n : ℕ) (hcn : c ≤ n)
     ‖Us.prod - Vs.prod‖ ≤ 2 * Real.pi / 2 ^ c :=
   FormalRV.Descent.Approx.aqft_circuit_error_le c n hcn Us Vs hone hlen hU hV hdrop
 
-/-! ## §2. THE TIGHT POLICY — ROSS–SELINGER, **ASSUMED**.
+/-! ## §2. The tight policy — Ross–Selinger, assumed.
 
 §1's `π/2^k` is truncation: sound, proved, and it emits no `T` gates at all, so it is the bound you
 get for spending nothing.  A real synthesiser spends `T` gates and does exponentially better.
@@ -140,7 +140,7 @@ noncomputable def RSPolicy.tight (K : ℝ) : RSPolicy where
   eps_pos := fun _ => Real.rpow_pos_of_pos (by norm_num) _
   eps_le := fun _ => le_refl _
 
-/-! ## §3. **WHY THE ARTIFACT CANNOT CARRY THIS NUMBER — AND WHAT IT CLAIMS INSTEAD**
+/-! ## §3. Why the artifact cannot carry this number — and what it claims instead
 
 The `.qppm` files write their error budget as `within ||.|| <= (n·synthEps[j+1])`, a `GExpr`.
 **`GExpr` is ℕ-valued** (`GExpr.eval : VarEnv → ArrEnv → Nat`), and `synthEps[·]` is an ARRAY

@@ -76,7 +76,7 @@ def sequential (env : VarEnv) (inState : Cfg → (Nat → Bool)) :
   toSeqOp := seqOp
   run_seq _ _ _ := rfl
 
-/-! ## §2. THE SECOND INTERPRETATION — `Circ.denote`
+/-! ## §2. The second interpretation — `Circ.denote`
 
 `Circ.applyNat` is not enough for a real program, and the gap is not marginal.
 
@@ -530,7 +530,7 @@ and it is a SOUND OVER-APPROXIMATION of the qubit writes:
 No `embedFree` guard is needed: the qubit component and `writeWires` shift together under `.embed`.
 That was only ever the classical half's problem. -/
 
-/-! ### A FRAME THROUGH A LOAD/ACT/UNLOAD PALINDROME
+/-! ### A frame through a load/act/unload palindrome
 
 GE2021's shipped per-window body is `c₁ ⨾ c₂ ⨾ inner ⨾ c₂ ⨾ c₁` — two `copyWindowTo` calls that load an
 address zone, the lookup-add, then the same two calls unloading it
@@ -839,7 +839,7 @@ theorem applyNat_forRange_invariant (env : VarEnv) (v : String) (lo hi : GExpr) 
     (fun acc k => Circ.applyNat ((v, lo.eval env [] + k) :: env) b acc) s)
   exact foldl_invariant inv _ hstep _ s hs
 
-/-! ### THE REVERSIBLE RAIL WAS MISSING ITS BOUNDED AND INDEXED SPELLINGS
+/-! ### The reversible rail was missing its bounded and indexed spellings
 
 The `denote` rail has nine loop rules; the `applyNat` rail had exactly one — unbounded AND
 unindexed.  So a reversible gadget with an arithmetic invariant (one that says how far the loop has

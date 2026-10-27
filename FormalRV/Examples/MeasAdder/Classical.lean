@@ -51,7 +51,7 @@ open FormalRV.Shor.Program.GidneyPrograms (gidneyGadgets)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.QParamSpec.Programs (measAdder)
 
-/-! ## §W1. THE THREE MEASURED REVERSE CELLS ARE THE SHIPPED ONES
+/-! ## §W1. The three measured reverse cells are the shipped ones
 
 `vMFirst` / `vMInt i` / `vMLast i` were read off the `Circ` program in `MeasAdderState` §S3.
 `gidneyMeasFirstReverse` / `gidneyMeasInteriorReverse i` / `gidneyMeasLastReverse i` were read off
@@ -77,7 +77,7 @@ theorem vMLast_eq_applyNat (i : Nat) (f : Nat → Bool) :
   simp only [vMLast, relA, cxA, gidney_last_bit_reverse_post_state, update_idem]
   rfl
 
-/-! ## §W2. THE WHOLE MEASURED REVERSE SWEEP -/
+/-! ## §W2. The whole measured reverse sweep -/
 
 /-- Peeling the TOP index off the descending interior segment. -/
 theorem vRevSeg_succ_peel (j : Nat) :
@@ -113,7 +113,7 @@ theorem measured_reverse_eq_applyNat (j : Nat) (f : Nat → Bool) :
     (EGate.applyNat (gidneyMeasLastReverse (j+1)) f)
   rw [← vMLast_eq_applyNat, vRevSeg_eq_applyNat]
 
-/-! ## §W3. `vAll` AGREES WITH THE UNITARY CHAIN ON EVERY NON-CARRY WIRE -/
+/-! ## §W3. `vAll` agrees with the unitary chain on every non-carry wire -/
 
 /-- **THE MEASURED PROGRAM AND THE PROVED UNITARY ADDER AGREE, UNCONDITIONALLY, OFF THE
 CARRY WIRES.**  No carry-clearance hypothesis: the difference is confined to the carry wire the
@@ -328,7 +328,7 @@ theorem Cng_vAll (j : Nat) : Cng (3*(j+2)) (vAll j) := by
         (Cng_vCas (j+2) (fun p hp => by omega) _ _
           (Cng_vLast (j+1) (by omega) _ _ (Cng_vFwd j (by omega) f g hfg)))))
 
-/-! ## §D. THE READ DECODER
+/-! ## §D. The read decoder
 
 The target decoder `gidney_target_val_eq_sum_when_bits_match` is shipped
 (`UncomputeCascade/Correctness.lean:126`).  Its read-side mirror is not, so it is proved here at
@@ -345,7 +345,7 @@ theorem gidney_read_val_eq_when_bits_match (bits R : Nat) (f : Nat → Bool)
       unfold gidney_read_val
       rw [ih_inst, h_k, nat_mod_two_pow_succ_eq]
 
-/-! ## §C. `measAdder_classical_S`, CLOSED -/
+/-! ## §C. `measAdder_classical_S`, closed -/
 
 /-- The arbitrary `f` of the spec agrees with the canonical encoding across the whole band. -/
 theorem encoding_agrees_on_band (j a b : Nat) (f : Nat → Bool)
@@ -394,7 +394,7 @@ theorem measAdder_classical_S_holds (j : Nat) : measAdder_classical_S j := by
   · intro k hk
     exact Frm_vAll j f k hk
 
-/-! ## §R. THE RECORD SLOTS THAT FALL OUT
+/-! ## §R. The record slots that fall out
 
 `hS` is now a theorem, not a hypothesis; `hNmoves` was already derived FROM `hS`
 (`MeasAdderSpace` §N0), so it lands with it; and `A1` — the per-branch half of `measAdder_A` —
@@ -540,7 +540,7 @@ theorem measAdderSpec_nineSlotsFilled_prog
       ∧ (measAdderSpec_nineSlotsFilled hA).fuel [] = 24 :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ## §V. THE VERIFIER GATE -/
+/-! ## §V. The verifier gate -/
 
 #print axioms measured_reverse_eq_applyNat
 #print axioms vAll_eq_unitary_off_carry

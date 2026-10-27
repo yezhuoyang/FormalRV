@@ -49,7 +49,7 @@ theorem maLookup_n (dim n : Nat) : (maCtx dim n).lookupVar "n" = ((n : ℕ) : �
 theorem ma_qWidth_is_the_declaration :
     measReq.qWidth = some (SExpr.mul (.lit 3) (.var "n")) := rfl
 
-/-! ## §2 THE `resource` LINE **IS** THE PARSE -/
+/-! ## §2 The `resource` line is the parse -/
 
 theorem ma_resource_is_the_parse :
     measReq.resource =
@@ -69,7 +69,7 @@ theorem ma_resource_is_fully_meant : resourceIsFullyMeant measReq := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hk
   rcases hk with ⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩ <;> rfl
 
-/-! ## §3 THE TWO COLUMNS, PROVED AS PARSES -/
+/-! ## §3 The two columns, proved as parses -/
 
 /-- The `Cost` MeasAdder's parsed block names. -/
 def maCost (n : Nat) : Cost :=
@@ -132,7 +132,7 @@ theorem ma_R_depth_parsed_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
     refine toI_of_natCast_eq (m := 12 * nOf env - 5) ?_
     simp only [evalF_sub', evalF_mul', evalF_var', evalF_lit', maLookup_n, c12 _ hn]
 
-/-! ## §4 THE NEGATIVE CONTROL — the corpus's `clifford` IS REFUTED
+/-! ## §4 The negative control — the corpus's `clifford` is refuted
 
 A CONTROL THAT CANNOT DISCRIMINATE PROVES NOTHING.  Everything above shows the column is
 SATISFIED; this shows it can REFUSE. -/

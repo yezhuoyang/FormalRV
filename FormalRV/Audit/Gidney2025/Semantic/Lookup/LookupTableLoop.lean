@@ -40,7 +40,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail (bitN)
 open FormalRV.Framework
 
-/-! ## §1.  THE ACTION. -/
+/-! ## §1.  The action. -/
 
 /-- the compile-time guard: bit `j` of the ANF coefficient for monomial `S`. -/
 def tblBit (tanf : Nat → Nat) (tOff S j : Nat) : Bool := bitN (tanf (tOff + S)) j == 1
@@ -150,7 +150,7 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
           · rw [if_neg hb]; exact ihat j (by omega)
 
 
-/-! ## §3.  THE OUTER FOLD — the loop ACCUMULATES.
+/-! ## §3.  The outer fold — the loop accumulates.
 
 Across `S` every trip writes the SAME output band, so unlike the inner loop this one genuinely
 reads what earlier trips wrote.  What it does NOT disturb is the power-product register: the
@@ -255,7 +255,7 @@ theorem tblAcc_eq_anfFold_bit (tanf : Nat → Nat) (a W tOff addr : Nat) (sel : 
       rw [hcontrib]
 
 
-/-! ## §5.  WHERE `lookupPP` STANDS AFTER THIS FILE.
+/-! ## §5.  Where `lookupPP` stands after this file.
 
 DONE — the whole value side and both unitary stages of the body:
   * `powerProduct` — reused from GE2021's lane (`SemanticProof.ppWhole_basis`, `ppFold_bands`,

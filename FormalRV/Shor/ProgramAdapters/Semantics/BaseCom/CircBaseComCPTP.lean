@@ -34,7 +34,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-/-! ## §1. THE WIRE CONDITIONS, FOR THE WHOLE LANGUAGE -/
+/-! ## §1. The wire conditions, for the whole language -/
 
 /-- Every wire the statement touches is on the device; multi-qubit gates address distinct wires. -/
 def wireOK (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
@@ -73,7 +73,7 @@ def wireOK (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
         c.eval ((v, k) :: env) aenv < dim ∧ wireOK dim off b ((v, k) :: env) aenv
   | _, _, _, _ => False
 
-/-! ## §2. THE BRIDGE -/
+/-! ## §2. The bridge -/
 
 /-- **A LOWERED `Circ` IS WELL-FORMED.**  Under `lowerReady` (which excludes `call`/`inv`/
     `prim` and non-`Rz` `ctrl`) and the wire conditions, the density image satisfies `ComOK` — hence

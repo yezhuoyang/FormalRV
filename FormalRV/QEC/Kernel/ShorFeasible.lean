@@ -46,7 +46,7 @@ open FormalRV.QEC.Kernel.Resource
 open FormalRV.QEC.Kernel.DeviceContract
 open FormalRV.QEC.Kernel.ShorResource
 
-/-! ## §1. THE PER-SEAM COST LAW, GROUNDED.
+/-! ## §1. The per-seam cost law, grounded.
 
 Every block `ShorIndexed.shorI` compiles to is a `tBlock`: a magic draw, a corridor request, one
 seam, `d` rounds, a split, a release and a decode.  So each seam carries exactly one of each
@@ -76,7 +76,7 @@ def perSeamTotal : Nat := 27 + perSeamSyscall
 
 theorem perSeamTotal_eq : perSeamTotal = 174 := by decide
 
-/-! ## §2. THE CORRECTED RUNTIME. -/
+/-! ## §2. The corrected runtime. -/
 
 /-- Total cycles of a program whose every seam costs `perSeamTotal`. -/
 def totalCyclesOf (seams : Nat) : Nat := perSeamTotal * seams
@@ -99,7 +99,7 @@ theorem hours_2048_eight_t :
 because the published figure was wrong, not merely imprecise. -/
 theorem omission_factor : perSeamTotal * 100 = 27 * 644 + 12 := by decide
 
-/-! ## §3. THE POSITIVE THEOREM.
+/-! ## §3. The positive theorem.
 
 A concrete machine, with every system parameter fixed, on which a genuinely compiled Vanilla Shor
 program provably passes the full feasibility test.  The instance is small enough that every column is
@@ -173,7 +173,7 @@ theorem board_conjunct_is_trivial_here :
         Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, QECStmt.merge,
         Residency.touchesBoard]
 
-/-! ## §3b. THE BOARD CONJUNCT, MADE TO BITE.
+/-! ## §3b. The board conjunct, made to bite.
 
 `tinyShor` allocates nothing, so its patch conjunct held for any device.  Recompiling the SAME source
 through `Board.compileB` adds the register prologue, and the conjunct becomes a real bound.
@@ -221,7 +221,7 @@ theorem shor_is_feasible_with_board :
   · decide
   · decide
 
-/-! ## §4. WHAT THE POSITIVE THEOREM REQUIRED — the disclosure.
+/-! ## §4. What the positive theorem required — the disclosure.
 
 The gap is not a negative claim.  It is the list of parameters `shor_is_feasible` had to fix, and the
 observation that GE2021's cost model has no field for most of them. -/
@@ -252,7 +252,7 @@ one corridor at a time — the latter a limit of our own reference monitor, not 
 theorem required_factory_and_routing :
     ge2021Syscalls.magicTiles .cczState = 91 ∧ shorHW.routingBandwidth = 1 := ⟨rfl, rfl⟩
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean toffoli_cost_law
 #verify_clean toffoli_latency_is_per_seam

@@ -44,7 +44,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_add_eq cost_seq)
 
-/-! ## §1 SCALING A `Cost` -/
+/-! ## §1 Scaling a `Cost` -/
 
 /-- `n • c`, componentwise.  Written out rather than reused from an `AddMonoid` instance so the
     five keys stay visible: a rule that hid them would let a key drift without a red build. -/
@@ -84,7 +84,7 @@ theorem scale_step (d : Nat) (p l : Cost) :
   simp only [cost_add_eq, scale, Cost.mk.injEq]
   refine ⟨by ring, by ring, by ring, by ring, by ring⟩
 
-/-! ## §2 THE RULE -/
+/-! ## §2 The rule -/
 
 /-- **A BINARY SELF-RECURSION PRICES AS `(2^d − 1)·p + 2^d·l`.**
 
@@ -123,7 +123,7 @@ theorem cost_selfrec_binary_skip {aenv : ArrEnv} {env : VarEnv} {σ : Type}
   simpa [scale] using this
 
 
-/-! ## §2b THE FUEL-INDEXED RULE — WHAT §0 SAID WAS OWED
+/-! ## §2b The fuel-indexed rule — what §0 said was owed
 
 **THE OBSTRUCTION RECORDED ABOVE IS REAL AND THIS IS THE FIX.**  `cost_selfrec_binary` asks for
 both children at ONE index, and a right-nested node lands them at `f − 6` and `f − 8`.  The way out
@@ -190,7 +190,7 @@ theorem selfrec_needs_the_adequacy_bound :
   decide
 
 
-/-! ## §2c THE Σ-LEAF VARIANT — WHAT THE OTHER FIFTEEN ROWS ACTUALLY NEED
+/-! ## §2c The Σ-leaf variant — what the other fifteen rows actually need
 
 **A CONSTANT LEAF IS THE EXCEPTION, NOT THE RULE.**  `phPhaseWalkSkeleton`'s recursion bottoms
 out in `skip`, so §2b sufficed.  Every OTHER self-recursive row in this tree bottoms out in a
@@ -249,7 +249,7 @@ theorem cost_selfrec_binary_leafsum_fueled {aenv : ArrEnv} {env : VarEnv} {σ : 
       rw [hs t f x _ _ hf (ih (f - dropL) (kidL t x) hL) (ih (f - dropR) (kidR t x) hR),
         scale_step_leaf t p (S t (kidL t x)) (S t (kidR t x)), ← hS t x]
 
-/-! ### §2c′ THE INDEX SPLIT THE LANES NEED FOR `hS`
+/-! ### §2c′ The index split the lanes need for `hS`
 
 A Gray walk's `2^(d+1)` leaves are its two children's `2^d` each, and the enumeration that
 matches is EVEN/ODD in the low bit: leaf `k = 2m` lies under the `kidL` subtree and `k = 2m+1`
@@ -278,7 +278,7 @@ theorem the_split_separates :
 #print axioms cost_selfrec_binary_leafsum_fueled
 #print axioms sum_range_two_mul_split
 
-/-! ## §3 THE ANTI-VACUITY CONTROLS
+/-! ## §3 The anti-vacuity controls
 
 A rule whose hypotheses cannot be met proves nothing, and `cost_selfrec_binary`'s `hs` is
 exactly the kind that can be unsatisfiable (it constrains `C` at `d+1` in terms of `C` at `d`).
@@ -320,7 +320,7 @@ theorem selfrec_matches_the_phaseup_block (d : Nat) :
           rot := 0, meas := 0 } := by
   simp [scale, Nat.mul_comm]
 
-/-! ## §4 THE Σ-LEAF CASE
+/-! ## §4 The Σ-leaf case
 
 `bqTree`'s `clifford` and `ulGrayWalk`'s are **not** of the constant-leaf form above: their leaf is
 a DIFFERENT table row per leaf, so the block reads
@@ -329,7 +329,7 @@ a DIFFERENT table row per leaf, so the block reads
 (§2c′); `CorpusArithResourceBabbushQROM.bqTree_cost` and
 `CorpusArithResourceGrayWalk.ulGrayWalk_cost` instantiate it. -/
 
-/-! ## §5 THE AXIOM GATE -/
+/-! ## §5 The axiom gate -/
 
 #print axioms scale_step
 #print axioms cost_selfrec_binary

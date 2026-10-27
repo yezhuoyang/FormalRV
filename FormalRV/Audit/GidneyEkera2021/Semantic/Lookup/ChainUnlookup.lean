@@ -52,11 +52,7 @@ open FormalRV.QParamSpec.BasisMeasChain (MxLC Frames Frames_fixes Frames_mono)
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! ## §1 THE PARSE, PINNED -/
-
-/-! ## §2 `halfLo` / `halfHi` ARE `define`s, NOT FREE NAMES -/
-
-/-! ## §3 THE TWO UNITARY/RELEASE CALLEE ACTIONS ARE WINDOW-LOCAL
+/-! ## §3 The two unitary/release callee actions are window-local
 
 `meets_ofRW` (§5) needs, per callee, a READ window `W` (what the action may look at) and a WRITE
 window `V ⊆ W` (what it may change).  For `ge2021UnlookPhaseup` both halves are free (`phAct_at`
@@ -112,7 +108,7 @@ theorem relAct_off (k addrBase ppBase : Nat) (hsep : addrBase + k ≤ ppBase)
     by_contra hc
     exact h ⟨q - ppBase, by omega, by omega⟩
 
-/-! ## §4 THE CELL HALF OF AN `MxStep`, FROM A CALLEE ROW AND TWO WINDOWS
+/-! ## §4 The cell half of an `MxStep`, from a callee row and two windows
 
 `MxStep`'s cell half (`SpecTripleMeasFrame.lean` §4) is a statement about BASIS FUNCTIONS —
 `∀ f meeting L, ∀ p ∈ M, F f p.1 = p.2` — while `CellStep.ofCallRW` delivers a DENSITY statement.
@@ -166,7 +162,7 @@ theorem ofCallRW_is_a_meets_ofRW_instance :
     @FormalRV.QParamSpec.CallFrame.CellStep.ofCallRW
       = @FormalRV.Audit.GidneyEkera2021.SemanticProof.ofCallRW_via_meets := rfl
 
-/-! ## §5 ONE `powerProduct` CALL, CONSUMED FROM `powerProduct_correct`
+/-! ## §5 One `powerProduct` call, consumed from `powerProduct_correct`
 
 The callee's row lives over its OWN `Ctx` and its OWN two binders `a < 2^k`, `S < 2^k`; the caller
 supplies the instance `a := av` (the address bits its own `assumes` names on `[addrBase,
@@ -178,13 +174,13 @@ addrBase+k)`) and reads the answer at each selector `S`.
 `IsPairChannel` derivation at all, and the two side conditions of `specTriple_meets_mx` about the
 record band are vacuous at width `0`. -/
 
-/-! ## §6 ONE `powerProductRelease` CALL, CONSUMED FROM `ppr_correct`
+/-! ## §6 One `powerProductRelease` call, consumed from `ppr_correct`
 
 The second measuring callee.  It is opened with the SAME arrow as the phase-up loop —
 `specTriple_meets_mx`, at the release's own record band `[cbc, cbc + 2^k - k - 1)` — and its two
 windows are the same pair as `powerProduct`'s, because the two gadgets touch the same two bands. -/
 
-/-! ## §7 THE MEASURING PHASE-UP CALL, CONSUMED FROM `ge2021UnlookPhaseup_correct`
+/-! ## §7 The measuring phase-up call, consumed from `ge2021UnlookPhaseup_correct`
 
 THE STATEMENT `SpecTripleCallFrame.lean` CANNOT TOUCH.  Three of the callee's five
 statements MEASURE, so no `IsPairChannel` rule can open its row; `specTriple_meets_mx` opens it
@@ -201,11 +197,9 @@ about it is `|0⟩` at every instance, and the empty read window makes the trans
 actual state unconditional.  The caller's `ppLow` / `ppHigh` cells are OUTSIDE the write window and
 RIDE (`hMF`). -/
 
-/-! ## §8 THE CALLER'S OWN CELLS, AND THE FIVE-STEP CHAIN -/
+/-! ## §8 The caller's own cells, and the five-step chain -/
 
-/-! ### §8a the composite command and its composite basis action -/
-
-/-! ### §8b THE FIVE-STEP CHAIN
+/-! ### §8b The five-step chain
 
 Two `MxStep.pureSeq`s for the unitary prefix, then two `MxStep.seq`s across the three ADJACENT
 record bands `[cb, cb+W)`, `[cb+W, cb+W+r₁)`, `[cb+W+r₁, cb+W+r₁+r₂)`.
@@ -215,14 +209,14 @@ and the caller's `requires` says only `0 < w` — at `w = 1` the LOW half is emp
 own precondition is not entailed.  The gap is in the artifact, not in the proof; it is carried here
 explicitly rather than hidden. -/
 
-/-! ## §9 THE ROW — `spec ge2021Unlookup`, FROM THE FIVE CALLEE ROWS
+/-! ## §9 The row — `spec ge2021Unlookup`, from the five callee rows
 
 Every hypothesis below except `hkL` is a conjunct of the block's own parsed `requires`
 (`geUnlookupReq.requires`, printed in §1's `#print`), read off the artifact and restated over the
 naturals the `Ctx` pins.  `hkL : 0 < w / 2` is the ONE thing the artifact does not say and
 `powerProduct`'s own `requires` does. -/
 
-/-! ## §10 THE GATE -/
+/-! ## §10 The gate -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.Frames_relAct
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppAct_off

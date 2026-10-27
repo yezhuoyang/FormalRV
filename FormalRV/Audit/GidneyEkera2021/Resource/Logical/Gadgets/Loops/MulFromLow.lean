@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §16 `mulFromLowConst` — THE NARROW-LOOP FAMILY, AND THE COLUMN §14j SAID WAS MISSING
+/-! ## §16 `mulFromLowConst` — the narrow-loop family, and the column §14j said was missing
 
 `50b5e466` added a SECOND multiply-accumulate family (`mulAccConstLow` / `mulFromLowConst`) whose
 first loop runs to `low` rather than to `bits`, because `cosetPrepFromZero` feeds it a register that
@@ -49,7 +49,7 @@ THE NUMBER, MEASURED BEFORE ANYTHING WAS PROVED.  At `bits = 3, low = 2, cst = 3
   * `cliffMulFromLow(3,3,3,2) = (16+16) + 9 + (16+14+14) = 32 + 9 + 44 = 85`.
 `mulFromLowConst_circuit_costs_thirty_toffoli` pins it live. -/
 
-/-! ### §16a THE CONTEXT — FOUR NAMES, AND `low` IS ONE OF THEM
+/-! ### §16a The context — four names, and `low` is one of them
 
 `mulFromLowConst`'s `resource` line reads `bits`, `low`, `cst` and `cstInv`.  Reusing `geCtxMul`
 would have evaluated `low` to `0` (`specFreeName` vacuity) and proved a column about an EMPTY first
@@ -78,7 +78,7 @@ theorem look_lcstInv (dim bits low cst cstInv : Nat) :
     (geCtxMulLow dim bits low cst cstInv).lookupVar "cstInv" = ((cstInv : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, geCtxMulLow_vars]
 
-/-! ### §16b THE `*_defines` PINS — `rfl` AGAINST `geGadgets` -/
+/-! ### §16b The `*_defines` pins — `rfl` against `geGadgets` -/
 
 theorem mulAccConstLow_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "mulAccConstLow" = some d
@@ -117,7 +117,7 @@ theorem mulFromLowConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §16c THE COST WITNESSES
+/-! ### §16c The cost witnesses
 
 SPELLED TO MATCH THE `define` CHAIN'S EVALUATION ORDER, as §14c's note demands: `toff` is
 `low * (2 * bits) + bits * (2 * bits)` and NOT `(low + bits) * 2 * bits`. -/
@@ -139,7 +139,7 @@ def mulFromLowCost (bits low cst cstInv : Nat) : Cost :=
     toff := low * (2 * bits) + bits * (2 * bits),
     cliff := mulFromLowCliffN bits cst cstInv low }
 
-/-! ### §16d THE PRICING LEMMAS -/
+/-! ### §16d The pricing lemmas -/
 
 /-- **THE NARROW VARYING-CELL LOOP.**  Identical to `mulAccConst_elab_cost` except that the
 bound expression is `low`; the CELL is the same `ctrlAddConst` at the same moving constant, which is
@@ -417,7 +417,7 @@ theorem cliffMulFromLow_value (F : Nat) (c : Ctx) (B Cst CstInv L : SExpr)
         (lb (F + 4))))
     (cliffMulAccConst_value F c1 _ _ bits ((2 ^ bits - cstInv) % 2 ^ bits) lb harg)
 
-/-! ### §16f THE PARSE PIN AND THE COLUMN -/
+/-! ### §16f The parse pin and the column -/
 
 theorem mulFromLowConst_resource_is_the_parse :
     geMulLowReq.resource =
@@ -483,7 +483,7 @@ theorem mulFromLowConst_R_count_parsed_holds (dim bits low cst cstInv : Nat)
       bits low cst cstInv hbits hlow hcst hcstInv)
     (mulFromLowConst_R_count_parsed dim bits low cst cstInv hle)
 
-/-! ### §16g ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+/-! ### §16g Anti-vacuity — every `requires` conjunct checked numerically
 
 `mulFromLowConst` at `bits = 3, low = 2, cst = 3, cstInv = 3, regBase = 0, accBase = 3,
 addBase = 6`, `dim = 64`:
@@ -596,7 +596,7 @@ theorem mulFromLowConst_refutes_the_full_width_clifford :
 #print axioms mulFromLowConst_refutes_eightyfour
 #print axioms mulFromLowConst_refutes_the_full_width_clifford
 
-/-! ## §17 ✅ `cosetPrepFromZero` — **THE RETRACTED COLUMN, RE-CLOSED AGAINST THE CURRENT ARTIFACT**
+/-! ## §17 ✅ `cosetPrepFromZero` — the retracted column, re-closed against the current artifact
 
 §14j retracted this column on 2026-08-25 because commit `50b5e466` replaced `mulInPlaceConst` by
 `mulFromLowConst` inside the gadget: the subject CIRCUIT ceased to exist, and five `rfl` pins failed
@@ -761,7 +761,7 @@ theorem cliffCosetPrep_value (F : Nat) (c : Ctx) (B Cm Nn Ninv K : SExpr)
     (cliffCtrlAdd_shape_value (F + 2) c1 "cliffAddConstInto" _ _ bits kv
       cliffAddConstInto_lookup lb lk)
 
-/-! ### §17c THE PARSE PIN AND THE COLUMN -/
+/-! ### §17c The parse pin and the column -/
 
 theorem cosetPrepFromZero_resource_is_the_parse :
     geCosetReq.resource =
@@ -830,7 +830,7 @@ theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
       bits cm nn ninv kv hbits hcm hnn hni hk)
     (cosetPrepFromZero_R_count_parsed dim bits cm nn ninv kv hle)
 
-/-! ### §17d ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+/-! ### §17d Anti-vacuity — every `requires` conjunct checked numerically
 
 `cosetPrepFromZero` at `bits = 3, cm = 2, N = 5, Ninv = 5, k = 1, regBase = 0, accBase = 3,
 addBase = 6`, `dim = 64`:

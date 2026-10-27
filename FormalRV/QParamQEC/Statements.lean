@@ -48,7 +48,7 @@ def flatIdx (D : QecDecl) (a : Addr) : Option Nat :=
     (D.find? a.family).map (fun f => famOffset D a.family + a.block * f.k + a.logical)
   else none
 
-/-! ## §2. THE BUILDERS TARGET `QECStmt`, AND THE REASON IS THE OWNER'S REQUIREMENT.
+/-! ## §2. The builders target `QECStmt`, and the reason is the owner's requirement.
 
 *"Lattice Surgery / Physical qubits / Syndrome Extractions / Ancilla qubits must be explicit."*
 

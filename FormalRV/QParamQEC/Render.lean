@@ -355,7 +355,7 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
       [.leaf (c.pretty ++ " magic " ++ speciesOf k ++ " -> " ++ bandOf "anc" b)]
   | .magic k c none => [.leaf (c.pretty ++ " magic " ++ speciesOf k)]
 
-/-! ## §6. THE GUARD, READ BACK OUT OF ITS IVERSON BRACKET.
+/-! ## §6. The guard, read back out of its Iverson bracket.
 
 `ltI x y = 1 - (1 - (y - x))`, `leI x y = ltI x (y+1)`, `eqI x y = 1 - ((x-y) + (y-x))`.  Matching
 those three shapes recovers the relation a human wrote.  `eqI`'s two differences must be checked
@@ -406,7 +406,7 @@ def guardOf (g : IdxExpr) : Option String :=
           (relOf h).map (fun p => p.1.pretty ++ " " ++ p.2.1.negStr ++ " " ++ p.2.2.pretty)
       | _ => none
 
-/-! ## §7. THE BODY.
+/-! ## §7. The body.
 
 Structural recursion, and the DEPTH of the recursion is the program's nesting depth — not one step
 per instruction.  That is the whole difference between this artifact and the flattened one. -/
@@ -589,7 +589,7 @@ LEGACY: kept for the pins that still exercise the pre-typed-register grammar. -/
 def familyLine (f : BlockFamily) : String :=
   f.name ++ " : " ++ toString f.count ++ " x " ++ familyCode f
 
-/-! ## §8b. TYPED REGISTERS (`File.lean` §0b) — `codes:` LISTS TYPES, THE PROGRAM DECLARES BLOCKS.
+/-! ## §8b. Typed registers (`File.lean` §0b) — `codes:` lists types, the program declares blocks.
 
 `BlockFamily` is (name, count, code, k), which is exactly a REGISTER.  So the split is purely in
 the printing: the code half goes to `codes:` once per distinct type, and the name-and-count half

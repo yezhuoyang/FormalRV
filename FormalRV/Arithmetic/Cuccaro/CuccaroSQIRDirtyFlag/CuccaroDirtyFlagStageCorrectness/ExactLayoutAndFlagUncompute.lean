@@ -18,7 +18,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 61 — SQIR-exact-layout specializations.
+/-! ## SQIR-exact-layout specializations.
 
 `q_start = 2`, `flagPos = 1`, dimension `sqir_modmult_rev_anc bits =
 3 * bits + 11`. -/
@@ -163,7 +163,7 @@ theorem sqir_style_modAddConst_dirtyFlag_clean_except_flag_from_BasicSetting
   exact sqir_style_modAddConst_dirtyFlag_clean_except_flag_sqir_layout (n + 1) N c x
     (by omega) hN_pos hN_le hN2 hx hc
 
-/-! ## Tick 62 — Flag-uncomputation infrastructure.
+/-! ## Flag-uncomputation infrastructure.
 
 The Tick 61 SQIR-layout bundle exposes a dirty flag holding
 `decide (N ≤ x + c)`.  To clean it, we observe an arithmetic identity:
@@ -269,7 +269,7 @@ theorem sqir_style_compareConst_candidate_flag_xor_sqir_layout
   sqir_style_compareConst_candidate_flag_xor bits 2 N x 1 flag
     hN_pos hN hx (Or.inl (by omega))
 
-/-! ## Tick 62 — Arithmetic identity for flag uncomputation. -/
+/-! ## Arithmetic identity for flag uncomputation. -/
 
 /-- **HEADLINE — arithmetic identity for clean candidate.**  For
 `0 < c`, `x < N`, `c < N`, the comparator's result on the reduced

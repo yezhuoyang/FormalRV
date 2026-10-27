@@ -95,7 +95,7 @@ def Zhigh : Matrix (Fin 4) (Fin 4) ℂ :=
      0, 0, -1,  0;
      0, 0,  0, -1]
 
-/-! ## §2. THE FOUR BRANCHES.
+/-! ## §2. The four branches.
 
 Each is the whole gadget on that branch: project the joint `Z⊗Z`, project `X` on the ancilla, then
 apply the correction the PARITY of the two outcomes calls for. -/
@@ -140,7 +140,7 @@ theorem quarterRot_11 (ψ : StateVec 1) :
           Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/-! ## §3. WHAT THE FOUR BRANCHES SAY TOGETHER. -/
+/-! ## §3. What the four branches say together. -/
 
 /-- **THE GADGET REALISES `S` ON EVERY BRANCH.**  Every branch leaves the data qubit carrying
 `S|ψ⟩`, differing only by a scalar and by which `X` eigenstate the ancilla is left in.
@@ -177,7 +177,7 @@ theorem quarterRot_01_correction_bridge (ψ : StateVec 1) :
       = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ minusKet) :=
   quarterRot_01 ψ
 
-/-! ## §4. THE SAME GADGET AT THE `X` AXIS.
+/-! ## §4. The same gadget at the `X` axis.
 
 WHY THIS AXIS AND NOT SOME OTHER.  `hRotsSym` compiles `H` to **Z, X, Z** at π/4 — so `H`, which
 is DJ's entire opening band, needs exactly the `Z` axis (§2) and this one.  Doing `X` is therefore
@@ -285,7 +285,7 @@ theorem quarterRotX_amplitudes_differ : ((1 + I)/4 : ℂ) ≠ ((-1 + I)/4 : ℂ)
     linear_combination h
   norm_num at this
 
-/-! ## §5. THE GENERAL AXIS — A DERIVATION, **NOT A THEOREM**.
+/-! ## §5. The general axis — a derivation, not a theorem.
 
 **SUPERSEDED 2026-09-01 — `QParamPPM/QuarterRotGeneral.lean` PROVES THE GENERAL AXIS.**  Read
 that file, not this sketch, for what is established.  Two things below are now known to be wrong:

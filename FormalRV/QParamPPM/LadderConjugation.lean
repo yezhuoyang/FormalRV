@@ -42,7 +42,7 @@ namespace FormalRV.QParamPPM.LadderConjugation
 open FormalRV.Framework
 open Matrix
 
-/-! ## §1 THE CONJUGATION, IN AN ARBITRARY RING -/
+/-! ## §1 The conjugation, in an arbitrary ring -/
 
 /-- **`(P₀ + P₁·X)·Z·(P₀ + P₁·X) = (P₀ − P₁)·Z`.**
 
@@ -153,7 +153,7 @@ theorem padX_conjTranspose (dim A : Nat) :
   congr 1
   ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
 
-/-! ## §2 AT THE REAL `CNOT` — `CNOT(c,t) · Z_t · CNOT(c,t) = Z_c · Z_t`
+/-! ## §2 At the real `CNOT` — `CNOT(c,t) · Z_t · CNOT(c,t) = Z_c · Z_t`
 
 `ueval_cnot dim c t` is `pad_ctrl dim c t σx`, which is DEFINITIONALLY `P₀ᶜ + P₁ᶜ·X_t`, so §1
 applies with no unfolding lemma at all. -/
@@ -344,7 +344,7 @@ theorem ladder2_conj_proj (dim Q A M : Nat)
       Matrix.mul_smul, Matrix.smul_mul, unladder_ladder dim Q A M hQ hA hM hQM hAM,
       ladder2_conj_padZ dim Q A M hQ hA hM hQA hQM hAM]
 
-/-! ### §4b ANTI-VACUITY — it really is a PROJECTOR of a PAULI PRODUCT
+/-! ### §4b Anti-vacuity — it really is a projector of a Pauli product
 
 Without this, `pauliProjZZZ` is "some matrix I defined" and `ladder2_conj_proj` says only that the
 ladder produces it.  The content is that the thing produced is an EIGENPROJECTOR, which needs the

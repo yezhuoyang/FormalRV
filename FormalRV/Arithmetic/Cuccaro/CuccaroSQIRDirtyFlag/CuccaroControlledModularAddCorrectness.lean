@@ -21,7 +21,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 69 — Control preservation helpers + control=true work. -/
+/-! ## Control preservation helpers + control=true work. -/
 
 /-- **Deliverable A — addConstGate preserves any outside-workspace position.** -/
 theorem cuccaro_addConstGate_preserves_outside_workspace_at
@@ -136,7 +136,7 @@ theorem sqir_style_controlledModAddConst_candidate_preserves_control
   exact sqir_conditionalAddConstGate_flag_preserved bits 2 c x controlIdx control
     h_control_distinct hcontrol_out
 
-/-! ## Tick 70 — X/CX commute helpers for locality (Deliverable A precursors).
+/-! ## X/CX commute helpers for locality (Deliverable A precursors).
 
 The full clean_candidate locality requires per-stage commute lemmas
 (addConst, compareConst, condSub, compareConst, X).  This tick lands
@@ -164,7 +164,7 @@ theorem Gate.applyNat_CX_commute_update_outside_fun
   rw [update_neq _ _ _ _ (fun heq => h_ne_control heq.symm)]
   exact (update_comm f target controlIdx _ v (fun heq => h_ne_target heq.symm)).symm
 
-/-! ## Tick 71 — Locality stack for controlled mod-N add. -/
+/-! ## Locality stack for controlled mod-N add. -/
 
 /-- **Deliverable A — masked prepare commutes with `update` at outside position.** -/
 theorem sqir_prepareMaskedConstRead_commute_update_outside_workspace
@@ -432,7 +432,7 @@ theorem sqir_style_modAddConst_clean_candidate_commute_update_control_outside
         hcontrol_out hcontrol_ne_flag]
   rw [Gate.applyNat_X_commute_update_outside_fun 1 controlIdx v _ hcontrol_ne_flag]
 
-/-! ## Tick 72 — Control=true branch + combined theorems. -/
+/-! ## Control=true branch + combined theorems. -/
 
 /-- **Helper — `cuccaro_target_val` is invariant under `update` at outside controlIdx.** -/
 theorem cuccaro_target_val_update_outside_workspace
@@ -770,7 +770,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true
     exact h_fl
   · exact update_eq _ _ _
 
-/-! ## Tick 72 — Combined theorems (case-split on control). -/
+/-! ## Combined theorems (case-split on control). -/
 
 /-- **HEADLINE Deliverable D — combined controlled target decode.** -/
 theorem sqir_style_controlledModAddConst_candidate_target_decode
@@ -817,7 +817,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace
   · exact sqir_style_controlledModAddConst_candidate_workspace_control_true bits N c x
       controlIdx hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
-/-! ## Tick 72 — Candidate clean bundle and total wrapper. -/
+/-! ## Candidate clean bundle and total wrapper. -/
 
 /-- **R7d^xxix-L-3.13′ DELIVERABLE: q_start-parametric controlled
 candidate clean bundle (combined over both control branches).**

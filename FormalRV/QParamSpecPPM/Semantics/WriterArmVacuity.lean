@@ -49,7 +49,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang
 open Matrix
 
-/-! ## §1 AN OUT-OF-RANGE MEASUREMENT IS THE ZERO CHANNEL
+/-! ## §1 An out-of-range measurement is the zero channel
 
 BOTH BRANCHES DIE, not one.  `Com.meas` weights its two continuations by `proj k dim true` and
 `proj k dim false`; at `dim ≤ k` **both** are `pad_u … = 0`, so the sum is `c_eval a 0 + c_eval b 0`
@@ -77,7 +77,7 @@ theorem useq_meas_out_of_range_is_zero {dim k : Nat} (h : dim ≤ k)
     c_eval (Com.useq pre (Com.meas k a b)) ρ = 0 :=
   useq_zero_right pre _ (fun _ => meas_out_of_range_is_zero h a b _) ρ
 
-/-! ## §2 THE ZERO STATE SATISFIES EVERY WRITER -/
+/-! ## §2 The zero state satisfies every writer -/
 
 /-- **`P · 0 · Pᴴ = 0`.**  The projector never gets to say anything, because there is nothing to
 project.  No hypothesis on `w` at all — this is not a corner case of some particular band. -/
@@ -86,7 +86,7 @@ theorem satisfiesWriter_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w
   show Writer.proj de fuel c dim w * 0 * (Writer.proj de fuel c dim w)ᴴ = 0
   simp
 
-/-! ### §2b AND THE OTHER ARM DOES **NOT** HAVE THIS HOLE
+/-! ### §2b And the other arm does not have this hole
 
 `satisfiesKetStab` is an EQUALITY between two forgotten states, so `0` on the left refutes it
 against any non-zero target.  That is the whole reason this file names the WRITER arm rather than
@@ -100,7 +100,7 @@ theorem satisfiesKetStab_zero_is_false (de : DefEnv) (fuel : Nat) (c : Ctx) (dim
   intro hsat
   exact hne (((satisfiesKetStab_eq_full de fuel c dim kt 0 hfull).mp hsat).symm)
 
-/-! ### §2c THE SAME REFUTATION WHEN THE KET DOES *NOT* NAME EVERY WIRE — BY TRACE
+/-! ### §2c The same refutation when the ket does *not* name every wire — by trace
 
 `satisfiesKetStab_zero_is_false` needs `restWires … = []`.  A Σ-row whose `ensures` names only a
 band (`nparH`: `Σ x . |x⟩_q[base, base+n)`) forgets the other wires, and `forgetRest` of `0` is `0`

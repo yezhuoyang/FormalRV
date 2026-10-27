@@ -116,7 +116,7 @@ theorem scale_gwP (n : Nat) :
     scale n gwP = { t := 14*n, toff := 2*n, cliff := 3*n, rot := 0, meas := 0 } := by
   simp [scale, Nat.mul_comm]
 
-/-! ## §2 `hS` — THE INDEX SPLIT, AND IT IS THE ONLY `Finset` REASONING HERE -/
+/-! ## §2 `hS` — the index split, and it is the only `Finset` reasoning here -/
 
 theorem gw_hS : ∀ d x, gwS WD TO TVa (d+1) x
     = gwS WD TO TVa d (gwKidL d x) + gwS WD TO TVa d (gwKidR d x) := by
@@ -138,7 +138,7 @@ theorem gw_hS : ∀ d x, gwS WD TO TVa (d+1) x
   · exact Finset.sum_congr rfl (fun m _ => by rw [hR m])
 
 
-/-! ## §4 THE TWO CIRCUIT OBLIGATIONS — and `ulGrayWalk` CLOSES
+/-! ## §4 The two circuit obligations — and `ulGrayWalk` closes
 
 §2 discharged the only `Finset` obligation the rule leaves a lane.  What remained were the two
 circuit facts, and neither needed a new rule: the LEAF is `ulWordCnots`'s column at a different
@@ -305,7 +305,7 @@ theorem ulGrayWalk_cost (hG : gwHas G) (TVa : Nat → Nat)
 
 
 
-/-! ## §5 THE COLUMN — `ulGrayWalk`'s `resource` line, DISCHARGED
+/-! ## §5 The column — `ulGrayWalk`'s `resource` line, discharged
 
 Five keys, all constrained: `rot`/`meas` are `0` and there is no `ops`/`qubits` line at all, so
 unlike most rows in this campaign NOTHING here dispatches to `True`. -/

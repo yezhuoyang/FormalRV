@@ -82,7 +82,7 @@ theorem geSegB_zero_elab (f : Nat)
       = elabAt geGadgets aenv (f + 3) env
           (FormalRV.Examples.Lookup.SegCohLowering.segLeaf W posB posS segL segS ctl base tOff) := rfl
 
-/-! ## §5 THE DEPTH INDUCTION — GE2021's ELABORATION **IS** `Lookup.prog`'s
+/-! ## §5 The depth induction — ge2021's elaboration is `Lookup.prog`'s
 
 §4 gives the two facts a depth induction needs (the step and the leaf).  This runs it.
 

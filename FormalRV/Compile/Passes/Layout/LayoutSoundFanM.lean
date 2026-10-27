@@ -1193,8 +1193,6 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
     funext i
     exact (hSr s' hs' r i (fun x hx h ↦ hmir x hx (by rw [← h.1]; exact hrm))).symm
 
-/-! ### The loop, its trips and the block's operands (from scratch `LayoutSoundFanM.lean`) -/
-
 /-! ## The loop, its trips and the block's operands -/
 
 /-- A factor at a context, its block and logical index as literals. -/

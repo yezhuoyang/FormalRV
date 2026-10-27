@@ -73,7 +73,7 @@ program; the semi-classical one was deleted on purpose (see the `.prog`'s own §
 there is exactly one program in this file and this line says which. -/
 theorem geTopReq_names_its_unit : geTopReq.unit = "ge2021Ideal" := rfl
 
-/-! ## §2 THE CONTEXT
+/-! ## §2 The context
 
 Built from the PROGRAM's block, as every lane does, because `ctxOf` reads the `q:` width off the
 block it is given.  Sound for the gadget columns below for a reason worth stating: `ctxOf` sets
@@ -153,7 +153,7 @@ theorem geCtxK_vars (dim k : Nat) :
 theorem look_k (dim k : Nat) : (geCtxK dim k).lookupVar "k" = ((k : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, geCtxK_vars]
 
-/-! ## §3 THE PARSE PINS
+/-! ## §3 The parse pins
 
 `rfl` against the PARSE.  Every list here was `#eval`'d off the artifact before it was written
 down — an obligation's shape IS the parse, and a hand-written list that merely looks right does not

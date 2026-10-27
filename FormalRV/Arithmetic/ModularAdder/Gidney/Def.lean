@@ -220,7 +220,7 @@ def modAddConstGate (bits N c : Nat) : Gate :=
   Gate.seq (modAddConstGate_dirtyFlag bits N c (adder_n_qubits (bits + 1)))
     (flagUncomputeGate bits c (adder_n_qubits (bits + 1)))
 
-/-! ## Tick 6 — Controlled modular add-constant (skeleton + WellTyped)
+/-! ## Controlled modular add-constant (skeleton + WellTyped)
 
 For modular multiplication we need a *controlled* version of
 `modAddConstGate`: `if control then add c mod N else identity`.
@@ -260,7 +260,7 @@ def controlledModAddConstGate (bits N c controlIdx flagIdx : Nat) : Gate :=
               (Gate.seq (Gate.CX controlIdx flagIdx)
                 (conditionalAddConstGate (bits + 1) c controlIdx)))))))
 
-/-! ### Tick 7 — Modular multiplier by repeated controlled additions
+/-! ### Modular multiplier by repeated controlled additions
 
 The modular multiplier circuit applies, for each bit `i` of a
 multiplier register `m`, a `controlledModAddConstGate` with constant
@@ -296,7 +296,7 @@ the multiplier register. -/
 def modMultConstGate (bits N a multBits : Nat) : Gate :=
   modMultConstGateAux bits N a multBits multBits
 
-/-! #### Tick 7c — multiplier-encoded input. -/
+/-! #### multiplier-encoded input. -/
 
 /-- Auxiliary recursive helper for the multiplier-encoded input: starting
 from `f`, applies an `update _ (adder_n_qubits (bits+1) + j) (Nat.testBit
@@ -316,7 +316,7 @@ multBits - 1`) with the bits of `m`. -/
 def mult_input_F (bits multBits x m : Nat) : Nat → Bool :=
   mult_input_F_aux bits multBits m multBits (adder_input_F (bits + 1) 0 x)
 
-/-! ### Tick 8 — Initial-state form for Shor's modular multiplier.
+/-! ### Initial-state form for Shor's modular multiplier.
 
 The Shor oracle expects modular multiplication acting on an input state
 where the multiplier register holds `x` and the adder register is
@@ -342,7 +342,7 @@ WellTyped corollary at the Shor-compatible total dimension. -/
 def mult_state_init (bits multBits x : Nat) : Nat → Bool :=
   mult_input_F bits multBits 0 x
 
-/-! ### Tick 9 — Modular exponentiation step gate family.
+/-! ### Modular exponentiation step gate family.
 
 The `i`-th step of QPE's controlled-multiplication cascade requires
 multiplication by `a^(2^i) mod N`.  We define
@@ -356,7 +356,7 @@ state. -/
 def f_modmult_step_gate (bits N a multBits i : Nat) : Gate :=
   modMultConstGate bits N (a^(2^i) % N) multBits
 
-/-! ### Tick 10 — Out-of-place gate family + WellTyped over all iterates.
+/-! ### Out-of-place gate family + WellTyped over all iterates.
 
 `f_modmult_gate_family bits N a multBits : Nat → Gate` provides the
 full Shor-style multiplication cascade: at iterate `i`, multiplication
@@ -367,7 +367,7 @@ single-step WellTyped theorem under the family. -/
 def f_modmult_gate_family (bits N a multBits : Nat) : Nat → Gate :=
   f_modmult_step_gate bits N a multBits
 
-/-! ### Tick 13 — Two-qubit SWAP primitive (path A foundation).
+/-! ### Two-qubit SWAP primitive (path A foundation).
 
 A SWAP between two qubits, expressed as the standard three-CNOT
 decomposition `CX a b ; CX b a ; CX a b`.  This is the smallest
@@ -380,7 +380,7 @@ standard three-CNOT decomposition. -/
 def qubit_swap (a b : Nat) : Gate :=
   Gate.seq (Gate.CX a b) (Gate.seq (Gate.CX b a) (Gate.CX a b))
 
-/-! ### Tick 14 — Register SWAP primitive (multi-qubit SWAP). -/
+/-! ### Register SWAP primitive (multi-qubit SWAP). -/
 
 /-- Auxiliary recursive register-swap helper.  At iteration count `n`,
 applies pairwise `qubit_swap (offsetA + k) (offsetB + k)` for
@@ -396,7 +396,7 @@ positions `[offsetA, offsetA + multBits)` and
 def register_swap (multBits offsetA offsetB : Nat) : Gate :=
   register_swap_aux offsetA offsetB multBits
 
-/-! ### Tick 16 — In-place modular multiplier definition + WellTyped.
+/-! ### In-place modular multiplier definition + WellTyped.
 
 Compose the three stages of the Markov–Saeedi / Beauregard in-place
 modular multiplier:
@@ -440,7 +440,7 @@ def modMultInPlace (bits N a ainv multBits : Nat) : Gate :=
            (Gate.seq (mult_target_swap bits multBits)
                      (modMultConstGate bits N ((N - ainv) % N) multBits))
 
-/-! ### Tick 20 — Reverse-pairing register SWAP (layout-conversion primitive).
+/-! ### Reverse-pairing register SWAP (layout-conversion primitive).
 
 The layout conversion from `encodeDataZeroAnc n anc x` (data at LOW
 positions 0..n-1, BIG-endian) to `mult_state_init bits multBits x`

@@ -6,7 +6,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailWindow
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryCoherent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 
-/-! # THE FIRST LOOP ON A COHERENT FAMILY, WITH ITS VENT (repair A, 2026-09-15)
+/-! # The first loop on a coherent family, with its vent (repair A, 2026-09-15)
 
 The lowered parsed `gLoop1` body (`HoareLoop1Lowering.command`: `W1` windows of copy ; power
 product ; ANF table ; measured adder ; X-readout ; vent ; release ; uncopy) on ANY superposition
@@ -209,7 +209,7 @@ theorem sum_smul_mix (dim : Nat) (s : Finset Nat) (W : List Nat) (c : ℂ)
   change ∑ m ∈ s, c • mixL dim W (X m) = c • mixL dim W (∑ m ∈ s, X m)
   simp only [map_sum, Finset.smul_sum]
 
-/-! ## §1 GEOMETRY AND THE RECORD LAYOUT OF A WINDOW -/
+/-! ## §1 Geometry and the record layout of a window -/
 
 /-- the release records per window -/
 def lk (v : String → Nat) : Nat := 2 ^ v "w1" - v "w1" - 1
@@ -289,7 +289,7 @@ theorem mem_allRecs (v : String → Nat) (G : Geo v) (n q : Nat) :
       · exact Or.inl ⟨h1, h⟩
       · exact Or.inr ⟨by omega, h2⟩
 
-/-! ## §2 THE LABEL FAMILY -/
+/-! ## §2 The label family -/
 
 /-- the exponent slice window `j` copies into the address register -/
 def slice (v : String → Nat) (j y : Nat) : Nat := (y >>> (j * v "w1")) % 2 ^ width v j
@@ -412,7 +412,7 @@ theorem classify (G : Geo v) (q : Nat) :
 
 end Reads
 
-/-! ## §3 ONE WINDOW AS A LABEL ACTION -/
+/-! ## §3 One window as a label action -/
 
 section Window
 
@@ -780,7 +780,7 @@ theorem winAct_lab (G : Geo v) (hj : j < v "W1") :
       bandOverW_off _ _ _ _ _ (fun k hk ↦ by omega),
       lab_out v tanf sp x0 y _ q ⟨h1, h2, h3, h4, h5⟩]
 
-/-! ## §4 THE PHASES: THE READOUT'S AND THE VENT'S, AND THEIR CANCELLATION -/
+/-! ## §4 The phases: the readout's and the vent's, and their cancellation -/
 
 /-- the phase the vent's `Z` row for readout bit `b` puts on a label -/
 noncomputable def zph (b : Nat) (f : Nat → Bool) : ℂ :=
@@ -846,7 +846,7 @@ theorem phase_cancel (G : Geo v) (hj : j < v "W1") :
 
 end Window
 
-/-! ## §5 THE COMMANDS AVOID THE RECORDS THEY DO NOT OWN -/
+/-! ## §5 The commands avoid the records they do not own -/
 
 theorem copyCommand_eq (v : String → Nat) (j : Nat) :
     copyCommand v j = gateCom (v "dim") (ascGate (cascGateS (v "expBase" + j * v "w1") 1
@@ -942,7 +942,7 @@ theorem iteration_avoids (v : String → Nat) (aenv : ArrEnv) (G : Geo v) (n : N
   · exact release_avoids v n q (fun i hi ↦ by omega) (fun s hs ↦ by omega)
       (fun i hi ↦ by rw [relBase_eq]; omega)
 
-/-! ## §6 THE CHANNEL -/
+/-! ## §6 The channel -/
 
 section Channel
 

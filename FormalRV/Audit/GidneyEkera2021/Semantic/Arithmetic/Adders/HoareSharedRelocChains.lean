@@ -109,8 +109,6 @@ theorem umaCell_geom {dim n accBase addBase : Nat} (L : Layout dim n accBase add
   unfold umaA
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> first | omega | (split_ifs <;> omega)
 
-/-! ## §3 The state between the halves, and the halves' arithmetic (rail) -/
-
 /-! ## §4 GE2021's defines `bit`, `geAdderCarry`, `geAdderMiddle` (the same text as CainXu's) -/
 
 theorem ge_bit_lookup : geDefs.find? (fun p => p.1 == "bit")
@@ -173,11 +171,5 @@ theorem ge_middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
     · exact bit_value_gen geDefs ge_bit_lookup (F + 1) _ _ _ y (j + 1) (valN_var _ _ _ _ _ rfl)
         (valN_add _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _))
   · rw [middleN, bitWord_eq_foldl]
-
-/-! ## §5 The two chain rows, pinned; context; bands; basis states -/
-
-/-! ## §6 Vectors and wires -/
-
-/-! ## §7 The two chain rows and their parsed calls -/
 
 end FormalRV.Audit.GidneyEkera2021.SharedRelocChains

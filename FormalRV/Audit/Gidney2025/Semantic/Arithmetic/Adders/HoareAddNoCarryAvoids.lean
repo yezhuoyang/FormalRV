@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 
-/-! # THE MEASURED NO-CARRY ADDER AVOIDS EVERY WIRE OUTSIDE ITS RAILS AND ITS RECORD BAND
+/-! # The measured no-carry adder avoids every wire outside its rails and its record band
 
 `ComAvoids` certificates for `gidneyAddNoCarry`'s lowered command and its cells.  Moved out of
 `HoareTailRow` (2026-09-15) so that the coherent adder channel (`HoareAddNoCarryCoherent`) and

@@ -128,7 +128,7 @@ def stmtSpan (d react F : Nat) : QecStmtS → Nat
   | .frameUpd _ => 0
   | .condFrame _ _ => 0
 
-/-! ## §1b. A SOUND PERIOD FOR A BODY WHOSE SPAN VARIES WITH THE LOOP VARIABLE.
+/-! ## §1b. A sound period for a body whose span varies with the loop variable.
 
 `spanE`'s `forRange` arm multiplies the trip count by the body span, which is exact only when that
 span does not mention the loop variable.  The inverse QFT breaks this: its innermost bound is
@@ -1029,7 +1029,7 @@ def schedInit (d react F : Nat) (W : IdxExpr) (p : QecProgS) : SysProg :=
   .seq (initPrologue d W) (shift (initSpan d W) (sched d react F p))
 
 
-/-! ## §3. THE COMPILER PRESERVES THE MAGIC COUNT. -/
+/-! ## §3. The compiler preserves the magic count. -/
 
 /-- Pointwise-equal summands sum equally.  Not in `Resource`; proved here once and used twice. -/
 theorem sumOver_congr (f g : Nat → Nat) (h : ∀ i, f i = g i) :
@@ -1128,7 +1128,7 @@ theorem sched_matches_compiled (L : FormalRV.QEC.Kernel.Compile.Layout) (d react
   intro p env
   rw [sched_draws d react F p env, srcDraws_eq L dE p env]
 
-/-! ## §5. THE PERIOD THE COMPILER EMITS IS BIG ENOUGH. -/
+/-! ## §5. The period the compiler emits is big enough. -/
 
 /-- What `sched` emits for a top-level loop, by definition. -/
 theorem sched_forRange (d react F : Nat) (v : String) (lo hi : IdxExpr) (body : QecProgS) :
@@ -1164,7 +1164,7 @@ theorem sched_period_is_the_bound (d react F : Nat) (v : String) (lo hi : IdxExp
     (sched d react F (.forRange v lo hi body)).periodOf
       = some ⟨spanCapCore v hi (spanE d react F body), .us⟩ := rfl
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean eval_vFree
 #verify_clean spanCapCore_sound

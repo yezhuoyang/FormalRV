@@ -50,7 +50,7 @@ theorem steane_roundCost : roundCost steaneCSS = ⟨7, 6, 13, 24, 6, 6⟩ := rfl
 /-- Steane's six checks are all weight 4, so `cx = 4 × checks`. -/
 theorem steane_cx_is_four_per_check : stabCx steaneCSS = 4 * checkCount steaneCSS := rfl
 
-/-! ## §2a. A LARGE CODE'S COST, WITHOUT INSTANTIATING IT.
+/-! ## §2a. A large code's cost, without instantiating it.
 
 **Standing rule: prove parametrically.**  `bb18` is 248 data qubits and 248 checks; a `rfl` over
 matrices that size crashed the kernel.  So Lean states the CONDITIONAL and

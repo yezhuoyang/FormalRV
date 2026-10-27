@@ -304,7 +304,7 @@ theorem elab_call_unknown {n : String}
     elabAt genv aenv (f + 1) env (.call n args m) = .call n args m := by
   simp only [elabAt, Circ.instantiate, h]
 
-/-! ## §5. THE LOOP RULE
+/-! ## §5. The loop rule
 
 This is the rule everything parametric rests on. `instantiate` compiles the three loop
 constructors to three DIFFERENT folds, so we name the three unrolled shapes and prove each loop
@@ -1057,7 +1057,7 @@ theorem ground_of_elab :
         exact isGround_parNode v _ _ (fun k => q.eval ((v, k) :: env) aenv) _
           (parKeeps_elab genv aenv v m env b hk) (ih h m hn env)
 
-/-! ## §7. FUEL SATURATION
+/-! ## §7. Fuel saturation
 
 The question the language forces: *is there such a thing as "enough fuel"?* On the call-free
 fragment, yes — and `depth` is the bound. -/
@@ -1162,7 +1162,7 @@ theorem elab_saturates :
       rw [elab_cifPar, elab_cifPar]
       simp only [ih h m m' hn (by omega)]
 
-/-! ## §7b. FUEL MONOTONICITY **PAST A CALL**
+/-! ## §7b. Fuel monotonicity past a call
 
 §7 answers *"is there such a thing as enough fuel?"* only on the call-free fragment, because
 it inducts on the TERM — and at a `call` the term elaboration continues on is the callee's
@@ -1436,7 +1436,7 @@ theorem elab_saturates_via_ground (genv : GadgetEnv) (aenv : ArrEnv) (c : Circ)
     elabAt genv aenv n' env c = elabAt genv aenv n env c :=
   elab_ge_of_ground genv aenv n c env (ground_of_elab genv aenv c hc n hn env) n' hnn'
 
-/-! ### §7b′. A DECIDABLE GROUNDNESS CERTIFICATE
+/-! ### §7b′. A decidable groundness certificate
 
 THE PROBLEM `isGround` LEAVES. `isGround (elabAt … f env c) = true` is `rfl` at CONCRETE
 parameters, but a corpus lowering is stated at SYMBOLIC ones — and then `elabAt` produces
@@ -1679,7 +1679,7 @@ theorem elab_ge_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env
     elabAt genv aenv g env c = elabAt genv aenv f env c :=
   elab_ge_of_ground genv aenv f c env (isGround_of_groundAfter genv aenv f c h env) g hfg
 
-/-! ### §7b″. THE REFUTED SHAPES, AS THEOREMS -/
+/-! ### §7b″. The refuted shapes, as theorems -/
 
 /-- **REFUTATION 1 — call-freedom is NOT enough.** So §7b's hypothesis cannot be weakened to
     `hasCall = false`; `isGround` is load-bearing. -/
@@ -1774,8 +1774,6 @@ theorem elab_ge_of_ground_is_satisfiable_with_a_call :
 theorem groundAfter_is_not_vacuous :
     groundAfter demoGenv 2 (Circ.call "g" [GExpr.lit 3] MapExpr.idM) = true
     ∧ groundAfter demoGenv 0 (Circ.call "g" [GExpr.lit 3] MapExpr.idM) = false := ⟨rfl, rfl⟩
-
-/-! ## §8. Verifier gate -/
 
 end FormalRV.QParam
 

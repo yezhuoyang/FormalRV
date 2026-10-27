@@ -23,13 +23,13 @@ open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (unlkPos)
 
 set_option autoImplicit false
 
-/-! ## §1. THE SHARED LAYOUT FUNCTION -/
+/-! ## §1. The shared layout function -/
 
 /-- The segmented word layout: bit `i` sits in segment `i / segLen` at offset `i % segLen`. -/
 def segPos (posBase segStride posStride segLen i : Nat) : Nat :=
   posBase + segStride * (i / segLen) + posStride * (i % segLen)
 
-/-! ## §2. INJECTIVITY -/
+/-! ## §2. Injectivity -/
 
 /-- **THE SEGMENTED LAYOUT IS INJECTIVE.**
 

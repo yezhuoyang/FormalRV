@@ -1364,7 +1364,7 @@ def Circ.arrSyms : Circ → List String
   | .forRangeDown _ hi b => hi.arrSyms ++ b.arrSyms
   | .cifPar _ n c q b => n.arrSyms ++ c.arrSyms ++ q.arrSyms ++ b.arrSyms
 
-/-! ### GROUNDNESS — and why `hasCall = false` IS NOT IT
+/-! ### Groundness — and why `hasCall = false` is not it
 
 **`Circ.hasCall = false` IS AN INSUFFICIENT GROUNDNESS GUARD, AND THE TREE RELIED ON IT.**
 Measured 2026-08-25 on `elabAt cxGadgets [] f [] (Circ.call "qclaCtrlInPlace" [4,2,0,1,5,1,9,14,18,22])`
@@ -1940,7 +1940,7 @@ theorem cost_zero_add (a : Cost) : ({} : Cost) + a = a := by
   simp only [Cost.add, Cost.mk.injEq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
-/-! ### §9a. PRICING WHAT THE LOWERING ACTUALLY EMITS (2026-08-20)
+/-! ### §9a. Pricing what the lowering actually emits (2026-08-20)
 
 **THE DEFECT THIS SECTION FIXES.**  `xCtrlCost`'s docstring used to read *"Exactly
 `Gate.ctrlBy`'s domain: `Gate` has `X`, `CX` and `CCX` and no ancilla, so three or more controls
@@ -2440,7 +2440,7 @@ def Circ.costDefined (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Bool :=
     `#guard c.costDefined env aenv`; `cost?` is the honest form. -/
 def Circ.cost (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Cost := (c.cost? env aenv).getD {}
 
-/-! ### §9c. THE AGREEMENT PINS — NOTHING THAT WAS `some` MOVED.
+/-! ### §9c. The agreement pins — nothing that was `some` moved.
 
 The 2026-08-20 widening (§9a) is a pure `none → some` extension at THREE leaf arms — `xCtrlCost`
 at `n ≥ 3`, `.H` at `n ≥ 1`, `.Rz` at `n ≥ 2`.  Every arm that already returned a value returns

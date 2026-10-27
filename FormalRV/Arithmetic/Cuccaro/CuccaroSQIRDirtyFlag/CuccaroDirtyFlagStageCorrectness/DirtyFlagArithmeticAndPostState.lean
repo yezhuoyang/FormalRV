@@ -136,7 +136,7 @@ theorem cuccaro_addConstGate_output_eq_cuccaro_input_F
           rw [cuccaro_input_F_at_a q_start j false 0 (x + c)]
           simp [Nat.zero_testBit]
 
-/-! ## Tick 59 — Deliverable A: post-add state with external flag.
+/-! ## Deliverable A: post-add state with external flag.
 
 Combines `cuccaro_addConstGate_commute_update_outside_workspace`
 (Tick 57) with the function equality (this file) to derive the
@@ -161,7 +161,7 @@ theorem sqir_dirty_modadd_after_add_state_eq
   · omega  -- x < 2^bits
   · omega  -- x + c < 2^bits
 
-/-! ## Tick 59 — Frame for compareConst at outside positions. -/
+/-! ## Frame for compareConst at outside positions. -/
 
 /-- **`sqir_style_compareConst_candidate` frame at positions outside
 workspace ∪ {flagPos}.**
@@ -205,7 +205,7 @@ theorem sqir_style_compareConst_candidate_frame_outside
     rw [cuccaro_maj_chain_frame_above bits q_start _ q h_q_above]
     exact cuccaro_prepareConstRead_at_other bits q_start (2^bits - N) q h_q_not_read f
 
-/-! ## Tick 59 — Deliverable B: post-compare state. -/
+/-! ## Deliverable B: post-compare state. -/
 
 /-- **HEADLINE Deliverable B — post-compare state with external flag.** -/
 theorem sqir_dirty_modadd_after_compare_state_eq
@@ -247,7 +247,7 @@ theorem sqir_dirty_modadd_after_compare_state_eq
       exact sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos
         _ q hq h_q_outside
 
-/-! ## Tick 59 — Deliverables C+D: dirty-flag target theorem. -/
+/-! ## Deliverables C+D: dirty-flag target theorem. -/
 
 /-- **HEADLINE Deliverable D — dirty-flag mod-N target decode.** -/
 theorem sqir_style_modAddConst_dirtyFlag_target_decode
@@ -284,7 +284,7 @@ theorem sqir_style_modAddConst_dirtyFlag_target_decode
   -- Apply arithmetic.
   exact sqir_dirty_modadd_arith bits N x c hN_pos hN hN2 hx hc
 
-/-! ## Tick 60 — Workspace theorem for the dirty-flag candidate.
+/-! ## Workspace theorem for the dirty-flag candidate.
 
 After the candidate, the read register and carry-in are restored to
 zero, and the flag holds `decide (N ≤ x + c)`.  These follow by
@@ -381,7 +381,7 @@ theorem sqir_style_modAddConst_dirtyFlag_flag_value
   exact sqir_conditionalAddConstGate_flag_preserved bits q_start (2^bits - N) (x + c) flagPos
       (decide (N ≤ x + c)) h_flag_distinct hflag_out
 
-/-! ## Tick 60 — Deliverable B: WellTyped at SQIR-faithful dimension. -/
+/-! ## Deliverable B: WellTyped at SQIR-faithful dimension. -/
 
 /-- **HEADLINE Deliverable B — WellTyped at the SQIR-faithful dimension
 `sqir_modmult_rev_anc bits = 3 * bits + 11`.** -/
@@ -396,7 +396,7 @@ theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped_sqir_dim
   sqir_style_modAddConst_dirtyFlag_candidate_wellTyped bits q_start N c flagPos
     (sqir_modmult_rev_anc bits) h_workspace h_flag h_flag_distinct h_flag_distinct_top
 
-/-! ## Tick 60 — Deliverable C: clean-except-flag bundle. -/
+/-! ## Deliverable C: clean-except-flag bundle. -/
 
 /-- **HEADLINE Deliverable C — packaged dirty-flag mod-N add bundle.**
 Provides WellTyped, target decode, read restored, carry restored,

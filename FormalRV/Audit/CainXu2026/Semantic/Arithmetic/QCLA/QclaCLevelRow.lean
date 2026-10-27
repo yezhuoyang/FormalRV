@@ -31,10 +31,6 @@ open FormalRV.Audit.CainXu2026.QclaPLevelRow
 open FormalRV.Audit.CainXu2026.QclaGLevelRow (pzxWin GRowCtx lowPowN_zero lowPowN_succ
   gTreeBitB_wire0)
 
-/-! ## §0 The binding and the parse pins -/
-
-/-! ## §1 Layout -/
-
 /-! ## §2 The writers evaluate to the cells (row fuel `F + 3n + 5`) -/
 
 theorem cLevelGate_local (n qb st qz qx m : Nat) :
@@ -287,9 +283,5 @@ theorem clevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hsL : s
     refine ⟨h1, fun j hj => ?_, fun w hw => ?_⟩
     · rw [h2 j hj, cTreeWordN, testBit_bitWord _ (n + 1) j (by omega)]
     · rw [h3 w hw, pTreeWordN, testBit_bitWord _ n w hw]
-
-/-! ## §5 The row: `Block` on the lowered level gate, then bound to the parsed call -/
-
-/-! ## §6 The converse: a caller that knows the layout discharges the parsed `requires` -/
 
 end FormalRV.Audit.CainXu2026.QclaCLevelRow

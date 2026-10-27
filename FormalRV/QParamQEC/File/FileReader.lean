@@ -294,7 +294,7 @@ def checkHeader (S : FState) (pts : List WPoint) : Except String Unit :=
   | some e => .error e
   | none => .ok ()
 
-/-! ## §15. `resolve` — THE COST IDENTITY, KEPT, WHILE THE REPRESENTATION STAYS PARAMETRIC.
+/-! ## §15. `resolve` — the cost identity, kept, while the representation stays parametric.
 
 **Owner, 2026-08-24:** *"Don't inline call! This makes the proof non-parametricable!"*
 
@@ -357,7 +357,7 @@ here. -/
 def resolveProg (gads : List Gadget) (p : QECProg) : Except String QECProg := do
   resolveIn (← resolveEnv gads) p
 
-/-! ## §14b. THE `resource` LINE IS AN OBLIGATION, NOT A LABEL.
+/-! ## §14b. The `resource` line is an obligation, not a label.
 
 The seven keys are COUNTED off the program the same reader just built, and compared to what the file
 CLAIMS, at every witness point.  Both operands come from the same bytes — the claim from the
@@ -393,7 +393,7 @@ def countedColumn (k : String) : Option ((String → Nat) → QECProg → Nat) :
   | "magic"    => some FormalRV.QEC.Kernel.Resource.progMagic
   | _          => none
 
-/-! ### GROUNDING THE TABLES BEFORE COUNTING
+/-! ### Grounding the tables before counting
 
 `Resource.progMagic` and friends take `env : String → Nat` and evaluate every `IdxExpr` with
 `e.eval env` — no ARRAY environment.  `IdxExpr.eval` reads an unbound table as **0**, silently, so

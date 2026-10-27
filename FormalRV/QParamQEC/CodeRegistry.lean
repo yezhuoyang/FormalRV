@@ -112,7 +112,7 @@ def bits? (nm : String) : Option (List Nat × List Nat) :=
 /-- The names, for a refusal message: a reader who wrote `LP21` learns what WOULD have worked. -/
 def nameList : String := String.intercalate ", " names
 
-/-! ## §R.  THE BUILD-TIME OBLIGATIONS.
+/-! ## §R.  The build-time obligations.
 
 These are `#guard`s, not runtime checks, on purpose.  A runtime check would run once per
 `resolveRegs` call — once per gadget signature plus once for the program — and clause (a) alone is

@@ -24,7 +24,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §21 **`gLoop1` — THE FIFTEENTH COLUMN, AND THE FIRST COMPOSITE OVER `lookupPP`**
+/-! ## §21 `gLoop1` — the fifteenth column, and the first composite over `lookupPP`
 
 **2026-08-25.**  §19 named `lookupPP` "the gate for seven of the twelve columns still open".  §20
 opened it; this is the first one through.  `gLoop1` is the windowed-exponent loop: one `for
@@ -61,7 +61,7 @@ paper-facing line; `t` / `clifford` / `meas` are INTERNAL-CONSISTENCY theorems a
 `resource` line and must not be described as paper agreement. -/
 
 
-/-! ### §21a THE TWO `lookupPP` SPEC FUNCTIONS AT **ARBITRARY** ARGUMENT EXPRESSIONS
+/-! ### §21a The two `lookupPP` spec functions at arbitrary argument expressions
 
 §20 stated `toffLk` / `cliffLk` at `gCtxPP` only, which is enough for `lookupPP`'s own column and
 NOT enough for a caller: `gLoop1`'s `clifford` line reads `cliffLk(w1, D, tOff + j·2^w1)` UNDER a
@@ -131,7 +131,7 @@ theorem cliffLk_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat
       (cxTableN av Wv tv tb) hpp hcx]
   rw [lookupPPCost]
 
-/-! ### §21b `gLoop1` — THE WINDOWED-EXPONENT LOOP, AND THE FIRST COMPOSITE OVER `lookupPP` -/
+/-! ### §21b `gLoop1` — the windowed-exponent loop, and the first composite over `lookupPP` -/
 
 qparmspec_def gL1Req from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoop1"
 
@@ -415,7 +415,7 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         mxDescCost, lookupPPCost, ppCost, ppRelCost, Cost.mk.injEq]
       refine ⟨by omega, by omega, by omega, trivial, by omega⟩
 
-/-! ### §21c THE SPEC HALF — THREE LINES, ONE OF THEM A `Σ` OVER `cliffLk`
+/-! ### §21c The spec half — three lines, one of them a `Σ` over `cliffLk`
 
 **THE `min`'s SECOND ARGUMENT IS THE MONUS TRAP, AND THE BLOCK'S OWN `requires` IS WHAT SHUTS
 IT.**  `SExpr.evalF` subtracts in ℂ, so `m − j·w1` may be NEGATIVE there while ℕ clamps it to `0`;
@@ -621,7 +621,7 @@ theorem cliffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 2 ≤ D)
                 (by rw [evalF_var_any, hw2])))))]
     congr 1
 
-/-! ### §21d **THE FIFTEENTH COLUMN, WELDED** -/
+/-! ### §21d The fifteenth column, welded -/
 
 theorem gLoop1_resource_is_the_parse :
     gL1Req.resource =

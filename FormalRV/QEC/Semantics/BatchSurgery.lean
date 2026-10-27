@@ -58,7 +58,7 @@ open FormalRV.QEC.Kernel.Resource
 open FormalRV.QEC.Kernel.Compile
 open FormalRV.QEC.Syscall
 
-/-! ## §1. THE TWO BLOCKS. -/
+/-! ## §1. The two blocks. -/
 
 /-- One seam measuring ONE logical operator — the low-rate gadget, in `LTarget` form. -/
 def surgeryOneBlock (L : Layout) (d : IdxExpr) (t : LTarget) : QECProg :=
@@ -83,7 +83,7 @@ def serialBlocks (L : Layout) (d : IdxExpr) : List LTarget → QECProg
   | [] => .skip
   | t :: ts => .seq (surgeryOneBlock L d t) (serialBlocks L d ts)
 
-/-! ## §2. THE SPEEDUP, ∀ TARGET LIST AND ∀ DISTANCE. -/
+/-! ## §2. The speedup, ∀ target list and ∀ distance. -/
 
 /-- The batched block costs ONE surgery window, whatever the batch width. -/
 theorem batch_cycles (L : Layout) (d : IdxExpr) (env : String → Nat) (ts : List LTarget) :
@@ -150,7 +150,7 @@ theorem speedup_is_strict (L : Layout) (d : IdxExpr) (env : String → Nat) (ts 
   have : 2 * d.eval env ≤ ts.length * d.eval env := Nat.mul_le_mul_right _ hk
   omega
 
-/-! ## §3. THE BATCH RUNS, AND THE LEDGER IS GENERAL. -/
+/-! ## §3. The batch runs, and the ledger is general. -/
 
 /-- **A BATCHED BLOCK PASSES THE KERNEL'S SYSCALL DISCIPLINE**, at every batch and every
 distance — the scan's new arm mirrors `mergeOp` exactly, because one batch is one seam. -/
@@ -191,7 +191,7 @@ should reject it outright — a seam that measures no operator is not a physical
 theorem empty_batch_is_degenerate :
     stmtMerges (.mergeBatch []) = 1 ∧ stmtPPMs (.mergeBatch []) = 0 := ⟨rfl, rfl⟩
 
-/-! ## §4. THE HONESTY GATE — A BATCH NEEDS A PROVIDER THAT CAN SERVE IT. -/
+/-! ## §4. The honesty gate — a batch needs a provider that can serve it. -/
 
 /-- Width of the widest batch a statement contains. -/
 def stmtBatchWidth : QECStmt → Nat
@@ -274,7 +274,7 @@ theorem batch_corridor_is_the_union (L : Layout) (d : IdxExpr) (ts : List LTarge
               (.seq (.stmt .split)
                 (.seq (.stmt .release) (.stmt (.decode d)))))) := rfl
 
-/-! ## §7. THE HOLE, PINNED.
+/-! ## §7. The hole, pinned.
 
 Written in the same increment as the defect, so it cannot be lost.  These are `#guard`-style facts
 about the cost walk, and each one is a reason §2 may not be quoted as a physical speedup. -/
@@ -306,7 +306,7 @@ theorem columns_cannot_tell_real_from_fake (L : Layout) (env : String → Nat) (
       = progCycles env (surgeryBatchBlock L (.lit 25) [a, a]) := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean batch_cycles
 #verify_clean batch_ppms

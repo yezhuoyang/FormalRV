@@ -124,7 +124,7 @@ theorem revRun_foldl_cancel (step : Nat → (Nat → Bool) → (Nat → Bool))
       show revRun step m (step m (step m _)) = f
       rw [hinv m, ih f]
 
-/-! ## §2. THE `CCX` LEAF -/
+/-! ## §2. The `CCX` leaf -/
 
 def ccxBit (a b c : Nat) (f : Nat → Bool) : Nat → Bool := update f c (xor (f c) (f a && f b))
 
@@ -143,7 +143,7 @@ theorem ccxBit_involutive (a b c : Nat) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat
   rw [update_neq _ _ _ _ hac, update_neq _ _ _ _ hbc, update_eq, update_idem,
     Bool.xor_assoc, Bool.xor_self, Bool.xor_false, update_self]
 
-/-! ## §3. THE AND CHAIN'S ASSIGNMENT -/
+/-! ## §3. The and chain's assignment -/
 
 def andHead (off anc : Nat) (f : Nat → Bool) : Nat → Bool :=
   ccxBit (off + 0) (off + 1) (off + anc) f
@@ -269,7 +269,7 @@ theorem andChain_reverse_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarE
     exact lower_reverse_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_CCX]; rfl) _
   · rw [FormalRV.QParam.elab_CCX]; rfl
 
-/-! ## §5. THE CONTRACT — THE CHAIN'S BASIS ACTION -/
+/-! ## §5. The contract — the chain's basis action -/
 
 theorem andChain_basis_action {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr)
@@ -290,7 +290,7 @@ theorem andChain_basis_action {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f
         (andHead off (ancE.eval env aenv) f)]
   rfl
 
-/-! ### §5.1 WHAT THE PERMUTATION IS -/
+/-! ### §5.1 What the permutation is -/
 
 /-- OFF THE ANCILLA BAND THE CHAIN IS THE IDENTITY.  No hypotheses. -/
 theorem andChainRun_off_band (off anc : Nat) :
@@ -355,7 +355,7 @@ theorem andChainRun_band (off anc : Nat) :
         rw [update_eq, hgz, hgx, hgc, Bool.false_xor]
         exact Bool.and_comm _ _
 
-/-! ## §6. THE UNCOMPUTE IS EXACT -/
+/-! ## §6. The uncompute is exact -/
 
 theorem andChain_uncompute_basis {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr)
@@ -400,7 +400,7 @@ theorem andChain_compute_uncompute {dim : Nat} (aenv : ArrEnv) (env envL : VarEn
   rw [andChain_basis_action aenv env envL fu off nE ancE hsep hdim C hC f]
   exact andChain_uncompute_basis aenv env envL fu off nE ancE hsep hdim D hD f
 
-/-! ## §7. THE PHASE KICK ON THE DENSITY RAIL (identity channel — a LIMITATION, see §10) -/
+/-! ## §7. The phase kick on the density rail (identity channel — a limitation, see §10) -/
 
 theorem phase_unit (θ : ℝ) :
     Complex.exp ((θ : ℂ) * Complex.I) * (starRingEnd ℂ) (Complex.exp ((θ : ℂ) * Complex.I))
@@ -609,7 +609,7 @@ theorem control_conjUpto_is_real (off : Nat) (f : Nat → Bool) :
 
 end FormalRV.Examples.Grover.Mcz
 
-/-! ## §12.  THE VERIFIER GATE -/
+/-! ## §12.  The verifier gate -/
 
 #verify_clean FormalRV.Examples.Grover.Mcz.andChain_basis_action
 #verify_clean FormalRV.Examples.Grover.Mcz.andChainRun_band

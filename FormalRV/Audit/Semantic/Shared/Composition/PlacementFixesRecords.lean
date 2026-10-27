@@ -39,7 +39,7 @@ namespace FormalRV.Audit.PlacementFixesRecords
 
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1  THE TWO ARMS, AT AN ARBITRARY MAP. -/
+/-! ## §1  The two arms, at an arbitrary map. -/
 
 /-- **A PLACED MEASUREMENT KEEPS ITS RECORD SLOT.**  Only the measured WIRE moves. -/
 theorem place_measure_fixes_record (m : MapExpr) (q c : GExpr) :
@@ -56,7 +56,7 @@ theorem place_ctrl_still_maps_its_wire (m : MapExpr) (c : GExpr) (b : Circ) :
         | some c', some b' => some (.ctrl c' b')
         | _,       _       => none := rfl
 
-/-! ## §2  THE RECORD INDEX IS LITERALLY THE ONE THAT WAS WRITTEN.
+/-! ## §2  The record index is literally the one that was written.
 
 Stated as an extraction rather than an equation on the whole node, so it cannot be satisfied by a
 map that happens to be the identity at that point. -/
@@ -81,7 +81,7 @@ theorem placed_cif_slot_is_unchanged (m : MapExpr) (c : GExpr) (b r : Circ)
       rw [hb] at h
       exact ⟨b', by simpa using h.symm⟩
 
-/-! ## §3  THE REGRESSION CONTROL, AT NUMERALS.
+/-! ## §3  The regression control, at numerals.
 
 If the old arms ever come back, THIS goes red: under `shift 7` the measured wire moves from `2` to
 `9` and the record slot stays at `3`.  The old code produced `c[10]`. -/
@@ -101,7 +101,7 @@ theorem shift7_fixes_the_cif_slot :
     ∃ b', Circ.place shift7 (.cif (.lit 3) (.X (.lit 2))) = some (.cif (.lit 3) b') :=
   ⟨_, rfl⟩
 
-/-! ## §4  THE PROJECT-WIDE INVARIANT — ∀ MAPS, ∀ CIRCUITS.
+/-! ## §4  The project-wide invariant — ∀ maps, ∀ circuits.
 
 §1–§3 are about one node and one shift.  A defect that returns in a DIFFERENT arm — a new
 constructor, a loop body, a placed `call` — would slip past all of them.  This section states the

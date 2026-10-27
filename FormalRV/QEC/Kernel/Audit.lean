@@ -82,7 +82,7 @@ def audit (S : SyscallSpec) (env : String → Nat) (d : Nat) (p : QECProg) : Sys
     magicStates    := progMagic env p
     factoryTiles   := fac }
 
-/-! ## §2. THE AUDIT IS `O(syntax)`.
+/-! ## §2. The audit is `O(syntax)`.
 
 The loop arm of `progPeakTiles` is the BODY's peak, so the dominant space figure is read off the
 program text without knowing any trip count.  This is the property that makes an RSA-scale audit
@@ -143,7 +143,7 @@ theorem auditFitsSpaceAndTime_accepts_feasible :
     auditFitsSpaceAndTime tinyBoard demoSyscalls (fun _ => 0) 3 100
       (.seq (.stmt (.request (.cells [(.lit 0, .lit 1)]))) (.stmt (.extract (.lit 3)))) = true := by decide
 
-/-! ## §4. THE AUDIT READS THE PROGRAM.
+/-! ## §4. The audit reads the program.
 
 A tally that survived replacing the program would be a spreadsheet.  Each control below changes one
 feature of the program and shows the corresponding figure move. -/
@@ -233,7 +233,7 @@ theorem magicDemo_charges_factory (k : Nat) (hk : 0 < k) :
         (by simpa [nexpr_eval, demoEnv] using hk) (fun _ => rfl)]
   rfl
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean audit_space_of_uniform_loop
 #verify_clean audit_qubits_derived

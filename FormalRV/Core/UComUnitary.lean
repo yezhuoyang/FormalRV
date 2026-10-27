@@ -83,7 +83,7 @@ theorem pad_u_unitary (dim n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (pad_u dim n M).conjTranspose * pad_u dim n M = 1 := by
   rw [pad_u_conjTranspose, pad_u_mul_pad_u, hM, pad_u_one hn]
 
-/-! ## §2b. **THE MEASUREMENT PROJECTOR IS SELF-ADJOINT — THE ONE COPY.**
+/-! ## §2b. The measurement projector is self-adjoint — the one copy.
 
 THIS FACT WAS PROVED **EIGHT TIMES** IN THIS TREE, IDENTICALLY, AND EVERY COPY WAS THE SAME THREE
 LINES (`pad_u_conjTranspose` then the 2x2 case split):

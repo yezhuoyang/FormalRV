@@ -69,7 +69,7 @@ theorem hLayer_owner :
 -- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self eval_var_unbound)
 
-/-! ## §2. LAYER 1 — ELABORATION
+/-! ## §2. Layer 1 — elaboration
 
 Every statement in this section is an equation between `Circ`s. Nothing here knows what a qubit
 is; `dim` does not appear, and could not. -/
@@ -115,7 +115,7 @@ theorem elab_hLayer_peel (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env env' 
   rw [elab_hLayer genv aenv f env bv nv iv hne, elab_hLayer genv aenv f env' bv nv iv hne,
     hb, hn, hb', hn', unrollAsc_succ]
 
-/-! ## §3. THE SHIPPED LOWERING — `Circ` to the repo's `BaseCom`
+/-! ## §3. The shipped lowering — `Circ` to the repo's `BaseCom`
 
 Still structure: these are `Option (BaseCom dim)` equations. `Circ.toBaseCom` is the repo's own
 lowering (`GateLangLower.lean:64`); this file does not define a second one. -/
@@ -154,7 +154,7 @@ theorem hLayer_lowers (genv : GadgetEnv) (aenv : ArrEnv) (f dim : Nat) (env : Va
   rw [elab_hLayer genv aenv f env bv nv iv hne, hb, hn,
     toBaseCom_unrollAsc_H aenv dim base env 0 n, Nat.zero_add]
 
-/-! ## §4. LAYER 2 — THE STATE
+/-! ## §4. Layer 2 — the state
 
 Ordinary quantum linear algebra on the target. NOTHING in this section mentions `Circ`, `elabAt`,
 `GExpr` or an environment: delete §1-§3 and §4 still compiles. -/
@@ -360,7 +360,7 @@ theorem uniformBand_zero (dim base : Nat) : uniformBand dim base 0 = zeroKet dim
 
 -- the three normalisation lemmas moved to `Ex1W` §4 and are `export`ed above.
 
-/-! ### §4a THE CONTIGUOUS BAND IS THE FAMILY AT `wire i = base + i`
+/-! ### §4a The contiguous band is the family at `wire i = base + i`
 
 **THE INDUCTIONS BELOW USED TO LIVE HERE, ONCE PER SHAPE.**  `Ex1_HBandWires` proves them for an
 arbitrary DISTINCT-wire family; the three bridges identify this file's contiguous objects with that
@@ -401,7 +401,7 @@ theorem hBandCom_eq_hBandComW (dim base : Nat) :
   | zero => rfl
   | succ k ih => show Com.useq (hBandCom dim base k) _ = _; rw [ih]; rfl
 
-/-! ### THE LAYER-2 FACT -/
+/-! ### The layer-2 fact -/
 
 /-- **H^⊗n ON |0…0⟩ IS THE UNIFORM SUPERPOSITION OVER THE BAND.** ABSTRACT `dim`, ABSTRACT `base`,
     ABSTRACT `n`. Induction on `n`, peeling the TOP wire of the band — which is the end the
@@ -428,7 +428,7 @@ theorem bandMat_on_zeros_norm (dim base n : Nat) (hfit : base + n ≤ dim) :
     bandMat dim base n * zeroKet dim = uniformBand dim base n := by
   rw [bandMat_on_zeros dim base n hfit, uniformBand, sqrt2_half_pow]
 
-/-! ### THE BAND ON AN ARBITRARY BACKGROUND
+/-! ### The band on an arbitrary background
 
 A real program's Hadamard layer does not act on `|0…0⟩`: `Shor.prog`'s `nparH(m, 0)` runs on
 a register whose DATA band already holds `rev(bits,1)`.  These two are `Ex1W`'s

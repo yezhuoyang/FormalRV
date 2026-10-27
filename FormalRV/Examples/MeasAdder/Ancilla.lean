@@ -73,7 +73,7 @@ open FormalRV.Examples.MeasAdder.Spec (genv maFix maFix_toBaseCom release_elab_e
   mxIntoCell_toBaseCom)
 open Matrix
 
-/-! ## §0. THE `|1⟩` SIDE OF THE PROJECTOR CALCULUS -/
+/-! ## §0. The `|1⟩` side of the projector calculus -/
 
 theorem uc_eval_X' (dim n : Nat) :
     uc_eval (BaseUCom.X n : BaseUCom dim) = pad_u dim n σx := by
@@ -92,7 +92,7 @@ theorem oneAt_embedU_fresh (dim q : Nat) (u : BaseUCom dim) (hfr : BaseUCom.is_f
     Matrix.mul_assoc (uc_eval u) (proj q dim true) ρ, h]
   rfl
 
-/-! ### §0a. THE PROJECTOR ALGEBRA THE **RECORDED** RELEASE NEEDS
+/-! ### §0a. The projector algebra the recorded release needs
 
 These five are new on 2026-08-18 and they exist because the release cell now measures ONE wire
 (`qc`) and conditions on ANOTHER (the record slot `sl`).  Every statement is ONE-SIDED
@@ -326,7 +326,7 @@ theorem ez_mzInto {dim : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e c' 
   cases hCx'
   exact zeroAt_mzInto_cell dim _ _ h ρ hρ
 
-/-! ## §1. THE FIXUP PRESERVES `OneAt` AT ITS OWN CARRY WIRE -/
+/-! ## §1. The fixup preserves `OneAt` at its own carry wire -/
 
 theorem is_fresh_controlled_Rz (dim q r t : Nat) (lam : ℝ) (hr : q ≠ r) (ht : q ≠ t) :
     BaseUCom.is_fresh q (BaseUCom.controlled_Rz r t lam : BaseUCom dim) :=
@@ -345,7 +345,7 @@ theorem oneAt_maFix (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off q : Nat) (r 
         (is_fresh_controlled_Rz dim q _ _ _ hr ht) _
       (oneAt_embedU_fresh dim q (BaseUCom.X (off + t.eval env aenv)) ht σ h))
 
-/-! ## §2. THE CLEARING PREDICATE
+/-! ## §2. The clearing predicate
 
 **`CZc` GREW A SECOND WIRE ON 2026-08-18, AND THAT IS A SPEC-LEVEL CHANGE, NOT A PROOF DETAIL.**
 It used to read "`c` drives wire `q` to `|0⟩` FROM EVERY input state".  That is FALSE of the
@@ -396,7 +396,7 @@ theorem cz_unrollAsc {dim q sl : Nat} {aenv : ArrEnv} {lenv : VarEnv} {g : Nat �
   fun m k0 hk0 hcell hbefore hafter =>
     ez_unrollAsc_release m k0 hk0 hcell hafter hbefore
 
-/-! ## §3. THE RELEASE CELL, BOTH WAYS
+/-! ## §3. The release cell, both ways
 
 The cell is `mxIntoCell` now, not `mxRzCell`: `H c ⨾ (measure c s ⨾ cif s (P ⨾ X c))` with `s` a
 REAL record slot.  `mxRzCell` is the `s := c` aliased special case and is what the pre-2026-08-18
@@ -456,7 +456,7 @@ theorem kz_release_cell (dim q : Nat) (aenv : ArrEnv) (lenv : VarEnv) (qc sl qr 
       (pz_embedU (BaseUCom.X qt) ht)))
     (pz_embedU (BaseUCom.X qc) hc)
 
-/-! ## §4. THE RELEASE ON THE ELABORATE -/
+/-! ## §4. The release on the elaborate -/
 
 theorem kzCX {dim q : Nat} (aenv : ArrEnv) (lenv : VarEnv) (a b : GExpr) (x y : Nat)
     (hx : a.eval lenv aenv = x) (hy : b.eval lenv aenv = y) (hqx : q ≠ x) (hqy : q ≠ y) :
@@ -518,7 +518,7 @@ theorem kz_release {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [release_elab_eq eenv f r t c sE, hr, ht, hc, hs]
   exact kz_release_cell dim q aenv lenv (3*i+2) sl (3*i) (3*i+1) h2 h3 h0 h1
 
-/-! ## §4b. THE **FORWARD** SWEEP AT A FOREIGN WIRE
+/-! ## §4b. The forward sweep at a foreign wire
 
 NEW 2026-08-18, AND IT IS THE PRICE OF THE RECORD.  Before, `cz_measAdderProg` could skip the
 whole measurement-free prefix with `cz_seq_right`, which asked nothing of it.  `CZc` now carries a
@@ -637,7 +637,7 @@ theorem kz_finalCxCascade {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
   exact kzCX aenv lenv _ _ (3*k) (3*k+1) rfl rfl (by have := hq k hk; omega)
     (by have := hq k hk; omega)
 
-/-! ## §5. THE PER-GADGET LEDGER
+/-! ## §5. The per-gadget ledger
 
 ## 2026-08-19 — **THE THREE CELLS TAKE A SLOT, NOT A BASE.  EVERY `cb + i` BELOW IS GONE.**
 
@@ -773,7 +773,7 @@ theorem kz_gidneyMeasLastRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) 
     (kzCX aenv lenv _ _ (3*(i-1)+2) (3*i+2) rfl rfl (by omega) (by omega))
     (kz_skip aenv lenv 0)
 
-/-! ## §6. THE REVERSE SWEEP, AT EVERY CARRY
+/-! ## §6. The reverse sweep, at every carry
 
 ## 2026-08-19 — **THE SLOT IS NOW `cb + (n − 1 − i)`, AND THIS IS WHERE IT IS DECIDED**
 
@@ -902,7 +902,7 @@ theorem cz_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
         show cbE.eval eenv aenv + nE.eval eenv aenv - 1 = cb + j + 1
         omega
 
-/-! ## §7. THE WHOLE PROGRAM
+/-! ## §7. The whole program
 
 ## 2026-08-19 — **`∀ cb` IS GONE, AND KEEPING IT WOULD HAVE BEEN THE VACUITY TRAP**
 
@@ -945,7 +945,7 @@ theorem cz_measAdderProg {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
   rw [hn]
 
 
-/-! ## §8. `A2`, `A`, AND THE INHABITED RECORD
+/-! ## §8. `A2`, `A`, and the inhabited record
 
 **`A2`'s `∀ ρ` WITH NO PRECONDITION IS FALSE OF THE SHIPPED PROGRAM, AND THAT IS A SPEC
 CHANGE, RECORDED HERE AND IN `MeasAdder.lean` §3.**  It was TRUE while the lowering discarded
@@ -1017,7 +1017,7 @@ theorem measAdder_A2_holds_band (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
   obtain ⟨hn2, -, -⟩ := (measAdder_W_eq dim env).mp hw
   omega
 
-/-! ### ✅§8a. **THE WITHDRAWAL IS LIFTED, 2026-08-20 — THE ONE-TOKEN UPSTREAM FIX LANDED.**
+/-! ### ✅§8a. the withdrawal is lifted, 2026-08-20 — the one-token upstream fix landed.
 
 Everything below the next rule was written to DIAGNOSE a false spec clause, and the diagnosis was
 right.  `FormalRV/QParamSpec/MeasAdder.lean`'s `measAdder_A` now conditions `A2` on
@@ -1081,7 +1081,7 @@ and `measAdderSpecProved` comes back unchanged.  Reported upstream rather than r
 one this paragraph names, character for character, and it typechecks only because `A2`'s new index
 is exactly `measAdder_A2_holds`'s. -/
 
-/-! ### §8b. `measAdder_A`, DISCHARGED — BOTH CONJUNCTS, AT EVERY `W`-ADMITTED POINT -/
+/-! ### §8b. `measAdder_A`, discharged — both conjuncts, at every `W`-admitted point -/
 
 /-- **`A`, DISCHARGED.**  `A1` (per-branch, `MeasAdderClassical`) and `A2` (the
     outcome-averaged channel, §8) in one term.  Neither half implies the other and neither is
@@ -1106,7 +1106,7 @@ theorem measAdderSpecProved_pins :
       ∧ measAdderSpecProved.fuel [] = 24 :=
   FormalRV.Examples.MeasAdder.Spec.measAdderSpec_nineSlotsFilled_prog measAdder_A_holds
 
-/-! ## §9. ANTI-VACUITY -/
+/-! ## §9. Anti-vacuity -/
 
 /-- CONTROL 1.  `A2` is guarded by `∀ C, lowerProg … = some C → …`; at EVERY `W`-admitted point
 that lowering EXISTS, so the implication is discharged against a real `C`, never against `none`.
@@ -1163,7 +1163,7 @@ theorem measAdder_A2_slot_map_is_not_the_identity :
   ⟨2, 0, by omega, by omega, by omega⟩
 
 
-/-! ## §V. THE VERIFIER GATE -/
+/-! ## §V. The verifier gate -/
 
 #print axioms zeroAt_meas_fix_X
 #print axioms zeroAt_X_of_oneAt

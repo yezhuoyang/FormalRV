@@ -78,7 +78,7 @@ def predOf : GPred → String
 
 def ind (n : Nat) : String := String.ofList (List.replicate n ' ')
 
-/-! ## §2. THE BODY.
+/-! ## §2. The body.
 
 A WORKLIST WOULD NOT HELP HERE and structural recursion is right: a `.qppm` body is the PROGRAM's
 shape, so its depth is the program's nesting depth — not one node per instruction.  That is the

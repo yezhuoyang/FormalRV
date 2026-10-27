@@ -17,7 +17,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ### Tick 15 — Modular-inverse algebraic identities.
+/-! ### Modular-inverse algebraic identities.
 
 Two arithmetic facts about modular inverses that justify the third
 stage of the in-place wrapper `OOPmul(a) ; SWAP ; OOPmul(N - a⁻¹)`:
@@ -159,7 +159,7 @@ theorem modMultInPlace_wellTyped_at_shor_dim
   rw [← h_eq]
   exact h
 
-/-! ### Tick 17 — Position-level correctness for `mult_target_swap_aux`. -/
+/-! ### Position-level correctness for `mult_target_swap_aux`. -/
 
 /-- **At-other for `mult_target_swap_aux`.**  If `q` is not equal to
 any swap-paired position (multiplier-side or target-side) up to

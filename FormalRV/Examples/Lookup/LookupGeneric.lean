@@ -35,7 +35,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 
-/-! ## §1 THE FOUR KETS OF THE TWO BLOCKS, OFF THE PARSE, IN ONE SHAPE
+/-! ## §1 The four kets of the two blocks, off the parse, in one shape
 
 `LookupD1Run.wrapWL e b` is already the common writer: three fixed factors plus a one-wire
 `|b⟩_q[ctlW]`.  All four assertions of the two blocks are `Σ k < 2^d . α(k) * wrapWL e b`. -/
@@ -102,7 +102,7 @@ noncomputable def ctxK (c : Ctx) (jy : Nat) (g : ℕ → ℂ) (j : Nat) : Ctx :=
 
 theorem ctxK_cKL (jy : Nat) (g : ℕ → ℂ) (j : Nat) : cKL jy g j = ctxK ctxL jy g j := rfl
 
-/-! ## §3 THE WRITER, WIRE BY WIRE — the ctl bit factors out, GENERICALLY
+/-! ## §3 The writer, wire by wire — the ctl bit factors out, generically
 
 Nothing below mentions a numeral: `dim`, the six band expressions and the table all stay
 symbolic.  The ONLY thing that is read is the LAST tensor factor, `|b⟩_q[ctlW]`. -/
@@ -147,7 +147,7 @@ theorem basisOf_wrapWL_pos_congr (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 : S
           (basisOf de fuel c (Writer.ketE (SExpr.var "k") _) f)))
   simp only [basisOf, h]
 
-/-! ## §4 THE THREE STATE-LEVEL TRANSFERS -/
+/-! ## §4 The three state-level transfers -/
 
 /-- the `toVec` normal form of a `sumKet`, off `Meaning.toVec_sumBasis`. -/
 theorem toVec_sumKet_nf (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e : SExpr) (b : Bool) :
@@ -188,7 +188,7 @@ theorem toVec_sumKet_pos_congr (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e1 e2 :
 theorem wires_sumKet_congr (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 : SExpr) (b : Bool) :
     Ket.wires de fuel c (sumKet e1 b) = Ket.wires de fuel c (sumKet e2 b) := rfl
 
-/-! ## §5 THE REDUCTION — `lookup` IS `X(ctlW)` THEN `unaryQROMCoh`, AT EVERY POINT
+/-! ## §5 The reduction — `lookup` is `X(ctlW)` then `unaryQROMCoh`, at every point
 
 THE TWO HYPOTHESES ARE *EVALUATION* FACTS ABOUT THE POINT, NOT CIRCUIT FACTS:
   * `hctl` — the control wire the two `assumes` disagree on is the wire the `X` is applied to;
@@ -244,7 +244,7 @@ theorem lookup_row_of_coh_row
   rw [hrun, hwires, hout]
   exact hcc
 
-/-! ## §6 THE TWO HYPOTHESES, REDUCED TO THREE SCALARS OF THE CALLER'S `Ctx`
+/-! ## §6 The two hypotheses, reduced to three scalars of the caller's `Ctx`
 
 `lookup` calls `unaryQROMCoh(…, base := 0, tOff := 0, cb := ctlW + 1)` (`lkProgC_pin`).  Only
 `base` and `tOff` reach the SPEC side — `cb` appears in no assertion of either block — so the whole
@@ -315,7 +315,7 @@ theorem lookup_row_of_coh_row_of_offsets
         (by rw [ctxK_base, hb])])
     hcoh
 
-/-! ## §7 THE WHOLE HYPOTHESIS BUNDLE HAS A MODEL — AND THE REDUCTION REPROVES A KNOWN ROW
+/-! ## §7 The whole hypothesis bundle has a model — and the reduction reproves a known row
 
 **AN ANTI-VACUITY WITNESS MUST BE ABOUT THE WHOLE HYPOTHESIS.**  §7 exhibits a CONCRETE
 `(de, fuel, dim, w, c, C)` satisfying `0 < fuel`, `w < dim`, `ctlW ↦ w`, `tOff ↦ 0`, `base ↦ 0`
@@ -441,7 +441,7 @@ theorem lookup_row_at_d1_via_reduction : specTriple lkLookupReq lkDefs 64 ctxL 6
   exact lookup_row_of_coh_row_of_offsets lkDefs 64 6 4 ctxL lkupTail (by norm_num) (by norm_num)
     ctxL_ctlW ctxL_tOff ctxL_base lkCoh_row_at_ctxL_d1
 
-/-! ### §7b THE CONTROL THAT THE `X(ctlW)` PREFIX IS LOAD-BEARING
+/-! ### §7b The control that the `X(ctlW)` prefix is load-bearing
 
 A reduction that carried the `assumes` across a difference that did not exist would be worth
 nothing.  The two `assumes` states are DIFFERENT states, and `toVec_ctl_flip` is what relates
@@ -479,7 +479,7 @@ theorem ctl_flip_is_observable (g : ℕ → ℂ) (hg : g 0 ≠ 0) : cohInL 0 g �
 theorem ctl_flip_is_observable_witness : cohInL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   ctl_flip_is_observable _ one_ne_zero
 
-/-! ## §8 THE NEXT OBSTRUCTION, NAMED AND MEASURED — `unaryQROMCoh` ⟵ `unaryQROMSegCoh`
+/-! ## §8 The next obstruction, named and measured — `unaryQROMCoh` ⟵ `unaryQROMSegCoh`
 
 §5 turns `lookup` into `unaryQROMCoh` GENERICALLY.  `CohD2.lkCoh_row_at_d2_of_lkSeg_row` turns
 `unaryQROMCoh` into `unaryQROMSegCoh` — but only AT `ctx2`, `dim = 10`, and the reason it cannot be

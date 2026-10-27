@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq cost_unrol
 open FormalRV.Examples.Primer.Resource
   (pG djOracleHas djOracle_cost_at popCountBelow_app_eval_gen)
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env djG from "FormalRV/Examples/DJ/DJ.prog"
 prog_def djC from "FormalRV/Examples/DJ/DJ.prog"
@@ -65,7 +65,7 @@ theorem rdj_parse :
 
 theorem rdj_resource_is_not_empty : rdj.resource ≠ [] := by rw [rdj_parse]; simp
 
-/-! ## §2 THE PROGRAM'S PRICE
+/-! ## §2 The program's price
 
 THE FUEL IS `F + 9` AND EVERY UNIT IS SPENT: six right-nested statements put the last two at
 `F + 4`, the measure-and-correct cell at `F + 3`, its `measure`/`cif` at `F + 2`, and the `X` INSIDE
@@ -131,7 +131,7 @@ theorem dj_cost (F N A : Nat) (env : List (String × Nat)) :
   try and_intros
   all_goals (first | trivial | omega)
 
-/-! ## §3 THE COLUMN -/
+/-! ## §3 The column -/
 
 theorem dj_specCostOK (F : Nat) (c : Ctx) (N A : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ)) :

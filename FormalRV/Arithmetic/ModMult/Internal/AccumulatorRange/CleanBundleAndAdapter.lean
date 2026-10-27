@@ -25,7 +25,7 @@ satisfies `FormalRV.SQIRPort.MultiplyCircuitProperty`.
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 77 — Task 6: Clean workspace bundle for in-place wrapper. -/
+/-! ## Task 6: Clean workspace bundle for in-place wrapper. -/
 
 /-- **In-place modular multiplier candidate, target decoded.** -/
 theorem modmult_inplace_candidate_target_decode
@@ -336,7 +336,7 @@ theorem encode_to_mult_adapter_correct
           exact encodeDataZeroAnc_oob h_anc_pos
                 (by omega : bits + sqir_modmult_rev_anc bits ≤ bits + (q - bits))
 
-/-! ## Tick 78 — Adapter involution + reverse direction. -/
+/-! ## Adapter involution + reverse direction. -/
 
 /-- **General reverse-register-swap involution.**  Applying
 `reverse_register_swap n offsetA offsetB` twice yields identity, given
@@ -476,7 +476,7 @@ theorem modmult_MCP_gate_wellTyped
   · exact modmult_inplace_shifted_wellTyped bits N a ainv hbits hN_pos hN hN2
   · exact encode_to_mult_adapter_wellTyped bits hbits
 
-/-! ## Tick 78 — Task 7: MultiplyCircuitProperty bridge. -/
+/-! ## Task 7: MultiplyCircuitProperty bridge. -/
 
 /-- **HEADLINE: MCP-layout gate satisfies `MultiplyCircuitProperty`.** -/
 theorem modmult_MCP_gate_satisfies_MultiplyCircuitProperty

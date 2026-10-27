@@ -422,7 +422,7 @@ theorem mul_cellsProj_eq_of_clean_action {dim n EW RB CB : Nat} (hRB : RB + n �
     rw [h1, one_smul, hE _ hcl, hQ _ hcl]
   · rw [cellsInd_eq_zero_of_ne_one _ _ h1, zero_smul, Matrix.mul_zero, Matrix.mul_zero]
 
-/-! ## §5  THE RECORD MARGINAL -/
+/-! ## §5  The record marginal -/
 
 /-- **A MEASURING GADGET'S BASIS ROWS DETERMINE ITS RECORD MARGINAL ON ANY CLEAN INPUT.**
 
@@ -513,7 +513,7 @@ theorem record_marginal_of_basis_rows {dim n EW RB CB : Nat}
     _ = Matrix.trace (Q * (Z * ρ * Zᴴ)) := by simp only [Matrix.mul_assoc]
     _ = Matrix.trace (Q * ρ) := by rw [hclean']
 
-/-! ## §6  THE CLEANUP COMPANION -/
+/-! ## §6  The cleanup companion -/
 
 /-- **THE ROW'S `ensures` ON `EW` TRANSPORTS TO ANY CLEAN INPUT.**  If on every prepared input
 the gadget leaves `EW` at `|0⟩`, it does so on every positive input with clean `RB`/`CB` bands. -/

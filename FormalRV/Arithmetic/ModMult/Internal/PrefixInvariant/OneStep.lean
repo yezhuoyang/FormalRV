@@ -23,7 +23,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 74 — Deliverable F: Prefix invariant starter. -/
+/-! ## Deliverable F: Prefix invariant starter. -/
 
 /-- **Prefix invariant — base case (`k = 0`).**
 
@@ -38,7 +38,7 @@ theorem modmult_prefix_target_decode_zero
   rw [Gate.applyNat_I]
   exact mult_input_target_decode bits m 0 (Nat.two_pow_pos bits)
 
-/-! ## Tick 75 — Deliverable A: All control bits preserved by one step. -/
+/-! ## Deliverable A: All control bits preserved by one step. -/
 
 /-- **Function-level commute of step gate with install.**
 
@@ -143,7 +143,7 @@ theorem modmult_step_preserves_all_control_bits
           ((a * 2^j) % N) bits _]
     exact install_mult_bits_skip_j_at_mult_k_eq bits m j bits k _ hk h_kj
 
-/-! ## Tick 75 — Converse target/read-value extraction (utility). -/
+/-! ## Converse target/read-value extraction (utility). -/
 
 /-- **Converse to `cuccaro_target_val_eq_sum_when_bits_match`.**
 
@@ -237,7 +237,7 @@ theorem cuccaro_read_val_eq_implies_bits_match
         have h_eq : S = cuccaro_read_val n q_start f := by omega
         rw [h_eq]
 
-/-! ## Tick 75 — Deliverable B: One-step state-normal theorem. -/
+/-! ## Deliverable B: One-step state-normal theorem. -/
 
 /-- **Deliverable B — One-step state-normal theorem.**
 
@@ -278,7 +278,7 @@ theorem modmult_step_state_normal
     exact modmult_step_preserves_all_control_bits bits N a m acc j k
       hbits hN_pos hN hN2 hacc hj hk
 
-/-! ## Tick 75 — Deliverable E: Accumulator-spec equals modular product. -/
+/-! ## Deliverable E: Accumulator-spec equals modular product. -/
 
 /-- **Strong recurrence form.** -/
 theorem modmult_acc_spec_eq_mul_mod_pow

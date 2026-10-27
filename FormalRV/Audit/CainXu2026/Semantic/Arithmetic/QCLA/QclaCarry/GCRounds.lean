@@ -28,7 +28,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ## §8 ONE G LEVEL, LOWERED
+/-! ## §8 One G level, lowered
 
 `qclaGLevel` has the same two-branch shape as `qclaPLevel` and the same `F + 4`, but **its loop
 starts at `r = 0`, not `r = 1`** — so cell `k` is trip `r = k` and none of §4's `+1` shifts apply.
@@ -91,7 +91,7 @@ theorem qclaGLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
   rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
   rfl
 
-/-! ## §9 WHAT ONE G LEVEL COMPUTES
+/-! ## §9 What one G level computes
 
 ⭐ §9's `up` arm is `gSpan_G_step` VERBATIM — the merge, the operand order and the widths all come
 from `CarryTreeBasis`, and everything here is about WHICH WIRE holds what. -/
@@ -230,7 +230,7 @@ so the merged wire is `true` exactly when `p₁` is set: at `p = 2` the carry tr
 position 1, at `p = 0` it dies there.  A level that dropped the `&&`, or read the wrong `qb`
 wire, would give the same answer to both. -/
 
-/-! ## §10 THE G ROUNDS, LOWERED
+/-! ## §10 The G rounds, lowered
 
 `qclaGRounds` is `for 1 ≤ s < lg + 1`, so it runs `lg` levels and its cell at index `k` is level
 `s = k + 1` — same indexing convention as §6. -/
@@ -267,7 +267,7 @@ theorem qclaGRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
         qclaGLevel_lower_up dim n qb st qz qx t F _ venv]
       rfl
 
-/-! ## §11 WHAT THE G ROUNDS COMPUTE
+/-! ## §11 What the G rounds compute
 
 ⭐⭐ **THE INVARIANT IS SIMPLER THAN THE MEASUREMENT SUGGESTED.**  `qcla_levels.py` reports the
 state after level `s` as `Z[j] = gSpan p g (j − 2^e) (2^e)` with `e = min(ν j, s)` — indexed by the
@@ -318,7 +318,7 @@ switches it:
 This is the FULL round induction, not one level: the answer at `qz + 4` is produced by level 2
 reading what level 1 left at `qz + 2`, and by the P tree's block at `qx + 1`. -/
 
-/-! ## §12 ONE C LEVEL, LOWERED
+/-! ## §12 One C level, lowered
 
 THE THIRD SET OF INDEX CONVENTIONS IN ONE GADGET.  `qclaCLevel`'s `if` tests `s = 0` (not
 `s − 1 = 0` as the P and G levels do), its loop starts at `r = 1`, and its trip count is
@@ -384,7 +384,7 @@ theorem qclaCLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
   rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
   rfl
 
-/-! ## §13 WHAT ONE C LEVEL COMPUTES — both arms are `gSpan_C_step`
+/-! ## §13 What one C level computes — both arms are `gSpan_C_step`
 
 A C level merges a FINISHED PREFIX `[0, 2^(s+1) r)` with the block `[2^(s+1) r, 2^s(2r+1))` its
 target already holds.  That is §3's third step, and both arms cite it unchanged. -/
@@ -497,7 +497,7 @@ THE ANSWER IS THAT NOTHING ABOVE LEVEL `e` TOUCHES IT.  G level `t` writes only 
 `2^(t+1)`, and an odd multiple of `2^e` is not one of those once `t ≥ e`.  So the value is still
 what §11 established at `m = e`, and this section is that argument. -/
 
-/-! ## §15 THE C ROUNDS, LOWERED — the FIRST DESCENDING loop in this file
+/-! ## §15 The C rounds, lowered — the first descending loop in this file
 
 `qclaCRounds` is `for lg > s ≥ 0`, which elaborates through `unrollDown`, NOT `unrollAsc`.  The
 tree it builds is `downGate`, whose recursion changes the **SEED** rather than the tail
@@ -559,7 +559,7 @@ theorem applyNat_cRun_succ (n qb st qz qx : Nat) (f : BasisFn) (s d : Nat) :
   show Gate.applyNat (cLevelGate n qb st qz qx (0 + s)) _ = _
   rw [Nat.zero_add, hfam]
 
-/-! ## §16 WHAT THE C ROUNDS COMPUTE
+/-! ## §16 What the C rounds compute
 
 THE INVARIANT: after the levels `s+d−1 … s` have run, EVERY MULTIPLE OF `2^s` holds `cPG`.
 

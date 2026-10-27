@@ -56,7 +56,7 @@ theorem rate_match_gives_14 : 5 * 27 = 135 ∧ 2 * (135 / 10 / 2 + 1) = factorie
   refine ⟨rfl, ?_⟩
   decide
 
-/-! ## §2. THE QUBIT UNDER-COUNT. -/
+/-! ## §2. The qubit under-count. -/
 
 /-- Physical qubits of a board of `patches` logical tiles at distance `d`. -/
 def physOf (patches d : Nat) : Nat := patches * (2 * (d + 1) * (d + 1))
@@ -90,7 +90,7 @@ theorem previous_figure_omitted_the_bank :
   refine ⟨by decide, ?_⟩
   rw [bank_is_2548]; decide
 
-/-! ## §3. THE FACTORY'S OWN SYNDROME. -/
+/-! ## §3. The factory's own syndrome. -/
 
 /-- **THE FACTORY BANK EMITS SYNDROME TOO.**  Its tiles are logical patches under lattice surgery,
 extracted every round like any other.  Counting them raises the RSA-2048 load from `7 454 720` to
@@ -113,7 +113,7 @@ theorem bank_raises_load_by_a_quarter :
   rw [SyndromeLoad.load_at_27 10240, bank_is_2548, SyndromeLoad.load_at_27 12788]
   exact ⟨by decide, by decide⟩
 
-/-! ## §4. WHAT IS THE PAPER'S AND WHAT IS OURS. -/
+/-! ## §4. What is the paper's and what is ours. -/
 
 /-- **THE PAPER'S NUMBERS**: footprint, depth-period and factory count all come from
 `estimate_costs.py`.  Nothing in §1 is invented. -/
@@ -136,7 +136,7 @@ theorem factory_syndrome_is_our_addition :
     SyndromeLoad.loadOf bankTiles (rotatedSurface 27) = 1854944 := by
   rw [bank_is_2548, SyndromeLoad.load_at_27 2548]
 
-/-! ## §5. THE FACTORY AS A SYSTEM PARAMETER — a black box that is CHARGED.
+/-! ## §5. The factory as a system parameter — a black box that is charged.
 
 The factory's internals — cultivation, 15-to-1 distillation, the level-1 bank, its own Clifford
 feedback — are NOT modelled here and do not need to be.  What a system-level audit needs is what the
@@ -183,7 +183,7 @@ theorem bank_syndrome_matches_geometry :
   rw [show ge2021Bank.bank = 2548 from by decide, SyndromeLoad.load_at_27 2548]
   decide
 
-/-! ### FEASIBILITY WITH THE BANK CHARGED. -/
+/-! ### Feasibility with the bank charged. -/
 
 /-- **THE CORRECTED ADMISSION TEST.**  Every conjunct of `Feasible`, plus the bank: its tiles are
 on the board, its syndrome is on the link and in the decoder.
@@ -208,7 +208,7 @@ theorem phys_with_bank_2048 : physWithBank 10240 ge2021Bank 27 = 20051584 := by
   rw [physWithBank, show ge2021Bank.bank = 2548 from by decide]
   decide
 
-/-! ### THE FACTORY PARAMETERS BITE.
+/-! ### The factory parameters bite.
 
 Each field flips the verdict, so none is decoration. -/
 
@@ -284,7 +284,7 @@ theorem old_test_is_strictly_weaker :
   · rw [ShorFeasible.tinyShorB_board, show hugeBank.bank = 16000 from by decide]
     decide
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean old_test_is_strictly_weaker
 #verify_clean bank_syndrome_matches_geometry

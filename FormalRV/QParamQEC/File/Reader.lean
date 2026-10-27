@@ -207,7 +207,7 @@ def mergedTy (tys : List CodeType) (nm : String) : Except String (String × Nat 
   | some t => .ok (t.tyName, t.n, t.k)
   | none => .error s!"merge binds code type `{nm.trim}`, which the `codes:` section does not declare"
 
-/-! ## §11. THE READER'S STATE.
+/-! ## §11. The reader's state.
 
 `live`, `merges` and `binders` flow DOWN into a nested block and are RESTORED on the way out.
 `lastExt` flows THROUGH.  `obs`, `cExt`, `aExt` and `tabs` accumulate globally. -/
@@ -267,7 +267,7 @@ def nextInd : Lines → Nat
   | (_, j, _) :: _ => j
   | [] => 0
 
-/-! ## §12. THE LEAF STATEMENTS.
+/-! ## §12. The leaf statements.
 
 **DISPATCH ORDER IS THE HAZARD.**  A gadget call matches "anything ending in `)`", and
 `extract … -> c[lo,hi)`, `decode … c[lo,hi)`, `magic … -> anc[lo,hi)` and `ppmrotQEC(…) …` ALL end
@@ -684,7 +684,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
     | _ => .error s!"line {ln}: expected `name(args)` in `{l}`"
   else .error s!"line {ln}: unknown statement `{l}`"
 
-/-! ## §13. THE BLOCK READER — ONE FUNCTION, AN ACCUMULATOR, AND THE REMAINDER COMES BACK.
+/-! ## §13. The block reader — one function, an accumulator, and the remainder comes back.
 
 **THE UNCONSUMED REMAINDER IS RETURNED.**  At PPM a reader that returned `[]` TRUNCATED its own
 block: every line after a gadget call vanished, all fourteen artifacts silently lost lines

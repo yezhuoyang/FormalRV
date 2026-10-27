@@ -40,7 +40,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Audit.Gidney2025.PPRelease (actFold pure_loop)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §2b.  `actFold` IS THE ACTION FOLD `LookupTableLoop` IS STATED OVER. -/
+/-! ## §2b.  `actFold` is the action fold `LookupTableLoop` is stated over. -/
 
 theorem actFold_eq_foldl (act : Nat → BasisFn → BasisFn) :
     ∀ (m : Nat) (f : BasisFn), actFold act m f = (List.range m).foldl (fun g i => act i g) f := by
@@ -53,7 +53,7 @@ theorem actFold_eq_foldl (act : Nat → BasisFn → BasisFn) :
       rw [ih f, List.range_succ, List.foldl_append]
       rfl
 
-/-! ## §3.  THE CIRCUIT, AND WHAT IT DOES TO A BASIS STATE. -/
+/-! ## §3.  The circuit, and what it does to a basis state. -/
 
 /-- one inner trip `(S, j)`, as a command: the compile-time guard has already fired. -/
 noncomputable def tblInnerCom (dim : Nat) (tanf : Nat → Nat)

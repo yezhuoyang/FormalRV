@@ -58,7 +58,7 @@ open FormalRV.QEC.Semantics.BS
 open FormalRV.QEC.Semantics.Compile
 open FormalRV.QEC.Semantics.LPSuite
 
-/-! ## §1. A VERIFIED SCHEDULE. -/
+/-! ## §1. A verified schedule. -/
 
 /-- **A SCHEDULE OF VERIFIED LAYERS.**  Every layer is realised by the same gadget, and the two
 gadget-level facts are carried once rather than per layer. -/
@@ -94,7 +94,7 @@ theorem Schedule.all_decode (S : Schedule g) :
           • bigProj (R.rows.map (rowMat g.mergedN)) out :=
   fun L _ R hR out hout => Layer.all_decode L S.hiso S.hwid R hR out hout
 
-/-! ## §2. THE LICENCE.
+/-! ## §2. The licence.
 
 `BatchSurgery` gives the two cost identities; `columns_cannot_tell_real_from_fake` says the columns
 alone do not justify preferring the first.  A verified layer does. -/
@@ -139,7 +139,7 @@ theorem schedule_merge_count (S : Schedule g) (w : Nat)
     S.bits = S.merges * w :=
   sum_widths w S.layers huniform
 
-/-! ## §3. THE `lp15` INSTANCE — CAIN–XU'S ARCHITECTURE, SMALL CODE, VERIFIED. -/
+/-! ## §3. The `lp15` instance — Cain–xu's architecture, small code, verified. -/
 
 /-- One merge of the verified `t = 2` gadget. -/
 def lp15Schedule : Schedule lpBatch2 where
@@ -162,7 +162,7 @@ theorem lp15Schedule_correct :
 /-- The qubit footprint: `15` data plus `2` ancilla. -/
 theorem lp15Schedule_qubits : lp15Schedule.qubits = 17 := rfl
 
-/-! ## §4. THE VANILLA-SHOR WORKLOAD.
+/-! ## §4. The vanilla-Shor workload.
 
 The measurement count enters as a parameter because the compiled program is `noncomputable`.  These
 are the cost columns Cain–Xu quote, with `t = 2` supplied by a verified gadget instead of assumed. -/
@@ -200,7 +200,7 @@ theorem parallel_halves_the_cycles (j d : Nat) :
   unfold cyclesFor
   rw [mergesFor_one]
 
-/-! ## §5. WHAT THIS IS AND IS NOT.
+/-! ## §5. What this is and is not.
 
 Stated as theorems so the boundary cannot be lost. -/
 
@@ -218,7 +218,7 @@ honest figure and not an asymptotic claim. -/
 theorem width_is_two_not_three : lp15Layer.width = 2 ∧ lp15Layer.width ≠ 3 := by
   refine ⟨rfl, by decide⟩
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean Schedule.all_decode
 #verify_clean verified_layer_licenses_batching

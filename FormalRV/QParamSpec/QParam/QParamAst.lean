@@ -33,7 +33,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.QParamSpec
 
-/-! ## §0 CARRIERS -/
+/-! ## §0 Carriers -/
 
 /-- A computational-basis assignment.  Wires and record slots share ONE index space, which is the
     repo's own convention (`records-are-zero-based-and-private-per-gadget`). -/
@@ -94,7 +94,7 @@ noncomputable def Band.wires (de : DefEnv) (fuel : Nat) (c : Ctx) : Band → Lis
       (List.range (toN (SExpr.evalF de fuel c count))).map (fun k : Nat ↦
         origin + toN (SExpr.evalF de fuel (c.withVar index (k : ℂ)) position))
 
-/-! ## §2 WRITERS — `GRAMMAR.md` §6.  `⊗` LIVES HERE AND NOWHERE ELSE. -/
+/-! ## §2 Writers — `GRAMMAR.md` §6.  `⊗` lives here and nowhere else. -/
 
 inductive Writer where
   /-- `|e⟩_band` — the LSB-first binary expansion of `e` across the band's wires -/
@@ -237,7 +237,7 @@ structure Assertion where
   creg : List (Band × SExpr) := []
   deriving Repr, Inhabited, Lean.ToExpr
 
-/-! ## §4 THE SURFACE — `GRAMMAR.md` §7, EXACTLY FIVE LINES -/
+/-! ## §4 The surface — `GRAMMAR.md` §7, exactly five lines -/
 
 /-- The ten `resource` keys.  ONE KEY, ONE METRIC (§7): `depth:` is total-operation ASAP depth,
     `toffdepth:` is Toffoli-layer depth, `width:` is max layer width, `qubits:` is a COUNT of
@@ -286,7 +286,7 @@ structure SpecBlock where
   given    : Option (Band × SExpr) := none
   deriving Inhabited, Lean.ToExpr
 
-/-! ## §5 THE ONE INTERPRETER FOR A SPEC BLOCK
+/-! ## §5 The one interpreter for a spec block
 
 There is exactly one function from `SpecBlock` to `Prop`, and it is this one.  Every column of
 `GadgetSpec` must be a projection of it, never a Lean restatement — that is the law this whole

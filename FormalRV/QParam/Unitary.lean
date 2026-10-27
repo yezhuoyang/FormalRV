@@ -103,7 +103,7 @@ theorem comUnitary_useq_inv {dim : Nat} {a b : BaseCom dim} {u : BaseUCom dim}
       rw [ha, hb] at h'
       exact ⟨ua, ub, rfl, rfl, (Option.some.inj h').symm⟩
 
-/-! ### §1.2 …AND THE MERGE WITH THE OTHER EXTRACTOR
+/-! ### §1.2 …and the merge with the other extractor
 
 The tree already had a SECOND `BaseCom → BaseUCom` map, `flattenU`, total and guarded by a separate
 `measFreeB`. Two extractors with no theorem between them is exactly the shape the norm exists to
@@ -516,7 +516,7 @@ theorem circUnitary?_isSome_of_unitaryFrag {dim : Nat} (c : Circ) (env : VarEnv)
   rw [circUnitary?_eq, hC, Option.bind_some]
   exact comUnitary_of_measFreeB C (measFreeB_toBaseCom aenv _ hf env off C hC)
 
-/-! ### §4.1 ELABORATION PRESERVES THE FRAGMENT — so the check is on the SOURCE
+/-! ### §4.1 Elaboration preserves the fragment — so the check is on the source
 
 Without §4.1 the theorem above asks a caller to inspect `elabAt genv aenv fuel env c`, which at an
 abstract trip count is a fold that does not compute. That is not a check anyone can perform, and an
@@ -847,7 +847,7 @@ theorem circCost?_eq_cost? (c : Circ) (env : VarEnv) (genv : GadgetEnv) (aenv : 
   obtain ⟨ce, hce, rfl⟩ := h
   exact circCostSym?_sound c env genv aenv fuel ce hce env aenv
 
-/-! ## §6. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROLS
+/-! ## §6. Non-vacuity and the attributable negative controls
 
 Every hypothesis above could in principle be unsatisfiable. §6 exhibits them met at ABSTRACT
 parameters, and exhibits configurations where each claim is FALSE. -/
@@ -956,7 +956,7 @@ theorem circCostSym?_call_eq_none (n : String) (args : List GExpr) (env : VarEnv
     (genv : GadgetEnv) (aenv : ArrEnv) :
     circCostSym? (Circ.call n args MapExpr.idM) env genv aenv 0 = none := rfl
 
-/-! ## §7. WHAT IS AND IS NOT CLOSED
+/-! ## §7. What is and is not closed
 
 * **CLOSED.** `Ex1_ParallelH`'s defect **D6** ("the shipped lowering has no unitary-fragment
   target", so every unitary gadget's Layer 2 is forced through density matrices and a bespoke

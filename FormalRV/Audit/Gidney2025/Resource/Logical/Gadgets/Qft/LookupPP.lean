@@ -29,8 +29,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §19 **`lookupPP` — THE COST MODEL IS MEASURED AND EXACT.  THE BLOCKER IS THE ARRAY
-CHANNEL, AND IT WOULD MAKE THE COLUMN *HOLLOW*, NOT FALSE.**
+/-! ## §19 `lookupPP` — the cost model is measured and exact.  the blocker is the array
+channel, and it would make the column *hollow*, not false.
 
 **DATED 2026-08-25.  RE-MEASURE BEFORE QUOTING.**
 
@@ -162,8 +162,8 @@ theorem lookupPP_cxTable_is_the_only_table_term :
   ⟨rfl, rfl, by decide, by decide⟩
 
 
-/-! ## §20 **`lookupPP` — THE FOURTEENTH COLUMN, AND THE FIRST WITH A REAL TABLE ON BOTH
-CHANNELS.  §19's BLOCKER IS DISSOLVED WITHOUT TOUCHING `ctxOf`.**
+/-! ## §20 `lookupPP` — the fourteenth column, and the first with a real table on both
+channels.  §19's blocker is dissolved without touching `ctxOf`.
 
 **2026-08-25.**  §19 above measured this gadget's cost model exactly and named the obstacle:
 `Binding.ctxOf` builds `arrs := []`, so a column proved at a plain `ctxOf` context reads
@@ -225,7 +225,7 @@ theorem ppGeomRev : ∀ n : Nat, ∑ j ∈ Finset.range n, (2 ^ j - 1) = 2 ^ n -
       rw [Finset.sum_range_succ, ih]
       omega
 
-/-! ### §20b THE COST WITNESSES -/
+/-! ### §20b The cost witnesses -/
 
 def ppCost (k : Nat) : Cost :=
   { t := 7 * (2 ^ k - k - 1), toff := 2 ^ k - k - 1, cliff := k + 1 }
@@ -241,7 +241,7 @@ def lookupPPCost (a W tOff : Nat) (tb : Nat → Nat) : Cost :=
   , cliff := 5 * (2 ^ a - a - 1) + 2 * a + 2 + cxTableN a W tOff tb
   , meas := 2 ^ a - a - 1 }
 
-/-! ### §20c THE REUSABLE `for`-OVER-A-BODY RULE -/
+/-! ### §20c The reusable `for`-over-A-body rule -/
 
 theorem cost_forRange_body_sum {aenv : ArrEnv} (lenv : VarEnv) (f : Nat) (env : VarEnv)
     (v : String) (lo hi : GExpr) (cell : Circ) (x : Nat → Cost) (nv : Nat)
@@ -258,7 +258,7 @@ theorem cost_forRange_body_sum {aenv : ArrEnv} (lenv : VarEnv) (f : Nat) (env : 
   rw [FormalRV.QParam.elab_forRange gGadgets aenv f env v lo hi cell, hn]
   exact cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell
 
-/-! ### §20d THE LEAF PRICES AT THE ELABORATE -/
+/-! ### §20d The leaf prices at the elaborate -/
 
 theorem cost_elab_X {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (q : GExpr) :
     (elabAt gGadgets aenv (f + 1) env (Circ.X q)).costN? 0 lenv aenv = some { cliff := 1 } := rfl
@@ -282,7 +282,7 @@ theorem cost_elab_release_cell {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat)
               (Circ.seq (Circ.ctrl e5 (Circ.Rz e6 (.lit 0))) (Circ.X e7)))))).costN? 0 lenv aenv
       = some { cliff := 5, meas := 1 } := rfl
 
-/-! ### §20e `powerProduct` — THE AND-TREE, AT ABSTRACT WIDTH -/
+/-! ### §20e `powerProduct` — the and-tree, at abstract width -/
 
 theorem gPowerProduct_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "powerProduct" = some d
@@ -386,7 +386,7 @@ theorem gPowerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     Finset.sum_const, Finset.card_range, smul_eq_mul, ← Finset.sum_mul, hsum]
   refine ⟨by omega, by omega, by omega, by simp, by simp⟩
 
-/-! ### §20f `powerProductRelease` — THE MEASUREMENT-BASED UNCOMPUTE, AT ABSTRACT WIDTH
+/-! ### §20f `powerProductRelease` — the measurement-based uncompute, at abstract width
 
 The body is written ONCE, as a function of its four argument expressions, so the parse pin
 (`_defines`, at the parameter VARIABLES) and the substitution lemma (at LITERALS) are the same
@@ -545,7 +545,7 @@ theorem gPowerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f :
   have h1 : kv < 2 ^ kv := pp_lt_two_pow kv
   refine ⟨by simp, by simp, by omega, by simp, by omega⟩
 
-/-! ### §20g `lookupPP` — THE CIRCUIT HALF, WITH THE TABLE ON THE `ArrEnv` CHANNEL -/
+/-! ### §20g `lookupPP` — the circuit half, with the table on the `ArrEnv` channel -/
 
 /-- the parsed body of `lookupPP`, written once as a function of its eight arguments. -/
 def lookupPPBody (A W AB PB PosB PosS TOff CB : GExpr) : Circ :=
@@ -659,7 +659,7 @@ theorem gLookupPP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     Cost.mk.injEq]
   refine ⟨by omega, by omega, by omega, trivial, by omega⟩
 
-/-! ### §20h THE SPEC HALF — AND THE CONTEXT THAT CARRIES THE TABLE
+/-! ### §20h The spec half — and the context that carries the table
 
 §19 named the blocker: `Binding.ctxOf` builds `arrs := []`, so a column proved at a plain
 `ctxOf` context reads `Tanf[·] = 0` and asserts a SMALLER number.  This context is `ctxOf` PLUS the
@@ -845,7 +845,7 @@ theorem cliffLk_evalF (dim a W tOff : Nat) (tb : Nat → Nat) :
       hpp hcx]
   rw [lookupPPCost]
 
-/-! ### §20i **THE FOURTEENTH COLUMN, WELDED** -/
+/-! ### §20i The fourteenth column, welded -/
 
 theorem gLookupPP_resource_is_the_parse :
     gLkReq.resource =

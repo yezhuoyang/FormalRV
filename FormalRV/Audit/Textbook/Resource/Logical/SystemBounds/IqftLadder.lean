@@ -401,7 +401,7 @@ theorem iqftGadgetExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExpr_eval
 
-/-! ## §4c. WHAT `pevalAt` ACTUALLY LEAVES WHERE THE `swapW` CALL WAS
+/-! ## §4c. What `pevalAt` actually leaves where the `swapW` call was
 
 `iqftGadgetExpr` writes the bit-reversal tail's body as the single literal `{ cliff := 3 }`.  That
 is the tail's VALUE, not its SYNTAX: `Circ.costSymN` refuses a `.call` outright
@@ -509,7 +509,7 @@ theorem iqftFold_agrees_with_probe_shape_at_four :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftFold_agrees_with_probe_shape_at_four
 
-/-! ### COMPUTED, NOT VERIFIED
+/-! ### Computed, not verified
 
 The two `#guard`s the task register names, plus three cross-checks.  A `#guard` is a build-time
 evaluation, NOT a kernel-checked theorem — the verified statements are `iqft_ladder` (§3),

@@ -586,7 +586,7 @@ theorem toBaseCom_ctrl_arm {dim : Nat} (aenv' : ArrEnv) (q : GExpr) (b : Circ)
     | rfl
     | exact absurd rfl (hnotRz _ _)
 
-/-! ### §3.4 WHY THE `control` ARM IS SAFE
+/-! ### §3.4 Why the `control` arm is safe
 
 Two theorems above say why lowering `.ctrl` through `control` loses nothing:
 
@@ -745,7 +745,7 @@ theorem modExpStage_trips_share_a_wire (M : Circ) (off w : Nat)
       (elabAt genv aenv f (("j", k') :: env) M)).map (fun x => off + x)
     exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨w, hw k', rfl⟩)
 
-/-! ### §4.4 SPACE — **IS THE EXPONENT REGISTER RECYCLED?**  The GE2021 question, in miniature -/
+/-! ### §4.4 Space — is the exponent register recycled?  The ge2021 question, in miniature -/
 
 /-- `Circ.wires` of the empty circuit, named so a membership hypothesis can be discharged. -/
 theorem wires_skip (env' : VarEnv) (aenv' : ArrEnv) : Circ.wires env' aenv' Circ.skip = [] := rfl

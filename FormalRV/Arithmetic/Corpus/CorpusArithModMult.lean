@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.CorpusArithCuccaro
 open FormalRV.Arithmetic
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env mmGadgets from "FormalRV/Arithmetic/ModMult/modmult.prog"
 qparmspec_defs mmDefs from "FormalRV/Arithmetic/ModMult/modmult.prog"
@@ -237,7 +237,7 @@ theorem mmConstGate_lower (dim bits N a : Nat) (env venv : List (String × Nat))
       rw [Nat.zero_add]
       exact mmStep_lower dim bits N a k _ venv) bits
 
-/-! ## §6 `mmInPlace` — ✅ **THE LOWERING IS PROVED.  THE FUEL WALL IS GONE.**
+/-! ## §6 `mmInPlace` — ✅ the lowering is proved.  the fuel wall is gone.
 
 THE MATHEMATICS IS THE POINT OF THE FILE: multiply-accumulate by `a`, swap accumulator and
 multiplier, then multiply-accumulate by `(N - ainv) % N` — which UNDOES the multiplier register
@@ -287,7 +287,7 @@ theorem mmInPlaceG_middle_is_not_trivial :
     (fun i j hi hj => by show 2*i + 3 ≠ 2*1 + 3 + j; omega) 1 (le_refl _) 0 (by omega)).1
   simpa using h
 
-/-! ### §6a THE TWO FUEL LIFTS -/
+/-! ### §6a The two fuel lifts -/
 
 /-- **THE LEAF ROUTE.**  `groundAfter` cannot certify this (it is substitution-blind and the cell's
     wire indices arrive BY substitution), so groundness is proved directly: §6's
@@ -327,7 +327,7 @@ theorem mmConstGate_lower_ge (dim bits N a F : Nat) (hF : 22 ≤ F)
   rw [FormalRV.QParam.elab_ge_of_groundAfter mmGadgets [] 22 env _ rfl hF]
   exact mmConstGate_lower dim bits N a env venv
 
-/-! ### §6b THE ROW THAT WAS OWED
+/-! ### §6b The row that was owed
 
 Outer 25 ⇒ call 1 + outer seq 1 ⇒ s₁ at 23; inner seq 1 ⇒ s₂, s₃ at 22.  So the two
 `mmConstGate` calls land at 23 and 22 — the DIFFERENT depths that were the whole obstruction — and
@@ -361,7 +361,7 @@ theorem mmInPlace_lower (dim bits N a ainv : Nat) (env venv : List (String × Na
       (mmSwapAccMult_lower_ge dim bits 22 (by omega) env venv)
       (mmConstGate_lower dim bits N ((N - ainv) % N) env venv))
 
-/-! ## §6c **WHAT `mmInPlace_lower` DOES *NOT* SAY — THE CHAIN IS NOT PINNED TO `Arithmetic/`**
+/-! ## §6c What `mmInPlace_lower` does *not* say — the chain is not pinned to `Arithmetic/`
 
 Found while trying to make the ledger count this row, and it is the reason it still does not.
 

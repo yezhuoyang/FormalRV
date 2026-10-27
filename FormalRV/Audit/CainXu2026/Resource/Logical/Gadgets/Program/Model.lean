@@ -28,7 +28,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ## §20 **THE WHOLE-PROGRAM COLUMN `cainxu2026` — WHAT IT IS BLOCKED ON, MEASURED**
+/-! ## §20 The whole-program column `cainxu2026` — what it is blocked on, measured
 
 THE SUBJECT IS NOT A `Circ.call`.  `cainxu2026` is a `program` block, so it is **ABSENT from
 `cxGadgets`** (`scripts/probes/ProbeCxProgramReach.lean`: 61 gadgets, and the program is not one of them).
@@ -135,7 +135,7 @@ theorem cainxu2026_program_at_thirty_peels_refuses :
       (elabAt cxGadgets [] 30 cxProgEnv cxProgC) = none := rfl
 
 
-/-! ## §21 **THE WHOLE-PROGRAM COLUMN — §20's HAND COMPUTATION BECOMES A THEOREM**
+/-! ## §21 The whole-program column — §20's hand computation becomes a theorem
 
 WHAT §20 LEFT OPEN, PRECISELY.  §20a already proves the CIRCUIT half by `rfl`
 (`cainxu2026_program_prices_at_forty_peels`).  What it did **not** have was the SPEC half: the
@@ -173,7 +173,7 @@ first `SExpr.min`), `evalF_pow_two_at` (`2^halfLo(w)` — an exponent that is a 
 about `SExpr.evalF` and belong in `QParamEval.lean`, not in an audit file; they are here only
 because this agent owns one file.  Promoting them is owed and is recorded in the report. -/
 
-/-! ### §21a THE FOUR GENERIC BRIDGES -/
+/-! ### §21a The four generic bridges -/
 
 /-- `2^A` where the exponent is an ARBITRARY sub-expression.  §4's `evalF_pow_two_var` is the
     `.var` instance; `czUnlookup` writes `2^halfLo(w)`, a `define` CALL in the exponent. -/
@@ -289,7 +289,7 @@ theorem evalF_app9_unfold (nm p q r s t u v w x : String) (bd : SExpr)
                         :: (x, SExpr.evalF cxDefs F c J) :: c.vars } bd := by
   rw [evalF_app_any cxDefs F c nm nm [A, B, C, D, E, G, H, I, J] _ hlk]; rfl
 
-/-! ### §21b THE ℕ MODEL — one `def` per `define`, in the ASSOCIATION THE PARSE HAS
+/-! ### §21b The ℕ model — one `def` per `define`, in the association the parse has
 
 These are not a second semantics: each is the ℕ value a §21c lemma PROVES the parsed `SExpr`
 reads to.  They are written left-associated exactly as the parser builds the tree, so the
@@ -377,7 +377,7 @@ def cliffIdealReadN (we na m : Nat) : Nat := we + 2 * ∑ i ∈ Finset.range we,
     Without it `2^k − k − 1` in ℕ and in ℂ are different functions. -/
 theorem toffPP_guard (k : Nat) : k + 1 ≤ 2 ^ k := Nat.lt_two_pow_self
 
-/-! ### §21c THE `*_lookup` PINS — `rfl` AGAINST `cxDefs`
+/-! ### §21c The `*_lookup` pins — `rfl` against `cxDefs`
 
 One per `define` this section depends on.  `a-pin-on-a-call-cannot-witness-its-callee`: an
 `.app`-HEAD pin would survive a `.prog` edit that changed the body. -/

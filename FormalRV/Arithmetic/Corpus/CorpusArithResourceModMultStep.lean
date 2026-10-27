@@ -55,7 +55,7 @@ open FormalRV.QParamSpec.CorpusArithResourceCuccaroChain
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 
-/-! ## §1 `ccCtrlModAddConst` AT AN ARBITRARY CONSTANT **EXPRESSION**
+/-! ## §1 `ccCtrlModAddConst` at an arbitrary constant expression
 
 THE GUARD IS THE WHOLE DIFFICULTY.  `ccCtrlModAddConst`'s body is `if not cst = 0`, and the
 literal-argument row discharged that by `rfl` — at `GExpr.lit (CC+1)` the elaborator's `GPred.eval`
@@ -127,7 +127,7 @@ theorem ccCtrlModAddConst_cost_G (F B BA NN FL : Nat) (cstE ctlE : GExpr) (env :
   and_intros <;> first | trivial | omega
 
 
-/-! ## §2 THE FILE, AS A PARSE -/
+/-! ## §2 The file, as a parse -/
 
 prog_env mmG from "FormalRV/Arithmetic/ModMult/modmult.prog"
 qparmspec_defs mmD from "FormalRV/Arithmetic/ModMult/modmult.prog"
@@ -335,7 +335,7 @@ theorem the_measured_mmStep_clifford :
 
 
 
-/-! ## §4 `mmConstGate` — THE Σ OVER WINDOWS, AND THE `nz` GUARD AS A VALUE
+/-! ## §4 `mmConstGate` — the Σ over windows, and the `nz` guard as a value
 
 `for 0 ≤ j < bits: mmStep(bits, N, a, j)`.  The cell's cost VARIES with `j` (through the window
 constant `(a·2^j) % N`), so this is `CostCallLoop.cost_call_forRange_sum_env` — the same shape
@@ -477,7 +477,7 @@ theorem mmConstGate_cost (F B NN A : Nat) (env : VarEnv)
   refine Eq.trans hstep ?_
   simp [nexpr_eval]
 
-/-! ### §4a THE SPEC SIDE -/
+/-! ### §4a The spec side -/
 
 /-- `(a·2^j) % N` at the loop binder, as a value. -/
 theorem v_cstJ (F : Nat) (c : Ctx) (A NN j : Nat)
@@ -637,7 +637,7 @@ theorem the_four_windows_differ :
 
 
 
-/-! ## §5 `mmInPlace` — A REFUTED ROW, REPAIRED AND THEN PROVED
+/-! ## §5 `mmInPlace` — a refuted row, repaired and then proved
 
 **THE `.prog` LINE WAS WRONG AND IT IS EDITED.**  `clifford`/`ops` read
 `Σ j < bits . ((nz(a…) + nz(b…)) * ((16 * bits) + 3))` — ONE sum over a COMBINED `nz`, with the
@@ -741,7 +741,7 @@ theorem v_cstB (F : Nat) (c : Ctx) (NN AI j : Nat)
       (valN_pow mmD F _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hj')))
     (valN_var _ _ _ _ _ hn') hpos
 
-/-! ### §5.3 THE COLUMN -/
+/-! ### §5.3 The column -/
 
 qparmspec_def rMIP from "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmInPlace"
 
@@ -849,7 +849,7 @@ theorem mmInPlace_specCostOK (F : Nat) (c : Ctx) (B A NN AI : Nat)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- `ops` is NOT a `specCostOK` key
 
-/-! ### §5.4 THE REGRESSION CONTROL — THE OLD NUMBER IS RE-REFUSED, AND STRUCTURALLY
+/-! ### §5.4 The regression control — the old number is re-refused, and structurally
 
 A repair without a control is a different guess.  This one does not merely exhibit a point
 where the old expression is wrong: it shows the old expression **cannot** be right, because it is

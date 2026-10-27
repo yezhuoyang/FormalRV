@@ -96,7 +96,7 @@ theorem gateRots_kinds (g : FormalRV.Framework.Gate) :
       · exact ihg r h' f hf
       · exact ihh r h' f hf
 
-/-! ## §2. THE GADGET-LOWERING CAPSTONE. -/
+/-! ## §2. The gadget-lowering capstone. -/
 
 /-- **EVERY GATE-IR GADGET LOWERS TO PPM SEMANTICS-PRESERVINGLY**: on every
 measurement branch, the lowered PPM program of the compiled gadget, applied
@@ -120,7 +120,7 @@ theorem lowerGate_denote (m : Nat) (g : FormalRV.Framework.Gate)
       gateRots_denote_applyNat m g hops hw,
       smul_mulVec, stateOver_smul, smul_smul]
 
-/-! ## §2b. **THE HADAMARD ROW, STANDALONE.**
+/-! ## §2b. The Hadamard row, standalone.
 
 **`H` WAS NOT COVERED BY `lowerGate_denote` AND NOTHING SAID SO.**  `Framework.Gate` is exactly
 `I | X | CX | CCX | seq` (`Core/Gate.lean:29`), so the capstone above says nothing whatever about a
@@ -222,7 +222,7 @@ theorem kinds_qpe (k : Nat) (oracle : List Rot)
     · exact horacle r h'
     · exact kinds_aqft2 k r h'
 
-/-! ## §4. THE FULL SHOR LOWERING. -/
+/-! ## §4. The full Shor lowering. -/
 
 /-- **THE FULL SHOR/QPE CIRCUIT LOWERS TO PPM SEMANTICS-PRESERVINGLY**: on
 every measurement branch, the lowered PPM program of the complete compiled

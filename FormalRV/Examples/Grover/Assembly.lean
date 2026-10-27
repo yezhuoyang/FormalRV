@@ -35,7 +35,7 @@ open Matrix
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-! ## §1.  THE THREE SYNTACTIC BLOCKS, PINNED TO THE PROGRAM BY `rfl` -/
+/-! ## §1.  The three syntactic blocks, pinned to the program by `rfl` -/
 
 /-- The opening Hadamard band. -/
 def gH : Circ := Circ.forRange "i" n0 (v "n") (Circ.H (v "i"))
@@ -89,7 +89,7 @@ theorem seq_lower_inv (a b : Circ) (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (o
           rw [ha, hb] at h
           exact ⟨x, y, rfl, rfl, (Option.some.inj h).symm⟩
 
-/-! ## §2.  THE TWO STILL-MISSING PIECES, AS NAMED `Prop`s
+/-! ## §2.  The two still-missing pieces, as named `Prop`s
 
 Each is stated ON THE PROGRAM'S OWN SUB-BLOCK, at the fuel `groverFuel = 32` actually forces, and
 each is quantified exactly as `grover_S` quantifies.  Nothing below weakens `grover_S`. -/
@@ -182,7 +182,7 @@ def LoopIsIterate : Prop :=
           c_eval CK (superOf dim (Finset.range (2 ^ n)) α (bandAssign 0 n))
             = (L2.conjBy G)^[k] (superOf dim (Finset.range (2 ^ n)) α (bandAssign 0 n))
 
-/-! ## §3.  THE ASSEMBLY -/
+/-! ## §3.  The assembly -/
 
 /-- **`grover_S` FROM THE TWO OWED PIECES.**
 

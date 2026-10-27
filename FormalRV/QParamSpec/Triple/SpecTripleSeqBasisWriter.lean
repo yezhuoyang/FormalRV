@@ -46,7 +46,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 open Matrix
 
-/-! ## §1  THE BASIS EXPANSION OF A DENSITY MATRIX -/
+/-! ## §1  The basis expansion of a density matrix -/
 
 /-- the `i`-th basis assignment: `f_to_vec dim (labelOf dim i) = basis_vector (2^dim) i`. -/
 noncomputable def labelOf (dim : Nat) (i : Fin (2 ^ dim)) : BasisFn := nat_to_funbool dim i.val
@@ -85,7 +85,7 @@ theorem labelOf_inj (dim : Nat) (i j : Fin (2 ^ dim))
     funbool_to_nat_nat_to_funbool dim j.val j.isLt] at h1
   exact h1
 
-/-! ## §2  A BASIS WRITER'S PROJECTOR IS THE PRODUCT OF ITS CELL PROJECTORS -/
+/-! ## §2  A basis writer's projector is the product of its cell projectors -/
 
 /-- the projector onto a list of cells. -/
 noncomputable def cellsProj (dim : Nat) (L : List (Nat × Bool)) : Square dim :=
@@ -190,7 +190,7 @@ theorem writerCells_map_fst (de : DefEnv) (fuel : Nat) (c : Ctx) :
   | .ketMinus _, hb => by simp [isBasisWriter] at hb
 
 
-/-! ## §3  THE ASSIGNMENT A BASIS WRITER WRITES AGREES WITH ANY ASSIGNMENT MEETING ITS CELLS
+/-! ## §3  The assignment a basis writer writes agrees with any assignment meeting its cells
 
 `basisOf` is the fold of `setAt` over the cells; on the named wires it reads back the cell bit,
 which any `f` meeting the cells also carries.  Off the named wires nothing is claimed. -/
@@ -242,7 +242,7 @@ theorem basisOf_agrees (de : DefEnv) (fuel : Nat) (c : Ctx) (w : Writer)
   rw [basisOf_eq_foldl de fuel c w hw f0, foldl_setAt_cells f _ f0 hf q,
     writerCells_map_fst de fuel c w hw, if_pos hq]
 
-/-! ## §4  A SCALAR-ACTION PROJECTOR CONJUGATES A BASIS PAIR BY A SCALAR -/
+/-! ## §4  A scalar-action projector conjugates a basis pair by a scalar -/
 
 /-- `P |a⟩ = χ a |a⟩` for every basis vector gives `P |a⟩⟨b| Pᴴ = χ a · conj (χ b) · |a⟩⟨b|`. -/
 theorem conj_outerOf_of_scalarAction (dim : Nat) (P : Square dim) (χ : BasisFn → ℂ)
@@ -274,7 +274,7 @@ theorem entries_of_stab (dim : Nat) (P : Square dim) (χ : BasisFn → ℂ)
   rw [mul_comm]
   exact h2
 
-/-! ## §5  THE SEMANTIC CORE: A BASIS-WRITER MIDDLE CHAINS THROUGH A PAIR CHANNEL -/
+/-! ## §5  The semantic core: a basis-writer middle chains through a pair channel -/
 
 /-- **`{wmid} C2 {wpost}` ON ONE STATE, PLUS `wmid`-SUPPORT OF `ρ`, GIVES `wpost` ON
 `c_eval C2 ρ`.**  This is the whole content of the sequence rule; the rule itself is plumbing. -/
@@ -357,7 +357,7 @@ theorem satisfiesWriter_chain (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     rw [hz, zero_mul, zero_smul, zero_smul]
 
 
-/-! ## §6  THE RULE -/
+/-! ## §6  The rule -/
 
 /-- **THE SIDE CONDITIONS OF THE RULE, READ IN THE EXTENDED CONTEXT.**  `Writer.wires` depends on
 the block's binders (`base`, `n`, …), so the frame facts cannot be stated outside the `∀` prefix —
@@ -453,7 +453,7 @@ theorem gateCom_pair (dim : Nat) (g : Gate) (hwt : Gate.WellTyped dim g) (f h : 
   rw [c_eval_gateCom_conj g hwt, one_smul]
   exact conj_outerOf_of_basisAction dim _ _ (uc_eval_toUCom_acts_on_basis dim g hwt) f h
 
-/-! ## §7  DELETE-THE-HYPOTHESIS CONTROLS
+/-! ## §7  Delete-the-hypothesis controls
 
 Each control keeps EVERY hypothesis of `satisfiesWriter_chain` but one, and refutes the conclusion.
 Both live at `dim = 2` with `wmid = |0⟩_q[0]` and `ρmid = |01⟩⟨01|` (wire 0 low, wire 1 high) —
@@ -613,7 +613,7 @@ theorem control_drop_hcongr (de : DefEnv) (fuel : Nat) (c : Ctx) :
       rw [← hconj]; exact h
     exact outerOf_self_ne_zero 2 _ this.symm
 
-/-! ## §8  THE GATES -/
+/-! ## §8  The gates -/
 
 #verify_clean FormalRV.QParamSpec.SeqBasisWriter.expand_outerOf
 #verify_clean FormalRV.QParamSpec.SeqBasisWriter.cellsProj_mul_f_to_vec

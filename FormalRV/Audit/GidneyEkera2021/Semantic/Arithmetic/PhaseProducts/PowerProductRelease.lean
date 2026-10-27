@@ -81,7 +81,7 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 lets §R1 reuse `Gidney2025.Semantic.PPReleaseLowering` instead of re-deriving it. -/
 theorem pprBody_eq_ppRelBody (K A P CB : GExpr) : pprBody K A P CB = ppRelBody K A P CB := rfl
 
-/-! ## §R1 THE LOWERING, AT AN ARBITRARY GADGET ENVIRONMENT
+/-! ## §R1 The lowering, at an arbitrary gadget environment
 
 `FormalRV.Audit.Gidney2025.Semantic.PPReleaseLowering` proves exactly this at `gGadgets`.  The body
 is a LEAF (no `Circ.call`), so the gadget environment is inert -- but the shipped statements pin it,
@@ -301,7 +301,7 @@ theorem testBit_ppWordN (a k w : Nat) (hw : w < 2 ^ k) :
   rw [ppWordN, testBit_bitsFold _ hc (2 ^ k) w hw, ppProd_eq]
   cases ppUpto a w k <;> simp
 
-/-! ## §R3 THE PARSE, PINNED -/
+/-! ## §R3 The parse, pinned -/
 
 def pprAddrW : Writer :=
   Writer.ketE (SExpr.var "a")
@@ -375,10 +375,6 @@ theorem relAct_clears_pp_at_every_k (a addrBase ppBase addr w : Nat)
     rw [Nat.add_zero, hunf, update_read_eq, hptrue]
     rfl
   · exact relAct_clears_pp a addrBase ppBase addr w hpos hsep p hw hpp haddrp
-
-/-! ## §R4 THE ROW -/
-
-/-! ## §R5 THE ROW IS ABOUT THE ARTIFACT'S OWN PARSE, AND IT IS NOT VACUOUS -/
 
 /-! ## §R6 THE RESOURCE COLUMN — from the SAME parsed block
 

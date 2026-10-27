@@ -33,7 +33,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
 
-/-! ## §0 THE GADGET, READ OFF THE PARSE -/
+/-! ## §0 The gadget, read off the parse -/
 
 theorem lkSeg_isSome : (GadgetEnv.find lkGadgets "unaryQROMSegCoh").isSome = true := rfl
 
@@ -49,7 +49,7 @@ theorem lkSegDef_params :
 
 theorem lkSegDef_body : lkSegDef.body = lkSegBody := rfl
 
-/-! ## §1 THE SUBSTITUTED BODY -/
+/-! ## §1 The substituted body -/
 
 /-- the twelve-parameter substitution `elab_call_idM` builds at a call to this gadget. -/
 def segσ (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) : List (String × GExpr) :=
@@ -119,7 +119,7 @@ theorem segB_unfold (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) 
           (segThen d W addrB ancB posB posS segL segS ctl base tOff cb)
           (segLeaf W posB posS segL segS ctl base tOff) := rfl
 
-/-! ## §2 THE LEAF — `d = 0`
+/-! ## §2 The leaf — `d = 0`
 
 The `for` loop runs `W` trips and emits a gate on ONE of them (the row `T[tOff+base]` is `1`),
 leaving `W - 1` `Com.cskip`s.  That is why the whole statement is a CHANNEL equality and never a
@@ -392,7 +392,7 @@ theorem segElabStep_ground (d addrB ancB ctl cb : Nat) (C1 C2 : Circ)
   simp only [segElabStep, isGround, isLitE, h1, h2, Bool.and_self, Bool.and_true,
     Bool.true_and]
 
-/-! ## §4 THE INDUCTION ON THE RECURSION DEPTH
+/-! ## §4 The induction on the recursion depth
 
 **THE TABLE IS THE ONLY THING THAT IS NOT GENERIC.**  The hypothesis is
 `∀ k < 2^d . T[tOff + base + k] = 1` — the exact window the depth-`d` instance reads — and it is
@@ -553,7 +553,7 @@ theorem segChan_is_the_lowering_generic (extra : VarEnv)
   segChan_is_the_lowering_at_generic aenvT extra d W addrB ancB posB posS segL segS ct base tOff
     cb dim hW (fun _ _ => arrAt_aenvT _)
 
-/-! ### §5b THE CONTROLS -/
+/-! ### §5b The controls -/
 
 /-- ✅ **THE GENERIC THEOREM SUBSUMES THE PINNED `d = 2` ONE** — and that one is against the REAL
     `SegCohD2.lkSegC`, so `segChan` is still not a lookalike. -/
@@ -640,7 +640,7 @@ theorem leaf_at_W0_is_the_identity_channel (posB posS segL segS ctl base tOff di
     (elabAt lkGadgets aenv 3 env (segLeaf 0 posB posS segL segS ctl base tOff)).toBaseCom
         aenv dim env 0 = some (Com.cskip : BaseCom dim) := rfl
 
-/-! ## §6 WHAT IS AND IS NOT GENERIC HERE
+/-! ## §6 What is and is not generic here
 
 `segChan_is_the_lowering_at_generic` is generic in
 

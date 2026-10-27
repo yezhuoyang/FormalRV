@@ -63,7 +63,7 @@ def shareQubit (a b : Occ) : Bool := a.qubits.any (fun q => b.qubits.contains q)
 correctness condition of the core. -/
 def conflict (a b : Occ) : Bool := timeOverlap a b && shareQubit a b
 
-/-! ## §2. OWNERSHIP OVER A TRACE. -/
+/-! ## §2. Ownership over a trace. -/
 
 /-- A trace: what the machine is asked to do. -/
 abbrev Trace := List Occ
@@ -193,7 +193,7 @@ theorem footprint_shift (Δ : Nat) : ∀ t : Trace, footprint (shift Δ t) = foo
   | [] => rfl
   | o :: os => by simp only [shift, footprint, footprint_shift Δ os]
 
-/-! ## §5. WHAT THIS CORE DELIBERATELY OMITS.
+/-! ## §5. What this core deliberately omits.
 
 Named so nothing is mistaken for covered:
 
@@ -211,7 +211,7 @@ theorem overlapping_trips_can_conflict :
       ∧ traceOK ([⟨[0], 0, 5⟩] ++ shift 2 [⟨[0], 0, 5⟩]) = false := by
   refine ⟨by decide, by decide⟩
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean rejects_simultaneous_use
 #verify_clean accepts_sequential_reuse

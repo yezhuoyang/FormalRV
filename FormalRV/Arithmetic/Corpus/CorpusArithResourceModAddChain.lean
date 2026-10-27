@@ -52,7 +52,7 @@ open FormalRV.QParamSpec.CorpusArithResourceB (gadder_cost)
 
 set_option maxHeartbeats 4000000
 
-/-! ## §0 THE TRANSPORT -/
+/-! ## §0 The transport -/
 
 theorem gadder_cost_maG (m F : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt maG [] (F+17) env
@@ -68,7 +68,7 @@ theorem evalF_linv (de : DefEnv) (F : Nat) (c : Ctx) (v : String) (a N r : Nat)
   rw [evalF_mul_any, evalF_lit_any, evalF_var_any, hn]
   exact_mod_cast h
 
-/-! ## §0b THE `addCliff` BRIDGE -/
+/-! ## §0b The `addCliff` bridge -/
 
 open FormalRV.QParamSpec.CorpusArithResourceB (evalF_lin_sub)
 open FormalRV.QParamSpec.BasisRail (valN_sub valN_pow)
@@ -1070,7 +1070,7 @@ theorem maCtrlModAddConst_refutes_the_old_onetwentythree (F : Nat) (c : Ctx)
   maCtrlModAddConst_refutes_a_wrong_clifford F c 1 3 1 hb hN hc (by decide) (by decide)
     { cliff := 123 } (by decide)
 
-/-! ## §9 THE TWO REFUTED ALIASES — `cmaGidneyBackend` AND `mrGidneyBackend`
+/-! ## §9 The two refuted aliases — `cmaGidneyBackend` and `mrGidneyBackend`
 
 **WHAT WAS WRONG, AND WHY "TWO-NUMBER FIX" UNDERSTATES IT.**  Both files carry ONE gadget whose
 body is `maCtrlModAddConst(bits, N, cst, ctl, flag) @ id()` — the identity placement, formals
@@ -1335,7 +1335,7 @@ theorem mr_refutes_the_old_clifford_at_six_B (F : Nat) (c : Ctx)
   mr_refutes_a_wrong_clifford F c 5 32 1 hb hN hc (by decide) (by decide)
     { cliff := 283 } (by decide)
 
-/-! ## §10 THE MEASUREMENTS, AT HELD-OUT POINTS
+/-! ## §10 The measurements, at held-out points
 
 Every closed form above was proved PARAMETRICALLY, but a parametric proof of the wrong statement
 is still wrong.  These price the elaborated call by `rfl` at concrete parameters and agree with the
@@ -1388,7 +1388,7 @@ example : Circ.cost? [] [] (FormalRV.QParam.elabAt mrG [] 29 []
       [GExpr.lit 6, GExpr.lit 63, GExpr.lit 31, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
   = some { t := 504, toff := 72, cliff := 293, rot := 0, meas := 0 } := rfl
 
-/-! ## §11 WHAT THIS FILE DOES **NOT** CLOSE
+/-! ## §11 What this file does not close
 
 **`maModMultConst` AND `maModMultInPlace` ARE STILL OPEN, AND THE BLOCKER IS A NAMED RAIL HOLE
 — NOT "one more step".**  (An earlier revision of this section said "one step, not a rail hole".
@@ -1438,7 +1438,7 @@ still has zero uses repo-wide.
 `toBaseCom`, no `Gate`, no basis action.  The `max(…)` headers these gadgets carry block
 `specTriple`, and that is a different obligation in a different file. -/
 
-/-! ## §12 THE AXIOM GATE -/
+/-! ## §12 The axiom gate -/
 
 #print axioms gadder_cost_maG
 #print axioms addCliff_app_eval

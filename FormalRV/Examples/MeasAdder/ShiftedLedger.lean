@@ -32,7 +32,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell ncCell_eq_maCells)
 
-/-! ## §1 THE FIXUP AND THE RELEASE, AT A BASE
+/-! ## §1 The fixup and the release, at a base
 
 `mlrFix` is the `X ; CZ ; X` block a measured release conjugates by; `mxInto_chan_mixture` asks
 only that it be INERT on a scalar multiple of a basis state.  `maFix_fixes_smul_pureOf` already
@@ -65,7 +65,7 @@ theorem ma_release_chanAt (dim off I CB : Nat) (hd : off + (3 * I + 2) < dim) (h
   rw [bandMix_zero, bandMix_zero, Nat.add_zero, smul_add]
   exact add_comm _ _
 
-/-! ## §2 THE TWO CELLS
+/-! ## §2 The two cells
 
 `MxLC_maFirstRev` / `MxLC_maIntRev` verbatim, with `off + ·` wires, and the data map read through
 `MeasAdderShift` §3.  Each `cxA_shift` use needs `Nat.add_comm`, because the shift lemmas are
@@ -183,7 +183,7 @@ theorem MxLC_maIntRevAt (dim off I CB : Nat) (hI : 1 ≤ I) (hd : off + (3 * I +
       (by omega) (by omega) (by omega) f)
     h2 (Frames_cxA CB (off + (3 * I + 2)) (off + (3 * (I + 1) + 1)) (by omega) (by omega))
 
-/-! ## §3 THE REVERSE SWEEP'S LOOP, AT A BASE
+/-! ## §3 The reverse sweep's loop, at a base
 
 `MxLC_revLoop` is generic over the cell CIRCUIT but not over the cell MAP — it names `vMInt` and
 `vRevSeg` outright.  This is the same six-line induction with `shiftMap off` on both, and the step
@@ -219,7 +219,7 @@ theorem MxLC_revLoopAt {dim : Nat} (off : Nat) (cell : Nat → BaseCom dim) (cb 
         (Frames_mono (Frames_shiftMap off (3 * (J - m) + 5) (vMInt (J - m))
           (Frames_vMInt (3 * (J - m) + 5) (J - m) (by omega))) (by omega))
 
-/-! ## §4 …AND THE WHOLE CARRY-FREE TAIL
+/-! ## §4 …and the whole carry-free tail
 
 `MxLC_ncTail` verbatim at an offset.  Note what is NOT here: no `maIntRevComAt_zero` /
 `maFirstRevComAt_zero`, because `ncCell_eq_maCells` already produces the `At` forms directly — the
@@ -260,7 +260,7 @@ theorem MxLC_ncTailAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
       (Frames_vRevSeg (3 * J + 5) J (by omega) J)) (by omega))
     (Frames_mono (Frames_shiftMap off 5 vMFirst (Frames_vMFirst 5 (by omega))) (by omega))
 
-/-! ## §5 THE FORWARD SWEEP'S ACTIONS, AT A BASE
+/-! ## §5 The forward sweep's actions, at a base
 
 `cxAct` / `ccxAct` are `CorpusMeasAdder`'s names for the two primitives (`MeasAdder` calls the
 first `cxA` — same function, two names, and `cas_fold` is stated over THIS one).  Everything in the
@@ -332,7 +332,7 @@ theorem vIntAct_shift (off I : Nat) :
       ← cxAct_shift off (3 * I + 2) (3 * (I + 1) + 1)]
   simp only [Nat.add_comm]
 
-/-! ## §6 A SHIFTED FOLD IS THE SHIFT OF THE FOLD
+/-! ## §6 A shifted fold is the shift of the fold
 
 Generic in the action, so it serves the forward sweep and the final cascade alike.  This is
 `shiftMap_comp` iterated, and it is why no per-trip reasoning is needed. -/
@@ -372,7 +372,7 @@ theorem cxAct_foldAt (off W : Nat) (f : BasisFn) :
   funext h
   exact cas_fold W h
 
-/-! ## §7 THE FORWARD CELL'S CHANNEL, AT A BASE
+/-! ## §7 The forward cell's channel, at a base
 
 `fpCell dim off k` was already defined at an offset; only its two BASIS lemmas were pinned at `0`.
 Both proofs are the shipped ones with `off + ·` wires — `c_eval_ccx_basis` / `c_eval_cx_basis`

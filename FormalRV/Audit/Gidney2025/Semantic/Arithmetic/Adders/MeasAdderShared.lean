@@ -44,7 +44,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (maGadgets)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §1 THE TWO ARTIFACTS EMIT THE SAME ADDER, AT SYMBOLIC ARGUMENTS
+/-! ## §1 The two artifacts emit the same adder, at symbolic arguments
 
 The FUEL is a numeral and the ARGUMENTS are symbolic, and that combination is the point:
 `Circ.instantiate` recurses on fuel, which bounds CALL DEPTH — not loop length.  A `for` at a
@@ -112,7 +112,7 @@ theorem gidneyAddMeasured_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
       = elabAt gGadgets aenv 20 env (Circ.call "gidneyAddMeasured" [.lit n, .lit cb] MapExpr.idM)
   := by match n with | 0 => rfl | 1 => rfl | 2 => rfl | (k + 3) => rfl
 
-/-! ## §2 THE TRANSPORT — `Gidney2025.prog` INHERITS THE LOWERINGS
+/-! ## §2 The transport — `Gidney2025.prog` inherits the lowerings
 
 §1 says the two artifacts emit the same `Circ`.  This turns that into USABLE FACTS: every lowering
 `Corpus/MeasAdder/Proof.lean` proves — the elaborated gadget as an explicit `BaseCom` — now holds in
@@ -375,7 +375,7 @@ theorem g_addNoCarry_lower (dim off N CB F : Nat) (env venv : List (String × Na
   rw [h1, h2, h3]
 
 
-/-! ## §4 THE SEMANTICS — `Gidney2025.prog`'s MEASURED ADDER **ADDS**
+/-! ## §4 The semantics — `Gidney2025.prog`'s measured adder adds
 
 Everything above is circuits.  This is the first SEMANTIC fact to cross into the Gidney lane, and
 it costs two lines, because `Corpus/MeasAdder/Proof.lean`'s rows are stated over the very
@@ -425,7 +425,7 @@ theorem g_addMeasured_adds (F : Nat) (c : Ctx) (dim J : Nat)
   exact measAdder_correct F c dim J hNc hdim
 
 
-/-! ## §5 `ncCell` IS `MeasAdderLegacy.prog`'s OWN CELL COMMAND
+/-! ## §5 `ncCell` is `MeasAdderLegacy.prog`'s own cell command
 
 §3's `ncCell` was written out by hand from `mIntRev_lower` / `gidneyMeasFirstRev_lower`'s
 right-hand sides, which is how a lane quietly acquires a private copy of a shared definition.  It
@@ -447,7 +447,7 @@ theorem ncCell_eq_maCells (dim off N CB k : Nat) :
   · rw [ncCell, if_neg h, if_neg h]; rfl
 
 
-/-! ## §6 THE CARRY-FREE TAIL'S MIXTURE LEDGER
+/-! ## §6 The carry-free tail's mixture ledger
 
 `Corpus/MeasAdder/Proof.lean:MxLC_maRev` is the same theorem for the carry-COMPUTING tail.  This is
 that proof minus its `MxLC_maLastRev` step, with the record base at `CB` rather than `CB+1` — which
@@ -512,7 +512,7 @@ theorem MxLC_ncTail (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 6
     (Frames_vRevSeg CB' J (by omega) J) (Frames_vMFirst CB' (by omega))
 
 
-/-! ## §V ANTI-VACUITY
+/-! ## §V Anti-vacuity
 
 Two circuits that both elaborated to `Circ.skip` — or that were both still UN-INLINED calls —
 would satisfy §1 and mean nothing.  At fuel `0` elaboration is the IDENTITY, not a failure

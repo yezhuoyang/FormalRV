@@ -63,7 +63,7 @@ structure CodeSpecOK (C : CodeSpec) : Prop where
   checks_pos : 0 < C.checksPerRound
   rounds_pos : 0 < C.roundsPerLogicalOp
 
-/-! ## §1b. TIME CARRIES ITS UNIT.
+/-! ## §1b. Time carries its unit.
 
 THIS REPOSITORY HAS ALREADY SHIPPED THE BUG THIS PREVENTS.  Two definitions of the GE2021 magic
 bank coexisted, one quoting a period of `12000` and the other `135`, both bare `Nat`s.  They were not
@@ -123,9 +123,7 @@ def Time.toNs (env : String → Nat) (t : Time) : Nat :=
   | .ms => t.value.eval env * 1000000
   | .sec => t.value.eval env * 1000000000
 
-/-! ## §2. THE FIXED INSTRUCTION SET. -/
-
-/-! ## **FOUR CONSTRUCTORS WERE DELETED HERE ON THE OWNER'S INSTRUCTION, 2026-09-04.**
+/-! ## Four constructors were deleted here on the owner's instruction, 2026-09-04.
 
 `releaseRoute`, `freePatch`, `seam` and `injectState` do not belong at the SYSTEM layer.  What
 each was, and what it cost to remove it:
@@ -821,7 +819,7 @@ theorem hasCall_seq (a b : SysProg) :
 theorem hasCall_forRange (v : String) (lo hi : IdxExpr) (p : Time) (b : SysProg) :
     (SysProg.forRange v lo hi p b).hasCall = b.hasCall := rfl
 
-/-! ### THE SAME LISTING, PRINTED WITHOUT RECURSION DEPTH.
+/-! ### The same listing, printed without recursion depth.
 
 `prettyAt` descends once per `seq` node, and a listing is one `seq` node per instruction.  At 9,350
 instructions it exhausts the stack — `libc++abi: deep recursion was detected at 'interpreter'`, with
@@ -864,7 +862,7 @@ where
 /-- **THE LISTING, AT ANY SIZE.**  Pinned equal to `SysProg.pretty` wherever the latter runs. -/
 def SysProg.prettySafe (p : SysProg) : String := String.intercalate "\n" p.prettyLines
 
-/-! ## §4. CODE-AGNOSTIC RESOURCE WALKS. -/
+/-! ## §4. Code-agnostic resource walks. -/
 
 def opSyscalls : SysOpKind → Nat
   | .requestAncilla _ => 1
@@ -1059,7 +1057,7 @@ theorem rounds_read_the_code (env : String → Nat) :
     opRounds (surfaceRotated 27) env (.gate2q 0) = 27
       ∧ opRounds (ldpcBlock 144 12 144 12) env (.gate2q 0) = 12 := ⟨rfl, rfl⟩
 
-/-! ## §6. THE PARAMETRIC PART. -/
+/-! ## §6. The parametric part. -/
 
 theorem progSyscalls_forRange_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
     (period : Time) (b : SysProg) (c : Nat) (huni : ∀ i, progSyscalls (upd env v i) b = c) :
@@ -1077,7 +1075,7 @@ theorem billion_trip_loop_is_cheap (env : String → Nat) (n : Nat) (hn : env "n
         (fun _ => by simp [progSyscalls, opSyscalls])]
   simp [nexpr_eval, hn]
 
-/-! ## §6b. UNITS ARE CHECKED, AND THE HISTORICAL BUG IS THE TEST. -/
+/-! ## §6b. Units are checked, and the historical bug is the test. -/
 
 /-- **THE BUG THIS REPOSITORY SHIPPED, CAUGHT.**
 
@@ -1128,7 +1126,7 @@ theorem printed_form_shows_units :
       ∧ Time.pretty ⟨.lit 1392, .ns⟩ = "1392 ns" := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean unit_mismatch_is_caught
 #verify_clean conversion_is_exact

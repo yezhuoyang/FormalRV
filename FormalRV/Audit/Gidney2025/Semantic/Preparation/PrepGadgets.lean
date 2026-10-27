@@ -53,7 +53,7 @@ open FormalRV.QParamSpec.CorpusArithModularAdder
    prepareMaskedConstRead_eq_ascGate)
 open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead read_idx)
 
-/-! ## §1 THE CELLS
+/-! ## §1 The cells
 
 The binder is `"j"` here and `"k"` in `gidney_modadd.prog`; that name is what the cell is
 elaborated under, so these are NOT `CorpusArithModularAdder`'s cell lemmas re-exported.  The
@@ -100,7 +100,7 @@ theorem gpmCell_lower (dim P flag k F : Nat) (env venv : List (String × Nat)) :
     rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-/-! ## §2 THE TWO GADGETS -/
+/-! ## §2 The two gadgets -/
 
 /-- **`Gidney2025.prog`'s `prepConst` IS `prepareConstRead`** — the same `Gate`
     `FormalRV/Arithmetic/ModularAdder/` proves about, at a SYMBOLIC width. -/
@@ -129,7 +129,7 @@ theorem g_prepMaskedP_lower (dim W P flag F : Nat) (env venv : List (String × N
         (fun k => gpmCell_lower dim P flag k F env venv) W,
       prepareMaskedConstRead_eq_ascGate P flag W]
 
-/-! ## §3 THE TWO PREPS, AT A BASE
+/-! ## §3 The two preps, at a base
 
 `gLoop2Step` writes both statements under `@ shift(dlogBase)`, so the preps are needed at an
 offset.  `toBaseCom` emits `off + q`; `Arithmetic/GateShift`'s `shiftGate` writes `q + off`.  Same
@@ -234,7 +234,7 @@ theorem g_prepMaskedP_lowerAt (dim off W P flag F : Nat) (env venv : List (Strin
       ascGate_shiftGate off (maPrepMaskedCellG P flag) W,
       prepareMaskedConstRead_eq_ascGate P flag W]
 
-/-! ## §V ANTI-VACUITY
+/-! ## §V Anti-vacuity
 
 Both gadgets lower to `Circ.skip` when the constant is `0` — every bit clear, every cell an
 `else`.  So a pin that happened to be taken at `d = 0` would be a true statement about the

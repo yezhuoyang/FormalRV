@@ -278,7 +278,7 @@ def step (M : Device) (s : Kern) : QECOp → Option Kern
   --   bookkeeping.  There is no guard because there is nothing it could violate.
   | .frame => some s
 
-/-! ## §6. ONE-STEP PRESERVATION.
+/-! ## §6. One-step preservation.
 
 The local guard plus the global invariant give the global invariant again.  `alloc` is the case
 with content: it needs `disjointR_symm`, because the guard checks the NEW patch against the grant
@@ -385,7 +385,7 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
         · intro h; exact absurd h (by rw [hr.2]; simp)
       · rw [if_neg hr] at hstep; simp at hstep
 
-/-! ## §7. THE SCALABILITY THEOREM.
+/-! ## §7. The scalability theorem.
 
 Safety for a trace of ANY length, and for a loop body run ANY number of times, from one induction.
 Nothing here grows with the program's runtime — the property that lets a compact parametric
@@ -476,7 +476,7 @@ theorem admits_of_run (M : Device) (ops : List QECOp) (s s' : Kern)
   simp only [admits, Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨⟨h.patches, h.area⟩, Nat.zero_le _⟩
 
-/-! ## §9. THE FOUR ATTACKS, REFUTED — and a POSITIVE control.
+/-! ## §9. The four attacks, refuted — and a positive control.
 
 Each attack below differs from `baseline_accepted` in exactly ONE way, so a refusal is
 ATTRIBUTABLE to the defect it targets.  A negative control that differs in two places proves
@@ -587,7 +587,7 @@ theorem baseline_run_preserves_invariant (s' : Kern)
        .extract 3, .split, .release] = some s') : KernOK tinyBoard s' :=
   run_preserves tinyBoard _ emptyKern s' (emptyKern_ok tinyBoard) h
 
-/-! ## §10. THE GATE. -/
+/-! ## §10. The gate. -/
 
 #verify_clean disjointR_symm
 #verify_clean pairwiseDisjoint_tail

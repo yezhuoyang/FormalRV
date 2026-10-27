@@ -34,7 +34,7 @@ set_option maxHeartbeats 1000000
 
 namespace FormalRV.QParamSpec.QParamSpec
 
-/-! ## §0 THE ELIMINATOR -/
+/-! ## §0 The eliminator -/
 
 @[elab_as_elim]
 theorem SExpr.recAll {motive : SExpr → Prop}
@@ -85,7 +85,7 @@ theorem SExpr.recAll {motive : SExpr → Prop}
     · exact h ▸ ihd
     · exact ihtl x h
 
-/-! ## §1 THE VARIABLE NAMES AN EXPRESSION MENTIONS — conservative, binder-blind -/
+/-! ## §1 The variable names an expression mentions — conservative, binder-blind -/
 
 def SExpr.varsOf : SExpr → List String
   | .var s => [s]
@@ -129,7 +129,7 @@ theorem FreshOff.ofMap {S : List String} {as : List SExpr} {a : SExpr}
   simp only [List.mem_flatten, List.mem_map]
   exact ⟨a.varsOf, ⟨a, ha, rfl⟩, hm⟩
 
-/-! ## §2 CONTEXT AGREEMENT -/
+/-! ## §2 Context agreement -/
 
 structure CtxAgreeOff (S : List String) (c1 c2 : Ctx) : Prop where
   vars  : ∀ s, s ∉ S → c1.lookupVar s = c2.lookupVar s
@@ -330,7 +330,7 @@ theorem evalF_ctx_congr (de : DefEnv) (fuel : Nat) (c1 c2 : Ctx)
 
 end CtxCongr
 
-/-! ## §4 THE NAMES A BAND / WRITER / KET / BLOCK MENTIONS -/
+/-! ## §4 The names a band / writer / ket / block mentions -/
 
 def Band.varsOf : Band → List String
   | .range _ lo hi      => lo.varsOf ++ hi.varsOf
@@ -388,7 +388,7 @@ theorem asWriter_spec {a : Assertion} {w : Writer}
   · exact absurd hw (by simp)
 
 
-/-! ### §4a BANDS AND WRITERS -/
+/-! ### §4a Bands and writers -/
 
 theorem band_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (b : Band) (hb : FreshOff S b.varsOf) (c1 c2 : Ctx)
     (h : CtxAgreeOff S c1 c2) : b.wires de fuel c1 = b.wires de fuel c2 := by
@@ -600,7 +600,7 @@ theorem assertion_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh
     Assertion.wires de fuel c1 a = Assertion.wires de fuel c2 a :=
   ket_wires_congr de S hde fuel a.ket ha c1 c2 h
 
-/-! ### §4c THE TWO `specTriple` ARMS -/
+/-! ### §4c The two `specTriple` arms -/
 
 theorem satisfiesKetStab_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (dim : Nat) (k : Ket) (hk : FreshOff S k.varsOf) (c1 c2 : Ctx)
     (h : CtxAgreeOff S c1 c2) (ρ : DensityMat dim) :
@@ -679,7 +679,7 @@ theorem underBinders_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de
           simp only [underBinders]
           exact forall_congr' (fun g => ih hb.consR k1 k2 hk _ _ (h.withAmp v g))
 
-/-! ### §4e THE WHOLE OBLIGATION TRANSPORTS -/
+/-! ### §4e The whole obligation transports -/
 
 theorem specTriple_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (b : SpecBlock) (hb : FreshOff S (SpecBlock.varsOf b)) (dim : Nat)
     (C : BaseCom dim) (c1 c2 : Ctx) (h : CtxAgreeOff S c1 c2) :
@@ -712,7 +712,7 @@ theorem specTriple_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S
               simp only [hw]
               exact satisfiesKetStab_congr de S hde fuel dim post.ket hketV d1 d2 hd _
 
-/-! ### §4f THE NO-OP RE-BINDING COROLLARY, AND THE `requires` COLUMN -/
+/-! ### §4f The no-op re-binding corollary, and the `requires` column -/
 
 theorem lookupVar_withVar_self (c : Ctx) (nm : String) :
     (c.withVar nm (c.lookupVar nm)).lookupVar = c.lookupVar := by
@@ -751,7 +751,7 @@ theorem defEnvFresh_is_refutable :
     (List.mem_singleton.mpr rfl) "u" (List.mem_singleton.mpr rfl)
   exact hg (by simp [SExpr.varsOf])
 
-/-! ## §5 THE OTHER POLARITY — AGREEMENT **ON** A COVERING NAME LIST
+/-! ## §5 The other polarity — agreement on a covering name list
 
 Everything above transports across `CtxAgreeOff S` — agreement on every name OUTSIDE a finite
 list `S`.  An ARBITRARY `c : Ctx` agrees with a constructed context outside NO finite list, so
@@ -821,7 +821,7 @@ end CtxCongr
 
 end FormalRV.QParamSpec.QParamSpec
 
-/-! ## §A THE AXIOM AUDIT -/
+/-! ## §A The axiom audit -/
 
 section AxiomAudit
 open FormalRV.QParamSpec.QParamSpec

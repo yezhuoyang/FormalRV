@@ -18,7 +18,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! #### Tick 7b — multiplier-level commute lemma. -/
+/-! #### multiplier-level commute lemma. -/
 
 /-- **Commute lemma for `modMultConstGateAux`.**  At positions strictly
 above the multiplier circuit's flag (i.e., `p > adder_n_qubits (bits+1)
@@ -157,7 +157,7 @@ theorem mult_input_F_at_non_mult_pos
   unfold mult_input_F
   exact mult_input_F_aux_at_non_mult_pos bits multBits m multBits p h_outside _
 
-/-! #### Tick 7d — `mult_input_F` reordering (pulling out the k-th
+/-! #### `mult_input_F` reordering (pulling out the k-th
 multiplier update). -/
 
 /-- `mult_input_F_aux` commutes with an `update _ (adder_n_qubits (bits+1) + j) v`
@@ -230,7 +230,7 @@ theorem mult_input_F_isolate_k
       · omega
     rw [update_neq _ _ _ _ h_q_ne_k]
 
-/-! #### Tick 7e — full single-step correctness on `mult_input_F`. -/
+/-! #### full single-step correctness on `mult_input_F`. -/
 
 /-- Absorption lemma: when an outer `update` at the k-th multiplier
 position rewrites a value that the inner aux-at-iteration-k already

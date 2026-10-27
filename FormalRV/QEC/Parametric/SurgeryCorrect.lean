@@ -232,7 +232,7 @@ theorem cnot_routing_peak (d : Nat) :
         emittedRoutingPeak, reqFor, stripRouting, Nat.max_def]
   omega
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean attribution
 #verify_clean merge_count_correct

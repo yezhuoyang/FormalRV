@@ -23,7 +23,7 @@ open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
 
 
-/-! ## §1 THE FILES, AS PARSES -/
+/-! ## §1 The files, as parses -/
 
 prog_def p90 from "FormalRV/Examples/Pauli/Pauli.prog"
 
@@ -43,7 +43,7 @@ theorem r90_parse :
       (ResKey.qubits, SExpr.lit 1)] := rfl
 
 
-/-! ### §4 THE THREE COLUMNS -/
+/-! ### §4 The three columns -/
 
 theorem r90_specCostOK (F : Nat) (c : Ctx) :
     specCostOK r90 d93 F c { t := 0, toff := 0, cliff := 1, rot := 0, meas := 0 } := by

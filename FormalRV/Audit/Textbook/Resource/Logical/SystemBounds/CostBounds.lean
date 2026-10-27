@@ -708,7 +708,7 @@ theorem scaleProbe_collapse_exact :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.scaleProbe_collapse_exact
 
-/-! ### COMPUTED, NOT VERIFIED -/
+/-! ### Computed, not verified -/
 
 #guard (bracketProbe.evalCeil [] []).t == 10
 #guard (bracketProbe.eval [] []).t == 3

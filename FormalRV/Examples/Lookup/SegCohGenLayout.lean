@@ -116,7 +116,7 @@ theorem g_T : (gCK d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g j).l
 theorem g_alpha : (gCK d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g j).lookupAmp "α"
     = g := rfl
 
-/-! ### §1a THE FOUR BANDS, AT THE GENERAL LAYOUT -/
+/-! ### §1a The four bands, at the general layout -/
 
 theorem g_addr_wires :
     Band.wires lkDefs 64 (gCK d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g j)
@@ -152,7 +152,7 @@ end Lookups
 #print axioms g_addr_wires
 #print axioms g_pos_wires
 
-/-! ## §2 THE WIRES THE `ensures` NAMES, AND TARGET A'S HYPOTHESIS
+/-! ## §2 The wires the `ensures` names, and target a's hypothesis
 
 At `posStride = 1` the four bands are contiguous but NOT adjacent at a general layout, so
 `restWires = recBand cb d` is FALSE (the gaps between the bands are unnamed too).  What the
@@ -200,7 +200,7 @@ theorem g_segKet_mem_imp (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (h
 
 end Wires
 
-/-! ### §2a TARGET A'S LEMMA, IN ITS INCLUSION FORM, AS A SELF-CONTAINED `Prop` -/
+/-! ### §2a Target a's lemma, in its inclusion form, as a self-contained `Prop` -/
 
 /-- **THE ASSUMED PIECE.**  `FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s `hsub` is a MEMBERSHIP
     condition, not the equality `restWires … = recBand cb d`, so this — not the equality — is what
@@ -211,7 +211,7 @@ def RecBandSubRest (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : �
     w ∈ restWires dim (Ket.wires lkDefs 64
       (gCtxAt d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g) lkSegKet)
 
-/-! ### §2b …AND IT HOLDS -/
+/-! ### §2b …and it holds -/
 
 /-- **THE RECORD BAND IS DISJOINT FROM EVERY NAMED BAND, AT EVERY SEPARATED LAYOUT.**
     The record band starts at `cb > ctlW`, and §2 shows every named wire is `≤ ctlW`. -/
@@ -231,7 +231,7 @@ theorem recBandSubRest_of_separated (d W addrB ancB posB sl ss ct base tOff cb d
 #print axioms g_segKet_mem_imp
 #print axioms recBandSubRest_of_separated
 
-/-! ## §3 THE BASIS ASSIGNMENT A `wrapW e` WRITES, AT THE GENERAL LAYOUT
+/-! ## §3 The basis assignment a `wrapW e` writes, at the general layout
 
 the four writes are applied in the order `addr`, `pos`, `anc`, `ctl` — LATER WINS — so the
 definition below is written in PRIORITY order and needs no separation hypothesis to be the
@@ -288,7 +288,7 @@ end Basis
 
 #print axioms g_wrapW_basis
 
-/-! ### §3a THE BAND READS OF `gBasisAt`, UNDER THE SEPARATION HYPOTHESES -/
+/-! ### §3a The band reads of `gBasisAt`, under the separation hypotheses -/
 
 theorem gBasisAt_ctl (d W addrB ancB posB ct av pv cv : Nat) :
     gBasisAt d W addrB ancB posB ct av pv cv ct = Nat.testBit cv 0 := by
@@ -328,7 +328,7 @@ theorem gBasisAt_eq_false (d W addrB ancB posB ct av pv cv i : Nat)
   · rw [if_pos ha]
   · rw [if_neg ha, if_neg h2, if_neg h3]
 
-/-! ## §4 THE SPEC STATES, AT THE GENERAL LAYOUT AND AN ARBITRARY Nat-VALUED TABLE
+/-! ## §4 The spec states, at the general layout and an arbitrary Nat-valued table
 
 The table index is `T[tOff + base + k]`, NOT `T[k]`: at the packed point `tOff = base = 0`
 collapses it, and every statement below keeps the offset. -/
@@ -490,7 +490,7 @@ end Assembly
 #print axioms g_outVec_is_dataFold
 #print axioms g_inVec_supp
 
-/-! ## §5 THE CIRCUIT SIDE AT THE GENERAL LAYOUT
+/-! ## §5 The circuit side at the general layout
 
 NOTHING in `SegCohNonConst.segChan_run_gen`, `RealiserGeneric` or `SegCohAssemble` §3–§5 is
 pinned to the packed layout — `segChanG_run_packed` is the only place the packed numerals enter,
@@ -547,7 +547,7 @@ theorem g_QopG_inVec_is_outVec (tf : ℕ → ℂ)
   rw [g_QopG_term d W addrB ancB posB sl ss ct base tOff dim tv haa hap hpc hcd htgt jy ju j
     (List.mem_range.mp hj)]
 
-/-! ### §5b THE DEPTH-`d` RUN, AT THE GENERAL SEPARATED LAYOUT
+/-! ### §5b The depth-`d` run, at the general separated layout
 
 WHICH OF `segChan_run_gen`'s 15 HYPOTHESES ACTUALLY DEPEND ON THE LAYOUT:
 * `hword`, `hleafPure`             — NEITHER.  Both are parametric in `posB` already.
@@ -595,7 +595,7 @@ end Circuit
 #print axioms g_QopG_inVec_is_outVec
 #print axioms g_segChanG_run
 
-/-! ## §6 THE ROW AT THE GENERAL SEPARATED LAYOUT -/
+/-! ## §6 The row at the general separated layout -/
 
 theorem g_ybound (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ) :
     toN (SExpr.evalF lkDefs 64 (gCtx d W addrB ancB posB sl ss ct base tOff cb dim tf)
@@ -688,7 +688,7 @@ theorem gResidual_holds (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
 #print axioms g_row_of_residual
 #print axioms gResidual_holds
 
-/-! ## §7 **TARGET B — `lkSeg_row_at_a_general_separated_layout`, PROVED.** -/
+/-! ## §7 Target B — `lkSeg_row_at_a_general_separated_layout`, proved. -/
 
 /-- **THE SEGMENT ROW AT A SEPARATED BUT OTHERWISE ARBITRARY LAYOUT**, generic in the
     depth `d`, the word width `W` (up to the evaluator's fuel), the FOUR band bases, the control
@@ -718,7 +718,7 @@ theorem lkSeg_row_at_a_general_separated_layout_holds :
 
 #print axioms lkSeg_row_at_a_general_separated_layout_holds
 
-/-! ## §8 THE CONSEQUENCE — THE THREE ROWS BECOME GENERIC
+/-! ## §8 The consequence — the three rows become generic
 
 `SegCohAssemble.general_layout_implies_the_packed_rows` is the shipped step from the layout `Prop`
 to the packed rows; §8 runs it, so the three `_at_packed_layout` rows are now theorems of the
@@ -740,7 +740,7 @@ theorem unaryQROMSegCoh_row_at_d2_via_general_layout :
   packed_row_via_general_layout [] 2 2 (fun _ => ((1:Nat):ℂ)) (fun _ => 1) (fun _ => rfl)
     (by norm_num) (by norm_num) SegCohD2.lkSegC SegCohD2.lkSegC_is_the_lowering
 
-/-! ### §8a ANTI-VACUITY — THE WHOLE HYPOTHESIS BUNDLE HAS A MODEL **OFF** THE PACKED POINT
+/-! ### §8a Anti-vacuity — the whole hypothesis bundle has a model off the packed point
 
 `d = 1`, `W = 2`, `addrBase = 0`, `ancBase = 2`, `posBase = 5`, `posStride = 1`, `segLen = 2`,
 `segStride = 0`, `ctlW = 9`, `base = tOff = 3`, `cb = 11`, `dim = 12`, `T = tvNC` (non-constant).
@@ -784,7 +784,7 @@ theorem row_at_a_gapped_layout_and_a_nonconstant_table :
 #print axioms the_gapped_layout_reads_a_nonconstant_slice
 #print axioms row_at_a_gapped_layout_and_a_nonconstant_table
 
-/-! ## §9 ALL THREE `Lookup.prog` ROWS, AT THE GENERAL SEPARATED LAYOUT
+/-! ## §9 All three `Lookup.prog` rows, at the general separated layout
 
 `SegToCoh.lkCoh_row_of_lkSeg_row_generic` and `SegToCoh.lookup_row_of_lkSeg_row_generic` are
 already generic in `c : Ctx` and `dim`, so the general segment row carries the other two rows with

@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareOutcomes
 
-/-! # `gUnloop3`, LOWERED
+/-! # `gUnloop3`, lowered
 
 The reverse third loop's top unit: the rounds, then a ten-statement tail — the helper's Z
 readout (`mzDescending`), the residue rail's inlined X readout, a copy of the dlog word into the
@@ -25,7 +25,7 @@ open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (widthG)
 open HoareUnloop3RoundsLowering (roundG)
 
-/-! ## §1 THE PARSED BODY -/
+/-! ## §1 The parsed body -/
 
 /-- the rounds' whole record band -/
 def baseG : GExpr := .add (.var "cb") (.mul (.sub (.var "W3a") (.lit 2)) roundG)
@@ -81,7 +81,7 @@ def substitution (v : String → Nat) : List (String × GExpr) :=
 theorem filter_b (v : String → Nat) :
     (substitution v).filter (fun p ↦ p.1 != "b") = substitution v := rfl
 
-/-! ## §2 THE VALUES AND THE LOWERED COMMAND -/
+/-! ## §2 The values and the lowered command -/
 
 /-- the rounds' record band ends here: the tail's records start -/
 def base (v : String → Nat) : Nat := v "cb" + (v "W3a" - 2) * (2 * v "W3b" * bandWidth v)
@@ -123,7 +123,7 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
     (.useq (ppLCmd v) (.useq (ppHCmd v) (.useq (ventCmd v tb) (.useq (relLCmd v)
       (.useq (relHCmd v) (cxCmd v)))))))))
 
-/-! ## §3 THE LOWERING -/
+/-! ## §3 The lowering -/
 
 section lower
 variable (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat)

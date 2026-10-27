@@ -49,7 +49,7 @@ def gCX : Nat := 0
 def bZ : Nat := 0
 def bX : Nat := 1
 
-/-! ## §2. ONE CHECK, AS PHYSICAL SYSTEM CALLS.
+/-! ## §2. One check, as physical system calls.
 
 Emitted in dependency order: allocate, (rotate to `|+⟩` for an X-check), ROUTE, then the CNOTs, then
 measure.  The route sits before the first CNOT because in this model a two-qubit gate is only

@@ -107,7 +107,7 @@ theorem PreservesInvariant.imp {φ : Interp Cfg C S} {Pre : Cfg → Prop}
     PreservesInvariant φ Pre inv' impl :=
   fun c hc => hi c _ hc (h c hc)
 
-/-! ## §1b. CONFIGURATION REINDEXING
+/-! ## §1b. Configuration reindexing
 
 The third structural dimension, and the one the layer was missing.  §1 moves the
 PRECONDITION and §2 moves the INTERPRETATION; neither moves a certificate
@@ -644,7 +644,7 @@ theorem preservesInvariant_seq {Pre : Cfg → Prop} {inv : Cfg → S → Prop}
 
 end Sequential
 
-/-! ## §4b. LOOP / FOLD COMPOSITION
+/-! ## §4b. Loop / fold composition
 
 §4 is BINARY.  A binary law does not compose a loop, and every real program in
 this repo is a `forRange` — over windows, over bits, over primes.  Until this

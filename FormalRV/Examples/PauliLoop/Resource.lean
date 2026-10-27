@@ -65,7 +65,7 @@ theorem r92_specCostOK (F : Nat) (c : Ctx) (N : Nat)
   · trivial
 
 
-/-! ### §5 THE NEGATIVE CONTROLS -/
+/-! ### §5 The negative controls -/
 
 theorem r92_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ N) :

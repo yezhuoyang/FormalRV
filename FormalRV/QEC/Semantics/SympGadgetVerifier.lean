@@ -38,7 +38,7 @@ namespace FormalRV.QEC.Semantics.Symp
 open FormalRV.QEC
 open FormalRV.Framework.LDPC
 
-/-! ## §1. THE SYMPLECTIC CARRIER. -/
+/-! ## §1. The symplectic carrier. -/
 
 /-- A phase-free Pauli on `m` qubits: `2*m` bits, the X-sector `x` followed by the Z-sector `z`.
 Reusing `BoolVec` keeps every `GF2Rank` primitive (`rank`, `rowReduce`, `inRowspace`) applicable
@@ -103,7 +103,7 @@ def sympQldpc (m : Nat) (S : BoolMat) (Δ : Nat) : Bool :=
   S.all (fun r => decide (sympRowWeight m r ≤ Δ))
     && (List.range m).all (fun i => decide (sympColWeight m S i ≤ Δ))
 
-/-! ## §2. THE GADGET AND ITS NINE CLAUSES. -/
+/-! ## §2. The gadget and its nine clauses. -/
 
 /-- A claimed batched surgery gadget, symplectically.  Every field is implementer data. -/
 structure SympGadget where
@@ -241,7 +241,7 @@ def verify (g : SympGadget) : Bool :=
     && g.independentModStabOK
     && g.targetsAreLogicalOK && g.nontrivialOK && g.qldpcOK
 
-/-! ## §3. THE LEDGER — `k_merged + t = k_data` IS A THEOREM, NOT A CLAUSE. -/
+/-! ## §3. The ledger — `k_merged + t = k_data` is a theorem, not a clause. -/
 
 /-- **THE LOGICAL-COUNT CRITERION, DERIVED.**
 
@@ -292,7 +292,7 @@ theorem k_ledger_verified (g : SympGadget) (kd km : Nat)
 
 end SympGadget
 
-/-! ## §4. THE CONTROLS.
+/-! ## §4. The controls.
 
 Data code throughout: `[[4,2,2]]`, `S = ⟨XXXX, ZZZZ⟩`, `k_data = 2`.
 Its logicals: `X̄₁ = X₀X₁`, `Z̄₁ = Z₀Z₂`, `Ȳ₁ = X̄₁Z̄₁ = Y₀X₁Z₂`. -/
@@ -469,7 +469,7 @@ theorem dropsZChecks_rejected : dropsZChecks.verify = false := by decide
 
 theorem dropsZChecks_attribution : dropsZChecks.releaseOK = false := by decide
 
-/-! ## §5. THE LEDGER, INSTANTIATED. -/
+/-! ## §5. The ledger, instantiated. -/
 
 theorem goodX_ledger : (1 : Nat) + goodX.targets.length = 2 :=
   SympGadget.k_ledger_verified goodX 2 1 (by decide) (by decide) goodX_verifies
@@ -495,7 +495,7 @@ theorem symp_rank_is_css_rank :
     ∧ (4 : Nat) - rank d422 = 2 := by
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-! ## §6. WHAT IS STILL OPEN.
+/-! ## §6. What is still open.
 
 * **`targetsAreLogicalOK` is retained, not derived.**  Mathematically it follows from C3 ∧ C4 ∧ C5:
   `lift v` and `lift r` both lie in `rowspace(mergedS)`, which C3 makes isotropic, and the lift
@@ -514,7 +514,7 @@ theorem symp_rank_is_css_rank :
   `k_merged = k_data − t + gaugeCount`.  Stated, not implemented.
 -/
 
-/-! ## §7. THE PAPER-FAITHFUL POSITIVE CONTROL — THE GADGET THE OLD CLAUSES REJECTED.
+/-! ## §7. The paper-faithful positive control — the gadget the old clauses rejected.
 
 Every other positive control here (`goodX`, `goodZ`, `goodY`) happens to have `f_Z = 0`, i.e. an
 UNDEFORMED data code.  That is why nothing caught the defect: the whole example suite lived in the
@@ -566,7 +566,7 @@ theorem old_controls_were_all_undeformed :
     ∧ inRowspace cohenSymp.mergedS (cohenSymp.lift (d422.getD 1 [])) = false := by
   refine ⟨by decide, by decide⟩
 
-/-! ## §8. THE GATE. -/
+/-! ## §8. The gate. -/
 
 #verify_clean FormalRV.Framework.LDPC.dotBit_comm
 #verify_clean sympBit_self
@@ -596,7 +596,7 @@ theorem old_controls_were_all_undeformed :
 #verify_clean cohenSymp_ledger
 #verify_clean old_controls_were_all_undeformed
 
-/-! ## §9. THE REAL CODE — THE PAPER-FAITHFUL GADGET ON `lp15`.
+/-! ## §9. The real code — the paper-faithful gadget on `lp15`.
 
 `[[4,2,2]]` is a toy.  This section runs the verifier on the actual small LP code the whole vanilla-
 Shor stack is built on, with the gadget shape Cain–Xu specify: an ancilla graph whose vertices are
@@ -668,7 +668,7 @@ exists to preserve, and the graph shape preserves it — unlike the canonical "o
 to the whole logical" shape, whose weight grows with `|P̄|`. -/
 theorem lp15GraphGadget_stays_qldpc : lp15GraphGadget.qldpcOK = true := by decide
 
-/-! ## §10. THE CONTROL SUITE IS NO LONGER ALL-UNDEFORMED.
+/-! ## §10. The control suite is no longer all-undeformed.
 
 The defect that survived two rounds of review did so because every positive control had `f_Z = 0`.
 This theorem pins that the suite now spans both cases, so the blind spot cannot silently return. -/

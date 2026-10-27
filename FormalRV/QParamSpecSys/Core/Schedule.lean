@@ -259,7 +259,7 @@ def fitsAtB (bg : Res → Nat) (cap : Res → Option Nat) (bks : List Nat)
   && C.all (fun a => decide (a.siteFin ≤ t) || decide (t + b.siteHold ≤ a.start)
                      || b.sites.all (fun s => !a.sites.contains s))
 
-/-! ## §6. THE OBLIGATION. -/
+/-! ## §6. The obligation. -/
 
 /-- The instants worth testing for an earlier start: the release, plus every breakpoint above it. -/
 def candidatesB (bks : List Nat) (b : Task) (rel : Nat) : List Nat :=
@@ -559,7 +559,7 @@ def unresolvedCallsOf (G : List SysGadget) (p : SysProg) : List String :=
     | .call nm _ _ => if (G.find? (fun g => g.name == nm)).isSome then none else some nm
     | _ => none)
 
-/-! ## §8. THE REGIONS OF A FILE.
+/-! ## §8. The regions of a file.
 
 **TIGHTNESS IS CHECKED PER REGION, NEVER ON `resolved f`.**  Three reasons, all fatal to the
 alternative:
@@ -623,7 +623,7 @@ def loopSitesTripInvariant (env : String → Nat) (G : List SysGadget) : SysProg
       && loopSitesTripInvariant env G b
   | _ => true
 
-/-! ## §9. THE FILE-LEVEL VERDICTS. -/
+/-! ## §9. The file-level verdicts. -/
 
 /-- **EVERYTHING ABOUT A FILE'S SCHEDULE, FROM ONE PASS OVER ITS REGIONS.**
 

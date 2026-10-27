@@ -17,7 +17,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 60 — Deliverable D: SQIR-layout WellTyped specialization.
+/-! ## Deliverable D: SQIR-layout WellTyped specialization.
 
 The SQIR-exact layout uses `q_start = 2`, `flagPos = 1`, and the
 SQIR-faithful dimension `sqir_modmult_rev_anc bits = 3 * bits + 11`.
@@ -44,7 +44,7 @@ theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped_sqir_layout
   · intros i _; omega
   · omega
 
-/-! ## Tick 60 — Deliverable E: sizing relation from `BasicSetting`.
+/-! ## Deliverable E: sizing relation from `BasicSetting`.
 
 `BasicSetting` (Shor.lean §3) provides `N < 2^n ≤ 2 * N`.  The dirty-
 flag mod-N add requires `2 * N ≤ 2^bits`.  Choosing `bits := n + 1`
@@ -70,7 +70,7 @@ theorem BasicSetting_twoN_le_pow_succ
       _ = 2 ^ (n + 1) := by rw [Nat.pow_succ]; ring
   omega
 
-/-! ## Tick 61 — Below-workspace flag generalizations + SQIR-exact layout.
+/-! ## Below-workspace flag generalizations + SQIR-exact layout.
 
 The semantic theorems landed in Ticks 59–60 require
 `h_flag_above : q_start + 2*bits + 1 ≤ flagPos`.  The SQIR-exact

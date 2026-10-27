@@ -30,7 +30,7 @@ open FormalRV.Framework.BaseCom
 qparmspec_def cxPrepConstReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cPrepConst"
 qparmspec_def cxPrepMaskedReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cPrepMasked"
 
-/-! ## §6 `cPrepConst` — THE FIRST ROW WHOSE CELL IS AN `if`
+/-! ## §6 `cPrepConst` — the first row whose cell is an `if`
 
     gadget cPrepConst[q: addBase + n](addBase, cst, n):
       for 0 ≤ i < n:
@@ -81,9 +81,7 @@ theorem cPrepConst_lower (dim addBase cst n F : Nat) (env venv : List (String ×
                    else Com.cskip)) Com.cskip) :=
   cPrepConst_lower_gen cxGadgets dim addBase cst n F env venv rfl
 
-/-! ### §6b THE ROW -/
-
-/-! ## §7 `cPrepMasked` — the `if` CELL, NOW WITH A CONTROL WIRE
+/-! ## §7 `cPrepMasked` — the `if` cell, now with a control wire
 
     gadget cPrepMasked[q: addBase + n](ctrlIdx, addBase, cst, n):
       for 0 ≤ i < n:
@@ -108,7 +106,7 @@ that read stable; without it the `k`-th trip could read a wire an earlier trip h
 -- `ctrlFlip_fold_eq` MOVED TO `Corpus.ConstPrepBasis` (2026-08-26), with
 --   `constFlip_fold_eq` and for the same reason.
 
-/-! ### §7a THE CIRCUIT -/
+/-! ### §7a The circuit -/
 
 /-- `cPrepMasked`'s lowering AT `cxGadgets`. -/
 theorem cPrepMasked_lower (dim ctrlIdx addBase cst n F : Nat) (env venv : List (String × Nat)) :
@@ -120,8 +118,6 @@ theorem cPrepMasked_lower (dim ctrlIdx addBase cst n F : Nat) (env venv : List (
                   (if Nat.testBit cst k then Com.embedU (BaseUCom.CNOT ctrlIdx (addBase + k))
                    else Com.cskip)) Com.cskip) :=
   cPrepMasked_lower_gen cxGadgets dim ctrlIdx addBase cst n F env venv rfl
-
-/-! ### §7b THE ROW -/
 
 end FormalRV.Audit.CainXu2026.SemanticProof
 

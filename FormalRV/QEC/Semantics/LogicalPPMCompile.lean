@@ -38,7 +38,7 @@ open FormalRV.QEC.Semantics.General
 open FormalRV.QEC.Semantics.Capstone
 open FormalRV.QEC.Semantics.LPSuite
 
-/-! ## §1. THE REALISATION CERTIFICATE. -/
+/-! ## §1. The realisation certificate. -/
 
 /-- **A CERTIFICATE THAT ONE LOGICAL PAULI IS MEASURED BY THE GADGET `g`.**
 
@@ -108,7 +108,7 @@ added: `Layer.width` previously counted certificates that decoded nothing. -/
 theorem Realization.width_pos {g : SympGadget} (R : Realization g) : 0 < R.rows.length :=
   List.length_pos_of_ne_nil R.hne
 
-/-! ## §1b. THE OBLIGATION THE CERTIFICATE STILL DOES NOT CARRY.
+/-! ## §1b. The obligation the certificate still does not carry.
 
 `hnontrivial` excludes the identity target.  It does NOT exclude a target that lies in the merged
 STABILIZER group — such an operator is measured deterministically and carries no logical
@@ -121,7 +121,7 @@ linear functional vanishing on every generator but not on the target. -/
 def TargetIsLogical (g : SympGadget) (R : Realization g) : Prop :=
   ¬ InRowspace g.mergedS R.target
 
-/-! ## §2. A LAYER: SEVERAL MEASUREMENTS, ONE MERGE.
+/-! ## §2. A layer: several measurements, one merge.
 
 This is the definition of parallel PPM at the compiler's level.  A layer is a list of realisations
 sharing a gadget; the gadget is entered once, and every realisation in the list is decoded from that
@@ -146,7 +146,7 @@ theorem Layer.all_decode {g : SympGadget} (L : Layer g)
 /-- The number of logical bits a layer extracts from its single merge. -/
 def Layer.width {g : SympGadget} (L : Layer g) : Nat := L.length
 
-/-! ## §2b. ONE MERGE, NOT SEVERAL.
+/-! ## §2b. One merge, not several.
 
 `Layer.all_decode` gives each realisation its OWN projector over its OWN generators.  That is a
 statement about several small merges, not about one — and "parallel" means one.  The gap was real
@@ -206,7 +206,7 @@ theorem joint_decode_snd {g : SympGadget} (R S : Realization g)
       Instr.comm_bigProj (R.rows.map (rowMat g.mergedN)) outR hcomm,
       Matrix.mul_assoc, S.decodes hiso hwid outS hS, Matrix.mul_smul]
 
-/-! ## §3. THE `lp15` INSTANCE — A GENUINE TWO-TARGET LAYER. -/
+/-! ## §3. The `lp15` instance — a genuine two-target layer. -/
 
 /-- `X̄₀`, realised by generators `r6 = X₂X_{a₀}` and `r7 = X₃X_{a₀}`. -/
 def realX0 : Realization lpBatch2 where
@@ -284,7 +284,7 @@ theorem lp15Layer_targets_differ : realX0.target ≠ realX1.target := by decide
 theorem lp15Layer_rows_disjoint :
     ∀ r ∈ realX0.rows, r ∉ realX1.rows := by decide
 
-/-! ## §3b. THE CROSS-BLOCK LAYER — THE LAYOUT THAT IS ACTUALLY LOWERABLE.
+/-! ## §3b. The cross-block layer — the layout that is actually lowerable.
 
 `lp15Layer` measures `X̄₀` and `X̄₁` of the SAME block.  That is the 3-per-block layout which
 `SimSquare`'s `cx_not_homogeneous_at_three` rules out as unlowerable — so as a demonstration of a
@@ -348,7 +348,7 @@ set_option maxRecDepth 400000 in
 /-- **THE TWO TARGETS ARE DIFFERENT OPERATORS** — two bits, not one bit twice. -/
 theorem crossLayer_targets_differ : crossX0.target ≠ crossX1.target := by decide
 
-/-! ## §4. THE SHOR HOOK-UP, STATED AS AN OBLIGATION.
+/-! ## §4. The Shor hook-up, stated as an obligation.
 
 What is missing is not a proof but two pieces of DATA, and naming them is more useful than prose. -/
 
@@ -383,7 +383,7 @@ theorem RealizesProgram_empty (g : SympGadget) : RealizesProgram g [] := by
   intro T hT
   exact absurd hT (List.not_mem_nil)
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean Realization.decodes
 #verify_clean Realization.prod_rows

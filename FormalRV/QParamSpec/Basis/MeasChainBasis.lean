@@ -40,7 +40,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail (pureOf)
 open Matrix
 
-/-! ## §1 `bandMix` — THE RECORD BAND
+/-! ## §1 `bandMix` — the record band
 
 `bandMix dim cb m g` is the `2^m`-fold, PROPERLY NORMALISED mixture over the outcomes of the `m`
 record slots `[cb, cb+m)`, on top of the core assignment `g`.  It depends on the program through
@@ -96,7 +96,7 @@ theorem bandMix_succ_low (dim cb : Nat) :
       simp only [smul_add]
       abel
 
-/-! ## §2 `bandMix` IS HERMITIAN AND LIVES UNDER ANY PROJECTOR THAT ONLY READS BELOW THE BAND -/
+/-! ## §2 `bandMix` is Hermitian and lives under any projector that only reads below the band -/
 
 theorem bandMix_conjT (dim cb : Nat) : ∀ (m : Nat) (g : BasisFn),
     (bandMix dim cb m g)ᴴ = bandMix dim cb m g := by
@@ -125,7 +125,7 @@ theorem bandMix_support (dim cb : Nat) (P : DensityMat dim) : ∀ (m : Nat) (g :
           rw [hh k hk, update_neq g (cb+m) k true (by omega)]))]
       rfl
 
-/-! ## §3 `Frames` — A BIT-ACTION THAT IS BLIND AT AND ABOVE A WIRE
+/-! ## §3 `Frames` — a bit-action that is blind at and above a wire
 
 THE WIRE ARGUMENTS OF `Frames_comp` ARE EXPLICIT ON PURPOSE.  `fun f => ?G (?F f)` is not a
 higher-order pattern, so with them implicit Lean solves `?G := the whole thing`, `?F := id` and
@@ -155,7 +155,7 @@ theorem Frames_comp (B : Nat) (F G : (Nat → Bool) → (Nat → Bool))
   show G (F (update g s b)) = _
   rw [hF g s b hs, hG (F g) s b hs]
 
-/-! ## §4 PUSHING A CHANNEL THROUGH A BAND — BOTH DIRECTIONS -/
+/-! ## §4 Pushing a channel through a band — both directions -/
 
 /-- **THE STEP THAT MAKES THE LEDGER COMPOSE (DESCENDING).**  Push a channel that writes
 the BOTTOM `m` slots through a mixture already spread over the TOP `k` slots.  The whole proof
@@ -228,7 +228,7 @@ theorem MxL_push' {dim : Nat} (Bw T k : Nat) (Bc : BaseCom dim)
         show m + 1 + k = (m + k) + 1 from by omega,
         bandMix_succ_low dim base (m + k) (Fb g)]
 
-/-! ## §5 `MxLC` — THE `BaseCom`-LEVEL MIXTURE LEDGER, AND R2
+/-! ## §5 `MxLC` — the `BaseCom`-level mixture ledger, and R2
 
 THIS IS THE RULE THE `hpair` TABLE CANNOT STATE.  `MxLC dim base k C F` is what a MEASURING
 callee satisfies: on a clean record band it maps a pure basis state to the band mixture over the
@@ -278,7 +278,7 @@ theorem MxLC_pure_seq {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
   exact hb (Fa f) (fun i hi => by
     rw [Frames_fixes hFa f (base+i) (by omega)]; exact hf i hi)
 
-/-! ## §6 THE DRIVER FOR A NON-RELABELLING ROW
+/-! ## §6 The driver for a non-relabelling row
 
 `BasisRail.specTriple_of_basis_relabel` bakes in `c_eval C (pureOf …) = pureOf (act …)`, which a
 MIXTURE can never meet.  This is the same theorem with that conjunct REMOVED: it does the
@@ -303,7 +303,7 @@ theorem specTriple_of_writer_support
   rw [toVec_of_isBasis _ _ _ _ _ hpre]
   exact hc'
 
-/-! ## §7 THE GATE -/
+/-! ## §7 The gate -/
 
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.bandMix_zero
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.bandMix_succ_low

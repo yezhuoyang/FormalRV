@@ -77,7 +77,7 @@ theorem pKron_length (ℓ : Nat) (A B : List (List Circ)) :
     (pHcat L R).length = min L.length R.length := by
   simp [pHcat]
 
-/-! ## §2. THE CHECK COUNT OF ANY LIFTED PRODUCT. -/
+/-! ## §2. The check count of any lifted product. -/
 
 /-- **A LIFTED PRODUCT MEASURES `2·rA·nA·ℓ` PARITIES PER ROUND.**
 
@@ -142,7 +142,7 @@ theorem patchChecks_lp24 : patchChecks lp24 = 3822 := by
   rw [show lp24 = liftedProduct 91 A_lp24 3 7 from rfl,
       patchChecks_liftedProduct 91 3 7 A_lp24 hr hc]
 
-/-! ## §4. THE DEFECT, AS A THEOREM.
+/-! ## §4. The defect, as a theorem.
 
 The shipped presets declare `checks_per_block = n − k`.  These say what the extraction actually
 measures.  They differ, and the direction is an UNDER-declaration of the decoder's input. -/
@@ -172,7 +172,7 @@ theorem lp_count_varies :
   rw [patchChecks_lpproc, patchChecks_lp16, patchChecks_lp20, patchChecks_lp24]
   exact ⟨by omega, by omega, by omega⟩
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean FormalRV.QEC.Codes.LiftedProduct.LPCheckCount.liftMat_length
 #verify_clean FormalRV.QEC.Codes.LiftedProduct.LPCheckCount.pKron_length

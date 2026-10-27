@@ -69,7 +69,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix
 
-/-! ## §3 THE ARTIFACT, PINNED
+/-! ## §3 The artifact, pinned
 
 Cheap `rfl` pins so a drifting `.prog` moves these lines rather than silently changing what the
 theorem below is about. -/
@@ -89,7 +89,7 @@ theorem top_outcomes_is_a_probability_lower_bound :
 theorem top_assumes_is_present : gTopReq.assumes ≠ none := by
   intro h; exact absurd h (by decide)
 
-/-! ## §4 THE NUMBER THEORY — PROVED
+/-! ## §4 The number theory — proved
 
 In the Ekerå–Håstad RSA setting the short discrete logarithm is `d = p + q - 2` for `N = p·q`
 (main.tex §2.3).  Recovering `d` therefore determines the factorisation: `q = d - p + 2`. -/
@@ -112,7 +112,7 @@ theorem factor_from_short_dlog (N d p q : Nat)
     have hq' : d - p + 2 = q := by omega
     rw [hq', hN]
 
-/-! ## §5 THE PAPER'S OWN ASSUMPTIONS, NAMED
+/-! ## §5 The paper's own assumptions, named
 
 Each is a `Prop` carrying the paper's own words; none is an `axiom`, so every consumer shows them
 in its hypothesis list. -/
@@ -144,7 +144,7 @@ classical number theory and is assumed here exactly as the paper assumes it. -/
 def EHRecoversShortDlog {α : Type} (good : α → Prop) (recover : α → Nat) (d : Nat) : Prop :=
   ∀ a, good a → recover a = d
 
-/-! ## §6 THE FULL SEMANTIC CORRECTNESS THEOREM
+/-! ## §6 The full semantic correctness theorem
 
 **THE FIRST DRAFT OF THIS SECTION WAS VACUOUS AND IS RETRACTED.**  It concluded
 `specOutcomesOf gTopReq … ∧ (∀ a, good a → … factor …)`, whose first conjunct is the hypothesis
@@ -242,7 +242,7 @@ structure PaperAssumptionLedger (dev : Nat → Nat) (eps m : Nat)
   /-- The Coppersmith mod-`MP` step (main.tex l.~543, "I'll continue … pretending"). -/
   coppersmith : CoppersmithModMPApproximation m qftErr
 
-/-! ## §8 ANTI-VACUITY CONTROLS -/
+/-! ## §8 Anti-vacuity controls -/
 
 /-- **CONTROL (1) — THE RSA SETTING IS INHABITED.**  `N = 15 = 3·5`, `d = 3 + 5 - 2 = 6`. -/
 theorem rsa_setting_inhabited :

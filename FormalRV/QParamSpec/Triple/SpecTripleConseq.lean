@@ -35,7 +35,7 @@ open Matrix
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! ## §1  THE POSTCONDITION SIDE OF `specTriple`, NAMED. -/
+/-! ## §1  The postcondition side of `specTriple`, named. -/
 
 /-- **WHAT IT MEANS FOR A STATE TO SATISFY A BLOCK'S `ensures`.**
 
@@ -80,7 +80,7 @@ theorem specTriple_eq_runPost (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ct
       = underBinders de fuel b.binders c (fun c' => runPost de fuel c' dim b.assumes b.ensures C) :=
   rfl
 
-/-! ## §2  THE RULE. -/
+/-! ## §2  The rule. -/
 
 /-- **WEAKEN THE POSTCONDITION — THE MISSING INFERENCE RULE.**
 

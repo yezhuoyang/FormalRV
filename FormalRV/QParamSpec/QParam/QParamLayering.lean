@@ -44,7 +44,7 @@ namespace FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1 WHICH KEYS HAVE A MEANING AT ALL -/
+/-! ## §1 Which keys have a meaning at all -/
 
 /-- **THE SEVEN KEYS A PARSED `resource` LINE CAN ACTUALLY CLAIM SOMETHING WITH.**
 
@@ -65,7 +65,7 @@ free green obligation — the `checker-clause-never-instantiated` shape, in the 
 def resourceIsFullyMeant (b : SpecBlock) : Prop :=
   ∀ k v, (k, v) ∈ b.resource → resKeyHasMeaning k = true
 
-/-! ## §2 THE `R_depth` MEANING
+/-! ## §2 The `R_depth` meaning
 
 **THIS ADDS A MEANING FUNCTION, IT DOES NOT REDEFINE ONE.**  `specCostOK` is untouched and still
 owns its five keys; this owns two more.  The two are disjoint by construction — `resKeyHasMeaning`

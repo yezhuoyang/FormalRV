@@ -44,14 +44,14 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)
 open Matrix
 
-/-! ## §0. THE TRANSPORT ALGEBRA MOVED OUT — `Basis/BasisAct.lean`
+/-! ## §0. The transport algebra moved out — `Basis/BasisAct.lean`
 
 `BasisAct` and its algebra are not about Grover: a matrix acting on basis states by a
 permutation with a phase is the shape of every exact basis-permuting gate.  Opened below, so
 every use in §1 onward reads exactly as it did. -/
 
 
-/-! ## §1. THE ORACLE HALF -/
+/-! ## §1. The oracle half -/
 
 /-- The amplitude function of a sign-flip oracle: `-1` exactly at the marked labels. -/
 def signFlip (mark : (Nat → Bool) → Bool) : (Nat → Bool) → ℂ :=
@@ -251,7 +251,7 @@ theorem oracle_half_masked (dim base : Nat) (p : Nat → Bool) (n : Nat) (hfit :
           (fun x => if mark (maskPerm base p n (F x)) then -(α x) else α x) F :=
   oracle_half (BasisAct.maskedOracle dim base p n hfit hD) S α F
 
-/-! ### §1.4 NON-VACUITY CONTROLS -/
+/-! ### §1.4 Non-vacuity controls -/
 
 /-- The oracle half is INHABITED at a real gate — the language's own `CZ`, at abstract `dim`. -/
 theorem oracle_half_is_inhabited (dim base q t : Nat) (p : Nat → Bool) (n : Nat)
@@ -274,7 +274,7 @@ theorem oracle_half_degenerates_at_empty_mark {dim : Nat}
   oracle_half (dim := dim) (M := 1) (mark := fun _ => false)
     ((BasisAct.one dim).congr (fun _ => by simp [signFlip]) (fun _ => rfl)) S α F
 
-/-! ## §2. THE DIFFUSION HALF
+/-! ## §2. The diffusion half
 
 `H^⊗n` is NOT a `BasisAct`: it sends one basis vector to a `2^n`-term sum, so §0 does not reach it.
 Everything below is what the diffusion needs BESIDES that one fact, and all of it is PROVED. -/
@@ -501,7 +501,7 @@ theorem diffusion_from_bandSpan (dim base n : Nat) (hfit : base + n ≤ dim)
   congr 1
   module
 
-/-! ### §2.5 THE DIFFUSION AT `superOf` LEVEL — INVERSION ABOUT THE MEAN
+/-! ### §2.5 The diffusion at `superOf` level — inversion about the mean
 
 **THE INDEX SET IS FORCED.**  It is `Finset.range (2^n)`, NOT an arbitrary `S`.  On a proper
 subset the diffusion's output is supported OUTSIDE `S` (every absent label picks up `2μ`), so
@@ -546,7 +546,7 @@ theorem diffusion_on_superOf (dim base n : Nat) (Ddiff : Square dim) (α : Nat �
     ring
   rw [superOf_eq_ket, conj_outer, hket, superOf_eq_ket]
 
-/-! ## §3. THE RESIDUAL — ONE NAMED LEMMA -/
+/-! ## §3. The residual — one named lemma -/
 
 /-- **THE REMAINING MATHEMATICAL FACT IN L1.**
 
@@ -581,7 +581,7 @@ theorem diffusion_half_of_bandSpan (hBS : BandSpan)
   obtain ⟨c, hc⟩ := hBS dim base n x hfit (Finset.mem_range.mp hx)
   exact diffusion_from_bandSpan dim base n hfit Dmid hDmid x (Finset.mem_range.mp hx) c hc
 
-/-! ## §4. THE ITERATE — §1 ∘ §2 -/
+/-! ## §4. The iterate — §1 ∘ §2 -/
 
 /-- **ONE GROVER ITERATE MAPS `superOf` TO `superOf`, SAME INDEX SET, SAME LABEL MAP.**
 
@@ -631,7 +631,7 @@ theorem grover_iterate_on_superOf (hBS : BandSpan)
 #print axioms diffusion_half_of_bandSpan
 #print axioms grover_iterate_on_superOf
 
-/-! ## §6. AUDIT ADDITIONS -/
+/-! ## §6. Audit additions -/
 
 /-! ### §6.1 The §2.5 sign claim, discharged.
 
@@ -682,7 +682,7 @@ theorem masked_marks_exactly_one (base n s x : Nat) (hs : s < 2 ^ n) (hx : x < 2
   · intro h i hi
     exact (masked_bit base n s x i hi).mpr (by rw [h])
 
-/-! ### §6.3 THE SECOND GAP — `hDmid`.
+/-! ### §6.3 The second gap — `hDmid`.
 
 `MidSpec dim base n Dmid` is LITERALLY the `hDmid` hypothesis of `diffusion_half_of_bandSpan` and
 `grover_iterate_on_superOf`.  Note the `±1` is at type **ℤ** (zsmul): the literal in the original
@@ -773,7 +773,7 @@ theorem midSpec_two (dim base : Nat) (hfit : base + 2 ≤ dim) :
     rw [h0, h1]
     simp
 
-/-! ### §6.4 THE ITERATE WHOSE ONLY HYPOTHESIS IS `BandSpan`.
+/-! ### §6.4 The iterate whose only hypothesis is `BandSpan`.
 
 Both the oracle kernel `D` and the diffusion middle `Dmid` are discharged by REAL language gates
 (`CZ` at wires `base`, `base+1`, X-masked).  What remains is `BandSpan` and nothing else — which is
@@ -809,7 +809,7 @@ theorem grover_iterate_language_n2 (hBS : BandSpan) (dim base : Nat) (hfit : bas
 
 end FormalRV.Examples.Grover.Spec.L1
 
-/-! ## §7.  THE VERIFIER GATE -/
+/-! ## §7.  The verifier gate -/
 
 #verify_clean FormalRV.Examples.Grover.Spec.L1.grover_iterate_on_superOf
 #verify_clean FormalRV.Examples.Grover.Spec.L1.diffusion_half_of_bandSpan

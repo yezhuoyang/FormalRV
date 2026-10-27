@@ -31,7 +31,7 @@ open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder BigOperators
 
-/-! ## §3 THE CALLEE ROWS, AS CELLS TRIPLES -/
+/-! ## §3 The callee rows, as cells triples -/
 
 /-! ### the cascade row (copies and uncopies) -/
 

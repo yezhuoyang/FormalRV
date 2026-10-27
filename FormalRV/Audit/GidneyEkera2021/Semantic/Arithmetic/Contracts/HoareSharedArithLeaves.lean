@@ -30,10 +30,6 @@ open FormalRV.Framework.Boolean (majority)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets)
 
-/-! ## §1 The reverse bridge over a finite set of basis terms -/
-
-/-! ## §2 A triple Σ-ket as one finite sum over `((u, v), z)` -/
-
 /-! ## §3 The two rows, pinned; context; geometry -/
 
 def mReq : SProp' :=
@@ -69,10 +65,6 @@ structure MGeom (dim a b cin : Nat) : Prop where
   ha : a < dim
   hb : b < dim
   hc : cin < dim
-
-/-! ## §4 The basis states on the three wires, and the two cells' actions -/
-
-/-! ## §5 The rows' vectors and wires -/
 
 /-! ## §6 The two rows, and their parsed calls -/
 

@@ -25,7 +25,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §25 THE VENT LEDGER — ONE RECORD-PARITY GRID PER PHASEUP
+/-! ## §25 The vent ledger — one record-parity grid per phaseup
 
 **THE PRE-FLIGHT WAS RUN FIRST** (`scripts/lean_checks/ProbeSpecPreflight.lean`, owner's standing
 instruction), on the three columns this section serves:
@@ -97,7 +97,7 @@ theorem gParityGrid_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     simp [Finset.sum_const, Finset.card_range]
     ring
 
-/-! ### §25b THE TWO INLINED BLOCKS OF `gLoop4Step`, EACH AS ITS OWN THEOREM
+/-! ### §25b The two inlined blocks of `gLoop4Step`, each as its own theorem
 
 **A `_` FOR AN INLINED BODY DOES NOT ELABORATE.**  `cost_embed`/`cost_cif_body` determine their
 body `b` by unifying their CONCLUSION with the goal, so an argument that is itself a `cost_seq`
@@ -179,7 +179,7 @@ theorem cmpBlock_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (F : Nat) (hF : 
         (gidneyCompare_elab_cost eenv lenv f cmpN cmpCb MapExpr.idM rfl j hcN))
       (mxDescending_elab_cost eenv lenv (f + 15) mxW mxB mxS mxCb MapExpr.idM rfl (j + 2) hmx))
 
-/-! ### §25c `gLoop4Step` — THE EIGHTEENTH COLUMN, AND THE FIRST WITH A VENT
+/-! ### §25c `gLoop4Step` — the eighteenth column, and the first with a vent
 
 THIRTEEN STATEMENTS, EVERY ONE OF THEM ALREADY PRICED: `cxCascade` ×2 (§6b), `lookupPP` ×2
 (§20), `gidneyModAddSub` (§22a), `mxDescending` ×2 (§6b), the INLINED `gidneyModAddBack` (§25b),

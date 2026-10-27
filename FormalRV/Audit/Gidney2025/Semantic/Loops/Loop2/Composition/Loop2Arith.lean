@@ -38,7 +38,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Loop2Arith
 
-/-! ## §1 THE `.prog`'s FOUR DEFINES, AS `Nat` FUNCTIONS -/
+/-! ## §1 The `.prog`'s four defines, as `Nat` functions -/
 
 def l2thrNat (cl md n : Nat) : Nat := md * 2 ^ (n - cl)
 
@@ -51,7 +51,7 @@ def l2fixNat (cl md y n : Nat) : Nat :=
 
 def loop2StepNat (cl md x n : Nat) : Nat := l2fixNat cl md (l2subNat cl md x n) n
 
-/-! ## §2 THE CORE IDENTITY
+/-! ## §2 The core identity
 
 The circuit ADDS `M − thr`; the define ADDS `M` and SUBTRACTS `thr % M`.  Equal exactly when
 `thr < M` — and that is where the `requires` is spent. -/
@@ -60,7 +60,7 @@ theorem addConst_eq_sub_core (a M thr : Nat) (h : thr < M) :
     (a + (M - thr)) % M = (a + M - thr % M) % M := by
   rw [Nat.mod_eq_of_lt h, show a + (M - thr) = a + M - thr from by omega]
 
-/-! ## §3 STATEMENT ONE **IS** `l2sub`
+/-! ## §3 Statement one is `l2sub`
 
 `addConstNoCarry(n+1, D, cb)` writes `(x % 2^(n+1) + D) % 2^(n+1)` into the low `n+1` bits and
 leaves the rest — which is exactly the `define`, by §2. -/
@@ -75,7 +75,7 @@ theorem l2sub_is_addConst (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 ^ n) :
     omega
   rw [addConst_eq_sub_core (x % 2 ^ (n + 1)) (2 ^ (n + 1)) (l2thrNat cl md n) hlt]
 
-/-! ## §4 STATEMENT TWO **IS** `l2fix`
+/-! ## §4 Statement two is `l2fix`
 
 `conditionalAddPNC(n, 3n+1, thr, cb+n)` adds `thr` to the low `n` bits when bit `n` is set, and
 does nothing otherwise.  The `otherwise` branch is NOT trivial: the circuit still adds `0` and
@@ -94,7 +94,7 @@ theorem l2fix_is_condAdd (cl md y n : Nat) :
     have hle : y % 2 ^ n ≤ y := Nat.mod_le _ _
     omega
 
-/-! ## §5 THE TWO STATEMENTS, COMPOSED, ARE `loop2Step` -/
+/-! ## §5 The two statements, composed, are `loop2Step` -/
 
 theorem loop2Step_is_composite (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 ^ n) :
     (fun y => (y - y % 2 ^ n)
@@ -106,7 +106,7 @@ theorem loop2Step_is_composite (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 ^ 
   rw [l2sub_is_addConst cl md x n hthr]
   exact l2fix_is_condAdd cl md (l2subNat cl md x n) n
 
-/-! ## §6 THE INVERSE STEP — `gUnloop2Step`'s TWO STATEMENTS
+/-! ## §6 The inverse step — `gUnloop2Step`'s two statements
 
       gadget gUnloop2Step(n, cl, modulus, dlogBase, cb):
         @ shift(dlogBase): conditionalAddPNC(n, 3*n+1, 2^n - modulus*2^(n-cl), cb)

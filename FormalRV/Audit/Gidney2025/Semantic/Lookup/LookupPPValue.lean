@@ -39,7 +39,7 @@ open FormalRV.Shor.Program.GateLang (GExpr ArrEnv VarEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §1.  READING BACK AN `actFold` OF CONSTANT WRITES. -/
+/-! ## §1.  Reading back an `actFold` of constant writes. -/
 
 theorem update_read_eq (g : BasisFn) (s : Nat) (b : Bool) : update g s b s = b := by
   show (if s = s then b else g s) = b
@@ -78,7 +78,7 @@ theorem actFold_clear_hit (base : Nat) (wr : Nat → Nat) :
         · exact absurd (hsm ▸ hq) hm
         · exact ih g q ⟨s, by omega, hq⟩
 
-/-! ## §2.  ONE TRIP OF THE MEASURED PHASE. -/
+/-! ## §2.  One trip of the measured phase. -/
 
 /-- `ppBase + (1+s) + 2^d` is `(ppBase + (1+s)) + 2^d`; the fold rules of §1 want the offset on
 the RIGHT of the base.  Same number, different term. -/
@@ -112,7 +112,7 @@ theorem relInnerAct_miss (ppBase k i q : Nat) (g : BasisFn)
   refine actFold_clear_miss ppBase _ _ g q (fun s hs => ?_)
   exact h ((1 + s) + 2 ^ (k - 1 - i)) (by omega) (by omega)
 
-/-! ## §3.  THE WHOLE MEASURED PHASE. -/
+/-! ## §3.  The whole measured phase. -/
 
 theorem relFold_hit (ppBase k : Nat) : ∀ (m w : Nat), m ≤ k → ∀ g : BasisFn,
     (∃ i, i < m ∧ 2 ^ (k - 1 - i) < w ∧ w < 2 ^ (k - i)) →
@@ -197,7 +197,7 @@ theorem relPhase_keeps (ppBase k w : Nat) (g : BasisFn)
         omega
     omega
 
-/-! ## §4.  `ppUpto` AT THE CELLS THE UNDO LOOP TOUCHES. -/
+/-! ## §4.  `ppUpto` at the cells the undo loop touches. -/
 
 theorem testBit_two_pow_self_or_not (i m : Nat) :
     Nat.testBit (2 ^ i) m = decide (i = m) := by
@@ -233,7 +233,7 @@ theorem ppUpto_two_pow (addr i : Nat) : ∀ m, i < m → ppUpto addr (2 ^ i) m
         simp
 
 
-/-! ## §5.  THE UNDO LOOP.
+/-! ## §5.  The undo loop.
 
 `for 0 ≤ i < k: CX(addrBase+i, ppBase+2^i)` writes cell `2^i` and READS `addrBase+i`.  The reads
 are never clobbered — the whole address register sits strictly below `ppBase` — and the writes are
@@ -288,7 +288,7 @@ theorem relUndoFold_hit (addrBase ppBase : Nat) : ∀ (m i : Nat), i < m → add
         rw [update_read_ne _ _ _ _ hne]
         exact ih i (by omega) (by omega) g
 
-/-! ## §6.  WHAT EACH STAGE LEAVES ALONE.
+/-! ## §6.  What each stage leaves alone.
 
 One predicate covers all three stages: `powerProduct` and the release touch nothing BELOW `ppBase`,
 the table loop touches nothing AT OR ABOVE `addrBase`.  Both facts are pure wire arithmetic and both
@@ -409,7 +409,7 @@ theorem FixesOn_tblAll (addrBase : Nat) (tanf : Nat → Nat)
   exact FixesOn_tblInner addrBase tanf tOff ppBase posBase posStride S j (by omega)
 
 
-/-! ## §7.  THE THREE BANDS OF `lookupPPAct`. -/
+/-! ## §7.  The three bands of `lookupPPAct`. -/
 
 /-- `powerProduct`'s act on the two bands the row reads — `ppPrefix_bands` then `ppFold_bands`,
 both from GE2021's lane, at `m := a - 1`. -/
@@ -573,13 +573,13 @@ theorem lookupPPAct_bands (a W addrBase ppBase posBase posStride tOff addr : Nat
       FormalRV.Audit.GidneyEkera2021.SemanticProof.ppProd_eq addr S a]
 
 
-/-! ## §8.  THE SPEC BLOCK, READ FROM THE FILE. -/
+/-! ## §8.  The spec block, read from the file. -/
 
 qparmspec_def gLookupPPReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "lookupPP"
 
 
 
-/-! ### §8a.  ONE CELL OF A CONTIGUOUS BAND WHOSE BASE IS NOT `0`.
+/-! ### §8a.  One cell of a contiguous band whose base is not `0`.
 
 `BasisRail.writerCells_range_mem` is stated at `Band.range Space.q (lit 0) E` — `lookupPP`'s two
 contiguous bands both start at a VARIABLE (`addrBase`, `ppBase`), so it does not apply.  These are
@@ -837,7 +837,7 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.lookupPP_bounds_of_requires
 
 
-/-! ## §13.  THE `requires` COLUMN, PINNED — AND THE CLAUSE I ADDED, JUSTIFIED. -/
+/-! ## §13.  The `requires` column, pinned — and the clause I added, justified. -/
 
 /-- the eight conjuncts of `spec lookupPP`'s `requires`, transcribed. -/
 def lpRequires : SProp' :=

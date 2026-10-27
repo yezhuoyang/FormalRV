@@ -46,7 +46,7 @@ open FormalRV.Shor.MeasuredLookupUncompute (measBitUncompute)
 
 set_option autoImplicit false
 
-/-! ## §1. MEASURING A WIRE TWICE IS MEASURING IT ONCE -/
+/-! ## §1. Measuring a wire twice is measuring it once -/
 
 /-- **MEASUREMENT IDEMPOTENCE ACROSS A BRANCH.**
 
@@ -114,7 +114,7 @@ theorem measure_meas_is_not_syntactically_meas (dim n : Nat) (A B : BaseCom dim)
   intro h
   exact absurd h (by simp [FormalRV.Framework.BaseCom.measure])
 
-/-! ## §2. THE PROGRAM'S MEASURED-UNCOMPUTE STEP -/
+/-! ## §2. The program's measured-uncompute step -/
 
 /-- The program's per-bit measured uncompute, schematically: X-basis measure `q`, then on outcome `1`
 apply the correction and reset.  `powerProductRelease`'s inner body is this at
@@ -179,7 +179,7 @@ theorem measStep_at_the_alias_never_corrects
   measStep_toBaseCom aenv dim env off q q body P hb
 
 
-/-! ## §3. THE CORRECTED QROM RELEASE IS GIDNEY'S AND-UNCOMPUTE
+/-! ## §3. The corrected QROM release is gidney's and-uncompute
 
 §2 needs the correction to lower to a single `Com.embedU`.  The corrected reader
 (`GidneyPrograms.unaryQROMSegCoh`) writes it as `H addr ⨾ CX ctrl addr ⨾ H addr`, which lowers to a
@@ -287,7 +287,7 @@ theorem right_nested_release_is_not_measStep :
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.qromSegCohBody_is_library
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.right_nested_release_is_not_measStep
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.czBody_c_equiv_embedU_CZ
-/-! ## §5. THE SHIPPED UNLOOKUP, AS THE SPEC WRITES IT
+/-! ## §5. The shipped unlookup, as the spec writes it
 
 A note on method, because it cost a stall.  An audit of `ge2021Unlookup` against GE2021 found a
 real ancilla-profile deviation (the power-product phaseup allocates ~2√(2^w) fresh wires where the
@@ -390,7 +390,7 @@ theorem unlk_middle_needs_expansion :
       [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM).toBaseCom [] 8 [] 0).isNone
       = true := rfl
 
-/-! ### §5b. THE TWO PURE STAGES, ON THE DENSITY RAIL
+/-! ### §5b. The two pure stages, on the density rail
 
 Both are `forRange`s containing `measure` / `cif`, so they do NOT lower through `toGate?` at all — the
 `Gate` route is unavailable and `CircBaseComBridge.toBaseCom_forRange_foldl` is what reaches them. -/

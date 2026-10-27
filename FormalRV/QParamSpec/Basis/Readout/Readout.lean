@@ -41,7 +41,7 @@ theorem writeCell_assign (dim j r : Nat) (hj : j < dim) (hr : r < dim) (f : Basi
       | false => rfl
     rw [hfj, ← hrec, update_self]
 
-/-! ## §2  THE FOLD, AND THE THREE FACTS.
+/-! ## §2  The fold, and the three facts.
 
 Every fact is stated inside a fixed total width `N`, because the separation the `requires`
 supplies is itself bounded (`∀ i j < N`). -/
@@ -101,7 +101,7 @@ theorem roFold_slot (B cb N : Nat) (hsep : ∀ a b : Nat, a < N → b < N → B 
       · rw [update_neq _ _ _ _ (by omega)]
         exact ih (by omega) f i (by omega)
 
-/-! ## §3  THE CHANNEL. -/
+/-! ## §3  The channel. -/
 
 /-- the lowered body: one `writeCell` per trip. -/
 noncomputable def roChain (dim B cb : Nat) : Nat → BaseCom dim

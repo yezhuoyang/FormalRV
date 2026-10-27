@@ -23,7 +23,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ### §31c THE LEDGER, THE TWO `.lit`-PINNED COLUMNS RE-OPENED, AND THE CIRCUIT HALF -/
+/-! ### §31c The ledger, the two `.lit`-pinned columns re-opened, and the circuit half -/
 
 /-- `gOnePrime` IS SIX CALLS AND NOTHING ELSE.  The ledger is the six welded columns added in
     the order the `⨾` spine runs them, in exactly the nesting `Grover.cost_seq` produces, so the
@@ -156,7 +156,7 @@ theorem gOnePrime_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
             (gUnloop2_elab_cost eenv lenv (f + 26) _ _ _ _ _ MapExpr.idM rfl Dv clv pm1v
               hDv hcl (by simpa [nexpr_eval] using hpm1) hcl2)))))
 
-/-! ### §31d THE THREE `OnePrime` LINES, OFF THE PARSE -/
+/-! ### §31d The three `OnePrime` lines, off the parse -/
 
 theorem gToffOnePrime_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffOnePrime") = some ("toffOnePrime", d)

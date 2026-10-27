@@ -40,7 +40,7 @@ open FormalRV.PPM.Prog
 open FormalRV.PauliRotation
 open FormalRV.QEC.Semantics.Sched
 
-/-! ## §1. THE COMPATIBILITY RELATION THE SCHEDULER WAS MISSING. -/
+/-! ## §1. The compatibility relation the scheduler was missing. -/
 
 /-- The Pauli products a statement actually MEASURES.  `frame`/`correct` are Clifford frame updates,
 not surgeries, so they measure nothing; `measureSel` names both branch axes because the branch is
@@ -57,7 +57,7 @@ commutes with every axis the other might measure.  `commF` is the repo's own GF(
 def ppmCompat (s t : PPMStmt) : Bool :=
   (stmtAxes s).all (fun P => (stmtAxes t).all (fun Q => commF P Q))
 
-/-! ## §2. THE TELEPORT BLOCK'S TWO MEASUREMENTS ANTICOMMUTE. -/
+/-! ## §2. The teleport block's two measurements anticommute. -/
 
 /-- **THE COUNT IS EXACTLY ONE.**  The rotation axis contributes nothing — it never touches the fresh
 ancilla `a` — and the appended `Z_a` mismatches `X_a`.  One anticommuting site, hence odd, hence the
@@ -87,7 +87,7 @@ theorem teleport_not_commuting (a : Nat) (axis : PauliProduct)
   rw [acCount_teleport a axis hax]
   rfl
 
-/-! ## §3. THE SCHEDULER REJECTS THE PAIR. -/
+/-! ## §3. The scheduler rejects the pair. -/
 
 /-- **THE TWO STATEMENTS THE `π/4` ARM EMITS**, as a function of the ancilla wire, the outcome slot
 and the rotation axis. -/
@@ -136,7 +136,7 @@ theorem tele_pair_serialises (c a : Nat) (axis : PauliProduct) :
   unfold layeringOK admissible
   simp [List.Nodup]
 
-/-! ## §4. NON-VACUITY AND NEGATIVE CONTROLS.
+/-! ## §4. Non-vacuity and negative controls.
 
 `acCount_teleport`'s hypothesis must be SATISFIABLE, or §2 and §3 say nothing. -/
 
@@ -179,7 +179,7 @@ theorem allCompat_accepts_what_ppmCompat_rejects :
         [[teleFst 0 2 sampleAxis, teleSnd 0 2]] = false := by
   refine ⟨by decide, sample_tele_rejected⟩
 
-/-! ## §5. THE ADAPTIVE ARM IS WORSE THAN ANTICOMMUTING.
+/-! ## §5. The adaptive arm is worse than anticommuting.
 
 The `π/8` arm emits `.measureSel [c] (c+1) [⟨a,.y⟩] [⟨a,.x⟩]` — the basis is selected FROM outcome
 slot `c`, which the preceding `.measure c` binds.  No compatibility relation can repair that: it is a
@@ -212,7 +212,7 @@ theorem adaptive_pair_not_layerable (c a : Nat) (axis : PauliProduct)
   have h := adaptive_branches_also_anticommute a axis hax
   simp [ppmCompat, stmtAxes, teleFst, h.1, h.2]
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean acCount_teleport
 #verify_clean teleport_not_commuting

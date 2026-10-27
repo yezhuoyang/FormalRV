@@ -78,7 +78,7 @@ def elabQParamDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-! ## §2 `qparmspec_defs` — **THE `define` TABLE, AS A LEAN CONSTANT**
+/-! ## §2 `qparmspec_defs` — the `define` table, as A Lean constant
 
 **WITHOUT THIS COMMAND EVERY USER-DECLARED FUNCTION IN A `.prog` FILE EVALUATES TO `0`.**
 

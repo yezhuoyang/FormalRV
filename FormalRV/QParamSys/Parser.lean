@@ -402,7 +402,7 @@ def parseFor (line : String) : Option (String × IdxExpr × IdxExpr × Time) := 
     | _ => none
   | _ => none
 
-/-! ### §4a. THE GADGET HEADER AND THE CALL.
+/-! ### §4a. The gadget header and the call.
 
 These are the two productions that let a `.sysprog` keep the structure its `.qec` source has.  They
 are written against the SAME grammar `QParamQEC/File.lean` reads one layer up — `gadget name(…):`
@@ -1034,7 +1034,7 @@ where
   termination_by (stack.map eventWorkSize).sum
   decreasing_by all_goals (simp [eventWorkSize, SysProg.nodes]; try omega)
 
-/-! ## §5b. THE STACK-SAFE PRINTER — NOW SHARED, NOT A SECOND COPY.
+/-! ## §5b. The stack-safe printer — now shared, not a second copy.
 
 `SysProg.prettyAt` descends once per `seq` node and dies on `GE2021` (9,728 instructions).  This
 module briefly carried its own worklist printer, which made TWO printers for one listing format —
@@ -1086,7 +1086,7 @@ def prettyFile (f : SysFile) : String :=
           ++ String.intercalate "\n" (f.body.prettyLines.map (fun l => "  " ++ l))
   String.intercalate "\n" (paramLine ++ witnessLine ++ gadgetBlocks ++ [progBlock])
 
-/-! ## §6. THE ASSOCIATIVITY NORMAL FORM — what the text CANNOT carry.
+/-! ## §6. The associativity normal form — what the text cannot carry.
 
 `pretty` renders `seq` as a line break, so the tree shape of a `seq` spine is not in the listing.
 `seqNorm` is the right-nested representative the reader returns.  `RoundTrip.lean` checks by

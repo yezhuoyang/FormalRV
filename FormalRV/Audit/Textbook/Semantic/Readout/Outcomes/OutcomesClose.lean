@@ -39,7 +39,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Arithmetic (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
 open Matrix   -- `ᴴ`, as `RequiresDecode` opens it
 
-/-! ## §1  THE WIDTH THE PREDICATE ASKS FOR
+/-! ## §1  The width the predicate asks for
 
 `eventProb` reads its window width off the predicate's own `cBands`; for `shPred` the only `c`-band
 is `c[0,m)`.  A `rfl` pin on `shPred.cBands` does NOT hold definitionally — `cBands` recurses
@@ -54,7 +54,7 @@ the definition's own docstring, and `Meaning.eventProb_is_unchanged_when_every_b
 for the general no-op.  `Shor.prog:161` writes `c[0, m)`, so `hi - lo = hi = m` and every number
 below is the number it was; `hw` merely names the definition instead of restating its body. -/
 
-/-! ## §2  THE FILTERED SUM IS THE WEIGHTED SUM
+/-! ## §2  The filtered sum is the weighted sum
 
 `eventProb` is a `List.sum` over `List.range`, not a `Finset.sum`.  `Finset.range n`'s underlying
 multiset IS `List.range n`, so the bridge is definitional — but it must be crossed explicitly, and
@@ -122,7 +122,7 @@ theorem eventProb_shPred_eq_weighted
 #print axioms eventProb_shPred_eq_weighted
 
 
-/-! ## §3  THE COLUMN, CLOSED
+/-! ## §3  The column, closed
 
 Everything analytic is now discharged.  What `hstate` reduces to is ONE fact about the CIRCUIT:
 that the lowered program's action on its own `assumes` state is the post-IQFT superposition with

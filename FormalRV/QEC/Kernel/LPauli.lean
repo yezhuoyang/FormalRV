@@ -84,7 +84,7 @@ def commutes (s t : GTarget) : Bool := antiCount s t % 2 == 0
 def wellFormed (t : GTarget) : Bool :=
   t.all (fun a => (t.countP (fun b => sameSite a b)) == 1)
 
-/-! ## §3. THE SITE RULE IS THE REPO'S, NOT A SECOND OPINION.
+/-! ## §3. The site rule is the repo's, not a second opinion.
 
 `PKind` embeds into `Pauli` as the three non-identity elements.  Under that embedding the site rule
 above IS `PauliSemantics.Pauli.commutes`, so this module refines the existing definition rather than
@@ -110,7 +110,7 @@ theorem antiComm_agrees_with_Pauli (a b : GFactor) (h : sameSite a b = true) :
   cases ha : a.kind <;> cases hb : b.kind <;>
     simp only [antiComm, h, Bool.true_and, kindToPauli, ha, hb] <;> decide
 
-/-! ## §4. PAPER INSTANCES.
+/-! ## §4. Paper instances.
 
 Worked examples rather than an asserted general theory.  Each is a merge pattern that appears in a
 specific construction, and each is decided by evaluation. -/
@@ -233,7 +233,7 @@ theorem zz_and_xx_commute :
       ∧ antiCount [Z tgt, Z magic] [X tgt, X magic] = 2 := by
   refine ⟨by decide, by decide⟩
 
-/-! ## §5. SELF-COMMUTATION AND THE WELL-FORMEDNESS SIDE CONDITION. -/
+/-! ## §5. Self-commutation and the well-formedness side condition. -/
 
 /-- **EVERY PRODUCT COMMUTES WITH ITSELF** — on the instances above.  (Stated as examples rather
 than in general: for a target naming a site twice the sparse count can double-count, which is what
@@ -271,7 +271,7 @@ theorem disjoint_schedule_is_parallel :
 theorem cnot_schedule_is_not_parallel :
     pairwiseCommuting [[Z c, Z anc], [X anc, X tgt]] = false := by decide
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean syntax_differs_semantics_agrees
 #verify_clean kindToPauli_injective

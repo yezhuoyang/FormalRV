@@ -42,7 +42,7 @@ open FormalRV.Shor.Program.GateLang
 --   truth validated against below is BQCode's, and it is named explicitly for that reason.
 open FormalRV.BQCode (Pauli PauliString)
 
-/-! ## §1. THE DECISION. -/
+/-! ## §1. The decision. -/
 
 /-- Do these two factors act on the SAME wire with DIFFERENT kinds — i.e. anticommute?
 
@@ -63,11 +63,11 @@ Every producer in this repo builds axes that way; this is the guard that says so
 def wellFormedAxis (P : List PFactorS) : Bool :=
   P.all (fun p => (P.filter (fun q => q.reg == p.reg && q.qubit == p.qubit)).length == 1)
 
-/-! ## §2. THE ALGEBRA. -/
+/-! ## §2. The algebra. -/
 
 theorem commutesS_nil_left (Q : List PFactorS) : commutesS [] Q = true := rfl
 
-/-! ## §3. EXHAUSTIVE VALIDATION AGAINST THE GROUND DEFINITION.
+/-! ## §3. Exhaustive validation against the ground definition.
 
 `PauliString.commutes A B := (PauliString.mul A B).1 = (PauliString.mul B A).1`
 (`PPM/Syntax/Core.lean:271`) — phase-carrying multiplication, not a reimplementation of the parity
@@ -110,11 +110,11 @@ distinguish a parity rule from an "any anticommuting position" rule. -/
 #guard commutesS [⟨.lit 0, .x, .q⟩, ⟨.lit 1, .x, .q⟩] [⟨.lit 0, .z, .q⟩, ⟨.lit 1, .z, .q⟩] = true
 #guard commutesS [⟨.lit 0, .x, .q⟩] [⟨.lit 0, .z, .q⟩] = false
 
-/-! ### §3b. THE REGISTER IS PART OF THE WIRE. -/
+/-! ### §3b. The register is part of the wire. -/
 #guard commutesS [⟨.lit 0, .x, .q⟩] [⟨.lit 0, .z, .anc⟩] = true
 #guard commutesS [⟨.lit 0, .x, .anc⟩] [⟨.lit 0, .z, .anc⟩] = false
 
-/-! ### §3c. SYMBOLIC WIRES: **THE UNSOUND DIRECTION, EXHIBITED.**
+/-! ### §3c. Symbolic wires: the unsound direction, exhibited.
 
 `base+i` and `base+j` are read as DISTINCT, so they are reported to COMMUTE.  If `i = j` they are in
 truth the same wire and ANTICOMMUTE — so the answer below is wrong in the direction that AUTHORISES
@@ -126,7 +126,7 @@ the `#guard` under it showed this; §4 carries the three-valued decision that fi
 #guard commutesS [⟨.add (.var "base") (.var "i"), .x, .q⟩]
                  [⟨.add (.var "base") (.var "i"), .z, .q⟩] = false
 
-/-! ## §4. **THE THREE-VALUED DECISION — BECAUSE §1's IS UNSOUND ON SYMBOLIC WIRES.**
+/-! ## §4. The three-valued decision — because §1's is unsound on symbolic wires.
 
 THE "SAFE DIRECTION" ARGUMENT (syntactic wire comparison can only refuse a legal merge, never
 authorise an illegal one) IS INVERTED, AND §3c EXHIBITS IT.
@@ -274,7 +274,7 @@ def commutesDExact (distinct : DistinctWires) (P Q : List PFactorS) : Bool :=
 #guard commutesS [⟨.var "a", .x, .q⟩, ⟨.var "b", .z, .q⟩]
                  [⟨.var "a", .z, .q⟩, ⟨.var "c", .x, .q⟩] = false
 
-/-! ### §4b. `commutesS?` AGREES WITH §1's GROUND-VALIDATED ANSWER WHEREVER IT COMMITS.
+/-! ### §4b. `commutesS?` agrees with §1's ground-validated answer wherever it commits.
 
 §3 validated `commutesS` exhaustively against `PauliString.commutes` on LITERAL wires.  Every index
 in that sweep is a `.lit`, so §4 decides every pair — `none` never occurs — and the two must agree
@@ -290,7 +290,7 @@ everywhere.  That makes §4 a strict REFINEMENT rather than a different function
   commutesSExact (sparseOfNat 3 a) (sparseOfNat 3 b)
     == PauliString.commutes (denseOfNat 3 a) (denseOfNat 3 b)))
 
-/-! ### §4b′. THE WITNESS, AND WHAT IT MAY AND MAY NOT BUY.
+/-! ### §4b′. The witness, and what it may and may not buy.
 
 THIS IS THE ARM THAT COULD RE-INTRODUCE THE DEFECT, so it is pinned in both directions. -/
 -- THE CASE IT EXISTS FOR: a gate's OWN two operands.  `bridge_CX` already assumes them distinct.
@@ -316,7 +316,7 @@ THIS IS THE ARM THAT COULD RE-INTRODUCE THE DEFECT, so it is pinned in both dire
   commutesD? [] (sparseOfNat 3 a) (sparseOfNat 3 b)
     == commutesS? (sparseOfNat 3 a) (sparseOfNat 3 b)))
 
-/-! ### §4c. THE INDEXED-PRODUCT HAZARD THE MODULE DOC WARNS ABOUT IS HANDLED BY TYPE, NOT BY CARE.
+/-! ### §4c. The indexed-product hazard the module doc warns about is handled by type, not by care.
 
 The module doc's `∏Z` vs `∏X` example returns `true` from a `Bool` rule and is illegal for odd `n`.
 There is no `prod` constructor yet — but when one arrives, `sameWire?`'s fall-through is already

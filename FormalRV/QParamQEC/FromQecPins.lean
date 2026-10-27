@@ -93,7 +93,7 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract Q[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 
-/-! ## §3. MERGE/SPLIT ARE FIRST-CLASS, AND THEIR ANCILLAS ARE COUNTED. -/
+/-! ## §3. Merge/split are first-class, and their ancillas are counted. -/
 
 /-! **Ancillas must be `alloc`ed before a merge names them** — the silent free lunch this
 language exists to prevent. -/
@@ -153,7 +153,7 @@ program[q: 2, c: 48, anc: 5] (Surface[2] P):
   mergedSurface[[9,1,3]] T0 = merge Z[P[0][0]] with anc[0,5)
 ").isOk == false
 
-/-! ## §4. THE `program[...]` HEADER IS CHECKED AGAINST THE BODY. -/
+/-! ## §4. The `program[...]` header is checked against the body. -/
 
 /-! wrong logical-qubit total -/
 #guard (Parser.parseProgram "codes:
@@ -197,7 +197,7 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract rounds=3 -> c[0,24)
 ").isOk == false
 
-/-! ## §N. `syscall magic` — THE PRODUCTION THAT DID NOT EXIST.
+/-! ## §N. `syscall magic` — the production that did not exist.
 
 `QECStmt.magic` was a node no `.qec` file could contain: the kernel had the constructor, `QECCost`
 had the column, and the GRAMMAR had nothing, so `magic:` could only ever read 0 while the generated
@@ -258,7 +258,7 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 
-/-! ## §6. THE PARALLEL SEAM READS IN THE GROUND READER TOO.
+/-! ## §6. The parallel seam reads in the ground reader too.
 
 `mergeBatch` was the one seam-opener with no flat production, so `qec_def` could bind no file
 containing a batch — `QECStmt.mergeBatch` was a node this grammar had no way to produce.

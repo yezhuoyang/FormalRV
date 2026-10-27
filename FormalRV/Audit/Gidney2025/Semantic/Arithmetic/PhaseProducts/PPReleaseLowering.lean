@@ -68,7 +68,7 @@ theorem slot_spelling (k cb i s : Nat) (hik : i < k) :
   omega
 
 
-/-! ## §2.  THE PARSE, PINNED.
+/-! ## §2.  The parse, pinned.
 
 Every `GExpr` below is transcribed from `GadgetEnv.find gGadgets "powerProductRelease"` and the
 transcription is CHECKED by `pprel_is_the_parse` — a `rfl` against the parser's own output.  If the
@@ -121,7 +121,7 @@ theorem pprel_params :
     (GadgetEnv.find gGadgets "powerProductRelease").map (·.params)
       = some ["k", "addrBase", "ppBase", "cb"] := rfl
 
-/-! ## §3.  THE CELL LOWERS.
+/-! ## §3.  The cell lowers.
 
 `Circ.CZ a b` is stored as `ctrl a (Rz b 0)` and `Rz _ 0` carries the angle `-(π/2^0)`, so the
 lowered five-leaf gate is `controlled_Rz a b (-π)`.  That is the `lam` `PPReleaseCell`'s cell lemma
@@ -209,7 +209,7 @@ theorem toBaseCom_unrollAsc_lt (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off :
             | _, _ => none) = _
       rw [ih (fun j hj => hg j (by omega)), hg m (by omega)]
 
-/-! ## §4.  THE TWO MEASURED LOOPS LOWER. -/
+/-! ## §4.  The two measured loops lower. -/
 
 /-- **THE INNER LOOP LOWERS TO `relInnerBlk`** — the block `MxLC_relInnerBlk` is about. -/
 theorem pprel_inner_lower (dim k addrBase ppBase cb i gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv)
@@ -268,7 +268,7 @@ theorem pprel_outer_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : 
     (fun x => by simp [nexpr_eval])
 
 
-/-! ## §5.  THE TRAILING PURE LOOPS, AND THE WHOLE GADGET BODY. -/
+/-! ## §5.  The trailing pure loops, and the whole gadget body. -/
 
 /-- **THE UNDO LOOP AND ITS `X` LOWER TO `relUndo`.** -/
 theorem pprel_undo_lower (dim k addrBase ppBase gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
@@ -331,7 +331,7 @@ theorem pprel_body_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : G
     (pprel_undo_lower dim k addrBase ppBase gf kE abE pbE cbE aenv env venv hk0 hpb0 habi hpbi)
 
 
-/-! ## §6.  THE GADGET, END TO END. -/
+/-! ## §6.  The gadget, end to end. -/
 
 /-- the ledger width the artifact declares (`c: cb + 2^k - k - 1`) IS the prefix sum §4b folds. -/
 theorem relBandWidth (k : Nat) : wsum (relW k) k = 2 ^ k - k - 1 := by

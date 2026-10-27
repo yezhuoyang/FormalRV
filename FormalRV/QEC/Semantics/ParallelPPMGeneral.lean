@@ -38,7 +38,7 @@ open FormalRV.QEC.Semantics.Instr
 open FormalRV.QEC.Semantics.SympBridge
 open FormalRV.QEC.Semantics.Capstone
 
-/-! ## §1. THE IDENTITY OPERATOR. -/
+/-! ## §1. The identity operator. -/
 
 theorem opsMat_allI (n : Nat) : opsMat n (fun _ => Pauli.I) = 1 := by
   induction n with
@@ -154,7 +154,7 @@ theorem rowMat_zType_mul (m : Nat) (p q : SPauli)
       pauliFn_zero_x (xs m q) (zs m q) (fun i => by rw [hqx]; exact zero_vec_getD m i),
       zs_vec_xor, opsMat_zType_mul m (zs m p) (zs m q) hp hq]
 
-/-! ## §3. SECTORS ARE PRESERVED BY THE FOLD. -/
+/-! ## §3. Sectors are preserved by the fold. -/
 
 /-- A list of rows, all X-type, folds to an X-type row. -/
 theorem foldr_zs_zero (m : Nat) : ∀ (rs : List SPauli),
@@ -197,7 +197,7 @@ theorem foldr_zs_len (m : Nat) : ∀ (rs : List SPauli),
       rw [zs_vec_xor, vec_xor_length, h r List.mem_cons_self,
           foldr_zs_len m rest (fun x hx => h x (List.mem_cons_of_mem _ hx)), Nat.min_self]
 
-/-! ## §4. THE PRODUCT OF ANY NUMBER OF GENERATORS. -/
+/-! ## §4. The product of any number of generators. -/
 
 /-- **THE LIST HOMOMORPHISM, X-SECTOR.**  ∀ list of X-type rows: the product of their
 operators is the operator of their `GF(2)` sum. -/
@@ -228,7 +228,7 @@ theorem prod_rowMat_zType (m : Nat) : ∀ (rs : List SPauli),
         (hl r List.mem_cons_self) (foldr_zs_len m rest hlr)
         (hxt r List.mem_cons_self) (foldr_xs_zero m rest hxr)).symm
 
-/-! ## §5. THE GENERAL THEOREM. -/
+/-! ## §5. The general theorem. -/
 
 /-- **PARALLEL PPM, FOR ANY GADGET, ANY BATCH WIDTH, ANY CODE SIZE.**
 
@@ -285,7 +285,7 @@ theorem parallel_ppm_general_z (m : Nat) (S : BoolMat) (rs : List SPauli) (out :
         exact isotropic_gives_commuting m S hwid hiso r (hsub r hr) t (hsub t ht))
   rwa [hprod] at h
 
-/-! ## §6. THE CAPSTONE AS AN INSTANCE, AND THE REMAINING EXTENSION. -/
+/-! ## §6. The capstone as an instance, and the remaining extension. -/
 
 /-- **`lpBatch2` IS NOW A COROLLARY**, not a special construction: the same theorem that would
 serve a `[[1122,148]]` code with `t = 66`. -/
@@ -329,7 +329,7 @@ theorem mixed_sector_needs_a_fourth_root :
            Complex.ext_iff] at this
      try norm_num at this)
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean opsMat_allI
 #verify_clean xs_zero_vec

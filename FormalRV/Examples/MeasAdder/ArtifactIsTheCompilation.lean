@@ -33,7 +33,7 @@ qppm_file_def measAddQppm from "FormalRV/Examples/MeasAdder/MeasAdder.qppm"
 theorem measAdd_artifact_is_the_compilation :
     (compilePPM measAddProgC).map railNorm = some measAddQppm.prog := by decide
 
-/-! ## §2 THE RECORD BASE IN THE SHIPPED ARTIFACT IS THE PHYSICAL ONE
+/-! ## §2 The record base in the shipped artifact is the physical one
 
 `cb` is the LAST formal of `gidneyAddMeasured`, so the last argument is the base.  It read
 `.lit 0` — the surface spelling — until the emitter was repaired to run `resolveRecArgs`.

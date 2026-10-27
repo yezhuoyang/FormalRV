@@ -50,7 +50,7 @@ open FormalRV.Examples.MeasAdder.Spec (Frames Frames_comp)
 open FormalRV.QParam.ExE (comAsc elab_forRange_at toBaseCom_unrollAsc_lt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 
-/-! ## §2 THE PARSE, PINNED
+/-! ## §2 The parse, pinned
 
 REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the listing is not a Lean
 dependency.  After editing `Gidney2025.prog`, change THIS file (not just `touch` it: lake hashes
@@ -94,7 +94,7 @@ theorem step_and_loop_counts_coincide :
     andLeaves FormalRV.Audit.Gidney2025.Loop2StepRow.gL2SReq.requires
       = andLeaves gL2Row.requires := by decide
 
-/-! ## §3 THE LOOP'S SHAPE, PINNED
+/-! ## §3 The loop's shape, pinned
 
 The value side and the trip layout, so the induction in the next step has fixed targets. -/
 
@@ -130,7 +130,7 @@ theorem bandOffset_is_the_prog_layout (D : Nat) :
       rw [e1, e2, e3]
       ring
 
-/-! ## §4 THE TRIP BODY, LOWERED
+/-! ## §4 The trip body, lowered
 
 `gLoop2`'s body is `gLoop2Step(D-1-u, cl, modulus, dlogBase, cb + u*(2D-2-u))`, whose arguments
 MENTION the loop variable.  `ConstAdders.gLoop2Step_lower` is stated at LITERAL arguments, and
@@ -164,7 +164,7 @@ theorem l2Trip_lower (dim m cl modulus dlogBase cb F : Nat)
   simp only [List.map_cons, List.map_nil, hnE, hclE, hmdE, hdbE, hcbE]
   exact gLoop2Step_lower dim (m + 2) cl modulus dlogBase cb F env venv
 
-/-! ## §5 THE LOOP'S MIXTURE LEDGER
+/-! ## §5 The loop's mixture ledger
 
 `MxLC_foldl` at `gLoop2`'s own layout.  Every ingredient is now shipped:
 
@@ -274,7 +274,7 @@ theorem MxLC_gLoop2 (dim D cl modulus dlogBase cb : Nat)
 
 
 
-/-! ## §5b THE LOOP, LOWERED
+/-! ## §5b The loop, lowered
 
 §4 lowers ONE trip.  This lowers the loop: `gLoop2`'s call inlines to its `for` body
 (`Elab.elab_call_idM`), the `for` elaborates to `unrollAsc` (`ExE.elab_forRange_at`), and the
@@ -346,7 +346,7 @@ theorem gLoop2_lower (dim D cl modulus dlogBase cb F : Nat)
     (("u", (GExpr.lit 0).eval env [] + k) :: env) venv _ _ _ _ _
     (by simp [nexpr_eval]; omega) rfl rfl rfl (by simp [nexpr_eval])
 
-/-! ## §6 THE LOOP'S BAND IS THE BLOCK'S OWN RECORD WIDTH
+/-! ## §6 The loop's band is the block's own record width
 
 §5 gives the ledger at `bandOffset (l2W D) n` for any `n ≤ D-cl`.  At the artifact's own trip count
 that offset IS the block's declared record extent — so the row's band is the `.prog`'s band. -/
@@ -405,7 +405,7 @@ theorem gLoop2_call_is_a_mixture_ledger (dim D cl modulus dlogBase cb F : Nat)
   rw [(Option.some.inj hC).symm, ← l2LoopCom_eq_comAsc]
   exact MxLC_gLoop2_full dim D cl modulus dlogBase cb hcl hclD hsep hdim
 
-/-! ## §7 CONTROLS -/
+/-! ## §7 Controls -/
 
 /-- CONTROL — **THE LAYOUT IDENTITY IS FALSE ONE STEP FURTHER OUT.**  At `D = 5`, `k = 4 = D-1`
 the truncated width gives `18`, not `16`.  So §3's `k + 2 ≤ D` is SHARP, and a proof that reached

@@ -60,7 +60,7 @@ noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
         -- `creg = []`, so this conjunct is vacuous for it and nothing already proved is disturbed.
         ∧ sourceClassicalColumn b de fuel (blockCtx b de fuel dim env) dim C
 
-/-! ## §2 THE `resource` COLUMN IS CLOSED IN BOTH DIRECTIONS
+/-! ## §2 The `resource` column is closed in both directions
 
 These are the theorems the five `<key>_line_binds_nothing` tripwires were waiting to be killed by.
 Each says the artifact can no longer carry a line that costs nothing. -/

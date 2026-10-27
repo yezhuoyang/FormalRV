@@ -22,7 +22,7 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
 
-/-! ## §1 THE FOLD, AS A RECURSION -/
+/-! ## §1 The fold, as a recursion -/
 
 /-- `cell 0 ; cell 1 ; … ; cell (m-1)`, left-nested exactly as `toBaseCom` builds it. -/
 noncomputable def ascCom (dim : Nat) (cell : Nat → BaseCom dim) : Nat → BaseCom dim
@@ -45,7 +45,7 @@ theorem ascMat_zero (dim : Nat) (M : Nat → Square dim) : ascMat dim M 0 = 1 :=
 theorem ascMat_succ (dim : Nat) (M : Nat → Square dim) (k : Nat) :
     ascMat dim M (k + 1) = M k * ascMat dim M k := rfl
 
-/-! ## §2 THE CHANNEL IDENTITY -/
+/-! ## §2 The channel identity -/
 
 /-- **A FOLD OF CONJUGATIONS CONJUGATES BY THE FOLD.** -/
 theorem c_eval_ascCom (dim : Nat) (cell : Nat → BaseCom dim) (M : Nat → Square dim)
@@ -64,7 +64,7 @@ theorem c_eval_ascCom (dim : Nat) (cell : Nat → BaseCom dim) (M : Nat → Squa
       rw [hcell k, ih ρ, ascMat_succ, Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-! ## §3 THE BASIS ACTION -/
+/-! ## §3 The basis action -/
 
 /-- **A DIAGONAL FOLD IS THE PRODUCT OF ITS SCALARS.**
 
@@ -85,7 +85,7 @@ theorem ascMat_on_basis (dim : Nat) (M : Nat → Square dim) (φ : Nat → ℂ) 
       rw [ascMat_succ, Matrix.mul_assoc, ih (fun i hi => hM i (by omega)), Matrix.mul_smul,
         hM k (by omega), smul_smul, Finset.prod_range_succ, mul_comm]
 
-/-! ## §4 THE LOWERING -/
+/-! ## §4 The lowering -/
 
 theorem ascCom_eq_foldl (dim : Nat) (cell : Nat → BaseCom dim) :
     ∀ m, ascCom dim cell m
@@ -107,7 +107,7 @@ theorem toBaseCom_unrollAsc_asc {dim : Nat} (aenv : ArrEnv) (venv : List (String
   intro n
   rw [toBaseCom_unrollAsc aenv dim venv off g cell hg n, ascCom_eq_foldl]
 
-/-! ## §4b AN INVOLUTION REPEATED — `H^n` IS `I` OR `H`
+/-! ## §4b An involution repeated — `H^n` is `I` or `H`
 
 `primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times, and its `ensures` is a Σ whose
 coefficients (`hIter`) are exactly that parity case split. The content is `H² = I` and nothing
@@ -136,7 +136,7 @@ theorem c_eval_hRepeat (dim q : Nat) (hq : q < dim) (n : Nat) (ρ : DensityMat d
   rw [← hfold, c_eval_ascCom dim _ (fun _ => uc_eval (BaseUCom.H q : BaseUCom dim))
       (fun _ _ => rfl) n ρ, ascMat_const_involutive dim _ (uc_eval_H_involutive dim q hq) n]
 
-/-! ## §5 ANTI-VACUITY -/
+/-! ## §5 Anti-vacuity -/
 
 /-- §3 IS NOT VACUOUS, AND NOT AT A TRIVIAL SCALAR: two `Z`s on wire `0` over `|1⟩` multiply to
 `(-1)*(-1) = 1`, and the rule computes that product rather than assuming it. -/

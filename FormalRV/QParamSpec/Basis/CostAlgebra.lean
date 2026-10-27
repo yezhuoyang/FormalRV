@@ -191,7 +191,7 @@ theorem cost_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) (nc : Nat) (c0 c
       omega)
     m h0 (fun k _ => hs k)
 
-/-! #### §13.2a′ THE **DESCENDING** LOOP, AND WHY IT NEEDED ITS OWN WALK
+/-! #### §13.2a′ The descending loop, and why it needed its own walk
 
 **`for n > k ≥ 0` IS A DIFFERENT FOLD, NOT A REVERSED ONE.**  `elabAt` sends `forRangeDown` to
 `FormalRV.QParam.unrollDown`, whose peel rule changes the **SEED** rather than the tail
@@ -268,7 +268,7 @@ example (env : VarEnv) (aenv : ArrEnv) :
       simpa using cost_unrollAsc_const env aenv 0 ({ cliff := 1 } : Cost) (fun _ => rfl) k)]
   simp [Finset.sum_range_succ]
 
-/-! #### §13.2b THE BITMASK CELL — `popc`, AND **NO THIRD INDUCTION**
+/-! #### §13.2b The bitmask cell — `popc`, and no third induction
 
 14 of the 115 `FormalRV/Arithmetic/` gadgets are a loop whose cell is a BIT TEST ON A CONSTANT
 (`maPrepMasked`: `if (N >> k) % 2 = 1: CX(flag, 3*k)`).  `elabAt` decides that `if` at ELABORATION
@@ -323,7 +323,7 @@ example (w : Nat) (hw : w ≠ 0) :
   rw [show Nat.testBit 5 0 = true from by decide, show Nat.testBit 5 1 = false from by decide]
   simpa using hw
 
-/-! #### §13.3a THE `call → forRange → leaf` DESCENT, ONCE
+/-! #### §13.3a The `call → forRange → leaf` descent, once
 
 **THE EVIDENCE.**  `FormalRV/Audit/CainXu2026/ResourceProof.lean` carries SEVEN pricing lemmas
 (`qclaInitG_elab_cost`, `qclaInitP_`, `hadamards_`, `qclaSumOut_`, `qclaSumIn_`, `qclaNotB_`,

@@ -141,7 +141,7 @@ theorem modmult_const_gate_state_eq
   rw [modmult_prefix_state_eq bits N a m bits hbits hN_pos hN hN2 (le_refl _)]
   rw [modmult_acc_spec_eq_mul_mod bits N a m hN_pos hm]
 
-/-! ## Tick 76 — Deliverable H: Clean multiplier bundle. -/
+/-! ## Deliverable H: Clean multiplier bundle. -/
 
 /-- **Step gate is WellTyped at `sqir_modmult_rev_anc bits`.** -/
 theorem modmult_step_gate_wellTyped
@@ -218,7 +218,7 @@ theorem modmult_const_gate_clean
     rw [h_state]
     exact mult_input_control_bit bits m ((a * m) % N) k hk
 
-/-! ## Tick 76 — Deliverable I: BasicSetting specialization. -/
+/-! ## Deliverable I: BasicSetting specialization. -/
 
 /-- **Deliverable I — BasicSetting specialization of the full
 multiplier clean bundle.**

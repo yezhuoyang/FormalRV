@@ -172,7 +172,7 @@ theorem all_gate_depth_is_one (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
 #verify_clean FormalRV.QParam.DepthOne.all_gate_depth_is_one
 
 
-/-! ## §5. **`ExE.circLayerDepth` CANNOT BE BRIDGED — IT DISAGREES.**
+/-! ## §5. `ExE.circLayerDepth` cannot be bridged — it disagrees.
 
 The fourth all-gate depth is not a re-implementation of the same analysis; it is a DIFFERENT one,
 and on a program with a `cif` it returns a different number.  Two arms of `ExE.cellsOf`
@@ -352,7 +352,7 @@ theorem stepSched_cliff (st : SchedSt) (s : List Nat) :
       = { st with ready := s.foldl (fun a q => a.modify q
               (fun _ => s.foldl (fun m q => max m (st.ready.getD q 0)) 0)) st.ready } := rfl
 
-/-! ## §B. THE MOVING-FRONTIER INVARIANT
+/-! ## §B. The moving-frontier invariant
 
 `T` = Toffolis already scheduled, `p` = support of the last of them (`none` before the first).
 
@@ -434,7 +434,7 @@ theorem stepSched_ripple_cliff (bound T : Nat) (p : Option (List Nat)) (st : Sch
       _ ≤ _ := mem_le_foldl_max (fun q => st.ready.getD q 0) s 0 q hqs
     · exact (foldl_modify_notMem _ s st.ready q hqs).trans (hfront l hl q hq hqb)
 
-/-! ## §C. THE RIPPLE PREDICATE AND THE SERIALISATION RULE -/
+/-! ## §C. The ripple predicate and the serialisation rule -/
 
 /-- **THE RIPPLE CONDITION.**  Walk the supports list in program order carrying `p` = the support
     of the last Toffoli-tagged operation: every Toffoli-tagged operation must share an IN-RANGE
@@ -509,7 +509,7 @@ theorem layerWidthsOf_ripple (bound : Nat) (sups : List (Bool × List Nat))
   show (sups.foldl stepSched { ready := Array.replicate bound 0, counts := #[] }).counts.toList = _
   rw [hfin.cnt, Nat.zero_add]
 
-/-! ## §D. THE CIRCUIT-LEVEL READ-OFF -/
+/-! ## §D. The circuit-level read-off -/
 
 /-- **RIPPLE ⇒ FULLY SERIAL, AT THE CIRCUIT LEVEL.**
 
@@ -530,7 +530,7 @@ theorem depth_and_width_of_ripple (env : VarEnv) (aenv : ArrEnv) (c : Circ)
   · show (layerWidths env aenv c).foldl max 0 ≤ 1
     rw [h]; exact FormalRV.Core.foldl_max_replicate_one _ 0 (Nat.zero_le 1)
 
-/-! ### §D′. TWO COMPILED CONTROLS ON THE RULE ITSELF -/
+/-! ### §D′. Two compiled controls on the rule itself -/
 
 /-- POSITIVE: a rippling list WITH an interposed Clifford whose support (`[7]`) is disjoint from
     everything else — the miniature of Grover's `H` band — still serialises. -/
@@ -547,7 +547,7 @@ theorem ripple_positive_control :
 theorem ripple_negative_control :
     layerWidthsOf 10 [(true, [0,1,2]), (true, [3,4,5])] = [2] := rfl
 
-/-! ## §F. NEW (mine): THE COMPOSITIONAL RUNGS.
+/-! ## §F. New (mine): the compositional rungs.
 
 `opSupports` is `x ++ y` on `.seq` and a `foldl (· ++ ·)` on `forRange`/`forRangeDown`
 (`Layering.lean:115-132`), so `Ripple` splits along the SAME block decomposition §13 already uses
@@ -605,7 +605,7 @@ theorem Ripple_of_common_wire (bound w : Nat) (hwb : w < bound) :
         exact ih (some s) (fun op hop => hall op (List.mem_cons_of_mem _ hop))
           (fun l hl => by cases hl; exact hall (true, s) (List.mem_cons_self ..) rfl)
 
-/-! ## §G. NEW (mine): THE RUNG AT THE `Circ` LEVEL — `.seq`. -/
+/-! ## §G. New (mine): the rung at the `Circ` level — `.seq`. -/
 
 theorem opSupports_seq_eq (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat)
     (a b : Circ) (x y : List (Bool × List Nat))
@@ -636,4 +636,4 @@ theorem Ripple_seq (bound : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctr
 
 end FormalRV.Shor.Program.Layering.Serial
 
-/-! # §E. THE GROVER READ-OFF -/
+/-! # §E. The Grover read-off -/

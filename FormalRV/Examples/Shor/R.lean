@@ -92,7 +92,7 @@ theorem ccx_under_one_control_costs (a b d : GExpr) :
     Circ.costSymN 1 (Circ.CCX a b d)
       = some (CostExpr.lit { t := 42, toff := 6, cliff := 18, rot := 36 }) := rfl
 
-/-! #### **`costSymN_eq_none_of_hasToffoli` WAS HERE AND IS DELETED (2026-08-20).**
+/-! #### `costSymN_eq_none_of_hasToffoli` was here and is deleted (2026-08-20).
 
     It read: *"∀ `c`, `hasToffoli c = true → ∀ n, Circ.costSymN (n + 1) c = none"* — no SYMBOLIC
     cost, for any Toffoli-carrying body, under any control depth ≥ 1 — and it was the symbolic
@@ -107,7 +107,7 @@ theorem ccx_under_one_control_costs (a b d : GExpr) :
     the compiler accepts has a cost.**  The `hasToffoli` detector is not needed by the `R` column
     any more; it survives only as the non-vacuity witness `ExJK.hasToffoli_majCellGround`. -/
 
-/-! ### §1.2 LOOP TRANSPARENCY — the trip count is IRRELEVANT to a `none`
+/-! ### §1.2 Loop transparency — the trip count is irrelevant to a `none`
 
 **AND THIS IS WHY THE `R` COLUMN'S REFUSAL IS NOT A ZERO-TRIP ARTEFACT.**  `Circ.costSymN`'s
 loop arms are `(costSymN n body).map …`, so the loop is `none` exactly when its BODY is — at every
@@ -254,7 +254,7 @@ theorem controlled_toffoli_satisfies_CostTotalOnLowerable {dim : Nat}
       (Circ.ctrl (GExpr.lit c) (Circ.CCX (GExpr.lit x) (GExpr.lit y) (GExpr.lit z))) env off :=
   FormalRV.QParamSpec.cost_is_total_on_lowerable aenv dim _ env off
 
-/-! ### §2.2 …AND THE CONSTRUCT IS ON VANILLA SHOR'S CRITICAL PATH, NOT A PROBE
+/-! ### §2.2 …and the construct is on vanilla shor's critical path, not a probe
 
 The refuted construct is not a toy: it is what `FormalRV/Examples/Shor/ShorLegacy.prog`'s `program` block
 emits, via `modMulMCP → modMulInPlace → modMulConst → cAddModN → condAdd → adder → majChain → MAJ`,
@@ -285,7 +285,7 @@ theorem shor_modexp_cell_lowers_and_costs (dim : Nat) :
     ∧ (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody)).isSome = true :=
   ⟨FormalRV.Examples.Shor.Slots.shor_modexp_cell_lowers, shor_every_stage_costs.1⟩
 
-/-! ### §2.3 WHAT THE REPAIR IS, AND WHY IT IS **NOT** MADE HERE
+/-! ### §2.3 What the repair is, and why it is not made here
 
 **IT IS NOT A WIDENING.  IT IS A DECOMPOSITION CHOICE.**  `Com.control?` does not emit "a
 3-controlled X"; it emits `BaseUCom.control c` applied to the `CCX` gate TREE — every `CNOT` leaf
@@ -612,7 +612,7 @@ theorem flag_in_every_trip_at_the_witness (j : Nat) :
       (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody) :=
   flag_in_every_trip 47 shorWitnessEnv shor_W_inhabited j
 
-/-! ## §5 `N_moves` IS NOT INDEPENDENT — IT FOLLOWS FROM `S`
+/-! ## §5 `N_moves` is not independent — it follows from `S`
 
 **THE FOURTH OPEN ARGUMENT OF `shorSpec_rdFilled` IS REDUNDANT.**  `shor_N_moves` asks for ONE
 `(dim, env, C, ρ)` at which the lowered program is not the identity channel.  It does not need a

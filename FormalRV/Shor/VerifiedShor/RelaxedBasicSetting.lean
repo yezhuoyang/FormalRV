@@ -53,7 +53,7 @@ theorem VerifiedCircuitSizing_canonical_pow2_succ
     have h_strict : 2 * N < 2 ^ (Nat.log2 (2 * N) + 1) := Nat.lt_log2_self
     omega
 
-/-! ## Tick 81 — Relaxed sub-lemmas (copies of original proofs with
+/-! ## Relaxed sub-lemmas (copies of original proofs with
 relaxed hypothesis). -/
 
 /-- **Relaxed s_closest_ub.** -/
@@ -138,7 +138,7 @@ theorem r_found_1_relaxed_with_bound
   exact FormalRV.SQIRPort.r_found_1 a r N m n k
     ⟨ha, hord, hm, hn, h_2n_bound⟩ h_k_lt h_coprime
 
-/-! ## Tick 81 — Relaxed Shor_correct_var_relaxed_with_bound.
+/-! ## Relaxed Shor_correct_var_relaxed_with_bound.
 
 The relaxed variant still threads the `2^n ≤ 2*N` upper bound through
 because `r_found_1` cannot yet be fully relaxed without re-proving the
@@ -159,7 +159,7 @@ theorem Shor_correct_var_relaxed_with_bound
   exact FormalRV.SQIRPort.Shor_correct_var a r N m n anc u
     ⟨ha, hord, hm, hn, h_2n_bound⟩ h_modmul h_wt
 
-/-! ## Tick 81 — Final verified Shor theorem with relaxed setup.
+/-! ## Final verified Shor theorem with relaxed setup.
 
 The final theorem cleanly SEPARATES:
 - `BasicSettingRelaxed a r N m bits`: the Shor mathematical setup at
@@ -204,7 +204,7 @@ theorem Shor_correct_with_sqir_verified_modmult_relaxed
     (fun i _ => f_modmult_circuit_verified_bits_uc_well_typed a ainv N bits
                   hbits hN_pos hN hN2 i)
 
-/-! ## Tick 82 — Canonical-n bridge + relaxed continued-fraction chain.
+/-! ## Canonical-n bridge + relaxed continued-fraction chain.
 
 ### Key insight
 Lemma conclusions that do NOT mention `n` (e.g., `r_found_1`,

@@ -53,7 +53,7 @@ open scoped Matrix
 
 set_option maxHeartbeats 1000000
 
-/-! ## §1. THE NUMERIC EXPERIMENT.
+/-! ## §1. The numeric experiment.
 
 `uc_eval` is a `ℂ`-matrix and `ℂ` is noncomputable, so the matrices themselves cannot be
 `#eval`ed.  What CAN be evaluated — and what actually determines the bridge — is the INDEX
@@ -363,7 +363,7 @@ theorem compileLadder_dictionary (n c : Nat) (hn : 0 < n) :
         · rw [uc_eval_SKIP_eq_one n hn, Matrix.mul_one, revPerm_mul_self]
       rw [hrot, revPerm_conj_mul]
 
-/-! ## §7. THE NON-DIAGONAL ENTRY: the Hadamard.
+/-! ## §7. The non-diagonal entry: the Hadamard.
 
 The controlled phases of §4 were diagonal, so the whole bridge was index bookkeeping on a
 `Matrix.diagonal`.  The Hadamard is NOT diagonal, so it needs the permutation action of
@@ -569,7 +569,7 @@ theorem swap_dictionary (n a b : Nat) (ha : a < n) (hb : b < n) (hab : a ≠ b) 
   rw [cnot_dictionary n a b ha hb hab, cnot_dictionary n b a hb ha (fun h => hab h.symm),
       revPerm_conj_mul, revPerm_conj_mul]
 
-/-! ## §9. THE BANDED INVERSE QFT, ASSEMBLED.
+/-! ## §9. The banded inverse QFT, assembled.
 
 All three gate types of `aqft2Rots` now have proven dictionary entries, and conjugation is
 multiplicative (`revPerm_conj_mul`), so the whole block transports.  The `BaseUCom` circuits below

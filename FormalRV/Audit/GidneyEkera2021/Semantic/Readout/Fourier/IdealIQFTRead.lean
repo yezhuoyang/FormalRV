@@ -74,7 +74,7 @@ def iqrDepth (wExp mv nA : Nat) : Nat := mv * wExp - iqrFloor wExp mv nA
 noncomputable def iqrCom (dim base' D w : Nat) : BaseCom dim :=
   ascCom (fun j => stageCom dim base' (D + j)) w
 
-/-! ## §1a THE SUBSTITUTED BODY -/
+/-! ## §1a The substituted body -/
 
 variable {aenv : ArrEnv}
 
@@ -101,7 +101,7 @@ theorem iqr_body_subst (wExp expWire mv nA : Nat) (eenv : VarEnv)
                         (.var "i")))) :=
   ⟨_, rfl, by rw [← hw, ← he, ← hmv, ← hn]; rfl⟩
 
-/-! ## §1b THE PER-STAGE LOWERING -/
+/-! ## §1b The per-stage lowering -/
 
 /-- the body of one outer trip, with `i` still a variable. -/
 def iqrCell (wExp expWire mv nA : Nat) : Circ :=
@@ -209,7 +209,7 @@ theorem iqr_lower (dim wExp expWire mv nA f : Nat) (venv eenv : VarEnv)
     (fun j => stageCom dim (expWire + iqrFloor wExp mv nA) (iqrDepth wExp mv nA + j)) (fun k => ?_) _
   exact iqr_stage_lower dim wExp expWire mv nA k f venv eenv
 
-/-! ## §2 THE BAND WRITE IS `bandOverW` -/
+/-! ## §2 The band write is `bandOverW` -/
 
 theorem iqr_writeBits_eq_bandOverW (b n V : Nat) (g : BasisFn) :
     writeBits (strideWires b 1 n) V g = bandOverW g (fun i => b + i) n V := by
@@ -367,7 +367,7 @@ theorem iqr_ladder_acts (dim base' n' D wd x z : Nat) (bg : Nat → Bool)
             ph_shift, ph_add, ph_add, ph_double]
         ring
 
-/-! ## §4 THE MATRIX SIDE, ASSEMBLED -/
+/-! ## §4 The matrix side, assembled -/
 
 noncomputable def iqrMat (dim base' D w : Nat) : Square dim :=
   ascMat (fun t => stageMat dim base' (D + t)) w
@@ -389,7 +389,7 @@ theorem iqr_acts (dim base' n' D w x z : Nat) (bg : Nat → Bool)
   rw [Nat.div_eq_of_lt hz]
   simp
 
-/-! ## §5 THE TWO `define` VALUE CHAINS THE BLOCK SPENDS -/
+/-! ## §5 The two `define` value chains the block spends -/
 
 def geRevBody : SExpr :=
   SExpr.sum "i" (.var "n")
@@ -448,14 +448,14 @@ theorem ge_rev_value (F : Nat) (c : Ctx) (Z W : SExpr) (z w : Nat)
               (valN_lit _ _ _ _) (by omega))]
   rw [revN, ge_revBitsN_foldl]
 
-/-! ## §6 THE PARSE -/
+/-! ## §6 The parse -/
 
 def iqrLE : SExpr := (((SExpr.var "m").mul (.var "wExp")).fdiv (.var "nA")).mul (.var "nA")
 def iqrHIA : SExpr := (SExpr.var "expWire").add iqrLE
 def iqrHIB : SExpr := (SExpr.var "expWire").add ((SExpr.var "m").mul (.var "wExp"))
 def iqrHIC : SExpr := (SExpr.var "expWire").add (((SExpr.var "m").add (.lit 1)).mul (.var "wExp"))
 def iqrLAD : SExpr := SExpr.app "ladderLen" [.var "wExp", .var "nA", .var "m", .lit 0]
-/-! ## §7 THE FOUR PARAMETER LOOKUPS, AND WHAT THEY DETERMINE -/
+/-! ## §7 The four parameter lookups, and what they determine -/
 
 structure IQRParamsAt (cc : Ctx) (wExp expWire mv nA : Nat) : Prop where
   lw : cc.lookupVar "wExp" = ((wExp : Nat) : ℂ)
@@ -467,19 +467,13 @@ theorem iqr_lookupVar_withVar_ne (cc : Ctx) (v u : String) (zz : ℂ) (h : (v ==
     (cc.withVar v zz).lookupVar u = cc.lookupVar u := by
   simp only [Ctx.withVar, Ctx.lookupVar, List.find?_cons, h]
 
-/-! ## §8 THE FOUR BANDS' WIRES -/
-
-/-! ## §9 THE `ensures` COEFFICIENT -/
-
 /-! ## §10 THE ROW -/
 
 theorem iqr_lookupVar_withVar_self (cc : Ctx) (v : String) (zz : ℂ) :
     (cc.withVar v zz).lookupVar v = zz := by
   simp [Ctx.withVar, Ctx.lookupVar]
 
-/-! ## §11 THE TWO HALVES MEET, AND THE ANTI-VACUITY WITNESSES -/
-
-/-! ## §12 THE `resource` COLUMN
+/-! ## §12 The `resource` column
 
 The three cost `define`s (`tIdealRead`, `cliffIdealRead`, `rotIdealRead`) and the elaborated
 call's `Circ.cost?` are `Resource/Loops.lean`'s work; all that happens here is that the SAME parsed

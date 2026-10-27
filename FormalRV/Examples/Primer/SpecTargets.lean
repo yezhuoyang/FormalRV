@@ -166,7 +166,7 @@ theorem mz_is_satisfiable : ppmSpecSat_nonvacuous mz mz_defs 64 := by
 
 -- reparse-2026-09-01b
 
-/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

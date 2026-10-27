@@ -101,7 +101,7 @@ def parseResource (src : String) : List (String × Nat) :=
     | [k, v] => ((tr v).toNat?).map (fun n => (tr k, n))
     | _      => none)
 
-/-! ## §3. THE OBLIGATION. -/
+/-! ## §3. The obligation. -/
 
 /-- Look up a declared key. -/
 def declared (rs : List (String × Nat)) (k : String) : Option Nat :=
@@ -133,7 +133,7 @@ def resourceKeysPresent (rs : List (String × Nat)) : List String :=
   (["merges", "ppms", "extracts", "decodes", "allocs", "magic"]).filter
     (fun k => (declared rs k).isSome)
 
-/-! ## §4. THE CLAIM MUST **BE** THE FILE'S OWN LINE — it was being TRANSCRIBED.
+/-! ## §4. The claim must be the file's own line — it was being transcribed.
 
 `parseResource` (§2) had **zero callers**.  `Pins.lean` hand-wrote
 

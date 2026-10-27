@@ -49,14 +49,14 @@ open FormalRV.QParam (elabAt)
 open Matrix   -- `ᴴ` (conjugate transpose), as `Corpus/Rail.lean` opens it
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! # §1  THE ELIMINATORS LIVE ON THE RAIL
+/-! # §1  The eliminators live on the rail
 
 `le_of_holds` / `lt_of_holds` / `eq_of_holds` / `ne_of_holds` were written here first and then
 HOISTED to `Corpus/Rail.lean` §6d, beside the `valN_*` family and beside the four `holds_*`
 constructors — which had been proved in FOUR files, ten copies, byte for byte.  This file uses the
 rail's copy through the `open FormalRV.QParamSpec.BasisRail` above; there is no second spelling. -/
 
-/-! # §2  THE PARSE, SPELLED AND PINNED
+/-! # §2  The parse, spelled and pinned
 
 These two `def`s are a SPELLING of the artifact, never a second source of truth:
 `shor_requires_split` proves by `rfl` that `shShorReq.requires` IS `imp shAnt shCons`. -/
@@ -115,7 +115,7 @@ structure ShorGrounding (de : DefEnv) (F : Nat) (c : Ctx)
   gNS   : ∀ z w : ℂ, SExpr.evalF de F ((c.withVar "r" z).withVar "s" w) (SExpr.var "N") = (N : ℂ)
   gsS   : ∀ z w : ℂ, SExpr.evalF de F ((c.withVar "r" z).withVar "s" w) (SExpr.var "s") = w
 
-/-! # §4  THE DECODE -/
+/-! # §4  The decode -/
 
 /-- **THE CONSEQUENT, READ BACK AS ℕ FACTS.** -/
 theorem shCons_decode (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim : Nat)
@@ -241,7 +241,7 @@ theorem shor_pre_gives (de : DefEnv) (F : Nat) (c : Ctx)
   exact ⟨hN1, h1, h2, h3, h4, h5, h6, h7⟩
 
 
-/-! # §5  ANTI-VACUITY — IS `hpre` ACTUALLY CARRYING ANYTHING?
+/-! # §5  Anti-vacuity — is `hpre` actually carrying anything?
 
 The self-test this repository owes every "reads the parse" theorem is:
 **delete the `.prog` hypothesis and try to reprove the conclusion.**  Four of `shor_pre_gives`'s
@@ -297,7 +297,7 @@ theorem shor_pre_not_needed_for_these (m bits N aa : Nat)
 #print axioms shor_pre_is_load_bearing
 
 
-/-! # §6  THE ROW, WITH THE ARTIFACT'S OWN `requires` AS ITS HYPOTHESIS
+/-! # §6  The row, with the artifact's own `requires` as its hypothesis
 
 `RowClose.shor_correct` is unchanged and still does all the work; this is the same conclusion
 reached from `shShorReq.pre` instead of from six ℕ restatements of it.  What a reviewer must now
@@ -340,7 +340,7 @@ theorem shor_correct_from_the_parsed_requires
 #print axioms shor_correct_from_the_parsed_requires
 
 
-/-! # §7  THE `outcomes` GUARD — AND THE CONTROL THAT IT HAS TEETH
+/-! # §7  The `outcomes` guard — and the control that it has teeth
 
 **THE DEFECT (found 2026-08-31).**  `specOutcomesOf` applies `underBinders` to the block's
 `∀ r < N` **independently of the one `SpecBlock.pre` applies**, and `pre`'s consequent never
@@ -392,7 +392,7 @@ theorem shor_guard_excludes_something_at_the_smallest_legal_setting :
 #print axioms shor_guard_excludes_something_at_the_smallest_legal_setting
 
 
-/-! # §8  THE `outcomes` ROW, REDUCED TO ONE HYPOTHESIS
+/-! # §8  The `outcomes` row, reduced to one hypothesis
 
 §7's guard is `shAnt`, and `shAnt` decoded IS `BasicSettingRelaxed` — the exact predicate the
 tree's unconditional Shor bound is stated over.  So the artifact's `outcomes` line follows from
@@ -448,7 +448,7 @@ theorem shAnt_decode (de : DefEnv) (F : Nat) (c : Ctx)
 theorem ilog2_is_log2 (N : Nat) : (Nat.log 2 N : ℝ) = (Nat.log2 N : ℝ) := by
   rw [Nat.log2_eq_log_two]
 
-/-! ## §10  THE CONTINUED-FRACTION DEFINES, PINNED TO THE PARSE
+/-! ## §10  The continued-fraction defines, pinned to the parse
 
 The `outcomes` predicate is `rFound(o,m,r,a,N) = (ofPost(a,N,rev(m,o),m) = r)`, and `ofPost`
 unfolds through `ofIter` / `cfStep` / `cfDen` / `modexpF` — five recursive `define`s that NO Lean
@@ -823,7 +823,7 @@ theorem sh_ofPost_value (F : Nat) (c : Ctx) (Ae Ne Oe Me : SExpr) (aa N o m : Na
   exact sh_ofIter_value (2 * m + 2) F aa N o m c' _ _ _ _ _
     hdepth hva hvN hvo hvm hNpos
 
-/-! ### §10b  THE BAND READ `c[0,m)` AS A ℕ VALUE
+/-! ### §10b  The band read `c[0,m)` as A ℕ value
 
 NEW SHAPE.  DJ's and Grover's closed `outcomes` rows use `Outcomes.prCmp` — "this band equals
 this value" — so their Born read never had to evaluate a `SExpr.bandRead` sitting INSIDE an
@@ -864,7 +864,7 @@ theorem bandRead_of_testBit (de : DefEnv) (F : Nat) (c : Ctx) (m v : Nat) (Me : 
   norm_num
   exact_mod_cast foldl_testBit_eq_mod v m
 
-/-! ### §10c  THE `outcomes` COLUMN ITSELF, PINNED
+/-! ### §10c  The `outcomes` column itself, pinned
 
 Every theorem about the row so far takes `pr` and `bound` as HYPOTHESES
 (`hout : shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge bound`), so nothing yet says WHAT is
@@ -896,7 +896,7 @@ def shBound : SExpr :=
 theorem sh_outcomes_pin :
     shShorReq.outcomes = Outcomes.prPred shPred CmpOp.ge shBound := rfl
 
-/-! ### §10d  THE PREDICATE, DECODED — `rFound` AT THE PARSE *IS* SQIR's `r_found` -/
+/-! ### §10d  The predicate, decoded — `rFound` at the parse *is* SQIR's `r_found` -/
 
 /-- **THE ARTIFACT'S `outcomes` PREDICATE, READ BACK AS AN SQIR FACT.**
 
@@ -955,7 +955,7 @@ theorem rFound_is_r_found (F : Nat) (c : Ctx) (m N aa r v : Nat)
     rw [if_neg hne] at h
     exact absurd h (by norm_num)
 
-/-! ## §9  THE RECORD BASE IS FORCED BY THE PARSE, NOT ASSUMED
+/-! ## §9  The record base is forced by the parse, not assumed
 
 `eventProb` reads the wire list `(range w).map (c.recBase + ·)`.  Nothing tied that to the
 program's actual record wires `rec + m + i`, and `ShorGrounding` has no field for it.

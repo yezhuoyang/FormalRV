@@ -38,7 +38,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ## §19 **`mulInPlaceConst` AND `cosetPrepFromZero` — THE `Σ` OVER A *MOVING* CONSTANT**
+/-! ## §19 `mulInPlaceConst` and `cosetPrepFromZero` — the `Σ` over A *moving* constant
 
 THE SHAPE THE LEDGER CALLED "blocked on `relocAdder` being reachable at a MOVING constant".  It
 is reachable, and no new rule was needed: `Grover.cost_call_forRange_sum` prices the loop and
@@ -67,7 +67,7 @@ lemmas and NO column; do not invent specs for them.
 the comparison is against `(mulAccConstCost …).t` AS AN ATOM, never against an expanded product.
 That is why `mulInPlaceCost` is spelled in terms of `mulAccConstCost` rather than in `b`. -/
 
-/-! ### §19a THE `*_defines` PINS — `rfl` AGAINST `cxGadgets` (`scripts/probes/ProbeCainXuMul.lean`) -/
+/-! ### §19a The `*_defines` pins — `rfl` against `cxGadgets` (`scripts/probes/ProbeCainXuMul.lean`) -/
 
 theorem ctrlAddConst_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "ctrlAddConst" = some d
@@ -222,7 +222,7 @@ theorem cosetPrepFromZero_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §19b THE COST WITNESSES
+/-! ### §19b The cost witnesses
 
 `mulAccConstCost` IS SPELLED AS THE `Σ` `cost_call_forRange_sum` RETURNS, field by field, so
 §19c's loop step is a rewrite and not an arithmetic identity.  The closed forms it satisfies are
@@ -280,7 +280,7 @@ theorem mulInPlace_toff (b cst cstInv : Nat) :
     (mulInPlaceCost b cst cstInv).toff = 2 * (b * (2 * b)) := by
   simp only [mulInPlaceCost, mulAcc_toff]; ring
 
-/-! #### §19b′ THE `low`-WIDE COST WITNESSES
+/-! #### §19b′ The `low`-wide cost witnesses
 
 Note the `b` in `popCount _ b` does NOT narrow — only the RANGE does.  That is exactly what
 `cliffMulAccConstLow`'s `Σ i < low` says, and getting the pair the wrong way round is precisely the
@@ -356,7 +356,7 @@ theorem cosetPrep_toff (b cm nn ninv k : Nat) :
     (cosetPrepCost b cm nn ninv k).toff = (cm * (2 * b) + b * (2 * b)) + 2 * b := by
   simp only [cosetPrepCost, mulFromLow_toff, ctrlAddConstCost]
 
-/-! ### §19c THE PRICING LEMMAS -/
+/-! ### §19c The pricing lemmas -/
 
 theorem ctrlAddConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cstE ctrlE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true) (bv cv : Nat)
@@ -600,7 +600,7 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-! #### §19c′ THE `low`-WIDE PRICING LEMMAS — **NO NEW RULE**
+/-! #### §19c′ The `low`-wide pricing lemmas — no new rule
 
 The bound expression is `low` rather than `bits`; the CELL is the same `ctrlAddConst` at the same
 moving constant, which is why the two families share `mulAccCell`.  The fuel is `f + 14` / `f + 17`,
@@ -754,7 +754,7 @@ theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-! ### §19d THE `define` VALUES — AND THE `Σ` MATCHED SUMMAND BY SUMMAND -/
+/-! ### §19d The `define` values — and the `Σ` matched summand by summand -/
 
 theorem toffMulAccConst_lookup :
     cxDefs.find? (fun p => p.1 == "toffMulAccConst")
@@ -1192,7 +1192,7 @@ theorem cliffCosetPrep_value_at (F : Nat) (c : Ctx) (A B C D E : SExpr)
       cliffAddConstInto_lookup (by rw [evalF_var_any]; exact l1)
       (by rw [evalF_var_any]; exact l5)
 
-/-! ### §19e THE CONTEXTS, THE PARSE PINS AND THE SPEC HALVES -/
+/-! ### §19e The contexts, the parse pins and the spec halves -/
 
 noncomputable def cxCtxM (dim b cst cstInv : Nat) : Ctx :=
   ctxOf cxTopReq dim [("bits", b), ("cst", cst), ("cstInv", cstInv)]
@@ -1421,7 +1421,7 @@ theorem cosetPrepFromZero_R_count_parsed (dim b cm nn ninv k : Nat) (hle : ninv 
   · trivial
   · trivial
 
-/-! ### §19f THE COLUMNS, WELDED -/
+/-! ### §19f The columns, welded -/
 
 theorem mulInPlaceConst_R_count_parsed_holds (dim b cst cstInv : Nat) (env : VarEnv) (off : Nat)
     (bitsE cstE cstInvE regE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -1468,7 +1468,7 @@ theorem cosetPrepFromZero_R_count_parsed_holds (dim b cm nn ninv k : Nat) (env :
       b cm nn ninv k hbE hcmE hnE hiE hkE)
     (cosetPrepFromZero_R_count_parsed dim b cm nn ninv k hle)
 
-/-! ### §19g ANTI-VACUITY AND THE CONTROLS
+/-! ### §19g Anti-vacuity and the controls
 
 `mulInPlaceConst`'s `requires` is `0 < bits ∧ cst·cstInv mod 2^bits = 1 ∧ cstInv < 2^bits ∧
 cst < 2^bits ∧ regBase + bits ≤ accBase ∧ accBase + bits ≤ addBase ∧ addBase + bits + 1 ≤ dim`.

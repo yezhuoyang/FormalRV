@@ -50,7 +50,7 @@ def iqftSeamsN : Nat → Nat
   | 0 => 0
   | R + 1 => iqftSeamsN R + rowSeams R
 
-/-! ### THE MAGIC ARCHITECTURE IS A PARAMETER.
+/-! ### The magic architecture is a parameter.
 
 TWO SEPARATE FACTS, and only the first is the paper's.
 
@@ -86,7 +86,7 @@ def totalSeamsAt (spt R A T : Nat) : Nat := modexpSeamsAt spt R A T + iqftSeamsN
 /-- Total seams under Cain–Xu. -/
 def totalSeamsN (R A T : Nat) : Nat := totalSeamsAt cainXuSeamsPerToffoli R A T
 
-/-! ## §2. THE CLOSED FORM. -/
+/-! ## §2. The closed form. -/
 
 /-- **THE IQFT LADDER IS CUBIC.**  `3 · iqftSeamsN (R+2) = (R+2)(R+1)R`, at every `R`, with no
 `Nat` subtraction anywhere in the statement.
@@ -106,7 +106,7 @@ about eight, not four.  The negative control against the depth-blind model. -/
 theorem iqft_is_cubic : 3 * iqftSeamsN 66 = 66 * 65 * 64 ∧ 3 * iqftSeamsN 34 = 34 * 33 * 32 :=
   ⟨three_mul_iqftSeams 64, three_mul_iqftSeams 32⟩
 
-/-! ## §3. THE FIGURES. -/
+/-! ## §3. The figures. -/
 
 /-- Toffolis of textbook Shor at `n` bits: `R·A·T` with `R = 2n`, `A = n`, `T = 2n−1`. -/
 def toffolisAt (n : Nat) : Nat := (2 * n) * (n * (2 * n - 1))
@@ -175,7 +175,7 @@ theorem hours_2048 :
 physical qubits each: **16 056 320 ≈ 1.6 × 10⁷**. -/
 theorem physQubits_2048 : physQubitsAt 10240 27 = 16056320 := by norm_num [physQubitsAt]
 
-/-! ## §4. THE COMPARISON WITH GE2021. -/
+/-! ## §4. The comparison with ge2021. -/
 
 /-- GE2021's headline, as recorded constants: 20 million physical qubits, 8 hours, at `n = 2048`,
 `d = 27`, `p = 1e-3` (`1905.09749`, title and `anc/estimate_costs.py`). -/
@@ -272,7 +272,7 @@ paper's one.  So the magic inflation in the metric the paper actually publishes 
 number to quote when comparing magic budgets. -/
 theorem toffoli_plus_t_half_metric : 8 / 2 = 4 ∧ 4 = 4 * 1 := ⟨rfl, rfl⟩
 
-/-! ## §4b. THE DECODER IS THE BINDING CONSTRAINT — a check GE2021 cannot make.
+/-! ## §4b. The decoder is the binding constraint — a check ge2021 cannot make.
 
 A rotated distance-`d` patch carries `d² − 1` stabilizer checks, and EVERY resident patch is measured
 every round.  So the board's syndrome load per round is `W · (d² − 1)`.  GE2021 has no decoder
@@ -303,7 +303,7 @@ theorem decoder_load_exceeds_assumed_service :
   rw [decoder_load_2048]
   exact ⟨by decide, by decide⟩
 
-/-! ### RETRACTED: `vanilla_infeasible_on_assumed_decoder`.
+/-! ### Retracted: `vanilla_infeasible_on_assumed_decoder`.
 
 An earlier revision proved
 
@@ -321,7 +321,7 @@ Deleted rather than renamed.  What remains defensible is `decoder_load_exceeds_a
 above — a comparison of two numbers, labelled as such — and the program-independent REQUIREMENT in
 `SystemGaps`. -/
 
-/-! ## §5. WHAT IS NOT PROVED, NAMED.
+/-! ## §5. What is not proved, named.
 
 * `iqftSeamsN R = Resource.progMerges (compileK L d iqftI)` — the loop-summation over the triangular
   nest.  The PER-ROTATION weight is welded (`ShorIndexed.rotWeight_dominates`); the aggregate here is
@@ -339,7 +339,7 @@ theorem volume_exceeds_ge2021 :
     ge2021Qubits * ge2021Hours < physQubitsAt 10240 27 * 2232 := by
   rw [physQubits_2048]; decide
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean three_mul_iqftSeams
 #verify_clean iqft_is_cubic

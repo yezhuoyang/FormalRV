@@ -78,9 +78,6 @@ theorem RoundsLayout.level {dim n st qb qx : Nat} (R : RoundsLayout dim n st qb 
     (hs : 1 ≤ s) : Layout dim n st qb qx s :=
   ⟨hs, R.positive, R.stride, R.bx, R.bBound, R.xBound⟩
 
-/-! ## §2 `pRoundsWord(lg, n, p)` is `pTreeWordN (lg - 1) n p` — total, by the `if lg = 0`
-guard -/
-
 /-! ## §3 The two writers' cells -/
 
 theorem zero_cells (Fc : Nat) (cc : Ctx) (n qb st qx pv : Nat) (hst : 0 < st)
@@ -107,11 +104,5 @@ theorem CellStep.downGate {dim : Nat} (gt : Nat → Gate) (L : Nat → List (Nat
   | m + 1, seed, L0, hseed, h =>
       CellStep.downGate gt L m (Gate.seq seed (gt m)) L0
         (CellStep.seq hseed (h m (Nat.lt_succ_self m))) (fun k hk => h k (by omega))
-
-/-! ## §5 One level of the loop IS the parsed `qclaPLevel` row -/
-
-/-! ## §6 The two rows -/
-
-/-! ## §7 Bound to the parsed calls -/
 
 end FormalRV.Audit.CainXu2026.QclaPRoundsRow

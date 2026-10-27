@@ -126,7 +126,7 @@ def t    : Nat := bitLen N - f
   rep s!"modInv correct on every L/p: {P.map (fun p => (L / p) * modInv (L / p) p % p)}"
     (P.all (fun p => (L / p) * modInv (L / p) p % p == 1))
 
-/-! ## §4. THE ALGORITHM REPRODUCES `g^e mod N` WITHIN THE PAPER'S BOUND
+/-! ## §4. The algorithm reproduces `g^e mod N` within the paper's bound
 
 `Δ_N(V − Ṽ≪t) ≤ 3 · |P| · ℓ · 2^{-f}` is the bound `simple_example_code.py:84` asserts. Compared
 by cross-multiplication so nothing leaves `Nat`. -/
@@ -208,7 +208,7 @@ def Lbad : Nat := Pbad.foldl (· * ·) 1
   rep s!"NEGATIVE CONTROL: perturbed deviations {bad} vs good {good}; all exceed the bound = {allBust}"
     (allBust && allWorse)
 
-/-! ## §5b. `coset` — WHERE THIS ARITHMETIC MEETS THE PROGRAM'S FOLD THEOREM
+/-! ## §5b. `coset` — where this arithmetic meets the program's fold theorem
 
 `Gidney2025Full.program_fold_result_value` says the masked accumulator folds, over `|P|` primes, to
 

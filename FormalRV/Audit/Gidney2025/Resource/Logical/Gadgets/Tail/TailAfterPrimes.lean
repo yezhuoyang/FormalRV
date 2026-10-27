@@ -26,8 +26,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §27 `tailAfterPrimes` — THE NINETEENTH COLUMN, AND THE FIRST GADGET WHOSE FREE
-NAMES ARE PROGRAM `param`s
+/-! ## §27 `tailAfterPrimes` — the nineteenth column, and the first gadget whose free
+names are program `param`s
 
 **THE PRE-FLIGHT WAS RUN FIRST** (2026-08-25, owner's standing instruction):
 
@@ -329,7 +329,7 @@ theorem tailBody_substE (x : GExpr) :
     (tailBody (.var "cb")).substE [("cb", x)] = tailBody x := rfl
 
 
-/-! ### §27b THE LEDGER, AND THE CIRCUIT HALF
+/-! ### §27b The ledger, and the circuit half
 
 THREE STATEMENTS, and the artifact's own three `define`s line up with them one for one:
 `toffL1`/`measL1`/`cliffL1` is the `gLoop1` call, the bare `+ D` is the INLINED `mzDescending` of
@@ -534,7 +534,7 @@ theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     and_intros <;> first | omega | ring | trivial
 
 
-/-! ### §27c THE SPEC HALF — AND §21's THREE `L1` LEMMAS, RE-STATED AT AN ARBITRARY `Ctx`
+/-! ### §27c The spec half — and §21's three `L1` lemmas, re-stated at an arbitrary `Ctx`
 
 **§21c's `toffL1_evalF` / `measL1_evalF` / `cliffL1_evalF` CANNOT BE SPENT HERE, AND THAT IS A
 REAL GAP AND NOT A COPY JOB.**  All three are stated at `gCtxL1 dim W1 w1 m D tOff tb` — a context
@@ -855,7 +855,7 @@ theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv :
     hsum
 
 
-/-! ### §27e **`tailAfterPrimes` — THE NINETEENTH COLUMN, WELDED**
+/-! ### §27e `tailAfterPrimes` — the nineteenth column, welded
 
 **THE CONTEXT CARRIES SIX VARIABLES AND TWO ARRAY CHANNELS.**  The six are the ones the three
 `Tail` lines actually name — `W1`, `w1`, `m`, `D`, `P`, `primeStride` — read off
@@ -987,7 +987,7 @@ theorem tailAfterPrimes_R_count_parsed_holds (dim W1v w1v mv Dv Pv psv : Nat)
       hanf hbar hW1 hw1 hmv hDv htv hkL hkH hD2)
     (tailAfterPrimes_R_count_parsed dim W1v w1v mv Dv Pv psv tanf tbar hD2 hm2)
 
-/-! ### §27f THE CONTROLS — and the witness is the PRE-FLIGHT'S OWN POINT AND ITS OWN TABLES -/
+/-! ### §27f The controls — and the witness is the pre-flight's own point and its own tables -/
 
 /-- ANTI-VACUITY, **INSIDE `tailAfterPrimes`'s OWN `requires`**, at the FIRST point the pre-flight
     kept (`cb=0 P=3 m=3 D=2 w1=2 W1=2 recTop=8192 expBase=4096 dlogBase=12288 addrBase=16384

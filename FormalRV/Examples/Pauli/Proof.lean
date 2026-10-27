@@ -38,7 +38,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 
-/-! ## §1 THE SPEC, BOUND AS THE PARSE OF THE FILE -/
+/-! ## §1 The spec, bound as the parse of the file -/
 
 qparmspec_def pauliReq from "FormalRV/Examples/Pauli/Pauli.prog" for "program"
 
@@ -64,7 +64,7 @@ theorem pauli_ensures :
       = some ⟨.w (.ketE ((SExpr.lit 1).xor (SExpr.var "v"))
                         (Band.one Space.q (SExpr.lit 0))), none, []⟩ := rfl
 
-/-! ## §3 THE TRIPLE -/
+/-! ## §3 The triple -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`Pauli`'s PROGRAM SATISFIES THE SPEC ITS OWN FILE WRITES.**
@@ -131,7 +131,7 @@ theorem pauli_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h0 : 0 <
       show pad_u dim 0 (BaseUCom.bool_to_matrix (G 0)) = BaseUCom.proj 0 dim (G 0) from rfl,
       f_to_vec_proj_eq dim 0 h0 _ G rfl]
 
-/-! ## §4 THE PRECONDITION GIVES `0 < dim`, AND `pauli_correct` NEEDS IT
+/-! ## §4 The precondition gives `0 < dim`, and `pauli_correct` needs it
 
 `specTriple` is stated at every `dim`, but the `X` action needs wire `0` to EXIST.  The file's own
 `requires` supplies it — `0 < n ∧ n ≤ dim` — so this is not an extra assumption, it is the block's
@@ -151,7 +151,7 @@ theorem pauli_pre_gives_dim_pos (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
 
-/-! ## §5 RUNG 2 — `PauliSeq`, THE SPEC OF A **SEQUENCE**
+/-! ## §5 Rung 2 — `PauliSeq`, the spec of a sequence
 
 The obligation is now a TENSOR of two band writers, and the channel is a `Com.useq`.  `c_eval` is
 functorial over `useq`, so the two gate actions compose by rewriting twice — the spec-level image of

@@ -70,7 +70,7 @@ open FormalRV.QParamSpec.BasisRail
 
 
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
+/-! ## §1 The program and spec halves, from the file -/
 
 
 
@@ -82,7 +82,7 @@ qparmspec_defs maDefs from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
 
 
-/-! ## §2 THE THIRTEEN BLOCKS -/
+/-! ## §2 The thirteen blocks -/
 
 
 
@@ -234,7 +234,7 @@ theorem testBit_ccxNat (u v w x j : Nat) :
   · simp [h]
   · simp [h, Nat.testBit_xor, Nat.testBit_two_pow]
 
-/-! ## §4c THE CELL ACTIONS, AND WHY THEY ARE THE SAME OBJECT AS `cxNat`/`ccxNat`
+/-! ## §4c The cell actions, and why they are the same object as `cxNat`/`ccxNat`
 
 `c_eval_cx_basis` hands back `update f t (xor (f t) (f c))` and the corpus's `define` hands back
 `cxNat c t x`.  Naming the first makes the two SPELLINGS of one gate line up syntactically, and the
@@ -725,7 +725,7 @@ theorem gidneyInterior_lower (dim off I : Nat) :
                             (Com.embedU (BaseUCom.CNOT (off+(3*I+2)) (off+(3*(I+1)+1))))))) := rfl
 
 
-/-! ## §7 `gidneyInterior` — THE FIRST PARAMETRIC ROW
+/-! ## §7 `gidneyInterior` — the first parametric row
 
 `gidneyFirst` could enumerate its five wires; this one cannot.  Its band is `q[0, 3*i+5)` and its
 six wires are `3*(i-1)+2 … 3*i+4`, so it runs entirely on `BasisRail` §9 (`basisOf_range_eval`)
@@ -1213,7 +1213,7 @@ theorem gidneyLast_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
   simpa using gidneyLast_correct F c dim (J+1) hIc (by omega) hdim
 
 
-/-! ## §9 `finalCxCascade` — THE FIRST `for` ROW **AND** THE FIRST RECURSIVE `define`
+/-! ## §9 `finalCxCascade` — the first `for` row and the first recursive `define`
 
 Two firsts land together here, because the corpus pairs them: a `for` in the PROGRAM column is
 specified by a RECURSIVE `define` in the SPEC column, and neither half was reachable before.
@@ -1493,7 +1493,7 @@ theorem finalCxCascade_row_is_satisfiable (F : Nat) (c : Ctx)
   finalCxCascade_meets_its_spec F c 5 2 hc (by omega) (by omega) _ (finalCxCascade_lower 5 0 2)
 
 
-/-! ## §10 `gidneyForwardProp` — A `for` WHOSE CELL IS A **DIFFERENT GADGET** EACH TRIP
+/-! ## §10 `gidneyForwardProp` — a `for` whose cell is a different gadget each trip
 
 ```
 gadget gidneyForwardProp[q: 3*m+2](m):
@@ -1841,7 +1841,7 @@ theorem gidneyForwardProp_row_is_satisfiable (F : Nat) (c : Ctx)
     (gidneyForwardProp_lower 8 0 2)
 
 
-/-! ## §11 `gidneyForward` — THE FIRST **COMPOSITE** ROW, AND IT NEEDS NO FRAME RULE
+/-! ## §11 `gidneyForward` — the first composite row, and it needs no frame rule
 
 ```
 gadget gidneyForward[q: 3*n](n):
@@ -2063,7 +2063,7 @@ theorem gidneyForward_row_is_satisfiable (F : Nat) (c : Ctx)
   gidneyForward_meets_its_spec F c 6 0 hc (by omega) _ (gidneyForward_lower 6 0 0)
 
 
-/-! ## §12 THE SHARED HALF OF THE FOUR **MEASURING** ROWS
+/-! ## §12 The shared half of the four measuring rows
 
 §6–§11 are all `pureOf → pureOf` relabels.  The four rows below (§13–§16) are the lane's RELEASE
 cells: each one measures a carry wire into a record slot and feeds the outcome back through
@@ -2089,7 +2089,7 @@ open FormalRV.Examples.MeasAdder.Ancilla (OneAt projAt_conj_comm projAt_conj_pro
 open FormalRV.Examples.MeasAdder.Spec (maFix maFix_toBaseCom maFix_fixes_smul_pureOf
   mxInto_chan_mixture)
 
-/-! ### §12a `relV` — THE RELEASE `define`, PINNED AND READ AS A VALUE
+/-! ### §12a `relV` — the release `define`, pinned and read as a value
 
 `relV(w,x) = if bit(x,w) = 1 then x - 2^w else x` CLEARS bit `w`; that is the `define` every
 release cell realises, and `BasisRail.flip_eq_xor` is again the bridge from the corpus's
@@ -2205,7 +2205,7 @@ theorem specTriple_of_basis_support
     (c_eval_conjTranspose C _ (outer_conjTranspose _)) hc'
 
 
-/-! ## §13 `gidneyMeasLastRev` — THE LANE'S FIRST **MEASURING** ROW
+/-! ## §13 `gidneyMeasLastRev` — the lane's first measuring row
 
 ```
 gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
@@ -2240,7 +2240,7 @@ uses, and what makes the compile-time `if i ≠ 0` reduce STRUCTURALLY so the lo
 At `i = 0` the prefix would be `CX(2,2)`, a self-loop, and `c_eval_cx_basis`'s `c ≠ t` is exactly
 what rules it out. -/
 
-/-! ### §13a THE DRIVER FOR A NON-RELABELLING ROW — NOW ON THE RAIL
+/-! ### §13a The driver for a non-relabelling row — now on the rail
 
 `specTriple_of_writer_support` MOVED to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §6
 (namespace `FormalRV.QParamSpec.BasisMeasChain`) and is exported back to this namespace below, so
@@ -2254,7 +2254,7 @@ entry point EVERY measuring row needs. -/
 
 export FormalRV.QParamSpec.BasisMeasChain (specTriple_of_writer_support)
 
-/-! ### §13b `vMLast` — THE ARITHMETIC HALF
+/-! ### §13b `vMLast` — the arithmetic half
 
 `vMLast(i,x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))`: the prefix `CX`, and then the RELEASE of
 the carry wire.  `relV` — the arithmetic of that release — is read once in §12a and reused here;
@@ -2326,7 +2326,7 @@ theorem gidneyMeasLastRev_ensures : maGidneyMeasLastRevReq.ensures
     = some { ket := .w (.ketE (.app "vMLast" [.var "i", .var "x"])
         (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3)))) } := rfl
 
-/-! ### §13d THE LOWERING, WITH THE COMPILE-TIME BRANCH RESOLVED
+/-! ### §13d The lowering, with the compile-time branch resolved
 
 Note the asymmetry, which is `toBaseCom`'s: the QUBIT indices carry `off`, the RECORD slot `cb`
 does NOT.  Same shape `mz_lower` records in the Primer lane, and it is why a gadget's `c[cb]` is a
@@ -2375,7 +2375,7 @@ theorem mlrFix_fixes (dim I : Nat) (hd : 3*I+1 < dim) (z : ℂ) (g : Nat → Boo
   simp only [Nat.zero_add] at h
   exact h
 
-/-! ### §13f THE ROW
+/-! ### §13f The row
 
 Three steps and nothing else: the prefix `CX` relabels (§2 + §4c), `mxInto_chan_mixture` runs the
 release EXACTLY (it is stated on the LOWERED term, so it is genv-free and citable here), and the
@@ -2511,7 +2511,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
           rw [hh0, writeBits_range, if_pos hlt]
           exact hval.symm)]
 
-/-! ### §13g THE TWO HALVES MEET -/
+/-! ### §13g The two halves meet -/
 
 theorem gidneyMeasLastRev_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
     (hIc : c.lookupVar "i" = ((J+1 : Nat) : ℂ))
@@ -2586,7 +2586,7 @@ theorem gidneyMeasLastRev_requires_pinned : maGidneyMeasLastRevReq.requires
               (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.var "i")) (SExpr.lit 3))
               (SExpr.var "cb")))) := rfl
 
-/-! ## §14 `gidneyMeasInteriorRev` — THE **INTERIOR** RELEASE CELL
+/-! ## §14 `gidneyMeasInteriorRev` — the interior release cell
 
 ```
 gadget gidneyMeasInteriorRev[q: 3*i+5, c: cb+1](i, cb):
@@ -2610,7 +2610,7 @@ scales to a band whose width is symbolic, which is why it is here and not there.
 target by MONUS — at `i = 0` the third prefix gate would be the self-loop `CX(2,2)`
 (`gidney-adder-n1-emits-cx-self-loop`). -/
 
-/-! ### §14a THE PARSED SHAPES, PINNED -/
+/-! ### §14a The parsed shapes, pinned -/
 
 theorem mIntRev_binders : maGidneyMeasInteriorRevReq.binders
     = [("x", some (SExpr.pow (.lit 2) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5))))] := rfl
@@ -2623,7 +2623,7 @@ theorem mIntRev_ensures : maGidneyMeasInteriorRevReq.ensures
     = some { ket := .w (.ketE (.app "vMInt" [.var "i", .var "x"])
         (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5)))) } := rfl
 
-/-! ### §14b THE `define` TABLE — `vMInt`, READ
+/-! ### §14b The `define` table — `vMInt`, read
 
 `vMInt` is the `define` no shipped row had needed before this one; `relV` is read once in §12a,
 and the other four (`bit`/`flip`/`xorInto`/`cxV`) are already read by §5 and reused verbatim. -/
@@ -2705,7 +2705,7 @@ theorem ma_vMInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (cxNat (3*I+2) (3*(I+1)) (cxNat (3*I+2) (3*(I+1)+1) x)) (eC (F+5)) (eA (F+5)) h2
   exact ma_relV_value (F+5) c' _ _ (3*I+2) _ (eA (F+6)) h3
 
-/-! ### §14c THE READING CALCULUS — `proj w dim v * σ = σ`, TRANSPORTED
+/-! ### §14c The reading calculus — `proj w dim v * σ = σ`, transported
 
 `Grover.ZeroAt` is this at `v = false` and `FormalRV.Examples.MeasAdder.Ancilla.OneAt` at `v = true`; the row needs
 it at an ARBITRARY bit, on every wire of a `3*i+5`-wide band, so it is stated once over `v`. -/
@@ -2778,7 +2778,7 @@ theorem rd_meas_other (dim w r : Nat) (v : Bool) (c1 c0 : BaseCom dim) (hwr : w 
   · exact h1 _ (FormalRV.Examples.MeasAdder.Ancilla.projAt_conj_proj dim w r v true hwr ρ h)
   · exact h0 _ (FormalRV.Examples.MeasAdder.Ancilla.projAt_conj_proj dim w r v false hwr ρ h)
 
-/-! ### §14d THE GADGET'S TWO HALVES, AS `BaseCom`s -/
+/-! ### §14d The gadget's two halves, as `BaseCom`s -/
 
 /-- the fixup the record slot drives — `X(3i+1); CZ(3i,3i+1); X(3i+1); X(3i+2)`, lowered.
     `CZ` is `.ctrl a (.Rz b 0)`, so it lowers to the FIVE-GATE `controlled_Rz` sandwich; there is
@@ -2876,7 +2876,7 @@ theorem writer_ketE_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   exact hcell (p.1, Nat.testBit (toN (SExpr.evalF de fuel c e)) p.2)
     (by simp only [writerCells, List.mem_map]; exact ⟨p, hp, rfl⟩)
 
-/-! ### §14f THE CELL VALUES -/
+/-! ### §14f The cell values -/
 
 /-- the three prefix `CX`s, as arithmetic. -/
 def vM3 (I x : Nat) : Nat :=
@@ -2891,7 +2891,7 @@ theorem vMIntNat_bit_off (I x j : Nat) (hj : j ≠ 3*I+2) :
     Nat.testBit (vMIntNat I x) j = Nat.testBit (vM3 I x) j := by
   rw [vMIntNat_eq, testBit_relNat, if_neg hj]
 
-/-! ### §14g THE LOWERING, PINNED BY `rfl` -/
+/-! ### §14g The lowering, pinned by `rfl` -/
 
 theorem mIntRev_lower (dim off I CB : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 8 [("i", I), ("cb", CB)]
@@ -2904,7 +2904,7 @@ theorem mIntRev_lower (dim off I CB : Nat) :
            (relCom dim (off+(3*I)) (off+(3*I+1)) (off+(3*I+2)) CB
              (-(Real.pi / (2:ℝ)^(0:ℕ))))))) := rfl
 
-/-! ### §14h THE ROW -/
+/-! ### §14h The row -/
 
 set_option maxHeartbeats 1000000 in
 theorem gidneyMeasInteriorRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
@@ -3037,7 +3037,7 @@ theorem gidneyMeasInteriorRev_meets_its_spec (F : Nat) (c : Ctx) (dim I CB : Nat
   cases hC
   simpa using gidneyMeasInteriorRev_correct F c dim I CB hIc hI1 hdim hCB hCBd
 
-/-! ### §14i ANTI-VACUITY — THE WITNESS, AND WHY `i = 1` IS NOT DEGENERATE
+/-! ### §14i Anti-vacuity — the witness, and why `i = 1` is not degenerate
 
 `i = 1` is the SMALLEST parameter the block admits (`requires 1 ≤ i`) and it already exercises a
 REAL cell: the gadget's six wires are `3*(i-1)+2, 3*i, 3*i+1, 3*i+2, 3*(i+1), 3*(i+1)+1`, which at
@@ -3077,7 +3077,7 @@ theorem gidneyMeasInteriorRev_row_is_satisfiable (F : Nat) :
     (mIntRev_lower 9 0 1 8)
 
 
-/-! ### §14j **THE `requires` OF THIS BLOCK — AND THE DEFECT IT USED TO CARRY**
+/-! ### §14j The `requires` of this block — and the defect it used to carry
 
 `6605c469` added a record-band separation conjunct to the reverse-sweep blocks —
 `gidneyMeasLastRev` (`3*i + 3 ≤ cb`), `gidneyMeasFirstRev` (`5 ≤ cb`), `measANDNRelease`
@@ -3115,8 +3115,8 @@ theorem mIntRev_requires_pinned : maGidneyMeasInteriorRevReq.requires
 theorem mIntRev_witness_meets_the_requires :
     1 ≤ 1 ∧ 3*1+5 ≤ 9 ∧ 8+1 ≤ 9 ∧ 3*1+5 ≤ (8:Nat) := by decide
 
-/-! ## §15 `gidneyMeasFirstRev` — THE **FIRST** RELEASE CELL, AND THE ONLY ONE AT
-LITERAL WIRES
+/-! ## §15 `gidneyMeasFirstRev` — the first release cell, and the only one at
+literal wires
 
 ```
 gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
@@ -3362,7 +3362,7 @@ measurement outcomes and the record wire `CB` carries the outcome.  What survive
 `satisfiesWriter`'s ONE-SIDED support on the band the `ensures` names, which is exactly
 `satisfiesWriter_of_support`. -/
 
-/-! ### §15f THE ROW -/
+/-! ### §15f The row -/
 
 set_option maxHeartbeats 1000000 in
 /-- **`gidneyMeasFirstRev` MEETS ITS `ensures`.**
@@ -3515,7 +3515,7 @@ theorem gidneyMeasFirstRev_row_is_satisfiable (F : Nat) (c : Ctx) :
       ∧ specTriple maGidneyMeasFirstRevReq maDefs (F+7) c 6 C :=
   ⟨_, gidneyMeasFirstRev_lower_zero 6 5, gidneyMeasFirstRev_correct F c 6 5 (by omega) (by omega) (by omega)⟩
 
-/-! ### §15g THE CONTROLS -/
+/-! ### §15g The controls -/
 
 /-- CONTROL 1 — **the `ensures` is not the identity**, so the row is not a claim about a no-op.
     `x = 4` is `|00100⟩`: the carry bit is SET, so both `CX`s fire and the release really clears
@@ -3536,7 +3536,7 @@ theorem gidneyMeasFirstRev_band_is_five_wires (de : DefEnv) (F : Nat) (c : Ctx) 
     Band.wires de F c (Band.range Space.q (SExpr.lit 0) (SExpr.lit 5)) = [0,1,2,3,4] :=
   gidneyFirst_wires de F c
 
-/-! ## §16 `measANDNRelease` — THE RELEASE CELL AS AN **EXPLICIT** MIXTURE
+/-! ## §16 `measANDNRelease` — the release cell as an explicit mixture
 
 ```
 gadget measANDNRelease[q: anc+1, c: s+1](r, tgt, anc, s):
@@ -3556,8 +3556,6 @@ unusable here as a matter of fact, not of convenience.
 `anc < s` is the block's `requires` and it is what makes the record slot start CLEAR;
 `mxInto_chan_mixture`'s `f s = false` is exactly that, and without it the record write would cancel
 against an already-set slot and the reset would never fire. -/
-
-/-! ### §16a the `relV` define — pinned and read as a value in §12a, shared with §13–§15. -/
 
 /-! ### §16b the LOWERED release cell, and the `rfl` pin that says it is the file's -/
 
@@ -3721,7 +3719,7 @@ theorem mar_cells (F : Nat) (cc : Ctx) (dim A jx : Nat)
     rw [update_eq, relNat_bit_self]
   · rw [update_neq _ _ _ _ hpa, writeBits_range, if_pos hlt, relNat_bit_other _ _ _ hpa]
 
-/-! ### §16h THE ROW -/
+/-! ### §16h The row -/
 
 set_option maxHeartbeats 1000000 in
 theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
@@ -3768,7 +3766,7 @@ theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
   · rw [hbasis]
     exact marCell_channel dim R T A S (by omega) (by omega) hRT hAd hSd (by omega) f0 hfS
 
-/-! ### §16i THE ANTI-VACUITY WITNESS — at the SMALLEST NON-DEGENERATE PARAMETER POINT
+/-! ### §16i The anti-vacuity witness — at the smallest non-degenerate parameter point
 
 `r < anc ∧ tgt < anc ∧ r ≠ tgt` needs TWO distinct wires strictly below `anc`, so `anc ≥ 2`;
 `anc < s` then forces `s ≥ 3` and `s < dim` forces `dim ≥ 4`.  ⇒ `(r,tgt,anc,s,dim) = (0,1,2,3,4)`
@@ -4010,7 +4008,7 @@ theorem vRevSegNat_foldl_at (n x : Nat) :
 
 end FormalRV.Examples.MeasAdder
 
-/-! # §18  THE THREE PROGRAM/COMPOSITE ROWS — `gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`.
+/-! # §18  The three program/composite rows — `gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`.
 
 §17's blocker paragraph is RETRACTED IN PLACE (see the note there): the composition calculus
 it called missing already EXISTS, this lane already imports it, and these rows were never on the

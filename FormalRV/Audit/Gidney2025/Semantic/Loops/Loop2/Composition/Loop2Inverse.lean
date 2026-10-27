@@ -28,7 +28,7 @@ namespace FormalRV.Audit.Gidney2025.Loop2Inverse
 
 open FormalRV.Audit.Gidney2025.Loop2Arith
 
-/-! ## §1 THE ONE OPERATION BOTH LANES ARE MADE OF -/
+/-! ## §1 The one operation both lanes are made of -/
 
 /-- replace the low `M`-part of `y` by `v`. -/
 def lowRepl (M y v : Nat) : Nat := (y - y % M) + v
@@ -59,7 +59,7 @@ theorem lowRepl_testBit (n y v : Nat) (hv : v < 2 ^ n) :
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, lowRepl, lowRepl_high,
     Nat.mul_add_div (Nat.two_pow_pos n), Nat.div_eq_of_lt hv, Nat.add_zero]
 
-/-! ## §2 THE TWO SHIFTS ARE INVERSE MOD `M` -/
+/-! ## §2 The two shifts are inverse mod `M` -/
 
 theorem add_mod_inner (M a t : Nat) : (a + t) % M = (a + t % M) % M := by
   conv_rhs => rw [Nat.add_mod, Nat.mod_mod_of_dvd _ (dvd_refl M), ← Nat.add_mod]
@@ -87,7 +87,7 @@ theorem sub_add_mod (M a t : Nat) (hM : 0 < M) (ha : a < M) :
       Nat.mod_eq_of_lt (by omega : a + M - t % M - M < M),
       show a + M - t % M - M + t % M = a from by omega, Nat.mod_eq_of_lt ha]
 
-/-! ## §3 THE FOUR `define`s IN `lowRepl` FORM
+/-! ## §3 The four `define`s in `lowRepl` form
 
 Stated as lemmas rather than unfolded inline: the two conditional ones need their guard as a
 hypothesis, and reading them off makes the shared shape visible. -/
@@ -120,7 +120,7 @@ theorem u2add_lowRepl (cl md y n : Nat) :
     u2addNat cl md y n
       = lowRepl (2 ^ (n + 1)) y ((y % 2 ^ (n + 1) + l2thrNat cl md n) % 2 ^ (n + 1)) := rfl
 
-/-! ## §4 THE TWO HALVES, INVERTED -/
+/-! ## §4 The two halves, inverted -/
 
 /-- **`u2borrow` UNDOES `l2fix`.**  NO hypotheses: not `thr < 2^n`, not a bound on `y`. -/
 theorem u2borrow_inverts_l2fix (cl md y n : Nat) :
@@ -151,7 +151,7 @@ theorem u2add_inverts_l2sub (cl md x n : Nat) :
     sub_add_mod (2 ^ (n + 1)) (x % 2 ^ (n + 1)) (l2thrNat cl md n) hpos (Nat.mod_lt _ hpos),
     lowRepl_self]
 
-/-! ## §5 THE STEP INVERSE -/
+/-! ## §5 The step inverse -/
 
 /-- **`unloop2Step` INVERTS `loop2Step`, AT EVERY `x` AND EVERY `modulus`.**
 
@@ -163,7 +163,7 @@ theorem unloop2Step_inverts_loop2Step (cl md x n : Nat) :
   rw [u2borrow_inverts_l2fix cl md (l2subNat cl md x n) n, u2add_inverts_l2sub]
 
 
-/-! ## §6 THE WHOLE LOOP INVERTS THE WHOLE LOOP
+/-! ## §6 The whole loop inverts the whole loop
 
 THE TWO FOLDS RUN THEIR INDICES IN OPPOSITE ORDERS, AND THAT IS THE POINT.  `pyLoop2` applies
 `loop2Step` at `D-1, D-2, …, cl`; `pyUnloop2` applies `unloop2Step` at `cl, cl+1, …, D-1`.  So the
@@ -228,7 +228,7 @@ theorem pyUnloop2_inverts_pyLoop2 (D cl md x0 : Nat) (hclD : cl ≤ D) :
   rw [hidx]
   exact useq_inverts_lseq cl md (D - cl) cl x0
 
-/-! ## §V ANTI-VACUITY
+/-! ## §V Anti-vacuity
 
 The theorem above has NO hypotheses, so the usual "is the bundle satisfiable" check is empty.
 What is worth pinning instead is that it is not vacuous in the OTHER direction — that `loop2Step`

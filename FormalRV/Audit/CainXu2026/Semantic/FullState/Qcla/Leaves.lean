@@ -584,8 +584,6 @@ theorem initG_block (F dim n qa qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim
           hdt k hk k hk⟩))
       hct hdt
 
-/-! ### The parsed calls -/
-
 end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## The three carry-tree level leaves under their full-state rows (proposed source) -/

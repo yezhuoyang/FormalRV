@@ -49,7 +49,7 @@ open FormalRV.Descent.Dictionary (revPerm cphaseLSB revFin revPerm_mul_self revP
 
 set_option maxHeartbeats 1000000
 
-/-! ## §1. THE NUMERIC MEASUREMENTS.
+/-! ## §1. The numeric measurements.
 
 `uc_eval` is `noncomputable`, so the matrices cannot be `#eval`ed.  What determines every
 statement below is the INDEX arithmetic, and that is fully computable — so it is measured here
@@ -193,7 +193,7 @@ def hadSignOK (n q : Nat) : Bool :=
 #guard hadSignOK 3 1
 #guard hadSignOK 3 2
 
-/-! ## §2. TARGET 1 — THE REAL BIT-REVERSAL CASCADE **IS** `revPerm`.
+/-! ## §2. Target 1 — the real bit-reversal cascade is `revPerm`.
 
 The measurement (§1.2) said the two permutations coincide.  Here it is proved, for the REAL
 `FormalRV.SQIRPort.bit_reversal_swaps n`, using the repo's own proven basis action
@@ -223,7 +223,7 @@ theorem bit_reversal_swaps_eq_revPerm (n : Nat) (hn : 0 < n) :
       = revPerm n * basis_vector (2 ^ n) (funbool_to_nat n f)
   rw [revPerm_mul_basis n _ (funbool_to_nat_lt n f), funbool_to_nat_applySwapsFrom]
 
-/-! ## §3. TARGET 2 — THE PER-GATE DICTIONARY AT THE REAL LADDER'S ANGLES.
+/-! ## §3. Target 2 — the per-gate dictionary at the real ladder's angles.
 
 `DictionaryLeg.controlled_Rz_dictionary` is stated for an arbitrary real `lam`.  Instantiating it
 at the angle the REAL ladder uses, `lam = −(π / 2^(j−t))`, is the per-gate dictionary entry for
@@ -240,7 +240,7 @@ theorem ladder_gate_dictionary (n j t : Nat) (ht : t < n) (hj : j < n) (hjt : t 
       : BaseUCom n) : Square n) = _
   exact controlled_Rz_dictionary n j t hj ht (by omega) _
 
-/-! ## §4. TARGET 3 — THE REAL LADDER.
+/-! ## §4. Target 3 — the real ladder.
 
 `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold` (the repo's own, already gated)
 unfolds the REAL ladder to `uc_eval (H t)` times an identity-seeded left-multiplying `foldl` of
@@ -305,7 +305,7 @@ theorem inverse_qft_phase_ladder_dictionary (n t : Nat) (ht : t < n) :
   rw [FormalRV.QFT.ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold n t, hfold,
       hadamard_dictionary n t ht, Matrix.smul_mul, revPerm_conj_mul]
 
-/-! ## §5. TARGET 4 — `real_QFTinv_layer`, AND THE CANCELLATION.
+/-! ## §5. Target 4 — `real_QFTinv_layer`, and the cancellation.
 
 `real_QFTinv_layer n = bit_reversal_swaps n ; countdown n n`.  §4 transports every ladder in the
 countdown; §2 says the leading SWAP cascade IS `revPerm n`, so the conjugation's RIGHT `revPerm`
@@ -353,7 +353,7 @@ theorem real_QFTinv_layer_dictionary (n : Nat) (hn : 0 < n) :
       countdown_dictionary n hn n le_rfl, bit_reversal_swaps_eq_revPerm n hn,
       Matrix.smul_mul, Matrix.mul_assoc, revPerm_mul_self, Matrix.mul_one]
 
-/-! ## §5.1 THE HEADLINE IS NOT SECRETLY TRIVIAL.
+/-! ## §5.1 The headline is not secretly trivial.
 
 `real_QFTinv_layer_dictionary` would be vacuous content if `revPerm n` were the identity (it
 would then just say "the layer equals its LSB twin up to a scalar").  It is not: measured first,

@@ -371,7 +371,7 @@ theorem forgetRest_junkFoldL (dim : Nat) (rs : List Nat)
               (fun h => hk (h ▸ hk')) (J0 σ) (h4 k' (List.mem_cons_of_mem _ hk')))]
       exact h1 k hkl (J0 σ) (h4 k hkl)
 
-/-! ## §6 THE LOOP -/
+/-! ## §6 The loop -/
 
 /-- Trip `k`'s junk keeps a DIFFERENT trip `j`'s private wires clean. -/
 theorem hCellJ_keeps_priv_clean {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat → Nat → Nat}

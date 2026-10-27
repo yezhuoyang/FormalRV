@@ -75,7 +75,7 @@ def elabSysDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-! ## THE TEXT-LEVEL FIDELITY CHECK, RUN AT BUILD TIME.
+/-! ## The text-level fidelity check, run at build time.
 
 `sys_def` proves a listing PARSES.  It does not prove the parse is FAITHFUL — a reader that dropped
 every clause it did not recognise would still bind a term.  This command closes that: it re-prints

@@ -106,7 +106,7 @@ theorem maskMat_eq_UBand (dim base : Nat) (p : Nat → Bool) :
             else uc_eval (BaseUCom.X (base + k) : BaseUCom dim)) * UBand _ k
       rw [ih]
 
-/-! ## §3. THE CELLS -/
+/-! ## §3. The cells -/
 
 theorem lowersTo_Hcell {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off k : Nat) :
     LowersTo (dim := dim) aenv envL off
@@ -145,7 +145,7 @@ theorem lowersTo_maskCell {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL :
   · rw [if_neg hb, if_neg hb]
     exact lowersTo_Xcell aenv env envL f off k
 
-/-! ## §4. THE THREE BANDS OF THE PROGRAM -/
+/-! ## §4. The three bands of the program -/
 
 theorem lowersTo_hBand {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL : VarEnv)
     (f off : Nat) (nE : GExpr) :
@@ -192,7 +192,7 @@ theorem lowersTo_xMaskBand {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL 
   exact lowersTo_band hd aenv envL off _ _
     (fun k => lowersTo_maskCell hd aenv env envL f off k sE s (hsE (0 + k))) _
 
-/-! ## §5. THE ORACLE AND THE DIFFUSION, ASSEMBLED FROM THE PROGRAM'S OWN LOWERING -/
+/-! ## §5. The oracle and the diffusion, assembled from the program's own lowering -/
 
 theorem lowersTo_groverOracle {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL : VarEnv)
     (fu off : Nat) (nE sE ancE : GExpr) (V : Square dim)
@@ -251,7 +251,7 @@ theorem lowersTo_groverDiffusion {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env
     (lowersTo_seq hH1 (lowersTo_seq hX1 (lowersTo_seq hmcz (lowersTo_seq hX2 hH2)))) ?_
   simp only [Matrix.mul_assoc]
 
-/-! ## §6. ONE GROVER ITERATE: THE PROGRAM'S LOWERING **IS** THE L1 MATRIX PRODUCT
+/-! ## §6. One Grover iterate: the program's lowering is the L1 matrix product
 
 §6.1 is the BRIDGE and it is UNCONDITIONAL — no `BandSpan`, no `hD`, no `hDmid` hypothesis:
 every matrix in the product is extracted from `Circ.toBaseCom`'s own output by the shipped
@@ -395,7 +395,7 @@ theorem grover_iterate_lowering_is_the_L1_product
   refine superOf_congr _ _ _ _ (fun x hx => ?_)
   simp only [Finset.sum_congr rfl hsum, hsum x hx]
 
-/-! ## §7. CONTROLS -/
+/-! ## §7. Controls -/
 
 /-- CONTROL 1 — **THE OBJECT IS THE PROGRAM'S OWN LOOP BODY.**  `rfl` against the PARSED
     `FormalRV.QParamSpec.Programs.grover`, so the term §6 is about is not a lookalike written here.
@@ -438,7 +438,7 @@ theorem control_iterate_at_a_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
       (by omega) (by omega) (by omega) (by norm_num) α
   exact ⟨C, hC, hval⟩
 
-/-! ## §8. THE GATE -/
+/-! ## §8. The gate -/
 
 #print axioms UBand
 #print axioms lowersTo_band

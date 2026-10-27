@@ -66,7 +66,7 @@ open FormalRV.QParam.ExH (circDepth opWires)
 open FormalRV.Shor.Program.Layering (opSupports)
 open FormalRV.QParamSpec.Programs (measAdder)
 
-/-! ## §R1. THE FOUR REUSABLE COST RULES
+/-! ## §R1. The four reusable cost rules
 
 All four are imported, not re-derived: `cost_seq`, `cost_unrollAsc_const`, `cost_add_eq` and
 `cost_unrollAsc_head_rest` from the cost algebra (`QParamSpec/Basis/CostAlgebra.lean`), and
@@ -90,7 +90,7 @@ private theorem cost_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => c.costN? 0 lenv aenv = some x)
     genv aenv f eenv a b hp hb
 
-/-! ## §R2. THE PER-GADGET COST LEDGER ON THE ELABORATE
+/-! ## §R2. The per-gadget cost ledger on the elaborate
 
 One lemma per gadget, at the SAME fuel budgets as `MeasAdderStructure.lean` §S2/§S4 — they are
 forced by the definitions, not chosen.
@@ -383,7 +383,7 @@ private theorem foldl_cost_peel (F : Nat → Cost) (m : Nat) (a : Cost) :
       = (List.range m).foldl (fun acc k => acc + F (k+1)) (a + F 0) := by
   rw [List.range_succ_eq_map, List.foldl_cons, List.foldl_map]
 
-/-! ## §R3. THE SYMBOLIC COST — THE `R`-PATH OBJECT, LOOPS KEPT SYMBOLIC
+/-! ## §R3. The symbolic cost — the `R`-path object, loops kept symbolic
 
 **THE COST EXPRESSION IS WRITTEN OUT AND PINNED BY `rfl`.**  It is not a second cost model: it is
 the OUTPUT of the shipped walk `Circ.costSym` on the shipped object `Circ.pevalAt genv [] [] 8
@@ -512,7 +512,7 @@ theorem measAdder_R_same_object_holds : measAdder_R_same_object := by
   intro _ env hw
   exact (measAdder_elab_costN env hw.1).trans (measAdder_peval_costN env hw.1).symm
 
-/-! ### §R4b. THE ANTI-VACUITY OBLIGATION FOR THIS COLUMN, DISCHARGED
+/-! ### §R4b. The anti-vacuity obligation for this column, discharged
 
 **EVERY THEOREM ABOVE IS `∀ dim env, measAdder_W dim env → …`, SO AN UNINHABITED `W` WOULD MAKE
 THIS ENTIRE FILE VACUOUSLY TRUE WITH THE BUILD GREEN.**  That is not hypothetical: `cbOf` used to
@@ -547,7 +547,7 @@ theorem measAdder_R_count_at_the_admitted_point :
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_same_object_at_the_admitted_point
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_count_at_the_admitted_point
 
-/-! ## §R5. NEGATIVE CONTROLS, TYPE-LEVEL PINS, AND THE RECORD
+/-! ## §R5. Negative controls, type-level pins, and the record
 
 ATTRIBUTABLE: `measAdder_W`'s `2 ≤ n` is load-bearing ON THE RESOURCE SIDE TOO.  At `n = 1` the
 single carry is released TWICE — `gidneyMeasLastRev 0` and `gidneyMeasFirstRev` are the same cell —
@@ -618,7 +618,7 @@ noncomputable def measAdderSpec_resourceSlotsFilled
 #print axioms measAdderSpec_resourceSlotsFilled
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_resourceSlotsFilled
 
-/-! ## §R5b. THE SPACE LINE, SPLIT INTO ITS TWO COLUMNS
+/-! ## §R5b. The space line, split into its two columns
 
 `Circ.wires` is a MERGED index space: it counts CLASSICAL RECORDS AS WIRES —
 `Circ.wires (.measure q c) = [q, c]` and `Circ.wires (.cif c b) = c :: …` (`GateLang.lean:1031`).
@@ -844,7 +844,7 @@ theorem measAdder_wires_merged_form_is_still_false :
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_record_column_is_derived_not_declared
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_wires_merged_form_is_still_false
 
-/-! ## §R6. TOWARD `hRspace` — THE TWO LOOP-MEMBERSHIP RUNGS
+/-! ## §R6. Toward `hRspace` — the two loop-membership rungs
 
 `measAdder_R_space` is NOT discharged here; see the report.  What IS landed is the pair of rungs
 it needs on BOTH sides: membership travels into and out of an `unrollAsc` through `Circ.wires`, at
@@ -882,7 +882,7 @@ theorem mem_wires_unrollAsc_inv (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ
         exact ⟨k, Nat.lt_succ_of_lt hk, hkw⟩
       · exact ⟨m, Nat.lt_succ_self m, h⟩
 
-/-! ## §R7. `hRdepth` CONJUNCT 1 — THE NON-VACUITY GUARD, DISCHARGED
+/-! ## §R7. `hRdepth` conjunct 1 — the non-vacuity guard, discharged
 
 **THIS CONJUNCT IS THE ONE THAT CARRIES THE LOAD.**  `ExH.circDepth` is built on
 `Layering.supportsOf = (opSupports …).getD []`, so on a circuit the walk REFUSES it returns depth
@@ -1149,7 +1149,7 @@ theorem measAdder_R_depth_of_depth_and_ops
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_supports_is_not_free
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_of_depth_and_ops
 
-/-! ## §R8. THE TWO COLUMNS, COMPOSED — `measAdder` IS 5 OF 10 (4 here + the `N` line)
+/-! ## §R8. The two columns, composed — `measAdder` is 5 of 10 (4 here + the `N` line)
 
 `measAdderSpec_structuralSlotsFilled` (`MeasAdderStructure.lean`) fills `hLowers`/`hLoopsLive` and
 leaves the resource pair open; `measAdderSpec_resourceSlotsFilled` (§R4) fills `hR`/`hRsame` and
@@ -1177,7 +1177,7 @@ noncomputable def measAdderSpec_fourSlotsFilled
 #print axioms measAdderSpec_fourSlotsFilled
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_fourSlotsFilled
 
-/-! ## §R9. `hRdepth` CONJUNCT 3 — THE OPERATION COUNT `14n − 6`, DISCHARGED ∀-PARAMETRICALLY
+/-! ## §R9. `hRdepth` conjunct 3 — the operation count `14n − 6`, discharged ∀-parametrically
 
 **THIS IS A COUNT, NOT A SCHEDULE.**  `measAdder_R_depth`'s third conjunct
 `(opWires env [] (elabProg env)).length = 14n − 6` asks how many operations the shipped supports

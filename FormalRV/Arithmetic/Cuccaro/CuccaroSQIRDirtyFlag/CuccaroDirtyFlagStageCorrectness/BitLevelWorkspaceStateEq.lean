@@ -16,7 +16,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 63 — Bit-level dirty-flag workspace + state equality + flag restoration.
+/-! ## Bit-level dirty-flag workspace + state equality + flag restoration.
 
 These theorems close the Tick 62 blocker by establishing
 per-position state-correctness facts for the dirty-flag candidate,

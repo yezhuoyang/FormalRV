@@ -33,7 +33,7 @@ open FormalRV.Framework.BaseCom
 
 qparmspec_def cxRelocAdderReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "relocAdder"
 
-/-! ### §12c″ THE LOWERINGS, AT `cxGadgets`
+/-! ### §12c″ The lowerings, at `cxGadgets`
 
 A lowering is the ONE thing that cannot be shared: `elabAt cxGadgets … (Circ.call "cuccaroMAJ" …)`
 reduces only because `cxGadgets.find` computes, and that is a fact about THIS `.prog`'s gadget

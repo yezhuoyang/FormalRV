@@ -50,7 +50,7 @@ theorem cond_columns :
   ∧ condSpec.assumes = condReq.assumes ∧ condSpec.ensures = condReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §7 RUNG 4 — `PauliCond`, A PARAMETRIC CONDITIONAL
+/-! ## §7 Rung 4 — `PauliCond`, a parametric conditional
 
 `toBaseCom`'s `ite` arm takes the branch that RUNS, so the compiled fold's body is an `if` over
 the same `testBit` the source tests.  `93` is the general form of the four pure-frame constant-load
@@ -132,7 +132,7 @@ theorem cond_artifact_is_the_compilation :
 
 qppm_file_def badPolQppm   from "FormalRV/Examples/PauliCond/PauliCondBadPolarity.qppm"
 
-/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

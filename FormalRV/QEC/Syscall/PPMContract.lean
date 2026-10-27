@@ -122,7 +122,7 @@ structure SurgeryProviderOK (S : SurgeryProvider) : Prop where
   /-- A gadget measures at least one operator. -/
   parallel_pos : 0 < S.parallelism
 
-/-! ## §3. THE REQUEST AND THE CERTIFICATE.
+/-! ## §3. The request and the certificate.
 
 A request names an INTENT — which logicals, at what distance, by when — and never a
 mechanism.  The runtime is free to realise it by graph surgery, an extractor, an
@@ -166,7 +166,7 @@ theorem serve_meets_deadline (S : SurgeryProvider) (B : LogicalBasis) (r : PPMRe
     exact of_decide_eq_true hle
   · exact absurd h (by simp)
 
-/-! ### §3.1 THE BOUND THAT DOES NOT NEED THE BASIS.
+/-! ### §3.1 The bound that does not need the basis.
 
 This is the theorem that makes the unpublished basis a non-blocker: for EVERY basis whose
 single-qubit logicals respect `maxWeight`, a weight-`j` product costs at most
@@ -201,7 +201,7 @@ theorem serve_ancilla_basis_free (S : SurgeryProvider) (hS : SurgeryProviderOK S
     simpa [LogicalBasis.productWeight] using this
   · exact absurd h (by simp)
 
-/-! ## §4. NON-INTERFERENCE, AT THE LEVEL THE PAPER NEEDS.
+/-! ## §4. Non-interference, at the level the paper needs.
 
 `Time/LogicalCycle` gates `par` on disjoint virtual-qubit RANGES.  Cain–Xu's high-rate
 surgery measures `t > 1` logicals of ONE block, so the range condition rejects it
@@ -410,7 +410,7 @@ theorem lowRateSequential_realised :
   · show 0 < (2 * 3 + 2) / 3; omega
   · show 2 ≤ 2 * 2 + 3; omega
 
-/-! ## §8. THE GATE. -/
+/-! ## §8. The gate. -/
 
 #verify_clean serve_meets_deadline
 #verify_clean productWeight_le

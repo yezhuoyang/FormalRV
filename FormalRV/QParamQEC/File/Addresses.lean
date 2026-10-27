@@ -268,7 +268,7 @@ def arrNamesOf : IdxExpr → List String
   | .ifLt x y a b => arrNamesOf x ++ arrNamesOf y ++ arrNamesOf a ++ arrNamesOf b
   | .recBand lo hi st => arrNamesOf lo ++ arrNamesOf hi ++ arrNamesOf st
 
-/-! ## §7. A WITNESS POINT CARRIES TABLES, NOT JUST SCALARS.
+/-! ## §7. A witness point carries tables, not just scalars.
 
 `envOf` (§4) answers `String → Nat` and nothing else, so every `IdxExpr.arr` — every `tSynth[e]` —
 evaluates to `0` under it, silently.  A point that could not supply a table would make every check
@@ -301,7 +301,7 @@ def WPoint.pretty (p : WPoint) : String :=
     (p.vars.map (fun b => b.1 ++ "=" ++ toString b.2)
       ++ p.tables.map (fun t => t.1 ++ "=[" ++ String.intercalate "," (t.2.map toString) ++ "]"))
 
-/-! ## §8. A FAMILY WHOSE COUNT IS AN `IdxExpr`.
+/-! ## §8. A family whose count is an `IdxExpr`.
 
 `BlockFamily.count` (`Layout.lean:58`) is a `Nat`, so `Q : 3*n x rotatedSurface[[9,1,3]]` has no
 path through `Parser.parseFamily`.  `FamilyE` is its symbolic image and `FamilyE.at` grounds it —
@@ -370,7 +370,7 @@ any file declaring more than one family. -/
 def patchE (fs : List FamilyE) (a : AddrE) : IdxExpr :=
   .add (famPatchOffsetE fs a.family) a.block
 
-/-! ### ADDRESSING AGAINST A UNIT'S OWN REGISTERS (§0b)
+/-! ### Addressing against a unit's own registers (§0b)
 
 A unit — the program, or one gadget — addresses only the registers ITS OWN signature declares.  The
 flat patch index of `P[b][l]` is therefore `base(P) + b`, where `base` is:
@@ -380,7 +380,7 @@ flat patch index of `P[b][l]` is therefore `base(P) + b`, where `base` is:
 * for a GADGET, the SYMBOLIC formal `Pbase`, supplied by the caller.  A gadget body is compiled
   once and called from several sites, so its addresses cannot be a fixed prefix sum. -/
 
-/-! ### §0d.  **A KNOWN BASIS THE FILE DOES NOT HAVE TO WRITE.**
+/-! ### §0d.  A known basis the file does not have to write.
 
 `resolveRegs` requires a register-backing type to state its logical basis, because C11 reads the
 PHYSICAL support of `P[b][j]` off it.  For the four Cain–Xu lifted-product codes that rule cannot be

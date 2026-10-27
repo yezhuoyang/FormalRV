@@ -40,7 +40,7 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. EXTRACTING THE COMPOSITE UNITARY -/
+/-! ## §1. Extracting the composite unitary -/
 
 /-- The composite unitary of a measurement-free `BaseCom`.  `none` exactly at `Com.meas`. -/
 def comUnitary {dim : Nat} : BaseCom dim → Option (BaseUCom dim)
@@ -154,7 +154,7 @@ theorem circ_preparesMaskedState {dim : Nat} (hd : 0 < dim)
   obtain ⟨C, hC, hchan, _⟩ := circ_channel_of_signedAction hd hlow hsig
   exact ⟨C, hC, hchan, preparesMaskedState_of_phaseClean hsig enc E W M V cc hval hclean⟩
 
-/-! ## §3. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROL -/
+/-! ## §3. Non-vacuity and the attributable negative control -/
 
 /-- NON-VACUITY: `comUnitary` really does succeed on the shape `toBaseCom` emits for a loop —
 a `foldl` of `useq` over `cskip`. -/

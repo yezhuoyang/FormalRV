@@ -91,7 +91,7 @@ theorem specOutcomesOf_born_bound_one (b : SpecBlock)
   intro j hj
   exact hrow j hj (hg j hj)
 
-/-! ## §2 CONTROLS -/
+/-! ## §2 Controls -/
 
 /-- **CONTROL — THE UNFOLDING IS NOT AN IDENTITY.**  A block whose `outcomes` is `Outcomes.none`
 carries NO Born bound: `outcomesHolds` on it is `True`, so no inequality can be extracted.  This is
@@ -101,14 +101,14 @@ theorem none_outcomes_carries_no_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (dim
     (ρ : DensityMat dim) :
     outcomesHolds de fuel c dim ρ Outcomes.none := trivial
 
-/-! ## §3  THE `≥`-SHAPE RULES — MOVED HERE 2026-09-04
+/-! ## §3  The `≥`-shape rules — moved here 2026-09-04
 
 Written first in `Audit/CainXu2026/Semantic/OutcomesChain.lean`, and moved because they are general
 in `b : SpecBlock` and THREE lanes owe the same shape.  This file already carries the `≤` direction
 (`specOutcomesOf_born_bound_nil`), so the two directions of the `outcomes` column now sit together.
 -/
 
-/-! ## §3  THE MISSING COMPOSITION RULE — THE `Pr[P] ≥ β` SHAPE
+/-! ## §3  The missing composition rule — the `Pr[P] ≥ β` shape
 
 `Audit/DeterministicOutcomes.lean` supplies the `= 1` shape and says, in its own header, that the
 `≥` shape has nothing.  This is the `≥` shape, derived from `eventProb`'s definition and nothing
@@ -181,7 +181,7 @@ theorem specOutcomes_prPred_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) 
   · rw [if_pos hp]; exact hnn v hv
   · rw [if_neg hp]
 
-/-! ## §4  THE `≥`-SHAPE RULE, AT THE ROW LEVEL
+/-! ## §4  The `≥`-shape rule, at the row level
 
 `specOutcomes_prPred_of_goodMass` discharges the column at ONE state; a `∀`-free block's row is that
 column at the state its own `assumes` denotes, so the bridge is `underBinders` at `[]`. -/

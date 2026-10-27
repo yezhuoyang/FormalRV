@@ -57,7 +57,7 @@ open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
 open Matrix
 
-/-! ## §A-§F THE CIRCUIT -/
+/-! ## §A-§F The circuit -/
 
 /-- the unitary prefix of one measure-uncompute block. -/
 noncomputable def vU (an ct ad tg : Nat) : Square 10 :=
@@ -572,7 +572,7 @@ theorem X_vU (w : Nat) (hw : w < 10) (hw1 : w ≠ 1) (hw3 : w ≠ 3) (hw4 : w �
             (by norm_num) (by norm_num) (by norm_num) hw6 hw1 hw3))))
 
 
-/-! ## THE RUN OF THE WHOLE BLOCK -/
+/-! ## The run of the whole block -/
 
 theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
     (hv2 : BaseUCom.proj 2 10 false * v = v) (hv3 : BaseUCom.proj 3 10 false * v = v)
@@ -645,8 +645,6 @@ theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
   abel
 
 
-/-! ## §G-§H THE SPEC -/
-
 /-! ## §1 the two writers, off the parse -/
 
 noncomputable def posBand : Band :=
@@ -683,9 +681,6 @@ theorem postKet_pin :
 
 theorem preW_isBasis : isBasisWriter preW = true := rfl
 theorem postW_isBasis : isBasisWriter postW = true := rfl
-
-/-! ## §2 the `toVec` normal form of a `Σ k . α(k) * basisWriter` (`toVec_sumBasis`, in
-`QParamSpec/QParamMeaning.lean`) -/
 
 /-! ## §3 the four-term normal forms -/
 
@@ -805,7 +800,7 @@ theorem outVec_is_cnot (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → 
   exact congrArg _ (f_to_vec_congr 10 _ _ (fun i _ => basis_rel jy ju hjy hju g j i))
 
 
-/-! ## §I THE ROW -/
+/-! ## §I The row -/
 
 theorem preAt_false (jy ju : Nat) (g : ℕ → ℂ) (j w : Nat)
     (h0 : w ≠ 0) (h1 : w ≠ 1) (h4 : w ≠ 4) (h5 : w ≠ 5) (h6 : w ≠ 6) :
@@ -881,7 +876,7 @@ theorem unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC
 #print axioms unaryQROMSegCoh_row_at_d2
 
 
-/-! ## AND THE SIBLING ROW FALLS OUT — `unaryQROMCoh` NEEDS NO FURTHER CIRCUIT WORK
+/-! ## And the sibling row falls out — `unaryQROMCoh` needs no further circuit work
 
 `unaryQROMCoh`'s gadget body is a single call to `unaryQROMSegCoh` at `u = 1`, so
 `CohD2.lkCohResidual_of_lkSegResidual` turns the residual just discharged into that row's own.

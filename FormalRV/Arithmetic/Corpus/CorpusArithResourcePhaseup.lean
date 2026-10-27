@@ -46,7 +46,7 @@ namespace FormalRV.QParamSpec.CorpusArithResourcePhaseup
 open FormalRV.QParamSpec.CostSelfRec (scale cost_selfrec_binary_skip_fueled)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env phG from "FormalRV/Arithmetic/Phaseup/phaseup.prog"
 qparmspec_defs phD from "FormalRV/Arithmetic/Phaseup/phaseup.prog"
@@ -99,7 +99,7 @@ abbrev walkP : Cost := { t := 14, toff := 2, cliff := 3, rot := 0, meas := 0 }
     `elab_skip`, which needs its own `_ + 1`. -/
 abbrev walkThr (d : Nat) : Nat := 8 * d + 3
 
-/-! ### §3.0 THE NODE'S CELLS, NAMED
+/-! ### §3.0 The node's cells, named
 
 Naming them is not cosmetic: the `show` below has to reproduce a SEVEN-statement right-nested
 chain exactly, and a mis-grouped parenthesis in that term reads as a wrong cost rather than as a
@@ -136,7 +136,7 @@ theorem walk_args_norm (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env : Var
         (n := "phPhaseWalkSkeleton") (hG.trans rfl) _ rfl]
   rfl
 
-/-! ## §3 THE TWO LANE OBLIGATIONS -/
+/-! ## §3 The two lane obligations -/
 
 /-- §3.1 the LEAF — at `d = 0` the guard is false and the body is `skip`.
     `walkThr 0 = 3`, not `2`: the `else` branch is reached through `elab_skip`, which needs its
@@ -240,7 +240,7 @@ example : Circ.cost? [] [] (elabAt phG [] 27 []
   refine Eq.trans (phPhaseWalkSkeleton_cost phG phG_has_pw [] [] [] 3 27 0 0 (by omega)) ?_
   norm_num
 
-/-! ## §5 THE COLUMN -/
+/-! ## §5 The column -/
 
 qparmspec_def rPW from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phPhaseWalkSkeleton"
 
@@ -304,7 +304,7 @@ theorem phPhaseWalkSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
 #print axioms phPhaseWalkSkeleton_specCostOK
 #print axioms phPhaseWalkSkeleton_refutes_a_wrong_clifford
 
-/-! ## §5b `phPhaseupFullSkeleton` — ONE CALL, AND THE SECOND SELF-RECURSIVE ROW
+/-! ## §5b `phPhaseupFullSkeleton` — one call, and the second self-recursive row
 
 `phaseup.prog:41` is `phPhaseWalkSkeleton(w, 0, 0)` and nothing else, so this row is a CITATION
 of §4 at the top site.  It is the cheapest possible demonstration that the fuel-indexed rule
@@ -386,7 +386,7 @@ theorem phPhaseupFullSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
 #print axioms phPhaseupFullSkeleton_specCostOK
 #print axioms phPhaseupFullSkeleton_refutes_a_wrong_clifford
 
-/-! ## §6 `phOneHotRead` — THE GRAY WALK, CITED ACROSS A `use` EDGE
+/-! ## §6 `phOneHotRead` — the Gray walk, cited across a `use` edge
 
 `phaseup.prog:33` is `ulGrayWalk(w1, w2, 0, 0, 2^w1, base, 1, tOff)` and nothing else.  The row
 is therefore `CorpusArithResourceGrayWalk`'s §4 at `d = w1`, `i = w2`, `parent = vPrefix = 0` —
@@ -608,7 +608,7 @@ theorem phOneHotRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v TOv :
 #print axioms phOneHotRead_specCostOK
 #print axioms phOneHotRead_refutes_a_wrong_clifford
 
-/-! ## §7 `phPhaseupSkeleton` — READ · WALK · UN-READ, AND THE Σ APPEARS TWICE
+/-! ## §7 `phPhaseupSkeleton` — read · walk · un-read, and the Σ appears twice
 
 `phaseup.prog:36-38` is three statements, and every one of them is already priced: §6 twice and
 §4 once.  So this row is `cost_seq` twice over lemmas that exist — which is the point of having

@@ -57,7 +57,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-/-! ## §1. THE LOWERING
+/-! ## §1. The lowering
 
 Identical to `Circ.toBaseCom` except in the `.measure` and `.cif` arms.  Every other arm is copied
 verbatim so that the two agree wherever the classical constructors do not occur. -/
@@ -178,7 +178,7 @@ theorem toBaseComFF_cif (aenv : ArrEnv) (dim recBase off : Nat) (env : VarEnv) (
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseComFF_cif
 
-/-! ## §3. THE TWO RAILS, COMPARED — ON AN ABSTRACTED SHAPE, NOT ON THE FROZEN TERM
+/-! ## §3. The two rails, compared — on an abstracted shape, not on the frozen term
 
 **§3 USED TO BE "THE DEFECT, MACHINE-CHECKED".  IT IS NOT ANY MORE, AND THE THREE STATEMENTS IT
 CARRIED ARE NAMED HERE SO THE CHANGE IS NOT SILENT:**
@@ -355,7 +355,7 @@ theorem toBaseComFF_composite_writes_and_reads_one_record
 #verify_clean
   FormalRV.Shor.ProgramAdapters.CircBaseComFF.toBaseComFF_composite_writes_and_reads_one_record
 
-/-! ## §5. THE TOTALITY COLUMN — the FF image EXISTS
+/-! ## §5. The totality column — the ff image exists
 
 Everything in §3–§4 is about single statements.  Until the FF lowering is known to SUCCEED on a whole
 program, every downstream FF claim is a claim about `none` — the exact vacuity `toBaseCom!`'s
@@ -593,7 +593,7 @@ theorem lowerReady_soundFF (aenv : ArrEnv) (dim recBase : Nat) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.lowerReady_soundFF
 
-/-! ## §6. THE WIRE AUDITOR — NOW AN AUDITOR OF THE **OLD** OFFSET DISCIPLINE
+/-! ## §6. The wire auditor — now an auditor of the old offset discipline
 
 **SCOPE CORRECTION (2026-08-18).**  This section's prose used to say that both collectors thread
 `off` through `Circ.embed` *"exactly as `Circ.toBaseCom` does … they report the wires the frozen
@@ -765,7 +765,7 @@ theorem hasComputeBodiedCif_discriminates (q a b c : GExpr) :
 
 end
 
-/-! ## §FF-H. THE FEED-FORWARD HOARE TRIPLE
+/-! ## §ff-H. The feed-forward Hoare triple
 
 **THE MOTIVATION IN THIS PARAGRAPH IS HISTORICAL, AND THE CORRECTION IS PART OF THE RECORD.**
 It used to read: *"`HoareDensity.HTriple` is hardwired to `Circ.toBaseCom`, whose `.measure` arm
@@ -842,7 +842,7 @@ theorem callFF_has_no_triple (P Q : DensityMat dim → Prop) (n : String) (args 
   rw [show toBaseComFF aenv dim recBase (Circ.call n args MapExpr.idM) env off = none from rfl] at hC
   simp at hC
 
-/-! ### §FF-H.2 THE RECORD BAND'S SIDE CONDITIONS
+/-! ### §ff-H.2 The record band's side conditions
 
 The file's own header names the two obligations an FF image needs before any SEMANTIC claim is made
 through it: *"a faithful record band needs `recBase` disjoint from the computational band and record
@@ -984,7 +984,7 @@ and the recording is WRONG: on a source that reads 0 the record stays 1, and on 
 exactly the hypothesis that turns that into `outcome`, and the two guards above are the evidence
 that dropping it gives the wrong answer rather than merely a weaker one. -/
 
-/-! ### §FF-H.5 THE RECORDING MEASUREMENT — REUSED, NOT RE-PROVED
+/-! ### §ff-H.5 The recording measurement — reused, not re-proved
 
 **Do not prove a recording-measurement channel here.  It exists.**
 `FormalRV/QFT/RecycledQFT/Support/RecycledOutcomeRecord.lean` already carries it, for the recycled-QFT

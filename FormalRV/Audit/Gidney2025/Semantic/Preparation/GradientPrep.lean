@@ -57,7 +57,7 @@ qparmspec_def gGradReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gGr
 theorem gGradReq_is_a_full_triple :
     (gGradReq.assumes.isSome && gGradReq.ensures.isSome) = true := rfl
 
-/-! ## §1 THE BAND AND THE COEFFICIENT, AS PARSED -/
+/-! ## §1 The band and the coefficient, as parsed -/
 
 def gpLo : SExpr := (SExpr.var "gradBase").add (.lit 1)
 def gpHi : SExpr := ((SExpr.var "gradBase").add ((SExpr.lit 3).mul (.var "g"))).add (.lit 1)
@@ -70,7 +70,7 @@ proved in `GradientPrepFramed.block`. The earlier basis-level pins and row theor
 removed; the band, the coefficient, the lowering and the basis-level action are shared. -/
 theorem gp_binders : gGradReq.binders = [("α", none)] := rfl
 
-/-! ## §2 THE LOWERING -/
+/-! ## §2 The lowering -/
 
 /-- the wire family: `gradBase + 1 + 3*i`, which is the `.prog`'s `gradBase + 3*i + 1`. -/
 def gpWire (gradBase : Nat) (i : Nat) : Nat := gradBase + 1 + 3 * i

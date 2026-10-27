@@ -23,7 +23,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ### §31b THE TEN SPEC LEMMAS, RE-STATED `Ctx`-GENERAL, AND `pAt` -/
+/-! ### §31b The ten spec lemmas, re-stated `Ctx`-general, and `pAt` -/
 
 theorem evalF_iteCmp_any (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
     SExpr.evalF de f c (.iteCmp op l r a b)

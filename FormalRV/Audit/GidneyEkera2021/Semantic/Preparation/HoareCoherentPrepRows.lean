@@ -36,17 +36,15 @@ open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets giqft_sum_to
 open FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily (f_to_vec_congr_below)
 open Matrix
 
-/-! ## §1 THE BINDINGS -/
-
 /-! ## §2 `cosetPrepFromZero` -/
 
-/-! ### §2a THE SYNTAX, PINNED -/
+/-! ### §2a The syntax, pinned -/
 
 /-- `α(z) * (1/sqrt(2^v))` — the coefficient shape both rows share. -/
 def amplitudeOver (v : String) : SExpr :=
   (SExpr.amp "α" (.var "z")).mul ((SExpr.lit 1).div (((SExpr.lit 2).pow (.var v)).sqrt))
 
-/-! ### §2b THE EIGHT PARAMETER LOOKUPS AND THE EVALUATORS -/
+/-! ### §2b The eight parameter lookups and the evaluators -/
 
 /-- `1/sqrt(2^v)` is `(√2/2)^v`, and the amplitude reads the binder `z`. -/
 theorem amplitudeOver_eval (Fu : Nat) (cc : Ctx) (v : String) (m zv : Nat)
@@ -73,28 +71,6 @@ theorem amplitudeOver_eval (Fu : Nat) (cc : Ctx) (v : String) (m zv : Nat)
       = cc.lookupAmp "α" (toN (SExpr.evalF geDefs Fu cc (.var "z"))) := by
     simp only [SExpr.evalF]
   rw [amplitudeOver, evalF_mul_any, hamp, valN_toN (valN_var _ _ _ _ _ hz), hA]
-
-/-! ### §2c THE SPECTATOR BACKGROUND -/
-
-/-! ### §2d THE TWO FAMILIES -/
-
-/-! ### §2e THE `requires` COLUMN, DECODED AND ENCODED -/
-
-/-! ### §2f THE ROW -/
-
-/-! ## §3 `hadamards` -/
-
-/-! ### §3a THE SYNTAX, PINNED -/
-
-/-! ### §3b THE LOOKUPS, THE BANDS, THE BACKGROUND -/
-
-/-! ### §3c THE TWO FAMILIES -/
-
-/-! ### §3d THE `requires` COLUMN -/
-
-/-! ### §3e THE ROW -/
-
-/-! ## §4 EVERY WIRE BELOW `dim` IS NAMED -/
 
 end FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows
 

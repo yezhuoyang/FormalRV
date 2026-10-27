@@ -25,7 +25,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-/-! ## §1. THE FOLD RULE
+/-! ## §1. The fold rule
 
 Stated over an ARBITRARY index list and an ARBITRARY seed, because that is what the induction needs
 and because `forRangeDown` folds over `(List.range n).reverse` rather than `List.range n`. -/

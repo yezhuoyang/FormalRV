@@ -26,7 +26,7 @@ open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (c_eval_meas_pureOf)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §1 THE SPELLING BRIDGES
+/-! ## §1 The spelling bridges
 
 **TWO `pureOf`s LIVE IN THIS TREE** — `CircTwoRailBridge.pureOf` (what the measured column is
 stated at) and `BasisRail.pureOf` (what every corpus row uses).  They are DEFEQ, both being
@@ -45,7 +45,7 @@ theorem c_eval_meas_pure (dim n : Nat) (hn : n < dim) (A B : BaseCom dim) (f : B
 -- `c_eval_x_pure` / `c_eval_cx_pure` / `c_eval_ccx_pure` MOVED TO `BasisRail`, beside
 --   `pureOf` — they are about Rail's own gate corollaries and TWO lanes were restating them.
 
-/-! ## §2 THE MEASURE-AND-COPY CELL — `measure q ↦ c[s]; when c[s]: CX(q,t); X(q)`
+/-! ## §2 The measure-and-copy cell — `measure q ↦ c[s]; when c[s]: CX(q,t); X(q)`
 
 This is the cell of `CainXu2026.prog`'s `cxExpMeasure` and `GE2021.prog`'s
 `gExpAllMeasure`, which are BYTE-IDENTICAL gadget AND spec.  It measures `q`, records the outcome
@@ -100,7 +100,7 @@ theorem emCell_basis (dim q c t : Nat) (hq : q < dim) (hc : c < dim) (ht : t < d
       rw [hfq]
     · rw [if_neg h1, if_neg h1]; rfl
 
-/-! ## §3 WHAT THE CELL DOES, FROM A CLEAN SLOT
+/-! ## §3 What the cell does, from a clean slot
 
 The three facts a row reads off, each stated at the hypothesis it actually needs.  `hs : f c =
 false` is the RECORD-SLOT cleanliness the `.prog`'s own `requires` supplies (and which four paper
@@ -256,7 +256,7 @@ theorem emLoop_basis (dim EW CB RB N : Nat)
         (hER k hk') g)
     f
 
-/-! ## §5 THE `cxExpMeasure` / `gExpAllMeasure` ROW, PROVED ONCE
+/-! ## §5 The `cxExpMeasure` / `gExpAllMeasure` row, proved once
 
 THE TWO BLOCKS ARE BYTE-IDENTICAL — gadget body AND spec — in `CainXu2026.prog` and
 `GE2021.prog`.  So the row is proved HERE over an ARBITRARY `SpecBlock` and an ARBITRARY
@@ -286,7 +286,7 @@ def emLoop : Circ :=
           (Circ.CX ((GExpr.var "expWire").add (.var "g")) ((GExpr.var "recBase").add (.var "g")))
           (Circ.X ((GExpr.var "expWire").add (.var "g"))))))
 
-/-! ### §5a THE LOWERING — `elab_forRange` then §10's `toBaseCom_unrollAsc` -/
+/-! ### §5a The lowering — `elab_forRange` then §10's `toBaseCom_unrollAsc` -/
 
 theorem emLower (genv : GadgetEnv) (dim EW CB RB N gf : Nat) (env : VarEnv)
     (hNg : emNEg.eval env [] = N)
@@ -342,7 +342,7 @@ theorem emLower (genv : GadgetEnv) (dim EW CB RB N gf : Nat) (env : VarEnv)
   simp only [Nat.zero_add]
   rfl
 
-/-! ### §5b THE ROW -/
+/-! ### §5b The row -/
 
 /-- **`CainXu2026`'s `cxExpMeasure` MEETS ITS SPEC** — the exponent band is released to
 `|0⟩` and the record band ends holding `e`, at every `e` the `assumes` can carry. -/

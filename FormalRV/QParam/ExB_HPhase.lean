@@ -87,7 +87,7 @@ def rzLadder (qv nv iv : String) (ke : GExpr) : Circ :=
 def hLayerCollapsed (bv nv iv : String) : Circ :=
   .forRange iv (.lit 0) (.var nv) (Circ.H (.var bv))
 
-/-! # §2. LAYER 1 — ELABORATION
+/-! # §2. Layer 1 — elaboration
 
 Every statement in §2 is an equation between `Circ`s.  Nothing here knows what a qubit is; `dim`
 does not appear, and could not. -/
@@ -143,7 +143,7 @@ theorem elab_hLayerCollapsed (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
   congr 2
   exact Ex1.eval_var_cons_ne hne k env aenv
 
-/-! # §3. THE RESOURCE PATH — `R`
+/-! # §3. The resource path — `R`
 
 INDEPENDENT of §4-§6.  Nothing in §3 mentions a state, a matrix or a `dim`; §3 would still
 compile if §4 onwards were deleted.  It shares exactly one thing with the correctness path:
@@ -293,7 +293,7 @@ theorem rzLadder_R_count (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : Var
   rw [hq, hn] at he
   rw [he, cost_unrollAsc_Rz env aenv q (fun k => ke.eval ((iv, k) :: env) aenv) n]
 
-/-! ## §3.2  DEPTH — the MERGE
+/-! ## §3.2  Depth — the merge
 
 **THE GAP.**  The repo's only circuit-depth analysis is `Shor/Program/Layering.lean`, and it
 counts TOFFOLI layers: `opSupports` tags `H` and `Rz` with `false`, and `stepSched` gives a
@@ -611,7 +611,7 @@ theorem rzLadder_R_depth (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : Var
       = some (n + 1)
   rw [List.map_replicate, depthOfOps_sameWire q n]
 
-/-! ### §3.2.4 THE ATTRIBUTABLE NEGATIVE CONTROL -/
+/-! ### §3.2.4 The attributable negative control -/
 
 /-- **SAME COUNT, DEPTH `n+1` INSTEAD OF `1`.**  Delete the `+ iv` from the band's wire
     expression and the layer collapses to a serial chain.
@@ -820,7 +820,7 @@ theorem rzLadder_A_and_space (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
     rw [he, wires_unrollAsc_Rz env aenv q (fun k => ke.eval ((iv, k) :: env) aenv) n]
   exact ⟨hw, fun x hx => List.eq_of_mem_replicate (by rw [← hw]; exact hx)⟩
 
-/-! # §4. LAYER 2 — THE TARGET
+/-! # §4. Layer 2 — the target
 
 `Circ` does not appear anywhere in §4.  Delete §1-§3 and §4 still compiles: it is ordinary linear
 algebra on the repo's `BaseCom` / `BaseUCom` / `f_to_vec`. -/
@@ -959,7 +959,7 @@ theorem ladderAngle_zero_phase :
 §4 says what that object does to a state.  Here — and NOWHERE ELSE in this file — do a `Circ` and
 a state appear in the same statement. -/
 
-/-! ## §5.1 §B1's `S` — CITED, NOT RESTATED
+/-! ## §5.1 §B1's `S` — cited, not restated
 
 `Ex1.hLayer_uniform_superposition` (`FormalRV/QParam/Ex1_ParallelH.lean`) already proves, at abstract
 `dim`, abstract `base`, abstract `n` with `base + n ≤ dim`, that the gadget lowers to the Hadamard
@@ -1079,7 +1079,7 @@ theorem rzLadder_S_density (dim q : Nat) (hd : 0 < dim) (θ : Nat → ℝ) (n : 
       = (uc_eval (rzChainU dim q θ n) * v) * (uc_eval (rzChainU dim q θ n) * v)ᴴ :=
   c_eval_pure_of_comUnitary hd _ _ (comUnitary_rzChainCom dim q θ n) v
 
-/-! # §6. NON-VACUITY — `N`
+/-! # §6. Non-vacuity — `N`
 
 Every claim above is paired here with a state it MOVES and a configuration where it is FALSE. -/
 
@@ -1205,7 +1205,7 @@ theorem rzLadder_depths_disagree (env : VarEnv) (aenv : ArrEnv) (q : Nat) (m : N
       = some (n + 1)
   rw [List.map_replicate, depthOfOps_sameWire q n]
 
-/-! # §8. VERIFIER GATE -/
+/-! # §8. Verifier gate -/
 
 #verify_clean FormalRV.QParam.ExB.elab_rzLadder
 #verify_clean FormalRV.QParam.ExB.elab_rzLadder_zero_trip

@@ -436,7 +436,7 @@ structure CertifiedGadget {P : Type x} [LE P] (φ : Interp Cfg C S)
   /-- The emitted term fits the cost budget. -/
   cost : CostBound model Pre impl budget
 
-/-! ## §9. COMPILER CERTIFICATES
+/-! ## §9. Compiler certificates
 
 Everything above certifies ONE artifact — a gadget, at a call site, against a
 specification.  A COMPILER is a different object: a *function* from source

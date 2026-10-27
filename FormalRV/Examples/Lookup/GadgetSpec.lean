@@ -82,7 +82,7 @@ open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 open Matrix
 
-/-! ## §1. THE PROGRAM, ITS ENVIRONMENTS, AND ITS FUEL — the `GadgetSpec` data fields -/
+/-! ## §1. The program, its environments, and its fuel — the `GadgetSpec` data fields -/
 
 /-- **THE CIRCUIT.**  Not a copy: the canonical term of `FormalRV/QParamSpec/Programs.lean:81`. -/
 def lookupProg : Circ := FormalRV.QParamSpec.Programs.lookup
@@ -218,7 +218,7 @@ def LookupW (tbl : List Nat)
       (lookupAenv tbl)
     ∧ tbl.length = 2 ^ d
 
-/-! ### §2b. THE PIN, AND THE NINE FIELD NAMES THE REST OF THE TREE STILL USES
+/-! ### §2b. The pin, and the nine field names the rest of the tree still uses
 
 `LookupW_eq` is `Iff.rfl` — a DEFINITIONAL equality, not an equivalence — so the parsed
 precondition is not merely equivalent to the one this lane always proved under, it IS it.
@@ -419,7 +419,7 @@ shape (`CircBornRail.lean:49`), so `A` and the Born read-off speak the same proj
 def SupportedAt (dim q : Nat) (b : Bool) (ρ : DensityMat dim) : Prop :=
   proj q dim b * ρ * (proj q dim b)ᴴ = ρ
 
-/-! ## §4. `S` — THE SEMANTIC ACTION, ON THE CANONICAL PATH.
+/-! ## §4. `S` — the semantic action, on the canonical path.
 
 **READ §4-bis FIRST.  SINCE 2026-08-20 THE RECORD'S `S` FIELD IS `lookupS_recorded`, NOT
 THE `lookupS` OF THIS SECTION.**  `lookupS` is RETAINED, unweakened, as the REFUTED HISTORICAL
@@ -1023,7 +1023,7 @@ theorem rknown_must_carry_d :
           (lookupRfuel 1) lookupProg)).isSome = true := by
   refine ⟨by rfl, by rfl⟩
 
-/-! ## §9. THE OBLIGATIONS AND THE ASSEMBLER
+/-! ## §9. The obligations and the assembler
 
 The assembler compiles TODAY, with no `sorry`: the obligations are hypotheses, not axioms, and
 their types are the record's field types at Lookup's field values.  A missing or mis-quantified line
@@ -1154,7 +1154,7 @@ theorem lookupSpec_S_on_the_circuit (d : Nat) (tbl : List Nat) (h : LookupObliga
         ∧ 0 < comOps C ∧ lookupS_recorded d tbl dim env C :=
   GadgetSpec.S_on_the_circuit (lookupSpec d tbl h) dim env hw
 
-/-! ## §10. THE ∀-`d` READING, AND THE `#guard` SANITY CHECKS
+/-! ## §10. The ∀-`d` reading, and the `#guard` sanity checks
 
 `#guard` at small scale is the sanity check the spec is NOT stated as (`SPEC_NORM.md` rule 1); the
 `def`s of §2–§7 are the claim. -/
@@ -1242,7 +1242,7 @@ that. -/
 theorem lookup_N_iff_moves : lookup_N ↔ lookupNmoves :=
   ⟨fun h => h.1, fun h => ⟨h, lookup_N_refuted⟩⟩
 
-/-! ### §10a-bis. THE RELEASE REPAIR, AND ITS ATTRIBUTABLE NEGATIVE CONTROL
+/-! ### §10a-bis. The release repair, and its attributable negative control
 
 **THIS SECTION USED TO BE THE REFUTATION OF `lookup_S`.  IT IS NOW THE CONTROL THAT MAKES THE
 REPAIR ATTRIBUTABLE.**  Nothing here is weaker than it was: every theorem the refutation proved is
@@ -1615,7 +1615,7 @@ theorem lookupOLD_S_not_universal :
     ¬ ∀ (d : Nat) (tbl : List Nat), 1 ≤ d → tbl.length = 2 ^ d → lookup_S_OLD d tbl :=
   fun h => lookupOLD_S_false_at_demo (h 1 demoTbl (le_refl 1) rfl)
 
-/-! #### THE ATTRIBUTABLE NEGATIVE CONTROL FOR THE *CORRECTED* `S` LINE — 2026-08-20
+/-! #### The attributable negative control for the *corrected* `S` line — 2026-08-20
 
 `lookupS_recorded` (§4-bis) became the record's `S` field on 2026-08-20 because `lookupS` is
 REFUTED of the shipped lowering.  A replacement clause that no program can fail would be worse than
@@ -1844,7 +1844,7 @@ theorem lookupOLD_S_false_at_a_constant_table : ¬ lookup_S_OLD 1 constTbl :=
 
 end ReleaseControl
 
-/-! ### §10a-ter. THE REPAIR — AND WHAT THE 2026-08-18 RECORD-INDEX LOWERING DID TO IT
+/-! ### §10a-ter. The repair — and what the 2026-08-18 record-index lowering did to it
 
 **THIS SECTION USED TO READ "THE REPAIR, PROVED — `lookupS` HOLDS OF THE SHIPPED PROGRAM AT THE
 DEMO POINT", AND THAT CLAIM IS NOW FALSE.**  It is corrected here rather than deleted, and the two
@@ -2215,7 +2215,7 @@ theorem demoLab5_released_is_the_load (f : Nat → Bool) (hf1 : f 1 = false) (hf
     | (n+4) => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
              loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
 
-/-! #### §10a-ter-bis. THE TWO WITHDRAWN CAPSTONES, AND WHAT REPLACES THEM
+/-! #### §10a-ter-bis. The two withdrawn capstones, and what replaces them
 
 **`demoChannel_is_the_coherent_load : c_eval demoCom (pureVec 5 (inVec …)) = pureVec 5 (outVec …)`**
 and **`lookup_S_holds_at_demo : lookupS 1 demoTbl 4 demoEnv demoCom`** STOOD HERE AND ARE WITHDRAWN

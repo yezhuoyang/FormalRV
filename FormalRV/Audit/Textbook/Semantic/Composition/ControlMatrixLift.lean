@@ -52,7 +52,7 @@ open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel)
 open FormalRV.Shor.MeasuredStageCoherence (conj_outer_product₂)
 open Matrix
 
-/-! # §1  THE COMPOSITE MATRIX, THE MEASUREMENT-FREE FRAGMENT, AND `ChannelDecomp` -/
+/-! # §1  The composite matrix, the measurement-free fragment, and `ChannelDecomp` -/
 
 /-- **THE COMPOSITE UNITARY MATRIX of a `BaseCom`.**  `cskip ↦ 1` (NOT `SKIP = ID 0`; see the
     header), `embedU u ↦ uc_eval u`, `useq a b ↦ (matrix of b) * (matrix of a)` — matrix
@@ -104,7 +104,7 @@ theorem channelDecomp_comMat {dim : Nat} :
       simp only [Matrix.mul_assoc]
   | meas n a b _ _ => intro hmf; exact ((measFree_meas_iff n a b).mp hmf).elim
 
-/-! # §2  EVERY SIDE CONDITION IS A **CONCLUSION** OF THE COMPILE
+/-! # §2  Every side condition is a conclusion of the compile
 
 `Com.control? q C = some C'` is not merely a syntactic fact: the `embedU` arm is GUARDED by
 `q ∉ u.support` and the `meas` arm returns `none`.  So the three hypotheses one would be
@@ -198,7 +198,7 @@ theorem padq_p0_add_p1 {dim q : Nat} (hq : q < dim) :
     pad_u dim q proj0 + pad_u dim q proj1 = (1 : Square dim) := by
   rw [← pad_u_add, proj0_add_proj1_eq_id, pad_u_id hq]
 
-/-! # §4  **THE MATRIX LIFT (G2-1)** — `(P₀+P₁B)(P₀+P₁A) = P₀+P₁(BA)`, LIFTED OVER `Com` -/
+/-! # §4  The matrix lift (G2-1) — `(P₀+P₁B)(P₀+P₁A) = P₀+P₁(BA)`, lifted over `Com` -/
 
 /-- **THE `useq` STEP, ISOLATED.**  This is the identity `ProgramRow.lean` §13c names as the
     missing half of (G2-1), on bare matrices, with its hypotheses explicit.
@@ -266,7 +266,7 @@ theorem comMat_control? {dim q : Nat} (hq : q < dim) :
         (pad_u_comm_comMat proj1 b hmfb hfrb)
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 
-/-! # §5  **THE `ChannelDecomp` DELIVERABLE** -/
+/-! # §5  The `ChannelDecomp` deliverable -/
 
 /-- **(G2-1).**  `Com.control? q C = some C'` ⇒ the compiled term's CHANNEL is
     conjugation by `M = |0⟩⟨0|_q ⊗ I + |1⟩⟨1|_q ⊗ (composite unitary of C)`.
@@ -290,7 +290,7 @@ theorem c_eval_control?_eq {dim q : Nat} (hq : q < dim)
           * (pad_u dim q proj0 + pad_u dim q proj1 * comMat C)ᴴ :=
   channelDecomp_control? hq C C' h hwt ρ
 
-/-! # §6  **IT SUBSUMES `Relabels`** — §4 of `ControlLift.lean`, RE-DERIVED FROM THE MATRIX
+/-! # §6  It subsumes `Relabels` — §4 of `ControlLift.lean`, re-derived from the matrix
 
 Nothing downstream is lost by moving to the matrix statement: on a body that IS a basis
 permutation, `channelDecomp_control?` re-proves `OuterRelabel dim C' (ctrlRelabel q g)`, which is
@@ -582,7 +582,7 @@ theorem witness_negI_nonvacuous_bundle :
           ≠ f_to_vec 2 wOn * (f_to_vec 2 wOff)ᴴ :=
   ⟨negI_control?, negI_not_relabels_any, witness_negI_channel, witness_negI_nonvacuous.2⟩
 
-/-! # §8  SATISFIABILITY OF THE GENERAL THEOREM ON A `useq` — the arm (G2-1) is ABOUT
+/-! # §8  Satisfiability of the general theorem on a `useq` — the arm (G2-1) is about
 
 Both §7 witnesses are single `embedU` leaves, so on their own they exercise only
 `control_compile_adequate`.  The `useq` arm — the actual missing step — needs a COMPOSITE body,
@@ -624,7 +624,7 @@ theorem mixBody_not_relabels_any : ∀ g, ¬ Relabels mixBody g := by
     (relabels_useq_iff (Com.embedU negI) (Com.embedU (BaseUCom.H 0)) g).mp hg
   exact negI_not_relabels_any g1 h1
 
-/-! # §9  THE WITNESS ON A **LOWERING OUTPUT**, NOT A HAND-BUILT LOOKALIKE
+/-! # §9  The witness on a lowering output, not a hand-built lookalike
 
 §7/§8's bodies are hand-written `BaseCom`s.  This one is not: `gateCom 3 (Gate.CX 0 1)` is the
 corpus's own `Gate → BaseCom` lowering, and `ControlLift.cx_control?` shows the compiler turns it

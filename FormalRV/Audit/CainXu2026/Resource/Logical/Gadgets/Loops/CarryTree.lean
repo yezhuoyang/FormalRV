@@ -30,7 +30,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 
-/-! ## §15 **THE CARRY TREE — `qclaCarry` AND `qclaCarryInv`, AND BOTH BLOCKERS DISCHARGED**
+/-! ## §15 The carry tree — `qclaCarry` and `qclaCarryInv`, and both blockers discharged
 
 §10 named exactly two blockers on this family and was right about both.
 
@@ -59,7 +59,7 @@ artifact's own `resource` line read off disk by `qparmspec_def`. -/
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ### §15a THE `*_defines` PINS — `rfl` AGAINST `cxGadgets`
+/-! ### §15a The `*_defines` pins — `rfl` against `cxGadgets`
 
 TRANSCRIBED FROM THE PARSE (`scripts/probes/ProbeCainXuCarry.lean`), not from the `.prog` text: the
 wire arithmetic below is what the READER produced, and a hand-written look-alike would not close
@@ -209,7 +209,7 @@ theorem qclaCarryInv_defines :
             "qb", GExpr.var "st", GExpr.var "qx"] (MapExpr.gen (GExpr.var "#i"))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §15b THE ROUND SUMS, AT THE ℕ LEVEL -/
+/-! ### §15b The round sums, at the ℕ level -/
 
 /-- `m` Toffolis, at the FROZEN leaf price `xCtrlCost 2 = { t := 7, toff := 1 }`. -/
 def toffCost (m : Nat) : Cost := { t := 7 * m, toff := m }
@@ -256,7 +256,7 @@ theorem sum_skip_zero (h : Nat → Nat) : ∀ m,
       refine Finset.sum_congr rfl (fun k _ => ?_)
       rw [if_neg (Nat.succ_ne_zero k), Nat.add_comm]
 
-/-! ### §15c THE THREE LEVEL PRICING LEMMAS -/
+/-! ### §15c The three level pricing lemmas -/
 
 /-- A `CCX` prices the same AT EVERY FUEL, ZERO INCLUDED — `Circ.costN?` walks CONSTRUCTORS and
     at zero fuel `elabAt` is the IDENTITY (`Elab.lean:106`), not a failure.  That is what lets the
@@ -365,7 +365,7 @@ theorem qclaCLevel_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, toffCost, Cost.mk.injEq]
   and_intros <;> omega
 
-/-! ### §15d THE SIX ROUND-FAMILY PRICING LEMMAS -/
+/-! ### §15d The six round-family pricing lemmas -/
 
 /-- A loop whose every cell is `toffCost (x k)` prices as `toffCost (Σ x k)`.  The five
     componentwise sums `cost_unrollAsc_sum` / `cost_unrollDown_sum` answer with are collapsed HERE,
@@ -654,7 +654,7 @@ theorem qclaGRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       toffCellOrSkip_sum, Nat.add_sub_cancel]
   rfl
 
-/-! ### §15e THE CARRY TREE ITSELF -/
+/-! ### §15e The carry tree itself -/
 
 /-- **`qclaCarry` COSTS `2·pToff + gToff + cToff` TOFFOLIS** — Draper's four round families
     in order, `Grover.cost_seq` three times.  THE BODY IS RIGHT-NESTED `seq`, so the four calls
@@ -763,7 +763,7 @@ theorem qclaCarryInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-! ### §15f THE `define` CHAIN — `wgt` / `pToff` / `gToff` / `cToff` / `carryToff`
+/-! ### §15f The `define` chain — `wgt` / `pToff` / `gToff` / `cToff` / `carryToff`
 
 THIS IS BLOCKER (a).  The `.prog` writes Draper's counts in the CLOSED form
 `pToff(n,lg) = n − wgt(n) − ilog2(n)` with `wgt(n) = popCount(n, n)`, while the CIRCUIT produces a
@@ -901,7 +901,7 @@ theorem carryToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
       carryToffN]
   push_cast; ring
 
-/-! ### §15g THE CONTEXT AND THE SPEC HALVES -/
+/-! ### §15g The context and the spec halves -/
 
 /-- Bound to `n` AND `lg`, the two names the carry line mentions. -/
 noncomputable def cxCtxNL (dim n lg : Nat) : Ctx :=
@@ -968,7 +968,7 @@ theorem qclaCarryInv_R_count_parsed (dim n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
 
-/-! ### §15h THE COLUMNS, WELDED -/
+/-! ### §15h The columns, welded -/
 
 theorem qclaCarry_R_count_parsed_holds (dim n lg : Nat) (env : VarEnv) (off : Nat)
     (nE lgE qbE stE qzE qxE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -994,7 +994,7 @@ theorem qclaCarryInv_R_count_parsed_holds (dim n lg : Nat) (env : VarEnv) (off :
     (qclaCarryInv_elab_cost env env off nE lgE qbE stE qzE qxE m hm n lg hnE hlgE)
     (qclaCarryInv_R_count_parsed dim n lg hlo hhi)
 
-/-! ### §15i ANTI-VACUITY AND THE CONTROLS
+/-! ### §15i Anti-vacuity and the controls
 
 `qclaCarry`'s `requires` is `0 < n ∧ 0 < st ∧ 2^lg ≤ n ∧ n < 2·2^lg ∧ (disjointness) ∧
 qb + st*n ≤ dim ∧ qz + n + 1 ≤ dim ∧ qx + n ≤ dim`.  At `n = 5`, `lg = 2`, `st = 1`, `qb = 0`,

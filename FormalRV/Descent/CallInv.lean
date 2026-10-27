@@ -155,7 +155,7 @@ theorem hasCall_false_of_noCall : ∀ (c : Circ), c.noCall = true → c.hasCall 
   | forRangeDown v hi b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
 
 
-/-! ## §1b. THE CONCRETE INSTANCE — `shorGadgets` / `shorProgram`, threshold 9.
+/-! ## §1b. The concrete instance — `shorGadgets` / `shorProgram`, threshold 9.
 
 Numeric validation FIRST (the repo's standing rule): `#guard` locates the threshold and shows it
 is TIGHT.  Only then the kernel-checked theorem, and only at the minimal fuel — every larger
@@ -196,7 +196,7 @@ theorem shorProgramExpanded_eq_min :
   expand_ge shorGadgets shorProgram (by omega)
     (hasCall_false_of_noCall _ shorProgram_expand9_noCall)
 
-/-! ## §1c. A SUFFICIENT FUEL BOUND FOR AN ARBITRARY ENVIRONMENT — proved, not guessed.
+/-! ## §1c. A sufficient fuel bound for an arbitrary environment — proved, not guessed.
 
 §1b's threshold is a fact about one environment, found by evaluation.  Here is the structural
 criterion behind it, for ANY environment.
@@ -525,7 +525,7 @@ self-recursive) and still terminate on a particular program, because `ite` guard
 recursion — which is exactly what `Circ.pevalAt` exploits and `Circ.expand` does not.  §1b's
 decidable criterion remains the complete answer; §1c is the structural sufficient condition. -/
 
-/-! ## §2. WHAT AN INLINED CALL MEANS — the β-rule, RULE BY RULE.
+/-! ## §2. What an inlined call means — the β-rule, rule by rule.
 
 `Circ.applyNat env (.call n args) = f` (GateLang.lean:249): an un-inlined call is the IDENTITY,
 deliberately, because "a call has no meaning until inlined".  So there is no theorem
@@ -1424,7 +1424,7 @@ theorem revRots_denote' (n : Nat) (rs : List Rot) :
   have h := revRots_denote n (revRots rs)
   rwa [revRots_revRots] at h
 
-/-! ## §5. THE COMPILER `Circ.rotsI?`
+/-! ## §5. The compiler `Circ.rotsI?`
 
 `FormalRV/Descent/PPMCompile.lean` owns `Circ.rots?` and this module must not edit it, so the
 recursive compiler is re-given here as `Circ.rotsI?`.  It is NOT a re-implementation: every LEAF
@@ -1544,7 +1544,7 @@ theorem rotsI?_eq_toGate? (c : Circ) (hn : c.noCall = true) (hf : c.ctrlFree = t
   rw [rotsI?_eq_rots? c hn env aenv off]
   exact FormalRV.Descent.rots?_eq_toGate? c hf env aenv off
 
-/-! ## §6. AXIOM-CLEANLINESS GATES.
+/-! ## §6. Axiom-cleanliness gates.
 
 `#verify_clean` is a build-FAILING check (not `#print axioms`, which a `sorry` walks past).
 EVERY theorem in this module is gated — including the two proved OBSTRUCTIONS

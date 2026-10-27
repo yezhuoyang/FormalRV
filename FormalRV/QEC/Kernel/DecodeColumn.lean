@@ -111,7 +111,7 @@ theorem reaction_invisible_to_cycles (reaction : Nat) (env : String → Nat) :
   show reaction * 1 = reaction
   omega
 
-/-! ## §3. THE DISCIPLINE: NO FEED-FORWARD ON UNDECODED SYNDROME.
+/-! ## §3. The discipline: no feed-forward on undecoded syndrome.
 
 `condMerge` chooses its measured operator from earlier outcome slots — it is the adaptive
 primitive.  Running it before the syndrome that produced those outcomes has been decoded is the
@@ -196,7 +196,7 @@ def loopFFgood : QECProg :=
 
 theorem loopFFgood_accepted : ffSafe loopFFgood = true := by decide
 
-/-! ## §4. THE COLUMN IS NOT CONSTANT. -/
+/-! ## §4. The column is not constant. -/
 
 /-- The decode count reads the program. -/
 theorem decodes_read_the_program (env : String → Nat) :
@@ -222,7 +222,7 @@ theorem loop_decode_load (k : Nat) :
   rw [Resource.sumOver_uniform _ 1 huni]
   simp [nexpr_eval, upd]
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean progReaction_eq
 #verify_clean reaction_invisible_to_cycles

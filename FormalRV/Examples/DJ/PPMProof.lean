@@ -70,7 +70,7 @@ open FormalRV.QParamSpec.BasisRail
 --   the `.app => 0` failure one level up.
 qppm_file_def djQppm from "FormalRV/Examples/DJ/DJ.qppm"
 
-/-! ## §2 THE `.qppm` SPEC **IS** THE `.prog` SPEC, COLUMN BY COLUMN
+/-! ## §2 The `.qppm` spec is the `.prog` spec, column by column
 
 `scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as TEXT.  Text agreement is necessary and not
 sufficient — two texts can parse to different terms.  These are `rfl` against the two PARSES, so
@@ -89,7 +89,7 @@ theorem dj_columns_transfer :
 theorem dj_ensures_is_a_writer :
     (djProgram.ensures.bind Assertion.asWriter).isSome = true := by decide
 
-/-! ## §3 GAP 2 CLOSED — `djC_correct`'s SIDE CONDITIONS NOW FOLLOW FROM THE FILE
+/-! ## §3 Gap 2 closed — `djC_correct`'s side conditions now follow from the file
 
 THIS IS THE WHOLE POINT OF THE `.prog` EDIT.  `djC_correct` takes `hn`, `hnd` and `hfit` as
 SEPARATE hypotheses, and `djC_row_is_satisfiable` supplied `hfit` BY HAND at `dim = 3, n = 1`.  A
@@ -134,7 +134,7 @@ former `requires` and put the record wires outside the register; it fails the ne
 theorem rather than as prose because a repair described in a comment is not checked. -/
 theorem dj_old_bad_point_is_now_excluded : ¬ (2 + 1 + 2 ≤ 3) := by omega
 
-/-! ## §4 THE REDUCTION — `ppmSpecSat` FROM **TWO LEAF-LOCAL** HYPOTHESES
+/-! ## §4 The reduction — `ppmSpecSat` from two leaf-local hypotheses
 
 THE SHAPE IS THE CANONICAL ONE, and it is the same shape the `.prog` rail uses: the SOURCE
 triple, plus a LOCAL fact about the compilation.  Nothing about Deutsch–Jozsa is re-derived here.
@@ -215,7 +215,7 @@ theorem dj_ppmSpecSat_of_junk
     (fun dim env hpre Cs hCs => dj_source_triple_at_every_admitted_point de F dim env hpre Cs hCs)
 
 
-/-! ## §5 THE `.prog` EDIT AND THE SPINE'S SIDE CONDITION ARE THE SAME NUMBER
+/-! ## §5 The `.prog` edit and the spine's side condition are the same number
 
 §3 read the FIRST TWO conjuncts of the `requires` and deliberately dropped the third
 (`12*n + 8 ≤ dim`, the COMPILER's band) as "not needed by the `.prog`-side theorem".  That was
@@ -280,7 +280,7 @@ theorem dj_hLower_assembles (de : DefEnv) (F : Nat) (dim : Nat) (env : VarEnv)
     (fun A hA => ⟨dj_junk_wire_in_range de F dim env hpre A (hAs A hA), hfresh A hA⟩)
 
 
-/-! ## §6 AND THE OBLIGATION IS DOWN TO **ONE** HYPOTHESIS
+/-! ## §6 And the obligation is down to one hypothesis
 
 §4 left three unknowns — `J`, `hLower`, `hJ`.  `LoweringComposition` §7–§8 removes two of them, and
 not by assuming anything: the junk a lowering leaves is a compiled FRAGMENT, its channel `c_eval Jc`
@@ -349,7 +349,7 @@ theorem dj_writerAvoids_of_wires (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (
     WriterAvoids de F c Jc djW :=
   ⟨hl, hr⟩
 
-/-! ### §6b AND THE GUARDED `hAvoid` IS DISCHARGEABLE — SO THE GUARD IS NOT A NEW VACUITY
+/-! ### §6b And the guarded `hAvoid` is dischargeable — so the guard is not a new vacuity
 
 Tightening a hypothesis is only half a fix: a guard that nothing can satisfy leaves the theorem
 `False → …` exactly as before.  These three close that: the two bands `djW` names evaluate to

@@ -86,7 +86,7 @@ theorem regWidth_value_gen (F : Nat) (c : Ctx) (BE GE PE : SExpr) (b g p : Nat)
       (by rw [evalF_var_any]; exact n2)
   exact evalF_mul_nat geDefs (F + 2) c1 _ _ ((b + g - 1) / g) (p + 1) hpc hright
 
-/-! ## §19 `ge2021Unlookup` — **THE ROOT OF THE REMAINING CHAIN**
+/-! ## §19 `ge2021Unlookup` — the root of the remaining chain
 
 §10′ names this the only open LEAF: `gLaRunwayAt` → `gLaRwAtLoaded` → `gMultiplyAddRwLoaded` →
 `gModExpIdealLoaded` → `ge2021Ideal` are all downstream of it.  Nothing here is blocked on a rule.
@@ -130,7 +130,7 @@ plausible-wrong-number cannot survive them.
 The phase grid is one record parity per cell, charged once (§13), so `czUnlookup` is
 `2^halfLo(w)·2^halfHi(w)` and the column reads no table. -/
 
-/-! ### §19a THE CONTEXT — `W`, `w`, `tOff` -/
+/-! ### §19a The context — `W`, `w`, `tOff` -/
 
 noncomputable def geCtxU (dim Wv wv tOffv : Nat) : Ctx :=
   ctxOf geTopReq dim [("W", Wv), ("w", wv), ("tOff", tOffv)]
@@ -392,7 +392,7 @@ theorem cliffUnlookup_value (F : Nat) (c : Ctx) (WE WW TO : SExpr) (Wv wv : Nat)
   · exact evalF_mul_nat geDefs (F + 4) c1 _ _ 3 (czUnlookN (wv / 2) (wv - wv / 2))
       (evalF_lit_any geDefs (F + 4) c1 3) (czUnlookup_value F c1 _ _ _ wv lw)
 
-/-! ### §19c THE TWO NEW CIRCUITS — `powerProductRelease` and `ge2021UnlookPhaseup`
+/-! ### §19c The two new circuits — `powerProductRelease` and `ge2021UnlookPhaseup`
 
 NEITHER HAS A `spec` BLOCK.  They are internal to `ge2021Unlookup`; there is no column here and
 none is claimed.  `CZ a b` IS `.ctrl a (.Rz b (.lit 0))` (`QParam/GateLang.lean:484`) and a
@@ -670,7 +670,7 @@ theorem ge2021Unlookup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   all_goals (and_intros <;> first | trivial | omega)
 
-/-! ### §19e THE PARSE PIN AND THE COLUMN -/
+/-! ### §19e The parse pin and the column -/
 
 theorem ge2021Unlookup_resource_is_the_parse :
     geUnlookReq.resource =
@@ -767,7 +767,7 @@ theorem ge2021Unlookup_column_is_satisfiable :
     (.lit 3) (.lit 20) (.lit 1) (.lit 3) (.lit 3) (.lit 2) (.lit 0) (.lit 2) (.lit 4) (.lit 0)
     (.lit 0) MapExpr.idM rfl rfl rfl
 
-/-! ### §19g THE NEGATIVE CONTROLS -/
+/-! ### §19g The negative controls -/
 
 /-- **AT ZERO FUEL THE CALL SURVIVES AND `Circ.cost?` REFUSES** — which is what makes the `∃`
 inside `SpecCost` load-bearing on THIS unit's own subject term. -/
@@ -825,7 +825,7 @@ theorem ge2021Unlookup_refutes_a_release_blind_meas (dim Wv wv tOffv : Nat)
 #print axioms ge2021Unlookup_unelaborated_call_refuses_to_price
 #print axioms ge2021Unlookup_refutes_a_release_blind_meas
 
-/-! ## §20 `gLaRunwayAt` — **THE LOOKUP-ADDITION, AND THE FIRST COLUMN OVER *TWO* TABLES**
+/-! ## §20 `gLaRunwayAt` — the lookup-addition, and the first column over *two* tables
 
 Three-way `.seq` of calls, and after §19 all three sub-columns are proved: `unaryQROMSegCoh` ✅ §15,
 `gRunwayAdd` ✅ §11, `ge2021Unlookup` ✅ §19.
@@ -863,7 +863,7 @@ That clears the ladder's measured floor of `6·w + 6` with margin 14.
 `gLaRunwayAt`'s own `requires` says `0 < w`; `ge2021Unlookup_elab_cost` needs `2 ≤ w` because
 `powerProduct` does.  The SPEC half (`gLaRunwayAt_R_count_parsed`) carries no width hypothesis. -/
 
-/-! ### §20a THE `Ctx`-GENERAL VALUE LEMMAS §15 AND §11 COULD NOT SUPPLY -/
+/-! ### §20a The `Ctx`-general value lemmas §15 and §11 could not supply -/
 
 /-- …and at a SIX-parameter `define`.  `cliffLookupAdd` is this file's first. -/
 theorem evalF_app6_unfold (nm p1 p2 p3 p4 p5 p6 : String) (bd : SExpr)
@@ -1051,7 +1051,7 @@ theorem runwayAdd_value_gen (F : Nat) (c : Ctx) (BE GE PE : SExpr) (b g p : Nat)
       (by rw [evalF_var_any]; exact k1)
   exact evalF_mul_nat geDefs (F + 2) c1 _ _ ((b + g - 1) / g) (coef * p) hpc hrel
 
-/-! ### §20b THE THREE `lookupAdd` `define`s -/
+/-! ### §20b The three `lookupAdd` `define`s -/
 
 theorem toffLookupAdd_lookup :
     geDefs.find? (fun p => p.1 == "toffLookupAdd")
@@ -1282,7 +1282,7 @@ theorem gLaRunwayAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   all_goals (and_intros <;> first | trivial | omega)
 
-/-! ### §20d THE CONTEXT, THE PARSE PIN AND THE COLUMN -/
+/-! ### §20d The context, the parse pin and the column -/
 
 /-- SIX names AND **TWO** tables.  `ctxOf` alone would read both `Σ`s as `0`. -/
 noncomputable def geCtxL (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat) : Ctx :=
@@ -1422,7 +1422,7 @@ theorem gLaRunwayAt_column_is_satisfiable :
     (.lit 2) (.lit 3) (.lit 4) (.lit 2) (.lit 2) (.lit 10) (.lit 12) (.lit 14) (.lit 16) (.lit 0)
     (.lit 4) (.lit 18) (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl rfl
 
-/-! ### §20f THE NEGATIVE CONTROLS — **ONE PER TABLE** -/
+/-! ### §20f The negative controls — one per table -/
 
 theorem gLaRunwayAt_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
@@ -1471,7 +1471,7 @@ theorem gLaRunwayAt_refutes_a_qrom_table_blind_cost (dim wv Wv b g p tOffv : Nat
 #print axioms gLaRunwayAt_unelaborated_call_refuses_to_price
 #print axioms gLaRunwayAt_refutes_a_qrom_table_blind_cost
 
-/-! ## §21 `gLaRwAtLoaded` — **PURE COMPOSITION, AND THE `2·wExp + 2·wMul` IS THE FOUR COPIES**
+/-! ## §21 `gLaRwAtLoaded` — pure composition, and the `2·wExp + 2·wMul` is the four copies
 
 Five-way `.seq`: `copyWindowTo` ✅ ×2, `gLaRunwayAt` (§20), `copyWindowTo` ✅ ×2.  The
 `2·wExp + 2·wMul` in the `clifford` line is EXACTLY those four calls (`wExp + wMul + wMul + wExp`)
@@ -1513,8 +1513,8 @@ theorem gLaRwAtLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
 #print axioms gLaRwAtLoaded_circuit_costs_eleven_toffoli
 #print axioms gLaRwAtLoaded_unelaborated_call_refuses_to_price
 
-/-! ## §22 `gMultiplyAddRwLoaded` — **THE Σ-FOLD: A LOOP WHOSE CELL IS A CALL WITH A MOVING
-    ARGUMENT**
+/-! ## §22 `gMultiplyAddRwLoaded` — the Σ-fold: a loop whose cell is a call with a moving
+    argument
 
 Body is `for 0 ≤ k < numWinMul: gLaRwAtLoaded(…, tOff := ((2·m + pass)·numWinMul + k)·tSize, …)`.
 The `clifford` line is literally a `.sum`, so the two halves meet as **`Grover.cost_call_forRange_sum`
@@ -1578,8 +1578,8 @@ theorem gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
 
 #print axioms gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price
 
-/-! ## §23 `gModExpIdealLoaded` — **THE MODULAR-EXPONENTIATION CHAIN, AND THE FIRST
-    THREE-LEVEL `Σ` IN THIS LANE**
+/-! ## §23 `gModExpIdealLoaded` — the modular-exponentiation chain, and the first
+    three-level `Σ` in this lane
 
 PRE-FLIGHT FIRST (owner's standing instruction).  `scripts/lean_checks/ProbeSpecPreflight.lean
 FormalRV/Audit/GidneyEkera2021/GE2021.prog --only gModExpIdealLoaded --points 400` reports
@@ -1613,7 +1613,7 @@ rule that is applied by name in the proof below, and the whole thing is a FUNCTI
 `toffoli t clifford rot meas` — the five `specCostOK` constrains.  **Not** `depth`, `width`, `ops`,
 `qubits`; this block declares only the five. -/
 
-/-! ### §23a THE TWO MISSING `.app` ARITIES — SEVEN AND NINE -/
+/-! ### §23a The two missing `.app` arities — seven and nine -/
 
 /-- `toffLaChain` is this file's first SEVEN-parameter `define`. -/
 theorem evalF_app7_unfold (nm p1 p2 p3 p4 p5 p6 p7 : String) (bd : SExpr)
@@ -1680,7 +1680,7 @@ theorem geArrUnder (c : Ctx) (v nm : String) (w : ℂ) (t : Nat → Nat)
     (h : ∀ j, c.lookupArr nm j = ((t j : ℕ) : ℂ)) :
     ∀ j, (c.withVar v w).lookupArr nm j = ((t j : ℕ) : ℂ) := h
 
-/-! ### §23b THE `*_defines` PINS — `rfl` AGAINST `geGadgets`
+/-! ### §23b The `*_defines` pins — `rfl` against `geGadgets`
 
 TWO of them, and the inner one is the load-bearing one: a pin on `gModExpIdealLoaded`'s call
 cannot witness `gMultiplicationRwLoaded`'s body (the `*_lookup`/callee-pin trap). -/
@@ -1729,7 +1729,7 @@ theorem gModExpIdealLoaded_defines :
                    (.var "tSize") (.var "ctrl") (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §23c THE COST WITNESSES — SPELLED TO MATCH THE THREE `laChain` `define`s -/
+/-! ### §23c The cost witnesses — spelled to match the three `laChain` `define`s -/
 
 def toffLaChainN (weV wmV b g p nm nwm : Nat) : Nat :=
   2 * nm * nwm * toffLookupAddN (weV + wmV) b g p
@@ -1767,8 +1767,6 @@ theorem modExpCliffN_as_two_passes (weV wmV Wv b g p nm nwm tsz : Nat) (tT : Nat
       = ∑ m ∈ Finset.range nm, mulRwCliffN weV wmV Wv b g p m nwm tsz tT := by
   refine Finset.sum_congr rfl (fun m _ => ?_)
   simp [mulRwCliffN, mulAddCliffN, Finset.sum_range_succ]
-
-/-! ### §23d THE PRICING LEMMAS — the `.seq` of two §22s, then the loop over it -/
 
 /-! ### §23e THE SPEC HALF — three `define`s, and the three-level `Σ` -/
 
@@ -1816,7 +1814,7 @@ theorem measLaChain_value (F : Nat) (c : Ctx) (A B C D E : SExpr) (weV wmV Wv nm
       (lnwm (F + 4)))
     (measLookupAdd_value F c1 _ _ (weV + wmV) Wv lws lW)
 
-/-! ### §23f THE CONTEXT, THE PARSE PIN AND THE COLUMN -/
+/-! ### §23f The context, the parse pin and the column -/
 
 /-- NINE names AND **TWO** tables.  `ctxOf` alone would read the whole `cliffLaChain` `Σ` as
 `0` — the `specFreeName` vacuity that has cost this tree a column before. -/
@@ -1869,7 +1867,7 @@ bits = 4, gSep = pieceLen = 2, ctrl = 54, and cb = 0; in particular they violate
 the current ctrl < cb requirement. These are nonzero resource-column witnesses, not
 semantic precondition certificates or correctness proofs for modular exponentiation. -/
 
-/-! ### §23h THE NEGATIVE CONTROLS -/
+/-! ### §23h The negative controls -/
 
 theorem gModExpIdealLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]

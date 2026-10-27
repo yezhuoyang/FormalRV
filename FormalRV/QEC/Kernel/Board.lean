@@ -51,7 +51,7 @@ def freeEpilogue (RF : RegFile) : QECProg :=
 def compileB (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecProgS) : QECProg :=
   .seq (allocPrologue RF) (.seq (compileK L d q) (freeEpilogue RF))
 
-/-! ## §2. THE BOARD IS THE REGISTER FILE. -/
+/-! ## §2. The board is the register file. -/
 
 /-- The prologue's ledger: it demands nothing and leaves `count` patches, peaking at `count`. -/
 theorem prologue_ledger (RF : RegFile) (env : String → Nat) (n : Nat) (hn : RF.count.eval env = n + 1) :
@@ -100,7 +100,7 @@ theorem board_is_not_zero (L : Layout) (d : IdxExpr) (q : QecProgS) (env : Strin
     Residency.progBoardPatches env (compileK L d q) = 0 :=
   Residency.noAlloc_board_zero env _ hq
 
-/-! ## §3. THE PROLOGUE DISTURBS NEITHER DISCIPLINE.
+/-! ## §3. The prologue disturbs neither discipline.
 
 `alloc` and `free` are transparent to both scans — deliberately, and here is the proof. -/
 
@@ -119,7 +119,7 @@ theorem compileB_syscallOK (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecPro
   simp only [Syscall.syscallOK, decide_eq_true_eq] at hq ⊢
   simp [compileB, allocPrologue, freeEpilogue, Syscall.syscallScan, Syscall.stmtScan, hq]
 
-/-! ## §4. AND THE SLOTS DO NOT COLLIDE.
+/-! ## §4. And the slots do not collide.
 
 `Wellformed` proved this of the semantic layout; here it is at the footprints the prologue actually
 allocates, so the two halves are joined rather than merely adjacent. -/
@@ -147,7 +147,7 @@ theorem board_area (RF : RegFile) (env : String → Nat) (k : Nat) :
       = k * RF.width.eval env :=
   Wellformed.regFile_area _ _ k
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean ledgerOver_free
 #verify_clean prologue_ledger

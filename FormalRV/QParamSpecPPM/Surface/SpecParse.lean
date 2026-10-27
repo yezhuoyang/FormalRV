@@ -42,7 +42,7 @@ open FormalRV.QParamSpec.QParamSpec.Parser
 
 namespace FormalRV.QParamSpecPPM.SpecParse
 
-/-! ## §1 THE THREE THINGS THE PPM SPEC SURFACE DOES THAT `QParamParser` REFUSES
+/-! ## §1 The three things the PPM spec surface does that `QParamParser` refuses
 
 Measured, not assumed: fed its own lines verbatim, the reader refuses **all 227** blocks in the
 corpus. `scripts/lean_checks/CheckQppmSpecParse.lean` §1 reports the split and re-measures it on every run.
@@ -96,7 +96,7 @@ def semanticLines (lines : List String) : List String × List String :=
     (fun l => !l.trimAscii.toString.startsWith "resource")
   (keep.map (fun l => normOps (cutWithin l).1), keep.filterMap (fun l => (cutWithin l).2))
 
-/-! ## §2 THE ARTIFACT'S OWN ENVIRONMENT -/
+/-! ## §2 The artifact's own environment -/
 
 /-- Fold the artifact's own `define` lines into the two environments `SExpr.evalF` and
 `SProp'.holds` consult.  `logicalLines` first: a `define` body may wrap, and `Grover`'s
@@ -113,7 +113,7 @@ def pctxOf (f : QppmFile) : Except String PCtx := do
   let (_, pde) ← envOf f
   return { amps := f.amps, pdefs := pde }
 
-/-! ## §3 THE SCOPE CHECK — WITHOUT IT THE PARSE IS DECORATION
+/-! ## §3 The scope check — without it the parse is decoration
 
 Every name a parsed block will look up, in three classes that fail three different ways:
 `.app`/`.appFun` miss to `0` through `DefEnv`; `.amp` misses through `Ctx.lookupAmp`; `.idx` misses
@@ -214,7 +214,7 @@ def unresolved (f : QppmFile) (de : DefEnv) (b : SpecBlock) : Names :=
   , amps := ns.amps.filter (fun x => !f.amps.contains x)
   , idxs := [] }
 
-/-! ## §4 THE PARSE -/
+/-! ## §4 The parse -/
 
 /-- One parsed definition environment for all rows of the same artifact. -/
 structure PreparedFile where
@@ -352,7 +352,7 @@ def blockOfFile (path unit : String) : IO (SpecBlock × DefEnv) := do
       | .error e => throw <| IO.userError s!"{path}: {e}"
       | .ok r    => return r
 
-/-! ## §5 `qppm_spec_def` — **THE OBLIGATION, AS A LEAN CONSTANT**
+/-! ## §5 `qppm_spec_def` — the obligation, as A Lean constant
 
 The mechanism is `qparmspec_def`'s, deliberately: read the file at elaboration time, parse it,
 reflect the result with `ToExpr`, `addAndCompile` a constant.  Same trust boundary, stated in the

@@ -22,7 +22,7 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
 
-/-! ## §1 THE LAYER, AND ITS MATRIX -/
+/-! ## §1 The layer, and its matrix -/
 
 /-- the `Com` an `Rz` loop lowers to.  `| 0 => Com.cskip`, matching a zero-trip loop. -/
 noncomputable def rzCom (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) : Nat → BaseCom dim
@@ -59,7 +59,7 @@ theorem c_eval_rzCom (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) :
       rw [Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-! ## §2 THE SCALAR IT MULTIPLIES BY
+/-! ## §2 The scalar it multiplies by
 
 ONE number per basis state, and it is a product over the wires the assignment SETS. -/
 
@@ -96,7 +96,7 @@ theorem rzPhase_bandAssignW (wire : Nat → Nat) (θ : Nat → ℝ) (m x : Nat)
   rw [Finset.mem_range] at hi
   rw [FormalRV.QParam.Ex1W.bandAssignW_at wire x m i hi hinj]
 
-/-! ## §3 THE PHASE GRADIENT
+/-! ## §3 The phase gradient
 
 **THE ONE COMPUTATION THE ROW IS ABOUT.**  With `θ i = -(π / 2^(g-i-1))` on wire `i`, the
 layer's phase on `|k⟩` is `exp(-2πi·k / 2^g)` — which is `ω(-k, 2^g)`, the `ensures`'s own word.
@@ -179,7 +179,7 @@ theorem gradPhase_eq (g k : Nat) (hk : k < 2 ^ g) :
   congr 1
   field_simp
 
-/-! ## §4 THE LOWERING BRIDGE -/
+/-! ## §4 The lowering bridge -/
 
 theorem rzCom_eq_foldl (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) :
     ∀ m, rzCom dim wire θ m

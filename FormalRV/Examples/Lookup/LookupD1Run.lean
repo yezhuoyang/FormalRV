@@ -60,7 +60,7 @@ theorem hh_star : (starRingEnd ℂ) hh = hh := by
   rw [map_div₀, Complex.conj_ofReal, map_ofNat]
   rfl
 
-/-! ## §A THE NET DATA UNITARY — `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`
+/-! ## §A The net data unitary — `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`
 
 This is where `lookup` differs from `unaryQROMSegCoh` at a CONSTANT table: the two branches of
 the unary recursion write to two DIFFERENT position wires, so what survives the measure-uncompute
@@ -100,7 +100,7 @@ theorem wD_basis (n ct ad t1 t2 : Nat)
         Ne.symm hc1, Ne.symm hc2, Ne.symm ha1, Ne.symm ha2, Bool.xor_assoc]
     · simp [dataF, update, hi1, hi2]
 
-/-! ## §B THE UNITARY PREFIX OF THE BLOCK -/
+/-! ## §B The unitary prefix of the block -/
 
 /-- `CCX ct ad an ; CX an t1 ; CX ct an ; CX an t2 ; CX ct an` — measure-uncompute prefix. -/
 noncomputable def vU2 (n an ct ad t1 t2 : Nat) : Square n :=
@@ -143,7 +143,7 @@ theorem vU2_basis (n an ct ad t1 t2 : Nat)
           s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, Bool.xor_assoc]
       · simp [dataF, update, hin, hi1, hi2]
 
-/-! ## §C THE `when` BODY — `H ad ; CX ct ad ; H ad ; X an` = `X an ∘ CZ ct ad`
+/-! ## §C The `when` body — `H ad ; CX ct ad ; H ad ; X an` = `X an ∘ CZ ct ad`
 
 its `CZ` is a RELATIVE phase (it depends on the ADDRESS), not a global one; `recC5` is what
 cancels it.  Reading `H;CX;H` as invisible breaks the DATA marginal, not merely a phase. -/
@@ -158,7 +158,7 @@ theorem bodyM_basis (n an ct ad : Nat) (han : an < n) (hct : ct < n) (had : ad <
   simp only [bodyM, Matrix.mul_assoc]
   rw [f_to_vec_CZ n ct ad hct had h1 f, Matrix.mul_smul, f_to_vec_X_uc_eval n an han f]
 
-/-! ## §D THE TWO BRANCH IDENTITIES -/
+/-! ## §D The two branch identities -/
 
 theorem branch0 (n an ct ad t1 t2 : Nat)
     (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n)
@@ -226,7 +226,7 @@ theorem branch1 (n an ct ad t1 t2 : Nat)
       show _ = ((Real.sqrt 2 : ℂ) / 2) * _
       ring
 
-/-! ## §E THE RECORD-WIRE IDENTITIES -/
+/-! ## §E The record-wire identities -/
 
 section Rec
 variable (n an ct ad t1 t2 r : Nat)
@@ -331,7 +331,7 @@ theorem recC5 (han : an < n) (hct : ct < n) (had : ad < n) (hr : r < n)
 
 end Rec
 
-/-! ## §F DENSITY BOOKKEEPING -/
+/-! ## §F Density bookkeeping -/
 
 theorem cEval_embedU_pure (n : Nat) (U : BaseUCom n) (v : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
     c_eval (Com.embedU U) (v * vᴴ) = (uc_eval U * v) * (uc_eval U * v)ᴴ := by
@@ -376,7 +376,7 @@ theorem pushComm (n : Nat) {A M : Square n} {v : Matrix (Fin (2 ^ n)) (Fin 1) �
     (h : A * M = M * A) : A * (M * v) = M * (A * v) := by
   rw [← Matrix.mul_assoc, h, Matrix.mul_assoc]
 
-/-! ## §G THE BLOCK, AS A `BaseCom` -/
+/-! ## §G The block, as a `BaseCom` -/
 
 noncomputable def bodyCom (n an ct ad : Nat) : BaseCom n :=
   Com.useq (Com.embedU (BaseUCom.H ad))
@@ -481,7 +481,7 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
   rw [FormalRV.Framework.BaseCom.c_eval_skip, bodyCom_pure, Matrix.mul_smul, hbody]
   rw [outerSmul, outerSmul, hh_star, hh_sq, add_comm]
 
-/-! ## §I THE WHOLE CHANNEL — `lkupC` IS THIS TERM -/
+/-! ## §I The whole channel — `lkupC` is this term -/
 
 noncomputable def lkupCom : BaseCom 6 :=
   Com.useq (Com.embedU (BaseUCom.X 4))
@@ -705,7 +705,7 @@ theorem inVecL_supp (jy : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 6)
   rw [inVecL_nf]
   exact proj_false_map 6 w hw _ _ _ (fun j _ => preAtL_false jy g j w h0 h2 h3)
 
-/-! ## §K THE RESIDUAL IS DISCHARGED, AND THE ROW CLOSES -/
+/-! ## §K The residual is discharged, and the row closes -/
 
 theorem lookupResidual_holds : lookupResidual := by
   unfold lookupResidual
@@ -788,7 +788,7 @@ theorem lkup_flips_the_control (g : ℕ → ℂ) (hg : g 0 ≠ 0) : outVecL 0 g 
 theorem lkup_flips_the_control_witness : outVecL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   lkup_flips_the_control _ one_ne_zero
 
-/-! ## §M WHAT GENERALISING COSTS — MEASURED, NOT GUESSED
+/-! ## §M What generalising costs — measured, not guessed
 
 **THE LAYOUT HALF IS ALREADY GENERIC.**  Read the statements of §A–§H: `dataF`, `wD`, `wD_basis`,
 `vU2`, `vU2_basis`, `bodyM`, `bodyM_basis`, `branch0`, `branch1`, `recC1`–`recC5`, `bodyCom`,

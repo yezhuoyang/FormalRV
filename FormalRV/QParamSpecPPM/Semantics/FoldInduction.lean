@@ -17,7 +17,7 @@ namespace FormalRV.QParamSpecPPM.FoldInduction
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 
-/-! ## §3 THE TWO INDUCTIONS EVERY PARAMETRIC RUNG NEEDS
+/-! ## §3 The two inductions every parametric rung needs
 
 `toBaseCom`'s `forRange` arm folds in the `Option`, so a loop's lowering is an `Option`-valued
 fold and the `.prog`-side theorems are stated about a plain one.  §3 is the whole reconciliation:

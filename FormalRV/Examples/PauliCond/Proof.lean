@@ -213,7 +213,7 @@ theorem cond_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   norm_num
 
 
-/-! ## §9 RUNG 5 — `PauliCall`, A GADGET CALL.  BOTH ROWS.
+/-! ## §9 Rung 5 — `PauliCall`, a gadget call.  both rows.
 
 This rung is rung 4's body moved behind a gadget boundary, so anything that changes is
 attributable to the CALL and not to the content.  Both the GADGET (`loadConst`) and the PROGRAM

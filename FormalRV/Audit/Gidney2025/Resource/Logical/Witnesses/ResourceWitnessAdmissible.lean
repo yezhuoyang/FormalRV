@@ -43,13 +43,13 @@ open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables EntryCtx entryBound entry
   entryBound_iff entryLaw_iff)
 open FormalRV.Shor.Witness (winProd)
 
-/-! ## §1 THE SPEC, RE-READ FROM THE FILE, WELDED TO THE ONE THE COLUMN IS PRICED AGAINST
+/-! ## §1 The spec, re-read from the file, welded to the one the column is priced against
 
 `WitnessPoint` re-parses `Gidney2025.prog` (`gAdmDefs`, `gAdmTopReq`) and welds the fresh parse to
 `ResourceProof`'s constants by `rfl` (`WitnessPoint.gAdmTopReq_is_gTopReq`,
 `WitnessPoint.gAdmDefs_is_gDefs`), so a stale olean fails there. -/
 
-/-! ## §2 HOW MANY CONJUNCTS THERE ARE, AND WHAT IS NOT AMONG THEM
+/-! ## §2 How many conjuncts there are, and what is not among them
 
 THE COUNT IS A GUARD, NOT DECORATION.  The number also appears in `ResourceProof.lean` §33f's
 docstring and in the prober's verdict line, and in both places it is PROSE.  Here it is the parse
@@ -142,7 +142,7 @@ theorem gidney2025_mentions_detector_has_teeth :
       ∧ pMentions "notAName" gAdmTopReq.requires = false :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-! ## §3 THE WITNESS, WITH ITS TABLES
+/-! ## §3 The witness, with its tables
 
 `WitnessTablesAt.tanfW` holds, block by block, the algebraic-normal-form coefficients of the
 functions the table laws name, and `tbarW` its bit transposition, so the two table conjuncts hold
@@ -157,7 +157,7 @@ theorem gidney2025_admissible_point_satisfies_its_parsed_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 400) gAdmCtx gAdmTopReq.requires :=
   adm_of_tables tanfW tbarW F (leaf57_holds F) (leaf58_holds F)
 
-/-! ## §4 THE RESOURCE COLUMN AT THE SAME POINT -/
+/-! ## §4 The resource column at the same point -/
 
 /-- the witness environment the column is elaborated in -/
 def gAdmEnv : VarEnv :=
@@ -215,7 +215,7 @@ theorem gidney2025_three_absent_callee_preconditions_hold_at_the_witness :
       ∧ (∀ k, k < 6 → (GExpr.idx "Pmod" (GExpr.lit k)).eval gAdmEnv gAdmArr = pAtN k) :=
   ⟨by norm_num, fun _ _ => rfl, fun _ _ => rfl⟩
 
-/-! ## §5 THE CONTROL: THE COST-ONLY CONTEXT DOES NOT MEET THE SEMANTIC PRECONDITION -/
+/-! ## §5 The control: the cost-only context does not meet the semantic precondition -/
 
 /-- the toy context `ResourceProof.gidney2025_column_is_satisfiable` is stated against -/
 noncomputable def gCostCtx : Ctx :=

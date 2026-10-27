@@ -39,7 +39,7 @@ open FormalRV.QEC.Semantics.LPSuite
 open FormalRV.QEC.Semantics.BD (recipeOK recipe_reconstructs_each_target lpX0Recipe lpX0Recipe_ok
   lpBatch2Recipe lpBatch2Recipe_ok)
 
-/-! ## §1. THE LOCALITY CLAUSE. -/
+/-! ## §1. The locality clause. -/
 
 /-- How many DATA qubits a merged generator touches. -/
 def dataWeight (g : SympGadget) (r : SPauli) : Nat := sympRowWeight g.dataN (g.dataPart r)
@@ -71,7 +71,7 @@ theorem verifyLocal_verify {g : SympGadget} (h : verifyLocal g = true) : g.verif
 theorem verifyLocal_locality {g : SympGadget} (h : verifyLocal g = true) : localityOK g = true :=
   ((Bool.and_eq_true _ _).mp h).2
 
-/-! ## §2. THE FAKE GADGET — WRITTEN ON THE REAL CODE.
+/-! ## §2. The fake gadget — written on the real code.
 
 `directWrite` measures `X̄₀ = X₂X₃` of `lp15` by declaring it an extra merged generator, and adds
 one ancilla qubit carrying a weight-one X-check that NO other generator touches.  There is no
@@ -120,7 +120,7 @@ theorem locality_is_the_only_rejector :
     directWrite.verify = true ∧ localityOK directWrite = false :=
   ⟨directWrite_passes_verify, directWrite_fails_locality⟩
 
-/-! ## §3. THE CLAUSE DOES NOT OVER-REJECT.
+/-! ## §3. The clause does not over-reject.
 
 A clause that refused legitimate gadgets would be worse than none.  Every gadget the development
 ships passes it — including `lpZ0` (dual type), `lpMixed` (a `Z̄ᵢP̄` instruction shape) and
@@ -146,7 +146,7 @@ theorem suite_verifiesLocal :
   · rw [verifyLocal, lpZ0_verifies, lpZ0_local]; rfl
   · rw [verifyLocal, lpMixed_verifies, lpMixed_local]; rfl
 
-/-! ## §4. THE `lpS` / `lp15` SEAM.
+/-! ## §4. The `lpS` / `lp15` seam.
 
 `LPGadgetSuite` hand-transcribes the code's checks as symplectic literals.  Nothing tied those
 literals to the CONSTRUCTED lifted-product code, so every `verify` verdict in the suite rode on an
@@ -166,7 +166,7 @@ theorem lpX0_dataS_is_lp15 : lpX0.dataS = lp15S := by
   show lpS 15 = lp15S
   exact lpS_eq_lp15S
 
-/-! ## §5. THE PAYOFF: MEMBERSHIP WITHOUT AN UNINTERPRETED PRIMITIVE.
+/-! ## §5. The payoff: membership without an uninterpreted primitive.
 
 `measuresOK` says `inRowspace g.mergedS (lift target) = true` — a Boolean produced by a Gaussian
 elimination with no soundness theorem.  The decode recipe says something strictly better and
@@ -204,7 +204,7 @@ theorem lpBatch2_certified :
   refine ⟨?_, lpBatch2_dataS_is_lp15, fun i hi => lpBatch2_measures_genuinely i hi⟩
   rw [verifyLocal, lpBatch2_verifies, lpBatch2_local]; rfl
 
-/-! ## §6. WHAT IS STILL NOT CLOSED.
+/-! ## §6. What is still not closed.
 
 Stated as a theorem so it cannot be forgotten: locality is a condition on the CHOSEN BASIS of the
 added-check space, and no homological invariant can express it (see the module docstring).  It is therefore
@@ -223,7 +223,7 @@ theorem checker_is_not_a_measurement_claim :
   refine ⟨rfl, by decide, directWrite_refused, ?_⟩
   rw [verifyLocal, lpX0_verifies, lpX0_local]; rfl
 
-/-! ## §8. THE PIPELINE, MINIMISED.
+/-! ## §8. The pipeline, minimised.
 
 A checker should be as small as it can be while still being sound.  `measuresOK` is not:
 it computes, via `inRowspace` — an algorithm with **no soundness theorem** (`GF2Rank.lean` has
@@ -274,7 +274,7 @@ theorem lpBatch2_certified_minimal :
   ⟨verifyMin_locality lpBatch2_verifyMin, lpBatch2_dataS_is_lp15,
    fun i hi => verifyMin_gives_membership lpBatch2_verifyMin i hi⟩
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean localityOK_row
 #verify_clean verifyLocal_verify

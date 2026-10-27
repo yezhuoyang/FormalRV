@@ -37,7 +37,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ popcN_eq_list_sum sum_bitmask cost_call_forRange_sum cost_call_forRange_const)
 
-/-! ## §0 THE FILE, AS A PARSE -/
+/-! ## §0 The file, as a parse -/
 
 prog_env maG from "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog"
 qparmspec_defs maGD from "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog"
@@ -46,7 +46,7 @@ qparmspec_defs maGD from "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog"
     `use ../RippleCarryAdder/gidney.prog`.  A gadget added on either side breaks the build here. -/
 theorem maG_count : maG.length = 30 := rfl
 
-/-! ## §0b THE `popc` BRIDGE — the `.prog`'s own `define`, EVALUATED
+/-! ## §0b The `popc` bridge — the `.prog`'s own `define`, evaluated
 
 `popc` is NOT inlined in this `.prog` the way DJ and Grover inline theirs: `gidney_modadd.prog`
 declares `define popc(n, x) = Σ b < n . bit(x, b)` and `define bit(e, k) = (e >> k) % 2`, so a
@@ -132,7 +132,7 @@ theorem maCopyFlag_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk :
   exact hk (by exact_mod_cast h2)
 
 
-/-! ## §2 `maRegSwap` — a CONSTANT-cell loop, PARAMETRIC in `n`
+/-! ## §2 `maRegSwap` — a constant-cell loop, parametric in `n`
 
 `cost_call_forRange_const` is the whole proof: the `call → forRange → cell` descent is the
 rail's (`Grover.lean:2005`), the cell is three `CX`s and discharges with `fun k => rfl`. -/
@@ -526,8 +526,8 @@ theorem maPrepMasked_refutes_five_at_five_twentyone (F : Nat) (c : Ctx)
   maPrepMasked_refutes_a_wrong_clifford F c 5 21 hb hN { cliff := 5 } (by decide)
 
 
-/-! ## §7 THE NINE ROWS THIS FILE DOES NOT CLOSE — ✅ **SEVEN OF THEM ARE NOW CLOSED
-    ELSEWHERE**, AND THE BLOCKER BELOW WAS ALREADY DEAD WHEN IT WAS WRITTEN
+/-! ## §7 The nine rows this file does not close — ✅ seven of them are now closed
+    elsewhere, and the blocker below was already dead when it was written
 
 NOTHING BELOW IS REFUTED.  Every one of the nine declared blocks was re-measured against
 `Circ.cost?` on the elaborated call at the parameter points listed, and every one AGREES.  The

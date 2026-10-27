@@ -235,7 +235,7 @@ theorem mult_input_F_eq_install_with_j_qstart
       rw [h_lhs, update_neq _ _ _ _ h_q_ne_ctrl_j]
       exact (cuccaro_input_F_above_eq_false q_start bits acc q (by omega) hacc).symm
 
-/-! ## Tick 74 — Deliverable C: One-step target decode. -/
+/-! ## Deliverable C: One-step target decode. -/
 
 /-- **`cuccaro_target_val` is invariant under installing multiplier bits
 on the gate-applied state.**  Each installed update is at position

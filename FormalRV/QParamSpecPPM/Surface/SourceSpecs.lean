@@ -218,7 +218,7 @@ def qecOf (nm : String) : String := s!"{unitDir nm}/{nm}.qec"
 /-- The physical system listing compiled from `qecOf nm`. -/
 def sysprogOf (nm : String) : String := s!"{unitDir nm}/{nm}.sysprog"
 
-/-! ## THE IO RESOLVERS — RESTORED 2026-08-25, SIX SCRIPTS WERE DEAD WITHOUT THEM
+/-! ## The io resolvers — restored 2026-08-25, six scripts were dead without them
 
 **`resolveProg` / `resolveQppm` WERE REFERENCED BY SIX `scripts/*.lean` AND DEFINED NOWHERE.**
 `git log -S` finds them arriving with `5f1838f6` in the scripts and never landing in any module —

@@ -25,7 +25,7 @@ This module proves `modmult_step_state_eq`: one step `modmult_step_gate bits N a
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 76 — Deliverable D: One-step state equality. -/
+/-! ## Deliverable D: One-step state equality. -/
 
 /-- **Deliverable D — One-step state equality (function-level).**
 
@@ -259,7 +259,7 @@ theorem modmult_step_state_eq_qstart
               rw [cuccaro_input_F_at_a q_start ((q - q_start - 2) / 2) false 0 acc']
               exact (Nat.zero_testBit _).symm
 
-/-! ## Tick 76 — Deliverables E/F: Prefix invariant + target decode. -/
+/-! ## Deliverables E/F: Prefix invariant + target decode. -/
 
 /-- **Deliverable E — Prefix state equality.**
 
@@ -305,7 +305,7 @@ theorem modmult_prefix_target_decode
     Nat.lt_of_lt_of_le (modmult_acc_spec_lt N a m k hN_pos) hN
   exact mult_input_target_decode bits m (modmult_acc_spec N a m k) h_lt
 
-/-! ## Tick 76 — Deliverable G: Full modular multiplier target theorem. -/
+/-! ## Deliverable G: Full modular multiplier target theorem. -/
 
 /-- **Deliverable G — Full modular multiplier target theorem.**
 

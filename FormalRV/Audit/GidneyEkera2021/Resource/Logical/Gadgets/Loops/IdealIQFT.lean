@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §18 `gIdealIQFT` — TWO NESTED VARYING-CELL LOOPS, AND THE FIRST `rot` COLUMN IN THIS
+/-! ## §18 `gIdealIQFT` — two nested varying-cell loops, and the first `rot` column in this
     LANE
 
 §10.5 RECORDED THIS UNIT AS "the one INDEPENDENT remainder" and named its blocker as SHAPE:
@@ -66,7 +66,7 @@ length genuinely IS zero).
 which is `Σ_m {tIdealRead, cliffIdealRead, rotIdealRead}` exactly.
 `gIdealIQFT_circuit_costs_twelve_rotations` pins it live. -/
 
-/-! ### §18a THE TWO MISSING ℕ BRIDGES — `min` AND A `max` OVER A ℂ SUBTRACTION
+/-! ### §18a The two missing ℕ bridges — `min` and a `max` over A ℂ subtraction
 
 These belong in `QParamSpec/QParamEval.lean` beside `evalF_add_nat`/`evalF_sub_nat`, and are
 stated HERE only because this pass owns one file.  **They are general — nothing in either mentions
@@ -196,7 +196,7 @@ private theorem crz_meas_sum (L : Nat) :
   | zero => decide
   | succ j' => rw [show j' + 1 + 1 = j' + 2 from rfl, crzCost_ge_two]
 
-/-! ### §18c THE `*_defines` PINS AND THE COST WITNESSES -/
+/-! ### §18c The `*_defines` pins and the cost witnesses -/
 
 theorem gIdealIQFTRead_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "gIdealIQFTRead" = some d
@@ -242,7 +242,7 @@ def idealIQFTCost (wExp nA numMults : Nat) : Cost :=
     rot := ∑ mv ∈ Finset.range numMults, (idealReadCost wExp nA mv).rot,
     cliff := ∑ mv ∈ Finset.range numMults, (idealReadCost wExp nA mv).cliff }
 
-/-! ### §18d THE PRICING LEMMAS -/
+/-! ### §18d The pricing lemmas -/
 
 set_option maxHeartbeats 1000000 in
 /-- **THE NESTED VARYING-CELL LOOP.**  The inner `forRange`'s lower bound reads the OUTER
@@ -591,7 +591,7 @@ theorem cliffIdealRead_value (F : Nat) (c : Ctx) (WE NE ME : SExpr) (wExp nA mv 
       (ladderSum_value (F + 1) c1 wExp nA mv lw ln lm lwv (fun A => A) (fun x => x)
         (fun _ _ _ h => h)))
 
-/-! ### §18f THE CONTEXT, THE PARSE PIN AND THE COLUMN -/
+/-! ### §18f The context, the parse pin and the column -/
 
 /-- `gIdealIQFT`'s `resource` line reads `nE` and `nA`.  A context missing `nA` would divide by
 `0` inside `ladderLen` and prove a column about `L = p + i` — LARGER, not smaller, so an "it would
@@ -679,7 +679,7 @@ theorem gIdealIQFT_R_count_parsed_holds (dim nA nE : Nat) (env : VarEnv) (off : 
     (gIdealIQFT_elab_cost env env off expWireE nEE nAE mp hmp nA nE hne hn)
     (gIdealIQFT_R_count_parsed dim nA nE)
 
-/-! ### §18g ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+/-! ### §18g Anti-vacuity — every `requires` conjunct checked numerically
 
 `gIdealIQFT` at `expWire = 0, nE = 8, nA = 4`, `dim = 64`:
 `0 < nA = 4` ✓; `0 < nE − nA = 4` ✓; `nE − nA = 4 ≤ nA = 4` ✓; `expWire + nE = 8 ≤ dim = 64` ✓.

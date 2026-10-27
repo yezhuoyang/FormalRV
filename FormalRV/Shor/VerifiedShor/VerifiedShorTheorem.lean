@@ -66,7 +66,7 @@ theorem Shor_correct_with_sqir_verified_modmult_canonical_bits
     (Nat.log2 (2*N) + 1) ainv h_basic_r
     (VerifiedCircuitSizing_canonical_pow2_succ N hN_pos) h_inv
 
-/-! ## Tick 84 — Final review, alias, and Phase summary.
+/-! ## Final review, alias, and Phase summary.
 
 ### Documentation: which Shor theorem to cite
 

@@ -878,7 +878,7 @@ theorem floorR_sandwich_at_second_point :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_sandwich_at_second_point
 
-/-! ### §5b″. THE SIDE CONDITION AT SYMBOLIC PARAMETERS — the reflection
+/-! ### §5b″. The side condition at symbolic parameters — the reflection
 
 §5b and §5b′ inhabit `zeroTestsFalse` by `decide`, at two SMALL concrete points.  That is enough to
 show the headline is not vacuous and not enough for anything else: at the papers' point nothing
@@ -1041,7 +1041,7 @@ theorem shCEparse_floorR_sandwich_symbolic (m bits N a ainv rec : Nat)
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_floorR_sandwich_symbolic
 
-/-! ### §5b‴. THE SYMBOLIC HEADLINE REACHES RSA-SIZED PARAMETERS
+/-! ### §5b‴. The symbolic headline reaches RSA-sized parameters
 
 A ∀-theorem is worth what its hypotheses are worth.  §G.2's parameter point is
 `N = 2^2047 + 1`, `a = 2`, `ainv = 2^2046 + 1` — and `2 · ainv = N + 1`, so `ainv` really is `a`'s
@@ -1092,7 +1092,7 @@ theorem floorR_le_eval_at_rsa_shaped_points (k m bits rec : Nat) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_le_eval_at_rsa_shaped_points
 
-/-! ### §5b⁗. CONTROLS ON THE REFLECTION ITSELF
+/-! ### §5b⁗. Controls on the reflection itself
 
 The reflection could be green and empty in three ways: the syntactic check could accept
 everything, the symbolic route could prove something weaker than the `decide` route already had,
@@ -1244,7 +1244,7 @@ theorem modexp_zero_test_needs_N_gt_one :
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.modexp_zero_test_false
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.modinv_zero_test_false
 
-/-! ### COMPUTED, NOT VERIFIED
+/-! ### Computed, not verified
 
 `#eval`/`#guard` — "compiles and counts", not kernel-checked theorems.  The numbers are the ones
 `scratchpad/design/probes/reuse-first_refined_floor.out:1` and `reuse-first_evalceil_papers.out`

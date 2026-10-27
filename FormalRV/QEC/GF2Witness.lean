@@ -26,7 +26,7 @@ computation, becomes a one-line orthogonality check.
 
 namespace FormalRV.Framework.LDPC
 
-/-! ## §1. RECTANGULARITY, AND THE LENGTH OF A COMBINATION.
+/-! ## §1. Rectangularity, and the length of a combination.
 
 `vec_xor` and `dotBit` both truncate to the shorter argument, so the bilinearity lemma
 `dotBit_vec_xor` carries length hypotheses.  To discharge them we need to know how long a
@@ -90,7 +90,7 @@ theorem row_combination_length (n : Nat) :
                   show (vec_xor r (a :: as)).length = n
                   rw [vec_xor_length, hr, hlen, Nat.min_self]
 
-/-! ## §2. MEMBERSHIP, WITNESSED. -/
+/-! ## §2. Membership, witnessed. -/
 
 /-- `v` lies in the GF(2) rowspace of `mat`: there is a selection of rows whose sum is `v`.
 This is the MATHEMATICAL statement; `GF2Rank.inRowspace` is a decision procedure for it that
@@ -112,7 +112,7 @@ theorem memWitness_complete {mat : BoolMat} {v sel : BoolVec}
     (h : row_combination sel mat = v) : memWitness mat v sel = true := by
   simp [memWitness, h]
 
-/-! ## §3. NON-MEMBERSHIP, WITNESSED BY A SEPARATING FUNCTIONAL.
+/-! ## §3. Non-membership, witnessed by a separating functional.
 
 This is the direction a rank computation makes expensive and a witness makes free.  `v` is NOT in
 the rowspace of `mat` exactly when some functional kills every row of `mat` but not `v`; over
@@ -182,7 +182,7 @@ theorem sepWitness_sound (n : Nat) {mat : BoolMat} {v w : BoolVec}
   rw [hzero] at hone
   exact Bool.false_ne_true hone
 
-/-! ## §4. THE TWO WITNESSES ARE EXCLUSIVE.
+/-! ## §4. The two witnesses are exclusive.
 
 A certificate format that admits both would be worthless: an implementer could satisfy whichever
 clause was convenient.  They cannot both hold. -/
@@ -194,7 +194,7 @@ theorem witness_exclusion (n : Nat) {mat : BoolMat} {v w sel : BoolVec}
   | false => rfl
   | true => exact absurd (memWitness_sound hmem) (sepWitness_sound n hrect hw hs)
 
-/-! ## §5. NON-VACUITY.
+/-! ## §5. Non-vacuity.
 
 Every lemma above is `∀`-quantified, so it could in principle be about an empty class.  These
 closed instances show both witnesses fire on a real matrix. -/
@@ -230,7 +230,7 @@ theorem steane_exclusion :
       [true,true,true,true,true,true,true] = false :=
   witness_exclusion 7 steaneH_rect (by decide) steane_mem
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean rectAtB_sound
 #verify_clean vec_xor_length

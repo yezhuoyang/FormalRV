@@ -37,7 +37,7 @@ open FormalRV.Examples.Grover.Spec.L1
 open FormalRV.Examples.Grover.Spec.L2
 open Matrix
 
-/-! ## §A. THE UNIFORM BAND STATE **IS** `superOf` AT THE UNIFORM AMPLITUDE. -/
+/-! ## §A. The uniform band state is `superOf` at the uniform amplitude. -/
 
 theorem uniformAmp_eq (n x : Nat) :
     uniformAmp n x = (1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ) := by
@@ -64,7 +64,7 @@ theorem uniformBand_outer_eq_superOf (dim base n : Nat) :
   rw [uniformAmp_eq, uniformAmp_eq]
   rfl
 
-/-! ## §B. (a) — THE OPENING `H` BAND ON `|0…0⟩`, ON THE PROGRAM'S OWN LOWERING. -/
+/-! ## §B. (a) — the opening `H` band on `|0…0⟩`, on the program's own lowering. -/
 
 /-- The state half: the shipped `hBandCom` takes `|0…0⟩⟨0…0|` to the uniform `superOf`. -/
 theorem hBandCom_on_zeros_superOf (dim base n : Nat) (hfit : base + n ≤ dim) :
@@ -116,7 +116,7 @@ theorem grover_hBand_makes_uniform (dim n k s anc rec g : Nat) (hfit : n ≤ dim
   rw [hEq]
   exact hBandCom_on_zeros_superOf dim 0 n (by omega)
 
-/-! ## §C. (b) — THE `k`-LOOP AT ABSTRACT TRIP COUNT.
+/-! ## §C. (b) — the `k`-loop at abstract trip count.
 
 Mirrors `GroverAncilla`'s `PZ`/`KZ`/`kz_unrollAsc` exactly, on the AMPLITUDE rail: `PSk … m C`
 says the lowered `C` advances the band amplitudes by `m` applications of L2's `l1Update`. -/
@@ -188,7 +188,7 @@ theorem ks_forRange_zero_lo {dim base n s : Nat} {aenv : ArrEnv} {envL : VarEnv}
   rw [Nat.sub_zero]
   exact ks_unrollAsc _ hbody
 
-/-! ## §D. THE AMPLITUDE ITERATE FROM THE UNIFORM VECTOR.
+/-! ## §D. The amplitude iterate from the uniform vector.
 
 L2 gives ONE step (`l1Update_twoValR`), with a GLOBAL sign per step.  Here it is iterated at
 abstract `k`; the accumulated sign `(-1)^k` is carried EXPLICITLY rather than being cancelled by
@@ -241,7 +241,7 @@ theorem iterate_l1Update_uniform (n s : Nat) (hs : s < 2 ^ n) : ∀ k : Nat,
       rw [groverAmp_succ, pow_succ]
       ring
 
-/-! ## §E. (a) ∘ (b) ∘ READ — ON THE PROGRAM'S OWN LOWERING.
+/-! ## §E. (a) ∘ (b) ∘ read — on the program's own lowering.
 
 The ONLY hypothesis beyond `GroverW` is `hbody`: the ONE trip of the `k`-loop, as the program
 elaborates it, is L1's iterate.  That is L1's third residual (`GroverIterate.lean:46`), untouched
@@ -309,7 +309,7 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
   rw [mul_comm k 2, pow_mul]
   norm_num
 
-/-! ## §E'. THE RESIDUAL, NAMED — and `grover_S` REDUCED TO IT.
+/-! ## §E'. The residual, named — and `grover_S` reduced to it.
 
 `GroverTripBody` is **NOT PROVED HERE**.  It is L1's third residual
 (`GroverIterate.lean:46`: "nothing here says the PROGRAM's lowering IS these matrices") in exactly
@@ -333,7 +333,7 @@ theorem grover_S_of_tripBody (h : GroverTripBody) : FormalRV.Examples.Grover.Spe
   exact grover_S_of_trip_body dim n k s anc rec hW
     (fun i hi => h dim n k s anc rec hW i hi) C hC
 
-/-! ## §F. ANTI-VACUITY CONTROLS. -/
+/-! ## §F. Anti-vacuity controls. -/
 
 /-- CONTROL 1 — `hbody`'s `∀ C, … = some C → …` is NEVER discharged against `none`: the trip
     body, at the fuel §E hands it, LOWERS.  ∀ `n k s anc rec i`, ∀ `dim`. -/

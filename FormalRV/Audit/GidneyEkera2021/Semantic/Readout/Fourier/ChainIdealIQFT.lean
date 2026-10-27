@@ -61,7 +61,7 @@ open FormalRV.Framework.BaseCom
 open Matrix
 
 
-/-! ## §0 THE COMPOSED CIRCUIT AND ITS MATRIX -/
+/-! ## §0 The composed circuit and its matrix -/
 
 /-- the circuit the caller's `for` lowers to: trip `m` is the CALLEE's own `iqrCom`. -/
 noncomputable def giqftCom (dim wExp expWire numMults nA : Nat) : BaseCom dim :=
@@ -220,7 +220,7 @@ theorem giqft_mat_splits (dim wExp expWire numMults nA : Nat)
   rw [giqftMat, h, hjw]
 
 
-/-! ## §3 THE BAND ALGEBRA -/
+/-! ## §3 The band algebra -/
 
 /-- two writes on DISJOINT contiguous bands commute. -/
 theorem giqft_writes_comm (b D wd x z : Nat) (g : BasisFn) :
@@ -245,7 +245,7 @@ theorem giqft_ladder_acts (dim base n' w z : Nat) (bg : Nat → Bool)
   have h := iqr_acts dim base n' 0 w 0 z bg hbn (by norm_num) hz (by omega)
   simpa only [giqft_iqrMat_zero, pow_zero, one_mul, Nat.zero_add] using h
 
-/-! ## §5 THE PARSE -/
+/-! ## §5 The parse -/
 
 qparmspec_def geIQFTReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gIdealIQFT"
@@ -259,7 +259,7 @@ def giqftBandFull : Band := .range .q (SExpr.var "expWire") giqftHI
 def giqftBandLow : Band := .range .q (SExpr.var "expWire") giqftMID
 def giqftBandHigh : Band := .range .q giqftMID giqftHI
 
-/-! ### §5a THE COHERENT ROW'S SYNTAX (2026-09-07)
+/-! ### §5a The coherent row's syntax (2026-09-07)
 
 The row is now `∀α .` over a full-register family: the binder `z` supplies every wire outside
 the exponent band (`|z⟩_q[0, expWire)` and `|z >> (expWire + numMults*wExp)⟩_q[…, dim)`), `e`
@@ -320,7 +320,7 @@ def giqftPostKet : Ket :=
         (Ket.sum "b" ((SExpr.lit 2).pow giqftNB)
           (Ket.smul giqftPostCOEF (.w giqftPostWriter)))))
 
-/-! ## §6 THE FOUR PARAMETER LOOKUPS, THE BANDS, AND THE COEFFICIENT -/
+/-! ## §6 The four parameter lookups, the bands, and the coefficient -/
 
 structure GIQFTParamsAt (cc : Ctx) (wExp expWire numMults nA : Nat) : Prop where
   lw : cc.lookupVar "wExp" = ((wExp : Nat) : ℂ)
@@ -386,7 +386,7 @@ theorem giqft_wires_high (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
   congr 1
   omega
 
-/-! ### §6b THE `requires` COLUMN, DECODED
+/-! ### §6b The `requires` column, decoded
 
 `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one`: `gIdealIQFT_correct` takes its six
 side conditions in ℕ, and a ℕ restatement is not the parsed text.  These two theorems close that
@@ -547,7 +547,7 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
   ring
 
 
-/-! ## §6c THE COHERENT ROW'S TWO ASSERTIONS, EVALUATED -/
+/-! ## §6c The coherent row's two assertions, evaluated -/
 
 /-- the `ensures` coefficient is the source amplitude times the basis coefficient. -/
 theorem giqft_eval_PostCOEF (F : Nat) (cc : Ctx) (zv ev dimv : Nat)
@@ -850,12 +850,6 @@ theorem giqft_post_eq_mat_pre (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
   exact (giqft_ladders_over dimv expWire nA (numMults * wExp - nA) (e % 2 ^ nA) (e / 2 ^ nA)
     (giqftBg dimv expWire (numMults * wExp) z) (by omega) hlowmod hhighdiv).symm
 
-
-/-! ## §7 THE ROW -/
-
-/-! ## §8 THE CALLEE'S ROW, CITED AT EVERY TRIP -/
-
-/-! ## §9 ANTI-VACUITY -/
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 

@@ -33,7 +33,7 @@ open FormalRV.QEC.Semantics.Symp
 open FormalRV.QEC.Semantics.Symp.SympGadget
 open FormalRV.QEC.Semantics.LPSuite (lpX0 lpX0_verifies lpBatch2 lpBatch2_verifies)
 
-/-! ## §1. THE RECIPE. -/
+/-! ## §1. The recipe. -/
 
 /-- One selection of merged checks per declared target: `sel[i]` picks the checks whose product is
 target `i`. -/
@@ -56,7 +56,7 @@ def outcomeOf (sel : BoolVec) (outs : List Bool) : Bool :=
 def logicalOutcome (rec : DecodeRecipe) (outs : List Bool) (i : Nat) : Bool :=
   outcomeOf (rec.getD i []) outs
 
-/-! ## §2. WHAT A CORRECT RECIPE ENTAILS. -/
+/-! ## §2. What a correct recipe entails. -/
 
 /-- **EVERY TARGET IS THE PRODUCT OF ITS SELECTED CHECKS.**  So `logicalOutcome i` is the
 outcome of exactly target `i` — the operator the program declared, not some other element of the
@@ -76,7 +76,7 @@ theorem recipe_covers_every_target (g : SympGadget) (rec : DecodeRecipe)
     (h : recipeOK g rec = true) : rec.length = g.targets.length :=
   of_decide_eq_true ((Bool.and_eq_true _ _).mp h).1
 
-/-! ## §3. THE `lp15` RECIPE. -/
+/-! ## §3. The `lp15` recipe. -/
 
 /-- `lpX0`'s merged X-checks `X₂Xₐ` (row 6) and `X₃Xₐ` (row 7) multiply to `X₂X₃` — the ancilla
 cancels.  That product IS the target, so the logical outcome is the XOR of those two checks. -/
@@ -109,7 +109,7 @@ theorem lpBatch2_verified_and_decodable :
     lpBatch2.verify = true ∧ recipeOK lpBatch2 lpBatch2Recipe = true :=
   ⟨lpBatch2_verifies, lpBatch2Recipe_ok⟩
 
-/-! ## §4. WRONG RECIPES ARE REJECTED. -/
+/-! ## §4. Wrong recipes are rejected. -/
 
 /-- **A RECIPE THAT DECODES TO A DIFFERENT OPERATOR IS REJECTED.**  Selecting merged X-checks
 `{0,7,12}` and `{1,8,13}` yields `X₀X₁X₇X₈X₁₂X₁₃` — a genuine element of the merged group, and NOT
@@ -133,7 +133,7 @@ to which target, not merely that both are decodable. -/
 theorem swapped_recipe_rejected :
     recipeOK lpBatch2 [ lpBatch2Recipe.getD 1 [], lpBatch2Recipe.getD 0 [] ] = false := by decide
 
-/-! ## §5. THE LIMIT, AS A THEOREM. -/
+/-! ## §5. The limit, as a theorem. -/
 
 /-- **THE RECIPE IS COMBINATORIAL, NOT PROBABILISTIC.**  `recipeOK` fixes WHICH checks to XOR;
 it says nothing about the outcome DISTRIBUTION.  Exhibited: the same verified recipe returns
@@ -167,7 +167,7 @@ theorem decode_ignores_unselected_checks :
          false, false, false, false, false, false] 0
       = logicalOutcome lpX0Recipe (List.replicate 14 false) 0 := by decide
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean recipe_reconstructs_each_target
 #verify_clean recipe_covers_every_target

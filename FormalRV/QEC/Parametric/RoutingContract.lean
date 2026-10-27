@@ -155,7 +155,7 @@ theorem progPhysQubits_mono (S : RoutingSpec) (d q₁ q₂ : Nat) (p : QecProgS)
     progPhysQubits S d q₁ p ≤ progPhysQubits S d q₂ p :=
   Nat.add_le_add_right h _
 
-/-! ## §6. ANTI-SPREADSHEET CONTROLS.
+/-! ## §6. Anti-spreadsheet controls.
 
 This repo has shipped a resource "match" that was a hand-transcribed ledger rather than a circuit
 count.  The defence is that the reported number must CHANGE when the program changes.  Each control
@@ -236,7 +236,7 @@ theorem qpeLoop_routing_peak : progPeakRouting stripRouting 27 qpeLoop = 54 := r
 theorem qpeLoop_phys_qubits (D : Nat) :
     progPhysQubits stripRouting 27 D qpeLoop = D + 54 := rfl
 
-/-! ## §8. THE GATE. -/
+/-! ## §8. The gate. -/
 
 #verify_clean stripRouting_ok
 #verify_clean progMerges_forRange

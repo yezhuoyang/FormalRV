@@ -110,7 +110,7 @@ inductive SProp where
     reduction is the whole reason a consumer's `0 < djN env` ascription still type-checks. -/
 abbrev dimVar : String := "dim"
 
-/-! ## §3 THE ONE INTERPRETER
+/-! ## §3 The one interpreter
 
 Modelled on `FormalRV/QParamSpec/Parser.lean`'s shipped `underBinders`/`WireObligation.holds`: a
 structurally recursive `def … : Prop` with the recursive argument LAST, so the environment may
@@ -178,7 +178,7 @@ def SProp.arrSyms : SProp → List String
   | .not p          => arrSyms p
   | .allLt _ b p | .exLt _ b p => b.arrSyms ++ arrSyms p
 
-/-! ## §4b SUBSTITUTION — what a `define` CALL EXPANDS TO
+/-! ## §4b Substitution — what a `define` call expands to
 
 **THIS IS THE WHOLE OF `define`.**  A call `f(e₁, …, eₖ)` becomes `body[xᵢ ↦ eᵢ]`, computed
 HERE and at parse time.  `GExpr.subst` already does the arithmetic half (`GateLang.lean`) and it is
@@ -256,7 +256,7 @@ structure SpecDecl where
   binders  : List String := []
   deriving Repr, DecidableEq, Inhabited
 
-/-! ## §5b A `define` DECLARATION — `FormalRV/QParamSpec/QParam/GRAMMAR.md` §5
+/-! ## §5b A `define` declaration — `FormalRV/QParamSpec/QParam/GRAMMAR.md` §5
 
 **A `define` IS A MACRO AND ITS BODY IS ALREADY-PARSED DATA.**  `define f(x, …) = e` is stored
 here as its formals and its body; a CALL is expanded by `SProp.substE` / `GExpr.subst` (§4b) at

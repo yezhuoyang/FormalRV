@@ -41,7 +41,7 @@ open FormalRV.QEC.Kernel
 open FormalRV.QEC.Kernel.LPauli
 open FormalRV.Framework.LDPC
 
-/-! ## §1. THE SYMPLECTIC ENCODING OF A GROUND TARGET. -/
+/-! ## §1. The symplectic encoding of a ground target. -/
 
 /-- The site a factor acts on: a `(patch, logical)` pair. -/
 def siteOf (f : GFactor) : Nat × Nat := (f.patch, f.logical)
@@ -77,7 +77,7 @@ def batchRank (env : String → Nat) (ts : List LTarget) : Nat :=
   rank ((ts.map (groundTarget env)).map
           (encodeTarget (sitesOf (ts.map (groundTarget env)))))
 
-/-! ## §2. THE MEASURED HOLE, CLOSED BY ARITHMETIC. -/
+/-! ## §2. The measured hole, closed by arithmetic. -/
 
 def env0 : String → Nat := fun _ => 0
 
@@ -108,7 +108,7 @@ theorem distinct_but_dependent :
                     [⟨.lit 1, .lit 0, PKind.z⟩, ⟨.lit 2, .lit 0, PKind.z⟩],
                     [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 2, .lit 0, PKind.z⟩]] = 2 := by rfl
 
-/-! ## §3. THE COLUMN IS SOUND AS AN UPPER BOUND. -/
+/-! ## §3. The column is sound as an upper bound. -/
 
 private def redStep (acc : BoolMat) (row : BoolVec) : BoolMat :=
   if (reduceVec acc row).any id then acc ++ [reduceVec acc row] else acc
@@ -145,7 +145,7 @@ theorem batchRank_le_length (env : String → Nat) (ts : List LTarget) :
   simp only [List.length_map] at h
   exact h
 
-/-! ## §4. THE SYMBOLIC TRAP, EXHIBITED.
+/-! ## §4. The symbolic trap, exhibited.
 
 `batchRank` is env-relative on purpose.  A syntactic predicate on `IdxExpr` would call these two
 targets distinct; they are the same operator. -/
@@ -164,7 +164,7 @@ theorem symbolic_aliasing_is_real :
     batchRank envJ0 [tj, t0] = 1 ∧ batchRank envJ7 [tj, t0] = 2 := by
   refine ⟨by rfl, by rfl⟩
 
-/-! ## §5. RANK AND DISJOINTNESS ARE INDEPENDENT — BOTH ARE NEEDED. -/
+/-! ## §5. Rank and disjointness are independent — both are needed. -/
 
 /-- Ground-level disjointness: no shared site. -/
 def gDisjoint (a b : GTarget) : Bool := a.all (fun f => b.all (fun g => ! sameSite f g))
@@ -200,7 +200,7 @@ theorem good_batch_passes_both :
     batchRank env0 [oneOp, twoOp] = 2 ∧ batchDisjointAt env0 [oneOp, twoOp] = true := by
   refine ⟨by rfl, by rfl⟩
 
-/-! ## §7. THE PROGRAM COLUMN — `ppmrank`, BESIDE `Resource.progPPMs`.
+/-! ## §7. The program column — `ppmrank`, beside `Resource.progPPMs`.
 
 `Resource.progPPMs` counts what the text DECLARES (`ts.length`); this counts what is INDEPENDENT
 (`dim⟨L⟩`).  §2 measured the gap: the duplicate batch declares 3 and is worth 1.
@@ -244,7 +244,7 @@ def progPPMRank (env : String → Nat) : QECProg → Nat
   --   `.trace`/`.hash` survived — a partial build that looked green.
   | .call _ _ => 0
 
-/-! ### §7a. THE COLUMNS, ON REAL PROGRAMS. -/
+/-! ### §7a. The columns, on real programs. -/
 
 /-- A third operator, on sites nothing else touches. -/
 def threeOp : LTarget := [⟨.lit 4, .lit 0, PKind.z⟩, ⟨.lit 5, .lit 0, PKind.z⟩]
@@ -354,7 +354,7 @@ omission loud rather than silent. -/
 theorem ppmrank_call_arm_is_zero_and_loud :
     progPPMRank env0 (.call "g" []) = 0 ∧ (QECProg.call "g" []).hasCall = true := ⟨rfl, rfl⟩
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean duplicate_batch_has_rank_one
 #verify_clean disjoint_pair_has_rank_two

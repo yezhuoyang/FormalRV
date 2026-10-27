@@ -28,10 +28,6 @@ open FormalRV.Compile.Passes.Resolve (Def PDef DEntry DPEntry RExport ROperand R
   Live)
 open FormalRV.Compile.Passes.Allocate
 
-/-! ## §1. The interpretation of labels -/
-
-/-! ## §2. Summaries -/
-
 /-! ## §3. The rules -/
 
 variable (fams : List String) (π : ProtocolM) (ck : String → Nat) (asums : String → Option ASum)

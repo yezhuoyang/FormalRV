@@ -38,16 +38,12 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ## §1 THE INTERLEAVED LAYOUT, AS PARSED -/
+/-! ## §1 The interleaved layout, as parsed -/
 
 qparmspec_def cxPieceAddReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaPieceAdd"
 
-/-! ## §2 THE ROW -/
-
-/-! ## §3 THE WELD AND THE WITNESS -/
-
-/-! ## §4 `qclaPieceAddC` — THE SAME PIECE, CONTIGUOUS
+/-! ## §4 `qclaPieceAddC` — the same piece, contiguous
 
       qclaInPlace(n, lg, addBase, accBase, 1, qanc, qanc + n + 1)
 

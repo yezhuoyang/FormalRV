@@ -172,7 +172,7 @@ theorem evalF_app_any (de : DefEnv) (f : Nat) (c : Ctx) (nm k : String) (args : 
           d.body := by
   simp [SExpr.evalF, hfind]
 
-/-! ## §2 THE TWO ℂ → ℤ BOUNDARIES -/
+/-! ## §2 The two ℂ → ℤ boundaries -/
 
 /-- the companion of `toI_natCast`, and what `.shr` produces. -/
 theorem toI_intCast (z : ℤ) : toI ((z : ℂ)) = z := by
@@ -266,7 +266,7 @@ theorem evalF_popcount (de : DefEnv) (c : Ctx) (nm bnd : String) (n s : Nat)
   rw [key n 0]
   simp
 
-/-! ## §4 THE ℕ-VALUED `Σ`, AND `2^d`
+/-! ## §4 The ℕ-valued `Σ`, and `2^d`
 
 §3's `evalF_popcount` is pinned to ONE summand shape (`(x >> i) % 2`) at ONE fuel.  Lookup's
 `clifford` line is `Σ k < 2^d . wordPop(W, T[k])` — a `Σ` over a `define` CALL over an ARRAY READ,
@@ -310,7 +310,7 @@ theorem evalF_pow_two_var (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (e : Na
   push_cast
   ring
 
-/-! ## §5 THE ℕ BRIDGES FOR `+`, `−`, `·` AND `//`
+/-! ## §5 The ℕ bridges for `+`, `−`, `·` and `//`
 
 **`//` WAS THE ONE MISSING ARM, AND IT GATED A WHOLE LANE.**  `SExpr.evalF` is ℂ-valued and
 `.fdiv` lands in `Int.fdiv`, so until now every `resource` entry that reached an integer division

@@ -63,7 +63,7 @@ open FormalRV.QEC.Semantics.NoPair
 open FormalRV.QEC.LogicalLayout
 open FormalRV.System.VM
 
-/-! ## §1. commF-ANTICOMMUTING PRODUCTS CANNOT HAVE DISJOINT SUPPORT.
+/-! ## §1. CommF-anticommuting products cannot have disjoint support.
 
 This is the whole bridge.  The VM sees *sites*; `ppmCompat` sees *axes*.  The only thing relating
 them is that an anticommuting overlap is, by definition, an overlap.
@@ -101,7 +101,7 @@ theorem shares_wire_of_not_commF {P Q : PauliProduct} (h : commF P Q = false) :
   rw [commF_of_disjoint_support hdisj] at h
   exact Bool.noConfusion h
 
-/-! ## §2. FROM A STATEMENT TO AN OCCUPANCY — REUSING THE EXISTING SITE FUNCTION.
+/-! ## §2. From a statement to an occupancy — reusing the existing site function.
 
 **NO SITE FUNCTION IS DEFINED HERE.**  `Labeling.stmtQubits` already covers every `PPMStmt`
 constructor, including the two this file's first draft got wrong (`.useT q => [q]`,
@@ -142,7 +142,7 @@ theorem mem_stmtQubits_of_mem_axis {s : PPMStmt} {P : PauliProduct} (hP : P ∈ 
     rcases hP with rfl | rfl | rfl | rfl <;> simp [stmtQubits, List.mem_append, hw]
   all_goals simp [stmtAxes] at hP
 
-/-! ## §3. THE TRANSFER: THE VM REFUSES WHAT `ppmCompat` REFUSES — AT ANY WIDTH. -/
+/-! ## §3. The transfer: the VM refuses what `ppmCompat` refuses — at any width. -/
 
 /-- `ppmCompat` is an `all`/`all`, so a `false` verdict yields an actual anticommuting pair. -/
 theorem exists_anticommuting_axes {s t : PPMStmt} (h : ppmCompat s t = false) :
@@ -217,7 +217,7 @@ theorem vm_refuses_what_ppmCompat_refuses {s t : PPMStmt} (h : ppmCompat s t = f
     traceOK [occOf start dur s, occOf start dur t] = false :=
   layer_refused_of_incompatible_pair (List.mem_singleton_self t) h start dur hd
 
-/-! ## §4. THE BRIDGE OBJECT — THE OBLIGATION IS A FIELD.
+/-! ## §4. The bridge object — the obligation is a field.
 
 A spec must carry its object.  `hlayer` is a FIELD, so a `LayeredPPM` cannot be built without the
 commutation proof; there is no back door in which the obligation is "discharged later".  The VM will
@@ -253,7 +253,7 @@ theorem LayeredPPM.trace_durations_positive (B : LayeredPPM) :
   obtain ⟨s, -, rfl⟩ := List.mem_map.1 hmem
   simpa [occOf] using B.hrounds
 
-/-! ## §5. THE NEGATIVE RESULT — AND IT IS GENERAL, NOT ONE PAIR. -/
+/-! ## §5. The negative result — and it is general, not one pair. -/
 
 /-- **THE GENERAL FACT: A MEASUREMENT'S OCCUPANCY IS A FUNCTION OF ITS WIRE LIST ALONE.**
 Equal wire lists ⇒ equal occupancy, for ANY kinds and ANY outcome slots.  This is the audit boundary
@@ -325,7 +325,7 @@ theorem useCCZ_pair_accepted_by_ppmCompat_refused_by_ownership :
     ∧ traceOK [occOf 0 14 (.useCCZ 0 1 2), occOf 0 14 (.useCCZ 0 1 2)] = false := by
   constructor <;> decide
 
-/-! ## §6. NON-VACUITY, AND ITS LIMITS.
+/-! ## §6. Non-vacuity, and its limits.
 
 An obligation carried as a field is worthless if no value of the structure exists — that is how a
 `Realization` inhabited only by the identity happens.
@@ -361,7 +361,7 @@ whatever `ppmCompat` says.  It shows only that the VM does not refuse everything
 control is `disjoint_pair_accepted`, which varies the sites alone. -/
 theorem serialTeleport_admitted : traceOK serialTeleport.trace = true := by decide
 
-/-! ## §7. THE POSITIVE DIRECTION — WHAT THE VM *DOES* CERTIFY.
+/-! ## §7. The positive direction — what the VM *does* certify.
 
 §3 is one-directional: the VM refuses what `ppmCompat` refuses.  That is the safe half, and on its
 own it licenses nothing — a checker that refused everything would satisfy it.  §5's positive
@@ -470,7 +470,7 @@ theorem sitesDisjoint_is_strictly_stronger :
     ppmCompat mA mGood = true ∧ sitesDisjoint mA mGood = false := by
   refine ⟨ppmCompat_separates_good_from_bad.1, by decide⟩
 
-/-! ## §8. THE GATE. -/
+/-! ## §8. The gate. -/
 
 #verify_clean commF_of_disjoint_support
 #verify_clean shares_wire_of_not_commF

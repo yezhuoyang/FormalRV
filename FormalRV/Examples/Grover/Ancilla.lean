@@ -75,14 +75,14 @@ set_option maxHeartbeats 200000
 
 namespace FormalRV.Examples.Grover.Ancilla
 
-/-! ## §1-§2.3 THE PER-WIRE TRANSPORT CALCULUS MOVED OUT — `Basis/AncillaFreshness.lean`
+/-! ## §1-§2.3 The per-wire transport calculus moved out — `Basis/AncillaFreshness.lean`
 
 `PZ`/`KZ`, `BitAt`/`PB`/`KB`, the loop RELEASE rule and leaf FRESHNESS are general: they say
 whether a circuit keeps a wire at `|0>`, which every ancilla-cleanliness obligation in the tree
 is written in.  Seventeen `Audit/` sites already reached them through this file.  Opened above. -/
 
 
-/-! ## §3. THE `mcz` BLOCK KEEPS EVERY WIRE CLEAN — BOTH ARMS OF ITS COMPILE-TIME `ite`. -/
+/-! ## §3. The `mcz` block keeps every wire clean — both arms of its compile-time `ite`. -/
 
 theorem kz_mcz_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr) (hq : q < dim)
@@ -104,7 +104,7 @@ theorem kz_mcz_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
       (mcz_body_basisAct dim off (ancE.eval env aenv) (nE.eval env aenv - 2 - 1)
         (by omega) (by omega)) ρ hρ
 
-/-! ## §4. THE BANDS -/
+/-! ## §4. The bands -/
 
 theorem kz_hBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat) (nE : GExpr)
     (h : ∀ w : Nat, w < nE.eval env aenv → q ≠ off + w) :
@@ -198,7 +198,7 @@ theorem kz_recordBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off :
   · show q ≠ recE.eval (("i", 0 + i) :: env) aenv + (0 + i); omega
   · show q ≠ off + (0 + i); omega
 
-/-! ## §5. THE ORACLE, THE DIFFUSION, THE WHOLE PROGRAM -/
+/-! ## §5. The oracle, the diffusion, the whole program -/
 
 theorem kz_groverOracle_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE sE ancE : GExpr) (hq : q < dim)
@@ -348,7 +348,7 @@ theorem grover_A_holds : FormalRV.Examples.Grover.Spec.grover_A := by
       omega
   exact hkz C hC _ (zeroAt_pureOf dim (anc + j) _ hqd rfl)
 
-/-! ## §6b. THE WHOLE BAND `[n, rec + n)` — ANCILLAS **AND** PADDING, IN ONE THEOREM
+/-! ## §6b. The whole band `[n, rec + n)` — ancillas and padding, in one theorem
 
 **THIS NEEDED NO NEW ARGUMENT, AND THE HANDOFF SAID IT DID.**  `Exercise/HANDOFF_PARSED_OBLIGATIONS.md`
 listed "the untouched padding bands `[n, anc)` and `[anc + n − 2, rec + n)`" as a second unnamed

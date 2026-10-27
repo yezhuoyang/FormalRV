@@ -45,7 +45,7 @@ open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder BigOperators
 
-/-! ## §1 THE ROW'S GEOMETRY, FROM ITS OWN `requires` -/
+/-! ## §1 The row's geometry, from its own `requires` -/
 
 /-- the unit's declared record consumption -/
 def bandWidth (v : String → Nat) : Nat :=
@@ -152,7 +152,7 @@ theorem layout_of_requires (f : Nat) (c : Ctx) (v : String → Nat)
     le_of_holds _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h17⟩
 
 
-/-! ## §2 THE CELL PIECES -/
+/-! ## §2 The cell pieces -/
 
 /-- the dlog window `j` (the high copy's controls) -/
 def winD (v : String → Nat) (x : Nat) : List (Nat × Bool) :=

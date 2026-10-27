@@ -77,7 +77,7 @@ theorem outerOf_self_ne_zero (dim : Nat) (f : Nat → Bool) : outerOf dim f f �
   rw [f_to_vec_unit, Matrix.mul_one] at h1
   exact f_to_vec_ne_zero dim f h1
 
-/-! ## §3. THE KEY ALGEBRAIC STEP
+/-! ## §3. The key algebraic step
 
 If two vectors have the SAME outer product with themselves, they differ by a unit scalar.  This is
 what turns a diagonal statement into a pair statement, and it is the reason §5 costs nothing. -/
@@ -131,7 +131,7 @@ theorem vec_eq_smul_of_outer_eq {N : Nat} (v w : Matrix (Fin N) (Fin 1) ℂ)
   · rw [← hcv, smul_smul, inv_mul_cancel₀ hcne, one_smul]
   · rw [star_inv₀, hsc, inv_inv, inv_mul_cancel₀ hcne]
 
-/-! ## §4. CONJUGATION + A KNOWN DIAGONAL ⇒ THE PAIR ACTION -/
+/-! ## §4. Conjugation + a known diagonal ⇒ the pair action -/
 
 /-- **THE PAIR CHANNEL, FROM THE TWO THEOREMS THAT ALREADY EXIST.**
 
@@ -174,7 +174,7 @@ theorem pair_of_diag_and_conj (dim : Nat) (C : BaseCom dim) (M : Square dim)
         rw [hω f, hω g, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
         rfl
 
-/-! ## §5. THE REVERSIBLE FRAGMENT, AT PAIR STRENGTH -/
+/-! ## §5. The reversible fragment, at pair strength -/
 
 /-- **EVERY `dRev` CIRCUIT HAS A PAIR CHANNEL.**
 
@@ -218,7 +218,7 @@ theorem dRev_pair_channel_diagonal_agrees (dim : Nat) (hd : 0 < dim) (c : Circ)
   refine ⟨C, hC, fun f => ?_⟩
   rw [← outerOf_self, hpair f f, hmod f, one_smul, outerOf_self]
 
-/-! ## §5b. THE PAYOFF — AN ARBITRARY SUPERPOSITION IS TRANSPORTED, WITH ITS AMPLITUDES
+/-! ## §5b. The payoff — an arbitrary superposition is transported, with its amplitudes
 
 The pair statement was never the goal; it is the vehicle.  Linearity of `c_eval` over finite sums
 (`c_eval_finset_sum`, `c_eval_smul` — both already in `DensitySem`) turns it into a statement about
@@ -269,7 +269,7 @@ theorem dRev_superposition (dim : Nat) (hd : 0 < dim) (c : Circ) (hrev : dRev c 
   rw [star_mul']
   ring
 
-/-! ## §6. WHAT REMAINS: THE MEASURED LEAVES
+/-! ## §6. What remains: the measured leaves
 
 `dFrag` is `dRev` plus three things, and only these three are still owed at pair strength:
 
@@ -294,7 +294,7 @@ theorem meas_pair_vanishes (dim : Nat) (n : Nat) (t e : BaseCom dim) (ρ : Densi
     c_eval (Com.meas n t e) ρ = 0 := by
   rw [c_eval_meas, h1, h0, add_zero]
 
-/-! ## §6b. THE FIRST MEASURED LEAF, CLOSED: `.cif`
+/-! ## §6b. The first measured leaf, closed: `.cif`
 
 `.cif` is the construct the whole Gidney-2025 measured rail is built on — every release cell ends in
 one, and `vent` is a `forRange` of them.  It lowers to `Com.meas c b' cskip` (§6b.1, by `rfl`), and
@@ -390,7 +390,7 @@ theorem cifKappa_diagonal (n : Nat) (κ : (Nat → Bool) → (Nat → Bool) → 
     (hκ : ∀ f, κ f f = 1) (f : Nat → Bool) : cifKappa n κ f f = 1 := by
   simp [cifKappa, hκ f]
 
-/-! ## §6c. THE SECOND MEASURED LEAF: THE `mz` RELEASE CELL
+/-! ## §6c. The second measured leaf: the `mz` release cell
 
 `Circ.mz q` — `measure q ; cif q (X q)` — is the Z-basis release the program uses everywhere.  It
 lowers to `CircMeasuredRailBridge.mzChan` by `rfl`, and §6b plus one basis-action step computes it. -/
@@ -435,7 +435,7 @@ theorem embedU_X_pair (dim n : Nat) (hn : n < dim) (f g : Nat → Bool) :
   exact conj_outerOf_of_basisAction dim _ _
     (fun h => f_to_vec_X_uc_eval dim n hn h) f g
 
-/-! ### THE PHASE LEAF — `Rz` AT PAIR STRENGTH, WITH THE COEFFICIENT **NAMED**
+/-! ### The phase leaf — `Rz` at pair strength, with the coefficient named
 
 Every phase rule above this point quantifies its coefficient EXISTENTIALLY: `dPhase_pair` gives
 `∃ ω`, and `IsPair` gives `∃ κ` constrained only on the diagonal.  `κ ≡ 0` off-diagonal (total
@@ -794,7 +794,7 @@ theorem mzChan_kills_disagreeing_blocks (dim j : Nat) (hj : j < dim) (f g : Nat 
       (outerOf dim f g) = 0 := by
   rw [mzChan_pair dim j hj f g, if_neg hne, zero_smul]
 
-/-! ## §6d. THE X-BASIS RELEASE CELL — THE INTERFERENCE CASE
+/-! ## §6d. The X-basis release cell — the interference case
 
 `isMx`'s cell is `H q ; mz q`, lowering to `mxChanX = useq (embedU (H j)) (mzChan dim j)` by `rfl`.
 
@@ -897,7 +897,7 @@ theorem mzChan_mxChanX_agree_on_pairs (dim j : Nat) (hj : j < dim) (f g : Nat �
           (outerOf dim f g) := by
   rw [mxChanX_pair dim j hj f g, mzChan_pair dim j hj f g]
 
-/-! ## §6e. THE `mx_rz` CELL — CLOSED, AND THE ANSWER **REVERSED** ON 2026-08-17
+/-! ## §6e. The `mx_rz` cell — closed, and the answer reversed on 2026-08-17
 
 `mxRzCell q P = H q ; measure q q ; cif q (P ; X q)` is the paper's release with a DIAGONAL PHASE
 FIXUP `P` in the classical branch — the cell `lookupPP` and `ventPhaseup` actually use.
@@ -1021,7 +1021,7 @@ theorem embedU_H_then_pair (dim j : Nat) (hj : j < dim) (S : BaseCom dim)
     c_eval_smul, c_eval_smul, c_eval_smul, c_eval_smul, hS, hS, hS, hS,
     smul_smul, smul_smul, smul_smul, smul_smul]
 
-/-! ## §6f. THE `mx_rz` CELL'S PHASE FIXUP IS DEAD AT THE ALIAS
+/-! ## §6f. The `mx_rz` cell's phase fixup is dead at the alias
 
 `mxRzCell_pair` stood here.  It said the cell acts on a pair `|f⟩⟨g|` with a coefficient carrying
 `ω (update f j true) * star (ω (update g j true))` — i.e. THE PHASE FIXUP CONTRIBUTES.  That is no
@@ -1093,7 +1093,7 @@ theorem mxRzCell_does_not_dephase_in_general (ω : (Nat → Bool) → ℂ) (a b 
   · exact absurd h (by norm_num)
   · linear_combination -h
 
-/-! ## §7. NON-VACUITY
+/-! ## §7. Non-vacuity
 
 Two controls: the pair statement is not implied by the diagonal one, and `dRev` really does exclude
 the measured cells (so §5 is not secretly covering them). -/

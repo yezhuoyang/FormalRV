@@ -29,7 +29,7 @@ open FormalRV.Framework.BaseUCom (proj)
 
 set_option autoImplicit false
 
-/-! ## §1. THE MEASUREMENT-FREE FRAGMENT COLLAPSES TO ONE `BaseUCom` -/
+/-! ## §1. The measurement-free fragment collapses to one `BaseUCom` -/
 
 /-- No `Com.meas` node anywhere in the command. -/
 def measFree {dim : Nat} : BaseCom dim → Prop
@@ -108,7 +108,7 @@ theorem collapses_of_measFreeB {dim : Nat} (hd : 0 < dim) (c : BaseCom dim)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.collapses_of_measFreeB
 
-/-! ## §3. THE BOUNDARY, AND THE CONTROLS
+/-! ## §3. The boundary, and the controls
 
 §3a records exactly what the unguarded statement would assert, so `measFree` is visibly load-bearing.
 §3b confirms the fragment is a proper subset. §3c states the structural reason no `embedU` target can

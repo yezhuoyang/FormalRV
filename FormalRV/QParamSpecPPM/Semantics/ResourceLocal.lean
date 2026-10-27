@@ -38,7 +38,7 @@ open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.Obligation
 open Matrix
 
-/-! ## §1 THE RELATION -/
+/-! ## §1 The relation -/
 
 /-- **A CHANNEL THAT THE BAND PROJECTOR CANNOT SEE.**  `Pᴴ`, not `P`: `Writer.proj` is not
 assumed Hermitian anywhere, and `satisfiesWriter` is written with the conjugate transpose. -/
@@ -57,7 +57,7 @@ theorem satisfiesWriter_junk (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w
   rw [hJ σ]
   exact congrArg J h
 
-/-! ### §1b ANTI-VACUITY, BOTH WAYS
+/-! ### §1b Anti-vacuity, both ways
 
 AT `J = id` THE INTERFACE DEGENERATES TO CHANNEL EQUALITY — which is exactly the transport that
 DISCHARGED all five units of the small ladder (`Examples/PauliLadder.lean`, `ppmSpecSat_of_denote_cEquiv`).
@@ -70,7 +70,7 @@ is a real constraint or a tautology. -/
 theorem resourceLocal_id {dim : Nat} (P : Square dim) : ResourceLocal P (fun σ => σ) :=
   fun _ => rfl
 
-/-! ## §2 THE WITNESS — `ResourceLocal` IS NOT JUST `id`
+/-! ## §2 The witness — `ResourceLocal` is not just `id`
 
 WITHOUT THIS SECTION THE INTERFACE WOULD BE READ AS "the compiler changes nothing".  `mixOn A`
 is a genuine two-Kraus channel that forgets wire `A`'s `X` information, and `mixOn_absorbs_X` below
@@ -138,7 +138,7 @@ theorem padded_proj_commutes_off_wire (dim A B : Nat) (M : Matrix (Fin 2) (Fin 2
     pad_u dim B M * pad_u dim A σx = pad_u dim A σx * pad_u dim B M :=
   pad_u_disjoint_comm dim B A M σx hB hA hAB
 
-/-! ## §3 THE TRANSPORT
+/-! ## §3 The transport
 
 THE SHAPE IS THE CANONICAL ONE: the SOURCE triple (proved on the `.prog` rail) plus a LOCAL fact
 about the compilation.  Nothing about the program's mathematics is re-derived on this side.

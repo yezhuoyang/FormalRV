@@ -18,7 +18,7 @@ namespace FormalRV.QParamSpec.QParamSpec.Parser
 
 open FormalRV.QParamSpec.QParamSpec
 
-/-! ## §0 SPLITTING, DEPTH-AWARE
+/-! ## §0 Splitting, depth-aware
 
 Depth counts `(`, `[`, `{`.  A ket's `⟩` is NOT a bracket — `|e⟩_q[a,b)` closes with `)` from the
 band, and the `|` … `⟩` pair is handled by the atom reader, not by depth. -/
@@ -226,7 +226,7 @@ private def asIndex (s : String) : Option (String × String) := Id.run do
       if !fullyBracketed rest '[' ']' then return none
       return some (nm, (rest.toList.drop 1 |>.dropLast).asString)
 
-/-! ## §1 THE EXPRESSION PARSER — levels 15 down to 1 -/
+/-! ## §1 The expression parser — levels 15 down to 1 -/
 
 /-- ORDER MATTERS in every list below: the LONGER token first, or `//` is shredded by `/`. -/
 private def mulToks : List String := ["*", "//", "/", "%"]
@@ -460,7 +460,7 @@ def checkBanned (s : String) : Except String Unit := do
   return ()
 
 
-/-! ## §4 KETS, BANDS AND WRITERS — `GRAMMAR.md` §6
+/-! ## §4 Kets, bands and writers — `GRAMMAR.md` §6
 
 A band closes with `)` when it is an interval (`q[0, n)`) and with `]` when it is a single wire
 (`q[ctl]`).  That asymmetry is the grammar's half-open-interval notation, not a typo, so the reader
@@ -566,7 +566,7 @@ partial def parseKet (pc : PCtx) (s : String) : Except String Ket := do
   | none => pure ()
   return .w (← parseWriter pc s)
 
-/-! ## §5 THE FIVE SURFACE LINES — `GRAMMAR.md` §7 -/
+/-! ## §5 The five surface lines — `GRAMMAR.md` §7 -/
 
 def resKeyOf : String → Except String ResKey
   | "toffoli"   => .ok .toffoli
@@ -724,7 +724,7 @@ def logicalLines (heads : List String) (ls : List String) : List String := Id.ru
   if !cur.trim.isEmpty then out := out ++ [cur]
   return out
 
-/-! ## §7 DECLARATIONS — `GRAMMAR.md` §4, §5 and §9.1 -/
+/-! ## §7 Declarations — `GRAMMAR.md` §4, §5 and §9.1 -/
 
 /-- `params a, b, c` / `amps α` — a comma- or space-separated name list. -/
 def parseNameList (s : String) : List String :=
@@ -758,7 +758,7 @@ def parseDefineHead (s : String) : Except String (RawDefine) := do
         | some (nm, args) => return { name := nm, args := args, second := [], body := body.trim }
         | none => throw s!"define head is not a call: {lhs}"
 
-/-! ## §8 SPEC BLOCKS — `GRAMMAR.md` §7 -/
+/-! ## §8 Spec blocks — `GRAMMAR.md` §7 -/
 
 /-- Read the `∀ v < e .` / `∀α .` prefix binders a spec block may open with, returning them and
     the remainder of the text. -/
@@ -842,7 +842,7 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
              , assumes := asm, ensures := ens, outcomes := outc, resource := res, given := given }
 
 
-/-! ## §8b FOLDING A RECURSIVE `define` PAIR INTO ONE FUNCTION
+/-! ## §8b Folding a recursive `define` pair into one function
 
 **26 OF THE CORPUS'S 280 `define`s ARE TWO SOURCE LINES FOR ONE FUNCTION** —
 `zeroBits(0, s) = 0` and `zeroBits(k+1, s) = zeroBits(k, s) + …`.  Parsing them as two entries is
@@ -924,7 +924,7 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
     | _ => throw s!"`define {nm}` has {group.length} declarations; expected 1 (plain) or 2 (recursive)"
   return (de, pde)
 
-/-! ## §9 THE FILE HARNESS — `GRAMMAR.md`'s "THE FILES"
+/-! ## §9 The file harness — `GRAMMAR.md`'s "the files"
 
 This reads the SPEC half of a `.prog` file: `params`, `amps`, `define`, and every `spec` block.
 The PROGRAM half (§9's gate/statement sublanguage) is `FormalRV/QParamSpec/Parser.lean`'s and is not

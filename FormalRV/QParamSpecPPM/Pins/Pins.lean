@@ -74,7 +74,7 @@ program is worthless, so this is the companion every count needs. -/
 
 #guard refusalsAt zzBare [("a", 0), ("b", 1)] == 0
 
-/-! ## §4. THE GADGET PATH — WHICH NOTHING ABOVE TOUCHES.
+/-! ## §4. The gadget path — which nothing above touches.
 
 `zzMerge` is a call-free program, so §§1–3 exercise `QParamPPMAST.events` and never once elaborate a
 `.call`.  Phase L0's entire point is the `.call`, and it was checked by nothing.  Measured before
@@ -123,7 +123,7 @@ def gadgetLoopNoEnv : QppmFile := { gadgetLoop with gadgets := [] }
 #guard refusalsAt gadgetLoopNoEnv [("n", 3), ("base", 0)] == 3
 #guard specPPMCostOK gadgetLoopNoEnv [("n", 3), ("base", 0)] 16 == false
 
-/-! ## §5. `forRangeDown` — `eventsIn` DISAGREED WITH `events`, WITH NO `.call` INVOLVED.
+/-! ## §5. `forRangeDown` — `eventsIn` disagreed with `events`, with no `.call` involved.
 
 `events` reverses the trip list (`for n > k >= 0:` runs `k = n-1` first); `eventsIn` did not.
 Measured on a three-trip descending loop of `measure Z[k]`: `events` gave wires `[2,1,0]` and
@@ -139,7 +139,7 @@ def descendPin : FormalRV.QParamPPM.QParamPPMAST :=
                    | _ => none) == [2, 1, 0]
 
 
-/-! ## THE THREE PPM PASSES, PINNED.
+/-! ## The three PPM passes, pinned.
 
 `compileGates` turns a gate leaf into the Pauli rotations it IS; `synthesise` separates closed
 angles (already Clifford+T) from parametric ones (which become `ppmRot`); `magicCount` prices the
@@ -200,7 +200,7 @@ that is a recurrence rather than a lookup. -/
 end PPMPasses
 
 
-/-! ## T-INJECTION: THE π/8 ROTATION CONSUMES A PREPARED STATE AT A NAMED SITE. -/
+/-! ## T-injection: the π/8 rotation consumes a prepared state at a named site. -/
 
 section TInjection
 open FormalRV.Shor.Program.GateLang FormalRV.Descent
@@ -356,7 +356,7 @@ top of the records. -/
 end TInjection
 
 
-/-! ## THE PARAMETRIC RESOURCE COUNT, AND THE TWO HOLES IT MUST REPORT. -/
+/-! ## The parametric resource count, and the two holes it must report. -/
 
 section Counts
 open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang FormalRV.Descent

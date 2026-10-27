@@ -20,7 +20,7 @@ namespace FormalRV.QParam.Ex1W
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
 
-/-! ## §1 THE ASSIGNMENT -/
+/-! ## §1 The assignment -/
 
 /-- writes the low `n` bits of `x` onto `wire 0 … wire (n-1)`, everything else `false`.
 
@@ -95,7 +95,7 @@ theorem bandAssignW_snoc_true (wire : Nat → Nat) (n x : Nat) (hx : x < 2 ^ n) 
     rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hx]; rfl
   rw [bandAssignW_succ, hlow, htop]
 
-/-! ## §2 THE BAND'S UNITARY, AND WHAT IT DOES TO |0…0⟩ -/
+/-! ## §2 The band's unitary, and what it does to |0…0⟩ -/
 
 /-- `uc_eval (H q)` is `pad_u … hMatrix`, but only after `rotation_H`.  `Ex1_ParallelH` has the
 same one-line bridge under the name `uc_eval_H_eq_pad`; that file is now DOWNSTREAM of this one, so
@@ -155,7 +155,7 @@ theorem bandMatW_on_zeros (dim : Nat) (wire : Nat → Nat) :
         ← Finset.smul_sum, ← smul_add, smul_smul, ← pow_succ]
       rw [show (2 : Nat) ^ (n + 1) = 2 ^ n + 2 ^ n by ring, Finset.sum_range_add]
 
-/-! ## §3b THE SAME BAND OVER AN ARBITRARY BACKGROUND
+/-! ## §3b The same band over an arbitrary background
 
 **WHY THIS EXISTS.**  `bandMatW_on_zeros` starts from `|0…0⟩` — every wire `false`.  A real
 program's Hadamard layer does NOT: `Shor.prog`'s `nparH(m, 0)` runs on
@@ -294,7 +294,7 @@ theorem bandMatW_on_zeros' (dim : Nat) (wire : Nat → Nat) (n : Nat)
   rw [bandMatW_on_band_zero dim (fun _ => false) wire n hfit hinj (fun _ _ => rfl)]
   exact congrArg _ (Finset.sum_congr rfl (fun x _ => by rw [bandOverW_false wire n x]))
 
-/-! ## §4 NORMALISATION
+/-! ## §4 Normalisation
 
 MOVED HERE from `Ex1_ParallelH` §4 (2026-08-26) so the family version can use it; that file
 `export`s the three names back into `Ex1`, so `FormalRV.QParam.Ex1.sqrt2_half_pow` still resolves
@@ -333,7 +333,7 @@ theorem bandMatW_on_zeros_norm (dim : Nat) (wire : Nat → Nat) (n : Nat)
     bandMatW dim wire n * f_to_vec dim (fun _ => false) = uniformBandW dim wire n := by
   rw [bandMatW_on_zeros dim wire n hfit hinj, uniformBandW, sqrt2_half_pow]
 
-/-! ## §5 THE LOWERED OBJECT
+/-! ## §5 The lowered object
 
 `hBandComW … 0 = Com.cskip`, matching what a zero-trip loop actually lowers to — the same
 choice, and the same reason, as `Ex1_ParallelH`'s `hBandCom`. -/
@@ -362,7 +362,7 @@ theorem c_eval_hBandComW (dim : Nat) (wire : Nat → Nat) :
       rw [Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-! ## §3 ANTI-COLLAPSE — the `2^n` summands are DISTINCT BASIS STATES
+/-! ## §3 Anti-collapse — the `2^n` summands are distinct basis states
 
 Distinct wire ASSIGNMENTS is not enough: `f_to_vec` reads only wires `[0, dim)`, so two
 assignments differing outside the register would name the same basis vector.  This closes that

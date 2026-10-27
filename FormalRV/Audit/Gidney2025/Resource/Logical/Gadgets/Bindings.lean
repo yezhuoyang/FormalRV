@@ -36,7 +36,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE
+/-! ## §1 The program and spec halves, from the file
 
 Nothing below is hand-written: every constant is the elaborator reading `Gidney2025.prog` off
 disk through `parseChecked`, the door `prog_def` uses. -/
@@ -59,7 +59,7 @@ theorem gGadgets_count : gGadgets.length = 52 := rfl
 /-- …and the program block is bound to the unit it NAMES. -/
 theorem gTopReq_names_its_unit : gTopReq.unit = "gidney2025" := rfl
 
-/-! ## §2 THE CONTEXT
+/-! ## §2 The context
 
 Built from the PROGRAM's block (`gTopReq`), as every lane does, because `ctxOf` reads the `q:`
 width off the block it is given.
@@ -95,7 +95,7 @@ theorem look_width (dim n maskBits W width : Nat) :
     (gCtx dim n maskBits W width).lookupVar "width" = ((width : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtx_vars]
 
-/-! ## §3 THE PARSE PINS
+/-! ## §3 The parse pins
 
 `rfl` against the PARSE.  Every list here was `#eval`'d off the artifact
 (`scripts/probes/ProbeGidneyResource.lean`) before it was written down — an obligation's shape is the

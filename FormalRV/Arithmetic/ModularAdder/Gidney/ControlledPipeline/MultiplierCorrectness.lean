@@ -19,7 +19,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! #### Tick 7f — full multiplier correctness. -/
+/-! #### full multiplier correctness. -/
 
 /-- **Bit decomposition for the next power of two.**
 `m mod 2^(k+1) = m mod 2^k + (testBit m k as Nat) * 2^k`. -/

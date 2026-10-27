@@ -171,7 +171,7 @@ theorem trip_mcpState (m bits N cst cstinv x u : Nat)
         modmult_MCP_gate_apply_encode bits N cst cstinv u hbits hN0 hN hN2 hle hu hinv,
         mcpState_above]
 
-/-! # §4  THE LOOP, ITS ACCUMULATOR, AND THE INVARIANT -/
+/-! # §4  The loop, its accumulator, and the invariant -/
 
 /-- the `j`-th trip's constant, verbatim from `Shor.prog`:
     `modMulMCP(bits, N, a^(2^(m-1-j)) % N, ainv^(2^(m-1-j)) % N)`. -/
@@ -240,7 +240,7 @@ theorem modexpLoop_succ (m bits N a ainv k : Nat) (f : Nat → Bool) :
       = ctrlRelabel k (Gate.applyNat (mcpTripG m bits N a ainv k))
           (modexpLoop m bits N a ainv k f) := rfl
 
-/-! # §5  **THE INDUCTION** -/
+/-! # §5  The induction -/
 
 /-- **THE PER-`x` MODEXP INDUCTION.**  At a FIXED `x`, after `k ≤ m` trips the state is
     `mcpState m bits x (modexpAcc m N a k x)` — data band moved, work band restored.  The `< N`
@@ -282,7 +282,7 @@ theorem modexpLoop_clears_work_band (m bits N a ainv x q : Nat)
   rw [modexpLoop_mcpState m bits N a ainv x hbits hN hN2 hinv m (le_refl m)]
   exact mcpState_work m bits x _ q hq
 
-/-! # §6  THE ROW'S OWN INPUT STATE IS `mcpState … 1` -/
+/-! # §6  The row's own input state is `mcpState … 1` -/
 
 /-- `bandOver (bandAssign m bits (rev(bits,u))) 0 m x` IS `mcpState m bits x u`.  The corpus's
     big-endian `|rev(bits,u)⟩_q[m, m+bits)` and the arithmetic layer's `encodeDataZeroAnc` are the
@@ -322,7 +322,7 @@ theorem shor_R_is_revN (F : Nat) (c : FormalRV.QParamSpec.QParamSpec.Ctx) (bits 
       (FormalRV.QParamSpec.QParamSpec.SExpr.lit 1) bits 1 hn
       (FormalRV.QParamSpec.QParamSpec.evalF_lit_any _ _ _ 1))
 
-/-! # §7  **(R2), IN THE EXACT SHAPE `shorWorkClean_wire_of_R2` CONSUMES** -/
+/-! # §7  (R2), in the exact shape `shorWorkClean_wire_of_R2` consumes -/
 
 /-- **(R2).**  `∀ x < 2^m`, the controlled-modmult loop's basis action leaves every work
     wire `q ≥ m+bits` at `0`.  Generic in `m, bits, N, a, ainv`. -/
@@ -352,7 +352,7 @@ theorem shorWorkClean_wire_of_modexp (dim m bits N a ainv R q : Nat)
   shorWorkClean_wire_of_R2 dim m bits R q hfit hq C2 C3 (modexpLoop m bits N a ainv m) hrel
     (shor_hR2 m bits N a ainv R q hbits hN hN2 hinv hR hqw) htail
 
-/-! # §8  THE COMPOSITE `g` IS BUILT BY `outerRelabel_useq` — one obligation PER TRIP
+/-! # §8  The composite `g` is built by `outerRelabel_useq` — one obligation per trip
 
 `unrollAsc` lowers `for 0 ≤ j < m` to a LEFT-associated chain `((cskip ⨾ cell₀) ⨾ cell₁) ⨾ …`, and
 `outerRelabel_useq` composes relabels in exactly that order.  So `hrel` above is not a monolith:
@@ -439,7 +439,7 @@ theorem outerRelabel_cell_shape_is_inhabited {dim : Nat} (c : Nat) :
   rw [ctrlRelabel_I_is_id]
   exact outerRelabel_cskip
 
-/-! # §9  ANTI-VACUITY
+/-! # §9  Anti-vacuity
 
 **THE WHOLE HYPOTHESIS SET IS SATISFIED BY A CONCRETE OBJECT** — the smallest `requires`-legal
 setting of the row (`m = 4, bits = 3, N = 3, a = 2, ainv = 2, rec = 19, dim = 27`, forced by

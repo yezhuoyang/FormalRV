@@ -19,7 +19,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 64 — Deliverable E: controlled-modadd route analysis.
+/-! ## Deliverable E: controlled-modadd route analysis.
 
 The clean modular add-constant gate (Deliverables A–D) is now total
 over `c ∈ [0, N)` at the SQIR-faithful layout.  Phase 3 of the
@@ -99,7 +99,7 @@ masking.
     `c = 0` would fire the broken `compareConst(0)` case (the
     `K = 2^bits` overflow).  We may need an additional guard. -/
 
-/-! ## Tick 65 — Controlled SQIR modular add-constant: design + Task 3 + definitions.
+/-! ## Controlled SQIR modular add-constant: design + Task 3 + definitions.
 
 **Route selected (per Python simulation, `scripts/check_sqir_controlled_modadd.py`):**
 Route B — control-aware masked constants.  Candidate B (full-control)
@@ -189,7 +189,7 @@ theorems following the design now confirmed.
   `control = false` due to spurious flag from the unconditional
   cleanup). -/
 
-/-! ## Tick 66 — Controlled SQIR mod-N add semantic correctness.
+/-! ## Controlled SQIR mod-N add semantic correctness.
 
 This tick proves the target_decode theorem (Deliverable C) for the
 controlled mod-N add candidate by case-splitting on `control`, plus
@@ -252,7 +252,7 @@ theorem sqir_controlledCompareConst_at_control_true_eq_unmasked_fun
   rw [sqir_prepareMaskedConstRead_eq_unmasked_fun bits q_start (2^bits - c) controlIdx _
         h_control_distinct h_inner_ctrl_preserved]
 
-/-! ## Tick 66 — Total wrapper c = 0 case (partial Deliverable F). -/
+/-! ## Total wrapper c = 0 case (partial Deliverable F). -/
 
 /-- **Total wrapper at c = 0 reduces to `Gate.I`.** -/
 theorem sqir_style_controlledModAddConst_gate_zero_eq
@@ -347,7 +347,7 @@ theorem sqir_style_controlledModAddConst_gate_zero_clean
     rw [Gate.applyNat_I]
     exact update_eq _ _ _
 
-/-! ## Tick 67 — Closing the controlled mod-N add chain.
+/-! ## Closing the controlled mod-N add chain.
 
 Stage helpers to compose into the full controlled candidate's
 semantic theorem. -/
@@ -433,7 +433,7 @@ theorem sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun
   rw [sqir_prepareMaskedConstRead_eq_id_fun bits q_start (2^bits - c) controlIdx
         (update F controlIdx false) h_control_distinct h_input_ctrl]
 
-/-! ## Tick 68 — Compose controlled mod-N add chain. -/
+/-! ## Compose controlled mod-N add chain. -/
 
 /-- **Deliverable A — uncontrolled comparator identity on `cuccaro_input_F`
 when `x < N`.**  Since `decide(N ≤ x) = false`, the comparator XORs false

@@ -33,8 +33,4 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning (Assertion.asWriter)
 
 qparmspec_def cxModExpReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cxModExp"
-/-! ## §1  BOTH BLOCKS EXIST, AND BOTH SPEAK THROUGH THE STATE COLUMNS ONLY. -/
-
-/-! ## §2  ANTI-VACUITY — the frame is not the empty assertion, and the two blocks differ. -/
-
 end FormalRV.Audit.CainXu2026.FrameInEnsures

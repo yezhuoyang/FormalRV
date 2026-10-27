@@ -64,7 +64,7 @@ open FormalRV.SQIRPort (r_found invFact Order)
 open FormalRV.Arithmetic (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
 open Matrix
 
-/-! ## §1  THE `qftInv` CALL LOWERS AT ANY CALLER ENVIRONMENT
+/-! ## §1  The `qftInv` call lowers at any caller environment
 
 `QftInv.stage_lower` / `qftInv_lower` (Proof.lean) lower the BODY at a literal environment.  The
 program calls `qftInv(m, 0)` with `m` a VARIABLE of the caller's env, and `elab_call_idM` inlines
@@ -160,7 +160,7 @@ theorem qftInv_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
           swapcell_lower_lit dim (bE.eval env []) (nE.eval env []) (0 + k) fu env venv) _]
   rfl
 
-/-! ## §2  THE LOOP SEMANTICS, VIA THE CHAIN
+/-! ## §2  The loop semantics, via the chain
 
 Statement-identical twins of `Modexp.shorLoop_carries_the_nparH_superposition`,
 `WireA.shorLoop_at_the_real_cells` and `WireA.nparH_then_loop`, each plus `hnp`.  The ONLY change
@@ -232,7 +232,7 @@ theorem nparH_then_loop_via_chain (dim m bits N aa ainv R : Nat)
   exact shorLoop_at_the_real_cells_via_chain dim m bits N aa ainv
     (fun _ => ((Real.sqrt 2 / 2 : ℂ)) ^ m) hb1 hdim hN hN2 hinv hnp
 
-/-! ## §3  THE THREE MECHANICAL DECODES
+/-! ## §3  The three mechanical decodes
 
 `vanillaShor_outcomes_closed` took `hbound` and `hw` as hypotheses.  Both are readings of the
 parsed text: the bound `4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1
@@ -345,7 +345,7 @@ theorem evalF_add_at (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de f c (.add a b) = SExpr.evalF de f c a + SExpr.evalF de f c b := by
   simp [SExpr.evalF]
 
-/-! ## §4  THE ASSEMBLY -/
+/-! ## §4  The assembly -/
 
 /-- **THE PROGRAM LOWERS TO FOUR NAMED PIECES** — `nparH`, the controlled-modexp loop,
     `qftInv`, `measurePhase` — each by its own call-level lowering lemma.  Nothing is unrolled. -/
@@ -573,7 +573,7 @@ theorem vanillaShor_outcomes_via_chain_at_blockCtx (Fs dim m bits N aa ainv rec 
 
 end FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 
-/-! ## §5  AXIOM GATE -/
+/-! ## §5  Axiom gate -/
 
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.stage_lower_lit
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.swapcell_lower_lit

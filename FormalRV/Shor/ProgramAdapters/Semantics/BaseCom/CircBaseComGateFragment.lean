@@ -64,7 +64,7 @@ open FormalRV.Arithmetic (Gate.toUCom)
 
 set_option autoImplicit false
 
-/-! ## §0. THREE REUSE FINDINGS, ASSESSED FROM SOURCE
+/-! ## §0. Three reuse findings, assessed from source
 
 An audit raised three claims that this module duplicates existing work.  I read each target rather than
 accepting or dismissing it; the verdicts differ, and the reasons are recorded so the next reader does not
@@ -101,7 +101,7 @@ What (c) *is* good for, and worth a pointer: if someone later wants this collaps
 of compilers out of `Circ`, `CompilerRules.sound` is the reusable route.  That is an argument for the
 grammar, not against these three inductions. -/
 
-/-! ## §1. THE FRAGMENT -/
+/-! ## §1. The fragment -/
 
 /-- The straight-line reversible fragment: the four `Gate` leaves plus the two structural
 constructors whose `toBaseCom` and `toGate?` arms agree without an auxiliary lemma.
@@ -119,7 +119,7 @@ def straightLine : Circ → Bool
   | .forRangeDown _ _ b => straightLine b
   | _              => false
 
-/-! ## §2. THE ONE MISSING LEAF IDENTITY
+/-! ## §2. The one missing leaf identity
 
 `Com.cskip` and `Com.embedU (BaseUCom.ID 0)` are different TERMS that denote the same channel.  The
 repo has `c_equiv_useq_embedU_ID_l`/`_r` (`Core/DensitySem.lean:148`, `:158`) for `ID` inside a
@@ -154,7 +154,7 @@ theorem toGate_seq_split (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (g : Gate)
   | some _, none => rw [hga, hgb] at h'; exact absurd h' (by simp)
   | none, _ => rw [hga] at h'; exact absurd h' (by simp)
 
-/-! ## §2b'. THE TWO GENERIC FOLD LEMMAS
+/-! ## §2b'. The two generic fold lemmas
 
 `toBaseCom`'s loop arm (`GateLangLower.lean:126-132`) and `toGate?`'s (`GateLang.lean:1009-1015`) are
 the SAME accumulate fold over the SAME range, seeded at `some Com.cskip` and `some Gate.I`.  So the loop
@@ -302,7 +302,7 @@ theorem foldr_collapse_free (dim off : Nat) (cellC : Nat → BaseCom dim) (cellG
       exact (BaseCom.c_useq_congr _ _ _ _ (hcell k) (ih _ _ h0)).trans
         (BaseCom.c_equiv_useq_embedU_embedU _ _)
 
-/-! ## §2b''. THE FRAGMENT ALWAYS TRANSLATES
+/-! ## §2b''. The fragment always translates
 
 Needed by the loop case below: the per-`k` cells must be known `some`, and at a loop that cannot be read
 off the whole fold's hypothesis without inverting the fold.  Getting it UPWARD from the fragment instead
@@ -380,7 +380,7 @@ theorem straightLine_translates (aenv : ArrEnv) :
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
-/-! ## §2c. THE FRAGMENT LOWERS
+/-! ## §2c. The fragment lowers
 
 Needed by §3's `seq` case — `toBaseCom_seq` wants the halves' terms, not just their equivalences — and
 independently useful: it is the totality fact for the fragment, and it is the hypothesis
@@ -459,7 +459,7 @@ theorem straightLine_lowers (dim : Nat) (aenv : ArrEnv) :
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
-/-! ## §3. THE COLLAPSE
+/-! ## §3. The collapse
 
 For a straight-line reversible `Circ`, the density image of `toBaseCom` is channel-equal to the
 density image of the `Gate` the same term translates to — shifted by the same `off`.
@@ -655,7 +655,7 @@ theorem straightLine_collapses (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : C
   obtain ⟨g, hg⟩ := straightLine_translates aenv c hfrag env
   exact ⟨g, hg, toBaseCom_c_equiv_embedU_toGate dim hd aenv c hfrag env off g hg⟩
 
-/-! ## §4. NON-VACUITY, AND THE HONEST LIMIT
+/-! ## §4. Non-vacuity, and the honest limit
 
 A collapse lemma for a fragment nobody's program lies in proves nothing.  §4 says both halves of that:
 the fragment is inhabited and the theorem fires on an instance.

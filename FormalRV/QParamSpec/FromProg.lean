@@ -117,7 +117,7 @@ instance : ToExpr SProp where
   toExpr := spropToExpr
   toTypeExpr := mkConst ``SProp
 
-/-! ## §2. THE COMMANDS -/
+/-! ## §2. The commands -/
 
 open Lean.Elab.Command in
 /-- `prog_def name from "FormalRV/Examples/DJ/DJLegacy.prog"` — declare `name : Circ` AS THE PARSE of that file.

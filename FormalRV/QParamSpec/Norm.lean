@@ -34,7 +34,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParam (elabAt comUnitary c_eval_of_comUnitary)
 open Matrix
 
-/-! ## §2. THE RECORD -/
+/-! ## §2. The record -/
 
 /-- **ONE GADGET, ONE SPEC, FIVE CATEGORIES, EVERY LINE A FIELD.**
 
@@ -219,7 +219,7 @@ theorem probeSpec_guards_are_real {dim : Nat} :
       ∧ loopsRun [] [] (Circ.forRange "i" (.lit 0) (.lit 1) (Circ.X (.lit 0))) = true :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §5. THE THREE RESIDUALS THE LANES INHERIT — stated, not implied
+/-! ## §5. The three residuals the lanes inherit — stated, not implied
 
 **(a) `S` FOR A MEASURED PROGRAM HAS NO HELPER YET.**  `§1 DJ`, `§3 MeasAdder` and `§5 Shor` all
 measure, so their `S` is a probability statement over `c_eval` on a density operator, not a ket

@@ -150,7 +150,7 @@ theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : Lis
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
 
-/-! ## §5b RUNG 3 — `PauliLoop`, **A PARAMETRIC LOOP**
+/-! ## §5b Rung 3 — `PauliLoop`, a parametric loop
 
 THE FIRST ROW THAT IS NOT A FIXED CIRCUIT: one theorem for every `n` at once, at a SYMBOLIC trip
 count.  It goes through `BasisRail` §9d's driver, so the binder/band/matrix plumbing is absorbed
@@ -176,7 +176,7 @@ theorem seq_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   rw [seq_requires]
   simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
 
-/-! ## §7 **A DEFECT IN `PauliLoop` / `PauliCond` AS I WROTE THEM — RECORDED, NOT FIXED**
+/-! ## §7 A defect in `PauliLoop` / `PauliCond` as I wrote them — recorded, not fixed
 
 Their `ensures` cites `xorN`, a **RECURSIVE `define`**.  `SExpr.evalF`'s `.app` arm is the only
 fuel-consuming one and a recursive define burns a unit per step, so `xorN(n, …)` needs `fuel > n`:
@@ -196,7 +196,7 @@ session left in the tree.  Changing the source without re-emitting would leave t
 against it — the precise hazard `EmitQppmExamples.lean`'s own docstring names.  So the two `.prog`
 files are left alone and the defect is written down here instead. -/
 
-/-! ## §8 RUNG 4 — `PauliCond`, THE COMPILE-TIME CONDITIONAL
+/-! ## §8 Rung 4 — `PauliCond`, the compile-time conditional
 
 §7's RECORDED DEFECT IS STALE FOR THIS RUNG, AND THE `rfl` PINS BELOW ARE THE EVIDENCE.  §7 says
 `PauliLoop`/`PauliCond`'s `ensures` cite `xorN` — a recursive `define`, hence fuel-bounded —

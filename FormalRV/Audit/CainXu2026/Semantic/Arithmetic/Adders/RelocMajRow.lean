@@ -147,6 +147,4 @@ theorem testBit_bitN_zero (y : Nat) : Nat.testBit (bitN y 0) 0 = Nat.testBit y 0
   unfold bitN
   cases h : Nat.testBit y 0 <;> simp
 
-/-! ## §4 The row on the lowered fold, then bound to the parsed call -/
-
 end FormalRV.Audit.CainXu2026.RelocMajRow

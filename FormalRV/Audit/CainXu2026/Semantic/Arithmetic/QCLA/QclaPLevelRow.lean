@@ -252,8 +252,4 @@ theorem level_action (n qb st qx s pv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     refine ⟨h1, fun w hw => ?_⟩
     rw [h2 w hw, pTreeWordN, testBit_bitWord _ n w hw]
 
-/-! ## §5 The row: `Block` on the lowered level gate, then bound to the parsed call -/
-
-/-! ## §6 The converse: a caller that knows the layout discharges the parsed `requires` -/
-
 end FormalRV.Audit.CainXu2026.QclaPLevelRow

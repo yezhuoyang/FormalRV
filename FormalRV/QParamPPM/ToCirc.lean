@@ -60,7 +60,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent (GateS)
 open FormalRV.PPM.Prog (PKind)
 
-/-! ## §1. THE WIRE AND RECORD MAPS.
+/-! ## §1. The wire and record maps.
 
 **`anc` MUST NOT MOVE UNDER A PLACEMENT, AND `Circ.embed` CANNOT EXPRESS THAT.**  `PReg.offset`
 discards the offset for `anc` — a resource site is not one of the program's own qubits, and an
@@ -88,7 +88,7 @@ def recOf (mBase : GExpr) (s : CSite) : GExpr :=
   | .c => s.idx
   | .m => .add mBase s.idx
 
-/-! ## §2. THE GATES `Circ` DOES NOT HAVE.
+/-! ## §2. The gates `Circ` does not have.
 
 `Circ`'s only phase gate is `Rz q k`, and `Circ.toBaseCom` reads it as `BaseUCom.Rz (-(π/2^k))` —
 **the angle is always NEGATIVE**.  So `Z`, `S` and `T` all have to be built, and each is only equal
@@ -128,7 +128,7 @@ def pauliGate (w : GExpr) : PKind → Circ
   | .z => zGate w
   | .y => .seq (zGate w) (.X w)
 
-/-! ## §3. THE LEAF INTERPRETATIONS. -/
+/-! ## §3. The leaf interpretations. -/
 
 /-- `frameP P` — **the frame IS applied.**  Deferring a Pauli frame instead of applying it is an
 implementation choice that does not change the channel, so the honest interpretation is the Pauli
@@ -253,7 +253,7 @@ def prepAutoCirc (ancBase a : GExpr) : Circ :=
   .seq (.seq (.H s0) (.seq (.H s1) (.seq (.CCX s0 s1 s2) (.H s2))))
     (.seq (autoPairCirc s3 s4 s1 s2) (.seq (autoPairCirc s5 s6 s0 s2) (autoPairCirc s7 s8 s0 s1)))
 
-/-! ## §4. THE ARROW. -/
+/-! ## §4. The arrow. -/
 
 /-- **`QParamPPMAST → Circ`, at an accumulated placement offset.**
 
@@ -315,7 +315,7 @@ def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option
 def toCirc (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Option Circ :=
   toCircAt ancBase mBase measAnc (.lit 0) p
 
-/-! ## §4b. INLINING, BECAUSE `.call` IS WHERE THE COVERAGE ACTUALLY STOPS.
+/-! ## §4b. Inlining, because `.call` is where the coverage actually stops.
 
 Measured before this existed (`scripts/lean_checks/CheckPPMToCircCoverage.lean`): **93 of 227 corpus units
 translated**, and the refusal census said `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`,
@@ -381,7 +381,7 @@ noncomputable def toBaseComVia (aenv : ArrEnv) (dim : Nat) (ancBase mBase measAn
     (env : VarEnv) (p : QParamPPMAST) : Option (FormalRV.Framework.BaseCom dim) :=
   (toCirc ancBase mBase measAnc p).bind (fun c => c.toBaseCom aenv dim env 0)
 
-/-! ## §5. THE PRECONDITIONS, STATED.
+/-! ## §5. The preconditions, stated.
 
 Neither can be enforced by a translation — both are conditions on the INPUT STATE — so they are
 written down as predicates a consumer must discharge, in the same spirit as `Circ.toBaseCom`'s
@@ -394,7 +394,7 @@ def MeasAncZero (measAnc : Nat) (f : Nat → Bool) : Prop := f measAnc = false
 /-- **A PREPARED RESOURCE WIRE STARTS IN `|0>`.**  `H ; T` is `|T>` only from `|0>`. -/
 def PrepFromZero (w : Nat) (f : Nat → Bool) : Prop := f w = false
 
-/-! ## §5b. **THE SLOT-FRESHNESS PRECONDITION — AND `toCirc` ALONE DOES NOT MEET IT.**
+/-! ## §5b. The slot-freshness precondition — and `toCirc` alone does not meet it.
 
 **THE DEFECT, IN ONE LINE.**  `recOf` sends `m[k]` to the FIXED wire `mBase + k`.
 `Circ.toBaseCom` implements a record write as an `X` on that wire — an XOR into a slot presumed to
@@ -474,7 +474,7 @@ def toCircInlinedChecked (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measA
     (p : QParamPPMAST) : Option Circ :=
   toCircChecked ancBase mBase measAnc (inlineCalls genv fuel p)
 
-/-! ## §5c. **THE FRESHENING — `alloc`'s DISCIPLINE, MADE SYMBOLIC.**
+/-! ## §5c. The freshening — `alloc`'s discipline, made symbolic.
 
 §5b said `alloc` freshens and this arrow does not.  This section closes that.
 

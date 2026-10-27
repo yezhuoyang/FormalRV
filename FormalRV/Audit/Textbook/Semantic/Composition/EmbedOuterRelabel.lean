@@ -49,7 +49,7 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1  THE STRAIGHT-LINE TRANSPORT, ∀-OFFSET, AT PAIR STRENGTH -/
+/-! ## §1  The straight-line transport, ∀-offset, at pair strength -/
 
 /-- **THE OFF-DIAGONAL TWIN OF `straightLine_c_eval_pureOf`.**  Same five hypotheses, same
 ∀-offset, conclusion is `OuterRelabel` instead of a `pureOf → pureOf` equation.
@@ -88,7 +88,7 @@ theorem straightLine_c_eval_outerRelabel_zero (dim : Nat) (hd : 0 < dim) (aenv :
   rw [gateShift_zero] at h
   exact h
 
-/-! ## §2  …AND THROUGH AN `.embed` — the (G2-2) shape -/
+/-! ## §2  …and through an `.embed` — the (G2-2) shape -/
 
 /-- **THE OFF-DIAGONAL TWIN OF `embed_c_eval_pureOf`.**  ∀-offset.  Proof verbatim: rewrite by the
 `embed` arm of the lowering (`embed_toBaseCom`, a `rfl`) and re-apply §1 at the shifted offset. -/
@@ -184,7 +184,7 @@ theorem embed_seq_outerRelabel (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv)
     (embed_c_eval_outerRelabel dim hd aenv o₁ b₁ hf₁ env off g₁ hg₁ hwt₁ C₁ hC₁)
     (embed_c_eval_outerRelabel dim hd aenv o₂ b₂ hf₂ env off g₂ hg₂ hwt₂ C₂ hC₂)
 
-/-! ## §5  NON-VACUITY
+/-! ## §5  Non-vacuity
 
 Two obligations.  (a) the hypothesis bundle of §2 is jointly satisfiable at a CONCRETE embed, and
 (b) the conclusion really is off-diagonal — i.e. it says something at `f ≠ f'` and the two output
@@ -245,7 +245,7 @@ theorem embed_still_refuses_H :
     straightLine (Circ.H (GExpr.lit 0)) = false
     ∧ straightLine (Circ.embed (GExpr.lit 4) (Circ.X (GExpr.lit 0))) = false := ⟨rfl, rfl⟩
 
-/-! ## §6  THE UPGRADE IS NOT FREE — `OuterRelabel` IS STRICTLY STRONGER THAN THE `pureOf` FORM
+/-! ## §6  The upgrade is not free — `OuterRelabel` is strictly stronger than the `pureOf` form
 
 A control for the standing rule.  Had `OuterRelabel dim C g` followed from
 `∀ f, c_eval C (pureOf dim f) = pureOf dim (g f)`, §1–§2 would be restating what they replace.
@@ -322,7 +322,7 @@ theorem outerRelabel_strictly_stronger_than_pureOf :
       (∀ f, c_eval C (pureOf dim f) = pureOf dim (id f)) ∧ ¬ OuterRelabel dim C id :=
   ⟨4, dephase 4 0, dephase_pureOf 4 0 (by omega), dephase_not_outerRelabel 4 0 (by omega)⟩
 
-/-! # §Z **REACH — WHAT THIS FILE DOES *NOT* COVER, PROVED**
+/-! # §Z Reach — what this file does *not* cover, proved
 
 An adversarial re-check produced these.  They are kept because a transport lemma whose hypothesis
 cannot be discharged at the circuit it exists for is the vacuity class this tree keeps paying for,

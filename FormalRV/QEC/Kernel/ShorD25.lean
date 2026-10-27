@@ -100,7 +100,7 @@ theorem shorKProg_is_printable : shorKProg.nodes ≤ 128 * vanillaShor.nodes :=
 /-- ...and the source is 12 nodes, so the compiled program is a few hundred at every modulus size. -/
 theorem vanillaShor_source_size : vanillaShor.nodes = 10 := by decide
 
-/-! ## §3. THE SYSCALL DISCIPLINE HOLDS — at every parameter.
+/-! ## §3. The syscall discipline holds — at every parameter.
 
 `Syscall.syscallOK` is bound-blind, so this single `decide` covers every modulus size. -/
 
@@ -109,7 +109,7 @@ check, so by `Syscall.no_leak` no execution of it leaks a grant or leaves a seam
 values of `R`, `A`, `T`. -/
 theorem shor_syscalls_are_disciplined : Syscall.syscallOK shorKProg = true := by decide
 
-/-! ## §4. THE SEAM COUNT, IN CLOSED FORM.
+/-! ## §4. The seam count, in closed form.
 
 The modexp nest is uniform at every level, so the shortcut applies.  The IQFT is TRIANGULAR and is
 summed exactly — the case `Parametric.progMerges` gets wrong. -/
@@ -208,7 +208,7 @@ theorem shor_merges (R A T : Nat) :
   have := iqft_merges R A T
   omega
 
-/-! ## §4b. CYCLES ARE `d ×` SEAMS, FOR EVERY COMPILED PROGRAM.
+/-! ## §4b. Cycles are `d ×` seams, for every compiled program.
 
 A general law, not a Shor fact: every surgery block the compiler emits contains exactly one
 `extract d`, so the runtime column is the seam column scaled by the distance. -/
@@ -244,7 +244,7 @@ theorem compiled_cycles_eq_d_merges (L : Layout) (D : Nat) : ∀ (p : QecProgS)
       rw [hb, sumOver_mul_right]
       rfl
 
-/-! ## §5. THE AUDIT AT `d = 25`, `n = 1024` (RSA-1024).
+/-! ## §5. The audit at `d = 25`, `n = 1024` (RSA-1024).
 
 `n = 1024`, so `R = 2048`, `A = 1024`, `T = 2047`.  Every figure below is discharged from the closed
 forms above — no loop is entered, and the cycle figure exceeds `10^11`. -/
@@ -277,7 +277,7 @@ theorem shor_merges_rsa_value :
 a defeq unfolding of the compiled program that exhausts the elaborator, so it is DELETED rather than
 left red.  A reader gets the number from the two gated theorems, not from an unchecked claim. -/
 
-/-! ## §5b. THE COLUMNS THAT WERE ZERO BEFORE.
+/-! ## §5b. The columns that were zero before.
 
 Magic states, factory tiles, decoder calls and the concrete extraction circuit — all now charged,
 because `compileStmt` draws every `|T⟩` by syscall, decodes every measurement, and synthesises a
@@ -332,7 +332,7 @@ theorem toffoli_syscall_latency :
     Resource.progSyscallLatency Resource.demoSyscalls (fun _ => 0)
       (compileK flatLayout (.lit 25) toffoli) = 376 := by decide
 
-/-! ## §5c. EVERY COLUMN, FOR THE WHOLE PARAMETRIC PROGRAM.
+/-! ## §5c. Every column, for the whole parametric program.
 
 The six resource walks — seams, magic, syscalls, cycles, checks, latency — have the SAME shape:
 additive over `seq`, `trips × body` on a uniform loop.  Rather than repeat one induction six times,
@@ -501,7 +501,7 @@ theorem shor_cycles (R A T : Nat) :
       = 2 * (R * (A * (T * 200))) + 50 * R * R :=
   shor_column colCycles 200 50 (fun _ => rfl) (fun _ => rfl) R A T
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean shorKProg_is_printable
 #verify_clean vanillaShor_source_size

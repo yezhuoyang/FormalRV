@@ -38,7 +38,7 @@ open FormalRV.Framework
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 
-/-! ## §1 TWO SMALL FRAMES -/
+/-! ## §1 Two small frames -/
 
 /-- a function that agrees with `f` off `c` IS `f` updated at `c`.  The shape every
     `preserves_outside` lemma turns into. -/
@@ -77,7 +77,7 @@ theorem cascade_post_update_carry (n k : Nat) (v : Bool) (f : Nat → Bool) :
         · rw [update_neq _ _ _ _ hq', update_neq _ _ _ _ hq, update_neq _ _ _ _ hq,
               update_neq _ _ _ _ hq']
 
-/-! ## §2 THE CANCELLATION, ON POST-STATES
+/-! ## §2 The cancellation, on post-states
 
 The carry-free composition and the carry-computing one agree at every non-carry position.  This is
 the statement `Gidney2025.prog` validates numerically. -/
@@ -129,7 +129,7 @@ theorem noCarry_post_eq_full_post (n : Nat) (f : Nat → Bool) (q : Nat)
   exact (propagation_reverse_clear_carry_insensitive (n + 1) (n + 1) _ X q (le_refl _)
     (hq (n + 1))).symm
 
-/-! ## §3 AND ON THE MEASURED CIRCUITS
+/-! ## §3 And on the measured circuits
 
 `gidneyMeasPropReverse_rt` / `gidneyMeasFullReverse_rt` already say each measured reverse agrees
 with its unitary counterpart off the carry band, so §2 transfers with two rewrites. -/
@@ -147,7 +147,7 @@ theorem measNoCarry_eq_measFull (n : Nat) (f : Nat → Bool) (q : Nat)
   rw [gidneyMeasPropReverse_rt (n + 1) _ q hq, gidneyMeasFullReverse_rt n _ q hq]
   exact noCarry_post_eq_full_post n f q hq
 
-/-! ## §V ANTI-VACUITY
+/-! ## §V Anti-vacuity
 
 `hq` is LOAD-BEARING: the two adders do NOT agree on the carry band.  The carry-computing form
 releases a top carry the carry-free form never computes, which is why they own `n` and `n-1` record

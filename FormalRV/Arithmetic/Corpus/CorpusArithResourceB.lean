@@ -40,7 +40,7 @@ open FormalRV.QParam
 
 set_option maxHeartbeats 2000000
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env gbG from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
 qparmspec_defs gbGD from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
@@ -184,7 +184,7 @@ theorem glastrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k
   exact hk (by exact_mod_cast h2)
 
 
-/-! ## §4 THE CELLS OF THE TWO CASCADE LOOPS, PRICED
+/-! ## §4 The cells of the two cascade loops, priced
 
 Each is the `.prog`'s own `if i ≠ 0` body, and each is `rfl` because `elabAt` decides the guard
 at ELABORATION time — cell `0` is the `First` variant, cell `k+1` the `Interior` one. -/
@@ -220,7 +220,7 @@ theorem gbRevPCell_succ (F k : Nat) (env : List (String × Nat)) :
       = some { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := rfl
 
 
-/-! ## §5 `gidForwardProp` — the ASCENDING cascade whose HEAD CELL DIFFERS
+/-! ## §5 `gidForwardProp` — the ascending cascade whose head cell differs
 
 ONE rule: `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
 `Cost` carrier.  Nothing is inducted here. -/
@@ -363,7 +363,7 @@ theorem gff_refutes_four_at_two (F : Nat) (c : Ctx)
   gff_refutes_a_wrong_clifford F c 0 hn { cliff := 4 } (by decide)
 
 
-/-! ## §7 `gidPropRevPatched` — THE DESCENDING CASCADE
+/-! ## §7 `gidPropRevPatched` — the descending cascade
 
 **A DESCENDING LOOP HAS NO SEED-INDEPENDENT PEEL**, so its special cell (`j = 0`, the
 `FirstRevPatched` variant) cannot be reached from the `downFrom` side at all: `downFrom` peels the
@@ -537,7 +537,7 @@ theorem gffrp_refutes_six_at_two (F : Nat) (c : Ctx)
   gffrp_refutes_a_wrong_clifford F c 0 hn { cliff := 6 } (by decide)
 
 
-/-! ## §9 `gidAdder` — THE WHOLE ADDER'S COST COLUMN
+/-! ## §9 `gidAdder` — the whole adder's cost column
 
 Three statements, so TWO `cost_seq`s over §6, §8 and the final CX cascade.  The `.prog`'s own
 comment claims `full + cascade + fullRevPatched` sums to `toffoli 2n`, `clifford 8n-6`, checked by
@@ -628,7 +628,7 @@ theorem gadder_refutes_twelve_at_two (F : Nat) (c : Ctx)
   gadder_refutes_a_wrong_clifford F c 0 hn { cliff := 12 } (by decide)
 
 
-/-! ## §10 THE MEASUREMENTS, AT HELD-OUT WIDTHS
+/-! ## §10 The measurements, at held-out widths
 
 Every closed form above was FITTED from the parametric proof, not from a table — but a fit that
 is never checked against the machine is a guess.  These are the priced parse at four concrete `n`,

@@ -45,7 +45,7 @@ open FormalRV.Framework.LDPC
 open FormalRV.QEC.Semantics.Symp
 open FormalRV.QEC.Semantics.Symp.SympGadget
 
-/-! ## §1. THE DATA CODES, SYMPLECTIC. -/
+/-! ## §1. The data codes, symplectic. -/
 
 /-- `lp15`'s stabilizers over `m` qubits (`m ≥ 15`), X-checks then Z-checks. -/
 def lpS (m : Nat) : BoolMat :=
@@ -185,7 +185,7 @@ set_option maxHeartbeats 2000000 in
 theorem lpCross2_ledger : (4 : Nat) + lpCross2.targets.length = 6 :=
   lpCross2.k_ledger_verified 6 4 (by decide) (by decide) lpCross2_verifies
 
-/-! ## §6. NEGATIVE CONTROLS, ON THE REAL CODE. -/
+/-! ## §6. Negative controls, on the real code. -/
 
 /-- **A DUPLICATED TARGET ON `lp15` IS REJECTED** — `dim⟨L⟩ = 1` at `|L| = 2`. -/
 theorem lp_duplicate_rejected :
@@ -209,7 +209,7 @@ This is the clause the retired zero-padding tests got backwards. -/
 theorem lp_dropped_check_rejected :
     ({ lpX0 with mergedS := lpX0.mergedS.eraseIdx 10 } : SympGadget).verify = false := by decide
 
-/-! ## §7. WHAT THE SUITE ESTABLISHES. -/
+/-! ## §7. What the suite establishes. -/
 
 /-- **EVERY GADGET CLASS CAIN–XU NAMES HAS A VERIFIED `lp15` INSTANCE.**  Low-rate X, high-rate
 same-block `t = 2`, Z-type, the mixed `Z̄ᵢP̄` instruction shape, and cross-block `t = 2`. -/
@@ -237,7 +237,7 @@ theorem suite_stays_qldpc :
     ∧ lpMixed.qldpcOK = true := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §7b. qLDPC IS A PROPERTY OF THE PRESENTATION, NOT OF THE GROUP.
+/-! ## §7b. QLDPC is a property of the presentation, not of the group.
 
 Cain–Xu's criterion (ii) is that the merged code stays qLDPC — bounded check weight.  That is a
 statement about the check matrix an implementation actually MEASURES, not about the stabilizer group
@@ -291,7 +291,7 @@ theorem qldpc_separates_presentations :
     ∧ lpX0Heavy.targets = lpX0.targets := by
   refine ⟨lpX0_verifies, by decide, by decide, rfl⟩
 
-/-! ## §8. THE GATE. -/
+/-! ## §8. The gate. -/
 
 #verify_clean lpX0_verifies
 #verify_clean lpX0_ledger

@@ -25,7 +25,7 @@ position below `q_start` and at the top carry, and the multiplier register decod
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 77 — Task 4: Modular inverse arithmetic. -/
+/-! ## Task 4: Modular inverse arithmetic. -/
 
 /-- **Modular inverse clear arithmetic.**
 
@@ -91,7 +91,7 @@ theorem modmult_inverse_clear_arith
     rw [h_RpX_eq] at h_eq_split
     omega
 
-/-! ## Tick 77 — Task 5: In-place target theorem. -/
+/-! ## Task 5: In-place target theorem. -/
 
 /-- **In-place modular multiplier candidate target theorem.**
 

@@ -116,7 +116,7 @@ walk would make the companion agree with the thing it exists to audit. -/
 def specKeysPresent (ss : List (String × Nat)) : List String :=
   specKeyNames.filter (fun k => (declared ss k).isSome)
 
-/-! ## §5b′. **BOUNDS — `k_min` / `k_max` BESIDE EVERY EXACT KEY.**
+/-! ## §5b′. Bounds — `k_min` / `k_max` beside every exact key.
 
 **THE NINE `spec` KEYS ARE EQUALITIES, AND AN EQUALITY IS A MEASUREMENT OF ONE SCHEDULE.**
 `specSpecOK` compares `dv == kv.2`, so `runtime_ns: 6000` says *this listing, scheduled exactly as
@@ -329,7 +329,7 @@ def machineFits (P : SysParams) (env : String → Nat) (p : SysProg) (ms : List 
 def machineKeysPresent (ms : List (String × Nat)) : List String :=
   machineKeyNames.filter (fun k => (declared ms k).isSome)
 
-/-! ### THE SUPPLY SIDE IS A `Machine`, NOT A SET OF NUMBERS IN A TEXT FILE.
+/-! ### The supply side is a `Machine`, not a set of numbers in a text file.
 
 **THIS IS THE CONSOLIDATION.**  `System/Machine.lean` has declared `maxPatches`,
 `decoderService`, `factoryCount`, `syndromeBandwidth` and `routingBandwidth` all along — and nothing
@@ -357,7 +357,7 @@ def paramsOfMachine (M : FormalRV.System.Machine.Machine) : SysParams :=
     magicLatencyNs := M.factoryPeriodCycles * M.cycleTimeNs,
     frameUpdateNs := M.gate1qNs }
 
-/-! ### **THREE SUPPLY KEYS WERE REMOVED BY THE OWNER, 2026-09-04, AND THE REASON IS IN
+/-! ### Three supply keys were removed by the owner, 2026-09-04, and the reason is in
 `Machine.lean` ITSELF.**
 
 `decoderService`, `syndromeBandwidth` and `routingBandwidth` each carry the same annotation on their

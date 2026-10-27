@@ -130,14 +130,14 @@ where
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
-/-! ## §5c. THE BOUND-KEY CONTROLS.
+/-! ## §5c. The bound-key controls.
 
 THEY LIVE HERE, NOT BESIDE §5b′, FOR ONE REASON: `litEnv` — the parameter point every control is
 evaluated at — is defined in §6 below the definitions it is used with, and a control evaluated at a
 DIFFERENT env would be a control on a different program.  A second zero-env defined next to the
 checker would be exactly the two-defaults-for-one-parameter shape `dOf` was built to end. -/
 
-/-! ### THE NEGATIVE CONTROLS — ONE PER DIRECTION, AND ONE FOR THE FLOOR ITSELF.
+/-! ### The negative controls — one per direction, and one for the floor itself.
 
 **A BOUND CHECKER THAT ACCEPTS EVERYTHING IS THE FAILURE MODE HERE**, and only a control that FAILS
 proves it does not.  Three shapes are pinned below and each `== false` is the whole evidence for one
@@ -190,7 +190,7 @@ private def ctlQubits : SysProg :=
 #guard (specOf ctlP litEnv ctlQubits).peakQubits == 3
 #guard (match magicSupplyFloorOf ctlProg ctlMachine with | .ok n => n | .error _ => 0) == 4000
 
-/-! ### CONTROL (4) — THE VANISHED WALK.  Found on `Grover.sysprog`:
+/-! ### Control (4) — the vanished walk.  Found on `Grover.sysprog`:
 makespan **0** with **31560** resolved ops and no `witness`, because `windows` skips a `forRange`
 whose trip count grounds to `0`.  Every `k_max` is then trivially true — a bound satisfied by a
 schedule that does not exist.
@@ -234,21 +234,21 @@ the control above would prove nothing. -/
 #guard specBoundsOK ctlP litEnv ctlProg ctlMachine [("runtime_ns_min", 1)] == true
 #guard specBoundsOK ctlP litEnv ctlQubits ctlMachine [("peak_qubits_max", 3)] == true
 
-/-! ### NEGATIVE (1) — A `k_max` THAT IS TOO SMALL MUST FAIL. -/
+/-! ### Negative (1) — a `k_max` that is too small must fail. -/
 #guard specBoundsOK ctlP litEnv ctlProg ctlMachine [("runtime_ns_max", 5999)] == false
 #guard specBoundsOK ctlP litEnv ctlQubits ctlMachine [("peak_qubits_max", 2)] == false
 
-/-! ### NEGATIVE (2) — A `k_min` THAT IS TOO LARGE MUST FAIL. -/
+/-! ### Negative (2) — a `k_min` that is too large must fail. -/
 #guard specBoundsOK ctlP litEnv ctlProg ctlMachine [("runtime_ns_min", 4001)] == false
 
-/-! ### NEGATIVE (3) — THE ONE THAT SEPARATES A FLOOR FROM A MEASUREMENT.
+/-! ### Negative (3) — the one that separates a floor from a measurement.
 
 `5000 ≤ 6000`, so a checker comparing `runtime_ns_min` against THIS LISTING'S OWN MAKESPAN passes
 it.  The floor is 4000 and the answer is `false`. -/
 #guard decide (5000 ≤ (specOf ctlP litEnv ctlProg).runtimeNs)
 #guard specBoundsOK ctlP litEnv ctlProg ctlMachine [("runtime_ns_min", 5000)] == false
 
-/-! ### REFUSAL — A BOUND WITH NO FLOOR NEVER PASSES VACUOUSLY.
+/-! ### Refusal — a bound with no floor never passes vacuously.
 
 NO `machine` BLOCK, `factories: 0`, and a MISSING LATENCY are three separate refusals, and a
 column with no schedule-invariant floor is a fourth.  Each is `false`, never `true`. -/
@@ -269,7 +269,7 @@ conjunction of exactly what it was, plus `true`. -/
 #guard specBoundFailures ctlP litEnv ctlProg ctlMachine [("runtime_ns", 6000)] == []
 #guard specBoundFailures ctlP litEnv ctlProg [] [] == []
 
-/-! ### THE COMPANION DISTINGUISHES "NO BOUNDS" FROM "BOUNDS HELD". -/
+/-! ### The companion distinguishes "no bounds" from "bounds held". -/
 #guard specBoundKeysPresent [] == []
 #guard specBoundKeysPresent [("runtime_ns", 6000)] == []
 #guard specBoundKeysPresent [("runtime_ns_min", 4000), ("peak_qubits_max", 3)]

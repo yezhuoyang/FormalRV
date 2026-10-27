@@ -30,7 +30,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ## §18 **THE RUNWAY ADDERS — `qclaRunwayAdd` AND `qclaRunwayAddC`, THE SUBSTITUTION
+/-! ## §18 The runway adders — `qclaRunwayAdd` and `qclaRunwayAddC`, the substitution
 ITSELF**
 
 `qclaRunwayAddC` IS THE ONE `GadgetDef` App. F REPLACES.  GE2021's `gRunwayAdd` is a `for` over
@@ -55,7 +55,7 @@ which unfolds through `ceilDiv` to `SExpr.fdiv` in ℂ.  `QParamEval.evalF_fdiv_
 and ℕ truncates, so the ℕ subtraction has to be exact.  Both gadgets' own `requires` assert
 `0 < bits ∧ 0 < gSep`, strictly stronger, so this is the precondition CARRIED — not a new one. -/
 
-/-! ### §18a THE `*_defines` PINS — `rfl` AGAINST `cxGadgets`
+/-! ### §18a The `*_defines` pins — `rfl` against `cxGadgets`
 (`scripts/probes/ProbeCxRunway.lean`; `qclaRunwayAddC`'s addend argument repeats the whole `ceilDiv`
 sub-tree inline, because the runway's addend block starts at `pieceCount·pieceLen`.) -/
 
@@ -98,7 +98,7 @@ theorem qclaRunwayAddC_defines :
               (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §18b THE COST WITNESS
+/-! ### §18b The cost witness
 
 SPELLED `pc * (7 * ipToffN pl lg)` AND NOT `7 * (pc * ipToffN pl lg)` ON PURPOSE: it is literally
 what `cost_call_forRange_const` returns (`nv * c.t`), so §18c's last step is structural.  Written
@@ -203,7 +203,7 @@ theorem qclaRunwayAddC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, runwayQCost, ipCost, Cost.mk.injEq]
   and_intros <;> trivial
 
-/-! ### §18d THE SPEC HALF — `pieceCount` THROUGH `ceilDiv` THROUGH `SExpr.fdiv` -/
+/-! ### §18d The spec half — `pieceCount` through `ceilDiv` through `SExpr.fdiv` -/
 
 /-- `QParamEval.evalF_app_any` at a THREE-parameter `define`; §12a/§15f have the one- and
     two-parameter companions.  None of them is a second unfolding rule. -/
@@ -350,7 +350,7 @@ theorem cliffRunwayQ_at_ctx (dim b g p lg : Nat) (hbs : 1 ≤ b + g) (hgt : 2 < 
       (by rw [evalF_var_any]; exact l1) (by rw [evalF_var_any]; exact l2) hbs
   · exact ipCliffD_value_at 62 c1 (.var "plen") p (by rw [evalF_var_any]; exact l3) hgt
 
-/-! ### §18e THE PARSE PINS AND THE SPEC HALF -/
+/-! ### §18e The parse pins and the spec half -/
 
 theorem qclaRunwayAdd_resource_is_the_parse :
     cxRunwayAddReq.resource =
@@ -408,7 +408,7 @@ theorem runway_spec_half {B : SpecBlock} (dim b g p lg : Nat)
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
 
-/-! ### §18f THE COLUMNS, WELDED -/
+/-! ### §18f The columns, welded -/
 
 theorem qclaRunwayAdd_R_count_parsed_holds (dim b g p lg : Nat) (env : VarEnv) (off : Nat)
     (bitsE gSepE pieceLenE lgE qbaseE ancBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -438,7 +438,7 @@ theorem qclaRunwayAddC_R_count_parsed_holds (dim b g p lg : Nat) (env : VarEnv) 
       ((b + g - 1) / g) p lg (by rw [hbE, hgE]) hpE hlgE hgt)
     (runway_spec_half dim b g p lg qclaRunwayAddC_resource_is_the_parse hbs hgt hlo hhi)
 
-/-! ### §18g ANTI-VACUITY AND THE CONTROLS
+/-! ### §18g Anti-vacuity and the controls
 
 `qclaRunwayAdd`'s `requires` is `0 < bits ∧ 0 < gSep ∧ 2 < pieceLen ∧ 2^lg ≤ pieceLen ∧
 pieceLen < 2·2^lg ∧ qbase + regWidth(bits,gSep,pieceLen) ≤ ancBase ∧

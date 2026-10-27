@@ -26,7 +26,7 @@ open FormalRV.Arithmetic (carry_idx)
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
 open FormalRV.Examples.MeasAdder.Spec
 
-/-! ## §1 THE TWO MEASURED CELLS, AT THE CARRY BAND -/
+/-! ## §1 The two measured cells, at the carry band -/
 
 theorem vMInt_carry_self (i : Nat) (g : BasisFn) : vMInt i g (carry_idx i) = false := by
   show relA (3 * i + 2) _ (carry_idx i) = false
@@ -67,7 +67,7 @@ theorem vMFirst_carry_other (j : Nat) (g : BasisFn) (h : j ≠ 0) :
   show update _ 4 _ (3 * j + 2) = _
   rw [update_neq _ _ _ _ (by omega : 3 * j + 2 ≠ 4)]
 
-/-! ## §2 THE FORWARD HALF NEVER TOUCHES THE TOP CARRY
+/-! ## §2 The forward half never touches the top carry
 
 `vFwd J`'s last cell is `vInt J`, which writes carry `J` and cell `J+1`'s read/target — never
 carry `J+1`.  `vCas` writes target wires only. -/
@@ -123,7 +123,7 @@ theorem vCas_carry (W : Nat) : ∀ (j : Nat) (g : BasisFn),
       rw [update_neq _ _ _ _ (by omega : 3 * j + 2 ≠ 3 * M + 1)]
       exact ih j g
 
-/-! ## §3 THE REVERSE SWEEP CLEARS ITS OWN CARRIES
+/-! ## §3 The reverse sweep clears its own carries
 
 After `vRevSeg J m` the carries `J-m+1 … J` are false, and nothing above `J` is touched.  Both
 halves are one induction each. -/
@@ -151,7 +151,7 @@ theorem vRevSeg_carry_above (J : Nat) : ∀ (m : Nat), ∀ (g : BasisFn) (i : Na
       show vMInt (J - M) (vRevSeg J M g) (carry_idx i) = _
       rw [vMInt_carry_other (J - M) i _ (by omega), ih g i hi]
 
-/-! ## §4 THE CHAIN IS CARRY-CLEAN
+/-! ## §4 The chain is carry-clean
 
 `ConstAdders`' data map, at the carry band.  Carries `0 … J` come out false unconditionally; carry
 `J+1` — the one a CARRY-FREE adder never computes — is untouched, so it inherits the input's. -/

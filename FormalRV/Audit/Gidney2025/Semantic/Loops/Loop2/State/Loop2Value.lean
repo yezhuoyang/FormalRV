@@ -249,7 +249,7 @@ theorem gLoop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv 
   exact gL2Fix_value (F + 1) c2 _ _ _ _ clv mdv (l2subNat clv mdv xv nv) nv
     (vcl _) (vmd _) hsub (vn _) hle
 
-/-! ## §5 THE INVERSE CHAIN — `unloop2Step`
+/-! ## §5 The inverse chain — `unloop2Step`
 
 THE SAME DESCENT, AND `gL2Thr_value` IS REUSED VERBATIM: both `u2borrow` and `u2add` call the
 same `l2thr`.  `u2borrow`'s `iteCmp` guard is on the INPUT's bit `n`, exactly as `l2fix`'s is on
@@ -435,7 +435,7 @@ theorem gUnloop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv n
   exact gU2Add_value (F + 1) c2 _ _ _ _ clv mdv (u2borrowNat clv mdv xv nv) nv
     (vcl _) (vmd _) hbor (vn _) hle
 
-/-! ## §V ANTI-VACUITY -/
+/-! ## §V Anti-vacuity -/
 
 section AntiVacuity
 

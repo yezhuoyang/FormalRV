@@ -70,8 +70,4 @@ open HoareFinalCleanupRequires (exponentLength measurementBase residueRecordBase
 
 open ResourceProof (geDefs geTopReq geModExpReq)
 
-/-! ## §1 The modexp output family is the arithmetic reference vector -/
-
-/-! ## §2 The IQFT contract on the modexp output -/
-
 end FormalRV.Audit.GidneyEkera2021.HoareContractChain

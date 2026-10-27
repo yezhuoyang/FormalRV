@@ -40,6 +40,4 @@ theorem circuitSizing_canonical (N : Nat) (hN : 0 < N) :
     CircuitSizing N (canonicalBits N) :=
   CircuitSizing.canonical N hN
 
-/-! ## Verified modular multiplication layer -/
-
 end FormalRV.Shor.VerifiedShor

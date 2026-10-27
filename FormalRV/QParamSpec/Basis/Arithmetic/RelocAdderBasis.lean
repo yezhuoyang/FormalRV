@@ -28,7 +28,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §12 `relocAdder` — THE PRIOR DESIGN ALREADY PROVES ITS ARITHMETIC
+/-! ## §12 `relocAdder` — the prior design already proves its arithmetic
 
 **A CORRECTION TO THIS LANE'S OWN RECORD.**  It was written down that `relocAdder` needed the
 Cuccaro correctness RE-DERIVED, because `FormalRV/Arithmetic/Cuccaro/` proves the INTERLEAVED
@@ -416,7 +416,7 @@ theorem encReloc_setAt (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBa
     exact (encReloc_carry n accBase addBase x y hv).symm
   · simp only [beq_iff_eq, if_neg hw]
 
-/-! ### §12c′ THE LOWERING, OVER AN ARBITRARY GADGET TABLE
+/-! ### §12c′ The lowering, over an arbitrary gadget table
 
 **THE SEVEN HYPOTHESES BELOW ARE EACH `rfl` AT A CONCRETE `genv`, AND THAT IS THE WHOLE POINT.**
 A lowering is a fact about a PARTICULAR gadget table — `elabAt genv … (Circ.call "cuccaroMAJ" …)`

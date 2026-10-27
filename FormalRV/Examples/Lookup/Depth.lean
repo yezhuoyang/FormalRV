@@ -75,7 +75,7 @@ theorem stepSched_ripple_cliff_refront (bound T : Nat) (l s : List Nat) (st : Sc
     exact foldl_modify_mem _ s st.ready q hq (by rw [hsz]; exact hqb)
   · intro h; exact absurd h (by simp)
 
-/-! ## §2 `RippleC` — THE SAME WALK, WITH THE OUTGOING FRONTIER CARRIED
+/-! ## §2 `RippleC` — the same walk, with the outgoing frontier carried
 
 Three places, not two: `RippleC bound p L q` says "starting at frontier `p`, the tagged list `L`
 ripples, and ends at frontier `q`".  `Ripple`'s outgoing frontier was the FUNCTION `lastTagged`,
@@ -151,7 +151,7 @@ theorem depth_and_width_of_rippleC (env : VarEnv) (aenv : ArrEnv) (c : Circ)
   · show (layerWidths env aenv c).foldl max 0 ≤ 1
     rw [h]; exact FormalRV.Core.foldl_max_replicate_one _ 0 (Nat.zero_le 1)
 
-/-! ## §3 THIS IS A WIDENING, NOT A SECOND RAIL
+/-! ## §3 This is a widening, not a second rail
 
 Every existing `Ripple` proof lifts.  Without this, `RippleC` would be exactly the "second rail"
 that `HANDOFF_QPARMSPEC.md` R1 forbids, and the ~15 shipped Grover/MeasAdder depth proofs would have
@@ -174,7 +174,7 @@ theorem RippleC_of_Ripple (bound : Nat) :
       | false =>
           exact RippleC.keep (ih p ((Ripple_false bound p s t).mp hrip))
 
-/-! ### §V THE CONTROL THAT SHOWS THE RUNG IS LOAD-BEARING
+/-! ### §V The control that shows the rung is load-bearing
 
 A widening that changes nothing provable is decoration.  This is the miniature of Lookup's real
 schedule: two Toffolis whose supports are **DISJOINT**, joined only through an interposed Clifford.

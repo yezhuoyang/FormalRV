@@ -43,7 +43,7 @@ open FormalRV.Audit.Gidney2025.Loop2Arith
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! ## §1 THE TWO `.prog` MAPS **ARE** `cB1`/`cB2` AT THIS BLOCK'S CONSTANTS
+/-! ## §1 The two `.prog` maps are `cB1`/`cB2` at this block's constants
 
 `ConstAdders.l2sMap1`/`l2sMap2` are the maps `MxLC_gLoop2Step` is stated with; `cB1_shift` /
 `cB2_shift` say each is the `shiftMap` of its base-zero self. -/
@@ -70,7 +70,7 @@ theorem l2sMap_eq_shift (dlogBase m cl modulus : Nat) :
   rw [shiftMap_comp dlogBase (cB1 m (l2D (m + 2) cl modulus)) (cB2 m (l2P (m + 2) cl modulus)),
     l2sMap1_eq_shift, l2sMap2_eq_shift]
 
-/-! ## §2 THE TWO STATEMENTS, COMPOSED, ARE `loop2Step`
+/-! ## §2 The two statements, composed, are `loop2Step`
 
 `Loop2Arith` did the arithmetic and was NUMERICALLY VALIDATED FIRST (173,712 states, 498
 settings, 0 mismatches, four mutation controls rejecting).  §2 says the two `Nat` functions it
@@ -122,7 +122,7 @@ theorem l2sBoth_state_at_extends (m cl modulus x : Nat)
       = adder_input_F (m + 4) 0 (loop2StepNat cl modulus x (m + 2)) :=
   l2sBoth_state_at m cl modulus x (m + 4) (by omega) hthr
 
-/-! ## §3 THE DATA MAP AT THE OFFSET — §2 transported by `shiftMap` -/
+/-! ## §3 The data map at the offset — §2 transported by `shiftMap` -/
 
 /-- **THE GADGET'S DATA MAP, AT EVERY TARGET WIRE OF THE STRIDED BAND.** -/
 theorem l2Map_target (dlogBase m cl modulus xv j : Nat)

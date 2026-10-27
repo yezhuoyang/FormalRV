@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.Programs (measAdder)
 -- A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this
 -- file and ERRORED every time; it is removed only so the shipped file is EXIT=0.
 
-/-! ## §S0. THE PROGRAM, AND THREE GENERIC HELPERS -/
+/-! ## §S0. The program, and three generic helpers -/
 
 /-- `measAdder` IS the one call, at the identity placement.
 
@@ -81,7 +81,7 @@ private theorem lower_CCX_ops {dim : Nat} (aenv : ArrEnv) (a b c : GExpr) (env :
   simp only [comOps]
   omega
 
-/-! ## §S1. THE ELEVEN GADGETS OF `measAdder`'s CALL CLOSURE, DOC-INSENSITIVELY
+/-! ## §S1. The eleven gadgets of `measAdder`'s call closure, doc-insensitively
 
 `GadgetDef` carries `doc : String`, so a `genv.find nm = some ⟨…⟩` equation is prose-sensitive
 and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params = … ∧ d.body = …` shape
@@ -478,7 +478,7 @@ theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
          finalCxCascade_elab_isGround aenv env (f + 13) _ _ rfl,
          gidneyMeasReverse_elab_isGround aenv env f _ _ _ rfl⟩
 
-/-! ## §S3. `hLoopsLive` — ONE LINE, AND HONESTLY VACUOUS -/
+/-! ## §S3. `hLoopsLive` — one line, and honestly vacuous -/
 
 /-- **DISCHARGED — `measAdderSpec`'s `hLoopsLive`.**  Immediate from
     `measAdderProg_elab_isGround` and `Norm.lean`'s `loopsRun_of_isGround`:
@@ -779,7 +779,7 @@ theorem measAdder_lowers_holds (dim : Nat) (env : VarEnv) (_hw : measAdder_W dim
     ∃ C : BaseCom dim, lowerProg dim env = some C ∧ 0 < comOps C :=
   measAdderProg_elab_lower_ops [] env env 5 0
 
-/-! ## §S5. WHAT THE TWO DISCHARGES ARE, AND WHAT THEY ARE NOT -/
+/-! ## §S5. What the two discharges are, and what they are not -/
 
 /-- The groundness result AT THE SHIPPED CONSTANT: `elabFuel = 24 = 5 + 19`, so this is a statement
     about the object `measAdder_S`, `measAdder_A`, `measAdder_R_depth`, `measAdder_R_space` and
@@ -848,7 +848,7 @@ theorem hLoopsLive_discharged :
       loopsRun [] env (elabProg env) = true :=
   measAdder_loopsLive_holds
 
-/-! ### §S5a. THE TWO PINS ARE NOT VACUOUS, AND HERE IS WHY, TWICE OVER
+/-! ### §S5a. The two pins are not vacuous, and here is why, twice over
 
 `hLowers_discharged` and `hLoopsLive_discharged` both have the shape `∀ dim env, W dim env → …`.
 That shape is TRUE FOR FREE at any `W` with no inhabitant, and 2026-08-19 is precisely a day on
@@ -937,7 +937,7 @@ noncomputable def measAdderSpec_structuralSlotsFilled
 #print axioms measAdderSpec_structuralSlotsFilled
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_structuralSlotsFilled
 
-/-! ## §S6. THE MEASUREMENTS THIS FILE'S PROSE RESTS ON — 2026-08-19, ON THE DELIVERED FILE
+/-! ## §S6. The measurements this file's prose rests on — 2026-08-19, on the delivered file
 
 METHOD: temporary `#eval` blocks appended inside this namespace, read off the `lake build` log, then
 REMOVED.  Nothing below is derived from a definition; where a figure IS derived, or cited from

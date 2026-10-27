@@ -29,7 +29,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 
-/-! ## §1 THE CONTEXT
+/-! ## §1 The context
 
 Built from the PROGRAM's block (`cxTopReq`), as every lane does, because `ctxOf` reads the
 `q:` width off the block it is given.  It is sound to use it for the gadgets below for a reason
@@ -47,7 +47,7 @@ theorem cxCtx_vars (dim n : Nat) :
 theorem look_n (dim n : Nat) : (cxCtx dim n).lookupVar "n" = ((n : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, cxCtx_vars]
 
-/-! ## §2 THE PARSE PINS
+/-! ## §2 The parse pins
 
 `rfl` against the PARSE, so a drifting `.prog` moves these lines rather than silently changing
 what the column below is about.  Every list here was `#eval`'d off the artifact before it was

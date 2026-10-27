@@ -38,7 +38,7 @@ namespace FormalRV.Audit.PlacementOnSpecBands
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail (valN_add valN_toN)
 
-/-! ## §1  THE BAND SHIFT. -/
+/-! ## §1  The band shift. -/
 
 /-- **A PLACEMENT MOVES QUBIT BANDS AND FIXES RECORD BANDS.**
 
@@ -60,7 +60,7 @@ def Writer.shiftQ (off : SExpr) : Writer → Writer
   | .ketMinus b   => .ketMinus (Band.shiftQ off b)
   | .tensor l r   => .tensor (Writer.shiftQ off l) (Writer.shiftQ off r)
 
-/-! ## §2  WHAT IT DOES TO WIRES. -/
+/-! ## §2  What it does to wires. -/
 
 /-- **A SHIFTED QUBIT BAND IS THE OLD ONE, TRANSLATED.** -/
 theorem wires_shiftQ_range (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr) (d a b : Nat)

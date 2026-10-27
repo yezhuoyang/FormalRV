@@ -70,7 +70,7 @@ open FormalRV.Examples.Grover.Init
 open FormalRV.Examples.Grover.Bridge (LowersTo lowersTo_seq lowersTo_groverOracle lowersTo_groverDiffusion)
 open Matrix
 
-/-! ## §1. `mcz_gadget_basisAct` AT THE NON-STRICT `dim` BOUND
+/-! ## §1. `mcz_gadget_basisAct` at the non-strict `dim` bound
 
 The shipped proof, verbatim; only the `omega` obligations are re-discharged.  On the `CZ` arm
 (`n = 2`) all that is needed is `off + 1 < dim`, and `n ≤ anc` with `2 ≤ n` already gives
@@ -104,7 +104,7 @@ theorem mcz_gadget_basisAct_le {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (
             (fun j hj => hzero j (by omega)),
         show nE.eval env aenv - 2 - 1 + 1 = nE.eval env aenv - 2 by omega]
 
-/-! ## §2. THE BRIDGE AT THE NON-STRICT `dim` BOUND
+/-! ## §2. The bridge at the non-strict `dim` bound
 
 `GroverBridge.grover_iterate_lowering_is_the_L1_matrix_product`, verbatim, on §1. -/
 
@@ -169,7 +169,7 @@ theorem iterate_lowering_is_the_L1_matrix_product_le
     mcz_masked_marks_exactly_one (base := base) (anc := anc) (n := n) h2 hna
       (fun g hg => hmarko g hg) s x hsn hx⟩, hspec, hUval⟩
 
-/-! ## §3. …AND THE AMPLITUDE LAW, UNCONDITIONAL (`BandSpan` is `bandSpan_holds`) -/
+/-! ## §3. …and the amplitude law, unconditional (`BandSpan` is `bandSpan_holds`) -/
 
 theorem iterate_lowering_obeys_l1Update
     {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL : VarEnv)
@@ -210,7 +210,7 @@ theorem iterate_lowering_obeys_l1Update
   simp only [Finset.sum_congr rfl hsum, hsum x hx]
   rfl
 
-/-! ## §4. `GroverTripBody` — `GroverInit`'s ONE RESIDUAL, DISCHARGED
+/-! ## §4. `GroverTripBody` — `GroverInit`'s one residual, discharged
 
 The fuel matches exactly: `GroverTripBody` states the body at `elabAt … 29 …`, §2/§3 at
 `fu + 14`, so `fu := 15`.  Nothing is unrolled and no parameter is instantiated. -/
@@ -229,12 +229,12 @@ theorem grover_tripBody_holds : GroverTripBody := by
   subst hCC
   exact hval
 
-/-! ## §5. `grover_S` — THE SHIPPED `def`, UNEDITED -/
+/-! ## §5. `grover_S` — the shipped `def`, unedited -/
 
 theorem grover_S_holds : FormalRV.Examples.Grover.Spec.grover_S :=
   grover_S_of_tripBody grover_tripBody_holds
 
-/-! ## §6. THE SLOT PIN — FIVE OF SIX SUPPLIED BY NAME, AS A TYPE
+/-! ## §6. The slot pin — five of six supplied by name, as a type
 
 `groverSpec` applied with `hW`, `hS`, `hA`, `hRd`, `hN` ALL SUPPLIED BY NAME.  If any of the five
 were a weakened restatement this would be a type error.
@@ -267,7 +267,7 @@ theorem groverSpec_modulo_R_symbolic_S_is_holds
     (hRsym : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic) :
     (groverSpec_modulo_R_symbolic hRsym).S_holds = grover_S_holds := rfl
 
-/-! ## §7. CONTROLS -/
+/-! ## §7. Controls -/
 
 /-- CONTROL 1 — `grover_S_holds` IS the shipped `def`, not a restatement. -/
 theorem control_S_is_the_shipped_def : FormalRV.Examples.Grover.Spec.grover_S := grover_S_holds
@@ -357,7 +357,7 @@ theorem control_grover_finds_the_marked_string_with_certainty :
   rw [grover_S_holds 6 (groverEnv 2 1 3 2 2) ⟨2, 1, 3, 2, 2, rfl, hW⟩ C hC 2 1 3 2 2 rfl hW, h1]
   norm_num
 
-/-! ## §8. `grover_R_count_symbolic` — DISCHARGED.  **GROVER IS 6 OF 6.**
+/-! ## §8. `grover_R_count_symbolic` — discharged.  Grover is 6 of 6.
 
 **THE THREE PROSE LINES IN `Grover.lean` THAT CALL THIS OBLIGATION "FALSE" ARE STALE AND ARE
 REFUTED BY `grover_R_holds` BELOW** (`Grover.lean:1748`, `Grover.lean:2294`, and §6 of this file as
@@ -553,7 +553,7 @@ theorem grover_R_holds : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic :
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | ring
 
-/-! ## §9. **THE RECORD IS INHABITED — `groverSpec` WITH ZERO HYPOTHESES.**
+/-! ## §9. The record is inhabited — `groverSpec` with zero hypotheses.
 
 Six of six.  `groverSpecFull` is a `GadgetSpec` `def`, not a function: every field is a discharged
 theorem, and if any one of the six were a weakened restatement this would be a TYPE ERROR. -/

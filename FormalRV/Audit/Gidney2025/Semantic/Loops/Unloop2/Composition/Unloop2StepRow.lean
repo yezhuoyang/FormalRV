@@ -57,7 +57,7 @@ open FormalRV.Audit.Gidney2025.Loop2Arith
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! ## §1 THE LEDGER
+/-! ## §1 The ledger
 
 THE RECORD BAND SPLITS THE OTHER WAY.  `conditionalAddPNC(n, …)` owns `n-1 = m+1` slots at `cb`
 and `addConstNoCarry(n+1, …)` owns `n = m+2` at `cb + (n-1)` — the mirror of `gLoop2Step`, whose
@@ -96,7 +96,7 @@ noncomputable def u2sMap2 (dlogBase m cl modulus : Nat) : BasisFn → BasisFn :=
         (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus))) f))
 
 
-/-! ## §1b THE TWO FRAMING FACTS, AT AN ARBITRARY BOUND
+/-! ## §1b The two framing facts, at an arbitrary bound
 
 SAME EXTRACTION AS `ConstAdders`' §18b, AND FOR THE SAME REASON.  `MxLC_gUnloop2Step` proved its
 framing facts inline at `cb` — the trip's OWN record base.  `Frames` is ANTITONE in its bound, so a
@@ -263,7 +263,7 @@ theorem MxLC_gUnloop2Step (dim m cl modulus dlogBase cb : Nat)
     (u2sMap1 dlogBase m cl modulus) (u2sMap2 dlogBase m cl modulus)
     (le_refl cb) (by omega) hA hB hFrA hFrB
 
-/-! ## §2 THE TWO MAPS ARE `cB2`/`cB1` AT THIS BLOCK'S CONSTANTS -/
+/-! ## §2 The two maps are `cB2`/`cB1` at this block's constants -/
 
 theorem u2sMap1_eq_shift (dlogBase m cl modulus : Nat) :
     u2sMap1 dlogBase m cl modulus = shiftMap dlogBase (cB2 m (u2C m cl modulus)) := by
@@ -286,7 +286,7 @@ theorem u2sMap_eq_shift (dlogBase m cl modulus : Nat) :
   rw [shiftMap_comp dlogBase (cB2 m (u2C m cl modulus)) (cB1 m (l2P (m + 2) cl modulus)),
     u2sMap1_eq_shift, u2sMap2_eq_shift]
 
-/-! ## §3 THE TWO STATEMENTS, COMPOSED, ARE `unloop2Step` -/
+/-! ## §3 The two statements, composed, are `unloop2Step` -/
 
 theorem wideCond_is_u2borrow (m cl modulus x : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
@@ -328,7 +328,7 @@ theorem u2sBoth_state_at_extends (m cl modulus x : Nat)
       = adder_input_F (m + 4) 0 (unloop2StepNat cl modulus x (m + 2)) :=
   u2sBoth_state_at m cl modulus x (m + 4) (by omega) hthr
 
-/-! ## §4 THE DATA MAP AT THE OFFSET -/
+/-! ## §4 The data map at the offset -/
 
 theorem u2Map_target (dlogBase m cl modulus xv j : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) (hj : j < m + 4) :

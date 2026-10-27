@@ -27,7 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
+/-! ## §1 The program and spec halves, from the file -/
 
 prog_env lkGadgets from "FormalRV/Examples/Lookup/Lookup.prog"
 prog_def lkProgC from "FormalRV/Examples/Lookup/Lookup.prog"
@@ -37,7 +37,7 @@ qparmspec_def lkCohReq from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQRO
 qparmspec_def lkSegReq from "FormalRV/Examples/Lookup/Lookup.prog"
   for "unaryQROMSegCoh"
 
-/-! ## §2 THE PARSE, PINNED
+/-! ## §2 The parse, pinned
 
 `rfl`, so a drifting `.prog` moves these lines. -/
 
@@ -82,7 +82,7 @@ theorem lkProgC_pin :
            .var "ctlW", .lit 0, .lit 0, (GExpr.var "ctlW").add (.lit 1)]
           (MapExpr.gen (.var "#i"))) := rfl
 
-/-! ### §2b THE RECORD SLOTS THE FILE MEASURES INTO
+/-! ### §2b The record slots the file measures into
 
 A record slot is an INDEX EXPRESSION, and `Circ.toBaseCom` does NOT shift it by the caller's
 offset (`CircBaseComBridge.measure_toBaseCom`: `Com.meas (off + q) (X (c.eval env aenv)) cskip`).
@@ -125,7 +125,7 @@ theorem lkCoh_recSlots :
 /-- the record index of `Lookup.prog`, as a standalone expression. -/
 abbrev lkRecSlot : GExpr := ((GExpr.var "cb").add ((GExpr.lit 2).pow (GExpr.var "d"))).sub (.lit 2)
 
-/-! ## §3 THE SPEC HALF — AND ALL THREE BLOCKS LAND ON `specTriple`'s `none` ARM
+/-! ## §3 The spec half — and all three blocks land on `specTriple`'s `none` arm
 
 **THIS IS THE STRUCTURAL FACT THE WHOLE LANE TURNS ON.**  `specTriple` dispatches on
 `Assertion.asWriter ensures`: `some w` is band STABILISATION (`satisfiesWriter`, five drivers in
@@ -163,7 +163,7 @@ theorem lk_outcomes_none :
     (lkLookupReq.outcomes, lkCohReq.outcomes, lkSegReq.outcomes)
       = (Outcomes.none, Outcomes.none, Outcomes.none) := rfl
 
-/-! ## §4 TWO PARAMETER POINTS THE `requires` ADMITS AND THE ROW IS FALSE AT
+/-! ## §4 Two parameter points the `requires` admits and the row is false at
 
 Both are the shape `measuring-specs-omit-their-wire-separation-precondition` names: a record slot
 lives on a WIRE, and no clause of these `requires` compares the record band against the `q:` band.
@@ -239,7 +239,7 @@ abbrev lkCollideEnv : VarEnv :=
 theorem lkSeg_record_wire_collides_with_addr :
     lkRecSlot.eval lkCollideEnv [] = (GExpr.var "addrBase").eval lkCollideEnv [] := rfl
 
-/-! ### §4b THE DEFECT, AS ONE LINE: THE CALLER'S `requires` IS WEAKER THAN THE CALLEE'S
+/-! ### §4b The defect, as one line: the caller's `requires` is weaker than the callee's
 
 `lookup` calls `unaryQROMCoh` at `cb = ctlW + 1` (§2, `lkProgC_pin`).  `unaryQROMCoh`'s last
 `requires` conjunct bounds the record band by `cb + 2^d - 1 ≤ dim`.  `lookup`'s last conjunct
@@ -342,7 +342,7 @@ theorem lkCoh_requires_holds_at_the_separated_point :
         (valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) hd)) (valN_lit _ _ _ _) (by omega))
       hdim (by omega)
 
-/-! ## §5 WHAT REMAINS, MEASURED — and it is NOT effort
+/-! ## §5 What remains, measured — and it is not effort
 
 **THE CIRCUIT IS RIGHT.**  Density-matrix simulation of all three blocks exactly as
 `Circ.toBaseCom` lowers them (record wire = `cb + 2^d - 2`, NOT shifted by `off`; `c_eval` per

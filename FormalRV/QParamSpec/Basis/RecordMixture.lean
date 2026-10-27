@@ -60,7 +60,7 @@ theorem forgetRest_head_blind (dim w : Nat) (t : List Nat) (ρ : DensityMat dim)
     forgetRest dim (w :: t) (pad_u dim w σx * ρ * pad_u dim w σx) = forgetRest dim (w :: t) ρ := by
   rw [forgetRest_cons, forgetRest_cons, resetAt_blind_to_X]
 
-/-! ## §1 BLINDNESS AT AN ARBITRARY MEMBER OF THE BAND
+/-! ## §1 Blindness at an arbitrary member of the band
 
 `forgetRest_head_blind` only sees a flip on the FIRST rest wire.  A depth-`d` `unaryQROMSegCoh`
 measures into `2^d - 1` wires and `restWires` returns them in ASCENDING order, so the wire the
@@ -171,7 +171,7 @@ theorem forgetRest_flip_blind (dim : Nat) (rs : List Nat) :
       rw [flipBy_cons, forgetRest_mem_blind dim w rs (h w (by simp)),
         forgetRest_flip_blind dim rs t (fun u hu => h u (by simp [hu]))]
 
-/-! ## §2 THE LIST-LEVEL DRIVER
+/-! ## §2 The list-level driver
 
 A depth-`d` measuring block's output is a SUM over measurement branches, one summand per assignment
 to the record band, all differing from a common core by `X`s on record wires.  `bs` is the branch

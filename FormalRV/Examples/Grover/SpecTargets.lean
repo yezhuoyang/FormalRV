@@ -72,7 +72,7 @@ example : (groverIterate_defs.map Prod.fst).contains "l1Update" := by decide
 
 example : (groverIterate_defs.map Prod.fst).contains "grvNegDiffuse" := by decide
 
-/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

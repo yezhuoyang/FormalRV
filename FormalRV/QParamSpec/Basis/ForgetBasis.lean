@@ -37,7 +37,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open Matrix
 
-/-! ## §1 THE ASSIGNMENT A FORGET LEAVES BEHIND -/
+/-! ## §1 The assignment a forget leaves behind -/
 
 /-- push every wire of `rs` to `false`, leave the rest alone. -/
 def clearOn (rs : List Nat) (f : BasisFn) : BasisFn := fun w => if w ∈ rs then false else f w
@@ -63,7 +63,7 @@ theorem clearOn_congr (rs : List Nat) (f g : BasisFn) (h : ∀ w, w ∉ rs → f
   · simp [clearOn, hw]
   · simp [clearOn, hw, h w hw]
 
-/-! ## §2 FORGETTING A BASIS STATE GIVES A BASIS STATE -/
+/-! ## §2 Forgetting a basis state gives a basis state -/
 
 /-- one reset, on a basis state.  `resetAt` is `measure w; on 1 flip w`, so it is an `if` on
 `f w` and both branches land on `update f w false`. -/
@@ -93,7 +93,7 @@ theorem forgetRest_pure (dim : Nat) :
       rw [forgetRest_cons, resetAt_pure dim w (h w (by simp)) f,
         forgetRest_pure dim t (fun u hu => h u (by simp [hu])), clearOn_cons]
 
-/-! ## §3 THE ARM, FOR TWO ASSIGNMENTS THAT AGREE ON THE NAMED BAND -/
+/-! ## §3 The arm, for two assignments that agree on the named band -/
 
 /-- **TWO BASIS STATES AGREEING OUTSIDE `rs` HAVE THE SAME MARGINAL.**  This is the
 whole of `satisfiesKetStab` for a block whose `assumes` and `ensures` are basis writers over
@@ -104,7 +104,7 @@ theorem forgetRest_pure_congr (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w
     forgetRest dim rs (pureOf dim f) = forgetRest dim rs (pureOf dim g) := by
   rw [forgetRest_pure dim rs hrs f, forgetRest_pure dim rs hrs g, clearOn_congr rs f g h]
 
-/-! ### §3b `restWires`, AS A MEMBERSHIP -/
+/-! ### §3b `restWires`, as a membership -/
 
 theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (h : w ∈ restWires dim ws) :
     w < dim ∧ w ∉ ws := by
@@ -121,7 +121,7 @@ theorem mem_of_not_mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (hlt : w 
   by_contra hc
   exact h (by rw [restWires, List.mem_filter, List.mem_range]; exact ⟨hlt, by simpa using hc⟩)
 
-/-! ### §3c THE RAIL'S CIRCUITS ARE WELL-FORMED PROGRAMS — SO THEY PRESERVE TRACE
+/-! ### §3c The rail's circuits are well-formed programs — so they preserve trace
 
 `forgetRest` is not an abstract map: it is `c_eval (resetChain dim rs)`, a PROGRAM.  Over
 ON-DEVICE wires that program is well formed (`ComOK`), hence trace-preserving
@@ -173,7 +173,7 @@ theorem trace_hBandCom (dim base n : Nat) (h : base + n ≤ dim) (ρ : DensityMa
     Matrix.trace (c_eval (FormalRV.QParam.Ex1.hBandCom dim base n) ρ) = Matrix.trace ρ :=
   c_eval_trace_preserving (comOK_hBandCom dim base n h) ρ
 
-/-! ## §4 A DIAGONAL GATE IS INVISIBLE TO A BASIS DENSITY MATRIX
+/-! ## §4 A diagonal gate is invisible to a basis density matrix
 
 `Rz` multiplies `|f⟩` by a phase and moves no amplitude, so `U ρ Uᴴ = ρ` on `ρ = |f⟩⟨f|`.
 This is `specTriple`'s phase-blindness, stated as a usable lemma. -/

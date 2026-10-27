@@ -63,7 +63,7 @@ theorem cPrepConst_lower {aenv : ArrEnv} (dim addBase cst n F : Nat) (env venv :
                    else Com.cskip)) Com.cskip) :=
   cPrepConst_lower_gen geGadgets dim addBase cst n F env venv rfl
 
-/-! ## §2 THE SIX LOWERINGS, AT `geGadgets`
+/-! ## §2 The six lowerings, at `geGadgets`
 
 Read bottom-up, each `rfl` checks one gadget's body against the artifact:
 `cxCascade` → `accYSwapG`; `cPrepMasked` + `relocAdder` → `ctrlAddConst` → `mulAccConst` /
@@ -266,12 +266,10 @@ theorem mulFromLowConst_lower {aenv : ArrEnv} (dim bits low cst cstInv regBase a
     (accYSwapG_lower dim bits regBase accBase (F + 8) env venv)
     (mulAccConst_lower dim bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase addBase F env venv)
 
-/-! ## §3 THE TWO ROWS
+/-! ## §3 The two rows
 
 Both are the shared driver at `geDefs`.  The `rfl`s check that `GE2021.prog`'s writers
 really are the shape the driver expects; the pins are the ordinary band-endpoint evaluations. -/
-
-/-! ## §4 THE TWO HALVES MEET -/
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 

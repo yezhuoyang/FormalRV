@@ -23,7 +23,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §28 `gLoop4` — THE TWENTIETH COLUMN, AND `gLoop4Step` SUMMED
+/-! ## §28 `gLoop4` — the twentieth column, and `gLoop4Step` summed
 
 **THE PRE-FLIGHT WAS RUN FIRST** (2026-08-25):
 `--only gLoop4 --pin W4=2,ell=2,f=21,trunc=2000000,P=1` → **AGREES**, `3 tried / 0 DISCARDED /
@@ -272,7 +272,7 @@ theorem cliffL4_app_value (F : Nat) (c : Ctx) (wE WE fE trE tE : SExpr)
           (evalF_pow_nat gDefs (F + 4) _ _ _ 2 wv (evalF_lit_any _ _ _ _)
             (by rw [evalF_var_any, hw2]))))
 
-/-! ### §28b **THE TWENTIETH COLUMN, WELDED** -/
+/-! ### §28b The twentieth column, welded -/
 
 noncomputable def gCtxL4 (dim w4 W4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim
@@ -378,7 +378,7 @@ theorem gLoop4_R_count_parsed_holds (dim w4v W4v e trv tv : Nat) (tanf tbar : Na
       w4v W4v e trv tv tanf tbar hanf hbar hwE hW4E hfE htrE htE hw)
     (gLoop4_R_count_parsed dim w4v W4v e trv tv tanf tbar)
 
-/-! ### §28c THE CONTROLS -/
+/-! ### §28c The controls -/
 
 /-- A concrete cost-column witness at sufficient fuel. `SpecCost` checks the parsed
 resource expression; it does not establish the gadget's semantic `requires`. -/

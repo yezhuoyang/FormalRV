@@ -209,7 +209,7 @@ theorem seqDenote_tensorHigh (n : Nat) :
       rw [← Matrix.mulVec_mulVec]
       rfl
 
-/-! ## §5. THE PRESERVATION THEOREM. -/
+/-! ## §5. The preservation theorem. -/
 
 /-- The ancilla input amplitudes a rotation list consumes (in order). -/
 noncomputable def ancAmps : List Rot → List ℂ
@@ -316,7 +316,7 @@ theorem lowerRot_low (m c : Nat) (r : Rot)
       simp [stmtLow, hjs, hjw, hs, sortedStrict, PauliProduct.width] <;>
       omega
 
-/-! ## §6. THE PRESERVATION THEOREM. -/
+/-! ## §6. The preservation theorem. -/
 
 /-- **EVERY ROTATION PROGRAM LOWERS TO PPM SEMANTICS-PRESERVINGLY**: on
 each outcome branch, the lowered PPM program applied to

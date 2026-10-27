@@ -49,7 +49,7 @@ theorem seq_columns :
   ∧ seqSpec.assumes = seqReq.assumes ∧ seqSpec.ensures = seqReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §5 RUNG 2 — `PauliSeq`, SEQUENCING -/
+/-! ## §5 Rung 2 — `PauliSeq`, sequencing -/
 
 theorem seq_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr) :
     ppmDenote [] 8 aenv dim ab mb ma env seqQppm.prog
@@ -83,7 +83,7 @@ prog_def seqProgC   from "FormalRV/Examples/PauliSeq/PauliSeq.prog"
 theorem seq_artifact_is_the_compilation :
     (compilePPM seqProgC).map railNorm = some seqQppm.prog := by decide
 
-/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

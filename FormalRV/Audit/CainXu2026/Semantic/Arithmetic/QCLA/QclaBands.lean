@@ -30,7 +30,7 @@ qparmspec_def cxInitPReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "q
 qparmspec_def cxSumOutReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "qclaSumOut"
 qparmspec_def cxSumInReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "qclaSumIn"
 
-/-! ## §4 THE FIRST **LOOP** ROW — `qclaNotB`
+/-! ## §4 The first loop row — `qclaNotB`
 
     gadget qclaNotB[q: qb + st*n](n, qb, st):
       for 0 ≤ k < n:
@@ -77,7 +77,7 @@ sides would differ on a wire the band pins to `false`. -/
 --   reason: they are `Nat`-vs-notation spelling bridges, used by every band row in
 --   the tree.  The docstring above still explains WHY they exist.
 
-/-! ### §4d READING `xorN` — Rail §8a′, INSTANTIATED, NOT COPIED
+/-! ### §4d Reading `xorN` — Rail §8a′, instantiated, not copied
 
 `xorN_value_gen` is stated over an ARBITRARY `DefEnv` precisely so a second `.prog` over the
 same `define` is nearly free.  These two `rfl` pins are the whole cost of using it here, and they
@@ -87,10 +87,6 @@ same terms `Shor.prog` and `Grover.prog` declare.**  If either ever drifts, this
 theorem cx_bit_lookup : cxDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
-
-/-! ### §4e THE ROW -/
-
-/-! ### §4f THE WELD -/
 
 /-! ## §5 THE **TWO-BAND** LOOP — one lemma for `qclaInitP`, `qclaSumOut` and `qclaSumIn`
 
@@ -108,7 +104,7 @@ unprovable.  Each of the three blocks ships it as `∀ i < n . ∀ j < n . <src 
 
 THE ACCUMULATED VALUE IS `tv ^^^ (su % 2^m)` — the target xored with the source's LOW `m` BITS.
 `% 2^m` is what makes the induction step local: one more trip adds exactly bit `m`. -/
-/-! ### §5a′ THE **CCX** TWO-CONTROL BAND FOLD — `qclaInitG`
+/-! ### §5a′ The CCX two-control band fold — `qclaInitG`
 
     gadget qclaInitG[…](n, qa, qb, st, qz):  for 0 ≤ k < n: CCX(qa + st*k, qb + st*k, qz + k + 1)
 
@@ -126,7 +122,7 @@ NOTE ON HOME: this and `cxBand_fold_eq` are `DefEnv`-free facts about `writeBits
 live on the rail — they are here because Cain–Xu is the only lane with band-CCX rows today.  **If a
 second `.prog` grows one, move them to `Corpus/Rail.lean` rather than copying**; that is the rule
 §8a′ states for the `xorN` chain and the reason `andN_value_gen` went to the rail and not here. -/
-/-! ### §5a `qclaInitP` — THE FIRST **TENSOR** LOOP ROW
+/-! ### §5a `qclaInitP` — the first tensor loop row
 
     gadget qclaInitP[q: max(qa + st*n, qb + st*n)](n, qa, qb, st):
       for 0 ≤ k < n:
@@ -143,7 +139,7 @@ second `.prog` grows one, move them to `Corpus/Rail.lean` rather than copying**;
 Two binders, two strided bands, a PRESERVED band and a WRITTEN one.  The preserved band is the
 part `qclaNotB` did not exercise, and it is discharged entirely by the disjointness `requires`. -/
 
-/-! ### §5b `qclaSumOut` and `qclaSumIn` — THE SAME FOLD, WITH THE STRIDES SWAPPED
+/-! ### §5b `qclaSumOut` and `qclaSumIn` — the same fold, with the strides swapped
 
     gadget qclaSumOut[…](n, qb, st, qz):  for 0 ≤ k < n: CX(qb + st*k, qz + k)
     gadget qclaSumIn […](n, qb, st, qz):  for 0 ≤ k < n: CX(qz + k,    qb + st*k)
@@ -159,8 +155,6 @@ so the two shapes meet in ONE notion and no second rail is needed.  Its wires co
 NEITHER ROW NEEDS `Bool.xor_comm`, and `qclaInitP` DID.  The `.prog` writes the operands of
 `xorN` in the order the circuit xors them here (`xorN(n, z, v)` with `v` the source), and in the
 opposite order there.  That asymmetry is real and is in the artifact, not in the proof. -/
-
-/-! ### §5c THE WELDS AND THE WITNESSES -/
 
 end FormalRV.Audit.CainXu2026.SemanticProof
 

@@ -158,7 +158,7 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : N
     le_of_holds _ _ _ _ _ _ _ he hc hr.2.2.2.2.1,
     le_of_holds _ _ _ _ _ _ _ hce (valN_var _ _ _ _ _ hv.hdim) hr.2.2.2.2.2⟩
 
-/-! ## §2 THE LABELS: THE STEP'S FAMILY, AND THE TWO LEAF LABELS IT PASSES THROUGH -/
+/-! ## §2 The labels: the step's family, and the two leaf labels it passes through -/
 
 /-- the step's input label: rails `0`/`x`/`0` at `dlogBase` over `n+2` cells, clean records
 `[cb, cb+2n-1)`, the spectator word everywhere else -/
@@ -381,7 +381,7 @@ theorem labFin_eq (dim n cl modulus dlogBase cb z x : Nat)
       testBit_bitWord_high _ _ _ (by omega)]
     exact (labS_high dim n cl modulus dlogBase cb z _ h hz q (by omega)).symm
 
-/-! ## §3 THE FAMILY AS A DENSITY -/
+/-! ## §3 The family as a density -/
 
 abbrev Index := Nat × Nat
 
@@ -604,7 +604,7 @@ theorem records_rest (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (by have := h.width; omega))] at hw
   exact output_no_record dim n cl modulus dlogBase cb h w hw ⟨h1, h2⟩
 
-/-! ## §4 THE WRITERS ON A CLEAN BACKGROUND ARE THE LABELS -/
+/-! ## §4 The writers on a clean background are the labels -/
 
 theorem input_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) (h : Layout dim n cl modulus dlogBase cb)
@@ -691,7 +691,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE CHANNEL THROUGH THE TWO LEAF ROWS -/
+/-! ## §5 The channel through the two leaf rows -/
 
 /-- the lowered body: the two placed leaves in sequence (`gLoop2Step_lower`) -/
 noncomputable def command (dim n cl modulus dlogBase cb : Nat) : BaseCom dim :=
@@ -706,7 +706,7 @@ theorem command_is_lowering (dim n cl modulus dlogBase cb G : Nat) (env : VarEnv
   gLoop2Step_lower dim n cl modulus dlogBase cb G env env
 
 
-/-! ## §6 THE PREPARED ROW, THE BLOCK, THE PARSED CONTRACT -/
+/-! ## §6 The prepared row, the block, the parsed contract -/
 
 
 #verify_clean source_fields

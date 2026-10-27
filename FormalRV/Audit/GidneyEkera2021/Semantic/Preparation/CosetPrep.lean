@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.BasisCosetPrep
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE THREE LOWERINGS, AT `geGadgets` -/
+/-! ## §1 The three lowerings, at `geGadgets` -/
 
 set_option maxHeartbeats 1000000 in
 /-- `addConstInto` — prep, add, unprep, unconditional. -/

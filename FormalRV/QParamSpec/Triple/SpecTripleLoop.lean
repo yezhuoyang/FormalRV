@@ -100,7 +100,7 @@ theorem c_eval_foldl_useq_chain_det {dim : Nat} (g : Nat → BaseCom dim)
   have e2 := c_eval_foldl_useq_chain g T Com.cskip ρ hT0.symm m hT
   rw [← e1, ← e2]
 
-/-! ## §2 THE BLOCK RULE
+/-! ## §2 The block rule
 
 The block's `∀` prefix is part of the claim (`specTriple` applies `underBinders`), so all three
 inputs sit UNDER the SAME binder list and are combined there by `underBinders_mp2` — the discipline
@@ -249,7 +249,7 @@ theorem c_eval_foldl_useq_chain_blind {dim : Nat} (g : Nat → BaseCom dim)
       rw [hsame]
       exact hstep n (by omega)
 
-/-! ## §5 THE BLIND BLOCK RULE — a loop over CALLS
+/-! ## §5 The blind block rule — a loop over calls
 
 This is the form `Gidney2025`'s `gLoop*`/`gUnloop*` rows need: the cell is a CALL whose callee
 has its own proved row, and that row constrains only the band it names.

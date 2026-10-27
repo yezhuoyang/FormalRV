@@ -27,7 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ### §33a THE SUBJECT IS NOT A `Circ.call`
+/-! ### §33a The subject is not a `Circ.call`
 
 `gidney2025` is a `program` block, so it is ABSENT from `gGadgets`.  The subject is
 `elabAt gGadgets aenv 64 env gProgC`, where `gProgC` is `prog_def` — the file's own program
@@ -709,7 +709,7 @@ def topBody : Circ :=
 
 theorem gidney2025_program_is_the_parse : gProgC = topBody := rfl
 
-/-! ### §33b THE SIX `Ctx`-GENERAL VALUE LEMMAS THIS COLUMN NEEDS
+/-! ### §33b The six `Ctx`-general value lemmas this column needs
 
 **A `Ctx`-PINNED VALUE LEMMA CANNOT BE SPENT AT A WIDER CONTEXT.**  §17's `toffQft_evalF` /
 `measQft_evalF` / `cliffQft_evalF` are stated at `gCtxQ` and at the argument `SExpr`s `.var "w"` /
@@ -787,7 +787,7 @@ theorem cliffQft_app_value (F : Nat) (c : Ctx) (wE gE : SExpr) (wv gv : Nat)
     exact cliffGrad_app_value F _ _ _ _ gv wv i (by rw [evalF_var_any, hgv])
       (by rw [evalF_var_any, hwv]) (by rw [evalF_var_any, hkv]) (by omega) hg2 (by omega)
 
-/-! #### §33b-ii THE THREE `Approx` LINES, RE-STATED `Ctx`-GENERAL
+/-! #### §33b-ii The three `Approx` lines, re-stated `Ctx`-general
 
 §32's `toffApprox_evalF` / `measApprox_evalF` / `cliffApprox_evalF` are pinned to `gCtxAM`.
 These are the same proofs at an arbitrary `Ctx` and an arbitrary argument `SExpr`; ON MERGE the
@@ -1022,7 +1022,7 @@ theorem cliffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
       (pAtN_ge_two j) rfl rfl hD2 hm2 hcl2 hclD
       (lt_of_lt_of_le (by have := pAtN_le j; omega) hclbig) hWa hWb
 
-/-! ### §33c THE LEDGER AND THE CIRCUIT HALF -/
+/-! ### §33c The ledger and the circuit half -/
 
 theorem cost_elab_H {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (q : GExpr) :
     (elabAt gGadgets aenv (f + 1) env (Circ.H q)).costN? 0 lenv aenv = some { cliff := 1 } := rfl
@@ -1126,7 +1126,7 @@ theorem gidney2025_elab_cost {aenv : ArrEnv} (env lenv : VarEnv) (f : Nat)
             (gQftMeasure_elab_cost env lenv (f + 35) _ _ _ _ _ MapExpr.idM rfl myv jg
               hmy hgb)))))
 
-/-! ### §33d THE PARSED `resource` LINE, THE CONTEXT, AND THE BLOCK -/
+/-! ### §33d The parsed `resource` line, the context, and the block -/
 
 /-- PINNED OFF THE PARSE, `rfl`.  The `t:` arm is the ONLY one in this file with an `iteCmp`
     at the TOP of an `add`, and the `clifford:` arm is a SEVEN-summand left-associated chain —
@@ -1198,7 +1198,7 @@ theorem gCtxTop_arrs (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv
       = ((tbar j : ℕ) : ℂ) := by
   constructor <;> simp [Ctx.lookupArr, gCtxTop]
 
-/-! #### §33d-ii THE FIVE KEYS OF `topCost` -/
+/-! #### §33d-ii The five keys of `topCost` -/
 
 theorem topCost_toff (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) :
@@ -1271,7 +1271,7 @@ theorem evalF_gradBits_ite (c : Ctx) (gv : Nat) (hg : c.lookupVar "gradBits" = (
   rw [evalF_iteCmp', evalF_lit', evalF_var', hg, evalF_lit', evalF_lit']
   by_cases h : 3 ≤ gv <;> simp [cmpHolds, h]
 
-/-! #### §33d-iii **THE BLOCK HOLDS OF THE LEDGER** -/
+/-! #### §33d-iii The block holds of the ledger -/
 
 set_option maxHeartbeats 4000000 in
 /-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.  The block also declares `qubits` — no, it does
@@ -1477,7 +1477,7 @@ theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eL
     refine congrArg _ ?_
     rw [topCost_cliff (hmx := hmx) (hmy := hmy)]
 
-/-! ### §33e **`gidney2025` — THE TWENTY-FIFTH COLUMN, WELDED** -/
+/-! ### §33e `gidney2025` — the twenty-fifth column, welded -/
 
 set_option maxHeartbeats 1000000 in
 /-- **THE WHOLE-PROGRAM COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
@@ -1534,7 +1534,7 @@ theorem gidney2025_R_count_parsed_holds
     (gidney2025_R_count_parsed dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar hD2 hm2 hcl2 hclD hclbig hWa hWb hmx hmy)
 
-/-! ### §33f THE CONTROLS, AND THE ONE PRECONDITION THE ARTIFACT DOES NOT STATE -/
+/-! ### §33f The controls, and the one precondition the artifact does not state -/
 
 /-- THE WITNESS ENVIRONMENT.  Every value here is a row of
     `python3 scripts/checks/ProbeG25OnePrimeAdmissible.py --top`. -/

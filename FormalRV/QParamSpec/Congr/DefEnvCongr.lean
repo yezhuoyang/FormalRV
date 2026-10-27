@@ -18,7 +18,7 @@ namespace FormalRV.QParamSpec.QParamSpec
 
 namespace DefCongr
 
-/-! ## §1 THE `define` NAMES AN EXPRESSION CAN CALL
+/-! ## §1 The `define` names an expression can call
 
 DIRECT calls only — the transitive closure is the caller's `DefClosedOn` obligation.  Blind to
 binders, exactly as `SExpr.varsOf` is. -/
@@ -55,7 +55,7 @@ theorem CallsWithin.appL {S : List String} {a b : SExpr}
     (h : CallsWithin S (SExpr.add a b)) : CallsWithin S a := by
   intro x hx; exact h x (by simp [SExpr.appsOf, hx])
 
-/-! ## §2 THE CONGRUENCE -/
+/-! ## §2 The congruence -/
 
 /-- the `.app` arm, written out.  `rw` cannot fire on `evalF`'s `match` without this. -/
 theorem evalF_app_unfold (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (as : List SExpr) :
@@ -296,7 +296,7 @@ theorem evalF_defEnv_congr_needs_agreement (c : Ctx) :
   rw [other_in_deA, other_in_deB]
   norm_num
 
-/-! ## §4 THE LIFT — `Band` → `Writer` → `Ket` → `Assertion`
+/-! ## §4 The lift — `Band` → `Writer` → `Ket` → `Assertion`
 
 **§2 IS NOT USABLE BY A ROW ON ITS OWN.**  A `specTriple` obligation never mentions
 `SExpr.evalF`; it mentions `Assertion.toVec`, which goes through `Ket.denote`, `Writer.denote` and
@@ -460,7 +460,7 @@ theorem assertion_toVec_defEnv_congr (de1 de2 : DefEnv) (S : List String)
   simp only [Assertion.toVec, Ket.toVec,
     ket_denote_defEnv_congr de1 de2 S hag hcl fuel a.ket h c (fun _ => false)]
 
-/-! ## §5 ANTI-VACUITY FOR THE LIFT — a band whose WIDTH is a `define` call
+/-! ## §5 Anti-vacuity for the lift — a band whose width is a `define` call
 
 **AN AGREEMENT AT `[]` WOULD PROVE NOTHING.**  Every arm of §4 would hold trivially if both
 sides collapsed — a band whose bound misses the table denotes ZERO wires, and `[] = []` is not
@@ -507,7 +507,7 @@ theorem writer_denote_defEnv_congr_is_satisfiable (c : Ctx) (f : BasisFn) :
   intro x hx
   exact bandCall_calls_dbl x (by simpa [Writer.appsOf] using hx)
 
-/-! ## §7 THE WHOLE OBLIGATION TRANSPORTS — `specTriple` under a change of `DefEnv`
+/-! ## §7 The whole obligation transports — `specTriple` under a change of `DefEnv`
 
 The `DefEnv` twin of `QParamCtxCongr` §4d–§4e and of `RenameCongr` §6.  Same three plug points
 (`underBinders`, `satisfiesWriter`, `satisfiesKetStab`), same shape.
@@ -672,7 +672,7 @@ end DefCongr
 
 end FormalRV.QParamSpec.QParamSpec
 
-/-! ## §6 AXIOM AUDIT -/
+/-! ## §6 Axiom audit -/
 
 section AxiomAudit
 open FormalRV.QParamSpec.QParamSpec.DefCongr

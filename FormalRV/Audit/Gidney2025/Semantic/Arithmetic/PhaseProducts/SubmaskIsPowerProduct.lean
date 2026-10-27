@@ -92,7 +92,7 @@ theorem subProd_eq_indicator (a S m : Nat) :
   rw [subProd_eq_ppProd]
   exact FormalRV.Audit.GidneyEkera2021.SemanticProof.ppProd_eq a S m
 
-/-! ### §2b.  THE CONTROL — `bit ≤ 1` IS LOAD-BEARING, NOT DECORATION.
+/-! ### §2b.  The control — `bit ≤ 1` is load-bearing, not decoration.
 
 Off bits the two spellings genuinely differ, so `subFactor_eq_ppFactor` is not an identity that
 would have held for any operands.  This is the witness. -/

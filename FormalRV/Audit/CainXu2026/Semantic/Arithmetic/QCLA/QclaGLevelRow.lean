@@ -28,8 +28,6 @@ open FormalRV.Audit.CainXu2026.SemanticProof (pBase pBlock_lt_n gLevelGate gLeve
 open FormalRV.Audit.CainXu2026.QclaTreeWords
 open FormalRV.Audit.CainXu2026.QclaPLevelRow
 
-/-! ## §0 The binding and the parse pins -/
-
 /-! ## §1 Layout and context -/
 
 /-- the gadget parameters, as the row's context reads them (the binders come on top) -/
@@ -66,8 +64,6 @@ theorem gLevelGate_local (n qb st qz qx m : Nat) :
   WindowLocal.ofGIn _ _ (gLevelGate_gIn (pzxWin n qb st qz qx) n qb st qz qx m
     (fun i hi => Or.inl ⟨i, hi, rfl⟩) (fun j hj => Or.inr (Or.inl ⟨j, hj, rfl⟩))
     (fun w hw => Or.inr (Or.inr ⟨w, hw, rfl⟩)))
-
-/-! ## §3 The writers evaluate to those cells (row fuel `F + 2n + s + 4`) -/
 
 /-! ## §4 One generate level on a basis state of the row's shape -/
 
@@ -228,9 +224,5 @@ theorem glevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hs1 : 1
     refine ⟨h1, fun j hj => ?_, fun w hw => ?_⟩
     · rw [h2 j hj, gTreeWordN, testBit_bitWord _ (n + 1) j (by omega)]
     · rw [h3 w hw, pTreeWordN, testBit_bitWord _ n w hw]
-
-/-! ## §5 The row: `Block` on the lowered level gate, then bound to the parsed call -/
-
-/-! ## §6 The converse: a caller that knows the layout discharges the parsed `requires` -/
 
 end FormalRV.Audit.CainXu2026.QclaGLevelRow

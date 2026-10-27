@@ -41,7 +41,7 @@ noncomputable section
 
 variable {dim : Nat}
 
-/-! ## §1. THE BLOCK PRODUCT -/
+/-! ## §1. The block product -/
 
 /-- The sequential product of blocks `f k` for `k` along `l`, LEFT-nested from `cskip` — exactly the
 term `LeafBridge.toBaseCom_forRange_foldl` produces for a `Circ.forRange`. -/
@@ -98,7 +98,7 @@ theorem blockProd_cons_at (f : Nat → BaseCom dim) (k : Nat) (l : List Nat) (rh
     c_eval (blockProd f (k :: l)) rho = c_eval (blockProd f l) (c_eval (f k) rho) :=
   at_state (blockProd_cons f k l) rho
 
-/-! ## §2. COMMUTING A BLOCK PAST A WHOLE SWEEP -/
+/-! ## §2. Commuting a block past a whole sweep -/
 
 /-- **A BLOCK THAT COMMUTES WITH EVERY FACTOR COMMUTES WITH THE PRODUCT.**
 
@@ -125,7 +125,7 @@ theorem blockProd_comm_at (blk : BaseCom dim) (f : Nat → BaseCom dim) (l : Lis
     c_eval (blockProd f l) (c_eval blk rho) = c_eval blk (c_eval (blockProd f l) rho) :=
   at_state (blockProd_comm blk f l hcomm) rho
 
-/-! ## §3. THREE DEFERRED SWEEPS FUSE INTO ONE
+/-! ## §3. Three deferred sweeps fuse into one
 
 The shipped shape.  `M` is the measurement sweep, `C` the correction sweep, `R` the reset sweep, and
 `F k` the fused per-bit channel.  `Nodup` is the LAYOUT obligation — without it the head index
@@ -182,7 +182,7 @@ theorem three_sweeps_fuse (M C R F : Nat → BaseCom dim) (l : List Nat) (hnd : 
         (fun a ha b hb hab => hRM a (mem a ha) b (mem b hb) hab)
         (fun a ha b hb hab => hRC a (mem a ha) b (mem b hb) hab)) (c_eval (F k) rho)
 
-/-! ## §4. THE BRIDGE — every `Circ.forRange` IS a `blockProd`
+/-! ## §4. The bridge — every `Circ.forRange` is a `blockProd`
 
 `blockProd` was written to describe the shape `toBaseCom` produces.  §4 records that this is not a
 resemblance: `blockProd cell l` is DEFINITIONALLY the right-hand side of
@@ -363,7 +363,7 @@ theorem no_universal_growing_wire_bound (dim off base : Nat) :
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.forRangeDown_blockProd_congr_of_lt
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.no_universal_growing_wire_bound
 
-/-! ## §5. A UNITARY SWEEP COLLAPSES TO ONE `embedU`
+/-! ## §5. A unitary sweep collapses to one `embedU`
 
 When every cell is a unitary — no measurement in the loop — the whole sweep is a single `Com.embedU`
 of the `UCom.seq` fold.  That is the step that puts a loop gadget in contact with the repo's `uc_eval`
@@ -403,7 +403,7 @@ theorem blockProd_embedU_npar (hd : 0 < dim) (u : Nat → BaseUCom dim) (n : Nat
       exact c_equiv_trans (c_useq_congr _ _ _ _ ih (c_equiv_refl _))
         (c_equiv_useq_embedU_embedU _ _)
 
-/-! ## §5b. THE BRIDGE TO `npar` FOR A **CONDITIONAL, DOUBLY-NESTED** SWEEP
+/-! ## §5b. The bridge to `npar` for a conditional, doubly-nested sweep
 
 ADDED 2026-07-31.  §5's `blockProd_embedU_npar` requires every cell to be `Com.embedU (u k)` over
 `List.range n`.  The shipped `maskedPhaseFlips` is neither: it is a DOUBLY-nested loop whose cells

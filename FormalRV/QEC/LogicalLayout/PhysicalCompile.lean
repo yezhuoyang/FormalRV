@@ -241,7 +241,7 @@ example :
   rw [boardExtraction_measCount]
   decide
 
-/-! ## §7. RESOURCE COUNTS ON VERIFIED-CORRECT CIRCUITS.
+/-! ## §7. Resource counts on verified-correct circuits.
 
   Per the audit discipline: the syntactic circuit whose resources we count
   must be PROVEN to do the right thing.  The two correctness pillars —

@@ -52,7 +52,7 @@ qparmspec_def gScatterReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "
 theorem gScatterReq_is_a_full_triple :
     (gScatterReq.assumes.isSome && gScatterReq.ensures.isSome) = true := rfl
 
-/-! ## §1 THE BAND, AS PARSED -/
+/-! ## §1 The band, as parsed -/
 
 def sbLo : SExpr := (SExpr.var "accBase").add (.lit 1)
 def sbHi : SExpr :=
@@ -64,7 +64,7 @@ proved in `ScatterBandFramed.block`. The earlier basis-level pins and row theore
 removed; the band, the lowering and the basis-level action below are shared with it. -/
 theorem sb_binders : gScatterReq.binders = [("α", none)] := rfl
 
-/-! ## §2 THE LOWERING
+/-! ## §2 The lowering
 
 The cell is a bare `H` at a computed wire, so its lowering names the family and §14d′'s bridge
 does the rest.  The family is written `accBase + 1 + 3*i` (what the driver's `a + st*i` shape

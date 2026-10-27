@@ -42,7 +42,7 @@ open FormalRV.PauliRotation
 open FormalRV.Framework.LDPC
 open FormalRV.QEC.Semantics.Instr
 
-/-! ## §1. THE SINGLE-QUBIT BASE CASE. -/
+/-! ## §1. The single-qubit base case. -/
 
 /-- Two single-qubit Paulis anticommute. -/
 def antic (p q : Pauli) : Bool := ! Pauli.commutes p q
@@ -64,7 +64,7 @@ theorem toMatrix_sign (p q : Pauli) :
   · rw [toMatrix_anticomm p q h]; simp [antic, h, sgn]
   · rw [Pauli.toMatrix_comm_of_commutes p q h]; simp [antic, h, sgn]
 
-/-! ## §2. THE MULTI-QUBIT LAW, BY INDUCTION ON THE KRONECKER RECURSION. -/
+/-! ## §2. The multi-qubit law, by induction on the Kronecker recursion. -/
 
 /-- The XOR of the per-qubit anticommutation bits.  Recursion mirrors `opsMat`'s exactly, which is
 what makes the induction in `opsMat_comm_sign` go through with no length bookkeeping. -/
@@ -131,7 +131,7 @@ theorem opsMat_anticomm_of_parity (n : Nat) (f g : Nat → Pauli)
   rw [opsMat_comm_sign n f g, h]
   simp [sgn]
 
-/-! ## §3. THE `GF(2)` SIDE: `anticParity` IS THE SYMPLECTIC FORM. -/
+/-! ## §3. The `GF(2)` side: `anticParity` is the symplectic form. -/
 
 /-- The Pauli named by an `(x, z)` bit pair. -/
 def pauliOfBits (x z : Bool) : Pauli :=
@@ -169,7 +169,7 @@ theorem xor_rearrange (P Q U V : Bool) :
     xor (xor P Q) (xor U V) = xor (xor P U) (xor Q V) := by
   simp only [Bool.xor_assoc, Bool.xor_left_comm]
 
-/-! ### §3b. THE GLUE: `anticParity` IS `sympBit`. -/
+/-! ### §3b. The glue: `anticParity` is `sympBit`. -/
 
 /-- The Pauli assignment named by an `(x, z)` pair of bit-vectors. -/
 def pauliFn (x z : BoolVec) : Nat → Pauli :=
@@ -249,7 +249,7 @@ theorem opsMat_comm_of_sympBit (m : Nat) (p q : Symp.SPauli)
     cases hv : dotBit (Symp.zs m p) (Symp.xs m q) <;>
     rw [hu, hv] at this <;> simp_all
 
-/-! ## §4. DISCHARGING THE INSTRUMENT'S HYPOTHESIS AT ARBITRARY WIDTH. -/
+/-! ## §4. Discharging the instrument's hypothesis at arbitrary width. -/
 
 /-- **THE COMPOSITION.**  A family of Pauli assignments that pairwise commute in the
 `GF(2)` sense yields matrices satisfying BOTH hypotheses of `prod_eigen` — involution comes free
@@ -268,7 +268,7 @@ theorem decode_from_parity (n : Nat) (fs : List (Nat → Pauli)) (m : List Bool)
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hN
     exact opsMat_comm_of_parity n f g (hpar f hf g hg)
 
-/-! ## §5. NON-VACUITY. -/
+/-! ## §5. Non-vacuity. -/
 
 /-- `Z` on qubit 0, identity elsewhere. -/
 def zAt (k : Nat) : Nat → Pauli := fun i => if i = k then .Z else .I
@@ -324,7 +324,7 @@ theorem antic_matches_symplectic_bit :
     ∧ antic (pauliOfBits true true) (pauliOfBits false true) = true := by
   refine ⟨rfl, rfl, rfl⟩
 
-/-! ## §7. THE PIPELINE, SIMPLIFIED.
+/-! ## §7. The pipeline, simplified.
 
 The point of the bridge is not to add an obligation but to REMOVE one.  `mergedIsotropicOK` is a
 `GF(2)` `all`-check the verifier already performs; §7 shows it *is* pairwise commutation of the
@@ -368,7 +368,7 @@ theorem decode_from_isotropic (m : Nat) (S : BoolMat) (sel : List Symp.SPauli) (
     obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hN
     exact isotropic_gives_commuting m S hlen hiso r (hsub r hr) t (hsub t ht)
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean toMatrix_anticomm
 #verify_clean toMatrix_sign

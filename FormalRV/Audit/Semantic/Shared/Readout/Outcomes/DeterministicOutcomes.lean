@@ -39,7 +39,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail (pureOf)
 open Matrix
 
-/-! ## §1  THE ONE MATRIX FACT. -/
+/-! ## §1  The one matrix fact. -/
 
 /-- a basis state is stabilised by the projector that agrees with it. -/
 theorem proj_pureOf (dim q : Nat) (hq : q < dim) (b : Bool) (f : BasisFn) (hf : f q = b) :
@@ -48,7 +48,7 @@ theorem proj_pureOf (dim q : Nat) (hq : q < dim) (b : Bool) (f : BasisFn) (hf : 
   rw [← Matrix.mul_assoc, f_to_vec_proj_eq dim q hq b f hf]
   rfl
 
-/-! ## §2  THE ENDGAME, ONCE.
+/-! ## §2  The endgame, once.
 
 The record band's projector stabilises the final state one-sidedly, so the read collapses to the
 trace, which is `1`.  Every hypothesis is about the FINAL BASIS FUNCTION — nothing here knows how
@@ -75,7 +75,7 @@ theorem specOutcomes_deterministic (b : SpecBlock) (de : DefEnv) (F : Nat) (c : 
   rw [hval, hwires, hrho, bandReadsProb_of_support dim _ _ _ hsupp, htr]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-! ## §3  THE CALLER'S RULE — CITE THE CALLEE, DO NOT INLINE IT. -/
+/-! ## §3  The caller's rule — cite the callee, do not inline it. -/
 
 /-- **A CALLER'S `outcomes` FROM ITS CALLEE'S.**
 
@@ -123,7 +123,7 @@ theorem specOutcomes_deterministic_seq' (b : SpecBlock) (de : DefEnv) (F : Nat) 
   rw [hA, hB]
 
 
-/-! ## §4  THE `outcomes` COLUMN AS A *READING* OF THE `ensures`.
+/-! ## §4  The `outcomes` column as A *reading* of the `ensures`.
 
 **THIS IS THE POINT OF NAMING THE CLASSICAL BAND IN `ensures` (2026-08-31).**  While no
 `ensures` in the three papers mentioned a `c[...]` band, the post-condition said nothing about the
@@ -176,7 +176,7 @@ theorem the_ensures_record_factor_is_load_bearing :
 #verify_clean FormalRV.Audit.DeterministicOutcomes.outcomes_of_ensures_record_factor
 #verify_clean FormalRV.Audit.DeterministicOutcomes.the_ensures_record_factor_is_load_bearing
 
-/-! ## §V  ANTI-VACUITY — the citation is LOAD-BEARING.
+/-! ## §V  Anti-vacuity — the citation is load-bearing.
 
 A composition rule that held with `hAread` dropped would be proving nothing about the callee.  It
 cannot: the same `A ⨾ B` at a band the callee did NOT set fails the column, and §V exhibits it. -/

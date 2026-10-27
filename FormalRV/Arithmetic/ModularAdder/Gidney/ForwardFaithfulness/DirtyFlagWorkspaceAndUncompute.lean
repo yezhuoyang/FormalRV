@@ -17,7 +17,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 3 — Dirty-flag workspace theorem
+/-! ## Dirty-flag workspace theorem
 
 Prove workspace properties for `modAddConstGate_dirtyFlag`: WellTyped,
 read register restored to zero, carry register cleared, and flag bit
@@ -171,7 +171,7 @@ theorem modAddConstGate_dirtyFlag_workspace
             (subConstPow2WideSpec bits N (x+c)) flagIdx (decide ((x+c)<N))
             hbits' hflagIdx
 
-/-! ## Tick 4 — Flag uncomputation design + proof
+/-! ## Flag uncomputation design + proof
 
 **Design.**  After `modAddConstGate_dirtyFlag`, target = `m := (x+c) mod N`
 and flag = `decide ((x+c) < N)`.  We use the identity
@@ -361,7 +361,7 @@ theorem flagUncomputeGate_wellTyped
     show flagIdx < flagIdx + 1; omega
   exact ⟨h_sub_wt', h_cx_wt, h_x_wt, h_add_wt'⟩
 
-/-! ## Tick 5 — Clean modular add-constant gate
+/-! ## Clean modular add-constant gate
 
 Compose `modAddConstGate_dirtyFlag` with `flagUncomputeGate` to obtain
 the *clean* modular add-constant gate `modAddConstGate`, whose output

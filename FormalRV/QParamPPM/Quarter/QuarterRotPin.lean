@@ -50,7 +50,7 @@ open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamSpecPPM.Junk
 open Matrix
 
-/-! ## §1 SUPPORT FACTS -/
+/-! ## §1 Support facts -/
 
 /-- A state supported on BOTH branches of one wire is zero. -/
 theorem suppAt_both_branches_zero {dim k : Nat} {σ : DensityMat dim}
@@ -95,7 +95,7 @@ theorem f_to_vec_outer_ne_zero (dim : Nat) (f : Nat → Bool) :
 --   matches syntactically, see `Audit/Gidney2025/Semantic/MzOutcomes.lean:238`.  Do not restate
 --   it here.
 
-/-! ## §2 THE LEAF ON A DIRTY RECORD -/
+/-! ## §2 The leaf on a dirty record -/
 
 /-- **`mzIntoComC` FLIPS `A` WHEN `rr` IS DIRTY.**  On an input clean on `A` and supported at
 `|1⟩` on `rr`, the first measurement is the identity and the second applies `X_A` — the channel
@@ -129,7 +129,7 @@ theorem dirtyOnRr_suppAt_rr (dim rr : Nat) (hrr : rr < dim) :
 theorem dirtyOnRr_ne_zero (dim rr : Nat) : dirtyOnRr dim rr ≠ 0 :=
   f_to_vec_outer_ne_zero dim _
 
-/-! ## §3 THE REFUTATION -/
+/-! ## §3 The refutation -/
 
 /-- **THE LEAF `mzIntoComC dim A rr` IS NOT THE IDENTITY ON ALL INPUTS, AT EVERY `dim` AND
 EVERY `A ≠ rr`.**  On `|A = 0, rr = 1⟩` it moves the support of `A` from `false` to `true`, and a

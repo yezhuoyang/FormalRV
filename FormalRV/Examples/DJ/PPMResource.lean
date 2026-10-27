@@ -106,7 +106,7 @@ A `/-- … -/` DOCSTRING CANNOT PRECEDE A `#guard` — a doc comment attaches to
 #guard (costOf (lowerAt exDJ (pt 3 7 1) 64)).meas != 51
 #guard (costOf (lowerAt exDJ (pt 3 0 1) 64)).meas != 51
 
-/-! ### §2c THE LOWERING DROPS NOTHING
+/-! ### §2c The lowering drops nothing
 
 WITHOUT THIS THE BOUND IS ABOUT A SHORTER PROGRAM.  `refusalsAt` counts events the ground rail
 refused, un-inlined calls, and Clifford frames it cannot represent; a nonzero value would mean the

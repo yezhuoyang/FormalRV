@@ -40,7 +40,7 @@ open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
 open Matrix
 
-/-! ## §1 THE PER-LEVEL LEMMA, AT A GENERIC `dim` -/
+/-! ## §1 The per-level lemma, at a generic `dim` -/
 
 /-- the unitary prefix of one measure-uncompute block, at any `dim`. -/
 noncomputable def vUg (dim an ct ad tg : Nat) : Square dim :=
@@ -471,7 +471,7 @@ theorem XCov_blockComg (dim an ct ad r w : Nat)
 #print axioms PR_CCXg
 #print axioms XCov_blockComg
 
-/-! ## §3 THE DEPTH RECURSION -/
+/-! ## §3 The depth recursion -/
 
 /-- the record band of a depth-`d` instance based at `cb`: `2^d - 1` wires, `[cb, cb+2^d-2]`.
     Written RECURSIVELY, exactly as the two recursive calls and the level's own `measure`
@@ -575,7 +575,7 @@ theorem XCov_segChan (dim addrB ancB tg : Nat) (d : Nat) :
       exact XCov_blockComg dim (ancB + d) ct (addrB + d) (cb + 2 ^ (d + 1) - 2) w
         hw hct hadlt (by omega) (by omega) (by omega) (by omega) hnr2
 
-/-! ### THE INDUCTION ON THE RECURSION DEPTH -/
+/-! ### The induction on the recursion depth -/
 
 theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
     ∀ (ct cb : Nat) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ),
@@ -761,7 +761,7 @@ theorem recBand_length : ∀ (cb d : Nat), (recBand cb d).length = 2 ^ d - 1
 #print axioms XCov_segChan
 #print axioms segChan_run
 
-/-! ## §4 THE CONTROL — AT THE `d = 2` POINT `segChan` **IS** THE REAL LOWERING
+/-! ## §4 The control — at the `d = 2` point `segChan` is the real lowering
 
 `segChan` would be worthless if it were a lookalike.  §4a shows the generic channel
 INSTANTIATES to `lkSegC` (`SegCohD2.lkSegC`, the `Option.get` of the actual
@@ -940,7 +940,7 @@ theorem lkSeg_spec_side_generic_at_d2 (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2
   · rw [lkSeg_restWires_at_d2 jy ju g, recBand_7_2]
   · exact SegCohD2Run.outVec_is_cnot jy ju hjy hju g
 
-/-! ### §5c THE `T ≡ 1` RESTRICTION, PINNED ON THE REAL PARSE -/
+/-! ### §5c The `T ≡ 1` restriction, pinned on the real parse -/
 
 /-- every `CX`'s (control, target) pair that is already a literal, in source order. -/
 def cxLits : Circ → List (Nat × Nat)

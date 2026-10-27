@@ -16,7 +16,7 @@ namespace FormalRV.QParamSpec.ProgramsQ
 open FormalRV.Shor.Program.GateLang
 open Exercise.Parser (nSeq)
 
-/-! ## §1. THE GADGET BLOCKS, AS PARSED -/
+/-! ## §1. The gadget blocks, as parsed -/
 
 prog_env djGadgets        from "FormalRV/Examples/DJ/DJLegacy.prog"
 prog_env groverGadgets    from "FormalRV/Examples/Grover/GroverLegacy.prog"
@@ -24,7 +24,7 @@ prog_env measAdderGadgets from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog
 prog_env lookupGadgets    from "FormalRV/Examples/Lookup/LookupLegacy.prog"
 prog_env shorGadgets      from "FormalRV/Examples/Shor/ShorLegacy.prog"
 
-/-! ## §2. EACH FILE'S GADGETS EQUAL THE CANONICAL LIBRARY ENTRY
+/-! ## §2. Each file's gadgets equal the canonical library entry
 
 `doc` is excluded on purpose — the surface syntax carries no docstring, so a `.prog` can never
 supply one and comparing it would make a docstring edit a build break for no reason.

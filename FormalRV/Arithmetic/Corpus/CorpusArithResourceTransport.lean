@@ -38,7 +38,7 @@ open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceTransport
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env adG from "FormalRV/Arithmetic/Adder/transport.prog"
 qparmspec_defs adD from "FormalRV/Arithmetic/Adder/transport.prog"
@@ -73,7 +73,7 @@ theorem adGidneyAt_resource_is_the_parse :
 theorem adGidneyAt_resource_is_not_empty : rad.resource ≠ [] := by
   rw [adGidneyAt_resource_is_the_parse]; simp
 
-/-! ## §2 THE TWO ARMS THAT NEED NO PLACEMENT — PARAMETRIC IN `base`
+/-! ## §2 The two arms that need no placement — parametric in `base`
 
 `base` is a WIRE INDEX and the cost walk never reads one, which is why both of these are `rfl` at
 a symbolic `base`.  That is the same fact `nparH`/`hLayerCollapsed` make in the primer, here doing
@@ -116,7 +116,7 @@ theorem adGidneyAt_cost_at_four (base : Nat) (env : VarEnv) :
         (Circ.call "adGidneyAt" [GExpr.lit 4, GExpr.lit base] MapExpr.idM))
       = some { t := 56, toff := 8, cliff := 26, rot := 0, meas := 0 } := rfl
 
-/-! ## §4 THE ROW'S NUMBER, CHECKED AGAINST ALL FOUR — this is what makes it a DEFERRAL
+/-! ## §4 The row's number, checked against all four — this is what makes it a deferral
 
 `ge(bits,2)` is `1` exactly for `bits ≥ 2` and `isOne(bits)` is `1` exactly at `bits = 1`, so the
 declared triple is:
@@ -186,7 +186,7 @@ theorem isOne_app_eval (F : Nat) (c : Ctx) (A : SExpr) (nv : Nat)
   · exact ge_app_eval F _ (SExpr.lit 1) (SExpr.var "n") 1 nv (evalF_lit_any _ _ _ 1)
       (by rw [evalF_var_any]; show SExpr.evalF adD (F + 2) c A = _; exact hA)
 
-/-! ## §6 THE COLUMN, AT THE THREE ARMS
+/-! ## §6 The column, at the three arms
 
 Stated three times because the row IS three arms — `ge(bits,2)` and `isOne(bits)` are the
 `.prog`'s own way of writing the case split, and a single parametric statement would have to

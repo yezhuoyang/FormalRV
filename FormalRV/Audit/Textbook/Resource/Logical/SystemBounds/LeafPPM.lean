@@ -77,7 +77,7 @@ only under the side condition `7 * c.toff ≤ c.t` (every charged `toff` arrives
 vector that breaks it.  And `ppmFloor6` is a LEAF floor that is FALSE for the program (banner). -/
 namespace FormalRV.Audit.Vanilla.SystemBounds.LeafPPM
 
-/-! ## §0. THE TWO COUNTERS, APPLIED TO THE EMITTER'S OWN OUTPUT
+/-! ## §0. The two counters, applied to the emitter's own output
 
 `QParamPPMAST.countsWith` returns a `PPMCounts` of `GExpr`s (the count stays symbolic in the
 program's parameters).  A leaf's count is closed, so evaluating it in the empty environment loses
@@ -126,7 +126,7 @@ in the empty environment an absent array reads 0.  See `rz_leaf_synthesis_stub_h
 @[simp] theorem magicOf_ppmRot (n : Bool) (ax : List PFactorS) (e m al ah cl ch : GExpr) :
     magicOf (.ppmRot n ax e m al ah cl ch) = m.eval [] [] := rfl
 
-/-! ## §1. THE TWO ROTATION GADGETS, AT EVERY WIRE AND EVERY SIGN
+/-! ## §1. The two rotation gadgets, at every wire and every sign
 
 Both are ∀-quantified over the site expressions, the outcome slots and the whole `RotSym` —
 nothing is specialised to a wire, so these are statements about the GADGET, not about one
@@ -225,7 +225,7 @@ theorem measOf_rotToPPM_synth (site : GExpr) (r : RotSym)
     measOf (rotToPPM site r) = 0 := by
   simp [rotToPPM, hclosed, hexp, ppmRotSynth]
 
-/-! ### §1b. THE PROBE'S `Rz` TALLIES WERE FALSE — ALL FOUR INDEX CLASSES, STATED
+/-! ### §1b. The probe's `Rz` tallies were false — all four index classes, stated
 
 `SCR/design/probes/artifact-first_leaf_factor.lean` asserted 2 PPMs at `k = 2` and 6 at `k = 3`,
 and its own `rfl` failures (whnf timeout at 4 000 000 heartbeats) hid that both are wrong.  The
@@ -279,7 +279,7 @@ theorem rz_leaf_synthesis_stub_hides_its_magic (q : GExpr) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.rz_leaf_synthesis_stub_hides_its_magic
 
-/-! ## §2. THE LEAVES OF `Shor.prog`, LOWERED BY THE EMITTER ITSELF
+/-! ## §2. The leaves of `Shor.prog`, lowered by the emitter itself
 
 THE WIRES ARE NAMED, AND THE 46 → 42 MERGE DOES NOT DEPEND ON THEIR DISTINCTNESS — MEASURED.
 The emitter's Clifford-merge pass (`RotMerge.mergeCliffords`) is handed the gate's own distinctness
@@ -358,7 +358,7 @@ theorem ctrlH_is_the_emitters_output (cw q : GExpr) :
     Circ.toQParamPPMAST (CtrlGadget.ctrlH cw q) = some (ctrlHToPPM cw q) :=
   eq_some_getD_of_isSome (ctrlH_not_refused cw q)
 
-/-! ### §2a. THE FOUR HEADLINE TALLIES -/
+/-! ### §2a. The four headline tallies -/
 
 set_option maxHeartbeats 2000000 in
 /-- **ONE TOFFOLI IS 42 PPMs AND 7 MAGIC STATES.**
@@ -511,7 +511,7 @@ theorem ctrlH_raw_and_eliminated_differ_at_the_emitter :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ctrlH_raw_and_eliminated_differ_at_the_emitter
 
-/-! ### §2b. THE ANTI-VACUITY CONTROLS FOR §2a
+/-! ### §2b. The anti-vacuity controls for §2a
 
 `#verify_clean` cannot see vacuity.  Each tally above is an equation on a NUMBER, so the way it
 could be empty is that the number is wrong-but-unfalsifiable, or that the lowering is the zero
@@ -584,7 +584,7 @@ theorem ccx_tally_route_recomputes_and_refuses_the_wrong_numbers :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_tally_route_recomputes_and_refuses_the_wrong_numbers
 
-/-! ## §3. THE TIGHT SEAM TABLE, AND THE PER-T FLOOR OF 6 -/
+/-! ## §3. The tight seam table, and the per-T floor of 6 -/
 
 /-- PPMs (merges) per `.prog` cost column.  FIELD ORDER IS `Model.SeamTable`'s, so an instance
 written here is syntactically transportable there — but a table with `perToff = 0` may be
@@ -695,8 +695,8 @@ theorem seamsTight_is_only_sound_under_the_toffoli_t_invariant :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.seamsTight_is_only_sound_under_the_toffoli_t_invariant
 
-/-! ## §4. `seamsTight` AND `ppmFloor6` ARE SOUND AT THE THIRTEEN LEAVES `Shor` CONTAINS
-(AND AT THE DESIGN'S `ctrlH` LEAF)
+/-! ## §4. `seamsTight` and `ppmFloor6` are sound at the thirteen leaves `Shor` contains
+(and at the design's `ctrlH` leaf)
 
 "AT THESE LEAVES", NOT "AT EVERY LEAF".  Fourteen `Circ` terms are stated below — `CCX`, `X`,
 `H`, `CX`, `measure`, `skip`, `Rz` at indices 0/1/2/3, `ctrl (Rz …)` at 0/1/2, and the
@@ -844,7 +844,7 @@ theorem ppmFloor_coefficient_cannot_be_seven :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ppmFloor_coefficient_cannot_be_seven
 
-/-! ## §5. FOUR HONESTY PINS
+/-! ## §5. Four honesty pins
 
 Each records a place where the tight table's justification has a boundary, so a later reader
 cannot mistake §4 for more than it is.  The third (§5c) is the most important: it REFUTES the
@@ -883,7 +883,7 @@ theorem crz1_magic_exceeds_the_cost_column :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.crz1_magic_exceeds_the_cost_column
 
-/-! ### §5c. THE THIRD PIN — `ppmFloor6` IS ALREADY FALSE AT **TWO** TOFFOLIS
+/-! ### §5c. The third pin — `ppmFloor6` is already false at two Toffolis
 
 The refutation of the raised floor does NOT need the program, and it does not need a single
 transcribed number: it fires at the smallest composite the emitter can build.  Two `CCX` gates in
@@ -962,7 +962,7 @@ theorem two_toffolis_are_really_lowered :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.two_toffolis_are_really_lowered
 
-/-! ### §5d. THE FOURTH PIN — THE SAME FAILURE RE-MEASURED AT PROGRAM SCALE
+/-! ### §5d. The fourth pin — the same failure re-measured at program scale
 
 CORROBORATION ONLY.  §5c already refutes `ppmFloor6` above the leaf, over the emitter, with
 nothing transcribed.  This pin re-measures the same failure at the lane's witness, where the
@@ -1031,7 +1031,7 @@ theorem seamsTight_ceiling_still_covers_the_artifact_at_the_witness_on_transcrib
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.seamsTight_ceiling_still_covers_the_artifact_at_the_witness_on_transcribed_literals
 
-/-! ## COMPUTED, NOT VERIFIED
+/-! ## Computed, not verified
 
 Everything below runs the COMPILER (`#eval` / `#guard`), not the kernel.  It is evidence that
 the theorems above are about the numbers they claim to be about, and nothing more. -/
@@ -1085,7 +1085,7 @@ the theorems above are about the numbers they claim to be about, and nothing mor
 floor6 demands {ppmFloor6 { t := 14, toff := 2 }}, ceiling allows \
 {seamsTight.ops { t := 14, toff := 2 }}"
 
-/-! ### THE PROGRAM-SCALE REFUTATION, ON THE LANE'S OWN NUMBERS
+/-! ### The program-scale refutation, on the lane's own numbers
 
 `Parse.lean:302` (`#guard shCEfree.eval (shorEnv 4 3 3 2 2 19) [] == { t := 23274, toff := 3324,
 cliff := 142, rot := 6, meas := 4 }`) and `Bridge.lean:250` (`#guard measC = 137920`).  Both are

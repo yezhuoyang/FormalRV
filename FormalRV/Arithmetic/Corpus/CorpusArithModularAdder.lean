@@ -39,7 +39,7 @@ open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.CorpusArithGidney
 open FormalRV.Arithmetic
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env maGadgets from "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog"
 qparmspec_defs maDefs from "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog"
@@ -60,7 +60,7 @@ theorem maModAddConstReq_present :
 theorem maCtrlModAddConstReq_present :
     (maCtrlModAddConstReq.assumes.isSome && maCtrlModAddConstReq.ensures.isSome) = true := rfl
 
-/-! ## §2 THE TWO READ-REGISTER PREPARATIONS — both UNIFORM, so both are `ascGate`
+/-! ## §2 The two read-register preparations — both uniform, so both are `ascGate`
 
 `prepareConstRead` and `prepareMaskedConstRead` (`ModularAdder/Gidney/Def.lean:240,200`) are
 BOTH written `| 0 => I | k+1 => seq (prev) (cell k)` — the uniform ascending recursion, which is
@@ -161,7 +161,7 @@ theorem maPrepMasked_lower_G (dim bits Nc flag F : Nat) (env venv : List (String
         (fun k => maPrepMaskedCell_lower dim Nc flag k F env venv) bits,
       prepareMaskedConstRead_eq_ascGate Nc flag bits]
 
-/-! ## §3 THE ENVIRONMENT QUESTION — `maGadgets` IS NOT `gidGadgets`
+/-! ## §3 The environment question — `maGadgets` is not `gidGadgets`
 
 Every lowering in `CorpusArithGidney` is stated for `gidGadgets`.  This file parses `maGadgets`
 (15 own + 15 read through `use ../RippleCarryAdder/gidney.prog`), and `elabAt` recurses with the WHOLE list,
@@ -327,7 +327,7 @@ one is a `rfl`, not a bridge. -/
 theorem maCopyFlagG_eq (bits flag : Nat) :
     maCopyFlagG bits flag = copyTargetHighBitToFlag bits flag := rfl
 
-/-! ## §7 THE TWO FOUR-STATEMENT BODIES — `maModAddDirty` and `maFlagUncompute`
+/-! ## §7 The two four-statement bodies — `maModAddDirty` and `maFlagUncompute`
 
 A four-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ s₄))`, so from an outer `G` the call costs 1 and
 the three `.seq`s cost one each down the spine: `s₁` at `G-2`, `s₂` at `G-3`, `s₃` and `s₄` at
@@ -705,7 +705,7 @@ theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
         exact maRegister_false_above de F c bits x _ hb hx (by omega))]
   exact maRegister_basisOf de F c bits x hb hx
 
-/-! ## §12 **THE ROW** — `maModAddConst` MEETS ITS SPEC
+/-! ## §12 The row — `maModAddConst` meets its spec
 
 The four obligations of `TRANSPLANT.md`, in order: the CIRCUIT is §4–§8 (`maModAddConst_lower`),
 the SEMANTICS is free through §12, the ASSUMES is §11's bridge, and the ENSURES is
@@ -922,7 +922,7 @@ theorem maCtrlModAddConstG_wt (dim bits N cst ctl flag : Nat) (hb1 : 1 ≤ bits)
          ⟨by omega, by omega, by omega⟩,
          maCondAddG_wt dim (bits+1) cst ctl (by omega) (by omega) (by omega) hneC⟩
 
-/-! ## §14 THE CONTROLLED ROW'S BANDS — its ancillas are VARIABLES, not `3*bits + 5`
+/-! ## §14 The controlled row's bands — its ancillas are variables, not `3*bits + 5`
 
 `maModAddConst` names its flag by an EXPRESSION (`3*bits + 5`, the internal wire); `maCtrlModAddConst`
 takes `ctl` and `flag` as PARAMETERS and names them by `.var`.  Same shape, different terms, so the
@@ -987,7 +987,7 @@ theorem maCtrlModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx)
         rw [if_neg (by omega)]
         exact adder_input_F_false_above bits x flag (by omega)), hreg]
 
-/-! ## §16 **THE CONTROLLED ROW** -/
+/-! ## §16 The controlled row -/
 
 theorem maCtrlModAddConst_binders : maCtrlModAddConstReq.binders
     = [("x", some (SExpr.var "N")), ("d", some (SExpr.lit 2))] := rfl
@@ -1375,7 +1375,7 @@ theorem maMultTargetSwapG_is_not_trivial :
         (qubit_swap (3*1 + 5 + 1) (3*1 + 1)) = _
   norm_num
 
-/-! ## §14 `maModMultInPlace` — THE GIDNEY-LAYOUT IN-PLACE MULTIPLIER
+/-! ## §14 `maModMultInPlace` — the Gidney-layout in-place multiplier
 
 Three stages, and this file now owns all three: multiply-accumulate by `a` (§12), swap the
 multiplier and target registers (§13), multiply-accumulate by `(N - ainv) % N` — which UNDOES the
@@ -1468,7 +1468,7 @@ theorem maModMultInPlaceG_middle_is_not_trivial (bits N a ainv : Nat) :
       = Gate.seq (maModMultConstG bits N a 2)
           (Gate.seq (maMultTargetSwapG bits 2) (maModMultConstG bits N ((N - ainv) % N) 2)) := rfl
 
-/-! ## §15 THE OTHER TWO SWAP FAMILIES — `register_swap` and `reverse_register_swap`
+/-! ## §15 The other two swap families — `register_swap` and `reverse_register_swap`
 
 Both are `| 0 => Gate.I | k+1 => seq (aux k) (qubit_swap …)`, i.e. `ascGate` over a different wire
 map, and both cells are the LEGACY `qubit_swap` — so both pin at the TERM level, like §13 and unlike
@@ -1567,7 +1567,7 @@ theorem maRegSwapG_and_reverse_differ :
     ∧ maRegSwapG 2 10 20 ≠ maRevRegSwapG 2 10 20 := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-! ## §16 TWO OF `GidneySubtractFixup`'s FIVE "PORT" ROWS ARE **DUPLICATE DEFINITIONS**
+/-! ## §16 Two of `GidneySubtractFixup`'s five "port" rows are duplicate definitions
 
 Found while working the last item of the Arithmetic-port list.  `GidneySubtractFixup/Def.lean`
 declares `loadConst` and `prepareMaskedP`; `ModularAdder/Gidney/Def.lean` declares

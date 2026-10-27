@@ -950,7 +950,7 @@ five `measAdder_N_false_at` limbs keep their numbers across the move (cost
 `measSlots` length `2`); only the SLOT ADDRESSES move, from `[0, 0]` to `[3, 3]`. -/
 def envOne : VarEnv := [("n", 1)]
 
-/-! ### §5a. THE TWO RETIRED FALSIFIERS — RELABELLED AS POSITIVE PROPERTIES (BELIEVED TRUE, OPEN)
+/-! ### §5a. The two retired falsifiers — relabelled as positive properties (believed true, open)
 
 **THE `N_false_at` THAT SHIPPED UNTIL 2026-08-16 WAS UNREFUTABLE, AND THAT IS A SPEC DEFECT,
 NOT A PROOF GAP.**  It was the disjunction `_coherence ∨ _width_one` and BOTH limbs are believed
@@ -1115,7 +1115,7 @@ def measAdder_N_false_at_coherence_width_one : Prop :=
     c_eval C (outerOf 3 (adder_input_F 1 1 1) (adder_input_F 1 0 0))
       = outerOf 3 (adder_input_F 1 1 0) (adder_input_F 1 0 0)
 
-/-! ### §5b. THE REPAIRED `N_false_at` — FOUR CONFIGURATIONS, ALL FOUR PROVED FALSE IN §5c -/
+/-! ### §5b. The repaired `N_false_at` — four configurations, all four proved false in §5c -/
 
 /-- The `R`-space QUBIT line at `n = 1`: "every qubit the program touches is `< 3n`".
 
@@ -1814,7 +1814,7 @@ private def runRec (n a b : Nat) : Nat → Bool :=
 #guard rep "measAdder N_moves: 1 + 1 moves target wire 1"
   (adder_input_F 2 1 1 (target_idx 1) == false && runOut 2 1 1 (target_idx 1) == true)
 
-/-! ## §8. THE VERIFIER GATE -/
+/-! ## §8. The verifier gate -/
 
 #print axioms measAdder_cost_at_width_one
 #print axioms measAdder_R_count_is_false_at_width_one

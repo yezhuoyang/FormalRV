@@ -128,7 +128,7 @@ instance : Inhabited GadgetDecl :=
 def GadgetDecl.toDef (d : GadgetDecl) : GadgetDef :=
   { name := d.name, params := d.params, body := d.body, doc := "" }
 
-/-! ### THE REFUSAL TYPE.
+/-! ### The refusal type.
 
 IT IS DECLARED HERE, ABOVE `ProgFile`, AND NOT AT §7 WHERE `checkFile` SPENDS IT.  Two
 things now need it before §7: `ProgFile` CARRIES the define-expansion refusals the parser
@@ -800,7 +800,7 @@ where
     nothing can be recorded (`atom` THROWS on a call there rather than noting it). -/
 def parseExpr (s : String) : Except String GExpr := (parseExprIn none s).run' []
 
-/-! ## §2b SPEC PROPOSITIONS — `SpecTem/GRAMMAR.md` §2 and §3
+/-! ## §2b Spec propositions — `SpecTem/GRAMMAR.md` §2 and §3
 
 **ONE GRAMMAR, ONE PARSER.**  This is not a second parser: it is the same file reader, and the
 arithmetic inside every comparison is `parseExpr` above — the SAME `GExpr` a wire index is written
@@ -1465,7 +1465,7 @@ private def takeIndented (ind : Nat) : List String → List String × List Strin
     list was written to prevent. -/
 private def specLinesNotYet : List String := ["outcomes", "resource", "∀", "∃"]
 
-/-! ### A `define` DECLARATION — `SpecTem/GRAMMAR.md` §5 -/
+/-! ### A `define` declaration — `SpecTem/GRAMMAR.md` §5 -/
 
 /-- The index of the `)` matching the `(` at `i`. -/
 private def matchParen (cs : List Char) (i : Nat) : Option Nat := Id.run do
@@ -1546,7 +1546,7 @@ private def prefixBinders (t : String) : List String :=
     let nm := (String.mk (frag.trim.toList.takeWhile (fun c => c != '<' && c != '.'))).trim
     if nm.isEmpty then none else some nm)
 
-/-! ### `assumes` / `ensures` — READ BY `QParamParser`, NOT BY A SECOND READER
+/-! ### `assumes` / `ensures` — read by `QParamParser`, not by a second reader
 
 §6's state language (`Band` / `Writer` / `Ket` / `Assertion`) has exactly one reader in this tree,
 `FormalRV/QParamSpec/QParamParser.lean`, and these three helpers CALL it.  Nothing below defines a
@@ -2198,7 +2198,7 @@ def dischargeWire (bs : List (String × GExpr)) (wire W : GExpr) : Option String
   | some r => some r
   | none   => bs.findSome? (fun (v, b) => dischargeAffine wire W v b)
 
-/-! ## §7b. THE RECORD BASE, ACROSS CALLS
+/-! ## §7b. The record base, across calls
 
 `slotsInOrder` has NO `.call` arm, so a unit that measures nothing and delegates everything showed
 an EMPTY slot list and the whole classical block was a no-op on it.  That is exactly the shape of
@@ -2466,7 +2466,7 @@ def recBaseOf (rb : String → Option Nat) (d : GadgetDecl) : RecBase :=
                | []       => .literal
                | v0 :: vs => if vs.all (fun x => x == v0) then .literal else .ambiguous)
 
-/-! ## §7c. THE RECORD BAND ACROSS CALLS — **FINISHING A REPAIR THE SIBLING CLAUSE ALREADY HAS**
+/-! ## §7c. The record band across calls — finishing a repair the sibling clause already has
 
 **A CALL IS A RECORD ORIGIN** — `recOriginsX` (`:2028` above) has said so since 2026-08-19,
 and clause (1d) has decided the BASE of a delegated band ever since.  Clauses (1b)

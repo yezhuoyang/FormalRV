@@ -109,7 +109,7 @@ theorem loopsRun_of_isGround :
       have h' := Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.isGround] using h)
       simp only [loopsRun, iha h'.1 aenv env, ihb h'.2 aenv env, Bool.and_self]
 
-/-! ## §1b. WHAT THE SYNTACTIC GUARDS ACTUALLY GUARANTEE — a design finding, and a repair
+/-! ## §1b. What the syntactic guards actually guarantee — a design finding, and a repair
 
 `Circ` carries NINE syntactic guards — `isGround`, `hasCall`, `noCall`, `comReady`, `classicalOK`,
 `basisDefined`, `reverseOk`, `loopsRun`, `costDefined`.  They are named for the properties they are
@@ -471,7 +471,7 @@ theorem lower_unrollDown (g : Nat -> Circ) (env : VarEnv) (off : Nat) (n : Nat)
   rw [FormalRV.QParam.unrollDown]
   exact lower_downFrom aenv n g env off Circ.skip hg (lower_skip aenv env off)
 
-/-! ### CORRECTION — THE CONTROL SIDE CONDITION IS *SYNTACTIC*, AND THE RULE IS TOTAL
+/-! ### Correction — the control side condition is *syntactic*, and the rule is total
 
 `lower_ctrl` above takes "control-introduction succeeds on the compiled body" as a HYPOTHESIS.
 That is not knowing how to compile: it hands the caller a proof obligation about the TARGET.  The
@@ -686,7 +686,7 @@ theorem lower_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ} {cell 
         List.range_succ, List.foldl_append]
       rfl
 
-/-! ### §1b.3 THE TWO ANALYSES NOW AGREE ABOUT THEIR DOMAIN
+/-! ### §1b.3 The two analyses now agree about their domain
 
 `SPEC_NORM` makes correctness and resource INDEPENDENT: they share the elaborator and nothing else,
 and §2's record enforces that structurally (`S`/`A` never mention `Cost`; `R` never mentions

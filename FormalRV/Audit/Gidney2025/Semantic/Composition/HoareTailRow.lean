@@ -54,7 +54,7 @@ open HoareLoop1CopyCells (wordCells window registers)
 open HoareAddNoCarry (dataCellsAt)
 open HoareDlogTables (Tables)
 
-/-! ## §1 THE VALUES -/
+/-! ## §1 The values -/
 
 /-- the first loop is called at `tOff = P * primeStride`; every other name is the unit's own -/
 def loopValues (v : String → Nat) : String → Nat
@@ -90,7 +90,7 @@ theorem relStride_split (v : String → Nat) (h1 : 1 ≤ v "w1" / 2) (h2 : 1 ≤
   unfold relStride
   omega
 
-/-! ## §2 THE FIRST LOOP'S COMMAND AVOIDS EVERY WIRE ABOVE ITS OWN RECORD BAND -/
+/-! ## §2 The first loop's command avoids every wire above its own record band -/
 
 /-- the whole first-loop command avoids every wire at or above `cb + W1 * recordStride`
 (the coherent row's own frame lemma). -/
@@ -101,7 +101,7 @@ theorem loop1_command_avoids (F : Nat) (c : Ctx) (v : String → Nat)
     ComAvoids q (HoareLoop1Lowering.command v aenv) :=
   HoareLoop1Contract.command_avoids_above F c v hv hr aenv q hq
 
-/-! ## §3 THE PARSED BODY, PINNED -/
+/-! ## §3 The parsed body, pinned -/
 
 def body : Circ := match GadgetEnv.find gGadgets "tailAfterPrimes" with
   | some d => d.body
@@ -159,7 +159,7 @@ theorem bodyAt_shape (cbv : Nat) : bodyAt cbv = .seq (.call "gLoop1" (loopArgsAt
 /-- the window is the tail-window module's window body with `cb` substituted -/
 theorem windowAt_eq (cbv : Nat) : windowAt cbv = windowBody.substE [("cb", .lit cbv)] := rfl
 
-/-! ## §4 THE FIRST LOOP, LOWERED AT ITS SUBSTITUTED BODY -/
+/-! ## §4 The first loop, lowered at its substituted body -/
 
 def loopParams : List String :=
   ["W1", "w1", "m", "D", "expBase", "dlogBase", "addrBase", "ppBase", "tOff", "cb"]
@@ -430,7 +430,7 @@ theorem loop1_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : V
     (fun j _ ↦ iteration_instantiated_lower_parent G (loopValues v) j aenv env hD)
 
 
-/-! ## §5 THE DLOG READOUT LOOP, LOWERED -/
+/-! ## §5 The dlog readout loop, lowered -/
 
 theorem eval_var_cons_ne (env : VarEnv) (aenv : ArrEnv) (name s : String) (x : Nat)
     (h : name ≠ s) :
@@ -461,7 +461,7 @@ theorem mz_loop_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
   exact toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ (toBaseCom_measure aenv (v "dim") env _ _)
     (toBaseCom_cif aenv (v "dim") env _ _ _ (toBaseCom_X aenv (v "dim") env _))
 
-/-! ## §6 ONE WINDOW, LOWERED -/
+/-! ## §6 One window, lowered -/
 
 /-- the phase table offset of window `j`, record `b` -/
 def phaseOff (v : String → Nat) (j b : Nat) : Nat := j * 2 ^ v "w1" * 4096 + b * 2 ^ (v "w1" / 2)
@@ -622,7 +622,7 @@ theorem window_lower_parent (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env 
     rw [eval_var_cons_ne _ _ _ _ _ hn]
     exact hv name
 
-/-! ## §7 THE WHOLE PARSED CALL -/
+/-! ## §7 The whole parsed call -/
 
 noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) : BaseCom (v "dim") :=
   .useq (HoareLoop1Lowering.command (loopValues v) aenv)
@@ -656,7 +656,7 @@ theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (fun j _ ↦ window_lower_parent (G + 9) v aenv env j tb hT hv)
 
 
-/-! ## §8 THE ROW'S `requires`, DECODED -/
+/-! ## §8 The row's `requires`, decoded -/
 
 /-- the row is stated at the first-loop contract's fuel (the callee row is consumed at it) -/
 def tailFuel (F : Nat) (v : String → Nat) : Nat :=
@@ -751,7 +751,7 @@ theorem layout_of_requires (f : Nat) (c : Ctx) (v : String → Nat)
   exact lt_of_holds _ _ _ _ _ _ _ (lit 0)
     (valN_sub _ _ _ _ _ _ _ (vv "w1") hd (Nat.div_le_self _ _)) h2
 
-/-! ## §9 THE TABLE LAW, DECODED AND RE-ENCODED FOR THE FIRST-LOOP CALLEE -/
+/-! ## §9 The table law, decoded and re-encoded for the first-loop callee -/
 
 def tailOffset : SExpr :=
   .add (.mul (.var "P") (.var "primeStride")) (.mul (.var "j") (.pow (.lit 2) (.var "w1")))
@@ -985,7 +985,7 @@ theorem loop1_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (fun j addr hj ha ↦ tail_table F c v hv hr tanf ht T hT j addr hj ha) ht
 
 
-/-! ## §10 THE FIRST-LOOP ROW, CONSUMED AS A CELLS TRIPLE WITH THE TAIL'S RECORD BANDS RIDING -/
+/-! ## §10 The first-loop row, consumed as a cells triple with the tail's record bands riding -/
 
 theorem mem_wordCells (base stride n x : Nat) (p : Nat × Bool) :
     p ∈ wordCells base stride n x ↔ ∃ k, k < n ∧ p = (base + stride * k, x.testBit k) := by
@@ -1048,7 +1048,7 @@ theorem loopOut_fit (v : String → Nat) (h : Layout v) (sum : Nat) :
     dsimp only <;> omega
 
 
-/-! ## §11 CELL BOOKKEEPING -/
+/-! ## §11 Cell bookkeeping -/
 
 theorem satCells_append_iff {dim : Nat} (A B : List (Nat × Bool))
     (hA : ∀ p ∈ A, p.1 < dim) (hB : ∀ p ∈ B, p.1 < dim) (ρ : DensityMat dim) :
@@ -1140,7 +1140,7 @@ def tailState (v : String → Nat) (y j : Nat) : List (Nat × Bool) :=
   expC v y ++ rail1C v ++ addrC v 0 ++ zeroBandCells (v "ppBase") (2 ^ v "w1") ++ relC v j
 
 
-/-! ## §12 THE WINDOW PIECES: MEMBERSHIP, FIT, SPLITS -/
+/-! ## §12 The window pieces: membership, fit, splits -/
 
 theorem mem_map_range {n : Nat} {g : Nat → Nat × Bool} {p : Nat × Bool} :
     p ∈ (List.range n).map g ↔ ∃ k, k < n ∧ p = g k := by
@@ -1344,7 +1344,7 @@ theorem relZ'_fit (v : String → Nat) (h : Layout v) (j : Nat) (hj : j < v "W1"
   fun p hp ↦ relC'_fit v h j hj p ((rel_split' v h j hj p).mpr (Or.inl hp))
 
 
-/-! ## §13 THE WINDOW'S SEVEN STATEMENTS, AS CELLS TRIPLES -/
+/-! ## §13 The window's seven statements, as cells triples -/
 
 
 /-! avoidance of each window command by the wires it does not touch -/
@@ -1416,7 +1416,7 @@ theorem relHigh_avoids (v : String → Nat) (h : Layout v) (j : Nat) (q : Nat)
     (fun i hi ↦ by omega) (fun i hi ↦ by omega) (fun i hi ↦ by unfold wH at hq; omega)
 
 
-/-! ## §14 THE COPY ROW AT THE TAIL CONTEXT, THE READOUT STEP, AND ONE WINDOW -/
+/-! ## §14 The copy row at the tail context, the readout step, and one window -/
 
 /-- the window copy and uncopy are the first-loop copy ROW (`cxCascade`'s parsed block) read
 at the callee context that the tail's `requires` supplies; the valuation differs from the
@@ -1528,7 +1528,7 @@ theorem mz_step (v : String → Nat) (h : Layout v) (x : Nat) :
     tauto
 
 
-/-! ## §15 ONE WINDOW: SEVEN STATEMENTS, SEVEN CELL LISTS -/
+/-! ## §15 One window: seven statements, seven cell lists -/
 
 theorem fit_app {dim : Nat} {A B : List (Nat × Bool)} (hA : ∀ p ∈ A, p.1 < dim)
     (hB : ∀ p ∈ B, p.1 < dim) : ∀ p ∈ A ++ B, p.1 < dim := by
@@ -1617,7 +1617,7 @@ theorem step_geometry (v : String → Nat) (h : Layout v) (j : Nat) (hj : j < v 
   exact ⟨g1, g2, g3, h.pp_dim, g5, g6, g4', g5', g6', g14, g17, by omega⟩
 
 
-/-! ## §16 THE PARSED ROW: WRITERS, THE WHOLE TRIPLE, THE BLOCK -/
+/-! ## §16 The parsed row: writers, the whole triple, the block -/
 
 /-- the parsed `assumes` of `tailAfterPrimes`: the first loop's seven factors, the record band
 now the unit's whole declared width -/

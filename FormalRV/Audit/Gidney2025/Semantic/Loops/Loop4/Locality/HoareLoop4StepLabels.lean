@@ -48,7 +48,7 @@ open HoareLoop4StepCells (Layout geo lk relW relWH)
 open HoareLoop4Admission (stepSize)
 open HoareLoop4Window (window window_bit)
 
-/-! ## §1 THE TRIP'S VALUES -/
+/-! ## §1 The trip's values -/
 
 section Values
 variable (v : String → Nat) (tanf : Nat → Nat) (acc res : Nat)
@@ -103,7 +103,7 @@ theorem t2_lt : t2 v tanf res < 2 ^ (v "f" + 1) := anfFoldN_lt _ _ _ _ _ _
 
 end Values
 
-/-! ## §2 THE INPUT LABEL -/
+/-! ## §2 The input label -/
 
 section Label
 variable (v : String → Nat) (sp : Nat → Bool) (acc res : Nat)
@@ -244,7 +244,7 @@ theorem lab0_out (q : Nat) (hq : Outside v q) : lab0 v sp acc res q = sp q := by
 
 end Label
 
-/-! ## §3 THE STAGE LABELS -/
+/-! ## §3 The stage labels -/
 
 section Stages
 variable (v : String → Nat) (tanf : Nat → Nat) (sp : Nat → Bool) (acc res : Nat)
@@ -320,7 +320,7 @@ noncomputable def g16 (m1 m m2 : Nat) : Nat → Bool :=
 
 end Stages
 
-/-! ## §4 THE STAGES, POINTWISE -/
+/-! ## §4 The stages, pointwise -/
 
 section Pointwise
 variable (v : String → Nat) (tanf : Nat → Nat) (sp : Nat → Bool) (acc res : Nat)

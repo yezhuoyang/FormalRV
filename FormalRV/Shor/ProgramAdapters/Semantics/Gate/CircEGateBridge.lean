@@ -398,7 +398,7 @@ theorem toEGate_forRangeH_foldr_map (env : VarEnv) (aenv : ArrEnv) (v : String) 
         (EGate.base Gate.I) = _
   rw [List.foldr_map]
 
-/-! ## §6. THE BRIDGE -/
+/-! ## §6. The bridge -/
 
 /-- **THE MEASURED BRIDGE.**  On the measured fragment, the program language's `denote`
 semantics acts on the QUBIT register exactly as the repo's measured `EGate` IR does — at every

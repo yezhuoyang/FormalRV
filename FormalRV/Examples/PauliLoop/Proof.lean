@@ -137,7 +137,7 @@ theorem loop_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N : Nat)
     · rw [flip_fold_apply_ge N _ w (by omega), writeBits_range, writeBits_range,
           if_neg hw, if_neg hw]
 
-/-! ## §6 THE SATISFIABILITY COMPANIONS — **AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE**
+/-! ## §6 The satisfiability companions — an unsatisfiable hypothesis passes every gate
 
 `pauli_correct` and `seq_correct` are both of the form *"…for every `dim` and every environment the
 `requires` admits…"*.  If NO environment satisfied the `requires`, both would be vacuously true and

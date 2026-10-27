@@ -82,7 +82,7 @@ level just large enough to satisfy the block's demand.  This — not `rise` — 
 must compare against `Device.maxPatches`. -/
 def Ledger.boardPatches (x : Ledger) : Nat := x.need + x.rise
 
-/-! ## §2. THE LAWS OF THE LEDGER. -/
+/-! ## §2. The laws of the ledger. -/
 
 /-- **WELL-FORMEDNESS.**  A block cannot END higher than it PEAKED: exit level `give - need` is at
 most the peak `rise`.
@@ -201,7 +201,7 @@ a rewrite rather than a `whnf` through the whole compiled program. -/
 @[simp] theorem progLedger_stmt (env : String → Nat) (s : QECStmt) :
     progLedger env (.stmt s) = stmtLedger s := rfl
 
-/-! ### EVERY LEDGER THE WALK BUILDS IS WELL-FORMED.
+/-! ### Every ledger the walk builds is well-formed.
 
 So the `Ledger.Wf` hypothesis on `comp_id_right` is always dischargeable at a real program, and the
 junk value `⟨0,5,0⟩` is unreachable rather than merely unwanted. -/
@@ -262,7 +262,7 @@ theorem ledgerOver_drift (start n g r : Nat) (f : Nat → Ledger) (hwf : g ≤ r
       simp only [Ledger.comp, Ledger.mk.injEq, Nat.succ_mul]
       refine ⟨by omega, by omega, by omega⟩
 
-/-! ## §5. THE DEFECT, AS A THEOREM. -/
+/-! ## §5. The defect, as a theorem. -/
 
 /-- Does this program ever touch the board? -/
 def touchesBoard : QECProg → Bool
@@ -358,7 +358,7 @@ theorem touchesBoard_separates :
     touchesBoard drainRefill = true
       ∧ touchesBoard (.stmt (.extract (.lit 25))) = false := ⟨rfl, rfl⟩
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean id_wf
 #verify_clean comp_wf

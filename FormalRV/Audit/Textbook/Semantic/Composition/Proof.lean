@@ -77,7 +77,7 @@ open FormalRV.QParamSpec.BasisRail
     neither imports the other — so it belongs in their common ancestor, which is this file. -/
 theorem idm_isId : (MapExpr.gen (GExpr.var "#i")).isId = true := rfl
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE
+/-! ## §1 The program and spec halves, from the file
 
 REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
 dependency. After editing `Shor.prog`, change THIS file (not just `touch` it: lake hashes
@@ -86,7 +86,7 @@ content) or the constants below silently keep the OLD parse. -/
 prog_env shGadgets from "FormalRV/Examples/Shor/Shor.prog"
 qparmspec_defs shDefs from "FormalRV/Examples/Shor/Shor.prog"
 
-/-! ## §2 THE TWENTY-SIX BLOCKS -/
+/-! ## §2 The twenty-six blocks -/
 
 qparmspec_def shShorReq from "FormalRV/Examples/Shor/Shor.prog" for "shor"
 qparmspec_def shNparHReq from "FormalRV/Examples/Shor/Shor.prog" for "nparH"
@@ -115,7 +115,7 @@ qparmspec_def shSwapAccMultReq from "FormalRV/Examples/Shor/Shor.prog" for "swap
 qparmspec_def shMajChainInvReq from "FormalRV/Examples/Shor/Shor.prog" for "majChainInv"
 qparmspec_def shMAJinvReq from "FormalRV/Examples/Shor/Shor.prog" for "MAJinv"
 
-/-! ## §3 THE PINS -/
+/-! ## §3 The pins -/
 
 theorem shGadgets_count : shGadgets.length = 25 := rfl
 
@@ -146,7 +146,7 @@ theorem shSwapAccMultReq_present : (shSwapAccMultReq.assumes.isSome && shSwapAcc
 theorem shMajChainInvReq_present : (shMajChainInvReq.assumes.isSome && shMajChainInvReq.ensures.isSome) = true := rfl
 theorem shMAJinvReq_present : (shMAJinvReq.assumes.isSome && shMAJinvReq.ensures.isSome) = true := rfl
 
-/-! ## §4 THE FIRST SHOR ROWS, DISCHARGED
+/-! ## §4 The first Shor rows, discharged
 
 Three cells, all `basis → basis`, all through `BasisRail.specTriple_of_basis_relabel`.
 `swapW` and `qubitSwap` are the same three-CNOT cell under two names; `MAJ` is the primer's cell
@@ -748,7 +748,7 @@ theorem majinv_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
     rw [hfin]
     rfl
 
-/-! ## §N THE VERIFIED ARITHMETIC LAYER, SPEAKING ON THE CORPUS RAIL
+/-! ## §N The verified arithmetic layer, speaking on the corpus rail
 
 **DO NOT RE-PROVE THE ADDER.**  `FormalRV/Arithmetic/Cuccaro/` already carries the semantic
 correctness of the previous design's Vanilla Shor arithmetic, and it is the SAME CIRCUIT this file's
@@ -846,7 +846,7 @@ theorem cuccaro_uma_chain_reverse_eq_downGate :
 
 /-! the two cell call-terms, named once -/
 
-/-! ### THE PINS, **ENV- AND ARG-GENERAL** — what a COMPOSITE can actually quote
+/-! ### The pins, env- and arg-general — what a composite can actually quote
 
 A pin stated at ONE env and ONE arg spelling is unusable inside a composite.  When `condAdd`
 inlines, `elabAt` literalises its arguments (`elab_call_idM`), so the inner call reads
@@ -1306,7 +1306,7 @@ theorem adder_row_is_satisfiable (F : Nat) (c : Ctx)
     specTriple shAdderReq shDefs F c 3 (gateCom 3 (cuccaro_n_bit_adder_full 1 0)) :=
   adder_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (adder_lower 3 1 0)
 
-/-! ## §N.4 THE `define` CHAINS — `bit` and `xorN`
+/-! ## §N.4 The `define` chains — `bit` and `xorN`
 
 `xorN` is `Shor.prog`'s most-reused `define`: `prepConst`, `prepMasked`, `majChain` and
 `umaChainRev` all state an `ensures` in terms of it.  Read through `BasisRail` §8 exactly as
@@ -1387,7 +1387,7 @@ theorem sh_xorN_value_is_satisfiable (c : Ctx) :
   rw [e] at h
   exact h
 
-/-! ## §N.5 `maj3`, `carryAt`, AND THE CARRY BRIDGE
+/-! ## §N.5 `maj3`, `carryAt`, and the carry bridge
 
 THE FUEL RECURRENCES DIFFER PER DEFINE, and each must be read off its own body:
 `bit` → `F+1`; `maj3` → `F+1`; `xorN` → `F + (k+1)` (recursion at the SAME depth as its `bit`s);
@@ -2319,7 +2319,7 @@ theorem majChainInv_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 3 (cuccaro_maj_chain_inv 1 0)) :=
   majChainInv_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChainInv_lower 3 1 0)
 
-/-! ## §N.10 **THE `prepConst` ROW** — the FIRST CONSUMER OF §12c, THE TRANSPLANT DRIVER
+/-! ## §N.10 The `prepConst` row — the first consumer of §12c, the transplant driver
 
 ```
 gadget prepConst[q: base + 2*bits + 1](bits, base, cst):
@@ -3017,7 +3017,7 @@ theorem cuccaro_adder_within (n q lo hi : Nat) (h1 : lo ≤ q) (h2 : q + 2*n + 1
   ⟨cuccaro_maj_chain_within n q lo hi h1 h2,
    cuccaro_uma_chain_reverse_within n q lo hi h1 h2⟩
 
-/-! ## §N.12 **THE FIRST COMPOSITE LOWERING** — `condAdd` = `prepMasked ⨾ adder ⨾ prepMasked`
+/-! ## §N.12 The first composite lowering — `condAdd` = `prepMasked ⨾ adder ⨾ prepMasked`
 
 ```
 gadget condAdd[q: base + 2*bits + 1](bits, base, cst, flag):
@@ -3426,7 +3426,7 @@ theorem condAdd_row_is_satisfiable (F : Nat) (c : Ctx)
   condAdd_meets_its_spec F c 6 2 0 3 5 hnc hbc hcc hfc (by norm_num) (Or.inr (by omega))
     (by omega) (by omega) 0 [] [] _ (condAdd_lower_G 6 2 0 3 5 0 [] [])
 
-/-! ## §N.14 **`condSub`** — a row with NO PROOF, only a PARAMETERISATION
+/-! ## §N.14 `condSub` — a row with no proof, only a parameterisation
 
 ```
 gadget condSub[q: base + 2*bits + 1](bits, base, N, flag):
@@ -3506,7 +3506,7 @@ theorem condSub_row_is_satisfiable (F : Nat) (c : Ctx)
   condSub_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
     (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (condSub_lower_G 6 2 0 3 5 0 [] [])
 
-/-! ## §N.15 **`compareConst`** — the MATHEMATICS WAS ALREADY PROVED
+/-! ## §N.15 `compareConst` — the mathematics was already proved
 
 ```
 gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
@@ -3627,7 +3627,7 @@ theorem ccCX_lower (dim B bits FL F : Nat) (env venv : List (String × Nat)) :
       = some (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL)) :=
   cxLit_lower_G dim (B + 2*bits) FL F env venv
 
-/-! ## the LOWERING -/
+/-! ## The lowering -/
 
 abbrev ccPrep (bits B N : Nat) : Gate := cuccaro_prepareConstRead bits B (2^bits - N)
 
@@ -3966,7 +3966,7 @@ theorem ctrlCompare_assumes : shCtrlCompareReq.assumes
 theorem ctrlCompare_ensures : shCtrlCompareReq.ensures
     = some { ket := Ket.w tcEnsuresW } := rfl
 
-/-! ## the LOWERING -/
+/-! ## The lowering -/
 
 theorem ctrlCompare_lower_G (dim bits B C CT FL F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+13) env
@@ -4256,7 +4256,7 @@ theorem ctrlCompare_row_is_satisfiable (F : Nat) (c : Ctx)
     (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
     0 [] [] _ (ctrlCompare_lower_G 7 2 0 3 6 5 0 [] [])
 
-/-! ## §N.17 **`revRegSwap`** — and `rev` MEETS THE PRIOR DESIGN'S BIT-REVERSAL
+/-! ## §N.17 `revRegSwap` — and `rev` meets the prior design's bit-reversal
 
 ```
 gadget revRegSwap[q: oA + oB + n](n, oA, oB):
@@ -4281,7 +4281,7 @@ induction go is
 The two bands are read at `oA + 1*j` (`strideWires _ 1 _`), and `1 * j` does NOT reduce to `j`
 at a symbolic `j` — every band access needs an `omega`-backed `show`. -/
 
-/-! ## §R the `rev` VALUE CHAIN -/
+/-! ## §R The `rev` value chain -/
 
 theorem revN_eq_bitReverseVal (n x : Nat) : revN n x = bitReverseVal n x := by
   unfold revN bitReverseVal
@@ -4405,7 +4405,7 @@ theorem sh_rev_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
     (fun f => valN_var _ _ _ _ _ rfl) (fun f => valN_var _ _ _ _ _ rfl)
     (fun f => valN_var _ _ _ _ _ rfl)
 
-/-! ## the LOWERING -/
+/-! ## The lowering -/
 
 noncomputable abbrev swapCom (dim A B : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.CNOT A B))
@@ -5016,7 +5016,7 @@ noncomputable abbrev cmCtrlCompare (dim bits B C CT FL : Nat) : BaseCom dim :=
         (Com.useq (gateCom dim (cuccaro_maj_chain_inv bits B))
           (caPM dim B (2^bits - C) CT bits))))
 
-/-! ## THE LOWERING -/
+/-! ## The lowering -/
 
 theorem cAddModN_lower_G (dim bits B N C CT FL F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+19) env
@@ -5155,7 +5155,7 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
               rw [decide_eq_true_iff, ha]; simp]
         rfl
 
-/-! ## §N.22 **STATE NORMALISATION** — turning READINGS into a STATE MAP
+/-! ## §N.22 State normalisation — turning readings into a state map
 
 §13 says the composable unit is the basis ACTION, and §N.21 supplies the mathematics; what was
 missing between them is that the prior design gives its results as READINGS (`cuccaro_target_val`,
@@ -5842,7 +5842,7 @@ theorem cAddModN_row_is_satisfiable (F : Nat) (c : Ctx)
     (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
     0 [] [] _ (cAddModN_lower_G 9 3 0 4 1 8 7 0 [] [])
 
-/-! ## §N.26 **THE BRIDGE TO `FormalRV/Arithmetic/ModMult/`** — a SHAPE identity
+/-! ## §N.26 The bridge to `FormalRV/Arithmetic/ModMult/` — a shape identity
 
 **THE PREVIOUS DESIGN ALREADY PROVES THE MODULAR MULTIPLIER.**  `Shor.prog`'s `cAddModN`
 body is a TRANSCRIPTION of `sqir_style_controlledModAddConst_candidate`
@@ -6404,7 +6404,7 @@ theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
     exact mcCells F cc dim bits ju ((jv + a*ju) % N) mcEnsE (hn _) hens
       (valN_toN (hu _)) hb1 hdim p hp
 
-/-! ## §N.32 **THE `modMulConst` ROW, CLOSED** -/
+/-! ## §N.32 The `modMulConst` row, closed -/
 
 /-- **THE TWO HALVES MEET** for `modMulConst`. -/
 theorem modMulConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a : Nat)
@@ -7894,7 +7894,7 @@ theorem modMulMCP_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
     0 [] [] Cm hCm⟩
 
-/-! ## §N `nparH` — THE Σ ROW, AT **THIS** FILE'S BLOCK
+/-! ## §N `nparH` — the Σ row, at this file's block
 
 **`Shor.prog` AND `primer.prog` BOTH DECLARE `nparH`, AND THEY ARE DIFFERENT PARSES** —
 this one binds `v`, the primer's binds `x` — over different `DefEnv`s.  `CorpusPrimer.nparH_correct`
@@ -7977,7 +7977,7 @@ theorem shNparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
         hp]
     norm_num
 
-/-! ## §17 `measurePhase` — THE PHASE REGISTER IS MEASURED AND RELEASED
+/-! ## §17 `measurePhase` — the phase register is measured and released
 
 The gadget is `for 0 ≤ i < n: measure base+i ↦ c[cb+i]; when c[cb+i]: X(base+i)` — a measure-and-
 fix-up band.  Its `ensures` is the bare writer `|0⟩_q[base, base+n)`, so
@@ -8002,7 +8002,7 @@ open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
 open FormalRV.Examples.Grover.Readout (ez_recordBandAt)
 open Matrix
 
-/-! ### §17a THE PARSE PINS -/
+/-! ### §17a The parse pins -/
 
 /-- the parsed body of `measurePhase`, verbatim — pinned by `mp_is_the_parse`. -/
 def mpLoop : Circ :=
@@ -8053,7 +8053,7 @@ theorem mp_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
                     (.range .q (.var "base")
                       ((SExpr.var "base").add (SExpr.var "n"))))))ᴴ)) := rfl
 
-/-! ### §17b THE ROW -/
+/-! ### §17b The row -/
 
 /-- **`Shor`'s `measurePhase` MEETS ITS SPEC** — every measured wire of the phase
 register returns to `|0⟩`, at EVERY input value `x` the `assumes` can carry. -/
@@ -8123,7 +8123,7 @@ theorem measurePhase_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n base rec c
       omega)
     i (by simpa [nexpr_eval] using hi) C hC _ (hzin i hi)
 
-/-! ### §17c THE LOWERING, SUPPLIED -/
+/-! ### §17c The lowering, supplied -/
 
 /-- the lowering at `n = 2, base = 1, rec = 3, cb = 5, dim = 8` — COMPUTED by `rfl`, not assumed.
     Note the asymmetry, which is `toBaseCom`'s: the QUBIT index carries `off` (here `0`), the
@@ -8321,7 +8321,7 @@ theorem qftInv_lower (dim base n F : Nat) (venv : VarEnv) :
         (fun k => by simpa using swapcell_lower dim base n (0 + k) F venv) (n / 2)]
   rfl
 
-/-! ## §Q.3 THE MATRICES, AND `c_eval` AS A CONJUGATION -/
+/-! ## §Q.3 The matrices, and `c_eval` as a conjugation -/
 
 noncomputable def ascMat {dim : Nat} (cell : Nat → Square dim) : Nat → Square dim
   | 0 => 1
@@ -8400,7 +8400,7 @@ theorem c_eval_qftInvCom (dim base n : Nat) (ρ : DensityMat dim) :
       qftInvMat, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-! ## §Q.4 THE BIT CALCULUS OF A BAND VALUE `y + 2^i * W` -/
+/-! ## §Q.4 The bit calculus of a band value `y + 2^i * W` -/
 
 theorem mod_two_pow_succ (V m : Nat) :
     V % 2 ^ (m + 1) = V % 2 ^ m + (if Nat.testBit V m then 2 ^ m else 0) := by
@@ -8452,7 +8452,7 @@ theorem update_bandAssign (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
   · rw [update_neq _ _ _ _ (by omega), bandAssign_off base n u w hw,
         bandAssign_off base n v w hw]
 
-/-! ## §Q.5 THE RUNG CHAIN IS ONE PHASE -/
+/-! ## §Q.5 The rung chain is one phase -/
 
 noncomputable def bket (dim base n v : Nat) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   f_to_vec dim (FormalRV.QParam.Ex1.bandAssign base n v)
@@ -8475,7 +8475,7 @@ theorem exp_rung (i s : Nat) (h : s ≤ i) :
   have hd : ((2 : ℂ) ^ (i - s)) ≠ 0 := pow_ne_zero _ two_ne_zero
   field_simp
 
-/-! ### THE BAND KET OVER A GENERAL BACKGROUND
+/-! ### The band ket over a general background
 
 **A GADGET ROW IS ABOUT A ZERO BACKGROUND, AND THAT IS A SPEC-DESIGN CHOICE, NOT A LAW.**
 `Assertion.toVec` denotes from `(fun _ => false)`, so `bket dim base n v` — the state every `_acts`
@@ -8747,7 +8747,7 @@ theorem ladder_acts (dim base n : Nat) (hbn : base + n ≤ dim) (v0 : Nat) :
   rw [← bketOver_false dim base n v0, ← psiOver_false dim base n i v0]
   exact ladder_acts_over dim base n (fun _ => false) hbn v0 i hi
 
-/-! ## §Q.8 THE REVERSING SWAP LAYER -/
+/-! ## §Q.8 The reversing swap layer -/
 
 theorem swpMat_basis (dim A B : Nat) (hA : A < dim) (hB : B < dim) (hne : A ≠ B) (f : BasisFn) :
     swpMat dim A B * f_to_vec dim f = f_to_vec dim (swapAct A B f) := by
@@ -8843,7 +8843,7 @@ theorem swapLayer_acts (dim base n : Nat) (hbn : base + n ≤ dim) (w : Nat) :
   rw [← bketOver_false dim base n w, ← bketOver_false dim base n (revN n w)]
   exact swapLayer_acts_over dim base n (fun _ => false) hbn w
 
-/-! ## §Q.8b `rev` IS AN INVOLUTION ON `[0, 2ⁿ)` -/
+/-! ## §Q.8b `rev` is an involution on `[0, 2ⁿ)` -/
 
 theorem revN_lt (n v : Nat) : revN n v < 2 ^ n := by
   have h : revN n v = funbool_to_nat n (fun j => Nat.testBit v j) := by
@@ -8862,7 +8862,7 @@ theorem revN_revN (n x : Nat) (hx : x < 2 ^ n) : revN n (revN n x) = x := by
         Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx
           (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
-/-! ## §Q.8c THE WHOLE GADGET, AS A STATE MAP -/
+/-! ## §Q.8c The whole gadget, as a state map -/
 
 theorem qftInvMat_acts_over (dim base n : Nat) (bg : Nat → Bool)
     (hbn : base + n ≤ dim) (x : Nat) (hx : x < 2 ^ n) :
@@ -8885,7 +8885,7 @@ theorem qftInvMat_acts (dim base n : Nat) (hbn : base + n ≤ dim) (x : Nat) (hx
   rw [qftInvMat_acts_over dim base n (fun _ => false) hbn x hx]
   exact Finset.sum_congr rfl (fun y _ => by rw [bketOver_false])
 
-/-! ## §Q.9 THE PARSE, AND THE ROW -/
+/-! ## §Q.9 The parse, and the row -/
 
 theorem shQftInv_binders :
     shQftInvReq.binders = [("x", some ((SExpr.lit 2).pow (SExpr.var "n")))] := rfl

@@ -98,7 +98,7 @@ theorem shCEfree_isSome :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_isSome
 
-/-! # §1b  THE PARAMETER POINT
+/-! # §1b  The parameter point
 
 `Shor.prog`'s `params` line is `m, bits, N, a, ainv, rec` (`ProgramRow.lean:93` builds the
 `VarEnv` in that order).  `N a ainv` occur in the cost expression ONLY inside `GPred`s
@@ -235,7 +235,7 @@ theorem shCE_cost?_witness :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_cost?_witness
 
-/-! # §1d  THE CONTROLS -/
+/-! # §1d  The controls -/
 
 /-- **[CTRL-5] THE ROTATION COLUMN OF THE CONTROL-FULL HANDLE IS A PHANTOM.**
 
@@ -273,7 +273,7 @@ theorem shCE_fuel23_eq :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_fuel23_eq
 
-/-! ### COMPUTED, NOT VERIFIED
+/-! ### Computed, not verified
 
 The two lines below are `#guard`s: they are compiled-code computations, not kernel-checked
 theorems, and are recorded only because the control-free cost vector's remaining four columns are

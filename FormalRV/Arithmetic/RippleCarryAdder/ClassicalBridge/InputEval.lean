@@ -83,7 +83,7 @@ theorem adder_input_F_at_carry_idx
         | _ => false) = false
   rw [h_mod]
 
-/-! ### The UNCONDITIONAL forms
+/-! ### The unconditional forms
 
 The three lemmas above carry a `j < n` hypothesis and state the value under it.  The three below
 drop the hypothesis and carry the bound in the result instead, which is what a proof that has not

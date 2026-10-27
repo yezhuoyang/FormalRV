@@ -24,7 +24,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)
 open Matrix
 
-/-! ## §0. THE TRANSPORT ALGEBRA
+/-! ## §0. The transport algebra
 
 `BasisAct dim M φ π` is the ONLY interface §1 needs from a circuit: "`M` sends each computational
 basis vector to a scalar multiple of another one".  It composes, and it transports `superOf` with

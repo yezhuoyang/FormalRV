@@ -115,13 +115,13 @@ theorem witness_order_is_unique (r : Nat)
     (h : FormalRV.SQIRPort.Order (look shorWitnessEnv "a") r (look shorWitnessEnv "N")) : r = 4 :=
   order_unique _ _ _ _ h witness_order_is_four
 
-/-! ### §2.2 THE DIRECTION AUDIT, BY SHAPE
+/-! ### §2.2 The direction audit, by shape
 
 `W` occurs POSITIVELY (as a hypothesis) in five obligations and NEGATIVELY (inside an `∃`) in two.
 Narrowing helps the first group and hurts the second; the statements below are the two halves,
 each proved once and ∀-parametrically in the obligation. -/
 
-/-! ### §2.3 WHAT THE `N` COLUMN NOW GUARDS — AND WHAT IT DOES NOT
+/-! ### §2.3 What the `N` column now guards — and what it does not
 
 `shor_N_refuted` is the slot the narrowing filled.  Its discharge routes through `NF4`, and `NF4`'s
 subject is `Com.cskip`.  The theorem below re-derives the discharge from `W6` ALONE, handed in as a
@@ -138,7 +138,7 @@ theorem shor_N_refuted_from_W6_alone
     ¬ shor_N_false_at :=
   FormalRV.Examples.Shor.NF4.shor_N_refuted_of_W_excluding_the_degenerate_base hW6
 
-/-! ### §2.4 THE VACUITY THE `W6` AUDIT DID NOT LOOK FOR, AND IT PRE-DATES `W6`
+/-! ### §2.4 The vacuity the `W6` audit did not look for, and it pre-dates `W6`
 
 `shor_S_holds` and `shor_A_holds` are both guarded by `shorLower dim env = some C`.  A lowering
 that REFUSES discharges both for free.  `shor_lowers` is the obligation that forbids it.
@@ -173,7 +173,7 @@ theorem shorModexp_is_the_frozen_stage :
         ⨾ Circ.prim "QFTinv" [GExpr.var "m"]
         ⨾ Circ.prim "measure_phase" [GExpr.var "m"]) := rfl
 
-/-! ### §3.2 THE MECHANISM, ∀-PARAMETRICALLY: A CONTROLLED TOFFOLI **LOWERS** -/
+/-! ### §3.2 The mechanism, ∀-parametrically: a controlled Toffoli lowers -/
 
 /-- **A CONTROLLED TOFFOLI IS ACCEPTED BY THE CANONICAL COMPILER** — ∀ `dim`, ∀ `aenv`, ∀ `env`,
     ∀ offset, ∀ four wires, the only side condition being that the control is none of the other
@@ -197,7 +197,7 @@ theorem controlled_toffoli_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (of
   simp only [Circ.wires, nexpr_eval, List.mem_cons, List.not_mem_nil, or_false] at hu
   rcases hu with h | h | h <;> subst h <;> assumption
 
-/-! ### §3.3 …AND ON SHOR'S OWN CELL
+/-! ### §3.3 …and on shor's own cell
 
 The general control rule, in the shape the modexp cell has (`ctrl j (embed m B)`).  It is
 ∀-parametric in the BODY `B`: the freshness side condition is discharged from `W4`'s content alone
@@ -262,7 +262,7 @@ theorem shor_modexp_cell_costs :
     (Circ.cost? cellEnv shorAenv (elabAt shorGenv shorAenv 64 cellEnv shorModexpBody)).isSome
       = true := rfl
 
-/-! ### §3.4 THE VERDICT, AS A THEOREM — INVERTED 2026-08-20 -/
+/-! ### §3.4 The verdict, as a theorem — inverted 2026-08-20 -/
 
 /-- **THE `R` BLOCKER *WAS* A COST-MODEL DOMAIN GAP, AND IT IS CLOSED.**
 
@@ -305,7 +305,7 @@ theorem shor_loopsLiveSource_holds : shor_loopsLive_source := by
   intro k _
   rfl
 
-/-! ### §4.2 `shor_loopsLive` (the FIELD) — REDUCED TO GROUNDNESS
+/-! ### §4.2 `shor_loopsLive` (the field) — reduced to groundness
 
 The field's subject is the ELABORATE, and `Norm.lean`'s `loopsRun_of_isGround` closes it outright
 from groundness.  That is also the proof that the field is VACUOUS (`Shor.lean` §8): the

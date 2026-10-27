@@ -35,7 +35,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamPPM.LadderConjugation
 open Matrix
 
-/-! ## §1 SUPPORT -/
+/-! ## §1 Support -/
 
 /-- **`σ` LIVES IN `|b⟩` AT WIRE `k`.**  Stated as the projector FIXING `σ`, which is exactly
 `satisfiesWriter`'s shape — so the final result is the obligation's own predicate, not a
@@ -482,7 +482,7 @@ theorem cnot_comm_projOther (dim q a c : Nat) (hcq : c ≠ q) (hca : c ≠ a) (b
         * (pad_u dim q proj0 + pad_u dim q proj1 * pad_u dim a σx)
   rw [Matrix.add_mul, Matrix.mul_add, h0, h1]
 
-/-! ### §5c  THE INVARIANT — `c` IS A CLASSICAL COPY OF `q` -/
+/-! ### §5c  The invariant — `c` is a classical copy of `q` -/
 
 /-- **`ρ` splits into a `q=c=1` summand and a `q=c=0` summand.**  This is the ENTIRE content of
 "the measurement wrote the outcome into `c`": two summands with pinned support, no weights. -/
@@ -543,7 +543,7 @@ theorem suppAt_of_copies (dim q c : Nat) (hq : q < dim) {ρ : DensityMat dim}
   rw [hs1, hs0]
   exact suppAt_add (suppAt_flip_tf hq h1q) h0q
 
-/-! ## §6 THE COMPOSITE — `mz` LANDS IN `|0⟩_q` -/
+/-! ## §6 The composite — `mz` lands in `|0⟩_q` -/
 
 /-- **THE COMPILED `mz` BODY**, exactly as `allocCircAt` + `Circ.toBaseCom` emit it — every `skip`
 the folds seed is KEPT, because the theorem is about the artifact's lowering, not a tidy twin.

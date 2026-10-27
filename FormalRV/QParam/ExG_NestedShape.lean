@@ -60,7 +60,7 @@ open Matrix
 open FormalRV.Shor.Program.Layering.Serial
   (getD_modify_cases getD_modify_ne foldl_modify_size foldl_modify_mem stepSched_cliff)
 
-/-! ## §1. LAYER 1 — PURE STRUCTURE
+/-! ## §1. Layer 1 — pure structure
 
 Every statement in this section is an equation between `Circ`s. `dim` does not appear and could
 not: nothing here knows what a qubit is. -/
@@ -134,7 +134,7 @@ theorem elab_cellCall (aenv : ArrEnv) (f : Nat) (env : VarEnv) (x y t a : GExpr)
   (elab_call_idM cellEnv aenv (f + 3) env cellEnv_find [x, y, t, a]
     (m := MapExpr.idM) rfl).trans rfl
 
-/-! ### §1.3 THE LAYER-1 THEOREM -/
+/-! ### §1.3 The layer-1 theorem -/
 
 /-- **THE NESTED ELABORATION IS THE DOUBLE COMPOSITION.** `∀ off, M, K, xb, yb, acc, anc`,
     `∀ fuel ≥ 7`, `∀ env`, `∀ aenv`. No loop is unrolled at a number and no gadget is evaluated:
@@ -180,7 +180,7 @@ theorem elab_nested (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb acc 
       = cellCirc (xb + m) (yb + k) acc anc
   rw [hx, hy, eval_thru_binders "acc" rfl rfl, eval_thru_binders "anc" rfl rfl, hacc, hanc]
 
-/-! ## §2. LAYER 2 — THE TARGET
+/-! ## §2. Layer 2 — the target
 
 `Circ` does not appear in this section, and neither does `elabAt`, `GExpr` or an environment.
 Delete §1 and §3-§5 and everything here still compiles. That separation IS the design under
@@ -339,7 +339,7 @@ theorem nestedAct_confined (xb yb t a M K w : Nat) (hwt : w ≠ t) (f : Nat → 
   exact foldAct_fixes _ w
     (fun m g => foldAct_fixes _ w (fun k g' => hcell m k g') K g) M f
 
-/-! ## §3. THE COMPOSITION — the `C`-spec
+/-! ## §3. The composition — the `C`-spec
 
 This is the only section where a `Circ` and a state appear in one statement. -/
 
@@ -445,7 +445,7 @@ theorem nested_W_inhabited (off M K : Nat) :
   accdim := by omega
   ancdim := by omega
 
-/-! ### §3.2 `S` — THE C-SPEC -/
+/-! ### §3.2 `S` — the C-spec -/
 
 /-- **`S` — THE NESTED GADGET REALISES THE DOUBLE COMPOSITION.**
 
@@ -508,7 +508,7 @@ theorem nested_S_confined (off xb yb acc anc M K w : Nat) (hw : w ≠ off + acc)
     nestedAct (off + xb) (off + yb) (off + acc) (off + anc) M K fb w = fb w :=
   nestedAct_confined _ _ _ _ M K w hw fb
 
-/-! ### §3.3 `A` — ANCILLA CLEANLINESS -/
+/-! ### §3.3 `A` — ancilla cleanliness -/
 
 /-- **`A` — THE BORROWED WIRE IS `|0⟩` AFTER EVERY TRIP OF EITHER LOOP.**
 
@@ -633,7 +633,7 @@ theorem nested_R_count (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb a
   simp only [Cost.scale]
   congr 1 <;> ring
 
-/-! ### §4.2 `R` space — THE ANCILLA IS REUSED
+/-! ### §4.2 `R` space — the ancilla is reused
 
 This is the obligation `SPECS.md` flags as needing a rule the repo does not have. The four
 lemmas below are that rule, and none of them mentions this gadget. -/
@@ -813,7 +813,7 @@ theorem nested_R_space_vs_count (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   · rw [nested_R_count aenv f env off n n xb yb acc anc hoff hM hK hxb hyb hacc hanc]
     rfl
 
-/-! ### §4.3 `R` depth — E1's DISJOINTNESS ARGUMENT PROVABLY FAILS HERE
+/-! ### §4.3 `R` depth — E1's disjointness argument provably fails here
 
 B1 gets depth `1` because its `n` gates sit on pairwise-DISJOINT wires. Here every one of the
 `2·M·K` Toffolis touches the SAME borrowed wire, so no two can share a layer and the ASAP
@@ -891,7 +891,7 @@ theorem foldl_max_eq (r : Nat → Nat) (w : Nat) (hle : ∀ q, r q ≤ r w) (s :
   Nat.le_antisymm (FormalRV.Core.foldl_max_le_of_forall r (r w) hle s 0 (Nat.zero_le _))
     (mem_le_foldl_max r s 0 w hw)
 
-/-! #### THE SERIALISATION RULE -/
+/-! #### The serialisation rule -/
 
 theorem stepSched_toff (st : SchedSt) (s : List Nat) :
     stepSched st (true, s)
@@ -1166,7 +1166,7 @@ theorem nested_N_binder_capture (env : VarEnv) (aenv : ArrEnv) (m k v : Nat)
   rw [Ex1.eval_var_cons_ne (show ("k" == "m") = false from rfl), Ex1.eval_var_cons_self, hv]
   exact hne
 
-/-! ### §5.3 THE NAMED FALSIFYING CONFIGURATION
+/-! ### §5.3 The named falsifying configuration
 
 `SPECS.md` §G1 asks for *"an ancilla that aliases the data band, where `A` fails while `S` still
 appears to hold — the exact defect no value proof detects."*

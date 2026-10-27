@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVent
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapContracts
 
-/-! # `gUnloop3Round`, LOWERED
+/-! # `gUnloop3Round`, lowered
 
 One round of the reverse third loop: `gUnloop3HalfA ⨾ ventCorrectAt ⨾ accYSwapG ⨾ gUnloop3HalfB`.
 The four statements lower through the halves' lowering (`HoareUnloop3HalfLowering.call_lower`),
@@ -24,7 +24,7 @@ open ResourceProof (gGadgets)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (widthG paramsA paramsB)
 
-/-! ## §1 THE PARSED BODY -/
+/-! ## §1 The parsed body -/
 
 def lkG : GExpr :=
   .sub (.sub (.pow (.lit 2) (.mul (.lit 2) (.var "w3"))) (.mul (.lit 2) (.var "w3"))) (.lit 1)
@@ -70,7 +70,7 @@ theorem shape : ∃ d : GadgetDef, GadgetEnv.find gGadgets "gUnloop3Round" = som
 def substitution (v : String → Nat) : List (String × GExpr) :=
   params.zip (params.map (fun s ↦ .lit (v s)))
 
-/-! ## §2 THE VALUES AND THE LOWERED COMMAND -/
+/-! ## §2 The values and the lowered command -/
 
 /-- the vent's record base, as `GExpr.eval` computes the parsed expression (ℕ, monus) -/
 def ventBase (v : String → Nat) : Nat :=
@@ -128,7 +128,7 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
     (.useq (ventCmd v) (.useq (swapCmd v)
       (HoareUnloop3HalfLowering.command (halfBValues v) true aenv tb)))
 
-/-! ## §3 THE LOWERING -/
+/-! ## §3 The lowering -/
 
 /-- the three global parameters the vent's record base reads from the caller's environment -/
 def Globals (env : VarEnv) (aenv : ArrEnv) (v : String → Nat) : Prop :=

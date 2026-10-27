@@ -28,7 +28,7 @@ open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.BasisCascade
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE MASKED FLIP, AS A BASIS MAP ON AN ARBITRARY STATE
+/-! ## §1 The masked flip, as a basis map on an arbitrary state
 
 **`ConstPrepBasis`'s `ctrlFlip_fold_eq` IS NOT USABLE HERE AND THAT IS NOT AN OVERSIGHT.**  It
 is stated at the `cPrepMasked` ROW's own encoding — `writeBits … (update (fun _ => false) ctl d)`,
@@ -125,7 +125,7 @@ theorem cmCom_basis (dim a ctl cst m : Nat) (hctl : ctl < dim)
         rfl)
     f
 
-/-! ## §2 `ctrlAddConst` — PREP, ADD, UNPREP
+/-! ## §2 `ctrlAddConst` — prep, add, unprep
 
     gadget ctrlAddConst[q: addBase + bits + 1](bits, cst, ctrlIdx, accBase, addBase):
       cPrepMasked(ctrlIdx, addBase, cst, bits) @ id()
@@ -270,7 +270,7 @@ theorem cacAct_spec (bits cst ctl accBase addBase v : Nat)
     exact hg1off w (fun i _ => by omega)
 
 
-/-! ## §3 `mulAccConst` — `acc += cst * src`, ONE CONTROLLED ADD PER SOURCE BIT
+/-! ## §3 `mulAccConst` — `acc += cst * src`, one controlled add per source bit
 
     gadget mulAccConst[q: addBase + bits + 1](bits, cst, srcBase, accBase, addBase):
       for 0 ≤ i < bits:
@@ -395,7 +395,7 @@ theorem macAct_spec (bits cst srcBase accBase addBase x : Nat)
         exact ihd w hw
 
 
-/-! ## §4 `accYSwapG` AT STRIDE ONE — THREE CASCADES ARE A SWAP
+/-! ## §4 `accYSwapG` at stride one — three cascades are a swap
 
     gadget cxCascade[…](n, cStride, cBase, tStride, tBase):
       for 0 ≤ i < n:  CX(cBase + cStride*i, tBase + tStride*i)
@@ -524,7 +524,7 @@ theorem swapCom_basis (dim aB yB m : Nat)
       (fun h => cascCom_basis dim aB yB m ha hy hdisj h) g
 
 
-/-! ## §5 `mulInPlaceConst` / `mulFromLowConst` — THE THREE STAGES
+/-! ## §5 `mulInPlaceConst` / `mulFromLowConst` — the three stages
 
     gadget mulInPlaceConst[…](bits, cst, cstInv, regBase, accBase, addBase):
       mulAccConst(bits, cst, regBase, accBase, addBase) @ id()
@@ -694,7 +694,7 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
     exact d1 w (by omega)
 
 
-/-! ## §6 ASSEMBLING THE LOWERINGS
+/-! ## §6 Assembling the lowerings
 
 **WHAT IS AND IS NOT SHAREABLE.**  A lowering has exactly one genv-specific step: the `rfl`
 that unfolds `Circ.call "g" …` into `g`'s body.  Everything AFTER that step — `toBaseCom` over a
@@ -766,7 +766,7 @@ theorem toBaseCom_mipCom {aenv : ArrEnv} (dim bits cst cstInv regBase accBase ad
   toBaseCom_seq aenv venv 0 _ _ _ _ h1 (toBaseCom_seq aenv venv 0 _ _ _ _ hw h3)
 
 
-/-! ## §7 THE ROW, ONCE, FOR ALL FOUR OF THEM
+/-! ## §7 The row, once, for all four of them
 
 **`mulInPlaceConst` AND `mulFromLowConst` HAVE THE SAME `assumes` AND THE SAME `ensures`,
 IN BOTH PAPERS.**  Measured, not assumed: the four blocks' writers are the same constructors over
@@ -997,7 +997,7 @@ theorem cascFold_eq_applyNat (cB tB : Nat) (f : BasisFn) :
     ∀ m, cascFold cB tB m f
       = FormalRV.Arithmetic.Gate.applyNat (ascGate (cascGate cB tB) m) f := fun _ => rfl
 
-/-! ### §8a THE COMPOSITES -/
+/-! ### §8a The composites -/
 
 def cacGateAll (bits cst ctl accBase addBase : Nat) : Gate :=
   Gate.seq (ascGate (cmGate addBase ctl cst) bits)
@@ -1072,7 +1072,7 @@ theorem mipAct_eq_applyNat (bits cst cstInv regBase accBase addBase T : Nat) (f 
     swapAct_eq_applyNat]
 
 
-/-! ## §9 `addConstInto` — THE SAME SANDWICH, UNCONDITIONAL
+/-! ## §9 `addConstInto` — the same sandwich, unconditional
 
     gadget addConstInto[q: addBase + bits + 1](bits, cst, accBase, addBase):
       cPrepConst(addBase, cst, bits) @ id()
@@ -1216,7 +1216,7 @@ theorem acGateAll_spec (bits cst accBase addBase v : Nat)
     exact hg1off w (fun i _ => by omega)
 
 
-/-! ## §10 WELL-TYPEDNESS OF THE `Gate`s
+/-! ## §10 Well-typedness of the `Gate`s
 
 `uc_eval_toUCom_acts_on_basis` needs it, and so does `c_eval_gateCom_conj`.  Every hypothesis
 below is one conjunct of the block's own `requires`; nothing is assumed that the artifact does not
@@ -1419,7 +1419,7 @@ theorem mcEnc_off (bits regBase accBase addBase x w : Nat)
       rcases hw with h | ⟨h1, h2⟩ | ⟨h1, h2⟩ | h <;> omega)]
 
 
-/-! ## §12 THE UNCONDITIONAL PREP AS A `Com`, AND `addConstInto`'s LOWERING TARGET
+/-! ## §12 The unconditional prep as a `Com`, and `addConstInto`'s lowering target
 
 `cPrepConst_lower_gen` hands back a `Com` fold; `acGateAll` is a `Gate`.  These two bridges are
 what let a lane's `rfl` chain end at the `Gate` the row is stated over. -/

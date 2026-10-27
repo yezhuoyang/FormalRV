@@ -184,7 +184,7 @@ theorem tcount_sqir_modmult_const_gate_shor
   tcount_sqir_modmult_const_gate_eq bits N a
     (fun j _ => modmult_step_const_ne_zero a N hcop hodd h1 j)
 
-/-! ## §8. EXACT count of the ACTUAL VERIFIED ORACLE TERM `modmult_MCP_gate`.
+/-! ## §8. Exact count of the actual verified oracle term `modmult_MCP_gate`.
 
     This is the in-place modular multiplier that the verified Shor theorem
     `Shor_correct_verified_no_modmult_axioms` ACTUALLY uses as its oracle

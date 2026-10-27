@@ -26,7 +26,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open Matrix
 
-/-! ## §1 A KET, AS A STATE ON THE CANONICAL RAIL -/
+/-! ## §1 A ket, as a state on the canonical rail -/
 
 /-- **THE JOIN.**  A parsed `Ket` denotes a formal superposition; `f_to_vec` turns each basis
     assignment into the repo's own vector.  The sum is the state.
@@ -452,7 +452,7 @@ theorem writer_atom_conjTranspose (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
     rw [writer_ketE_is_padBand]
     exact padBand_conjTranspose dim _ h _ (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose _)
 
-/-! ### §1e THE CHANNEL PRESERVES HERMITICITY — **THE MISSING HALF OF EVERY `ensures`**
+/-! ### §1e The channel preserves hermiticity — the missing half of every `ensures`
 
 **THIS IS THE LEMMA THAT TURNS WHAT THE LANES PROVE INTO WHAT THE PARSE DEMANDS, AND IT DID NOT
 EXIST ANYWHERE IN THE TREE.**
@@ -903,7 +903,7 @@ def Assertion.asWriter (a : Assertion) : Option Writer :=
   | .w x => some x
   | _    => none
 
-/-! ## §2 THE FIVE COLUMNS, AS ONE OBLIGATION -/
+/-! ## §2 The five columns, as one obligation -/
 
 /-- **THIS EQUALITY IS TOO STRONG, AND DJ's EXISTING PROOF IS THE EVIDENCE.  DO NOT BUILD ON
     IT — see `specTripleStabilises` below for the shape that is actually owed.**
@@ -1005,7 +1005,7 @@ noncomputable def specCostOK (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
 the `outcomes` column and that column's checker is defined there.  Moved 2026-08-29 with the
 `outcomes` conjunct; see its docstring for the compiled counterexample that forced it. -/
 
-/-! ## §3 `outcomes` — THE BORN READ-OFF, AND IT IS THE MAJORITY CASE
+/-! ## §3 `outcomes` — the Born read-off, and it is the majority case
 
 **THREE OF THE FIVE LANES' `S` COLUMNS ARE `outcomes`, NOT `ensures`.**  Measured, not assumed:
 
@@ -1125,7 +1125,7 @@ noncomputable def eventProb (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (ρ : DensityMat dim) (pr : SProp') : ℂ :=
   eventProbAtWidth de fuel c dim ρ pr (eventWidth de fuel c pr)
 
-/-! ### §3a THE WINDOW REALLY DOES COVER WHAT THE PREDICATE READS -/
+/-! ### §3a The window really does cover what the predicate reads -/
 
 /-- every band's EXTENT is at most the window width. -/
 theorem le_eventWidth_of_mem (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp')
@@ -1216,7 +1216,7 @@ theorem foldl_add_ge_head (g : Nat → Nat) (m : Nat) :
   simp only [List.foldl_cons, Nat.zero_add, List.foldl_map]
   exact foldl_add_ge_init _ _ _
 
-/-! ### §3a-anti THE ANTI-VACUITY LINE — A GOOD READING EXISTS INSIDE THE WINDOW
+/-! ### §3a-anti The anti-vacuity line — a good reading exists inside the window
 
 `eventWidth_covers_every_slot_a_nonempty_band_names` says the window REACHES a nonempty band's
 base.  On its own that only kills the refutations; it does not say the Born sum ever accepts
@@ -1315,7 +1315,7 @@ theorem eventWidth_admits_a_reading_that_sets_a_nonempty_bands_base
     { c with regs := fun k => Nat.testBit (baseBitReading a) k } sp lo hi st a b s
     hlo hhi hst hs hab (by simp [baseBitReading])
 
-/-! ### §3b THE NO-OP: OFFSET `0` IS EXACTLY WHERE THE OLD READING WAS RIGHT -/
+/-! ### §3b The no-op: offset `0` is exactly where the old reading was right -/
 
 /-- **OLD WIDTH = NEW WIDTH WHENEVER EVERY BAND STARTS AT `0`.** -/
 theorem eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases (de : DefEnv) (fuel : Nat) (c : Ctx)
@@ -1344,7 +1344,7 @@ theorem eventProb_is_unchanged_when_every_band_starts_at_zero (de : DefEnv) (fue
   rw [eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases de fuel c pr hlo]
   rfl
 
-/-! ### §3c THE CONTROL — THE TWO READINGS REALLY DO DISAGREE OFF `0` -/
+/-! ### §3c The control — the two readings really do disagree off `0` -/
 
 /-- an `outcomes` predicate in exactly the shape the three paper rows write: a `≠ 0` conjunct on a
 `c`-band based at a NONZERO offset.  `c[5, 8)` — three slots, based at slot `5`. -/
@@ -1454,7 +1454,7 @@ noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
             * (Assertion.toVec de fuel c' dim pre)ᴴ))
     | none => b.outcomes = Outcomes.none)
 
-/-! ### THE CLASSICAL COLUMN — `c[lo, hi) = e`, AND WHY IT IS ITS OWN COLUMN
+/-! ### The classical column — `c[lo, hi) = e`, and why it is its own column
 
 **A RECORD IS NOT A QUANTUM STATE.**  Until 2026-08-31 the only way a column could say what the
 classical register holds was to write it as a ket (`|v⟩_c[…]`).  That denotes the right object — a
@@ -1517,7 +1517,7 @@ that adding a column can never be silently optional.  `blockCtx` stays here, bec
 themselves evaluate at it. -/
 
 
-/-! ## §V ANTI-VACUITY -/
+/-! ## §V Anti-vacuity -/
 
 /-- **THE DEFAULT IS NOW `False`, AND THIS IS THE COMPILED PROOF OF IT.**  The previous version
     of this theorem said the opposite — that a missing `assumes` made the triple `True` — and it
@@ -1546,7 +1546,7 @@ with the non-vacuity column (`N_false_at`), not here.  Recorded so the next read
 mistake the narrowed hypothesis for an oversight. -/
 
 
-/-! ## §5 THE INDEXED TENSOR `⊗ v < e . ket` — ITS SOUNDNESS, MACHINE-CHECKED
+/-! ## §5 The indexed tensor `⊗ v < e . ket` — its soundness, machine-checked
 
 **A NEW KET CONSTRUCTOR IS A NEW WAY TO BE WRONG, so its meaning is pinned here rather than
 argued in a docstring.**  `Ket.tensorIx` claims to be the ITERATED `Writer.tensor` — nothing more.

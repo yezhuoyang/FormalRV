@@ -248,7 +248,7 @@ def Circ.ctrlOne (anc cw : GExpr) : Circ → Option Circ
   | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .call _ _ _ 
   | .ctrl _ _ | .embed _ _ | .cifPar _ _ _ _ _ => none
 
-/-! ### §2b. NUMERIC VALIDATION, BEFORE ANY PROOF.
+/-! ### §2b. Numeric validation, before any proof.
 
 Three objects, every input assignment, checking BOTH halves of the specification: the action
 matches `if f cw then <body action> else f`, AND the shared ancilla comes back to `0`. -/
@@ -290,7 +290,7 @@ def refCtrl (cwire : Nat) (b : Circ) (f : Nat → Bool) : Nat → Bool :=
 #guard (Circ.ctrlOne (.lit 5) (.lit 4) (.embed (.lit 3) gToff)) = none
 #guard (Circ.ctrlOne (.lit 5) (.lit 4) (.H (.lit 0))) = none
 
-/-! ## §3. RULE-BY-RULE STRUCTURE.
+/-! ## §3. Rule-by-rule structure.
 
 `CtrlSound anc cw env b p` is the LOCAL obligation: `p`'s gate-level meaning at `env` is `b`'s,
 controlled through §1's single-ancilla scheme.  Each `R_Ctrl<Ctor>` establishes it for one
@@ -450,7 +450,7 @@ theorem R_CtrlForRangeDown (anc cw : GExpr) (env : VarEnv) (v : String) (hi : GE
     intro k; rw [ih k, hcw k, hanc k]
   exact ctrlAnc1_foldl (cw.eval env) (anc.eval env) _ _ key _ .I
 
-/-! ### §3c. Assembly — ONE RULE APPLICATION PER CONSTRUCTOR.
+/-! ### §3c. Assembly — one rule application per constructor.
 
 Every line below is either a refusal (`ctrlOne` returned `none`, so there is nothing to prove)
 or a single `R_Ctrl…`.  No semantics is done here; all of it is in §3b. -/
@@ -650,7 +650,7 @@ theorem ctrlOne_wf (anc cw : GExpr) :
 theorem ctrlOne_ctrlFree (anc cw : GExpr) (b p : Circ) (h : Circ.ctrlOne anc cw b = some p) :
     p.ctrlFree = true := (ctrlOne_wf anc cw b p h).1
 
-/-! ## §4. THE CORRECTNESS THEOREM FOR ONE CONTROL LAYER.
+/-! ## §4. The correctness theorem for one control layer.
 
 Assembled from exactly three ingredients, none of them re-proved here:
 
@@ -836,7 +836,7 @@ theorem applyNat_above_toGate : ∀ (c : Circ) (env : VarEnv) (f : Nat → Bool)
         (fun k s => Circ.applyNat ((v, k) :: env) b s)
         (fun k f i h => ih _ f i h) _ .I f i hle
 
-/-! ## §6. THE WHOLE-PROGRAM PASS.
+/-! ## §6. The whole-program pass.
 
 `elimCtrl` walks the program and rewrites `ctrl` nodes only; everything else is congruence.
 The depth counter `d` is the CONTROL-NESTING depth, and `sup d` is the scratch wire for that
@@ -1083,7 +1083,7 @@ theorem elimCtrl_ctrlFree (sup : Nat → GExpr) :
               = (Circ.elimCtrl sup d b).map (Circ.forRangeDown v hi) from rfl, hb] at h
         cases Option.some.inj h; exact ih d b' hb
 
-/-! ## §7. WHOLE-PASS CORRECTNESS, RULE BY RULE.
+/-! ## §7. Whole-pass correctness, rule by rule.
 
 `ElimSound anc env c p` is the obligation the task asks for, in the form the pass can actually
 carry it: the transformed program agrees with the source **on states where the scratch wire is
@@ -1419,7 +1419,7 @@ theorem qpe_elim_applyNat (f : Nat → Bool) (hf : ∀ i, 5 ≤ i → f i = fals
     Circ.applyNat [] qpeElim f = Circ.applyNat [] qpeShape f :=
   elimCtrl_applyNat (fun _ => .lit 5) 5 qpeShape qpeElim rfl [] qpeShape_ElimOK f hf
 
-/-! ## §8. THE REFUSALS, PROVED.
+/-! ## §8. The refusals, proved.
 
 Each of these is an OBSTRUCTION, not an omission: there is no correct local rewrite, so the
 pass returns `none` and says so in a theorem rather than in a comment. -/

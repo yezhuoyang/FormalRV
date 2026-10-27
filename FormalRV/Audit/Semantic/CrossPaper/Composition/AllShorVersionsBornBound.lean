@@ -79,7 +79,7 @@ theorem gidney2025_row_is_a_born_bound
   specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound hbind hass hout
     trivial hrow
 
-/-! ## §3 GIDNEY–EKERÅ 2021 — `GE2021.prog`, block `ge2021Ideal` -/
+/-! ## §3 Gidney–ekerÅ 2021 — `GE2021.prog`, block `ge2021Ideal` -/
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq) in
 theorem ge2021_parse_shape :

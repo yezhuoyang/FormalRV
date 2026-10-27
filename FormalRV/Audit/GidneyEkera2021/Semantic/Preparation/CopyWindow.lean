@@ -433,7 +433,7 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
         rw [show F + 2*N + 3 = (F + 2*N + 1) + 2 from by omega]
         exact ge_xorBitAt_value (F + 2*N + 1) c' _ _ _ _ _ _ hA1 hA2 hA3
 
-/-! ## §1d `copyWindowTo` — THE ROW, THROUGH §9d's DRIVER
+/-! ## §1d `copyWindowTo` — the row, through §9d's driver
 
     gadget copyWindowTo[q: max(yBase + j*w + w, addrBase + w)](w, yBase, j, addrBase):
       for 0 ≤ i < w:

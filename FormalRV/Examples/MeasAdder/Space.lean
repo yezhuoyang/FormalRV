@@ -63,7 +63,7 @@ open FormalRV.Arithmetic (adder_input_F adder_input_F_at_read_idx adder_input_F_
 open FormalRV.QParam.ExH (circDepth opWires)
 open FormalRV.Shor.Program.GidneyPrograms (gidneyGadgets)
 
-/-! ## §W1. THE WIRE LISTS, IN CLOSED FORM
+/-! ## §W1. The wire lists, in closed form
 
 **2026-08-18 — `wRel` GAINED THE RECORD SLOT, AND SO DID EVERY LIST BUILT ON IT.**  The release
 cell is `measANDNRelease r t c s` now (`GidneyPrograms.lean:145`): the `measure`'s second index and
@@ -117,7 +117,7 @@ def wAll (cb j : Nat) : List Nat :=
   (wFwd j ++ wLast (j+1))
     ++ (wCas (j+2) ++ (wMLast cb (j+1) ++ (wRevSeg cb j j ++ wMFirst (cb+j+1))))
 
-/-! ## §W2. THE COMPOSITION RULES -/
+/-! ## §W2. The composition rules -/
 
 def WirL (env : VarEnv) (aenv : ArrEnv) (c : Circ) (L : List Nat) : Prop :=
   Circ.wires env aenv c = L
@@ -159,7 +159,7 @@ theorem WirL_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) {g : Nat → Cir
     ∀ m, WirL env aenv (FormalRV.QParam.unrollAsc g (m+1)) (G m) :=
   fun m => (wirLLedger env aenv).unrollAsc_head_rest L0 F G hG0 hGs m h0 (fun k _ => hs k)
 
-/-! ## §W3. THE PER-GADGET WIRE LEDGER -/
+/-! ## §W3. The per-gadget wire ledger -/
 
 theorem gidneyFirst_elab_wl {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args : List GExpr)
     (mp : MapExpr) (hm : mp.isId = true) :
@@ -601,7 +601,7 @@ theorem cb_mem_wAll (cb j : Nat) : cb ∈ wAll cb j := by
   show cb ∈ [3*(j+1-1)+2, 3*(j+1)+2] ++ wRel cb (j+1)
   exact List.mem_append_right _ (by simp [wRel])
 
-/-! ## §W6. `hRspace` — DISCHARGED, BUT NOT HERE ANY MORE
+/-! ## §W6. `hRspace` — discharged, but not here any more
 
 **2026-08-18 — `measAdder_R_space` IS NO LONGER A CLAIM ABOUT `Circ.wires`, SO THIS SECTION
 CANNOT CLOSE IT.**  The obligation was restated upstream (`MeasAdder.lean:608`) onto TWO index
@@ -614,7 +614,7 @@ it is no longer the route to `hRspace`.
 columns.  It is not weakened and nothing about it is deferred: only its position moved. -/
 
 
-/-! ## §N0. `hNmoves` — AN INSTANCE OF `hS`, AS A DERIVATION -/
+/-! ## §N0. `hNmoves` — an instance of `hS`, as a derivation -/
 
 /-- **THE ENCODER IS `false` ABOVE ITS OWN BAND.**  At `k ≥ 3n` the `decide (k/3 < n)` guard is
 `false` in both non-carry arms, so nothing outside `[0, 3n)` is set.  ⇒ since `3n ≤ cbOf env`
@@ -680,7 +680,7 @@ theorem measAdder_N_moves_of_S
     exact hb.symm.trans rfl
 
 
-/-! ## §N1. THE CITED ROUTE IS A PROJECTOR, NOT THE ZERO MATRIX -/
+/-! ## §N1. The cited route is a projector, not the zero matrix -/
 
 /-- **`CX 2 4` AT `dim = 3` IS `P₀` ON WIRE 2 — NOT THE ZERO MATRIX.**
 `pad_ctrl dim m n M = pad_u dim m proj0 + pad_u dim m proj1 * pad_u dim n M`
@@ -697,7 +697,7 @@ theorem measAdder_cx24_at_dim3_is_proj0 :
     uc_eval (BaseUCom.CNOT 2 4 : BaseUCom 3) = pad_u 3 2 proj0 :=
   cx_out_of_band_target_is_proj0 3 2 4 (by omega)
 
-/-! ## §N2. THE REPAIRED `N` — LANDED IN THE SPEC FILE, 2026-08-16
+/-! ## §N2. The repaired `N` — landed in the spec file, 2026-08-16
 
 **THIS SECTION IS NOW A POINTER, AND THAT IS THE POINT.**  It used to declare
 `measAdder_N_false_at'` (a REPLACEMENT for the shipped `N_false_at`), its four refuted limbs and
@@ -725,7 +725,7 @@ abbrev measAdder_N_false_at' : Prop := measAdder_N_false_at
 theorem measAdder_N_refuted' : ¬ measAdder_N_false_at' := measAdder_N_refuted_holds
 
 
-/-! ## §N3. THE ROUTE THE OLD `N` NAMED, KILLED DECISIVELY
+/-! ## §N3. The route the old `N` named, killed decisively
 
 `measAdder_S_at_width_one`'s docstring (as `measAdder_N_false_at_width_one`) said the surviving
 refutation route is that at
@@ -752,13 +752,13 @@ theorem cx_out_of_band_channel_is_identity (dim m n : Nat) (hn : dim ≤ n) (hm 
   FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf dim _ f f
     (cx_out_of_band_target_acts_as_identity dim m n hn hm f hf)
 
-/-! ## §N4/§N5. THE RECORD, WITH THE REPAIRED `N` — MOVED TO §Q9
+/-! ## §N4/§N5. The record, with the repaired `N` — moved to §Q9
 
 Both record applications take `measAdder_R_space_holds`, which now needs the `Circ.measSlots`
 column and therefore cannot be stated before §Q7.  They are UNCHANGED in content and sit at the
 foot of the file, at §Q9. -/
 
-/-! ## §Q1. THE WIRE LISTS, IN CLOSED FORM -/
+/-! ## §Q1. The wire lists, in closed form -/
 
 def qRel (i : Nat) : List Nat :=
   [3*i+2, 3*i+2, 3*i+1, 3*i, 3*i+1, 3*i+1, 3*i+2]
@@ -792,7 +792,7 @@ def qRevSeg (j : Nat) : Nat → List Nat
 def qAll (j : Nat) : List Nat :=
   (qFwd j ++ qLast (j+1)) ++ (qCas (j+2) ++ (qMLast (j+1) ++ (qRevSeg j j ++ qMFirst)))
 
-/-! ## §Q2. THE COMPOSITION RULES -/
+/-! ## §Q2. The composition rules -/
 
 def QubL (env : VarEnv) (aenv : ArrEnv) (c : Circ) (L : List Nat) : Prop :=
   Circ.qubitWires env aenv c = L
@@ -834,7 +834,7 @@ theorem QubL_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) {g : Nat → Cir
     ∀ m, QubL env aenv (FormalRV.QParam.unrollAsc g (m+1)) (G m) :=
   fun m => (qubLLedger env aenv).unrollAsc_head_rest L0 F G hG0 hGs m h0 (fun k _ => hs k)
 
-/-! ## §Q3. THE PER-GADGET WIRE LEDGER -/
+/-! ## §Q3. The per-gadget wire ledger -/
 
 theorem gidneyFirst_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args : List GExpr)
     (mp : MapExpr) (hm : mp.isId = true) :
@@ -1205,7 +1205,7 @@ theorem qAll_lower (j : Nat) : ∀ w, w < 3 * (j+2) → w ∈ qAll j := by
         have : w = 3 * k + 2 := by omega
         rw [this]; exact carry_mem_qRel k
 
-/-! ## §Q6. THE RECORD COLUMN — `Circ.measSlots`
+/-! ## §Q6. The record column — `Circ.measSlots`
 
 **2026-08-18 — THE SLOT LIST MOVED FROM `3i+2` TO `cb+i`, AND SO DID THESE DEFINITIONS.**  Each
 list used to be the CARRY WIRE the cell measures, which was right only while the lowering discarded
@@ -1608,7 +1608,7 @@ theorem measAdder_elab_measSlots (env : VarEnv) (j : Nat) (hj : nOf env = j + 2)
     sNone_eq_nil, sNone_eq_nil]
   rfl
 
-/-! ## §Q8. `measAdder_R_space` AND `measAdder_R_space_split`, DISCHARGED -/
+/-! ## §Q8. `measAdder_R_space` and `measAdder_R_space_split`, discharged -/
 
 theorem sAll_length (cb j : Nat) : (sAll cb j).length = j + 2 := by
   show (sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1))).length = j + 2
@@ -1684,7 +1684,7 @@ theorem measAdder_R_space_holds : measAdder_R_space := by
   · rw [measAdder_elab_measSlots env j hj, hj]; exact sAll_band (cbOf env) j
   · rw [measAdder_elab_measSlots env j hj, hj]; exact mem_sAll (cbOf env) j
 
-/-! ### §Q8b. THE ORDER CLAUSE, ON THE PROGRAM
+/-! ### §Q8b. The order clause, on the program
 
 `measAdder_R_space` and `measAdder_R_space_split` pin the record's SET, its COUNT and its
 band — and nothing else.  Both are invariant under every permutation of the record, so both were
@@ -1724,7 +1724,7 @@ theorem measAdder_R_space_split_holds : measAdder_R_space_split := by
   · rw [measAdder_elab_measSlots env j hj, hj]; exact sAll_length (cbOf env) j
   · rw [measAdder_elab_measSlots env j hj, hj]; exact sAll_carries (cbOf env) j
 
-/-! ## §Q9. THE RECORD, WITH THE REPAIRED `N` — MeasAdder IS 8 OF 10
+/-! ## §Q9. The record, with the repaired `N` — MeasAdder is 8 of 10
 
 Routed through `measAdderSpec` itself since 2026-08-16, instead of re-spelling the ten fields
 here.  Re-spelling them is what let the repaired `N` sit in a SECOND record the rest of the suite
@@ -1762,7 +1762,7 @@ noncomputable def measAdderSpec_sixSlotsFilled
     GadgetSpec :=
   measAdderSpec_fiveSlotsFilled hS hA measAdder_R_space_holds (measAdder_N_moves_of_S hS)
 
-/-! ## §Q10. THE NEGATIVE CONTROL FOR §W4's RESTATEMENT
+/-! ## §Q10. The negative control for §W4's restatement
 
 **2026-08-19 — THIS SECTION'S MEASUREMENTS WERE TAKEN AT BASES THE PROGRAM NO LONGER HAS, AND
 THEY ARE REPLACED RATHER THAN PATCHED.**  The list read

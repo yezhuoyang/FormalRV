@@ -386,7 +386,7 @@ theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat_encodeDataZeroAnc
     exact f_to_vec_encodeDataZeroAnc (Nat.lt_of_lt_of_le hyN hN)
   · exact h_apply
 
-/-! ## Tick 11 — `Gate.WellTyped` → `uc_well_typed` bridge.
+/-! ## `Gate.WellTyped` → `uc_well_typed` bridge.
 
 A general bridge from our Gate-IR well-typedness predicate to the
 UCom-level `uc_well_typed`.  This is the structural ingredient
@@ -429,7 +429,7 @@ theorem f_modmult_gate_family_uc_well_typed
   exact uc_well_typed_toUCom_of_Gate_WellTyped _ _
     (f_modmult_gate_family_wellTyped bits N a multBits hbits i)
 
-/-! ## Tick 22 — Semantic bridge: encodeDataZeroAnc → mult_state_init.
+/-! ## Semantic bridge: encodeDataZeroAnc → mult_state_init.
 
 The layout-conversion theorem: applying `reverse_register_swap` to
 `encodeDataZeroAnc multBits (adder_n_qubits (bits+1) + 1) x` (data x at
@@ -537,7 +537,7 @@ theorem reverse_register_swap_encodeDataZeroAnc_to_mult_state_init
         rw [encodeDataZeroAnc_anc hx h_j_lt]
       · rw [encodeDataZeroAnc_oob h_anc_pos h_ge]
 
-/-! ## Tick 23 — Reverse SWAP involution + converse bridge. -/
+/-! ## Reverse SWAP involution + converse bridge. -/
 
 /-- **Reverse-pairing SWAP is involutive.**  Applying
 `reverse_register_swap multBits 0 (adder_n_qubits (bits+1))` twice
@@ -632,17 +632,7 @@ theorem reverse_register_swap_mult_state_init_to_encodeDataZeroAnc
   exact reverse_register_swap_involution bits multBits hbits h_multBits_le
           (encodeDataZeroAnc multBits (adder_n_qubits (bits + 1) + 1) y)
 
-/-! ## Tick 24 — Layout-converting in-place multiplier (Shor-shaped). -/
-
-/-! ## Tick 25 — `MultiplyCircuitProperty` discharged. -/
-
-/-! ## Tick 26 — Squared-power family + per-iterate WellTyped. -/
-
-/-! ## Tick 27 — MCP modular-reduction invariance + per-iterate MCP. -/
-
-/-! ## Tick 28 — `Shor_correct` for our concrete gate family. -/
-
-/-! ## Tick 29 — Coprimality helpers for cleaner user-facing hypotheses.
+/-! ## Coprimality helpers for cleaner user-facing hypotheses.
 
 The end-to-end Shor theorem (`Shor_correct_with_our_family`) takes
 explicit `∀ i, 0 < a^(2^i) % N` and similar hypotheses.  For Shor's
@@ -650,9 +640,7 @@ intended use (where `gcd(a, N) = 1`), these follow from a single
 coprimality assumption.  These lemmas package the standard
 number-theoretic derivations. -/
 
-/-! ## Tick 30 — Inverse-derived coprimality + bundled Shor theorem. -/
-
-/-! ## Tick 31 — Convenience constructors for `BasicSetting` + `Coprime 2 N`. -/
+/-! ## Convenience constructors for `BasicSetting` + `Coprime 2 N`. -/
 
 /-- **Constructor for `BasicSetting`.**  Bundles the four
 component conditions into the single anonymous-constructor form. -/
@@ -675,11 +663,7 @@ theorem coprime_two_of_odd (N : Nat) (h_odd : Odd N) : Nat.Coprime 2 N :=
 theorem coprime_two_iff_odd (N : Nat) : Nat.Coprime 2 N ↔ Odd N :=
   Nat.coprime_two_left
 
-/-! ## Tick 32 — Shor at canonical Shor dimensions. -/
-
-/-! ## Tick 33 — Concrete instantiation example (N=15, a=7). -/
-
-/-! ## Tick 34 — Reusable `BasicSetting` at canonical Shor dimensions. -/
+/-! ## Reusable `BasicSetting` at canonical Shor dimensions. -/
 
 /-- **`BasicSetting` at canonical Shor dimensions.**  For any `1 < N`,
 `0 < a < N`, and `Order a r N`, the `BasicSetting` predicate holds at
@@ -721,9 +705,7 @@ theorem BasicSetting_at_canonical_dim
   exact BasicSetting_intro a r N (Nat.log2 (2 * N^2)) (Nat.log2 (2 * N))
     h_a_pos h_a_lt h_ord h_m_upper h_m_lower h_n_upper h_n_lower
 
-/-! ## Tick 35 — Second concrete instantiation: N=21, a=2. -/
-
-/-! ## Tick 36 — Total qubit count of `modMultInPlaceShor`. -/
+/-! ## Total qubit count of `modMultInPlaceShor`. -/
 
 /-- **Total qubit count of `modMultInPlaceShor` at canonical Shor
 dimensions.**  The gate occupies `4 * Nat.log2 (2 * N) + 6` qubits.
@@ -751,7 +733,7 @@ theorem modMultInPlaceShor_qubit_count (bits multBits : Nat) :
   unfold adder_n_qubits
   ring
 
-/-! ## Tick 37 — `BasicSetting` from coprimality at canonical dim. -/
+/-! ## `BasicSetting` from coprimality at canonical dim. -/
 
 /-- **`BasicSetting` at canonical Shor dim from coprimality alone.**
 Variant of `BasicSetting_at_canonical_dim` (Tick 34) that takes
@@ -768,7 +750,7 @@ theorem BasicSetting_at_canonical_dim_from_coprime
     h_N_gt_one h_a_pos h_a_lt
     (FormalRV.SQIRPort.ord_Order a N h_a_pos h_a_lt h_cop)
 
-/-! ## Tick 38 — Parametric Shor + thin instantiation wrapper.
+/-! ## Parametric Shor + thin instantiation wrapper.
 
 **Finding:** `FormalRV.SQIRPort.Shor_correct_var` (in `PostQFT.lean`)
 is ALREADY fully parametric in `n` and `anc` and the family `u`.
@@ -831,7 +813,7 @@ theorem sqir_placeholder_axioms_status :
       = multBits + 3 * bits + 6 := by
   intro bits multBits; unfold adder_n_qubits; ring
 
-/-! ## Tick 39 — Bundled per-iterate hypothesis generator + clean final theorem.
+/-! ## Bundled per-iterate hypothesis generator + clean final theorem.
 
 All 5 per-iterate hypotheses required by
 `Shor_correct_with_our_family_from_parametric` are derivable from
@@ -875,7 +857,7 @@ theorem final_review_status :
   · intro bits; unfold adder_n_qubits; ring
   · intro bits multBits; unfold adder_n_qubits; ring
 
-/-! ## Tick 40 — Formal dimension-mismatch theorem (blocks fake SQIR axiom closure).
+/-! ## Formal dimension-mismatch theorem (blocks fake SQIR axiom closure).
 
 **Goal of this tick (per user task spec):** decide between (A) starting
 an SQIR/RCIR port, (B) starting an exact-budget circuit, (C) landing a

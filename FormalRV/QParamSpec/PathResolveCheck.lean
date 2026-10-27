@@ -20,7 +20,7 @@ prog_def djByRepoRootPath from "FormalRV/Examples/DJ/DJLegacy.prog"
 
 prog_def djByLegacyPath from "FormalRV/Examples/DJ/DJLegacy.prog"
 
-/-! ## §3 AND THEY ARE THE SAME PROGRAM.
+/-! ## §3 And they are the same program.
 
     `rfl`, so §1 genuinely read `FormalRV/Examples/DJ/DJLegacy.prog` and not merely *a* file that happened to
     parse.  A resolver that fell through to the wrong candidate would fail HERE, not silently. -/

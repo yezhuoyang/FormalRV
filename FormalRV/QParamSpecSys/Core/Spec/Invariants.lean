@@ -18,7 +18,7 @@ namespace FormalRV.QParamSpecSys
 open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 open FormalRV.QEC.Parametric
 
-/-! ## §4. THE SYSTEM INVARIANTS.
+/-! ## §4. The system invariants.
 
 Each is a decidable check over the parsed listing, and each is reported beside the count of
 instructions that could have violated it. -/
@@ -171,8 +171,8 @@ def gadgetSpanOK (P : SysParams) (env : String → Nat) (G : List SysGadget) (g 
 def gadgetSpansOK (P : SysParams) (env : String → Nat) (G : List SysGadget) : Bool :=
   G.all (gadgetSpanOK P env G)
 
-/-! ### **`gadgetSpanOK` IS VACUOUS ON EVERY PARAMETRIC GADGET, AND THE CLOCK FIX MADE THAT
-THE COMMON CASE.**
+/-! ### `gadgetSpanOK` is vacuous on every parametric gadget, and the clock fix made that
+the common case.
 
 `gadgetSpanOK` evaluates a gadget's declared span and its body's makespan at `env` — the FILE's
 parameter point — in which a gadget's own FORMALS are unbound, and an unbound name is `0`.  A leaf
@@ -255,7 +255,7 @@ def badSpans (P : SysParams) (env : String → Nat) (G : List SysGadget) : List 
   (G.filter (fun g => !gadgetSpanOK P env G g)).map (fun g =>
     (g.name, Time.toNs env g.span, makespan P env (resolve G (resolveFuel G) g.body) G))
 
-/-! ## §4b. THE SPEC LAYER — THE SYSTEM PARAMETERS, AS PEAKS OVER TIME.
+/-! ## §4b. The spec layer — the system parameters, as peaks over time.
 
 Everything above this point is an EXTENSIVE TOTAL: how many operations, how many bits, how long
 altogether.  The quantities a machine is actually sized by are not totals — they are **maxima over
@@ -289,7 +289,7 @@ instruction contributes.  A separate walk per column is how six numbers come to 
 /-- One instruction's occupancy interval `[start, end)` and the instruction itself. -/
 abbrev Window := Nat × Nat × SysOp
 
-/-! ### THE SORT IS INSERTION, NOT `List.mergeSort`, AND THAT IS WHAT MAKES A SPEC PROVABLE.
+/-! ### The sort is insertion, not `List.mergeSort`, and that is what makes a spec provable.
 
 `List.mergeSort` **DOES NOT REDUCE IN THE KERNEL** — measured, and not at scale: `decide +kernel`
 fails on `[3,1,2].mergeSort (· ≤ ·) = [1,2,3]`.  Every column built on it was therefore opaque to
@@ -311,7 +311,7 @@ def insertDesc {α : Type} (le : α → α → Bool) (x : α) : List α → List
   | [] => [x]
   | y :: ys => if le y x then x :: y :: ys else y :: insertDesc le x ys
 
-/-! ### **AND `insertDesc`'s DEPTH IS THE INSERTION POSITION, WHICH IS *NOT* 1 ON REAL DATA.**
+/-! ### And `insertDesc`'s depth is the insertion position, which is *not* 1 on real data.
 
 The docstring above argues the depth is `1` because `windows` yields events in program order and
 `startsMonotone` holds.  **That argument is about `windows`, and `peakOf` does not sort `windows`.**
@@ -510,7 +510,7 @@ THE PROGRAM SAYS BOTH, which is why both are computable here: `allocAncilla` nam
 and `SysOp.consumes` names what it closes.  `SysOp.consumes`' own docstring is the argument for why
 the second exists — *"WHICH OPERAND DIES IS A PROPERTY OF THE PROGRAM, NOT OF THE OPCODE"*. -/
 
-/-! ### **`count=` AND THE RUN BOUND `hi` WERE BOTH IGNORED, AND `peak_qubits` WAS 41.7x TOO
+/-! ### `count=` and the run bound `hi` were both ignored, and `peak_qubits` was 41.7x too
 SMALL.**
 
 `request_ancilla count=9 ancilla[b]` claims NINE qubits, `b..b+8`.  The previous sweep bound `count`
@@ -622,7 +622,7 @@ def peakLive (env : String → Nat) (ws : List Window) : Nat :=
 different questions and quoting one as the other is the mis-sizing above. -/
 def peakWidth (ws : List Window) : Nat := peakOf (fun o => o.qubits.length) ws
 
-/-! ### TOTAL RUNNING TIME, WITH ITS UNIT.
+/-! ### Total running time, with its unit.
 
 `makespan` is a bare `Nat` of cycles, and `SysProg.lean` §1b spends a page arguing that a bare
 number is not a time — *"Two definitions of the GE2021 magic bank coexisted, one quoting 12000 and
@@ -678,7 +678,7 @@ def specOf (P : SysParams) (env : String → Nat) (p : SysProg)
     peakGates  := peakOf wGate ws
     overlap    := overlapWitness ws }
 
-/-! ### **EVERY LIVE LOGICAL QUBIT MUST BE UNDER IDLE EXTRACTION — ENFORCED.**
+/-! ### Every live logical qubit must be under idle extraction — enforced.
 
 A LOGICAL QUBIT IS NOT PROTECTED BY BEING ALLOCATED; IT IS PROTECTED BY BEING MEASURED.  A patch
 holding data between operations is extracted and decoded every round, and a listing that names a

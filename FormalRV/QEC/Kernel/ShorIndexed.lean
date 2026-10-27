@@ -96,7 +96,7 @@ def modMulAt (j : IdxExpr) : QecProgS :=
 def modExpI : QecProgS :=
   .forRange "j" (.lit 0) Rreg (modMulAt (.var "j"))
 
-/-! ### THE ROTATION IS DEPTH-WEIGHTED.
+/-! ### The rotation is depth-weighted.
 
 An earlier revision emitted ONE `|T⟩` per `(i,k)` pair regardless of the rotation's depth, because
 `QecStmtS` carries no angle.  That made the ladder QUADRATIC, against the repository's own proved
@@ -141,7 +141,7 @@ def envI (R N A T : Nat) : String → Nat :=
   fun s => if s = "R" then R else if s = "N" then N
            else if s = "A" then A else if s = "T" then T else 0
 
-/-! ## §3. THE INDICES REACH THE WIRES.
+/-! ## §3. The indices reach the wires.
 
 The negative controls the old object fails.  Each is stated at ARBITRARY parameters, so it is a fact
 about the program text and not a numeral check. -/
@@ -167,7 +167,7 @@ theorem addition_index_reaches_the_wire (a₁ a₂ : Nat) (h : a₁ ≠ a₂) (e
   simp only [ww, nexpr_eval]
   omega
 
-/-! ### THE BANDS DO NOT COLLIDE. -/
+/-! ### The bands do not collide. -/
 
 /-- **EXPONENT AND PRODUCT REGISTERS ARE DISJOINT**, at every parameter: an exponent index below
 `R` never equals a product index, because the product band starts at `R`. -/
@@ -199,7 +199,7 @@ theorem magic_patches_distinct (env : String → Nat) :
       ∧ (mw 0).eval env ≠ (mw 2).eval env := by
   refine ⟨?_, ?_, ?_⟩ <;> · simp only [mw, mBase, nexpr_eval]; omega
 
-/-! ## §3b. THE ROTATION WEIGHT DOMINATES THE REPO'S PROVED COLUMN.
+/-! ## §3b. The rotation weight dominates the repo's proved column.
 
 `ShorSeams.rotMergesN` is `0, 0, 2, 3` at depths `0,1,2,3` and `2k+5` at depth `k+4`.  `rotWeight`
 must never under-report it, or the seam figure is an underestimate — the one direction a resource
@@ -245,7 +245,7 @@ the property the quadratic version lacked, and the reason the ladder is now cubi
 theorem rotation_reads_its_depth (e : Nat) (he : 2 ≤ e) : rotWeightN e < rotWeightN (e + 1) := by
   simp only [rotWeightN]; omega
 
-/-! ## §4. THE OLD OBJECT REALLY WAS DEGENERATE.
+/-! ## §4. The old object really was degenerate.
 
 Stated here so the improvement is attributable, and so the defect cannot quietly return. -/
 
@@ -283,7 +283,7 @@ theorem indexed_magic_is_not_zero (R N A T : Nat) (hR : 0 < R) :
   simp [mw, mBase, Rreg, Nreg, nexpr_eval, envI]
   omega
 
-/-! ## §5. THE COST SHAPE IS UNCHANGED.
+/-! ## §5. The cost shape is unchanged.
 
 **AND THE IQFT COLUMN IS STILL WRONG, IN THIS PROGRAM TOO.**  `rotationAt` emits ONE `magicT` per
 `(i,k)` pair regardless of the rotation's DEPTH, because `QecStmtS` carries no angle.  The repo's own
@@ -316,7 +316,7 @@ theorem indexed_is_printable (L : Compile.Layout) :
     (Compile.compileK L (.lit 25) shorI).nodes ≤ 128 * shorI.nodes :=
   Compile.compiled_nodes_bounded L (.lit 25) shorI
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean exponent_index_reaches_the_wire
 #verify_clean adder_index_reaches_the_wire

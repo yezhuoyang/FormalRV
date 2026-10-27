@@ -167,7 +167,7 @@ theorem seams_from_ppmRes (p : PPMProg) :
         (show stmtMergesP _ + progMergesP t = _; rw [ih]) <;>
         simp [ppmRes, stmtRes, PPMRes.add, stmtMergesP] <;> omega
 
-/-! ## §4. THE T-COUNT AMBIGUITY, RECORDED.
+/-! ## §4. The T-count ambiguity, recorded.
 
 `countMagicT` is the number of T states the FLAT program marks with `useT`; on deep rotations that
 is fewer than the program consumes (module docstring).  L1 counts it, and
@@ -294,7 +294,7 @@ theorem magic_demand_program_dependent :
       ∧ programMagicDemand [PPMStmt.frame [⟨0, PKind.z⟩]] = (0, 0) :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean ppmRes_meas
 #verify_clean ppmRes_tStates

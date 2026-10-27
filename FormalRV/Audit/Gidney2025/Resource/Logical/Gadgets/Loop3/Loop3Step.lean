@@ -37,9 +37,7 @@ additional cxTable term. The checked call uses G+45; no minimal-fuel claim is ma
 
 qparmspec_def gL3StepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoop3Step"
 
-/-! ### §22a THE TWO LEAF PRICES §12 DOES NOT ALREADY CARRY -/
-
-/-! ### §22b THE PARSE PIN AND THE CIRCUIT HALF -/
+/-! ### §22b The parse pin and the circuit half -/
 
 theorem gLoop3Step_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop3Step" = some d
@@ -76,7 +74,7 @@ theorem gLoop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     w3v e mdv tv tb haenv hwE heE hmdE htE hw
   simpa only [l3StepCost, l3StepCoreCost, cost_add_eq, Nat.add_zero] using hc
 
-/-! ### §22c THE SPEC HALF — THREE `define`s, ALL THREE STATED **GENERALLY**
+/-! ### §22c The spec half — three `define`s, all three stated generally
 
 **STATED AT AN ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s THE FIRST TIME.**  §19b and §20a
 each had to RE-DERIVE a `Ctx`-pinned value lemma to spend it under a `Σ` binder; `gLoop3`'s
@@ -272,7 +270,7 @@ theorem cliffL3Step_app_value (F : Nat) (c : Ctx) (wE eE mE tE : SExpr)
   rw [hcore, hvent, ← Nat.cast_add]
   rfl
 
-/-! ### §22d THE CONTEXT AND THE THREE KEY LINES -/
+/-! ### §22d The context and the three key lines -/
 
 noncomputable def gCtxL3S (dim w3 ell modulus tOff : Nat) (tb : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim
@@ -304,7 +302,7 @@ theorem look_l3t (dim w3 ell modulus tOff : Nat) (tb : Nat → Nat) :
     (gCtxL3S dim w3 ell modulus tOff tb).lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtxL3S_vars]
 
-/-! ### §22e **THE SIXTEENTH COLUMN, WELDED** -/
+/-! ### §22e The sixteenth column, welded -/
 
 theorem gLoop3Step_resource_is_the_parse :
     gL3StepReq.resource =

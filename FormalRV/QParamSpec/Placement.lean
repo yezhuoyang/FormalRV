@@ -123,7 +123,7 @@ theorem placed_gadget_is_inside_the_transport :
 
 end FormalRV.QParamSpec.Placement
 
-/-! ## §4  THE VERIFIER GATE -/
+/-! ## §4  The verifier gate -/
 
 #verify_clean FormalRV.QParamSpec.Placement.placement_changes_the_circuit
 #verify_clean FormalRV.QParamSpec.Placement.placement_is_realised_in_the_wires

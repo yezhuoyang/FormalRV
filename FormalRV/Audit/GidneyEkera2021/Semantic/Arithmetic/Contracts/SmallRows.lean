@@ -26,7 +26,7 @@ open FormalRV.QParam (elabAt)
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 
-/-! ## §2 `holdCtrl` — ONE `X`, NO BINDER
+/-! ## §2 `holdCtrl` — one `X`, no binder
 
 The whole block, as parsed:
 

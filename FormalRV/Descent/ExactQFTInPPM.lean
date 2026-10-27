@@ -110,7 +110,7 @@ def exactCountdownRots (n : Nat) : Nat → List RotN
 Hadamard kept.  (The circuit's leading bit-reversal SWAP cascade is NOT here — see §C.) -/
 def exactIQFTRots (m : Nat) : List RotN := exactCountdownRots m m
 
-/-! ## §1. NUMERIC VALIDATION FIRST (before any proof).
+/-! ## §1. Numeric validation first (before any proof).
 
 Per the repo's standing rule, and because the object under test is exactly where a factor-4
 convention collision was shipped before. -/

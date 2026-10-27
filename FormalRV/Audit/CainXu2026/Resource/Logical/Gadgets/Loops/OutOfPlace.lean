@@ -29,7 +29,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ## §16 **DRAPER'S OUT-OF-PLACE ADDER — FOUR MORE COLUMNS ON TOP OF THE CARRY TREE**
+/-! ## §16 Draper's out-of-place adder — four more columns on top of the carry tree
 
 `qclaCompute`, `qclaComputeInv`, `qclaOutOfPlace`, `qclaOutOfPlaceStd`.  EVERY ONE IS A `⨾` OF
 CALLS whose pieces are already priced — §6's `qclaInitG` / `qclaInitP`, §7's `qclaSumOut`, §15's
@@ -53,7 +53,7 @@ both `qclaInitP` calls now run `1 ≤ i < n` (`qclaInitP(n − 1, qa + st, …)`
 *"Set Z[0] ⊕= A[0]"* (`log-adder.tex:509`) is the single `CX(qa, qz)` in the body.  The line was
 never relaxed; `oopCliffD` still reads `3n − 1` and the column now MEETS it. -/
 
-/-! ### §16a THE `*_defines` PINS -/
+/-! ### §16a The `*_defines` pins -/
 
 theorem qclaCompute_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaCompute" = some d
@@ -116,7 +116,7 @@ theorem qclaOutOfPlaceStd_defines :
             (MapExpr.gen (GExpr.var "#i")) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §16b THE COST WITNESSES -/
+/-! ### §16b The cost witnesses -/
 
 /-- Draper's out-of-place steps 1–3: `n` init-G Toffolis plus the carry tree, and `n − 1`
     init-P CNOTs.  `n − 1`, not `n`: step 2 runs `1 ≤ i < n` (`log-adder.tex:503-505`). -/
@@ -128,7 +128,7 @@ def computeCost (n lg : Nat) : Cost :=
 def oopCost (n lg : Nat) : Cost :=
   { t := 7 * n + 7 * carryToffN n lg, toff := n + carryToffN n lg, cliff := 3 * n - 1 }
 
-/-! ### §16c THE PRICING LEMMAS -/
+/-! ### §16c The pricing lemmas -/
 
 /-- A `CX` prices the same at every fuel, zero included — the `CCX` remark of §15c, at the
     Clifford leaf `qclaOutOfPlace` step 5 spends. -/
@@ -291,7 +291,7 @@ theorem qclaOutOfPlaceStd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
   exact qclaOutOfPlace_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _ _ _
     (MapExpr.gen (.var "#i")) rfl nv lgv hnE hlgE hn
 
-/-! ### §16d THE `define` VALUES FOR THE OUT-OF-PLACE LINE -/
+/-! ### §16d The `define` values for the out-of-place line -/
 
 theorem oopToff_lookup :
     cxDefs.find? (fun p => p.1 == "oopToff")
@@ -350,7 +350,7 @@ theorem oopCliffD_value (F : Nat) (c : Ctx) (nv : Nat) (hn : c.lookupVar "n" = (
   push_cast at h2 ⊢
   first | linear_combination -h2 | linear_combination h2
 
-/-! ### §16e THE SPEC HALVES -/
+/-! ### §16e The spec halves -/
 
 theorem qclaCompute_resource_is_the_parse :
     cxComputeReq.resource =
@@ -479,7 +479,7 @@ theorem qclaOutOfPlaceStd_R_count_parsed (dim n lg : Nat) (hlo : 2 ^ lg ≤ n)
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
 
-/-! ### §16f THE COLUMNS, WELDED -/
+/-! ### §16f The columns, welded -/
 
 theorem qclaCompute_R_count_parsed_holds (dim n lg : Nat) (env : VarEnv) (off : Nat)
     (nE lgE qaE qbE stE qzE qxE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -528,7 +528,7 @@ theorem qclaOutOfPlaceStd_R_count_parsed_holds (dim n lg : Nat) (env : VarEnv) (
     (qclaOutOfPlaceStd_elab_cost env env off nE lgE m hm n lg hnE hlgE hpos)
     (qclaOutOfPlaceStd_R_count_parsed dim n lg hlo hhi hpos)
 
-/-! ### §16g ANTI-VACUITY AND THE CONTROLS -/
+/-! ### §16g Anti-vacuity and the controls -/
 
 theorem qclaCompute_column_is_satisfiable :
     SpecCost [("n", 5), ("lg", 2)] []

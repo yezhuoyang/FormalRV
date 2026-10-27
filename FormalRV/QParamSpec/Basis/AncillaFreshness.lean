@@ -31,7 +31,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary c_eval_of_comUnitary)
 open Matrix
 
-/-! ## §1. A DIAGONAL `BasisAct` COMMUTES WITH EVERY COMPUTATIONAL-BASIS PROJECTOR. -/
+/-! ## §1. A diagonal `BasisAct` commutes with every computational-basis projector. -/
 
 theorem proj_comm_of_basisAct_id (dim q : Nat) (hq : q < dim) (M : Square dim)
     (φ : (Nat → Bool) → ℂ) (h : BasisAct dim M φ id) :
@@ -52,7 +52,7 @@ theorem zeroAt_of_basisAct_id (dim q : Nat) (hq : q < dim) (hd : 0 < dim) (C : B
   rw [c_eval_of_comUnitary hd C u hu ρ]
   exact zeroAt_conj dim q (uc_eval u) ρ (proj_comm_of_basisAct_id dim q hq _ φ h) hρ
 
-/-! ## §2. THE PER-WIRE TRANSPORT PREDICATE -/
+/-! ## §2. The per-wire transport predicate -/
 
 def PZ (dim q : Nat) (C : BaseCom dim) : Prop :=
   ∀ ρ : DensityMat dim, ZeroAt dim q ρ → ZeroAt dim q (c_eval C ρ)
@@ -136,7 +136,7 @@ theorem kz_unrollAsc {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {
       KZ dim q aenv envL off (FormalRV.QParam.unrollAsc g m) :=
   (kzLedger dim q aenv envL off).unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl)
 
-/-! ## §2c THE **BIT-INDEXED** TRANSPORT — `ZeroAt` IS ITS `b = false` INSTANCE
+/-! ## §2c The bit-indexed transport — `ZeroAt` is its `b = false` instance
 
 **WHY THIS EXISTS AND WHY IT IS NOT A SECOND RAIL.**  The whole `ZeroAt`/`OneAt`/`PZ`/`KZ`
 vocabulary is about ZERO-ness, and `OneAt` (`MeasAdderAncilla`) is already a hand-written parallel
@@ -309,7 +309,7 @@ theorem kb_measure {dim q : Nat} {b : Bool} (aenv : ArrEnv) (envL : VarEnv) (off
     exact bitAt_meas_self dim _ b _ _ hbr hsk rho hrho
   · exact bitAt_meas_off dim q _ b _ _ hq hbr hsk rho hrho
 
-/-! ### §2.2b **THE LOOP RELEASE RULE — one cell ESTABLISHES, the others PRESERVE**
+/-! ### §2.2b The loop release rule — one cell establishes, the others preserve
 
 **`kz_unrollAsc` CANNOT DO THIS, AND THE REASON IS STRUCTURAL, NOT A GAP.**  `kzLedger` is a
 `Ledger Unit`, so its loop rule transports a **uniform** property: every cell must satisfy the same
@@ -433,7 +433,7 @@ theorem kz_cif {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {e : GE
   obtain ⟨Cb, hCb, rfl⟩ := lower_cif_inv aenv hC
   exact pz_meas h (hb Cb hCb) (pz_cskip dim q)
 
-/-! ### §2.3 **LEAF FRESHNESS — THE STRENGTHENING `.ctrl` NEEDS, AND WHY `PZ` COULD NOT DO IT**
+/-! ### §2.3 Leaf freshness — the strengthening `.ctrl` needs, and why `PZ` could not do it
 
 **THIS IS NOT A SECOND RAIL AND NOT A NEW SEMANTICS.**  `FreshC` is a SYNTACTIC predicate on the
 SAME `BaseCom` that the SAME `c_eval` runs; it sits one notch above `PZ` in the SAME calculus and

@@ -288,7 +288,7 @@ theorem shorProgram_succeedsU_of_wt (cfg : ShorCfg)
     astShorProgram_correct cfg.a cfg.ainv cfg.r cfg.N cfg.m cfg.bits
       h_basic hbits hN2 hNb hN2b h_inv h_wt⟩
 
-/-! ## 6. PROGRAM-SENSITIVITY GUARDS.
+/-! ## 6. program-sensitivity guards.
 
 `#guard` (kernel-evaluated at build time) covers the two COMPUTABLE stages of `denoteProbU`
 (`matchShorProgram`, `splitMeasure`).  The unitary stage `denoteU` is `noncomputable` (it produces

@@ -115,7 +115,7 @@ def groundPPM (bits N a ainv : Nat) : PPMProg :=
 #eval (paramPPM 2 3 2 2).length
 #eval (paramPPM 3 5 2 3).length
 
-/-! ## THE COMMUTING SQUARE, rule by rule.
+/-! ## The commuting square, rule by rule.
 
 **Soundness direction.**  `SqAt` says: *if* the parametric compiler produces a program, then
 instantiating it gives exactly what the ground compiler produces.  Failure to compile is not a

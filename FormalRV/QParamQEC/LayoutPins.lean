@@ -31,7 +31,7 @@ theorem demo_totalLogical : totalLogical demoDecl = 6 := rfl
 theorem demo_idle_per_round : idleCxOver demoDecl 1 = 144 := rfl
 theorem demo_idle_over_ten_rounds : idleCxOver demoDecl 10 = 1440 := rfl
 
-/-! ## §2. THE ADDRESSING CONTROLS.
+/-! ## §2. The addressing controls.
 
 A checker that accepted everything would satisfy `demo_addr_ok` alone.  The three refusals are
 what give it teeth, and the fourth theorem is the one that matters. -/

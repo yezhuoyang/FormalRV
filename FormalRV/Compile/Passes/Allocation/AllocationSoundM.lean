@@ -54,8 +54,6 @@ open FormalRV.Compile.Passes.Select (VGadget staticCtx static_visible)
 open FormalRV.Compile.Passes.Allocation
 open FormalRV.Symbolic (NExpr)
 
-/-! ## §1. The invariant -/
-
 /-! ## §2. Statements -/
 
 /-- **A request's logical-ancilla blocks are live**: its data operands are in the data family,
@@ -96,12 +94,6 @@ theorem portTarget_live {fams : List String} {env : Env} {Γ : LState} {L : Ledg
           exact this
         · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
       · cases h
-
-/-! ## §3. Walking programs -/
-
-/-! ## §4. Moving the invariant -/
-
-/-! ## §5. The surgery block -/
 
 /-! ## §6. Loops and cursors -/
 
@@ -1397,8 +1389,6 @@ theorem allocSim_had {Γ : LState} {v : VProg} {q : LFactor} {ports : List IdxEx
     · exact (hgood.ports s p h).mono hg03
 
 end rules3
-
-/-! ## §8. Conversion keeps the walk -/
 
 /-! ## §9. The main theorem -/
 

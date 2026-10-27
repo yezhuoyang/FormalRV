@@ -30,7 +30,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ## §17 **DRAPER'S MOD-2ⁿ IN-PLACE ADDER — SIX MORE COLUMNS, AND A SECOND LOG**
+/-! ## §17 Draper's mod-2ⁿ in-place adder — six more columns, and a second log
 
 `qclaInPlace`, `qclaInPlaceStd`, `qclaPieceAdd`, `qclaPieceAddC`.
 
@@ -57,7 +57,7 @@ THE OTHER FIVE COLUMNS ARE FREE ONCE `qclaInPlace` IS PRICED.  `qclaInPlaceStd`,
 steps 6 and 8 are the width-`0` call `qclaInitP(0, …)`, and the Clifford identity
 `n + (n−1) + (n−1) + (n−2) + (n−2) + (n−1) = 6n − 7` is false under ℕ monus below it. -/
 
-/-! ### §17a `lgM1` — THE SECOND LOG, DERIVED RATHER THAN THREADED -/
+/-! ### §17a `lgM1` — the second log, derived rather than threaded -/
 
 /-- ⌊log(n−1)⌋, written the only way the CIRCUIT index language can write it.  `GExpr` has no
     `ilog2` (it is a SPEC leaf only) and the `.prog` conditional is parsed at the wrong precedence,
@@ -88,7 +88,7 @@ theorem lgM1_bounds (n lg : Nat) (hn : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 
       omega
     rw [hL]; omega
 
-/-! ### §17b THE `*_defines` PINS -/
+/-! ### §17b The `*_defines` pins -/
 
 theorem qclaInPlace_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaInPlace" = some d
@@ -165,7 +165,7 @@ theorem qclaPieceAddC_defines :
             (MapExpr.gen (GExpr.var "#i")) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §17c THE COST WITNESSES -/
+/-! ### §17c The cost witnesses -/
 
 /-- `mod-2n-sec`'s ten steps: `2(n−1)` init-G Toffolis and TWO `(n−1)`-bit carry trees. -/
 def ipToffN (n lg : Nat) : Nat := 2 * (n - 1) + 2 * carryToffN (n - 1) (lgM1N n lg)
@@ -173,7 +173,7 @@ def ipToffN (n lg : Nat) : Nat := 2 * (n - 1) + 2 * carryToffN (n - 1) (lgM1N n 
 def ipCost (n lg : Nat) : Cost :=
   { t := 7 * ipToffN n lg, toff := ipToffN n lg, cliff := 6 * n - 7 }
 
-/-! ### §17d THE PRICING LEMMAS
+/-! ### §17d The pricing lemmas
 
 `maxHeartbeats` IS RAISED FOR THIS ONE PROOF AND ONLY THIS ONE.  `qclaInPlace`'s body is EIGHT
 calls deep in a right-nested `⨾`, so the `elab_seq` chain alone is seven peels and the final
@@ -348,7 +348,7 @@ theorem qclaPieceAddC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   exact qclaInPlace_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _ _ _
     (MapExpr.gen (.var "#i")) rfl nv lgv hnE hlgE hn
 
-/-! ### §17e THE `define` VALUES -/
+/-! ### §17e The `define` values -/
 
 -- NOT `private`: `mulInPlaceConst`'s Σ (§19, now `Resource/MulSigma.lean`) spends this lemma,
 --   and a `private` cannot cross a module boundary.  The split of 2026-08-26 is what made that
@@ -453,7 +453,7 @@ theorem ipCliffD_value (F : Nat) (c : Ctx) (nv : Nat) (hn : c.lookupVar "n" = ((
       = ((6 * nv - 7 : ℕ) : ℂ) :=
   ipCliffD_value_at F c (.var "n") nv (by rw [evalF_var_any]; exact hn) hgt
 
-/-! ### §17f THE PARSE PINS, THE SPEC HALVES AND THE COLUMNS -/
+/-! ### §17f The parse pins, the spec halves and the columns -/
 
 theorem ipToff_at_ctx (dim n lg : Nat) (hgt : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
     SExpr.evalF cxDefs 64 (cxCtxNL dim n lg) (SExpr.app "ipToff" [.var "n", .var "lg"])
@@ -577,7 +577,7 @@ theorem qclaPieceAddC_R_count_parsed_holds (dim n lg : Nat) (env : VarEnv) (off 
     (qclaPieceAddC_elab_cost env env off nE lgE accE addE qancE m hm n lg hnE hlgE hgt)
     (ip_spec_half dim n lg qclaPieceAddC_resource_is_the_parse hgt hlo hhi)
 
-/-! ### §17g ANTI-VACUITY AND THE CONTROLS -/
+/-! ### §17g Anti-vacuity and the controls -/
 
 theorem qclaInPlaceStd_column_is_satisfiable :
     SpecCost [("n", 5), ("lg", 2)] []

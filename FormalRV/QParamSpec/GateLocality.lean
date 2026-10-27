@@ -116,7 +116,7 @@ theorem gIn_of_gWithin (lo hi : Nat) :
   | CCX a b c => intro h; exact h
   | seq g h ihg ihh => intro hs; exact ⟨ihg hs.1, ihh hs.2⟩
 
-/-! ## §2  `gIn` THROUGH THE LOOP FAMILIES
+/-! ## §2  `gIn` through the loop families
 
 A `.prog` `for` loop lowers to `ascGate` (ascending) or `downGate` (descending) over a cell family
 (`Rail` §12b), and every arithmetic cell in the corpus is one of the three LEVELS
@@ -156,7 +156,7 @@ theorem gIn_xLevel (P : Nat → Prop) (ta ts : Nat) :
     ∀ m, (∀ k, k < m → P (ta + ts * k)) → gIn P (xLevel ta ts m) :=
   gIn_ascGate P (xCell ta ts)
 
-/-! ## §3  THE TWO SHAPES OF A LOWERED LOOP, IDENTIFIED
+/-! ## §3  The two shapes of a lowered loop, identified
 
 `toBaseCom_unrollAsc` lowers an ascending `Circ` loop to a `Com` FOLD; `toBaseCom_unrollAsc_gate`
 lowers the SAME loop to `gateCom dim (ascGate gt n)`.  A leaf row stated against the fold
@@ -208,7 +208,7 @@ theorem gateCom_xLevel_eq_foldl (dim ta ts m : Nat) :
   rw [gateCom_ascGate_eq_foldl]
   congr 1
 
-/-! ## §4  `CellStep.ofRow` — THE CALL RULE WITH THE WINDOW FIXED TO THE CALLEE'S OWN CELLS
+/-! ## §4  `CellStep.ofRow` — the call rule with the window fixed to the callee's own cells
 
 `CellStep.ofCallCells` takes a window `W` and then demands `hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`.
 Every link so far chose `W` to be exactly the wires of `Lpre` — of course it did: `Lpre` IS the
@@ -233,7 +233,7 @@ theorem CellStep.ofRow {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
   CellStep.ofCallCells C π hpair (fun q => ∃ p ∈ Lpre, p.1 = q) hloc L M Lpre Mc g0
     hLdim hMdim (fun _ hq => hq) hpre hg0 hMc hM hpostF
 
-/-! ## §5  `CellStep.ofFrame` — A CALL THAT MISSES THE CELLS ENTIRELY IS THE IDENTITY
+/-! ## §5  `CellStep.ofFrame` — a call that misses the cells entirely is the identity
 
 **THIS IS THE RULE A LOOP OVER DISJOINT PIECES NEEDS, AND `ofCall` CANNOT SUPPLY IT.**  In
 `qclaRunwayAddC` the caller's `assumes` names ONE piece `p`, while the circuit is a loop over ALL

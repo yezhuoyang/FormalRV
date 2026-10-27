@@ -167,7 +167,7 @@ theorem applyMat_seq (n : Nat) (g₁ g₂ : FormalRV.Framework.Gate)
   · intro hmem
     exact absurd (Finset.mem_univ _) hmem
 
-/-! ## §4. THE ASSEMBLY. -/
+/-! ## §4. The assembly. -/
 
 /-- **THE DICTIONARY LEG, CLOSED**: every Gate-IR program's compiled
 rotation sequence denotes the gate's Boolean semantics, with the explicit

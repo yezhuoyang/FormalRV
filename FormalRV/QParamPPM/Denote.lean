@@ -80,7 +80,7 @@ def PSt.ofCirc (s : PSt) (r : (Nat → Bool) × (Nat → Bool)) : PSt :=
 
 end FormalRV.QParamPPM
 
-/-! ## §2. THE DENOTATION.
+/-! ## §2. The denotation.
 
 DECLARED IN `QParamPPMAST`'s OWN NAMESPACE, not this file's.  `QParamPPMAST` lives in
 `FormalRV.QParamPPM` — the AST's OWN namespace, so `b.denote` resolves there and nowhere
@@ -181,7 +181,7 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => b.denote ((v, k) :: env) aenv acc) s
 
-/-! ## §3. WHERE THE COLUMN MEANS SOMETHING. -/
+/-! ## §3. Where the column means something. -/
 
 /-- **THE FRAGMENT ON WHICH THE VALUE COLUMN IS FAITHFUL.**
 
@@ -206,7 +206,7 @@ def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.basisDefinedN
   | .app a b | .ite _ a b => a.basisDefinedN && b.basisDefinedN
 
-/-! ## §4. **THE ARROW** — `toQParamPPMAST` PRESERVES `Circ.denote`, EXACTLY, ON `basisSafe` PROGRAMS.
+/-! ## §4. The arrow — `toQParamPPMAST` preserves `Circ.denote`, exactly, on `basisSafe` programs.
 
 The two rails were built from the same interpreter over different leaves, so the agreement is a
 structural induction with no error term.  Its one side condition is `Circ.basisSafe`: the emitter
@@ -262,7 +262,7 @@ directions; it is depth 1 — two Paulis becoming a global phase — that this c
 
 open FormalRV.QParamPPM.RotMerge FormalRV.QParamPPM.PauliAlgebra
 
-/-! ### §3b-i. ONE FLIP: IT COMMUTES WITH EVERY OTHER, AND IT IS ITS OWN INVERSE. -/
+/-! ### §3b-i. One flip: it commutes with every other, and it is its own inverse. -/
 
 /-- The value action of ONE Pauli factor.  `Z` is a phase and this column cannot see it. -/
 def oneFlip (env : VarEnv) (aenv : ArrEnv) (f : PFactorS) (s : PSt) : PSt :=
@@ -334,7 +334,7 @@ theorem flipAct_invol (env : VarEnv) (aenv : ArrEnv) :
       intro s
       rw [flipAct_cons, flipAct_cons, flipAct_oneFlip env aenv f P, IH, oneFlip_invol]
 
-/-! ### §3b-ii. THE FRAGMENT, AND THE ACTION OF ONE ROTATION IN IT. -/
+/-! ### §3b-ii. The fragment, and the action of one rotation in it. -/
 
 /-- **A ROTATION AT PAULI DEPTH OR BELOW** — the only kind a `basisSafe` circuit emits, and the only
 kind `mergeRotsAtDepth 1` produces from one.  Written as a LITERAL test on `exp`, not on its
@@ -454,7 +454,7 @@ theorem mergeableAt_pauli (d : Nat) (r : RotSym) (hp : r.isPauliRot = true)
       | (exfalso; simp [nexpr_eval] at hm; omega)
       | (refine ⟨hp, ?_⟩; simp [nexpr_eval] at hm; omega)
 
-/-! ### §3b-iv. **THE MERGE IS MEANING-PRESERVING ON THE VALUE COLUMN.**
+/-! ### §3b-iv. The merge is meaning-preserving on the value column.
 
 THE INDUCTION IS ON THE PASS'S OWN FUEL, and the `0` case — "out of fuel, return the stream
 untouched" — is meaning-preserving for free.  That is the second dividend of the fuel formulation:
@@ -607,7 +607,7 @@ def Circ.basisSafe : Circ → Bool
   | .ite _ x y => Circ.basisSafe x && Circ.basisSafe y
   | .seq a b => Circ.basisSafe a && Circ.basisSafe b
 
-/-! ### §4a. THE EMITTER CARRIES AN OPEN RUN NOW, SO THE INDUCTION MUST CARRY ONE TOO.
+/-! ### §4a. The emitter carries an open run now, so the induction must carry one too.
 
 `Circ.toPPMPending` returns the part it has closed AND the straight-line run still open at the end.
 The invariant that makes the induction go through is therefore not "the compiled circuit means the
@@ -707,7 +707,7 @@ theorem xRot_act (env : VarEnv) (aenv : ArrEnv) (q : GExpr) (s : PSt) :
   simp only [gateRotsSym, xRotsSym]
   rw [rotsAct_cons, rotsAct_nil, rotAct_lit1 env aenv _ rfl]
 
-/-! ### §4b. THE OPEN RUN NEVER LEAVES PAULI DEPTH. -/
+/-! ### §4b. The open run never leaves Pauli depth. -/
 
 theorem toPPMPending_isPauli :
     ∀ (c : Circ), Circ.basisSafe c = true → ∀ (pend : PendingRun), pend.isPauli →
@@ -1026,7 +1026,7 @@ theorem toQParamPPMAST_refuses_prim : Circ.toQParamPPMAST (.prim "oracle" []) = 
 theorem toQParamPPMAST_refuses_ctrl_nonRz :
     Circ.toQParamPPMAST (.ctrl (.lit 0) (.X (.lit 1))) = none := rfl
 
-/-! ## §6. **HOW FAR THIS REACHES — AND WHY IT STOPS SHORT OF THE `.qppm` ON DISK**
+/-! ## §6. How far this reaches — and why it stops short of the `.qppm` on disk
 
 §4 is about `toQParamPPMAST`, the FIRST of the emitter's three passes.  The artifacts in
 `FormalRV/PPM/Examples/` are written by an emitter that applies `rotToPPM` AT THE LEAF, and **the basis-value

@@ -116,7 +116,7 @@ theorem ventCorrectAt_R_count_parsed (dim n maskBits W width : Nat) :
   · trivial   -- ops
   · trivial   -- qubits
 
-/-! ## §6 THE WELD — THE SUBJECT IS THE ELABORATED CALL, NOT A LOOK-ALIKE
+/-! ## §6 The weld — the subject is the elaborated call, not a look-alike
 
 `FormalRV.Examples.MeasAdder.Gadgets.lean` §7 is a RETRACTION of a weld whose subject was a HAND-BUILT `⨾`
 composite; the refutation turned on FUEL.  So the subject of every `SpecCost` below is literally
@@ -135,7 +135,7 @@ whatever a composing caller's own peels leave.  The budget per gadget is FORCED 
 
 open FormalRV.QParam (elabAt)
 
-/-! ### §6a THE `*_defines` PINS — `rfl` AGAINST `gGadgets`
+/-! ### §6a The `*_defines` pins — `rfl` against `gGadgets`
 
 Each body was `#eval`'d off the parse (`scripts/probes/ProbeGidneyResource.lean`) before it was written
 down.  **`scatterBand` TAKES NO PARAMETERS** — `maskBits` and `accBase` are FILE-LEVEL params,
@@ -204,7 +204,7 @@ theorem ventCorrectAt_defines :
                        (.lit 0))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §6b THE PRICING LEMMAS — on the ELABORATED CALL
+/-! ### §6b The pricing lemmas — on the elaborated call
 
 `eenv` is the ELABORATION environment and `lenv` the one the cost walk reads; they are kept
 independent for the same reason `MeasAdderResource.lean` §R2 keeps them so.
@@ -346,7 +346,7 @@ theorem ventCorrectAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · simp only [Option.some_inj, ventCorrectCost, Cost.mk.injEq]
     and_intros <;> omega
 
-/-! ### §6c THE COLUMNS, WELDED
+/-! ### §6c The columns, welded
 
 `SpecCost.intro (hprice) (hblock)` — §6b supplies `hprice` about the ELABORATED CALL, §5 supplies
 `hblock` about the PARSED BLOCK, and neither is restated. -/
@@ -403,7 +403,7 @@ theorem ventCorrectAt_R_count_parsed_holds (dim n maskBits W width : Nat) (env :
     (ventCorrectAt_elab_cost env env off mBaseE strideE widthE tgtBaseE tgtStrideE m hm width hwE)
     (ventCorrectAt_R_count_parsed dim n maskBits W width)
 
-/-! ### §6d ANTI-VACUITY: THE HYPOTHESES ARE SATISFIABLE AT A NONZERO POINT
+/-! ### §6d Anti-vacuity: the hypotheses are satisfiable at a nonzero point
 
 Every theorem in §6c is hypothesised on `hm : m.isId = true` and a trip-count equation.  Had either
 been unsatisfiable the five columns would be vacuous with the build green
@@ -450,7 +450,7 @@ theorem ventCorrectAt_column_is_satisfiable :
   ventCorrectAt_R_count_parsed_holds 128 5 4 6 7 [("width", 7)] 0 (.lit 0) (.lit 1)
     (.var "width") (.lit 64) (.lit 1) MapExpr.idM rfl rfl
 
-/-! ### §6e THE NEGATIVE CONTROL — `Circ.cost?` REALLY DOES REFUSE AN UN-INLINED CALL
+/-! ### §6e The negative control — `Circ.cost?` really does refuse an un-inlined call
 
 The header says the `∃` in `SpecCost` is load-bearing because `Circ.cost?` is `none` on a surviving
 `.call`.  Here it is CHECKED, on this file's own subject terms.  At fuel `0` the elaborator leaves
@@ -485,7 +485,7 @@ theorem ventCorrectAt_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "ventCorrectAt" [.lit 0, .lit 1, .var "width", .lit 64, .lit 1] MapExpr.idM))
       = none := rfl
 
-/-! ### §6f THE SECOND NEGATIVE CONTROL — THE FIVE COSTS ARE NOT THE SAME NUMBER
+/-! ### §6f The second negative control — the five costs are not the same number
 
 `mxDescending` and `mzDescending` differ by exactly the `H`, and `cxCascade`/`scatterBand`
 differ from both by having no `meas`.  If the walk were charging by something coarser than the
@@ -501,7 +501,7 @@ theorem mx_and_mz_do_not_cost_the_same :
           (Circ.call "mzDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM)) := by
   decide
 
-/-! ## §7 **THE TWENTY COLUMNS THIS FILE DOES NOT PROVE, AND WHAT EACH IS BLOCKED ON**
+/-! ## §7 The twenty columns this file does not prove, and what each is blocked on
 
 **2026-08-25 — RETRACTED IN FULL.  DO NOT QUOTE THE TABLE BELOW; IT IS STALE IN EVERY ROW.**
 This is the SECOND retraction of this section, and the second time for the same reason it names

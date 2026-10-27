@@ -35,7 +35,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §8 **THE `gRunwayAdd` DEVIATION — AND THE RETRACTION OF HOW IT WAS PREVIOUSLY STATED**
+/-! ## §8 The `gRunwayAdd` deviation — and the retraction of how it was previously stated
 
 **THIS SECTION USED TO ASSERT A REFUTATION THAT THE ARTIFACT DOES NOT SUPPORT, AND IS
 RETRACTED.**  It read: *"`GE2021.prog` §R now carries the PAPER'S OWN ESTIMATOR as the runway
@@ -130,7 +130,7 @@ theorem gRunwayAdd_resource_toffoli_is_the_parse :
     geRunwayAddReq.resource.lookup ResKey.toffoli =
       some (.app "toffRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen"]) := rfl
 
-/-! ## §9 `readout` — THE COLUMN THE MISSING DIVISION BRIDGE USED TO BLOCK
+/-! ## §9 `readout` — the column the missing division bridge used to block
 
 The previous pass recorded `readout` as *"blocked on a missing rail lemma, not on effort"*: its
 `meas` entry is `.app "regWidth" [bits, gSep, pieceLen]`, which unfolds through `pieceCount` to
@@ -188,7 +188,7 @@ theorem evalF_app3_unfold (nm p1 p2 p3 : String) (bd : SExpr)
   conv_lhs => rw [SExpr.evalF]
   rw [hlk]; rfl
 
-/-! ### §9b `regWidth` READS AS `⌈bits/gSep⌉·(pieceLen + 1)`
+/-! ### §9b `regWidth` reads as `⌈bits/gSep⌉·(pieceLen + 1)`
 
 `hbg : 1 ≤ b + g` IS LOAD-BEARING and cannot be dropped.  `ceilDiv`'s body subtracts `1`, the
 evaluator subtracts in ℂ, and `evalF_sub_nat` needs the ℕ subtraction to be exact.  At `b = g = 0`
@@ -241,7 +241,7 @@ theorem regWidth_value (dim b g p : Nat) (hbg : 1 ≤ b + g) :
       (by rw [evalF_var_any]; exact n2)
   exact evalF_mul_nat geDefs 63 c1 _ _ ((b + g - 1) / g) (p + 1) hpc hright
 
-/-! ### §9c THE PARSE PIN, THE COST, AND THE WELD -/
+/-! ### §9c The parse pin, the cost, and the weld -/
 
 /-- NINE entries, and `regWidth` appears in FOUR of them.  `specCostOK` reads only the fifth
 (`meas`); `width`, `ops` and `qubits` carry the same expression and are NOT proved by anything
@@ -381,7 +381,7 @@ theorem readout_unelaborated_call_refuses_to_price (env : VarEnv) :
           MapExpr.idM))
       = none := rfl
 
-/-! ## §11 `gRunwayAdd` — THE FIRST **COMPOSITE** COLUMN IN THIS FILE
+/-! ## §11 `gRunwayAdd` — the first composite column in this file
 
 FOUR LEVELS OF CALL, AND NOT ONE NEW RULE.  `gRunwayAdd` → `relocAdder` → `relocMajChain` /
 `relocUmaChainRev` → `cuccaroMAJ` / `cuccaroUMA`.  The whole descent is
@@ -409,7 +409,7 @@ i.e. through the SAME integer division §9 opened for `readout` — but now MULT
 coefficient, so `toffoli` and `clifford` are two instantiations of one proof rather than two
 proofs. -/
 
-/-! ### §11a THE `define` PINS THE OLD TRIPWIRE COULD NOT PROVIDE
+/-! ### §11a The `define` pins the old tripwire could not provide
 
 **THESE ARE THE LINES §8 THOUGHT IT HAD.**  A `resource` entry pins the CALL; these pin the
 CALLEE.  If a later pass makes the line faithful to `estimate_costs.py:291` (`2n − 1`), THESE break
@@ -439,7 +439,7 @@ theorem cliffRunwayAdd_lookup :
                 body := SExpr.mul (.app "pieceCount" [.var "bits", .var "gSep"])
                                   (.app "cliffRelocAdder" [.var "pieceLen"]) }) := rfl
 
-/-! ### §11b THE `*_defines` PINS — `rfl` AGAINST `geGadgets`
+/-! ### §11b The `*_defines` pins — `rfl` against `geGadgets`
 
 `@ id()` in the source does NOT parse to `MapExpr.idM`; it parses to `MapExpr.gen (.var "#i")`,
 whose `isId` is `true`.  Writing `MapExpr.idM` here would not close by `rfl`.  Measured. -/
@@ -803,7 +803,7 @@ theorem runwayAdd_value (dim b g p : Nat) (hbg : 1 ≤ b + g) (nm rn : String) (
       (by rw [evalF_var_any]; exact k1)
   exact evalF_mul_nat geDefs 63 c1 _ _ ((b + g - 1) / g) (coef * p) hpc hrel
 
-/-! ### §11f THE PARSE PIN, THE COLUMN, AND THE WELD -/
+/-! ### §11f The parse pin, the column, and the weld -/
 
 /-- SIX entries — `gRunwayAdd` declares no `depth`, `width` or `ops`, and it DOES declare
 `qubits`, which `specCostOK` reads as `True`. -/
@@ -858,7 +858,7 @@ theorem gRunwayAdd_R_count_parsed_holds (dim b g p : Nat) (hbg : 1 ≤ b + g) (e
       ((b + g - 1) / g) p hpc hpl)
     (gRunwayAdd_R_count_parsed dim b g p hbg)
 
-/-! ### §11g ANTI-VACUITY — AT A POINT `gRunwayAdd`'s OWN `requires` ADMITS
+/-! ### §11g Anti-vacuity — at a point `gRunwayAdd`'s own `requires` admits
 
 `requires 0 < gSep ∧ 0 < bits ∧ 0 < pieceLen ∧ runBase + pieceCount·pieceLen ≤ outBase ∧
 outBase + outWidth ≤ dim`.  At `bits = 11, gSep = 4, pieceLen = 3, runBase = 0, outBase = 9,
@@ -889,7 +889,7 @@ theorem gRunwayAdd_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "gRunwayAdd" [.lit 11, .lit 4, .lit 3, .lit 0, .lit 9] MapExpr.idM))
       = none := rfl
 
-/-! ## §12 `powerProduct` — THE FIRST **NON-CONSTANT CELL** COLUMN IN THIS FILE
+/-! ## §12 `powerProduct` — the first non-constant cell column in this file
 
 §10.3 RECORDS THIS UNIT AS BLOCKED: *"`powerProduct`'s inner bound is `2^i` … No such rule
 exists in the tree."*  **THE RULE EXISTS NOW** — `Grover.cost_unrollAsc_sum` (and its spec-side
@@ -1123,7 +1123,7 @@ theorem powerProduct_circuit_costs_eleven_toffoli :
         (Circ.call "powerProduct" [.lit 4, .lit 0, .lit 10] MapExpr.idM))
       = some { t := 77, toff := 11, cliff := 5 } := rfl
 
-/-! ## §13 `maskedPhaseParity` — THE PARITY GUARD CHARGES EACH CELL ONCE
+/-! ## §13 `maskedPhaseParity` — the parity guard charges each cell once
 
 Cell `(mL, mH)` is one record parity (`when ⊕ i < W . (c[cb + i] ∧ …): CZ(…)`). Elaboration keeps it
 as ONE node (`elab_cifPar_keep`: the record and selection tables become literal tables over the

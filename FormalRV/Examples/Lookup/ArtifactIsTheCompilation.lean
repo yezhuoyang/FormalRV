@@ -31,7 +31,7 @@ qppm_file_def lookupQppm from "FormalRV/Examples/Lookup/Lookup.qppm"
 theorem lookup_artifact_is_the_compilation :
     (compilePPM lookupProgC).map railNorm = some lookupQppm.prog := by decide
 
-/-! ## §2 THE RECORD BASE IN THE SHIPPED ARTIFACT IS THE PHYSICAL ONE
+/-! ## §2 The record base in the shipped artifact is the physical one
 
 `cb` is the LAST formal of `unaryQROMCoh`, so the last argument is the base.  It read `.lit 0` —
 the surface spelling — until the emitter was repaired to run `resolveRecArgs`.

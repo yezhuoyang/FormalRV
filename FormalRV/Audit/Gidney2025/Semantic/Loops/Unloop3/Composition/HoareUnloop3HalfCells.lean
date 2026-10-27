@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3HalfLowering
 
-/-! # `gUnloop3HalfA` / `gUnloop3HalfB`: THE TRIP CELLS
+/-! # `gUnloop3HalfA` / `gUnloop3HalfB`: the trip cells
 
 Each half is `for 0 ≤ k2 < W3b` over the step. A trip's block of the step's own seventeen
 conjuncts at the trip's arguments (`blockBody`) is read by `block_req` (the two slot conjuncts at
@@ -41,7 +41,7 @@ qparmspec_def gU3HBReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUn
 /-- the parsed row of a half -/
 def row (high : Bool) : SpecBlock := if high then gU3HBReq else gU3HAReq
 
-/-! ## §1 READING A `requires` CONJUNCT AT ℤ -/
+/-! ## §1 Reading a `requires` conjunct at ℤ -/
 
 theorem valZ_nat {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
     (h : SExpr.evalF de fuel c e = (n : ℂ)) :
@@ -147,7 +147,7 @@ theorem trip_recTop (v : String → Nat) (high : Bool) (k2 : Nat) :
 theorem trip_dim (v : String → Nat) (high : Bool) (k2 : Nat) :
     trip v high k2 "dim" = v "dim" := rfl
 
-/-! ## §2 THE HALF'S `requires`, TRIP BY TRIP -/
+/-! ## §2 The half's `requires`, trip by trip -/
 
 /-- the step's seventeen `requires` conjuncts, as ℕ facts about its formals -/
 structure StepReq (w : String → Nat) : Prop where
@@ -393,13 +393,7 @@ theorem trip_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, h3, h4, h5, Ne.symm h1, Ne.symm h2, Ne.symm h3,
     Ne.symm h4, Ne.symm h5] using hv s
 
-/-! ## §3b THE STEP COMMAND AVOIDS EVERY WIRE ABOVE ITS BAND (except its slot) -/
-
-
-/-! ## §4 ONE TRIP: THE STEP'S PARSED ROW, CONSUMED -/
-
-
-/-! ## §5 THE FOLD -/
+/-! ## §5 The fold -/
 
 /-- the record bands trips `k2, …, W3b - 1` have not consumed yet -/
 def rest (v : String → Nat) (k2 : Nat) : List (Nat × Bool) :=
@@ -429,7 +423,7 @@ theorem rest_lt (v : String → Nat) (k2 : Nat) (hk2 : k2 ≤ v "W3b") (p : Nat 
   omega
 
 
-/-! ## §6 THE PARSED ROW -/
+/-! ## §6 The parsed row -/
 
 /-- the half's record band -/
 def recBand : Band :=

@@ -251,7 +251,7 @@ theorem comp_shift_translates {aenv : ArrEnv} {m : MapExpr} {d : VarEnv → Nat}
   congr 1
   omega
 
-/-! ## §3. The RESOURCE half — UNCONDITIONAL
+/-! ## §3. The resource half — unconditional
 
 Correctness and RESOURCE are independent paths, so the migration needs both.  This half is the
 easy one and it is also the STRONGER one: it holds for EVERY map, not just a translation, and with
@@ -598,8 +598,6 @@ theorem translation_fixes_a_record_only_if_zero {aenv : ArrEnv} {m : MapExpr} {d
     (hfix : c'.eval env aenv = c.eval env aenv) : d env = 0 := by
   have := translate_eval h hc env
   omega
-
-/-! ### THE THEOREM -/
 
 /-! ## WIRE RENAMING — the operation `BaseCom` was missing, and why the transport needed it
 
@@ -985,7 +983,7 @@ theorem embed_is_a_wire_map (aenv : ArrEnv) (dim : Nat) (o : GExpr) (b c : Circ)
   rfl
 
 
-/-! ## §5. ANTI-VACUITY AND THE NEGATIVE CONTROLS
+/-! ## §5. Anti-vacuity and the negative controls
 
 §4 is an `Option`-valued equation, so it would be satisfied by a placement that never succeeds or a
 lowering that is always `none`.  It would also be satisfied "for the wrong reason" if the placement
@@ -1048,7 +1046,7 @@ slot alone exactly as `toBaseCom` does (`Audit/Semantic/Shared/Composition/Place
 theorem canonical_rail_accepts_the_migration :
     plcRd.toBaseCom [] 8 [] 0 = embRd.toBaseCom [] 8 [] 0 := rfl
 
-/-! ### A SECOND POSITIVE INSTANCE, ON A RECORD-FREE BODY
+/-! ### A second positive instance, on a record-free body
 
 The anti-vacuity witnesses for §4 again, on a body that mentions no record at all. -/
 
@@ -1146,7 +1144,7 @@ theorem loop_migration_holds :
     (by simp [FormalRV.Symbolic.NExpr.freeVars]) (by intro v _; simp [FormalRV.Symbolic.NExpr.freeVars])
     (by trivial) (by trivial) place_loopBody [] 0
 
-/-! ### THE OTHER TWO RAILS AGREE TOO
+/-! ### The other two rails agree too
 
 `runAt` and `denote` accept the same migration on `embRd`, as `toBaseCom` does above. -/
 
@@ -1214,7 +1212,7 @@ theorem embedsCaptureFree_rejects_loop_capture :
   have h2 := h.2.1 "j" (by simp [Circ.loopBinders])
   exact h2 (by simp [FormalRV.Symbolic.NExpr.freeVars])
 
-/-! ## §6. WHAT THIS LICENSES — the `embed` census, MEASURED
+/-! ## §6. What this licenses — the `embed` census, measured
 
 THE HEADLINE NUMBER IS NOT THE WORKLOAD, and I could not reproduce the figure 2199 by any
 counting rule.  What I measured myself (tracked `.lean` files, `.lake/` excluded, 2026-08-14):

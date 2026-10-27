@@ -41,7 +41,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 theorem gL2Row_is_a_full_triple :
     (gL2Row.assumes.isSome && gL2Row.ensures.isSome) = true := rfl
 
-/-! ## §3 ONE CELL OF A STRIDED `ketConst`
+/-! ## §3 One cell of a strided `ketConst`
 
 `StridedBand.writerCells_strided_mem` does the `ketE` factor.  The two cleanliness factors need the
 same fact for a `ketConst`, which is the easier half — the value is the constant. -/

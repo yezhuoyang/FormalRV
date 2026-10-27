@@ -76,7 +76,7 @@ noncomputable def modAddBackCom (dim BITS P CB : Nat) : BaseCom dim :=
           (gateCom dim (prepareMaskedConstRead (BITS + 1) P (flagW BITS)))))
       (releaseCell dim (flagW BITS) (CB + BITS)))
 
-/-! ## §2 THE LOWERING -/
+/-! ## §2 The lowering -/
 
 theorem gModAddBack_lower (dim BITS P CB F : Nat) (env venv : List (String × Nat)) :
     (elabAt gGadgets [] (F + 26) env
@@ -99,7 +99,7 @@ theorem gModAddBack_lower (dim BITS P CB F : Nat) (env venv : List (String × Na
       (g_conditionalAddPNC_lower dim (BITS + 1) (flagW BITS) P CB F env venv)
       (release_lower dim (flagW BITS) (CB + BITS) venv))
 
-/-! ## §3 THE CHANNEL — a `J+2`-slot MIXTURE
+/-! ## §3 The channel — a `J+2`-slot mixture
 
 `gidneyModAddBack` writes `bits+1` record slots: `bits` of them inside `conditionalAddPNC`'s own
 adder, and ONE more for its own release.  So the ledger composes as
@@ -252,7 +252,7 @@ theorem dataMap_target (J P b j : Nat) (hP : P < 2 ^ (J + 2)) (hb : b < 2 ^ (J +
       update_neq _ _ _ _ htf]
   exact adder_input_F_target (J + 2) _ j hj
 
-/-! ## §5 THE `.prog`'s `modAddBackVal` EVALUATES TO `modAddBackValNat`
+/-! ## §5 The `.prog`'s `modAddBackVal` evaluates to `modAddBackValNat`
 
 The row's `ensures` names `modAddBackVal(bits, p, b)`, an `SExpr` in `Gidney2025.prog`'s own
 `DefEnv`.  §4 computed a `Nat`.  This is the bridge, and it is the standard `evalF_app_any` +
@@ -310,7 +310,7 @@ theorem gModAddBackVal_value (F : Nat) (c : Ctx) (BE PE VE : SExpr) (J P b : Nat
   unfold modAddBackValNat
   by_cases h : b.testBit (J + 1) <;> simp [h]
 
-/-! ## §6 THE ASSUMED STATE **IS** THE ADDER'S INPUT SHAPE
+/-! ## §6 The assumed state is the adder's input shape
 
 `assumes` prepares `|b⟩` on the stride-3 target band and `|0⟩` on the flag.  `Corpus/Rail`'s
 `strideWires a st n` is LITERALLY what `StridedBand` §1 computes, so `writeBits_stride_at` /
@@ -485,7 +485,7 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
     rw [hbasis]
     exact hchan
 
-/-! ## §8 THE LEDGER BINDING
+/-! ## §8 The ledger binding
 
 A PROVED ROW IS UNCOUNTED UNLESS ITS OWN FILE BINDS THE BLOCK.  The survey's corpus is one
 directory plus every file containing a `qparmspec_def`; `gBackReq` lives in `Resource/Adders.lean`,

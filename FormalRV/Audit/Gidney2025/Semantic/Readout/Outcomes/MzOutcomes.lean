@@ -58,7 +58,7 @@ open FormalRV.Audit.Gidney2025.SemanticProof
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open Matrix
 
-/-! ## §1 ONE TRIP, AND THE FOLD -/
+/-! ## §1 One trip, and the fold -/
 
 /-- trip `k`: the slot takes the wire's bit, the wire goes to `|0⟩`. -/
 def mzAct (base stride cb k : Nat) (g : BasisFn) : BasisFn :=
@@ -74,7 +74,7 @@ theorem mzFold_succ (base stride cb W : Nat) (f : BasisFn) :
   unfold mzFold
   rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
-/-! ## §2 THE THREE FACTS
+/-! ## §2 The three facts
 
 All three are stated inside a fixed total width `N`, because the separation hypothesis the
 `.prog`'s `requires` supplies is itself bounded (`∀ a b < W`). -/
@@ -132,7 +132,7 @@ theorem mzFold_slot (base stride cb N : Nat) (hst : 0 < stride)
       · rw [update_neq _ _ _ _ (by omega : cb + i ≠ cb + M)]
         exact ih (by omega) f i (by omega)
 
-/-! ## §3 THE CHANNEL — a fold of DETERMINISTIC trips
+/-! ## §3 The channel — a fold of deterministic trips
 
 One trip is `writeCell j r ⨾ writeCell r j`, whose channel is `writeCell_pair_pureOf`.  Its
 precondition is that the RECORD SLOT is clean, which §2's `mzFold_slot_above` supplies at every
@@ -168,7 +168,7 @@ theorem mzDescChan (dim base stride cb N : Nat) (hst : 0 < stride)
   rw [← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl] at h
   exact h _ rfl
 
-/-! ## §4 THE BORN COLUMN
+/-! ## §4 The Born column
 
 The record band's projector STABILISES the final state one-sidedly (§2's value lemma, wire by
 wire), so the read collapses to the trace, which is `1`. -/
@@ -275,7 +275,7 @@ example (base cb : Nat) (f : BasisFn)
 
 end AntiVacuity
 
-/-! ## §6 THE LEDGER BINDING
+/-! ## §6 The ledger binding
 
 The survey scans for a `<stem>_outcomes` theorem only in files that are IN the corpus set, and
 that set is one directory plus every file carrying a `qparmspec_def`.  Without this the Born

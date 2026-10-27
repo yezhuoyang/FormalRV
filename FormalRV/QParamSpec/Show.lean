@@ -180,7 +180,7 @@ partial def renderSProp (ctx : Nat) (p : SProp) : String :=
 def renderSpec (s : SpecDecl) : List String :=
   ["spec " ++ s.unit ++ ":", "  requires  " ++ renderSProp 6 s.requires]
 
-/-! ### `define` declarations — and WHAT THE ROUND-TRIP CAN AND CANNOT MEAN HERE
+/-! ### `define` declarations — and what the round-trip can and cannot mean here
 
 **THE HONEST STATEMENT, BECAUSE THE EASY ONE WOULD BE FALSE.**  `define` is implemented by
 PARSE-TIME EXPANSION (`FormalRV/QParamSpec/Parser.lean` §1c): by the time a `requires` reaches `SpecDecl`, the

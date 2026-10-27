@@ -79,7 +79,7 @@ def chainStart (P : SysParams) (ts : List Task) : Nat → Task → Nat
 def criticalPath (P : SysParams) (ts : List Task) : Nat :=
   ts.foldl (fun acc b => max acc (chainStart P ts ts.length b + b.dur)) 0
 
-/-! ### `chainStart` IS THE SPECIFICATION AND IT IS **EXPONENTIAL**.
+/-! ### `chainStart` is the specification and it is exponential.
 
 It recomputes the entire predecessor subtree at every level: `chainStart (f+1) b` calls
 `chainStart f a` for EVERY predecessor `a`, with no sharing.  With fuel = `ts.length` that is
@@ -141,7 +141,7 @@ def areaBound (cap : Res → Option Nat) (ts : List Task) (r : Res) : Nat :=
 def areaBoundAll (cap : Res → Option Nat) (ts : List Task) : Nat :=
   Res.all.foldl (fun acc r => max acc (areaBound cap ts r)) 0
 
-/-! ## §5. THE BOUNDS, AND THE CERTIFICATE. -/
+/-! ## §5. The bounds, and the certificate. -/
 
 /-- **THE LOWER BOUND.**  The max of two relaxations, each of which every legal schedule satisfies. -/
 def lowerBound (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Nat :=
@@ -173,7 +173,7 @@ tight in general.  This is a one-sided certificate and must be quoted as one. -/
 def isProvablyOptimal (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Bool :=
   achievedMakespan ts == lowerBound P cap ts
 
-/-! ## §6. THE FILE-LEVEL READINGS. -/
+/-! ## §6. The file-level readings. -/
 
 def boundsOfRegion (P : SysParams) (f : SysFile) (ms : List (String × Nat)) (p : SysProg) :
     Nat × Nat × Nat :=

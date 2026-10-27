@@ -99,7 +99,7 @@ theorem segCohE_defines (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) :
   ⟨_, rfl, rfl⟩
 
 
-/-! ## §2. THE CONVERGENCE ALGEBRA FOR `Circ.pevalAt` -/
+/-! ## §2. The convergence algebra for `Circ.pevalAt` -/
 
 section Conv
 variable (aenv : ArrEnv) (known : VarEnv)
@@ -231,7 +231,7 @@ theorem ConvC.seq {n : Nat} {A B : Circ} {ca cb : CostExpr}
 end Conv
 
 
-/-! ## §3a. THE `peval1` STEP LEMMAS -/
+/-! ## §3a. The `peval1` step lemmas -/
 
 section Step
 variable (aenv : ArrEnv) (known : VarEnv)
@@ -299,7 +299,7 @@ theorem peval1_segBodyE_succ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) (d 
 end Step
 
 
-/-! ## §3b. THE SYMBOLIC COST OF THE TREE, AND THE INDUCTION ON THE RECURSION -/
+/-! ## §3b. The symbolic cost of the tree, and the induction on the recursion -/
 
 def segCE : Nat → GExpr → GExpr → GExpr → GExpr → CostExpr
   | 0, _, a1, a9, a10 =>
@@ -368,7 +368,7 @@ theorem seg_ConvC (hj : (known.map (·.1)).contains "j" = false) :
 end Induction
 
 
-/-! ## §3c. THE WHOLE PROGRAM -/
+/-! ## §3c. The whole program -/
 
 section Whole
 variable (aenv : ArrEnv) (known : VarEnv)
@@ -407,7 +407,7 @@ theorem lookup_ConvC (hj : (known.map (·.1)).contains "j" = false) (d e : Nat)
 end Whole
 
 
-/-! ## §4. THE VALUE OF THE SYMBOLIC COST -/
+/-! ## §4. The value of the symbolic cost -/
 
 /-- `∑_{k < n} g k`, on lists — the shape the tree's leaf-order fold produces. -/
 def rangeSum (n : Nat) (g : Nat → Nat) : Nat := ((List.range n).map g).sum
@@ -549,7 +549,7 @@ theorem segCE_eval
 end Eval
 
 
-/-! ## §5. `R_holds`, DISCHARGED -/
+/-! ## §5. `R_holds`, discharged -/
 
 theorem foldl_add_eq_sum : ∀ (l : List Nat) (a : Nat), l.foldl (· + ·) a = a + l.sum := by
   intro l
@@ -597,7 +597,7 @@ theorem lookup_R_count_at_every_d_holds : lookup_R_count_at_every_d :=
   fun d tbl _ _ => lookup_R_count_holds d tbl
 
 
-/-! ## §6. THE SLOT-PIN — FIVE OF SEVEN FIELDS SUPPLIED
+/-! ## §6. The slot-pin — five of seven fields supplied
 
 **THIS DOES NOT MAKE LOOKUP CLOSE, AND SAYING SO IS THE POINT OF THE NOTE.**  `hS` here
 is the SAME hypothesis `lookupSpec_fourSlotsFilled` takes, and it is UNPROVED at every point.  It
@@ -632,7 +632,7 @@ theorem hR_discharged (d : Nat) (tbl : List Nat) :
         lookupProg) = some ce ∧ lookupRcount d tbl ce :=
   lookup_R_count_holds d tbl
 
-/-! ## §6-bis. THE ONE INDEX AT WHICH `hS` *IS* INHABITED — AND WHY TAKING IT WOULD BE
+/-! ## §6-bis. The one index at which `hS` *is* inhabited — and why taking it would be
 FRAUD
 
 A reader looking for an index where the record DOES close will find exactly one, and it
@@ -673,7 +673,7 @@ theorem lookupW_at_d_zero_is_empty (tbl : List Nat) (dim : Nat) (env : VarEnv) :
   obtain ⟨W, addrBase, ancBase, posBase, posStride, ctrl, _, hW⟩ := hw
   exact absurd hW.hd (by omega)
 
-/-! ## §7. VERIFIER GATE -/
+/-! ## §7. Verifier gate -/
 
 #print axioms segCohE_defines
 #print axioms seg_ConvC

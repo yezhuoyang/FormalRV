@@ -128,7 +128,7 @@ theorem uc_eval_H_eq (dim q : Nat) :
   show pad_u dim q (rotation (Real.pi / 2) 0 Real.pi) = _
   rw [rotation_H]
 
-/-! ## §2 PADDED HELPERS -/
+/-! ## §2 Padded helpers -/
 
 theorem padZ_conjTranspose (dim w : Nat) : (pad_u dim w σz)ᴴ = pad_u dim w σz := by
   rw [pad_u_conjTranspose, σz_conjTranspose]
@@ -167,7 +167,7 @@ theorem pad_half (dim w : Nat) (hw : w < dim) (s : ℂ) (N : Matrix (Fin 2) (Fin
       = (1 / 2 : ℂ) • ((1 : Square dim) + s • pad_u dim w N) := by
   rw [pad_u_smul, pad_u_add, pad_u_smul, pad_u_one hw]
 
-/-! ## §3 THE COMPILED COMMAND, AS `BaseCom`
+/-! ## §3 The compiled command, as `BaseCom`
 
 Each piece is written exactly as `Circ.toBaseCom` produces it from `PPMSyntaxPins`'s pinned
 `Circ` (skips and all — see `quarterRotZ_lowers`), so the pin is `rfl` after unfolding. -/
@@ -342,7 +342,7 @@ theorem conjBy_reduce {dim : Nat} (Pi3 Pi P : Square dim) (σ : DensityMat dim)
     _ = (Pi * P) * σ * (P * Pi) := by rw [h1, h2]
     _ = Pi * (P * σ * P) * Pi := by simp only [Matrix.mul_assoc]
 
-/-! ## §5 THE STAGES -/
+/-! ## §5 The stages -/
 
 /-! ### §5a  `mzInto` — the reset lands the rotation ancilla in `|0⟩` -/
 
@@ -1013,7 +1013,7 @@ theorem quarterRotZ_encapsulates (dim Q A M rr r0 r1 : Nat)
   abel
 
 
-/-! ## §9 THE `X`-AXIS LEAF — `H_Q`-CONJUGATION TRANSPORT, NOT A SECOND BRANCH COLLAPSE
+/-! ## §9 The `X`-axis leaf — `H_Q`-conjugation transport, not a second branch collapse
 
 `quarterRotX` differs from `quarterRotZ` in exactly two places: the parity ladder is wrapped in
 `H_Q` (`measP2XCircAt`), and the two corrections are `X_Q` instead of `Z_Q`.  Both are the `H_Q`
@@ -1253,7 +1253,7 @@ theorem quarterRotX_encapsulates (dim Q A M rr r0 r1 : Nat)
   simp only [c_eval_embedU_rw, uc_eval_H_eq]
   exact qrJunk_conjBy_pad hQ hQA hQrr hQr0 hQr1 hMatrix _
 
-/-! ## §10 THREE QUARTER TURNS ARE ONE `H` — THE CELL
+/-! ## §10 Three quarter turns are one `H` — the cell
 
 `S_Q · (H_Q S_Q H_Q) · S_Q = e^{iπ/4} · H_Q`, a 2×2 identity; `conjBy` kills the phase.  So the
 `Z ; X ; Z` cell — three encapsulated gadgets chained by the sequence rule — encapsulates `H_Q`.

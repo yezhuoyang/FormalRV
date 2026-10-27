@@ -48,7 +48,7 @@ open FormalRV.Shor.ProgramAdapters.CircMzFragment
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 
-/-! ## §1. THE VALUE COLUMN CANNOT SEE A PHASE NETWORK -/
+/-! ## §1. The value column cannot see a phase network -/
 
 /-- **A `dPhase` CIRCUIT IS THE IDENTITY ON `denote`'s QUBIT COMPONENT.**
 
@@ -102,7 +102,7 @@ theorem denote_dPhase_id (aenv : ArrEnv) :
   | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro h; exact absurd h (by simp [dPhase])
 
-/-! ## §2. THEY AGREE ON THE MEASURE-AND-RESET CELL
+/-! ## §2. They agree on the measure-and-reset cell
 
 `Circ.mz q = measure q q ⨾ cif q (X q)` is the cell every G25 release is built from
 (`mxDescending`, `gidneyModAddBack`'s flag, `powerProductRelease`).  `dSem` collapses it by
@@ -202,7 +202,7 @@ theorem dSem_denote_agree_at_mxRz (aenv : ArrEnv) (env : VarEnv) (q : GExpr) (P 
     · subst hj; simp [Function.update, hq]
     · simp [Function.update, hj]
 
-/-! ## §3. AND THEY DIVERGE AT A GENUINE FEED-FORWARD `cif`
+/-! ## §3. And they diverge at a genuine feed-forward `cif`
 
 `dSem`'s conditional reads the QUBIT wire `off + c.eval` (`CircMzFragment.lean:1390`); `denote`'s
 reads the CLASSICAL slot `c.eval` (`GateLang.lean:940`).  Inside an `mz` cell §2 shows this is
@@ -238,7 +238,7 @@ theorem dSem_denote_agree_at_cif_when_slot_matches
   · rw [if_pos h, if_pos h]; exact hbody
   · rw [if_neg h, if_neg h]
 
-/-! ## §4. **M4 STEP 3 — THE SLOT/WIRE INVARIANT, NAMED**
+/-! ## §4. M4 step 3 — the slot/wire invariant, named
 
 §3 showed the obstruction is the guard convention alone: `dSem` reads the qubit wire `off + c`,
 `denote` reads the classical slot `c`, and supplying `cl c = f c` makes the case agree.  So the
@@ -295,7 +295,7 @@ theorem mz_breaks_slotMirrors :
   ∧ (Circ.denote [] [] (Circ.mz (GExpr.lit 0)) ((fun _ => true), (fun _ => false))).1 0 = false :=
   ⟨rfl, rfl⟩
 
-/-! ## §5. **M4 STEP 4 — THE FF RECORD BAND *IS* `denote`'s CLASSICAL REGISTER**
+/-! ## §5. M4 step 4 — the ff record band *is* `denote`'s classical register
 
 §4 showed `SlotMirrors` is a precondition a measured program destroys.  The fix is not to repair the
 invariant but to change the rail — and the FF rail already has the right convention built in.
@@ -343,7 +343,7 @@ theorem plain_rail_records_the_slot (aenv : ArrEnv) (dim off : Nat) (env : VarEn
       = some (Com.meas (off + q.eval env aenv)
           (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip) := rfl
 
-/-! ## §6. **M4 STEP 5 — THE FF MEASURE *ESTABLISHES* THE MIRROR**
+/-! ## §6. M4 step 5 — the ff measure *establishes* the mirror
 
 §4 proved `mz` DESTROYS the plain rail's slot/wire agreement.  §5 showed the FF rail links the
 measure to the guard at the same index.  §6 supplies the positive counterpart: on the FF rail the
@@ -401,7 +401,7 @@ theorem ff_record_without_clear_cancels :
     (!true) = false ∧ (!false) = true :=
   ⟨rfl, rfl⟩
 
-/-! ## §7. **M4 STEP 6 — THE `cif` CASE *AGREES* ON THE FF RAIL**
+/-! ## §7. M4 step 6 — the `cif` case *agrees* on the ff rail
 
 §3 exhibited the divergence; §5 showed `toBaseCom` can never repair it (the slot index is dropped);
 §6 showed the FF measure creates the record.  §7 closes the loop: given the record wire mirrors the
@@ -445,7 +445,7 @@ theorem ff_cif_needs_the_mirror :
   refine ⟨rfl, rfl, ?_⟩
   simp
 
-/-! ## §8. **SCOPE AUDIT — THE PRE-EXISTING BRIDGE DOES NOT REACH THE FROZEN PROGRAM**
+/-! ## §8. Scope audit — the pre-existing bridge does not reach the frozen program
 
 `CircTwoRailBridge.denote_is_channel_label` (`:157`) already joins `Circ.denote` to
 `Circ.toBaseCom`, and its docstring says *"`Circ.denote` and `Circ.toBaseCom` now share a theorem.
@@ -500,7 +500,7 @@ theorem classicalFree_excludes_measurement_and_feedforward :
 theorem classicalFree_is_inhabited :
     Circ.classicalFree (Circ.CX (GExpr.lit 0) (GExpr.lit 1)) = true := rfl
 
-/-! ## §9. **THE BOUNDARY OF THE BASIS-STATE COLUMN — ON EVERY RAIL**
+/-! ## §9. The boundary of the basis-state column — on every rail
 
 Before attempting a whole-circuit induction from §2–§7, check the one constructor that settles how
 far it can go.  `Circ.denote` sends `H` to the IDENTITY (`GateLang.lean:936`); `toBaseComFF` lowers

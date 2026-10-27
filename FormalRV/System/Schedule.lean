@@ -55,7 +55,7 @@ theorem shift_starts_late (Δ : Nat) : ∀ (t : Trace) (o : Occ), o ∈ shift Δ
       · exact Nat.le_add_left Δ x.start
       · exact shift_starts_late Δ xs o h
 
-/-! ## §1. WHY DERIVED TIME IS VACUOUS. -/
+/-! ## §1. Why derived time is vacuous. -/
 
 /-- Lay operations back to back from `t₀`: the schedule a VM would derive if it chose times itself. -/
 def sequential (t₀ : Nat) : List (List Nat × Nat) → Trace
@@ -115,7 +115,7 @@ def evalOp (env : String → Nat) (s : SchedOp) : Occ :=
 def tripTrace (env : String → Nat) (v : String) (body : List SchedOp) (i Δ : Nat) : Trace :=
   shift (i * Δ) (body.map (fun s => evalOp (upd env v i) s))
 
-/-! ## §3. THE COMPILER'S TWO OBLIGATIONS, AND THE LIFTING. -/
+/-! ## §3. The compiler's two obligations, and the lifting. -/
 
 /-- Total time a body occupies, as the last end minus the first start — bounded here by the simpler
 sufficient condition that every op ends before `Δ`. -/
@@ -154,7 +154,7 @@ theorem short_period_overlaps :
       ∧ traceOK ([⟨[0], 0, 5⟩] ++ shift 3 [⟨[0], 0, 5⟩]) = false := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-! ## §4. THE PRINCIPLE, AS SEPARATION OF POWERS.
+/-! ## §4. The principle, as separation of powers.
 
 Three theorems, one per way the layers could cheat if the boundary moved. -/
 
@@ -174,7 +174,7 @@ what the qubits are for. -/
 theorem schedule_adds_no_semantics :
     traceOK [⟨[0], 0, 5⟩, ⟨[1], 6, 5⟩] = traceOK [⟨[7], 0, 5⟩, ⟨[9], 6, 5⟩] := by decide
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean no_conflict_of_late
 #verify_clean conflictsAny_of_all_late

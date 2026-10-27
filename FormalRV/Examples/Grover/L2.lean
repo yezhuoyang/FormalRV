@@ -50,7 +50,7 @@ open FormalRV.Examples.Grover.Spec (groverGenv)
 open FormalRV.Examples.Grover.Spec.L1
 open Matrix
 
-/-! ## §1.  TWO-VALUED AMPLITUDE VECTORS
+/-! ## §1.  Two-valued amplitude vectors
 
 The ONLY shape L2 claims is preserved: `a` at the single marked label `s`, `b` at every other
 label.  `s` is a SINGLETON and the unmarked set has `2ⁿ − 1` elements — the recorded failure
@@ -77,7 +77,7 @@ theorem sum_twoVal (s M : Nat) (hs : s < M) (a b : ℂ) :
     if_pos (Finset.mem_range.mpr hs)]
   ring
 
-/-! ## §2.  L1's AMPLITUDE UPDATE ON A TWO-VALUED VECTOR -/
+/-! ## §2.  L1's amplitude update on a two-valued vector -/
 
 /-- **L1's AMPLITUDE UPDATE, VERBATIM.**  This is the amplitude function on the right-hand side
 of `GroverBandSpan.grover_iterate_mcz_forall_n_unconditional`, character for character; §3 proves
@@ -125,7 +125,7 @@ theorem l1Update_twoValR (n s : Nat) (hs : s < 2 ^ n) (p : ℝ × ℝ) :
   · simp only [if_pos hx]; push_cast; ring
   · simp only [if_neg hx]; push_cast; ring
 
-/-! ## §3.  THE MARK IS THE SINGLETON -/
+/-! ## §3.  The mark is the singleton -/
 
 /-- Amplitudes that agree on the index set give the same `superOf`.  (A `Finset.sum_congr` on
 `superOf`'s OWN double sum — no new object.) -/
@@ -164,7 +164,7 @@ theorem l1_amp_eq_l1Update {base n s : Nat} {mark : (Nat → Bool) → Bool}
   simp only [l1Update]
   rw [Finset.sum_congr rfl hpt, hpt x (Finset.mem_range.mpr hx)]
 
-/-! ## §4.  THE INTERFACE L2 CONSUMES -/
+/-! ## §4.  The interface L2 consumes -/
 
 /-- Conjugation by one matrix.  Notation only — `conjBy_mul` is the `rfl`-level bridge to the
 `Dif * (Orc * ρ * Orcᴴ) * Difᴴ` shape L1 states its theorems in. -/
@@ -205,7 +205,7 @@ theorem iterate_of_l1Step {dim : Nat} {G : Square dim} {base n s : Nat} (hs : s 
     rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply']
     exact l1Step_twoValR hs hG _
 
-/-! ## §5.  FROM THE UNIFORM STATE -/
+/-! ## §5.  From the uniform state -/
 
 /-- The uniform amplitude vector on the band — L1's input state. -/
 noncomputable def uniformAmp (n : Nat) : Nat → ℂ := fun _ => ((1 / Real.sqrt ((2:ℝ) ^ n) : ℝ) : ℂ)
@@ -244,7 +244,7 @@ theorem prob_of_l1Step {dim : Nat} {G : Square dim} {base n s : Nat} (hn : n ≠
   rw [marked_amp_eq, Complex.ofReal_re]
   exact (L3.groverProb_eq_sq_of_ne_zero hn k).symm
 
-/-! ## §6.  INHABITANT 1 — L1's ABSTRACT ORACLE/DIFFUSION PAIR -/
+/-! ## §6.  Inhabitant 1 — L1's abstract oracle/diffusion pair -/
 
 noncomputable def groverG {dim : Nat} (base n s : Nat) (D Dmid : Square dim) : Square dim :=
   (bandMat dim base n * Dmid * bandMat dim base n)
@@ -295,7 +295,7 @@ theorem nonvacuous_at_n2 (dim base : Nat) (hfit : base + 2 ≤ dim) (s : Nat) (h
     rw [Nat.add_zero] at h0
     exact ⟨h0, h 1 (by omega)⟩
 
-/-! ## §7.  INHABITANT 2 — THE `mcz` GADGET'S OWN LOWERING, ∀ `n ≥ 2`
+/-! ## §7.  Inhabitant 2 — the `mcz` gadget's own lowering, ∀ `n ≥ 2`
 
 `GroverBandSpan.grover_iterate_mcz_forall_n_unconditional` puts the `∃ M U` OUTSIDE the amplitude
 vector `α`, so its `U` may a priori depend on `α` — which would forbid iterating.  It does not:
@@ -357,7 +357,7 @@ theorem mcz_from_uniform {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu bas
   obtain ⟨h1, h2'⟩ := prob_of_l1Step (by omega) hs hstep k
   exact ⟨M, U, hM, hU, h1, h2'⟩
 
-/-! ## §8.  CONTROLS.
+/-! ## §8.  Controls.
 
 Every control at `n = 2` is at the DEGENERATE point: `groverAmp 2 1 = (1,0)`, unmarked amplitude
 ZERO, so a wrong `2ⁿ − 1` survives it.  The `n = 3` controls are the discriminating ones. -/
@@ -453,7 +453,7 @@ theorem control_l1Update_not_identity :
 
 end FormalRV.Examples.Grover.Spec.L2
 
-/-! ## §9.  THE GATE -/
+/-! ## §9.  The gate -/
 
 #print axioms FormalRV.Examples.Grover.Spec.L2.sum_twoVal
 #print axioms FormalRV.Examples.Grover.Spec.L2.l1Update_twoVal

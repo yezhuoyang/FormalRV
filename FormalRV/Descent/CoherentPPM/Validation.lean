@@ -118,7 +118,7 @@ a non-`Rz` body all give `none` rather than a silently empty program. -/
 -- AND `.prim` IS STILL REFUSED -- the refusal set shrank by exactly one constructor, not two.
 #guard (Circ.toQParamPPMAST (.prim "QFTinv" [])).isNone
 
-/-! ### §7d′. **THE SIGN OF A PARAMETRIC ROTATION SURVIVES COMPILATION — DEFECT R1.**
+/-! ### §7d′. The sign of a parametric rotation survives compilation — defect R1.
 
 `.ppmRot` carried NO sign field until 2026-08-29, and `ppmRotSynth` dropped `r.neg` on the floor.
 `rzRotSym` always sets `neg := true`, so **every parametric `Rz` in the corpus compiled to its
@@ -136,7 +136,7 @@ it, a fix that threaded `!r.neg` would satisfy the inequality above and still in
 #guard (match rotToPPM (.lit 0) (rzRotSym (.var "q") (.var "k")) with
         | .ppmRot b _ _ _ _ _ _ _ => b | _ => false)
 
-/-! ### §7d″. **THE MERGE IS ACTUALLY WIRED IN — AND THE BARRIERS ACTUALLY BLOCK IT.**
+/-! ### §7d″. The merge is actually wired in — and the barriers actually block it.
 
 THESE ARE THE TRIPWIRES FOR §2f″, AND NOTHING ELSE IN THIS FILE CAN SEE IT.  Every other `#guard`
 here reads either a LEAF rule (unchanged by the merge) or `circCensus`, which walks the SOURCE
@@ -246,7 +246,7 @@ lowering is SHORTER than the unconditional one, and `Alloc.cmap` is what decides
 `none` arm of `alloc` cannot be mistaken for "conditionals are free". -/
 #guard lower [] [] 8 (Circ.cif (.lit 99) (Circ.CZ (.lit 0) (.lit 1))) == some []
 
-/-! ### §7f. NON-DEGENERACY OF THE WHOLE PIPELINE. -/
+/-! ### §7f. Non-degeneracy of the whole pipeline. -/
 
 /-- A three-wire coherent inverse QFT, written in `Circ` exactly as a QFT ladder is. -/
 def demoIQFT3 : Circ :=
@@ -330,7 +330,7 @@ as the monotone one, so the bound comes from reusing wires and not from dropping
           let r := poolTake 100 8 cur k
           decide (100 ≤ r.1) && decide (r.1 + min k 8 ≤ 108) && decide (r.2 ≤ 8)))
 
-/-! ## §8. THE FIRST GAP THE COMPILATION FOUND — `crzCost` UNDER-COUNTS EVERY COHERENT RUNG.
+/-! ## §8. The first gap the compilation found — `crzCost` under-counts every coherent rung.
 
 Compiling the coherent ladder put two independent cost models on the same program for the first
 time, and they disagree.  The disagreement is not a convention: one of them is **wrong**.

@@ -67,8 +67,6 @@ variable {n : Nat}
 
 end algebra
 
-/-! ### Lists of branches -/
-
 /-! ### Operands -/
 
 theorem vWords_pair {vctx : VContext} {o₁ o₂ : Operand} {w₁ w₂ : Word}

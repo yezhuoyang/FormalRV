@@ -27,7 +27,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix
 
-/-! ## §1 A ROW WHOSE `ensures` IS ALL-`|0⟩` IS SATISFIED BY THE EMPTY CIRCUIT
+/-! ## §1 A row whose `ensures` is all-`|0⟩` is satisfied by the empty circuit
 
 THE HYPOTHESES ARE EXACTLY THE SHAPE, NOTHING MORE.  `hzero` says the `assumes` prepares the
 all-`|0⟩` assignment; `hpostZero` says every cell the `ensures` names demands `|0⟩` (and is a wire
@@ -68,7 +68,7 @@ theorem setAt_false_fold : ∀ (ws : List Nat) (f : BasisFn), (∀ w, f w = fals
       · subst hv; simp [setAt]
       · simp [setAt, hv, hf v]
 
-/-! ## §3 THE TARGET THAT **CANNOT** BE MET BY A CLEAN-BUT-IDLE CIRCUIT
+/-! ## §3 The target that cannot be met by a clean-but-idle circuit
 
 §2 shows the `ensures` column of the three papers does not distinguish the paper's circuit from
 `skip`.  §3 pins the obligation that does.  It is not a new notion invented here — it is the
@@ -100,7 +100,7 @@ theorem MultiplyCircuitProperty_pins_the_action (n anc a N : Nat) (c : BaseUCom 
         (FormalRV.SQIRPort.basis_vector (2 ^ (n + anc)) (x * 2 ^ anc))
       = FormalRV.SQIRPort.basis_vector (2 ^ (n + anc)) ((a * x % N) * 2 ^ anc) := h x hx
 
-/-! ## §4 THE CONTRACT, STATED SO IT CAN BE CHECKED
+/-! ## §4 The contract, stated so it can be checked
 
 A paper lane has closed the QUANTUM-CIRCUIT part of Shor's semantic correctness exactly when it
 has produced, for its OWN `.prog` modexp family `f` lowered from the artifact:
@@ -120,7 +120,7 @@ multiplication by `a^(2^i)` mod `N`.  In `Gidney2025.prog` that content sits in 
 `ensures` (`powMod(gpAt(i), dlog, pAt(i))`) — the ONE open row in the Gidney lane whose `ensures`
 names the modular exponential itself. -/
 
-/-! ## §5 THE REPAIR — THE SPEC NOW *DOES* ENFORCE IT, AND NO EXTRA THEOREM IS NEEDED
+/-! ## §5 The repair — the spec now *does* enforce it, and no extra theorem is needed
 
 §2 exists only because the ROW OBLIGATION was partial.  `specTriple` is ONE of the four columns
 a `.prog` block declares (`assumes`/`ensures`, `resource`, `outcomes`, and lowering), and the

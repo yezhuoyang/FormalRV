@@ -52,7 +52,7 @@ theorem lkSegC_is_the_lowering :
     (elabAt lkGadgets aenvT 19 env2 lkSegBody).toBaseCom aenvT 10 env2 0 = some lkSegC :=
   (Option.some_get lkSeg_lowering_is_total).symm
 
-/-! ## §2 THE COLLISION — `assumes` CANNOT SEE `u = 2`, `ensures` CAN
+/-! ## §2 The collision — `assumes` cannot see `u = 2`, `ensures` can
 
 `lkSegPre` is the block's own `assumes` (`lkSegPre_is_the_parse`), written out so `Ket.denote`
 can be unfolded on it. -/
@@ -115,7 +115,7 @@ theorem lkSeg_run_hypothesis_forces_two_targets_to_agree (C : BaseCom 10)
       = branchSum 10 (allMasks [7, 8, 9]) ((8 : ℂ)⁻¹ • (outVec jy 2 g * (outVec jy 2 g)ᴴ)) := by
   rw [← h jy 0 g, ← h jy 2 g, lkSeg_inVec_collides_u0_u2 jy g]
 
-/-! ## §3 THE CORRECTED REDUCTION — the hypothesis on the BINDER RANGE
+/-! ## §3 The corrected reduction — the hypothesis on the binder range
 
 `specTriple`'s prefix is `∀ y < 2^W . ∀ u < 2 . ∀α`; `lkSeg_row_at_d2_of_branches` throws both
 bounds away.  Keeping them costs two `rfl`-shaped arithmetic facts and buys a hypothesis that is
@@ -154,7 +154,7 @@ theorem lkSeg_row_at_d2_of_run_bounded (C : BaseCom 10)
     exact lkSeg_branch_core_always_exists _
 
 
-/-! ## §5 THE TWO TARGETS ARE DIFFERENT — `outVec` DOES see bit 1 of `u`
+/-! ## §5 The two targets are different — `outVec` does see bit 1 of `u`
 
 The `define` table, off the parse (`find_bit`, `find_xorLow` in `Lookup/Proof.lean`), so the
 `xorLow` recursion can be evaluated. -/
@@ -196,7 +196,7 @@ theorem lkSeg_outVec_differs_u0_u2 (g : ℕ → ℂ) (hg : g 0 ≠ 0) :
 theorem lkSeg_outVec_differs_witness : outVec 0 0 (fun _ => 1) ≠ outVec 0 2 (fun _ => 1) :=
   lkSeg_outVec_differs_u0_u2 _ one_ne_zero
 
-/-! ## §6 THE RESIDUAL GOAL, SELF-CONTAINED AND AGAINST THE REAL CHANNEL -/
+/-! ## §6 The residual goal, self-contained and against the real channel -/
 
 /-- **THE EXACT REMAINING OBLIGATION for `unaryQROMSegCoh` at `d = 2`.**
     Numerically true: worst residual `1.804e-16` over `jy < 4`, `ju < 2` and five `α`
@@ -232,7 +232,7 @@ theorem lkSeg_row_at_d2_of_residual (h : lkSegResidual) :
 #print axioms lkSeg_row_at_d2_of_residual
 
 
-/-! ## §7 THE REFUTATION — NO CHANNEL SATISFIES THE UNBOUNDED HYPOTHESIS -/
+/-! ## §7 The refutation — no channel satisfies the unbounded hypothesis -/
 
 theorem proj_false_list (dim w : Nat) (hw : w < dim) :
     ∀ (M : List (ℂ × (Nat → Bool))), (∀ p ∈ M, p.2 w = false) →

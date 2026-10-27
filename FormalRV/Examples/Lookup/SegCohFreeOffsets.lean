@@ -56,7 +56,7 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §1 **THE TWO GADGET ROWS AT ARBITRARY OFFSETS AND AN ARBITRARY POSITIVE STRIDE** -/
+/-! ## §1 The two gadget rows at arbitrary offsets and an arbitrary positive stride -/
 
 /-- **`unaryQROMSegCoh`'s AND `unaryQROMCoh`'s ROWS, GENERIC IN THE FOUR BAND BASES, THE
     POSITION STRIDE, BOTH SEGMENT SLACK PARAMETERS, THE CONTROL WIRE, THE RECORD BASE, BOTH
@@ -96,7 +96,7 @@ theorem segcoh_rows_at_arbitrary_offsets
     FormalRV.Examples.Lookup.SegToCoh.lkCoh_row_of_lkSeg_row_generic lkDefs 64 dim
       _ C FormalRV.Examples.Lookup.SegToCoh.lkDefs_u_fresh (by norm_num) hseg⟩
 
-/-! ## §2 ...WITH THE `∃ C` DISCHARGED, SO THE `hC` HYPOTHESIS IS VISIBLY SATISFIABLE
+/-! ## §2 ...with the `∃ C` discharged, so the `hC` hypothesis is visibly satisfiable
 
 `segChanG_is_the_lowering_at_generic` carries NO hypothesis and is already generic in all
 thirteen parameters, so the `= some C` premise of §1 is met at EVERY point of the parameter
@@ -123,7 +123,7 @@ theorem segcoh_rows_at_arbitrary_offsets_exists
     base tOff cb dim tv tf htf hW hps haa hap hpc hcc hcd htgt C hC
   exact ⟨C, hC, h1, h2⟩
 
-/-! ## §3 THE TWO `define` CALLS THE `requires` COLUMN CONTAINS
+/-! ## §3 The two `define` calls the `requires` column contains
 
 `unaryQROMSegCoh`'s `requires` is the only one in the lane that calls a `define` from inside a
 comparison: `posSeg(posBase, segStride, posStride, segLen, m) = posAt(posBase, posStride, m)`.
@@ -184,7 +184,7 @@ theorem valN_posSeg_zero_segStride (f : Nat) (c : Ctx) (b ss ps sl m : SExpr) (x
   · exact valN_mul lkDefs f _ _ _ y (w % z) (valN_var _ _ _ _ _ rfl)
       (valN_mod lkDefs f _ _ _ w z (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) hz)
 
-/-! ## §4 ANTI-VACUITY, PART 1 -- **THE WITNESS POINT IS LEGAL**
+/-! ## §4 Anti-vacuity, part 1 -- the witness point is legal
 
 `d = 1`, `W = 3`, `addrBase = 0`, `ancBase = 2`, `posBase = 5`, **`posStride = 3`**, `segLen = 3`,
 `segStride = 0`, `ctlW = 15`, **`base = 2`**, **`tOff = 3`**, `cb = 17`, `dim = 19`, `T = tvNC`.
@@ -317,7 +317,7 @@ theorem the_shipped_nonzero_offset_witnesses_break_the_table_clause :
       ∧ (∀ k, k < 2 ^ 1 → tvNC (3 + 2 + k) < 2 ^ 3) :=
   ⟨by decide, rfl, rfl, rfl, by decide⟩
 
-/-! ## §5 ANTI-VACUITY, PART 2 -- **THE UNION FIRES AT THAT LEGAL POINT** -/
+/-! ## §5 Anti-vacuity, part 2 -- the union fires at that legal point -/
 
 /-- **THE TWO ROWS AT `posStride = 3`, `base = 2`, `tOff = 3`, A GAPPED LAYOUT AND A
     NON-CONSTANT TABLE -- UNCONDITIONALLY, AND AT A POINT BOTH BLOCKS' `requires` ADMIT.** -/
@@ -353,7 +353,7 @@ theorem segcoh_rows_at_posStride_two_and_nonzero_offsets :
     tfNC_is_tvNC (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (StrideAssembly.htgt_at_segLen_W 5 2 2)
 
-/-! ## §6 THE POINT IS NONE OF THE SHIPPED ONES -/
+/-! ## §6 The point is none of the shipped ones -/
 
 /-- the thirteen scalars of a point, in `segCtxGen`'s own argument order. -/
 abbrev Point := Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat

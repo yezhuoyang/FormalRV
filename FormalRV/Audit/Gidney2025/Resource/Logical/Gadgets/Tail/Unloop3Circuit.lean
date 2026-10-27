@@ -25,7 +25,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §30 `gUnloop3` — THE TWENTY-SECOND COLUMN, AND THE FIRST WITH A **REFLECTED** Σ
+/-! ## §30 `gUnloop3` — the twenty-second column, and the first with a reflected Σ
 
 **THE PRE-FLIGHT WAS RUN FIRST** (2026-08-26), and at TWO live points, not one:
 
@@ -74,7 +74,7 @@ measurement column anywhere in the paper**.  So `clifford`, `t` and `meas` here 
 CONSISTENCY — the elaborated circuit agrees with OUR OWN `resource` line — and are never a claim of
 agreement with Gidney.  Only `toffoli` is a paper-facing key. -/
 
-/-! ### §30a THE PARSE PINS — NOT HAND-TRANSCRIBED
+/-! ### §30a The parse pins — not hand-transcribed
 
 `scripts/ProbeG25Unloop3.lean` `repr`-dumps the five parsed `GadgetDef`s; these are that dump with
 `MapExpr.gen (GExpr.var "#i")` written as `MapExpr.idM`, and the `rfl`s are what check them back.
@@ -328,7 +328,7 @@ theorem u3_double_reflect_B (w3 W3a W3b tv : Nat) (hWa : 2 ≤ W3a) (hWb : 1 ≤
       g (tv + 2 * (a * (2 * W3b) + W3b + k) * 2 ^ (2 * w3)))
 
 
-/-! ### §30d THE CIRCUIT HALF — FOUR LOOP LEVELS, AND A FUEL FLOOR COMPUTED AT EACH
+/-! ### §30d The circuit half — four loop levels, and a fuel floor computed at each
 
 **THE FUEL FLOOR IS COMPUTED FROM THE PARSED BODY AT EVERY LEVEL, NOT GUESSED AND NOT AN
 UP-SET.**  Writing `F₀` for the fuel AT the call, `elab_call_idM` puts the body at `F₀−1`, and an
@@ -577,7 +577,7 @@ theorem gUnloop3Rounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       hw hf
 
 
-/-! ### §30e `gUnloop3` ITSELF — `Rounds` AND A TEN-STATEMENT TAIL -/
+/-! ### §30e `gUnloop3` itself — `Rounds` and a ten-statement tail -/
 
 theorem gUnloop3_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gUnloop3" = some d

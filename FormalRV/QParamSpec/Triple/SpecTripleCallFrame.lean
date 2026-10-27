@@ -51,7 +51,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 open Matrix
 
-/-! ## §1  STATES IN A CELL LIST, AND THE CELL-LEVEL HOARE STEP -/
+/-! ## §1  States in a cell list, and the cell-level Hoare step -/
 
 /-- `ρ` lies in the joint eigenspace of the cells `L` — `cellsProj L` fixes it. -/
 def satCells (dim : Nat) (L : List (Nat × Bool)) (ρ : DensityMat dim) : Prop :=
@@ -103,7 +103,7 @@ theorem satCells_of_sub (dim : Nat) (L M : List (Nat × Bool))
       · rw [cellsInd_eq_zero_of_ne_one _ _ hj, mul_zero, zero_mul] at he; exact he
     rw [hz, zero_smul, zero_smul]
 
-/-! ## §2  PURE BASIS STATES: `satCells` IS "MEETS EVERY CELL" -/
+/-! ## §2  Pure basis states: `satCells` is "meets every cell" -/
 
 /-- a pure basis state in `L` meets every cell of `L`. -/
 theorem meets_of_satCells_pure (dim : Nat) (L : List (Nat × Bool))
@@ -202,7 +202,7 @@ theorem IsPairChannel.pure {dim : Nat} {C : BaseCom dim} {π : BasisFn → Basis
     c_eval C (pureOf dim g) = pureOf dim (π g) :=
   h g g
 
-/-! ## §4  THE CALL RULE, SEMANTIC -/
+/-! ## §4  The call rule, semantic -/
 
 /-- **ONE CALLEE STATE, PLUS LOCALITY, GIVES THE STEP ON EVERY CALLER STATE.**
 
@@ -258,7 +258,7 @@ theorem CellStep.ofCall {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
       · rw [cellsInd_eq_zero_of_ne_one _ _ hj, mul_zero, zero_mul] at he; exact he
     rw [hz, zero_smul, zero_smul]
 
-/-! ## §5  THE TWO BRIDGES TO `specTriple` -/
+/-! ## §5  The two bridges to `specTriple` -/
 
 /-- **A CALLEE'S ROW, READ AS CELLS.**  Under the callee's own binders: its `ensures` cells are
     met by `π` of its canonical `assumes` state.  (`hdim` is discharged per instance from the
@@ -383,7 +383,7 @@ theorem cellsEq_ketConst_one (de : DefEnv) (fuel : Nat) (c : Ctx) (bit : Bool) (
     writerCells de fuel c (.ketConst bit b) = [(w, bit)] := by
   simp [writerCells, hb, List.zipIdx]
 
-/-! ## §7  DELETE-THE-HYPOTHESIS CONTROLS
+/-! ## §7  Delete-the-hypothesis controls
 
 Each drops ONE hypothesis of `CellStep.ofCall` and exhibits a refutation on `dim = 2`. -/
 
@@ -467,7 +467,7 @@ theorem control_drop_hW :
     have := meets_of_satCells_pure 2 _ (by simp) _ h (1, false) (by simp)
     exact absurd this (by decide)
 
-/-! ## §8  `WindowLocal` — THE FOOTPRINT AS ONE OBJECT
+/-! ## §8  `WindowLocal` — the footprint as one object
 
 `CellStep.ofCall` takes the footprint's two halves (`hcongr`, `hframe`) separately.  Every
 gadget above `adder` is a SEQUENCE of window-local actions on the SAME window (or on a smaller
@@ -562,7 +562,7 @@ theorem CellStep.conseq {dim : Nat} {C : BaseCom dim} {L M : List (Nat × Bool)}
   Hoare.Triple.conseq (satCells_of_sub dim L' L hL'dim hL)
     (satCells_of_sub dim M M' hMdim hM) h
 
-/-! ## §9  THE LOOP RULE ON CELLS
+/-! ## §9  The loop rule on cells
 
 An ascending `for` lowers to `(List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip`
 (`toBaseCom_unrollAsc`).  If the body at trip `k` sends the cell list `L k` to `L (k+1)`, the loop

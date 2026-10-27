@@ -33,7 +33,7 @@ noncomputable section
 
 open scoped ComplexOrder
 
-/-! ## §1. THE PROJECTORS ARE SELF-ADJOINT
+/-! ## §1. The projectors are self-adjoint
 
 THIS FILE USED TO PROVE IT LOCALLY, saying "the repo had this only as a `have` inside two
 unrelated proofs; it is named here so neither has to be re-derived".  That was right about the
@@ -43,7 +43,7 @@ the only lemma its proof uses. -/
 
 #verify_clean FormalRV.Framework.BaseUCom.proj_conjTranspose
 
-/-! ## §2. WELL-FORMEDNESS -/
+/-! ## §2. Well-formedness -/
 
 /-- **`ComOK C`** — every embedded unitary is well-typed and every measured wire is on the device.
     Exactly the two side conditions `c_eval` needs to be a channel, and nothing more. -/
@@ -54,7 +54,7 @@ inductive ComOK {dim : Nat} : BaseCom dim → Prop
   | meas {n : Nat} {c₁ c₂ : BaseCom dim} (hn : n < dim) (h₁ : ComOK c₁) (h₂ : ComOK c₂) :
       ComOK (Com.meas n c₁ c₂)
 
-/-! ## §3. TRACE PRESERVATION, FOR EVERY WELL-FORMED PROGRAM
+/-! ## §3. Trace preservation, for every well-formed program
 
 The `meas` case is where `n < dim` is spent: `tr (P₁ρP₁) + tr (P₀ρP₀) = tr ((P₁ + P₀) ρ)` and the
 projectors sum to `1` only on the device. -/
@@ -96,7 +96,7 @@ theorem c_eval_trace_preserving {dim : Nat} :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_trace_preserving
 
-/-! ## §4. POSITIVITY, FOR EVERY WELL-FORMED PROGRAM
+/-! ## §4. Positivity, for every well-formed program
 
 Note positivity does NOT need `n < dim` or well-typedness: `A ρ Aᴴ` is PSD for ANY `A`.  The two
 halves are independent, and only trace preservation spends the device bound.  The predicate is shared
@@ -122,7 +122,7 @@ theorem c_eval_psd_preserving {dim : Nat} :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
 
-/-! ## §4b. `ComOK` COMPOSES OVER A `useq`-FOLD
+/-! ## §4b. `ComOK` composes over a `useq`-fold
 
 Every loop lowering emits a `useq`-fold, so this is the form a caller needs.  Premise BOUNDED to the
 indices the fold visits, for the same reason as `BaseComFold` §3/§4: cells are indexed by wires. -/

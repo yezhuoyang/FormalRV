@@ -234,7 +234,7 @@ theorem subConstGate_modAdd_step2_state_eq
       unfold adder_input_F
       rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
 
-/-! ## Tick 2 — Dirty-flag modular add-constant target theorem
+/-! ## Dirty-flag modular add-constant target theorem
 
 With the strong normal-forms `addConstGate_modAdd_step1_state_eq` and
 `subConstGate_modAdd_step2_state_eq` in hand, we can now chain the

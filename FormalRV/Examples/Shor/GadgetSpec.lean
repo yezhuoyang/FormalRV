@@ -177,7 +177,7 @@ stated through `denoteU`, which takes register widths as TYPE INDICES and theref
 say the bands are disjoint.  On the canonical path they must be, or `Com.control?` refuses
 (`ControlCompile.lean:277`: `if c ∈ u.support then none`). -/
 
-/-! ### **`W1`–`W4` AND `W6` ARE NO LONGER WRITTEN HERE — 2026-08-20.**  They are the
+/-! ### `W1`–`W4` and `W6` are no longer written here — 2026-08-20.  They are the
 `requires` line of `FormalRV/Examples/Shor/ShorLegacy.prog`'s `spec program:` block, and `shor_requires`
 below IS that line's parse — the same `spec_def` mechanism, the same file and the same
 `parseChecked` as the program itself (`FormalRV/QParamSpec/Grover.lean` §2 is the template).  So the
@@ -230,7 +230,7 @@ theorem shor_requires_eq (dim : Nat) (env : VarEnv) :
         ∧ look env "rec" + look env "m" + look env "m" ≤ dim
         ∧ look env "a" % look env "N" ≠ 1) := Iff.rfl
 
-/-! ### §3b. THE OLD CLAUSE NAMES, AS THEOREMS — the `Grover.lean` §2b pattern
+/-! ### §3b. The old clause names, as theorems — the `Grover.lean` §2b pattern
 
 WHY ACCESSORS AND NOT `hw.2.2.1`: an `obtain`/`.1` against `shor_W` takes its hypotheses' STATED
 types from the whnf of the PARSE, which names `GExpr.eval (("dim", dim) :: env) [] …` rather than
@@ -374,7 +374,7 @@ theorem shor_bounded_order_residual :
     ∀ a r N : Nat, 1 < N → FormalRV.SQIRPort.Order a r N → r ≤ N :=
   fun a r N hN hord => Nat.le_of_lt (FormalRV.SQIRPort.Order_r_lt_N a r N (by omega) hord)
 
-/-! ### THE SIX CLAUSES, AS PROSE.  The ARITHMETIC now lives in
+/-! ### The six clauses, as prose.  The arithmetic now lives in
 `FormalRV/Examples/Shor/ShorLegacy.prog`; what follows is the reasoning that used to sit beside it.
 
 W1  NON-DEGENERACY.  Not hygiene: at `m = 0` every loop is zero-trip, the elaborate touches
@@ -887,7 +887,7 @@ def shor_N_false_at : Prop :=
   --       (it reports `meas = 0`, and `W1` gives `0 < m`).
   ∨ shor_R_count (CostExpr.lit { t := 0, toff := 0, cliff := 0, rot := 0, meas := 0 })
 
-/-! ### §7a. **`N_refuted` REDUCED TO ONE DISJUNCT**, 2026-08-15
+/-! ### §7a. `N_refuted` reduced to one disjunct, 2026-08-15
 
 `shor_N_refuted` is an obligation of `shorSpec` and it is a five-way disjunction.  Four of the five
 limbs are discharged here, outright, leaving `NF4` — and that split is exactly the one the audit note
@@ -1041,8 +1041,8 @@ of them outright (`shor_NF1_refuted`, `shor_NF2_refuted`, `shor_NF3_refuted`, `s
 a reduction is not a discharge. -/
 abbrev shor_N_refuted : Prop := ¬ shor_N_false_at
 
-/-! ### §9a. **`shor_R_holds` IS STILL FALSE — BUT THE GUILTY SIDE CHANGED TWICE, AND THIS IS
-THE THIRD AND CURRENT VERDICT.**
+/-! ### §9a. `shor_R_holds` is still false — but the guilty side changed twice, and this is
+the third and current verdict.
 
 THE HISTORY MATTERS, SO IT IS KEPT.  This section has now carried three verdicts:
 

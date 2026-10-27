@@ -27,7 +27,7 @@ noncomputable def releaseCell (dim F S : Nat) : BaseCom dim :=
       (Com.meas S (Com.embedU (BaseUCom.X F)) Com.cskip))
 
 
-/-! ## §1 THE TWO PRIMITIVE LEGS
+/-! ## §1 The two primitive legs
 
 `rfl` does NOT close either.  `Circ.toBaseCom` carries an offset accumulator and emits
 `off + q.eval env aenv`, so at `off = 0` every wire is `0 + w` — and `0 + w` is NOT defeq to `w`

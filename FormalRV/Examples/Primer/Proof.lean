@@ -67,7 +67,7 @@ theorem probe_body :
     (primerGadgets.find? (fun d => d.name == "probe")).map GadgetDef.body
       = some (Circ.CX (.lit 0) (.lit 1)) := rfl
 
-/-! ### §3b THE SPEC SIDE, PINNED THE SAME WAY
+/-! ### §3b The spec side, pinned the same way
 
 Each of these is `rfl` against the `qparmspec_def` constant, so it states what the FILE says.  They
 are the shape the proof of `probe` has to hit, fixed before the proof is attempted — a proof written
@@ -105,7 +105,7 @@ theorem probe_ensures_is_a_writer :
     (probeReq.ensures.bind FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome = true :=
   rfl
 
-/-! ## §4 THE JOIN TO THE OLD DESIGN — corpus `Circ` ⟶ `elabAt` ⟶ `BaseCom`
+/-! ## §4 The join to the old design — corpus `Circ` ⟶ `elabAt` ⟶ `BaseCom`
 
 **`specTriple` TAKES A `BaseCom dim`, AND THE CORPUS GIVES A `Circ`.**  Every corpus proof has to
 cross that join, and it is the SAME join the shipped lanes cross (`FormalRV.Examples.DJ.Spec.djOracle_lower_eq` is the
@@ -131,7 +131,7 @@ theorem probe_lower (dim : Nat) (env : VarEnv) (off : Nat) :
         (Circ.call "probe" [] MapExpr.idM)).toBaseCom [] dim env off
       = some (Com.embedU (BaseUCom.CNOT (off + 0) (off + 1))) := rfl
 
-/-! ## §5 THE FIRST CORPUS OBLIGATION, **PROVED**
+/-! ## §5 The first corpus obligation, proved
 
 Everything above this line is a PIN — `rfl` facts about what the file SAYS.  A corpus of pins is
 still the `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape one level up: it proves the
@@ -231,7 +231,7 @@ theorem probe_meets_its_spec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h
   cases hC
   exact probe_correct de fuel c dim h1
 
-/-! ## §6 THE SECOND ROW — the first CHAIN
+/-! ## §6 The second row — the first chain
 
 `probe` was one gate.  `deferMz` is a CHAIN, and chains are where a per-gadget proof would start
 duplicating.  The rule it needs — `c_eval_cx_basis` — does NOT live here: it lives in
@@ -631,7 +631,7 @@ theorem maj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p2, p1, p0]
 
-/-! ## §9 THE FIRST **PHASE** ROW — `kickbackCX`, through Rail §14
+/-! ## §9 The first phase row — `kickbackCX`, through Rail §14
 
 Every row above is a BASIS row: `assumes` and `ensures` are both computational-basis writers and
 `specTriple_of_basis_relabel` carries them.  `kickbackCX` is the corpus's smallest row that is NOT —
@@ -763,7 +763,7 @@ theorem kickbackCX_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
     (by omega) (by omega) (by omega)
 
 
-/-! ## §10 `djOracle` — THE CIRCUIT HALF, AND THE PARSE **IS** DJ's HAND-WRITTEN ORACLE
+/-! ## §10 `djOracle` — the circuit half, and the parse is DJ's hand-written oracle
 
 **MEASURED, NOT ASSUMED.**  `primer.prog`'s `djOracle` body is written
 
@@ -846,7 +846,7 @@ theorem djOracle_ensures : djOracleReq.ensures
                (.w (.tensor (.ketE (.var "x") (.range .q (.lit 0) (.var "n")))
                             (.ketMinus (.one .q (.var "n"))))) } := rfl
 
-/-! ### §10b THE VALUE STEP — the parsed `djF` IS `maskParity`, **WHILE THE FUEL LASTS**
+/-! ### §10b The value step — the parsed `djF` is `maskParity`, while the fuel lasts
 
 **`djF` IS A RECURSIVE `define`, AND `.app` IS THE ONLY FUEL-CONSUMING ARM OF `SExpr.evalF`.**
 `collectDefines` folds the corpus's two equations
@@ -1094,7 +1094,7 @@ theorem djOracle_row_is_satisfiable :
     (fun _ _ => by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
     (fun _ _ => by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
 
-/-! ## §11 `nparH` — THE FIRST **Σ** ROW -/
+/-! ## §11 `nparH` — the first Σ row -/
 
 qparmspec_def nparHReq from "FormalRV/Examples/Primer/primer.prog" for "nparH"
 
@@ -1191,7 +1191,7 @@ theorem nparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
         hp]
     norm_num
 
-/-! ## §12 `hLayerCollapsed` — a Σ with a RELATIVE PHASE
+/-! ## §12 `hLayerCollapsed` — a Σ with a relative phase
 
 This is NOT `nparH` again.  `nparH`'s Σ is a UNIFORM superposition over a band and §14d maps it
 onto `Ex1.uniformBand`.  This one is `n` `H`s on ONE wire, and its `ensures` carries `hIter`, whose
@@ -1404,7 +1404,7 @@ theorem hIter_value (F : Nat) (c : Ctx) (N v b : Nat) :
           * (((-1 : ℂ) ^ ((v * b : Nat) : ℤ)) / (Real.sqrt 2 : ℂ)) :=
   hIter_value_gen F c _ _ _ N v b (valN_lit _ _ _ _) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
 
-/-! ### §12c `hLayerCollapsed` MEETS ITS SPEC -/
+/-! ### §12c `hLayerCollapsed` meets its spec -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
 /-- **`n` `H`s ON ONE WIRE MEET THE CORPUS SPEC**, ∀ `dim`, ∀ `n`, ∀ `v < 2`.
@@ -1866,7 +1866,7 @@ theorem rungCell_row_is_satisfiable (F : Nat) :
   refine rungCell_correct F _ 2 0 0 (by omega) ?_ ?_ <;>
     (intro z w; refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
 
-/-! ## §15 `mz` — THE CORPUS'S FIRST **RELEASE** ROW, AND ITS FIRST MEASURING ONE
+/-! ## §15 `mz` — the corpus's first release row, and its first measuring one
 
 Every row above this one is a UNITARY conjugation.  `mz` measures, and the point of the gadget is
 that the measured wire comes back to `|0⟩` *whatever amplitudes it carried* — which is why the
@@ -2034,7 +2034,7 @@ theorem mz_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
   simp [toN, toI]
 
 
-/-! ## §Z  `gadgetPaper` — THE LAST CORPUS BLOCK THAT COULD NOT BE *STATED*.
+/-! ## §Z  `gadgetPaper` — the last corpus block that could not be *stated*.
 
 `specTriple <Req> …` needs a `Req`, and this block had no `qparmspec_def`.  It does now, so the
 row is STATABLE.  It is not yet PROVABLE: `gp_none_arm` records that its `ensures` is a genuine

@@ -222,7 +222,7 @@ theorem LogicalPair.lz_not_stabilizer {c : CSSCode} (P : LogicalPair c) (n : Nat
         | cons b bs => rw [gf2dot_cons, gf2dot_cons, ih bs]; cases a <;> cases b <;> simp
   rw [hsym]; exact h
 
-/-! ## §3. THE INSTANCE: `lp15 = LP(A, A†)`, `ℓ = 3`, `A = (1  x)` — `[[15, 3, ·]]`.
+/-! ## §3. The instance: `lp15 = LP(A, A†)`, `ℓ = 3`, `A = (1  x)` — `[[15, 3, ·]]`.
 
 The basis below was found in Python and is re-checked here.  Every check is a dot product; the
 whole section is linear in the parity matrices. -/
@@ -293,7 +293,7 @@ theorem lp15_basis_complete :
     ∧ lp15Logical2.lx = lp15LX.getD 2 [] :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ## §4. SEPARATING CONTROLS.
+/-! ## §4. Separating controls.
 
 The certificate must reject things it should reject, or §3 certifies nothing. -/
 
@@ -318,7 +318,7 @@ theorem pairing_separates :
     ∧ gf2dot (lp15LX.getD 0 []) (lp15LZ.getD 1 []) = false := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean gf2dot_cons
 #verify_clean gf2dot_nil_left

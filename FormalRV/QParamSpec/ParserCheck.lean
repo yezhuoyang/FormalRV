@@ -52,7 +52,7 @@ open Exercise.Parser
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-! ## The five sources, as COMPILE-TIME DEPENDENCIES -/
+/-! ## The five sources, as compile-time dependencies -/
 
 def djSrc        : String := program_str "../../FormalRV/Examples/DJ/DJLegacy.prog"
 def groverSrc    : String := program_str "../../FormalRV/Examples/Grover/GroverLegacy.prog"
@@ -88,7 +88,7 @@ partial def census : Circ → LegacyCensus
 def fileCensus (f : ProgFile) : LegacyCensus :=
   (f.gadgets.map (fun d => census d.body)).foldl add (census f.prog)
 
-/-! ## §5 — THE ALIAS PIN IS GONE
+/-! ## §5 — the alias pin is gone
 
 `measuresSelfRecord` lived here and asserted `measure q c ⇒ q == c`.  It was true of every program
 because the GRAMMAR had nowhere to write the second index, and it was necessary because
@@ -174,7 +174,7 @@ the build red.  `prim` is zero EVERYWHERE and has no production at all. -/
         ++ "\nThe `.prog` files are the SOURCE; fix the file or the library, never both silently."
   IO.println "═══ ALL FIVE OK ═══"
 
-/-! ## §5b ONE TAG FUNCTION, SO EVERY CONTROL BELOW NAMES ITS CLAUSE
+/-! ## §5b One tag function, so every control below names its clause
 
 A control that asserts the bare string `"REFUSED"` survives the deletion of the clause it exists
 to test, as long as SOME other clause refuses the same fixture.  That was real here and not
@@ -274,7 +274,7 @@ private def revSrc (callee : String) (extra : String) : String :=
   expect "safe" "" "accepted"
   IO.println "═══ uncompute: 3 refusals + 1 accept ═══"
 
-/-! ## §7 NEGATIVE CONTROLS FOR THE CLASSICAL REGISTER
+/-! ## §7 Negative controls for the classical register
 
 All five programs SATISFY the record discipline, so every clause of it is exercised only where it
 passes.  A clause seen only at a passing input is not a tested clause.  These four put each clause
@@ -310,7 +310,7 @@ program[q: n + 4, c: 4]:
     "slotsDoNotStartAtZero"
   IO.println "═══ records: 4 refusals + 1 accept ═══"
 
-/-! ## §8 THE SLOT MUST BE INSIDE THE DECLARED CLASSICAL WIDTH
+/-! ## §8 The slot must be inside the declared classical width
 
 THIS IS THE HOLE THE OWNER FOUND ON 2026-08-18, AND IT WAS REAL.  `ShorLegacy.prog` declared
 `gadget measurePhase[q: rec + n, c: 1]` and wrote `c[rec+i]` for `i < n` — `n` slots, at indices
@@ -386,7 +386,7 @@ elaborated programs before the repair: Shor wrote `[8, 9, 10]` at `rec = 8`, DJ 
   expect "first slot is c[0]" "params n\nmap id()(i) = i\n\nprogram[q: n + 4, c: 8]:\n  measure 0 -> c[0]\n  when c[0]:\n    X(1)\n" "accepted"
   IO.println "═══ start at zero: 1 refusal + 1 accept ═══"
 
-/-! ## §10. THE RECORD BASE, ACROSS CALLS ══════════
+/-! ## §10. The record base, across calls ══════════
 
 §9 checks the first slot a unit writes DIRECTLY.  It is structurally blind to a program that
 measures NOTHING and delegates everything -- `slotsInOrder` has no `.call` arm -- and that is the
@@ -441,7 +441,7 @@ that happened for some other reason cannot be mistaken for this one. -/
 
   IO.println "═══ record base: 3 refusals + 2 accepts ═══"
 
-/-! ## §11. THE THREE HOLES CLAUSE (1d) SHIPPED WITH — 2026-08-19
+/-! ## §11. The three holes clause (1d) shipped with — 2026-08-19
 
 §10 anchors the FIRST record origin of a unit to that unit's own base.  Three things it did not do
 were documented as deliberate incompleteness on 2026-08-18, and a fourth was found while writing
@@ -550,7 +550,7 @@ private def hd : String := "params n\nmap id()(i) = i\n\n"
 
   IO.println "═══ clause (1d): 11 refusals + 5 accepts ═══"
 
-/-! ## §11b. THE CLASSICAL **INPUT** BAND — CLAUSE (1b) ACROSS CALLS
+/-! ## §11b. The classical input band — clause (1b) across calls
 
 `recWrites` has no `.call` arm, so a slot written by a CALLEE was invisible to clause (1b) and
 every caller that read one was refused on its first `when`.  That forbade every cross-gadget
@@ -681,7 +681,7 @@ private def prodSrc : String :=
 
   IO.println "═══ clause (1b) across calls: 9 refusals + 4 accepts ═══"
 
-/-! ## §12. THE DESCENDING-LOOP ARM — HOLE (b), AND WHAT IT IS AND IS NOT
+/-! ## §12. The descending-loop arm — hole (b), and what it is and is not
 
 `recOriginsB`'s `forRangeDown` arm binds the loop index to its FIRST-TRIP value `hi-1`, and no
 `.prog` file uses a descending loop with a record in it.  A control asserting "a descending record
@@ -726,7 +726,7 @@ an expressiveness limit, not an unsoundness, and it is why no `.prog` exercises 
     "recBaseDoesNotStartAtBase"
   IO.println "═══ descending loop: 2 refusals + 2 accepts (1 of them a known incompleteness) ═══"
 
-/-! ## §13. THE GRAMMAR'S OWN REFUSALS — THE CLAUSES WITH NO COVERAGE AT ALL
+/-! ## §13. The grammar's own refusals — the clauses with no coverage at all
 
 Three properties the surface is supposed to guarantee were enforced ONLY in `parseFile`, and not
 one of them had a fixture anywhere in this file: every unit declares `q:`, the old
@@ -772,7 +772,7 @@ declare a width (§11 (iv)).  Stating the claim "every unit declares both widths
     (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4) @ id()\n") "accepted"
   IO.println "═══ grammar: 5 refusals + 1 accept ═══"
 
-/-! ## §14 NEGATIVE CONTROLS FOR THE `spec` COLUMN — PHASE 1 (`requires` only)
+/-! ## §14 Negative controls for the `spec` column — phase 1 (`requires` only)
 
 `DJLegacy.prog` is the only file with a `spec` block, it is well-formed, and so every clause of §7's
 spec check would otherwise be seen ONLY where it passes — the `checker-clause-never-instantiated`
@@ -887,7 +887,7 @@ private def specSrcArr (block : String) : String :=
   IO.println s!"  ✓ `params n, rec` → {ok}"
   IO.println "═══ reserved `dim`: 1 refusal + 1 accept ═══"
 
-/-! ### A `spec` BLOCK IN THE HEADER — THE BLOCK THAT VANISHED
+/-! ### A `spec` block in the header — the block that vanished
 
 `parseFile` pass 2 begins at `lines.drop nHdr`, i.e. at the first `gadget `/`program[` line, so a
 `spec <unit>:` written ABOVE that line can never be READ.  It was not refused either: pass 1's
@@ -923,8 +923,8 @@ its spec present** — a refusal that also killed the legal placement would be a
   IO.println s!"  ✓ the same block AFTER `program[` → accepted, {nLegal} spec read"
   IO.println "═══ header spec: 1 refusal + 1 attributable accept ═══"
 
-/-! ## §15 `define` — THE COLUMN THIS READER NO LONGER OWNS, AND THE SAFETY NET THAT MAKES
-    THAT SOUND
+/-! ## §15 `define` — the column this reader no longer owns, and the safety net that makes
+    that sound
 
 **REWRITTEN 2026-08-21.  THE PREVIOUS §15 TESTED CODE THAT IS NOW UNREACHABLE.**  It put seven
 `Err` clauses (`specDefineRecursive`, `…Duplicate`, `…ShadowsParam`, `…FreeName`, `…ForwardRef`,
@@ -1018,7 +1018,7 @@ private def corpusDefines : String :=
   IO.println s!"  ✓ a spec function in a program body → {gotProg}"
   IO.println "═══ define: skipped here, and the call site refuses LOUDLY ═══"
 
-/-! ### (S2) …AND THE OTHER READER ACTUALLY READS THEM
+/-! ### (S2) …and the other reader actually reads them
 
 WITHOUT THIS, §15 ABOVE IS A CONTROL FOR A HOLE.  "This reader skips the column" is sound only
 because another reader owns it; asserting the skip without asserting the pickup would be exactly

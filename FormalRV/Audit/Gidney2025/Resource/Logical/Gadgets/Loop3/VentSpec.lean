@@ -28,7 +28,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §26 THE VENT **SPEC** LEDGER — SEVEN VALUE LEMMAS, EVERY ONE `Ctx`-GENERAL
+/-! ## §26 The vent spec ledger — seven value lemmas, every one `Ctx`-general
 
 §25 built the CIRCUIT half of `gLoop4Step`.  This section builds the other half's vocabulary: the
 `define`s its `resource` block names, each as a value lemma **at an arbitrary argument `SExpr` and
@@ -49,7 +49,7 @@ NOTHING HERE IS A NEW RULE.  Seven lemmas, all closed by rules that predate this
 `evalF_{add,mul,sub,pow,fdiv}_nat` · `gPopCountBelow_app_value` · `toffLk_app_value` ·
 `cliffLk_app_value` · `cliffAdd_app_value` · `cliffBack_app_value`. -/
 
-/-! ### §26a THE `define` PINS — `rfl` AGAINST `gDefs`
+/-! ### §26a The `define` pins — `rfl` against `gDefs`
 
 EVERY `SExpr` BELOW WAS READ OFF THE PARSE with `scripts/ProbeG25VentDefs.lean` (`repr` dump)
 before it was written down.  A hand-transcribed nested term that merely looks right does not close
@@ -138,7 +138,7 @@ theorem gCliffL4Step_lookup :
           (SExpr.mul (.lit 3) (SExpr.app "czParity" [.var "wW"])) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §26b THE TWO BINDER FACTS, EXTRACTED ONCE
+/-! ### §26b The two binder facts, extracted once
 
 `czVent`'s body is a `Σ b . Σ mL . …`, so its cell is read under TWO prepended bindings and every
 name the cell mentions (`n`, `tOff`, and `b` itself, from inside `mL`) has to be looked up PAST
@@ -155,7 +155,7 @@ theorem lookupVar_withVar_self (c : Ctx) (v : String) (w : ℂ) :
     (c.withVar v w).lookupVar v = w := by
   simp [Ctx.withVar, Ctx.lookupVar]
 
-/-! ### §26c THE FOUR LEAVES — `cliffCmp`, `cliffPPTotal`, `toffVent`, `czVent` -/
+/-! ### §26c The four leaves — `cliffCmp`, `cliffPPTotal`, `toffVent`, `czVent` -/
 
 /-- `cliffCmp(n) = 11·n − 3`, at an arbitrary argument and an arbitrary `Ctx`.
     THE ℕ-MONUS IS A HYPOTHESIS, NOT A HOPE: `evalF` subtracts in ℂ and ℕ truncates at zero, so
@@ -251,7 +251,7 @@ theorem czParity_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
       (evalF_sub_nat gDefs F c1 _ _ nv (nv / 2) (Nat.div_le_self nv 2)
         (by rw [evalF_var_any, hn1]) hlo))
 
-/-! ### §26d `cliffVent`, THE TWO STEP TALLIES, AND `cliffL4Step` -/
+/-! ### §26d `cliffVent`, the two step tallies, and `cliffL4Step` -/
 
 /-- `cliffVent(n) = cliffPPTotal(n//2) + cliffPPTotal(n − n//2) + 3·czParity(n)`: the two
     power-product brackets and one record-parity grid, three Cliffords a `CZ` (§25, measured). -/
@@ -441,7 +441,7 @@ theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
     (evalF_mul_nat gDefs (F + 4) c1 _ _ 3 _ (evalF_lit_any _ _ _ _)
       (czParity_app_value (F + 3) c1 _ wv (by rw [evalF_var_any, hw1])))
 
-/-! ### §26e **`gCtxL4S` — THE FIRST CONTEXT IN THIS FILE CARRYING *TWO* ARRAY CHANNELS**
+/-! ### §26e `gCtxL4S` — the first context in this file carrying *two* array channels
 
 **NO EXISTING CONTEXT HERE WOULD DO, AND THAT IS A REAL GAP AND NOT A COPY JOB.**  `gCtxPP`
 (§20h) and `gCtxL3S` (§22d) each set `arrs := [("Tanf", …)]` — ONE channel — because every line they
@@ -490,7 +490,7 @@ theorem look_l4t (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
     (gCtxL4S dim w4 f trunc tOff tanf tbar).lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtxL4S_vars]
 
-/-! ### §26f THE CONTROLS — SATISFIABILITY, AND THE TABLE-NOT-BLIND CHECK
+/-! ### §26f The controls — satisfiability, and the table-not-blind check
 
 AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE, and a lemma that is only ever about `0` tests
 nothing.  Each lemma above is exercised below at a CONCRETE point with a NONZERO answer. -/
@@ -536,7 +536,7 @@ theorem l4StepCost_reads_Tanf_and_not_Tbar :
       = (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff :=
   ⟨by decide, by decide⟩
 
-/-! ### §26g **`gLoop4Step` — THE EIGHTEENTH COLUMN, WELDED**
+/-! ### §26g `gLoop4Step` — the eighteenth column, welded
 
 §25 proved the circuit half (`gLoop4Step_elab_cost`, fuel `f + 32`); §26a-f built the spec half's
 vocabulary.  They meet here, and they meet on `l4StepCost` — the SAME term on both sides, so the

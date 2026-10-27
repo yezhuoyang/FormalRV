@@ -24,7 +24,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §17 **`gQftMeasure` — THE THIRTEENTH COLUMN, AND THE SEMI-CLASSICAL QFT'S OWN**
+/-! ## §17 `gQftMeasure` — the thirteenth column, and the semi-classical qft's own
 
 §7 listed this one as blocked on "A + the nested `for 1 ≤ d < min(g, u+1)`".  Blocker A was
 already shut; the nested loop is not a rule at all — it is a `for` of `when c[…]: CX(…)`, whose
@@ -45,7 +45,7 @@ Cliffords inside `cliffGrad` would agree on the total and disagree on every part
 
 qparmspec_def gQftReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gQftMeasure"
 
-/-! ### §17a THE TWO REUSABLE PIECES
+/-! ### §17a The two reusable pieces
 
 Neither is a new induction.  `cost_call_head_forRange_sum_bdd` is `elab_call_idM`, `elab_seq`,
 `elab_forRange`, `Grover.cost_seq` and §15a's bounded rule composed — the same wrapper
@@ -98,7 +98,7 @@ theorem cif_fan_cost_is_satisfiable :
         (Circ.forRange "d" (.lit 1) (.lit 5) (Circ.cif (.lit 0) (Circ.CX (.lit 1) (.lit 2)))))
       = some { cliff := 4 } := rfl
 
-/-! ### §17b THE CONTEXT, THE TRIP COST AND THE TOTAL -/
+/-! ### §17b The context, the trip cost and the total -/
 
 noncomputable def gCtxQ (dim w g : Nat) : Ctx := ctxOf gTopReq dim [("w", w), ("g", g)]
 
@@ -121,7 +121,7 @@ def qftTotal (w jg : Nat) : Cost :=
   , rot   := ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).rot
   , meas  := 1 + ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).meas }
 
-/-! ### §17c THE SPEC HALF -/
+/-! ### §17c The spec half -/
 
 theorem gToffQft_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffQft") = some ("toffQft", d)
@@ -296,7 +296,7 @@ theorem cliffQft_evalF (dim w g : Nat) (hw : 1 ≤ w) (hg : 2 ≤ g) :
           (by omega) hg (by omega)]
   · rw [sum_map_range_eq_finset_sum]
 
-/-! ### §17d THE ARITHMETIC — FOUR CLOSED FORMS, AND THE REFLECTION -/
+/-! ### §17d The arithmetic — four closed forms, and the reflection -/
 
 theorem qft_toff_sum (w jg : Nat) :
     ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).toff = (w - 1) * (jg + 1) := by
@@ -346,7 +346,7 @@ theorem qft_cliff_sum (w jg : Nat) (hw : 1 ≤ w) :
   simp only [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
   omega
 
-/-! ### §17e THE CIRCUIT HALF -/
+/-! ### §17e The circuit half -/
 
 theorem gQftStage_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gQftStage" = some d
@@ -449,7 +449,7 @@ theorem gQftMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
-/-! ### §17f **THE THIRTEENTH COLUMN, WELDED** -/
+/-! ### §17f The thirteenth column, welded -/
 
 theorem gQftMeasure_resource_is_the_parse :
     gQftReq.resource =

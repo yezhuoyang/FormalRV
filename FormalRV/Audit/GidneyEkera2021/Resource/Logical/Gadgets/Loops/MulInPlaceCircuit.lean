@@ -27,8 +27,8 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §14 `mulInPlaceConst` — THE FIRST **POPCOUNT-Σ** COLUMN IN THIS LANE, AND THE FIRST
-    SIX-LEVEL CALL DESCENT
+/-! ## §14 `mulInPlaceConst` — the first popcount-Σ column in this lane, and the first
+    six-level call descent
 
 §10.5 RECORDS THIS UNIT AS ONE OF THE TEN OPEN, GROUPED WITH `cosetPrepFromZero` UNDER
 "composite".  That grouping is by SYMPTOM.  The CAUSE here is two things at once, and neither is a
@@ -69,7 +69,7 @@ agreement is what §14g pins.
 measured content and not laxity: no wire index can move the vector.  The `requires` conjuncts that
 separate the three registers are the SPEC half's business (`specTriple`), not this column's. -/
 
-/-! ### §14a THE CONTEXT — `bits`, `cst`, `cstInv`
+/-! ### §14a The context — `bits`, `cst`, `cstInv`
 
 `mulInPlaceConst`'s `resource` line reads its OWN parameter names.  A context missing `cstInv`
 would evaluate that name to `0` (`specFreeName` vacuity) and `cliffMulInPlace` would silently be a
@@ -94,7 +94,7 @@ theorem look_mcstInv (dim bits cst cstInv : Nat) :
     (geCtxMul dim bits cst cstInv).lookupVar "cstInv" = ((cstInv : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, geCtxMul_vars]
 
-/-! ### §14b THE `*_defines` PINS — `rfl` AGAINST `geGadgets`
+/-! ### §14b The `*_defines` pins — `rfl` against `geGadgets`
 
 Every one of these was `#eval`'d off the artifact before it was written down.  `@ id()` parses to
 `MapExpr.gen (.var "#i")`, not `MapExpr.idM`, which is why the call arms below say so. -/
@@ -273,7 +273,7 @@ def cosetPrepCost (bits cm nn ninv kk : Nat) : Cost :=
     cliff := cm + mulInPlaceCliffN bits nn ninv
              + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kk bits + 4 * bits) }
 
-/-! ### §14d THE PRICING LEMMAS — on the ELABORATED CALL, six levels down
+/-! ### §14d The pricing lemmas — on the elaborated call, six levels down
 
 Each is stated at TWO environments (`eenv` for elaboration, `lenv` for pricing) exactly as §11's
 family is, which is what lets the loop rules instantiate them directly — the hole

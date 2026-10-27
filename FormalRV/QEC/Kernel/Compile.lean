@@ -200,7 +200,7 @@ theorem compileStmt_cycle_count (L : Layout) (d : IdxExpr) (env : String → Nat
           Resource.stmtCycles, Resource.progMerges, Resource.stmtMerges, QECStmt.merge] <;>
     omega
 
-/-! ## §4. STRUCTURE PRESERVATION.
+/-! ## §4. Structure preservation.
 
 The loop is a node of both languages and the compiler maps it to itself. -/
 
@@ -341,7 +341,7 @@ theorem both_surgery_paths_run (M : Device) (L : Layout) (dE : IdxExpr) (env : S
   · rw [surgeryBlock_runs M L dE env ax ws s h1 hd]; rfl
   · rw [surgeryBlockCond_runs M L dE env sel tT tE s h2 hd]; rfl
 
-/-! ## §6. THE COMPILED TALLY IS THE CORRECTED ONE.
+/-! ## §6. The compiled tally is the corrected one.
 
 The source layer's loop rule is `trips × body@0`; the compiled program's is the exact sum.  On a
 triangular nest they disagree, and the compiled figure is right. -/
@@ -377,7 +377,7 @@ theorem compile_covers_every_constructor (L : Layout) (d : IdxExpr) (env : Strin
     ∧ Resource.progMerges env (compileStmt L d (.condFrame [] ⟨PKind.x, [.lit 0]⟩)) = 0 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-! ## §8. THE GATE. -/
+/-! ## §8. The gate. -/
 
 #verify_clean measSel_keeps_both_branches
 #verify_clean else_branch_is_not_discarded

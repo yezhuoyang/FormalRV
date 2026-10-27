@@ -44,7 +44,7 @@ open Matrix FormalRV.Arithmetic
 Both multiply two variables, which `omega` refuses; both come straight from
 `Nat.mul_le_mul_right` once the successor is exposed. -/
 
-/-! ## §2 `qclaRunwayAdd` — THE LOOP, AS A GATE -/
+/-! ## §2 `qclaRunwayAdd` — the loop, as a gate -/
 
 abbrev rwW (L : Nat) : Nat := 2 * L + 1
 
@@ -55,9 +55,7 @@ abbrev rwCount (bits gSep : Nat) : Nat := (bits + gSep - 1) / gSep
 qparmspec_def cxRunwayAddReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaRunwayAdd"
 
-/-! ## §4 THE WELD AND THE WITNESS -/
-
-/-! ## §5 `qclaRunwayAddC` — THE CONTIGUOUS RUNWAY
+/-! ## §5 `qclaRunwayAddC` — the contiguous runway
 
       for 0 ≤ p < count:
         qclaPieceAddC(pieceLen, lg, runBase + p*pieceLen,

@@ -336,7 +336,7 @@ theorem modMultConstGate_wellTyped
   unfold modMultConstGate
   exact modMultConstGateAux_wellTyped bits N a multBits multBits hbits (le_refl _)
 
-/-! #### Tick 7a — base cases and a commute lemma for the multiplier step. -/
+/-! #### base cases and a commute lemma for the multiplier step. -/
 
 /-- Base case: the zero-step multiplier auxiliary gate is identity. -/
 theorem modMultConstGateAux_correct_zero

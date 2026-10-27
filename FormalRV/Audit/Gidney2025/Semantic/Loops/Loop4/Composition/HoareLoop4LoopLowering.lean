@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepCells
 
-/-! # `gLoop4`, LOWERED
+/-! # `gLoop4`, lowered
 
 `for 0 ≤ j < W4` over `gLoop4Step` at the trip's table offset `tOff + j*2*2^w4` and record base
 `cb + j*S`: the loop lowers to the fold of the step's lowered command at the trip values (§2),
@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.Hoare
 open ResourceProof (gGadgets)
 open HoareLoop4Admission (stepValues stepSize stepArguments stepParameters loopParameters)
 
-/-! ## §1 THE PARSED BODY -/
+/-! ## §1 The parsed body -/
 
 /-- one step's record consumption `2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4` -/
 def sizeG : GExpr :=
@@ -48,7 +48,7 @@ def substitution (v : String → Nat) : List (String × GExpr) :=
 theorem filter_j (v : String → Nat) :
     (substitution v).filter (fun p ↦ p.1 != "j") = substitution v := rfl
 
-/-! ## §2 THE TRIP COMMAND AND THE LOWERED UNIT -/
+/-! ## §2 The trip command and the lowered unit -/
 
 /-- the step's lowered command at trip `j` with accumulator binder `a` -/
 noncomputable def stepCmd (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) (j a : Nat) :
@@ -60,7 +60,7 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
     BaseCom (v "dim") :=
   (List.range (v "W4")).foldl (fun acc j ↦ Com.useq acc (stepCmd v aenv tb j 0)) Com.cskip
 
-/-! ## §3 THE LOWERING -/
+/-! ## §3 The lowering -/
 
 theorem trip_args (v : String → Nat) (j a : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (stepArgs.map (fun e ↦ e.subst (substitution v))).map

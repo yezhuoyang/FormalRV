@@ -282,7 +282,7 @@ def batchesAt (P : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Nat :=
 def batchExcess (P : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Nat :=
   batchesAt P env aenv c - toffoliDepth env aenv c
 
-/-! ## §4. VALIDATION.
+/-! ## §4. Validation.
 
 Three properties, `#guard`ed on circuits built here so the extractor cannot be wrong in a way the
 audits would inherit. -/
@@ -407,7 +407,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       && batchCount 1160 [2048, 1535, 767, 383] == 2 + 2 + 1 + 1)
 
 
-/-! ## §5. THE ASAP SCHEDULER, HOISTED FROM `FormalRV/QParam/ExA_Reversible.lean`
+/-! ## §5. The ASAP scheduler, hoisted from `FormalRV/QParam/ExA_Reversible.lean`
 
 RECONSTRUCTED 2026-08-16 after this section was lost from the working tree (it was uncommitted).
 Every definition below is PINNED BY A PROOF IN `FormalRV/QParam/DepthOne.lean`, which is why this is

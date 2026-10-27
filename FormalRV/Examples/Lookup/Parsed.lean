@@ -85,7 +85,7 @@ theorem look_W (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) :
       = ((W : ℕ) : ℂ) :=
   lk_look dim tbl d W ab nb pb ps ct "W" W (by simp [FormalRV.Examples.Lookup.Spec.lookupEnv]) (by decide)
 
-/-! ## §2 THE `resource` LINE **IS** THE PARSE -/
+/-! ## §2 The `resource` line is the parse -/
 
 theorem lookup_resource_is_the_parse :
     lookupReq.resource =
@@ -118,7 +118,7 @@ theorem lookup_resource_is_fully_meant : resourceIsFullyMeant lookupReq := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, _⟩|⟨rfl, _⟩|⟨rfl, _⟩|⟨rfl, _⟩|⟨rfl, _⟩|⟨rfl, _⟩ <;> rfl
 
-/-! ## §3 THE NESTED `Σ` — TWO APPLICATIONS OF ONE GENERAL RULE
+/-! ## §3 The nested `Σ` — two applications of one general rule
 
 The chain, fuel by fuel:
 
@@ -197,7 +197,7 @@ theorem evalF_wordPop_call (f : Nat) (c : Ctx) (tbl : List Nat) (W k : Nat)
     congr 1
     exact sum_bits_eq_wordPop W (tbl.getD k 0)
 
-/-! ## §4 THE COLUMN — `R_count` STATED AS THE PARSE, AND PROVED -/
+/-! ## §4 The column — `R_count` stated as the parse, and proved -/
 
 /-- `2^d − 1` crosses the ℂ boundary.  `evalF`'s `.sub` is TRUE subtraction, so the ℕ `-` on the
     right is only the same number because `1 ≤ 2^d`. -/
@@ -307,7 +307,7 @@ theorem lookup_resource_refutes_a_table_blind_cost (dim : Nat) (tbl : List Nat)
   simp only [FormalRV.Examples.Lookup.Spec.lookupCost] at h2
   omega
 
-/-! ## §V WHAT THIS FILE DOES **NOT** CLAIM
+/-! ## §V What this file does not claim
 
 **`toffdepth` IS PARSED AND NOT PROVED.**  `FormalRV.Examples.Lookup.Spec.lookupRdepth` asserts
 `toffoliDepth = 2^d − 1` and `maxLayerWidth ≤ 1` on the real `lookupElab`, and NOTHING in the tree

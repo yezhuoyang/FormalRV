@@ -47,7 +47,7 @@ open Complex
 
 variable {D : ℕ}
 
-/-! ## §1 THE ONE DERIVED RELATION
+/-! ## §1 The one derived relation
 
 (2026-09-01) §1–§2 ARE STATED FOR `v : Matrix (Fin D) n ℂ` WITH `n` ARBITRARY, not for a column
 vector.  Nothing in the proofs is about `Fin 1`, and the DENSITY-level leaf
@@ -77,7 +77,7 @@ theorem BA_apply {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (Fi
   rw [← Matrix.mul_assoc B A v, hBA, Matrix.neg_mul, Matrix.mul_assoc A B v, hY,
       Matrix.mul_smul, key]
 
-/-! ## §2 THE FOUR BRANCHES, AT EVERY AXIS
+/-! ## §2 The four branches, at every axis
 
 `(1 ± A)` is twice the joint-measurement projector, `(1 ± B)` twice the ancilla one, and
 `1 - i·C` is `√2 · exp(-iπP/4)`.  THE HALVES AND THE `√2` ARE CLEARED ON BOTH SIDES, exactly as
@@ -136,7 +136,7 @@ theorem branch_11 {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (F
              Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_neg, hY, hBA, hCC]
   match_scalars <;> ring_nf <;> simp [Complex.I_sq]
 
-/-! ## §3 WHAT THE OPERATOR ON THE RIGHT-HAND SIDE **IS**
+/-! ## §3 What the operator on the right-hand side is
 
 Every branch lands on `(1 - i·C) * (…)`.  Three facts pin that factor as a genuine quarter
 rotation, and each needs only `C * C = 1`:
@@ -181,7 +181,7 @@ theorem C_mul_V {C : Matrix (Fin D) (Fin D) ℂ} (hC : C * C = 1) :
   simp only [Vinv, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_smul, hC, smul_add, smul_smul]
   match_scalars <;> ring_nf <;> simp [Complex.I_sq]
 
-/-! ## §4 THE ANTI-VACUITY — THE RELATIONS HOLD OF THE GADGET THE CORPUS EMITS
+/-! ## §4 The anti-vacuity — the relations hold of the gadget the corpus emits
 
 **§2 IS FIVE HYPOTHESES AND A CONCLUSION.  IF NOTHING SATISFIES THEM IT PROVES NOTHING**, and it
 would still elaborate, still be axiom-clean, and still read as a general theorem.  This corpus has

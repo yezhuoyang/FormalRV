@@ -103,7 +103,7 @@ theorem lkCoh_recLits_at_d2 : recLits (elabAt lkGadgets aenvT 20 env2 lkCohBody)
 theorem lkCoh_cifLits_at_d2 : cifLits (elabAt lkGadgets aenvT 20 env2 lkCohBody) = [7, 8, 9] := by
   decide
 
-/-! ## §2 THE TWO ASSERTIONS, OFF THE PARSE
+/-! ## §2 The two assertions, off the parse
 
 `unaryQROMCoh`'s kets are NOT `lkSegKet` at `u = 1` syntactically: the `ctlW` wire is a
 `Writer.ketConst true` (a CONSTANT), and the `ensures` reads `T[tOff+base+k]` with no `u *` factor.
@@ -162,7 +162,7 @@ noncomputable def cohInVec (jy : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) 
 noncomputable def cohOutVec (jy : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ :=
   Ket.toVec lkDefs 64 (cohCtxAt jy g) 10 lkCohKet
 
-/-! ## §3 THE BAND, FROM BOTH SIDES, AT THE SAME POINT
+/-! ## §3 The band, from both sides, at the same point
 
 §1 computed the record slots the ELABORATED CIRCUIT writes (`[7,8,9]`); here is the set of wires
 the `ensures` does NOT name, and it is the same list. -/
@@ -187,7 +187,7 @@ theorem lkCoh_wires_eq_lkSeg_wires (jy : Nat) (g : ℕ → ℂ) :
       = Ket.wires lkDefs 64 (ctxAt jy 1 g) lkSegKet := by
   rw [lkCoh_wires_at_d2, lkSeg_wires_at_d2]
 
-/-! ## §4 THE TWO ASSERTIONS DENOTE THE SIBLING'S, AT `u = 1`
+/-! ## §4 The two assertions denote the sibling's, at `u = 1`
 
 `Writer.ketConst true` on the ONE-wire band `q[ctlW]` and `Writer.ketE (.var "u")` at `u = 1` write
 the same bit (`writeBits [6] 1 = setAt · 6 (Nat.testBit 1 0)`); and `xorLow(W, y, u * T[…])` at
@@ -301,7 +301,7 @@ theorem lkCoh_row_at_d2_of_shared_residual (h : lkCohResidualShared) :
     specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC :=
   lkCoh_row_at_d2_of_residual (lkCohResidual_iff_shared.mpr h)
 
-/-! ## §6 THE POINT IS ADMITTED, AND THE BINDER CANNOT OVERFLOW ITS BAND
+/-! ## §6 The point is admitted, and the binder cannot overflow its band
 
 **THE FIRST HALF IS THE ANTI-VACUITY CHECK THE SIBLING LANE LEARNED THE HARD WAY.**  A reduction
 stated at a parameter point the block's own `requires` REFUSES is worth nothing; `lkCollideCtx` and

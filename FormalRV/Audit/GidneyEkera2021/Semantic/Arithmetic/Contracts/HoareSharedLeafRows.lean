@@ -34,10 +34,6 @@ open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets cPrepConst_l
 open FormalRV.Audit.Gidney2025.SemanticProof (ccEnc ccEnc_step)
 open FormalRV.Audit.Gidney2025.HoareCascadeFamily (packed packed_values)
 
-/-! ## §1 `cPrepConst`: the X fold and its classical action -/
-
-/-! ## §2 `cPrepConst`: the parsed row, its wires, the fold's action on its basis states -/
-
 /-! ## §3 `cxCascade`: the parsed row at any strides, from the cascade's classical action -/
 
 /-- the row's geometry -/

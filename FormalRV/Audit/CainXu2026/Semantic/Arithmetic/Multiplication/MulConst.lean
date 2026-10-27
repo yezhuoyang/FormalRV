@@ -35,7 +35,7 @@ open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE SIX LOWERINGS, AT `cxGadgets`
+/-! ## §1 The six lowerings, at `cxGadgets`
 
 Read bottom-up, each `rfl` checks one gadget's body against the artifact:
 `cxCascade` → `accYSwapG`; `cPrepMasked` + `relocAdder` → `ctrlAddConst` → `mulAccConst` /
@@ -238,12 +238,10 @@ theorem mulFromLowConst_lower (dim bits low cst cstInv regBase accBase addBase F
     (accYSwapG_lower dim bits regBase accBase (F + 8) env venv)
     (mulAccConst_lower dim bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase addBase F env venv)
 
-/-! ## §2 THE TWO ROWS
+/-! ## §2 The two rows
 
 Both are the shared driver at `cxDefs`.  The `rfl`s check that `CainXu2026.prog`'s writers
 really are the shape the driver expects; the pins are the ordinary band-endpoint evaluations. -/
-
-/-! ## §3 THE TWO HALVES MEET -/
 
 end FormalRV.Audit.CainXu2026.SemanticProof
 

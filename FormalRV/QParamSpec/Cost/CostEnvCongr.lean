@@ -107,7 +107,7 @@ theorem costN?_keptParity (m : Nat) (env : VarEnv) (aenv : ArrEnv) (v : String) 
   exact costN?_env_congr b (isGround_cifPar_parts h).2.2.2.2 m _ env aenv
 
 
-/-! ## THE GATE -/
+/-! ## The gate -/
 
 #print axioms litE_eval_congr
 #print axioms costN?_env_congr

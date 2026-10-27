@@ -29,8 +29,6 @@ open FormalRV.Audit.CainXu2026.QclaPLevelRow
 open FormalRV.Audit.CainXu2026.QclaPRoundsRow (CellStep.downGate)
 open FormalRV.Audit.CainXu2026.QclaGLevelRow (pzxWin GRowCtx gTreeBitB_wire0 gTreeBitB_init)
 
-/-! ## §0 The bindings and the parse pins -/
-
 /-! ## §1 Layout and contexts -/
 
 /-- the gadget parameters, as the rounds rows read them -/
@@ -66,13 +64,5 @@ theorem RGCtx.level {c : Ctx} {dim n lg st qb qz qx : Nat} (h : RGCtx c dim n lg
     by rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact h.qz,
     by rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact h.qx,
     lookupVar_withVar_shadows _ _ _⟩
-
-/-! ## §2 Values and cells (rounds fuel `F + 2n + lg + 5`) -/
-
-/-! ## §3 One level of a loop IS the parsed level row -/
-
-/-! ## §4 The four loops as cell steps -/
-
-/-! ## §5 The four rows and their parsed calls -/
 
 end FormalRV.Audit.CainXu2026.QclaGCRoundsRow

@@ -271,7 +271,7 @@ theorem controlledModAddConstGate_wellTyped
   exact ⟨h_cond_c_ctrl, h_cond_subN_ctrl, h_ccx, h_cond_N_flag, h_cond_subc_ctrl, h_ccx,
          h_cx, h_cond_c_ctrl⟩
 
-/-! ### Tick 6b — `conditionalAddConstGate` full state-eq
+/-! ### `conditionalAddConstGate` full state-eq
 
 The key reusable building block for `controlledModAddConstGate`
 correctness: a STRONG (extensional) state-eq for `conditionalAddConstGate`

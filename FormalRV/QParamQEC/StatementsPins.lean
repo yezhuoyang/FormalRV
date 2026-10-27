@@ -38,7 +38,7 @@ theorem d1_idle_per_round : idleCxOver d1 1 = 72 := rfl
 /-- Over 100 rounds of pure memory: 7 200 CNOTs, and not one of them does any logic. -/
 theorem d1_idle_over_100 : idleCxOver d1 100 = 7200 := rfl
 
-/-! ## §3. A TWO-PATCH MERGE — `merge Z[P[0][0]] Z[P[1][0]] -> c[0]`.
+/-! ## §3. A two-patch merge — `merge Z[P[0][0]] Z[P[1][0]] -> c[0]`.
 
 The built statement is an ordinary `QecStmtS.meas` over resolved wires `0` and `1`. -/
 
@@ -56,7 +56,7 @@ theorem d1_merge_ancillas :
     mergeAncData d1 [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩] = some 5
     ∧ mergeAncCheck d1 [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩] = some 6 := ⟨rfl, rfl⟩
 
-/-! ## §4. A CROSS-CODE MERGE COSTS DIFFERENTLY — surface(3) ⊗ Steane.
+/-! ## §4. A cross-code merge costs differently — surface(3) ⊗ Steane.
 
 `P[0][0]` has X-weight 3, `S[0][0]` has X-weight 3 as well here, but the two live in DIFFERENT
 codes, and §5 of `QEC_SURFACE_DESIGN.md` records that a cross-code joint measurement needs two
@@ -93,7 +93,7 @@ theorem the_sibling_address_is_accepted :
     mergeAt d1 PKind.z [⟨"P", 0, 0⟩]
       = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩]) := rfl
 
-/-! ## §6. SYNDROME EXTRACTION AND DECODING ARE NODES.
+/-! ## §6. Syndrome extraction and decoding are nodes.
 
 The owner's requirement, and the thing an earlier draft of `cnot.qec` silently omitted. -/
 

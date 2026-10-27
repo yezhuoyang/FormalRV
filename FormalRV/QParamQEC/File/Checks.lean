@@ -16,7 +16,7 @@ namespace FormalRV.QParamQEC.File
 open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC QecDecl
 open FormalRV.PPM.Prog FormalRV.QParamQEC.Parser
 
-/-! ## §9. THE ARITHMETIC CHECKS ARE DEFERRED TO THE WITNESS POINTS — AND UNROLLED.
+/-! ## §9. The arithmetic checks are deferred to the witness points — and unrolled.
 
 Normalising two `IdxExpr`s to compare them is UNSOUND (`.sub` is monus, so `IdxExpr` is not a ring
 and `(a-b)+b ≠ a`).  So every arithmetic check is an OBLIGATION: a line number, the binder stack it
@@ -121,7 +121,7 @@ def groundPatches (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) (as : List A
     List (String × Nat) :=
   (as.map (fun a => (a.family, a.block.eval env aenv))).eraseDups
 
-/-! ## §9a. PHYSICAL SUPPORT — THE PARALLEL SEAM'S NON-INTERFERENCE CRITERION.
+/-! ## §9a. Physical support — the parallel seam's non-interference criterion.
 
 `QECStmt.mergeBatch` (`Kernel/Syntax.lean:255-266`) is Cain–Xu 2026 App. C.1: ONE gadget measuring
 `t` logical products at once, served by an ancilla system that is *"a union of **disjoint**,

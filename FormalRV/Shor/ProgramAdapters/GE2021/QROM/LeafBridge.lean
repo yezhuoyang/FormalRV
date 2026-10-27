@@ -40,7 +40,7 @@ open FormalRV.Shor.MeasUncompute (EGate)
 
 set_option autoImplicit false
 
-/-! ## §1. `gflat` DISTRIBUTES OVER AN ACCUMULATE FOLD — the `Gate` twin of `eflat_foldl_seq` -/
+/-! ## §1. `gflat` distributes over an accumulate fold — the `Gate` twin of `eflat_foldl_seq` -/
 
 /-- **The flattened form of a `Gate` fold is the concatenation of its cells' flattenings.**
 
@@ -64,7 +64,7 @@ theorem gflat_foldl_seq (g : Nat → Gate) :
 filtered list could not have equal flattenings at all. -/
 theorem gflat_I : gflat Gate.I = [] := rfl
 
-/-! ## §2. CLASSICAL ACTION DETERMINES THE UNITARY -/
+/-! ## §2. Classical action determines the unitary -/
 
 /-- **TWO WELL-TYPED GATES WITH THE SAME `applyNat` HAVE THE SAME `uc_eval`.**
 
@@ -100,9 +100,7 @@ theorem uc_eval_eq_of_gflat_eq (dim : Nat) (g h : Gate)
     rw [hfl]
   exact h1
 
-/-! ## §3. THE ZERO SHIFT -/
-
-/-! ## §4. THE THIRD LOWERING, RECONCILED
+/-! ## §4. The third lowering, reconciled
 
 The repo has THREE gate lowerings — `Circ.toGate` (total, `GateLang:284`), `Circ.toGate?`
 (`Option`, `:989`) and `Circ.toEGate` — and reconciliations between them are systematically absent.
@@ -311,7 +309,7 @@ theorem toBaseCom_c_equiv_of_toGate_arrFree (dim : Nat) (hd : 0 < dim) (aenv : A
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toGate?_eq_some_toGate_of_arrFree
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_c_equiv_of_toGate_arrFree
 
-/-! ## §5. SEQUENTIAL COMPOSITION ON THE DENSITY RAIL
+/-! ## §5. Sequential composition on the density rail
 
 Every remaining weld in the lookup-add is `a ⨾ b` where each factor already has a `c_equiv` to a
 library object.  §5 is that step, once: `toBaseCom`'s `.seq` arm maps `.seq` to `Com.useq` verbatim
@@ -356,7 +354,7 @@ theorem toBaseCom_seq3_c_equiv {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_seq_c_equiv
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_seq3_c_equiv
-/-! ## §6. LOOP LOWERING ON THE DENSITY RAIL
+/-! ## §6. Loop lowering on the density rail
 
 `CircBaseComGateFragment.toGate_forRange_foldl` characterises a loop's `toGate?`.  The `toBaseCom`
 twin was absent, and every measured loop needs it — the shipped unlookup's X-basis measurement sweep

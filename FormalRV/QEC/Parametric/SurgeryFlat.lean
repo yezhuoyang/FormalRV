@@ -182,7 +182,7 @@ theorem balanced_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
                  emittedSplitCount_append] at *
       rw [stmt_balancedP, ih]
 
-/-! ## §4. NEGATIVE CONTROLS. -/
+/-! ## §4. Negative controls. -/
 
 /-- Classical statements emit NO surgery — so the seam tally tracks the quantum content. -/
 theorem classical_emits_nothing (S : RoutingSpec) (d magicBase : Nat) (P : PauliProduct) :
@@ -281,7 +281,7 @@ theorem cczStates_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
                  List.map_cons, List.sum_cons] at *
       rw [stmt_cczStates_correct, ih]
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean attributionP
 #verify_clean stmt_merge_countP

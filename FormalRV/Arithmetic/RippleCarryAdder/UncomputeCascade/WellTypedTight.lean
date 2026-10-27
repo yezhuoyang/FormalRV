@@ -26,7 +26,7 @@ namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 
-/-! ## §1 THE SIX PER-STEP BOUNDS -/
+/-! ## §1 The six per-step bounds -/
 
 theorem first_wt_at (D : Nat) (h : 5 ≤ D) :
     Gate.WellTyped D gidney_adder_bit_step_faithful_first := by
@@ -79,7 +79,7 @@ theorem last_rev_wt_at (D i : Nat) (hi : 0 < i) (h : 3 * i + 3 ≤ D) :
   refine ⟨⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
   all_goals omega
 
-/-! ## §2 THE THREE CASCADES -/
+/-! ## §2 The three cascades -/
 
 theorem propagation_wt_at (D : Nat) : ∀ k, 0 < D → 3 * k + 2 ≤ D →
     Gate.WellTyped D (gidney_adder_forward_with_propagation k) := by
@@ -122,7 +122,7 @@ theorem cascade_wt_at (D : Nat) : ∀ k, 0 < D → 3 * k ≤ D →
       refine ⟨?_, ?_, ?_⟩
       all_goals omega
 
-/-! ## §3 THE ADDER, AT `3 * bits` -/
+/-! ## §3 The adder, at `3 * bits` -/
 
 theorem forward_full_wt_at (D w : Nat) (hw : 2 ≤ w) (h : 3 * w ≤ D) :
     Gate.WellTyped D (gidney_adder_forward_faithful_full w) := by

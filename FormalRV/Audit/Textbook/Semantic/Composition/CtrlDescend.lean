@@ -36,7 +36,7 @@ open FormalRV.Descent.CtrlGadget
 open FormalRV.QParamPPM
 open FormalRV.QParamSpec.CorpusShorRow (shProgC)
 
-/-! ## §1. THE SLOT TABLE.
+/-! ## §1. The slot table.
 
 **A SLOT IS NOT `declared width + 1`.**  The `.prog`'s `[q: …]` bounds are conservative and do
 NOT nest: `modMulInPlace[q: 4*bits + 3]` (`Shor.prog:124`) is placed at `@ shift(bits)` INSIDE
@@ -62,7 +62,7 @@ control is refused outright (`CtrlGadget` §7), so there is only ever one layer 
 never nested a control in the first place — no `.prog` in the tree does. -/
 def shAnc : GExpr := .add (.add (.var "m") (.mul (.lit 4) bitsE)) (.lit 7)
 
-/-! ## §2. THE DELIVERABLE. -/
+/-! ## §2. The deliverable. -/
 
 /-- The `shor` program with its one refused control removed. -/
 def shProgCtrlFree : Circ := (elimCtrlG shSlots shAnc shProgC).getD .skip
@@ -116,7 +116,7 @@ def shGadgetsCtl : GadgetEnv := (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).g
 -- AND THE FILTER IS NOT VACUOUSLY EMPTY: the program does name the twin.
 #guard (calledNames shProgCtrlFree).contains (ctlName "modMulMCP") = true
 
-/-! ## §3. THE CONTROLS THAT WERE, AND WERE NOT, REMOVED. -/
+/-! ## §3. The controls that were, and were not, removed. -/
 
 -- THE SOURCE REALLY WAS REFUSED — without this the two guards above could be about a program
 --   that never had the problem.
@@ -125,7 +125,7 @@ def shGadgetsCtl : GadgetEnv := (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).g
 #guard ctrlPPMReady shProgC = false
 
 
-/-! ## §4. CONTROLLED HADAMARD REACHES THE EMITTER, AND COSTS TWO `T`.
+/-! ## §4. Controlled Hadamard reaches the emitter, and costs two `T`.
 
 `CtrlGadget` §6 validates `ctrlH` against the 2×2 matrices — that `U·U† = I` and `U·Z·U† = H`.
 These two guards close the loop at the layer that consumes it, and they live here because

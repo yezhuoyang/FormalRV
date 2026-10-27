@@ -85,7 +85,7 @@ theorem ro_lower (dim B cb N gf : Nat) (env : VarEnv)
   rw [Nat.zero_add]
   rfl
 
-/-! ## §5  THE BORN COLUMN.
+/-! ## §5  The Born column.
 
 The record band's projector stabilises the final state one-sidedly (§2's value lemma, wire by
 wire), so the read collapses to the trace, which is `1`. -/
@@ -100,14 +100,14 @@ wire), so the read collapses to the trace, which is `1`. -/
 #verify_clean FormalRV.Audit.GidneyEkera2021.ReadoutOutcomes.ro_lower
 
 
-/-! ### §5b  A `creg`-TOLERANT ROW PRODUCER.
+/-! ### §5b  A `creg`-tolerant row producer.
 
 `FormalRV.Examples.MeasAdder.specTriple_of_basis_mixture` asks for `b.ensures = some { ket := … }` — an
 assertion literal whose `creg` is the DEFAULT `[]`.  Since 2026-08-31 an `ensures` may carry a
 classical column, and `specTriple` does not read it (`Assertion.asWriter`/`toVec` look only at the
 ket), so the hypothesis is stricter than the conclusion needs.  This is the same proof with the two
 assertions taken apart from their kets. -/
-/-! ## §6  ONE SET OF BAND FACTS — BOTH COLUMNS.
+/-! ## §6  One set of band facts — both columns.
 
 The `ensures` now names the record band, so the post-condition and the Born read are about the SAME
 object.  §6a computes the final basis function on both bands; §6b turns that into the `ensures`
@@ -115,18 +115,11 @@ object.  §6a computes the final basis function on both bands; §6b turns that i
 `DeterministicOutcomes.outcomes_of_ensures_record_factor` — which knows nothing about this circuit.
 -/
 
-/-! ### §6a  THE FINAL BASIS FUNCTION, ON BOTH BANDS. -/
-
-/-! ### §6b  THE ROW — the `ensures`, record band included. -/
-
-/-! ### §6d  THE CLASSICAL COLUMN — WHAT THE `ensures` SAYS ABOUT THE RECORD.
+/-! ### §6d  The classical column — what the `ensures` says about the record.
 
 `specCregOf` is the meaning of the `ensures`' equational half (`c[cb, cb+N) = u`).  It is a SUPPORT
 statement, which is exactly what a Born read consumes — so §6e is a two-line corollary and needs no
 circuit reasoning at all. -/
-
-
-/-! ### §6c  THE BORN COLUMN — the SAME record factor, read as a probability. -/
 
 
 end FormalRV.Audit.GidneyEkera2021.ReadoutOutcomes

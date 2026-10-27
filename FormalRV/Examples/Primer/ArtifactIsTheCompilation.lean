@@ -24,7 +24,7 @@ prog_def primerProgC from "FormalRV/Examples/Primer/primer.prog"
 
 qppm_file_def primerQppm from "FormalRV/Examples/Primer/primer.qppm"
 
-/-! ## §1 WHY THERE IS NO `primer_artifact_is_the_compilation`
+/-! ## §1 Why there is no `primer_artifact_is_the_compilation`
 
 `primer`'s `prog` is `.nop` on BOTH sides, so
 

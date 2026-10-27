@@ -123,7 +123,7 @@ theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
 
 
 
-/-! ## §2b THE SHAPE A LOWERED `for` LOOP ACTUALLY LANDS ON
+/-! ## §2b The shape a lowered `for` loop actually lands on
 
 §2 states the ledger over `(List.range n).foldl …`.  But `ExE_Loops.toBaseCom_unrollAsc` — the
 lemma that lowers a `.prog` `for` loop cell by cell — emits `comAsc`, a RECURSIVE definition.  The
@@ -152,7 +152,7 @@ theorem MxLC_comAsc {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
     MxLC dim base (bandOffset w n) (comAsc cell n) (foldMap Fc n) := by
   rw [comAsc_eq_foldl]
   exact MxLC_foldl Bw base cell Fc w hBw n hFc hcell
-/-! ## §3 CONTROLS -/
+/-! ## §3 Controls -/
 
 /-- **CONTROL (1) — THE ZERO-TRIP LOOP IS THE IDENTITY LEDGER.**  A loop with no trips writes no
 record slots and leaves the state alone, so the fold's width is `0` and its action is `id`.  If the

@@ -20,7 +20,7 @@ namespace FormalRV.QParamSpecSys.Laws
 
 open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSpecSys
 
-/-! ## §1. RESOLUTION.
+/-! ## §1. Resolution.
 
 THESE ARE THE THEOREMS THAT MAKE `resolved` THE RIGHT OBJECT TO PRICE.  `Spec.lean` argues in
 prose that a cost is only meaningful on a program with `hasCall = false`; these are that argument as
@@ -81,7 +81,7 @@ theorem resolve_id_of_noCall (G : List SysGadget) :
       rw [resolve_succ, resolveStep_id_of_noCall G (recursiveNames G) p h]
       exact ih p h
 
-/-! ## §2. THE OBLIGATION — `demand ≤ supply`.
+/-! ## §2. The obligation — `demand ≤ supply`.
 
 `machineFits` is a `Bool` and `overSupply` is the list of failures.  A checker that returns only
 the `Bool` reports THAT a listing does not fit; these say the failure list is the reason, and that
@@ -123,7 +123,7 @@ theorem overSupply_entries_really_fail (P : SysParams) (env : String → Nat) (p
         · simp only [hle, if_neg, not_false_iff] at hkv
           cases hkv; exact hle
 
-/-! ## §3. SOUNDNESS — WHAT `peak ≤ supply` ACTUALLY BUYS.
+/-! ## §3. Soundness — what `peak ≤ supply` actually buys.
 
 **EVERY COLUMN IN THIS LAYER IS A SWEEP LINE, AND A SWEEP LINE IS AN ALGORITHM, NOT A MEANING.**
 `machineFits` says `peakOf ≤ supply`.  What a reader needs that to mean is the PHYSICAL statement —
@@ -271,7 +271,7 @@ theorem loadAt_le_peakSpec (w : SysOp → Nat) (ws : List Window) (t : Nat) :
         le_foldl_max (ws.map (fun z : Window => loadAt w ws z.1)) 0 (loadAt w ws x.1) hmem
       exact Nat.le_trans hsum hle
 
-/-! ## §3b. WHAT IS *STILL* NOT PROVED, STATED PLAINLY.
+/-! ## §3b. What is *still* not proved, stated plainly.
 
 `loadAt_le_peakSpec` is the soundness of the SPECIFICATION.  It does **not** yet say that the
 `peakOf` a listing's `spec { … }` block declares bounds the load, because that needs
@@ -398,7 +398,7 @@ theorem sortBy_sorted (le : α → α → Bool)
   rw [List.pairwise_reverse]
   exact foldl_insertDesc_pairwise le htot htrans l [] (by simp)
 
-/-! ## §3d. THE THIRD PREREQUISITE IS A SIDE-CONDITION, AND IT IS REACHABLE.
+/-! ## §3d. The third prerequisite is a side-condition, and it is reachable.
 
 **A ZERO-LENGTH WINDOW BREAKS THE SWEEP, AND `Nat` SUBTRACTION IS WHY.**  At equal time the sweep
 processes ENDS BEFORE STARTS — `peakOf`'s own comment calls that ordering load-bearing, and it is:
@@ -587,7 +587,7 @@ theorem bank_holds_are_atomic :
 of `Compile.route_hold_grows_with_arity`.  Routing two qubits and routing five cost the same. -/
 theorem route_is_constant (P : SysParams) : opHoldNs P .route = P.routeLatencyNs := rfl
 
-/-! ## §3f. THE SIDE-CONDITION, DISCHARGED BY THE ARTIFACT.
+/-! ## §3f. The side-condition, discharged by the artifact.
 
 §3d proved that positive atomic latencies exclude the degenerate window that makes the sweep
 disagree with the load.  §3e proved that the block the corpus carries parses to a specific
@@ -643,7 +643,7 @@ theorem occDisjoint_tail :
   simp only [occDisjoint, Bool.and_eq_true] at h
   exact h.2
 
-/-! ## §4. THE GATE. -/
+/-! ## §4. The gate. -/
 
 #verify_clean resolve_zero
 #verify_clean resolve_succ

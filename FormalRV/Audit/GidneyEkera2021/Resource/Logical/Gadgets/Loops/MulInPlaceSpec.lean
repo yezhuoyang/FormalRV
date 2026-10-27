@@ -352,7 +352,7 @@ theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
 --     (cliffCtrlAdd_shape_value (F + 2) c1 "cliffAddConstInto" _ _ bits kv
 --       cliffAddConstInto_lookup lb lk)
 
-/-! ### §14f THE PARSE PINS AND THE COLUMNS
+/-! ### §14f The parse pins and the columns
 
 SIX entries each — neither block declares `depth`, `width` or `ops`, and both DO declare
 `qubits`, which `specCostOK` reads as `True`.  The `rcases` chains are six long accordingly. -/
@@ -462,7 +462,7 @@ theorem geCtxCoset_vars (dim bits cm nn ninv kv : Nat) :
 --   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 --   · trivial   -- `qubits` is NOT a `specCostOK` key
 
-/-! ### §14g THE COLUMNS, WELDED
+/-! ### §14g The columns, welded
 
 The `∃` inside `SpecCost` is what makes these say something: `Circ.cost?` is `none` on any
 surviving `.call`, so `some` here says NO `.call` survived the elaboration. -/
@@ -498,7 +498,7 @@ theorem mulInPlaceConst_R_count_parsed_holds (dim bits cst cstInv : Nat)
 --       bits cm nn ninv kv hbits hcm hnn hni hk)
 --     (cosetPrepFromZero_R_count_parsed dim bits cm nn ninv kv hle)
 
-/-! ### §14h ANTI-VACUITY — AT A POINT BOTH BLOCKS' OWN `requires` ADMIT
+/-! ### §14h Anti-vacuity — at a point both BLOCKS' own `requires` admit
 
 AN UNSATISFIABLE `requires` PASSES EVERY GATE.  The witnesses below are checked conjunct by
 conjunct, NUMERICALLY, with non-overlapping registers:
@@ -555,7 +555,7 @@ theorem cosetPrepFromZero_circuit_costs_thirtysix_toffoli :
           [.lit 3, .lit 2, .lit 5, .lit 5, .lit 1, .lit 0, .lit 3, .lit 6] MapExpr.idM))
       = some { t := 252, toff := 36, cliff := 101 } := rfl
 
-/-! ### §14i THE NEGATIVE CONTROLS -/
+/-! ### §14i The negative controls -/
 
 theorem mulInPlaceConst_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []
@@ -612,7 +612,7 @@ theorem mulInPlaceConst_refutes_ninetyeight :
 
 
 
-/-! ### §14j **THE `cosetPrepFromZero` COLUMN IS RETRACTED — 2026-08-25**
+/-! ### §14j The `cosetPrepFromZero` column is retracted — 2026-08-25
 
 **IT WAS NOT DISPROVED.  ITS SUBJECT CIRCUIT CEASED TO EXIST.**  Commit `50b5e466` rewrote
 `cosetPrepFromZero` to call `mulFromLowConst` (a new gadget that runs `mulAccConstLow` over the low

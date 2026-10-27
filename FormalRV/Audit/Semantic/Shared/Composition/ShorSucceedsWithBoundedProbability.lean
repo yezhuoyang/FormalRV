@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (cresid)
 
-/-! ## §1 THE BOUND EVALUATES
+/-! ## §1 The bound evaluates
 
 THIS IS THE STEP THAT MAKES THE LANE MEAN ANYTHING.  A Born bound whose right-hand side is an
 uninterpreted `SExpr` is compatible with `0 ≤ Pr[…]`. -/
@@ -33,7 +33,7 @@ theorem evalF_one_eighth (de : DefEnv) (fuel : Nat) (c : Ctx) :
   simp only [SExpr.evalF]
   norm_num
 
-/-! ## §3 THE EVENT EXCLUDES THE TRIVIAL OUTPUT
+/-! ## §3 The event excludes the trivial output
 
 THE DEFECT THIS PINS.  `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is TRUE
 at `j = k = 0`, so BEFORE the 2026-08-29 repair an all-zeros record was a "good pair" and every one
@@ -53,7 +53,7 @@ theorem not_recoverable_zero_first_word (ℓ m d A r₀ k : ℕ) (hr : 2 ≤ r�
   simp [cresid] at h1
   omega
 
-/-! ## §4 VANILLA SHOR'S BOUND IS NOT A LITERAL
+/-! ## §4 Vanilla shor's bound is not a literal
 
 `Shor.prog`'s block declares `4 / (π²·K(N))`, `K(N)` the largest `k` with `k! ≤ N`, printed as the
 count `Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`: an order-finding bound
@@ -81,7 +81,7 @@ theorem the_bounds_are_not_all_equal :
   injection h1 with h2
   exact absurd h2 (by decide)
 
-/-! ## §5 A ZEROS-OUTPUT CIRCUIT PROVABLY FAILS THE EVENT
+/-! ## §5 A zeros-output circuit provably fails the event
 
 §3 pins that the `≠ 0` conjunct is IN the parse.  This section shows it BITES: on an all-zero
 register the artifact's own first-word expression reads `0`, so the event is FALSE there.  Together
@@ -161,7 +161,7 @@ theorem zeros_record_fails_the_event (de : DefEnv) (fuel : Nat) (c : Ctx) (l : S
   rw [bandRead_zero_regs de fuel c hregs sp lo hi st]
   simp [toI]
 
-/-! ## §6 ALL THREE PAPERS FACTOR `N`, ON ONE ROUTE
+/-! ## §6 All three papers factor `N`, on one route
 
 `Gidney2025.FullSemanticCorrectness.gidney2025_factors_N` did this for one paper.  GE2021 and
 CainXu2026 carry Ekerå's recoverable bound and the short logarithm of his offset reduction,

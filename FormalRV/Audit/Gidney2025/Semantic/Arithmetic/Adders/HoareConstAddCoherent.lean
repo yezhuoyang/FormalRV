@@ -57,7 +57,7 @@ open HoareAddNoCarryCoherent (recs mem_recs addNoCarry_superposition XCov_of_avo
 open HoareAddNoCarryLabels (addAct final_read final_target_sum final_carry final_rest)
 open ConstAdders (addNoCarryComAt)
 
-/-! ## §1 THE ROWS -/
+/-! ## §1 The rows -/
 
 def baseE : SExpr := .var "base"
 def railEnd : SExpr := .add baseE (.mul (.lit 3) (.var "W"))
@@ -166,7 +166,7 @@ theorem layout_of_requires (masked : Bool) (F dim off W cb d flag : Nat) (c : Ct
         (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (valN_var _ _ _ _ _ hv.hflag))
         (valN_var _ _ _ _ _ hv.hcb) hr.2.2.2.2⟩
 
-/-! ## §2 THE LABEL ALGEBRA OF THE THREE GATES -/
+/-! ## §2 The label algebra of the three gates -/
 
 /-- the family's label before the call: rails `0`/`x`/`0` at the placement, the flag `s`
 (masked), clean records, the spectator word everywhere else -/
@@ -349,7 +349,7 @@ theorem channel_label (masked : Bool) (dim off W cb flag d z s x : Nat)
       unfold labIn
       simp only [if_neg (show ¬ (off ≤ q ∧ q < off + 3 * W) by omega)]
 
-/-! ## §3 THE CHANNEL -/
+/-! ## §3 The channel -/
 
 /-- the placed body: prepare, the measured adder, unprepare (`g_*_lowerAt`) -/
 noncomputable def commandAt (masked : Bool) (dim off W cb d flag : Nat) : BaseCom dim :=
@@ -454,7 +454,7 @@ theorem channel {ι : Type} (masked : Bool) (dim off W cb d flag : Nat)
   rw [superOf_congr dim S α _ _
     (fun i hi ↦ channel_label masked dim off W cb flag d (z i) (s i) (x i) h (hs i hi))]
 
-/-! ## §4 THE FAMILY AS A DENSITY -/
+/-! ## §4 The family as a density -/
 
 abbrev Index := Nat × Nat × Nat
 
@@ -914,7 +914,7 @@ theorem output_basis (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
     simp (disch := omega) only [if_pos, if_neg] <;>
     first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE ROW: THE CHANNEL ON THE PARSED FAMILY, THE PREPARED ROW, ITS PLACEMENT
+/-! ## §5 The row: the channel on the parsed family, the prepared row, its placement
 
 The row's first binder is the placement `base`.  `Block` takes ONE command (the language places
 circuits, not rows), so a placement-bound row is stated one placement at a time: `PlacedRow`
@@ -1153,7 +1153,7 @@ theorem parsed_masked_at (F G : Nat) (c : Ctx) (dim off W cb d flag : Nat) (env 
     ConstAdders.g_conditionalAddPNC_lowerAt dim off W flag d cb G env env,
     placed true F c dim off W cb d flag hv, rfl⟩
 
-/-! ## §6 THE PLACED ROW CONSUMED AT ONE LABEL — THE CELLS TRIPLE FROM THE ROW ALONE
+/-! ## §6 The placed row consumed at one label — the cells triple from the row alone
 
 A per-basis consumer takes the row's clause at `base := off` (proved above, or hypothesised),
 instantiates the amplitude binder at the one-label amplitude of its basis input (spectator bits

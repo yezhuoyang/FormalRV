@@ -637,7 +637,7 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
 #print axioms bandProj_mul_outerOf
 #print axioms trace_outerOf_indicator
 
-/-!  ## §8 — STEP A/STEP B: THE RECORD-BAND BORN READ OF THE COHERENT POST-IQFT STATE
+/-!  ## §8 — step A/step B: the record-band Born read of the coherent post-IQFT state
 
 INSERTION POINT: append this block to `FormalRV/Audit/Textbook/OutcomesOrbit.lean` **immediately
 before** its closing `end FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit`.  It continues §7 and
@@ -676,7 +676,7 @@ open FormalRV.Examples.Grover.Spec.Read
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState_work)
 
-/-! ### §8a  THE PER-PAIR RECORD READ -/
+/-! ### §8a  The per-pair record read -/
 
 /-- **THE PER-PAIR RECORD READ.**  §7's two lemmas fused: the band projector keeps or kills by
 its LEFT label alone, and the surviving trace is the diagonal indicator on the basis INDEX.
@@ -693,7 +693,7 @@ theorem readsProb_outerOf (dim rec m v : Nat) (hfit : rec + m ≤ dim) (f g : Na
   show _ * Matrix.trace (outerOf dim f g) = _
   rw [trace_outerOf_indicator]
 
-/-! ### §8b  STEP A — THE READ OF A COHERENT SUPERPOSITION OVER AN ARBITRARY FAMILY -/
+/-! ### §8b  Step A — the read of a coherent superposition over an arbitrary family -/
 
 /-- **STEP A.**  The record band's Born read of `|ψ⟩⟨ψ|` for
 `ψ = ∑_{a∈S} cf a · |F a⟩`, with `F` ARBITRARY — no injectivity, no normalisation.
@@ -767,7 +767,7 @@ theorem readsProb_recLoop_pairs {ι κ : Type} (dim rec m v : Nat)
   refine Finset.sum_congr rfl (fun a _ => Finset.sum_congr rfl (fun e _ => ?_))
   rw [Finset.sum_product]
 
-/-! ### §8c  THE SHOR LABELS — WHAT EACH INDICATOR SAYS
+/-! ### §8c  The Shor labels — what each indicator says
 
 Three `iff`s, one per indicator of Step A.  `abbrev`, not `def`: the label and the coefficient
 must unfold in unification, because the indicators are compared against `mcpState`-level lemmas. -/
@@ -854,7 +854,7 @@ theorem modexpAcc_lt_two_pow (m N aa bits x : Nat) (hN : 1 < N) (hNb : N ≤ 2 ^
   rw [modexpAcc_eq_pow_revN m N aa hN x]
   exact lt_of_lt_of_le (Nat.mod_lt _ (by omega)) hNb
 
-/-! ### §8d  THE FIBRE-GROUPING GRAM IDENTITY
+/-! ### §8d  The fibre-grouping Gram identity
 
 Pure algebra, no circuit content: a Gram matrix whose entries are the "same value" indicator is
 the sum over the value set of the squared moduli of the FIBRE sums. -/
@@ -876,7 +876,7 @@ theorem gram_eq_fibre_normSq {ι : Type} (S : Finset ι) (cf : ι → ℂ) (val 
               (∑ a ∈ S, (if val a = g w.val then (1 : ℂ) else 0) * cf a) : ℝ) : ℂ) :=
   FormalRV.QParamSpec.BasisFourierReadout.gram_eq_fibre_normSq S cf val r g hrep hinj
 
-/-! ### §8e  STEP B — THE SHOR INSTANCE -/
+/-! ### §8e  Step B — the Shor instance -/
 
 /-- **THE STATE OF `qftInv_on_the_loop_output` IS THE PAIR-INDEXED KET.**  Nothing but
 re-association: `Finset.sum_product` + `smul_smul` + `sqrt2_half_pow_mul`. -/

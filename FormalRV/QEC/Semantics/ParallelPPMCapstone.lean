@@ -37,7 +37,7 @@ open FormalRV.QEC.Semantics.SympBridge
 open FormalRV.QEC.Semantics.LPSuite
 open FormalRV.QEC.Semantics.BD (lpBatch2Recipe lpBatch2Recipe_ok)
 
-/-! ## §1. `vec_xor` PASSES THROUGH THE SECTOR PROJECTIONS. -/
+/-! ## §1. `vec_xor` passes through the sector projections. -/
 
 theorem vec_xor_nil_right : ∀ (u : BoolVec), vec_xor u [] = []
   | [] => rfl
@@ -80,7 +80,7 @@ theorem xs_vec_xor (m : Nat) (p q : SPauli) : xs m (vec_xor p q) = vec_xor (xs m
 theorem zs_vec_xor (m : Nat) (p q : SPauli) : zs m (vec_xor p q) = vec_xor (zs m p) (zs m q) :=
   drop_vec_xor p q m
 
-/-! ## §2. THE X-TYPE HOMOMORPHISM.
+/-! ## §2. The X-type homomorphism.
 
 `X^a · X^b = X^{a ⊕ b}` with no phase, so on the X-type sector `opsMat` is an exact homomorphism
 from `(BoolVec, vec_xor)` to matrices.  One induction over the Kronecker recursion; the base case is
@@ -168,7 +168,7 @@ theorem rowMat_xType_mul (m : Nat) (p q : SPauli)
       pauliFn_zero_z (xs m q) (zs m q) (fun i => by rw [hqz]; exact zero_vec_getD m i),
       xs_vec_xor, opsMat_xType_mul m (xs m p) (xs m q) hp hq]
 
-/-! ## §3. THE `lp15` GADGET'S GENERATORS. -/
+/-! ## §3. The `lp15` gadget's generators. -/
 
 /-- The merged generators the decode recipe selects for target `0`. -/
 def r6 : SPauli := lpBatch2.mergedS.getD 6 []
@@ -198,7 +198,7 @@ theorem sel_len :
     ∧ (xs 17 r8).length = 17 ∧ (xs 17 r9).length = 17 := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §3b. THE ANCILLA IS DOING THE WORK.
+/-! ## §3b. The ancilla is doing the work.
 
 The theorems of §4 would be worthless if the "gadget" measured its targets directly: that is the
 fake of `SympGadgetLocality.directWrite`, and it is not surgery.  What makes this surgery is that
@@ -257,7 +257,7 @@ theorem surgery_not_direct_measurement :
     ∧ ancBit r6 0 = true := by
   refine ⟨fun j _ => by decide, by decide⟩
 
-/-! ## §4. THE CAPSTONE. -/
+/-! ## §4. The capstone. -/
 
 /-- **THE TARGET'S OPERATOR IS THE PRODUCT OF THE SELECTED GENERATORS' OPERATORS.**
 
@@ -324,7 +324,7 @@ theorem lpBatch2_parallel_ppm (m₀ m₁ : List Bool) (h₀ : m₀.length = 2) (
     rw [target1_is_product]
     simpa [List.prod_cons, mul_one] using h
 
-/-! ## §5. THE LIMIT, AS A THEOREM. -/
+/-! ## §5. The limit, as a theorem. -/
 
 /-- **WHAT IS PROVED IS ALGEBRAIC, NOT PROBABILISTIC.**  `bigProj` is a projector onto a branch;
 nothing above assigns that branch a probability, and the development contains no Born model for the
@@ -336,7 +336,7 @@ theorem outcome_is_not_a_probability :
     ∧ sgn (([true, true] : List Bool).foldr xor false) = 1 := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean vec_xor_nil_right
 #verify_clean zero_vec_getD

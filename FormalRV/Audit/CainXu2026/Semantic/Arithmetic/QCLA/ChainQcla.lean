@@ -54,20 +54,20 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §0  THE TWO LEAF BLOCKS' WRITERS, PINNED TO THE PARSE
+/-! ## §0  The two leaf BLOCKS' writers, pinned to the parse
 
 `QclaCarry` §1/§29 already NAMES `qcPre`/`qcPost`/`cmpPre`/`cmpPost`.  `qclaInitP` and `qclaInitG`
 were proved by `specTriple_of_basis_relabel`, which never names its writers — so the chain, which
 must read them AS CELLS, names them here.  Each pin is `rfl` against the parsed block: a change to
 the `.prog` text breaks the pin, not the proof below it. -/
 
-/-! ## §1  THE BAND WIRES, ONCE
+/-! ## §1  The band wires, once
 
 Every band in this file is one of five, and each reads through `wires_strided_q` / `wires_range_q`
 with the same three context lookups.  `Band.wires` computes the strided cell count as
 `(hi − lo + st − 1)/st`; `stride_cells` is what turns that into `n`, and it needs `0 < st`. -/
 
-/-! ## §2  THE CALLER'S CELLS
+/-! ## §2  The caller's cells
 
 One list, four bands, three of them fixed and the fourth (`qz`) carried as a BIT FAMILY — the three
 stages differ only in `pv` and `zb`, so every membership/consistency fact is proved once. -/
@@ -76,10 +76,6 @@ stages differ only in `pv` and `zb`, so every membership/consistency fact is pro
 
 THE FUEL IS DIFFERENT IN EVERY ROW, and that is fine: each decoder runs at ITS OWN row's fuel and
 produces the SAME fuel-free cell list.  What must NOT differ is the list. -/
-
-/-! ### §3b  `qclaCarryInv`'s own two writers, as cells (three bands: `qb`, `qz`, `qx`) -/
-
-/-! ### §3c  `qclaInitP`'s two writers (two bands) and `qclaInitG`'s (three) -/
 
 /-! ## §4  BIT ARITHMETIC — the three facts that join the rows
 
@@ -93,12 +89,10 @@ theorem testBit_clear_low_zero (u : Nat) : Nat.testBit (u - u % 2) 0 = false := 
   simp only [decide_eq_false_iff_not]
   omega
 
-/-! ## §5  THE WIRE SETS OF THE THREE CALLEES' `assumes`
+/-! ## §5  The wire sets of the three CALLEES' `assumes`
 
 `CellStep.ofRow` fixes the window to "the wires of `Lpre`".  These three lemmas are what turn that
 back into a band predicate — the form `gIn` proves locality at. -/
-
-/-! ### §5b  the three callees' cell lists are in range and consistent -/
 
 /-! ## §6  THE THREE LINKS — one per callee row
 
@@ -114,7 +108,7 @@ disjointness the artifact's `requires` states, and dropping any one of them make
 Every appearance of that is one of these two lines; `omega` cannot do it (`st·i` is a product of
 two variables) and `ring` needs the successor form. -/
 
-/-! ## §7  THE ROW — `qclaComputeInv` FROM ITS THREE CALLEES
+/-! ## §7  The row — `qclaComputeInv` from its three callees
 
 `specTriple_of_cellStep` takes the parsed `assumes` to the parsed `ensures`; the three links do the
 work; `CellStep.seq` twice is the whole composition.  `gateCom dim (Gate.seq g h)` IS

@@ -414,7 +414,7 @@ theorem grover_zeroAt_inputs_is_not_vacuous :
     (FormalRV.Examples.Grover.Spec.GroverW.mk (by omega) (by norm_num) (by omega) (by omega)
       (by omega)) i hi C hC⟩
 
-/-! ## §V. THE VERIFIER GATE -/
+/-! ## §V. The verifier gate -/
 
 #print axioms ez_mzInto_at
 #print axioms ez_recordBandAt

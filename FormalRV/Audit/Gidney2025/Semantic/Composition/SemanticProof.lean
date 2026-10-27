@@ -176,7 +176,7 @@ def mxLoop : Circ :=
       (Circ.mzInto ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
         ((GExpr.var "cb").add (.var "k"))))
 
-/-! ## §5 THE SEPARATION HYPOTHESIS IS THE BLOCK'S OWN `requires` — NOT THIS LANE'S INVENTION
+/-! ## §5 The separation hypothesis is the block's own `requires` — not this lane's invention
 
 **A DEFECT THIS LANE FOUND IN ITS OWN ROW, 2026-08-26.** The historical prepared-input
 wrappers for both readouts assumed

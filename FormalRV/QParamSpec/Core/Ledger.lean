@@ -32,7 +32,7 @@ namespace FormalRV.QParamSpec.Core
 
 universe u
 
-/-! ## §1. THE CARRIER-GENERIC LEDGER -/
+/-! ## §1. The carrier-generic ledger -/
 
 /-- **A LEDGER OVER `M`**: a `Prop`-valued reading of a circuit into `M`, plus exactly the two
     facts that make it a fold over the elaborated `Circ`'s `skip`/`⨾` skeleton.
@@ -54,7 +54,7 @@ structure Ledger (M : Type u) where
 
 variable {M : Type u}
 
-/-! ## §2. THE TWO LOOP RULES, DERIVED ONCE
+/-! ## §2. The two loop rules, derived once
 
 `elabAt` turns `Circ.forRange` into `FormalRV.QParam.unrollAsc`, whose peel is at the TAIL
 (`unrollAsc_succ`).  So a loop's ledger value is the left-nested fold `G`, given by its own
@@ -96,7 +96,7 @@ theorem Ledger.unrollAsc_head_rest (L : Ledger M) {g : Nat → Circ} (x₀ : M) 
       exact L.seq (ih h0 (fun j hj => hg j (Nat.lt_succ_of_lt hj)))
         (hg k (Nat.lt_succ_self k))
 
-/-! ## §3. THE COMPILE-TIME BRANCH, ONCE
+/-! ## §3. The compile-time branch, once
 
 `Circ.ite`'s predicate reads PARAMETERS only, so the branch is resolved during elaboration and
 never reaches the circuit.  Both arms are therefore pure `elabAt` rewrites and are generic in an
@@ -127,7 +127,7 @@ theorem Ledger.elab_ite_any {Q : Circ → Prop} (genv : GadgetEnv) (aenv : ArrEn
   · exact Ledger.elab_ite_pos genv aenv f eenv a b h ha
   · exact Ledger.elab_ite_neg genv aenv f eenv a b (by simpa using h) hb
 
-/-! ## §4. THE TWO CARRIERS THE SUITE ACTUALLY USES, AS NAMED LEDGER CONSTRUCTORS
+/-! ## §4. The two carriers the suite actually uses, as named ledger constructors
 
 Six of the eight instances are one of these two monoids; naming them here keeps the instance
 sites to a single line and makes the `one_mul` obligation impossible to forget.
@@ -178,7 +178,7 @@ def Ledger.ofEndo {α : Type u} (P : Circ → (α → α) → Prop) (hskip : P C
   seq := hseq
   one_mul := fun _ => rfl
 
-/-! ## §5. THE GATE -/
+/-! ## §5. The gate -/
 
 #verify_clean FormalRV.QParamSpec.Core.Ledger.unrollAsc
 #verify_clean FormalRV.QParamSpec.Core.Ledger.unrollAsc_head_rest

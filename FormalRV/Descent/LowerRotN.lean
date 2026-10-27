@@ -872,7 +872,7 @@ theorem condTail_denote_skip (neg : Bool) (n g : Nat) (hg : g < n) (P : PauliPro
   · simp only [if_true, Bool.true_or, zero_smul,
       Matrix.mulVec_zero, Matrix.mulVec_zero]
 
-/-! ## §8. THE CASCADE CORRECTNESS.
+/-! ## §8. The cascade correctness.
 
 The angle bookkeeping: a `k`-block tail realizes `±π/2^(k+2)`, its first block consumes the
 magic state `(1, e^{2iθ})` at that angle, and — the engine of the whole construction —
@@ -1151,7 +1151,7 @@ theorem cascTail_denote (neg : Bool) (P : PauliProduct)
           rw [show tTheta neg (k + 1) + -tTheta neg (k + 2) = tTheta neg (k + 2) from by
                 rw [← tTheta_double neg k]; ring]
 
-/-! ## §9. THE TOP-LEVEL LOWERING THEOREM. -/
+/-! ## §9. The top-level lowering theorem. -/
 
 theorem RotN_denote_deep (neg : Bool) (P : PauliProduct) (k m : Nat) :
     RotN.denote m ⟨neg, ⟨k + 4⟩, P⟩ = rotOf (tTheta neg (k + 2)) (axisMat m P) := by

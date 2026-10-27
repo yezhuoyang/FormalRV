@@ -28,7 +28,7 @@ open FormalRV.QParam (elabAt)
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 
-/-! ## §6 THE `ppSpec` MODEL — `Nat` and `Bool`, and NO PARSE IN IT
+/-! ## §6 The `ppSpec` model — `Nat` and `Bool`, and no parse in it
 
 Built first and on its own, exactly as `copyWindowTo`'s model was: a fuel error downstream cannot
 change what these say, and each line can be read against `GE2021.prog:49` by eye —
@@ -76,7 +76,7 @@ theorem foldl_ppFactor (a S : Nat) : ∀ m : Nat,
   | zero => rfl
   | succ n ih => rw [List.range_succ, List.foldl_append, ih]; rfl
 
-/-! ### §6a THE TWO TREE STEPS, ARITHMETICALLY
+/-! ### §6a The two tree steps, arithmetically
 
 These are the whole mathematical content of `powerProduct`, and they are about `Nat` alone.
 Trip `i` of the circuit writes wire `ppBase + S + 2^i` from wire `ppBase + S` and address bit `i`;
@@ -116,7 +116,7 @@ theorem ppUpto_add_two_pow (a S m : Nat) (hS : S < 2 ^ m) :
   rw [hpre m (le_refl m), htop]
   simp
 
-/-! ### §6b THE VALUE CHAIN — `ppSpec` EVALUATES TO `ppProd`
+/-! ### §6b The value chain — `ppSpec` evaluates to `ppProd`
 
 This is what makes §6 a statement about `GE2021.prog` rather than free-floating arithmetic:
 the `rfl` pin below is the artifact's own `define`, and the theorem after it says the parser's
@@ -188,7 +188,7 @@ theorem ge_ppSpec_value (F : Nat) (c : Ctx) (k a S : Nat)
   · refine valN_var _ _ _ _ _ ?_; rw [hc']; simp [Ctx.withVar, Ctx.lookupVar]
   · refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
 
-/-! ### §6c THE CIRCUIT'S CLASSICAL ACT, AND ITS FOLD — still no parse
+/-! ### §6c The circuit's classical act, and its fold — still no parse
 
 The two loops of `powerProduct`, as `BasisFn` maps.  Each mirrors its gate exactly:
 `Gate.CX c t` is `update f t (xor (f t) (f c))` and `Gate.CCX a b c` is
@@ -398,7 +398,7 @@ theorem ppFold_bands (addrBase ppBase k a : Nat) (hsep : addrBase + k ≤ ppBase
         rw [this, hcomm]
       · exact sh S (by rw [hcomm] at *; omega) hSk
 
-/-! ### §6e THE PREFIX — `X(ppBase)` then `CX(addrBase, ppBase+1)`
+/-! ### §6e The prefix — `X(ppBase)` then `CX(addrBase, ppBase+1)`
 
 Two gates, and they establish the fold's base case: selector `0` (the empty product) is `1`,
 selector `1` is address bit `0`. -/

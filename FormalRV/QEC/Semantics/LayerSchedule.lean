@@ -34,7 +34,7 @@ open FormalRV.QEC.Semantics.Res
 
 variable {α : Type*} [DecidableEq α]
 
-/-! ## §1. THE CHECK. -/
+/-! ## §1. The check. -/
 
 /-- Every layer is pairwise compatible.  Reflexive pairs are exempted, so a singleton layer passes
 with nothing to check. -/
@@ -50,7 +50,7 @@ def layeringOK (compat : α → α → Bool) (w : Nat) (p : List α) (ls : List 
     && ls.all (fun c => decide c.Nodup)
     && admissible compat ls
 
-/-! ## §2. SOUNDNESS. -/
+/-! ## §2. Soundness. -/
 
 /-- The five conjuncts, peeled once and for all.  Doing this by hand at each use site is where the
 first version of this file got the nesting wrong. -/
@@ -167,7 +167,7 @@ theorem layeringOK_mono {r q : α → α → Bool} (hrq : ∀ a b, r a b = true 
   obtain ⟨hf, hw, hne, hnd, hc⟩ := layeringOK_sound h
   exact layeringOK_of hf hw hne hnd (fun c hcm a ha b hb hab => hrq a b (hc c hcm a ha b hb hab))
 
-/-! ## §3. THE RESOURCE CONSEQUENCE. -/
+/-! ## §3. The resource consequence. -/
 
 /-- Merges cost: one per layer. -/
 def merges (ls : List (List α)) : Nat := ls.length
@@ -204,7 +204,7 @@ theorem verified_width_two_halves_merges {p : List α} {ls : List (List α)}
   have := merges_times_width h huniform
   omega
 
-/-! ## §4. NON-VACUITY, AND NEGATIVE CONTROLS. -/
+/-! ## §4. Non-vacuity, and negative controls. -/
 
 /-- A compatibility relation that permits everything. -/
 def allCompat : Nat → Nat → Bool := fun _ _ => true
@@ -285,7 +285,7 @@ theorem four_measurements_two_merges :
     ∧ merges ([[0, 1], [2, 3]] : List (List Nat)) = 2 := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §4c. A VERIFIED WIDTH-2 SCHEDULER — AND WHY THE CERTIFICATE-ONLY RULE IS AMENDED.
+/-! ## §4c. A verified width-2 scheduler — and why the certificate-only rule is amended.
 
 The certificate design of §1 leaves the scheduler deliberately unwritten, because the caller can exhibit the
 certificate.  That reasoning holds **exactly as far as `decide` reaches**.  It does not reach the
@@ -420,7 +420,7 @@ theorem greedyLayers_length_ge (r : α → α → Bool) : ∀ p : List α,
       rw [greedyLayers_split r s t rest (by simpa using hp)]
       simp only [List.length_cons] at *; omega
 
-/-! ### THE NEGATIVE CONTROLS — the layer count must be ATTRIBUTABLE TO THE RELATION. -/
+/-! ### The negative controls — the layer count must be attributable to the relation. -/
 
 /-- **UNDER A RELATION THAT PERMITS NOTHING, GREEDY *IS* THE SERIAL LAYERING.**
 
@@ -467,7 +467,7 @@ of `7` that `duplicate_layer_rejected` refuses are serialised rather than collap
 theorem greedy_refuses_the_duplicate_merge :
     greedyLayers allCompat [7, 7, 7, 7, 7] = [[7], [7], [7], [7], [7]] := by decide
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean layeringOK_parts
 #verify_clean layeringOK_flatten

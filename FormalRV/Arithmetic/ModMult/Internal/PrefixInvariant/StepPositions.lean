@@ -24,7 +24,7 @@ bit of the advanced accumulator (`modmult_step_target_bit`) and each read bit is
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 76 — Carry-in restoration chain. -/
+/-! ## Carry-in restoration chain. -/
 
 /-- **Clean candidate carry-in (`q_start = 2`) restored to `false`.**
 
@@ -102,7 +102,7 @@ theorem style_controlledModAddConst_gate_carry_in_restored
     exact style_controlledModAddConst_candidate_carry_in_restored bits N c x controlIdx control
       hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
-/-! ## Tick 76 — Step gate position-wise facts. -/
+/-! ## Step gate position-wise facts. -/
 
 /-- **Generic helper — step gate doesn't touch positions outside its
 support.**  At any `q` outside workspace, distinct from flag and

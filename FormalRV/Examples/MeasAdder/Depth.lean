@@ -49,7 +49,7 @@ open FormalRV.QParam.ExH (Sched stepAll schedAll schedAll_append circDepth opWir
 open FormalRV.Shor.Program.Layering (opSupports)
 open FormalRV.QParamSpec.Programs (measAdder)
 
-/-! ## §D1. THE SCHEDULER STEP, EXACTLY -/
+/-! ## §D1. The scheduler step, exactly -/
 
 /-- The global scheduler invariant: no wire is busy past the current depth. -/
 def SBnd (st : Sched) : Prop := ∀ q, st.ready q ≤ st.depth
@@ -179,7 +179,7 @@ private theorem ub2 {r : Nat → Nat} {a b M : Nat} (h1 : r a ≤ M) (h2 : r b �
     · exact h2
     · exact absurd hq (by simp)
 
-/-! ## §D2. THE OPERATION SUPPORTS OF THE MEASURED ADDER, IN CLOSED FORM
+/-! ## §D2. The operation supports of the measured adder, in closed form
 
 Cell `i` owns three wires: the addend `3i`, the target `3i+1`, and the carry ancilla `3i+2`. -/
 
@@ -238,7 +238,7 @@ def dwAll (cb j : Nat) : List (List Nat) :=
   (dwFwd j ++ dwLast (j+1))
     ++ (dwCas (j+2) ++ (dwMLast cb (j+1) ++ (dwRevSeg cb j j ++ dwMFirst (cb+j+1))))
 
-/-! ### §D2b. THE SEPARATION THE SCHEDULE NEEDS — and it is NOT free
+/-! ### §D2b. The separation the schedule needs — and it is not free
 
 **NEW 2026-08-18, AND IT IS A CHANGE OF CONTENT, NOT OF PRESENTATION.**  While the release
 measured the carry INTO ITSELF the support list was a function of `n` alone and the ASAP depth was
@@ -296,7 +296,7 @@ theorem recSep_of_even_is_false : ¬ (∀ cb m : Nat, cb % 2 = 0 → RecSep cb m
     program passes `cb = 3·n`, so it holds with equality and no caller has to supply it. -/
 theorem recSep_of_high (cb m : Nat) (h : 3*(m+1) ≤ cb) : RecSep cb m := h
 
-/-! ## §D3. THE SCHEDULE, BLOCK BY BLOCK -/
+/-! ## §D3. The schedule, block by block -/
 
 /-- **THE RELEASE IS SIX SERIAL LAYERS.**  Nothing in it can be parallelised: op 1 (`H c`) busies
     the carry `3i+2`, op 2 (`measure c s`) reads it and busies the RECORD `s`, and ops 3–6 all carry
@@ -897,7 +897,7 @@ theorem measAdderProg_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j 
       (gidneyMeasReverse_elab_sw eenv lenv f (GExpr.var "n")
         (GExpr.mul (GExpr.lit 3) (GExpr.var "n")) MapExpr.idM rfl j cb hn hcb))
 
-/-! ## §D5. `hRdepth` CONJUNCT 2, DISCHARGED — **ON THE CANONICAL DEPTH OBJECT**
+/-! ## §D5. `hRdepth` conjunct 2, discharged — on the canonical depth object
 
 **THE OBJECT CHANGED HERE ON 2026-08-16, THE NUMBER DID NOT.**  Every depth number below used to
 be proved directly about `FormalRV.QParam.ExH.circDepth`, which is a SECOND scheduler
@@ -1039,7 +1039,7 @@ theorem measAdder_R_depth_supports_of_canonical (dim : Nat) (env : VarEnv)
   rw [hM']
   rfl
 
-/-! ### THE ATTRIBUTABLE NEGATIVE CONTROL ON `cb` — the obligation as shipped is REFUTED
+/-! ### The attributable negative control on `cb` — the obligation as shipped is refuted
 
 **ATTRIBUTABLE NEGATIVE CONTROL, MOVED 2026-08-16** — `measAdder_depth_at_width_one` /
 `measAdder_depth_false_at_width_one` (the ASAP depth at `n = 1` is `15`, not `12·1 − 5 = 7`) are

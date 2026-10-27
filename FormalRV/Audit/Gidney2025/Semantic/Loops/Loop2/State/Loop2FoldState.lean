@@ -95,7 +95,7 @@ theorem l2Base_fold_is_loop2StepNat_fold (D cl modulus W x0 : Nat)
       rw [l2sBoth_state_at (D - 3 - n) cl modulus _ W (by omega) hthr, hidx]
 
 
-/-! ## §2 THE WHOLE FOLD IS ONE SHIFT
+/-! ## §2 The whole fold is one shift
 
 Trip by trip the maps are shifts; `shiftMap_comp` collapses the composite into a single shift of the
 composed base-zero action.  So the loop's bit-action lives entirely at base zero, and §1 applies to
@@ -125,7 +125,7 @@ theorem foldMap_l2F_is_shift (dlogBase D cl modulus : Nat) :
       funext f
       rw [foldMap_succ, ih, l2F_is_shift]
 
-/-! ## §3 THE JOIN -/
+/-! ## §3 The join -/
 
 /-- **`gLoop2`'s LEDGER ACTION, ON THE DATA BAND, IS `pyLoop2`.**
 
@@ -156,7 +156,7 @@ theorem l2Fold_target (dlogBase D cl modulus W x0 j : Nat)
 
 
 
-/-! ## §3b THE OTHER TWO BANDS — CLEANLINESS COMES FOR FREE
+/-! ## §3b The other two bands — cleanliness comes for free
 
 `gLoop2`'s `ensures` IS A THREE-FACTOR TENSOR: the carry band `q[dlogBase, …, :3)` and the helper
 band `q[dlogBase+2, …, :3)` must both come back to `|0⟩`, alongside the data band's `pyLoop2`.
@@ -196,7 +196,7 @@ theorem l2Fold_target_helper (dlogBase D cl modulus W x0 j : Nat)
     l2Base_fold_is_loop2StepNat_fold D cl modulus W x0 hcl hclD hW hmd (D - cl) (le_refl _),
     adder_input_apply, show (2 + 3 * j) % 3 = 2 from by omega]
 
-/-! ## §4 CONTROLS -/
+/-! ## §4 Controls -/
 
 /-- CONTROL — **`D ≤ W` IS THE WIDEST TRIP'S CONDITION, AND IT IS TIGHT.**  `l2sBoth_state_at`
 asks `m + 3 ≤ W`; trip `u` has `m = D-3-u`, so the demand is `D - u ≤ W`, maximal at the FIRST trip.

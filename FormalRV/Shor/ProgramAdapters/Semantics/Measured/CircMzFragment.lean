@@ -203,7 +203,7 @@ theorem isMxRz_none_of_mz (q : GExpr) : isMxRz (Circ.mz q) = none := rfl
 
 theorem isMxRz_none_of_mx (q : GExpr) : isMxRz (Circ.seq (Circ.H q) (Circ.mz q)) = none := rfl
 
-/-! ## §2. THE PHASE SUB-LANGUAGE
+/-! ## §2. The phase sub-language
 
 The `mx_rz` cell's fixup and the vent's `cif` body are both DIAGONAL sub-circuits.  They get their
 own tiny grammar (`dPhase`) and their own wire conditions (`pSafe`), kept SEPARATE from `dFrag` /
@@ -347,7 +347,7 @@ theorem toBaseCom_forRangeDown_foldl_mem (dim : Nat) (aenv : ArrEnv) (env : VarE
   refine toBaseCom_foldl_mem dim aenv off b (fun k => (v, k) :: env) cell _ (fun k hk => ?_) _
   exact hbody k (List.mem_range.mp (List.mem_reverse.mp hk))
 
-/-! ## §4. THE LEAF RULE
+/-! ## §4. The leaf rule
 
 Every reversible leaf goes through `CircTwoRailBridge.straightLine_c_eval_pureOf`, which is already
 offset- and `aenv`-general.  The only new content is that `gateShift` and `shiftGate` agree
@@ -364,7 +364,7 @@ theorem leaf_channel (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
   rw [← gateShift_eq_shiftGate off g]
   exact straightLine_c_eval_pureOf dim hd aenv c hsl env off g hg hwt C hC f
 
-/-! ## §4b. A DIAGONAL GATE IS INVISIBLE ON THE `pureOf` COLUMN
+/-! ## §4b. A diagonal gate is invisible on the `pureOf` column
 
 `CircTwoRailBridge.c_eval_embedU_pureOf` needs the unitary to map a basis VECTOR to a basis vector
 on the nose.  A phase gate does not: it scales.  But the channel conjugates, so a unit-modulus
@@ -523,7 +523,7 @@ theorem dPhase_fixes_smul_pureOf (dim : Nat) (P : Circ) (hP : dPhase P = true)
   have hEq : Pc' = Pc := by rw [hPc'] at hPc; exact Option.some.inj hPc
   rw [← hEq, c_eval_smul, hid g]
 
-/-! ## §5. THE `mz` CELL ON THE TWO RAILS, AND THE `cif` RUNG
+/-! ## §5. The `mz` cell on the two rails, and the `cif` rung
 
 `update` (QuantumLib) and `Function.update` (`EGate.applyNat`) are the same map — the one place the
 release cell's two descriptions meet. -/
@@ -561,7 +561,7 @@ theorem cifPhase_channel_pureOf (dim j : Nat) (hj : j < dim) (A : BaseCom dim)
   · rw [if_pos h, hA]
   · simp only [Bool.not_eq_true] at h; rw [h]; rfl
 
-/-! ## §6. THE `mx_rz` CELL
+/-! ## §6. The `mx_rz` cell
 
 `CircMeasuredRailBridge.mxCell_channel_pureOf` proves the X-basis release `H q ; mz q` clears its
 wire, by an explicit projector argument.  The frozen `powerProductRelease` release is the paper's
@@ -588,7 +588,7 @@ theorem meas_body_swap (dim j : Nat) (A B : BaseCom dim) (rho : DensityMat dim)
       + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho * (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ) = _
   rw [hA]
 
-/-! ### §6b. THE ON-BRANCH STATE OF AN X-BASIS MEASUREMENT
+/-! ### §6b. The on-branch state of an X-basis measurement
 
 The last computation the `mx_rz` cell needs.  After `H` and the bare measurement, projecting onto
 outcome 1 leaves a SCALAR MULTIPLE of a basis state — `½ · |f[j:=1]⟩⟨f[j:=1]|`.  That is exactly the
@@ -718,7 +718,7 @@ theorem mxRzCell_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     if_neg (by rw [update_eq]; simp)]
   rfl
 
-/-! ## §7. THE FRAGMENT, ITS WIRE CONDITIONS, AND ITS CARRIER
+/-! ## §7. The fragment, its wire conditions, and its carrier
 
 ### THE TARGET-CARRIER LIMIT — IDENTIFIED, THEN CLOSED
 
@@ -822,7 +822,7 @@ def dSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
   | off, .embed o b, env, aenv => dSafe dim (off + o.eval env aenv) b env aenv
   | _, _, _, _ => False
 
-/-! ### §7b. `dSafe` AS A VERIFIED DECISION PROCEDURE
+/-! ### §7b. `dSafe` as a verified decision procedure
 
 `dSafe` is `Prop`-valued and quantifies over loop indices, so it is not a `Decidable` instance and
 `by decide` is both forbidden here and would not apply.  What IS available is REFLECTION: a `Bool`
@@ -1537,7 +1537,7 @@ theorem dSem_seq_none {a b : Circ} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
             | none => dSem aenv off b env (dSem aenv off a env f)) = _
   rw [h0, h1, h2]
 
-/-! ## §8. THE FRAGMENT'S DENSITY CHANNEL
+/-! ## §8. The fragment's density channel
 
 The rule this module exists for: on `dFrag`, with the wire conditions, the density channel of a
 basis state is the `dSem` semantics of the circuit, offset threaded.
@@ -1802,7 +1802,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
   | H _ | measure _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ | cifPar _ _ _ _ _ =>
       intro hfrag; exact absurd hfrag (by simp [dFrag])
 
-/-! ### §7g. FULL COHERENCE ON THE REVERSIBLE SUB-FRAGMENT
+/-! ### §7g. Full coherence on the reversible sub-fragment
 
 Everything else in this module is `pureOf → pureOf` — the channel's computational-basis DIAGONAL.
 §7g is the one place that is not, and it says exactly how far coherence survives.
@@ -2009,7 +2009,7 @@ theorem dRev_conjugation_can_be_degenerate (dim : Nat) (rho : DensityMat dim) :
     (0 : Square dim) * rho * (0 : Square dim)ᴴ = 0 := by
   simp
 
-/-! ## §9. THE PHASE LAYER SITS INSIDE THE FRAGMENT
+/-! ## §9. The phase layer sits inside the fragment
 
 Downstream of §8, so no circularity: these say the small language of §2 embeds in the big one. -/
 
@@ -2330,7 +2330,7 @@ theorem dPhase_refuses_x : dPhase (Circ.X (GExpr.lit 0)) = false := rfl
 
 theorem dPhase_refuses_h : dPhase (Circ.H (GExpr.lit 0)) = false := rfl
 
-/-! ## §11. THE RULE FIRES ON A REAL COMPOSITE
+/-! ## §11. The rule fires on a real composite
 
 `gidneyModAddSub` (`gLoop3Step` limb 4) has the shape *reversible cascade ; loop of release cells ;
 reversible tail*, at an `embed` offset.  §11 runs the rule on exactly that shape, so the theorem is

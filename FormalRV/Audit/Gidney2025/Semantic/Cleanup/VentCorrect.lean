@@ -42,7 +42,7 @@ qparmspec_def gVentReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "ven
 theorem gVentReq_is_a_full_triple :
     (gVentReq.assumes.isSome && gVentReq.ensures.isSome) = true := rfl
 
-/-! ## §1 THE BANDS AND THE COEFFICIENT, AS PARSED -/
+/-! ## §1 The bands and the coefficient, as parsed -/
 
 def vcPhExp : SExpr :=
   SExpr.app "popCountBelow"
@@ -73,7 +73,7 @@ theorem vc_assumes : gVentReq.assumes = some { ket := vcFamily false } := rfl
 
 theorem vc_ensures : gVentReq.ensures = some { ket := vcFamily true } := rfl
 
-/-! ## §2 THE LOWERING
+/-! ## §2 The lowering
 
 `when c[e]: Z(t)` is `Circ.cif e (Circ.Rz t (.lit 0))`, and `Circ.toBaseCom` sends it to
 `Com.meas e (Com.embedU (Rz (-π/2^0) t)) Com.cskip` — the record index UNSHIFTED, the qubit index
@@ -183,14 +183,14 @@ theorem vcAngle_exp : Complex.exp ((vcAngle : ℂ) * Complex.I) = -1 := by
   rw [h, neg_mul, Complex.exp_neg, Complex.exp_pi_mul_I]
   norm_num
 
-/-! ### §6a ONE CELL -/
+/-! ### §6a One cell -/
 
 theorem vcCell_vec (dim tB tS k : Nat) (ht : tB + tS * k < dim) (f : BasisFn) :
     uc_eval (BaseUCom.Rz vcAngle (tB + tS * k) : BaseUCom dim) * f_to_vec dim f
       = (if f (tB + tS * k) then (-1 : ℂ) else 1) • f_to_vec dim f := by
   rw [f_to_vec_Rz_uc_eval dim (tB + tS * k) ht vcAngle f, vcAngle_exp]
 
-/-! ### §6b THE CHAIN -/
+/-! ### §6b The chain -/
 
 theorem vcU_vec (dim mB st tB tS N : Nat) (ht : ∀ k, k < N → tB + tS * k < dim) (f : BasisFn) :
     ∀ W, W ≤ N → vcU dim mB st tB tS f W * f_to_vec dim f
@@ -238,7 +238,7 @@ theorem vcChain_is_vcU (dim mB st tB tS N : Nat)
     unit_smul_pure _ (vcSign_unit mB st tB tS f W) _]
   rfl
 
-/-! ### §6c THE VALUE — `(-1)^popcount(mr ∧ y)` -/
+/-! ### §6c The value — `(-1)^popcount(mr ∧ y)` -/
 
 /-- the count the vent's sign exponentiates. -/
 def vcCount (width mr y : Nat) : Nat :=

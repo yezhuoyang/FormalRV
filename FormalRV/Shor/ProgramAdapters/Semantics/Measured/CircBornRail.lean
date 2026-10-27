@@ -107,7 +107,7 @@ theorem trace_outerOf_delta (dim : Nat) (f g : Nat → Bool) :
     simp
   · rw [if_neg h, trace_outerOf_of_ne dim f g h]
 
-/-! ## §2b. STEP 2 — THE BORN WEIGHTS ARE THE AMPLITUDES SQUARED -/
+/-! ## §2b. Step 2 — the Born weights are the amplitudes squared -/
 
 /-- **`Tr (superOf S α F) = ∑ |α x|²`.**
 
@@ -136,7 +136,7 @@ theorem trace_superOf (dim : Nat) {ι : Type} [DecidableEq ι] (S : Finset ι) (
     simp
   · intro hx'; exact absurd hx hx'
 
-/-! ## §3. WHAT THIS OPENS, AND WHAT IS STILL OWED
+/-! ## §3. What this opens, and what is still owed
 
 **Opened.**  `outcomeProb` is now a definition over exactly the objects `c_eval` produces, and §2
 evaluates it on the pair rail's output terms.  So "the shipped circuit yields outcome `o` with

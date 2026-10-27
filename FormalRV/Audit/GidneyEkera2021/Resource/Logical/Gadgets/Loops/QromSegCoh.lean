@@ -27,8 +27,8 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §15 `unaryQROMSegCoh` — THE FIRST **GENUINELY RECURSIVE** COLUMN IN THIS TREE, AND
-    THE RETRACTION OF "IT CANNOT BE STATED"
+/-! ## §15 `unaryQROMSegCoh` — the first genuinely recursive column in this tree, and
+    the retraction of "it cannot be stated"
 
 **§10.4 SAYS THIS UNIT IS BLOCKED, AND THE REASON IT GIVES IS WRONG.**  It reads: *"It is
 genuinely RECURSIVE, so it is fuel-bounded: a `∀ d` claim at a FIXED fuel is FALSE past that fuel,
@@ -350,7 +350,7 @@ theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
 #print axioms qromLeafSum_succ
 #print axioms unaryQROM_elab_cost
 
-/-! ### §15a THE SPEC HALF — `toffQROM` / `measQROM` / `cliffQROM`, and the ARRAY-Σ over `T`
+/-! ### §15a The spec half — `toffQROM` / `measQROM` / `cliffQROM`, and the array-Σ over `T`
 
 THE CONTEXT CARRIES `arrs`, for the reason §13 spells out: `ctxOf` alone leaves `Ctx.arrs = []`,
 `lookupArr` returns the constant `0`, the `Σ` collapses and the column would assert
@@ -568,7 +568,7 @@ theorem unaryQROMSegCoh_R_count_parsed (dim dv Wv base tOff : Nat) (tb : Nat →
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 2 ^ dv - 1) (measQROM_value dim dv Wv base tOff tb)
 
-/-! ### §15b THE COLUMN, WELDED -/
+/-! ### §15b The column, welded -/
 
 /-- **`unaryQROMSegCoh`'s COLUMN, AT EVERY RECURSION DEPTH.**  The fuel is `off + 6·d + 14`,
 not a numeral: a recursive unit's elaboration cost is a FUNCTION of its depth and the `SpecCost`
@@ -589,7 +589,7 @@ theorem unaryQROMSegCoh_R_count_parsed_holds (dim dv Wv base tOff : Nat) (tb : N
       dE WE addrE ancE pbE psE slE ssE ctE basE offE cbE m hm hd hW hb ho)
     (unaryQROMSegCoh_R_count_parsed dim dv Wv base tOff tb)
 
-/-! ### §15c ANTI-VACUITY AND THE NEGATIVE CONTROLS
+/-! ### §15c Anti-vacuity and the negative controls
 
 The witness table is `fun j => (7·j + 3) % 8`, which is NOT bit-symmetric — so the
 `W − 1 − j` / `j` reconciliation of §15's leaf is doing work rather than holding by accident. -/

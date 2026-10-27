@@ -35,9 +35,7 @@ open Matrix FormalRV.Arithmetic
 
 qparmspec_def cxCarryReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "qclaCarry"
 
-/-! ## §1 THE ARTIFACT, AS PARSED -/
-
-/-! ## §2 THE VALUE CHAIN — `cFromPG` and `cWordPG`
+/-! ## §2 The value chain — `cFromPG` and `cWordPG`
 
 `SExpr.evalF`'s `.app` arm resolves a `define` through `cxDefs.find?`, and **A `define` THAT
 DOES NOT RESOLVE EVALUATES TO `0`, SILENTLY**.  Both pins below are `rfl` against the current
@@ -156,7 +154,7 @@ theorem cx_cFromPG_value (pv gv : Nat) :
         rw [← hval]
         exact valN_xor _ _ _ _ _ _ _ hbg (valN_mul _ _ _ _ _ _ _ hbp hrec)
 
-/-! ### §2b THE WORD -/
+/-! ### §2b The word -/
 
 /-- the `List.range` fold `valN_sum` hands back IS `Rail.bitWord`. -/
 theorem bitWord_eq_foldl (b : Nat → Bool) : ∀ w,
@@ -208,7 +206,7 @@ theorem cx_cWordPG_value (pv gv n F : Nat) (c : Ctx) (Ne Pe Ge : SExpr)
       exact valN_var _ _ _ _ _ rfl
   · rw [bitWord_eq_foldl]
 
-/-! ## §3 THE ANCILLA LAYOUT
+/-! ## §3 The ancilla layout
 
 `qclaPLevel` at level `s` targets `qx + (n − n/2^(s−1)) + r` for `1 ≤ r < n/2^s`, and at `s ≥ 2`
 its CONTROLS are level `s−1`'s targets — a DIFFERENT block of the SAME band.  So `ccxLevel_at`'s
@@ -238,7 +236,7 @@ theorem pBase_step (n t : Nat) : pBase n t + n / 2 ^ (t + 1) ≤ pBase n (t + 1)
   rw [pBase, pBase, hhalf]
   omega
 
-/-! ## §4 ONE P LEVEL, LOWERED
+/-! ## §4 One P level, lowered
 
 **TWO LEMMAS, BECAUSE THE CIRCUIT HAS TWO BRANCHES.**  `qclaPLevel`'s body is
 `ite (isZero (s − 1)) … …`, resolved at ELABORATION time, so at a SYMBOLIC `s` it does not reduce
@@ -312,7 +310,7 @@ theorem qclaPLevel_lower_up (dim n qb st qx t F : Nat) (env venv : VarEnv) :
   rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
   rfl
 
-/-! ## §5 WHAT ONE P LEVEL COMPUTES
+/-! ## §5 What one P level computes
 
 `pSpan_P_step` does the arithmetic; everything here is about WHICH WIRE holds what. -/
 
@@ -392,7 +390,7 @@ theorem pLevel_up_value (n qx p t : Nat) (f : BasisFn)
 `[2,4)`, `[4,6)`, `[6,8)` read `11`, `00`, `11`, so level 1 must write `true`, `false`, `true` —
 a level that ignored `p`, or read the wrong wire, could not produce all three. -/
 
-/-! ## §6 THE P ROUNDS, LOWERED
+/-! ## §6 The P rounds, lowered
 
 `qclaPRounds` is `for 1 ≤ s < lg: qclaPLevel(…, s)`, so its cell at loop index `k` is level
 `s = k + 1` — and THAT is why `pLevelGate`'s two arms are indexed `0` and `t + 1` rather than `1`
@@ -435,7 +433,7 @@ theorem qclaPRounds_lower (dim n lg qb st qx F : Nat) (env venv : VarEnv) :
         qclaPLevel_lower_up dim n qb st qx t F _ venv]
       rfl
 
-/-! ## §7 WHAT THE P ROUNDS COMPUTE
+/-! ## §7 What the P rounds compute
 
 **THE INDUCTION IS OVER LEVELS, AND EVERY LEVEL READS THE ONE BELOW IT.**  So the invariant
 cannot be "level `m`'s block is right" — it has to be "EVERY level below `m` is right", and the

@@ -26,7 +26,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (collectAmplitude sum_collectAmplitude)
 open Matrix
 
-/-! ## §1 `f_to_vec` READS ONLY BELOW `dim` -/
+/-! ## §1 `f_to_vec` reads only below `dim` -/
 
 /-- `f_to_vec dim` reads only bits `[0, dim)` (the existing `funbool_to_nat_congr`, lifted). -/
 theorem f_to_vec_congr_below (dim : Nat) (f g : Nat → Bool) (h : ∀ i, i < dim → f i = g i) :
@@ -34,9 +34,7 @@ theorem f_to_vec_congr_below (dim : Nat) (f g : Nat → Bool) (h : ∀ i, i < di
   unfold f_to_vec
   rw [funbool_to_nat_congr dim f g h]
 
-/-! ## §2 THE REINDEXING THEOREM -/
-
-/-! ## §3 EVERY WIRE BELOW `dim` IS NAMED -/
+/-! ## §3 Every wire below `dim` is named -/
 
 #verify_clean f_to_vec_congr_below
 

@@ -29,7 +29,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §8 `gGradientPrep` — THE SIXTH COLUMN, AND THE FIRST WITH A **PIECEWISE** CELL
+/-! ## §8 `gGradientPrep` — the sixth column, and the first with a piecewise cell
 
 This is the column §7 listed as blocked on "A (the `Rz`-index split)".  Blocker A is shut
 (`Grover.cost_unrollAsc_sum`), and the split is handled where it belongs: not by a new loop rule,
@@ -79,7 +79,7 @@ theorem gGradientPrep_resource_is_the_parse :
 def gradPrepCost (g : Nat) : Cost :=
   { t := if 3 ≤ g then 1 else 0, cliff := g + min g 2, rot := g - 3 }
 
-/-! ### §8a THE CLOSED FORM OF `Σ_{j<g} rzCost j`
+/-! ### §8a The closed form of `Σ_{j<g} rzCost j`
 
 Ordinary ℕ induction, NOT a new cost rule: the loop rule (`cost_unrollAsc_sum`) has already run
 by the time these are used, and what is left is a fold over `Finset.range`. -/
@@ -141,7 +141,7 @@ theorem rz_reflect (F : Cost → Nat) (g : Nat) :
   have h := Finset.sum_range_reflect (fun j => F (rzCost j)) g
   simpa [Nat.sub_sub, Nat.add_comm] using h
 
-/-! ### §8b THE SPEC HALF -/
+/-! ### §8b The spec half -/
 
 /-- **`gGradientPrep`'s `resource` COLUMN HOLDS** — nine keys, five constrained, and all
     three of `iteCmp`/`max`/`min` carry content rather than being waved through as `lit 0`. -/
@@ -194,7 +194,7 @@ theorem gGradientPrep_R_count_parsed (dim g : Nat) :
   · trivial   -- ops
   · trivial   -- qubits
 
-/-! ### §8c THE CIRCUIT HALF -/
+/-! ### §8c The circuit half -/
 
 theorem gGradientPrep_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gGradientPrep" = some d
@@ -243,7 +243,7 @@ theorem gGradientPrep_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     · rw [rz_reflect (fun c => c.rot) gv, rzSum_rot gv]; simp
     · rw [rz_reflect (fun c => c.meas) gv, rzSum_meas gv]; simp
 
-/-! ### §8d THE COLUMN, WELDED -/
+/-! ### §8d The column, welded -/
 
 theorem gGradientPrep_R_count_parsed_holds (dim g : Nat) (env : VarEnv) (off : Nat)
     (gE gradBaseE : GExpr) (m : MapExpr) (hm : m.isId = true) (hgE : gE.eval env [] = g) :
@@ -280,7 +280,7 @@ theorem gradPrep_split_is_visible :
       = some { t := 1, cliff := 7, rot := 2 } := by
   constructor <;> rfl
 
-/-! ## §9 **THE ONE DEFECT THAT BLOCKS THE OTHER NINETEEN COLUMNS, AS A THEOREM**
+/-! ## §9 The one defect that blocks the other nineteen columns, as a theorem
 
 **2026-08-25 — MEASURED, THEN PROVED.  IT IS NOT TWENTY BLOCKERS.  IT IS ONE, AND IT IS OURS.**
 
@@ -409,14 +409,14 @@ theorem gidneyCompare_gap_is_two_per_release :
   ∧ (75 : ℤ) - (11 * 6 - 3) = 2 * 6 := by
   refine ⟨by norm_num, by norm_num, by norm_num⟩
 
-/-! ### §9b THE REFUTATION, WELDED
+/-! ### §9b The refutation, welded
 
 THE SUBJECT IS THE SAME OBJECT THE FIVE GREEN COLUMNS USE — `elabAt gGadgets [] fuel env
 (Circ.call "gidneyCompare" …)` — and the conclusion is `¬ SpecCost`.  It is stated at the same
 `gCmpReq`/`gDefs`/`gCtx` triple `gidneyCompare_R_count_parsed_holds` WOULD have been stated at, so
 it is not a claim about a look-alike. -/
 
-/-! ### §9c ✅ **THE DEFECT WAS FIXED, AND THIS SECTION IS THE BEFORE/AFTER**
+/-! ### §9c ✅ the defect was fixed, and this section is the before/after
 
 **2026-08-25 — the six `cliff*` `define`s named above were corrected in `Gidney2025.prog`.**
 §9b used to hold `gidneyCompare_column_is_refuted_at_width_4 : ¬ SpecCost …`, welded at the same
@@ -469,7 +469,7 @@ theorem gidneyCompare_four_of_five_keys_hold (dim maskBits W width : Nat) :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 4) (by simp only [evalF_var', look_n])
 
-/-! ## §10 THE ADDER-CHAIN LEDGER, AGAINST `gGadgets`
+/-! ## §10 The adder-chain ledger, against `gGadgets`
 
 §7's table says `gLoop2Step`, `gUnloop2Step`, `gidneyCompare` and `gidneyModAddBack` "need no new
 rule, only `MeasAdderResource.lean`'s chain re-stated against `gGadgets` instead of `genv`" — and
@@ -492,7 +492,7 @@ THE FUEL BUDGETS ARE FORCED BY THE BODIES, not chosen: `1 + depth(body)` for a l
 coincide with `MeasAdderResource` §R2's because the two parses have the same DEPTH even where they
 differ in associativity — which is a fact about `⨾` nesting, and is why (3) above costs nothing. -/
 
-/-! ### §10a THE LEAVES -/
+/-! ### §10a The leaves -/
 
 theorem gidneyFirst_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gidneyFirst" = some d
@@ -598,7 +598,7 @@ theorem gFinalCxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     ({ cliff := 1 } : Cost) (fun k => rfl) nv) ?_
   simp
 
-/-! ### §10b THE RELEASE, AND THE THREE REVERSAL CELLS
+/-! ### §10b The release, and the three reversal cells
 
 `{ cliff := 7, meas := 1 }` — `H` 1, `measure` 1 `meas`, and the `cif` body `X`+`CZ`+`X`+`X`
 = 1+3+1+1.  **THE `3` IS §9's WHOLE SUBJECT** (`crzCost 0 = { cliff := 3 }`, `CZ = H·CX·H`): the
@@ -746,7 +746,7 @@ theorem gidney_release_cells_differ :
       = some { cliff := 9, meas := 1 } :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ### §10c THE THREE LOOPS, AND THE `max(0, n−2)` GUARD
+/-! ### §10c The three loops, and the `max(0, n−2)` guard
 
 `gidneyForwardProp` is the one loop in the chain whose FIRST cell differs from the rest
 (`gidneyFirst` at `i = 0`, `gidneyInterior` after), which is what
@@ -892,7 +892,7 @@ theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
-/-! ### §10d `gidneyCompare`, ON THE ELABORATE, AT ABSTRACT WIDTH -/
+/-! ### §10d `gidneyCompare`, on the elaborate, at abstract width -/
 
 /-- The actual comparator's descending AND-release cell, with parameter guards. -/
 def compareReleaseCirc (n cb k : GExpr) : Circ :=
@@ -1002,7 +1002,7 @@ theorem gidneyCompare_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, compareCost, Cost.mk.injEq]
   and_intros <;> first | omega | trivial
 
-/-! ### §10e **THE SEVENTH COLUMN — `gidneyCompare`, WELDED**
+/-! ### §10e The seventh column — `gidneyCompare`, welded
 
 The earlier resource repair raised the count to fit the old circuit. The 2026-09-11 coherent
 counterexample exposed a circuit error: the comparator used the adder's AND-NOT release.
@@ -1060,7 +1060,7 @@ theorem gidneyCompare_unelaborated_call_refuses_to_price (env : VarEnv) :
 #verify_clean gidneyCompare_R_count_parsed_holds
 #verify_clean gidneyCompare_column_is_satisfiable
 
-/-! ## §11 **THE OPEN COLUMNS, RE-MEASURED 2026-08-25 — §7's TABLE IS STALE, THIS ONE IS DATED**
+/-! ## §11 The open columns, re-measured 2026-08-25 — §7's table is stale, this one is dated
 
 §7 was retracted once for grouping blockers by SYMPTOM and going stale when its own fixes arrived.
 Its own advice is *"date them, and re-measure before quoting one as current"*, so this note does

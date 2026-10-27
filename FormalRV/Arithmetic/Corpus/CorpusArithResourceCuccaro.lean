@@ -326,7 +326,7 @@ theorem ccMajChainInv_refutes_five_at_two (F : Nat) (c : Ctx)
 #print axioms ccMajChainInv_specCostOK
 
 
-/-! ## §4 `ccPrepareConstRead` — THE BITMASK LOOP, i.e. the `popc(bits, cst)` row
+/-! ## §4 `ccPrepareConstRead` — the bitmask loop, i.e. the `popc(bits, cst)` row
 
 `elabAt` decides `if (cst >> b) % 2 = 1` at ELABORATION time, so cell `b` is EITHER an `X` OR
 `Circ.skip` — a VARYING cell, which is what `cost_unrollAsc_sum` walks.  `sum_bitmask` then turns
@@ -556,7 +556,7 @@ theorem ccPrepareMaskedConstRead_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccPrepareMaskedConstRead_specCostOK
 
 
-/-! ## §6 `ccSubConstReverseOnly` — THE COMPOSITE, and the ℕ-SUBTRACTION TRAP
+/-! ## §6 `ccSubConstReverseOnly` — the composite, and the ℕ-subtraction trap
 
 The body is two calls in sequence, so the cost is `Grover.cost_seq` over §2 and §4 and nothing
 else — no new loop, no new induction.
@@ -686,7 +686,7 @@ theorem ccSubConstReverseOnly_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccSubConstReverseOnly_refutes_a_wrong_clifford
 
 
-/-! ## §7 ANTI-VACUITY — THE PARAMETRIC THEOREMS AGREE WITH THE MEASURED WALK
+/-! ## §7 Anti-vacuity — the parametric theorems agree with the measured walk
 
 Each `_cost` above is a claim at ABSTRACT parameters.  These instantiate it at concrete ones and
 pin the SAME numbers `#eval Circ.cost? …` reports, so the parametric statements are not merely
@@ -726,7 +726,7 @@ example : Circ.cost? [] [] (elabAt cucG [] 26 []
 example : 2*4 + popcN (2^4 - 5) 4 = 11 := by decide
 
 
-/-! ## §8 ✅THE REFUSAL RECORDED HERE WAS WRONG — ALL FOURTEEN ARE CLOSED
+/-! ## §8 ✅the refusal recorded here was wrong — all fourteen are closed
 
 **WHAT THIS SECTION USED TO SAY, AND WHY IT IS KEPT:** *"FOURTEEN of the twenty cuccaro rows are
 blocked, and ALL FOURTEEN are blocked by ONE hole"* — a missing `unrollHead` cost rule, said to be

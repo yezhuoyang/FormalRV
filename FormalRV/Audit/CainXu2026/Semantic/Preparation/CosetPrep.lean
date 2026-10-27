@@ -36,7 +36,7 @@ open FormalRV.QParamSpec.BasisCosetPrep
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE THREE LOWERINGS, AT `cxGadgets` -/
+/-! ## §1 The three lowerings, at `cxGadgets` -/
 
 set_option maxHeartbeats 1000000 in
 /-- the Hadamard layer, reached through a CALL.  `Ex1.hBandCom` is the CONTIGUOUS band, and

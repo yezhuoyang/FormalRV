@@ -60,7 +60,7 @@ theorem cost_cell_transport {genv : GadgetEnv} {aenv : ArrEnv} (f fc : Nat) (cel
   rw [costN?_env_congr _ (isGround_of_groundAfter genv aenv fc cell hga e1) 0 e2 e1 aenv]
   exact h
 
-/-! ## §2 THE TWO LOOP RULES, RE-STATED AT THE CELL'S OWN ENVIRONMENT -/
+/-! ## §2 The two loop rules, re-stated at the cell's own environment -/
 
 /-- **A `for` LOOP WITH A CALL CELL, PRICED FROM THE CALLEE'S LEMMA.**
 
@@ -127,7 +127,7 @@ theorem transport_needs_groundness :
 theorem groundAfter_refuses_the_counterexample (genv : GadgetEnv) :
     groundAfter genv 0 (Circ.Rz (GExpr.lit 0) (GExpr.var "θ")) = false := rfl
 
-/-! ## §4 THE AXIOM GATE -/
+/-! ## §4 The axiom gate -/
 
 #print axioms cost_cell_transport
 #print axioms cost_call_forRange_sum_env

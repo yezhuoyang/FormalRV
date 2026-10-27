@@ -26,7 +26,7 @@ namespace FormalRV.QParamQEC.File
 open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC QecDecl
 open FormalRV.PPM.Prog FormalRV.QParamQEC.Parser
 
-/-! ## §0. THE ONE SPLITTER — DEPTH-COUNTING, AND EVERY SPLIT IN THIS FILE USES IT.
+/-! ## §0. The one splitter — depth-counting, and every split in this file uses it.
 
 **A SEPARATOR INSIDE BRACKETS IS NOT A SEPARATOR — AND THAT IS TRUE OF THE SPACE, NOT JUST THE
 COMMA.**  This file used to define a depth-counting splitter for `,` (because `witness n=2,
@@ -61,7 +61,7 @@ dropped.  This is what every `splitOn " "` in this file used to be. -/
 def wsTop (s : String) : List String :=
   (splitTop ' ' s.trim).filter (fun x => !x.trim.isEmpty)
 
-/-! ## §0c. THE STABILIZER GROUP AND LOGICAL BASIS, WRITTEN DOWN.
+/-! ## §0c. The stabilizer group and logical basis, written down.
 
 **Owner, 2026-08-25:** *"design a syntax that allows the user to specify the Stabilizer group and
 Logical basis of the code.  The syntax should be very basic Stabilizer with index, e.g. `X[1]Z[2]`."*
@@ -445,7 +445,7 @@ def stabOK (ty : String) (n k : Nat) (d : StabDecl) : Option String :=
     | some px => some s!"`{ty}`: logX[{px.1}] and the logZ basis do not pair — X̄ⱼ must ANTICOMMUTE with Z̄ⱼ and COMMUTE with every other Z̄ᵢ"
     | none => none
 
-/-! ## §0b. TYPED REGISTERS — `codes:` LISTS TYPES, AND EVERY UNIT DECLARES ITS OWN BLOCKS.
+/-! ## §0b. Typed registers — `codes:` lists types, and every unit declares its own blocks.
 
 **Owner, 2026-08-24:** *"Gadget shouldn't be able to call the global logical qubit block. In Code,
 only specify code types, but not naming anything … in each gadget declaration, add a parameter,

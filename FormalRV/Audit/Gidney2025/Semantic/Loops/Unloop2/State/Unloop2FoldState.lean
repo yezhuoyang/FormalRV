@@ -49,7 +49,7 @@ theorem u2F_is_shift (dlogBase cl modulus u : Nat) :
   rw [FormalRV.Audit.Gidney2025.Unloop2StepRow.u2sMap_eq_shift dlogBase (u2M cl u) cl modulus]
   rfl
 
-/-! ## §1 THE BASE-ZERO FOLD IS THE VALUE COLUMN'S FOLD -/
+/-! ## §1 The base-zero fold is the value column's fold -/
 
 /-- **THE STATE COLUMN'S BIT-ACTION IS THE `unloop2StepNat` FOLD.** -/
 theorem u2Base_fold_is_unloop2StepNat_fold (D cl modulus W x0 : Nat)
@@ -73,7 +73,7 @@ theorem u2Base_fold_is_unloop2StepNat_fold (D cl modulus W x0 : Nat)
           (cB2 (u2M cl n) (u2C (u2M cl n) cl modulus) _) = _
       rw [u2sBoth_state_at (u2M cl n) cl modulus _ W (by simp only [u2M_eq]; omega) hthr, hidx]
 
-/-! ## §2 THE WHOLE FOLD IS ONE SHIFT -/
+/-! ## §2 The whole fold is one shift -/
 
 theorem foldMap_u2F_is_shift (dlogBase cl modulus : Nat) :
     ∀ n, foldMap (u2F dlogBase cl modulus) n
@@ -98,7 +98,7 @@ theorem foldMap_u2F_is_shift (dlogBase cl modulus : Nat) :
       funext f
       rw [foldMap_succ, ih, u2F_is_shift]
 
-/-! ## §3 THE JOIN, AND THE INVERSE THAT COLLAPSES IT -/
+/-! ## §3 The join, and the inverse that collapses it -/
 
 /-- the ledger's bit-action at every data wire. -/
 theorem u2Fold_target (dlogBase D cl modulus W x0 j : Nat)

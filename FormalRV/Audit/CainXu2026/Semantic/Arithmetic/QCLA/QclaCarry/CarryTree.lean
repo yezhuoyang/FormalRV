@@ -135,7 +135,7 @@ theorem pLevelGate_involutive (n qb st qx : Nat) (hst : 0 < st)
           pBlock_lt n t (t + 1) (2 * (1 + i) + 1) (by omega) (hcell i hi)
         omega
 
-/-! ## §18 THE COMPOSITE, LOWERED
+/-! ## §18 The composite, lowered
 
 `qclaCarry`'s body is four calls, RIGHT-nested as `seq c₁ (seq c₂ (seq c₃ c₄))`.
 
@@ -469,13 +469,13 @@ so neither the `.smul` phase driver nor the Σ driver applies.  It asks for two 
 channel RELABELS, and that the relabelled assignment matches the `ensures` cells — and §20/§21/§22
 have both. -/
 
-/-! ## §24 THE WELD AND THE WITNESS
+/-! ## §24 The weld and the witness
 
 §23 is about `carryGate`.  THE WELD is what says `carryGate` is the circuit the `.prog` actually
 elaborates to — without it the row would be a true theorem about a Lean definition and not about
 `CainXu2026.prog`. -/
 
-/-! ## §25 THE G AND C LEVELS ARE INVOLUTIONS TOO
+/-! ## §25 The G and C levels are involutions too
 
 §17 needed this of the P levels; `qclaCarryInv` needs it of all three families, because it runs
 `P ; C⁻¹ ; G⁻¹ ; P⁻¹` and every join telescopes only if each cell is self-inverse.
@@ -602,7 +602,7 @@ noncomputable def carryInvGate (n lg qb st qz qx : Nat) : Gate :=
       (Gate.seq (downGate (gInvLevelGate n qb st qz qx) Gate.I (lg + 1))
         (downGate (pInvLevelGate n qb st qx) Gate.I lg)))
 
-/-! ## §27 `qclaCarryInv`, LOWERED
+/-! ## §27 `qclaCarryInv`, lowered
 
 THE TWO INVERSE ROUND LOOPS RUN THE OPPOSITE WAY FROM THEIR FORWARD TWINS, AND ONLY ONE OF THEM
 CARRIES AN `if`: `qclaCRoundsInv` is `for 0 ≤ s < lg` (ASCENDING, no guard), while
@@ -716,7 +716,7 @@ theorem qclaCarryInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
     (qclaGRoundsInv_lower dim n lg qb st qz qx F env venv) ?_
   exact qclaPRoundsInv_lower dim n lg qb st qx F env venv
 
-/-! ## §28 THE INVERSE ROW
+/-! ## §28 The inverse row
 
 `qclaCarryInv`'s `assumes` IS `qclaCarry`'s `ensures` and vice versa, so this is §23 with the
 two writers swapped and `carryInvGate_enc` in place of `carryGate_enc`. -/

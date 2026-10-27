@@ -273,7 +273,7 @@ def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Na
   --   fabricated circuit on the ground rail.
   | .ppmRot _ _ _ _ _ _ _ _ => []
 
-/-! ## §4. STAGE TWO — THE ALLOCATOR.
+/-! ## §4. Stage two — the allocator.
 
 Ancilla wires and classical slots are allocated in program order, exactly as `lowerFlat` /
 `lowerFlatN` already thread them.  The one addition is `cmap`: the SOURCE program names its classical
@@ -404,7 +404,7 @@ def refusals : List Event → Nat
       (body.countP (fun e => match e with | .rot r => decide (4 ≤ r.angle.exp) | _ => false))
         + refusals body + refusals es
 
-/-! ## §4b. THE POOLED ALLOCATOR — AND THE MEASUREMENT THAT FORCED IT.
+/-! ## §4b. The pooled allocator — and the measurement that forced it.
 
 `alloc` above is MONOTONE: every rotation gets a fresh ancilla wire and no wire is ever reused.  That
 is what `lowerFlat` / `lowerFlatN` have always done, and for a rotation-list semantics it is the right
@@ -493,7 +493,7 @@ def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
           let (rest, st'', cur'') := allocPool flag poolBase poolSize cur' st' es
           (gated ++ rest, st'', cur'')
 
-/-! ## §5. THE ENTRY POINT. -/
+/-! ## §5. The entry point. -/
 
 /-- **COMPILE AND ELABORATE.**  `dataW` is the source program's wire bound: the flag sits at
 `dataW`, ancillas start at `dataW + 1`, so nothing collides with the program's own wires. -/

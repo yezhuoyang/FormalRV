@@ -38,7 +38,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1 WHAT `specCostOK` ALONE DOES NOT SEE
+/-! ## §1 What `specCostOK` alone does not see
 
 These do NOT say the artifact's lines are decorative — §2 shows they are not.  They say that
 `specCostOK` BY ITSELF is blind to these keys, which is precisely why `specSat` must conjoin the
@@ -86,7 +86,7 @@ theorem specCostOK_alone_is_blind_to_qubits (b : SpecBlock) (de : DefEnv) (fuel 
       ↔ specCostOK b de fuel c cost :=
   specCostOK_alone_is_blind_to ResKey.qubits (fun _ _ => trivial) b de fuel c cost v
 
-/-! ## §2 THE GUARD — THE WHOLE OBLIGATION DOES READ THEM
+/-! ## §2 The guard — the whole obligation does read them
 
 IF EITHER THEOREM BELOW STOPS COMPILING, A RESOURCE CHECKER HAS BEEN DROPPED FROM `specSat` AND
 THE 321 LINES ARE DECORATIVE AGAIN.  That is why they are kept: the build reports the regression,
@@ -124,7 +124,7 @@ theorem unbacked_key_cannot_be_written
     ResKey.qubits v rfl dim env hpre
 
 
-/-! ## §3 `ops` HAS A DETERMINATE MEANING, MEASURED — AND CLOSING IT COSTS 64 SITES
+/-! ## §3 `ops` has a determinate meaning, measured — and closing it costs 64 sites
 
 THE SEMANTICS IS NOT A CHOICE, IT IS A MEASUREMENT.  Over every `resource` block in the corpus
 whose six values are integer literals (38 of 250):

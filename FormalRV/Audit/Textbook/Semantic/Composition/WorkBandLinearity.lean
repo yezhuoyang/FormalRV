@@ -55,7 +55,7 @@ open FormalRV.QParam.Ex1
 open FormalRV.Shor.Program.GateLang
 open Matrix
 
-/-! # §1  `ZeroAt` IS A LINEAR CONDITION
+/-! # §1  `ZeroAt` is a linear condition
 
 Four one-liners.  They are the entire reason the Σ obstruction evaporates. -/
 
@@ -162,7 +162,7 @@ theorem outerRelabel_gateCom {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g 
       obtain ⟨h1, h2⟩ := h
       exact outerRelabel_useq _ _ _ _ (ih1 h1) (ih2 h2) f f'
 
-/-! ## §3b **THE SUPERPOSITION GOES THROUGH THE RELABEL — (G2-3), AND IT IS FREE**
+/-! ## §3b The superposition goes through the relabel — (G2-3), and it is free
 
 `ProgramRow` §13c records (G2-3) as *"`pureOf`-strength does not reach the `nparH`
 superposition … a new lemma is needed"*, and estimates it needs a projector strictly stronger than
@@ -202,7 +202,7 @@ theorem outerRelabel_carries_a_superposition_useq {dim : Nat} {ι : Type*}
   outerRelabel_carries_a_superposition (Com.useq C1 C2) _ (outerRelabel_useq C1 C2 g1 g2 h1 h2)
     s α F
 
-/-! # §4  **THE COLLAPSE** -/
+/-! # §4  The collapse -/
 
 /-- the general form: a prefix `C1` that MAKES the superposition, a body `C2` that is required only
     to be `ZeroAt q` on each basis PAIR of the support. -/
@@ -243,7 +243,7 @@ theorem zeroAt_of_prefix_super_gate {dim q : Nat} {ι : Type*} (hq : q < dim)
   zeroAt_of_prefix_super_perm hq C1 (gateCom dim G) ρ0 s α F (Gate.applyNat G) hpre
     (outerRelabel_gateCom G hwt) hg
 
-/-! # §5  THE THREE-STAGE FORM — `prefix ⨾ body ⨾ tail`
+/-! # §5  The three-stage form — `prefix ⨾ body ⨾ tail`
 
 `shProgTerm` is `nparH ⨾ (loop ⨾ (qftInv ⨾ measurePhase))`, RIGHT-associated.  The tail
 (`qftInv ⨾ measurePhase`) never touches the work band, so it only has to PRESERVE `ZeroAt` — which
@@ -307,7 +307,7 @@ theorem antivacuity (α : Fin 2 → ℂ) :
   zeroAt_of_prefix_super_gate (by omega) Com.cskip _ Finset.univ α avF (Gate.X 1)
     (show (1 : Nat) < 2 by omega) rfl (fun i _ => av_gate_clears i)
 
-/-! # §6b  **THE CONTROL — `hg` IS LOAD-BEARING, AND THE RULE IS NOT VACUOUSLY TRUE**
+/-! # §6b  The control — `hg` is load-bearing, and the rule is not vacuously true
 
 A rule that concluded `ZeroAt` from the other hypotheses ALONE would be worthless.  Below: a setting
 where EVERY hypothesis of `zeroAt_of_prefix_super_perm` holds EXCEPT `hg`, and the conclusion is
@@ -362,7 +362,7 @@ theorem hg_is_load_bearing (dim : Nat) (hq : 1 < dim) :
   · show ¬ ZeroAt dim 1 (f_to_vec dim (ctlF 0) * (f_to_vec dim (ctlF 0))ᴴ)
     exact not_zeroAt_outer_of_true dim 1 hq _ (ctlF_wire1 0)
 
-/-! # §7  THE RESIDUAL GOAL, NAMED
+/-! # §7  The residual goal, named
 
 What §4 leaves for the `shor` row is these two, and NOTHING else about superpositions:
 
@@ -405,7 +405,7 @@ theorem shorWorkClean_at_wire_of_R1_R2
   zeroAt_useq3_of_prefix_super_perm hq C1 C2 C3 ρ0 (Finset.range (2 ^ m)) α F g hR1 hrel hR2 htail
 
 
-/-! # §9  **(R1) DISCHARGED** — the `nparH` PREFIX REALLY DOES PRODUCE THE Σ
+/-! # §9  (R1) discharged — the `nparH` prefix really does produce the Σ
 
 `Ex1_ParallelH.lean` already proves `bandMat dim base n * zeroKet dim = uniformBand dim base n`
 (`bandMat_on_zeros`), i.e. `H^{⊗n}|0…0⟩ = 2^{-n/2} Σ_x |x⟩`.  **THAT IS NOT `shor`'s INPUT.**
@@ -539,7 +539,7 @@ theorem hBandCom_super (dim base n : Nat) (bg : Nat → Bool)
   rw [c_eval_hBandCom dim base n, conj_pure, bandMat_on_bg dim base bg n hfit hbg,
       Finset.smul_sum]
 
-/-! ## §9b  **THE `shor` BAND-2 GOAL, WITH (R1) DISCHARGED** -/
+/-! ## §9b  The `shor` band-2 goal, with (R1) discharged -/
 
 theorem zeroAt_after_hBand_of_perBasis (dim m q : Nat) (bg : Nat → Bool)
     (hfit : m ≤ dim) (hq : q < dim) (hbg : ∀ j, j < m → bg j = false)
@@ -605,7 +605,7 @@ theorem bandOver_shor_input_work (m bits R x j : Nat) (h : m + bits ≤ j) :
   simp only [bandAssign]; rw [if_neg (by omega)]
 
 
-/-! # §10  THE LAST LINK — `nparH(m, 0)` AS A **CALL** LOWERS TO `hBandCom dim 0 m`
+/-! # §10  The last link — `nparH(m, 0)` as a call lowers to `hBandCom dim 0 m`
 
 `Ex1.hLayer_lowers` is stated for the gadget BODY read through an environment (`(GExpr.var bv).eval
 env aenv = base`).  A CALL does not arrive that way: `Elab.elab_call_idM` substitutes the arguments

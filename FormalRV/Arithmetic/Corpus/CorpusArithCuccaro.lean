@@ -42,7 +42,7 @@ open FormalRV.QParamSpec.CorpusShor
 open FormalRV.Arithmetic
 open FormalRV.Framework.BaseCom Matrix
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env ccGadgets from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
 qparmspec_defs ccDefs from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
@@ -760,7 +760,7 @@ theorem ccCtrlCompareConst_lower (dim bits B C ctl flag F : Nat)
           (ccMajChainInv_lower_G dim bits B F env venv)
           (ccPrepMasked_lower_G dim bits B (2^bits - C) ctl F env venv))))
 
-/-! ## §M7 `ccCtrlModAddConst` — THE FIRST **CONDITIONAL BODY** IN THE PORT
+/-! ## §M7 `ccCtrlModAddConst` — the first conditional body in the port
 
 **THE GUARD IS PART OF THE CIRCUIT.**  The block is `if not cst = 0:` over five statements, so
 at `cst = 0` the gadget is `Circ.skip` — `Gate.I` — and at `cst ≠ 0` it is the five-statement

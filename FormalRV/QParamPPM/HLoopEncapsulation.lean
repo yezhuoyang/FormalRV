@@ -43,7 +43,7 @@ open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamSpecPPM.Junk
 open Matrix
 
-/-! ## §1 THE WIRES OF A TRIP -/
+/-! ## §1 The wires of a trip -/
 
 /-- Trip `i`'s nine record slots: `R i 0 … R i 8`, three per rotation `(rr, r0, r1)`. -/
 def hCellRec (R : Nat → Nat → Nat) (i : Nat) : List Nat :=
@@ -80,7 +80,7 @@ noncomputable def hCellJ (dim : Nat) (A R : Nat → Nat → Nat) (i : Nat) :
   hCellJunk dim (A i 0) (R i 0) (R i 1) (R i 2) (A i 1) (R i 3) (R i 4) (R i 5)
     (A i 2) (R i 6) (R i 7) (R i 8)
 
-/-! ## §2 WIRE ARITHMETIC, ONCE -/
+/-! ## §2 Wire arithmetic, once -/
 
 /-- From one trip's `Nodup`: the data wire and the ladder ancilla miss every private wire, and
 miss each other. -/
@@ -147,7 +147,7 @@ theorem data_misses_clean (H : LoopWires dim n Q M A R) {k j : Nat} (hk : k < n)
 
 end LoopWires
 
-/-! ## §3 THE THREE FOLD OBLIGATIONS -/
+/-! ## §3 The three fold obligations -/
 
 /-- **(leaf)** Trip `k` encapsulates `H (Q k)` — `hCell_encapsulates` at trip `k`'s wires. -/
 theorem hCellF_encapsulates {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat → Nat → Nat}
@@ -199,7 +199,7 @@ theorem hCellF_preserves {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat �
     exact ⟨hwd, hwp _ (by simp [hCellPriv]), hwp _ (by simp [hCellPriv]),
       hwp _ (by simp [hCellPriv]), hwp _ (by simp [hCellPriv])⟩
 
-/-! ## §4 THE LOOP -/
+/-! ## §4 The loop -/
 
 /-- **`n` COMPILED `H` CELLS LOWER `n` HADAMARDS, UP TO THE FOLDED JUNK, ON INPUTS CLEAN
 ON `M` AND EVERY RECORD.**

@@ -23,7 +23,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
 qparmspec_def cxInitGReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "qclaInitG"
-/-! ## §8 `qclaInitG` — THE FIRST ROW WHOSE `ensures` NESTS ONE `define` INSIDE ANOTHER
+/-! ## §8 `qclaInitG` — the first row whose `ensures` nests one `define` inside another
 
     gadget qclaInitG[…](n, qa, qb, st, qz):
       for 0 ≤ k < n:

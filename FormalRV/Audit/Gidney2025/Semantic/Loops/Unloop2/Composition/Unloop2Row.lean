@@ -46,7 +46,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 open FormalRV.Audit.Gidney2025.Unloop2StepRow
   (u2C u2sCom1 u2sCom2 u2sMap1 u2sMap2 MxLC_gUnloop2Step Frames_u2sMap1 Frames_u2sMap2)
 
-/-! ## §1 THE STEP, LOWERED
+/-! ## §1 The step, lowered
 
 `gLoop2Step` had this (`ConstAdders.gLoop2Step_lower`); `gUnloop2Step` did NOT, so the inverse
 lane could not reach the artifact at all.  Same two callees, in the other order, with the other
@@ -101,7 +101,7 @@ theorem gUnloop2Step_lower (dim m cl modulus dlogBase cb F : Nat)
                  GExpr.lit (cb + (m + 1))] MapExpr.idM)))).toBaseCom [] dim venv 0 = _
   exact toBaseCom_seq [] venv 0 _ _ _ _ h1 h2
 
-/-! ## §2 THE LOOP'S LAYOUT
+/-! ## §2 The loop's layout
 
 Trip `u` runs at `n = cl+u`, i.e. at `m = cl+u-2`, owning `2m+3 = 2*(cl+u)-1` slots.
 
@@ -142,7 +142,7 @@ theorem u2_full_band_is_the_prog_record_width (D cl : Nat) (hcl : 2 ≤ cl) (hcl
   congr 1
   omega
 
-/-! ## §3 THE LOOP'S MIXTURE LEDGER -/
+/-! ## §3 The loop's mixture ledger -/
 
 noncomputable def u2F (dlogBase cl modulus : Nat) : Nat → BasisFn → BasisFn :=
   fun u f => u2sMap2 dlogBase (u2M cl u) cl modulus (u2sMap1 dlogBase (u2M cl u) cl modulus f)
@@ -208,7 +208,7 @@ theorem MxLC_gUnloop2_full (dim D cl modulus dlogBase cb : Nat)
   have h := MxLC_gUnloop2 dim D cl modulus dlogBase cb hcl hclD hsep hdim (D - cl) (le_refl _)
   rwa [u2_full_band_is_the_prog_record_width D cl hcl hclD] at h
 
-/-! ## §4 THE LOOP, LOWERED -/
+/-! ## §4 The loop, lowered -/
 
 /-- **ONE TRIP OF `gUnloop2` LOWERS TO THE STEP'S OWN `Com`.** -/
 theorem u2Trip_lower (dim m cl modulus dlogBase cb F : Nat)

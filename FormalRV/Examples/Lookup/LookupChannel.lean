@@ -108,7 +108,7 @@ theorem lkProgC_tail_is_the_segEnvP_target (aenv : ArrEnv) (extra : VarEnv) (d W
           (segB d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1)) :=
   lkCohBody_elab_gen aenv extra d W
 
-/-! ## §3 THE TAIL'S LOWERING, AT THE PROGRAM'S OWN `VarEnv`
+/-! ## §3 The tail's lowering, at the program's own `VarEnv`
 
 `SegCohAssemble.packed_lowering` is stated at `segEnvP`.  `segB_lowering_gen`, which it is built
 from, is generic in `env : VarEnv` — so the very same lowering is available at `lkProgEnvP`, with
@@ -127,14 +127,14 @@ theorem lkProgTail_lowering (extra : VarEnv) (d W : Nat) (tv : ℕ → ℕ) :
       (lkProgEnvP extra d W) (aenvOf tv)
   exact ⟨C, hC, hCe⟩
 
-/-! ## §4 THE `X(ctlW)` HEAD, LOWERED -/
+/-! ## §4 The `X(ctlW)` head, lowered -/
 
 theorem X_head_toBaseCom (aenv : ArrEnv) (env : VarEnv) (dim n : Nat) :
     (Circ.X (.lit n)).toBaseCom aenv dim env 0 = some (Com.embedU (BaseUCom.X n)) := by
   show some (Com.embedU (BaseUCom.X (0 + n))) = _
   rw [Nat.zero_add]
 
-/-! ## §5 `lkupC_split_generic` — THE DELIVERABLE -/
+/-! ## §5 `lkupC_split_generic` — the deliverable -/
 
 /-- **`LookupGeneric.lkupC_split` AT A SYMBOLIC DEPTH.**
 
@@ -161,7 +161,7 @@ theorem lkupC_split_generic (extra : VarEnv) (d W : Nat) (tv : ℕ → ℕ) :
     (lkProgEnvP extra d W) 0 _ _ _ C
     (X_head_toBaseCom (aenvOf tv) (lkProgEnvP extra d W) (2*d + W + 2^d) (2*d + W)) hC
 
-/-! ## §5b THE SPLIT AT AN **ARBITRARY** LAYOUT
+/-! ## §5b The split at an arbitrary layout
 
 Nothing in §2–§5 needed the packed layout: the peel is `rfl` at any `addrBase/ancBase/posBase/
 posStride/ctlW`, and `segB_lowering_gen` has no layout hypothesis either.  So the channel identity
@@ -212,7 +212,7 @@ theorem lkupC_split_at_a_general_layout (extra : VarEnv)
     (lkProgEnv extra d W addrB ancB posB posS ct) 0 _ _ _ C
     (X_head_toBaseCom (aenvOf tv) (lkProgEnv extra d W addrB ancB posB posS ct) dim ct) hC
 
-/-! ## §6 THE ROW, AGAINST `lookup`'s OWN LOWERING -/
+/-! ## §6 The row, against `lookup`'s own lowering -/
 
 /-- **THE `lookup` ROW OF `Lookup.prog`, AT A SYMBOLIC DEPTH AND AN ARBITRARY Nat
 TABLE, ABOUT THE CHANNEL THE PROGRAM ITSELF LOWERS TO.**
@@ -241,7 +241,7 @@ theorem lookup_row_generic_against_its_own_lowering (extra : VarEnv) (d W : Nat)
     (lkSeg_row_generic_of_residual d W W 0 tf C
       (lkSegResidualG_holds_packed d W tf tv htf hW C hCe))
 
-/-! ## §7 THE CONTROLS -/
+/-! ## §7 The controls -/
 
 /-- **THE GENERIC SPLIT REPRODUCES THE SHIPPED `d = 1` PIN, ON THE NOSE.**
     `6*1 + 10 = 16` is `LookupD1`'s own fuel; `2*1 + 2 + 2^1 = 6` is its own `dim`;
@@ -294,7 +294,7 @@ theorem lkupC_split_generic_witness_at_d1 (C : BaseCom (2*1 + 2 + 2^1))
   injection h1 with _ h3
   exact h3.symm
 
-/-! ## §8 THE AXIOM AUDIT -/
+/-! ## §8 The axiom audit -/
 
 #print axioms lkProgEnvP_is_not_segEnvP
 #print axioms lkProgEnvP_is_lkProgEnv

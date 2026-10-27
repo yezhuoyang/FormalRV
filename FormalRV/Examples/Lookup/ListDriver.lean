@@ -33,7 +33,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.Basis
 open Matrix
 
-/-! ## §0 THE CORRECTED ARM, COPIED (agentARM) — `forgetRest` and `satisfiesKetStab` -/
+/-! ## §0 The corrected arm, copied (agentARM) — `forgetRest` and `satisfiesKetStab` -/
 
 -- `c_eval_resetAt`, `resetAt_blind_to_X`, `resetAt_of_support` and `forgetRest_of_support` live in
 -- `QParamSpec/QParamMeaning.lean` §1c′; `proj0_σx_eq` and `proj_eq_pad` in `Core/UComUnitary.lean`;
@@ -213,7 +213,7 @@ theorem list_driver_still_refutes_a_named_wire_error :
   rw [hbad, hgood]
   exact pure_flip_ne 3 0 (by omega)
 
-/-! ## §4 ✅ NO LOCAL COLUMN — `specTriple`'s OWN `| none =>` ARM IS THE CORRECTED ONE
+/-! ## §4 ✅ no local column — `specTriple`'s own `| none =>` arm is the corrected one
 
 This section used to carry a `specTripleMarginal` copy of the obligation plus a bridge from the old
 `specTriple`.  Both are gone: `QParamMeaning.specTriple`'s `| none =>` line IS `satisfiesKetStab`
@@ -226,7 +226,7 @@ old `specTriple` to bridge FROM.) -/
 
 end FormalRV.Examples.Lookup.ListDriver
 
-/-! ## §5 THE LANE — `unaryQROMSegCoh` AT `d = 2`, WHERE THE RECORD BAND IS THREE WIRES
+/-! ## §5 The lane — `unaryQROMSegCoh` at `d = 2`, where the record band is three wires
 
 **BOTH SIDES ARE MEASURED OFF THE PARSE AT THE SAME POINT, AND THEY AGREE.**  §5b computes the
 wires the `ensures` does NOT name; §5c computes the record slots the ELABORATED CIRCUIT writes.
@@ -308,7 +308,7 @@ theorem lkSeg_restWires_at_d2 (jy ju : Nat) (g : ℕ → ℂ) :
     restWires 10 (Ket.wires lkDefs 64 (ctxAt jy ju g) lkSegKet) = [7, 8, 9] := by
   rw [lkSeg_wires_at_d2]; decide
 
-/-! ### §5c THE CIRCUIT SIDE, AT THE SAME POINT — the SELF-RECURSIVE gadget ELABORATES,
+/-! ### §5c The circuit side, at the same point — the self-recursive gadget elaborates,
     and the record slots it writes are the SAME three wires.
 
 **THE `.call` IS NOT THE BLOCKER.**  `Circ.toBaseCom` refuses an un-inlined `.call`, but at a
@@ -349,7 +349,7 @@ def cifLits : Circ → List Nat
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => cifLits b
   | _                                                            => []
 
-/-! ### §5c′ A FINDING — **`comReady = true` IS NOT A WITNESS THAT ELABORATION FINISHED.**
+/-! ### §5c′ A finding — `comReady = true` is not a witness that elaboration finished.
 
 `Circ.comReady` (`GateLangLower.lean:49`) is only "no `.call`, no `.prim`".  `Circ.instantiate`'s
 `| 0, _, c => c` arm returns a fuel-starved subterm RAW, and a raw `measure`/`H`/`X` passes
@@ -409,7 +409,7 @@ theorem lkSeg_recLits_grows :
       ∧ (recLits (elabAt lkGadgets aenvT 25 env3 lkSegBody)).length = 7 :=
   ⟨by decide, by decide, by decide⟩
 
-/-! ### §5d THE ROW, REDUCED TO ONE CIRCUIT FACT
+/-! ### §5d The row, reduced to one circuit fact
 
 Everything SPEC-side is discharged: the parse, the three-deep `∀` prefix, the `none` dispatch, the
 rest-wire set and the marginal obligation.  What is left is a statement purely about the CIRCUIT,
@@ -470,7 +470,7 @@ theorem lkSeg_branch_core_always_exists (M : DensityMat 10) :
 
 end FormalRV.Examples.Lookup.ListDriverLane
 
-/-! ## §6 THE SAME GAP ON A SHIPPED LANE — **MOVED TO THE LANE IT IS ABOUT**
+/-! ## §6 The same gap on a shipped lane — moved to the lane it is about
 
 §5c′ found that `comReady = true` is not a witness that elaboration finished.  The same gap is on
 `Grover.prog`'s shipped readiness pin (three fuel short), and that finding is about Grover, not

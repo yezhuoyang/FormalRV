@@ -257,7 +257,7 @@ theorem ecall (h : f = g + 1) (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) :
 
 end Peel
 
-/-! ## THE INDUCTION ON THE RECURSION -/
+/-! ## The induction on the recursion -/
 
 theorem segCall_OKb (aenv : ArrEnv) :
     ∀ (d e : Nat) (env : VarEnv) (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr),
@@ -485,7 +485,7 @@ private theorem inVec_indicator (k : Nat) (hk : k < 2) :
 -- pure-state `demoCom_on_branch`.  What it existed to say is now said directly, and negatively, by
 -- `demoCom_is_not_the_coherent_load` below.
 
-/-! ### THE CHANNEL AT THE DEMO POINT — RECOMPUTED TWICE, AND THE ANSWER CHANGED TWICE
+/-! ### The channel at the demo point — recomputed twice, and the answer changed twice
 
 **(2026-08-18) `demoCom_on_branch` USED TO READ
 `c_eval demoCom (pureOf 4 (demoIn k)) = pureOf 4 (demoLoad k)`, AND THAT IS FALSE.**  It is
@@ -764,7 +764,7 @@ theorem lookup_N_holds : lookup_N := lookup_N_iff_moves.mpr lookup_N_moves_holds
 
 
 
-/-! ## §A1. WHAT THE IDEAL LOAD DOES TO THE THREE BANDS -/
+/-! ## §A1. What the ideal load does to the three bands -/
 
 /-- The strided target band lies at or above `posBase`, so a wire BELOW `posBase` carries no word
 bit. -/
@@ -805,7 +805,7 @@ theorem loadAt_on_addr (tbl : List Nat) (d W ab nb pb ps ctrl k i : Nat)
   rw [if_pos (by omega)]
   simp
 
-/-! ## §A2. SUPPORT OF A SUPERPOSITION WITH A CONSTANT BIT -/
+/-! ## §A2. Support of a superposition with a constant bit -/
 
 theorem supported_of_labels (dim q : Nat) (hq : q < dim) (b : Bool) (S : Finset Nat) (α : Nat → ℂ)
     (F : Nat → (Nat → Bool)) (hF : ∀ k ∈ S, F k q = b) :
@@ -832,7 +832,7 @@ theorem annihilated_of_labels (dim q : Nat) (hq : q < dim) (b : Bool) (S : Finse
   rw [conj_outer_product (proj q dim b), hψ]
   simp
 
-/-! ## §A3. THE STATE IS NOT THE ZERO MATRIX -/
+/-! ## §A3. The state is not the zero matrix -/
 
 /-- **THE AMPLITUDE IS READ OFF THE LABEL.**  At distinct labels the superposition's entry at
 `F k₀`'s index is exactly `α k₀`.  Factored out of `pureVec_sum_ne_zero` on 2026-08-20 because the
@@ -1081,7 +1081,7 @@ theorem lookup_A_holds_of_S (d : Nat) (tbl : List Nat)
   · intro C hC α f hclean
     exact lookupA_pointwise tbl dim d W ab nb pb ps c hW' C (hS dim _ hw C hC) α f hclean
 
-/-! ### TWO THEOREMS STOOD HERE.  ONE IS WITHDRAWN; THE OTHER SURVIVES BY A NEW ROUTE.
+/-! ### Two theorems stood here.  one is withdrawn; the other survives by a new route.
 
 **(a) `lookup_A_at_demo : lookupA 1 demoTbl 4 demoEnv` stood here until 2026-08-18.**  It was
 `lookupA_pointwise` applied to `FormalRV/QParamSpec/Lookup.lean`'s `lookup_S_holds_at_demo`, and that
@@ -1156,7 +1156,7 @@ theorem lookupS_holds_is_refuted_at_demoTbl :
   fun hS => lookupS_fails_at_the_shipped_lowering
     (hS 5 demoEnv lookupW_is_inhabited.2 demoCom demoCom_is_the_lowering)
 
-/-! ## §A5. THE SLOT-PIN — FOUR OF SEVEN FIELDS SUPPLIED
+/-! ## §A5. The slot-pin — four of seven fields supplied
 
 The pattern of `FormalRV.Examples.MeasAdder.Spec.measAdderSpec_sixSlotsFilled`.  The bundle has SEVEN
 proof fields, not the "eight" `LookupObligations`' docstring claims; after this file THREE are
@@ -1203,7 +1203,7 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
       ∧ (lookupSpec_fourSlotsFilled d tbl hS hR hRdepth).fuel [] = 6 * d + 10 :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ## §A6. VERIFIER GATE -/
+/-! ## §A6. Verifier gate -/
 
 #print axioms segCall_OKb
 #print axioms lookupElab_OKb

@@ -28,14 +28,6 @@ open FormalRV.Compile.Passes.Layout (Fact FactsHold factsFV distinct siteEq sdis
   writtenBy pwrittenBy callSubst famApart opsFree)
 open FormalRV.Compile.Passes.Resolve
 
-/-! ## §1. Definitions -/
-
-/-! ## §2. Bindings -/
-
-/-! ## §3. Calls -/
-
-/-! ## §4. The resolution state -/
-
 /-! ## §5. VQECᴿ -/
 
 /-- The operands of a request, resolved (`Layout.portTarget` without blocks): a data operand

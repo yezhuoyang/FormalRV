@@ -21,7 +21,7 @@ open FormalRV.QEC.Kernel FormalRV.QParamQEC
 
 qec_def cnotBody from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 
-/-! ## §1. THE FILE'S OWN `resource` LINE IS READ, NOT TYPED.
+/-! ## §1. The file's own `resource` line is read, not typed.
 
 **THIS SECTION USED TO TRANSCRIBE.**  It read
 
@@ -80,7 +80,7 @@ first. -/
 #guard specQECCostOK cnotBody [("decodes", 4)]  == false
 #guard specQECCostOK cnotBody [("magic", 1)]    == false
 
-/-! ## §4. `allocs` IS REFUSAL-SATISFIABLE ON EVERY `.qec` FILE — pinned as a WARNING.
+/-! ## §4. `allocs` is refusal-satisfiable on every `.qec` file — pinned as a warning.
 
 `09` writes TWO `alloc anc[lo,hi)` lines and the count is ZERO.  The flat parser records those lines
 in `allocd`/`ancTotal` to check the `anc:` header and emits NO `QECStmt` for them, so
@@ -92,7 +92,7 @@ and no file may quote `allocs` as evidence. -/
 
 #guard (costOf cnotBody).allocs == 0
 
-/-! ## §5. THE VACUITY, NAMED.
+/-! ## §5. The vacuity, named.
 
 A file writing NO `resource` line satisfies the obligation.  That is not a defect in the checker —
 it is why `resourceKeysPresent` must be quoted beside it.  Examples 01–08 carry no `resource`

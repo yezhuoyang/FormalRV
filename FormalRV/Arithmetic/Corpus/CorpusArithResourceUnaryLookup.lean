@@ -99,7 +99,7 @@ theorem ulUnc_resource_is_not_empty : ulUncR.resource ≠ [] := by
 theorem ulCU_resource_is_not_empty : ulCUR.resource ≠ [] := by
   rw [ulCU_resource_is_the_parse]; simp
 
-/-! ## §2 THE PRICED PARSES
+/-! ## §2 The priced parses
 
 The whole ladder is Toffoli-only: `clifford = 0` at every row, which is a CLAIM the columns below
 carry and not a default — §4's refutations reject a nonzero `clifford` too. -/
@@ -176,7 +176,7 @@ theorem ulCU_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv : 
   exact cost_seq (ulCasc_cost F nv (GExpr.lit nv) env aenv rfl)
     (ulUnc_cost F nv (GExpr.lit nv) env aenv rfl)
 
-/-! ## §3 THE FOUR COLUMNS -/
+/-! ## §3 The four columns -/
 
 theorem ulStep_specCostOK (F : Nat) (c : Ctx) :
     specCostOK ulStepR ulD F c { t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } := by
@@ -254,7 +254,7 @@ theorem ulCU_specCostOK (F : Nat) (c : Ctx) (nv : Nat)
   · trivial
   · trivial
 
-/-! ## §4 THE NEGATIVE CONTROLS — at an ARBITRARY `Cost`
+/-! ## §4 The negative controls — at an arbitrary `Cost`
 
 Everything above shows the blocks are SATISFIED.  Only these show they can REJECT.
 Two per row: one on `toffoli` (which MOVES with `n`) and one on `clifford` (which is `0` and is a
@@ -305,7 +305,7 @@ theorem ulCU_refutes_the_single_ladder (F : Nat) (c : Ctx)
     ¬ specCostOK ulCUR ulD F c { toff := 5 } :=
   ulCU_refutes_a_wrong_toffoli F c 5 hn { toff := 5 } (by decide)
 
-/-! ## §5 THE AXIOM GATE -/
+/-! ## §5 The axiom gate -/
 
 #print axioms ulG_is_the_file
 #print axioms ulStep_cost

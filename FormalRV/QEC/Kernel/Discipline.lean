@@ -103,7 +103,7 @@ def scanE (d : IdxExpr) : QECProg → ExState → Option ExState
 /-- **THE TOP-LEVEL CHECK.**  Start and end quiet: no seam left open, no decode left owed. -/
 def extractionOK (d : IdxExpr) (p : QECProg) : Bool := scanE d p quiet = some quiet
 
-/-! ## §2. THE COMPILER CANNOT EMIT AN UNDECODED SEAM. -/
+/-! ## §2. The compiler cannot emit an undecoded seam. -/
 
 /-- One surgery block runs the full cycle and returns quiet. -/
 theorem surgeryBlock_scan (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) :
@@ -149,7 +149,7 @@ theorem compileK_extractionOK (L : Layout) (d : IdxExpr) (q : QecProgS) :
     extractionOK d (compileK L d q) = true := by
   simp [extractionOK, compileK_scan L d q]
 
-/-! ## §3. THE CHECK IS NOT VACUOUS.
+/-! ## §3. The check is not vacuous.
 
 A scan that accepted everything would satisfy §2.  These are the programs it must reject. -/
 
@@ -221,7 +221,7 @@ theorem idle_charge_is_positive_on_a_live_board
   rw [idleChecks, hb, hc]
   omega
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean surgeryBlock_scan
 #verify_clean surgeryBlockCond_scan

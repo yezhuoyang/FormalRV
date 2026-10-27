@@ -91,7 +91,7 @@ def kindCost (k : SysOpKind) : SysCost :=
   --   idle extraction reports one decode.
   | .idleExtract _ _ => { base with decodes := 1 }
 
-/-! ### THE WALKS ARE STACK-SAFE, AND THAT IS NOT A MICRO-OPTIMISATION.
+/-! ### The walks are stack-safe, and that is not a micro-optimisation.
 
 A `.sysprog` is a RIGHT-NESTED `seq` spine one node deep per instruction, so the obvious structural
 walk `costOf (.seq a b) = add (costOf a) (costOf b)` recurses once per instruction.  At 9,350
@@ -106,7 +106,7 @@ tail call. -/
 /-! `opsOf` and `countLoopsOf` live in `QParamSys.Parser` — ONE flattener, shared with
 `#sys_roundtrip`, rather than a second copy here that could drift from it. -/
 
-/-! ## §0b. `resolve` — WHAT A CALL COSTS.
+/-! ## §0b. `resolve` — what a call costs.
 
 **EVERY COLUMN IN THIS FILE IS BUILT ON `opsOf`, AND `opsOf` YIELDS NOTHING FOR A `.call`.**  That
 is not a defect in `opsOf`: the callee's body is deliberately not in the node, which is the whole
@@ -193,7 +193,7 @@ def substProg (σ : List (String × IdxExpr)) (off : IdxExpr) : SysProg → SysP
   | .call nm args t =>
       .call nm (args.map (substIdx σ)) ⟨.add off (substIdx σ t.value), t.unit⟩
 
-/-! ### **RESOLVE EVERY CALL AGAINST THE GADGET TABLE.**
+/-! ### Resolve every call against the gadget table.
 
 `/-! … -/`, not `/-- … -/`: this note now documents the PAIR below, not one definition.
 
@@ -219,7 +219,7 @@ fact about a listing's spec could be stated as a THEOREM rather than evaluated b
 `resolveStep` is STRUCTURAL ON THE PROGRAM and `resolve` is STRUCTURAL ON THE FUEL.  Both reduce.
 This is the `expand1`/`expand` shape `Circ` already uses one layer down, for the same reason. -/
 
-/-! ### **A SELF-RECURSIVE GADGET IS NOT INLINED — IT IS PRICED.**
+/-! ### A self-recursive gadget is not inlined — it is priced.
 
 `QParamSys.Parser` NOW ADMITS A SELF-CALL, and it had to: `unaryQROMSegCoh`, the
 address-decode tree of a unary QROM, calls itself twice per level, and while the parser refused
@@ -294,7 +294,7 @@ def resolved (f : SysFile) : SysProg :=
 def costOf (p : SysProg) : SysCost :=
   (opsOf p).foldl (fun acc o => SysCost.add acc (kindCost o.kind)) SysCost.zero
 
-/-! ## §1b. WHICH LEVEL IS THIS LISTING ACTUALLY AT?
+/-! ## §1b. Which level is this listing actually at?
 
 THE SIX SHIPPED LISTINGS ARE **LOGICAL**, NOT PHYSICAL, AND THEY WERE PRESENTED AS SYSTEM-LEVEL.
 A line reading `measure basis=0 [q[0], q[13]]` is not a measurement of two qubits — no such physical
@@ -371,7 +371,7 @@ def volumeOf (env : String → Nat) (p : SysProg) : Volume :=
      (if o.writes.isEmpty && o.reads.isEmpty then 0 else 1),
      (if o.consumes.isEmpty then 0 else 1)⟩) Volume.zero
 
-/-! ### THE TIMING MODEL — ATOMIC, IN NANOSECONDS, AND WITH NO `d` IN IT.
+/-! ### The timing model — atomic, in nanoseconds, and with no `d` in it.
 
 **`d` IS A CODE PARAMETER AND HAS NO BUSINESS IN THE SYSTEM LAYER.**  `Compile.opHold d` prices
 `gate2q` at `d`, `measure` at `d`, `route` at `d + 3n` — every duration in units of a surface-code

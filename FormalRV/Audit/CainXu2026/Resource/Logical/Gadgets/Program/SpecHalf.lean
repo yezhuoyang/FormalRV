@@ -26,7 +26,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ### §21e THE CLIFFORD AND MEASUREMENT CHAINS — the `Σ`s, and the two LOOKUP TABLES
+/-! ### §21e The Clifford and measurement chains — the `Σ`s, and the two lookup tables
 
 `cliffDecQROM` reads `T[…]` (and, until S2, `czMasked` read `Tbar[…]`): the Clifford column is a
 function of the lookup DATA, not of the parameters alone.  §20 flagged that the numbers it
@@ -562,7 +562,7 @@ theorem cliffIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv 
     (by rw [evalF_var_any]; exact look_under c1 "i" "m" _ _ (by decide) lm)
     (by rw [evalF_var_any]; exact look_self c1 "i" ((i : ℕ) : ℂ))
 
-/-! ### §21f THE CONTEXT, THE PARSE PIN AND THE COST WITNESS
+/-! ### §21f The context, the parse pin and the cost witness
 
 `cxCtxTop` binds the FOURTEEN names the program's `resource` line mentions, and — unlike every
 other context in this file — it also binds the two ARRAYS.  `ctxOf` cannot: it builds `arrs := []`,
@@ -670,7 +670,7 @@ def cxTopCost (tf : ℕ → ℕ)
   , meas := ((measLaChainN wExp wMul W numMults numWinMul + nA) + ehL)
               + regWidthN bits gSep pieceLen }
 
-/-! ### §21g **THE SPEC HALF — `cainxu2026`'s `resource` LINE HOLDS OF `cxTopCost`**
+/-! ### §21g The spec half — `cainxu2026`'s `resource` line holds of `cxTopCost`
 
 Stated at an ARBITRARY `Ctx` that binds the fourteen names and the two tables, so it is a fact
 about the LINE, not about one instantiation.  The five side conditions are exactly the ℕ-vs-ℂ

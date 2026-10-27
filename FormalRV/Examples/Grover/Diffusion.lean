@@ -467,9 +467,7 @@ theorem mcz_masked_body_is_not_a_MidSpec (dim : Nat) (hdim : 4 < dim) :
   · exact absurd h (by norm_num)
   · exact f_to_vec_ne_zero dim _ h
 
-/-! ############ NEW MATERIAL — LANE 3 ############ -/
-
-/-! ## §M1. `conjUpto` IS THE BAND CONJUNCTION -/
+/-! ## §M1. `conjUpto` is the band conjunction -/
 
 /-- `conjUpto off h j` is exactly `⋀_{i ≤ j+1} h (off+i)`.  ∀ `j`, by induction. -/
 theorem conjUpto_eq_true_iff (off : Nat) (h : Nat → Bool) :
@@ -532,7 +530,7 @@ theorem conjUpto_maskPerm_all_zero (base n : Nat) (h2 : 2 ≤ n) (g : Nat → Bo
     rw [if_pos ⟨by omega, by omega, trivial⟩, hc i hi]
     rfl
 
-/-! ## §M2. `MidSpec`, RESTRICTED TO THE LABELS THE DIFFUSION ACTUALLY FEEDS IT -/
+/-! ## §M2. `MidSpec`, restricted to the labels the diffusion actually feeds it -/
 
 /-- `MidSpec`'s `∀ g` ranges over labels whose ANCILLA wires are DIRTY, and
     `mcz_masked_body_is_not_a_MidSpec` proves NO ancilla-using gadget can meet it.  THIS is the
@@ -572,7 +570,7 @@ theorem midSpecOffBandZero_of_basisAct {dim base n : Nat} {M : Square dim}
       if_neg (fun hc => hmk ((hm g hg).mpr hc))]
     simp
 
-/-! ## §M3. THE DIFFUSION HALF, REPLAYED AGAINST THE RESTRICTED SPEC
+/-! ## §M3. The diffusion half, replayed against the restricted spec
 
 NOTHING in `GroverIterate.lean` is edited or weakened.  These are NEW theorems standing beside
 the originals; each proof is the original's, with `hDmid` applied at a `bandAssign` label together
@@ -656,7 +654,7 @@ theorem grover_iterate_on_superOf_clean (hBS : BandSpan)
   rw [oracle_half_masked dim base p n hfit hD (Finset.range (2 ^ n)) α (bandAssign base n)]
   exact diffusion_half_of_bandSpan_clean hBS dim base n hfit Dmid hDmid _
 
-/-! ## §M4. THE `mcz` GADGET AS AN UNCONDITIONAL `BasisAct`, BOTH ARMS -/
+/-! ## §M4. The `mcz` gadget as an unconditional `BasisAct`, both arms -/
 
 /-- **THE GADGET'S OWN LOWERING IS A DIAGONAL SIGN FLIP, ∀ LABEL, ∀ WIDTH `n ≥ 2`.**
     `mark` is the HONEST mark (no ancilla assumption inside the `BasisAct`), and the last conjunct
@@ -691,7 +689,7 @@ theorem mcz_gadget_basisAct {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu 
             (fun j hj => hzero j (by omega)),
         show nE.eval env aenv - 2 - 1 + 1 = nE.eval env aenv - 2 by omega]
 
-/-! ## §M5. `hDmid` INHABITED AT ABSTRACT `n`, ON THE RESTRICTED SPEC -/
+/-! ## §M5. `hDmid` inhabited at abstract `n`, on the restricted spec -/
 
 /-- **THE MASK CONJUGATION, ∀ `n ≥ 2`.**  Given ONLY that some matrix is a sign flip at a
     mark that agrees with the band conjunction on the clean-ancilla labels, the X-masked
@@ -744,7 +742,7 @@ theorem midSpecOffBandZero_forall_n {dim : Nat} (base anc n : Nat)
     (GExpr.lit n) (GExpr.lit anc) h2 hna hdim
   exact ⟨_, hspec⟩
 
-/-! ## §M6. THE ∀-`n` GROVER ITERATE -/
+/-! ## §M6. The ∀-`n` Grover iterate -/
 
 theorem superOf_congr {dim : Nat} {ι : Type} (S : Finset ι) (α β : ι → ℂ) (F : ι → (Nat → Bool))
     (h : ∀ x ∈ S, α x = β x) :
@@ -829,7 +827,7 @@ theorem grover_iterate_mcz_forall_n (hBS : BandSpan) {dim : Nat} (aenv : ArrEnv)
   refine superOf_congr _ _ _ _ (fun x hx => ?_)
   simp only [Finset.sum_congr rfl hsum, hsum x hx]
 
-/-! ## §M7. NON-VACUITY CONTROLS -/
+/-! ## §M7. Non-vacuity controls -/
 
 /-- CONTROL A: §M5 is inhabited at a REAL chain setting — `n = 6`, `anc = 7`, `m = 3` genuine loop
     trips.  No hypotheses beyond `dim`. -/
@@ -917,7 +915,7 @@ theorem control_capstone_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
     (by show (0 : Nat) + 7 + 6 < 20; omega) (by show (5 : Nat) < 2 ^ 6; norm_num) α
   exact ⟨M, U, hM, hU⟩
 
-/-! ## §M8. THE GATE -/
+/-! ## §M8. The gate -/
 
 #print axioms conjUpto_eq_true_iff
 #print axioms conjUpto_band_iff
@@ -969,7 +967,7 @@ end FormalRV.Examples.Grover.Mcz
 #verify_clean FormalRV.Examples.Grover.Mcz.control_midSpecOffBandZero_not_identity
 #verify_clean FormalRV.Examples.Grover.Mcz.control_capstone_chain_setting
 
-/-! ## §M8.  THE VERIFIER GATE -/
+/-! ## §M8.  The verifier gate -/
 
 #verify_clean FormalRV.Examples.Grover.Mcz.mcz_gadget_basisAct
 #verify_clean FormalRV.Examples.Grover.Mcz.midSpecOffBandZero_forall_n

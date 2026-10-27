@@ -35,7 +35,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §12 THE POPCOUNT PAIR, THE ADDER, AND `gidneyModAddBack` — THE EIGHTH COLUMN
+/-! ## §12 The popcount pair, the adder, and `gidneyModAddBack` — the eighth column
 
 §11 names exactly three pieces of proof work for this column and this section is all three:
 the `popCountBelow` `define` through `SExpr.evalF`'s `.sum` arm (§12a), `prepMaskedP`'s bit-test
@@ -50,7 +50,7 @@ field projection `F` so that all five `Cost` keys come out of one lemma rather t
 
 qparmspec_def gBackReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gidneyModAddBack"
 
-/-! ### §12a THE `define` CHAIN — `bit` UNDER `popCountBelow` UNDER `cliffBack`
+/-! ### §12a The `define` chain — `bit` under `popCountBelow` under `cliffBack`
 
 **THREE `.app`s DEEP, SO THE FUEL MATTERS THREE TIMES.**  `.app` is `SExpr.evalF`'s only
 fuel-consuming arm, so `cliffBack(bits, p)` needs `64 = 61 + 3`.  At fuel `62` the innermost `bit`
@@ -193,7 +193,7 @@ theorem cliffBack_evalF (dim bits p : Nat) :
         push_cast; ring]
   exact toI_intCast _
 
-/-! ### §12b THE POPCOUNT LEAVES — `prepMaskedP` AND `prepConst`
+/-! ### §12b The popcount leaves — `prepMaskedP` and `prepConst`
 
 The `else` arm is `Circ.skip`, so the loop really does have a FREE trip; that is what makes the
 cell VARYING rather than absent, and it is why `cost_unrollAsc_const` cannot be used. -/
@@ -332,7 +332,7 @@ theorem gPrepMasked_popcounts_differ :
         (Circ.call "prepMaskedP" [.lit 4, .lit 7, .lit 40] MapExpr.idM)) = some { cliff := 3 } :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ### §12c `gidneyAddNoCarry` — THE LOOP WHOSE **LAST** CELL IS THE ODD ONE -/
+/-! ### §12c `gidneyAddNoCarry` — the loop whose last cell is the odd one -/
 
 theorem gidneyAddNoCarry_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gidneyAddNoCarry" = some d
@@ -426,7 +426,7 @@ theorem gidneyAddNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
-/-! ### §12d `conditionalAddPNC` AND `addConstNoCarry` — THE TWO POPCOUNT-WRAPPED ADDERS
+/-! ### §12d `conditionalAddPNC` and `addConstNoCarry` — the two popcount-wrapped adders
 
 `2·popCount + (14W − 15)`, i.e. `cliffCondAdd` / `cliffAddConstNC` as `256e8a20` corrected them.
 The two are DIFFERENT circuits (`CX` from a flag vs `X`) that happen to cost the same, which is
@@ -497,7 +497,7 @@ theorem gAddConstNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
     Cost.mk.injEq]
   and_intros <;> first | omega | trivial
 
-/-! ### §12e `gidneyModAddBack`, ON THE ELABORATE -/
+/-! ### §12e `gidneyModAddBack`, on the elaborate -/
 
 theorem gidneyModAddBack_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gidneyModAddBack" = some d
@@ -555,7 +555,7 @@ theorem gidneyModAddBack_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
       Cost.mk.injEq, show j + 1 + 1 = j + 2 from rfl]
     and_intros <;> first | omega | trivial
 
-/-! ### §12f **THE EIGHTH COLUMN — `gidneyModAddBack`, WELDED** -/
+/-! ### §12f The eighth column — `gidneyModAddBack`, welded -/
 
 theorem gidneyModAddBack_resource_is_the_parse :
     gBackReq.resource =
@@ -624,7 +624,7 @@ theorem gidneyModAddBack_unelaborated_call_refuses_to_price (env : VarEnv) :
 theorem backCost_moves_with_p :
     (backCost 3 5).cliff = 48 ∧ (backCost 3 7).cliff = 50 := ⟨rfl, rfl⟩
 
-/-! ## §14 `gLoop2Step` AND `gUnloop2Step` — THE NINTH AND TENTH COLUMNS
+/-! ## §14 `gLoop2Step` and `gUnloop2Step` — the ninth and tenth columns
 
 §11 names two remaining pieces for these: §12's popcount chain (done) plus `Circ.embed`, since
 both bodies are `@ shift(dlogBase)` blocks.  `Circ.costN?`'s `.embed` arm IS transparent
@@ -647,7 +647,7 @@ at `cl = 2, modulus = 7`, outside the `requires`, and disagreed by 2 for that re
 qparmspec_def gL2StepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoop2Step"
 qparmspec_def gU2StepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop2Step"
 
-/-! ### §14a THE MISSING `.pow` ARM, AND THE MONUS SIDE CONDITION -/
+/-! ### §14a The missing `.pow` arm, and the monus side condition -/
 
 /-- RAIL MATERIAL — the ℕ bridge for `.pow`, the one arm `QParamEval` §5 does not carry. -/
 theorem evalF_pow_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
@@ -666,7 +666,7 @@ theorem g_d2_lt (md cl n : Nat) (hmd : md < 2 ^ cl) (hcl : cl ≤ n) : md * 2 ^ 
     rw [← pow_add, show cl + (n - cl) = n from by omega]
   omega
 
-/-! ### §14b THE TWO `cliff*` LEAVES AND THE TWO STEP LINES -/
+/-! ### §14b The two `cliff*` leaves and the two step lines -/
 
 theorem gCliffAddConstNC_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffAddConstNC") = some ("cliffAddConstNC", d)
@@ -877,7 +877,7 @@ theorem cliffU2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
         push_cast; ring]
   exact toI_natCast _
 
-/-! ### §14d THE CIRCUIT HALF — THE `@ shift` BLOCK IS TRANSPARENT TO THE COST WALK -/
+/-! ### §14d The circuit half — the `@ shift` block is transparent to the cost walk -/
 
 /-- `Circ.costN?`'s `.embed` arm, as a theorem on the ELABORATE.  §11 warns "do not assume it";
     this is the line that makes it not an assumption. -/
@@ -1014,7 +1014,7 @@ theorem gUnloop2Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       Cost.mk.injEq, show j + 1 + 2 = j + 3 from rfl]
     and_intros <;> first | omega | trivial
 
-/-! ### §14e **THE NINTH AND TENTH COLUMNS, WELDED** -/
+/-! ### §14e The ninth and tenth columns, welded -/
 
 theorem gLoop2Step_resource_is_the_parse :
     gL2StepReq.resource =
@@ -1145,8 +1145,8 @@ theorem gLoop2Step_and_gUnloop2Step_differ :
       = some { t := 49, toff := 7, cliff := 104, meas := 7 } :=
   ⟨rfl, rfl⟩
 
-/-! ## §15 **THE RAIL HOLE THAT BLOCKS EVERY REMAINING LOOP, MEASURED — AND THE RULE THAT
-FILLS IT**
+/-! ## §15 The rail hole that blocks every remaining loop, measured — and the rule that
+fills it
 
 **2026-08-25.**  With §14 closing the two STEP columns, `gLoop2` and `gUnloop2` should have been
 next: their bodies are one `for` over the step gadget and the `resource` line is the matching `Σ`.
@@ -1170,7 +1170,7 @@ THESE TWO BELONG IN `FormalRV/QParamSpec/Grover.lean` NEXT TO THE UNBOUNDED ONES
 file.  They are here because that file is not this agent's to edit this round.  Moving them is a
 strict weakening of a hypothesis, so every existing consumer of the `∀ k` forms keeps working. -/
 
-/-! ### §15a THE BOUNDED LOOP RULES -/
+/-! ### §15a The bounded loop rules -/
 
 /-- **THE BOUNDED VARYING-CELL LOOP RULE.**  `Grover.cost_unrollAsc_sum` with `∀ k`
     weakened to `∀ k < m` — which is what `Core.Ledger.unrollAsc` already provides. -/
@@ -1233,7 +1233,7 @@ theorem cost_call_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
       FormalRV.QParam.elab_forRange gGadgets aenv f eenv v lo hi cell, hn]
   exact cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell
 
-/-! ### §15b THE MEASUREMENT THAT MAKES `∀ k` UNSATISFIABLE — NOT AN ARGUMENT, A NUMBER
+/-! ### §15b The measurement that makes `∀ k` unsatisfiable — not an argument, a number
 
 `gLoop2`'s cell family is `u ↦ gLoop2Step(D−1−u, …)`.  At `D = 6, cl = 2` the four live trips are
 `n = 5, 4, 3, 2`; a fifth trip would be `n = 1`, and `n = 1` is OUTSIDE `gLoop2Step`'s `2 ≤ n`.
@@ -1263,8 +1263,8 @@ theorem cost_unrollAsc_sum_bdd_is_satisfiable (env : VarEnv) (aenv : ArrEnv) :
   · rw [if_pos hk]; rfl
   · simp
 
-/-! ## §16 **`gLoop2` AND `gUnloop2` — THE ELEVENTH AND TWELFTH COLUMNS, AND THE FIRST
-Σ-SHAPED PAIR**
+/-! ## §16 `gLoop2` and `gUnloop2` — the eleventh and twelfth columns, and the first
+Σ-shaped pair
 
 **§7's "BLOCKER C" IS RETRACTED — THE Σ RULE HAS EXISTED THE WHOLE TIME, AND §7 SAID SO
 ITSELF.**  §7 (2026-08-24) listed ten `Σ`-shaped `resource` lines as blocked because
@@ -1291,7 +1291,7 @@ THE Σ IS NOT LEFT SYMBOLIC ON EITHER SIDE.  Both halves land on the SAME
 qparmspec_def gL2Req from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoop2"
 qparmspec_def gU2Req from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop2"
 
-/-! ### §16a THE TWO STEP LINES AT **ARBITRARY ARGUMENT EXPRESSIONS**
+/-! ### §16a The two step lines at arbitrary argument expressions
 
 §14b's `cliffL2Step_evalF`/`cliffU2Step_evalF` are pinned to `gCtxL2` and to three bare `.var`
 arguments.  A `Σ` body calls the step at `DW − 1 − u`, in the `Σ`'s own binder context — so neither
@@ -1375,7 +1375,7 @@ theorem cliffU2Step_app_value (F : Nat) (c : Ctx) (nE clE mdE : SExpr) (nv clv m
       cliffAddConstNC_app_value F c1 _ _ (nv + 1) (mdv * 2 ^ (nv - clv)) hWE hd2E (by omega),
       ← Nat.cast_add]
 
-/-! ### §16b THE CONTEXT AND THE PER-TRIP COSTS
+/-! ### §16b The context and the per-trip costs
 
 A THIRD CONTEXT, and it had to be one: `gLoop2`'s lines name `D`, not `n`.  Same `ctxOf gTopReq`
 door, same `rbase` argument as §2. -/
@@ -1421,7 +1421,7 @@ def u2Total (D cl md : Nat) : Cost :=
   , rot   := ∑ k ∈ Finset.range (D - cl), (u2Trip cl md k).rot
   , meas  := ∑ k ∈ Finset.range (D - cl), (u2Trip cl md k).meas }
 
-/-! ### §16c THE FOUR Σ-BODIED `define`s, PINNED OFF THE PARSE -/
+/-! ### §16c The four Σ-bodied `define`s, pinned off the parse -/
 
 theorem gToffL2_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffL2") = some ("toffL2", d)
@@ -1462,7 +1462,7 @@ theorem gCliffU2_lookup :
               [SExpr.add (.var "clW") (.var "u"), .var "clW", .var "md"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §16d THE SPEC HALF — FOUR `Σ`s IN CLOSED ℕ FORM -/
+/-! ### §16d The spec half — four `Σ`s in closed ℕ form -/
 
 theorem toffL2_evalF (dim D cl md : Nat) (hcl2 : 2 ≤ cl) (hcl : cl ≤ D) :
     SExpr.evalF gDefs 64 (gCtxD dim D cl md) (.app "toffL2" [.var "D", .var "cl"])
@@ -1622,7 +1622,7 @@ theorem cliffU2_evalF (dim D cl md : Nat) (hcl2 : 2 ≤ cl) (hcl : cl ≤ D) (hm
         show cl + i - 2 + 3 = cl + i + 1 from by omega]
     omega
 
-/-! ### §16e THE CIRCUIT HALF — ONE `for` OVER A CALL, THROUGH §15a's BOUNDED RULE -/
+/-! ### §16e The circuit half — one `for` over a call, through §15a's bounded rule -/
 
 theorem gLoop2_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop2" = some d
@@ -1720,7 +1720,7 @@ theorem gUnloop2_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     · exact hclE
     · exact hmdE
 
-/-! ### §16f **THE ELEVENTH AND TWELFTH COLUMNS, WELDED** -/
+/-! ### §16f The eleventh and twelfth columns, welded -/
 
 theorem gLoop2_resource_is_the_parse :
     gL2Req.resource =

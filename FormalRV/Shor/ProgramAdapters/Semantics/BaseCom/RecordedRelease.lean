@@ -49,7 +49,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-/-! ## §1. THE CELL, AND ITS FF IMAGE
+/-! ## §1. The cell, and its ff image
 
 `mxAtCell q s` is the frozen limb's release shape with the slot named separately from the wire.  The
 anchor below is `rfl`, so if `toBaseComFF` ever drifts every theorem in this file fails with it. -/
@@ -135,7 +135,7 @@ theorem mxAt_named_sign (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAt_named_sign
 
-/-! ## §3. EACH BRANCH IS PURE AND CARRIES WEIGHT ½
+/-! ## §3. Each branch is pure and carries weight ½
 
 The density-level consequence of §2.  The sign is GONE here: `(k • v)(k • v)ᴴ = |k|² (v vᴴ)` and
 `|±√2/2|² = ½` either way.  That is why §2 is stated at the vector level and why item 3 of this file
@@ -482,7 +482,7 @@ theorem ff_mxAtCell_is_not_identity (dim recBase off : Nat) (aenv : ArrEnv) (env
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_releases_the_wire
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.ff_mxAtCell_is_not_identity
 
-/-! ## §7. WHAT A RECORD-AWARE FRAGMENT PREDICATE HAS TO LOOK LIKE
+/-! ## §7. What a record-aware fragment predicate has to look like
 
 `CircMzFragment.dFrag` admits a `.seq` only when it is recognised by `isMz`, `isMx` or `isMxRz`.
 All three recognisers require the measurement's SLOT to be the same expression as its WIRE, because

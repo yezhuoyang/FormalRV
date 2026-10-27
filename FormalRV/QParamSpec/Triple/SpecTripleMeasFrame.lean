@@ -46,7 +46,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 
-/-! ## §1 THE BAND MIXTURE IS A STATE — IT IS NEVER `0`
+/-! ## §1 The band mixture is a state — it is never `0`
 
 THIS IS THE ONLY ANALYTIC INPUT TO THE CONVERSE, AND IT IS NOT ANALYTIC.  `bandMix` is a
 `2^k`-fold average of pure basis states; each has trace `1` (`CircBornRail.trace_pureOf`), and the
@@ -80,7 +80,7 @@ theorem bandMix_ne_zero (dim cb m : Nat) (g : BasisFn) : bandMix dim cb m g ≠ 
   rw [h, Matrix.trace_zero] at ht
   exact zero_ne_one ht
 
-/-! ## §2 THE CONJUGATION LAW — ONE LEMMA, BOTH DIRECTIONS
+/-! ## §2 The conjugation law — one lemma, both directions
 
 `cellsProj` scales every basis vector by its indicator (`cellsProj_mul_f_to_vec`), so a cell list
 acts on `bandMix` by a SCALAR.  The band is where the mixture spreads, so the scalar is well defined
@@ -129,7 +129,7 @@ theorem bandMix_conj_of_scalarAction (dim base : Nat) (P : Square dim) (χ : Bas
         hχ g k (by omega), ← smul_add, smul_comm]
       rfl
 
-/-! ## §3 THE CONVERSE OF `bandMix_support`, AS AN IFF -/
+/-! ## §3 The converse of `bandMix_support`, as an iff -/
 
 /-- **A CELL LIST OFF THE RECORD BAND IS SATISFIED BY THE MIXTURE IFF IT IS SATISFIED BY
 THE CORE.**
@@ -191,7 +191,7 @@ theorem satisfiesWriter_bandMix_of_meets (de : DefEnv) (fuel : Nat) (c : Ctx)
   (satisfiesWriter_iff_satCells de fuel c dim w hw _).mpr
     ((satCells_bandMix_iff dim base k _ hdim hdisj g).mpr h)
 
-/-! ## §4 `MxStep` — THE HOARE STEP OF A MEASURING CALLEE, AND ITS `.seq`
+/-! ## §4 `MxStep` — the Hoare step of a measuring callee, and its `.seq`
 
 The measuring twin of `CallFrame.CellStep`.  THE TWO HALVES HAVE DIFFERENT QUANTIFIER SCOPE, AND
 THAT IS FORCED, not a design choice: the CHANNEL half must hold at EVERY clean input, because
@@ -287,7 +287,7 @@ theorem specTriple_of_mxStep
   exact satisfiesWriter_bandMix_of_meets de fuel c' dim base k post hpostB hdim hdisj _
     (hstep.2 _ (basisOf_meets de fuel c' pre hpreB hcons (fun _ => false)))
 
-/-! ## §6 THE MISSING TWIN — A MEASURING CALLEE'S *ROW*, READ AS CELLS
+/-! ## §6 The missing twin — a measuring callee's *row*, read as cells
 
 `CallFrame.specTriple_meets` turns a callee's row into `∀ p ∈ cells(post), π g₀ p.1 = p.2` for a
 UNITARY callee, and every call rule consumes it as `hpostW`.  There was no such arrow for a
@@ -322,7 +322,7 @@ theorem specTriple_meets_mx {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
   rw [hmx _ hclean] at h2
   exact meets_of_satisfiesWriter_bandMix de fuel cc dim base k wpost hB' hdim hdisj _ h2
 
-/-! ## §7 THE GATE -/
+/-! ## §7 The gate -/
 
 #verify_clean FormalRV.QParamSpec.MeasFrame.trace_bandMix
 #verify_clean FormalRV.QParamSpec.MeasFrame.bandMix_ne_zero

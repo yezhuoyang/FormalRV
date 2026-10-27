@@ -82,7 +82,7 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. A PROJECTOR EITHER FIXES A BASIS STATE OR KILLS IT -/
+/-! ## §1. A projector either fixes a basis state or kills it -/
 
 /-- **THE MEASUREMENT LEAF.**  On `|f⟩⟨f|`, the projector onto outcome `b` is the identity when
 `f n = b` and zero otherwise — there is no partial collapse, because a basis state is already an
@@ -100,7 +100,7 @@ theorem proj_pureOf (dim n : Nat) (hn : n < dim) (b : Bool) (f : Nat → Bool) :
   · rw [if_neg h, f_to_vec_proj_neq dim n hn b f h]
     simp
 
-/-! ## §2. MEASUREMENT IS AN `if`, NOT A SUM -/
+/-! ## §2. Measurement is an `if`, not a sum -/
 
 /-- **ON A BASIS STATE, `Com.meas` BRANCHES DETERMINISTICALLY.**  The outcome is `f n`, and the
 other branch contributes nothing. -/
@@ -126,7 +126,7 @@ theorem measure_pureOf (dim n : Nat) (hn : n < dim) (f : Nat → Bool) :
   rw [c_eval_meas_pureOf dim n hn Com.cskip Com.cskip f]
   by_cases h : f n = true <;> simp [h]
 
-/-! ## §3b. THE CELL THE WHOLE MEASURED COLUMN IS MADE OF
+/-! ## §3b. The cell the whole measured column is made of
 
 Both new arms of `Circ.toBaseCom` emit the SAME shape — `Com.meas j (embedU (X r)) cskip`, "measure
 wire `j`, and on outcome 1 flip wire `r`".  `measure q c` emits it with `j = off + q`, `r = c`; a
@@ -208,7 +208,7 @@ theorem writeCell_pair_pureOf (dim j r : Nat) (hj : j < dim) (hr : r < dim) (hne
       · subst hir; rw [update_eq]; exact hrec
       · rw [update_neq _ _ _ _ hir]
 
-/-! ## §3. THE RELEASE PRIMITIVE
+/-! ## §3. The release primitive
 
 `Circ.mz q = measure q q ⨾ cif q (X q)` (`GateLang.lean:491`) is the gadget every G25 release is
 built from.
@@ -242,7 +242,7 @@ theorem mz_toBaseCom_cells (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
       = some (Com.useq (writeCell dim (off + q.eval env aenv) (q.eval env aenv))
                        (writeCell dim (q.eval env aenv) (off + q.eval env aenv))) := rfl
 
-/-! ### §4. THE RELEASE RESETS ITS WIRE, ON THE DENSITY RAIL
+/-! ### §4. The release resets its wire, on the density rail
 
 **AT `off = 0`, AND THE RESTRICTION IS FORCED, NOT COSMETIC.**  See `mz_channel_general` and
 `mz_general_label_differs` immediately below for the offset-`≠ 0` truth and for the proof that the
@@ -316,7 +316,7 @@ theorem mz_general_label_differs (j r : Nat) (hne : r ≠ j) (f : Nat → Bool)
   rw [e1, e2, hset, hrec] at hh
   exact Bool.noConfusion hh
 
-/-! ### §4b. THE ∀-OFFSET RELEASE IS RECOVERED — BY THE CONSTRUCTOR BUILT FOR IT
+/-! ### §4b. The ∀-offset release is recovered — by the constructor built for it
 
 `Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`GateLang.lean:522`) is the recycling primitive
 the honoured record index made possible.  It has no alias, so nothing degenerates at `off ≠ 0`, and
@@ -347,7 +347,7 @@ theorem mzInto_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : 
   ⟨_, mzInto_toBaseCom_cells dim aenv env off q rec,
     writeCell_pair_pureOf dim _ _ hj hr hne f hrec⟩
 
-/-! ## §4c. NOT VACUOUS, AND WHY IT IS ABOUT BASIS STATES
+/-! ## §4c. Not vacuous, and why it is about basis states
 
 The reset is a REAL action: it is not the identity channel, because it clears a set wire. -/
 
@@ -413,7 +413,7 @@ theorem foldl_useq_pureOf (dim : Nat) (cell : Nat → BaseCom dim)
       show c_eval (cell k) (c_eval acc (pureOf dim f)) = _
       rw [h, hcell k g]
 
-/-! ## §6. A WHOLE SHIPPED RELEASE LOOP, ON THE DENSITY RAIL
+/-! ## §6. A whole shipped release loop, on the density rail
 
 `mzDescending` (`GidneyPrograms.lean:677`) is the frozen program's Z-basis release loop:
 `for k < W do mz (base + stride*(W-1-k))`.  It is H-free, so §5's rules carry it whole.
@@ -477,7 +477,7 @@ theorem mzDescBody_channel_clears (dim : Nat) (W base stride : Nat)
   intro k g
   exact mzChan_pureOf dim _ (hb k) g
 
-/-! ## §7. THE WELD RULE, EXERCISED
+/-! ## §7. The weld rule, exercised
 
 A rule with no consumer is not infrastructure, it is a claim.  §7 uses `seq_channel_pureOf` on the
 smallest genuine composite — two releases in sequence — so the rule is load-bearing rather than
@@ -570,7 +570,7 @@ theorem cif_really_branches (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Na
   obtain ⟨C, hC, hv⟩ := cif_channel_pureOf dim aenv env off c b B hb hc f f' hB
   exact ⟨C, hC, by rw [hv, hon]; rfl⟩
 
-/-! ### §8b. THE STRENGTHENED CONTROL — THE GUARD IS SET BY A REAL MEASUREMENT
+/-! ### §8b. The strengthened control — the guard is set by a real measurement
 
 `cif_really_branches` above assumes the guard wire reads 1 in the INPUT state.  That is satisfiable
 and therefore not vacuous, but it is weaker than what the language now supports: with the record
@@ -678,7 +678,7 @@ and `Audit/…/Loop4Coh/BorrowPhaseCircuit.lean:257`.  The claim is withdrawn.
 terms (`P_c (v₀v₁ᴴ) P_cᴴ = 0` either way) while the diagonal terms survive with weights `|a|², |b|²`.
 The reset then maps `v₁ ↦ v₀`, so the two branches recombine with total weight `|a|² + |b|² = 1`. -/
 
-/-! ## §10. THE X-BASIS RELEASE PRESERVES PURITY
+/-! ## §10. The X-basis release preserves purity
 
 §9 identified the computation; this is it.  `H q ⨾ mz q` — the X-basis release cell that every one of
 the nine H-bearing gadgets is built from — maps `|f⟩⟨f|` to `|f with q cleared⟩⟨…|`, exactly like the
@@ -766,7 +766,7 @@ theorem resetCell_after_H_pureOf (dim j : Nat) (hj : j < dim) (f : Nat → Bool)
     FormalRV.Shor.MeasuredANDUncompute.smul_outer_product, haa, hbb, ← add_smul]
   norm_num
 
-/-! ## §11. `mxDescending` — THE WHOLE X-BASIS RELEASE LOOP
+/-! ## §11. `mxDescending` — the whole X-basis release loop
 
 §10 gives one X-basis cell; §5's weld kit composes them.  `mxDescending`
 (`Gidney2025Vocab.lean:135`) is the frozen program's descending X-basis release —
@@ -862,7 +862,7 @@ theorem mxDescBody_channel_clears (dim : Nat) (W base stride : Nat)
   intro k g
   exact mxChanX_pureOf dim _ (hb k) g
 
-/-! ## §12. THE RELEASE LOOP, GENERIC IN ITS INDEX EXPRESSION — AND BOUNDED
+/-! ## §12. The release loop, generic in its index expression — and bounded
 
 §6 and §11 state the two shipped release loops at their own parameter names, at `aenv = []`, and at
 a fixed environment.  That is unusable inside a gadget expansion: after `substE` the loop appears at
@@ -977,7 +977,7 @@ theorem mxDescendingG_channel_clears (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
   refine ⟨C, hC, ?_⟩
   rw [hv, hrange]
 
-/-! ### NOT VACUOUS, AT THE SHIPPED CALL SITE
+/-! ### Not vacuous, at the shipped call site
 
 `gLoop3Step` reaches `mxDescending` as `[add (v "ell") n1, v "helpBase", n3]` — width `ell+1`, base
 `helpBase`, stride 3.  The control below states §12's OWN band hypothesis at exactly that shape. -/

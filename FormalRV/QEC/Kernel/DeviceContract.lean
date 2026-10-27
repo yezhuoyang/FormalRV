@@ -87,7 +87,7 @@ def ge2021HW : Hardware :=
 
 theorem ge2021HW_ok : HardwareOK ge2021HW := ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §2. WALL CLOCK. -/
+/-! ## §2. Wall clock. -/
 
 /-- **RUNTIME IN NANOSECONDS.**  `d` rounds per merge is already inside `SysReport.totalCycles`
 (extraction cycles plus syscall latency); this converts cycles to time. -/
@@ -174,7 +174,7 @@ theorem decoder_gate_binds (M : Device) (S : SyscallSpec) (env : String → Nat)
   rintro ⟨-, -, -, -, hsvc, -⟩
   exact absurd hsvc (by decide)
 
-/-! ## §4. THE SYSCALL SPEC, CALIBRATED.
+/-! ## §4. The syscall spec, calibrated.
 
 `demoSyscalls` has `decodeLatency := fun r => r + 10`, which GROWS with the number of rounds
 submitted.  Both papers' reaction time is a CONSTANT regardless of syndrome volume.  This spec fixes
@@ -212,7 +212,7 @@ theorem demo_decode_latency_grew : demoSyscalls.decodeLatency 0 ≠ demoSyscalls
 theorem factory_footprint_is_the_papers :
     ge2021Syscalls.magicTiles .cczState = 91 ∧ 13 * 7 = 91 := ⟨rfl, rfl⟩
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean ge2021HW_ok
 #verify_clean wallClock_reads_cycles

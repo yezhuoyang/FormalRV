@@ -59,7 +59,7 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. A PURE STATE STAYS PURE, AND THE LABEL FOLLOWS THE GATE
+/-! ## §1. A pure state stays pure, and the label follows the gate
 
 The missing leaf.  Everything else in this module is bookkeeping around it. -/
 
@@ -76,7 +76,7 @@ theorem c_eval_embedU_pureOf (dim : Nat) (u : BaseUCom dim) (f f' : Nat → Bool
   rw [pureOf, ← hu, Matrix.conjTranspose_mul]
   simp [Matrix.mul_assoc]
 
-/-! ## §2. THE BRIDGE
+/-! ## §2. The bridge
 
 A straight-line `Circ`'s density channel, evaluated on a basis state, is its bit-value action. -/
 
@@ -156,7 +156,7 @@ theorem denote_is_channel_label (dim : Nat) (hd : 0 < dim) (c : Circ)
   rw [FormalRV.Contract.CircIR.denote_eq_applyNat c hcf env s]
   exact straightLine_channel_is_applyNat dim hd c hfrag env g hg hwt C hC s.1 hval
 
-/-! ## §4. NOT VACUOUS
+/-! ## §4. Not vacuous
 
 The bridge's hypotheses could in principle be unsatisfiable — `straightLine` and a successful
 `toGate?` and well-typedness and a successful lowering, all at once.  §4 exhibits them met. -/
@@ -177,7 +177,7 @@ theorem straightLine_refuses_H : straightLine (Circ.H (GExpr.lit 0)) = false := 
 /-- …and so is a measured release, the shape the whole G25 arithmetic column ends with. -/
 theorem straightLine_refuses_mz : straightLine (Circ.mz (GExpr.lit 0)) = false := rfl
 
-/-! ## §5. WHAT IS STILL NOT BRIDGED
+/-! ## §5. What is still not bridged
 
 Stated here rather than only in a report, because the surrounding development has a documented
 habit of reading a closed lemma as a closed column.
@@ -193,7 +193,7 @@ habit of reading a closed lemma as a closed column.
   `Unlookup/ReleaseJoin.lean`, not this one.
 * **The levels above the stage loops** remain empty; nothing here says what `gShor` computes. -/
 
-/-! ## §6. THE BRIDGE BECOMES UNIVERSAL
+/-! ## §6. The bridge becomes universal
 
 §2-§3 require the CALLER to supply `hval : Circ.applyNat env c f = Gate.applyNat g f`.  Every gadget
 had to prove that by hand — one fold induction each.
@@ -466,7 +466,7 @@ theorem wellTyped_refuses_aliased_ccx (dim : Nat) (h : 1 < dim) :
   obtain ⟨_, _, _, hne, _, _⟩ := hw
   exact hne rfl
 
-/-! ## §8. WELL-TYPEDNESS STRAIGHT FROM THE `Circ`
+/-! ## §8. Well-typedness straight from the `Circ`
 
 §7's kit still needs the caller to NAME the translated gate.  For a leaf like `cxCascade` that is a
 one-liner, but for a composite — `powerProduct`'s doubly-nested loop, `accYSwapG`'s three calls,

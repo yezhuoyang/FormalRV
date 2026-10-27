@@ -116,7 +116,7 @@ theorem testBit_acOutN (x y : Nat) : ∀ m j, j < m →
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
 
-/-! ## the VALUE CHAIN -/
+/-! ## The value chain -/
 
 theorem gr_bit_lookup : grDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
@@ -402,7 +402,7 @@ theorem acFold_x (n anc x : Nat) (hanc : n ≤ anc) (s : BasisFn)
   rw [acFold_off anc _ _ m (fun k hk => by omega), ccxA_off _ _ _ _ i (by omega)]
   exact hx i hi
 
-/-! ## the LOWERING -/
+/-! ## The lowering -/
 
 theorem andChain_lower_G (dim n anc F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt grGadgets [] (F+4) env
@@ -671,7 +671,7 @@ theorem acRFold_inv (m0 anc x y : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
         · rw [if_pos hgt, if_pos (by omega)]
         · rw [if_neg hgt, if_neg (by omega)]
 
-/-! ## the LOWERING -/
+/-! ## The lowering -/
 
 theorem andChainRev_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt grGadgets [] (F+4) env
@@ -894,7 +894,7 @@ noncomputable abbrev mczRevCom (dim m0 anc : Nat) : BaseCom dim :=
       (fun acc k => Com.useq acc (ccxCom dim (m0+1-k) (anc+m0-1-k) (anc+m0-k))) Com.cskip)
     (ccxCom dim 0 1 anc)
 
-/-! ## §M1 the LOWERING -/
+/-! ## §M1 The lowering -/
 
 theorem mcz_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt grGadgets [] (F+8) env
@@ -1041,7 +1041,7 @@ theorem czU_act {dim : Nat} (a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a �
     norm_num
   rw [hexp]
 
-/-! ## §M5 `ccxA` IS AN INVOLUTION, and the chain UNCOMPUTES -/
+/-! ## §M5 `ccxA` is an involution, and the chain uncomputes -/
 
 theorem ccxA_involutive (a b t : Nat) (hat : a ≠ t) (hbt : b ≠ t) (f : BasisFn) :
     ccxA a b t (ccxA a b t f) = f := by
@@ -1073,7 +1073,7 @@ theorem mcz_perm_id (anc m0 : Nat) (hanc : m0 + 3 ≤ anc) (g : BasisFn) :
   show ccxA 0 1 anc (ccxA 0 1 anc g) = g
   exact ccxA_involutive 0 1 anc (by omega) (by omega) g
 
-/-! ## §M6 the WHOLE `mcz` MATRIX -/
+/-! ## §M6 The whole `mcz` matrix -/
 
 noncomputable def mczMat (dim m0 anc : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
   ((uc_eval (BaseUCom.CCX 0 1 anc : BaseUCom dim)
@@ -1187,7 +1187,7 @@ theorem mcz_sign_iff (m0 j : Nat) (hj : j < 2^(m0+3)) :
     exact ⟨(acBitB_zero_iff _ m0).mpr (fun i hi => lowBits_of_eq (m0+3) i (by omega)),
            lowBits_of_eq (m0+3) (m0+2) (by omega)⟩
 
-/-! ## §M8 `grvMcz`, AS A VALUE -/
+/-! ## §M8 `grvMcz`, as a value -/
 
 theorem gr_evalF_amp (F : Nat) (c : Ctx) (nm : String) (i : SExpr) :
     SExpr.evalF grDefs F c (SExpr.amp nm i)
@@ -1289,7 +1289,7 @@ theorem gr_grvMcz_value (F : Nat) (c : Ctx) (n j : Nat)
       valN_lit, toN_cast, toN_cast, hc2a]
   norm_num
 
-/-! ## §M9 the PINS -/
+/-! ## §M9 The pins -/
 
 abbrev mczW : Writer :=
   (Writer.ketE (SExpr.var "x") acXBand).tensor (Writer.ketConst false acYBand)
@@ -1372,7 +1372,7 @@ theorem grvMcz_flips_the_marked_amplitude (F : Nat) (c : Ctx) (n : Nat)
   push_cast
   ring
 
-/-! ## §M11 ONE BRANCH of the Σ -/
+/-! ## §M11 One branch of the Σ -/
 
 set_option maxHeartbeats 4000000 in
 theorem mcz_branch (F : Nat) (dim m0 anc j : Nat) (cx : Ctx)
@@ -1426,7 +1426,7 @@ theorem mcz_branch (F : Nat) (dim m0 anc j : Nat) (cx : Ctx)
     push_cast
     ring
 
-/-! ## §M12 THE ROW -/
+/-! ## §M12 The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem mcz_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
@@ -1454,7 +1454,7 @@ theorem mcz_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
     (by simp [Ctx.withVar, Ctx.lookupVar])
     hanc hdim (List.mem_range.mp hj)
 
-/-! ## §M13 the row, FROM THE CORPUS'S OWN LOWERING -/
+/-! ## §M13 The row, from the corpus's own lowering -/
 
 theorem mcz_meets_its_spec (F : Nat) (c : Ctx) (dim m0 anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
@@ -1476,7 +1476,7 @@ theorem mcz_row_is_satisfiable (F : Nat) (c : Ctx)
   mcz_meets_its_spec F c 6 0 3 hnc hac (by omega) (by omega) 0 [] [] _
     (mcz_lower_G 6 0 3 0 [] [])
 
-/-! ## §M14 …AND THE WITNESS POINT IS ONE THE PARSED `requires` ADMITS -/
+/-! ## §M14 …and the witness point is one the parsed `requires` admits -/
 
 abbrev mczWitCtx : Ctx :=
   { vars := [("n", ((3:Nat):ℂ)), ("anc", ((3:Nat):ℂ)), ("dim", ((6:Nat):ℂ))] }
@@ -1676,7 +1676,7 @@ theorem mcz_n2_row_holds_at_the_witness :
 #print axioms mcz_n2_requires_is_satisfiable
 #print axioms mcz_n2_row_holds_at_the_witness
 
-/-! ## §M16 A WITNESS WHERE THE AND-CHAIN LOOP ACTUALLY RUNS, AND THE `∀α` `requires`
+/-! ## §M16 A witness where the and-chain loop actually runs, and the `∀α` `requires`
 
 `mcz_row_holds_at_the_witness` above sits at `n = 3`, i.e. `m0 = 0`, where the AND-chain's
 `(List.range m0).foldl` is the EMPTY fold — the loop body is never entered, so that witness alone
@@ -1802,7 +1802,7 @@ theorem oracle_ensures : grOracleReq.ensures
     = some { ket := mczKet (SExpr.appFun "grvMark"
         [SExpr.var "s", SExpr.var "α"] (SExpr.var "x")) } := rfl
 
-/-! ## §O2 the X-MASK CELL -/
+/-! ## §O2 The X-mask cell -/
 
 def xA (q : Nat) (f : BasisFn) : BasisFn := update f q (!f q)
 
@@ -1930,7 +1930,7 @@ theorem maskFold_involutive (s n : Nat) (g : BasisFn) :
         Bool.xor_false]
   · rw [maskFold_ge s _ n w (by omega), maskFold_ge s g n w (by omega)]
 
-/-! ## §O4 the LOWERING -/
+/-! ## §O4 The lowering -/
 
 theorem xLit_lower_G (genv : GadgetEnv) (dim q F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt genv [] (F+1) env (Circ.X (GExpr.lit q))).toBaseCom [] dim venv 0
@@ -2020,7 +2020,7 @@ theorem groverOracle_lower_G_n2 (dim s anc F : Nat) (env venv : List (String × 
   exact toBaseCom_seq [] venv 0 _ _ _ _ (mcz_lower_G_n2 dim anc (F+1) env venv)
     (maskLoop_lower_G dim s 2 (F+6) env venv)
 
-/-! ## §O5 the SIGN KERNEL, ON BITS -/
+/-! ## §O5 The sign kernel, on bits -/
 
 /-- the AND chain's TOP ancilla is the CONJUNCTION of the low wires — stated on BITS, so
     no `Nat` has to be manufactured for the X-MASKED word.  (`acFold_at` gives the same fact
@@ -2109,7 +2109,7 @@ theorem czMat_sign_bits (dim : Nat) (h0 : 0 < dim) (h1 : 1 < dim)
   · rw [if_pos (hiff.mpr hbv), if_pos hbv]
   · rw [if_neg (fun hc => hbv (hiff.mp hc)), if_neg hbv]
 
-/-! ## §O6 `grvMark`, AS A VALUE -/
+/-! ## §O6 `grvMark`, as a value -/
 
 set_option maxHeartbeats 1000000 in
 theorem gr_grvMark_value (F : Nat) (c : Ctx) (sv j : Nat)
@@ -2266,7 +2266,7 @@ theorem oracle_branch (F : Nat) (dim n s anc j : Nat) (cx : Ctx)
     push_cast
     ring
 
-/-! ## §O8 THE ROW, ONCE, AT A SYMBOLIC `n` -/
+/-! ## §O8 The row, once, at a symbolic `n` -/
 
 set_option maxHeartbeats 4000000 in
 /-- **THE `groverOracle` ROW, KERNEL-PARAMETRIC.**  Everything that is about the ORACLE —
@@ -2304,7 +2304,7 @@ theorem groverOracle_correct_of_kernel (F : Nat) (c : Ctx) (dim n s anc : Nat)
     (by simp [Ctx.withVar, Ctx.lookupVar])
     h2n hanc hdim (List.mem_range.mp hj) hslt
 
-/-! ## §O9 THE TWO ARMS, AND THE ROW FROM THE CORPUS'S OWN LOWERING -/
+/-! ## §O9 The two arms, and the row from the corpus's own lowering -/
 
 theorem groverOracle_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
@@ -2357,7 +2357,7 @@ theorem groverOracle_meets_its_spec_n2 (F : Nat) (c : Ctx) (dim s anc : Nat)
   cases hC
   exact groverOracle_correct_n2 F c dim s anc hnc hsc hac hslt hanc hdim
 
-/-! ## §O10 ANTI-VACUITY -/
+/-! ## §O10 Anti-vacuity -/
 
 /-- THE CIRCUIT SIDE: the oracle really is `-1` at the SEARCHED word `s` — so `oracleMat` is
     not the identity, the mask is not cancelling the sign, and the row is not a fixed-point
@@ -2506,7 +2506,7 @@ theorem hBand_lower_G (dim n F : Nat) (env venv : List (String × Nat)) :
       = some (FormalRV.QParam.Ex1.hBandCom dim 0 n) :=
   FormalRV.QParam.Ex1.toBaseCom_unrollAsc_H [] dim 0 venv 0 n
 
-/-! ## §D1 THE LOWERING -/
+/-! ## §D1 The lowering -/
 
 noncomputable abbrev mczCom (dim m0 anc : Nat) : BaseCom dim :=
   Com.useq (mczChainCom dim m0 anc)
@@ -2599,7 +2599,7 @@ theorem xbAct_offBandZero (n : Nat) (g : BasisFn) (hg : ∀ w, n ≤ w → g w =
   rw [xbAct_off g n w hw]
   exact hg w hw
 
-/-! ## §D3 an OFF-BAND-ZERO label IS a `bandAssign` -/
+/-! ## §D3 An off-band-zero label is a `bandAssign` -/
 
 def bandIdx (n : Nat) (g : BasisFn) : Nat := funbool_to_nat n (fun j => g (n - 1 - j))
 
@@ -2621,7 +2621,7 @@ theorem bandAssign_bandIdx (n : Nat) (g : BasisFn) (hg : ∀ w, n ≤ w → g w 
   · rw [if_neg (by omega)]
     exact (hg j (by omega)).symm
 
-/-! ## §D4 the X-MASKED `mcz` IS THE ZERO-REFLECTION -/
+/-! ## §D4 The X-masked `mcz` is the zero-reflection -/
 
 noncomputable def gdMid (dim n m0 anc : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
   xBandMat dim n * mczMat dim m0 anc * xBandMat dim n
@@ -2667,7 +2667,7 @@ theorem gd_midSpec (dim m0 anc : Nat) (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3)
   · rw [if_pos hc, if_pos ((gd_sign_iff m0 g).mp hc)]
   · rw [if_neg hc, if_neg (fun hcon => hc ((gd_sign_iff m0 g).mpr hcon))]
 
-/-! ## §D5 the WHOLE `groverDiffusion` MATRIX -/
+/-! ## §D5 The whole `groverDiffusion` matrix -/
 
 noncomputable def gdMat (dim n m0 anc : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
   FormalRV.QParam.Ex1.bandMat dim 0 n * gdMid dim n m0 anc
@@ -2698,7 +2698,7 @@ theorem gdMat_on_input_band (dim m0 anc j : Nat)
   exact FormalRV.Examples.Grover.Mcz.diffusion_from_bandSpan_clean dim 0 (m0+3) (by omega)
     (gdMid dim (m0+3) m0 anc) (gd_midSpec dim m0 anc hanc hdim) j hj cf hcf
 
-/-! ## §D7 `grvNegDiffuse`, AS A VALUE -/
+/-! ## §D7 `grvNegDiffuse`, as a value -/
 
 /-- `QParamEval` ships `evalF_mul_any`/`evalF_sub_any`/`evalF_neg_any` but NO `div` arm. -/
 theorem gr_evalF_div (F : Nat) (c : Ctx) (a b : SExpr) :
@@ -2805,7 +2805,7 @@ theorem gr_grvNegDiffuse_value (F : Nat) (c : Ctx) (n j : Nat)
       valN_var grDefs F c2 "x" j hc2x, toN_cast, hc2a]
   ring
 
-/-! ## §D8 the PINS -/
+/-! ## §D8 The pins -/
 
 theorem groverDiffusion_binders : grDiffReq.binders = [("α", none)] := rfl
 
@@ -2884,7 +2884,7 @@ theorem gd_sum_identity {dim : Nat} (N : Nat) (a : Nat → ℂ)
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.sum_smul, ← Finset.smul_sum,
       ← Finset.sum_mul]
 
-/-! ## §D11 THE ROW -/
+/-! ## §D11 The row -/
 
 set_option maxHeartbeats 4000000 in
 /-- **THE `groverDiffusion` DRIVER.**  Every step that is about the PARSE — the `∀α`
@@ -2965,7 +2965,7 @@ theorem groverDiffusion_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   groverDiffusion_row_of_matrix F c dim (m0+3) anc _ (gdMat dim (m0+3) m0 anc) (gd_conj dim m0 anc)
     (by omega) hanc (fun j hj => gdMat_on_input_band dim m0 anc j hanc hdim hj) hnc hac
 
-/-! ## §D12 the row, FROM THE CORPUS'S OWN LOWERING -/
+/-! ## §D12 The row, from the corpus's own lowering -/
 
 theorem groverDiffusion_meets_its_spec (F : Nat) (c : Ctx) (dim m0 anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
@@ -2979,7 +2979,7 @@ theorem groverDiffusion_meets_its_spec (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   cases hC
   exact groverDiffusion_correct F c dim m0 anc hnc hac hanc hdim
 
-/-! ## §D13 …AT A WITNESS WHERE EVERY LOOP IN THE GADGET REALLY RUNS
+/-! ## §D13 …at a witness where every loop in the gadget really runs
 
 `n = 3` (`m0 = 0`) would already exercise the two H bands and the two X bands (3 cells each),
 but the `mcz` it wraps degenerates there: its AND-chain fold is `List.range 0`.  `n = 4` runs
@@ -3150,7 +3150,7 @@ theorem groverDiffusion_n2_pre_holds_at_the_witness : grDiffReq.pre grDefs (0+2)
            (valN_add _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
-/-! ## §D15 THE TWO ANTI-VACUITY CONTROLS
+/-! ## §D15 The two anti-vacuity controls
 
 The row is an EQUALITY between two states, and an equality is cheap if either side is secretly
 the identity.  Both sides are checked here: the middle really carries `-1` at the all-zero band
@@ -3215,7 +3215,7 @@ theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
 #print axioms gdMid_flips_the_zero_word
 #print axioms grvNegDiffuse_is_not_the_identity
 
-/-! ## §16 THE THREE REMAINING GROVER BLOCKS, **BOUND** — and their arms, pinned
+/-! ## §16 The three remaining Grover blocks, bound — and their arms, pinned
 
 **THESE THREE ROWS WERE NOT "UNPROVED". THEY WERE UNSTATABLE.**  `specTriple <Req> …` needs a
 `Req`, and until this section `Grover.prog`'s `groverStep`, `groverIterate` and `groverProgram`
@@ -3265,7 +3265,7 @@ theorem grProgram_ensures_is_a_writer :
     grProgramReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some true := rfl
 
 /-! ### §16b `groverStep` and `groverIterate` are NOT equal as blocks — the transfer is at the
-OBLIGATION
+obligation
 
 The two blocks are written identically in `Grover.prog` (bodies and spec columns alike), and a
 handoff recorded them as "field-for-field equal".  **They are not**: `grStepReq = grIterReq` is
@@ -3470,7 +3470,7 @@ theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
 #print axioms gr_grvMark_value_gen
 #print axioms gr_l1Update_value
 
-/-! ## §16c THE STEP ROW — `groverOracle ⨾ groverDiffusion`, AND BOTH ROWS WITH IT
+/-! ## §16c The step row — `groverOracle ⨾ groverDiffusion`, and both rows with it
 
 §16a already said the route: the `none` arm is an EQUALITY and an equality composes by
 transitivity.  Both neighbours go through `specTriple_of_conjugation`, so the composition happens
@@ -3701,7 +3701,7 @@ theorem pz_mczFullCom {dim q m0 anc : Nat} (hq : q < dim) (hanc : m0 + 3 ≤ anc
              ∧ acFold anc m0 (ccxA 0 1 anc g) (m0+2) = true then (-1 : ℂ) else 1)
     (fun g => mcz_mat_act dim m0 anc hanc hdim g)
 
-/-! ## §2 (a) THE `mcz` CALL -/
+/-! ## §2 (a) the `mcz` call -/
 
 theorem kz_mcz_call_C {dim q : Nat} (env envL : VarEnv) (fu : Nat) (nE ancE : GExpr)
     (hq : q < dim)
@@ -3734,7 +3734,7 @@ theorem kz_mcz_call_C {dim q : Nat} (env envL : VarEnv) (fu : Nat) (nE ancE : GE
       rw [hm0]; exact mcz_lower_G dim m0 (ancE.eval env []) (fu + 1) env envL
     exact kz_of_lower hlow (pz_mczFullCom hq hancm hdimm)
 
-/-! ## §3 THE BANDS, over `grGadgets` -/
+/-! ## §3 The bands, over `grGadgets` -/
 
 theorem kz_hBand_C {dim q : Nat} (env envL : VarEnv) (g : Nat) (nE : GExpr)
     (h : ∀ w : Nat, w < nE.eval env [] → q ≠ 0 + w) :
@@ -3781,7 +3781,7 @@ theorem kz_xMask_C {dim q : Nat} (env envL : VarEnv) (g : Nat) (nE sE : GExpr)
     show q ≠ 0 + (0 + i)
     omega
 
-/-! ## §4 (b) THE ORACLE CALL -/
+/-! ## §4 (b) the oracle call -/
 
 theorem kz_groverOracle_call_C {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (nE sE ancE : GExpr) (hq : q < dim)
@@ -3809,7 +3809,7 @@ theorem kz_groverOracle_call_C {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (kz_seq (kz_mcz_call_C env envL _ _ _ hq hn hanc hfit)
       (kz_xMask_C env envL _ _ _ h))
 
-/-! ## §5 (c) THE DIFFUSION CALL -/
+/-! ## §5 (c) the diffusion call -/
 
 theorem kz_groverDiffusion_call_C {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (nE ancE : GExpr) (hq : q < dim)
@@ -3838,7 +3838,7 @@ theorem kz_groverDiffusion_call_C {dim q : Nat} (env envL : VarEnv) (fu : Nat)
         (kz_seq (kz_xBand_C env envL _ _ h)
           (kz_hBand_C env envL _ _ h))))
 
-/-! ## §6 (d) ONE `groverIterate` CALL -/
+/-! ## §6 (d) one `groverIterate` call -/
 
 theorem kz_groverIterate_call_C {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (nE sE ancE : GExpr) (hq : q < dim)
@@ -3862,7 +3862,7 @@ theorem kz_groverIterate_call_C {dim q : Nat} (env envL : VarEnv) (fu : Nat)
   exact kz_seq (kz_groverOracle_call_C env envL (fu + 2) _ _ _ hq hn hanc hfit h)
     (kz_groverDiffusion_call_C env envL fu _ _ hq hn hanc hfit h)
 
-/-! ## §7 (e) THE `k` ITERATIONS -/
+/-! ## §7 (e) the `k` iterations -/
 
 theorem kz_groverIterationsC {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (hq : q < dim)
@@ -3885,7 +3885,7 @@ theorem kz_groverIterationsC {dim q : Nat} (env envL : VarEnv) (fu : Nat)
   · rw [hkn, hka]; exact hfit
   · rw [hkn]; exact h
 
-/-! ## §8 THE ASSEMBLER'S INSTANCE — (e) AT FUEL **30**, at `groverEnv`
+/-! ## §8 The assembler's instance — (e) at fuel 30, at `groverEnv`
 
 `30 = 13 + 17`, and `30 + 1 + 1 = 32` is the whole program's fuel.  `hkn`/`hka` are `rfl` at
 `groverEnv` because the loop binder is `"r"` and `groverEnv` binds `"n"`/`"anc"` — a binder named
@@ -4025,7 +4025,7 @@ theorem kz_iterations_is_not_vacuous :
 #print axioms kz_grProgC_at32
 #print axioms kz_iterations_is_not_vacuous
 
-/-! ## §11 THE DATA BAND `[0, n)` — RELEASED BY THE READOUT
+/-! ## §11 The data band `[0, n)` — released by the readout
 
 Not preserved: the `H` band and the iterations WRITE these wires.  They come back to `|0⟩` because
 the readout MEASURES each one into its record slot and then `X`-corrects — the release calculus,
@@ -4067,7 +4067,7 @@ theorem grProgC_zeroAt_inputs {dim : Nat} (n k s anc rec : Nat)
     (FormalRV.QParamSpec.BasisZeroAt.zeroAt_pureOf dim (rec + n + i) _ hsd rfl)
   rwa [Nat.zero_add] at hres
 
-/-! ## §12 THE REST OF THE BAND `[n, rec + n)` — NEVER TOUCHED, OR UNCOMPUTED
+/-! ## §12 The rest of the band `[n, rec + n)` — never touched, or uncomputed
 
 Includes the ancilla band `[anc, anc + n - 2)`, which IS written (by `andChain`) and comes back to
 `|0⟩` only because `mcz` uncomputes it — that is `mcz_mat_act`'s permutation `id`, inside
@@ -4098,7 +4098,7 @@ theorem grProgC_zeroAt_above_inputs {dim : Nat} (n k s anc rec : Nat)
       omega
   exact hkz C hC _ (FormalRV.QParamSpec.BasisZeroAt.zeroAt_pureOf dim q _ hqd rfl)
 
-/-! ## §13 THE WHOLE `ensures` BAND `[0, rec + n)`, END TO END -/
+/-! ## §13 The whole `ensures` band `[0, rec + n)`, end to end -/
 
 theorem grProgC_zeroAt_below_records {dim : Nat} (n k s anc rec : Nat)
     (hn : 2 ≤ n) (hanc : n ≤ anc) (hrec : anc + (n - 2) ≤ rec) (hdimW : rec + n + n ≤ dim)
@@ -4168,7 +4168,7 @@ theorem groverProgram_row_closed (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s an
   groverProgram_correct de F c dim n k s anc rec hRN C
     (fun q hq => grProgC_zeroAt_below_records n k s anc rec hn hanc hrec hdimW q hq C hC)
 
-/-! ## §15 ANTI-VACUITY -/
+/-! ## §15 Anti-vacuity -/
 
 /-- **THE ROW IS NOT MET BY REFUSAL** — the lowering EXISTS at a live point, and the `ensures`
     band there has TWELVE wires, so `padBand dim [] M = 1` is not what makes it true. -/

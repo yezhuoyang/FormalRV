@@ -47,7 +47,7 @@ def exec (M : Device) (env : String → Nat) : QECProg → Kern → Option Kern
       iterate (fun i t => exec M (upd env v i) body t)
         (lo.eval env) (hi.eval env - lo.eval env) s
 
-/-! ## §2. THE INVARIANT SURVIVES ANY PROGRAM. -/
+/-! ## §2. The invariant survives any program. -/
 
 /-- A loop preserves whatever its body preserves, at any trip count. -/
 theorem iterate_preserves (M : Device) (f : Nat → Kern → Option Kern)
@@ -94,7 +94,7 @@ theorem exec_no_overlap (M : Device) (p : QECProg) (env : String → Nat) (s s' 
     (hinv : KernOK M s) (h : exec M env p s = some s') : pairwiseDisjoint s'.live = true :=
   (exec_preserves M p env s s' hinv h).disj
 
-/-! ## §3. THE QPE LADDER AS A PARAMETRIC PROGRAM.
+/-! ## §3. The QPE ladder as a parametric program.
 
 The loop is now a NODE of the program, its bound is the symbolic parameter `k`, and the code
 distance is the symbolic parameter `d`.  The whole program is six statements of source at every
@@ -168,7 +168,7 @@ theorem qpe_safe (k d : Nat) (hd : 0 < d) : KernOK tinyBoard (bootState (k * d))
   exact ⟨by decide, by intro g hg; exact absurd hg (by simp [bootState]), by decide, by decide,
          by intro h; exact absurd h (by simp [bootState])⟩
 
-/-! ## §4. SEPARATING OBLIGATIONS. -/
+/-! ## §4. Separating obligations. -/
 
 /-- **THE PROGRAM IS NOT THE EMPTY ONE.**  A zero-cycle ladder would satisfy §3 trivially; this
 one runs `d` cycles per round. -/
@@ -207,7 +207,7 @@ theorem singleton_merge_refused :
 
 #eval IO.println (qpeProg.pretty 0)
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean iterate_preserves
 #verify_clean exec_preserves

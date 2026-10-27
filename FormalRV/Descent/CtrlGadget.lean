@@ -70,7 +70,7 @@ def ctlAncParam : String := "__anc"
 #guard dropCtl (ctlName "toff") = "toff"
 #guard isCtl "toff" = false
 
-/-! ## §2. THE SLOT TABLE.
+/-! ## §2. The slot table.
 
 **IT CANNOT BE A FORMULA OFF THE DECLARED WIDTHS.**  A `.prog`'s `[q: …]` is a conservative
 bound, and the bounds do not nest: `modMulInPlace[q: 4*bits + 3]` (`Shor.prog:124`) is placed
@@ -87,7 +87,7 @@ structure CtlSlots where
 
 abbrev SlotTable := String → CtlSlots
 
-/-! ## §3. THE BODY RULE.
+/-! ## §3. The body rule.
 
 The first nine arms are `Circ.ctrlOne`'s (CtrlElim.lean:253-270) verbatim — same X→CX, CX→CCX,
 CCX→three-Toffolis-through-`anc`, and the same structural congruences.  Only the last two are new. -/
@@ -306,7 +306,7 @@ def outCall : Circ :=
 def outCallMut : Circ := .call (ctlName "toff") [.lit 0, .lit 1, .lit 2, .lit 4, .lit 3] MapExpr.idM
 #guard sweepG tenv tenv' 8 [] 4 5 srcCall outCallMut = false
 
-/-! ### §4c. A CONTROLLED CALL ACROSS A WINDOW — arm 2.  **This is the `Shor` shape.**
+/-! ### §4c. A controlled call across a window — arm 2.  This is the `Shor` shape.
 
 Window at 1, so the callee's local wires 0,1,2 are absolute 1,2,3.  Its local `cw = 3`/`anc = 4`
 are absolute 4,5.  The OUTER control is wire 0 — BELOW the window, exactly as Shor's `j < m`. -/
@@ -397,7 +397,7 @@ def chainEnv : GadgetEnv := [chainA, chainB, chainC]
 #guard (ctlClose slots0 tenv 4 ["nosuch"]) = none
 
 
-/-! ## §5. THE WHOLE-PROGRAM PASS, AND ITS OUTPUT INVARIANT.
+/-! ## §5. The whole-program pass, and its output invariant.
 
 **THE INVARIANT IS `ctrlPPMReady`, NOT `ctrlFree`, AND THAT IS THE POINT.**  `Circ.elimCtrl`
 promises `ctrlFree` (`CtrlElim.lean:1001`), and `ShorCapstone.lean:199` depends on it — so the
@@ -494,7 +494,7 @@ def toyShorOut : Circ := (elimCtrlG slots0 ancDemo toyShor).getD .skip
 #guard (match toyShorOut with
         | .seq _ (.ctrl _ (.Rz _ _)) => true | _ => false)
 
-/-! ### §5b. THE REFUSALS OF THE WHOLE-PROGRAM PASS. -/
+/-! ### §5b. The refusals of the whole-program pass. -/
 
 -- A control over a body the rules cannot take is refused by the WHOLE pass, not silently
 --   passed through.  THE BODY MUST BE UNITARY: a measurement under a coherent branch has no
@@ -514,7 +514,7 @@ def toyShorOut : Circ := (elimCtrlG slots0 ancDemo toyShor).getD .skip
 #guard ctrlPPMReady (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2))) = true
 
 
-/-! ## §6. CONTROLLED HADAMARD, VALIDATED AGAINST THE 2×2 MATRICES.
+/-! ## §6. Controlled Hadamard, validated against the 2×2 matrices.
 
 **§4'S SWEEP IS BLIND HERE AND WOULD PASS FOR ANY EMISSION.**  `Circ.applyNat` maps `H` to the
 identity ("NOT diagonal: no bit-value meaning") and `Rz` to the identity ("diagonal: genuinely the
@@ -586,7 +586,7 @@ private def udgM : M2 := (m2of (ryNegC (.lit 0))).getD idM2
 #guard (m2of (ryPosC (.lit 0))).isSome   -- the reader really read the emitted term
 #guard (m2of (.CX (.lit 0) (.lit 1))).isNone  -- and refuses what it cannot represent
 
-/-! ### §6b. THE TWO FACTS THAT MAKE `ctrlH` CORRECT. -/
+/-! ### §6b. The two facts that make `ctrlH` correct. -/
 
 -- `U` and `U†` are EXACT adjoints.  This is not pedantry: `Rz` carries a global phase, and a
 --   residual one here would be invisible in isolation but RELATIVE once `ctrlH` sits under a
@@ -612,7 +612,7 @@ private def uDepth3 : M2 :=
                     (.H (.lit 0))) (sGateC (.lit 0)))).getD idM2
 #guard !(closeM (mmul (mmul uDepth3 zM) udgM) hM)
 
-/-! ### §6d. AND THE EMITTED TERM REALLY HAS THAT SHAPE — the link between §6 and `ctrlOneG`. -/
+/-! ### §6d. And the emitted term really has that shape — the link between §6 and `ctrlOneG`. -/
 
 -- `ctrlH` is `U† ⨾ CZ ⨾ U`, and the middle factor is a CONTROLLED PHASE, which is why a
 --   controlled Hadamard needs no ancilla and no Toffoli.
@@ -626,7 +626,7 @@ private def uDepth3 : M2 :=
 
 
 
-/-! ## §7. NESTED (MULTI-) CONTROL IS REFUSED — BY DECISION, NOT BY OMISSION.
+/-! ## §7. Nested (multi-) control is refused — by decision, not by omission.
 
 **THE CORPUS DOES NOT USE IT, AND SUPPORTING IT WOULD BE UNTESTED GENERALITY.**  Counted, not
 assumed: there are exactly SEVEN `ctrl` statements in every `.prog` in the tree, and every one is

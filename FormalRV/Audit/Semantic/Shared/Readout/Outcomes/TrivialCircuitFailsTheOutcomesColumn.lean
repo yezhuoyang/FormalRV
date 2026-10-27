@@ -30,7 +30,7 @@ open FormalRV.Audit.SemanticEnforcement (setAt_false_fold)
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability
   (zeros_record_fails_the_event evalF_one_eighth)
 
-/-! ## §1.  A BAND PROJECTOR ON A BASIS STATE — now on the RAIL.
+/-! ## §1.  A band projector on a basis state — now on the rail.
 
 `bandProj` folds one `BaseUCom.proj` per band wire.  Against `f_to_vec dim f` each factor either
 acts as the identity (its bit agrees with `f`) or annihilates (it disagrees) — so the fold is the
@@ -49,7 +49,7 @@ read it from there.  A second copy would be a second proof path for the same fac
 
 open FormalRV.QParamSpec.BasisBandProj (projFold_mul_f_to_vec bandProj_mul_f_to_vec)
 
-/-! ## §2.  THE BORN READ OF THE ALL-ZERO STATE. -/
+/-! ## §2.  The Born read of the all-zero state. -/
 
 /-- Every band wire is at `|0⟩`, so any value with a set bit inside the band reads `0`. -/
 theorem bandReadsProb_zeros_eq_zero (dim : Nat) (ws : List Nat) (v : Nat)
@@ -63,7 +63,7 @@ theorem bandReadsProb_zeros_eq_zero (dim : Nat) (ws : List Nat) (v : Nat)
   rw [← Matrix.mul_assoc, bandProj_mul_f_to_vec dim ws _ (fun _ => false) hw, if_neg hcond,
     Matrix.zero_mul, Matrix.trace_zero]
 
-/-! ## §3.  `eventProb = 0` WHEN THE PREDICATE EXCLUDES THE ALL-ZERO RECORD.
+/-! ## §3.  `eventProb = 0` when the predicate excludes the all-zero record.
 
 `eventProb` sums the band's Born weight over every record value the predicate accepts.  Against the
 all-`|0⟩` state exactly one value carries weight — `v = 0` — and that is the one value the repaired
@@ -120,8 +120,8 @@ theorem eventProb_zeros_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     rw [bandReadsProb_zeros_eq_zero dim WS v hWSmem hbits]
     split <;> rfl
 
-/-! ## §3b.  EVERY PARAMETER AT A `blockCtx` IS A NATURAL NUMBER — SO A BARE PARAMETER
-    (THE RECORD BASE `top`) IS NOT AN ASSUMPTION.
+/-! ## §3b.  Every parameter at a `blockCtx` is a natural number — so a bare parameter
+    (the record base `top`) is not an assumption.
 
 `blockCtx` builds `vars` as `("dim", ↑dim) :: env.map (fun p => (p.1, ↑p.2))` — every entry is a
 `Nat` cast — and `Ctx.lookupVar` defaults to `0`, which is `((0 : ℕ) : ℂ)`.  So a `.var` at a
@@ -168,7 +168,7 @@ theorem blockCtx_recBase_of_qWidth_var (b : SpecBlock) (de : DefEnv) (fuel dim :
       = toN (SExpr.evalF de fuel (blockCtx b de fuel dim env) (SExpr.var s)) := by
   simp [Ctx.recBase, blockCtx, hq, SExpr.evalF, Ctx.lookupVar]
 
-/-! ## §4.  THE GENERIC THEOREM.
+/-! ## §4.  The generic theorem.
 
 EVERY HYPOTHESIS IS READ OFF THE PARSED BLOCK, and §5 discharges each of them at
 `Gidney2025.prog` — three by `rfl` against the artifact, one from the block's own wire bound, one
@@ -305,7 +305,7 @@ theorem blockCtx_dim_value (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (env :
     SExpr.evalF de fuel (blockCtx b de fuel dim env) (SExpr.var "dim") = ((dim : Nat) : ℂ) := by
   simp [SExpr.evalF, Ctx.lookupVar, blockCtx]
 
-/-! ### §6b.  THE CONTROL — AND IT DISCRIMINATES.
+/-! ### §6b.  The control — and it discriminates.
 
 House rule: ship the witness where the two readings disagree.  §4's `hBoundIsPositive` is exactly
 that hinge.  Against the SAME all-zero output state and the SAME predicate, a bound of `0` is

@@ -27,7 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
+/-! ## §1 The program and spec halves, from the file -/
 
 prog_env cxGadgets from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 prog_def cxProgC from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
@@ -65,7 +65,7 @@ qparmspec_def cxMulInPlaceConstReq from "FormalRV/Audit/CainXu2026/CainXu2026.pr
 qparmspec_def cxCosetPrepReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cosetPrepFromZero"
 qparmspec_def cxExpMeasureReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cxExpMeasure"
 
-/-! ## §3 THE PINS
+/-! ## §3 The pins
 
 These are `rfl` against the PARSE, so a drifting `.prog` moves them.  That is the point: the
 alternative is a Lean file that keeps compiling while the program it claims to be about has

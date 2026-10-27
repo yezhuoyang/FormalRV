@@ -45,7 +45,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore
 open Matrix
 
-/-! ## §1 CLEAN ON A WIRE SET -/
+/-! ## §1 Clean on a wire set -/
 
 /-- **EVERY WIRE OF `W` IS IN `|0⟩`.**  `SuppAt dim w false ρ` is `P⁰_w ρ P⁰_w = ρ` — the same
 predicate the writer arm of `specTriple` is stated with, so the obligation's own `assumes`
@@ -87,7 +87,7 @@ theorem cleanOn_append_right {dim : Nat} {W₁ W₂ : List Nat} {ρ : DensityMat
     (h : CleanOn dim (W₁ ++ W₂) ρ) : CleanOn dim W₂ ρ :=
   cleanOn_mono (fun _ hw => List.mem_append.mpr (Or.inr hw)) h
 
-/-! ## §2 THE CONDITIONAL RELATIONS -/
+/-! ## §2 The conditional relations -/
 
 /-- **`Cp` LOWERS `Cs` UP TO `J`, ON INPUTS CLEAN ON `W`.**  The unconditional
 `LowersUpToJunk` is the case `W = []`. -/
@@ -127,7 +127,7 @@ theorem lowersUpToJunkOn_refl {dim : Nat} (W : List Nat) (C : BaseCom dim) :
     LowersUpToJunkOn W C C id :=
   fun _ _ => rfl
 
-/-! ## §3 CLEANLINESS IS PRESERVED — BY FRESH COMMANDS AND BY RESOURCE-LOCAL JUNK
+/-! ## §3 Cleanliness is preserved — by fresh commands and by resource-local junk
 
 Both facts are one-liners over the existing rail, and both are needed by the sequence rule: the
 first step's COMPILED channel must deliver the second step's precondition (a fact about `Cp₁`),
@@ -181,7 +181,7 @@ theorem cleanOn_c_eval_embedU_of_fresh {dim : Nat} {W : List Nat} (hW : ∀ w �
     {σ : DensityMat dim} (hσ : CleanOn dim W σ) : CleanOn dim W (c_eval (Com.embedU U) σ) :=
   cleanOn_c_eval_of_fresh hW (Com.embedU U) (fun w hw => hfresh w hw) hσ
 
-/-! ## §4 THE SEQUENCE RULE
+/-! ## §4 The sequence rule
 
 `useq Cp₁ Cp₂` lowers `useq Cs₁ Cs₂` up to `J₂ ∘ J₁` on inputs clean on `W`, provided
   (i)   step 1 lowers on `W₁`, and `W`-clean inputs are `W₁`-clean;
@@ -223,7 +223,7 @@ theorem encapsulatesGateOn_seq {dim : Nat} {W W₁ W₂ : List Nat}
   rw [c_eval_embedU_seq U₁ U₂ ρ]
   exact lowersUpToJunkOn_useq h₁ h₂ hcomm hW₁ hpres ρ hρ
 
-/-! ## §5 THE FOLD RULE
+/-! ## §5 The fold rule
 
 Over an arbitrary seed `(A, B, J0, Wl)`, exactly as `lowersUpToJunk_foldl`, with per-step wire
 sets `W k` and one extra hypothesis: step `k`'s COMPILED channel preserves cleanliness on every

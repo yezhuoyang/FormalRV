@@ -41,7 +41,7 @@ open FormalRV.Examples.Grover (grGadgets grDefs)
 
 set_option maxHeartbeats 4000000
 
-/-! ## §1 THE PARSES — THE ANTI-DRIFT PINS
+/-! ## §1 The parses — the anti-drift pins
 
 These are what stop the repair from being silently reverted: if anyone puts `1` back, these
 `rfl`s go RED. -/
@@ -80,7 +80,7 @@ theorem mcz_resource_is_not_empty : czMczR.resource ≠ [] := by
 theorem diffusion_resource_is_not_empty : czDifR.resource ≠ [] := by
   rw [diffusion_resource_is_the_parse]; simp
 
-/-! ## §2 THE MEASUREMENT, IN THE BUILD
+/-! ## §2 The measurement, in the build
 
 Every one of these is `Circ.cost?` on the PARSED corpus env, closed by `rfl` — the kernel does the
 pricing.  They are stated at FOUR points per row and at BOTH `mcz` arms (`n = 2` takes the bare
@@ -209,7 +209,7 @@ theorem program_refutes_the_old_form :
   ∧ 2*5 + 2*(4*5 + 2*2 + 6) = 70 := by
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-/-! ## §4 THE COLUMNS
+/-! ## §4 The columns
 
 These are the SPEC side: the block is satisfied by the stated `Cost`.  The link to the circuit
 is §2, at four widths.  `SExpr.sub` is TRUE subtraction over ℂ; writing the rows at `n = m + 2`
@@ -270,7 +270,7 @@ theorem diffusion_specCostOK (F : Nat) (c : Ctx) (m : Nat)
   · trivial
   · trivial
 
-/-! ### §4a THE COLUMNS CAN REJECT -/
+/-! ### §4a The columns can reject -/
 
 theorem mcz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m + 2) : ℕ) : ℂ))
@@ -307,7 +307,7 @@ theorem diffusion_refutes_the_old_twentyone (F : Nat) (c : Ctx)
     ¬ specCostOK czDifR grDefs F c { cliff := 21 } :=
   diffusion_refutes_a_wrong_clifford F c 3 hn { cliff := 21 } (by decide)
 
-/-! ## §5 THE AXIOM GATE -/
+/-! ## §5 The axiom gate -/
 
 #print axioms mcz_is_priced
 #print axioms diffusion_is_priced

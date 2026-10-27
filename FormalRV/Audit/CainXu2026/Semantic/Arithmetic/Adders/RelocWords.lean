@@ -62,8 +62,6 @@ abbrev geAdderMiddleBody : SExpr :=
         (SExpr.app "bit" [.var "y", SExpr.add (.var "j") (.lit 1)]))
       ((SExpr.lit 2).pow (.var "j")))
 
-/-! ## §3 Values -/
-
 /-! ## §4 The arithmetic carry IS the majority recursion -/
 
 theorem adder_carry_eq_carryB (x y : Nat) :

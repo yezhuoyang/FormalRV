@@ -38,7 +38,7 @@ theorem mem_rowCells (row col0 n cr cc : Nat) :
       simp only [Prod.mk.injEq]
       omega
 
-/-! ## §2. DISJOINTNESS OF SPANS. -/
+/-! ## §2. Disjointness of spans. -/
 
 /-- **TWO SPANS OF ONE ROW ARE DISJOINT WHEN THEIR COLUMNS DO NOT MEET.**  Either span may come
 first, so a caller does not have to know which patch is to the left. -/
@@ -60,7 +60,7 @@ theorem rowCells_disjoint_of_row (r₁ r₂ a m b n : Nat) (h : r₁ ≠ r₂) :
   rw [mem_rowCells]
   omega
 
-/-! ## §3. THE REGISTER FILE. -/
+/-! ## §3. The register file. -/
 
 /-- `k` logical patches of width `width`, laid side by side in row `row`: slot `j` occupies columns
 `[j·width, (j+1)·width)`.  Listed from the top index down, matching the `alloc` stack. -/
@@ -92,7 +92,7 @@ theorem regFile_pairwiseDisjoint (row width : Nat) :
       exact ⟨disjointAll_regFile row width (k * width) k (Nat.le_refl _),
              regFile_pairwiseDisjoint row width k⟩
 
-/-! ## §4. THE CORRIDOR CLEARS THE BOARD. -/
+/-! ## §4. The corridor clears the board. -/
 
 /-- **A CORRIDOR IN ITS OWN ROW COLLIDES WITH NO SLOT**, at every width and every slot count.
 This is `canAlloc`'s and `canRequest`'s `disjointAll` clause, discharged once for the whole file
@@ -156,7 +156,7 @@ theorem slotE_size (env : String → Nat) (row w i : IdxExpr) :
     (evalRegion env (slotE row w i)).length = w.eval env := by
   rw [evalRegion_slotE, rowCells_length]
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean mem_rowCells
 #verify_clean rowCells_disjoint

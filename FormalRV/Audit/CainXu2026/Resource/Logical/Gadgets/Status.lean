@@ -27,7 +27,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ## §10 WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
+/-! ## §10 What remains, and why — the column-by-column ledger
 
 **PROVED (28 of 28) — but the last one AT ONE POINT, see the below.**
 

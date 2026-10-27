@@ -39,7 +39,7 @@ namespace FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookup (ulG ulD ulCasc_cost ulUnc_cost)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
-/-! ## §1 THE ZERO-BIT SUM, AND `popcN ≤ m` — WITHOUT A NEW INDUCTION
+/-! ## §1 The zero-bit sum, and `popcN ≤ m` — without a new induction
 
 `Grover.sum_bitmask` counts SET bits.  `ulAddrFlips` counts CLEAR ones.  Rather than write a
 second bitmask induction beside it, pair the two summands: `(if b then 0 else 1) + (if b then 1
@@ -75,7 +75,7 @@ theorem the_complement_is_tight :
 #print axioms popcN_le
 
 
-/-! ## §2 `popc` AS A VALUE OVER `unarylookup.prog`'s OWN `DefEnv`
+/-! ## §2 `popc` as a value over `unarylookup.prog`'s own `DefEnv`
 
 `popc` and `bit` reach this file through `unarylookup.prog`'s `use ../Cuccaro/cuccaro.prog`, so
 the `DefEnv`-general chain in `CorpusArithResourceCuccaro` §1 applies unchanged — these two `rfl`s
@@ -90,7 +90,7 @@ theorem ul_bit_lookup : ulD.find? (fun p => p.1 == "bit")
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
 
-/-! ## §3 `ulAddrFlips` — THE ZERO-COUNTING BITMASK LOOP, INDEX REVERSED -/
+/-! ## §3 `ulAddrFlips` — the zero-counting bitmask loop, index reversed -/
 
 qparmspec_def rAF from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulAddrFlips"
 
@@ -233,7 +233,7 @@ theorem ulAddrFlips_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ulAddrFlips_refutes_a_wrong_clifford
 
 
-/-! ## §4 `ulWordCnots` — THE SAME LOOP OVER AN ARRAY-VALUED MASK
+/-! ## §4 `ulWordCnots` — the same loop over an array-valued mask
 
 THIS IS THE FIRST ARITHMETIC ROW WHOSE MASK IS NOT A PARAMETER.  The guard tests a bit of
 `T[tOff + v]`, so the circuit side reads an `ArrEnv` and the spec side reads `Ctx.lookupArr`.
@@ -419,7 +419,7 @@ theorem ulWordCnots_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
 #print axioms ulWordCnots_refutes_a_wrong_clifford
 
 
-/-! ## §5 `ulIteration` — FIVE CALLS, AND THE LADDER PAYS THE TOFFOLIS
+/-! ## §5 `ulIteration` — five calls, and the ladder pays the Toffolis
 
 `ulAddrFlips ⨾ ulPrefixCascade ⨾ ulWordCnots ⨾ ulPrefixUncompute ⨾ ulAddrFlips`.  The two
 ladder legs contribute all `2w` Toffolis and NO Cliffords; the two flip legs contribute
@@ -610,7 +610,7 @@ theorem ulIteration_refutes_five_at_the_measured_point (F : Nat) (c : Ctx) (TO :
 #print axioms ulIteration_refutes_a_wrong_clifford
 
 
-/-! ## §5b `ulMultiIteration` — THE Σ ROW, AND IT IS THE ONE WINDOWED DEPENDS ON
+/-! ## §5b `ulMultiIteration` — the Σ row, and it is the one windowed depends on
 
 `for 0 ≤ k < 2^w: ulIteration(…, (2^w − 1) − k)`.  The cell is a CALL whose cost VARIES with `k`
 (through both `popc(w, v)` and the table entry `T[tOff+v]`), so this is
@@ -875,7 +875,7 @@ theorem the_measured_multi_iteration_sum :
 
 
 
-/-! ## §6 ANTI-VACUITY — THE PARAMETRIC THEOREMS REPRODUCE THE MEASURED WALK
+/-! ## §6 Anti-vacuity — the parametric theorems reproduce the measured walk
 
 These instantiate the lemmas above at the points `#eval Circ.cost? …` was run at, and pin the
 numbers it printed.  THE POPCOUNTS DIFFER ON PURPOSE, and for `ulAddrFlips` they include BOTH
@@ -910,7 +910,7 @@ example (aenv : ArrEnv) : Circ.cost? [] aenv (elabAt ulG aenv 24 []
   ulAddrFlips_cost 20 5 9 [] aenv
 
 
-/-! ## §7 THE ROWS PRICED ELSEWHERE
+/-! ## §7 The rows priced elsewhere
 
 `unarylookup.prog` has ten gadgets.  The four prefix-ladder rows are priced in
 `CorpusArithResourceUnaryLookup`, four rows here, and the self-recursive `ulGrayWalk` and its root

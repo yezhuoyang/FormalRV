@@ -166,7 +166,7 @@ theorem requires_of_layout (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : N
     holds_le _ _ _ _ _ _ _ he hc h.records_after,
     holds_le _ _ _ _ _ _ _ hce (valN_var _ _ _ _ _ hv.hdim) h.records_fit⟩
 
-/-! ## §2 THE LABELS: THE STEP'S FAMILY, AND THE TWO LEAF LABELS IT PASSES THROUGH -/
+/-! ## §2 The labels: the step's family, and the two leaf labels it passes through -/
 
 def labS (dlogBase n cb z x : Nat) (q : Nat) : Bool :=
   if dlogBase ≤ q ∧ q < dlogBase + 3 * (n + 2) then
@@ -395,7 +395,7 @@ theorem labFin_eq (dim n cl modulus dlogBase cb z x : Nat)
   · rw [if_neg (by omega), if_neg (by omega), testBit_bitWord_high _ _ _ (by omega)]
     exact (labS_high dim n cl modulus dlogBase cb z _ h hz q (by omega)).symm
 
-/-! ## §3 THE FAMILY AS A DENSITY -/
+/-! ## §3 The family as a density -/
 
 abbrev Index := Nat × Nat
 
@@ -616,7 +616,7 @@ theorem records_rest (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (by have := h.width; omega))] at hw
   exact output_no_record dim n cl modulus dlogBase cb h w hw ⟨h1, h2⟩
 
-/-! ## §4 THE WRITERS ON A CLEAN BACKGROUND ARE THE LABELS -/
+/-! ## §4 The writers on a clean background are the labels -/
 
 theorem input_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) (h : Layout dim n cl modulus dlogBase cb)
@@ -718,7 +718,7 @@ theorem command_is_lowering (dim m cl modulus dlogBase cb G : Nat) (env : VarEnv
   gUnloop2Step_lower dim m cl modulus dlogBase cb G env env
 
 
-/-! ## §6 THE PREPARED ROW, THE BLOCK, THE PARSED CONTRACT -/
+/-! ## §6 The prepared row, the block, the parsed contract -/
 
 
 #verify_clean source_fields

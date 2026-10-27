@@ -46,7 +46,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 
-/-! ## §1 THE DENOTATION OF A PPM PROGRAM -/
+/-! ## §1 The denotation of A PPM program -/
 
 /-- **THE ONE ARROW FROM A PPM PROGRAM TO `BaseCom`.**  Inline the gadget calls, translate the
 leaves with slot allocation, then the repo's single lowering.
@@ -63,7 +63,7 @@ noncomputable def ppmDenote (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv) 
   (toCircFreshInlined genv ifuel ancBase mBase measAnc p).bind
     (fun c => c.toBaseCom aenv dim env 0)
 
-/-! ## §2 THE OBLIGATION -/
+/-! ## §2 The obligation -/
 
 /-- **THE PARAMETER POINT — ONE, DERIVED FROM THE CIRCUIT'S OWN ENVIRONMENT.**
 
@@ -148,7 +148,7 @@ Read: there is at least one `dim` and one environment the precondition admits. -
 def ppmSpecSat_nonvacuous (b : SpecBlock) (de : DefEnv) (fuel : Nat) : Prop :=
   ∃ (dim : Nat) (env : VarEnv), b.pre de fuel (ctxOfEnv dim env)
 
-/-! ## §3 THE TRANSPORT, STATED
+/-! ## §3 The transport, stated
 
 The `.prog` obligation and the `.qppm` obligation differ in ONE place — the arrow into `Circ`.
 So the whole transport is the agreement of two circuits under `Circ.toBaseCom`, and it factors:
@@ -265,7 +265,7 @@ theorem ppmSpecSat_of_denote_cEquiv
   obtain ⟨Cp, Cs, hCp, hEq, hspec⟩ := h dim env hpre
   exact ⟨Cp, hCp, specTriple_congr_cEquiv (BaseCom.c_equiv_sym hEq) hspec⟩
 
-/-! ## §4 THE ANTI-VACUITY CONTROLS
+/-! ## §4 The anti-vacuity controls
 
 A transport theorem that held of ANY two programs would be worthless.  These pin that `ppmSpecSat`
 is a real constraint: it is FALSE when the lowering fails, and it does not follow from nothing. -/

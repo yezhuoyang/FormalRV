@@ -60,7 +60,7 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §0 THE LEDGER BINDING
+/-! ## §0 The ledger binding
 
 `scripts/surveys/survey_basis_rows.py` only scans lean files that THEMSELVES bind a `Corpus/` `.prog`.
 Without these three lines the rows below would be PROVED AND UNCOUNTED — which is exactly what
@@ -75,7 +75,7 @@ theorem lkSegReqRow_is_the_corpus_req : lkSegReqRow = lkSegReq := rfl
 theorem lkCohReqRow_is_the_corpus_req : lkCohReqRow = lkCohReq := rfl
 theorem lkLookupReqRow_is_the_corpus_req : lkLookupReqRow = lkLookupReq := rfl
 
-/-! ## §1 THE THREE ROWS -/
+/-! ## §1 The three rows -/
 
 /-- **THE `unaryQROMSegCoh` ROW.**  Arbitrary `c : Ctx`, arbitrary table, arbitrary
     `base`/`tOff`, arbitrary `posStride > 0`, symbolic `d` and `W`, all four band bases free. -/

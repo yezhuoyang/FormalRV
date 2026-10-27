@@ -26,8 +26,8 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §10″ ✅✅ **STATUS, 2026-08-25/c — 19 OF 19.  §10′ AND §10 BELOW ARE SUPERSEDED IN THEIR
-COUNTS AND IN EVERY "OPEN"/"BLOCKED" SENTENCE THEY CONTAIN.**
+/-! ## §10″ ✅✅ status, 2026-08-25/c — 19 of 19.  §10′ and §10 below are superseded in their
+counts and in every "open"/"blocked" sentence they contain.
 
 READ THIS FIRST.  §10′ (below) says "13 of 19 welded, 6 open, and they are one chain"; §10 (below
 that) says "ten welded / eight remaining".  **Both are the state of an earlier pass.**  The chain
@@ -53,7 +53,7 @@ that) says "ten welded / eight remaining".  **Both are the state of an earlier p
 * This file proves the RESOURCE column only.  The `assumes`/`ensures`/`outcomes` halves are
   `SemanticProof.lean`'s business and are NOT touched here. -/
 
-/-! ## §10′ ✅ **STATUS, 2026-08-25/b — §10 BELOW IS SUPERSEDED IN ITS COUNTS**
+/-! ## §10′ ✅ status, 2026-08-25/b — §10 below is superseded in its counts
 
 AND §10′ IS ITSELF SUPERSEDED BY §10″ ABOVE (2026-08-25/c): the six columns it calls OPEN are
 §§19–24 and all six are closed.  Kept for its MEASUREMENTS, which are still accurate; do not quote
@@ -166,7 +166,7 @@ column; adding them to the shared rail behind that agent's back is what the brie
 apply to `max(L − 1, 0)` (at `L = 0` the ℂ side is `−1`), so without it the `rot` key of
 `gIdealIQFT` has no route to ℕ at all. -/
 
-/-! ## §10 WHAT IS **NOT** DONE, SAID PLAINLY (COUNTS SUPERSEDED BY §10′ ABOVE)
+/-! ## §10 What is not done, said plainly (counts superseded by §10′ above)
 
 1. **TEN COLUMNS ARE WELDED; EIGHT OF THE EIGHTEEN `resource` BLOCKS ARE NOT.**  The ten are
    `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout` (§9), `gRunwayAdd` (§11),

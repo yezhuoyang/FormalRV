@@ -168,7 +168,7 @@ theorem mmSwap_refutes_five (F : Nat) (c : Ctx) :
     ¬ specCostOK mmSwapR mmGD F c { cliff := 5 } :=
   mmSwap_refutes_a_wrong_clifford F c { cliff := 5 } (by decide)
 
-/-! ### §1b `mmSwapAccMult` — `clifford: 3 * bits`, PARAMETRIC
+/-! ### §1b `mmSwapAccMult` — `clifford: 3 * bits`, parametric
 
 The cell is a CALL to `mmQubitSwap`, whose cost is the constant of §1a, so the loop walk is
 `Grover.cost_unrollAsc_const` — the SAME rule `gidFinalCxCascade` uses.  No induction is written. -/
@@ -544,7 +544,7 @@ theorem pplWF_refutes_one_at_seven (F : Nat) (c : Ctx) (tv mv : Nat)
   pplWF_refutes_a_wrong_clifford F c 3 tv mv 7 hW ht hm hTc { cliff := 1 } (by decide)
 
 
-/-! ## §3 THE OBLIVIOUS RUNWAY ADDER — five rows, and the TWO MISSING LOOP SHAPES
+/-! ## §3 The oblivious runway adder — five rows, and the two missing loop shapes
 
 **THE COST LEDGER HAD ONE LOOP SHAPE OF THREE, AND THAT — NOT ARITHMETIC — IS WHAT BLOCKED
 EVERY CUCCARO-BACKED ROW.**  `runway.prog`'s five gadgets all bottom out in `ccAdder`, and
@@ -676,7 +676,7 @@ theorem the_three_shapes_differ (a b : Circ) :
   intro h
   cases h
 
-/-! ### §3a `cuccaro.prog`'s TWO CHAINS AND `ccAdder`, PRICED AT AN ABSTRACT WIDTH
+/-! ### §3a `cuccaro.prog`'s two chains and `ccAdder`, priced at an abstract width
 
 These three are not `runway.prog` rows — they are `cuccaro.prog`'s, and their own `resource`
 blocks belong to that lane's column.  They are proved here because the five runway rows cannot be
@@ -739,7 +739,7 @@ theorem ccAdder_cost (N B F : Nat) (eenv lenv : List (String × Nat)) (aenv : Ar
   simp [cost_add_eq]
   omega
 
-/-! ### §3b THE FIVE RUNWAY ROWS -/
+/-! ### §3b The five runway rows -/
 
 /-- the three linear values every runway block is built out of, read off the spec `Ctx` once. -/
 theorem orw_val_mul_succ (F : Nat) (c : Ctx) (G m : Nat)
@@ -1088,13 +1088,13 @@ theorem orwAddK_refutes_one_segment_at_three (F : Nat) (c : Ctx)
   orwAddK_refutes_a_wrong_clifford F c 2 3 hgs hk { cliff := 12 } (by decide)
 
 
-/-! ## §4 REFUSALS — WHAT THIS FILE COULD **NOT** CLOSE, AND WHY
+/-! ## §4 Refusals — what this file could not close, and why
 
 REFUTED means the number in the `.prog` is WRONG and the measurement says so.  DEFERRED means the
 number is believed right and the STATEMENT SHAPE (or a missing rail rule) blocks the proof.  The
 two are not the same finding and are not mixed. -/
 
-/-! ### §4a **REFUTED — AND REPAIRED, 2026-08-24.  `cmaGidneyBackend` AND `mrGidneyBackend`**
+/-! ### §4a Refuted — and repaired, 2026-08-24.  `cmaGidneyBackend` and `mrGidneyBackend`
 
 `ControlledModAdd/ctrlmodadd.prog` and `ModAddReg/modaddreg.prog` each carry ONE gadget, and the
 two are the same alias of `maCtrlModAddConst` with the same, byte-identical, `resource` block.  As
@@ -1252,7 +1252,7 @@ theorem mr_clifford_cannot_be_a_function_of_bits_alone :
           = some { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 } :=
   ⟨by decide, mr_measured_at_six_A, mr_measured_at_six_B⟩
 
-/-! ### §4b THE DEFERRED LIST — **RE-TESTED 2026-08-24, AND MOST OF IT WAS STALE**
+/-! ### §4b The deferred list — re-tested 2026-08-24, and most of it was stale
 
 **READ THIS BEFORE INHERITING ANY LABEL BELOW.**  Every cluster was re-measured against
 `Circ.cost?` at ≥3 parameter points plus a held-out fourth.  The section's old preamble — *"none is
@@ -1324,7 +1324,7 @@ a statement shape — quantify the width `W` with `max(x,y)+1 = W` as a hypothes
 different row from the one proved here. -/
 
 
-/-! ## §5 THE GATE -/
+/-! ## §5 The gate -/
 
 #print axioms popc_value_gen
 #print axioms mmSwap_specCostOK

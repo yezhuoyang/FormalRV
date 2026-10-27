@@ -40,7 +40,7 @@ namespace FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Framework
 
-/-! ## §1 THE CONGRUENCE -/
+/-! ## §1 The congruence -/
 
 /-- **A BLOCK'S STATE COLUMN DEPENDS ON THREE FIELDS ONLY.**
 

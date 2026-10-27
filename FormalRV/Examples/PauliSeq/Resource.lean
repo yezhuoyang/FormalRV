@@ -84,7 +84,7 @@ theorem r91_refutes_one (F : Nat) (c : Ctx) : ¬ specCostOK r91 d91 F c { cliff 
   r91_refutes_a_wrong_clifford F c { cliff := 1 } (by decide)
 
 
-/-! ## §8 RUNG 5 — `PauliCall`, BOTH ROWS, AND THE DOOR IS NAMED
+/-! ## §8 Rung 5 — `PauliCall`, both rows, and the door is named
 
 THIS RUNG WAS DEFERRED WITH: *"its whole point is that the two rails inline
 through different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says

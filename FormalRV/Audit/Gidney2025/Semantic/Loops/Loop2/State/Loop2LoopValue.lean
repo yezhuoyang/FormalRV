@@ -37,7 +37,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.Loop2Arith
   (l2thrNat l2subNat l2fixNat loop2StepNat gLoop2Step_value)
 
-/-! ## §1 THE REFERENCE MODEL'S TRIP IS `loop2StepNat`
+/-! ## §1 The reference model's trip is `loop2StepNat`
 
 The two spellings were written independently — one transcribing the paper's Python, one the
 `.prog`'s `define` chain — and they agree on the nose.  The only gap is how the sign bit is read:
@@ -56,7 +56,7 @@ theorem pyLoop2_trip_is_loop2StepNat (cl md x n : Nat) :
   simp only [loop2StepNat, l2fixNat, l2subNat, l2thrNat, Nat.testBit_eq_decide_div_mod_eq,
     beq_iff_eq, decide_eq_true_eq]
 
-/-! ## §2 THE PARSE OF `pyLoop2At`, PINNED
+/-! ## §2 The parse of `pyLoop2At`, pinned
 
 READ OFF THE PARSE, NOT THE `.prog` TEXT.  The source writes TWO equations (`pyLoop2At(0, …)`
 and `pyLoop2At(k+1, …)`); the parser folds them into ONE body guarded by `iteCmp .eq k 0`, with the
@@ -84,7 +84,7 @@ theorem gPyLoop2_lookup :
   ⟨_, rfl, rfl, rfl⟩
 
 
-/-! ## §3 THE RECURSION, EVALUATED -/
+/-! ## §3 The recursion, evaluated -/
 
 /-- **`pyLoop2At(k, D, cl, md, x0)` IS THE `k`-PREFIX OF THE `loop2StepNat` FOLD.**
 
@@ -182,7 +182,7 @@ theorem gPyLoop2At_value :
         (Dv - 1 - k) (vcl _) (vmd _) hrec (vN _) (by omega)
 
 
-/-! ## §4 `pyLoop2` — WHAT `gLoop2`'s `ensures` ACTUALLY CITES -/
+/-! ## §4 `pyLoop2` — what `gLoop2`'s `ensures` actually cites -/
 
 /-- **`pyLoop2(D, cl, md, x0)` IS THE FULL `D-cl`-TRIP FOLD.**
 
@@ -221,7 +221,7 @@ theorem gPyLoop2_value (F : Nat) (c : Ctx) (DW CL MD X0 : SExpr) (Dv clv mdv x0v
   exact gPyLoop2At_value (Dv - clv) F c2 _ _ _ _ _ Dv clv mdv x0v
     (vKK _) (vDW _) (vcl _) (vmd _) (vx0 _) (by omega)
 
-/-! ## §5 CONTROLS -/
+/-! ## §5 Controls -/
 
 /-- CONTROL — **PAST THE FUEL THE CLAUSE READS `0`, IT DOES NOT FAIL.**  `evalF`'s `.app` arm at
 zero fuel returns `0`, so an `ensures` citing a recursive define at insufficient fuel is not an

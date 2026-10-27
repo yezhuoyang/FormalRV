@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 THE WIRE LIST OF A STRIDED `q`-BAND
+/-! ## §1 The wire list of a strided `q`-band
 
 The mirror of `wires_range_zero`.  Three `SExpr`s are evaluated instead of one, and the count is
 passed in rather than computed — see the header for why a division would be a trap. -/
@@ -38,7 +38,7 @@ theorem wires_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
       hn]
   rfl
 
-/-! ## §2 ONE CELL OF A STRIDED KET
+/-! ## §2 One cell of a strided ket
 
 The mirror of `writerCells_range_mem`.  A row consumes this to learn, of an arbitrary cell the
 writer produced, WHICH wire it is and WHICH bit it carries — the strided case differs only in that
@@ -65,7 +65,7 @@ theorem writerCells_strided_mem (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST e : 
     simp [hget]
   · simp
 
-/-! ## §3 AND THE BASIS STATE IT PREPARES
+/-! ## §3 And the basis state it prepares
 
 `basisOf` is `writeBits` over exactly the list §1 computes, so this is §1 transported.  A row uses
 it to name the concrete `BasisFn` its `assumes` hands the channel. -/
@@ -83,7 +83,7 @@ theorem basisOf_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST e : SExpr)
   simp only [basisOf, wires_strided_q de F c LO HI ST lo hi st n hlo hhi hst hst0 hn,
              valN_toN he]
 
-/-! ## §4 THE STRIDE-3 TARGET REGISTER, NAMED
+/-! ## §4 The stride-3 target register, named
 
 `Gidney2025.prog` writes `q[base+1, base+3*W+1 : 3)` wherever it means "the target register".
 This is that band's wire list, with the ceiling discharged once so no row repeats the `omega`. -/
@@ -102,7 +102,7 @@ theorem wires_targetBand (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr) (W
   wires_strided_q de F c LO HI ST 1 (3 * W + 1) 3 W hlo hhi hst (by omega)
     (strideThree_count W)
 
-/-! ## §5 THE SAME BAND IN `c`-SPACE — AND THE `recBase` IT CARRIES
+/-! ## §5 The same band in `c`-space — and the `recBase` it carries
 
 `Band.wires` PREPENDS `c.recBase` to a `Space.c` band, and NOTHING ON THE CIRCUIT SIDE DOES:
 `Circ.toBaseCom`'s `.measure` and `.cif` arms read the record index UNSHIFTED (`GateLangLower.lean`

@@ -86,6 +86,4 @@ theorem not_mWin (n accBase addBase q : Nat) (hv : accBase + n ≤ addBase)
   have h3 : q ≠ addBase + n := fun h => hq (Or.inr (Or.inr h))
   omega
 
-/-! ## §3 The row on the lowered fold, then bound to the parsed call -/
-
 end FormalRV.Audit.CainXu2026.RelocUmaRow

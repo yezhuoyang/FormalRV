@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE TWO FOLD IDENTITIES -/
+/-! ## §1 The two fold identities -/
 
 /-- **`m` TRIPS OF A CONSTANT-MASKED FLIP XOR IN THE MASK'S LOW `m` BITS.**
 
@@ -147,7 +147,7 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
           cases d <;> simp [(by simpa using hc : Nat.testBit cst M = false)]
         · rw [hb j hjM]
 
-/-! ## §2 THE LOWERINGS
+/-! ## §2 The lowerings
 
 The CELL lowering mentions no gadget table — the cell is an `ite` over two leaves — so it is
 stated once, unconditionally.  The LOOP lowering does need one `rfl` about a particular table (that

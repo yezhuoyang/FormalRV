@@ -67,7 +67,7 @@ instance (W M a v : Nat) : Decidable (InWindow W M a v) := by
   unfold InWindow
   exact decidable_of_iff (∃ s ∈ Finset.range W, (s + a) % M = v) (by simp)
 
-/-! ## §2. THE PRE-MEASUREMENT STATE — `|ψ̃₁⟩`
+/-! ## §2. The pre-measurement state — `|ψ̃₁⟩`
 
 `enc e s` is the machine's basis state with exponent `e` and output register `s`.  Keeping it
 abstract is deliberate: the layout is the frozen program's business, and pinning it here would make
@@ -108,7 +108,7 @@ theorem preparesMaskedState_of_phaseClean {dim : Nat} {u : BaseUCom dim} {σ π}
   rw [signed_superposition_of_phaseClean h _ _ _ hclean]
   exact Finset.sum_congr rfl (fun p hp => by rw [hval p hp])
 
-/-! ## §3. THE POST-MEASUREMENT STATE — `|ψ₂⟩`
+/-! ## §3. The post-measurement state — `|ψ₂⟩`
 
 Grouping `maskedFinal` by the measured output value.  This is the statement the whole circuit exists
 to produce, and the one `main.tex:1295` says the paper's simulator cannot check. -/
@@ -175,7 +175,7 @@ theorem maskedFinal_by_outcome (dim : Nat) (enc : Nat → Nat → (Nat → Bool)
   refine Finset.sum_congr rfl (fun v _ => ?_)
   rw [consistentSet, Finset.sum_filter]
 
-/-! ## §4. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROL -/
+/-! ## §4. Non-vacuity and the attributable negative control -/
 
 /-- NON-VACUITY: `R(v)` is inhabited where the paper needs it — at `v = V e` every exponent whose
 window starts there survives, for any positive mask width. -/

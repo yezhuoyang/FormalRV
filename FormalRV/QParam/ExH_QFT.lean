@@ -100,7 +100,7 @@ exercises. These are lemmas about `GExpr.eval`, not a spec, so `SPEC_NORM` rule 
 -- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
-/-! ## §2. LAYER 1 — ELABORATION
+/-! ## §2. Layer 1 — elaboration
 
 Every statement in this section is an equation between `Circ`s. `dim` does not appear and could
 not; no matrix, no state, no ket. -/
@@ -185,7 +185,7 @@ theorem elab_iqftLadder_capture (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (en
     rw [hlo, ht, show t - (t + 1) = 0 from by omega, unrollAsc_zero]
   · rw [elab_H, ht]
 
-/-! ## §3. THE SHIPPED LOWERING — `Circ` to the repo's `BaseCom`
+/-! ## §3. The shipped lowering — `Circ` to the repo's `BaseCom`
 
 Still structure: `Option (BaseCom dim)` equations. `Circ.toBaseCom` (`GateLangLower.lean:64`) is
 the repo's own single lowering; this file does not define a second one. The mirrors below are
@@ -264,7 +264,7 @@ theorem iqftLadder_lowers (genv : GadgetEnv) (aenv : ArrEnv) (f dim : Nat) (env 
   rw [elab_iqftLadder genv aenv f env nv tv jv htn hjt, hn, unrollDown]
   exact toBaseCom_downFrom aenv dim n env off n Circ.skip Com.cskip rfl
 
-/-! ## §4. LAYER 2 — THE TARGET
+/-! ## §4. Layer 2 — the target
 
 Ordinary linear algebra on the repo's `BaseCom` / `BaseUCom` / matrices. **NOTHING in this section
 mentions `Circ`, `elabAt`, `GExpr` or an environment**: delete §1-§3 and §4 still compiles. The
@@ -390,7 +390,7 @@ theorem downCom_acts (n : Nat) (hn : 0 < n) (f : Nat → Bool) :
   have hI : uc_eval (real_QFTinv_layer n : BaseUCom n) = IQFT_matrix n := iqft_correct n hn
   rw [← key, hI]
 
-/-! ## §5. COMPOSITION — THE C-SPEC
+/-! ## §5. Composition — the C-spec
 
 One theorem joining §1-§3 (structure) to §4 (state), through the canonical one-call entry point
 `Lang.circUnitary?` = `comUnitary ∘ toBaseCom ∘ elabAt`. -/
@@ -548,7 +548,7 @@ theorem qft_A_gadget (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   rw [elab_iqftLadder genv aenv f env nv tv jv htn hjt, hn]
   exact qft_A env aenv n
 
-/-! ## §7. THE R-SPEC, PART 1 — THE COUNT
+/-! ## §7. The R-spec, part 1 — the count
 
 The RESOURCE path. It shares only elaboration with §4-§5: nothing below mentions a matrix, a state
 or `uc_eval`, and nothing above mentions `Cost`. `Circ.cost?` (`GateLang.lean:1187`) is the repo's
@@ -821,7 +821,7 @@ theorem qft_N_not_identity (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : V
     exact ne_of_gt (Real.sqrt_pos.mpr this)
   exact (one_div_ne_zero (by exact_mod_cast hpos)) hval.symm
 
-/-! ### N, "false at": OMITTING THE BIT REVERSAL, REFUTED AT `n = 2`
+/-! ### N, "false at": omitting the bit reversal, refuted at `n = 2`
 
 The three `rfl`s below evaluate `funbool_to_nat` at a CLOSED assignment. That is deliberate and
 unavoidable: `SPECS.md` §H1's `N` demands a *named configuration where the spec is false*, and a
@@ -890,7 +890,7 @@ theorem qft_N_bitRev_required_total (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
   have hex := circUnitary_iqftLadder genv aenv f 2 [("n", 2)] "n" "t" "j" rfl rfl 2 rfl
   exact ⟨_, hex, qft_N_bitRev_required genv aenv f _ hex⟩
 
-/-! ## §9. THE R-SPEC, PART 2 — DEPTH, AND THE REFUTATION OF THE SPEC'S DEPTH CLAUSE
+/-! ## §9. The R-spec, part 2 — depth, and the refutation of the spec's depth clause
 
 **The shipped depth analysis cannot see this circuit.** `Layering.toffoliDepth` counts TOFFOLI
 layers (`Layering.lean:180`) and the QFT ladder contains no Toffoli, so it reports `0` for every
@@ -1288,7 +1288,7 @@ theorem rz_chain_angle_sum (k : Nat) :
       field_simp
       ring
 
-/-! ## §11. VERIFIER GATE
+/-! ## §11. Verifier gate
 
 Every public declaration of this module, through the repo's own proof gate: no `sorry`, no
 `native_decide`, no new axiom. (`#verify_clean` prints the axiom set it accepted; the build log is

@@ -49,7 +49,7 @@ open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables EntryCtx entryBound entry
   entryBound_iff entryLaw_iff)
 open FormalRV.Shor.Witness (winProd)
 
-/-! ## THE CONJUNCTS OTHER THAN THE TABLE LAWS -/
+/-! ## The conjuncts other than the table laws -/
 
 theorem valNapp2 (de : DefEnv) (fu : Nat) (c : Ctx) (nm p1 p2 : String) (bd : SExpr)
     (a1 a2 : SExpr) (x1 x2 r : Nat)

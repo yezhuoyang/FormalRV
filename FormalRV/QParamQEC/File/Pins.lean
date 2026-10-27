@@ -13,7 +13,7 @@ namespace FormalRV.QParamQEC.File
 open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC QecDecl
 open FormalRV.PPM.Prog FormalRV.QParamQEC.Parser
 
-/-! ## §16. PINS FOR THE TYPED-REGISTER GRAMMAR (§0b).
+/-! ## §16. Pins for the typed-register grammar (§0b).
 
 These are `#guard`s, not theorems — `/-! … -/`, never `/-- … -/`, because `#guard` is not a
 declaration and an orphaned doc comment is a parse error. -/
@@ -61,7 +61,7 @@ private def repDecl : StabDecl :=
 #guard (resolveRegs [⟨"Rep", 3, 1, "1", some repDecl, none⟩]
           [⟨"Rep", .lit 1, "P"⟩]).toOption.isSome
 
-/-! ### §16d′.  §0d — THE REGISTRY MAY SUPPLY THE BASIS, AND THE SCOPE IS PINNED.
+/-! ### §16d′.  §0d — the registry may supply the basis, and the scope is pinned.
 
 The file-level controls are `scripts/probes/ProbeRegistryBasis.lean` (15/15, message-asserted, with the
 DISCRIMINATING pair and the DECLARED-WINS oracle).  These are the unit-level pins, and they exist
@@ -130,7 +130,7 @@ exercised, and saying so is better than a guard that pretends otherwise. -/
 
 end TypedRegisterPins
 
-/-! ## §17. PINS FOR THE STABILIZER DECLARATION (§0c). -/
+/-! ## §17. Pins for the stabilizer declaration (§0c). -/
 
 section StabPins
 
@@ -197,7 +197,7 @@ test cannot be passed by repeating a row until the count is right. -/
 
 end StabPins
 
-/-! ## §16c. PINS FOR THE SEAM'S WIDTH (`obMergedK`'s `Σ k − t`).
+/-! ## §16c. Pins for the seam's width (`obMergedK`'s `Σ k − t`).
 
 Each pin PARSES A WHOLE FILE.  The obligation IS the parse — `runObligs` runs inside
 `parseQecSource` — so a pin calling `obMergedK` directly would test a function the reader might not
@@ -239,7 +239,7 @@ private def pinOK (K : Nat) (seam : String) (blk : Bool) : Bool :=
 -- THE FLAT BATCH READS TOO — the shape the ground reader can also read (§13, Lane 4).
 #guard  pinOK 1 "mergeBatch Z[R[0][0]] & Z[R[0][1]]" false
 
-/-! ### `when … merge` PASSES **ONE** PSEUDO-TARGET, AND THIS IS WHAT PINS IT.
+/-! ### `when … merge` passes one pseudo-target, and this is what pins it.
 
 NO SHIPPED `.qec` USES `when parity … merge` — grepped, zero files in `Examples` and
 `Exercises` — so without this fixture that call site is argued and not tested, and a later reader
@@ -275,7 +275,7 @@ private def condOK (K : Nat) : Bool := (parseQecSource (condSrc K)).toOption.isS
 
 end BatchWidthPins
 
-/-! ## §16d. PINS FOR THE PARALLEL SEAM'S NON-INTERFERENCE CONDITION (§9a).
+/-! ## §16d. Pins for the parallel seam's non-interference condition (§9a).
 
 THE DISCRIMINATING PAIR IS `intra`: one `[[4,2,2]]` block, two logicals, and the ONLY difference
 between the accepted file and the refused one is which two operators the seam names — same `n`, same

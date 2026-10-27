@@ -17,7 +17,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 68 — Stage helpers on `cuccaro_input_F` directly (with bridging). -/
+/-! ## Stage helpers on `cuccaro_input_F` directly (with bridging). -/
 
 /-- **Helper — `cuccaro_input_F` at `controlIdx` outside workspace is `false`.** -/
 theorem cuccaro_input_F_at_controlIdx_outside_eq_false
@@ -38,7 +38,7 @@ theorem update_input_F_controlIdx_false_eq_F
     exact (cuccaro_input_F_at_controlIdx_outside_eq_false bits x controlIdx hx hcontrol_out).symm
   · rw [update_neq _ _ _ _ hq]
 
-/-! ## Tick 68 — Deliverable C: control=false candidate state_eq. -/
+/-! ## Deliverable C: control=false candidate state_eq. -/
 
 /-- **HEADLINE Deliverable C — control = false state equality for the
 controlled mod-N add candidate.** -/
@@ -118,7 +118,7 @@ theorem sqir_style_controlledModAddConst_candidate_control_false_state_eq
   exact Gate.applyNat_CX_at_control_false_eq_id_fun controlIdx 1
     (cuccaro_input_F 2 false 0 x) h_F_at_ctrl
 
-/-! ## Tick 68 — Control = false target / workspace consequences. -/
+/-! ## Control = false target / workspace consequences. -/
 
 /-- **Control=false target decode = x.** -/
 theorem sqir_style_controlledModAddConst_candidate_target_decode_control_false

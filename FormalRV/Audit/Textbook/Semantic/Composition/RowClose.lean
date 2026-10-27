@@ -57,7 +57,7 @@ set_option maxHeartbeats 1000000
 
 namespace FormalRV.QParamSpec.CorpusShorRow.WireA
 
-/-! ## §0 THE BLOCK THIS FILE CLOSES, BOUND HERE
+/-! ## §0 The block this file closes, bound here
 
 `scripts/surveys/survey_basis_rows.py` only scans lean files that THEMSELVES bind a `Corpus/` `.prog`
 (`_CORPUS_LEAN_BYDIR` / `_lean_binding_a_corpus_prog`). This file inherits `shShorReq` through an
@@ -82,7 +82,7 @@ open FormalRV.QParamSpec.BasisRail (gateCom)
 open FormalRV.QParam (elabAt)
 open FormalRV.Arithmetic
 
-/-! # §1  THE FRAGMENT LOWERS TO A `gateCom`, NOT MERELY `c_equiv` TO ONE -/
+/-! # §1  The fragment lowers to a `gateCom`, not merely `c_equiv` to one -/
 
 theorem foldl_gateCom_shift (dim off : Nat) (gt : Nat → Gate) :
     ∀ (l : List Nat) (sG : Gate),
@@ -231,7 +231,7 @@ theorem slEmbed_toBaseCom_gateCom (dim : Nat) (aenv : ArrEnv) :
   | call _ _ => intro hfrag; exact absurd hfrag (by simp [slEmbed])
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [slEmbed])
 
-/-! # §2  `Com.control?` SUCCEEDS ON A `gateCom` WHOSE WIRES ALL SIT ABOVE THE CONTROL
+/-! # §2  `Com.control?` succeeds on a `gateCom` whose wires all sit above the control
 
 This is what makes the loop's lowering a THEOREM rather than a hypothesis: `Circ.toBaseCom`'s
 general `.ctrl` arm returns `none` whenever `Com.control?` refuses, so without this the row's
@@ -269,7 +269,7 @@ theorem control?_gateCom_gateShift (dim m c : Nat) (hc : c < m) :
         omega
   | seq g h ihg ihh => exact Com.control?_useq c ihg ihh
 
-/-! # §3  THE LOOP'S BODY, PINNED -/
+/-! # §3  The loop's body, pinned -/
 
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.QParamSpec
@@ -330,7 +330,7 @@ theorem envJ_cstinv (m bits N aa ainv rec k : Nat) :
   rw [Nat.zero_add]
   rfl
 
-/-! # §4  THE CELL'S ELABORATION AND ITS LOWERING -/
+/-! # §4  The cell's elaboration and its lowering -/
 
 /-- the ground cell, at trip `k`: `ctrl k (embed m (modMulMCP(bits, N, cst_k, cstinv_k) @ id()))`.
     the fuel arithmetic is FORCED — `elabAt` spends one unit at the `forRange`, one at the
@@ -371,7 +371,7 @@ theorem cell_body_lowers (dim m bits N a ainv F : Nat) (env venv : VarEnv) :
     (slEmbed_embed (GExpr.lit m) _ (slEmbed_accepts_modMulMCP bits N a ainv F env)) venv 0 _ hg
   rwa [gateShift_add, Nat.zero_add] at h
 
-/-! # §5  THE COMPILED TRIP CELL, AND ITS `OuterRelabel` -/
+/-! # §5  The compiled trip cell, and its `OuterRelabel` -/
 
 /-- the compiled trip cell — `Com.control?`'s own output on the trip's `gateCom`. -/
 noncomputable def shCell (dim m bits N aa ainv : Nat) (k : Nat) : BaseCom dim :=
@@ -727,7 +727,7 @@ theorem mpLoop_is_recLoop (dim m bits N aa ainv rec F : Nat) (venv : VarEnv) :
    `by simpa [nexpr_eval, shorEnv] using measurePhase_call_lowers …`.
    ───────────────────────────────────────────────────────────────────────────── -/
 
-/-! # §6  THE LOOP — `(R2_Residual)`, DISCHARGED
+/-! # §6  The loop — `(R2_Residual)`, discharged
 
 the cell hypothesis is **BOUNDED** (`∀ k < n`), matching `outerRelabel_modexpLoop`.  The two
 shipped `toBaseCom_unrollAsc`s both demand `∀ k`, which is FALSE here past `k = m`. -/
@@ -770,7 +770,7 @@ theorem shModLoop_outerRelabel (dim m bits N aa ainv rec F : Nat) (venv : VarEnv
   exact outerRelabel_modexpLoop m bits N aa ainv (shCell dim m bits N aa ainv) m
     (fun j hj => cell_outerRelabel dim m bits N aa ainv j hj hb1 hdim)
 
-/-! # §7  THE TAIL (`qftInv ⨾ measurePhase`) ONLY HAS TO PRESERVE `ZeroAt`
+/-! # §7  The tail (`qftInv ⨾ measurePhase`) only has to preserve `ZeroAt`
 
 This is the SAME `KZ` calculus `kz_shProgC` already runs, but at a WORK-BAND wire rather than a
 band-3 one — and it applies there for exactly the same two reasons: `qftInv(m,0)` and
@@ -796,7 +796,7 @@ theorem kz_tail (dim q m bits N aa ainv rec G : Nat) (hqm : m ≤ q)
     have hne := hqrec w hwm
     simpa [nexpr_eval, shorEnv] using hne
 
-/-! # §8  **GOAL 2 (`ShorWorkClean`), DISCHARGED** -/
+/-! # §8  Goal 2 (`ShorWorkClean`), discharged -/
 
 /-- the program's lowering, split into `nparH ⨾ (loop ⨾ tail)` — a `rfl` (`elab_seq` is one). -/
 theorem shProgC_elab_split (m bits N aa ainv rec F : Nat) :
@@ -869,7 +869,7 @@ theorem shor_correct (de : DefEnv) (Fs : Nat) (c : Ctx)
     hm hmb hd hw hrm hR hC
     (shorWorkClean_proved dim m bits N aa ainv rec R F C hbits hrec hdim hN h2N hinv hRv hC)
 
-/-! # §10  ANTI-VACUITY
+/-! # §10  Anti-vacuity
 
 Four things could make the above green and empty, and each gets a witness:
   (a) the loop might not LOWER at all — `KZ`/`ShorWorkClean` both read `∀ C, lowering = some C → …`,

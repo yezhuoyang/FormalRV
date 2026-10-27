@@ -56,7 +56,7 @@ open FormalRV.QParamSpec.CostCallLoop (cost_call_forRange_sum_env cost_call_forR
 
 set_option maxHeartbeats 4000000
 
-/-! ## §1 THE CALLEE'S CLIFFORD CELL, AS A ℕ FUNCTION OF THE CONSTANT
+/-! ## §1 The callee's Clifford cell, as A ℕ function of the constant
 
 This is `maCtrlModAddConst`'s own proved `clifford`, named so the fold can quantify over it.
 It is NOT a new claim — `maCtrlModAddConst_cost` is where it is established. -/
@@ -75,7 +75,7 @@ theorem finset_sum_eq_list_sum (g : Nat → Nat) : ∀ n : Nat,
   | zero => simp
   | succ t ih => rw [Finset.sum_range_succ, ih, List.range_succ]; simp
 
-/-! ## §2 THE PARSES — READ, NEVER GUESSED (`#eval repr` first, then pinned) -/
+/-! ## §2 The parses — read, never guessed (`#eval repr` first, then pinned) -/
 
 qparmspec_def mmtsR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maMultTargetSwap"
@@ -149,7 +149,7 @@ theorem mmc_resource_is_not_empty : mmcR.resource ≠ [] := by
 theorem mmip_resource_is_not_empty : mmipR.resource ≠ [] := by
   rw [mmip_resource_is_the_parse]; simp
 
-/-! ## §3 THE PRICED PARSES
+/-! ## §3 The priced parses
 
 FUEL IS `F + <numeral>` throughout — a bare numeral cannot compose into a caller, and a fully
 symbolic fuel does not reduce.  `groundAfter`'s fuel MUST be the numeral: it recurses on fuel and
@@ -240,7 +240,7 @@ theorem mmip_cost (F m Nv av ainvv mbv : Nat) (A B C E D : GExpr) (env : List (S
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq]
   exact ⟨by omega, by omega, by omega, trivial, trivial⟩
 
-/-! ## §4 THE SPEC SIDE — ONE Σ BRIDGE, THREE FOLDS
+/-! ## §4 The spec side — one Σ bridge, three folds
 
 The multiplier is an ARBITRARY `SExpr` with its ℕ value as a hypothesis, so
 `maModMultInPlace`'s `(N − ainv) % N` fold is this same lemma at a different argument. -/
@@ -283,7 +283,7 @@ theorem ctrlCliff_fold_eval (F : Nat) (c : Ctx) (CE : SExpr) (m Nv av mbv : Nat)
       (by rw [evalF_var_any]; exact hN'))
     (by omega) hN2 hmod
 
-/-! ## §5 THE THREE COLUMNS -/
+/-! ## §5 The three columns -/
 
 theorem mmts_specCostOK (F : Nat) (c : Ctx) (mbv : Nat)
     (hmb : c.lookupVar "multBits" = ((mbv : ℕ) : ℂ)) :
@@ -418,7 +418,7 @@ theorem mmip_specCostOK (F : Nat) (c : Ctx) (m Nv av ainvv mbv : Nat)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- ops
 
-/-! ## §6 THE NEGATIVE CONTROLS — at an ARBITRARY `Cost`
+/-! ## §6 The negative controls — at an arbitrary `Cost`
 
 Everything above shows the block is SATISFIED.  Only these show it can REJECT. -/
 
@@ -508,7 +508,7 @@ theorem mmts_refutes_eleven_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK mmtsR maGD F c { cliff := 11 } :=
   mmts_refutes_a_wrong_clifford F c 4 hmb { cliff := 11 } (by decide)
 
-/-! ## §7 THE AXIOM GATE -/
+/-! ## §7 The axiom gate -/
 
 #print axioms finset_sum_eq_list_sum
 #print axioms mmts_cost

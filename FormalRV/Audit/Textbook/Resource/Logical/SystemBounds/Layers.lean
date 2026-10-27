@@ -41,7 +41,7 @@ namespace FormalRV.Audit.Vanilla.SystemBounds
 open FormalRV.QEC.Semantics.Sched
 open FormalRV.System.PPMBridge
 
-/-! ## §1.1 THE FLOOR ON A CHECKED LAYERING, FOR ANY ELEMENT TYPE AND ANY RELATION. -/
+/-! ## §1.1 The floor on a checked layering, for any element type and any relation. -/
 
 /-- **ANY CHECKED LAYERING OF WIDTH `w` HAS AT LEAST `|p| / w` LAYERS.**
 
@@ -70,7 +70,7 @@ theorem layers_ge_of_layeringOK {α : Type} [DecidableEq α] {compat : α → α
 
 #verify_clean layers_ge_of_layeringOK
 
-/-! ## §1.2 THE SAME FLOOR ON THE BRIDGE OBJECT — NO EXTRA HYPOTHESIS. -/
+/-! ## §1.2 The same floor on the bridge object — no extra hypothesis. -/
 
 /-- **EVERY `LayeredPPM` OBEYS THE FLOOR.**
 
@@ -83,7 +83,7 @@ theorem layeredPPM_layers_ge (B : LayeredPPM) :
 
 #verify_clean layeredPPM_layers_ge
 
-/-! ## §1.3 THE CEILING FORM — WHAT THE RUNTIME LOWER BOUND ACTUALLY CONSUMES. -/
+/-! ## §1.3 The ceiling form — what the runtime lower bound actually consumes. -/
 
 /-- The arithmetic step, isolated once: `n ≤ L · w` and `0 < w` give `⌈n/w⌉ ≤ L`.
 
@@ -120,7 +120,7 @@ theorem merges_ge_ceil_of_width_le (B : LayeredPPM) {w : Nat} (hw : 0 < w) (hB :
 
 #verify_clean merges_ge_ceil_of_width_le
 
-/-! ## §1.4 ANTI-VACUITY: THE FLOOR IS ATTAINED, AND IT EXCLUDES SOMETHING. -/
+/-! ## §1.4 Anti-vacuity: the floor is attained, and it excludes something. -/
 
 /-- **THE FLOOR IS TIGHT — AN ADMISSIBLE WIDTH-2 LAYERING MEETS IT WITH EQUALITY.**
 
@@ -149,7 +149,7 @@ theorem no_four_measurement_width2_layering_below_two
 
 #verify_clean no_four_measurement_width2_layering_below_two
 
-/-! ### COMPUTED, NOT VERIFIED
+/-! ### Computed, not verified
 
 The ceiling really is a ceiling at the sizes this development schedules (these are `#guard`s — a
 computation, not a kernel-checked theorem about the artifact). -/
@@ -164,8 +164,8 @@ computation, not a kernel-checked theorem about the artifact). -/
 -- `lp_layering_transports`, `lp_counterfactual_also_serial_at_witness`) is APPENDED HERE by task
 -- W2-T12.  Do not add §1 material below this marker.
 
-/-! ## §2 (W2-T12) THE LP ADMISSIBILITY RELATION — AND WHY THE PARALLELISM-MAXIMISING
-SCHEDULER RETURNS THE SERIAL LAYERING ON IT.
+/-! ## §2 (W2-T12) the LP admissibility relation — and why the parallelism-maximising
+scheduler returns the serial layering on it.
 
   ## WHAT §2 IS
   §1 bounds the layer count from below for a schedule of a GIVEN width.  §2 fixes the width on the
@@ -230,7 +230,7 @@ open FormalRV.PPM.Prog
 open FormalRV.QEC.LogicalLayout
 open FormalRV.QEC.Semantics.NoPair
 
-/-! ### §2.1 THE LP RELATION AND ITS TWO IMMEDIATE CONSEQUENCES. -/
+/-! ### §2.1 The LP relation and its two immediate consequences. -/
 
 /-- **THE LP ADMISSIBILITY RELATION.**  The three-LP operation zone hosts ONE surgery gadget
 at a time (`operation_zone_refuses_two_processor_gadgets`, deficit 672 / 293), and every PPM this
@@ -261,7 +261,7 @@ theorem lp_layering_transports {w : Nat} {q : List PPMStmt} {ls : List (List PPM
 
 #verify_clean lp_layering_transports
 
-/-! ### §2.2 THE HEADLINE: GREEDY = SERIAL ON LP. -/
+/-! ### §2.2 The headline: greedy = serial on LP. -/
 
 /-- **THE PARALLELISM-MAXIMISING SCHEDULER, RUN ON THE LP RELATION, RETURNS THE SERIAL
 LAYERING — FOR EVERY PROGRAM, AT EVERY PARAMETER POINT.**
@@ -284,7 +284,7 @@ theorem lp_greedy_is_serial (q : List PPMStmt) :
 
 #verify_clean lp_greedy_is_serial
 
-/-! ### §2.3 WIDTH ONE IS FORCED — NOT DECLARED (docstring re-export). -/
+/-! ### §2.3 Width one is forced — not declared (docstring re-export). -/
 
 /-- **EVERY LP-ADMISSIBLE LAYER HOLDS AT MOST ONE MEASUREMENT**, whatever width `w` the
 checker was run at.
@@ -322,7 +322,7 @@ theorem lp_width_one_forced {w : Nat} {q : List PPMStmt} {ls : List (List PPMStm
 
 #verify_clean lp_width_one_forced
 
-/-! ### §2.4 THE COUNTERFACTUAL WIDTH-2 RELATION — LABELLED, NEVER A HEADLINE. -/
+/-! ### §2.4 The counterfactual width-2 relation — labelled, never a headline. -/
 
 /-- Two statements touch no common code BLOCK: every wire of `s` and every wire of `t` are mapped by
 `blockOf` to different blocks.
@@ -358,7 +358,7 @@ theorem ppmCompatLP_le_ppmCompat (blockOf : Nat → Nat) :
 
 #verify_clean ppmCompatLP_le_ppmCompat
 
-/-! ### §2.5 CTRL-13 — EVEN THE COUNTERFACTUAL IS SERIAL AT THE WITNESS. -/
+/-! ### §2.5 Ctrl-13 — even the counterfactual is serial at the witness. -/
 
 /-- A pair of statements whose wires all sit in ONE block is refused by `differentBlock`, provided
 both actually touch a wire. -/
@@ -440,7 +440,7 @@ theorem lp_counterfactual_also_serial_at_witness {blockOf : Nat → Nat} {blk : 
 
 #verify_clean lp_counterfactual_also_serial_at_witness
 
-/-! ### §2.6 THE OPPOSITE CONTROL — THE WIDTH-2 MACHINERY IS NOT DEAD.
+/-! ### §2.6 The opposite control — the width-2 machinery is not dead.
 
 A relation that refuses everything makes every collapse theorem cheap, so §2.5 on its own proves
 nothing about the artifact: it must be shown that `ppmCompatLP` CAN fire, and that greedy CAN merge
@@ -502,7 +502,7 @@ theorem lp_merges_eq_length (q : List PPMStmt) :
 
 #verify_clean lp_merges_eq_length
 
-/-! ### COMPUTED, NOT VERIFIED (§2)
+/-! ### Computed, not verified (§2)
 
 `#guard`s — computations, not kernel-checked theorems about the artifact.  They record the shape of
 the two verdicts side by side on a four-statement program: LP serialises it, the scaled-block

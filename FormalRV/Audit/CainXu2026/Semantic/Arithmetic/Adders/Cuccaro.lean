@@ -34,7 +34,7 @@ A `define` THAT DOES NOT RESOLVE EVALUATES TO `0`, SILENTLY (`SExpr.evalF`'s `.a
 would be a claim about the constant `0` and would still be green.  Hence: the parsed `cxDefs`, and
 a `rfl` lookup pin. -/
 
-/-! ## §3 THE THREE-WIRE CUCCARO CELLS — `cuccaroMAJ` and `cuccaroUMA`
+/-! ## §3 The three-wire Cuccaro cells — `cuccaroMAJ` and `cuccaroUMA`
 
 Both blocks, as parsed:
 
@@ -50,23 +50,17 @@ THE FUEL IS `F+4` AND IT IS ARITHMETIC, NOT TASTE: a `.call` costs one, each `.s
 and the leaf costs one.  `CorpusArithCuccaro.ccMajCell_lower` states the identical body at the
 identical `F+4`. -/
 
-/-! ### §3a THE CIRCUIT -/
-
-/-! ### §3b THE CHANNEL — §13's `c_eval_useq_basis` over §2's three gate corollaries -/
-
 /-! ### §3c THE `assumes` ASSIGNMENT — three one-wire bands, read off the parse
 
 `basisOf` of a `tensor` is the RIGHT writer applied to the LEFT's result, so the three
 `writeBits_one` rewrites come out in `.prog` order and the outermost write is the LAST factor. -/
 
-/-! ### §3d THE BINDER PREFIX, DISCHARGED ONCE
+/-! ### §3d The binder prefix, discharged once
 
 **THE BLOCK'S `∀` PREFIX IS PART OF THE CLAIM.**  `specTriple` applies `underBinders` to
 `b.binders`, and both blocks here open with `∀ u < 2 . ∀ v < 2 . ∀ z < 2 .`.  Reading the
 assertions in the CALLER's `Ctx` instead would leave `u`/`v`/`z` unbound — and an unbound name
 evaluates to `0`, i.e. the row would silently mean only its `u = v = z = 0` instance. -/
-
-/-! ### §3e THE ROWS -/
 
 /-! ### §3f THE WELD — the row is about what the parsed CALL lowers to
 

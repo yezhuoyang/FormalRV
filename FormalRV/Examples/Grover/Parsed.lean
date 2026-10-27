@@ -75,7 +75,7 @@ theorem lookup_s (dim n k s anc rec : Nat) :
     (groverCtx dim n k s anc rec).lookupVar "s" = ((s : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, groverCtx_vars]
 
-/-! ### §1b THE EVALUATOR ARMS AND THE POPCOUNT LIVE IN THE CORE
+/-! ### §1b The evaluator arms and the popcount live in the core
 
 THEY USED TO LIVE HERE, AND DJ'S `resource` LINE NEEDED THE IDENTICAL SET.  A second copy is how
 a tree ends up with two evaluators, so they moved to `FormalRV/QParamSpec/QParamEval.lean` — `evalF_add'`
@@ -83,7 +83,7 @@ a tree ends up with two evaluators, so they moved to `FormalRV/QParamSpec/QParam
 `evalF_popcount`, all generalised over the `DefEnv` and over the variable NAMES.  What stays below
 is the part that is genuinely Grover's: `zeroBits`, which is `Grover.lean`'s own function. -/
 
-/-! ## §2 THE ONE REAL ARITHMETIC STEP — the inlined `zeroBits`
+/-! ## §2 The one real arithmetic step — the inlined `zeroBits`
 
 `FormalRV/Examples/Grover/GroverLegacy.prog` writes `n - (Σ i < n . (s >> i) % 2)` where the design corpus
 writes `zeroBits(n, s)`, because `FormalRV/QParamSpec/Parser.lean` refuses a recursive `define` twice over.
@@ -157,7 +157,7 @@ theorem grover_rbase_is_the_declared_width (dim n k s anc rec : Nat) :
   simp [natEnv, toN, toI, Ctx.lookupVar, SExpr.evalF]
   omega
 
-/-! ## §4 THE OBLIGATION — **THIS IS THE PARSE, NOT A `def`**
+/-! ## §4 The obligation — this is the parse, not a `def`
 
 Note what is NOT here: no `groverCost`, no `groverRcount`.  Those are `Grover.lean`'s words.
 This statement's content is one line of a `.prog` file.
@@ -240,7 +240,7 @@ theorem grover_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
   ⟨groverCost n k s, grover_R_count_holds n k s anc rec hn,
    grover_specCostOK_at_groverCost dim n k s anc rec hn⟩
 
-/-! ## §4b THE NEGATIVE CONTROL — **`specCostOK` CAN FAIL, AND HERE IS A COST THAT MAKES IT**
+/-! ## §4b The negative control — `specCostOK` can fail, and here is a cost that makes it
 
 A CONTROL THAT CANNOT DISCRIMINATE PROVES NOTHING.  Everything above shows the parsed column is
 SATISFIED by the shipped cost; none of it shows the column is capable of REFUSING one.  With an
@@ -285,7 +285,7 @@ theorem grover_corpus_clifford_is_refuted :
   have hzb : zeroBits 9 4 = 2 := rfl
   rw [hzb]; norm_num
 
-/-! ## §4c THE `R_depth` COLUMN, AS THE PARSE
+/-! ## §4c The `R_depth` column, as the parse
 
 `FormalRV/Examples/Grover/GroverLegacy.prog`'s `resource` line now also carries
 
@@ -335,7 +335,7 @@ theorem grover_R_depth_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
       push_cast; ring
     · rw [(FormalRV.Examples.Grover.Spec.grover_R_depth_holds n k s anc rec hn).1]
 
-/-! ## §5 THE `A` COLUMN, ALSO AS THE PARSE — **STATED, NOT PROVED**
+/-! ## §5 The `A` column, also as the parse — stated, not proved
 
 `FormalRV/Examples/Grover/GroverLegacy.prog` now carries
 
@@ -476,7 +476,7 @@ theorem grover_A_parsed_holds (dim n k s anc rec : Nat)
     exact FormalRV.Examples.Grover.Readout.grover_zeroAt_below_records
       dim n k s anc rec hW q (grover_assumes_band_wires_lt dim n k s anc rec q hq) C hC
 
-/-! ## §6 THE `S` COLUMN, AS THE PARSE — and the FUEL BOUND it inherits
+/-! ## §6 The `S` column, as the parse — and the fuel bound it inherits
 
 `FormalRV/Examples/Grover/GroverLegacy.prog` now carries, verbatim from `FormalRV/QParamSpec/QParam/Grover.prog:43`,
 
@@ -550,7 +550,7 @@ noncomputable def grover_S_parsed (fuel dim n k s anc rec : Nat) : Prop :=
         (FormalRV.Framework.BaseCom.c_eval C
           (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (fun _ => false)))
 
-/-! ## §V WHAT THIS FILE DOES **NOT** CLAIM
+/-! ## §V What this file does not claim
 
 **THE LEAN `def`s ARE NOT DELETED, AND COULD NOT BE.**  `groverRcount` (`Grover.lean:455`) is the
 TYPE of `GadgetSpec.R_count`, consumed by `groverSpec` (`:875`) and `groverSpecFull`

@@ -29,7 +29,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
-/-! ### §21h **THE WELD — `cainxu2026`'s COLUMN, AT §20's POINT**
+/-! ### §21h The weld — `cainxu2026`'s column, at §20's point
 
 `SpecCost.intro` of §20a's `rfl` (the circuit prices) and §21g (the line reads the same five
 numbers).  THE `∃` IS LOAD-BEARING and is doing work here: `cainxu2026_program_at_thirty_peels_refuses`
@@ -61,7 +61,7 @@ theorem cainxu2026_R_count_parsed_holds :
     (by norm_num)
   rwa [cxTopCost_at_the_point] at h
 
-/-! ### §21i THE CONTROLS — INCLUDING THE ONE THAT REFUTES THE POINT
+/-! ### §21i The controls — including the one that refutes the point
 
 These are not decoration.  The first two show the column is not vacuous in the lookup DATA; the
 third RETRACTS any reading of §21h as an anti-vacuity certificate. -/
@@ -118,8 +118,8 @@ theorem cainxu2026_point_subcounts :
   ⟨by decide, by decide, by decide, by decide⟩
 
 
-/-! ### §21j **THE ADMISSIBILITY QUESTION, MEASURED — §21i RETRACTED TWICE, TWO REAL
-DIVERGENCES FOUND BY STEPPING OFF THE DEGENERATE POINT, AND BOTH SINCE DISCHARGED BY A `.prog` FIX**
+/-! ### §21j The admissibility question, measured — §21i retracted twice, two real
+divergences found by stepping off the degenerate point, and both since discharged by a `.prog` fix
 (measured 2026-08-25 · discharged 2026-08-25)
 
 **READ THIS PARAGRAPH BEFORE ANY TABLE BELOW.**  When this section was written, the whole-program
@@ -465,7 +465,7 @@ theorem three_has_no_nontrivial_factor_pair :
 theorem nine_has_a_nontrivial_factor_pair : (3 : Nat) * 3 = 9 ∧ (3 : Nat) + 3 = 6 := by decide
 
 
-/-! ### §21k **THE ANTI-VACUITY CERTIFICATE THIS COLUMN NEVER HAD**  (2026-08-25)
+/-! ### §21k The anti-vacuity certificate this column never had  (2026-08-25)
 
 THE OTHER 32 COLUMNS EACH SHIP A `*_column_is_satisfiable`; `cainxu2026` shipped none, and that
 is not a bookkeeping omission — it is exactly how §21h read as CLOSED for hours while being welded at

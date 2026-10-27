@@ -30,7 +30,7 @@ namespace FormalRV.QParamSpec.QParamSpec.Bridge
 
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework Matrix
 
-/-! ## §1 THE WIRE LIST A `c` BAND NAMES
+/-! ## §1 The wire list a `c` band names
 
 `c[0,n)` with record base `rec` is wires `[rec, rec+1, …, rec+n-1]` — record-relative in the spec,
 absolute on the rail. -/
@@ -81,7 +81,7 @@ theorem bandProj_recWires_support {dim : Nat} (ρ : Square dim) (base n : Nat)
   rw [bandProj_recWires]
   exact range_foldl_proj_support ρ base bitAt n h
 
-/-! ## §2 THE BAND PROJECTOR IS A HERMITIAN IDEMPOTENT — **FROM THE CORE, NOT RE-PROVED**
+/-! ## §2 The band projector is A Hermitian idempotent — from the core, not re-proved
 
 An earlier revision of this file carried its own `prod_conjTranspose`, `prod_idem`,
 `bandFactors`, `bandFactors_pairwise` and a bespoke `trace_sandwich_eq`.  All of that has moved
@@ -100,7 +100,7 @@ theorem recWires_append (a m k : Nat) : recWires a m ++ recWires (a + m) k = rec
   refine congrArg₂ (· ++ ·) rfl (List.map_congr_left (fun j _ => ?_))
   simp [Nat.add_assoc]
 
-/-! ## §3 THE `|−⟩` PRIMITIVE — ONE DEFINITION, NOT TWO
+/-! ## §3 The `|−⟩` primitive — one definition, not two
 
 `|+⟩`/`|−⟩` are §6 PRIMITIVE WRITERS of the grammar, so the core owns them (`pmProj`, `pmMat`).
 Deutsch–Jozsa's `minusProj` is the same term as `pmProj … true` (`minusProj_is_pmProj`, in

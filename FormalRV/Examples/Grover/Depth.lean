@@ -688,7 +688,7 @@ theorem m_range_negative_control :
   simp at hw1
   omega
 
-/-! ## §M4.  NEW (ASSEMBLY LANE) — MEMBERSHIP THROUGH THE LOOP FOLD.
+/-! ## §M4.  New (assembly lane) — membership through the loop fold.
 
 The wire-range side conditions of every block rule are discharged, at the top of the assembly,
 from ONE fact: every wire occurring in an entry of the whole program's supports list is a wire of
@@ -735,7 +735,7 @@ open FormalRV.Shor.Program.Layering.Serial
 
 set_option maxRecDepth 40000
 
-/-! ## §13.2′  `Circ.reverse` REVERSES THE SUPPORTS LIST.  (FOUNDATION LANE, bonus rung) -/
+/-! ## §13.2′  `Circ.reverse` reverses the supports list.  (foundation lane, bonus rung) -/
 
 /-- **NARROWED 2026-08-20 — `ctrls` IS NOW PINNED TO `[]`, AND THE ∀-`ctrls` FORM IS FALSE.**
 
@@ -785,7 +785,7 @@ theorem opSupports_reverse (env : VarEnv) (aenv : ArrEnv) :
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ =>
       intro _ _ h; simp [cRev] at h
 
-/-! ## §23. THE PER-GADGET SUPPORTS LEDGER — BLOCK 1: THE AND CHAIN.  (ANDCHAIN LANE) -/
+/-! ## §23. The per-gadget supports ledger — block 1: the and chain.  (andchain lane) -/
 
 def andChainSeed (off anc : Nat) (deps : List Nat) : List Nat :=
   off :: (off + 1) :: (off + anc) :: deps
@@ -1023,7 +1023,7 @@ theorem andChain_supports_3_3_measured :
       = some [(true, [0,1,3])] :=
   (andChain_supports [] [] 0 (.lit 3) (.lit 3) 0 []).trans rfl
 
-/-! ## §13S.4  `mcz`'s SUPPORTS LEDGER.  (MCZ LANE) -/
+/-! ## §13S.4  `mcz`'s supports ledger.  (mcz lane) -/
 
 def mczKickSup (off nv ancv : Nat) (deps : List Nat) : List Nat :=
   (off + (nv - 1)) :: (off + (ancv + nv - 3)) :: deps
@@ -1249,7 +1249,7 @@ theorem mcz_supports_evidence_2 :
         (elabAt groverGenv [] (8 + 9) [] (Circ.call "mcz" [GExpr.lit 2, GExpr.lit 2] MapExpr.idM))
         = some [(false, (100 + 1) :: 100 :: [88])] := ⟨rfl, rfl⟩
 
-/-! ## §22. THE CLIFFORD BANDS, THE ORACLE AND THE DIFFUSION.  (BANDS LANE) -/
+/-! ## §22. The Clifford bands, the oracle and the diffusion.  (bands lane) -/
 
 def CliffOnly (L : List (Bool × List Nat)) : Prop := ∀ op ∈ L, op.1 = false
 
@@ -1508,7 +1508,7 @@ theorem band_ctrls_H_is_one_untagged_block (env : VarEnv) (aenv : ArrEnv) (off q
     opSupports env aenv off [q] deps (Circ.H (.lit 0))
       = some [(false, (off + 0) :: ([q] ++ deps))] := rfl
 
-/-! ## §21.1. THE `k`-LOOP RUNG.  (KLOOP LANE) -/
+/-! ## §21.1. The `k`-loop rung.  (kloop lane) -/
 
 def groverIterBody : Circ :=
   Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
@@ -1600,7 +1600,7 @@ open FormalRV.Shor.Program.Layering.Serial
 
 set_option maxRecDepth 40000
 
-/-! ### §24.1  THE SUPPORTS WALK DOES NOT READ THE ENVIRONMENT ON A GROUND ELABORATE. -/
+/-! ### §24.1  The supports walk does not read the environment on a ground elaborate. -/
 
 theorem eval_lit_env_irrel (aenv : ArrEnv) (env env' : VarEnv) (q : GExpr)
     (h : FormalRV.QParam.isLitE q = true) : q.eval env aenv = q.eval env' aenv := by
@@ -1671,7 +1671,7 @@ theorem opSupports_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
   | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
 
-/-! ### §24.2  THE MISSING RUNG: EVERY WIRE OF A SUPPORT ENTRY IS A WIRE OF THE CIRCUIT. -/
+/-! ### §24.2  The missing rung: every wire of a support entry is a wire of the circuit. -/
 
 theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
     FormalRV.QParam.isGround c = true → ∀ (off : Nat) (ctrls deps : List Nat)
@@ -1952,7 +1952,7 @@ theorem firstTagged_cliff_wrap (A M B : List (Bool × List Nat))
     firstTagged_of_all_cliff B hB]
   cases firstTagged M <;> rfl
 
-/-! ### §24.4  THE `mcz` BLOCK AT GROVER'S PARAMETERS. -/
+/-! ### §24.4  The `mcz` block at grover's parameters. -/
 
 /-- The supports of ONE `mcz` at Grover's layout: the AND chain, the Clifford phase kick, the
     chain reversed.  Both `mcz` calls of an iteration — the oracle's and the diffusion's — produce
@@ -1994,7 +1994,7 @@ theorem groverM_ripple_seed (bound n anc : Nat) (hb : anc + (n - 2) < bound) :
   obtain rfl : andChainSeed 0 anc [] = l := Option.some_inj.mp hl
   exact ⟨0, List.mem_cons_self .., List.mem_cons_self .., by omega⟩
 
-/-! ### §24.5  ONE `k`-LOOP TRIP. -/
+/-! ### §24.5  One `k`-loop trip. -/
 
 theorem groverEnv_n (n k s anc rec j : Nat) :
     (GExpr.var "n").eval (("t", j) :: groverEnv n k s anc rec) [] = n := rfl
@@ -2089,7 +2089,7 @@ theorem grover_iter_block (n k s anc rec j : Nat) (h3 : 3 ≤ n) :
       exact (Ripple_cliff_wrap bound A2 _ B2 _ hA2c hB2c).mpr
         (groverM_ripple_seed bound n anc hb)
 
-/-! ### §24.6  THE WHOLE PROGRAM. -/
+/-! ### §24.6  The whole program. -/
 
 theorem groverEnv_top_n (n k s anc rec : Nat) :
     (GExpr.var "n").eval (groverEnv n k s anc rec) [] = n := rfl
@@ -2187,7 +2187,7 @@ theorem grover_anc_lt_bound (n k s anc rec : Nat) (h3 : 3 ≤ n) (hk : 1 ≤ k) 
     (List.mem_cons_of_mem _ (List.mem_cons_self ..))
   omega
 
-/-! ### §24.8  `hrip` — THE HYPOTHESIS OF `groverRdepthFixed_of_ripple`, DISCHARGED. -/
+/-! ### §24.8  `hrip` — the hypothesis of `groverRdepthFixed_of_ripple`, discharged. -/
 
 theorem grover_ripple_core (n k s anc rec : Nat) (h3 : 3 ≤ n) (hk : 1 ≤ k) :
     Ripple (Circ.wireBound (groverEnv n k s anc rec) [] (groverElab n k s anc rec) + 1) none
@@ -2223,7 +2223,7 @@ theorem grover_hrip : ∀ n k s anc rec : Nat, 2 ≤ n →
   · obtain rfl : n = 2 := by omega
     exact grover_ripple_at_n_two k s anc rec
 
-/-! ### §24.9  THE OBLIGATION. -/
+/-! ### §24.9  The obligation. -/
 
 /-- **`groverRdepthFixed` — DISCHARGED.**  All three conjuncts, at every parameter point
     with `2 ≤ n`. -/
@@ -2244,7 +2244,7 @@ theorem grover_R_depth_unfolded (n k s anc rec : Nat) (hn : 2 ≤ n) :
       ∧ maxLayerWidth (groverEnv n k s anc rec) [] (groverElab n k s anc rec) ≤ 1 :=
   grover_R_depth_holds n k s anc rec hn
 
-/-! ### §24.10  THE DEPTH COLUMN, ROUTED ONTO THE CANONICAL WALK.  (2026-08-16)
+/-! ### §24.10  The depth column, routed onto the canonical walk.  (2026-08-16)
 
 **WHAT THIS SECTION DOES AND, JUST AS IMPORTANTLY, WHAT IT CANNOT DO.**
 
@@ -2310,7 +2310,7 @@ theorem grover_R_depth_on_the_accepted_walk (n k s anc rec : Nat) (hn : 2 ≤ n)
 
 end FormalRV.Examples.Grover.Spec
 
-/-! ### THE GATE. -/
+/-! ### The gate. -/
 
 #verify_clean FormalRV.Shor.Program.Layering.Serial.mem_foldl_append_acc
 #verify_clean FormalRV.Shor.Program.Layering.Serial.mem_foldl_append_of_mem

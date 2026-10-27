@@ -30,7 +30,7 @@ namespace FormalRV.QParamSpec.CorpusArithResourceMeasProgram
 
 open FormalRV.QParamSpec.CorpusArithResourceMeasParam (mmG mmGD gam_cost)
 
-/-! ## §1 THE PROGRAM'S CIRCUIT AND ITS SPEC BLOCK -/
+/-! ## §1 The program's circuit and its spec block -/
 
 prog_def maProgC from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
@@ -74,7 +74,7 @@ theorem measAdder_cost (M : Nat) (env : List (String × Nat)) :
   rw [measAdder_shape M env]
   exact gam_cost M (3*(M+2)) (("n", M+2) :: env)
 
-/-! ## §3 THE COLUMN -/
+/-! ## §3 The column -/
 
 /-- **THE ROW.**  Five keys are `specCostOK`'s; the other five dispatch to `True`. -/
 theorem measAdder_specCostOK (F : Nat) (c : Ctx) (N : Nat)

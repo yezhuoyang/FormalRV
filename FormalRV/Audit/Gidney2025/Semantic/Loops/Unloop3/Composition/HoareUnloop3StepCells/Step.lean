@@ -37,7 +37,7 @@ open FormalRV.QParamSpec.SeqBasisWriter (labelOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ReadoutGraphChannel (graphKet signedKet)
 
-/-! ## §4 THE REMAINING PIECES: SPLITS, CONJUNCTION, WORD DECODING, THE FRAMED BLOCKS -/
+/-! ## §4 The remaining pieces: splits, conjunction, word decoding, the framed blocks -/
 
 theorem pp_split (v : String → Nat) (h : Layout v) (p : Nat × Bool) :
     p ∈ ppZ v ↔ p ∈ ppLoZ v ∨ p ∈ ppHiZ v ∨ p ∈ ppRestZ v := by
@@ -129,7 +129,7 @@ theorem addback_framed (v : String → Nat) (h : Layout v) (c : Ctx) (b : Nat)
     tauto
 
 
-/-! ## §5 ONE STEP, STATEMENT BY STATEMENT, ON A BASIS BRANCH -/
+/-! ## §5 One step, statement by statement, on a basis branch -/
 
 /-- the untouched pieces that ride from the copy to the uncopy -/
 def restRecs (v : String → Nat) : List (Nat × Bool) :=
@@ -401,7 +401,7 @@ theorem regroup (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) (ρ : De
   simp only [command, c_eval_useq]
 
 
-/-! ## §6 THE ROW: EVERY BRANCH, THE PARSED WRITERS, THE BLOCK -/
+/-! ## §6 The row: every branch, the parsed writers, the block -/
 
 
 /-! the parsed writers -/

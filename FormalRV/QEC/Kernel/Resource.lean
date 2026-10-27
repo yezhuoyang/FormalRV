@@ -48,7 +48,7 @@ def stmtSyscalls : QECStmt → Nat
   | .magic _ _ _ => 1
   | _ => 0
 
-/-! ### THE SYSCALL COST CONTRACT.
+/-! ### The syscall cost contract.
 
 A system call is not free.  Routing takes cycles to establish, decoding has a reaction latency, and
 a magic state costs both time and factory qubits.  Charging zero for all of it — which is what this
@@ -264,7 +264,7 @@ def progPeakTiles (env : String → Nat) : QECProg → Nat
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
-/-! ## §3. THE LAWS. -/
+/-! ## §3. The laws. -/
 
 /-- A uniform body's peak is the loop's peak, at every positive trip count. -/
 theorem maxOver_uniform (start n c : Nat) (f : Nat → Nat) (h : ∀ i, f i = c) :
@@ -381,7 +381,7 @@ theorem triangular_body_is_not_uniform :
     progCycles (upd (fun _ => 0) "i" 1) triInner
       ≠ progCycles (upd (fun _ => 0) "i" 2) triInner := by decide
 
-/-! ## §5. ANTI-SPREADSHEET CONTROLS.
+/-! ## §5. Anti-spreadsheet controls.
 
 A tally that survives replacing the program is a ledger, not a count.  Each control below fails for
 a constant. -/
@@ -441,7 +441,7 @@ theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
 @[simp] theorem progSyscallLatency_stmt (S : SyscallSpec) (env : String → Nat) (s : QECStmt) :
     progSyscallLatency S env (.stmt s) = stmtSyscallLatency S env s := rfl
 
-/-! ## §7. THE SYSCALL COLUMN IS NOT ZERO.
+/-! ## §7. The syscall column is not zero.
 
 A contract charging nothing would make §6's totals meaningless; these pin that the costs are read. -/
 
@@ -497,7 +497,7 @@ theorem magic_count_grows_with_trips (n : Nat) :
   rw [progMagic, sumOver_uniform _ 1 huni]
   simp [upd, nexpr_eval]
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean maxOver_uniform
 #verify_clean peak_is_loop_invariant_of_uniform

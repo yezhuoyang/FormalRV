@@ -31,7 +31,7 @@ def PhysRes.zero : PhysRes := ⟨0, 0, 0⟩
 /-- Total physical operations — the gate count. -/
 def PhysRes.total (x : PhysRes) : Nat := x.preps + x.cxs + x.measGates
 
-/-! ## §2. THE BOTTOM-LAYER WALK.
+/-! ## §2. The bottom-layer walk.
 
 Threads the current merge arity so `extract` can be priced.  Reads the compiled phase list and
 nothing else. -/
@@ -66,7 +66,7 @@ patches are reclaimed on `release`, so the peak is data + the largest simultaneo
 def physQubits (P : PhysSpec) (d dataPatches : Nat) (p : LSProg) : Nat :=
   dataPatches * (d * d) + lsRoutingPeak p + lsHelperPeak p * (d * d)
 
-/-! ## §4. THE LAWS. -/
+/-! ## §4. The laws. -/
 
 /-- **THE LOOP RULE.**  A loop's physical gate count is `trips ×` its body's — computed from the
 syntax, at any trip count. -/
@@ -90,7 +90,7 @@ theorem phys_scales_with_rounds (P : PhysSpec) (d k r₁ r₂ : Nat) (h : r₁ �
     (surgeryPhys P k d r₁).preps ≤ (surgeryPhys P k d r₂).preps :=
   Nat.mul_le_mul_right _ h
 
-/-! ## §5. CROSS-LAYER DEBUGGING CHECKS.
+/-! ## §5. Cross-layer debugging checks.
 
 The upper tallies exist to localise drift.  These are the checks that make them useful: if the
 physical walk disagrees with the seam walk about how many extracts ran, one of them is wrong. -/
@@ -128,7 +128,7 @@ theorem phys_cost_program_dependent (P : PhysSpec) (d k r : Nat)
   have : 0 < r * P.checksPerRound k d := Nat.mul_pos hr hc
   omega
 
-/-! ## §6. THE T FACTORY AT THE BOTTOM LAYER.
+/-! ## §6. The T factory at the bottom layer.
 
 The factory is a SYSCALL: its construction is out of scope, its qubit cost and finite bandwidth are
 modelled (`TFactorySpec`, `ResourceLayers.lean` §6).  What the bottom layer adds is that the factory
@@ -150,7 +150,7 @@ theorem factory_costs_qubits (P : PhysSpec) (F : TFactorySpec) (d dataPatches : 
   have h : 0 < F.count * F.qubitsPerFactory := Nat.mul_pos ‹0 < F.count› ‹0 < F.qubitsPerFactory›
   omega
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean physProg_forRange
 #verify_clean extract_prep_eq_meas

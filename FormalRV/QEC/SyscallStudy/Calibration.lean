@@ -105,7 +105,7 @@ theorem hcat_replicate (m : BoolMat) (z : BoolVec) :
   | cons r rs ih =>
       rw [List.length_cons, List.replicate_succ, List.zipWith_cons_cons, List.map_cons, ih]
 
-/-! ## §1. THE MERGED CODE OF `canonicalXSurgery`, IN CLOSED FORM.
+/-! ## §1. The merged code of `canonicalXSurgery`, in closed form.
 
 Proved for EVERY data code and EVERY target vector, so nothing below is pinned to one instance.
 `canonicalXSurgery` is the builder every verified gadget in the corpus is made by
@@ -194,7 +194,7 @@ theorem rigCost_canonicalX (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
   refine ⟨?_, canonicalX_matW qec ℓ tau b, canonicalX_check_count qec ℓ tau b, rfl⟩
   rw [canonicalX_merged_n, canonicalX_check_count]
 
-/-! ## §3. THE CALIBRATION PROFILE.
+/-! ## §3. The calibration profile.
 
 The model's `rotatedPhys` assumes a rotated `[[d², 1, d]]` patch: `d²` data qubits and `d² − 1`
 stabilizers.  A comparison is only meaningful against a data code that IS one.  `PatchProfile`
@@ -242,7 +242,7 @@ theorem mdlCost_rotated (d : Nat) (hd : 1 ≤ d) :
   · show 1 * (d * d - 1) + 1 = _
     omega
 
-/-! ## §4. T1 — BOUNDED ERROR.
+/-! ## §4. T1 — bounded error.
 
 Three of the four components differ from the truth by an ADDITIVE `O(d)` against a `Θ(d²)` total.
 The fourth — rounds — does not, and §5 shows it cannot be fixed. -/
@@ -357,7 +357,7 @@ theorem T3_qubits_cannot_match (S : RoutingSpec) (qec : QECCode) (ℓ : BoolVec)
     omega
   omega
 
-/-! ## §6. T5 — WHAT "PASSES THE VERIFIER" DOES NOT MEAN.
+/-! ## §6. T5 — what "passes the verifier" does not mean.
 
 Column ① is only as good as the predicate that admits its gadgets.  This section proves that
 `verify_surgery_gadget`'s fourth conjunct is a TAUTOLOGY on `canonicalXSurgery` — the builder every
@@ -450,7 +450,7 @@ theorem genuineness_is_extra :
   ⟨⟨logicalX3_valid, identity_target_is_not_logical⟩,
    rotatedXMerge3_verifies, verifier_accepts_identity_merge⟩
 
-/-! ## §7. THE BRIDGE TO THE REPO'S OWN COLUMN-① COUNTERS.
+/-! ## §7. The bridge to the repo's own column-① counters.
 
 `SurfaceShorResourceCount` already defines `surgeryPhysQubits` / `surgeryCNOTs` /
 `surgeryMeasPerRound` / `surgeryRounds`, and `ExtractionCount` proves the CNOT and measurement
@@ -475,7 +475,7 @@ theorem rigCost_cx_bridge (g : SurgeryGadget) :
 theorem rigCost_rounds_bridge (g : SurgeryGadget) :
     (rigCost g).rounds = FormalRV.LatticeSurgery.SurfaceShorResourceCount.surgeryRounds g := rfl
 
-/-! ## §8. THE PROFILE, DISCHARGED AT d = 3, 5, 7.
+/-! ## §8. The profile, discharged at d = 3, 5, 7.
 
 Each clause is a closed numeric fact about a concrete code, so `decide` is appropriate (the house
 rule forbids `decide` on a theorem that BINDS a parameter; these bind none).  These are the only
@@ -495,7 +495,7 @@ set_option maxRecDepth 40000 in
 theorem profile_d7 : PatchProfile ((rotatedSurface 7).toQECCode 1 7) (logicalX 7) 7 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §9. T2 — REALISABILITY, WITH GENUINENESS.
+/-! ## §9. T2 — realisability, with genuineness.
 
 A gadget that passes the verifier AND measures a genuine logical operator AND whose cost obeys the
 T1 bounds.  §6 showed the first conjunct alone is worthless, so the second is carried explicitly.
@@ -532,7 +532,7 @@ theorem T2_realisable :
    ⟨rotatedXMerge5_verifies_kernel, logicalX5_valid_kernel⟩,
    ⟨rotatedXMerge7_verifies_kernel, logicalX7_valid_kernel⟩⟩
 
-/-! ## §10. T4 — MONOTONICITY AND RATE. -/
+/-! ## §10. T4 — monotonicity and rate. -/
 
 /-- The model's check count is monotone in the distance. -/
 theorem T4_mdl_mono_d (k d₁ d₂ : Nat) (h : d₁ ≤ d₂) :
@@ -559,7 +559,7 @@ theorem T4_same_rate (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
   obtain ⟨_, _, mm, _⟩ := mdlCost_rotated d hd
   omega
 
-/-! ## §11. SEPARATING OBLIGATIONS.
+/-! ## §11. Separating obligations.
 
 `#verify_clean` checks axioms, not aboutness.  Each theorem below would FAIL if the subject were
 swapped, which is what makes §4's bounds claims about lattice surgery rather than arithmetic. -/
@@ -600,7 +600,7 @@ theorem round_ratio_varies :
     tauMin 3 = 2 ∧ tauMin 5 = 4 ∧ tauMin 7 = 5 ∧ tauMin 9 = 6 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §12. THE GATE. -/
+/-! ## §12. The gate. -/
 
 #verify_clean matW_append
 #verify_clean matW_pad_right

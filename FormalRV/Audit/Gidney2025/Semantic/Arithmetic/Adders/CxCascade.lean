@@ -46,7 +46,7 @@ qparmspec_def gCxCascReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "c
 theorem gCxCascReq_is_a_full_triple :
     (gCxCascReq.assumes.isSome && gCxCascReq.ensures.isSome) = true := rfl
 
-/-! ## §1 THE BANDS AND THE VALUES, AS PARSED -/
+/-! ## §1 The bands and the values, as parsed -/
 
 def ccCBand : Band :=
   .strided .q (.var "cBase")
@@ -74,7 +74,7 @@ theorem cc_assumes : gCxCascReq.assumes = some { ket := ccFamily ccPreT } := rfl
 
 theorem cc_ensures : gCxCascReq.ensures = some { ket := ccFamily ccPostT } := rfl
 
-/-! ## §2 THE LOWERING -/
+/-! ## §2 The lowering -/
 
 set_option maxHeartbeats 1000000 in
 theorem cxCascade_lower (dim n cS cB tS tB F : Nat) (env venv : List (String × Nat))
@@ -94,7 +94,7 @@ theorem cxCascade_lower (dim n cS cB tS tB F : Nat) (env venv : List (String × 
   rw [h, Nat.sub_zero]
   exact toBaseCom_cascS gGadgets dim cB cS tB tS n F env venv aenv
 
-/-! ## §3 ONE TERM OF THE SUPERPOSITION -/
+/-! ## §3 One term of the superposition -/
 
 /-- the `assumes` assignment at index `z`. -/
 noncomputable def ccEnc (n cB cS tB tS z : Nat) : BasisFn :=

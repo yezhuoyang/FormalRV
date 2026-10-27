@@ -36,7 +36,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Framework
 open Matrix
 
-/-! ## §1 THE RENAME -/
+/-! ## §1 The rename -/
 
 /-- `e` with every occurrence of the name `a` — **binders included** — rewritten to `b`.
 
@@ -123,7 +123,7 @@ theorem Renamed.bind {a b : String} {c1 c2 : Ctx} (h : Renamed a b c1 c2) (v : S
       · simp only [if_neg hvs]
         exact h.off.vars s hs
 
-/-! ## §2 THE CONGRUENCE ON `SExpr` -/
+/-! ## §2 The congruence on `SExpr` -/
 
 set_option maxHeartbeats 1000000 in
 /-- **A RENAMED EXPRESSION IN A RENAMED CONTEXT DENOTES THE SAME VALUE.**
@@ -244,7 +244,7 @@ theorem evalF_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) 
               exact evalF_congr_off de [a, b] hde f d.2.body
                 (hde d (List.mem_of_find?_eq_some hfd)) _ _ (h.off.prependVars _)
 
-/-! ## §3 THE LIFT — `Band` → `Writer` → `Ket` → `Assertion`
+/-! ## §3 The lift — `Band` → `Writer` → `Ket` → `Assertion`
 
 Mirrors `DefEnvCongr` §4 exactly, and for the same reason: a `specTriple` obligation never mentions
 `SExpr.evalF`, it mentions `Assertion.toVec`.
@@ -505,7 +505,7 @@ theorem evalF_rename_needs_the_crossing :
   rw [hl, hr]
   norm_num
 
-/-! ## §6 THE WHOLE OBLIGATION TRANSPORTS — `specTriple` under a rename
+/-! ## §6 The whole obligation transports — `specTriple` under a rename
 
 Structurally identical to `QParamCtxCongr` §4d–§4e, which is the point: a rename is a THIRD way two
 artifacts can state the same thing, alongside a different context and a different `DefEnv`, and it
@@ -704,7 +704,7 @@ end RenameCongr
 end FormalRV.QParamSpec.QParamSpec
 
 
-/-! ## §5 AXIOM AUDIT -/
+/-! ## §5 Axiom audit -/
 
 section AxiomAudit
 open FormalRV.QParamSpec.QParamSpec.RenameCongr

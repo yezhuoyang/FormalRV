@@ -70,7 +70,7 @@ def roLoop : Circ :=
 theorem ro_is_the_parse :
     (GadgetEnv.find geGadgets "readout").map (·.body) = some roLoop := rfl
 
-/-! ### §4b THE ROW — RELOCATED 2026-08-31
+/-! ### §4b The row — relocated 2026-08-31
 
 `readout_correct` proved the OLD `ensures` (quantum band only) through a `BitAt` route whose
 hypothesis EXCLUDED the record slots (`hq : q ≠ cb + x`) — so it cannot be extended to the repaired
@@ -79,7 +79,7 @@ column, by construction.  The row is now proved in
 carries the record slots as ordinary wires; and the Born column falls out of the SAME support fact.
 -/
 
-/-! ### §4c THE THREE `define`s `regWidth` STANDS ON
+/-! ### §4c The three `define`s `regWidth` stands on
 
 `regWidth`, `pieceCount` and `ceilDiv` — and their three `rfl` lookup pins — live in
 `Semantic.Bindings`.  They moved there when `gRunwayAdd` became the second row to read them, which

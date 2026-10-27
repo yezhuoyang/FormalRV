@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundsLowering
 
-/-! # `gUnloop3Rounds`: THE CELLS
+/-! # `gUnloop3Rounds`: the cells
 
 `for 0 ≤ u2 < W3a - 2` over the round.  Each trip is the round's parsed ROW
 (`HoareUnloop3RoundCells.round_cells`), its geometry read from this row's own `∀ u2` block by
@@ -39,7 +39,7 @@ open HoareLoop1CopyCells (wordCells)
 
 qparmspec_def gU3RsReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3Rounds"
 
-/-! ## §1 THE ROW'S `requires`: ONE ROUND-SHAPED BLOCK PER TRIP -/
+/-! ## §1 The row's `requires`: one round-shaped block per trip -/
 
 /-- the round's record base at trip `u2` -/
 def cbU : SExpr := (SExpr.var "cb").add ((SExpr.var "u2").mul bandE)
@@ -84,7 +84,7 @@ structure Geometry' (v : String → Nat) : Prop where
   W3a2 : 2 ≤ v "W3a"
   rounds : ∀ u2, u2 < v "W3a" - 2 → Geometry (trip v u2)
 
-/-! ## §2 THE FOLD -/
+/-! ## §2 The fold -/
 
 /-- the record bands of the rounds not yet run -/
 def rest (v : String → Nat) (u2 : Nat) : List (Nat × Bool) :=
@@ -138,7 +138,7 @@ theorem trip_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
 
 
-/-! ## §3 THE PARSED ROW -/
+/-! ## §3 The parsed row -/
 
 def recBand : Band :=
   .range .q (.var "cb") ((SExpr.var "cb").add (((SExpr.var "W3a").sub (.lit 2)).mul bandE))

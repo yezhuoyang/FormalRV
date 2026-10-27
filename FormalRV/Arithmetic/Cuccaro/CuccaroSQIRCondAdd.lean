@@ -258,7 +258,7 @@ theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped
   · exact sqir_conditionalSubConstGate_wellTyped bits q_start N flagPos dim
       h_workspace h_flag h_flag_distinct
 
-/-! ## Tick 55 — Helper lemmas for masked prepare with explicit flag value. -/
+/-! ## Helper lemmas for masked prepare with explicit flag value. -/
 
 /-- **Masked prepare with flag = false is identity** (per position). -/
 theorem sqir_prepareMaskedConstRead_eq_id_at_flag_false
@@ -300,7 +300,7 @@ theorem sqir_prepareMaskedConstRead_eq_unmasked_at_flag_true
     rw [sqir_prepareMaskedConstRead_at_other bits q_start N flagPos q h_neq]
     rw [cuccaro_prepareConstRead_at_other bits q_start N q h_neq]
 
-/-! ## Tick 56 — Function-level reductions for conditional add.
+/-! ## Function-level reductions for conditional add.
 
 We prove that `applyNat sqir_conditionalAddConstGate` reduces to
 `applyNat cuccaro_n_bit_adder_full` (flag = false) or
@@ -447,7 +447,7 @@ theorem cuccaro_carry_update_outside_locality
         · omega
         · omega)]
 
-/-! ## Tick 57 — Function-level commutativity with update outside workspace.
+/-! ## Function-level commutativity with update outside workspace.
 
 Strategy: prove that each gate commutes with `update f flagPos v` when
 `flagPos` is outside the gate's wires/workspace. Then for the full

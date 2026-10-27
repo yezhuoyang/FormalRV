@@ -385,7 +385,7 @@ theorem circUnitary?_seq {dim : Nat} (a b : Circ) (env : VarEnv) (off : Nat) (ge
       rw [hsplit, Option.bind_some]
       exact comUnitary_useq ha hb
 
-/-! ### §3.2 THE C-SPEC
+/-! ### §3.2 The C-spec
 
 Each theorem names the LOWERED COMMAND, not only the unitary: a conclusion mentioning only `u`
 would carry the `Circ` decoratively. -/

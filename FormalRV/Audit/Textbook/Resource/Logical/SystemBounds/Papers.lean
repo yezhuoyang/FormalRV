@@ -109,7 +109,7 @@ private theorem foldAddSplit (n : Nat) (f : Nat → Cost) (c : Cost) :
       rw [ih, cost_scale_succ]
       refine costEqF ?_ ?_ ?_ ?_ ?_ <;> simp <;> omega
 
-/-! ## §1.  THE PAPERS' POINT, AND ITS LEGALITY  [R1 · CTRL-4]
+/-! ## §1.  The PAPERS' point, and its legality  [R1 · ctrl-4]
 
 `bits = 2049` is what `CircuitSizing(N, bits)` (`Shor.prog:24`, decoded as `2·N ≤ 2^bits`)
 forces for an `N` just under `2^2048`; `m = 2·bits − 2 = 4096`; `rec = m + 4·bits + 3 = 12295` is
@@ -388,7 +388,7 @@ theorem evalFloorR_substND (old new : CostExpr)
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.evalFloorR_substND
 
-/-! ## §3.  THE ROWS NODE AND ITS CLOSED FORM ARE EQUAL AT EVERY ENVIRONMENT
+/-! ## §3.  The rows node and its closed form are equal at every environment
 
 This is where `iqft_ladder` (`∀ m`, by induction, `IqftLadder.lean:294`) enters.  The two
 evaluators are treated separately because they are two definitions; the fold work is identical
@@ -494,7 +494,7 @@ theorem rowsNode_evalFloorR (env : VarEnv) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.rowsNode_evalFloorR
 
-/-! ## §4.  THE SPLICED HANDLES, AND THE CONTROL THAT THE SPLICE FIRES -/
+/-! ## §4.  The spliced handles, and the control that the splice fires -/
 
 /-- `shCE` with the one ladder node replaced.  This is NOT a redefinition of the cost of the
     program: `shCE_ceil_eq` / `shCE_floorR_eq` below prove the two evaluate identically at every
@@ -547,7 +547,7 @@ theorem shCEfree_floorR_eq (env : VarEnv) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_floorR_eq
 
-/-! ## §5.  THE PAPERS'-POINT PINS  [R2 · R3 · R4]
+/-! ## §5.  The PAPERS'-point pins  [R2 · R3 · R4]
 
 Each is an EQUATION about an evaluator of the PARSED cost expression at the RSA environment.  The
 route is: rewrite by the splice equation of §4 (a theorem, `∀ env`), then `decide` the resulting
@@ -639,7 +639,7 @@ theorem floorR_lt_ceil_rsa :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_lt_ceil_rsa
 
-/-! ## §6.  THE CALIBRATION AND THE GAP GATE  [R5 · CTRL-12 · R6] -/
+/-! ## §6.  The calibration and the gap gate  [R5 · ctrl-12 · R6] -/
 
 /-- GE2021's own reported Toffoli count for RSA-2048 — the literal already in the tree at
     `Audit/Gidney2025/SystemZones.lean:99` (`gidney2025_vs_ge2021_toffoli`). -/
@@ -693,7 +693,7 @@ theorem ceil_floor_gap_rsa_control_free :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.ceil_floor_gap_rsa_control_free
 
-/-! ## §6b.  §G.4 — THE CEILING DOES NOT READ `N`, `a`, `ainv`
+/-! ## §6b.  §G.4 — the ceiling does not read `N`, `a`, `ainv`
 
 `N`, `a`, `ainv` occur in `shCE` only inside `GPred` positions, and `evalB` never evaluates a
 predicate — that is what makes the ceiling a worst case over the data-dependent `popc` terms
@@ -749,7 +749,7 @@ theorem floorR_beats_unconditional_floor_rsa :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_beats_unconditional_floor_rsa
 
-/-! ## §7.  COMPUTED, NOT VERIFIED
+/-! ## §7.  Computed, not verified
 
 Everything below is `#eval` / `#guard` — "compiles and counts", not a kernel theorem.  The
 sensitivity rows of design §D.2/§R10 are here: one line per constant swap, so that a reader can

@@ -188,7 +188,7 @@ theorem measure_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
       = some (Com.meas (off + q.eval env aenv)
           (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip) := rfl
 
-/-! ## §1c. THE LOOP RULE for the H-FAITHFUL rail
+/-! ## §1c. The loop rule for the H-faithful rail
 
 `Circ.toBaseCom` is the ONLY rail that keeps `H` and `Rz`: `applyNat`, `denote`, `toGate` and
 `toEGate` all send `.H`/`.Rz` to the identity (`GateLang.lean:243,244,926,927,284`; `Circ.Z`,
@@ -373,7 +373,7 @@ theorem toBaseCom_forRangeH_foldr (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (of
   exact step _
 
 
-/-! ### §1d. THE TOTALITY COLUMN — `isSome` in, `isSome` out
+/-! ### §1d. The totality column — `isSome` in, `isSome` out
 
 The rules above are VALUE-level: each needs an explicit `cell` for the loop body.  That is right for
 a weld, and wrong for the prior question a weld has to answer first — *does this program lower at all?*
@@ -1003,7 +1003,7 @@ theorem lowerReadyUC_is_weaker :
     lowerReadyUC (Circ.call "g" [] MapExpr.idM) = true ∧ lowerReady (Circ.call "g" [] MapExpr.idM) = false := by
   refine ⟨by decide, by decide⟩
 
-/-! ### §1f'. THE LIBRARY HYPOTHESIS IS **NOT** SATISFIED BY THE FULL SHIPPED LIBRARY
+/-! ### §1f'. The library hypothesis is not satisfied by the full shipped library
 
 `lowerReadyUC_expand1` needs `∀ d ∈ genv, lowerReadyUC d.body = true`.  I checked whether
 `ge2021Gadgets ++ gidneyGadgets` satisfies it.  **It does not**, and finding out cost one grep:
@@ -1280,7 +1280,7 @@ theorem instantiated_program_lowers (genv : GadgetEnv) (aenv : ArrEnv) (dim : Na
     (lowerReady_of_lowerReadyUC _ (lowerReadyUC_instantiate genv aenv hlib fuel env c hc) hcall)
     env off
 
-/-! ## §2. `comReady` IS STILL NOT A SOUND TOTALITY GUARD
+/-! ## §2. `comReady` is still not a sound totality guard
 
 **UPDATED 2026-08-13 — the `.ctrl` arm of `toBaseCom` was REWIRED through the Core control
 compiler** (`Com.control?`, Core/ControlCompile.lean §4; the arm change is in

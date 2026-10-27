@@ -379,7 +379,7 @@ theorem bandAssign_rec_bit (rec n x i : Nat) (hi : i < n) :
   simp only [bandAssign]
   rw [if_pos (by omega), show rec + i - rec = i by omega]
 
-/-! ## §5. THE LANE'S HEADLINE -/
+/-! ## §5. The lane's headline -/
 
 /-- THE PER-PAIR READ-OFF. -/
 theorem pair_read (dim n rec s x y : Nat) (hnr : n ≤ rec) (hfit : rec + n ≤ dim)

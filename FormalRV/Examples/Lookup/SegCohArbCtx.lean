@@ -37,14 +37,14 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §1 THE POLARITY FLIP — **PROMOTED, NOT DELETED**
+/-! ## §1 The polarity flip — promoted, not deleted
 
 `lookupVar_off_keys`, `CoversOn` and `specTriple_of_agreeOn` mention no corpus block, so they now
 live beside the rest of the congruence family in `FormalRV/QParamSpec/QParamCtxCongr.lean` §5
 (namespace `FormalRV.QParamSpec.QParamSpec.CtxCongr`, `open`ed above).  Everything below is the
 Lookup lane's USE of them. -/
 
-/-! ## §2 THE COVERING LIST FOR `Lookup.prog`'s THREE BLOCKS -/
+/-! ## §2 The covering list for `Lookup.prog`'s three blocks -/
 
 /-- the names that are ALWAYS shadowed before they are read — the three blocks' own binders
     (`y`, `u`, `α`, the `Σ k` of the ket) and the seven `define`s' parameters and Σ/Π binders.
@@ -90,7 +90,7 @@ theorem lkLookup_covered : CoversOn lkNames lkLookupReq lkDefs := by
     LookupD1Run.posBandL, Ket.varsOf, Writer.varsOf, Band.varsOf, SExpr.varsOf, bindersVarsOf,
     lkNames]
 
-/-! ## §3 FROM NINE NAMED EQUATIONS TO AGREEMENT WITH `segCtxGen` -/
+/-! ## §3 From nine named equations to agreement with `segCtxGen` -/
 
 /-- the NINE named `lookupVar` equations plus "the shadowed seventeen are unbound" ARE
     agreement on the covering list. -/
@@ -178,7 +178,7 @@ theorem transport_to_c (b : SpecBlock) (hcov : CoversOn lkNames b lkDefs)
     (by rw [h.fields.arrs]; rfl) (by rw [h.fields.amps]; rfl)
     (by rw [h.fields.regs]; rfl) (by rw [h.fields.rbase]; rfl)).mpr hrow
 
-/-! ## §4 THE THREE `Lookup.prog` ROWS AT AN ARBITRARY `c : Ctx` -/
+/-! ## §4 The three `Lookup.prog` rows at an arbitrary `c : Ctx` -/
 
 /-- **THE `unaryQROMSegCoh` ROW AT AN ARBITRARY CONTEXT AND AN ARBITRARY POSITIVE
     STRIDE.**  `c` is a bare `Ctx` variable; the only things said about it are the nine named
@@ -252,7 +252,7 @@ theorem lookup_row_at_an_arbitrary_ctx
     transport_to_c lkLookupReq lkLookup_covered c d W addrB ancB posB posS W 0 ct 0 0 (ct + 1) dim
       tf hc C hrow⟩
 
-/-! ## §5 CONTROL 1 — THE NEW FORM **SUBSUMES** `SegCohStride`'s
+/-! ## §5 Control 1 — the new form subsumes `SegCohStride`'s
 
 Instantiating at `c := segCtxGen …` re-derives `SegCohStride.lkSeg_row_at_an_arbitrary_stride` and
 `SegCohStride.all_three_rows_at_an_arbitrary_positive_stride` VERBATIM, so §4 is a strengthening
@@ -294,7 +294,7 @@ theorem the_arbitrary_ctx_row_subsumes_the_segCtxGen_row
     (lkCtxAt_segCtxGen d W addrB ancB posB posS sl ss ct base tOff cb dim tf)
     htf hWf hps haa hap hpc hcc hcd htgt C hC
 
-/-! ## §6 CONTROL 2 — CONTEXTS BUILT A **DIFFERENT WAY**
+/-! ## §6 Control 2 — contexts built a different way
 
 This is the point of the generalisation.  Two contexts that `SegCohStride`'s statement cannot even
 mention: the same thirteen bindings in REVERSE order, and a context that additionally binds
@@ -407,7 +407,7 @@ theorem the_row_at_two_differently_built_contexts
       (lkCtxAt_segCtxJunk d W addrB ancB posB posS sl ss ct base tOff cb dim tf)
       htf hWf hps haa hap hpc hcc hcd htgt C hC⟩
 
-/-! ## §7 CONTROL 3 — ANTI-VACUITY: THE WHOLE BUNDLE HAS A MODEL, UNCONDITIONALLY
+/-! ## §7 Control 3 — anti-vacuity: the whole bundle has a model, unconditionally
 
 `SegCohStride.all_three_rows_at_posStride_two_unconditional` supplies a REAL elaborated channel at
 `posStride = 2` on a gapped layout against a NON-CONSTANT table.  Feeding it to §4 at the JUNK
@@ -553,7 +553,7 @@ theorem the_named_equations_are_load_bearing
   have : (d : ℕ) = d + 1 := by exact_mod_cast hd
   omega
 
-/-! ### §7b …AND `CoversOn` IS NOT TRIVIALLY TRUE
+/-! ### §7b …and `CoversOn` is not trivially true
 
 Both halves of it bite.  A list carrying only the block's own nine parameters FAILS on the
 `define` lane, so the seventeen shadowed names in `lkShadowNames` are FORCED by the conservative
@@ -578,7 +578,7 @@ theorem the_shadow_names_are_forced :
   have := h1 "e" (by simp [SExpr.varsOf])
   simp at this
 
-/-! ## §8 THE AXIOM AUDIT -/
+/-! ## §8 The axiom audit -/
 
 #print axioms lookupVar_off_keys
 #print axioms specTriple_of_agreeOn

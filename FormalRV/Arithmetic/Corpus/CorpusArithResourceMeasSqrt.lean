@@ -31,7 +31,7 @@ open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas)
 open FormalRV.QParamSpec.CorpusArithResourcePhaseup
   (ohHas pwHas psHas ohSum ps1 ps2 v_ohSum_gen v_oh1_gen v_ps2_gen phPhaseupSkeleton_cost)
 
-/-! ## §1 THE FILE, AND THE FOUR CROSSINGS -/
+/-! ## §1 The file, and the four crossings -/
 
 prog_env msG from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
 qparmspec_defs msD from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
@@ -60,7 +60,7 @@ theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } :=
   FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv aenv
 
-/-! ## §2 THE SKELETON'S TWO NUMBERS, NAMED — they are `skTof` and `skCliff` -/
+/-! ## §2 The skeleton's two numbers, named — they are `skTof` and `skCliff` -/
 
 /-- the skeleton's toffoli count — `skTof(w1, w2)`. -/
 abbrev skT (W1 W2 : Nat) : Nat := 4*(2^W1 - 1) + 2*(2^W2 - 1)
@@ -70,7 +70,7 @@ abbrev skC (W1 W2 : Nat) (TVa : Nat → Nat) (TO : Nat) : Nat :=
   6*(2^W1 - 1) + 3*(2^W2 - 1)
     + 2 * (∑ k ∈ Finset.range (2^W1), popcN (TVa (TO + k * 2^W2)) (2^W1))
 
-/-! ## §3 `msuMeasBitUncompute` — H, MEASURE, and a CONDITIONED skeleton -/
+/-! ## §3 `msuMeasBitUncompute` — H, measure, and a conditioned skeleton -/
 
 qparmspec_def rMB from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
   for "msuMeasBitUncompute"
@@ -158,7 +158,7 @@ theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE cbE : GExpr) (TVa
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, skT, skC]
   and_intros <;> first | trivial | omega
 
-/-! ### §3b THE `define`s AS VALUES — `skTof` and `skCliff` -/
+/-! ### §3b The `define`s as values — `skTof` and `skCliff` -/
 
 abbrev skTofBody : SExpr := SExpr.add (SExpr.mul (SExpr.lit 4) ps1) (SExpr.mul (SExpr.lit 2) ps2)
 
@@ -217,7 +217,7 @@ theorem v_skCliff (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
       (v_ohSum_gen msD ms_popc_lookup ms_bit_lookup F _ W1 W2 TO TVa rfl rfl rfl
         (fun n => by simpa using hTc n)))
 
-/-! ### §3c THE COLUMN -/
+/-! ### §3c The column -/
 
 theorem msuMeasBitUncompute_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
     (hw1 : c.lookupVar "w1" = ((W1 : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2 : ℕ) : ℂ))
@@ -261,7 +261,7 @@ theorem msuMeasBitUncompute_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2 
 #print axioms msuMeasBitUncompute_refutes_a_wrong_clifford
 
 
-/-! ## §4 `msuMeasWordUncompute` — THE LOOP OVER THE SELF-RECURSION
+/-! ## §4 `msuMeasWordUncompute` — the loop over the self-recursion
 
 This is the row the campaign called "⛔ self-recursion" for three passes.  It is a `for` whose
 CELL reaches `ulGrayWalk`, and `cost_call_forRange_sum_env` cannot price it: that rule needs

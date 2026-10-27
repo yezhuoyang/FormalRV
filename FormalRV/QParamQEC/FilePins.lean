@@ -14,7 +14,7 @@ namespace FormalRV.QParamQEC.File
 
 open FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.PPM.Prog
 
-/-! ## §1. THE TRUTH TABLES, EXHAUSTIVELY OVER A WINDOW.
+/-! ## §1. The truth tables, exhaustively over a window.
 
 `decide` over `0 ≤ x, y < 8` is 64 cases per bracket — enough to catch a sign slip, an off-by-one
 and a monus mistake, which is every way these can be wrong. -/
@@ -80,7 +80,7 @@ what stops it. -/
 #guard Resource.progMerges (E 0) (.forRange "#k" (.lit 0) (.sub (.lit 7) (.lit 3)) oneMerge) == 4
 #guard Resource.progMerges (E 0) (iteProg 3 (ltI (.lit 3) (.lit 7)) oneMerge .skip) == 1
 
-/-! ## §3. A CALL COSTS ITS BODY, WITH THE FORMALS BOUND.
+/-! ## §3. A call costs its body, with the formals bound.
 
 `sumOver s 1 f = f s`, so a one-trip loop is a binder and nothing else. -/
 

@@ -38,7 +38,7 @@ def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 def n0 : GExpr := lit 0
 def n1 : GExpr := lit 1
 
-/-! ## THE FIVE PROGRAMS, EACH THE PARSE OF ITS FILE
+/-! ## The five programs, each the parse of its file
 
 Read the algorithm in the `.prog` file, not here.  Each file is self-contained: it carries the
 transitive closure of every gadget its program calls, so one file tells you exactly what runs.
@@ -60,7 +60,7 @@ prog_def measAdder from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog"
 prog_def lookup    from "FormalRV/Examples/Lookup/LookupLegacy.prog"
 prog_def shor      from "FormalRV/Examples/Shor/ShorLegacy.prog"
 
-/-! ## THE ONE INLINE SUB-TERM, PINNED TO THE FILE -/
+/-! ## The one inline sub-term, pinned to the file -/
 
 /-- One diffusion: H-layer, X-layer, the (n−1)-controlled Z, X-layer, H-layer.
     The multi-control is the `mcz` GADGET (`Grover.qprog` defines it) — reused by the oracle too.

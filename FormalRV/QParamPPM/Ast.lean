@@ -27,7 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.Descent (GateS)
 
-/-! # THE QParamPPM ABSTRACT SYNTAX — ITS ONE AND ONLY HOME
+/-! # The QParamPPM abstract syntax — its one and only home
 
 THIS BLOCK USED TO LIVE IN `Descent/QParamPPM.lean`, AND THAT WAS THE STRUCTURAL DEFECT.
 `QParamPPM/Ast.lean` imported `Descent.CoherentPPM` to obtain its OWN syntax, so the language

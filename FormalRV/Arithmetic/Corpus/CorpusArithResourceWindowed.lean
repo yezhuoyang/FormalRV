@@ -1437,7 +1437,7 @@ theorem the_measured_grayWindowStep :
 #print axioms wdGrayWindowStep_specCostOK
 #print axioms wdGrayWindowStep_refutes_a_wrong_clifford
 
-/-! ### §9c `wdGrayWindowedMul` — A LOOP OVER A SELF-RECURSION
+/-! ### §9c `wdGrayWindowedMul` — a loop over a self-recursion
 
 **`cost_call_forRange_sum_env` CANNOT PRICE THIS CELL, AND THE REASON IS STRUCTURAL.**  That
 rule needs `groundAfter genv fc cell = true` at a NUMERAL `fc`, and `groundAfter` can NEVER be true

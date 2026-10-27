@@ -67,7 +67,7 @@ def progMeas (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) : N
 def progCX (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) : Nat :=
   progChecks P d k env p * P.cxPerCheck
 
-/-! ## §2. THE CHARGE IS THE REPO'S OWN CIRCUIT MODEL. -/
+/-! ## §2. The charge is the repo's own circuit model. -/
 
 /-- **ONE `extract` COSTS EXACTLY `ResourceLayers.surgeryPhys`.**  So this is the existing
 circuit model instantiated on the AST, not a competing account of what a syndrome round costs. -/
@@ -134,7 +134,7 @@ model: every lemma below is `rfl`. -/
     (sel : List IdxExpr) (tT tE : LTarget) :
     progChecks P d k env (.stmt (.condMerge sel tT tE)) = 0 := rfl
 
-/-! ## §3. THE T GATE BY STATE TELEPORTATION.
+/-! ## §3. The T gate by state teleportation.
 
 Seven statements: draw the state, take a corridor, merge `Z̄⊗Z̄`, extract, split, hand the corridor
 back, decode.  The `S` correction is a Clifford and is tracked in the frame — free here. -/
@@ -217,7 +217,7 @@ four factory tiles, not thirty-two. -/
 theorem cczFrom8T_factory_is_peak :
     Resource.progFactoryTiles demoSyscalls (cczFrom8T (.lit 25)) = 4 := rfl
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean stmtChecks_is_surgeryPhys
 #verify_clean extract_columns_agree

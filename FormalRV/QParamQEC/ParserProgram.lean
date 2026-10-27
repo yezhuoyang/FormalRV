@@ -50,7 +50,7 @@ structure Header where
   anc     : Nat
   deriving DecidableEq, Repr
 
-/-! ## TYPED REGISTERS REACH THIS READER TOO (`File.lean` §0b).
+/-! ## Typed registers reach this reader too (`File.lean` §0b).
 
 `qec_def` binds `01`–`09` through `parseProgram`, so if only the newer reader learned the grammar
 the corpus would be split across two spellings of the same thing — which is exactly how two rails

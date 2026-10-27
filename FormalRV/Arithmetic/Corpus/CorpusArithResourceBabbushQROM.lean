@@ -233,7 +233,7 @@ theorem bqLeafCopy_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
 #print axioms bqLeafCopy_refutes_a_wrong_clifford
 
 
-/-! ## §4 `bqLeafCopyRev` — THE SAME ACTION, A DIFFERENT TERM, AND IT MUST BE PRICED SEPARATELY
+/-! ## §4 `bqLeafCopyRev` — the same action, a different term, and it must be priced separately
 
 The CXs share one control and hit disjoint targets, so reversing the emission order cannot
 change the basis ACTION — the `.prog` margin proves that.  But `Circ.cost?` walks a TERM, and the
@@ -330,7 +330,7 @@ theorem bqLeafCopyRev_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
 #print axioms bqLeafCopyRev_refutes_a_wrong_clifford
 
 
-/-! ## §5 `bqTree` — THE SECOND Σ-LEAF SELF-RECURSION, AND `i` IS NOT A FREE INDEX
+/-! ## §5 `bqTree` — the second Σ-leaf self-recursion, and `i` is not a free index
 
 `bqTree` is the same SHAPE as `ulGrayWalk`: a binary self-recursion whose leaves are table reads,
 so `cost_selfrec_binary_leafsum_fueled` prices it and the lane owes exactly one `Finset` fact.
@@ -429,7 +429,7 @@ theorem bt_hS_rev : ∀ d x, btS NW TO TVa (d+1) x
   simp only [cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-! ### §5.2 THE NODE'S CELLS, NAMED -/
+/-! ### §5.2 The node's cells, named -/
 
 abbrev btCCX (d base sel : Nat) : Circ :=
   Circ.CCX (GExpr.lit sel) (GExpr.add (GExpr.lit AB) (GExpr.mul (GExpr.lit AS) (GExpr.lit d)))
@@ -493,7 +493,7 @@ theorem btRR_norm (g d base sel v : Nat) :
             (btArgs AB AS WB WS NB NS NW TO d (btKidR NB NS d (base, sel, v)))
             MapExpr.idM) := rfl
 
-/-! ### §5.3 THE TWO CIRCUIT OBLIGATIONS FOR `bqTree` -/
+/-! ### §5.3 The two circuit obligations for `bqTree` -/
 
 theorem bt_h0 (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
@@ -565,7 +565,7 @@ theorem bqTree_cost (hTa : ∀ (a b : Nat) (e : VarEnv),
     (bt_hs AB AS WB WS NB NS NW TO aenv env)
     (fun _ _ h => by simp only [btThr] at h ⊢; omega) d f (base, sel, v) hf
 
-/-! ### §5.5 THE SAME TWO OBLIGATIONS FOR `bqTreeRev` — children FIRST, and at DIFFERENT fuels -/
+/-! ### §5.5 The same two obligations for `bqTreeRev` — children first, and at different fuels -/
 
 theorem btr_h0 (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :

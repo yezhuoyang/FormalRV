@@ -18,7 +18,7 @@ open FormalRV.Framework.Gate
 
 
 
-/-! ## Tick 62 — Clean modular-add candidate definition. -/
+/-! ## Clean modular-add candidate definition. -/
 
 /-- **Clean modular add-constant candidate** for `0 < c < N`.
 
@@ -44,7 +44,7 @@ def sqir_style_modAddConst_clean_candidate
       (seq (sqir_style_compareConst_candidate bits q_start c flagPos)
            (Gate.X flagPos))
 
-/-! ## Tick 64 — Total clean SQIR mod-add-constant wrapper (including c = 0). -/
+/-! ## Total clean SQIR mod-add-constant wrapper (including c = 0). -/
 
 /-- **Deliverable A — total clean modular add-constant gate.**
 
@@ -55,7 +55,7 @@ flagPos = 1, dim = sqir_modmult_rev_anc bits`. -/
 def sqir_style_modAddConst_clean_gate (bits N c : Nat) : Gate :=
   if c = 0 then Gate.I else sqir_style_modAddConst_clean_candidate bits 2 N c 1
 
-/-! ## Tick 65 — Definitions: controlled compareConst, candidate, wrapper. -/
+/-! ## Definitions: controlled compareConst, candidate, wrapper. -/
 
 /-- **Controlled compareConst** — masked-prepare variant of
 `sqir_style_compareConst_candidate`.  When `controlIdx = false`,

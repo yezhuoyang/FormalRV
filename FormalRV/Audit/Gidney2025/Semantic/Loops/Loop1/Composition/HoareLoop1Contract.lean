@@ -48,7 +48,7 @@ open HoareLoop1Lowering (command iterationCommand)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareDlogTables (Tables)
 
-/-! ## §1 THE ARITHMETIC: THE WINDOW WORDS ARE THE SOURCE'S LOOKUPS -/
+/-! ## §1 The arithmetic: the window words are the source's lookups -/
 
 /-- the source's lookup for window `j` -/
 def increment (T : Tables) (v : String → Nat) (j y : Nat) : Nat :=
@@ -126,7 +126,7 @@ theorem dl_eq_accumulator (F : Nat) (c : Ctx) (v : String → Nat)
     rw [ih (by omega), tv_eq_increment F c v hv hr aenv ht T hT n y (by omega) hy, Nat.add_mod_mod,
       Nat.add_comm, accumulator_succ]
 
-/-! ## §2 THE PARSED WRITERS AND THE FAMILY -/
+/-! ## §2 The parsed writers and the family -/
 
 def addressBand : Band := .range .q (.var "addrBase") (.add (.var "addrBase") (.var "w1"))
 def productBand : Band := .range .q (.var "ppBase")
@@ -286,7 +286,7 @@ theorem records_cells (F : Nat) (c : Ctx) (v : String → Nat)
   simpa only [Nat.add_sub_cancel_left, futureRecords, recordStart, Nat.zero_mul,
     Nat.add_zero, Nat.sub_zero] using hh
 
-/-! ## §4 THE WRITERS' WIRES AND BASIS FUNCTIONS -/
+/-! ## §4 The WRITERS' wires and basis functions -/
 
 theorem mem_strideWires (a st n q : Nat) :
     q ∈ strideWires a st n ↔ ∃ j, j < n ∧ q = a + st * j := by
@@ -608,7 +608,7 @@ theorem output_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) 
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE FAMILY AS A DENSITY -/
+/-! ## §5 The family as a density -/
 
 abbrev Index := Nat × Nat × Nat
 
@@ -755,7 +755,7 @@ theorem rest_is_record (F : Nat) (c : Ctx) (v : String → Nat)
   rw [family_mem F c v hv output _ (fun a b d ↦ output_wires F _ v (valuesC c v hv a b d) G.D2)]
   exact output_covers v G w hlt hc
 
-/-! ## §6 THE CHANNEL ON THE PARSED FAMILY, THE PREPARED ROW, THE BLOCK -/
+/-! ## §6 The channel on the parsed family, the prepared row, the block -/
 
 theorem winRecs_length (v : String → Nat) (G : Geo v) (j : Nat) :
     (winRecs v j).length = recordStride v := by
@@ -846,7 +846,7 @@ theorem withI_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
   · simpa [Ctx.withVar, Ctx.lookupVar, withI, hi, Ne.symm hi] using hv s
 
 
-/-! ## §7 THE SAME CHANNEL AT ONE LABEL: THE CELLS TRIPLE THE TAIL ROW CONSUMES -/
+/-! ## §7 The same channel at one label: the cells triple the tail row consumes -/
 
 /-- the row's `assumes`, as a cell list (the writer's own tensor order) -/
 def inCells (v : String → Nat) (y x0 : Nat) : List (Nat × Bool) :=
@@ -968,7 +968,7 @@ theorem satCells_mix {dim : Nat} (L : List (Nat × Bool)) :
     simpa only [c_eval_embedU, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, xConj]
       using hx
 
-/-! ## §8 THE PARSED ROW CONSUMED AT ONE LABEL — THE CELLS TRIPLE FROM THE `Block` ALONE
+/-! ## §8 The parsed row consumed at one label — the cells triple from the `Block` alone
 
 A consumer that must go through the parsed row takes the `Block` — proved above, or
 hypothesised — instantiates the prime binder at the caller's index and the amplitude binder at

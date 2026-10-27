@@ -20,7 +20,7 @@ namespace FormalRV.Examples.MeasAdder.Spec
 
 open FormalRV.Framework
 
-/-! ## §1 THE SHIFTED MAP, AND THE TWO WAYS TO READ IT -/
+/-! ## §1 The shifted map, and the two ways to read it -/
 
 /-- `F` moved to the band starting at `b`: below `b` nothing happens; at `i + b` it is `F` on the
 down-shifted state. -/
@@ -90,7 +90,7 @@ theorem relA_shift (b w : Nat) : relA (w + b) = shiftMap b (relA w) := by
     show update f (w + b) false i = f i
     exact update_neq _ _ _ _ (by omega)
 
-/-! ## §4 THE TWO LOCALITY PREDICATES TRANSPORT
+/-! ## §4 The two locality predicates transport
 
 `Frm` (fixes everything above the band) and `Frames` (commutes with an update above the band) are
 the side conditions every `MxLC` composition rule asks for.  Both move up by `b`. -/

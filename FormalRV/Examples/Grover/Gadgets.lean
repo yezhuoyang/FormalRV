@@ -37,7 +37,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Grover.Spec
 open FormalRV.Examples.Grover.Parsed
 
-/-! ## §1 THE THREE GADGET BLOCKS, AS LEAN CONSTANTS
+/-! ## §1 The three gadget blocks, as Lean constants
 
 Same file, same reader, same `qparmspec_def` — only the `for` unit differs.  That the command
 already supported this and no lane used it is exactly the gap the owner named. -/
@@ -78,7 +78,7 @@ theorem gLookup_s (b : SpecBlock) (dim n k s anc rec : Nat) :
     (gCtx b dim n k s anc rec).lookupVar "s" = ((s : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtx_vars]
 
-/-! ## §2 THE THREE `resource` LINES **ARE** THE PARSE -/
+/-! ## §2 The three `resource` lines are the parse -/
 
 theorem oracle_resource_is_the_parse :
     oracleReq.resource =
@@ -123,7 +123,7 @@ theorem gadget_resources_are_fully_meant :
     simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hk
     rcases hk with ⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩ <;> rfl
 
-/-! ## §3 EACH GADGET'S `R_count` COLUMN, PROVED AS THE PARSE
+/-! ## §3 Each gadget's `R_count` column, proved as the parse
 
 **HEADER CORRECTED 2026-08-21.  IT PREVIOUSLY CLAIMED "each is the lane's own cost lemma …
 carried across.  Nothing is re-measured", AND THAT WAS FALSE AS SHIPPED.**  The theorems in this
@@ -225,7 +225,7 @@ theorem oracle_R_count_parsed (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', oracleCost])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', oracleCost])
 
-/-! ## §3b **THE WELD — THE GADGET REALLY COSTS WHAT ITS BLOCK SAYS**
+/-! ## §3b The weld — the gadget really costs what its block says
 
 THIS SECTION WAS MISSING, AND WITHOUT IT §3 WAS AN OVERCLAIM.  Each theorem below carries the
 EXISTENTIAL WITNESS that the gadget's own elaboration prices, and pins that price to the parsed
@@ -280,7 +280,7 @@ theorem oracle_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
     (by rw [env_n]; exact hn), env_n, env_s]
   rfl
 
-/-! ## §4 **THE PROGRAM'S SPEC, FROM THE GADGETS' SPECS**
+/-! ## §4 The program's spec, from the GADGETS' specs
 
 THIS IS THE THEOREM THE OWNER ASKED FOR, AND ITS HYPOTHESES ARE WHAT MAKE IT ONE.  `cO` and `cM`
 are ARBITRARY `Cost`s; all that is assumed of them is that they satisfy the two GADGETS' parsed
@@ -356,7 +356,7 @@ theorem grover_resource_composes (dim n k s anc rec : Nat) (hn : 2 ≤ n) (cO cM
   rw [hcomp]
   exact grover_specCostOK_at_groverCost dim n k s anc rec hn
 
-/-! ### WHY THERE IS NO `grover_R_count_parsed_of_gadgets`, AND WHY THAT IS THE HONEST ANSWER
+/-! ### Why there is no `grover_R_count_parsed_of_gadgets`, and why that is the honest answer
 
 I wrote one, and then deleted it, because **its hypotheses were unused**.  The shape was
 
@@ -391,7 +391,7 @@ theorem grover_composed_cost_is_groverCost (dim n k s anc rec : Nat) (hn : 2 ≤
   grover_resource_composes dim n k s anc rec hn _ _
     (oracle_R_count_parsed dim n k s anc rec hn) (mcz_R_count_parsed dim n k s anc rec hn)
 
-/-! ## §V WHAT THIS FILE DOES **NOT** CLAIM
+/-! ## §V What this file does not claim
 
 **ONLY THE `resource` COLUMN IS PORTED FOR THE GADGETS.**  Their `assumes`/`ensures` in
 `FormalRV/Examples/Grover/GroverLegacy.spec` are superposition kets over a DECLARED amplitude family (`∀α .`,

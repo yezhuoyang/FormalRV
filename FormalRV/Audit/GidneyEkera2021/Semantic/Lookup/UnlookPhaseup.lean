@@ -70,7 +70,7 @@ theorem mpf_fixes_smul_pureOf (dim : Nat) (msk : Nat → Nat → Bool) (ppLow pp
     norm_num
   rw [hs, one_smul]
 
-/-! ## §2 ONE TRIP, AS AN `MxLC`. -/
+/-! ## §2 One trip, as an `MxLC`. -/
 
 noncomputable def phCell (dim : Nat) (msk : Nat → Nat → Bool)
     (q ppLow ppHigh nL nH r : Nat) : BaseCom dim :=
@@ -116,7 +116,7 @@ theorem MxLC_phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat 
       (hposd i hi) (by omega) (by have := hpos i hi; omega) hlo hhi hne
   · exact Frames_update_false cb (pos i) (hpos i hi)
 
-/-! ## §4 THE LOWERING -/
+/-! ## §4 The lowering -/
 
 open FormalRV.Examples.Lookup.SegCohLowering
   (toBaseCom_seq_some toBaseCom_H toBaseCom_X toBaseCom_measure toBaseCom_cif)
@@ -204,7 +204,7 @@ theorem mpf_arg_lower (genv : GadgetEnv) (hdef : MpfDefines genv) (dim f : Nat) 
   rw [hcell]
   exact toBaseCom_czCell dim _ (ppLow + i) (ppHigh + j) aenv venv
 
-/-! ## §5 THE PHASEUP BODY, AS PARSED -/
+/-! ## §5 The phaseup body, as parsed -/
 
 /-- the measured position wire, transcribed from the artifact. -/
 abbrev uppPos (PB SS SL PS : GExpr) : GExpr :=

@@ -119,7 +119,7 @@ theorem cell_wire_mem (de : DefEnv) (F : Nat) (cc : Ctx) (w : Writer)
   rw [← writerCells_map_fst de F cc w hw]
   exact List.mem_map_of_mem hp
 
-/-! ## §3  THE CHAINED ROW -/
+/-! ## §3  The chained row -/
 
 /-- **`majChain ⨾ umaChainRev` SATISFIES THE `adder` BLOCK** — by the sequence rule
     alone, from the two gadget rows.  Same hypotheses as the gadget rows. -/

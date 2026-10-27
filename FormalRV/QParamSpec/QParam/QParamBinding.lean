@@ -32,7 +32,7 @@ qparmspec_def shorReq   from "FormalRV/Examples/Shor/ShorLegacy.spec"   for "pro
 qparmspec_def measReq   from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "program"
 qparmspec_def lookupReq from "FormalRV/Examples/Lookup/LookupLegacy.prog" for "program"
 
-/-! ## §0b THE `define` TABLES — **THE HALF THAT USED TO BE THROWN AWAY**
+/-! ## §0b The `define` tables — the half that used to be thrown away
 
 Until 2026-08-21 these did not exist and could not have: `parseSpecFile` computed each file's
 value-level `DefEnv` and DISCARDED it on the spot, and `qparmspec_def` reflected the `SpecBlock`
@@ -87,7 +87,7 @@ theorem lookup_defs_are_not_empty : lookupDefs ≠ [] := by
   rw [h] at hw
   simp at hw
 
-/-! ## §0d **EVERY LANE'S `qWidth` PARSES — AND ONE OF THEM DID NOT**
+/-! ## §0d Every lane's `qWidth` parses — and one of them did not
 
 `Ctx.rbase` is `match b.qWidth with | some w => … | none => 0`.  So a declaration line the SPEC
 reader cannot parse does not fail: it yields `qWidth = none`, `rbase = 0`, and `c[j]` silently names
@@ -137,7 +137,7 @@ noncomputable def preAt (b : SpecBlock) (dim : Nat) (e : List (String × Nat)) :
     the migration, and naming it once is what keeps it from being rediscovered per lane. -/
 attribute [local simp] SProp'.holds CmpOp.rel SExpr.evalF Ctx.lookupVar
 
-/-! ## §1 DEUTSCH–JOZSA
+/-! ## §1 Deutsch–Jozsa
 
 `requires 0 < n ∧ n + 1 ≤ dim ∧ rec + n + n ≤ dim ∧ n < rec ∧ a < 2^n` -/
 
@@ -205,7 +205,7 @@ theorem meas_requires_is_not_trivial   : measReq.requires ≠ SProp'.tt :=
 theorem lookup_requires_is_not_trivial : lookupReq.requires ≠ SProp'.tt :=
   fun h => SProp'.noConfusion h
 
-/-! ## §VI THE RECORD OFFSET IS REAL — `c[0,n)` IS NOT `q[0,n)`
+/-! ## §VI The record offset is real — `c[0,n)` is not `q[0,n)`
 
 THE CONTROL THAT WOULD HAVE CAUGHT THE BUG.  `Band.wires` used to match `Space` with `_`, so
 `c[0,n)` and `q[0,n)` returned THE SAME wires and DJ's `outcomes Pr[c[0,n) = a]` measured the three
@@ -261,7 +261,7 @@ theorem c_band_ne_q_band :
       ≠ (Band.range .q (.lit 0) (.var "n")).wires [] 64 djCtx := by
   rw [dj_c_band_is_offset, dj_q_band_is_not_offset]; decide
 
-/-! ## §VII THE STRIDED-SPAN CLAUSE IS LIVE — the control for a SILENT-ZERO parse
+/-! ## §VII The strided-span clause is live — the control for a silent-zero parse
 
 `FormalRV/Examples/Lookup/LookupLegacy.prog`'s clause `posBase + posStride*W ≤ ctrl` was, until 2026-08-20,
 written with U+00B7 (`posStride·W`).  `isIdent` admitted non-ASCII characters so `α` could be a

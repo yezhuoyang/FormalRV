@@ -113,7 +113,7 @@ theorem boardOps_prep_eq_meas (patches d cycles w : Nat) :
 theorem boardOps_cx_derived (patches d cycles w : Nat) :
     (boardOps patches d cycles w).cxs = (boardOps patches d cycles w).preps * w := rfl
 
-/-! ## §4. THE T FACTORY NOW BINDS.
+/-! ## §4. The T factory now binds.
 
 `magicSupplyUs F n = ⌈n/count⌉ · periodUs` was defined but never applied.  Here the program's own
 magic demand is fed to it, and the result must fit the wallclock. -/
@@ -148,7 +148,7 @@ theorem factory_enlarges_device (F : TFactorySpec) (patches d : Nat) (hF : TFact
     Nat.mul_pos hF.count_pos hF.qubits_pos
   omega
 
-/-! ## §5. THE CORRECTED FIGURES AT d = 25, GE2021's LAYOUT. -/
+/-! ## §5. The corrected figures at d = 25, ge2021's layout. -/
 
 /-- Patch footprint at d = 25: **1352** physical qubits — data (625) + ancillas (624) + boundary. -/
 theorem d25_patch : patchQubits 25 = 1352 := by decide
@@ -163,7 +163,7 @@ theorem d25_board : boardQubits 6200 25 = 8_382_400 := by decide
 EVERY round of the computation, not only during surgeries. -/
 theorem d25_board_checks_per_round : boardChecksPerRound 6200 25 = 3_868_800 := by decide
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean patchQubits_covers_data_and_ancilla
 #verify_clean patchQubits_exceeds_data_only

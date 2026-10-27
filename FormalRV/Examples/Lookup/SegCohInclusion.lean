@@ -40,7 +40,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 
-/-! ## §0 PLUMBING -/
+/-! ## §0 Plumbing -/
 
 /-- `restWires dim ws = (List.range dim).filter (· ∉ ws)`, so membership is exactly
     "`< dim` AND not named". -/
@@ -51,7 +51,7 @@ theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) :
 -- `restWires_congr` (same members, same rest-set) lives beside `restWires` in
 -- `QParamSpec/QParamMeaning.lean`.
 
-/-! ## §1 THE FOUR BANDS OF `wrapW`, AT A **GENERAL** `Ctx`
+/-! ## §1 The four bands of `wrapW`, at a general `Ctx`
 
 Every lemma here is stated against `c.lookupVar` equalities rather than a particular `Ctx`
 constructor, so it applies verbatim to `segCtxAtG` (packed), to `segCtxAtGen` (arbitrary bases)
@@ -121,7 +121,7 @@ theorem gen_pos_mem_lt (c : Ctx) (posB posS W : Nat)
     have h2 : posS * (j + 1) = posS * j + posS := by ring
     omega
 
-/-! ## §2 THE WIRES THE `ensures` NAMES — ALL `≤ ctlW`, AT A GENERAL LAYOUT
+/-! ## §2 The wires the `ensures` names — all `≤ ctlW`, at a general layout
 
 THE SEPARATION HYPOTHESES USED, and where each comes from `Lookup.prog`'s own `requires`
 for `unaryQROMSegCoh` (13 conjuncts, lines 116–128 of the file):
@@ -204,7 +204,7 @@ theorem gen_segKet_mem_le_ct (c : Ctx) (d W addrB ancB posB posS ct : Nat)
     (by rw [hk "ctlW" (by decide)]; exact hct)
     hs1 hs2 hs3 w hw
 
-/-! ## §3 **TARGET A — THE INCLUSION** -/
+/-! ## §3 Target A — the inclusion -/
 
 /-- **`recBand cb d ⊆ restWires dim (Ket.wires … lkSegKet)` AT A GENERAL SEPARATED
     LAYOUT.**
@@ -235,7 +235,7 @@ theorem lkSeg_recBand_subset_restWires (c : Ctx) (d W addrB ancB posB posS ct cb
     hs1 hs2 hs3 w hm
   omega
 
-/-! ## §4 THE SAME STATEMENT AT AN EXPLICIT THIRTEEN-PARAMETER CONTEXT
+/-! ## §4 The same statement at an explicit thirteen-parameter context
 
 `SegCohAssemble.segCtxGen` is the corpus's own "same shape, every base a parameter" context, and
 `segCtxGen_is_segCtxG` pins its packed instance as the one the shipped rows use.  Here is the
@@ -290,7 +290,7 @@ theorem packed_inclusion_agrees_with_the_shipped_equality (d W sl ss : Nat) (tf 
   rw [segCtxAtGen_is_segCtxAtG] at h
   exact h
 
-/-! ## §5 THE CONTROL THAT JUSTIFIES THE WEAKENING — A **GAPPED** LAYOUT
+/-! ## §5 The control that justifies the weakening — a gapped layout
 
 `d = 1`, `W = 2`, `addrBase = 0`, `ancBase = 1`, `posBase = 2`, **`posStride = 2`**,
 `ctlW = 6`, `cb = 7`, `dim = 8`.  Every separation hypothesis holds:
@@ -351,7 +351,7 @@ theorem the_gap_wires_are_the_difference :
   rw [gap_restWires, gap_recBand]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §6 THE DRIVER HYPOTHESIS IS DISCHARGED BY THE INCLUSION
+/-! ## §6 The driver hypothesis is discharged by the inclusion
 
 `FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s `hsub` is
 `∀ m ∈ bs, ∀ w ∈ m, w ∈ restWires dim (Ket.wires de fuel c kt)` — a MEMBERSHIP condition.  With
@@ -374,7 +374,7 @@ theorem driver_hsub_at_a_general_layout (c : Ctx) (d W addrB ancB posB posS ct c
     lkSeg_recBand_subset_restWires c d W addrB ancB posB posS ct cb dim hd haddrB hancB hposB
       hposS hW hct hs1 hs2 hs3 hs4 hs5 w (allMasks_sub _ m hm w hw)
 
-/-! ## §7 THE PAYOFF — THE SPEC-SIDE BRIDGE AT A **GENERAL** LAYOUT
+/-! ## §7 The payoff — the spec-side bridge at a general layout
 
 `SegCohAssemble.lkSeg_row_generic_of_residual` turns the residual into the `unaryQROMSegCoh` row.
 Its ONLY layout-pinned step is the driver's `hsub`, discharged there by
@@ -468,8 +468,8 @@ theorem unaryQROMSegCoh_row_via_the_general_bridge (extra : VarEnv) (d W : Nat)
     C hres
   rwa [segCtxGen_is_segCtxG] at hrow
 
-/-! ## §9 THE HYPOTHESIS `posBase + posStride*W ≤ ctlW` IS **LOAD-BEARING**, AND
-    `unaryQROMSegCoh`'s OWN `requires` DOES NOT SUPPLY IT
+/-! ## §9 The hypothesis `posBase + posStride*W ≤ ctlW` is load-bearing, and
+    `unaryQROMSegCoh`'s own `requires` does not supply it
 
 PINNED ON THE PARSE (`rfl`, so this is the file and not a paraphrase):
 
@@ -485,7 +485,7 @@ layout: every one of the block's thirteen conjuncts holds, and `recBand 6 1 = [6
 is the `m = 1` POSITION wire.  So the inclusion is **FALSE** there — the extra hypothesis is
 necessary, not convenient, and it is discharged at every call site the corpus actually has. -/
 
-/-! ### §9a THE TWO SHAPES, OFF THE PARSE -/
+/-! ### §9a The two shapes, off the parse -/
 
 theorem lkSeg_requires_arity : (conjuncts lkSegReq.requires).length = 13 := rfl
 
@@ -520,7 +520,7 @@ theorem lkCoh_supplies_the_ordered_pos_ctl_bound :
               (SExpr.mul (SExpr.var "posStride") (SExpr.var "W")))
             (SExpr.var "ctlW")) := ⟨rfl, rfl⟩
 
-/-! ### §9b THE COUNTEREXAMPLE LAYOUT — `d = 1`, `W = 2`, addr `[0,1)`, anc `[1,2)`,
+/-! ### §9b The counterexample layout — `d = 1`, `W = 2`, addr `[0,1)`, anc `[1,2)`,
     pos `{2, 6}` (`posBase = 2`, `posStride = 4`), `ctlW = 3`, `cb = 6`, `dim = 10`, `T ≡ 1`.
 
 THE THIRTEEN CONJUNCTS, AS ARITHMETIC (a TRANSCRIPTION of the parse pinned in §9a, evaluated at
@@ -570,7 +570,7 @@ theorem bad_segKet_wires :
     List.flatMap_nil, hk 0, hk 1]
   rfl
 
-/-! ### §9c THE REFUTATION -/
+/-! ### §9c The refutation -/
 
 /-- **THE INCLUSION IS FALSE UNDER THE BLOCK'S OWN `requires` ALONE.**  Record wire `6` IS the
     `m = 1` position wire `posBase + posStride*1 = 2 + 4`; `ctlW = 3` sits in the GAP between the

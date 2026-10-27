@@ -23,8 +23,6 @@ open Matrix
 open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (mulPN mulWN)
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn)
 
-/-! #### `geMulP` and `geMulW`, through the production value lemma -/
-
 /-! #### The parsed row -/
 
 def mulNRE : SExpr :=

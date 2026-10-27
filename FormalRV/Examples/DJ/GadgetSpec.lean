@@ -108,7 +108,7 @@ def djRecBase (env : VarEnv) : Nat := djRec env + djN env
     same figure `FormalRV/QParamSpec/DJ.lean:32` already uses; the `lowers` obligation is what checks it. -/
 def djFuel : VarEnv → Nat := fun _ => 64
 
-/-! ## §1. THE PROMISE IS A THEOREM, NOT A HYPOTHESIS
+/-! ## §1. The promise is a theorem, not a hypothesis
 
 `djOracle` is DEFINED (`FormalRV/QParamSpec/Oracles.lean:71`): one `CX i n` for each `i < n` with bit `i` of
 `a` set.  So the function it realises is the 𝔽₂-linear functional `f_a(x) = ⟨a, x⟩ mod 2`, and the
@@ -276,7 +276,7 @@ theorem dj_promise (n a : Nat) (hn : 0 < n) (ha : a < 2 ^ n) :
   rw [hconst x] at h1
   exact Bool.noConfusion h1
 
-/-! ## §2. `W` — WELL-FORMEDNESS.  HIGHEST PRIORITY, AND FIVE CLAUSES
+/-! ## §2. `W` — well-formedness.  highest priority, and five clauses
 
 Each clause is here because WITHOUT IT the rest of the spec is about a different operator.  The
 `SPECS.md` prose had three of the five; `W2`/`W3` are new (see the delta table in the module docstring). -/
@@ -334,7 +334,7 @@ theorem dj_W_eq (dim : Nat) (env : VarEnv) :
        ∧ djN env < djRec env
        ∧ djA env < 2 ^ djN env) := Iff.rfl
 
-/-! ## §3. THE ONE DEFINITION THIS LANE ADDS — and it is a MERGE, not a rail
+/-! ## §3. The one definition this lane adds — and it is a merge, not a rail
 
 `FormalRV/QParamSpec/Norm.lean:296` records the residual: *"`S` for a measured program has no helper
 yet … `FormalRV/QParam/` ships no probability read-off"*.  That is half right.  `FormalRV/Shor/
@@ -380,7 +380,7 @@ theorem recProj_zero (dim rec : Nat) : recProj dim rec 0 = 1 := rfl
 noncomputable def minusProj (q dim : Nat) : Square dim :=
   uc_eval (BaseUCom.H q) * BaseUCom.proj q dim true * uc_eval (BaseUCom.H q)
 
-/-! ## §4. `S` — THE SEMANTIC ACTION, ON THE CANONICAL PATH -/
+/-! ## §4. `S` — the semantic action, on the canonical path -/
 
 /-- **`dj_S` — the record's `S` field.**  From `|0…0⟩`, the probability that all `n` record slots
     read `0` is `1` when `a = 0` and `0` when `a ≠ 0`.
@@ -403,7 +403,7 @@ def dj_S (dim : Nat) (env : VarEnv) (C : BaseCom dim) : Prop :=
   probAllRecordsZero dim (c_eval C (pureOf dim (fun _ => false))) (djRecBase env) (djN env)
     = if djA env = 0 then 1 else 0
 
-/-! ## §5. `A` — ANCILLA CLEANLINESS.  MANDATORY, NEVER FOLDED INTO `S`, AND HONEST -/
+/-! ## §5. `A` — ancilla cleanliness.  mandatory, never folded into `S`, and honest -/
 
 /-- **`dj_A` — the record's `A` field.  THREE clauses, and the third is the honesty.**
 
@@ -440,7 +440,7 @@ def dj_A (dim : Nat) (env : VarEnv) : Prop :=
       ∧ BaseUCom.proj (djN env) dim false * c_eval C (pureOf dim (fun _ => false))
           * (BaseUCom.proj (djN env) dim false)ᴴ ≠ c_eval C (pureOf dim (fun _ => false))
 
-/-! ## §6. `R` — RESOURCE.  AN INDEPENDENT PATH; IT DOES NOT ELABORATE
+/-! ## §6. `R` — resource.  an independent path; it does not elaborate
 
 Nothing in this section mentions `BaseCom`, `c_eval` or a matrix, and nothing in §4/§5 mentions
 `Cost`.  The two paths share the PROGRAM and nothing else — that is the norm's rule 4, made
@@ -532,7 +532,7 @@ def dj_R_depth : Prop :=
            else popCountBelow (djN env) (djA env) + 5)
 
 
-/-! ## §7. `N` — NON-VACUITY.  A STATE IT MOVES, AND A CONFIGURATION WHERE IT IS FALSE -/
+/-! ## §7. `N` — non-vacuity.  a state it moves, and a configuration where it is false -/
 
 /-- The balanced demo: `n = 3`, `a = 1` (`f(x) = x₀`), records at `4`.  `FormalRV/QParamSpec/DJ.lean:28`. -/
 def djEnvBalanced : VarEnv := [("n", 3), ("a", 1), ("rec", 4)]
@@ -799,7 +799,7 @@ theorem dj_decides_constancy (h : DJObligations) (dim : Nat) (env : VarEnv) (hw 
   rw [hS, (dj_promise (djN env) (djA env) hw1 hw5).1]
   by_cases h0 : djA env = 0 <;> simp [h0]
 
-/-! ## §9. TWO VACUITY FINDINGS, AS COMPILED FACTS
+/-! ## §9. Two vacuity findings, as compiled facts
 
 Both are about GUARDS that do not guard.  Neither is repairable from `FormalRV/QParamSpec/DJ.lean`; both
 are stated here so they cannot close by assertion. -/
@@ -1233,7 +1233,7 @@ theorem dj_lowers_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
   omega
 
 
-/-! ### §12.3 `R` — THE RESOURCE LINE.  INDEPENDENT PATH; NO `BaseCom`, NO STATE, NO MATRIX
+/-! ### §12.3 `R` — the resource line.  independent path; no `BaseCom`, no state, no matrix
 
 `Circ.pevalAt` inlines the oracle call and leaves the three loops SYMBOLIC, so the cost expression
 below is a statement about all widths.  Everything here is `CostExpr` arithmetic; nothing in this
@@ -1359,7 +1359,7 @@ theorem dj_R_holds : ∃ ce : CostExpr,
 #verify_clean FormalRV.Examples.DJ.Spec.dj_R_holds
 
 
-/-! ### §12.4 `N_refuted` — THE BORN READ-OFF AT THE FALSIFYING CONFIGURATION
+/-! ### §12.4 `N_refuted` — the Born read-off at the falsifying configuration
 
 This is the FIRST semantic obligation of the exercise suite to close: everything above §12.3 is
 structural (groundness, the lowering's domain) or resource (`CostExpr` arithmetic).  Here the
@@ -1912,7 +1912,7 @@ theorem ovPsi_eq_minusAt : ovPsi = minusAt 4 1 (fun _ => false) := rfl
 #verify_clean FormalRV.Examples.DJ.Spec.ovPsi_eq_minusAt
 
 
-/-! ### §12.6 `S_holds` — THE SEMANTIC OBLIGATION, AT ABSTRACT WIDTH AND ABSTRACT SECRET
+/-! ### §12.6 `S_holds` — the semantic obligation, at abstract width and abstract secret
 
 **THIS IS THE FIRST `S` LINE DISCHARGED IN THE EXERCISE SUITE**, and it is ∀-parametric in
 `dim`, in `n`, in the secret `a` and in the record base — not a measurement at one size.
@@ -2654,7 +2654,7 @@ theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
 #verify_clean FormalRV.Examples.DJ.Spec.dj_S_holds
 
 
-/-! ### §12.7 `A_holds`, `N_moves_holds`, AND THE BUNDLE — EIGHT OF NINE
+/-! ### §12.7 `A_holds`, `N_moves_holds`, and the bundle — eight of nine
 
 Both fall out of `§12.6`'s channel: `A` is three projector facts about `minusAt dim n (djFinal env)`,
 and `N_moves` is `S_holds` INSTANTIATED at the two demo environments plus the `CB ≠ CC` conjunct
@@ -2766,7 +2766,7 @@ theorem dj_decides_constancy_of_R_depth (h : dj_R_depth) (dim : Nat) (env : VarE
 #verify_clean FormalRV.Examples.DJ.Spec.dj_decides_constancy_of_R_depth
 
 
-/-! ### §12.8 `R_depth` — THE NON-VACUITY CLAUSE DISCHARGED, AND THE RESIDUAL MADE ARITHMETIC
+/-! ### §12.8 `R_depth` — the non-vacuity clause discharged, and the residual made arithmetic
 
 **`R_depth_holds` IS NOT DISCHARGED.**  It is a CONJUNCTION and only one half closes here; half a
 field is not a field.  What this section does is make the other half a statement with no `Circ` in
@@ -2992,7 +2992,7 @@ theorem opWires_djPeval (env : VarEnv) :
     (djN env)]
   rfl
 
-/-! #### §12.8.5 THE REMAINING HYPOTHESIS IS THE DEPTH EQUATION AND NOTHING ELSE -/
+/-! #### §12.8.5 The remaining hypothesis is the depth equation and nothing else -/
 
 /-- **`dj_R_depth` REDUCES TO ITS SECOND CONJUNCT.**  The `∃ sups` non-vacuity clause is
     discharged above, so a lane closing this field owes ONLY the ASAP-schedule equation.
@@ -3278,7 +3278,7 @@ theorem sched_oracleBand (st : Sched) (a c : Nat)
 
 
 
-/-! ### §12.10 `R_depth_holds` — THE LAST FIELD.  **DJ IS 9 OF 9.**
+/-! ### §12.10 `R_depth_holds` — the last field.  DJ is 9 of 9.
 
 `dj_depth_eq` closes the ASAP-schedule equation at abstract `n`, abstract secret `a` and abstract
 record base, by composing the six bands of `djWires` through `schedAll_append`:
@@ -3448,7 +3448,7 @@ theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
 theorem maxUpTo_const (c d n : Nat) (hn : 0 < n) : maxUpTo (fun _ => c) n d = max d c :=
   maxUpTo_eq_max _ d c n (fun _ _ => le_refl c) ⟨0, hn, rfl⟩
 
-/-! ### THE SIX-BAND COMPOSITION -/
+/-! ### The six-band composition -/
 
 /-- **THE DEPTH EQUATION**, at abstract `n`, abstract secret `a` and abstract record base.
     `p + 5` when the oracle fires at all, `4` when it does not — INDEPENDENT of `n`, against a gate

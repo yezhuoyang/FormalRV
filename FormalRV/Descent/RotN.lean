@@ -48,7 +48,7 @@ open FormalRV.PPM.Prog
 open FormalRV.Descent.AngleDepth
 open Matrix
 
-/-! ## §1. NUMERIC VALIDATION FIRST (before any proof). -/
+/-! ## §1. Numeric validation first (before any proof). -/
 
 private def piF : Float := 3.14159265358979323846
 

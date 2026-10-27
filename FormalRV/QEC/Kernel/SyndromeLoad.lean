@@ -46,7 +46,7 @@ def patchChecks (c : CSSCode) : Nat := c.hx.length + c.hz.length
 construction: the code object is an argument, so no formula can drift from it. -/
 def loadOf (patches : Nat) (c : CSSCode) : Nat := patches * patchChecks c
 
-/-! ## §2. GROUNDED, AT THE DISTANCE THE KERNEL CAN CHECK. -/
+/-! ## §2. Grounded, at the distance the kernel can check. -/
 
 /-- **THE `d = 3` ROTATED PATCH MEASURES 8 CHECKS** — from the code, in the kernel. -/
 theorem patchChecks_rotated3 : patchChecks (rotatedSurface 3) = 8 := by
@@ -70,7 +70,7 @@ theorem load_reads_the_board (W : Nat) (hW : 0 < W) :
   rw [load_rotated3, load_rotated3]
   omega
 
-/-! ## §3. THE CRITICISM, IN ITS ONLY DEFENSIBLE FORM.
+/-! ## §3. The criticism, in its only defensible form.
 
 Not "Vanilla Shor is infeasible" — that was vacuous and misattributed.  Not "the decoder is k×
 short" — that compared our own invented budget against itself.  What survives is a REQUIREMENT,
@@ -123,7 +123,7 @@ theorem ge2021_board_load_exceeds_ours :
   rw [load_at_27 10240, load_at_27 14238]
   exact ⟨by decide, by decide⟩
 
-/-! ## §4. THE RIVAL DEFINITION, RECONCILED. -/
+/-! ## §4. The rival definition, reconciled. -/
 
 /-- **THE TWO CHECK-COUNT MODELS DIFFER BY EXACTLY ONE — the seam check.**
 
@@ -144,7 +144,7 @@ theorem rival_off_by_one_at_3 (k : Nat) :
       = loadOf k (rotatedSurface 3) + 1 := by
   rw [rival_definitions_differ_by_the_seam, loadOf, patchChecks_rotated3]
 
-/-! ## §5. THE PARAMETRIC COUNT — CLOSED.
+/-! ## §5. The parametric count — closed.
 
 This section used to record the family-level count as the open obligation: every load figure was
 kernel-clean AT THE DISTANCES IT NAMED, and a distance SWEEP was therefore extrapolating decided
@@ -181,7 +181,7 @@ theorem count_varies_with_distance :
   refine ⟨patchChecks_rotated3, patchChecks_rotated27, ?_⟩
   rw [patchChecks_rotated]
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean patchChecks_rotated3
 #verify_clean rotated3_matches_formula

@@ -70,7 +70,7 @@ def lasWellFormed (ps : List LSPhase) : Bool :=
   let f := ps.foldl step initState
   f.ok && !f.held && !f.merging
 
-/-! ## §2. THE COMPILER EMITS PROTOCOL-CONFORMANT CODE.
+/-! ## §2. The compiler emits protocol-conformant code.
 
 Every statement's lowering is checked, at every routing contract, distance and magic base. -/
 
@@ -100,7 +100,7 @@ theorem wf_frame (S : RoutingSpec) (d mb : Nat) (P : PauliProduct) :
 theorem wf_correct (S : RoutingSpec) (d mb : Nat) (par : List CVar) (thn els : PauliProduct) :
     lasWellFormed (compileStmtP S d mb (.correct par thn els)) = true := rfl
 
-/-! ## §3. THE ASSUMPTION, NAMED.
+/-! ## §3. The assumption, named.
 
 The verifier does NOT check that a route exists, that ancillas are available, or that concurrent
 grants do not collide.  Those are the OS's job, and they are assumed. -/
@@ -171,7 +171,7 @@ theorem accepts_wellformed_surgery :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0], .extract 3,
                    .split, .release dummyReq] = true := by decide
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean wf_measure
 #verify_clean wf_useT

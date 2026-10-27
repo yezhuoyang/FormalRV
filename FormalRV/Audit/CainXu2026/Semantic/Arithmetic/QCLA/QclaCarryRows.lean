@@ -33,8 +33,6 @@ open FormalRV.Audit.CainXu2026.QclaCLevelRow (lowPowN_ge lowPowN_odd cTreeBitB_w
   cTreeBitB_tree cTreeBitB_final gTreeBitB_at lt_two_pow)
 open FormalRV.Audit.CainXu2026.QclaGCRoundsRow (RGCtx)
 
-/-! ## §1 A cell step read pointwise on a basis input -/
-
 /-! ## §2 The words at the seams -/
 
 theorem bitWord_ext (b b' : Nat → Bool) :
@@ -100,10 +98,6 @@ theorem cTreeWordN_bottom (n p g : Nat) : cTreeWordN 0 n p g = bitWord (cPG p g)
   · subst hj0; rw [cTreeBitB_wire0]; rfl
   · rw [cTreeBitB_final _ _ _ _ _ hj0 (by omega)]; rfl
 
-/-! ## §3 The propagate rounds ride the `qz` band -/
-
-/-! ## §4 The propagate rounds gates are pair channels local to their two bands -/
-
 /-! ## §5 The carry rows' context and layout -/
 
 structure CarryLayout (dim n lg st qb qz qx : Nat) : Prop where
@@ -129,9 +123,5 @@ theorem _root_.FormalRV.Audit.CainXu2026.QclaGCRoundsRow.RGCtx.rounds {c : Ctx}
 Each rounds step below is the parsed rounds row's `Block`, instantiated at the carry's `p`, `g`
 (and the propagate depth `lg - 1`), its guard discharged from the carry's layout, and read as a
 cell step through `cellStep_of_blockAt`. -/
-
-/-! ## §6 The two carry gates as sequences of the rounds rows' cell steps -/
-
-/-! ## §7 The two carry rows, from the rounds rows -/
 
 end FormalRV.Audit.CainXu2026.QclaCarryRows

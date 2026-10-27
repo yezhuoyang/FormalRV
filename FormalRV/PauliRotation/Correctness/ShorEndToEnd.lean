@@ -167,7 +167,7 @@ theorem aqft2_denote (n k : Nat) (hk : k + 1 ≤ n) :
   unfold iqftPhase
   ring
 
-/-! ## §5. THE COMPOSED SHOR/QPE STATEMENT. -/
+/-! ## §5. The composed Shor/QPE statement. -/
 
 /-- **END-TO-END SEMANTICS OF THE COMPILED SHOR/QPE CIRCUIT SHAPE**: the
 full rotation sequence — H-layer, then any Gate-IR modular-exponentiation

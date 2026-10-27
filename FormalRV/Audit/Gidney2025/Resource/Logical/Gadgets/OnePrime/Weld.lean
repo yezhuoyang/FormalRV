@@ -24,7 +24,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ### §31e **`gOnePrime` — THE TWENTY-THIRD COLUMN, WELDED**
+/-! ### §31e `gOnePrime` — the twenty-third column, welded
 
 THE SIX CALLEE LEDGERS ALREADY CARRY EVERY ALGEBRAIC FACT THIS SECTION NEEDS.  `t = 7·toff` and
 `rot = 0` come from `l1Total_t_eq`/`l1Total_rot_eq` (§21), `l2_t_is_seven_toff`/`l2_rot_zero` and
@@ -68,7 +68,7 @@ theorem onePrimeCost_rot_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
   rw [l1Total_rot_eq, l2Total_rot_eq, l3Total_rot, l4Total_rot_eq, u3Total_rot_eq,
       u2Total_rot_eq]
 
-/-! #### §31e-i THE PARSED `resource` LINE, AND THE CONTEXT IT IS READ IN -/
+/-! #### §31e-i The parsed `resource` line, and the context it is read in -/
 
 qparmspec_def gOnePrimeReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gOnePrime"
 
@@ -126,7 +126,7 @@ theorem gCtxOP_pmod (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
        psv o1v o3av o3bv o3cv o4v tanf tbar).lookupArr "Pmod" j = ((pAtN j : ℕ) : ℂ) := by
   simp [Ctx.lookupArr, gCtxOP]
 
-/-! #### §31e-ii THE THREE LINES, EVALUATED AT `gCtxOP` AND AT `specCostOK`'s OWN FUEL `64`
+/-! #### §31e-ii The three lines, evaluated at `gCtxOP` and at `specCostOK`'s own fuel `64`
 
 THE FUEL IS NOT A CHOICE HERE.  `specCostOK … 64 …` fixes it, so each wrapper instantiates its
 `Ctx`-general `*_app_value` at exactly the `F` that makes `F + k = 64`: `59 + 5` for `toff` and
@@ -210,7 +210,7 @@ theorem cliffOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v 
       psv o1v o3av o3bv o3cv o4v tanf tbar) (pAtN_ge_two iv)
     rfl rfl hD2 hm2 hcl2 hclD hmdlt hWa hWb
 
-/-! #### §31e-iii THE BLOCK HOLDS OF THE LEDGER -/
+/-! #### §31e-iii The block holds of the ledger -/
 
 /-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
 
@@ -253,7 +253,7 @@ theorem gOnePrime_R_count_parsed (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v
       (cliffOnePrime_evalF dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
         psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hmdlt hWa hWb)
 
-/-! #### §31e-iv **`gOnePrime` — THE COLUMN, WELDED** -/
+/-! #### §31e-iv `gOnePrime` — the column, welded -/
 
 set_option maxHeartbeats 1000000 in
 /-- **`gOnePrime`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
@@ -328,7 +328,7 @@ theorem gOnePrime_R_count_parsed_holds
     (gOnePrime_R_count_parsed dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hmdlt hWa hWb)
 
-/-! #### §31e-v THE CONTROLS, AND THE ONE THAT COULD NOT COME FROM THE PRE-FLIGHT -/
+/-! #### §31e-v The controls, and the one that could not come from the pre-flight -/
 
 /-- THE WITNESS ENVIRONMENT, NAMED ONCE.  `primeStride` and the four `off…` are given DISTINCT
     values on purpose: three of them index `Tanf`/`Tbar` cubes in `cliffOnePrime`, and equal

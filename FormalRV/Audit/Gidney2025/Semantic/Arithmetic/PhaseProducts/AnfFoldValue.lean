@@ -141,7 +141,7 @@ theorem bitXor_value_at (x y : Nat) :
             (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
 
 
-/-! ## §2.  `anfFold` AS A VALUE.
+/-! ## §2.  `anfFold` as a value.
 
 **THE FUEL IS `s*(W+2) + a + 1`, AND THAT IS THE POINT OF THIS SECTION.**  Each level of the
 recursion costs `W + 2` — one to enter `anfFold`, and `W + 1` for the `bitXor` call that combines
@@ -261,7 +261,7 @@ theorem anfFold_value_at (tanf : Nat → Nat) (a W tOff addr : Nat) :
           (valN_mul _ _ _ _ _ (subProd addr K a) (tanf (tOff + K)) hsub (hTanf _))
 
 
-/-! ## §3.  `lookupVal` — AND ITS FUEL IS EXPONENTIAL IN `a`.
+/-! ## §3.  `lookupVal` — and its fuel is exponential in `a`.
 
     define lookupVal(a, W, tOff, addr) = anfFold(2^a, a, W, tOff, addr)
 
@@ -340,7 +340,7 @@ theorem lookupVal_value_at (tanf : Nat → Nat) (a W tOff addr F : Nat) (c : Ctx
   exact anfFold_value_at tanf a W tOff addr (2^a) F c' _ _ _ _ _ harr'
     (hpow _) (hva _) (hvw _) (hvt _) (hvad _)
 
-/-! ## §4.  WHAT `lookupPP` STILL NEEDS.
+/-! ## §4.  What `lookupPP` still needs.
 
 DONE: the `powerProduct` stage (GE2021's lane, reused), the `isSubmask` bridge
 (`SubmaskIsPowerProduct`), and now the whole VALUE side — `bitXor`, `anfFold`, `lookupVal`.

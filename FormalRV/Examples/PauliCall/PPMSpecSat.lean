@@ -50,7 +50,7 @@ theorem call_columns :
   ∧ callSpec.assumes = callProgReq.assumes ∧ callSpec.ensures = callProgReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §8 RUNG 5 — `PauliCall`, A GADGET CALL
+/-! ## §8 Rung 5 — `PauliCall`, a gadget call
 
 THIS RUNG TESTS `inlineCalls`, AND NOTHING ELSE NEW.  `PauliCall.qppm`'s program is a single
 `call loadConst(n, cst)`; the callee's parameters are `w`/`k` and the caller passes `n`/`cst`, so
@@ -152,7 +152,7 @@ theorem call_artifact_is_the_compilation :
 
 qppm_file_def badArgQppm   from "FormalRV/Examples/PauliCall/PauliCallBadArg.qppm"
 
-/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

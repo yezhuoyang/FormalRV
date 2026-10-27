@@ -45,7 +45,7 @@ open FormalRV.Framework (update update_comm)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture)
 open FormalRV.Framework.BaseCom (c_eval c_eval_smul)
 
-/-! ## §1.  THE FIXUP FIXES EVERY SCALED BASIS STATE. -/
+/-! ## §1.  The fixup fixes every scaled basis state. -/
 
 /-- the `when`-body's phase half is DIAGONAL, so it returns every scaled basis state unchanged —
 `mxInto_chan_mixture`'s one hypothesis, discharged for the term the `.prog` actually lowers to. -/
@@ -60,7 +60,7 @@ theorem cphase_fixes_smul_pureOf (dim a b : Nat) (ha : a < dim) (hb : b < dim) (
     FormalRV.Shor.ProgramAdapters.CircMzFragment.cphase_channel_pureOf dim a b ha hb hab lam g
   rw [c_eval_smul, hfix]
 
-/-! ## §2.  THE CELL, AS AN `MxLC`. -/
+/-! ## §2.  The cell, as an `MxLC`. -/
 
 /-- one release cell: `H anc ; measure anc ↦ slot ; when slot : (CZ a b ; X anc)`. -/
 noncomputable def relCell (dim a b anc slot : Nat) (lam : ℝ) : BaseCom dim :=
@@ -91,7 +91,7 @@ theorem MxLC_relCell (dim a b anc slot : Nat) (hanc : anc < dim) (hslot : slot <
   rw [Nat.add_zero, smul_add]
   exact add_comm _ _
 
-/-! ## §3.  GENERIC `MxLC` LOOP RULES — flat and VARIABLE-WIDTH.
+/-! ## §3.  Generic `MxLC` loop rules — flat and variable-width.
 
 `Corpus/MeasAdder/Proof.MxLC_revLoop` is the only loop rule in the tree and it is welded to the
 measured adder's own `vMInt`/`vRevSeg` actions.  `powerProductRelease` needs two things it cannot
@@ -158,7 +158,7 @@ theorem MxLC_loop {dim : Nat} (Bw base : Nat) (hBw : Bw ≤ base)
     (fun i hi => by rw [hw i]; exact hcell i hi) hframe
   rwa [hw m] at this
 
-/-! ## §4.  THE WHOLE MEASURED PHASE OF `powerProductRelease`, AS ONE `MxLC`.
+/-! ## §4.  The whole measured phase of `powerProductRelease`, as one `MxLC`.
 
     for 0 ≤ i < k:
       for 1 ≤ S < 2^(k-1-i):
@@ -217,7 +217,7 @@ theorem MxLC_relInnerBlk (dim k addrBase ppBase i sbase : Nat) (lam : ℝ)
   · have hp := hpow s hs
     exact Frames_update_false _ _ (by omega)
 
-/-! ### §4b.  THE OUTER LOOP, AND THE BAND WIDTH THE `.prog` DECLARES. -/
+/-! ### §4b.  The outer loop, and the band width the `.prog` declares. -/
 
 /-- outer trip `i` releases `2^(k-1-i) - 1` cells — the width SHRINKS with `i`. -/
 def relW (k i : Nat) : Nat := 2 ^ (k - 1 - i) - 1
@@ -290,7 +290,7 @@ theorem MxLC_relMeasPhase (dim k addrBase ppBase cb : Nat) (lam : ℝ)
       omega
     omega
 
-/-! ### §4c.  THE TRAILING PURE LOOPS, AND THE WHOLE GADGET.
+/-! ### §4c.  The trailing pure loops, and the whole gadget.
 
     for 0 ≤ i < k: CX(addrBase + i, ppBase + 2^i)
     X(ppBase)
@@ -368,7 +368,7 @@ theorem relUndo_pure (dim k addrBase ppBase : Nat) (hpp : ppBase + 2 ^ k ≤ dim
     c_eval_x_pure dim ppBase (by omega) _]
   rfl
 
-/-! ### §4d.  THE WHOLE `powerProductRelease`, AS ONE `MxLC`. -/
+/-! ### §4d.  The whole `powerProductRelease`, as one `MxLC`. -/
 
 theorem Frames_relUndoAct (Bw addrBase ppBase i : Nat)
     (hw : ppBase + 2 ^ i < Bw) (ha : addrBase + i < Bw) :
@@ -436,7 +436,7 @@ theorem MxLC_ppRelease (dim k addrBase ppBase cb : Nat) (lam : ℝ)
     omega
   omega
 
-/-! ## §4.  WHAT REMAINS OF `powerProductRelease`.
+/-! ## §4.  What remains of `powerProductRelease`.
 
 DONE here: the CELL, which is the piece that carries the measurement and was the reason this stage
 was costed as a fresh lane.  It turned out to be reuse: `mxInto_chan_mixture` is exactly the

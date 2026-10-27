@@ -37,7 +37,7 @@ qec_def merge_two_blks  from "FormalRV/Examples/QECLanguage/merge_two_blocks.qec
 qec_def merge_crosscode from "FormalRV/Examples/QECLanguage/merge_cross_code.qec"
 qec_def merge_batch2    from "FormalRV/Examples/QECLanguage/merge_batch.qec"
 
-/-! ## §1. EVERY MEMORY EXAMPLE HAS NO MERGE AT ALL.
+/-! ## §1. Every memory example has no merge at all.
 
 Two statements: `extract` then `decode`.  A memory joins nothing to anything, so there is no seam
 to open — and the parser now REFUSES a one-operand `merge`, which is what an earlier draft of
@@ -85,7 +85,7 @@ theorem two_block_merge_shape :
     merge_two_blks[0]?
       = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
 
-/-! ## §5. THE PARALLEL SEAM BINDS — `QECStmt.mergeBatch` reaches Lean FROM TEXT.
+/-! ## §5. The parallel seam binds — `QECStmt.mergeBatch` reaches Lean from text.
 
 Before `ParserProgram` gained its production, `mergeBatch` was a constructor no `.qec` the ground
 reader could read would ever produce, so every consumer of it — `Resource.stmtPPMs`,

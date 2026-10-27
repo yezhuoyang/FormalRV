@@ -460,7 +460,7 @@ def LPOverlapEven (ℓ : Nat) (A : List (List Circ)) (rA nA : Nat) : Prop :=
       (fun q => (((circulant ℓ q.1).getD r []).zip
         ((circulant ℓ q.2).getD r' [])).countP (fun p => p.1 && p.2))).sum % 2 = 0
 
-/-! ## §11. STABILIZER WEIGHT — A CONCRETE PROPERTY OF THE REAL CODES, AT FULL SIZE.
+/-! ## §11. Stabilizer weight — a concrete property of the real codes, at full size.
 
 The paper's Extended Data Table `tab:all_codes` gives a "Weight" column: 8 for the processor seed,
 10 for all three memory seeds.  It is not decoration — the paper says the stabilizer weight "is
@@ -616,7 +616,7 @@ theorem liftMat_row_weight_of_ringRowsUniform (ℓ w : Nat) (A : List (List Circ
   · exact monomialRow_of_B ℓ prow ((Bool.and_eq_true _ _).mp ((List.all_eq_true.mp h) prow hp)).1
   · exact of_decide_eq_true ((Bool.and_eq_true _ _).mp ((List.all_eq_true.mp h) prow hp)).2
 
-/-! ## §12. THE GATE.
+/-! ## §12. The gate.
 
 THIS FILE WAS UNGATED.  Every theorem in it — including `liftedProduct_well_shaped`, which is
 what gives `lp16`/`lp20`/`lp24`/`lpproc` their well-shapedness at 2610–5278 columns without a

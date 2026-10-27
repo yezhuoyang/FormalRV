@@ -46,7 +46,7 @@ open FormalRV.Audit.Gidney2025.AddConstIsAddition (addConstAll_eq_addConstGate_o
   condAddAll_eq_condAddGate_off_band adder_input_F_target Ptw_prepareConstRead)
 open FormalRV.Audit.Gidney2025.CarryClean (ncChain_carry_clean)
 
-/-! ## §1 THE TWO SHIFT FUNCTIONS MEET -/
+/-! ## §1 The two shift functions meet -/
 
 theorem applyNat_shiftGate_eq_shiftMap (b : Nat) (g : Gate) :
     Gate.applyNat (shiftGate b g) = shiftMap b (Gate.applyNat g) := by
@@ -54,7 +54,7 @@ theorem applyNat_shiftGate_eq_shiftMap (b : Nat) (g : Gate) :
   rw [applyNat_shiftGate b g f i]
   rfl
 
-/-! ## §0b THE CONSTANT MAY BE REDUCED MOD `2^bits`
+/-! ## §0b The constant may be reduced mod `2^bits`
 
 **THE `requires` OF BOTH BLOCKS ADMITS A CONSTANT EQUAL TO `2^bits`** (`modulus = 0`), where
 the arithmetic lemmas' `c < 2^bits` fails.  The blocks are still TRUE there — both readings are the
@@ -91,7 +91,7 @@ theorem prepareMaskedConstRead_mod (bits c flag : Nat) :
   prepareMaskedConstRead_congr flag bits c (c % 2 ^ bits)
     (fun p hp => by rw [Nat.testBit_mod_two_pow, decide_eq_true hp, Bool.true_and])
 
-/-! ## §2 THE TWO MAPS
+/-! ## §2 The two maps
 
 THE FACTORS ARE NAMED, NOT INLINED, FOR THE REASON `ConstAdders` §19 records: `shiftMap_comp`'s
 higher-order unifier splits a composite at the WRONG point (it takes `F := id`). -/
@@ -119,7 +119,7 @@ noncomputable def cB1 (m D : Nat) : BasisFn → BasisFn :=
 noncomputable def cB2 (m P : Nat) : BasisFn → BasisFn :=
   fun g => Gate.applyNat (cP2 m P) (cV2 m (Gate.applyNat (cP2 m P) g))
 
-/-! ## §3 EACH MAP AT AN OFFSET IS THE SHIFT OF ITS BASE-ZERO SELF -/
+/-! ## §3 Each map at an offset is the shift of its base-zero self -/
 
 theorem cB1_shift (b m D : Nat) :
     (fun g => Gate.applyNat (shiftGate b (cP1 m D))
@@ -145,7 +145,7 @@ theorem cB2_shift (b m P : Nat) :
     shiftMap_comp b (Gate.applyNat (cP2 m P)) (cV2 m),
     ← applyNat_shiftGate_eq_shiftMap]
 
-/-! ## §4 EACH MAP'S **FULL** OUTPUT STATE
+/-! ## §4 Each map's full output state
 
 NOT ONLY THE TARGET REGISTER.  The other statement's arithmetic lemma takes an `adder_input_F` —
 reads at `|0⟩`, carries at `|0⟩` — so a target-bits-only reading would not compose.  Off the
@@ -375,7 +375,7 @@ theorem testBit_sub_low (Y k i : Nat) (hi : k ≤ i) :
   rw [show Y - Y % 2 ^ k + Y % 2 ^ k = Y from by omega, if_neg (by omega)] at hsplit
   exact hsplit.symm
 
-/-! ## §7 EACH MAP ON THE **WHOLE** `m+4`-CELL REGISTER
+/-! ## §7 Each map on the whole `m+4`-cell register
 
 The `.prog`'s `define`s are written `(x − x%2^k) + (…)%2^k` precisely BECAUSE each unit is narrower
 than the register: the high cells are inherited, not computed.  That shape falls out here. -/
@@ -512,7 +512,7 @@ theorem cB2_wide (m P Y : Nat) :
     cB2 m P (adder_input_F (m + 4) 0 Y) = adder_input_F (m + 4) 0 (wideCond m P Y) :=
   cB2_wideAt m P Y (m + 4) (by omega)
 
-/-! ## §8 THE INPUT ENCODING AT AN OFFSET — shared by both rows -/
+/-! ## §8 The input encoding at an offset — shared by both rows -/
 
 theorem input_shiftAt (dlogBase W xv : Nat) :
     (fun i => FormalRV.QParamSpec.QParamSpec.writeBits
@@ -548,7 +548,7 @@ theorem input_shift (dlogBase m xv : Nat) :
       = adder_input_F (m + 4) 0 xv :=
   input_shiftAt dlogBase (m + 4) xv
 
-/-! ## §V ANTI-VACUITY — THE COUNTEREXAMPLE THAT JUSTIFIES THE `requires` REPAIR
+/-! ## §V Anti-vacuity — the counterexample that justifies the `requires` repair
 
 `gLoop2Step` and `gUnloop2Step` shipped with `requires` clauses that DO NOT separate the record
 band from the data band: both say only `cb + 2*n - 1 ≤ dim`, so `cb = dlogBase + 1` — target bit 0

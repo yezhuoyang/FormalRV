@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureSteps
 import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 
-/-! # `gQftMeasure`'s PARSED COLUMNS, EVALUATED
+/-! # `gQftMeasure`'s parsed columns, evaluated
 
 The five columns of `spec gQftMeasure`, pinned to the parse (§0), and their meaning on the
 row's instance: the guard gives the geometry (§1), the bands give the wires (§2), the parsed
@@ -24,7 +24,7 @@ open HoareReadoutContracts (evalF_div_any)
 open HoareQftMeasureState
 open HoareQftMeasureSteps (S amp nrm)
 
-/-! ## §0 THE PARSE, PINNED -/
+/-! ## §0 The parse, pinned -/
 
 def rail0B : Band := .strided .q (.var "gradBase")
   ((SExpr.var "gradBase").add ((SExpr.lit 3).mul (.var "g"))) (.lit 3)
@@ -105,7 +105,7 @@ theorem wordRev_lookup :
       ∧ d.params = ["n", "x"] ∧ d.body = revBody :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ## §1 THE GUARD IS THE GEOMETRY -/
+/-! ## §1 The guard is the geometry -/
 
 def names : List String := ["base", "w", "gradBase", "g", "cb", "dim", "top"]
 
@@ -182,7 +182,7 @@ theorem geo_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v 
         (v "base" + v "w" ≤ v "gradBase" ∧ v "gradBase" + 3 * v "g" ≤ v "cb")
       omega, by show v "base" + v "w" ≤ v "cb"; omega, hcd, hr⟩
 
-/-! ## §2 THE BANDS ARE THE WIRES -/
+/-! ## §2 The bands are the wires -/
 
 section wires
 variable (Q : Inst) (F : Nat) (c : Ctx)
@@ -389,7 +389,7 @@ theorem rec_not_out (Q : Inst) (G : Geo Q) (i : Nat) : Q.cb + i ∉ outW Q := by
   simp only [outW, List.mem_append, mem_strideWires, not_or, not_exists, not_and]
   refine ⟨⟨⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩, fun j hj ↦ ?_⟩, fun j hj ↦ ?_⟩ <;> omega
 
-/-! ## §3 THE NUMBERS -/
+/-! ## §3 The numbers -/
 
 theorem evalF_omega (de : DefEnv) (F : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de F c (.omega a b) =
@@ -576,7 +576,7 @@ theorem outAmp_value (Q : Inst) (F : Nat) (c : Ctx) (k : Nat)
   push_cast
   ring_nf
 
-/-! ## §4 THE WRITERS WRITE THE LABELS -/
+/-! ## §4 The writers write the labels -/
 
 /-- the `ensures` label: the final label with the outcome records forgotten -/
 def labE (Q : Inst) (k : Nat) : Nat → Bool :=
@@ -716,7 +716,7 @@ theorem out_basis (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c) (k :
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by
         have := ho.grad (1 + 3 * i) (by omega); omega)]
 
-/-! ## §5 THE TWO KETS ARE THE STATE FAMILY'S VECTORS -/
+/-! ## §5 The two kets are the state family's vectors -/
 
 theorem sum_toVec (de : DefEnv) (F dim : Nat) (c : Ctx) (v : String) (bound : SExpr)
     (body : Ket) (n : Nat) (hn : SExpr.evalF de F c bound = (n : ℂ)) :

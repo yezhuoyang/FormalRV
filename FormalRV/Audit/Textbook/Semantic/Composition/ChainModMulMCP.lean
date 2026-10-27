@@ -67,7 +67,7 @@ theorem testBit_revN_revN (n x i : Nat) (hi : i < n) :
 theorem testBit_revN_zero (n i : Nat) (hi : i < n) : Nat.testBit (revN n 0) i = false := by
   rw [testBit_revN n 0 i hi, Nat.zero_testBit]
 
-/-! ## §1  locality: `gIn` NOW LIVES ON THE GENERAL RAIL
+/-! ## §1  Locality: `gIn` now lives on the general rail
 
 MOVED 2026-09-03 to `FormalRV/QParamSpec/GateLocality.lean` §1: `gIn` and
 `WindowLocal.ofGIn` are the locality predicate EVERY chain link's `hloc` goes through — the
@@ -681,7 +681,7 @@ theorem encodeAdapter_link_out (F : Nat) (cc : Ctx) (dim bits x : Nat)
       obtain ⟨rfl, rfl⟩ := hie
       exact (mem_midCells_zero bits x _ _).mpr (Or.inl ⟨by omega, rfl⟩)
 
-/-! ## §5  THE CHAINED ROW -/
+/-! ## §5  The chained row -/
 
 /-- **THE SIXTH LINK.**  The `modMulMCP` row for
     `adapter ⨾ C2 ⨾ adapter`, for ANY `C2` that is a pair channel with the shifted callee's action

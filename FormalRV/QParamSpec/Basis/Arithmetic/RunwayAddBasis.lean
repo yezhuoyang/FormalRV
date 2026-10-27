@@ -21,7 +21,7 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisRelocAdder
 
-/-! ## §1 THE LAYOUT, AND ITS DISJOINTNESS
+/-! ## §1 The layout, and its disjointness
 
 Every bound here is NONLINEAR (`p * pieceLen` against `j * pieceLen`), so `omega` cannot see any
 of it on its own.  The shape of each proof is the same: turn the ONE product comparison into a
@@ -224,7 +224,7 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
           exact ihc j hj
 
 
-/-! ## §4 WELL-TYPEDNESS, AND THE `assumes` ASSIGNMENT
+/-! ## §4 Well-typedness, and the `assumes` assignment
 
 Both are read straight off the block's own `requires`: `runBase + regWidth ≤ dim` is what bounds
 every piece, and the three read-off lemmas are what §3's induction takes as its base case. -/
@@ -308,7 +308,7 @@ theorem raRun (runBase P pieceLen p x y : Nat) (hp : p < P)
   exact ⟨fun i hi => by rw [ha i hi, if_pos hp], hc⟩
 
 
-/-! ## §5 THE THREE FACTS A ROW READS OFF THE BAND SHAPES
+/-! ## §5 The three facts a row reads off the band shapes
 
 `Band.wires` computes a strided band's CELL COUNT as `(hi - lo + st - 1) / st` and a row must not
 re-derive it — but it does have to be SHOWN equal to `P`, and for the carry band that is a genuine

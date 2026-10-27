@@ -20,7 +20,7 @@ facts from `BasicSetting` and for the bits-parameterized family
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 79 — Verified ModMulImpl family.
+/-! ## Verified ModMulImpl family.
 
 ### Layout and sizing decision (documented as Route B)
 

@@ -61,7 +61,7 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. THE DEFINITION -/
+/-! ## §1. The definition -/
 
 /-- The sign carried by a boolean, as a scalar. -/
 @[reducible] def sgn (b : Bool) : ℂ := if b then (-1 : ℂ) else 1
@@ -80,7 +80,7 @@ theorem sgn_true : sgn true = -1 := rfl
 theorem sgn_xor (a b : Bool) : sgn (xor a b) = sgn a * sgn b := by
   cases a <;> cases b <;> simp [sgn]
 
-/-! ## §2. THE LEAVES
+/-! ## §2. The leaves
 
 Each is a one-line wrapper over a basis-action lemma that already existed.  The point of the
 wrappers is that they now all have the SAME shape, so §3 can compose them. -/
@@ -121,7 +121,7 @@ theorem signed_Z (dim n : Nat) (h : n < dim) :
   -- `sgn` is by definition the same `ite`, so the rewrite closes the goal outright.
   rw [f_to_vec_Z_uc_eval dim n h f]
 
-/-! ## §3. COMPOSITION
+/-! ## §3. Composition
 
 `uc_eval (UCom.seq u₁ u₂) = uc_eval u₂ * uc_eval u₁` (`UnitarySemantics.lean:407`), i.e. `u₁` runs
 FIRST.  The sign of the composite is the XOR of the two, with the second one read at the state the
@@ -184,7 +184,7 @@ theorem phaseCleanOn_seq {ι : Type} {σ₁ σ₂ : (Nat → Bool) → Bool}
   rw [h₁ i hi, h₂ i hi]
   rfl
 
-/-! ## §6. NON-VACUITY WITNESS, AND THE ATTRIBUTABLE NEGATIVE CONTROL
+/-! ## §6. Non-vacuity witness, and the attributable negative control
 
 Project rule: a non-vacuity witness AND an attributable negative control in the SAME increment.
 Here the negative control has to do real work — it must show that this layer is not redundant, i.e.

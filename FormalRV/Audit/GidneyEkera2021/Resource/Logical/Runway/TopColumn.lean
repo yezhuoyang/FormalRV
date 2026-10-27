@@ -36,8 +36,6 @@ open FormalRV.Audit.GidneyEkera2021.ResourceProof (hadamardsCost holdCtrlCost id
 open CxGenvCongr
 open GEFullStatePilot GEWordContract
 
-/-! ### The kept readout gadgets, priced in the source table -/
-
 /-! ### The whole program's cost -/
 
 /-- the eight statements' costs, in the program's nesting; the exponent is `nA + nL` wires -/

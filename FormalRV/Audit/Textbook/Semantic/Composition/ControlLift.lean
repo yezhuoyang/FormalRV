@@ -47,7 +47,7 @@ open FormalRV.QParamSpec.BasisRail (gateCom)
 open FormalRV.Shor.MeasuredStageCoherence (conj_outer_product₂)
 open Matrix
 
-/-! # §1  THE TWO DEFINITIONS -/
+/-! # §1  The two definitions -/
 
 /-- **THE CONTROLLED RELABEL.**  `c` on ⇒ run `g`; `c` off ⇒ do nothing. -/
 def ctrlRelabel (c : Nat) (g : (Nat → Bool) → (Nat → Bool)) : (Nat → Bool) → (Nat → Bool) :=
@@ -86,7 +86,7 @@ theorem leafWT_useq_iff {dim : Nat} (a b : BaseCom dim) :
 theorem leafWT_embedU_iff {dim : Nat} (u : BaseUCom dim) :
     Com.LeafWT (Com.embedU u) ↔ UCom.WellTyped dim u := Iff.rfl
 
-/-! # §2  **A FRESH LEAF DOES NOT MOVE THE CONTROL WIRE** — `hfix` is DERIVED, not assumed
+/-! # §2  A fresh leaf does not move the control wire — `hfix` is derived, not assumed
 
 The task sketch carries `∀ f, g f c = f c` as a side condition.  It does not have to be assumed:
 `Com.control? c C = some C'` already forces `c ∉ u.support` at every `embedU` leaf, and a unitary
@@ -165,7 +165,7 @@ theorem outerRelabel_of_relabels {dim : Nat} :
       exact hs
   | meas n a b _ _ => intro g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
-/-! # §4  **THE LIFT** -/
+/-! # §4  The lift -/
 
 /-- THE LEAF.  `M := |0⟩⟨0|_c ⊗ I + |1⟩⟨1|_c ⊗ U` sends `|f⟩` to `|ctrlRelabel c g f⟩`.
     the `c` off branch is killed by §2: `g f c = f c = false`, so `proj1` annihilates `U|f⟩`. -/
@@ -284,7 +284,7 @@ theorem outerRelabel_control?_gate {dim c : Nat} (hc : c < dim) (G : Gate)
   outerRelabel_control? (gateCom dim G) C' (Gate.applyNat G) hc h
     (leafWT_gateCom G hwt) (relabels_gateCom G hwt)
 
-/-! # §5b  **THE JOIN** — (G2-1) DROPS STRAIGHT INTO `WorkBandLinearity` §9b
+/-! # §5b  The join — (G2-1) drops straight into `WorkBandLinearity` §9b
 
 `shorWorkClean_wire_of_R2`'s `hrel` slot is `OuterRelabel dim C2 g` for the LOOP BODY.  §4 supplies
 exactly that for a body that is a `Com.control?` COMPILE, with `g` replaced by `ctrlRelabel c g`.
@@ -309,7 +309,7 @@ theorem shorWorkClean_wire_of_controlled_body (dim m bits R q c : Nat)
     C2' C3 (ctrlRelabel c g)
     (outerRelabel_control? C2 C2' g hc hctl hwt hrel).1 hR2 htail
 
-/-! # §6  **THE CONTROL THAT REFUTES THE OBVIOUS SIGNATURE** — `OuterRelabel` IS NOT ENOUGH
+/-! # §6  The control that refutes the obvious signature — `OuterRelabel` is not enough
 
 The task sketch proposed `hrel : OuterRelabel dim C g` as the hypothesis.  **That theorem is
 FALSE.**  `OuterRelabel` is a CONJUGATION statement, so it is blind to a global phase; a CONTROL
@@ -542,7 +542,7 @@ theorem witness_cCNOT_nonvacuous :
     have h1 := congrFun h 1
     simp [wOff, Gate.applyNat, update] at h1
 
-/-! # §Z **THE COVERAGE LIMIT, PROVED — `Relabels` IS NARROWER THAN `Com.control?`'s DOMAIN**
+/-! # §Z The coverage limit, proved — `Relabels` is narrower than `Com.control?`'s domain
 
 An adversarial re-check of this file produced the theorems below, and they are the honest boundary
 of everything above: **there are terms the control compiler ACCEPTS about which this file says

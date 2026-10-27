@@ -189,7 +189,7 @@ theorem machine_reads_the_code (M : Machine) (C : CodeSpec) :
     ({M with code := C} : Machine).qubitsPerLogical = C.qubitsPerLogical
       ∧ ({M with code := C} : Machine).checksPerLogical = C.checksPerRound := ⟨rfl, rfl⟩
 
-/-! ## §3. QUBITS, WITH EVERY COLUMN NAMED.
+/-! ## §3. Qubits, with every column named.
 
 Five rival RSA-2048 totals were in the tree — 16.06 M, 19.44 M, 20.05 M, 20.74 M, 22.07 M — differing
 in whether the factory bank, the routing highway and the syndrome ancillas were counted, and none
@@ -252,7 +252,7 @@ def ge2021_d27 : Machine :=
 theorem ge2021_d27_ok : MachineOK ge2021_d27 :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-/-! ### THE ATOMIC HARDWARE PARAMETERS — and the CYCLE DERIVED FROM THEM.
+/-! ### The atomic hardware parameters — and the cycle derived from them.
 
 **A SURFACE-CODE CYCLE IS NOT A SYSTEM PARAMETER.**  I had `cycle_ns` as a declared tunable, and
 that is backwards: a cycle is one round of syndrome extraction, so its duration is a CONSEQUENCE of
@@ -418,7 +418,7 @@ theorem ge2021_qubit_columns :
       Machine.factoryQubits, show ge2021_d27.bankTiles = 2548 from by decide]
   refine ⟨by decide, by decide, by decide⟩
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean projections_agree
 #verify_clean distance_is_shared

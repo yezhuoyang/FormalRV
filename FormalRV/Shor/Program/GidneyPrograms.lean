@@ -52,12 +52,12 @@ private def bitOf (c b : GExpr) : GPred := GPred.testBit c b
 /-- `e ≠ 0` — the generic compile-time branch. -/
 private def nz (e : GExpr) : GPred := GPred.nonzero e
 
-/-! ## §2. THE GADGET LIBRARY
+/-! ## §2. The gadget library
 
 Wire conventions follow the repo: the Gidney adder at base 0 has read `3i`, target `3i+1`,
 carry `3i+2`.  `cb` is the base index of the CLASSICAL bit register a gadget may use. -/
 
-/-! ### §2.0 THE MEASURED AND-UNCOMPUTE RELEASE CELL
+/-! ### §2.0 The measured and-uncompute release cell
 
 Gidney's measured uncomputation is an **X-BASIS** measurement followed by a **CONDITIONAL PHASE
 FIXUP** — never a computational-basis measure-and-reset.  Both papers say so in the repo's own
@@ -1574,7 +1574,7 @@ environment, which is why no summation operator is needed in the language. -/
     outcome on its own wire via `Circ.mzRecord` so the reset does not destroy it, and they are
     correct independently of the multiplier that used to drive them. -/
 
-/-! ## §4. THE TWO TOP-LEVEL PROGRAMS — DELETED
+/-! ## §4. The two top-level programs — deleted
 
 
 **Gidney 2025.**  Its resource count is ~94x the paper's, and the cause is STRUCTURAL, not a
@@ -1762,7 +1762,7 @@ def arrs : ArrEnv :=
   chk! s!"all {leaves.length} leaf gadgets (of {gidneyGadgets.length}) write each record slot AT MOST ONCE (offenders: {bad.map (·.name)})"
     bad.isEmpty
 
-/-! ### REGRESSION PINS FOR THE CORRECTED CARRY RELEASE (2026-08-14)
+/-! ### Regression pins for the corrected carry release (2026-08-14)
 
 Two independent things changed in §2, and each gets its own pin plus its own ATTRIBUTABLE negative
 control:
@@ -2009,7 +2009,7 @@ private def readAcc (out : List Bool) (q reg : Nat) : Nat :=
 /-- Cost of an instantiated gadget. -/
 def costOf (env : VarEnv) (c : Circ) : Cost := (inst gidneyGadgets arrs env c).cost [] arrs
 
-/-! ### THE RE-DERIVED COST COLUMN FOR THE CORRECTED ADDER — 2026-08-14
+/-! ### The re-derived cost column for the corrected adder — 2026-08-14
 
 The correction of §2.0 is **CLIFFORD-ONLY**, and this is where that is measured rather than
 asserted.  Per release cell the tally moves by exactly `+6` Clifford and by nothing else:

@@ -57,7 +57,7 @@ private def cy (n : Nat) : Time := ⟨.lit n, .us⟩
 private def op (k : SysOpKind) (qs : List IdxExpr) (n : Nat) : SysProg :=
   .op { kind := k, qubits := qs.map Site.dataAt, startAt := cy n }
 
-/-! ## §1. ALL TEN OPCODES. -/
+/-! ## §1. All ten opcodes. -/
 
 def pAllOps : SysProg :=
   Parser.spine [
@@ -77,7 +77,7 @@ def pAllOps : SysProg :=
 #guard rt pAllOps
 #guard rtText pAllOps
 
-/-! ## §2. THE CLAUSES NO SHIPPED LISTING USES.
+/-! ## §2. The clauses no shipped listing uses.
 
 `writes`/`reads` are the fields that make decode volume DATA rather than a reconstruction from
 machine parameters — `SysProg.lean` records that the VM's syndrome figure was invariant to an 8×
@@ -181,7 +181,7 @@ def pLoops : SysProg :=
 silently unrolled would blow this up. -/
 #guard (pLoops.pretty.splitOn "\n").length == 9
 
-/-! ## §4b. THE SECOND PRINTER IS THE SAME PRINTER.
+/-! ## §4b. The second printer is the same printer.
 
 `Parser.prettySafe` exists because `SysProg.pretty` overflows the stack on the largest listing.  A
 second printer is a second rail, so it is pinned equal to the first on every program here -- all ten
@@ -248,7 +248,7 @@ it at the `.prog` layer — "`..<` is gone; BOTH bounds are always written" — 
 the abandoned form fails here rather than being accepted by a SECOND grammar for one concept. -/
 #guard refuses "for i in 0 ..< 4 every 27 µs:\n  skip"
 
-/-! ## §5b. THE NEW PRODUCTIONS — `params`, `witness`, `gadget` AND `call`.
+/-! ## §5b. The new productions — `params`, `witness`, `gadget` and `call`.
 
 A PRODUCTION ADDED WITHOUT A CONTROL IS A PRODUCTION NOBODY HAS SEEN REFUSE ANYTHING, and at this
 layer the failure mode is not a parse error but a SILENT ZERO: every cost column charges an
@@ -321,7 +321,7 @@ variable it was meant to set silently evaluates to `0`. -/
 the file is well-formed, it is ORDERED wrong. -/
 #guard refusesFile "skip\ngadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]"
 
-/-! ## §6. THE FUEL, EXERCISED.
+/-! ## §6. The fuel, exercised.
 
 `lexAux` and `pExpr`/`pClimb` are fuel-bounded, so their totality is only as good as the budget.
 These are deliberately deeper than anything a compiler emits. -/
@@ -349,7 +349,7 @@ private def deepLoops : Nat → SysProg
 /-! and the two printers agree at depth 12 too. -/
 #guard prettySafe (deepLoops 12) == (deepLoops 12).pretty
 
-/-! ## §7. WHAT THE LISTING CANNOT CARRY, PINNED.
+/-! ## §7. What the listing cannot carry, pinned.
 
 `seq` association is not in the text.  These two programs are DIFFERENT TREES that print the SAME
 LISTING, which is exactly why §0 compares against `seqNorm`.  Pinning it here means the day someone

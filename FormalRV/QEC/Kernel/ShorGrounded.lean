@@ -60,7 +60,7 @@ theorem progMerges_forRange_exact (env : String → Nat) (v : String) (lo hi : I
       = sumOver (lo.eval env) (hi.eval env - lo.eval env)
           (fun i => Resource.progMerges (upd env v i) b) := rfl
 
-/-! ## §2. THE PIECES, GROUNDED. -/
+/-! ## §2. The pieces, grounded. -/
 
 /-- **ONE TOFFOLI OF THE INDEXED PROGRAM EMITS EIGHT SEAMS**, at every layout, distance,
 environment and wire triple — read off the compiled `QECProg`, not asserted. -/
@@ -86,7 +86,7 @@ theorem rotation_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → N
   simp only [rotWeight, rotDepth, nexpr_eval, hk, Nat.mul_one]
   omega
 
-/-! ## §3. THE LADDER. -/
+/-! ## §3. The ladder. -/
 
 /-- **ROW `i` OF THE IQFT EMITS `i² − i` SEAMS** — the inner loop summed exactly, with no
 uniformity shortcut, because the rotation weight varies with `k`. -/
@@ -108,7 +108,7 @@ theorem row_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (
     exact rotation_grounded L d (upd env "k" n) (.var "i") n (by simp [upd])
   rw [hf, sumOver_two_k_closed]
 
-/-! ## §4. THE WHOLE PROGRAM. -/
+/-! ## §4. The whole program. -/
 
 /-- **THE MODULAR EXPONENTIATION EMITS `R·A·T·8` SEAMS**, from the compiled circuit. -/
 theorem modexp_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (R A T : Nat)
@@ -172,7 +172,7 @@ theorem shor_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) 
       iqft_grounded L d env R hR, iqft_sum_is_iqftSeamsN,
       totalSeamsN, totalSeamsAt, modexpSeamsAt, cainXuSeamsPerToffoli]
 
-/-! ## §5. THE RSA-2048 NUMERAL, GROUNDED. -/
+/-! ## §5. The RSA-2048 numeral, grounded. -/
 
 /-- **297 700 515 840 SEAMS AT RSA-2048 — read off the compiled circuit.**
 
@@ -193,7 +193,7 @@ theorem seams_read_the_modulus (L : Compile.Layout) (d : IdxExpr) :
       total_seams_1024, total_seams_2048]
   decide
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean sumOver_snoc
 #verify_clean sumOver_two_k

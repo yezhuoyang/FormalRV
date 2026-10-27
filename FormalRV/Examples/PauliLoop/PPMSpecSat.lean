@@ -50,7 +50,7 @@ theorem loop_columns :
   ∧ loopSpec.assumes = loopReq.assumes ∧ loopSpec.ensures = loopReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §6 RUNG 3 — `PauliLoop`, A PARAMETRIC LOOP
+/-! ## §6 Rung 3 — `PauliLoop`, a parametric loop
 
 THE FIRST RUNG THAT IS NOT A FIXED CIRCUIT.  `n` is symbolic, so the lowering is a fold over
 `List.range n` and the theorem holds at every `n` at once — §3's two inductions are what carry it.
@@ -136,7 +136,7 @@ theorem loop_artifact_is_the_compilation :
 
 qppm_file_def badBoundQppm from "FormalRV/Examples/PauliLoop/PauliLoopBadBound.qppm"
 
-/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

@@ -40,7 +40,7 @@ open FormalRV.QParamSpec.BasisRail (pureOf)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open Matrix
 
-/-! ## §1  THE BAND PROJECTOR PEELS ITS TOP WIRE. -/
+/-! ## §1  The band projector peels its top wire. -/
 
 theorem bandProj_singleton (dim w : Nat) (b : Bool) :
     bandProj dim [w] (fun _ => b) = BaseUCom.proj w dim b := by
@@ -70,7 +70,7 @@ theorem recWires_length (cb m : Nat) :
   show ((List.range m).map (fun j => cb + j)).length = m
   simp
 
-/-! ## §2  A PROJECTOR ABOVE THE BAND EITHER FIXES THE MIXTURE OR KILLS IT.
+/-! ## §2  A projector above the band either fixes the mixture or kills it.
 
 Both directions are needed, and only one existed in the tree.  `bandMix dim cb m` varies the
 slots `[cb, cb+m)` and NOTHING else, so a wire at or above `cb + m` still reads `g w` in every
@@ -108,7 +108,7 @@ theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
         rfl
       · rw [if_neg h, if_neg h, if_neg h, add_zero, smul_zero]
 
-/-! ## §3  THE UNIFORM LAW. -/
+/-! ## §3  The uniform law. -/
 
 /-- **A MEASURED BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
 

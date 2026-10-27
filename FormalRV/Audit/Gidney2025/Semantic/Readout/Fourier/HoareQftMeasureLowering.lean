@@ -33,7 +33,7 @@ open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell)
 open FormalRV.Examples.MeasAdder (fpCell relCom fixCom)
 open FormalRV.Audit.Gidney2025.HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 
-/-! ## §1 THE PARSED BODY -/
+/-! ## §1 The parsed body -/
 
 def params : List String := ["base", "w", "gradBase", "g", "cb"]
 
@@ -110,7 +110,7 @@ def bodyS (base w gradBase g cb : Nat) : Circ :=
 theorem body_subst (base w gradBase g cb : Nat) :
     body.substE (subst base w gradBase g cb) = bodyS base w gradBase g cb := rfl
 
-/-! ## §2 THE LOWERED COMMAND -/
+/-! ## §2 The lowered command -/
 
 /-- one kickback cell: record `cb + u - d` controls `CX(base + w - 1 - u, gradBase + 3(g-d-1))` -/
 noncomputable def kickCell (dim base w gradBase g cb u d : Nat) : BaseCom dim :=
@@ -141,7 +141,7 @@ noncomputable def trips (dim base w gradBase g cb : Nat) : BaseCom dim :=
 noncomputable def command (dim base w gradBase g cb : Nat) : BaseCom dim :=
   Com.useq (stageCom dim (base + (w - 1)) cb) (trips dim base w gradBase g cb)
 
-/-! ## §3 THE LOWERING -/
+/-! ## §3 The lowering -/
 
 theorem embed_lower {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off o : Nat) (b : Circ) :
     (Circ.embed (.lit o) b).toBaseCom aenv dim env off = b.toBaseCom aenv dim env (off + o) :=
@@ -274,7 +274,7 @@ theorem call_lower (dim base w gradBase g cb G : Nat) (aenv : ArrEnv) (env : Var
   rw [elab_call_idM gGadgets aenv (G + 25) env hd args rfl, hp, hb, hl]
   exact instantiated_lower dim base w gradBase g cb G aenv env
 
-/-! ## §4 WELL-FORMEDNESS -/
+/-! ## §4 Well-formedness -/
 
 /-- the geometry the row's guard supplies -/
 structure Geometry (dim base w gradBase g cb : Nat) : Prop where

@@ -36,7 +36,7 @@ open FormalRV.QParamSpec
 
 open Real
 
-/-! ## §1.  THE TWO RECURRENCES -/
+/-! ## §1.  The two recurrences -/
 
 /-- **ONE GROVER ITERATE ON THE TWO-REAL SUMMARY.**  Oracle = sign flip at the marked
 amplitude (`p.1 ↦ −p.1`); diffusion = inversion about the mean, `α' x = 2μ − α x` with
@@ -70,7 +70,7 @@ noncomputable def rot (θ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
 /-- The change of variables that turns the rotation into the physics. -/
 noncomputable def phys (N : ℝ) (p : ℝ × ℝ) : ℝ × ℝ := (p.1, p.2 / Real.sqrt (N - 1))
 
-/-! ## §2.  THE CLOSED FORM OF THE ROTATION. -/
+/-! ## §2.  The closed form of the rotation. -/
 
 /-- `k` rotations by `2θ` starting at `(sin θ, cos θ)` land at `(sin((2k+1)θ), cos((2k+1)θ))`. -/
 theorem rot_closed (θ : ℝ) (k : ℕ) :
@@ -86,7 +86,7 @@ theorem rot_closed (θ : ℝ) (k : ℕ) :
     refine ⟨?_, ?_⟩ <;>
       simp only [rot, h, Real.sin_add, Real.cos_add] <;> ring
 
-/-! ## §3.  THE BRIDGE. -/
+/-! ## §3.  The bridge. -/
 
 section TwoTheta
 variable {N θ : ℝ}
@@ -184,7 +184,7 @@ theorem twoTheta_satisfiable (hN : 1 < N) :
 
 end TwoTheta
 
-/-! ## §4.  THE INSTANCE: `N = 2^n`, `θ = groverAngle n = arcsin (1/√(2^n))`. -/
+/-! ## §4.  The instance: `N = 2^n`, `θ = groverAngle n = arcsin (1/√(2^n))`. -/
 
 theorem one_le_two_pow (n : ℕ) : (1:ℝ) ≤ (2:ℝ) ^ n := one_le_pow₀ (by norm_num)
 
@@ -220,7 +220,7 @@ theorem one_lt_two_pow {n : ℕ} (hn : 2 ≤ n) : (1:ℝ) < (2:ℝ) ^ n :=
 theorem one_lt_two_pow_of_ne_zero {n : ℕ} (hn : n ≠ 0) : (1:ℝ) < (2:ℝ) ^ n :=
   one_lt_pow₀ (by norm_num) hn
 
-/-! ## §5.  THE HEADLINE. -/
+/-! ## §5.  The headline. -/
 
 /-- **THE GROVER AMPLITUDE PAIR AFTER `k` ITERATES**, from the uniform state. -/
 noncomputable def groverAmp (n k : ℕ) : ℝ × ℝ :=
@@ -267,7 +267,7 @@ theorem groverAmp_normalised {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     (groverAmp n k).1 ^ 2 + ((2:ℝ) ^ n - 1) * (groverAmp n k).2 ^ 2 = 1 :=
   norm_iterate (one_lt_two_pow hn) (sin_groverAngle n) (cos_groverAngle n) k
 
-/-! ## §6.  COMPILED CONTROLS. -/
+/-! ## §6.  Compiled controls. -/
 
 theorem groverAmp_two_zero : groverAmp 2 0 = (1/2, 1/2) := by
   rw [groverAmp]
@@ -316,7 +316,7 @@ theorem control_rawStep_matrix_needs_hN :
   intro _
   norm_num
 
-/-! ## §7.  THE JOIN WITH L2.
+/-! ## §7.  The join with L2.
 
 `L2Shim` is a verbatim copy of `L2_recurrence.lean:145-153` (diffed against the file; the copy is
 faithful).  WHEN THE TWO FILES MERGE, DELETE THIS SHIM and re-point `ampPairR_eq_iterate` at the
@@ -362,7 +362,7 @@ theorem groverProb_eq_aSeqR_sq {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
       = (L2Shim.aSeqR ((2:ℝ)^n) (1 / Real.sqrt ((2:ℝ) ^ n), 1 / Real.sqrt ((2:ℝ) ^ n)) k) ^ 2 := by
   rw [aSeqR_eq_groverAmp, groverProb_eq_sq hn]
 
-/-! ## §8.  AUDIT ADDITIONS.
+/-! ## §8.  Audit additions.
 
 Everything below was added by the re-run/refutation pass.  §8.1 closes a VERIFIED seam defect;
 §8.2 exercises the closed form's second component, which every §6 control leaves at zero. -/
@@ -402,7 +402,7 @@ theorem groverProb_eq_aSeqR_sq_natCast_ne_zero {n : ℕ} (hn : n ≠ 0) (k : ℕ
           (1 / Real.sqrt ((2:ℝ) ^ n), 1 / Real.sqrt ((2:ℝ) ^ n)) k) ^ 2 := by
   rw [aSeqR_eq_groverAmp_natCast, groverProb_eq_sq_of_ne_zero hn]
 
-/-! ### §8.2  `n = 3` — THE CONTROL WHERE THE UNMARKED AMPLITUDE IS NONZERO.
+/-! ### §8.2  `n = 3` — the control where the unmarked amplitude is nonzero.
 
 Every §6 control is at `n = 2`, where `groverAmp 2 1 = (1, 0)`: the second component vanishes, so
 the `/√(N−1)` half of `groverAmp_closed` is never tested.  At `n = 3` it does not vanish. -/
@@ -452,7 +452,7 @@ theorem groverAmp_three_one_snd_ne_zero : (groverAmp 3 1).2 ≠ 0 := by
 
 end FormalRV.Examples.Grover.Spec.L3
 
-/-! ## §9.  THE VERIFIER GATE -/
+/-! ## §9.  The verifier gate -/
 
 #verify_clean FormalRV.Examples.Grover.Spec.L3.groverProb_eq_sq
 #verify_clean FormalRV.Examples.Grover.Spec.L3.groverProb_eq_sq_of

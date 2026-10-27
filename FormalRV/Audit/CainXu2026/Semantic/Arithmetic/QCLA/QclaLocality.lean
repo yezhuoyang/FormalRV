@@ -33,7 +33,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParamSpec.CallFrame
 
-/-! ## §1  THE THREE BANDS AS A WINDOW
+/-! ## §1  The three bands as a window
 
 `qcWin n qb st qz qx` is the union of the carry tree's three bands, written per wire because they
 are three STRIDED/CONTIGUOUS ranges at unrelated bases and not one interval.  The `qz` band runs
@@ -176,8 +176,6 @@ theorem cLevelGate_gIn (P : Nat → Prop) (n qb st qz qx m : Nat)
       · rw [show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
             = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by rw [hpow]; ring]
         exact hzf _ hodd
-
-/-! ## §3  THE WHOLE TREE — four families, one `∧`-tuple each way -/
 
 /-! ## §3b  THE COMPOSITES — `qclaCompute` / `qclaComputeInv` add the `qa` band to the window
 

@@ -140,7 +140,7 @@ theorem sh_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
               (Ket.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW)
                 * (Ket.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW))ᴴ)) := rfl
 
-/-! # §4 THE THREE BANDS, AS ONE-SIDED SUPPORT -/
+/-! # §4 The three bands, as one-sided support -/
 
 /-- folding `setAt _ false` over wires that are ALREADY `false` changes nothing.
     the companion of `Meaning.foldl_setAt_false`, which needs the WHOLE assignment false. -/
@@ -233,7 +233,7 @@ theorem shAssW_basis (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
   simp only [FormalRV.QParam.Ex1.bandAssign]
   rw [if_neg (by omega)]
 
-/-! # §6 **THE ROW, REDUCED TO ITS PER-WIRE RELEASE FAMILY** -/
+/-! # §6 The row, reduced to its per-wire release family -/
 
 theorem shor_row_given_all_bands (de : DefEnv) (F : Nat) (c : Ctx) (dim m bits rec R : Nat)
     (C : BaseCom dim)
@@ -558,7 +558,7 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
   show EZ dim (0 + (0 + i)) ((rec + m) + i) [] _ 0 _
   simpa [nexpr_eval, shorEnv] using hEZ
 
-/-! # §9 **THE ROW, REDUCED TO EXACTLY TWO GOALS** -/
+/-! # §9 The row, reduced to exactly two goals -/
 
 /-- **GOAL 1 — ✅ DISCHARGED IN §12g (`shorLoopClean`), at `G = F + 20`.**  The modmult loop
     preserves cleanliness at every wire at or above `m+4·bits+3`.  A FRESHNESS fact: nothing in the
@@ -616,7 +616,7 @@ theorem shor_row_reduced (de : DefEnv) (F : Nat) (c : Ctx)
     exact kz_shProgC (dim := dim) (q := q) m bits N aa ainv rec G (by omega)
       (fun w hw => by omega) (hloop q h3.1) C hC _ hin
 
-/-! # §10 ANTI-VACUITY — THE LOWERING EXISTS AT THE SMALLEST `requires`-LEGAL SETTING
+/-! # §10 Anti-vacuity — the lowering exists at the smallest `requires`-legal setting
 
 `m = 4, bits = 3, N = 3, a = 2, ainv = 2, rec = 19, dim = 27` is FORCED by the block's own
 `requires`: `N² < 2^m ≤ 2N²` gives `9 < 16 ≤ 18`, `2N ≤ 2^bits` gives `6 ≤ 8`, `0 < a < N` with
@@ -631,7 +631,7 @@ theorem sh_lowers_at_the_smallest_legal_setting :
       ∧ 0 < FormalRV.QParamSpec.comOps C :=
   ⟨_, rfl, by decide⟩
 
-/-! # §11 ✅ **A VACUITY DEFECT, FOUND AND REPAIRED — `shor`'s `requires` USED TO BE UNSATISFIABLE**
+/-! # §11 ✅ a vacuity defect, found and repaired — `shor`'s `requires` used to be unsatisfiable
 
 **THE DEFECT.**  The block opens `∀ r < N .` and its `requires` USED TO READ
 `0 < m ∧ BasicSetting(a, r, N, m, bits) ∧ …`.  `BasicSetting` expands through `Order(a, r, N)`
@@ -716,7 +716,7 @@ theorem sh_antecedent_is_met_at_r_eq_2 :
   intro s hs hs0
   interval_cases s <;> norm_num
 
-/-! # §12 **GOAL 1, DISCHARGED — THE `ShorLoopClean` FRESHNESS CALCULUS**
+/-! # §12 Goal 1, discharged — the `ShorLoopClean` freshness calculus
 
 **§8's DIAGNOSIS WAS WRONG.**  It said the loop row was blocked because "the tree has no
 `toBaseCom`-at-nonzero-offset transport for `modMulMCP`; every `_lower_G`/`_lower_gate` lemma is
@@ -748,7 +748,7 @@ open FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 
-/-! ## §12a  `Gate.WellTyped` DECOMPOSES OVER THE LOOP FOLDS -/
+/-! ## §12a  `Gate.WellTyped` decomposes over the loop folds -/
 
 theorem wellTyped_foldl_seq (W : Nat) (cell : Nat → Gate) :
     ∀ (ks : List Nat) (g0 : Gate),
@@ -782,7 +782,7 @@ theorem wellTyped_foldr_seq (W : Nat) (cell : Nat → Gate) :
         · exact h.1
         · exact hks j hj'⟩
 
-/-! ## §12b  `FreshC` COMPOSES OVER THE TWO `Com.useq` FOLDS -/
+/-! ## §12b  `FreshC` composes over the two `Com.useq` folds -/
 
 theorem freshC_foldl_useq {dim q : Nat} (cell : Nat → BaseCom dim) :
     ∀ (ks : List Nat) (c0 : BaseCom dim), FreshC dim q c0 →
@@ -806,7 +806,7 @@ theorem freshC_foldr_useq {dim q : Nat} (cell : Nat → BaseCom dim) :
       intro c0 h hc
       exact ⟨hc k (by simp), ih _ h (fun j hj => hc j (by simp [hj]))⟩
 
-/-! ## §12c **THE ONE GENERIC RULE**
+/-! ## §12c The one generic rule
 
 `straightLine c` + `c.toGate? env aenv = some g` + `Gate.WellTyped W g` + `off + W ≤ q`
 ⇒ `KF dim q aenv env off c`.
@@ -961,7 +961,7 @@ theorem kf_of_straightLine {dim q W : Nat} (aenv : ArrEnv) :
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
-/-! ## §12d  THE GENERAL `.ctrl` ARM, PACKAGED
+/-! ## §12d  The general `.ctrl` arm, packaged
 
 `FormalRV.Examples.Grover.Ancilla.kf_ctrl_general` is stated POINTWISE (body command in, compiled command out), because
 `Circ.toBaseCom` special-cases `.ctrl _ (.Rz _ _)` BEFORE its general arm, so a `KF`-to-`KF` form
@@ -987,7 +987,7 @@ theorem kf_ctrl_embed {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
       rw [hbc] at hC'
       exact kf_ctrl_general hq (FormalRV.QParamSpec.BasisAncillaFreshness.kf_embed hb) bc hbc C hC'
 
-/-! ## §12e  `modMulMCP` IS FRESH ABOVE ITS OWN DECLARED WIDTH `4·bits+3`
+/-! ## §12e  `modMulMCP` is fresh above its own declared width `4·bits+3`
 
 Three statements: two `encodeAdapter`s at the block's base and one `modMulInPlace` under
 `@ shift(bits)`.  `straightLine` EXCLUDES `.embed`, so the middle one cannot go to §12c whole —
@@ -1058,7 +1058,7 @@ theorem kf_modMulMCP_gen {dim q : Nat} (env envL : VarEnv) (F : Nat) (e1 e2 e3 e
   rw [mcp_call_lits env F e1 e2 e3 e4, hbits]
   exact kf_modMulMCP_call env envL F bits _ _ _ off hb1 hq
 
-/-! ## §12g **GOAL 1 — `ShorLoopClean`, PROVED**
+/-! ## §12g Goal 1 — `ShorLoopClean`, proved
 
 The fuel is `F + 20` and that is FORCED, not chosen: `elabAt` spends one unit at the `forRange`, one
 at the `ctrl` and one at the `embed`, so the `modMulMCP` call sits at `(F+20+10) - 3 = F+27`, which
@@ -1089,7 +1089,7 @@ theorem shorLoopClean (dim m bits N aa ainv rec F : Nat) (hb1 : 1 ≤ bits) :
   · show KF dim q [] (shorEnv m bits N aa ainv rec) (0 + m) _
     exact kf_modMulMCP_gen _ _ F _ _ _ _ bits (0 + m) rfl hb1 (by omega)
 
-/-! ## §12h **THE ROW, NOW FROM EXACTLY ONE HYPOTHESIS**
+/-! ## §12h The row, now from exactly one hypothesis
 
 `ShorWorkClean` (GOAL 2) is all that is left, and it is NOT a freshness fact — see its docstring in
 §9: `cAddModN`'s flag returns to `|0⟩` only under the modular-exponentiation `< N` invariant, so no
@@ -1116,7 +1116,7 @@ theorem shor_row_one_goal (de : DefEnv) (Fs : Nat) (c : Ctx)
   shor_row_reduced de Fs c dim m bits N aa ainv rec R (F + 20) C hbits hrec hdim
     hm hmb hd hw hrm hR hC (shorLoopClean dim m bits N aa ainv rec F hbits) hband2
 
-/-! ## §12i ANTI-VACUITY FOR THE NEW COLUMN
+/-! ## §12i Anti-vacuity for the new column
 
 `KZ`/`KF` both read `∀ C, lowering = some C → …`, so a term that REFUSES to lower satisfies them
 VACUOUSLY — and `Circ.toBaseCom` refuses a `.ctrl` whose body does not lower, or whose control wire
@@ -1145,7 +1145,7 @@ theorem sh_rowC_at_the_smallest_legal_setting :
 
 end FreshnessCalculus
 
-/-! # §13 **GOAL 2 (`ShorWorkClean`), SCOPED — AND IT IS NOT `shor`-LOCAL**
+/-! # §13 Goal 2 (`ShorWorkClean`), scoped — and it is not `shor`-local
 
 NOT ATTEMPTED here, deliberately.  What follows is the survey, with every claim checked against the
 tree rather than recalled.

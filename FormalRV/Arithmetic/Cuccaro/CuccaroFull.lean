@@ -311,7 +311,7 @@ theorem cuccaro_maj_chain_at_first_b
   rw [cuccaro_maj_chain_frame_below n (q_start + 2) _ (q_start + 1) (by omega)]
   apply cuccaro_MAJ_at_b <;> omega
 
-/-! ## Tick 43 — Full MAJ-chain symbolic semantics.
+/-! ## Full MAJ-chain symbolic semantics.
 
 We pin down what every position of the MAJ-chain's output state is, as a
 purely symbolic function of the input state `f` and `q_start`.  The
@@ -476,7 +476,7 @@ theorem cuccaro_maj_chain_at_top_carry
     -- Goal: cuccaro_carry (MAJ_0_output) (q_start + 2) k = cuccaro_carry f q_start (k+1).
     exact cuccaro_carry_after_MAJ0_shift q_start f k
 
-/-! ## Tick 43 — Reverse-UMA chain semantics: first single-step lemma.
+/-! ## Reverse-UMA chain semantics: first single-step lemma.
 
 Now begin the unzip side.  The reverse UMA chain processes UMA_{n-1}
 first, then UMA_{n-2}, ..., then UMA_0.  Each UMA_i acts on the
@@ -546,7 +546,7 @@ theorem cuccaro_UMA_undo_MAJ_b
   unfold Boolean.majority
   cases f a <;> cases f b <;> cases f c <;> rfl
 
-/-! ## Tick 43 — Full adder correctness (carry-in restoration).
+/-! ## Full adder correctness (carry-in restoration).
 
 We now prove that the full Cuccaro adder restores its carry-in
 qubit `q_start` to its original value. This is one of the three

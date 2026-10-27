@@ -27,7 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §23 `gLoop3` — THE SEVENTEENTH COLUMN, AND THE FIRST **NESTED** LOOP
+/-! ## §23 `gLoop3` — the seventeenth column, and the first nested loop
 
 PRE-FLIGHT FIRST: `--pin ell=16,W3b=8,w3=2` (the block's `pAt(i) ≤ 2^ell` forces `ell ≥ 16`,
 `ell ≤ W3b·w3` then forces `W3b ≥ 8`).  **AGREES on all five keys at `W3a = 2, 3, 4`** —
@@ -51,7 +51,7 @@ mismatch, not an arithmetic one, and `omega` cannot see through it.
 
 qparmspec_def gL3Req from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoop3"
 
-/-! ### §23a `accYSwapG` — THREE CASCADES, `3·bits` CLIFFORDS -/
+/-! ### §23a `accYSwapG` — three cascades, `3·bits` Cliffords -/
 
 theorem accYSwapG_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "accYSwapG" = some d
@@ -95,7 +95,7 @@ theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
-/-! ### §23b THE PARSE PIN
+/-! ### §23b The parse pin
 
 THE FOUR LONG SLOT EXPRESSIONS ARE `∃`-ABSTRACTED, AND THAT IS A CORRECTNESS DEVICE, NOT
 LAZINESS.  `Circ.costN?` prices by CONSTRUCTOR and never by slot, so the record-band arguments of
@@ -149,7 +149,7 @@ theorem gLoop3_defines :
                      .lit 3, mzE] MapExpr.idM)))) :=
   ⟨_, rfl, rfl, _, _, _, _, rfl⟩
 
-/-! ### §23c THE THREE-LEVEL LEDGER -/
+/-! ### §23c The three-level ledger -/
 
 /-- the TABLE OFFSET of inner step `(u, v)`, spelled ONCE.  Outer trip `u` is `j = u + 2`. -/
 def l3InnerT (w3 W3b tv u v : Nat) : Nat :=
@@ -179,7 +179,7 @@ def l3Total (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) : Cost :=
   , meas  := (lookupPPCost (2 * w3) (e + 2) tv tb).meas
              + (∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).meas) + (e + 2) }
 
-/-! ### §23d THE CIRCUIT HALF
+/-! ### §23d The circuit half
 
 FIVE DISTINCT FUELS, COMPUTED FROM THE PARSE.  The body is `A ⨾ (B ⨾ (C ⨾ (LOOP ⨾ D)))`, so
 `A` sits at `F₀−1`, `B` at `F₀−2`, `C` at `F₀−3`, and `LOOP` and `D` share `F₀−4`.  The outer
@@ -277,7 +277,7 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       mzDescCost, lookupPPCost, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
-/-! ### §23e THE LEDGER REDUCTIONS
+/-! ### §23e The ledger reductions
 
 THREE OF THE FIVE KEYS DO NOT SEE THE TABLE AT ALL, so their Σs collapse to products.  The
 `clifford` key does, and its double Σ is kept as a double Σ — that is the whole content of the
@@ -360,7 +360,7 @@ theorem l3Total_cliff (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
   simp only [Finset.sum_const, Finset.card_range, smul_eq_mul]
   ring
 
-/-! ### §23f THE SPEC HALF -/
+/-! ### §23f The spec half -/
 
 /-- RAIL-SHAPED: `evalF_sum_nat` with the `List.sum` already converted to a `Finset.sum`. -/
 theorem evalF_sum_fin (f : Nat) (c : Ctx) (v : String) (bd bo : SExpr)
@@ -678,7 +678,7 @@ theorem cliffL3_evalF (dim w3 W3a W3b e md tv : Nat) (tb : Nat → Nat) (hWa : 2
       (evalF_lit_any _ _ _ _)]
   rw [l3Total_cliff]
 
-/-! ### §23g **THE SEVENTEENTH COLUMN, WELDED** -/
+/-! ### §23g The seventeenth column, welded -/
 
 theorem gLoop3_resource_is_the_parse :
     gL3Req.resource =

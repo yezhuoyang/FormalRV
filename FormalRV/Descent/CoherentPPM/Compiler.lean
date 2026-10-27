@@ -65,7 +65,7 @@ def cpRungSym (k a b : GExpr) : List RotSym :=
   , ⟨true,  .add k (.lit 2), [⟨b, PKind.z, .q⟩]⟩
   , ⟨false, .add k (.lit 2), [⟨a, PKind.z, .q⟩, ⟨b, PKind.z, .q⟩]⟩ ]
 
-/-! ## §2. THE COMPILER.
+/-! ## §2. The compiler.
 
 Structure-preserving, no evaluation.  `.ctrl` is matched at the `Rz` body ONLY: a quantum control
 over anything else is refused, because `Gate.ctrlBy` cannot express it and silently costing the body
@@ -76,7 +76,7 @@ unchanged is the exact under-count `costN?`'s docstring warns about. -/
 `.rot` IOUs instead, and three later passes redeemed them.  It now lives after the rules, in §2f′,
 and compiles a `Circ` to PPM in ONE pass. -/
 
-/-! ## §2c. COMPILING THE GATE LEAVES TO PPM.
+/-! ## §2c. Compiling the gate leaves to PPM.
 
 A `gate CX q[a], q[b]` line is NOT a PPM program -- it is an uncompiled gate sitting in one.  In
 Pauli-based computation every operation is a Pauli-product ROTATION or a Pauli MEASUREMENT, and a
@@ -159,7 +159,7 @@ one is sound rather than a convenient guess. -/
 def RotSym.isPrimitive (r : RotSym) : Bool :=
   closedE r.exp && r.exp.eval [] [] ≤ 3
 
-/-! ## §2e. HOW MANY MAGIC STATES A PROGRAM CONSUMES, PARAMETRICALLY.
+/-! ## §2e. How many magic states a program consumes, parametrically.
 
 A π/8 rotation is not a primitive: it is executed by consuming ONE distilled magic state, and the
 count is what any allocator needs before it can hand out ancilla wires.  This computes it as a
@@ -242,7 +242,7 @@ def QParamPPMAST.magicCountRaw : QParamPPMAST → GExpr
   | .call _ _ _         => .lit 0
   | _                   => .lit 0
 
-/-! ## §2f. T-INJECTION: THE π/8 ROTATION CONSUMES A PREPARED MAGIC STATE.
+/-! ## §2f. T-injection: the π/8 rotation consumes a prepared magic state.
 
 A π/8 rotation is not an operation the hardware has.  It is performed by CONSUMING a distilled
 `|T⟩`, and until this pass ran, a `.rot` at `exp = 3` merely *implied* that -- `magicCount` could
@@ -340,7 +340,7 @@ def injectTRot (a b c : GExpr) (r : RotSym) : QParamPPMAST :=
     , .cond ⟨.lit 0, .m⟩ (quarterRot b 2 3 ⟨false, .lit 2, r.axis⟩)
     ] ++ (if r.neg then [quarterRot c 4 5 ⟨true, .lit 2, r.axis⟩] else [])
 
-/-! ## §2f′. **THE ONE ROTATION RULE — AND THE EMITTER THAT USES IT.**
+/-! ## §2f′. The one rotation rule — and the emitter that uses it.
 
 **THIS REPLACED THREE PASSES AND THREE COPIES OF THE SAME RULE.**  `toQParamPPMAST` sat ABOVE
 `gateRotsSym`, so it could not call it: it emitted `.gate`/`.rot` IOUs that `compileGates`,
@@ -460,7 +460,7 @@ neighbour.  On a run of one gate the two agree, which is what `#guard`s in §7d 
 def gateToPPM (g : GateS) : QParamPPMAST :=
   (rotsToPPMFrom (.lit 0) (gateRotsSym g)).1
 
-/-! ## §2f″. **THE STRAIGHT-LINE RUN — WHERE THE DEFERRED CLIFFORD FRAME IS FLUSHED.**
+/-! ## §2f″. The straight-line run — where the deferred Clifford frame is flushed.
 
 THIS FILE USED TO SAY *"THIS COMPILER DOES NOT OPTIMISE — IT ENFORCES CORRECTNESS"*, and gave
 that as the reason not to commute Cliffords.  **THE SENTENCE IS WITHDRAWN, AND THE REASON IT GAVE
@@ -726,7 +726,7 @@ def Circ.toQParamPPMAST (c : Circ) : Option QParamPPMAST :=
   (Circ.toPPMPending .empty c).map fun r => r.1.appS r.2.flush
 
 
-/-! ## §2g. THE PARAMETRIC RESOURCE COUNT -- WITH CALLS RESOLVED.
+/-! ## §2g. The parametric resource count -- with calls resolved.
 
 THE `call` ARM WAS THE WHOLE PROBLEM.  `magicCount` scored a call as **0**, so `Grover`'s
 top-level read `0 magic` -- every one of its Toffolis is behind a gadget call.  A per-body count is
@@ -823,7 +823,7 @@ def QParamPPMAST.countsWith (memo : CountMemo) : QParamPPMAST → PPMCounts
   --   refused upstream.  A silent `_ => 0` would price a broken pipeline as a correct one.
   | .nop | .gate _ | .rot _ => ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
 
-/-! ### THE PIN THE COMMENT ABOVE PROMISED
+/-! ### The pin the comment above promised
 
 `countsWith`'s `prepMagic` arm points at "`prepY_costs_no_magic` below pins them together".
 **That theorem did not exist** — the reference was dangling, and the two counters

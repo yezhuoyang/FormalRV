@@ -22,7 +22,7 @@ well-typed `ModMulImpl` family.
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 83 — Relaxed QPE_MMI chain. -/
+/-! ## Relaxed QPE_MMI chain. -/
 
 /-! ### Task 2 — Lower-sizing extraction lemmas from BasicSettingRelaxed. -/
 

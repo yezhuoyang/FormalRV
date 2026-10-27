@@ -59,7 +59,7 @@ open FormalRV.QParam
 prog_env mmG from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 qparmspec_defs mmGD from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
-/-! ## §2 THE LOOP CELLS -/
+/-! ## §2 The loop cells -/
 
 /-- `finalCxCascade`'s cell: a bare `CX` at two index expressions. -/
 abbrev fccCell : Circ :=
@@ -103,7 +103,7 @@ theorem gfp_rest_cell17 (k : Nat) (env : List (String × Nat)) :
 
 /-! ## §3 THE THREE STRUCTURAL ROWS — all six pieces each -/
 
-/-! ### §3a `finalCxCascade` — PARAMETRIC, `clifford = n`, one `cost_unrollAsc_const` -/
+/-! ### §3a `finalCxCascade` — parametric, `clifford = n`, one `cost_unrollAsc_const` -/
 
 qparmspec_def fccR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "finalCxCascade"
 
@@ -605,7 +605,7 @@ theorem gml_refutes_the_pre_repair_six (F : Nat) (c : Ctx) :
   gml_refutes_a_wrong_clifford F c _ (by decide)
 
 
-/-! ## §6 THE TWO ROWS THE REPAIR MISSED — refuted AT ABSTRACT `n`, not at a sample -/
+/-! ## §6 The two rows the repair missed — refuted at abstract `n`, not at a sample -/
 
 /-! ### §6a `gidneyMeasReverse` — declared `8*n − 3`, priced `10*n − 3` -/
 
@@ -912,7 +912,7 @@ theorem gam_declared_is_forward_plus_cascade_plus_the_OLD_reversal (n : Nat) (hn
     (3*n - 3) + n + (8*n - 3) = 12*n - 6 := by omega
 
 
-/-! ## §7 EVERY NEGATIVE CONTROL, INHABITED AT A CONCRETE `Ctx`.
+/-! ## §7 Every negative control, inhabited at a concrete `Ctx`.
 
 A control whose hypothesis no context satisfies refuses NOTHING.  Each pair below is stated at the
 SAME `c`: the priced cost is PROVABLE and the wrong cost is REFUTABLE, so the column genuinely
@@ -956,7 +956,7 @@ example : specCostOK gmlR mmGD 64 (cN 0) { t := 0, toff := 0, cliff := 8, rot :=
 example : ¬ specCostOK gmlR mmGD 64 (cN 0) { t := 0, toff := 0, cliff := 6, rot := 0, meas := 1 } :=
   gml_refutes_the_pre_repair_six 64 (cN 0)
 
-/-! ### §7b THE TWO REFUTATIONS AT A CONCRETE `n = 5`, AND THE `False` MADE EXPLICIT. -/
+/-! ### §7b The two refutations at a concrete `n = 5`, and the `False` made explicit. -/
 
 example : ¬ specCostOK gmrR mmGD 64 (cN 5)
     { t := 0, toff := 0, cliff := 47, rot := 0, meas := 5 } :=

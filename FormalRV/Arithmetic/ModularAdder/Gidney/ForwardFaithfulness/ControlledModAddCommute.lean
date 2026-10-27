@@ -17,7 +17,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ### Tick 6c — Commute lemmas for chaining `controlledModAddConstGate`
+/-! ### Commute lemmas for chaining `controlledModAddConstGate`
 
 To prove `controlledModAddConstGate_correct` we need to chain step-eq's
 across 8 sub-gates where each step's natural input is a *multi-update*

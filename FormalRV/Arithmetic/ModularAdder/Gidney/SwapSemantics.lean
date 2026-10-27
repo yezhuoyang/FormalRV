@@ -21,7 +21,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ### Tick 18 — SWAP semantics on `mult_input_F`. -/
+/-! ### SWAP semantics on `mult_input_F`. -/
 
 /-- **HEADLINE: SWAP exchanges multiplier-register and target-register
 values on `mult_input_F`.** Applied to `mult_input_F bits multBits x m`
@@ -162,7 +162,7 @@ theorem mult_target_swap_on_mult_input_F
           · rw [h_mod, h_decide_false]; simp
           · rw [h_mod]
 
-/-! ### Tick 19 — End-to-end in-place modular multiplier correctness. -/
+/-! ### End-to-end in-place modular multiplier correctness. -/
 
 /-- **HEADLINE: `modMultInPlace` is a correct in-place modular
 multiplier.**  Applied to `mult_state_init bits multBits x` (multiplier

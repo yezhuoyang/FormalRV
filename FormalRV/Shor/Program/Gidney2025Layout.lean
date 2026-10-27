@@ -165,7 +165,7 @@ def tallyLoop1 (r : Row) : Nat := r.m + r.f + 3 * r.ell + 3 * lenm r
 /-- The `Qubits` column of `assets/gen/logical-cost-table.tex`, transcribed. -/
 def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
 
-/-! ## §3. VALIDATION -/
+/-! ## §3. Validation -/
 
 -- The published Qubits column IS `m + 2f + 2ℓ + len m`, exactly, on every row.
 #guard
@@ -241,7 +241,7 @@ def rsa2048Regs : Regs := regsOf rsa2048
       && rsa2048Regs.residueBase == 1346 && rsa2048Regs.helperBase == 1368
       && rsa2048Regs.scratchBase == 1390)
 
-/-! ## §5. THE INVARIANT A REBUILT PROGRAM MUST SATISFY
+/-! ## §5. The invariant a rebuilt program must satisfy
 
 The paper's claim is not "1399 qubits at `|P| = 20806`"; it is that the qubit count **does not
 depend on `|P|` at all**. That is the checkable form, it is what the current program violates by

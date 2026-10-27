@@ -172,7 +172,7 @@ theorem modmult_prefix_gate_succ_eq
     modmult_prefix_gate bits N a (k + 1)
       = seq (modmult_prefix_gate bits N a k) (modmult_step_gate bits N a k) := rfl
 
-/-! ## Tick 74 — Wrapper-level commute helpers. -/
+/-! ## Wrapper-level commute helpers. -/
 
 /-- **Controlled compareConst commutes with update at outside position
 distinct from the inner controlIdx and flagPos.** -/

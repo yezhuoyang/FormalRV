@@ -60,7 +60,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 open Matrix
 
-/-! ## §1  `WindowLocalRW` — LOCALITY WITH THE READ AND THE WRITE WINDOW SEPARATED
+/-! ## §1  `WindowLocalRW` — locality with the read and the write window separated
 
 `WindowLocal W π` (`SpecTripleCallFrame.lean` §8) is
 
@@ -129,7 +129,7 @@ theorem WindowLocalRW.comp {W V : Nat → Prop} {π1 π2 : BasisFn → BasisFn}
   · show π2 (π1 f) q = f q
     rw [h2.2 (π1 f) q hq, h1.2 f q hq]
 
-/-! ## §2  `gOut` — THE WRITE FOOTPRINT OF A `Gate`, THE DUAL OF `gIn`
+/-! ## §2  `gOut` — the write footprint of a `Gate`, the dual of `gIn`
 
 `gIn P g` (`GateLocality.lean` §1) says every wire the gate TOUCHES satisfies `P`.  `gOut P g` says
 every wire it WRITES satisfies `P` — so a `CX`'s control and a `CCX`'s two controls are exempt.
@@ -232,7 +232,7 @@ theorem WindowLocalRW.ofGate (W V : Nat → Prop) (hsub : ∀ q, V q → W q) (g
   ⟨fun f f' hff q hq => (WindowLocal.ofGIn W g hin).1 f f' hff q (hsub q hq),
    fun f q hq => applyNat_frame_gOut V g hout f q hq⟩
 
-/-! ## §3  `CellStep.ofMeet` — THE DENSITY ARGUMENT, STATED ONCE
+/-! ## §3  `CellStep.ofMeet` — the density argument, stated once
 
 This is NOT a new proof path; it is the one both existing rules already contain.  `ofCall`
 computes an `hmeet` from a window and a canonical callee state and then runs the basis expansion;
@@ -293,7 +293,7 @@ theorem CellStep.ofFrame_via_ofMeet {dim : Nat} (C : BaseCom dim) (π : BasisFn 
 theorem ofFrame_is_an_ofMeet_instance :
     @CellStep.ofFrame = @CellStep.ofFrame_via_ofMeet := rfl
 
-/-! ## §4  THE TWO-WINDOW CALL RULE
+/-! ## §4  The two-window call rule
 
 The `hmeet` of §3, computed from TWO windows.  A caller state in `L` is a combination of labels `f`
 meeting `L`; each such `f` agrees with the callee's canonical input `g₀` on the READ window `W`
@@ -384,7 +384,7 @@ theorem CellStep.ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn
   CellStep.ofCallCellsRW C π hpair (fun q => ∃ p ∈ Lpre, p.1 = q) V hloc L M Lpre Mc g0
     hLdim hMdim (fun _ hq => hq) hpre hg0 hMc hM hpostF
 
-/-! ## §5  THE GENERALISATION COROLLARIES — `V := W` GIVES BACK THE SHIPPED RULES
+/-! ## §5  The generalisation corollaries — `V := W` gives back the shipped rules
 
 Each theorem here has the statement of an EXISTING rule, copied verbatim, and a proof that is the
 new rule at `V := W`.  Each is then pinned by an equation `@<shipped> = @<here> := rfl`, which
@@ -468,7 +468,7 @@ theorem CellStep.ofRow_via_ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn �
 theorem ofRow_is_ofRowRW_at_V_eq_W :
     @CellStep.ofRow = @CellStep.ofRow_via_ofRowRW := rfl
 
-/-! ## §6  ANTI-VACUITY AND STRICTNESS
+/-! ## §6  Anti-vacuity and strictness
 
 §5 shows the new rule is at least as strong.  This section shows it is STRICTLY stronger, on the
 smallest instance of the powerProduct shape: a `CX` whose control is a read-only "address" wire and

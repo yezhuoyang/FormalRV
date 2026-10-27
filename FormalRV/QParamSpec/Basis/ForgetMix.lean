@@ -34,7 +34,7 @@ theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
     forgetRest dim rs (ρ + σ) = forgetRest dim rs ρ + forgetRest dim rs σ :=
   FormalRV.Framework.BaseCom.c_eval_add _ _ _
 
-/-! ## §2 THE COLLAPSE -/
+/-! ## §2 The collapse -/
 
 /-- **FORGETTING THE RECORD BAND ERASES THE MIXTURE.**  At every width, every base,
 every core assignment — provided the band's own slots are among the forgotten wires, which is
@@ -59,7 +59,7 @@ theorem forgetRest_bandMix (dim base : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs,
         hup, ← two_smul ℂ, smul_smul]
       norm_num
 
-/-! ## §3 …SO AN `MxLC` ROW **IS** THE `| none =>` ARM
+/-! ## §3 …so an `MxLC` row is the `| none =>` arm
 
 The three hypotheses are exactly what a measuring row already has: the ledger, the record band's
 cleanliness on the input, and the `ensures`'s own assignment.  Nothing else is asked. -/
@@ -87,7 +87,7 @@ theorem MxLC_satisfiesKetStab (de : DefEnv) (fuel : Nat) (c : Ctx) (dim base k :
   rw [hket, MxLC_forgetRest dim base k C F hC _ (restWires_lt dim _) hband f hf]
   exact forgetRest_pure_congr dim _ (restWires_lt dim _) _ _ hagree
 
-/-! ## §V ANTI-VACUITY -/
+/-! ## §V Anti-vacuity -/
 
 section AntiVacuity
 

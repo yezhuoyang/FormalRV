@@ -44,12 +44,6 @@ open HoareLoadedStateValue (passSumN)
 open HoareLookupAddWriters (rangeValue_at rangeZero_at)
 open HoareSourceLayoutValue (registerWidth windowWidth zone_stride_value)
 
-/-! ## §0 The parsed row -/
-
-/-! ## §1 The family as a superposition -/
-
-/-! ## §2 The tensor's pointwise normal form -/
-
 /-! ## §3 The supported layout and the writers' values -/
 
 def zoneStop (v : String → Nat) : Nat :=
@@ -75,10 +69,6 @@ structure Layout (v : String → Nat) : Prop where
   records_fit : recordStop v ≤ v "dim"
   word_fit : v "W" ≤ v "bits"
 
-/-! ## §4 The input family is ready for the pass channel -/
-
-/-! ## §5 The pass acts on the exact input tensor -/
-
 /-! ## §6 Records are excluded from the output; every wire is named by the input -/
 
 open HoareLoadedModExpWriters (familyValues family_lookup)
@@ -101,9 +91,5 @@ theorem Layout.family (v : String → Nat) (h : Layout v) (z e x y : Nat) :
   · simpa [familyValues] using hcr
   · simpa [familyValues, recordStop] using hdim
   · simpa [familyValues] using hW
-
-/-! ## §7 The parsed `requires` -/
-
-/-! ## §8 The row, its `Block`, and the parsed call -/
 
 end FormalRV.Audit.GidneyEkera2021.HoareLoadedPassRow

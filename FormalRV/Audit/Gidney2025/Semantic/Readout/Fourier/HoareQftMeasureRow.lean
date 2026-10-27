@@ -40,7 +40,7 @@ open HoareQftMeasureSteps
 open HoareQftMeasureValues
 open HoareQftStageContract (cellsProj_mul_of_satCells)
 
-/-! ## §1 FORGETTING AGREES ON LABELS THAT AGREE OFF THE FORGOTTEN WIRES -/
+/-! ## §1 Forgetting agrees on labels that agree off the forgotten wires -/
 
 theorem resetAt_outerOf (dim w : Nat) (hw : w < dim) (f g : Nat → Bool) (hfg : f w = g w) :
     c_eval (resetAt dim w) (outerOf dim f g) =
@@ -109,7 +109,7 @@ theorem mem_restWires_of (dim : Nat) (ws : List Nat) (q : Nat) (hq : q < dim) (h
     q ∈ restWires dim ws := by
   simp [restWires, List.mem_filter, List.mem_range, hq, hn]
 
-/-! ## §2 THE FINAL FAMILY -/
+/-! ## §2 The final family -/
 
 /-- the final family, as a sum over the gradient value alone -/
 theorem state_w (Q : Inst) :
@@ -175,10 +175,7 @@ theorem final_cells (Q : Inst) (G : Geo Q) :
     show Q.cb + i ≠ Q.cb + j
     omega
 
-/-! ## §3 THE SEMANTIC ROW -/
-
-
-/-! ## §4 THE PARSED CONTRACT, BOUND TO THE ACTUAL CALL -/
+/-! ## §4 The parsed contract, bound to the actual call -/
 
 
 #verify_clean forgetRest_superOf_congr

@@ -23,7 +23,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §29 `gUnloop3Step` — THE VENT LEDGER'S THIRD AND LAST CALL SITE
+/-! ## §29 `gUnloop3Step` — the vent ledger's third and last call site
 
 **THE PRE-FLIGHT WAS RUN FIRST** (2026-08-25):
 `--only gUnloop3Step --pin j=2,k=0,W3a=3,W3b=1,ell=2,modulus=3` → **AGREES**,
@@ -602,7 +602,7 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
       hvent)
     (evalF_mul_nat gDefs (F + 4) c1 _ _ 3 (2 ^ wv * 2 ^ wv) (evalF_lit_any _ _ _ _) hcz)
 
-/-! ### §29c **`gUnloop3Step` — THE TWENTY-FIRST COLUMN, WELDED** -/
+/-! ### §29c `gUnloop3Step` — the twenty-first column, welded -/
 
 noncomputable def gCtxU3S (dim w3 ell modulus tOff : Nat) (tanf tbar : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim
@@ -704,7 +704,7 @@ theorem gUnloop3Step_R_count_parsed_holds (dim w3v e mdv tv : Nat) (tanf tbar : 
       w3v e mdv tv tanf tbar hanf hbar hwE helE hmdE htE hw hf)
     (gUnloop3Step_R_count_parsed dim w3v e mdv tv tanf tbar)
 
-/-! ### §29d THE CONTROLS -/
+/-! ### §29d The controls -/
 
 /-- A concrete cost-column witness at the corrected minimum fuel 42. This old resource
 point is not a semantic-admissibility witness; no parsed `requires` proof is claimed. -/

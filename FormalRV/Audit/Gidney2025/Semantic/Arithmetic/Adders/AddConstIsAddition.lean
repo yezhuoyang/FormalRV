@@ -48,7 +48,7 @@ open FormalRV.QParamSpec.CorpusArithModularAdder (maAddConstG maAddConstG_applyN
   maCondAddG maCondAddG_applyNat)
 open FormalRV.Audit.Gidney2025.ConstAdders (ncAll_eq_vAll_off_carry ncAll_eq_vAll_off_band)
 
-/-! ## §1 "NOT A CARRY" IS "A READ OR A TARGET"
+/-! ## §1 "not a carry" is "A read or a target"
 
 The stride-3 layout has no fourth class, so `∀ m, q ≠ carry_idx m` — the hypothesis every measured
 lemma on this rail carries — is exactly `q % 3 ≠ 2`, and `omega` turns that into the disjunction the
@@ -61,7 +61,7 @@ theorem read_or_target_of_off_carry (q : Nat) (hq : ∀ m, q ≠ carry_idx m) :
   unfold read_idx target_idx carry_idx at *
   omega
 
-/-! ## §2 THE WELD — `vAll` **IS** THE UNMEASURED ADDER `gidAdderG`, OFF THE CARRIES
+/-! ## §2 The weld — `vAll` is the unmeasured adder `gidAdderG`, off the carries
 
 `vAll J` is `MeasAdderLegacy.prog`'s data map; `gidAdderG (J+2)` is `gidney_modadd.prog`'s.  One is
 measured, one is unitary, and both are already identified with the same three post-states — so the
@@ -131,7 +131,7 @@ theorem Ptw_prepareConstRead : ∀ (n c : Nat), Ptw (Gate.applyNat (prepareConst
       exact Ptw_comp (Gate.applyNat (prepareConstRead p c))
         (Gate.applyNat (if c.testBit p then Gate.X (read_idx p) else Gate.I)) (ih c) hstep
 
-/-! ## §4 `addConstNoCarry`'s DATA MAP **IS** `addConstGate`
+/-! ## §4 `addConstNoCarry`'s data map is `addConstGate`
 
 `MxLC_addConstNoCarry`'s data map, verbatim, on the left.  Every step is a citation:
 
@@ -158,7 +158,7 @@ theorem addConstAll_eq_addConstGate_off_carry (J D : Nat) (f : BasisFn) (q : Nat
   rw [ncAll_eq_vAll_off_carry J _ q hq]
   exact vAll_eq_gidAdderG_off_carry J _ q hq
 
-/-! ## §5 AND ON THE ADDER'S INPUT SHAPE, THE TARGET REGISTER HOLDS `(x + d) mod 2^W`
+/-! ## §5 And on the adder's input shape, the target register holds `(x + d) mod 2^W`
 
 `addConstGate_state_eq_general` is the arithmetic — proved in
 `Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/`.  This states it about the `.prog` map. -/
@@ -187,7 +187,7 @@ theorem addConstAll_target_bit (J D x i : Nat) (hD : D < 2 ^ (J + 2))
       addConstGate_state_eq_general (J + 2) D x (by omega) hD hx]
   exact adder_input_F_target (J + 2) _ i hi
 
-/-! ## §6 `Ptw` IS TOO STRONG FOR THE MASKED PREP — `CngOC` IS THE RIGHT NOTION
+/-! ## §6 `Ptw` is too strong for the masked prep — `CngOC` is the right notion
 
 `conditionalAddPNC` is the SAME conjugation as `addConstNoCarry` with `prepMaskedP` in place of
 `prepConst`, so §4 ought to transport verbatim.  It does not, and the reason is exact:
@@ -241,7 +241,7 @@ theorem CngOC_prepareMaskedConstRead (flag : Nat) (hflag : ∀ m, flag ≠ carry
       exact CngOC_comp (Gate.applyNat (prepareMaskedConstRead p N flag))
         (Gate.applyNat (if N.testBit p then Gate.CX flag (read_idx p) else Gate.I)) (ih N) hstep
 
-/-! ## §7 `conditionalAddPNC`'s DATA MAP **IS** `conditionalAddConstGate`
+/-! ## §7 `conditionalAddPNC`'s data map is `conditionalAddConstGate`
 
 §4's mirror, and the proof is the same four citations with `CngOC` doing what `Ptw` did.  Note
 what is NOT needed: no hypothesis on where the flag sits relative to the adder's band.  The flag
@@ -267,7 +267,7 @@ theorem condAddAll_eq_condAddGate_off_carry (J P flag : Nat)
 theorem gLoop2Step_flag_not_carry (n : Nat) : ∀ m, 3 * n + 1 ≠ carry_idx m := by
   intro m; unfold carry_idx; omega
 
-/-! ## §8 ✅ RESOLVED (2026-08-28) — `BQAlgo.condAddGate_state_eq_tight`
+/-! ## §8 ✅ resolved (2026-08-28) — `BQAlgo.condAddGate_state_eq_tight`
 
 WHAT FOLLOWS IS THE ORIGINAL BLOCKER NOTE, KEPT BECAUSE THE DIAGNOSIS WAS RIGHT AND THE ROUTE
 IT PREDICTED IS NOT THE ONE THAT WORKED.  The fix did NOT weaken the five lemmas under `hflagIdx`.

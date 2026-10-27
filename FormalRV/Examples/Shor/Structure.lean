@@ -75,7 +75,7 @@ def ctrlIdx (bits j : GExpr) : GExpr := GExpr.add (GExpr.add n2 (GExpr.add (GExp
 /-- `modmult_target_idx i = 2 + 2·i + 1`. -/
 def targIdx (i : GExpr) : GExpr := GExpr.add (GExpr.add n2 (GExpr.mul n2 i)) n1
 
-/-! ### §0.1 THE IDENTITY PLACEMENT SURVIVES SUBSTITUTION
+/-! ### §0.1 The identity placement survives substitution
 
 `FormalRV.QParam.elab_call_idM`'s hypothesis is `m.isId = true`.  Inside a gadget BODY the call's
 map has been through `MapExpr.subst`, and `(MapExpr.subst σ MapExpr.idM).isId = true` is NOT `rfl`
@@ -101,7 +101,7 @@ theorem subst_idM (σ : List (String × GExpr)) : MapExpr.subst σ MapExpr.idM =
 theorem subst_idM_isId (σ : List (String × GExpr)) :
     (MapExpr.subst σ MapExpr.idM).isId = true := by rw [subst_idM]; rfl
 
-/-! ### §0.2 THE BOUNDED UNROLLING RULE — see the module doc -/
+/-! ### §0.2 The bounded unrolling rule — see the module doc -/
 
 /-- **THE ELABORATED ASCENDING LOOP LOWERS WHEN EVERY CELL *BELOW THE TRIP COUNT* DOES.**
 
@@ -120,7 +120,7 @@ theorem lower_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) {g : Nat → Circ} {env :
       rw [FormalRV.QParam.unrollAsc_succ]
       exact lower_seq aenv (ih (fun k hk => hg k (by omega))) (hg n (by omega))
 
-/-! ### §0.3 THE `0 < comOps` PLUMBING
+/-! ### §0.3 The `0 < comOps` plumbing
 
 `0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
 satisfies `= some C` and proves nothing (`Norm.lean:78`). -/
@@ -247,7 +247,7 @@ which is the point of transcribing them.
 THE FUEL BUDGETS COMPOSE: leaves `4`, chains `6`, `adder 8`, `condAdd 11`, `cAddModN 17`,
 `modMulConst 19`, `modMulInPlace 22`, `modMulMCP 26`, and the program `31`. -/
 
-/-! ### §2.1 THE CUCCARO CELLS AND THE THREE-CNOT SWAPS -/
+/-! ### §2.1 The Cuccaro cells and the three-CNOT swaps -/
 
 theorem MAJ_defines :
     ∃ d : GadgetDef, shorGenv.find "MAJ" = some d
@@ -454,7 +454,7 @@ theorem prepMasked_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List
     FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
   exact GA_unrollAsc (fun _ => GA_ite (GA_CX _ _) GA_skip) _
 
-/-! ### §2.4 THE ADD-CONSTANT FAMILY AND THE COMPARISONS -/
+/-! ### §2.4 The add-constant family and the comparisons -/
 
 theorem condAdd_defines :
     ∃ d : GadgetDef, shorGenv.find "condAdd" = some d
@@ -542,7 +542,7 @@ theorem ctrlCompare_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Lis
         (GA_seq (majChainInv_elab_GA aenv env f _ _ (subst_idM_isId _))
           (prepMasked_elab_GA aenv env (f + 2) _ _ (subst_idM_isId _)))))
 
-/-! ### §2.5 THE MOD-REDUCTION CORE
+/-! ### §2.5 The mod-reduction core
 
 `cAddModN` opens with `ite (isZero c) skip …` — the ZERO-CONSTANT GUARD that `Shor.lean` §6
 records as the reason `R_depth` was FALSE without `W3`.  It is a compile-time branch, so `GA_ite`
@@ -575,7 +575,7 @@ theorem cAddModN_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List G
       (GA_seq (condSub_elab_GA aenv env f _ _ (subst_idM_isId _))
         (GA_seq (ctrlCompare_elab_GA aenv env f _ _ (subst_idM_isId _)) (GA_CX _ _))))
 
-/-! ### §2.6 THE SWAPS AND THE LAYOUT ADAPTERS -/
+/-! ### §2.6 The swaps and the layout adapters -/
 
 theorem swapAccMult_defines :
     ∃ d : GadgetDef, shorGenv.find "swapAccMult" = some d
@@ -627,7 +627,7 @@ theorem encodeAdapter_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : L
   simp only [gc, Circ.substE, List.map_cons, List.map_nil]
   exact revRegSwap_elab_GA aenv env f _ _ (subst_idM_isId _)
 
-/-! ### §2.7 THE MODULAR MULTIPLIER -/
+/-! ### §2.7 The modular multiplier -/
 
 theorem modMulConst_defines :
     ∃ d : GadgetDef, shorGenv.find "modMulConst" = some d
@@ -702,7 +702,7 @@ theorem modMulMCP_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List 
     (GA_seq (GA_embed (modMulInPlace_elab_GA aenv env f _ _ (subst_idM_isId _)))
       (encodeAdapter_elab_GA aenv env (f + 16) _ _ (subst_idM_isId _)))
 
-/-! ### §2.8 THE THREE STAGES THAT WERE `prim`s IN THE FROZEN PROGRAM
+/-! ### §2.8 The three stages that were `prim`s in the frozen program
 
 `FormalRV.QParamSpec.Programs.shor` REPLACES `npar_H`, `QFTinv` and `measure_phase` by their DEFINITIONS
 (`FormalRV/QParamSpec/Emit.lean:99-101`), which is what puts it on the canonical path at all: `Circ.toBaseCom`
@@ -877,7 +877,7 @@ theorem shorElabIsGround_holds : ShorElabIsGround :=
 theorem shor_loopsLive_holds : shor_loopsLive :=
   shor_loopsLive_of_elab_isGround shorElabIsGround_holds
 
-/-! ### §3.1 THE LOWERING
+/-! ### §3.1 The lowering
 
 THE MODEXP CELL IS THE WHOLE DIFFICULTY, AND IT IS WHERE `W4` IS SPENT.  Every other stage is a
 `GA` term (`Norm.lean:254` lowers it outright) or `measurePhase` (§2.8).  The cell is
@@ -952,7 +952,7 @@ theorem shor_lowers_holds : shor_lowers := by
   intro dim env hw
   exact shorProg_elab_lower_ops (dim := dim) env 33 (shor_W_hm hw)
 
-/-! ### §3.2 THE NEGATIVE CONTROL, AND WHAT IT IS AND IS NOT
+/-! ### §3.2 The negative control, and what it is and is not
 
 **THE PROVED BOUND `31` IS NOT THE MEASURED FLOOR.**  `#eval` puts the floor at `29` for
 `bits ≥ 3` (and lower at `bits ≤ 2`, where `prepConst`/`prepMasked` and the ripple chains are

@@ -58,7 +58,7 @@ theorem specs_carry_no_resource :
   ∧ condSpec.resource = [] ∧ callSpec.resource = [] :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-! ## §10 THE LADDER, IN ONE STATEMENT
+/-! ## §10 The ladder, in one statement
 
 NOT A SUMMARY — a THEOREM.  A prose tally of what is proved can drift from what is proved; this
 cannot, because it is checked. -/

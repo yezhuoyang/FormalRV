@@ -145,8 +145,6 @@ theorem Agrees.target {vctx : VContext} {env : Env} (h : Agrees fams vctx env) {
   have hne : ¬ f.lfam = env.logicalFamily := h.family _ (hfam f hf)
   simp only [Env.ground, vground, if_neg hne, Nat.zero_add, h.eval hff.1, h.eval hff.2]
 
-/-! ## §3. Record bindings -/
-
 /-! ## §3b. Port bindings -/
 
 variable {lw : Nat}
@@ -241,8 +239,6 @@ theorem portTarget_words {N : PLayout} {dc k : Nat} {vctx : VContext} {env : Env
             · cases hw1
       · cases ht
 
-/-! ## §3c. A preparation, on the wiring -/
-
 /-! ## §4. Structural facts about derivations -/
 
 variable {π : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum} {C : IdxExpr} {F : List Fact}
@@ -322,10 +318,6 @@ theorem lays_recs {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm ck
       obtain ⟨pre, h1, s1⟩ := ih
       exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [written, writtenBy] using hw)⟩
   | conv _ _ ih => exact ih
-
-/-! ### Frozen bindings -/
-
-/-! ### The last trip's bindings after the loop -/
 
 /-! ### Appending inert bindings -/
 

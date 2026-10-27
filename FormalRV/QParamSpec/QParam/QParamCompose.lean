@@ -41,7 +41,7 @@ namespace FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1 THE JUDGMENT -/
+/-! ## §1 The judgment -/
 
 /-- **A CIRCUIT SATISFIES A PARSED `resource` BLOCK.**  The welded form: the circuit prices,
     and what it prices to is what the block says. -/
@@ -107,7 +107,7 @@ theorem resourceSumOver_of_scale {de : DefEnv} {fuel : Nat} {c : Ctx} {m : Nat}
   refine ⟨v1, hm1, ?_⟩
   rw [he, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
-/-! ### §2b **THE `Σ`-FOLD RULE — A `Σ` THAT SITS BEHIND A `define`**
+/-! ### §2b The `Σ`-fold rule — a `Σ` that sits behind a `define`
 
 **MEASURED FIRST, 2026-08-24, BECAUSE TWO OF TODAY'S THREE "MISSING RULE" BLOCKERS ALREADY HAD
 THEIR RULES.**  This one did not.  `Gidney2025/ResourceProof.lean` §7 BLOCKER C names ten Σ-shaped
@@ -220,7 +220,7 @@ def ResourceSame (de : DefEnv) (fuel : Nat) (c : Ctx) (B1 B : SpecBlock) : Prop 
     ∃ v1, (k, v1) ∈ B1.resource ∧
       toI (SExpr.evalF de fuel c v) = toI (SExpr.evalF de fuel c v1)
 
-/-! ## §3 THE RULES -/
+/-! ## §3 The rules -/
 
 /-- The five `Cost` keys are the only ones `specCostOK` constrains; the other five are `True`.
     Naming the split once is what keeps every rule below to a single `cases`. -/
@@ -326,7 +326,7 @@ theorem SpecCost.conseq {env : VarEnv} {aenv : ArrEnv} {circ : Circ} {B1 B : Spe
   have e1 := hx k v1 hm1
   cases k <;> simp only [] at e1 ⊢ <;> first | trivial | omega
 
-/-! ## §3b COMPOSING **THREE OR MORE** PARTS WITHOUT INVENTING AN OBLIGATION
+/-! ## §3b Composing three or more parts without inventing an obligation
 
 `SpecCost.seq` is binary, and a three-part body (`gidneyAddMeasured` is `forward ⨾ cascade ⨾
 measReverse`) needs a block for the middle — which does not exist, because only UNITS have parsed
@@ -532,7 +532,7 @@ theorem SpecCost.seqAdd {env : VarEnv} {aenv : ArrEnv} {p q : Circ} {B1 B2 : Spe
     SpecCost env aenv (p ⨾ q) (SpecBlock.addRes B1 B2) de fuel c :=
   SpecCost.seq h1 h2 (resourceSum_addRes i1 i2)
 
-/-! ## §4 WHY THE SIDE CONDITIONS ARE ENOUGH — a COMPLETE block pins its `Cost` -/
+/-! ## §4 Why the side conditions are enough — a complete block pins its `Cost` -/
 
 /-- A block that writes all five `Cost` keys. -/
 def ResourceComplete (b : SpecBlock) : Prop :=
@@ -629,7 +629,7 @@ theorem unrollAscSum_fires_at_a_varying_cell (de : DefEnv) (c : Ctx)
     rw [evalF_lit', toI_natCast]
     simp [evalF_var', Ctx.lookupVar, Finset.sum_range_succ]
 
-/-! ## §Vb **THE Σ-FOLD RULE (§2b): SANITY AT THREE WIDTHS, AND THREE NEGATIVE CONTROLS**
+/-! ## §Vb The Σ-fold rule (§2b): sanity at three widths, and three negative controls
 
 **NEITHER HALF CAN BE `#eval`'d, AND THAT IS THE WHOLE REASON BLOCKER C WAS A BLOCKER.**
 `SExpr.evalF` lands in ℂ and `toN` is `noncomputable` (`QParamExpr.lean:113`), so a Σ-valued
@@ -1083,7 +1083,7 @@ theorem seqWriter_hpres_is_satisfiable {de : DefEnv} {fuel : Nat} {c : Ctx} {dim
       satisfiesWriter de fuel c' dim w σ → satisfiesWriter de fuel c' dim w (c_eval Com.cskip σ) :=
   fun _ _ h => h
 
-/-! ## §F THE FRAME LEMMA — how a gadget DISCHARGES `hpres`
+/-! ## §F The frame lemma — how a gadget discharges `hpres`
 
 `SpecTriple.seqWriter` asks a lane for: "every `w`-stabilised `σ` stays `w`-stabilised through this
 gadget".  That is not something to re-prove per gadget by expanding states — it follows from an

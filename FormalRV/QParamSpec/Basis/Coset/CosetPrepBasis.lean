@@ -25,7 +25,7 @@ open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE CIRCUIT
+/-! ## §1 The circuit
 
 The Hadamard layer is NOT a `Gate` (a `Gate` is X/CX/CCX only), so the circuit is a `Com.useq` of
 the H band and the `gateCom` of everything after it.  That split is exactly the phase story: the H
@@ -44,7 +44,7 @@ theorem cosetGate_wellTyped (dim bits cm N Ninv kOff regBase accBase addBase : N
   ⟨mipGate_wellTyped dim bits N Ninv regBase accBase addBase cm h0 hcmb hsrc hv hdim,
    acGateAll_wellTyped dim bits kOff regBase addBase h0 (by omega) (by omega)⟩
 
-/-! ## §2 WHAT IT DOES TO ONE TERM OF THE SUPERPOSITION
+/-! ## §2 What it does to one term of the superposition
 
 **THE WHOLE ARITHMETIC OF THE ROW, AND IT PROVES NONE OF ITS OWN.**  `mipAct_spec` does the
 multiply; `acGateAll_spec` does the add; `acGateAll_gap` is what keeps the accumulator band clean
@@ -143,7 +143,7 @@ theorem cosetGate_off (bits cm N Ninv kOff regBase accBase addBase : Nat)
     acGateAll_off_gen bits kOff regBase addBase (by omega) _ w hw2]
   exact mipAct_off_gen bits N Ninv regBase accBase addBase cm hsrc hv hcmb f w hw
 
-/-! ## §3 THE TERM-BY-TERM IDENTIFICATION
+/-! ## §3 The term-by-term identification
 
 **ONE TERM OF THE `assumes` GOES TO ONE TERM OF THE `ensures`.**  With the three band
 values and the frame, the two assignments agree at EVERY wire — which is what a vector equality
@@ -194,7 +194,7 @@ theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     rw [if_neg (by rcases hout with hA | ⟨hB, hC⟩ | ⟨hD, hE⟩ | hF <;> omega)]
 
 
-/-! ## §4 THE ROW, ONCE, FOR BOTH PAPERS
+/-! ## §4 The row, once, for both papers
 
 The two blocks differ ONLY in the offset's NAME (`kOff` in `CainXu2026.prog`, `k` in
 `GE2021.prog`), so the value expression is a PARAMETER here and each lane pins it. -/

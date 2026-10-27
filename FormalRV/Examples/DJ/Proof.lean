@@ -30,7 +30,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
+/-! ## §1 The program and spec halves, from the file -/
 
 prog_env djGadgets from "FormalRV/Examples/DJ/DJ.prog"
 prog_def djProgC from "FormalRV/Examples/DJ/DJ.prog"
@@ -96,7 +96,7 @@ theorem recBase_disagree_without_rec (env : VarEnv) (h : (GExpr.var "rec").eval 
   show 0 + (GExpr.var "n").eval env [] + 1 = (GExpr.var "n").eval env [] + 1
   omega
 
-/-! ## §3 THE SPEC HALF, PINNED
+/-! ## §3 The spec half, pinned
 
 **`dj`'s `ensures` IS A BARE WRITER**, so `Assertion.asWriter` returns `some` and `specTriple`
 takes the `satisfiesWriter` (band-STABILISATION) branch — **NOT** the state-equality arm the §14
@@ -233,7 +233,7 @@ theorem djProgC_lower {dim : Nat} (env : VarEnv) :
           (FormalRV.QParamSpec.lower_seq_eq [] (djC_hBand_lower dim env 57)
             (djC_record_lower dim env 54)))))
 
-/-! ## §5 THE CHANNEL
+/-! ## §5 The channel
 
 `DJ.lean`'s `dj_channel` looked like it depended on `djGenv`/`djProg`; the dependency was ONE
 rewrite. `dj_channel_lowered` is the same theorem over the LOWERED form and an arbitrary record
@@ -268,7 +268,7 @@ theorem djC_channel (dim : Nat) (env : VarEnv)
   subst hCe
   exact dj_channel_lowered dim env (djN env + 1) hn hnd (by omega) (by omega)
 
-/-! ## §6 `dj` MEETS ITS SPEC
+/-! ## §6 `dj` meets its spec
 
 This is the `satisfiesWriter` branch, NOT a §14 driver (§3).  The `ensures` writer names two
 bands and the output state must be STABILISED by both: `|0⟩_q[0,n)` because the correction loop
@@ -388,7 +388,7 @@ theorem djC_row_is_satisfiable (de : DefEnv) (F : Nat) :
     refine valN_var _ _ _ _ _ ?_
     simp [Ctx.lookupVar]
 
-/-! ## §7 THE `outcomes` COLUMN — `Pr[ c[0,n) = a ] = 1`
+/-! ## §7 The `outcomes` column — `Pr[ c[0,n) = a ] = 1`
 
 **WHY THIS IS A SEPARATE THEOREM AND NOT PART OF `djC_correct`.**  `specTriple` conjoins
 `requires`/`assumes`/`ensures` and stops; `outcomes` has its own predicate, `Meaning.specOutcomes`.

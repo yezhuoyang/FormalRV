@@ -94,7 +94,7 @@ theorem djCtx_lookup (dim : Nat) (env : VarEnv) (s : String) (hs : s ≠ "dim") 
   rw [djCtx_lookupC dim env s hs]
   simp [toN, toI_natCast]
 
-/-! ## §2 THE `assumes` LINE DENOTES `|0…0⟩`
+/-! ## §2 The `assumes` line denotes `|0…0⟩`
 
 `{{ |0⟩_q[0, n+1) }}` writes `false` across a band of an ambient that is already all-`false`, so
 the state it denotes is the all-zeros basis vector — which is exactly the input `dj_A` uses
@@ -112,7 +112,7 @@ theorem assumes_toVec (dim : Nat) (env : VarEnv) (a : Assertion)
     funext (fun k => foldl_setAt_false_forall _ _ (fun _ => rfl) k)
   simp [Assertion.toVec, Ket.toVec, Ket.denote, Writer.denote, hfun]
 
-/-! ## §3 THE OBLIGATION — **THIS IS THE PARSE, NOT A `def`**
+/-! ## §3 The obligation — this is the parse, not a `def`
 
 Note what is NOT here: no `∀ i < n, proj i …`, no `minusProj`.  Those are `dj_A`'s words.  This
 statement's content is `djReq.assumes` and `djReq.ensures`, i.e. two lines of a `.prog` file. -/
@@ -143,7 +143,7 @@ theorem dj_ensures_is_the_tensor_writer :
       (.ketConst false (.range .q (.lit 0) (.var "n")))
       (.ketMinus (.one .q (.var "n")))) } := rfl
 
-/-! ## §4 …AND IT IS PROVED, BY REUSING THE LANE'S EXISTING PROOF -/
+/-! ## §4 …and it is proved, by reusing the lane's existing proof -/
 
 /-- A two-factor stabilisation, which is what `⊗` denotes. -/
 theorem stabilises_mul {dim : Nat} (P Q : Square dim) (ρ : DensityMat dim)
@@ -198,7 +198,7 @@ theorem dj_A_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
     subst this
     simpa [← pmProj_eq_pad] using hA2
 
-/-! ## §6 THE `S` COLUMN, ALSO AS THE PARSE
+/-! ## §6 The `S` column, also as the parse
 
 `FormalRV/Examples/DJ/DJLegacy.prog` now carries
 
@@ -236,7 +236,7 @@ noncomputable def dj_S_parsed (dim : Nat) (env : VarEnv) : Prop :=
       FormalRV.Examples.DJ.Spec.djProg).toBaseCom [] dim env 0 = some C →
         specOutcomes djReq [] 64 (djCtx dim env) dim (c_eval C (pureOf dim (fun _ => false)))
 
-/-! ## §6b …AND THE `S` COLUMN IS DISCHARGED
+/-! ## §6b …and the `S` column is discharged
 
 The route is the one §6 names, and every step is a lemma that already existed or is one line:
 
@@ -318,7 +318,7 @@ theorem dj_S_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
     FormalRV.Examples.DJ.Spec.trace_minusAt dim n (by omega) f]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-! ## §7 THE `resource` COLUMN — **AND DJ IS THE FIRST 5/5 LANE**
+/-! ## §7 The `resource` column — and DJ is the first 5/5 lane
 
 `FormalRV/Examples/DJ/DJLegacy.prog` now carries all five surface lines.  Its `resource` block is SIX keys:
 the five `Cost` ones (`specCostOK`) and `depth` (`specLayeringOK`, against
@@ -470,7 +470,7 @@ theorem dj_R_depth_parsed_holds (dim : Nat) (env : VarEnv)
               (FormalRV.Examples.DJ.Spec.djA env) + 5 : ℕ) : ℂ)) by push_cast; ring,
         toI_natCast]
 
-/-! ## §V WHAT THIS BINDING DOES **NOT** CLAIM
+/-! ## §V What this binding does not claim
 
 `dj_A` (`DJ.lean:499`) has THREE clauses; the parsed `ensures` expresses TWO.  The third — `A3`,
 the honesty clause that the target is *not* `|0⟩` — is a NEGATIVE claim, and no `ensures` writer can
@@ -481,7 +481,7 @@ THE HONEST CONSEQUENCE: under the law, `A3` needs a `.prog` line of its own befo
 obligation at all.  `GRAMMAR.md` has no negative-assertion form, so that is a question for the
 owner (rule R3: no new spec syntax without approval) — not something to invent here. -/
 
-/-! ## §F THE GADGET FRAME OBLIGATION — `spec djOracle:` OF `FormalRV/Examples/DJ/DJLegacy.spec`
+/-! ## §F The gadget frame obligation — `spec djOracle:` of `FormalRV/Examples/DJ/DJLegacy.spec`
 
 `djOracle` is `for 0 <= i < n: if (a >> i) % 2 = 1: CX(i, n)`.  Its `.spec` block claims the FRAME
 property — the oracle leaves wire `n` in `|−⟩` — and NOT the full phase kickback, because the
@@ -557,7 +557,7 @@ theorem djOracle_preserves_minus (dim off n a : Nat) (hd : off + n < dim)
     simp only [hb, if_false]
     simpa using hsig
 
-/-! ### §Fw THE WELD — the PARSED writer IS `minusProj`
+/-! ### §Fw The weld — the parsed writer is `minusProj`
 
 Without this the frame theorem above is a fact about a HAND-WRITTEN projector sitting BESIDE the
 spec, not a discharge OF the spec.  `the-obligation-must-BE-the-parse` is exactly this distinction. -/

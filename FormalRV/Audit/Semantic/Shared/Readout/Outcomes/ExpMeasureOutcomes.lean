@@ -40,7 +40,7 @@ open FormalRV.QParamSpec.BasisRail (pureOf valN_add valN_toN)
 open FormalRV.QParamSpec.BasisMeasBasis (emNE emCellCom emFold emFold_bands emLoop_basis)
 open Matrix
 
-/-! ## §1  THE TWO GENERIC PIECES. -/
+/-! ## §1  The two generic pieces. -/
 
 /-- the parsed RECORD band, as wires.  ⚠ `Band.wires` adds `Ctx.recBase` for a `c`-space band,
 while the gadget's own `cb` is already an ABSOLUTE slot index, so the two line up exactly when
@@ -57,7 +57,7 @@ theorem em_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (N CB : Nat)
     beq_self_eq_true, if_pos, valN_toN hCB, valN_toN hhi, Nat.add_sub_cancel_left,
     Nat.zero_add]
 
-/-! ## §2  ★★★★★★★★ THE BORN COLUMN, AT AN ARBITRARY BLOCK. -/
+/-! ## §2  ★★★★★★★★ the Born column, at an arbitrary block. -/
 
 /-- ★★★★★★★★ **THE RECORD BAND READS `e` WITH PROBABILITY `1`.**
 

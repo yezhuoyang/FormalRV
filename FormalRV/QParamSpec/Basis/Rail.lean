@@ -45,7 +45,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ## §1 THE RULE
+/-! ## §1 The rule
 
 Everything a basis-writer row needs from the density semantics. -/
 
@@ -93,7 +93,7 @@ theorem c_eval_x_basis (dim n : Nat) (h : n < dim) (f : BasisFn) :
   c_eval_pure_of_basis_action _ _ _ (by
     rw [← Gate.toUCom_X dim n]; exact gate_x_acts_on_basis dim n h f)
 
-/-! ## §3 READING A `define` — the ONE way
+/-! ## §3 Reading a `define` — the one way
 
 **A `define` THAT DOES NOT RESOLVE EVALUATES TO `0`, SILENTLY.**  `SExpr.evalF`'s `.app` arm
 returns `0` both when the name is missing from the `DefEnv` and when the fuel runs out
@@ -151,7 +151,7 @@ phase (`.smul`), or Σ (`.sum`) rows — those land in `specTriple`'s state-EQUA
 noncomputable def pureOf (dim : Nat) (f : BasisFn) : DensityMat dim :=
   f_to_vec dim f * (f_to_vec dim f)ᴴ
 
-/-! ### THE THREE GATE COROLLARIES AT THE `pureOf` SPELLING
+/-! ### The three gate corollaries at the `pureOf` spelling
 
 §1/§2 state `c_eval_x_basis` / `_cx_` / `_ccx_` at the UNFOLDED `f_to_vec dim f * (…)ᴴ`,
 because `pureOf` is defined HERE and they come earlier in the file.  The two are DEFEQ but `rw`
@@ -373,7 +373,7 @@ theorem c_eval_loop_basis_bound_is_satisfiable (dim : Nat) (h2 : 2 ≤ dim) (f :
   c_eval_loop_basis _ _ (List.range 2)
     (fun k hk g => c_eval_x_basis dim k (by have := List.mem_range.mp hk; omega) g) f
 
-/-! ## §6 READING A VALUE OUT OF A BAND WRITE
+/-! ## §6 Reading a value out of a band write
 
 Every row so far used SINGLE-wire bands (`.one`).  Every remaining row uses RANGES — `q[0, 3*n)`,
 `q[base+2, base+2*bits+1 : 2)` — so `basisOf` becomes a `writeBits` over a list and a proof must be
@@ -463,7 +463,7 @@ theorem foldl_setAt_eq :
         simp [setAt]
         exact hall p (by simp) hp
 
-/-! ## §7 THE INTEGER MODEL IS THE BIT MODEL — `flip` IS XOR
+/-! ## §7 The integer model is the bit model — `flip` is xor
 
 `MeasAdder.prog` specifies its gadgets by an INTEGER-level model of what the gates do:
 
@@ -565,7 +565,7 @@ theorem two_pow_le_of_testBit (x k : Nat) (h : Nat.testBit x k = true) : 2 ^ k �
   rw [Nat.testBit_lt_two_pow (by omega : x < 2 ^ k)] at h
   exact Bool.noConfusion h
 
-/-! ## §8 THE NAT-VALUE CALCULUS — an `SExpr` THAT *MEANS* A NATURAL NUMBER
+/-! ## §8 The nat-value calculus — an `SExpr` that *means* a natural number
 
 **`toN` IS LOSSY, SO A `toN`-ONLY LEMMA CANNOT COMPOSE.**  Every corpus `define` computes on ℕ,
 but `SExpr.evalF` computes in ℂ and `toN = ⌊·.re⌋.toNat` collapses everything negative to `0`.  A
@@ -650,7 +650,7 @@ theorem valN_xor (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     SExpr.evalF de fuel c (SExpr.xor a b) = ((Nat.xor x y : Nat) : ℂ) := by
   simp only [SExpr.evalF, ha, hb, toN_cast]
 
-/-! ## §6d THE `requires` COLUMN, IN BOTH DIRECTIONS — **THE ONE CANONICAL COPY**
+/-! ## §6d The `requires` column, in both directions — the one canonical copy
 
 **THESE FOUR CONSTRUCTORS WERE PROVED IN FOUR FILES, TEN COPIES, BYTE FOR BYTE**
 (`Audit/Vanilla/ProgramRow.lean`, `Corpus/Grover/Proof.lean`, `Corpus/Lookup/Proof.lean`, and —
@@ -845,7 +845,7 @@ abbrev xorNBody : SExpr :=
                    (SExpr.app "bit" [.var "y", SExpr.sub (.var "k") (.lit 1)]))
         (SExpr.pow (.lit 2) (SExpr.sub (.var "k") (.lit 1)))))
 
-/-! ### THE VALUE CHAIN, OVER **ANY** `DefEnv` THAT DECLARES THESE TWO `define`s
+/-! ### The value chain, over any `DefEnv` that declares these two `define`s
 
 **THIS WAS `shDefs`-SPECIFIC, AND THAT BLOCKED THE `FormalRV/Arithmetic/` PORT.**  Every `.prog`
 declaring the same `define bit` / `define xorN` — `Shor.prog`, `Grover.prog`, and now
@@ -870,7 +870,7 @@ theorem xorN_unfold_gen (de : DefEnv)
   rw [hlk]
   rfl
 
-/-! ### **`_at` vs `_gen` — WHY THE WEAKER HYPOTHESIS EXISTS** (2026-08-25)
+/-! ### `_at` vs `_gen` — why the weaker hypothesis exists (2026-08-25)
 
 **A `∀ f` ARGUMENT HYPOTHESIS CANNOT BE MET BY A *NESTED* `define`, EVER.**  `xorN_value_gen`
 demanded `∀ f, SExpr.evalF de f c Ye = y` — true of a VARIABLE (a lookup ignores fuel) and of a
@@ -1023,7 +1023,7 @@ theorem testBit_xorNN (x y : Nat) :
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
 
-/-! ### §8a‴ A WORD BUILT FROM AN ARBITRARY BIT FAMILY
+/-! ### §8a‴ A word built from an arbitrary bit family
 
 **`xorNN` ABOVE IS THIS, AT ONE FAMILY.**  So is `andNN` below, and so is `CainXu2026.prog`'s
 `cWordPG(n, p, g) = Σ j < n+1 . cFromPG(j, p, g) * 2^j`.  Each was about to grow its own
@@ -1430,7 +1430,7 @@ theorem foldl_range_add_eq_sum (g : Nat → Nat) : ∀ m : Nat,
       rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]
       rfl
 
-/-! ### §8b′ DRAPER'S BINARY-WEIGHT IDENTITY, INSIDE `SExpr.evalF`
+/-! ### §8b′ Draper's binary-weight identity, inside `SExpr.evalF`
 
 **`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`** — `log-adder.tex:137-138`, eq. `wn-eqn`.  A per-paper agent
 proving Cain–Xu's QCLA columns named this as one of exactly two blockers: our circuits produce the
@@ -1573,7 +1573,7 @@ theorem valN_sum_shr_succ_is_satisfiable (de : DefEnv) (fuel : Nat) :
         (by norm_num)]
   norm_num [binWeight]
 
-/-! ### §8b″ **`w(n)` AS THE `.prog` ACTUALLY WRITES IT — AND THE THREE CARRY-TREE SUMS**
+/-! ### §8b″ `w(n)` as the `.prog` actually writes it — and the three carry-tree sums
 
 §8b′ names the closed form `binWeight` on the LEAN side and says, correctly, that `w` is not a
 grammar leaf.  What it did not supply is the bridge to the way a `.prog` is FORCED to write the
@@ -1879,7 +1879,7 @@ theorem valN_sum_sum_bit_idx (de : DefEnv)
           nI (rowf m) tb (hbdI m hm) (fun j => harr j) (fun k hk => hie m hm k hk)),
       foldl_range_add_eq_sum]
 
-/-! #### §8c′ THE SANITY CHECKS AND THE NEGATIVE CONTROLS
+/-! #### §8c′ The sanity checks and the negative controls
 
 Two controls in this campaign were "refused" for a SYNTAX error, never reached the clause under
 test, and printed green anyway.  Each control below therefore asserts **which** clause fired. -/
@@ -1947,7 +1947,7 @@ theorem valN_sum_bit_idx_is_satisfiable (de : DefEnv)
         (fun k _ => by rw [valN_lit de F _ 0]; exact toN_cast 0)]
   rw [show arrRowPop nqProbe 0 3 = 3 from by decide]
 
-/-! ## §9 THE CONTIGUOUS BAND, READ BY INDEX
+/-! ## §9 The contiguous band, read by index
 
 §6 gives the AGREEMENT machinery for an arbitrary list of writes, which is what a STRIDED band
 needs.  The overwhelmingly common shape in the corpus is simpler and was still missing: a
@@ -2415,7 +2415,7 @@ theorem c_eval_forRange_basis_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : 
     (fun _ _ h => c_eval_x_basis dim 0 h0 h) f C hC
 
 
-/-! ### §10b THE **DESCENDING** LOOP, LOWERED — the `Com`-level twin of §10
+/-! ### §10b The descending loop, lowered — the `Com`-level twin of §10
 
 **§12b SHIPPED `toBaseCom_downFrom_gate` AND NOTHING AT THE PLAIN `Com` LEVEL.**  That one
 concludes at `gateCom dim (downGate …)`, i.e. it is only usable by a row that is TRANSPLANTING from
@@ -2564,7 +2564,7 @@ theorem toVec_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
   simp
 
 
-/-! ## §12 THE `Gate` LAYER, ON THE CORPUS RAIL — **REUSE, DO NOT RE-PROVE**
+/-! ## §12 The `Gate` layer, on the corpus rail — reuse, do not re-prove
 
 **`FormalRV/Arithmetic/` ALREADY CONTAINS THE SEMANTIC CORRECTNESS OF VANILLA SHOR'S
 ARITHMETIC** — the previous design's `Gate` IR, with `Cuccaro/`, `RippleCarryAdder/`,
@@ -2667,7 +2667,7 @@ theorem c_eval_gateCom {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g → �
       rw [ih1 h1 f, ih2 h2 (Gate.applyNat g1 f)]
       rfl
 
-/-! ### §12b THE HEAD-FIRST LOOP, AS A `Gate` TREE — the SHAPE half of the reuse
+/-! ### §12b The head-first loop, as a `Gate` tree — the shape half of the reuse
 
 §12 removed the SEMANTICS from a reused row; this removes the SHAPE for the head-first loop,
 which is the one `FormalRV/Arithmetic/`'s chains are written in.  The two recursions already line
@@ -2826,7 +2826,7 @@ theorem ascGate_only_trip_is_satisfiable :
 theorem toBaseCom_unrollAsc_gate_is_satisfiable (dim : Nat) :
     ascGate (fun _ => Gate.X 0) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 0) := rfl
 
-/-! ### §12b‴ **THE ASCENDING-FAMILY META-RULE** — *"a legacy `| 0 => I | k+1 => seq (aux k)
+/-! ### §12b‴ The ascending-family meta-rule — *"a legacy `| 0 => I | k+1 => seq (aux k)
 (cell k)` recursion IS `ascGate cell`"*, proved ONCE
 
 **THIS EXISTED TEN TIMES BY HAND BEFORE IT EXISTED ONCE HERE.**  `prepareConstRead_eq_ascGate`,
@@ -2848,7 +2848,7 @@ about the fold — so it belongs in a hypothesis, where it is stated once and re
 `ascGate`'s.  So the typical instance is a one-liner, and a family whose cell is spelled differently
 (`cond`/`bif` against `if … = true`, `read_idx k` against `3*k`) pays for the difference exactly
 once, at `hs`, instead of inside an induction. -/
-/-! ### §12b⁗ **THE TWO NESTINGS COMPUTE THE SAME FUNCTION** — `ascGate` ⇄ `headGate`
+/-! ### §12b⁗ The two nestings compute the same function — `ascGate` ⇄ `headGate`
 
 **§12b SHIPPED BOTH NESTINGS AND NO BRIDGE BETWEEN THEM, AND THAT IS A REAL OBSTRUCTION, NOT
 AN AESTHETIC ONE.**  `Gate.seq` is a CONSTRUCTOR, so `((I;g₀);g₁);g₂` and `g₀;(g₁;(g₂;I))` are
@@ -3088,7 +3088,7 @@ theorem ascGate_wellTyped {dim : Nat} (gt : Nat → Gate) (h0 : 0 < dim) :
   | zero => intro _; exact h0
   | succ m ih => intro h; exact ⟨ih (fun k hk => h k (by omega)), h m (by omega)⟩
 
-/-! ### §12b‴ **PEELING THE LAST CELL OFF A `downGate`**
+/-! ### §12b‴ Peeling the last cell off a `downGate`
 
 WHY THIS IS NEEDED.  `downGate` accumulates into a SEED (`downGate gt (seq seed (gt n)) n`),
 but the legacy descending chains recurse on the SUFFIX INDEX instead —
@@ -3308,8 +3308,8 @@ theorem applyNat_update_out (lo hi : Nat) (g : Gate) (hg : gWithin lo hi g)
           applyNat_frame_out lo hi g hg f q (by omega)]
       exact update_neq _ _ _ _ hqw
 
-/-! ### §12g THE **VALUE-BAND STABILISATION** DRIVER — `ensures {{ |u⟩_band }}` at a
-MEASURING block
+/-! ### §12g The value-band stabilisation driver — `ensures {{ |u⟩_band }}` at a
+measuring block
 
 **NEITHER EXISTING WRITER-ARM DRIVER REACHES THIS SHAPE.**
   * §4 `specTriple_of_basis_relabel` and §12c `specTriple_of_gate_transplant` route through
@@ -3348,7 +3348,7 @@ theorem specTriple_of_ketE_stabilises
   exact satisfiesWriter_ketE_of_support de fuel c' dim band ve C _
     (outer_conjTranspose _) hc'
 
-/-! ## §13 THE COMPOSITION RULE — `a ⨾ b` on the BASIS rail
+/-! ## §13 The composition rule — `a ⨾ b` on the basis rail
 
 The composable unit is NOT `specTriple` — a triple is about ONE block's `assumes`/`ensures` and a
 composite's mid-state is named by neither.  The composable unit is the BASIS ACTION
@@ -3425,7 +3425,7 @@ theorem foldl_setAtC_mem (bit : Bool) :
             hwa]
         simp [setAt]
 
-/-! ### §11b **A `ketConst` BAND OVER WIRES THAT ALREADY HOLD THAT BIT IS A NO-OP**
+/-! ### §11b A `ketConst` band over wires that already hold that bit is a no-op
 
 WHY THIS IS A RAIL LEMMA AND NOT A ROW STEP.  A spec that borrows a clean ancilla writes it
 twice — `⊗ |0⟩_q[flag]` in BOTH `assumes` and `ensures` — while the prior design's encoding function
@@ -3555,7 +3555,7 @@ theorem update_update (f : BasisFn) (w : Nat) (a b : Bool) :
   · subst hx; rw [update_eq, update_eq]
   · rw [update_neq _ _ _ _ hx, update_neq _ _ _ _ hx, update_neq _ _ _ _ hx]
 
-/-! ### §S THE SWAP CELL AND THE SWAP FOLD, over ARBITRARY WIRE MAPS
+/-! ### §S The swap cell and the swap fold, over arbitrary wire maps
 
 Three corpus rows are the same loop of three-CNOT swaps over DIFFERENT wire maps — `revRegSwap`
 pairs `oA+r` with `oB+(n-1-r)`, `swapAccMult` pairs a STRIDED band with a CONTIGUOUS one.  So the
@@ -3898,7 +3898,7 @@ theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   rw [toVec_tensor_minus de fuel c dim w hw e]
   exact FormalRV.QParamSpec.Basis.cnot_minusAt dim b _ hb ht hbt _
 
-/-! ### §14c THE CNOT **CASCADE** INTO A `|−⟩` WIRE IS A SINGLE SIGN
+/-! ### §14c The CNOT cascade into a `|−⟩` wire is a single sign
 
 §14b handles ONE `CX`.  The corpus's phase rows are loops: `djOracle` is a `for` emitting one
 `CX(k, n)` per set bit of the secret, and it lowers to a `foldl` of `useq` over `cskip`.  This
@@ -4113,7 +4113,7 @@ theorem specTriple_of_hband
           simp [Ctx.withVar, Ctx.lookupVar]) hS]
   exact FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit
 
-/-! ### §14d′ THE H-BAND ROW AT A **STRIDED** BAND
+/-! ### §14d′ The H-band row at a strided band
 
 **`specTriple_of_hband` IS THE CONTIGUOUS CASE AND `Gidney2025.prog` HAS NONE OF THOSE.**
 That lane lays every register out at stride three (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`),
@@ -4242,7 +4242,7 @@ theorem toBaseCom_unrollAsc_HW {dim : Nat} (venv : List (String × Nat))
   intro n
   rw [toBaseCom_unrollAsc [] dim venv 0 cell _ hcell n, hBandComW_eq_foldl]
 
-/-! ### §14e `H` IS AN INVOLUTION
+/-! ### §14e `H` is an involution
 
 `primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times; the parity collapse of that loop,
 `c_eval_hRepeat`, is in `Basis/AscProductBasis.lean` beside the ascending product it folds. -/
@@ -4260,7 +4260,7 @@ theorem cnotCascade_minusAt_is_satisfiable :
   simp [maskParity]
 
 
-/-! ## §15 THE BAND BORN READ-OFF LIVES IN `QParamMeaning`, NOT HERE — MY DUPLICATE, DELETED
+/-! ## §15 The band Born read-off lives in `QParamMeaning`, not here — my duplicate, deleted
 
 I added a `bandOutcomeProb` here on 2026-08-23 after measuring that nothing checked a block's
 `outcomes` line and that `CircBornRail.outcomeProb` was per-wire only.  **Both halves of that

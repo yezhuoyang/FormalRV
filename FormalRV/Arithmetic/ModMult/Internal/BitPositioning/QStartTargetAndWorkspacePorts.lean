@@ -129,7 +129,7 @@ theorem modmult_step_target_decode_qstart
       h_workspace h_ctrl_lt_dim h_flag_lt_dim
   exact h_tgt
 
-/-! ## Tick 74 — Deliverable D: One-step workspace preservation. -/
+/-! ## Deliverable D: One-step workspace preservation. -/
 
 /-- **Read register invariant through install.** -/
 theorem cuccaro_read_val_through_install_mult

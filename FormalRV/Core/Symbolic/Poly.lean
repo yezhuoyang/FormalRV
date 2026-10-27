@@ -950,7 +950,7 @@ theorem Poly.ifLt_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (x y a
             rw [if_pos (by omega)]
         · rw [Poly.atom_eval]; simp only [NExpr.eval, Poly.toExpr_eval]
 
-/-! ## §14 THE NORMALISER AND ITS SOUNDNESS
+/-! ## §14 The normaliser and its soundness
 
 One structural pass over the expression (`normStep`), parameterised by the re-normaliser the
 monus rule needs; the re-normaliser is the pass itself at one unit less FUEL (`normF`).  Both

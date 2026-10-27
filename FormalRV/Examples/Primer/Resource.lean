@@ -42,7 +42,7 @@ open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ popcN_eq_list_sum su
 
 set_option maxHeartbeats 1600000
 
-/-! ## §0 THE FILE, AS A PARSE -/
+/-! ## §0 The file, as a parse -/
 
 prog_env pG from "FormalRV/Examples/Primer/primer.prog"
 qparmspec_defs pGD from "FormalRV/Examples/Primer/primer.prog"
@@ -56,7 +56,7 @@ theorem pG_names :
       = ["probe", "kickbackCX", "qubitSwap", "nparH", "hLayerCollapsed", "rzLadder", "rungCell",
          "MAJ", "deferMz", "mz", "gadgetPaper", "djOracle"] := rfl
 
-/-! ## §0a THE `popCountBelow` BRIDGE — the `.prog`'s own `define`, EVALUATED
+/-! ## §0a The `popCountBelow` bridge — the `.prog`'s own `define`, evaluated
 
 `primer.prog` declares `define popCountBelow(n, a) = Σ i < n . bit(a, i)` and
 `define bit(e, k) = (e >> k) % 2`, so `djOracle`'s `clifford` line parses to
@@ -500,7 +500,7 @@ theorem mz_refutes_the_deferMz_cost (F : Nat) (c : Ctx) :
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_unrollAsc_sum)
 open FormalRV.QParamSpec.BasisRail (valN_add valN_mul valN_lit valN_var valN_iteCmp_eq)
 
-/-! ## §7 THE FOUR LOOP ROWS — `nparH`, `hLayerCollapsed`, `rzLadder`, `djOracle`
+/-! ## §7 The four loop rows — `nparH`, `hLayerCollapsed`, `rzLadder`, `djOracle`
 
 All four are one `for` over one leaf, so all four are `cost_unrollAsc_const` or
 `cost_unrollAsc_sum` and NOT four inductions.  What differs is only the leaf:
@@ -634,7 +634,7 @@ theorem hLayer_refutes_one_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK hLayerR pGD F c { cliff := 1 } :=
   hLayer_refutes_a_wrong_clifford F c 4 hn { cliff := 1 } (by decide)
 
-/-! ### §7c `rzLadder` — and `3 ≤ j` IS LOAD-BEARING
+/-! ### §7c `rzLadder` — and `3 ≤ j` is load-bearing
 
 `rzCost` prices an `Rz` BY ITS INDEX: `j = 0` is `Z` and `j = 1` is `S` (Clifford), `j = 2` is
 `T`, and only `j ≥ 3` is a `rot`.  The row declares `clifford: 0, t: 0, rot: n`, which is true ONLY
@@ -817,7 +817,7 @@ theorem djOracle_refutes_the_width_at_a_sparse_a (F : Nat) (c : Ctx)
   djOracle_refutes_a_wrong_clifford F c 5 21 hn ha { cliff := 5 } (by decide)
 
 
-/-! ## §8 `gadgetPaper` — a MEASUREMENT-CONDITIONED body, priced
+/-! ## §8 `gadgetPaper` — a measurement-conditioned body, priced
 
 `Circ.cif` costs its BODY at `n = 0` (`GateLang.lean`'s `costN?`), i.e. the WORST-CASE branch,
 which is what a `resource` line means.  The `2*n + 2` is `n` CXs + one `H` + `n` `Rz(·, 0)` — and
@@ -930,7 +930,7 @@ theorem gadgetPaper_refutes_the_missing_X (F : Nat) (c : Ctx)
   gadgetPaper_refutes_a_wrong_clifford F c 3 hn { cliff := 7 } (by decide)
 
 
-/-! ## §9 `rungCell` — **CLOSED 2026-08-25.**  THE `.prog` LINE WAS THE SUSPECT AFTER ALL
+/-! ## §9 `rungCell` — closed 2026-08-25.  the `.prog` line was the suspect after all
 
 `rungCell` is `ctrl (base+1+k): Rz(base, k+1)`.  `Circ.cost?` reaches ONE arm and only one: `.ctrl`
 costs its body at one more control, and `costN? 1` on an `.Rz` is `crzCost` of the `Rz`'s OWN index
@@ -1012,7 +1012,7 @@ theorem rungCell_cost_at_zero (F B : Nat) (env : VarEnv) :
         (Circ.call "rungCell" [GExpr.lit B, GExpr.lit 0] MapExpr.idM))
       = some { t := 2, toff := 0, cliff := 2, rot := 0, meas := 0 } := rfl
 
-/-! ### §9a THE ROW IS MET — BOTH ARMS OF ITS OWN `iteCmp`, SEPARATELY
+/-! ### §9a The row is met — both arms of its own `iteCmp`, separately
 
 ONE ARM IS NOT THE ROW.  The block's `t` and `rot` are both `if k = 0 …`, and they take
 OPPOSITE arms, so a proof at `k ≥ 1` alone leaves the `k = 0` point — the one the old section never
@@ -1122,7 +1122,7 @@ theorem rungCell_refutes_the_old_three_t_row (F : Nat) (c : Ctx)
     ¬ specCostOK rungCellR pGD F c { t := 3, toff := 0, cliff := 2, rot := 0, meas := 0 } :=
   rungCell_refutes_a_wrong_t_at_zero F c hk _ (by decide)
 
-/-! ### §9b WHY THE OLD LINE WAS WRONG **UNDER ITS OWN DEFENCE** -/
+/-! ### §9b Why the old line was wrong under its own defence -/
 
 /-- **THE RETRACTION, AS ARITHMETIC.**  The three ABC `app1`s carry the HALVED angle, index
     `(k+1)+1 = k+2`; at `k = 0` that is index `2`, which `rzCost` classifies as `T`.  So even the
@@ -1134,7 +1134,7 @@ theorem the_old_line_double_counted_at_k_zero :
       ∧ 3 * (rzCost 5).rot = 3 ∧ 3 * (rzCost 5).t = 0
       ∧ 3 + 3 ≠ 3 := by decide
 
-/-! ### §9c THE `crzCost` / `rzCtrlCost` DISAGREEMENT — STILL REAL, STILL NOT REPAIRED
+/-! ### §9c The `crzCost` / `rzCtrlCost` disagreement — still real, still not repaired
 
 Closing the row did NOT close this.  Two functions in `GateLang.lean` price the SAME lowering arm:
 

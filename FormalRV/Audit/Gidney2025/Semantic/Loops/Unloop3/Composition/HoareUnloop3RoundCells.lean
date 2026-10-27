@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundLowering
 
-/-! # `gUnloop3Round`: THE CELLS
+/-! # `gUnloop3Round`: the cells
 
 `HalfA ⨾ ventCorrectAt ⨾ accYSwapG ⨾ HalfB`.  The two halves are their parsed ROWS
 (`HoareUnloop3HalfCells.half_cells_of_req`, the trip facts read from this row's own two
@@ -46,7 +46,7 @@ open Matrix
 
 qparmspec_def gU3RReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3Round"
 
-/-! ## §1 THE BASIS-MEASUREMENT FRAME
+/-! ## §1 The basis-measurement frame
 
 A computational-basis projector on any wire commutes with the projector onto any list of cells,
 so a `Com.meas` whose branches preserve a cell support preserves it too — whatever wire it
@@ -105,7 +105,7 @@ theorem satCells_meas_frame {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (c₁
   exact satCells_add (h₁ _ (satCells_proj_conj L n true ρ hρ))
     (h₂ _ (satCells_proj_conj L n false ρ hρ))
 
-/-! ## §2 THE VENT IS A FRAME FOR EVERY CELL LIST OFF ITS TARGETS -/
+/-! ## §2 The vent is a frame for every cell list off its targets -/
 
 theorem vent_frame (dim mB st tB tS N : Nat) (L : List (Nat × Bool))
     (havoid : ∀ p ∈ L, ∀ k, k < N → p.1 ≠ tB + tS * k) :
@@ -124,7 +124,7 @@ theorem vent_frame (dim mB st tB tS N : Nat) (L : List (Nat × Bool))
   intro p hp
   exact .embedU _ (havoid p hp k hk)
 
-/-! ## §3 THE ROW'S GEOMETRY AND THE TWO HALVES' TRIP FACTS -/
+/-! ## §3 The row's geometry and the two HALVES' trip facts -/
 
 /-- HalfB's record base above a round's base `cbE` -/
 def cbB (cbE : SExpr) : SExpr := cbE.add ((SExpr.var "W3b").mul widthE)
@@ -236,7 +236,7 @@ theorem geometry_of_pieces (F : Nat) (c : Ctx) (w : String → Nat)
       (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
         (HoareUnloop3StepCells.width_value F c w hw))) (vv "recBase") h9
 
-/-! ## §3c THE ROUND'S OWN GEOMETRY, AT THE ROUND'S VALUES -/
+/-! ## §3c The round's own geometry, at the round's values -/
 
 /-- the step's geometry at trip `(HalfA, 0)`, spelled at the round's own values -/
 structure RoundLayout (v : String → Nat) : Prop where
@@ -268,7 +268,7 @@ theorem round_layout (v : String → Nat) (h : Geometry v) : RoundLayout v := by
   have hg := geo _ hr.layout
   exact ⟨e1, e2, hg.1, hg.2.1, hg.2.2.1, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13⟩
 
-/-! ## §4 THE FRAMES OF THE FOUR STATEMENTS -/
+/-! ## §4 The frames of the four statements -/
 
 /-- the cells the round names, minus its record band -/
 def core (v : String → Nat) (addr : Nat) : List (Nat × Bool) :=
@@ -378,7 +378,7 @@ theorem vent_avoids (v : String → Nat) (h : Geometry v) (q : Nat) (hq : v "cb"
   omega
 
 
-/-! ## §5 THE ROUND ON THE CELLS RAIL -/
+/-! ## §5 The round on the cells rail -/
 
 theorem halfB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     ∀ s, (c.withVar "cb" ((v "cb" + v "W3b" * bandWidth v : Nat) : ℂ)).lookupVar s =
@@ -390,7 +390,7 @@ theorem halfB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
     simpa [Ctx.withVar, Ctx.lookupVar, hs, Ne.symm hs] using hv s
 
 
-/-! ## §6 THE PARSED ROW -/
+/-! ## §6 The parsed row -/
 
 def recBand : Band :=
   .range .q (.var "cb") ((SExpr.var "cb").add (((SExpr.lit 2).mul (.var "W3b")).mul widthE))

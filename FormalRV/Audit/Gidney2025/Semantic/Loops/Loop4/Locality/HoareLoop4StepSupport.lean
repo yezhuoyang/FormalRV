@@ -45,7 +45,7 @@ open Matrix
 open scoped ComplexOrder
 open HoareDlogTables (Tables)
 
-/-! ## §1 THE ROW'S GEOMETRY, FROM ITS OWN `requires` -/
+/-! ## §1 The row's geometry, from its own `requires` -/
 
 /-- the opening lookup's record count -/
 def lk (v : String → Nat) : Nat := 2 ^ v "w4" - v "w4" - 1
@@ -117,7 +117,7 @@ theorem geo (v : String → Nat) (h : Layout v) :
   ⟨h.pow, h.halves, h.half_pos, h.rest_pos, h.half_pow, h.rest_pow, h.prod, h.sum, h.band_dim,
     h.size⟩
 
-/-! ## §2 THE CELL PIECES -/
+/-! ## §2 The cell pieces -/
 
 /-- the address word -/
 def addrC (v : String → Nat) (a : Nat) : List (Nat × Bool) := wordCells (v "addrBase") 1 (v "w4") a
@@ -378,7 +378,7 @@ theorem resW_fit (r : Nat) : ∀ p ∈ resW v r, p.1 < v "dim" := by
 
 end fits
 
-/-! ## §3 THE CALLEE ROWS, AS CELLS TRIPLES -/
+/-! ## §3 The callee rows, as cells triples -/
 
 /-! ### the second lookup row -/
 
@@ -605,12 +605,6 @@ theorem mx_cells (v : String → Nat) (h : Layout v) (c : Ctx) (cb' : Nat)
     (mx_geometry v h cb' hcb hfit)
 
 
-/-! ### the power products, the phase flips, the releases -/
-
-
-/-! ### the copies -/
-
-
 /-! ## §4 SPLITS -/
 
 theorem pp_split (v : String → Nat) (h : Layout v) (p : Nat × Bool) :
@@ -695,7 +689,7 @@ theorem kept_mem (v : String → Nat) (h : Layout v) (r a : Nat) (p : Nat × Boo
   simp only [addrC, resW]
   tauto
 
-/-! ## §5 THE VALUE: THE ROW'S TABLE LAW AND THE ENSURED WORD -/
+/-! ## §5 The value: the row's table law and the ensured word -/
 
 /-- the fuel at which the row's `lookupVal`/`lookup4Val` reads are meaningful -/
 def fuel (F : Nat) (v : String → Nat) : Nat :=
@@ -838,10 +832,7 @@ theorem prefix_value (F : Nat) (c : Ctx) (v : String → Nat)
     .var "j", HoareLoop4Window.windowExpr]))
   rw [hi, toN_natCast]
 
-/-! ## §6 THE CONDITIONAL COMPARISON BLOCK -/
-
-
-/-! ## §7 THE SUFFIX, STATEMENT BY STATEMENT -/
+/-! ## §7 The suffix, statement by statement -/
 
 section suffix
 variable (v : String → Nat) (h : Layout v)

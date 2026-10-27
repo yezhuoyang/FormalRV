@@ -63,7 +63,7 @@ theorem pauli_columns :
   ∧ pauliSpec.assumes = pauliReq.assumes ∧ pauliSpec.ensures = pauliReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §4 RUNG 1 — `Pauli`, THE LEAF
+/-! ## §4 Rung 1 — `Pauli`, the leaf
 
 The compiled program is NOT the source program.  `X(0)` came back as `skip ; X(0 + 0)`, so the
 lowering below lands on `Com.useq Com.cskip (embedU (X 0))` and the transport is at the channel. -/
@@ -88,7 +88,7 @@ theorem pauli_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : 
   exact pauli_pre_gives_dim_pos de fuel dim _
     (pre_congr_fields pauli_columns.1.symm pauli_columns.2.1.symm hpre)
 
-/-! ## §9 NON-VACUITY — **AN UNSATISFIABLE `requires` MAKES §4–§8 TRUE AND EMPTY**
+/-! ## §9 Non-vacuity — an unsatisfiable `requires` makes §4–§8 true and empty
 
 Every theorem above reads *"at every point the `requires` admits…"*.  If no point were admitted,
 all five would be vacuously true and would look exactly as green as they do.  This tree has shipped
@@ -105,7 +105,7 @@ theorem pauli_is_satisfiable (de : DefEnv) (fuel : Nat) :
   ⟨1, [("n", 1)],
     pre_congr_fields pauli_columns.1 pauli_columns.2.1 (pauli_pre_is_satisfiable de fuel)⟩
 
-/-! ## §11 THE ARTIFACT IS THE COMPILATION — **AND THE GATE IS SHOWN FAILING**
+/-! ## §11 The artifact is the compilation — and the gate is shown failing
 
 §4–§8 are about the `.qppm` files.  They say nothing about whether those files are what the
 compiler produces from the `.prog` files — and a wrong artifact that happened to satisfy its own
@@ -130,7 +130,7 @@ qppm_file_def badAxisQppm  from "FormalRV/Examples/Pauli/PauliBadAxis.qppm"
 
 qppm_file_def badWireQppm  from "FormalRV/Examples/Pauli/PauliBadWire.qppm"
 
-/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows (P8 v3, 2026-10-03)
 
 Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the

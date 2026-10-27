@@ -98,7 +98,7 @@ def syscallScan : QECProg → SysState → Option SysState
 def syscallOK (p : QECProg) : Bool :=
   syscallScan p ⟨false, false⟩ = some ⟨false, false⟩
 
-/-! ## §2. THE KERNEL'S GUARDS IMPLY THE DISCIPLINE'S.
+/-! ## §2. The kernel's guards imply the discipline's.
 
 Per statement: if the reference monitor admitted the operation, the static scan admits it too and
 predicts the resulting flags.  The kernel is strictly stronger — it also checks geometry — so this
@@ -190,7 +190,7 @@ theorem stmtScan_of_step (M : Device) (env : String → Nat) (st : QECStmt) (s t
   | ppmRot neg ax e m a b r =>
       simp only [evalStmt, step] at h; cases h; rfl
 
-/-! ## §3. THE STATIC SCAN PREDICTS THE RUNTIME FLAGS.
+/-! ## §3. The static scan predicts the runtime flags.
 
 Structural induction on the AST.  The loop case is where the balance condition earns its keep: the
 body returns the state it was given, so ANY number of trips returns it too. -/
@@ -260,7 +260,7 @@ theorem exec_follows_scan (M : Device) : ∀ (p : QECProg) (env : String → Nat
             exact exec_follows_scan M body e σ σ x y hscb hx hxy
           · rw [if_neg hbal] at hsc; simp at hsc
 
-/-! ## §4. NO LEAKED GRANT, NO DANGLING SEAM. -/
+/-! ## §4. No leaked grant, no dangling seam. -/
 
 /-- **A DISCIPLINED PROGRAM RETURNS EVERY CORRIDOR IT TAKES.**  From an empty-flag start, a
 program that passes `syscallOK` ends with no grant held and no merge open. -/
@@ -347,7 +347,7 @@ theorem rejects_extract_without_seam :
     syscallOK (.seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
                 (.seq (.stmt (.extract (.lit 3))) (.stmt .release))) = false := by decide
 
-/-! ## §6. THE CHECK IS `O(syntax)` AND TRIP-COUNT BLIND.
+/-! ## §6. The check is `O(syntax)` and trip-count blind.
 
 The same program text is accepted whatever the bounds — the check never looks at them. -/
 
@@ -370,7 +370,7 @@ theorem nested_leak_still_caught :
     syscallOK (.forRange "i" (.lit 0) (.var "n")
                 (.forRange "j" (.lit 0) (.var "i") leakyBody)) = false := by decide
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean stmtScan_of_step
 #verify_clean iterate_preserves_flags
