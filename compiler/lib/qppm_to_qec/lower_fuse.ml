@@ -538,11 +538,25 @@ let enabled_fan () = !(Optional_passes.fuse_fanout.cell)
     mapped by selection, so the family is one.  [None] when a condition fails; the loop is then
     lowered as with the pass off. *)
 (* The 0/1 bracket "some trip of [lo, hi) is selected" for a test-bit mask `X / 2^v % 2`, X free of
-   the binder v: `1 - (1 - X / 2^lo % 2^(hi - lo))`.  [None] for any other mask. *)
+   the binder v: `1 - (1 - X / 2^lo % 2^(hi - lo))`.  For the reversed bit `X / 2^(hi - 1 - v) % 2`
+   (a table row read from its high bit, as GE2021's QROM writes `W - (j + 1)`): trip v reads bit
+   hi - 1 - v, exact under monus since v < hi, so the trips read exactly the bits [0, hi - lo) and
+   the bracket is `1 - (1 - X % 2^(hi - lo))`.  [None] for any other mask. *)
+let fan_reversed (v : string) (hi : idx) (e : idx) : bool =
+  let is_v = function Var v' -> v' = v | _ -> false in
+  let is_hi h = fold h = fold hi in
+  match e with
+  | Sub (Sub (h, Lit 1), w) | Sub (Sub (h, w), Lit 1)
+  | Sub (h, Add (w, Lit 1)) | Sub (h, Add (Lit 1, w)) -> is_v w && is_hi h
+  | Sub (Lit k, w) -> is_v w && fold hi = Lit (k + 1)
+  | _ -> false
+
 let fan_guard (v : string) (lo : idx) (hi : idx) (mask : idx) : idx option =
   match mask with
   | Mod (Div (x, Pow (Lit 2, Var v')), Lit 2) when v' = v && not (mentions v x) ->
       Some (Sub (Lit 1, Sub (Lit 1, Mod (Div (x, Pow (Lit 2, lo)), Pow (Lit 2, Sub (hi, lo))))))
+  | Mod (Div (x, Pow (Lit 2, e)), Lit 2) when fan_reversed v hi e && not (mentions v x) ->
+      Some (Sub (Lit 1, Sub (Lit 1, Mod (x, Pow (Lit 2, Sub (hi, lo))))))
   | _ -> None
 
 let match_fan ~(family_ok : string -> bool) (v : string) (lo : idx) (hi : idx) (b : prog)
@@ -682,7 +696,8 @@ let rec apply ?(family_ok = fun (_ : string) -> true)
           | Some (Fan f as fan) -> (
               (* Guarded fan-out (owner decision 2026-10-07): the block runs only when the mask
                  selects a trip.  For the mask `X / 2^v % 2` (X free of v) that is the window
-                 `X / 2^lo % 2^(hi - lo) <> 0`, as a 0/1 bracket; the A-If rule lowers it to the
+                 `X / 2^lo % 2^(hi - lo) <> 0`, and for the reversed mask `X / 2^(hi - 1 - v) % 2`
+                 the window `X % 2^(hi - lo) <> 0` ([fan_guard]), as a 0/1 bracket; the A-If rule lowers it to the
                  parameter branch.  Any other mask: the loop is not fused (the Lean rule
                  `simK_fan` needs a selected trip, and an unguarded empty selection would run the
                  block on no target). *)
