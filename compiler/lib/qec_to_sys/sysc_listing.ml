@@ -2172,14 +2172,32 @@ type demand_report =
   ; exact : int                         (* entries where the listing equals the demand *)
   ; more : (string * string * string * string) list   (* unit, entry, listing, demand *)
   ; unproved : (string * string * string * string) list
-  ; unchecked : string list }           (* compiler-introduced units with no .qec demand *)
+  ; unchecked : string list             (* compiler-introduced units with no .qec demand *)
+  ; at_point : int }                    (* entries of `exact` and `more` proved at the
+                                           parameter point only (`point-checks`) *)
+
+(* `point-checks` (user decision 2026-10-27, Pinnacle): an L2 entry the symbolic proof leaves open
+   within [l2_split_fuel] case splits is decided at the parameter point.  [l2_point_envs] gives each
+   unit's environments there (Sysc_box.envs_of: one per instance the program calls, or their hull;
+   Sysc sets it with C5's); the entry holds when, under every one of them, the lower end of the
+   listing's interval is at least the upper end of the demand's (Sysc_box.eval: exact where every
+   name has one value).  It then holds at the point, not at every parameter value. *)
+let l2_point_envs : (string -> Sysc_box.env list) option ref = ref None
+let l2_split_fuel = 64
+
+(* listing >= demand under every environment, with the hulls of both sides over them *)
+let holds_at_point (envs : Sysc_box.env list) (listing : idx) (demand : idx) : bool * Sysc_box.itv * Sysc_box.itv =
+  let ivs = List.map (fun env -> (Sysc_box.eval env listing, Sysc_box.eval env demand)) envs in
+  let ok = envs <> [] && List.for_all (fun ((lh, _), (_, hw)) -> match hw with Some x -> lh >= x | None -> false) ivs in
+  let hull l = match l with [] -> Sysc_box.top | x :: r -> List.fold_left Sysc_box.hull x r in
+  (ok, hull (List.map fst ivs), hull (List.map snd ivs))
 
 let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * idx)
     (q : Qec_ast.qec_file) (f : S.sys_file) : demand_report =
   let synth = List.exists (fun (g : Qec_ast.gadget) -> Sysc_expand.has_prefix "synthItem" g.Qec_ast.gname) q.Qec_ast.gadgets in
   let count formals = List.find_map (function
     | Qec_ast.FFam (_, c, v) when v = data_family -> Some c | _ -> None) formals in
-  let exact = ref 0 and more = ref [] and unproved = ref [] and cadence = ref 0 in
+  let exact = ref 0 and more = ref [] and unproved = ref [] and cadence = ref 0 and at_point = ref 0 in
   (* a multi-code file (Qec_families.is_multi): each unit's typed data families, from its own
      formals, with the codes the file declares *)
   let families formals =
@@ -2286,10 +2304,30 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
           Printf.eprintf "[split] L2 %s %s: the demand split %s: %s (listing %s)\n%!" name k
             (if w' = w then "(none)" else pp w') (if ok then "proved" else "not proved") (pp h);
         ok in
-      if Sysc_prove.equal ?ctx h w then incr exact
-      else if Sysc_prove.geq ?ctx h w then more := (name, k, pp h, pp w) :: !more
-      else if split_demand () then more := (name, k ^ " (the demand split as the loop was)", pp h, pp w) :: !more
-      else begin
+      let envs = Option.map (fun f -> f name) !l2_point_envs in
+      let symbolic () =
+        if Sysc_prove.equal ?ctx h w then `Equal
+        else if Sysc_prove.geq ?ctx h w then `More k
+        else if split_demand () then `More (k ^ " (the demand split as the loop was)")
+        else `Open in
+      let verdict = match envs with
+        | None -> symbolic ()
+        | Some _ -> Sysc_prove.with_split_fuel l2_split_fuel symbolic in
+      let point = match verdict, envs with
+        | `Open, Some envs -> Some (holds_at_point envs h w)
+        | _ -> None in
+      match point with
+      | Some (true, ih, iw) ->
+          incr at_point;
+          if ih = iw && fst ih = (match snd ih with Some x -> x | None -> -1) then incr exact
+          else more := (name, k ^ " (at the parameter point only, `point-checks`)",
+                        Sysc_box.pretty ih ^ " at the point", Sysc_box.pretty iw ^ " at the point") :: !more
+      | _ ->
+      match verdict with
+      | `Equal -> incr exact
+      | `More k' -> more := (name, k', pp h, pp w) :: !more
+      | `Open ->
+      begin
         (* not proved: sample valuations, to tell a listing that is short from a goal the
            prover cannot close; SYSC_L2_DUMP=FILE appends every such pair in full *)
         let verdict = match Sysc_prove.sample_violation h w with
@@ -2325,7 +2363,7 @@ demand %s
   if selected only "program" then
     prof "L2" "program" (fun () -> unit_ "program" q.Qec_ast.prog_formals q.Qec_ast.body f.S.body);
   { units = List.length q.Qec_ast.gadgets + 1; cadence = !cadence; exact = !exact; more = List.rev !more
-  ; unproved = List.rev !unproved; unchecked = List.rev !unchecked }
+  ; unproved = List.rev !unproved; unchecked = List.rev !unchecked; at_point = !at_point }
 
 (* ---- L3: the record discipline ----
 
@@ -2987,6 +3025,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  l2_point_envs := None;
   Hashtbl.reset key_memo;
   Hashtbl.reset fan_cells;
   masked_slots := false;

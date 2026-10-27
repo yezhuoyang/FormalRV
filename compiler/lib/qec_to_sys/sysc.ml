@@ -235,8 +235,10 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
            blocks.Sysc_listing.rb_routed
            (if blocks_kept then "judged before the contract block was derived, the final listing equal in everything the check reads"
             else "judged on the final listing") ])
-  @ [ Printf.sprintf "L2 listing demand: %d units; %d census entries equal the demand of the .qec, %d exceed it; %d compiler-introduced units without a .qec demand"
+  @ [ Printf.sprintf "L2 listing demand: %d units; %d census entries equal the demand of the .qec, %d exceed it%s; %d compiler-introduced units without a .qec demand"
       d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more)
+      (if d.Sysc_listing.at_point = 0 then ""
+       else Printf.sprintf " (%d of them at the parameter point only, `point-checks`)" d.Sysc_listing.at_point)
       (List.length d.Sysc_listing.unchecked) ]
   @ (if d.Sysc_listing.cadence = 0 then [] else
        [ Printf.sprintf "L2 idle cadence: %d idle-maintenance entries of this multi-code file are checked as \
@@ -1148,7 +1150,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       | None -> refuse "`point-checks` decides open obligations at one parameter point: give the point (--point)" in
     let b = timed "C5 point boxes" (fun () -> Sysc_box.compute ~params:pt
         ~roots:(if maintain then List.concat_map maintenance_rounds (maintained_codes ()) else []) al.Sysc_alloc.aunits) in
-    Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n))
+    Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n));
+    (* and L2's open entries, under each instance's environment (user decision 2026-10-27) *)
+    Sysc_listing.l2_point_envs := Some (Sysc_box.envs_of b)
   end;
   let c5 = timed "C5 allocation" (fun () -> Sysc_prove.in_checks (fun () -> c5_run c5_in)) in
   if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then

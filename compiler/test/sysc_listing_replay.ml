@@ -18,7 +18,8 @@ let replay_point (units : Sysc_ir.unit_ list) =
         | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
         | _ -> None) (String.split_on_char '\n' (Artifact_io.read_file file)) in
       let b = Sysc_box.compute ~params ~roots:[] units in
-      Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n))
+      Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n));
+      Sysc_listing.l2_point_envs := Some (Sysc_box.envs_of b)
   | None -> ()
 
 let () =
@@ -292,8 +293,8 @@ let () =
     let d = Sysc_listing.demand ~only ~code:checked.Sysc.lcode ~data_family:checked.Sysc.lfamily
         ~extent:checked.Sysc.lextent checked.Sysc.lqec file in
     let line (u, k, h, w) = Printf.sprintf "`%s` %s: the listing has %s, the .qec demands %s" u k h w in
-    Printf.sprintf "%d units; %d entries equal the demand, %d exceed it, %d not proved, %d units without a demand"
-      d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more)
+    Printf.sprintf "%d units; %d entries equal the demand, %d exceed it (%d at the parameter point only), %d not proved, %d units without a demand"
+      d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more) d.Sysc_listing.at_point
       (List.length d.Sysc_listing.unproved) (List.length d.Sysc_listing.unchecked)
     :: List.map (fun x -> "NOT PROVED: " ^ line x) d.Sysc_listing.unproved in
   (match units "SYSC_REPLAY_L2" with

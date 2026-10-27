@@ -479,6 +479,18 @@ let pick (ps : poly list) : (poly * poly) option = Option.map snd (pick_key ps)
 let splits = ref 0
 let tracing = ref false
 
+(* The case splits the goals under `with_split_fuel` may still take (None: the depth alone bounds
+   the search).  A goal whose fuel has run out is not proved, as one at the depth limit. *)
+let split_fuel : int option ref = ref None
+let with_split_fuel (n : int) (f : unit -> 'a) : 'a =
+  let saved = !split_fuel in
+  split_fuel := Some n;
+  Fun.protect ~finally:(fun () -> split_fuel := saved) f
+let spend () =
+  incr splits;
+  match !split_fuel with Some k -> split_fuel := Some (k - 1) | None -> ()
+let out_of_fuel () = match !split_fuel with Some k -> k <= 0 | None -> false
+
 (* Prove `goal` in the context, splitting on at most `depth` nested subtractions.  `goal`
    returns the polynomials it compared when it fails. *)
 let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> (bool * poly list)) : bool =
@@ -492,12 +504,13 @@ let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> (bool * poly list)) : bool =
          (String.concat " ; " (List.map pkey ps)) (String.concat " ; " (List.map pkey c.ge));
      false in
    if depth = 0 then trace "depth" else
+   if out_of_fuel () then trace "fuel" else
    (* the two cases of a subtraction k = a -. b, each with k's value, so that a context fact
       that reads k is decided with it: a >= b + 1 and k = a - b, or b >= a and k = 0 *)
    (* (k's value only for a context atom: the goal is evaluated again in each case anyway, and
       every fact more in the context counts against the capped pool of products) *)
    let split ?(value = false) (k, (pa, pb)) =
-     incr splits;
+     spend ();
      let d = psub pa pb and pk = patom k in
      let c1 = extend c (psub d (pconst 1)) and c2 = extend c (pneg d) in
      let c1 = if value then extend (extend c1 (psub pk d)) (psub d pk) else c1
@@ -521,7 +534,7 @@ let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> (bool * poly list)) : bool =
        (match bounded with
         | None -> context_split ()
         | Some (a, k) ->
-            incr splits;
+            spend ();
             List.for_all (fun v -> prove ~depth:(depth - 1) (fix c a v) goal) (List.init (k + 1) Fun.id)
             || context_split ())
    | Some kab -> split kab)
@@ -828,6 +841,7 @@ let sum_range (v : string) (lo : idx) (hi : idx) (body : idx) : idx =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  split_fuel := None;
   Hashtbl.reset atom_expr;
   Hashtbl.reset monus_atoms;
   Hashtbl.reset div_atoms;
