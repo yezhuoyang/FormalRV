@@ -115,11 +115,12 @@ let facts_gen = ref 0
    main's byte for byte). *)
 let fact_contexts = ref false
 
-(* `normal-keys` (off unless named): one natural, one key, in the normal forms below: an opaque
-   atom keyed by its structure, a nested truncated subtraction (`monus`), a literal base to a sum
-   (`poly`), and in K6 an exact quotient of a multiple (Sysc_keep.exact_div).  Off, the keys are
-   main's. *)
+(* `normal-keys` (off unless named): one natural, one key, in the normal forms below: a nested
+   truncated subtraction (`monus`), a literal base to a sum (`poly`), and in K6 an exact quotient of
+   a multiple (Sysc_keep.exact_div).  `opaque-keys`: an opaque atom keyed by its structure.  Off,
+   the keys are main's. *)
 let normal_keys = ref false
+let opaque_keys = ref false
 
 let fneg ((t, c) : form) : form = (List.map (fun (v, k) -> (v, - k)) t, - c)
 let fadd ((ta, ca) : form) ((tb, cb) : form) : form = (merge ta tb, ca + cb)
@@ -1166,7 +1167,7 @@ let opaque_ids : (idx, int) Hashtbl.t = Hashtbl.create 1024
 let opaque (e : idx) : poly =
   let id = match Phys.find_opt node_ids e with
     | Some i -> i
-    | None when not !normal_keys -> let i = Phys.length node_ids in Phys.replace node_ids e i; i
+    | None when not !opaque_keys -> let i = Phys.length node_ids in Phys.replace node_ids e i; i
     | None ->
         let i = match Hashtbl.find_opt opaque_ids e with
           | Some i -> i
@@ -1351,6 +1352,7 @@ let reset () =
   exact_quotients := false;
   fact_contexts := false;
   normal_keys := false;
+  opaque_keys := false;
   Hashtbl.reset sig_terms_memo;
   frame_atoms := [];
   Hashtbl.reset frame_apart_memo;

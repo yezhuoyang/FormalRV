@@ -51,16 +51,16 @@ let product () = Gexpr.(Add (Mul (Mul (big "x", big "y"), Var "n"), Lit 3))
 let key e = Sysc_lin.canon_key e
 
 (* the staged options of these rules (off unless named), switched with the memos cleared as a
-   compile starts: `normal-keys` (opaque keys), `presence-cap` (C5), `fact-contexts` (generations) *)
-let options ?(normal = false) ?(contexts = false) ?(cap = false) ?(bounds = false) () =
+   compile starts: `opaque-keys`, `presence-cap` (C5), `fact-contexts` (generations) *)
+let options ?(opaque = false) ?(contexts = false) ?(cap = false) ?(bounds = false) () =
   Sysc_lin.reset (); Sysc_keep.reset (); Sysc_prove.reset ();
-  Sysc_lin.normal_keys := normal; Sysc_lin.fact_contexts := contexts; Sysc_keep.presence_cap := cap;
+  Sysc_lin.opaque_keys := opaque; Sysc_lin.fact_contexts := contexts; Sysc_keep.presence_cap := cap;
   Sysc_prove.atom_bounds := bounds
 
 let () =
   options ();
-  check "control: without `normal-keys` two builds have two keys" false (key (product ()) = key (product ()));
-  options ~normal:true ();
+  check "control: without `opaque-keys` two builds have two keys" false (key (product ()) = key (product ()));
+  options ~opaque:true ();
   check "opaque: two builds of one product have one key" true (key (product ()) = key (product ()));
   check "opaque: a substituted copy has the same key" true
     (key (product ()) = key (Gexpr.fold (Gexpr.subst_idx [ ("unused", Gexpr.Lit 0) ] (product ()))));
