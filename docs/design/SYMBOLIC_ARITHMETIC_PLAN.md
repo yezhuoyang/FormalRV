@@ -37,7 +37,7 @@ hand-written `GExpr.` constructor literals, and 7,591 uses of the `valN_*` cast 
 for any width or offset side condition is manual every time: `unfold` the width defs with `show`,
 inject every `2^w` fact (`Nat.lt_two_pow_self` 124 times in Gidney2025/Semantic alone), peel the
 monus with `obtain ⟨M, rfl⟩`, inject the nonlinear product facts, then `omega`. Representative
-proofs: `HoareUnloop3StepCells.lean:242-294` (eleven offset equations by hand),
+proofs: `HoareUnloop3StepCells/Geometry.lean:239-291` (eleven offset equations by hand),
 `HoareUnloop3HalfCells.lean:215-350` (17 conjuncts re-proved per branch),
 `HoareLoop4StepSupport.lean:51-113` (a 26-field structure of `2^` facts), and
 `OnePrime.lean:705-770` (a seven-deep `valN` term tree per resource column).
@@ -324,7 +324,7 @@ expression finishes through the aux-lemma route within the default heartbeat bud
 
 **Phase 2 — bridges and tactics, piloted (1–2 weeks).**
 The three bridges, the four tactics, and four pilot **twins**: `band_split`
-(`HoareUnloop3StepCells.lean:242-294`), `trip_req` (`HoareUnloop3HalfCells.lean:215-350`),
+(`HoareUnloop3StepCells/Geometry.lean:239-291`), `trip_req` (`HoareUnloop3HalfCells.lean:215-350`),
 `relStride_split` (`HoareTailRow.lean:74-81`), `toffL3_app_value` (`OnePrime.lean:705-740`).
 Each twin proves the same statement in a new leaf module (`…_via_nexpr`) and the original proof
 is left untouched, so no lane owner sees a diff (G4). Acceptance: each twin builds through
@@ -478,7 +478,7 @@ cache; the originals are untouched (§2.8, G4).
 
 | pilot | original script | twin |
 |---|---|---|
-| `band_split` offset equations (`HoareUnloop3StepCells.lean:242-294`) | ten `have hbᵢ … := by unfold …; omega`, 1 to 3 lines each, plus `hsplit` (4 lines) | `unfold …; nexpr_eq`, one line each (`band_width_split`, `hb3`, `hb7`, `hb10` shown) |
+| `band_split` offset equations (`HoareUnloop3StepCells/Geometry.lean:239-291`) | ten `have hbᵢ … := by unfold …; omega`, 1 to 3 lines each, plus `hsplit` (4 lines) | `unfold …; nexpr_eq`, one line each (`band_width_split`, `hb3`, `hb7`, `hb10` shown) |
 | `trip_req` room conjunct (`HoareUnloop3HalfCells.lean:302-304`) | `show …; rw [six equations]; omega` per conjunct and branch | `have hmul := Nat.mul_le_mul_right …; nexpr_prep; omega` |
 | `relStride_split` (`HoareTailRow.lean:74-81`) | two hand-injected `Nat.lt_two_pow_self` facts, `unfold`, `omega` (8 lines) | `unfold relStride; nexpr_prep; omega` (3 lines) |
 | `toffL3_app_value` (`OnePrime.lean:705-740`) | a seven-deep `valN` term tree | the ℕ identity underneath: `nexpr_eq`; the ℂ-side chain is the `sexpr_nat` item below |
