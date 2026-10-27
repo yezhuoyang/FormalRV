@@ -1,53 +1,36 @@
-/-
-  **GAP 1 — FREE `base` AND `tOff` FOR THE `unaryQROMSegCoh` AND `unaryQROMCoh` ROWS.**
-
-  Intended repo path: `FormalRV/QParamSpec/Basis/Lookup/SegCohFreeOffsets.lean`.
-
-  `SegCohStride.all_three_rows_at_an_arbitrary_positive_stride` closes all three
-  `Lookup.prog` rows at an arbitrary positive `posStride`, but passes `... ct 0 0 cb` to
-  `segEnv`, i.e. it pins `base = tOff = 0`.  That pin is FORCED for the `lookup` row --
-  `SegToCoh.lookup_row_of_lkSeg_row_generic` reads those two scalars off the caller's `Ctx` and
-  demands they be zero, and `Lookup.prog`'s `program lookup` line really does pass `0, 0`.
-  It is NOT forced for the other two rows: `unaryQROMSegCoh` and `unaryQROMCoh` take `base` and
-  `tOff` as real gadget parameters.
-
-  This file removes the pin.  There is no new mathematics in §1: `SegCohStride` §7
-  (`lkSeg_row_at_an_arbitrary_stride`) already carries `base`/`tOff` as free parameters all the
-  way through -- the table index is `T[tOff + base + k]` throughout (`s_xorE_val`,
-  `s_postBasis_eq`, `s_outVec_nf`, `s_QopS_term`), and `segChanG_is_the_lowering_at_generic`
-  produces the channel at `tOff + base` with no hypothesis.  What was missing was (a) the
-  discharge of the two TARGET A `Prop`s off `0 < posStride` (`SegCohStride` §10) at free offsets
-  and (b) the one-line hop to the coherent row through
-  `SegToCoh.lkCoh_row_of_lkSeg_row_generic`, which is generic in `c : Ctx` and mentions no band.
-
-  **AND ONE FINDING, WHICH IS WHY §3 EXISTS.**  Both shipped non-zero-offset witnesses --
-  `SegCohGenLayout.row_at_a_gapped_layout_and_a_nonconstant_table` and
-  `SegCohStride.lkSeg_row_at_posStride_two_and_nonzero_offsets_unconditional`, each at
-  `base = tOff = 3`, `W = 2`, `T = tvNC` -- fire at a point where the block's OWN `requires`
-  is FALSE: the clause `∀ k < 2^d . T[tOff + base + k] < 2^W` reads `T[6] = 7` and `T[7] = 8`
-  against `2^W = 4`.  That does not make those theorems false (`specTriple` never consumes
-  `requires`; `SegCohD2Run` §0 says so in terms), but it does make them weak witnesses: they are
-  statements about a point the block may never be run at.  This file's witness is chosen at
-  `W = 3` so that every one of the segment block's THIRTEEN `requires` conjuncts, and every one
-  of the coherent block's TEN, holds there -- proved, under the blocks' own binder prefixes.
-  `SProp'.holds … lkSegReq.requires` had no proof anywhere in the lane before now
-  (`SegCohD2Run.lean` §0: "Also not a theorem anywhere").
-
-  §1 the two rows at arbitrary `base`, `tOff` AND arbitrary positive `posStride`.
-  §2 the same with the `∃ C` discharged, so the `hC` hypothesis is visibly satisfiable.
-  §3 the two `define` calls the `requires` column contains (`posAt`, `posSeg`), evaluated.
-  §4 ANTI-VACUITY, PART 1 -- **the witness point is LEGAL**: both blocks' whole `requires`
-     columns hold at it, under their binders.
-  §5 ANTI-VACUITY, PART 2 -- the union FIRES there, at `base = 2`, `tOff = 3` (both non-zero,
-     and UNEQUAL), `posStride = 3` (position band `[5, 8, 11]`, skipping wires `6`, `7`, `9`,
-     `10`), against the non-constant table `tvNC` -- simultaneously.
-  §6 ...and that point is none of the shipped ones: the elaborated circuit differs BOTH from
-     the zero-offset elaborate at the same stride AND from the `posStride = 1` elaborate at the
-     same offsets, and so does the `ensures` basis.  Neither generalisation is cosmetic.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Lookup.SegCohStride
+
+/-!
+# `unaryQROMSegCoh` and `unaryQROMCoh` rows at free table offsets
+
+This module proves the `unaryQROMSegCoh` and `unaryQROMCoh` rows of `Lookup.prog` at arbitrary table offsets
+`base` and `tOff` together with an arbitrary positive `posStride` (`segcoh_rows_at_arbitrary_offsets`, and
+`segcoh_rows_at_arbitrary_offsets_exists` with the channel's existence discharged); the `lookup` row is left
+to `SegCohStride` because it reads `base = tOff = 0` off the caller's `Ctx`. It evaluates the `posAt` and
+`posSeg` `define` calls of the `requires` column and proves that both blocks' whole `requires` hold at a
+witness point `cFO` with `W = 3` (`seg_requires_holds_at_the_free_offset_point`,
+`coh_requires_holds_at_the_free_offset_point`), whereas the non-zero-offset witnesses of `SegCohGenLayout`
+and `SegCohStride` violate the table clause (`the_shipped_nonzero_offset_witnesses_break_the_table_clause`).
+The rows are instantiated at `cFO`, with `base = 2`, `tOff = 3`, `posStride = 3` and the non-constant table
+`tvNC` (`segcoh_rows_at_the_free_offset_point`), and its elaboration differs from the zero-offset and
+unit-stride ones (`the_free_offset_elaboration_is_neither_shipped_one`).
+
+## Proof structure
+
+§1 needs no new mathematics: `StrideAssembly.lkSeg_row_at_an_arbitrary_stride` already keeps `base` and
+`tOff` free (the table index is `T[tOff + base + k]` throughout), and
+`SegToCoh.lkCoh_row_of_lkSeg_row_generic`, generic in the caller's `Ctx`, lifts the segment row to the
+coherent one. §2 discharges the `= some C` premise with `segChanG_is_the_lowering_at_generic`, which has no
+hypothesis. §3 evaluates the `posAt` and `posSeg` calls, §4 proves all thirteen `requires` conjuncts of the
+segment block and all ten of the coherent block at `cFO` under the blocks' own binder prefixes, §5
+instantiates the rows there, and §6 shows the point and its elaboration are new.
+
+§4 matters because `specTriple` never consumes `requires` (`SpecBlock.pre` is a separate column): a row
+proved at a point its block's `requires` excludes is true but says nothing about any run of the block. The
+earlier witnesses at `base = tOff = 3`, `W = 2` are such points, since `T[6] = 7` and `T[7] = 8` exceed
+`2^W = 4`; this file's witness therefore uses `W = 3`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

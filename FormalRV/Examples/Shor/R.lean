@@ -1,151 +1,44 @@
-/-
-  FormalRV.Examples.Shor.R — **THE `R` COLUMN OF §5 VANILLA SHOR: WHY IT REFUSED, WHO WAS AT FAULT, AND
-  WHAT IS LEFT AFTER THE REPAIR.**
-
-  ## ✅THE OUTCOME, 2026-08-20 (SAME DAY, LATER) — **THE VERDICT BELOW WAS ACTED ON.**
-
-  Everything from "THE HEADLINE" down to the end of §2.3 was written to DIAGNOSE a defect, and the
-  diagnosis was right.  The defect is fixed:
-
-  * `xCtrlCost`'s docstring is rewritten and its DOMAIN is repaired.  `Circ.costN?` and
-    `Circ.costSymN` (and `Layering.opSupports`, in lockstep) now price what
-    `Com.control?` → `BaseUCom.control` actually emits, per `embedU` leaf: `app1 ↦ controlled_R`
-    (4 rotations + 2 CNOTs), `app2 ↦ CCX` tree (the repo's Toffoli).  `GateLang` §9a.
-  * A controlled Toffoli is **6 Toffolis + 9 controlled rotations, no ancilla**; ≈9.36× per
-    control level.
-  * `FormalRV.QParamSpec.cost_is_total_on_lowerable` — *a term the compiler accepts has a cost* — is a
-    THEOREM, proved by structural induction, replacing `Norm.cost_is_not_total_on_lowerable`,
-    this file's `controlled_toffoli_refutes_CostTotalOnLowerable` and
-    `FormalRV.Examples.Shor.Slots.shor_R_blocker_is_the_cost_model`.
-  * It is an INCLUSION and can never be an equivalence — see §2.3, which was right about that
-    too and is preserved.
-
-  ## ✅…AND THE THIRD ATTRIBUTION WAS ACTED ON TOO — `shor_R_holds` IS NOW **OPEN**, NOT FALSE
-
-  This section read *"AND `shor_R_holds` IS STILL FALSE — FOR A THIRD REASON, WHICH IS THE SPEC'S"*,
-  and it was right about the reason.  `Circ.costSym` of the program is `some`, so §1's ORIGINAL
-  refutation (the `∃ ce` fails) was already retracted; `shor_R_holds_is_false` then went THROUGH
-  `shor_R_count`, at `m = bits = 3`, on **3675 Toffolis** against `R2`'s bound of 432 and
-  **15554 rotations** against `R3`'s claim of 2 — both closed forms for the UNCONTROLLED multiplier
-  while the program runs it under `ctrl j`.
-
-  **§5's ledger item 4 — the re-derivation it named as owed — has been done.**
-  `FormalRV/QParamSpec/Shor.lean` §6 now prices the CONTROLLED cell:
-  `modMulToffoliCtrl bits = 6·modMulToffoli bits + modMulCnot bits`, with
-  `modMulCnot bits = 44·bits² + 15·bits` read off `FormalRV/Examples/Shor/ShorLegacy.prog`'s gadget tree by the
-  SAME walk that gives `modMulToffoli`'s `16·bits²`; and `R3` became a SANDWICH
-  (`iqftRot m ≤ rot ≤ 36·m·modMulToffoli bits + iqftRot m`) because `shor_R_count` does NOT receive
-  `W`, so `cAddModN`'s `if not c = 0` guard is live at `a = 0` and an equality is refutable there.
-
-  ⇒ `shor_R_holds_is_false`, `hR_slot_is_false`, `shorSpec_structuralSlotsFilled_is_unfillable`,
-  `FormalRV.Examples.Shor.NF4.shorSpec_fifth_slot_is_unfillable` and `FormalRV.Examples.Shor.NF4.no_shorSpec_can_be_assembled` are ALL
-  RETRACTED.  The fault moved PROGRAM → COST MODEL → SPEC CLAUSES and has now been repaired at the
-  place it actually was.
-
-  **`shor_R_holds` IS UNPROVED.**  Retracting a refutation is not a proof.  It is now an open
-  argument of `shorSpec_structuralSlotsFilled` like `hBridge`, `hA`, `hRd` and `hN`, and the
-  evidence for it is satisfiability evidence only: one kernel `rfl` at the pin
-  (`FormalRV.Examples.Shor.Spec.shor_R_count_controlled_holds_at_pin`) and `Shor.lean` §11's 4 320-environment
-  sweep.  A `#guard` is never the claim.
-
-  THE DIAGNOSIS IS KEPT BELOW, VERBATIM WHERE IT STILL READS TRUE, because the sequence of three
-  wrong-then-right attributions is the durable content of this file.  Statements that became false
-  are inverted IN PLACE with a note saying what they used to say.
-
-  ## THE ORIGINAL HEADLINE — THE TWO RAILS **DISAGREE** ON `ctrl (CCX)`, AND THE COST WALK
-  ## IS THE ONE THAT IS WRONG.
-
-  It is folklore in this tree — and it was the premise of this file's own first draft — that the
-  lowering and the cost walk AGREE about a controlled Toffoli, both refusing it because
-  `FormalRV.Framework.Gate` is `{X, CX, CCX}` with no ancilla:
-
-      Gate.ctrlBy c (.CCX _ _ _) = none      (`GateLang.lean:1507`)
-      xCtrlCost 3                = none      (`GateLang.lean:1594`, docstring: *"Exactly
-                                              `Gate.ctrlBy`'s domain"*)
-
-  **THAT PREMISE IS FALSE, AND THE DOCSTRING IS STALE.**  `Gate.ctrlBy` is reachable only from
-  `Circ.toGate?`, and `Circ.toBaseCom`'s general `.ctrl` arm STOPPED CALLING `Circ.toGate?` in the
-  2026-08-13 rewire (`GateLangLower.lean:150`): it lowers the BODY and applies `Com.control?` per
-  `embedU` leaf over `{R, CNOT}`, a set that IS closed under one control.  Repo-wide census of
-  `toGate?`'s live consumers: `FormalRV/Contract/Instances/CompilerIR.lean` and
-  `FormalRV/Audit/GidneyEkera2021/ParametricPPMSurgery.lean` — the PPM / contract-IR rail.
-  **`Gate.ctrlBy` HAS NOT BEEN ON THE CORRECTNESS RAIL SINCE 2026-08-13**, and `xCtrlCost`'s domain
-  is pinned by a docstring to a function that is no longer downstream of it.
-
-  §2 proves the disagreement on ONE closed term, at four abstract wires and every `dim`:
-
-      `Circ.toGate?  … (ctrl c (CCX x y z)) = none`   -- the DEAD rail refuses  (`toGate?_refuses…`)
-      `Circ.toBaseCom … (ctrl c (CCX x y z))` is SOME -- the LIVE rail ACCEPTS  (`FormalRV.Examples.Shor.Slots.controlled_toffoli_lowers`)
-      `Circ.cost?    … (ctrl c (CCX x y z)) = none`   -- the cost walk refuses  (`cost_refuses…`)
-      `Circ.costSym    (ctrl c (CCX x y z)) = none`   -- and so does its symbolic twin
-
-  ⇒ **VERDICT (b): the program really does contain a controlled `CCX`, it really does LOWER, and
-  the RESOURCE WALK IS OVER-EAGER — it descends where the compiler does not refuse.**  This is a
-  one-rail defect in the resource path, not a program defect and not a lowering defect.
-  `shor_lowers_holds` (`FormalRV.Examples.Shor.Structure.lean:997`) is therefore **NOT** endangered: verdict (a) — the
-  alternative in which the program does not lower and the whole Shor column below it is vacuous —
-  is REFUTED, at every `dim`, by `FormalRV.Examples.Shor.Slots.shor_modexp_cell_lowers`.
-
-  ✅ **THE REPAIR WAS MADE LATER THE SAME DAY.**  This paragraph read *"AND THE REPAIR IS NOT MADE
-  HERE.  SAYING SO LOUDLY IS PART OF THE DELIVERABLE."*  §2.3 was right on every point: it is a
-  DECOMPOSITION CHOICE, not a widening; the two domains can never be made EQUAL (`Circ.costSymN`
-  has no wire information and so can never reproduce `Com.control?`'s support test); and the
-  achievable target is `FormalRV.QParamSpec.CostTotalOnLowerable`.  The decomposition chosen is the one
-  §2.3 names as option (i) — cost `Com.control?`'s own expansion — and §2.3's warning against
-  option (ii) (`Descent/CtrlElim.lean`'s `ctrlOne`, 3 CCX over a borrowed ancilla) was HEEDED and
-  is the reason the number is 6 Toffolis rather than 3.
-
-  ## WHAT THIS FILE USED TO CONTAIN, AND WHY IT IS GONE (2026-08-20 REAP)
-
-  The first draft of this file defined FIVE hand-written `Circ` terms — `nparHStage`,
-  `modexpCellUncontrolled`, `qftInvStage`, `measureStage`, `modMulCall` — and a "corrected clause"
-  `shor_R_stagewise` stated over them.  **ALL SIX ARE DELETED.**  Two independent reasons, and the
-  second is the fatal one:
-
-  1. A hand-written `Circ` in Lean is a SECOND DEFINITION of a program whose sole source is
-     `FormalRV/Examples/Shor/ShorLegacy.prog`.  `FormalRV.QParamSpec.Programs.shor` is the parse; Lean may only parse it.
-  2. `modexpCellUncontrolled` was, by its own docstring, *"the body MINUS the control"*.
-     `shor_R_stagewise` therefore priced **A CIRCUIT THE PROGRAM DOES NOT CONTAIN** — and it did so
-     precisely at the one construct §2 shows the cost walk is wrong about.  A corrected `R` clause
-     that deletes the very object under dispute is not a correction; it is the second rail, in its
-     purest form, wearing the first rail's name.
-
-  What survives is what was ever a fact about the canonical walk: §1's ∀-parametric refutation and
-  loop-transparency lemmas, §3's two cost-expression fold computations (which mention no `Circ` at
-  all), and §4's `shor_R_depth` reduction — restated so that the multiplier is a BOUND VARIABLE
-  pinned by an equation against `FormalRV.QParamSpec.Programs.shor`, never a written-out term.
-
-  ## THREE STALE CLAIMS FOUND WHILE DOING THIS, ALL IN SHIPPED PROSE
-
-  **(D1) `FormalRV/QParam/ExJK_ModExp.lean` IS GREEN AT HEAD.**  `FormalRV/QParamSpec/Shor.lean`'s header
-  (S3) says *"and left that module RED"*, *"the four blocker theorems are `sorryAx`-tainted, and
-  `#verify_clean` REJECTS them"*, and §6 says `costN?_eq_none_of_hasToffoli` *"cannot be imported —
-  that module is RED at HEAD (header S3)"*.  `lake build FormalRV.QParam.ExJK_ModExp` completes
-  successfully and its 42 `#verify_clean` lines all ACCEPT; the five theorems the header calls
-  `sorryAx`-tainted were DELETED in the module's own 2026-08-14 retraction (`:619-645`), not left
-  broken.  This file IMPORTS it, which is the refutation.
-
-  **(D2) THE `OF_post`-AT-OUTCOME-`0` UNINHABITABILITY IS DISCHARGED.**  It is recorded elsewhere as
-  the live reason `shorSpec` cannot be assembled.  `FormalRV.Examples.Shor.NF4.shor_N_refuted_holds` closed it on
-  2026-08-16 via `W6`; the eighth slot is a theorem and is not in the assembler's argument list.
-  The live blocker is `hR` and only `hR`.
-
-  **(D3) `FormalRV/QParamSpec/Shor.lean` §6's *"§8 pins it on the real program by census"* mis-cites its
-  own section numbers** (the census is §11, the `loopsLive` audit is §8).  Cosmetic; recorded
-  because a citation that does not resolve is how a stale claim survives.
-
-  ## PROJECT RULES
-
-  No `sorry`, no `axiom`, no `decide`.  `#guard` is never a claim.  Nothing here edits the frozen
-  program layer, the spec-language `FormalRV/QParamSpec/Core/SpecAst.lean`, or `FormalRV/QParamSpec/Norm.lean`.
-  **NO HAND-WRITTEN `Circ` TERM APPEARS BELOW.**  Every cost claim is about
-  `FormalRV.QParamSpec.Programs.shor` (the parse of `FormalRV/Examples/Shor/ShorLegacy.prog`), about a term pinned to it
-  by an equation, or about a `CostExpr` with no circuit in sight.
--/
 import FormalRV.Examples.Shor.Structure
 import FormalRV.Examples.Shor.NF4
 import FormalRV.Examples.DJ.GadgetSpec
 import FormalRV.QParam.ExJK_ModExp
+
+/-!
+# Resource column of vanilla Shor: costing a controlled Toffoli, and the depth line
+
+This module studies the `R` column of the vanilla Shor spec on the parsed program
+`FormalRV.QParamSpec.Programs.shor` and on cost expressions, with no hand-written circuit. It shows that the
+cost walk prices a Toffoli under one quantum control (`ccx_under_one_control_costs`,
+`cost_prices_the_controlled_toffoli`, `costSym_prices_the_controlled_toffoli`) while `Circ.toGate?` refuses it
+(`toGate_refuses_the_controlled_toffoli`), that the modular-exponentiation cell both lowers and costs
+(`shor_modexp_cell_lowers_and_costs`), and that a symbolic cost of the whole program exists, so the `R` line
+is decided by its count clauses (`an_R_count_can_now_be_reached`). It proves the depth line
+`shor_R_depth_holds` (every modexp trip touches the flag wire `m + bits + 1`, `flag_in_every_trip`), derives
+`shor_N_moves_of_S`, and assembles the partially filled records `shorSpec_rdFilled` and `shorSpec_rdnFilled`.
+
+## Cost of a controlled gate
+
+`Circ.toBaseCom`'s `.ctrl` arm lowers the body and applies `Com.control?` to each `embedU` leaf over
+`{R, CNOT}`: a controlled `R` becomes `controlled_R` (four rotations and two CNOTs) and a controlled `CNOT`
+becomes a `CCX` tree. The cost walks `Circ.cost?` and `Circ.costSym` price exactly that expansion (`GateLang`
+§9a), so a Toffoli under one control costs 6 Toffolis and 9 controlled rotations with no ancilla
+(`ccx_under_one_control_costs`), not the 3 Toffolis over a borrowed ancilla of `Circ.ctrlOne` in
+`FormalRV/Descent/CtrlElim.lean`, which the lowering does not use. `Circ.toGate?` (through `Gate.ctrlBy`)
+still refuses a controlled `CCX`, but it is not on the lowering path. Agreement between lowering and cost is
+an inclusion, `cost_is_total_on_lowerable` (every term the compiler accepts has a cost), and cannot be an
+equality of domains: `Circ.costSymN` sees no wire values, so it cannot reproduce `Com.control?`'s refusal
+when the control lies in a leaf's support.
+
+## Scope
+
+No hand-written `Circ` appears: every cost claim is about `FormalRV.QParamSpec.Programs.shor` (the parse of
+`FormalRV/Examples/Shor/ShorLegacy.prog`), about a term pinned to it by an equation (the multiplier of §4 is
+a bound variable), or about a `CostExpr`. `shor_R_holds` stays an open hypothesis: its count clauses are
+stated over the controlled multiplier (`modMulToffoliCtrl`, `modMulCnot`) and are checked only at a pin
+(`shor_R_count_controlled_holds_at_pin`). §2 concerns acceptance only: this file does not use what
+`Com.control?`'s output means (the matrix adequacy is `comMat_control?`, proved elsewhere).
+-/
+
 open FormalRV.Examples.Shor.Spec
 
 set_option autoImplicit false
@@ -474,7 +367,7 @@ is recorded as a named dated defect beside `xCtrlCost` itself, not fixed. -/
 
 **THESE ARE NOT A SPEC CLAUSE, AND THEY ARE NOT A CORRECTED `R_holds`.**  The first draft of
 this file wrapped them in a `shor_R_stagewise` stated over hand-written stage circuits; that has
-been deleted (header, reap note 2).  What is left is what was ever true: two closed-form
+been deleted (it priced a circuit the program does not contain).  What is left is what was ever true: two closed-form
 evaluations of `CostExpr.sum` folds.  **Neither statement mentions a `Circ`.**
 
 WHY THEY ARE STILL WORTH KEEPING.  `FormalRV.QParamSpec.shor_modexp_body_is_the_only_uncosted_stage`

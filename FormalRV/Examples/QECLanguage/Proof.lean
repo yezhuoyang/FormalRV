@@ -1,38 +1,27 @@
-/-
-  FormalRV.Examples.QECLanguage.Proof
-  ──────────────────────────────────
-  **EVERY `.qec` EXAMPLE, BOUND — the corpus in `FormalRV/Examples/QECLanguage/`.**
-
-  Nine source files, read in order, each one changing exactly one thing from the last — plus `21`,
-  which is the first to change the STATEMENT rather than a parameter:
-
-  | file | changes | shows |
-  |---|---|---|
-  | `memory_surface_d3` | — | the simplest QEC program: memory, NO merge, extraction only |
-  | `memory_surface_d5` | the DISTANCE | syndrome register grows as `d²`, not `d` |
-  | `memory_steane` | the CODE | same distance, different stabilizer structure |
-  | `memory_lp39` | `k = 7` | ONE block, SEVEN logical qubits |
-  | `merge_two_logicals_one_block` | which logicals | weights 4 + 10 → 13 ancillas |
-  | `merge_cheap_logicals_one_block` | only the INDICES | weights 4 + 4 → 7 ancillas |
-  | `merge_two_blocks` | two patches | the ordinary surgery merge |
-  | `merge_cross_code` | two CODES | knowingly under-counted: no bridge yet |
-  | `cnot_surface_d3` | three seams | disjoint syndrome ranges |
-  | `merge_batch` | the STATEMENT | ONE seam, TWO logical products — `merges: 1, ppms: 2` |
-
-  **05 vs 06 is the pair to read.** Same file structure, same code, same distance, same block —
-  only the two logical indices differ, and the ancilla demand nearly doubles.  A resource model
-  parameterised by `(code, distance)` cannot tell them apart, and the shipped `surgeryPhysQubits`
-  does not: `LPSurgeryCostModel.T5e_lp39_identical_footprints` proves it reports `78` for both.
-
-  Binding a file only proves it PARSES to some statements.  The `resource` line does not exist in
-  the grammar yet, so nothing here checks a declared cost against a computed one — that is the next
-  piece of work, not a claim this file makes.
--/
 import FormalRV.QParamQEC.FromQec
 -- §5 reads the SEAM and PRODUCT columns off the bound term.  Imported explicitly so the numbers
 --   come from the canonical counters rather than from a count written here.
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.QEC.Semantics.BatchRank
+
+/-!
+# The `.qec` language examples bound to Lean
+
+This module reads each `.qec` file of `FormalRV/Examples/QECLanguage/` with `qec_def`: four memory programs
+(surface code at `d = 3` and `d = 5`, Steane, and the `k = 7` LP39 block) and five merge programs. It proves that
+each memory is an extraction followed by a decode with no merge (`mem_d3_is_two_statements`, `d3_extracts_3_rounds`),
+that the costly and cheap one-block merges differ only in the logical indices they name
+(`costly_merge_names_logicals_1_and_6`, `costly_and_cheap_differ`), the shapes of the cross-code and two-block
+merges, and that `merge_batch` is one seam measuring two independent logical products (`batch2_is_one_seam`,
+`batch2_products_are_independent`). Binding a file shows only what it parses to; no declared cost is checked here.
+
+## The pair to read
+
+`merge_two_logicals_one_block` and `merge_cheap_logicals_one_block` share structure, code, distance and
+block; only the two logical indices differ (1 and 6 against 1 and 2), and the ancilla demand drops from
+13 (weights 4 + 10) to 7 (weights 4 + 4). A resource model parameterised by `(code, distance)` cannot
+tell them apart: `T5e_lp39_identical_footprints` shows `surgeryPhysQubits` reports 78 for both.
+-/
 
 namespace FormalRV.QParamQEC
 

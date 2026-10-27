@@ -4,30 +4,26 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 import FormalRV.Examples.Grover.BandSpan
 import FormalRV.Examples.Grover.Ancilla
 import FormalRV.Examples.Grover.Readout
+
+/-!
+# Grover corpus rows: the `Grover.prog` gadget specs on the corpus rail
+
+This module binds the design-corpus file `FormalRV/Examples/Grover/Grover.prog` (`prog_env grGadgets`,
+`qparmspec_defs grDefs` and one `qparmspec_def` per block) and proves its block rows as `specTriple`
+obligations on each block's own lowering. `andChain_correct` and `andChainRev_correct` prove the AND chain's
+value recurrence (`acBitB`, `acOutN`) and its uncompute; `mcz_correct` and `mcz_correct_n2` cover both arms of
+`mcz`, whose matrix on a clean-ancilla input word is the sign `(-1)^[x = 2^n - 1]`, using the `ConjBy` and
+`PermAct` conjugation calculus; `groverOracle_correct`, `groverDiffusion_correct` and their `n = 2` forms prove
+the oracle and diffusion rows, and `groverStep_correct` and `groverIterate_correct` the step rows through the
+`l1Update` value chain. The program row `groverProgram_row_closed` follows from a zero-band release calculus
+over `grGadgets`, and anti-vacuity theorems such as `mcz_row_holds_at_a_real_loop_cell` and
+`groverProgram_row_is_satisfiable` show that the rows are met at live witness points.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisTransport
 open FormalRV.QParamSpec.BasisAncillaFreshness
-
-/-!
-# `Grover.prog` MEETS THE CORPUS RAIL — the AND-chain's VALUE COLUMN
-
-**NOTHING BOUND THE DESIGN-CORPUS GROVER FILE BEFORE THIS.**  `FormalRV.Examples.Grover.Gadgets.lean` and
-`QParamBinding.lean` bind `FormalRV/Examples/Grover/GroverLegacy.spec` and `programs/GroverLegacy.prog` — a DIFFERENT,
-smaller file (3.4 kB vs 8.1 kB) with no `@ id()` maps and no `define` column.  So the eight blocks
-`scripts/surveys/survey_basis_rows.py` counts for `Grover.prog` had no Lean binding at all, and the two
-basis-reachable ones (`andChain`, `andChainRev`) could not even be STATED.  This file binds it.
-
-What is proved here is the VALUE half of both rows: the `.prog`'s `andChainBit` recurrence and
-its `Σ`-summed `andChainOut` word, as Nat functions with a `testBit` reading.  The CIRCUIT half
-(the `CCX` fold, the lowering, the two rows) is next — and needs no new machinery: `elab_forRange`
-already handles the NON-ZERO lower bound `for 1 ≤ j < n-2` by emitting cells at `lo + k` with trip
-count `hi - lo`, so §10's `toBaseCom_unrollAsc` applies unchanged.
-
-**THE FUEL IS `F + (k+2)`, NOT `F + (k+1)`.**  `xorN`'s zero branch is the literal `0`, so it
-costs nothing; `andChainBit`'s zero branch is `bit(y,0) ⊕ bit(x,0)*bit(x,1)` and calls `bit` THREE
-times.  One extra level, uniformly — and getting it wrong shows up only at `k = 0`.
--/
 
 namespace FormalRV.Examples.Grover
 

@@ -1,60 +1,3 @@
-/-
-  FormalRV.Examples.DJ.PPMProof
-  ──────────────────────────────────
-  **`DJ.qppm` AT THE PPM LAYER — GAP 2 CLOSED, GAP 1 MEASURED AND CORRECTLY STATED.**
-
-  `DJ.prog` is the DJ that carries a spec (its Exercise sibling carries none — `ExDJResource`).
-
-  ## GAP 2 — CLOSED, AT THE SOURCE
-
-  The `requires` used to read `0 < n ∧ n + 1 ≤ dim ∧ a < 2^n`, which bounds the QUBIT band and
-  reserves NOTHING for the record band `[n+1, 2n+1)` nor for the wires the COMPILER introduces.  At
-  `n = 2, dim = 3` every conjunct held while the record wires were `3` and `4`, both outside the
-  register — and an out-of-range wire makes `pad_u` zero, hence the channel zero, hence
-  `P·0·Pᴴ = 0` **satisfies every writer**.  The row passed there for no reason at all
-  (`WriterArmVacuity.lean` proves that chain).
-
-  `DJ.prog` now reads
-
-      requires   0 < n  ∧  n + 1 + n ≤ dim  ∧  12*n + 8 ≤ dim  ∧  a < 2^n
-
-  and §3 proves that **`djC_correct`'s three side conditions now FOLLOW from the file's own
-  precondition** — `hn`, `hnd` and the `hfit` that `djC_row_is_satisfiable` used to supply by hand
-  at one chosen point.  So §4's reduction no longer carries a fit hypothesis at all.
-
-  THE SECOND CONJUNCT IS THE RECORD BAND; THE THIRD IS THE COMPILER'S.  They are different bands
-  and the second does not imply what the third is for: the PPM lowering introduces ancilla, outcome
-  and parity wires this `.prog` never mentions (`9n+3 + 2 + 1` of them, measured off the compiled
-  artifact), and if they fall outside `dim` the channel is zero again — the SAME vacuity one layer
-  down.  `nparH` already carries this idiom (`base + 10*n + 2 ≤ dim`).
-
-  ## GAP 1 — TRUE, MEASURED, AND *NOT* WHAT THIS FILE PREVIOUSLY ASSUMED
-
-  **THE PREVIOUS VERSION OF §4 TOOK `c_equiv Cp Cs` AS ITS HYPOTHESIS, AND THAT HYPOTHESIS IS
-  UNSATISFIABLE.**  `c_equiv` is equality of the two channels on the WHOLE register, and the
-  compiled program acts on wires the source never touches — measured on the shipped artifact: 214
-  `anc[…]` and 281 `m[…]` mentions.  A reduction whose hypothesis cannot hold proves nothing; it is
-  the `∃ c … = c • …` trap in the shape of a transport theorem.  Withdrawn.
-
-  WHAT IS ACTUALLY TRUE, and it is now checked at BUILD TIME rather than argued:
-  `scripts/emitters/EmitNumericCases.lean` carries `dj1a1` and `dj1a0` — Deutsch–Jozsa's unitary core at
-  `n = 1`, both secrets — and `scripts/validation/validate_ppm_numeric.py` confirms
-
-      run(compiled, w) on |ψ⟩⊗|resources⟩  ==  scalar(w) · ( U_source|ψ⟩ ⊗ |sites(w)⟩ )
-
-  on **64/64 outcome branches for each**.  So the DATA register does carry the source unitary; the
-  branch dependence is a scalar; the resource wires end in a definite pattern.  The readout is
-  excluded from the case because the checker's reference is a flat UNITARY list — every gadget
-  under test is in that prefix.
-
-  ⇒ GAP 1 IS A PROOF GAP, NOT A CORRECTNESS GAP.  Closing it needs (a) the `quarterRot` gadget's
-  CHANNEL identity at arbitrary wires — `QuarterRotGeneral` gives the four branches at every axis,
-  but at the VECTOR level and for abstract `A`/`B`/`C`, so the concrete `P ⊗ Z_anc` relations and
-  the lift to a density channel are still owed — and (b) a composition rule along the gadget chain.
-  One gadget lowers to a `|Y+⟩` preparation, a CX parity ladder, a measurement, an unladder and two
-  conditional frames — eight branches — and `DJ` has about a hundred of them.  ◻ OWED, and it is
-  the central open problem of this lane, not an oversight in this file.
--/
 import FormalRV.Examples.Primer.SpecTargets
 import FormalRV.Examples.DJ.SpecTargets
 import FormalRV.Examples.Grover.SpecTargets
@@ -63,6 +6,41 @@ import FormalRV.QParamSpecPPM.Semantics.WriterArmVacuity
 import FormalRV.QParamSpecPPM.Semantics.ResourceLocal
 import FormalRV.QParamSpecPPM.Semantics.LoweringComposition
 import FormalRV.Examples.DJ.Proof
+
+/-!
+# Deutsch–Jozsa at the PPM layer: `DJ.qppm` spec and its reduction
+
+This module relates the spec of the compiled artifact `FormalRV/Examples/DJ/DJ.qppm` to the source `DJ.prog`: the
+`.qppm` spec is the `.prog` spec column by column (`dj_columns_transfer`), and the side conditions of `djC_correct`
+follow from the file's own `requires`, which reserves the record band and the compiler's ancilla, outcome and parity
+wires (`dj_fit_from_requires`, `dj_compiler_band_from_requires`). It reduces `ppmSpecSat` for the program to
+leaf-local hypotheses (`dj_ppmSpecSat_of_junk`) and then to a single one (`dj_ppmSpecSat_of_junk_fragment`), shows the
+unguarded form of that hypothesis unsatisfiable (`dj_hAvoid_unguarded_is_unsat`) and the guarded form dischargeable
+(`dj_hAvoid_of_fresh_on_band`). The channel identity of the compiled rotation gadgets remains open.
+
+## Gap 2: the precondition (closed)
+
+A `requires` that bounds only the qubit band (`0 < n ∧ n + 1 ≤ dim ∧ a < 2^n`) reserves nothing for
+the record band `[n+1, 2n+1)` or for the wires the compiler introduces. At an out-of-range wire
+`pad_u` is zero, so the channel is zero and `P·0·Pᴴ = 0` satisfies every band writer
+(`WriterArmVacuity`); `n = 2, dim = 3` was such a point. `DJ.prog` now requires
+`0 < n ∧ n + 1 + n ≤ dim ∧ 12*n + 8 ≤ dim ∧ a < 2^n`. The second conjunct is the record band; the
+third is the band of ancilla, outcome and parity wires the PPM lowering adds and the `.prog` never
+names. The second does not imply the third: wires of the compiler's band outside `dim` would make
+the channel zero again, one layer down.
+
+## Gap 1: the compilation fact `hLower` (open)
+
+`hLower` says the compiled channel is the source channel followed by junk on the compiler's band
+(`LowersUpToJunk`). Plain channel equality `c_equiv Cp Cs` on the whole register cannot serve as the
+hypothesis: the compiled program acts on ancilla and outcome wires the source never touches, so it
+is unsatisfiable. Proving `hLower` needs the `quarterRot` gadget's channel identity at arbitrary
+wires (`QuarterRotGeneral` gives the four branches at every axis, but at the vector level and for
+abstract `A`/`B`/`C`), lifted to the per-gadget leaves that `dj_hLower_assembles` composes. One
+gadget lowers to a `|Y+⟩` preparation, a CX parity ladder, a measurement, an unladder and two
+conditional frames (eight branches), and `DJ` has about a hundred of them.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

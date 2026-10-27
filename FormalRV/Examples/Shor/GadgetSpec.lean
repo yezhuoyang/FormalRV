@@ -1,98 +1,39 @@
-/-
-  FormalRV.Examples.Shor.Spec — **§5 VANILLA SHOR, AS A `GadgetSpec`.**  The assembly test.
-
-  `FormalRV/QParamSpec/SPECS.md` §5 states this spec in PROSE and CITES `FormalRV/QParam/SPECS_SHOR.md` §I
-  (V0–V5) rather than restating it — correct under *one gadget, one spec, one place*.  This file
-  is what makes that citation RESOLVE TO SOMETHING A PROOF CAN CONSUME: every §I line becomes a
-  field value of `FormalRV.QParamSpec.GadgetSpec` (`FormalRV/QParamSpec/Norm.lean:119`), so a missing line is
-  a TYPE ERROR rather than a silence.
-
-  ## WHAT IS SPECIFIED — and what is deliberately NOT
-
-  `FormalRV.QParamSpec.Programs.shor` (`FormalRV/QParamSpec/Programs.lean:97`).  **NOT** the frozen
-  `FormalRV.Shor.Program.shorProgram` (`ShorFull.lean:33`): a SIBLING, with the three `prim`s
-  replaced by definitions.  The modular-exponentiation stage is *character for character* the
-  frozen one (`ShorFull.lean:35-42` with `revIdx` inlined); the other three stages are
-  `FormalRV.QParamSpec.Oracles`' `nparH` / `qftInv` / `measurePhase`.
-
-  ## THE DELIVERABLE IS THE STATEMENT, NOT THE PROOF — and that is why §7 is a FUNCTION
-
-  A `GadgetSpec` bundles statements AND their proofs, so it cannot be *stated* without being
-  proved, and `sorry` is banned.  §7 therefore ships the ASSEMBLER: `shorSpec` takes the eight
-  obligations as hypotheses and returns the record.  It typechecks today with no proof and no
-  axiom, and it FORCES each obligation's statement to be exactly the record's field type — drift
-  in any line is a type error at `shorSpec`, not a silent divergence.
-
-  ## THREE THINGS THE PROSE SAID THAT ARE NO LONGER TRUE.  All three are FIXED in `SPECS.md`.
-
-  **(S1) §5 W⁺'s `prim` gap is CLOSED, in this exercise.**  It said *"three of the four stages are
-  `prim` names"*.  That is true of `shorProgram` and FALSE of `FormalRV.QParamSpec.Programs.shor`, whose four
-  stages are all `call`s into defined circuits.  Verified here, not assumed: §8's census shows the
-  program elaborates call-free and `Circ.comReady = true`.  ⇒ the LIVE gap is a different one and
-  is named in `W⁺`/`S` below: consuming `shorProgram_succeedsU_relaxed` needs TWO bridges that do
-  not exist (sibling-equivalence, and `denoteU ≡ toBaseCom`), not a dictionary hypothesis.
-
-  **(S2) `SPECS_SHOR.md` §I V1 specifies a stage the program does not have.**  V1 reads
-  *"prepare `|0⟩^m |1⟩` — inline, `ShorFull.lean:34`"* with *"R. count: 1 `X`"*.  `ShorFull.lean:34`
-  is `prim "npar_H" [var "m"]`, and neither `shorProgram` nor `FormalRV.QParamSpec.Programs.shor` contains an
-  `X` anywhere.  The accumulator-holds-`1` condition is an INPUT-STATE precondition, not a stage.
-  **WITHDRAWN 2026-08-14:** the draft said it "is carried in `W`" (`W5`).  It is not — `W5` is a
-  theorem of `0 < bits`, not a constraint on any `env` (see `W5`'s own comment).  The input state
-  is fixed by `shorInputRho`'s DEFINITION, and `S`/`A` are stated on that state; no `W` clause is
-  doing the work the draft attributed to one.
-
-  **(S3) The recorded "a controlled Toffoli does not lower" BLOCKER IS DEAD.**
-  `FormalRV/QParam/ExJK_ModExp.lean:643,663,693` (`toBaseCom_ctrl_eq_none`,
-  `ctrlCell_toBaseCom_eq_none`, `modExpStage_toBaseCom_eq_none`) proved the correctness path
-  closed for exactly this program.  The 2026-08-13 rewire of `toBaseCom`'s `.ctrl` arm
-  (`GateLangLower.lean:136`, `toGate?`/`Gate.ctrlBy` ⟶ `Com.control?`) REPAIRED it —
-  **and left that module RED**: `toBaseCom_ctrl_general` (`:623`) no longer typechecks, the four
-  blocker theorems are `sorryAx`-tainted, and `#verify_clean` REJECTS them at `:1107-1109,1123`.
-  ⇒ **`S` for §5 is now REACHABLE on the canonical path**, and the module cannot be imported to
-  say so.  See §6 for what that costs this file.
-
-  **RETRACTION 2026-08-20 — THE SECOND HALF OF (S3) IS STALE AND IS WITHDRAWN.**
-  *"and left that module RED"*, *"the four blocker theorems are `sorryAx`-tainted, and
-  `#verify_clean` REJECTS them at `:1107-1109,1123`"*, and *"the module cannot be imported"* are
-  all FALSE at HEAD.  `lake build FormalRV.QParam.ExJK_ModExp` completes successfully and all 42 of
-  its `#verify_clean` lines ACCEPT; the five theorems named above were **DELETED** by that module's
-  own 2026-08-14 retraction (`ExJK_ModExp.lean:619-645`), not left broken, and
-  `toBaseCom_ctrl_arm` replaced them.  `FormalRV/QParamSpec/FormalRV.Examples.Shor.R.lean` IMPORTS the module, which is the
-  refutation rather than an assertion.  The FIRST half of (S3) is unaffected: the `.ctrl` rewire
-  really did kill the correctness blocker.
-
-  ## THE ONE GAP THAT IS STILL LIVE, AND IT IS ON THE RESOURCE PATH
-
-  **`GadgetSpec.R_holds` IS FALSE FOR THIS PROGRAM.**  `xCtrlCost 3 = none`
-  (`GateLang.lean:1142`) — `Gate` has X/CX/CCX and no ancilla, so a Toffoli under one quantum
-  control has no cost — and the modexp cell is `ctrl j (embed m (call "modMulMCP" …))` over a body
-  full of `CCX`.  Hence `Circ.costSym (Circ.pevalAt … shor) = none` at EVERY `rknown`/`rfuel`.
-  This is not a parameter choice and not this file's proof effort: §6 pins it abstractly (`rfl`,
-  at abstract indices) and by census on the real program.  `shor_R_count` is stated anyway, in
-  full, because a spec whose obligation is unreachable is still the spec — and §6 makes the
-  unreachability a compiled fact rather than a footnote.
-
-  **2026-08-16 — TWO CHANGES, AND THE FIRST ONE IS A SPEC FIX.**
-
-  **(1) `W6` — THE NON-DEGENERATE BASE.**  `FormalRV/QParamSpec/FormalRV.Examples.Shor.NF4.lean` refuted this file's own
-  `N` column: `OF_post a N 0 m = if a % N = 1 then 1 else 0` (`ofPost_at_zero`), so at
-  `a ≡ 1 (mod N)` the DO-NOTHING program satisfied `shor_S`, `NF4` was TRUE and `shor_N_refuted`
-  was FALSE.  `shor_S_cskip_iff` localises the hole to exactly that base.  `W` now excludes it
-  (§3, `W6`), which is CORRECT SPECIFICATION — Shor's algorithm is stated for a non-trivial base;
-  at `a ≡ 1` the order is `1` and there is nothing to find — and §3a proves the narrowed `W` is
-  still inhabited (`shor_W_inhabited`, at `a = 2, N = 15, r = 4, m = 8, bits = 5`), so none of the
-  five `W`-conditioned obligations became vacuous.  ⇒ `FormalRV.Examples.Shor.NF4.shor_N_refuted_holds` DISCHARGES
-  `shorSpec`'s eighth slot.
-
-  **(2) `R_holds` IS NOW REFUTED BY A THEOREM, NOT BY A `#guard`.**  §9a's
-  `shor_R_holds_is_false`, and the adjudication (the PROGRAM is at fault, on emittability) with the
-  exact repair recipe.  `shorSpec` therefore remains uninhabitable — but the blocker has moved from
-  the `N` column to the `R` column, and it is now a compiled fact on both.
--/
 import FormalRV.QParamSpec.GadgetLibrary
 import FormalRV.QParamSpec.Norm
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ShorStatesAndHeadlineStatements
+
+/-!
+# Gadget spec of vanilla Shor (`SPECS.md` §5)
+
+This module states the `GadgetSpec` obligations for `FormalRV.QParamSpec.Programs.shor`, the defined-circuit
+sibling of the frozen `shorProgram` whose modular-exponentiation stage matches it and whose other stages are
+`nparH`, `qftInv` and `measurePhase`. It fixes the reader `look`, the environment `shorGenv`, the lowering
+`shorLower`, the wire bands and the input state `shorInputRho`, and states each line as its own definition:
+`shor_W` (the parsed `requires` plus the input condition, proved inhabited by `shor_W_inhabited` and
+excluding the degenerate base `a ≡ 1 mod N`), `shor_S` on the success probability `shorSuccessProb`,
+`shor_A`, `shor_R_count` with the controlled modular-multiplier counts, `shor_R_depth`, `shor_N_moves` and
+`shor_N_false_at`. It refutes four of the five falsifying configurations (`shor_N_refuted_of_NF4` reduces
+the rest to `NF4`), computes the symbolic cost `shor_costSym_eq` with checks at a pinned environment, and
+defines `shorSpec`, which assembles the record from the eight obligations taken as hypotheses.
+
+## Where the program departs from the prose
+
+`SPECS.md` §5 cites `FormalRV/QParam/SPECS_SHOR.md` §I (V0–V5) rather than restating it; this module
+turns each §I line into a field value of `GadgetSpec`, so a missing line is a type error.
+
+(S1) The frozen `shorProgram` has `prim` stages; all four stages of `FormalRV.QParamSpec.Programs.shor`
+are calls into defined circuits, and §11's census shows the elaborate is call-free and `comReady`.
+The gap that remains is a different one: consuming `shorProgram_succeedsU_relaxed` would need two
+bridges the tree does not have, equivalence of the two sibling programs and `denoteU ≡ toBaseCom`
+(§4).
+
+(S2) §I V1 bills a preparation stage, "prepare `|0⟩^m |1⟩`" with one `X`, but neither program contains
+an `X`. That the accumulator holds `1` is an input-state condition, fixed by the definition of
+`shorInputRho`, on which `S` and `A` are stated; no `W` clause does that work (clause W5 is a theorem
+of `0 < bits`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -180,7 +121,7 @@ def recBand (env : VarEnv) : Nat → Prop :=
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §2. THE INPUT STATE — a `W` clause, because the program has no preparation stage
 
-See header (S2): `SPECS_SHOR.md` §I V1 bills an inline `X` that no shipped term contains.  The
+See the module doc (S2): `SPECS_SHOR.md` §I V1 bills an inline `X` that no shipped term contains.  The
 accumulator therefore has to arrive holding `1`, and saying so is `W`'s job. -/
 
 /-- Bit `w` of a basis index, under the repo's own BIG-ENDIAN convention
@@ -458,7 +399,7 @@ conjunct is a THEOREM of `0 < bits`, true at every `env` (§11 sweeps `m ≤ 5`,
 The input state is pinned by `shorInputRho`'s definition — `S` and `A` are stated ON it,
 so it is not a hypothesis the caller can violate; the honest reading is a SELF-CHECK that
 the big-endian encoding of §2 decodes to the residue `1`.  KEPT (removing it would drop
-the only place the encoding is tied to the number `1`), RELABELLED, and the header's
+the only place the encoding is tied to the number `1`), RELABELLED, and the earlier
 claim that `W5` "carries" the §I V1 condition is withdrawn: there is nothing to carry.
 W6  **THE NON-DEGENERATE BASE — ADDED 2026-08-16.  THIS IS A SPEC FIX, NOT A WEAKENING.**
 

@@ -1,41 +1,3 @@
-/-
-  FormalRV.Examples.Grover.Parsed — **GROVER'S `R_count` COLUMN, STATED AND PROVED AS THE PARSE.**
-
-  ## THE LAW THIS FILE EXISTS TO OBEY
-
-  *"You cannot define any proof obligation in Lean.  All proof obligations are parsed from the
-  `.prog` files."*
-
-  `FormalRV/QParamSpec/FormalRV.Examples.DJ.Parsed.lean` did this for DJ's `A` column — the first of the tree's 35.  This is
-  the second, and it is the first on the RESOURCE rail: until now `FormalRV/QParamSpec/QParamMeaning.
-  specCostOK` had **no consumer at all**, because no shipped `.prog` file carried a `resource` line.
-  A meaning function with no consumer is green and dead.
-
-  ## AND THE COLUMN IT REPLACES WAS **VACUOUSLY TRUE**, NOT MERELY UNPARSED
-
-  `specCostOK` is `∀ (k, v) ∈ b.resource, …`.  With no `resource` line the list is `[]` and the
-  quantifier is empty, so `specCostOK groverReq …` held of **every** cost — including a cost that
-  disagreed with the program at every parameter point.  `grover_resource_is_not_empty` below is the
-  pin that this is no longer so; it is the whole reason the line had to be written before anything
-  could be proved about it.
-
-  ## WHAT IS DIFFERENT FROM `FormalRV/QParamSpec/Grover.lean`'s `groverRcount`
-
-  `groverRcount` (`Grover.lean:455`) is a Lean `def` quantified over a `CostExpr`.  `grover_R_count`
-  (`:775`) is a Lean `def` naming `groverCost` (`:449`), a Lean `def`.  Nothing in that chain reads
-  the shipped file, so all of it could drift from `FormalRV/Examples/Grover/GroverLegacy.prog` without a single
-  build going red.  The content of `grover_R_count_parsed` below is instead
-  `FormalRV/Examples/Grover/GroverLegacy.prog`'s own `resource` line, read by `FormalRV/QParamSpec/QParamParser.lean`,
-  reflected by `qparmspec_def`, and given meaning by `specCostOK`.  Delete the line from the file and
-  `grover_resource_is_the_parse` goes RED.  That is the whole point.
-
-  ## AND THE EXISTING PROOF IS REUSED, NOT REDONE
-
-  `grover_R_count_holds` (`Grover.lean:2310`, `#verify_clean`) already prices the elaborated
-  program at every parameter point with `2 ≤ n`.  Everything below it is arithmetic: the parsed
-  expressions are evaluated in ℂ and shown equal to `groverCost`'s ℕ fields.  The one real step is
-  `evalF_popcount` (§2), because the shipped file inlines `zeroBits` as a `Σ`.
--/
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamMeaning
@@ -45,6 +7,28 @@ import FormalRV.QParamSpec.QParam.QParamLayering
 -- 2026-08-22: the per-wire release facts for the WHOLE `ensures` band `[0, rec+n)`.  This
 -- import is what lets the `A` column be discharged HERE rather than described here.
 import FormalRV.Examples.Grover.Readout
+
+/-!
+# Grover obligations parsed from `GroverLegacy.spec`
+
+This module states Grover's resource, ancilla and outcome columns as the obligations parsed from
+`FormalRV/Examples/Grover/GroverLegacy.spec` (`groverReq`, read in the context `groverCtx`) and proves the
+resource and ancilla columns from the Lean results. `rfl` pins such as `grover_resource_is_the_parse` fix the
+parsed `resource` line, `grover_R_count_parsed_holds` proves `grover_R_count_parsed` (`specCostOK` at
+`groverCost`) from `grover_R_count_holds`, the one arithmetic step being the inlined `zeroBits`
+(`zeroBits_eq_sub`), and `grover_resource_refutes_a_wrong_clifford` shows that `specCostOK` can fail.
+`grover_R_depth_parsed_holds` discharges the `toffdepth` key through `specLayeringOK`, and
+`grover_A_parsed_holds` proves the parsed zero-band `assumes`/`ensures` triple from
+`Readout.grover_zeroAt_below_records`. The outcome column `grover_S_parsed` is stated at a quantified fuel and
+not proved here: it needs the identity between the file's signed binomial sum `grvAmp` and Lean's
+`sin((2k+1)θ)`.
+
+Every obligation here is the parse of the shipped file, not a Lean `def`: `groverRcount` and
+`grover_R_count` in `GadgetSpec` read nothing from the file and could drift from it, whereas deleting
+the `resource` line breaks `grover_resource_is_the_parse`. `specCostOK` is `∀ (k, v) ∈ b.resource, …`,
+so an empty `resource` list would hold of every cost; `grover_resource_is_not_empty` rules that out.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
@@ -291,8 +275,8 @@ theorem grover_resource_refutes_a_wrong_clifford
 — the `4*k` gap from pricing each `CZ` at one Clifford instead of `crzCost`'s three.
 
 THIS IS WHY THE SHIPPED LINE READS `+ 6` AND NOT THE CORPUS'S `+ 2`.  A verbatim port would have
-produced an obligation this very theorem refutes, and the deviation is recorded in
-`FormalRV/Examples/Grover/GroverLegacy.prog`'s own header rather than made silently. -/
+produced an obligation this very theorem refutes, and the deviation is recorded by this
+theorem rather than made silently. -/
 theorem grover_corpus_clifford_is_refuted :
     ¬ specCostOK groverReq groverDefs 64 (groverCtx 20 4 1 9 4 8)
         { groverCost 4 1 9 with cliff := 30 } := by

@@ -1,41 +1,27 @@
-/-
-  FormalRV.Examples.Pauli.Resource —
-  **THE RESOURCE COLUMN FOR THE `Small/9x_Pauli*` LADDER — AND RUNG 4 WAS REFUTED.**
-
-  The five `90..94` files are the corpus's deliberately-minimal ladder: one gate, then sequencing,
-  then a parametric loop, then a loop with a COMPILE-TIME conditional, then a gadget call.  Three
-  columns are discharged here (`Pauli`, `PauliLoop`, `PauliCond`).
-
-  **`PauliCond` DECLARED `clifford: n` FOR A BITMASK LOOP.**  Its `if` is decided at
-  ELABORATION — the file's own margin says so — so cell `i` is an `X` when bit `i` of `cst` is set
-  and `skip` otherwise, and the gate count is `popc(n, cst)`, never the register width.  Measured:
-
-      n=3 cst=5  → clifford 2   (declared 3)
-      n=5 cst=21 → clifford 3   (declared 5)
-      n=4 cst=0  → clifford 0   (declared 4)
-      n=4 cst=15 → clifford 4   (declared 4)   AGREES — and ONLY here
-
-  **THE COINCIDENCE IS THE FINDING.**  `n` is right exactly at `cst = 2^n - 1`, the all-bits-set
-  point — which is the first point anyone asking *"does the loop run n times?"* would pick.  The
-  file already anticipates that trap for the STATE column (*"proving only the `then` branch would be
-  sound exactly when `cst` has every bit set"*) and the RESOURCE column fell into it anyway.
-  `r93_old_n_is_right_at_all_bits_set` states the agreement explicitly so the defect cannot be
-  re-derived from it, and `r93_refutes_the_old_n` re-runs the predicate against the rejected number.
-
-  `PauliCall` IS NOT CLOSED HERE.  Its whole point is that the two rails inline through
-  different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says which
-  door it is about, and guessing that is how a row becomes decoration.
-
-  `depth` / `width` / `qubits` are NOT `specCostOK` keys and are left exactly as declared — they
-  are a different, still-unproved claim, and repairing them by eye would be this same defect in a
-  new place.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Cost.CostEnvCongr
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
+
+/-!
+# Resource column of `PauliCall.prog`
+
+This module reads the gadgets, program, defines and both spec rows of
+`FormalRV/Examples/PauliCall/PauliCall.prog` as parses (`g94`, `p94`, `d94`, `r94`, `r94L`) and computes costs
+through `elabAt`: `loadConst_cost` gives the gadget's Clifford count as the popcount of the constant, and
+`p94_cost` the program's. It proves that both declared resource lines hold (`r94L_specCostOK`,
+`r94_specCostOK`), that a wrong Clifford count is rejected (`r94_refutes_a_wrong_clifford`,
+`r94L_refutes_a_wrong_clifford`), and that the register width is the wrong count at a sparse constant
+(`r94_refutes_the_width_at_a_sparse_constant`) and agrees only when all bits are set
+(`r94_width_is_right_at_all_bits_set`).
+
+The `if` in `loadConst` is decided at elaboration, so cell `i` is an `X` when bit `i` of the constant is set
+and `skip` otherwise: the Clifford count is `popc(n, cst)`, which equals the width `n` only at
+`cst = 2^n - 1`, the point a check of "the loop runs `n` times" would pick. The costs are those of the `elabAt`
+rail; the `toCircFreshInlined` rail inlines the call by another route and is not covered. Only the five
+`Cost` keys are checked by `specCostOK`; the declared `depth`, `width`, `ops` and `qubits` are not proved here.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.Examples.PauliCall

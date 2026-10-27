@@ -1,71 +1,28 @@
-/-
-  FormalRV.Examples.Shor.NF4 — **`NF4`: THE HOLE, ITS EXACT EXTENT, AND ITS REPAIR.**
-
-  ## WHAT THIS MODULE FOUND (2026-08-15), AND IT WAS RIGHT
-
-  It was opened to REFUTE `NF4` — the last of `shor_N_false_at`'s five limbs, the one
-  `shor_N_refuted_of_NF4` (`Shor.lean`) reduces the whole `N` obligation to.  It could not be
-  refuted **against `shor_W` as it then stood**, because `NF4` was TRUE, and §A–§E below are that
-  disproof.  `Shor.lean:500-503` asserted *"With `r_found` it must not: `Order` gives `0 < r`, and
-  `OF_post a N 0 m` cannot return a positive order from the outcome `0`."*  `ofPost_at_zero` is the
-  counterexample, ∀ `a N m`:
-
-      OF_post a N 0 m  =  if a % N = 1 then 1 else 0
-
-  The 0-th CF convergent of `0/2^m` has denominator `1` and the Euclid step immediately hits
-  `m = 0`; `modexp a 1 N = a % N`.  So at `a ≡ 1 (mod N)` the post-processor returns `1` FROM THE
-  OUTCOME `0`, `Order a r N` then forces `r = 1`, the whole Born mass sits on `y = 0`, and the
-  DO-NOTHING program `Com.cskip` satisfied `shor_S`.  The old `W` ADMITTED that point: `W2`'s
-  `BasicSettingRelaxed` asks only `0 < a ∧ a < N`, and `W3` is satisfied by `ainv = 1`.
-
-  ## WHAT CHANGED (2026-08-16) — THE **SPEC** WAS THE GUILTY SIDE, AND IT IS FIXED
-
-  The previous header said the repair was *"NOT applied here, deliberately"*, on the ground that
-  narrowing `W` weakens every `W`-conditioned obligation and *"a spec may only be STRENGTHENED"*.
-  **That reading is withdrawn, on the owner's adjudication, and it was the wrong call**:
-
-  * the PROGRAM is not defective at `a ≡ 1 (mod N)`.  The order genuinely IS `1`, the phase
-    register genuinely does read `y = 0`, and the post-processor genuinely does return `1`.  Every
-    object behaves correctly; there is simply nothing to find.
-  * ⇒ by the rule *a spec that is false of a correct program is a WRONG SPEC*, the fault is `W`.
-    Shor's algorithm is specified for a NON-TRIVIAL base — `a ≡ 1 (mod N)` is settled classically
-    before the circuit is ever built — so a `W` admitting it was stating the algorithm outside its
-    own domain.  `Shor.lean` §3 now carries `W6 : look env "a" % look env "N" ≠ 1`.
-
-  **THE NARROWING IS EXACT, AND BOTH HALVES ARE COMPILED HERE.**
-  * `shor_S_cskip_iff` — at EVERY `W`-admitted point, `shor_S dim env Com.cskip ↔ a % N = 1`.  So
-    the hole was that base and nothing else, and `W6` removes exactly it.
-  * `witnessEnv_satisfies_W1_through_W5` — the excluded configuration, EXHIBITED
-    (`dim = 20, m = 3, bits = 2, N = 2, a = 1, ainv = 1, rec = 14`), clears every other clause;
-    `witnessEnv_is_excluded` shows `W6` is what now rejects it.  ⇒ the narrowing drops one point
-    class, not a family of honest instances.
-  * `witness_prob_is_one` — and at that point the do-nothing program really did score `1` against
-    a bound `κ/(log₂ 2)⁴ = κ < 1`.  The hole was real, not a technicality.
-  * NON-VACUITY: `Shor.lean`'s `shor_W_inhabited` exhibits a `W`-admitted point AFTER the
-    narrowing (`a = 2, N = 15, r = 4, m = 8, bits = 5`, `dim = 39`), with a non-trivial order.
-
-  ⇒ `shor_N_refuted_holds` (§G) DISCHARGES `shorSpec`'s eighth slot, routed through the repo's own
-  `shor_N_refuted_of_NF4`.
-
-  ## `shorSpec` IS STILL UNINHABITABLE — BUT THE BLOCKER HAS MOVED TO THE `R` COLUMN
-
-  `no_shorSpec_can_be_assembled` survives, with its argument list still `shorSpec`'s verbatim, and
-  it discharges from the FIFTH argument, not the eighth: `Shor.lean` §9a's `shor_R_holds_is_false`.
-
-  **2026-08-20 — THE REASON THIS PARAGRAPH GAVE IS OBSOLETE.**  It read: *"`shor_R_holds_is_false`
-  proves `Circ.costSym (Circ.pevalAt … shor) = none` by kernel `rfl`.  That is a PROGRAM defect on
-  the emittability axis (an outer `Circ.ctrl` over a `CCX`-dense body is a three-controlled `X`,
-  which `Gate` cannot emit and `xCtrlCost` correctly refuses to price)."*  `Gate` is not the
-  lowering's target set — `Circ.toBaseCom` controls each `embedU` leaf over `{R, CNOT}` — and the
-  cost model has been repaired to price exactly that.  `costSym` of the program is now `some`.
-
-  `shor_R_holds` is STILL false, and the third and current verdict is a SPEC-CLAUSE defect:
-  `shor_R_count`'s `R2` (`toff ≤ m·16·bits²`) and `R3` (`rot = (m−1)(m−2)`) are closed forms for
-  the UNCONTROLLED multiplier.  At `m = bits = 3` the program's real counts are 3675 Toffolis
-  (bound: 432) and 15554 rotations (claim: 2).  See `Shor.lean` §9a.
--/
 import FormalRV.Examples.Shor.GadgetSpec
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Shor's `NF4` limb and the degenerate base `a ≡ 1 (mod N)`
+
+This module discharges the `N` obligation of the vanilla Shor spec through its last limb `NF4`. It computes
+the order-finding post-processor at outcome `0` (`ofPost_at_zero`: `OF_post a N 0 m` is `1` exactly when
+`a % N = 1`), so at a base `a ≡ 1 (mod N)` the do-nothing program `Com.cskip` meets `shor_S`; at every
+`shor_W`-admitted point this happens iff `a % N = 1` (`shor_S_cskip_iff`), and the witness `witnessEnv`,
+which clears the other `W` clauses and scores probability `1` (`witness_prob_is_one`), is excluded by `W`'s
+non-degenerate-base clause (`witnessEnv_is_excluded`). From this it proves `shor_NF4_refuted` and
+`shor_N_refuted_holds` (via `shor_N_refuted_of_NF4`), and builds `shorSpec_nRefutedFilled` with that slot
+filled.
+
+At outcome `0` the 0-th continued-fraction convergent of `0/2^m` has denominator `1` and the Euclid step stops
+at once, so the candidate order is `1`, accepted when `modexp a 1 N = a % N` is `1`. At such a base
+`Order a r N` forces `r = 1` and the whole Born mass sits on `y = 0`: the program is correct there, and the
+repair is to the precondition, since Shor's algorithm is specified for a non-trivial base and
+`a ≡ 1 (mod N)` is settled classically. The witness `witnessEnv` (`dim = 20`, `m = 3`, `bits = 2`, `N = 2`,
+`a = 1`, `ainv = 1`, `rec = 14`) satisfies every other clause (`witnessEnv_satisfies_W1_through_W5`), and
+there `Com.cskip` scores `1` against the bound `κ/(log₂ 2)^4 = κ < 1`. `shor_W_inhabited` shows the
+narrowed precondition is still inhabited.
+-/
+
 open FormalRV.Examples.Shor.Spec
 open FormalRV.QParamSpec
 

@@ -1,29 +1,20 @@
-/-
-  FormalRV.Examples.Grover.Assembly — the `grover_S` assembly and its honest residual.
-
-  Produced in parallel with `FormalRV.Examples.Grover.Init.lean`, which reduces `grover_S` to a SINGLE hypothesis;
-  this module's `grover_S_of_pieces` takes two.  Both are kept: they are independent reductions of
-  the same obligation, and having two makes the residual checkable from either side.
-
-  **THE READOUT CELL MIGRATED AND `gR` MOVED WITH IT.**  `Circ.toBaseCom` now honours
-  `Circ.measure`'s RECORD index, so the program's own readout cell is
-  `Circ.mzInto i r = measure i r ⨾ cif r (X i)` where it was
-  `Circ.mzRecord i r = measure i i ⨾ cif i (CX i r ⨾ X i)` — the `CX` copy is gone.  `gR` (§1) is
-  pinned to `groverProg` by `rfl`, so it is written at the new cell.  NOTHING ELSE HERE MOVED:
-  the fuel split is still 32 → 31/30/30, and `Read.grover_readsProb_of_premeasurement` is still
-  applied at `g = 25` (its `g + 5` binder), so no claim in this file changed CONTENT.
--/
-
-/-
-  LANE: Grover — the `grover_S` assembly.
-  This block used to read "SCRATCH — `grover_S` ASSEMBLY.  Contains a deliberate SENTINEL that
-  MUST error."  That claim is FALSE and is corrected rather than deleted: there is no sentinel in
-  this file, the module compiles clean, and what states its standing is the five `#verify_clean`
-  lines at the foot.
--/
 import FormalRV.Examples.Grover.L2
 import FormalRV.Examples.Grover.Read
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Grover `grover_S` assembly from named pieces
+
+This module reduces the Grover success-probability obligation `grover_S` to named `Prop`s stated on the
+program's own sub-blocks: it splits `groverProg` by `rfl` into the opening Hadamard band `gH`, the iteration
+loop `gK` and the readout band `gR` (`groverProg_split`), states `HBandUniform` and `LoopIsIterate`, and proves
+`grover_S_of_pieces` from them using `L2`, `L3.groverProb_eq_sq` and `Read.grover_readsProb_of_premeasurement`.
+`hBandUniform_holds` discharges the first piece from `Ex1_ParallelH`, so `grover_S_of_loop` leaves
+`LoopIsIterate` as the one hypothesis. `loopIsIterate_interface_is_inhabited` and `loop_lowers_at_every_W`
+show that the remaining piece is not vacuous; `FormalRV.Examples.Grover.Init` gives an independent reduction
+of the same obligation.
+-/
+
 open FormalRV.QParamSpec
 
 

@@ -1,49 +1,3 @@
-/-
-
-  FormalRV.Examples.MeasAdder — **`MeasAdder.prog`, BOUND TO LEAN.**
-
-
-
-  The corpus's largest uniform block: 12 gadgets, 13 spec blocks.  **10 of the 13 are proved
-
-  here** — §6–§11 are the six `basis → basis` rows, and §12–§16 are FOUR MEASURING rows.
-
-
-
-  **THE "13 OF 13 ARE `basis → basis`" LINE THIS HEADER USED TO CARRY WAS WRONG**, and §12
-
-  is why: `MeasAdderState.StL_release_refuted` PROVES that a release cell has no basis-function
-
-  ledger entry, so `gidneyMeasLastRev`, `gidneyMeasInteriorRev`, `gidneyMeasFirstRev` and
-
-  `measANDNRelease` are OUT of `BasisRail.specTriple_of_basis_relabel`'s scope as a matter of
-
-  fact, not of effort.  `scripts/surveys/survey_basis_rows.py` now reads this file as 6 basis + 7
-
-  phase/measuring; run it rather than trusting a number written down here.
-
-
-
-  A corpus of `qparmspec_def`s with no theorem about them is
-
-  `a-green-module-can-be-dead-only-a-consumer-reveals-it` — the parse is not the proof.  The pins
-
-  are `rfl`, so they at least fail loudly if the `.prog` drifts.
-
-
-
-  The `define` table here is DEEP — `flip`/`xorInto`/`cxV` call each other, and `.app` is the
-
-  only fuel-consuming arm, so any row mentioning them must carry `fuel + k` for `k` at least the
-
-  call depth (`recursive-defines-are-fuel-bounded`).  Read them through `BasisRail` §3.
-
-
-
-  No `sorry`, no `axiom`, no `native_decide`.
-
--/
-
 import FormalRV.QParamSpec.Basis.Rail
 
 import FormalRV.QParamSpec.QParam.QParamFromProg
@@ -62,6 +16,39 @@ import FormalRV.QParamSpec.Basis.MeasChainBasis
 import FormalRV.Examples.MeasAdder.Ancilla
 import FormalRV.QPE.ControlledGates
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# `MeasAdder.prog` bound to Lean: the thirteen spec rows
+
+This module parses `MeasAdder.prog` into the gadget environment `maGadgets` and the spec table `maDefs`,
+pins its thirteen `assumes`/`ensures` blocks and its `define` table (`bit`, `flip`, `xorInto`, `cxV`,
+`ccxV` and cell values such as `vFirst`, `vInt`, `vCas`, `vFwd`) against `Nat` models, and proves a
+`specTriple` row `*_meets_its_spec` for each block. The six basis rows (`gidneyFirst`, `gidneyInterior`,
+`gidneyLast`, `finalCxCascade`, `gidneyForwardProp`, `gidneyForward`) go through the basis drivers of
+`BasisRail`; the four measuring release rows (`gidneyMeasLastRev`, `gidneyMeasInteriorRev`,
+`gidneyMeasFirstRev`, `measANDNRelease`) use the release calculus imported from `MeasAdder.State` and
+`MeasAdder.Ancilla`, with the release channel as an explicit two-term mixture. The composite rows
+`gidneyMeasReverse_meets_its_spec` and `gidneyAddMeasured_meets_its_spec` and the program row
+`measAdder_meets_its_spec` compose these through the `bandMix` mixture ledger `MxLC`.
+
+## Structure
+
+§1–§5 read the program and spec halves from the file, pin the blocks and the `define` table, and read each
+define as a `Nat` value. §6–§11 are the six basis rows, through `BasisRail.specTriple_of_basis_relabel`.
+§12–§16 are the four measuring rows: a release cell's output is a two-term mixture (the record wire carries
+the outcome), and `StL_release_refuted` proves it has no basis-function ledger entry, so these rows are
+outside the relabelling driver's scope and use the support driver `specTriple_of_basis_support` instead.
+§17 and P1–P13 build the composite rows.
+
+## Fuel
+
+The `define` table nests (`cxV` and `ccxV` call `xorInto`, which calls `flip`, which calls `bit`), and `.app`
+is the only fuel-consuming arm of `evalF`, so a row mentioning these defines carries fuel `F + k` with `k` at
+least the call depth; a `∀ m` claim about a recursive define is false past its fuel. The pins are `rfl`, so
+they fail as soon as `MeasAdder.prog` drifts, and an unresolved define evaluates silently to `0`, so rows are
+stated against `maDefs`, never `[]`.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 

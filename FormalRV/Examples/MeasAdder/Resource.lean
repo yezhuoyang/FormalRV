@@ -1,56 +1,3 @@
-/-
-  FormalRV.Examples.MeasAdder.Resource — THE RESOURCE COLUMN OF `FormalRV/QParamSpec/MeasAdder.lean`.
-
-  Targets FOUR of the ten hypotheses of `measAdderSpec`: `hR`, `hRsame`, `hRspace`, `hRdepth`.
-
-  THE `R` PATH IS INDEPENDENT.  No PROOF below mentions `BaseCom`, `c_eval`, `pureOf`, `proj` or
-  a matrix — the two-path discipline of `FormalRV/QParamSpec/Norm.lean`'s header, made structural.  The
-  only objects the proofs touch are `Circ`, `Cost`, `CostExpr`, `Circ.costN?`, `Circ.costSym`,
-  `Circ.pevalAt`, `Circ.wires`, `Layering.opSupports` and `ExH.circDepth`/`opWires`.
-  (`measAdderSpec_resourceSlotsFilled` names `BaseCom` only because `measAdderSpec`'s OTHER
-  hypotheses do — it supplies none of them.)
-
-  ## 2026-08-19 — `cb` LEFT `params`, AND THE RECORD REVERSED.  WHAT MOVED IN THIS FILE.
-
-  Two program-layer changes landed together; `FormalRV/QParamSpec/MeasAdder.lean`'s header states both.
-  Read this list as the RESOURCE column's answer to "did any number move?" — and the answer is
-  **no number moved, and four statements did**.
-
-  **(1) THE RECORD BASE IS DERIVED.**  `MeasAdderLegacy.prog` is `params n` / `program[q: 3·n, c: n]:`
-  with body `gidneyAddMeasured(n, 3·n)`, so the shipped term is
-  `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM` (MEASURED by
-  `repr`) and `cbOf env = 3 * nOf env`.  Consequences here:
-  * `measAdderProg_elab_cost`, `measAdderProg_elab_sups`, `measAdderProg_elab_len` each PIN the
-    argument list in a `show`/`rw`, so all three FAILED LOUDLY and are re-transcribed.  They are
-    still written literally, not as `_`: that is what made this change visible instead of silent.
-  * `measAdder_R_holds` lost its `∀ cb` — upstream's `measAdder_R_count` did, because the binding
-    is dead and the quantifier ranged over nothing the program reads.
-  * `measAdder_R_space_split_measured` moved off `[("n",2),("cb",0)]`, a point the OLD
-    `measAdder_W` EXCLUDED (`3n ≤ cb` reads `6 ≤ 0`), onto `[("n",2)]`, which is PROVED admitted.
-  * `measAdder_record_column_follows_cb` became **FALSE** and is split into
-    `gadget_record_column_follows_cb` (the original content, on the gadget, where `cb` is still a
-    real parameter) and `measAdder_record_column_is_derived_not_declared` (what is true instead).
-    Its old witness `[38, 37]` cannot be kept verbatim anywhere — see (2).
-
-  **(2) THE RELEASE-TO-SLOT MAP REVERSED.**  `gidneyMeasReverse` allocates in TIME order: the cell
-  that runs FIRST gets slot `cb`, the loop's trip `k` gets `cb + 1 + k`, the cell that runs LAST
-  gets `cb + n − 1`.  `Circ.measSlots` is therefore ASCENDING `[3n, 4n)` where it was DESCENDING.
-  Consequences here:
-  * the two `hloop` pins (in `gidneyMeasReverse_elab_cost` and `_elab_len`) transcribe the interior
-    cell's second argument and had to follow it from `cb` to `cb + 1 + k`.
-  * **AND NOTHING ELSE**, which is a fact about the cost model rather than luck: `Circ.costN?`
-    prices by CONSTRUCTOR and `Layering.opSupports` emits one entry per NODE, so neither can see a
-    permutation of the record band.  RE-MEASURED on both `R`-side objects at `n ∈ {2,…,8}`:
-    `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }`, `opWires.length = 14n−6`,
-    `circDepth = 12n−5` (19 / 31 / 43 at `n = 2,3,4`).  Not one figure in this file changed.
-
-  **AND THE ANTI-VACUITY OBLIGATION IS DISCHARGED HERE TOO** (§R4b).  Every claim in this file is
-  `∀ dim env, measAdder_W dim env → …`; had `cbOf` been left reading `"cb"` out of an environment
-  that no longer binds it, `W` would have had NO INHABITANT and all of it would have been vacuously
-  true with the build green.  `measAdder_R_same_object_at_the_admitted_point` and
-  `measAdder_R_count_at_the_admitted_point` spend `measAdder_W_inhabited` so the file cannot be
-  read as evidence for a hypothesis nothing satisfies.
--/
 -- `MeasAdderStructure`, NOT `MeasAdder`: the eleven `*_defines` this file used to carry in a
 -- §R0 of its own are ONE copy now, declared there.  The two lanes ran concurrently and each had
 -- to compile standalone; on merge the duplicate block was deleted rather than renamed.
@@ -63,6 +10,46 @@ import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.QParamSpec.Core.Ledger
 -- §R5b: `Circ.measSlots`, the classical-slot column that pairs with `Circ.qubitWires`.
 import FormalRV.Shor.Program.Elaborate
+
+/-!
+# Resource column of the measured Gidney adder
+
+This module discharges the resource obligations of `measAdderSpec` using only `Circ`-level objects (costs,
+wires, operation supports and depth), never a state or a matrix. Per-gadget cost ledgers on the elaborated
+term (`gidneyFirst_elab_cost`, ..., `measAdderProg_elab_cost`) and the symbolic cost `measAdder_costSym_eq`
+give `measAdder_R_holds` (`t = 7n`, `toff = n`, `cliff = 14n − 6`, `rot = 0`, `meas = n`) and the weld
+`measAdder_R_same_object_holds` between the elaborated and the symbolic object. It splits the space line into
+qubit wires and record slots (`measAdder_R_space_split`), proves the depth line's non-vacuity guard
+(`measAdder_R_depth_supports`) and its operation count `14n − 6` (`measAdder_R_depth_ops`) through the
+`SupLen` ledger, and assembles partially filled records such as `measAdderSpec_resourceSlotsFilled`,
+`measAdderSpec_fourSlotsFilled` and `measAdderSpec_ofDepthEq`, with anti-vacuity checks at the admitted
+point `n = 2`, `dim = 8`.
+
+## Scope
+
+It targets four hypotheses of `measAdderSpec`: `hR`, `hRsame`, `hRspace` and `hRdepth`. The ASAP depth
+`circDepth = 12n − 5` (measured 19, 31, 43 at `n = 2, 3, 4`) is left as the hypothesis of
+`measAdder_R_depth_of_depth`. No proof mentions `BaseCom`, `c_eval`, `pureOf`, `proj` or a matrix: the
+proofs touch only `Circ`, `Cost`, `CostExpr`, `Circ.costN?`, `Circ.costSym`, `Circ.pevalAt`,
+`Circ.wires`, `Layering.opSupports`, `circDepth` and `opWires`. `measAdderSpec_resourceSlotsFilled`
+names `BaseCom` only because the other hypotheses of `measAdderSpec` do; it supplies none of them.
+The anti-vacuity results (§R4b) spend `measAdder_W_inhabited`, so no claim here is about an empty `W`.
+
+## The record band
+
+The program passes record base `cbOf env = 3n`, and `gidneyMeasReverse` allocates slots in time order:
+the cell that runs first gets `cb`, interior trip `k` gets `cb + 1 + k`, the last cell gets `cb + n − 1`,
+so `Circ.measSlots` is ascending `[3n, 4n)`. No cost or depth figure depends on this map: `Circ.costN?`
+prices by constructor and `Layering.opSupports` emits one entry per node, so neither sees a permutation
+of the record band. `gadget_record_column_follows_cb` states the record column on the gadget, where
+`cb` is a real parameter; `measAdder_record_column_is_derived_not_declared` states it for the program.
+
+`measAdderProg_elab_cost`, `measAdderProg_elab_sups` and `measAdderProg_elab_len` transcribe the
+program's argument list literally, and the `hloop` pins in `gidneyMeasReverse_elab_cost` and
+`gidneyMeasReverse_elab_len` transcribe the interior cell's slot argument, so a change to the program's
+call or slot allocation fails these proofs instead of passing silently.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisCostAlgebra
 

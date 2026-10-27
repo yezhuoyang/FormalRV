@@ -1,33 +1,20 @@
-/-
-  FormalRV.Examples.MeasAdder.ShiftedLedger —
-  **THE MEASURED REVERSE SWEEP'S TWO CELLS, AT A BASE.**
-
-  `Gidney2025.prog` writes five step gadgets under `@ shift(off)`, and `MeasAdderShift` supplied
-  the map half (`shiftMap`).  This is the channel half — and it is far smaller than it looks,
-  because tracing `MxLC_ncTail` down shows the base-zero assumption bottoms out in exactly TWO
-  per-cell lemmas:
-
-      MxLC_maFirstRev   the last trip of the reverse sweep
-      MxLC_maIntRev     an interior trip
-
-  Everything ELSE was already offset-ready: `maIntRevComAt` / `maFirstRevComAt` are defined at an
-  offset (with `_zero` specialisations), `ncCell_eq_maCells` takes `off`, `MxLC_revLoop` is generic
-  over the cell, `ma_cx_chan` and `mxInto_chan_mixture` take arbitrary wires, and
-  `maFix_fixes_smul_pureOf` already carries an `off`.  `MxLC dim CB m` itself never moves, because
-  `Circ.toBaseCom`'s `.measure` arm deliberately leaves the RECORD index unshifted.
-
-  So no permutation-conjugation transport is needed.  The offset versions are the SAME proofs
-  with `off + ·` wires, and the data maps become `shiftMap off (…)` by `MeasAdderShift` §3.
-
-  **`cxA_shift` READS `x + b`, THE CELLS ARE WRITTEN `off + x`.**  Same number, different term,
-  so every use needs the commutation.  That is the friction the two shift conventions
-  (`shiftGate`'s `q + b` against `gateShift`'s `off + q`) push down into this file.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Examples.MeasAdder.Shift
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
+
+/-!
+# The measured adder's reverse-sweep and forward cells at an offset
+
+This module gives the channel half of placing the measured adder under `@ shift(off)`, as the step gadgets of
+`Gidney2025.prog` are: quantum wires move to `off + q` while the record index stays unshifted, so `MxLC dim CB m`
+does not move and the data maps become `shiftMap off (...)` from `MeasAdder.Shift`. It proves the offset fixup
+and release (`mlrFixAt_fixes`, `ma_release_chanAt`), the two reverse-sweep cell lemmas `MxLC_maFirstRevAt` and
+`MxLC_maIntRevAt`, the loop and the carry-free tail at a base (`MxLC_revLoopAt`, `MxLC_ncTailAt`), and on the
+forward side the shifted cell actions (`cxAct_shift`, `vFirstAct_shift`, `vIntAct_shift`), the fold lemma
+`foldl_shiftMap` and the forward cells' basis action (`fpCell_zero_basisAt`, `fpCell_succ_basisAt`), with
+anti-vacuity checks that the shifted cell differs from the unshifted one.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

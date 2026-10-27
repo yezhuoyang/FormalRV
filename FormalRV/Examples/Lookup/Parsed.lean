@@ -1,41 +1,29 @@
-/-
-  FormalRV.Examples.Lookup.Parsed — **LOOKUP'S `resource` COLUMN, AS A PARSE OF `LookupLegacy.prog`.**
-
-  ## WHAT WAS MISSING
-
-  `FormalRV/Examples/Lookup/LookupLegacy.prog` carried ONE spec line — `requires` — until 2026-08-21.  Its
-  `resource`, `outcomes` and the whole `define` block lived only in the design corpus
-  (`FormalRV/QParamSpec/QParam/Lookup.prog`).  They are ported now, and this file states the `R_count` column AS the
-  parse and proves it by reusing `LookupResource.lookup_R_count_holds`.
-
-  ## THE THING THAT MADE THIS LANE DIFFERENT FROM THE OTHER FOUR
-
-  DJ's and Grover's `resource` lines are arithmetic in the parameters.  Lookup's `clifford` is
-
-      7 * (2^d - 1) + 1 + (Σ k < 2^d . wordPop(W, T[k]))
-
-  — a `Σ` over a `define` CALL over an ARRAY READ, with a SECOND `Σ` inside the callee's body
-  (`wordPop(n, x) = Σ m < n . bit(x, m)`, `bit(e, k) = (e >> k) % 2`).  Three of the language's
-  hardest arms at once, and `.app` is the ONE fuel-consuming constructor.
-
-  THE ANSWER WAS NOT A FOURTH BESPOKE POPCOUNT LEMMA.  `QParamEval.evalF_sum_nat` states the
-  general fact once — *a `Σ` whose body reads as a ℕ-valued function of the index reads as that
-  function's ℕ sum* — and this file applies it twice, at two different fuels, with `evalF_app_any`
-  peeling one `define` in between.  THE FUEL IS PART OF THE MEANING: the outer `Σ` runs at 64, the
-  `wordPop` body at 63, the `bit` body at 62, and each step is a THEOREM about that fuel, not an
-  approximation of an idealised evaluator.
-
-  **AND THE PARAMETER SHADOWING IS REAL AND CORRECT.**  `bit`'s second parameter is named `k` —
-  the SAME name the outer `Σ` binds.  `evalF`'s `.app` arm PREPENDS the callee's parameters to
-  `c.vars`, so `bit`'s `k` shadows the table index `k`, which is what the corpus intends.  Had the
-  arm appended instead, `bit(x, m)` would have read the ROW index as the BIT index and this file
-  would have proved a false cost with no visible symptom.
--/
 import FormalRV.Examples.Lookup.Resource
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.QParamSpec.QParam.QParamEval
+
+/-!
+# Lookup's `resource` column as a parse of `LookupLegacy.prog`
+
+This module states the `R_count` column of Lookup as the parse of the `resource` line and `define` block of
+`FormalRV/Examples/Lookup/LookupLegacy.prog` and proves it by reusing
+`FormalRV.Examples.Lookup.Spec.lookup_R_count_holds`. The Clifford count `7 * (2^d - 1) + 1 + Σ k < 2^d .
+wordPop(W, T[k])` nests a sum over a `define` call over an array read, and the file evaluates it with two
+applications of the general rule `QParamEval.evalF_sum_nat` at fuels 64 and 63, peeling one `define` with
+`evalF_app_any` (`sum_bits_eq_wordPop`, `evalF_bit_call`, `evalF_wordPop_call`). The results are
+`lookup_R_count_parsed_holds` and the control `lookup_resource_refutes_a_table_blind_cost`; the callee's
+parameter `k` correctly shadows the outer table index because `evalF` prepends a callee's parameters.
+
+The callees are `wordPop(n, x) = Σ m < n . bit(x, m)` and `bit(e, k) = (e >> k) % 2`. `.app` is the only
+fuel-consuming constructor of `evalF`, so the fuel is part of each statement: the outer `Σ` is evaluated at
+fuel 64, the `wordPop` body at 63 and the `bit` body at 62, each step a theorem at that fuel (table in §3).
+`bit`'s parameter `k` has the same name as the outer table index; were callee parameters appended rather than
+prepended to `c.vars`, `bit(x, m)` would read the row index as the bit index and the file would prove a false
+cost. What the file does not claim (`toffdepth`, `assumes`/`ensures`, the per-gadget rows) is listed in §V.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

@@ -1,36 +1,21 @@
-/-
-  **`lookupResidual` IS DISCHARGED — the `lookup` PROGRAM ROW OF `Lookup.prog` HOLDS AT `d = 1`,
-  on the REAL lowering `lkupC`, with NO hypotheses.**
-
-  Structure copied from `Corpus/Lookup/SegCohD2Run.lean` (the worked example at THREE
-  measurements); this is the ONE-measurement case, so `allMasks [5]` is a two-branch split.
-
-  THE ONE STRUCTURAL DIFFERENCE FROM THE SIBLING: the two `CX(anc, pos)` writes of a `d = 1`
-  lookup go to **DIFFERENT** target wires (`T[1] = 2` sets wire 3, `T[0] = 1` sets wire 2), so the
-  net data unitary is NOT a `CNOT`: it is `t1 ^= ct∧ad , t2 ^= ct∧¬ad` (`wD`).  That is the whole
-  content of a lookup — an address-DEPENDENT write — and it is why `SegCohD2Run.vU_basis` cannot be
-  reused verbatim.  (`SegCohD2Run` runs at the CONSTANT table `T ≡ 1`, where both leaves are the
-  same circuit; `lkup_write_is_address_dependent` in §L is the control that this file is not that.)
-
-  ## WHAT IS PROVED (all `#print axioms`-clean; no `sorry`, no `axiom`, no `native_decide`)
-  * §A–§H  the block machinery, GENERIC in the width `n` and in the six wire indices
-           `an, ct, ad, t1, t2, r` — `block_run_at_another_layout` fires it at `dim = 12`.
-  * §I     `lkupCom_pin : lkupC = lkupCom` by `rfl` — the REAL lowering, not a lookalike — and
-           `lkup_run`, the whole program's channel as a two-branch `branchSum` over wire `5`.
-  * §J     the spec half off the parse (`preKetL_pin`/`postKetL_pin` are `rfl`), `xorValL`
-           (`xorLow(2, y, T[k]) = y ^^^ T[k]`), and `outVecL_is_wD`.
-  * §K     `lookupResidual_holds` and `lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6
-           lkupC` — a CLOSED `Prop`, no arguments, no side conditions.
-  * §L     two controls: the write is address-dependent, and the channel is not the identity.
-  * §M     what generalising costs, with the fuel and record band MEASURED at `d = 1,2,3`.
-
-  **DELIBERATELY NOT `lookup_correct`** — see the docstring on `lookup_row_at_d1`.
--/
 import FormalRV.Examples.Lookup.LookupD1
 import FormalRV.Core.GateDecompositions
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.MeasuredANDUncompute
 import FormalRV.QPE.ControlledGates
+
+/-!
+# The `lookup` program row of `Lookup.prog` at `d = 1`
+
+This module discharges `lookupResidual` and proves `lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6
+lkupC`, a closed statement about the real lowering `lkupC` with no hypotheses. It builds the block machinery
+generically in the width and the six wire indices, computes the net data unitary `wD` (an address-dependent
+write `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`), pins `lkupC = lkupCom` by `rfl`, and expresses the program's channel as a
+two-branch sum over the one measured wire (`lkup_run`). Controls show that the write is address-dependent
+(`lkup_write_is_address_dependent`) and that the channel flips the control (`lkup_flips_the_control`), and
+`lkup_fuel_and_band_grow_with_d` measures what generalising in `d` costs.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

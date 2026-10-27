@@ -1,16 +1,21 @@
-/-
-  **TARGET B — `SegCohAssemble.lkSeg_row_at_a_general_separated_layout`.**
-
-  Everything in `SegCohAssemble` §4b–§7 is stated at the PACKED layout
-  (`addrBase = 0`, `ancBase = d`, `posBase = 2d`, `ctlW = 2d+W`, `cb = 2d+W+1`,
-  `base = tOff = 0`, `dim = 2d+W+2^d`).  This file re-runs the whole chain at a
-  SEPARATED but otherwise arbitrary layout, still at `posStride = 1`.
-
-  THE ONE ASSUMED PIECE: Target A's wire lemma, in its INCLUSION form.  It is stated
-  as `RecBandSubRest` (§0) — a self-contained `def` — and is threaded as a hypothesis
-  through every theorem that needs it.
--/
 import FormalRV.Examples.Lookup.SegCohAssemble
+
+/-!
+# The segment-coherent lookup row at a general separated layout
+
+This module proves `SegCohAssemble.lkSeg_row_at_a_general_separated_layout`
+(`lkSeg_row_at_a_general_separated_layout_holds`): the `unaryQROMSegCoh` row of `Lookup.prog` holds at any
+separated layout with `posStride = 1`, generic in the depth, the word width, the four band bases, the
+control wire, the table offsets, the record base, the dimension and a Nat-valued table, against the real
+lowering. It works in the general context `gCtx`, proves the record-band inclusion `RecBandSubRest` from
+the separation hypotheses (`recBandSubRest_of_separated`), runs the depth-`d` channel (`g_segChanG_run`) and
+discharges the residual (`gResidual_holds`). The packed-layout rows and the `d = 2` row follow from it
+(`packed_row_via_general_layout`, `unaryQROMSegCoh_row_at_d2_via_general_layout`), it is instantiated at a
+gapped layout with a non-constant table (`row_at_a_gapped_layout_and_a_nonconstant_table`), and
+`all_three_rows_at_a_general_separated_layout` gives all three `Lookup.prog` rows, the `lookup` row at
+`base = tOff = 0`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

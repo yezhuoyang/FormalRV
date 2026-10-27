@@ -1,17 +1,18 @@
-/-
-  FormalRV.Examples.MeasAdder.Structure — THE STRUCTURAL COLUMN OF `FormalRV/QParamSpec/MeasAdder.lean`.
-
-  Discharges TWO of the ten hypotheses of `measAdderSpec`:
-    * `hLoopsLive` — `measAdder_loopsLive_holds`
-    * `hLowers`    — `measAdder_lowers_holds`
-  via the Layer-1 fact both rest on, `measAdderProg_elab_isGround`.
-
-  Mirrors `FormalRV/QParamSpec/DJ.lean` §12.1–§12.2 one-for-one: one `*_defines` +
-  one `*_elab_isGround` + one `*_elab_lowers` per gadget in `measAdder`'s call
-  closure, composed with `FormalRV.QParam.isGround_unrollAsc` and `FormalRV/QParamSpec/Norm.lean`'s
-  `lower_*` introduction rules.  Nothing here evaluates `n`, `cb` or `dim`.
--/
 import FormalRV.Examples.MeasAdder.GadgetSpec
+
+/-!
+# Structural column of the measured Gidney adder
+
+This module discharges the two structural obligations of `measAdderSpec`: `measAdder_lowers_holds` (the
+elaborated program lowers to a `BaseCom` with at least one operation) and `measAdder_loopsLive_holds`, which
+is immediate because the elaborate is ground and so has no loop left to run. Both rest on
+`measAdderProg_elab_isGround`, built gadget by gadget over the eleven gadgets of the call closure from one
+`*_defines`, one `*_elab_isGround` and one `*_elab_lowers` lemma each, composed with
+`FormalRV.QParam.isGround_unrollAsc` and the `lower_*` introduction rules of `QParamSpec/Norm.lean`. It pins
+`measAdder` to its single call with record base `cbOf` (`measAdder_is_the_call`, `measAdder_call_base_is_cbOf`),
+checks the elaborate is not ground at fuel `18`, and assembles `measAdderSpec_structuralSlotsFilled`.
+-/
+
 open FormalRV.QParamSpec
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

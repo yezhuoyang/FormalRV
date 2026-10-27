@@ -1,117 +1,3 @@
-/-
-  FormalRV.Examples.DJ.Spec — **§1 DEUTSCH–JOZSA, AS A `GadgetSpec`.**  STATEMENT ONLY; NOTHING IS PROVED
-  HERE THAT IS NOT MARKED AS PROVED.
-
-  `FormalRV/QParamSpec/SPECS.md` §1 states five lines in PROSE.  Prose cannot be discharged.  This file turns
-  each into a FIELD of `FormalRV.QParamSpec.GadgetSpec` (`FormalRV/QParamSpec/Norm.lean:119`), so that a missing
-  line is a TYPE ERROR rather than an omission nobody notices.
-
-  ## How "statement without proof, and no `sorry`" is achieved
-
-  `GadgetSpec` has eight PROOF fields.  A `sorry`-free file cannot fill them, and a `sorry`-ful one
-  is worse than useless.  So the deliverable is a FUNCTION
-
-      `djSpec : DJObligations → GadgetSpec`
-
-  whose hypothesis is exactly those eight obligations, one field each (`§8`).  Every `Prop` in it is
-  forced to typecheck at the record's own field types, the circuit is carried, and the moment the
-  proof lane discharges `DJObligations` the record exists — with no restatement, because `djSpec` is
-  the only place the fields are assembled.  Nothing here is weaker than the record: `djSpec h` IS a
-  `GadgetSpec`, so `GadgetSpec.S_on_the_circuit` applies to it verbatim (`§8`).
-
-  ## WHAT IS PROVED HERE, AND IT IS DELIBERATELY LITTLE
-
-  Four groups, none of them the spec:
-    * `§1`  **THE WHOLE DEUTSCH–JOZSA PROMISE** — both halves, and as an IFF (`dj_promise`).
-            Because `djOracle` is a DEFINITION, the promise is a fact about a NUMBER, so it is a
-            THEOREM here and not a hypothesis.  It was an obligation in the first draft of this
-            file; it is now discharged and the `DJObligations.promise` field is GONE (`§8`);
-    * `§3`  that the joint Born read-off is the SHIPPED one at a single wire (`probAllRecordsZero_one`)
-            — the evidence that `§3` is a MERGE and not a sixth semantics;
-    * `§9`  TWO VACUITY FINDINGS AGAINST THE NORM AND AGAINST THE SHIPPED DEPTH MODEL, as
-            compiled facts, because a finding stated in a comment is not a finding;
-    * `§7`  that the falsifying configuration violates exactly ONE `W` clause — attributability.
-
-  ## DELTA AGAINST `SPECS.md` §1 — every line I changed, and which way
-
-  | line | `SPECS.md` §1 says | here | direction |
-  |---|---|---|---|
-  | `W` | "`n ≥ 1`; `a < 2ⁿ`; records disjoint from `[0,n]`" | + the two BAND-FITS-`dim` clauses `W2`/`W3` | **STRONGER** (they were absent; `proj q dim b` at `q ≥ dim` is not the projector the claim is about) |
-  | `W` promise | "`a = 0 ⟹` constant, `a ≠ 0 ⟹` balanced" — a THEOREM, unproved | `dj_promise` (§1): the same, PROVED, and as an **`↔`** — constant **iff** `a = 0` | **STRONGER** — a disjunction becomes a dichotomy, so the decision problem is identified rather than assumed.  It was a `DJObligations` field in this file's first draft; that field is DELETED |
-  | `S` | "probability that all `n` record slots read `0`" | `probAllRecordsZero` = `Tr(P ρ Pᴴ)` over the record BAND, from `pureOf dim (fun _ => false)` | **SHARPENED** — "probability" was undefined on the canonical path; `§3` defines it |
-  | `A` | "target borrowed and returned in `|−⟩`, not `|0⟩`" | `A1` inputs ARE `|0⟩`; `A2` target IS `|−⟩`; `A3` target is **NOT** `|0⟩` | **STRONGER** — `A1` was not stated at all, and `A3` makes the honesty refutable |
-  | `R` count | "`2n+2` H, `1` X, `n` meas, plus the oracle's own cost (a parameter)" | `cliff = 3n + 2 + popCount_n(a)`, `meas = n` | **CORRECTED**: the H count is `2n+1` not `2n+2`; the `n` Clifford fixup gates of the readout cell were MISSING (this row said `4n + 2` while the cell was `mzRecord`; `mzInto` drops the `CX` copy, so it is `3n + 2` — re-measured, §6); and the oracle's cost is not a parameter — the oracle is DEFINED, so it is `popCount` |
-  | `R` depth | "`4 + depth(U_f) + 1`" | `if p = 0 then 4 else p + 5`, `p := popCount_n(a)` | **CORRECTED** (the `p = 0` case is a different number).  Was `5 / p + 6` while the readout cell was `mzRecord`; `mzInto` lowers to two operations per trip instead of three, so the band is one layer shallower |
-  | `N` moves | "the two demo instances are MAXIMALLY separated" | kept, as an `∃` over two `W`-admitted environments | same |
-  | `N` false at | "`n = 0` (zero-trip)" | **REPLACED** by `n = 1, a = 2` | **REPAIRED**: at `n = 0`, `W5` forces `a = 0`, and `recProj` degenerates to `1`, so `S` reads `1 = 1` — `n = 0` is a VACUITY, not a falsification.  `§9` shows the degeneracy is real; `§7` gives a configuration where `S` is genuinely FALSE |
-
-  Everything above is a spec CHANGE and is listed as one.  Nothing was weakened silently.
-
-  ## SECOND PASS — lane ATTACK:DJ, 2026-08-14.  What the adversarial review changed
-
-  The file above was reviewed against the eight probes this repo has been burned by (deletion test,
-  zero-trip, unsatisfiable hypothesis, permissive constant, reference-circuit smell, `A` folded into
-  `S`, `N` that does not witness, `R` that elaborates).  `R` does NOT elaborate (`Circ.pevalAt`,
-  §6) and there is no reference circuit (`dj_S` names `probAllRecordsZero`, not another `Circ`).
-  Five things did not survive:
-
-  | # | defect | direction |
-  |---|---|---|
-  | 1 | **`dj_N_moves` was an INSTANCE of `dj_S`.**  Both probability clauses are `dj_S` at the two demo envs unfolded, and `dj_W 8` holds at both — so the field followed from `lowers` + `S_holds` and guarded nothing. | **STRONGER** — added `CB ≠ CC`, which no instance of `S` implies (§7) |
-  | 2 | **`dj_W` was never shown SATISFIABLE.**  Every obligation is guarded by `dj_W dim env →`; the file carried only the NEGATIVE control, which by construction does not satisfy `W`.  An unsatisfiable `W` makes all five semantic fields vacuously true. | **NEW GUARD** — `dj_W_is_satisfiable` (§7), proved |
-  | 3 | **Nothing compiled said the program DECIDES Deutsch–Jozsa.**  `dj_S` spoke about the NUMBER `a`; `dj_promise` spoke about `f_a`; the composition was PROSE ONLY. | **NEW** — `dj_decides_constancy` (§8), proved from `DJObligations` |
-  | 4 | **A false "LOAD-BEARING" convention note** claimed `dj_S` reads the band through big-endian `funbool_to_nat` and owed an endianness bridge.  `funbool_to_nat` is not in this file and `recProj` is a product of per-wire projectors, so no bridge is owed. | **CORRECTED** (§1.1) |
-  | 5 | **`R`'s `meas := n` is the COST MODEL's count, not the program's.**  `cif` is priced at its body but LOWERS to `Com.meas`, so the `S`-path lowering has `2n` measurement nodes against `R`'s `n`. | **RECORDED** (§6) — the equation stated is true; the reading "measures `n` times" is not |
-
-  Two further limits are now stated rather than implied: `loopsLiveSource` is blind to the oracle's
-  own loop (`loopsRun` has no `.call` arm, §8), and `A3` is, up to normalisation of `ρ`, a
-  consequence of `A2` (§5) — kept because its documentary role is real, but it is not an
-  independent guard.
-
-  ## THIRD PASS — 2026-08-17.  THE RECORD BAND MOVED, AND THREE CLAIMS CHANGED WITH IT
-
-  `programs/DJLegacy.prog` now declares `program[q: rec + n, c: n]` and `FormalRV/QParamSpec/Parser.lean` resolves a
-  program's PRIVATE, 0-based classical register immediately above its qubit width.  So record slot
-  `i` is the physical wire `(rec + n) + i` where it was `rec + i`.  `rec` is no longer a wire
-  index at all; `djRecBase env = djRec env + djN env` is (§0).
-
-  This is an OFFSET, not a mechanism.  `recBandAssign`, `recStep`, `recBand_minusAt`,
-  `probAllRecordsZero`, `recProj` and `sched_recordBand` all take the band base as a PARAMETER and
-  are untouched; only what DJ PASSES for it changed.  Three claims did change CONTENT, and none of
-  them was weakened:
-
-  | # | claim | old | new | why |
-  |---|---|---|---|---|
-  | 1 | `dj_S` / `dj_decides_constancy` / `dj_R`'s read-off band | `probAllRecordsZero … (djRec env) (djN env)` | `… (djRecBase env) (djN env)` | **THE OLD STATEMENT WOULD HAVE BECOME REFUTABLE, NOT MERELY STALE.**  Under `W4` the wires `[rec, rec+n)` are untouched padding, so it would report `1` at every environment and the `a ≠ 0` branch would be FALSE.  Same content, correct wires |
-  | 2 | `dj_W`'s `W3` | `rec + n ≤ dim` | `rec + n + n ≤ dim` | "the record band fits" — same sentence, new arithmetic.  This STRENGTHENS the precondition, which is why it is listed |
-  | 3 | `dj_N_moves`, `dj_W_is_satisfiable` | at `dim = 8` | at `dim = 10` | consequence of (2): at `n = 3, rec = 4` the device is `rec + n = 7` qubits plus `n = 3` records.  Same environments, same program |
-
-  And `dj_N_false_at`'s witness moved with the band: at `djEnvOverflow` (`n = 1, rec = 2`, `dim = 4`)
-  the record wire is `3`, not `2` — re-measured, `djEnvOverflow_lowering` is still `rfl`.
-
-  **NOTHING IN `R` MOVED.**  Cost and depth were re-measured at all twelve `#guard` points and are
-  unchanged (`3n + 2 + p` Cliffords, `n` measurements, depth `p + 5` / `4`): `sched_recordBand`
-  depends on the band base only through "record wires are untouched when the readout starts", which
-  `W4` supplies at `rec + n` exactly as it did at `rec`.  The expected delta is NOT there and that
-  is the report.
-
-  ## TWO STALE CLAIMS FOUND WHILE DOING IT — NEITHER CAUSED BY THE OFFSET
-
-  Both date from the `Circ.mzRecord` ⟶ `Circ.mzInto` migration and both were carried by PROSE that
-  no `#guard` looked at:
-
-  * the operation count `5n + 2 + p` (`djSups`, `djWires`, `opWires_djPeval`, `dj_R_depth`, §12.8).
-    Re-measured: `(djWires (envAt n a (n+1))).length` is `7, 11, 17, 22, 22` at
-    `(n,a) = (1,1), (2,1), (3,7), (4,15), (5,0)`, i.e. **`4n + 2 + p`**.  The readout cell went from
-    three operations per trip to two and the total was never updated.  CORRECTED in place.
-  * the header `R`-count row said `cliff = 4n + 2 + popCount`; §6's `djCost` says `3n + 2 +
-    popCount` and the `#guard` at eight points agrees with §6.  The ROW was wrong.  CORRECTED.
-
-  And one check that was never a check: §10's `W4` witness was an `#eval` asserting that `rec = 0`
-  makes the readout emit `CX(0, 0)`.  An `#eval` cannot fail, and the string does not occur —
-  `mzInto` has no `CX` leg.  Replaced by two `#guard`s on what `W4` actually excludes now: at
-  `rec = 0` record slot `0` IS the target wire `n`.
--/
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Programs
 -- REUSE, NOT REBUILD: `circDepth` is the repo's own ASAP depth model, whose docstring
@@ -125,6 +11,47 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 import FormalRV.QParamSpec.QParam.QParamBridge
 -- the `|−⟩` state `minusAt` and its kickback lemmas, which §12.5 builds on.
 import FormalRV.QParamSpec.Basis.MinusKickback
+
+/-!
+# Deutsch–Jozsa as a `GadgetSpec`
+
+This module states the Deutsch–Jozsa program `djProg` as a `FormalRV.QParamSpec.GadgetSpec`, one record field per
+line of `FormalRV/QParamSpec/SPECS.md` §1: well-formedness `dj_W`, the semantic action `dj_S` over the record-band
+read-off `probAllRecordsZero`, ancilla cleanliness `dj_A`, the resource count and depth `dj_R_count` and
+`dj_R_depth`, and the non-vacuity clauses `dj_N_moves` and `dj_N_false_at`. `djSpec : DJObligations → GadgetSpec`
+assembles the record from the obligations, and the file proves them (`dj_promise`, `dj_S_holds`, `dj_A_holds`,
+`dj_R_holds`, `dj_R_depth_holds`, `dj_N_moves_holds`, `dj_W_is_satisfiable`), giving `djObligations_proved`,
+`djSpecProved` and `dj_decides_constancy_final`, which says the program decides constancy of the oracle. Its
+`#guard` checks are small-scale sanity checks on the untrusted evaluator, and §11 lists what remains open.
+
+## Record band
+
+The program declares `program[q: rec + n, c: n]`, and the parser places a program's private 0-based classical
+register directly above its qubit width, so record slot `i` is wire `rec + n + i`: the band base is
+`djRecBase env = djRec env + djN env`, and `rec` itself is not a wire index. `recProj`, `probAllRecordsZero` and
+the readout schedule take the band base as a parameter.
+
+## Changes against `SPECS.md` §1
+
+| line | `SPECS.md` §1 | here | direction |
+|---|---|---|---|
+| `W` | `n ≥ 1`; `a < 2ⁿ`; records disjoint from `[0,n]` | adds `W2` (`n + 1 ≤ dim`) and `W3` (`rec + n + n ≤ dim`) | stronger: `proj q dim b` at `q ≥ dim` is not the projector meant |
+| promise | `a = 0` ⟹ constant, `a ≠ 0` ⟹ balanced, unproved | `dj_promise`, proved, as constant `↔ a = 0` | stronger: theorem, not hypothesis |
+| `S` | probability that all `n` record slots read `0` | `probAllRecordsZero` = `Tr(P ρ Pᴴ)` over the record band from `pureOf dim (fun _ => false)` | sharpened: the probability is defined |
+| `A` | target borrowed and returned in the minus state, not zero | `A1` inputs return to zero; `A2` target is in the minus state (`minusProj`); `A3` target is not zero | stronger |
+| `R` count | `2n+2` H, `1` X, `n` meas, plus the oracle's cost as a parameter | `cliff = 3n + 2 + popCount_n(a)`, `meas = n` | corrected: `2n+1` H, plus the `n` readout fixups; the oracle is defined, so its cost is the popcount |
+| `R` depth | `4 + depth(U_f) + 1` | `if p = 0 then 4 else p + 5`, `p = popCount_n(a)` | corrected |
+| `N` moves | the two demo instances are maximally separated | an `∃` over two `W`-admitted environments, with `CB ≠ CC` | stronger: not an instance of `S` |
+| `N` false at | `n = 0` | `n = 1, a = 2` | repaired: at `n = 0`, `W5` forces `a = 0` and `recProj` is `1`, a vacuity (§9) |
+
+## Limits
+
+`R`'s `meas = n` is the cost model's count: `cif` is priced at its body but lowers to `Com.meas`, so the lowered
+program has `2n` measurement nodes. `A3` follows from `A2` up to normalisation of `ρ`, so it is not an independent
+guard. `loopsLiveSource` does not see the oracle's own loop, because `loopsRun` has no `.call` arm; `W1` excludes
+that zero-trip point.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -352,7 +279,7 @@ theorem dj_promise (n a : Nat) (hn : 0 < n) (ha : a < 2 ^ n) :
 /-! ## §2. `W` — WELL-FORMEDNESS.  HIGHEST PRIORITY, AND FIVE CLAUSES
 
 Each clause is here because WITHOUT IT the rest of the spec is about a different operator.  The
-`SPECS.md` prose had three of the five; `W2`/`W3` are new (see the delta table in the header). -/
+`SPECS.md` prose had three of the five; `W2`/`W3` are new (see the delta table in the module docstring). -/
 
 /-! ### **`dj_W dim env` — the precondition, as the record's `W` field.**
 
@@ -365,7 +292,7 @@ Each clause is here because WITHOUT IT the rest of the spec is about a different
                          2026-08-17 AND THE CLAUSE'S CONTENT DID NOT.**  It read `rec + n ≤ dim`
                          while the band was `[rec, rec+n)`; the band is now `[rec+n, rec+2n)`
                          (`djRecBase`), so "the record band fits" is `rec + n + n ≤ dim`.  This
-                         STRENGTHENS the precondition — see the header delta table.
+                         STRENGTHENS the precondition — see the module docstring's delta table.
     * `W4  n < rec`     — records disjoint from the data band `[0,n]`.  Without it the readout
                          cell `mzInto i (rec+n+i)` collides with the data band: at `rec = 0` slot
                          `i` IS wire `n + i`, so slot `0` aliases the TARGET (`§10`, `#guard`-shown).
@@ -538,7 +465,7 @@ def dj_rfuel : Nat := 8
 def popCountBelow (n a : Nat) : Nat := ((List.range n).filter (fun i => a.testBit i)).length
 
 /-- **THE CLOSED-FORM COST.**  `2n+1` H + `1` X + `popCount` CX + `n` fixup Cliffords, and `n`
-    measurements.  See the header delta table: `SPECS.md` §1's `2n+2` H is wrong and its X count
+    measurements.  See the module docstring's delta table: `SPECS.md` §1's `2n+2` H is wrong and its X count
     omits the `mzRecord` fixup entirely.
 
     **`meas := n` IS THE COST MODEL'S COUNT, NOT THE LOWERED PROGRAM'S — recorded 2026-08-14

@@ -6,6 +6,17 @@ import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 import FormalRV.QParamSpecSys.Materialize.ParameterScope
 import FormalRV.Examples.SignedExtraction.fiveSource
 
+/-!
+# Signed syndrome extraction for the five-qubit code
+
+This module certifies the scheduled resources of `FormalRV/Examples/SignedExtraction/five.sysprog`, reads its
+compiler input from `five.qec`, and checks the compiled extraction: `storage_checked` and `source_checked` run
+the storage and signed-extraction checkers on the emitted operations and decoder, and `hand_observation` matches
+the certificate against the hand-observed peak and duration. It derives SSA allocation and records
+(`allocation_ssa`, `record_ssa`), the parameter scope (`parameter_scope`), and `every_service`, which keeps the
+load on every machine axis within capacity at all times. The code block comes from `fiveSource`.
+-/
+
 namespace FormalRV.Examples.SignedExtraction.five
 open FormalRV.System.SysProg FormalRV.QParamSpecSys FormalRV.Compile
 set_option maxRecDepth 100000

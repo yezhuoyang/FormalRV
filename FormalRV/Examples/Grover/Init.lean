@@ -1,20 +1,21 @@
-/-
-  FormalRV.Examples.Grover.Init — THE INITIAL STATE AND THE k-LOOP, ON THE PROGRAM'S OWN LOWERING.
-
-  (a) the opening H band on `|0…0⟩` gives the UNIFORM `superOf`;
-  (b) the `k`-loop applies L1's iterate `k` times, at ABSTRACT trip count.
-
-  `grover_S_of_tripBody` reduces the SHIPPED `grover_S` to ONE hypothesis, `GroverTripBody`:
-  that one trip of the program's `k`-loop is L1's iterate.  Everything else — the initial state,
-  the loop induction, the read-off — is discharged.
-
-  Mirrors `Spec/FormalRV.Examples.Grover.Ancilla.lean`'s `PZ`/`KZ`/`kz_unrollAsc` transport calculus on the
-  AMPLITUDE rail (`PSk`/`KSk`/`ks_unrollAsc`), so it is the same structure, not a second one.
--/
 import FormalRV.Examples.Grover.Ancilla
 import FormalRV.Examples.Grover.L2
 import FormalRV.Examples.Grover.Read
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Grover initial state and `k`-loop on the program's own lowering
+
+This module proves that the opening Hadamard band of the lowered Grover program maps `|0…0⟩` to the uniform
+`superOf` state (`uniformBand_outer_eq_superOf`, `grover_hBand_makes_uniform`) and that the `k`-loop applies
+L1's iterate `k` times at an abstract trip count, through the amplitude-rail transport predicates `PSk` and
+`KSk` and the loop rule `ks_unrollAsc` (the counterpart of the `KZ` calculus of `Ancilla`). Combined with the
+amplitude recurrence from the uniform vector (`iterate_l1Update_uniform`) and the record-band read-off, this
+gives `grover_S_of_trip_body`, and `grover_S_of_tripBody` reduces `grover_S` to the single hypothesis
+`GroverTripBody`, that one trip of the `k`-loop is L1's iterate. Anti-vacuity controls such as
+`control_trip_body_lowers` and `control_one_trip_changes_the_value` close the file.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisAncillaFreshness
 

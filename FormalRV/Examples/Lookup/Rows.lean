@@ -1,46 +1,43 @@
-/-
-  **THE THREE `Lookup.prog` ROWS.**
-
-  `unaryQROMSegCoh_correct`, `unaryQROMCoh_correct` and `lookup_correct`, each concluding
-  `specTriple <Req> lkDefs 64 c dim C` at an **arbitrary `c : Ctx`**, generic in the depth `d`,
-  the word width `W`, all four band bases, `posStride`, both segment slack parameters, the record
-  base, `dim`, and an **arbitrary Nat-valued table**.
-
-  ## READ THIS BEFORE CITING THEM — TWO SIDE CONDITIONS THE OTHER `_correct` ROWS DO NOT CARRY
-
-  `mcz_correct`, `djOracle_correct`, `gadgetPaper_correct` and `RowClose.shor_correct` thread their
-  `lookupVar` hypotheses through `valN_var` natively.  These three go through a CONGRUENCE
-  (`QParamSpec.CtxCongr.specTriple_of_agreeOn`), and so `LkCtxAt` additionally demands:
-
-  1. `shadow` — seventeen names (`y`, `u`, `α`, `k`, and the seven `define`s' parameters and Σ
-     binders) must be UNBOUND in `c`.  Forced because `SExpr.varsOf` is binder-blind, so the
-     congruence asks for agreement at names that are always shadowed before they are read.
-  2. `FieldsPinned` — `c.arrs = [("T", tf)]`, `c.amps = []`, `c.regs = fun _ => false`,
-     `c.rbase = 0`, as FIELD equalities.  Forced because `SExpr.varsOf` drops the array name in
-     `.idx` and the family name in `.amp`, and `Band.varsOf` records no register — the congruence
-     has no name list to localise those three lookups against.
-
-  Both are conditions on the SHAPE of the context, not on the block's mathematics, and both are
-  discharged UNCONDITIONALLY at four structurally different contexts in `SegCohArbCtx` §5–§7
-  (including one with reversed bindings, one with junk shadowing `segLen`/`segStride`/`cb`/`dim`,
-  and one carrying wrong duplicate bindings for all nine named parameters).  They are also
-  REFUTABLE (`the_named_equations_are_load_bearing`, `the_shadow_condition_is_refutable`), so they
-  are not vacuous.  Removing them is ~530 lines of mechanical mirroring of the
-  `evalF_congr_step → … → specTriple_congr` chain with `S : List String` replaced by a predicate —
-  no new mathematics.  Until then, this difference is stated wherever these rows are advertised.
-
-  `lookup_correct` pins `base = tOff = 0`.  That is CORRECT, not a gap: `Lookup.prog`'s
-  `program lookup` line passes `0, 0`, and its channel is `lkProgC`'s own `toBaseCom`.
-  `0 < posStride` is the block's own `requires` conjunct 3 and is PROVED load-bearing
-  (`SegCohStridedLeaf.strideBasisClaim_fails_at_posStride_zero`): at stride 0 every trip targets
-  the same wire, so a two-bit table row emits `CX;CX` = identity while the law claims one flip.
-  `posB + posS * W ≤ ct` is supplied by the CALLERS, not by `unaryQROMSegCoh`'s own `requires` —
-  see `SegCohInclusion.inclusion_is_false_without_the_ordered_pos_ctl_bound`, a compiled
-  counterexample at which all thirteen of that block's conjuncts hold.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Lookup.SegCohArbCtx
+
+/-!
+# The three `Lookup.prog` rows
+
+This module proves `unaryQROMSegCoh_correct`, `unaryQROMCoh_correct` and `lookup_correct`, each concluding
+`specTriple <Req> lkDefs 64 c dim C` at an arbitrary `c : Ctx`, generic in the depth `d`, the word width `W`,
+the band bases, `posStride`, the segment slack, the record base, `dim` and an arbitrary Nat-valued table; the
+requests are first checked to be the corpus ones (`lkSegReqRow_is_the_corpus_req`, ...). Because the rows go
+through the congruence `QParamSpec.CtxCongr.specTriple_of_agreeOn`, the context hypothesis `LkCtxAt`
+additionally requires seventeen binder names to be unbound in `c` and the fields `arrs`, `amps`, `regs` and
+`rbase` to be pinned (`FieldsPinned`); `SegCohArbCtx` discharges both at several contexts and shows them
+refutable. `lookup_correct` fixes `base = tOff = 0`, as `Lookup.prog`'s `program lookup` line does.
+
+## Side conditions the other `_correct` rows do not carry
+
+`mcz_correct`, `djOracle_correct`, `gadgetPaper_correct` and `RowClose.shor_correct` thread their
+`lookupVar` hypotheses through `valN_var` directly; these three rows go through the congruence, so before
+citing them note what `LkCtxAt` adds. The shadow condition (`y`, `u`, `α`, `k` and the seven `define`s'
+parameters and Σ binders unbound in `c`) is needed because `SExpr.varsOf` is binder-blind, so the
+congruence asks for agreement at names that are always shadowed before they are read. The field pins
+(`c.arrs = [("T", tf)]`, `c.amps = []`, `c.regs = fun _ => false`, `c.rbase = 0`) are needed because
+`SExpr.varsOf` drops the array name in `.idx` and the family name in `.amp`, and `Band.varsOf` records no
+register. Both constrain the shape of the context, not the block's mathematics; `SegCohArbCtx` discharges
+them at four structurally different contexts and shows them load-bearing
+(`the_named_equations_are_load_bearing`, `the_shadow_condition_is_refutable`). Removing them would mean
+mirroring the congruence chain behind `specTriple_of_agreeOn` with a name predicate in place of the name
+list; no new mathematics.
+
+## Other hypotheses
+
+`base = tOff = 0` in `lookup_correct` is not a gap: the channel is `lkProgC`'s own `toBaseCom`.
+`0 < posStride` is the block's own `requires` conjunct and is load-bearing
+(`SegCohStridedLeaf.strideBasisClaim_fails_at_posStride_zero`: at stride 0 every trip targets the same
+wire, so a two-bit table row emits `CX;CX`, the identity, while the law claims one flip).
+`posB + posS * W ≤ ct` is supplied by the callers, not by `unaryQROMSegCoh`'s `requires`
+(`SegCohInclusion.inclusion_is_false_without_the_ordered_pos_ctl_bound` is a counterexample at which all
+of that block's conjuncts hold).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

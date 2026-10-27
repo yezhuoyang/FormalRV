@@ -1,19 +1,18 @@
-/-
-  **THE `lookup` ROW, AS A REDUCTION TO THE `unaryQROMCoh` ROW — GENERIC IN THE LAYOUT, IN `d`,
-  IN `W`, IN `dim`, IN THE TABLE, IN THE `DefEnv` AND IN THE FUEL.**
-
-  `Lookup.prog`'s `program lookup` body is TWO lines: `X(ctlW)` and one call to
-  `unaryQROMCoh` at `cb = ctlW + 1` (`lkProgC_pin` — the `.prog` TEXT writes `0`).  Its spec differs
-  from `unaryQROMCoh`'s in exactly two places, and both are handled here:
-
-  * the `assumes` carries `|0⟩_q[ctlW]` where the callee's carries `|1⟩` — that IS the `X(ctlW)`;
-  * the `ensures` reads `T[k]` where the callee's reads `T[tOff + base + k]` — and `lookup` calls
-    at `tOff = base = 0`.
-
-  ⇒ **`lookup` IS NOT A THIRD CIRCUIT OBLIGATION.**  §5's `lookup_row_of_coh_row` proves it, for
-  EVERY channel `C`, every `dim`, every layout and every `Ctx`.
--/
 import FormalRV.Examples.Lookup.LookupD1Run
+
+/-!
+# The `lookup` row as a reduction to the `unaryQROMCoh` row
+
+This module reduces the `lookup` program row of `Lookup.prog` to the row of the gadget `unaryQROMCoh`,
+generically in the layout, `d`, `W`, `dim`, the table, the `DefEnv` and the fuel: `lookup`'s body is `X(ctlW)`
+followed by one call to `unaryQROMCoh` at `cb = ctlW + 1`, and the two specs differ only in the control ket and
+the table offset. `lookup_row_of_coh_row` proves the implication for every channel `C`,
+`lookup_row_of_coh_row_of_offsets` states it at general offsets, and
+`lookup_row_of_coh_row_hypotheses_are_satisfiable` and `lookup_row_at_d1_via_reduction` check it at `d = 1`
+against `lkupC_split`. The control `ctl_flip_is_observable` shows that the `X(ctlW)` prefix matters, and §8
+relates the `unaryQROMCoh` context to the `unaryQROMSegCoh` one.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

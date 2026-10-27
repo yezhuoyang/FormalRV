@@ -1,230 +1,3 @@
-/-
-  FormalRV.Examples.MeasAdder.Spec — **`FormalRV/QParamSpec/SPECS.md` §3, AS AN OBJECT A PROOF CAN DISCHARGE.**
-  ════════════════════════════════════════════════════════════════════════════════════════
-  The five prose lines of §3 become the five FIELDS of `FormalRV.QParamSpec.GadgetSpec`
-  (`FormalRV/QParamSpec/Norm.lean:119`), so a missing line is a TYPE ERROR rather than a silence.
-
-  THE PROGRAM: `FormalRV.QParamSpec.Programs.measAdder = call "gidneyAddMeasured" [n, 3·n]`
-  (`FormalRV/QParamSpec/Programs.lean:73`), resolving in `GidneyPrograms.gidneyGadgets` to
-  `gidneyForward ⨾ finalCxCascade ⨾ gidneyMeasReverse` (`GidneyPrograms.lean:269`).
-  Interleaved layout, base 0: `read i = 3i`, `target i = 3i+1`, `carry i = 3i+2` — the repo's
-  own `read_idx`/`target_idx`/`carry_idx` (`RippleCarryAdderDef.lean:40/43/46`), REUSED, not restated.
-
-  **Paper.**  Gidney, *Halving the cost of quantum addition*, arXiv:1709.06648 (the measured
-  temporary-AND release); GE2021 `main.tex:595` (measurement-based uncomputation).  In BOTH the
-  release is X-basis with a phase fixup and the shipped program's is not — see the next section.
-  (`SPEC_NORM.md`'s format has a `Paper.` line and `GadgetSpec` has no field for it; it is carried
-  here, in the one place a reader of this spec will look.  Reported upstream as a record gap.)
-
-  ## THE ONE THING A READER MUST KNOW BEFORE READING THE SPEC
-
-  §3's prose `A` USED TO SAY the ancilla is released by "**X-basis measurement + a conditional
-  phase fixup** (`measure` then `cif`-controlled `Z`)".  **THE SHIPPED GADGET DOES NOT DO THAT** —
-  and `SPECS.md` §3 has since been corrected against this file, so what follows is the RECORD of
-  that correction (`SPEC_NORM.md` rule 6: the spec file wins) rather than a live disagreement.  All
-  three release cells — `gidneyMeasLastRev`, `gidneyMeasInteriorRev`, `gidneyMeasFirstRev`
-  (`GidneyPrograms.lean:240/248/257`) — end in `Circ.mz`, which is
-  `measure q q ⨾ cif q (X q)` (`GateLang.lean:226`): a COMPUTATIONAL-basis measure-and-reset.
-  No Hadamard.  No `CZ`.  **The phase fixup §3 calls the star of the exercise is exactly what is
-  missing from the program §3 specifies.**
-
-  ⇒ §3's `N` line — "dropping the phase fixup … still computes `a+b` CORRECTLY ON EVERY
-  COMPUTATIONAL-BASIS INPUT and is WRONG on superpositions" — was written up as
-  `measAdder_N_false_at_coherence`, a named configuration (`n = 2`, `dim = 6`, operands `(2,2)` and
-  `(0,0)`) at which the superposition-strength reading of `S` is FALSE.
-
-  **AND THE PROGRAM HAS SINCE BEEN CORRECTED OUT FROM UNDER THAT PARAGRAPH.**  The three
-  release cells are no longer `Circ.mz`; they are Gidney's X-basis measured AND-uncompute
-  `H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)` — the fixup IS in the program.  So the
-  configuration above is believed TRUE of the shipped gadget, not false, and it is RETIRED to
-  `measAdder_coherence_at_n2` (§5a).  Everything from "⇒ §3's `N` line" up to here is kept as the
-  RECORD of a defect that was real when it was written and has been fixed; the LIVE `N` line is
-  §5b's `measAdder_N_false_at`, re-derived at `n = 1` on the `R` column, and it is DISCHARGED
-  (`measAdder_N_refuted_holds`, §5c).
-
-  ## 2026-08-19 — `cb` LEFT `params`, AND THE RECORD REVERSED.  TWO CHANGES, READ BOTH.
-
-  **(1) THE RECORD BASE IS DERIVED, NOT DECLARED.**  A program's slot `c[j]` IS record wire
-  `qubits + j`, so the base a program hands its callee must be its OWN declared qubit width.
-  `MeasAdderLegacy.prog` is now `params n` / `program[q: 3·n, c: n]:` with body
-  `gidneyAddMeasured(n, 3·n) @ id()`, and `cbOf` is redefined to the expression the program
-  actually passes.  What moved HERE:
-  * `cbOf env = 3 * nOf env` (`cbOf_eq`, `rfl`).  Leaving `cbOf` reading `"cb"` out of the
-    environment would have made it `0` everywhere — `GExpr.eval` returns `0` for an unbound
-    variable — and `measAdder_W` would have become UNINHABITED, vacuating `S`, `A`, all three `R`
-    lines and every `Consequences` theorem WHILE THE BUILD STAYED GREEN.  See `cbOf`.
-  * **`measAdder_W` LOST A CONJUNCT.**  `3 * nOf env ≤ cbOf env` is now `3n ≤ 3n`.  It is deleted
-    from `W` and restated as the theorem `measAdder_recSep`; `W`'s arity is 3, deliberately, so
-    every consumer fails loudly instead of destructing a vacuous hypothesis.
-  * **`W` IS PROVED INHABITED** (`measAdder_W_at`, `measAdder_W_inhabited` at `n = 2`, `dim = 8`)
-    and proved NOT everywhere-true (`measAdder_W_false_at_width_one`,
-    `measAdder_W_false_at_dim_seven`).  `S`'s precondition is proved inhabited too
-    (`measAdder_Encodes_at_the_encoder`) — which was NOT provable at the old aliasing bases.
-  * `measAdder_R_count` lost its `∀ cb`: the binding is dead, so the quantifier was decoration.
-    The cb-independence evidence moved to `#guard` §7 on the GADGET, where `cb` is still real.
-  * `env2`, `envOne` and §7's `E` lost their `("cb", _)` bindings for the same reason, and the
-    `n = 1` term and the `n = 1` record `#guard`s moved from slot `0` to slot `3`.
-
-  **(2) THE RELEASE-TO-SLOT MAP REVERSED, AND THE SPEC DOES NOT SEE IT.**  `gidneyMeasReverse` now
-  allocates slots in TIME order, so `Circ.measSlots` (a program-order list) is ASCENDING
-  `[3n, 4n)` where it used to be DESCENDING, and **slot `3n + k` carries the outcome of cell
-  `n − 1 − k`**, not of cell `k`.  MEASURED at `n = 2, 3, 4`.  Does any claim here depend on it?
-  **NO, and that is proved rather than asserted**: the only record-facing statements are
-  `bandMix` (a uniform mixture over the slot SET — `bandMix_succ_low`), `Encodes`' sixth
-  clause, `A2`'s precondition and `measAdder_R_space`'s membership pair, and all four are `∀`s over
-  the band with no positional content.  ⇒ `S`, `A`, `N_moves` and all three `R` lines are unmoved.
-  The corollary, stated so it is not mistaken for a gap: **nothing in this spec pins which
-  carry's outcome lands in which slot.**  §7 now pins the allocation with three `#guard`s
-  (ascending order, top cell → bottom slot, bottom cell → top slot) so that a future re-reversal
-  cannot happen silently, but no `Prop` in §1–§6 constrains it.
-
-  ## 2026-08-17 — THE RECORD INDEX IS NOW HONOURED, AND THIS SPEC GREW A COLUMN
-
-  `GateLangLower` used to DISCARD `Circ.measure`'s second index, so `measANDNRelease r t c` had to
-  measure the carry INTO ITSELF and every outcome was aliased onto the wire it was about to reset.
-  The lowering now honours it and the cell is `measANDNRelease r t c s` with `s = cb + i`
-  (`GidneyPrograms.lean:145/241-268`, `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog:66/78/89`).  What that
-  moved HERE, all of it measured, none of it a weakening:
-  * **`cb` became a LIVE parameter of the SPACE column** — it was threaded and unused.  `cbOf`.
-  * **`measAdder_R_space` WAS FALSE and is RESTATED.**  It was written on `Circ.wires`, which
-    merges qubit indices and record slots; at `cb = 37`, `n = 2` the slots `37, 38` escape
-    `[0, 3n)` and refuted it.  It is now split across `Circ.qubitWires` (exactly `[0, 3n)`) and
-    `Circ.measSlots` (exactly `[cb, cb+n)`, `n` writes).  ⇒ STRICTLY MORE, on two index spaces.
-  * **`measAdder_N_false_at` GREW A FIFTH LIMB** (`_width_one_slots`), refuted in §5c: at `n = 1`
-    both releases write slot `cb`, so the record write-once discipline fails.  `N` got harder.
-  * **the `n = 1` term and the `n = 2` record-read `#guard` were re-transcribed** —
-    `measure 2 0` / `cif 0` in place of `measure 2 2` / `cif 2`, and record slot `cb + i = 1` in
-    place of `carry_idx 1 = 5`.
-  * **NOTHING IN THE COST OR DEPTH COLUMN MOVED.**  `R_count` is still
-    `{t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n}`, depth still `12n−5` against
-    `14n−6` operations, `elabFuel` still `24` with the same two-sided pins, and the `n = 1` cost
-    is still `{t := 7, toff := 1, cliff := 17, meas := 2}` — re-measured, not assumed.
-
-  Consequences for the spec, each recorded as a deliberate, visible decision:
-  * `measAdder_S` is stated on COMPUTATIONAL-BASIS inputs.  It is **not** weakened to hide the
-    limit — the coherent statement is written down, at `measAdder_coherence_at_n2`, and left OPEN
-    rather than deleted; and a coherence failure that IS live (at `n = 1`, from the double release)
-    is written down too, at `measAdder_N_false_at_coherence_width_one`.
-  * `measAdder_A` is stated TWICE, per `SPECS.md` §3's own demand: per-branch (`A1`, a pure output
-    density, so exactly one measurement outcome carries weight and its carries are `|0⟩`) and
-    outcome-averaged (`A2`, the channel — for EVERY input state, including superpositions, the
-    output has zero weight on `carry i = 1`).  `A2` is TRUE even though the coherent `S` is false:
-    a measure-and-reset really does clean the wire; what it destroys is the coherence.  That is
-    precisely why `SPEC_NORM.md` forbids folding `A` into `S` — here `A` holds at full channel
-    strength while `S` does not, so `A` cannot be evidence for `S`.
-
-  Prior art in this repo, all of it consistent, and none of it cited by `SPECS.md` §3 at review
-  time (§3 now cites `AdderWeldObstruction` in its `Paper.` line):
-  `Arithmetic/MeasuredAdder/MeasuredAdderDef.lean:32-45` (states the correct physics in prose, and
-  says the shipped object is "the Boolean model"); `Shor/MeasuredANDNUncompute` (the X-basis channel
-  that WOULD be faithful); `GE2021/AdderWeldObstruction.lean` — `meas_annihilates_disagreeing_offdiagonal`,
-  `branches_admissible_and_disagree`, `no_weld_exists` — which PROVES the frozen release and the
-  physical one are different channels.  That module is the mechanism `N_refuted` will use.
-
-  ## THE TWO PATHS — AND THE ONE PLACE THEY ARE NOT AS SEPARATE AS THE HEADER USED TO CLAIM
-
-  `S`/`A`/`N` speak of `BaseCom` and `c_eval`, and never of `Cost`; `R` speaks of `CostExpr`,
-  `Cost` and `circDepth`, and never of `BaseCom`.
-
-  **BUT `R` IS ITSELF TWO OBJECTS, AND THAT WAS UNSTATED.**  `measAdder_R_count` is proved on
-  `Circ.pevalAt …` (loops SYMBOLIC — nothing elaborates, which is the point).  `measAdder_R_depth`
-  is measured on `elabProg` (loops UNROLLED), because the repo ships no loop-preserving depth
-  analyser: `Layering.opSupports` unrolls `forRange` at `hi.eval env aenv`.  So the depth line DOES
-  go through `elabAt`.  Two remedies, both in the record rather than in prose:
-  * `measAdder_R_same_object` — an OBLIGATION that the two R-side objects have the same
-    `Circ.costN?` at every `W`-admitted point.  Without it "count `8n−6`" and "depth `7n−4`" are
-    claims about two circuits nothing relates.
-  * the limitation itself is recorded here rather than left to be discovered.
-
-  ## WHAT IS PROVED HERE AND WHAT IS NOT
-
-  This file is the STATEMENT.  Every obligation is an explicit hypothesis of `measAdderSpec`, so
-  the record cannot be built until each is discharged and nothing is hidden.  What IS proved here:
-  `measAdder_n_one_is_degenerate` (the `W` bound is load-bearing, by `rfl` on the real term),
-  `measAdder_A2_gives_zero_born_probability` (the channel clause has the physical reading it
-  claims), `lowerProg_def` / `measAdderSpec_prog` (the spec is about THIS circuit), and the
-  `#guard` block (small-scale instantiation checks, per `SPEC_NORM.md` rule 3 — never the claim).
-
-  ## ADVERSARIAL REVIEW 2026-08-14 — WHAT THE FIRST DRAFT OF THIS FILE GOT WRONG
-
-  Five statement-level defects, all repaired above/below; three more reported and NOT repaired.
-
-  1. **`R` HAD NO `space` LINE.**  `SPEC_NORM.md`'s format is `count | depth | space`, and
-     `SPECS.md` §3's prose carried "space: `n` ancillas, all released mid-circuit".  The Lean spec
-     had `R_count` and `R_depth` and nothing else — a MISSING LINE, which the norm calls a defect.
-     ⇒ `measAdder_R_space`, and it is two-sided on purpose: an upper bound alone ("every wire
-     `< 3n`") is satisfied by a gadget that touches ONE wire.
-  2. **THE TWO `R` OBJECTS WERE UNWELDED** (above).  ⇒ `measAdder_R_same_object`.
-  3. **`n = 1` WAS CLAIMED AS A FALSIFYING CONFIGURATION AND WAS NOT ONE.**  `SPECS.md` §3 said
-     "Also false at `n = 1` (see `W`)", but the file offered only `measAdder_n_one_is_degenerate` — a
-     SYNTACTIC equality of elaborated terms.  A term equality is not a refutation of `S`: the
-     norm's own worked example ("false at: `n = 0`") is a parameter point at which THE SPEC fails.
-     ⇒ `measAdder_N_false_at_width_one`, and `N_false_at` was made a DISJUNCTION so that
-     `N_refuted` forces both to be refuted (a conjunction would have let one be dropped).
-     **THAT REPAIR WAS ITSELF WRONG AND WAS RE-REPAIRED 2026-08-16** — `measAdder_S` at `n = 1`
-     is TRUE, so the new disjunct made `N_refuted` UNPROVABLE.  See §5a; the live `N` line is now
-     four `R`-column limbs at `n = 1` and all four are refuted.
-  4. **THE CITED ANNIHILATION LEMMA DID NOT APPLY TO THE CONFIGURATION AS WRITTEN.**
-     `meas_annihilates_disagreeing_offdiagonal` needs `f₁ q = true` (ket) and `f₂ q = false` (bra);
-     the draft put the `(0,0)` branch — which reads `0` on the measured carry — on the KET side.
-     ⇒ operands swapped, so the cited mechanism applies verbatim rather than after an adjoint.
-  5. **`R_count` FIXED `cb := 0`**, a permissive constant in a spec that is otherwise ∀-parametric.
-     **AND THE `∀ cb` THAT REPAIRED IT HAS SINCE BEEN WITHDRAWN, 2026-08-19** — not because the
-     smell came back, but because `cb` left `params` and the quantifier stopped ranging over
-     anything the program reads.  The repair now lives on the gadget; see `measAdder_R_count`.
-     ⇒ `∀ n cb`.  (`cb` was threaded into the release cells and used by none of them, so this
-     cost nothing and closed the smell.  SINCE 2026-08-17 `cb` IS USED — it is the base of the
-     classical record — but not by the COST, which prices by constructor; re-measured at
-     `cb ∈ {0,1,5,37}`, so the `∀ cb` is still free and is now a real fact about the cost model
-     rather than a restatement of "unused".)
-
-  NOT repaired, and why:
-  * **`GadgetSpec.loopsLive` IS STRUCTURALLY VACUOUS FOR THIS PROGRAM.**  `elabAt` unrolls every
-    loop, so the elaborated term contains no `forRange` and `loopsRun` hits its `_ => true`
-    catch-all.  The guard cannot fire.  This is a defect of the RECORD (`FormalRV/QParamSpec/Norm.lean`),
-    owned by the survey lane; repairing it means stating `loopsLive` on the `pevalAt` object, where
-    it is genuinely `false` at `n = 2`.  Recorded, not silently inherited.
-  * **`GadgetSpec` HAS NO `R_space` FIELD.**  `measAdder_R_space` and `measAdder_R_same_object`
-    are therefore carried in the `R_depth` SLOT, as named conjuncts — still un-droppable, but the
-    record should grow the field.
-  * **`W` CANNOT CARRY AN INPUT-STATE PRECONDITION** (`W : Nat → VarEnv → Prop`), so "carries
-    start `|0⟩`" lives in `Encodes`.  Same record-level limitation.
-
-  WIRED INTO `FormalRV.QParamSpec.lean` (`:80`), so `lake build Exercise` DOES cover it.  The line above
-  used to say the opposite ("NOT WIRED IN … `lake build Exercise` does NOT cover it"); that has been
-  false since 2026-08-14, and a note claiming WEAKER coverage than exists is the same defect class as
-  one claiming more — it invites the next lane to skip the build that would have caught the fuel bug
-  below.
-
-  **BUILD STATUS, 2026-08-15 — THE ARGUED GUARDS HAVE NOW BEEN RUN, AND THREE OF THEM FAILED.**
-  The previous box recorded that the `Circ.call` placement refactor had left `FormalRV.QParam.Elab`
-  red, that every repair here was therefore STATEMENT-LEVEL only, and that "the `#guard`s in §7 in
-  particular are ARGUED, not measured, and the next lane to get a green tree must run them before
-  believing them."  That lane has landed and they have been run.  What measurement found:
-
-  1. **`elabFuel = 16` WAS INSUFFICIENT AT EVERY `n ≥ 3`** — so `elabProg`, the object `S`, `A`
-     and three of the four `R` lines are stated about, was a HALF-ELABORATED term at every width but
-     `n = 2`.  The floor is 15 at `n ≤ 2` and 19 at `n ≥ 3`; `16` fell in the gap.  Now `24`, pinned
-     from both sides.  See `elabFuel`.
-  2. **THE DEPTH LINE WAS WRONG AND THE FILE KNEW IT** (`7n−4` / `10n−6`, flagged
-     "WRONG-AND-FLAGGED rather than replaced by a guess").  Re-derived: `12n−5` against `14n−6`.
-     A third, unflagged error surfaced with it: the old attribution of the depth saving to a
-     `finalCxCascade` collapsing into one layer is FALSE — maximum ASAP layer width is 2, never `n`.
-     See `measAdder_R_depth`.
-  3. **`measAdder_n_one_is_degenerate` HAS BEEN RE-TRANSCRIBED** from the real elaboration, with
-     the dead `CX 2 2` claim deleted as its own note instructed.
-  4. **ONE `#guard`'s NAME ASSERTED A CIRCUIT FEATURE THAT NO LONGER EXISTS** while the guard kept
-     passing for an unrelated reason (§7, the `count 2 ≥ 4` check).  Replaced by attributable ones.
-
-  THE `R_count` VECTOR SURVIVED UNCHANGED: `{ t := 7n, toff := n, cliff := 14n−6, rot := 0,
-  meas := n }`, now measured on BOTH `R`-side objects at `n ∈ {2,…,8}`.  So the X-basis correction
-  cost exactly what §4 predicted, which is the check that it was a fix and not a different circuit.
-
-  ⇒ **THE LESSON, FOR THE NEXT LANE: an argued `#guard` is not a `#guard`.**  Three of the four
-  numbers this file reasoned its way to were wrong, and the one it reasoned about most carefully —
-  the `n`-independence of the fuel floor — was wrong in the most expensive way, because the argument
-  was CORRECT (`n`-independent on `n ≥ 3`) and simply did not apply at the constant that shipped.
--/
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Basis.MeasChainBasis
 import FormalRV.QParamSpec.Programs
@@ -237,6 +10,52 @@ import FormalRV.Shor.Program.Elaborate
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderSpec
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 import FormalRV.QParam.ExH_QFT
+
+/-!
+# Gadget spec of the measured Gidney adder
+
+This module states the `GadgetSpec` record for `measAdder`, the call `gidneyAddMeasured [n, 3·n]` that
+resolves in `gidneyGadgets` to the forward sweep, the final CX cascade and the X-basis measured reverse sweep
+of Gidney's temporary-AND adder (arXiv:1709.06648), on the interleaved layout `read_idx`, `target_idx`,
+`carry_idx`. It fixes the data `genv`, `elabFuel`, `nOf`, `cbOf` (the record base `3n`, `cbOf_eq`),
+`elabProg` and `lowerProg`, and states each spec line as its own definition: `measAdder_W` (proved inhabited
+and not everywhere true), `measAdder_S` on computational-basis inputs with the output as the record mixture
+`bandMix`, `measAdder_A` in a per-branch and an outcome-averaged form, the resource lines `measAdder_R_count`,
+`measAdder_R_depth`, `measAdder_R_space` and `measAdder_R_same_object`, and the non-vacuity lines
+`measAdder_N_moves` and `measAdder_N_false_at`. It proves `measAdder_N_refuted_holds` by closed computations
+at `n = 1`, builds `measAdderSpec` with every remaining obligation as a named hypothesis, and ends with
+small-scale `#guard` instantiation checks.
+
+## Conventions
+
+The layout is interleaved at base 0: `read_idx i = 3i`, `target_idx i = 3i+1`, `carry_idx i = 3i+2`.
+A program's record slot `c[j]` is wire `qubits + j`, so the record base is `cbOf env = 3n`. Each
+release cell is Gidney's X-basis measured AND-uncompute with its phase fixup,
+`H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)` (also the measurement-based uncomputation of
+GE2021, main.tex line 595). `gidneyMeasReverse` allocates slots in time order: `Circ.measSlots` is
+ascending `[3n, 4n)` and slot `3n + k` holds the outcome of cell `n − 1 − k`. Every record-facing
+clause here is a `∀` over the band, so no `Prop` in this spec pins which carry's outcome lands in
+which slot; only the §7 `#guard`s pin the allocation.
+
+## The two paths
+
+`S`, `A` and `N` speak of `BaseCom` and `c_eval`, never of `Cost`; `R` speaks of `CostExpr`, `Cost`
+and `circDepth`, never of `BaseCom`. `R` itself has two objects: `measAdder_R_count` is proved on
+`Circ.pevalAt` (loops symbolic), while `measAdder_R_depth` is measured on `elabProg` (loops unrolled),
+because `Layering.opSupports` unrolls `forRange`; `measAdder_R_same_object` is the obligation that
+relates them.
+
+## Scope
+
+This file is the statement: every open obligation is an explicit hypothesis of `measAdderSpec`.
+`measAdder_S` is stated on computational-basis inputs; the coherent statement
+`measAdder_coherence_at_n2` is open. Three limits belong to the `GadgetSpec` record, not to this
+gadget: `loopsLive` is structurally vacuous after elaboration (no `forRange` survives); there is no
+`R_space` field, so `measAdder_R_space` and `measAdder_R_same_object` ride in the `R_depth` slot;
+and `W : Nat → VarEnv → Prop` cannot carry an input-state precondition, so "carries and records
+start `|0⟩`" lives in `Encodes`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -1536,8 +1355,8 @@ THE TERM ALSO CHANGED FOR A SECOND, INDEPENDENT REASON: each release is no longe
 `measure 2 2 ⨾ cif 2 (X 2)` (`Circ.mz`, a COMPUTATIONAL-BASIS measure-and-reset) but Gidney's
 X-basis measured AND-uncompute, `H 2 ⨾ measure 2 0 ⨾ cif 0 ((X 1 ⨾ CZ 0 1 ⨾ X 1) ⨾ X 2)`
 (`measure 2 0`/`cif 0`, not `measure 2 2`/`cif 2`, since 2026-08-17 — see the bullet above).  That is
-the defect `GE2021/AdderWeldObstruction.lean` PROVED (`no_weld_exists`) and this file's header cites
-as the mechanism for `N_refuted`.  Note the consequence for §5's own caveat: the corrected release
+the defect `GE2021/AdderWeldObstruction.lean` PROVED (`no_weld_exists`).
+Note the consequence for §5's own caveat: the corrected release
 is STILL invisible to the basis-state rail (`runAt` sends `H` to the identity and `X t ⨾ CZ ⨾ X t`
 to the identity), so "visible only on the canonical path" is if anything more true than before.
 
@@ -1590,7 +1409,7 @@ to be an `hNrefuted` hypothesis and is now supplied by `measAdder_N_refuted_hold
 field is filled by a theorem in this file, so the `N` line of `SPECS.md` §3 is CLOSED.  That was
 only possible after the `N_false_at` CONTENT was repaired: the disjunction the field used to carry
 was true of the corrected program and its refutation was therefore unprovable (§5a).  Weakening is
-a spec change and this one is a spec change — recorded here, in §5a, and in the file header.
+a spec change and this one is a spec change — recorded here and in §5a.
 
 Two of the remaining nine are the record's own anti-vacuity guards and are named for what they
 rule out:

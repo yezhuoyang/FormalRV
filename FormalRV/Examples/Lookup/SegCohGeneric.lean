@@ -1,21 +1,21 @@
-/-
-  **GENERALISING `unaryQROMSegCoh` FROM `d = 2` TO A GENERIC DEPTH.**
-
-  `SegCohD2Run.unaryQROMSegCoh_row_at_d2` is pinned at `d = 2`, `dim = 10` by `ctx2`/`env2`.
-  This file lifts the CIRCUIT half of that proof off the point:
-
-  * §1  every per-level lemma at a GENERIC `dim` and generic wires — `vUg_basis`, `bodyMg_basis`,
-        `branch0g`/`branch1g`, `recC1g`–`recC5g`, and `block_run_g`.
-  * the mask algebra the record band needs (`mix`, `mix_append`) and covariance under a record-wire
-        flip (`XCov`, `cEval_mix`) are general: `QParamSpec/Basis/RecordMixture.lean` and
-        `QParamSpec/Basis/FlipCovariance.lean`.  §1b keeps the block's own covariance.
-  * §3  `segChan`, the depth-`d` channel, and `segChan_run` — **THE INDUCTION ON THE RECURSION
-        DEPTH**, generic in `d`, `dim`, the control wire, the record base and the layout.
-  * §4  the control: at the `d = 2` point `segChan` IS `lkSegC` as a channel, and `segChan_run`
-        REPROVES `SegCohD2Run.seg_run`.
--/
 import FormalRV.Examples.Lookup.SegCohD2Run
 import FormalRV.QParamSpec.Basis.FlipCovariance
+
+/-!
+# The segment-coherent lookup circuit at a generic recursion depth
+
+This module lifts the circuit half of `SegCohD2Run.unaryQROMSegCoh_row_at_d2` off the `d = 2` point. It
+restates the per-level lemmas at a generic `dim` and generic wires (`vUg_basis`, `bodyMg_basis`,
+`branch0g`, `branch1g`, `recC1g` to `recC5g`, `block_run_g`), defines the depth-`d` channel `segChan`
+with its record band `recBand`, and proves `segChan_run` by induction on the recursion depth, generic in
+`d`, `dim`, the control wire, the record base and the layout. At `d = 2` it shows that `segChan` is the
+real lowering `lkSegC` as a channel (`segChan_c_eval_eq_lkSegC`) and reproves the row
+(`unaryQROMSegCoh_row_at_d2_via_segChan_run`). It states the remaining generic obligations as the `Prop`s
+`segChan_is_the_lowering` and `lkSeg_spec_side_generic`, both shown satisfiable at `d = 2`, and records
+that the single-`CX` leaf is specific to the constant table `T ≡ 1`
+(`lkSeg_leaves_differ_at_a_nonconstant_table`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

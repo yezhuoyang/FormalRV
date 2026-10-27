@@ -1,76 +1,38 @@
-/-
-  **`lkSegResidual` IS DISCHARGED — `unaryQROMSegCoh`'s obligation HOLDS at d = 2, on the REAL
-  lowering, with NO hypotheses.**
-
-  `unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC` is a closed `Prop`:
-  no arguments, no side conditions, `lkSegResidual_holds` fully proved. `lkSegC` is the actual
-  `elabAt … |>.toBaseCom` term (`SegCohD2.lkSegC_is_the_lowering`), not a `∀ C`.
-
-  **IT IS DELIBERATELY *NOT* NAMED `unaryQROMSegCoh_correct`, AND THAT IS NOT MODESTY.**
-  `ctx2` pins `d = 2` and `dim = 10`. **Every other `<block>_correct` in this corpus is GENERIC** —
-  universally quantified over `c : Ctx`, `dim` and the block's parameters (`mcz_correct`,
-  `gidneyInterior_correct`, `djOracle_correct`, `gadgetPaper_correct`, …). `survey_basis_rows.py`
-  keys on the stem and would count a point instance as equal to those, which would overstate the
-  corpus. ⇒ **the row is NOT counted closed until this is generic.**
-
-  ## AND THE DEBT IS `d` **AND `T` AND `W`** — AN EARLIER DRAFT OF THIS HEADER SAID "`d`" ALONE
-
-  An adversarial re-check found what that draft hid, and it is the thing that would have turned a
-  later rename into a false green. **`ctx2` also pins the QROM TABLE TO A CONSTANT**:
-  `ListDriver.lean:656` `arrs := [("T", fun _ => ((1:Nat):ℂ))]`, matched circuit-side by
-  `aenvT := [("T", fun _ => 1)]` — i.e. `T = [1,1,1,1]`. It pins `W = 2` and the whole wire layout
-  (`addrBase 0, ancBase 2, posBase 4, posStride 1, ctlW 6, cb 7`) too.
-
-  At a CONSTANT table the `ensures` value `xorLow(W, y, u*T[tOff+base+k])` **does not depend on the
-  address `k`**, so the block's entire data action collapses — which is exactly what this file's own
-  `outVec_is_cnot` says: `outVec = uc_eval (CNOT 6 4) * inVec`. ⇒ **the row proved here never
-  exercises the address→data dependence that is the whole point of a QROM.** A circuit that ignored
-  the address band satisfies it: measured, a bare `Com.embedU (BaseUCom.CNOT 6 4)` — one gate, no
-  address register, no ancilla, no measurement — meets the same `specTriple` at every admitted
-  `(jy < 4, ju < 2)` and six α, residual EXACTLY `0.0`.
-
-  ⇒ **DO NOT rename to `_correct` on freeing `d` alone.** The generalisation must free `T` (or at
-  minimum instantiate a NON-CONSTANT one) or the ledger gains a row that a single CNOT satisfies.
-  The sibling `LookupD1.lean`, landed in the SAME commit, DID pick a non-constant table
-  (`T = [1,2]`, and its two lowered leaves genuinely differ) and says so in its header. The standard
-  was applied to one file and not the other; this note is the correction.
-
-  Also not a theorem anywhere: `SProp'.holds lkDefs 64 ctx2 lkSegReq.requires`. `ctx2` IS admitted
-  by all thirteen of the seg block's conjuncts (checked), and `CohD2.lkCoh_requires_holds_at_d2`
-  proves it for `lkCohReq`'s TEN — but that is a different block. `ListDriver.lean:647` §5b asserts
-  the seg version in prose. It cannot cause vacuity (`specTriple` never consumes `requires`), but it
-  is asserted and unproved.
-
-  AND IT CLOSES A SECOND ROW THE SAME WAY: `CohD2.lkCohResidual_of_lkSegResidual` shows
-  `unaryQROMCoh`'s residual IS `lkSegResidual` at `ju = 1`, so `unaryQROMCoh_row_at_d2` follows
-  with no further circuit work.
-
-  ## THREE FINDINGS FROM THE PROOF, WORTH KEEPING
-  1. **THE OUTER AND INNER LEVELS ARE THE SAME LEMMA.** At `d = 2` the recursion's net data
-     unitary at depth `d-1` is a single `CX(an,tg)`, so the outer prefix has the SAME five-gate
-     shape as the inner one. One parametric `block_run` is instantiated three times — no
-     per-level bespoke proof.
-  2. **THE `when` BODY'S `CZ` IS NOT A GLOBAL PHASE AND MUST NOT BE DROPPED.** `branch1` shows
-     the `|1⟩` ancilla branch carries `(-1)^(f ct ∧ f ad)` — a sign that DEPENDS on the address,
-     hence a RELATIVE phase inside the `k`-superposition. `recC5` (`Bd·X_r·Bd = X_r`) cancels it.
-     Reading `H;CX;H` as invisible breaks the DATA marginal, not merely a phase.
-     (`LookupStructure.demoCorr_on_basis` may drop it only because its state is a single label.)
-  3. **`posOut` IS THE EXACT LINE WHERE `u < 2` IS LOAD-BEARING** — `|u⟩_q[ctlW]` is a one-wire
-     band so the `assumes` sees only `testBit u 0`, while `xorLow(W,y,u*T[k])` sees `testBit u 1`
-     too. This is `SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable` from the constructive side, and
-     it is why the bounds in the binder prefix are part of the claim.
-
-  `f_to_vec_CCX` (`Core/GateDecompositions.lean:81`) IS axiom-clean despite a docstring saying
-  "modulo CCX_PHASE_CANCEL sorry" — verified by `#print axioms`. Do not route around it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Lookup.SegCohD2
 import FormalRV.Examples.Lookup.CohD2
 import FormalRV.Core.GateDecompositions
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.MeasuredANDUncompute
 import FormalRV.QPE.ControlledGates
+
+/-!
+# The `unaryQROMSegCoh` and `unaryQROMCoh` rows at `d = 2`, on the real lowering
+
+This module discharges `SegCohD2.lkSegResidual` (`lkSegResidual_holds`) by computing the run of the lowered
+channel `lkSegC` (`seg_run`), so `unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC` holds
+with no hypothesis, and `unaryQROMCoh_row_at_d2` follows through `CohD2.lkCoh_row_at_d2_of_lkSeg_residual`.
+One parametric `block_run` describes each measure-uncompute level of the recursion; `branch1` shows that the
+`when` body's `CZ` carries an address-dependent relative phase, which `recC5` cancels, and `posOut` is where
+the binder bound `u < 2` is used. The context `ctx2` fixes `d = 2`, `W = 2`, the wire layout and the constant
+table `T = [1,1,1,1]`, at which the target is the input under `CNOT 6 4` (`outVec_is_cnot`), so the rows
+are point instances rather than generic `_correct` theorems.
+
+## Scope
+The point `ctx2` is `addr [0,1]`, `anc [2,3]`, `pos [4,5]` (stride 1), `ctlW 6`, records `[7,8,9]`, `dim 10`.
+At its constant table the `ensures` value `xorLow(W, y, u*T[k])` does not depend on the address `k`, so a
+single `CNOT 6 4` with no address register, ancilla or measurement meets the same triple: these rows do not
+exercise the address-to-data dependence. The generic rows, at an arbitrary table, are
+`Rows.unaryQROMSegCoh_correct` and `Rows.unaryQROMCoh_correct`. That `ctx2` satisfies the block's thirteen
+`requires` conjuncts is not proved here; `specTriple` does not consume `requires`.
+
+## Proof notes
+At `d = 2` the net data unitary of the inner level is a single `CX(an, tg)`, so the outer prefix has the same
+five-gate shape as the inner one and `block_run` is instantiated three times. The `branch1` sign
+`(-1)^(f ct ∧ f ad)` is a relative phase inside the address superposition: reading `H;CX;H` as invisible
+breaks the data marginal. In `posOut` the `assumes` sees only bit 0 of `u` (`ctlW` is one wire) while
+`xorLow` also sees bit 1; this is the constructive side of `SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

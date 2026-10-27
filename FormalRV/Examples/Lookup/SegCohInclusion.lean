@@ -1,19 +1,21 @@
-/-
-  **TARGET A — THE INCLUSION WIRE LEMMA AT A GENERAL SEPARATED LAYOUT.**
-
-  `SegCohSpecSide.lkSeg_restWires_generic` proves an EQUALITY
-  `restWires dim (Ket.wires … lkSegKet) = recBand cb d`, and it is stated at the PACKED layout
-  with `posStride = 1` because at `posStride > 1` the `ensures` leaves unnamed GAPS between the
-  position wires and the equality is FALSE.
-
-  `FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s hypothesis is a MEMBERSHIP condition
-  (`∀ m ∈ bs, ∀ w ∈ m, w ∈ restWires …`), so only `recBand cb d ⊆ restWires dim (…)` is needed —
-  and that is true at an ARBITRARY `posStride`.  This file proves the inclusion, generic in
-  `c : Ctx` (hence in all thirteen layout parameters and in the table), and exhibits the gap:
-  at `posStride = 2` the inclusion HOLDS and the equality FAILS.
--/
 import FormalRV.Examples.Lookup.SegCohAssemble
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# The record-band inclusion wire lemma at a general separated layout
+
+This module proves that the record band lies inside the unnamed wires of `unaryQROMSegCoh`'s `ensures`,
+`recBand cb d ⊆ restWires dim (…)` (`lkSeg_recBand_subset_restWires`), generic in `c : Ctx` and hence in the
+layout, the position stride and the table; `satisfiesKetStab_of_branches` needs only this membership form,
+whereas the equality of `SegCohSpecSide.lkSeg_restWires_generic` fails once `posStride > 1`
+(`inclusion_holds_and_equality_fails_at_posStride_two`). With the inclusion it discharges the driver
+hypothesis (`driver_hsub_at_a_general_layout`) and reduces the row at a general layout to the residual
+`lkSegResidualGen` (`lkSeg_row_at_a_general_layout_of_residual`), which reproves the packed row
+(`unaryQROMSegCoh_row_via_the_general_bridge`). It also shows that the hypothesis
+`posBase + posStride*W ≤ ctlW`, supplied by the caller `unaryQROMCoh` but not by the block's own
+`requires`, is necessary (`inclusion_is_false_without_the_ordered_pos_ctl_bound`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

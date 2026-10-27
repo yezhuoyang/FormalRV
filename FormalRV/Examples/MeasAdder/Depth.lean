@@ -1,51 +1,39 @@
-/-
-  FormalRV.Examples.MeasAdder.Depth — `measAdder_R_depth` IS **REFUTED**, AND DISCHARGED UP TO ONE
-  SIDE CONDITION ON THE RECORD BASE.  MeasAdder is 4 of 10 through this route, not 5.
-
-  **2026-08-18 — THE HEADLINE CHANGED, AND IT IS NOT A WEAKENING.**  `GateLangLower` now
-  honours `Circ.measure`'s RECORD INDEX, so each release writes slot `cb + i` instead of aliasing
-  the outcome onto the carry it resets.  `Layering.opSupports` puts record slots and qubits in ONE
-  index space, `measAdder_W` constrains only `n` and `dim` — never `cb` — and the ASAP depth
-  MEASURABLY depends on `cb`:
-
-      cb =   0   1   2   3   4   5           (12n−5)
-    n = 2:  19  20  19  20  19  19             19
-    n = 3:  31  32  31  33  31  32             31
-    n = 4:  43  44  43  45  43  45             43
-
-  ⇒ `measAdder_R_depth` as shipped (`MeasAdder.lean:535`) is FALSE — `measAdder_R_depth_old_W_is_false`
-  (§D5) is the refuting term, at `n = 2, cb = 1, dim = 6`, all three inside `W`.  What IS true is
-  `measAdder_R_depth_holds_sep`: all three conjuncts at every `W`-admitted point whose record base
-  is SEPARATED (`measAdder_RecSep`, §D2b), which the shipped `cb = 0` is.
-
-  **NEITHER NUMBER MOVED.**  The depth is still `12n−5` and the operation count still `14n−6`
-  (re-measured: `22, 36, 50, 64` at `n = 2…5`, and `cb`-blind).  What moved is the SIDE CONDITION.
-
-  THE PRIOR RECON SAID A CHAIN INDUCTION "EXISTS NOWHERE" AND THAT WAS HALF WRONG — but the
-  correction is not simply "use `stepAll_chain`".  `FormalRV.QParam.ExH.stepAll_chain`
-  (`ExH_QFT.lean:1004`) is USABLE and NOT SUFFICIENT, for two measured reasons:
-    1. it has NO FRAME CLAUSE — it says nothing about wires outside the op's support, and measAdder
-       needs the frame in four places (the final CX cascade must not disturb the carry `3(n−1)+2`;
-       the release must not disturb `3(i−1)+2`; the last forward cell must leave every operand
-       strictly below the depth; `b_{i+1}` must survive the release at depth−1).  §D1 proves
-       `stepAll_exact` and derives `chainStep` (= `stepAll_chain` + frame), `quietStep`,
-       `quietStepLe`;
-    2. **measAdder is NOT a pure chain.**  PROBED at n = 2,3,4: `14n−6` operations against `12n−5`
-       depth, so `2n−1` operations run in an EXISTING layer — the `n` final-cascade CNOTs and the
-       `n−1` leading CNOTs of the interior measured-reverse cells.  `quietStep` (depth unchanged,
-       exact new ready) is what covers those.
-
-  ⇒ The schedule is "chain with `2n−1` quiet steps", not a chain.  That is why the count column
-  (`14n−6`) and the depth column (`12n−5`) differ by exactly `2n−1`, and it is the same `2n−1` the
-  2026-08-15 handoff measured when it retracted the "finalCxCascade collapses into one layer"
-  explanation.
--/
-/-
-  FormalRV.Examples.MeasAdder.Depth — `measAdder_R_depth` CONJUNCT 2:
-  `circDepth env [] (elabProg env) = 12 * nOf env - 5`, ∀-parametrically under `measAdder_W`.
--/
 import FormalRV.Examples.MeasAdder.Resource
 import FormalRV.Verifier.ProofGate
+
+/-!
+# ASAP depth `12n − 5` of the measured Gidney adder
+
+This module proves the depth slot of the measured adder's resource spec: at every `measAdder_W`-admitted
+point the canonical ASAP depth of the elaborated program is `12n − 5` (`measAdder_R_depth_canonical`,
+`measAdder_R_depth_depth`), and `measAdder_R_depth_holds` packages it with the `isSome` guard and the
+operation count `14n − 6`. It characterises one scheduler step exactly (`stepAll_exact`, with the
+frame-carrying `chainStep`, `quietStep` and `quietStepLe`), writes the operation supports in closed form
+(`dwAll`), and shows through the support ledger `SupW` that the shipped walk emits exactly them
+(`measAdderProg_elab_sw`); the schedule is a chain plus `2n − 1` quiet steps that land in an existing layer.
+Since record slots and qubits share one index space, the schedule needs a record base separated from the
+qubit register (`RecSep`, `measAdder_RecSep_holds`), and the `envAlias`/`envSep` pair pins that the
+program ignores an environment's `"cb"` binding (`measAdder_cb_binding_is_inert`).
+
+## Proof structure
+
+§D1 exists because `ExH.stepAll_chain` has no frame clause, and the schedule needs one in four places: the
+final CX cascade must not disturb the carry `3(n−1)+2`, a release must not disturb `3(i−1)+2`, the last
+forward cell must leave every operand strictly below the depth, and `b_{i+1}` must survive the release at
+depth − 1. The program is also not a pure chain: of its `14n − 6` operations, `2n − 1` (the `n` final-cascade
+CNOTs and the `n − 1` leading CNOTs of the interior measured-reverse cells) run in an existing layer, which
+`quietStep` covers; this is exactly the gap between operation count and depth (`measAdder_depth_lt_ops`).
+§D2 gives the supports (cell `i` owns the addend `3i`, the target `3i+1` and the carry `3i+2`), §D3 the
+schedule block by block, §D4 the support ledger, and §D5 the depth on the canonical scheduler
+`Layering.circDepth?`, transported from §D3 rather than re-proved.
+
+## Record base
+
+A release writes its outcome to a record slot, so an aliasing record base changes the ASAP depth (never the
+operation count, which is `cb`-blind). The program passes `cb = 3n`, so the record band starts where the
+qubits end and `RecSep` holds unconditionally.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

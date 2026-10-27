@@ -1,31 +1,21 @@
-/-
-  **TARGET C — RESIDUAL 2 OF `SegCohGeneric`, AT A SYMBOLIC DEPTH `d`, WORD WIDTH `W`
-  AND AN ARBITRARY TABLE `T`.**
-
-  `SegCohGeneric.lkSeg_spec_side_generic` is a two-conjunct `Prop` whose only witness today is
-  `lkSeg_spec_side_generic_at_d2` — both halves are `decide` / `interval_cases` facts pinned at
-  `d = 2`, `W = 2`, `dim = 10`, `T ≡ 1`.  This file lifts both halves off that point.
-
-  * §0  arithmetic and list plumbing (`toN` on casts, `writeBits` on a band, `recBand` as a range).
-  * §1  **THE CANONICAL LAYOUT AT SYMBOLIC `d`, `W`** — `segCtxG`, and the CONTROL that it
-        instantiates definitionally to the shipped `ctx2` / `ctxAt` at `d = W = 2`, `T ≡ 1`.
-  * §2  **CONJUNCT 1, PROVED GENERICALLY** — `lkSeg_restWires_generic`:
-        `restWires dim (Ket.wires … lkSegKet) = recBand cb d` at every `d`, `W`, `T`, `y`, `u`, `α`.
-        Table-independent, as promised: `Ket.wires` reads BANDS only.
-  * §3  **CONJUNCT 2 IS A CONSTANT-TABLE STATEMENT** — and the honest replacement.  The `ensures`
-        basis assignment is the `assumes` one with the pos band XOR-ed by `u · T[tOff+base+k]`,
-        which is `k`-DEPENDENT; the single `CNOT ct tg` of the shipped statement is the `T ≡ 1`
-        collapse of it.  §3 proves the per-address relation at general `T`, `W`, `d`, exhibits the
-        data operator as the fold of `CX`s the bits of `T` name, and collapses it back to
-        `uc_eval (CNOT ctlW posBase)` exactly when `T` is constant.  §4c shows by `decide` on the
-        REAL basis assignments that at `T = [1,2]` that single `CNOT` carries term `k = 0` and
-        MISSES term `k = 1`.
-  WHAT IS **NOT** PROVED HERE: that the shipped conjunct 2's STATE equality is refutable at a
-        non-constant table.  §4c refutes the term-by-term mechanism, not the state equation; a
-        refutation of the latter needs the `f_to_vec` independence argument and is not attempted.
--/
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# The spec side of `unaryQROMSegCoh` at a symbolic depth, width and table
+
+This module lifts both conjuncts of `SegCohGeneric.lkSeg_spec_side_generic` off the `d = 2`, `W = 2`,
+`T ≡ 1` point, at the packed layout `segCtxG` (which is `ctx2` at `d = W = 2`, `segCtxG_is_ctx2`).
+Conjunct 1, `lkSeg_restWires_generic`, proves `restWires dim (Ket.wires … lkSegKet) = recBand cb d` for every
+`d`, `W` and table, since `Ket.wires` reads bands only. For conjunct 2 it evaluates `xorLow` at a symbolic
+width (`xorLowN_eq`) and shows that term `k` of the `ensures` state is term `k` of the `assumes` state moved
+by `cxFold`, the fold of `CX`s named by the bits of `T[k]` (`outVec_is_dataFold_generic`), which collapses to
+a single `CNOT ctlW posBase` only at a constant table (`outVec_is_cnot_generic`). The corrected statement
+`lkSeg_spec_side_generic'` is proved by `lkSeg_spec_side_generic'_holds` and has a non-constant model; at
+the table `T = [1,2]` the single `CNOT` carries the `k = 0` term and misses the `k = 1` term
+(`cnot_carries_term0_at_a_nonconstant_table`, `cnot_misses_term1_at_a_nonconstant_table`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

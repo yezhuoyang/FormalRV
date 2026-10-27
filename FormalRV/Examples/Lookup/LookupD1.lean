@@ -1,13 +1,18 @@
-/-
-  **THE `lookup` ROW OF `Lookup.prog`** — the whole program, at the smallest parameter point
-  its (repaired) `requires` admits with a NON-CONSTANT table.
-
-  Structure copied from `Corpus/Lookup/SegCohD2.lean`, which is the worked example for the
-  sibling gadget row `unaryQROMSegCoh` at `d = 2`.
-
-  `cb` is read off `lkProgC_pin` (`= ctlW + 1`), NEVER off `Lookup.prog:26`, which writes `0`.
--/
 import FormalRV.Examples.Lookup.ListDriver
+
+/-!
+# The `lookup` row of `Lookup.prog` at `d = 1`, reduced to one circuit fact
+
+This module fixes the smallest parameter point that `lookup`'s `requires` admits with a non-constant table
+(`envL`, `ctxL`), lowers the program to `lkupC` with no default (`lkup_lowering_is_total`,
+`lkupC_is_the_lowering`), writes out the `assumes` and `ensures` kets tied to the parse by `rfl`, and measures
+the record band. It reduces the row to a bounded run hypothesis (`lookup_row_of_run_bounded`) and then to the
+single residual `lookupResidual` (`lookup_row_of_residual`), and checks that the point satisfies `lookup`'s own
+`requires` (`lkup_requires_holds_at_the_point`) and that the hypothesis is not self-contradictory
+(`lkup_inVec_separates`). `LookupD1Run` discharges the residual. The classical base `cb` is read off
+`lkProgC_pin` (`ctlW + 1`), not off the source line, which writes `0`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

@@ -1,57 +1,54 @@
-/-
-  FormalRV.Examples.MeasAdder.Gadgets — **ALL ELEVEN GADGETS' SPECS, AS PARSES — AND THE PROGRAM'S
-  `clifford` COLUMN DERIVED FROM THEM, THREE LEVELS DEEP.**
-
-  ## THE GAP THIS CLOSES
-
-  Owner, 2026-08-21: *"you need to prove the specs of all gadgets, not just the spec for program.
-  And using the specs proved for all gadgets to prove the final specs for the program."*
-
-  `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog` defines **eleven** gadgets and, until now, gave none of them an
-  obligation — so the program's `clifford: 14*n - 6` was an unexplained closed form.
-
-  ## THE COMPOSITION IS REAL HERE, AND DEEPER THAN GROVER'S
-
-  ```
-  gidneyAddMeasured  ←  gidneyForward  ←  gidneyForwardProp  ←  { gidneyFirst, gidneyInterior }
-                                       ←  gidneyLast
-                     ←  finalCxCascade
-                     ←  gidneyMeasReverse ← { gidneyMeasLastRev, gidneyMeasInteriorRev,
-                                              gidneyMeasFirstRev }
-  ```
-
-  and it closes arithmetically at every level (§5):
-
-  | level | sum | total |
-  |---|---|---|
-  | `gidneyForwardProp(m)` | `first + (m−1)·interior = 2 + 3(m−1)` | `3m − 1` |
-  | `gidneyForward(n)` | `forwardProp(n−1) + last = (3n−4) + 1` | `3n − 3` |
-  | `gidneyMeasReverse(n)` | `lastRev + (n−2)·intRev + firstRev = 8 + 10(n−2) + 9` | `10n − 3` |
-  | `gidneyAddMeasured(n)` | `forward + cascade + measReverse = (3n−3) + n + (10n−3)` | `14n − 6` |
-
-  And the program body is `gidneyAddMeasured(n, 3*n)`, so **the program's column IS the top
-  gadget's**, at `cb := 3n`.  That is the owner's sentence, literally.
-
-  ## EACH COLUMN IS TWO THEOREMS, NOT ONE
-
-  `Meaning.specCostOK` takes a **bare `Cost`** and never mentions a `Circ`.  So `<g>_R_count_parsed`
-  alone says *"the parsed block EVALUATES to these numbers"*, not *"the gadget COSTS them"*.
-  `<g>_R_count_parsed_holds` is the WELD — it carries the `∃ c, … = some c` witness from the
-  lane's own `#verify_clean` cost lemma.  `FormalRV.Examples.Grover.Gadgets.lean` §3's header shipped without this and
-  claimed otherwise; the mistake is recorded there rather than repeated here.
-
-  ## A GADGET'S `requires` IS LOAD-BEARING FOR ITS OWN `resource`
-
-  `-` in the spec tower is EXACT subtraction, not ℕ-monus, so `3*n - 3` is FALSE at `n = 0`.  And
-  `gidneyLast` / `gidneyMeasLastRev` genuinely cost one Clifford LESS at `i = 0`: their
-  incoming-carry `CX` sits behind an `i ≠ 0` compile-time guard.  Both conditions are in the
-  shipped `requires` lines, and both are consumed below.
--/
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.Examples.MeasAdder.Parsed
 import FormalRV.QParamSpec.QParam.QParamCompose
+
+/-!
+# Parsed per-gadget cost specs of the measured adder and their composition
+
+This module binds the `resource` blocks of the eleven gadgets of `MeasAdderLegacy.spec` as Lean constants
+(`addMeasuredReq`, `forwardReq`, ..., `firstRevReq`) and proves that each parsed block evaluates to its
+named cost (`first_R_count_parsed`, ..., `addMeasured_R_count_parsed`) and that the elaboration of each
+gadget below `gidneyAddMeasured` really costs it (the `*_R_count_parsed_holds` welds); the `requires` lines,
+such as `2 ≤ n` and
+`i ≠ 0`, are consumed there. It then shows the clifford column closes through the gadget tree at every
+level, up to `gidneyAddMeasured(n) = 14n − 6` (`addMeasured_is_forward_cascade_measReverse`,
+`program_cost_from_the_gadget_tree`), and derives `gidneyForward`'s column from its two callees by the
+generic sequence rule (`forward_via_the_sequence_rule`). The three-call composite of
+`addMeasured_via_the_calculus` is a hand-built term rather than the gadget's own elaboration, and no
+per-gadget depth or `assumes`/`ensures` column is stated.
+
+## The gadget tree and its Clifford column
+
+```
+gidneyAddMeasured ← gidneyForward ← gidneyForwardProp ← { gidneyFirst, gidneyInterior }
+                                  ← gidneyLast
+                  ← finalCxCascade
+                  ← gidneyMeasReverse ← { gidneyMeasLastRev, gidneyMeasInteriorRev,
+                                          gidneyMeasFirstRev }
+```
+
+| level | sum | total |
+|---|---|---|
+| `gidneyForwardProp(m)` | first + (m − 1)·interior = `2 + 3(m − 1)` | `3m − 1` |
+| `gidneyForward(n)` | forwardProp(n − 1) + last = `(3n − 4) + 1` | `3n − 3` |
+| `gidneyMeasReverse(n)` | lastRev + (n − 2)·interiorRev + firstRev = `8 + 10(n − 2) + 9` | `10n − 3` |
+| `gidneyAddMeasured(n)` | forward + cascade + measReverse = `(3n − 3) + n + (10n − 3)` | `14n − 6` |
+
+The program body is `gidneyAddMeasured(n, 3n)`, so the program's column is the top gadget's at
+`cb := 3n` (`program_cost_is_the_top_gadget`).
+
+## Reading the columns
+
+`specCostOK` takes a bare `Cost` and never mentions a `Circ`, so `<g>_R_count_parsed` alone says only
+that the parsed block evaluates to those numbers; the `_holds` weld adds the `∃ c` witness from the
+gadget's own cost lemma. `-` in the spec language is exact subtraction, not ℕ-monus, so `3*n - 3` is
+false at `n = 0`; and `gidneyLast` and `gidneyMeasLastRev` cost one Clifford less at `i = 0`, where
+their incoming-carry `CX` sits behind an `i ≠ 0` compile-time guard. The `requires` lines exclude
+both, which is why the welds take `2 ≤ n` and `i ≠ 0`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

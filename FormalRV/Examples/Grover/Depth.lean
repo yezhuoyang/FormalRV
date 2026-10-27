@@ -1,153 +1,51 @@
-/-
-  FormalRV.Examples.Grover.Depth — **`grover_R_depth` IS DISCHARGED.**
-  ══════════════════════════════════════════════════════════════════════════════════════════
-  LANDED 2026-08-15.  `lake build FormalRV.Examples.Grover.Depth`, EXIT=0.
-  RE-LANDED 2026-08-17 on the `Circ.mzInto` readout cell — see "THE READOUT CELL CHANGED" below.
-
-  `grover_R_depth_holds : grover_R_depth` — the SHIPPED field (`Grover.lean:669` → `groverRdepth`,
-  `:355`), verbatim and unweakened:
-
-      toffoliDepth (groverEnv n k s anc rec) [] (groverElab n k s anc rec) = 4 * k * (n - 2)
-        AND maxLayerWidth (groverEnv n k s anc rec) [] (groverElab n k s anc rec) <= 1
-
-  at every `n >= 2` and every `k, s, anc, rec` — INCLUDING the degenerate layouts `groverW` forbids
-  (`groverRdepth` assumes only `2 <= n`, so `anc = rec = 0` is inside its quantifier).
-  Axioms: `[propext, Classical.choice, Quot.sound]`.  No `sorry`, no `decide`, no new axiom.
-
-  ⇒ **Grover is 4 of 6**: `W`, `R_count`, `N`, and now `R_depth`.  `S` and `A` remain open.
-
-  ## HOW — AND WHY THIS IS NOT A SECOND DEPTH RAIL
-
-  `Grover.lean:4038`'s `groverRdepthFixed_of_ripple` already reduced the whole obligation to ONE
-  hypothesis, `hrip`.  This file proves `hrip` and passes it to that shipped bridge — so the target
-  could not be restated even by accident.  The `Layering.Serial` rungs below are declared INTO
-  `FormalRV.Shor.Program.Layering.Serial`, extending the canonical serialisation layer
-  (`FormalRV/QParam/DepthOne.lean`); nothing here forks it, and no new scheduler, depth function or
-  supports walk is defined.  The one genuinely new general rule is `opSupports_reverse` — `Circ.reverse`
-  reverses the supports list — under the SAME `cRev` guard `cost_reverse` (`Grover.lean:1607`) uses.
-  NARROWED 2026-08-20 to `ctrls = []`; the ∀-`ctrls` form became FALSE when a leaf under `n`
-  controls started emitting one supports entry per emitted BLOCK instead of one per gate.  `cRev`
-  refuses `.ctrl`, so `ctrls` never grows in that induction and the narrowing is free — see the
-  theorem's own docstring for the counterexample.
-
-  The proof follows the §13 COST ledger's block decomposition exactly: `andChain`, `mcz` (both
-  branches of its compile-time `ite`), the Clifford-only bands, `groverOracle` / `groverDiffusion`,
-  and the `k`-loop.  The Toffoli support list is a palindrome — `chain ++ chain.reverse` per `mcz`,
-  `4k` blocks — and every consecutive pair shares a wire, which is exactly `Ripple`.
-
-  ## WHAT AN ADVERSARIAL AUDIT FOUND, AND WHAT SURVIVED
-
-  The audit re-typed both delivered blocks from the submission text into fresh files, compiled those
-  (not the archive), and ran the deletion test mechanically over the transitive constant closure.
-  Its verdict was CONFIRMED on unweakened-target, axioms, parametricity and instantiation, and it
-  found three things worth carrying:
-
-  1. **`hrip` ALONE IS SATISFIED BY A REFUSED WALK, and the submission did not say so.**
-     `supportsOf env aenv c = (opSupports env aenv 0 [] [] c).getD []` (`Layering.lean:135`) and
-     `Ripple bound p [] = True`, so a `none` walk makes `grover_hrip` trivially true.  It is
-     NEUTRALISED twice over — `groverRdepthFixed`'s FIRST conjunct is `exists sups, opSupports … = some sups`
-     (the shipped `grover_R_depth_sups`), and the assembly's own `grover_supports_value` proves the
-     walk's value — and the audit confirmed computationally that the walk really succeeds
-     (`(opSupports … (groverElab 4 1 9 0 0)).isSome = true`; RE-MEASURED under `Circ.mzInto` and
-     again under the `(rec + n) + i` record index, still `true`).  ⇒ the COMPOSITE is not vacuous, but
-     `grover_hrip` must never be quoted on its own as evidence that the schedule was analysed.
-  2. **The `n = 2` and `k = 0` slices are CONTENT-FREE, and that is disclosed by construction.**
-     At `n = 2` `mcz`'s compile-time `ite` erases the chain; at `k = 0` the loop has no trips.  In
-     both, NO Toffoli survives and `Ripple` follows from the COUNT alone, constraining no schedule.
-     They are routed through their own named theorems (`grover_ripple_at_n_two`,
-     `grover_ripple_at_k_zero`) rather than folded into the main proof, so the vacuity stays visible.
-     **Everything `hrip` actually asserts lives at `n >= 3 AND k >= 1`.**
-     `grover_anc_lt_bound` is genuinely FALSE at `k = 0` (audited: at `(3,0,5,100,0)`,
-     `wireBound = 6` while `anc+(n-2) = 101`), so `1 <= k` is load-bearing, not decoration.
-     That `6` was `3` before the record index moved to `(rec + n) + i` — RE-MEASURED, and the
-     conclusion is unchanged because `6 << 101`.
-  3. **PARAMETRICITY, MECHANISED.**  Of 166 local declarations, 86 are reachable from
-     `grover_R_depth_holds` and 80 are not — and **every concrete-point fact is unreachable**
-     (`andChainSups_6_6`, `mcz_supports_evidence_*`, all `*_measured`, the `f1..f4` controls).
-     The target's proof consumes ZERO instantiated facts.  That is the strongest available answer to
-     `prove-parametrically-never-instantiate`, and it was measured rather than asserted.
-     The audit also found four of the assembly lane's OWN lemmas dead (`groverEnv_n`,
-     `groverEnv_anc`, `groverEnv_top_n`, `groverEnv_top_k`) while its report claimed a "tight
-     surface, no padded ACCEPT count".  They are KEPT (they are honest environment-projection facts
-     and deleting history is not the house style) and the overclaim is withdrawn here instead.
-
-  ## THE READOUT CELL CHANGED (2026-08-17) — AND *NO* DEPTH CONSTANT MOVED.  RE-MEASURED.
-
-  Grover's readout band is now `Circ.mzInto i r` = `measure i r ⨾ cif r (X i)`, not
-  `Circ.mzRecord i r` = `measure i i ⨾ cif i (CX i r ⨾ X i)`; the canonical lowering honours the
-  record index, so the `CX` copy is redundant.  (`r` was `rec + i` when this note was written;
-  it is now `(rec + n) + i` — see the next section.)  What that does to THIS file:
-
-  * **THE CELL IS TWO SUPPORT ENTRIES, NOT THREE** — `[(false, [i, r]), (false, [i, r])]` where
-    `r` is the record wire, where it was `[[i,i], [i, r, i], [i,i]]` (`mzInto_cell_supports`, §20).
-    Measured: the whole walk at `(3,1,3,3,6)` is 29 entries, was 32 — exactly `n = 3` fewer.
-  * **NO DEPTH OR WIDTH CONSTANT MOVES, and that is a fact about the METRIC.**  `groverRdepth` is
-    `Layering.toffoliDepth` / `maxLayerWidth` — TOFFOLI-layer readings, which see only `true`-tagged
-    entries.  Both the deleted `CX` and the two surviving readout entries are `false`-tagged
-    Cliffords, so they propagate ready-times and occupy no layer.  Re-measured at all nine
-    instantiation points below: every triple is byte-identical to the pre-change measurement.
-    Do not transplant DJ's `p+6/5 -> p+5/4` here: that is `circDepth` — the ALL-GATE ASAP reading,
-    which is NOT blind to the Clifford.  §24.10 explains why Grover has no such number to move.
-  * `Circ.wires` of the cell is the same two-element set either way, so the CELL contributes the
-    same wires it always did and §24.7's discharge is untouched.  The `wireBound` NUMBERS did
-    move — see the record-index note below — but only upward, which is the safe direction for
-    §24.7 (it proves `anc + (n-2) < wireBound + 1`).
-
-  ## THE RECORD INDEX MOVED (2026-08-17b) — `rec + i` -> `(rec + n) + i`.  RE-MEASURED.
-
-  The surface's classical register is PRIVATE and 0-BASED, and `FormalRV/QParamSpec/Parser.lean` resolves a
-  PROGRAM's `c[k]` to the physical wire `<program qubits> + k`.  Grover's program width is
-  `rec + n`, so its readout cell is now
-  `Circ.mzInto (var "i") (((var "rec").add (var "n")).add (var "i"))`.  Three things in this file
-  see it, and NOTHING ELSE DOES:
-
-  * `groverProg_kLoop_eq` (§21.1) — the `rfl` drift detector against the parsed program; its
-    slot expression is now `((rec + n) + i)`.
-  * `grover_supports_value` (§24.6) — its `recordBand_supports` instance is applied at
-    `recE := (var "rec").add (var "n")` and its `show` pattern carries the same expression.
-    `recordBand_supports` / `mzInto_cell_supports` themselves are PARAMETRIC in `recE` and did
-    not need to change.
-  * The measured support entries: at `(3,1,3,3,6)` the readout entries are
-    `[0,9], [0,9], [1,10], [1,10], [2,11], [2,11]` where they were `[0,6] … [2,8]` — the band
-    sits above the data band, as intended.
-
-  **NO DEPTH OR WIDTH CONSTANT MOVED, AND THAT WAS MEASURED, NOT ASSUMED.**  All nine
-  instantiation triples below re-measured byte-identical, and the walk length at `(3,1,3,3,6)` is
-  still 29 and still `isSome` — the readout entries are `false`-tagged Cliffords and both
-  `toffoliDepth` and `maxLayerWidth` read only `true`-tagged entries, so a pure RE-INDEXING of a
-  Clifford cannot touch either number.
-  **`Circ.wireBound` DID move**, because it is wire-sensitive: at `(3,0,5,100,0)` it is now
-  `6` (was `3`) against `anc+(n-2) = 101` — so the `1 <= k` hypothesis of `grover_anc_lt_bound`
-  is STILL load-bearing — and at `(3,1,3,3,6)` it is now `12` (was `9`) against `anc+(n-2) = 4`.
-  `Ripple`'s bound is `wireBound + 1`, and raising it only weakens the wire-range side condition,
-  so §24.7 and §24.8 go through unchanged.
-
-  ## INSTANTIATION — evidence, never the claim
-
-  `(n,k,anc,rec) -> (toffoliDepth, 4k(n-2), maxLayerWidth)` at nine points:
-  `(4,1,4,8)->(8,8,1)`, `(5,2,5,10)->(24,24,1)`, `(6,1,6,12)->(16,16,1)`, `(4,1,0,0)->(8,8,1)`,
-  `(3,1,3,6)->(4,4,1)`, `(7,2,7,14)->(40,40,1)`, `(6,2,0,0)->(32,32,1)`, `(2,3,2,4)->(0,0,0)`,
-  `(5,0,5,10)->(0,0,0)`.  The last two are the disclosed content-free slices.
-  All nine RE-MEASURED under `Circ.mzInto`; all nine unchanged.
-  All nine RE-MEASURED AGAIN under the `(rec + n) + i` record index; all nine STILL unchanged.
-
-  ## VERIFIED BY THE ORCHESTRATOR, NOT TAKEN ON REPORT
-
-  Built here with a deliberately failing sentinel (it errored, so the run was real); `grep` for
-  `sorry|sorryAx|native_decide|decide|axiom` over the whole block returns nothing; no shipped name
-  (`grover_R_depth`, `groverRdepth`, `groverRdepthFixed`, `groverElab`, `groverEnv`, `Ripple`,
-  `supportsOf`) is re-declared here, so nothing is shadowed; and
-  `example : grover_R_depth := grover_R_depth_holds` type-checks, which is what proves the delivered
-  result IS the shipped Prop.
--/
 import FormalRV.Examples.Grover.GadgetSpec
+
+/-!
+# Grover Toffoli depth and layer width: `grover_R_depth`
+
+This module proves `grover_R_depth_holds : grover_R_depth`: for every `n ≥ 2` and every `k`, `s`, `anc`, `rec`,
+the elaborated Grover program has `toffoliDepth = 4 * k * (n - 2)` and `maxLayerWidth ≤ 1`. It discharges the
+hypothesis of `groverRdepthFixed_of_ripple` (`grover_hrip`, giving `groverRdepthFixed_holds`) along the cost
+ledger's block decomposition: rungs in `FormalRV.Shor.Program.Layering.Serial` describe `opSupports` and
+`Ripple` under loops, reversal (`opSupports_reverse`, `Ripple_reverse`) and repetition, and supports ledgers
+cover `andChain`, `mcz`, the Clifford bands, `groverOracle`, `groverDiffusion` and the `k`-loop, whose Toffoli
+supports form a palindrome in which consecutive entries share a wire. The Toffoli-free `n = 2` and `k = 0`
+slices go through `grover_ripple_at_n_two` and `grover_ripple_at_k_zero`, and
+`grover_R_depth_on_the_accepted_walk` adds that the supports walk succeeds and that `Layering.circDepth?`
+accepts the program.
+
+`groverRdepth` assumes only `2 ≤ n`, so the result also covers the degenerate layouts `groverW` excludes, such
+as `anc = rec = 0`. The target is not restated: the module proves the one hypothesis `hrip` and passes it to the
+shipped bridge. The rungs extend the serialisation layer of `FormalRV/QParam/DepthOne.lean` without a new
+scheduler, depth function or supports walk. The one new general rule, `opSupports_reverse`, uses the same `cRev`
+guard as `cost_reverse` and holds only at `ctrls = []`: a leaf under controls emits one supports entry per emitted
+block, so the form for all `ctrls` is false, and since `cRev` refuses `.ctrl`, `ctrls` never grows.
+
+## Scope
+
+- `grover_hrip` alone is also satisfied by a refused walk, because `supportsOf` ends in `.getD []` and `Ripple`
+  holds of `[]`. The composite is not vacuous, since `grover_R_depth_sups` and `grover_supports_value` show that
+  the walk succeeds, but `grover_hrip` must not be quoted alone as evidence that the schedule was analysed.
+- At `n = 2` the compile-time `ite` of `mcz` erases the chain, and at `k = 0` the loop has no trips; no Toffoli
+  survives and `Ripple` constrains no schedule. Everything `hrip` asserts lives at `n ≥ 3` and `k ≥ 1`, and
+  `grover_anc_lt_bound` is false at `k = 0`, so its `1 ≤ k` is needed.
+- `toffoliDepth` and `maxLayerWidth` read only the `true`-tagged (Toffoli) support entries. The readout cell
+  `Circ.mzInto i r`, that is `measure i r ⨾ cif r (X i)`, adds two `false`-tagged entries
+  (`mzInto_cell_supports`) that propagate ready-times but occupy no layer; unlike DJ's all-gate `circDepth`,
+  these numbers ignore Cliffords (§24.10).
+- The record wire of readout bit `i` is `(rec + n) + i`: a program's `c[k]` is physical wire
+  `<program qubits> + k`, and Grover's program width is `rec + n`. `groverProg_kLoop_eq` (§21.1) pins this
+  against the parsed program by `rfl`.
+
+## Layout
+
+Part 0 (§H to §M4) adds the `Layering.Serial` rungs; Part 1 (§13.2′, §23, §13S.4, §22, §21.1) gives the supports
+ledgers of the blocks in `FormalRV.Examples.Grover.Spec`; Part 2 (§24.1 to §24.10) assembles them into
+`grover_R_depth_holds`.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisCostAlgebra
-
-/-! ═══════════════════════════════════════════════════════════════════════════════════════════
-    SCRATCH — ASSEMBLY LANE.  PART 0 = the four block lanes' `Layering.Serial` rungs, merged and
-    DEDUPED.  PART 1 = their `FormalRV.Examples.Grover.Spec` blocks.  PART 2 = MY assembly.
-    ═══════════════════════════════════════════════════════════════════════════════════════════ -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

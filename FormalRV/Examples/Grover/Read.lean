@@ -1,53 +1,36 @@
-/-
-  FormalRV.Examples.Grover.Read — **THE LAST LINK OF `grover_S`: `readsProb` of the final state.**
-
-  `groverS` concludes `readsProb dim rec n s (c_eval C |0…0⟩) = groverProb n k`.  Every other level
-  produces a `superOf` with known amplitudes; this connects that to the Born read-off
-  `tr(recProj · ρ)` through the record band that `mzInto` writes.
-
-  **THE READOUT CELL MIGRATED, AND EVERY OBJECT IN §1 MOVED WITH IT.**  The lowering now honours
-  `Circ.measure`'s record index, so the program's cell is `Circ.mzInto i r` =
-  `measure i r ⨾ cif r (X i)` in place of `Circ.mzRecord i r` =
-  `measure i i ⨾ cif i (CX i r ⨾ X i)`.  Consequences here, all of them CONTENT changes and none of
-  them a weakening:
-    * `recCell` is `meas q (X r) cskip ⨾ meas r (X q) cskip` — one `Com.embedU` fewer;
-    * `recCell_outer` GAINED three hypotheses (`hr`, `hqr`, and `proj r dim true * · = 0` on both
-      legs).  The second measurement now guards on the RECORD, not on a wire the first one already
-      projected, so the branch is no longer decided by algebra alone.  This is the
-      record-starts-at-`|0⟩` / write-once contract appearing as the side condition it always was
-      (`FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces it syntactically);
-    * the record index is NOT shifted by the lowering's `off` (the qubit index is), so
-      `recordBand_lowers_eq` names `recE.eval … + (0 + k)` where it named `off + (…)`.  At the
-      program's own `off = 0` the two coincide, so `grover_recordBand_is_recLoop` is unchanged in
-      content.
-  `cell_on_outerOf`, `recLoop_outerOf` and everything downstream of them keep their statements.
-
-  **THE RECORD BAND MOVED TO `rec + n` (2026-08-18) — AND THIS FILE WAS GREEN WHILE DEAD.**
-  Under the 0-based private-record convention the program's surface slot `c[j]` is record wire
-  `qubits + j`, and `grover` declares `q: rec + n`; its readout cell is now
-  `mzInto i ((rec + n) + i)`.  The two CONCRETE theorems at the foot (`grover_recordBand_is_recLoop`
-  and `grover_readsProb_of_premeasurement`) had `(GExpr.var "rec").add (.var "i")` baked in, so
-  after the `.prog` change their `hC` hypothesis was unsatisfiable at `FormalRV.QParamSpec.Programs.grover`:
-  the module still compiled, the `#verify_clean` lines still passed, and NOTHING in the file was
-  about the program any more.  It surfaced only because two consumers failed to typecheck.
-  The generic layer needed no change — `recordBand_lowers_eq` was already parametric in `recE`,
-  and `recLoop`/`mvAll`/`readsProb` were already parametric in the base.  Only the two pins that
-  name the program were wrong, which is the point of keeping the pins separate from the algebra.
-  `grover_readsProb_of_premeasurement` also DROPPED `hnr : n ≤ rec`: at base `rec + n` the
-  separation it asserted is `n ≤ rec + n`, true for every `rec`, i.e. a hypothesis no caller could
-  fail.  See `FormalRV/QParamSpec/FormalRV.Examples.Grover.Ancilla.lean`'s `kz_groverProg` for the same shape.
--/
-/-
-  LANE: Grover — `readsProb` of the final state, the LAST link of `grover_S`.
-  This block used to read "SCRATCH FILE.  Contains a deliberate SENTINEL that MUST error."  That
-  claim is FALSE and is corrected rather than deleted: there is no sentinel in this file and there
-  has not been one for some time — the module compiles clean, and the five `#verify_clean` lines at
-  the foot are what state its standing.
--/
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.Verifier.ProofGate
 import FormalRV.Examples.Grover.Iterate
 import FormalRV.Examples.Grover.BandSpan
+
+/-!
+# Grover record-band read-off of the final state
+
+This module connects the pre-measurement `superOf` state of the Grover program to the Born read-off
+`readsProb`, `tr(recProj · ρ)`, through the record band that `Circ.mzInto` writes. It defines the lowered
+readout cell `recCell` (measure `q` into record wire `r`, then reset `q`) with its label action `mvR`, and the
+record loop `recLoop` with `mvAll`, and proves their action on outer products (`recCell_outer`,
+`cell_on_outerOf`, `recLoop_outerOf`). The headline `readsProb_recLoop_superOf` shows that from any
+superposition `superOf dim (Finset.range (2^n)) α (bandAssign 0 n)` the record band reads `s` with
+probability `α s * star (α s)`. `grover_recordBand_is_recLoop` identifies the program's own readout band,
+based at `rec + n`, with `recLoop`, and `grover_readsProb_of_premeasurement` proves the same read-off for
+that lowering. This is the last link of `groverS`, which concludes
+`readsProb dim (rec + n) n s (c_eval C |0…0⟩) = groverProb n k`.
+
+## Readout conventions
+
+The program's readout cell `Circ.mzInto i r`, that is `measure i r ⨾ cif r (X i)`, lowers to `recCell`,
+`meas q (X r) cskip ⨾ meas r (X q) cskip`. The second measurement guards on the record wire, so
+`recCell_outer` needs `hr`, `hqr` and `proj r dim true * · = 0` on both legs: the contract that a record wire
+starts at `|0⟩` and is written once appears as a side condition. The lowering shifts the qubit index by `off`
+but not the record index, so `recordBand_lowers_eq` names `recE.eval … + (0 + k)`; at the program's
+`off = 0` the two agree. A program's surface slot `c[j]` is record wire `qubits + j`, and Grover declares
+`q: rec + n`, so its cell is `mzInto i ((rec + n) + i)`. The generic layer (`recordBand_lowers_eq`, `recLoop`,
+`mvAll`, `readsProb`) is parametric in the record base; only the last two theorems name the program, and with
+the band at `rec + n` the separation from the data band holds for every `rec`, so no `n ≤ rec` hypothesis is
+needed.
+-/
+
 namespace FormalRV.Examples.Grover.Spec.Read
 open FormalRV.QParamSpec
 

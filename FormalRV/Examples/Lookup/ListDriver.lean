@@ -1,36 +1,22 @@
-/-
-  **THE LIST-LEVEL RECORD-BAND DRIVER** — the `2^d - 1`-fold analogue of the one-wire
-  `satisfiesKetStab_of_two_branches`, and the artifact the three `Lookup.prog` rows need.
-
-  **NOTHING HERE CLOSES A ROW**, and no name ends in `_correct` — `survey_basis_rows.py` keys
-  rows on that stem and never inspects hypotheses.  The `d = 2` reduction that used to live in
-  §5 was DELETED on 2026-08-25: it was VACUOUS (unbounded binders). Its corrected, bounded
-  replacement is in `Corpus/Lookup/SegCohD2.lean`.
-
-  ✅ The `| none =>` arm was CORRECTED in `QParamMeaning.lean` (2026-08-25), so these rows are
-  stated against the REAL `specTriple`, not a local copy of a proposed obligation. Before that flip
-  all three Lookup rows were FALSE AS WRITTEN: the record band ends MAXIMALLY MIXED
-  (`diag = [0.125]*8` measured at `d = 2`) while full-`dim` equality demanded `|0>` there.
-
-  ## WHAT IS PROVED (all `#print axioms`-clean; no sorry, no axiom, no native_decide)
-  * The driver itself is general and lives in `QParamSpec/Basis/RecordMixture.lean`: blindness of
-        `forgetRest` at an ARBITRARY member of the rest-band (`forgetRest_mem_blind`), the branch
-        sums over a record band, and `satisfiesKetStab_of_branches` / `_of_full_band` /
-        `_of_two_branches` (the one-wire case, which the list driver SUBSUMES).
-  * §3  BOTH controls: `branch_mixture_accepted_and_full_equality_refuses` (it accepts what the old
-        arm refused) and `list_driver_still_refutes_a_named_wire_error` (it still refuses a real
-        error). A driver that only ever accepts would be worthless.
-  * §5  the `unaryQROMSegCoh` lane at `d = 2`. its two REDUCTION theorems were DELETED as VACUOUS
-        — see the §5 note and `Corpus/Lookup/SegCohD2.lean`. BOTH SIDES MEASURED OFF THE PARSE:
-        the wires the `ensures` does not name, and the record slots the ELABORATED CIRCUIT writes,
-        are BOTH `[7, 8, 9]`. Plus `lkSeg_branch_core_always_exists`, which shows the reduction's
-        second conjunct hides no unsatisfiable side condition.
-  * §6  a finding on a SHIPPED lane: Grover's `comReady` pin is three fuel short of `isGround`.
--/
 import FormalRV.Examples.Lookup.Proof
 import FormalRV.QParam.Elab
 import FormalRV.QParamSpec.Basis.RecordMixture
 import FormalRV.Examples.Grover.GadgetSpec
+
+/-!
+# Record-band driver controls and the `unaryQROMSegCoh` lane at `d = 2`
+
+This module exercises the list-level record-band driver of `QParamSpec/Basis/RecordMixture.lean`
+(`satisfiesKetStab_of_branches`) on the Lookup rows, which are stated against `specTriple`, where the record
+band ends maximally mixed. Its controls show that the driver accepts a branch mixture that full-register
+equality refuses (`branch_mixture_accepted_and_full_equality_refuses`) and still refutes an error on a named
+wire (`list_driver_still_refutes_a_named_wire_error`). For `unaryQROMSegCoh` at `d = 2` it measures, off the
+parse, the wires the `ensures` leaves unnamed and the record slots the elaborated circuit writes, shows that
+`comReady = true` is not a witness that elaboration finished (`lkSeg_comReady_is_not_ground`,
+`lkSeg_comReady_fuel_loses_a_record_wire`), and proves `lkSeg_branch_core_always_exists`. No theorem here closes
+a row; the bounded reduction is in `SegCohD2`.
+-/
+
 open FormalRV.QParamSpec
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

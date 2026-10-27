@@ -1,26 +1,19 @@
-/-
-  **TARGET 1 — THE GENERIC BASIS-PERMUTATION-MATRIX CONSTRUCTOR, AND `RealiserFamily`
-  DISCHARGED AT AN ARBITRARY Nat-VALUED TABLE, AT EVERY DEPTH.**
-
-  `SegCohNonConst.segChan_run_gen` demands a family `Qop : Nat → Nat → Nat → Square dim` with
-  `CtlOp dim ct' (Qop e ct' wb') (wordMap addrB word e wb')` for every depth `e ≤ d`.
-  `SegCohNonConst` ships two POINT witnesses (`RealiserFamily_const`, `RealiserFamily_word2`)
-  and leaves the general constructor open.  This file closes it.
-
-  §1  `LocalMap` — the ONE property a basis map needs: it must be a map of the first `dim` wires.
-  §2  `basisPermMat` — the constructor.  NO bijectivity is needed for EXISTENCE: `f_to_vec`
-      sends a basis assignment to a STANDARD BASIS VECTOR, so `[i = q j]` realises ANY local `q`.
-  §3  `wordMap` is local ⟹ `RealiserFamily` for EVERY `word`, EVERY `S`, EVERY depth `d`.
-  §4  the Nat-valued table instance (`xorBand` / `tableWord`), and `RealiserFamily_table`.
-  §5  THE CONTROLS.
-      (a) the realiser is NOT abstract junk: at depth 0 it IS the emitted `cxFold` of `CX`s;
-      (b) at depth 1 in the shipped `d = 1` layout it IS the hand-built `LookupD1Run.wD`;
-      (c) at a NON-CONSTANT table it is NOT any `CNOT` — the demanded control;
-      (d) it is a genuine quantum operator: `M * M = 1` and `Mᴴ = M`, hence UNITARY, whenever
-          the write is an involution (every QROM write is: it is an XOR).
--/
 import FormalRV.Examples.Lookup.SegCohNonConst
 import FormalRV.Examples.Lookup.SegCohSpecSide
+
+/-!
+# Generic basis-permutation realiser and `RealiserFamily` for any table
+
+This module constructs the realiser family that `SegCohNonConst.segChan_run_gen` demands, at an arbitrary
+Nat-valued table and every depth. Under the single hypothesis `LocalMap` (the basis map acts on the first `dim`
+wires), `basisPermMat` realises any local basis map, since `f_to_vec` sends a basis assignment to a standard
+basis vector, and `ctlMat` is its controlled form (`CtlOp_ctlMat`); `wordMap` is local, which gives
+`RealiserFamily` for every word and the table instance `RealiserFamily_table`. The constructor is unitary
+whenever the write is an involution (`basisPermMat_unitary`, `ctlMat_xorBand_unitary`), it re-derives both
+shipped witnesses (`RealiserFamily_const_of_generic`, `RealiserFamily_word2_of_generic`), and at the `d = 1`
+layout it equals `LookupD1Run.wD`, is not a CNOT, and is the emitted `cxFold` at depth 0.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

@@ -1,20 +1,20 @@
-/-
-  **`block_run` AND `segChan_run` AT `L0 ≠ L1` — THE NON-CONSTANT-TABLE CORE.**
-
-  `SegCohGeneric.block_run_g` hardcodes its conclusion to `uc_eval (BaseUCom.CNOT ct tg)`: the net
-  data unitary of one measure-uncompute block AT A CONSTANT TABLE, where the two recursive
-  sub-calls of a level differ only in their `base` argument and hence elaborate to the SAME gate
-  sequence.  This file removes that restriction.
-
-  §1  `CtlOp` / `Blind` / `Fixes` — the abstract interface a sub-block's net operator satisfies.
-  §2  `vUgen` / `vUgen_basis` — the measure-uncompute prefix at TWO DIFFERENT sub-operators.
-  §3  `branch0gen` / `branch1gen` / `recC1gen`–`recC4gen` and `block_run_gen`.
-  §4  `wordMap`, `segChanG`, `XCov_segChanG`, `segChan_run_gen` — the depth induction.
-  §5  the CONTROL: a non-constant table, where the net operator is provably NOT any `CNOT ct tg`.
-  §6  `SegCohGeneric.block_run_g` and `SegCohGeneric.segChan_run` RE-DERIVED from the general form.
--/
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.Examples.Lookup.LookupD1Run
+
+/-!
+# The segment-coherent lookup run at a non-constant table
+
+This module generalises `SegCohGeneric.block_run_g` and `SegCohGeneric.segChan_run`, whose conclusion is a
+single `CNOT ct tg` valid only at a constant table, to two different sub-block operators. It introduces the
+interface `CtlOp`, `Blind` and `Fixes` for a sub-block's net operator, the measure-uncompute prefix `vUgen`
+whose net data map is the address-selected write `qFun` (`vUgen_basis`, `block_run_gen`), and the depth-`d`
+channel `segChanG` with an abstract leaf and word base, whose run is the address-selected word write
+`wordMap` (`segChan_run_gen`, given a realiser family `RealiserFamily`). It shows that at a non-constant
+table the net map is no `CNOT` (`qFun_nonconstant_is_not_a_cnot`), rederives the constant-table theorems
+(`block_run_g_of_gen`, `segChan_run_of_gen`), and instantiates the run at the table `T = [1, 2]` of the
+`d = 1` lookup (`segChanG_run_at_nonconstant_table`, `lkupC_is_X_then_segChanG`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

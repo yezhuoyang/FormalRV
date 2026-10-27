@@ -1,59 +1,36 @@
-/-
-  FormalRV.Examples.PauliLadder
-  ─────────────────────────────
-  **THE FIVE SMALL EXERCISES, PROVED AT THE PPM LAYER — IN ONE STATEMENT.**
-
-  THIS WAS THE FIRST TIME ANY THEOREM IN THE TREE CONCLUDED `ppmSpecSat`.  The obligation
-  had existed since `Obligation.lean` was written; `fc401acd`'s own verification line reads *"NO
-  theorem anywhere concludes `ppmSpecSat`.  Only `ppmSpecSat_nonvacuous` witnesses remain."*  Five
-  do now — one per rung, each proved in its own folder:
-
-  | rung | program | the arm it forces |
-  |---|---|---|
-  | `Pauli`     | `X(0)`                            | the leaf |
-  | `PauliSeq`  | `X(0); X(1)`                      | `seq` |
-  | `PauliLoop` | `for 0≤i<n: X(i)`                 | `forRange` — the first PARAMETRIC rung |
-  | `PauliCond` | `for 0≤i<n: if bit(cst,i): X(i)`  | `ite` |
-  | `PauliCall` | `loadConst(n, cst)`               | `call`, through `inlineCalls` |
-
-  RUNGS 3–5 ARE FAMILIES, NOT CIRCUITS.  `n` and `cst` are symbolic, so no finite computation
-  discharges them; the loop is an induction over `List.range n` and the theorem holds at every `n`.
-
-  ## WHY THIS IS PROVABLE AT ALL, AND WHAT IT DOES **NOT** DEPEND ON
-
-  Every unit in the corpus compiles to a MEASUREMENT gadget except these five: a PAULI compiles to
-  a `frame`, which is exact, consumes no resource state, and needs no quarter-rotation channel
-  identity.  So this lane tests the PATH — parse, compile, lower, transport, discharge — with the
-  physics of magic-state injection deliberately absent.  It is therefore INDEPENDENT of
-  `QuarterRotGeneral`: if the rotation mathematics were withdrawn tomorrow these five would stand.
-
-  ## WHAT A READER SHOULD CHECK, AND WHERE
-
-  1. **The obligation is the PARSE** — every `SpecBlock` is `qppm_spec_def`, read off disk.
-  2. **The `.prog` side is PROVED, not assumed** — each rung cites its own `Proof.lean`'s
-     `_correct`, which proves the source triple outright.
-     THAT LANE WAS RED WHEN THIS ONE WAS STARTED.  `Assertion` had gained a third field
-     (`creg`) and its fourteen positional `⟨…⟩` literals then had too few — the SAME defect its own
-     header records for `err` in `1a71a7de`, recurred.  Three `_correct` theorems were `sorry` by
-     cascade.  Repaired first; nothing here would have meant anything otherwise.
-  3. **Non-vacuity** — every `ppmSpecSat` is paired with a satisfiable-precondition witness.
-
-  ## THE BAND BASES ARE UNIVERSALLY QUANTIFIED
-
-  `ancBase`/`mBase`/`measAnc` appear as arbitrary `GExpr` in every rung and the proofs are `rfl` in
-  them.  That is not generality for its own sake: `wireOf` routes a `.q` factor through `off`
-  alone, so a frame-only program cannot depend on them, and quantifying says so rather than picking
-  `0` and leaving the reader to wonder whether the choice mattered.
-
-  THIS FILE HOLDS ONLY WHAT SPANS ALL FIVE.  Each rung's bindings, columns, lowering,
-  `ppmSpecSat`, witness and artifact equation are in `Examples/<Rung>/PPMSpecSat.lean`.
--/
-
 import FormalRV.Examples.Pauli.PPMSpecSat
 import FormalRV.Examples.PauliSeq.PPMSpecSat
 import FormalRV.Examples.PauliLoop.PPMSpecSat
 import FormalRV.Examples.PauliCond.PPMSpecSat
 import FormalRV.Examples.PauliCall.PPMSpecSat
+
+/-!
+# The five-rung Pauli ladder at the PPM layer
+
+This module conjoins the five small Pauli exercises, each proved in its own folder: `Pauli` (`X(0)`, the leaf),
+`PauliSeq` (`X(0); X(1)`, sequencing), `PauliLoop` (`for 0≤i<n: X(i)`, a parametric loop), `PauliCond` (a loop
+with a compile-time conditional on the bits of `cst`) and `PauliCall` (`loadConst(n, cst)`, a gadget call
+through `inlineCalls`). A Pauli compiles to an exact frame that consumes no resource state, so the ladder tests
+parsing, compilation, lowering and transport without the rotation-gadget channel identities.
+`small_ladder_is_proved` states that all five compiled `.qppm` artifacts satisfy their specs (`ppmSpecSat`) and
+that all five preconditions are satisfiable, `specs_carry_no_resource` pins their spec blocks, and
+`wrong_artifacts_are_refused` with `wrong_artifacts_are_real_and_different` shows the deliberately wrong
+artifacts rejected.
+
+## Scope
+
+Rungs 3 to 5 are families, not circuits: `n` and `cst` are symbolic, the loop is an induction over
+`List.range n`, and the theorem holds at every `n`. Because no rung uses a rotation gadget, the ladder
+does not depend on `QuarterRotGeneral`. Each spec is the parse of the artifact read from disk
+(`qppm_source_row_def`); the `.prog` side is proved, not assumed, by each rung's `Proof.lean` triple
+(e.g. `pauli_correct`); and every `ppmSpecSat` is paired with a satisfiable-precondition witness.
+
+The band bases `ab`, `mb`, `ma` are arbitrary `GExpr`s and the proofs are `rfl` in them: `wireOf`
+routes a `.q` factor through `off` alone, so a frame-only program cannot depend on them.
+
+This file holds only what spans all five rungs; each rung's bindings, columns, lowering,
+`ppmSpecSat`, witness and artifact equation are in `Examples/<Rung>/PPMSpecSat.lean`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

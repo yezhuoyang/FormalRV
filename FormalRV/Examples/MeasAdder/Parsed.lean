@@ -1,42 +1,28 @@
-/-
-  FormalRV.Examples.MeasAdder.Parsed — **MEASADDER'S `R_count` AND `R_depth` COLUMNS, AS PARSES.**
-
-  ## THE LAW THIS FILE EXISTS TO OBEY
-
-  *"You cannot define any proof obligation in Lean.  All proof obligations are parsed from the
-  `.prog` files."*
-
-  MeasAdder is the third lane to obey it for anything but `W`.  Until 2026-08-21
-  `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog` carried `requires` and nothing else, so `specCostOK` on it was
-  `∀ (k,v) ∈ []` — **vacuously true of every cost**, including one that disagreed with the program
-  at every `n`.
-
-  ## THE TWO HALVES ARE ABOUT **ONE** CIRCUIT, AND THAT NEEDED A THEOREM
-
-  `measAdder_R_holds` prices `Circ.pevalAt genv [] [] rFuel measAdder` (loops SYMBOLIC);
-  `measAdder_R_depth_holds` schedules `elabProg env` (loops UNROLLED).  A `resource` line that
-  quietly mixed the two would be a claim about no single object.
-  `MeasAdderResource.measAdder_R_same_object_holds` is the weld — `costN? (elabProg env)
-  = costN? (pevalAt …)` at every `W`-admitted environment — so both columns below are stated about
-  `elabProg env` and nothing is glossed.
-
-  ## AND THE CORPUS'S `clifford` IS WRONG AGAIN — BY A DIFFERENT AMOUNT AND A DIFFERENT CAUSE
-
-  `FormalRV/Examples/MeasAdder/MeasAdder.prog:50` writes `clifford: 12*n - 6`; `FormalRV/QParamSpec/MeasAdder.lean:940`
-  says `14*n - 6` and `measAdder_R_holds` proves it.  The corpus is short by `2*n`.
-
-  THIS IS **NOT** GROVER'S DEFECT.  There the corpus priced a single `CZ` at 1 Clifford instead
-  of 3, so the gap was a CONSTANT per `CZ` (`FormalRV.Examples.Grover.Gadgets.lean`'s header table).  Here the gap
-  grows with `n`, so it is a per-cell miscount, not a per-gate misprice.  Two distinct corpus
-  defects; recording them as one would have hidden the second.
-  `measAdder_corpus_clifford_is_refuted` (§4) is the compiled proof that a verbatim port would have
-  been FALSE.
--/
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.Examples.MeasAdder.Resource
 import FormalRV.Examples.MeasAdder.Depth
+
+/-!
+# Parsed count and depth columns of the measured adder
+
+This module proves the measured adder's parsed `resource` block, `measReq.resource`, against the elaborated
+program `elabProg env`: `ma_R_count_parsed_holds` gives a priced cost `maCost`
+(`t = 7n`, `toff = n`, `cliff = 14n − 6`, `rot = 0`, `meas = n`) satisfying `specCostOK`, and
+`ma_R_depth_parsed_holds` gives `specLayeringOK` from `measAdder_R_depth_holds`, both at every
+`measAdder_W`-admitted environment through the context `maCtx`. The two columns are about one circuit by the
+weld `measAdder_R_same_object_holds` of `MeasAdder.Resource`. As a negative control,
+`ma_resource_refutes_a_wrong_clifford` and `measAdder_corpus_clifford_is_refuted` show the block rejects any
+clifford count other than `14n − 6`, including the corpus value `12n − 6`.
+
+The obligations are not defined in Lean: `measReq` is the parse of the `.prog` source's spec block, so with an
+empty `resource` line `specCostOK` would hold of every cost. The weld matters because the two underlying
+theorems price different terms: `measAdder_R_holds` costs `Circ.pevalAt` with loops left symbolic, while
+`measAdder_R_depth_holds` schedules `elabProg env` with loops unrolled; `measAdder_R_same_object_holds` equates
+their costs at every `W`-admitted environment, so both columns are stated about `elabProg env`.
+-/
+
 open FormalRV.QParamSpec
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,17 +1,17 @@
-/-
-  **TARGET C — THE `lookup` ROW AGAINST `lookup`'s OWN CHANNEL, AT A SYMBOLIC DEPTH.**
-
-  `SegCohAssemble.lookup_row_generic_at_packed_layout` proves the `lookup` row for the channel
-  `Com.useq (Com.embedU (BaseUCom.X (2d+W))) C` with `C` the SEGMENT lowering.  What was NOT proved
-  at symbolic `d` is that this IS `lookup`'s own lowering — `LookupGeneric.lkupC_split` pins it at
-  `d = 1` only.  This file closes that, and with it the CLASSICAL-OFFSET question:
-  `Lookup.prog`'s program line writes the `cb` argument `0`, the reader injects `ctlW + 1`
-  (`Proof.lkProgC_pin`), and `segEnvP` — the env the three rows are stated at — carries
-  `cb = 2d + W + 1`.  §2 shows those are the SAME literal, by `rfl`, at every depth.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Lookup.SegCohAssemble
+
+/-!
+# The `lookup` row against its own lowering at symbolic depth
+
+This module shows that the channel for which `SegCohAssemble.lookup_row_generic_at_packed_layout` proves the
+`lookup` row is the lowering of `lookup` itself at every depth `d`, which `LookupGeneric.lkupC_split` pins only
+at `d = 1`. It peels `lookup`'s body two call levels down (`lkProgC_elab_gen`), shows that the classical base
+the reader injects is `ctlW + 1` and equals the `cb` of `segEnvP` (`lkProgC_cb_is_ctlW_succ`,
+`lkProgC_tail_is_the_segEnvP_target`), and lowers the tail and the `X(ctlW)` head. The results are
+`lkupC_split_generic`, its form at an arbitrary layout `lkupC_split_at_a_general_layout`, and
+`lookup_row_generic_against_its_own_lowering`, followed by controls at `d = 1` and `d = 3`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

@@ -1,65 +1,36 @@
-/-
-  FormalRV.Examples.Grover.ClosedForm — **`grover_S` LEVEL 3: AMPLITUDES → CLOSED FORM.**
-  ══════════════════════════════════════════════════════════════════════════════════════════
-  LANDED 2026-08-15.  Built with `lake build FormalRV.Examples.Grover.ClosedForm`, EXIT=0.
-
-  ## WHERE THIS SITS
-
-  The owner's design for `grover_S` (`HANDOFF_2026-08-15.md`) is three levels, and the rule is
-  **translate the mathematics into a concrete quantum STATE specification the framework already
-  carries** — do NOT build an operator layer (`|ψ⟩⟨ψ|`, `2|ψ⟩⟨ψ| − I`, a rank-2 projector).
-
-    L1  CIRCUIT → STATE       one iterate maps `superOf S α F ↦ superOf S α' F`, same labels.
-    L2  STATE → AMPLITUDES    unmarked amplitudes stay EQUAL ⇒ two reals, a linear recurrence.
-    L3  AMPLITUDES → CLOSED FORM   `a k = sin((2k+1)θ)`.  **THIS FILE.**
-
-  **L3 IS THE CIRCUIT-FREE LEVEL, AND IT IS CLOSED.**  L1 AND L2 ARE NOT LANDED, so
-  `grover_S` IS NOT DISCHARGED and nothing here should be read as progress on the circuit.
-
-  ## WHAT IS ACTUALLY CONNECTED TO THE SHIPPED SPEC
-
-  `groverProb` (`Grover.lean:276`) is the reference value inside `groverS` (`Grover.lean:297`) —
-  the real object the `S` obligation compares the Born read-off against.  This file proves
-
-      groverProb_eq_sq :  groverProb n k = (groverAmp n k).1 ^ 2        (2 ≤ n)
-
-  i.e. **the paper's `sin²((2k+1)θ)` IS the squared marked amplitude of the two-real recurrence.**
-  That is the whole content of L3, and it is about the shipped `groverProb`, not a copy of it.
-  `groverProb_eq_sq_of` states it at the genuinely minimal hypothesis `(1:ℝ) < (2:ℝ)^n`, so the
-  `2 ≤ n` that `GroverW.hn` supplies is carried, not needed.
-
-  ## WHAT IS *NOT* CONNECTED — READ THIS BEFORE QUOTING ANYTHING BELOW
-
-  * **NO CIRCUIT APPEARS IN THIS FILE.**  No `Circ`, no `c_eval`, no `toBaseCom`, no `superOf`, no
-    `Matrix`.  `rawStep`, `rot` and `phys` are all `ℝ × ℝ → ℝ × ℝ`.  This is real analysis.
-  * `rawStep` is ASSERTED to be the Grover iterate, not proved to be — `rawStep_apply` is a
-    RESTATEMENT closed by `ring` against `rawStep`'s own definition.  Certifying that `rawStep` is
-    what one iterate of the program does is exactly L1's job, and L1 is not landed.
-  * §7's `L2Shim` is a LOCAL COPY of L2's recursion, kept so the join can be stated; it is a
-    self-consistency check on text in this file, NOT a verified import.  When L2 lands, delete the
-    shim and re-point `ampPairR_eq_iterate` — the proof bodies do not change.
-
-  ## PROVENANCE, AND WHY THE CONTROLS LOOK THE WAY THEY DO
-
-  Produced by a workflow lane and then adversarially re-audited; four claims of the first draft were
-  REFUTED by that audit and the repairs are §8:
-
-  1. A REAL SEAM DEFECT.  The draft claimed "the interfaces join … no hypothesis"; L2 exports at
-     base `((2^n : ℕ) : ℝ)` and L3 stated `(2:ℝ)^n`.  Different terms; the `rw` genuinely fails.
-     Closed by `aSeqR_eq_groverAmp_natCast` at L2's exact base.
-  2. EVERY concrete control in the draft sat at `n = 2` — which is the DEGENERATE point:
-     `groverAmp 2 1 = (1, 0)`, so the unmarked amplitude is ZERO and the `/√(N−1)` half of the
-     change of variables is multiplied by nothing.  **A wrong denominator would have survived the
-     entire original control set.**  ⇒ the `n = 3` controls (`groverAmp_three_*`), where the
-     unmarked amplitude is nonzero, are the ones that discriminate.
-  3. The `θ` hypotheses were only ever witnessed at powers of two; `twoTheta_satisfiable` exhibits
-     `θ = arcsin (1/√N)` at EVERY `1 < N`, so the general lemmas are provably non-vacuous.
-  4. The draft's "`2 ≤ n` is carried, not needed" was prose; it is now a theorem.
-
-  No `sorry`, no `decide`, no `native_decide`, no `#guard` — every control is a theorem.
--/
 import Mathlib
 import FormalRV.Examples.Grover.GadgetSpec
+
+/-!
+# Grover level 3: the closed form of the marked amplitude
+
+This module is the circuit-free third level of the Grover success proof and works on the two-real amplitude
+summary only, with no `Circ`, `c_eval` or `Matrix`. `rawStep` is one Grover iterate on the (marked, unmarked)
+amplitude pair, `rot` the rotation by `2θ` and `phys` the change of variables between them; `rot_closed` and
+`rawStep_iterate` give the closed form, so that `groverAmp n k`, the pair after `k` iterates from the uniform
+state, is `(sin((2k+1)θ), cos((2k+1)θ) / √(2^n - 1))` with `θ = groverAngle n` (`groverAmp_closed`). The
+headline `groverProb_eq_sq` proves `groverProb n k = (groverAmp n k).1 ^ 2` for `2 ≤ n` (`groverProb_eq_sq_of`
+needs only `1 < 2^n`), the `L2Shim` section joins the iterate to a local copy of L2's recursion, also at L2's
+natural-number base (`aSeqR_eq_groverAmp_natCast`), and controls at `n = 2` and `n = 3` close the file.
+
+The proof has three levels: L1, circuit to state (one iterate maps `superOf S α F` to `superOf S α' F`);
+L2, state to amplitudes (the unmarked amplitudes stay equal, leaving a two-real linear recurrence,
+`Grover/L2.lean`); L3, this file, amplitudes to `a k = sin((2k+1)θ)`. `groverProb` is the reference
+value inside the shipped `groverS`, so `groverProb_eq_sq` says that the paper's `sin²((2k+1)θ)` is the
+squared marked amplitude. The `2 ≤ n` that `GroverW.hn` supplies is carried, not needed:
+`one_lt_two_pow_of_ne_zero` and `groverProb_eq_sq_of_ne_zero` need only `n ≠ 0`.
+
+## Scope
+
+`rawStep_apply` restates `rawStep` (closed by `ring`); that `rawStep` is what one iterate of the program
+does is proved in L2 (`l1Update_twoValR`), not here. `L2Shim` (§7) is a local copy of L2's recursion
+kept so the join can be stated; it is a self-consistency check, not an import. At `n = 2` the unmarked
+amplitude vanishes (`groverAmp 2 1 = (1, 0)`), so a wrong `/√(N−1)` denominator would pass there; the
+`n = 3` controls (`groverAmp_three_zero`, `groverAmp_three_one`) discriminate. `twoTheta_satisfiable`
+exhibits `θ = arcsin (1/√N)` at every `1 < N`, so the general lemmas are not vacuous. Every control is a
+theorem: the file uses no `sorry`, `decide`, `native_decide` or `#guard`.
+-/
+
 namespace FormalRV.Examples.Grover.Spec.L3
 open FormalRV.QParamSpec
 

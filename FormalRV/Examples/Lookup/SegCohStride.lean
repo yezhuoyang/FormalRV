@@ -1,33 +1,24 @@
-/-
-  **TARGET B — THE ASSEMBLY AT AN ARBITRARY `posStride`.**
-
-  `SegCohGenLayout` closes all three `Lookup.prog` rows at a general SEPARATED layout, with one
-  pin left: `posStride = 1`.  Two things in `SegCohAssemble` assume the CONTIGUOUS target band —
-  `leafMatG_basis` (through `htgt : ∀ m < W . leafTgt … m = posB + m`) and `XCov_leafComG` (through
-  the support predicate `S w := ¬(posB ≤ w ∧ w < posB + W)`).  Those two are TARGET A.
-
-  This file ASSUMES them, as the two self-contained `Prop`s `LeafActsStrided` (§0b) and
-  `LeafXCovStrided` (§0c), and rebuilds EVERYTHING downstream at an arbitrary `posStride`:
-  the data map (§1), the realiser (§2), the depth-`d` run (§3), the WHOLE spec side (§4–§5), the
-  residual `SegCohInclusion` consumes (§6), the `unaryQROMSegCoh` row (§7), all three rows (§8) and
-  the `lookup` row against `lkProgC`'s OWN `toBaseCom` (§8b).
-
-  §9 controls: the two assumed `Prop`s are THEOREMS at `posStride = 1` (§9a/§9b), the assembly
-  REPROVES `SegCohAssemble.lkSeg_row_at_a_general_separated_layout` verbatim (§9c), it FIRES at
-  `posStride = 2` at a gapped layout against a non-constant table (§9d), and `0 < posStride` is
-  shown to be load-bearing rather than decorative (§9e).
-
-  §10 additionally DISCHARGES §0b and §0c outright, so §9d's witness is unconditional.  The two
-  `def`s remain the interface: a sibling Target A lemma substitutes for §10 by name.
-
-  No `sorry`, no `axiom`, no `native_decide`.  NEW HYPOTHESIS vs `SegCohGenLayout`:
-  `0 < posStride`, and the ordered bound is `posBase + posStride*W ≤ ctlW` (which at
-  `posStride = 1` is the shipped `posBase + W ≤ ctlW`).
--/
 import FormalRV.Examples.Lookup.SegCohGenLayout
 import FormalRV.Examples.Lookup.SegCohInclusion
 import FormalRV.Examples.Lookup.LookupChannel
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# The three `Lookup.prog` rows at an arbitrary positive position stride
+
+This module removes the `posStride = 1` pin of `SegCohGenLayout`. It states the two leaf facts that need a
+contiguous target band as the `Prop`s `LeafActsStrided` and `LeafXCovStrided`, and from them rebuilds at an
+arbitrary `posStride` the strided data map `xorStride`, the realiser `QopS`, the depth-`d` run
+(`segChanS_run`), the spec side over the strided band `strideWires`, the residual `SegCohInclusion`
+consumes (`lkSegResidualGen_holds_at_an_arbitrary_stride`), the `unaryQROMSegCoh` row
+(`lkSeg_row_at_an_arbitrary_stride`), all three rows (`all_three_rows_at_an_arbitrary_stride`) and the
+`lookup` row against `lkProgC`'s own lowering. The controls show that it reproves the `posStride = 1` result
+(`general_separated_layout_via_the_stride_assembly`) and that `0 < posStride` is needed. It then proves both
+leaf facts for every positive stride (`leafActsStrided_holds`, `leafXCovStrided_holds`), so
+`all_three_rows_at_an_arbitrary_positive_stride` and `lookup_row_at_an_arbitrary_positive_stride` carry
+no assumed piece, and instantiates the rows at `posStride = 2` on a gapped layout with a non-constant table.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

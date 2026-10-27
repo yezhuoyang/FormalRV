@@ -1,17 +1,3 @@
-/-
-  FormalRV.Examples.DJ.Proof — **DEUTSCH–JOZSA, BOUND TO THE CORPUS FILE.**
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
-  dependency. After editing `DJ.prog`, change THIS file (not just `touch` it: lake hashes
-  content) or the constants below silently keep the OLD parse.
-
-  WHAT THIS FILE IS FOR.  `FormalRV/QParamSpec/DJ.lean` proves the Deutsch–Jozsa lane end to end
-  (9 of 9 obligations, `dj_channel` at abstract `dim`/`env`).  This file's job is to bind that
-  result to `DJ.prog` — and §2 below is the measurement that says exactly what stands between
-  them, because it is NOT what the two files' text suggests.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 -- §7's Born column: `recWires` + `bandProj_recWires_support` — the record-band fold both lanes
@@ -21,6 +7,19 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
 -- for `djOracle_lower` — `DJ.prog` `use`s the primer, so its oracle IS the primer's.
 import FormalRV.Examples.Primer.Proof
+
+/-!
+# Deutsch–Jozsa bound to the corpus file `DJ.prog`
+
+This module binds the Deutsch–Jozsa result of `FormalRV/QParamSpec/DJ.lean` to `FormalRV/Examples/DJ/DJ.prog`: it
+reads the program, gadgets and spec from the file (`prog_env`, `prog_def`, `qparmspec_def`), measures where the
+parse differs from `DJLegacy.prog` (the record base, `recBase_agree`), and lowers it piece by piece by reusing the
+primer's oracle (`djGadgets_eq_primer`, `djProgC_lower`). It proves the channel `djC_channel`, the spec triple
+`djC_correct` with the satisfiability witness `djC_row_is_satisfiable`, and the `outcomes` column `djC_outcomes`
+(`Pr[c[0,n) = a] = 1`). Lake does not track `DJ.prog`, so after editing it this file must change for the constants
+to be re-parsed.
+-/
+
 open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.DJ

@@ -1,188 +1,3 @@
-/-
-  FormalRV.Examples.Grover.Spec — **`SPECS.md` §2 (GROVER, ONE SOLUTION) AS A LEAN OBJECT.**
-
-  The prose spec cannot be discharged by a proof.  This file turns each of its five lines into a
-  FIELD VALUE of `FormalRV.QParamSpec.GadgetSpec` (`FormalRV/QParamSpec/Norm.lean:119`), so that a missing line
-  is a TYPE ERROR and the circuit is carried, not cited.
-
-  ## WHAT IS STATED HERE, AND WHAT IS NOT
-
-  Statements only.  Nothing is proved: every obligation is a `Prop`-valued `def` named per
-  `SPEC_NORM.md` §7 (`grover_W` / `grover_S` / `grover_A` / `grover_R_count` / `grover_R_depth` /
-  `grover_N`), and `groverSpec` (§8) is the ASSEMBLER — it takes those seven `Prop`s as hypotheses
-  and returns the `GadgetSpec`.  It compiles today, with no `sorry`, which is exactly the check
-  that the statements below have the record's field shapes: if any line were missing, mistyped, or
-  quantified at the wrong place, `groverSpec` would not elaborate.
-
-  What IS proved here is small and deliberate: the compiled controls of §7 (`#guard`s and `rfl`
-  facts) that keep the resource claims and the residuals honest.
-
-  ## THE PROGRAM
-
-  `FormalRV.QParamSpec.Programs.grover` (`FormalRV/QParamSpec/Programs.lean:61`), resolved in
-  `FormalRV.QParamSpec.Oracles.exerciseGadgets` — the call closure is `groverOracle → mcz → andChain`, all
-  three defined there, so `genv` may be the oracle library rather than `Emit.fullEnv` (which is
-  `exerciseGadgets ++ …`; `GadgetEnv.find` takes the first match, so the two agree on all three
-  names, and importing `Emit` would run its file-writing `#eval` on every build).
-
-  Parameters: `n` (input width), `k` (iterations), `s` (the marked string), `anc` (AND-chain
-  ancilla base), `rec`.  Wires: inputs `[0,n)`, ancillas `[anc, anc+n−2)`, records
-  `[rec+n, rec+2n)`.
-
-  **`rec` IS NO LONGER THE RECORD BASE — IT IS `rec + n`.**  The `.prog` surface declares the
-  program's classical register PRIVATELY and 0-BASED (`program[q: rec + n, c: n]`), and
-  `FormalRV/QParamSpec/Parser.lean` resolves the program's `c[i]` to the physical wire
-  `<program qubits> + i = (rec + n) + i`.  So the readout band of `FormalRV.QParamSpec.Programs.grover` is
-  `Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i"))`, and everything in this file that
-  named a record wire moved by `+ n`: `GroverW.hdim` (§2) and `groverS` (§3).  The `dim = 6`
-  configurations of `N` (§6) are re-based from `rec = 4` to `rec = 2` so that the PHYSICAL layout
-  they are about — inputs `{0,1}`, records `{4,5}`, width `6` — is exactly the one it always was;
-  every explicit `BaseCom 6` term in §15/§17 is therefore unchanged.
-
-  ## SIX SHARPENINGS OF THE PROSE — every one of them visible
-
-  `SPECS.md` §2 is the STARTING POINT.  Six lines are changed, and a weakening is marked .
-
-  1. **`W`: "ancilla band disjoint from the input band" ⇒ an ORDERED LAYOUT**
-     `n ≤ anc`, `anc + (n−2) ≤ rec`, `rec + n + n ≤ dim`.  WEAKENING: general disjointness admits
-     layouts this refuses (records below inputs, ancillas interleaved).  Taken because it is the
-     repo's own convention for a band hypothesis (`ExI_Adder`'s `hfit : q + (2*n+1) ≤ dim`), and
-     because `rec + n + n ≤ dim` is needed anyway — `SPECS.md` §2 omits the `dim` bound entirely,
-     and without it the record projector of `S` is a projector onto wires that do not exist.
-
-  2. **`W`: "The oracle entry realises the phase flip … for exactly ONE `s`" is DELETED as a
-     hypothesis.**  It is not a hypothesis in this exercise: `groverOracle` is DEFINED
-     (`FormalRV/QParamSpec/Oracles.lean:80`) and `s` is a NUMBER.  What survives is `s < 2^n`.  This is a
-     STRENGTHENING (the same removal §1 DJ already makes for `a`), and it is why the two-solution
-     falsifier of `N` has to be stated as a claim about the VALUE and not about an environment.
-
-  3. **`S`: "P(measure = s)" is made precise as the record-band MARGINAL**, `tr(P_s · ρ_out)` with
-     `P_s = ∏_{i<n} proj (rec+n+i) dim (s.testBit i)` on the density rail — NOT as the diagonal entry
-     of `ρ_out` at the all-else-zero basis state.  The diagonal-entry reading is strictly stronger
-     but it is TRUE ONLY IF `A` HOLDS (mass on a dirty-ancilla basis state would not be counted),
-     and `SPEC_NORM.md` §5 forbids an `S` whose truth needs conditions not in `W`.  Keeping the
-     marginal is what keeps `S` and `A` independent, which is the whole reason `A` is its own line.
-
-  4. **`R` count: THE ORACLE'S OWN COST IS COUNTED.**  `SPECS.md` §2 prices "oracle + 2n H + 2n X +
-     2(n−2) CCX + 1 CZ" per iteration, treating the oracle as a parameter.  It is not one here: the
-     defined `groverOracle` contains a SECOND `mcz`, so the true per-iteration cost is `4(n−2)`
-     Toffoli, and its X-mask cost is `2·zeroBits(s,n)`, which depends on `s`.  The prose line
-     under-counts the Toffolis by a factor of two.  §7 pins the closed form at five parameter
-     points.
-
-  5. **`R` depth: stated in the repo's shipped TOFFOLI-LAYER model** (`Layering.toffoliDepth`,
-     where Cliffords propagate dependencies but occupy no layer), not as an unqualified `O(n)`.
-     The claim is exact and sharper than the prose: `toffoliDepth = 4·k·(n−2)` AND
-     `maxLayerWidth ≤ 1` — the schedule extracts NO parallelism at all, which is the strongest form
-     of "the AND chain is sequential".  Same shape as `ExG_NestedShape.nested_R_depth`.
-
-  6. **`N`: the prose's "false at `k = 0`" IS ITSELF FALSE, and is replaced.**  At `k = 0` the
-     program is the H-layer plus the record loop and `P = 2^{−n}`; the spec's formula at `k = 0` is
-     `sin²(θ) = 2^{−n}`.  The two AGREE — `k = 0` is a point where the spec is TRUE and empty, not
-     a falsification.  (Likewise `n = 1`, which the `2 ≤ n` clause of `W` might suggest: there
-     `n−2` truncates to `0`, `mcz` takes its `CZ 0 1` branch, wire `1` stays `|0⟩` so that `CZ` is
-     the identity, the whole iterate is the identity and `P = 1/2` — while `arcsin(2^{−1/2}) = π/4`
-     makes the formula `sin²((2k+1)π/4) = 1/2` for EVERY `k`.  `n = 1` does not falsify it either;
-     `n = 0` likewise gives `1 = 1`.  Checked before being written down, per the standing rule that
-     a zero-trip witness must be shown to be a real degeneracy.)  The replacement is the
-     three-disjunct `grover_N_false_at` of §6.
-
-  7. **`A` IS NOT LITERALLY "AFTER EVERY DIFFUSION"** — it is "after `t` diffusions AND a full
-     record readout", read off the program run at `k := t`.  The two are not the same statement.
-     The direction is safe, and that is why the encoding is taken: `mzInto` measures an INPUT
-     wire and writes a RECORD wire, and a computational-basis measurement on those bands cannot
-     move ancilla population from `|1⟩` to `|0⟩`, so "clean at the end of the `k := t` run" IMPLIES
-     "clean after the `t`-th diffusion".  The stated `A` is therefore ≥ the prose `A`.  That
-     implication is PROSE here: it is argued, not compiled and not proved.
-
-  ## THREE RESIDUALS — CORRECTED BY THE ADVERSARIAL PASS, 2026-08-14
-
-  The first two paragraphs of this section previously asserted (a) that `GadgetSpec.R_holds` is
-  "UNSATISFIABLE for this program" and `GadgetSpec` "uninhabitable for Grover", and (b) that "the
-  guard that DOES bite here is `N`".  **BOTH WERE FALSE**, and both were false in the direction that
-  hides a defect.  They are replaced, and the replacements are FENCED BY COMPILED CONTROLS in §7 —
-  not by this prose.
-
-  **(a) `R_holds` IS UNSATISFIABLE ONLY AT `rknown := []`, AND THE ESCAPE HATCH IS A PERMISSIVE
-  CONSTANT.**  `Norm.lean` §5(b) is right that `Circ.pevalAt` leaves the `.inv` with which `mcz`
-  uncomputes its chain, and that `Circ.costSymN` is `none` on `.inv` — at `rknown := []`.  It is
-  WRONG that this holds "at every `rknown`".  §7's `grover_symbolic_cost_needs_no_rknown_pin`
-  is the compiled refutation: at `rknown := [("n", 2)]` — a value the record's own `rknown` field
-  admits — partial evaluation folds `mcz`'s compile-time `ite (nonzero (n−2))` to the chain-free
-  `CZ 0 1` branch, NO `.inv` survives, and `Circ.costSym` SUCCEEDS.  The `CostExpr` it returns is
-  even correct at `n = 2` for every `k` and every `s`.  What it is not is a SPEC: §7 pins
-  `Circ.costN?` of that term at an environment claiming `n = 5` to `{toff := 0, meas := 5}` — a
-  five-qubit Grover with zero Toffolis.  ⇒ the honest statement is that `R_holds` is unsatisfiable
-  while `rknown` is empty AND `R_count` is `groverRcount`'s `∀ n ≥ 2`; pinning the LOOP BOUND `n`
-  in `rknown` (which `Norm.lean:170` forbids in prose and nothing enforces) buys a GREEN `R_holds`
-  for a cost claim that is content-free above `n = 2`.  That is the trap this file exists to fence.
-  The dischargeable path is `grover_R_count`, on `Circ.cost?` of the ELABORATE at every
-  parameter point — the same shipped walk `CostSym.costSymN_sound` equates to `costSym`, weaker
-  only in that no single `CostExpr` witnesses it.
-
-  **UPDATE (2026-08-15): `grover_R_count` IS NOW DISCHARGED** — `grover_R_count_holds` (§13.7),
-  unconditional, ∀ `n ≥ 2`, ∀ `k`, ∀ `s`, ∀ ancilla/record base.  So the honest reading of residual
-  (a) is now sharper than it was: the CONCRETE cost of Grover is a theorem, and what remains open is
-  only whether ONE `CostExpr` can witness it symbolically at `rknown := []` — which
-  `grover_symbolic_cost_is_available` says it now CAN, because `Circ.costSymN` charges the `.inv`
-  that partial evaluation leaves behind.  The gap is in `costSym`'s domain, NOT in the cost of
-  this program.  A lane that wants `groverSpec` inhabited should widen `costSymN` to `.inv` (the
-  content is `cost_reverse`, §13.1, already proved) — NOT pin `n` in `rknown`.
-
-  **(b) `loopsLive` IS VACUOUS — BUT THE GUARD IS ALIVE ONE STEP EARLIER, AND THAT IS WHERE THE
-  DEFECT IS.**  `loopsRun` walks `forRange` nodes; `lowers` forces FULL elaboration, and an
-  elaborated program has no `forRange` left, so the record's zero-trip guard cannot see `k = 0`.
-  But it is NOT true that "`N` bites instead": no disjunct of `grover_N_false_at` mentions `k`
-  at all (see the review note on `N` below).  §7's `grover_zero_trip_guard_is_alive_at_source`
-  pins the real shape: `loopsRun [] env groverProg` is **FALSE** at `k = 0` and at `n = 0`, and
-  `true` at `k = 1`.  The walk bites on the SOURCE program and dies only because
-  `GadgetSpec.loopsLive`'s TYPE applies it after `elabAt`.  The vacuity is a property of where the
-  record puts the guard, not of Grover.  Not repaired here — the field's type lives in
-  `Norm.lean`, another lane's file — but made ATTRIBUTABLE.
-
-  **(c) BOTH `R` LINES GO THROUGH `elabAt`, WHICH `Norm.lean`'s OWN HEADER FORBIDS** ("`R` DOES
-  NOT GO THROUGH `elabAt`, AND MUST NOT").  For the count that is residual (a).  For the DEPTH
-  there is no choice at all, and the alternative is strictly worse: §7 pins
-  `toffoliDepth … (Circ.pevalAt … groverProg) = 0` and `… groverProg = 0` — the layering walker
-  returns `0`, not `none`, on a term it cannot walk, so a `pevalAt`-based depth line would be
-  SILENTLY WRONG rather than symbolic.  Disclosed, not removed: removing it needs a `.inv`-aware
-  `costSymN` and a `.call`/`.inv`-aware `supportsOf`, both in frozen `FormalRV/`.
-
-  ## WHAT THE ADVERSARIAL PASS FOUND AND COULD NOT FIX — read before trusting a green build
-
-  * **`N` DOES NOT GUARD `S`.**  Every disjunct of the ORIGINAL `groverNfalse` was independent of
-    `groverS`, `groverA`, `groverRcount` and `groverRdepth`: two were arithmetic non-identities
-    between `groverProb`/`groverProbTwo` (reference VALUES — no circuit), and the third,
-    `groverProg.comReady = true`, is a syntactic fact already discharged in §7.  Literal deletion
-    test: replace `groverProb n k` by `groverProb n (k+1)` inside `groverS` — a formula wrong at
-    every `k` — and `grover_N` is UNCHANGED and still true.  §6 now adds three disjuncts that DO
-    name configurations where the spec is false, on the circuit (`_S_shifted`, `_A_band`,
-    `_R_blind`).  Their refutations are real obligations, not free.
-  * **`hs : s < 2^n` IS DECORATIVE.**  §7's "`hs` IS DECORATIVE" `#guard` block pins
-    `groverElab 3 2 5 3 6 = groverElab 3 2 13 3 6` and `groverElab 4 1 9 4 8 = groverElab 4 1 25 4 8`
-    (`13 ≥ 2^3`, `25 ≥ 2^4`): the elaborate reads `s` only through `GPred.testBit s i` for `i < n`,
-    and `recProj` likewise, so EVERY obligation in this file at `s` is the SAME PROPOSITION as at
-    `s % 2^n`.  Dropping `hs` would change no truth value.  Kept — it documents the intended
-    parameter range and `SPEC_NORM` rule 8 forbids silent deletion — but it is no longer advertised
-    as load-bearing.
-  * **THE `n = 2` CONFIGURATION COMPILES THE EXERCISE AWAY.**  §7's "`anc` IS AN UNREAD PARAMETER"
-    `#guard` block pins `groverElab 2 1 3 2 2 = groverElab 2 1 3 99 2` (TRUE — `anc` is unread at
-    `n = 2`) against
-    `groverElab 3 1 5 3 6 ≠ groverElab 3 1 5 99 6`.  At `n = 2` the `ite` erases the AND chain, the
-    ancilla band, the `.inv` and every Toffoli; `groverA` becomes `∀ j < 0`; and `W`'s `hanc`/`hrec`
-    — sharpening 1's headline — constrain a parameter the circuit never reads.  The original file
-    put its ONLY `W`-inhabitation and its ONLY state-movement claim there.  §7 now also inhabits
-    `W` at `n = 4`, where the chain, the ancillas and the `.inv` are all live.  `groverNmoves`
-    is still stated at `n = 2` — it is the point where Grover is EXACT, which is what makes it
-    provable by hand — so the movement claim still exercises no ancilla.
-  * **CORRECTED 2026-08-15 — THE NOTE THAT WAS HERE WAS STALE AND WRONG ON BOTH COUNTS.**  It
-    read: *"THIS FILE IS OUTSIDE `lake build Exercise`.  It is untracked, and `FormalRV.QParamSpec.lean` does
-    not import `FormalRV.QParamSpec.*`."*  `FormalRV.QParamSpec.lean:79` DOES import `FormalRV.Examples.Grover.Spec` (all five
-    spec files were wired in on 2026-08-14), the file IS tracked (`git status` reports `A`), and
-    `lake build Exercise` builds it.  ⇒ the verification quoted for this module is the LIBRARY
-    build, not a single-module one.  A note claiming weaker coverage than actually exists is the
-    same defect class as one claiming more: it invites a reviewer to discount a real green.
--/
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Programs
 -- THE ONE STRUCTURAL TRAVERSAL (`FormalRV/QParamSpec/Core/Ledger.lean`): §13.3's cost loop rule is an
@@ -206,6 +21,73 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import FormalRV.QParam.DepthOne
 -- the core's Born read-off, which `grover_readsProb_eq` ties `readsProb` to.
 import FormalRV.QParamSpec.QParam.QParamBridge
+
+/-!
+# Grover one-solution search as a `GadgetSpec`
+
+This module states the one-solution Grover specification of `SPECS.md` §2 as field values of
+`FormalRV.QParamSpec.GadgetSpec` for `groverProg` (the canonical `FormalRV.QParamSpec.Programs.grover`, resolved
+in `groverGenv`) at the parameters `n k s anc rec`, with inputs on `[0, n)`, ancillas on `[anc, anc + n - 2)`
+and records on `[rec + n, rec + 2n)`. It defines the layout precondition `GroverW`, the semantic line `groverS`
+(the record-band marginal `readsProb` equals `groverProb n k = sin²((2k+1) · groverAngle n)`), `groverA`,
+`groverRcount`, `groverRdepth` and the non-vacuity clauses `groverNmoves` and `groverNfalse`, names the
+obligations `grover_W`, `grover_S`, `grover_A`, `grover_R_count`, `grover_R_depth` and `grover_N`, and
+assembles them with `groverSpec`. It proves `grover_W_holds`, `grover_R_count_holds` and `grover_N_holds`, ties
+`readsProb` to the core Born read-off (`grover_readsProb_eq`), reduces the depth line to one ripple hypothesis
+(`groverRdepthFixed_of_ripple`), and keeps compiled controls that pin the resource and vacuity findings.
+
+## Program and layout
+
+The call closure of `groverProg` is `groverOracle → mcz → andChain`, all in
+`FormalRV.QParamSpec.Oracles.exerciseGadgets`. Parameters: `n` input width, `k` iterations, `s` the
+marked string, `anc` the AND-chain ancilla base, `rec`. The `.prog` declares the program's classical
+register privately and 0-based (`program[q: rec + n, c: n]`), so record slot `c[i]` is wire
+`(rec + n) + i`: the record band is `[rec + n, rec + 2n)`, not `[rec, rec + n)`. The `dim = 6`
+configurations of `N` use `rec = 2`, so their layout is inputs `{0, 1}`, records `{4, 5}`.
+
+## Sharpenings of the prose spec (cited by number below)
+
+1. `W`: "ancilla band disjoint from the input band" becomes the ordered layout `n ≤ anc`,
+   `anc + (n - 2) ≤ rec`, `rec + n + n ≤ dim`. A weakening: plain disjointness admits layouts this
+   refuses. The `dim` bound, absent from the prose, keeps the record projector of `S` on real wires.
+2. `W`: "the oracle realises the phase flip for exactly one `s`" is no hypothesis: `groverOracle` is
+   defined and `s` is a number. Only `s < 2^n` survives, and it is decorative (§7).
+3. `S`: "P(measure = s)" is the record-band marginal `tr(P_s · ρ_out)` (`readsProb`), not the
+   diagonal entry of `ρ_out`; that stronger reading holds only if `A` holds, and the marginal keeps
+   `S` and `A` independent.
+4. `R` count includes the oracle's own cost: `groverOracle` contains a second `mcz`, so one iteration
+   costs `4(n - 2)` Toffoli, twice the prose's count, and its X-mask costs `2·zeroBits(s, n)`.
+5. `R` depth is stated in the Toffoli-layer model (`Layering.toffoliDepth`; Cliffords occupy no
+   layer): `toffoliDepth = 4·k·(n - 2)` and `maxLayerWidth ≤ 1`, so the schedule has no parallelism.
+6. `N`: the prose's "false at `k = 0`" is itself false. At `k = 0` the program gives `2^{-n}` and so
+   does `sin²(θ)`; `n = 1` (`P = 1/2` at every `k`) and `n = 0` do not falsify the formula either. It
+   is replaced by the disjunction `groverNfalse`.
+7. `A` is "clean after `t` diffusions and a full record readout", read off the program run at
+   `k := t`. A computational-basis measurement on the input and record bands cannot move ancilla
+   population from `|1⟩` to `|0⟩`, so this implies the prose "clean after every diffusion"; that
+   implication is argued, not proved.
+
+## Residuals
+
+- (a) `GadgetSpec.R_holds` asks for a symbolic cost of the non-elaborating `Circ.pevalAt`. For
+  Grover that walk succeeds at `rknown := []` (`grover_symbolic_cost_is_available`), and the line is
+  discharged in `FormalRV.Examples.Grover.SClose`. Pinning `n` in `rknown` buys nothing honest: at
+  `n := 2` partial evaluation folds `mcz` to its chain-free `CZ 0 1` branch, a cost with zero Toffoli
+  at any `n`. The dischargeable rail is `grover_R_count`, `Circ.cost?` on the elaborate at every
+  parameter point (§13).
+- (b) `GadgetSpec.loopsLive` is vacuous here: it applies `loopsRun` after `elabAt`, when no
+  `forRange` is left, so it cannot see `k = 0` (`grover_loopsLive_is_vacuous`); on the source program
+  the same walk refuses `k = 0` and `n = 0` (`grover_zero_trip_guard_is_alive_at_source`).
+- (c) Both `R` lines are stated on the elaborate rather than on `Circ.pevalAt`. For depth there is no
+  alternative: `toffoliDepth` returns `0`, not `none`, on a term it cannot walk (`0` on the
+  call-bearing source against a true depth of `8`), so a depth line on an unelaborated term could be
+  silently wrong.
+
+At `n = 2` the `mcz` `ite` erases the AND chain, the ancilla band and every Toffoli, and `groverA` is
+`∀ j < 0`; `grover_W_is_inhabited_with_a_live_chain` inhabits `W` at `n = 4`. `groverNmoves` stays at
+`n = 2`, where Grover is exact, so the movement claim exercises no ancilla.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisCostAlgebra
 open FormalRV.QParamSpec.BasisZeroAt
@@ -1719,7 +1601,7 @@ theorem readsProb_one (dim r : Nat) (s : Nat) (ρ : DensityMat dim) :
 
 **The RESOURCE path, and it stays independent**: nothing in this section mentions `BaseCom`,
 `c_eval` or a matrix, exactly as §5 requires.  It is `Circ.costN?`, the shipped walk, on the
-ELABORATE — the rail §0's residual (a) identifies as the dischargeable one.  The end of it,
+ELABORATE — the rail the module doc's residual (a) identifies as the dischargeable one.  The end of it,
 `grover_R_count_holds`, is UNCONDITIONAL: no hypothesis beyond `2 ≤ n`, ∀ `k` (including `k = 0`),
 ∀ marked string `s`, ∀ ancilla and record base.
 
@@ -4189,7 +4071,7 @@ set_option maxRecDepth 40000
     NON-VACUITY.  `grover_supports_toffCount` turns the content-free `toffoliDepth = countP`
     into `toffoliDepth = 4·k·(n−2)`; its proof consumes `grover_R_count_holds`, which needs the
     layering walk to SUCCEED.  A refused walk would force `0 = 4·k·(n−2)`, false at `n ≥ 3, k ≥ 1`.
-    BUT the `k = 0` slice IS content-free for every `n` — see the header's vacuity audit item 3.
+    BUT the `k = 0` slice IS content-free for every `n`: there `4·k·(n−2) = 0`.
     That is a defect in `groverRdepthFixed`'s own shape, inherited from the shipped `groverRdepth`. -/
 theorem groverRdepthFixed_of_ripple
     (hrip : ∀ n k s anc rec : Nat, 2 ≤ n →

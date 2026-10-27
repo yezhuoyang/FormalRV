@@ -1,4 +1,18 @@
 import FormalRV.Examples.Lookup.ListDriver
+
+/-!
+# The `unaryQROMSegCoh` row at `d = 2`: the lowering and the bounded reduction
+
+This module pins the channel `lkSegC` of `Lookup.prog`'s `unaryQROMSegCoh` block at `d = 2` to the block's
+own total lowering (`lkSeg_lowering_is_total`, `lkSegC_is_the_lowering`). It shows that the run hypothesis
+of `lkSeg_row_at_d2_of_run`, taken over all `y` and `u`, has no model: the one-wire control band makes the
+input state equal at `u = 0` and `u = 2` (`lkSeg_inVec_collides_u0_u2`) while the targets differ
+(`lkSeg_outVec_differs_u0_u2`), so `lkSeg_run_hypothesis_is_unsatisfiable` derives `False`. It proves the
+corrected reduction `lkSeg_row_at_d2_of_run_bounded`, whose hypothesis ranges only over the binder bounds
+`y < 4` and `u < 2`, and states the remaining obligation `lkSegResidual` against `lkSegC`, which closes
+the row by `lkSeg_row_at_d2_of_residual`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

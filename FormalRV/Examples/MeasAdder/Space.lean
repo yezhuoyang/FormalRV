@@ -1,109 +1,51 @@
-/-
-  FormalRV.Examples.MeasAdder.Space — `hRspace` CLOSED, `R_space_split` CLOSED, `hNmoves` reduced,
-  and a compiled REPAIR for `hNrefuted`.
-
-  `measAdder_R_space_holds` — both directions, ∀ `dim`, `env`, `n ≥ 2`, on BOTH index spaces.
-  The LOWER bound's tightness is witnessed by the RELEASES — one per carry — which is why `3n` is
-  exact and not a ceiling.
-  `measAdder_R_space_split_holds` — the §R5b companion that was stated but NOT discharged: the
-  QUBIT column is exactly `[0,3n)` and the RECORD column is exactly the `n` slots `cb + i`.  This
-  supersedes §R5b's one-point `n = 2` measurement, and the "kernel cannot reduce `elabProg` at
-  `n ≥ 3`" cap no longer applies — the ledger REWRITES THROUGH the elaborate rather than reducing it.
-
-  ## 2026-08-19 — TWO PROGRAM-LAYER CHANGES LANDED, AND THIS FILE CARRIES BOTH
-
-  **(1) `cb` LEFT `params`; THE RECORD BASE IS `3n`.**  `MeasAdderLegacy.prog` is `params n` /
-  `program[q: 3·n, c: n]:` with body `gidneyAddMeasured(n, 3·n) @ id()`, so the shipped term is
-  `Circ.call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")] MapExpr.idM` and
-  `FormalRV.Examples.MeasAdder.Spec.cbOf env = (mul (lit 3) (var "n")).eval env []`.  The three whole-program ledger
-  theorems (`measAdderProg_elab_wl` / `_ql` / `_sl`) named `GExpr.var "cb"` in their `show` and
-  therefore stopped being about the program — they FAILED TO COMPILE, which is the loud failure the
-  root asked for.  They now name the expression the program passes, and their `hcb` hypothesis is
-  `(GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval eenv aenv = cb`, discharged by `rfl` against
-  `cbOf` at the one call site.
-  ⇒ `MeasAdderSpace.encodes_one_one` LOST ITS `hcb` ARGUMENT: `3 * nOf env ≤ cbOf env` is
-  `FormalRV.Examples.MeasAdder.Spec.measAdder_recSep`, an unconditional theorem, so carrying it as a hypothesis would be
-  the "clause never instantiated" shape the root deleted from `measAdder_W`.  `measAdder_N_moves_of_S`
-  used to feed it `hw.2.2.1`; `W`'s arity is 3 now and that projection is a DIFFERENT conjunct
-  (`cbOf env + nOf env ≤ dim`) — it too failed loudly and is now `measAdder_recSep env`.
-  ⇒ `adder_input_F_above_band` is now a ONE-LINE BRIDGE to `FormalRV.Examples.MeasAdder.Spec.adder_input_F_eq_false_of_band_le`.
-  The root landed that theorem upstream with the identical statement; keeping a second proof here
-  would be a second rail.  The NAME is kept because `FormalRV.Examples.MeasAdder.Ancilla.lean:870` consumes it.
-
-  **(2) THE RELEASE-TO-SLOT MAP REVERSED, AND THIS FILE IS THE ONE THAT SEES IT.**
-  `gidneyMeasReverse` allocates slots in TIME order now
-  (`GidneyPrograms.lean`: `Last[n-1, cb]`, interior trip `k` at `[n-2-k, cb+1+k]`,
-  `First[(cb+n)-1]`), and each release cell writes the slot `v "cb"` it is HANDED rather than
-  `cb + i` with `i` its own index.  ⇒ **slot `cb + k` is written by cell `n − 1 − k`**, the reverse
-  of before, and `Circ.measSlots` is ASCENDING where it was DESCENDING.
-  * `wMLast` / `wMInt` / `wMFirst` and `sMLast` / `sMInt` / `sMFirst` take the SLOT, not a base and
-    a cell index; `wRevSeg` / `sRevSeg` supply `cb+1+m` at trip `m`; `wAll` / `sAll` end in
-    `wMFirst (cb+j+1)` / `sMFirst (cb+j+1)`.  The SET and the LENGTH are unchanged, which is why
-    `measAdder_R_space_holds` and `measAdder_R_space_split_holds` are unmoved in content.
-  * **AND THE ORDER IS NOW PINNED, WHICH IT WAS NOT BEFORE.**  `sAll_eq_map_range` gives
-    `sAll cb j = (List.range (j+2)).map (cb + ·)` and `measAdder_measSlots_ascending` lifts it to
-    the program.  The root recorded that "nothing in §1–§6 pins which carry lands in which slot";
-    this is that clause, and it lives in the SPACE column where the record ledger is.
-    `sAll_is_not_the_old_descending_order` refutes the pre-reversal list at the program's own base.
-  * The QUBIT column did NOT move: `Circ.qubitWires` drops `.measure`'s record index, so `qRel`,
-    `qMLast`, `qMInt`, `qMFirst`, `qRevSeg`, `qAll` are byte-identical and every §Q1–§Q5 theorem is
-    unchanged.  Only the three `_ql` elaboration rungs that had to name the loop's new argument
-    expressions moved.
-
-  ## 2026-08-18 — THE RECORD INDEX IS HONOURED, AND THREE CLAIMS IN THIS FILE CHANGED CONTENT
-
-  `GateLangLower` no longer discards `Circ.measure`'s second index, so the release cell is
-  `measANDNRelease r t c s` (FOUR arguments) and records into `s = cb + i` instead of aliasing its
-  own carry `3i+2`.  `Circ.wires` and `Layering.opSupports` put QUBITS and RECORD SLOTS in ONE index
-  space, so anything phrased on them over an UNCONSTRAINED `cb` had to be re-derived.  Nothing was
-  weakened and nothing was dropped:
-  * **`wAll_bnd` WAS FALSE AND IS RESTATED** (§W4).  It claimed `WBnd (wAll j) (3*(j+2))`; at
-    `cb = 9`, `n = 3` the slot `11` is in `Circ.wires` and `11 ≥ 9`.  It is now stated against an
-    arbitrary `B` dominating both columns, and the refutation of the old form is COMPILED at
-    `wAll_records_escape_the_qubit_band` (§Q10).  `wAll_bnd_of_cb_small` recovers the old shape at
-    exactly the `cb` where it is true.
-  * **`sAll_carries` WAS FALSE AND IS RESTATED** (§Q8).  It said each record sits at its own carry
-    (`s = 3*i+2`); the slots at `cb = 0`, `n = 2` are `[1,0]` and neither has that form.  It says
-    `s = cb + i` now — the same "one record per cell, at that cell's own slot" content, on the index
-    space the program writes.  `measAdder_R_space_split` (`MeasAdderResource.lean:601`) was restated
-    first; this follows it.
-  * **`measAdder_R_space_holds` MOVED FROM `Circ.wires` TO `qubitWires` + `measSlots`** — because
-    the obligation itself did (`MeasAdder.lean:608`), and it grew from two conjuncts to five: the
-    record band is now pinned two-sidedly AND write-once.  It is discharged at §Q8, not §W6, since
-    it needs the `measSlots` column; §W6 says so in place.
-  * **the `Circ.wires` ledger is KEPT, not deleted** — `measAdder_elab_wires` is still proved, now
-    at `wAll (cbOf env) j`.  It is the honest statement about the merged index space; it is simply
-    no longer the route to `hRspace`.
-  * `qAll` and the whole qubit column did NOT move: `Circ.qubitWires` drops the record index, so
-    seven entries per release before and after, same values, at every `cb`.
-  `measAdder_N_moves_of_S` — `hNmoves` really is an instance of `hS`, now as a compiled
-  derivation rather than a claim: everything but the one `c_eval` step is discharged.
-
-  **`hNrefuted` AS SHIPPED IS UNPROVABLE, AND THAT IS A SPEC DEFECT.**
-  `measAdder_N_false_at` is a DISJUNCTION and BOTH disjuncts are TRUE of the shipped program:
-   * `_coherence` was written as a falsifier for the SUPERSEDED Z-basis release.  The
-     owner-authorised X-basis correction makes the equation HOLD — `MeasAdder.lean:610-613` says
-     so itself, and the mechanism it cites (`meas_annihilates_disagreeing_offdiagonal`, a Z-basis
-     fact) no longer applies to the shipped cells.
-   * `_width_one`'s one surviving route is REFUTED HERE: `pad_ctrl` splits as
-     `pad_u m proj0 + pad_u m proj1 * pad_u n M`, so an out-of-BAND TARGET kills only the second
-     summand — `CX 2 4` at `dim = 3` is `P₀` on wire 2, NOT the zero matrix
-     (`measAdder_cx24_at_dim3_is_proj0`), and since wire 2 was just released to `|0⟩` it acts as
-     the IDENTITY (`cx_out_of_band_channel_is_identity`).
-  ⇒ THE REPAIR IS PROVED — and, since 2026-08-16, LANDED IN `FormalRV/QParamSpec/MeasAdder.lean` §5a–§5c
-  rather than declared here: `measAdder_N_false_at` IS the four-limb `n = 1` disjunction,
-  `measAdder_N_refuted_holds` refutes all four, and `measAdderSpec` no longer takes `hNrefuted`.
-  A replacement declared in THIS file could not fill a field of a record declared upstream of it.
-  NOTHING IS DROPPED SILENTLY: the two retired disjuncts are configurations the program
-  SATISFIES; they survive as `measAdder_coherence_at_n2` / `measAdder_S_at_width_one` (positive
-  properties, believed true, OPEN) and `measAdder_N_retired` still carries their disjunction.
--/
 import FormalRV.Examples.MeasAdder.Depth
 import FormalRV.Shor.Program.Elaborate
 import FormalRV.Arithmetic.Adder.Gidney
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
 import FormalRV.Core.GateDecompositions
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Space column of the measured Gidney adder: qubit wires and record slots
+
+This module proves the measured adder's space line on its two index spaces through three ledgers over the
+elaborated program: `WirL` for the merged `Circ.wires` (`measAdder_elab_wires`, `wAll_bnd`, `wAll_lower`),
+`QubL` for `Circ.qubitWires`, which is exactly `[0, 3n)` (`qAll_bnd`, `qAll_lower`), and `SloL` for
+`Circ.measSlots`, which is exactly the `n` slots `cb + i`, each written once, in ascending order
+(`sAll_eq_map_range`, `measAdder_measSlots_ascending`). From these it discharges `measAdder_R_space_holds` and
+`measAdder_R_space_split_holds`, derives `hNmoves` from `hS` (`measAdder_N_moves_of_S`), shows that a CX with
+an out-of-band target is the projector onto `|0⟩` of its control, hence the identity on a released wire
+(`cx_out_of_band_target_is_proj0`, `cx_out_of_band_channel_is_identity`), and assembles the records
+`measAdderSpec_repairedN` and `measAdderSpec_sixSlotsFilled`. Negative controls show the record slots escape
+the qubit band in `Circ.wires` (`wAll_records_escape_the_qubit_band`).
+
+## Index spaces and the slot map
+
+The record base is `cb = 3n` (`cbOf`): the program passes `3·n` to `gidneyAddMeasured`, so the
+whole-program ledger rungs name `.mul (.lit 3) (.var "n")`, and `3n ≤ cbOf env` is the unconditional
+`measAdder_recSep` rather than a hypothesis. `Circ.wires` and `Layering.opSupports` put qubits and
+record slots in one index space, so `wAll_bnd` is stated against any `B` dominating both columns; the
+bound `3(j+2)` alone fails once the records sit above the qubits, and `wAll_bnd_of_cb_small` recovers it
+where it holds. That merged ledger is the true statement about `Circ.wires` but not the route to
+`measAdder_R_space_holds`, which is stated on `Circ.qubitWires` (which drops the record index) and
+`Circ.measSlots`, and pins the record band two-sidedly and write-once. `gidneyMeasReverse` allocates
+slots in time order, so slot `cb + k` is written by cell `n − 1 − k` and `Circ.measSlots` is ascending
+(`sAll_is_not_the_old_descending_order`); the per-gadget slot entries take the slot itself, and the
+qubit column does not depend on it. The ledgers rewrite through the elaborate instead of reducing it,
+so they hold at every `n`.
+
+## The earlier `N` disjunction
+
+Its two disjuncts were believed true of the shipped program, so `N` could not be refuted. The
+coherence disjunct was a falsifier for the superseded Z-basis release. The width-one route claimed that
+at `dim = 3` or `4` an out-of-band write is the zero matrix, but `pad_ctrl` splits as
+`pad_u m proj0 + pad_u m proj1 * pad_u n M` and an out-of-band target kills only the second summand:
+`CX 2 4` at `dim = 3` is `P₀` on wire 2 (`measAdder_cx24_at_dim3_is_proj0`), the identity on the
+released wire (`cx_out_of_band_channel_is_identity`). `FormalRV.Examples.MeasAdder.GadgetSpec` keeps
+both as open properties (`measAdder_coherence_at_n2`, `measAdder_S_at_width_one`) and states the
+repaired `n = 1` disjunction `measAdder_N_false_at`, refuted by `measAdder_N_refuted_holds`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -772,7 +714,7 @@ itself and has NINE hypotheses instead of ten.  The two retired disjuncts surviv
 true, OPEN), `measAdder_N_retired` still carries their disjunction, and the newly-proposed `n = 1`
 coherence falsifier is stated — and left OPEN — as `measAdder_N_false_at_coherence_width_one`.
 
-The adjudication in this file's header was re-verified before it was acted on; §N1/§N3 below are
+The adjudication in the module doc was re-verified before it was acted on; §N1/§N3 below are
 the compiled half of it and are unchanged. -/
 
 /-- The old name, kept as a one-line bridge, so a lane holding a reference to `N_false_at'`

@@ -1,32 +1,3 @@
-/-
-  FormalRV.Examples.Pauli.PPMSpecSat
-  ──────────────────────────────────
-  **`Pauli` — THE LEAF SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
-
-  | program | the arm it forces |
-  |---|---|
-  | `X(0)` | the leaf |
-
-  This is one rung of the five-rung Pauli ladder.  The ladder's shared reasoning — why these five
-  are provable at all, what they do NOT depend on, and the three things a reader should check — is
-  in `FormalRV/Examples/PauliLadder.lean`, which also conjoins all five in one statement.
-
-  THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
-  2026-10-03): the source's exact row read in the `.qppm`'s own definitions, beside the row the
-  `.qppm` prints (`…Spec_artifact`, its own `within ||Tr_anc(.)||_1` bound); §T proves in the kernel
-  that the printed row is the exact row transported.  Nothing is hand-written.
-
-  THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
-
-  THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
-  `ppmDenote … = src.toBaseCom …`, which is FALSE here for a structural reason: the compiled
-  program carries a seed `skip` and a placement offset the source does not.  `specTriple` reads the
-  command only through `c_eval C ρin`, so the honest hypothesis is `c_equiv`.
-
-  NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
-  unsatisfiable `requires` makes the obligation TRUE and empty.
--/
-
 import FormalRV.QParamSpecPPM.Semantics.Obligation
 import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
@@ -36,6 +7,18 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Semantics.FoldInduction
 import FormalRV.QParamSpecPPM.Capsules.FrameLeaf
 import FormalRV.Examples.Pauli.Proof
+
+/-!
+# `Pauli` satisfies its `.qppm` spec
+
+This module proves that the compiled artifact `FormalRV/Examples/Pauli/Pauli.qppm` satisfies its spec for the
+program `X(0)`, the leaf rung of the Pauli ladder. It reads the artifact and its source row (`pauliQppm`,
+`pauliSpec`), shows the `.qppm` spec is the `.prog` spec column by column (`pauli_columns`), computes the
+lowering (`pauli_lowers`), and proves `pauli_ppmSpecSat` through channel equivalence, using the source triple
+`pauli_correct`, with the satisfiability witness `pauli_is_satisfiable`. It also proves
+`pauli_artifact_is_the_compilation`, binds the wrong artifacts `PauliBadAxis.qppm` and `PauliBadWire.qppm` that
+`PauliLadder` shows refused, and proves `pauliSpec_transport`: the printed row is the exact row transported.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

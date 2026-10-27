@@ -1,9 +1,20 @@
-/-
-  **TARGET 3 — THE ASSEMBLY.**  §1: the LEAF at an ARBITRARY table.
--/
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.Examples.Lookup.SegCohCtxCongr
 import FormalRV.Examples.Lookup.RealiserGeneric
+
+/-!
+# Segment-coherent lookup rows at a symbolic depth and an arbitrary table
+
+This module assembles the `Lookup.prog` rows of the segment-coherent unary QROM at a symbolic depth `d`
+and an arbitrary Nat-valued table. It elaborates the table loop's leaf to a fold with one `CX` per set bit
+of the row (`segLeaf_elab_gen`), lowers `segChanG` with no hypothesis on the table (`segB_lowering_gen`),
+and shows that the realiser moves each address term by its own table row (`QopG_term`). At the packed
+layout it proves the three rows `unaryQROMSegCoh_row_generic_at_packed_layout`,
+`unaryQROMCoh_row_generic_at_packed_layout` and `lookup_row_generic_at_packed_layout`, binds them to the
+corpus requirements with `qparmspec_def` pins, and instantiates them at a non-constant table
+(`all_three_rows_at_a_nonconstant_table`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

@@ -1,53 +1,35 @@
-/-
-  FormalRV.Examples.Primer.Resource —
-  **THE RESOURCE COLUMN FOR `FormalRV/Examples/Primer/primer.prog`.**
-
-  SIX PIECES PER ROW, and all six or the row does not count:
-      `_resource_is_the_parse`  the parsed block, pinned by `rfl` (anti-drift).  every one of
-                                these was READ off `#eval repr <row>.resource`, not guessed.
-      `_resource_is_not_empty`  `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an EMPTY list
-                                holds of EVERY cost — without this the column is green and dead
-      `_cost`                   `Circ.cost?` of the elaborated call
-      `_specCostOK`             the parsed block met by the priced cost
-      `_refutes_a_wrong_*`      THE NEGATIVE CONTROL, at an ARBITRARY `Cost`, plus an
-                                INHABITED instance at concrete parameters
-      `#print axioms`           exactly `propext`, `Classical.choice`, `Quot.sound`
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops`, `qubits`,
-  `depth`, `width` and `toffdepth` dispatch to `True`.  The `trivial`s below are one per line so
-  that stays visible: those keys are DECORATION, not claims.
-
-  **TWELVE OF TWELVE ROWS ARE PROVED — `rungCell` CLOSED 2026-08-25, §9.**
-
-  **AND THE VERDICT THIS HEADER USED TO CARRY IS RETRACTED.**  It said *"ELEVEN OF TWELVE ROWS
-  ARE PROVED.  `rungCell` IS REFUTED — §7"* (a §-pointer that was itself wrong; the row is §9) and
-  *"AND THE `.prog` IS NOT THE SUSPECT"*, on the ground that the declared `rot: 3` recorded the
-  true EMISSION — `rzCtrlCost`'s census, THREE `app1`s — while `crzCost`'s `2` was the filed
-  defect `crzCost-undercounts-by-one-rotation`.  **THAT DEFENCE IS FALSE AT `k = 0`, WHICH THE OLD
-  SECTION NEVER MEASURED.**  The three ABC rotations carry the HALVED angle, index `k + 2`, and
-  `rzCost` classifies by index: at `k = 0` they are three `T`s, so even the three-rotation model
-  says `t = 3, rot = 0`.  The old line declared `t: 3` AND `rot: 3` at that same point — SIX
-  rotation-class leaves out of a five-leaf term with THREE.  It was not "the emission"; it was the
-  emission's `k ≥ 1` arm with an unconditional `rot` that double-counts `k = 0`.
-
-  The `.prog` line is now `t: (if k = 0 then 2 else 0)`, `rot: (if k = 0 then 0 else 2)`,
-  `clifford: 2` — `Circ.cost?`'s value at every `k`, measured at `k ∈ {0,1,2,3,5,7}`.
-  **`crzCost` AND `rzCost` DID NOT MOVE**, and the `crzCost`-vs-`rzCtrlCost` disagreement is still
-  filed and still shipped as arithmetic (§9c).
-
-  `rzLadder` IS STATED AT `j = jm + 3`, WHICH IS ITS OWN `requires 3 ≤ j`, AND THAT IS
-  LOAD-BEARING, not cosmetic: `rzCost` classifies an `Rz` BY INDEX, so at `j ∈ {0,1}` the cell is
-  a Clifford and at `j = 2` it is a `T`.  §5c measures all three and shows the declared
-  `clifford: 0, rot: n` is FALSE off the `requires`.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `primer.prog`, touch THIS file or the `rfl` parse pins silently keep the OLD parse.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# Resource column of the `primer.prog` library
+
+This module proves the parsed `resource` block of each of the twelve gadgets of `primer.prog` (environment
+`pG`, spec table `pGD`) against the priced cost of its elaborated call. Each row has the same pieces: a
+`*_resource_is_the_parse` pin, a `*_resource_is_not_empty` check (an empty block would hold of every cost), the
+`*_cost` lemma for `Circ.cost?`, the `*_specCostOK` theorem, and negative controls `*_refutes_*` at an
+arbitrary and at a concrete wrong cost. `specCostOK` constrains only the toffoli, t, clifford, rot and meas
+keys. The loop rows are `nparH`, `hLayerCollapsed`, `rzLadder` (stated within its `requires 3 ≤ j`, since
+`rzCost` classifies an `Rz` by index) and `djOracle`, the last through the `popCountBelow` bridge
+`popCountBelow_app_eval`; `gadgetPaper` is priced as a measurement-conditioned body, and `rungCell` is met
+on both arms of its `k = 0` case split.
+
+## Notes on reading the rows
+
+The other keys (`ops`, `qubits`, `depth`, `width`, `toffdepth`) dispatch to `True` in `specCostOK`, so
+they are decoration, not claims; the `trivial`s that discharge them are kept one per line to show this.
+`rzCost` classifies an `Rz` by its index, which makes two rows index-sensitive. In `rzLadder` the cell
+is a Clifford at `j ∈ {0, 1}` and a `T` at `j = 2`, so the declared `clifford: 0, rot: n` is false
+off the `requires` (§7c). In `rungCell` the three ABC rotations carry the halved angle, index `k + 2`,
+so at `k = 0` they are `T`s; its line, `t: (if k = 0 then 2 else 0)`, `rot: (if k = 0 then 0 else 2)`,
+`clifford: 2`, is `Circ.cost?`'s value at every `k`. The `crzCost`/`rzCtrlCost` disagreement in the
+cost model is still unrepaired (§9c).
+
+`primer.prog` is not a Lean dependency: editing it does not invalidate this module's olean, so touch
+this file after editing the `.prog`, or the `rfl` parse pins keep the old parse.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.Examples.Primer.Resource

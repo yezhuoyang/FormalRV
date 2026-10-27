@@ -1,106 +1,55 @@
-/-
-  FormalRV.Examples.MeasAdder.Ancilla — **`A2` IS DISCHARGED AT THE SLOT THE PROGRAM ACTUALLY
-  WRITES.  `measAdder_A` AND `measAdderSpecProved` ARE WITHDRAWN — the record's `A2` CLAUSE IS
-  FALSE UNDER THE 2026-08-19 SLOT ALLOCATION.  MeasAdder is 9/10 + 1 REFUTED, not 10/10.**
-
-  ## 2026-08-19 — READ §8a BEFORE ANYTHING ELSE IN THIS FILE
-
-  Two program-layer changes landed under this file on the same day.  The first is bookkeeping; the
-  second cost the column its headline.
-
-  **(1) `cb` LEFT `MeasAdderLegacy.prog`'s `params`.**  A program's slot `c[j]` IS record wire
-  `qubits + j`, so the base a program hands its callee must be its OWN declared qubit width.
-  `FormalRV.QParamSpec.Programs.measAdder` is now `call "gidneyAddMeasured" [.var "n", .mul (.lit 3) (.var "n")]`
-  (`FormalRV.Examples.MeasAdder.Spec.measAdder_is_the_call`).  ⇒ §7's `cz_measAdderProg` LOST its `∀ cb` and its
-  `hcb : (GExpr.var "cb").eval … = cb`.  Keeping that hypothesis would have been the vacuity
-  trap in its exact measured form: `GExpr.eval`'s var arm returns `0` for an UNBOUND variable, so
-  `hcb` would have forced `cb = 0` and, with `hcbn : 3j+6 ≤ cb`, become CONTRADICTORY — a green
-  theorem about nothing.  The base is DERIVED (`3·(j+2)`) instead.
-
-  **(2) THE RECORD SLOTS ARE ALLOCATED IN TIME ORDER, SO THE SLOT-TO-CARRY MAP REVERSED.**
-  `gidneyMeasReverse` runs cell `n−1` first and cell `0` last, and now hands each cell THE SLOT it
-  is to write (`cb` to Last, `cb+1+k` to interior trip `k`, `(cb+n)−1` to First) instead of a base
-  each cell offsets by its own index.  ⇒ **the release of carry `i` writes slot `cb + (n − 1 − i)`**,
-  where it wrote `cb + i` before.  What that moved here:
-  * §5: `cz_gidneyMeasInteriorRev` / `cz_gidneyMeasLastRev` claim `CZc dim (3i+2) cb`, not
-    `CZc … (cb + i)`; the two `kz_` side conditions read `q ≠ cb`.  `cz_gidneyMeasFirstRev` did NOT
-    move (it always took a bare slot) — its CALLER did.
-  * §6/§7: the slot is carried as a variable `sl` with the subtraction-free equation
-    `sl + i = cb + n − 1`, so no ℕ-subtraction can truncate inside a statement.
-  * §8: `measAdder_A2_holds`'s precondition is now `ZeroAt dim (cb + (n − 1 − i)) ρ`.
-  * §8a: **`measAdder_A` (`MeasAdder.lean:749-751`) still ties the slot to `i` as `cb + i`, which
-    is now FALSE at every `i` with `2i ≠ n−1` — refuted at `n = 2, dim = 8, i = 0` in §8a.**  I
-    cannot repair it: it is another lane's file.  `measAdder_A_holds`, `measAdderSpecProved` and
-    `measAdderSpecProved_pins` are therefore WITHDRAWN, with the one-token upstream fix and the
-    two theorems that discharge either form of it recorded in §8a.
-
-  `A1` (`MeasAdderClassical`) was the per-branch half.  `A2` is the OUTCOME-AVERAGED half — the
-  channel clause, `∀ ρ : DensityMat dim`, with NO precondition on `ρ` at all:
-
-    `∀ i < n,  proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0`
-
-  and it does NOT follow from `A1` (basis inputs only) nor from `vAll_clears_carries` (the value
-  column).  It is proved here in two independent halves.
-
-  HALF ONE — THE RELEASE CELL *CREATES* THE ZERO (§0–§3).  **RE-DERIVED 2026-08-18 ON THE
-  RECORDED CELL, AND `∀ ρ` BECAME `∀ RECORD-CLEAN ρ`.**  The paragraph below describes the ALIASED
-  cell `mxRzCell` (`measure c c`), which is what the program emitted while the lowering discarded
-  `Circ.measure`'s record index.  The shipped cell is `mxIntoCell` (`measure c s`), its reset is
-  conditioned on the SLOT, and `zeroAt_release_into` is the replacement — same skeleton, one
-  hypothesis, and a genuinely different selection argument.  `zeroAt_meas_fix_X` is KEPT: it is
-  still the aliased cell's rule and it is still `∀ ρ`.
-
-  The X-basis release WAS `mxRzCell c P = H c ⨾ (measure c c ⨾ cif c (P ⨾ X c))`, so its lowering
-  ends in `Com.meas q (Pc ⨾ X q) cskip`, whose channel is
-  `X_q · c_eval Pc (P₁ σ P₁ᴴ) · X_qᴴ  +  P₀ σ P₀ᴴ`.
-   * the `cskip` branch dies on `P₀ · P₀ = P₀` (idempotence);
-   * the fixup branch dies on `P₀ · X_q = X_q · P₁` (`σx_mul_proj1` lifted through `pad_u`) —
-     PROVIDED `Pc` maps the `|1⟩` eigenspace of `q` into itself.
-  That proviso is the ONLY place the fixup's identity matters, and `maFix r t = X t ⨾ ctrl r (Rz t 0)
-  ⨾ X t` touches wires `3i` and `3i+1` only, never `q = 3i+2` — so it is `is_fresh` at `q` and
-  `pad_u_comm_uc_eval_of_fresh` (the SHIPPED commutation) discharges it.  `Grover.ZeroAt`'s
-  nine-lemma calculus is all at `proj … false`; §0 adds the four-line `|1⟩` mirror (`OneAt`) that
-  the release branch needs.  No `FormalRV/` file is edited.
-
-  HALF TWO — THE TAIL *PRESERVES* IT (§2, §4–§7).
-  A second ledger over the SAME `unrollAsc` peeling `MeasAdderState` §S1–§S5 built for `StL`, but
-  carrying `GroverAncilla`'s `PZ`/`KZ` (preserves `ZeroAt` at wire `q`) instead of a bit function.
-  THAT CALCULUS IS REUSED, NOT RE-DERIVED — `PZ`, `KZ`, `kz_seq`, `kz_unrollAsc`, `kz_CX`,
-  `lower_seq_inv` and the four `pz_*` leaves are `FormalRV.Examples.Grover.Ancilla`'s, imported.  The
-  only new predicate is `CZc` ("clears `q` from EVERY input"), with three composition rules:
-  `CZc b → CZc (a ⨾ b)`, `CZc a → KZ b → CZc (a ⨾ b)`, and `cz_unrollAsc` (one distinguished trip
-  clears, every LATER trip preserves).
-  Importing Grover's column costs nothing: `FormalRV.Examples.MeasAdder.Resource` already imports
-  `FormalRV.Examples.Grover.Spec`, so `Grover.olean` was in MeasAdder's closure before this file existed.
-
-  WHY THE TAIL IS OFF-WIRE, CONCRETELY.  All three reverse gadgets END with their own release:
-  `gidneyMeasLastRev i`, `gidneyMeasInteriorRev i` and `gidneyMeasFirstRev` (carry `0`).  After the
-  release of carry `i` the remaining program touches only wires `< 3i+2`:
-   * `gidneyMeasInteriorRev m` touches `{3(m−1)+2, 3m, 3m+1, 3m+2, 3m+3, 3m+4}`, i.e. `≤ 3m+4`, and
-     the loop runs `m` DOWNWARD, so every later trip has `3m+4 ≤ 3(i−1)+4 = 3i+1 < 3i+2`;
-   * `gidneyMeasFirstRev` touches `{0,1,2,3,4}`, and `3i+2 ≥ 5` for every `i ≥ 1`.
-  ⇒ one uniform side condition per gadget (`3m+4 < q`, `4 < q`), discharged by `omega`.
-
-  HONEST LIMITS.
-   * `A2` is guarded by `∀ C, lowerProg … = some C → …`.  §9 CONTROL 1 shows that lowering EXISTS
-     at every `W`-admitted point (via `measAdder_lowers_holds`; it used to reuse
-     `StL_measAdderProg`, which `MeasAdderState` deleted when it refuted the pure-state ledger for
-     the release), so the implication is never discharged against `none`.  Without that control the
-     clause would be refusal-satisfiable.
-   * **`A2` NOW CARRIES A RECORD-CLEANLINESS PRECONDITION, AND WITHOUT IT IT IS FALSE** — see
-     §8's box.  It is still a CHANNEL claim (`ρ` arbitrary otherwise), and §9 CONTROL 2 shows the
-     precondition is satisfied by the canonical input at every `W`-admitted point.
-   * `A2` needs NO `dim` bound — none of its steps do.  `W`'s `3n ≤ dim` is what makes
-     `carry_idx i < dim`, i.e. what makes the projector a REAL projector rather than a padded
-     degenerate one; that is a strength remark about `W`, not a hypothesis of this proof.
-   * `A2` is true at channel strength while `S` at the same strength is FALSE
-     (`measAdder_N_false_at`).  That asymmetry is `SPEC_NORM.md` §3's whole point and is unchanged.
-   * This file proves the LEAN `Prop` `measAdder_A`.  The prose "the ancillas are clean" is the
-     same statement here (unlike Grover's `A`, whose prose is strictly stronger than its `Prop`).
--/
 import FormalRV.Examples.MeasAdder.Classical
 import FormalRV.Examples.Grover.Ancilla
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Ancilla clause `A2` of the measured Gidney adder
+
+This module proves the outcome-averaged ancilla clause of the measured adder's spec: for every density
+matrix whose record slot `cb + (n − 1 − i)` starts at `|0⟩`, the lowered program leaves zero weight on
+outcome `1` of carry `i` (`measAdder_A2_holds`). The proof has two halves: the recorded X-basis release
+cell creates the zero (`zeroAt_release_into`, `cz_release_cell`, using the `|1⟩`-side predicate `OneAt`),
+and the rest of the reverse sweep only touches lower wires and so preserves it, through the clearing
+predicate `CZc` and its rules `cz_seq_left`, `cz_seq_right` and `cz_unrollAsc` over the `PZ`/`KZ`
+calculus of `BasisAncillaFreshness` (`cz_gidneyMeasReverse`, `cz_measAdderProg`). Together with `A1`
+from `MeasAdder.Classical` this gives `measAdder_A_holds` and the inhabited record `measAdderSpecProved`;
+the anti-vacuity theorems show the lowering exists and the record-clean precondition holds at the encoder.
+
+## The clause and the slot map
+
+`A2` is `∀ i < n, proj (carry_idx i) dim true * c_eval C ρ * (proj (carry_idx i) dim true)ᴴ = 0`
+for every record-clean `ρ`; it is a channel claim and follows neither from `A1` (basis inputs only)
+nor from `vAll_clears_carries` (the value column). The program calls `gidneyAddMeasured` with record
+base `cb = 3n`, its own qubit width. `gidneyMeasReverse` releases carry `n − 1` first and carry `0`
+last and allocates slots in time order, so the release of carry `i` writes slot `cb + (n − 1 − i)`;
+proofs carry it as a variable `sl` with the subtraction-free equation `sl + i = cb + n − 1`.
+
+## The two halves
+
+Creating the zero: the aliased cell (`measure c c`) lowers to `Com.meas q (Pc ⨾ X q) cskip`. Its
+`cskip` branch dies by idempotence of the projector, and its fixup branch by `P₀ · X_q = X_q · P₁`,
+provided `Pc` keeps the `|1⟩` eigenspace of `q` (`OneAt`); that is `zeroAt_meas_fix_X`, for every
+input. `maFix` touches only wires `3i` and `3i + 1`, never the carry `q = 3i + 2`, so it is fresh at
+`q` and `pad_u_comm_uc_eval_of_fresh` discharges the proviso. The shipped cell records into the slot
+and conditions its reset on the slot; `zeroAt_release_into` is the same skeleton with a different
+branch selection and the record-clean hypothesis.
+
+Preserving it: each reverse gadget ends with its own release, and after the release of carry `i`
+the rest of the program touches only wires below `3i + 2`. `gidneyMeasInteriorRev m` touches wires
+`≤ 3m + 4` and the loop runs `m` downward; `gidneyMeasFirstRev` touches `{0, …, 4}`, and
+`3i + 2 ≥ 5` for `i ≥ 1`. So each gadget has one side condition (`3m + 4 < q`, `4 < q`).
+
+## Scope
+
+- Without the record-clean precondition `A2` is false: on a state whose slot already reads `1` the
+  reset selects the other branch and the carry ends at `|1⟩`.
+- `A2` is guarded by `∀ C, lowerProg … = some C → …`; `measAdder_A_premise_is_satisfiable` shows the
+  lowering exists at every `W`-admitted point, so the guard is not met by refusal.
+- No `dim` bound is used; `W`'s `3n ≤ dim` only makes `carry_idx i < dim`, so the projector is real.
+- `A2` holds at channel strength, a strength at which `S` is false (§8).
+- The Lean `Prop` and the prose "the ancillas are clean" say the same thing here, unlike Grover's `A`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

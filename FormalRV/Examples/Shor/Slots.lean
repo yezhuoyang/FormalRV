@@ -1,113 +1,38 @@
-/-
-  FormalRV.Examples.Shor.Slots — **§5 SHOR: THE SLOT LEDGER, THE POST-`W6` VACUITY AUDIT, AND THE
-  CORRECTED `R` ADJUDICATION.**
-
-  `FormalRV/QParamSpec/Shor.lean` states the eight obligations; `FormalRV/QParamSpec/FormalRV.Examples.Shor.NF4.lean` discharged
-  the eighth.  This file does the three things that were owed next and could be done without
-  touching either the frozen program layer or the `.qprog` source:
-
-  ## 1. THE SLOT LEDGER (§1) — every `shorSpec` argument, with its status as a COMPILED fact
-
-  ## 2. THE MANDATORY POST-NARROWING VACUITY AUDIT (§2)
-
-  `W6` (`Shor.lean` §3, 2026-08-16) narrowed the precondition.  `Shor.lean` §3a checked the ONE
-  thing a narrowing obviously threatens — that `W` is still inhabited.  That check is necessary and
-  **it is not sufficient**, and §2 does the rest, per obligation and by SHAPE:
-
-  * `lowers`, `loopsLive`, `S_holds`, `A_holds`, `R_depth` are ∀-over-`W` ⇒ the narrowing made them
-    EASIER.  They are not vacuous, because `shor_W_is_satisfiable`; §2 additionally shows the
-    surviving witness is a NON-degenerate Shor instance (`Order 2 4 15`, `witness_order_is_four`),
-    so `S_holds`'s inner `∀ r, Order …` is instantiable at the witness and did not become an empty
-    quantifier — which `shor_W_inhabited` alone does NOT establish.
-  * `N_moves` is ∃-over-`W` ⇒ the narrowing made it strictly HARDER.  A narrowing cannot buy it.
-  * `R_holds` does not mention `W` ⇒ UNAFFECTED (and still false, §3).
-  * `N_refuted` is ¬∃-over-`W` ⇒ EASIER, and it is the slot that was discharged.  §2.3 records
-    what that costs: `shor_NF4_refuted` is proved from `W6` and `shor_S_cskip_iff`, and NEITHER
-    mentions `FormalRV.QParamSpec.Programs.shor`.  ⇒ **the `N` column, as discharged, carries no information
-    about the program.**  That is not a defect of the discharge (`NF4`'s subject is `Com.cskip` by
-    construction), but it IS a fact about what `shorSpec`'s eighth field now guards, and a reader
-    who takes "N is closed" as "the program is non-trivial" is reading something that is not there.
-    The obligation that WOULD carry that load is `N_moves`, and it is open.
-
-  **AND THE AUDIT FOUND A VACUITY THAT PRE-DATES `W6` AND IS NOT RECORDED ANYWHERE.**
-  `shor_S_holds` and `shor_A_holds` both read *"∀ C, `shorLower dim env = some C` → …"*.  If the
-  lowering REFUSES at every `W`-admitted point, both are vacuously true.  `shor_lowers` is what
-  excludes that, and `shor_lowers` is OPEN.  ⇒ until it lands, the two central semantic obligations
-  are REFUSAL-SATISFIABLE — the `supportsOf`/`getD` class the repo already records once.
-  (That was compiled to check it, then DELETED — it is an argument about the spec's SHAPE, not a
-  fact about this program, and such scaffolding does not belong in the tree.)  §3.3's
-  `shor_modexp_cell_lowers` is the evidence that the refusal does not in fact happen.
-
-  ## 3. THE `R` ADJUDICATION IS CORRECTED (§3).  `Shor.lean` §9a's VERDICT NAMED THE WRONG SIDE.
-
-  §9a concludes *"VERDICT: PROGRAM (emittability)"*, on the ground that a controlled Toffoli is
-  *"a THREE-controlled `X`, and `Gate` is `{X, CX, CCX}` with no ancilla, so `xCtrlCost 3 = none`
-  is the cost model correctly refusing to price a gate the target set cannot emit."*
-
-  **Two compiled facts say that reasoning does not hold.**
-
-  * **(R-a) `Gate` IS NOT THE TARGET SET OF THE CANONICAL PATH.**  `Circ.toBaseCom`'s general
-    `.ctrl` arm was rewired on 2026-08-13 (`GateLangLower.lean:150`) from `Circ.toGate?` +
-    `Gate.ctrlBy` onto `Com.control?`, which controls the compiled body PER `embedU` LEAF over
-    `{R, CNOT}` — a set that IS closed under one control.  §3.3 proves it on Shor's own cell:
-    `shor_modexp_cell_lowers` — the elaborated `ctrl j (embed m (modMulMCP …))` LOWERS, at EVERY
-    `dim`.  §3.2 proves the mechanism ∀-parametrically at four abstract wires
-    (`controlled_toffoli_lowers`).  So the sentence "the target set cannot emit it" is false of the
-    path `shorSpec` is stated on.
-  * **(R-b) THE CELL IS THE FROZEN PROGRAM'S OWN.**  `shorModexp_is_the_frozen_stage` (§3.1) proves
-    by `rfl` that `shorModexpBody` is LITERALLY the modexp stage of
-    `FormalRV.Shor.Program.shorProgram` — the FROZEN spec (`ShorFull.lean:33`), the object
-    `SPECS_SHOR.md` §I specifies and that `FormalRV.QParamSpec.Programs.shor` exists to be the sibling of.
-    ⇒ "repair the program" is not a repair available to this exercise: it would indict the frozen
-    program, and a sibling that stops matching it stops being the sibling (`SPECS.md` §5's whole
-    premise, and `never-prove-a-paper-unfaithful-program` in the other direction).
-
-  ⇒ **CORRECTED VERDICT: the guilty object is `xCtrlCost`'s DOMAIN** (`GateLang.lean` §9), not
-  the program.  Shor's modexp cell was the second witness — the first on a shipped program's
-  critical path — to the coherence property `FormalRV/QParamSpec/Norm.lean` §1b.3 named:
-  `CostTotalOnLowerable` (*a term the compiler accepts must have a cost*).
-
-  ## ✅ 3-bis. **THE VERDICT WAS ACTED ON, 2026-08-20.  §3.4 IS NOW A POSITIVE THEOREM.**
-
-  The paragraph that stood here read: *"NOT REPAIRED HERE, AND THE RESIDUAL IS NOT A THREE-LINE
-  FIX.  Widening `xCtrlCost` alone is not enough: `Com.control?` compiles a `CCX` through its
-  `H`/`T`/`CNOT` decomposition, so a cost model that matched the compiler's domain also needs an
-  `H`-under-control arm and an `Rz`-under-≥2-controls arm … and a DECOMPOSITION has to be chosen
-  before any number is honest."*  **Every word of that was correct, and it is exactly what was
-  done.**  All three arms were widened, in lockstep across `Circ.costN?`, `Circ.costSymN` and
-  `Layering.opSupports`, and the decomposition chosen is the one the LOWERING already emits:
-  per-`embedU`-leaf `BaseUCom.control`, i.e. `app1 ↦ controlled_R` (4 rotations + 2 CNOTs) and
-  `app2 ↦ CCX` tree (the repo's Toffoli).  ⇒ a controlled Toffoli is 6 Toffolis + 9 controlled
-  rotations, no ancilla.
-
-  The flip list that paragraph predicted was accurate and has been worked: `three_controls_cost`,
-  `controlled_toffoli_has_a_symbolic_cost`, `embed_does_not_shield_the_control` (restated as an
-  equality of two `some`s), `shor_costSym_isSome`, `shor_every_stage_costs`,
-  `shor_R_blocker_is_closed` (here), `ShorNF4`'s two, and `IdealQFT.Cost.xCtrlCost_meas`.
-
-  **`shor_R_holds` IS STILL FALSE, FOR A NEW REASON**, and `Shor.lean` §9a records it as
-  VERDICT 3: `shor_R_count`'s `R2` (`toff ≤ m·16·bits²`) and `R3` (`rot = (m−1)(m−2)`) are closed
-  forms for the UNCONTROLLED multiplier, and the program runs it under `ctrl j` — 3675 Toffolis
-  against a bound of 432 at `m = bits = 3`, and 15554 rotations against 2.  The blocker moved from
-  the TOOL to the SPEC CLAUSES.
-
-  ALSO STILL OPEN: `GateLangLower.lean:135-148` records that the `.ctrl` arm's ADEQUACY is
-  unproved — the compiled term is not yet known to MEAN the controlled channel.  Nothing here
-  claims it does; §3 claims only that the compiler ACCEPTS, which is what the coherence property
-  is about, and the cost model prices the term the compiler emits regardless of what it means.
-
-  ## 4. WHAT IS DISCHARGED HERE (§4, §5)
-
-  * `shor_loopsLiveSource_holds` — `Shor.lean` §8's EXTRA obligation (the non-vacuous zero-trip
-    guard, on the SOURCE) was stated there and never proved.  It is proved here, ∀-parametrically.
-  * `shor_S_holds` is REDUCED to ONE named arrow, `ShorRailBridge` (§5) — the rail change
-    `Shor.lean` §4 SC-S1 declares, and nothing else.  Everything the reduction needs from `W`
-    (the relaxed bundle at `S`'s own `r`, via `order_unique`; the sizing predicate; `a·ainv ≡ 1`)
-    and the `Nat.log2`/`Nat.log 2` rewrite §4 flags are discharged here.
-  * `shor_loopsLive` (the FIELD) is reduced to the groundness of the elaborate.
--/
 import FormalRV.Examples.Shor.NF4
 import FormalRV.Shor.ProgramAdapters.VanillaRelaxed
+
+/-!
+# Shor spec slots: vacuity audit, controlled-Toffoli lowering, and the `S` reduction
+
+This module works through the obligations of the vanilla Shor record `shorSpec`. It audits the narrowed
+`shor_W` beyond inhabitation: the witness has the non-degenerate order `4` (`witness_order_is_four`,
+`order_unique`), and the discharged `N` column follows from the non-degenerate-base clause alone
+(`shor_N_refuted_from_W6_alone`). It proves that the modexp body is the frozen `shorProgram` stage
+(`shorModexp_is_the_frozen_stage`), that a Toffoli under one control lowers on the canonical path
+(`controlled_toffoli_lowers`) and so does Shor's own modexp cell (`shor_modexp_cell_lowers`), which also costs
+(`shor_modexp_cell_costs`, `shor_R_blocker_is_closed`). It discharges the source-side loop guard
+`shor_loopsLiveSource_holds`, reduces `shor_loopsLive` to groundness of the elaborate (`ShorElabIsGround`) and
+`shor_S_holds` to the single bridge `ShorRailBridge` (`shor_S_holds_of_railBridge`), and assembles
+`shorSpec_nFilled_S_via_rail`.
+
+## Controlled gates on the canonical path
+
+The `{X, CX, CCX}` `Gate` set is not the target of the canonical path: the `.ctrl` arm of
+`Circ.toBaseCom` compiles through `Com.control?`, which controls the compiled body per `embedU` leaf
+over `{R, CNOT}`, a set closed under one control. `Circ.costN?`, `Circ.costSymN` and
+`Layering.opSupports` price the same decomposition (`app1` to `controlled_R`, 4 rotations and 2 CNOTs;
+`app2` to the CCX tree), so a controlled Toffoli costs 6 Toffolis and 9 controlled rotations with no
+ancilla.
+
+## Scope
+
+The adequacy of the `.ctrl` arm is unproved (`GateLangLower.lean`): the compiled term is not known to
+mean the controlled channel. The results here claim only that the compiler accepts the cell and that
+the cost model prices the term it emits. The discharged `N` column follows from a `W` clause and
+`shor_S_cskip_iff` alone, so it carries no information about the program; `N_moves` would, and it is
+open.
+-/
+
 open FormalRV.Examples.Shor.Spec
 
 set_option autoImplicit false

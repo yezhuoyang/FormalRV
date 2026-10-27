@@ -1,67 +1,38 @@
-/-
-  FormalRV.Examples.Grover.L2 — **L2: STATE ⟶ AMPLITUDES.**  The missing middle level of
-  `grover_S`.
-
-  L1 (`GroverIterate.lean`, now UNCONDITIONAL via `GroverBandSpan.bandSpan_holds`) says one Grover
-  iterate maps `superOf S α F ↦ superOf S α' F`.  L3 (`GroverClosedForm.lean`) gives the closed
-  form of the two-real recurrence.  **L2 is the bridge, and it did not exist.**
-
-  `GroverClosedForm.lean:350` describes `L2Shim` as "a verbatim copy of
-  `L2_recurrence.lean:145-153`".  **THAT FILE DOES NOT EXIST IN THIS REPO** — checked.  So the shim
-  was the only copy and "land L2" meant PROVE it, not move it.
--/
-/-
-  FormalRV.Examples.Grover.L2 (merged section, formerly named `GroverTwoReal`)
-  — **`grover_S` LEVEL 2: STATE → AMPLITUDES.**
-  ══════════════════════════════════════════════════════════════════════════════════════════
-
-  ## WHAT WAS MISSING
-
-  `GroverClosedForm.lean` (L3) §7 says its `L2Shim` is "a verbatim copy of
-  `L2_recurrence.lean:145-153`".  **THAT FILE DOES NOT EXIST.**  So the two-real recurrence
-  `rawStep` was ASSERTED to be the Grover iterate and never certified — `L3.rawStep_apply` is a
-  `ring` restatement of `rawStep`'s own definition, as its docstring admits.
-
-  L1 (`GroverIterate.lean` + `GroverBandSpan.lean`) gives, for an ARBITRARY amplitude vector
-  `α : ℕ → ℂ`, that one iterate maps `superOf S α F ↦ superOf S α' F` with
-
-      α₁ x = if mark (maskPerm …) then -(α x) else α x
-      α' x = α₁ x − 2·(∑_{y ∈ range (2ⁿ)} α₁ y)/2ⁿ.
-
-  **THIS FILE IS THE MISSING MIDDLE LEVEL.**  It proves:
-
-  1. `l1Update_twoVal` — if `α` is constant on the marked set and constant on the unmarked set,
-     then so is `α'`.  The marked set is the SINGLETON `{s}`, so the unmarked set has `2ⁿ − 1`
-     elements and `∑ α₁ = −a + (2ⁿ − 1)·b`.  That `2ⁿ − 1` is the whole arithmetic content;
-     `sum_twoVal` proves it and `control_sum_count_is_not_two_pow` shows `2ⁿ` there is FALSE.
-  2. `l1Update_twoValR` — on real two-valued amplitudes the pair `(marked, unmarked)` evolves by
-     **exactly `L3.rawStep`**, up to a GLOBAL sign that `L1.superOf_neg` cancels.
-  3. `iterate_of_l1Step` / `from_uniform_of_l1Step` — the `k`-fold composite: after `k` iterates
-     from the uniform state the marked amplitude is `(L3.groverAmp n k).1`, by induction on `k`.
-  4. `prob_of_l1Step` — its square is the SHIPPED `FormalRV.Examples.Grover.Spec.groverProb n k`, via L3's
-     `groverProb_eq_sq_of_ne_zero`.  That is the reference value inside `groverS`.
-
-  ## WHAT IS STILL NOT DISCHARGED — READ BEFORE QUOTING
-
-  * `grover_S` is NOT proved.  `grover_S` quantifies over the PROGRAM's own lowering
-    (`FormalRV.QParamSpec.Programs.grover` → `toBaseCom`) and reads a Born probability off `c_eval`; this file
-    stops at `superOf`.  The circuit→state arrow is L1's, and L1's third residual — "nothing says
-    the program's lowering IS these matrices" (`GroverIterate.lean:46`) — is untouched here.
-  * The interface consumed is `L1Step` (§4), one matrix `G` whose conjugation is L1's update.
-    It is inhabited TWICE and both inhabitants are real:
-      - `l1Step_groverG` — from L1's abstract `hD`/`hDmid`.  `hDmid` is the FULL `MidSpec`, which
-        `GroverDiffusion.mcz_masked_body_is_not_a_MidSpec` proves NO ancilla gadget can meet, so
-        this one is inhabited by language gates only at band width ≤ 2 (`nonvacuous_at_n2`).
-      - `mcz_l1Step` — ∀ `n ≥ 2`, from the `mcz` GADGET's own lowering, via
-        `GroverBandSpan.grover_iterate_mcz_forall_n_unconditional`.  This is the one that
-        matters; it needed the `M`/`U` uniqueness argument (`Option.some.inj`) to lift the `∃`
-        outside the `∀ α` so that `k` iterates use the SAME unitary.
-  * No `sorry`, no `decide`, no `native_decide`.  Every control is a theorem.  Compiled with a
-    deliberately failing `SENTINEL` in the same compilation unit; the sentinel errored.
--/
 import FormalRV.Examples.Grover.BandSpan
 import FormalRV.Verifier.ProofGate
 import FormalRV.Examples.Grover.ClosedForm
+
+/-!
+# Grover level 2: from `superOf` states to the two-real amplitude recurrence
+
+This module bridges L1 (one iterate maps `superOf S α F` to `superOf S α' F`) and the closed form of L3. On
+two-valued amplitude vectors `twoVal s a b` (`a` at the single marked label `s`, `b` elsewhere),
+`l1Update_twoVal` shows that L1's update `l1Update` preserves the shape, using `sum_twoVal` for the
+`2^n - 1` unmarked labels, and `l1Update_twoValR` shows that the real pair evolves by exactly `L3.rawStep` up
+to a global sign. For any matrix `G` meeting the interface `L1Step`, `iterate_of_l1Step` and
+`from_uniform_of_l1Step` give the state after `k` conjugations from the uniform amplitude `uniformAmp`, with
+marked amplitude `(L3.groverAmp n k).1`, and `prob_of_l1Step` relates its square to `groverProb n k`.
+`L1Step` is inhabited by L1's abstract oracle and diffusion pair (`l1Step_groverG`, at band width 2 via
+`nonvacuous_at_n2`) and, at every `n ≥ 2`, by the `mcz` gadget's own lowering (`mcz_l1Step`).
+
+## Notation and arithmetic
+
+`l1Update n s α` is L1's update verbatim: `α₁ x = if x = s then -(α x) else α x` (the oracle) and then
+`α' x = α₁ x - 2·(∑ y < 2^n, α₁ y)/2^n` (the diffusion). The marked set is the singleton `{s}`, so the
+unmarked set has `2^n - 1` elements and `∑ α₁ = -a + (2^n - 1)·b`; that count is the whole arithmetic content,
+and `control_sum_count_is_not_two_pow` shows that `2^n` in its place is false. The global sign left by
+`l1Update_twoValR` is cancelled by `superOf_neg`.
+
+## Scope
+
+This module stops at `superOf`; the arrow from the program's own lowering to the state, and the Born
+read-off that `grover_S` takes from `c_eval`, are elsewhere (`SClose.lean`). `l1Step_groverG` assumes L1's
+full `MidSpec`, which no ancilla-using gadget meets (`mcz_masked_body_is_not_a_MidSpec`), so it is inhabited
+by language gates only at band width 2. `mcz_l1Step` is the inhabitant that matters: the `∃ M U` of
+`grover_iterate_mcz_forall_n_unconditional` sits outside the amplitude vector, and `Option.some.inj` shows
+`M` and `U` are unique, so `k` iterates use the same unitary.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisTransport
 

@@ -1,32 +1,19 @@
-/-
-  **GAP 2 — THE THREE `Lookup.prog` ROWS AT AN ARBITRARY `c : Ctx`.**
-
-  Every row in `SegCohStride` is stated at the CONSTRUCTED context
-  `segCtxGen d W addrB ancB posB posS sl ss ct base tOff cb dim tf`.  This file moves them to an
-  ARBITRARY `c : Ctx`, constrained only by NAMED `lookupVar` equations — the shape every shipped
-  `<block>_correct` in this corpus has.
-
-  **THE FIRST CONGRUENCE HAD THE WRONG POLARITY, AND THAT WAS THE WHOLE OF THE WORK.**
-  `CtxCongr.specTriple_congr` transports the obligation across `CtxAgreeOff S c1 c2` — agreement
-  on every name OUTSIDE a finite list `S`.  An ARBITRARY `c` agrees with `segCtxGen` outside NO
-  finite list, so `specTriple_congr` alone cannot reach one; and `evalF_ctx_congr` (`S = []`) is
-  worse still, it demands `c.lookupVar = (segCtxGen …).lookupVar` as FUNCTIONS.  The missing
-  direction — agreement ON a finite COVERING list — picks `S := (keys c1 ++ keys c2).filter (· ∉ V)`
-  and uses the fact that a name that is a key of NEITHER context reads as `0` in both.
-
-  That direction is BLOCK-INDEPENDENT and was promoted out of this file: it is
-  `QParamCtxCongr` §5 (`lookupVar_off_keys`, `CoversOn`, `specTriple_of_agreeOn`).  **This file is
-  the Lookup lane's USE of it** — §1 is now just the pointer.
-
-  §2 computes the covering list.  §3 is the transport.  §4/§5 are the rows.  §6 is the control
-  battery: the new form SUBSUMES `SegCohStride`'s (instantiate at `segCtxGen`), it FIRES at a
-  context built a different way (13 bindings REVERSED), and it FIRES at a context that binds
-  `segLen`, `segStride`, `cb` and `dim` to values UNRELATED to the row's parameters — which the
-  old statement could not even express.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Lookup.SegCohStride
+
+/-!
+# The three `Lookup.prog` rows at an arbitrary context
+
+This module moves the rows of `SegCohStride`, stated at the constructed context `segCtxGen`, to an arbitrary `c
+: Ctx` constrained only by named `lookupVar` equations, using the covering-list congruence of `QParamCtxCongr`
+(`specTriple_of_agreeOn`). It computes the covering list for the three blocks (`lkNames`, `lkSeg_covered`, ...),
+transports from nine named equations to agreement with `segCtxGen` (`agreeOn_segCtxGen`, `transport_to_c`) under
+`LkCtxAt` and `FieldsPinned`, and states the rows (`lkSeg_row_at_an_arbitrary_ctx`, ...). Its controls show that
+the new form subsumes the old, fires at a context with reversed bindings and at one binding `segLen`,
+`segStride`, `cb` and `dim` to unrelated values, has an unconditional model
+(`all_three_rows_at_a_junk_context_unconditional`), and that its side conditions are refutable
+(`the_shadow_condition_is_refutable`, `the_named_equations_are_load_bearing`, `CoversOn_is_refutable`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

@@ -1,25 +1,3 @@
-/-
-  FormalRV.QParamSpec.CorpusPrimer — **THE DESIGN CORPUS, BOUND TO LEAN.**
-
-  **NOTHING HAD EVER READ `FormalRV/QParamSpec/QParam/*.prog`.**  Measured 2026-08-22:
-  `grep qparmspec_def … QParam/` returned one docstring and no call site.  The corpus was 8 files,
-  110 spec blocks and 141 gadget headers that no proof and no `#guard` had ever opened — the
-  `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape, at corpus scale.
-
-  It could not be read, either: the PROGRAM half was refused by `Parser.lean` in all six exercise
-  files, because that reader implemented a dialect older than `GRAMMAR.md`.  Fourteen fixes on
-  2026-08-22 closed the gap — `≤`/`≥` (`:540`), named `program <name>[…]` (`:518`), a bare call as
-  the identity placement (`:623-625`), `↦` (`:540`), `≠` (`:540`), wrapped `requires` continuations,
-  paren-aware comma splitting, `//` floor division (§1), `use` header merging, accumulating
-  `params`, and library files with no `program` section.
-
-  THIS FILE IS THE CONSUMER.  Each binding below is a constant DEFINED BY PARSING the corpus, so
-  a theorem about it is a theorem about what the file says.  `primer.prog` is the shared-cell
-  library `GRAMMAR.md` names — `DJ` `use`s it, and `MAJ`/`qubitSwap`/`nparH` recur verbatim in
-  `Shor` — so it is where binding starts.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
@@ -36,6 +14,21 @@ import FormalRV.Examples.MeasAdder.Ancilla
 -- for `controlled_Rz_acts_on_basis_correct` — `rungCell` (§14) is a CONTROLLED phase, and the
 -- lowering emits `BaseUCom.controlled_Rz` definitionally (`GateLangLower.lean:133`).
 import FormalRV.QPE.ControlledGates
+
+/-!
+# The `primer.prog` shared-cell library bound to Lean
+
+This module parses the `primer.prog` library into the gadget environment `primerGadgets`, its spec blocks
+(such as `probeReq`) and its `define` table `primerDefs`, pins the parsed bodies and the `binders`, `assumes`
+and `ensures` shapes by `rfl`, and proves a `specTriple` row for each gadget it covers. The rows are `probe`
+(`probe_meets_its_spec`), the basis rows `deferMz_correct`, `qubitSwap_correct` and `maj_correct`, the phase
+rows `kickbackCX_correct` and `djOracle_correct` (with the parsed `djF` equal to `maskParity`, given enough
+fuel), the sum and relative-phase rows `nparH_correct`, `hLayer_correct`, `rzLadder_correct` and
+`rungCell_correct`, and the measuring release row `mz_correct`, which uses the release calculus of
+`MeasAdder.Ancilla`. The block `gadgetPaper` is bound and pinned but not proved: its superposition `ensures`
+has no writer form, so `specTriple` falls on the full-density arm (`gadgetPaper_is_on_the_none_arm`).
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.QParamSpec.CorpusPrimer

@@ -1,22 +1,22 @@
-/-
-  FormalRV.Examples.Lookup.Proof — **THE `Lookup.prog` LANE BINDER.**
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
-  dependency.  After editing `Lookup.prog`, change THIS file (not just `touch` it: lake hashes
-  content) or the constants below silently keep the OLD parse.
-
-  WHAT THIS FILE IS FOR.  Until it existed the three blocks of `Lookup.prog` — `lookup`,
-  `unaryQROMCoh`, `unaryQROMSegCoh` — could not even be STATED: `specTriple <Req> …` needs a `Req`
-  and no `qparmspec_def` named one.  §1 binds all three.  §3–§5 then MEASURE what stands between
-  the parse and a proof, because it is not effort.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
+
+/-!
+# The `Lookup.prog` lane binder
+
+This module binds the three blocks of `FormalRV/Examples/Lookup/Lookup.prog`, the program `lookup` and the
+gadgets `unaryQROMCoh` and `unaryQROMSegCoh`, as parsed program and spec halves, so that their `specTriple` rows
+can be stated. It pins the parse (`lkGadgets_names`, `lkDefs_names`, `lkProgC_pin`), the record slots each block
+measures into (`lkSeg_recSlots`, `lkCoh_recSlots`) and the spec halves, and measures what stands between the
+parse and a proof: a record wire that collides with the address band (`lkSeg_record_wire_collides_with_addr`), a
+caller `requires` weaker than the callee's (`lkLookup_last_requires`, `lkCoh_last_requires`), a separated point
+that satisfies both (`lkCoh_requires_holds_at_the_separated_point`), and the lower bounds on `d`. Lake does not
+track `Lookup.prog`, so after editing it this file must change for the constants to be re-parsed.
+-/
+
 open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.Lookup

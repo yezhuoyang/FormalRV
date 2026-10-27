@@ -1,20 +1,19 @@
-/-
-  **TARGET B — RESIDUAL 1: `segChan_is_the_lowering` AT A SYMBOLIC `d`.**
-
-  `SegCohGeneric.segChan_is_the_lowering` was proved only at `d = 2` (`…_at_d2`, against the real
-  `lkSegC`).  This file proves it at a SYMBOLIC `d`, by induction on `d`, against the REAL
-  elaborator and the REAL `Circ.toBaseCom`.
-
-  §1  `segB` — the gadget body with its twelve parameters substituted by literals, i.e. exactly
-      the term `Elab.elab_call_idM` hands back at a call to `unaryQROMSegCoh`.  Pinned to the
-      parse by `segB_unfold` (`rfl`).
-  §2  the LEAF (`d = 0`): the `for`-loop is `2^0 - 1 = 0` records and ONE `CX`, and the `cskip`s
-      the loop leaves are why the statement is a CHANNEL equality.
-  §3  the STEP: one syntactic unfolding of the body at fuel `6*(d+1)+7`, giving the two recursive
-      calls at fuels `6d+9` and `6d+7`.
-  §4  the induction, and the fuel formula `6*d + 7` checked against `lkSeg_ground_fuel`.
--/
 import FormalRV.Examples.Lookup.SegCohGeneric
+
+/-!
+# The lowering of `unaryQROMSegCoh` at a symbolic depth
+
+This module proves `SegCohGeneric.segChan_is_the_lowering` at a symbolic depth `d`, by induction on `d`,
+against the real elaborator and `Circ.toBaseCom`. It reads the gadget off the parse (`lkSegDef`), defines
+the substituted body `segB` the elaborator recurses on (pinned by `segB_unfold`), elaborates and lowers the
+`d = 0` table-loop leaf (`segLeaf_elab`, `segLeaf_lowering`) and one step of the body at fuel `6*(d+1)+7`
+(`segB_succ_elab`, `segElabStep_toBaseCom`), and combines them in `segB_lowering`. The main results,
+`segChan_is_the_lowering_at_generic` and `segChan_is_the_lowering_generic`, hold for every wire
+parameter and `dim` with `1 ≤ W`, under the table window `T[tOff+base+k] = 1` for `k < 2^d` and a `VarEnv`
+of the shape `segEnv`; the controls recover `SegCohD2.lkSegC` at `d = 2` (`generic_C_at_d2_is_lkSegC`)
+and check the fuel formula (`fuel_formula_is_the_floor`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

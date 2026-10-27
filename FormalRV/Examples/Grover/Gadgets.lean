@@ -1,51 +1,28 @@
-/-
-  FormalRV.Examples.Grover.Gadgets — **THE GADGETS' OWN SPECS, AS PARSES — AND THE PROGRAM'S SPEC
-  PROVED *FROM* THEM.**
-
-  ## THE GAP THIS CLOSES
-
-  Owner, 2026-08-21: *"you need to prove the specs of all gadgets, not just the spec for program.
-  And using the specs proved for all gadgets to prove the final specs for the program."*
-
-  **AND UNTIL THIS FILE, `FormalRV/Examples/Grover/GroverLegacy.prog` CARRIED EXACTLY ONE SPEC BLOCK.**  The
-  file DEFINES three gadgets — `groverOracle`, `mcz`, `andChain` — and none of them had an
-  obligation of any kind.  `qparmspec_def NAME from "…" for "<unit>"` could always select a gadget
-  block; there was simply nothing to select.  So the program's `resource` line was an unexplained
-  closed form: `2*n + k*(4*n + 2*zeroBits(n,s) + 6)` with no account of WHERE the terms came from.
-
-  ## WHAT "PROVED FROM THE GADGETS" MEANS HERE, PRECISELY
-
-  A gadget's parsed `resource` block writes all five `Cost` keys, so `specCostOK` on it
-  **determines that gadget's `Cost`** — there is nothing left free.  `grover_resource_composes`
-  (§4) therefore takes the gadgets' obligations as HYPOTHESES and derives the program's, with the
-  program's own structure supplying only the glue:
-
-      program  =  2n·clifford  +  k · (oracle + diffusion)  +  n·meas
-      diffusion =  4n·clifford  +  mcz
-
-  Eliminating `diffusion` (it is inlined in the shipped program, and `Programs.groverDiffusion` is
-  a `rfl`-pinned sub-term, not a second source) leaves the program's cost a function of `oracle`
-  and `mcz` alone.  Change a gadget's number and the PROGRAM's column goes red.
-
-  ## AND THE COMPOSITION EXPLAINS THE CORPUS'S ERROR RATHER THAN JUST RECORDING IT
-
-  `FormalRV/QParamSpec/QParam/Grover.prog` prices a `CZ` at ONE Clifford where `crzCost` prices it at THREE.  Under
-  composition that single wrong price predicts every observed gap exactly:
-
-  | unit | corpus `clifford` | Lean | gap | CZs |
-  |---|---|---|---|---|
-  | `andChain` | `0` | `0` | **0** | 0 |
-  | `mcz` | `1` | `3` | 2 | 1 |
-  | `groverOracle` | `2*zeroBits + 1` | `2*zeroBits + 3` | 2 | 1 (its `mcz`) |
-  | `program` | `… + 2` | `… + 6` | `4*k` | 2 per iteration |
-
-  `andChain` agreeing EXACTLY is the control: the corpus is not randomly wrong, it has one wrong
-  price, and the gadget hierarchy propagates it.
--/
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.Examples.Grover.Parsed
+
+/-!
+# Grover gadget resource specs and the program's resource line composed from them
+
+This module reads the `resource` blocks of the three Grover gadgets `groverOracle`, `mcz` and `andChain` from
+`FormalRV/Examples/Grover/GroverLegacy.spec` with `qparmspec_def` (`oracleReq`, `mczReq`, `andChainReq`) and
+proves each gadget's cost column against the parse (`oracle_R_count_parsed`, `mcz_R_count_parsed`,
+`andChain_R_count_parsed`), with the `*_holds` forms tying that cost to the gadget's own elaboration. The main
+theorem `grover_resource_composes` takes the oracle and `mcz` obligations as hypotheses and derives the
+program's `specCostOK` from the program structure `2n · clifford + k · (oracle + diffusion) + n · meas`, where
+the inlined diffusion is `4n · clifford + mcz`; `grover_composed_cost_is_groverCost` instantiates it at the
+proved gadget costs. Only the `resource` column is composed: the gadgets' `assumes`/`ensures` lines and the
+Toffoli depth are not.
+
+Each gadget's parsed `resource` block writes all five `Cost` keys, so `specCostOK` on it determines that
+gadget's `Cost`: the program's cost is then a function of the oracle and `mcz` costs alone, and changing a
+gadget's number breaks the program's column. The diffusion is inlined in the shipped program;
+`Programs.groverDiffusion` is a Lean term pinned to that sub-term by `grover_contains_the_diffusion`, not a
+second source.
+-/
+
 open FormalRV.QParamSpec
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

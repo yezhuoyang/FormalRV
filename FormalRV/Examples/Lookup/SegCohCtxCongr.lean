@@ -1,29 +1,19 @@
-/-
-  FormalRV.Examples.Lookup.SegCohCtxCongr —
-  **`unaryQROMCoh` ⟵ `unaryQROMSegCoh`, GENERICALLY — AND THE `lookup` ROW WITH IT.**
-
-  ## WHAT THIS FILE IS
-
-  `unaryQROMSegCoh` opens `∀ y < 2^W . ∀ u < 2 . ∀α .` and `unaryQROMCoh` opens `∀ y < 2^W . ∀α .`,
-  so `underBinders` hands the two bodies contexts differing by EXACTLY one `Ctx.withVar "u"`
-  (`LookupGeneric.segCtx_is_cohCtx_withVar`, by `rfl`).  Carrying the obligation across that one
-  difference is what `QParamCtxCongr` does; **this file is the Lookup lane's USE of it.**
-
-  The congruence family itself (§0–§4f as originally written here) was promoted to
-  `FormalRV/QParamSpec/QParamCtxCongr.lean` — it mentions no corpus block and belongs beside
-  `QParamMeaning.lean`.  Nothing below fixes `d`, `W`, `dim`, the layout, the table, the `DefEnv`
-  or the fuel.
-
-  `lkDefs_u_fresh` discharges the `DefEnv` side condition on `Lookup.prog`'s own seven
-  `define`s, so `lkCoh_row_at_d2_via_generic : specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC`
-  carries NO hypothesis.  `generic_subsumes_CohD2` then inhabits `CohD2`'s own type, twice
-  discharged — the control that this really does replace the point lemma.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.Examples.Lookup.LookupGeneric
 import FormalRV.Examples.Lookup.SegCohD2Run
+
+/-!
+# `unaryQROMCoh` and `lookup` rows from the `unaryQROMSegCoh` row
+
+This module carries the `unaryQROMSegCoh` row of `Lookup.prog` to the `unaryQROMCoh` and `lookup` rows,
+generically in `d`, `W`, `dim`, the layout, the table, the `DefEnv` and the fuel. The two blocks' binder
+prefixes differ by one `∀ u < 2`, so their bodies see contexts that differ by one `Ctx.withVar "u"`, and the
+congruence of `QParamCtxCongr` carries the obligation across: `lkCoh_row_of_lkSeg_row_generic` and
+`lookup_row_of_lkSeg_row_generic`. `lkDefs_u_fresh` discharges the `DefEnv` freshness condition on
+`Lookup.prog`'s own `define`s, so `lkCoh_row_at_d2_via_generic` holds with no hypothesis, and
+`generic_subsumes_CohD2` inhabits the type of the `d = 2` point lemma `CohD2.lkCoh_row_at_d2_of_lkSeg_row`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

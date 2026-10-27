@@ -1,231 +1,3 @@
-/-
-  FormalRV.Examples.Lookup.Spec — **`SPECS.md` §4 (WINDOWED TABLE LOOKUP / QROM) AS A LEAN OBJECT.**
-
-  The prose spec cannot be discharged by a proof.  This file turns each of its five lines into a
-  FIELD VALUE of `FormalRV.QParamSpec.GadgetSpec` (`FormalRV/QParamSpec/Norm.lean:119`), so that a missing line
-  is a TYPE ERROR and the circuit is carried, not cited.
-
-  ## WHAT IS STATED HERE, AND WHAT IS NOT
-
-  Statements only.  Nothing about the program is proved: every obligation is a `Prop`-valued `def`
-  named per `SPEC_NORM.md` §7 (`lookup_W` / `lookup_S` / `lookup_A` / `lookup_R_count` /
-  `lookup_R_depth` / `lookup_N`), and `lookupSpec` (§9) is the ASSEMBLER — it takes those as
-  hypotheses and returns the `GadgetSpec`.  Compiling it with no `sorry` is exactly the check that
-  the statements below have the record's field shapes: a missing, mistyped or mis-quantified line
-  would be a type error there.  **THAT CHECK HAS NOW RUN, 2026-08-15: `lake build Exercise` is
-  EXIT=0 and this file contributes 41 `#verify_clean` ACCEPTs (19 when that note was written;
-  the count is re-measured, not carried forward).**  The previous note here said the
-  opposite — that an in-flight change to `Circ.call`'s arity had `CostSym`, `Lang/Elab`, `Layering`
-  and `GateLangLower` red, that `lake build FormalRV.Examples.Lookup.Spec` exited `1` without reaching this
-  file, and that every "compiled" / "`#verify_clean`" / "`#guard`" claim below should be read as a
-  claim about the last green build.  That lane has landed; the claims below are about today's tree.
-  §11 item 4 is closed.
-
-  What IS proved here is small and deliberate: the compiled controls of §8, which keep the resource
-  closed form, the fuel choice, the three truncation traps and the two degeneracies honest.
-
-  ## THE HEADLINE, AND IT CHANGED ON 2026-08-16 — THE **PROGRAM** WAS WRONG, AND IT IS FIXED
-
-  `SPECS.md` §4's `S` is the COHERENT load: `|k⟩|y⟩ ↦ |k⟩|y ⊕ T[k]⟩` for every address
-  SIMULTANEOUSLY, *"linearity is the content, since a classical loader satisfies the per-`k`
-  statement"*.  That line is stated below, in full strength, as `lookupS` (§4).  **It has never been
-  weakened, and it is not weakened now.**
-
-  **THIS SECTION USED TO READ "THE HEADLINE, AND IT IS BAD NEWS — `S` IS FALSE FOR THIS
-  PROGRAM".**  That was true of the program that shipped until 2026-08-16, and §10a-bis still proves
-  it, in full, about that program under its own name (`lookupProgOLD`).  What changed is the
-  program, not the claim.
-
-  ### THE ADJUDICATION: SPEC OR PROGRAM?
-
-  The owner's rule is that a spec FALSE OF A CORRECT PROGRAM is a wrong spec, and a spec
-  TRUE-OF-THE-PAPER but false of a DEFECTIVE program means the program is wrong.  This is the
-  second case, on three independent grounds:
-
-  1. **A QROM read is COHERENT by definition.**  Unary iteration (Babbush et al.; GE2021 §"lookups")
-     exists to load a table into a register whose ADDRESS IS IN SUPERPOSITION; every call site in
-     `Gidney2025Paper.lean` and `GE2021Paper.lean` feeds it a superposed address.  A per-address
-     spec would be satisfied by a loader that measured the address first — the exact behaviour the
-     construction is designed to avoid.  `lookup_S_classical` (§4) is that weaker reading, kept
-     unproved and unused so the substitution cannot be made silently.
-  2. **The Z-basis release is NOT PAPER-FAITHFUL either.**  The AND-uncompute GE2021 cites is
-     Gidney 2018 (arXiv:1709.06648), whose release is an **X-basis** measurement plus a
-     classically-controlled `CZ`.  `Circ.mz` is a computational-basis measure-and-reset, which is a
-     different gadget, not a different rendering of the same one.  So the old program was not "a
-     faithful program failing an over-strong spec"; it was UNFAITHFUL.
-  3. **The repo had already adjudicated the same defect class the same way.**  `measAdder`'s release
-     was corrected from `Circ.mz` to `measANDNRelease` on 2026-08-14 with owner authorisation, and
-     the superseded form survives only as `zBasisReleaseOLD`.  Lookup was the uncorrected instance.
-
-  ### THE REPAIR, AND WHAT IT COST
-
-  `Exercise/programs/Lookup.qprog` — the SOURCE of `FormalRV.QParamSpec.Programs.lookup` — now calls
-  `unaryQROMCoh` / `unaryQROMSegCoh` instead of `unaryQROM` / `unaryQROMSeg`.  **NO FROZEN FILE
-  WAS EDITED.**  Both corrected gadgets already existed in `FormalRV/Shor/Program/GidneyPrograms.lean`
-  (shipped 2026-07-30 for exactly this repair), so the change is the gadget name in the `.qprog`
-  source plus the two surface ports that mirror it (`FormalRV/QParamSpec/Core/Programs3.lean`,
-  `FormalRV/QParamSpec/Core/WireCensus.lean`).  `FormalRV/QParamSpec/ProgramsQ.lean`'s library gate checks the file's
-  gadget blocks against the frozen library, so the two cannot drift.
-
-  **AND IT WAS NOT FREE — TWO LINES MOVED, exactly as §11 item 1 predicted for the first and did
-  not predict for the second.**
-  * `cliff`: the release goes from `measure ; cif (X)` (`1` Clifford) to
-    `H ; measure ; cif (H ; CX ; H ; X)` (`5` Clifford), so the per-node tally rises `3 → 7` and
-    `lookupCost.cliff` is now `7(2^d − 1) + 1 + Σ popcount`.  `t`, `toff`, `meas`, `rot`,
-    `toffoliDepth` and `maxLayerWidth ≤ 1` are ALL unchanged — MEASURED at §10b's points, not
-    assumed.
-  * `lookupFuel`: `6d + 7 → 6d + 10`.  The longer release body pushes the `isGround` threshold out;
-    §10b pins the new measured minima (`6, 16, 22, 28` at `d = 0,1,2,3`) from both sides.  The old
-    docstring's claim that `6d + 7` is `isGround` would have become FALSE and is corrected rather
-    than deleted.
-
-  ### WHAT IS NOW PROVED, AND WHAT IS NOT
-
-  **2026-08-20 — THE `S` FIELD WAS A REFUTED CLAUSE AND IS NOW A CORRECT, OPEN ONE.
-  READ THIS BEFORE THE REST OF THE SECTION.**  `LookupObligations.S_holds`, `lookupSpec.S`,
-  `lookup_S`, `LookupStructure.lookupA_pointwise`, `lookup_A_holds_of_S`,
-  `lookupSpec_fourSlotsFilled` and `LookupResource.lookupSpec_fiveSlotsFilled` all named `lookupS`,
-  which `lookupS_holds_is_refuted_at_demoTbl` PROVES uninhabited at `(1, demoTbl)` — so every
-  consequence they carried, including the discharge of `GadgetSpec.A_holds`, was VACUOUS.  All
-  seven now name `lookupS_recorded` (§4-bis).  `lookupS` survives ONLY as §4's refuted historical
-  statement, with its four refutations.  Nothing was proved by this change and nothing was
-  weakened by it: the data content of the two readings is identical and the new one is UNPROVED at
-  every point.  It is not vacuous either — `lookupS_recorded_fails_at_the_old_lowering` (§10a-bis)
-  refutes it of the superseded Z-basis release at `d = 1`, an index `lookupW_is_inhabited` admits
-  and `lookupW_at_d_zero_is_empty` distinguishes from the `d = 0` degeneracy.
-
-  **THIS PARAGRAPH SAID `lookup_S_holds_at_demo : lookupS 1 demoTbl 4 demoEnv demoCom` WAS
-  PROVED, AND ON 2026-08-18 THAT BECAME FALSE.**  It is corrected here, not deleted.
-  `Circ.toBaseCom` now HONOURS `Circ.measure`'s record index (it used to pattern-match it away), and
-  `Circ` keeps record slots and qubit wires in ONE index space.  Two consequences, both fatal to the
-  old claim and neither a proof-engineering accident:
-
-  1. The X-basis release leaves its outcome ON A WIRE, so the channel output is a rank-TWO cq state
-     while `lookupS` demands a rank-ONE density.  The bridge the proof used,
-     `GE2021UnlookupMeasuredRelease.andRelease_c_equiv_measANDUncompute`, was DELETED UPSTREAM FOR
-     CAUSE.  `lookupS_recorded` (§4-bis) is the record-sliced reading a recording release can meet.
-  2. At the demo layout the record base `cb = 0` ALIASED the address band, so the release recorded
-     into and then measured the ADDRESS wire.
-
-  **AND REASON 2 IS FIXED, 2026-08-19 — REASON 1 IS NOT, AND THAT IS THE WHOLE POINT.**
-  The record base is no longer a free parameter pinned to `0`: a program's slot `c[j]` IS record
-  wire `qubits + j`, so `FormalRV/Examples/Lookup/LookupLegacy.prog` passes its own declared qubit width
-  `ctrl + 1` and `lookupEnv` lost its `("cb", 0)` binding.  MEASURED: the record band is
-  `[ctrl+1, ctrl+2^d)`, disjoint from every qubit band; `LookupW.hdim` was STRENGTHENED to
-  `ctrl + 2^d ≤ dim` to keep it inside the register, and `cleanInput` gained a clause putting it in
-  `|0⟩`.  Consequences, each compiled:
-  * `demoRelease_records_into_a_private_slot` REPLACES `demoRelease_records_into_the_address_band`,
-    which is refuted; `LookupW_constrains_the_record_band` REPLACES
-    `LookupW_says_nothing_about_the_record_band`, whose three conjuncts are all now false.
-  * `LookupStructure.demoRelease_cleans_the_ancilla` REPLACES
-    `demoRelease_leaves_the_ancilla_dirty` — the correction now fires on the right branch.
-  * **AND A PROVED RESULT WAS LOST, NOT UPGRADED**: `LookupStructure.lookup_A_fails_at_demo` is
-    WITHDRAWN.  `A` at the demo point is now OPEN, where it was REFUTED.
-  * `lookupS_holds_is_refuted_at_demoTbl` SURVIVES, re-proved from reason 1 alone
-    (`lookupS_fails_at_the_shipped_lowering`) instead of from the aliasing — a strictly better
-    reason, because moving wires cannot close it.
-
-  ⇒ `demoChannel_is_the_coherent_load`, `lookup_S_holds_at_demo` and
-  `the_release_is_exactly_what_S_separates` remain WITHDRAWN at §10a-ter-bis, which states each of
-  them in full.  `lookup_S_stands_open` is what the file claims now.
-
-  **STILL PROVED, AND UNCHANGED:** the refutation of the SUPERSEDED program (§10a-bis) — one spec,
-  one configuration, and a Z-basis release that collapses the address.  (Its width index moved
-  `4 → 5` with `hdim`; the CIRCUIT is byte-identical, because `cb` is dead in `unaryQROM`.)
-
-  **NOT PROVED:** `lookup_S d tbl` in full (∀ `dim`, ∀ layout, ∀ `W`, ∀ `d`), and therefore
-  `LookupObligations` is still NOT inhabited.  The obstruction is structural and is residual (a):
-  `Circ.instantiate` cannot unroll `unaryQROMSegCoh` at symbolic `d`, and unrolls the leaf
-  `forRange "j" 0 W` only at concrete `W`, so `lookupElab` is not a term a ∀-`d`/∀-`W` induction can
-  see.  The shipped route for that is
-  `GE2021/QROM/CoherentReader.qromXCoh_channel_parametric` — a ∀-depth, ∀-layout, ∀-superposition
-  channel theorem for this very gadget — and connecting it to `elabAt` is the open work.  §11 item 1.
-
-  Everything about `d ≥ 2`, about other layouts and about other `dim` is therefore UNPROVED on
-  both sides: §10a-bis's refutation is also only at `d = 1` (its own "WHAT IS NOT PROVED" is
-  unchanged).
-
-  ## NINE SHARPENINGS OF THE PROSE — every one of them visible, three of them WEAKENINGS
-
-  `SPECS.md` §4 is the STARTING POINT.
-
-  1. **`W`: "table of length EXACTLY `2^w`" is kept, and it is the load-bearing clause.**  The
-     language's table is an `ArrEnv` = `List (String × (Nat → Nat))` (`GateLang.lean:34`) — a TOTAL
-     function, so it has no intrinsic length and `GExpr.idx` on a missing name returns `0`
-     (`:65-68`).  A `List Nat` supplied through `List.getD` is therefore SILENTLY ZERO-PADDED,
-     exactly the truncation shape the prose warns about.  `lookupAenv` is written as that padding
-     function ON PURPOSE and `LookupW.hlen : tbl.length = 2 ^ d` is what refuses it.
-     COMPILED: `short_table_is_indistinguishable` — `[1,2,3]` and `[1,2,3,0]` elaborate to the
-     SAME TERM at `d = 2`.  So this is a refusal of something the language really cannot see.
-  2. **`W`: a SECOND truncation trap the prose does not mention — the WORD width.**  The leaf emits
-     one `CX` per set bit `i < W` of `T[k]`, so bits at or above `W` are DROPPED.  Without
-     `LookupW.hword : ∀ k < 2^d, T[k] < 2^W` the `S` line would have to read `y ⊕ (T[k] mod 2^W)`.
-     COMPILED: `overwide_word_is_indistinguishable` — `[5,2,3,0]` and `[1,2,3,0]` elaborate to the
-     SAME TERM at `W = 2`.  Adding the clause STRENGTHENS `S`.
-  3. **`W`: `1 ≤ posStride`.**  The word-bit map is `i ↦ posBase + posStride·i`; at `posStride = 0`
-     every word bit XORs onto ONE wire and the load is not a load.  COMPILED:
-     `stride_zero_collides` — at `posStride = 0` the wire `posBase + 1` is never touched.
-  4. **`W`: `1 ≤ d` and `1 ≤ W`, and BOTH degeneracies are demonstrated, not assumed.**  At `d = 0`
-     the elaborate has ZERO Toffoli and ZERO measurement (`d_zero_is_a_real_degeneracy`) — there is
-     one address, so "for every address simultaneously" is a claim about a single branch and the
-     coherence content is empty.  At `W = 0` the elaborate does not depend on the table at all
-     (`W_zero_is_table_blind`).  The repo has four loops that "succeed" vacuously at length 0; these
-     two are shown to be real.
-  5. **`W`: general disjointness ⇒ an ORDERED LAYOUT.**  **WEAKENING.**
-     `addrBase + d ≤ ancBase ≤ posBase`, `posBase + posStride·W ≤ ctrl < dim`.  General
-     disjointness admits layouts this refuses (interleaved bands; a strided target whose gaps hold
-     other data — which is precisely what `unaryQROMSeg`'s SEGMENTED layout exists for).  Taken
-     because it is the repo's convention for a band hypothesis (`ExI_Adder`'s
-     `hfit : q + (2*n+1) ≤ dim`, `Grover`'s sharpening 1), and because `SPECS.md` §4 omits the `dim`
-     bound entirely — without it `S`'s projectors are about wires that do not exist.
-  6. **`W`: the INPUT-STATE precondition is stated inside `S`/`A`, not in the `W` field.**
-     Visible placement change, not a weakening.  The `d` ancillas and the held control wire must
-     ARRIVE in `|0⟩` (`cleanInput`); `GadgetSpec.W : Nat → VarEnv → Prop` has no state argument, so
-     the clause cannot live there.  It is a hypothesis of every claim it is a precondition of.
-  7. **`A`: the prose is INCOMPLETE and its completion is a NON-claim.**  §4 says only *"unary
-     iteration ancillas returned to `|0⟩`"*.  The program also borrows the held control wire — and
-     `X(ctrl)` is NEVER undone, so `ctrl` ends in `|1⟩`.  `lookupA` states the ancilla clause, the
-     `ctrl = |1⟩` clause, AND that `ctrl` is NOT `|0⟩` (the DJ `A3` pattern: a later hand that
-     "tidies" `A` into a cleanliness claim must DELETE a field to do it).
-  8. **`R` count: THE PROSE NUMBER IS WRONG FOR THIS PROGRAM.**  §4 says
-     *"`2^w − w − 1` Toffoli (G2025's closed form)"*.  The gadget this program actually calls costs
-     **`2^d − 1`** Toffoli — the repo's own `toffoli_unaryQROMAt = 2 ^ d - 1`
-     (`CainXu2026/L2_ArithmeticFaithful.lean:76`) says the same, and §10b pins it on the elaborate
-     at EIGHT points — as `#guard`s, on the compiler's evaluator, NOT as §8 theorems; the earlier
-     wording here said "§8 … twelve parameter points" and was wrong on both counts (adversarial
-     review 2026-08-14).  `2^w − w − 1` belongs to a DIFFERENT construction.  The prose also
-     omits the `2^d − 1` MEASUREMENTS entirely — the count that makes sharpening above visible —
-     and the Clifford count, which is the only place the TABLE enters the cost.
-  9. **`R` depth: `O(2^w)` ⇒ an EXACT claim in the shipped layer model.**  `toffoliDepth = 2^d − 1`
-     (equal to the count) AND `maxLayerWidth ≤ 1`: the schedule extracts NO parallelism at all,
-     which is the strongest form of "sequential by construction".  Same shape as
-     `ExG_NestedShape.nested_R_depth` and `Grover`'s sharpening 5.
-
-  ## TWO RESIDUALS THIS LANE INHERITS AND CANNOT CLOSE
-
-  **(a) `GadgetSpec.rknown` MUST CARRY `d`, so the `R` field is not ∀-parametric in the address
-  width.**  WEAKENING, and it is structural rather than chosen.  `unaryQROMSeg` RECURSES on `d`
-  through `Circ.call`, and `Circ.costSymN` is `none` on a `.call` (`CostSym.lean:118`) — there is no
-  loop node for the symbolic walk to sum over.  `Circ.pevalAt` can only unfold the recursion if `d`
-  is in `known`.  `Norm.lean:168` anticipated exactly this (*"window widths; `§4 Lookup`'s
-  recursion guard"*), and the LOOP bound `W` is NOT in `rknown`, so `R` stays symbolic in the word
-  width, in the whole layout and in the table.  §8's `rknown_must_carry_d` compiles the necessity.
-  ⇒ `lookupSpec` is a FAMILY indexed by `(d, tbl)`; ∀-parametricity in `d` is recovered by
-  quantifying over the family, and `lookup_R_count_at_every_d` (§10) states that reading.
-
-  **(b) `GadgetSpec.loopsLive` IS VACUOUS — AND THE CAUSE IS UNIVERSAL, NOT LOOKUP-SPECIFIC.**
-  This is a THIRD instance of `SPECS.md` (D3).  An earlier version of this paragraph blamed
-  `loopsRun`'s catch-all arm returning `true` on `.call` (`Norm.lean:107`).  That explains only the
-  SOURCE-level conjuncts of `lookup_loopsLive_is_vacuous`.  **The field itself is stated on the
-  ELABORATE, and `Circ.instantiate` UNROLLS every `forRange`/`forRangeH`/`forRangeDown` into a
-  `seq` chain — or into `.skip` at zero trips (`GateLang.lean:1539-1550`).  A fully-fuelled
-  elaborate therefore contains NO loop node at all, and `loopsRun aenv env (elabAt …) = true` for
-  EVERY program and EVERY environment.**  `Norm.lean:154` is thus structurally vacuous for all five
-  lanes — DJ and Shor included; what keeps THEIR `D3` note honest is their SOURCE-level guard, not
-  this field.  §8 compiles both readings at both degenerate points.  The guard that carries the
-  load here is `W` (clauses `hd`, `hW`), and the evidence that those clauses are not decoration is
-  §8's two degeneracy theorems.
--/
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Programs
 import FormalRV.Shor.Program.Layering
@@ -252,6 +24,46 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.MeasuredRelease
 -- contrapositive so that every statement there can be phrased on `c_eval` alone — see
 -- `pureOf_bit_eq`.  Imported rather than re-proved.
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordedRelease
+
+/-!
+# Windowed table lookup (QROM) as a `GadgetSpec`
+
+This module turns the five lines of `SPECS.md` §4 for the lookup program `lookupProg`
+(`FormalRV.QParamSpec.Programs.lookup`) into the obligations of a `FormalRV.QParamSpec.GadgetSpec`:
+well-formedness `lookup_W`, the coherent load `lookupS` (`|k⟩|y⟩ ↦ |k⟩|y ⊕ T[k]⟩` for a superposed address) with
+its record-sliced reading `lookupS_recorded` and the weaker per-address `lookup_S_classical`, ancilla
+cleanliness `lookup_A`, the resource count and depth `lookup_R_count` and `lookup_R_depth`, and non-vacuity
+`lookup_N`. `lookupSpec` assembles the record from `LookupObligations`; the obligations are stated here, not
+discharged. The proofs in the file are the compiled controls on the cost closed form, the fuel and the
+truncation traps, and the comparison with the earlier program `lookupProgOLD`, whose Z-basis release fails the
+coherent load (`lookupS_fails_at_the_old_lowering`); the program now uses the X-basis measured AND-uncompute
+release of `unaryQROMCoh`. §11 lists what remains open.
+
+That release is Gidney 2018 (arXiv:1709.06648): X-basis measurement plus a classically controlled `CZ`, 7
+Cliffords per tree node, fuel `lookupFuel d = 6d + 10`. Its outcomes stay on record wires, so the output is
+not rank one and `lookupS` is refuted at `(1, demoTbl)` (`lookupS_holds_is_refuted_at_demoTbl`); the `S` field
+is `lookupS_recorded`, unproved. Replacing it by `lookup_S_classical` is what `SPEC_NORM.md` rule 8 forbids.
+
+## Conventions and sharpenings of the prose
+Address bit `i` is wire `addrBase + i`; word bit `i` is wire `posBase + posStride·i`; record slot `c[j]` is
+wire `ctrl + 1 + j`. Later comments cite the sharpenings by number; 5 is a weakening.
+1. `LookupW.hlen`: length exactly `2^d`; `lookupAenv` pads with `0` (`short_table_is_indistinguishable`).
+2. `LookupW.hword`: entries below `2^W`; the leaf drops higher bits (`overwide_word_is_indistinguishable`).
+3. `LookupW.hstride`: `1 ≤ posStride` (`stride_zero_collides`).
+4. `1 ≤ d`, `1 ≤ W`; both degeneracies are real (`d_zero_is_a_real_degeneracy`, `W_zero_is_table_blind`).
+5. Ordered bands `addrBase + d ≤ ancBase`, `ancBase + d ≤ posBase`, `posBase + posStride·W ≤ ctrl`,
+   `ctrl + 2^d ≤ dim` instead of general disjointness (interleaved or gapped layouts are refused).
+6. `cleanInput` (ancillas, `ctrl`, record slots in `|0⟩`) is a hypothesis of `S` and `A`, not of `W`.
+7. `A` also states that `ctrl` ends in `|1⟩`, not `|0⟩`: `X(ctrl)` is never undone.
+8. `lookupCost`: `2^d − 1` Toffoli and measurements (prose: `2^w − w − 1`); the table enters only Cliffords.
+9. Depth: `toffoliDepth = 2^d − 1` and `maxLayerWidth ≤ 1`, no parallelism.
+
+Residual (a): the `d`-recursion is a `Circ.call` the symbolic cost walk cannot sum over, so `rknown` carries `d`
+(`rknown_must_carry_d`) and `lookupSpec` is a family over `(d, tbl)` (`lookup_R_count_at_every_d`). Residual (b):
+`loopsLive` is vacuous (`lookup_loopsLive_is_vacuous`): `Circ.instantiate` unrolls every loop and `loopsRun`
+accepts a `.call`; the real guards are `LookupW.hd` and `LookupW.hW`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -393,7 +205,7 @@ A `spec_def` cannot carry a `/-- … -/` docstring, hence this `/-! … -/`. -/
 spec_def lookup_requires from "FormalRV/Examples/Lookup/LookupLegacy.prog" for "program"
 
 /-- **THE PRECONDITIONS**, on the NUMBERS and on the TABLE.  Nine clauses; sharpenings 1–5 of the
-header are `hlen`, `hword`, `hstride`, `hd`/`hW` and the four band clauses.
+module docstring are `hlen`, `hword`, `hstride`, `hd`/`hW` and the four band clauses.
 
 The first conjunct is the PARSE (`hd`, `hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, `hword`,
 in that order, the last read against `lookupAenv tbl`); the one that follows is the glue clause the
@@ -1093,7 +905,7 @@ theorem lookup_N_refuted : ¬ lookupNfalse := by
 * the only `CCX` writing wire `1` has controls `(3, 0)` — which are `ctrl` and `addrBase`;
 * and `X(ctrl)` holds wire `3` at `|1⟩`.
 
-⇒ the measured wire carries `ctrl ∧ addr₀ = addr₀`.  This is the semantic defect of the header, as a
+⇒ the measured wire carries `ctrl ∧ addr₀ = addr₀`.  This is the address-collapse defect of a Z-basis release, as a
 fact about the exercise's own circuit rather than about a gadget in another file.  The channel-level
 half is `GE2021QROMReleaseDefect.release_hypothesis_fails` and
 `…any_two_selected_branches_with_different_addr_decohere`. -/

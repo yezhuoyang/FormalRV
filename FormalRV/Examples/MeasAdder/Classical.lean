@@ -1,99 +1,35 @@
-/-
-  FormalRV.Examples.MeasAdder.Classical — **`measAdder_classical_S` IS CLOSED.**
-
-  `MeasAdderState.lean` reduced `hS` to `measAdder_classical_S` — a statement about the bit
-  function `vAll j` with no `Circ`, no `BaseCom`, no `c_eval`, no `pureOf` and no `dim` in it.
-  This file discharges it, and therefore `hS`, `hNmoves` and `hA`'s per-branch half.
-
-  THE WELD, AND WHY IT IS NOT THE ONE THE HANDOFF PREDICTED.
-  `MeasAdderState` §S7 predicted that the measured reverse sweep and the UNITARY one
-  "agree iff the carry-clearance invariant holds at each fire point", and pointed at
-  `FormalRV/Shor/MeasuredAdderCarryPhys.lean` §B for that invariant.  **That is the invariant the
-  QUANTUM (off-diagonal / phase) column needs, not this one.**  On the VALUE column the agreement
-  is UNCONDITIONAL, and it is already a shipped theorem:
-
-    `FormalRV.Arithmetic.MeasuredAdder.gidneyMeasFullReverse_rt`
-      : ∀ n f q, (∀ m, q ≠ carry_idx m) →
-          EGate.applyNat (gidneyMeasFullReverse (n+2)) f q = gidney_full_reverse_post_state (n+2) f q
-
-  The reason is a FRAME argument, not an invariant: reverse step `i` writes only `carry i`
-  (and `read/target (i+1)`), and every LATER step reads only `carry (i-1)`, `carry (i-1)`'s
-  neighbours and `read/target` at indices `≤ i` — never `carry i`.  So replacing
-  `CCX(read i, target i, carry i)` by `carry i := 0` can never be observed at a read/target
-  output.  The carry-clearance invariant is what makes the two agree ON THE CARRY WIRE, and that
-  is exactly the wire `S` does not read.
-
-  ⇒ §W1 shows `vMFirst`/`vMInt`/`vMLast` ARE `EGate.applyNat` of the shipped measured cells
-  (`update_idem` on the uncompute site), §W2 folds the three into
-  `EGate.applyNat (gidneyMeasFullReverse (j+2))`, and §W3 hands off to the shipped chain.
-
-  THE SECOND HALF IS LOCALITY, AND IT IS LOAD-BEARING.
-  `measAdder_classical_S` quantifies over an ARBITRARY `f` that agrees with the canonical
-  `adder_input_F (j+2) a b` only BELOW `3(j+2)` — deliberately, so the gadget can be called from
-  inside a bigger register (`measAdder_S`'s frame clause is the point).  The shipped chain is
-  proved only AT `adder_input_F`.  §L is the bridge: every index `vAll j` reads or writes is
-  `< 3(j+2)`, so `vAll j` is both FRAMED (fixes everything `≥ 3(j+2)` — that is `S`'s third
-  clause, verbatim) and CONGRUENT (agreement below the band is preserved).  Without it the
-  headline would be about `adder_input_F` and the frame clause would be unproved.
-
-  ## 2026-08-19 — `cb` LEFT `params` AND THE RECORD REVERSED.  WHAT MOVED IN **THIS** FILE.
-
-  Two upstream changes landed: (1) a program's slot `c[j]` IS record wire `qubits + j`, so
-  `MeasAdderLegacy.prog` hands its callee its OWN declared width and `cbOf env = 3 * nOf env`
-  (`FormalRV.Examples.MeasAdder.Spec.cbOf_eq`) instead of reading a free `"cb"`; (2) `gidneyMeasReverse` allocates its
-  record slots in TIME order, so `Circ.measSlots` is ASCENDING `[3n, 4n)` and slot `3n + k` now
-  carries the outcome of cell `n − 1 − k`.
-
-  **THE CLASSIFICATION, SITE BY SITE.  Almost all of this file is PARAMETRIC and MUST NOT MOVE.**
-
-  * PARAMETRIC, UNTOUCHED — §W1, §W2, §W3, §L, §D and §C in their entirety.  Every statement there
-    is quantified over a width `j`, a bit function `f`, a band `B` or a wire `q`, and NONE of them
-    mentions `cbOf`, `measAdder_W`, an environment, a `dim` or a record slot.  `vAll`, `vMFirst`,
-    `vRevSeg`, `Frm`, `Cng`, `gidney_read_val_eq_when_bits_match` and
-    `measAdder_classical_S_holds` are statements about the QUBIT band `[0, 3(j+2))` only — the
-    record band starts exactly where they stop.  Change (2) is a permutation of the record and
-    change (1) fixes the record's base; neither is expressible in any of them.  ⇒ they are not
-    stale, and re-pointing them would have been the error.
-  * PIN, MOVED — `measAdder_A1_holds`'s PROOF.  It destructured `measAdder_W` FOUR ways; `W` has
-    THREE conjuncts since the separation clause `3n ≤ cb` became `3n ≤ 3n` and was restated as the
-    theorem `measAdder_recSep`.  MEASURED that the old `obtain ⟨hn2, hband, hsep, hcont⟩` now
-    ERRORS (`rcases` splits the trailing `Nat.le`, leaving unsolved goals) — so the arity change
-    fails LOUDLY, as the root intended, and this file did not silently inherit a vacuous
-    hypothesis.  The fact is supplied to `measAdder_lowering_channel_mixture` from
-    `measAdder_recSep env`, whose type is `3 * nOf env ≤ cbOf env` — CHARACTER-IDENTICAL to the
-    `hcbn` the callee asks for.  ⇒ the hypotheses got strictly weaker, the conclusion did not move,
-    and nothing was weakened to compile.
-  * PIN, DOCSTRING ONLY — `measAdder_hS_holds` described `W` as four clauses in prose.  Corrected
-    in place with the reason, per the rule that a false docstring beside a true theorem is the same
-    defect class as a false theorem.
-  * NEW — `measAdder_A1_at_the_inhabited_point`.  The anti-vacuity obligation the `cbOf` change
-    creates, discharged HERE rather than assumed from upstream: `W`, `Encodes` and the lowering all
-    hold at ONE point (`dim = 8`, `[("n", 2)]`), and the conclusion is instantiated with the record
-    base as the LITERAL `6`.
-
-  **WHAT THE REVERSAL (2) DOES TO THIS FILE: NOTHING, AND THAT IS A FACT ABOUT THE STATEMENTS,
-  NOT A HOPE.**  This file's only record-facing statement is the `bandMix dim (cbOf env) (nOf env)`
-  appearing in `measAdder_A1_holds` and (via `measAdder_S`) in `measAdder_hS_holds`, and `bandMix`
-  is the UNIFORM mixture over the slot SET `[cb, cb+n)` — the root proves it order-blind
-  (`bandMix_succ_low`, ∀ m — it used to be `bandMix_slot_order_blind` at `m = 2` only).  ⇒ no
-  claim here pins which carry's outcome lands in which slot,
-  and none is available to be broken by the reversal.  If that pinning is wanted it is a NEW clause
-  upstream, not a consequence of anything below.
-
-  **BUILD, AS DELIVERED: NOT GREEN, AND NOT BECAUSE OF THIS FILE.**  `lake build
-  FormalRV.Examples.MeasAdder.Classical` fails in `FormalRV.Examples.MeasAdder.Structure` (5 errors at
-  `:216 :238 :264 :444 :723`, then a `sorryAx` cascade through `measAdder_lowers_holds` and
-  `measAdderSpec_structuralSlotsFilled`), which is upstream of this file and owned by another lane;
-  `MeasAdderSpace` and `MeasAdderState` are red for the same change (`measAdder_N_moves_of_S` reads
-  `hw.2.2.1`; `MxL_measAdderProg` still elaborates `GExpr.var "cb"`).  Every site changed here was
-  instead verified against the GREEN root on a temporary probe module — see the classification
-  above for which measurements those were.
--/
 import FormalRV.Examples.MeasAdder.State
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.Correctness
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Classical value column of the measured Gidney adder
+
+This module proves `measAdder_classical_S_holds`, the bit-function statement about `vAll j` to which
+`MeasAdder.State` reduces the spec clause `S`. It identifies the measured reverse cells with the shipped
+`gidneyMeasFullReverse` (`measured_reverse_eq_applyNat`) and uses a frame argument to show that `vAll` agrees
+with the unitary chain on every non-carry wire (`vAll_eq_unitary_off_carry`); the locality predicates `Frm`
+and `Cng` (`Frm_vAll`, `Cng_vAll`) show `vAll j` fixes every wire at or above `3(j+2)` and respects agreement
+below it, which gives the frame clause for an arbitrary enclosing register. From this it derives
+`measAdder_hS_holds`, `measAdder_N_moves_holds`, the per-branch ancilla half `measAdder_A1_holds`, and the
+record `measAdderSpec_nineSlotsFilled`, which leaves only the ancilla clause `hA` as a hypothesis.
+
+On the value column the agreement needs no carry-clearance invariant (that invariant matters for the phase
+column): reverse step `i` writes only `carry i` and `read`/`target (i+1)`, and no later step reads `carry i`,
+so replacing `CCX(read i, target i, carry i)` by `carry i := 0` cannot be observed on a read or target wire.
+This is the shipped `FormalRV.Arithmetic.MeasuredAdder.gidneyMeasFullReverse_rt`. The shipped chain is proved
+only at `adder_input_F`, whereas the spec quantifies over any `f` agreeing with it below `3(j+2)`; `Cng`
+transports the chain to such `f`.
+
+The statements of §W1-§D speak only about the qubit band `[0, 3(j+2))`. The record base is the program's qubit
+width, `cbOf env = 3 * nOf env` (`cbOf_eq`), with the separation `3n ≤ cb` supplied by `measAdder_recSep`. The
+only record-facing object here is `bandMix dim (cbOf env) (nOf env)`, the uniform mixture over the slot set
+`[cb, cb + n)`, which is order-blind (`bandMix_succ_low`); nothing in this file pins which carry's outcome
+lands in which slot.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

@@ -1,22 +1,20 @@
-/-
-  **TARGET A — THE STRIDED LEAF.**
-
-  `SegCohAssemble.leafMatG_basis` and `SegCohAssemble.XCov_leafComG` are the ONLY two things in
-  the whole `Lookup` circuit half that assume a CONTIGUOUS target band, via
-
-      htgt : ∀ m < W . leafTgt posB posS segL segS m = posB + m          -- posStride = 1 baked in
-
-  Everything here restates and re-proves both over the STRIDED target set
-  `{ posB + posS * m | m < W }`, in the form the block's own `requires` supplies:
-
-      htgt : ∀ m < W . posSeg(posBase, segStride, posStride, segLen, m) = posAt(posBase, posStride, m)
-
-  AND `1 ≤ posStride` TURNS OUT TO BE A REAL HYPOTHESIS, NOT A CONVENIENCE — §7 refutes the
-  strided basis law at `posStride = 0`.  That is conjunct 3 of the block's `requires`
-  (`FormalRV/Examples/Lookup/Lookup.prog:31`).
--/
 import FormalRV.Examples.Lookup.SegCohGenLayout
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# The table-loop leaf over a strided target band
+
+This module restates and proves `SegCohAssemble.leafMatG_basis` and `SegCohAssemble.XCov_leafComG`, the two
+leaf facts that assume a contiguous target band, over the strided target set `{ posB + posS * m | m < W }`
+(`leafMatG_basis_stride`, `XCov_leafComG_stride`), using the strided support predicate `hitFromS`. From them
+it builds the strided data map `xorStride`, the realiser family `QopS` (`hQopS_holds`; it equals `QopG` at
+stride one, `QopS_one_is_QopG`) and the depth-`d` run at a strided separated layout
+(`segChanG_run_at_a_strided_layout`). It shows that `1 ≤ posStride` is a real hypothesis by refuting the
+strided basis law at `posStride = 0` (`strideBasisClaim_fails_at_posStride_zero`), and checks at
+`posStride = 2` against a non-constant table that the leaf elaborates to the strided fold and that the run's
+hypotheses have a model (`segChanG_run_at_a_strided_layout_is_satisfiable`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

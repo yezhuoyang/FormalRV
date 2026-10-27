@@ -1,122 +1,32 @@
-/-
-  FormalRV.Examples.MeasAdder.State — **THE QUANTUM HALF OF `hS` IS CLOSED (2026-08-18).**
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  **READ THIS BOX FIRST.  EVERYTHING BELOW IT IS THE RECORD OF HOW IT GOT HERE.**
-
-  The 2026-08-17 header (kept verbatim from "THE QUANTUM HALF…" down) said `hS` was REFUTED and
-  left `measAdder_lowering_channel_mixture` and `measAdder_hS_open` as OPEN `def … : Prop`s.  Both
-  are gone: the first is now a THEOREM and the second is subsumed by
-  `measAdder_hS_of_classical` (§S6c), because the two things it was waiting for landed.
-
-  1. **`measAdder_S` WAS RESTATED UPSTREAM.**  Its first conjunct is `bandMix dim cb n g`, the
-     uniform mixture over the record band with ONE qubit content — not `pureOf dim g`.  §X4's
-     refutation is untouched; what changed is that the spec no longer asks for the false thing.
-  2. **`measAdder_W` GREW `3n ≤ cb` AND `cb + n ≤ dim`.**  §S6a asked for exactly these two and
-     recorded that `W` supplied neither.  It supplies both now, which is what makes the
-     composition below unconditional at every `W`-admitted point.
-
-  WHAT IS NEW HERE, ALL OF IT PROVED: §M's mixture ledger `MxL`, the frame predicate `Frames`
-  and the fact that every bit function of §S3 satisfies it below `3n`, the per-cell entries for the
-  three reverse-sweep gadgets, the descending interior loop, and
-  `MxL_measAdderProg` — the whole elaborate's density channel in closed form, at every width.
-  ⇒ `measAdder_lowering_channel_mixture` and `measAdder_hS_of_classical`.
-
-  `StL_release` IS STILL REFUTED and `StL` still cannot carry the reverse sweep; §M does not
-  resurrect it, it replaces the CARRIER.  `StL` survives for the measurement-free prefix, which is
-  exactly what `MxL_pure_seq` consumes.
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  **THE 2026-08-17 HEADER, KEPT AS THE RECORD: "THE QUANTUM HALF OF `hS` IS *NOT* CLOSED".**
-  THE HEADER THIS FILE USED TO CARRY IS KEPT VERBATIM BELOW, AND EVERY LINE OF IT IS NOW WRONG.
-  It said: "`measAdder_hS_of_classical` reduces `hS` … to `measAdder_classical_S`, a statement about
-  a BIT FUNCTION … Everything quantum is discharged here", with four layers `L0`–`L3`, of which `L2`
-  read "`StL_release` — the `n` X-basis releases.  Each one maps `|f⟩⟨f|` to `|f[carry := 0]⟩⟨…|`
-  UNCONDITIONALLY: the two measurement outcomes carry the SAME basis label, so the mixture is pure."
-
-  **WHAT CHANGED, AND WHY THE OLD `L2` WAS TRUE THEN AND IS FALSE NOW.**
-  `GateLangLower` used to DISCARD `Circ.measure`'s record index, so `GidneyPrograms.measANDNRelease`
-  had to alias the record to the carry: `measure c c ⨾ cif c (fixup ⨾ X c)`.  The reset then cleared
-  the RECORD as well as the qubit, the two outcome branches ended on the SAME basis label, and the
-  channel really was `pureOf → pureOf`.  The lowering honours the index now and the cell is
-  `measANDNRelease r t c s` with `s = cb + i` (`GidneyPrograms.lean:145/241-268`).  ⇒
-
-    · `H c` puts the carry in an equal superposition, so the outcome is genuinely 50/50;
-    · the outcome is written to slot `s`, which NO later gate clears;
-    · both branches end with `c = 0` — and with DIFFERENT bits on `s`.
-
-  The output is the two-term mixture `½·|f[c:=0][s:=1]⟩⟨…| + ½·|f[c:=0]⟩⟨…|`.  §X3 COMPUTES it and
-  §X4 PROVES no `pureOf` equals it.  ⇒ `StL_release` is refuted (`StL_release_refuted`), and with it
-  every theorem that was built on it: `StL_gidneyMeasLastRev`, `StL_gidneyMeasInteriorRev`,
-  `StL_gidneyMeasFirstRev`, `StL_gidneyMeasReverse`, `StL_measAdderProg`,
-  `measAdder_lowering_channel` and `measAdder_hS_of_classical`.  None of them is weakened; each is
-  REMOVED with the refutation recorded in its place (§S2b / §S4b / §S5b / §S6).
-
-  **AND `measAdder_S` ITSELF IS NOW UNSATISFIABLE — REPORTED UPSTREAM.**  `measAdder_S`
-  (`FormalRV/QParamSpec/MeasAdder.lean:366`) demands `c_eval C (pureOf dim f) = pureOf dim g`, a PURE
-  output; `measAdder_A`'s `A1` demands the same.  §X4 says one release destroys purity, so `hS`
-  cannot be discharged for the shipped statement at any `n ≥ 1`.  It is written down here, unproved
-  and named, as `measAdder_hS_open`, together with the shape that IS believed true —
-  `measAdder_lowering_channel_mixture`, whose output is `bandMix dim cb n (vAll j f)`, the uniform
-  mixture over the record band with the SAME qubit content `vAll j f`.
-
-  **TWO HYPOTHESES `measAdder_W` DOES NOT SUPPLY, AND ONE OF THEM IS CONTRADICTED BY `S`.**
-  `measAdder_W dim env = 2 ≤ n ∧ 3n ≤ dim` says nothing about `cb`.  §X3 needs
-  (1) `cb + i` in range and distinct from `3i+2`, and (2) the `|0⟩`-record contract `f (cb+i) = false`
-  — LOAD-BEARING: with the slot already set the write XORs back to `0`, the guard reads `false`, and
-  the reset NEVER FIRES.  MEASURED on the shipped object (`Circ.measSlots` on `elabProg`):
-  `n = 2, cb = 0 → slots [0,1]`; `n = 3, cb = 0 → slots [0,1,2]`; `n = 3, cb = 37 → [37,38,39]`,
-  against `Circ.qubitWires = [0..3n)`.  At the record's own `env2`/`E n` (`cb = 0`) the record band
-  sits ON the data band — slot `0` IS `read_idx 0`, slot `1` IS `target_idx 0`, slot `2` IS
-  `carry_idx 0` — and `Encodes` PINS those wires to the operands.  Both facts are PROVED here:
-  `measAdder_record_band_collides_at_env2` and `measAdder_Encodes_forces_dirty_record`.
-
-  WHAT SURVIVES, PROVED AND GATED.
-    §X1  `mxRzCell_channel_pureOf_gen` — the ALIASED cell (`measure q q`) still has a pure channel,
-         and this version is STRICTLY STRONGER than the shipped `CircMzFragment` one: `dPhase P` and
-         `pSafe` are gone, because at `off = 0` the reset clears the record and the fixup never runs.
-    §X2  `maFix_fixes_smul_pureOf` — MeasAdder's `X t ; CZ r t ; X t` fixup is inert on a scalar
-         multiple of a basis state.  Still load-bearing: in the NEW cell the fixup DOES run, in the
-         branch that measured `1`, and this is what discharges it.
-    §X3  `mxInto_chan_mixture` / `release_channel` — the shipped release cell's channel, exactly.
-    §X4  `mxInto_output_not_pureOf` — no `pureOf` equals it.
-    §S1–§S4  the pure ledger `StL` and the measurement-free gadgets, unchanged.
-    §S5b `StL_measAdder_prefix` — `gidneyForward ⨾ finalCxCascade`, the whole measurement-free
-         prefix of the program, still lands on `vCas (j+2) (vLast (j+1) (vFwd j f))`.
-    §S7  the handoff to `FormalRV.BQAlgo`'s proved chain — untouched, it is about BIT FUNCTIONS.
-
-  DOWNSTREAM, STATED SO IT IS NOT DISCOVERED THE HARD WAY: `FormalRV/QParamSpec/MeasAdderClassical.lean`
-  applies `measAdder_hS_of_classical` and `measAdder_lowering_channel`, and
-  `FormalRV/QParamSpec/FormalRV.Examples.MeasAdder.Ancilla.lean` applies `StL_measAdderProg`.  Both must follow this file.
-  `measAdder_classical_S` is DELIBERATELY unchanged so that `MeasAdderClassical`'s closed proof of it
-  survives verbatim — it is the qubit half of the mixture.
-
-  ─────────────────────────────────────────────────────────────────────────────────────────────
-  THE SUPERSEDED HEADER, KEPT AS THE RECORD OF WHAT WAS CLAIMED (`L0`–`L3` ARE ALL RETIRED):
-
-    L0  the lowering        `StL_measAdderProg` — `elabProg` lowers, ∀ `n ≥ 2`, ∀ `dim ≥ 3n`, by the
-                            SAME `unrollAsc` peeling `MeasAdderSpace` §W3 uses for `Circ.wires`.
-    L1  the straight line   `StL_CX` / `StL_CCX` — `c_eval_embedU_pureOf` + the Core basis-action
-                            lemmas.  THIS ONE IS STILL TRUE AND STILL HERE.
-    L2  the measured rail   `StL_release` — REFUTED, see above.
-    L3  the read-off        `measAdder_lowering_channel` — REFUTED, see above.
-
-  THE FIXUP IS PAPER-FAITHFUL, AND THAT IS NOT OBVIOUS.  `X t ; CZ r t ; X t` is a NEGATED-input
-  CZ — phase `(−1)^{read ∧ ¬target}`, NOT Gidney's textbook `(−1)^{read ∧ target}`.  It is the
-  right one here: `FormalRV/Shor/MeasuredAdderCarryPhys.lean`'s header records that in the
-  POST-FINAL-CX ordering the measured carry holds `read_i ∧ ¬target_i` at fire time
-  (counterexample to the plain form: `a=1, b=0, c=0`).  Nothing on the `pureOf` DIAGONAL depends
-  on WHICH diagonal it is, so this note is provenance, not a load-bearing step.
-
-  WHAT REMAINS ON THE CLASSICAL SIDE, EXACTLY (UNCHANGED).  `measAdder_classical_S j`: that the
-  composite bit function `vAll j` — which §S3 gives in closed form, one clause per wire list of
-  `MeasAdderSpace` §W1 — satisfies the three value clauses.  `vAll` differs from
-  `FormalRV.BQAlgo`'s PROVED chain (`Gidney.post_full_reverse_invariant_holds`) in exactly `n`
-  places: each uncompute `CCX(read i, target i, carry i)` is replaced by `carry i := false`.
--/
 import FormalRV.Examples.MeasAdder.Space
 import FormalRV.QParamSpec.Basis.MeasChainBasis
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPostStates
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Quantum half of the measured adder's semantic clause `S`
+
+This module reduces the measured adder's clause `hS` to the bit-function statement `measAdder_classical_S`
+(`measAdder_hS_of_classical`). It computes the shipped X-basis release cell `mxIntoCell` at a real record slot
+as an explicit two-term mixture (`mxInto_chan_mixture`, `release_channel`) and proves no pure basis state
+equals it (`mxInto_output_not_pureOf`, `StL_release_refuted`), so the pure-state ledger `StL` covers only the
+measurement-free prefix (`StL_measAdder_prefix`), with the fixup `maFix` inert on scaled basis states
+(`maFix_fixes_smul_pureOf`). The mixture ledger `MxL`, with the frame predicate `Frames` for the closed-form
+bit functions `vFirst`, ..., `vAll`, composes the reverse-sweep cells into the whole program's density channel
+(`MxL_measAdderProg`), giving `measAdder_lowering_channel_mixture` with output `bandMix`. It also identifies
+the forward cells with the post-state functions of `FormalRV.Arithmetic` (`vFirst_eq`, `vFwd_eq`,
+`vAll_is_measured_reverse_of_the_invariant_state`); `MeasAdder.Classical` builds on this reduction.
+
+Sections: §X1-§X4 the X-basis release cell (§X3 its channel at a real record slot, §X4 non-purity); §S1-§S5
+the pure ledger `StL` for the measurement-free gadgets; §S6 the lowering's channel and the hypotheses it
+needs; §M the mixture ledger over the `n` releases; §S7 the handoff to the proved post-state chain.
+
+The fixup `maFix` (`X t ; CZ r t ; X t`) is a negated-input `CZ` with phase `(-1)^(read ∧ ¬target)`, not the
+textbook `(-1)^(read ∧ target)`: in this program the release fires after the final `CX` cascade, when the
+carry holds `read_i ∧ ¬target_i`. Nothing on the `pureOf` diagonal depends on which phase it is.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -230,7 +140,7 @@ DIFFERENT bits on `s`.  ⇒ the output is the honest two-term mixture
     ½·|f[c:=0][s:=1]⟩⟨…| + ½·|f[c:=0]⟩⟨…|
 
 and `§X4` proves that no `pureOf` equals it.  This is the same phenomenon the `CircMzFragment`
-header records at `off ≠ 0` (its note 2): once the recorded wire and the measured wire are
+§6c records at `off ≠ 0` (its note 2): once the recorded wire and the measured wire are
 DIFFERENT, a `pureOf → pureOf` statement of an X-basis release is FALSE, not merely unproved.
 Under the OLD aliased cell the reset cleared the record too, both branches coincided, and the
 channel WAS pure — which is exactly why `StL_release` used to typecheck.

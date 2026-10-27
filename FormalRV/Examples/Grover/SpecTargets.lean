@@ -1,47 +1,27 @@
-/-
-  FormalRV.Examples.Grover.SpecTargets
-  ──────────────────────────────
-  **THE SIMPLE EXERCISES' OBLIGATIONS, AS LEAN CONSTANTS — the parse, not a restatement.**
-
-  THE STANDING RULE THIS FILE EXISTS TO SATISFY: *"You cannot define any proof obligation in
-  Lean.  All proof obligations are parsed."*  Every constant below is `qppm_spec_def`, i.e. the
-  elaborator reading `FormalRV/PPM/Examples/*.qppm` off disk, folding that artifact's own `amps` and
-  `define` table, parsing that artifact's own `spec` lines, and reflecting the result.  Nothing here
-  is hand-written.  SINCE EVERY ARTIFACT ROW CARRIES ITS OWN ERROR BOUND (P8 v3, 2026-10-03) the
-  constants are `qppm_source_row_def`: the SOURCE's exact row (the `.prog` block, read by the same
-  strict reader in this artifact's own `amps` and `define` table, so the scope refusal below still
-  applies) beside the artifact's printed row `X_artifact`; §T proves in the kernel that the printed
-  row is the exact row transported (`SpecText.transportRow`, the unit's own logical-error term).
-
-  `qppm_spec_def` REFUSES a block with an unresolved name, so a constant existing below is itself
-  evidence that its clauses resolve.  Before `QppmFile.defines` existed, `groverIterate` could not
-  have been declared at all — its `l1Update(n, s, α)(x)` would have denoted `0`.
-
-  ## WHAT IS AND IS NOT CLAIMED HERE
-
-  These are the **statements**.  `ppmSpecSat` for each is OPEN: discharging it needs `hAgree` of
-  `FormalRV.QParamSpecPPM.Obligation.ppmSpecSat_of_denote_eq`, which is the (a)+(b1)+(b2)+(c) factorisation, and (b2) is
-  proved only at the SINGLE-FACTOR `Z` and `X` axes.  `scripts/CheckQppmObligations.lean` measures
-  the axis of every unit; of the 18 distinct statable units among the simple exercises, exactly
-  **three** — `nparH`, `hLayerCollapsed`, `mz` — have a single-qubit axis and are therefore the
-  only ones (b2) already covers.  The rest contain a `CX` and are blocked on mathematics.
-
-  AND THE AXIS COUNT EXCLUDES THE GADGET'S PARITY ANCILLA.  A quarter-rotation gadget for axis
-  `P` measures `P ⊗ Z anc[0]`, so a single-qubit `H` shows up as two Pauli factors.  Counting that
-  factor reported `nparH`/`hLayerCollapsed` as multi-factor and would have sent this file at the
-  wrong three targets.
-
-  ## §2 THE NON-VACUITY COMPANIONS ARE THE POINT OF THE SECOND HALF
-
-  AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE, and this tree has shipped that defect before —
-  a `∀ k` cell hypothesis no `k` satisfied, and a `requires` whose bound names were free and so read
-  as `0 = 0`.  `ppmSpecSat b …` with an unsatisfiable `b.pre` is TRUE and says nothing.  So every
-  target below is paired with a `_is_satisfiable` theorem exhibiting a witness, and a unit without
-  one must not be reported as proved even after `ppmSpecSat` is discharged.
--/
 import FormalRV.QParamSpecPPM.Semantics.Obligation
 import FormalRV.Examples.Primer.SpecTargets
 import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
+
+/-!
+# Grover PPM spec targets parsed from `Grover.qppm`
+
+This module declares Grover's PPM-rail obligations as parsed constants: `qppm_source_row_def` reads the exact
+source rows of the `groverIterate` and `program` blocks of `FormalRV/Examples/Grover/Grover.prog`, in the
+`amps` and `define` table of `FormalRV/Examples/Grover/Grover.qppm`, into `groverIterate` and `groverProgram`,
+beside the rows the artifact prints (`groverIterate_artifact`, `groverProgram_artifact`). Pins check that the
+parsed `groverIterate` block has an `assumes` and an `ensures`, an empty `resource` column, and a `define`
+table containing `l1Update` and `grvNegDiffuse`. `groverIterate_transport` and `groverProgram_transport`
+prove in the kernel that each printed row is `SpecText.transportRow` of the exact row with the unit's own
+logical-error term. The module does not discharge `ppmSpecSat` for these targets.
+
+The constants are parsed, never hand-written: the reader refuses a block with an unresolved name, so each
+constant's existence shows that its clauses resolve, `l1Update` included, through the artifact's own `define`
+table. Discharging `ppmSpecSat` needs the `hAgree` hypothesis of `ppmSpecSat_of_denote_eq`, whose factorisation
+(`QParamSpecPPM/Semantics/Obligation.lean` §3) proves the channel identity of the quarter-rotation gadget only at
+single-factor `Z` and `X` axes; a unit containing a `CX` is blocked there. No target here has a satisfiability
+witness, and `ppmSpecSat` with an unsatisfiable precondition is vacuously true.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false

@@ -1,46 +1,27 @@
-/-
-  FormalRV.Examples.Primer.SpecTargets
-  ──────────────────────────────
-  **THE SIMPLE EXERCISES' OBLIGATIONS, AS LEAN CONSTANTS — the parse, not a restatement.**
-
-  THE STANDING RULE THIS FILE EXISTS TO SATISFY: *"You cannot define any proof obligation in
-  Lean.  All proof obligations are parsed."*  Every constant below is `qppm_spec_def`, i.e. the
-  elaborator reading `FormalRV/PPM/Examples/*.qppm` off disk, folding that artifact's own `amps` and
-  `define` table, parsing that artifact's own `spec` lines, and reflecting the result.  Nothing here
-  is hand-written.  SINCE EVERY ARTIFACT ROW CARRIES ITS OWN ERROR BOUND (P8 v3, 2026-10-03) the
-  constants are `qppm_source_row_def`: the SOURCE's exact row (the `.prog` block, read by the same
-  strict reader in this artifact's own `amps` and `define` table, so the scope refusal below still
-  applies) beside the artifact's printed row `X_artifact`; §T proves in the kernel that the printed
-  row is the exact row transported (`SpecText.transportRow`, the unit's own logical-error term).
-
-  `qppm_spec_def` REFUSES a block with an unresolved name, so a constant existing below is itself
-  evidence that its clauses resolve.  Before `QppmFile.defines` existed, `groverIterate` could not
-  have been declared at all — its `l1Update(n, s, α)(x)` would have denoted `0`.
-
-  ## WHAT IS AND IS NOT CLAIMED HERE
-
-  These are the **statements**.  `ppmSpecSat` for each is OPEN: discharging it needs `hAgree` of
-  `FormalRV.QParamSpecPPM.Obligation.ppmSpecSat_of_denote_eq`, which is the (a)+(b1)+(b2)+(c) factorisation, and (b2) is
-  proved only at the SINGLE-FACTOR `Z` and `X` axes.  `scripts/CheckQppmObligations.lean` measures
-  the axis of every unit; of the 18 distinct statable units among the simple exercises, exactly
-  **three** — `nparH`, `hLayerCollapsed`, `mz` — have a single-qubit axis and are therefore the
-  only ones (b2) already covers.  The rest contain a `CX` and are blocked on mathematics.
-
-  AND THE AXIS COUNT EXCLUDES THE GADGET'S PARITY ANCILLA.  A quarter-rotation gadget for axis
-  `P` measures `P ⊗ Z anc[0]`, so a single-qubit `H` shows up as two Pauli factors.  Counting that
-  factor reported `nparH`/`hLayerCollapsed` as multi-factor and would have sent this file at the
-  wrong three targets.
-
-  ## §2 THE NON-VACUITY COMPANIONS ARE THE POINT OF THE SECOND HALF
-
-  AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE, and this tree has shipped that defect before —
-  a `∀ k` cell hypothesis no `k` satisfied, and a `requires` whose bound names were free and so read
-  as `0 = 0`.  `ppmSpecSat b …` with an unsatisfiable `b.pre` is TRUE and says nothing.  So every
-  target below is paired with a `_is_satisfiable` theorem exhibiting a witness, and a unit without
-  one must not be reported as proved even after `ppmSpecSat` is discharged.
--/
 import FormalRV.QParamSpecPPM.Semantics.Obligation
 import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
+
+/-!
+# PPM spec targets of the `primer` units, parsed from the artifacts
+
+This module binds the `ppmSpecSat` obligations of six `primer` units as constants parsed from disk by
+`qppm_source_row_def`: each constant is the source `.prog` block's exact row, read with the `primer.qppm`
+artifact's own `amps` and `define` table, beside the artifact's printed row `*_artifact`. The units `nparH`,
+`hLayerCollapsed` and `mz` have a single-qubit rotation axis; `probe`, `kickbackCX` and `qubitSwap` are
+multi-factor targets, stated here only. The first three are paired with non-vacuity
+witnesses (`nparH_is_satisfiable`, `hLayerCollapsed_is_satisfiable`, `mz_is_satisfiable`), and
+`nparH_transport`, ..., `qubitSwap_transport` check in the kernel that each printed row is
+`SpecText.transportRow` of the exact row with the unit's own logical-error term.
+
+`qppm_source_row_def` refuses a block with an unresolved name, so a constant existing here is evidence that
+its clauses resolve. The constants are statements; `ppmSpecSat` is not discharged here. The transport from the
+`.prog` obligation factors into the gate dictionary, the correction algebra, the gadget's channel identity
+(b2) and composition (`FormalRV.QParamSpecPPM.Obligation` §3), and (b2) is proved only at the single-factor `Z`
+and `X` axes, so units containing a `CX` are blocked on it. The axis count excludes the gadget's parity
+ancilla: a quarter-rotation gadget for axis `P` measures `P ⊗ Z anc[0]`, so a single-qubit `H` shows two
+Pauli factors. A `ppmSpecSat` whose precondition is unsatisfiable holds and says nothing; a unit without a
+satisfiability witness is not to be reported as proved even once `ppmSpecSat` is discharged.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
