@@ -16,7 +16,7 @@ namespace FormalRV.QParamSpecPPM.RzTruncationPacket
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.ScopedProgramComposition FormalRV.QParamSpecPPM.Junk
-open FormalRV.Examples.Primer.RzDropApproximation
+open FormalRV.QParamSpecPPM.RzDictionary (dropRz_error_at rz_channel_lipschitz_at)
 open scoped Matrix.Norms.L2Operator
 
 noncomputable def error (k : Nat) : ℝ := 2 * (Real.pi / (2 : ℝ) ^ k)

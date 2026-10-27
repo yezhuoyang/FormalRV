@@ -92,8 +92,8 @@ rotation sign in the depth-one frame rule, without discarding a relative phase. 
 theorem rz_pi_sign (dim Q : Nat) (hQ : Q < dim) :
     uc_eval (BaseUCom.Rz Real.pi Q : BaseUCom dim) =
       uc_eval (BaseUCom.Rz (-Real.pi) Q : BaseUCom dim) := by
-  rw [FormalRV.Examples.Primer.RzDropApproximation.rz_matrix_at dim Q hQ,
-    FormalRV.Examples.Primer.RzDropApproximation.rz_matrix_at dim Q hQ]
+  rw [FormalRV.QParamSpecPPM.RzDictionary.rz_matrix_at dim Q hQ,
+    FormalRV.QParamSpecPPM.RzDictionary.rz_matrix_at dim Q hQ]
   congr 1
   funext i
   split_ifs
@@ -211,9 +211,9 @@ theorem quarter_z_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv) (dim
 theorem rz_matrix_add (dim Q : Nat) (hQ : Q < dim) (α β : ℝ) :
     uc_eval (BaseUCom.Rz β Q : BaseUCom dim) * uc_eval (BaseUCom.Rz α Q : BaseUCom dim) =
       uc_eval (BaseUCom.Rz (α + β) Q : BaseUCom dim) := by
-  rw [FormalRV.Examples.Primer.RzDropApproximation.rz_matrix_at dim Q hQ,
-    FormalRV.Examples.Primer.RzDropApproximation.rz_matrix_at dim Q hQ,
-    FormalRV.Examples.Primer.RzDropApproximation.rz_matrix_at dim Q hQ,
+  rw [FormalRV.QParamSpecPPM.RzDictionary.rz_matrix_at dim Q hQ,
+    FormalRV.QParamSpecPPM.RzDictionary.rz_matrix_at dim Q hQ,
+    FormalRV.QParamSpecPPM.RzDictionary.rz_matrix_at dim Q hQ,
     Matrix.diagonal_mul_diagonal]
   congr 1
   funext i
