@@ -1866,6 +1866,23 @@ let c5_witness () = Lazy.force c5_witness_cache
    point, not at every parameter value. *)
 let point_env : (string -> Sysc_box.env option) ref = ref (fun _ -> None)
 let c5_point_proved = ref 0
+let c6_point_proved = ref 0
+
+(* A unit's environment at the point as a substitution of the names with one value (a formal first,
+   then a program parameter of that name) and the bounds of the names with a range, as facts `a >= b` *)
+let point_subst (env : Sysc_box.env) : (idx -> idx) * (idx * idx) list =
+  let env = List.fold_left (fun acc (x, i) -> if List.mem_assoc x acc then acc else (x, i) :: acc) [] env in
+  let one = List.filter_map (fun (x, (lo, hi)) -> if hi = Some lo then Some (x, Lit lo) else None) env in
+  let ranged = List.concat_map (fun (x, (lo, hi)) ->
+      if hi = Some lo then []
+      else (Var x, Lit lo) :: (match hi with Some h -> [ (Lit h, Var x) ] | None -> [])) env in
+  ((fun x -> if one = [] then x else fold (subst_idx one x)), ranged)
+
+(* the prover's context of facts `a >= b` *)
+let ctx_of_facts (facts : (idx * idx) list) : Sysc_prove.ctx =
+  let c0 = Sysc_prove.empty () in
+  List.fold_left (fun c (a, b) ->
+    Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 a) (Sysc_prove.poly c0 b))) c0 facts
 
 let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : string -> string list)
     ~(framed : string -> bool) ?(requires : Requires.t = []) (rep : c5_report) (u : unit_) : extent =
@@ -2061,17 +2078,10 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     match at_point with
     | None -> false
     | Some env ->
-        let env = List.fold_left (fun acc (x, i) -> if List.mem_assoc x acc then acc else (x, i) :: acc) [] env in
-        let one = List.filter_map (fun (x, (lo, hi)) -> if hi = Some lo then Some (x, Lit lo) else None) env in
-        let ranged = List.concat_map (fun (x, (lo, hi)) ->
-            if hi = Some lo then []
-            else (Var x, Lit lo) :: (match hi with Some h -> [ (Lit h, Var x) ] | None -> [])) env in
-        let sub x = if one = [] then x else fold (subst_idx one x) in
+        let sub, ranged = point_subst env in
         let saved = !ctx and saved_src = !src in
         let facts = List.map (fun (a, b) -> (sub a, sub b)) saved_src @ ranged in
-        let c0 = Sysc_prove.empty () in
-        ctx := List.fold_left (fun c (a, b) ->
-            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 a) (Sysc_prove.poly c0 b))) c0 facts;
+        ctx := ctx_of_facts facts;
         src := facts;
         let r = Fun.protect ~finally:(fun () -> ctx := saved; src := saved_src) (fun () -> f sub) in
         if r then incr c5_point_proved;
@@ -2614,10 +2624,30 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
   let shifted : (string * idx) list ref = ref [] in
   (* the dispatch arms around a statement, innermost first: they fix its context and its shifts *)
   let arms_in : (idx * int) list ref = ref [] in
+  (* the arms' facts as expressions `a >= b`, for `point-checks` *)
+  let src : (idx * idx) list ref = ref [] in
   let holds (k : unit -> bool) =
     k () || (Sysc_prove.strong := true; Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k) in
+  (* `point-checks`: [f sub c] with the unit's names of one value at the point replaced by [sub] and
+     the arms' facts and [extra] rewritten by it in the context [c] (Sysc.compile_shared sets the
+     environments, as for C5) *)
+  let at_point = !point_env name in
+  let with_point (extra : (idx * idx) list) (f : (idx -> idx) -> Sysc_prove.ctx -> bool) : bool =
+    match at_point with
+    | None -> false
+    | Some env ->
+        let sub, ranged = point_subst env in
+        let r = f sub (ctx_of_facts (List.map (fun (a, b) -> (sub a, sub b)) (extra @ !src) @ ranged)) in
+        if r then incr c6_point_proved;
+        r in
   let with_arm (sel : idx) (n : int) (k : unit -> 'a) : 'a =
-    let saved = !ctx and saved_arms = !arms_in in
+    let saved = !ctx and saved_arms = !arms_in and saved_src = !src in
+    src := [ (sel, Lit n); (Lit n, sel) ]
+           @ (match fold sel, n with
+              | Sub (Lit 1, Sub (Lit 1, x)), 1 -> [ (x, Lit 1) ]
+              | Sub (Lit 1, Sub (Lit 1, x)), 0 -> [ (Lit 0, x) ]
+              | _ -> [])
+           @ saved_src;
     let p = Sysc_prove.psub (Sysc_prove.poly c0 sel) (Sysc_prove.pconst n) in
     let c = Sysc_prove.extend (Sysc_prove.extend saved p) (Sysc_prove.pneg p) in
     (* a presence `1 - (1 - x)` (how the `.qec` writes x >= 1): arm 1 gives x >= 1, arm 0 x <= 0 *)
@@ -2635,7 +2665,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
      | _ -> ());
     ctx := c;
     arms_in := (sel, n) :: saved_arms;
-    Fun.protect ~finally:(fun () -> ctx := saved; shifted := saved_shift; arms_in := saved_arms) k in
+    Fun.protect ~finally:(fun () -> ctx := saved; shifted := saved_shift; arms_in := saved_arms; src := saved_src) k in
   (* the survey below reads the ends once more: it says nothing *)
   let surveying = ref false in
   let trace m = if span_tracing name && not !surveying then Printf.eprintf "[span] %s: %s\n%!" name m in
@@ -2905,7 +2935,10 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                             && holds (fun () -> Sysc_prove.geq ~ctx:!ctx per
                                          (fold (Gexpr.subst_idx [ (v, Sub (hi, Lit 1)) ] e))))
                         || template_fit v (fold e) per (fun j k -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx k j))
-                        || geq_by_bounds (fun x y -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx x y)) per e in
+                        || geq_by_bounds (fun x y -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx x y)) per e
+                        (* `point-checks`: at the parameter point, over lo <= v <= hi - 1 *)
+                        || with_point [ (Var v, lo); (hi, Add (Var v, Lit 1)) ] (fun sub c ->
+                             holds (fun () -> Sysc_prove.geq ~ctx:c (sub per) (sub e))) in
                       if span_tracing name then
                         Printf.eprintf "[span] %s: trip of %s: %s <= step %s: %b\n%!" name v (pp (fold e)) (pp (fold per)) ok;
                       (* a goal not proved: a sampled valuation where the end exceeds the step, if any *)
@@ -2988,7 +3021,9 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                 rep.span_proved <- rep.span_proved + List.length members
               else
                 List.iter (fun e ->
-                  if check_end e then rep.span_proved <- rep.span_proved + 1
+                  if check_end e
+                     || with_point [] (fun sub c -> holds (fun () -> Sysc_prove.geq ~ctx:c (sub span) (sub e)))
+                  then rep.span_proved <- rep.span_proved + 1
                   else rep.span_open <- Printf.sprintf "%s: an operation ending at %s is not proved within the declared span %s"
                       name (pp (fold e)) (pp (fold span)) :: rep.span_open) members) (List.rev !order)
         | None ->
@@ -3089,6 +3124,7 @@ let reset () =
   empty_ranges := false;
   point_env := (fun _ -> None);
   c5_point_proved := 0;
+  c6_point_proved := 0;
   ck_n := 0;
   ck_t := 0.0;
   ck_len := 0;

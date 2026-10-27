@@ -9,6 +9,18 @@
 
 open Formalrv_compile
 
+(* SYSC_REPLAY_POINT=file (`name=value` lines, as --point): `point-checks` at that point, each unit's
+   formals over the instances called there (no maintenance rounds as roots) *)
+let replay_point (units : Sysc_ir.unit_ list) =
+  match Sys.getenv_opt "SYSC_REPLAY_POINT" with
+  | Some file ->
+      let params = List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
+        | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
+        | _ -> None) (String.split_on_char '\n' (Artifact_io.read_file file)) in
+      let b = Sysc_box.compute ~params ~roots:[] units in
+      Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n))
+  | None -> ()
+
 let () =
   let path = match Array.to_list Sys.argv with
     | [ _; p ] -> p | _ -> prerr_endline "usage: sysc_listing_replay dump"; exit 2 in
@@ -39,16 +51,7 @@ let () =
      | None -> ());
     Sysc_expand.explicit_maintenance := explicit;
     Gexpr.tight_division := true;
-    (* SYSC_REPLAY_POINT=file (`name=value` lines, as --point): `point-checks` at that point, each
-       unit's formals over the instances called there (no maintenance rounds as roots) *)
-    (match Sys.getenv_opt "SYSC_REPLAY_POINT" with
-     | Some file ->
-         let params = List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
-           | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
-           | _ -> None) (String.split_on_char '\n' (Artifact_io.read_file file)) in
-         let b = Sysc_box.compute ~params ~roots:[] i.Sysc.c5_units in
-         Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n))
-     | None -> ());
+    replay_point i.Sysc.c5_units;
     let t0 = Unix.gettimeofday () in
     let r = Gexpr.with_physical_fold_cache (fun () -> Sysc.c5_run i) in
     Printf.printf "C5 allocation: %d separations proved, %d not proved, %.1f s\n" r.Sysc_keep.separations
@@ -98,6 +101,7 @@ let () =
   List.iter (fun (k, v) -> Sys_ast.register_table k v) tables;
   Sysc_expand.explicit_maintenance := explicit;
   Gexpr.tight_division := true;
+  replay_point checked.Sysc.lasc;
   (* the round helpers' names are read with the file's codes (listing_report sets them; a partial
      replay does not go through it) *)
   Sysc_expand.file_codes := (if Qec_families.is_multi checked.Sysc.lqec then checked.Sysc.lqec.Qec_ast.codes else []);
@@ -130,7 +134,9 @@ let () =
        Printf.printf "C6 spans (%s): %d proved, %d not compared, %d not proved, %.1f s\n" l
          sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open)
          (Unix.gettimeofday () -. t0);
-       List.iteri (fun i m -> if i < 40 then print_endline ("C6 SPAN DETAIL: " ^ m)) (List.rev sr.Sysc_keep.span_open);
+       if !Sysc_keep.c6_point_proved > 0 then
+         Printf.printf "C6 spans at the parameter point: %d of those\n" !Sysc_keep.c6_point_proved;
+       List.iteri (fun i m -> if i < 400 then print_endline ("C6 SPAN DETAIL: " ^ m)) (List.rev sr.Sysc_keep.span_open);
        exit 3
    | None -> ());
   (* SYSC_REPLAY_K6=a,b: only K6 with the C6 dependences on these units (`program` for the

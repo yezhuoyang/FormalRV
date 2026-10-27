@@ -177,8 +177,11 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
     (if i.lasc = [] then [] else
        [ Printf.sprintf "C6 dependences (within scopes): %d orderings proved, %d not compared, %d violated"
            rep.Sysc_keep.ordered rep.Sysc_keep.not_compared (List.length rep.Sysc_keep.c6_open) ])
-    @ [ Printf.sprintf "C6 spans: %d ends proved within their unit's declared span, %d scopes not compared, %d not proved"
-          sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open) ]
+    @ [ Printf.sprintf "C6 spans: %d ends proved within their unit's declared span%s, %d scopes not compared, %d not proved"
+          sr.Sysc_keep.span_proved
+          (if !Sysc_keep.c6_point_proved = 0 then ""
+           else Printf.sprintf " (%d of them at the parameter point only, `point-checks`)" !Sysc_keep.c6_point_proved)
+          sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open) ]
     (* report-only mode lists up to 400, as L3 does: the open obligations a prover change is judged on *)
     @ List.filteri (fun k _ -> k < (if report_only then 400 else 12)) (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Sysc_keep.span_open)) in
   (* the round helpers' names are read with the file's codes (a replayed dump has not run P2) *)
