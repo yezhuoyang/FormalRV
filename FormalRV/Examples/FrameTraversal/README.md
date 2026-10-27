@@ -62,16 +62,5 @@ python3 -m unittest ftq_vm.test_frame_traversal
 dune runtest --root ftq_vm/ocaml
 ```
 
-The final VM suite passes 321 tests. Build and audit logs are under
-`compiler/_scratch/resource-review/frame-traversal-*`.
-
-## Check this example
-
-From the repository root:
-
-```sh
-python3 -m unittest ftq_vm.test_frame_traversal
-```
-
 Use the parameters and machine declared by this example. Negative controls are
 expected to be refused; a passing component check is not a full-paper resource result.
