@@ -293,27 +293,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.OutcomesChain
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepRow
 
 /-!
-# Source-specific Hoare migration
+# Build target `FormalRV.Targets.HoareContracts`
 
-This target checks the shared calculus and the concrete migrated chains. The canonical
-GE2021 and CainXu2026 endpoints supply their top-level callee implementations and establish
-their parsed semantic contracts, including the named success bounds, under the source
-requirements. The general multiple-piece lookup and all three power-product rows have
-universal local contracts. The masked-phase and Gidney2025 lookup rows quantify over
-coherent amplitudes. Each executed first-loop lookup consumes its parsed contract with
-all callee guards derived from the repaired parent guard. The shifted adder and X-readout
-calls also consume their source contracts. The two copy calls consume the universal coherent
-cascade row. The adjacent lookup/adder/readout sequence proves both state handoffs, including
-fresh records, and retains the modular sum and clean carries. The parent table requirement
-identifies the computed ANF word with its intended arithmetic lookup. The complete first-loop
-invariant now carries every rail and all future records through all five source-bound calls.
-The canonical range rule proves the entire parsed loop, and its original gLoop1 source Block
-is discharged under every parsed binder. Coherent phases across operand binders remain open.
-The vent source row now preserves relative phases across arbitrary target amplitudes, with
-physical records explicit. Its universal Block and SemanticAt, parsed cancellation interface
-and normalized identity counterexample reuse the existing off-diagonal channel theorem.
-The Gidney2025 full chain and complete recursive coverage and composition remain open.
-Its target is the parsed `.prog` source semantics; PPM compilation contracts have separate owners.
-Current proof boundaries are recorded in `DesignReview_2026_09_04/CoherentVent_2026_09_09.md`;
-the previous semantic-closure pass is recorded separately in `SemanticClosure.md`.
+The Hoare contracts of the parsed paper sources (GE2021, Gidney2025, CainXu2026, Textbook) with the
+shared composition, arithmetic and readout rules they use. CI builds it through
+`scripts/build/build_hoare.py`, which first re-elaborates every program binding it reaches (Lake does
+not track the `.prog` files those modules read). It is part of `FormalRV.Targets.All`.
 -/

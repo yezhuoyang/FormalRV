@@ -22,7 +22,7 @@
     "paths": "FormalRV.lean, FormalRV/Targets/**",
     "status": "core",
     "level": "component",
-    "purpose": "The default `lake build` target is the core only: FormalRV.lean imports the language stack, the compiler proofs, Shor, Arithmetic and QEC. FormalRV/Targets/{Examples,Gidney2025,GidneyEkera2021,CainXu2026,Vanilla,AuditShared}.lean are the aggregators of the examples and the paper audits; FormalRV/Targets/All.lean imports everything and is the full build (`lake build FormalRV.Targets.All`), used by CI and by the shared full build.",
+    "purpose": "The default `lake build` target is the core only: FormalRV.lean imports the language stack, the compiler proofs, Shor, Arithmetic and QEC. FormalRV/Targets/<Paper>.lean, Examples.lean and AuditShared.lean are the aggregators of the paper audits, the examples and the shared audit rules; HoareContracts.lean gathers the Hoare contracts of the parsed paper sources, which CI builds through scripts/build/build_hoare.py after re-reading their program bindings; FormalRV/Targets/All.lean imports everything and is the full build (`lake build FormalRV.Targets.All`), used by CI and by the shared full build.",
     "add_here": "Import a new general module from FormalRV.lean; a new example module from Targets/Examples.lean; a new audit module from its paper aggregator. A module that no target imports is not checked by any build.",
     "entry_points": "lake build FormalRV (core); lake build FormalRV.Targets.<Paper>; lake build FormalRV.Targets.All"
   },

@@ -5,6 +5,7 @@ import FormalRV.Targets.GidneyEkera2021
 import FormalRV.Targets.CainXu2026
 import FormalRV.Targets.Textbook
 import FormalRV.Targets.AuditShared
+import FormalRV.Targets.HoareContracts
 import FormalRV.Targets.Beverland2022
 import FormalRV.Targets.Pinnacle
 import FormalRV.Targets.Zhou2025
