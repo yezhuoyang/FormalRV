@@ -26,6 +26,7 @@ import FormalRV.QParamSpec.QParam.QParamMeaning
 -- THE ONE PROOF PATH.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
 -- NOT here — a row that re-derives them is building a second rail.
 import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.QParamSpec.Basis.AscProductBasis
 -- §15's RELEASE row.  MEASURED BEFORE ADDING, because this tree counts builds in 40-minute
 -- units: `ZeroAt` is ALREADY in scope through `Grover.lean` (which `Rail` pulls transitively), so
 -- this import costs `MeasAdderClassical`, not the 4,700-line module.  The release calculus is
@@ -1039,7 +1040,7 @@ theorem djOracle_correct (F : Nat) (c : Ctx) (dim N A : Nat)
   have hpre : Ket.toVec primerDefs (F0+1) c' dim
         (.w (.tensor (.ketE (.var "x") (.range .q (.lit 0) (.var "n")))
                      (.ketMinus (.one .q (.var "n")))))
-      = FormalRV.Examples.DJ.Spec.minusAt dim N
+      = FormalRV.QParamSpec.Basis.minusAt dim N
           (basisOf primerDefs (F0+1) c'
             (Writer.ketE (.var "x") (.range .q (.lit 0) (.var "n"))) (fun _ => false)) := by
     rw [BasisRail.toVec_tensor_minus primerDefs (F0+1) c' dim _ rfl (SExpr.var "n"), hnN]
@@ -1415,8 +1416,9 @@ theorem hIter_value (F : Nat) (c : Ctx) (N v b : Nat) :
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
 /-- **`n` `H`s ON ONE WIRE MEET THE CORPUS SPEC**, ∀ `dim`, ∀ `n`, ∀ `v < 2`.
 
-The whole content is `H² = I`: Rail §14e `c_eval_hRepeat` gives the channel as `I` at even `n` and
-`H` at odd `n`, and §12b's `hIter_value` says the parsed coefficients are exactly that case split.
+The whole content is `H² = I`: `BasisAsc.c_eval_hRepeat` (`Basis/AscProductBasis`) gives the
+channel as `I` at even `n` and `H` at odd `n`, and §12b's `hIter_value` says the parsed
+coefficients are exactly that case split.
 The row matches them.
 
 Not a Σ like `nparH`'s: this one carries a RELATIVE phase, `(-1)^(v*b)/√2`, which the density
@@ -1439,7 +1441,7 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
         (fun acc _ => Com.useq acc (Com.embedU (BaseUCom.H B))) Com.cskip) := by
   refine BasisRail.specTriple_of_conjugation hLayerReq primerDefs (F + 2) c dim _
     (if N % 2 = 0 then 1 else uc_eval (BaseUCom.H B : BaseUCom dim))
-    (BasisRail.c_eval_hRepeat dim B hB N) _ _ hLayer_assumes hLayer_ensures rfl ?_
+    (FormalRV.QParamSpec.BasisAsc.c_eval_hRepeat dim B hB N) _ _ hLayer_assumes hLayer_ensures rfl ?_
   rw [hLayer_binders]
   intro jv hjv
   rw [show toN (SExpr.evalF primerDefs (F + 2) c (SExpr.lit 2)) = 2 from by

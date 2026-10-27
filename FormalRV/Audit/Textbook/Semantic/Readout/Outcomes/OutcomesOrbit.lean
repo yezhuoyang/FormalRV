@@ -1074,7 +1074,7 @@ theorem shorBandRead_eq_avg_qpe_prob (dim rec m bits N aa r v : Nat)
                   • f_to_vec dim (mcpState m bits (revN m y) (modexpAcc m N aa m x)))ᴴ))
       = (((1 / (r : ℝ)) * ∑ s : Fin r,
             qpe_prob m (revN m v) ((s.val : ℝ) / (r : ℝ)) : ℝ) : ℂ) := by
-  rw [← FormalRV.QParamSpec.QParamSpec.Bridge.grover_readsProb_eq]
+  rw [← FormalRV.Examples.Grover.Spec.grover_readsProb_eq]
   exact shorRecordRead_eq_avg_qpe_prob dim rec m bits N aa r v hord hN hNb hbr hdim hv
 
 #print axioms readsProb_outerOf

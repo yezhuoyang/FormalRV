@@ -31,9 +31,10 @@ import FormalRV.Arithmetic.Correctness
 -- for `decodeReg_eq_mod_of_testBit` / `decodeReg_succ_eq`, which `mod_two_pow_succ` below is
 --   derived from rather than re-proved by hand against `Nat.testBit`.
 import FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
--- for `minusAt` / `cnot_minusAt`, the `|−⟩` calculus §14b joins `toVec` to.  NOT a cycle:
--- nothing in `DJ.lean`'s closure imports `Corpus.*` (checked 2026-08-23).
-import FormalRV.Examples.DJ.GadgetSpec
+-- for `minusAt` / `cnot_minusAt`, the `|−⟩` state and its kickback, which §14b joins `toVec` to.
+import FormalRV.QParamSpec.Basis.MinusKickback
+-- for `conj_outer_product` / `smul_outer_product`, which §14's phase driver uses.
+import FormalRV.Shor.MeasuredANDUncompute
 -- for `unrollAsc` / `elab_forRange`, which §10 lowers.
 import FormalRV.QParam.Elab
 -- for `comUnitary` / `c_eval_of_comUnitary` — §14's CASCADE arm.  This module is the CANONICAL
@@ -3853,8 +3854,9 @@ emits exactly `minusAt`'s two branches and the coefficients agree (`1/√2 = √
 in the time budgeted.  It is a COMPUTATION, not a mathematical gap."  Discharged here.
 
 IN RAIL, NOT IN `DJParsed`, because `kickbackCX`, `djOracle`, `dj`, `mcz` and `groverOracle` all
-need the SAME object.  Stated against DJ's `minusAt` rather than re-spelling its two branches, so
-there is one `|−⟩` state in the tree and not two (`one-canonical-proof-path-no-second-rail`). -/
+need the SAME object.  Stated against `Basis.minusAt` (`Basis/MinusKickback.lean`) rather than
+re-spelling its two branches, so there is one `|−⟩` state in the tree and not two
+(`one-canonical-proof-path-no-second-rail`). -/
 
 private theorem one_div_sqrt2_C :
     (1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
@@ -3881,16 +3883,16 @@ private theorem inv_sqrt2_C :
 --   public twin.  A THIRD copy still lives at `FormalRV.Examples.DJ.Parsed.lean:615` — out of this lane, but it is
 --   now the ONLY remaining duplicate (`one-canonical-proof-path-no-second-rail`).
 
-/-- **`|−⟩_q[e]` ON TOP OF A BASIS WRITER IS DJ's `minusAt`.**  The `⊗` runs the right
+/-- **`|−⟩_q[e]` ON TOP OF A BASIS WRITER IS `minusAt`.**  The `⊗` runs the right
     writer on the single branch the left one produced, so the whole state is `minusAt` at the
     `|−⟩` wire over the basis assignment the left writer wrote. -/
 theorem toVec_tensor_minus (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (hw : isBasisWriter w = true) (e : SExpr) :
     Ket.toVec de fuel c dim (.w (.tensor w (.ketMinus (.one .q e))))
-      = FormalRV.Examples.DJ.Spec.minusAt dim (toN (SExpr.evalF de fuel c e))
+      = FormalRV.QParamSpec.Basis.minusAt dim (toN (SExpr.evalF de fuel c e))
           (basisOf de fuel c w (fun _ => false)) := by
   simp [Ket.toVec, Ket.denote, Writer.denote, denote_singleton_of_isBasis de fuel c w hw,
-        Band.wires, branchOver, FormalRV.Examples.DJ.Spec.minusAt, neg_one_div_sqrt2_C,
+        Band.wires, branchOver, FormalRV.QParamSpec.Basis.minusAt, neg_one_div_sqrt2_C,
         setAt_eq_update, inv_sqrt2_C]
 
 /-- **THE KICKBACK, ON THE CORPUS RAIL — the phase rows' workhorse.**  A `CX` whose TARGET
@@ -3898,8 +3900,8 @@ theorem toVec_tensor_minus (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     off the CONTROL's bit.  §14's driver wants exactly this shape, so a kickback row is now this
     lemma plus a value-calculus step and nothing else.
 
-    This is `cnot_minusAt` (DJ.lean:1698) lifted from `minusAt` onto the PARSE, which is what
-    `the-obligation-must-BE-the-parse` asks for. -/
+    This is `cnot_minusAt` (`Basis/MinusKickback.lean`) lifted from `minusAt` onto the PARSE,
+    which is what `the-obligation-must-BE-the-parse` asks for. -/
 theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (hw : isBasisWriter w = true) (e : SExpr) (b : Nat)
     (hb : b < dim) (ht : toN (SExpr.evalF de fuel c e) < dim)
@@ -3909,7 +3911,7 @@ theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
       = (if (basisOf de fuel c w (fun _ => false)) b then (-1 : ℂ) else 1)
           • Ket.toVec de fuel c dim (.w (.tensor w (.ketMinus (.one .q e)))) := by
   rw [toVec_tensor_minus de fuel c dim w hw e]
-  exact FormalRV.Examples.DJ.Spec.cnot_minusAt dim b _ hb ht hbt _
+  exact FormalRV.QParamSpec.Basis.cnot_minusAt dim b _ hb ht hbt _
 
 /-! ### §14c THE CNOT **CASCADE** INTO A `|−⟩` WIRE IS A SINGLE SIGN
 
@@ -3963,9 +3965,9 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
             ((List.range m).foldl (fun acc k => Com.useq acc
                 (if a.testBit k then Com.embedU (BaseUCom.CNOT k N) else Com.cskip))
               Com.cskip) = some u
-        ∧ uc_eval u * FormalRV.Examples.DJ.Spec.minusAt dim N g
+        ∧ uc_eval u * FormalRV.QParamSpec.Basis.minusAt dim N g
             = (if maskParity a g m then (-1 : ℂ) else 1)
-              • FormalRV.Examples.DJ.Spec.minusAt dim N g := by
+              • FormalRV.QParamSpec.Basis.minusAt dim N g := by
   intro m
   induction m with
   | zero =>
@@ -3990,11 +3992,11 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
                   else BaseUCom.SKIP) * uc_eval u from rfl,
             Matrix.mul_assoc, hact, Matrix.mul_smul]
         have hcell : uc_eval (if a.testBit k then (BaseUCom.CNOT k N : BaseUCom dim)
-              else BaseUCom.SKIP) * FormalRV.Examples.DJ.Spec.minusAt dim N g
+              else BaseUCom.SKIP) * FormalRV.QParamSpec.Basis.minusAt dim N g
             = (if a.testBit k && g k then (-1 : ℂ) else 1)
-              • FormalRV.Examples.DJ.Spec.minusAt dim N g := by
+              • FormalRV.QParamSpec.Basis.minusAt dim N g := by
           by_cases hb : a.testBit k
-          · rw [if_pos hb, FormalRV.Examples.DJ.Spec.cnot_minusAt dim k N hkd hN hkN g, hb]
+          · rw [if_pos hb, FormalRV.QParamSpec.Basis.cnot_minusAt dim k N hkd hN hkN g, hb]
             simp
           · rw [if_neg hb, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
             simp [hb]
@@ -4255,40 +4257,15 @@ theorem toBaseCom_unrollAsc_HW {dim : Nat} (venv : List (String × Nat))
   intro n
   rw [toBaseCom_unrollAsc [] dim venv 0 cell _ hcell n, hBandComW_eq_foldl]
 
-/-! ### §14e AN INVOLUTION REPEATED — `H^n` IS `I` OR `H`
+/-! ### §14e `H` IS AN INVOLUTION
 
-`primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times, and its `ensures` is a Σ whose
-coefficients (`hIter`) are exactly that parity case split. The content is `H² = I` and nothing
-else, so it is stated over an arbitrary involution and the `H` instance is two lines. -/
-
-/-- **A CONSTANT PRODUCT OF AN INVOLUTION COLLAPSES BY PARITY.** -/
-theorem prodAsc_const_involutive {dim : Nat} (M : Square dim) (hM : M * M = 1) :
-    ∀ n, FormalRV.Examples.DJ.Spec.prodAsc (fun _ => M) n = if n % 2 = 0 then 1 else M := by
-  intro n
-  induction n with
-  | zero => simp [FormalRV.Examples.DJ.Spec.prodAsc]
-  | succ k ih =>
-      rw [FormalRV.Examples.DJ.Spec.prodAsc_succ, ih]
-      by_cases hk : k % 2 = 0
-      · rw [if_pos hk, Matrix.mul_one, if_neg (by omega)]
-      · rw [if_neg hk, hM, if_pos (by omega)]
+`primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times; the parity collapse of that loop,
+`c_eval_hRepeat`, is in `Basis/AscProductBasis.lean` beside the ascending product it folds. -/
 
 /-- `H` on a wire in range IS an involution. -/
 theorem uc_eval_H_involutive (dim q : Nat) (hq : q < dim) :
     uc_eval (BaseUCom.H q : BaseUCom dim) * uc_eval (BaseUCom.H q : BaseUCom dim) = 1 := by
   rw [FormalRV.QParam.Ex1.uc_eval_H_eq_pad, pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id hq]
-
-/-- **`n` `H`s ON ONE WIRE, AS A CONJUGATION.**  The form `specTriple_of_conjugation`
-    consumes: `I` at even `n`, `H` at odd `n`. -/
-theorem c_eval_hRepeat (dim q : Nat) (hq : q < dim) (n : Nat) (ρ : DensityMat dim) :
-    c_eval ((List.range n).foldl
-        (fun acc _ => Com.useq acc (Com.embedU (BaseUCom.H q))) Com.cskip) ρ
-      = (if n % 2 = 0 then 1 else uc_eval (BaseUCom.H q : BaseUCom dim)) * ρ
-        * (if n % 2 = 0 then 1 else uc_eval (BaseUCom.H q : BaseUCom dim))ᴴ := by
-  rw [FormalRV.Examples.DJ.Spec.c_eval_foldl_conj
-        (fun _ => Com.embedU (BaseUCom.H q)) (fun _ => uc_eval (BaseUCom.H q))
-        (fun _ _ => rfl) n ρ,
-      prodAsc_const_involutive _ (uc_eval_H_involutive dim q hq) n]
 
 /-- **ANTI-VACUITY.**  `cnotCascade_minusAt`'s bounded hypothesis is inhabited AND the sign is
     really `-1` somewhere — a witness at parity `false` would be met by the identity and would not

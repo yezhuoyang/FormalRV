@@ -121,6 +121,10 @@ import FormalRV.QParam.ExH_QFT
 -- REUSE: `outcomeProb` is the repo's Born read-off over `c_eval` output, and `pureOf` is its
 -- basis state.  §3 generalises `outcomeProb` from one wire to a BAND and proves the two agree.
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
+-- the core's band projector, Born read-off and `|−⟩` projector, which §13 ties DJ's spellings to.
+import FormalRV.QParamSpec.QParam.QParamBridge
+-- the `|−⟩` state `minusAt` and its kickback lemmas, which §12.5 builds on.
+import FormalRV.QParamSpec.Basis.MinusKickback
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -137,6 +141,7 @@ open FormalRV.Shor.Program.Layering (opSupports)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
+open FormalRV.QParamSpec.Basis (minusAt minusAt_update_self cnot_minusAt z_minusAt x_minusAt)
 open Matrix
 
 /-! ## §0. The object under spec, and its three parameters
@@ -1684,54 +1689,11 @@ already in the tree, and no `2ⁿ`-term sum appears anywhere in the argument.
 
 Everything in this section is ∀-quantified in `dim`, in the wires and in the surrounding assignment.
 `§12.4`'s `ovPsi` is the `dim = 4, c = 1` instance (`ovPsi_eq_minusAt`, by `rfl`).
+
+The state `minusAt dim c f` (`|−⟩` on wire `c`, `|f⟩` elsewhere) and its gate lemmas
+(`cnot_minusAt`, `z_minusAt`, `x_minusAt`, `minusAt_update_self`) are general and live in
+`QParamSpec/Basis/MinusKickback.lean`; the basis rail's `|−⟩` arm uses them too.
 -/
-
-/-- `|−⟩` on wire `c`, `|f⟩` everywhere else.  `f c` is IGNORED (both branches overwrite it),
-    which is what makes the update lemmas below unconditional. -/
-noncomputable def minusAt (dim c : Nat) (f : Nat → Bool) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
-  (Real.sqrt 2 / 2 : ℂ) • f_to_vec dim (update f c false)
-    + ((-1 : ℂ) * (Real.sqrt 2 / 2 : ℂ)) • f_to_vec dim (update f c true)
-
-theorem minusAt_update_self (dim c : Nat) (f : Nat → Bool) (v : Bool) :
-    minusAt dim c (update f c v) = minusAt dim c f := by
-  simp only [minusAt, update_idem]
-
-/-- **THE KICKBACK.**  A `CNOT` whose TARGET is in `|−⟩` does not entangle: it multiplies by
-    `(−1)^{control}` and leaves the state alone.  This is the one object DJ's `S` was missing. -/
-theorem cnot_minusAt (dim b c : Nat) (hb : b < dim) (hc : c < dim) (hbc : b ≠ c)
-    (f : Nat → Bool) :
-    uc_eval (BaseUCom.CNOT b c : BaseUCom dim) * minusAt dim c f
-      = (if f b then (-1 : ℂ) else 1) • minusAt dim c f := by
-  have hb0 : update f c false b = f b := update_neq f c b false hbc
-  have hb1 : update f c true b = f b := update_neq f c b true hbc
-  simp only [minusAt, Matrix.mul_add, Matrix.mul_smul,
-    f_to_vec_CNOT_proved dim b c _ hb hc hbc, update_eq, hb0, hb1, update_idem]
-  by_cases h : f b
-  · simp only [h, if_pos, Bool.false_xor, Bool.true_xor, Bool.not_true, Bool.not_false]
-    module
-  · simp only [h, if_neg, Bool.false_xor, Bool.true_xor, Bool.not_true, Bool.not_false,
-      Bool.false_eq_true, if_false]
-    module
-
-/-- …and a `Z` on the SAME control wire does exactly the same thing. -/
-theorem z_minusAt (dim b c : Nat) (hb : b < dim) (hbc : b ≠ c) (f : Nat → Bool) :
-    uc_eval (BaseUCom.Z b : BaseUCom dim) * minusAt dim c f
-      = (if f b then (-1 : ℂ) else 1) • minusAt dim c f := by
-  have hb0 : update f c false b = f b := update_neq f c b false hbc
-  have hb1 : update f c true b = f b := update_neq f c b true hbc
-  simp only [minusAt, Matrix.mul_add, Matrix.mul_smul,
-    f_to_vec_Z_uc_eval dim b hb, hb0, hb1]
-  module
-
-/-- An `X` off the `|−⟩` wire just flips its own bit. -/
-theorem x_minusAt (dim i c : Nat) (hi : i < dim) (hic : i ≠ c) (f : Nat → Bool) :
-    uc_eval (BaseUCom.X i : BaseUCom dim) * minusAt dim c f
-      = minusAt dim c (update f i (!f i)) := by
-  have h0 : update f c false i = f i := update_neq f c i false hic
-  have h1 : update f c true i = f i := update_neq f c i true hic
-  simp only [minusAt, Matrix.mul_add, Matrix.mul_smul, f_to_vec_X_uc_eval dim i hi,
-    h0, h1, update_comm f c i false (!f i) (Ne.symm hic),
-    update_comm f c i true (!f i) (Ne.symm hic)]
 
 /-! ### Labels, and the two branches of `minusAt` are distinct -/
 
@@ -2004,10 +1966,6 @@ theorem probAllRecordsZero_minusAt (dim rec c n : Nat) (hc : c < dim)
 
 theorem ovPsi_eq_minusAt : ovPsi = minusAt 4 1 (fun _ => false) := rfl
 
-#verify_clean FormalRV.Examples.DJ.Spec.minusAt_update_self
-#verify_clean FormalRV.Examples.DJ.Spec.cnot_minusAt
-#verify_clean FormalRV.Examples.DJ.Spec.z_minusAt
-#verify_clean FormalRV.Examples.DJ.Spec.x_minusAt
 #verify_clean FormalRV.Examples.DJ.Spec.funbool_to_nat_eq_imp
 #verify_clean FormalRV.Examples.DJ.Spec.funbool_to_nat_update_ne
 #verify_clean FormalRV.Examples.DJ.Spec.sqrt2_half_sq
@@ -3733,6 +3691,67 @@ theorem dj_decides_constancy_final (dim : Nat) (env : VarEnv) (hw : dj_W dim env
 #verify_clean FormalRV.Examples.DJ.Spec.djObligations_proved
 #verify_clean FormalRV.Examples.DJ.Spec.djSpecProved
 
+
+/-! ## §13. DJ's read-off and `|−⟩` projector are the core's
+
+`recProj`, `probAllRecordsZero` and `minusProj` are DJ's spellings of the core's band projector,
+Born read-off and `|−⟩` projector (`QParamSpec/QParam/QParamMeaning.lean`: `bandProj`,
+`bandReadsProb`, `pmProj`). DJ's `probAllRecordsZero` is `(tr (P ρ Pᴴ)).re` where the core reads
+`tr (P ρ)`; the two agree because `P` is a Hermitian idempotent. These theorems state each
+agreement; `scripts/checks/check_one_semantics.py` requires them as the pins of DJ's copies. -/
+
+section CoreBridge
+
+open FormalRV.QParamSpec.QParamSpec.Meaning (bandProj bandReadsProb bandProj_eq_padBand
+  padBand_trace_sandwich bool_to_matrix_idem pmProj pmMat)
+open FormalRV.QParamSpec.QParamSpec.Bridge (recWires bandProj_recWires recWires_nodup)
+
+/-- The bit pattern of `0` is `false` everywhere, so the core's `bandProj … (Nat.testBit 0)` on
+    the record band IS DJ's all-zeros `recProj`. -/
+theorem djRecProj_eq (dim rec n : Nat) :
+    recProj dim rec n = bandProj dim (recWires rec n) (Nat.testBit 0) := by
+  rw [bandProj_recWires]
+  unfold recProj
+  simp only [Nat.zero_testBit]
+  induction n with
+  | zero => simp
+  | succ m ih =>
+      rw [List.range_succ, List.map_append, List.prod_append, List.foldl_append, ih]
+      simp
+
+/-- DJ's read-off, written entirely in core vocabulary. -/
+theorem dj_probAllRecordsZero_eq (dim rec n : Nat) (ρ : DensityMat dim) :
+    probAllRecordsZero dim ρ rec n
+      = (Matrix.trace (bandProj dim (recWires rec n) (Nat.testBit 0) * ρ
+          * (bandProj dim (recWires rec n) (Nat.testBit 0))ᴴ)).re := by
+  unfold probAllRecordsZero
+  rw [djRecProj_eq]
+
+/-- **DJ's `Pr[all records = 0]` IS the core's `Pr[c[0,n) = 0]`** — same projector, same number. -/
+theorem dj_probAllRecordsZero_is_bandReadsProb (dim rec n : Nat) (ρ : DensityMat dim) :
+    probAllRecordsZero dim ρ rec n = (bandReadsProb dim (recWires rec n) 0 ρ).re := by
+  rw [dj_probAllRecordsZero_eq]
+  unfold bandReadsProb
+  rw [bandProj_eq_padBand]
+  rw [padBand_trace_sandwich dim _ (recWires_nodup rec n) _
+        (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose _)
+        (fun j => bool_to_matrix_idem _)]
+
+/-- DJ's `|−⟩` projector is the core's `pmProj … true`, by `rfl`. -/
+theorem minusProj_is_pmProj (dim q : Nat) : minusProj q dim = pmProj dim q true := rfl
+
+/-- …and DJ's `minusProj_eq_pad` is the core's `pmProj_eq_pad`, stated as a consumer of DJ's
+    lemma so that a drift between the two fails here. -/
+theorem dj_minusProj_eq_pad_is_the_core_lemma (dim q : Nat) :
+    minusProj q dim = pad_u dim q (pmMat true) :=
+  minusProj_eq_pad dim q
+
+end CoreBridge
+
+#verify_clean FormalRV.Examples.DJ.Spec.djRecProj_eq
+#verify_clean FormalRV.Examples.DJ.Spec.dj_probAllRecordsZero_is_bandReadsProb
+#verify_clean FormalRV.Examples.DJ.Spec.minusProj_is_pmProj
+#verify_clean FormalRV.Examples.DJ.Spec.dj_minusProj_eq_pad_is_the_core_lemma
 
 end FormalRV.Examples.DJ.Spec
 

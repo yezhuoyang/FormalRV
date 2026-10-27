@@ -45,6 +45,7 @@ import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.QParamSpec.ExprLemmas
+import FormalRV.Examples.DJ.GadgetSpec
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -304,7 +305,7 @@ theorem dj_S_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
   obtain ⟨hn, hnd, hrd, hnr, _ha⟩ := (FormalRV.Examples.DJ.Spec.dj_W_eq dim env).mp hw
   set n := FormalRV.Examples.DJ.Spec.djN env with hnDef
   set f := FormalRV.Examples.DJ.Spec.djFinal env with hfDef
-  set ρ := FormalRV.Examples.DJ.Spec.minusAt dim n f * (FormalRV.Examples.DJ.Spec.minusAt dim n f)ᴴ with hρDef
+  set ρ := FormalRV.QParamSpec.Basis.minusAt dim n f * (FormalRV.QParamSpec.Basis.minusAt dim n f)ᴴ with hρDef
   have hchan : c_eval C (pureOf dim (fun _ => false)) = ρ :=
     FormalRV.Examples.DJ.Spec.dj_channel dim env hw C hC
   have hrb : FormalRV.Examples.DJ.Spec.djRecBase env

@@ -182,7 +182,7 @@ theorem djC_oracle_lower0 (dim : Nat) (env : VarEnv) (f : Nat) :
   simp only [Nat.zero_add]
   rfl
 
-open FormalRV.Examples.DJ.Spec in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis in
 /-- **THE WHOLE CORPUS PROGRAM, LOWERED**, at abstract `dim` and `env` — six components,
     every one of them borrowed.  This is `FormalRV.Examples.DJ.Spec.djProg_lower_eq`'s shape with the record base at
     `n + 1` instead of `rec + n`, which §2 measured as the ONLY difference between the two
@@ -244,7 +244,7 @@ The record base must sit STRICTLY above the data band. At `rb = n` the first rec
 `|−⟩` wire. Here `rb = n + 1`, which is the tightest value that works, and it is forced by the
 corpus header `program dj[q: n + 1, c: n]` rather than chosen. -/
 
-open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
 /-- **THE WHOLE CORPUS CHANNEL, AT ABSTRACT `dim`, `n`, `a`.**  On `|0…0⟩` the program
     leaves a `|−⟩` on the target with the SECRET written on the record band.
 
@@ -275,7 +275,7 @@ This is the `satisfiesWriter` branch, NOT a §14 driver (§3).  The `ensures` wr
 bands and the output state must be STABILISED by both: `|0⟩_q[0,n)` because the correction loop
 resets every data wire, and `|−⟩_q[n]` because the target never left that eigenspace. -/
 
-open FormalRV.Examples.DJ.Spec Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis Matrix in
 /-- a projector that supports `minusAt` supports its density. -/
 private theorem minusAt_outer_support {dim : Nat} (cw : Nat)
     (P : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (f : Nat → Bool)
@@ -283,14 +283,14 @@ private theorem minusAt_outer_support {dim : Nat} (cw : Nat)
     P * (minusAt dim cw f * (minusAt dim cw f)ᴴ) = minusAt dim cw f * (minusAt dim cw f)ᴴ := by
   rw [← Matrix.mul_assoc, h]
 
-open FormalRV.Examples.DJ.Spec Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis Matrix in
 /-- the `|−⟩` factor: `pmMat true` padded at the target IS `minusProj`. -/
 private theorem pmMat_pad_eq_minusProj (dim cw : Nat) :
     pad_u dim cw (pmMat true) = minusProj cw dim := by
   rw [minusProj_eq_pad]
   simp [pmMat]
 
-open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
 /-- **THE DEUTSCH–JOZSA PROGRAM MEETS ITS CORPUS SPEC**, ∀ `dim`, ∀ `n`, ∀ secret `a`.
 
 Every ingredient is borrowed: `djC_channel` for the state, `minusProj_minusAt` for the `|−⟩`
@@ -370,7 +370,7 @@ theorem djC_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
   rw [Matrix.mul_assoc, hmin]
   exact hband
 
-open FormalRV.Examples.DJ.Spec in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis in
 /-- **THE ANTI-VACUITY WITNESS.**  `djC_correct` takes five hypotheses AND a lowering; all six
     are inhabited at `n = 1`, `a = 1`, `dim = 3` (the smallest `dim` its own `hfit` admits).  The
     lowering is not assumed — `djProgC_lower` supplies it, so the row is a theorem about a REAL
@@ -419,7 +419,7 @@ theorem djC_outcomes_pin :
       = Outcomes.prCmp (Band.range Space.c (SExpr.lit 0) (SExpr.var "n")) (SExpr.var "a")
           CmpOp.eq (SExpr.lit 1) := rfl
 
-open FormalRV.Examples.DJ.Spec in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis in
 /-- The record band of `DJ.prog` is `[n+1, n+1+n)` — the corpus program's record base is `n+1`,
     NOT the shipped lane's `rec + n` (§2).  `hRec` is a HYPOTHESIS on the caller's `Ctx` because
     `Ctx.rbase` is a field, not a lookup of a variable called `rec` (`QParamAst:72`). -/
@@ -432,7 +432,7 @@ theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)
     if_pos, valN_toN hNc, valN_toN (valN_lit de F c 0)]
   simp
 
-open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
 /-- **THE DEUTSCH–JOZSA PROGRAM'S RECORD BAND READS THE SECRET WITH PROBABILITY 1**, ∀ `dim`,
     ∀ `n`, ∀ secret `a` — the corpus block's `outcomes` line, as the parsed obligation. -/
 theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
@@ -475,7 +475,7 @@ theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv
     bandReadsProb_of_support dim _ _ ρ hsupp, hρ, trace_minusAt dim n (by omega) g]
   simp [CmpOp.relR, SExpr.evalF]
 
-open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
 /-- **ANTI-VACUITY FOR THE BORN COLUMN**, at `n = 1`, `a = 1`, `dim = 3`, with the lowering
     supplied rather than assumed.  `a = 1` again, not `0`: at `a = 0` the record band reads all
     zeros and `Pr[…] = 1` would hold of a program that never ran the oracle. -/
