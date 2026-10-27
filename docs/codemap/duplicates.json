@@ -817,7 +817,7 @@
   "reason": "toN is defined in QParamSpec/QParamExpr.lean:113 (with toI_natCast); re-proved in the CainXu and Gidney2025 ResourceProof gadget files.",
   "keep": "FormalRV/QParamSpec/QParam/QParamExpr.lean",
   "replace": [
-   "FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Program.lean",
+   "FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Program/SpecHalf.lean",
    "FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Qft.lean"
   ],
   "claimed_copies": [
