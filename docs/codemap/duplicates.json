@@ -885,7 +885,7 @@
    "FormalRV/Audit/Gidney2025/Semantic/Cleanup/HoareRelClassCore.lean",
    "FormalRV/Audit/Gidney2025/Semantic/Lookup/HoareLookupWriters.lean",
    "FormalRV/Audit/Gidney2025/Semantic/Loops/Loop1/Composition/HoareLoop1Contract.lean",
-   "FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Core/WordContract.lean"
+   "FormalRV/Audit/Semantic/Shared/FullState/Core/WordContract.lean"
   ],
   "claimed_copies": [
    "FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Adders/HoareConstAddCoherent.lean (formalrv-0e)",

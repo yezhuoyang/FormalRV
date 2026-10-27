@@ -1,4 +1,4 @@
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapChain
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapChain
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-! The existing three-cascade Hoare proof on arbitrary spectator families. -/

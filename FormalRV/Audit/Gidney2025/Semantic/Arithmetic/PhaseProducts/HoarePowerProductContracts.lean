@@ -1,4 +1,3 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareLeafContracts
 import FormalRV.QParamSpec.Hoare.DefinitionTransport

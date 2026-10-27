@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3HalfCells
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVent
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapContracts
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapContracts
 
 /-! # `gUnloop3Round`, LOWERED
 

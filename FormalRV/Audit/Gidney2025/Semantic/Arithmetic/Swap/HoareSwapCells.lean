@@ -1,5 +1,5 @@
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapContracts
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapFullRow
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapContracts
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapFullRow
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 
 /-! Fixed-register consequences of the shared coherent swap source interface.

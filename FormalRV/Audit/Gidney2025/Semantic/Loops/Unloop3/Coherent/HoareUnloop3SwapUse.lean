@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsRow
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapFullRow
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapFullRow
 
 /-!
 The round's swap premise discharged from the installed full-register `accYSwapG` row.
