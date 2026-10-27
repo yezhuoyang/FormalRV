@@ -1,5 +1,13 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.GadgetRows.Defs
 
+/-!
+# Cain–Xu gadget rows: no synthesis request outside the readout
+
+This module proves `f_zero`: every quiet row of `cxRows` (`quietRows`) requests a zero synthesis budget when
+compiled with `compileKW false .plainOpen` against the artifact's gadgets and `quietGadgets`. `Facts`
+assembles it with the other kernel facts of the library.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

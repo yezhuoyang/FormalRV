@@ -1,12 +1,17 @@
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwMath
 
+/-!
+# The oblivious-runway encoding of a register value
+
+This module defines the oblivious-runway encoding as natural numbers. A register has `P` pieces of
+`L = G + cm` wires; piece `p < P - 1` holds `G` value bits and a `cm`-bit runway digit (`rwDigitN`), and the
+top piece holds the rest. The encoding `rwEncN` of `g` with runway digits `t` subtracts every digit, at its
+runway's weight (`rwDsumN`), from the parts above it (`rwUpperN`), modulo `2^M` with `M = P*G + cm`; its
+pieces are `rwPieceN` and `rwPiecesN`. The module proves the step and bound lemmas the decoder uses
+(`rwUpper_step`, `rwPieces_lt`, `rwPart_step`, `rwPart_zero`, `rwPart_top`, `rwPart_lt`).
+-/
+
 set_option autoImplicit false
-
-/-! The oblivious-runway encoding of a register value, as natural numbers.
-
-`P` pieces of `L = G + cm` wires; piece `p < P - 1` holds `G` value bits and a `cm`-bit runway
-digit, the top piece holds the rest. The encoding of `g` with runway digits `t` subtracts every
-digit, at its runway's weight, from the parts above it, modulo `2^M` with `M = P*G + cm`. -/
 
 namespace GERunway
 

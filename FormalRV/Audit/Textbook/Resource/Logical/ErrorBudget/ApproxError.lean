@@ -1,28 +1,24 @@
-/-
-  FormalRV.Audit.Vanilla.ErrorBudget.ApproxError
-
-  The approximation error in the row of the logical-measurement stage of textbook Shor
-  (`Textbook.qppm`, `spec program`):
-
-      Σ i < m . Σ s < i . 3·synthEps[i - s + 2]
-
-  the three synthesized rotations of every controlled rotation of the inverse Fourier transform,
-  `synthEps[e]` being the certified error of a request of depth `e`
-  (`Descent/Passes/CliffordTDepth.ctDepthEps`: `0` up to depth 3, a certified Clifford+T word for
-  depths 4 to 32, a dropped rotation beyond).
-
-  * `rowApproxError_le`: for every `m` the error is at most `m · 3 · C`, where `C` bounds one row
-    of the triangle: the 29 certified words (`words_sum_le`, their exact rational sum is below
-    `1.839·10⁻⁸`) plus all dropped rotations (`tail_sum_le`, a geometric tail below `1.463·10⁻⁹`).
-  * `rowApproxError_rsa2048_le`: at `m = 4096` it is at most `2.44·10⁻⁴`.
-
-  The bound replaces each row of the triangle by the full row, so it is slightly above the exact
-  value at this point, `2.4287·10⁻⁴` (calculated; `Resource/README.md`).
--/
-
 import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecificLimits.Basic
+
+/-!
+# Textbook Shor: the approximation error of the logical-measurement row
+
+This module bounds the approximation error printed in the row of the logical-measurement stage of textbook
+Shor (`Textbook.qppm`, `spec program`), `rowApproxError m = Σ i < m . Σ s < i . 3·synthEps[i - s + 2]`: the
+three synthesized rotations of every controlled rotation of the inverse Fourier transform, `synthEps[e]`
+being the certified error `ctDepthEps e` of a request of depth `e` (`0` up to depth 3, a certified
+Clifford+T word for depths 4 to 32, a dropped rotation beyond).
+
+- `rowApproxError_le`: for every `m` the error is at most `m · 3 · C`, where `C` bounds one row of the
+  triangle: the 29 certified words (`words_sum_le`, their exact rational sum is below `1.839·10⁻⁸`) plus
+  all dropped rotations (`tail_sum_le`, a geometric tail below `1.463·10⁻⁹`).
+- `rowApproxError_rsa2048_le`: at `m = 4096` it is at most `2.44·10⁻⁴`.
+
+The bound replaces each row of the triangle by the full row, so it is slightly above the exact value at
+this point, `2.4287·10⁻⁴` (calculated; `Resource/README.md`).
+-/
 
 namespace FormalRV.Audit.Vanilla.ErrorBudget
 

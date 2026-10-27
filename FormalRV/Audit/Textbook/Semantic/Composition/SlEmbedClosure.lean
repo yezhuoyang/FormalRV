@@ -1,29 +1,37 @@
-/-
-  **(G2-2) THE STRAIGHT-LINE FRAGMENT, CLOSED UNDER `.embed`.**
-
-  `EmbedOuterRelabel.lean` §Z proves its own reach limit: `straightLine` REJECTS `.embed`, so
-  `straightLine (Circ.seq A (Circ.seq (Circ.embed o B) C)) = false` at ANY `A B C o`, and the
-  `hfrag` slot of every transport there is a proof of `false = true` at `modMulMCP`'s actual body
-  (`Audit/Textbook/Proof.lean:7733`).  `ProgramRow.lean:1223` names the repair: a fragment CLOSED
-  UNDER `.embed`.  This file builds it and lands it ON that body.
-
-  §1  `slEmbed` — `straightLine` plus the arm `| .embed _ b => slEmbed b`.
-  §2  `slEmbed_of_straightLine` — it is a genuine EXTENSION (and §6 shows the inclusion is STRICT).
-  §3  the three inductions, re-run over the wider fragment: translates / lowers / COLLAPSES.
-  §4  the ∀-offset transport at PAIR strength: `slEmbed_c_eval_outerRelabel`.
-  §5  THE POINT: `slEmbed` ACCEPTS `modMulMCP`'s elaborated body, and the transport FIRES there —
-      `modMulMCP_outerRelabel` is `modMulMCP_channel`'s conclusion upgraded from the diagonal
-      `pureOf` form to the off-diagonal `OuterRelabel`, at the SAME hypotheses, WITHOUT splitting
-      the body into three pieces by hand.
-  §6  non-vacuity + reach controls.
-
-  The `.embed` case of §3 is exactly the two arms meeting: `toBaseCom`'s embed arm is an offset
-  SHIFT (`| .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval …)`), `toGate?`'s embed
-  arm is `gateShift (o.eval …)`, and `gateShift_add` (a 5-line induction, a local copy of
-  `QParam.ExD.gateShift_gateShift`, whose module is not in this import closure) joins them.  No new
-  mathematics — which is precisely why leaving `.embed` out was a real gap and not a hard one.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.EmbedOuterRelabel
+
+/-!
+# The straight-line fragment closed under `.embed` (G2-2)
+
+`EmbedOuterRelabel` §Z proves its own reach limit: `straightLine` rejects `.embed`, so the `hfrag` slot of
+every transport there is unsatisfiable at `modMulMCP`'s actual body. `ProgramRow` names the repair, a
+fragment closed under `.embed`; this module builds it as `slEmbed` (`straightLine` plus the arm
+`| .embed _ b => slEmbed b`) and applies it to that body. Its main results are
+`slEmbed_c_eval_outerRelabel`, the transport for every offset at pair strength, and
+`modMulMCP_outerRelabel`, which upgrades `modMulMCP_channel`'s conclusion from the diagonal `pureOf` form
+to the off-diagonal `OuterRelabel` at the same hypotheses, without splitting the body into pieces by
+hand.
+
+## Section map
+
+- §1 `slEmbed` and its closure lemmas `slEmbed_seq`, `slEmbed_embed`.
+- §2 `slEmbed_of_straightLine`: a genuine extension (and §6 shows the inclusion is strict).
+- §3 The three inductions over the wider fragment: `slEmbed_translates`, `slEmbed_lowers`,
+  `slEmbed_toBaseCom_c_equiv` / `slEmbed_collapses`.
+- §4 `slEmbed_c_eval_outerRelabel` and its `pureOf` corollary.
+- §5 `slEmbed_accepts_modMulMCP`, `modMulMCP_outerRelabel`, and the forms at `modMulMCP_channel`'s own
+  hypothesis list (`modMulMCP_outerRelabel_at_channel_hypotheses`, `modMulMCP_channel_reproved`,
+  `modMulMCP_channel_recovered`).
+- §6 Non-vacuity and reach controls (`modMulMCP_transport_fires_concretely`,
+  `slEmbed_strictly_extends_straightLine`, `slEmbed_still_refuses`, `embedded_relabel_is_off_diagonal`).
+
+## The `.embed` case
+
+The `.embed` case of §3 is where the two arms meet: `toBaseCom`'s embed arm is an offset shift
+(`| .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval …)`), `toGate?`'s embed arm is
+`gateShift (o.eval …)`, and `gateShift_add` (a local copy of `QParam.ExD.gateShift_gateShift`, whose
+module is not in this import closure) joins them.
+-/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.SlEmbed
 

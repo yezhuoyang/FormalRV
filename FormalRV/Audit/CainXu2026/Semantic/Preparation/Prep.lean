@@ -1,9 +1,16 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.Prep — the two `if`-celled rows: `cPrepConst` and `cPrepMasked`.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaBands
 -- the two constant-mask preps, shared with `GE2021.prog`.
 import FormalRV.QParamSpec.Basis.Arithmetic.ConstPrepBasis
+
+/-!
+# Cain–Xu `if`-celled rows: `cPrepConst` and `cPrepMasked` lowerings
+
+This module binds the parsed `cPrepConst` and `cPrepMasked` blocks of `CainXu2026.prog` as `cxPrepConstReq`
+and `cxPrepMaskedReq`, the rows whose cell is an `if` (with a control wire in `cPrepMasked`), and proves
+their lowerings at `cxGadgets`: `cPrepConst_lower` and `cPrepMasked_lower`, each the shared theorem plus an
+`rfl` that checks the gadget's body. The `if` must be split before `elab_ite`. The rows themselves (§6b,
+§7b) are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

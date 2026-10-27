@@ -1,18 +1,3 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.CosetPrep — `cosetPrepFromZero`.
-
-  **THE MATHEMATICS IS SHARED.**  `GE2021.prog` declares the SAME block over the same body
-  (its only textual difference is that it names the offset `k` where this file names it `kOff`), so
-  `FormalRV.QParamSpec.Basis.CosetPrepBasis` carries the algorithm AND the row driver.
-
-  WHAT IS CAIN–XU's: three lowerings at `cxGadgets` and one row.
-
-  THIS IS THE FIRST ROW IN THIS LANE WHOSE `assumes` IS A SUPERPOSITION, and that is why the
-  shared module had to give the multiplier a `Gate` form — the density bridge
-  (`c_eval C (pureOf f) = pureOf (act f)`) is PHASE-BLIND, and a Σ notices.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Multiplication.MulConst
 import FormalRV.QParamSpec.Basis.Coset.CosetPrepBasis
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
@@ -21,6 +6,18 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoarePreparationRequires
 import FormalRV.QParamSpec.Congr.BlockFieldCongr
 import FormalRV.QParamSpec.Congr.RenameCongr
+
+/-!
+# Cain–Xu `cosetPrepFromZero` lowerings at `cxGadgets`
+
+This module holds the Cain–Xu part of `cosetPrepFromZero`. `GE2021.prog` declares the same block over the
+same body (it names the offset `k` where Cain–Xu names it `kOff`), so the shared module `CosetPrepBasis`
+carries the algorithm and the row driver. What stays here are the three lowerings at `cxGadgets`:
+`hadamards_lower` (the Hadamard layer, reached through a call), `addConstInto_lower` and
+`cosetPrepFromZero_lower` (the parse is `cosetCom`). The row is the first in the lane whose `assumes` is a
+superposition, which is why the shared module gives the multiplier a `Gate` form: the density bridge
+`c_eval C (pureOf f) = pureOf (act f)` is phase-blind.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

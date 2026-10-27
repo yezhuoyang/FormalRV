@@ -1,20 +1,23 @@
-/-
-  FormalRV.Audit.CainXu2026.Resource.Leaves — §4-§9: **THE LEAF COLUMNS, WELDED.**
-
-  * §4  the parsed `resource` block HOLDS of the cost — the spec half.
-  * §5  what is NOT proved here, said plainly.
-  * §6  the WELD: the subject is the ELABORATED call, not a look-alike.  With the `*_defines`
-        pins (§6a), the pricing lemmas (§6b), the columns (§6c), the anti-vacuity witnesses at a
-        NON-DEGENERATE point (§6d) and the `Circ.cost?`-refuses-an-un-inlined-call control (§6e).
-  * §7  three more welded columns — the leaves the QCLA composites are built from.
-  * §8  ✅ THE REFUTATION AND ITS RESOLUTION — the circuit moved, the lines did not.
-  * §9  `cuccaroMAJ`, `cuccaroUMA`.
-
-  THE ANTI-VACUITY WITNESSES AND NEGATIVE CONTROLS STAY WITH THEIR COLUMNS, deliberately —
-  `specCostOK` is NOT conditioned on `requires`, so a column can be true and vacuous, and the
-  witness that excludes that is only readable beside the statement it guards.
--/
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Bindings
+
+/-!
+# Cain–Xu resource lane: the leaf columns, welded
+
+This module proves the resource columns of the Cain–Xu leaf gadgets: `qclaInitG`, `qclaInitP` and
+`hadamards` (§4-§6), `qclaSumOut`, `qclaSumIn` and `qclaNotB` (§7), and `cuccaroMAJ` and `cuccaroUMA` (§9).
+For each gadget, `*_R_count_parsed` states that the parsed `resource` block holds of the cost, `*_defines`
+pins the body against `cxGadgets`, `*_elab_cost` prices the elaborated call, and `*_R_count_parsed_holds`
+welds the two, so the subject is the elaborated call and not a look-alike. §5 states what is not proved
+here, and §8 records a refutation of a resource line and its resolution (the circuit moved, the lines did
+not).
+
+## Anti-vacuity witnesses and negative controls
+
+The anti-vacuity witnesses (`*_column_is_satisfiable`, at a non-degenerate point) and the negative controls
+(`*_unelaborated_call_refuses_to_price`, showing that `Circ.cost?` refuses an un-inlined call) stay beside
+the columns they guard: `specCostOK` is not conditioned on `requires`, so a column can be true and vacuous,
+and the witness that excludes this is readable only beside the statement.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

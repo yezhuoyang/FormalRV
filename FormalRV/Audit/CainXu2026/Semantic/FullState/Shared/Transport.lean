@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Runway
 
+/-!
+# Cain–Xu rows of the gadgets shared with GE2021, transported
+
+This module transports GE2021's checked rows of the gadgets that Cain–Xu shares with it. It shows that the
+two define tables agree on the shared closure (`sharedGadgets`, `sharedDefs`, `shared_genv`, `shared_agree`,
+`shared_closed`), defines `SameRow` (two spec blocks imposing the same row), and proves `shared_transport`
+and `shared_back`. Cain–Xu's specs of the shared gadgets then get their rows (`aci_parsedCall`,
+`mfl_parsedCall`, `had_parsedCall`, `cw_parsedCall`, `mpp_parsedCall`, `pp_parsedCall`, `ppr_parsedCall`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

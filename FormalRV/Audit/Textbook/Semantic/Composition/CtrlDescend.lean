@@ -1,29 +1,33 @@
-/-
-  THE `shor` PROGRAM'S LAST CONTROL QUBIT, REMOVED — AND THE EMITTER TAKES THE RESULT.
-
-  `Circ.toQParamPPMAST` refuses exactly ONE node in the whole of `Shor.prog`:
-
-      for 0 ≤ j < m:
-        ctrl j:
-          @ shift(m):
-            modMulMCP(bits, N, …) @ id()          -- Shor.prog:67-69
-
-  Every other node already descends — the four gadget calls as calls, the `@ shift(m)` window as a
-  window, the loop as a loop, and `qftInv`'s own `ctrl base+s: Rz(base+i, i-s)` (`:361-365`)
-  NATIVELY, as `cpRungSym`.
-
-  This file is the deliverable: `Circ.elimCtrlG` removes that one control, and the emitter accepts
-  what comes out — with the gadget calls and the loop STILL THERE.
-
-  THE ANTI-VACUITY GUARD IS THE POINT.  There is a route to this same place that has shipped
-  for months: `ShorCapstone.lean:158-166` runs `expand 22 → pushEmbed → elimCtrl → toGate?`, which
-  inlines every gadget and unrolls every loop.  A pass that had quietly done the same would satisfy
-  "the emitter accepts it" perfectly.  `hasCall = true` and the loop-shape guard are what separate
-  the two.
--/
 import FormalRV.Descent.CtrlGadget
 import FormalRV.Audit.Textbook.Semantic.Composition.ProgramRow
 import FormalRV.Descent.CoherentPPM
+
+/-!
+# Removing the last control qubit of the `shor` program for the PPM emitter
+
+`Circ.toQParamPPMAST` refuses exactly one node of `Shor.prog`: the controlled call
+`for 0 ≤ j < m: ctrl j: @ shift(m): modMulMCP(bits, N, …) @ id()`. Every other node already descends: the
+gadget calls as calls, the `@ shift(m)` window as a window, the loop as a loop, and `qftInv`'s
+`ctrl base+s: Rz(base+i, i-s)` natively. This module removes that one control with `Circ.elimCtrlG`, using
+the slot table `shSlots` and ancilla `shAnc`, and checks by `#guard` that the emitter accepts the result
+`shProgCtrlFree` with the gadget calls and the loop still there. `shGadgetsCtl` closes the gadget
+environment `shGadgetsV` under twinning (`ctlClose`), and the guards check that every gadget the result
+calls is defined. `Parse` builds on these definitions.
+
+## Guards
+
+- Anti-vacuity: inlining every gadget and unrolling every loop would also make the emitter accept the
+  program, so `shProgCtrlFree.hasCall = true` and `ctrlPPMReady` separate the two.
+- `Circ.toQParamPPMAST` has no gadget environment in its signature and compiles a `.call` by name, so it
+  accepts a dangling call to `!ctl!modMulMCP`; §2b's closure guards supply the missing obligation that
+  every called gadget is defined, and check that the closure adds the twin the program names.
+- §3: the source really is refused, and for a control.
+- §4: a controlled Hadamard (`CtrlGadget.ctrlH`) reaches the emitter as a controlled phase and costs
+  exactly two `T`; what survives is a controlled `Rz`, which the emitter compiles natively.
+
+`shGadgetsV` is a second `prog_env` on `Shor.prog`, so this control does not depend on the semantic proof
+in `Proof`. These checks are `#guard`s, not theorems.
+-/
 
 namespace FormalRV.Audit.Vanilla.CtrlDescend
 

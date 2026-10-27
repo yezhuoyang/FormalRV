@@ -1,7 +1,15 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.QclaBands — the BAND loops: `qclaNotB`, and the two-band lemma serving `qclaInitP` / `qclaSumOut` / `qclaSumIn`.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.Cuccaro
+
+/-!
+# Cain–Xu band loops: parsed `qclaNotB`, `qclaInitP`, `qclaSumOut` and `qclaSumIn`
+
+This module binds the parsed band-loop blocks of `CainXu2026.prog` as `cxNotBReq`, `cxInitPReq`,
+`cxSumOutReq` and `cxSumInReq`, and proves the lookup pin `cx_bit_lookup` for the `bit` define. The rows
+themselves are not proved in this module; its section notes describe them: §4 the first loop row `qclaNotB`
+(a `for` at a symbolic trip count whose `m` trips flip the low `m` bits, read through `xorN`), and §5 the
+two-band loop lemma serving `qclaInitP`, `qclaSumOut` and `qclaSumIn`, with the CCX two-control fold for
+`qclaInitG`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

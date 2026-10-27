@@ -1,29 +1,30 @@
-/-
-================================================================================
-  THE SEVENTH LINK — `shor` FROM THE CHAINED `modMulMCP` ROW
-================================================================================
-  The legacy `shor` row (`RowClose.shor_correct`) never reads the `modMulMCP` ROW at all: its
-  modexp induction (`ModexpInduction.trip_mcpState`) rewrites with the ARITHMETIC-LAYER equation
-  `modmult_MCP_gate_apply_encode` (a `Gate.applyNat` fact about the circuit).  So a wrong
-  `modMulMCP` spec text would not have broken `shor_correct`.
-
-  This file re-feeds the induction from the CHAINED row `modMulMCP_from_chain_gate`
-  (`ChainModMulMCP.lean`), which is proved from the callees' parsed rows all the way down to
-  `majChain`/`umaChainRev`:
-
-    §1  THE BRIDGE — the chained row, read back as the gate's basis action on the encoded input
-        (`specTriple_meets` + `IsPairChannel.gateCom` + locality outside the block's window).
-    §2  the modexp induction, twinned (`_via_chain`) with the bridge in the `trip` slot.
-    §3  `shorWorkClean_proved_via_chain`, `shor_correct_via_chain` — the same statements as
-        `RowClose`, plus the ONE extra hypothesis `hnp : ∀ j, N ≠ 2^j` the chain needs
-        (the callers' parsed `requires` admit `N = 2^j`; `modMulConst`'s does not).
-
-  Every `_via_chain` twin has the SAME statement as its legacy original, plus `hnp`.
-  `0 < ainv` is NOT threaded to the top: the per-trip inverse `ainv^(2^(m-1-k)) % N` is
-     positive because it inverts something (`mcpCst_pos`).
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainModMulMCP
 import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
+
+/-!
+# Textbook Shor: the `shor` row from the chained `modMulMCP` row
+
+The `shor` row of `RowClose` (`shor_correct`) does not read the `modMulMCP` row: its modexp induction
+(`ModexpInduction.trip_mcpState`) rewrites with the arithmetic-layer equation
+`modmult_MCP_gate_apply_encode`, a `Gate.applyNat` fact about the circuit, so a wrong `modMulMCP` spec text
+would not break it. This module re-feeds the induction from the chained row `modMulMCP_from_chain_gate`,
+which is proved from the callees' parsed rows down to `majChain`/`umaChainRev`, and proves
+`shorWorkClean_proved_via_chain` and `shor_correct_via_chain`.
+
+## Section map
+
+- §1 The bridge `mcpGateAction_from_chain`: the chained row read back as the gate's basis action on the
+  encoded input (`specTriple_meets`, `IsPairChannel.gateCom` and locality outside the block's window).
+- §2 The modexp induction, twinned (`trip_mcpState_via_chain`, `modexpLoop_mcpState_via_chain` and the
+  other `_via_chain` lemmas) with the bridge in the `trip` slot.
+- §3 `shorWorkClean_proved_via_chain` and `shor_correct_via_chain`: the same statements as `RowClose`,
+  plus the one extra hypothesis `hnp : ∀ j, N ≠ 2^j` the chain needs (the callers' parsed `requires` admit
+  `N = 2^j`; `modMulConst`'s does not).
+
+Every `_via_chain` twin has the same statement as its original, plus `hnp`. `0 < ainv` is not threaded
+to the top: the per-trip inverse `ainv^(2^(m-1-k)) % N` is positive because it inverts something
+(`mcpCst_pos`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

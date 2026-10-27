@@ -1,81 +1,53 @@
-/-
-  FormalRV.Audit.Vanilla.SystemBounds.CostBounds
-  ──────────────────────────────────────────────
-  **§1 — THE ∀-PARAMETERS BRACKET ON A SYMBOLIC COST: `evalFloor ≤ eval ≤ evalCeil`.**
-
-  ## WHAT THIS FILE IS
-  `Circ.costSym` turns the PARSED Vanilla-Shor program into a `CostExpr` — a cost vector as an
-  EXPRESSION in `m, bits, N, a, ainv, rec`.  Two of that expression's constructors cannot be
-  evaluated without committing to the data: `iteE` branches on a `GPred` over the parameters (the
-  `testBit`/`isZero` arms of the modular-exponentiation gadgets), and `sum`/`sumDown` fold over a
-  range that is only known once the parameters are.  This file builds the two evaluators that
-  bracket `CostExpr.eval` from both sides for EVERY environment, and proves the bracket:
-
-  * `CostExpr.evalCeil` — every `iteE` is widened to the per-field `Cost.max` of BOTH arms; an
-    index-free loop body is evaluated once and multiplied (`Cost.scale`) instead of folded.
-  * `CostExpr.evalFloor` — the same, with `Cost.min`.
-  * `eval_le_evalCeil` / `evalFloor_le_eval` — ∀ expression, ∀ environment, ∀ array environment.
-
-  The `Cost.scale` collapse is what makes the papers' parameters reachable at all: `CostExpr.eval`
-  unrolls `sum` through `List.range`, so a kernel `decide` at `m = 4096` is hours (measured:
-  `scratchpad/design/probes/judge-feas-evalceil-kernel{,-256}.out`).  The collapse is SOUND only
-  because the body is invariant under the binder, which is exactly what `readsVarNP` certifies and
-  `evalB_congr_NP` turns into an equation.
-
-  ## WHY `readsVarNP` AND NOT `CostExpr.readsVar`
-  `CostExpr.readsVar` (`Shor/Program/CostSym.lean:328`) counts a variable as read when it occurs in
-  an `iteE` PREDICATE.  `evalCeil`/`evalFloor` never evaluate a predicate — they take `max`/`min` of
-  both arms — so predicate positions are irrelevant to them, and using `readsVar` would refuse the
-  `Cost.scale` collapse on every loop whose body contains a data-dependent branch (which is every
-  modular-arithmetic loop in `Shor.prog`).  `readsVarNP` is `readsVar` with the predicate
-  positions dropped ("NP" = **N**o **P**redicates).  It is also what makes the ceiling independent
-  of `N`, `a`, `ainv`: those three only occur under `iteE`.
-  Consequently `CostExpr.eval_congr` (`CostSymFast.lean:155`) is the SHAPE to mirror, **not** a
-  lemma to reuse — its hypothesis is about `readsVar`, which is strictly stronger than what
-  `evalB` needs.  `evalB_congr_NP` is the congruence for the weaker hypothesis.
-
-  ## WHY THE `GExpr` CONGRUENCE IS RE-PROVED HERE
-  `FormalRV/Shor/Program/CostSymFast.lean` DOES NOT COMPILE in this working tree (2026-09-02):
-  `GExpr` gained an `ifLt` constructor in an uncommitted edit to `FormalRV/QParam/GateLang.lean`
-  and `GExpr.eval_congr`'s induction is missing that alternative
-  (`CostSymFast.lean:75: Alternative 'ifLt' has not been provided`).  This file therefore imports
-  only `Shor/Program/CostSym` and carries its own `GExpr.eval_congr_free`, which covers all ten
-  `GExpr` constructors including `ifLt`.  It is a re-proof of a known statement, not a new model.
-
-  ## WHAT IT READS
-  * `FormalRV/Shor/Program/CostSym.lean` — `CostExpr` (`lit/add/sum/sumDown/rzAt/crzAt/iteE`),
-    `CostExpr.eval` (:87), `CostExpr.readsVar` (:328), `Cost.scale` (:339).
-  * `FormalRV/QParam/GateLang.lean` — `Cost` (:1691), `Cost.add` (:1704), `rzCost`/`crzCost`
-    (:1817/:1826), `GExpr`/`GPred` and their evaluators.
-
-  Nothing here mentions Vanilla Shor: every definition and theorem is `∀ CostExpr`, so
-  `SystemBounds/IqftLadder.lean` (the closed form of the IQFT ladder) and `SystemBounds/FloorR.lean`
-  (the refined floor under the coprimality hypotheses) build on it without a witness-specific
-  detour.
-
-  ## HOW TO VERIFY IT
-  ```
-  LEAN_NUM_THREADS=1 lake build FormalRV.Audit.Vanilla.SystemBounds.CostBounds
-  ```
-  Every headline is followed by `#verify_clean` (only `propext`, `Classical.choice`, `Quot.sound`).
-  No `sorry`, no `axiom`, no `native_decide`, and no `#eval` is load-bearing.
-
-  ## ANTI-VACUITY — THE CEILING MUST ACTUALLY WIDEN, AND THE ORDER MUST ACTUALLY REFUSE
-  `#verify_clean` cannot see vacuity.  A `Cost.le` that held of everything, or an `evalCeil` that
-  simply agreed with `eval`, would pass every gate here and mean nothing.  §4 carries three
-  KERNEL-CHECKED controls (not `#eval`s):
-  * `bracketProbe_ceil_gt_eval` — on a two-armed `iteE` whose predicate is FALSE, `evalCeil`
-    strictly exceeds `eval` on `t` (10 > 3): the `iteE` really is widened;
-  * `bracketProbe_floor_lt_ceil` — and the floor is strictly below the ceiling, so the bracket has
-    a non-empty interior;
-  * `cost_le_refuses` — `Cost.le` REFUSES a pair that violates one field, so it is not `True`.
-  The witness-point control the task register names
-  (`shCE.evalCeil witnessPt.env [] ≠ shCE.eval witnessPt.env []`, 36546 ≠ 35370) is NOT in this
-  file: `SystemBounds/Parse.lean` imports THIS module (task W2-T11 states the ceiling pins there),
-  so importing it back would be a cycle.  It lives in `scratchpad/verify/T2_guard.lean`.
--/
 import FormalRV.Shor.Program.CostSym
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Symbolic cost bracket for all parameters: `evalFloor ≤ eval ≤ evalCeil`
+
+`Circ.costSym` turns the parsed Vanilla-Shor program into a `CostExpr`, a cost vector as an expression in
+`m, bits, N, a, ainv, rec`. Two of its constructors cannot be evaluated without committing to the data:
+`iteE` branches on a `GPred` over the parameters (the `testBit`/`isZero` arms of the modular-exponentiation
+gadgets), and `sum`/`sumDown` fold over a range known only once the parameters are. This module builds the
+two evaluators that bracket `CostExpr.eval` from both sides for every environment and proves the bracket:
+`CostExpr.evalCeil` widens every `iteE` to the per-field `Cost.max` of both arms and evaluates an
+index-free loop body once and multiplies it (`Cost.scale`) instead of folding; `CostExpr.evalFloor` does
+the same with `Cost.min`; and `eval_le_evalCeil` / `evalFloor_le_eval` hold for every expression,
+environment and array environment. It also defines the cost order `Cost.le`. Nothing here mentions
+Vanilla Shor: every definition and theorem is `∀ CostExpr`, so `IqftLadder` (the closed form of the IQFT
+ladder) and `FloorR` (the refined floor under the coprimality hypotheses) build on it.
+
+## The `Cost.scale` collapse and `readsVarNP`
+
+The collapse is what makes the papers' parameters reachable: `CostExpr.eval` unrolls `sum` through
+`List.range`, so a kernel `decide` at `m = 4096` is impractical. It is sound only because the body is
+invariant under the binder, which `CostExpr.readsVarNP` certifies and `evalB_congr_NP` turns into an
+equation. `CostExpr.readsVar` counts a variable as read when it occurs in an `iteE` predicate, but
+`evalCeil`/`evalFloor` never evaluate a predicate, so using it would refuse the collapse on every loop with
+a data-dependent branch (every modular-arithmetic loop in `Shor.prog`). `readsVarNP` is `readsVar` with the
+predicate positions dropped ("NP" = no predicates); it also makes the ceiling independent of `N`, `a` and
+`ainv`, which occur only under `iteE`. `evalB_congr_NP` is the congruence for this weaker hypothesis.
+
+## The `GExpr` congruence
+
+This module imports only `Shor/Program/CostSym` and carries its own `GExpr.eval_congr_free`, which covers
+all ten `GExpr` constructors including `ifLt`. It is a re-proof of a known statement, not a new model. The
+arithmetic of `Cost` is done through the per-field projection lemmas `cost_add_*` and `omega`, never by
+unfolding `Cost.add` together with `crzCost` in one `simp` set.
+
+## What it reads
+
+`Shor/Program/CostSym.lean`: `CostExpr` (`lit/add/sum/sumDown/rzAt/crzAt/iteE`), `CostExpr.eval`,
+`CostExpr.readsVar`, `Cost.scale`. `QParam/GateLang.lean`: `Cost`, `Cost.add`, `rzCost`/`crzCost`,
+`GExpr`/`GPred` and their evaluators.
+
+## Anti-vacuity (§4)
+
+`#verify_clean` cannot see vacuity: a `Cost.le` that held of everything, or an `evalCeil` that agreed
+with `eval`, would pass every gate and mean nothing. §4 carries kernel-checked controls:
+`bracketProbe_ceil_gt_eval` (on a two-armed `iteE` whose predicate is false, `evalCeil` strictly exceeds
+`eval` on `t`, 10 > 3), `bracketProbe_floor_lt_ceil` (the bracket has a non-empty interior),
+`cost_le_refuses` (`Cost.le` refuses a pair that violates one field) and `scaleProbe_collapse_exact`.
+-/
 
 namespace FormalRV.Shor.Program.GateLang
 

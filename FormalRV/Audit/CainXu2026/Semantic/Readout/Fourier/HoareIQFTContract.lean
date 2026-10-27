@@ -5,7 +5,12 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 import FormalRV.Audit.CainXu2026.Semantic.Composition.HoareProgram
 
-/-! The actual coherent Cain–Xu IQFT row, reusing the existing GE circuit proof. -/
+/-!
+# Cain–Xu IQFT contract: define dependencies
+
+This module lists the source `define`s (`definitions`: `rev` and `bit`) that the coherent Cain–Xu IQFT row
+reads, for reusing the existing GE circuit proof of that row through the shared IQFT family.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 12000

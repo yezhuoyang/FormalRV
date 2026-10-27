@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Carry
 
+/-!
+# Cain–Xu `qclaInPlace` and `qclaPieceAddC` from their callees' rows
+
+This module proves the full-state row of `qclaInPlace` from its eight callees' rows. It reads the remaining
+callees' row actions (`sumIn_rowAction`, `notB_rowAction`, `computeInv_rowAction`), defines the stage words
+(`ipU`, `ipV`, `ipS`, `ipW1` … `ipW8`, `ipOut`) with their bitwise readings and joins (`ip_join3`,
+`ip_join7`, `ip_join_out`: after the eight rows `qb` holds `(u + v) % 2^n` and both ancilla bands are
+clear), and proves `inPlace_parsedCall`. From that row it proves `qclaPieceAddC` (`piece_in`, `piece_out`,
+`piece_parsedCall`). `Runway` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

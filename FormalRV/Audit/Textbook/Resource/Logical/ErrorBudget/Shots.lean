@@ -1,40 +1,38 @@
-/-
-  FormalRV.Audit.Vanilla.ErrorBudget.Shots
-
-  The number of shots of textbook Shor at a modulus of at most 2048 bits, from the row of the
-  logical-measurement stage (`Textbook.qppm`, `spec program`):
-
-      Pr[the order is found]  ≥  4 / (π² · invFact N)  −  E  −  L,
-
-  `E` the approximation error of the rotations, `L = pL·N_L + pT·N_T + pI·N_I` the logical error.
-
-  * `ideal_success_ge`: below `2^2048` the first term is at least `4/(300 π²)`, more than
-    `1.3509·10⁻³` (`four_div_300_pi_sq_gt`).
-  * `success_ge_of_row`: a run whose success meets the row, with `E ≤ 2.44·10⁻⁴` and logical error
-    `L`, succeeds with probability more than `1.1069·10⁻³ − L`.
-  * `expected_shots_le_of_row`: with no logical error (`L = 0`) the expected number of shots is at
-    most `904`; `expected_shots_le_rsa2048` is the same with `E` the row's own approximation error
-    at `m = 4096`, bounded in `ApproxError.rowApproxError_rsa2048_le`.
-  * `idle_term_at_paper_rate`: the idle term of the validated listing at the paper's rate for
-    distance 27 exceeds `5152`, so at that rate the row's right side is negative
-    (`row_negative_at_paper_rate`).
-
-  What is NOT proved here.  The count of idle block-rounds is the resource VM's
-  (`Resource/Reports/RegisterTiles_q30M.vm.json`, `location.block_rounds`); it enters as the
-  literal `idleBlockRounds`.  The theorems here are arithmetic on the row and take it as the
-  hypothesis `hrow`.  That the compiled program under located noise meets the row is
-  `artifact_meets_printed_spec` (`Semantic/Compilation/ArtifactMeetsPrintedSpec.lean`), and
-  `success_probability_value` there has the form of `hrow` for one run: success at least
-  `4 / (π²·invFact N) − E − L`, with `E` the printed sum over the context's `synthEps` table and
-  `L` the located logical error.  Without logical error the hypothesis is discharged for the
-  compiled stage in `ShotsOfTheStage.lean` (`expected_shots_of_the_stage`), with `E` the number
-  `rowApproxError m`: no table enters.
--/
-
 import FormalRV.Shor.OrderFinding.TotientFactorialBound
 import FormalRV.Shor.OrderFinding.RepeatedRuns
 import FormalRV.Audit.Textbook.Resource.Logical.ErrorBudget.ApproxError
 import Mathlib.Analysis.Real.Pi.Bounds
+
+/-!
+# Textbook Shor: shots at a modulus of at most 2048 bits
+
+This module bounds the number of shots of textbook Shor at a modulus of at most 2048 bits, from the row of
+the logical-measurement stage (`Textbook.qppm`, `spec program`):
+`Pr[the order is found] ≥ 4 / (π² · invFact N) − E − L`, with `E` the approximation error of the rotations
+and `L = pL·N_L + pT·N_T + pI·N_I` the logical error.
+
+- `ideal_success_ge`: below `2^2048` the first term is at least `4/(300 π²)`, more than `1.3509·10⁻³`
+  (`four_div_300_pi_sq_gt`).
+- `success_ge_of_row`: a run whose success meets the row, with `E ≤ 2.44·10⁻⁴` and logical error `L`,
+  succeeds with probability more than `1.1069·10⁻³ − L`.
+- `expected_shots_le_of_row`: with no logical error (`L = 0`) the expected number of shots is at most `904`;
+  `expected_shots_le_rsa2048` is the same with `E` the row's own approximation error at `m = 4096`, bounded
+  in `ApproxError.rowApproxError_rsa2048_le`.
+- `idle_term_at_paper_rate`: the idle term of the validated listing at the paper's rate for distance 27
+  exceeds `5152`, so at that rate the row's right side is negative (`row_negative_at_paper_rate`).
+
+## What is not proved here
+
+The count of idle block-rounds is the resource VM's (`Resource/Reports/RegisterTiles_q30M.vm.json`,
+`location.block_rounds`); it enters as the literal `idleBlockRounds`. The theorems here are arithmetic on
+the row and take it as the hypothesis `hrow`. That the compiled program under located noise meets the row
+is `artifact_meets_printed_spec` (`Semantic/Compilation/ArtifactMeetsPrintedSpec.lean`), and
+`success_probability_value` there has the form of `hrow` for one run: success at least
+`4 / (π²·invFact N) − E − L`, with `E` the printed sum over the context's `synthEps` table and `L` the
+located logical error. Without logical error the hypothesis is discharged for the compiled stage in
+`ShotsOfTheStage.lean` (`expected_shots_of_the_stage`), with `E` the number `rowApproxError m`: no table
+enters.
+-/
 
 namespace FormalRV.Audit.Vanilla.ErrorBudget
 

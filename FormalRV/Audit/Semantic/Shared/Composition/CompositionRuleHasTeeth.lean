@@ -1,35 +1,27 @@
-/-
-  FormalRV.Audit.CompositionRuleHasTeeth —
-  **DISCHARGING THE `OWED` ON `SpecTriple.seqWriter`'s `hpres`.**
-
-  `QParamSpec/QParamCompose.lean` §E proves `seqWriter_hpres_is_satisfiable` (the empty circuit
-  preserves every band) and then says, in its own docstring:
-
-  > WHAT THIS DOES *NOT* SHOW … Satisfiability is the WEAK half.  It does not show `hpres` has
-  > TEETH — i.e. that some circuit FAILS it — and a hypothesis that everything satisfies would make
-  > the rule vacuous … The discriminating witness is easy to state (`dim = 1`, `w = |0⟩_q[0,1)`,
-  > `σ = |0⟩⟨0|`, `C₂ = X 0` …) and is NOT PROVED HERE, because discharging it needs 2×2 matrix
-  > evaluation that this tree's norms keep out of real theorems.
-  > ⇒ **OWED.**  Until it exists, treat `hpres` as un-probed, not as established.
-
-  **This file pays it.**  And it needs no matrix evaluation: `bandProj_mul_f_to_vec`
-  (`Audit/TrivialCircuitFailsTheOutcomesColumn.lean` §1 — a band projector KEEPS a basis state or
-  ANNIHILATES it) does the work at the operator level, which is exactly the norm the note was
-  worried about breaking.
-
-  ── WHY THIS MATTERS RIGHT NOW ───────────────────────────────────────────────
-  `SpecTriple.seqWriter` is **the** composition rule the remaining open rows must use: every open
-  cleanliness row is a COMPOSITE, and `seqBlind` cannot carry a writer `ensures`.  If `hpres` were
-  satisfied by every circuit, every row proved through this rule would be worth nothing.  It is
-  not: `X` on the band's own wire fails it.
-
-  The pair is the point — `seqWriter_hpres_is_satisfiable` (upstream) and
-  `seqWriter_hpres_has_teeth` (here) bracket the hypothesis from both sides.
--/
 import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The `hpres` hypothesis of `SpecTriple.seqWriter` is not vacuous
+
+`QParamCompose` proves `seqWriter_hpres_is_satisfiable` (the empty circuit preserves every band); this
+module proves the other half, `seqWriter_hpres_has_teeth`: a circuit that flips the band's own wire (`X 0`
+on `dim = 1`, writer `zeroWriter` = `|0⟩_q[0,1)`, state `|0⟩⟨0|`) fails the hypothesis. Together the two
+bracket `hpres` from both sides. The proof needs no matrix evaluation: `bandProj_mul_f_to_vec` (a band
+projector keeps a basis state or annihilates it) does the work at the operator level. The module also
+proves `satisfiesWriter_tensor` and `satisfiesWriter_tensor_of_both`: two satisfied writers give a
+satisfied tensor writer, for any two writers and without a commutation hypothesis.
+
+## Why it matters
+
+`SpecTriple.seqWriter` is the composition rule the composite cleanliness rows use, since `seqBlind`
+cannot carry a writer `ensures`. If every circuit satisfied `hpres`, every row proved through this rule
+would be worth nothing. The cleanliness composites whose `ensures` is a `⊗` of all-`|0⟩` bands
+(`gidney2025`, `ge2021Ideal`, `cainxu2026`, `gApproxModexp`, `gOnePrime`, `gModExpIdealLoaded`,
+`gMultiplyAddRwLoaded`) each need the tensor split of §2.
+-/
 
 namespace FormalRV.Audit.CompositionTeeth
 

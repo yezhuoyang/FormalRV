@@ -1,36 +1,29 @@
-/-
-  FormalRV.Audit.Vanilla.ChainModMulConst —
-  **THE FOURTH LINK: `for 0 ≤ w < bits: cAddModN(bits, 2, N, (a·2^w) mod N, 2+(2·bits+1)+w, 1)`
-  IS THE `modMulConst` ROW — BY THE `cAddModN` ROW AND A LOOP RULE ON CELLS.**
-
-  ── WHAT THIS IS ─────────────────────────────────────────────────────────────
-  `modMulConst_correct` (`Audit/Textbook/Proof.lean`) proves the `modMulConst` block for
-  `gateCom dim (modmult_const_gate bits N a)` by transplanting the `Arithmetic/` shift-and-add
-  induction (`modmult_prefix_state_eq_from`).  It cites NOTHING about the `cAddModN` row: change
-  the `ensures` of `cAddModN` and it still compiles.
-
-  This file proves the SAME `(block, circuit)` obligation — `modMulConst_from_chain_gate` — from
-    • `cAddModN_from_chain`  (the `cAddModN` row, itself chained from its four callees),
-    • `CellStep.range`       (the loop rule on cells, `QParamSpec/SpecTripleCallFrame.lean` §9),
-    • `CellStep.ofCallCells` (the call rule with a window, §8),
-  and a number lemma about the loop invariant `(v + a·(u mod 2^k)) mod N`  (`mmAcc_step`).
-
-  ── THE SHAPE ────────────────────────────────────────────────────────────────
-  The body of `modMulConst` is ONE `for` over `bits` calls of `cAddModN`; the lowered circuit is
-  `(List.range bits).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip` (`toBaseCom_unrollAsc`),
-  the very shape `CellStep.range` takes.  Iteration `k` sees the `cAddModN` window
-  (`cnWin 2 bits CT_k 1`: the adder block `[2, 2·bits+3)`, the control wire `CT_k = 2+(2·bits+1)+k`
-  on the `u` band, and the flag wire `1`); the rest of the `u` band and wire `0` ride as frame.
-  The cell-level loop invariant after `k` iterations is
-      accumulator = (v + a·(u mod 2^k)) mod N,   u band unchanged, flag 0, carry 0, even band 0,
-  and `mmAcc_step` is the one line of arithmetic: adding `u_k · ((a·2^k) mod N)` to it modulo `N`
-  yields the invariant at `k+1`.
-
-  So: change the `ensures` text of `cAddModN` (or anything beneath it), and this file breaks.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainModMulConst`
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainCAddModN
+
+/-!
+# Textbook Shor: the `modMulConst` row from the `cAddModN` row and a cell loop rule
+
+`modMulConst_correct` (`Proof`) proves the `modMulConst` block for
+`gateCom dim (modmult_const_gate bits N a)` by transplanting the shift-and-add induction
+`modmult_prefix_state_eq_from`, citing nothing about the `cAddModN` row. This module proves the same
+`(block, circuit)` obligation, `modMulConst_from_chain_gate` (with `modMulConst_from_chain` on the loop
+`mcLoop`), from the `cAddModN` row `cAddModN_from_chain`, the loop rule on cells `CellStep.range`, the call
+rule with a window `CellStep.ofCallCells`, and a number lemma about the loop invariant
+`(v + a·(u mod 2^k)) mod N` (`mmAcc_step`). Changing the `ensures` text of `cAddModN` or anything beneath
+it breaks this module.
+
+## The shape
+
+The body of `modMulConst` is one `for 0 ≤ w < bits` over calls
+`cAddModN(bits, 2, N, (a·2^w) mod N, 2+(2·bits+1)+w, 1)`; the lowered circuit is
+`(List.range bits).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip` (`toBaseCom_unrollAsc`), the
+shape `CellStep.range` takes. Iteration `k` (`cAddModN_link`) sees the `cAddModN` window
+(`cnWin 2 bits CT_k 1`: the adder block `[2, 2·bits+3)`, the control wire `CT_k = 2+(2·bits+1)+k` on the
+`u` band, and the flag wire `1`); the rest of the `u` band and wire `0` ride as frame. The cell-level loop
+invariant after `k` iterations (`mmCells`) is: accumulator `= (v + a·(u mod 2^k)) mod N`, `u` band
+unchanged, flag, carry and even band `0`; `mmAcc_step` shows that adding `u_k · ((a·2^k) mod N)` modulo `N`
+yields the invariant at `k+1`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

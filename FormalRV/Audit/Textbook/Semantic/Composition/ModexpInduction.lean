@@ -1,55 +1,44 @@
-/-
-  **(R2) — THE PER-`x` MODULAR-EXPONENTIATION INDUCTION FOR `shor` GOAL 2.**
-
-  `WorkBandLinearity.shorWorkClean_wire_of_R2` reduced `shor`'s band-2 goal to
-
-      hR2 : ∀ x ∈ Finset.range (2^m), g (bandOver (bandAssign m bits R) 0 m x) q = false
-
-  a PER-BASIS-STATE claim about the controlled-modmult loop's basis action `g`.  This file
-  supplies `hR2`, at generic `m, bits, N, a, ainv`, by induction on the trip index carrying the
-  invariant `u_k < N` as an EXPLICIT predicate.
-
-  ## THE `< N` INVARIANT IS THE WHOLE CONTENT
-  `cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels ONLY when the
-  accumulator is `< N`; at `u ≥ N` the work band comes back DIRTY.  The hook is
-  `modmult_MCP_gate_apply_encode`, whose `hx : x < N` guard is already in its statement.
-  `modexpAcc_lt` is that guard, discharged along the whole trajectory — `1 < N` at the start and
-  `(c·u) % N < N` at every trip.
-
-  ## WHAT `g` IS, AND WHY IT IS NOT A LOOKALIKE
-  * the trip's GATE is `Gate.shift m (modmult_MCP_gate bits N (a^(2^(m-1-j)) % N) …)` — the same
-    `modmult_MCP_gate` that `CorpusShor.modMulMCP_toGate` proves the corpus's `modMulMCP` call
-    parses to, and `CorpusShor.modMulMCP_channel` proves its lowering acts by, shifted by the
-    program's `@ shift(m)` (`gateShift_eq_shift` joins the two spellings).
-  * the trip's CONTROL is `ControlLift.ctrlRelabel j`, IMPORTED (2026-08-31).
-    IT USED TO BE RESTATED HERE as a local `ctrlAct`, "only so this file's induction does not
-    depend on that module" — a reason that had gone stale (`ControlLift` is landed, and `RowClose`
-    already imported both).  Worse, that duplicate's docstring cited
-    `theorem ctrlAct_eq (c) (g) : ctrlAct c g = ctrlRelabel c g := rfl` as having been CHECKED and
-    axiom-free; **no such theorem has ever existed in this tree**, so the duplication was justified
-    by a verification nobody wrote.  There is now one spelling and no claim to check.
-    the feed is `ControlLift.outerRelabel_control?` (via `relabels_gateCom`), NOT
-    `outerRelabel_control?_gate`: the latter routes through `Gate.ctrlBy`, which has `.CCX ↦ none`,
-    and `modmult_MCP_gate` is 722 gates INCLUDING Toffolis.  The `.ctrl` arm of
-    `Circ.toBaseCom` (`GateLangLower.lean:178`) uses `Com.control?` at the `BaseCom` level for
-    exactly that reason.
-  * `outerRelabel_modexpLoop` shows the composite `g` is what `outerRelabel_useq` builds out of the
-    per-trip relabels over a LEFT-ASSOCIATED `useq` chain, which is the shape `unrollAsc` lowers a
-    `for 0 ≤ j < m` to.
-
-  ⇒ what remains for the row is per-trip `OuterRelabel` (`ControlLift` / `EmbedOuterRelabel`), not
-  mathematics.
-
-  ## NAMING
-  No name here ends in `_correct`.  `survey_basis_rows.py` keys rows on that stem and never
-  inspects hypotheses; this file proves (R2), not the row.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.WorkBandLinearity
 -- for `ctrlRelabel`, the ONE spelling of the controlled relabel (was duplicated here)
 import FormalRV.Audit.Textbook.Semantic.Composition.ControlLift
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.CleanBundleAndAdapter
+
+/-!
+# Textbook Shor: the per-`x` modular-exponentiation induction (R2)
+
+`WorkBandLinearity.shorWorkClean_wire_of_R2` reduces `shor`'s band-2 goal to the per-basis-state claim
+`hR2 : ∀ x ∈ Finset.range (2^m), g (bandOver (bandAssign m bits R) 0 m x) q = false` about the
+controlled-modmult loop's basis action `g`. This module supplies `hR2` (`shor_hR2`) at generic
+`m, bits, N, a, ainv`, by induction on the trip index carrying the invariant `u_k < N` as an explicit
+predicate: `trip_mcpState` is one trip, `modexpLoop_mcpState` the loop, `modexpLoop_clears_work_band` the
+clean work band, and `shorWorkClean_wire_of_modexp` the result plugged into the band-2 rule.
+`outerRelabel_modexpLoop` shows the composite `g` is what `outerRelabel_useq` builds from the per-trip
+relabels over a left-associated `useq` chain, the shape `unrollAsc` lowers a `for 0 ≤ j < m` to. What
+remains for the row is the per-trip `OuterRelabel`. No name here ends in `_correct`: this module proves
+(R2), not the row.
+
+## The `< N` invariant
+
+`cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels only when the accumulator
+is `< N`; at `u ≥ N` the work band comes back dirty. The hook is `modmult_MCP_gate_apply_encode`, whose
+`hx : x < N` guard is in its statement; `modexpAcc_lt` discharges it along the whole trajectory (`1 < N` at
+the start and `(c·u) % N < N` at every trip).
+
+## What `g` is
+
+- The trip's gate is `Gate.shift m (modmult_MCP_gate bits N (a^(2^(m-1-j)) % N) …)` (`mcpTripG`), the same
+  `modmult_MCP_gate` that `CorpusShor.modMulMCP_toGate` proves the corpus's `modMulMCP` call parses to and
+  `CorpusShor.modMulMCP_channel` proves its lowering acts by, shifted by the program's `@ shift(m)`
+  (`gateShift_eq_shift` joins the two spellings).
+- The trip's control is `ControlLift.ctrlRelabel j`. The feed is `ControlLift.outerRelabel_control?` (via
+  `relabels_gateCom`), not `outerRelabel_control?_gate`: the latter routes through `Gate.ctrlBy`, which
+  sends `.CCX` to `none`, and `modmult_MCP_gate` contains Toffolis; the `.ctrl` arm of `Circ.toBaseCom` uses
+  `Com.control?` at the `BaseCom` level for that reason.
+
+The non-vacuity checks are `shor_hR2_hypotheses_are_satisfiable`, `shor_hR2_at_the_smallest_legal_setting`
+and `modexpLoop_moves_the_state`.
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 
 set_option autoImplicit false

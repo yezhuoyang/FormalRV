@@ -1,48 +1,49 @@
-/-
-  FormalRV.Audit.AllShorVersionsBornBound —
-  **THE CONVENTION, INSTANTIATED FOR EVERY VERSION OF SHOR IN THIS REPO.**
-
-  ## §0 THE RULE
-
-  A paper's final semantic theorem must READ the spec parsed from its own `.prog` and **CONSUME**
-  it.  Reading alone is not enough: a theorem that takes `specOutcomesOf b …` and merely restates
-  it holds for ANY artifact, including one that computes nothing
-  (`Gidney2025.FullSemanticCorrectness.conjunct2_needs_no_prog_control` is that defect, compiled).
-
-  Consuming means passing through `QParamSpec.OutcomesBornBound`, which turns a parsed
-  `Pr[ pr ] ≥ bound` row into an inequality on the BORN PROBABILITY of the artifact's own
-  predicate, over the state its own `assumes` denotes, evolved by the LOWERED program:
-
-      (evalF … bound).re  ≤  (eventProb … (c_eval C ρ₀) pr).re
-
-  This file applies that lemma to each version's top-level block, so all four are on one route and
-  a drifting `.prog` breaks a `rfl` here rather than silently weakening a capstone.
-
-  ## §1 THE FOUR BLOCKS, AND THEIR BINDER SHAPES
-
-  | version | `.prog` | parsed block | `∀` prefix |
-  |---------|---------|--------------|------------|
-  | vanilla Shor      | `Shor.prog`        | `shShorReq` (`"shor"`)       | `∀ r < N` |
-  | GidneyEkerå 2021  | `GE2021.prog`      | `geTopReq` (`"ge2021Ideal"`) | none |
-  | Gidney 2025       | `Gidney2025.prog`  | `gTopReq` (`"gidney2025"`)   | none |
-  | Cain–Xu 2026      | `CainXu2026.prog`  | `cxTopReq` (`"cainxu2026"`)  | none |
-
-  The vanilla block's `∀ r < N` is NOT dropped — it goes through the one-binder form, so the
-  bound is delivered at every admissible `r`.
-
-  ## §V WHAT THIS DOES NOT DO
-
-  It proves no row.  Each theorem below is `row → Born bound`; the rows themselves are the open
-  obligations.  What is established is that closing a row buys a statement about the LOWERED
-  program's measured distribution, not merely about a Lean-side lookalike.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
+
+/-!
+# Every Shor version's top row is a Born bound on its lowered program
+
+This module applies `QParamSpec.OutcomesBornBound` to the top-level block of each version of Shor in the
+repository, so that each final semantic theorem consumes the spec parsed from its own `.prog`. For each
+version it pins the parse shape (`gidney2025_parse_shape`, `ge2021_parse_shape`,
+`cainxu2026_parse_shape`) and proves that the row implies a Born bound
+(`gidney2025_row_is_a_born_bound`, `ge2021_row_is_a_born_bound`, `cainxu2026_row_is_a_born_bound`,
+`vanillaShor_row_is_a_born_bound`). A drifting `.prog` breaks a `rfl` here rather than silently
+weakening a capstone.
+
+## The rule
+
+A paper's final semantic theorem must read the spec parsed from its own `.prog` and consume it. Reading
+alone is not enough: a theorem that takes `specOutcomesOf b …` and merely restates it holds for any
+artifact, including one that computes nothing
+(`Gidney2025.FullSemanticCorrectness.conjunct2_needs_no_prog_control` is that defect, compiled).
+Consuming means passing through `QParamSpec.OutcomesBornBound`, which turns a parsed `Pr[ pr ] ≥ bound`
+row into an inequality on the Born probability of the artifact's own predicate, over the state its own
+`assumes` denotes, evolved by the lowered program:
+`(evalF … bound).re ≤ (eventProb … (c_eval C ρ₀) pr).re`.
+
+## The four blocks
+
+| version | `.prog` | parsed block | `∀` prefix |
+|---------|---------|--------------|------------|
+| vanilla Shor | `Shor.prog` | `shShorReq` (`"shor"`) | `∀ r < N` |
+| Gidney–Ekerå 2021 | `GE2021.prog` | `geTopReq` (`"ge2021Ideal"`) | none |
+| Gidney 2025 | `Gidney2025.prog` | `gTopReq` (`"gidney2025"`) | none |
+| Cain–Xu 2026 | `CainXu2026.prog` | `cxTopReq` (`"cainxu2026"`) | none |
+
+The vanilla block's `∀ r < N` is not dropped: it goes through the one-binder form, and the block's
+`requires` guards it, so the bound is delivered at every `r` the `requires` admits.
+
+## Scope
+
+This module proves no row. Each theorem is `row → Born bound`; the rows themselves are separate
+obligations. What it establishes is that closing a row yields a statement about the lowered program's
+measured distribution, not merely about a Lean-side lookalike.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

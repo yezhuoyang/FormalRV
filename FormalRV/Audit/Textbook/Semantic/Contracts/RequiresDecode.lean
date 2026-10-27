@@ -1,33 +1,3 @@
-/-
-  **THE ROW'S HYPOTHESIS IS THE PARSED `requires` — DECODED, NOT RESTATED.**
-
-  `RowClose.shor_correct` concludes `specTriple shShorReq …`, which is the right SUBJECT (the
-  parsed block), but it takes its precondition as SEVEN HAND-WRITTEN ℕ HYPOTHESES —
-  `1 ≤ bits`, `m + 4·bits + 3 ≤ rec`, `rec + m + m ≤ dim`, `1 < N`, `2·N ≤ 2^bits`,
-  `(a·ainv) % N = 1` — and NOTHING derived them from `shShorReq.pre`.
-
-  THAT IS THE `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one` HAZARD, at the top
-  block of the lane: `SProp'.holds` compares at **ℤ**, so a ℕ restatement is a DIFFERENT
-  proposition that happens to read the same.  A reviewer had to check seven of them by eye against
-  the artifact.  This file removes that obligation: §4 derives all of them FROM the parse.
-
-  ## WHAT THE PARSE ACTUALLY IS (pinned, §2)
-  `shShorReq.requires` is `SProp'.imp shAnt shCons` — the `define`s are MACRO-EXPANDED by the
-  reader, so `BasicSetting` / `Order` / `CircuitSizing` are NOT in `shDefs`; they are inline
-  `SProp'` trees.  §2 spells both halves and pins each to the artifact by `rfl`, the same
-  discipline `RowClose.shModLoop_eq` uses for the loop body.  Change the `.prog` text and the
-  `rfl` fails — the spelling cannot drift away from the artifact silently.
-
-  ## `1 < N` IS **NOT** IMPLIED BY THE CONSEQUENT — IT NEEDS THE ANTECEDENT
-  The consequent gives `1 ≤ bits`, `2·N ≤ 2^bits`, `(a·ainv)%N = 1`, the two width bounds, `0 < m`
-  and `a % N ≠ 1`.  NONE of those force `1 < N` (`N = 0` and `N = 1` satisfy every one of them:
-  `a % 0 = a ≠ 1` and `a % 1 = 0 ≠ 1` are both consistent).  `1 < N` comes from the ANTECEDENT's
-  `0 < a ∧ a < N`.  So the honest row must be given an `r` at which `BasicSetting` HOLDS — i.e. the
-  order really exists — which is exactly Shor's own premise and exactly what the artifact's
-  `∀ r < N . BasicSetting(…) → …` says.  §4 takes that `r` and nothing more.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 -- the ANALYTIC core of the `outcomes` line: `Shor_correct_var_relaxed_invFact` proves
 --   `probability_of_success ≥ 4 / (π² · invFact N)` UNCONDITIONALLY, over `BasicSettingRelaxed`,
@@ -35,6 +5,37 @@ import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 --   with `k! ≤ N`.  Until 2026-10-13 the row carried the textbook `κ / (log₂ N)⁴`, which the
 --   rotation synthesis error of the compiled program exceeds at RSA-2048.)
 import FormalRV.Shor.VerifiedShor.RelaxedQPEInvFact
+
+/-!
+# Textbook Shor: the `shor` row's hypotheses decoded from the parsed `requires`
+
+`RowClose.shor_correct` concludes `specTriple shShorReq …` but takes its precondition as hand-written ℕ
+hypotheses (`1 ≤ bits`, `m + 4·bits + 3 ≤ rec`, `rec + m + m ≤ dim`, `1 < N`, `2·N ≤ 2^bits`,
+`(a·ainv) % N = 1`). Since `SProp'.holds` compares at ℤ, a ℕ restatement is a different proposition that
+happens to read the same. This module derives all of them from the parse: `shCons_decode` decodes the
+consequent, `shAnt_decode` the antecedent, `shor_pre_gives` the row's hypotheses, and
+`shor_correct_from_the_parsed_requires` states the row from the parsed `requires`. It also pins the
+continued-fraction `define`s and the `outcomes` column to the parse (§10: `sh_outcomes_pin`, `rFound_decode`,
+`rFound_is_r_found`), shows the record base is forced by the parse (§9: `shor_blockCtx_recBase`,
+`shorGrounding_at_blockCtx`), and proves the outcomes row `vanillaShor_outcomes_row` on top of the
+analytic core `Shor_correct_var_relaxed_invFact` (success at least `4 / (π² · invFact N)`, over
+`BasicSettingRelaxed`). `Parse` builds on `shCons_decode`.
+
+## The parse (§2)
+
+`shShorReq.requires` is `SProp'.imp shAnt shCons` (`shor_requires_split`). The `define`s are macro-expanded
+by the reader, so `BasicSetting`, `Order` and `CircuitSizing` are not in `shDefs`; they are inline `SProp'`
+trees, spelled here and pinned to the artifact by `rfl`, so a change to the `.prog` text breaks the pin.
+
+## `1 < N` needs the antecedent
+
+The consequent gives `1 ≤ bits`, `2·N ≤ 2^bits`, `(a·ainv) % N = 1`, the two width bounds, `0 < m` and
+`a % N ≠ 1`; none of them forces `1 < N` (`N = 0` and `N = 1` satisfy all of them). `1 < N` comes from the
+antecedent's `0 < a ∧ a < N`, so the row must be given an `r` at which `BasicSetting` holds, which is
+Shor's own premise and what the artifact's `∀ r < N . BasicSetting(…) → …` says. `shor_pre_is_load_bearing`,
+`shor_guard_excludes_a_non_order` and `shor_guard_excludes_something_at_the_smallest_legal_setting` are the
+controls.
+-/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ReqDecode
 

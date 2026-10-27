@@ -5,6 +5,8 @@ import FormalRV.Shor.Witness.Tables
 import FormalRV.Shor.EkeraHastad.Recover
 
 /-!
+# Cain–Xu RSA-2048 paper point: the top `requires` holds
+
 The RSA-2048 paper point of `CainXu2026.prog`, at which the parsed top `requires` holds, so
 `CxTop.cx_top_semantic` and the printed success bound `1 - ehTail - 1/2^ehB` are not vacuous at
 the paper's numbers:

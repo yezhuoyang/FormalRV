@@ -1,63 +1,43 @@
-/-
-  **THE PARSE-BOUND COST HANDLE OF VANILLA SHOR — §1 OF THE SYSTEM-BOUNDS LANE.**
-
-  This is the FIRST file of `FormalRV/Audit/Textbook/SystemBounds/`, the lane that carries the
-  two-sided runtime and qubit bounds for `Shor.prog` on two code architectures.  Everything
-  downstream (`CostBounds`, `Exec`, `Surface`, `LP`, `Papers`) prices the object this file binds.
-
-  ## WHAT THIS FILE READS — and why NOTHING here is a hand-written twin
-  * `shProgC` — `prog_def shProgC from "FormalRV/Examples/Shor/Shor.prog"`
-    (`Audit/Textbook/ProgramRow.lean:62`), the `program shor[q: rec + m, c: m]` block itself.
-  * `shGadgets` — `prog_env shGadgets from "FormalRV/Examples/Shor/Shor.prog"`
-    (`Audit/Textbook/Proof.lean:79`), the same file's 25 gadgets.
-  * `shGadgetsV`, `shSlots`, `shAnc`, `shProgCtrlFree`, `shGadgetsCtl`
-    (`Audit/Textbook/CtrlDescend.lean:50,59,64,93,96`) — the control-REMOVED program, which is what
-    the PPM emitter actually sees, together with its closed gadget environment.
-  * `shCons_decode` (`Audit/Textbook/RequiresDecode.lean:118`) — the artifact's own `requires`,
-    read back as ℕ facts.  `ShorPt.legalAt` is EXACTLY that conclusion; it is never restated.
-
-  **DELETING THE `prog_def` / `prog_env` BINDING MAKES EVERY THEOREM IN THIS FILE
-  UNSTATABLE.**  `shCE`, `shCEfree`, `ShorPt.legalAt`, and every pin below mention `shProgC` /
-  `shGadgets` / `shProgCtrlFree` / `shCons` by name; there is no Lean-side copy of the program, of
-  its cost, or of its precondition anywhere in this lane.  That is CONTEXT non-negotiable #1 (the
-  subject of a theorem must BE the parse), and it is the reason the numbers below cannot drift away
-  from `Shor.prog` silently: change the artifact and these `rfl`/`decide` proofs fail.
-
-  ## WHAT IS PROVED (kernel-checked; `#verify_clean` beside each headline)
-  * `shCE_isSome` / `shCEfree_isSome` / `elimCtrl_isSome` / `ctlClose_isSome` — the four
-    `Option`s this lane's handles are `getD`-projected from are all `some`, so no theorem below is
-    a statement about a default value.
-  * `shCE_witness` and its five projections — the control-FULL cost vector at `witnessPt`.
-  * `shCE_cost?_witness` — the SAME numbers routed through `costSym_sound`
-    (`Shor/Program/CostSym.lean:290`), i.e. stated about `Circ.cost?` of the PARSED, partially
-    evaluated program, not merely about the symbolic expression.
-  * `shCE_fuel_stable` / `shCE_fuel23_eq` — fuel is not a knob that changes the count.
-  * `rot_is_phantom_witness` — the control-full `rot` column (20742) is an artefact of the ABC
-    control decomposition; the emitted rotations are the IQFT ladder's 6.
-  * `legalAt_of_holds` — legality is the parsed `requires`, and `witnessPt_legal` inhabits it.
-
-  ## ONE DEVIATION FROM THE DESIGN'S SPELLING
-  `ShorPt`'s sixth field is `recWidth`, not `rec`: a field named `rec` clashes with the structure's
-  own recursor and Lean refuses the declaration.  `ShorPt.env` still binds it to the artifact's key
-  `"rec"`, so nothing about the parse changes — only the Lean-side accessor is `p.recWidth`.
-
-  ## ANTI-VACUITY CONTROLS CARRIED HERE (design §H)
-  CTRL-1 `elimCtrl_isSome` (the `.getD .skip` arm of `shProgCtrlFree` is unreachable);
-  CTRL-2 `shCE_readsVar_rec` (the cost does not read `rec`, so the qubit summand must);
-  CTRL-3 `legalAt_of_holds` (legality is tied to the PARSE, never restated in ℕ);
-  CTRL-5 `rot_is_phantom_witness` (the two lowerings cannot be silently swapped);
-  CTRL-8 `shCE_fuel_stable` (an under-fuelled `pevalAt` prices a plausible wrong number).
-
-  ## HOW TO VERIFY
-      LEAN_NUM_THREADS=1 lake build FormalRV.Audit.Vanilla.SystemBounds.Parse
-  Expect exit 0 and `✓ … ACCEPTS` for every `#verify_clean` below.  `set_option maxRecDepth 100000`
-  is required: the `decide`s run the parser's output through the kernel.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
 import FormalRV.Audit.Textbook.Semantic.Contracts.RequiresDecode
 import FormalRV.Shor.Program.CostSym
+
+/-!
+# The parse-bound cost handle of vanilla Shor
+
+This module binds the cost object the vanilla-Shor system-bounds lane prices: `shCE`, the symbolic cost
+of the parsed, partially evaluated `Shor.prog`, and `shCEfree`, that of its control-removed program, which
+is what the PPM emitter sees. It defines the parameter point `ShorPt` with its environment `ShorPt.env` and
+its legality `ShorPt.legalAt`, which is exactly the conclusion of `shCons_decode` (the artifact's own
+`requires` read back as ℕ facts) and is never restated, and the witness point `witnessPt`. `Papers`
+builds on it.
+
+## What it reads
+
+`shProgC` (`prog_def` of `Shor.prog`'s `program shor[q: rec + m, c: m]` block, in `ProgramRow`);
+`shGadgets` (`prog_env` of the same file's gadgets, in `Proof`); `shGadgetsV`, `shSlots`, `shAnc`,
+`shProgCtrlFree`, `shGadgetsCtl` (`CtrlDescend`), the control-removed program and its closed gadget
+environment; and `shCons_decode` (`RequiresDecode`). Every handle and pin mentions the parse by name;
+there is no Lean-side copy of the program, of its cost or of its precondition, so changing the artifact
+makes these `rfl`/`decide` proofs fail.
+
+## What is proved
+
+- `shCE_isSome`, `shCEfree_isSome`, `elimCtrl_isSome`, `ctlClose_isSome`: the four `Option`s the handles
+  are projected from are all `some`, so no theorem is about a default value.
+- `shCE_witness` and its five projections: the control-full cost vector at `witnessPt`.
+- `shCE_cost?_witness`: the same numbers routed through `costSym_sound`, stated about `Circ.cost?` of the
+  parsed program.
+- `shCE_fuel_stable` / `shCE_fuel23_eq`: fuel does not change the count.
+- `rot_is_phantom_witness`: the control-full `rot` column (20742) is an artefact of the ABC control
+  decomposition; the emitted rotations are the IQFT ladder's 6.
+- `legalAt_of_holds`: legality is the parsed `requires`, and `witnessPt_legal` inhabits it.
+- `shCE_readsVar_rec`: the cost does not read `rec`, so the qubit summand must.
+
+`ShorPt`'s sixth field is `recWidth`, not `rec`, because a field named `rec` clashes with the structure's
+recursor; `ShorPt.env` still binds it to the artifact's key `"rec"`. `set_option maxRecDepth 100000` is
+required: the `decide`s run the parser's output through the kernel.
+-/
 
 namespace FormalRV.Audit.Vanilla.SystemBounds
 

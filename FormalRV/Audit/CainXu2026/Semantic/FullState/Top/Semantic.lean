@@ -1,5 +1,14 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Program
 
+/-!
+# Cain–Xu `cainxu2026` from its statements' rows
+
+This module proves `cx_top_semantic`, the authored row of the Cain–Xu program `cainxu2026` from its
+statements' rows: for every context meeting the top `requires`, the parsed program lowers to a command that
+meets the program's `SemanticAt`, whose outcome clause is the production success bound. It defines the zone
+band the composition clears (`cxNZ`) and the modexp records' count (`cxMR`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

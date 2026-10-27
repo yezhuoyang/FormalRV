@@ -1,10 +1,18 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.HoareSuccessBound
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverEvent
 
-/-! Interpret CainXu's actual named outcome through the shared recoverable record event:
-`Pr[ ehRecoverable(ehM, ehL, ehD, ehA, ehR0, c[…, … + nA), c[… + nA, … + nA + ehL)) ] ≥
-1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB` is the text of GE2021's outcome. Both the predicate
-and its physical observation window are checked. -/
+/-!
+# Cain–Xu readout event through the shared recoverable event
+
+This module interprets Cain–Xu's named outcome through the shared recoverable record event. The top
+`outcomes` text is GE2021's (`outcomes_shape`): the probability of
+`ehRecoverable(ehM, ehL, ehD, ehA, ehR0, c[…, … + nA), c[… + nA, … + nA + ehL))` is at least
+`1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB`. The module checks both the predicate and its physical
+observation window (`event_holds_same`, `event_width_same`, `event_probability_same`), evaluates the parsed
+bound (`recBound_value`), and proves `probability_eq_records_of_top`: the parsed probability is exactly the
+selected exponent-record marginal.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 2000000

@@ -1,11 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocMajRow
 
-/-! The parsed `relocUmaChainRev` row: the reversed UMA half of the relocated Cuccaro adder, on
-the actual lowered fold, for every admitted `x, y < 2^n`.  Its input is the MAJ half's output
-shape; its output is the sum modulo `2^n` with the addend restored and the carry wire clean.
-The action is read through the maintained whole-adder transport: the input basis state IS the
-MAJ half applied to the relocated encoding, and `MAJ ; UMA` on that encoding is the relocated
-adder. -/
+/-!
+# Setup for the parsed `relocUmaChainRev` row
+
+This module prepares the parsed `relocUmaChainRev` row, the reversed UMA half of the relocated Cuccaro
+adder, whose input is the MAJ half's output and whose output is the sum modulo `2^n` with the addend
+restored and the carry wire clean. It defines the sum word `sumE` and the writer `outWriter`, proves that
+the UMA fold is local and well typed (`umaGate_gIn`, `umaGate_local`, `umaGate_wellTyped`), and gives the
+encoding facts `encReloc_off` and `not_mWin`. The row itself on the lowered fold (§3) is not proved in this
+module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

@@ -1,10 +1,14 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaPLevelRow
 
-/-! The parsed `qclaPRounds` / `qclaPRoundsInv` rows: the propagate levels `1 … lg-1` run up
-(`|0⟩ → pRoundsWord(lg, n, p)`) and down.  Both are proved by CONSUMING the parsed `qclaPLevel`
-row (`QclaPLevelRow.block_level`) once per level — the ascending loop through `CellStep.range`
-on the fold the lowering produces, the descending loop through the `downGate` twin below — never
-by re-deriving what a level does.  Bound to the canonical source. -/
+/-!
+# Context for the QCLA propagate rounds rows
+
+This module serves the parsed `qclaPRounds` / `qclaPRoundsInv` rows, the propagate levels `1 … lg-1` run up
+(`|0⟩ → pRoundsWord(lg, n, p)`) and down, each to be proved by consuming the parsed `qclaPLevel` row once
+per level. It defines `zeroWriter`, `pRoundsWordBody`, the context `RoundsCtx` and layout `RoundsLayout`
+with their `level` projections, proves `zero_cells`, and gives `CellStep.downGate`, the descending-loop twin
+of `CellStep.range`. The level step and the two rows (§2, §5-§7) are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

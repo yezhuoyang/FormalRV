@@ -1,16 +1,24 @@
-/-
-  FormalRV.Audit.CainXu2026.Resource.MulSigma — §19: **`mulInPlaceConst` AND `cosetPrepFromZero`
-  — THE `Σ` OVER A *MOVING* CONSTANT.**
-
-  Includes §19a′/§19b′/§19c′, the `low`-WIDE family added by the coset-prep overcharge fix
-  (`00143407`), which needed NO new rule — only new witnesses at the wider registers.
-
-  Split out of `CainXu2026/ResourceProof.lean` on 2026-08-26; content byte-identical.
-
-  This file spends `look_n1p`, which §17 (`Resource/Loops.lean`) used to declare `private`.  The
-  split is what made that crossing visible; the `private` was dropped and nothing else changed.
--/
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Loops
+
+/-!
+# Cain–Xu resource columns for `mulInPlaceConst` and `cosetPrepFromZero`
+
+This module proves the resource columns of `mulInPlaceConst`, `mulFromLowConst` and `cosetPrepFromZero`,
+whose costs are sums over a moving constant (§19). It pins the gadget bodies and their callees against
+`cxGadgets` (`mulInPlaceConst_defines`, `cosetPrepFromZero_defines`, ...), gives the cost witnesses
+(`mulAccConstCost`, `mulInPlaceCost`, `cosetPrepCost`, ...) and the pricing lemmas (`*_elab_cost`), matches
+each `Σ` against the `define` values summand by summand, and welds the columns
+`mulInPlaceConst_R_count_parsed_holds`, `mulFromLowConst_R_count_parsed_holds` and
+`cosetPrepFromZero_R_count_parsed_holds`, with anti-vacuity witnesses and controls (§19g).
+
+## The `low`-wide family
+
+§19a′-§19c′ (`mulAccConstLow_defines`, `mulAccConstLowCost`, `mulFromLowCost`,
+`mulFromLow_at_full_width_is_mulInPlace`, ...) cover the narrower first multiply-accumulate loop of
+`cosetPrepFromZero`. They need no new pricing rule, only new witnesses at the wider registers. The module
+uses the context lookup `look_n1p` from the in-place loop module of the lane.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

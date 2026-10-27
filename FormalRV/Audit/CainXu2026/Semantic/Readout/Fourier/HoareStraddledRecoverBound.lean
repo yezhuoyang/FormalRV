@@ -3,16 +3,19 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareStraddledExponent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTRecoverBound
 
 /-!
-The one-piece loaded modular exponentiation with straddled exponent windows reads a recoverable
-outcome with probability at least `1 − ehTail − 2^{−B}` after the per-bit inverse QFT.
+# Recovery bound for the straddled one-piece modular exponentiation
 
-The table of multiplication `j` holds `factorSN` (`HoareStraddledExponent`): a window may cross
-from the first exponent register into the second, and the last may run past the second's end.
-The windows' factors multiply to `g^a·(g^{f(N)})^{−b}`, `f(N) = (N − 1)/2 − 2^m` (Ekerå, ePrint
-2017/1122, App. A.2), so the reference is the two-coset input `idealCosetKet` with the short
-logarithm `d = (p − 1)/2 + (q − 1)/2 − 2^m` (`arithmetic_reference_eq_cosetKetS`). The actual
-loop is within `2√δ` of it, `δ = 2·mults·count/2^cm` (`modexp_vector_errorF`), and the padding
-guard `4^{B+1}·2·mults·count ≤ 2^cm` makes `2√δ ≤ 2^{−B}`.
+This module proves `pure_iqft_selected_ge_recoverableS`: the one-piece loaded modular exponentiation with
+straddled exponent windows reads a recoverable outcome with probability at least `1 − ehTail − 2^{−B}` after
+the per-bit inverse QFT.
+
+The table of multiplication `j` holds `factorSN` (`HoareStraddledExponent`; here `tableValueSN`): a window
+may cross from the first exponent register into the second, and the last may run past the second's end. The
+windows' factors multiply to `g^a·(g^{f(N)})^{−b}`, `f(N) = (N − 1)/2 − 2^m` (Ekerå, ePrint 2017/1122, App.
+A.2), so the reference is the two-coset input `idealCosetKet` with the short logarithm
+`d = (p − 1)/2 + (q − 1)/2 − 2^m` (`arithmetic_reference_eq_cosetKetS`). The actual loop is within `2√δ` of
+it, `δ = 2·mults·count/2^cm` (`modexp_vector_errorF`), and the padding guard `4^{B+1}·2·mults·count ≤ 2^cm`
+makes `2√δ ≤ 2^{−B}`.
 -/
 
 set_option autoImplicit false

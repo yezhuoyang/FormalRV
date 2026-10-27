@@ -1,33 +1,33 @@
-/-
-  FormalRV.Audit.UniformOutcomes —
-  **A MEASURED RECORD BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
-
-  The `outcomes` column of the three papers has exactly NINE lines.  Four are deterministic
-  (`Pr[c[...] = v] = 1`) and all four are proved.  The remaining five are genuinely probabilistic:
-
-      ge2021Unlookup   Pr[ c[posWire(...)] = 1 ]  =  1/2          -- one measured bit
-      gQftMeasure      Pr[ c[cb, cb+w) = r ]      =  1/2^w        -- a measured word
-      gidney2025                                  >= 1/8          -- Ekera-Hastad good pair
-      ge2021Ideal / cainxu2026                    >= 1/16         -- the same, minus the
-                                                                  -- finite-coset error budget
-
-  `DeterministicOutcomes` cannot touch any of them: its endgame is "the projector STABILISES the
-  state", which forces probability `1`.  This file is the tool the first two need — and it is the
-  same object the measured lanes already produce, because `MxLC`'s output IS `bandMix`.
-
-  ── THE STATEMENT ─────────────────────────────────────────────────────────────
-  `bandMix dim cb m g` is the uniform mixture over the `2^m` readings of the band
-  `[cb, cb+m)`.  Reading it at ANY value `v` gives `2^-m` — no hypothesis on `v` at all, which is
-  what makes it a UNIFORM law rather than a value-specific one.
-
-  THE `Pr = 0` SIDE IS WHAT MAKES IT WORK.  The tree had only `bandReadsProb_of_support` (the
-  projector fixes the state ⇒ probability = trace).  A mixture needs the OTHER side too: the branch
-  whose top slot disagrees with `v` must ANNIHILATE.  That is `bandProj_mul_f_to_vec`, built for
-  `TrivialCircuitFailsTheOutcomesColumn` — the same lemma, reused.
--/
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.Examples.MeasAdder.GadgetSpec
+
+/-!
+# A measured record band reads every value with probability `2^-m`
+
+This module proves the uniform law for a measured record band: `bandMix dim cb m g`, the uniform mixture
+over the `2^m` readings of the band `[cb, cb+m)`, reads any value `v` with probability `2^-m`
+(`bandMix_reads_uniformly`), with no hypothesis on `v`. `DeterministicOutcomes` cannot give such a law,
+since its endgame (the projector stabilises the state) forces probability `1`; the measured lanes produce
+exactly this object, because `MxLC`'s output is `bandMix`. Supporting lemmas peel the band projector one
+wire at a time (`bandProj_singleton`, `bandProj_append_one`, `recWires_succ`, `recWires_length`), and
+`proj_bandMix` shows a projector above the band either fixes the mixture or kills it.
+`uniform_is_not_the_deterministic_law` is the anti-vacuity check.
+
+## The `Pr = 0` side
+
+`bandReadsProb_of_support` covers the side where the projector fixes the state, so the probability is the
+trace. A mixture needs the other side too: the branch whose top slot disagrees with `v` must annihilate.
+That is `bandProj_mul_f_to_vec`, the lemma `TrivialCircuitFailsTheOutcomesColumn` also uses.
+
+## Lines this serves
+
+Of the probabilistic `outcomes` lines in the papers, the uniform law is the tool for the measured-bit and
+measured-word shapes, `ge2021Unlookup` (`Pr[ c[posWire(...)] = 1 ] = 1/2`) and `gQftMeasure`
+(`Pr[ c[cb, cb+w) = r ] = 1/2^w`); the good-pair bounds of `gidney2025`, `ge2021Ideal` and `cainxu2026` need
+other machinery.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

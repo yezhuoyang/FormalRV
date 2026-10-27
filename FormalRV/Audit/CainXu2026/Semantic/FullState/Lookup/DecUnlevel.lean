@@ -1,6 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecWrite
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MarginalLoop
 
+/-!
+# Decoded lookup: `decQROMUnlevel`, a level undone by measurement
+
+This module treats `decQROMUnlevel`, which undoes a level of Cain–Xu's decoded lookup by measurement. It
+defines the lowered un-level `ulCom` (its CNOTs, then one measured cell per upper flag) and proves the
+lowering `ul_lower`. On the lookup's states it proves the cell facts `cell_fix` and `cell_out`, then
+`ul_step` (one un-level, after the records before it were forgotten) and `ulAll_step` (all the un-levels,
+leaving the flag of the low address bits with their records forgotten), with the record count `ulOff`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
 

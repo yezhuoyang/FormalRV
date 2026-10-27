@@ -1,35 +1,24 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.QclaLocality —
-  **THE CARRY TREE'S WINDOW: `qclaCarry` / `qclaCarryInv` TOUCH ONLY `qb ∪ qz ∪ qx`.**
-
-  ── WHY THIS FILE EXISTS ─────────────────────────────────────────────────────
-  `qclaComputeInv` is `qclaCarryInv ⨾ qclaInitP ⨾ qclaInitG`, and its `assumes` names a FOURTH
-  band — `qa` — that `qclaCarryInv`'s own row never mentions.  To read the caller's state through
-  the callee's row (`CellStep.ofRow`) the `qa` band must RIDE: the chain rule's `hloc` is exactly
-  the statement that the carry tree neither reads nor writes it.
-
-  ── WHAT IS NEW, AND WHAT IS NOT ─────────────────────────────────────────────
-  NOT the index arithmetic.  Every bound below is the SAME bound `*_wellTyped` (§25 of
-  `QclaCarry`) already established — `pBlock_lt_n`, `qz_target_fits`, the `2^(t+2) = 2^(t+1)·2`
-  bridge.  `Gate.WellTyped dim g` says every wire is `< dim`; `gIn P g` says every wire satisfies
-  `P`.  The proofs are the same walk with `P` in place of `· < dim`, minus the distinctness
-  bullets, which is why each lemma here takes exactly the three "band-fits" hypotheses
-  `hbf`/`hzf`/`hxf` its `_wellTyped` twin takes.
-
-  WHAT IS NEW is that the walk is now available at an ARBITRARY predicate, which is what a
-  window is.  `WindowLocal.ofGIn` (`QParamSpec/GateLocality.lean` §1) turns any `gIn` into BOTH
-  halves of `WindowLocal` — the congruence half and the frame half — in one step, so the whole of
-  the carry tree's locality is `carryInvGate_gIn` plus that one general lemma.
-
-  `carryGate_off` (§25) is the FRAME half only, and at a hand-rolled index condition; it cannot
-  serve as `hloc`.  Nothing here replaces it — §25's cancellation proof still uses it.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.CainXu2026.Semantic.QclaLocality`
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry
 import FormalRV.QParamSpec.GateLocality
+
+/-!
+# Window of the QCLA carry tree: per-level locality
+
+This module proves that each level gate of the Cain–Xu carry-lookahead tree touches only its bands:
+`pLevelGate_gIn`, `gLevelGate_gIn` and `cLevelGate_gIn` are the `gIn` twins of the `*_wellTyped` lemmas of
+`QclaCarry`, the same walk with an arbitrary predicate in place of `· < dim` and the same band-fit
+hypotheses `hbf`/`hzf`/`hxf`. `WindowLocal.ofGIn` (`GateLocality`) turns any `gIn` into both halves of
+`WindowLocal`. The whole-tree, composite and `qclaInPlace` windows and the anti-vacuity check (§1, §3-§4)
+are not proved in this module.
+
+## Why the window matters
+
+`qclaComputeInv` is `qclaCarryInv ⨾ qclaInitP ⨾ qclaInitG`, and its `assumes` names a fourth band, `qa`,
+that `qclaCarryInv`'s own row never mentions. Reading the caller's state through the callee's row
+(`CellStep.ofRow`) needs that band to ride, and the chain rule's locality hypothesis says exactly that the
+carry tree neither reads nor writes it. `carryGate_off` is only the frame half of this, at a hand-rolled
+index condition, and cannot serve as that hypothesis.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

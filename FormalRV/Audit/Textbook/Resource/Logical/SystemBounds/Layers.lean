@@ -1,67 +1,40 @@
-/-
-  FormalRV.Audit.Vanilla.SystemBounds.Layers
-  ──────────────────────────────────────────
-  **§1 — THE LAYER-COUNT FLOOR: A CHECKED SCHEDULE OF WIDTH `w` CANNOT RUN A PROGRAM OF
-  `n` MEASUREMENTS IN FEWER THAN `⌈n/w⌉` MERGES.**
-
-  **§2 — THE LP ADMISSIBILITY RELATION: ON THE THREE-LP ARCHITECTURE THE
-  PARALLELISM-MAXIMISING SCHEDULER PROVABLY RETURNS THE SERIAL LAYERING** (`lp_greedy_is_serial`).
-  §2 has its own banner at its head; read it there.  The one-line consequence: LP's verified
-  parallel gain is 1×, so `w = 1` on the LP side is forced by a relation, not chosen.
-
-  ## WHAT THIS FILE IS
-  The *lower* half of the Vanilla-Shor runtime bracket rests on one arithmetic fact and nothing
-  else: a schedule is a `layeringOK`-checked certificate, its layers are capped at `width`, and its
-  flatten IS the program — so the layer count is bounded below by the program length divided by the
-  width.  Everything else on the lower side (`Exec.makespanUs ≥ periodLo · merges`, §B.4 X3/X5 of
-  the design) multiplies this floor by a per-merge period.
-
-  **THE FLOOR IS DERIVED, NOT ASSUMED.**  Nothing here hypothesises a depth.  The only inputs are
-  `LayeredPPM.hlayer` — the commutation/width obligation that a `LayeredPPM` carries as a FIELD, so
-  it cannot be dropped — and `0 < w`.  In particular the bound holds for **every** admissible
-  execution, which is what the user directive asks of a lower bound (it is not a statement about
-  one schedule).
-
-  ## WHAT IT READS
-  * `FormalRV/QEC/Semantics/LayerSchedule.lean` — `layeringOK` (:67), `layeringOK_flatten` (:94),
-    `layeringOK_width` (:99), `merges` (:194), `allCompat`/`good_layering` (:229/:235).
-  * `FormalRV/System/PPMBridge.lean` — `LayeredPPM` (:259), whose `hlayer` field is the certificate.
-
-  Both proofs of §1.1/§1.2 are GRAFTED VERBATIM from the measured probe
-  `scratchpad/design/probes/artifact-first_leaf_factor.lean:46-68`, which compiled clean.
-
-  ## HOW TO VERIFY IT
-  ```
-  LEAN_NUM_THREADS=1 lake build FormalRV.Audit.Vanilla.SystemBounds.Layers
-  ```
-  Every headline is followed by `#verify_clean` (only `propext`, `Classical.choice`, `Quot.sound`).
-  No `sorry`, no `axiom`, no `native_decide`, no `#eval` load-bearing anywhere in this file.
-
-  **BUILD-STATUS HISTORY — RESOLVED 2026-09-02.**  When §1 was written, this module could not be
-  built at all: `FormalRV/QEC/Kernel/Syntax.lean` had gained three `QECStmt` constructors
-  (`frameUpd`, `condFrame`, `ppmRot`) and `FormalRV/QEC/Semantics/BatchSurgery.lean:182` still
-  `cases`d the old constructor set, so `stmtPPMs_ge_stmtMerges` became `sorryAx` and its own
-  `#verify_clean` turned that into a hard error on the import chain
-  `LayerSchedule.lean ← ShorLPResource.lean ← BatchSurgery.lean`.  Those three arms have since been
-  added in the working tree (by the session that added the constructors — NOT by this file's tasks,
-  neither of which touched either file), and the acceptance build below is green: 2108 jobs,
-  EXIT = 0, every `#verify_clean` of §1 and §2 ACCEPTED.
-
-  ## ANTI-VACUITY — THE FLOOR IS ATTAINED, AND IT BITES
-  `#verify_clean` cannot see vacuity, so §1.4 carries two controls:
-  * `layers_ge_tight` — an actual width-2 layering that meets `p.length = ls.length * 2` exactly
-    (`LayerSchedule.good_layering`), so the inequality is not loose-by-construction; and
-  * `no_four_measurement_width2_layering_below_two` — the floor REFUSES a schedule that would claim
-    four measurements in one merge, derived from the headline rather than re-`decide`d.
-  A vacuous floor would fail both: the first needs an inhabited certificate, the second needs the
-  bound to exclude something.
-
-  Duplicate-measurement inflation is already refused upstream by `layeringOK`'s `Nodup` clause
-  (`layeringOK_nodup`, `LayerSchedule.lean:130`); this file does not re-derive it.
--/
 import FormalRV.QEC.Semantics.LayerSchedule
 import FormalRV.System.PPMBridge
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Layer-count floor and the serial LP layering
+
+This module proves two facts about checked PPM layerings. §1 is the layer-count floor: a
+`layeringOK`-checked schedule of width `w` cannot run a program of `n` measurements in fewer than
+`⌈n/w⌉` merges (`layers_ge_of_layeringOK`, `layeredPPM_layers_ge`, `merges_ge_ceil`,
+`merges_ge_ceil_of_width_le`). §2 is the LP admissibility relation `lpOpCompat`: on the three-LP
+architecture the tree's parallelism-maximising scheduler returns the serial layering
+(`lp_greedy_is_serial`), so width one is forced by a relation, not chosen (`lp_width_one_forced`); §2 has
+its own banner at its head.
+
+## The floor
+
+The lower half of the Vanilla-Shor runtime bracket rests on one arithmetic fact: a schedule is a
+`layeringOK`-checked certificate, its layers are capped at `width`, and its flatten is the program, so
+the layer count is bounded below by the program length divided by the width. The rest of the lower side
+multiplies this floor by a per-merge period. The floor is derived, not assumed: no depth is hypothesised,
+the only inputs are `LayeredPPM.hlayer` (the commutation/width obligation a `LayeredPPM` carries as a
+field) and `0 < w`, and the bound holds for every admissible execution.
+
+## What it reads
+
+`QEC/Semantics/LayerSchedule.lean`: `layeringOK`, `layeringOK_flatten`, `layeringOK_width`, `merges`,
+`allCompat`/`good_layering`; `System/PPMBridge.lean`: `LayeredPPM`, whose `hlayer` field is the
+certificate. Duplicate-measurement inflation is refused upstream by `layeringOK`'s `Nodup` clause
+(`layeringOK_nodup`); this module does not re-derive it.
+
+## Anti-vacuity (§1.4)
+
+`layers_ge_tight` is an actual width-2 layering that meets `p.length = ls.length * 2` exactly, so the
+inequality is not loose by construction, and `no_four_measurement_width2_layering_below_two` shows the
+floor refuses a schedule claiming four measurements in one merge.
+-/
 
 namespace FormalRV.Audit.Vanilla.SystemBounds
 

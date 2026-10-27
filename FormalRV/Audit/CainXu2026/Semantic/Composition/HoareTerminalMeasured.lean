@@ -9,8 +9,15 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpDischarge
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutRow
 
-/-! Consume the parsed exponent-measurement row on the actual prefix output.
-Fresh cells and caller guards are derived from the top row and its retained-state handoff. -/
+/-!
+# Cain–Xu terminal measurement on the prefix output
+
+This module gathers the imports for consuming the parsed exponent-measurement row on the actual prefix
+output: the Fourier reference, the terminal admission, GE2021's contract chain and readout row, and the
+shared measuring-row and expression lemmas. Its namespace `HoareTerminalMeasured` is empty; the consumption
+itself is not proved in this module.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
 

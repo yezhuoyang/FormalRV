@@ -2,6 +2,17 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Names
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Straddled
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Contracts.HoareArithmeticReference
 
+/-!
+# Cain–Xu `cainxu2026`: the parsed program's statements
+
+This module reads the parsed program `cainxu2026` (bound as `cxNewProg`) statement by statement. It names
+the statements' parts (`cxW`, `cxHalf`, `cxT0`, …, `cxSt7`) and proves `cxNewProg_split` (the program is
+these eight statements, text for text) and `cxNewProg_elab`. It lowers the readout loop to the `roChain`
+sweep (`cxRo_lower`), relates the modexp row's output to the zone band (`meQN_zone`), and identifies the
+rows' modexp output with the arithmetic reference (`cxArith`, `arith_vec_eq`, `cx_arith_eq`). `Semantic`
+builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

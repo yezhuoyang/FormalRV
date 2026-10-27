@@ -1,70 +1,45 @@
-/-
-  **(G2-1), THE MATRIX LIFT — `Com.control?` GETS ITS CHANNEL, ON ITS WELL-TYPED DOMAIN.**
-
-  `ProgramRow.lean` §13c names the missing step of (G2-1) as the MATRIX `useq` lift
-
-      (P₀ + P₁·B) · (P₀ + P₁·A)  =  P₀ + P₁·(B·A)
-
-  needing `P₀P₁ = 0`, `Pᵢ² = Pᵢ`, `P₀ + P₁ = I`, and that `A`, `B` COMMUTE with both
-  projectors (they are fresh at the control wire).  This file proves exactly that and
-  ships the resulting `ChannelDecomp`:
-
-      Com.control? q C = some C'   ⇒   ∀ ρ, c_eval C' ρ = M ρ Mᴴ,
-      M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C
-
-  where `comMat` is the composite unitary MATRIX of a measurement-free `BaseCom`.
-
-  ## WHY `comMat` AND NOT THE SHIPPED `comUnitary`
-  `SignedCircBridge.comUnitary` maps `Com.cskip ↦ BaseUCom.SKIP = ID 0` — a GATE AT WIRE 0
-  (`Core/ControlCompile.lean:228` records exactly this trap).  Its `support` therefore
-  contains `0`, and the freshness hypothesis `pad_u_comm_uc_eval_of_fresh` consumes would be
-  UNSATISFIABLE at `q = 0` over any `cskip`-carrying body — i.e. over every unrolled loop.
-  `comMat Com.cskip = 1` has no wire at all, so the commutation goes through on the compiler's
-  ACTUAL domain.  This is not a cosmetic choice: it is the difference between a theorem that
-  fires on `Shor`'s loop bodies and one that is vacuous there.
-
-  ## WHAT IS DERIVED, NOT ASSUMED
-  `Com.control? q C = some C'` ALREADY forces `q ∉ u.support` at every `embedU` leaf and forbids
-  `meas` everywhere.  So `q ∉ C.leafWires`, `MeasFree C` and `MeasFree C'` are all CONCLUSIONS
-  (§2).  The theorem's only hypotheses are `q < dim`, the compile itself, and `Com.LeafWT C`
-  (which `control_compile_adequate` needs at the leaves).
-
-  ## IT SUBSUMES `Relabels` (§6), AND REACHES WHERE `Relabels` CANNOT (§7)
-  `ControlLift.lean` §Z proves `Relabels` is STRICTLY narrower than `Com.control?`'s domain:
-  `negI_not_relabels_any` (no `g` works for `negI = Z;X;Z;X`, a global `-I`) and `h_in_domain`
-  (a Hadamard leaf is not a basis permutation at all).  §6 re-derives
-  `OuterRelabel dim C' (ctrlRelabel q g)` from the matrix theorem — so nothing downstream is
-  lost — and §7 ships the two bodies `Relabels` provably cannot reach WITH their channels in
-  closed form:
-
-    * `c_eval (ctrl₁ negI) ρ = Z₁ ρ Z₁`  — **the controlled global `-I` IS a `Z` on the
-      control wire.**  Exactly the relative phase that made `outerRelabel_is_NOT_enough` true,
-      now IDENTIFIED instead of merely refuted.
-    * `c_eval (ctrl₁ (H 0)) ρ = CH ρ CHᴴ` with `CH = pad_ctrl 2 1 0 hMatrix` — the compiled
-      term IS the textbook controlled-Hadamard.
-
-  ## WHAT THIS RETIRES (for whoever lands it)
-  `Core/ControlCompile.lean:242-249` says "no theorem anywhere says the term `Com.control? c C`
-  MEANS the controlled channel of `C`.  Do not cite this compile as adequate."  After this file
-  that sentence is FALSE: `channelDecomp_control?` is that theorem.
-  **BUT NOT ON THE COMPILER'S *WHOLE* DOMAIN — AN EARLIER DRAFT OF THIS HEADER SAID SO AND WAS
-  WRONG BY ONE HYPOTHESIS.**  `channelDecomp_control?` also needs `Com.LeafWT C`, which
-  `Com.control? q C = some C'` does NOT imply: at `dim = 2`, `q = 0`, `C = Com.embedU (BaseUCom.X 5)`
-  the compile SUCCEEDS (`0 ∉ (X 5).support = [5]`) while `UCom.WellTyped 2 (X 5)` is false.
-  `LeafWT` is a syntactic wire-bound check and is discharged in every witness here, so this is a
-  real but cheap side condition — not a reason to doubt the theorem, and not something to omit
-  when quoting it.
-  AND IT IS NOT YET WIRED: nothing in the tree imports this file, so the three docstrings named
-  below still stand as written.  Retiring them is a follow-up edit, not a consequence of landing.  `ProgramRow.lean` §13c's "(G2-1) `Com.control?` HAS NO SEMANTICS" and
-  `QParamSpec/FormalRV.Examples.Shor.R.lean:828`'s open item 3 want the same edit.  `ControlLift.lean`'s header
-  ("THIS DOES NOT CLOSE (G2-1) AS THE TREE RECORDS IT") is likewise superseded — its §Z coverage
-  limit is now a limit of `Relabels`, not of the lane (§6, §7 here).
-  (G2-2) and (G2-3) are UNTOUCHED; Goal 2 is not closed by this file.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.ControlLift
 import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge
+
+/-!
+# The channel of `Com.control?` on its well-typed domain
+
+`ProgramRow` §13c names the missing step of (G2-1) as the matrix `useq` lift
+`(P₀ + P₁·B) · (P₀ + P₁·A) = P₀ + P₁·(B·A)`, which needs `P₀P₁ = 0`, `Pᵢ² = Pᵢ`, `P₀ + P₁ = I`, and that `A`
+and `B` commute with both projectors (they are fresh at the control wire). This module proves that lift
+(`proj_decomp_mul`, `comMat_control?`) and the resulting `ChannelDecomp`, `channelDecomp_control?`: if
+`Com.control? q C = some C'` then `c_eval C' ρ = M ρ Mᴴ` for every `ρ`, with
+`M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C`, where `comMat` is the composite unitary matrix of a
+measurement-free `BaseCom`. `c_eval_control?_eq` states the channel directly.
+
+## Why `comMat` and not `comUnitary`
+
+`SignedCircBridge.comUnitary` maps `Com.cskip` to `BaseUCom.SKIP = ID 0`, a gate at wire 0, so its
+`support` contains `0` and the freshness hypothesis `pad_u_comm_uc_eval_of_fresh` consumes would be
+unsatisfiable at `q = 0` over any `cskip`-carrying body, that is over every unrolled loop.
+`comMat Com.cskip = 1` has no wire at all, so the commutation goes through on the compiler's actual
+domain.
+
+## What is derived and what is assumed
+
+`Com.control? q C = some C'` forces `q ∉ u.support` at every `embedU` leaf and forbids `meas` everywhere, so
+`q ∉ C.leafWires`, `MeasFree C` and `MeasFree C'` are conclusions (§2). The theorem's hypotheses are
+`q < dim`, the compile itself, and `Com.LeafWT C`, which `control_compile_adequate` needs at the leaves.
+`Com.LeafWT C` is not implied by the compile: at `dim = 2`, `q = 0`, `C = Com.embedU (BaseUCom.X 5)` the
+compile succeeds while `UCom.WellTyped 2 (X 5)` is false. It is a syntactic wire-bound check, discharged in
+every witness here, and must be quoted with the theorem. (G2-2) and (G2-3) are not addressed here.
+
+## Relation to `Relabels` (§6, §7)
+
+`ControlLift` §Z shows `Relabels` is strictly narrower than `Com.control?`'s domain
+(`negI_not_relabels_any`; `h_in_domain`, a Hadamard leaf is not a basis permutation). §6 re-derives
+`OuterRelabel dim C' (ctrlRelabel q g)` from the matrix theorem (`outerRelabel_control?_via_matrix` and
+its variants), and §7 gives the channels of bodies `Relabels` cannot reach: `witness_negI_channel`
+(`c_eval (ctrl₁ negI) ρ = Z₁ ρ Z₁`, the controlled global `-I` is a `Z` on the control wire),
+`witness_H_channel` (the compiled term is the textbook controlled-Hadamard `pad_ctrl 2 1 0 hMatrix`),
+`witness_mixBody_channel` and `witness_gateCom_cCNOT_channel`, with anti-vacuity checks
+(`witness_negI_nonvacuous`, `h_not_relabels_any`, `witness_H_nonvacuous`, `mixBody_not_relabels_any`).
+-/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
 

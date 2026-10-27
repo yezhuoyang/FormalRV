@@ -1,15 +1,24 @@
-/-
-  FormalRV.Audit.CainXu2026.Resource.Composites — §11-§13: **THE FIRST MEASURING COLUMN AND THE
-  FIRST MULTI-LEVEL DESCENTS.**
-
-  * §11 `cxExpMeasure` — the first MEASURING column; its parse pin declares SEVEN keys (no `depth`,
-        no `toffdepth`, no `width`), which is why its `rcases` chain is not nine long.
-  * §12 `relocAdder` — the first composite column, and the first `define`-valued line.
-  * §13 `cPrepConst` / `cPrepMasked` — the first DATA-DEPENDENT columns.
-
-  Split out of `CainXu2026/ResourceProof.lean` on 2026-08-26; content byte-identical.
--/
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Leaves
+
+/-!
+# Cain–Xu resource columns: the first measuring, composite and data-dependent gadgets
+
+This module proves the welded resource columns of three groups of Cain–Xu gadgets. §11 treats
+`cxExpMeasure`, the first measuring column, whose parse pin declares seven keys (no `depth`, `toffdepth` or
+`width`), so its `rcases` chain is not nine long. §12 treats `relocAdder`, the first composite column and
+the first `define`-valued line (`toffRelocAdder_value`, `cliffRelocAdder_value`). §13 treats `cPrepConst`
+and `cPrepMasked`, the first data-dependent columns, priced through the `popCount` define
+(`popCount_cst_n_value`).
+
+## Shape of each column
+
+Each column has a parse pin (`*_resource_is_the_parse`), a spec half (`*_R_count_parsed`), `*_defines` pins
+against `cxGadgets`, a pricing lemma on the elaborated call (`*_elab_cost`), the welded column
+(`cxExpMeasure_R_count_parsed_holds`, `relocAdder_R_count_parsed_holds`, `cPrepConst_R_count_parsed_holds`,
+`cPrepMasked_R_count_parsed_holds`), an anti-vacuity witness at a point the gadget's own `requires` admits
+(`*_column_is_satisfiable`) and negative controls such as `relocAdder_unelaborated_call_refuses_to_price`
+and `toffRelocAdder_at_empty_defenv_reads_zero`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

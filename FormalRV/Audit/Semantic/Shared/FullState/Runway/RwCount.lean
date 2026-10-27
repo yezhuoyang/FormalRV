@@ -1,15 +1,18 @@
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwPass
 import Mathlib.Order.Interval.Finset.Nat
 
+/-!
+# Counting the bad register indices of a runway multiplication
+
+A register's full index `a < 2^(P*cm)` holds `P` base-`2^cm` digits (`digit`): the coset index, then the
+`P - 1` runway digits. An index is bad for a multiplication of `n`-entry passes when its coset index is
+below a floor `J0` (`0` for GE2021's runways, `J0 = 1`) or within `n` of the top, or a runway digit is
+within `n` of the top. Each digit position lies in its bad set for the same fraction of indices
+(`count_digit`), so at most `(P*n + J0)/2^cm` of all indices are bad: `count_badJ`, with `count_bad` the
+case `J0 = 1`.
+-/
+
 set_option autoImplicit false
-
-/-! ## Counting the bad register indices
-
-A register's full index `a < 2^(P*cm)` holds `P` base-`2^cm` digits: the coset index, then the
-`P - 1` runway digits. An index is bad for a multiplication of `n`-entry passes when its coset
-index is below a floor `J0` (`0` for GE2021's runways, `J0 = 1`) or within `n` of the top, or a
-runway digit is within `n` of the top. Each digit position lies in its bad set for the same
-fraction of indices, so at most `(P*n + J0)/2^cm` of all indices are bad. -/
 
 namespace GERunway
 

@@ -16,6 +16,18 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Runway.HoareRunwayLowering
 import FormalRV.QParamSpec.Basis.Arithmetic.CcxLevelBasis
 import FormalRV.Examples.Lookup.LookupGeneric
 
+/-!
+# Cain–Xu full-state leaves: band leaves and carry-tree level leaves
+
+This module proves the gate-loop leaves of Cain–Xu's carry-lookahead adder under their full-state rows. It
+defines one word per gate-loop shape (`xWN`, `cxWN`, `ccxWN`) with their pair actions, and the general leaf
+lemma `row_at`. It proves the four band leaves `qclaNotB`, `qclaInitP`, `qclaSumIn` and `qclaInitG`
+(`notB_block`, `initP_block`, `sumIn_block`, `initG_block`) against the define table `cxNewDefs`, and the
+three carry-tree level leaves (`pLevelWN`, `gLevelWN`, `cLevelWN`; `pLevel_parsedCall`, `gLevel_parsedCall`,
+`cLevel_parsedCall`). It ends with what one level's word does to the carry-tree bands (`pLevelWN_tree`,
+`gLevelWN_tree`, `cLevelWN_tree`). `Rounds` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

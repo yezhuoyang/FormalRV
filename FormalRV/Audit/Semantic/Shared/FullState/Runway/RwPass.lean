@@ -3,15 +3,18 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Action.Defs
 
+/-!
+# One multiplication on two runway cosets
+
+A pass adds table entries (`tabA`) into the target's pieces. On a coset encoding (`cosetEnc`) whose digits
+leave room for the pass's `n` additions (`Room`), the target stays a coset encoding: its residue gains the
+entries' sum modulo `N` and its coset index grows by the sum's quotient (`pass_coset`). The source's decoded
+integer is exact once its coset index is positive (`N` exceeds every runway weight; `dec_coset`), so the
+tables see the source's true residue. `mult_cosetJ` and `mult_coset` give one multiplication at a good
+index (`GoodIxJ`, `GoodIx`).
+-/
+
 set_option autoImplicit false
-
-/-! ## One multiplication on two runway cosets
-
-A pass adds table entries into the target's pieces. On a coset encoding whose digits leave
-room for the pass's `n` additions, the target stays a coset encoding: its residue gains the
-entries' sum modulo `N` and its coset index grows by the sum's quotient. The source's decoded
-integer is exact once its coset index is positive (`N` exceeds every runway weight), so the
-tables see the source's true residue. -/
 
 namespace GERunway
 

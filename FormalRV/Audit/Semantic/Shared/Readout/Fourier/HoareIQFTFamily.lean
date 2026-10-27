@@ -2,29 +2,19 @@ import FormalRV.QParamSpec.Basis.Coset.CosetReadout
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 import FormalRV.Verifier.ProofGate
 
+/-!
+# `gIdealIQFT`'s `assumes` family: `f_to_vec` reads only below `dim`
+
+The coherent row of `gIdealIQFT` (`ChainIdealIQFT`) states its `assumes` as a sum over a packed index,
+`Σ z < 2^dim . Σ e < 2^(numMults*wExp) . α(z + 2^dim*e) |z⟩|e⟩|z >> …⟩`, while a caller holds its state as
+`∑ i ∈ S, α i • f_to_vec dim (fam i)` over its own index type; the bridge instantiates `α` at
+`collectAmplitude` of the family's key. This module proves the first step, `f_to_vec_congr_below`:
+`f_to_vec dim` reads only bits below `dim` (the existing `funbool_to_nat_congr`, lifted). The reindexing
+theorem (§2) and the fact that both kets name every wire below `dim` (§3) are not stated in this module.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-
-/-!
-# `gIdealIQFT`'s `assumes` family, reindexed by an arbitrary finite basis family
-
-The coherent row of `gIdealIQFT` (`Semantic/ChainIdealIQFT.lean`) states its `assumes` as a
-`Σ z < 2^dim . Σ e < 2^(numMults*wExp) . α(z + 2^dim*e) |z⟩|e⟩|z >> …⟩` — a sum over a PACKED
-index.  A caller holds its state as `∑ i ∈ S, α i • f_to_vec dim (fam i)` over ITS OWN index type.
-`giqft_pre_toVec_family` is the bridge: instantiating the binder `α` at `collectAmplitude` of the
-family's key `(bitWord (fam i) dim, bitWord (fam i ∘ (expWire + ·)) nT)` makes the parsed
-`assumes` denote exactly the caller's vector.
-
-The row syntax and its `assumes` evaluation come from `Semantic/ChainIdealIQFT.lean`.
-
-§1 `f_to_vec_congr_below` — `f_to_vec dim` reads only bits below `dim` (via the existing
-`funbool_to_nat_congr`).
-
-§2 `zOf`/`eOf` and the reindexing theorem `giqft_pre_toVec_family`.
-
-§3 every wire below `dim` is NAMED by both kets (`giqft_pre_names_all`, `giqft_post_names_all`),
-so `restWires dim (Ket.wires … giqftPostKet) = []`.
--/
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily
 

@@ -1,5 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.ModExp.Multiplication
 
+/-!
+# Cain–Xu `cxModExp`: the multiplications in sequence
+
+This module proves the full-state row of `cxModExp` from its multiplications' rows only. It states the spec
+(`mex_binders`, `mex_assumes`, `mex_ensures`), checks that Cain–Xu's table agrees with GE2021's on the
+modexp words' defines (`cx_meBuild`), decodes and encodes the `requires` (`mex_geom`, `mex_req`), carries
+the clear band through the multiplications (`mex_anz`) and lowers the call (`mex_lower`). It evaluates
+Cain–Xu's one-piece modular exponentiation state (`stateLow`, `stateHigh`, `step_value`, `state_value`,
+`mex_st_value`, `mex_post_value`) and proves the row `mex_parsedCall` and its marginal action
+`mex_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

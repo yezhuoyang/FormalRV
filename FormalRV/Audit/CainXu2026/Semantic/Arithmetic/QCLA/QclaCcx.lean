@@ -1,7 +1,12 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.QclaCcx — the CCX row `qclaInitG` on the band fold.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Preparation.Prep
+
+/-!
+# Cain–Xu CCX band row: parsed `qclaInitG`
+
+This module binds the parsed `qclaInitG` block of `CainXu2026.prog` as `cxInitGReq`, the first row whose
+`ensures` nests one `define` inside another. The row on the band fold is not proved in this module; its
+section note (§8) describes it.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

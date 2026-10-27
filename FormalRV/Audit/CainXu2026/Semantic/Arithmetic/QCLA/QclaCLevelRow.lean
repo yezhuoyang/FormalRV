@@ -1,10 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaGLevelRow
 
-/-! The parsed `qclaCLevel` row: one carry level `s` (0-based) of the carry-lookahead tree on the
-actual lowered gate.  The `qz` band is `cTreeWord(s+1, n, p, g)` before and `cTreeWord(s, …)`
-after (`b = 0`) — the wires of 2-adic valuation exactly `s` go from their generate-tree value to
-the final carry — or the reverse (`b = 1`).  Forward by the maintained per-level value lemmas,
-backward by the involution.  Bound to the canonical source. -/
+/-!
+# One carry level of the QCLA tree: the `qclaCLevel` row's facts
+
+This module serves the parsed `qclaCLevel` row, one carry level `s` of the carry-lookahead tree: the `qz`
+band goes from `cTreeWord(s+1, n, p, g)` to `cTreeWord(s, …)` (`b = 0`), so the wires of 2-adic valuation
+exactly `s` go from their generate-tree value to the final carry, or the reverse (`b = 1`). It proves the
+level gate's locality (`cLevelGate_local`), the carry word wire by wire (`cTreeBitB_wire0`,
+`cTreeBitB_tree`, `cTreeBitB_final`, `carry_reads`) and one carry level on a basis state of the row's shape
+(`clevel_value`, `clevel_action`). The binding, the `Block` row on the lowered gate and its converse (§0,
+§5, §6) are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

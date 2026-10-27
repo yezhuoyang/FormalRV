@@ -1,22 +1,19 @@
-/-
-  FormalRV.Audit.CainXu2026.Resource.Bindings — §1-§3: **THE CONTEXT, THE PARSE PINS AND THE COST
-  WITNESSES.**
-
-  Split out of the 9,482-line `CainXu2026/ResourceProof.lean` on 2026-08-26.  Content is
-  BYTE-IDENTICAL to §1-§3 of that file; only the module boundary is new.  See
-  `FormalRV/Audit/CainXu2026/ResourceProof.lean`'s header for what the lane is and which of
-  `specCostOK`'s nine keys it constrains (five: `toffoli t clifford rot meas`).
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  The `prog_env`/`qparmspec_def`
-  bindings this file reads come from `CainXu2026/ProgramProof.lean`; after editing
-  `CainXu2026.prog`, touch THAT file or the constants below silently keep the OLD parse.
-
-  Everything downstream imports this.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamCompose
+
+/-!
+# Cain–Xu resource lane: context, parse pins and cost witnesses
+
+This module opens the Cain–Xu `resource` lane in `FormalRV.Audit.CainXu2026.ResourceProof`. It defines the
+evaluation context `cxCtx` (with `cxCtx_vars` and the lookup `look_n`), pins the parsed `resource` lines of
+the first three leaf gadgets (`qclaInitG_resource_is_the_parse`, `qclaInitP_resource_is_the_parse`,
+`hadamards_resource_is_the_parse`) and gives their cost witnesses `initGCost`, `initPCost` and
+`hadamardsCost`, read off the fixed leaf gate costs. The parsed program bindings it reads come from
+`ProgramProof`. Every later module of the lane under `Resource/Logical/Gadgets/` builds on it; the lane
+constrains five of `specCostOK`'s nine keys (`toffoli t clifford rot meas`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

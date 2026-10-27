@@ -2,10 +2,16 @@ import FormalRV.Audit.CainXu2026.Semantic.Contracts.HoareTerminalAdmission
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFactors
 
-/-! The arithmetic and number-theoretic premises of the success bound come from
-CainXu's parsed top row. The factor clauses are Ekerå's offset reduction (ePrint 2017/1122,
-App. A.2), `p + q = ehSum(ehD, ehM) = 2(ehD + 2^ehM + 1)`, decoded by the shared decoder in
-CainXu's own define table; the period clause reuses the shared proof. -/
+/-!
+# Cain–Xu success-bound premises from the top row
+
+This module derives the arithmetic and number-theoretic premises of the success bound from Cain–Xu's parsed
+top row. The factor clauses are Ekerå's offset reduction (ePrint 2017/1122, App. A.2),
+`p + q = ehSum(ehD, ehM) = 2(ehD + 2^ehM + 1)`, decoded by the shared decoder in Cain–Xu's own define table
+(`cx_offset_defs`, `factor_fields_of_top`, `factorization_of_top`); the scalar conditions come from
+`scalars_of_top`, and the period clause reuses the shared proof (`period_of_top`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

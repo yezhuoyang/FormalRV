@@ -1,13 +1,16 @@
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwCount
 import Mathlib.Data.Finset.SymmDiff
 
+/-!
+# Support discrepancy under injective steps
+
+An equal-amplitude family's support moves under an injective step as a set. A step maps the ideal support
+into the next ideal support except at bad labels (`step_symmDiff`), so the actual and ideal supports drift
+apart by at most twice the bad labels per step (`steps_symmDiff`). The set lemmas
+`card_symmDiff_add_inter` and `card_symmDiff_triangle'` support the count.
+-/
+
 set_option autoImplicit false
-
-/-! ## Support discrepancy under injective steps
-
-An equal-amplitude family's support moves under an injective step as a set. A step maps the
-ideal support into the next ideal support except at bad labels, so the actual and ideal supports
-drift apart by at most twice the bad labels per step. -/
 
 namespace GERunway
 

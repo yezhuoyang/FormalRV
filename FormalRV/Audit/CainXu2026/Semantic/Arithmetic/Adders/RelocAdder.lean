@@ -1,25 +1,20 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.RelocAdder — `relocAdder`, CAIN–XU's row.
-
-  **THE MACHINERY IS NOT HERE ANY MORE — IT IS SHARED, AND ON PURPOSE.**
-  `relocAdder`, `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ` and `cuccaroUMA` are
-  BYTE-IDENTICAL in `CainXu2026.prog` and `GE2021.prog`.  §12–§12e (the interleaved→separated
-  transport, the two `Gate` families, the action bridge, the encoding facts) moved to
-  `FormalRV.QParamSpec.Basis.RelocAdderBasis`, so `GE2021.prog`'s `gRunwayAdd` reuses them
-  instead of forcing a second copy of 530 lines.  A paper lane must never import another paper
-  lane; a shared RAIL module is how two papers reuse one proof.
-
-  WHAT REMAINS HERE IS EXACTLY WHAT IS CAIN–XU's: the three lowerings AT `cxGadgets` (§12c″ —
-  each is the shared theorem plus the `rfl`s that only hold for THIS gadget table), and §12f, the
-  row itself with its `requires` pins and its anti-vacuity witness.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCcx
 -- §12–§12e, shared with `GE2021.prog`.  It in turn quotes `RelocatedTransport` (the
 --   SEPARATED-band adder) and `BabbushLookupAddValue` (the register decode) — both
 --   `#verify_clean` where they live, so neither is re-proved anywhere.
 import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
+
+/-!
+# Cain–Xu `relocAdder` lowerings at `cxGadgets`
+
+This module holds the Cain–Xu part of the relocated Cuccaro adder. The blocks `relocAdder`, `relocMajChain`,
+`relocUmaChainRev`, `cuccaroMAJ` and `cuccaroUMA` are textually identical in `CainXu2026.prog` and
+`GE2021.prog`, so the interleaved-to-separated transport, the `Gate` families, the action bridge and the
+encoding facts live in the shared module `RelocAdderBasis`; a paper lane never imports another paper lane.
+What stays here is the binding `cxRelocAdderReq` and the three lowerings at `cxGadgets`,
+`relocMajChain_lower`, `relocUmaChainRev_lower` and `relocAdder_lower`, each the shared theorem plus the
+`rfl`s that hold only for this gadget table. The row itself (§12f) is not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

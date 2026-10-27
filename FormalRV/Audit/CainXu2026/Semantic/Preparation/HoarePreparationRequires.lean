@@ -7,7 +7,14 @@ import FormalRV.QParamSpec.Congr.RenameCongr
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFT
 
-/-! Derive the preparation admission facts from the caller's actual parsed row. -/
+/-!
+# Cain–Xu preparation admission from the top row
+
+This module derives the preparation admission facts from the caller's parsed Cain–Xu row. `source_fields`
+reads the preparation fields from the source, with the register width `registerWidth`, and
+`conditions_of_top` gives the existing numeric preparation interface with no extra geometric hypotheses.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

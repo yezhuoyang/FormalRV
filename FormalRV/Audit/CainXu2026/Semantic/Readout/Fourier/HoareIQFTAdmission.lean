@@ -3,7 +3,16 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
-/-! Complete admission of the actual IQFT call, including its auxiliary workspace guard. -/
+
+/-!
+# Cain–Xu IQFT call admission
+
+This module completes the admission of the actual Cain–Xu IQFT call, including its auxiliary workspace
+guard. `stride_value` evaluates the zone stride, `extraFields` and `extraConditions` state the extra guard
+over the register width `widthExpr` and zone `zoneExpr`, and `extra_conditions_of_top` derives it from the
+top row.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

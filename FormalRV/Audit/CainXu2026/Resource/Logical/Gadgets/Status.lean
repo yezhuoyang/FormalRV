@@ -1,15 +1,14 @@
-/-
-  FormalRV.Audit.CainXu2026.Resource.Status — §10: **WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN
-  LEDGER**, and the `#print axioms` block for the whole lane.
-
-  THE COUNTS IN A STATUS PARAGRAPH ROT FASTER THAN THE PROOFS THEY DESCRIBE.  This section is
-  kept as written rather than silently refreshed; where a count has been superseded the newer one
-  says so explicitly.  `scripts/` and `FormalRV/Audit/RESOURCE_LEDGER.md` are the measured
-  ledgers — this is the narrative one.
-
-  Split out of `CainXu2026/ResourceProof.lean` on 2026-08-26; content byte-identical.
--/
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program
+
+/-!
+# Cain–Xu resource lane: column ledger and axiom report
+
+This module adds no declarations. Its §10 is the narrative ledger of the Cain–Xu `resource` lane: which
+gadget columns are proved and welded, at which point the whole-program column `cainxu2026` is closed, what
+remains and why. It ends with the `#print axioms` block for the theorems of the whole lane. The counts in
+the ledger are kept as written, and a superseded count is marked by the newer one; the measured ledgers are
+produced by the scripts.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

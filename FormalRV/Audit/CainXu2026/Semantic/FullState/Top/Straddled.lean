@@ -1,6 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Chain
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareStraddledModExp
 
+/-!
+# Cain–Xu straddled exponent: `nE` Hadamarded wires in a band of `nM·wE`
+
+This module composes the eight top-level statements with the `nA + ehL` Hadamarded exponent wires on the
+first wires of the modexp's `numMults·wExp` band. `top_word_actualS` shows that each modexp output word is
+the generic loop's family at exponent width `nE`, `topV6S` is the state after the per-bit inverse QFT with
+the modexp records forgotten, and `top_chainS` chains the eight statements, each through its row.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

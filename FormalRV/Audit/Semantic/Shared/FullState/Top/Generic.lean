@@ -1,16 +1,17 @@
 import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 
+/-!
+# Composition tools for the top-level program
+
+A program statement calls a gadget with expressions and the identity map; the callee's row is stated for
+its literal arguments (`call_args_any`). A row's action on a finite superposition of its admitted words
+follows from its pair action (`PairAction.on_sum`, `MargAction.on_sum`). A row whose per-word output
+superposes one band, with coefficients read from that band (`BandSup`, the inverse QFT's shape), commutes
+with forgetting wires off the band (`forget_comm_bandSup`); this uses the row alone.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-
-/-! ## Composition tools for the top-level program
-
-A program statement calls a gadget with expressions and the identity map; the callee's row is
-stated for its literal arguments (`call_args_any`). A row's action on a finite superposition of
-its admitted words follows from its pair action (`PairAction.on_sum`, `MargAction.on_sum`). A row
-whose per-word output superposes one band, with coefficients read from that band (`BandSup`,
-the inverse QFT's shape), commutes with forgetting wires off the band
-(`forget_comm_bandSup`); this uses the row alone. -/
 
 namespace GEWordContract
 

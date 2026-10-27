@@ -1,33 +1,30 @@
-/-
-  FormalRV.Audit.ExpMeasureOutcomes —
-  ★★★★★★★★ **THE BORN COLUMN OF THE MEASURE-AND-COPY LOOP, AT AN ARBITRARY BLOCK.**
-
-  `Corpus/MeasBasis.lean` §5 proves the `ensures` column of the measure-and-copy loop (a record
-  band written by `CX`, then the exponent wire reset) over an ARBITRARY `SpecBlock`. This file
-  does the same for the Born column of the `outcomes` line
-
-      outcomes  Pr[ c[cb, cb + numMults*wExp) = e ]  =  1
-
-  `CainXu2026.prog`'s `cxExpMeasure` runs that loop. `GE2021.prog`'s `gExpAllMeasure`
-  measures and resets without a record band; its row is proved in
-  `GidneyEkera2021/Semantic/FullState/Readout/ExpMeasureSemantic.lean`.
-
-  ── WHAT IT COSTS, AND WHAT IT REUSES ────────────────────────────────────────
-  Nothing new about the circuit.  `MeasBasis.emLoop_basis` already gives the loop's channel on a
-  basis state and `MeasBasis.emFold_bands` already gives the value on all THREE bands — including
-  the RECORD band, which the `ensures` column never reads.  What is added is only the Born
-  endgame: the record band's projector stabilises the final state one-sidedly, so the read
-  collapses to the trace, which is `1`.
-
-  ⚠ ACROSS THE THREE PAPERS ONLY NINE BLOCKS CARRY A NON-`none` `outcomes` LINE (every other block
-  discharges the column vacuously — `outcomesHolds .none = True`).  This closes two of the nine.
--/
 import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.QParamSpec.Hoare.PreparedComposition
 import FormalRV.QParamSpec.Basis.AncillaFreshness
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
 import FormalRV.QParamSpec.Basis.MeasBasis
+
+/-!
+# Born column of the measure-and-copy loop, at an arbitrary block
+
+`MeasBasis.specTriple_of_expMeasure` proves the `ensures` column of the measure-and-copy loop (a record
+band written by `CX`, then the exponent wire reset) over an arbitrary `SpecBlock`. This module does the
+same for the Born column of the `outcomes` line `Pr[ c[cb, cb + numMults*wExp) = e ] = 1`:
+`specOutcomes_of_expMeasure` shows the record band reads `e` with probability `1`, with every hypothesis a
+conjunct of the shared `requires` or a band fact the `assumes` supplies. `em_c_wires` identifies the parsed
+record band with the slot list `recWires`; `Band.wires` adds `Ctx.recBase` for a `c`-space band, so the two
+line up exactly when `recBase = 0`. `CainXu2026.prog`'s `cxExpMeasure` runs this loop; `GE2021.prog`'s
+`gExpAllMeasure` measures and resets without a record band, and its row is proved in
+`GidneyEkera2021/Semantic/FullState/Readout/ExpMeasureSemantic.lean`.
+
+## What it reuses
+
+Nothing new is proved about the circuit: `MeasBasis.emLoop_basis` gives the loop's channel on a basis
+state and `MeasBasis.emFold_bands` the value on all three bands, including the record band, which the
+`ensures` column never reads. What is added is only the Born endgame: the record band's projector
+stabilises the final state one-sidedly, so the read collapses to the trace, which is `1`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

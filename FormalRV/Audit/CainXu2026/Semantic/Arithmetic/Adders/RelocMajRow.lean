@@ -3,9 +3,16 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QParamSpec.GateLocality
 
-/-! The parsed `relocMajChain` row: the MAJ half of the relocated Cuccaro adder, on the actual
-lowered fold, for every admitted `x, y < 2^n`.  The accumulator band reads `x ⊕ y`, the addend
-band the carries-xor-addend middle word, the carry wire `y`'s low bit. -/
+/-!
+# Setup for the parsed `relocMajChain` row
+
+This module prepares the parsed `relocMajChain` row, the MAJ half of the relocated Cuccaro adder, whose
+accumulator band reads `x ⊕ y`, addend band the carries-xor-addend middle word and carry wire `y`'s low bit.
+It defines the bands and writers (`accBand`, `addBand`, `carryBand`, `inWriter`, `midWriter`,
+`majRequires`), the `Layout` and the context `RCtx`, the cells `relocCells` and the window `mWin`, and
+proves that the MAJ fold is local (`majGate_gIn`) and well typed (`majGate_wellTyped`). The row itself on
+the lowered fold (§4) is not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

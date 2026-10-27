@@ -1,5 +1,14 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.GadgetRows.Defs
 
+/-!
+# Cain–Xu gadget rows: parameters and expected counts
+
+This module proves two kernel facts of the Cain–Xu row table `cxRows`: `f_params` (each row's parameters are
+its source gadget's parameters in `cxSourceGadgets`) and `f_counts` (each row's counts under
+`compileKW false .plainOpen` are the expected ones, `countsExpected`). `Facts` assembles them with the other
+kernel facts of the library.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

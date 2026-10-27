@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.LookupAddLoaded
 
+/-!
+# Cain–Xu `cxMultiplyAdd`: one pass of windowed lookup-adds
+
+This module proves the full-state row of `cxMultiplyAdd`, one pass whose windows' lookup-adds run in
+sequence, from its windows' rows only. It states the spec with the layout facts `MaFacts`, decodes and
+encodes the `requires` (`max_geom`, `max_req`), carries the clear band through the pass (`max_anz`), lowers
+the call (`max_lower`, with the record stride `cxStrN`), checks the define tables, and evaluates the
+one-piece pass sum (`pass_sum_lookup`, `pass_sum_value`, `max_post_value`). The row is `max_parsedCall`, and
+`max_rowAction` is its marginal action. `Multiplication` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

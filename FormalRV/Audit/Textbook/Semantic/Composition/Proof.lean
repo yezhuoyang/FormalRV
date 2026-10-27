@@ -1,39 +1,3 @@
-/-
-  FormalRV.QParamSpec.CorpusShor — **`Shor.prog`, BOUND TO LEAN.**
-
-  The corpus's largest file: 25 gadgets, 26 spec blocks, and — measured by the corpus survey on
-  2026-08-22 — **24 of 26 are `basis → basis`**, i.e. in scope for
-  `BasisRail.specTriple_of_basis_relabel`.
-
-  This file could not be bound until 2026-08-22: `parseChecked` refused it with "`define ` calls
-  `BasicSetting(…)`, which is declared LATER" — of a `define` sitting FIFTY-THREE LINES ABOVE its
-  use.  The reader skips `define` bodies by design, so its `DefCtx.defs` was always empty and every
-  call from a `requires` landed in the forward-reference branch.  Fixed in `Parser.lean`; the
-  program half parses now, which is what makes `prog_env` below possible.
-
-  Shor's `resource` line is REFUTED and must NOT be ported —
-  `shor-corpus-resource-line-is-refuted-do-not-port`.  This file binds the STATE columns.
-
-  **2026-08-23 — `Shor.prog` CARRIED A SILENTLY WRONG CIRCUIT IN SIX GADGETS, NOW REPAIRED.**
-  `adder`, `condAdd`, `condSub`, `compareConst`, `ctrlCompare` and `cAddModN` passed the bare names
-  `q` and `c` where their parameters are `base` and `cst` — `adder`'s body read `majChain(n, q)`.
-  Neither name is bound, and `GExpr.eval` reads an unbound variable as **0** (`GateLang.lean:79`,
-  `.getD 0`), so the whole arithmetic stack elaborated AT BASE 0 whatever `base` it was called with,
-  and `cst` collapsed to `0` (making `prepMasked` a no-op).  Measured before the repair: at
-  `n = 1, base = 5`, `adder` emitted `CX(2,1); CX(2,0); CCX(0,1,2); …` — wires 0–2, not 5–7, while
-  its `assumes` places everything at `base`.  The two halves could not have met at any `base ≠ 0`.
-
-  It was a TYPO, not a design: the same bodies write `CX(base+2*bits, flag)` correctly one line
-  away, and `cAddModN`'s guard `if not c = 0` matches the resource line's `nz(cst)`.  `q` and `c`
-  are the SPACE TAGS of `q[…]`/`c[…]`, which is how the slip happened.  19 call sites repaired by
-  exact-string replacement with asserted counts.  Resource lines are untouched — no shipped NUMBER
-  changes; only the wires the program actually names.
-
-  `scripts/checks/check_gadget_body_scope.py` is the control that would have caught it, and now does;
-  `checkFile` scopes `define` bodies and `spec requires` but NOT gadget bodies.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
@@ -56,6 +20,47 @@ import FormalRV.Arithmetic.ModMult.ModMultCorrectness
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 import FormalRV.QParamSpec.ExprLemmas
 import FormalRV.Audit.Semantic.Shared.Readout.Fourier.QftPhases
+
+/-!
+# Textbook Shor: `Shor.prog` bound to Lean, and its basis rows
+
+This module binds `Shor.prog` to Lean and proves the state columns of its spec blocks. It reads the
+program half as `prog_env shGadgets` (25 gadgets, `shGadgets_count`) and the `define` table as `shDefs`,
+parses the 26 spec blocks (`shShorReq`, `shModMulMCPReq`, `shCAddModNReq`, `shAdderReq` and the rest) with
+`rfl` presence pins, and proves the basis rows through the corpus rail (`BasisRail`) and the verified
+Cuccaro and modular-multiplication arithmetic: `swapW_correct`, `qubitSwapW_correct`, `shMaj_correct`,
+`uma_correct`, `majinv_correct`, `adder_correct`, `majChain_correct`, `umaChainRev_correct`,
+`majChainInv_correct`, `prepConst_correct`, `prepMasked_correct`, `condAdd_correct`, `condSub_correct`,
+`compareConst_correct`, `ctrlCompare_correct`, `revRegSwap_correct`, `encodeAdapter_correct`,
+`swapAccMult_correct`, `cAddModN_correct`, `modMulConst_correct`, `modMulInPlace_correct` and
+`modMulMCP_correct`, together with the Σ row `shNparH_correct`, the measure-and-release row
+`measurePhase_correct` and the inverse-QFT row `shQftInv_correct`. Shor's `resource` line is not ported;
+this module binds the state columns only. The chained rows in `ChainAdder` through `ChainShor`, and
+`ProgramRow`, build on it.
+
+## Section map
+
+- §1–§3: the program and spec halves, the 26 blocks, and the pins.
+- §4–§5: the first rows (`swapW`, `qubitSwap`, `MAJ`, `UMA`, `MAJinv`) and reusable value lemmas.
+- §N–§N.9: the verified arithmetic layer on the corpus rail: the `adder` row, the `define` chains `bit`,
+  `xorN`, `maj3`, `carryAt` (with the bridge to `cuccaro_carry`) and `majWord`, and the `majChain`,
+  `umaChainRev` and `majChainInv` rows.
+- §N.10–§N.19: `prepConst`, `prepMasked`, the first composite `condAdd`, `condSub`, `compareConst`,
+  `ctrlCompare`, `revRegSwap`, `encodeAdapter` and `swapAccMult`.
+- §N.20–§N.25: the `cAddModN` row, with its Beauregard arithmetic and state normalisation.
+- §N.26–§N.34: the bridge to `FormalRV/Arithmetic/ModMult/`, the `modMulConst` and `modMulInPlace` rows,
+  the `Gate`-arrow tower, the `modMulMCP` channel and the `modMulMCP` row.
+- The `nparH` Σ row, §17 `measurePhase`, and §Q the inverse QFT (lowering, matrices, the rung chain, the
+  ladder induction, the reversing swap layer and the row).
+
+## Unbound names in gadget bodies
+
+`GExpr.eval` reads an unbound variable as `0`, and `checkFile` scopes `define` bodies and `spec requires`
+but not gadget bodies, so a gadget body that names an unbound variable elaborates silently at `0`. The
+arithmetic gadgets therefore pass their parameters `base` and `cst` by name, never the space tags `q` and
+`c`.
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 

@@ -1,8 +1,15 @@
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwMath
 
-set_option autoImplicit false
+/-!
+# CX gate lists with distinct targets, as word maps
 
-/-! A list of CX gates with pairwise distinct targets that never hit a source. -/
+This module models a list of CX gates with pairwise distinct targets that never hit a source as a map on
+words: `cxStep` applies one CX and `cxList` applies a list left to right. `testBit_cxStep` and
+`testBit_cxList` say that each target flips by its source while sources stay untouched, and
+`cxList_append` splits a concatenated list.
+-/
+
+set_option autoImplicit false
 
 namespace GERunway
 

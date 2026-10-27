@@ -1,8 +1,14 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTContract
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 
-/-! The exponent register's domain, derived from the actual program precondition: `nA + ehL`
-Hadamarded wires, read by `numMults = ceilDiv(nA + ehL, wExp)` straddling windows. -/
+/-!
+# Cain–Xu exponent-register domain from the top row
+
+This module derives the exponent register's domain from the parsed Cain–Xu program precondition: `nA + ehL`
+Hadamarded wires, read by `numMults = ceilDiv(nA + ehL, wExp)` straddling windows. `Conditions` is the
+register's numeric domain, `source_fields` reads its fields from the source, and `conditions_of_top` derives
+every exponent-register condition used downstream from the caller's parsed row.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 12000

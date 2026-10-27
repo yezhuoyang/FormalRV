@@ -1,52 +1,3 @@
-/-
-  **`ShorWorkClean` (`shor` GOAL 2) — THE SUPERPOSITION OBSTRUCTION, DISSOLVED.**
-
-  **THIS DOES NOT CLOSE THE `shor` ROW.**  Every theorem below that reaches band 2 carries
-  `OuterRelabel dim C g` as a HYPOTHESIS, and nothing here proves it for the actual
-  controlled-modmult loop. No name here ends in `_correct`; `survey_basis_rows.py` keys rows on that
-  stem and never inspects hypotheses.
-
-  ## THE HANDOFF'S DIAGNOSIS OF THIS GOAL WAS WRONG, AND THIS IS THE REFUTATION
-
-  The standing account was: *"it needs the modular-exponentiation `< N` invariant carried across the
-  whole `nparH` superposition — `modMulMCP_channel` is `pureOf → pureOf` only and NOTHING COMPOSES IT
-  OVER A SUPERPOSITION."*  That reads as a missing Σ-linearity theory.  It is not.
-
-  **`ShorWorkClean` is a `ZeroAt` claim, and `ZeroAt dim q ρ` is `proj q dim false * ρ = ρ` —
-  ONE-SIDED and LINEAR.  The superposition never has to be reassembled.**  The load-bearing
-  asymmetry is `zeroAt_outer`: it needs `u q = false` about the LEFT label of `|u⟩⟨v|` and NOTHING
-  about `v`, so the `2^m × 2^m` off-diagonal cross terms of the `nparH` superposition cost ZERO
-  hypotheses.  ⇒ "carry `u < N` across the superposition" collapses to
-  "∀ x in the support, `g (F x) q = false`" — a PER-BASIS-STATE obligation, which is exactly the
-  shape `modmult_MCP_gate_apply_encode` already speaks in (its `x < N` guard is already in its
-  statement).
-
-  `zeroAt_of_perm_on_support` is verbatim the lemma `ProgramRow.lean` §13c calls missing. §13c
-  proposed a projector STRICTLY STRONGER than `ZeroAt`; that is not needed — an explicit
-  Σ-decomposition IS the support witness.
-
-  ## AND THE `nparH` HALF IS DISCHARGED, NOT REDUCED
-  `Ex1.bandMat_on_zeros` proves `H^{⊗n}|0…0⟩ = 2^{-n/2}Σ_x|x⟩` but only on `zeroKet`, which is NOT
-  `shor`'s input (`assumes` puts `|rev(bits,1)⟩` on `q[m, m+bits)`).  `bandMat_on_bg` generalises
-  that induction to an arbitrary BACKGROUND, and §B pins the corpus's `nparH` CALL — not the body —
-  to `hBandCom dim 0 m` over `shGadgets`.  `Ex1.hLayer_lowers` does NOT apply to a call:
-  `elab_call_idM` substitutes arguments as `GExpr.lit`s.
-
-  ## WHAT IS *NOT* ESTABLISHED, STATED PLAINLY
-  `OuterRelabel dim C_loop g` for the real loop. That is §13c's (G2-1) (`Com.control?` has no
-  semantics) plus (G2-2) (`.embed` has no `c_eval` transport). Also open: the per-`x` modexp
-  induction itself. But `OuterRelabel` is a BETTER target than the diagonal `pureOf` form,
-  because it is CLOSED UNDER `useq` (`outerRelabel_useq`) — so the lift only has to be done ONCE,
-  at the leaf.
-
-  ## THE TWO CONTROLS (why these rules are not vacuous)
-  * `hg_is_load_bearing` — a 4-way conjunction where `hpre` HOLDS, `hrel` HOLDS, `hg` FAILS, and the
-    conclusion is FALSE. So the per-basis-state obligation carries the whole rule.
-  * `antivacuity` — fires the rule at a GENUINE 2-element support with amplitudes left UNIVERSALLY
-    QUANTIFIED (not secretly α = 0) and real off-diagonals present.
-
-  No `sorry`, no `axiom`, no `native_decide`, no `decide`.
--/
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
@@ -54,6 +5,42 @@ import FormalRV.Shor.CEvalSupportLift
 import FormalRV.Shor.MeasuredStageCoherence
 import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
+
+/-!
+# Textbook Shor: `ShorWorkClean` as a per-basis-state obligation
+
+This module reduces `shor`'s goal 2, `ShorWorkClean`, to a per-basis-state obligation. `ShorWorkClean` is a
+`ZeroAt` claim, and `ZeroAt dim q ρ` is `proj q dim false * ρ = ρ`, one-sided and linear, so the `nparH`
+superposition never has to be reassembled. The load-bearing asymmetry is `zeroAt_outer`: it needs
+`u q = false` about the left label of `|u⟩⟨v|` and nothing about `v`, so the off-diagonal cross terms cost
+no hypotheses, and carrying `u < N` across the superposition becomes "for every `x` in the support,
+`g (F x) q = false`", the shape `modmult_MCP_gate_apply_encode` speaks in. It defines `OuterRelabel` (closed
+under `useq`, `outerRelabel_useq`, so the lift is done once, at the leaf) and proves
+`zeroAt_of_perm_on_support`, the superposition transport `outerRelabel_carries_a_superposition`, and the
+band-2 rule `shorWorkClean_wire_of_R2`. `ModexpInduction` and `ControlLift` build on it.
+
+## The `nparH` half
+
+`Ex1.bandMat_on_zeros` proves `H^{⊗n}|0…0⟩ = 2^{-n/2}Σ_x|x⟩` only on `zeroKet`, which is not `shor`'s input
+(`assumes` puts `|rev(bits,1)⟩` on `q[m, m+bits)`). `bandMat_on_bg` generalises that induction to an
+arbitrary background (`hBandCom_super`), and the `NparHPin` namespace pins the corpus's `nparH` call (not
+the body) to `hBandCom dim 0 m` over `shGadgets` (`nparH_call_lowers`); `Ex1.hLayer_lowers` does not apply
+to a call, because `elab_call_idM` substitutes arguments as `GExpr.lit`s.
+
+## Scope
+
+This module does not close the `shor` row: every theorem that reaches band 2 carries
+`OuterRelabel dim C g` as a hypothesis, and nothing here proves it for the actual controlled-modmult loop
+((G2-1) and (G2-2) in `ProgramRow` §13c), nor the per-`x` modexp induction. No name here ends in
+`_correct`.
+
+## Controls
+
+`hg_is_load_bearing` is a conjunction in which `hpre` and `hrel` hold, `hg` fails and the conclusion is
+false, so the per-basis-state obligation carries the rule; `antivacuity` fires the rule at a genuine
+2-element support with amplitudes universally quantified and real off-diagonals present.
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 

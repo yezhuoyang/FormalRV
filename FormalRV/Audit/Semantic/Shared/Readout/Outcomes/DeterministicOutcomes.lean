@@ -1,31 +1,31 @@
-/-
-  FormalRV.Audit.DeterministicOutcomes —
-  **THE `outcomes` COLUMN'S COMPOSITION RULE: A CALLER CITES ITS CALLEE.**
-
-  **BEFORE THIS FILE THE `outcomes` COLUMN HAD NO COMPOSITION RULE AT ALL.**  `specTriple` has
-  `SpecTriple.seqWriter` and `SpecTripleLoop`; `outcomes` had only its definition
-  (`QParamMeaning.specOutcomesOf`) and the arrow OUT of it (`OutcomesBornBound`).  So the three
-  `Pr[c[...] = v] = 1` lines proved so far (`mzDescending`, `readout`,
-  `gExpAllMeasure`/`cxExpMeasure`) are all LEAF loops, and each re-derived the same endgame.
-
-  This file supplies both halves:
-
-  * §2 `specOutcomes_deterministic` — the endgame, ONCE.  Give the record band's FINAL VALUE and
-    the column is discharged.  Nothing about how the value got there.
-  * §3 `specOutcomes_deterministic_seq` — **the caller's rule.**  If the CALLEE leaves the band
-    holding `v` (its own proved spec) and the REST of the caller's body does not disturb those
-    slots, the caller's `outcomes` line holds.  The callee's contribution enters as `hAread`,
-    which is exactly what a proved row/Born column of the callee provides — the caller never
-    re-derives it, and never inlines the callee's body.
-
-  THE RULE IS FOR THE DETERMINISTIC (`= 1`) SHAPE.  Six of the nine `outcomes` lines in the three
-  papers are of that shape; the other three are `Pr[ehGoodPair …] ≥ 1/8`, a genuine probabilistic
-  bound over a measurement record, and they need `OutcomesBornBound`'s machinery instead.
--/
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
+
+/-!
+# Composition rule for deterministic `outcomes` lines: a caller cites its callee
+
+This module gives the `outcomes` column a composition rule for the deterministic shape
+`Pr[c[...] = v] = 1`. `proj_pureOf` is the one matrix fact (a basis state is stabilised by the projector
+that agrees with it). `specOutcomes_deterministic` is the endgame, stated once: given the record band's
+final value, the column is discharged, with nothing about how the value got there.
+`specOutcomes_deterministic_seq` and `specOutcomes_deterministic_seq'` are the caller's rule: if the
+callee leaves the band holding `v` (its own proved spec, entering as `hAread`) and the rest of the caller's
+body does not disturb those slots, the caller's `outcomes` line holds, without re-deriving or inlining the
+callee. `outcomes_of_ensures_record_factor` reads the `outcomes` column off an `ensures` that names its
+record band, and `the_ensures_record_factor_is_load_bearing` and `the_callee_citation_is_load_bearing`
+show the hypotheses cannot be dropped.
+
+## Scope
+
+`specTriple` has `SpecTriple.seqWriter` and `SpecTripleLoop`; for `outcomes` the other tools are its
+definition (`QParamMeaning.specOutcomesOf`) and the arrow out of it (`OutcomesBornBound`). The rule here is
+for the deterministic (`= 1`) shape only; a probabilistic line such as `Pr[ehGoodPair …] ≥ 1/8` needs
+`OutcomesBornBound`'s machinery instead. Once an `ensures` carries a factor `|v⟩_c[cb, cb+W)`, the Born read
+is that factor evaluated as a probability, so a block whose `ensures` names its record band owes nothing
+extra for its `outcomes`, and a caller that composes `ensures` chains carries the record forward.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

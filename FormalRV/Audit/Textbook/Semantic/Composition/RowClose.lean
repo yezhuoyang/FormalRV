@@ -1,40 +1,3 @@
-/-
-  **THE `shor` ROW, CLOSED — GOAL 2 WIRED TO THE REAL LOOP (route A, via `ControlLift`).**
-
-  `ProgramRow.lean` §12h left the row on exactly ONE hypothesis, `ShorWorkClean` (GOAL 2).  This
-  file discharges it and ships `shor_correct`.
-
-  ## THE ONE PIECE THAT WAS MISSING, AND WHY IT WAS NOT OBVIOUS
-  `ControlLift.outerRelabel_control?` consumes `Relabels C g` (a VECTOR-level predicate) and
-  `Com.LeafWT C` — **not** `OuterRelabel`, which §6 of that file proves is too weak (a control
-  turns a global phase into a relative one).  `SlEmbedClosure` ships the `.embed`-closed transport
-  at `OuterRelabel` strength and at `c_equiv` strength, and NEITHER feeds `Relabels`: `c_equiv` is
-  a CHANNEL equivalence, so it says nothing about the term `Com.control?` is handed.
-
-  §1 closes that gap: on the `slEmbed` fragment the lowering is not merely `c_equiv` to a single
-  `Com.embedU` — it **IS** `gateCom dim (gateShift off g)`, syntactically.  `Circ.toBaseCom`'s four
-  leaf arms and `BasisRail.gateCom`'s four are the same arms (`Gate.toUCom_CCX` is `rfl`), and the
-  three loop arms fold the same way.  With that, `relabels_gateCom` / `leafWT_gateCom` fill
-  `outerRelabel_control?`'s two remaining slots FOR FREE, exactly as the task predicted.
-
-  `outerRelabel_control?_gate` is NOT used and could not be: it routes through `Gate.ctrlBy`,
-  whose `.CCX` arm is `none`, and `modmult_MCP_gate` is 722 gates full of Toffolis.
-
-  ## §2 IS THE OTHER HALF NOBODY HAD WRITTEN
-  `Circ.toBaseCom`'s general `.ctrl` arm returns `none` when `Com.control?` refuses, so without a
-  proof that the compile SUCCEEDS every `∀ C, lowering = some C → …` in this lane is satisfiable
-  only vacuously.  `control?_gateCom_gateShift` proves it: every wire of `gateShift m G` is `≥ m`
-  and the trip control is `j < m`.  the bound is load-bearing —
-  `control?_gateCom_gateShift_needs_the_bound` exhibits the refusal one wire over.
-
-  ## THE CHAIN
-      §1 gateCom lowering  ─┐
-      §2 control? succeeds ─┼→ §5 per-trip `OuterRelabel`  →  §6 `outerRelabel_modexpLoop`
-      ControlLift §4       ─┘        (= (R2_Residual))
-      §6 + Modexp.shor_hR2 + §7 tail `KZ`  →  §8 `ShorWorkClean`  →  §9 `shor_correct`
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.ProgramRow
 import FormalRV.Audit.Textbook.Semantic.Composition.ModexpInduction
 import FormalRV.Audit.Textbook.Semantic.Composition.SlEmbedClosure
@@ -43,6 +6,48 @@ import FormalRV.Audit.Textbook.Semantic.Composition.ControlLift
 --   `recLoop` (see `mpLoop_is_recLoop`), so Grover's read-off lemmas apply verbatim and none of
 --   them is re-derived here.
 import FormalRV.Examples.Grover.Read
+
+/-!
+# Textbook Shor: the `shor` row, closed through `ControlLift`
+
+`ProgramRow` leaves the `shor` row on one hypothesis, `ShorWorkClean` (goal 2). This module discharges it
+(`shorWorkClean_proved`) and proves the row `shor_correct`, wiring goal 2 to the real controlled-modmult
+loop through `ControlLift`. It binds the block locally as `shShorReqRow` and pins it to the corpus's
+`shShorReq` by `rfl` (`shShorReqRow_is_the_corpus_req`), so the survey that scans files binding a `.prog`
+counts the row.
+
+## The missing piece (§1)
+
+`ControlLift.outerRelabel_control?` consumes the vector-level `Relabels C g` and `Com.LeafWT C`, not
+`OuterRelabel`, which is too weak (a control turns a global phase into a relative one). `SlEmbedClosure`'s
+`.embed`-closed transport at `OuterRelabel` and `c_equiv` strength feeds neither, since `c_equiv` is a
+channel equivalence and says nothing about the term `Com.control?` is handed. §1 closes the gap:
+`slEmbed_toBaseCom_gateCom` shows that on the `slEmbed` fragment the lowering is syntactically
+`gateCom dim (gateShift off g)`, so `relabels_gateCom` and `leafWT_gateCom` fill the two remaining slots.
+`outerRelabel_control?_gate` is not used and could not be: it routes through `Gate.ctrlBy`, whose `.CCX`
+arm is `none`, and `modmult_MCP_gate` contains Toffolis.
+
+## The compile succeeds (§2)
+
+`Circ.toBaseCom`'s general `.ctrl` arm returns `none` when `Com.control?` refuses, so without a proof that
+the compile succeeds every `∀ C, lowering = some C → …` statement would hold only vacuously.
+`control?_gateCom_gateShift` proves it (every wire of `gateShift m G` is `≥ m` and the trip control is
+`j < m`), and `control?_gateCom_gateShift_needs_the_bound` exhibits the refusal one wire over.
+
+## The chain
+
+```
+§1 gateCom lowering  ─┐
+§2 control? succeeds ─┼→ §5 per-trip OuterRelabel (cell_outerRelabel) → §6 outerRelabel_modexpLoop
+ControlLift          ─┘
+§6 + Modexp.shor_hR2 + §7 tail KZ (kz_tail) → §8 ShorWorkClean → §9 shor_correct
+```
+
+The module also lowers `measurePhase` to Grover's `recLoop` (`mpLoop_is_recLoop`) and carries
+anti-vacuity checks at the smallest legal setting (`sh_workClean_at_the_smallest_legal_setting`,
+`sh_loop_relabels_at_the_smallest_legal_setting`, `sh_loop_is_not_the_identity`).
+-/
+
 open FormalRV.QParamSpec.BasisAncillaFreshness
 open FormalRV.QParamSpec.BasisZeroAt
 

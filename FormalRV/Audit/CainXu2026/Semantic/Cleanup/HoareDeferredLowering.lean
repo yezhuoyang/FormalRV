@@ -1,8 +1,14 @@
 import FormalRV.Audit.CainXu2026.Semantic.Lookup.HoareDeferredUnlookup
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 
-/-! Bind the deferred channel proof to the actual parsed CainXu source and its
-transitive power-product, parity-phase, and release calls. -/
+/-!
+# Cain–Xu deferred unlookup bound to the parsed source
+
+This module binds the deferred-unlookup channel proof to the parsed Cain–Xu source and its transitive
+power-product, parity-phase and release calls. It defines the read and correction circuits `readCirc` and
+`correctionCirc` and the phase body `phaseBody`; `phase_call_body` checks the source lookup, substitution
+and all normalized arguments of the phase call, and `read_lower` lowers the read circuit.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 20000

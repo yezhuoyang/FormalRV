@@ -1,17 +1,21 @@
 import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
 import Mathlib.Analysis.CStarAlgebra.Classes
 
+/-!
+# A phase-free release loop followed by one record-parity phase command
+
+This module proves the action, on basis pairs, of a release loop followed by one diagonal parity command.
+Trip `i` of the loop `relLoop0` (cells `relCell0`) measures wire `pos i` in the `X` basis into the fresh
+record `cb + i` and, on outcome `1`, flips the wire back; no trip applies a phase. A branch whose record
+`cb + i` reads `1` keeps the sign of the measured bit (the signed mixture `pmix`), and `relLoop0_pair`
+gives the loop's action. One diagonal command `Q` after the loop is read only from its action on word pairs
+whose records agree (`pmix_phaseL`, `pmix_phase`). When `Q` multiplies the branch of record `cb + i` by the
+sign of `β i`, and each position bit is `β i` of its word (`ParPair`), the signs cancel and the result is
+the plain fair record mixture (`relLoopParL_pair`, `relLoopPar_pair`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-
-/-! ## A phase-free release loop followed by one record-parity phase command
-
-Trip `i` measures wire `pos i` in the `X` basis into the fresh record `cb + i` and, on outcome
-`1`, flips the wire back; no trip applies a phase. A branch whose record `cb + i` reads `1` keeps
-the sign of the measured bit (`pmix`). One diagonal command `Q` after the loop is read only from its
-action on word pairs whose records agree. When `Q` multiplies the branch of record `cb + i` by the
-sign of `β i`, and each position bit is `β i` of its word, the signs cancel and the result is
-`relLoop_pair`'s fair mixture. -/
 
 namespace GEWordContract
 

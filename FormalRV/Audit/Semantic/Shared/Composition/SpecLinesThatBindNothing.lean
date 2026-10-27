@@ -1,33 +1,33 @@
-/-
-  FormalRV.Audit.SpecLinesThatBindNothing —
-  **THE HOLE THIS FILE WAS OPENED FOR IS CLOSED.  THIS IS THE RECORD AND THE GUARD.**
-
-  THE RULE.  Nothing may be proved that is not read from the `.prog`; and equally, nothing may be
-  WRITTEN in the `.prog` that is not proved.  A line a reviewer checks against the paper, that binds
-  nothing, is the same defect as a hidden Lean obligation — it just points the other way.
-
-  WHAT WAS WRONG (2026-08-30).  `specCostOK` prices five `ResKey`s and ends `| _ => True`, and
-  `specSat` — the whole obligation — could not conjoin the other two checkers, because it lived in
-  `QParamMeaning` while BOTH of them (`specLayeringOK`, `resourceIsFullyMeant`) live in
-  `QParamLayering`, which imports it.  FILE ORDER, not oversight.  The consequence, measured over
-  the shipped artifacts, was 321 written lines that no obligation read:
-
-        depth 78 · ops 122 · qubits 74 · toffdepth 25 · width 22
-
-  WHAT FIXED IT.  `specSat` moved DOWNSTREAM of every column checker
-  (`QParamSpec/ProgramSatisfiesItsSpec.lean`) and now conjoins all three resource checkers.  The
-  column is closed in BOTH directions:
-    * a backed key must MATCH (`specCostOK`, `specLayeringOK`);
-    * an UNBACKED key may not be written at all (`resourceIsFullyMeant`), so a `.prog` carrying
-      `qubits:` cannot satisfy its spec — a build failure, not an audit finding.
-
-  §1 KEEPS THE HISTORICAL FACT, ACCURATELY RENAMED.  `specCostOK` *alone* still ignores those
-  keys, and saying so is true and useful — it is exactly why the other two checkers must be
-  conjoined and must never be dropped.  §2 is the guard: the WHOLE obligation does read them.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.ProgramSatisfiesItsSpec
+
+/-!
+# Every written resource line is read by `specSat`
+
+The rule: nothing may be proved that is not read from the `.prog`, and nothing may be written in the
+`.prog` that is not proved. This module records which resource keys `specCostOK` alone ignores and proves
+that the whole obligation `specSat` reads them. `specCostOK_alone_is_blind_to` and its instances
+`specCostOK_alone_is_blind_to_depth`, `specCostOK_alone_is_blind_to_toffdepth` and
+`specCostOK_alone_is_blind_to_qubits` show that `specCostOK` by itself ignores a key whose arm is the
+catch-all. The guard is `depth_line_constrains_the_program` (from `specSat` alone, the elaborated
+circuit's scheduled depth equals the written `depth:` value) and `unbacked_key_cannot_be_written` (a
+`qubits`/`ops`/`width` line makes the block unsatisfiable). If either stops compiling, a resource
+checker has been dropped from `specSat`.
+
+## How the column is closed
+
+`specSat` (`QParamSpec/ProgramSatisfiesItsSpec.lean`) lies downstream of every column checker and
+conjoins all three resource checkers: a backed key must match (`specCostOK`, `specLayeringOK`), and an
+unbacked key may not be written at all (`resourceIsFullyMeant`).
+
+## Open keys (§3)
+
+`ops` has a determinate meaning measured over the literal `resource` blocks: a Toffoli counts once and its
+`t`s are not added again, so `ops` is redundant given the other four keys and backing it is a consistency
+check that needs only `Cost`. It is not yet backed: about 64 proof sites carry the bullet that `ops` is not
+a `specCostOK` key, and `SpecCost.unrollAscSum` needs one extra branch. `width` and `qubits` disagree on
+most blocks that write both, so they are distinct quantities; backing them needs a semantics decision
+first, then a wire-footprint function.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -15,6 +15,14 @@ import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareFourierReference
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.HoareLayout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState
 
+/-!
+# Cain–Xu top-level statements' rows, read as actions
+
+This module reads the rows of Cain–Xu's top-level statements as actions: `coset_rowAction` is the
+`cosetPrepFromZero` row's pair action, and `iqx_rowAction` the `cxIQFT` row's, with the parameters
+`iqxBinds` and the `requires` conjuncts from the layout facts (`iqx_req`). `Names` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

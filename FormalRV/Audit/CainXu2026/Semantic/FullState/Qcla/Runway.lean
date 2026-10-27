@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.InPlace
 
+/-!
+# Cain–Xu `qclaRunwayAddC` from the `qclaPieceAddC` row
+
+This module proves the full-state row of `qclaRunwayAddC` from the `qclaPieceAddC` row. It evaluates the
+runway defines (`new_runwaySum_lookup`, `new_pieceCount_lookup`, ...), defines the row's words (`runInE`,
+`runOutE`), places piece `k` inside the runway (`cell_bounds`, `setRegN_zero_in`) and proves
+`runway_parsedCall`. It then gives the row's pair action read from the row alone (`runway_rowAction`, with
+`run_req`) and the call as a parent writes it (`runway_parsedCallId`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

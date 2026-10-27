@@ -1,48 +1,45 @@
-/-
-  FormalRV.Audit.Vanilla.ChainModMulMCP —
-  **THE SIXTH LINK: `encodeAdapter(bits) ⨾ modMulInPlace(bits,N,a,ainv) @ shift(bits) ⨾
-  encodeAdapter(bits)` IS THE `modMulMCP` ROW — BY THE `encodeAdapter` ROW (TWICE) AND THE
-  `modMulInPlace` ROW, TRANSPORTED BY AN OFFSET.**
-
-  ── WHAT THIS IS ─────────────────────────────────────────────────────────────
-  `modMulMCP_correct` (`Audit/Textbook/Proof.lean`) proves the `modMulMCP` block for the corpus
-  lowering by transplanting the `Arithmetic/` state lemma of `modmult_MCP_gate`.  It cites
-  NOTHING about the `encodeAdapter` or `modMulInPlace` rows.
-
-  This file proves the SAME `(block, circuit)` obligation — `modMulMCP_from_chain`, whose
-  statement is `modMulMCP_correct`'s — from
-    • `encodeAdapter_correct`      (the `encodeAdapter` row, a LEAF proved from its parse),
-    • `modMulInPlace_from_chain`   (the `modMulInPlace` row, itself chained five links deep),
-    • `CellStep.seq` and `CellStep.ofCallCells` (sequencing and the call rule on cells),
-  and ONE arithmetic-layer arrow for the `@ shift(bits)` statement:
-  `Gate.applyNat_shift_at_hi` — a shifted gate acts on `q ≥ off` as the gate acts on
-  `r ↦ f (off + r)` at `q − off`.
-
-  ── THE SHAPE ────────────────────────────────────────────────────────────────
-  The `modMulMCP` layout is `[0, 4·bits+3)`: data `rev(bits, u)` on `[0, bits)`, zeros above.
-  On cells (`x := (a·u) mod N`):
-      mcpCellL bits u   ─encodeAdapter─────────▶  midCells bits 0 u
-                        ─modMulInPlace @ shift──▶  midCells bits 0 x
-                        ─encodeAdapter─────────▶  mcpCellL bits x
-  where `midCells bits 0 u` is `modMulInPlace`'s clean layout `mmCells bits 0 u` SHIFTED UP by
-  `bits`, with zeros on `[0, bits)`.  The adapter's window is the UNION of two intervals
-  (`[0, bits)` and `[3·bits+3, 4·bits+3)`), so its locality is proved from a per-wire predicate
-  (`gIn`) rather than an interval (`gWithin`).  The shifted callee's window is
-  `[bits, 4·bits+3)`; its `specTriple_meets` fact is about `π = applyNat (candidate)` on an
-  UNSHIFTED assignment `g0`, and the caller's channel acts by `applyNat (Gate.shift bits candidate)`
-  on `q ↦ g0 (q − bits)` — `applyNat_shift_at_hi` closes the gap with no Com-level transport.
-
-  ── CARRIED UP FROM THE FIFTH LINK ─────────────────────────────────────────
-  `modMulMCP`'s parsed `requires` does not entail `modMulConst`'s conjunct
-  `∀ w < bits, 0 < (a·2^w) mod N` (counter-model `N = 2`), so this row too carries
-  `hnp : ∀ j, N ≠ 2^j`.  The legacy `modMulMCP_correct` needs no such hypothesis.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainModMulMCP`
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainModMulInPlace
 -- the general locality rail: `gIn`, `WindowLocal.ofGIn`, the loop-family combinators, the
 --   `gateCom (ascGate …) = foldl …` bridge, and `CellStep.ofRow`.
 import FormalRV.QParamSpec.GateLocality
+
+/-!
+# Textbook Shor: the `modMulMCP` row from its callee rows, with an offset
+
+`modMulMCP_correct` (`Proof`) proves the `modMulMCP` block for the corpus lowering by transplanting the
+state lemma of `modmult_MCP_gate`, citing nothing about the `encodeAdapter` or `modMulInPlace` rows. This
+module proves the same `(block, circuit)` obligation, `modMulMCP_from_chain` (whose statement is
+`modMulMCP_correct`'s), with `modMulMCP_from_chain_pieces` and `modMulMCP_from_chain_gate`, from the leaf
+row `encodeAdapter_correct` (cited twice), `modMulInPlace_from_chain`, `CellStep.seq` and
+`CellStep.ofCallCells`, and one arithmetic-layer arrow for the `@ shift(bits)` statement,
+`Gate.applyNat_shift_at_hi`: a shifted gate acts on `q ≥ off` as the gate acts on `r ↦ f (off + r)` at
+`q − off`.
+
+## The shape
+
+The `modMulMCP` layout is `[0, 4·bits+3)`: data `rev(bits, u)` on `[0, bits)`, zeros above. On cells, with
+`x := (a·u) mod N`:
+
+```
+mcpCellL bits u   ─encodeAdapter──────────▶  midCells bits 0 u
+                  ─modMulInPlace @ shift──▶  midCells bits 0 x
+                  ─encodeAdapter──────────▶  mcpCellL bits x
+```
+
+where `midCells bits 0 u` is `modMulInPlace`'s clean layout `mmCells bits 0 u` shifted up by `bits`, with
+zeros on `[0, bits)`. The adapter's window is the union of `[0, bits)` and `[3·bits+3, 4·bits+3)`, so its
+locality (`adapter_local`) is proved from the per-wire predicate `gIn` rather than an interval
+(`gWithin`). The shifted callee's window is `[bits, 4·bits+3)`; its `specTriple_meets` fact is about
+`π = applyNat (candidate)` on an unshifted assignment `g0`, while the caller's channel acts by
+`applyNat (Gate.shift bits candidate)` on `q ↦ g0 (q − bits)`, and `applyNat_shift_at_hi` closes the gap
+with no `Com`-level transport.
+
+## Carried up from `modMulInPlace`
+
+`modMulMCP`'s parsed `requires` does not entail `modMulConst`'s conjunct `∀ w < bits, 0 < (a·2^w) mod N`
+(counter-model `N = 2`), so this row too carries `hnp : ∀ j, N ≠ 2^j`. `modMulMCP_correct` needs no such
+hypothesis.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

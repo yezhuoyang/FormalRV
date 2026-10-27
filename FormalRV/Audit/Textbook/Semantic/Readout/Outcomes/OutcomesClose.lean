@@ -1,26 +1,28 @@
-/-
-  # CLOSING `Shor.prog`'s `outcomes` COLUMN
-
-  `RequiresDecode` reduces the parsed column to ONE obligation — `hge`, a lower bound on the
-  record-band Born read (`vanillaShor_outcomes_row_of_bound`).  `OutcomesOrbit` computes that read
-  in closed form (`shorBandRead_eq_avg_qpe_prob`) and packages the per-outcome probability with its
-  Dirichlet peak (`qpeAvg`, `qpeAvg_peak`).  `Shor.shor_bound_of_peak` turns a peak into the
-  headline bound, over an ABSTRACT per-outcome probability.
-
-  This file is the joint: it identifies `eventProb`'s FILTERED sum with `shor_bound_of_peak`'s
-  WEIGHTED sum, and hands the result to the row.
-
-  The two sums are not the same shape.  `eventProb` (`QParamMeaning.lean:981`) sums
-  `bandReadsProb` over the record values that SATISFY the predicate; `shor_bound_of_peak` sums
-  `r_found x · P x` over ALL of `range (2^m)`.  `rFound_is_r_found` is what converts the filter
-  into the 0/1 weight, and `sum_range_revN` is what absorbs the endianness — the artifact's outcome
-  `v` is SQIR's `x = revN m v`.
-
-  This file lives apart from both because `RequiresDecode` and `OutcomesOrbit` are SIBLINGS:
-  each imports `RowClose`, neither imports the other.
--/
 import FormalRV.Audit.Textbook.Semantic.Contracts.RequiresDecode
 import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesOrbit
+
+/-!
+# Textbook Shor: closing the `outcomes` column of `Shor.prog`
+
+`RequiresDecode` reduces the parsed `outcomes` column to one obligation, a lower bound on the record-band
+Born read (`vanillaShor_outcomes_row_of_bound`); `OutcomesOrbit` computes that read in closed form
+(`shorBandRead_eq_avg_qpe_prob`) and packages the per-outcome probability with its Dirichlet peak (`qpeAvg`,
+`qpeAvg_peak`); and `Shor.shor_bound_of_peak` turns a peak into the headline bound over an abstract
+per-outcome probability. This module is the joint: `eventProb_shPred_eq_weighted` identifies `eventProb`'s
+filtered sum with `shor_bound_of_peak`'s weighted sum, and `vanillaShor_outcomes_closed` proves the parsed
+column `specOutcomesOf shShorReq`. Its remaining circuit input is `hterm`, the per-outcome fact that the
+lowered program's action on its own `assumes` state is the post-IQFT superposition with the record loop
+applied; the Born read, the predicate decode, the peak and the totient bound
+(`shor_bound_of_peak_invFact`) are theorems.
+
+## The two sums
+
+`eventProb` sums `bandReadsProb` over the record values that satisfy the predicate, while
+`shor_bound_of_peak` sums `r_found x · P x` over all of `range (2^m)`. `rFound_is_r_found` converts the
+filter into the 0/1 weight, and `sum_range_revN` absorbs the endianness: the artifact's outcome `v` is
+SQIR's `x = revN m v`. This module is separate from both because `RequiresDecode` and `OutcomesOrbit` are
+siblings: each imports `RowClose`, and neither imports the other.
+-/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.OutcomesClose
 

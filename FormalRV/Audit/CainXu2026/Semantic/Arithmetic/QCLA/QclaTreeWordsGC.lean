@@ -1,14 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaTreeWords
 
-/-! The carry-lookahead generate and carry words, as the source `define`s state them.
+/-!
+# The QCLA generate and carry tree words, as the source defines them
 
-`gTreeWord(L, n, p, g)` is the `qz` band after the first `L` generate levels: wire `j ≥ 1` holds
-the block generate `gSpan p g (j - 2^e) (2^e)` with `e` the largest level at most `L` whose block
-boundary divides `j` (`lowPow(L, j)`), and wire `0` holds the zero carry-in.
-`cTreeWord(s, n, p, g)`
-is that band once every carry level `≥ s` has run: wires whose valuation is `≥ s` hold the true
-carry `gSpan p g 0 j`, the others still hold their generate-level value.  Both are evaluated to
-Lean words at sufficient fuel; nothing here is about a channel. -/
+This module evaluates the carry-lookahead generate and carry words of the source `define`s.
+`gTreeWord(L, n, p, g)` is the `qz` band after the first `L` generate levels: wire `j ≥ 1` holds the block
+generate `gSpan p g (j - 2^e) (2^e)`, with `e` the largest level at most `L` whose block boundary divides
+`j` (`lowPow(L, j)`), and wire `0` holds the zero carry-in. `cTreeWord(s, n, p, g)` is that band once every
+carry level `≥ s` has run: wires of valuation `≥ s` hold the true carry `gSpan p g 0 j`, the others their
+generate-level value. The module defines the mirrors `lowPowN`, `gTreeBitB`, `gTreeWordN`, `cTreeBitB` and
+`cTreeWordN`, pins the parsed bodies (`GCTreeDefs`) and evaluates them (`gBlock_value`, `lowPow_value`,
+`gTreeWord_value`, `cTreeWord_value`). Nothing here is about a channel.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

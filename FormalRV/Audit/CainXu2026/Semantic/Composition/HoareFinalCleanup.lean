@@ -1,6 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.Composition.HoareTerminalMeasured
 
-/-! The actual five-band ensures column follows through the terminal measurements. -/
+/-!
+# Cain–Xu final cleanup: the five-band `ensures` column
+
+This module follows the parsed five-band `ensures` column of the Cain–Xu top row through the terminal
+measurements. It names the exponent, width and zone of the output (`exponent`, `width`, `zone`), pins the
+parsed postcondition to the tensor `outputWriter` (`ensures_shape`), defines the scratch cells
+`scratchCells` with `zero_cells`, and evaluates every leaf of the actual output tensor
+(`ensures_iff_cells`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

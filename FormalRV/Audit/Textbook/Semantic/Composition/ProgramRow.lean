@@ -1,39 +1,40 @@
-/-
-  **THE `shor` PROGRAM ROW OF `FormalRV/Examples/Shor/Shor.prog` — REDUCED TO ONE GOAL.**
-
-  **THIS FILE DOES NOT CLOSE THE `shor` ROW, AND IS NAMED SO THAT THE LEDGER AGREES.**
-  `shor_row_given_all_bands` concludes `specTriple shShorReq …` but ASSUMES `hzero` on all three
-  bands — including band 2, `[m+bits, m+4*bits+3)`, which is exactly the open `ShorWorkClean`.
-  It was called `shor_correct` in the scratch draft.  `scripts/surveys/survey_basis_rows.py` keys a row on
-  the stem `<block>_correct` and checks only that the STATEMENT applies `specTriple` to the block's
-  `Req` — it never inspects hypotheses — so shipping that name would have reported `shor` as
-  PROVED while band 2 was assumed.  That is the false-green class `c8f7ddb1` had to remove once
-  already.  **Do not restore the `_correct` stem until `ShorWorkClean` is discharged.**
-
-  ## WHAT IS ACTUALLY PROVED HERE (all `#print axioms`-clean, no sorry/axiom/native_decide)
-  * `prog_def shProgC` — the `shor` PROGRAM block, bound.  The lane had `prog_env shGadgets` but no
-    `prog_def`, because `shor` is a `program` block and `GadgetEnv.find shGadgets "shor" = none`.
-  * `shProgC_eq` — the parse pinned to a written term by `rfl` (depends on NO axioms).
-  * `sh_obligation` — the row's obligation, in the shape the proof consumes.
-  * bands 1 and 3 of the `ensures`'s three.
-  * `kf_of_straightLine` — a REUSABLE rule, not a `shor` lemma: it promotes any
-    (`straightLine` + `toGate?` + `Gate.WellTyped W`) triple to `KF` at every wire `≥ off + W`.
-  * `shorLoopClean` — **GOAL 1, DISCHARGED**, at `G = F + 20`.
-  * `shor_row_one_goal` — the row from exactly ONE remaining hypothesis, `ShorWorkClean`.
-
-  ## GOAL 2 (`ShorWorkClean`) IS UNCOMPUTED, NOT MERELY UNPROVED
-  `cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels ONLY when the
-  accumulator is `< N`.  So a per-wire `∀ρ` claim is FALSE there.  Closing it needs the
-  modular-exponentiation `< N` invariant carried across the whole `nparH` superposition;
-  `modMulMCP_channel` is `pureOf → pureOf` only and nothing composes it over a superposition.
-
-  ✅ §11 — this block's `requires` WAS unsatisfiable as parsed (`∀ r < N` distributed over a
-  `requires` asserting `0 < r`). REPAIRED in `Shor.prog` by making `BasicSetting` the ANTECEDENT
-  of an implication, which is what the block meant. `sh_pre_is_satisfiable` +
-  `sh_antecedent_is_met_at_r_eq_2` are the anti-vacuity witnesses.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 import FormalRV.Examples.Grover.Readout
+
+/-!
+# Textbook Shor: the `shor` program row of `Shor.prog`, reduced to one goal
+
+This module binds the `shor` program block of `Shor.prog` and reduces its row to one remaining hypothesis.
+`prog_def shProgC` binds the block (a `program` block, which `GadgetEnv.find shGadgets "shor"` does not
+return), and `shProgC_eq` pins the parse to a written term by `rfl`. `sh_obligation` states the row's
+obligation in the shape the proof consumes, and `shor_row_given_all_bands` concludes
+`specTriple shShorReq …` assuming `hzero` on all three bands of the `ensures`. `kf_of_straightLine` is a
+reusable rule: it promotes any `straightLine` + `toGate?` + `Gate.WellTyped W` triple to `KF` at every wire
+`≥ off + W`. `shorLoopClean` discharges goal 1 (`ShorLoopClean`) at `G = F + 20`, and `shor_row_one_goal`
+gives the row from exactly one remaining hypothesis, `ShorWorkClean` (band 2, `[m+bits, m+4*bits+3)`).
+`RowClose` builds on it.
+
+## Naming
+
+This module does not close the `shor` row, and no theorem here carries the `shor_correct` stem: the
+survey script keys a row on the stem `<block>_correct` and checks only that the statement applies
+`specTriple` to the block's `Req`, never its hypotheses, so that name would report `shor` as proved while
+band 2 is assumed.
+
+## Goal 2 (`ShorWorkClean`)
+
+`cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels only when the accumulator is
+`< N`, so a per-wire `∀ρ` claim is false there. Closing it needs the modular-exponentiation `< N` invariant
+carried across the whole `nparH` superposition; `modMulMCP_channel` is `pureOf → pureOf` only. §13 records
+why no per-wire rule can do it, what exists, and the four gaps (G2-1) to (G2-4) in dependency order.
+
+## The `requires`
+
+The block's `requires` makes `BasicSetting` the antecedent of an implication under `∀ r < N`;
+`sh_pre_is_satisfiable` and `sh_antecedent_is_met_at_r_eq_2` are the anti-vacuity witnesses, and §12i
+checks the new column at the smallest legal setting.
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 open FormalRV.QParamSpec.BasisTransport

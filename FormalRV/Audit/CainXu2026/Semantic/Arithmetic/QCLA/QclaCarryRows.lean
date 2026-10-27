@@ -1,12 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaGCRoundsRow
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.ChainQcla
 
-/-! `qclaCarry` and `qclaCarryInv` FROM THEIR CALLEES.  The parsed carry rows are proved by
-sequencing the six parsed rounds rows
-(`qclaPRounds ⨾ qclaGRounds ⨾ qclaCRounds ⨾ qclaPRoundsInv`,
-and the inverse order) on the lowered gate, with the two-band propagate rounds framed inside the
-three-band carry cells by `CellStep.ofRow`.  Nothing about a level is re-derived here: every
-level fact enters through a rounds row, every rounds fact through a level row. -/
+/-!
+# QCLA carry rows from their rounds rows: seam words and layout
+
+This module serves the proof of the parsed `qclaCarry` and `qclaCarryInv` rows by sequencing the parsed
+rounds rows (`qclaPRounds ⨾ qclaGRounds ⨾ qclaCRounds ⨾ qclaPRoundsInv`, and the inverse order). It proves
+the words at the seams (`bitWord_ext`, `cTreeWordN_top`, `cTreeWordN_bottom`) and defines the carry rows'
+layout `CarryLayout` with `CarryLayout.rounds` and `RGCtx.rounds`. The cell-step reading, the propagate
+rounds' locality and the two carry rows themselves (§1, §3, §4, §6, §7) are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

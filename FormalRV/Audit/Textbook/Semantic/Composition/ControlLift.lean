@@ -1,49 +1,40 @@
-/-
-  **(G2-1), PARTLY — `Com.control?` GETS A SEMANTICS ON THE PHASE-FREE PERMUTATION FRAGMENT.**
-
-  **THIS DOES NOT CLOSE (G2-1) AS THE TREE RECORDS IT, AND §Z BELOW PROVES THE GAP.**
-  `ProgramRow.lean` §13c defines (G2-1) as "`Com.control?` has no semantics", with the named
-  missing step being the MATRIX `useq` lift `(P0+P1A)(P0+P1B) = P0+P1(AB)`.  That identity is NOT
-  proved here; `control_compile_adequate` is used only at `embedU` LEAVES.  What is proved is a
-  semantics for the fragment carved out by `Relabels` — basis permutations, no phases.
-  `Core/ControlCompile.lean:249` and `ProgramRow.lean` §13c remain literally true.  Do not read
-  this file as retiring them.
-
-  The single bottleneck for `shor` Goal 2: `WorkBandLinearity.shorWorkClean_wire_of_R2` needs
-  `OuterRelabel dim C_loop g` for the controlled-modmult loop, and `Com.control?` had no adequacy
-  theorem (`Core/ControlCompile.lean:246-249` said so in prose).
-
-  ## THE OBVIOUS SIGNATURE IS **FALSE**, AND `outerRelabel_is_NOT_enough` PROVES IT
-
-  The natural statement — "`OuterRelabel dim C g` + `q ∉ support` ⇒ `OuterRelabel dim C' (ctrlRelabel q g)`"
-  — is REFUTED here by a 6-way conjunction in which every hypothesis holds and the conclusion is
-  false. **`OuterRelabel` is a CONJUGATION statement (`U ρ Uᴴ`), so it is blind to a GLOBAL phase.
-  A control turns a global phase into a RELATIVE one, which the compiled term is NOT blind to.**
-  Witness: `negI := Z 0 ⨾ X 0 ⨾ Z 0 ⨾ X 0` at `dim = 2` — that is `-I`, built inside the base
-  {R, CNOT} alphabet, so `Com.control? 1` compiles it to a CZ-like relative phase.
-  `negI_outerRelabel` + `negI_not_relabels` pin the gap as exactly the global phase.
-
-  THE FIX: a VECTOR-LEVEL structural predicate `Relabels`, by recursion mirroring
-  `Com.control?`'s four arms (`cskip` / `embedU` / `useq` with an ∃ on the intermediate relabel /
-  `meas => False`). It is STRICTLY stronger than `OuterRelabel`, and `outerRelabel_of_relabels` is
-  the arrow back down — so nothing downstream changes: `outerRelabel_control?` still CONCLUDES
-  `OuterRelabel`, which is exactly the `hrel` slot of `shorWorkClean_wire_of_R2`.
-  The `meas => False` arm is not a gap — `Com.control?` refuses a measured body outright, so the
-  arm is unreachable, exactly as in `FormalRV.Examples.Grover.Ancilla.freshC_control?`.
-
-  ## AND `hfix` IS DERIVED, NOT ASSUMED
-  "the body does not move the control wire" (`∀ f, g f c = f c`) does NOT have to be a side
-  condition: `Com.control? c C = some C'` already forces `c ∉ u.support` at every `embedU` leaf, a
-  unitary fresh at `c` COMMUTES with `pad_u c proj_b`, and that pins wire `c` after the relabel
-  (`uvec_fixes_wire` → `relabels_fixesWire`). So it appears as a CONCLUSION and the theorem has one
-  FEWER hypothesis than the sketch it was built from. The composition law `ctrlRelabel_comp` does
-  genuinely need it — it is proved, not assumed away.
-
-  `shorWorkClean_wire_of_controlled_body` is the JOIN: this lift plugged straight into
-  `WorkBandLinearity`'s band-2 rule. No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.WorkBandLinearity
 import FormalRV.QPE.ControlCompileAdequacy
+
+/-!
+# `Com.control?` on the phase-free permutation fragment
+
+`WorkBandLinearity.shorWorkClean_wire_of_R2` needs `OuterRelabel dim C_loop g` for the controlled-modmult
+loop of `shor`. This module gives `Com.control?` a semantics on the fragment carved out by the
+vector-level structural predicate `Relabels` (basis permutations, no phases), defined by recursion
+mirroring `Com.control?`'s four arms (`cskip`, `embedU`, `useq` with an existential intermediate relabel,
+and `meas => False`). `relabels_control?` lifts a relabel through a control to `ctrlRelabel q g`,
+`outerRelabel_of_relabels` is the arrow back down to `OuterRelabel`, and `outerRelabel_control?` and
+`outerRelabel_control?_gate` conclude `OuterRelabel`, the `hrel` slot of `shorWorkClean_wire_of_R2`.
+`shorWorkClean_wire_of_controlled_body` plugs the lift into `WorkBandLinearity`'s band-2 rule.
+
+## Scope
+
+This module does not prove the matrix `useq` lift `(P0+P1A)(P0+P1B) = P0+P1(AB)`, the missing step that
+`ProgramRow` §13c names for (G2-1); `control_compile_adequate` is used only at `embedU` leaves. The `meas`
+arm is unreachable, since `Com.control?` refuses a measured body, as in `freshC_control?`.
+
+## Why `OuterRelabel` alone is not enough (§Z)
+
+The natural statement, "`OuterRelabel dim C g` and `q ∉ support` imply `OuterRelabel dim C' (ctrlRelabel q g)`",
+is false, and `outerRelabel_is_NOT_enough` refutes it. `OuterRelabel` is a conjugation statement
+(`U ρ Uᴴ`), so it is blind to a global phase, while a control turns a global phase into a relative one.
+The witness is `negI := Z 0 ⨾ X 0 ⨾ Z 0 ⨾ X 0` at `dim = 2`, which is `-I` built inside the base alphabet;
+`negI_outerRelabel` and `negI_not_relabels` pin the gap as exactly the global phase. `Relabels` is strictly
+stronger than `OuterRelabel`.
+
+## `hfix` is derived
+
+"The body does not move the control wire" is not a side condition: `Com.control? c C = some C'` forces
+`c ∉ u.support` at every `embedU` leaf, a unitary fresh at `c` commutes with `pad_u c proj_b`, and that pins
+wire `c` after the relabel (`uvec_fixes_wire`, `relabels_fixesWire`). The composition law
+`ctrlRelabel_comp` does need it, and `hfix_is_load_bearing` shows so.
+-/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ControlLift
 

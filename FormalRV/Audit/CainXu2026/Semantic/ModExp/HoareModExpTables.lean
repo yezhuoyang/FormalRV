@@ -1,8 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpScalars
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableSource
 
-/-! Admission of the actual modexp table clauses from the source top row.
-The phase polynomial is evaluated by the existing shared GE proof. -/
+/-!
+# Cain–Xu modexp table admission from the top row
+
+This module admits the modexp call's two table clauses from the parsed Cain–Xu top row. The phase polynomial
+is evaluated by the shared GE proof (`phase_word_value`, with `phase_agree` and `phase_closed` checking its
+define dependencies against this source); `phase_of_top` supplies every packed phase-table block and
+`truth_of_top` bounds the truth-table addresses each nested loop uses. `table_guard_iff_values` decodes both
+table clauses without strengthening their quantifier domains, `table_guard_of_values` encodes them back, and
+`modexp_pre_of_top` gives the full admission of the call.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 2000000

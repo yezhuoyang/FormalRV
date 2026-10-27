@@ -1,37 +1,36 @@
-/-
-  FormalRV.Audit.PlacementFixesRecords —
-  **A PLACEMENT ADDRESSES QUBITS. IT MUST NOT MOVE A RECORD SLOT.**
-
-  **THE DEFECT, AS IT STOOD UNTIL 2026-08-31.**  `Circ.place`'s `measure` and `cif` arms read
-
-      | m, .measure q c => match m.apply q, m.apply c with …      -- BOTH mapped
-      | m, .cif c b     => match m.apply c, Circ.place m b with … -- slot mapped
-
-  so `@ shift(d)` moved a gadget's RECORD SLOTS by `d` as well as its wires.  That is the same
-  corruption the neighbouring `Rz` arm already refuses in writing — *"`k` IS NOT A WIRE.  The
-  rotation index is a parameter slot; mapping it is the `Rz 5 8`-instead-of-`Rz 5 3` corruption a
-  slot-blind traversal produces."*  A record slot is not a wire either.
-
-  ── WHY IT WAS WRONG, AND NOT MERELY A CONVENTION ─────────────────────────────
-  1. **The record namespace is GLOBAL.**  `EmbedIsAMap.lean`'s own table shows `Circ.toBaseCom`
-     (canonical), `Circ.runAt` and `Circ.denote` ALL leave the record unshifted under an `embed`.
-     `Circ.place` was the only rail that moved it — which is precisely why
-     `embed o b ≡ place (shift o) b` needed a `RecordFree b` side condition.
-  2. **A gadget's record base is a PARAMETER.**  `Gidney2025.prog` §9.6: *"a gadget's record
-     base is SUPPLIED BY THE CALLER"*.  It therefore arrives already in the caller's absolute
-     frame, and shifting it again double-counts.
-  3. **The consequence was live.**  `Gidney2025.prog:732` places `gidneyModAddBackRec` — which
-     both `measure`s and reads `when c[…]` — under `@ shift(helpBase)`.  Its records landed at
-     `helpBase + cb + …`; the unit's own `c:` band declares `cb + …`.
-
-  ── WHAT THIS FILE IS ─────────────────────────────────────────────────────────
-  The fix lives in `GateLang.lean`.  This file is the ENFORCEMENT: build-gated theorems that the
-  record index is untouched, on both arms, at an ARBITRARY map — so the old behaviour cannot come
-  back silently.  §3 is a concrete regression control at numerals.
--/
 import FormalRV.QParam.GateLang
 import FormalRV.QParamSpec.Parser
 import FormalRV.Verifier.ProofGate
+
+/-!
+# A placement moves qubit wires and never record slots
+
+This module enforces, at an arbitrary map, that `Circ.place` leaves record indices untouched: a placed
+measurement keeps its record slot (`place_measure_fixes_record`, `placed_measure_slot_is_unchanged`), a
+placed `when c[…]` keeps its slot (`place_cif_fixes_slot`, `placed_cif_slot_is_unchanged`), while a `ctrl`
+index is a qubit wire and still moves (`place_ctrl_still_maps_its_wire`). `shift7_fixes_the_slot` and
+`shift7_fixes_the_cif_slot` are a concrete regression control at numerals. `place_preserves_recWrites`
+and `place_preserves_recReads` state the invariant over every map and every circuit, and
+`the_invariant_is_not_vacuous` shows on one term that the wires move while the slots do not. The rule
+itself is implemented in `GateLang`; this module is its build-gated enforcement.
+
+## Why record slots must not move
+
+- A record slot is not a wire, just as the rotation index of the `Rz` arm is a parameter slot and not a
+  wire; mapping it is the same corruption a slot-blind traversal produces.
+- The record namespace is global. `Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` all leave the record
+  unshifted under an `embed` (see `EmbedIsAMap`); a placement that moved records would need a
+  `RecordFree` side condition for `embed o b ≡ place (shift o) b`.
+- A gadget's record base is a parameter supplied by the caller, so it arrives already in the caller's
+  absolute frame; shifting it again double-counts. A measuring gadget placed under `@ shift(helpBase)`
+  declares its record band as `cb + …`; moving its records would land them at `helpBase + cb + …`.
+
+## The invariant
+
+`recWrites` and `recReads` are the parser's own traversals (`QParamSpec/Parser.lean`), the ones `checkFile`
+uses to enforce single-assignment slot numbering. The invariant is stated over them rather than over a
+private copy, so it constrains the function the checker trusts.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

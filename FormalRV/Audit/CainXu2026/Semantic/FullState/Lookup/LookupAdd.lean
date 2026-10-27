@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecodedQromRow
 
+/-!
+# Cain–Xu `cxLaRunwayAt`: lookup, runway add, unlookup
+
+This module proves the full-state row of `cxLaRunwayAt` from the rows of its three calls only: the decoded
+lookup, the runway adder and the unlookup. It places Cain–Xu's lookup output right after the target
+register's pieces (`LAGeom`, `cx_laBuild`), states the spec (`anzE`, `laObE` and their values), decodes the
+`requires` (`RunFacts`, `DecFit`, `lax_geom`, `lax_req`), carries the clear band through the chain
+(`lax_fix`, `lax_decPre`, `lax_decOut`) and lowers the call (`lax_lower`). The row is `lax_parsedCall`, and
+`lax_rowAction` is its marginal action read from the row alone.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
