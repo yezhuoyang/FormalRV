@@ -86,7 +86,7 @@ READERS = {
     ".qppm FormalRV/Compile/Artifact/ArtifactRead.lean": "`source`: a second reader, into `SourceFile`",
     ".qppm FormalRV/QParamSpecPPM/Resources/BoundContract.lean": "`readSurface`: calls the canonical `parseFile`",
     ".qppm FormalRV/Examples/CompilerExport/PassesKernelSupport.lean": "`sourceFileNative`: `ArtifactRead.source` on natively split lines",
-    ".qec FormalRV/QParamQEC/File.lean": CANONICAL + ": `parseQecFile`, into the kernel AST",
+    ".qec FormalRV/QParamQEC/File/FileReader.lean": CANONICAL + ": `parseQecFile`, into the kernel AST",
     ".qec FormalRV/QParamQEC/ParserProgram.lean": "`parseProgram`: a second reader, into `List QECStmt`",
     ".qec FormalRV/Compile/Artifact/ArtifactRead.lean": "`target`: a third reader, into `QParamQEC.Syntax.File`",
     ".qec FormalRV/Examples/CompilerExport/PassesKernelSupport.lean": "`targetNative`: `ArtifactRead.target` on natively split lines",
