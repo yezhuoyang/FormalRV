@@ -99,9 +99,9 @@ FormalRV.QParamSpecPPM.Resources.ResourceUsage::costAt            cost:QParamPPM
 FormalRV.QParamSpecPPM.ScopedPackets.TargetSequenceCut::count     cost:QParamPPMAST
 
 # cost of SysProg
-FormalRV.QParamSpecSys.Core.Spec::costOf                         cost:SysProg      HOME candidate
-FormalRV.QParamSpecSys.Core.Spec::countAdaptive                  cost:SysProg
-FormalRV.QParamSpecSys.Core.Spec::countLoops                     cost:SysProg
+FormalRV.QParamSpecSys.Core.Spec.Cost::costOf                         cost:SysProg      HOME candidate
+FormalRV.QParamSpecSys.Core.Spec.Invariants::countAdaptive                  cost:SysProg
+FormalRV.QParamSpecSys.Core.Spec.Invariants::countLoops                     cost:SysProg
 FormalRV.QParamSys.Parser::countCallsOf                          cost:SysProg
 FormalRV.QParamSys.Parser::countLoopsOf                          cost:SysProg
 

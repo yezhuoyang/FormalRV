@@ -101,7 +101,7 @@ PRINTERS = {
     ".qec FormalRV/QEC/Parametric/Render.lean": "`render`: a third printer, of `QecProgS`",
     ".sysprog FormalRV/System/SysProg.lean": CANONICAL + ": `SysProg.pretty`",
     ".sysprog FormalRV/QParamSys/Parser.lean": "`prettySafe`, `prettyFile`",
-    ".sysprog FormalRV/QParamSpecSys/Core/Spec.lean": "`renderSpec`, `renderResource`: the spec text of a program",
+    ".sysprog FormalRV/QParamSpecSys/Core/Spec/ResourceLine.lean": "`renderSpec`, `renderResource`: the spec text of a program",
 }
 
 
