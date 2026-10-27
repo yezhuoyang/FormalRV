@@ -1,9 +1,1 @@
-[
- {
-  "session": "claude-LibraryNoExamples (user's request of 2026-10-27: library folders do not import FormalRV.Examples)",
-  "lane": "move the general declarations the library takes from Examples into the library, generalise or move the rest, delete the remaining Examples imports of library modules",
-  "rule": "in flight: do not move, rename or delete these paths; tell this session before editing them",
-  "paths": "FormalRV/QParamSpec/**, FormalRV/QParamSpecPPM/GateDictionary/RzDictionary.lean, FormalRV/Arithmetic/Corpus/CorpusArithResource*.lean, FormalRV/Examples/{DJ,Grover,Lookup,MeasAdder,Primer}/**",
-  "since": "2026-10-27"
- }
-]
+[]
