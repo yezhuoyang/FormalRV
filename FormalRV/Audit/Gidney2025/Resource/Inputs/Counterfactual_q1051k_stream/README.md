@@ -82,3 +82,5 @@ From the repository root, with `Q=FormalRV/Audit/Gidney2025/Resource/Inputs/Pape
 
        FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 \
          resource_vm.exe g25.sysprog --json --validate-resources --inputs $Q/execution.inputs
+
+**Listing.** The compiled listing `Gidney2025.sysprog/` was removed on 2026-10-26: it is compiled output, regenerable from this folder's inputs with the compiler and options above, and it is in git at `e4d8062db`. The verdict JSON beside it is kept.

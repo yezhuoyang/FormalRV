@@ -1,3 +1,0 @@
-spec maskedPhaseParity:
-  resource { qubits: 72278 total, runtime: 183557120 ns, service_window: 0 .. 183557120 ns, gates: 2113 total, factories: 0 total, decoders: 8 total, classical_data_bandwidth: 52681 bits/us, qubit_routing_bandwidth: 14570 qubits/us, ancilla_bandwidth: 8956 qubits/us }
-

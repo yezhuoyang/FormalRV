@@ -106,3 +106,5 @@ python -X utf8 scripts/program_sources.py join "$C/Gidney2025_cold_fan.qec" "$wo
 ```
 
 The fan5/fan6 reports are preserved comparisons, but their listings were not retained. Reproducing those cases requires recompilation with the corresponding option lists; the direct replay above is fan7 only.
+
+**Listing.** The compiled listing `Gidney2025.sysprog/` was removed on 2026-10-26: it is compiled output, regenerable from this folder's inputs with the compiler and options above, and it is in git at `e4d8062db`. The verdict JSON beside it is kept.

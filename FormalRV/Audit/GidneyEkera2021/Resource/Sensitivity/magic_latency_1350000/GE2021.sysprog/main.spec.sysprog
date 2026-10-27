@@ -1,3 +1,0 @@
-spec program:
-  resource { qubits: 17737805 total, runtime: 3476232783698066 ns }
-

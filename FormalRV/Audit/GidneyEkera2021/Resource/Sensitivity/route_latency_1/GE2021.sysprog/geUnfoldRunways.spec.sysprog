@@ -1,3 +1,0 @@
-spec geUnfoldRunways:
-  resource { qubits: 4187712 total, runtime: 70407379 ns, service_window: 0 .. 70407379 ns, gates: 106633 total, factories: 1 total, decoders: 144 total, classical_data_bandwidth: 212576 bits/us, qubit_routing_bandwidth: 1463561 qubits/us, ancilla_bandwidth: 69928 qubits/us }
-

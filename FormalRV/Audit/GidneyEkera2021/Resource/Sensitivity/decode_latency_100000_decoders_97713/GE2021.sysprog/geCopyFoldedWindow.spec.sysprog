@@ -1,3 +1,0 @@
-spec geCopyFoldedWindow:
-  resource { qubits: 6935512 total, runtime: 1150616 ns, service_window: 0 .. 1150616 ns, gates: 183831 total, factories: 0 total, decoders: 1479 total, classical_data_bandwidth: 1893120 bits/us, qubit_routing_bandwidth: 1267590 qubits/us, ancilla_bandwidth: 779172 qubits/us }
-

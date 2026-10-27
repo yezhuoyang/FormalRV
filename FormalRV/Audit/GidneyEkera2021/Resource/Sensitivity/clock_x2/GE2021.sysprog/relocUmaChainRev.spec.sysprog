@@ -1,3 +1,0 @@
-spec relocUmaChainRev:
-  resource { qubits: 5883705 total, runtime: 791875420 ns, service_window: 0 .. 791875420 ns, gates: 216282 total, factories: 2 total, decoders: 288 total, classical_data_bandwidth: 406224 bits/us, qubit_routing_bandwidth: 158822 qubits/us, ancilla_bandwidth: 81592 qubits/us }
-

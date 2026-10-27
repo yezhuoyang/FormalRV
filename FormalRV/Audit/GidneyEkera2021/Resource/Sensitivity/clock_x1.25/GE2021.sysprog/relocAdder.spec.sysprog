@@ -1,3 +1,0 @@
-spec relocAdder:
-  resource { qubits: 6564341 total, runtime: 790461626 ns, service_window: 0 .. 790461626 ns, gates: 536565 total, factories: 5 total, decoders: 715 total, classical_data_bandwidth: 1077440 bits/us, qubit_routing_bandwidth: 324205 qubits/us, ancilla_bandwidth: 341165 qubits/us }
-

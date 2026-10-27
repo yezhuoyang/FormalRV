@@ -1,3 +1,0 @@
-spec geInsertRunways:
-  resource { qubits: 5483331 total, runtime: 2628520271 ns, service_window: 0 .. 2628520271 ns, gates: 1878113 total, factories: 27 total, decoders: 2584 total, classical_data_bandwidth: 3669848 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 284353 qubits/us }
-

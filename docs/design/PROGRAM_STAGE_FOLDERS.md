@@ -68,7 +68,9 @@ by the OCaml tool `point_folder` (`ftq_vm/ocaml/points`) and checked by `scripts
 <paper>/Resource/Sensitivity/<point>/       a variation of the paper point: another machine
   NAME.machine          this point's machine input
   inputs.ref.json       {"path": the execution inputs, "md5"}
-  NAME.<ext>/           the stage folder, layout `machine`; its member NAME.machine equals the file above
+  NAME.<ext>/           the stage folder, layout `machine`; its member NAME.machine equals the file above;
+                        absent in a compact point, whose listing is regenerable from the report's compiler
+                        and options (the report's `listing_md5` then names it)
   compile.report.json   the compiler's report ({"status": "REFUSED", "message", "machine_md5", "point_md5"}
                         and no listing, no verdict, for a refused compile)
   vm.json               the VM's standard output: default mode, --json --require-specs --machine --inputs
@@ -76,6 +78,8 @@ by the OCaml tool `point_folder` (`ftq_vm/ocaml/points`) and checked by `scripts
 
 The compile report names its inputs and its output by the top-level fields the staged compiler writes
 (`qec_sys_staged --report`): `machine_md5`, `point_md5` (the execution inputs) and `listing_md5`.
+A compact point (machine, inputs reference, report and verdict, no stage folder) passes levels 1 and 2 against
+that `listing_md5`; level 3 needs its listing compiled again.
 
 A sensitivity point needs an installed paper point, and its machine differs from the paper point's and from
 every other point's. A verdict other than `RESOURCE_VALIDATED` (the VM's `ERROR <code>`, or `REFUSED` for a

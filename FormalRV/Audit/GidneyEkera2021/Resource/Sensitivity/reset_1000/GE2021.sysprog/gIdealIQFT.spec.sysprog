@@ -1,3 +1,0 @@
-spec gIdealIQFT:
-  resource { qubits: 5940363 total, runtime: 25630980698945 ns, service_window: 0 .. 25630980698945 ns, gates: 200857 total, factories: 3 total, decoders: 276 total, classical_data_bandwidth: 401856 bits/us, qubit_routing_bandwidth: 14570 qubits/us, ancilla_bandwidth: 5410 qubits/us }
-

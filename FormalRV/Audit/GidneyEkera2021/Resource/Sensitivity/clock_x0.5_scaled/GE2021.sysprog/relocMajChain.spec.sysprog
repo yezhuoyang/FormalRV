@@ -1,3 +1,0 @@
-spec relocMajChain:
-  resource { qubits: 3497405 total, runtime: 245899010 ns, service_window: 0 .. 245899010 ns, gates: 214624 total, factories: 2 total, decoders: 286 total, classical_data_bandwidth: 490722 bits/us, qubit_routing_bandwidth: 129682 qubits/us, ancilla_bandwidth: 303056 qubits/us }
-

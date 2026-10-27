@@ -1,3 +1,0 @@
-spec ctrlAddConst:
-  resource { qubits: 4639910 total, runtime: 1898975066 ns, service_window: 0 .. 1898975066 ns, gates: 1532608 total, factories: 7 total, decoders: 2178 total, classical_data_bandwidth: 1585584 bits/us, qubit_routing_bandwidth: 584080 qubits/us, ancilla_bandwidth: 1584856 qubits/us }
-

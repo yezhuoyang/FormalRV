@@ -1,3 +1,0 @@
-spec synthItemZZ4:
-  resource { qubits: 145721 total, runtime: 425905 ns, service_window: 0 .. 425905 ns, gates: 66953 total, factories: 1 total, decoders: 92 total, classical_data_bandwidth: 133224 bits/us, qubit_routing_bandwidth: 14570 qubits/us, ancilla_bandwidth: 4368 qubits/us }
-

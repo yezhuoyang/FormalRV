@@ -273,7 +273,7 @@ let not_checked g = Printf.sprintf "spec %s: the VM did not check this contract 
 let no_reach g = Printf.sprintf "vm.json: \"contracts\" names %s, which no `call` statement of the listing reaches" g
 let not_validated verdict = Printf.sprintf "verdict %s: not RESOURCE_VALIDATED, and no recorded verdict accepts it" verdict
 let not_from_root file = Printf.sprintf "%s: \"path\" must be a /-separated path from the repository root" file
-let entries_of_a_point = "a point holds exactly T.machine, inputs.ref.json, compile.report.json, and (unless the compile was refused) one stage folder T.<ext> and vm.json"
+let entries_of_a_point = "a point holds exactly T.machine, inputs.ref.json, compile.report.json, and (unless the compile was refused) vm.json and at most one stage folder T.<ext>"
 
 (* One point with one thing changed: the defects the check must find, all of them and in order. *)
 let case ?recorded label form change want =
@@ -455,9 +455,16 @@ let level_tests () =
   case "a listing without a verdict" Sensitivity
     (fun w -> remove w.verdict)
     (fun _ -> [ "entries ['T.machine', 'T.sysprog', 'compile.report.json', 'inputs.ref.json']; " ^ entries_of_a_point ]);
-  case "a verdict without a listing" Sensitivity
-    (fun w -> remove w.stage)
-    (fun _ -> [ "entries ['T.machine', 'compile.report.json', 'inputs.ref.json', 'vm.json']; " ^ entries_of_a_point ]);
+  case "a compact point (a verdict without its listing)" Sensitivity (fun w -> remove w.stage) none;
+  case "a compact point whose report names another listing" Sensitivity
+    (fun w -> remove w.stage; edit_json w.report (set "listing_md5" (Str (P.md5 "another"))))
+    (fun w -> [ Printf.sprintf "vm.json: provenance.listing_md5 is %s; computed from the folder: %s" (text_of (inside "provenance" (fields w.verdict)) "listing_md5") (P.md5 "another") ]);
+  case "a compact point without the listing's md5" Sensitivity
+    (fun w -> remove w.stage; edit_json w.report (drop "listing_md5"))
+    (fun _ -> [ "compile.report.json: a point without its listing needs the listing's \"listing_md5\"" ]);
+  case "a compact point whose report is a refusal" Sensitivity
+    (fun w -> remove w.stage; edit_json w.report (set "status" (Str "REFUSED")))
+    (fun _ -> [ "compile.report.json: status REFUSED beside a verdict" ]);
   case "two stage folders" Sensitivity
     (fun w -> copy w.stage (w.folder // "T.qec"))
     (fun _ -> [ "entries ['T.machine', 'T.qec', 'T.sysprog', 'compile.report.json', 'inputs.ref.json', 'vm.json']; " ^ entries_of_a_point ]);

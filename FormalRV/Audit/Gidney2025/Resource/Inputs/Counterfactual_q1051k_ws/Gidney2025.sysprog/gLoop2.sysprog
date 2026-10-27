@@ -1,4 +1,0 @@
-gadget gLoop2[data: 504158, ancilla: rv_anc + 695845722, c: rv_ic + rv_qrec + 8355580, syndrome: rv_is + rv_qsyn + 1461470400](modulus, qecParam7, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 550*((tablemax(rvPow2, tablemax(rvCatLayers, 33) - 1 + 1) - 1)*tablemax(rvCatLayers, 33)) + 82500*tablemax(rvCatLayers, 33) + 1013388838 ns:
-  for 0 <= qecSpecial71 < 11 every 50*((tablemax(rvPow2, tablemax(rvCatLayers, 33) - 1 + 1) - 1)*tablemax(rvCatLayers, 33)) + 7500*tablemax(rvCatLayers, 33) + 92126258 ns:
-    @0 ns  call gLoop2Step(31 - qecSpecial71, modulus, qecParam7 + qecSpecial71*(62 - qecSpecial71), 0, 95631228*qecSpecial71, 2017*qecSpecial71, 95456400*qecSpecial71 + rv_qsyn, 208000*qecSpecial71 + rv_qrec, 63258702*qecSpecial71 + rv_anc, 10311600*qecSpecial71 + rv_is, 519530*qecSpecial71 + rv_ic)
-

@@ -1,3 +1,0 @@
-spec geSubRunway:
-  resource { qubits: 2489875 total, runtime: 384592150 ns, service_window: 0 .. 384549670 ns, gates: 482048 total, factories: 4 total, decoders: 1016 total, classical_data_bandwidth: 1871472 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 1137412 qubits/us }
-

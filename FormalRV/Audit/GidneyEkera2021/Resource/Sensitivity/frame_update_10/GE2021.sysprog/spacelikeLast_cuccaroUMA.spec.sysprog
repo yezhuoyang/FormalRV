@@ -1,3 +1,0 @@
-spec spacelikeLast_cuccaroUMA:
-  resource { qubits: 53 total, runtime: 130 ns, service_window: 0 .. 130 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 200 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
-

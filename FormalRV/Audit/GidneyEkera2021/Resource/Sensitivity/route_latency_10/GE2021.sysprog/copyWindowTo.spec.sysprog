@@ -1,3 +1,0 @@
-spec copyWindowTo:
-  resource { qubits: 22405 total, runtime: 154890 ns, service_window: 0 .. 154890 ns, gates: 10565 total, factories: 0 total, decoders: 45 total, classical_data_bandwidth: 76565 bits/us, qubit_routing_bandwidth: 728500 qubits/us, ancilla_bandwidth: 44780 qubits/us }
-
