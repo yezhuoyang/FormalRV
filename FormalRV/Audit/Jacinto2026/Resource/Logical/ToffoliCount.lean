@@ -254,7 +254,7 @@ theorem gidneyForwardProp_placed (f : Nat) (env lenv : VarEnv) (a b mE : GExpr) 
     show f + 7 = (f + 6) + 1 from rfl, FormalRV.QParam.elab_forRange]
   show (unrollAsc _ (mE.eval env aenv)).costN? 0 lenv aenv = _
   rw [hmE]
-  refine Eq.trans (FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest lenv aenv 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ j) ?_
   · rw [show f + 6 = (f + 5) + 1 from rfl, FormalRV.QParam.elab_ite,
       if_neg (show ¬ (GPred.nonzero (.var "i")).eval (("i", (GExpr.lit 0).eval env aenv + 0) :: env) aenv

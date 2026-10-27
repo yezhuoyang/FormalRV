@@ -81,38 +81,11 @@ open FormalRV.QParamSpec.Programs (measAdder)
 
 /-! ## §R1. THE FOUR REUSABLE COST RULES
 
-Three of them are IMPORTED, not re-derived (`Grover.cost_seq`, `Grover.cost_unrollAsc_const`,
-`Grover.cost_add_eq`, `FormalRV.Examples.DJ.Spec.foldl_const_cliff`).  Only the head/rest loop rule is new: `measAdder`'s
-forward propagation is the one loop in the exercise suite whose FIRST cell differs from the rest
+All four are imported, not re-derived: `cost_seq`, `cost_unrollAsc_const`, `cost_add_eq` and
+`cost_unrollAsc_head_rest` from the cost algebra (`QParamSpec/Basis/CostAlgebra.lean`), and
+`FormalRV.Examples.DJ.Spec.foldl_const_cliff`.  The head/rest loop rule is the one `measAdder` needs:
+its forward propagation is the loop in the exercise suite whose FIRST cell differs from the rest
 (`gidneyFirst` at `i = 0`, `gidneyInterior` after), so `cost_unrollAsc_const` cannot see it. -/
-
-/-- **THE COST OF AN UNROLLED LOOP WHOSE FIRST CELL DIFFERS FROM THE REST.**  `elabAt` produces
-    `unrollAsc`, whose cell `0` is the innermost, so the head is the `i = 0` cell.  ∀ trip count. -/
-theorem cost_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) (nc : Nat) (c0 c : Cost)
-    {g : Nat → Circ}
-    (h0 : (g 0).costN? nc env aenv = some c0)
-    (hs : ∀ k, (g (k+1)).costN? nc env aenv = some c) :
-    ∀ m, (FormalRV.QParam.unrollAsc g (m+1)).costN? nc env aenv
-      = some { t := c0.t + m * c.t, toff := c0.toff + m * c.toff, cliff := c0.cliff + m * c.cliff,
-               rot := c0.rot + m * c.rot, meas := c0.meas + m * c.meas } :=
-  fun m => (FormalRV.QParamSpec.BasisCostAlgebra.costLedger nc env aenv).unrollAsc_head_rest c0 (fun _ => c)
-    (fun m => { t := c0.t + m * c.t, toff := c0.toff + m * c.toff,
-                cliff := c0.cliff + m * c.cliff, rot := c0.rot + m * c.rot,
-                meas := c0.meas + m * c.meas })
-    (by
-      show ({ t := c0.t + 0 * c.t, toff := c0.toff + 0 * c.toff, cliff := c0.cliff + 0 * c.cliff,
-              rot := c0.rot + 0 * c.rot, meas := c0.meas + 0 * c.meas } : Cost) = c0
-      cases c0; simp)
-    (fun m => by
-      show ({ t := c0.t + (m+1) * c.t, toff := c0.toff + (m+1) * c.toff,
-              cliff := c0.cliff + (m+1) * c.cliff, rot := c0.rot + (m+1) * c.rot,
-              meas := c0.meas + (m+1) * c.meas } : Cost)
-        = { t := c0.t + m * c.t, toff := c0.toff + m * c.toff, cliff := c0.cliff + m * c.cliff,
-            rot := c0.rot + m * c.rot, meas := c0.meas + m * c.meas } + c
-      cases c0; cases c
-      simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Nat.succ_mul]
-      omega)
-    m h0 (fun k _ => hs k)
 
 /-- A compile-time branch whose predicate is TRUE costs its `then` arm. -/
 private theorem cost_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
@@ -608,7 +581,6 @@ theorem hR_discharged :
 /-- TYPE-LEVEL PIN: this is EXACTLY `measAdderSpec`'s `hRsame` hypothesis. -/
 theorem hRsame_discharged : measAdder_R_same_object := measAdder_R_same_object_holds
 
-#print axioms cost_unrollAsc_head_rest
 #print axioms measAdderProg_elab_cost
 #print axioms measAdder_elab_costN
 #print axioms measAdder_costSym_eq
@@ -618,7 +590,7 @@ theorem hRsame_discharged : measAdder_R_same_object := measAdder_R_same_object_h
 #print axioms hR_discharged
 #print axioms hRsame_discharged
 
-#verify_clean FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest
+#verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gidneyFirst_elab_cost
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gidneyInterior_elab_cost
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gidneyLast_elab_cost

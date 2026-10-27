@@ -79,7 +79,7 @@
   leaves.  Plus §6's two priced-but-refuted aggregate rows.
 
   NO NEW LOOP INDUCTION.  Every loop goes through `Grover.cost_unrollAsc_const` or
-  `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest` — both instances of `Core.Ledger.unrollAsc` /
+  `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest` — both instances of `Core.Ledger.unrollAsc` /
   `unrollAsc_head_rest`, the ONE rail — and every `⨾` through `Grover.cost_seq`.  There is no
   `induction` and no `Nat.rec` anywhere in this file.
 
@@ -103,9 +103,8 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.Examples.MeasAdder.Resource
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceMeasParam
@@ -251,7 +250,7 @@ theorem gfp_resource_is_the_parse :
 theorem gfp_resource_is_not_empty : gfpR.resource ≠ [] := by
   rw [gfp_resource_is_the_parse]; simp
 
-/-- THE PRICED PARSE.  `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest` at §2's two cells — itself an
+/-- THE PRICED PARSE.  `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest` at §2's two cells — itself an
     instance of `Core.Ledger.unrollAsc_head_rest`, so this is the ONE traversal. -/
 theorem gfp_cost (M : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mmG [] 16 env
@@ -260,7 +259,7 @@ theorem gfp_cost (M : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] 14 (("i", 0+k) :: env) gfpCell)
           (M+1)).costN? 0 env [] = _
-  rw [FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest env [] 0
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest env [] 0
         { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 }
         { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 }
         (g := fun k => FormalRV.QParam.elabAt mmG [] 14 (("i", 0+k) :: env) gfpCell)
@@ -840,7 +839,7 @@ theorem gfp_cost19 (M : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] 17 (("i", 0+k) :: env) gfpCell)
           (M+1)).costN? 0 env [] = _
-  rw [FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest env [] 0
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest env [] 0
         { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 }
         { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 }
         (g := fun k => FormalRV.QParam.elabAt mmG [] 17 (("i", 0+k) :: env) gfpCell)

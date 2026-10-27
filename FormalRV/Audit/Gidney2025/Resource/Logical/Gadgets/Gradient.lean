@@ -753,7 +753,7 @@ theorem gidney_release_cells_differ :
 
 `gidneyForwardProp` is the one loop in the chain whose FIRST cell differs from the rest
 (`gidneyFirst` at `i = 0`, `gidneyInterior` after), which is what
-`FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest` exists for — imported, not re-derived.
+`FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest` exists for — imported, not re-derived.
 
 **THE GUARD `max(0, n−2)` IS THE IDENTITY ON `n−2` AND THE PROOF SAYS SO.**  It parses to
 `GExpr.ifLt 0 (n−2) (n−2) 0`, so its value is `if 0 < n−2 then n−2 else 0` — and on the `else`
@@ -817,7 +817,7 @@ theorem gidneyForwardProp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
           (Circ.call "gidneyFirst" [] MapExpr.idM)))
       (mE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [hmE, Nat.sub_zero]
-  refine Eq.trans (FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest lenv aenv 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ j) ?_
   · exact FormalRV.QParamSpec.Core.Ledger.elab_ite_neg
       (Q := fun c => Circ.costN? 0 lenv aenv c

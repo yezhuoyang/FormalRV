@@ -14,8 +14,8 @@
     algebra;
   * COST IS INVARIANT UNDER `Circ.reverse` on the fragment an uncompute lives in (`cRev`,
     `cost_reverse`, `cRevLedger`, `cRev_unrollAsc`);
-  * the loop folds: `cost_seq`, `costLedger`, `cost_unrollAsc_sum` / `_const`, `cost_downFrom_sum`,
-    `cost_unrollDown_sum`;
+  * the loop folds: `cost_seq`, `costLedger`, `cost_unrollAsc_sum` / `_const` / `_head_rest`,
+    `cost_downFrom_sum`, `cost_unrollDown_sum`;
   * the bitmask cell `popcN` with `popcN_succ` and `sum_bitmask` — `popcN` IS DEFINED HERE, with
     `popcN_eq_list_sum`;
   * the `call -> forRange -> leaf` descent, once: `cost_call_forRange_sum` / `_const`.
@@ -106,7 +106,7 @@ theorem cost_seq {a b : Circ} {n : Nat} {env : VarEnv} {aenv : ArrEnv} {x y : Co
 
 /-- **THE RESOURCE COLUMN IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`).
     Carrier `Cost`, unit `{}` (`cost_zero_add`), compose `+` (`cost_seq`).  The `unrollAsc` rules
-    below — and `MeasAdderResource`'s head/rest variant — are that generic walk, not a second
+    below — the head/rest variant included — are that generic walk, not a second
     induction: the SAME theorem that carries `KZ`'s projector fact and `StL`'s state map. -/
 def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Core.Ledger Cost where
   P := fun c x => c.costN? n env aenv = some x
@@ -178,6 +178,34 @@ theorem cost_unrollAsc_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost)
   intro m
   rw [cost_unrollAsc_sum env aenv n (fun _ => c) hg m]
   simp [Finset.sum_const, Finset.card_range, smul_eq_mul]
+
+/-- **THE COST OF AN UNROLLED LOOP WHOSE FIRST CELL DIFFERS FROM THE REST.**  `elabAt` produces
+    `unrollAsc`, whose cell `0` is the innermost, so the head is the `i = 0` cell.  ∀ trip count. -/
+theorem cost_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) (nc : Nat) (c0 c : Cost)
+    {g : Nat → Circ}
+    (h0 : (g 0).costN? nc env aenv = some c0)
+    (hs : ∀ k, (g (k+1)).costN? nc env aenv = some c) :
+    ∀ m, (FormalRV.QParam.unrollAsc g (m+1)).costN? nc env aenv
+      = some { t := c0.t + m * c.t, toff := c0.toff + m * c.toff, cliff := c0.cliff + m * c.cliff,
+               rot := c0.rot + m * c.rot, meas := c0.meas + m * c.meas } :=
+  fun m => (costLedger nc env aenv).unrollAsc_head_rest c0 (fun _ => c)
+    (fun m => { t := c0.t + m * c.t, toff := c0.toff + m * c.toff,
+                cliff := c0.cliff + m * c.cliff, rot := c0.rot + m * c.rot,
+                meas := c0.meas + m * c.meas })
+    (by
+      show ({ t := c0.t + 0 * c.t, toff := c0.toff + 0 * c.toff, cliff := c0.cliff + 0 * c.cliff,
+              rot := c0.rot + 0 * c.rot, meas := c0.meas + 0 * c.meas } : Cost) = c0
+      cases c0; simp)
+    (fun m => by
+      show ({ t := c0.t + (m+1) * c.t, toff := c0.toff + (m+1) * c.toff,
+              cliff := c0.cliff + (m+1) * c.cliff, rot := c0.rot + (m+1) * c.rot,
+              meas := c0.meas + (m+1) * c.meas } : Cost)
+        = { t := c0.t + m * c.t, toff := c0.toff + m * c.toff, cliff := c0.cliff + m * c.cliff,
+            rot := c0.rot + m * c.rot, meas := c0.meas + m * c.meas } + c
+      cases c0; cases c
+      simp [cost_add_eq, Nat.succ_mul]
+      omega)
+    m h0 (fun k _ => hs k)
 
 /-! #### §13.2a′ THE **DESCENDING** LOOP, AND WHY IT NEEDED ITS OWN WALK
 
