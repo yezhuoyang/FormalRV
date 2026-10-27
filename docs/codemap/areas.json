@@ -317,7 +317,7 @@
   },
   {
     "name": "QParamSpec program front end (.prog parser and loaders)",
-    "paths": "FormalRV/QParamSpec/{Parser,FromProg,Programs,ProgramsQ,Oracles,GadgetLibrary,Show,ParserCheck,ParserRecordReadCheck,PathResolveCheck}.lean, FormalRV/QParamSpec/Core/{SourceLoad,ProgramSource,ProgramStr,SpecAst,Normalise,WireCensus,Disjoint,Ledger,DeclaredLayout,PlacementLimit}.lean",
+    "paths": "FormalRV/QParamSpec/{FromProg,GadgetLibrary,Oracles,Parser,ParserCheck,ParserRecordReadCheck,PathResolveCheck,Programs,ProgramsQ,Show}.lean, FormalRV/QParamSpec/Core/{Ledger,Normalise,PlacementLimit,ProgramSource,ProgramStr,SourceLoad,SpecAst}.lean",
     "status": "core",
     "purpose": ".prog text -> Circ (Parser.lean, namespace Exercise.Parser), the `prog_def`/`spec_def` commands (FromProg.lean), stage-folder readers (Core/ProgramSource.lean `readText`, Core/ProgramStr.lean `program_str`), the old GExpr-based spec AST SProp (Core/SpecAst.lean). Reader changes go here; all program text must be read through ProgramSource.",
     "add_here": "",
@@ -327,7 +327,7 @@
   },
   {
     "name": "QParamSpec spec language (grammar layers 1-5 and meaning)",
-    "paths": "FormalRV/QParamSpec/QParam{Expr,Ast,Parser,FromProg,Meaning,Eval,Binding,Bridge,Compose,CtxCongr,Layering}.lean, FormalRV/QParamSpec/{Norm,Placement,LoweringDomain,OutcomesBornBound,ProgramSatisfiesItsSpec,IndexedBandChecks}.lean",
+    "paths": "FormalRV/QParamSpec/{IndexedBandChecks,LoweringDomain,Norm,OutcomesBornBound,Placement,ProgramSatisfiesItsSpec}.lean, FormalRV/QParamSpec/QParam/{QParamAst,QParamBinding,QParamBridge,QParamCompose,QParamCtxCongr,QParamEval,QParamExpr,QParamFromProg,QParamLayering,QParamMeaning,QParamParser}.lean",
     "status": "core",
     "purpose": "SExpr/SProp' numeric tower and logic (QParamExpr), Band/Writer/Ket assertions (QParamAst), spec parser (QParamParser), `qparmspec_def` (QParamFromProg), state meaning on the canonical rail (QParamMeaning), composition judgment (QParamCompose). This is the intended replacement for Parser.lean's spec half and Core/SpecAst.lean. Grammar reference: FormalRV/QParamSpec/QParam/GRAMMAR.md.",
     "add_here": "",
@@ -337,7 +337,7 @@
   },
   {
     "name": "QParamSpec congruence, cost and triple rules",
-    "paths": "FormalRV/QParamSpec/{DefEnvCongr,DefEnvHoldsCongr,GenvCongr,RenameCongr,BlockFieldCongr,CostEnvCongr,CostCallLoop,CostSelfRec,ExprLemmas,GateLocality,CallFrameTwoWindow,SpecTriple*}.lean, FormalRV/QParamSpec/Hoare.lean",
+    "paths": "FormalRV/QParamSpec/Triple/SpecTriple*.lean, FormalRV/QParamSpec/{CallFrameTwoWindow,ExprLemmas,GateLocality,GenvCongr,Hoare}.lean, FormalRV/QParamSpec/Congr/{BlockFieldCongr,DefEnvCongr,DefEnvHoldsCongr,RenameCongr}.lean, FormalRV/QParamSpec/Cost/{CostCallLoop,CostEnvCongr,CostSelfRec}.lean",
     "status": "core",
     "purpose": "Environment/define/rename congruences, cost transport lemmas, specTriple sequencing/loop/call-frame/measurement-frame rules, and the Triple judgment (Hoare.lean). New generic proof rules about parsed specs go here.",
     "add_here": "",
@@ -367,7 +367,7 @@
   },
   {
     "name": "Descent, older Circ -> rotation -> PPM descent",
-    "paths": "FormalRV/Descent/{AngleDepth,ApproxError,DictionaryLeg,RealDictionary,ExactQFTInPPM,LadderProd,LowerRotN,LowerFlatNDenote,RotN,MeasureStage,PPMCompile,Parametric,ParametricDenote,PPMLoopCallRules,Prims,SuccessBound,EmitterGadgetSoundness,CoherentPPM}.lean",
+    "paths": "FormalRV/Descent/{AngleDepth,ApproxError,CoherentPPM,DictionaryLeg,EmitterGadgetSoundness,ExactQFTInPPM,LadderProd,LowerRotN,PPMCompile,Parametric,ParametricDenote,Prims,RealDictionary,RotN}.lean",
     "status": "active",
     "purpose": "August-era lowering of Circ to depth-parametric rotations (RotN) and PPM programs, with exact-QFT and approximate-QFT error results. CoherentPPM.lean (namespace FormalRV.QParamPPM, 18 importers) is the live bridge to the .qppm layer. Five files are terminal theorems imported only by FormalRV.lean. Design notes in Descent/*.md are partly stale.",
     "add_here": "",
@@ -377,7 +377,7 @@
   },
   {
     "name": "Descent, Circ-to-Circ source passes",
-    "paths": "FormalRV/Descent/{CallInv,CtrlElim,CtrlGadget,PushEmbed}.lean",
+    "paths": "FormalRV/Descent/{CallInv,CtrlElim,CtrlGadget}.lean",
     "status": "core",
     "purpose": "Verified source-level passes mirroring the OCaml compiler: call inversion, control elimination, control gadgets, embed pushing. compiler/lib/prog_to_qppm/ctrl_elim.ml references Descent/CtrlGadget.lean. New Circ -> Circ passes go beside these.",
     "add_here": "",
@@ -407,7 +407,7 @@
   },
   {
     "name": "PPM (Pauli-product-measurement foundations)",
-    "paths": "FormalRV/PPM/{Syntax,Semantics,Rules,Magic,Compiler,Proofs}/**",
+    "paths": "FormalRV/PPM/Syntax/**, FormalRV/PPM/Semantics/**, FormalRV/PPM/Rules/**, FormalRV/PPM/Magic/**, FormalRV/PPM/Compiler/**, FormalRV/PPM/Proofs/**",
     "status": "core",
     "purpose": "Pauli algebra and strings (Syntax/Core.lean, namespace FormalRV.BQCode), sparse PPM programs (Syntax/Program.lean, namespace FormalRV.PPM.Prog), stabilizer/operational/denotational semantics, Clifford conjugation and magic-state rules, Gidney AND. Mostly August; the .qppm language itself lives in FormalRV/QParamPPM. READMEs are stale.",
     "add_here": "",
@@ -487,7 +487,7 @@
   },
   {
     "name": "Docs inside source folders",
-    "paths": "FormalRV/QParamSpec/QParam/*, FormalRV/QParam/*.md, FormalRV/QParam/SEMANTICS_ALLOWLIST.txt, FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt, FormalRV/Descent/*.md, FormalRV/*/README.md, FormalRV/System/VM_AUDIT.md",
+    "paths": "FormalRV/QParamSpec/QParam/*, FormalRV/QParam/*.md, FormalRV/Descent/*.md, FormalRV/*/README.md, FormalRV/QParam/SEMANTICS_ALLOWLIST.txt, FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt",
     "status": "unknown",
     "purpose": "Grammar (GRAMMAR.md, current, 2026-10-02), norms, gap ledgers and port plans. ARITH_PORT_LEDGER.tsv is generated by scripts/generators/build_arith_ledger.py and read by scripts/checks/check_arith_prog_pairing.py; The two SEMANTICS_ALLOWLIST.txt files (QParam for Circ, QParamPPM for QParamPPMAST) are read by scripts/checks/check_semantics_rails.py and CI. The rest are largely historical.",
     "add_here": "",
@@ -557,7 +557,7 @@
   },
   {
     "name": "Arithmetic .prog stage folders",
-    "paths": "FormalRV/Arithmetic/*/NAME.prog/",
+    "paths": "FormalRV/Arithmetic/*/NAME.prog",
     "status": "generated",
     "purpose": "Generated or authored program stage folders for the arithmetic port. ControlledModAdd, MeasuredSqrtUnlookup, ModAddReg, ObliviousRunwayAdder, Phaseup and PowerProductLookup contain only stages and a README. Read them only through the shared readers; do not restructure.",
     "add_here": "",
@@ -607,7 +607,7 @@
   },
   {
     "name": "ProgramAdapters/Semantics (Circ denotational rails)",
-    "paths": "FormalRV/Shor/ProgramAdapters/Semantics/{Core,BaseCom,Gate,Measured,Pair}/**",
+    "paths": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/**, FormalRV/Shor/ProgramAdapters/Semantics/Gate/**, FormalRV/Shor/ProgramAdapters/Semantics/Measured/**, FormalRV/Shor/ProgramAdapters/Semantics/Pair/**",
     "status": "core",
     "purpose": "General semantics of QParam Circ: BaseCom lowering bridge, feed-forward, the measured fragment's density channel (CircMzFragment, 2,542 lines), Born rail, pair rail, two-rail bridge, substitution and grounding. Used by Audit, QParamSpec, QParamSpecPPM and Examples. New Circ-semantics lemmas go here.",
     "add_here": "",
@@ -617,7 +617,7 @@
   },
   {
     "name": "ProgramAdapters top level (vanilla adapter, signed rail, BaseCom CPTP)",
-    "paths": "FormalRV/Shor/ProgramAdapters/*.lean , FormalRV/Shor/ProgramAdapters/Workspace/**",
+    "paths": "FormalRV/Shor/ProgramAdapters/*.lean",
     "status": "active",
     "purpose": "Vanilla-program adapters (Equiv, SpecTransplant, Denote, DenoteU, VanillaRelaxed), BaseCom CPTP and fold rules, and the signed-basis-action rail (Signed*). scripts/checks/check_layering.py R10 tiers this tree. BaseComAtoms (2026-10-20): atoms/c_eval_atoms/c_eval_eq_of_atoms, two commands with the same atoms have the same channel.",
     "add_here": "",
@@ -627,7 +627,7 @@
   },
   {
     "name": "ProgramAdapters paper lanes (GE2021, Gidney2025)",
-    "paths": "FormalRV/Shor/ProgramAdapters/{GE2021,Gidney2025}/**",
+    "paths": "FormalRV/Shor/ProgramAdapters/GE2021/**",
     "status": "legacy",
     "purpose": "Older paper-specific semantics over GidneyPrograms: GE2021 coset bodies, phase layers, QROM and unlookup release channels; two Gidney2025 Hoare/density modules. Only Unlookup/{PosDistinct, FoldAlgebra, MeasuredRelease} and QROM/LeafBridge have external consumers (Audit 9, QParamSpec 1, Examples 1).",
     "add_here": "",
@@ -957,7 +957,7 @@
   },
   {
     "name": "Textbook program stages and resource study",
-    "paths": "FormalRV/Audit/Textbook/{Textbook.prog,Textbook.qppm,Textbook.qec}/, FormalRV/Audit/Textbook/Resource/{Inputs,Reports,Runtime,Sensitivity}/**",
+    "paths": "FormalRV/Audit/Textbook/Resource/Inputs/**, FormalRV/Audit/Textbook/Resource/Reports/**, FormalRV/Audit/Textbook/Resource/Runtime/**, FormalRV/Audit/Textbook/Resource/Sensitivity/**, FormalRV/Audit/Textbook/{Textbook.prog,Textbook.qec,Textbook.qppm}",
     "status": "active",
     "purpose": "Textbook Shor on the Gidney-Ekera 2021 architecture, as a resource study beside the paper audits (owner's brief of 2026-10-12). Textbook.prog is authored: the distance-27 surface code and a `use` of FormalRV/Examples/Shor/Shor.prog, compiled by its path (`progc FormalRV/Audit/Textbook/Textbook.prog`). Textbook.qppm (the Shor.qppm the proofs bind, apart from the header's code and witness lines) and Textbook.qec (twelve of the thirteen prepare_qec options of GE2021's stage: no pipeline-carry, which cannot overlap a chain whose every Toffoli hangs on one control wire) are OCaml-generated stage folders. Resource/Inputs holds the execution point (RSA-2048) and the machine with one tile per extra logical qubit; the title machine is GE2021's file, not copied. Resource/Runtime (2026-10-23): the hierarchical runtime rows of the textbook program on GE2021's services (Lean: services_are_ge2021): prog 183.13 d (x882 GE2021's), PPM 7,397.56 d (seven-T Toffoli bodies), QEC 3,138.66 d (walk shared-calls), System 3,900.79 d (x274), pinned in HierarchicalRuntime.lean with the ratios to GE2021; the success hierarchy (--expected-attempts, Shot_count textbook, Seven_t): 740 runs without logical errors, 10^2665 at the System deadline at d = 27. The planning lines (decompose, split, the !ctl! timed macros) are in Resource/Runtime/README.md. Textbook.qppm regenerated 2026-10-23 with its faults, success and shots lines (bodies unchanged).",
     "add_here": "A machine point goes in Resource/Sensitivity/<point> (the tool point_folder, ftq_vm/ocaml/points); the comparison with GE2021, the three schedule-free limits and the gap list are in Resource/README.md, the guide in README.md. Reports/CoDesign_2026_10_16 (README.md there): the first timed listings and VM verdicts, textbook Shor against GE2021 with the 25 options of GE2021's paper point on Inputs/register_tiles.machine at compiler 5d5a84ae, both RESOURCE_VALIDATED (3,900.9 d against 14.23 d, 274x); the listings are not stored (the compile needs the shared machine to itself, 66 min and 11.6 GB).",
@@ -977,7 +977,7 @@
   },
   {
     "name": "Audit/Resource (shared inputs and reports)",
-    "paths": "FormalRV/Audit/Resource/{PaperInputs,Reports}/**",
+    "paths": "FormalRV/Audit/Resource/PaperInputs/**",
     "status": "active",
     "purpose": "No Lean. PaperInputs/components/{CainXu2026Codes 29 MB, CainXu2026Surface7, GE2021Surface27, Gidney2025Surface25, Gidney2025Surface25Fast} and PaperInputs/GE2021 (program.qec etc.): 102 .qec, 77 .sysprog, 14 .machine, 10 .sysspec, 39 MB. Read by the nine modules that remain under scripts/vm_audits, scripts/check_paper_generation.py, ftq_vm/paper_inputs.py + ftq_vm tests, the cases of ftq_vm/ocaml/test/cases (paper_surface_components, cainxu_code_blocks, resource_paper_scale), Gidney2025 Surface25 Lean modules and Examples/ScalableResourceBounds/SharedSource.lean. Reports: 11 json + 6 md (LAYOUT_MIGRATION.json, REMOVED_ARTIFACTS.json, GENERATION_STATUS*.json, *_CONTINUATION.json).",
     "add_here": "",
@@ -1027,7 +1027,7 @@
   },
   {
     "name": "docs/ (the home for lasting documentation)",
-    "paths": "docs/{design,reference,maintenance,history/refactoring,diagrams,figures,tikz}",
+    "paths": "docs/{design,diagrams,figures,maintenance,reference,tikz}, docs/history/refactoring",
     "status": "core",
     "purpose": "Already holds the nine documents that were deleted from the root (ARCHITECTURE, API_INDEX, GLOSSARY, TECHNICAL_DEBT, REFACTOR_PLAN_*, QEC_SURFACE_DESIGN, SYSTEM_LAYER_DESIGN, SYSTEM_MODEL_ASSUMPTIONS). Target for notes/, writeup/, latexNotes/, report/, output/ and the LP_QLDPC study. A code map / knowledge base index belongs under docs/reference.",
     "add_here": "",
@@ -1037,7 +1037,7 @@
   },
   {
     "name": "Library/ (vendored paper sources)",
-    "paths": "Library/<arxiv-id>/",
+    "paths": "Library/<arxiv-id>",
     "status": "active",
     "purpose": "21 arXiv e-prints with sources and author software (129 MB, 686 files, gitignored, untracked). Live dependency: scripts/vm_audits/audit_cainxu_code_blocks.py, scripts/vm_audits/audit_resource_paper_scale.py, scripts/vm_audits/paper_factory_reference.py, scripts/surveys/ledger_run_arbiters.py, and line citations in MachineSpectable.md. Keep at root, keep ignored. A test that reads it calls scripts/vm_audits/library_sources.require_library first: absent files skip the test with the paths in the reason; FORMALRV_REQUIRE_LIBRARY=1 makes absence a failure.",
     "add_here": "",
@@ -1187,7 +1187,7 @@
   },
   {
     "name": "Private dune build directories",
-    "paths": "compiler/_build, compiler/_build_*",
+    "paths": "compiler/_build_*, compiler/_build",
     "status": "generated",
     "purpose": "20 directories, 17.0 GB, 28,694 files. _build 2.06 GB (default), _build_sysp 2.0 GB, _build_parity 1.8 GB, _build_unify 1.7 GB, _build_three_paper_preflight 1.6 GB, _build_colored_check 1.6 GB, _build_three_paper_pipeline 1.6 GB, _build_resource_continuation 1.5 GB, _build_guard_schedule 0.63 GB, _build_system_contracts 0.55 GB, _build_resource_review 0.42 GB, _build_call_scope 0.38 GB, _build_causal_schedule 0.27 GB, _build_resource_audit_fast 0.23 GB, _build_transfer_continuation 0.17 GB, _build_m5_return 0.14 GB, _build_transfer_retained 0.12 GB, _build_g25 0.10 GB, _build_a4 0.09 GB, _build_streaming_continuation 0.09 GB.",
     "add_here": "",
@@ -1207,7 +1207,7 @@
   },
   {
     "name": "Root-level docs and strays",
-    "paths": "compiler/{README.md,FORMALIZATION_REFACTOR.md,RECURSION_CORRECTNESS_TARGET.md,RESOURCE_PROTOCOL_AUDIT.md,ma_tmp.qec,ma_tmp.sysprog,ocamlenv.sh,dune-project}",
+    "paths": "compiler/{FORMALIZATION_REFACTOR.md,README.md,RECURSION_CORRECTNESS_TARGET.md,RESOURCE_PROTOCOL_AUDIT.md,dune-project,ma_tmp.qec,ma_tmp.sysprog}",
     "status": "legacy",
     "purpose": "README is a 397-line append-only log mixing current usage with September history; three design/audit notes dated 09-17 referenced only from two FormalRV/Compile/COMPLETION_HISTORY files; ma_tmp.* are ignored probe outputs.",
     "add_here": "",
@@ -1256,7 +1256,7 @@
   },
   {
     "name": "ftq_vm unit tests (untracked, flat)",
-    "paths": "ftq_vm/test_*.py, ftq_vm/fixtures/legacy_surface_round.sysprog (read by test_historical_ssa.py)",
+    "paths": "ftq_vm/test_*.py",
     "status": "active",
     "purpose": "171 unittest files (15,234 lines), one per FormalRV/Examples/<Topic>; 108 read Examples artifacts through scripts.program_sources, about 20 call compiler executables. CI runs them: ftq_vm_ci.yml, `pytest ftq_vm`.",
     "add_here": "",
@@ -1286,7 +1286,7 @@
   },
   {
     "name": "scripts/vm_audits: what remains of the Python VM audits of compiled examples",
-    "paths": "scripts/vm_audits/**, scripts/census_staged_vs_r2.py, scripts/sweep_staged_witness.py",
+    "paths": "scripts/vm_audits/**",
     "status": "active",
     "purpose": "Nine modules of 36: 27 wrappers that hashed example artifacts and ran the ftq_vm text VM on them were deleted on 2026-10-11 with the JSON records they wrote (the listings are cases of ftq_vm/ocaml/test/cases). The nine stay because something that stays imports them: audit_cainxu_code_blocks (scripts/generators/gen_lp24_orbit_basis.py, ftq_vm/test_paper_code_constructions.py), audit_resource_paper_scale (three checks under FormalRV/Audit/GidneyEkera2021/Resource/Tools, ftq_vm/paper_inputs.py, ftq_vm/test_resource_paper_scale.py), audit_paper_architectures and paper_factory_reference (ftq_vm/paper_inputs.py, ftq_vm/test_paper_architecture_inputs.py), audit_system_paper_inputs (audit_paper_architectures, audit_paper_local_frames), audit_current_paper_extraction and audit_paper_local_frames (ftq_vm/test_current_paper_extraction.py), audit_encoder_maintenance (five ftq_vm tests), library_sources (three ftq_vm tests). They go when those importers are ported or retired.",
     "add_here": "",
@@ -1296,7 +1296,7 @@
   },
   {
     "name": "Lean runners and checkers (current)",
-    "paths": "scripts/lean_checks/**, scripts/emitters/{EmitQppmExamples,EmitPhysExtraction,EmitShorProgram,EmitSurgeryStim,export_frame_traversal,print_qec_program}.lean, scripts/surveys/Survey*.lean",
+    "paths": "scripts/lean_checks/**, scripts/emitters/{EmitQppmExamples,export_frame_traversal,print_qec_program}.lean",
     "status": "active",
     "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean is in CI. EmitQppmExamples.lean is the Lean emitter that compiler/lib/prog_to_qppm/progc.ml, ppmc.ml and prog.ml say they reproduce exactly.",
     "add_here": "",
@@ -1306,7 +1306,7 @@
   },
   {
     "name": "Lean one-off probes and diagnostics",
-    "paths": "scripts/probes/**, scripts/Refute*.lean, scripts/_*.lean, scripts/VerifyPlanNames.lean",
+    "paths": "scripts/Refute*.lean, scripts/_*.lean, scripts/VerifyPlanNames.lean",
     "status": "scratch",
     "purpose": "About 100 single-question diagnostics from Aug-Sept audit sessions (64 Probe files alone, 6,396 lines). Not built by lake; cited only in comments or history docs.",
     "add_here": "",
@@ -1316,7 +1316,7 @@
   },
   {
     "name": "Generators",
-    "paths": "scripts/generators/gen_lp24_orbit_basis.py, scripts/generators/lp24_orbit_zseeds.json, scripts/generators/gen_clifford_t_words.py, scripts/cliffordt/**, scripts/generators/gen_rsa2048_witness.py, scripts/generators/ge2021_tables.py, scripts/generators/ge2021_synthesis.py, scripts/generators/build_arith_ledger.py, scripts/generators/gen_docs.py, scripts/generators/extract_corpus_exprs.py, scripts/noise/**",
+    "paths": "scripts/cliffordt/**, scripts/noise/**, scripts/generators/{gen_clifford_t_words.py,gen_docs.py,gen_lp24_orbit_basis.py,gen_rsa2048_witness.py,lp24_orbit_zseeds.json}",
     "status": "active",
     "purpose": "Producers of checked-in files: compiler/lib/qppm_to_qec/clifford_t_words.ml, FormalRV/Descent/Passes/CliffordTCerts.lean and CliffordTChecks1-3.lean, FormalRV/Shor/Witness/RSA2048.lean, GE2021 tables and rotation words, ARITH_PORT_LEDGER.tsv, the docs site (docs.yml), and the noise-count evaluator.",
     "add_here": "",
@@ -1396,7 +1396,7 @@
   },
   {
     "name": "Reference docs (stale code map)",
-    "paths": "docs/reference/{ARCHITECTURE,API_INDEX,GLOSSARY}.md",
+    "paths": "docs/reference/{ARCHITECTURE,GLOSSARY}.md",
     "status": "legacy",
     "purpose": "ARCHITECTURE: layer diagram and import rules R1-R9 with a 1,601-module baseline of 2026-07-24 (now 6,369 modules); describes a frozen ShorLanguage / Shor/Specification layer that does not exist. API_INDEX: about 20 headline theorems, keyed to the missing Audit/HEADLINES.lean and Shor/Main.lean. GLOSSARY: naming vocabulary (Real/Faithful/Measured/Coherent/Weld), with 4 of 11 example paths missing.",
     "add_here": "",
@@ -1416,7 +1416,7 @@
   },
   {
     "name": "Figures and paper assets",
-    "paths": "docs/diagrams/** (42), docs/figures/pnas_submission/** (63), docs/tikz/formalrv_meeting_figures/** (14)",
+    "paths": "docs/diagrams/**, docs/figures/pnas_submission/**, docs/tikz/formalrv_meeting_figures/**",
     "status": "local-only",
     "purpose": "PNG/GLB/Blender renders, PNAS figure data and generators, meeting TikZ. README.md embeds docs/diagrams/ls_adder2_blender.png; scripts/EmitAdderPPM.lean mentions docs/diagrams. 18.5 MB, all tracked. Removed from the repository on 2026-10-06 (owner rule: the repository holds only what reproduces the results: Lean, compiler, VMs, program stages, their inputs and the scripts that run them); kept locally and gitignored.",
     "add_here": "",
@@ -1436,7 +1436,7 @@
   },
   {
     "name": "Audit index tree",
-    "paths": "FormalRV/Audit/README.md, FormalRV/Audit/<Paper>/{Resource,Semantic}/README.md, FormalRV/Audit/{Resource,Semantic}/**/README.md, FormalRV/Audit/Resource/Reports/LAYOUT_MIGRATION.json",
+    "paths": "FormalRV/Audit/Resource/**/README.md, FormalRV/Audit/Semantic/**/README.md, FormalRV/Audit/README.md, FormalRV/Audit/<Paper>/Resource/README.md, FormalRV/Audit/<Paper>/Semantic/README.md",
     "status": "active",
     "purpose": "Paper to program to proof-category index. scripts/check_audit_layout.py requires a README.md per paper branch (lines 43-44). Links resolve (27/27 in the top README) but the status prose is stale on .sysprog availability. LAYOUT_MIGRATION.json is an old-to-new path map.",
     "add_here": "",
@@ -1446,7 +1446,7 @@
   },
   {
     "name": "Audit reports, gap maps and handoffs",
-    "paths": "FormalRV/Audit/*/Semantic/Reports/*.md, FormalRV/Audit/*/Resource/Reports/*.md, FormalRV/Audit/{Resource,Semantic}/Reports/*.md",
+    "paths": "FormalRV/Audit/*/Semantic/Reports/*.md, FormalRV/Audit/*/Resource/Reports/*.md",
     "status": "active",
     "purpose": "Per-paper evidence, mixed current and historical. Current examples: GidneyEkera2021/Resource/Reports/{FAITHFULNESS_LEDGER (1,457 lines), RUNTIME_GAP_ATTRIBUTION_2026_09_29}.md, GE2021 *_EKERA_A2_SWITCH_2026_09_28.md (Cain-Xu holds no dated report or tool since 2026-10-11, owner instruction). Historical: PreviousOverview.md in 6 papers (58 of 81 links broken), *_HISTORY_2026_09_09.md, SESSION_HANDOFF_2026-07-22.md, AGENT_PROMPT_2026_09_24.md, GE2021_SEMANTIC_HANDOFF_2026_09_24.md (1,235), CONTRACT_CHAIN_GAP_MAP.md (3,058), CHAIN_STATUS_PAPERS.md (2,941), REORG_PLAN.md. Gidney2025/** is owned by formalrv-0e (inventory only).",
     "add_here": "",
@@ -1476,7 +1476,7 @@
   },
   {
     "name": "Foundational-layer READMEs (June/July vintage)",
-    "paths": "FormalRV/{Arithmetic,Core,PPM,QEC,QFT,QPE,PauliRotation,Shor,System,Framework,Qualtran,Resource,Codegen,NumberTheory,Verifier,Contract}/**/README.md",
+    "paths": "FormalRV/Arithmetic/**/README.md, FormalRV/Core/**/README.md, FormalRV/PPM/**/README.md, FormalRV/QEC/**/README.md, FormalRV/QFT/**/README.md, FormalRV/QPE/**/README.md, FormalRV/PauliRotation/**/README.md, FormalRV/Shor/**/README.md, FormalRV/System/**/README.md, FormalRV/Framework/**/README.md, FormalRV/Qualtran/**/README.md, FormalRV/Resource/**/README.md, FormalRV/Codegen/**/README.md, FormalRV/NumberTheory/**/README.md, FormalRV/Verifier/**/README.md, FormalRV/Contract/**/README.md",
     "status": "legacy",
     "purpose": "Folder guides for the pre-QParam library. High link rot: Shor 39/80 broken, PPM 19/35, QEC 19/32, Codegen 5/6, QFT 5/13, QPE 5/13, NumberTheory 4/7, PauliRotation 9/43. Contract/README.md (2026-09-19) and Verifier/README.md are clean.",
     "add_here": "",
@@ -1486,7 +1486,7 @@
   },
   {
     "name": "Scattered lane handoffs and plans in source folders",
-    "paths": "FormalRV/Arithmetic/{HANDOFF_PROG_SWEEP,HANDOFF_RESOURCE,HANDOFF_SPECS,PROGS}.md, FormalRV/Shor/Program/{HANDOFF_GIDNEY2025,MERGE_PLAN,GIDNEY_PROGRAMS,PROGRAM_GE2021}.md, FormalRV/Shor/CFS/*.md (9), FormalRV/Shor/GidneyInPlace/INPLACE_DISCHARGE_PLAN.md, FormalRV/QParamSpec/QParam/{GRAMMAR,PLAN_ARITHMETIC_PORT,PLAN_CORPUS_PROOFS,PROMPT_ARITHMETIC_PORT_AGENT,TRANSPLANT}.md, FormalRV/Descent/{COMPILATION_RULES,FRAMES,METHOD,SHOR_PPM_PROGRAM}.md, FormalRV/System/VM_AUDIT.md, FormalRV/Examples/*/{HANDOFF,RESOURCE_HANDOFF,PROOF_AGENT_HANDOFF,MIXED_PLAN_NEXT,SOURCE_PLANS}.md",
+    "paths": "FormalRV/Shor/CFS/*.md, FormalRV/Examples/*/HANDOFF.md, FormalRV/Examples/*/PROOF_AGENT_HANDOFF.md, FormalRV/Examples/*/MIXED_PLAN_NEXT.md, FormalRV/Examples/*/SOURCE_PLANS.md, FormalRV/QParamSpec/QParam/{GRAMMAR,TRANSPLANT}.md, FormalRV/Descent/{COMPILATION_RULES,METHOD,SHOR_PPM_PROGRAM}.md",
     "status": "unknown",
     "purpose": "Mixed. GRAMMAR.md (795 lines, the .prog grammar), Descent/COMPILATION_RULES.md, Descent/METHOD.md and Arithmetic/PROGS.md are reference material. The rest are session handoffs and plans.",
     "add_here": "",
@@ -1496,7 +1496,7 @@
   },
   {
     "name": "Docs outside docs/",
-    "paths": "notes/** (8 md), compiler/{README,FORMALIZATION_REFACTOR,RECURSION_CORRECTNESS_TARGET,RESOURCE_PROTOCOL_AUDIT}.md, ftq_vm/{README,SYMBOLIC_OCAML,TEXT_SYSPROG}.md, claims.yaml, latexNotes/, writeup/, report/, site/",
+    "paths": "notes/**, compiler/{FORMALIZATION_REFACTOR,README,RECURSION_CORRECTNESS_TARGET,RESOURCE_PROTOCOL_AUDIT}.md, ftq_vm/{README.md,SYMBOLIC_OCAML.md,TEXT_SYSPROG.md,claims.yaml,latexNotes,report,site,writeup}",
     "status": "unknown",
     "purpose": "compiler/README.md (2026-09-28, 396 lines) is the only doc covering the .qppm/.sysprog toolchain; it does not mention sysc_* or qec_sys_staged. ftq_vm/README.md (2026-09-19, 547 lines). claims.yaml (updated 2026-07-24) is a paper-claim ledger tied to the missing HEADLINES.lean but still checked by scripts/checks/check_claims.py in CI. notes/ holds June-era research notes. site/ is generated HTML API docs. Removed from the repository on 2026-10-06 (owner rule: the repository holds only what reproduces the results: Lean, compiler, VMs, program stages, their inputs and the scripts that run them); kept locally and gitignored.",
     "add_here": "",
@@ -2084,7 +2084,7 @@
   },
   {
     "name": "Passes: fuse-fanout soundness (fan merge, extraction over the family range)",
-    "paths": "FormalRV/Compile/Passes/{FanGuard,Locality,MagicDelivery,FanObligation,ExtractBlocks,FuseFan,LayoutSoundFanM}.lean",
+    "paths": "FormalRV/Compile/Passes/{ExtractBlocks,Locality,MagicDelivery}.lean, FormalRV/Compile/Passes/Fuse/{FanGuard,FanObligation,FuseFan}.lean, FormalRV/Compile/Passes/Layout/LayoutSoundFanM.lean",
     "status": "core",
     "level": "proof",
     "purpose": "Soundness of the optional fuse-fanout pass (OCaml Lower_fuse.match_fan with fan_guard, Lower_alloc.fan_block). FanGuard: the printed guard 1-(1-c/2^lo%2^n) is 1 iff a trip is selected. Locality: Model.Local (disjoint-block commutation, logical product law) and its instance for codeModelM. ExtractBlocks: extraction over any code-space block list whose checks commute with the merged logical. FuseFan: the fan-out loop as one controlled product. LayoutSoundFanM: simK_fan_all, simK_fanBlock (the printed block simulates the source loop), simulates_fanArm/simulates_fan. FanObligation: FanOK/FCallOK, discharged by fanOK_of_noFan for fan-free programs. LayoutRulesM holds the Lays rules fanArm/fan.",
