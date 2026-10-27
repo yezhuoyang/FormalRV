@@ -51,7 +51,7 @@
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.QParamSpec.QParam.QParamEval
-import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.CostAlgebra
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

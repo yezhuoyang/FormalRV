@@ -1,5 +1,4 @@
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.Examples.Lookup.LookupGeneric
 
 /-!
 Finite coherent writer envelopes using the existing Ket.toVec and basisOf
