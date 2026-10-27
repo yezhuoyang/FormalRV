@@ -1,3 +1,0 @@
-spec logicalFrameZ___SurfaceTwoQubit:
-  resource { qubits: 27 total, runtime: 40 ns, service_window: 0 .. 40 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
-

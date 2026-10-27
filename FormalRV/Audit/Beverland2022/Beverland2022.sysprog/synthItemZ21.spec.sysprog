@@ -1,0 +1,3 @@
+spec synthItemZ21:
+  resource { qubits: 6656 total, runtime: 140300 ns, service_window: 0 .. 140300 ns, gates: 3037 total, factories: 1 total, decoders: 20 total, classical_data_bandwidth: 30290 bits/us, qubit_routing_bandwidth: 169 qubits/us, ancilla_bandwidth: 4810 qubits/us }
+

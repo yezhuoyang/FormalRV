@@ -5,83 +5,93 @@
  "status": "ESTABLISHED",
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
- "source_revision": "d43525ef",
- "binaries_built_from": "the listing: qec_sys_staged built from b4f571ab (compiler/ as committed there) in compiler/_build_audit_merge_20261021; the VM: resource_vm built from d43525ef (ftq_vm/ocaml/resource_vm.ml sha1 60e99cbf8c9b09f9a82273d27baa2a2655c3b908, the vm_source_sha1 of the VM report) in ftq_vm/ocaml/_build_audit_vmhull_20261021",
- "vm_source_sha1": "60e99cbf8c9b09f9a82273d27baa2a2655c3b908",
+ "source_revision": "b22-system-20261027 (codex/audit-logical-checkpoint ecbc5646 + af63a2a1, 78abbda7)",
+ "binaries_built_from": "the QEC: prepare_qec of codex/audit-logical-checkpoint 6dbba33b with the fan-out fix of 78abbda7; the listing: qec_sys_staged of codex/audit-logical-checkpoint 6dbba33b (the branch's staged compiler before the merge of 2026-10-26; main's staged compiler is not claimed to regenerate it); the VM: resource_vm of ecbc5646 + af63a2a1 (vm_source_sha1 of the VM report)",
+ "vm_source_sha1": "9f5f11ea0d8885243311baa632a61695105eb250",
  "recipe": {
-  "qec": "the root QEC stage FormalRV/Audit/Beverland2022/Beverland2022.qec (joined md5 006ef1ff1954ec5679306b523abc23c3): two-tile SurfaceTwoQubit [[338,2,13]] data blocks and single-tile Surface ancillas, lowered from the PSSPC data-axis .qppm with four-T Jones Toffolis",
-  "system": "qec_sys_staged FormalRV/Audit/Beverland2022/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine --opt derive-contracts,min-arms --point FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs (OCAMLRUNPARAM=o=40)",
-  "vm": "resource_vm FormalRV/Audit/Beverland2022/Beverland2022.sysprog --json --validate-resources --require-specs --inputs FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/AssumedListing.inputs --machine FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine (OCAMLRUNPARAM=b,o=20, FORMALRV_VM_STRUCTURE_LIMIT=60000000, FORMALRV_VM_CACHE_LIMIT=256, FORMALRV_VM_CM_EXPORT_HULL=4096); run on the identical single-file listing compiler/_scratch/audit-continuation-20261017/BeverlandStrictSystem.sysprog (same md5)"
+  "qec": "the root QEC stage FormalRV/Audit/Beverland2022/Beverland2022.qec (joined md5 6d6bcdccb196fa0c5d0d8ddfa9bd6652): single-tile Surface [[169,1,13]] blocks for every wire, lowered from the PSSPC data-axis .qppm with four-T Jones Toffolis; prepare_qec FormalRV/Audit/Beverland2022/Beverland2022.qppm --closed-program --specialize bits=2048 --specialize wExp=5 --specialize wMul=5 --code surface --distance 13 --requires --entry-contract --opt synth-rotations --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h --opt clone-by-value --opt fuse-fanout (each lookup table entry one ZZ merge on the control and one multi-target merge)",
+  "system": "qec_sys_staged FormalRV/Audit/Beverland2022/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine --maintenance background --point FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs --opt pack-calls,unroll-small,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges (GE2021's System options without pipeline-loops; OCAMLRUNPARAM=s=8M,o=40, SYSC_CLEAN_MEMO=1, FORMALRV_HEAP_BUDGET_MB=10000, SYSC_LISTING_REPORT_ONLY=1)",
+  "vm": "resource_vm FormalRV/Audit/Beverland2022/Beverland2022.sysprog --json --validate-resources --require-specs --inputs FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/AssumedListing.inputs --machine FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine (OCAMLRUNPARAM=b,o=20, FORMALRV_VM_STRUCTURE_LIMIT=60000000, FORMALRV_VM_CACHE_LIMIT=256, FORMALRV_VM_CM_EXPORT_HULL=4096); run on the identical single-file listing (same md5)"
  },
  "assumptions": [
   {
    "name": "assumed_point_and_machine",
    "source": "OURS",
-   "text": "The assumed parameter point and machine of Resource/Inputs/Assumed/README.md (the paper's (ns, 1e-4) surface-code example at d = 13, exponent length nA + ehL = 3072; the ten machine services the paper does not fix chosen by the GE2021 audit's recipe). The machine file restates the listing's maintenance inputs, as strict mode requires: (ctrl + 2)/2 two-tile blocks, and for Surface no block and one logical ancilla."
+   "text": "The assumed parameter point and machine of Resource/Inputs/Assumed/README.md (the paper's (ns, 1e-4) surface-code example at d = 13, exponent length nA + ehL = 3072; the ten machine services the paper does not fix chosen by the GE2021 audit's recipe). The listing prints no maintenance inputs, and the machine file restates none."
+  },
+  {
+   "name": "single_tile_blocks",
+   "source": "OURS",
+   "text": "Every wire is a single-tile Surface [[169,1,13]] block, as in GE2021's lowering, instead of the two-tile blocks of the paper's fast-block layout: the same physical qubits per logical qubit. Under the two-tile layout fuse-fanout does not apply (the targets' family code is not the ancilla's) and a layout that gives the lookup output its own family fails on the Cuccaro carry wire crossing families."
+  },
+  {
+   "name": "listing_report_only",
+   "source": "OURS",
+   "text": "SYSC_LISTING_REPORT_ONLY=1: the compiler's listing checks report instead of refusing; one end in bvRecycled is not proved symbolically within its declared span and three overlapping loops are unverified (C6). The VM in strict mode checks every printed contract against its body at the point."
+  },
+  {
+   "name": "no_pipeline_loops",
+   "source": "OURS",
+   "text": "pipeline-loops is off: with it the VM refused a multiply-add pass (RECORD_NOT_READY: powerProductRelease's trips overlapped a read 10 us before its decode completed)."
   },
   {
    "name": "classical_memory_export_hull",
    "source": "owner decision 2026-10-21",
-   "text": "FORMALRV_VM_CM_EXPORT_HULL=4096: a frame whose classical-memory exports number more than 4,096 keeps them as one hull per register, shape and read class (possible writes); 310 frames were hulled. The classical-memory figures and record-liveness protocol counts of the VM report are upper bounds of the exact ones; the verdict does not depend on them, as neither the machine nor the listing declares a classical_memory capacity."
+   "text": "FORMALRV_VM_CM_EXPORT_HULL=4096: 7 frames were hulled. The classical-memory figures and record-liveness protocol counts of the VM report are upper bounds of the exact ones; the verdict does not depend on them, as neither the machine nor the listing declares a classical_memory capacity."
   }
  ],
  "artifacts": [
   {
    "path": "FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine",
-   "md5": "4b1021f00b4d319736d199405f469de7"
+   "md5": "9f7e3379a7d0fbb65dfdb765acffb06b"
   },
   {
    "path": "FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/AssumedListing.inputs",
-   "md5": "03f19a80914fb054136f5a5f492540cd"
+   "md5": "f323c1e825e710c46f74adf6defda3e2"
   },
   {
    "path": "FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs",
    "md5": "acf2cfc525fa6f449066353740a48543"
   }
  ],
- "qec_md5": "006ef1ff1954ec5679306b523abc23c3",
- "listing_md5": "9eab67df2e185593a7121cfafeb76778",
+ "qec_md5": "6d6bcdccb196fa0c5d0d8ddfa9bd6652",
+ "listing_md5": "3ad8e8e4ec87625cc9898be92b75772d",
  "vm_report": "FormalRV/Audit/Beverland2022/Resource/Reports/HierarchicalRuntime/Beverland2022.system.vm.json",
  "listing_installed": "FormalRV/Audit/Beverland2022/Beverland2022.sysprog",
  "written_specification": {
-  "program_runtime_ns": "1013392518762011170",
-  "program_qubits": 2977114,
+  "program_runtime_ns": "42709554377381104",
+  "program_qubits": 3422467,
   "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line. Its qubits field is the compositional bound over called instances; the VM's peak below is checked again against the machine's 8,720,000.",
-  "machine_inputs": [
-   "spec inputs.maintenance@SurfaceTwoQubit: resource { blocks: (ctrl + 2)/2 total }",
-   "spec inputs.maintenance@Surface: resource { blocks: 0 total, logical_ancilla: 1 total }"
-  ]
+  "machine_inputs": []
  },
  "vm": {
   "status": "RESOURCE_VALIDATED",
   "mode": "resource-only-upper-bound",
   "require_specs": true,
-  "runtime_upper_bound_ns": 1013392518762011170,
-  "peak_qubits_upper_bound": 2864563,
-  "cpu_seconds": 2645.844,
-  "listing_md5": "9eab67df2e185593a7121cfafeb76778",
-  "inputs_md5": "03f19a80914fb054136f5a5f492540cd",
+  "runtime_upper_bound_ns": 42709554377381104,
+  "peak_qubits_upper_bound": 3124970,
+  "cpu_seconds": 955.672,
   "service_reservations": {
-   "max_parallel_gates": 716988,
-   "factories": 2,
-   "decoders": 4273,
-   "classical_data_bandwidth": 1073859,
-   "qubit_routing_bandwidth": 1545500,
-   "ancilla_bandwidth": 14227950
-  }
+   "max_parallel_gates": 1380813,
+   "factories": 18,
+   "decoders": 17348,
+   "classical_data_bandwidth": 13211716,
+   "qubit_routing_bandwidth": 3427,
+   "ancilla_bandwidth": 12951990
+  },
+  "listing_md5": "3ad8e8e4ec87625cc9898be92b75772d",
+  "inputs_md5": "f323c1e825e710c46f74adf6defda3e2"
  },
  "result": {
-  "runtime_ns": "1013392518762011170",
-  "hours": 281497.9218783364,
-  "days": 11729.080078264018,
-  "years": 32.112471124610586
+  "runtime_ns": "42709554377381104",
+  "hours": 11863.765104828084,
+  "days": 494.3235460345035,
+  "years": 1.3533841096084969
  },
  "gap": {
-  "against_qec_row": "101339251876201117/586362246334280 (x172.83)",
-  "mechanism": "99% of D_sys is bvRecycled's 614 multiplications of 18.9 days each: 2 passes x 419 windows x 32.4 min. In each window 94% is the table lookup (unaryQROMSegCoh, 30.5 min): 1,024 entries x 2,048-bit words, about 873 us per table bit, serialized on the lookup's control. A table bit is a Clifford quarter-rotation sequence (a |Y+> request, a 13-step ladder and 13 two-tile surface rounds), charged rather than commuted away as in the paper's PBC (owner decision of 20 October). The two-tile round is 9,650 ns in the listing against 400 ns at the QEC layer: its 336 checks take 850 ns each (reset, H, a 400 ns route, four CNOTs, measure) and are spread within the block's routing share of 365 qubits/us."
+  "against_ppm_row": "2669347148586319/713794655055625 (x3.7397)",
+  "qec_row": "not established (Beverland2022.qec.json: the walk of the installed QEC stage did not finish within the machine's memory)",
+  "mechanism": "bvRecycled's 615 multiplications take 69,346 s each (2 passes x 419 lookup-additions of 82.75 s): the 1,024-entry lookup 69.26 s (64.7 ms per entry: the fan-out merge routes its ancilla to the entry's 2,048 targets one after another), the 2,092-bit Cuccaro adder 13.14 s (3.29 ms per cell: the four-T Jones Toffoli helper executes its Clifford quarter rotations, 44 |Y+> requests per Toffoli, about 300 surgery steps in series), the unlookup 0.34 s. Every gadget and pass named here was also validated alone by the VM at its contract."
  },
- "compile": "exit 0, 12.4 GB, 1,541 s",
- "vm_run": "exit 0, 2.19 GB, 2,673 s",
- "speed_and_memory": "With the default FORMALRV_VM_CACHE_LIMIT the VM re-walked each exponent trip's adders (about 300 cpu-s a trip, about 24 hours); with 256 entries and OCAMLRUNPARAM=o=20 the 307-trip loop takes about 25 minutes. The loop is cut to exact single trips (an inner loop's bound (10*u1 + q27) % nA varies with the trip), and without the export hull every trip kept about 190,946 classical-memory export cells in the frame (more than 20 GB in all).",
- "failures": []
+ "vm_run": "exit 0, 956 cpu-s (resource_vm of ecbc5646 + af63a2a1, FORMALRV_VM_CACHE_LIMIT=256, OCAMLRUNPARAM=b,o=20, FORMALRV_VM_CM_EXPORT_HULL=4096)"
 }

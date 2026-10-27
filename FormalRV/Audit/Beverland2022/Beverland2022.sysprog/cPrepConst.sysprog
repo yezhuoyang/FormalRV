@@ -1,7 +1,7 @@
-gadget cPrepConst[data: 338*((ctrl + 2)/2), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](qecParam14, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 40*n ns:
+gadget cPrepConst[data: 169*ctrl + 169, ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](qecParam14, cst, n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 40*n ns:
   for 0 <= qecSpecial3 < n every 40 ns:
     for 0 <= rv_g0 < cst/2^qecSpecial3%2 every 40 ns:
-      @0 ns  call logicalFrameX___SurfaceTwoQubit((qecParam14 + qecSpecial3 + rv_database)%2, 338*((qecParam14 + qecSpecial3 + rv_database)/2))
+      @0 ns  pauli_frame_update  X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 13], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 26], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 39], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 52], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 65], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 78], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 91], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 104], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 117], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 130], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 143], X data[169*qecParam14 + 169*qecSpecial3 + 169*rv_database + 156]
     for 0 <= rv_e0 < 1 - cst/2^qecSpecial3%2 every 0 ns:
       skip
 

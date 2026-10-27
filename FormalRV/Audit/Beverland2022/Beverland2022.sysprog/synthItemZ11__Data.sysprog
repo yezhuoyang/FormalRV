@@ -1,3 +1,0 @@
-gadget synthItemZ11__Data[data: 338*((ctrl + 2)/2), ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 40 ns:
-  @0 ns  call logicalFrameX___SurfaceTwoQubit(w0%2, 338*(w0/2))
-
