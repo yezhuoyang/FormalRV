@@ -1,51 +1,32 @@
-/-
-  FormalRV.QEC.Semantics.SympGadgetLocality
-  ─────────────────────────────────────────
-  **THE MISSING CLAUSE, AND THE GADGET IT REJECTS.**
-
-  ## THE DEFECT THIS CLOSES
-
-  `SympGadget.verify`'s ten clauses accept a gadget that is not surgery at all: write the target
-  logicals in DIRECTLY as extra merged generators, and bolt on an ancilla no check couples to.  §3
-  ships that gadget on the real `lp15` and proves `verify = true` for it.
-
-  This is not an oversight in one clause.  An audit established the stronger fact
-  (`notes/ParallelPPM/`, Thm. `rejector` and Thm. `locality-extrahom`):
-
-  > **No predicate built from ranks, kernels or images of the merged blocks can reject it** — and,
-  > more sharply, no HOMOLOGICAL invariant can either, because a change of basis on the added-check
-  > space preserves the mapping cone up to chain isomorphism while changing row weights arbitrarily.
-
-  So the rejector must be a statement about the BASIS, which homology forgets.  That statement is
-  locality.
-
-  ## THE CLAUSE
-
-  Cain–Xu restrict attention to protocols "in which `f'ᵀ_X` has the structure that a subset of
-  qubits in `Q` is connected ONE-TO-ONE with a subset of X-checks in `S'_X`" (`main.tex:435`).  That
-  reads like a scoping convenience.  §2 shows it is load-bearing for soundness: without it a direct
-  joint logical measurement — the very thing surgery exists to avoid — satisfies every algebraic
-  condition, including the paper's own merging requirement.
-
-  We state it on this carrier as: every merged generator either RESTATES a declared data
-  stabilizer, or touches AT MOST ONE data qubit.  The first disjunct is what lets a legitimately
-  DEFORMED data check through (its data part is the original check, at full weight); the second is
-  the one-to-one condition on the added checks.
-
-  ## AND THE PAYOFF FROM `GF2Witness`
-
-  §5 converts the shipped decode recipes into genuine membership PROOFS.  `recipeOK` already checks
-  `row_combination rec mergedS = lift target` — which is exactly a `memWitness`.  So
-  `lpBatch2_measures_genuinely` states, mathematically and with **no uninterpreted primitive
-  anywhere in its proof**, that the shipped `t = 2` parallel gadget's targets lie in the merged
-  group.  That is the first statement of its kind in this development: every earlier one bottomed
-  out in `inRowspace`, which has no soundness theorem.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QEC.Semantics.BatchDecode
 import FormalRV.QEC.GF2Witness
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The locality clause for symplectic surgery gadgets
+
+This module adds the clause `localityOK` to the symplectic gadget checker: every merged generator
+either restates a declared data stabilizer or touches at most one data qubit (`dataWeight`), the
+one-to-one ancilla coupling of Cain–Xu (`main.tex:435`), and `verifyLocal` is `SympGadget.verify`
+together with it. It builds `directWrite`, a gadget on `lp15` that writes the target logicals in
+directly as merged generators, and proves that it passes `verify` but fails `localityOK`
+(`directWrite_passes_verify`, `directWrite_refused`), while the `LPSuite` gadgets pass
+(`suite_verifiesLocal`). It turns the checked decode recipes of `BatchDecode` into proofs that the
+lifted targets lie in the row space of the merged generators (`recipe_gives_membership`,
+`lpBatch2_measures_genuinely`) and combines recipe check and locality in `verifyMin`
+(`verifyMin_gives_membership`). The checker makes no claim about quantum states
+(`checker_is_not_a_measurement_claim`).
+
+## Why the clause is about the basis
+
+No predicate built from ranks, kernels or images of the merged blocks can reject `directWrite`, and
+no homological invariant can either: a change of basis on the added-check space preserves the
+mapping cone up to chain isomorphism while changing row weights arbitrarily. A rejector must
+therefore constrain the chosen basis, which homology forgets, and locality is such a constraint.
+Cain–Xu's one-to-one coupling condition reads like a scoping convenience, but it is needed for
+soundness: without it a direct joint logical measurement, which surgery exists to avoid, satisfies
+every algebraic condition, including the paper's merging requirement.
+-/
 
 namespace FormalRV.QEC.Semantics.Loc
 
@@ -226,7 +207,7 @@ theorem lpBatch2_certified :
 /-! ## §6. WHAT IS STILL NOT CLOSED.
 
 Stated as a theorem so it cannot be forgotten: locality is a condition on the CHOSEN BASIS of the
-added-check space, and the note proves no homological invariant can express it.  It is therefore
+added-check space, and no homological invariant can express it (see the module docstring).  It is therefore
 not derivable from any of the other clauses — which is exactly why it had to be added, and also why
 adding it does not make the checker complete.  What remains absent is the STATE layer: nothing here
 says a merged generator is ever measured, or with what probability. -/

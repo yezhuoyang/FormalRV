@@ -1,32 +1,17 @@
-/-
-  FormalRV.QEC.Kernel.Exec
-  ────────────────────────
-  **WHAT THE PROGRAM DOES — and NOTHING about what it costs.**
-
-  The second consumer of `Kernel/Syntax.lean`.  It gives the AST its execution semantics and proves
-  the kernel invariant is preserved.  It does not import `Kernel/Resource.lean` and mentions no cost
-  function: `progCycles`, `progPeakTiles` and `progSyscalls` do not occur here.  Correctness is
-  therefore established without any appeal to the resource walk, and vice versa.
-
-  ## THE SCALABILITY ARGUMENT, NOW OVER A REAL AST
-
-  `exec_preserves` is by structural induction on `QECProg`, and its `forRange` case discharges via
-  `iterate_preserves`, an induction on the TRIP COUNT at arbitrary trip count.  So the invariant is
-  established for a program with loops of ANY bounds, nested to ANY depth, without unrolling
-  anything.  The earlier flat-list version could only say this for one loop whose trip count was a
-  Lean-level argument; here the loop is a node of the program itself.
-
-  ## WHAT IS PROVED
-
-      exec_preserves        the kernel invariant survives execution of ANY program
-      qpe_closed_form       the QPE ladder's exact final state, at every round count and distance
-      qpe_runs              it never gets stuck (the non-vacuity control)
-
-  A monitor that refused every operation would satisfy the first without the last, so both are
-  required for either to mean anything.
--/
 import FormalRV.QEC.Kernel.Syntax
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Execution semantics of the system-level QECProg
+
+This module gives `QECProg` its execution semantics `exec`, which grounds each statement and hands
+it to the reference monitor `step`, runs loops over their trip values with `iterate`, and refuses
+unresolved calls. `exec_preserves` proves that the kernel invariant survives execution of any
+program, by structural induction with `iterate_preserves` for loops of any trip count, and gives
+`exec_respects_device` and `exec_no_overlap`. The QPE ladder `qpeProg` is the non-vacuity control:
+`qpe_closed_form` gives its final state at every round count and distance, and `qpe_runs` shows it
+never gets stuck. The module does not import `Kernel/Resource` and mentions no cost function.
+-/
 
 namespace FormalRV.QEC.Kernel.Exec
 

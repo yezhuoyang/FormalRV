@@ -1,42 +1,29 @@
-/-
-  FormalRV.QEC.Semantics.BatchDecode
-  ──────────────────────────────────
-  **THE OUTCOME-DECODING OBLIGATION.**
-
-  `SympGadget.verify` establishes that the merged code MEASURES the declared logicals.  It says
-  nothing about how to READ the answer.  In surgery the logical outcome is not a measurement anyone
-  performs — it is inferred as a PRODUCT of merged-check outcomes:
-
-  > "the qubits can be Z-merged by measuring all but one of them in the X basis, and applying a
-  > corrective Z gate to the remaining qubit if an odd number of the measurements returned True"
-  > — `Library/2505.15917/source/main.tex:1315`, the surface-code shadow of the general rule.
-
-  `measuresOK` already says each target lies in the row span of `mergedS`.  The DECODING RECIPE is
-  the witness of that membership: the selection of merged checks whose product is the target.  Its
-  outcome is then the XOR of those checks' outcomes.
-
-  ## WHY THE RECIPE IS SUPPLIED AND CHECKED, NOT SOLVED
-
-  `inRowspace` decides membership without producing a witness, and extracting one needs pivot
-  tracking the repository does not have.  So the implementer supplies the selection and this module
-  CHECKS it — the same discipline as the rest of the verifier, and it keeps the trusted surface at
-  zero: a wrong recipe is rejected however it is annotated.
-
-  ## WHAT IS PROVED AND WHAT IS NOT
-
-  Proved: the recipe's selection of merged checks multiplies to exactly the declared target, so
-  XOR-ing those outcomes reads that operator and no other.  §4 exhibits a recipe that decodes to a
-  DIFFERENT logical and is rejected.
-
-  **Not proved**: that the outcome DISTRIBUTION is Born-correct.  That needs measurement semantics
-  the PPM layer does not carry — `PPMStmt` has outcome slots but the stabilizer layer's
-  `apply_PPM_pos`/`apply_PPM_neg` are branch selectors, not a probability model.  §5 states that
-  limit rather than letting `recipeOK = true` imply it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QEC.Semantics.LPGadgetSuite
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Decoding recipes for surgery-gadget outcomes
+
+A surgery gadget does not measure its logical targets directly: each logical outcome is the XOR of
+the outcomes of a selection of merged checks whose product is the target. This module defines that
+selection as a `DecodeRecipe`, the check `recipeOK` that each selection multiplies to exactly its
+target, and the decoded bit `logicalOutcome`; the implementer supplies the recipe and the module
+checks it. It proves that a correct recipe reconstructs and covers every target
+(`recipe_reconstructs_each_target`, `recipe_covers_every_target`), gives checked recipes for the
+`lp15` gadgets `lpX0` and `lpBatch2` (`lpX0_verified_and_decodable`,
+`lpBatch2_verified_and_decodable`), and rejects wrong, empty, short and swapped recipes. The outcome
+distribution is not modelled: `recipe_is_not_a_distribution` shows that one recipe returns different
+outcomes on different syndrome traces, and the decoded bit flips with a selected check and ignores
+unselected ones (`decode_flips_with_a_selected_check`, `decode_ignores_unselected_checks`).
+
+`SympGadget.verify` establishes, through `measuresOK`, that each target lies in the row span of the
+merged checks `mergedS`; it says nothing about how to read the outcome. A recipe is the witness of
+that membership. It is supplied rather than computed because `inRowspace` decides membership
+without producing a witness, and a wrong recipe is rejected however it is annotated. The surface-code
+case of the rule is Gidney, arXiv:2505.15917 (`main.tex` line 1315): qubits are Z-merged by
+measuring all but one of them in the X basis and correcting the remaining one by the parity of
+those outcomes.
+-/
 
 namespace FormalRV.QEC.Semantics.BD
 

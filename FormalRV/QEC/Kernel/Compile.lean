@@ -1,45 +1,29 @@
-/-
-  FormalRV.QEC.Kernel.Compile
-  ───────────────────────────
-  **THE PPM/LOGICAL PROGRAM COMPILES INTO THE SYSTEM AST — WITH NO GAPS AND NO BLOCKS.**
-
-  `Parametric/Syntax.lean`'s `QecProgS` is the parametric program at the PPM/logical level.
-  `Kernel/Syntax.lean`'s `QECProg` is the parametric program at the system level.  This module is the
-  map between them, and proves the two properties that must hold before any semantic work begins:
-
-      NO GAPS    every source constructor compiles; nothing silently becomes `skip`   §3
-      NO BLOCKS  the compiled program RUNS — the kernel accepts it, given an adequate
-                 layout from the OS                                                    §5
-
-  ## The syscall boundary, made explicit
-
-  A compiler cannot know where patches sit; that is the whole point of the virtual-qubit design.
-  So `compileK` is parameterised by a `Layout`, which supplies the routing corridor for a set of
-  patches, and the compiled program NAMES that corridor in its `request` node.  The compiler emits
-  the syscall; the OS chooses what it returns; the kernel checks the answer.  §5's `SurgeryReady` is
-  exactly the adequacy condition the OS must meet, stated once and discharged by the caller.
-
-  ## STRUCTURE IS PRESERVED
-
-  `seq ↦ seq` and `forRange v lo hi ↦ forRange v lo hi` — same loop variable, same symbolic bounds,
-  body compiled once.  The loop is never unrolled, so the compiled program's printed size is a
-  constant multiple of the source's (`compile_preserves_loops`, `compiled_nodes_bounded`).
-
-  ## TWO THINGS RECORDED, NOT HIDDEN
-
-  * `measSel` compiles to a `condMerge`, which RETAINS BOTH branches — the gap where the
-    else-branch was discarded is closed (§3, `measSel_keeps_both_branches`).  The corridor is
-    requested for the UNION of the two branches' patches, because the monitor cannot know which
-    outcome will occur; that over-approximates space and never under-approximates it.
-  * The source layer's own loop tally (`Parametric.progMerges`) prices a loop as
-    `trips × body@0`, which `LoopSound` proves wrong on triangular nests.  The compiled program's
-    tally is the EXACT sum, so the two disagree exactly there — §6 exhibits it.  The compiled number
-    is the correct one.
--/
 import FormalRV.QEC.Kernel.Exec
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.QEC.Parametric.RoutingContract
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Compilation of parametric PPM programs into the system-level QECProg
+
+This module defines `compileK`, the map from the PPM-level `QecProgS` of `Parametric/Syntax` to the
+system-level `QECProg`, parameterised by a `Layout` that supplies routing corridors; each surgery
+becomes a `surgeryBlock` (request, merge, `d` extraction rounds, split, release, decode) and each
+`T` gate a magic-state draw followed by a Z̄Z̄ surgery (`tBlock`). It proves that no quantum
+statement is dropped and that `measSel` keeps both branches (`no_quantum_statement_is_dropped`,
+`measSel_keeps_both_branches`), that loops and sequencing are preserved with bounded compiled size
+(`compile_preserves_loops`, `compiled_nodes_bounded`), and that compiled surgery blocks run under
+the kernel given a `SurgeryReady` layout (`surgeryBlock_runs`, `both_surgery_paths_run`).
+`compiled_tally_corrects_the_source` exhibits a triangular loop where the compiled program counts
+the three merges that occur and the source layer's `trips × body` rule counts none.
+
+The compiler cannot know where patches sit, so it emits a `request` naming the layout's corridor; the OS
+chooses what that syscall returns and the kernel checks it, and `SurgeryReady` is the adequacy condition the
+OS must meet, discharged by the caller. For a selective measurement the corridor covers the union of both
+branches' patches, since the outcome is unknown when the request is issued; this over-approximates space
+and never under-approximates it. Loops keep their variable and symbolic bounds and are never unrolled, so
+the compiled program's size is a constant multiple of the source's.
+-/
 
 namespace FormalRV.QEC.Kernel.Compile
 

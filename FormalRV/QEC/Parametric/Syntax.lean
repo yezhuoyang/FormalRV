@@ -1,32 +1,19 @@
-/-
-  FormalRV.QEC.Parametric.Syntax
-  ──────────────────────────────
-  **THE PARAMETRIC, PRINTABLE QEC PROGRAM.**  Definitions only (house rule: spec ⟂ proof).
-
-  The owner's requirement: the compiled program must stay parametric at the QEC layer — loops stay
-  loops, parameters stay parameters — and it must be PRETTY-PRINTABLE, so a human can read and
-  check the surface-code program the way they can read the PPM program.  Printability is the TEST
-  of parametricity: a form you cannot print in a few hundred lines is not parametric, it is merely
-  compressed.
-
-  This is why a flat form cannot serve.  Measured directly: the ground Shor program
-  `exactShorPPMFrame` cannot be evaluated at ANY parameters — it is marked `noncomputable`
-  (FixedBridgeProof.lean:266) and, independently, its flat lowering `lowerFlatN`
-  (ExactShorPPM.lean:158) is non-tail-recursive and overflows the Lean interpreter stack even at
-  the smallest parameters (k=1, bits=2, N=3, famWidth = 149).  A flat QEC image of it would be
-  strictly larger.  Loops must survive compilation, or there is nothing to print.
-
-  ## `IdxExpr` NO LONGER LIVES HERE
-
-  It moved to `FormalRV/QParamQEC/IdxExpr.lean`.  The owner's rule is that the `.qec` language is
-  defined in `QParamQEC/` and `QParamSpecQEC/`, and the index algebra is part of that language.
-
-  This file still USES it, unqualified, via the `open` below — `QecStmtS`, `LogicalOp` and
-  `QecProgS` are all indexed by it.  That import points at a LEAF module with ZERO imports, so no
-  cycle is created; the argument is written out in that file's header.
--/
 import FormalRV.QEC.Parametric.Lower
 import FormalRV.QParamQEC.IdxExpr
+
+/-!
+# Parametric, printable QEC program syntax
+
+This module defines the QEC program form in which loops stay loops and parameters stay parameters,
+so that the compiled surface-code program can be printed and read. A `LogicalOp` is an axis with a
+list of symbolic wires, `QecStmtS` has one constructor per logical operation (joint measurement,
+selective measurement, `useT`, `useCCZ`, and plain and conditional frame updates) over `IdxExpr`
+wires, and `QecProgS` adds `skip`, sequencing and `forRange` loops with a named variable and
+symbolic bounds. `QecProgS.nodes`, `stmtQuantumOps`, `surgeries` and `rounds` count the printed
+size, the merges and the syndrome-extraction rounds without expanding loops. The index algebra
+`IdxExpr` is defined in `FormalRV/QParamQEC/IdxExpr.lean` in the namespace `FormalRV.QEC.Parametric`
+and used here unqualified; the module holds definitions only.
+-/
 
 namespace FormalRV.QEC.Parametric
 

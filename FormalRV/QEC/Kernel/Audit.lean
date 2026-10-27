@@ -1,36 +1,42 @@
-/-
-  FormalRV.QEC.Kernel.Audit
-  ─────────────────────────
-  **THE SYSTEM-LEVEL RESOURCE AUDIT — computed by PARSING THE AST.**
-
-  Everything here is a walk over `QECProg`.  No program is executed, no loop is unrolled, and no
-  parameter is instantiated except where a bound genuinely depends on one.  The audit of a Shor-scale
-  program therefore costs what its SOURCE costs, not what its RUN costs.
-
-  ## What the audit reports, and where each number comes from
-
-      physical qubits   tilesPeak × patchQubits d      `CycleModel.patchQubits` (= 2(d+1)²), REUSED
-      syndrome cycles   progCycles                     exact per-trip sum
-      system calls      progSyscalls                   `request`/`release` are AST NODES, so countable
-      seams             progMerges
-      peak tiles        progPeakTiles                  a max, parameter-free
-
-  ## WHAT THE AUDIT DOES NOT CLAIM
-
-  * It is a RESOURCE audit.  It says nothing about whether the program is correct, and it must not:
-    `Resource.lean` and `Exec.lean` are independent by construction, and this module sits on the
-    resource side only.  That the numbers describe the executed program is a SEPARATE theorem
-    (`Bridge.exec_cycle`), which this file does not use and does not need.
-  * **CORRECTED.**  An earlier version of this file recorded that magic-state demand was NOT
-    audited, because `QECStmt` had no magic node.  It now has one (`Syntax.QECStmt.magic`), and the
-    report carries `magicStates`, `factoryTiles` and `syscallLatency`.  Charging zero for the system
-    calls — which is what this layer did — made every runtime figure an underestimate.
-  * `patchQubits` is the tile→physical-qubit conversion of `CycleModel`; whether a tile really costs
-    `2(d+1)²` physical qubits is that module's modelling assumption, not re-derived here.
--/
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.QEC.Parametric.CycleModel
 import FormalRV.Verifier.ProofGate
+
+/-!
+# System-level resource audit of a QECProg from its syntax
+
+This module defines `SysReport` and `audit`, which reads a parametric `QECProg` at code distance
+`d` in one pass over its syntax: peak tiles including factory tiles, physical qubits through
+`CycleModel.patchQubits`, extraction cycles, syscall latency and total cycles, syscalls, merges,
+magic states and factory tiles. No program is executed and no loop is unrolled
+(`audit_space_of_uniform_loop`, `audit_qubits_derived`, `audit_qubits_scale_with_d`).
+`auditFitsSpaceAndTime` decides fit against a `Device`, with rejecting and accepting controls, and
+the demo programs `auditDemo` and `magicDemo` show that the report reads the program text. It is a
+resource audit only and does not use the execution semantics of `Exec`.
+
+The audit of a Shor-scale program therefore costs what its source costs, not what its run costs.
+
+## Where each figure comes from
+
+- physical qubits: `tilesPeak × patchQubits d`, reusing `CycleModel.patchQubits` (`2(d+1)²`);
+- peak tiles: `progPeakTiles` (a max) plus the factory tiles `progFactoryTiles` (a max, since
+  the bank is reused);
+- extraction cycles: `progCycles`, the exact per-trip sum; syscall latency:
+  `progSyscallLatency`; `totalCycles` is their sum;
+- syscalls: `progSyscalls`, countable because `request` and `release` are AST nodes;
+- merges: `progMerges`; magic states: `progMagic` (a sum, since states are consumed), drawn by
+  the `QECStmt.magic` node of `Kernel/Syntax.lean`.
+
+## What the audit does not claim
+
+- It says nothing about whether the program is correct. `Kernel/Resource.lean` and
+  `Kernel/Exec.lean` are independent by construction and this module sits on the resource side
+  only; that the figures describe the executed program is a separate statement, not made here.
+- Syscalls are charged their latency: charging them zero would make every runtime figure an
+  underestimate.
+- Whether a tile really costs `2(d+1)²` physical qubits is the modelling assumption of
+  `CycleModel`, not re-derived here.
+-/
 
 namespace FormalRV.QEC.Kernel.Audit
 

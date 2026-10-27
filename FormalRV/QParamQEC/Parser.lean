@@ -1,40 +1,3 @@
-/-
-  FormalRV.QParamQEC.Parser
-  ───────────────────────────
-  **THE `.qec` READER — text in, `QecDecl` + `List QecStmtS` out.**
-
-  ## The grammar, in full
-
-      # comments run to end of line
-      codes:
-        P : 2 x rotatedSurface(3)      -- name : count x construction(arg)
-        S : 1 x steane
-      program:
-        merge Z[P[0][0]] Z[P[1][0]] -> c[0]
-        frameUpd X[P[1][0]]
-        when c[0]: frameUpd Z[P[0][0]]
-
-  An address is `family[block][logical]` — **the logical index is always written**, even at `k = 1`,
-  because `ResourceModelPins.lp39_surgery_cost_is_logical_index_dependent` proves it selects a
-  different cost inside one block.
-
-  ## THE CODE IS NAMED BY ITS CONSTRUCTION, NOT BY `(family, distance)`
-
-  `rotatedSurface(3)` has `n = 9`; `surfaceHGP(3)` has `n = 13`.  Both are distance-3 surface codes,
-  44% apart in qubit count.  A surface that accepted `surface(3)` would not determine
-  `phys_qubits`, so `codeOfName` below takes the CONSTRUCTOR name and nothing else.
-
-  ## Reuse, not a second loader
-
-  Path → text is `QParamSpec.Core.SourceLoad`, whose header states it *"depends on NOTHING but `IO`
-  and `String`, so it couples nothing"* and exists precisely so two rails share one file-inclusion
-  meaning.  Writing a second loader here would be the duplication the one-home rule forbids.
-  It is in another agent's column; this module IMPORTS it and never edits it.
-
-  **THE STALENESS TRAP.**  Editing a `.qec` file changes nothing Lake tracks, so a build after
-  such an edit REPLAYS.  After editing a `.qec`, make a content change to the `.lean` that reads it
-  before believing any result, green or red.
--/
 import FormalRV.QParamQEC.Statements
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
 import FormalRV.QEC.CodeDimension
@@ -43,6 +6,25 @@ import FormalRV.QParamSpec.Core.SourceLoad
 --   Its own header states what it trusts.  It pulls in ~16 MB of `BasisImport` oleans, which is
 --   why it is a MODULE and not four more lines here: the dependency should be greppable.
 import FormalRV.QParamQEC.CodeRegistry
+
+/-!
+# Reader for `.qec` declarations and statements
+
+This module reads `.qec` text into a `QecDecl` and its statements: the `codes:` lines (`parseCode`,
+`parseFamily`), addresses `family[block][logical]` with the logical index always written (`parseAddr`),
+Pauli factors (`parseFactors`), classical ranges (`parseCRange`) and round counts. A code is named by its
+construction, so `codeOfName`, the single closed registry of constructions, takes the constructor name
+(such as `rotatedSurface`) and nothing else, and path loading reuses `QParamSpec.Core.SourceLoad`. The
+`program[...]` section is read in `ParserProgram.lean`.
+
+A family and distance would not determine the code: the rotated surface code at distance 3 has
+`n = 9` and the hypergraph-product surface code `surfaceHGP 3` has `n = 13`, so a `surface(3)` would
+not fix the physical qubit count. The logical index of an address is written even at `k = 1`, because
+it can select a different cost inside one block (`lp39_surgery_cost_is_logical_index_dependent`).
+
+Editing a `.qec` file changes nothing Lake tracks, so a build after such an edit replays; change the
+`.lean` file that reads it before trusting a result.
+-/
 
 namespace FormalRV.QParamQEC.Parser
 

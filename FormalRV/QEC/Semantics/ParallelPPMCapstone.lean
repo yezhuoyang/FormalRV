@@ -1,44 +1,29 @@
-/-
-  FormalRV.QEC.Semantics.ParallelPPMCapstone
-  ──────────────────────────────────────────
-  **PARALLEL PPM ON A LIFTED-PRODUCT CODE, PROVED AT THE OPERATOR LEVEL.**
-
-  Everything the development has built lands here.  For the verified `t = 2` gadget on the
-  `[[15,3]]` lifted-product code `lp15`:
-
-  * its merged generators pairwise **commute as `2¹⁷ × 2¹⁷` complex matrices**, and that is derived
-    from the `GF(2)` clause the checker already runs (`mergedIsotropicOK`) via the symplectic
-    bridge — not from any matrix computation;
-  * the decode recipe's selected generators have **matrix product equal to the target's matrix**,
-    via the homomorphism of §2;
-  * therefore, by the instrument's decode theorem, **XOR-ing the two selected outcomes reads that
-    logical operator's eigenvalue on the post-measurement branch** — and this holds independently
-    for BOTH targets, from ONE merge.
-
-  That last sentence is what "parallel PPM" means, and §4 is it, as a theorem about operators on a
-  Hilbert space.
-
-  ## THE LINK THAT WAS MISSING
-
-  `recipeOK` gives a `GF(2)` identity: the target is the sum of selected merged generators.  Turning
-  that into a statement about operators needs `rowMat` to be multiplicative — a *projective*
-  homomorphism in general, because `X^aZ^b · X^cZ^d = (−1)^{b·c} X^{a+c}Z^{b+d}`.  On the X-type
-  sector the phase vanishes identically, and §2 proves the exact homomorphism there by induction on
-  the Kronecker recursion.  `lpBatch2`'s recipe selects rows 6,7 and 8,9, all X-type, so that is
-  exactly the case needed.
-
-  ## WHAT IS STILL NOT CLAIMED
-
-  This is the **algebraic/operator** layer: which operator is measured and how its outcome is
-  decoded.  It says nothing about outcome *probabilities* (no Born model here), code distance,
-  syndrome scheduling, or decoding under noise.  The honest name for the result is
-  `algebraicPPMCorrect`, and §5 states that limit as a theorem rather than a caveat.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.SympCommBridge
 import FormalRV.QEC.Semantics.SympGadgetLocality
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Parallel PPM on the lp15 code at the operator level
+
+For the verified two-target gadget `lpBatch2` on the [[15,3]] lifted-product code `lp15`, this
+module proves that the merged generators pairwise commute as `2¹⁷ × 2¹⁷` complex matrices, derived
+from the checker's GF(2) isotropy clause through the symplectic bridge
+(`lpBatch2_generators_commute`). It proves that the matrix map `rowMat` is multiplicative on the
+X-type sector (`rowMat_xType_mul`), so that the decode recipe's selected generators multiply to each
+target's matrix (`target0_is_product`, `target1_is_product`). By the instrument's decode theorem,
+XOR-ing the two selected outcomes then reads each logical operator's eigenvalue on the
+post-measurement branch, for both targets from one merge (`lpBatch2_parallel_ppm`), and
+`ancilla_cancels` and `surgery_not_direct_measurement` show that the ancilla does the work. The
+result concerns which operator is measured and how its outcome is decoded, not outcome
+probabilities, distance or noise, as `outcome_is_not_a_probability` states.
+
+`recipeOK` gives a GF(2) identity: the target is the sum of the selected merged generators. Turning
+it into an operator identity needs `rowMat` to be multiplicative, which in general holds only up to
+a phase, since `X^a Z^b · X^c Z^d = (−1)^{b·c} X^{a+c} Z^{b+d}`. On the X-type sector the phase
+vanishes, and §2 proves the exact homomorphism there by induction on the Kronecker recursion. That
+is the case needed: `lpBatch2`'s recipe selects merged rows 6, 7 (first target) and 8, 9 (second),
+all X-type.
+-/
 
 namespace FormalRV.QEC.Semantics.Capstone
 

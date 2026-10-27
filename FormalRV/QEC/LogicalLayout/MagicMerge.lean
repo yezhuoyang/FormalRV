@@ -1,34 +1,20 @@
-/-
-  FormalRV.QEC.LogicalLayout.MagicMerge
-  ─────────────────────────────────────
-  **DETAILED MULTI-BLOCK MERGE + useT / useCCZ as lattice surgery.**
-
-  Closes the two scoped gaps of the PPM→physical driver:
-
-    §1  MULTI-BLOCK MERGE.  A joint logical Pauli measurement spanning
-        several surface patches is one lattice-surgery merge on the
-        DIRECT-SUM (composite) code, with the joint support being the
-        per-block supports concatenated.  Built by `canonicalXSurgery`
-        over the composite code; its merged-code extraction circuit IS the
-        detailed physical merge (`prep`/`cx`/`meas`).
-
-    §2  useT / useCCZ.  A `useT` is one Z̄⊗Z̄ joint measurement between the
-        data patch and a fresh `|T⟩` magic patch (gate teleportation) plus
-        a classical S-correction frame update; a `useCCZ` is the verified
-        three-joint-measurement CCZ teleport block, each measurement a
-        merge.  The magic states are SUPPLIED on fresh physical patches
-        (no factory/supply concern — that lives below this level).
-
-  **d ROUNDS PER SURGERY (fault tolerance, honest).**  GE2021 stores
-  distance-`d` patches and lattice surgery is "code-depth limited" at `d`
-  (main.tex §Runtime, `d = 27`): each merge runs `tau_s = d` rounds of the
-  merged-code syndrome extraction so the timelike distance matches the
-  spacelike one.  We MODEL the `d` rounds in the circuit and count them;
-  we do NOT verify fault tolerance — the merged distance `d̃ = Θ(d)` is the
-  external residue (`SurgeryFaultTolerant`, cited not proven).
--/
 import FormalRV.QEC.LogicalLayout.PhysicalCompile
 import FormalRV.QEC.CodeBuilders
+
+/-!
+# Multi-block merges and magic-state consumption as lattice surgery
+
+This module realizes a joint logical Pauli measurement over several patches as one lattice-surgery
+merge on their direct-sum code (`compositeOf`, `mergeGadget`), with the per-block supports
+concatenated by `jointSupport`; its physical circuit `mergeCircuit` is `d` rounds of merged-code
+syndrome extraction (`mergeGadget_rounds`, `mergeCircuit_measCount`), and `mergeCircuit_correct`
+shows that a merge passing the surgery verifier measures exactly its joint logical Pauli. A `useT`
+becomes one Z̄⊗Z̄ merge between the data patch and a fresh `|T⟩` patch plus a classical S-correction
+(`useTCircuit`), and a `useCCZ` the three-merge CCZ teleport block (`useCCZCircuit`,
+`useCCZ_three_merges`), with the magic states supplied on fresh patches. The `d` rounds per merge
+are modelled and counted, but fault tolerance is not proved: the merged distance is an external
+assumption. `ge2021UseT` is a worked instance on two GE2021 distance-27 patches.
+-/
 
 namespace FormalRV.QEC.LogicalLayout
 

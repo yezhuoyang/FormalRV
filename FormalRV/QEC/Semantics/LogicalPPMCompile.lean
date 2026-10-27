@@ -1,44 +1,28 @@
-/-
-  FormalRV.QEC.Semantics.LogicalPPMCompile
-  ────────────────────────────────────────
-  **COMPILING A LOGICAL PPM PROGRAM ONTO AN LP CODE.**
-
-  Shor's algorithm compiles to a `PPMProg` — a sequence of Pauli-product measurements on the
-  ALGORITHM's qubits (`Descent/FactoringBridge.lean`, hypothesis-free at `N = 15` and `N = 16385`).
-  Running it on a qLDPC code means: each algorithm qubit is a LOGICAL qubit of the code, and each
-  `measure P` is realised by a surgery gadget.  This module is that realisation layer.
-
-  ## WHY IT IS PARAMETRIC AND NOT COMPUTATIONAL
-
-  Two facts force the design, and both were checked rather than assumed:
-
-  * `Descent/FactoringBridge.lean` imports `FormalRV.Shor.*`, which `QEC/` may not
-    (`scripts/checks/check_layering.py` R1/R2).
-  * The gadget library is data, so a larger code is a different input rather than a different proof.
-
-  So the compiler is stated `∀ program, ∀ realisation`, and the Shor program is one input.  This is
-  also the better design: a larger code, a different algorithm, or a wider batch is a different
-  input, not a different proof.
-
-  ## THE INTERFACE
-
-  A `Realization g` is a certificate that ONE logical Pauli is measured by the gadget `g`: the
-  selected merged generators, plus the facts that they lie in the generator set, are single-sector,
-  and sum to the lifted target.  `Realization.decodes` turns it into the operator statement.
-
-  A `Layer g` is a LIST of realisations **on the same gadget** — that is exactly parallel PPM: one
-  merge, several logical measurements.  §3 exhibits a genuine two-target layer on `lp15`.
-
-  ## WHAT REMAINS TO HOOK UP SHOR
-
-  §4 states it precisely, as a definition rather than prose: one needs a map from the program's
-  `PauliProduct` targets to encoded symplectic vectors (the `BatchEncoding` bridge), and a
-  `Realization` per measurement.  Neither is provided here, and neither is assumed.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.ParallelPPMGeneral
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Realizing logical PPM measurements by surgery gadgets on an LP code
+
+This module realizes the measurements of a logical PPM program by surgery gadgets, stated for every
+program and every realization. A `Realization g` certifies that one logical Pauli is measured by the
+gadget `g` (selected merged generators that lie in the generator set, are single-sector and sum to
+the lifted target), and `Realization.decodes` turns it into an operator statement; a `Layer g` is a
+list of realizations on the same gadget, several measurements in one merge (`Layer.all_decode`,
+`joint_decode_fst`, `joint_decode_snd`). It exhibits a two-target layer on `lp15` (`lp15Layer`,
+`lp15Layer_correct`) and a cross-block layer on `lpCross2` (`crossLayer`,
+`crossLayer_joint_decode`). `TargetIsLogical` names the obligation, not carried by the certificate,
+that a target is not in the merged stabilizer group, and `RealizesProgram` states what running a
+program still needs: a realization of every measured target.
+
+Each algorithm qubit is a logical qubit of the code and each `measure P` of the program is realized
+by a surgery gadget. The statements are parametric rather than about a fixed program because
+`FormalRV/QEC/` may not import `FormalRV.Shor.*` (rule R2 of `scripts/checks/check_layering.py`)
+and because the gadget library is data: a Shor program, a larger code or a wider batch is a
+different input, not a different proof. Hooking up an actual program needs two pieces of data that
+this module neither provides nor assumes: the encoding of the program's Pauli-product targets as
+symplectic vectors, and a `Realization` for each of its measurements.
+-/
 
 namespace FormalRV.QEC.Semantics.Compile
 

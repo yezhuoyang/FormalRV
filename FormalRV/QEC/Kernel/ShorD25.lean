@@ -1,60 +1,44 @@
-/-
-  FormalRV.QEC.Kernel.ShorD25
-  ───────────────────────────
-  **VANILLA SHOR, PARAMETRIC, COMPILED TO DISTANCE-25 LATTICE SURGERY.**
-
-  Everything built so far meets here: the parametric PPM program is written as a `QecProgS`, pushed
-  through `Compile.compileK` into the system-level `QECProg`, checked for syscall discipline, and
-  audited — all at `d = 25`, at `n = 1024`, without a loop ever being entered.
-
-  **`n = 1024` IS RSA-1024, NOT RSA-2048.**  Earlier revisions of this header and of §5 said
-  "RSA-2048" while instantiating `n = 1024`; the figures below are RSA-1024 figures and the label
-  has been corrected throughout.  RSA-2048 is `n = 2048`, which costs 8× more.
-
-  ## WHICH SHOR THIS IS
-
-  The TEXTBOOK decomposition, stated so it can be checked rather than trusted.  For an `n`-bit
-  modulus:
-
-      R = 2n     controlled modular multiplications  (the QPE exponent register)
-      A = n      controlled modular additions per multiplication
-      T = 2n−1   Toffolis per modular addition       (Cuccaro ripple-carry)
-      IQFT       a TRIANGULAR ladder: rotation `(i,k)` for every `k < i < R`
-
-  giving `R·A·T = 2n²(2n−1) ≈ 4n³` Toffolis — the vanilla `O(n³)` count.  This is **not**
-  Gidney–Ekerå's construction and is not windowed; it is deliberately the unoptimised algorithm, and
-  its figures should not be compared with an optimised paper's.
-
-  The bounds are carried as NAMED PARAMETERS `R`, `A`, `T` rather than as `2n`, `n`, `2n−1`.  That
-  keeps every count a product with no truncated subtraction, and §6 instantiates them at
-  `n = 1024`.
-
-  ## WHAT IS AND IS NOT ESTABLISHED
-
-  * **Structure and counts** — proved.  Seams, cycles and syscalls follow from the loop structure by
-    the uniformity shortcut, except the IQFT, whose triangular nest is summed EXACTLY (§4).
-  * **Physical qubits** — NOT a physical estimate, and the reason is STRONGER than "placeholder
-    layout".  `Compile.compileStmt` emits no `QECStmt.alloc` on ANY arm — only `request`/`merge`/
-    `extract`/`split`/`release`/`decode`/`magic`.  Since `Resource.stmtTiles` scores tiles only for
-    `alloc` and `request`, the tile peak of every compiled program is the routing corridor plus the
-    factory bank, and **the data register is not in the tile count at all — no choice of `Layout`
-    can put it there.**  So `physQubits` here is a corridor-and-factory figure, not a pessimistic
-    board estimate.  A real figure needs a residency walk (allocs − frees, running max) AND a
-    floorplan.  Both papers' space figure is a floorplan: GE2021 derives width from the factory
-    count and height as a band sum, `reg_height = ceil(register_len/(width−2))`.
-  * **Algorithmic correctness** — NOT addressed.  That this statement sequence computes a period
-    lives in `FormalRV/Descent/`; nothing here claims Shor works.
-  * The per-statement lowering is `Compile.compileStmt`, so a Toffoli becomes one `magicCCZ`, which
-    lowers to EIGHT `tBlock`s (the Cain–Xu 8T→CCZ gadget: 8 seams, 8 `|T⟩`), and an IQFT rotation
-    becomes a `magicT` plus a `measSel`.  This is Gidney-2025's magic architecture; GE2021 instead
-    consumes ONE AutoCCZ per Toffoli (1905.09749 §"we need to distill approximately 3 billion CCZ
-    states"), so our seam column is 2.67× and our magic column 8× that paper's, BY UNIT not by error.
--/
 import FormalRV.QEC.Kernel.Compile
 import FormalRV.QEC.Kernel.Audit
 import FormalRV.QEC.Kernel.Syscall
 import FormalRV.QEC.Kernel.Gadgets
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Textbook Shor compiled to distance-25 lattice surgery
+
+This module writes the textbook, unwindowed Shor decomposition as a parametric `QecProgS`
+(`vanillaShor`: `R` controlled modular multiplications of `A` modular additions of `T` Toffolis,
+then a triangular IQFT ladder), compiles it with `Compile.compileK` at `d = 25` (`shorKProg`), and
+proves its syscall discipline at every parameter (`shor_syscalls_are_disciplined`). It derives the
+seam count in closed form (`shor_merges`, with the triangular ladder summed exactly in
+`iqft_merges`), proves that cycles are `d` times seams for every compiled program
+(`compiled_cycles_eq_d_merges`), and derives every column for the whole program (`shor_column`,
+`shor_magic`, `shor_syscalls`, `shor_cycles`, `shor_checks`, `shor_latency`), instantiated at
+`n = 1024`, that is RSA-1024 (`shor_merges_rsa`). The program carries no data-register allocation,
+so its tile figure covers only the routing corridor and the factory bank, and it does not address
+algorithmic correctness.
+
+## Which Shor this is
+
+The textbook decomposition for an `n`-bit modulus: `R = 2n` controlled modular multiplications (the QPE
+exponent register), `A = n` controlled modular additions per multiplication, `T = 2n − 1` Toffolis per
+modular addition (Cuccaro ripple-carry), and an IQFT that is a triangular ladder with rotation `(i, k)` for
+every `k < i < R`. That gives `R·A·T = 2n²(2n − 1) ≈ 4n³` Toffolis, the unoptimised `O(n³)` count; it is
+neither Gidney–Ekerå's construction nor windowed, and its figures should not be compared with an optimised
+paper's. `R`, `A` and `T` are named parameters, not `2n`, `n`, `2n − 1`, so every count is a product with no
+truncated subtraction. RSA-2048 would be `n = 2048`, about 8× the Toffolis.
+
+## Lowering and limits
+
+A Toffoli is one `magicCCZ`, which `Compile.compileStmt` lowers to eight `tBlock`s (8T→CCZ: eight
+seams, eight `|T⟩`); an IQFT rotation is a `magicT` (one `tBlock`) and a `measSel`. Gidney–Ekerå 2021
+(arXiv:1905.09749) instead consumes one CCZ state per Toffoli, so the magic and seam columns differ from
+that paper's by unit, not by error. `compileStmt` emits no `QECStmt.alloc` and `Resource.stmtTiles`
+scores only `alloc` and `request`, so the data register is absent from the tile count under every
+`Layout`; a physical-qubit figure needs a residency walk and a floorplan. That the statement sequence
+computes a period is not addressed here.
+-/
 
 namespace FormalRV.QEC.Kernel.ShorD25
 

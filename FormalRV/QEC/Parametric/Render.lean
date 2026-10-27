@@ -1,29 +1,17 @@
-/-
-  FormalRV.QEC.Parametric.Render
-  ──────────────────────────────
-  **THE HUMAN-READABLE SURFACE-CODE PROGRAM.**  Definitions only (house rule: spec ⟂ proof);
-  the guards and theorems are in `RenderCheck.lean`.
-
-  Owner's requirement, verbatim: *"design a clear pretty printed Syntax, so Human being can
-  actually read the compiled parametric program"*, and *"the d round syndrome extraction / Logical
-  measurement must exist (For fixed d)"*.
-
-  So every quantum statement prints THREE lines that a human can check independently:
-
-      LOGICAL   what logical operator is measured, on which patches
-      SURGERY   the lattice-surgery merge that realises it, and its d rounds of syndrome
-                extraction — the fault-tolerance content, printed as a number, not implied
-      FRAME     what classical Pauli-frame update follows
-
-  and loops print as loops, so the listing is a few hundred lines regardless of N.
-
-  ## The printout is the cheapest detector for the blindness defect
-
-  `compilePPM` (StimDriver.lean:60) maps `useT q` and `measure c P` to the same circuit.  If a
-  lowering is still blind, its two statements PRINT IDENTICALLY.  `RenderCheck.lean` turns that
-  into an actual check rather than an invitation to eyeball it.
--/
 import FormalRV.QEC.Parametric.Syntax
+
+/-!
+# Pretty printer for parametric surface-code programs
+
+This module renders a parametric QEC program (`QecProgS`) as text a human can check. Every quantum
+statement prints a `LOGICAL` line naming the measured logical operator and its patches and one
+`SURGERY` line per merge with its `d` rounds of syndrome extraction, magic-state statements add a
+`FRAME` correction line, and frame updates print a `FRAME` line marked as using no physical
+operations (`renderStmtS`, `surgeryLine`). Loops print as loops, so the listing stays short whatever
+the parameters (`renderProgS`, `renderProgram`, `render`), and patches are named by a `BoardStyle`,
+as in `sd27[j+1]`, rather than by global wire index (`renderPatch`, `renderLogicalOp`). The module
+holds definitions only.
+-/
 
 namespace FormalRV.QEC.Parametric
 

@@ -1,35 +1,20 @@
-/-
-  FormalRV.Framework.QECCodeInstances — concrete QEC code
-  instances (identifiers for implementer submissions).
-
-  Codes provided:
-  * Steane [[7, 1, 3]]
-  * Surface code at distances d = 3, 5, 7, 11, 25
-    (non-rotated count: [[d², 1, d]])
-  * Bivariate-bicycle qLDPC [[144, 18, 12]] (Cain–Xu et al. 2026
-    space-efficient memory code variant)
-
-  Each code carries `(n, k, d)`; concrete parity matrices `hx`,
-  `hz` are filled in per-submission (`steane_713_parity` below
-  for the demonstrative Steane case).
-
-  ## L4 → L3 contract: implementer-supplied, not framework-derived
-
-  Per John's directive (2026-05-25): the cycle-level logical
-  error rate is an INPUT to the framework, justified by the
-  implementer through their lower-level code analysis (Monte
-  Carlo, analytic ansatz, decoder model, etc.).  The framework
-  does NOT compute it from `p_g` and `d`; that would presuppose
-  a specific code family + subthreshold formula, which is the
-  implementer's responsibility.
-
-  Concretely: the implementer supplies per-syscall error rates
-  already computed; the framework composes them via union bound.
-
-  No Mathlib dependency; pure Nat for `decide`.
--/
-
 import FormalRV.Framework.L4_QECCode
+
+/-!
+# Concrete QEC code instances by parameters
+
+This module defines concrete codes as `QECCode` records carrying `(n, k, d)`, as identifiers for
+implementer submissions: the Steane [[7,1,3]] code (`steane_713`), non-rotated surface codes at
+distances 3, 5, 7, 11 and 25 (`surface_d3`, `surface_d5`, `surface_d7`, `surface_d11`,
+`surface_d25`), and the [[144,18,12]] bivariate-bicycle code (`lp_144_18_12`). Their parity matrices
+are left empty, to be filled in per submission, and `steane_713_with_parity` gives the Steane code
+with its concrete Hamming-code parity matrices.
+
+The records carry code parameters only; nothing here computes a logical error rate. The
+cycle-level logical error rate is an input that the implementer justifies through their own code
+analysis (Monte Carlo, analytic ansatz, decoder model). The framework does not derive it from `p_g`
+and `d`, which would presuppose a code family and a subthreshold formula.
+-/
 
 namespace FormalRV.Framework
 

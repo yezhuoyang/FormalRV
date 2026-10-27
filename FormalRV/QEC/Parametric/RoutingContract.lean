@@ -1,34 +1,20 @@
-/-
-  FormalRV.QEC.Parametric.RoutingContract
-  ───────────────────────────────────────
-  **ROUTING AS A COSTED CONTRACT — so the qubit/gate counts are EXACT modulo a named assumption.**
-
-  Full geometric routing for lattice surgery is a research problem (`COMPILER_DESIGN.md` §4: the
-  repo has no d-proportional seam, the emitter is kind-blind, and there is no boundary typing).
-  Rather than fake it, this module makes routing an **interface**: a `RoutingSpec` supplies the
-  routing-qubit and round cost of a merge, and everything downstream is proved EXACTLY against that
-  interface.  The resource numbers are then correct *up to the contract*, and the contract is
-  named, inspectable and swappable.
-
-  This is the shape the repo already uses at the System layer (`PPMScheduleCert` bundles an
-  architecture + SysCall stream + invariants); here it is applied at the QEC layer so the counts
-  land on the parametric program.
-
-  ## What is PROVED here (not assumed)
-
-  * Counts are computed in **O(syntax)** — a loop contributes `trips × body`, never expanded.
-  * A loop's ROUTING PEAK does **not** grow with the trip count (routing is reused between
-    sequential merges) — proved, not asserted.
-  * The counts are **derived from the program**: §6's negative controls fail if the program is
-    replaced by `skip`, or if a merge's arity changes.  A tally that survives replacing the program is a
-    spreadsheet, which this repo has shipped before.
-
-  ## What is ASSUMED (the contract)
-
-  Exactly the fields of `RoutingSpec` plus `RoutingSpecOK`.  Nothing else about geometry is used.
--/
 import FormalRV.QEC.Parametric.Syntax
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Lattice-surgery routing as a costed contract
+
+This module makes routing an interface: a `RoutingSpec` gives the routing qubits and rounds of a
+merge over `k` patches at distance `d`, and `RoutingSpecOK` its obligations (a merge runs `d` rounds
+and consumes routing space), so every count is exact relative to that named contract;
+`stripRouting`, one width-`d` channel per participating patch, is an instance (`stripRouting_ok`).
+Per-statement and program costs (`stmtMerges`, `stmtRouting`, `progMerges`, `progRounds`,
+`progPeakRouting`, `progPhysQubits`) are computed from the syntax of a `QecProgS` without unrolling
+loops, and `peak_routing_loop_invariant` shows that a loop's routing peak does not grow with its
+trip count. The controls `tally_is_program_dependent`, `routing_depends_on_arity` and
+`frame_costs_nothing` show that the counts depend on the program, and a QPE-shaped loop at d = 27 is
+worked out (`qpeLoop_merges`, `qpeLoop_rounds`, `qpeLoop_routing_peak`).
+-/
 
 namespace FormalRV.QEC.Parametric
 

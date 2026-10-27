@@ -1,27 +1,16 @@
-/-
-  FormalRV.PPM.Syntax.Program
-  ───────────────────────────
-  THE PPM program syntax (John's notation, 2026-06-10):
+/-!
+# PPM program syntax over sparse Pauli products
 
-      c2 = Measure X[0]Z[1]X[3]              -- outcome-binding measurement
-      if c2 == 1 then X[0]Z[2] else skip      -- explicit Pauli-frame correction
-      frame Z[4]                              -- unconditional frame update
-      useT / useCCZ                           -- magic-state consumption
-
-  A PPM program is a SYNTAX TREE: a list of statements over sparse Pauli
-  products (`X[0]Z[1]X[3]` = the Pauli with X on qubit 0, Z on qubit 1, X on
-  qubit 3, identity elsewhere — identity factors are unrepresentable by
-  construction).  Measurements bind their ±1 outcome to classical slots
-  `c0, c1, …` in program order; corrections fire on the XOR-parity of bound
-  slots (covering both single-outcome `if c2 == 1` and the multi-outcome
-  parity corrections lattice surgery needs).
-
-  This file is the LEAF IR: **zero imports**, pure `Nat`/`List`/`Bool` data —
-  the honest-resource discipline requires the `Resource/` counters to walk
-  exactly this tree, so it must not depend on any semantics, compiler, or
-  gadget builder.  (Human-readable `ppm! { … }` notation: `Notation.lean`;
-  semantics: `PPM/Semantics/ProgramSemantics.lean`, Phase C; the
-  `Gate → PPMProg` compiler: Phase D.)
+This module defines the PPM program IR as plain data with no imports: sparse Pauli products
+(`PKind`, `PFactor`, `PauliProduct`, canonical when `sortedStrict`), statements `PPMStmt`
+(`measure`, the selective measurements `measureSel` and `measureSel2`, `frame`, the
+parity-conditioned corrections `correct` and `correctQ`, `record`, `useT`, `useCCZ`) and programs
+`PPMProg`. Measurements bind their outcomes to PPM slots in program order, and `record` alone writes
+the separate register of the higher program's records. It defines the decidable well-formedness
+checks `PPMProg.wf`, `PPMProg.rwf` and `PPMProg.wfAll` and the space readouts `PPMProg.width` and
+`PPMProg.cwidth`, and proves that they compose over append (`PPMProg.wfFrom_append`,
+`PPMProg.width_append`, `PPMProg.cwidth_append`). The `Resource/` counters and
+`Semantics/ProgramSemantics.lean` walk this tree.
 -/
 
 namespace FormalRV.PPM.Prog

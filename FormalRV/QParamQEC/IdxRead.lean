@@ -1,55 +1,28 @@
-/-
-  FormalRV.QParamQEC.IdxRead
-  ──────────────────────────
-  **THE READER FOR `IdxExpr` — one per layer, at the layer that owns the type.**
-
-  `IdxExpr` (`Parametric/Syntax.lean:42`) is the QEC layer's symbolic index type.  Its PRINTER
-  (`IdxExpr.fmt`, `:68`) has always lived beside it; its READER lived one layer UP, inside
-  `QParamSys/Parser.lean`, because the System surface was the first to need one.
-
-  **That placement blocked the `.qec` surface.**  `QParamQEC` is the QEC layer's own surface, so
-  importing `QParamSys.Parser` to reach `parseIdx` would point UP: QEC-surface → System-surface.
-  The alternative — a second reader inside `QParamQEC` — is the duplication the one-home rule
-  forbids, and it would be a reader for a printer it does not sit beside, free to drift from
-  `IdxExpr.fmt` in exactly the way `GExpr.prettyP`'s precedence bug drifted from its own.
-
-  ⇒ **THE READER BELONGS TO THE LANGUAGE, NOT TO THE IR.**  `IdxExpr` is the QEC kernel's type and
-  stays in `QEC/Parametric/Syntax.lean`; reading `.qec` TEXT is `QParamQEC`'s job, so the reader
-  lives here.  `QParamSys/Parser.lean` imports it — System surface reaching DOWN to the QEC surface,
-  which is the direction the layering allows.  Nothing is duplicated and nothing points up.
-
-  An earlier draft of this file lived in `FormalRV/QEC/Parametric/`.  That was wrong: it put
-  language machinery in the IR's home, which is exactly the scattering the owner's rule forbids —
-  *"define everything in QParamQEC and QParamSpecQEC"*.
-
-  ## What this reader guarantees, and what it does not
-
-  * It is the EXACT inverse of `IdxExpr.fmt` on precedence: `+`/`-` at 10, `*` at 20 (all left
-    associative), `^` at 30 (right associative).  `opInfo` below carries that table, and
-    `QParamSys/RoundTrip.lean` is what holds the pair to it.
-  * **Every token must be consumed.**  A trailing `)` is a REFUSAL, not a silent truncation — the
-    defect class that made `.qppm`'s `parseFor` read `i < (if w1 < m then …)` as the fragment
-    `(if w1 `.
-  * `/` and `%` bind at `*`'s level and are LEFT associative, matching `IdxExpr.fmt`.
-
-  Two recursions carry fuel (`lexAux`, `pExpr`/`pClimb`) because neither is structural on its
-  argument.  Both bounds are derived from the token count, so neither can silently truncate: the
-  fuel is always enough, and `parseIdx` refuses rather than returning a prefix.
-
-  **AND `lexAux` CARRIES AN ACCUMULATOR, WHICH IS NOT STYLE — IT IS THE DIFFERENCE BETWEEN
-  READING THE PAPER LISTINGS AND CRASHING ON THEM.**  Written the obvious way —
-  `(lexAux f rest).map (Tok.plus :: ·)` — the cons happens AFTER the recursive call returns, so the
-  native stack depth is the TOKEN COUNT of the line.  `Gidney2025.sysprog`'s widest line is
-  68,044 characters (≈ 20,000 tokens) of `rv_ancillabase` offset arithmetic and Lean died with
-  *"deep recursion was detected at 'interpreter'"* — not a parse error with a line number, a
-  CRASH, on the largest of the three artifacts whose numbers this whole layer exists to state.
-  With `acc` the recursion is a genuine tail call and the depth is 1.  `List.reverse` is
-  tail-recursive too, so nothing above is reintroduced at the end.
-  The repo has taken this exact failure four times before — `costOf`, `parseBlockAcc`, `sortBy`
-  and `prettyAt` all carry the same note.  A walk that dies on big inputs is a walk that silently
-  stops checking the interesting cases.
--/
 import FormalRV.QParamQEC.IdxExpr
+
+/-!
+# Reader for `IdxExpr`
+
+This module parses `IdxExpr` index expressions for the `.qec` surface, by lexing (`lex`) and precedence
+climbing (`pClimb`), with `parseIdx` as the entry point. Its precedence table `opInfo` is that of the
+printer `IdxExpr.fmt` (`+` and `-` at 10, `*` at 20, `^` at 30 and right associative), and every token
+must be consumed. It sits in `QParamQEC` so that the `.qec` reader need not import the System surface.
+
+`QParamSys/Parser.lean` imports this reader (the System surface reaching down to the QEC surface),
+so there is one reader, beside the printer it inverts. `/` and `%` bind at `*`'s level and are left
+associative, as in `IdxExpr.fmt`; `QParamSys/RoundTrip.lean` is what holds the reader to the printer.
+A trailing `)` is a refusal, not a silent truncation.
+
+## Fuel and stack depth
+
+`lexAux` and `pExpr`/`pClimb` carry fuel because neither recursion is structural on its argument.
+The bounds come from the input length (characters for `lexAux`, tokens for `pExpr`), and running
+out yields a refusal, never a parsed prefix. `lexAux` carries an accumulator so that every arm is a
+tail call and the stack depth is 1. Written as `(lexAux f rest).map (Tok.plus :: ·)` the native
+stack depth would be the token count of the line, and the paper system listings (Gidney2025) have
+lines of tens of thousands of characters of `rv_ancillabase` offset arithmetic, on which Lean dies
+with "deep recursion was detected" rather than a parse error.
+-/
 
 namespace FormalRV.QParamQEC
 
@@ -77,7 +50,7 @@ private def isIdentCont (c : Char) : Bool := c.isAlphanum || c == '_'
 `lexAux s.length` is always enough.
 
 **`acc` HOLDS THE TOKENS READ SO FAR, IN REVERSE.**  Every arm is a TAIL CALL, so the stack
-depth is 1 whatever the line length — see the note in the header for the 68,044-character
+depth is 1 whatever the line length — see the module docstring for the very long paper
 line that forced this shape.  `lex` reverses once at the end. -/
 private def lexAux : Nat → List Char → List Tok → Option (List Tok)
   | 0, cs, acc => if cs.isEmpty then some acc.reverse else none

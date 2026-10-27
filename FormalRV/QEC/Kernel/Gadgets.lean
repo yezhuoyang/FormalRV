@@ -1,46 +1,30 @@
-/-
-  FormalRV.QEC.Kernel.Gadgets
-  ───────────────────────────
-  **THE CONCRETE SYNDROME-EXTRACTION CIRCUIT, AND THE TWO MAGIC GADGETS.**
-
-  Three gaps are closed here.
-
-  ## §1–2. Syndrome extraction as a CIRCUIT, not a round count
-
-  `extract r` contributed `r` to the cycle column and nothing else — no `prep`, no `cx`, no `meas`.
-  §1 charges it the repo's own per-round structure: one `prep` and one `meas` per stabilizer check
-  per round, and `cxPerCheck` CNOTs per check (`ResourceLayers.PhysSpec`,
-  `PhysCircuit.CheckBlock.ops`).  §2 proves the charge IS `ResourceLayers.surgeryPhys`, so this is
-  the repo's circuit model instantiated, not a second one.
-
-  The check count depends on the merged code, i.e. on the merge's ARITY.  The walk therefore takes
-  the arity as a PARAMETER supplied by the caller, rather than inferring it: the syscall discipline
-  forbids nested seams (`Syscall`), so within one surgery block the arity is fixed and the caller
-  knows it.  Threading it implicitly through the AST would be guessing.
-
-  ## §3. The T gate by state teleportation
-
-  The logical `|T⟩` is a SYSTEM CALL (`QECStmt.magic .tState`) — its distillation is out of scope by
-  the owner's scoping.  What is compiled here is the teleportation circuit that CONSUMES it: a joint
-  `Z̄⊗Z̄` merge against the magic patch, its extraction, and a decode before the outcome-conditioned
-  correction.  The correction itself is a CLIFFORD (an `S`), tracked in the frame and therefore free
-  at this layer — `QECStmt` has no frame node for exactly that reason.
-
-  ## §4. `CCZ` from eight `|T⟩`
-
-  Cain–Xu's `CCZ` gadget consumes **8** `|T⟩` states.  It is modelled here as eight T-teleportations
-  — which is its magic, seam, syscall and extraction cost — plus a Clifford fixup that is free at
-  this layer.
-
-  **STATED, NOT CLAIMED**: the number 8 is the paper's, and the RESOURCE SHAPE (8 draws, 8 merges,
-  8 decodes) is what is modelled.  The exact Clifford tail of the paper's construction is NOT
-  transcribed, so this is not a paper-faithful circuit transcription and must not be cited as one.
-  It is a faithful account of the gadget's magic and surgery cost, and nothing more.
--/
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.QEC.Kernel.Syscall
 import FormalRV.QEC.Parametric.ResourceLayers
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Syndrome extraction as a circuit, and the T and CCZ magic gadgets
+
+This module charges `extract` as a circuit: `progChecks`, `progPreps`, `progMeas` and `progCX`
+count one preparation and one measurement per check per round and `cxPerCheck` CNOTs per check, at
+a merge arity supplied by the caller, and `stmtChecks_is_surgeryPhys` and `extract_columns_agree`
+show the charge equals `ResourceLayers.surgeryPhys`. `tGadget` is the T gate by state
+teleportation: a `|T⟩` drawn by syscall, a Z̄⊗Z̄ merge against the magic patch, its extraction and
+a decode, with its costs (`tGadget_cost`, `tGadget_checks`). `cczFrom8T` models the Cain–Xu CCZ
+gadget as eight T-teleportations, giving its magic, seam, syscall and extraction cost
+(`cczFrom8T_cost`, `cczFrom8T_cycles`); the Clifford tail of the paper's construction is not
+transcribed, so it is a resource shape and not a circuit transcription.
+
+## Scope
+
+The merge arity is a parameter rather than inferred from the program: the syscall discipline forbids nested
+seams, so within one surgery block the arity is fixed and known to the caller. The `|T⟩` state is a system
+call (`QECStmt.magic .tState`) and its distillation is out of scope. The outcome-conditioned correction after
+a teleportation is a Clifford (`S`) tracked in the Pauli frame, and the CCZ gadget's Clifford fixup likewise,
+so both are free at this layer. The count of eight `|T⟩` per CCZ is the paper's; what is modelled is its
+shape of eight draws, eight merges and eight decodes.
+-/
 
 namespace FormalRV.QEC.Kernel.Gadgets
 

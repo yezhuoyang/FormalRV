@@ -1,36 +1,29 @@
-/-
-  FormalRV.QParamQEC.Statements
-  ───────────────────────────────
-  **THE `.qec` STATEMENT SURFACE — `merge` / `extract` / `frameUpd` OVER LOGICAL ADDRESSES.**
-
-  Definitions only (house rule: spec ⟂ proof); pins in `StatementsPins.lean`.
-
-  ## NO NEW PROGRAM IR, AND NONE WAS NEEDED
-
-  I had this down as blocked on "extend `QecProgS` or add a sixteenth QEC IR".  Both were wrong.
-  `BlockAddressing.BlockLayout` already carries *"the USER-SUPPLIED map from virtual logical index
-  `i` to `map[i] : LogicalAddr`"* — so a structured address `family[block][logical]` is a VIEW of
-  the flat virtual index `QecStmtS` already uses.
-
-  ⇒ This module is **smart builders**: they take `Addr`s, resolve them against the `codes:`
-  declaration, and emit ordinary `QecStmtS` values.  `check_one_syntax_per_layer` stays at
-  QEC = 15.  Nothing downstream of `QecStmtS` — `compileK`, `schedStmt`, the CainXu headline
-  theorems and their published magic-state figures — is touched.
-
-  ## The flat index convention
-
-  Families are laid out consecutively; each block of a family contributes its `k` logical qubits:
-
-      flatIdx (fam, b, l) = famOffset(fam) + b * k_fam + l
-
-  It is TOTAL only on legal addresses.  Every builder is `Option`-valued and returns `none` on an
-  illegal one, because the alternative — a silent flat index — is the `.getD 0` vacuity
-  `LayoutPins.xWtAt_out_of_range_is_none` exists to block.  A refused address must not become
-  wire 0.
--/
 import FormalRV.QParamQEC.Layout
 import FormalRV.QEC.Parametric.Syntax
 import FormalRV.QEC.Kernel.Syntax
+
+/-!
+# Builders for `.qec` statements over logical addresses
+
+This module defines smart builders for the `.qec` statement surface: they resolve
+`family[block][logical]` addresses against the `codes:` declaration to the flat virtual logical index
+(`flatIdx`, `flatPatch`) and emit ordinary statements, adding no new program IR. The builders are
+`mergeAt`, `mergeBatchAt`, `extractStmt`, `splitStmt`, `decodeStmt`, `magicStmt`, `frameStmt` and
+`condFrameStmt`, each `Option`-valued so that an unresolvable address is an error. The surgery cost of a
+built merge comes from the declaration (`mergeWt`, `mergeAncData`, `mergeAncCheck`). The checks are in
+`StatementsPins.lean`.
+
+A structured address is a view of the flat virtual logical index, which is why no new IR is
+needed. Index convention: families are laid out consecutively in declaration order and each block of
+a family contributes its `k` logical qubits, so
+
+    flatIdx D (fam, b, l) = famOffset D fam + b * k_fam + l
+
+and the flat patch index is `famPatchOffset D fam + b`. A built `LFactor` keeps the patch and the
+in-block logical index apart. Both resolutions are defined only on legal addresses (`addrOK`): a
+builder returns `none` on an illegal one rather than a default index, so a refused address can never
+become wire 0 (the same rule as `xWtAt`, pinned by `xWtAt_out_of_range_is_none` in `LayoutPins`).
+-/
 
 namespace FormalRV.QParamQEC
 
@@ -114,7 +107,7 @@ def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option QECStmt :=
 
 Deliberately NOT `commonAxis`-based: `File.lean`'s `targetAt` (`File.lean:934`) maps `factorAt`
 per factor, so forcing a uniform axis here would make the two readers disagree about the same text
-— which is the one defect this module's header forbids. -/
+— which is a defect in itself. -/
 def targetOfFactors (D : QecDecl) (fs : List (PKind × Addr)) : Option LTarget :=
   fs.mapM (fun p => factorAt D p.1 p.2)
 

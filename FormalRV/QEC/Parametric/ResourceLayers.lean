@@ -1,58 +1,39 @@
-/-
-  FormalRV.QEC.Parametric.ResourceLayers
-  ──────────────────────────────────────
-  **THREE INDEPENDENT RESOURCE LAYERS, WITH CROSS-CHECKS BETWEEN THEM.**
-
-  The point of an independent count is that it can DISAGREE.  Each layer below is a fresh AST walk
-  written without reference to the layer above, and each is then proved to AGREE with the counter
-  the repo already has.  Agreement between two independently-written walks is evidence; a single
-  walk asserting its own total is not.  (This repo has shipped a resource "match" that was a
-  hand-transcribed ledger.)
-
-      L1  PPM LAYER       — walk `PPMProg`, count measurements / T / CCZ / frame / outcome slots.
-                            Cross-checked against `Resource/PPMCount.lean`'s `countMeas`,
-                            `countMagicT`, `countMagicCCZ`, `countCorrect`, and `PPMProg.cwidth`.
-      L2  PHYSICAL LAYER  — walk the compiled `List LSPhase`, count VIRTUAL physical gates
-                            (`prep` / `cx` / `meas`) and rounds.  Priced by a `PhysSpec` contract,
-                            since the per-round check structure of the merged code is a modelling
-                            input, not a theorem (`COMPILER_DESIGN.md` §4).
-      L3  T FACTORY       — a costed SYSCALL.  The factory's construction is out of scope by the
-                            owner's scoping; only its qubit cost and finite bandwidth are modelled.
-
-  ## THE T COUNT IS NOT AMBIGUOUS — THE FLAT SYNTAX UNDER-DECLARES
-
-  Counting T states in a PPM program is exactly what it looks like: walk the AST, count the magic
-  markers.  The difficulty is not in the counting; it is that the FLAT `PPMProg` syntax cannot
-  express all of its own magic consumption.
-
-  `lowerRotN` lowers a depth-`e` rotation.  At `e ≥ 4` it emits a CASCADE (`headBlock ++ cascTail`,
-  LowerRotN.lean:207-218) that allocates `e−2` magic wires (`rotAncN`, :186-192) but marks only ONE
-  of them with a `.useT` — the one in `condTail` (:171-175).  The other magic states are consumed by
-  `condBlock`'s `measureSel` statements (:164-167) measuring against magic wires, and `PPMStmt` has
-  no way to say "this measurement consumes a magic state".  So `countMagicT`, which counts `.useT`,
-  returns fewer than the program really uses.  The AST under-declares; the tally is honest about the
-  AST it is given.
-
-  The repo already solved this, and the fix is a SYNTAX fix, exactly where it belongs: the annotated
-  IR `PPMProgN` has a `.useMagic` constructor (MagicLedger.lean:91-93) that marks EVERY consumption,
-  and the deficit is closed-form:
-
-      magicMarkCount_exactShorPPMFrameN_deficit (FrameProgN.lean:548-551) :
-        magicMarkCount (exactShorPPMFrameN …)
-          = countMagicT (exactShorPPMFrame …) + deepMagicCount (frameQpeRots …)
-
-  i.e. the true one-qubit magic count is the `.useT` count PLUS one per depth-`≥ 4` rotation.
-
-  **CONSEQUENCE FOR THIS MODULE.**  `ppmRes.tStates` counts `.useT`, which is correct for the flat
-  syntax and WRONG as a factory demand for the Shor program.  Any factory sizing must be driven by
-  `magicMarkCount` on the ANNOTATED program, not by `countMagicT` on the flat one.  L1 below is
-  therefore correct-as-specified but must not be used for the headline until it reads the annotated
-  IR.  This is recorded rather than silently corrected, because the correction changes the number.
-
--/
 import FormalRV.QEC.Parametric.SurgeryFlat
 import FormalRV.Resource.PPMCount
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Independent PPM, physical and T-factory resource layers
+
+This module counts resources in three layers, each an independent walk cross-checked against an
+existing counter. The PPM layer `ppmRes` counts the measurements, T states, CCZ states, frame
+updates and outcome slots of a `PPMProg` and agrees with `countMeas`, `countMagicT` and
+`countMagicCCZ` (`ppmRes_meas`, `ppmRes_tStates`, `ppmRes_cczStates`) and with the magic counts of
+the compiled program (`compiled_tStates_matches`, `compiled_cczStates_matches`), and
+`seams_from_ppmRes` relates the seam count to the measurement and magic counts. The physical layer
+prices the extraction rounds of a merge by a `PhysSpec` contract (`surgeryPhys`, `rotatedPhys`), and
+the T factory is a costed syscall with a qubit cost and a finite bandwidth (`TFactorySpec`,
+`factoryQubits`, `magicSupplyUs`). Because the flat `PPMProg` syntax marks only part of its magic
+consumption with `useT`, `ppmRes.tStates` is the `useT` count, not the factory demand of a program
+with deep rotations (see below).
+
+## Scope of the layers
+
+The physical layer counts virtual gates (`PhysRes`: preps, CNOTs and measurements) over the
+extraction rounds of a merge. The per-round check
+structure of the merged code is a modelling input, not a theorem, so it is a `PhysSpec` contract,
+like routing. For the T factory only the qubit cost and the finite bandwidth are modelled; its
+construction is out of scope.
+
+## The flat syntax under-declares magic
+
+`lowerRotN` lowers a depth-`e` rotation with `e ≥ 4` to a cascade (`headBlock ++ cascTail`) that
+allocates `e − 2` magic wires but marks only the one in `condTail` with `useT`. The other magic
+states are consumed by the measurements of `headBlock` and `condBlock` against magic wires, and
+`PPMStmt` has no way to say that a measurement consumes a magic state. So `countMagicT`, and with it
+`ppmRes.tStates`, is exact for the flat syntax it is given but returns fewer T states than such a
+program uses. A factory demand must count every consumption, not `countMagicT` on the flat program.
+-/
 
 namespace FormalRV.QEC.Parametric.ResourceLayers
 
@@ -189,7 +170,7 @@ theorem seams_from_ppmRes (p : PPMProg) :
 /-! ## §4. THE T-COUNT AMBIGUITY, RECORDED.
 
 `countMagicT` is the number of T states the FLAT program consumes.  It is not the only "T count" in
-the repo, and the two differ by a proved strict inequality (module header).  L1 counts the former;
+the repo; they differ on deep rotations (module docstring).  L1 counts the former;
 `cczStates` is tracked separately rather than folded into a T-equivalent, because the CCZ→T
 conversion factor is a modelling choice and would silently change the headline. -/
 

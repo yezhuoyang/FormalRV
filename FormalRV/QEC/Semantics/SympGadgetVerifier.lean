@@ -1,43 +1,37 @@
-/-
-  FormalRV.QEC.Semantics.SympGadgetVerifier
-  ─────────────────────────────────────────
-  **THE BATCH-GADGET VERIFIER ON THE SYMPLECTIC REPRESENTATION.**
-
-  A retired X-type predecessor carried targets as `BoolVec`s over the data qubits, so an honest
-  `Z̄`- or `Ȳ`-type logical measurement is not merely rejected — it is INEXPRESSIBLE.  Cain–Xu's
-  instruction set is `Z̄_i P̄` (main.tex:444) and the general scheme it cites (cowtan2025parallel,
-  main.tex:439) covers `Ȳ` and mixed `X̄/Z̄`.
-
-  Here a Pauli up to phase on `m` qubits is ONE vector of `2m` bits — the X-sector followed by the
-  Z-sector — and commutation is the symplectic form `⟨(x₁|z₁),(x₂|z₂)⟩ = x₁·z₂ + z₁·x₂`.
-
-  ## WHAT THE MOVE BUYS (each is a clause count, not a slogan)
-
-  | X-type verifier | symplectic verifier |
-  |---|---|
-  | `dataCssOK` + `cssOK` (`mx·mzᵀ = 0`) | `dataIsotropicOK` + `mergedIsotropicOK` — these are strictly stronger only because the CARRIER is larger: a `(mx,mz)` pair cannot REPRESENT a merged group with a mixed-type generator, so `orthogonal` is not weaker on CSS input, it is undefined off it.  A surgery seam row `Y₀X₁Z₂·X_anc` is exactly such a generator |
-  | `preservesOK` + `preservesZOK` | `preservesOK` — one clause |
-  | `noExtraOK` + `noExtraZOK` | `noExtraOK` — one clause, and stated ADDITIVELY so no `Nat` truncation can satisfy it |
-  | `freshOK` + `independentOK` | `independentModStabOK` — one clause, and STRICTLY STRONGER (§4) |
-  | `targetsAreLogicalOK` | retained, see §6: implied by the others but not yet derivable in this repo |
-  | — | `ancillaSaturatedOK` — new, and it is what makes `k_merged = k_data − t` a THEOREM |
-
-  13 clauses → 9, with two of the survivors strictly stronger than the pair they replace.
-
-  ## THE LEDGER
-
-  `k_ledger` (§3) derives `k_merged + t = k_data` from the clauses.  So the logical-count criterion
-  is not a fourteenth clause to be checked — it is the CONSEQUENCE of the nine, which is the honest
-  place for it: a checker that also checked `k_merged = k_data − t` would be checking its own
-  theorem.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QEC.GF2Rank
 import FormalRV.QEC.CSSCode
 import FormalRV.QEC.CodeDimension
 import FormalRV.QEC.Codes.LiftedProduct.LPLogicalBasis
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The batch surgery-gadget verifier on the symplectic representation
+
+This module represents a phase-free Pauli on `m` qubits as one `2m`-bit vector `SPauli` (X-sector
+then Z-sector), with commutation given by the symplectic form `sympBit` and pairwise commutation by
+`isotropic`, so Z-type, Y-type and mixed logical targets are expressible. It defines the claimed
+batched surgery gadget `SympGadget` and its checker `SympGadget.verify`, the conjunction of clauses
+such as `mergedIsotropicOK`, `measuresOK`, `releaseOK`, `independentModStabOK`, `ancZSaturatedOK`
+and `qldpcOK`, and derives the logical-count ledger `k_merged + t = k_data` from them (`k_ledger`,
+`k_ledger_verified`). It checks positive controls (`goodX`, `goodZ`, `goodY`, the deformed
+`cohenSymp`, and `lp15GraphGadget` on the `[[15, 3]]` lifted-product code `lp15`) and negative
+controls that are rejected with the failing clause named (`productIsAStabilizer`, `freeAncilla`,
+`anticommutingMerge`, `overMeasures`, `dropsZChecks`).
+
+The symplectic carrier is needed because Cain–Xu's instruction set measures `Z̄_i P̄`
+(arXiv:2603.28627) and the general parallel scheme it cites (bibliography key cowtan2025parallel)
+covers `Ȳ` and mixed `X̄`/`Z̄` targets, none of which an X-support bit vector can represent.
+Conventions: `xs` is the first `m` bits and `zs` the last `m`; `sympBit m p q` is
+`x₁·z₂ + z₁·x₂` over GF(2), `false` meaning that `p` and `q` commute; a data Pauli is lifted onto
+the ancillas sector by sector (`liftS`), not by appending zeros.
+
+`isotropic` replaces the CSS pair condition `orthogonal hx hz` and also constrains row pairs within a
+sector, so it can describe a merged group with a mixed-type generator, which a CSS pair cannot. The
+rank clauses are written additively, so no `Nat` truncation can satisfy them. The ledger is a
+consequence of `releaseOK`, `independentModStabOK` and `ancZSaturatedOK`, so `verify` does not check
+it as a clause. `targetsAreLogicalOK` stays a checked clause although it is derivable from the
+others; that derivation is not written here (see its docstring).
+-/
 
 namespace FormalRV.QEC.Semantics.Symp
 

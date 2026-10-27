@@ -1,45 +1,39 @@
-/-
-  FormalRV.QEC.Kernel.Syscall
-  ───────────────────────────
-  **ARE THE SYSTEM CALLS SOUND?  A STATIC DISCIPLINE, AND WHAT IT GUARANTEES AT RUNTIME.**
-
-  ## THE HOLE THIS FILE CLOSES
-
-  `Refinement.kernel_refines_protocol` concludes that a kernel-accepted trace is protocol-conformant
-  — but it takes `s'.grant = none` and `s'.merging = false` as HYPOTHESES.  Nothing anywhere proved
-  that a `request` is ever matched by a `release`.  So the leak-freedom of the syscall discipline
-  was ASSUMED, not established, and a program that requested a corridor and never returned it
-  satisfied every theorem in the kernel.
-
-  This module supplies the missing half: a decidable check on the AST whose success FORCES the
-  runtime flags back to their starting values, discharging both hypotheses.
-
-  ## THE KEY POINT: A LOOP BODY MUST BE SYSCALL-BALANCED
-
-  The scan's `forRange` arm demands that the body return the held/merging flags it was given.  That
-  single condition is what makes the discipline checkable WITHOUT knowing any trip count, and it is
-  not a technicality:
-
-      for j in 0 .. k:  syscall request g          -- accepted by the kernel on trip 1
-                                                    -- REFUSED on trip 2, because a grant is held
-
-  An unbalanced body is fine once and deadlocks afterwards.  §5 exhibits exactly that: the static
-  check rejects it, and the runtime confirms trip 1 succeeds while two trips fail.  A checker that
-  looked only at one iteration would pass it.
-
-  ## WHAT IS AND IS NOT CLAIMED
-
-  * The scan predicts the FLAGS (`grant` held, seam open).  It says nothing about geometry or
-    capacity — those are the kernel's guards and are strictly stronger, which is why §3's direction
-    is dynamic ⟹ static.
-  * Only ONE grant may be outstanding at a time; `request` while holding is rejected.  That is a
-    real restriction on concurrency, recorded rather than hidden: two merges cannot be in flight.
-  * `release` names no region, because there is only ever one grant to return.  If the model is
-    ever extended to concurrent grants, `release` must take an argument and this scan must become a
-    multiset discipline.
--/
 import FormalRV.QEC.Kernel.Exec
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Static syscall discipline and its runtime guarantee
+
+This module defines a decidable scan `syscallScan`, checked by `syscallOK`, that tracks whether a
+routing grant is held and a seam is open (`SysState`) and requires every loop body to return the
+flags it was given, so the check needs no trip count. It proves that the kernel's guards imply the
+scan (`stmtScan_of_step`), that the scan predicts the runtime flags (`exec_follows_scan`), and that
+an accepted program run from a clean state leaks no grant and leaves no seam open (`no_leak`), which
+establishes the end-state hypotheses `grant = none` and `merging = false` that a kernel-to-protocol
+refinement would otherwise assume. The controls show an unbalanced loop rejected by the scan and
+deadlocking on its second trip (`leaky_loop_is_rejected`, `leaky_loop_deadlocks_on_second_trip`)
+and a check blind to loop bounds (`check_is_bound_blind`). At most one grant may be outstanding at
+a time.
+
+## Why a loop body must be balanced
+
+Without this module nothing proves that a `request` is ever matched by a `release`: a program that
+takes a corridor and never returns it would pass every other kernel theorem. The scan's `forRange`
+arm asks the body to return the held/merging flags it was given, which is what makes the check
+independent of the trip count, and it is not a technicality: a body that only requests is accepted
+by the kernel on trip 1 and refused on trip 2, so a checker that looked at one iteration would pass
+it (§5).
+
+## What is and is not claimed
+
+- The scan predicts the flags (grant held, seam open) and says nothing about geometry or capacity.
+  Those are the kernel's guards and are strictly stronger, which is why §2's direction is
+  dynamic implies static.
+- Only one grant may be outstanding; a `request` while holding is rejected. That is a real
+  restriction on concurrency: two merges cannot be in flight.
+- `release` names no region because there is only ever one grant to return. Concurrent grants
+  would need a `release` argument and a multiset discipline in place of this scan.
+-/
 
 namespace FormalRV.QEC.Kernel.Syscall
 

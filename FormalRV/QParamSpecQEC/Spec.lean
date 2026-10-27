@@ -1,33 +1,17 @@
-/-
-  FormalRV.QParamSpecQEC.Spec
-  ───────────────────────────
-  **THE SPEC LANGUAGE OVER `QParamQEC` — what a `.qec` file may CLAIM about its own cost, and the
-  check that holds it to it.**
-
-  `QParamQEC` (the `.qec` language) already refuses a file that misstates its STRUCTURE: `[[n,k,d]]`
-  against the constructed code, a merged block's `n` against its operands' data qubits, an `extract`
-  range against `rounds × checks`, and the `program[q:,c:,anc:]` header against the body.  What it
-  could not do is hold a file to a claim about its RESOURCE — `QParamQEC/ExampleCorpus.lean` says so
-  in as many words:
-
-  > Binding a file only proves it PARSES to some statements.  The `resource` line does not exist
-  > in the grammar yet, so nothing here checks a declared cost against a computed one — that is the
-  > next piece of work, not a claim this file makes.
-
-  This is that piece.  It is the `QParamQEC` analogue of `QParamSpecPPM/Spec.lean`, and it is built
-  the same way, for the same reason: the numbers are COUNTED off the parsed program, never supplied.
-
-  ## What a claim is worth here
-
-  **AN ABSENT `resource` LINE PASSES VACUOUSLY**, exactly as it does at PPM.  `specQECCostOK` is
-  a conjunction over the keys a file WRITES, so a file writing none satisfies it trivially.
-  `resourceKeysPresent` is the companion that makes that visible, and no file should be quoted as
-  checked without it.
--/
 import FormalRV.QParamQEC.FromQec
 -- Explicit, not inherited: §4's command reads the file itself, so the one file-inclusion meaning
 --   this rail shares with the `.prog` rail must be named here rather than arrive by accident.
 import FormalRV.QParamSpec.Core.SourceLoad
+
+/-!
+# Resource claims of `.qec` files and their check
+
+This module lets a `.qec` file claim its own cost and holds it to that claim. `QECCost` and `costOf`
+count the parsed program, `parseResource` and `declared` read the file's `resource` line, and
+`specQECCostOK` checks every written key against the count; `resourceKeysPresent` lists the keys this
+rail can check. The command `qec_resource_def` (`elabQecResourceDef`) declares the claim as the parse of
+the file's own line.
+-/
 
 namespace FormalRV.QParamSpecQEC
 

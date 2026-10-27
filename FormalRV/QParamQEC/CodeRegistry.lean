@@ -1,89 +1,3 @@
-/-
-  FormalRV.QParamQEC.CodeRegistry
-  ───────────────────────────────
-  **THE SECOND TIER OF THE `.qec` CODE REGISTRY — A KNOWN LOGICAL BASIS, SUPPLIED BY LEAN.**
-
-  `Parser.codeOfName` is tier ONE: a closed table from a construction NAME to a `CSSCode`.  That is
-  enough to check `[[n,k,·]]` and to price a merge, and it is NOT enough to back a register: since
-  §0c, `File.resolveRegs` requires a register-backing type to state its stabilizer group and logical
-  BASIS, because a parallel seam (C11) reads the PHYSICAL SUPPORT of `P[b][j]` off that basis and
-  there is nowhere else to get it.
-
-  ## WHY A SECOND TIER HAD TO EXIST AT ALL — THE MEASUREMENT
-
-  For the four Cain–Xu lifted-product codes the basis is not writable:
-
-  | code     | `[[n, k, ·]]`        | inline `.qec` text | `stabOK` on a written block |
-  | -------- | -------------------- | ------------------ | --------------------------- |
-  | `lp16`   | `[[2610,  744, ≤16]]`| ~6 MB              | hours                       |
-  | `lp20`   | `[[4350, 1224, ≤20]]`| ~11 MB             | ~20 h (measured shape)      |
-  | `lp24`   | `[[5278, 1480, ≤24]]`| ~13.7 MB           | hours                       |
-  | `lpproc` | `[[1122,  148, ≤20]]`| ~0.4 MB            | minutes                     |
-
-  So "write the group down" is not a rule a paper-scale `.qec` can obey.  This module is the
-  narrow relaxation: **where the file stays SILENT, the registry may supply the basis.**  A file
-  that WRITES a block is still held to `stabOK` and `declMatchesCode` — the relaxation is
-  `no block ⇒ ask the registry`, never `known name ⇒ skip the checks`.
-
-  ## WHAT THE `.qec` LAYER ACTUALLY READS OFF A BASIS, AND WHY THAT IS A BITSET
-
-  Exactly one thing: `suppMask` — the kind-blind support of `logX[j]` / `logZ[j]` as a bitmask over
-  the block's physical qubits.  The `BasisImport` modules already store the basis as `Nat` bitsets,
-  so on this path the mask IS the stored datum and there is NO decode: `File.registryMasks?` is a
-  `zipIdx`, MEASURED at 5 ms for `lp20`'s 1224 logicals.  Decoding the same basis to `PauliW`
-  (`List (PKind × Nat)`) costs 16.7 s and 1.37M cons cells and would buy nothing — it is the same
-  support, spelled longer.  It would also LOSE information: a `PauliW` built by
-  `(List.range n).filterMap …` silently drops a bit at index ≥ n, which is exactly the
-  "silently shorter operator" failure `parsePauliW`'s docstring warns about.  A mask cannot.
-
-  ## WHAT IS TRUSTED HERE THAT A WRITTEN BLOCK IS NOT — STATED, NOT GLOSSED
-
-  `stabOK` has six clauses.  On this path:
-
-  * **(a) every index `< n`** — CHECKED, by the `#guard` below (`m >>> n == 0` for every bitset).
-  * **(b) `rank(stabs) = n − k`** — CANNOT RUN: there are no `stabs` here.  Replaced by the
-    construction (`Instances.lp20 = liftedProduct 75 A_lp20 3 7`) plus the registry's `k`, which
-    the `#guard` below ties to `lxBits.length = lzBits.length`.  That is a DIFFERENT claim from
-    `n − rank Hx − rank Hz`; `scripts/probes/ProbeRegistryK.lean` is what keeps the two tied, off path.
-  * **(c) the index set is exactly `0 … k−1`, each once** — HOLDS BY CONSTRUCTION: the basis is a
-    positional list and the index is its position, so a repeat is not expressible.  The `#guard`
-    on the length is the whole of it.
-  * **(d) generators pairwise commute** — HOLDS BY THEOREM, and this is STRONGER than what a
-    written block gets (a proof, not a computation at one point):
-    `Codes/LiftedProduct/LPRingCss.lean` proves `lp16_css_condition`, `lp20_css_condition`,
-    `lp24_css_condition`, `lpproc_css_condition`.
-  * **(e) every logical commutes with every generator** — **NOT re-checked here.**
-  * **(f) the symplectic δᵢⱼ pairing** — **NOT re-checked here.**
-
-  (e) and (f) move from *computed at parse time* to *verified by the external GF(2) solver and
-  recorded in the `BasisImport` headers as accepted-not-proved* — which is the owner's ruling of
-  2026-08-25, quoted in each of those headers.  `scripts/probes/ProbeRegistryK.lean` converts a BOUNDED
-  part of (f) back into a computed fact on demand.
-
-  `declMatchesCode` is not "skipped" on this path — it is INAPPLICABLE.  It compares a written
-  copy against the construction, and here there is no copy to disagree.
-
-  ## SCOPE, AND WHY IT IS NOT WIDER
-
-  `Surface`, `steane`, `lp39` and `bb18` get NO basis entry, deliberately.  `File.declOfCode`
-  computes a `Surface` basis in milliseconds at `n = 9`, so an entry is tempting — and it would
-  silently relieve every shipped `.qec` and every emitted artifact of its `stab` block, inverting
-  the pin at `File.lean` §16 that a CONSTRUCTIBLE type is still refused when the file stays silent.
-  The relaxation is scoped to where the 11 MB problem actually is.
-
-  `LPTiny` is here as the PIN FIXTURE, not for the paper: its basis carries a kernel-checked
-  theorem (`LPTinyBasisFullCert.lean`), so the MECHANISM can be pinned against a PROVED basis while
-  the paper-scale entries reuse it with accepted data.
-
-  ## THE TABLE IS SPLIT IN THREE FUNCTIONS AND THAT IS DELIBERATE
-
-  `code?`, `nk?` and `bits?` are three `match`es on the same canonical key, NOT one table of
-  records.  A record would force `Instances.lp20` (~15 s) and `lp20Imported_lxBits` (~1.9 s,
-  MEASURED) merely to answer "what is this code's `k`?", because Lean is call-by-value and a
-  constructor application evaluates its fields.  Splitting them keeps every answer as cheap as the
-  question.  The anti-drift device is `names` plus the `#guard`s below, which fail the BUILD if the
-  three chains ever disagree about which names exist.
--/
 import FormalRV.QEC.Instances
 import FormalRV.QEC.FrontendAlgebraic
 import FormalRV.QEC.Codes.LiftedProduct.LP16BasisImport
@@ -91,6 +5,50 @@ import FormalRV.QEC.Codes.LiftedProduct.LP20BasisImport
 import FormalRV.QEC.Codes.LiftedProduct.LP24BasisImport
 import FormalRV.QEC.Codes.LiftedProduct.LPProcBasisImport
 import FormalRV.QEC.Codes.LiftedProduct.LPTinyBasisImport
+
+/-!
+# Registry of lifted-product codes with known logical bases
+
+This module is the second tier of the `.qec` code registry: for the lifted-product codes too large to
+write inline (`lp16`, `lp20`, `lp24`, `lpproc`) it supplies the code and its logical basis from Lean.
+`code?` and `nk?` give the code and its `[[n, k]]` parameters by name, and `bits?` gives the stored `X`
+and `Z` logical bitsets, from which the `.qec` layer reads the support masks. A file that writes a block
+is still checked in full; the registry is consulted only where the file is silent.
+
+`Parser.codeOfName` is the first tier, a closed table from a construction name to a `CSSCode`. That
+suffices to check `[[n, k]]` and to price a merge but not to back a register: `resolveRegs` requires a
+register-backing type to state its logical basis, because a parallel seam (C11) reads the physical
+support of `P[b][j]` off that basis. For these codes (`lp16` `[[2610, 744]]`, `lp20` `[[4350, 1224]]`,
+`lp24` `[[5278, 1480]]`, `lpproc` `[[1122, 148]]`) the basis cannot be written in the file: the inline
+text would be up to about 14 MB, and `stabOK` on it would take up to hours. The relaxation is
+"no block, so ask the registry", never "known name, so skip the checks".
+
+The `.qec` layer reads one thing off a basis: the kind-blind support of each logical as a bitmask
+(`suppMask`). The basis imports already store `Nat` bitsets, so `registryMasks?` needs no decode.
+Decoding to `PauliW` would be slower and could silently drop a bit at an index `≥ n`; a mask cannot.
+
+## What is trusted, by clause of `stabOK`
+
+* (a) every index `< n`: checked by a `#guard`;
+* (b) `rank(stabs) = n − k`: cannot run, since there are no stabilizers here; replaced by the
+  construction and the registry's `k`, which a `#guard` ties to the lengths of the two bases (not to
+  `derivedK`; see `nk?`);
+* (c) the logical indices are exactly `0 … k−1`: by construction, since the basis is a positional list;
+* (d)-(f) generator commutation, logical-generator commutation and the symplectic pairing: not checked
+  here; the external GF(2) solver verified them, and the `BasisImport` headers record them as
+  accepted, not proved.
+
+`declMatchesCode` is inapplicable rather than skipped: there is no written copy to compare with the
+construction.
+
+## Scope
+
+`Surface`, `steane`, `lp39` and `bb18` deliberately have no entry: an entry would relieve every `.qec`
+file of its `stab` block, against the rule that a constructible type is still refused when the file
+is silent. `LPTiny` is the pin fixture. `code?`, `nk?` and `bits?` are separate matches on one canonical
+key because Lean is call-by-value and a record would force the code (about 15 s for `lp20`) just to
+answer `k`; `names` and the `#guard`s keep the three in agreement.
+-/
 
 -- the bitset lists are 1224–1480 entries long; forcing one in a `#guard` needs headroom
 set_option maxRecDepth 4000000

@@ -1,50 +1,28 @@
-/-
-  FormalRV.QEC.GF2Witness
-  ───────────────────────
-  **THE GF(2) LAYER STOPS BEING UNINTERPRETED.**
-
-  ## THE DEFECT THIS CLOSES
-
-  `GF2Rank.lean` contains FIVE definitions (`leadIdx`, `reduceVec`, `rowReduce`, `rank`,
-  `inRowspace`) and **ZERO theorems**.  Its own header concedes that correctness is
-  "`decide`-verified at the instance level … not proven parametrically".  Every clause of
-  `SympGadget.verify` — and therefore every one of the parallel-PPM stack's gates — rests on
-  `rank` and `inRowspace` meaning what their names suggest.  Nothing proved that.  So
-  "the gadget measures these logicals" was a Boolean computation with no theorem behind it.
-
-  ## THE FIX IS NOT TO VERIFY THE ALGORITHM
-
-  Proving `rank = dim span` and `inRowspace ↔ membership` for a hand-rolled Gaussian elimination
-  over `List Bool` is a large, brittle development.  It is also the wrong shape: it verifies a
-  SEARCH where all we need is a CHECK.
-
-  Instead we take the note's own stance (`notes/ParallelPPM/`, §1: certificate-producing compiler,
-  small trusted checker) and apply it one level down.  Membership and non-membership both become
-  **witnessed**:
-
-  * `memWitness mat v sel` — the caller supplies the combination `sel`; the checker recomputes
-    `row_combination sel mat` and compares.  Soundness is then DEFINITIONAL: the witness *is* the
-    proof.
-  * `sepWitness mat v w` — the caller supplies a **separating functional** `w`, orthogonal to every
-    row of `mat` but not to `v`.  §3 proves this refutes membership.  Non-membership, which is the
-    genuinely hard direction for a rank computation, becomes a one-line check.
-
-  Neither primitive calls `rank`, `rowReduce` or `inRowspace`.  The uninterpreted layer is routed
-  around rather than trusted.
-
-  ## WHAT IS PROVED HERE
-
-  * `memWitness_sound`   — a membership witness exhibits the combination.                 (§2)
-  * `dotBit_row_combination_of_orthogonal` — the workhorse: a functional annihilating every row
-    annihilates every combination of rows.  ∀ selection, ∀ rectangular matrix.             (§3)
-  * `sepWitness_sound`   — a separating witness REFUTES membership, for every selection.  (§3)
-  * `witness_exclusion`  — the two witnesses cannot both exist, so a certificate carrying one
-    cannot be contradicted by a certificate carrying the other.                            (§4)
-
-  No `sorry`, no `axiom`, no `native_decide`, no `decide` in a parametric theorem.
--/
 import FormalRV.QEC.GF2Linearity
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Witnessed GF(2) row-space membership and non-membership
+
+This module replaces trust in `rank` and `inRowspace` with checkable certificates.
+`memWitness mat v sel` accepts when the selected combination of rows equals `v`, and
+`memWitness_sound` turns that into `InRowspace`; `sepWitness mat v w` accepts a functional `w`
+orthogonal to every row of `mat` but not to `v`, and `sepWitness_sound` proves this refutes
+membership, through
+`dotBit_row_combination_of_orthogonal`. `witness_exclusion` shows the two witnesses cannot both
+hold, and the Steane matrix `steaneH` exercises both (`steane_mem_sound`, `steane_sep_sound`).
+Neither primitive calls `rank`, `rowReduce` or `inRowspace`.
+
+## Why witnesses
+
+`GF2Rank.lean` defines `leadIdx`, `reduceVec`, `rowReduce`, `rank` and `inRowspace` with no
+parametric correctness theorem, yet the clauses of `SympGadget.verify` rest on `rank` and
+`inRowspace`. Proving `rank = dim span` for a Gaussian elimination over `List Bool` would verify a
+search where only a check is needed. Following the certificate-producing compiler with a small
+trusted checker, both directions are witnessed instead: the soundness of `memWitness` is
+definitional (the selection is the proof), and non-membership, the hard direction for a rank
+computation, becomes a one-line orthogonality check.
+-/
 
 namespace FormalRV.Framework.LDPC
 

@@ -1,25 +1,16 @@
-/-
-  FormalRV.QParamQEC.LayoutPins
-  ───────────────────────────────
-  **PINS FOR `Layout` — the addressing controls, and the idle-resource laws.**
-
-  Sibling of `Layout.lean` (house rule: spec ⟂ proof).  No `native_decide`.
-
-  **Nothing large is instantiated.**  Per the standing rule — and the 647 s kernel crash that
-  taught it — the scale laws in §3 are proved PARAMETRICALLY, and the concrete pins use
-  `rotatedSurface 3` and Steane.  The GE2021-scale number (10 000 patches at `d = 27`) is computed
-  by `scripts/validation/check_qec_resource_model.py`, not by the kernel.
-
-  ## The control that matters most
-
-  §2's `xWtAt_out_of_range_is_none`.  `ResourceModel.xLogicalWt` returns `0` past the end of a
-  logical basis, so an out-of-range address would price a surgery at **zero ancillas** — a silent
-  free lunch, and exactly the `.getD`-shaped vacuity this repository keeps finding.  `xWtAt` is
-  `Option`-valued precisely to make that unrepresentable, and this theorem is the proof it works.
--/
 import FormalRV.QParamQEC.Layout
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Logical
+
+/-!
+# Checks for `.qec` layout addressing and idle resources
+
+This module checks `Layout` on a small declaration `demoDecl`: its totals and idle CNOTs per round, and
+the addressing controls, which refuse an out-of-range block, an out-of-range logical index and an unknown
+family. `xWtAt_out_of_range_is_none` shows that an out-of-range address cannot be priced at zero
+ancillas, unlike the raw weight (`raw_xLogicalWt_is_zero_out_of_range`). The scale laws are proved
+parametrically (`idleCxOver_linear`, `familyCxPerRound_scales`), so no large code is instantiated.
+-/
 
 namespace FormalRV.QParamQEC
 

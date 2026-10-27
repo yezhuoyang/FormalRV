@@ -1,23 +1,15 @@
-/-
-  FormalRV.QParamQEC.FromQecPins
-  ────────────────────────────────
-  **THE FIRST SOURCE-BOUND `.qec` OBJECT — and the controls that make the binding mean something.**
-
-  `cnotQec` below is **the parse of `programs/cnot.qec`**, not a Lean term that resembles it.
-
-  ## Why §2's controls are the point
-
-  A `qec_def` that silently produced `[]` on a bad file would satisfy any theorem of the form
-  "the parse has SOME shape" that never pinned the shape.  §1 pins the shape exactly, by `rfl`;
-  §2 pins that malformed sources are REFUSED, each for its own reason, with an accepted sibling
-  beside it so the refusal is attributable rather than a parser that rejects everything.
-
-  **THE STALENESS TRAP IS NOT CLOSED BY ANYTHING HERE.**  Editing `cnot.qec` changes nothing
-  Lake tracks, so an importer REPLAYS and these theorems would keep passing against a stale parse.
-  The only sound check is: edit the `.qec`, then make a CONTENT change to this file, then rebuild.
-  Recorded because a green file is otherwise evidence of nothing after a source edit.
--/
 import FormalRV.QParamQEC.FromQec
+
+/-!
+# Checks for the source-bound `.qec` parse
+
+This module checks `cnotQec`, the parse of `FormalRV/Examples/QECLanguage/cnot_surface_d3.qec` by
+`qec_def`. The parse has exactly the shape the file spells (`cnotQec_shape`, `cnotQec_length`,
+`cnotQec_is_not_empty`), and malformed sources are refused, each beside an accepted sibling so that the
+refusal is attributable. Further checks cover merge and split with their ancillas, the `program[...]`
+header against the body, syndrome storage, the `syscall magic` production and the parallel seam in the
+ground reader.
+-/
 
 namespace FormalRV.QParamQEC
 

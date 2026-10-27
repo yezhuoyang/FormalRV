@@ -1,28 +1,17 @@
-/-
-  FormalRV.QEC.Instances — the qianxu code corpus as concrete `CSSCode`
-  values, with `decide`/`native_decide`-checked structural smokes.
-
-  Each entry is a genuine GF(2) check-matrix pair built through the
-  `FrontendAlgebraic` constructors (no axiomatized parameters): the
-  small codes verify the CSS commutation condition `H_X · H_Z^T = 0`
-  outright; the large lifted-product codes are verified CSS by the
-  tiny-LP oracle plus the ring algebra (`liftedProduct`), with the
-  full-matrix `css_condition` left as an HONEST RESIDUE at that scale.
-
-  SCOPE NOTE: code DISTANCE is OUT OF SCOPE — these are constructions
-  plus CSS commutation, not distance proofs.
-
-  Codes:
-  * `code422`   — the `[[4,2,2]]` code (with a verified logical basis)
-  * `surface3`, `surface5` — unrotated surface codes (HGP)
-  * `bb18`      — bivariate-bicycle `[[248, 10, 18]]` (qianxu)
-  * `lp16`, `lp20`, `lp24`, `lpproc` — qianxu lifted-product seeds
-
-  No Mathlib.  Pure Bool / Nat / List + decide / native_decide.
--/
-
 import FormalRV.QEC.FrontendAlgebraic
 import FormalRV.QEC.Logical
+
+/-!
+# The qianxu code corpus as concrete CSS codes
+
+This module gives the code corpus as concrete `CSSCode` values built with the `FrontendAlgebraic`
+constructors: the `[[4,2,2]]` code `code422` with a verified logical basis `code422Logical`, the
+unrotated surface codes `surface3` and `surface5` as hypergraph products, the bivariate-bicycle
+code `bb18` (`[[248, 10, 18]]`), and the lifted-product codes `lp16`, `lp20`, `lp24` and `lpproc`
+from their seeds `A_lp16`, `A_lp20`, `A_lp24` and `A_lpproc`. The small codes are checked CSS by
+`decide` or `native_decide`; for the large lifted-product codes only the qubit count is checked
+here, not the full-matrix `css_condition`. Code distance is out of scope.
+-/
 
 namespace FormalRV.QEC.Instances
 

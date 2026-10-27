@@ -1,33 +1,15 @@
-/-
-  FormalRV.QEC.GF2Rank — GF(2) Gaussian elimination over `BoolMat`.
-
-  This is the rank / rowspace-membership layer flagged as the one RESIDUE
-  in `Logical.lean`: deciding whether a declared logical operator is a
-  *product of stabilizers* (i.e. lies INSIDE the stabilizer group) needs a
-  GF(2) rank computation absent from `GF2Linear.lean` (which provides only
-  the inner-product / orthogonality layer).
-
-  We build a textbook GF(2) row reduction: fold the rows of a matrix,
-  reducing each against the pivots collected so far, and keeping it as a
-  new pivot iff it stays nonzero.  `rank` = number of pivots.
-  `inRowspace mat v` = `v` reduces to all-zero against the echelon pivots.
-
-  The MATHEMATICAL key fact this layer exposes: every element of the
-  GF(2) rowspace of the Steane Hamming matrix has EVEN weight, so the
-  weight-7 all-ones logical operator is OUTSIDE the stabilizer rowspace —
-  precisely the property that distinguishes a genuine logical (in N(S)\S)
-  from a stabilizer.
-
-  Correctness here is `decide`-verified at the instance level (the smoke
-  tests below are the oracle), not proven parametrically.  That is
-  sufficient for the per-instance audit: the smokes pin the algorithm to
-  the mathematically-true answers.
-
-  Extends the SAME namespace `FormalRV.Framework.LDPC` as `GF2Linear`.
-  No Mathlib.  Pure Bool / Nat / List + `decide`.
--/
-
 import FormalRV.QEC.GF2Linear
+
+/-!
+# GF(2) Gaussian elimination, rank and row-space membership
+
+This module implements GF(2) row reduction over `BoolMat`: `reduceVec` reduces a vector against
+echelon pivots located by `leadIdx`, `rowReduce` folds a matrix's rows into a pivot list, `rank`
+counts the pivots and `inRowspace` tests whether a vector reduces to zero. Correctness is checked
+by `decide` on the Steane Hamming matrix `steaneH` (rank 3, row-space membership, and the all-ones
+weight-7 vector lying outside the row space), not proved parametrically; `GF2Witness` gives
+certificate-checked membership and non-membership instead.
+-/
 
 namespace FormalRV.Framework.LDPC
 

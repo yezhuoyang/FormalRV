@@ -1,28 +1,15 @@
-/-
-  FormalRV.Framework.SurgerySchedule — from ONE surgery to a WHOLE SCHEDULE.
-
-  `SurgeryReduction` / `ZXStabilizer` proved that a SINGLE logical Pauli-product
-  measurement, expressed in the ZX IR, runs as one surgery merge
-  (`mergeZX_X_runs_as_surgery`).  A full fault-tolerant computation — e.g. Shor's
-  modular exponentiation — is a SEQUENCE of such logical PPMs.  This module lifts
-  the single-merge reduction to an arbitrary SCHEDULE (a list of surgery
-  gadgets), proving that the composed ZX/PPM program of the whole schedule runs
-  EXACTLY as the sequence of surgery merges on the stabilizer state:
-
-      zxRun (scheduleProgramX sched) s = runScheduleX sched s.
-
-  This is the operational core of the capstone's deferred contract "enumerate all
-  of Shor's PPMs into one composed surface schedule" (`SurfaceShorPPMEndToEnd`),
-  discharged at the stabilizer-state level for an arbitrary-length schedule.
-
-  The proof rests on one new structural fact — `zxRun` distributes over diagram
-  concatenation (`zxRun_append`) — plus the per-merge reduction, by induction on
-  the schedule.  Both bases (X and Z) are covered.
-
-  No Mathlib.  No `sorry`, no `axiom`.
--/
-
 import FormalRV.PPM.Rules.ZXStabilizer
+
+/-!
+# Whole lattice-surgery schedules run as sequences of merges
+
+This module lifts the single-merge reduction to a `Schedule`, a list of surgery gadgets: the
+composed ZX program `scheduleProgramX` of the whole schedule runs exactly as the sequence of surgery
+merges `runScheduleX` on the stabilizer state (`schedule_runs_as_surgeries`), and likewise for the
+Z-type dual (`schedule_runs_as_surgeries_Z`). The proof rests on `zxRun_append`, which distributes
+`zxRun` over diagram concatenation, and induction on the schedule. It also defines
+`scheduleTotalRounds`, the sum of the gadgets' `tau_s`.
+-/
 
 namespace FormalRV.Framework.SurgerySchedule
 

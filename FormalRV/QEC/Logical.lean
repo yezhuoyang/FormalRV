@@ -1,41 +1,25 @@
-/-
-  FormalRV.QEC.Logical — the LOGICAL-OPERATOR layer of the QEC
-  code-construction framework.
-
-  This level lets a user DEFINE a code's logical operators — especially
-  the logical Z̄ — and fix the logical-qubit INDEX `i : Fin k` within a
-  code block, with a fully DECIDABLE validity predicate.
-
-  A CSS code (`FormalRV.QEC.CSSCode`) is specified by its check matrices
-  `(hx, hz)`.  Those pin the *stabilizer* group, but NOT which Pauli
-  operators play the role of the encoded logical X̄_i / Z̄_i.  A user must
-  declare those.  This file is the type + decidable contract for that
-  declaration:
-
-    * `LogicalBasis c k` — the user's declared `lx`/`lz` supports,
-      indexed by the logical-qubit index `Fin k`.
-    * `LogicalBasis.valid` — a `Bool` that holds iff the declared
-      operators commute with every stabilizer and satisfy the symplectic
-      δ_ij pairing (X̄_i anticommutes Z̄_j iff i = j).
-    * a worked, `decide`-checked instance: the Steane [[7,1,3]] code.
-    * connectors producing the `BoolVec` a `SurgeryGadget.target_pauli`
-      must equal when measuring a logical Z̄_i / X̄_i.
-
-  RESIDUE (flagged honestly): `valid` captures commute-with-stabilizers
-  plus the δ_ij pairing.  It does NOT check *independence modulo
-  stabilizers* — i.e. that no declared logical is a product of stabilizers
-  (which would make it act trivially) — because that needs a GF(2) rank /
-  nullspace computation living in a later module (`GF2Linear` provides the
-  inner-product layer; rank/echelon is deferred).  When `k` equals the
-  code's true logical dimension and the δ_ij pairing holds, the δ pairing
-  already forces the declared logicals to be genuinely independent
-  nontrivial logical operators, so `valid` is sufficient for the worked
-  small instances here; the rank check is the one residue at this layer.
-
-  No Mathlib.  Pure Bool / Nat / List + `decide`.
--/
-
 import FormalRV.QEC.CSSCode
+
+/-!
+# Declared logical operators of a CSS code
+
+This module defines `LogicalBasis c k`, a user-declared basis of logical operators for a CSS code
+`c` giving the supports `lx i` and `lz i` of X̄_i and Z̄_i for each logical-qubit index `i : Fin k`,
+their lowerings `xbar` and `zbar` to Pauli strings, and the decidable predicate `valid`: every
+declared operator commutes with every stabilizer (`x_in_ker_hz`, `z_in_ker_hx`) and X̄_i
+anticommutes with Z̄_j exactly when `i = j` (`pairs_delta`). `valid` does not check independence
+modulo stabilizers. The connectors `toSurgeryTargetZ` and `toSurgeryTargetX` give the bit vector a
+`SurgeryGadget.target_pauli` must equal to measure a logical, and `steaneLogical_valid` checks a
+basis for the Steane [[7,1,3]] code `steaneCSS` by `decide`.
+
+The check matrices `(hx, hz)` of a `CSSCode` fix the stabilizer group but not which Pauli operators
+play the encoded X̄_i and Z̄_i, so the user declares them, and the declaration also fixes which
+index `i` names which logical qubit of the block. `valid` leaves out the GF(2) rank check (rank and
+row reduction live in `GF2Rank`). The δ_ij pairing together with the kernel conditions already
+rules out a declared logical that is a stabilizer product (it would pair to zero with its partner)
+and makes the declared operators independent, so `valid` suffices for the small instances here.
+The module uses no Mathlib.
+-/
 
 namespace FormalRV.QEC
 

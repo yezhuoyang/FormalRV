@@ -1,57 +1,42 @@
-/-
-  FormalRV.QParamQEC.ParserProgram
-  ──────────────────────────────────
-  **THE `program[...]` SECTION — merge/split as first-class objects, with their ancillas.**
-
-  Split out of `Parser.lean` so the lexical layer stays readable.
-
-  ## The grammar this adds, and why each piece is load-bearing
-
-      program[q: 2, c: 24, anc: 10]:
-        alloc anc[0,10)
-        rotatedSurface[[18,1,3]] T0 = merge Z[P[0][0]] Z[P[1][0]] with anc[0,10)
-        batched2[[36,2,3]] T1 = mergeBatch Z[P[0][0]] Z[P[1][0]] & Z[P[2][0]] Z[P[3][0]] with anc[0,10)
-        extract T0[0][0] rounds=3 -> c[0,24)
-        Z[P[0][0]] Z[P[1][0]] = split T0
-        decode rounds=3 c[0,24)
-
-  **A MERGE CREATES A NEW CODE BLOCK, AND IT CONSUMES ANCILLAS.**  Both were invisible in the
-  earlier grammar: `merge` produced a statement and nothing else, so the merged code had no name,
-  no parameters, and no cost.  Lattice surgery's ancilla region is not a rounding error — it is the
-  reason surgery costs anything at all.
-
-  **What is CHECKED:**
-
-  1. `with anc[lo,hi)` must name a range that was `alloc`ed.  An unallocated ancilla range is
-     exactly the silent free lunch this language exists to prevent.
-  2. The merged block's declared `n` must equal **the sum of its operands' `n`** — a merge
-     preserves data qubits; it neither creates nor destroys them.
-  3. `split T` must name the OPEN merged block and yield exactly the operands that were merged.
-  4. The `program[q:…, c:…, anc:…]` header must MATCH the body: `q` the logical qubits `codes:`
-     declares, `c` the highest syndrome bit written, `anc` the total allocated.
-
-  **The merged block's `k` and `d` are NOT checked.**  A merged code's parameters need the merged
-  stabilizer group, which this surface does not construct.  They are declared and carried, and a
-  reader must treat them as the author's claim — unlike `n`, which is verified.
-  `QParamQEC.File.obMergedK` DOES check `k`, at `Σ k − t`.  That is deliberately its job and not
-  this reader's: one rule, one home.  The consequence is that a file can BIND here and still be
-  refused there, and a green `qec_def` is therefore not evidence that a file is well-formed on both
-  rails — it is evidence that one rail does not look.
-
-  ## THE PARALLEL SEAM READS HERE TOO
-
-  Cain–Xu 2026 App. C.1: one gadget measures `t` logical products at once, written with `&` and
-  closed by a written `split`.  It is spelled FLAT because this reader is indentation-blind
-  (`logicalLines` trims before `parseProgram` ever sees a line), so `File.lean`'s block form is
-  unreadable here; the flat spelling is the one both readers accept identically.
-
-  What is checked is what `merge` checks — the ancilla range, the declared type, `n`-preservation
-  and that the `split` yields what was merged.  **Pairwise disjointness of the targets' PHYSICAL
-  support is NOT checked here** — `QParamQEC.File`'s §9a obligations own it, and they need the §0c
-  declared basis this reader does not carry.  So a batch that parses is not thereby physical, and
-  nothing in this reader makes a width-`t` seam a verified operation.
--/
 import FormalRV.QParamQEC.Parser
+
+/-!
+# Reader for the `program[...]` section of a `.qec` file
+
+This module reads the `program[...]` section, in which a merge creates a new code block and consumes an
+ancilla range: `alloc`, `merge` and `mergeBatch` with their `with anc[lo,hi)` ranges, `extract`, `split`
+and `decode`. It parses the header and its register declarations (`parseHeader`, `parseRegDeclP`), the
+declared parameters and ancilla ranges, and the program (`parseProgram`), checking among other things
+that every ancilla range used by a merge was allocated.
+
+The main statement shapes, as the reader's error messages spell them:
+
+    program[q: n, c: n, anc: n] (Type[N] Name, …):
+    alloc anc[lo,hi)
+    <Type> <name> = merge <factors> with anc[lo,hi)
+    <Type> <name> = mergeBatch <factors> & <factors> with anc[lo,hi)
+    extract <addr> rounds=n -> c[lo,hi)
+    <factors> = split <name>
+    decode rounds=n c[lo,hi)
+
+## What is checked
+
+- `with anc[lo,hi)` must name a range that was `alloc`ed.
+- The merged block's declared `n` must equal the data qubits of the distinct patches it merges: a
+  merge preserves data qubits.
+- `split` must name the open merged block and yield exactly the operands that were merged.
+- The header must match the body: `q` the logical qubits the registers declare, `c` the highest
+  syndrome bit written, `anc` the total allocated.
+
+The merged block's `k` and `d` are not checked: they need the merged stabilizer group, which this
+reader does not construct, so they are the author's claim. `File.obMergedK` checks `k` at `Σ k − t`
+on the other reader (`File.parseQecFile`); this reader runs no obligations, so a file can parse
+here and still be refused there. A batch (`mergeBatch`, Cain–Xu App. C.1: one gadget measuring `t`
+logical products, separated by `&` and closed by a written `split`) is written flat because this
+reader trims every line (`logicalLines`) and cannot see `File.lean`'s indented block form. The
+pairwise disjointness of the targets' supports is not checked here, so a batch that parses is not
+thereby a physical operation.
+-/
 
 namespace FormalRV.QParamQEC.Parser
 

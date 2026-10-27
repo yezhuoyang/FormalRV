@@ -1,37 +1,28 @@
-/-
-  FormalRV.Framework.ZX — ZX calculus as the IR for lattice surgery, grounded in
-  PPM.
+import FormalRV.QEC.LatticeSurgery.SurgeryReduction
 
-  Strategic design (John 2026-06-02): use ZX calculus as the intermediate
-  representation for lattice surgery, and PROVE it is consistent with our PPM
-  layer.  The motivating fact (Tan, Niu & Gidney, "A SAT Scalpel for Lattice
-  Surgery", §II-D: *cube = spider, pipe = wire*): a surface-code lattice-surgery
-  merge IS a ZX spider, and a ZX spider (in the measurement/Clifford fragment) IS
-  a Pauli-product measurement (PPM).  So EVERY lattice-surgery implementation —
-  including optimized ones (minimum spacetime volume) — goes through PPM, and is
-  verifiable by reducing its ZX IR to a PPM program and checking it in our
-  already-verified surgery/PPM layer.
+/-!
+# The measurement fragment of ZX as PPM programs for lattice surgery
 
-  This module builds the FIRST rung: the phase-free MEASUREMENT FRAGMENT of ZX,
-  where each spider is a Pauli-product measurement, translated to our
-  `StabProgram` PPM IR, and proven to run as the surgery merge state-map
-  `measureChecks`.  So: ZX diagram → PPM program → surgery (the user's
-  "all lattice surgery goes through PPM", made into a theorem).
+This module defines phase-free ZX spiders as Pauli-product measurements (`ZXSpider`: a Z-spider
+measures the product of `Z` over its support, an X-spider the product of `X`), diagrams `ZXDiagram`
+as lists of spiders, their translation `zxToPPM` into the `StabProgram` IR and their run `zxRun`. It
+proves that a lattice-surgery merge written as a ZX diagram (`mergeToZX_X`, `mergeToZX_Z`) compiles
+to the surgery schedule (`mergeZX_X_eq_schedule`, `mergeZX_Z_eq_schedule`) and runs as the surgery
+state map `measureChecks` (`mergeZX_X_runs_as_surgery`, `mergeZX_Z_runs_as_surgery`). Spider phases,
+spider fusion and the other ZX rewrite rules are not covered.
 
-  ## Roadmap (this is the foundation; full ZX is the program)
+## Source and scope
 
-  * NOW: spiders-as-PPM (Z-spider = ∏Z measurement, X-spider = ∏X), the
-    ZX→PPM translation, and ZX-merge ↔ surgery-`measureChecks` consistency.
-  * NEXT: spider phases (π/2, π, …) for non-Clifford / Y-basis (Tan's `YCube`);
-    spider FUSION and the other ZX rewrite rules, proven to PRESERVE the PPM
-    semantics (so ZX-rewriting = optimization that the framework verifies);
-    general (non-linear) diagrams via a connectivity graph.
-
-  No Mathlib.  Pure List / the PauliString algebra + the Gottesman update.
-  No `sorry`, no `axiom`.
+The design follows Tan, Niu and Gidney, "A SAT Scalpel for Lattice Surgery", §II-D (cube = spider,
+pipe = wire): a surface-code lattice-surgery merge is a ZX spider, and a spider of the
+measurement/Clifford fragment is a Pauli-product measurement. A lattice-surgery implementation,
+optimized ones included, can therefore be checked by reducing its ZX diagram to a PPM program and
+running that in the surgery/PPM layer; this module is that reduction for the phase-free fragment.
+Not covered: spider phases (`π/2`, `π`, the non-Clifford and Y-basis cases), rewrite rules shown to
+preserve the PPM semantics, and non-linear diagrams (a diagram here is a list, with no connectivity
+graph).
 -/
 
-import FormalRV.QEC.LatticeSurgery.SurgeryReduction
 namespace FormalRV.Framework.ZX
 
 open FormalRV.Framework.LDPC

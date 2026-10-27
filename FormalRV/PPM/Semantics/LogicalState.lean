@@ -1,18 +1,3 @@
-/-
-  FormalRV.BQCode.LogicalState — operational infrastructure stub
-  for Phase B emergent-action theorem.
-
-  Per Iter 144 reflection: define LogicalState_4_2_2_pair as the
-  type for "a quantum state in the +1 eigenspace of all 4 extended
-  stabilizers of the 2-patch [[4,2,2]] system". This is step 1 of
-  the 4-step infrastructure build-up (Iter 145-148) for the
-  operational emergent-action theorem.
-
-  **Status**: stub only. The structural commitments are real, but
-  the underlying matrix-level semantics are intentionally
-  postponed to future iters (146-147 add MeasurementOutcome +
-  apply_PPM + apply_surgery_with_corrections).
--/
 import FormalRV.PPM.Syntax.Core
 import FormalRV.Core.Gate
 import Mathlib.Data.Matrix.Basic
@@ -20,6 +5,22 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Complex.Basic
+
+/-!
+# Pauli matrices and a placeholder logical state for two [[4,2,2]] patches
+
+This module gives Pauli operators their matrix meaning: `Pauli.toMatrix` on one qubit and
+`PauliString.toMatrix`, the Kronecker product with list position 0 as the least significant factor.
+It proves `PauliString.toMatrix_mul_self`, the projector laws for `1 ± P`
+(`PauliString.toMatrix_projector_idem_aux`, `PauliString.toMatrix_projector_orthogonality`,
+`PauliString.toMatrix_projector_resolution`) and `PauliString.toMatrix_comm_of_pointwise`, which
+derives commuting matrices from `PointwisePauliCommutes`, and it defines the logical CNOT matrix
+`Code4Code4_CNOT_L1L_R1_matrix` of the two-patch [[4,2,2]] system with `apply_logical_gate` and the
+outcome projector `apply_PPM_projector`. The state layer is a placeholder: `LogicalState_4_2_2_pair`
+carries a 256-dimensional vector whose codespace predicate `in_Code4Code4_codespace` is `True`, and
+`apply_PPM` and `logical_CNOT_L1_R1` return their input, so
+`Code4Code4_surgery_implements_logical_CNOT` holds by `rfl` and has no operational content.
+-/
 
 namespace FormalRV.BQCode
 

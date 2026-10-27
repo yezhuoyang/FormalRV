@@ -1,25 +1,19 @@
-/-
-  FormalRV.LatticeSurgery.SurgeryDemoMerge — a MULTI-PATCH lattice-surgery gadget on the
-  surface code, verified by the SAME general framework (`verify_surgery_gadget`).
-
-  Until now every verified `SurgeryGadget` measured ONE logical operator on ONE code
-  patch (surface3, Steane, bbSmall — all single-patch X̄ measurements).  This file
-  builds the first MULTI-PATCH gadget: it merges TWO surface [[13,1,3]] patches and
-  measures the JOINT logical X̄₁X̄₂ — i.e. the `XX`-merge that is one of the two merges
-  of a lattice-surgery CNOT.  It is NOT a standalone construction: it is an instance of
-  the same `SurgeryGadget` structure, discharged by the same `verify_surgery_gadget`
-  and the same code-general `surgery_implements_logical_measurement`.
-
-  Data code = surface3 ⊕ surface3 (block-diagonal [[26,2,3]]); logical X̄₁X̄₂ has support
-  {6,7,8} ∪ {19,20,21}; 1 ancilla qubit with 2 X-checks (`H_X' = [[1],[1]]`, a 1-edge
-  tree) coupled by `f_X'` to that joint support; τ_s = 2 (3·2 = 6 ≥ 2·3).  The span
-  witness selects the two ancilla merged X-checks whose GF(2) sum is exactly X̄₁X̄₂.
-
-  No `sorry`, no `axiom`.
--/
 import FormalRV.QEC.LatticeSurgery.SurgeryDemoSurface
 import FormalRV.QEC.LatticeSurgery.SurgeryCorrect
 import FormalRV.QEC.LogicalFinder
+
+/-!
+# Multi-patch surface-code XX and XXX merge gadgets
+
+This module builds multi-patch lattice-surgery gadgets as instances of the same `SurgeryGadget`
+structure: two surface [[13,1,3]] patches form the block-diagonal [[26,2,3]] code `surface3x2_qec`,
+and `surface3_xx_merge` measures the joint logical X̄₁X̄₂ with one ancilla qubit, two ancilla
+X-checks and `τ_s = 2`. It proves that the gadget passes `verify_surgery_gadget`
+(`surface3_xx_merge_verifies`), that its target is a genuine joint logical
+(`surface3_xx_merge_target_is_logical`), and that it implements the joint logical measurement
+(`surface3_xx_merge_implements_logical`). It does the same for three patches with
+`surface3_xxx_merge` (`surface3_xxx_merge_verifies`, `surface3_xxx_merge_target_is_logical`).
+-/
 
 namespace FormalRV.LatticeSurgery.SurgeryDemoMerge
 

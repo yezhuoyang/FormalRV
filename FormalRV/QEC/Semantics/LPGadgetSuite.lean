@@ -1,37 +1,42 @@
-/-
-  FormalRV.QEC.Semantics.LPGadgetSuite
-  ────────────────────────────────────
-  **THE PARALLEL-PPM GADGET SUITE ON THE ACTUAL LP CODE.**
-
-  `SympGadgetVerifier` is exercised on `[[4,2,2]]` and on one `lp15` graph gadget.  This module runs
-  it across every gadget class Cain–Xu names, on `lp15` and on the two-block register
-  `DS.lpShorCode 2` — so the checker's verdicts are about the code the vanilla-Shor stack actually
-  uses.
-
-  ## THE CODE
-
-  `lp15` is `[[15, 3]]`, all checks weight 3.  Measured supports (`LPLogicalBasis`):
-
-      X-checks  {0,7,12} {1,8,13} {2,6,14} {3,10,14} {4,11,12} {5,9,13}
-      Z-checks  {0,4,12} {1,5,13} {2,3,14} {6,10,14} {7,11,12} {8,9,13}
-      X̄₀ {2,3}   X̄₁ {0,4}   X̄₂ {1,5}
-      Z̄₀ {2,6}   Z̄₁ {0,7}   Z̄₂ {1,8}
-
-  The three logical X operators have **pairwise disjoint supports**, so same-block `t > 1`
-  batching is geometrically possible on this code.  That is a property of `lp15`, not of LP codes in
-  general, and it is what makes §3's `t = 2` gadget constructible at all.
-
-  ## THE CONSTRUCTION RULE
-
-  Every gadget here is Cain–Xu's graph shape (`main.tex:435`): to measure `P̄` with support `S`, add
-  one ancilla qubit and one new check `P_q · P_a` per `q ∈ S`.  Each data check of the OPPOSITE type
-  that meets `S` then anticommutes with the new checks and must be DEFORMED by the ancilla — which
-  is consistent here exactly because each such check meets `S` in an even number of sites.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QEC.Semantics.SympGadgetVerifier
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Parallel-PPM gadget suite on the lp15 lifted-product code
+
+This module runs the symplectic gadget verifier on every gadget class Cain–Xu name, on the [[15,3]]
+code `lp15` (`lpS`) and on the two-block register `lp2S` (two `lp15` blocks, the second shifted by
+15). Each gadget follows Cain–Xu's graph construction, one ancilla qubit and one new check per
+support site with the opposite-type data checks deformed, and each verifies by `decide`: a single
+X-type target (`lpX0`), a same-block two-target batch on the pairwise-disjoint logical X supports
+(`lpBatch2`), Z-type and mixed targets (`lpZ0`, `lpMixed`) and a cross-block batch (`lpCross2`).
+Negative controls reject duplicate, stabilizer-product, non-logical and dropped-check gadgets, and
+`suite_covers_every_class`, `suite_is_uniformly_deformed` and `suite_stays_qldpc` summarize the
+suite. `qldpc_separates_presentations` shows that the qLDPC bound depends on the chosen
+presentation, rejecting a heavy presentation of the same gadget (`lpX0Heavy`,
+`heavy_presentation_rejected`).
+
+## The code
+
+`lp15` is `[[15, 3]]` with all checks of weight 3; the logical supports are those of
+`LPLogicalBasis`:
+
+    X-checks  {0,7,12} {1,8,13} {2,6,14} {3,10,14} {4,11,12} {5,9,13}
+    Z-checks  {0,4,12} {1,5,13} {2,3,14} {6,10,14} {7,11,12} {8,9,13}
+    X̄₀ {2,3}   X̄₁ {0,4}   X̄₂ {1,5}
+    Z̄₀ {2,6}   Z̄₁ {0,7}   Z̄₂ {1,8}
+
+The three logical X operators have pairwise disjoint supports, so same-block `t > 1` batching is
+geometrically possible on this code. That is a property of `lp15`, not of LP codes in general,
+and it is what makes the `t = 2` gadget of §3 constructible.
+
+## The construction rule
+
+Every gadget uses Cain–Xu's graph shape (`main.tex:435`): to measure `P̄` with support `S`, add one
+ancilla qubit and one new check `P_q · P_a` per `q ∈ S`. Each data check of the opposite type that
+meets `S` then anticommutes with the new checks and is deformed by the ancilla, which is consistent
+exactly because each such check meets `S` in an even number of sites.
+-/
 
 namespace FormalRV.QEC.Semantics.LPSuite
 

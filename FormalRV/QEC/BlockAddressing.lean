@@ -1,44 +1,30 @@
-/-
-  FormalRV.QEC.BlockAddressing — the QEC ↔ PPM logical-qubit BINDING layer.
-
-  ## Charter (John, 2026-06-10)
-
-  The PPM layer speaks in flat VIRTUAL logical indices (`c2 = Measure X[2]Z[3]`).
-  The first interface problem is the explicit, user-visible mapping of each
-  virtual logical index to a LOGICAL QUBIT OF A NAMED CODE BLOCK:
-
-      Measure X[2]Z[3]   ⟼   Measure X[B0(1)] Z[B1(1)]
-
-  Division of labour: the USER supplies (i) the named code blocks with their
-  code type and their declared logical operators (`LogicalBasis` — each
-  in-block logical qubit thereby has a unique index), and (ii) the index map
-  virtual → (block, in-block index).  OUR duty: once code + mapping are
-  fixed, decidably VERIFY the lowered QEC-level object — the map is
-  well-formed and injective, every block's basis is valid, and the joint
-  Pauli the PPM measures is a genuine joint logical operator of the
-  composite (direct-sum) code.
-
-  Everything REUSES the legacy stack: `LogicalBasis` (Logical.lean) for the
-  per-block operators, `PauliSem.PauliString.mul/commutes` for the joint
-  operator, `CSSCode.directSum` (CodeBuilders.lean) for the composite code,
-  `toStabilizers` for the commutation obligation, and `MeasBasis`/`toPauli`
-  from the circuit IR.  Downstream, the composite-code logical feeds
-  `canonicalXSurgery` / `extraction_measures_readout` — the verified
-  measurement implementation of the resolved PPM.
-
-  Residues (tracked): genuineness here = commutation with all composite
-  stabilizers (the `valid` legs of each basis cover in/out-of-rowspace per
-  block); same-block X·Z mixing in ONE PPM term list multiplies via
-  `PauliString.mul` (phases tracked) but the worked example keeps bases on
-  distinct blocks, the standard surgery case.
-
-  No Mathlib.  No `sorry`; no project axioms (kernel `decide` throughout).
--/
-
 import FormalRV.QEC.Logical
 import FormalRV.QEC.LogicalFinder
 import FormalRV.QEC.CodeBuilders
 import FormalRV.QEC.Circuit.CircuitSemantics
+
+/-!
+# Binding virtual PPM logical indices to logical qubits of named code blocks
+
+The PPM layer speaks in flat virtual logical indices (`Measure X[2]Z[3]`); this module maps each
+virtual index to a logical qubit of a named code block (`Measure X[B0(1)] Z[B1(1)]`). The user
+supplies the blocks (`CodeBlock`, each with its declared `LogicalBasis`) and the index map
+(`BlockLayout`, `LogicalAddr`); the module decides the layout obligation `BlockLayout.wf` (map in
+range and injective, every block's basis valid), resolves and renders a `VirtualPPM` (`resolve`,
+`render`), and checks with `ppmTargetsLogical` that its `jointPauli` commutes with every
+stabilizer of the direct-sum `compositeCode`. `uniformLayout` allocates identical blocks under the
+naive sequential map, with structural well-formedness proven parametrically
+(`uniformLayout_wfStructural`), and `demoPPM_targets_logical` checks a worked two-block example by
+`decide`.
+
+The joint operator is built with `PauliString.mul`, the composite code with `CSSCode.directSum`, and the
+commutation obligation against `toStabilizers`; the resulting composite-code logical is what
+`canonicalXSurgery` and `extraction_measures_readout` measure downstream. Scope: "genuine logical" means
+commuting with every composite stabilizer, with the `valid` legs of each block's basis covering the
+in-rowspace and out-of-rowspace conditions per block. Mixing `X` and `Z` of the same block in one PPM term
+list is multiplied out by `PauliString.mul` with phases tracked, but the worked example keeps the bases on
+distinct blocks, the standard surgery case.
+-/
 
 set_option maxRecDepth 16384
 

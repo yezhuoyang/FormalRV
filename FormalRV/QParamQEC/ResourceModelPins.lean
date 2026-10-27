@@ -1,40 +1,23 @@
-/-
-  FormalRV.QParamQEC.ResourceModelPins
-  ──────────────────────────────────────
-  **THE PINS FOR `ResourceModel` — every number CHECKED, and the two anti-vacuity controls.**
-
-  Sibling of `ResourceModel.lean` (house rule: spec ⟂ proof).  Each theorem reproduces a figure
-  quoted in `QEC_SURFACE_DESIGN.md` §3, so the design document cannot drift from the code.
-
-  **No `native_decide`.**  Trap 15 forbids it in a final chain, and 139 of 276 QEC files use it
-  today; that habit is not inherited here.
-
-  ## WHY `bb18` IS NOT PINNED HERE, THOUGH ITS NUMBERS ARE IN THE DESIGN DOC
-
-  `bb18` is 248 data qubits and 248 checks.  A `rfl` over matrices that size **crashed the Lean
-  kernel** — exit `3221226505` (stack overrun) after 647 s, even at `maxRecDepth 40000` and
-  `maxHeartbeats 2000000`.  Measured, not guessed.
-
-  So its figures (`cx = 1488 = 6n`, `phys = 496 = 2n`) are **evaluated, not kernel-proved**, and are
-  labelled as such in `QEC_SURFACE_DESIGN.md` §3.  The structural control that `bb18` was going to
-  serve is provided instead by **Steane vs surface**, at a size the kernel can check — §3 below.
-  The claim is not weakened: what needed proving is that extraction cost is NOT a function of the
-  code parameters, and two cheap codes establish that as well as two expensive ones.
-
-  ## The two controls, and why a green file without them would be worthless
-
-  A resource model returning a CONSTANT would satisfy every single-code equality below.  §3 and §4
-  are the theorems such a model FAILS:
-
-  * **§3 — stabilizer structure.**  Steane and `rotatedSurface 5` disagree on CNOTs per data qubit.
-  * **§4 — logical index.**  Inside ONE `lp39` block at ONE distance, two logical qubits have
-    X-weights `4` and `10`.  `LPSurgeryCostModel.T5e_lp39_identical_footprints` proves the shipped
-    `surgeryPhysQubits` returns `78` for BOTH — so §4 REFUTES a live model, it does not restate one.
--/
 import FormalRV.QParamQEC.ResourceModel
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Logical
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
+
+/-!
+# Checks for the `.qec` physical resource model
+
+This module checks the figures of `ResourceModel` against `QEC_SURFACE_DESIGN.md` §3: the round costs of
+the rotated surface code at three distances with their closed forms (`surface_cx_closed_form`), the
+Steane code's cost, and a large code's cost from the parametric laws without instantiating it
+(`bb_cost_from_law`). Two controls show that extraction cost is not determined by `(n, k, d)`
+(`cx_is_not_parameter_determined`) and that surgery cost depends on the logical index inside one block
+(`lp39_surgery_cost_is_logical_index_dependent`).
+
+A resource model returning a constant would satisfy every single-code equality here; the two
+controls are what such a model fails. The second refutes a model in the tree rather than restating
+one: `T5e_lp39_identical_footprints` shows that `surgeryPhysQubits` reports 78 physical qubits for
+surgeries on `lp39` logicals of different X-weight inside one block.
+-/
 
 namespace FormalRV.QParamQEC
 

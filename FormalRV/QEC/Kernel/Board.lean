@@ -1,37 +1,21 @@
-/-
-  FormalRV.QEC.Kernel.Board
-  ─────────────────────────
-  **THE COMPILER FINALLY ALLOCATES THE REGISTER.**
-
-  `Compile.compileK` emits no `QECStmt.alloc` on any arm, so the data register has never been on the
-  board: `Resource.stmtTiles` scores tiles for `alloc` and `request` only, and the tile peak of every
-  compiled program has therefore been the routing corridor plus the factory bank.
-  `Residency.noAlloc_board_zero` states that as a theorem.  This module fixes it.
-
-      compileB RF L d q   =  allocate RF.count slots ; the compiled program ; retire them
-
-  ## A WRAPPER, NOT A CHANGE TO `compileK`
-
-  `compileK` and `compileStmt` are untouched.  That keeps the blast radius at zero — every existing
-  theorem about the compiled body still holds verbatim — and it is the honest factoring anyway: which
-  registers a program needs is a property of the SOURCE, not of the per-statement lowering.
-
-  ## WHAT IS PROVED
-
-      board_of_compileB        the board is exactly `RF.count` patches, at every count and width
-      compileB_extractionOK    the prologue does not disturb the extraction/decode discipline
-      compileB_syscallOK       nor the corridor discipline
-      slots_pairwise_disjoint  and no two allocated slots share a physical tile
-      board_is_not_zero        the non-vacuity control: the OLD compiler's board really was 0
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §5.
--/
 import FormalRV.QEC.Kernel.Compile
 import FormalRV.QEC.Kernel.Residency
 import FormalRV.QEC.Kernel.Discipline
 import FormalRV.QEC.Kernel.Wellformed
 import FormalRV.QEC.Kernel.Syscall
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Register allocation around the compiled program
+
+This module wraps `Compile.compileK` with an allocation prologue and a release epilogue:
+`compileB RF L d q` allocates the `RF.count` slots of a `RegFile`, runs the compiled program and
+frees them, leaving `compileK` unchanged. It proves `board_of_compileB` (the board holds exactly
+`RF.count` patches), that the prologue keeps the extraction and corridor disciplines
+(`compileB_extractionOK`, `compileB_syscallOK`), and that allocated slots are pairwise disjoint
+(`slots_pairwise_disjoint`). `board_is_not_zero` is the control: the same source compiled by
+`compileK` alone has a board of zero patches.
+-/
 
 namespace FormalRV.QEC.Kernel.Board
 

@@ -1,57 +1,49 @@
-/-
-  FormalRV.QEC.Semantics.ShorLPResource
-  ─────────────────────────────────────
-  **THE BARRIER: A RESOURCE COLUMN LICENSED BY A VERIFIED GADGET.**
-
-  This is Cain–Xu's architecture with two substitutions — our Vanilla-Shor PPM workload in place of
-  theirs, and the small `lp15` in place of their `LP^{3×5}_{33}` — and one addition: the parallel
-  column is no longer an assumption.
-
-  ## THE BARRIER, PRECISELY
-
-  `BatchSurgery` proves the cost identities
-
-  ```
-      progCycles (surgeryBatchBlock L d ts) = d            -- one merge, t operators
-      progCycles (serialBlocks     L d ts) = t · d         -- t merges
-  ```
-
-  and `BatchSurgery.columns_cannot_tell_real_from_fake` proves that **the columns alone cannot
-  distinguish a genuine `t`-operator batch from `t` copies of one operator**.  So quoting the
-  batched figure required a licence from outside the cost model.  Until now that licence was
-  `BatchWitness.witnessedBatch` — a Boolean: a rank check plus a library lookup.
-
-  Now it is `Compile.Layer.all_decode`: an identity between operators on `(ℂ²)^{⊗17}` saying each of
-  the layer's targets is genuinely decoded from the single merge.  §2 is the theorem that ties them.
-
-  ## THE SUBSTITUTIONS, AND WHAT THEY COST
-
-  * **Algorithm.**  Vanilla Shor compiles to a `PPMProg` (`Descent/FactoringBridge.lean`,
-    hypothesis-free at `N = 15`).  Its measurement count enters here as a PARAMETER `nPPM`.
-
-    **A CORRECTION.**  An earlier draft of this header said the count could not be computed
-    because the program is `noncomputable`, its rotations carrying `ℝ` angles.  That is FALSE:
-    `Rot.angle : RAngle` is the `π/2^exp` form with `exp : Nat`, and `Rot` derives `DecidableEq`,
-    which is impossible through `ℝ`.  The pipeline is computable and the `noncomputable` marker on
-    `exactShorPPMFrame` is redundant.  The right column is not `PPMProg.length` but
-    `Parametric.SurgeryFlat.progMergesP` (`SurgeryFlat.lean:123`) — the merge count a surgery
-    schedule actually pays, and the one `emittedRounds = d · progMergesP` already consumes.
-    Instantiating it at `exactShorPPMFrame` is open work, not an impossibility.
-  * **Code.**  `lp15 = [[15,3]]`, so `m` blocks carry `3m` logical qubits and `15m` physical.  The
-    verified gadget adds `2` ancillas and measures `t = 2` operators per merge.
-
-  ## WHAT IS STILL AN INPUT, NOT A RESULT
-
-  The code distance `d` is an input (`CSSCode.lean:103` calls it "an honest residue"), and the
-  number of syndrome cycles per merge is `Θ(d)` by assumption, as in every paper in `Library/`.
-  Per the project's scope decision, distance, decoding and noise are deliberately not modelled.  So
-  the claim is a *cycle-count* claim conditional on `d`, and §5 states that.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.LogicalPPMCompile
 import FormalRV.QEC.Semantics.BatchSurgery
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Merge and cycle counts licensed by a verified lp15 schedule
+
+This module states Cain–Xu's architecture with the Vanilla-Shor PPM workload and the small `lp15`
+code, with the parallel cost column licensed by a verified gadget rather than assumed. A
+`Schedule g` is a list of layers on the gadget `g` with merge, bit, qubit and cycle counts
+(`Schedule.merges`, `Schedule.bits`, `Schedule.qubits`, `Schedule.cycles`), all decoding by
+`Schedule.all_decode`, and `verified_layer_licenses_batching` ties the batched cycle count of
+`BatchSurgery` to a layer whose targets are all decoded from one merge. `lp15Schedule` is a
+one-merge, two-bit, 17-qubit instance (`lp15Schedule_correct`). For a workload of `nPPM`
+measurements, entered as a parameter, `mergesFor` and `cyclesFor` give the merge and cycle counts at
+width `w`, and `parallel_halves_the_cycles` shows that width 2 halves the cycles; the code distance
+`d` is an input, so these are cycle counts conditional on `d`.
+
+## The licence
+
+`BatchSurgery` proves the cost identities
+
+    progCycles (surgeryBatchBlock L d ts) = d          -- one merge, t operators
+    progCycles (serialBlocks     L d ts) = t · d       -- t merges
+
+and `BatchSurgery.columns_cannot_tell_real_from_fake` shows that these columns cannot tell a genuine
+`t`-operator batch from `t` copies of one operator, so quoting the batched figure needs a licence
+from outside the cost model. Here the licence is `Compile.Layer.all_decode`, an identity between
+operators on `(ℂ²)^{⊗17}` saying that each target of the layer is decoded from the single merge;
+§2 ties it to the cost identities.
+
+## Substitutions and inputs
+
+* The code is `lp15 = [[15,3]]` in place of Cain–Xu's `LP^{3×5}_{33}`: `m` blocks carry `3m`
+  logical and `15m` physical qubits, and the verified gadget adds 2 ancillas and measures `t = 2`
+  operators per merge.
+* The workload's measurement count enters as the parameter `nPPM` and is not instantiated from a
+  compiled Shor program here. For a surgery schedule the count to use is the merge count
+  `progMergesP` (`QEC/Parametric/SurgeryFlat.lean`), the one `emittedRounds = d · progMergesP`
+  already consumes, not the program length.
+* The code distance `d` is an input and the syndrome rounds per merge are `Θ(d)` by assumption;
+  distance, decoding and noise are not modelled, so the claim is a cycle count conditional on `d`
+  (§5).
+
+No `sorry`, no `axiom`, no `native_decide`.
+-/
 
 namespace FormalRV.QEC.Semantics.Res
 

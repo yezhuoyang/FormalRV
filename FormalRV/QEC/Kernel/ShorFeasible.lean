@@ -1,37 +1,41 @@
-/-
-  FormalRV.QEC.Kernel.ShorFeasible
-  ────────────────────────────────
-  **THE POSITIVE THEOREM: a machine on which the compiled Vanilla Shor provably runs.**
-
-  ## WHY POSITIVE, AND NOT "INFEASIBLE"
-
-  An earlier module proved `¬ Feasible …` and called it "Vanilla Shor is infeasible on this decoder".
-  That was wrong twice over.  Methodologically: an infeasibility claim quantifies over ALL
-  compilations and optimisations — to say Shor "can never" run under a given budget one must rule out
-  every way of compiling it, which no theorem here does.  Technically: the statement was vacuous, its
-  program argument never appearing in the proof.
-
-  The right shape is the opposite.  FIX the system parameters so that verification PASSES, prove that
-  positively and rigorously, and then POINT AT the parameters the proof needed.  The gap is disclosed
-  by what the positive theorem requires, not by a negative claim about what cannot be done.
-
-  ## AND A CORRECTION TO THE PUBLISHED RUNTIME
-
-  `ShorResource.hours_2048` reported 944 h (one-CCZ) and 2 232 h (8T) using `cyclesAt`, which counts
-  EXTRACTION cycles only.  `DeviceContract.wallClockNs` reads `SysReport.totalCycles`, which is
-  extraction PLUS syscall latency — and the syscall side dominates: at `ge2021Syscalls` a magic draw
-  costs 135 cycles against the seam's 27 rounds.  Per seam the true cost is
-
-      27 (extraction)  +  135 (magic) + 1 (request) + 1 (release) + 10 (decode)  =  174 cycles
-
-  so the runtime figures were understated by 174/27 = 6.44×.  Corrected in §2.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §5.
--/
 import FormalRV.QEC.Kernel.ShorGrounded
 import FormalRV.QEC.Kernel.SyndromeLoad
 import FormalRV.QEC.Kernel.Board
 import FormalRV.Verifier.ProofGate
+
+/-!
+# A machine on which the compiled textbook Shor provably runs
+
+This module proves a positive feasibility result: it fixes system parameters (`shorMachine`,
+`shorHW`) under which the compiled textbook Shor `tinyShor` (`R = 2`, `A = T = 1`, `d = 27`) passes
+every conjunct of `Feasible` (`shor_is_feasible`), and `shor_is_feasible_with_board` repeats it with
+a register file that makes the board conjunct bind. It then states what the proof required
+(`required_service`, `required_service_scales`, `required_factory_and_routing`), and
+`board_conjunct_is_trivial_here` records that `tinyShor` itself allocates nothing. It also fixes the
+per-seam cost law (`toffoli_cost_law`; `perSeamTotal = 174` cycles, 27 of extraction and 147 of
+syscall latency) and gives the RSA-2048 runtime from total cycles including syscall latency
+(`hours_2048_one_ccz`, `hours_2048_eight_t`).
+
+## Scope
+
+The result is positive by design. A claim that Shor cannot run under some budget would quantify
+over every compilation and optimisation, which no theorem here does. Instead the system parameters
+are fixed so that `Feasible` holds, and the gap is disclosed by the parameters the proof needs (§4).
+
+## Runtime with syscall latency
+
+`ShorResource.hours_2048` (2232 h, 8T) and `ShorResource.cczArch_hours_2048` (944 h, one-CCZ)
+count extraction cycles only (`cyclesAt`, `cyclesArch`). `DeviceContract.wallClockNs` reads
+`SysReport.totalCycles`, which is extraction plus syscall latency, and the syscall side dominates:
+at `ge2021Syscalls` a magic draw costs 135 cycles against the seam's 27 rounds. Per seam
+
+    27 (extraction) + 135 (magic) + 1 (request) + 1 (release) + 10 (decode) = 174 cycles,
+
+so extraction-only figures understate the runtime by 174/27 ≈ 6.44× (`omission_factor`); §2 gives
+the runtime from total cycles.
+
+No `sorry`, `axiom` or `native_decide`; every theorem is `#verify_clean`-gated in §5.
+-/
 
 namespace FormalRV.QEC.Kernel.ShorFeasible
 

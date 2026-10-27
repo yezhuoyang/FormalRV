@@ -1,49 +1,38 @@
-/-
-  FormalRV.QEC.Semantics.SympCommBridge
-  ─────────────────────────────────────
-  **THE BRIDGE: THE SYMPLECTIC FORM CONTROLS MATRIX COMMUTATION.**
-
-  ## THE OBLIGATION THIS DISCHARGES
-
-  `PPMInstrument` proves the decode theorem for *commuting* observables, and its §6 shipped the
-  remaining gap as a named `Prop` with no instance: at `lp15`'s width the merged generators are
-  `2^15 × 2^15` matrices, so the commutation hypothesis could only be discharged by computation at
-  width 1 and 2.  That is the last thing standing between the `GF(2)` checker and a statement about
-  states.
-
-  This module discharges it — **structurally, by induction on the Kronecker construction**, at
-  arbitrary width.  Nothing here enumerates symplectic vectors; the only finite case analysis is the
-  16-way single-qubit base case, which is where it belongs.
-
-  ## THE THEOREM
-
-  ```
-      opsMat n f * opsMat n g  =  (−1)^{anticParity n f g} • (opsMat n g * opsMat n f)
-  ```
-
-  `anticParity n f g` XORs the per-qubit anticommutation bits.  So two multi-qubit Paulis commute
-  exactly when an even number of their qubits anticommute — the standard fact, now machine-checked
-  ∀ n, ∀ f, ∀ g.
-
-  §3 converts it to the `GF(2)` side: `antic (pauliOfBits x₁ z₁) (pauliOfBits x₂ z₂)` is literally
-  `x₁z₂ ⊕ z₁x₂`, so `anticParity` IS the symplectic form `SympGadgetVerifier.sympBit`.
-
-  ## WHAT THIS BUYS
-
-  `prod_eigen`'s `hcomm` hypothesis is now discharged from a `GF(2)` computation the checker already
-  performs (`mergedIsotropicOK`).  The chain
-  ```
-      isotropic (GF(2))  →  matrices commute  →  decode theorem  →  XOR reads the target
-  ```
-  is closed end to end, at arbitrary width.
-
-  No `sorry`, no `axiom`, no `native_decide`, no enumeration of symplectic vectors.
--/
 import FormalRV.QEC.Semantics.PPMInstrument
 import FormalRV.PauliRotation.Semantics.Core
 import FormalRV.QEC.Semantics.SympGadgetVerifier
 import FormalRV.Verifier.ProofGate
 import FormalRV.Core.Boolean
+
+/-!
+# The symplectic form controls Pauli matrix commutation
+
+This module proves, by induction on the Kronecker construction of `opsMat` and at arbitrary width,
+that `opsMat n f * opsMat n g = (−1)^{anticParity n f g} • (opsMat n g * opsMat n f)`
+(`opsMat_comm_sign`), where `anticParity` XORs the per-qubit anticommutation bits and the base case
+is the single-qubit law `toMatrix_sign`. It identifies `anticParity` with the symplectic form
+`SympGadgetVerifier.sympBit` (`anticParity_pauliFn`, `opsMat_comm_of_sympBit`), so the GF(2) clause
+`isotropic` yields pairwise commuting operators (`isotropic_gives_commuting`). This discharges the
+commutation hypothesis of the `PPMInstrument` decode theorem at every width (`decode_from_parity`,
+`decode_from_isotropic`), with width-3 instances such as `parallel_decode_width3`.
+
+## The obligation discharged
+
+`PPMInstrument` proves its decode theorem for commuting observables and names the missing bridge
+in its §6 as the `Prop` `SymplecticCommutationBridge`. At `lp15`'s width the merged generators are
+`2^15 × 2^15` matrices, so commutation could only be checked by computation at widths 1 and 2.
+Here the bridge is proved structurally: nothing enumerates symplectic vectors, and the only finite
+case analysis is the sixteen-pair single-qubit base case (§1).
+
+## Reading the theorem
+
+Two multi-qubit Paulis commute exactly when an even number of their qubits anticommute. On the
+GF(2) side (§3), `antic (pauliOfBits x₁ z₁) (pauliOfBits x₂ z₂)` is literally `x₁z₂ ⊕ z₁x₂`
+(`antic_pauliOfBits`), so `anticParity` is `sympBit`. The `hcomm` hypothesis of `prod_eigen` is
+therefore discharged from a GF(2) computation the checker already performs (`mergedIsotropicOK`),
+and the chain isotropic (GF(2)), matrices commute, decode theorem, XOR reads the target is closed
+at arbitrary width.
+-/
 
 namespace FormalRV.QEC.Semantics.SympBridge
 

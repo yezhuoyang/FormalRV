@@ -1,46 +1,36 @@
-/-
-  FormalRV.QEC.Kernel.ShorResource
-  ────────────────────────────────
-  **VANILLA SHOR AT RSA SCALE, ON OUR DEVICE CONTRACT — and the comparison with GE2021.**
-
-  The first end-to-end resource figure for the indexed parametric Vanilla Shor program, on GE2021's
-  hardware constants, under the `d`-rounds-per-merge cycle model.
-
-  ## THE MODEL, IN ONE PLACE
-
-      Toffolis            R · A · T                with R = 2n, A = n, T = 2n−1
-      seams / Toffoli     8                        Cain–Xu 8T→CCZ
-      IQFT                Σ_{i<R} i(i−1)           depth-weighted ladder, CUBIC
-      cycles              d · seams                the owner's cycle model
-      wall clock          cycles × 1 µs            GE2021's surface-code cycle
-      physical qubits     W · 2(d+1)²              GE2021's patch footprint, W = 5n logical qubits
-
-  ## WHAT IS PROVED HERE AND WHAT IS DEFINED
-
-  The closed forms below (`three_mul_iqftSeams`, and the numerals) are PROVED.  The identification of
-  `iqftSeamsN R` with `Resource.progMerges` of the compiled ladder is NOT proved here — that is a
-  loop-summation obligation over the triangular nest, and it is named in §5 rather than assumed.  So
-  this module is an arithmetic model whose per-rotation weight is welded to the program
-  (`ShorIndexed.rotWeight_dominates`) and whose aggregate is a closed form.
-
-  ## AND WHAT THE COMPARISON WITH GE2021 MEANS
-
-  GE2021 reports 20 million physical qubits and 8 hours at n = 2048.  Our figure is for a DIFFERENT
-  ALGORITHM on a DIFFERENT CLOCK, and every deviation is recorded in §4 as arithmetic:
-
-      textbook vs windowed arithmetic     ~12.7× more Toffolis
-      8T→CCZ vs one AutoCCZ               ~2.67× more seams per Toffoli
-      d rounds/merge vs 10 µs reaction    ~2.7× more time per merge at d = 27
-      no error budget                     d is an INPUT, not an optimisation output
-
-  Vanilla Shor being far more expensive than GE2021 is the expected result, not a defect.  The number
-  is only meaningful carrying those four lines.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §6.
--/
 import FormalRV.QEC.Kernel.DeviceContract
 import FormalRV.QEC.Kernel.ShorIndexed
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Textbook Shor resource figures at RSA scale, compared with GE2021
+
+This module is an arithmetic model of the indexed textbook Shor's resources on GE2021's hardware
+constants under the `d`-rounds-per-merge cycle model: seams (`modexpSeamsAt`, `iqftSeamsN`,
+`totalSeamsAt`, with the seams per Toffoli of the magic architecture as a parameter), cycles
+`cyclesAt` and physical qubits `physQubitsAt W d = W · 2(d+1)²`. It proves the closed form
+`three_mul_iqftSeams` and the figures at RSA-1024 and RSA-2048 (`total_seams_2048`, `cycles_2048`,
+`hours_2048`, `physQubits_2048`, and the one-CCZ column `cczArch_hours_2048`), records the
+deviations from GE2021 (`deviation_ledger`, `time_ratio`, `volume_exceeds_ge2021`), and gives the
+decoder load `checksPerRoundAt` (`decoder_load_2048`). The identification of `iqftSeamsN` with
+`Resource.progMerges` of the compiled ladder is not proved in this module; `ShorGrounded` builds on
+it to prove that. The per-rotation weight is tied to the program by `ShorIndexed.rotWeight_dominates`;
+the aggregate here is a closed form.
+
+## Model
+
+* Toffolis: `R · A · T` with `R = 2n`, `A = n`, `T = 2n − 1` (`toffolisAt`);
+* seams per Toffoli: 8 for Cain–Xu 8T→CCZ (`cainXuSeamsPerToffoli`), 3 for one CCZ per Toffoli
+  (`cczArchSeamsPerToffoli`, this repository's figure, not GE2021's);
+* IQFT: `Σ_{i<R} i(i−1)` seams, the depth-weighted ladder, cubic in `R`;
+* cycles: `d · seams` (`d` rounds per merge); wall clock: cycles × GE2021's 1 µs cycle;
+* physical qubits: `W · 2(d+1)²` with `W = 5n` logical patches.
+
+The comparison with GE2021 (20 million qubits, 8 hours at `n = 2048`) is between different
+algorithms on different clocks, and the figures are only meaningful with the deviations of §4 and
+the unproved inputs of §5 (`W = 5n` and `d = 27` supplied, no error budget) attached. That textbook
+Shor costs far more than GE2021 is the expected result.
+-/
 
 namespace FormalRV.QEC.Kernel.ShorResource
 

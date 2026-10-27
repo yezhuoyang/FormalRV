@@ -1,45 +1,33 @@
-/-
-  FormalRV.QEC.Kernel.Syntax
-  ──────────────────────────
-  **THE PARAMETRIC SYSTEM-LEVEL PROGRAM.  DEFINITIONS ONLY (house rule: spec ⟂ proof).**
-
-  `Parametric/Syntax.lean` fixed the parametric program at the PPM/logical level: loops stay loops,
-  parameters stay parameters, and the printed form is bounded independently of every parameter.
-  This module does the same at the SYSTEM/QEC level, which had no such object.
-
-  ## WHAT THIS REPLACES, AND WHY
-
-  The first version of this kernel executed `List QECOp` — a FLAT list — with the loop supplied as a
-  Lean-level trip count (`runLoop M body s n`).  That is not a parametric program:
-
-  * the loop lives in the META-language, so the program cannot be printed, nested, or composed;
-  * an inner bound depending on an outer index is INEXPRESSIBLE, so the triangular nests that
-    Shor's IQFT ladder actually has cannot be written down at all;
-  * `body` and `n` are separate arguments, so there is no single syntactic object to verify.
-
-  `QECProg` below is a pure AST.  Loops are a CONSTRUCTOR carrying symbolic bounds, and — the point
-  the design turns on — **the system calls `request` and `release` are AST nodes too**, not effects
-  performed on the side.  A syscall is part of the program text, so it can be counted, printed and
-  reasoned about exactly like a merge.
-
-  ## THE TWO LAYERS OF INDEX
-
-  `IdxExpr` (`Parametric/Syntax.lean:42`) is the repo's symbolic index type at the QEC layer and is
-  REUSED here rather than duplicated.  A region's tiles are therefore symbolic — a corridor may
-  depend on the loop variable — and `evalRegion` instantiates them.
-
-  ## THE INDEPENDENCE DISCIPLINE
-
-  This module defines syntax and evaluation. Nothing else.  Two SEPARATE consumers import it and
-  NEITHER imports the other:
-
-      Kernel/Resource.lean   — what the program COSTS   (no `Kern`, no `step`, no invariant)
-      Kernel/Exec.lean       — what the program DOES    (no cost function anywhere)
-
-  Resource verification and correctness verification therefore cannot lean on one another, by
-  construction of the import graph rather than by convention.
--/
 import FormalRV.QEC.Kernel.ResourceKernel
+
+/-!
+# Parametric system-level QEC program syntax
+
+This module defines the parametric system-level program as a pure AST: symbolic tiles and regions
+(`CellE`, `RegionE`, instantiated by `evalRegion`), measured operators (`LFactor`, `LTarget`), the
+surface fields (`Band`, `SAddr`, `MergedBlk`, `SplitSite`, `ExtractSite`), the statement `QECStmt`,
+in which the system calls `request` and `release` are AST nodes, and the program `QECProg`, whose
+loops carry symbolic `IdxExpr` bounds. It also grounds a statement to a kernel `QECOp` (`evalStmt`),
+prints programs (`QECProg.pretty`), and proves a few size lemmas (`evalRegion_length`,
+`rect_size_reads_the_parameter`). `Kernel/Resource.lean` (what a program costs) and
+`Kernel/Exec.lean` (what it does) both import it, and neither imports the other, so resource
+verification and correctness verification cannot lean on one another, by construction of the import
+graph.
+
+## Design
+
+This is the system/QEC-level counterpart of `QEC/Parametric/Syntax.lean`, which fixes the
+parametric program at the PPM/logical level: loops stay loops, parameters stay parameters, and the
+printed form is bounded independently of every parameter. A loop is a constructor carrying symbolic
+bounds, not a Lean-level trip count, so the program is one syntactic object that can be printed,
+nested and composed, and an inner bound may depend on an outer index (the triangular nests of Shor's
+IQFT ladder). Because `request` and `release` are AST nodes, a syscall can be counted, printed and
+reasoned about exactly like a merge.
+
+`IdxExpr` (`QParamQEC/IdxExpr.lean`, namespace `FormalRV.QEC.Parametric`) is the symbolic index
+type, reused here rather than duplicated. A region's tiles are therefore symbolic, so a corridor may
+depend on the loop variable, and `evalRegion` instantiates them.
+-/
 
 namespace FormalRV.QEC.Kernel
 

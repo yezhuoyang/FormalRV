@@ -1,38 +1,35 @@
-/-
-  FormalRV.QEC.Circuit.ExtractionCount — count theorems tying the legacy
-  surgery resource counters to the SYNTACTIC extraction circuit.
-
-  ## What this closes
-
-  `SurfaceShorResourceCount` Part A defines `surgeryPhysQubits` / `surgeryCNOTs`
-  / `surgeryMeasPerRound` / `surgeryTotalMeas` directly on `SurgeryGadget`
-  FIELDS, with the comment-level claim that they count "the emitted circuit".
-  That claim had no theorem — the documented gap "counts are defined on gadget
-  fields with no theorem linking them to the emitted circuit".
-
-  Here the independent tree-walk counters of `FormalRV/Resource/QECCircuitCount`
-  are evaluated on the compiled `extractionRound`/`extractionCircuit` OBJECTS
-  and proven, parametrically, to return exactly the legacy formulas:
-
-    * `widthC      = surgeryPhysQubits g`   (data + surgery ancilla + one
-                                             syndrome ancilla per merged check)
-    * `cxCountC    = surgeryCNOTs g`        (Σ row weights, per round)
-    * `measCountC  = surgeryMeasPerRound g` (one per merged check, per round)
-    * over `tau_s` rounds: `measCountC = surgeryTotalMeas g`.
-
-  The surface3 corpus instances are additionally pinned by `native_decide`
-  directly on the objects (the skeptic's `#eval`-style cross-check; compiled
-  evaluation — the legacy Part B field counts they mirror are kernel
-  `decide`, and all parametric theorems here are kernel-checked).
-
-  No Mathlib.  No `sorry`; no project axioms (`native_decide` pins carry the
-  standard compiler-trust axiom).
--/
-
 import FormalRV.QEC.Circuit.SyndromeExtraction
 import FormalRV.Resource.QECCircuitCount
 import FormalRV.QEC.LatticeSurgery.SurfaceShorResourceCount
 import FormalRV.QEC.Time.LogicalCycle
+
+/-!
+# Resource counts of the syntactic extraction circuit
+
+This module evaluates the tree-walk counters of `FormalRV/Resource/QECCircuitCount` on the
+compiled `extractionRound` and `extractionCircuit` objects and proves, parametrically, that they
+return the surgery resource formulas of `SurfaceShorResourceCount`, which are defined on
+`SurgeryGadget` fields: `widthC` is `surgeryPhysQubits g` under row-length hypotheses
+(`widthC_extractionRound`), `cxCountC` is `surgeryCNOTs g` (`cxCountC_extractionRound`),
+`measCountC` is `surgeryMeasPerRound g` (`measCountC_extractionRound`), and over the `tau_s` rounds
+`measCountC` is `surgeryTotalMeas g` (`measCountC_extractionCircuit`). The surface3 instances are
+also pinned by `native_decide` on the objects (`surface3_extraction_width`,
+`surface3_extraction_cnots`, `surface3_extraction_meas`, `surface3_extraction_stim_eq`), and
+`cycleOp_ppmVia_size` and `cycleOp_extractRound_size` pin the logical-cycle time algebra.
+
+## What the counts mean
+
+The surgery formulas of `SurfaceShorResourceCount` (Part A) are stated on gadget fields and claim
+to count the emitted circuit; these theorems are what connect them to the compiled object.
+Per extraction round, the width is the data qubits plus the surgery ancilla plus one syndrome
+ancilla per merged check; the CNOT count is the sum of the merged check-row weights; the
+measurement count is one per merged check. The total measurement count is that per-round count
+times `tau_s`.
+
+The parametric theorems are kernel-checked. The surface3 pins are compiled-evaluation cross-checks
+by an independent route (Part B's field counts they mirror are kernel `decide`), and they carry
+the standard `native_decide` compiler-trust axiom.
+-/
 
 namespace FormalRV.QEC.Circuit
 

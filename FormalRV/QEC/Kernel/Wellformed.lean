@@ -1,37 +1,24 @@
-/-
-  FormalRV.QEC.Kernel.Wellformed
-  ──────────────────────────────
-  **NO TWO LOGICAL PATCHES SHARE A PHYSICAL TILE — parametrically, at every register width.**
-
-  This is the third of the owner's three obligations, and the one the other two lean on: ancilla
-  freshness in a syndrome-extraction circuit is the same index-disjointness property, stated over
-  qubit indices instead of tiles.
-
-  ## WHY THIS COULD NOT BE STATED UNTIL NOW
-
-  `RegionE` was `List CellE`, so a patch footprint had a SYNTACTIC size and could not mention a
-  parameter.  "Patch `i` of a register of width `W` occupies `W` tiles" was not writable, so
-  "patches `i` and `j` are disjoint for `i ≠ j`" was not statable — not hard to prove, unstatable.
-  `RegionE.rect` fixes that and this module collects the consequence.
-
-  ## WHAT IS PROVED
-
-      rowCells_disjoint            two spans of one row are disjoint when their columns do not meet
-      rowCells_disjoint_of_row     …and any two spans of DIFFERENT rows are disjoint outright
-      regFile_pairwiseDisjoint     a register file of `k` slots of width `w` is pairwise disjoint,
-                                   at EVERY `k` and `w` — the board is well formed by construction
-      bus_disjoint_from_regFile    the routing corridor collides with no slot
-      regFile_slots_are_nonempty   non-vacuity: at `w > 0` the slots really do occupy tiles
-
-  The last matters: at `w = 0` every slot is `[]` and pairwise disjointness holds for the empty
-  reason.  A disjointness theorem with no inhabitation witness is the shape this repository has
-  shipped before, so the witness is written in the same increment.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §6.
--/
 import FormalRV.QEC.Kernel.ResourceKernel
 import FormalRV.QEC.Kernel.Syntax
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Disjoint patch footprints at every register width
+
+This module proves that no two logical patches of a register file share a tile, at every register
+width. Its main theorems are `rowCells_disjoint` and `rowCells_disjoint_of_row` (spans of one row
+whose columns do not meet, or of different rows, are disjoint), `regFile_pairwiseDisjoint` (the
+`regFile` of `k` slots of width `w` is pairwise disjoint for every `k` and `w`) and
+`bus_disjoint_from_regFile` (a corridor on another row collides with no slot), with the non-vacuity
+witness `regFile_slots_are_nonempty`. It also defines the symbolic slot `slotE` that a compiler can
+emit and proves that it evaluates to the semantic slot (`evalRegion_slotE`, `slotE_size`).
+
+The parametric statement relies on the `rect` constructor of `RegionE`, whose width is an index
+expression: a region given as a list of cells has a fixed size, so "slot `i` of a register of width
+`W` occupies `W` tiles" could not be written with it. The same index-disjointness property, stated
+over qubit indices instead of tiles, is what ancilla freshness in a syndrome-extraction circuit
+requires.
+-/
 
 namespace FormalRV.QEC.Kernel.Wellformed
 

@@ -1,67 +1,59 @@
-/-
-  FormalRV.QEC.Syscall.PPMContract
-  ────────────────────────────────
-  **THE PPM SYSTEM CALL: A REQUEST FOR AN INTENT, PLUS A SPACE–TIME CONTRACT, ANSWERED BY A
-  RESERVATION CERTIFICATE.**
-
-  ## SCOPE — what this layer verifies, and what it does not
-
-  It verifies **RESOURCE** (ancilla qubits, cycles, system calls, capacity) and supports
-  **LOGICAL-GATE CORRECTNESS** (which operator a merge measures — `LPSurgeryCostModel` §T4).
-
-  It does **NOT** verify code distance or fault tolerance.  `codeDistance` is an INPUT that
-  selects the provider's cost laws; whether it is large enough, and whether `τ_s ≈ 2d/3`
-  suffices, are implementer-supplied on the same footing as the merged-code distance, which
-  `LDPCSurgery`'s own header already accepts as "paper-cited from QDistRnd numerical
-  computation".  A distance claim is a numerics result, not a syntactic or semantic one, and
-  pretending to check it here would be decoration.
-
-  ## Why this layer, and what it is NOT re-deriving
-
-  `QEC/Kernel/ResourceKernel.lean` already supplies the verified reference monitor: a
-  capability (`request` carries a WITNESS REGION, not a number), a finite `Device`, a global
-  invariant `kernOK` vs local guards, and — the reason it matters at Shor scale —
-  `runLoop_preserves`, safety at EVERY trip count from one induction.  That closes attacks
-  A1–A4 of `Parametric/Adversarial.lean`, and none of it is rebuilt here.
-
-  Three things it does not do, and this module does:
-
-  * **W — THE COST SIGNATURE IS BLIND TO THE MEASURED OPERATOR.**  `RoutingSpec` is
-    `ancillaPerMerge : (patches) → (distance) → Nat`.  Cain–Xu App. C.1 makes the surgery
-    ancilla `Θ̃(|P̄|)` in the PHYSICAL WEIGHT of the logical, and their own Ext. Data Table 3
-    moves 39 → 189 qubits at fixed code, distance and patch count.
-    `Codes/LiftedProduct/LPSurgeryCostModel.T5b` proves NO multiplicative bound repairs a
-    weight-blind model.  §2 fixes the signature.
-  * **P — PARALLELISM IS GATED ON PLACEMENT, NOT ON LOGICAL SUPPORT.**
-    `Time/LogicalCycle.wellFormed` admits a `par` junction only for disjoint virtual-qubit
-    RANGES, so two PPMs on one block are rejected however their logicals sit
-    (`LPSurgeryCostModel.T3d`).  That is exactly Cain–Xu's high-rate surgery, hence their
-    projected speedup.  §4 gives the support-level condition instead.
-  * **B — TWO `Device` FIELDS ARE DEAD.**  `kernOK` reads `maxPatches` and `maxCells` and
-    never reads `factoryCount` or `decoderChecksPerRound`.  Space safety is checked;
-    BANDWIDTH is not.  §5 is the admission test that makes them live.
-
-  ## THE DESIGN CONSTRAINT THE PAPER FORCES
-
-  Cain–Xu do NOT publish the LP logical basis, and do NOT give the parallel-PPM
-  construction.  So the interface may not depend on either.  It depends instead on:
-
-  * a `LogicalBasis` summarised by `maxWeight` alone (§1) — whatever basis they choose,
-    `maxWeight` is the only thing the cost needs, and §3 proves the bound holds for EVERY
-    basis with that maximum;
-  * a `SurgeryProvider` (§2) — whatever gadget they build, it must expose an ancilla law, a
-    cycle law and a parallelism degree, and satisfy four obligations, none of which is a
-    fault-tolerance claim.
-
-  §6 then supplies the NAIVE provider (`lowRateSequential`, parallelism 1) and discharges
-  the obligations, so the pipeline yields a real end-to-end number without waiting for the
-  optimal construction.  That is deliberately not optimal; it is verifiable.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QEC.Kernel.ResourceKernel
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The PPM system call: request, provider contract and reservation certificate
+
+This module states the PPM system call as a request `PPMRequest` served by a surgery provider
+(`SurgeryProvider`, with the obligations `SurgeryProviderOK`) under a logical basis summarised by
+its maximum weight (`LogicalBasis`), answered by a `Reservation`: `serve_meets_deadline` shows a
+served request finishes by its deadline, and `serve_ancilla_basis_free` bounds its ancilla count for
+every basis with that maximum weight. It gates batch parallelism on the logical support of the
+requests (`serveBatch`, `serveBatch_accepts_disjoint`, `serveBatch_rejects_overlap`) and adds the
+admission test `admit`, which reads the factory and decoder fields of the `ResourceKernel` `Device`
+(`admit_sound`). The naive provider `lowRateSequential` discharges the obligations
+(`lowRateSequential_ok`) and is realised by a surgery gadget (`lowRateSequential_realised`). The
+layer checks resources and the measured operator, not code distance or fault tolerance.
+
+## Scope
+
+The layer verifies resources (ancilla qubits, cycles, system calls, capacity) and supports
+logical-gate correctness (which operator a merge measures, `LPSurgeryCostModel` T4). It does not
+verify code distance or fault tolerance: `codeDistance` is an input that selects the provider's
+cost laws, and whether it is large enough, or whether `τ_s ≈ 2d/3` suffices, is implementer-supplied
+on the same footing as the merged-code distance, which `LDPCSurgery` accepts as paper-cited from
+QDistRnd numerics.
+
+## What it adds to the reference monitor
+
+`QEC/Kernel/ResourceKernel.lean` already supplies the reference monitor (a `request` carries a
+witness region, a finite `Device`, the invariant `KernOK`, and safety at every trip count from one
+induction, `runLoop_preserves`); none of it is rebuilt. It lacks three things, named W, P and B
+in the sections below:
+
+- W, a cost signature blind to the measured operator: `RoutingSpec.ancillaPerMerge` takes patches
+  and distance only, while Cain–Xu (arXiv:2603.28627) App. C.1 make the surgery ancilla
+  `Θ̃(|P̄|)` in the logical's physical weight, and their Extended Data Table 3 moves from 39 to
+  189 qubits at fixed code, distance and patch count. `T5b_no_bounded_ratio` shows no
+  multiplicative bound repairs a weight-blind model; §2 fixes the signature.
+- P, parallelism gated on placement rather than logical support: `CycleSchedule.wellFormed`
+  admits a `par` junction only for disjoint virtual-qubit ranges, so two PPMs on one block are
+  rejected however their logicals sit (`T3d_same_block_parallel_rejected`), which is exactly
+  Cain–Xu's high-rate surgery. §4 gives the support-level condition.
+- B, two dead `Device` fields: `KernOK` reads `maxPatches` and `maxCells` but never
+  `factoryCount` or `decoderChecksPerRound`, so space is checked and bandwidth is not. §5's
+  admission test reads them.
+
+## Design constraint
+
+Cain–Xu publish neither the LP logical basis nor the parallel-PPM construction, so the interface
+depends on neither: a `LogicalBasis` summarised by `maxWeight` (§1, with §3.1 proving the bound for
+every basis with that maximum) and a `SurgeryProvider` (§2) exposing an ancilla law, a cycle law
+and a parallelism degree under four obligations, none a fault-tolerance claim. §6's naive provider
+`lowRateSequential` (parallelism 1) discharges them, so the pipeline yields an end-to-end number
+without the optimal construction: deliberately not optimal, but verifiable.
+-/
 
 namespace FormalRV.QEC.Syscall
 

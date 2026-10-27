@@ -1,19 +1,16 @@
-/-
-  FormalRV.PPM.Syntax.PauliAlgebra
-  ────────────────────────────────
-  Phase-free multiplication of sparse Pauli products — the algebra of the
-  PAULI FRAME.  A frame is a Pauli operator *up to global phase* (phases are
-  unobservable in frame tracking), so the product of two sparse products is a
-  sorted merge: factors on distinct qubits interleave; factors on the same
-  qubit combine by single-qubit Pauli multiplication, with `P·P = I` dropping
-  the qubit entirely (sparse products never mention identity).
-
-  Pure syntax-tree algebra (imports only the IR): this is what
-  `Semantics/ProgramSemantics.lean` uses to fold `frame` / fired `correct`
-  statements into a single accumulated frame, and what the frame-soundness
-  theorem (deferred ≡ applied corrections) is stated over.
--/
 import FormalRV.PPM.Syntax.Program
+
+/-!
+# Phase-free multiplication of sparse Pauli products
+
+This module defines the algebra of the Pauli frame, where a Pauli operator is taken up to global
+phase: `PKind.mulK` multiplies two non-identity kinds (equal kinds cancel), and `mulF` multiplies
+two sparse `PauliProduct`s by a sorted merge that drops a qubit whose factors cancel. It proves
+`mulF_self` (`P·P` is empty), the cons rules of the merge, that the width does not grow
+(`mulF_width`), and that the product of strictly sorted products is strictly sorted (`mulF_sorted`).
+It imports only the program syntax, and `Semantics/ProgramSemantics.lean` uses `mulF` to fold frame
+updates and corrections into one frame.
+-/
 
 namespace FormalRV.PPM.Prog
 

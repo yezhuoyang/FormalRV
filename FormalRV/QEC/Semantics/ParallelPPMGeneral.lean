@@ -1,44 +1,29 @@
-/-
-  FormalRV.QEC.Semantics.ParallelPPMGeneral
-  ─────────────────────────────────────────
-  **PARALLEL PPM, FOR ANY GADGET AT ANY WIDTH.**
-
-  `ParallelPPMCapstone` proves the result for `lpBatch2` with its four generators named explicitly.
-  That is a demonstration, not a theory: it does not scale to a larger code, a wider batch, or a
-  different sector.  This module removes every one of those restrictions.
-
-  ```
-      parallel_ppm_general :
-        ∀ gadget, ∀ selection of generators, ∀ outcome string of matching length,
-        given   (i)  the selected rows lie in the merged generator set,
-                (ii) the merged set is isotropic          — the checker's own clause,
-                (iii) the selected rows are single-sector — X-type or Z-type,
-        the target's operator acts on the branch by the sign of the XOR of the outcomes.
-  ```
-
-  Nothing is fixed: not the code, not `t`, not the width, not which generators are chosen.  The
-  `lpBatch2` capstone becomes one instantiation (§5), and a larger LP code would be another with no
-  new proof.
-
-  ## THE TWO SECTORS
-
-  The operator homomorphism `rowMat (p ⊕ q) = rowMat p · rowMat q` is exact on the **X-type** sector
-  and, dually, on the **Z-type** sector, because `X^aX^b = X^{a⊕b}` and `Z^aZ^b = Z^{a⊕b}` carry no
-  phase.  §2 and §3 prove both, so a CSS gadget measuring an X-type target and one measuring a
-  Z-type target are both covered — `lpBatch2` and `lpZ0` respectively.
-
-  ## WHAT GENUINELY MIXED TYPES NEED, AND WHY IT IS NOT HERE
-
-  For a selection mixing the sectors the homomorphism is only *projective*, and the phase is a
-  **fourth** root of unity, not a sign: `X·Z = −iY` while `Z·X = +iY`.  A ±1-valued correction
-  cannot express it, so `sgn` is the wrong codomain and the decode theorem would need a
-  `ZMod 4`-graded phase.  That is a real extension, and §6 states it as an obligation rather than
-  pretending the present lemmas cover it.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.ParallelPPMCapstone
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Parallel PPM for any single-sector gadget at any width
+
+This module generalizes `ParallelPPMCapstone` to every gadget, generator selection and width:
+`parallel_ppm_general` (X-type) and `parallel_ppm_general_z` (Z-type) show that if the selected rows
+lie in the merged generator set, that set is isotropic and the rows are single-sector, then the
+target's operator acts on the post-measurement branch by the sign of the XOR of the outcomes. It
+proves the Z-sector homomorphism `rowMat_zType_mul`, dual to the capstone's X-sector one, and the
+operator product of any number of single-sector generators (`prod_rowMat_xType`,
+`prod_rowMat_zType`). The `lpBatch2` capstone is an instance (`lpBatch2_via_general`). Selections
+that mix sectors need a phase that is a fourth root of unity rather than a sign, which
+`mixed_sector_needs_a_fourth_root` records as a remaining extension.
+
+Nothing is fixed: not the code, not `t`, not the width, not which generators are chosen, so a
+larger LP code is another instance with no new proof. The isotropy hypothesis is the checker's own
+clause. The two sectors are covered because the operator homomorphism
+`rowMat (p ⊕ q) = rowMat p · rowMat q` is exact on X-type and on Z-type rows, where
+`X^a X^b = X^(a ⊕ b)` and `Z^a Z^b = Z^(a ⊕ b)` carry no phase; so a CSS gadget measuring an X-type
+target (`lpBatch2`) and one measuring a Z-type target (`lpZ0`) are both instances. Across sectors
+the homomorphism is only projective (`X·Z = −iY` but `Z·X = +iY`), so a `±1` sign is the wrong
+codomain and the decode theorem would need a `ZMod 4`-graded phase; that extension is not proved
+here (§6).
+-/
 
 namespace FormalRV.QEC.Semantics.General
 

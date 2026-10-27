@@ -1,24 +1,16 @@
-/-
-  FormalRV.BQCode.PPM — Pauli operators and Parallel Pauli-product
-  Measurement scaffolding.
+/-!
+# Pauli operators, Pauli strings and the two-patch [[4,2,2]] surgery data
 
-  Per CLAUDE.md scope expansion (2026-05-12) bringing the QEC stack
-  in-scope, plus the Phase B roadmap (Iter 30 reflection): start
-  formalizing the stabilizer measurement primitives that the qianxu
-  cost claims load-bearingly assume.
-
-  This file is the first piece of Phase B. It establishes the basic
-  Pauli algebra primitives. Future ticks add:
-  - Pauli strings (Iter 34)
-  - PPM data type and basic semantics (Iter 35+)
-  - Stabilizer simulator semantics
-  - The Gidney measurement-based logical-AND as a concrete PPM
-    sequence (closes Iter 25's 14n-vs-7n structural finding)
-  - LP qLDPC parity-check matrix definition for a small instance
-
-  Decoder correctness/runtime remains `axiom`. Atom-trapping physics
-  remains `axiom`. PPM algebraic primitives + lattice surgery on
-  small concrete codes are IN scope.
+This module defines the single-qubit `Pauli` operators with phases (`Pauli.Phase`, `Pauli.mul`) and
+commutation (`Pauli.commutes`), `PauliString` as a list of Paulis with `PauliString.mul`,
+`PauliString.commutes` and the symplectic form `PauliString.toSymplectic`, and the `PPM` record,
+with commutation and length lemmas for Pauli strings. On these it builds the [[4,2,2]] code
+(`Code4_stabilizers` and logical operators such as `Code4_X_L1`) and the five-PPM CNOT
+lattice-surgery schedule between two patches (`Code4Code4_CNOT_surgery_schedule`).
+`Code4Code4_surgery_schedule_logical_identity` proves that every PPM of the schedule commutes with
+every logical operator, and the four `TODO_emergent_CNOT_image_*` theorems state the logical-CNOT
+images of the logical operators, which hold by `rfl` at the Pauli-algebra level; that the schedule
+implements a logical CNOT on states is not proved here.
 -/
 
 namespace FormalRV.BQCode

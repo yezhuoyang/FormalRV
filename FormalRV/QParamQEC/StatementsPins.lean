@@ -1,27 +1,16 @@
-/-
-  FormalRV.QParamQEC.StatementsPins
-  ───────────────────────────────────
-  **SMALL EXAMPLES, SMALLEST FIRST — each with its resource CHECKED.**
-
-  Sibling of `Statements.lean` (house rule: spec ⟂ proof).  No `native_decide`, nothing large
-  instantiated: every code here is `rotatedSurface 3` or Steane.
-
-  The progression the owner asked for:
-
-  | § | example | what it is meant to break |
-  |---|---|---|
-  | 1 | one patch, addressing only          | that an address resolves at all |
-  | 2 | memory — extraction, no surgery     | idle cost, the term easiest to forget |
-  | 3 | a two-patch merge                   | surgery weight = Σ of ADDRESSED weights |
-  | 4 | a multi-logical block               | the logical index actually selecting |
-  | 5 | the refusals                      | that an illegal address costs NOTHING, not zero |
-
-  §5 is the one that matters.  Every builder is `Option`-valued so an unresolvable address is an
-  ERROR rather than wire `0` with weight `0` — a merge that looks free.
--/
 import FormalRV.QParamQEC.Statements
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Logical
+
+/-!
+# Small `.qec` statement examples with checked resources
+
+This module checks the statement builders on a small declaration `d1` of two surface patches and one
+Steane block: address resolution, idle cost in memory, the shape, weight and ancillas of a two-patch
+merge (`d1_merge_weight`, `d1_merge_ancillas`) and of a cross-code merge, and that extraction, split and
+decoding are nodes. The refusals show that an illegal block, logical index or family yields no statement
+rather than a free one (`bad_address_has_no_cost_not_zero_cost`), beside an accepted sibling.
+-/
 
 namespace FormalRV.QParamQEC
 

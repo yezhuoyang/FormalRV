@@ -1,34 +1,19 @@
-/-
-  FormalRV.QEC.Parametric.PhysicalResource
-  ────────────────────────────────────────
-  **THE BOTTOM LAYER — PHYSICAL QUBITS AND PHYSICAL GATES.  THIS IS THE NUMBER THAT MATTERS.**
-
-  Everything above this file (PPM statement counts, seam counts, rotation censuses) exists to
-  DEBUG this layer: when a physical number looks wrong, the upper tallies localise which layer
-  drifted.  They are not the deliverable.  The deliverable is: how many physical qubits, and how
-  many physical `prep`/`cx`/`meas` operations, does the compiled program run.
-
-  ## What a physical operation is here
-
-  `PhysOp` is `prep b q | cx c t | meas b q` (PhysCircuit.lean:56-61) over virtual physical qubits.
-  A syndrome-extraction round of a code with `C` stabilizer checks emits, per check, exactly
-  `1 prep + |supp| cx + 1 meas` (`CheckBlock.ops`, PhysCircuit.lean:252-259).  So one `extract r`
-  phase on a merge spanning `k` patches at distance `d` costs
-
-      r · C(k,d) preps,   r · C(k,d) measurements,   r · C(k,d) · w  CNOTs
-
-  with `C` and `w` supplied by the `PhysSpec` contract (`ResourceLayers.lean` §5) — the per-round
-  check structure is a modelling input, not a theorem, because this repo has no d-proportional seam.
-
-  ## Why the walk carries the arity
-
-  `LSPhase.extract` records the round count but not which merge it belongs to; the arity lives in
-  the preceding `merge`/`condMerge`.  The walk below therefore threads the current arity, so the
-  count is read off the phase list ALONE — no reference to the source program.  That is what makes
-  it an independent bottom-layer audit rather than a restatement of the upper one.
--/
 import FormalRV.QEC.Parametric.ResourceLayers
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Physical qubit and gate counts of compiled lattice-surgery programs
+
+This module counts the physical qubits and `prep`/`cx`/`meas` operations of a compiled
+lattice-surgery program, the bottom layer that the PPM, seam and rotation tallies above it serve to
+debug. `physWalk` reads only the phase list, threading the arity of the current merge so that each
+`extract r` is priced by `surgeryPhys` under a `PhysSpec` contract, and `physProg` extends the count
+to whole `LSProg` programs in time linear in the syntax, keeping loops as loops
+(`physProg_forRange`). `physQubits` and `physQubitsWithFactory` give the qubit count without and
+with the T factory (`factory_costs_qubits`). The laws `extract_prep_eq_meas`, `extract_cx_derived`
+and `phys_scales_with_rounds` hold for every spec, and `extractRounds_eq_emittedRounds` cross-checks
+the walk's round count against the compiler's reader.
+-/
 
 namespace FormalRV.QEC.Parametric.PhysicalResource
 

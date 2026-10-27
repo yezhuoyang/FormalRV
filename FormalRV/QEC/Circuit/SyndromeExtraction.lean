@@ -1,42 +1,31 @@
-/-
-  FormalRV.QEC.Circuit.SyndromeExtraction — the syndrome-extraction COMPILER:
-  from a CSS code's check matrices (or a surgery gadget's merged code) to the
-  standard extraction circuit as a syntactic `PhysCircuit` object.
-
-  ## What this closes
-
-  Until this file, the detailed physical syndrome-extraction circuit existed
-  only as emitted Stim STRINGS (`QEC/LatticeSurgery/StimEmit.lean`) — nothing
-  in Lean could count it or attach semantics to it.  Here the same circuit is
-  built as a `Round` of `CheckBlock`s over virtual qubits:
-
-    * data (+ surgery-ancilla) qubits `0 .. n−1`;
-    * one syndrome ancilla per check: X-check `i` uses ancilla `n + i`,
-      Z-check `j` uses ancilla `n + |hx| + j` — same layout as `StimEmit`;
-    * per X-check: prep `|+⟩`, `CX anc→s` for `s` in the row support, `MX`;
-      per Z-check: prep `|0⟩`, `CX s→anc`, `M`.
-
-  `toStim` of the compiled object reproduces `StimEmit.surgeryToStim` exactly
-  (pinned on the Steane gadget below by `native_decide`; the legacy emitter is
-  from now on a VIEW of this object).  The honest tree-walk counters live in
-  `FormalRV/Resource/QECCircuitCount.lean`; the count theorems tying them to
-  the legacy gadget-field counters (`surgeryPhysQubits` etc.) are in
-  `ExtractionCount.lean`; the stabilizer semantics (the compiled circuit
-  measures exactly the code's stabilizers) is in `CircuitSemantics.lean`.
-
-  The block builders are RECURSIVE (not `zipIdx.map`) so that every downstream
-  counting and semantics theorem is a clean structural induction.
-
-  No Mathlib.  No `sorry`; no project axioms (the Stim pin below uses
-  `native_decide`, which carries the standard compiler-trust axiom — the
-  defs and structural lemmas are kernel-checked).
--/
-
 import FormalRV.QEC.Circuit.PhysCircuit
 import FormalRV.QEC.CSSCode
 import FormalRV.QEC.LatticeSurgery.LDPCSurgery
 import FormalRV.QEC.LatticeSurgery.StimEmit
 import FormalRV.QEC.LatticeSurgery.SurgeryDemoSteane
+
+/-!
+# Syndrome-extraction circuits compiled from CSS check matrices
+
+This module compiles the check matrices of a CSS code, or of a surgery gadget's merged code, into
+the standard syndrome-extraction round as a syntactic `Round` of `CheckBlock`s. Data qubits are
+`0 .. n−1`; X-check `i` uses ancilla `n + i` and Z-check `j` uses ancilla `n + |hx| + j`, and each
+block prepares its ancilla, applies CNOTs over the row support and measures. The recursive builders
+`xBlocksFrom`, `zBlocksFrom` and `extractionBlocks` (with `extractionBlocks_length`) give
+`CSSCode.extractionRound`, `SurgeryGadget.extractionRound` and the `tau_s`-round
+`SurgeryGadget.extractionCircuit`, and `steane_extraction_stim_eq` shows by `native_decide` that
+`toStim` of the Steane X̄-surgery round equals `StimEmit.surgeryToStim`. `ExtractionCount` and
+`CircuitSemantics` build the counts and the stabilizer semantics on these objects.
+
+An X-check block prepares its ancilla in `|+⟩`, applies `CX anc→s` for each `s` in the row support and
+measures in the X basis; a Z-check block prepares `|0⟩`, applies `CX s→anc` and measures in the Z basis
+(`CheckBlock.ops`). X-check blocks come first, matching the `StimEmit` layout. The builders are recursive
+rather than `zipIdx.map` so that the counting and semantics theorems go by structural induction. The
+tree-walk counters are in `FormalRV/Resource/QECCircuitCount.lean`, and `ExtractionCount` ties them to the
+gadget-field counters such as `surgeryPhysQubits`. The Stim agreement is pinned on instances only (Steane
+here, the surface-3 gadget in `ExtractionCount`), by `native_decide`, which trusts the compiler; the
+parametric string-level identity is not proved.
+-/
 
 namespace FormalRV.QEC.Circuit
 

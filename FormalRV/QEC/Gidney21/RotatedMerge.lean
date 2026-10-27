@@ -1,26 +1,21 @@
-/-
-  FormalRV.QEC.Gidney21.RotatedMerge
-  ──────────────────────────────────
-  **(b)+(c): the faithful lattice-surgery merge that measures a GENUINE
-  logical operator of the rotated surface code — at d = 3 AND d = 27.**
-
-  Closes the keystone the d=27 gadgets were missing: a merge whose target is
-  the actual verified logical X̄ of the rotated `[[d²,1,d]]` patch
-  (`RotatedLogical.logicalX`, proven a valid logical), built by
-  `canonicalXSurgery`, passing `verify_surgery_gadget`, and therefore — via
-  `SurgerySemantics.MergeFullyCorrect` — performing BOTH:
-
-    • correct syndrome extraction of the merged code, AND
-    • a correct measurement of the GENUINE joint logical Pauli.
-
-  This is the per-statement physical realization a gadget's PPM measurement
-  compiles to, now verified at the real GE2021 distance d = 27.
--/
 import FormalRV.QEC.Gidney21.SurgerySemantics
 import FormalRV.QEC.Codes.Surface.RotatedLogical
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder
 import FormalRV.QEC.LatticeSurgery.ZSurgeryBuilder
 import FormalRV.QEC.CSSCode
+
+/-!
+# Lattice-surgery merges measuring rotated-surface logicals at d = 3 and d = 27
+
+This module defines `rotatedXMerge` and `rotatedZMerge`, the `canonicalXSurgery` and
+`canonicalZSurgery` gadgets on the rotated `[[d², 1, d]]` patch whose targets are the verified
+logicals `logicalX d` and `logicalZ d`. At `d = 3` and `d = 27` it proves that both pass
+`verify_surgery_gadget` and satisfy `MergeFullyCorrect`: the merged code's syndrome extraction and
+the joint logical measurement are both correct (`rotatedXMerge27_fully_correct`,
+`rotatedZMerge27_fully_correct`). It also proves that the `d = 27` targets are genuine logical
+operators (`rotatedXMerge27_target_is_genuine_logical`,
+`rotatedZMerge27_target_is_genuine_logical`).
+-/
 
 namespace FormalRV.QEC.Gidney21
 

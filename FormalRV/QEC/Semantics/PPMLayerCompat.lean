@@ -1,54 +1,38 @@
-/-
-  FormalRV.QEC.Semantics.PPMLayerCompat
-  ─────────────────────────────────────
-  **THE MERGES A `PPMProg` EMITS ARE NOT FREELY PAIRABLE — AND THE CHECKER NOW SAYS SO.**
-
-  `LayerSchedule` proves that a width-`w` layering costs `|p| / w` merges.  Every closed instance of
-  that checker in this repo was run at `allCompat := fun _ _ => true` — a relation that permits
-  everything — so the compatibility clause had never once rejected anything.  That made
-  "parallel PPM halves the merges" an arithmetic fact about list lengths and nothing more.
-
-  This module supplies the missing relation and runs it against the program the repo actually
-  compiles, and the answer is negative.
-
-  ## THE FINDING
-
-  `Descent/LowerRotN.lean`'s `π/4` arm emits, consecutively:
-
-  ```
-  .measure c       (r.axis ++ [⟨a, .z⟩])
-  .measure (c + 1) [⟨a, .x⟩]
-  ```
-
-  `Z` then `X` **on the same fresh ancilla wire `a`**.  Those two Pauli products ANTICOMMUTE, so they
-  cannot be co-measured in one merge — this is the textbook gate-teleportation block, and it is
-  inherently sequential.  §3 proves `ppmCompat` rejects the pair and §4 proves `layeringOK` therefore
-  rejects any layering that groups them.
-
-  The `π/8` arm is worse: it emits `.measureSel [c] (c+1) …`, which selects its measurement basis
-  FROM outcome slot `c`.  That is an adaptive dependency, not merely an anticommuting one, and no
-  choice of compatibility relation can schedule it in parallel with the measurement that binds `c`.
-
-  ## WHAT THIS COSTS THE HALVING
-
-  Against the shipped census (`VanillaShorOnLP15.orc1_census`: 4 593 quarter-turns, 5 292
-  eighth-turns), `2 · 4593 = 9 186` seams are anticommuting pairs and `2 · 5292 = 10 584` are
-  adaptive pairs — 19 770 of 25 097 counted surgeries, **78.8%**, provably unpairable.  The
-  arithmetic consequence is drawn in `Audit/CainXu2026/VanillaShorOnLP15Parallel.lean`, which is
-  where the census lives; `QEC/` may not import `FormalRV.Audit.*`.
-
-  ## WHAT IS NOT CLAIMED
-
-  `ppmCompat` is a NECESSARY condition (co-measured observables must commute), not a sufficient one:
-  it ignores ancilla reuse, routing, and connectivity.  A pair it accepts is not thereby schedulable.
-  Used in the rejecting direction — which is how §3 and §4 use it — that asymmetry is sound.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.LayerSchedule
 import FormalRV.PPM.Syntax.Program
 import FormalRV.PauliRotation.Syntax
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Commutation compatibility for layering PPM statements
+
+This module supplies the compatibility relation `ppmCompat` for the `LayerSchedule` checker: two PPM
+statements may share a layer only if every Pauli product either might measure (`stmtAxes`) commutes
+with every product the other might measure. The π/4 arm of `Descent/LowerRotN.lean` measures `Z` and
+then `X` on the same fresh ancilla wire; these anticommute (`teleport_not_commuting`), so
+`ppmCompat` rejects the pair (`tele_incompatible`) and `layeringOK` rejects every layering that
+groups them (`tele_pair_not_layerable`), and the branches of the adaptive π/8 arm anticommute as
+well (`adaptive_branches_also_anticommute`, `adaptive_pair_not_layerable`). Controls show that
+disjoint pairs still layer (`disjoint_pair_layers`, `disjoint_pair_compatible`) and that `allCompat`
+accepts what `ppmCompat` rejects (`allCompat_accepts_what_ppmCompat_rejects`). `ppmCompat` is a
+necessary condition for co-measurement, not a sufficient one, and is used only to reject.
+
+## Why the relation matters
+
+Under the permissive `allCompat`, which accepts every pair, the merge-count results of
+`LayerSchedule` (a uniform width-`w` layering costs `|p| / w` merges) are facts about list lengths
+only. Run with `ppmCompat` against what `lowerRotN` actually emits, the answer is negative: the
+π/4 arm is the textbook gate-teleportation block, `.measure c (r.axis ++ [⟨a, .z⟩])` followed by
+`.measure (c + 1) [⟨a, .x⟩]`, which is inherently sequential. The π/8 arm,
+`.measureSel [c] (c + 1) …`, selects its basis from outcome slot `c`: an adaptive data dependency
+that no compatibility relation can schedule in parallel with the measurement binding `c` (§5).
+
+## What is not claimed
+
+Co-measured observables must commute, but `ppmCompat` ignores ancilla reuse, routing and
+connectivity, so a pair it accepts is not thereby schedulable. Used in the rejecting direction, as
+§3 and §5 use it, that asymmetry is sound.
+-/
 
 namespace FormalRV.QEC.Semantics.NoPair
 

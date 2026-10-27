@@ -1,48 +1,35 @@
-/-
-  FormalRV.QEC.SyscallStudy.Calibration
-  ─────────────────────────────────────
-  **HOW FAR IS THE SYSCALL MODEL FROM A VERIFIED LATTICE SURGERY?**
-
-  The parametric compiler (`FormalRV/QEC/Parametric/`) prices a lattice-surgery merge from two
-  contracts — `RoutingSpec` (routing qubits, rounds) and `PhysSpec` (checks per round, CNOT fan) —
-  without ever choosing a layout.  The `SurgeryGadget` corpus
-  (`FormalRV/QEC/LatticeSurgery/`, `FormalRV/QEC/Gidney21/`) contains merges whose merged code is
-  written out explicitly and which pass `verify_surgery_gadget`.
-
-  This module puts the two side by side and proves the gap in closed form.
-
-  ## What is measured, and against what
-
-  For a gadget `g`, the RIGOROUS cost is read off its merged code — nothing is assumed:
-
-      physical qubits  = merged_n + (#merged_hx + #merged_hz)      (one syndrome ancilla per check)
-      CNOTs per round  = total support weight of the merged checks (`CheckBlock.ops` charges one CX
-                         per support element, PhysCircuit.lean:252-259)
-      meas per round   = #merged_hx + #merged_hz                   (one readout per check)
-      rounds           = g.tau_s
-
-  The MODEL's cost for the same merge, at arity `k` and distance `d`, is
-  `CycleModel.boardQubits k d + S.ancillaPerMerge k d`, `P.checksPerRound k d * P.cxPerCheck`,
-  `P.checksPerRound k d`, and `S.roundsPerMerge d`.
-
-  ## Three things this module does NOT claim
-
-  * `canonicalXSurgery` sets `ancilla_n := 1` (XSurgeryBuilder.lean:44).  EVERY seam in this repo is
-    ONE qubit; `d` enters the rigorous column only through `tau_s`.  So the rigorous column is not a
-    d-proportional fault-tolerant seam, and where the model charges MORE routing than the corpus
-    uses, the model may be the more physical of the two.  Nothing below decides that question.
-  * `verify_surgery_gadget` checks merged CSS commutation; its `targets_logical_correctly` clause is an
-    identity that `canonicalXSurgery` satisfies by construction for ANY `ℓ` — including `ℓ = 0`.
-    Genuineness of the measured operator is carried SEPARATELY, by `isXLogical` / `isZLogical`
-    (`RotatedLogical.lean:48-56`).  §7 records exactly this, so no theorem here is read as
-    certifying that the corpus measures a real logical operator.
-  * Nothing here proves the model is REALISABLE.  `Adversarial.lean` already exhibits four attacks
-    that survive the contract.
--/
 import FormalRV.QEC.Gidney21.RotatedMerge
 import FormalRV.QEC.LatticeSurgery.SurfaceShorResourceCount
 import FormalRV.QEC.Parametric.CycleModel
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Calibrating the parametric syscall cost model against verified lattice surgery
+
+This module compares the cost the parametric compiler assigns to a lattice-surgery merge (`mdlCost`,
+from `PhysSpec`, `RoutingSpec` and `CycleModel`) with the cost read off the merged code of a
+`SurgeryGadget` (`rigCost`: qubits, CNOTs and measurements per round, and rounds), using the closed
+form of the merged code of `canonicalXSurgery` (`canonicalX_matW`, `rigCost_canonicalX`). Under the
+calibration profile `PatchProfile` it bounds the gap (`T1_additive_gap`, `T1_multiplicative`,
+`T1_relative_error_vanishes`), shows that exact calibration is impossible
+(`T3_no_conformant_spec_matches_min_rounds`, `T3_qubits_cannot_match`), and shows that passing
+`verify_surgery_gadget` does not certify a genuine logical (`canonicalX_targets_is_vacuous`,
+`genuineness_is_extra`). The profile holds for the rotated surface code at d = 3, 5, 7
+(`profile_d3`, `profile_d5`, `profile_d7`), where `T2_realisable` exhibits verified merges that
+measure a genuine logical X in the minimum number of rounds.
+
+The gadgets compared are the `SurgeryGadget` merges of `FormalRV/QEC/LatticeSurgery` and
+`FormalRV/QEC/Gidney21`, whose merged codes are written out and pass `verify_surgery_gadget`;
+`rigCost` charges one CX per support element, as `CheckBlock.ops` does.
+
+## Scope
+
+`canonicalXSurgery` sets `ancilla_n := 1`, so a seam it builds is one qubit and `d` enters the
+rigorous column only through `tau_s`. That column is therefore not a `d`-proportional
+fault-tolerant seam: where the model charges more routing than such a gadget uses, the model may be
+the more physical of the two, and this module does not decide that question. Genuineness of the
+measured operator is carried separately, by `isXLogical`/`isZLogical`.
+-/
 
 namespace FormalRV.QEC.SyscallStudy
 

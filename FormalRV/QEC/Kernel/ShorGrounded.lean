@@ -1,32 +1,18 @@
-/-
-  FormalRV.QEC.Kernel.ShorGrounded
-  ────────────────────────────────
-  **THE RESOURCE NUMBERS, READ OFF THE COMPILED CIRCUIT.**
-
-  `ShorResource` computes seams with `Nat` functions (`modexpSeamsAt`, `iqftSeamsN`) and its own §5
-  admits the gap: those functions were never identified with `Resource.progMerges` of the compiled
-  program.  A criticism resting on them is arithmetic we chose, not a fact about the circuit.
-
-  This module closes that.  Every figure below is `progMerges env (Compile.compileK L d …)` — the
-  ordinary resource walk applied to the `QECProg` the real compiler emits from `ShorIndexed.shorI`.
-
-      toffoli_grounded    one Toffoli emits 8 seams                    — via `compileStmt_merge_count`
-      rotation_grounded   a depth-weighted rotation emits `2k` seams   — the loop, summed
-      row_grounded        row `i` of the IQFT emits `i² − i` seams
-      modexp_grounded     the modexp emits `R·A·T·8`
-      iqft_grounded       the ladder emits `Σ_{i<R} (i² − i)`
-      shor_grounded       the whole program's seam count, from the syntax
-
-  ## WHAT THIS DOES AND DOES NOT SETTLE
-
-  It settles that the SEAM COUNT is the circuit's.  It does not make the *comparison* with GE2021
-  sound on its own — that still depends on the magic architecture, the `d`-rounds clock and `W = 5n`,
-  each labelled where it is used.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §5.
--/
 import FormalRV.QEC.Kernel.ShorResource
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Shor seam counts read off the compiled circuit
+
+This module identifies the seam figures of `ShorResource` with `Resource.progMerges` of the program
+the compiler emits, `Compile.compileK L d` applied to `ShorIndexed.shorI`. It proves that one
+Toffoli emits 8 seams (`toffoli_grounded`), a depth-weighted rotation `2k` (`rotation_grounded`),
+row `i` of the IQFT `i² − i` (`row_grounded`), the modular exponentiation `R·A·T·8`
+(`modexp_grounded`) and the ladder `Σ_{i<R} (i² − i)` (`iqft_grounded`, equal to `iqftSeamsN` by
+`iqft_sum_is_iqftSeamsN`), and assembles them in `shor_grounded` and the RSA-2048 numeral
+`shor_seams_rsa2048`. It settles the seam count only; a comparison with GE2021 also depends on the
+magic architecture, the `d`-rounds clock and `W = 5n`.
+-/
 
 namespace FormalRV.QEC.Kernel.ShorGrounded
 

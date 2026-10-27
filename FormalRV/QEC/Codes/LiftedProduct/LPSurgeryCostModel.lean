@@ -1,70 +1,3 @@
-/-
-  FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
-  ───────────────────────────────────────────────────
-  **THE SYSCALL COST MODEL, INSTANTIATED FOR LIFTED-PRODUCT qLDPC CODES —
-  AND WHERE IT LEAKS.**
-
-  The companion surface-code study (`QEC/Parametric/Adversarial.lean`) found the
-  routing syscall to be PLACEMENT-blind: `RoutingSpec.ancillaPerMerge : k → d → Nat`
-  charges a merge between neighbouring patches the same as one across the board, and
-  under a 2D-local layout that is an unbounded under-count.
-
-  Reconfigurable neutral-atom hardware removes that leak by construction — atoms are
-  moved, so there is no Manhattan cost to hide.  This file asks whether the syscall
-  abstraction is therefore SOUNDER in the Cain–Xu (arXiv:2603.28627) setting, and
-  answers: **the leak moves rather than closes.**
-
-  On the surface code every logical operator has weight Θ(d), so a cost model
-  parameterised by `(patches, d)` sees the operator weight for free.  On an LP code
-  the logical weight is NOT a function of `d`: §5 exhibits one 39-qubit LP code
-  whose seven X-logicals have weights 4…10 at a single distance.  Cain–Xu App. C.1
-  makes the surgery ancilla system Θ̃(|P̄|) in exactly that weight.  So on qLDPC codes
-  the model's parameterisation is wrong in kind, and §5 proves no multiplicative
-  bound of any size can repair it.
-
-  ## The ledger
-
-  | § | claim | verdict |
-  |---|---|---|
-  | 2 | **T1** time: reported `m·d` vs actual `m·τ_s` | BOUNDED, `α = 3/2`, TIGHT |
-  | 2 | `RoutingSpecOK` admits Cain–Xu's `τ_s = ⌈2d/3⌉` | **NO** — structurally excluded |
-  | 3 | **T4** the verifier identifies the measured logical | **NO** — 3-way collapse |
-  | 4 | **T3** parallel PPM: soundness + the space law | soundness YES, cost `Σ` |
-  | 4 | high-rate (same-block) parallel PPM expressible | **NO** — rejected by `wellFormed` |
-  | 5 | **T5** space: reported vs actual ancilla | **UNBOUNDED** — no `α` exists |
-  | 6 | **T2** realisability: model prediction = compiled count | YES, parametrically |
-
-  ## PRIOR WORK — what is NOT new here
-
-  `FormalRV/QEC/SyscallStudy/Calibration.lean` is the surface-code companion study and it
-  already owns several results this file needs.  They are IMPORTED AND CITED, not
-  re-derived:
-
-  * `SyscallStudy.canonicalX_merged_n`, `canonicalX_merged_hx`, `canonicalX_merged_hz`,
-    `canonicalX_check_count` — the builder's merged-code shape in closed form, for every
-    data code and target.  §1 builds the footprint formula ON these.
-  * `SyscallStudy.canonicalX_matW` — the per-round CNOT count is
-    `matW H_X + matW H_Z + rowW ℓ + 2`, i.e. it DOES see the logical's weight.  §5 pairs
-    this with the fact that the qubit count does not; the contrast is the finding, and
-    half of it was already proved.
-  * `SyscallStudy.T3_no_conformant_spec_matches_min_rounds` — NO conformant `RoutingSpec`
-    charges `⌈2d/3⌉`, quantified over ALL specs.  That is strictly stronger than §2.1's
-    statement about one spec, which is now DERIVED from it.
-  * `SyscallStudy.canonicalX_targets_is_vacuous` — conjunct 4 of the verifier is a
-    tautology on this builder, parametrically; and `verifier_accepts_identity_merge` /
-    `identity_target_is_not_logical` are the surface-code all-zero separating pair.
-    §3's all-zero row is the LP INSTANCE of a fact already established in general.
-
-  What is new here is the LP-specific content: the logical-WEIGHT leak (§5) and its
-  surface-code control, which `Calibration.lean`'s header explicitly declines to decide
-  ("Nothing below decides that question"); the CSS-axis defect and fix re-derived for the
-  lifted-product family (§3), as `CssAxis.lean` did for the rotated surface code; and the
-  parallel-PPM results (§4), which touch `CycleSchedule` and have no counterpart anywhere.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every parameter-binding theorem is
-  proved by rewriting or `omega`; `decide` appears only on closed concrete `Bool`
-  evaluations of specific matrices, where it is an evaluation and not an appeal.
--/
 import FormalRV.QEC.Codes.LiftedProduct.LPChain
 import FormalRV.QEC.Codes.LiftedProduct.LPFamily
 import FormalRV.QEC.LatticeSurgery.ZSurgeryBuilder
@@ -72,6 +5,34 @@ import FormalRV.QEC.Time.LogicalCycle
 import FormalRV.QEC.Parametric.RoutingContract
 import FormalRV.QEC.SyscallStudy.Calibration
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The routing syscall cost model instantiated for lifted-product codes
+
+This module tests the surgery cost model of `RoutingContract` on lifted-product codes in the
+Cain–Xu setting, reusing the footprint and routing results of `SyscallStudy.Calibration`. It proves
+that the reported time `m·d` brackets the actual `m·τ_s` within a tight factor 3/2
+(`T1_time_bracket`, `T1_alpha_is_tight`) while `RoutingSpecOK` excludes Cain–Xu's
+`τ_s = ⌈2d/3⌉` (`T1_paper_convention_excluded`); that on `lpTiny` the verifier accepts the genuine
+X-logical and the zero vector and rejects a Z-logical on the X axis, which only a genuineness check
+separates (`T4a_verifier_rejects_wrong_axis`, `T4b_genuineness_separates`); and that a parallel PPM
+costs the sum of its footprints and same-block pairs are rejected (`T3b_par_costs_the_sum`,
+`T3d_same_block_parallel_rejected`). Its negative result is that the gadget footprint ignores the
+logical's weight, so no bounded ratio relates reported and actual ancilla
+(`T5a_footprint_ignores_the_logical`, `T5b_no_bounded_ratio`), realised on the 39-qubit code `lp39`
+whose X-logicals have different weights (`T5d_lp39_weight_spread`); `T2a_model_is_exact` and
+`T2c_family_footprints` show the model's prediction equals the compiled count.
+
+Cain–Xu is arXiv:2603.28627; its App. C.1 sizes the surgery ancilla by the physical weight of the measured
+logical. On the surface code every logical has weight Θ(d), so a model parameterised by patches and `d`
+sees the operator weight for free; on an LP code the weight is not a function of `d`, so the
+parameterisation is wrong in kind and no multiplicative bound repairs it. Reconfigurable neutral-atom
+hardware removes the placement blindness of the surface-code study (`RoutingSpec.ancillaPerMerge` sees only
+the patch count and `d`), but the leak moves to the logical's weight rather than closing. §5 pairs
+`SyscallStudy.canonicalX_matW` (the per-round CNOT count does see the weight) with the qubit count, which
+does not, and §2.1 follows from `SyscallStudy.T3_no_conformant_spec_matches_min_rounds`, which excludes
+`⌈2d/3⌉` rounds for every conformant spec.
+-/
 
 set_option maxRecDepth 16384
 

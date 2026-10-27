@@ -1,49 +1,40 @@
-/-
-  FormalRV.QParamQEC.Layout
-  ───────────────────────────
-  **THE `codes:` DECLARATION OF A `.qec` FILE, AND THE ADDRESSING IT LICENSES.**
-
-  Definitions only (house rule: spec ⟂ proof); pins in `LayoutPins.lean`.
-  Design: `QEC_SURFACE_DESIGN.md` §2.
-
-  ## What this is, and what it deliberately is NOT
-
-  A `.qec` file opens by declaring **every code block the program uses**, statically:
-
-      codes:
-        Luck : 10000 x rotatedSurface(27)     -- k = 1  each
-        M    :     1 x lp39                   -- k = 7  logical qubits in ONE block
-
-  and thereafter addresses logical qubits as `Luck[3][0]` — **family, block, logical index**, with
-  the logical index written even at `k = 1`.
-
-  **NO PROGRAM IR IS DECLARED HERE.**  One syntax per layer: `scripts/checks/check_one_syntax_per_layer.py`
-  already records 15 program IRs under `QEC/`, and this module adds none.  It is the *context* a
-  program is read against — the statement language is a separate question, still open.
-
-  ## Why the family/block/logical split, and not a flat wire index
-
-  `BlockAddressing.lean:63` already has `LogicalAddr {block, idx}` — *"a block-local logical
-  address"* — and `CodeBlock` carries `k` with *"USER-DECLARED logical operators giving each
-  in-block logical qubit a unique index 0 .. k−1"*.  This module adds only the **family** layer
-  (`N x code`), which is what makes 10 000 identical patches declarable in one line.
-
-  **The logical index is load-bearing, not decoration.**  `ResourceModelPins`'
-  `lp39_surgery_cost_is_logical_index_dependent` proves that inside ONE `lp39` block at ONE
-  distance, logical qubits 1 and 6 have X-weights 4 and 10 — a 3× spread in surgery ancillas.
-  A surface that let you write `M[0]` and omit the logical index could not express the difference,
-  and `LPSurgeryCostModel.T5e_lp39_identical_footprints` proves the shipped cost model does exactly
-  that and reports one number for both.
-
-  ## The resource this declaration alone determines
-
-  Everything here is **idle** cost — what the declared blocks cost while doing nothing but
-  holding state.  It is not a lower bound to be ignored: with 10 000 blocks and two in surgery,
-  idle syndrome extraction outweighs the active work by ~5 000×, which is why **program duration
-  is a QEC-layer quantity** (`idleCxOver`).
--/
 import FormalRV.QParamQEC.ResourceModel
 import FormalRV.QEC.BlockAddressing
+
+/-!
+# The `codes:` declaration of a `.qec` file and its addressing
+
+This module defines the `codes:` declaration that opens a `.qec` file, listing every code block family
+the program uses (`BlockFamily`, `QecDecl`), and the addresses `family[block][logical]` it licenses
+(`Addr`, `addrOK`). It also defines the idle resources the declaration alone determines: physical and
+logical qubit totals (`totalPhys`, `totalLogical`) and the CNOTs per round (`familyCxPerRound`,
+`idleCxOver`), with `xWtAt` returning `none` for an address outside the declaration. The checks are in
+`LayoutPins.lean`.
+
+The design is `docs/design/QEC_SURFACE_DESIGN.md` §2.
+
+## Syntax and addressing
+
+    codes:
+      Luck : 10000 x rotatedSurface(27)     -- k = 1 each
+      M    :     1 x lp39                   -- k = 7 logical qubits in one block
+
+Logical qubits are then addressed as `Luck[3][0]`: family, block, logical index, with the logical
+index written even at `k = 1`. `QEC/BlockAddressing.lean` already has the block-local
+`LogicalAddr {block, idx}`; this module adds only the family layer (`N x code`), which makes many
+identical patches declarable in one line. The logical index matters for cost: inside one `lp39`
+block at one distance, logical qubits 1 and 6 have X-weights 4 and 10
+(`lp39_surgery_cost_is_logical_index_dependent`), a difference a block-only address could not
+express (`LPSurgeryCostModel.T5e_lp39_identical_footprints` shows the code-level surgery cost model
+reports one footprint for all of them).
+
+## Scope
+
+No program IR is declared here; the declaration is the context a program is read against. All costs
+here are idle costs, what the declared blocks cost while only holding state. They are not negligible:
+with thousands of blocks and two in surgery, idle syndrome extraction outweighs the active work by
+orders of magnitude, which is why program duration is a QEC-layer quantity (`idleCxOver`).
+-/
 
 namespace FormalRV.QParamQEC
 

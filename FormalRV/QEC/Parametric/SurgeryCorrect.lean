@@ -1,34 +1,21 @@
-/-
-  FormalRV.QEC.Parametric.SurgeryCorrect
-  ──────────────────────────────────────
-  **CORRECTNESS OF THE PPM → LATTICE-SURGERY COMPILER.**  Theorems only.
-
-  Four levels, each stated over ARBITRARY statements / programs / routing contracts / distances —
-  none checked at a numeral.
-
-    §1  ATTRIBUTION   — the merges emitted are EXACTLY the merges the statement intends.
-    §2  STRUCTURE     — merge/split are balanced; every surgery carries `d` rounds of syndrome
-                        extraction; helpers requested are helpers released.
-    §3  PARAMETRICITY — the compiler does not touch loops: `forRange ↦ forRange`, same variable,
-                        same symbolic bounds.
-    §4  RESOURCE      — counts read off the COMPILED object, O(syntax), and program-dependent.
-
-  ## Why §1 is the load-bearing one
-
-  `#verify_clean` cannot tell you a theorem is about its subject, and this repo has shipped
-  "theorems about `skip`". §1 fails immediately if `compileStmt` is replaced by any constant
-  function: `attribution` equates `emittedMerges (compileStmt …)` with `intendedMerges s`, and the
-  right-hand side varies with `s`. §5 makes that explicit with a refutation.
-
-  ## What is NOT proved here
-
-  That the merged code is CSS and the target is a genuine logical operator — those are
-  `CssAxis.lean` and `Cnot.lean`, on the concrete-board track. That the seam is a ~`d`-wide
-  geometric strip — it is not; see `COMPILER_DESIGN.md` §4. And that the VM can actually satisfy a
-  `request` — that is the assumption this design is built on, by the owner's scoping.
--/
 import FormalRV.QEC.Parametric.Surgery
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Correctness of the PPM to lattice-surgery compiler
+
+This module proves the compiler of `Surgery` correct for arbitrary statements, programs, routing
+contracts and distances. `attribution` shows that the merges emitted for a statement are exactly the
+merges it intends, and `merge_split_balanced`, `extraction_is_d_per_merge` and `helpers_balanced`
+show that merges and splits balance, each merge carries `d` rounds of extraction, and every
+requested helper is released. `compile_forRange` and `compile_seq` show that loops and sequencing
+are preserved, and `lsRounds_eq_d_mul_merges` reads the round count off the compiled program as `d`
+times its merges. The negative controls `compile_separates_arity`, `compile_separates_axis`,
+`compile_separates_ccz` and `attribution_refutes_constant_compilers` rule out a constant compiler,
+and the logical CNOT is a worked example (`cnot_seams`, `cnot_rounds`, `cnot_routing_peak`). That
+the merged code is CSS, the geometry of the seam, and that the virtual machine can satisfy a request
+are not proved here.
+-/
 
 namespace FormalRV.QEC.Parametric
 

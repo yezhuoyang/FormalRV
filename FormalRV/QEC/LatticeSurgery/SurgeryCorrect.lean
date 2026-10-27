@@ -1,34 +1,20 @@
-/-
-  FormalRV.LatticeSurgery.SurgeryCorrect — operational correctness of a
-  qLDPC code-surgery gadget: it implements the logical Pauli measurement
-  of its target operator.  This completes Step 2 of the LDPC-PPM plan
-  beyond the operator-support readout of `SurgeryReadout`.
+import FormalRV.QEC.LatticeSurgery.SurgeryReadout
 
-  Two operational obligations, grounded verbatim in qianxu App. C
-  (`~/Downloads/qianxuLatex/main.tex`):
+/-!
+# Operational correctness of qLDPC code-surgery gadgets
 
-  * **(R) Eigenvalue extraction** (`main.tex:544`): "the outcomes of the
-    target logical operators ℒ [are] extracted from the parities of the
-    merged-code X-checks in the first stabilizer measurement cycle."
-    Formalized as `surgery_eigenvalue`: the product of the
-    `span_witness`-selected SIGNED merged X-checks equals the target
-    logical operator, signed by the XOR-parity of those checks' outcomes.
-
-  * **(N) Non-disturbance** (`main.tex:544`): the data logical operators
-    that commute with ℒ are preserved ("the k−t logical Z̄ operators of
-    the data code that commute with ℒ").  Formalized as
-    `surgery_preserves_commuting_logical`: any operator commuting with all
-    merged X-checks survives the merge measurement (folded `apply_PPM`).
-
-  The fault-tolerance triple (`main.tex:435` (i) merged distance Θ(d),
-  (ii) merged qLDPC, (iii) τ_s = Θ(d)) is the delimited residue:
-  (ii)/(iii) are decidable in `LDPCSurgery.verify_surgery_gadget`; the
-  merged distance (i) is the single Cheeger-backed external axiom.
-
-  No Mathlib.  Pure Bool / Nat / List + the PauliString algebra.
+This module proves that a structurally verified `SurgeryGadget` implements the logical Pauli
+measurement of its target operator, for any data code and without project axioms. The readout half
+`surgery_eigenvalue` shows that the product of the `span_witness`-selected signed merged X-checks
+(`selectedSignedProduct`) equals the target logical signed by the parity of their outcomes, and the
+non-disturbance half `surgery_preserves_commuting_logical` shows that an operator commuting with all
+merged X-checks survives the merge measurement (`measureChecks`); both are combined in
+`surgery_implements_logical_measurement`. The Z-type mirror proves the same for the merged Z-checks
+(`surgery_eigenvalue_Z`, `surgery_implements_logical_measurement_Z`), and the merged-code distance
+stays the explicit input of `SurgeryFaultTolerant`. It builds on the operator-support readout of
+`SurgeryReadout`.
 -/
 
-import FormalRV.QEC.LatticeSurgery.SurgeryReadout
 namespace FormalRV.Framework.SurgeryCorrect
 
 open FormalRV.Framework.PauliSem

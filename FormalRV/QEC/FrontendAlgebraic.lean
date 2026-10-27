@@ -1,21 +1,18 @@
-/-
-  FormalRV.QEC.FrontendAlgebraic -- the ALGEBRAIC frontend of the QEC
-  code-construction framework.
-
-  Builds CSS qLDPC codes from polynomial / product data and lowers each
-  construction to the unified CSSCode pivot (hx, hz).  Every constructor
-  produces an honest GF(2) check-matrix pair; the CSS commutation condition
-  H_X * H_Z^T = 0 is then derived (by decide) on concrete smoke instances.
-
-  Constructions: identMat, kron, hypergraphProduct, repCode, surfaceHGP,
-  shiftMat, shiftPow, matXor, biCirculant, bivariateBicycle, circulant,
-  circDagger.  Capstone: surfaceHGP3_circuit_implements instantiates
-  CSSCode.syndrome_circuit_implements_code on the distance-3 surface code.
-
-  No Mathlib.  Pure Bool / Nat / List + decide / native_decide.
--/
-
 import FormalRV.QEC.CSSCode
+
+/-!
+# Algebraic constructions of CSS qLDPC codes
+
+This module builds CSS codes from product and polynomial data and lowers each to a `CSSCode`
+check-matrix pair: the GF(2) identity and Kronecker product (`identMat`, `kron`), the hypergraph
+product `hypergraphProduct` with repetition codes and the surface code `surfaceHGP`,
+bivariate-bicycle codes (`shiftMat`, `biCirculant`, `bivariateBicycle`), and lifted products
+LP(A, A†) over circulant rings (`circulant`, `circDagger`, `liftMat`, `pKron`, `liftedProduct`,
+with the 15-qubit `lpTiny`). Smoke checks verify the CSS condition on small instances by `decide`.
+The capstones `surfaceHGP3_circuit_implements` and `tinyBB_circuit_implements` instantiate
+`CSSCode.syndrome_circuit_implements_code` on the distance-3 surface code and a small
+bivariate-bicycle code.
+-/
 
 namespace FormalRV.QEC.Algebraic
 
