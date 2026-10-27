@@ -176,6 +176,17 @@ let bound_facts (seen : (string, unit) Hashtbl.t) : poly list =
             | Some e ->
                 (match (try Some (Sysc_box.eval [] e) with _ -> None) with
                  | Some (lo, hi) ->
+                     (* a table maximum is at least the largest entry below its index's least value
+                        (Sysc_box's interval starts at 0: its lower ends are never printed) *)
+                     let lo = match e with
+                       | TableMax (t, b) ->
+                           (match Hashtbl.find_opt Sys_ast.listing_tables t, (try Some (fst (Sysc_box.eval [] b)) with _ -> None) with
+                            | Some entries, Some lb ->
+                                let m = ref 0 in
+                                for k = 0 to min lb (Array.length entries) - 1 do m := max !m entries.(k) done;
+                                max lo !m
+                            | _ -> lo)
+                       | _ -> lo in
                      (match hi with Some h when small h -> [ psub (pconst h) (patom k) ] | _ -> [])
                      @ (if lo > 0 && small lo then [ psub (patom k) (pconst lo) ] else [])
                  | None -> []) in
@@ -246,7 +257,18 @@ let ge0 (c : ctx) (p : poly) : bool =
    ((pow_facts <> [] || nested_facts <> [] || sum_facts <> []) && certified facts p) ||
    (* Products: a fact times an atom of the goal is a fact (atoms are naturals). *)
    let atoms = Hashtbl.fold (fun k () acc -> k :: acc) (atoms_of [ p ]) [] in
-   let linear = List.filter (fun g -> Mono.for_all (fun m _ -> List.length m <= 1) g) (c.ge @ pow_facts) in
+   let linear0 = List.filter (fun g -> Mono.for_all (fun m _ -> List.length m <= 1) g) (c.ge @ pow_facts) in
+   (* under `atom-bounds`: the goal's atoms' bounds and its quotients' floor facts first, then the
+      facts on the goal's atoms, at most 24 in all, are the facts multiplied by an atom: `(2046 - m)*T`
+      bounds a product m*T of two bounded atoms, and `T*((x + 1) - 2048*q)` is a remainder times an
+      atom (Beverland2022's word walk at the point, under a long carried precondition) *)
+   let linear =
+     if not !atom_bounds then linear0
+     else begin
+       let goal = atoms_of [ p ] in
+       let on_goal g = Mono.exists (fun m _ -> List.exists (Hashtbl.mem goal) m) g in
+       List.filteri (fun i _ -> i < 24) (bound_facts goal @ floor_facts goal @ List.filter on_goal linear0)
+     end in
    List.length atoms <= 16 && List.length linear <= 24 && linear <> [] &&
    (let by_atoms = List.concat_map (fun a -> List.map (fun g -> pmul (patom a) g) linear) atoms in
     (* `pow_products`: and times 2^e - 1, for a power of two of the goal *)

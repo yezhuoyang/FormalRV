@@ -125,5 +125,24 @@ let () =
   check "atom-bounds: the trips are proved apart" true (Sysc_prove.geq next ends);
   check "atom-bounds: with 2184 ns more they still are" true (Sysc_prove.geq next (Gexpr.Add (ends, Gexpr.Lit 2184)));
   check "control: with 2185 ns more they are not" false (Sysc_prove.geq next (Gexpr.Add (ends, Gexpr.Lit 2185)));
+  (* the word walk of Beverland2022's bvRecycled at the point (nA = 2048): a trip of the loop over
+     q27 holds 44157*(m*T + L) qubits, m = x%2048 - 1 <= 2046, T and L entries of the word-length
+     table (at most 412), and the next trip starts 26512 + 44157*2047*tablemax(len, 2049) above it *)
+  let len = Array.make 65536 0 in
+  List.iteri (fun i v -> len.(i) <- v)
+    [ 0; 1; 1; 1; 326; 334; 328; 327; 327; 351; 341; 339; 324; 319; 337; 327; 331; 326; 324; 331; 327; 318; 350; 356;
+      324; 367; 372; 378; 391; 405; 396; 412; 412 ];
+  Sys_ast.register_table "testLen" len;
+  let x = Gexpr.(Add (Mul (Lit 10, Var "u"), Var "q")) in
+  let r = Gexpr.(Mod (x, Lit 2048)) in
+  let walk = Gexpr.(Mul (Lit 44157, Add (Mul (Sub (r, Lit 1), TableMax ("testLen", Add (r, Lit 2))), Arr ("testLen", Add (r, Lit 1))))) in
+  let stride = Gexpr.(Add (Lit 26512, Mul (Lit 90389379, TableMax ("testLen", Lit 2049)))) in
+  let strong k = Sysc_prove.strong := true; Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k in
+  options ();
+  check "control: without `atom-bounds` the word walk is not within the stride" false (strong (fun () -> Sysc_prove.geq stride walk));
+  options ~bounds:true ();
+  check "atom-bounds: the word walk is within the stride" true (strong (fun () -> Sysc_prove.geq stride walk));
+  check "control: and not within 26513 less (the margin is 26512)" false
+    (strong (fun () -> Sysc_prove.geq (Gexpr.Sub (stride, Gexpr.Lit 26513)) walk));
   options ();
   print_endline "sysc_lin_fact_atoms: all checks passed (product rules, opaque-atom keys, C5 presence cap, fact generations, atom bounds)"

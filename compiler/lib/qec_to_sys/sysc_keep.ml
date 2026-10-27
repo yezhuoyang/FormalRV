@@ -1859,6 +1859,14 @@ let c5_witness_cache : (string * int) list option Lazy.t = lazy (
         | _ -> None) items))
 let c5_witness () = Lazy.force c5_witness_cache
 
+(* `point-checks` (user decision 2026-10-26; off unless named): C5's obligations the symbolic proof
+   leaves open are decided at the parameter point.  Sysc.compile_shared sets [point_env] to each
+   unit's environment there: its formals over the instances called at the point (Sysc_box), then the
+   program's parameters.  [c5_point_proved] counts the separations so proved: they hold at the
+   point, not at every parameter value. *)
+let point_env : (string -> Sysc_box.env option) ref = ref (fun _ -> None)
+let c5_point_proved = ref 0
+
 let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : string -> string list)
     ~(framed : string -> bool) ?(requires : Requires.t = []) (rep : c5_report) (u : unit_) : extent =
   let where = u.uname in
@@ -2045,6 +2053,54 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
         && (Sysc_lin.geq sx' ex' || Sysc_prove.geq ~ctx:!ctx sx' ex'
             || (not (fold pe = Lit 1 && fold ps = Lit 1) && small_presence pe && small_presence ps
                 && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (ex', sx'))) (Lit 0))))) in
+  (* `point-checks`: [f sub] with every fact of the context rewritten by [sub], which replaces each
+     name with one value in the unit's environment at the point by that value (a formal first, then
+     a program parameter of that name); a name with a range adds its bounds as facts *)
+  let at_point = !point_env u.uname in
+  let with_point (f : (idx -> idx) -> bool) : bool =
+    match at_point with
+    | None -> false
+    | Some env ->
+        let env = List.fold_left (fun acc (x, i) -> if List.mem_assoc x acc then acc else (x, i) :: acc) [] env in
+        let one = List.filter_map (fun (x, (lo, hi)) -> if hi = Some lo then Some (x, Lit lo) else None) env in
+        let ranged = List.concat_map (fun (x, (lo, hi)) ->
+            if hi = Some lo then []
+            else (Var x, Lit lo) :: (match hi with Some h -> [ (Lit h, Var x) ] | None -> [])) env in
+        let sub x = if one = [] then x else fold (subst_idx one x) in
+        let saved = !ctx and saved_src = !src in
+        let facts = List.map (fun (a, b) -> (sub a, sub b)) saved_src @ ranged in
+        let c0 = Sysc_prove.empty () in
+        ctx := List.fold_left (fun c (a, b) ->
+            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 a) (Sysc_prove.poly c0 b))) c0 facts;
+        src := facts;
+        let r = Fun.protect ~finally:(fun () -> ctx := saved; src := saved_src) (fun () -> f sub) in
+        if r then incr c5_point_proved;
+        r in
+  let sub_extent sub (x : extent) : extent =
+    { starts = List.map (fun (a, p) -> (sub a, sub p)) x.starts; ends = List.map (fun (a, p) -> (sub a, sub p)) x.ends } in
+  (* SYSC_C5_EXPLAIN=1 (development): an open e <= s with the normal form of s - e in the context,
+     its constant and negative monomials and each of their atoms with what it stands for and its
+     interval (Sysc_box.eval): what a proof must cancel *)
+  let explain (e : idx) (s : idx) : string =
+    if Sys.getenv_opt "SYSC_C5_EXPLAIN" <> Some "1" then "" else begin
+      let d = Sysc_prove.psub (Sysc_prove.poly !ctx s) (Sysc_prove.poly !ctx e) in
+      let mons = Sysc_prove.Mono.bindings d in
+      (* every monomial when there are few, else the negative ones *)
+      let neg = if List.length mons <= 8 then mons else List.filter (fun (_, c) -> c < 0) mons in
+      let atoms = List.sort_uniq compare (List.concat_map fst neg) in
+      let cut n s = if String.length s <= n then s else String.sub s 0 n ^ "..." in
+      let show_atom k = match Hashtbl.find_opt Sysc_prove.atom_expr k with
+        | Some x ->
+            let lo, hi = (try Sysc_box.eval [] x with _ -> (0, None)) in
+            Printf.sprintf "%s = %s in [%d, %s]" (cut 160 k) (cut 400 (pp x)) lo
+              (match hi with Some h -> string_of_int h | None -> "inf")
+        | None -> cut 160 k in
+      Printf.sprintf "\n  EXPLAIN s - e: %d monomials, constant %d, %d negative: %s\n  atoms:\n    %s"
+        (List.length mons) (Option.value ~default:0 (Sysc_prove.Mono.find_opt [] d)) (List.length neg)
+        (String.concat " + " (List.map (fun (m, c) -> Printf.sprintf "%d*%s" c (cut 120 (String.concat "*" m)))
+           (List.filteri (fun i _ -> i < 16) neg)))
+        (String.concat "\n    " (List.map show_atom (List.filteri (fun i _ -> i < 24) atoms)))
+    end in
   let before (a : extent) (b : extent) : bool =
     List.for_all (fun e -> List.for_all (fun s -> le e s) b.starts) a.ends in
   (* SYSC_C5_SEARCH=listing.sysprog: for a separation not proved, a search for a valuation that
@@ -2215,7 +2271,12 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                   (let sh e = fold (subst_idx [ (v, Add (Var v, lo)) ] e) in
                    inside v (Lit 0) (fold (Sub (hi, lo))) (fun () ->
                      List.for_all (fun (e, pe) -> List.for_all (fun (s, ps) ->
-                       le (sh e, sh pe) (sh (at next s), sh (at next ps))) x.starts) x.ends))) in
+                       le (sh e, sh pe) (sh (at next s), sh (at next ps))) x.starts) x.ends)))
+              (* `point-checks`: the same at the parameter point *)
+              || with_point (fun sub ->
+                   inside v (sub lo) (sub hi) (fun () ->
+                     List.for_all (fun (e, pe) -> List.for_all (fun (s, ps) ->
+                       le (sub e, sub pe) (sub (at next s), sub (at next ps))) x.starts) x.ends)) in
             if ok then rep.separations <- rep.separations + 1
             else begin
               if Sys.getenv_opt "SYSC_C5_TRACE" = Some "1" then begin
@@ -2230,8 +2291,18 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                   if Sysc_prove.eval_bounded env (Var v) + 1 >= Sysc_prove.eval_bounded env hi then None
                   else before_at env { x with starts = [] ; ends = x.ends }
                       { starts = List.map (fun (s, p) -> (at next s, at next p)) x.starts; ends = [] })) in
-              rep.c5_open <- Printf.sprintf "%s: the trips of the loop over `%s` are not proved separated (ends %s; next starts %s)%s"
-                  where v (show x.ends) (show (List.map (fun (s, p) -> (at next s, p)) x.starts)) found :: rep.c5_open
+              (* SYSC_C5_EXPLAIN=1: the first pair not proved, at the point under `point-checks` *)
+              let explained = if Sys.getenv_opt "SYSC_C5_EXPLAIN" <> Some "1" then "" else begin
+                let out = ref "" in
+                let first sub = List.iter (fun (e, pe) -> List.iter (fun (s, ps) ->
+                    if !out = "" && not (le (sub e, sub pe) (sub (at next s), sub (at next ps))) then
+                      out := explain (sub e) (sub (at next s))) x.starts) x.ends in
+                if at_point = None then inside v lo hi (fun () -> first Fun.id)
+                else ignore (with_point (fun sub -> inside v (sub lo) (sub hi) (fun () -> first sub); false));
+                !out
+              end in
+              rep.c5_open <- Printf.sprintf "%s: the trips of the loop over `%s` are not proved separated (ends %s; next starts %s)%s%s"
+                  where v (show x.ends) (show (List.map (fun (s, p) -> (at next s, p)) x.starts)) found explained :: rep.c5_open
             end;
             (* present where the loop has a trip *)
             let some = fold (Sub (Lit 1, Sub (Lit 1, count))) in
@@ -2281,7 +2352,11 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                          | None -> before arr.(i) arr.(j) in
                        Hashtbl.replace memo (i, j) r; r in
                  for i = 0 to n - 1 do for j = i + 1 to n - 1 do
-                   if (site := 2; ordered i j || before arr.(j) arr.(i)) then rep.separations <- rep.separations + 1
+                   if (site := 2; ordered i j || before arr.(j) arr.(i)
+                       || with_point (fun sub ->
+                            let a = sub_extent sub arr.(i) and b = sub_extent sub arr.(j) in
+                            before a b || before b a))
+                   then rep.separations <- rep.separations + 1
                    else begin
                      if Sys.getenv_opt "SYSC_C5_TRACE" = Some "1" then begin
                        Sysc_prove.tracing := true;
@@ -2326,12 +2401,14 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
           fact and an atom: the strong facts, whatever SYSC_C5_STRONG says (few comparisons) *)
        let le_width e s = le e s || (Sysc_prove.strong := true;
          Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> attempt () e s)) in
-       List.iter (fun e -> if le_width e (fold (Add (origin, w)), Lit 1) then rep.separations <- rep.separations + 1 else begin
+       List.iter (fun e -> if le_width e (fold (Add (origin, w)), Lit 1)
+                              || with_point (fun sub -> le_width (sub (fst e), sub (snd e)) (sub (fold (Add (origin, w))), Lit 1))
+                           then rep.separations <- rep.separations + 1 else begin
          let found = search (fun env ->
            let ev = Sysc_prove.eval_bounded env in
            if ev (snd e) >= 1 then Some (ev (fst e) <= ev (fold (Add (origin, w)))) else None) in
-         rep.c5_open <- Printf.sprintf "%s: an allocation ending at %s is not proved inside the declared width %s%s" where
-             (pp (fold (fst e))) (pp (fold w)) found :: rep.c5_open end) x.ends
+         rep.c5_open <- Printf.sprintf "%s: an allocation ending at %s is not proved inside the declared width %s%s%s" where
+             (pp (fold (fst e))) (pp (fold w)) found (explain (fst e) (fold (Add (origin, w)))) :: rep.c5_open end) x.ends
    | _ -> ());
   if stats then begin
     let l = List.sort (fun (a, _, _, _) (b, _, _, _) -> compare b a) !slow in
@@ -3010,6 +3087,8 @@ let c6_spans ~(dur : S.op -> idx) ?(only : string list option) ?(program : S.pro
 let reset () =
   presence_cap := false;
   empty_ranges := false;
+  point_env := (fun _ -> None);
+  c5_point_proved := 0;
   ck_n := 0;
   ck_t := 0.0;
   ck_len := 0;

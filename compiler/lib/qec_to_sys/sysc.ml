@@ -322,7 +322,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds" ]
+let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds"; "point-checks" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -1136,6 +1136,16 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
        Marshal.to_channel oc (c5_in, tables, !Sysc_expand.explicit_maintenance) [];
        close_out oc
    | None -> ());
+  (* `point-checks` (user decision 2026-10-26): C5's open obligations are decided at the parameter
+     point, each unit at its formals over the instances called there (Sysc_box, as C1.2 below) *)
+  if List.mem "point-checks" opts then begin
+    let pt = match !point with
+      | Some p -> p
+      | None -> refuse "`point-checks` decides open obligations at one parameter point: give the point (--point)" in
+    let b = timed "C5 point boxes" (fun () -> Sysc_box.compute ~params:pt
+        ~roots:(if maintain then List.concat_map maintenance_rounds (maintained_codes ()) else []) al.Sysc_alloc.aunits) in
+    Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n))
+  end;
   let c5 = timed "C5 allocation" (fun () -> c5_run c5_in) in
   if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then
     List.iter (fun m -> Printf.eprintf "[c5] %s\n%!" m) (List.rev c5.Sysc_keep.c5_open);
@@ -2292,8 +2302,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                 (match (try Some (Gexpr.idx_eval env (fold sp)) with _ -> None) with
                  | Some v -> [ Printf.sprintf "program end at the parameter point: %d ns" v ]
                  | None -> [ "program end at the parameter point: NOT EVALUATED (the program's span reads a table or a name the point does not give)" ])))
-    @ [ Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved, %d not proved"
-        c5.Sysc_keep.separations (List.length c5.Sysc_keep.c5_open) ]
+    @ [ Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved%s, %d not proved"
+        c5.Sysc_keep.separations
+        (if !Sysc_keep.c5_point_proved = 0 then ""
+         else Printf.sprintf " (%d of them at the parameter point only, `point-checks`)" !Sysc_keep.c5_point_proved)
+        (List.length c5.Sysc_keep.c5_open) ]
     @ (let full = Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" in
        let cut = if full then 4000 else 400 in
        List.filteri (fun k _ -> k < (if full then 400 else 12)) (List.rev_map (fun m ->

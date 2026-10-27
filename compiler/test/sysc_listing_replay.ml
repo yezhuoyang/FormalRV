@@ -29,12 +29,32 @@ let () =
     let (i, tables, explicit) : Sysc.c5_inputs * (string * int array) list * bool = Marshal.from_channel ic in
     close_in ic;
     List.iter (fun (k, v) -> Sys_ast.register_table k v) tables;
+    (* SYSC_REPLAY_TABLE=name: that listing table's first 80 entries *)
+    (match Sys.getenv_opt "SYSC_REPLAY_TABLE" with
+     | Some n ->
+         (match List.assoc_opt n tables with
+          | Some v -> Printf.printf "table %s (%d entries): %s\n%!" n (Array.length v)
+                        (String.concat " " (List.map string_of_int (Array.to_list (Array.sub v 0 (min 80 (Array.length v))))))
+          | None -> Printf.printf "table %s: none\n%!" n)
+     | None -> ());
     Sysc_expand.explicit_maintenance := explicit;
     Gexpr.tight_division := true;
+    (* SYSC_REPLAY_POINT=file (`name=value` lines, as --point): `point-checks` at that point, each
+       unit's formals over the instances called there (no maintenance rounds as roots) *)
+    (match Sys.getenv_opt "SYSC_REPLAY_POINT" with
+     | Some file ->
+         let params = List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
+           | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
+           | _ -> None) (String.split_on_char '\n' (Artifact_io.read_file file)) in
+         let b = Sysc_box.compute ~params ~roots:[] i.Sysc.c5_units in
+         Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n))
+     | None -> ());
     let t0 = Unix.gettimeofday () in
     let r = Gexpr.with_physical_fold_cache (fun () -> Sysc.c5_run i) in
     Printf.printf "C5 allocation: %d separations proved, %d not proved, %.1f s\n" r.Sysc_keep.separations
       (List.length r.Sysc_keep.c5_open) (Unix.gettimeofday () -. t0);
+    if !Sysc_keep.c5_point_proved > 0 then
+      Printf.printf "C5 at the parameter point: %d of those separations\n" !Sysc_keep.c5_point_proved;
     List.iter (fun m -> print_endline ("C5 not proved: " ^ m)) (List.rev r.Sysc_keep.c5_open);
     exit 0
   end;

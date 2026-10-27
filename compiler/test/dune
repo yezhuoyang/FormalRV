@@ -1336,6 +1336,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name c5_at_point)
+ (modules c5_at_point)
+ (libraries formalrv_compile))
+
+(test
  (name box_sums)
  (modules box_sums)
  (libraries formalrv_compile unix))
