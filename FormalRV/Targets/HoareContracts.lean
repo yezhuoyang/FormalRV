@@ -125,8 +125,10 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 import FormalRV.QParamSpec.Basis.Phase.PhaseTable
 import FormalRV.QParamSpec.Basis.Readout.IQFTUniform
 import FormalRV.Shor.EkeraHastad.NonzeroSuccess
-import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.SuccessEventBindings
-import FormalRV.Audit.Semantic.Shared.Preparation.CosetBoundary
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.SuccessEventBindings
+import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.SuccessEventBindings
+import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.SuccessEventBindings
+import FormalRV.Audit.Semantic.CrossPaper.Preparation.CosetBoundary
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
@@ -291,6 +293,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeResidueValue
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRecordReuse
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.OutcomesChain
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepRow
+import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 
 /-!
 # Build target `FormalRV.Targets.HoareContracts`

@@ -1,5 +1,5 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.Lower
-import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.ReadBaseEvent
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadBaseEvent
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.MulContract
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.CosetContract

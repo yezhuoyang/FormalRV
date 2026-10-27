@@ -1,5 +1,5 @@
 import FormalRV.Audit.Zhou2025.Semantic.Composition.MulFrame
-import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Reference
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Semiclassical.Reference
 
 /-!
 # The recycled-window driver's words

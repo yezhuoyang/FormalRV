@@ -24,7 +24,8 @@ the shared window loop (`prog_lower`). The initialisers leave the branch family 
 the shared recycled-window phase estimation
 ([Shared/Readout/Semiclassical/Recycled](../../../Semantic/Shared/Readout/Semiclassical/Recycled))
 gives the final family (`qpe_loop`) and the bound (`qpe_bound` at `P = 1`, where the runway wrap
-condition holds outright). The coset initialiser lowers to the shared semiclassical coset
+condition holds outright; it reads GE2021's parsed inverse QFT, in
+[GidneyEkera2021/Semantic/Readout/Semiclassical](../../../GidneyEkera2021/Semantic/Readout/Semiclassical)). The coset initialiser lowers to the shared semiclassical coset
 preparation ([Shared/Preparation/SemiCoset](../../../Semantic/Shared/Preparation/SemiCoset)). The
 multiplication's lookup additions are the shared split lookup, measured adder and measured unlookup
 composed on pairs of basis labels ([Shared/Lookup/LookupAdd](../../../Semantic/Shared/Lookup/LookupAdd.lean)).

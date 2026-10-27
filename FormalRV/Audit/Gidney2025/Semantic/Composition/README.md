@@ -24,7 +24,7 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 **The readout's frequency and the event (S2 stage 6, the exact part of T7; finding S14).** [TopQftKernel](TopQftKernel.lean): with at least as many gradient bits as data bits, the weight `qφ Q r f` of a reading `r` is `exp(2πi·x·r/2^w)/√(2^w)` on the data word `x` (`qφ_kernel`, from [QftReadPhaseKernel](../Readout/Fourier/QftReadPhaseKernel.lean)): the reading is the frequency itself. Since 2026-10-11 the program's `outcomes` column reads the two record words as recorded (finding S14 of the [soundness audit](../../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md): it applied `wordRev` to them before, so the event tested the pair at the bit reversals of the frequencies). [TopOutcome](TopOutcome.lean) evaluates the parsed event accordingly (`t_source_event_iff`, `t_source_outcome_iff`: the good-pair test at the two record words, the first nonzero), and the event `goodM u M` of [TopDist](TopDist.lean) is `EHGoodPair (mx − my) my ehLogD (M % 2^mx) (M / 2^mx) ∧ M % 2^mx ≠ 0`. T5 and T6 above do not depend on the event. With fewer gradient bits than data bits, as at the paper point, the readout is the banded transform; the bound for it is theorem T7, carried by the success theorem of [TopRow4](TopRow4.lean) as the named hypothesis `ReadoutGap`.
 
 <details>
-<summary>Proof modules (65)</summary>
+<summary>Proof modules (66)</summary>
 
 - [AccumulatorDeviation](AccumulatorDeviation.lean)
 - [ApproxBasis](ApproxBasis.lean)
@@ -49,6 +49,7 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 - [MaskedStateDistance](MaskedStateDistance.lean)
 - [ScatterBand](ScatterBand.lean)
 - [ScatterBandFramed](ScatterBandFramed.lean)
+- [SemanticEnforcement](SemanticEnforcement.lean)
 - [SemanticProof](SemanticProof.lean)
 - [TailFramedActs](TailFramedActs.lean)
 - [TailFramedRow](TailFramedRow.lean)

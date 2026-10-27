@@ -55,6 +55,7 @@ A certified [parameter witness](Validation/README.md) makes the exact reference 
 - [Preparation](Preparation/README.md)
 - [Readout/Fourier](Readout/Fourier/README.md)
 - [Readout/Outcomes](Readout/Outcomes/README.md)
+- [Readout/Semiclassical](Readout/Semiclassical/README.md)
 - [Validation](Validation/README.md)
 - [Validation/ZeroTable](Validation/ZeroTable/README.md)
 - [FullState/Runway](FullState/Runway/README.md)

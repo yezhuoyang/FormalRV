@@ -17,7 +17,8 @@ A useful example is the frame principle: if a command changes register `a` and i
 
 For a concrete example, [the measured adder](Shared/Arithmetic/MeasuredAdder/Pair.lean) acts on every pair of labels, its records a uniform mixture, and [the measured unlookup](Shared/Lookup/Unlookup.lean) clears a looked-up register coherently; Jacinto2026 lowers its adder, lookup addition and unlookup onto them.
 
-Paper-specific proofs live in their own Semantic branches: a lemma that reads a paper's program, or that is
-stated about one paper's parsed rows, belongs to that paper. Existing declaration namespaces are preserved, so
+No module under [Shared](Shared) imports a paper folder. Paper-specific proofs live in their own Semantic
+branches: a lemma that reads a paper's program, or that is stated about one paper's parsed rows, belongs to
+that paper; a statement that compares several papers' parsed rows is in [CrossPaper](CrossPaper/README.md). Existing declaration namespaces are preserved, so
 the full-state contracts that GidneyEkera2021 introduced keep their `GEWordContract`, `GERunway` and
 `GEFullStatePilot` names here.
