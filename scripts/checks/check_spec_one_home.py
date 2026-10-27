@@ -49,18 +49,18 @@ def piece(label, pattern, sample, sites):
 # one to extend; every other line is a copy, and deleting it MUST delete its line.
 PIECES = [
     piece("proposition AST", r"inductive\s+(SProp[\w']*)", "inductive SProp2 where\n", {
-        "FormalRV.QParamSpec.QParamExpr::SProp'": HOME,
+        "FormalRV.QParamSpec.QParam.QParamExpr::SProp'": HOME,
         "FormalRV.QParamSpec.Core.SpecAst::SProp": "older AST; still reads `requires`",
     }),
     piece("comparison operator", r"inductive\s+(CmpOp[\w']*)", "inductive CmpOp where\n", {
-        "FormalRV.QParamSpec.QParamExpr::CmpOp": HOME,
+        "FormalRV.QParamSpec.QParam.QParamExpr::CmpOp": HOME,
         "FormalRV.QParamSpec.Core.SpecAst::CmpOp": "older AST",
     }),
     piece("expression AST", r"inductive\s+(SExpr[\w']*)", "inductive SExpr where\n", {
-        "FormalRV.QParamSpec.QParamExpr::SExpr": HOME,
+        "FormalRV.QParamSpec.QParam.QParamExpr::SExpr": HOME,
     }),
     piece("interpreter", r"def\s+(SProp'?\.(?:holds[\w']*|denote|interp))", "noncomputable def SProp.holdsAt : X := y\n", {
-        "FormalRV.QParamSpec.QParamExpr::SProp'.holds": HOME,
+        "FormalRV.QParamSpec.QParam.QParamExpr::SProp'.holds": HOME,
         "FormalRV.QParamSpec.Core.SpecAst::SProp.holdsIn": "interpreter of the older AST",
         "FormalRV.QParamSpec.Core.SpecAst::SProp.holds": "`holdsIn` with `dim` bound",
     }),
@@ -69,13 +69,13 @@ PIECES = [
         "FormalRV.QParamSpec.Core.SpecAst::SProp.arrSyms": "scope check of the older AST",
     }),
     piece("spec parser", r"def\s+(parse(?:SProp|SpecBlock|SpecFile)[\w']*)", "partial def parseSProp (s : String) : X := y\n", {
-        "FormalRV.QParamSpec.QParamParser::parseSpecBlock": HOME,
-        "FormalRV.QParamSpec.QParamParser::parseSpecFile": HOME + ": the file reader over `parseSpecBlock`",
+        "FormalRV.QParamSpec.QParam.QParamParser::parseSpecBlock": HOME,
+        "FormalRV.QParamSpec.QParam.QParamParser::parseSpecFile": HOME + ": the file reader over `parseSpecBlock`",
         "FormalRV.QParamSpec.Parser::parseSProp": "parser of the older AST",
         "FormalRV.QParamSpec.Parser::parseSpecBlock": "parser of the older AST",
     }),
     piece("resource parser", r"def\s+(parseResource[\w']*)", "def parseResource (src : String) : X := y\n", {
-        "FormalRV.QParamSpec.QParamParser::parseResource": HOME,
+        "FormalRV.QParamSpec.QParam.QParamParser::parseResource": HOME,
         "FormalRV.QParamSpecQEC.Spec::parseResource": "the `.qec` layer's own `resource` parser",
         "FormalRV.QParamSpecSys.Core.Spec::parseResource": "the `.sysprog` layer's own `resource` parser",
         "FormalRV.QParamSpecSys.Core.NamedResourceSpec::parseResourceClause": "named `resource` clauses of a `.sysprog`",
@@ -88,15 +88,15 @@ PIECES = [
     }),
     piece("reflection command", r"syntax\s*\(\s*name\s*:=\s*(\w*[sS]pec\w*)\s*\)",
           'syntax (name := specDef) "spec_def " ident : command\n', {
-        "FormalRV.QParamSpec.QParamFromProg::specTemDef": HOME + ": `qparmspec_def`",
-        "FormalRV.QParamSpec.QParamFromProg::specTemDefs": HOME + ": `qparmspec_defs`",
+        "FormalRV.QParamSpec.QParam.QParamFromProg::specTemDef": HOME + ": `qparmspec_def`",
+        "FormalRV.QParamSpec.QParam.QParamFromProg::specTemDefs": HOME + ": `qparmspec_defs`",
         "FormalRV.QParamSpec.FromProg::specDef": "`spec_def`, into the older AST",
         "FormalRV.QParamSpecPPM.Surface.SpecParse::qppmSpecDef": "`qppm_spec_def`: reads a `.qppm` spec into `SpecBlock`",
         "FormalRV.Descent.Passes.SpecText::specTransportDef": "`spec_transport_def`, of the `.prog` -> `.qppm` chain",
         "FormalRV.Descent.Passes.SpecText::specTextTransport": "`#spec_text_transport`, of the `.prog` -> `.qppm` chain",
     }),
     piece("resource check", r"def\s+(spec\w*CostOK[\w']*)", "def specMyCostOK (b : SpecBlock) : Bool := true\n", {
-        "FormalRV.QParamSpec.QParamMeaning::specCostOK": HOME,
+        "FormalRV.QParamSpec.QParam.QParamMeaning::specCostOK": HOME,
         "FormalRV.QParamSpecPPM.Surface.Spec::specPPMCostOK": "the `.qppm` layer's check against its counted cost",
         "FormalRV.QParamSpecQEC.Spec::specQECCostOK": "the `.qec` layer's check against its counted cost",
         "FormalRV.QParamSpecSys.Core.Spec::specSysCostOK": "the `.sysprog` layer's check against its counted cost",

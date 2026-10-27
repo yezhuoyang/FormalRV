@@ -127,8 +127,8 @@ BASELINE: dict[str, dict[str, str]] = {
     },
     # Pass-internal IRs.  OPEN: are they allowed, with a line each?
     "compiler": {
-        "FormalRV.Compile.Passes.Select::VProg": "pass-internal IR of the `.qppm` -> `.qec` chain",
-        "FormalRV.Compile.Passes.Resolved::RProg": "pass-internal IR of the `.qppm` -> `.qec` chain",
+        "FormalRV.Compile.Passes.Select.Select::VProg": "pass-internal IR of the `.qppm` -> `.qec` chain",
+        "FormalRV.Compile.Passes.Allocation.Resolved::RProg": "pass-internal IR of the `.qppm` -> `.qec` chain",
         "FormalRV.Compile.SysPasses.Allocation::Prog": "pass-internal IR of the staged `.qec` -> `.sysprog` chain",
         "FormalRV.Compile.SysPasses.Keep::Prog": "pass-internal IR of the staged `.qec` -> `.sysprog` chain",
         "FormalRV.Compile.SysPasses.Spans::Prog": "pass-internal IR of the staged `.qec` -> `.sysprog` chain",

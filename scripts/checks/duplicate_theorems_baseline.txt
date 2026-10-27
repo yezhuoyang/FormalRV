@@ -54,7 +54,6 @@ Result.initial_context             2
 Result.initial_ready               2
 RowCtx.bind                        4
 Vals.amp                           2
-Verified.get                       2
 accepted                           35
 actions                            2
 actual_accepted                    9
@@ -92,7 +91,6 @@ capacity_checked                   7
 capacity_files_checked             6
 certified                          3
 certified_accepted                 2
-check_sound                        2
 clear_ite1                         2
 clear_ite3                         2
 cma_resource_is_the_parse          2
@@ -130,7 +128,6 @@ decodeReg_testBit                  2
 decoded                            4
 definitions_agree                  3
 definitions_closed                 3
-depth_substE                       2
 dirac_sum                          2
 emitted                            2
 emitted_extraction_checked         7
@@ -160,7 +157,6 @@ first_eval                         2
 flag_meets                         2
 floors                             2
 foldl_add_init                     2
-foldl_congr_mem                    2
 foldl_modify_cases                 2
 foldl_modify_notMem                2
 forgetRest_add                     3
@@ -184,7 +180,6 @@ gram_eq_fibre_normSq               2
 guard_of_requires                  2
 hMatrix_                           4
 half_pow                           3
-hasCall_false_of_noCall            2
 header                             5
 headers_checked                    11
 hfit_of_requires                   2

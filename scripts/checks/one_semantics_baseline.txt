@@ -18,22 +18,22 @@
 
 # ── CONSOLIDATED CONCEPTS ───────────────────────────────────────────────────
 # band projector (fold of single-wire pads)
-FormalRV.QParamSpec.QParamMeaning::padBand   band-projector    HOME
-FormalRV.QParamSpec.QParamMeaning::bandProj  band-projector    copy; pinned by `bandProj_eq_padBand`
+FormalRV.QParamSpec.QParam.QParamMeaning::padBand   band-projector    HOME
+FormalRV.QParamSpec.QParam.QParamMeaning::bandProj  band-projector    copy; pinned by `bandProj_eq_padBand`
 
 # |+>/|-> projector
-FormalRV.QParamSpec.QParamMeaning::pmMat    pm-projector      HOME
-FormalRV.QParamSpec.QParamMeaning::pmProj   pm-projector      HOME
+FormalRV.QParamSpec.QParam.QParamMeaning::pmMat    pm-projector      HOME
+FormalRV.QParamSpec.QParam.QParamMeaning::pmProj   pm-projector      HOME
 FormalRV.Examples.DJ.GadgetSpec::minusProj  pm-projector      copy; pinned by `minusProj_is_pmProj`
 
 # Born read-off (trace of a projector against rho)
-FormalRV.QParamSpec.QParamMeaning::bandReadsProb                            born-readoff      HOME
+FormalRV.QParamSpec.QParam.QParamMeaning::bandReadsProb                            born-readoff      HOME
 FormalRV.Examples.DJ.GadgetSpec::probAllRecordsZero                         born-readoff      copy; pinned by `dj_probAllRecordsZero_is_bandReadsProb`
 FormalRV.Examples.Grover.GadgetSpec::readsProb                              born-readoff      copy; pinned by `grover_readsProb_eq`
 FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail::outcomeProb  born-readoff      copy outside the folders the gate scanned before 2026-10-10; no pin
 
 # band -> wire list  (Band -> List Nat)
-FormalRV.QParamSpec.QParamAst::Band.wires  band-wires        HOME
+FormalRV.QParamSpec.QParam.QParamAst::Band.wires  band-wires        HOME
 
 
 # ── HOARE TRIPLES ───────────────────────────────────────────────────────────
@@ -47,8 +47,8 @@ FormalRV.Examples.MeasAdder.GadgetSpec::measAdder_A                            t
 FormalRV.QParamSpec.Basis.AncillaFreshness::EZ                                 triple            the same over `toBaseCom`
 FormalRV.QParamSpec.Basis.AncillaFreshness::PB                                 triple            the same for `BitAt`
 FormalRV.QParamSpec.Basis.AncillaFreshness::PZ                                 triple            `Triple (ZeroAt q) C (ZeroAt q)` written out; restate as an abbreviation of `Triple`
-FormalRV.QParamSpec.QParamMeaning::specTriple                                  triple            triple of a `SpecBlock` (96 user files); restate as `Triple (· = ρin) C post`
-FormalRV.QParamSpec.QParamMeaning::specTripleTooStrong                         triple            no user: delete
+FormalRV.QParamSpec.QParam.QParamMeaning::specTriple                                  triple            triple of a `SpecBlock` (96 user files); restate as `Triple (· = ρin) C post`
+FormalRV.QParamSpec.QParam.QParamMeaning::specTripleTooStrong                         triple            no user: delete
 FormalRV.QParamSpecPPM.Certificates.ExactRunComposition::PreservesLater        triple
 FormalRV.QParamSpecPPM.Certificates.PendingApproximation::PendingBound         triple            relation between two commands, not a triple
 FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::approxSpecTriple           triple            second copy of `approxSpecTriple`, same text (2 user files, outside every build target): delete
@@ -83,18 +83,18 @@ FormalRV.Shor.Program.Layering::circDepth?                      cost:Circ
 FormalRV.Shor.Program.Layering::toffoliDepth                    cost:Circ
 
 # cost of QParamPPMAST
-FormalRV.Descent.Passes.LogicalNoise::countL                      cost:QParamPPMAST HOME candidate
-FormalRV.Descent.Passes.LogicalNoise::countT                      cost:QParamPPMAST HOME candidate
+FormalRV.Descent.Passes.Noise.LogicalNoise::countL                      cost:QParamPPMAST HOME candidate
+FormalRV.Descent.Passes.Noise.LogicalNoise::countT                      cost:QParamPPMAST HOME candidate
 FormalRV.Compile.Validation.ValidationTraversal::validateAtDepth  cost:QParamPPMAST
 FormalRV.Descent.CoherentPPM::QParamPPMAST.countsWith             cost:QParamPPMAST
 FormalRV.Descent.CoherentPPM::QParamPPMAST.magicCount             cost:QParamPPMAST
 FormalRV.Descent.CoherentPPM::QParamPPMAST.magicCountRaw          cost:QParamPPMAST
-FormalRV.Descent.Passes.BudgetCount::countAll                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
-FormalRV.Descent.Passes.BudgetCount::reqCount                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
-FormalRV.Descent.Passes.NoiseCount::reqCountL                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
-FormalRV.Descent.Passes.NoiseCount::reqCountT                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
-FormalRV.Descent.Passes.NoiseRender::CountKind.gcount             cost:QParamPPMAST
-FormalRV.Descent.Passes.RequestCount::countOf                     cost:QParamPPMAST
+FormalRV.Descent.Passes.Budget.BudgetCount::countAll                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
+FormalRV.Descent.Passes.Budget.BudgetCount::reqCount                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
+FormalRV.Descent.Passes.Noise.NoiseCount::reqCountL                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
+FormalRV.Descent.Passes.Noise.NoiseCount::reqCountT                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
+FormalRV.Descent.Passes.Noise.NoiseRender::CountKind.gcount             cost:QParamPPMAST
+FormalRV.Descent.Passes.Budget.RequestCount::countOf                     cost:QParamPPMAST
 FormalRV.QParamSpecPPM.Resources.ResourceUsage::costAt            cost:QParamPPMAST outside every build target
 FormalRV.QParamSpecPPM.ScopedPackets.TargetSequenceCut::count     cost:QParamPPMAST
 
