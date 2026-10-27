@@ -350,7 +350,7 @@
   "reason": "Same reason as twice_value (SExpr.evalF, cmpHolds shared).",
   "keep": "FormalRV/QParamSpec/QParam/QParamExpr.lean",
   "replace": [
-   "FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime.lean",
+   "FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime/SpecLemmas.lean",
    "FormalRV/Examples/Primer/Resource.lean"
   ],
   "claimed_copies": [
