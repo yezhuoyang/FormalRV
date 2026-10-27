@@ -1,6 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
 import FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis
 import FormalRV.Arithmetic.Windowed.WindowedArith
+import Mathlib.Data.Nat.Bitwise
 
 /-!
 The source's physical-window weights and the maintained windowed multiplication theorem.
