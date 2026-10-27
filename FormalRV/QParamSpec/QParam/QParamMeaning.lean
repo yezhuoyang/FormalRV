@@ -1,33 +1,18 @@
-/-
-  FormalRV.QParamSpec.QParamMeaning — **LAYER 6: WHAT A PARSED SPEC BLOCK *MEANS* ON THE CANONICAL RAIL.**
-
-  ## THE GAP THIS CLOSES
-
-  Layers 1–5 parse `QParamSpec` and make a `SpecBlock` a Lean constant.  But a `SpecBlock` is DATA:
-  `assumes {{ |0⟩_q[0, n+1) }}` is a `Ket`, and a `Ket` is a list of (amplitude, basis) pairs.
-  Nothing yet says what it means for THE PROGRAM to satisfy it.  Until that exists, "prove the
-  parsed obligation" is not a task one can even state — which is why the demonstration so far could
-  only reach `requires` (a `Prop` on its own) and stopped at the other four columns.
-
-  **AND THE MISSING ARROW IS ONE FUNCTION, NOT A THEORY.**  `Ket.denote` already produces a
-  formal superposition `List (ℂ × (Nat → Bool))`; the canonical rail already has `f_to_vec` and
-  `c_eval`.  `Ket.toVec` below is the join, and `SpecBlock.sat` is the Hoare triple it enables.
-
-  ## IT LANDS ON THE ONE RAIL, DELIBERATELY
-
-  `sat` is stated over `Circ.toBaseCom ∘ elabAt` and `c_eval` — the CORRECTNESS rail — and over
-  `Circ.cost?` for the resource column, which is the RESOURCE rail.  Two concerns, one rail each,
-  exactly as `HANDOFF_QPARMSPEC.md` R1 requires.  No new semantics is introduced here: every arrow
-  already existed, and this file only says which composite the spec is about.
-
-  WHAT IS NOT DONE HERE, AND MUST NOT BE READ AS DONE.  This file STATES the obligation.  It
-  proves nothing.  DJ's `ensures`/`outcomes`/`resource` are still open against it, and the existing
-  legacy proof (`FormalRV/QParamSpec/DJ.lean`'s `djSpecProved`) is stated over LEAN-SIDE `dj_S`/`dj_A`/
-  `dj_R_count`, not over this.  Re-binding that proof is the next step and it is a large one.
--/
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.Norm
 import FormalRV.Core.UComUnitary
+
+/-!
+# Meaning of a parsed spec block on the canonical rail
+
+This module says what it means for a program to satisfy a parsed spec block, on the rail `c_eval`. It
+maps kets and assertions to states (`Ket.toVec`, `Assertion.toVec`), shows that a writer denotes a
+projector (`Writer.proj`, `padBand`), and defines the obligations for the columns: `satisfiesWriter` and
+`satisfiesKetStab` for `ensures`, with `forgetRest` for the wires an assertion does not name, the Hoare
+triple `specTriple`, the cost check `specCostOK`, and the Born read-off `specOutcomes` for `outcomes`. It
+also defines the classical-register check `specCregOf` and the context `blockCtx` derived from a block
+and its elaboration environment.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

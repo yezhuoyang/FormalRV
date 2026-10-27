@@ -1,29 +1,15 @@
-/-
-  FormalRV.QParamSpec.DefEnvCongr — **TWO `.prog` FILES, ONE PROOF.**
-
-  `QParamCtxCongr` answers "same block, same table, different CONTEXTS".  This file answers the
-  other half of what sharing a gadget between papers needs: **same expression, same context,
-  different `DefEnv`s**.
-
-  THE POINT.  When two artifacts declare the same gadget — `Lookup.prog` and
-  `GE2021.prog`'s `unaryQROMSegCoh`, `Gidney2025.prog` and `GE2021.prog`'s shared
-  arithmetic — their `qparmspec_defs` tables are DIFFERENT CONSTANTS.  A row proved against one
-  cannot be quoted against the other, however identical the circuits, because `SExpr.evalF` takes
-  the table as an argument.  What actually matters is far weaker: the two tables need only agree
-  on the `define`s the expression can REACH.
-
-  REACHABILITY MUST BE A CLOSED SET, NOT A FIXPOINT.  `DefClosedOn de S` says every body found
-  through `S` calls only names in `S`.  The caller supplies `S` — for the QROM writers it is
-  `{xorLow, bit}` — and closure is then a finite check.  A genuine least-fixpoint would be the
-  honest statement and is far harder to use.
-
-  THE `.app` ARM IS THE ONLY ONE THAT CONSUMES FUEL, so it is the only arm that needs the OUTER
-  induction; every other arm is structural at the SAME fuel.  That is why the proof is an
-  induction on fuel whose body is an induction on the expression, and not the other way round.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
+
+/-!
+# Spec-triple congruence under a change of `define` table
+
+This module proves that a spec obligation transports between two `.prog` files whose `define` tables
+agree on the definitions an expression can reach. `DefClosedOn` and `DefAgreeOn` state reachability as a
+closed set and agreement on it, and `evalF_defEnv_congr` proves the congruence for `SExpr.evalF`. It
+lifts through bands, writers, kets and assertions (`band_wires_defEnv_congr`, `ket_toVec_defEnv_congr`)
+to the whole obligation, and the controls show that the hypotheses are inhabited and that agreement is
+needed (`evalF_defEnv_congr_needs_agreement`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

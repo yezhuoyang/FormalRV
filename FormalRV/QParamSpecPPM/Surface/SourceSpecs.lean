@@ -1,25 +1,14 @@
-/-
-  FormalRV.QParamSpecPPM.SourceSpecs
-  ──────────────────────────────────
-  **WHERE A `.qppm`'s SEMANTIC CLAUSES COME FROM — the `.prog` that was compiled.**
-
-  THE PREMISE OF THE WHOLE PPM SPEC COLUMN IS THAT THE CLAUSES ARE INHERITED UNCHANGED.
-  `Circ.toQParamPPMAST` compiles the SAME circuit, so the states a gadget assumes and ensures are not
-  altered by lowering it; the PPM layer adds an ERROR TERM and nothing else.  That is why the
-  emitter transfers `assumes`/`ensures`/`outcomes`/`requires` verbatim instead of re-deriving them,
-  and it is the step every transport argument starts from.
-
-  IT IS ALSO A HAND-ROLLED LINE SLICER WITH FOUR SKIP RULES, AND IT HAD NEVER BEEN CHECKED.
-  `specBlocksOf` drops the `resource` line and its continuations, drops blank lines, drops `#`
-  comments, and re-indents to two spaces.  Any one of those can silently eat a clause — and then
-  the `.qppm` states something the `.prog` does not, while every resource number still checks out.
-  `scripts/lean_checks/CheckQppmClauseTransfer.lean` holds all 217 units to it.
-
-  THIS MODULE EXISTS SO THERE IS ONE COPY.  The emitter and the checker must slice the source the
-  SAME way; two copies of a four-rule slicer is the duplication that makes a checker agree with a
-  bug instead of catching it.
--/
 import FormalRV.QParamSpec.Parser
+
+/-!
+# Spec clauses of a `.qppm` taken from its `.prog`
+
+This module extracts the spec clauses a `.qppm` artifact inherits unchanged from the `.prog` it was
+compiled from: `specBlocksOf` slices the spec blocks, dropping the `resource` line and its continuations,
+blank lines and comments, and `headerTablesOf` carries the source header's tables as text, including
+wrapped `define` bodies. It also resolves the files of a corpus unit (`unitDir`, `srcOf`, `dstOf`,
+`qecOf`, `sysprogOf`, `corpusUnits`) and the IO resolvers `resolveProg` and `resolveQppm`.
+-/
 
 namespace FormalRV.QParamSpecPPM.SourceSpecs
 

@@ -1,86 +1,46 @@
-/-
-  FormalRV/QParamSpecSys/Bounds.lean — **HOW FAST *COULD* THIS PROGRAM RUN?**
-
-  ## §0. THE QUESTION THIS FILE ANSWERS, AND WHY IT IS A DIFFERENT QUESTION
-
-  `Schedule.tightAt` asks: *could any instruction have started earlier, holding the others fixed?*
-  That is a LOCAL property — a no-left-shift condition — and a schedule can satisfy it and still be
-  far from optimal, because an earlier greedy choice can consume the axis a later critical node
-  needed.  `Schedule.lean` §0 says so and this file is why that admission is not the end of it.
-
-  Here the question is GLOBAL and it is asked of the program, not of a schedule:
-
-      given a `.sysprog` with its `@t` prefixes ERASED — the parametric structure alone —
-      what is the SHORTEST makespan any legal schedule could possibly achieve?
-
-  **A LOWER BOUND IS A STATEMENT ABOUT SCHEDULES THAT DO NOT EXIST.**  That is exactly what makes
-  it worth proving rather than measuring: no amount of running the emitter can establish it, because
-  the emitter produces ONE schedule and the claim quantifies over ALL of them.  It is the only
-  statement in this layer that a measurement cannot even approximate.
-
-  ## §1. THE TWO BOUNDS, AND WHY THEY ARE THE RIGHT TWO
-
-  Both are classical, and both are graph properties of the dependence DAG that `Schedule.depBetween`
-  already defines — which is the point: NO NEW MODEL.  A bound derived from a second dependence
-  relation would be a bound on a different program.
-
-  **(A) THE CRITICAL PATH — a LONGEST-PATH property.**  Weight each node by its duration and each
-  edge by its latency; the longest path through the DAG is a lower bound on the makespan, because
-  every schedule must lay that chain out end to end.  It is a bound *no amount of hardware* can
-  beat: infinite decoders do not shorten a chain.
-
-  **(B) THE AREA BOUND — a CUT/CAPACITY property.**  On axis `r`, the total work is
-  `Σ demand_r(i) · dur(i)`.  A schedule of makespan `M` offers at most `cap_r · M` axis-seconds, and
-  a feasible schedule never exceeds `cap_r` at any instant.  So `M ≥ ⌈work_r / cap_r⌉`.  This is
-  the bound the CRITICAL PATH cannot see: a program with no dependences at all still cannot run
-  faster than its total work divided by its capacity.
-
-  `lowerBound := max (criticalPath) (max over axes of areaBound)`.  Both are lower bounds, so their
-  MAXIMUM is one.  Their maximum is NOT the optimum: the two are the classic relaxations and
-  neither sees the interaction between them (a resource-constrained project scheduling optimum can
-  exceed both).  `boundGap` reports the distance, and it is a distance to a BOUND, not to the
-  optimum — quoting it as "how far from optimal" would overstate it.
-
-  ## §2. WHAT THIS BUYS
-
-      lowerBound  ≤  OPT  ≤  achievedMakespan
-                            └── what the emitter's greedy schedule actually did
-
-  When `achievedMakespan == lowerBound` the schedule is **PROVABLY OPTIMAL** — not tight, not
-  locally-good: optimal, with a certificate.  That is a strictly stronger statement than anything
-  `tightAt` can make, and it is checkable from the artifact alone.
-
-  ## §2b. **PRIOR ART, AND WHAT IS ACTUALLY NEW — READ THIS BEFORE ADDING A SECOND MODEL.**
-
-  This layer already grew forty-six SUPERSEDED modules by re-modelling quantities that existed, and a
-  critical-path bound is exactly the kind of thing that gets written twice.  A census of the tree
-  before this file was written found a whole legacy scheduling cluster:
-
-    FormalRV/System/DeviceLane/DependencyGraph.lean   "a first-class CAUSAL-DEPENDENCY graph for
-                                                       parallel schedules: the (B) half of
-                                                       'max parallelism subject to invariants'"
-    FormalRV/System/Bounds/ScheduleLowerBound.lean    "IMPOSSIBILITY (lower-bound) results for
-                                                       device schedules … No schedule, however
-                                                       clever, can beat these."
-    FormalRV/System/Bounds/NaiveUpperBound.lean       a naive schedule with a verified upper bound
-    FormalRV/Shor/Resource/ShorCriticalPathFloor.lean `ripple_adder_carry_chain_floor` — a
-                                                       kernel-clean critical-path floor theorem
-
-  **THEY ARE ALL ON A DIFFERENT IR, AND THAT IS THE WHOLE DIFFERENCE.**  Every one of them takes
-  `InvariantFramework` / `DeviceSchedule` and an **ASSUMED** dependency structure —
-  `ShorCriticalPathFloor` says so in its own header: "the dependency structure (the carry chain, the
-  depth L, the per-op duration τ) below is ASSUMED, not derived from a verified circuit".
-
-  This file derives the DAG from the **PARSED `.sysprog` TEXT** via `Schedule.depBetween`.  The edges
-  are read off the instruction lines — shared sites, overlapping record bands, adaptivity — not
-  posited.  That is the thing a bound on an assumed graph cannot claim, and it is the only reason a
-  forty-seventh model is justified.
-  NONE of those modules is imported here, and none of them cites this rail: `grep` measured 0 in
-    both directions.  If you find yourself importing one, stop — you are on the old IR.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpecSys.Core.Schedule
+
+/-!
+# Lower bounds on the makespan of a system program
+
+This module computes, from a `.sysprog` with its start times erased, lower bounds on the makespan any
+legal schedule can achieve: the critical path `criticalPath` of the dependence graph (specified by
+`chainStart`, computed by `criticalPathFast`) and the area bound `areaBound` of total work over capacity,
+combined in `lowerBound`. Comparing the bound with `achievedMakespan` gives `boundGap` and
+`isProvablyOptimal`, and `optimalRegions` and `suboptimalRegions` give the file-level readings.
+`BoundsProofs` proves that these numbers are bounds.
+
+## §0 The question
+
+`tightAt` (`Schedule.lean`) asks whether any instruction could have started earlier with the others
+fixed: a local no-left-shift property that a schedule can meet while far from optimal. This module
+asks a global question of the program rather than of a schedule: with the `@t` prefixes erased, what
+is the shortest makespan any legal schedule could achieve? A lower bound quantifies over all
+schedules, so no run of the emitter, which produces one schedule, can establish it.
+
+## §1 The two bounds
+
+Both are properties of the dependence DAG that `depBetween` already defines, read off the parsed
+`.sysprog` instruction lines (shared sites, overlapping record bands, adaptivity) rather than
+assumed; a second dependence relation would bound a different program.
+
+- (A) The critical path, a longest-path property: nodes weighted by duration, edges by latency. Every
+  schedule lays the longest chain out end to end, and no amount of hardware shortens it.
+- (B) The area bound, a capacity property: on axis `r` the total work is `Σ demand_r(i) · dur(i)` and a
+  schedule of makespan `M` offers at most `cap_r · M`, so `M ≥ ⌈work_r / cap_r⌉`. It binds even a
+  program with no dependences.
+
+`lowerBound` is their maximum, still a lower bound but not the optimum: these are the classic
+relaxations and neither sees their interaction (a resource-constrained scheduling optimum can exceed
+both). `boundGap` is therefore a distance to the bound, not to the optimum.
+
+## §2 What this buys
+
+    lowerBound  ≤  OPT  ≤  achievedMakespan
+
+When the achieved makespan meets the lower bound, the schedule is provably optimal, with a
+certificate checkable from the artifact alone, a strictly stronger statement than `tightAt` makes.
+-/
 
 namespace FormalRV.QParamSpecSys
 

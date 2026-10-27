@@ -1,22 +1,15 @@
-/-
-  FormalRV.QParamSpec.Basis.PhaseBandBasis — **A DIAGONAL `Rz` LAYER OVER A WIRE FAMILY.**
-
-      for 0 ≤ i < m:  Rz(wire i, kᵢ)
-
-  `Rz` is DIAGONAL: it multiplies each computational basis state by a phase and moves no
-  amplitude between them (`GateLang.lean` records this as `| .Rz _ _, f => f` on the bit action).
-  So a layer of them scales `f_to_vec dim f` by ONE number — the product over the wires the
-  assignment sets — and that is the whole content of this file.
-
-  **THIS IS A DIFFERENT ARM FROM `specTriple_of_phase_eigen`.**  That one is for a GLOBAL
-  phase, where every basis state picks up the same factor.  Here the factor DEPENDS ON THE BASIS
-  STATE, so the row cannot be an eigenvalue statement — it has to go term by term through the Σ.
-  `Gidney2025.prog`'s `gGradientPrep` is the first row in the three paper lanes that needs it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParam.Ex1_HBandWires
+
+/-!
+# A diagonal `Rz` layer over a wire family
+
+This module proves that a layer of `Rz` gates over a wire family multiplies each basis state by one
+phase, the product over the wires the assignment sets (`rzCom`, `rzMat_on_basis`, `rzPhase`). Unlike a
+global phase, this factor depends on the basis state. It specializes the phase to a gradient
+(`gradAngle`, `gradPhase_eq`), as `Gidney2025.prog`'s `gGradientPrep` needs, and gives the lowering
+bridge `toBaseCom_unrollAsc_Rz`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

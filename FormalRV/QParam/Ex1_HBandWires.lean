@@ -1,25 +1,16 @@
-/-
-  FormalRV.QParam.Ex1_HBandWires — **A BAND OF HADAMARDS, OVER AN ARBITRARY WIRE FAMILY.**
-
-  **`Ex1_ParallelH`'s §4 IS THIS DEVELOPMENT AT `wire i = base + i`, AND NOTHING ELSE.**  Its
-  `bandAssign` reads the band's membership test as `base ≤ j ∧ j < base + n` and recovers the bit
-  index as `j - base`; both are the CONTIGUOUS family showing through, and neither is what the
-  linear algebra needs.  What the induction actually uses is that the `n` wires are DISTINCT — the
-  Hadamard sign is `+1` only because the wire being opened was untouched by the earlier trips.
-
-  SO THE FAMILY IS A PARAMETER HERE and the contiguous band is derived from it
-  (`Ex1_ParallelH` §4a).  `Gidney2025.prog` lays its registers out at STRIDE THREE
-  (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`), so its `scatterBand` is a band of Hadamards on
-  `wire b = accBase + 3*b + 1` — reachable from here, and unreachable from a `base + i` rail.
-
-  THE ASSIGNMENT IS DEFINED BY RECURSION, NOT BY A MEMBERSHIP TEST.  `fun j => if ∃ i < n,
-  j = wire i then testBit x (that i) else false` would need to INVERT the family; peeling one wire
-  at a time needs nothing but the family itself, and it is the shape the induction below wants.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Core.DensitySem
 import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge
+
+/-!
+# A band of Hadamards over an arbitrary wire family
+
+This module develops a band of Hadamards on `n` distinct wires `wire i`, without assuming the wires are
+contiguous, so that strided layouts are covered. It defines the basis assignment `bandAssignW` by
+recursion over the family, the band's unitary `bandMatW` and the lowered command `hBandComW`, and proves
+that the band takes `|0…0⟩` to the uniform superposition over its `2^n` basis states
+(`bandMatW_on_zeros`, `bandMatW_on_zeros_norm`, `c_eval_hBandComW`), whose summands are distinct
+(`bandAssignW_inj`). `Ex1_ParallelH` derives its contiguous band from this family.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

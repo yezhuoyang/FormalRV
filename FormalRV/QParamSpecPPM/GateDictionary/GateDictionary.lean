@@ -1,6 +1,17 @@
 import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryBasic
 import FormalRV.QParamSpecPPM.GateDictionary.RzDictionary
 
+/-!
+# Gate dictionary for production run leaves
+
+This module proves the ideal-rotation dictionary entries for a controlled `Rz` (`ideal_ctrl_rz`) and for
+`CCX` (`ideal_ccx`), and defines `ValidRunLeaf`, exactly the address conditions of the source gate
+dictionary for `skip`, `X`, `H`, `Rz`, `CX`, `CCX` and controlled `Rz`. `local_rule` gives every valid
+leaf a full-register dictionary with a successful interpretation in the source adapter, and
+`certified_run` feeds it into the pending compiler's certificate, so that address validation is the only
+client premise.
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.GateDictionary

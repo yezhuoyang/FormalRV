@@ -1,47 +1,32 @@
-/-
-  FormalRV.QParamSpecPPM.SynthError
-  ─────────────────────────────────
-  **WHERE `synthEps[k]` COMES FROM, AND WHY `π/2^k` IS A SOUND VALUE FOR IT.**
-
-  ## THE SOURCE OF THE APPROXIMATION ERROR — the whole of it
-
-  A `π/2`, `π/4` or `π/8` rotation is EXACT in Clifford+T: they ARE Pauli, `S` and `T`.  A distilled
-  `|T⟩` is perfect, so a T-injection adds no error either — nothing in a Toffoli approximates
-  anything, and after `injectT` a Toffoli-only gadget is exact.
-
-  A rotation at `π/2^k` for `k ≥ 4` has **no exact Clifford+T form at all**
-  (`ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT`).  It must be replaced by a finite
-  Clifford+T sequence, and that replacement is the ONLY source of approximation error in this
-  layer.  It is why `ppmRot` is a separate instruction and why only it contributes `synthEps`.
-
-  ## THE BOUND — SOUND AND PROVED, NOT TIGHT
-
-  The simplest sound synthesis policy is TRUNCATION: emit nothing for the rotation.  Its cost is
-  already a theorem here, so the spec layer does not have to assume anything:
-
-      dropRotationError_le  : ‖e^{iθ} − 1‖ ≤ |θ|                  (Core/ApproxQFT.lean)
-      prod_dist_le          : errors inside a product ADD          (Descent/ApproxError.lean)
-      aqft_circuit_error_le : ‖Us.prod − Vs.prod‖ ≤ 2π/2^c         (the assembled bound)
-
-  So under truncation, `synthEps k = π/2^k`, and a circuit's total is the SUM over the rotations
-  the policy dropped — exactly the shape the `.qppm` `within ‖·‖ ≤ …` clause carries.
-
-  IT IS LOOSE BY A FACTOR OF ABOUT TWO, AND THAT IS DELIBERATE.  `‖Rz(θ) − I‖ = 2|sin(θ/2)|`,
-  which tends to `θ/2`, so the bound `θ` is asymptotically `2×` the truth — measured at exactly
-  `0.5000` for every `k` from 1 to 11 in `.recycle_design/validate_synth_eps_qiskit.py`.  A real
-  synthesiser (Ross–Selinger, ~`3·log₂(1/ε)` T gates) does far better, but that bound is NOT proved
-  in this repo, and a loose PROVED bound is worth more here than a tight assumed one.
-
-  THIS FILE FIXES A POLICY; IT DOES NOT CLAIM THE POLICY IS THE ONE IN USE.  `synthEps` stays an
-  ARRAY PARAMETER in the artifact precisely so a different synthesiser can bind it differently.
-  What is established here is that ONE admissible binding exists and is sound — without which the
-  `within` clause would range over an empty set of policies and be vacuous.
--/
 import FormalRV.Descent.ApproxError
 -- §3 needs a STRICT upper bound on π.  `Real.pi_le_four` (≤) comes in with the trigonometric
 --   basics; `Real.pi_lt_four` (<) lives here and is not otherwise reachable, and the dichotomy
 --   below is false without strictness.
 import Mathlib.Analysis.Real.Pi.Bounds
+
+/-!
+# Synthesis error bound `synthEps` for small-angle rotations
+
+This module defines the per-rotation synthesis error `synthEps k` for a `π/2^k` rotation with `k ≥ 4`,
+the only source of approximation error at this layer, and proves it sound: `synthEps_bounds_drop` and
+`truncation_circuit_bound` show it bounds the error of dropping the rotation, and `synthEps_pos` and
+`synthEps_lt_one` that it is nontrivial. Under the assumed Ross-Selinger policy `RSPolicy`, `synthEpsRS`
+gives a tighter value (`synthEpsRS_le`, `rs_bound_antitone`). `nat_bound_unsound_or_trivial` and
+`zero_is_not_a_bound` show why the artifact cannot carry the number as a natural.
+
+Rotations by `π/2`, `π/4` and `π/8` are exact in Clifford+T (Pauli, `S`, `T`), and with a perfect
+distilled `|T⟩` a T-injection adds no error, so a Toffoli-only gadget is exact. A rotation by `π/2^k`
+with `k ≥ 4` has no exact Clifford+T form and must be replaced by a finite sequence, which is why only
+the rotation instruction contributes `synthEps`.
+
+§1 fixes the truncation policy, which emits nothing for the rotation. Its cost is already proved:
+`dropRotationError_le` (`‖e^{iθ} − 1‖ ≤ |θ|`), `prod_dist_le` (errors inside a product add) and
+`aqft_circuit_error_le` (the assembled bound). So `synthEps k = π/2^k`, and a circuit's total is the sum
+over the dropped rotations, the shape of the `.qppm` `within ‖·‖ ≤ …` clause. The bound is sound but not
+tight; a real synthesiser such as Ross-Selinger does better, but its bound is not proved in this
+repository, so §2 assumes it (`RSPolicy`). `synthEps` stays an array parameter of the artifact so that
+another synthesiser can bind it differently; this module shows that one sound binding exists.
+-/
 
 namespace FormalRV.QParamSpecPPM.SynthError
 

@@ -1,18 +1,12 @@
-/-
-  FormalRV.QParamSpecPPM.FoldInduction
-  ────────────────────────────────────
-  **THE TWO INDUCTIONS EVERY PARAMETRIC LOOP LOWERING NEEDS.**
-
-  `toBaseCom`'s `forRange` arm folds in the `Option`, so a loop's lowering is an `Option`-valued
-  fold while the `.prog`-side theorems are stated about a plain one.  These two are the whole
-  reconciliation: one strips the `Option` when every trip lowers, one moves a per-trip CHANNEL
-  equality through the fold.
-
-  NEITHER IS ABOUT ANY EXAMPLE.  They were written for the Pauli ladder's parametric rungs and
-  lived in that sweep file; they are facts about `List.foldl` and `c_equiv`, so they belong here.
--/
-
 import FormalRV.QParamSpecPPM.Semantics.Obligation
+
+/-!
+# Fold inductions for parametric loop lowerings
+
+This module proves the two inductions that reconcile a loop's `Option`-valued lowering with plain folds:
+`foldl_option_some` strips the `Option` when every trip lowers, and `c_equiv_foldl` moves a per-trip
+channel equality through the fold.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

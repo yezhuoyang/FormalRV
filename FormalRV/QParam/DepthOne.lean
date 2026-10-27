@@ -1,46 +1,27 @@
-/-
-  FormalRV.QParam.DepthOne — ONE DEPTH PATH, AND THE PROOF THAT IT IS ONE.
-  ══════════════════════════════════════════════════════════════════════════════
-
-  **THE DEFECT THIS MODULE CLOSES.**  The all-gate ASAP depth of a `Circ` was implemented FOUR
-  times, by THREE independent schedulers:
-
-    | function              | file:line                 | scheduler                | extractor          |
-    |-----------------------|---------------------------|--------------------------|--------------------|
-    | `ExA.circDepth?`      | `ExA_Reversible.lean:661` | `dep`/`sstep`/`tick`     | `Layering.opSupports` |
-    | `ExB.gateDepth`       | `ExB_HPhase.lean:362`     | `ExB.Sched.run` (accum.) | `Layering.opSupports` |
-    | `ExH.circDepth`       | `ExH_QFT.lean:965`        | `schedAll`/`stepAll`     | `Layering.supportsOf` |
-    | `ExE.circLayerDepth`  | `ExE_Loops.lean:1124`     | `ExE.Sched.layerDepth`   | `ExE.cellsOf` SECOND |
-
-  and the five `R_depth` spec fields in `FormalRV/QParamSpec/` then sat on three of these notions with NO
-  theorem relating any two of them.  A depth claim is only as good as the one model everybody means
-  by it; four unrelated models is the "same concept N times, no bridge" pattern.
-
-  **WHAT IS ESTABLISHED HERE.**  `FormalRV.Shor.Program.Layering` §5 now carries THE canonical
-  all-gate depth — one extractor (`opSupports`, which already tags each operation with whether it is
-  a Toffoli), one scheduler, and the metric as a PARAMETER: `Layering.toffoliDepth` counts only
-  tagged operations as occupying a layer, `Layering.circDepth?` counts every operation.  Two
-  READINGS OF ONE WALK, not two walks.  This module proves each duplicate EQUAL to the canonical
-  one, so the four names denote one function.
-
-  **THE ORDER MATTERS AND IS DELIBERATE**: the equalities are proved BEFORE anything is rewired.
-  Redefining first and checking later would silently change what five spec files claim.
-
-  **`ExE.circLayerDepth` CANNOT BE BRIDGED AT ALL — §5 PROVES IT DISAGREES.**  `ExE_Loops.lean`
-  does not import `Layering`, so its `cellsOf` is a genuinely SECOND EXTRACTOR — and it is not an
-  equivalent one: it emits a spurious extra operation for every `.cif`, and it never refuses where
-  `opSupports` does.  `exE_disagrees_on_cif` compiles the gap (`some 3` against `some 2` on one
-  `measure ⨾ cif`).  ⇒ **the merge for `ExE` is a DELETION, not a theorem.**  Since `Circ.mzRecord`
-  is `measure ⨾ cif …`, every record band in the suite is affected; this is not a corner case.
-
-  An earlier draft of this header said bridging `ExE` "requires proving `cellsOf` agrees with
-  `opSupports`".  That is refuted by §5 below: they do not agree, so no such proof exists.
--/
 import FormalRV.Core.FoldMax
 import FormalRV.QParam.ExA_Reversible
 import FormalRV.QParam.ExB_HPhase
 import FormalRV.QParam.ExE_Loops
 import FormalRV.QParam.ExH_QFT
+
+/-!
+# One all-gate depth for `Circ`, and the ripple rule
+
+This module proves that the all-gate ASAP depths computed by the exercise files are one function: the
+schedulers of `ExA`, `ExH` and `ExB` equal the canonical depth of `FormalRV.Shor.Program.Layering`
+(`exA_circDepth_eq`, `exH_circDepth_eq`, `exB_gateDepth_eq`), collected in `all_gate_depth_is_one`. It
+also proves that `ExE.circLayerDepth` disagrees with it on `cif` (`exE_disagrees_on_cif`,
+`exE_circLayerDepth_ne_circDepth`) while agreeing without `cif`. The second half proves a general ripple
+rule for the layering, `Ripple` with `layerWidthsOf_ripple` and `depth_and_width_of_ripple`, checked by
+positive and negative controls.
+
+The canonical depth is `Layering` §5: one support extractor (`opSupports`, which tags each operation
+with whether it is a Toffoli), one ASAP scheduler, and the metric as a parameter, so
+`Layering.toffoliDepth` (only tagged operations occupy a layer) and `Layering.circDepth?` (every
+operation does) are two readings of one walk. `ExE.circLayerDepth` cannot be bridged by a theorem:
+it folds a second extractor, `ExE.cellsOf`, which emits an extra operation for every `cif` and never
+refuses where `opSupports` does (§5); on one `measure ⨾ cif` the two depths are 3 and 2.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -172,7 +153,7 @@ theorem exB_gateDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
 
 /-- **THE MERGE, IN ONE STATEMENT.**  The three all-gate depth functions that fold this
     repository's canonical extractor are ONE function.  `ExE.circLayerDepth` is deliberately absent
-    — see this module's header; it folds a second extractor and is not yet bridged. -/
+    — see §5; it folds a second extractor and is not yet bridged. -/
 theorem all_gate_depth_is_one (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
     FormalRV.QParam.ExA.circDepth? env aenv c = circDepth? env aenv c
       ∧ FormalRV.QParam.ExB.gateDepth env aenv c = circDepth? env aenv c

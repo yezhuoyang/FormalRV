@@ -1,31 +1,16 @@
-/-
-  FormalRV.QParamSpec.QParamBinding — **THE PROOF THAT THE BINDING WORKS: DJ, GROVER, VANILLA SHOR.**
-
-  Layers 1–5 build a spec language and read the corpus.  None of that is worth anything unless a
-  LANE CAN PROVE SOMETHING against the parsed obligation.  This file is that demonstration, for
-  the three lanes the owner named, and it is deliberately small: three preconditions, taken from
-  the `.prog` files, each PROVED INHABITED at a witness.
-
-  **WHY INHABITANCE IS THE RIGHT DEMONSTRATION AND NOT A TOY.**  A precondition that no
-  environment satisfies makes every `W`-guarded obligation VACUOUSLY true — this tree has been bitten
-  by exactly that (`measAdder_A1_holds` and two siblings would have been vacuously true with a green
-  build, no `sorry`, and no error anywhere).  So "the parsed `W` has an inhabitant" is the first
-  thing any consumer needs and the last thing a broken parse would give you.
-
-  WHAT EACH `example` ACTUALLY EXERCISES, end to end:
-    `.prog` file → `Parser.parseSpecFile` → `SpecBlock` (a Lean constant, via `qparmspec_def`)
-                 → `SpecBlock.pre` → `SProp'.holds` → a `Prop` → a PROOF.
-  If any link were broken the file would not compile.
-
-  ✅ **ALL FIVE LANES ARE NOW READ FROM THE SHIPPED `Exercise/programs/*.prog`.**  Shor and
-  MeasAdder were the two that wrote modulus as ` mod ` and multiplication as `·` where
-  `GRAMMAR.md` §1 spells them `%` and `*`; their `requires` lines are converted (ONE line each,
-  spec section only — the program sections are untouched and `ProgramsQ` still pins every gadget).
-  The legacy reader was taught BOTH spellings first, so the conversion and the legacy parse
-  could land on the same commit without taking the build red; that concession dies with the legacy
-  reader (`HANDOFF_QPARMSPEC.md` §-1c step 3).
--/
 import FormalRV.QParamSpec.QParam.QParamFromProg
+
+/-!
+# Parsed spec obligations of DJ, Grover and vanilla Shor, inhabited
+
+This module shows that a lane can prove something against a parsed obligation: it binds the spec blocks
+and `define` tables parsed from the `.prog` files of Deutsch-Jozsa, Grover and vanilla Shor and proves
+each `requires` inhabited at a witness (`dj_W_inhabited'`, `grover_W_inhabited'`, `shor_W_inhabited'`).
+Further checks show that the constants are the parse (`dj_is_the_parse`), that the `define` tables are
+read (`grover_defs_are_the_parse`), that every lane's `qWidth` parses (`every_lane_qWidth_parses`), that
+the record band is offset from the quantum band (`dj_c_band_is_offset`), and that the strided-span clause
+is live (`lookup_strided_span_clause_is_live`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

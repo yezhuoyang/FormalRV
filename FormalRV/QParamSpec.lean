@@ -1,26 +1,3 @@
-/-
-  Exercise — THE OWNER'S ALGORITHM SUITE (2026-08-14).
-
-  Five parametric algorithms justifying, end to end, the four design decisions of this project:
-    the LANGUAGE SYNTAX      (`Circ` — parametric circuits with loops, calls, control, measurement)
-    the UNIQUE PROOF PATH    (`elab = Circ.instantiate` ⟶ `lower = Circ.toBaseCom` ⟶ target semantics)
-    the UNIQUE SEMANTICS     (`c_eval` / `uc_eval` through the one extractor — no rails)
-    the UNIQUE SPEC NORM     (`W/S/A/R/N` — `FormalRV/QParamSpec/SPECS.md`, format from `FormalRV/QParam/SPEC_NORM.md`)
-
-  A SEPARATE library on purpose: it imports `FormalRV`, never the reverse, and nothing in the
-  project tree may depend on it.  In `defaultTargets` on purpose — an unbuilt suite protects nothing.
-
-  | # | file | algorithm |
-  |---|---|---|
-  | 1 | `FormalRV/QParamSpec/DJ.lean`       | Deutsch–Jozsa, parametric `n`, oracle as a gadget parameter |
-  | 2 | `FormalRV/QParamSpec/Grover.lean`   | Grover, one-solution oracle, parametric `n` and iteration count |
-  | 3 | `FormalRV/QParamSpec/MeasAdder.lean`| Gidney's measurement-based-uncomputation adder (GE2021 §measurement) |
-  | 4 | `FormalRV/QParamSpec/Lookup.lean`   | the windowed table lookup (QROM) of GE2021 |
-  | 5 | `FormalRV/QParamSpec/Shor.lean`     | vanilla Shor, assembled from 1–4's machinery |
-
-  Specs: `FormalRV/QParamSpec/SPECS.md` (one spec, one place — the Lean files CITE, never restate).
-  Tutorial: `FormalRV/QParamSpec/TUTORIAL.tex` (the mathematics, for owner review).
--/
 -- ONE SYNTAX.  `FormalRV/QParamSpec/Parser.lean` is the ONLY concrete syntax for `Circ`, and it
 -- targets `Circ` DIRECTLY — no surface AST, no elaboration step, no second grammar.
 --
@@ -351,6 +328,15 @@ import FormalRV.QParamSpec.Triple.SpecTripleLoop
 -- `SpecBlock`, so none of them composes across `Lookup`/`GE2021`'s `unaryQROMSegCoh`, whose
 -- `assumes`/`ensures` agree byte for byte while their `requires` do not.
 import FormalRV.QParamSpec.Congr.BlockFieldCongr
+
+/-!
+# Aggregator of the spec layer and its corpus proofs
+
+This module imports the `FormalRV/QParamSpec/` library, so that it is in the build closure of
+`FormalRV.lean`: the core modules, the parser and program binding (`Parser`, `FromProg`, `Programs`), the
+spec triples and their composition rules, the basis rails, the congruence and cost lemmas, and the
+`FormalRV/Arithmetic/Corpus/` modules that prove the arithmetic rows of the corpus.
+-/
 
 -- THE THREE `Lookup.prog` ROWS, at an arbitrary `c : Ctx`, generic in `d`, `W`, all four
 -- band bases, `posStride`, both slack parameters, the record base, `dim` and the table.

@@ -1,40 +1,35 @@
-/-
-  FormalRV.QParamSpec.SpecTripleSeqBasisWriter —
-  **THE SEQUENCE RULE FOR A BASIS-WRITER MIDDLE — the rule the corpus actually needs.**
-
-  ── WHY `weakenPost` + `seqBlind` CHAINS NOTHING IN `Shor.prog` ────────
-  `SpecTriple.seqBlind` (`QParamCompose.lean`) requires the MIDDLE assertion to be a non-writer
-  (`hket : Assertion.asWriter m = none`), because only then is `h1` a `forgetRest` EQUATION that can
-  be fed to `h2`.  Every arithmetic gadget's `ensures` in the corpus is a BASIS WRITER
-  (`|majWord …⟩_q[…] ⊗ …`), so `seqBlind` is inapplicable to every adjacent pair, and the rule of
-  consequence cannot help: on the writer arm `h1` is only a SUPPORT fact
-  (`P ρ Pᴴ = ρ`), satisfied by `ρ = 0` — it pins nothing on the wires the writer does not name, and
-  `h2` is proved on ONE state (`pureOf (basisOf mid (fun _ => false))`, unnamed wires all `0`).
-
-  ── WHAT THIS FILE PROVES ──────────────────────────────────────────────────
-  The honest rule.  If
-    • the middle assertion is a basis writer `wmid` whose cells are in range,
-    • the second block's `ensures` is a basis writer `wpost` naming ONLY wires `wmid` names, and
-    • the second circuit is a PAIR channel `(κ, π)` (`c_eval C2 |f⟩⟨g| = κ f g • |π f⟩⟨π g|`, with
-      `κ f f = 1`) whose action on the named wires depends only on the named wires,
-  then `{pre} C1 ⨾ C2 {wpost}` follows from `{pre} C1 {wmid}` and `{wmid} C2 {wpost}`.
-
-  THE ARGUMENT, in one paragraph.  Expand `ρmid := c_eval C1 ρin` in the basis pairs
-  `|f_i⟩⟨f_j|`.  `h1` says every pair with a non-zero coefficient has BOTH labels agreeing with
-  `wmid`'s cells.  `C2` sends such a pair to `κ • |π f_i⟩⟨π f_j|`; both labels then agree with
-  `π g0` (`g0 := basisOf wmid …`) on `wmid`'s wires; `h2` says `π g0` meets every cell of `wpost`;
-  those cells lie on `wmid`'s wires — so every surviving pair is fixed by `wpost`'s projector.
-  Nothing about the UNNAMED wires is ever used, which is exactly why the side condition
-  `hpostIn` is needed and is the delete-the-hypothesis control of §7.
-
-  ── SCOPE ──────────────────────────────────────────────────────────────────
-  Pair channels cover every `Gate` tree (`gateCom`), every phase layer, and every `.cif` measurement
-  (`CircPairRail.cif_pair_channel`) — every C2 the arithmetic lanes lower to.  A C2 that RESETS an
-  unnamed wire is the `seqBlind` shape, not this one.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.Triple.SpecTripleConseq
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
+
+/-!
+# Sequence rule for spec triples through a basis-writer middle
+
+This module proves `SpecTriple.seqBasisWriter`, the sequence rule for two rows whose middle assertion is
+a basis writer, the shape of every arithmetic gadget's `ensures`, which `SpecTriple.seqBlind` cannot
+chain. It expands a density matrix in the basis (`expand_outerOf`), shows that a basis writer's projector
+is the product of its cell projectors (`writerProj_eq_cellsProj`), and chains a basis-writer middle
+through a pair channel (`satisfiesWriter_chain`, `ChainFrame`). `gateCom_pair` shows that every
+well-typed `Gate` tree is a pair channel, and the controls show that the hypotheses are needed.
+
+`SpecTriple.seqBlind` requires the middle assertion to be a non-writer (`hket`), since only then is the
+first row a `forgetRest` equation that the second can consume. On the writer arm the first row is only
+a support fact (`P ρ Pᴴ = ρ`, satisfied by `ρ = 0`), and the second row is proved on one state with every
+unnamed wire `0`, so the rule of consequence cannot bridge them.
+
+The rule here: if the middle is a basis writer `wmid` with cells in range, the second block's `ensures`
+is a basis writer `wpost` naming only wires that `wmid` names (`hpostIn`), and the second circuit is a
+pair channel `(κ, π)` (`c_eval C2 |f⟩⟨g| = κ f g • |π f⟩⟨π g|` with `κ f f = 1`) whose action on the
+named wires depends only on the named wires, then `{pre} C1 ⨾ C2 {wpost}` follows from
+`{pre} C1 {wmid}` and `{wmid} C2 {wpost}`. The argument expands `c_eval C1 ρin` in basis pairs
+`|f_i⟩⟨f_j|`: the first row makes both labels of every surviving pair agree with `wmid`'s cells, `C2`
+sends the pair to `κ • |π f_i⟩⟨π f_j|` whose labels agree with `π g0` on `wmid`'s wires, and the second
+row says `π g0` meets every cell of `wpost`. Nothing about unnamed wires is used, which is why
+`hpostIn` is needed (§7, `control_drop_hpostIn`).
+
+Pair channels cover every `Gate` tree (`gateCom_pair`), every phase layer and every `.cif` measurement
+(`cif_pair_channel`). A second circuit that resets an unnamed wire has the `seqBlind` shape instead.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

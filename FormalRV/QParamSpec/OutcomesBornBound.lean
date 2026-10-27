@@ -1,39 +1,33 @@
-/-
-  FormalRV.QParamSpec.OutcomesBornBound —
-  **A PARSED `outcomes` ROW *IS* A BORN BOUND ON THE LOWERED PROGRAM.**
-
-  ## §0 WHY THIS EXISTS — the convention it enforces
-
-  A paper's final semantic theorem must READ the spec parsed from its `.prog` and **use** it.
-  Reading is not enough: a theorem may take `specOutcomesOf b …` as a hypothesis and then merely
-  restate it, in which case it holds for ANY artifact — including one that computes nothing.  That
-  is the failure this module exists to prevent.
-
-  `specOutcomesOf b de fuel c dim C` is, by definition, `underBinders` wrapped around
-
-      match b.assumes with
-      | some pre => outcomesHolds de fuel c' dim (c_eval C ρ₀) b.outcomes
-      | none     => b.outcomes = Outcomes.none
-
-  so when the block's `outcomes` is a `Pr[ pr ] ≥ bound` line it unfolds to a genuine inequality on
-  the BORN PROBABILITY of the artifact's own predicate `pr`, over the state the artifact's own
-  `assumes` line denotes, evolved by the LOWERED program `C`.  Consuming a row means passing
-  through this lemma; a theorem that does not cannot be depending on the artifact.
-
-  Nothing here proves any row.  This is the *reading*, made usable.
-
-  ## §1 THE TWO BINDER SHAPES
-
-  Program blocks in this corpus come with either no `∀` prefix (`Gidney2025`'s `gidney2025`) or a
-  single one (`Shor.prog`'s `spec shor: ∀ r < N .`), so both are supplied:
-
-    * `specOutcomesOf_born_bound_nil` — `b.binders = []`;
-    * `specOutcomesOf_born_bound_one` — `b.binders = [(v, some bd)]`, giving the bound at every
-      admissible instantiation of the binder.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamMeaning
+
+/-!
+# Parsed `outcomes` rows as Born bounds
+
+This module shows that a parsed `outcomes` row of a spec block is a genuine bound on the Born probability
+of the lowered program, so that a theorem using it cannot hold for an artifact that computes nothing.
+`specOutcomesOf_born_bound_nil` and `specOutcomesOf_born_bound_one` unfold the row to the inequality on
+the output state `rowOutputState`, and `none_outcomes_carries_no_bound` shows that an empty row carries
+no bound. The rules for the `Pr[P] ≥ β` shape (`specOutcomes_prPred_of_goodMass`,
+`specOutcomesOf_nil_of_goodMass`) derive the row from the mass of good outcomes.
+
+## The convention this enforces
+
+A paper's final semantic theorem must read the spec parsed from its `.prog` and use it. A theorem
+that takes `specOutcomesOf b …` as a hypothesis and merely restates it holds for any artifact, so
+consuming a row means passing through these lemmas. `specOutcomesOf b de fuel c dim C` is
+`underBinders` around: under the block's `requires` guard, if `b.assumes = some pre` then
+`outcomesHolds` of `b.outcomes` at `c_eval C` applied to the state `pre` denotes, and otherwise
+`b.outcomes = Outcomes.none`. When `outcomes` is a `Pr[pr] ≥ bound` line this is an inequality on
+the Born probability of the artifact's own predicate `pr` over its own `assumes` state, evolved by
+the lowered program `C`. No paper's row is proved here.
+
+## Binder shapes
+
+Spec blocks come with no `∀` prefix (`spec gidney2025` in `Gidney2025.prog`) or a single one
+(`spec shor: ∀ r < N .` in `Shor.prog`): `specOutcomesOf_born_bound_nil` covers `b.binders = []`,
+and `specOutcomesOf_born_bound_one` covers `b.binders = [(v, some bd)]`, giving the bound at every
+admissible instantiation of the binder.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

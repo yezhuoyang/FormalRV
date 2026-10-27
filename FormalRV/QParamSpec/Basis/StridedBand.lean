@@ -1,29 +1,14 @@
-/-
-  FormalRV.QParamSpec.Basis.StridedBand — **THE WRITER-CELL LAYER OVER `Rail`'s STRIDED BAND.**
-
-  **CORRECTION (2026-08-29).  THIS FILE'S ORIGINAL HEADER AND COMMIT MESSAGE WERE WRONG.**
-  They said `Corpus/Rail.lean` §9b was "contiguous-only" and that eleven open rows "cannot reach
-  that rail".  BOTH ARE FALSE.  `Rail.lean` has had a complete strided section since 2026-08-23
-  (`c945d2de`) — `wires_strided_q`, `stride_cells`, `stride_zipIdx_mem`, `writeBits_stride_at`,
-  `writeBits_stride_off`, `writeBits_stride_congr` — and `mzDescending`'s row, which is ON a
-  strided band, was proved with it on 2026-08-26 (`122f1665`).  So `gidneyModAddBack` was NOT
-  "the first row on a strided band" either.
-
-  WHAT IS ACTUALLY NEW HERE is the WRITER-CELL layer, which `Rail` stops short of:
-
-      writerCells_strided_mem   which wire and which bit a strided `ketE` cell carries
-      basisOf_strided_q         the `BasisFn` a strided `assumes` prepares
-
-  §1 and §4 are now CONVENIENCE WRAPPERS, derived from `Rail`'s own lemmas rather than reproved —
-  they pre-supply the cell count so a caller does not carry `(hi - lo + st - 1) / st` around.
-
-  HOW THE DUPLICATION HAPPENED, so it does not happen a third time: I grepped for
-  `writerCells.*strided` (correctly absent) and read `Band.wires`' definition — but never grepped
-  for `wires_strided`, THE NAME I WAS ABOUT TO WRITE.  Grep the name you are about to define.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# Writer cells over strided bands
+
+This module adds the writer-cell layer over the strided bands of `Rail`: the wire list of a strided
+`q`-band (`wires_strided_q`), which wire and bit a strided ket cell carries (`writerCells_strided_mem`),
+and the basis state it prepares (`basisOf_strided_q`). It names the stride-3 target register
+(`wires_targetBand`), treats the same band in `c`-space with its record base (`wires_strided_c`), and
+shows that a band of stride zero has no wires (`wires_strided_stride_zero`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

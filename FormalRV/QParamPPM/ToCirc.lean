@@ -1,96 +1,57 @@
-/-
-  FormalRV/QParamPPM/ToCirc.lean — **THE PPM LEAVES, AS CIRCUITS.**
-
-  THIS IS THE INTERPRETATION `Circ.toBaseCom` LOWERS.  It is NOT a second lowering.
-
-  A PREVIOUS ATTEMPT (`toBaseComP`, deleted in `c33d42e5`) MIRRORED `Circ.toBaseCom` ARM FOR
-  ARM, and the owner's correction named why that was wrong twice over: it breaks the standing
-  one-canonical-path rule, and **a mirror agrees with its original BY CONSTRUCTION**, so its
-  agreement theorem carried almost no physics — its own audit had to record that it interpreted no
-  PPM-specific leaf at all.
-
-  SO THE ARROW GOES `QParamPPMAST → Circ`, AND `Circ.toBaseCom` IS REUSED VERBATIM.  There is exactly
-  one lowering into `BaseCom` in this repo and this file does not add another.  Every arm below is
-  either a LEAF INTERPRETATION — the physics — or a structure-preserving passthrough that says
-  nothing.
-
-  AND THE COMPOSITE IS NOT THE IDENTITY, which is what makes the eventual agreement theorem
-  worth stating.  `Circ.toQParamPPMAST` then `compileGates` then `injectT` turns an `H` into a
-  measurement gadget against a `|Y+>` ancilla; `toCirc` sends THAT to a circuit of measurements and
-  conditional Paulis, not back to `H`.  Proving the two agree on the data wires IS the
-  H-teleportation identity, not a rearrangement.
-
-  ## EVERY LEAF INTERPRETATION HERE IS VALIDATED NUMERICALLY BEFORE IT IS WRITTEN
-
-  `.recycle_design/validate_ppm_leaf_circuits.py`, against exact operators and state vectors,
-  sharing no code with this tree:
-
-  | leaf | interpretation | evidence |
-  |---|---|---|
-  | `measP P dst` | basis-change ; CNOT ladder onto a `\|0>` ancilla ; measure it ; undo | §G — 216/216 vs the exact projector `(I ± P)/2`, Born agreeing to 5.6e-16, ancilla returned to `\|0>` exactly |
-  | `prepMagic .tState a` | `H ; T` from `\|0>` | §H |
-  | `prepMagic .yState a` | `H ; S` from `\|0>` | §H |
-  | `frameP P` | the Pauli product itself | §I |
-  | `Z`, `Y`, `S`, `T` from `Circ` | `Circ` has no `Z`/`Y`/`S`/`T` gate; each is built from `Rz`, whose angle is always NEGATIVE | §I + the decomposition check |
-
-  FOUR NEGATIVE CONTROLS FIRE (§J): dropping the un-basis-change, dropping one ladder rung, and
-  starting the measurement ancilla in `\|1>` or `\|+>` all break the check.  **The `\|0>` ancilla is a
-  PRECONDITION of the interpretation, not a detail** — `MeasAncZero` below states it.
-
-  ## THE LEAVES THIS REFUSES — read this before believing any theorem stated over it
-
-  `.rot`, `.ppmRot`, `.frameC`, `.prepMagic .cczState`, `.call`.
-
-  THE AUDIT THAT MATTERS IS MEASURED, NOT ASSERTED.  `scripts/lean_checks/CheckPPMToCircCoverage.lean` walks
-  all fourteen artifacts — every gadget body and every program, 227 units — and counts them:
-
-      rot        0     every rotation was compiled; `injectT` ran everywhere
-      frameC     0     the π/4 repair holds corpus-wide
-      cczState   0
-      ppmRot    13     OCCURS
-      call     316     OCCURS
-
-      199/227 units translate, via `toCircFresh` (§5c) — and SOUNDLY, see below
-
-  **THE HISTORY OF THAT NUMBER IS THE POINT, SO IT IS KEPT.**  `toCirc` reached 199/227 while
-  only **14/227** were sound: `recOf` does not freshen the `m` slot, so a program writing `m[0]`
-  twice produced a circuit whose second `when m[0]` reads the XOR of both outcomes.  I headlined
-  199 as if reach were correctness; it was not.
-
-  §5c FIXED IT rather than only detecting it.  `toCircFresh` allocates a distinct slot per site
-  and a distinct BLOCK per loop trip — the slot index is an EXPRESSION IN THE BINDER — restoring
-  the sound reach to the full 199/227.
-
-  AND THE FRESHNESS IS MEASURED ON THE PRODUCED CIRCUIT, not argued from the allocator's shape:
-  `scripts/lean_checks/CheckFreshSlotsDisjoint.lean` unrolls every loop at `n = 3` and counts record writes —
-  **1118 writes, 1118 distinct slots**, against 1428-into-30 before.  Its self-test shows the
-  checker distinguishing a binder-free slot (3 writes, 1 slot) from a binder-indexed one (3, 3),
-  and the three LIBRARY files are labelled VACUOUS rather than counted as passes.
-
-  `toCirc`/`toCircChecked` are kept only so the census can measure the two against each other.
-  **New consumers should call `toCircFresh`.**
-
-  AN EARLIER DRAFT OF THIS HEADER CLAIMED "none of them occurs in the compiled corpus".  THAT
-  WAS FALSE and the census above is what refuted it — the exact reason the audit is a script and
-  not a sentence.  The two that occur are different in kind:
-
-  * `.call` is STRUCTURAL.  `Circ.toBaseCom` refuses an un-inlined call too, so this arrow is no
-    narrower than the rail it feeds, and `inlineCalls` (§4b) removes it wherever the gadget
-    resolves.  What remains is `Lookup`/`LookupLegacy`, whose `unaryQROMSegCoh` calls ITSELF —
-    a recurrence, bounded by fuel, and reported rather than hidden.
-  * `.ppmRot` is PHYSICAL and must stay refused.  A rotation at SYMBOLIC depth has no exact
-    Clifford+T form (`ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT`), so any circuit
-    written for it would be fabricated.  Those 13 units cannot reach `BaseCom`, and that is a fact
-    about the mathematics rather than a gap in this file.
-
-  `rot`/`frameC` reading zero are the REGRESSION DETECTORS: a nonzero `rot` would mean `injectT`
-  did not run, and a nonzero `frameC` would mean the π/4 repair regressed.  This walk is independent
-  of `frameRefusals` — a different traversal over the parsed artifact — so the two agreeing is
-  evidence rather than a tautology.
--/
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParam.ExprBounds
 import FormalRV.Shor.Program.GateLangLower
+
+/-!
+# PPM leaves as `Circ` circuits
+
+This module interprets the PPM leaves as `Circ` circuits, so that a `QParamPPMAST` program reaches
+`BaseCom` through the one lowering `Circ.toBaseCom`. It maps wires and records (`wireOf`, `recOf`),
+defines the gates `Circ` lacks, lowers frames, Pauli-product measurements (`measPCircAtWire`), gates and
+preparations, and assembles `toCirc`, with call inlining (`toCircInlined`) and `toBaseComVia`. It states
+the preconditions (`MeasAncZero`, `PrepFromZero`, `mSlotsSingleAssigned`), shows that `toCirc` alone does
+not meet slot freshness, and supplies the freshening `toCircFresh` that follows the allocator's
+discipline.
+
+## Design
+
+There is one lowering into `BaseCom`: this file builds the arrow `QParamPPMAST → Circ` and reuses
+`Circ.toBaseCom` verbatim. Every arm is either a leaf interpretation (the physics) or a
+structure-preserving passthrough. The round trip through `Circ.toQParamPPMAST`, gate compilation and
+T injection is not the identity: an `H` becomes a measurement gadget against a `|Y+>` ancilla, which
+this arrow sends to measurements and conditional Paulis. An agreement theorem on the data wires is
+therefore the H-teleportation identity, not a rearrangement.
+
+## Leaf interpretations
+
+- `measP P dst`: basis change to `Z`, a CNOT parity ladder onto a `|0>` ancilla, measure it, then undo
+  the ladder and the basis change; this is the projector `(I ± P)/2` and returns the ancilla to `|0>`.
+- `prepMagic .tState` / `.yState`: `H ; T` / `H ; S` from `|0>`; `.cczState` is `H, H, CCX, H` on three
+  sites, and `prepAutoCcz` prepares the nine-site resource.
+- `frameP P`: the Pauli product itself.
+- `Z`, `S`, `T`: `Circ` has only `Rz`, whose angle `Circ.toBaseCom` reads as negative, so the positive
+  gates are composites (§2).
+
+The `|0>` starting states are preconditions on the input (`MeasAncZero`, `PrepFromZero`), not
+details; `toCircFresh` discharges the preparation one by emitting a reset first.
+
+## Refused leaves
+
+`.rot`, `.ppmRot`, `.frameC`, `.parityC` and an un-inlined `.call` translate to `none`. `.call` is
+structural: `Circ.toBaseCom` refuses it too, and `inlineCalls` removes it wherever the gadget resolves,
+with fuel bounding the recursion (a lookup gadget calls itself). `.ppmRot` is physical: a rotation at
+symbolic depth has no exact Clifford+T form, so any circuit written for it would be fabricated. A
+surviving `.rot` or `.frameC` would mean T injection did not run or the π/4 frame repair regressed.
+
+## Audits
+
+`scripts/lean_checks/CheckPPMToCircCoverage.lean` walks every corpus gadget body and program and counts
+the refusals by leaf kind; the `rot` and `frameC` counts are regression detectors, and the walk is
+independent of `frameRefusals`. `scripts/lean_checks/CheckFreshSlotsDisjoint.lean` checks slot
+freshness on the produced circuit (loops unrolled, one distinct slot per record write). `toCirc` and
+`toCircChecked` are kept so the census can compare them with `toCircFresh`; new consumers should call
+`toCircFresh`.
+-/
 
 namespace FormalRV.QParamPPM.ToCirc
 

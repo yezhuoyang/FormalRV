@@ -1,6 +1,14 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunCertificate
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotationFrame
 
+/-!
+# Frame closure of a primitive rotation run
+
+This module proves that frame closure extends along a list of steps whose junk keeps the later steps'
+clean pools clean (`extend`), and from it that the junk of a ready primitive rotation run is frame-closed
+on its data wires (`frame_closed`).
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PrimitiveRunFrame

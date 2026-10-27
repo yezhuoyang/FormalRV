@@ -1,32 +1,16 @@
-/-
-  FormalRV.QParamSpec.BasisCostAlgebra
-  ────────────────────────────────────
-  **THE COST ALGEBRA — `Cost` arithmetic, the loop folds, and the `call -> forRange` descent.**
-
-  NONE OF THIS IS ABOUT GROVER.  It lived in `QParamSpec/Grover.lean` §13.1-§13.3a because Grover
-  was the first program whose resource column needed it, and it stayed there while FOUR
-  `Arithmetic/Corpus/CorpusArithResource*.lean` files grew to
-  depend on it — a general rail reachable only through an example.
-
-  What it holds:
-
-  * `Cost` arithmetic (`cost_add_eq`, `cost_add_comm`, `cost_zero_add`) and `costToff`-style field
-    algebra;
-  * COST IS INVARIANT UNDER `Circ.reverse` on the fragment an uncompute lives in (`cRev`,
-    `cost_reverse`, `cRevLedger`, `cRev_unrollAsc`);
-  * the loop folds: `cost_seq`, `costLedger`, `cost_unrollAsc_sum` / `_const` / `_head_rest`,
-    `cost_downFrom_sum`, `cost_unrollDown_sum`;
-  * the bitmask cell `popcN` with `popcN_succ` and `sum_bitmask` — `popcN` IS DEFINED HERE, with
-    `popcN_eq_list_sum`;
-  * the `call -> forRange -> leaf` descent, once: `cost_call_forRange_sum` / `_const`.
-
-  The Grover-specific cost proofs that consume these (`andChain_cost`, `mcz_cost`,
-  `groverOracle_cost`, ...) stay with Grover.
--/
-
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Programs
 import FormalRV.QParamSpec.Core.Ledger
+
+/-!
+# Cost algebra of `Circ` programs
+
+This module proves the general cost lemmas of the spec layer: `Cost` arithmetic (`cost_add_eq`,
+`cost_add_comm`), invariance of cost under `Circ.reverse` on the fragment an uncompute lives in
+(`cost_reverse`), the loop folds (`cost_seq`, `cost_unrollAsc_sum`, `cost_downFrom_sum`,
+`cost_unrollDown_sum`), the bitmask cell `popcN` with `sum_bitmask`, and the descent from a call to a
+`forRange` to its leaves (`cost_call_forRange_sum`, `cost_call_forRange_const`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

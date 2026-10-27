@@ -1,5 +1,14 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotation
 
+/-!
+# Support lemmas for primitive rotations
+
+This module proves two support facts for a primitive rotation of depth at most 3. `ideal_commutes` shows
+that an ideal data rotation commutes with the junk of another rotation whose touched wires avoid its data
+wires, and `preserves_clean` shows that the rotation keeps clean the wires that are neither touched nor
+on its axis.
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PrimitiveRotation

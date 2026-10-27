@@ -1,58 +1,46 @@
-/-
-  FormalRV.QParamSpec.CallFrameTwoWindow —
-  **THE CALL RULE WITH A READ WINDOW AND A WRITE WINDOW.**
-
-  `CellStep.ofCall` (`SpecTripleCallFrame.lean` §4) has ONE window `W`, doing three jobs at once:
-
-    * `hcongr`  — what the callee may **read**;
-    * `hframe`  — what it may **not disturb**;
-    * `hpostW`  — what the caller may conclude about its post **inside** `W`
-                  (and, through `ofCallCells`'s `hM`, what must come out of the callee's OWN
-                  `ensures` cell list `Mc`).
-
-  Reading and writing are not the same set, and conflating them is what stops a band a callee only
-  READS from riding a call.  The measured instance is `spec powerProduct` (GE2021): its `ensures`
-  names one wire, `|ppSpec(k,a,S)⟩_q[ppBase + S]`, and says NOTHING about the address band
-  `q[addrBase, addrBase + k)` — but its body READS that band (`CX(addrBase, ppBase+1)`,
-  `CCX(ppBase+S, addrBase+i, …)`).  Under one window the address wires are inside `W`, so
-  `ofCallCells`'s `hM : ∀ p ∈ M, W p.1 → p ∈ Mc` demands that the caller's post cells on the
-  address band be members of the callee's post list — and the row is silent, so the caller
-  `ge2021Unlookup` cannot reach its own `ensures |a⟩_q[addrBase, addrBase+w)`.
-
-  Here the two jobs are separated:
-
-      W  — the READ window:  everything `π` may look at            (feeds `hcongr`)
-      V  — the WRITE window: everything `π` may change             (feeds `hframe`, `hpostV`)
-
-  and a cell in `W \ V` **RIDES**: its post value is read off the CALLER's pre `L`, not off the
-  callee's post `Mc`.  `hpostF : ∀ p ∈ M, ¬ V p.1 → p ∈ L` now covers it.
-
-  **NO SECOND PROOF PATH.**  Three things enforce that, all machine-checked below:
-
-    1. §3 states the density-matrix argument ONCE, as `CellStep.ofMeet` ("π sends every label
-       meeting `L` to a label meeting `M`").  That argument is currently INLINED twice — in
-       `CellStep.ofCall` and in `CellStep.ofFrame`, whose docstring says outright that it "re-runs
-       `ofCall`'s density-matrix argument with a different `hmeet`".  `ofMeet` is that shared core,
-       and `CellStep.ofFrame_via_ofMeet` (§3) shows the second consumer is an instance of it.
-       TODO for whoever may edit `SpecTripleCallFrame.lean`: MOVE `ofMeet` there and re-prove
-       `ofCall`/`ofFrame` from it, deleting the two inlined copies.  This file cannot: that module
-       is registered and rebuilding it is not available here.
-    2. §5 proves, for each of the FOUR existing one-window rules, a corollary whose statement is
-       copied VERBATIM and whose proof is the new rule at `V := W`; and then
-       `@CellStep.ofCall = @CellStep.ofCall_via_ofCallRW := rfl` — an equation that type-checks
-       ONLY IF the two statements are the same proposition.  So the one-window rules are
-       *instances*, not competitors.
-    3. `WindowLocalRW W W π = WindowLocal W π` is `rfl` (§1): the locality predicate is not a new
-       predicate either, it is the old one with the second window opened up.
-
-  `V ⊆ W` is the intended discipline (a callee cannot write what it may not touch), and it is
-  where the two-window predicate meets the one-window one: `WindowLocalRW.toWindowLocal` and
-  `WindowLocalRW.ofGate` both need it.  It is NOT needed for the soundness of the call rule, so it
-  is not carried there as a dead hypothesis — `CellStep.ofCallRW` is stated without it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.GateLocality
+
+/-!
+# Call rule with separate read and write windows
+
+This module splits the single window of `CellStep.ofCall` into a read window and a write window, so that
+a band a callee only reads, such as the address band of GE2021's `powerProduct`, can ride a call.
+`WindowLocalRW` is locality with the two windows separated, and `gOut` is the write footprint of a
+`Gate`, the dual of `gIn` (`applyNat_frame_gOut`). `CellStep.ofMeet` states the density argument once,
+and the two-window rules `CellStep.ofCallRW`, `CellStep.ofCallCellsRW` and `CellStep.ofRowRW` give back
+the one-window rules when the windows coincide (`ofCall_is_ofCallRW_at_V_eq_W`).
+`ofCallCellsRW_is_strictly_stronger_than_ofCallCells` shows that the generalization is strict.
+
+## The two windows
+
+The one window `W` of `CellStep.ofCall` (`Triple/SpecTripleCallFrame.lean` §4) does three jobs:
+`hcongr` (what the callee may read), `hframe` (what it may not disturb), and `hpostW` (what the
+caller may conclude inside `W`, and through `ofCallCells`'s `hM : ∀ p ∈ M, W p.1 → p ∈ Mc`, what
+must come out of the callee's own `ensures` cells `Mc`). A band the callee only reads lies inside
+`W`, so `hM` demands that the caller's post cells on it appear in the callee's post, which an
+`ensures` silent on that band cannot supply. Here
+
+    W  the read window: everything π may look at    (feeds hcongr)
+    V  the write window: everything π may change    (feeds hframe and hpostV)
+
+and a cell in `W \ V` rides: its post value is read off the caller's pre `L`, through
+`hpostF : ∀ p ∈ M, ¬ V p.1 → p ∈ L`.
+
+## One proof path
+
+`CellStep.ofMeet` (§3) states the density-matrix argument once, and `CellStep.ofFrame_via_ofMeet`
+shows `CellStep.ofFrame` is an instance of it. §5 proves each of the four one-window rules with its
+statement copied verbatim and the new rule at `V := W` as proof, pinned by equations such as
+`@CellStep.ofCall = @CellStep.ofCall_via_ofCallRW := rfl`, which type-check only if the statements
+are the same proposition. `WindowLocalRW W W π = WindowLocal W π` is `rfl`
+(`WindowLocalRW_self_eq_WindowLocal`).
+
+`V ⊆ W` is the intended discipline and is needed where the two predicates meet
+(`WindowLocalRW.toWindowLocal`, `WindowLocalRW.ofGate`), but not for soundness of the call rule, so
+`CellStep.ofCallRW` does not carry it.
+
+No `sorry`, no `axiom`, no `native_decide`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

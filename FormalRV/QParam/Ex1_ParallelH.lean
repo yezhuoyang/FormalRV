@@ -1,58 +1,3 @@
-/-
-  FormalRV.QParam.Ex1_ParallelH — **EXERCISE 1: THE PARALLEL HADAMARD LAYER.**
-
-  The reference worked example for the two-layer discipline. One parametric gadget — a band of
-  Hadamards written as a `forRange` — carried from syntax to a state claim, with the two layers
-  kept in physically separate sections and never mixed:
-
-    §2  LAYER 1 (STRUCTURE).  `elabAt` of the loop = the n-fold sequential composition of
-        `H (base + k)`.  Every statement in §2 has type `Circ = Circ`.  No state, no matrix, no
-        ket appears — it is impossible to write one, because nothing in §2 mentions a `dim`.
-
-    §3  THE SHIPPED LOWERING.  `Circ.toBaseCom` (the repo's own, not a new interpretation) sends
-        that ground circuit to a `BaseCom dim`.  Still structure: `Option (BaseCom dim)` equations.
-
-    §4  LAYER 2 (STATE).  What that circuit does to |0…0⟩.  Every statement in §4 is about
-        `pad_u` / `uc_eval` / `c_eval` / `f_to_vec` and **says nothing about `Circ`** — §4 would
-        still typecheck if `Circ` did not exist.
-
-    §5  THE GADGET THEOREM = §2 ∘ §3 ∘ §4, at ABSTRACT `base`, ABSTRACT `n`, ABSTRACT `dim`.
-
-  ## WE DO NOT ADD A SEVENTEENTH SEMANTICS
-
-  There is no function from `Circ` to anything quantum in this file. The only `Circ`-consuming
-  functions used are `FormalRV.QParam.elabAt` (= the shipped `Circ.instantiate`, Layer 1) and the
-  shipped `Circ.toBaseCom` (Layer 2's entry point). `bandMat` and `bandAssign` (§4) are
-  `Nat → Square dim` and `Nat → (Nat → Bool)`: they never see a `Circ`.
-
-  ## REUSE (searched first, as required)
-
-    * `f_to_vec_H_proved` (Core/PadAction) — the single-wire Hadamard action on a basis state.
-      This is the ONE piece of quantum content in the file; everything else is bookkeeping.
-    * `npar` / `npar_H` (Core/UnitaryOps) — the repo's existing Hadamard column.  `bandMat` is
-      proved EQUAL to `uc_eval (npar …)` and, at `base = 0`, to `uc_eval (npar_H …)`
-      (`bandMat_eq_npar`, `bandMat_zero_base_eq_npar_H`), so this file does not fork the
-      definition; it reuses it, modulo the `0 < dim` proviso recorded in §6.
-    * The assembled statement "H^⊗n on |0…0⟩ = uniform superposition" DOES already exist in the
-      repo, as `npar_H_kron_zeros_pure_eq_uniform_sum`
-      (`FormalRV/QPE/PhaseKickback/UniformSuperpositionEigenstate.lean`) — but it is UNREACHABLE
-      from here: that module's import chain runs
-        UniformSuperpositionEigenstate → ControlSideLinearity → PadEquivBridge → ShiftedCascade
-                                       → FormalRV.Shor.MainAlgorithm,
-      i.e. the reusable Layer-2 fact is trapped behind the Shor column.  It is also stated only in
-      `kron` coordinates at `base = 0`, so it could not have carried an arbitrary band
-      `[base, base+n)` inside a `dim`-qubit register anyway.  Recorded as defect D8 in §6.
-
-  ## ZERO TRIP — stated up front, because it is where this kind of theorem usually dies
-
-  At `n = 0` the loop makes ZERO trips and `elabAt` returns `Circ.skip` (`elab_hLayer_zero_trip`).
-  The gadget theorem at `n = 0` therefore says: the lowering is `Com.cskip`, and
-  `uniformBand dim base 0 = zeroKet dim` (`uniformBand_zero`) — i.e. "the empty layer leaves
-  |0…0⟩ alone". TRUE, and NOT vacuous: it is the `n = 0` instance of the same equation, with both
-  sides computed, not an omitted case.  The hazard the exercise warns about is real and is
-  witnessed here as `elab_hLayer_unbound_width` (§6, D1): a *misspelled* width parameter also
-  yields zero trips, so a vacuous "success" is one typo away.
--/
 -- §4's band development, over an ARBITRARY wire family.  This file's §4 IS that
 --   development at `wire i = base + i`, and says so below rather than repeating it.
 import FormalRV.QParam.Ex1_HBandWires
@@ -60,6 +5,31 @@ import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Core.DensitySem
 import FormalRV.Core.Symbolic.EvalSimpEnvSet
+
+/-!
+# Worked exercise: the parallel Hadamard layer
+
+This module carries one parametric gadget, the Hadamard band `hLayer` written as a `forRange`, from
+syntax to a state claim along the canonical path. Elaboration gives the `n`-fold sequence of `H` gates
+(`elab_hLayer`), the shipped lowering `Circ.toBaseCom` sends it to `hBandCom` (`hLayer_lowers`), and the
+state layer proves that the band takes `|0…0⟩` to the uniform superposition (`hBandCom_makes_uniform`),
+using the contiguous case of `Ex1_HBandWires`. The gadget theorem `hLayer_uniform_superposition` composes
+the three at abstract `base`, `n` and `dim`.
+
+## Structure
+
+The two layers are kept in separate sections: §2 (structure) states only `Circ = Circ` equations and
+never mentions `dim`; §3 states the shipped lowering as `Option (BaseCom dim)` equations; §4 (state)
+never mentions `Circ`; §5 is the only place where a `Circ` and a state appear together; §6 registers
+the language defects the exercise exposed (D1-D9), each with its witness or marked as a reading of
+the source. No new semantics is defined: the only `Circ`-consuming functions used are `elabAt` and
+`Circ.toBaseCom`, and the one piece of single-wire quantum content reused is `f_to_vec_H_proved`.
+
+At `n = 0` the loop makes zero trips (`elab_hLayer_zero_trip`), the lowering is `Com.cskip` and
+`uniformBand_zero` gives `zeroKet dim`, so the `n = 0` instance of the gadget theorem is computed on
+both sides rather than omitted. A misspelled width parameter also gives zero trips (D1,
+`elab_hLayer_unbound_width`), so a vacuous success is one typo away.
+-/
 
 -- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).

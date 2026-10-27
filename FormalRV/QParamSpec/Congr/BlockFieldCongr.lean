@@ -1,39 +1,39 @@
-/-
-  FormalRV.QParamSpec.BlockFieldCongr — **THE FOURTH WAY TWO ARTIFACTS STATE ONE OBLIGATION.**
-
-  Three congruences already exist for the case "two papers ship the same gadget":
-
-  | they differ in     | theorem                    | file                         |
-  |--------------------|----------------------------|------------------------------|
-  | the **context**    | `specTriple_congr`         | `QParamSpec/QParamCtxCongr.lean` |
-  | the **`DefEnv`**   | `specTriple_defEnv_congr`  | `QParamSpec/DefEnvCongr.lean` §7 |
-  | a **parameter name** | `specTriple_rename`      | `QParamSpec/RenameCongr.lean` §6 |
-
-  THIS FILE ADDS THE FOURTH, AND IT IS THE ONE A REAL TRANSPORT HITS FIRST: the two blocks differ
-  in a COLUMN `specTriple` DOES NOT READ.
-
-  **THIS IS NOT A TECHNICALITY, AND THE MEASURED CASE IS `unaryQROMSegCoh`.**
-  `Lookup.prog` and `GE2021.prog` declare that gadget with `assumes`, `ensures` and `binders`
-  byte-identical modulo one parameter name — but with DIFFERENT `requires` (GE2021 lists fifteen
-  separation conjuncts and names `posWire`; Lookup names `posSeg`/`posAt`) and a DIFFERENT
-  `resource` line.  So the two `SpecBlock`s are NOT equal and the three congruences above, each of
-  which transports a WHOLE block, cannot be composed across them.
-
-  `specTriple` reads exactly `binders`, `assumes`, `ensures` (`QParamMeaning.lean`).  `requires`
-  is `SpecBlock.pre`, a SEPARATE obligation, and `resource`/`outcomes`/`unit` are separate columns
-  again.  So agreement on those three fields is all a state-column transport needs, and saying so
-  once is what keeps the next lane from either re-proving a row or — worse — quietly weakening a
-  `requires` to make two blocks equal.
-
-  THE CONVERSE IS **NOT** CLAIMED AND MUST NOT BE READ IN.  Two blocks agreeing on these three
-  fields impose the same STATE obligation and nothing else: their `requires` columns may differ, so
-  `SpecBlock.pre` does NOT transport, and their `resource` columns may differ, so `SpecCost` does
-  not either.  A lane that cites this has discharged the `S` column ONLY.
-
-  Registered in `FormalRV/QParamSpec.lean` — the lakefile has no glob, so an unimported module is
-  NEVER COMPILED by a full build (`unreachable-lean-files-are-never-compiled`).
--/
 import FormalRV.QParamSpec.QParam.QParamMeaning
+
+/-!
+# Spec-triple congruence across unread block fields
+
+This module proves that `specTriple` depends only on the fields of a spec block it reads: two blocks with
+the same `ensures`, `assumes` and binders state the same obligation even if other columns differ
+(`specTriple_fields_congr`, `specTriple_of_fields`). This is the case of `unaryQROMSegCoh` as declared by
+`Lookup.prog` and `GE2021.prog`. The controls `fields_congr_needs_hE`, `fields_congr_needs_hA` and
+`fields_congr_needs_hbnd` show that each of the three field hypotheses is needed.
+
+## Relation to the other congruences
+
+| the blocks differ in | theorem                   | file                                  |
+|----------------------|---------------------------|---------------------------------------|
+| the context          | `specTriple_congr`        | `QParamSpec/QParam/QParamCtxCongr.lean` |
+| the `DefEnv`         | `specTriple_defEnv_congr` | `QParamSpec/Congr/DefEnvCongr.lean`   |
+| a parameter name     | `specTriple_rename`       | `QParamSpec/Congr/RenameCongr.lean`   |
+| an unread column     | `specTriple_fields_congr` | this file                             |
+
+The first three transport a whole block, so they cannot be composed across two blocks that differ
+in a column `specTriple` does not read. That is the case met first in practice: the two
+declarations of `unaryQROMSegCoh` have `assumes`, `ensures` and binders identical modulo one
+parameter name, but different `requires` (GE2021 lists separation conjuncts over `posWire`, Lookup
+names `posSeg`/`posAt`) and different `resource` lines.
+
+## Scope
+
+`specTriple` (`QParamMeaning.lean`) reads exactly `binders`, `assumes` and `ensures`. `requires` is
+the separate obligation `SpecBlock.pre`, and `resource`, `outcomes` and `unit` are separate columns.
+The converse is not claimed: two blocks agreeing on the three fields impose the same state
+obligation and nothing else. `SpecBlock.pre` does not transport, and neither does `SpecCost`, so a
+proof that cites this theorem has discharged the state column only. Since agreement on the three
+fields is all a state-column transport needs, there is no reason to weaken a `requires` to make two
+blocks equal.
+-/
 
 namespace FormalRV.QParamSpec.QParamSpec.Meaning
 

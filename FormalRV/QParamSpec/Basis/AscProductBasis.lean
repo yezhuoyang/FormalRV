@@ -1,26 +1,15 @@
-/-
-  FormalRV.QParamSpec.Basis.AscProductBasis — **AN ASCENDING `for` LOOP IS A PRODUCT, AND
-  THE PRODUCT IS THE ONLY THING A ROW SHOULD HAVE TO NAME.**
-
-  Every `for 0 ≤ i < n:` in the corpus lowers to the same left-nested `Com.useq` fold
-  (`Rail.toBaseCom_unrollAsc`).  `PhaseBandBasis.rzCom` re-derives the channel identity and the
-  basis action for ONE cell shape (`Rz`); `CZBasis`'s masked grid needs them for another, and a
-  grid needs them TWICE — the outer loop's cell is itself a whole inner loop.
-
-  So the recursion is stated once here, over an ARBITRARY cell, with two facts:
-    - `c_eval_ascCom`   — a fold of conjugations conjugates by the fold of the matrices;
-    - `ascMat_on_basis` — if every cell is DIAGONAL on one basis assignment, the fold is that
-                          assignment times the PRODUCT of the cells' scalars.
-    - `c_eval_hRepeat`  — `n` `H`s on one wire conjugate by `I` or `H` according to the parity of
-                          `n` (`ascMat_const_involutive`); the primer's `hLayerCollapsed` row uses it.
-
-  `ascMat_on_basis` is about ONE `f`, not about all of them.  That is exactly right for a phase
-  layer (which never moves the assignment) and exactly wrong for anything that writes a wire — a
-  row whose cells permute basis states must NOT reach for this.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# An ascending loop as a product of its cells
+
+This module states, over an arbitrary cell, the recursion of the left-nested fold that every
+`for 0 ≤ i < n` lowers to (`ascCom`, `ascMat`). `c_eval_ascCom` shows that the fold of conjugations
+conjugates by the product of the matrices, and `ascMat_on_basis` that when every cell is diagonal on a
+basis assignment the fold multiplies it by the product of the scalars. It also gives the lowering
+(`toBaseCom_unrollAsc_asc`) and `c_eval_hRepeat`, by which `n` Hadamards on one wire act as `I` or `H`
+according to the parity of `n`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

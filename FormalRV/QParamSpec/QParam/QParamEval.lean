@@ -1,32 +1,15 @@
-/-
-  FormalRV.QParamSpec.QParamEval — **THE EVALUATOR ARMS A PARSED OBLIGATION ACTUALLY REDUCES THROUGH.**
-
-  ## WHY THIS IS A FILE AND NOT A COPY IN EACH LANE
-
-  Every parsed `resource` / `outcomes` column bottoms out in the same handful of `SExpr.evalF`
-  steps: descend through `+ - *`, look a `params` name up, read a literal, and — the one that
-  matters — STOP at a `Σ`.  `FormalRV/QParamSpec/FormalRV.Examples.Grover.Parsed.lean` grew them first; DJ's `resource` line
-  needs the identical set.  A second copy is how a tree ends up with two evaluators.
-
-  ## THE ONE THING THESE EXIST TO PREVENT
-
-  `simp only [SExpr.evalF]` unfolds EVERY arm, including `.sum` — which turns a parsed `Σ` into a
-  `List.foldl` *before* a popcount lemma can fire, after which nothing matches and the goal is
-  unrecognisable.  Naming the arms gives a `simp` set that descends through the arithmetic and
-  STOPS where the real lemma lives.  `SExpr.evalF` itself must NOT be added to that set.
-
-  ## AND TWO TRAPS THAT COST REAL TIME
-
-  * **The `Σ` folds over a `List ℂ`, not a `List ℕ`.**  `evalF`'s `.sum` arm is written
-    `(List.range n).foldl (fun acc k => acc + … (k : ℂ) …) 0`, and because `Ctx.withVar` forces
-    `k : ℂ`, Lean satisfies the ascription by coercing THE LIST (monadically, `l >>= pure ∘ ↑`)
-    rather than the bound variable.  A lemma stated over `List ℕ` does not match the definition.
-    `foldl_cast_list` is the bridge.
-  * **`.app` is the ONLY fuel-consuming arm** (`QParamExpr.lean:441`).  `Σ` passes fuel through
-    unchanged, so a summation is parametrically correct where a RECURSIVE `define` is only correct
-    while `fuel > depth`.  That is why lanes inline popcounts as `Σ` rather than calling a define.
--/
 import FormalRV.QParamSpec.QParam.QParamAst
+
+/-!
+# Named evaluator steps for parsed spec expressions
+
+This module names the `SExpr.evalF` steps a parsed `resource` or `outcomes` column reduces through
+(`evalF_add_any`, `evalF_var_any`, `evalF_lit_any` and the others), so that a `simp` set descends through
+the arithmetic and stops at a `Σ` (`evalF_sum'`) instead of unfolding it. It adds the boundaries from `ℂ`
+to `ℤ` (`toI_intCast`), the popcount spec function `popCount` with `evalF_popcount`, the natural-number
+`Σ` and powers of two (`evalF_sum_nat`, `evalF_pow_two_var`), and natural-number bridges for `+`, `−`,
+`·` and `//`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

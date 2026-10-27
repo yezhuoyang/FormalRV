@@ -1,46 +1,27 @@
-/-
-  FormalRV.QParamSpec.Basis.ForgetBasis —
-  **THE `| none =>` ARM, MET ON A BASIS STATE.**
-
-  `specTriple`'s general-ket arm is `satisfiesKetStab`, i.e.
-
-      forgetRest dim rs (c_eval C ρin)  =  forgetRest dim rs (⟦ensures⟧ * ⟦ensures⟧ᴴ)
-
-  where `rs = restWires dim (wires the ensures names)`.  Every producer of that arm so far has
-  been either `satisfiesKetStab_of_eq` (a FULL density equality, which no measuring block has) or
-  `Lookup/ListDriver`'s branch-list driver (a MIXTURE over measurement outcomes).  Neither serves
-  the commonest remaining shape: **both sides are basis states, and they differ only on wires the
-  `ensures` never names.**
-
-  THE THREE FACTS THAT SHAPE IS MADE OF (§2–§4), and they are stated here once rather than
-  per lane:
-
-    §2 `forgetRest_pure`        — forgetting a basis state gives a BASIS state: the same
-                                  assignment with every forgotten wire pushed to `false`.
-    §3 `forgetRest_pure_congr`  — hence two assignments that agree OUTSIDE `rs` are
-                                  indistinguishable.  This is the arm's whole content for a
-                                  block whose `ensures` names a sub-band.
-    §4 `c_eval_rz_pure`         — a DIAGONAL gate is invisible to a basis density matrix.
-                                  `specTriple` is phase-blind (`spectriple-is-phase-blind`), and
-                                  this is the lemma that says so constructively rather than as a
-                                  complaint: an `Rz` layer moves no amplitude, so `ρ` is fixed.
-
-  §3c IS A SECOND RAIL — TRACE PRESERVATION — and it is why this file imports
-  `Shor/ProgramAdapters/BaseComCPTP`.  `forgetRest` is not an abstract map: it IS the program
-  `resetChain`, so over on-device wires it is `ComOK` and preserves trace (`trace_forgetRest`,
-  `trace_forgetRest_restWires`), as does the `.prog` rail's H-band circuit (`comOK_hBandCom`,
-  `trace_hBandCom`).  That is what lets a lane refute a ZERO CHANNEL without opening a ket —
-  `QParamSpecPPM/WriterArmVacuity` §2c and `Examples/Primer/NparHPPMSpecSat` §5 are the consumers.
-
-  §4 IS NOT A CLAIM THAT THE PHASE IS UNVERIFIED-BY-ACCIDENT.  A `(-1)^…` in an `ensures` is
-  real content that `specTriple` cannot see; §4's `unit_smul_pure` is the other half of the same
-  observation — a unit scalar cancels against its own conjugate in `v * vᴴ`.  A lane that wants
-  the phase must state it on the VECTOR, as `Audit/.../VentCorrect.lean` does.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.MeasBasis
 import FormalRV.Shor.ProgramAdapters.BaseComCPTP
+
+/-!
+# The forgetful spec arm on basis states
+
+This module proves the facts that close `specTriple`'s general-ket arm when both sides are basis states
+that differ only on wires the `ensures` does not name. Forgetting a basis state gives the basis state
+with the forgotten wires cleared (`forgetRest_pure`, via `clearOn`), so two assignments that agree on the
+named band have the same marginal (`forgetRest_pure_congr`). It also shows that the rail's circuits
+preserve trace (`trace_forgetRest`, `trace_hBandCom`) and that a diagonal gate is invisible to a basis
+density matrix (`c_eval_rz_pure`), with controls showing that the agreement hypothesis is needed.
+
+The arm is `satisfiesKetStab`:
+`forgetRest dim rs (c_eval C ρin) = forgetRest dim rs (⟦ensures⟧ * ⟦ensures⟧ᴴ)`, with
+`rs = restWires dim ws` for `ws` the wires the `ensures` names. Its other producers do not fit this
+shape: `satisfiesKetStab_of_eq` needs a full density equality, which no measuring block has, and the
+branch-list driver of `Examples/Lookup/ListDriver.lean` produces a mixture over measurement outcomes.
+
+`c_eval_rz_pure` and `unit_smul_pure` (§4) state `specTriple`'s phase-blindness: a unit scalar cancels
+against its conjugate in `v * vᴴ`, so a sign `(-1)^…` in an `ensures` is real content that
+`specTriple` cannot see. A proof that needs the phase must state it on the vector, as
+`VentCorrect.lean` does.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

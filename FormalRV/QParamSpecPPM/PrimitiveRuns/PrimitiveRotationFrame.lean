@@ -1,5 +1,13 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotationSupport
 
+/-!
+# Frame closure of a primitive rotation's junk
+
+This module proves that the junk of a primitive rotation of depth at most 3 keeps clean any wires it does
+not touch (`junk_preserves_clean`) and that the rotation is frame-closed on any data wires outside its
+touched set (`frame_closed`).
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PrimitiveRotation

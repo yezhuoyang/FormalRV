@@ -1,60 +1,28 @@
-/-
-  FormalRV.QParamSpecPPM.ResourceLocal
-  ────────────────────────────────────
-  **THE LEAF-LOCAL INTERFACE FOR GAP 1 — the compiled channel need only reproduce the source's UP
-  TO A CHANNEL THAT TOUCHES ONLY RESOURCE WIRES.**
-
-  ## WHY `c_equiv` IS THE WRONG RELATION, MEASURED
-
-  A `.qppm` obligation cannot be discharged by showing the compiled program has the SAME channel as
-  the source: the compiled program acts on wires the source never touches.  Measured on the shipped
-  `DJ.qppm`: **214 `anc[…]` and 281 `m[…]` mentions.**  A `|Y+⟩` preparation puts an ancilla in a
-  non-`|0⟩` state; a `measure … -> m[k]` leaves an outcome on a record wire.  So
-  `c_eval Cp = c_eval Cs` is FALSE, and a transport resting on it is vacuous — this file exists
-  because an earlier version of `DJPPMStatus` shipped exactly that.
-
-  ## WHAT IS TRUE, AND IT IS CHECKABLE PER GADGET
-
-  `specTriple`'s writer arm asks only that the output be STABILISED by the band projector `P`.  So
-  the compiled channel may differ from the source's by any `J` that **commutes with `P`**:
-
-      ResourceLocal P J   :=   ∀ σ, P * J σ * Pᴴ = J (P * σ * Pᴴ)
-
-  STATED AS COMMUTATION, NOT AS A TENSOR FACTORISATION, AND THAT IS FORCED.  `toCircFresh`
-  allocates resource wires BY INDEX; there is no data⊗resource split of the index space to appeal
-  to.  Commutation is implied by such a split, is all the transfer below uses, and can be checked
-  one gadget at a time.
-
-  ## AND `ResourceLocal` IS NOT SATISFIED ONLY BY `id`
-
-  §2 exhibits `mixOn A` — the twirl over `{1, X_A}`, a two-Kraus channel — and proves it
-  resource-local for any band that misses `A`, plus `mixOn_absorbs_X` to show it is not `id`.
-  Without §2 the interface could be read as "the compiler changes nothing", which is not what it
-  says.
-
-  IT IS A WITNESS, NOT A MODEL OF `quarterRot`.  A spent rotation ancilla is a REPLACEMENT
-  channel (the branches leave `|+⟩`/`|−⟩` regardless of what was there); `mixOn` is a TWIRL.  §2
-  says the interface is inhabited by something non-trivial, and nothing about which channel the
-  gadget leaves — that is a LEAF proof, still owed.
-
-  ## WHAT THIS DOES **NOT** DO
-
-  It does not compute any gadget's channel.  Gap 1 is now **one leaf-local hypothesis** —
-  `hLower : ∀ ρ, c_eval Cp ρ = J (c_eval Cs ρ)` — instead of an unstructured "the channels agree",
-  and for `DJ` every OTHER hypothesis is discharged (`DJPPMStatus`).  Supplying `hLower` still
-  needs the `quarterRot` gadget's channel identity at arbitrary wires and a composition rule along
-  the chain.  ◻ OWED.
-
-  ## PROVENANCE
-
-  `QParamSpecPPM/CompilerCorrect.lean` and `PPM/Proofs/JunkChannel.lean` (deleted 2026-08-28 by
-  `fc401acd`, on the owner's instruction that the proof path be redesigned) carried this interface.
-  This is a fresh, minimal statement of it against the CURRENT `Obligation.ppmSpecSat` — 1 definition
-  and 5 theorems, not the ~4400-line lane — kept because the owner's own note said the deletion was
-  "so the approach can be redesigned", and because §2's witness and §4's control are what make the
-  interface non-vacuous.  It restores no computation and no `.qppm` row.
--/
 import FormalRV.QParamSpecPPM.Semantics.Obligation
+
+/-!
+# Resource-local junk for the PPM obligation
+
+This module defines `ResourceLocal`, the relation under which a compiled channel need only reproduce the
+source's up to a channel that touches only resource wires, since a compiled PPM program also acts on
+ancilla and record wires. `satisfiesWriter_junk` shows that such junk does not affect a writer
+postcondition, `mixOn` is a witness that is not the identity (`mixOn_resourceLocal`, `mixOn_absorbs_X`),
+and `ppmSpecSat_of_resourceLocal` transports the spec obligation.
+
+Equality of channels is the wrong relation: a compiled `.qppm` program prepares ancillas in non-`|0⟩`
+states and leaves measurement outcomes on record wires, so `c_eval Cp = c_eval Cs` is false.
+`specTriple`'s writer arm only asks that the output be stabilised by the band projector `P`, so the
+compiled channel may differ from the source's by any `J` that commutes with `P`:
+`ResourceLocal P J := ∀ σ, P * J σ * Pᴴ = J (P * σ * Pᴴ)`. It is stated as commutation rather than as
+a data-resource tensor factorisation because `toCircFresh` allocates resource wires by index, with no
+split of the index space; commutation follows from such a split, is all the transfer uses, and can be
+checked one gadget at a time.
+
+`mixOn A` is the twirl over `{1, X_A}`, a witness that the relation is inhabited by something other
+than the identity; it is not a model of a spent rotation ancilla, which is a replacement channel. The
+module computes no gadget's channel: the compiled-versus-source relation enters
+`ppmSpecSat_of_resourceLocal` as the hypothesis `hLower`, and the transport covers the writer arm only.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

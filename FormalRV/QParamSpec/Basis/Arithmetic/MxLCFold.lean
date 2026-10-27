@@ -1,39 +1,39 @@
-/-
-  FormalRV.QParamSpec.Basis.MxLCFold —
-  **THE n-FOLD MIXTURE LEDGER — what every MEASURING `for` LOOP needs.**
-
-  ## §0 THE GAP
-
-  `MxLC_seq'` composes TWO adjacent mixture ledgers.  Every measuring loop in this corpus
-  (`gLoop2`, `gUnloop2`, `gLoop3`, `gLoop4`, `gUnloop3`) needs the `n`-fold version, and there was
-  none — measured 2026-08-29, `grep "MxLC.*foldl"` returns nothing.
-
-  WHY THE PURE FOLD DOES NOT SERVE.  `FormalRV.Examples.Grover.Mcz.c_eval_foldl_pureOf` already folds a chain of
-  cells that map `pureOf ↦ pureOf`.  These loops' cells do NOT: their bodies contain
-  `addNoCarryComAt`, which MEASURES, so each cell maps `pureOf ↦ bandMix`.  A mixture of mixtures
-  is what the fold has to track, and that is exactly `MxLC`.
-
-  ## §1 WHY THE RECORD BAND ADDS UP
-
-  `MxLC dim base k C F` says `C` sends `pureOf f` to `bandMix dim base k (F f)` whenever the `k`
-  record slots at `base` start clean.  Trips must therefore write ADJACENT record bands: trip `k`
-  at `base + Σ_{j<k} w j`, width `w k`.  That is exactly the layout the artifacts use — e.g.
-  `gLoop2` places trip `u` at `cb + u*(2D-2-u)` with width `2(D-1-u)-1`, and
-
-      (u-1)*(2D-2-(u-1)) + (2(D-1-(u-1))-1)  =  u*(2D-2-u)
-
-  so the bands abut with no gap and no overlap.
-
-  ## §2 WHAT THE SHAPE MATCHES
-
-  The `Com` shape here is `(List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip`,
-  which is DEFINITIONALLY `Elab.unrollAsc`'s — so a `.prog` `for` loop, elaborated by
-  `Elab.elab_forRange` and lowered cell-by-cell, lands on it directly.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.MeasChainBasis
 import FormalRV.QParam.ExE_Loops
+
+/-!
+# The n-fold mixture ledger for measuring loops
+
+This module extends the two-step composition `MxLC_seq'` of mixture ledgers to `n` trips, as every
+measuring `for` loop needs. `bandOffset` places each trip's record band after the previous ones,
+`foldMap` composes the bit maps, and `MxLC_foldl` and `MxLC_comAsc` give the ledger of the folded loop,
+the second in the shape a lowered loop lands on (`comAsc_eq_foldl`). `gLoop2_bands_abut` checks the band
+layout on a corpus loop.
+
+## §0 Why a fold of mixture ledgers
+
+The measuring loops of the corpus (`gLoop2`, `gUnloop2`, `gLoop3`, `gLoop4`, `gUnloop3`) need the
+`n`-fold ledger. The pure fold `FormalRV.Examples.Grover.Mcz.c_eval_foldl_pureOf` does not serve: it
+folds cells mapping `pureOf ↦ pureOf`, but these loop bodies contain the measuring `addNoCarryComAt`,
+so each cell maps `pureOf ↦ bandMix`. The fold must track a mixture of mixtures, which is `MxLC`.
+
+## §1 Why the record bands add up
+
+`MxLC dim base k C F` says `C` sends `pureOf f` to `bandMix dim base k (F f)` whenever the `k` record
+slots at `base` start clean. Trips must therefore write adjacent record bands: trip `k` at
+`base + bandOffset w k`, width `w k`. That is the layout the artifacts use: `gLoop2` places trip `u` at
+`cb + u*(2D-2-u)` with width `2(D-1-u)-1`, and
+
+    u*(2D-2-u) + (2(D-1-u)-1) = (u+1)*(2D-2-(u+1))
+
+so the bands abut with no gap and no overlap (`gLoop2_bands_abut`).
+
+## §2 The loop shape
+
+`MxLC_foldl` is stated over `(List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip`,
+the target counterpart of the left fold `unrollAsc` that `elab_forRange` (`QParam/Elab.lean`) gives a
+`.prog` `for` loop. The cell-by-cell lowering emits the recursive `comAsc` instead; §2b bridges the two.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -166,7 +166,7 @@ theorem MxLC_foldl_zero {dim : Nat} (base : Nat) (cell : Nat → BaseCom dim)
 
 /-- **CONTROL (2) — THE BANDS REALLY ABUT AT `gLoop2`'s LAYOUT.**  Trip `u` writes `2(D-1-u)-1`
 slots at `u*(2D-2-u)`; the next trip's base is the previous base plus the previous width.  Checked
-at a concrete `D` so the arithmetic in §1's header is not merely asserted. -/
+at a concrete `D` so the arithmetic in the module docstring's §1 is not merely asserted. -/
 theorem gLoop2_bands_abut (D u : Nat) (hu : u + 1 < D) :
     u * (2 * D - 2 - u) + (2 * (D - 1 - u) - 1) = (u + 1) * (2 * D - 2 - (u + 1)) := by
   -- `omega` is linear and `ring_nf` cannot see through Nat subtraction, so CLEAR the

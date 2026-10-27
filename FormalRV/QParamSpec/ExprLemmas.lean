@@ -1,41 +1,21 @@
-/-
-  FormalRV.QParamSpec.ExprLemmas
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  **THE `Ctx` / `BasisFn` MICRO-LEMMAS — one copy each.**
-
-  ## WHY THIS FILE EXISTS
-
-  Three lemmas about the spec language's two carriers — a `Ctx` (variable environment) and a
-  `BasisFn` (the basis state) — were re-proved once per consumer.  Every proof column that reads a
-  parsed `assumes`/`ensures` needs them, so each column grew its own:
-
-  | lemma | copies before | where |
-  |---|---|---|
-  | `toN_natCast`          | 6 | `Audit/Vanilla/Proof`, `Examples/Lookup/SegCohSpecSide`, `Examples/Primer/Resource`, `QParamSpec/Basis/PopcountCostBasis`, … |
-  | `lookupVar_withVar_ne` | 4 | `Audit/RecursiveDefinesAndFuel`, `Examples/Lookup/SegCohInclusion`, `Examples/Primer/NparHSpecReads`, … |
-  | `foldl_setAt_false`    | 4 | `Examples/DJ/Parsed`, `Examples/MeasAdder/Proof`, `QParamSpec/Basis/Rail`, … |
-
-  THE THIRD ONE WAS THREE DIFFERENT PROPOSITIONS WEARING ONE NAME, and that is the reason it was
-  worth doing rather than a tidy-up.  The three shapes were
-
-      `Examples/DJ/Parsed`      (∀ k, f k = false) → ∀ k, (fold f) k = false
-      `Examples/MeasAdder/Proof`      h w = false  →       (fold h) w = false     ← STRONGEST
-      `QParamSpec/Basis/Rail`   (∀ j, g j = false) →        fold g = g
-
-  The MeasAdder shape subsumes both others: it assumes the zero only AT THE POINT IT CONCLUDES
-  ABOUT, so a `∀`-hypothesis caller instantiates it, and `funext` recovers the function equality.
-  That shape is the one kept here; the other two are derived below and keep their old statements,
-  so no call site has to change its argument order.
-
-  ## WHY IT LIVES HERE
-
-  Every statement mentions only `Ctx`/`toN`/`BasisFn`/`setAt` — no gate, no circuit, no spec.  Its
-  consumers sit in `Audit/`, `Examples/` and `QParamSpec/Basis/`, so the home has to be below all
-  three.  This file imports `QParamAst` (which pulls `QParamExpr`) and nothing else, so it cannot
-  create a cycle.
--/
 import FormalRV.QParamSpec.QParam.QParamAst
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Shared `Ctx` and `BasisFn` lemmas for the spec language
+
+This module proves, once, the small lemmas about the spec language's variable context and basis states
+that every proof column reading a parsed `assumes` or `ensures` needs: reading a variable past an
+unrelated binding (`lookupVar_withVar_ne`), a natural number cast through `ℂ` coming back unchanged
+(`toN_natCast`), and a sweep of `setAt _ false` setting no bit (`foldl_setAt_false` and its forms). The
+controls show that the hypotheses are needed.
+
+`foldl_setAt_false` is the strongest of the three shapes callers used: it assumes the zero only at the
+point it concludes about, so the pointwise-`∀` form `foldl_setAt_false_forall` and, by `funext`, the
+function-equality form `foldl_setAt_false_eq` are derived from it and keep their callers' statements.
+Every statement mentions only `Ctx`, `toN`, `BasisFn` and `setAt` (no gate, circuit or spec), so the
+module sits below its consumers in `Audit/`, `Examples/` and `QParamSpec/Basis/`.
+-/
 
 namespace FormalRV.QParamSpec.QParamSpec
 

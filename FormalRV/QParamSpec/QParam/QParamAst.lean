@@ -1,36 +1,32 @@
-/-
-  FormalRV.QParamSpec.QParamAst — **`FormalRV/QParamSpec/QParam/GRAMMAR.md` §6 (STATE ASSERTIONS) AND §7 (THE SURFACE),
-  AS DATA, WITH ONE INTERPRETER EACH.**
-
-  Layer 2 of the spec language.  Layer 1 is `FormalRV/QParamSpec/QParamExpr.lean` (§1's numeric tower
-  and §2's logic); this file adds the two things that had NOTHING behind them: the 408 kets / 270
-  `⊗`s / 220 `{{ … }}` assertions of §6, and the five surface lines of §7.
-
-  ## §6 IS LAYERED, AND THE LAYERING IS LOAD-BEARING
-
-  The grammar does not define `⊗` on states.  It defines it on WRITERS:
-
-  > `⊗` is legal **between writers only**, on **disjoint** bands.  A writer denotes a band-writing
-  > function, so `⊗` is composition — no Kronecker product exists in this repo for arbitrary bands.
-  > Two superpositions cannot be `⊗`-ed; write the double sum.
-
-  So the three levels are DIFFERENT TYPES here, exactly as they are in the grammar — `Band`,
-  `Writer`, `Ket` — and `⊗` lives on `Writer` alone.  Collapsing them into one type would make
-  `superposition ⊗ superposition` writable, which is the thing the grammar forbids and which no
-  Kronecker product in this repo could interpret.
-
-  ## THE DENOTATION
-
-  A writer denotes `BasisFn → Superposition`: given the ambient basis assignment it returns a
-  formal superposition, because `|+⟩` and `|−⟩` are PRIMITIVE writers (§6) that return two terms,
-  not one.  They were previously called "sugar" for a `ket`, which made `writer ⊗ |−⟩`
-  ungrammatical and ruled out the phase-kickback idiom at 7 sites; they are primitive here.
-
-  **BIT ORDER IS LSB-FIRST, FOR EVERY BAND FORM** (§6): `|x⟩_q[a,b)` gives bit 0 to wire `a`,
-  and `|x⟩_q[lo,hi : s)` gives bit `j` to wire `lo + s*j`.  The strided case was previously
-  undefined, which left every strided ket in `MeasAdder` and `Gidney2025` ambiguous.
--/
 import FormalRV.QParamSpec.QParam.QParamExpr
+
+/-!
+# State assertions and spec blocks of the spec language
+
+This module is layer 2 of the spec language: the state assertions of `GRAMMAR.md` §6 and the five surface
+lines of §7, as data with one interpreter each. Basis states are `BasisFn` and bands `Band` (with
+`Band.wires`); writers `Writer` denote band-writing functions (`Writer.denote`), and `⊗` exists only
+between writers; kets `Ket` (with `Ket.denote`) build sums and scalings, and an `Assertion` is a ket with
+an optional error bound and classical conjuncts. The surface is the spec block `SpecBlock` with its
+`resource` keys (`ResKey`, `Resource`) and `Outcomes`, read by `SpecBlock.pre` under `underBinders`, and
+`Writer.wires`, `Ket.wires` and `Assertion.wires` give the wires an assertion names. Layer 1 is
+`QParamSpec/QParam/QParamExpr.lean` (the numeric tower and logic of `GRAMMAR.md` §1 and §2).
+
+## The layering of §6
+
+The grammar defines `⊗` on writers, not on states: it is legal between writers only, on disjoint
+bands, and denotes composition, since no Kronecker product exists in this repo for arbitrary bands.
+`Band`, `Writer` and `Ket` are therefore different types and binary `⊗` (`Writer.tensor`) is a writer
+constructor, so two superpositions cannot be tensored (write the double sum instead). The indexed
+`Ket.tensorIx` is the iterated `Writer.tensor` and adds no new notion of state.
+
+## Denotation and bit order
+
+A writer denotes `BasisFn → Superposition`, because `|+⟩` and `|−⟩` are primitive writers
+(`Writer.ketPlus`, `Writer.ketMinus`) returning two terms per wire, which keeps `writer ⊗ |−⟩` (the
+phase-kickback idiom) grammatical. Bit order is LSB-first for every band form: `|x⟩_q[a,b)` gives
+bit 0 to wire `a`, and `|x⟩_q[lo,hi : s)` gives bit `j` to wire `lo + s*j`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

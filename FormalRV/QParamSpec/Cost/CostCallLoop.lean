@@ -1,55 +1,38 @@
-/-
-  FormalRV.QParamSpec.CostCallLoop —
-  **A LOOP WHOSE CELL IS A GADGET CALL PRICES FROM THE CALLEE'S OWN `<g>_cost` LEMMA.**
-
-  ## What was in the way
-
-  `Grover.cost_call_forRange_sum` — the rule for a `for` loop with a VARYING cell — takes TWO
-  environments, and its cell hypothesis prices under one while elaborating under the other:
-
-      hcell : ∀ k, (elabAt genv aenv f ((v, lo.eval eenv aenv + k) :: eenv) cell).costN? 0 lenv aenv
-                = some (x k)
-
-  Every `<g>_cost` lemma in this tree is stated with ONE environment in both positions —
-  `Circ.cost? env aenv (elabAt genv aenv f env …)` — so **none of them can instantiate `hcell`**.
-  That is invisible while the cell is a PRIMITIVE (an `X`/`CX` cell prices by `rfl` at any
-  environment, so it never meets the mismatch) and bites the moment the cell is A CALL WITH A
-  PROVED COST LEMMA: `maModMultConst`, `maModMultInPlace`, `mmInPlace`, the `Windowed` /
-  `UnaryLookup` fold rows, and the paper lanes' `Σ`-valued blocks.
-
-  `CostEnvCongr.costN?_env_congr` closes the semantic half — `costN?` does not read its `VarEnv`
-  on a GROUND circuit.  This file closes the *usable* half: it discharges the groundness side
-  condition and re-states both loop rules with `hcell` in the shape the tree already writes.
-
-  ## THE GROUNDNESS SIDE CONDITION IS NOT A NEW INDUCTION — IT IS A `rfl`
-
-  The refusal recorded against these rows said groundness needs "a chain mirroring the cost chain,
-  `isGround_unrollAsc` as the loop step — mechanical, not free", because `ground_of_elab` demands
-  `hasCall = false` and a call-celled loop is exactly the case that fails it.  **That is wrong, and
-  the machine that overturns it predates the problem.**  `Elab.lean` §7b′ ships `groundAfter`, a
-  DECIDABLE certificate whose `.call` arm looks the callee up and recurses into its body, plus
-  `isGround_of_groundAfter` (soundness) and `elab_ge_of_groundAfter` (fuel saturation).
-
-  The certificate never evaluates an index, a loop bound or a predicate, so it closes by `rfl`
-  **at symbolic width** — which is precisely what §7b′ says the `isGround` *decision procedure*
-  cannot do there.  The one real constraint is that `groundAfter` recurses on FUEL, so its fuel
-  must be a NUMERAL (a symbolic `F + 28` leaves the `Nat` match stuck).  Hence `fc`/`hfc`:
-  certify at a numeral `fc`, then `elab_ge_of_groundAfter` saturates it up to the row's `F + fc`.
-  The whole transport is four lines and it is `cost_cell_transport` below.
-
-  ## The shape a lane writes now
-
-      cost_call_forRange_sum_env eenv lenv f fc hfind args rfl rfl hbody (by omega) rfl x
-        (fun k => <callee>_cost … )
-
-  `hga` is `rfl`; `hfc` is `omega`; `hcell` is the callee's own lemma, verbatim, at the loop's
-  extended environment.  Nothing is unrolled, no cost induction is written, and the callee is
-  CITED rather than inlined.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Cost.CostEnvCongr
 import FormalRV.QParamSpec.Basis.CostAlgebra
+
+/-!
+# Loop costs from a called gadget's own cost lemma
+
+This module lets a loop whose cell is a gadget call be priced from the callee's own `<g>_cost` lemma,
+which is stated with one environment where the loop rule's cell hypothesis uses two.
+`cost_cell_transport` turns a one-environment cost fact into the two-environment form, and
+`cost_call_forRange_sum_env` and `cost_call_forRange_const_env` restate the loop rules at the cell's own
+environment. `transport_needs_groundness` shows that the groundness hypothesis is needed.
+
+The loop rule `cost_call_forRange_sum` elaborates the cell under the loop's extended environment but
+prices it under a second environment `lenv`, while every `<g>_cost` lemma uses one environment in both
+places, `Circ.cost? env aenv (elabAt genv aenv f env …)`. A primitive cell prices by `rfl` at any
+environment, so the mismatch only matters when the cell is a call with a proved cost lemma.
+
+## Groundness
+
+`costN?_env_congr` says `costN?` does not read its `VarEnv` on a ground circuit. Groundness of a cell
+that contains calls is certified by `groundAfter` (`FormalRV/QParam/Elab.lean` §7b′), a decidable check
+whose `.call` arm looks up the callee and recurses into its body; `isGround_of_groundAfter` is its
+soundness and `elab_ge_of_groundAfter` saturates its fuel up to the row's fuel. The certificate never
+evaluates an index, loop bound or predicate, so it closes by `rfl` at symbolic width, provided its fuel
+`fc` is a numeral. A lane writes
+
+```
+cost_call_forRange_sum_env eenv lenv f fc hfind args rfl rfl hbody (by omega) rfl x
+  (fun k => <callee>_cost …)
+```
+
+with `hfc` by `omega`, `hga` by `rfl`, and `hcell` the callee's own lemma at the loop's extended
+environment; nothing is unrolled and the callee is cited, not inlined.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CostCallLoop

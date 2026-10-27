@@ -1,27 +1,18 @@
-/-
-  FormalRV.QParamSpec.Basis.MulConstBasis — **MULTIPLY-BY-A-CONSTANT, IN PLACE, SHARED.**
-
-  `mulInPlaceConst` and `mulFromLowConst` are declared by BOTH `CainXu2026.prog` and
-  `GE2021.prog`, and their ENTIRE dependency closure — 13 gadgets: `mulAccConst`,
-  `mulAccConstLow`, `ctrlAddConst`, `cPrepMasked`, `accYSwapG`, `cxCascade`, `relocAdder`,
-  `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ`, `cuccaroUMA` and the two roots — is
-  IDENTICAL in the two files (measured; the one textual difference is a line break in
-  `accYSwapG`'s header).  So this is ONE proof serving FOUR rows.
-
-  THE ALGORITHM.  `acc += cst*x`; `swap(reg, acc)`; `acc += (2^bits - cstInv)*reg`.  After the
-  swap `reg = cst*x` and `acc = x`, so the third stage computes
-  `x - cstInv*cst*x ≡ x - x = 0 (mod 2^bits)` — the accumulator is returned CLEAN and the register
-  holds `cst*x`.  `cst*cstInv % 2^bits = 1` is the block's own `requires`, and it is the ONLY place
-  that hypothesis is used.
-
-  NOTHING HERE MENTIONS A GADGET TABLE.  The lowerings are `rfl` about a particular table and
-  live in each paper's lane; everything below is about `BasisFn`s and `Com`s.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Arithmetic.CascadeBasis
 import FormalRV.QParamSpec.Basis.Arithmetic.ConstPrepBasis
 import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
+
+/-!
+# Shared in-place multiplication by a constant
+
+This module proves `mulInPlaceConst` and `mulFromLowConst`, which `CainXu2026.prog` and `GE2021.prog`
+declare with the same dependency closure, once for both papers. The algorithm adds `cst * x` into the
+accumulator, swaps register and accumulator, and adds `(2^bits - cstInv) * reg`, which returns the
+accumulator clean when `cst * cstInv % 2^bits = 1`. It proves the masked flip (`cmFold`), the controlled
+constant add (`cacAct_spec`), the multiply-accumulate (`macAct_spec`), the swap by three cascades
+(`swapAct_bands`) and the three stages (`mipAct_spec`), with their lowerings, the same circuit as a
+`Gate` for rows over superpositions, the unconditional `addConstInto`, and the frame of untouched wires.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

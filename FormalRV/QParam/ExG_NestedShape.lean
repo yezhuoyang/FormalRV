@@ -1,86 +1,3 @@
-/-
-  FormalRV.QParam.ExG_NestedShape — **EXERCISE G1: THE NESTED SHAPE.**
-
-  The spec is `FormalRV/QParam/SPECS.md` §G1, and it is the compositionality test:
-
-      outer `forRange` over `m`, inner `forRange` over `k`, body a `call` that BORROWS AND
-      RETURNS an ancilla, all under an `embed`.
-
-  Nothing here is a new semantics. The route is the canonical one and only that:
-
-      Circ --[elabAt = Circ.instantiate]--> Circ --[Circ.toBaseCom]--> BaseCom
-        --[comUnitary, Lang/Unitary.lean]--> BaseUCom --[uc_eval / c_eval]--> state
-
-  and the resource route is the independent one:
-
-      Circ --[elabAt]--> Circ --[Circ.cost? | Circ.footprint | Layering.layerWidths]--> Nat
-
-  ## The five obligations, in `SPEC_NORM.md` order
-
-  * `W`  `NestedWF` — pairwise wire distinctness across BOTH bands and the band-fits-`dim`
-    conditions; `nested_W_binders` is the capture half, proved as ten equations rather than
-    assumed. `nested_W_inhabited` exhibits a layout satisfying `W` at every `M`, `K`: a `W`
-    nobody can satisfy makes everything below vacuous.
-  * `S`  `nested_S` — the double composition, CONDITIONAL on the cell exactly as the spec asks.
-    `Realises_unrollAsc` is the general rule ("every trip realises `F k` ⇒ the loop realises the
-    fold"), used twice, once per loop. `nested_S_c_eval` is the same claim on the canonical
-    density channel; `nested_S_confined` says only the accumulator moves.
-  * `A`  `nested_A` — the ancilla is `|0⟩` after EVERY trip of EITHER loop (`partialAct`), by
-    induction over both, hence at the end.
-  * `R`  `nested_R_count` (an exact `Cost`, ∀ M ∀ K), `nested_R_depth` (every Toffoli touches
-    the shared ancilla, so the ASAP schedule is fully serial: `2·M·K` layers of width 1 — E1's
-    disjointness argument PROVABLY fails here, in contrast with B1), `nested_R_space` (the
-    ancilla is REUSED: `M + K + 2` wires while the gate count is `3·M·K`).
-  * `N`  `nested_N_moves`, `nested_N_zero_trip`, `nested_N_binder_capture`, and
-    `nested_N_false_at_alias` — a named configuration where the spec is FALSE, with `S` still
-    true there, which is the whole point of the `A` category.
-
-  ## THE LEMMA THE SPEC SAID THE REPO DOES NOT HAVE
-
-  `SPECS.md` §G1: *"space: the ancilla is REUSED across trips, so qubit count is NOT multiplied
-  by the trip count. … it needs a cardinality/`Nodup` rule that the repo does not have."*
-
-  It did not; it does now, as four general rules, none of them about this gadget:
-
-      `nodup_eraseDups`         `∀ l, (List.eraseDups l).Nodup`   (core ships `mem_eraseDups`
-                                                                   and no `Nodup` companion)
-      `footprint_nodup`         the repo's own `Circ.footprint` is duplicate-free
-      `footprint_length_le`     wires ⊆ L  ⇒  |footprint| ≤ |L|
-      `wires_unrollAsc_subset`  every trip's wires ⊆ L  ⇒  the whole loop's wires ⊆ L
-
-  Together: a loop over `n` trips that reuses one workspace has a footprint bounded by ONE
-  trip's wire budget, not `n` times it. That is the GE2021 recycling claim in miniature, and it
-  is the only reason `nested_R_space` is not `4·M·K`.
-
-  ## AND THE DEPTH RULE, WHICH THE REPO ALSO DID NOT HAVE
-
-  `Layering.lean` validates `toffoliDepth` by `#guard` only (its §4) and contains no theorem.
-  `layerWidthsOf_serial` is the general statement of E1's second clause:
-
-      every operation touches a common wire  ⇒  the ASAP schedule is FULLY SERIAL,
-      i.e. `layerWidths = replicate (Toffoli count) 1`.
-
-  It is the exact converse of B1's disjointness argument, and it is what makes "no parallelism"
-  a theorem here rather than an observation.
-
-  ## Provenance — what is REUSED and not re-derived
-
-  * `FormalRV.QParam.Elab` — `elab_embed`, `elab_forRange`, `elab_call`, `unrollAsc`,
-    `unrollAsc_succ`. Every Layer-1 rule comes from there.
-  * `FormalRV.QParam.Unitary` — `comUnitary`, `comUnitary_useq`, `c_eval_pureOf_label`. The
-    `BaseCom → BaseUCom` extractor is that module's; this file does not define a second.
-  * `FormalRV.QParam.Ex1_ParallelH` — `eval_var_cons_ne` / `eval_var_cons_self` (binder
-    discipline) and `funbool_to_nat_inj_lt` / `basis_vector_inj` (what upgrades §5's
-    action-level counterexample into a refutation of the SPEC).
-  * `FormalRV.Framework` — `f_to_vec_CCX`, `f_to_vec_CNOT_proved`, `update_*`.
-  * `FormalRV.Shor.Program.{WiresFootprint, CostSym, Layering}` — the resource path.
-
-  ## GATES
-
-  No `sorry`, no `admit`, no `decide` / `native_decide`, no new `axiom`. No legacy rail:
-  `Circ.denote`, `Circ.applyNat`, `dSem`, `Circ.runAt`, `toEGate`, `Circ.toGate`, `toGate!`,
-  `Circ.toBaseCom!`, `denoteU`, `nd_eval`, `flatC` appear nowhere below except in this header.
--/
 import FormalRV.Core.FoldMax
 import FormalRV.QParam.Elab
 import FormalRV.QParam.Unitary
@@ -90,6 +7,41 @@ import FormalRV.Shor.Program.Layering
 import FormalRV.Core.GateDecompositions
 import FormalRV.Verifier.ProofGate
 import FormalRV.QParam.DepthOne
+
+/-!
+# Exercise G: a nested loop over a borrowing call
+
+This module proves the compositionality exercise of `FormalRV/QParam/SPECS.md` §G1: an outer and an inner
+`forRange` around a call that borrows and returns an ancilla, all under an `embed` (`nested`). It states
+the well-formedness bundle `NestedWF`, shown satisfiable by `nested_W_inhabited`, elaborates the nest
+(`elab_nested`), and proves the correctness spec `nested_S` through the general loop rule
+`Realises_unrollAsc`, together with ancilla cleanliness. On the independent resource path it proves the
+count, shows that the ancilla is reused, and shows that the disjointness argument for depth fails here.
+
+## Routes
+
+The semantic route is the canonical one: `elabAt` (`Circ.instantiate`) to a ground `Circ`,
+`Circ.toBaseCom` to `BaseCom`, `comUnitary` (`QParam/Unitary.lean`) to `BaseUCom`, then
+`uc_eval`/`c_eval`. The resource route is independent of it: `elabAt`, then `Circ.cost?`,
+`Circ.footprint` or `layerWidths`.
+
+## Obligations, in `SPEC_NORM.md` order
+
+* `W`: `NestedWF`, wire distinctness across both bands and the band-fits-`dim` conditions;
+  `nested_W_binders` proves the capture half and `nested_W_inhabited` satisfies the bundle at every
+  `M`, `K`.
+* `S`: `nested_S`, conditional on the cell, using `Realises_unrollAsc` once per loop;
+  `nested_S_c_eval` on the density channel; `nested_S_confined`, only the accumulator moves.
+* `A`: `nested_A`, the ancilla is `|0⟩` after every trip of either loop (`partialAct`).
+* `R`: `nested_R_count`, the exact `Cost` for all `M`, `K`; `nested_R_space`, `M + K + 2` wires
+  against `3·M·K` gates, from the general rules `nodup_eraseDups`, `footprint_nodup`,
+  `footprint_length_le` and `wires_unrollAsc_subset`, which bound the footprint of a loop that
+  reuses one workspace by one trip's wire budget; `nested_R_depth`, `2·M·K` layers of width 1 by the
+  general rule `layerWidthsOf_serial` (every operation touches a common wire, so the ASAP schedule
+  is fully serial).
+* `N`: `nested_N_moves`, `nested_N_zero_trip`, `nested_N_binder_capture`, and
+  `nested_N_false_at_alias`, a configuration where the spec is false while `S` still holds.
+-/
 
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard (a mistyped identifier
 -- silently becomes a fresh universal variable). Off, as in `Lang/Elab.lean`.

@@ -1,26 +1,14 @@
-/-
-  FormalRV.QParamSpec.Basis.RunwayAddBasis — **THE RUNWAY LAYOUT, AND WHY THE PIECES
-  DO NOT SEE EACH OTHER.**
-
-  A *runway* add is one loop over `P` independent adders, piece `p` using
-      acc band  `[runBase + p*pieceLen, runBase + (p+1)*pieceLen)`
-      add band  `[runBase + P*pieceLen + p*(pieceLen+1), … + pieceLen)`
-      carry     `runBase + P*pieceLen + p*(pieceLen+1) + pieceLen`.
-
-  **THE SPEC QUANTIFIES ONE PIECE AND THE CIRCUIT RUNS ALL OF THEM.**  `gRunwayAdd`'s `ensures`
-  names only piece `p`'s acc band and EVERY piece's carry, so the row is false unless the other
-  `P-1` trips provably leave piece `p` alone.  That is what this module is: the layout, the
-  disjointness, and the fold invariant — all of it arithmetic about `runBase/P/pieceLen`, none of it
-  about a gadget table or a paper.
-
-  WHY SHARED: `GE2021.prog`'s `gRunwayAdd` and `CainXu2026.prog`'s `qclaRunwayAddC` use the
-  SAME layout — only the per-piece adder differs (Cuccaro vs carry-lookahead).  §1–§2 below are
-  stated about an ARBITRARY per-piece `Gate` family with a frame hypothesis, so the QCLA row can
-  reuse them the day `qclaCarry` closes.  §3 instantiates at the relocated Cuccaro adder.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
+
+/-!
+# Runway adder layout and piece independence
+
+This module proves the layout facts of a runway add, one loop over `P` independent adders at fixed
+offsets from `runBase`, as used by `GE2021.prog`'s `gRunwayAdd` and `CainXu2026.prog`'s `qclaRunwayAddC`.
+It defines the accumulator and addend bands (`raAcc`, `raAdd`) and proves their disjointness, the frame
+of one piece's trip on every other piece (`raGt_frame`), the fold in which piece `p` sees exactly one
+trip (`raFold`), well-typedness and the encoding facts a row reads (`raEnc_acc`, `raEnc_carry`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

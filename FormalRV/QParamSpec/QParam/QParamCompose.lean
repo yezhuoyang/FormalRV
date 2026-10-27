@@ -1,57 +1,36 @@
-/-
-  FormalRV.QParamSpec.QParamCompose — **THE STRUCTURAL RULES OF THE RESOURCE JUDGMENT.**
-
-  ## WHY THIS FILE EXISTS
-
-  Owner, 2026-08-21: *"there should be Meta rule, just like Hoare Sequence rule in Hoare Logic, in
-  our Spec language, such that these rule apply to all Scenario, and the prover doesn't need to
-  invent a new theorem just for one specific case. The idea is essentially similar as abstract class
-  in PL: we avoid defining redundant type for similar cases."*
-
-  **AND THE CRITICISM LANDS ON WORK I HAD JUST SHIPPED.**  `FormalRV.Examples.Grover.Gadgets.grover_resource_composes`
-  and `MeasAdderGadgets`'s four `*_is_*` lemmas are five DIFFERENT theorems saying one thing: the
-  cost of a composite is the sum of the costs of its parts.  Each was re-proved by hand at its own
-  arity, over its own hand-written `Cost` `def`s.  That is precisely the redundancy the owner names.
-
-  ## THE JUDGMENT, AND WHY IT IS THE RIGHT ONE
-
-  Hoare's rules compose a JUDGMENT `{A} p {B}`, not a proof about `p` alone.  The resource analogue
-  has to be the WELDED statement — the circuit AND the block together:
-
-      SpecCost env aenv circ b de fuel c   ≡   ∃ cost, Circ.cost? env aenv circ = some cost
-                                                     ∧ specCostOK b de fuel c cost
-
-  The `∃ cost, … = some cost` half is not decoration.  `specCostOK` takes a BARE `Cost` and never
-  mentions a `Circ` (`QParamMeaning.lean:449`), so without the witness the judgment would say
-  "the block evaluates to some numbers" and compose vacuously.  It is also what stops the rule being
-  REFUSAL-SATISFIABLE: `Circ.cost?` is `none` on any un-inlined `call`.
-
-  ## THE RULES
-
-  | rule | Hoare analogue |
-  |---|---|
-  | `SpecCost.intro` | the assignment/atom axiom — a measured cost plus a block that names it |
-  | `SpecCost.seq` | **`{A} p {B} → {B} q {C} → {A} p;q {C}`** — here: costs ADD |
-  | `SpecCost.unrollAsc` | the loop rule — `m` identical cells cost `m ·` one cell |
-  | `SpecCost.conseq` | the rule of consequence — swap a block for one that READS the same |
-  | `SpecCost.det` | not a Hoare rule: a COMPLETE block pins its `Cost`, which is what lets the
-                     side conditions below be checked on the parsed EXPRESSIONS alone |
-
-  Each side condition (`ResourceSum`, `ResourceScale`) is a relation on the parsed `resource`
-  BLOCKS, discharged by arithmetic on `SExpr`s.  So a lane supplies *arithmetic*, never a new rule.
-
-  ## ONE HOME, AND TWO FACTS ARE CURRENTLY IN THE WRONG ONE
-
-  `Grover.cost_seq`, `Grover.cost_unrollAsc_const`, `Grover.cost_add_eq` and `Grover.cost_zero_add`
-  are STRUCTURAL facts about `Circ.costN?` — nothing about Grover — parked in a lane file, which is
-  why `MeasAdderResource.lean` already reaches across to `FormalRV.Examples.Grover.Spec` to use them.  They
-  are consumed here rather than restated (a second copy would be the very defect this file removes);
-  their proper home is beside `costN?` in `GateLang.lean`, and moving them is owed.
--/
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.Basis.CostAlgebra
+
+/-!
+# Structural rules of the spec resource judgment
+
+This module states the resource judgment `SpecCost`, which says a circuit's cost meets a parsed block's
+`resource` column, and its structural rules, so that the cost of a composite follows from its parts
+without a new theorem per case. The side conditions are relations between parsed blocks (`ResourceSum`,
+`ResourceScale`, `ResourceSumOver`), and the rules are `SpecCost.seq`, `SpecCost.unrollAscSum`,
+`SpecCost.unrollAsc`, `SpecCost.conseq` and `SpecCost.seqAdd`; `SpecCost.det` shows that a complete block
+pins its cost. It also gives the semantic sequence rules `SpecTriple.seqBlind`, `SpecTriple.seqFull` and
+`SpecTriple.seqWriter`, and a frame lemma (`frame_of_commuting_replacement`), with negative controls
+throughout.
+
+The judgment welds the circuit to the block: `SpecCost env aenv circ b de fuel c` is
+`∃ cost, Circ.cost? env aenv circ = some cost ∧ specCostOK b de fuel c cost`. `specCostOK` takes a bare
+`Cost` and never mentions a circuit, so without the witness the judgment would only say that the block
+evaluates to some numbers and would compose vacuously.
+
+## The rules and their Hoare analogues
+
+* `SpecCost.intro`: the atom axiom, a measured cost plus a block that names it;
+* `SpecCost.seq`: the sequence rule `{A} p {B} → {B} q {C} → {A} p;q {C}`, with costs adding;
+* `SpecCost.unrollAsc`: the loop rule, `m` identical cells cost `m ·` one cell
+  (`SpecCost.unrollAscSum` for a cell whose cost varies with the trip);
+* `SpecCost.conseq`: the rule of consequence, replacing a block by one that reads the same;
+* `SpecCost.det`: not a Hoare rule; a complete block pins its `Cost`, which is what lets the side
+  conditions be checked on the parsed expressions alone.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

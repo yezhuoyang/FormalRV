@@ -1,28 +1,15 @@
-/-
-  FormalRV.QParamSpec.ProgramsQ — THE GADGET BLOCKS OF THE `.prog` FILES, AND WHAT THEY MUST AGREE WITH.
-
-  THIS MODULE USED TO ALSO CARRY THE PROGRAMS AND FIVE `*_is_the_parsed_file` THEOREMS.  Those
-  are GONE, and their disappearance is the point: `FormalRV/QParamSpec/Programs.lean` now DEFINES the five
-  programs by `prog_def`, so `Programs.dj` and "the parse of `DJLegacy.prog`" are ONE constant.  An
-  equation between them would be `rfl` by identity and would certify nothing.
-  ⇒ A theorem that becomes trivial because the two things it related were merged is a theorem to
-  DELETE, not to keep as reassurance.
-
-  WHAT IS STILL REAL, and why it is here rather than in `Programs.lean`:
-  `prog_def` consumes only a file's `program` section and DISCARDS its `gadget` blocks.  So the
-  gadget definitions are NOT automatically sourced from the files — a hole a negative control
-  caught (editing `djOracle`'s body inside `DJLegacy.prog` moved nothing).  `prog_env` reads those
-  blocks, and §2 checks each against the canonical library entry.
-
-  THE GADGET LIBRARIES THEMSELVES CANNOT MOVE INTO THE `.prog` FILES.  `measAdder`'s eleven
-  gadgets and `lookup`'s live in `FormalRV/Shor/Program/GidneyPrograms.lean`, which is FROZEN and
-  shared with the Shor / GE2021 / Gidney columns; `FormalRV/QParamSpec/Oracles.lean` holds the DJ/Grover ones.
-  So for gadgets the honest arrangement is the one below — the file is checked against the library,
-  not the other way round — and that asymmetry with the programs is deliberate and recorded.
--/
 import FormalRV.QParamSpec.FromProg
 
 import FormalRV.QParamSpec.GadgetLibrary
+
+/-!
+# Gadget blocks of the exercise `.prog` files
+
+This module checks the gadget blocks of the five exercise `.prog` files, which `prog_def` does not read,
+against the canonical gadget library: `dj_gadgets_are_the_parsed_file` and its siblings show that each
+file's parsed gadgets agree with the library entries (`gadgetsAgree`), and `parsed_gadget_counts` pins
+how many each file declares.
+-/
 
 namespace FormalRV.QParamSpec.ProgramsQ
 

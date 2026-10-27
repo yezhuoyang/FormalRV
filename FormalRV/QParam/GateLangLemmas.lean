@@ -1,32 +1,16 @@
-/-
-  FormalRV.QParam.GateLangLemmas
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  **THE `gateShift` / `GExpr.eval` MICRO-LEMMAS — one copy each.**
-
-  ## WHY THIS FILE EXISTS
-
-  Two facts that every lowering column needs were re-proved once per column:
-
-  | lemma | copies before | where |
-  |---|---|---|
-  | `gateShift_zero`    | 4 | `QParam/ExD_CtrlEmbedIte`, `QParam/ExI_Adder`, `Shor/ProgramAdapters/GE2021/QROM/LeafBridge`, `Shor/ProgramAdapters/Semantics/Gate/CircTwoRailBridge` |
-  | `eval_var_cons_ne`  | 4 | `Examples/Shor/Structure`, `QParam/Ex1_ParallelH`, `QParam/ExH_QFT`, `Shor/ProgramAdapters/GE2021/IdealQFT/UnlookupChannel` |
-
-  Each set proves ONE proposition; the copies differ only in binder names and in whether the
-  induction is written with `simp`, `show`+`rw`, or `rfl`.  Two of the `eval_var_cons_ne` copies
-  are `private`, which is how four copies of a one-line `simp` survived a name census.
-
-  ## WHY IT LIVES HERE
-
-  `gateShift` and `GExpr.eval` are both fixed by `FormalRV/QParam/GateLang.lean`, and this file
-  imports that and nothing else, so it sits directly above the definitions and below every
-  consumer (`QParam/`, `Examples/`, `Shor/ProgramAdapters/`).  It shares `GateLang.lean`'s
-  namespace, so a consumer already inside `FormalRV.Shor.Program.GateLang` — or already `open`ing
-  it, which every consumer is — picks the lemmas up unqualified and needs no call-site edit.
--/
 import FormalRV.QParam.GateLang
 import FormalRV.Core.Symbolic.EvalSimpEnvSet
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Shared `gateShift` and `GExpr.eval` lemmas
+
+This module proves, once and in the namespace of `FormalRV/QParam/GateLang.lean`, that a zero `gateShift`
+is the identity on gates (`gateShift_zero`) and a nonzero one is not (`gateShift_succ_ne`). It also
+re-exports the variable-lookup lemmas `eval_var_cons_ne` and `eval_var_cons_self` from
+`FormalRV.Symbolic.NExpr`. Consumers in `QParam/`, `Examples/` and `Shor/ProgramAdapters/` import them
+from here.
+-/
 
 namespace FormalRV.Shor.Program.GateLang
 

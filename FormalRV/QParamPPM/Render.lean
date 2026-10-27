@@ -1,33 +1,13 @@
-/-
-  FormalRV.QParamPPM.Render
-  ─────────────────────────
-  **THE `.qppm` PRINTER — one language at the PPM layer, and now it can be WRITTEN as well as read.**
-
-  `Body = QParamPPMAST`: the `.qppm` surface and the descent AST are the SAME object, which is why adding
-  this layer did not grow the one-syntax-per-layer ratchet.  What was missing was a way OUT.
-  `Parser.lean`/`File.lean` read `.qppm`; nothing wrote it.  So the corpus emitters could not produce
-  a structure-preserving artifact even though `Circ.toQParamPPMAST` produces a structure-preserving TERM,
-  and they went through `QParamPPMAST.eventsIn` — the INLINER — instead.
-
-  WHAT THAT COST, MEASURED.  `Grover.prog` declares SEVEN gadgets and ELEVEN loops.  In the
-  emitted `.ppm`, `.qec` and `.sysprog` there were ZERO of each: `groverIterate`, `groverDiffusion`,
-  `groverOracle`, `mcz`, `andChain`, `andChainRev`, `groverStep` did not survive the arrow.  Every
-  `gadget`/`for` string a grep found in those files was inside a COMMENT.
-
-  THE CORRECT ARROW WAS ALREADY THERE.  `Circ.toQParamPPMAST` maps `.call → .call`, `forRange →
-  forRange`, and lowers ONLY the leaves — `H q` to three `rot` (the Z–X–Z Euler decomposition),
-  `Rz q k` to one, `X`/`CX`/`CCX` to `gate`, `measure` to `meas`, `cif` to `cond`.  That is exactly
-  "locally compile the gates to PPM, do not inline".  Its own comment says the alternative "is
-  fuel-bounded and loses the loop and gadget structure this layer exists to keep".
-
-  ## THE PRINTER IS TOTAL, AND THAT IS THE POINT
-
-  Every `QParamPPMAST` constructor has a case here and a production in `File.lean`.  A printer with a
-  hole would put the corpus back where it was: unable to write down what the arrow builds, and
-  routed through an inliner to compensate.  `renderBody` therefore takes no `Option` and has no
-  fallback case — a new constructor is a COMPILE ERROR at the place that must decide how it reads.
--/
 import FormalRV.QParamPPM.Ast
+
+/-!
+# Printer for `.qppm` programs
+
+This module renders `QParamPPMAST` back to `.qppm` text, so that emitters can write a
+structure-preserving artifact from `Circ.toQParamPPMAST`, keeping gadgets and loops. It prints the leaves
+(`axisOf`, `gateOf`, `rotOf`, `mapOf`, `predOf`), the body (`renderBody`), gadgets (`renderGadget`) and
+whole files (`renderFile`).
+-/
 
 namespace FormalRV.QParamPPM.Render
 

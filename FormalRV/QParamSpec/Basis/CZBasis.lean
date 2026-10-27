@@ -1,18 +1,14 @@
-/-
-  FormalRV.QParamSpec.Basis.CZBasis — **`CZ` ON A BASIS STATE IS THE SIGN `(-1)^(a∧b)`.**
-
-  `Circ.CZ a b` is `.ctrl a (.Rz b 0)`, and `GateLangLower` emits it as a FIVE-GATE term —
-  `Rz(-π/2) a ; CNOT a b ; Rz(π/2) b ; CNOT a b ; Rz(-π/2) b` — because `Gate` has no `CZ` and the
-  frozen program layer cannot import the controlled-phase theory.  So a row that wants the sign has
-  to compose the five, and this is that composition, once.
-
-  THE MIDDLE `CNOT` PAIR RESTORES THE TARGET: `b ↦ b ⊕ a ↦ b`.  So the map on bit values is the
-  IDENTITY and everything the gadget does is in the scalar — which is why a `CZ` layer is a phase
-  row and not a basis row.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.AscProductBasis
+
+/-!
+# `CZ` on a basis state as the sign `(-1)^(a ∧ b)`
+
+This module composes the five-gate lowering of `Circ.CZ a b` and shows that it acts on a basis state as
+the sign `(-1)^(a ∧ b)` (`f_to_vec_cz`, `toBaseCom_cz`), the middle `CNOT` pair restoring the target. It
+then treats a masked cell present only when a classical table bit is set (`czCell`, `czCellMat_on_basis`)
+and the grid `for mL: for mH: if mask: CZ(lo mL, hi mH)` (`czGridMat_on_basis`), with
+`czGridMat_on_basis_is_satisfiable` showing that the grid really flips a sign.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

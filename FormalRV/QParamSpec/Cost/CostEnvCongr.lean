@@ -1,41 +1,23 @@
-/-
-  FormalRV.QParamSpec.CostEnvCongr —
-  **`Circ.costN?` DOES NOT READ ITS `VarEnv` ON A GROUND CIRCUIT.**
-
-  **WHY THIS EXISTS, AND WHAT IT UNBLOCKS.**  `Grover.cost_call_forRange_sum` — the rule for a
-  loop with a VARYING cell — takes TWO environments, and its cell hypothesis is
-
-      hcell : ∀ k, (elabAt genv aenv f ((v, lo.eval eenv aenv + k) :: eenv) cell).costN? 0 lenv aenv
-                = some (x k)
-
-  The cell is ELABORATED under `("k", …) :: eenv` but PRICED under `lenv`.  Every `<g>_cost` lemma
-  in this tree is stated with ONE environment in both positions
-  (`Circ.cost? env [] (elabAt … env …)`), so **none of them can instantiate `hcell`**.
-
-  That is invisible while the cell is a PRIMITIVE — `maPrepConst` / `maPrepMasked` price their
-  `X` / `CX` cell by `rfl` at any environment, so they never meet it.  It bites the moment the cell
-  is A CALL WITH A PROVED COST LEMMA, which is exactly the shape of
-  `maModMultConst`, `maModMultInPlace`, `mmInPlace`, the `Windowed` / `UnaryLookup` fold rows and
-  the paper lanes' `Σ`-valued blocks.  The refusal recorded against those rows as
-  "needs `cost_unrollAsc_sum` at a cell that is itself a call — one step, not a rail hole" was
-  wrong: it IS a rail hole, and this is it.
-
-  **THE HYPOTHESIS CANNOT BE "the term is closed".**  These rows live at a SYMBOLIC width, where
-  `elabAt` produces `unrollAsc … (m+1)` and no kernel reduction finishes.  `isGround` is the right
-  hypothesis precisely because it is PROVABLE there without being COMPUTABLE there —
-  `Elab.isGround_unrollAsc` discharges it for an unrolled loop from a per-cell witness, which is
-  what `Elab.lean` §7b′ says the decidable certificate cannot do.
-
-  **THE PROOF IS A STRUCTURAL INDUCTION, NOT A COST INDUCTION.**  Nothing here walks a loop or
-  re-derives a tally; it is the twin of `CircGround.applyNat_env_congr` and `denote_env_congr` at
-  the `Cost` carrier.  `Circ.costN?` (`QParam/GateLang.lean:1997`) reads `env` in exactly three
-  arms — `.Rz` (through `k.eval env aenv`), `.ite` (the predicate) and the loop bounds — and
-  `isGround` makes `.ite`, `.call` and all three loop constructors `false` outright while forcing
-  `isLitE` on `Rz`'s angle.  So every arm is either `rfl`, the induction hypothesis, or vacuous.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParam.Elab
+
+/-!
+# The cost of a ground circuit does not read its environment
+
+This module proves that `Circ.costN?` gives the same result in any `VarEnv` on a ground circuit
+(`costN?_env_congr`), using `litE_eval_congr` for literal expressions. This lets a cost lemma stated with
+one environment instantiate a loop rule's cell hypothesis, which prices under a different environment.
+`costN?_cifPar` and `costN?_keptParity` show that a record-parity node `Circ.cifPar` costs its body once.
+
+The loop rule `cost_call_forRange_sum` elaborates its cell under the loop binder pushed onto one
+environment and prices it under another. A `<g>_cost` lemma states one environment in both positions,
+so without this theorem it cannot discharge that cell hypothesis when the cell is itself a call.
+
+The hypothesis is `isGround`, not closedness of the term: at a symbolic width `elabAt` produces an
+`unrollAsc` that no kernel reduction finishes, yet `isGround_unrollAsc` proves groundness from a
+per-cell witness. The proof is a structural induction, not a cost induction: `Circ.costN?` reads its
+environment only in the `Rz` angle, the `ite` predicate and the loop bounds, and `isGround` rejects
+`ite`, `call` and the three loop constructors and forces a literal `Rz` angle (`isLitE`).
+-/
 
 namespace FormalRV.QParamSpec.CostEnvCongr
 

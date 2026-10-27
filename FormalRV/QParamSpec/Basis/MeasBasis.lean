@@ -1,29 +1,16 @@
-/-
-  FormalRV.QParamSpec.Basis.MeasBasis — **A MEASURING CELL IS A BASIS MAP, SO IT RIDES
-  THE ORDINARY BASIS RAIL.**
-
-  **THE BASIS RAIL WAS NEVER RESTRICTED TO UNITARY CIRCUITS, AND THE WHOLE CORPUS HAS BEEN
-  READ AS IF IT WERE.**  `BasisRail` §5's `c_eval_loop_basis` asks of a cell exactly one thing —
-
-      ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f)
-
-  — and NOTHING about the cell being a gate.  `Com.meas` satisfies it: on a basis state the outcome
-  is determined, so the measurement is an `if`, not a sum (`CircMeasuredRailBridge`'s
-  `c_eval_meas_pureOf`, which has been in the tree the whole time).
-
-  ⇒ `scripts/surveys/survey_basis_rows.py`'s `basis` column, which EXCLUDES any gadget that transitively
-  measures, is more conservative than the rail it is named after.  A measuring gadget whose
-  `ensures` is a basis writer can be closed by §4 `specTriple_of_basis_relabel` like any other row
-  — no release calculus, no stabilisation arm, no density-matrix algebra.  See
-  [[basis-column-means-one-rail-not-reachability]].
-
-  WHAT IS HERE: the three spelling bridges the rail needs to talk to the measured column, the
-  measure-and-copy CELL of `cxExpMeasure`/`gExpAllMeasure`, and what that cell does per wire.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge
+
+/-!
+# Measuring cells as basis maps on the basis rail
+
+This module shows that a measuring cell satisfies the basis-rail hypothesis, since a measurement of a
+basis state has a determined outcome (`c_eval_meas_pure`), so a measuring gadget with a basis-writer
+`ensures` can be closed like any other row. It treats the measure-and-copy cell
+`measure q ↦ c[s]; when c[s]: CX(q,t); X(q)` (`emCellCom`, `emCell_basis`), its loop over three
+unit-stride bands (`emFold`, `emLoop_basis`) and lowering (`emLower`), and proves the row of
+`cxExpMeasure` and `gExpAllMeasure` as `specTriple_of_expMeasure`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

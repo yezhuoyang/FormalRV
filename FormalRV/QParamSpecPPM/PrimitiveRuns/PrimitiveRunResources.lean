@@ -1,6 +1,16 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunFrame
 import FormalRV.QParamSpecPPM.Capsules.ResourceCommutation
 
+/-!
+# Resource locality and commutation of primitive rotation runs
+
+This module proves that the junk of primitive rotations is additive (`additive_comp`,
+`conditional_additive`, `primitive_additive`), that its touched wires are in range (`touched_bounded`)
+and that it is local to unitaries commuting on those wires (`primitive_local`). `primitive_commutes`,
+`fold_commutes` and `commutes` show that the junk of a primitive rotation, of a step list and of a whole
+ready run commutes with any command fresh on the touched wires.
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PrimitiveRunResources

@@ -1,22 +1,14 @@
-/-
-  FormalRV.QParamSpec.Basis.AscGateFrame — a loop of gate cells read wire by wire, for any cells.
-
-  `CcxLevelBasis` computes one loop of `CX`/`CCX` cells whose wires are affine in the trip. A loop
-  of loops (a fan-out tree) and a loop whose wires are not affine (`cBase + 2^j - 1`) are outside
-  it. The two facts here ask nothing of the cells but which wires they touch:
-
-    - a wire no trip touches keeps its value                                 (`ascGate_off`),
-    - a wire only trip `k₀` touches holds that trip's value on the loop's
-      input, when no earlier trip touches what the trip reads               (`ascGate_at`),
-    - a loop whose trips carry a sequence of states carries the first to
-      the last                                                              (`ascGate_states`).
-
-  A loop of loops is read by nesting them. `cxAsc_off`/`cxAsc_at` are the two facts for one loop
-  of `CX`s with arbitrary wire maps; `cxLevel_off`/`cxLevel_at` are their affine case.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# Reading a loop of gate cells wire by wire
+
+This module proves three facts about an ascending loop of gate cells that depend only on which wires the
+cells touch: a wire no trip touches keeps its value (`ascGate_off`), a wire only trip `k₀` touches holds
+that trip's value when no earlier trip touches what it reads (`ascGate_at`), and a loop whose trips carry
+a sequence of states carries the first to the last (`ascGate_states`). `cxAsc_off` and `cxAsc_at` are the
+two facts for a loop of `CX` gates with arbitrary wire maps.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

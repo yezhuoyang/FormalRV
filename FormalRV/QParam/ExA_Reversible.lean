@@ -1,77 +1,44 @@
-/-
-  FormalRV.QParam.ExA_Reversible — **EXERCISE A: `skip`, `seq`, `X`, `CX`, `CCX`.**
-
-  The contract is `FormalRV/QParam/SPECS.md` §A1 (`skip`), §A2 (`seq`), §A3 (`X`/`CX`/`CCX`).
-  Everything below is stated on the canonical path and nowhere else:
-
-      Circ --[elabAt = Circ.instantiate]--> Circ --[Circ.toBaseCom]--> BaseCom --[c_eval]--> state
-
-  and the resource path (`Circ.cost?` / `Circ.costSymN` / `Layering.opSupports`) is entered from
-  `elab` and never from the correctness path. No legacy rail is used: `Circ.denote`,
-  `Circ.applyNat`, `dSem`, `Circ.runAt`, `toEGate`, `Circ.toGate`, `toGate?`, `toBaseCom!`,
-  `nd_eval`, `flatC`, `denoteU` appear in this file only inside prose (grep-checked). The one-call
-  entry points of `FormalRV/QParam/Unitary.lean` (`circUnitary?`, `circCostSym?`) are REUSED, not
-  re-derived.
-
-  One name deserves care, because it is one letter from a forbidden rail: `Gate.applyNat`
-  (`FormalRV.BQAlgo.Gate.applyNat`) IS used, and it is NOT `Circ.applyNat`. It is the TARGET's own
-  reversible-classical semantics — a function `Gate → (Nat → Bool) → (Nat → Bool)`, defined in
-  `Arithmetic/Correctness.lean`, with no `Circ` anywhere in its type. It is the Layer-2 vocabulary
-  `Ex2_AdderCorrect.lean` already composes through. The forbidden `Circ.applyNat` is the rival
-  ON-SYNTAX bit-value interpretation of the LANGUAGE; nothing in this file mentions it.
-
-  ---------------------------------------------------------------------------------------------
-  ## THREE DEFECTS IN THE SPEC AS WRITTEN — each one a theorem below, not an opinion
-
-  **D-A3-W. `A3`'s `W` line is INCOMPLETE.** It lists only distinctness (`CX a b` needs `a ≠ b`;
-  `CCX` pairwise distinct) and says nothing about the index BOUND. But the `S` line is a claim
-  about a `dim`-qubit state, and it is false without `wire < dim`: `Gate.WellTyped dim` — the
-  hypothesis of every basis-action lemma in the repo — is `q < dim` for `X`, and
-  `a < dim ∧ b < dim ∧ a ≠ b` for `CX`. `B2`'s `W` line does say "target wire `< dim`", so the
-  omission in `A3` is an inconsistency inside the spec file, not a convention. Carried below as an
-  explicit hypothesis (`hq`, `ha`, `hb`, `hc`), exactly as `B1`'s band condition is.
-
-  **D-A3-N. `A3`'s claim that `CX q q` "falsifies `Circ.reverseOk`" is FALSE.**
-  `Circ.reverseOk` (`GateLang.lean:592`) is a purely CONSTRUCTOR-LEVEL predicate: its arms name
-  `.measure`, `.Rz`, `.call`, `.prim` and fall through with `| _ => true`. It never evaluates an
-  index, so it cannot see that a `CX`'s two wires coincide — `reverseOk_CX_self` below proves
-  `Circ.reverseOk (Circ.CX q q) = true` at ∀ `q`. The *semantic* half of the spec's claim is
-  correct and is proved here (`CX_self_not_involutive`): `CX q q` resets its wire and is not
-  self-inverse. So the repo's own reversibility checker ACCEPTS a term that is not reversible —
-  the spec named the right defect and the wrong detector.
-
-  **D-A2-R. `A2`'s depth clause "equality iff supports meet" is FALSE** (the ⇐ direction).
-  `depth_meet_but_strictly_less` exhibits, at ∀ pair of distinct wires `u ≠ v`,
-
-      a := X u ⨾ X v ⨾ X u   (depth 2)      b := X v   (depth 1)
-      supports MEET (both touch `v`)  and yet  depth (a ⨾ b) = 2 < 3 = depth a + depth b.
-
-  The `≤` half is a theorem here (`circDepth?_seq_le`, ∀ abstract `a`, `b`). "Equality iff supports
-  meet" is not repairable by strengthening the proof: it is arithmetically wrong, because a shared
-  wire can be free at the join. The corrected clause is: `≤` always, with equality when the two
-  ends *serialise on a common wire*, and strict `<` available whenever the join is disjoint
-  (`circDepth?_seq_lt_of_disjoint`, `circDepth?_seq_eq_of_meet`).
-
-  ## ONE CORRECTION OF RECORD ABOUT THIS LANE'S OWN INFRASTRUCTURE
-
-  `FormalRV/QParam/Unitary.lean` §7 records "there is no `Circ → layers` function in the tree at
-  all". That is FALSE: `FormalRV/Shor/Program/Layering.lean` has been shipping `opSupports`,
-  `stepSched`, `layerWidths` and `toffoliDepth` — a full ASAP scheduler on `Circ` — since before
-  this suite existed. What is true is narrower and is why §4 below exists: `toffoliDepth` counts
-  **Toffoli layers only** (`stepSched`'s Clifford branch propagates ready-times but occupies no
-  layer, by design — the paper prices Toffolis), so it reports `0` for `X`, for `CX`, and for every
-  Clifford circuit. It therefore cannot state `A3`'s "depth: 1 each". §4 REUSES the shipped
-  support extractor `Layering.opSupports` — the part that is about wires — and adds only the
-  all-gates ASAP fold on top of it.
-
-  Kernel-clean: no `sorry`, no `admit`, no `decide` / `native_decide`, no new axiom;
-  `#verify_clean` on every deliverable.
--/
 import FormalRV.QParam.Unitary
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.Program.Layering
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Exercise A: `skip`, `seq` and the reversible leaves
+
+This module proves the specification of `skip`, `seq`, `X`, `CX` and `CCX` from
+`FormalRV/QParam/SPECS.md` on the canonical path `elabAt`, `Circ.toBaseCom`, `c_eval`. It shows that the
+unit laws of `seq` fail syntactically (`seq_skip_left_ne`) but hold after elaboration, proves the target
+action of each leaf (`X_target`, `CX_target`, `CCX_target`) and the composition laws, and states the
+correctness specs (`skip_S`, `X_S`, `CX_S`, `CCX_S`, `seq_S`) through `circUnitary?`. Non-vacuity facts
+such as `CX_self_resets` mark configurations where a leaf misbehaves, and the resource specs are read
+through the shipped cost walks.
+
+The resource path (`Circ.cost?`, `Layering.opSupports`) starts from the elaborated circuit and is
+never entered from the correctness path. `Gate.applyNat`, used by the target-side statements, is
+the target's Boolean-function semantics of a `Gate` (`FormalRV/Arithmetic/Correctness.lean`), not
+an interpretation of `Circ`.
+
+## Three defects in the specification
+
+Each is established by a theorem below.
+- `A3`'s well-formedness line lists only distinctness, but its semantic claim about a `dim`-qubit
+  state is false without `wire < dim` (`Gate.WellTyped`), so the bounds are explicit hypotheses
+  (`hq`, `ha`, `hb`, `hc`).
+- `A3` says `CX q q` falsifies `Circ.reverseOk`. It does not: `reverseOk` is a constructor-level
+  check that accepts `CX q q` for every `q` (`reverseOk_CX_self`), although `CX q q` resets its wire
+  and is not self-inverse (`CX_self_not_involutive`).
+- `A2`'s depth clause "equality iff supports meet" is false in the reverse direction, because a
+  shared wire can be free at the join (`depth_meet_but_strictly_less`). What holds is `≤` always
+  (`circDepth?_seq_le`), equality when the two ends serialise on a common wire
+  (`circDepth?_seq_eq_of_meet`), and strict `<` possible on disjoint supports
+  (`circDepth?_seq_lt_of_disjoint`).
+
+`Layering.toffoliDepth` charges a layer only to Toffolis and is `0` on Clifford circuits, so it
+cannot state `A3`'s "depth 1 each"; §4.2 reuses the extractor `Layering.opSupports` and adds an
+all-gate ASAP fold (`asapDepth`, `circDepth?`). §6 lists what is not closed.
+-/
 
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard (a mistyped identifier
 -- silently becomes a fresh universal variable). Off, exactly as in `Lang/Elab.lean`.

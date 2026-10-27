@@ -1,33 +1,14 @@
-/-
-  FormalRV/QParamPPM/QuarterRotAlgebra.lean — **THE XOR-PARITY TRICK, PROVED.**
-
-  WHAT THIS DISCHARGES, AND WHAT IT DOES NOT.
-
-  `Descent/QParamPPM.lean`'s `quarterRot` corrects a π/4 rotation with TWO INDEPENDENT `when`s:
-
-      measure (P ⊗ Z_anc) -> m[k]
-      measure X_anc       -> m[k+1]
-      when m[k]:   frame <P>
-      when m[k+1]: frame <P>
-
-  The ground rail's `lowerRotN` writes the same correction as `.correct [c, c+1] P` — an XOR
-  PARITY of two outcomes.  **`QParamPPMAST` has no parity condition**: `.cond` takes ONE site, and
-  nesting two gives AND, not XOR.  The claim that makes `quarterRot` expressible at all is:
-
-      applying `P` once per SET outcome applies `P^(m₀ + m₁)`, and since `P·P = I`
-      that is `P^(m₀ ⊕ m₁)` — the parity `.correct` asks for.
-
-  THAT CLAIM WAS ONLY EVER CHECKED NUMERICALLY (`validate_ppm_quarter_arm.py` §A, 680/680).
-  It is the ONE step of the gadget that is pure algebra rather than physics, so it is the one step
-  that should be a THEOREM rather than a measurement.  This file makes it one.
-
-  **IT IS NOT THE WHOLE OBLIGATION.**  The open piece is still that the four-branch gadget
-  realises `exp(∓iπP/4)` as a CHANNEL — projectors, the `|Y+⟩` ancilla, Born weights.  This file
-  proves only that the two `cond`s compose to the parity correction; the physics of WHY that
-  parity is the right correction is not here.  Recorded honestly:
-  `.refactor/PROMPT_QPARAMPPM_FRESH_SESSION.md` §4(b).
--/
 import FormalRV.PPM.Semantics.PPMDenote
+
+/-!
+# Two record-conditioned corrections as one parity correction
+
+This module proves that the two independent `when` corrections of the `quarterRot` gadget apply the
+parity correction of the ground lowering: applying `P` once per set outcome applies `P` to the power of
+the XOR of the outcomes, since `P · P = 1`. `condCorr_compose` and `twoConds_eq_parityCorrect` state
+this, `corrOp_sq` gives the square law, and `condCorr_odd_is_not_identity` and `neg_arm_flips_parity` are
+the non-vacuity facts.
+-/
 
 namespace FormalRV.QParamPPM.QuarterRotAlgebra
 

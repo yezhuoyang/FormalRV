@@ -1,22 +1,12 @@
 import FormalRV.QParamSpec.Core.ProgramSource
-/-
-  FormalRV.QParamSpec.Core.SourceLoad — **PATH → SOURCE TEXT. ONE HOME, BOTH RAILS.**
 
-  Everything that turns a `.prog` PATH into the STRING a parser sees lives here, and nowhere else.
-  Two readers need it and they are on opposite rails:
+/-!
+# Program path resolution and source loading
 
-    * the PROGRAM rail — `FromProg.lean`'s `prog_def` / `prog_env` / `spec_def`, over `Parser.lean`
-    * the SPEC rail    — `QParamFromProg.lean`'s `qparmspec_def` / `qparmspec_defs`, over
-                         `QParamParser.lean`
-
-  **WHY A SHARED MODULE AND NOT AN IMPORT BETWEEN THE TWO.**  Either rail could have imported the
-  other, and both directions are wrong: the spec rail would drag in the whole program parser, or the
-  program rail would depend on the spec grammar it predates.  This module depends on NOTHING but
-  `IO` and `String`, so it couples nothing.  It is also the only way `use` can mean the same thing
-  on both rails — two implementations of file inclusion would be exactly the second rail the
-  one-home rule forbids.
-
-  No `sorry`, no `axiom`, no `native_decide`.
+This module turns a `.prog` path into the string a parser sees, for both the program rail (`prog_def`,
+`prog_env` and `spec_def` over `Parser.lean`) and the spec rail (`qparmspec_def` over
+`QParamParser.lean`). `resolveProgPath` resolves a path, `expandUses` expands `use` inclusions, and
+`loadProg` combines them. It depends only on `IO` and `String`, so `use` means the same on both rails.
 -/
 
 namespace FormalRV.QParamSpec.Core.SourceLoad

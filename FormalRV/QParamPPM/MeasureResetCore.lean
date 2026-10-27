@@ -1,43 +1,29 @@
-/-
-  FormalRV.QParamPPM.MeasureResetCore
-  ───────────────────────────────────
-  **THE `mz` GADGET'S CHANNEL — measure-and-reset, at general `dim` and general wires.**
-
-  `DJ.qppm` (and `primer.qppm`) ship
-
-      gadget mz(q0, cb):
-        measure Z q[q0] -> c[cb]
-        when c[cb]:
-          frame X q[q0]
-
-  whose spec is `ensures {{ |0⟩_q[q0] }}` — the WRITER arm.  This file proves the channel fact that
-  makes it true, and it is the smallest genuinely-measuring gadget in the corpus: ONE ladder rung,
-  ONE measurement, ONE correction.  No `|Y+⟩`, no four branches, no `S`.
-
-  ## THE ARGUMENT, AND IT IS A SUPPORT ARGUMENT — NOT A BRANCH ENUMERATION
-
-  Write `L = CNOT(q,a)`.  The compiled body is `L ; meas a (X c) ; L ; meas c (X q)`.
-
-  | step | what it does to the SUPPORT |
-  |---|---|
-  | `L` on a state clean at `a` | lands in the CORRELATED subspace `a = q` (`cnot_conj_proj0`) |
-  | `meas a` | splits it into `q=a=1` and `q=a=0`, writing `c` on the first |
-  | `L` again | restores `a` to `\|0⟩` on both (`L` is an involution) |
-  | `meas c` | selects: `c=1` gets `X_q` and lands at `q=0`; `c=0` is already `q=0` |
-
-  ⇒ both branches end supported on `|0⟩_q`, which is exactly `satisfiesWriter`.
-
-  **THE BRANCHES ARE COLLAPSED HERE, ONCE, AND THE RESULT IS A SUPPORT STATEMENT** — an object a
-  caller composes with, never re-expands.  That is the encapsulation discipline: the two outcome
-  branches are an implementation detail of `mz`, invisible above it.
-
-  `a` AND `c` MUST START CLEAN, and that is not decoration: on a dirty `c` the final conditional
-  fires on stale data and the reset FLIPS a correct answer.  The spec language supplies it — an
-  `assumes` pins every wire it does not name to `|0⟩` — so the hypothesis is discharged, not
-  assumed away.
--/
 import FormalRV.QParamPPM.LadderConjugation
 import FormalRV.Core.DensitySem
+
+/-!
+# Channel of the `mz` measure-and-reset gadget
+
+This module proves the channel fact behind the `mz` gadget
+(`measure Z q[q0] -> c[cb]; when c[cb]: frame X q[q0]`) at general `dim` and wires: `mz_lands_in_zero`
+shows that the compiled body leaves the data qubit in `|0⟩`. The argument tracks supports (`SuppAt`)
+rather than enumerating branches: the ladder rung lands a clean ancilla in the correlated subspace
+(`cnot_conj_proj0`, `Corr`), the measurement splits it, and the correction selects `q = 0` on both
+branches, with the record a classical copy of the qubit (`Copies`).
+
+## Argument
+
+With `L = CNOT(q, a)`, the compiled body `mzComC` is `L ; meas a (X c) ; L ; meas c (X q)`:
+* `L` on a state clean at `a` lands in the correlated subspace `a = q` (`cnot_conj_proj0`);
+* `meas a` splits it into `q = a = 1` and `q = a = 0`, writing `c` on the first;
+* the second `L` restores `a` to `|0⟩` on both branches (`L` is an involution);
+* `meas c` applies `X_q` when `c = 1`, landing at `q = 0`; the `c = 0` branch is already at `q = 0`.
+
+Both branches end supported on `|0⟩_q`, the shape of the writer obligation `satisfiesWriter`. The
+branches are collapsed once, here, into a support statement that callers compose with and never
+re-expand. The ancilla `a` and the record `c` must start clean: on a dirty `c` the final
+conditional fires on stale data and flips a correct answer.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -577,7 +563,7 @@ noncomputable def mzComC (dim q a c : Nat) : BaseCom dim :=
             (Com.useq Com.cskip Com.cskip)))))
     (Com.meas c (Com.useq Com.cskip (Com.embedU (BaseUCom.X q))) Com.cskip)
 
-/-- **`mz` LANDS IN `|0⟩_q`** — the header's table, as one `exact` chain over §5's lemmas.
+/-- **`mz` LANDS IN `|0⟩_q`** — the module docstring's argument, as one `exact` chain over §5's lemmas.
 `a` AND `c` MUST START CLEAN; the spec language supplies that (an `assumes` pins every unnamed
 wire to `|0⟩`), and the `ppmSpecSat` row discharges it from the `assumes` rather than assuming it.
 The proof never unfolds `c_eval` by defeq — `simp only` with the two constructor rewrites, then

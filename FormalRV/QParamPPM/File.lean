@@ -1,24 +1,14 @@
-/-
-  FormalRV.QParamPPM.File
-  ───────────────────────
-  **THE WHOLE-FILE READER — `.qppm` text to a `QppmFile`.**
-
-  Block structure is by INDENTATION, using the SAME `indentOf` the `.prog` reader uses.
-
-      params  n, rec
-      program[q: rec + n, c: n]:
-        for 0 <= i < n:
-          measure Z[i] -> c[i]
-          when c[i]:
-            frame X[i]
-
-  QParamPPM's LEAVES (`measure`/`frame`) over QParam's STRUCTURE (`for`/`@ shift`).  That split
-  is the design: one grammar, different leaves.
-
-  No `sorry`, no `native_decide`.  The block reader is `partial`, so no termination obligation
-  arises — the alternative was a fuel parameter that would silently truncate a deep program.
--/
 import FormalRV.QParamPPM.Parser
+
+/-!
+# Whole-file reader for `.qppm` programs
+
+This module parses `.qppm` text into a `QppmFile` (`parseFile`), with block structure by indentation
+using the same `indentOf` as the `.prog` reader. It reads statements (`parseStmt`), loops (`parseFor`),
+calls (`parseCall`), blocks (`parseBlock`) and the program header (`parseProgHeader`), so that
+QParamPPM's `measure` and `frame` leaves sit inside QParam's `for` and `@ shift` structure. The spec
+block is kept as the text on disk.
+-/
 
 namespace FormalRV.QParamPPM.Parser
 

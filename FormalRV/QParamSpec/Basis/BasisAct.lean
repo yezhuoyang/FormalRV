@@ -1,27 +1,17 @@
-/-
-  FormalRV.QParamSpec.BasisTransport
-  ──────────────────────────────────
-  **`BasisAct` — A MATRIX ACTS ON BASIS STATES BY A PERMUTATION WITH A PHASE.**
-
-  `BasisAct dim M phi pi` says `M |g> = phi g * |pi g>`.  It is the shape every exact
-  basis-permuting gate has, and the algebra below is what lets a proof carry one through a
-  composition, a conjugation, an outer product and a superposition.
-
-  NOT ABOUT GROVER.  This lived in `QParamSpec/GroverIterate.lean` §0 because Grover's oracle
-  was the first thing that needed it, and `Basis/AncillaFreshness.lean`'s freshness calculus then
-  had to reach through a Grover file to state a diagonal-commutes-with-projector lemma.
-
-  IT IS DELIBERATELY NOT AN EXISTENTIAL.  `CircPairRail.dRev_superposition` already transports
-  `superOf` through the reversible fragment, but its phase is existentially bound with only
-  `omega f * conj (omega f) = 1` recorded — so it cannot be identified with a SIGN FLIP, and it
-  cannot say WHICH labels are marked.  That is exactly why this is stated on `BasisAct`.
--/
-
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 import FormalRV.QPE.ControlledGates
 import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.Core.UComUnitary
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Basis-permuting matrices with phases
+
+This module defines `BasisAct dim M phi pi`, which says `M |g⟩ = phi g * |pi g⟩`, the shape of every
+exact basis-permuting gate. It proves that the property composes (`BasisAct.comp`), transports outer
+products and superpositions (`outerOf_transport`, `superOf_transport`), and holds of the lowered `X`,
+`Rz` and controlled `Rz` (`BasisAct.X`, `BasisAct.Rz`, `BasisAct.cRz`), with the phase kept explicit.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

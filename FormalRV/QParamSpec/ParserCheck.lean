@@ -1,74 +1,48 @@
-/-
-  Exercise.ParserCheck — THE `.prog` ACCEPTANCE GATE.
-
-  `FormalRV/QParamSpec/Programs.lean` DEFINES each program as the parse of its file (`prog_def`), so "the file
-  and the Lean term agree" is now true by identity and is no longer a check worth writing.  What is
-  still real, and what this module gates:
-
-    (1) TEXT ROUND-TRIP        `parse (print (parse t)) = parse t` — the file says what it means,
-                               so a reader who trusts the text is not being misled by the printer.
-    (2) GADGET AGREEMENT       every `gadget` block equals the canonical library entry
-                               (`FormalRV/QParamSpec/ProgramsQ.lean` §2 states this as theorems; here it is
-                               re-run cache-proof, over the file text).
-    (3) THE DECLARATION CHECKS `q:` / `c:` / call-name / call-arity all pass — AND ARE
-                               NON-VACUOUS: the decided-vs-residual counts are printed and pinned.
-    (4) THE DELETIONS HOLD  no parsed program contains `Circ.prim`, and `Circ.embed` /
-                               `forRangeH` / `forRangeDown` occur ONLY where the grammar documents
-                               them (Shor, 5 sites).  This is what stops the legacy dialect
-                               creeping back in through a gadget body.
-    (5) THE RECORD DISCIPLINE  — REPLACES the old "measure-self-records" pin, which asserted
-                               `q = c` and was retired when the lowering started honouring the
-                               record index.  `checkFile` enforces, per unit: each slot written AT
-                               MOST ONCE; no `when c[k]:` on a slot no `measure` wrote; slots
-                               CONSECUTIVE IN TIME ORDER from the unit's own base; a record origin
-                               under a loop INDEXED BY that loop; no two origins that can both run
-                               at the same slot; and a unit that OWNS records declaring a `c:`.
-                               All are refusals, so they cannot pass silently.
-
-  WHAT (5) DOES **NOT** SAY — 2026-08-19, and stated here because the shorter sentence above
-  reads stronger than the code is.  Each of these is a MEASURED acceptance, not a suspicion:
-    · `c:` is OPTIONAL in the grammar and defaults to `0`.  What is enforced is narrower: a unit
-      with a record ORIGIN must declare one (§11 (iv)).  A unit with no records omits it legally.
-    · "written at most once" is a property of the SYNTAX TREE, not of an execution.  `recWrites`
-      has no `.call` arm, so two writes separated by a call are invisible to `slotWrittenTwice`
-      (`recOriginsCollide` now catches the case where they open at the SAME slot, and only that).
-      And a compile-time `if` writing the same slot in both arms is refused although only one arm
-      ever runs — clause (1b) is neither sound nor complete for the runtime property.
-    · "consecutive in time order" holds ACROSS CALLS only as an ANCHOR: origin #1 sits at the
-      unit's own base, and every other origin sits somewhere on that base's `+`/`-` spine.  Gaps
-      and overlaps between sibling callees are NOT detected; `Err.recOriginsCollide` records why.
-    · `slotOutOfOrder` FALSE-REFUSES three or more direct measurements at a symbolic base, because
-      `normE` does not reassociate.  Pinned as a control in §8 rather than left to be rediscovered.
-    · the `@map`-is-mandatory rule is a PARSER rule (§13).  `checkFile` has no `Err` for it, and
-      `Circ.call nm args MapExpr.idM` built in Lean bypasses it entirely.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  THE STALENESS TRAP.  MEASURED, NOT ARGUED, AND STILL PRESENT UNDER `lake build`.
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  Lake's module trace is the source hash plus the imports' traces, with no input-file list.  So a
-  `.prog` edit does NOT invalidate this module's olean and `lake build` REPLAYS a stale verdict.
-  `include_str` was expected to fix this and DOES NOT — tested: edit `DJ.qprog` so its oracle
-  genuinely differs, `lake build Exercise.ParserCheck` stays green; change one character of THIS
-  file and it goes red.  `include_str` is kept because it makes the sources compile-time values,
-  but it must NOT be described as fixing the staleness.
-
-  THE GATE THAT CANNOT REPLAY — this is what CI runs:
-
-      lake env lean FormalRV/QParamSpec/ParserCheck.lean     # exit 1 on drift, 0 on agreement
-
-  Direct elaboration has no olean to replay.  (The permanent fix is `lakefile.lean` with the
-  `.prog` files as `inputFile` targets; TOML cannot express an extra file dependency.)
-
-  AND THE `#eval` THROWS.  An earlier version PRINTED its verdict and returned `()`, so a failure
-  left `lake build` at EXIT 0 with the only trace a line in a log nobody greps.  An `#eval` that
-  raises is an elaboration error; that is the difference between a gate and a decoration.
--/
 import FormalRV.QParamSpec.Show
 import FormalRV.QParamSpec.GadgetLibrary
 -- ADDED 2026-08-21.  §15 now pins the HANDOFF between the two readers: what this one skips,
 -- that one must read.  A control that only checked the skip would be a control for a hole.
 import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpec.Core.ProgramStr
+
+/-!
+# Acceptance checks for the `.prog` sources
+
+This module runs build-time checks over the `.prog` sources of the five exercise programs (`djSrc`,
+`groverSrc`, `measAdderSrc`, `lookupSrc`, `shorSrc`), so that a drifting file is a build error. It checks
+the text round trip `parse (print (parse t)) = parse t`, the agreement of every `gadget` block with the
+canonical library entry (`sameDef`), the declaration checks with their decided and residual counts, and
+the absence of the constructs the grammar deleted (`census`). Negative controls cover `uncompute`, the
+classical register, slot bounds and ordering, the record base across calls and the descending loop.
+
+Each program in `FormalRV/QParamSpec/Programs.lean` is defined by `prog_def` as the parse of its file, so
+file and term agree by construction; `ProgramsQ.lean` §2 states the gadget agreement as theorems, and
+this module re-runs it over the file text. Every `#eval` here throws on a mismatch, so a failure is an
+elaboration error rather than a printed line.
+
+## Record discipline
+
+The record clauses are refusals in `checkFile`, so a program reaching the checks here already satisfies
+them: each slot written at most once (`slotWrittenTwice`), no `when c[k]:` on a slot no `measure` wrote
+(`slotReadBeforeWrite`), slots consecutive in time order from the unit's own base (`slotOutOfOrder`,
+`recBaseDoesNotStartAtBase`), a record origin under a loop indexed by that loop
+(`recOriginLoopInvariant`), no two origins that can both run at the same slot (`recOriginsCollide`),
+and a unit that owns records declares `c:` (`undeclaredRecords`). "Written at most once" is a property
+of the syntax tree, not of an execution: `recWrites` has no `.call` arm, so two writes separated by a
+call are invisible to `slotWrittenTwice`, and a compile-time `if` writing the same slot in both arms is
+refused although only one arm runs. Across calls, time order is checked only at the anchor (the first
+origin sits at the unit's base); gaps and overlaps between sibling callees are not detected, and
+`recOriginsCollide` catches exact collisions only.
+
+## Staleness
+
+Lake's module trace is the source hash plus the imports' traces, with no input-file list, so editing a
+`.prog` file does not invalidate this module's olean and `lake build` can replay a stale verdict;
+`program_str` makes the sources compile-time values but does not change this. The gate that cannot
+replay, and the one CI runs, is direct elaboration: `lake env lean FormalRV/QParamSpec/ParserCheck.lean`.
+A permanent fix would declare the `.prog` files as input files in a `lakefile.lean`; `lakefile.toml`
+cannot express an extra file dependency.
+-/
 
 namespace Exercise.ParserCheck
 

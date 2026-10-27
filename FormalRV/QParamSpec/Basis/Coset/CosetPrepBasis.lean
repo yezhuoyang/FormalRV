@@ -1,27 +1,15 @@
-/-
-  FormalRV.QParamSpec.Basis.CosetPrepBasis — **COSET PREPARATION, SHARED.**
-
-  `cosetPrepFromZero` is declared by BOTH `CainXu2026.prog` and `GE2021.prog`, with
-  IDENTICAL bodies (the one difference is that CainXu names the offset `kOff` and GE2021 names it
-  `k`) and identical specs.  So this is one proof serving two rows.
-
-      gadget cosetPrepFromZero[…](bits, cm, N, Ninv, kOff, regBase, accBase, addBase):
-        hadamards(regBase, cm) @ id()
-        mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) @ id()
-        addConstInto(bits, kOff, regBase, addBase) @ id()
-
-  THE ALGORITHM: put the low `cm` wires into uniform superposition, multiply the register by `N`,
-  add `kOff`.  The result is the uniform superposition over the COSET `{kOff + j·N}`.
-
-  The Hadamard layer creates a superposition. The subsequent arithmetic must act with
-  consistent phases across its terms. This proof therefore uses the existing vector-action
-  theorem `Arithmetic.Correctness.uc_eval_toUCom_acts_on_basis`, with the `Gate` supplied by
-  `MulConstBasis`. The parsed input itself is the zero preparation.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# Shared coset preparation
+
+This module proves `cosetPrepFromZero`, which `CainXu2026.prog` and `GE2021.prog` declare with the same
+body and spec, once for both papers: a Hadamard layer on the low `cm` wires, a multiplication by `N` and
+an addition of `kOff` prepare the uniform superposition over the coset `{kOff + j·N}`. It defines the
+circuit `cosetGate`, proves its action term by term (`cosetGate_applyNat`, `cosetGate_term`) and its
+lowering `cosetCom`, and states the row as `specTriple_of_cosetPrep`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

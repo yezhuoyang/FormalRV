@@ -1,34 +1,15 @@
-/-
-  FormalRV.QParamSpec.QParamParser — **THE PARSER FOR `FormalRV/QParamSpec/QParam/GRAMMAR.md`, LAYER 3.**
-
-  Layer 1 is `QParamExpr.lean` (§1 tower, §2 logic), layer 2 is `QParamAst.lean` (§6 state, §7
-  surface).  This file turns the concrete syntax into those types.
-
-  ## PRECEDENCE IS PARSED LOOSEST-FIRST, AND THE TABLE IS SORT-STRATIFIED
-
-  `GRAMMAR.md` §3, tightest first: `1` atoms · `2` `^` (right) · `3` unary `-` ·
-  `4` `* / // %` (left) · `5` `+ -` (left) · `6` `>>` (left) · `7` `⊕` (left) · `8` `⊗` (writer) ·
-  `9` comparisons (NON-assoc) · `10` `¬` · `11` `∧` (right) · `12` `∨` (right) · `13` `→` (right) ·
-  `14` `↔` (non-assoc) · `15` binders and `if`, bodies extending maximally right.
-
-  Two rulings in that table are load-bearing and are implemented literally:
-  * **`⊕` sits at 7, INSIDE the numeric levels.**  It used to sit looser than `=`, so `a ⊕ b = c`
-    parsed as `a ⊕ (b = c)` — feeding a proposition to an operator §2 says takes `0`/`1`-valued
-    NUMBERS.  Here `⊕` is split before the comparisons are reached, so it cannot see one.
-  * **`∧` and `∨` are RIGHT-associative.**  §3: *"A five-clause `requires` must denote
-    `a ∧ (b ∧ (c ∧ (d ∧ e)))`, because that is the shape every `obtain ⟨h₁,…,h₅⟩` in the proof tree
-    destructures."*  A left parse is a DIFFERENT TERM and would break every consumer.
-
-  `//` MUST be tested before `/`, and `≤`/`≥`/`≠` before `<`/`>`/`=`, or the longer token is
-  shredded by the shorter one.  That is the whole reason the split helpers take an ordered list.
-
-  ## WHAT THIS SUPERSEDES
-
-  `FormalRV/QParamSpec/Parser.lean` reads the PROGRAM sublanguage plus `requires`, over `GExpr`/`SProp`.  Its
-  spec half is superseded by this file; its program half is not, and the two must be merged in one
-  step rather than left as two live spec parsers.
--/
 import FormalRV.QParamSpec.QParam.QParamAst
+
+/-!
+# Parser for the spec language
+
+This module is layer 3 of the spec language: it parses the concrete syntax of `GRAMMAR.md` into the types
+of `QParamExpr` and `QParamAst`. It parses expressions by precedence, loosest first (`parseExpr`),
+propositions (`parseProp`), refusing banned tokens (`checkBanned`), then bands, writers and kets
+(`parseBand`, `parseWriter`, `parseKet`), the surface lines (`parseResource`, `parseAssertion`,
+`parseOutcomes`), multi-line logical lines, declarations, spec blocks and recursive `define` pairs, and
+whole files.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,22 +1,16 @@
-/-
-  FormalRV/QParamPPM/CanonExprs.lean — THE SIMPLIFICATION PASS, LEAN SIDE.
-
-  `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.7: every emitter re-spells the symbolic
-  expressions it prints in the one verified normal form.  The OCaml compiler does it through
-  `Qppm_ast.map_exprs` and the `nexpr_canon` service; this module is the same traversal for the
-  Lean emitter (`scripts/emitters/EmitQppmExamples.lean`), over the Lean `.qppm` AST, with `NExpr.canon`
-  (`Core/Symbolic/Canon.lean`, proved value-preserving by `NExpr.canon_eval`).
-
-  ADDITIVE.  Nothing here changes an existing definition; the emitter calls `QppmFile.canonExprs`
-  once, before `Render.renderFile`.  Spec blocks and `define` lines are TEXT in `QppmFile` and are
-  left as the author wrote them (the same rule the OCaml compiler follows).
-
-  A PLACEMENT KEEPS ITS SHAPE.  `Render.mapOf` prints `.gen (.add a (.var #i))` as `@ shift(a)`;
-  re-spelling the whole map body could move `#i` and change the printed form, so only the offset
-  `a` is canonicalised and a map of any other shape is printed as it is.
--/
 import FormalRV.QParamPPM.Ast
 import FormalRV.Core.Symbolic.Canon
+
+/-!
+# Canonical spelling of symbolic expressions in a `.qppm` file
+
+This module is the Lean emitter's simplification pass: it re-spells every symbolic expression of a
+`QppmFile` in the verified normal form `NExpr.canon`, the traversal the OCaml compiler performs through
+its `nexpr_canon` service. `GExpr.canonOrSelf` canonicalizes one expression and keeps its value
+(`GExpr.canonOrSelf_eval`), the `mapExprs` functions walk the AST, and `QppmFile.canonExprs` applies the
+pass to a file before rendering. Spec blocks and `define` lines stay as written, and a placement keeps
+its shape, so that only the offset of a shift map is canonicalized.
+-/
 
 namespace FormalRV.QParamPPM
 

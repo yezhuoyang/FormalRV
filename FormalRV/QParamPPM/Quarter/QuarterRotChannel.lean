@@ -1,45 +1,43 @@
-/-
-  FormalRV/QParamPPM/QuarterRotChannel.lean — **(b2): THE π/4 GADGET *IS* THE ROTATION.**
-
-  THIS IS THE OBLIGATION `.refactor/PROMPT_QPARAMPPM_FRESH_SESSION.md` §4(b2) RECORDS, at the
-  single-qubit `Z` axis: the four-branch `quarterRot` gadget, run against a `|Y+⟩` ancilla, leaves
-  the data qubit in `S|ψ⟩` on EVERY branch once its correction is applied.
-
-  WHY THIS IS THE INTERESTING HALF.  `QuarterRotAlgebra.lean` already proved (b1) — that the two
-  independent `when`s compose to the parity correction `.correct [c, c+1] P` — but that is pure
-  algebra and says nothing about WHY that parity is the RIGHT correction.  This file says why:
-  it computes all four measurement branches.
-
-  ## THE GADGET, AS `Descent/QParamPPM.lean` EMITS IT
-
-      prepare |Y+> -> anc                       ← `MagicSpecies.yState`
-      measure Z q Z anc -> m[0]                 ← `projZZ`
-      measure X anc     -> m[1]                 ← `projIX`
-      when m[0]: frame Z q                      ← `Zhigh`
-      when m[1]: frame Z q                      ← `Zhigh`, and the two compose to the PARITY
-
-  ## THE FOUR BRANCHES, AND THE SCALARS ARE NOT ALL EQUAL
-
-  | `m₀` `m₁` | parity ⇒ correction | ancilla left in | amplitude |
-  |---|---|---|---|
-  | 0 0 | 0 ⇒ none | `\|+⟩` | `1/2` |
-  | 0 1 | 1 ⇒ `Z` | `\|−⟩` | `1/2` |
-  | 1 0 | 1 ⇒ `Z` | `\|+⟩` | `i/2` |
-  | 1 1 | 0 ⇒ none | `\|−⟩` | `−i/2` |
-
-  **EVERY AMPLITUDE HAS MODULUS `1/2`, SO EVERY BRANCH HAS BORN WEIGHT `1/4` AND THE FOUR SUM TO
-  ONE** — `quarterRot_born_weights` below.  The two branches with a `±i` are the ones a check
-  that compared states "up to phase" would smear over; they are written out.
-
-  SINGLE-QUBIT `Z` AXIS ONLY.  The general Pauli-product axis is validated numerically
-  (`validate_ppm_quarter_arm.py` §A, 680/680 at 1/2/3 data qubits, both signs) and is NOT proved
-  here.  Stated as the limitation it is, not as a generalisation "left to the reader".
-
-  IDIOM AND CONVENTION taken from `PPM/Semantics/PPMDenote.lean` and
-  `PPM/Magic/MagicStateTeleport.lean`, which prove the T-gadget the same way: DATA is the HIGH bit,
-  ANCILLA the LOW bit, and `Shigh`/`projLow0` already follow it.
--/
 import FormalRV.PPM.Magic.MagicStateTeleport
+
+/-!
+# The four branches of the `π/4` gadget on one qubit
+
+This module computes all four measurement branches of the `quarterRot` gadget run against a `|Y+⟩`
+ancilla, at the single-qubit `Z` axis (`quarterRot_00` through `quarterRot_11`) and at the `X` axis
+(`quarterRotX_00` through `quarterRotX_11`). `quarterRot_realises_S` and `quarterRotX_realises_SX` show
+that the data qubit ends in the rotated state on every branch once the correction is applied, and the
+Born weights of the branches are given by `quarterRot_born_weights`. A final section derives the general
+axis by hand; `QuarterRotGeneral` proves it.
+
+`QuarterRotAlgebra` shows that the two independent `when`s compose to the parity correction
+`.correct [c, c+1] P`, which is pure algebra; this module shows why that parity is the right
+correction, by computing every branch.
+
+## The gadget at the `Z` axis
+
+    prepare |Y+> -> anc              yKet (MagicSpecies.yState, a stabilizer state, not magic)
+    measure Z q Z anc -> m[0]        projZZ0 / projZZ1
+    measure X anc     -> m[1]        projIX0 / projIX1
+    when m[0]: frame Z q             Zhigh
+    when m[1]: frame Z q             Zhigh; the two compose to the parity
+
+## The four branches
+
+| `m₀ m₁` | parity, correction | ancilla left in | amplitude |
+|---|---|---|---|
+| 0 0 | 0, none | `\|+⟩` | `1/2` |
+| 0 1 | 1, `Z` | `\|−⟩` | `1/2` |
+| 1 0 | 1, `Z` | `\|+⟩` | `i/2` |
+| 1 1 | 0, none | `\|−⟩` | `−i/2` |
+
+Every amplitude has modulus `1/2`, so each branch has Born weight `1/4` and the four sum to one.
+The two `±i` branches are written out because a comparison of states up to phase would hide them.
+
+Convention, as in `PPM/Semantics/PPMDenote.lean` and `PPM/Magic/MagicStateTeleport.lean` (which
+prove the T gadget the same way): data is the high bit and the ancilla the low bit, as `Shigh` and
+`projLow0` already assume.
+-/
 
 namespace FormalRV.QParamPPM.QuarterRotChannel
 

@@ -1,58 +1,32 @@
-/-
-  FormalRV.QParamSpec.Basis.MeasChainBasis —
-  **THE MEASURING-CALLEE COMPOSITION PRIMITIVES, ON THE RAIL.**
-
-  ## §0 WHY THIS FILE EXISTS
-
-  Every canonical composition rule of `QParamSpec/SpecTripleCallFrame.lean` takes
-
-      hpair : IsPairChannel dim C π  :=  ∀ f g, c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)
-
-  — `CellStep.ofCall` (:232), `.seq` (:287), `.ofCallLocal` (:544), `.ofCallCells` (:559),
-  `CellStep.ofRow` / `.ofFrame` (`GateLocality.lean` §4/§5), and `SpecTriple.seqBasisWriter`
-  through `ChainFrame`.  **A pair channel maps a coherence to a coherence; a MEASUREMENT maps it
-  to a MIXTURE.**  So that rule table composes UNITARY callees only, and measurement-based
-  uncomputation — the GE2021 unlookup, the Gidney carry-free adder — is out of its reach.
-
-  The corpus already has the calculus a measuring callee DOES satisfy: the mixture ledger
-  `MxLC dim base k C F`, "`C` sends `pureOf f` to the `2^k`-fold record band `bandMix dim base k
-  (F f)` whenever the band starts clean".  It was written inside `FormalRV/Examples/MeasAdder/`,
-  which is ABOVE the rail — `Examples/MeasAdder` imports `QParamSpec` three times, so no rail file
-  may import it back.  ⇒ the primitives were unreachable from any rail module, and the two rail
-  files that needed them (`Basis/MxLCFold.lean`, `Basis/ForgetMix.lean`) had to reach UP with
-  `import FormalRV.Examples.MeasAdder.Proof`, an inverted edge.
-
-  **This file is the ONE home of those primitives.**  Everything here was MOVED, not copied:
-
-  | name | old home |
-  |---|---|
-  | `bandMix`, `bandMix_zero`, `bandMix_succ_low` | `Examples/MeasAdder/GadgetSpec.lean` |
-  | `Frames`, `Frames_fixes`, `Frames_mono`, `Frames_id`, `Frames_comp` | `Examples/MeasAdder/State.lean` |
-  | `MxL_push`, `MxL_push'` | `Examples/MeasAdder/State.lean` |
-  | `bandMix_conjT`, `bandMix_support` | `Examples/MeasAdder/Proof.lean` §18 P1 |
-  | `MxLC`, `MxLC_seq'`, `MxLC_pure_seq` | `Examples/MeasAdder/Proof.lean` §18 P4 |
-  | `specTriple_of_writer_support` | `Examples/MeasAdder/Proof.lean` §13a |
-
-  The old modules keep the names reachable at their old addresses by `export` (an ALIAS of this
-  file's constant — `grep` for the definition finds exactly ONE site), so no lane file grows a
-  second proof path and none has to be re-elaborated to keep working.
-
-  WHAT DID **NOT** MOVE, on purpose: `MxL` / `StL` / `MxL_seq` / `MxL_seq'` (the `Circ`-level
-  ledger — those mention `Circ.toBaseCom`, i.e. the elaborator, and are used only inside the
-  MeasAdder lane), and every `bandMix`/`MxLC` fact that names a MeasAdder gadget (`vMInt`,
-  `vRevSeg`, `bandMix_one_is_the_release`, `mxInto_chan_mixture`, `MxLC_revLoop`).
-
-  TWO `pureOf`s LIVE IN THIS TREE (`CircTwoRailBridge.pureOf` and `BasisRail.pureOf`, DEFEQ,
-  both `f_to_vec dim f * (f_to_vec dim f)ᴴ`).  Each statement below keeps the SPELLING it had in
-  its old home, so every existing `rw` against it still matches syntactically: `bandMix` and the
-  two pushes speak `CircTwoRailBridge.pureOf`, `MxLC` and the row driver speak `BasisRail.pureOf`.
-  Changing that is not a cleanup, it is a break.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Composition primitives for measuring callees
+
+This module provides the rail for composing callees that measure, which the pair-channel rules of
+`SpecTripleCallFrame` cannot handle because a measurement maps a coherence to a mixture. It defines the
+record-band mixture `bandMix`, the bit actions `Frames` that are blind at and above a wire, and the
+`BaseCom`-level mixture ledger `MxLC` with its composition `MxLC_seq'`. `MxL_push` pushes a channel
+through a band, and `specTriple_of_writer_support` drives a non-relabelling row.
+
+Every composition rule of `SpecTripleCallFrame` takes an `IsPairChannel dim C π` hypothesis,
+`c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)` for all `f`, `g`. A pair channel maps a
+coherence to a coherence, so those rules compose unitary callees only, and measurement-based
+uncomputation (the GE2021 unlookup, the Gidney carry-free adder) is out of their reach. A measuring
+callee satisfies instead `MxLC dim base k C F`: `C` sends `pureOf f` to the `2^k`-fold record band
+`bandMix dim base k (F f)` whenever the band starts clean.
+
+This module holds the gadget-free primitives on the rail, since `FormalRV/Examples/MeasAdder/`
+imports the rail and cannot be imported back. The `Circ`-level ledger `MxL` and every fact that
+names a MeasAdder gadget stay in that example.
+
+Two `pureOf`s are in use, `CircTwoRailBridge.pureOf` and `BasisRail.pureOf`, both
+`f_to_vec dim f * (f_to_vec dim f)ᴴ` and definitionally equal. Each statement keeps its spelling so
+that existing rewrites match syntactically: `bandMix` and the two pushes use
+`CircTwoRailBridge.pureOf`, while `MxLC` and the row driver use `BasisRail.pureOf`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

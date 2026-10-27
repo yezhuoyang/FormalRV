@@ -1,88 +1,3 @@
-/-
-  Exercise.Parser — **THE ONE SURFACE SYNTAX.**  `.prog` text ⟶ `Circ`.
-  ═══════════════════════════════════════════════════════════════════════════════════════════════
-
-  There is exactly ONE circuit language in this project and it is called `Circ`
-  (`FormalRV/Shor/Program/GateLang.lean`).  This module is its ONE concrete syntax.  There is no
-  second AST, no surface type, no elaboration step in between: `parseFile` produces `Circ` and
-  `GadgetDef`s directly, so every program in `Exercise/programs/*.prog` travels the one canonical
-  path — `Circ ──instantiate──▶ Circ ──toBaseCom──▶ BaseCom ──c_eval──▶`.
-  (`scripts/checks/check_semantics_rails.py` sees a `String → Except String _`, never a `Circ → _`, so
-  this is not a rail.)
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  §A  WHAT THIS GRAMMAR DELETED, AND WHY EACH DELETION IS SAFE
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  The previous grammar was the INVERSE OF `Circ.render`, the frozen debug printer.  That is why it
-  spoke in the legacy dialect.  Every one of the following productions is now GONE — writing one is
-  a parse error, not a deprecation warning:
-
-  | deleted spelling            | replaced by                | note |
-  |-----------------------------|----------------------------|------|
-  | `for i in 0 ..< n do`       | `for 0 <= i < n:`          | `..<` is gone; BOTH bounds are always written |
-  | `forH k in 0 ..< n do`      | `for 0 <= k < n headfirst:` | names the `seq` association it really is |
-  | `for k = n-1 down to 0 do`  | `for n > k >= 0:`          | descending, and it READS descending |
-  | `at offset m:`              | `@ shift(m):`              | `embed` IS the shift map (`Lang/EmbedIsAMap.lean`) — same notation as a placed call |
-  | `controlled by qubit q:`    | `ctrl q:`                  | |
-  | `reverse:` / `inv:`         | `uncompute g(…) @ m(…)`    | reversal is a modifier on a CALL, not a block: the direction rides on the callee's NAME and so is resolved where the body arrives |
-  | `unless p:`                 | `if not p:`                | one compile-time conditional form, with a real `not` |
-  | `if c[q]:`                  | `when q:`                  | `when` is the RUNTIME branch; `if` is the COMPILE-TIME one.  They no longer share a keyword |
-  | `measure(q) → c[k]`         | `measure q`                | see §C — the record index is no longer WRITABLE |
-  | `prims` header + `prim`     | — deleted outright —       | the canonical lowering refuses `prim`; nothing may use it |
-  | `calls` header              | — deleted outright —       | a call resolves against the file's OWN `gadget` blocks; an undefined callee is a parse error |
-  | `Rz(q, -π/2^k)`             | `Rz(q, k)`                 | the field is the DEPTH `k`; the phase `exp(−iπ/2^k)` is documentation, not syntax |
-
-  **TWO LEGACY SPELLINGS SURVIVE, MARKED, AND THEY ARE NOT AN EXERCISE-SIDE CHOICE.**
-  `headfirst` (`Circ.forRangeH`) and `n > k >= 0` (`Circ.forRangeDown`) exist because
-  `FormalRV/Shor/Program/Gadgets.lean` — FROZEN, shared with the Shor/GE2021/Gidney columns —
-  builds `majChain` / `umaChainRev` / `majChainInv` out of them, and `majChain`'s own docstring
-  says the head-first association is what "matches `cuccaro_maj_chain`'s seq association".  Only
-  `ShorLegacy.prog` names them (3 sites); the other four files are free of every legacy construct.
-  Removing them is `DEMOLITION.md` M2/M3 — a frozen-tree migration needing
-  `toBaseCom_forRangeH_c_equiv_forRange` and a `CostExpr.sumDown` collapse — not a parser change.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  §B  WHAT THIS GRAMMAR ADDED — the three declarations the design always had and no program used
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  ```
-  qubits  rec + n                       -- the PROGRAM's declared width
-  records n                             -- the PROGRAM's declared measurement-site budget
-  map shift(b)(i) = b + i               -- a NAMED wire map
-  gadget andChain[q: anc + n - 2, c: 0](n, anc):   -- gadget width and classical width
-    ...
-  mcz(n, anc) @ shift(off)              -- CALL-SITE PLACEMENT
-  ```
-  **A DECLARATION THAT IS NOT CHECKED IS DECORATION.**  `checkFile` (§6) is what makes these
-  load-bearing, and `Exercise/ParserCheck.lean` runs it on all five files:
-    * `c: K` — a gadget whose body has more than `K` measurement SITES is REFUSED
-      (`Err.tooManyRecords`).  This is a syntactic site count, not a slot namespace — see §C.
-    * `q: W` — every wire expression in the body is compared against `W`.  Closed cases are
-      DECIDED; symbolic ones are RETURNED as obligations (`Check.wireObligations`), never assumed.
-      The counts are pinned as theorems, so a body that grows a new unproved wire is a build break.
-    * a call to a gadget the file does not define is `Err.unknownGadget`;
-    * an argument-count mismatch against the callee's declared `params` is `Err.gadgetArity`;
-    * `@ m(...)` with the wrong number of map arguments is `Err.mapArity`, and an undefined map
-      name is `Err.unknownMap`.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  §C  `measure q` — WHY THE RECORD INDEX IS NO LONGER WRITABLE
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  `Circ.classicalOK` is `| .measure q c => q == c`, and `Circ.cif c` lowers to `Com.meas c` — it
-  RE-MEASURES wire `c`.  A record at a genuinely different address would therefore condition the
-  reset on an unrelated wire.  The old grammar let you write `measure(2) → c[7]`, i.e. it let you
-  write the defect down.  The new one has no place to put the second index: `measure q` emits
-  `Circ.measure q q` and `when q:` emits `Circ.cif q`.
-
-  ⇒ `Circ.classicalOK` is TRUE BY CONSTRUCTION for every `.prog` file, and
-  `Exercise/ParserCheck.lean` pins it for all five.  This is the same guarantee the prototype
-  elaborator's `elabCore_classicalOK` gave, obtained here by removing the syntax rather than by
-  checking it afterwards.
-
-  AND `records K` IS NOT A PRIVATE SLOT NAMESPACE.  It is the number of `Circ.measure` SITES the
-  body may contain (loops count once — the site, not the trip).  Stated plainly because the design
-  document once proposed a `s[0] … s[c-1]` namespace disjoint from the wires, and that is
-  unimplementable for exactly the reason above: there is ONE index space.
--/
 -- 2026-08-22: were `Exercise.Core.*`.  The `Exercise/` -> `FormalRV/QParamSpec/` rename moved
 -- the FILES (git records it R100 = content unchanged) but not the import lines inside them, so
 -- this module was UN-BUILDABLE from the moment `Exercise/` disappeared.  It looked green only
@@ -98,6 +13,44 @@ import FormalRV.QParamSpec.Core.SpecAst
 -- NO CYCLE: `QParamParser → QParamAst → QParamExpr → Mathlib`, and none of the three names this
 --   module.  A second ket AST here would be exactly the duplicate rail the one-grammar rule forbids.
 import FormalRV.QParamSpec.QParam.QParamParser
+
+/-!
+# Parser for the `.prog` surface syntax
+
+This module is the one concrete syntax of `Circ`: it parses `.prog` text directly into `Circ` and
+`GadgetDef`s, with no intermediate AST. It reads the declarations of a file (`GadgetDecl`, `ProgramDecl`,
+`ProgFile`), expands `define` as a macro, and parses index expressions (`parseExpr`), spec propositions
+(`parseSProp`), predicates (`parsePred`), wire maps, statements and whole files with their `spec` blocks
+and `define` declarations. Its declaration checks make the `q:` and `c:` widths and call names binding,
+so a violation is a parse error.
+
+## The canonical path
+
+There is no surface type and no elaboration step between text and `Circ`, so every `.prog` program
+travels one path: `Circ`, instantiated, then `Circ.toBaseCom` to `BaseCom`, then `c_eval`. Consumers
+enter through `parseChecked`, which is `parseFile` followed by `checkFile`.
+
+## Statement forms (§5)
+
+- Loops: `for lo <= v < hi:` (`Circ.forRange`), `for lo <= v < hi headfirst:` (`Circ.forRangeH`) and
+  `for hi > v >= 0:` (`Circ.forRangeDown`); both bounds are always written. The head-first and
+  descending forms exist because the shared gadgets of `Shor/Program/Gadgets.lean` (`majChain`,
+  `majChainInv`, `umaChainRev`) are built from them.
+- `if p:` / `if not p:`, with an optional `else:`, is the compile-time conditional; `when c[k]:` is
+  the runtime branch on a classical register slot; `ctrl q:` is quantum control.
+- Every gadget call carries a placement, `g(args) @ map(margs)` (`@ id()` for the identity), and a
+  pure `@ shift(b)` desugars to `Circ.embed`. Reversal exists only on a call,
+  `uncompute g(args) @ m(args)`; an `inv:` block and a placed block are refused.
+- `measure q -> c[k]` writes both the measured qubit and the record slot.
+- `Rz(q, k)` takes the depth `k`; the phase `exp(−iπ/2^k)` is documentation, not syntax.
+
+## What `checkFile` decides (§7)
+
+Every call resolves against the file's own `gadget` blocks at the declared arity
+(`Err.unknownGadget`, `Err.gadgetArity`); no body has more measurement sites than its `c:` declares
+(`Err.tooManyRecords`); every wire expression is compared with the enclosing `q:`, decided when both
+are closed and returned as an obligation otherwise, never assumed.
+-/
 
 namespace Exercise.Parser
 

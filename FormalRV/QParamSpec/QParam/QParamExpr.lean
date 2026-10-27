@@ -1,51 +1,36 @@
-/-
-  FormalRV.QParamSpec.QParamExpr — **`FormalRV/QParamSpec/QParam/GRAMMAR.md` §1's NUMERIC TOWER AND §2's LOGIC, AS DATA.**
-
-  ## WHY THIS TYPE EXISTS, AND WHY IT IS NOT A SECOND RAIL
-
-  Owner, 2026-08-20: *"You cannot define any proof obligation in Lean.  All proof obligations are
-  parsed from `QParamSpec/*.prog`."*  Every obligation in `FormalRV/QParamSpec/*.lean` is currently a Lean
-  `def` because the language that would carry it does not exist.  This file is the first layer of
-  that language.
-
-  **`GExpr` COULD NOT BE EXTENDED TO DO THIS — IT IS WRONG-SORTED, AND WRONGLY IN THE EXACT WAY
-  §1 EXISTS TO PREVENT.**  `GExpr.eval` returns `Nat`, so `.sub` is ℕ-monus and `.div` is floor.
-  §1 says:
-
-  > **ℕ ⊆ ℤ ⊆ ℝ ⊆ ℂ.**  Every operator below is **exact**.  There is no truncated subtraction
-  > and no silent floor division anywhere in this language.  That decision kills an entire defect
-  > class: the previous grammar reused `-` for Nat-monus and `/` for floor division, which silently
-  > turned `ω(0−n, N)` into `ω(0,N) = 1` (six false phase claims) and collapsed `1 − 3/2^τ` to the
-  > constant `1`.
-
-  So `-` and `/` in `GExpr` already MEAN the two things the grammar forbids, and `//` — the floor
-  operator the grammar does define — has no constructor at all.  Adding constructors cannot fix
-  that; the existing two would have to change meaning.  Hence a new type.
-
-  **THIS IS A REPLACEMENT IN PROGRESS, NOT A SIBLING.**  `GExpr` remains the PROGRAM
-  sublanguage's wire arithmetic (§9.3: a spec function *"may not appear in a program body"*), where
-  ℕ is the right sort and indices are what is being computed.  `SExpr` is the SPEC sublanguage.
-  The two are different languages in the grammar itself, which is why this is not the fork the
-  one-rail rule forbids — but `FormalRV/QParamSpec/Core/SpecAst.lean`'s `SProp`, which is a spec type built on
-  `GExpr`, IS superseded by `SProp'` below and must be retired once the parser reaches it.  Until
-  then nothing in the spec column consumes this file, and that is deliberate: a half-migrated spec
-  language with two live interpreters would be exactly the two-rail failure.
-
-  ## THE ONE SEMANTICS
-
-  `SExpr.eval : Ctx → SExpr → ℂ`.  ℂ because §1's tower tops out there (`ω(k,N)`, `ι`), and
-  because a single result sort is what keeps this ONE interpreter rather than four.  Integer- and
-  real-valued fragments are recovered by `.re`; the grammar's own comparisons are on
-  integer-valued expressions, and `SProp'.holds` reads `.re` for exactly that reason.
-
-  `Π` and `Σ` bind a variable, so the context grows under them — the same shape
-  `SProp.holds` already uses for `allLt`/`exLt`.
--/
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Lean.Elab.Command
+
+/-!
+# Numeric expressions and logic of the spec language
+
+This module is layer 1 of the spec language: the numeric tower of `GRAMMAR.md` §1 and the logic of §2 as
+data. It defines contexts `Ctx`, comparisons `CmpOp`, expressions `SExpr` and propositions `SProp'`, with
+`define` tables `DefEnv` and the one interpreter `SExpr.evalF` (and `SProp'.holds`), valued in `ℂ` so
+that every operator is exact. It also defines the guard a `requires` puts on the other columns
+(`SProp'.guard`) and the classical bands a predicate reads (`SExpr.cBands`). Its checks wire each real
+leaf to Mathlib (`sqrt_is_real_sqrt`, `exp_is_real_exp`) and show that exact division differs from floor
+division (`div_ne_fdiv`).
+
+## Why a new type rather than extending `GExpr`
+
+`GExpr.eval` returns `Nat`, so its `sub` is truncated subtraction and its `div` is floor division:
+the two meanings `GRAMMAR.md` §1 forbids. There every operator is exact, and floor division is the
+separate operator `//` (`SExpr.fdiv`). Adding constructors to `GExpr` cannot fix that without
+changing what its existing two mean. `GExpr` remains the program sublanguage's wire arithmetic,
+where ℕ is the right sort (spec functions may not appear in a program body, `GRAMMAR.md` §9.3);
+`SExpr` is the spec sublanguage.
+
+## The one semantics
+
+Values are in `ℂ` because §1's tower tops out there (`ω(k, N)`, `ι`), and a single result sort is
+what keeps one interpreter. Integer- and real-valued fragments are recovered through the real part,
+and the grammar's comparisons, which are on integer-valued expressions, read `.re` in
+`SProp'.holds`. `Σ` and `Π` bind a variable, so the context grows under them (`Ctx.withVar`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

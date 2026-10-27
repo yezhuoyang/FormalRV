@@ -1,32 +1,3 @@
-/-
-  FormalRV.QParamSpec.LoweringDomain — **THE CANONICAL PATH'S DOMAIN, AND THE COST WALK'S TOTALITY ON IT.**
-
-  **SPLIT OUT OF `FormalRV/QParamSpec/Norm.lean` ON 2026-08-21, AND THE SPLIT IS THE POINT.**
-
-  `Norm.lean` was 1352 lines under a header that called it *"the spec record the five `SPECS.md`
-  sections instantiate"*.  **1014 of those lines were not a spec record.**  They are two pieces of
-  canonical-path infrastructure that merely happened to be typed into the same file:
-
-  * **§1b — THE LOWERING DOMAIN**, presented compositionally: `lower_skip` … `lower_ctrl`,
-    `lower_unrollAsc`, `toBaseCom_isSome_of_comReady_ctrlFree`, and the design finding that
-    `comReady` alone does NOT imply a lowering (`comReady_does_not_imply_lowering`) — the missing
-    conjunct being `ctrlFree`.
-  * **§1b.3 — COST TOTALITY**: `CostTotalOnLowerable`, `costN?_isSome_of_lowers`,
-    `cost_is_total_on_lowerable`, `controlled_H_now_costs`, `controlled_toffoli_now_costs`.
-    `cost_is_total_on_lowerable` is the headline of commit `4b20b4d6` — *the cost model now
-    prices what `Com.control?` EMITS*.  It is the most recent load-bearing result in the tree.
-
-  **WHY THIS MATTERS FOR THE DELETION.**  The owner's instruction was *"Norm.lean is outdated,
-  please delete it — use the QParamSpec language/semantics instead; for each spec there's `ensure`,
-  `assume`, etc., and THOSE are the proof obligations (parsed from the `.prog` file)"*.  That is
-  right about the RECORD: `GadgetSpec`'s `W`/`S`/`A`/`R_count`/`R_depth`/`N` are obligations
-  DEFINED IN LEAN, which is exactly what THE LAW's L1 forbids.  It is not right about this file's
-  other three quarters, which are `Circ → BaseCom → c_eval` — **L2's canonical path itself**, the
-  thing every parsed obligation is ultimately discharged against.  Deleting the FILE would have
-  taken the cost model's totality theorem with it.
-
-  ⇒ The record stays behind in `Norm.lean` and is the deletion target.  This file is not.
--/
 import FormalRV.QParam.Unitary
 -- 2026-08-20 — for `measFree`, the CANONICAL measurement-free predicate on `BaseCom`
 -- (`CircBaseComMeasFragment.lean:51`).  Imported rather than re-declared: §1b.3's totality proof
@@ -36,6 +7,17 @@ import FormalRV.QParam.Unitary
 -- builds green on its own.
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComMeasFragment
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Domain of the canonical lowering and totality of the cost walk
+
+This module characterizes the circuits that `Circ.toBaseCom` lowers. It shows that the syntactic guard
+`comReady` alone does not imply a lowering (`comReady_does_not_imply_lowering`) and that `ctrlFree` is
+the missing conjunct (`toBaseCom_isSome_of_comReady_ctrlFree`), and presents the domain by introduction
+rules (`lower_X`, `lower_seq`, `lower_ctrl`, `lower_forRange`), with `call` and `prim` never lowering. It
+then proves that the cost walk is total on every lowerable circuit (`CostTotalOnLowerable`,
+`costN?_isSome_of_lowers`, `cost_is_total_on_lowerable`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

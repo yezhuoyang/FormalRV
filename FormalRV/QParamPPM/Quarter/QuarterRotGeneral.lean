@@ -1,83 +1,42 @@
-/-
-  FormalRV/QParamPPM/QuarterRotGeneral.lean — **(b2) AT *EVERY* AXIS.**
-
-  WHAT THIS CLOSES.  `QuarterRotChannel.lean` proves the four-branch π/4 gadget realises the
-  rotation at the single-qubit `Z` axis (§2) and the single-qubit `X` axis (§4), by explicit `4×4`
-  matrix computation — one theorem per branch, per axis.  Its §5 records the general case as a HAND
-  DERIVATION, says outright that "nothing below is checked by Lean", and estimates that a proof
-  would need tensor-product infrastructure over `Fin (2^(n+1))`.
-
-  THAT ESTIMATE IS WRONG, AND THE DIRECTION IT IS WRONG IN IS THE USEFUL ONE.  **The gadget does
-  not need the tensor structure at all.**  Everything the four branches use is five equations
-  between the three operators involved and one equation pinning the prepared state:
-
-      A  = the measured joint Pauli `P ⊗ Z_anc`      A * A = 1
-      B  = the ancilla's `X_anc`                     B * B = 1        (unused — see below)
-      C  = the correction `P ⊗ I`                    C * C = 1
-                                                     A * B = -(B * A)   A anticommutes with B
-                                                     C * A =   A * C    C commutes with A
-      Ψ  = the prepared state `|ψ⟩ ⊗ |Y+⟩`           B * Ψ = i • (C * (A * Ψ))
-
-  and the LAST line is the whole of "the ancilla is in `|Y+⟩`": since `C * A = P·P ⊗ Z = I ⊗ Z`, it
-  reads `X_anc Ψ = i · Z_anc Ψ`, i.e. `Y_anc Ψ = Ψ`.
-
-  ⇒ **THE AXIS SIZE NEVER ENTERS.**  `D` below is an arbitrary dimension, `A`/`B`/`C` arbitrary
-  matrices satisfying the relations, and `Ψ` an arbitrary vector satisfying the last one — not
-  necessarily a product state.  A one-qubit `Z`, a two-qubit `Z⊗X` (what every `CX` compiles to)
-  and a sixty-four-qubit product are the SAME theorem, proved once.
-
-  ## WHAT IS AND IS NOT DISCHARGED HERE
-
-  PROVED: the four branches, at every axis, from the relations alone (§2); that the operator the
-    gadget realises is a genuine quarter rotation, unitary, of order eight up to phase (§3); and
-    that the extra `frame` the emitter appends for a NEGATIVE rotation inverts it (§3) — the
-    channel-level content behind `QuarterRotAlgebra.neg_arm_flips_parity`.
-
-  NOT PROVED HERE: that a given concrete axis SATISFIES the relations.  For `P ⊗ Z_anc` and
-    `P ⊗ I` with `P` a Pauli product those are five one-line Pauli facts, but they are facts about
-    the repo's `kron`, and §4 discharges them only for the two concrete axes `QuarterRotChannel`
-    already carries — which is exactly the anti-vacuity this file owes: the hypotheses are not
-    empty, and they hold of the gadget the corpus actually emits.
-    THE GENERAL `P ⊗ Z` INSTANCE IS THEREFORE STILL OPEN, and it is now the ONLY open piece of
-    (b2).  It is index bookkeeping over `kron`, not physics.
-
-  AND `B * B = 1` TURNS OUT NOT TO BE NEEDED — the branch proofs never square `B`, because `hY`
-    rewrites every `B` away before one could.  It is not assumed below.  Stated here rather than
-    quietly omitted: a hypothesis list that carries an unused equation invites the reader to think
-    the result is narrower than it is.
-
-  ## PROVENANCE — READ THIS BEFORE EXTENDING THE FILE
-
-  **ON 2026-08-28 THE OWNER HAD THE PPM SPEC-PROOF LANE DELETED** (`7a6907f8`, `fc401acd`): "the
-  owner judged the proof path wrong and asked for it removed so the approach can be redesigned",
-  keeping only the SYNTAX pins and the obligation DEFINITION.  Among the ~30 files swept was
-  `QParamPPM/QuarterRotGeneralAxis.lean`.  **DO NOT REBUILD THAT LANE WITHOUT ASKING.**
-
-  THIS FILE IS INSIDE THE KEPT SCOPE, and deliberately so.  The sweep's criterion was to delete
-  proved `.qppm` ROWS and "the density machinery they rest on"; it KEPT `QuarterRotChannel.lean`
-  and `QuarterRotAlgebra.lean`, which are exactly this kind of file — a matrix identity about the
-  gadget, with no row and no density matrix.  Checked, not assumed: nothing here mentions
-  `ppmSpecSat`, `specTriple`, `DensityMat`, `c_eval`, `forgetRest`, `toBaseCom` or `toCircFresh`,
-  and no theorem below concludes an obligation about any artifact.
-
-  AND IT IS NOT THE DELETED FILE COMING BACK.  `QuarterRotGeneralAxis` proved the SCALAR
-  branch-selection algebra in an abstract ℂ-algebra, and its own header said what it did not do:
-  *"NOT PROVED HERE … that the two PROJECTORS actually put the state in that form, which needs
-  `P ⊗ Z` and `I ⊗ X` as matrices with the high/low split … the general case is still open."*
-  **That open half is what §2 below proves** — and it turns out not to need the split at all.
-
-  MEASURED BEFORE IT WAS WRITTEN.  The relations were checked to be SUFFICIENT — not merely
-  true — by taking `A`, `B`, `C` to be an arbitrary unitary conjugation of the Pauli triple and `Ψ`
-  a generic vector in the `+1` eigenspace of `i·B·C·A`, so that no tensor structure and no product
-  state survives: 450 such triples at 1, 2 and 3 data qubits, all four branches.  A check that only
-  ever fed it Pauli tensors could not have distinguished "follows from the relations" from "follows
-  from being Paulis", which is the entire claim of this file.
--/
 import FormalRV.QParamPPM.Quarter.QuarterRotChannel
 -- (b1) TOO.  `QuarterRotAlgebra` had NO importer in the whole tree — the XOR-parity theorem was
 --   unreachable from every build target.  §3 below cites `neg_arm_flips_parity`; importing it makes
 --   that citation a dependency instead of prose, and puts (b1) back in a build.
 import FormalRV.QParamPPM.Quarter.QuarterRotAlgebra
+
+/-!
+# The `π/4` gadget at every axis
+
+This module proves the four branches of the `quarterRot` gadget at an arbitrary axis from a few algebraic
+relations between the measured joint Pauli, the ancilla's `X`, the correction and the prepared state,
+without tensor-product structure (`branch_00` through `branch_11`, with `BA_apply`). It identifies the
+operator on the right-hand side (`V_sq`, `C_mul_V`) and checks that the relations hold of the gadgets the
+corpus emits at the `Z` and `X` axes (`zzOp_anticomm_ixOp`, `xzOp_anticomm_ixOp`), re-deriving the
+`Z`-axis branch as `quarterRot_00_general`.
+
+## The relations
+
+With `A` the measured joint Pauli `P ⊗ Z_anc`, `B` the ancilla's `X_anc`, `C` the correction `P ⊗ I`
+and `Ψ` the prepared state `|ψ⟩ ⊗ |Y+⟩`, the hypotheses are
+
+    A * A = 1    C * C = 1    A * B = -(B * A)    C * A = A * C    B * Ψ = i • (C * (A * Ψ))
+
+The last is the whole of "the ancilla is in `|Y+⟩`": since `C * A = I ⊗ Z_anc`, it reads
+`X_anc Ψ = i · Z_anc Ψ`, that is `Y_anc Ψ = Ψ`. `B * B = 1` is not needed and is not assumed. The
+dimension `D` is arbitrary, `A`, `B`, `C` are any matrices satisfying the relations, and `Ψ` is any
+`Matrix (Fin D) n ℂ` (a state or an operator, not necessarily a product), so a one-qubit `Z`, a
+two-qubit `Z ⊗ X` and a many-qubit product are one theorem.
+
+§3 shows that the right-hand operator `1 - i·C` is `√2` times a unitary of order eight up to phase
+(`V_mul_Vinv`, `V_sq`) and that applying the correction once more inverts it (`C_mul_V`); that is the
+extra `frame` the emitter appends for a negative rotation, the rotation-level counterpart of
+`QuarterRotAlgebra.neg_arm_flips_parity`.
+
+Scope: that a concrete axis satisfies the relations is a separate fact. §4 checks it for the `Z` and
+`X` axes of `QuarterRotChannel`, against that module's own matrices; `GenericQuarterBranch` applies
+the branch lemmas at an arbitrary data operator. Every result here is a matrix identity about the
+gadget; none concludes an obligation about a program artifact.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

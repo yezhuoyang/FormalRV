@@ -1,50 +1,36 @@
-/-
-  FormalRV.QParamSpecPPM.SpecParse
-  ────────────────────────────────
-  **A `.qppm`'s `assumes`/`ensures` AS A PARSE — the step that turns a comment into an obligation.**
-
-  ## WHAT WAS MISSING
-
-  `QppmFile.specs : List (String × List String)` is RAW TEXT, and its only two consumers were the
-  reader that splits the block and the printer that writes it back.  There was no `specTriple`, no
-  `SpecAST`, no obligation of any kind anywhere in `QParamSpecPPM/` — so every semantic clause in
-  all fourteen artifacts was a COMMENT, and "128 units carry a full triple" counted TEXT.
-
-  AND KEEPING IT AS TEXT WAS RIGHT, FOR THE EMITTER.  `SourceSpecs.specBlocksOf` explains why:
-  the clauses are transferred UNCHANGED, so re-parsing them only to print them back would need a
-  printer agreeing with the reader exactly — a round-trip this corpus has been bitten by nine times.
-  That argument is about EMISSION and it is correct about emission.  It is not an argument about
-  proving.  So this module adds a parse **alongside** the text: the artifact still carries verbatim
-  lines, `CheckQppmRoundTrip` still holds them byte-identical, and the READER additionally folds
-  those same lines into the `SpecBlock` that `QParamMeaning.specTriple` already consumes.
-
-  ## THE OBLIGATION IS THE PARSE OF **THIS FILE**, AND OF NOTHING ELSE
-
-  It would be much easier to reuse the `.prog`'s already-parsed block on the grounds that
-  `CheckQppmClauseTransfer` shows the text identical.  That gate is a `lake env lean --run` SCRIPT,
-  not a theorem, and a spec read against another file's dictionary is the pairing risk
-  `QParamFromProg` §2 names.  Everything here — clauses, `amps`, `define` table — comes out of the
-  one `QppmFile`.
-
-  ## AND A PARSE IS NOT YET A MEANING — §3 IS THE LOAD-BEARING PART
-
-  `SExpr.evalF`'s `.app` arm is `| none => 0` and `parseAtom` emits `.app f ps` for ANY name,
-  declared or not.  So a block that parses cleanly against an EMPTY `DefEnv` reads every call to a
-  `define`d function as the number ZERO: `ensures {{ Σ x < 2^n . l1Update(n, s, α)(x) * … }}`
-  denotes the ZERO VECTOR, and the "obligation" says the gadget annihilates the state.  Measured on
-  this corpus before `QppmFile.defines` existed: **65 of 126 transferred triples** had at least one
-  unresolved call, including **all 8 of `Grover`'s**.  Nothing textual could see it —
-  `CheckQppmClauseTransfer` was byte-green throughout, because the text was never the problem.
-
-  §3 therefore REFUSES a block with an unresolved name instead of returning it, and `qppm_spec_def`
-  propagates the refusal.  A vacuous spec cannot become a Lean constant on this rail.
--/
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParamSpecPPM.Surface.CompilationChecks
 import FormalRV.QParamSpecPPM.Surface.OutcomeErrorSurface
 import FormalRV.QParamSpec.Core.ProgramSource
+
+/-!
+# Parsing the `assumes` and `ensures` of a `.qppm` file
+
+This module turns the semantic clauses of a `.qppm` spec block from text into the `SpecBlock` that
+`specTriple` consumes. It reads the artifact's own environment (`envOf`, `pctxOf`), checks that every
+name a clause uses resolves (`namesOfBlock`, `unresolved`), and parses the block (`blockOf`,
+`checkedBlockOf`, `checkedBlockOfFile`). The command `qppm_spec_def` (`elabQppmSpecDef`) declares the
+parsed obligation as a Lean constant.
+
+`QppmFile.specs` holds each block as raw text, and the emitter transfers the clauses unchanged
+(`specBlocksOf`), since re-parsing them only to print them back would need a printer that agrees with
+the reader exactly. The parse is added alongside the text: the artifact still carries the verbatim
+lines, `CheckQppmRoundTrip.lean` still holds them byte-identical, and the reader additionally folds
+them into a `SpecBlock`.
+
+The obligation is the parse of this artifact and of nothing else. It does not reuse the `.prog`'s parsed
+block: `CheckQppmClauseTransfer.lean`, which shows the text identical, is a script and not a theorem,
+and reading a spec against another file's `define` table is the pairing risk `QParamFromProg` §2
+names. Clauses, `amps` and the `define` table all come from one `QppmFile`.
+
+A parse is not yet a meaning. `SExpr.evalF`'s `.app` arm is `| none => 0` and `parseAtom` emits
+`.app f ps` for any name, declared or not, so a block parsed against a `DefEnv` that lacks a `define`
+reads every call to it as zero, and an `ensures` over it can denote the zero vector. This passes every
+textual check. §3 therefore refuses a block with an unresolved name, and `qppm_spec_def` propagates
+the refusal, so a vacuous spec cannot become a Lean constant.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -296,7 +282,7 @@ it to — the bound would be silently discarded."
             throw s!"spec `{unit}` carries {bounds.length} `within ||.|| <= …` bounds; the grammar \
 allows one, on the `ensures` line."
       let u := unresolved f de b
-      -- THE REFUSAL THAT MAKES THE PARSE WORTH HAVING.  See the header: an unresolved call is
+      -- THE REFUSAL THAT MAKES THE PARSE WORTH HAVING.  See the module docstring: an unresolved call is
       --   not a missing feature, it is a SILENTLY FALSE READING, and it passes every textual gate.
       if !u.isEmpty then
         throw s!"spec `{unit}` mentions names this artifact cannot resolve — each would denote 0 \

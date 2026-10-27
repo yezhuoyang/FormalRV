@@ -1,44 +1,34 @@
-/-
-  FormalRV.QParamPPM.DictBridge
-  ─────────────────────────────
-  **THE SYMBOLIC GATE DICTIONARY *IS* THE VERIFIED ONE — so `compileGates` inherits its proof.**
-
-  ## WHAT THIS CLOSES
-
-  `gateToPPM` replaces each gate leaf by `gateRotsSym g`, and the ground dictionary it
-  mirrors is verified: `PauliRotation/Correctness/Assembly.lean`
-
-      gateRots_denote_applyNat : seqDenote n (gateRots g) = gphase g • applyMat n g
-
-  — the compiled rotation sequence denotes the gate's Boolean semantics, up to a global phase.
-  **So `compileGates` needs no semantics of its own; it needs this bridge**, which says the
-  symbolic recipes instantiate to the ground ones.
-
-  THIS MATTERS BECAUSE THE BIT-VALUE COLUMN CANNOT CARRY `compileGates`.  `Denote.lean` §6
-  exhibits it: a `CX` flips its target, and its compiled form (three `π/4` rotations) does not —
-  no basis-value semantics can see an individual `π/4`.  The two passes are carried by two
-  different columns, and this is what lets the second one be someone else's theorem.
-
-  ## THE SORT IS THE ONLY SUBTLETY, AND IT SPLITS THE CASES
-
-  Both sides canonicalise, but at different times.  `RotSym.eval` `mergeSort`s each axis by qubit
-  index at INSTANTIATION; the ground `mk2` sorts with an `if c < t`, and `gateRots (.CCX …)` sorts
-  its OPERANDS with `sort3`.  Consequently:
-
-  | case | verdict |
-  |---|---|
-  | `I`, `X` | equal outright — a singleton axis has nothing to sort |
-  | `CX` | equal **unconditionally** — `mk2` sorts exactly as `mergeSort` does |
-  | `CCX` | equal **when the operands are already sorted**; otherwise a PERMUTATION |
-
-  THE `CCX` PERMUTATION IS HARMLESS AND THE REASON IS CHECKED, NOT ASSUMED: every rotation that
-  moves has an all-`Z` axis, and all-`Z` Pauli rotations commute pairwise.
-  `scripts/lean_checks/CheckGateDictionaryBridge.lean` sweeps all six orderings at two offsets and REFUSES to
-  excuse a swap of non-`Z` rotations — so if an edit ever makes a non-commuting rotation move, the
-  script says DIFFER rather than quietly relying on an argument that has stopped being true.
--/
 import FormalRV.Descent.CoherentPPM
 import FormalRV.PauliRotation.Compiler.GateBridge
+
+/-!
+# Bridge from the symbolic gate dictionary to the verified one
+
+This module proves that the symbolic gate recipes `gateRotsSym` instantiate to the ground recipes whose
+compiled rotations are verified by `gateRots_denote_applyNat`, so that `compileGates` inherits that
+proof. `bridge_I`, `bridge_X` and `bridge_CX` give the cases, with `mergeSort_pair` handling the order in
+which both sides sort a rotation's factors. `bridge_CX_needs_distinct` shows that the `CX` case needs
+distinct wires, and `bridge_CX_is_satisfiable` that this side condition can hold.
+
+The ground theorem (`PauliRotation/Correctness/Assembly.lean`) is
+
+    gateRots_denote_applyNat : seqDenote n (gateRots g) = gphase g • applyMat n g
+
+so `compileGates` needs no semantics of its own, only this bridge. The bit-value column cannot
+carry `compileGates`: a `CX` flips its target, but no single one of the three `π/4` rotations it
+compiles to maps basis states to basis states (`QParamPPM/Denote.lean` §6).
+
+## Sorting
+
+Both sides canonicalise, at different times: `RotSym.eval` `mergeSort`s each axis by qubit index at
+instantiation, the ground `mk2` sorts with `if c < t`, and `gateRots (.CCX …)` sorts its operands
+with `sort3`. So `I` and `X` agree outright (a singleton axis has nothing to sort), and `CX` agrees
+whenever `c ≠ t`, which is the ground theorem's own `opsOK` precondition. `CCX` is not proved here:
+it agrees when the operands are already sorted and is otherwise a permutation, harmless because
+every rotation that moves has an all-`Z` axis and all-`Z` rotations commute pairwise.
+`scripts/lean_checks/CheckGateDictionaryBridge.lean` checks that case by evaluation, sweeping the
+orderings and reporting `DIFFER` if a non-`Z` rotation ever moves.
+-/
 
 namespace FormalRV.QParamPPM.DictBridge
 

@@ -1,52 +1,31 @@
-/-
-  FormalRV/QParamSpecSys/Schedule.lean — **THE PARALLELISM MODEL.**
-
-  ## §0. WHAT THIS FILE CLAIMS, AND WHAT IT DOES NOT
-
-  Every other column in this layer is a QUANTITY: how many decoders at once, how many bits per µs,
-  how long altogether.  This file is about a different kind of statement — **that the schedule could
-  not have been tighter** — and that is a claim about instants the listing does NOT contain.
-
-  **"WE RAN A GREEDY ALGORITHM" IS NOT A PROPERTY OF AN ARTIFACT.**  A `.sysprog` records where
-  each instruction was placed, not how.  If the obligation were "the emitter used list scheduling"
-  then nothing in the text could witness it, and a hand-written listing could never satisfy it.  So
-  the obligation is stated over the TEXT ALONE:
-
-      an instruction starts at the release time of its dependences,
-      **or** every instant in between was infeasible.
-
-  `tightAt` is that predicate.  It re-derives the dependence graph and the resource load from the
-  parse and never consults the scheduler.  A listing the emitter produced and a listing a human wrote
-  are held to exactly the same thing.
-
-  IT IS A *LOCAL* PROPERTY — "no left shift", the classical ACTIVE-SCHEDULE condition.  It says no
-  node could start earlier **holding every other node fixed**.  It does NOT say the makespan is
-  minimal: an earlier greedy choice can consume the axis a later critical node needed.  A reader who
-  takes "maximally parallel" away from `scheduleTight` is taking away more than is proved, and §9 of
-  `SYSTEM_SCHEDULE_PLAN.md` says so at length.
-
-  ## §0b. THE ANTI-VACUITY POSITION, STATED UP FRONT
-
-  A TIGHTNESS PREDICATE THAT HOLDS OF EVERYTHING IS WORTHLESS, AND THIS ONE IS EASY TO WRITE THAT
-  WAY.  Three traps, all of which this file has to dodge and two of which the competing design fell
-  into:
-
-  1. **Counting a task in its own load.**  If the load at `b.start` includes `b`, then the site
-     conjunct compares `b` against itself and `scheduleFeasible` is identically FALSE on any op that
-     names a qubit — i.e. every op in the corpus.  `others` is the one line that prevents it.
-  2. **Testing one instant instead of the whole window.**  A task may START inside `[t, t+dur)`, so
-     the load is not maximal at `t`.  `fitsAt` sweeps the breakpoints.
-  3. **An undeclared cap.**  `capOf` returns `Option`, and `none` means the machine block declares no
-     ceiling — so that axis can never witness a block and tightness is satisfied by having nothing to
-     hit.  `unboundedAxes` is the companion that says how many axes are in that state.
-
-  **THE CONTROL IS THAT `scheduleTight` MUST BE `false` ON THE SHIPPED SERIAL CORPUS.**  Every
-  listing here is emitted with a serial clock; if this predicate accepted them it would be broken,
-  not satisfied.  `Laws.lean` §11 pins exactly that.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpecSys.Core.Spec
+
+/-!
+# Parallelism model of a system schedule
+
+This module states, over the text of a `.sysprog` alone, that its schedule could not have been tighter.
+It reads each line as a task (`Task`, with resource axes `Res`), derives dependences (`depBetween`,
+`releaseOf`) and the seeded background of idle extraction, and defines feasibility against all other
+tasks (`fitsAt`, `scheduleFeasible`) and tightness, under which no instruction could start earlier
+(`tightAt`, `scheduleTight`). It builds tasks region by region (`regionsOf`, `loopRegionsOf`) and gives
+the file-level verdicts (`scheduleReport`, `scheduleTightFile`, `scheduleWitness`).
+
+A `.sysprog` records where each instruction was placed, not how, so "the emitter ran list scheduling"
+is not a property of the artifact. The obligation is stated over the text: an instruction starts at
+the release time of its dependences, or every instant in between was infeasible. `tightAt` re-derives
+the dependence graph and the resource load from the parse and never consults the scheduler, so an
+emitted listing and a hand-written one are held to the same condition.
+
+Tightness is local: it is the classical active-schedule ("no left shift") condition, that no node
+could start earlier while every other node stays fixed. It does not say the makespan is minimal, since
+an earlier greedy choice can consume the axis a later critical node needed.
+
+Three details keep the predicate from holding of everything. A task is not counted in its own load
+(`others`); otherwise the site test compares a task with itself, feasibility fails for every op that
+names a qubit, and tightness holds vacuously. The load is tested over the whole window, since another task may start inside
+`[t, t+dur)` (`fitsAt` sweeps the breakpoints). `capOf` returns `none` for an axis the machine block
+declares no ceiling for, so that axis can never block a task; `unboundedAxes` counts such axes.
+-/
 
 namespace FormalRV.QParamSpecSys
 

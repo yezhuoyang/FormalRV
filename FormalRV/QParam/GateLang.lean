@@ -1,28 +1,19 @@
-/-
-  FormalRV.Shor.Program.GateLang — THE general parametric quantum-circuit language.
-
-  This is the definitional substrate (ARCHITECTURE.md §3): Shor's algorithm and its gadgets are
-  DEFINED as programs in this language — the frozen spec — and the correctness proof operates on
-  them through the `applyNat` semantics below. Nothing is defined twice; there is no "old circuit
-  + prove-equal" — the program here IS the definition.
-
-  General / reusable by design — it must express not only vanilla Shor but the (more complex, but
-  clearly defined) gadgets of Gidney–Ekerå 2021 and Gidney 2025:
-    * elementary reversible gates  X / CX(=CNOT) / CCX(=Toffoli)
-    * measurement-and-reset        `mz`   (for the measured / uncompute circuits)
-    * named primitives             `prim` (e.g. "QFTinv" — a defined unitary kept abstract, NOT an
-                                    arbitrary-unitary escape hatch)
-    * controlled blocks            `ctrl`
-    * first-class loops + seq + skip, all over symbolic index expressions `GExpr`.
-
-  Semantics: `applyNat` is the basis-state (reversible + measure-reset) denotation — enough to
-  DEFINE and prove the arithmetic gadgets. The full superposition/QFT semantics (for the QPE success
-  bound) is a separate matrix-level denotation over the same syntax (future layer).
--/
 import FormalRV.Core.Gate
 
 import FormalRV.Core.Symbolic.NExpr
 import FormalRV.Core.Symbolic.EvalSimpCore
+
+/-!
+# The parametric circuit language `Circ`
+
+This module defines the general parametric circuit language in namespace
+`FormalRV.Shor.Program.GateLang`, in which Shor's algorithm and its gadgets are written as programs. It
+defines the parameter expressions `GExpr` and predicates `GPred` with their evaluators and scope checks,
+the wire maps `MapExpr` that place a callee's wires in the caller's space, the circuit syntax `Circ` with
+elementary reversible gates, measurement, named primitives, controlled blocks, calls and loops, and named
+gadget definitions with reversal as a gadget name. It also gives the decidable guards and the basis-state
+semantics `Circ.applyNat`.
+-/
 
 namespace FormalRV.Shor.Program.GateLang
 

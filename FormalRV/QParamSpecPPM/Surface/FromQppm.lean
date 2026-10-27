@@ -1,24 +1,17 @@
-/-
-  FormalRV.QParamSpecPPM.FromQppm
-  ───────────────────────────────
-  **`qppm_def name from "…/f.qppm"` — DECLARE A CONSTANT AS THE PARSE OF A FILE.**
-
-  The QParamPPM analogue of `prog_def` (`QParamSpec/FromProg.lean:153`) and `qec_def`
-  (`QParamQEC/FromQec.lean`).  Without it a `.qppm` is a document; with it the Lean constant IS
-  the file, and a theorem about the constant is a theorem about the text.
-
-  **`addAndCompile`, NOT `addDecl`** — `addDecl` installs for the KERNEL only, with no LCNF, and
-  every downstream `#eval`/`#guard` then fails with *"Failed to find LCNF signature"*.  The `.prog`
-  rail records that exact incident.
-
-  **THE STALENESS TRAP.**  Editing a `.qppm` changes nothing Lake tracks, so importers REPLAY.
-  After editing one, make a CONTENT change to the `.lean` that reads it before believing any build
-  result.  `Pins.lean` records a control run for this.
--/
 import FormalRV.QParamSpecPPM.Surface.Spec
 import FormalRV.QParamSpec.Core.SourceLoad
 import Lean.Elab.Command
 import FormalRV.Core.Symbolic.ToExpr
+
+/-!
+# The `qppm_def` commands: constants defined as parses of `.qppm` files
+
+This module defines the commands `qppm_def` and `qppm_file_def` (`elabQppmDef`, `elabQppmFileDef`), which
+declare a Lean constant equal to the parse of a `.qppm` file, its program or the whole `QppmFile`, so
+that a theorem about the constant is about the text. Declarations are installed with `addAndCompile`,
+with reflection instances derived here. Editing a `.qppm` file changes nothing Lake tracks, so the
+reading module must change before a rebuild is believed.
+-/
 
 namespace FormalRV.QParamSpecPPM
 

@@ -1,69 +1,49 @@
-/-
-  FormalRV.QParamSpec.Core.PlacementLimit — WHY THE `@map` PLACEMENT PORT CANNOT REMOVE THE 68 SIDE
-  CONDITIONS, MEASURED.  Three compiled facts, and the third is the one that decides it.
-
-  THE PLAN UNDER TEST (`.refactor/SYNTAX_PROPOSAL_2026-08-15.md` §1/§2, and the standing brief):
-  give a gadget its ancillas INSIDE its own declared width — `gadget andChain[q: 2n-2](n)` with
-  ancillas at local wires `n … 2n-3` — and let the caller place them with `@map`.  Then
-  `hsep : m + 2 < anc` and `hdim : off + anc + m < dim` "stop existing.  That is the 62."
-  (Measured today: 33 in `FormalRV.Examples.Grover.Mcz.lean` + 35 in `GroverIterate.lean` = 68.)
-
-  THE RECORDED BLOCKER, AND WHY IT IS THE WRONG DIAGNOSIS.  The brief says the two-band map EXISTS
-  (`MapExpr.gen` takes an arbitrary `GExpr`, ℕ-`sub` truncates, so `i ↦ i + [i ≥ n]·(anc − n)` with
-  `[i ≥ n] = (i − (n−1)) − (i − n)` is a closed form), that `inlineS` substitutes WITHOUT
-  normalising, and therefore that **"THE FIX IS A NORMALISER … not a new `MapExpr` constructor, and
-  not named bands."**
-
-  `FormalRV.QParamSpec.Core.normE` (`Syntax.lean` §7b) is that normaliser, with `normE_eval` proving it changes
-  no value.  It is not enough, and §1 below is the counterexample.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  §1  A NORMALISER CANNOT DECIDE THE BAND TEST, BECAUSE THE WIDTH IS A PARAMETER
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  `[i ≥ n]` folds only when BOTH `i` and `n` are literals.  In a parametric program `n` never is.
-  So the indicator survives at every index except `0`, and the placed wire is
-  `1+(1-(n-1)-(1-n))·(anc-n)` where the frozen circuit has `1`.
-  ⇒ This is not a folding problem.  It is a CASE ANALYSIS on a symbolic comparison — `GExpr` has no
-  conditional, and the elaborator cannot branch on `i < n` at a symbolic `n`.  No normaliser fixes
-  it, and building one that "knows" `i < n` would be assuming the very band discipline the map is
-  supposed to establish.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  §2  PER-BAND SHIFTS DO NORMALISE — so the brief's warning against NAMED BANDS is REFUTED
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  The brief says named bands "hit the SAME wall: subst of `#i ↦ b+i` at a literal gives `b+0`, not
-  `b`".  That wall is exactly what `normE` removes (`0+0 ↦ 0`, `b+0 ↦ b`).  So named bands are
-  BETTER than the flat two-band map, not equivalent to it: each band's map is a plain translation,
-  which is also what `EmbedIsAMap.place_toBaseCom` needs (`MapTranslatesBy`).
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  §3  AND THEY STILL CANNOT PORT EXACTLY — ℕ TRUNCATION IN THE FROZEN CIRCUIT'S OWN ARITHMETIC
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  Under named bands, `andChain`'s second control is band-relative: ancilla slot `j-1`, i.e.
-  `anc + (j-1)`.  The frozen circuit writes `(anc + j) - 1` (`FormalRV/QParamSpec/Oracles.lean:56`).
-  These are DIFFERENT FUNCTIONS over ℕ — at `j = 0` they are `anc` and `anc-1` — and §3 below
-  exhibits the split at `anc = 5`.  They agree only on the loop's actual range `j ≥ 1`.
-
-  ⇒ No sound normaliser can identify them (`normE` deliberately has no `a-b+b = a` rule; that law
-  is FALSE in ℕ, which is the same trap `affineOf` refuses `sub` for).
-  ⇒ **PORTS-EXACTLY — `elabCirc … = .ok FormalRV.QParamSpec.Programs.<p>` — CANNOT SURVIVE THE PORT.**
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  WHAT THIS LEAVES, HONESTLY
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  The 68 side conditions are removable only by paying one of:
-    (a) CHANGE THE FROZEN CIRCUITS to band-relative arithmetic (`anc + (j-1)`).  They are shared
-        with the Shor / GE2021 / Gidney columns, and the change alters the circuit AT `j = 0`, so
-        it is a semantic change, not a re-spelling;
-    (b) WEAKEN PORTS-EXACTLY from syntactic equality to equality ON THE LOOP RANGE — which is a
-        real theorem (`∀ j, 1 ≤ j < n-2 → …`) but no longer `rfl`, and every acceptance theorem in
-        `Core/Programs2,3` would have to be reproved as a semantic statement;
-    (c) KEEP the side conditions.
-  None of these is "add a normaliser", which is what the brief budgeted.  `normE` is landed and
-  sound and is worth having (§2), but it does not buy the 68.
--/
 import FormalRV.QParamSpec.Core.Normalise
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Why placement maps cannot remove the band side conditions
+
+This module shows by compiled facts that giving a gadget its ancillas inside its own width and placing
+them with an `@map` does not remove the `hsep` and `hdim` side conditions. The normaliser folds the band
+test at `0` and nowhere else (`band_folds_at_zero`, `band_does_not_fold_at_one`), a per-band shift does
+normalise (`per_band_shift_folds_general`), and band-relative and frozen arithmetic differ over the
+natural numbers (`bandRel_ne_frozenRel_at_zero`) while agreeing away from zero
+(`bandRel_agrees_off_zero`).
+
+## The proposal under test (the brief)
+
+Give a gadget its ancillas inside its own declared width (`andChain` over `2n-2` wires, ancillas at
+local wires `n … 2n-3`) and let the caller place them with `@map`. `MapExpr.gen` takes an arbitrary
+`GExpr` and subtraction on ℕ truncates, so the flat two-band map `band`, `i ↦ i + [i ≥ n]·(anc − n)`
+with `[i ≥ n] = (i − (n−1)) − (i − n)`, is a closed form; the hope is that the normaliser `normE`
+(which changes no value, `normE_eval`) folds every placed wire back to the frozen circuit's wire. The
+brief rejected named bands, on the ground that substituting `#i ↦ b+i` at a literal gives `b+0`, not
+`b`.
+
+## Findings
+
+* §1: `[i ≥ n]` folds only when both `i` and `n` are literals, and in a parametric program `n` never
+  is. Deciding the band test is a case analysis on a symbolic comparison and `GExpr` has no
+  conditional, so no normaliser fixes it; one that "knew" `i < n` would assume the very band
+  discipline the map is meant to establish.
+* §2: a per-band shift is a plain translation, which `normE` folds (`0+0 ↦ 0`, `b+0 ↦ b`), and a
+  translation is what `place_toBaseCom` in `EmbedIsAMap.lean` needs (`MapTranslatesBy`). Named bands
+  are therefore better than the flat two-band map, not equivalent to it.
+* §3: under named bands `andChain`'s second control is `anc + (j-1)`, while the frozen circuit in
+  `FormalRV/QParamSpec/Oracles.lean` writes `(anc + j) - 1`. They agree only on the loop's range
+  `j ≥ 1`, and `normE` deliberately has no `a-b+b = a` rule because that law is false in ℕ. So the
+  statement that the elaborated gadget is syntactically the frozen program term cannot survive the
+  port.
+
+## Consequence
+
+The `hsep`/`hdim` side conditions are removable only by (a) changing the frozen circuits to
+band-relative arithmetic, a semantic change at `j = 0` in circuits shared with the Shor, GE2021 and
+Gidney columns; (b) weakening the exact-port statement from syntactic equality to equality on the
+loop range, a real theorem rather than `rfl`, with the acceptance theorems reproved as semantic
+statements; or (c) keeping the side conditions. Adding a normaliser is not among them.
+-/
 
 namespace FormalRV.QParamSpec.Core.PlacementLimit
 

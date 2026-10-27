@@ -1,68 +1,35 @@
-/-
-  FormalRV.QParamSpec.SpecTripleMeasFrame —
-  **THE CALL / FRAME RULE FOR A *MEASURING* CALLEE.**
-
-  ## §0 THE GAP THIS FILE CLOSES
-
-  `SpecTripleCallFrame.lean` composes a callee's row into its caller's row through
-
-      IsPairChannel dim C π  :=  ∀ f g, c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)
-
-  and EVERY rule in that table takes it (`CellStep.ofCall`, `.seq`, `.ofCallLocal`, `.ofCallCells`,
-  `CellStep.ofRow` / `.ofFrame`, and `SpecTriple.seqBasisWriter` through `ChainFrame`).  **A pair
-  channel maps a coherence to a coherence; a MEASUREMENT maps it to a MIXTURE**, so a measuring
-  callee — the GE2021 unlookup, the Gidney carry-free adder, every `release` — has no entry in it.
-
-  `Basis/MeasChainBasis.lean` supplies the calculus a measuring callee DOES satisfy: the ledger
-  `MxLC dim base k C F` ("on a clean record band `[base, base+k)`, `C` sends `pureOf f` to the
-  `2^k`-fold band mixture `bandMix dim base k (F f)`"), its two composition rules `MxLC_seq'` /
-  `MxLC_pure_seq`, and the row driver `specTriple_of_writer_support`.  What was still missing is the
-  pair of arrows between a ROW and that ledger:
-
-  | direction | unitary callee | measuring callee |
-  |---|---|---|
-  | row ⟶ cells | `CallFrame.specTriple_meets` | **`specTriple_meets_mx`** (§6, NEW) |
-  | cells ⟶ row | `CallFrame.specTriple_of_cellStep` | **`specTriple_of_mxStep`** (§5, NEW) |
-  | the Hoare step | `CellStep` / `.seq` / `.ofCall` | **`MxStep` / `.seq` / `.pureSeq`** (§4, NEW) |
-
-  and both of those arrows factor through ONE fact, which is §3:
-
-      satCells dim L (bandMix dim base k g)  ↔  ∀ p ∈ L, g p.1 = p.2      (`L` off the band)
-
-  The `←` direction is `BasisMeasChain.bandMix_support` strengthened from "`P` reads only BELOW the
-  band" to "`P` reads only OFF the band", and from `P * ρ = ρ` to the two-sided `P * ρ * Pᴴ = ρ`
-  that `satisfiesWriter` actually asks for.  The `→` direction is **the converse of
-  `bandMix_support`**, which is what a caller needs to read a measuring callee's `ensures` back out
-  of the mixture the callee produced, and which did not exist anywhere in the tree.
-
-  **BOTH DIRECTIONS ARE ONE LEMMA** — §2's `bandMix_conj_of_scalarAction`:
-
-      P scales basis vectors by χ,  χ blind to the band
-        ⟹  P * bandMix dim base k g * Pᴴ = (χ g * star (χ g)) • bandMix dim base k g
-
-  Read at `χ g = 1` it is the support statement; read at `χ g = 0` it says the mixture is `0`, which
-  `bandMix_ne_zero` refutes.  The route suggested by the analysis — the DIAGONAL ENTRY at the
-  label `g`, whose `bandMix` value is `2^-k ≠ 0` — also works, but it has to rule out cancellation
-  among the `2^k` summands, i.e. it needs the entries' POSITIVITY, which over `ℂ` costs a detour
-  through `ℝ`.  The trace does the same job with no case split at all, because EVERY summand has
-  trace exactly `1`: see §1.
-
-  **NOTHING HERE ASKS FOR `IsPairChannel`, AND NOTHING HERE COULD BE DERIVED FROM IT.**
-
-  ## §0a WHAT MOVED, AND FROM WHERE
-
-  `trace_bandMix` was `Audit/GidneyEkera2021/Semantic/UnlookPhaseup.lean:707` — a general `bandMix`
-  fact stranded in a lane file, three imports ABOVE the rail, with one consumer (`slot_reads_half`).
-  It is MOVED here, not copied; `UnlookPhaseup.lean` now `open`s it from this module and its
-  `#verify_clean` line for it moved with it (§7).  It is not in `Basis/MeasChainBasis.lean` because
-  it needs `CircBornRail` (`trace_pureOf`), and this file — the only consumer of the nonvanishing —
-  is the cheapest place to pay that import.
-
-  No `sorry`, no `axiom`, no `native_decide`, no `admit`.
--/
 import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
 import FormalRV.QParamSpec.Basis.MeasChainBasis
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
+
+/-!
+# Call and frame rule for a measuring callee
+
+This module composes the row of a callee that measures, which the pair-channel rules cannot handle, using
+the mixture ledger `MxLC` of `Basis/MeasChainBasis.lean`. It shows that a band mixture is never zero
+(`bandMix_ne_zero`), how it conjugates (`bandMix_conj_of_scalarAction`) and when it meets a writer
+(`satCells_bandMix_iff`). `MxStep` is the Hoare step of a measuring callee, with `MxStep.seq`,
+`MxStep.weakenPost`, `MxStep.strengthenPre` and `MxStep.ofMxLC`, and `specTriple_of_mxStep` and
+`specTriple_meets_mx` turn it into and out of a row.
+
+Every call rule of `SpecTripleCallFrame.lean` (`CellStep.ofCall`, `CellStep.ofCallCells`,
+`CellStep.ofRow`, and `SpecTriple.seqBasisWriter` through `ChainFrame`) takes
+`IsPairChannel dim C π := ∀ f g, c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)`. A pair channel
+maps a coherence to a coherence and a measurement maps it to a mixture, so a measuring callee (the
+GE2021 unlookup, the Gidney carry-free adder, every `release`) has no entry there. `MxLC dim base k C F`
+says that on a clean record band `[base, base+k)` the circuit `C` sends `pureOf f` to the `2^k`-fold band
+mixture `bandMix dim base k (F f)`; it composes by `MxLC_seq'` and `MxLC_pure_seq`, and
+`specTriple_of_writer_support` drives a row from it. Nothing here asks for `IsPairChannel`.
+
+| direction | unitary callee | measuring callee |
+|---|---|---|
+| row to cells | `specTriple_meets` | `specTriple_meets_mx` (§6) |
+| cells to row | `specTriple_of_cellStep` | `specTriple_of_mxStep` (§5) |
+| Hoare step | `CellStep`, `CellStep.seq`, `CellStep.ofCall` | `MxStep`, `MxStep.seq`, `MxStep.pureSeq` (§4) |
+
+Both arrows go through §3: `satCells dim L (bandMix dim base k g) ↔ ∀ p ∈ L, g p.1 = p.2` for `L` off the
+band.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

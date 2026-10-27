@@ -1,26 +1,20 @@
-/-
-  FormalRV.QParamSpecSys.Laws
-  ───────────────────────────
-  General laws for resolution, resource comparisons, sorting and timing windows.
-  Each theorem states the assumptions needed by its particular projection. Service durations are
-  positive; instantaneous release declarations are treated separately. Synthetic regressions live
-  in ControlTests, while actual artifact checks live in Examples/SystemDemos/ResourceControls.
-
-  ## The two halves
-
-  * **§1 — RESOLUTION.**  `resolved` is the object every column is taken on, so the first thing to
-    establish is that resolving is the right thing to do: that it is a no-op on a program with no
-    calls, and that resolution therefore reaches a fixed point rather than drifting with fuel.
-  * **§2 — THE OBLIGATION.**  `machineFits` is `demand ≤ supply` over a table of keys.  What a
-    reader needs from it is that it is MONOTONE — a listing that fits a machine fits a bigger one —
-    and that its failures are NAMED rather than merely counted.
-
-  House rule: definitions live in `Spec.lean`, proofs here (spec ⟂ proof).
--/
 import FormalRV.QParamSpecSys.Core.Spec
 import FormalRV.QParamSpecSys.Core.Schedule
 import FormalRV.QParamSpecSys.Core.Bounds
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Laws for resolution, resource comparison, sorting and timing windows
+
+This module proves general laws for the system-program spec layer. Resolution is a no-op on a program
+with no calls (`resolve_id_of_noCall`), `machineFits` is `demand ≤ supply` over a key table
+(`machineFits_iff_no_oversupply`), and the sweep's peak bounds the load at every instant
+(`loadAt_le_peakSpec`), with `sortBy` a sorted permutation (`sortBy_perm`, `sortBy_sorted`). The timing
+model has positive durations and nondegenerate windows (`windows_nondegenerate`,
+`bank_windows_nondegenerate`), with degenerate windows treated as a side condition, and for the space
+dimension `occDisjoint_tail` shows that the disjointness check `occDisjoint` passes on every tail of a
+list it accepts.
+-/
 
 namespace FormalRV.QParamSpecSys.Laws
 

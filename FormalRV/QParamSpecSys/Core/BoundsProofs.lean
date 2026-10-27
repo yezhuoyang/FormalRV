@@ -1,51 +1,31 @@
-/-
-  FormalRV/QParamSpecSys/BoundsProofs.lean — **WHY `lowerBound` IS A *BOUND*.**
-
-  ## §0. THE GAP THIS FILE CLOSES
-
-  `Bounds.lean` COMPUTES two numbers and takes their maximum.  Nothing in that file says either
-  number is a lower bound on anything: `isProvablyOptimal` compares two computations, and until the
-  theorems below existed, agreement between them was a COINCIDENCE — two functions of the same list
-  happening to return the same `Nat`.
-
-  **A LOWER BOUND IS A UNIVERSALLY QUANTIFIED STATEMENT AND A `def` CANNOT BE ONE.**  What has
-  to be proved is that the number is a property of the dependence GRAPH which EVERY feasible
-  schedule satisfies.  Three statements, in order of strength:
-
-      (T2)  scheduleFeasible → criticalPath   ≤ achievedMakespan
-      (T3)  scheduleFeasible → areaBoundAll   ≤ achievedMakespan
-      (T4)  scheduleFeasible → lowerBound     ≤ achievedMakespan
-      (T5)  lowerBound is INVARIANT under re-timing — so (T4) transfers to EVERY schedule of the
-            same program, which is what makes `isProvablyOptimal` a CERTIFICATE rather than a
-            coincidence.  `optimal_certificate` is the headline.
-
-  ## §0b. THE ANTI-VACUITY POSITION, STATED UP FRONT
-
-  THE HYPOTHESIS `scheduleFeasible` IS THE WHOLE CONTENT AND IT MUST BE SHOWN TO BE LOAD-BEARING.
-  §11a exhibits `badPair`, a two-instruction list on which `criticalPath = 200 > 100 =
-  achievedMakespan` — so (T2) is NOT true merely because its conclusion always holds.  Likewise
-  `overPair` refutes (T3) without feasibility.  And the bound is neither always attained nor never
-  attained: `tightPair` attains it, `slackPair` does not.
-
-  (T3) AND (T4) CARRY A SECOND HYPOTHESIS, `(ts.map Task.idx).Nodup`, and it is NOT decoration:
-  `others ts b` deletes BY `idx`, so a duplicated index would delete two tasks and the load split in
-  §7 would be false.  §10 proves it holds of every list `tasksOfRegion` builds, so the hypothesis is
-  not vacuously unsatisfiable — the trap `unsatisfiable-hypothesis-passes-every-gate` records.
-
-  House rule: definitions live in `Bounds.lean`/`Schedule.lean`, proofs here (spec ⟂ proof).
-  The only exception is the fixtures of §11, which are CONTROLS and belong beside the theorem they
-  falsify.
-
-  THE IMPORT OF `Laws` IS FOR `sortBy_perm` ALONE — `breaks` is a `sortBy`, and §7 needs to know
-  that sorting the breakpoints neither loses nor invents one.  Re-deriving it here would be a second
-  vocabulary for the same notion.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Core.FoldMax
 import FormalRV.QParamSpecSys.Core.Bounds
 import FormalRV.QParamSpecSys.Core.Laws
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Proofs that the makespan bounds are lower bounds
+
+This module proves that the numbers computed in `Bounds` bound every feasible schedule. The critical path
+bounds every start and hence the makespan (`chainStart_le_start`, `criticalPath_le_achieved`), a feasible
+schedule bounds the load at every instant so the area bound holds (`load_le_cap_of_feasible`,
+`areaBoundAll_le_achieved`), and together `lowerBound_le_achieved`. The bound is a property of the
+program, not of the schedule (`lowerBound_retime`), which gives `optimal_certificate`. Controls show that
+the `Nodup` hypothesis is satisfiable and that the conclusion fails without it.
+
+The section titles below label the statements; each assumes `scheduleFeasible`, and (T3) and (T4) also
+assume `(ts.map Task.idx).Nodup`:
+
+* (T1) the critical path bounds every start;
+* (T2) `criticalPath ≤ achievedMakespan`;
+* (T3) `areaBoundAll ≤ achievedMakespan`;
+* (T4) `lowerBound ≤ achievedMakespan`;
+* (T5) `lowerBound` is invariant under re-timing, so (T4) holds for every schedule of the same program,
+  which makes `isProvablyOptimal` a certificate rather than a coincidence of two computations.
+
+Definitions live in `Bounds.lean` and `Schedule.lean`; this file holds proofs only, except the §11
+fixtures, which are controls kept beside the theorems they falsify.
+-/
 
 namespace FormalRV.QParamSpecSys
 

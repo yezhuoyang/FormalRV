@@ -1,42 +1,23 @@
-/-
-  FormalRV.QParamSpec.GateLocality — **THE LOCALITY RAIL FOR THE CHAIN RULE.**
-
-  `SpecTripleCallFrame` gives the call rule `CellStep.ofCallCells`, whose two hard inputs are
-
-    • `hloc : WindowLocal W π`   — the callee's action reads and writes only `W`, and
-    • `hW   : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`  — `W` is inside the wires the callee's
-                                                 `assumes` names.
-
-  Every link written so far discharged those two the same way, and the machinery had accreted in
-  an EXAMPLE-named file (`Audit/Vanilla/ChainModMulMCP.lean` §1).  It is general, so it lives here:
-
-    §1  `gIn P g`             — every wire a `Gate` touches satisfies `P`.  The union-of-intervals
-                                analogue of `gWithin`, and the ONLY locality predicate a link
-                                should ever need: `WindowLocal.ofGIn` turns it into both halves of
-                                `WindowLocal` at once.
-    §2  the FAMILY combinators — `gIn` through `ascGate` / `downGate` / the three levels
-                                (`ccxLevel`, `cxLevel`, `xLevel`).  A `.prog` `for` loop lowers to
-                                one of those, so a loop's locality is now ONE lemma plus the wire
-                                arithmetic its indices satisfy.
-    §3  `gateCom (ascGate gt n) = foldl …`  — the bridge between the two shapes a lowered loop is
-                                written in.  `toBaseCom_unrollAsc` produces the `Com` FOLD;
-                                `toBaseCom_unrollAsc_gate` produces the `Gate` TREE.  A row proved
-                                against one and a `IsPairChannel` built from the other could not
-                                meet before this.
-    §4  `CellStep.ofRow`      — `ofCallCells` with `W` FIXED to "the wires of `Lpre`", which makes
-                                `hW` disappear: the callee's footprint IS the set of wires its
-                                `assumes` names.  This is the rule a link should cite.
-  `gWithin_shift` STAYS IN `ChainModMulMCP`: `Gate.shift` is an `Arithmetic/ModMult` definition,
-  and this rail sits UNDER that layer — importing it here would invert the stack.
-
-  NOTHING HERE IS NEW MATHEMATICS.  §1 is moved verbatim from `ChainModMulMCP`, which now
-  imports it; §2–§4 are the generalisations the paper lanes need.  Keeping ONE home for them is
-  the point: a second copy is a second rail.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
 import FormalRV.QParamSpec.Basis.Arithmetic.CcxLevelBasis
+
+/-!
+# Locality rail for the spec chain rule
+
+This module discharges the locality inputs of the call rule `CellStep.ofCallCells` in one general place.
+`gIn P g` says every wire a `Gate` touches satisfies `P`, and `WindowLocal.ofGIn` turns it into window
+locality; the combinators carry `gIn` through the loop families (`gIn_ascGate`, `gIn_downGate`,
+`gIn_ccxLevel`). It identifies the two shapes of a lowered loop (`gateCom_ascGate_eq_foldl`), and gives
+the call rule with the window fixed to the callee's own cell, `CellStep.ofRow`, and the rule that a call
+missing the cells is the identity, `CellStep.ofFrame`. The controls show that each rule fails without its
+hypothesis.
+
+`CellStep.ofCallCells` has two locality inputs: `hloc : WindowLocal W π`, that the callee reads and
+writes only the wires in `W`, and `hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`, that `W` lies inside the wires
+named by the callee's `assumes`. The shifted-window lemma `gWithin_shift` is not here: `Gate.shift` is
+defined in `FormalRV/Arithmetic/ModMult/ModMultDef.lean`, above this layer, so the lemma stays in
+`ChainModMulMCP.lean`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

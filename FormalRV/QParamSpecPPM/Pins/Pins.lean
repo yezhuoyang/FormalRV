@@ -1,25 +1,15 @@
-/-
-  FormalRV.QParamSpecPPM.Pins
-  ───────────────────────────
-  **THE SOURCE-BOUND QParamPPM CORPUS — and the controls that make the binding mean something.**
-
-  Each constant below IS the parse of its `.qppm` file, not a Lean term resembling it.
-
-  ## What the controls establish, and why each is needed
-
-  * §1 pins each program's SHAPE by `rfl` — a `qppm_def` that silently produced `.nop` would
-    satisfy any theorem that never pinned it.
-  * §2 pins that the RESOURCE line is checked: `specPPMCostOK` is `true` on the corpus, and the
-    negative controls below were RUN (not asserted) — perturbing `meas: 1 → 2` and
-    `stmts: 2 → 5` in `ZZmerge.qppm` each made it `false`, and restoring made it `true`.
-  * §3 pins `refusals = 0` — a resource claim about a silently-truncated program is worthless, and
-    `refusals` is the counter that exists to make truncation visible.
-
-  **STALENESS.**  Editing a `.qppm` changes nothing Lake tracks.  The controls above were run
-  with a CONTENT change to this file each time, which is the only sound way to know the binding is
-  live rather than replayed.
--/
 import FormalRV.QParamSpecPPM.Surface.FromQppm
+
+/-!
+# Checks for the source-bound QParamPPM corpus
+
+This module binds `.qppm` files by `qppm_def` and `qppm_file_def` (such as `zzMerge`, the parse of
+`FormalRV/Examples/QParamPPM/ZZmerge.qppm`) and checks them. The parse has exactly the shape the file
+spells (`zzMerge_shape`, `zzMerge_is_not_nop`), the `resource` line is checked against the lowered
+program by `specPPMCostOK`, and no statement was dropped. Further checks cover the gadget path, the
+descending loop, the three PPM passes, T-injection at a named site and the parametric resource count with
+the holes it must report.
+-/
 
 namespace FormalRV.QParamSpecPPM
 

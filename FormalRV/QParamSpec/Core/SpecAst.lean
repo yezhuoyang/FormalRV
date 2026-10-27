@@ -1,102 +1,53 @@
-/-
-  FormalRV.QParamSpec.Core.SpecAst — **THE PROPOSITION LAYER, AS DATA, PLUS ONE INTERPRETER.**
-
-  This is the spec-side twin of `Circ`: `Circ` is an inductive that a parser builds and that
-  `toBaseCom ∘ c_eval` gives ONE fixed meaning to; `SProp` is an inductive that the SAME parser
-  builds (`FormalRV/QParamSpec/Parser.lean` §8) and that `SProp.holds` gives ONE fixed meaning to.  There is
-  no second interpreter, and there is no path by which a `.prog` file emits a `Prop` directly —
-  that would need raw `Expr` surgery, which this tree does nowhere.
-
-  WHY DATA AND NOT `Prop`.  A parser that produced a `Prop` would have to be a macro building
-  `Expr`s by hand; every mistake would be a mistake in an unchecked metaprogram.  Here the parser
-  is ordinary total Lean returning an ordinary inductive, the reflection is one line per
-  constructor (`FormalRV/QParamSpec/FromProg.lean`), and the MEANING is a `def … : Prop` the kernel unfolds.
-
-  ARITHMETIC IS `GExpr`, REUSED, NOT RE-INVENTED.  `GExpr` already has `+ - · / ^ mod`, array
-  reads and a bounded conditional, and `FormalRV/QParamSpec/Parser.lean`'s `parseExpr` already reads it.  A
-  second expression language would be exactly the duplication this project forbids.
-  TWO CONSEQUENCES, RECORDED RATHER THAN DISCOVERED (see `FormalRV/QParamSpec/QParam/GRAMMAR.md` §1, which
-  mandates EXACT `-` and `/` with `//` for floor):
-    * `GExpr.sub` is ℕ-MONUS   — `a - b` is `0` when `b > a`, not a negative number;
-    * `GExpr.div` is FLOOR div — `a / b` is `⌊a/b⌋`, i.e. the grammar's `//`.
-  So `SProp` over `GExpr` is faithful to the grammar only on the ℕ fragment that mentions neither.
-  A `requires` that subtracts or divides is therefore currently a claim about ℕ-monus/floor, and
-  closing that gap is a NUMERIC-TOWER change (ℤ/ℝ), not a proposition-layer change.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  ## §0 THE LOCATOR MAP — EVERY PIECE OF THE SPEC LANGUAGE, AND ITS ONE HOME
-
-  The spec language has SIX parts and each lives in EXACTLY ONE place.  Before adding anything,
-  find it here and EXTEND IT IN PLACE.  If a change seems to need a new file, a new inductive or a
-  second traversal, that is the signal to stop and re-read this map — not to add one.
-
-    | part                     | the one home                     | the one name              |
-    |--------------------------|----------------------------------|---------------------------|
-    | ARITHMETIC syntax        | `FormalRV/…/GateLang.lean`       | `GExpr`                   |
-    | ARITHMETIC semantics     | `FormalRV/…/GateLang.lean`       | `GExpr.eval`              |
-    | PROPOSITION syntax       | **this file, §1–§2**             | `CmpOp`, `SProp`          |
-    | PROPOSITION semantics    | **this file, §3**                | `SProp.holdsIn` / `.holds`|
-    | SCOPE checking           | **this file, §4**                | `.freeVars`, `.arrSyms`   |
-    | SUBSTITUTION             | **this file, §4b**               | `SProp.substE`            |
-    | a whole `spec` block     | **this file, §5**                | `SpecDecl`                |
-    | a `define` declaration   | **this file, §5b**               | `DefBody`, `DefineDecl`   |
-    | PARSING (text → data)    | `FormalRV/QParamSpec/Parser.lean` §8        | `parseSProp`,`parseSpecBlock` |
-    | PRINTING (data → text)   | `FormalRV/QParamSpec/Show.lean`             | `renderSProp`,`renderSpec`|
-    | REFLECTION + the command | `FormalRV/QParamSpec/FromProg.lean`         | `ToExpr SProp`, `spec_def`|
-
-  `define` IS A MACRO, NOT A CONSTRUCTOR.  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §5's non-recursive `define`
-  is EXPANDED BY THE PARSER at each call site (`FormalRV/QParamSpec/Parser.lean` §2c), so `SProp` gains no
-  constructor for it, `holdsIn` is untouched, `ToExpr` needs no new arm, and the reflected datum is
-  the fully-expanded proposition — which is what keeps every consumer's `Iff.rfl` pin working.
-  RECURSIVE `define` (§5's `f(0,…)` / `f(k+1,…)` shape) CANNOT be expanded this way and is
-  REFUSED, by name, with `Err.specDefineRecursive`.  It is not half-implemented and not ignored.
-
-  The surface grammar these implement is `FormalRV/QParamSpec/QParam/GRAMMAR.md` — §1 numerics, §2 logic,
-  §3 precedence, §4 names/binders, §5 `define`, §6 state, §7 the five-line surface.
-
-  ## §0.1 ACCUMULATE, DO NOT DUPLICATE — the rules that keep it one language
-  Rule 0 is an OWNER RULE and outranks the rest; rules 1-5 are how the language stays single.
-
-  1. **ONE proposition type.**  Every new logical form is a CONSTRUCTOR of `SProp`, never a new
-     inductive and never a lane-local `Prop` helper.  Adding a constructor costs one arm in each
-     of `holdsIn`, `freeVars`, `arrSyms`, `parseSProp`, `renderSProp`, `ToExpr` — that six-arm
-     cost is the POINT: it is what keeps parser, printer and meaning in step.
-  2. **ONE expression type.**  Arithmetic is `GExpr`.  If a spec needs arithmetic `GExpr` lacks,
-     extend `GExpr` — do not introduce an `SExpr`.  Adding a `GExpr` constructor breaks every
-     total match on it repo-wide, so weigh it; but a parallel type is worse, permanently.
-  3. **ONE interpreter.**  `SProp.holdsIn` is the only function from `SProp` to `Prop`.  A lane
-     that wants a different reading of a clause is asking for a different CLAUSE, not a second
-     denotation.  There is no `holdsAt`, no `holds'`, no per-lane unfolding lemma set.
-  4. **ONE parser, ONE printer.**  `scripts/checks/check_one_grammar.py` REFUSES a second `parseFile` or
-     `renderFile` under `FormalRV/QParamSpec/`, and `scripts/checks/check_spec_one_home.py` refuses a second `SProp`
-     inductive or a second interpreter.  Both self-test their detectors before scanning.
-  0. **NO NEW SPEC SYNTAX WITHOUT THE OWNER'S APPROVAL.  THIS RULE OUTRANKS THE OTHER FIVE.**
-     Owner, 2026-08-20: *"Please never ever add new spec syntax unless I approve.  You are only
-     allowed to use existing specTerm framework."*
-     FORBIDDEN without an explicit approval, however convenient, however small:
-       * a new `SProp` constructor — including an unbounded `∀`/`∃`, a new connective, a modality;
-       * a new `GExpr` constructor — including an array-LENGTH operator, exact `-`, exact `/`;
-       * a new surface keyword or a new `.prog` line form;
-       * a new `Err` case that ADMITS something previously refused (loosening IS a syntax change).
-     The correct response to "the language cannot say this" is to STOP AND ASK — not to add a
-     constructor, and NOT to smuggle the content in as a Lean-side conjunct beside the parsed
-     clause.  Two clauses that have already hit this wall and were left as declared Lean glue, on
-     purpose, are the precedent: `LookupW`'s `hlen : tbl.length = 2^d` (arrays are TOTAL by §4, so
-     there is no length operator) and Grover's `env = groverEnv …` (an equation over `VarEnv`
-     values, which is not a statement about the program at all).
-  5. **REUSE THE LANE PATTERN, DO NOT REINVENT IT.**  Three lanes are already migrated and they
-     are the template — read one before starting a fourth:
-       * `FormalRV/QParamSpec/DJ.lean`        — the simplest: `def <lane>_W … := <name>.holds dim env []`
-                                          plus `<lane>_W_eq … := Iff.rfl`.
-       * `FormalRV/QParamSpec/Grover.lean`    — THE BEST PATTERN.  Keep the old field names as THEOREMS
-                                          stated at the bare-variable types, projecting through
-                                          `(…_eq …).mp`.  Absorbs the whole `omega`-spelling cost
-                                          in ~6 accessor sites and leaves ~25 consumers untouched.
-       * `FormalRV/QParamSpec/MeasAdder.lean` — what it costs WITHOUT that indirection: 18 sites, and 4
-                                          of them in the `.mpr` (construction) direction.
-  ══════════════════════════════════════════════════════════════════════════════════════════════
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# The spec proposition language and its interpreter
+
+This module defines the proposition layer of the spec language as data, the spec-side twin of `Circ`:
+comparisons `CmpOp`, propositions `SProp` built by the parser, and the one interpreter `SProp.holds`. It
+adds scope functions (`SProp.freeVars`, `SProp.arrSyms`) so that a misspelled variable is not read as
+`0`, capture-avoiding substitution `SProp.substE` for expanding `define` calls, the declaration of a spec
+block `SpecDecl`, and `define` declarations (`DefBody`, `DefineDecl`).
+
+## Design
+
+`Circ` is an inductive that a parser builds and `Circ.toBaseCom` with `c_eval` gives one fixed
+meaning; `SProp` is an inductive that the same parser builds (`QParamSpec/Parser.lean` §2b) and
+`SProp.holds` gives one fixed meaning. No `.prog` file emits a `Prop` directly. A parser producing a
+`Prop` would be a macro building `Expr`s by hand, an unchecked metaprogram; here the parser is total
+Lean returning an inductive, the reflection is one line per constructor (`ToExpr SProp` and
+`spec_def` in `QParamSpec/FromProg.lean`), and the meaning is a `def … : Prop` the kernel unfolds.
+
+## Arithmetic is `GExpr`
+
+`GExpr` is reused, not re-invented, and the parser's `parseExpr` reads it. Two consequences:
+`GExpr.sub` is ℕ-monus (`a - b = 0` when `b > a`) and `GExpr.div` is floor division, whereas
+`QParamSpec/QParam/GRAMMAR.md` §1 mandates exact `-` and `/`, with `//` for floor. An `SProp` is
+faithful to the grammar only on the fragment that uses neither: a `requires` that subtracts or
+divides is a claim about ℕ-monus or floor, and closing that gap is a numeric-tower change, not a
+proposition-layer change.
+
+## `define` is a macro
+
+The parser expands a non-recursive `define` at each call site (`QParamSpec/Parser.lean` §1c), so
+`SProp` gains no constructor, `holdsIn` and `ToExpr` are untouched, and the reflected datum is the
+fully expanded proposition, which keeps consumers' `Iff.rfl` pins working. A recursive `define`
+(`f(0,…)` / `f(k+1,…)`) cannot be expanded this way and is refused by name (`specDefineRecursive`).
+
+## §0.1 Rules for extending the language
+
+0. New spec syntax needs the owner's approval: a new `SProp` or `GExpr` constructor, a new surface
+   keyword or line form, or an `Err` case that admits something previously refused. When the language
+   cannot say something, ask rather than add one; `LookupW.hlen` (arrays are total, so there is no
+   length operator) stays declared Lean glue for that reason.
+1. One proposition type: every new logical form is a constructor of `SProp`, never a new inductive or
+   a local `Prop` helper. A constructor costs one arm in each of `holdsIn`, `freeVars`, `arrSyms`,
+   `parseSProp`, `renderSProp` and `ToExpr`, which keeps parser, printer and meaning in step.
+2. One expression type: the arithmetic inside an `SProp` is `GExpr`, the type a wire index is
+   written in.
+3. One interpreter: `SProp.holdsIn` is the only function from `SProp` to `Prop`; a different reading
+   of a clause is a different clause, not a second denotation.
+-/
 
 namespace FormalRV.QParamSpec.Core
 

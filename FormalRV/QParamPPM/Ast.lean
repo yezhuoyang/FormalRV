@@ -1,44 +1,25 @@
-/-
-  FormalRV.QParamPPM.Ast
-  ──────────────────────
-  **QParamPPM — THE PARAMETRIC PPM PROGRAM LANGUAGE.  One layer below QParam.**
-
-  Sibling of `FormalRV/QParam/` exactly as `QParamSpecPPM/` is of `QParamSpec/`.
-
-  ## What "one layer below QParam" means, precisely
-
-  QParam's AST is `Circ`: gates over wires.  QParamPPM's AST is **`QParamPPMAST`**
-  (`Descent/QParamPPM.lean:152`), whose docstring says it best — *"The `Circ` skeleton — loops
-  stay loops, `m` stays `m`."*  Same structure, different leaves:
-
-  | | QParam (`Circ`) | QParamPPM (`QParamPPMAST`) |
-  |---|---|---|
-  | leaves | `X H Z CX CZ CCX Rz` | Pauli-product **measurements**, **rotations**, **frames** |
-  | structure | `seq` `ite` `forRange*` `embed` | the SAME |
-  | placement | `@ map` on a `call` | `@ shift(e)` (`embed`) |
-
-  ⇒ A reader who knows a `.prog` can read a `.qppm`: only the leaf alphabet changed.  That is the
-  whole point of keeping one grammar family.
-
-  ## NO NEW PROGRAM IR
-
-  `check_one_syntax_per_layer.py` records 20 program IRs under PPM already.  QParamPPM adds **none**:
-  it is a SURFACE — parser, printer, binding — over the `QParamPPMAST` that already exists.  A 21st
-  inductive would have been the duplication the one-home rule forbids, and the owner's standing
-  directive with it.
-
-  ## WHAT THIS LANGUAGE CANNOT SAY YET, AND WHY IT MATTERS
-
-  **Phase L0 IS DONE**: `QParamPPMAST` has `call`, so QParamPPM has gadgets and a program keeps its
-  loop and gadget structure all the way down.
-
-  Placement is bounded: `id()` and `shift(e)` are realised; any other `MapExpr` yields no events
-  at elaboration and is counted by `refusals`.  A general `QParamPPMAST.place` (mirroring `Circ.place`'s
-  12 arms) does not exist.
--/
 import FormalRV.QParam.GateLang
 import FormalRV.PPM.Syntax.Program
 import FormalRV.Descent.Parametric
+
+/-!
+# Abstract syntax of the parametric PPM language
+
+This module is the home of the abstract syntax of QParamPPM, the parametric PPM program language one
+layer below QParam. `QParamPPMAST` keeps the structure of `Circ` (sequence, branches, loops, embedding,
+calls) and replaces its gate leaves by Pauli-product measurements, rotations (`RotSym` over factors
+`PFactorS`), frames and magic-state preparations (`MagicSpecies`). It also defines the registers and
+classical sites (`PReg`, `CReg`, `CSite`), capture-avoiding substitution (`QParamPPMAST.substE`), gadgets
+and their environment (`PPMGadget`, `PPMGadgetEnv`), and the parsed file `QppmFile`.
+
+Only the leaf alphabet differs from `Circ`: QParam's leaves are gates over wires, QParamPPM's are
+chiefly Pauli-product measurements, rotations and frames, under the same structure (sequence, `ite`,
+the `forRange` loops, `embed`, `call`), so a reader of a `.prog` can read a `.qppm`. Placement
+differs in reach: a call carries a `MapExpr` as in `Circ`, but elaboration realises only `id()` and
+`shift(e)` (which composes with the `embed` offset). Any other placement yields no events and is
+counted by `QParamPPMAST.callRefusals`; there is no general placement function on `QParamPPMAST`
+mirroring `Circ.place`.
+-/
 
 namespace FormalRV.QParamPPM
 

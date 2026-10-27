@@ -1,35 +1,19 @@
-/-
-  FormalRV.QParamSpec.BasisAncillaFreshness
-  ─────────────────────────────────────────
-  **THE PER-WIRE TRANSPORT CALCULUS — is wire `q` still `|0>`, and does this circuit keep it so?**
-
-  Eight predicates and their leaf, sequencing and loop rules:
-
-  | predicate | on | says |
-  |---|---|---|
-  | `PZ` | `BaseCom` | preserves `ZeroAt q` |
-  | `KZ` | `Circ`    | lowers, and the lowering preserves `ZeroAt q` |
-  | `BitAt` / `PB` / `KB` | any bit | the BIT-INDEXED transport — `ZeroAt` is its `b = false` instance |
-  | `EZ` | `Circ` | the loop RELEASE rule — one cell ESTABLISHES, the others PRESERVE |
-  | `FreshC` / `KF` | `BaseCom` / `Circ` | LEAF FRESHNESS — the strengthening `.ctrl` needs, and why `PZ` could not do it |
-
-  NOT ABOUT GROVER.  All of it lived in `QParamSpec/FormalRV.Examples.Grover.Ancilla.lean` §1-§2.3 because
-  `grover_A` was the first ancilla-cleanliness obligation to need it.  SEVENTEEN `Audit/` sites and
-  twelve `QParamSpec/` sites already reached these names through that file — a general rail whose
-  only door was an example.
-
-  The Grover-specific consumers (`kz_mcz_call`, `kz_hBand`, ..., `grover_A_holds`) stay with Grover.
-
-  THE RELEASE RULE IS THE NON-UNIFORM ONE.  A freshness claim is uniform across trips, so a
-  `Ledger Unit` walk proves it.  A RELEASE is ASYMMETRIC — trip `i` is the one that clears wire
-  `i`, and the other trips merely have to not disturb it — which is why `ez_unrollAsc_release`
-  exists separately from `kz_unrollAsc`.
--/
-
 import FormalRV.QParamSpec.Basis.ZeroAtCalculus
 import FormalRV.QParamSpec.Basis.BasisAct
 import FormalRV.QParamSpec.Core.Ledger
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Per-wire transport calculus for ancilla freshness
+
+This module proves when a circuit keeps a wire in `|0⟩`. `PZ` says a `BaseCom` preserves `ZeroAt q` and
+`KZ` says a `Circ` lowers to one that does, with leaf, sequencing and loop rules (`pz_useq`, `kz_seq`,
+`kz_unrollAsc`, `kz_X`, `kz_measure`). `BitAt`, `PB` and `KB` generalize the transport to any bit, with
+`ZeroAt` as the case `false`, `EZ` is the loop release rule in which one cell establishes the property
+and the others preserve it (`ez_unrollAsc_release`), and `FreshC` is the leaf freshness that `.ctrl`
+needs (`pz_of_freshC`).
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisTransport
 

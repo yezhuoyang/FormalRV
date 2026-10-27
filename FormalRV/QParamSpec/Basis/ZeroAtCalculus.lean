@@ -1,29 +1,16 @@
-/-
-  FormalRV.QParamSpec.BasisZeroAt
-  ───────────────────────────────
-  **`ZeroAt` AND ITS TRANSPORT CALCULUS — a wire is `|0>` in a state, and what preserves that.**
-
-  `ZeroAt dim q rho` says wire `q` is `|0>` in `rho`: the state is supported in the range of the
-  zero-projector.  It is the shape every ANCILLA-CLEANLINESS obligation in the tree is written in.
-
-  NONE OF THIS IS ABOUT GROVER.  Both the definition and the calculus lived in
-  `QParamSpec/Grover.lean` (§4 and §16) because Grover's `A` line was the first to need them;
-  `Audit/Vanilla/WorkBandLinearity.lean` already reached `ZeroAt`, `zeroAt_add` and
-  `zeroAt_pureOf` through that file.  They are general, so they are here.
-
-  The calculus covers the canonical path: conjugation by a COMMUTING unitary (`zeroAt_conj`,
-  `zeroAt_conj_range`), the two `BaseCom` leaves (`zeroAt_cskip`, `zeroAt_embedU_fresh`), `useq`,
-  `+`, `meas`, and the initial state `pureOf`.
-
-  **WHAT THE CALCULUS DOES NOT DO.**  Every lemma here is at a SINGLE wire.  The natural
-  invariant for an ancilla BAND is the band product `∏_{j<w} proj (base+j) dim false`, and NO
-  bridge between the two shapes exists yet.  That gap is why `grover_A` is still open, and it is
-  recorded at the obligation in `Examples/Grover/` rather than here.
--/
-
 import FormalRV.QParamSpec.Norm
 import FormalRV.Core.UComUnitary
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
+
+/-!
+# `ZeroAt` and its transport calculus
+
+This module defines `ZeroAt dim q rho`, which says that wire `q` is `|0⟩` in `rho`, the form of every
+ancilla-cleanliness obligation. It proves the transport rules along the canonical path: conjugation by a
+commuting unitary (`zeroAt_conj`, `zeroAt_conj_range`), the `BaseCom` leaves (`zeroAt_cskip`,
+`zeroAt_embedU_fresh`), `useq`, sums, measurement (`zeroAt_meas`) and the initial state `pureOf`
+(`zeroAt_pureOf`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

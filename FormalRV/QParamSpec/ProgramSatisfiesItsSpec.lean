@@ -1,34 +1,17 @@
-/-
-  FormalRV.QParamSpec.ProgramSatisfiesItsSpec —
-  **PROGRAM ⊨ SPEC — THE WHOLE OBLIGATION, DOWNSTREAM OF EVERY COLUMN CHECKER.**
-
-  WHY THIS FILE EXISTS AND `QParamMeaning` NO LONGER DEFINES `specSat`.
-
-  A meaning file cannot conjoin a checker it cannot see.  `specSat` used to live in
-  `QParamMeaning`, and the two checkers for the `resource` column's remaining keys —
-  `specLayeringOK` (prices `depth`/`toffdepth`) and `resourceIsFullyMeant` (FORBIDS writing a key
-  nothing checks) — live in `QParamLayering`, which IMPORTS `QParamMeaning`.  So `specSat`
-  structurally could not mention them, and 321 written `.prog` lines bound nothing:
-
-        depth 78 · ops 122 · qubits 74 · toffdepth 25 · width 22
-
-  That was not an oversight anyone could have fixed in place; it was the file order.
-
-  THE RULE THIS FILE ENCODES: **the whole obligation sits downstream of EVERY column checker**,
-  so that adding a column can never be silently optional.  A new column's checker goes anywhere;
-  this file imports it and conjoins it, and nothing else may claim "the spec is proved".
-
-  AND THE `resource` COLUMN IS NOW CLOSED IN BOTH DIRECTIONS:
-    * `specCostOK`          — the five `Cost` keys must MATCH the written value;
-    * `specLayeringOK`      — `depth`/`toffdepth` must match the shipped schedulers;
-    * `resourceIsFullyMeant`— and a key with NO checker (`width`/`ops`/`qubits`) may not be
-                              written at all.  So a `.prog` line that binds nothing is no longer
-                              possible: either a checker reads it, or the block cannot be satisfied.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.QParamSpec.Hoare.SourceRows
+
+/-!
+# The whole obligation of a program against its spec block
+
+This module defines `specSat`, the whole obligation of a program against its parsed spec block, placed
+after every column checker so that it can conjoin all of them: under the parsed `requires` the program
+lowers, its channel takes `assumes` to `ensures`, its priced cost and scheduler keys match the `resource`
+column, every written key is checked, and its measurement statistics match `outcomes`. The `resource`
+column is closed in both directions: a key nothing checks makes the spec unsatisfiable
+(`unbacked_resource_key_makes_the_spec_unsatisfiable`, `qubits_is_an_unbacked_key`), while `depth` is
+backed (`depth_is_a_backed_key`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,108 +1,64 @@
-/-
-  FormalRV.QParamSpecPPM.LoweringComposition
-  ──────────────────────────────────────────
-  **ENCAPSULATION: A COMPILED GADGET **IS** A UNITARY GATE, AND THEN THE PROOF IS THE
-  `.prog` PROOF.**
-
-  ## READ §9 FIRST — IT IS THE ORGANISING PRINCIPLE, NOT AN ADDENDUM
-
-  `DJ.qppm` carries 143 measurements, i.e. `2^143` outcome branches in `c_eval`'s `meas` tree.
-  **NOTHING HERE MAY EVER REASON ABOUT THAT NUMBER, AND NOTHING DOES.**  The branch sum is collapsed
-  ONCE, LOCALLY, inside a per-gadget leaf lemma — a FOUR-branch computation on one gadget — and past
-  that point the gadget is a `Com.embedU`, the program is a unitary circuit, and the obligation is
-  discharged by whatever the `.prog` rail already proves.
-
-      per gadget   :  4 branches, collapsed by the leaf lemma      ← the ONLY place branches appear
-      per program  :  a unitary circuit                            ← §9's sequence and fold rules
-      per spec     :  what `Examples/DJ/Proof.lean` already proves ← unchanged
-
-  `EncapsulatesGate Cp U J := LowersUpToJunk Cp (Com.embedU U) J`.  The source side being a
-  `Com.embedU` is the whole content of the word "encapsulates": at the interface the gadget is
-  indistinguishable from a gate.
-
-  EVERYTHING BELOW §9 IS THE INFRASTRUCTURE THAT MAKES THAT COMPOSE — the sequence rule, the
-  freshness inductions, the wire counts.  A leaf that collapses its own branches plus a rule that
-  composes leaves is a complete method; enumerating the composite is not a method at all.
-
-  ---
-
-  **THE SEQUENCE RULE FOR "COMPILED = SOURCE, UP TO JUNK" — GAP 1's MISSING SPINE.**
-
-  `ResourceLocal.lean` says what it MEANS for a compiled channel to implement a source channel up
-  to junk (`ppmSpecSat_of_resourceLocal`), and then hands the whole of it to ONE hypothesis
-  `hLower` over the WHOLE program.  That is a statement nobody can prove directly: `DJ.qppm` is
-  about a hundred gadgets deep.  **What was missing is the rule that lets `hLower` be proved GADGET
-  BY GADGET.**  This file is that rule.
-
-  ## THE TWO RELATIONS, AND WHY BOTH ARE NEEDED
-
-      LowersUpToJunk Cp Cs J   :=  ∀ ρ, c_eval Cp ρ = J (c_eval Cs ρ)
-      JunkCommutesWith J C     :=  ∀ ρ, c_eval C (J ρ) = J (c_eval C ρ)
-
-  **THE SEQUENCE RULE IS FALSE WITHOUT THE SECOND ONE, AND THAT IS THE WHOLE DIFFICULTY.**
-  Composing two lowerings gives
-
-      c_eval Cp₂ (c_eval Cp₁ ρ)  =  J₂ (c_eval Cs₂ (J₁ (c_eval Cs₁ ρ)))
-
-  and the `J₁` is stuck INSIDE, between the two source steps.  It comes out only if the second
-  source step cannot see it.  Physically that is obvious — `J₁` is the first gadget's spent ancilla
-  and the source program never mentions that wire — but it is a real hypothesis, and a compiler
-  that RECYCLED the wire would violate it.  So the repo's "all qubits are virtual, ancillas are
-  strict SSA" rule is load-bearing for the PROOF, not only for the IR.
-
-  ## §3 DISCHARGES `JunkCommutesWith` STRUCTURALLY, FROM A WIRE COUNT
-
-  `JunkLocalIn J C` is `ResourceLocal` checked at every node of `C` — every unitary it conjugates
-  by and every projector it measures with.  `junkCommutesWith_of_junkLocalIn` is the induction that
-  turns that into the commutation, and its one non-formal step is the `meas` node, which needs `J`
-  to be ADDITIVE: the two outcome branches are summed, and a non-linear `J` could not be pulled out
-  of the sum.  Stated as `JunkAdditive` rather than quietly assumed.
-
-  ## §4 MAKES IT MECHANICAL FOR THE JUNK A ROTATION GADGET ACTUALLY LEAVES
-
-  For `J = mixOn dim A` — the twirl over `{1, X_A}`, the tree's standing witness that a junk channel
-  need not be `id` — `JunkLocalIn` follows from `A` being FRESH in the source command.  `mixOn`
-  is NOT claimed to be what `quarterRot` leaves (that is a replacement channel, not a twirl); §4 is
-  about the SHAPE of the argument, and any junk channel with the same two properties reuses it.  `ComFresh` extends the repo's own `BaseUCom.is_fresh` to `Com` by
-  adding the measurement wire, and `pad_u_comm_uc_eval_of_fresh` (already in the tree, proved by
-  induction with `pad_u_pad_ctrl_disjoint_comm` at its `app2` leaf) does the unitary case outright.
-
-  ⇒ **A CALLER NOW PAYS ONE ARITHMETIC SIDE CONDITION PER GADGET — `A ≠ n` — INSTEAD OF A CHANNEL
-  IDENTITY OVER THE WHOLE PROGRAM.**
-
-  ## §6 PROVES ONE LEAF — AND IT IS THE ONE EVERY GADGET ENDS WITH
-
-  `lowersUpToJunk_discarded_meas`: a compiled `Com.meas A cskip cskip` — measure the ancilla, branch
-  on nothing — lowers the source's `cskip`, leaving `dephaseOn A`.  `dephaseOn_ne_id` proves that
-  junk is not the identity channel (it annihilates `X_A`), so the spine is carrying real weight and
-  not a relation that only ever holds at `J = id`.
-
-  §6c REFUTES THE OLD `hJ`.  `ppmSpecSat_of_resourceLocal` used to ask for resource-locality at
-  EVERY writer; `mixOn_not_resourceLocal_at_its_own_wire` shows no non-trivial `J` can meet that, so
-  the interface was vacuous for the cases it was built for.  `hJ` is now taken at the block's own
-  writer, which is where the proof always used it.
-
-  ## §§7–8 THE JUNK HALF OF EVERY GADGET, WITHOUT COMPUTING A SINGLE CHANNEL
-
-  `ResourceLocal P (c_eval Cp)` and `JunkCommutesWith (conjBy P) Cp` are THE SAME EQUATION read in
-  opposite directions.  So §3's induction — written to push junk through a SOURCE command — equally
-  proves a COMPILED command *is* junk.  §8 then instantiates it at the obligation's own projector,
-  because every writer atom is a `padBand` and `.tensor` is `*`.
-
-  ⇒ the `|Y+⟩` preparation, the parity ladder, the ancilla measurement and the record write need NO
-  channel identified: `hLower` is `rfl` (their source counterpart is `cskip`) and `hJ` is a wire
-  count.  That is the bulk of what made the deleted density lane four thousand lines.
-
-  ## WHAT THIS FILE STILL DOES **NOT** DO
-
-  It does not prove the ROTATION leaf — the part of a gadget that genuinely TOUCHES THE DATA: the
-  `Z_Q` factor of the joint measurement and the two `when m[k]: frame Z q` corrections.
-  `QuarterRotChannel`/`QuarterRotGeneral` prove the four branches at the VECTOR level, and lifting
-  them to `c_eval` is the remaining work.  That is what is left of Gap 1.
--/
 import FormalRV.QParamSpecPPM.Semantics.ResourceLocal
 import FormalRV.QPE.ControlledGates
 import FormalRV.QParamPPM.LadderConjugation
+
+/-!
+# Encapsulation: a compiled PPM gadget as a unitary gate up to junk
+
+This module shows that a compiled gadget acts as a unitary gate up to junk on resource wires, so that its
+measurement branches are collapsed once inside a per-gadget leaf lemma and the program proof is the
+`.prog` proof. `LowersUpToJunk` relates a compiled command to its source up to a junk channel, with
+`JunkCommutesWith` and `JunkAdditive`, and `EncapsulatesGate` says a compiled gadget is a given unitary.
+It proves the sequence and fold rules (`lowersUpToJunk_useq`, `encapsulatesGate_seq`,
+`encapsulatesGate_foldl`), the junk of a discarded ancilla measurement (`dephaseOn`,
+`lowersUpToJunk_discarded_meas`), and the commutation conditions as wire counts (`ComCommutesOp`,
+`resourceLocal_writerProj_c_eval`).
+
+## Organising principle (§9)
+
+`DJ.qppm` carries 143 measurements, so `2^143` outcome branches in `c_eval`'s `meas` tree; nothing here
+reasons about that number. The branch sum is collapsed once, inside a per-gadget leaf lemma (a
+four-branch computation); past that point the gadget is a `Com.embedU`, the program is a unitary
+circuit composed by the sequence and fold rules, and the spec is what the `.prog` proof already proves.
+`EncapsulatesGate Cp U J` is `LowersUpToJunk Cp (Com.embedU U) J`. Sections §1 to §8 are the
+infrastructure that makes this compose.
+
+## The two relations (§1, §2)
+
+    LowersUpToJunk Cp Cs J   :=  ∀ ρ, c_eval Cp ρ = J (c_eval Cs ρ)
+    JunkCommutesWith J C     :=  ∀ ρ, c_eval C (J ρ) = J (c_eval C ρ)
+
+The sequence rule lets the whole-program lowering hypothesis of `ppmSpecSat_of_resourceLocal` be proved
+gadget by gadget, and it is false without the second relation: composing two lowerings gives
+`J₂ (c_eval Cs₂ (J₁ (c_eval Cs₁ ρ)))`, and `J₁` comes out only if the second source step cannot see it.
+`J₁` acts on the first gadget's spent ancilla, which the source never mentions; a compiler that recycled
+that wire would break the hypothesis, so strict SSA for ancillas is load-bearing for the proof. A loop
+needs its own rule, `lowersUpToJunk_foldl`, because `toBaseCom` builds a `for` with `List.foldl`.
+
+## Discharging the commutation (§3 to §8)
+
+- §3: `JunkLocalIn J C` (resource-locality at every node of `C`) gives the commutation by
+  `junkCommutesWith_of_junkLocalIn`; its `meas` step needs `J` additive, stated as `JunkAdditive`.
+- §4, §5: for `J = mixOn dim A`, the twirl over `{1, X_A}`, `JunkLocalIn` follows from `A` being fresh
+  in the source (`ComFresh` extends `BaseUCom.is_fresh` with the measurement wire), so a caller pays
+  one side condition `A ≠ n` per gadget instead of a channel identity over the program. `mixOn` is not
+  claimed to be the junk `quarterRot` leaves; §4 is the shape of the argument. §5 is the list form.
+- §6: `lowersUpToJunk_discarded_meas` (measure an ancilla, branch on nothing) lowers `cskip` leaving
+  `dephaseOn A`, which `dephaseOn_ne_id` shows is not the identity. `hJ` is taken at the block's own
+  writer because `mixOn_not_resourceLocal_at_its_own_wire` shows no non-trivial junk is resource-local
+  at every writer.
+- §7, §8: `ResourceLocal P (c_eval Cp)` and `JunkCommutesWith (conjBy P) Cp` are one equation read in
+  opposite directions, so §3's induction also proves a compiled command is junk; §8 instantiates it at
+  the obligation's own projector. The `|Y+⟩` preparation, parity ladder, ancilla measurement and record
+  write then need no channel identified: `hLower` is `rfl` and `hJ` is a wire count.
+
+## Scope
+
+The rotation leaf, the part of a gadget that touches the data (the `Z_Q` factor of the joint
+measurement and the `when m[k]: frame Z q` corrections), is not proved here; it is in
+`QParamPPM/Quarter/QuarterRotEncapsulation.lean` (`quarterRotZ_encapsulates`,
+`quarterRotX_encapsulates`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

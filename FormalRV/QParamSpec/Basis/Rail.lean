@@ -1,31 +1,3 @@
-/-
-  FormalRV.QParamSpec.BasisRail — **THE ONE PROOF PATH, WRITTEN ONCE.**
-
-  Owner directive (2026-08-22): *"keep consolidat[ing] the unique proof path: `Circ → elabAt →
-  toBaseCom → c_eval`, also the unique way to bind the parsed program/spec with the proof. Make it
-  as simple and elegant as possible."*  This file IS that path.  Nothing else may re-derive it —
-  `one-canonical-proof-path-no-second-rail`.
-
-  THE PATH, IN FOUR STEPS, AND WHERE EACH ONE LIVES:
-
-  | # | step                                   | what does it            | where               |
-  |---|----------------------------------------|-------------------------|---------------------|
-  | 1 | `.prog` text ⟶ `Circ` + `SpecBlock`   | `prog_env`/`qparmspec_*`| `QParamFromProg`    |
-  | 2 | parametric `Circ` ⟶ ground `Circ`     | `elabAt genv aenv fuel` | `QParam.Elab`       |
-  | 3 | ground `Circ` ⟶ `Option (BaseCom dim)`| `Circ.toBaseCom`        | `GateLangLower`     |
-  | 4 | `BaseCom` ⟶ density semantics         | `c_eval`                | `Core/DensitySem`   |
-
-  Steps 1–3 are pinned per gadget by `rfl` (`X_body`, `X_elab`, `X_lower`).  Step 4 is where the
-  MATHEMATICS is, and everything mathematical about a BASIS-writer row funnels through exactly one
-  theorem here: `c_eval_pure_of_basis_action`.
-
-  WHY ONE RULE AND NOT ONE PER GATE.  Before this file, `deferMz` needed a CNOT lemma and `MAJ`
-  would have needed a Toffoli lemma with the same six lines of proof.  The content is not the gate
-  — it is that *a unitary with a known basis action relabels a pure basis outer product*.  Stated
-  once over an arbitrary `BaseUCom`, every gate is a two-line corollary.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Arithmetic.Correctness
 -- for `decodeReg_eq_mod_of_testBit` / `decodeReg_succ_eq`, which `mod_two_pow_succ` below is
@@ -51,6 +23,19 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 import Mathlib.Data.Nat.Digits.Lemmas
 
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# The canonical proof path for basis rows
+
+This module is the proof path from a parsed program to its meaning, `Circ` through `elabAt` and
+`Circ.toBaseCom` to `c_eval`, written once for rows whose specification is a basis function. It proves
+the basis-action rule for gates (`c_eval_x_pure`, `c_eval_cx_pure`, `c_eval_ccx_pure`), the driver
+`specTriple_of_basis_relabel`, and the loop rule `c_eval_loop_basis` by which a `for` loop is a fold. It
+also develops the value calculus the rows read: band writes and strided bands, `flip` as XOR
+(`flip_eq_xor`), and the natural-number values of spec expressions (`valN_add`, `valN_mul`, `valN_sub`,
+`valN_pow`).
+-/
+
 namespace FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec

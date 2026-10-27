@@ -1,49 +1,40 @@
-/-
-  FormalRV.QParamPPM.RotMerge — THE DEFERRED CLIFFORD FRAME, AS ONE LOCAL REWRITE.
-
-  THE WHOLE OPTIMISATION IS ONE ALGEBRAIC FACT.
-
-  Two rotations about the SAME axis at the SAME depth compose:
-
-      exp(∓i·(π/2^e)·P) · exp(∓i·(π/2^e)·P)  =  exp(∓i·(π/2^(e-1))·P)
-
-  so a matched pair at depth `e` becomes ONE rotation at depth `e-1`, and an OPPOSITE-signed pair
-  cancels outright.  At `e = 2` that turns two π/4 Cliffords into a single PAULI, which `rotToPPM`
-  already sends to a `frameP` — a frame update with no gadget, no ancilla and no measurement.
-
-  SO THE FRAME NEEDS NO NEW REPRESENTATION.  There is no tableau, no `frameC`, no accumulated
-  Clifford object: the deferral is expressed by rewriting the rotation stream in place, and the
-  "frame" is just the `frameP`s the merges leave behind.  Everything downstream is unchanged.
-
-  THIS IS WHY THE CORPUS IS WORTH REWRITING.  Measured over the 31 artifacts: 2182 π/4 rotations
-  across 165 gadget bodies over 1081 distinct axes — a mean multiplicity of exactly 2.0, with 109
-  of the 165 gadgets containing a repeat.
-
-  ## THE TWO SIDE CONDITIONS, AND WHY EACH IS CONSERVATIVE
-
-  1. **REORDERING.**  A pair can only be merged if it can be brought adjacent, and rotations
-     commute exactly when their AXES do — `exp(-iθP)` and `exp(-iφQ)` commute iff `[P,Q] = 0`.
-     `PauliAlgebra.commutesSExact` decides that, and it is THREE-VALUED underneath: a pair it
-     cannot decide stops the walk exactly as an anticommuting pair does.
-
-     THIS PARAGRAPH USED TO READ *"`PauliAlgebra.commutesS` decides that, and its wire
-     comparison is syntactic: a wrongly distinguished wire can only report `false`, refusing a legal
-     merge.  Never the reverse."*  **THAT IS BACKWARDS AND IT WAS THIS PASS'S ONE SOUNDNESS
-     ARGUMENT.**  `factorAnti` needs `a.qubit == b.qubit` before it counts an anticommuting
-     position, so splitting one wire into two REMOVES a position: `commutesS` says `true` where the
-     truth is `false`, and `findPartner` spends `true` on AUTHORISING a reorder.  `PauliAlgebra` §4
-     carries the withdrawal, the three-valued replacement and the witness.
-
-  2. **DEPTH.**  Only a CLOSED exponent with value ≥ 1 may merge.  A symbolic depth cannot be
-     decremented (`GExpr` subtraction is ℕ-truncated, so `e - 1` at `e = 0` silently stays `0`),
-     and at `e = 0` the rotation is already a global phase.  `closedE` is the guard.
-
-  A MERGE AT `e = 3` WOULD CHANGE THE T-COUNT, and the corpus's T-counts are pinned against
-  three published papers.  The rule is correct at every depth — two `T`s about one axis really are
-  an `S` — but this file does NOT decide whether to apply it there.  `mergeRotsAtDepth` takes the
-  depth it is allowed to touch, so the caller states it, and `#guard`s below pin both behaviours.
--/
 import FormalRV.QParamPPM.Pauli.PauliAlgebra
+
+/-!
+# Deferred Clifford frame as a rotation-merge rewrite
+
+This module implements the deferred Clifford frame as one local rewrite of the rotation stream: two
+rotations about the same axis at the same depth merge into one rotation a depth shallower, and an
+opposite-signed pair cancels, so two `π/4` rotations become a Pauli frame update. `findPartner` searches
+for a partner that can be reordered past the rotations in between, `mergeRotsAtDepth` rewrites at one
+depth, and `mergeCliffords` is the pass. Structural pins check the reordering and depth side conditions,
+and an operator harness checks that every pinned rewrite preserves the unitary and shortens the stream.
+
+The rewrite is the identity
+
+    exp(∓i·(π/2^e)·P) · exp(∓i·(π/2^e)·P) = exp(∓i·(π/2^(e-1))·P).
+
+At `e = 2` two `π/4` Cliffords become one Pauli, which `rotToPPM` already sends to `frameP`, a frame
+update with no gadget, ancilla or measurement. So the frame needs no new representation (no
+tableau, no accumulated Clifford): it is the `frameP`s the merges leave behind, and everything
+downstream is unchanged.
+
+## Side conditions
+
+1. Reordering. A pair merges only if it can be brought adjacent, and `exp(-iθP)` and `exp(-iφQ)`
+   commute iff `[P, Q] = 0`. `PauliAlgebra.commutesSExact` decides that and is three-valued
+   underneath: a pair it cannot decide stops the walk exactly as an anticommuting pair does.
+2. Depth. Only a closed exponent with value at least 1 merges (`closedE`, `mergeableAt`). A symbolic
+   depth cannot be decremented, since `GExpr` subtraction is truncated at 0, and at `e = 0` the
+   rotation is already a global phase.
+
+## Depth 3
+
+A merge at `e = 3` would change the T-count, and the corpus T-counts are pinned against three
+published papers. The rule is correct at every depth (two `T`s about one axis are an `S`), but this
+file does not decide whether to apply it there: `mergeRotsAtDepth` takes the depth it may touch,
+`mergeCliffords` uses only depths 2 and 1, and the `#guard`s in §3b pin both behaviours.
+-/
 
 namespace FormalRV.QParamPPM.RotMerge
 
@@ -158,7 +149,7 @@ def mergeRotsAtDepth (distinct : DistinctWires) (d : Nat) (rs : List RotSym) : L
   mergeRotsAux distinct d rs.length rs
 
 /-- The Clifford pass: merge π/4 pairs into Paulis, then Pauli pairs into nothing.
-DEPTH 3 IS DELIBERATELY ABSENT — see the header.
+DEPTH 3 IS DELIBERATELY ABSENT — see the module docstring.
 
 `distinct` IS THE CALLER'S OBLIGATION, NOT A CONVENIENCE.  Every pair it names is an assertion
 that the two expressions denote different wires; passing `[]` is always sound and merges strictly

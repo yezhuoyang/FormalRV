@@ -1,70 +1,37 @@
-/-
-  FormalRV.QParamPPM.PauliAlgebra — COMMUTATION OF *SYMBOLIC* PAULI PRODUCTS.
-
-  WHY THIS EXISTS, AND WHY IT IS SOUND TO COMPARE WIRES SYNTACTICALLY.
-
-  The Clifford frame is deferred WITHIN A GADGET and flushed at that gadget's own end — every
-  gadget satisfies its own specification and hands no obligation to its caller.  Deferral needs one
-  decision, over and over: does the accumulated frame COMMUTE with the next rotation's axis?
-  For Pauli products that is a parity — the number of wires where both are non-identity and the
-  kinds differ.
-
-  **THE WIRE COMPARISON IS SYNTACTIC, AND THAT IS A DELIBERATE, BOUNDED ASSUMPTION.**
-  A `PFactorS.qubit` is a `GExpr`, so `base + i` and `base + j` are not decidably equal — in
-  general that question needs the program's parameter constraints, and `QppmFile.requires?` is an
-  unevaluated `String` (`QParamSpecPPM/Spec.lean` says so outright).  What makes it tractable is
-  SCOPE: measured over the 31 shipped artifacts, a gadget body names a MEDIAN OF TWO distinct data
-  wires and at most six.  So this file does not decide wire distinctness in general — it treats
-  syntactically distinct expressions as distinct wires, which is exactly the gadget's OWN
-  `requires`, and which the correctness theorem discharges once per gadget as a hypothesis.
-
-  **THIS FILE ONCE CLAIMED THE DIRECTION OF THAT ERROR IS THE SAFE ONE.  IT IS THE UNSAFE
-  ONE.  §4 CARRIES THE FIX AND THE WITNESS — READ IT BEFORE USING `commutesS`.**  The withdrawn
-  claim was: *"Two expressions that denote the same wire but are written differently are read as two
-  wires.  That can only make `commutesS` report `false` (an extra anticommuting position) where the
-  truth is `true` — i.e. it can only REFUSE a merge that was legal.  It can never authorise an
-  illegal one."*
-
-  It is backwards, and §3c below is its own counterexample.  `factorAnti` REQUIRES `a.qubit ==
-  b.qubit` before it reports an anticommuting position, so reading one wire as two **removes** a
-  position from the parity rather than adding one.  `commutesS` therefore answers `true` (commute)
-  where the truth is `false` (anticommute) — and `RotMerge.findPartner` spends `true` on
-  AUTHORISING a reorder.  A wrong merge is exactly what the withdrawn sentence promised could not
-  happen.
-
-  THE FIRST PARAGRAPH ABOVE SURVIVES INTACT AND IS THE REAL ARGUMENT: the merge is sound under the
-  gadget's OWN `requires`, as a hypothesis discharged per gadget.  What does not survive is the idea
-  that no hypothesis is needed.  `commutesS?` (§4) is the three-valued decision this docstring's own
-  `` prescribes, and every REORDERING caller must route through it.
-
-  AND AXES ARE COMPARED AS LISTS, not as sets: `[Z q0, Z q1]` and `[Z q1, Z q0]` are the same
-  product but compare unequal.  Also conservative, and unavoidable here — `RotSym.eval`'s docstring
-  records why a symbolic axis cannot be sorted (`GExpr` indices are not comparable without an
-  environment).
-
-  **AND THE SAFE-DIRECTION ARGUMENT ABOVE *INVERTS* FOR AN INDEXED PRODUCT.  READ THIS
-  BEFORE ADDING ONE.**  If axes ever gain a `∏_{j ∈ [lo,hi)}` form — the shape a Clifford frame
-  deferred across a symbolic-bound loop would need — then
-
-      ∏_{j<n} Z_{a+j}   versus   ∏_{j<n} X_{a+j}
-
-  anticommute at `n` positions, so they commute IFF `n` IS EVEN.  A `prod`-vs-`prod` arm written in
-  `factorAnti`'s shape — "different syntax ⇒ different wires ⇒ no anticommuting position ⇒ false"
-  — returns **`true`**, i.e. AUTHORISES A MERGE THAT IS ILLEGAL FOR ODD `n`.  That is exactly the
-  correctness-costing direction this docstring says can never be taken, and it is a `false` on a
-  `Bool`: no arity check and no type error would see it.
-
-  THE FIX, IF THAT DAY COMES, IS A THREE-VALUED DECISION — `Option Bool`, where `none` means NOT
-  DECIDABLE HERE — so "I cannot tell" is representable and every caller must handle it by type.
-  A `Bool` cannot say it, and the parity of a symbolic overlap is arithmetic, not syntax.  Same
-  ruling as the sign field on `.ppmRot`: the type must force the producer to state what it knows.
-
-  VALIDATED EXHAUSTIVELY against the repo's own ground `PauliString.commutes`
-  (`PPM/Syntax/Core.lean:271`), which is defined through phase-carrying Pauli multiplication —
-  every pair of products on two wires (256) and on three (4096).
--/
 import FormalRV.QParamPPM.Ast
 import FormalRV.PPM.Syntax.Core
+
+/-!
+# Commutation of symbolic Pauli products
+
+This module decides whether two symbolic Pauli products commute, the decision that deferring the Clifford
+frame within a gadget needs at every rotation. `commutesS` compares wires syntactically and is validated
+exhaustively against the ground definition, and its unsoundness on symbolic wires is exhibited. The
+three-valued decision `commutesS?` (with `commutesD?` under a `DistinctWires` witness) answers only when
+it knows and agrees with the ground answer wherever it commits.
+
+The Clifford frame is deferred within a gadget and flushed at that gadget's end, so every gadget
+meets its own specification and hands no obligation to its caller. Deferral asks, at each rotation,
+whether the frame commutes with the next axis; for Pauli products that is the parity of the wires
+where both are non-identity and the kinds differ. The ground truth is `PauliString.commutes`
+(`PPM/Syntax/Core.lean`), defined through phase-carrying multiplication, and §3 checks `commutesS`
+against it on every pair of products on two wires (256) and on three (4096).
+
+## Symbolic wires
+
+A `PFactorS.qubit` is a `GExpr`, so `base + i` and `base + j` are not decidably equal; that needs the
+program's parameter constraints, and `QppmFile.requires?` is an unevaluated string. Treating
+syntactically distinct expressions as distinct wires is sound only under the gadget's own `requires`,
+as a hypothesis discharged per gadget. It is not conservative: `factorAnti` needs `a.qubit ==
+b.qubit` to count a position, so reading one wire as two removes an anticommuting position, and
+`commutesS` can answer `true` where the truth is `false` (§3c), the direction in which
+`RotMerge.findPartner` authorises a reorder. A reordering caller must use `commutesS?` (§4).
+
+An indexed product `∏_{j ∈ [lo,hi)}`, the shape a frame deferred across a symbolic-bound loop would
+need, makes this sharper: `∏_{j<n} Z_{a+j}` and `∏_{j<n} X_{a+j}` anticommute at `n` positions and so
+commute iff `n` is even, a parity of a symbolic overlap that syntax cannot decide. Such an arm needs
+the three-valued `Option Bool` decision, never a `Bool`.
+-/
 
 namespace FormalRV.QParamPPM.PauliAlgebra
 
@@ -161,11 +128,12 @@ the `#guard` under it showed this; §4 carries the three-valued decision that fi
 
 /-! ## §4. **THE THREE-VALUED DECISION — BECAUSE §1's IS UNSOUND ON SYMBOLIC WIRES.**
 
-THE HEADER'S "SAFE DIRECTION" ARGUMENT IS INVERTED, AND §3c EXHIBITS IT.
+THE "SAFE DIRECTION" ARGUMENT (syntactic wire comparison can only refuse a legal merge, never
+authorise an illegal one) IS INVERTED, AND §3c EXHIBITS IT.
 
 `factorAnti` requires `a.qubit == b.qubit` to report an anticommuting position.  So the set of
 positions `commutesS` counts is a **SUBSET** of the true set: reading ONE wire as TWO *removes* a
-position from the parity and can never add one.  The header's parenthetical rationale — *"an extra
+position from the parity and can never add one.  That argument's rationale — *"an extra
 anticommuting position"* — names the one thing this code provably cannot do.
 
 AND THE WITHDRAWN CLAIM IS AN **EXCLUSIVITY** CLAIM, WHICH IS THE PART THAT IS FALSE.  Be precise
@@ -187,7 +155,7 @@ operators anticommute.
 refuses on ANY undecidable position rather than reasoning about how many there are — see the
 poisoning guard in §4a.
 
-SO THE `` IN THE HEADER IS NOT A FUTURE HAZARD.  It says the safe-direction argument *inverts*
+SO THE INDEXED-PRODUCT WARNING IS NOT A FUTURE HAZARD.  It says the safe-direction argument *inverts*
 for an indexed product.  It is already inverted for a plain symbolic index, and the fix it prescribes
 — *"a THREE-VALUED DECISION, `Option Bool`, where `none` means NOT DECIDABLE HERE, so 'I cannot
 tell' is representable and every caller must handle it by type"* — is needed **now**.
@@ -301,7 +269,7 @@ def commutesDExact (distinct : DistinctWires) (P Q : List PFactorS) : Bool :=
 -- **AND THE `Bool` RULE ERRS IN *BOTH* DIRECTIONS — the exclusivity claim, refuted at both
 --    ends.**  Above: `true` where the truth at `i = j` is `false` (the authorising error).  Here:
 --    TWO true anticommuting positions of which one is missed, so §1 reports `false` where the truth
---    at `b = c` is `true` (the refusing error the header described as the only possible one).
+--    at `b = c` is `true` (the refusing error the withdrawn claim called the only possible one).
 --    §4 refuses both, which is why it never has to count them.
 #guard commutesS [⟨.var "a", .x, .q⟩, ⟨.var "b", .z, .q⟩]
                  [⟨.var "a", .z, .q⟩, ⟨.var "c", .x, .q⟩] = false
@@ -348,9 +316,9 @@ THIS IS THE ARM THAT COULD RE-INTRODUCE THE DEFECT, so it is pinned in both dire
   commutesD? [] (sparseOfNat 3 a) (sparseOfNat 3 b)
     == commutesS? (sparseOfNat 3 a) (sparseOfNat 3 b)))
 
-/-! ### §4c. THE INDEXED-PRODUCT HAZARD THE HEADER WARNS ABOUT IS HANDLED BY TYPE, NOT BY CARE.
+/-! ### §4c. THE INDEXED-PRODUCT HAZARD THE MODULE DOC WARNS ABOUT IS HANDLED BY TYPE, NOT BY CARE.
 
-The header's `∏Z` vs `∏X` example returns `true` from a `Bool` rule and is illegal for odd `n`.
+The module doc's `∏Z` vs `∏X` example returns `true` from a `Bool` rule and is illegal for odd `n`.
 There is no `prod` constructor yet — but when one arrives, `sameWire?`'s fall-through is already
 `none`, so an unwritten arm cannot silently authorise anything.  `Bool` had no such floor. -/
 #guard commutesS? [⟨.idx "w" (.var "j"), .x, .q⟩] [⟨.idx "w" (.var "k"), .z, .q⟩] = none

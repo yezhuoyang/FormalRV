@@ -1,41 +1,26 @@
-/-
-  FormalRV.QParamSpec.Core.Ledger — THE ONE STRUCTURAL TRAVERSAL OF AN ELABORATED `Circ`.
-
-  WHY THIS FILE EXISTS.  The suite grew EIGHT structurally identical walks over the elaborated
-  circuit, one per lane and per column:
-
-    | carrier | file | what is transported |
-    |---|---|---|
-    | `PZ`/`KZ`     | `Spec/GroverAncilla`  | a `ZeroAt` projector fact (no value) |
-    | `PSk`/`KSk`   | `Spec/GroverInit`     | a `superOf` amplitude-iterate COUNT   |
-    | `StL`         | `Spec/MeasAdderState` | a basis-state map `(Nat→Bool) → (Nat→Bool)` |
-    | `SupW`        | `Spec/MeasAdderDepth` | the `opSupports` support LIST |
-    | `WirL`        | `Spec/MeasAdderSpace` | the `Circ.wires` LIST |
-    | `QubL`        | `Spec/MeasAdderSpace` | the `Circ.qubitWires` LIST |
-    | `SloL`        | `Spec/MeasAdderSpace` | the `Circ.measSlots` LIST |
-    | `SupLen`      | `Spec/MeasAdderResource` | the `opSupports` operation COUNT |
-
-  The CONTENT differs; the TRAVERSAL does not.  Every one of them is a fold: a UNIT at
-  `Circ.skip`, a BINARY COMPOSE at `⨾`, and then the two `unrollAsc` rules DERIVED from those two
-  facts alone.  That derivation is what lives here, ONCE.
-
-  WHAT A `Ledger M` IS.  `P : Circ → M → Prop` is the reading, `one`/`mul` the monoid-ish
-  composition, `skip`/`seq` the two facts, `one_mul` the single law the head/rest peel needs.
-  NOTHING about the carrier is assumed beyond that: `P` may be ∀-shaped over the lowering
-  (`KZ`, `KSk`: refusal-satisfiable), ∃-shaped (`StL`, `SupW`, `SupLen`), or a bare equation
-  (`WirL`, `QubL`, `SloL`).  The traversal never looks inside `P`.
-
-  THIS IS A REFACTOR, NOT A RE-PROOF.  Every per-lane rule keeps its EXACT prior statement and
-  is now a one-line instance of `Ledger.unrollAsc` / `Ledger.unrollAsc_head_rest`.  No obligation
-  changed shape; no headline changed type.
-
-  `mul` is NOT required to be associative, and `one` is NOT required to be a right unit.  Only
-  `one_mul` is needed, and only by the head/rest peel.  Asking for a `Monoid` instance would
-  EXCLUDE `StL` (whose `mul` is `flip (· ∘ ·)` on a non-`Monoid` function type, associative but
-  not registered) and would buy nothing — the fold is left-nested and never re-associates.
--/
 import FormalRV.QParam.Elab
 import FormalRV.Verifier.ProofGate
+
+/-!
+# One structural traversal of an elaborated `Circ`
+
+This module defines `Ledger`, a carrier-generic structural traversal of an elaborated circuit, which
+replaces the per-lane walks that transported different contents over the same structure. It derives the
+loop rules once (`Ledger.unrollAsc`, `Ledger.unrollAsc_head_rest`) and the compile-time branch rules
+(`Ledger.elab_ite_pos`, `Ledger.elab_ite_neg`), and provides named constructors for the carriers in use
+(`Ledger.ofList`, `Ledger.ofNat`, `Ledger.ofProp`, `Ledger.ofEndo`).
+
+Each per-lane walk differs in content, not in traversal: it is a fold with a unit at `Circ.skip` and
+a binary composition at `⨾`, and the loop rules follow from those two facts alone. A `Ledger M` is
+the reading `P : Circ → M → Prop`, the composition `one`/`mul`, the two facts `skip`/`seq`, and the
+single law `one_mul`. Nothing else about the carrier is assumed: `P` may be universally quantified
+over the lowering, existential, or a bare equation, and the traversal never looks inside it.
+
+`mul` need not be associative and `one` need not be a right unit; `one_mul` is used only by the
+head/rest peel. Asking for a `Monoid` instance would exclude the composition carrier of
+`Ledger.ofEndo`, which has none registered for that multiplication, and buy nothing, since the fold
+is left-nested and never re-associates.
+-/
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt unrollAsc unrollAsc_succ elab_ite_true elab_ite_false)

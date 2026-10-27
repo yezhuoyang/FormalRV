@@ -1,106 +1,3 @@
-/-
-  FormalRV.QParam.ExJK_ModExp — **EXERCISES J1 + K1: CONTROLLED MODULAR MULTIPLICATION, AND
-  MODULAR EXPONENTIATION AS ITS COMPOSITION OVER THE EXPONENT BITS.**
-
-  Specs: `FormalRV/QParam/SPECS.md` §J1 and §K1, written to `SPEC_NORM.md` (`W`→`S`→`A`→`R`→`N`).
-
-  ════════════════════════════════════════════════════════════════════════════════════════════
-  ## THE HEADLINE, STATED BEFORE ANYTHING ELSE
-  ════════════════════════════════════════════════════════════════════════════════════════════
-
-  **J1's `S` is not provable on the canonical path as that path exists today, and this file proves
-  that it is not.**  The obstruction is one arm of one function, and it is exhibited
-  ∀-parametrically and attributably:
-
-      `Circ.toBaseCom`'s general `.ctrl q b` arm (`GateLangLower.lean:112-118`) routes the body
-      through `Circ.toGate?` and then `Gate.ctrlBy` — and `Gate.ctrlBy` is `none` on `.CCX`
-      (`GateLang.lean:1021`), because `Gate = {I, X, CX, CCX, seq}` has no three-control gate.
-
-  A modular multiplier is built out of Toffolis.  Hence **every** controlled modular multiplication
-  in this language lowers to `none`: §3, `toBaseCom_ctrl_eq_none` and `ctrlCell_toBaseCom_eq_none`.
-  **THE RESOURCE HALF OF THAT SENTENCE IS OBSOLETE (2026-08-20).**  It read: *"The same missing
-  gate hits the RESOURCE path independently — `Circ.costN?` sends `.CCX` under `n` controls to
-  `xCtrlCost (n+2)`, which is `none` for `n ≥ 1`"*.  `xCtrlCost` is now TOTAL, because
-  `Circ.toBaseCom` lowers a controlled Toffoli per `embedU` leaf and the cost model prices what is
-  emitted (`GateLang` §9a).  §4's counts are REAL.  Only the `S` half of the blocker survives.
-
-  Not an abstract worry.  `FormalRV/Shor/Program/ShorFull.lean : shorProgram` — the repo's own
-  frozen vanilla-Shor program — has exactly this shape, and §0's `shorProgram_factors` pins it by
-  `rfl`: the program's middle stage IS `modExpStage shorMulCall`.  ⇒ **the frozen Shor program's
-  entire arithmetic stage has neither a meaning nor a gate count on the canonical path.**
-
-  **THE REPAIR IS ONE ARM, AND THE TARGET ALREADY HAS THE ARROW.**  `BaseUCom.control`
-  (`Core/UnitaryOps.lean:991`) controls an ARBITRARY `BaseUCom`, and §2.3 proves it is total and
-  LOSSLESS there: its one lossy arm is `app3 ↦ SKIP`, and `UCom.app3` is UNINHABITED over
-  `BaseUnitary` (which has only `R : BaseUnitary 1` and `CNOT : BaseUnitary 2`) —
-  `baseUnitary_three_is_empty`, `ucomHasApp3_eq_false`.  A Toffoli under a control is therefore
-  perfectly expressible in the target; it is the intermediate hop through `Gate` that cannot carry
-  it.  So the missing arm is
-
-      | .ctrl q b, env, off =>
-          (b.toBaseCom aenv dim env off).bind (fun C =>
-            (comUnitary C).map (fun u => Com.embedU (control (off + q.eval env aenv) u)))
-
-  — *lower the body, extract its unitary, control it on the target*.  That is `NORM.md` §3 route 2
-  (extend `toBaseCom`), reusing `Lang/Unitary.lean`'s `comUnitary` and its `comUnitary_eq_some_iff`
-  side condition.  It is a MERGE, not a new rail.  It is **not made here**: this lane may not edit
-  `FormalRV/Shor/`, and `toBaseCom` lives there.  What is delivered instead is everything needed to
-  make that edit safely — the blocker, its attribution, and the soundness fact the new arm rests on.
-
-  ════════════════════════════════════════════════════════════════════════════════════════════
-  ## WHAT IS PROVED, AND WHERE
-  ════════════════════════════════════════════════════════════════════════════════════════════
-
-  §1  **LAYER 1 — `Circ = Circ`.**  No state, no matrix, no ket appears.
-      * `elab_ctrlMulCell` — J elaborates, ∀ abstract multiplier body, ∀ env, ∀ fuel ≥ 2.
-      * `elab_modExpStage` — **K IS J COMPOSED OVER THE EXPONENT BITS**: the loop elaborates to
-        `unrollAsc` of the per-bit controlled multiplications, at an ABSTRACT exponent width.
-      * `modExpStage_peel` — the inductive step: one more exponent bit appends exactly one more
-        controlled multiplication and changes nothing else.
-      * `cellConst_eval` — trip `k` carries the constant `a^(2^(m−1−k)) mod N` (the LSB-first
-        convention; the place a bit-order error would show).
-
-  §2  **LAYER 2 — the target.  `Circ` does not appear.**
-      * `ladder_eq_pow` — **K1's `S`, circuit-free and ∀-parametric**: folding one controlled
-        multiplication per exponent bit over the accumulator `1` yields `g^e mod N`, ∀ width m,
-        ∀ e < 2^m, ∀ N > 1.  Proved by an invariant on the top bits of `e`.
-      * `ctrlMulVal` / `ctrlMulVal_one` — J1's `S` written literally as `x ↦ x·a^c mod N`.
-      * `ctrlMul_left_inverse` — J1's `W` earns its keep: an inverse mod `N` makes the map a
-        bijection on `[0,N)`.
-      * `ctrlMul_not_injective_of_common_divisor` — J1's `N` line, **∀-parametric**: any common
-        divisor `d > 1` of `a` and `N` collapses `N/d` onto `0`.
-      * `baseUnitary_three_is_empty` / `ucomHasApp3_eq_false` / `toUCom_no_app3` — the target-side
-        arrow, and the proof that it loses nothing.
-
-  §3  **COMPOSITION.**  The C-spec — and its **proved blocker**.  There is deliberately no
-      composed C-spec theorem here: §3 shows one cannot exist yet, which is the result.
-
-  §4  **RESOURCE — the R-spec, on the independent path.**
-      * count  — `costN?_ctrl_CCX` / `cost?_ctrlCell_eq_body`: **a real count**, ∀ depth (these
-        REPLACE `costN?_eq_none_of_hasToffoli`, deleted 2026-08-20).  And
-        `costN?_unrollAsc_const`: the count K1 actually asks for — `n_e ·` one multiplication,
-        proved ∀ n_e — ready the instant a controlled multiplication has a cost at all.
-      * depth  — `modExpStage_trips_share_a_wire`: the parallelism obligation, discharged in the
-        NEGATIVE direction.  Every trip places the multiplier at the SAME offset, so the trips are
-        not wire-disjoint and B1's depth-1 argument provably fails here.
-      * space  — `modExpStage_wires_iff`: **IS THE EXPONENT REGISTER RECYCLED?  NO.**  A wire
-        below `n_e` is in the stage's footprint *iff* it is an exponent wire, and all `n_e` are;
-        every multiplier wire sits at `≥ n_e` because of the `embed`.  So the bands are disjoint
-        and the width is `n_e + width(multiplier)`.  `modExpStage_recycled_wires_iff` is the
-        counterfactual: hold the control on ONE wire and the exponent cost is 1, ∀ n_e.
-        **That pair is the GE2021 space claim in miniature, with both sides theorems.**
-
-  §5  **NON-VACUITY** — every hypothesis met at abstract parameters, and each claim falsified
-      somewhere.
-
-  ## PATH DISCIPLINE
-  No `Circ.denote`, `denote?`, `applyNat`, `dSem`, `dSemR`, `runAt`, `runOn`, `runOnC`, `toEGate`,
-  `Circ.toGate`, `toGate!`, `toBaseCom!`, `denoteU`, `denoteProbU`, `denoteShorProgram`, `flatC`,
-  `nd_eval`.  `Circ.toGate?` occurs only inside §3's blocker proofs — it is literally the function
-  `toBaseCom`'s `.ctrl` arm calls, so reasoning about that arm is reasoning about this call.
-  No `sorry` / `admit` / `decide` / `native_decide` / new axiom.  The single `#guard` is in a
-  clearly-marked UNTRUSTED column and nothing depends on it.
--/
 import FormalRV.QParam.Elab
 import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.GateLangLower
@@ -108,6 +5,53 @@ import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Shor.Program.ShorFull
 import FormalRV.Core.UnitaryOps
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Exercises J and K: controlled modular multiplication and exponentiation
+
+This module works the specifications of `FormalRV/QParam/SPECS.md` §J1 and §K1. It states both specs
+without circuits: `ctrlMulVal` for one controlled modular multiplication, with `ctrlMul_left_inverse`,
+and the exponent ladder `ladder` with `ladder_eq_pow`. On the program side it defines the controlled cell
+`ctrlMulCell` and the stage `modExpStage`, elaborates them, shows the stage is in the unitary fragment
+(`unitaryFrag_modExpStage`, `modExpStage_measurement_free`) and proves the cost rules for controlled
+Toffolis (`costN?_ctrl_CCX`). For depth and space it shows that the trips share a wire
+(`modExpStage_trips_share_a_wire`) and characterizes the recycled wires
+(`modExpStage_recycled_wires_iff`).
+
+## Conventions
+
+The specs follow `SPEC_NORM.md` (`W` → `S` → `A` → `R` → `N`). `shorProgram_factors` pins by `rfl`
+that the arithmetic stage of `shorProgram` (`Shor/Program/ShorFull.lean`) is
+`modExpStage shorMulCall`, so the theorems about `modExpStage` are about the shipped stage; the
+multiplier body `M` is otherwise abstract, so §1, §3 and §4 hold for any implementation. The
+exponent register is wires `0 .. m−1` and the multiplier is embedded at offset `m`. Trip `j` is
+controlled on wire `j` and multiplies by `a^(2^(m−1−j)) mod N` (`revIdx = m − 1 − j`,
+`cellConst_eval`), the place a bit-order error shows.
+
+## Map
+
+* §1, layer 1 (`Circ` to `Circ`, no state): `elab_modExpStage` shows K is J composed over the
+  exponent bits, an `unrollAsc` of the per-bit cells at abstract width, and `modExpStage_peel`
+  that one more bit appends exactly one more cell.
+* §2, the target (no `Circ`): `ladder_eq_pow` holds for every width `m`, `e < 2^m` and `N > 1`, by
+  an invariant on the top bits of `e`; `ctrlMul_not_injective_of_common_divisor` shows a common
+  divisor `d > 1` of `a` and `N` collapses `N/d` onto 0. `BaseUCom.control` loses nothing on any
+  `BaseUCom`: its one lossy arm is `app3 ↦ SKIP`, and `app3` is uninhabited because `BaseUnitary`
+  has only `R` and `CNOT` (`baseUnitary_three_is_empty`, `ucomHasApp3_eq_false`).
+* §3: no composed C-spec theorem is proved here. Of K1's `A`, the coherence half reduces to
+  linearity because the stage is measurement-free (§3.5); the cleanliness half is not proved.
+* §4, the resource path: `cost?_ctrlCell_eq_body` and `costN?_unrollAsc_const` (`n_e` times one
+  multiplication) give the count. Every trip places the multiplier at the same offset, so the trips
+  are not wire-disjoint and the depth-1 argument of exercise B fails; the depth number itself is
+  not claimed. `modExpStage_wires_iff`: a wire below `m` is in the footprint iff it is an exponent
+  wire, all `m` are, and every multiplier wire is at least `m`, so the width is `m` plus the
+  multiplier's width; `modExpStage_recycled_wires_iff` is the counterfactual with the control held
+  on one wire.
+* §5, non-vacuity. Its one `#guard` (§5.1) is an untrusted evaluation, and nothing depends on it.
+
+`Circ.toGate?` occurs only in the §3.3 proofs; no other legacy rail (`Circ.denote`, `Circ.denote?`,
+`Circ.runAt`, ...) is used. No `sorry`, `admit`, `decide`, `native_decide` or new axiom.
+-/
 
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard: a mistyped identifier
 -- silently becomes a fresh universal variable.  Off, as in `Lang/Elab.lean`.
@@ -667,7 +611,7 @@ theorem toBaseCom_ctrl_arm {dim : Nat} (aenv' : ArrEnv) (q : GExpr) (b : Circ)
 /-! ### §3.4 THE MERGE — what has to change, and why it is safe
 
 There is no C-spec theorem in this file because §3.3 proves there cannot be one until
-`Circ.toBaseCom` gains the arm quoted in the header.  Three facts make that arm the right one, and
+`Circ.toBaseCom` gains the `.ctrl` arm via `control`.  Three facts make that arm the right one, and
 all three are theorems above rather than assertions:
 
 * `ucomHasApp3_eq_false` — `control` is lossless on EVERY `BaseUCom`, so controlling on the TARGET
@@ -1038,8 +982,8 @@ Everything above is kernel-checked and ∀-parametric.  The one thing that is NO
 abstract width is *"the SHIPPED multiplier's elaborate carries a Toffoli"* — at `bits = 0` every
 loop in `modMulMCP` is empty and it does not.  The check below is therefore a CONCRETE evaluation
 at `bits = 1` over the shipped `Gadgets.shorGadgets`, reported as what it is: a computation, not a
-theorem.  It is what licenses the header's claim that `shorProgram`'s arithmetic stage is caught by
-`ctrlCell_toBaseCom_eq_none`; no declaration above uses it. -/
+theorem.  It is what licenses the claim that `shorProgram`'s arithmetic stage puts a Toffoli
+under a control; no declaration above uses it. -/
 
 /-- A minimal concrete parameter binding for the shipped multiplier. -/
 def probeEnv : VarEnv := [("bits", 1), ("N", 3), ("a", 2), ("ainv", 2), ("m", 1), ("j", 0)]

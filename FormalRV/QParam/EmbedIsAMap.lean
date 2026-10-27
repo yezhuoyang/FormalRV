@@ -1,83 +1,57 @@
-/-
-  FormalRV.QParam.EmbedIsAMap — MIGRATION THEOREM 1 OF 4: `Circ.embed` IS A WIRE MAP.
-
-  The `Circ.call` node now carries a mandatory `place : MapExpr`, and `Circ.place` applies an
-  arbitrary map to a circuit.  `Circ.embed o b` is then redundant: it is the SHIFT map applied to
-  `b`.  Deleting a constructor from a frozen tree is only safe if that redundancy is a THEOREM, and
-  this file is that theorem.
-
-  ## FIRST: THE PREMISE IS NOT UNIFORMLY TRUE.  READ §5 BEFORE USING THIS FILE.
-
-  ### RESTATED 2026-08-18 — THE CANONICAL RAIL NOW REFUTES IT TOO, AND THE THEOREM GAINED A
-  ### SIDE CONDITION.  What follows is the CURRENT table; the previous one is preserved below it
-  ### because the change is a change of FACT, not of presentation.
-
-  `Circ` carries three rails that read an `embed`, and on the CLASSICAL RECORD they now AGREE —
-  none of them shifts it:
-
-  | rail                        | wire under `embed o`  | RECORD slot under `embed o`    |
-  |-----------------------------|-----------------------|--------------------------------|
-  | `Circ.toBaseCom` (canonical)| `off + q`             | `c`        — NOT shifted       |
-  | `Circ.runAt`                | `off + q`             | `c`        — NOT shifted       |
-  | `Circ.denote`               | window at `o`         | `s.2`      — NOT shifted       |
-
-  THE TABLE USED TO READ `off + c` ON THE CANONICAL RAIL.  It did, because `toBaseCom` lowered
-  `measure q _` by DISCARDING the record index and `cif c` by RE-MEASURING wire `c`, under the
-  convention that "a classical slot IS the wire it was measured from" — which is why
-  `Circ.classicalOK` demanded `measure q q`.  That convention is gone: `toBaseCom` now emits
-  `Com.meas (off + q) (embedU (X c)) cskip` for a `measure q c` — it writes a REAL record wire, at
-  an index that is **not** shifted by `off`, matching `Circ.runAt` (`rd s.c (c.eval env aenv)`)
-  arm for arm.  The record namespace is GLOBAL; `off` addresses qubits only.
-
-  `Circ.place`, by contrast, maps a `measure`'s and a `cif`'s record slot exactly as it maps a
-  wire (`GateLang.lean` §`Circ.place`).  So for a translation by `d`:
-
-      placed :   record index becomes `d env + c`
-      embedded:  record index stays   `c`
-
-  and those are equal iff `d env = 0` (`translation_fixes_a_record_only_if_zero`, §4).  Therefore
-
-      `embed o b`  ≡  `place (shift o) b`
-
-  is **TRUE ON EVERY RAIL WHEN `b` MENTIONS NO RECORD** and **FALSE ON EVERY RAIL — INCLUDING THE
-  CANONICAL ONE — AS SOON AS `b` CONTAINS A `measure` OR A `cif`.**  §4 therefore carries a fourth
-  side condition, `RecordFree b`, and §5 proves the refutation on all three rails on ONE program
-  (and in a QUBIT, not merely in a slot number).  §5 is a proved negative control, not a caveat:
-  it names the fragment on which the migration is unsound, so that a later lane cannot rediscover
-  it as a "regression".
-
-  THE FIX IS NOT "SHIFT THE RECORD IN `toBaseCom` TOO".  That would re-introduce the discarded
-  convention and would contradict `Circ.runAt`, the reference semantics.  Nor is it "require the
-  map to FIX the record indices": for a TRANSLATION that is provably the same as `d env = 0`
-  (§4), i.e. no placement at all.  The honest statement is the record-free one, and the general
-  record-carrying case needs a `MapMapsBy` map that moves qubits while fixing records — a class no
-  `MapExpr.shift` inhabits, and a theorem this file does not have.
-
-  ## The two halves, because correctness and RESOURCE are independent paths
-
-    §3  RESOURCE.  `place m b` costs exactly what `b` costs — for EVERY map `m`, with NO side
-        condition, and `embed` was already cost-transparent.  Unconditional.
-    §4  CORRECTNESS.  `place m b` lowers to `b` lowered at the accumulated offset, under the
-        capture-freedom side conditions §2 makes explicit.
-
-  ## HOW THIS AVOIDS LAUNDERING THE `wireShiftC` BUG
-
-  `FormalRV/QParamSpec/Core/Programs2.wireShiftC`'s `.call` arm used to read `| .call n as => .call n as` —
-  it DROPPED the offset, and `wireShiftC_drops_the_offset_on_a_call` was the `rfl` theorem pinning
-  the loss.  A migration theorem stated over a normaliser with that arm would be an equivalence
-  between two circuits that had BOTH forgotten where the callee goes.
-
-  This file does not use `wireShiftC` at all.  It is stated over `Circ.place`, whose `call` arm
-  COMPOSES the placement into the call's own `MapExpr` field (`(m.comp p).map …`).  And the
-  `.call` case is never discharged by "both sides are equal because both are junk": `toBaseCom`
-  REFUSES a `call` (`none`), so the `call` case of §4 is vacuous on the semantic side — which is
-  why §3 (`.call` costs `none` on both sides) and §4 together still do not license migrating a
-  program that CONTAINS an opaque call through the SEMANTIC half.  §6 states that boundary as the
-  census it is.
--/
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Verifier.ProofGate
 import FormalRV.Core.FoldMax
+
+/-!
+# `Circ.embed` as a placed wire map
+
+This module proves that `Circ.embed o b` is the shift map applied to `b`, the fact that lets the `embed`
+constructor be replaced by `Circ.place`. The resource half is unconditional (`embed_place_cost`), and the
+correctness half, `embed_is_a_wire_map`, holds on the canonical `toBaseCom` rail under the side
+conditions `EmbedsCaptureFree` and `CtrlArmStable`. It also defines wire renaming for `UCom` and
+`Com` (`UCom.renameWires`, `Com.renameWires`), the shape a theorem for general maps would need. A
+placement moves wires but not classical record slots, exactly as `embed` does
+(`place_rdBody_moves_the_wire_not_the_slot`), and a controlled phase over an embedded `Rz` is the
+one shape the theorem must refuse (`ctrlArm_rejects_embed_over_Rz`).
+
+## Why the theorem is needed
+
+The `Circ.call` node carries a mandatory `place : MapExpr` and `Circ.place` applies an arbitrary map
+to a circuit, so `Circ.embed o b` is redundant: it is the shift map applied to `b`. Deleting a
+constructor from a frozen tree is safe only if that redundancy is a theorem.
+
+## Records
+
+The record namespace is global and a placement addresses qubits only. Under `embed o`, the rails
+`Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` move wires by the offset and leave the record slot
+`c` of a `measure` or `cif` unshifted, and `Circ.place` does the same. So record-reading and
+record-writing bodies are inside the transport (`migration_covers_a_record_reading_body`,
+`migration_covers_a_record_writing_body`, `runAt_rail_accepts_the_migration`,
+`denote_rail_accepts_the_migration`); `Audit/Semantic/Shared/Composition/PlacementFixesRecords.lean`
+enforces the record rule. `RecordFree` is kept only to show this is a widening
+(`recordFree_still_rejects_rdBody`).
+
+## Two independent halves
+
+- §3, resource: `place m b` costs exactly what `b` costs, for every map `m`, with no side condition
+  (`place_costN`).
+- §4, correctness: `place_toBaseCom` says a placed circuit lowers to the original at the
+  accumulated offset. It is stated for any translation (`MapTranslatesBy`), since
+  `shift o ∘ shift o'` is not syntactically a `shift`, so nested `embed`s migrate in one pass. Its
+  side conditions are capture freedom (loop capture and the `#i` map binder, `EmbedsCaptureFree`),
+  stability of `toBaseCom`'s `ctrl q (Rz t k)` arm (`CtrlArmStable`), and an offset that ignores
+  the body's loop binders.
+  `translates_gen` shows a `table` map is never a translation; for such maps (`MapMapsBy`) no
+  `toBaseCom` theorem is proved here.
+
+## Opaque calls
+
+The file does not use `wireShiftC`. It is stated over `Circ.place`, whose `call` arm composes the
+placement into the call's own `MapExpr`. `toBaseCom` refuses a `call`, so the `call` case of §4 is
+`none = none`: for a program containing an opaque call, such as the frozen Shor stage 2
+`ctrl j (embed m (call "modMulMCP" …))`, only the resource half carries content. §6 records this
+boundary in the `embed` census, and §5 holds the anti-vacuity witnesses and negative controls.
+-/
 
 namespace FormalRV.QParam.EmbedMap
 
@@ -436,7 +410,7 @@ theorem embed_place_cost (aenv : ArrEnv) (o : GExpr) (b c : Circ)
 can make those disagree, and all four are exhibited by a real program shape:
 
   0. **A RECORD SLOT (added 2026-08-18).**  `place` maps a `measure`'s / `cif`'s record index
-     like a wire; `toBaseCom` does not shift it (see the file header).  `RecordFree` forbids the
+     like a wire; `toBaseCom` does not shift it (see the module docstring).  `RecordFree` forbids the
      two constructors that can carry one.  This is the condition that used to be absent because
      the canonical rail used to shift the slot as well.
 

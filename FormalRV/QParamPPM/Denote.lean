@@ -1,54 +1,30 @@
-/-
-  FormalRV.QParamPPM.Denote
-  ─────────────────────────
-  **THE MISSING OBJECT: A DENOTATION FOR `QParamPPMAST`, AND THE ARROW TO `Circ.denote`.**
-
-  ## WHY THIS IS SMALL, WHEN A PREVIOUS HANDOFF CALLED IT A PROJECT
-
-  `.qppm` is still at the LOGICAL level — no code, no syndrome, no decoder — so it wants exactly
-  the semantics `.prog` already has: `Circ.denote`'s bit-value column over `(Nat → Bool)` states,
-  in which a `measure` COPIES a wire into a classical slot and a `cif` READS that slot.  Nothing
-  here is new physics; it is the same interpreter over different leaves.  The layer's own header
-  says so — *"one grammar, different leaves"* — and the denotation follows the same split.
-
-  So this file mirrors `Circ.denote` arm for arm.  The only genuinely new leaf is `measP`: a
-  Pauli-PRODUCT measurement, which on a computational-basis state and an all-`Z` product returns
-  the PARITY of the measured wires, deterministically.
-
-  ## THE STATE HAS FOUR REGISTERS, AND EVERY ONE OF THEM IS FORCED
-
-  | field | what | forced by |
-  |---|---|---|
-  | `q`   | the program's qubits | `PFactorS.reg = .q` |
-  | `anc` | resource qubits (magic-state injection sites) | `PFactorS.reg = .anc`, which `@ shift` does NOT move |
-  | `c`   | the SOURCE program's records | `CSite.reg = .c` — this is `Circ.denote`'s `s.2` |
-  | `m`   | PPM measurement outcomes | `CSite.reg = .m` |
-
-  `c` AND `m` ARE TWO REGISTERS AND MUST NOT BE ONE.  A gadget writes injection outcomes to `m`
-  without knowing the caller's record width; collapsing them lets a gadget silently clobber the
-  program's records.
-
-  AND THAT SPLIT IS **EXACTLY** WHAT MAKES THE ARROW BELOW GO THROUGH.  The nearest prior
-  attempt at a `Circ`-to-lowered-rail agreement (`Audit/Gidney2025/TwoSemanticsBridge.lean`) proved
-  its rails DIVERGE at a genuine feed-forward `cif`, with an exhibited witness — because
-  `Circ.toBaseCom` DISCARDS the slot index and reads a data WIRE instead, so there is no object on
-  that rail playing the role of the classical register.  Here there is one: `c` is the classical
-  register, `.cond` reads it, `.meas` writes it, and the guard convention is `denote`'s by
-  construction.  **The divergence was a property of that rail, not of measurement.**
-
-  ## WHAT THIS COLUMN CANNOT SEE — read before quoting `toQParamPPMAST_denote`
-
-  This is a bit-VALUE semantics, not a full quantum one.  `Circ.denote` erases `H` and `Rz`; this
-  erases `rot`, `ppmRot` and `prepMagic` for the same reason — a rotation is a PHASE and a `|T⟩` is
-  not a basis state.  `basisDefinedN` REFUSES every one of them, so the fragment where the column
-  means something is named rather than assumed.
-
-  The agreement theorem is nonetheless UNCONDITIONAL, and that is not a contradiction: the two
-  rails agree *including where both are blind*, because `toQParamPPMAST` sends exactly the constructors
-  `Circ.denote` erases to constructors this erases.  **Agreement is not faithfulness.**  A caller
-  who needs the value column to MEAN something must carry `basisDefinedN` as well.
--/
 import FormalRV.Descent.CoherentPPM
+
+/-!
+# Bit-value denotation of `QParamPPMAST`
+
+This module gives `QParamPPMAST` the bit-value semantics that `Circ.denote` gives `.prog`, arm for arm,
+over the four-register state `PSt`; the new leaf is a Pauli-product measurement, which on an all-`Z`
+product records the parity of the measured wires (`parityOf`). It proves that the Clifford merge
+preserves this semantics (`mergeCliffords_denote`) and that the arrow `Circ.toQParamPPMAST` preserves
+`Circ.denote` exactly on `Circ.basisSafe` programs (`toQParamPPMAST_denote`). Anti-vacuity facts follow,
+together with the limits of the column: `toQParamPPMAST_refuses_prim` and
+`gateToPPM_erases_the_value_column`, which shows that gate compilation is not visible in this semantics.
+
+The registers of `PSt` are the ones the syntax names: `q` the program's qubits and `anc` the
+resource qubits (magic-state injection sites), which `@ shift` placement does not move; `c` the
+source program's records, which is `Circ.denote`'s classical component; and `m` the PPM measurement
+outcomes. `c` and `m` are kept apart so that a gadget writing injection outcomes to `m`, without
+knowing the caller's record width, cannot clobber the program's records. Since `c` is the classical
+register of `Circ.denote`, with `.meas` writing it and `.cond` reading it, measurement and
+feed-forward go through the arrow unchanged.
+
+This is a bit-value semantics, not a quantum one. As `Circ.denote` erases `H` and `Rz`, this erases
+`rot`, `ppmRot`, `prepMagic` and `prepAutoCcz`, which have no action on basis states;
+`QParamPPMAST.basisDefinedN` names the fragment where the column is faithful. Agreement with
+`Circ.denote` is not faithfulness: a caller that needs the value column to mean something must also
+carry `basisDefinedN`.
+-/
 
 namespace FormalRV.QParamPPM
 

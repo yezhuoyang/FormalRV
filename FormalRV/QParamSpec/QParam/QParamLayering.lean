@@ -1,55 +1,41 @@
-/-
-  FormalRV.QParamSpec.QParamLayering — **THE `R_depth` HALF OF THE `resource` COLUMN.**
-
-  ## THE HOLE THIS FILLS
-
-  `FormalRV/QParamSpec/QParamMeaning.specCostOK` reads a parsed `resource` block against `Circ.cost?`.
-  `Cost` has FIVE ℕ fields (`t`, `toff`, `cliff`, `rot`, `meas`), and §7 of the grammar fixes TEN
-  `resource` keys — so `specCostOK` dispatches the other five to `| _ => True`
-  (`QParamMeaning.lean:458`).
-
-  **THAT IS NOT A GAP IN COVERAGE, IT IS A VACUITY FACTORY.**  A `.prog` file could write
-  `toffdepth: 0` for a program with a thousand Toffoli layers and every gate in the tree would stay
-  green, because the obligation for that key IS `True`.  Five of the ten keys were unfalsifiable,
-  which is why `FormalRV/Examples/Grover/GroverLegacy.prog`'s first `resource` line deliberately carried only
-  the five `Cost` ones.
-
-  ## WHAT IS ADDED, AND WHAT IS STILL HONESTLY MISSING
-
-  Two of the five now have a shipped function behind them, and they are the two the lanes already
-  prove:
-
-  | key | function | who proves it |
-  |---|---|---|
-  | `depth:` | `FormalRV.QParam.ExH.circDepth` — *"ASAP DEPTH over ALL operations"* | `FormalRV.Examples.DJ.Spec.dj_R_depth_holds` |
-  | `toffdepth:` | `FormalRV.Shor.Program.Layering.toffoliDepth` — parallel Toffoli layers | `FormalRV.Examples.Grover.Spec.grover_R_depth_holds`, `FormalRV.Examples.Shor.R.shor_R_depth_holds` |
-
-  **AND THREE ARE STILL UNCHECKABLE — SAY SO, DO NOT DISPATCH THEM TO `True` AND MOVE ON:**
-
-  * `width:` — §7 means MAX LAYER WIDTH over all operations.  `Layering.maxLayerWidth` is
-    documented as *"the widest batch of simultaneously-executable **Toffolis**"* — a DIFFERENT
-    metric with the same name.  `FormalRV/QParamSpec/QParam/DJ.prog` writes `width: n + 1` (all-gate) while Grover
-    proves `maxLayerWidth ≤ 1` (Toffoli-only); binding one to the other would be a silent
-    reinterpretation, so neither is wired here.
-  * `ops:` — no shipped function counts total operations.
-  * `qubits:` — `QParamAst.lean:170` fixes it as *a COUNT of distinct wires touched*, which is
-    neither `Circ.wireBound` nor a band width.  No shipped function computes it.
-
-  SO THE COVERAGE IS 7 OF 10, AND `resourceIsFullyMeant` BELOW IS THE THING THAT KEEPS THE OTHER
-  THREE FROM BEING WRITTEN BY ACCIDENT.  A lane pins it; a file that grows an unbacked key takes
-  the pin red instead of quietly gaining a `True`.
-
-  ## WHY A SEPARATE FILE
-
-  `circDepth` lives in `FormalRV/QParam/ExH_QFT.lean` and `toffoliDepth` in
-  `FormalRV/Shor/Program/Layering.lean`; `FormalRV/QParamSpec/QParamMeaning.lean` is deliberately kept
-  off that import closure (`FormalRV/QParamSpec/Norm.lean`'s header records why).  So this sits ABOVE the
-  core and BELOW every consumer — the same position, and for the same reason, as
-  `FormalRV/QParamSpec/QParamBridge.lean`.
--/
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.QParam.ExH_QFT
 import FormalRV.Shor.Program.Layering
+
+/-!
+# Meaning of the depth keys of the `resource` column
+
+This module gives the depth keys of a parsed `resource` block a meaning, `specLayeringOK`, so that a
+`toffdepth` or `depth` line is checked rather than read as `True`. `resKeyHasMeaning` says which keys
+have a meaning, and `resourceIsFullyMeant` forbids writing a key that nothing checks;
+`resourceIsFullyMeant_rejects_qubits` and `resourceIsFullyMeant_accepts_the_seven` show both directions.
+
+`specCostOK` checks the five `Cost` keys against `Circ.cost?` and reads the other five of the ten
+`resource` keys as `True`, so without this module a line such as `toffdepth: 0` would hold of any
+program. The two keys given a meaning here are the ones the example lanes prove:
+
+* `depth:` against `FormalRV.QParam.ExH.circDepth`, ASAP depth over all operations
+  (`dj_R_depth_holds`);
+* `toffdepth:` against `FormalRV.Shor.Program.Layering.toffoliDepth`, the number of parallel Toffoli
+  layers (`grover_R_depth_holds`, `shor_R_depth_holds`).
+
+## Keys with no meaning
+
+Three keys stay unchecked, so the coverage is 7 of 10:
+
+* `width:` means max layer width over all operations (`GRAMMAR.md` §7), while
+  `Layering.maxLayerWidth` is the widest batch of simultaneous Toffolis, a different metric with the
+  same name. DJ writes `width: n + 1` (all gates) and Grover proves `maxLayerWidth ≤ 1` (Toffolis
+  only), so neither is bound to the other.
+* `ops:` has no function that counts the total operations of a `Circ`.
+* `qubits:` is a count of the distinct wires touched (`QParamAst.lean`), which is neither
+  `Circ.wireBound` nor a band width, and no function computes it.
+
+`circDepth` and `toffoliDepth` live in `FormalRV/QParam/ExH_QFT.lean` and
+`FormalRV/Shor/Program/Layering.lean`, outside the import closure of `QParamMeaning.lean`, so this module
+sits above the core meaning and below its consumers.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -70,7 +56,7 @@ def resKeyHasMeaning : ResKey → Bool
   | .toffoli | .t | .clifford | .rot | .meas => true
   -- `specLayeringOK` below, against the two shipped schedulers
   | .depth | .toffdepth                      => true
-  -- NO SHIPPED FUNCTION.  See the header for the per-key reason.
+  -- NO SHIPPED FUNCTION.  See the module docstring for the per-key reason.
   | .width | .ops | .qubits                  => false
 
 /-- **THE ANTI-VACUITY GATE FOR THE `resource` COLUMN.**  A block satisfies this when every key

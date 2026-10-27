@@ -1,32 +1,17 @@
-/-
-  FormalRV.QParamSpec.FromProg — **THE `.prog` FILE IS THE SOURCE, AND THE LEAN TERM IS ITS PARSE.**
-
-  `prog_def dj from "FormalRV/Examples/DJ/DJLegacy.prog"` is a COMMAND that, at elaboration time:
-    1. reads the file,
-    2. runs `Exercise.Parser.parseChecked` on it — parse AND the declaration checks of
-       `Parser` §7, so a `q:` / `c:` / call-name violation is a RED BUILD, not a report,
-    3. REFLECTS the resulting `Circ` back into a Lean term (`ToExpr`, below), and
-    4. DECLARES `name : Circ` to be exactly that term.
-
-  ⇒ `name` is not *compared to* the parse of the file — it **IS** the parse of the file.  There is
-  no second copy that could drift, and every theorem about `name` is a theorem about what the
-  `.prog` says.
-
-  WHY NOT A `rfl` THEOREM OVER THE PARSER?  MEASURED, so it is not re-attempted blind.  Making
-  `Programs.dj = parseFile (include_str …)` a `rfl` theorem needs the KERNEL to run the parser.
-  `String.splitOn` does not reduce (the UTF-8 positional API); a `List Char` rewrite WOULD reduce,
-  but `src.toList.length = 592` on DJ alone already needs `maxRecDepth 4000000` and ~87 s, and
-  `ShorLegacy.prog` is 6× larger.  Reflection at elaboration time is the right mechanism: the compiler
-  runs the parser once, and the KERNEL only ever sees the finished `Circ`.
-
-  TRUST BOUNDARY, STATED PLAINLY.  What is trusted is `Exercise.Parser` and the `ToExpr`
-  instances below.
-
--/
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 import Lean
 import FormalRV.Core.Symbolic.ToExpr
+
+/-!
+# Commands that define Lean constants as the parse of `.prog` files
+
+This module defines the commands `prog_def`, `prog_env` and `spec_def` (`elabProgDef`, `elabProgEnv`,
+`elabSpecDef`). Each reads a `.prog` file at elaboration time, parses and checks it with
+`Exercise.Parser.parseChecked`, so that a declaration error fails the build, reflects the result back
+into a Lean term (`circToExpr`, `gadgetDefToExpr`, `spropToExpr`) and declares the constant to be that
+term. The constant is the parse of the file, so there is no second copy to drift.
+-/
 
 namespace FormalRV.QParamSpec.FromProg
 

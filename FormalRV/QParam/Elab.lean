@@ -1,82 +1,48 @@
-/-
-  FormalRV.QParam.Elab — **LAYER 1: THE ELABORATION SEMANTICS OF `Circ`.**
-
-  ## What this module is
-
-  `Circ` (`FormalRV.Shor.Program.GateLang`) is a PARAMETRIC circuit-description language: it has
-  loops, gadget calls, register embeddings, compile-time branches and symbolic index expressions.
-  Its meaning — the ONLY meaning it has as a *language* — is:
-
-      which CIRCUIT does this parametric term denote?
-
-  That is a `Circ → Circ` question. Nothing quantum happens here: no states, no kets, no matrices,
-  no density operators. Loops unroll, calls inline, `ite` resolves, parameters become literals.
-
-  What that circuit then DOES to a quantum state is a different question, answered on the TARGET IR
-  by `Circ.toBaseCom` / `uc_eval` (Layer 2). A gadget-correctness theorem is the COMPOSITION of a
-  Layer-1 rule from this module and a Layer-2 fact about the target. This module proves only the
-  Layer-1 half, and it is deliberately impossible to state a quantum fact with anything defined
-  here — every declaration below has type `Circ → …` or `… → Circ`.
-
-  ## THE CHOICE OF ELABORATED FORM, AND WHY
-
-  The elaborated form is a **ground `Circ`**, not the target IR.
-
-    * Layer 1 stays CLOSED over the language. `elabAt : Circ → Circ`. The rules below are equations
-      between `Circ`s, so they compose with each other, and none of them mentions a target.
-    * Layer 2 is then an ALREADY-EXISTING, separate function on the ground fragment
-      (`Circ.toBaseCom`, `Circ.runAt`, `Circ.cost?`), not something this module has to re-invent.
-      Had elaboration produced `BaseCom` directly, every structural rule would have been forced to
-      carry a `dim`, an `off` and an `Option`, and the loop rule — the one everything parametric
-      rests on — would have become a statement about `Option (BaseCom dim)` folds instead of about
-      the language.
-    * "Ground" is made precise by `isGround` (§6): every index expression is a `.lit`, and no
-      `call` / `ite` / `forRange*` / `inv` node survives. `ground_of_elab` proves elaboration
-      reaches that form; `elab_id_of_ground` proves the form is a FIXED POINT.
-
-  ## WE DO NOT ADD A SEVENTEENTH SEMANTICS
-
-  `elabAt` is **definitionally** `Circ.instantiate` (`GateLang.lean:1203`). It is a *name* for the
-  elaboration semantics, not a new implementation — that is the whole point. Every rule below is
-  therefore a theorem about the shipped `instantiate`, usable directly by any existing caller.
-
-  ## FUEL DISCIPLINE (recorded, as required)
-
-  `Circ.instantiate` recurses on a `fuel : Nat` and at `fuel+1` calls itself at `fuel` for EVERY
-  subterm. Consequences, all visible in the rules below:
-
-    * ONE syntactic level costs ONE fuel level. In a right-nested chain `a ⨾ (b ⨾ (c ⨾ d))` the
-      leaves sit at fuel `f-1`, `f-2`, `f-3`, `f-3` — each leaf at a *different* fuel. So no rule
-      here is a homomorphism at a FIXED fuel; `elab_seq` necessarily reads `(f+1) ↦ f`.
-    * At `fuel = 0`, `instantiate` is the IDENTITY (`elab_fuel_zero`). It does not fail, it does not
-      return `none`: it silently returns the un-elaborated term. Under-fuelling is therefore
-      INVISIBLE at this layer — the only detector is `isGround` on the result.
-    * **Fuel saturation is PROVED, for the call-free fragment**: `elab_saturates` shows that once
-      `fuel ≥ depth c`, raising the fuel changes nothing at all. `elab_idem` gives the
-      call-independent form of the same statement: re-elaborating an elaborated program at ANY fuel
-      is the identity.
-    * **A CORRECTION, LEFT VISIBLE BECAUSE IT COST A DOWNSTREAM FILE A BLOCKED ROW.** This list
-      used to continue *"It CANNOT hold in general, because a gadget may be recursive"* — and that
-      sentence was read downstream (`CorpusArithModMult.lean` §6) as *fuel monotonicity is
-      unavailable past a `call`*, which blocked a lowering. What cannot hold in general is a fuel
-      BOUND COMPUTED FROM `c` ALONE: a recursive gadget (`GateLang.lean:430`, `unaryQROM` recursing
-      on its address width) has its recursion depth in the `GadgetEnv`, which `depth` cannot see.
-      **Monotonicity itself holds for the WHOLE language** — §7b proves it, calls, recursion,
-      placements and reversed calls included, by inducting on the FUEL rather than the term. What
-      §7b needs instead of a measure is a WITNESS that elaboration has already finished at some
-      fuel, and `isGround` (§6) is exactly that witness.
-
-  ## Provenance / reuse
-
-  The `.seq`-homomorphism-by-`rfl` pattern and the "state it at ABSTRACT circuits so nothing can be
-  evaluated away" discipline are lifted from
-  `FormalRV/Shor/ProgramAdapters/GE2021/IdealQFT/Semantics.lean` (`inst_seq`, `lowerReady_seq`,
-  `hasCall_seq`). That module is in the GE2021 adapter column and is NOT imported here; the pattern
-  is restated cleanly and generalised (that module proves the `.seq` case only, at one fixed
-  program; §3-§5 below cover all eighteen constructors at abstract circuits).
--/
 import FormalRV.QParam.GateLang
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Elaboration semantics of `Circ`
+
+This module defines the elaboration of the parametric circuit language `Circ` as a map `elabAt` from
+`Circ` to ground `Circ`, equal to `Circ.instantiate` (`elabAt_eq_instantiate`): loops unroll, calls
+inline and are placed, `ite` resolves and index expressions become literals. It proves one equation per
+constructor (`elab_X`, `elab_seq`, `elab_call_placed`, `elab_forRange`, ...), the loop peel rules, and
+groundness facts: ground circuits are fixed points (`elab_id_of_ground`), elaboration is idempotent
+(`elab_idem`) and saturates in its fuel (`elab_saturates`, `elab_ge_of_groundAfter`). It states no
+quantum fact; what an elaborated circuit does to a state is the subject of `Circ.toBaseCom` and the
+exercise files.
+
+## Two layers
+
+Elaboration (layer 1) answers which circuit a parametric term denotes, a `Circ → Circ` question;
+every declaration here has type `Circ → …` or `… → Circ`. What that circuit does to a state is
+answered on the target IR by `Circ.toBaseCom` and `uc_eval` (layer 2). A gadget-correctness
+theorem composes a layer-1 rule from this module with a layer-2 fact about the target.
+
+The elaborated form is a ground `Circ`, not the target IR, so the rules are equations between
+`Circ`s that compose with each other and mention no target, and layer 2 is the existing functions
+on the ground fragment (`Circ.toBaseCom`, `Circ.runAt`, `Circ.cost?`). Producing `BaseCom` directly
+would make every rule carry a `dim`, an offset and an `Option`, and the loop rule a statement about
+`Option (BaseCom dim)` folds. "Ground" is `isGround` (§6): every index expression is a `.lit` and
+no `call`, `ite` or `forRange*` node survives; `ground_of_elab` shows elaboration reaches that form
+and `elab_id_of_ground` that it is a fixed point. Since `elabAt` is definitionally
+`Circ.instantiate`, every rule is a theorem about `instantiate` itself, usable by its callers.
+
+## Fuel
+
+`Circ.instantiate` recurses on a `fuel : Nat` and at `fuel + 1` calls itself at `fuel` for every
+subterm, so one syntactic level costs one fuel level: in `a ⨾ (b ⨾ (c ⨾ d))` the leaves sit at
+fuels `f-1`, `f-2`, `f-3`, `f-3`, no rule is a homomorphism at a fixed fuel, and `elab_seq` reads
+`(f+1) ↦ f`. At fuel 0 elaboration is the identity (`elab_fuel_zero`): it does not fail but
+returns the term unelaborated, so under-fuelling is invisible here and `isGround` on the result is
+the only detector. Saturation is proved for the call-free fragment, with `depth` as the bound
+(`elab_saturates`, `elab_idem`, §7). No fuel bound computed from `c` alone exists in general,
+because a recursive gadget (the unary QROM recursing on its address width) keeps its recursion
+depth in the `GadgetEnv`; but fuel monotonicity holds for the whole language, calls and recursion
+included, by induction on the fuel (§7b), given the witness that elaboration has already finished
+at some fuel, which is what `isGround` provides.
+-/
 
 -- This package does NOT disable `autoImplicit` globally, and an auto-bound implicit is a
 -- vacuity hazard: a mistyped identifier in a THEOREM STATEMENT silently becomes a fresh universal

@@ -1,33 +1,14 @@
-/-
-  FormalRV.QParamSpec.Basis.CcxLevelBasis — **ONE `for` LOOP OF `CCX`s, AT AN ARBITRARY
-  STATE.**
-
-      for lo ≤ r < hi:  CCX(ca + cs*r, da + ds*r, ta + ts*r)
-
-  **WHY THIS IS NOT `QclaBands.ccxBand_fold_eq`.**  That lemma computes the loop's result as a
-  `writeBits`-VALUE, and to do so it must assume the state is exactly three freshly written,
-  pairwise disjoint bands.  That is true of `qclaInitG`, which runs once on a clean register.  It
-  is FALSE of a tree: `qclaCarry`'s levels read each other's outputs, so by level two the state is
-  no longer any triple of fresh bands and the value form cannot even be stated.
-
-  So this module says less and applies everywhere: at an ARBITRARY `f`, a level
-
-    - writes `f t ⊕ (f c₁ && f c₂)` at each of its own targets  (`ccxLevel_at`), and
-    - changes nothing else                                     (`ccxLevel_off`).
-
-  Composing levels is then just composing these two facts, and the ARITHMETIC of what gets computed
-  lives entirely in `Corpus.CarryTreeBasis`, where it belongs.
-
-  THE DISJOINTNESS IS BOUNDED BY THE TRIP COUNT (`i < m`, `j < m`) and not global.  A level's
-  controls may sit in the SAME band as its targets — in `qclaPLevel` they do, one block lower — so
-  an unbounded hypothesis would be unmeetable by the very circuit this is for.
-
-  HOME: the `Gate`/`ascGate` rail (`Rail` §12b), so a `.prog` loop reaches it through
-  `toBaseCom_unrollAsc_gate` and nothing here re-derives a lowering.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# One loop of `CCX`, `CX` or `X` gates at an arbitrary state
+
+This module proves the action of one `for` loop of `CCX` cells with affine wires at an arbitrary basis
+assignment: each target receives `f t ⊕ (f c₁ && f c₂)` (`ccxLevel_at`) and every other wire is unchanged
+(`ccxLevel_off`), so levels of a carry tree compose without a value form. It also proves that a level is
+an involution (`ccxLevel_involutive`), its frame, well-typedness and lowering (`toBaseCom_ccxLevel`), and
+the same facts for loops of `CX` (`cxLevel_at`) and `X` (`xLevel_at`) gates.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
