@@ -27,7 +27,7 @@ status are stated there.
 <details>
 <summary>Additional modules in this directory</summary>
 
-[MainAlgorithm](MainAlgorithm.lean), [MeasUncompute](MeasUncompute.lean), [MeasUncomputeAt](MeasUncomputeAt.lean), [MeasUncomputeValue](MeasUncomputeValue.lean), [MeasuredANDUncompute](MeasuredANDUncompute.lean), [MeasuredLookupUncompute](MeasuredLookupUncompute.lean), [MeasuredStageCoherence](MeasuredStageCoherence.lean), [PostQFT](PostQFT.lean), [VerifiedShor](FormalRV.Shor.VerifiedShor.lean), [WindowedComposed](WindowedComposed.lean), [WindowedComposedAt](WindowedComposedAt.lean), [WindowedComposedCost](WindowedComposedCost.lean), [WindowedEndToEnd](WindowedEndToEnd.lean), [WindowedShorConnection](WindowedShorConnection.lean).
+[MainAlgorithm](MainAlgorithm.lean), [MeasUncompute](MeasUncompute.lean), [MeasUncomputeAt](MeasUncomputeAt.lean), [MeasUncomputeValue](MeasUncomputeValue.lean), [MeasuredANDUncompute](MeasuredANDUncompute.lean), [MeasuredLookupUncompute](MeasuredLookupUncompute.lean), [MeasuredStageCoherence](MeasuredStageCoherence.lean), [PostQFT](PostQFT.lean), [VerifiedShor](VerifiedShor.lean), [WindowedComposed](WindowedComposed.lean), [WindowedComposedAt](WindowedComposedAt.lean), [WindowedComposedCost](WindowedComposedCost.lean), [WindowedEndToEnd](WindowedEndToEnd.lean), [WindowedShorConnection](WindowedShorConnection.lean).
 
 </details>
 

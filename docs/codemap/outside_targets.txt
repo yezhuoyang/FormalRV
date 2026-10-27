@@ -1,21 +1,16 @@
-# ============================================================================
-#  MODULES OUTSIDE EVERY BUILD TARGET        python scripts/codemap/codemap.py outside
+# Modules outside every build target (`python3 scripts/codemap/codemap.py outside`).
 #
-#  THIS LIST MAY ONLY SHRINK.
+# A Lean module under FormalRV/ that neither FormalRV.lean (the default target) nor
+# FormalRV/Targets/All.lean imports, directly or through other modules. `lake build` does not check
+# these, so a statement in one of them is not a checked guarantee. The list may only shrink.
 #
-#  A Lean module under FormalRV/ that neither FormalRV.lean (the default target) nor
-#  FormalRV/Targets/All.lean imports, directly or through other modules.  `lake build` does not
-#  check these, so a statement in one of them is not a checked guarantee.  First recorded
-#  2026-10-10 from the import lines of the tree.
+# The check fails on a module outside the targets that is not listed (new unbuilt code: import it
+# from a target, or delete it) and on a listed module that was deleted or has joined a target
+# (`codemap.py outside --prune` deletes its line). Being listed says nothing about whether the
+# module compiles or who names it: `codemap.py module <path>` shows the scripts, OCaml sources and
+# CI steps that do.
 #
-#  The check fails on a module outside the targets that is not listed (new unbuilt code: import
-#  it from a target, or delete it) and on a listed module that was deleted or has joined a
-#  target (delete its line; `codemap.py outside --prune` does that).  Being listed says nothing
-#  about whether the module compiles or who names it: `codemap.py module <path>` shows the
-#  scripts, OCaml sources and CI steps that do.
-#
-#  Format: one module per line.
-# ============================================================================
+# Format: one module per line.
 FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseConsume
 FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseFamily
 FormalRV.Compile.Extraction.ContractedExtraction
