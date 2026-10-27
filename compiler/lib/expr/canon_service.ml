@@ -209,7 +209,7 @@ let canon_memo_limit = 1 lsl 20
 
 (** The canonical re-spelling — `IdxExpr.canon` / `GExpr.canon`; an expression with no index
     image (a record band) comes back unchanged. *)
-(* ★ A BOUNDED SUM IS AN OPAQUE ATOM.  The normaliser never rewrote inside a `Σ` (it was an atom
+(* A BOUNDED SUM IS AN OPAQUE ATOM.  The normaliser never rewrote inside a `Σ` (it was an atom
    of the normal form, with its bound and body normalised); the one Lean carrier has no binder,
    so the abstraction moves here: each sum becomes a fresh placeholder variable `#sumK` — `#`
    cannot occur in a surface identifier, so no name in the expression collides — its bound and

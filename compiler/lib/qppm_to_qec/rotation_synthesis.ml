@@ -1,4 +1,4 @@
-(* ★ ROTATION SYNTHESIS — the certified words as data (`--opt synth-rotations`).
+(* ROTATION SYNTHESIS — the certified words as data (`--opt synth-rotations`).
 
    A `ppmrot` is an opaque synthesis request, and no VM can cost it: `ppm_rotate` is
    IMPLEMENTATION_REQUIRED.  Its meaning is the block the certified policy `ctPolicy`
@@ -160,7 +160,7 @@ let rec requests (acc : (bool * pkind list) list) (p : ast) : (bool * pkind list
       (r.pneg, List.map (fun (f : pfactor) -> f.kind) r.paxis) :: acc
   | _ -> acc
 
-(** ★ The pass: the file carries every item gadget its requests' words use, first, so they are
+(** The pass: the file carries every item gadget its requests' words use, first, so they are
     lowered before any caller. Requests are unchanged. *)
 let apply (file : qppm_file) : qppm_file * report =
   let found = List.concat_map (fun g -> requests [] g.gbody) file.gadgets

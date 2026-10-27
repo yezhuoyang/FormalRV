@@ -1,12 +1,12 @@
 (* ────────────────────────────────────────────────────────────────────────────
    THE .sysprog AST + PRINTER.  Mirrors FormalRV/System/SysProg.lean.
 
-   ★ THIS IS WHERE LATTICE SURGERY AND SYNDROME EXTRACTION BECOME CLIFFORD
+   THIS IS WHERE LATTICE SURGERY AND SYNDROME EXTRACTION BECOME CLIFFORD
      CIRCUITS.  An `extract ... rounds=r` is not an opcode down here: it is `r`
      rounds of the declared code's checks, each `alloc_ancilla`, (`H`), `route`,
      a CNOT ladder and a `measure`.
 
-   ⚠ THE GIVE-AWAY THAT A LISTING WAS NEVER LOWERED IS `gate2q: 0`, which every
+   THE GIVE-AWAY THAT A LISTING WAS NEVER LOWERED IS `gate2q: 0`, which every
      previously shipped listing said.  That is checklist B8a, and `count_file`
      below is what makes it checkable.
    ──────────────────────────────────────────────────────────────────────────── *)
@@ -28,16 +28,16 @@ let fold_pr (e : idx) : idx =
 
 (** [idx_pred e] — `e - 1`, spent against the Add spine's LITERAL when there is one.
 
-    ⚠ `Sub (e, Lit 1)` IS ARITHMETICALLY RIGHT AND PRINTS BADLY.  Every inclusive
+    `Sub (e, Lit 1)` IS ARITHMETICALLY RIGHT AND PRINTS BADLY.  Every inclusive
       upper endpoint below is `base + len - 1`, and on a symbolic length that came
       out as `syndrome[174:n*24 + 174 - 1]` — a trailing `- 1` on a spine that
       already carried a literal `174`, which `norm` cannot collect because the
       subtraction sits outside the spine.  Reaching into the spine keeps the endpoint
       in the same shape as every other index in the artifact: `n*24 + 173`.
 
-    ★ VALUE-PRESERVING, and it falls back to the honest `e - 1` when the spine holds
+    VALUE-PRESERVING, and it falls back to the honest `e - 1` when the spine holds
       no literal to spend — `n*24 - 1` is then what the reader sees, which is exact.
-    ⚠ It never borrows past zero: a literal `0` is left alone, so `Sub` (monus) still
+    It never borrows past zero: a literal `0` is left alone, so `Sub` (monus) still
       governs the empty case rather than a negative literal appearing in a listing. *)
 let idx_pred (e : idx) : idx =
   let rec go = function
@@ -58,10 +58,10 @@ let inclusive_endpoints base count =
 
 (* ── §1.  Registers and sites. ────────────────────────────────────────────── *)
 
-(** Which register a site names.  ⚠ FOUR, NOT ONE: `patch` is LOGICAL (a whole
+(** Which register a site names.  FOUR, NOT ONE: `patch` is LOGICAL (a whole
     code block), `d`/`a` are PHYSICAL data and ancilla qubits, `s` is a syndrome
     bit.  Conflating them is how a logical index gets used as a physical one. *)
-(** ⚠⚠ FIVE REGISTERS, AND THE FIFTH WAS THE BUG.  A `.qec` `alloc anc[lo,hi)`
+(** FIVE REGISTERS, AND THE FIFTH WAS THE BUG.  A `.qec` `alloc anc[lo,hi)`
     names an ancilla **PATCH** — a whole logical code block used as a merge seam
     or to hold a |Y+> — while a syndrome round's `a[...]` names a **PHYSICAL**
     qubit inside one patch.  Both were printed as `a[...]`, so the two spaces
@@ -73,20 +73,20 @@ type basis = BX | BZ
 
 let basis_pretty = function BX -> "X" | BZ -> "Z"
 
-(** ★★★ **WHICH PAULI ACTS ON A SITE.**                             [owner, 2026-09-04]
+(** **WHICH PAULI ACTS ON A SITE.**                             [owner, 2026-09-04]
 
     Owner, looking at `c[1] -> pauli_frame_update  data[cin*9:cin*9 + 8]`: *"in `.qppm`,
     `frame X q[1]`, the Pauli frame update has a clear Pauli type … At system layer, this should
     also be explicit: what is the exact string of Pauli we are going to update in the frame???"*
 
-    ⚠⚠ THE AXIS WAS DROPPED AT EXACTLY ONE FUNCTION.  The `.qec` carries it per factor —
+    THE AXIS WAS DROPPED AT EXACTLY ONE FUNCTION.  The `.qec` carries it per factor —
       `frame on c[0] Z[LogicData[0][0]] X[LogicData[1][0]]` — and `rules2.ml`'s `patch_sites`
       returns the patch's qubits WITHOUT `lkind`.  So a frame update said which qubits and never
       which operator, and `Z ⊗ X` and `X ⊗ Z` printed identically.  Measured: 10,839 factors over
       7,293 `frame` statements — Z 8,895, X 1,944, **Y zero** — of which **474 mix two axes in one
       product** (448 under `FormalRV/`, 318 under `FormalRV/Examples/`).
 
-    ⚠ THE LOSS IS AMBIGUITY, NOT FALSITY, and the distinction is worth keeping straight.  The
+    THE LOSS IS AMBIGUITY, NOT FALSITY, and the distinction is worth keeping straight.  The
       all-ones Z string IS a valid logical-Z representative for every code in `code.ml`'s registry
       (rotated surface d=3/5/7, Steane, LP2), so the axis-free line did not name a DIFFERENT
       operator — it named one that could be read as either.  What makes the axis load-bearing is
@@ -94,30 +94,30 @@ let basis_pretty = function BX -> "X" | BZ -> "Z"
       (`code.ml`), two different qubit sets — while on Steane and LP2 `log_x = log_z` exactly, so
       even the support cannot tell them apart.
 
-    ★ ON THE SITE, NOT ON THE OP, and the `.qec` is why: a frame is a PRODUCT whose axis differs
+    ON THE SITE, NOT ON THE OP, and the `.qec` is why: a frame is a PRODUCT whose axis differs
       per factor, so an op-level field could not express `Z[a] X[b]` at all — the same argument
       that put the register on the site rather than on the instruction.
-    ⚠ `None` EVERYWHERE ELSE.  A `CNOT`, a `route` or a `measure` operand has no axis of its own;
+    `None` EVERYWHERE ELSE.  A `CNOT`, a `route` or a `measure` operand has no axis of its own;
       a measurement's basis is one field of the instruction because it has exactly one. *)
 type paxis = PaX | PaY | PaZ
 
 let paxis_pretty = function PaX -> "X" | PaY -> "Y" | PaZ -> "Z"
 
-(** Which distilled state a `request_magic` delivers.  ⚠ The spelling is the `.qec`'s own —
+(** Which distilled state a `request_magic` delivers.  The spelling is the `.qec`'s own —
     `1 magic |T> -> LogicalAncilla[6,7)` — so one name travels both layers. *)
 let magic_state_pretty = function
   | 0 -> "|T>"
   | 1 -> "|CCZ>"
   | 2 -> "|AutoCCZ>"
   | 3 -> "|Y+>"
-  (* ⚠ NOT SILENTLY `|T>`.  An unknown kind is a compiler that grew a constructor and did not
+  (* NOT SILENTLY `|T>`.  An unknown kind is a compiler that grew a constructor and did not
      grow this table, and printing the wrong state name is worse than printing an odd one. *)
   | k -> Printf.sprintf "|?%d>" k
 
 type reg = RPatch | RData | RAnc | RAncPatch | RSurg | RSyn
 
 let reg_pretty = function
-  (* ★ ONE NAME PER REGISTER, SPELLED OUT.                          [owner 1,2]
+  (* ONE NAME PER REGISTER, SPELLED OUT.                          [owner 1,2]
      `a`/`d`/`ap` were three abbreviations a reader had to decode; `ancilla`,
      `data` and `patch` are what they are. *)
   (* NO ABBREVIATIONS.  `ancpatch` was `anc` + `patch`, and `anc` is exactly the
@@ -125,14 +125,14 @@ let reg_pretty = function
      it is.  It stays a REGISTER OF ITS OWN - a logical ancilla patch and a physical
      ancilla qubit are different objects, and merging their index spaces is a defect
      this tree has already paid for once (`a[209]` allocated as both). *)
-  (* ★★ ONE SPELLING, AND THEREFORE ONE INDEX SPACE.  Owner: *"I just said, only
+  (* ONE SPELLING, AND THEREFORE ONE INDEX SPACE.  Owner: *"I just said, only
      ancilla is allowed, but I see ancilla_patch."*  Two names for one register is
      exactly what the naming rule forbids - but printing them the same while they
      still came from SEPARATE cursors would have been worse than the abbreviation:
      `ancilla[7]` would have meant a physical qubit in one line and a whole logical
      patch in another, which is the `a[209]`-allocated-as-both defect this tree has
      already paid for once.
-     ⚠ SO THE CURSOR WAS MERGED TOO (`rules2.ml`, the `Alloc` rule): a patch is now a
+     SO THE CURSOR WAS MERGED TOO (`rules2.ml`, the `Alloc` rule): a patch is now a
        RANGE of the one `ancilla` register - `request_ancilla count=5 ancilla[b]`
        means qubits `b .. b+4` - and nothing else can be handed those indices.  The
        tag survives only so a checker can still say which allocation was a patch. *)
@@ -141,10 +141,10 @@ let reg_pretty = function
      survives only in this match; it prints as `data` so that even a future
      re-introduction cannot put a fifth register name into an artifact. *)
   | RPatch | RData -> "data" | RAnc | RAncPatch -> "ancilla"
-  (* ★ THE SURGERY ANCILLA IS A **DATA** QUBIT THE MERGE ADDS, not a syndrome
+  (* THE SURGERY ANCILLA IS A **DATA** QUBIT THE MERGE ADDS, not a syndrome
      ancilla.  It lives for the whole seam and is MEASURED OUT at the split,
      whereas an `a[..]` is consumed every round.
-     ⚠⚠ SHARING `a` WITH THE SYNDROME ANCILLAS PRODUCED A SELF-CNOT: the round
+     SHARING `a` WITH THE SYNDROME ANCILLAS PRODUCED A SELF-CNOT: the round
        loop's `shift_pa` shifted the surgery ancilla along with the syndrome
        ancillas, so `CNOT [a[i], a[i]]` — a gate that CLEARS the wire — was
        emitted into every round of every merge. *)
@@ -152,26 +152,26 @@ let reg_pretty = function
      ancilla by the convention above; its index space is the same one. *)
   | RSurg -> "ancilla" | RSyn -> "syndrome"
 
-(** ★★ A SITE MAY BE A WHOLE BLOCK, AND THREE OPCODES NAME ONE.  [owner, 2026-09-04]
+(** A SITE MAY BE A WHOLE BLOCK, AND THREE OPCODES NAME ONE.  [owner, 2026-09-04]
 
     `shi` is the LAST index of the run, inclusive, exactly as a `rec_band`'s `hi` is and as the
     printer's run-collapse has always meant.  `None` is a single qubit.
 
-    ⚠⚠ WITHOUT IT A BLOCK WAS NAMED BY ITS FIRST QUBIT ONLY.  `request_magic factory=0
+    WITHOUT IT A BLOCK WAS NAMED BY ITS FIRST QUBIT ONLY.  `request_magic factory=0
       ancilla[756]` delivered a distilled |T> onto a whole nine-qubit SURFACE PATCH and named one
       index of it; so did `release_ancilla count=9 ancilla[756]`, and so did `request_ancilla
       count=9 ancilla[0]` before it.  The owner: *"If the count is 9, then the ancilla should be
       ancilla[0:8]"* — and a magic patch is the same claim with no count field to read it from.
 
-    ★ THIS REPLACES A PRINTER SPECIAL CASE.  `op_line` used to reconstruct the range for
+    THIS REPLACES A PRINTER SPECIAL CASE.  `op_line` used to reconstruct the range for
       `RequestAncilla` alone, from its `count=`.  That could never cover `request_magic`, whose
       width is the CODE's block size and appears in no field of the instruction — so the extent
       moved into the site, where every consumer can see it rather than only the printer.
 
-    ⚠ MIRRORS `FormalRV/System/SysProg.lean`'s `Site.hi`, which already had it: the Lean reader has
+    MIRRORS `FormalRV/System/SysProg.lean`'s `Site.hi`, which already had it: the Lean reader has
       always parsed `ancilla[a:b]` into an endpoint, so this needs no change on that side. *)
 type site = { sreg : reg; sidx : idx; shi : idx option
-            (** ⚠ Meaningful for a FRAME operand and nothing else — see `paxis`. *)
+            (** Meaningful for a FRAME operand and nothing else — see `paxis`. *)
             ; spauli : paxis option }
 
 (* A reusable helper may retain the spelling of its local, already proved
@@ -203,8 +203,8 @@ let index_pretty relative expression = match relative with
   | Some base -> suffixed_index base (local_index base expression)
 
 let site_pretty ?relative (s : site) : string =
-  (* ★ AXIS THEN OPERAND, the spelling both layers above already use: `frame X q[1]` in the
-     `.qppm`, `Z[LogicData[0][0]]` in the `.qec`.  ⚠ ONE space, never two — two spaces delimit the
+  (* AXIS THEN OPERAND, the spelling both layers above already use: `frame X q[1]` in the
+     `.qppm`, `Z[LogicData[0][0]]` in the `.qec`.  ONE space, never two — two spaces delimit the
      instruction's FIELDS, so `Z  data[0]` would read as an opcode argument and an operand list. *)
   let ax = match s.spauli with None -> "" | Some p -> paxis_pretty p ^ " " in
   let show = index_pretty (relative_quantum relative s.sreg) in
@@ -220,7 +220,7 @@ let site_at (r : reg) (i : idx) : site = { sreg = r; sidx = i; shi = None; spaul
 let site_pauli (r : reg) (i : idx) (p : paxis) : site =
   { sreg = r; sidx = i; shi = None; spauli = Some p }
 
-(** The block `base .. base + n - 1`.  ⚠ A width of literally 1 is a SINGLE SITE, not a
+(** The block `base .. base + n - 1`.  A width of literally 1 is a SINGLE SITE, not a
     degenerate range: `ancilla[7]` and `ancilla[7:7]` would be two spellings of one qubit, and the
     corpus has always used the first. *)
 let site_block (r : reg) (base : idx) (n : idx) : site =
@@ -232,26 +232,26 @@ let site_block (r : reg) (base : idx) (n : idx) : site =
 
 (** Which classical register a band lives in.                      [owner 3,4]
 
-    ⚠⚠ TWO REGISTERS, NOT ONE.  `syndrome[i]` holds what the DECODER consumes;
+    TWO REGISTERS, NOT ONE.  `syndrome[i]` holds what the DECODER consumes;
       `c[i]` holds ALGORITHM outcomes — a logical measurement's result, the
       thing the program was run to learn.  They were one register, so a
       syndrome bit and an answer bit shared an index space and only the SSA
       cursor kept them apart.  `c` also follows the upper layer: the `.qppm`
       already writes `-> c[0]`. *)
-(** ★★ THREE TAGS, TWO REGISTERS.  `CSeam` PRINTS AS `syndrome` and is one:
+(** THREE TAGS, TWO REGISTERS.  `CSeam` PRINTS AS `syndrome` and is one:
     what separates it from `CSyn` is not where the bits live but WHO ALLOCATED
     THEM — R1 declares a `CSyn` band in the `.qec` text and shifts it per loop
     trip and per call site with its own cursors; R2 INVENTS a `CSeam` band (a
     seam's own syndrome, an idle pass's) that appears in no `.qec` text and that
     R2 must therefore shift itself.
 
-    ⚠ THE TAG EXISTS BECAUSE THE SHIFTS MUST NOT COMPOSE.  Applying R2's per-trip
+    THE TAG EXISTS BECAUSE THE SHIFTS MUST NOT COMPOSE.  Applying R2's per-trip
       shift to a band R1 had already shifted moves it twice; applying none to an
       invented band leaves every trip of a loop writing the same bits.  With one
       tag for both there is no rule that is right for both — which is why a call
       inside a loop had every trip's seam land on the first trip's.
 
-    ★ A CHECKER MUST KEY ON THE PRINTED NAME, not the tag: `CSeam` and `CSyn`
+    A CHECKER MUST KEY ON THE PRINTED NAME, not the tag: `CSeam` and `CSyn`
       are the same register in the artifact, and a checker that treats them as
       two cannot see a collision between them. *)
 (* CScratch is R2-owned classical storage: it prints as c like authored CRec,
@@ -270,13 +270,13 @@ let creg_pretty = function
     any `n` and the listing's SIZE does not depend on the register width. *)
 type rec_band = { rreg : creg; rbase : idx; rlen : idx }
 
-(** ★★ ONE MEANING FOR `[a:b]` IN THE WHOLE ARTIFACT: `a` IS THE LOW INDEX AND `b`
+(** ONE MEANING FOR `[a:b]` IN THE WHOLE ARTIFACT: `a` IS THE LOW INDEX AND `b`
     IS THE HIGH ONE, INCLUSIVE.                                    [owner, 2026-09-04]
 
     Owner: *"parametric indexing should follow the convention where smaller index is
     put on the left side, larger index put on the right side."*
 
-    ⚠⚠ THE SAME THREE CHARACTERS USED TO MEAN TWO DIFFERENT THINGS ONE FIELD APART.
+    THE SAME THREE CHARACTERS USED TO MEAN TWO DIFFERENT THINGS ONE FIELD APART.
       `site_list_pretty` collapses a run to `data[lo:hi]` — the second endpoint is the
       LAST INDEX — while this printed `base:LEN`.  So `syndrome[168:6]` was six bits
       starting at 168 and `data[168:6]` would have been a DESCENDING run, and no rule
@@ -284,14 +284,14 @@ type rec_band = { rreg : creg; rbase : idx; rlen : idx }
       records it: "Two colons, two meanings, and reading either as the other is a
       silent off-by-a-whole-band".  A reader had to know the field to know the grammar.
 
-    ★ THE LENGTH IS NOT LOST, IT IS DERIVED: `hi = base + len - 1`, so a band still
+    THE LENGTH IS NOT LOST, IT IS DERIVED: `hi = base + len - 1`, so a band still
       says exactly how many bits it holds and `rlen` — which every checker, the
       decoder load and the resource line read — is untouched.  Only the SPELLING
       changes.
 
-    ★ A ONE-BIT BAND DROPS THE COLON ENTIRELY.  `syndrome[rv_s*2 + 168:1]` was the
+    A ONE-BIT BAND DROPS THE COLON ENTIRELY.  `syndrome[rv_s*2 + 168:1]` was the
       owner's own example of the confusion; a single bit is `syndrome[rv_s*2 + 168]`,
-      which is also exactly how a single SITE prints.  ⚠ Only a LITERAL 1 collapses:
+      which is also exactly how a single SITE prints.  Only a LITERAL 1 collapses:
       a symbolic length that happens to be 1 at some parameter point is still a band,
       and printing it as a bare index would make the artifact's shape depend on a
       witness the file need not carry. *)
@@ -319,41 +319,41 @@ let band_pretty ?relative (b : rec_band) : string =
   | _ ->
       Printf.sprintf "%s[%s:%s]" (creg_pretty b.rreg) (show lo) (show hi)
 
-(* ── §2.  ★ THE FIXED INSTRUCTION SET. ───────────────────────────────────── *)
+(* ── §2.  THE FIXED INSTRUCTION SET. ───────────────────────────────────── *)
 
 type opkind =
   | Gate1q of string                     (* H, S, X, Z, ... *)
   | Gate2q of string                     (* CNOT, CZ *)
-  (** ★ THE BASIS IS NAMED, NOT NUMBERED.  `basis=1` required the reader to know
+  (** THE BASIS IS NAMED, NOT NUMBERED.  `basis=1` required the reader to know
       a convention that appeared nowhere in the artifact; `basis=X` does not. *)
   | Measure of basis
   | Route
-  (** ★★ THE MAGIC STATE, AND IT IS THE **KIND** — `0` IS `|T>`, `1` IS `|CCZ>`.
+  (** THE MAGIC STATE, AND IT IS THE **KIND** — `0` IS `|T>`, `1` IS `|CCZ>`.
 
-      ⚠⚠⚠ IT WAS PRINTED `factory=%d` AND THAT LABEL WAS FALSE.        [owner, 2026-09-04]
+      IT WAS PRINTED `factory=%d` AND THAT LABEL WAS FALSE.        [owner, 2026-09-04]
         Owner: *"what do you mean by factory = 0???  If this is 0, then there is no need to do
         anything at all!!"* — a fair reading of a field that names a count of factories.  The
         integer never was a factory: `rules2.ml`'s Magic arm computes it as
         `match k with MTState -> 0 | MCczState -> 1` and it is the ONLY surviving trace of WHICH
         state the syscall delivers.  Everything downstream binds it as `_`.
 
-      ⚠⚠ AND THREE READERS DISAGREED ABOUT IT.  This producer writes a KIND; Lean's
+      AND THREE READERS DISAGREED ABOUT IT.  This producer writes a KIND; Lean's
         `System/ShorSchedule.lean` and `System/Compile.lean` write a FACTORY INDEX (`k % F`, and
         say so in a comment); `ftq_vm/backend/parametric.py` reads a factory POSITION and refuses
         `FactoryOutOfRange` outside `0 .. factory_count`.  All 862 lines in the tree print `0`, so
         kind-0 and position-0 agree BY COINCIDENCE — the first `|CCZ>` to reach this layer would
         print `1` and be refused by the VM against `factories=1`.
 
-      ★ NAMED, NOT NUMBERED — the same ruling this file already records for `basis=1` -> `basis=X`
+      NAMED, NOT NUMBERED — the same ruling this file already records for `basis=1` -> `basis=X`
         three constructors up.  `state=|T>` is checkable by a reader; `factory=0` was not, and was
         not even true.  The numeric code survives only inside this IR, where the table lives.
 
-      ★★ AND THERE IS NO `factory=` FIELD.  Owner, 2026-09-04: *"There is no need for `factory=0`,
+      AND THERE IS NO `factory=` FIELD.  Owner, 2026-09-04: *"There is no need for `factory=0`,
         factory are just virtual resource!"*  A factory INDEX is a placement, and this layer places
         nothing: `ALL QUBITS ARE VIRTUAL` is the house rule, `route` is deliberately
         mechanism-free, and an ancilla is drawn from an unbounded supply rather than assigned a
         cell.  A magic state is the same kind of draw.
-      ⚠ THE SUPPLY IS STILL MODELLED — and it is modelled where a supply belongs, as a COUNT.
+      THE SUPPLY IS STILL MODELLED — and it is modelled where a supply belongs, as a COUNT.
         `machine { factories: N }` states how many exist and `peakOf wMagic` counts how many are in
         flight at once; `machineFits` compares the two.  Both are index-blind (`wMagic` matches
         `.requestMagic _`), so naming a bank position never fed a single reported number — it was
@@ -371,10 +371,10 @@ type opkind =
      the number of record bits actually read.  The op's `reads` is the hull of
      the family, used only for bounds. *)
   | ParityRecord of string * idx * idx * rec_band list * idx
-  (** ★★★ IDLE SYNDROME EXTRACTION — `patches` logical qubits, `rounds` rounds,
+  (** IDLE SYNDROME EXTRACTION — `patches` logical qubits, `rounds` rounds,
       ONE LINE.
 
-      ⚠⚠⚠ EVERY LIVE LOGICAL QUBIT IS EXTRACTED AND DECODED CONTINUOUSLY, NOT
+      EVERY LIVE LOGICAL QUBIT IS EXTRACTED AND DECODED CONTINUOUSLY, NOT
         ONLY WHERE THE `.qec` SAYS `extract`.  A patch holding data between
         operations is still measured every round and still occupies a decoder
         lane — that is what keeping it alive MEANS.  Without this the decoder
@@ -382,7 +382,7 @@ type opkind =
         under-reports by the live-patch count: Grover holds ~76 patches live
         and reported `peak_decoders: 1`.
 
-      ★ IT EXISTS ONLY AT THIS LAYER, AND THAT IS THE DESIGN (owner, D-b).  At
+      IT EXISTS ONLY AT THIS LAYER, AND THAT IS THE DESIGN (owner, D-b).  At
         the `.qec` layer an `extract` is inserted deliberately, for a
         lattice-surgery seam, because that layer cannot express parallelism —
         idle extraction there would be an unschedulable claim about everything
@@ -390,7 +390,7 @@ type opkind =
         the parallelism lives in the schedule. *)
   | IdleExtract of idx * idx
   (** SYSCALL: hand the routing corridor back.
-      ⚠⚠ IT WAS EMITTED AS NOTHING.  `Release -> Skip` meant every `route` in
+      IT WAS EMITTED AS NOTHING.  `Release -> Skip` meant every `route` in
         every listing was taken and never returned — the corridor count only
         ever went up, so a schedule could never find the machine's 4 routes
         exhausted and `peak_routes` was meaningless.  A syscall that is easy to
@@ -402,23 +402,23 @@ type opkind =
       encoder for an encoded state. A measurement's `consumes` field or an
       explicit ReleaseAncilla returns these physical resources to the pool. *)
   | RequestAncilla of idx
-  (** ★ THE SYMMETRIC RELEASE.  Costs no qubit, no service and no magic — it exists so the
+  (** THE SYMMETRIC RELEASE.  Costs no qubit, no service and no magic — it exists so the
       VM and the prover learn WHEN the ancillas stop being live.  `count` and the site
       together name the range, exactly as `RequestAncilla` does. *)
   | ReleaseAncilla of idx
-  (** ★★ THE PARAMETRIC ROTATION AT THE SYSTEM LAYER.               [owner 6]
+  (** THE PARAMETRIC ROTATION AT THE SYSTEM LAYER.               [owner 6]
       Carries the angle and the RESOURCE COMPUTED FROM THE CODE: how many magic
       states, how many extraction rounds each injection costs, and how many
-      syndrome bits that produces.  ⚠ The three numbers are `magic`, `rounds`
+      syndrome bits that produces.  The three numbers are `magic`, `rounds`
       and `bits` — not one aggregate — because a schedule needs the factory
       demand, the time and the decoder load separately. *)
-  (** ⚠⚠⚠ **`pneg` — WITHOUT IT, `+pi/8 P` AND `-pi/8 P` ARE THE SAME
+  (** **`pneg` — WITHOUT IT, `+pi/8 P` AND `-pi/8 P` ARE THE SAME
       INSTRUCTION.**                                             [2026-09-04]
       The `.qec` distinguishes them (`ppmrot(-pi/2^e)` vs `ppmrot(pi/2^e)`) and
       this record did not, so `Shor`'s `qftInv` emitted `-pi/8 Z0`, `-pi/8 Z1`
       and `+pi/8 Z0Z1` as three lines differing only in their start time.  A VM
       cannot recover which unitary to run from that, at any angle convention.
-      ⚠ THE OPERANDS ARE NOT A FIELD HERE.  They ride in the op's own `sites`,
+      THE OPERANDS ARE NOT A FIELD HERE.  They ride in the op's own `sites`,
         each carrying its axis in `site.spauli` — the same carrier
         `pauli_frame_update` already uses — so the loss is repaired without
         widening the opcode. *)
@@ -472,11 +472,11 @@ type op =
   ; writes : rec_band list    (* record bands this op WRITES *)
   ; reads : rec_band list     (* record bands it READS (a decode's input) *)
   ; consumes : site list      (* sites destroyed — a measured ancilla *)
-  (* ★★★ **THE WORKSPACE AN INSTRUCTION CONSUMES WHILE IT RUNS.**  Owner, 2026-09-04: a T
+  (* **THE WORKSPACE AN INSTRUCTION CONSUMES WHILE IT RUNS.**  Owner, 2026-09-04: a T
      factory *"consumes many many ancilla qubits, and these ancilla qubits should be taken
      into account, and explicitly expressed in the syntax."*  `sites` is where the RESULT
      lands; `work` is what the production BURNED to get there.  Printed as `with …`.
-     ⚠ SEPARATE FROM `sites`, not folded into it: the two have different lifetimes.  The
+     SEPARATE FROM `sites`, not folded into it: the two have different lifetimes.  The
      result outlives the instruction and the workspace does not, so a single list would make
      `peakLive` unable to tell a 9-qubit output from an 819-qubit distillery. *)
   ; work : site list
@@ -517,7 +517,7 @@ type prog =
        than the gap it hides. *)
   | ForRange of string * idx * idx * idx * prog
   | Call of string * idx list * idx      (* name, args, period *)
-  (** ★★★ **A RUNTIME-GUARDED BLOCK — `when <record band>: <body>`.**  [2026-09-04]
+  (** **A RUNTIME-GUARDED BLOCK — `when <record band>: <body>`.**  [2026-09-04]
 
       The image of `QECProg.guard`, and it exists for the same reason: without it
       R2 had to emit a guarded correction UNCONDITIONALLY, which is a different
@@ -526,7 +526,7 @@ type prog =
       it consumes in `reads` — but a single instruction's `reads` cannot scope a
       BLOCK, and a T-injection's S-correction is five instructions.
 
-      ⚠ THE BANDS ARE A CONJUNCTION, and their XOR-parity is each one's value —
+      THE BANDS ARE A CONJUNCTION, and their XOR-parity is each one's value —
         the same reading `pauli_frame_update`'s `reads` already has. *)
   | Guard of rec_band list * prog
   (** A DISPATCH - `case <selector>:` with arms `n:` (docs/design/DECLARED_TRIP_CLOCKS.md).
@@ -670,12 +670,12 @@ let rec erase_maintenance_calls = function
   | Case(sel,arms) -> Case(sel,List.map (fun (k,b) -> k,erase_maintenance_calls b) arms)
   | p -> p
 
-(** ★ WHAT A DECLARATION MUST STATE.                              [owner 0]
+(** WHAT A DECLARATION MUST STATE.                              [owner 0]
     The totals a reviewer needs to check SSA bounds and resource claims WITHOUT
     reading the body: how many classical bits, ancilla qubits and data qubits
-    this gadget uses.  ⚠ COMPUTED FROM THE BODY, never asserted — a declared
+    this gadget uses.  COMPUTED FROM THE BODY, never asserted — a declared
     total that the body can contradict is worse than none. *)
-(* ── ★★ THE DECLARATION IS A BOUND, IN THE `.prog` BRACKET FORM.       [owner] ──
+(* ── THE DECLARATION IS A BOUND, IN THE `.prog` BRACKET FORM.       [owner] ──
 
    Owner, 2026-09-01: *"I want the same form as .prog file: `program
    groverProgram[q: rec + n, c: n]`.  In .prog file, program/gadget denote the total
@@ -685,7 +685,7 @@ let rec erase_maintenance_calls = function
    the same format.  This enforces you check that all your access are within the index
    bound, and also enforce you follow your SSA rule."*
 
-   ⚠⚠ TWO THINGS WERE WRONG BEFORE, AND THE SECOND IS THE REAL ONE.
+   TWO THINGS WERE WRONG BEFORE, AND THE SECOND IS THE REAL ONE.
 
      (a) THE SHAPE.  It was a SUFFIX — `gadget f(x) uses c: 8, anc: 8, q: 9:` — where
          `.prog` puts a BRACKET before the formals: `gadget f[q: E, c: E](x):`.  A
@@ -701,7 +701,7 @@ let rec erase_maintenance_calls = function
          an index is a unit using exactly `N` distinct virtual qubits.  One number
          carries both obligations, which is why the owner asked for this one.
 
-   ★ FOUR REGISTERS, AND WHY NOT SIX.  The system layer has six site registers, but
+   FOUR REGISTERS, AND WHY NOT SIX.  The system layer has six site registers, but
      `patch` and `data` are both DATA — the reusable resource — and `ancpatch` and
      `ancilla` are both VM-provided.  A bound over the union of two index spaces is a
      valid bound for each, and a generous bound is allowed; four fields is what the
@@ -731,15 +731,15 @@ type sys_file =
        "Written by hand; the compiler never generates it" -- which was true, and is exactly
        why `#sys_resource` refuses most of the corpus for not declaring its atomic timing
        parameters.  It is now carried from the SOURCE's own `machine` declaration, the same
-       way `code` and `witness` are, so a regeneration cannot silently drop it.  ⚠ EMPTY
+       way `code` and `witness` are, so a regeneration cannot silently drop it.  EMPTY
        unless the source declares one: a machine nobody authored must not appear. *)
   ; mblock : string list
     (* [!!!] THE AUTHORED OBLIGATION BLOCK, `spec { … }` — the bounds this listing
        CLAIMS, carried verbatim from the source's own `spec { … }` declaration the
-       same way `mblock` carries the machine.  ⚠⚠ IT IS NEVER COMPUTED HERE, AND
+       same way `mblock` carries the machine.  IT IS NEVER COMPUTED HERE, AND
        THAT IS THE WHOLE POINT: `#sys_resource` checks the listing against these
        numbers, so a compiler that derived them would be checking the schedule
-       against itself.  ⚠ EMPTY unless the source declares one: an obligation
+       against itself.  EMPTY unless the source declares one: an obligation
        nobody authored must not appear. *)
   ; sblock : string list
   ; params : string list
@@ -770,10 +770,10 @@ type spec_layout =
 
 let indent n = String.make (2 * n) ' '
 
-(** ⚠ NO WRAPPER BRACKETS.  `[` and `]` mean INDEXING and nothing else, so
+(** NO WRAPPER BRACKETS.  `[` and `]` mean INDEXING and nothing else, so
     `H a[abase]` rather than `H [a[abase]]`: the old form had two bracket
     meanings one character apart, and a reader had to know which was which. *)
-(* ── ★ RUN-LENGTH SHORTHAND FOR AN OPERAND LIST.                      [owner 4] ──
+(* ── RUN-LENGTH SHORTHAND FOR AN OPERAND LIST.                      [owner 4] ──
 
    Owner: *"Please support parametric shorthand index notation to simplify your
    program … you should use `data[dbase: dbase + 4]`."*
@@ -782,7 +782,7 @@ let indent n = String.make (2 * n) ' '
    inclusive at both ends.  `data[dbase], data[dbase + 1], data[dbase + 2]` becomes
    `data[dbase:dbase + 2]`.
 
-   ⚠⚠ RUNS, NOT SPANS, AND THE OWNER'S OWN EXAMPLE SHOWS WHY.  The line quoted was
+   RUNS, NOT SPANS, AND THE OWNER'S OWN EXAMPLE SHOWS WHY.  The line quoted was
 
        route ancilla[1], data[dbase], data[dbase + 1], data[dbase + 3], data[dbase + 4]
 
@@ -791,7 +791,7 @@ let indent n = String.make (2 * n) ' '
    into a stabiliser that does not contain it, which is a different operator.  So
    this collapses `{0,1}` and `{3,4}` separately and leaves the gap visible.
 
-   ⚠ THE RUN IS DETECTED SYMBOLICALLY: two indices are consecutive when their folded
+   THE RUN IS DETECTED SYMBOLICALLY: two indices are consecutive when their folded
      forms differ by exactly the literal 1, so `dbase + 3` and `dbase + 4` join even
      though neither is a number. *)
 let idx_succ (a : idx) (b : idx) : bool =
@@ -804,10 +804,10 @@ let site_list_pretty ?relative (sts : site list) : string =
     | [] -> List.rev (if cur = [] then acc else List.rev cur :: acc)
     | st :: rest -> (
         match cur with
-        (* ⚠ A SITE THAT IS ALREADY A BLOCK NEVER JOINS A RUN.  Merging `ancilla[9:80]` with a
+        (* A SITE THAT IS ALREADY A BLOCK NEVER JOINS A RUN.  Merging `ancilla[9:80]` with a
            neighbouring `ancilla[81]` would print `ancilla[9:81]` and silently widen the claim;
            the run-collapse exists to shorten a list of SINGLE qubits. *)
-        (* ⚠ AND NEVER ACROSS TWO DIFFERENT PAULIS.  `Z data[0..8]` beside `X data[9..17]` is a
+        (* AND NEVER ACROSS TWO DIFFERENT PAULIS.  `Z data[0..8]` beside `X data[9..17]` is a
            MIXED product — 474 of them in the corpus — and merging the runs would print
            `data[0:17]`, which names no axis at all and so can express neither factor.  Same axis
            on adjacent patches DOES
@@ -844,12 +844,12 @@ let op_line ?relative (o : op) : string =
   if o.reads <> [] then
     Buffer.add_string b
       (" " ^ String.concat ", " (List.map (band_pretty ?relative) o.reads) ^ " ->");
-  (* ★★★ **AN INSTRUCTION THAT BURNS A WORKSPACE PUTS ITS RESULT ON THE LEFT.**
+  (* **AN INSTRUCTION THAT BURNS A WORKSPACE PUTS ITS RESULT ON THE LEFT.**
      Owner, 2026-09-04:
        "@194625 ns  ancilla[218:226] request_magic  state=|T> with ancilla[X:Y]"
        "ancilla[X:Y] is the ancilla qubits used in Magic State Cultivation/Distillation,
         ancilla[218:226] is where the result is stored in."
-     ⚠ THE PREFIX POSITION IS ONLY FOR AN INSTRUCTION WITH A `work` LIST, and that is what
+     THE PREFIX POSITION IS ONLY FOR AN INSTRUCTION WITH A `work` LIST, and that is what
        keeps the reading in `op_line`'s own note above true — LEFT IS THE SOURCE, RIGHT IS
        THE DESTINATION — while still letting a distillation name TWO operand lists without
        either one being guessed from position alone.  Every other instruction is unchanged. *)
@@ -875,13 +875,13 @@ let op_line ?relative (o : op) : string =
      single-assignment, so nothing is ever handed back.  The internal `consumes`
      FIELD stays - `check_requests` and `check_declared` count a consumed site as a
      USE, and dropping that would let a listing measure a qubit it never requested. *)
-  (* ★★ A REQUEST NAMES EVERY QUBIT IT CLAIMS.                  [owner, 2026-09-04]
+  (* A REQUEST NAMES EVERY QUBIT IT CLAIMS.                  [owner, 2026-09-04]
 
      Owner: *"I find some instruction that is clearly a mistake: `request_ancilla
      count=9 ancilla[0]`.  If the count is 9, then the ancilla should be
      `ancilla[0:8]`!!"*
 
-     ⚠⚠ AND IT IS NOT ONLY A SPELLING.  `count=9 ancilla[0]` names ONE site, so the
+     AND IT IS NOT ONLY A SPELLING.  `count=9 ancilla[0]` names ONE site, so the
        eight qubits `1..8` appeared in no operand list anywhere in the listing — the
        claim on them lived only inside the `count=` field.  `check_requests` already
        expands the count (its own note records the same defect one layer down), but
@@ -889,14 +889,14 @@ let op_line ?relative (o : op) : string =
        rather than opcodes — saw a one-qubit request followed by uses of eight qubits
        nothing had asked for.
 
-     ★ THE RANGE IS `base .. base + count - 1`, the SAME `[lo:hi]` reading as every
+     THE RANGE IS `base .. base + count - 1`, the SAME `[lo:hi]` reading as every
        other bracket pair on every other line (see `band_pretty`).  A `count=1`
        request still prints the bare index, because that is the same range. *)
-  (* ★ THE EXTENT IS ON THE SITE NOW (`site_block`), so this prints it like any other operand
+  (* THE EXTENT IS ON THE SITE NOW (`site_block`), so this prints it like any other operand
      list — see the note on `type site`. *)
   if o.sites <> [] && o.work = [] then
     Buffer.add_string b ("  " ^ site_list_pretty ?relative o.sites);
-  (* ★ THE WORKSPACE, LAST, BEHIND `with` — what the production consumed to make the result. *)
+  (* THE WORKSPACE, LAST, BEHIND `with` — what the production consumed to make the result. *)
   if o.work <> [] then
     Buffer.add_string b ("  with " ^ site_list_pretty ?relative o.work);
   if o.writes <> [] then
@@ -920,13 +920,13 @@ let rec prog_lines ?relative (ind : int) (p : prog) : string list =
       let arm_lines = List.concat_map (fun (k, b) ->
         (indent (ind+1) ^ string_of_int k ^ ":") :: prog_lines ?relative (ind+2) b) arms in
       walk rest (List.rev_append arm_lines ((indent ind ^ "case " ^ pp (fold_pr sel) ^ ":")::result))
-  (* ★ THE GUARD IS A BLOCK, in the `.qec`'s own spelling one layer up.  Its
+  (* THE GUARD IS A BLOCK, in the `.qec`'s own spelling one layer up.  Its
      bands print exactly as a `pauli_frame_update`'s `reads` do, so a reader sees
      the same record in the same form whether it gates one op or five. *)
   | (ind,Guard (bs, b))::rest ->
       let line=indent ind ^ "when " ^ String.concat ", " (List.map (band_pretty ?relative) bs) ^ ":" in
       walk ((ind+1,b)::rest) (line::result)
-  (* ★ ONE LINE, whatever the callee holds.  Flat, `primer` is of order 10^5
+  (* ONE LINE, whatever the callee holds.  Flat, `primer` is of order 10^5
      lines; the extraction circuit is written ONCE and every `extract` in the
      source is a single call. *)
   | (ind,Call (nm, args, at))::rest ->
@@ -958,7 +958,7 @@ type counts =
   ; loops : int; nodes_ : int
   ; releases : int; frees : int; injects : int; rots : int; requests : int
   ; merge_reads : int; cond_frames : int
-  (* ★ RUNTIME-GUARDED BLOCKS THE LISTING KEEPS.  Its companion one layer up is
+  (* RUNTIME-GUARDED BLOCKS THE LISTING KEEPS.  Its companion one layer up is
      `drops.cond_flattened` — the blocks that could NOT be kept — which is 0 now. *)
   ; guards : int }
 
@@ -1002,7 +1002,7 @@ let rec count (a : counts) (p : prog) : counts =
           ; cond_frames = a.cond_frames + (if o.reads <> [] then 1 else 0) }
       | IdleExtract _ -> { a with idles = a.idles + 1 }
       | RequestAncilla _ -> { a with requests = a.requests + 1; allocs = a.allocs + 1 }
-      (* ★ `releases` NAMES THIS NOW.  The field was `ReleaseRoute`'s and outlived it. *)
+      (* `releases` NAMES THIS NOW.  The field was `ReleaseRoute`'s and outlived it. *)
       | ReleaseAncilla _ -> { a with releases = a.releases + 1 }
       | PpmRotate _ -> { a with rots = a.rots + 1 }
       | ParityRecord _ -> a)
@@ -1090,7 +1090,7 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
   let rec go (mult : idx) (q : prog) : unit =
     match q with
     | Skip -> ()
-    (* ⚠ A CALL CONTRIBUTES ITS CALLEE'S TOTALS — without this a program made of
+    (* A CALL CONTRIBUTES ITS CALLEE'S TOTALS — without this a program made of
        calls declares nothing, which defeats the purpose of declaring. *)
     | Call (nm, args, _) -> (
         match List.filter (fun (g : gadget) -> String.equal g.gname nm) gs with
@@ -1101,7 +1101,7 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
             anc:=max_idx !anc t.t_anc;dat:=max_idx !dat t.t_data
         | _ -> raise (Gexpr.Refused ("system declaration: ambiguous callee " ^ nm)))
     | Seq (a, b) -> go mult a; go mult b
-    (* ⚠ A DECLARATION IS A CEILING: a guarded block's sites are declared whether
+    (* A DECLARATION IS A CEILING: a guarded block's sites are declared whether
        or not the outcome asks for them. *)
     | Guard (_, b) -> go mult b
     (* A declaration is a ceiling over every arm. *)
@@ -1119,7 +1119,7 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
         end
     | Op o ->
         ignore mult;
-        (* ⚠ EVERY BAND, READ OR WRITTEN, AND EVERY SITE, NAMED OR CONSUMED.  The old
+        (* EVERY BAND, READ OR WRITTEN, AND EVERY SITE, NAMED OR CONSUMED.  The old
            body counted only `writes` and only three of the six site registers, because
            it was computing a COUNT of what the unit ALLOCATES.  A BOUND is about what
            the unit ADDRESSES: a decoder reading `syndrome[54:48]` needs bit 101 to be
@@ -1238,7 +1238,7 @@ let gadget_body_for_export ?(gadgets = []) (g : gadget) : prog =
 let with_render_cache run =
   let previous = !render_normalizer in
   let previous_printer = !render_printer in
-  (* ⚠ An INSTALLED normaliser (the canonical pass, `Canon_emit.enable`) is kept: it memoises
+  (* An INSTALLED normaliser (the canonical pass, `Canon_emit.enable`) is kept: it memoises
      on its own, and replacing it here silently printed the old spelling for every .sysprog
      while the flag claimed otherwise.  Only the absent case gets the cached legacy `norm`. *)
   render_normalizer := Some (match previous with Some f -> f | None -> shared_normalizer ());
@@ -1258,7 +1258,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
   add (counts_pretty (count_file f));
   (* after `resource`, before `params` -- the position primer.sysprog already uses *)
   if layout = None then List.iter add f.mblock;
-  (* ★ THE MACHINE, THEN THE CLAIM.  `ParallelExtraction_d3.sysprog` (hand-written)
+  (* THE MACHINE, THEN THE CLAIM.  `ParallelExtraction_d3.sysprog` (hand-written)
      happens to carry the two the other way round; `QParamSpecSys.Check` finds each by
      `parseBlockKV "machine"` / `parseBlockKV "spec"`, which scans for the line and does
      not care about order, so this fixes ONE order for everything the compiler emits:
@@ -1271,14 +1271,14 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
      (`idle_extract patches=dim + 2 - 3`, every syndrome-band index) and is on
      NEITHER `params` line.
 
-     ⚠⚠ THAT IS NOT COSMETIC: `QParamSys/Parser.lean` REFUSES a `witness` that binds
+     THAT IS NOT COSMETIC: `QParamSys/Parser.lean` REFUSES a `witness` that binds
      a name no `params` line declares, so `dim` could not be bound at all — and
      `SysFile.env` sends an unbound name to 0, which silently prices every
      `idle_extract` at a width of `0 + 2 - 3 = 0` patches and every syndrome band at
      the wrong offset.  A parameter the artifact USES and does not DECLARE is a
      parameter no reader can supply and every reader silently gets wrong.
 
-     ★ SO THE LINE IS DERIVED FROM THE EMITTED TEXT: declared names first, in the
+     SO THE LINE IS DERIVED FROM THE EMITTED TEXT: declared names first, in the
      source's order, then every other free name in first-appearance order.  A gadget's
      formals and a loop's binder are BOUND and are excluded; what is left is exactly
      what a `witness` must supply. *)
@@ -1305,7 +1305,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
       | None -> let names=match expression with
       | Lit _ -> [],[]
       | Var v -> [v],[]
-      (* ⚠ A TABLE NAME IS NOT A SCALAR PARAMETER.  `idx_eval` resolves `Arr (nm, e)`
+      (* A TABLE NAME IS NOT A SCALAR PARAMETER.  `idx_eval` resolves `Arr (nm, e)`
          through `env "nm[k]"`, so binding `nm` itself in a `witness` would do
          nothing at all.  Recorded separately, never emitted as a param. *)
       | Arr (nm, e) | TableMax (nm, e) ->
@@ -1350,7 +1350,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
       | Op o -> gop bound o
       | Seq (a, b) -> gp bound a; gp bound b
       | ForRange (v, lo, hi, per, b) ->
-          (* ⚠ THE BOUNDS AND THE PERIOD ARE IN THE ENCLOSING SCOPE; only the BODY
+          (* THE BOUNDS AND THE PERIOD ARE IN THE ENCLOSING SCOPE; only the BODY
              sees the binder. *)
           Hashtbl.replace binders v ();
           ge bound lo; ge bound hi; ge (v :: bound) per; gp (v :: bound) b
@@ -1376,14 +1376,14 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
   in
   let free, tables, binders = Compile_profile.stage "SysProg free names" (fun () -> free_names f) in
   let extra = List.filter (fun v -> not (List.mem v f.params)) free in
-  (* ⚠⚠ **A NAME THAT IS A LOOP BINDER SOMEWHERE AND FREE SOMEWHERE ELSE HAS
+  (* **A NAME THAT IS A LOOP BINDER SOMEWHERE AND FREE SOMEWHERE ELSE HAS
      ESCAPED ITS LOOP, AND IT IS A DEFECT, NOT A PARAMETER.**  `rules2.ml`'s own loop
      rule names the hazard — *"`i` escaped into every later header"* — and putting
      such a name on the `params` line would let a `witness` BIND it, papering over
      the escape with a number nobody derived.  They are reported instead. *)
   let escaped = List.filter (fun v -> Hashtbl.mem binders v) extra in
   let extra = List.filter (fun v -> not (Hashtbl.mem binders v)) extra in
-  (* ⚠⚠⚠ **A `rv_`-PREFIXED NAME IS A COMPILER SENTINEL, NOT A PARAMETER, AND PUTTING
+  (* **A `rv_`-PREFIXED NAME IS A COMPILER SENTINEL, NOT A PARAMETER, AND PUTTING
      IT ON THE `params` LINE WOULD INVITE EXACTLY THE CLAIM IT EXISTS TO REFUSE.**
      `ambient_data_width = Var (reserved_prefix ^ "datawidth")` is emitted by
      `bounds_of` to mean "the ambient data width, WHICH THIS FILE DOES NOT STATE" —
@@ -1393,7 +1393,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
      what binding it would cost: *"an artifact that DID witness `dim` would have
      grounded the compiler's sentinel at its own number and turned 'unstated' into a
      claim."*  Listing it as a parameter is how a `witness` would come to do that.
-     ★ `Qec_ast.reserved_prefix` is refused in source by `Qppm_parse`, so no genuine
+     `Qec_ast.reserved_prefix` is refused in source by `Qppm_parse`, so no genuine
      artifact parameter can ever be caught by this filter. *)
   let is_reserved v =
     String.length v >= String.length Qec_ast.reserved_prefix
@@ -1407,7 +1407,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
     invalid_arg ("escaped system loop binders: " ^ String.concat ", " escaped);
   let all_params = f.params in
   if all_params <> [] then add ("params  " ^ String.concat ", " all_params);
-  (* ★ THE TWO KINDS OF NAME NO `witness` CAN SUPPLY, CARRIED IN THE ARTIFACT.
+  (* THE TWO KINDS OF NAME NO `witness` CAN SUPPLY, CARRIED IN THE ARTIFACT.
      An absent obligation and a satisfied one must not look the same, and a reader
      who prices this listing needs to know which of its numbers cannot be grounded. *)
   let tbl = Hashtbl.fold (fun k () acc -> k :: acc) tables [] |> List.sort compare in
@@ -1439,7 +1439,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
            | None -> ())
        | None -> ());
       add "";
-      (* ★ THE `.prog` SHAPE: `gadget NAME[bounds](formals):`.  The bracket comes
+      (* THE `.prog` SHAPE: `gadget NAME[bounds](formals):`.  The bracket comes
          BEFORE the formals, as `Grover.prog` writes
          `gadget groverIterate[q: anc + n - 2](n, s, anc):`.  It was a SUFFIX here
          (`gadget f(x) uses c: 8, ...:`), which is a different language and is also
@@ -1471,7 +1471,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
 let render ?entrypoint ?(relative_gadgets=[]) ?layout f =
   with_render_cache(fun () -> render_with_current_cache ?entrypoint ~relative_gadgets ?layout f)
 
-(* ── §6.  ★★ PHYSICAL-ANCILLA BASE SHIFTING — R1's `#ab` MACHINERY, ONE LAYER
+(* ── §6.  PHYSICAL-ANCILLA BASE SHIFTING — R1's `#ab` MACHINERY, ONE LAYER
    DOWN.
 
    R1 gives every `.qec` gadget an `#ab`/`#cb` formal so two call sites get
@@ -1481,7 +1481,7 @@ let render ?entrypoint ?(relative_gadgets=[]) ?layout f =
    advances by the callee's patch count — a completely different number from its
    physical qubit count.  `gidneyFirst` and `gidneyInterior` both reached a[397].
 
-   ⚠ THE TWO WIDTHS ARE NOT RELATED.  A gadget may allocate one ancilla PATCH and
+   THE TWO WIDTHS ARE NOT RELATED.  A gadget may allocate one ancilla PATCH and
      run 3 rounds x 8 checks x 3 patches = 72 PHYSICAL ancillas, or the reverse.
      Deriving one base from the other is exactly the kind of plausible arithmetic
      that produces a program that parses and aliases. ─────────────────────────── *)
@@ -1491,7 +1491,7 @@ let pa_base_formal : string = "rv_pabase"
 (** Add [base] to every physical-ancilla index in the program. *)
 (** Shift physical-ancilla indices by [base].
 
-    [regs] says WHICH registers move.  ⚠⚠ THE DISTINCTION IS LOAD-BEARING:
+    [regs] says WHICH registers move.  THE DISTINCTION IS LOAD-BEARING:
 
       · at gadget / call / outer-loop level BOTH `a` (syndrome ancillas) and
         `sg` (the surgery ancilla) must shift, or two merges in different
@@ -1504,7 +1504,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
   let shift_pa = shift_pa_regs ~fixed regs in
   let moved e = if fixed e then e else Add (base, e) in
   let site (st : site) =
-    (* ⚠ THE ENDPOINT MOVES WITH THE BASE.  Shifting only `sidx` would slide a block's start and
+    (* THE ENDPOINT MOVES WITH THE BASE.  Shifting only `sidx` would slide a block's start and
        leave its end where it was — the block would GROW by the shift instead of moving. *)
     if List.mem st.sreg regs then
       { st with sidx = moved st.sidx
@@ -1513,9 +1513,9 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
   in
   let result = match p with
   | Skip -> Skip
-  (* ★★★ **`work` IS REBASED TOO, AND IT WAS NOT.**                   [2026-09-04]
+  (* **`work` IS REBASED TOO, AND IT WAS NOT.**                   [2026-09-04]
 
-     ⚠⚠⚠ THE FACTORY'S WORKSPACE STAYED PUT WHILE ITS OUTPUT PORT MOVED.  This
+     THE FACTORY'S WORKSPACE STAYED PUT WHILE ITS OUTPUT PORT MOVED.  This
        arm rebased `sites` and `consumes` and skipped `work`, so
        the Cain-Xu listing of that date had `qclaInitG` request a magic state into
        `ancilla[k*8685 + 218 : k*8685 + 226]` — correctly per-trip — with the
@@ -1524,7 +1524,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
        ancilla identities.  Sequential timing does not make that legal: the
        owner's rule is that everything but data is VM-provided and SSA, and two
        trips holding one identity is exactly what SSA forbids.
-     ★ EVERY RESOURCE-BEARING FIELD OF AN `op` NOW TAKES EVERY RENAMING, which is
+     EVERY RESOURCE-BEARING FIELD OF AN `op` NOW TAKES EVERY RENAMING, which is
        the invariant to keep rather than a list to remember: a field added later
        and left out here fails the same way, silently. *)
   | Op o ->
@@ -1535,12 +1535,12 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
   | ForRange (v, lo, hi, per, b) -> ForRange (v, lo, hi, per, shift_pa base b)
   | Guard (bs, b) -> Guard (bs, shift_pa base b)
   | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, shift_pa base b) arms)
-  (* ★ A CALL'S PHYSICAL BASE IS ITS LAST ARGUMENT — the same positional
+  (* A CALL'S PHYSICAL BASE IS ITS LAST ARGUMENT — the same positional
      convention `#ab`/`#cb` use one layer up.  `surfaceRound`'s is its SECOND
      argument (`abase`), because that gadget predates the convention and is
      called directly rather than through it.
 
-     ⚠⚠⚠ `surfaceRoundLogicalAncilla` TOOK THE GENERIC ARM, AND THAT SHIFTED THE
+     `surfaceRoundLogicalAncilla` TOOK THE GENERIC ARM, AND THAT SHIFTED THE
        WRONG REGISTER.  Its argument list is the same `(dbase, abase, cbase)` as
        `surfaceRound`'s — no physical base appended — so "the last argument" is
        `cbase`, a SYNDROME index, and `abase` was never shifted at all.  Measured
@@ -1556,7 +1556,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
        WRITTEN TWICE`).  MeasAdder's `finalCxCascade/i=0` vs `i=1` verdict is
        the same defect.
 
-     ★ AND ITS FIRST ARGUMENT IS PHYSICAL ANCILLA SPACE TOO.  For `surfaceRound`,
+     AND ITS FIRST ARGUMENT IS PHYSICAL ANCILLA SPACE TOO.  For `surfaceRound`,
        `dbase` names `data` and stays put; for the LogicalAncilla variant it is
        the block being maintained, which lives in `ancilla` at a base R2 drew
        from the SAME cursor as every other ancilla (`Alloc` → `fresh_pa`), so it
@@ -1564,7 +1564,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
        follows `RAncPatch` — the register the block's own `request_ancilla`
        carries — so `shift_pa_anc` (a merge's round loop, `RAnc` only) would not
        move a block a corridor round happens to mention.
-     ⚠ The name is a literal here because `Sys_ast` cannot see `Rules2`, which
+     The name is a literal here because `Sys_ast` cannot see `Rules2`, which
        owns `lanc_extraction_gadget_name`; the three checkers carry the same
        literal for the same reason. *)
   | Call (nm, args, t) ->
@@ -1601,7 +1601,7 @@ let shift_pa (base : idx) (p : prog) : prog =
     must stay put because it spans every round. *)
 let shift_pa_anc (base : idx) (p : prog) : prog = shift_pa_regs [ RAnc ] base p
 
-(** ★★ THE CLASSICAL TWIN OF `shift_pa`, AND ITS ABSENCE WAS THE LAST COLLISION.
+(** THE CLASSICAL TWIN OF `shift_pa`, AND ITS ABSENCE WAS THE LAST COLLISION.
 
     R2 invents classical bands (`CSeam`) that no `.qec` text declares, so no
     cursor upstream shifts them.  Inside a loop that means every trip writes the
@@ -1609,13 +1609,13 @@ let shift_pa_anc (base : idx) (p : prog) : prog = shift_pa_regs [ RAnc ] base p
     seam lands on the first's — the exact defect the per-trip `shift_pa` exists
     to prevent for qubits, one register over.
 
-    ⚠ IT ALSO SHIFTS THE CALL'S CLASSICAL BASE ARGUMENT, and it must: a call
+    IT ALSO SHIFTS THE CALL'S CLASSICAL BASE ARGUMENT, and it must: a call
       inside a loop is the case where the two halves are indistinguishable in the
       text.  The argument is found BY NAME (`nameOfSynFormal`, supplied by the
       caller), never by position — `surfaceRound` predates the convention and
       takes its base third.
 
-    ⚠⚠ IT MUST NOT TOUCH `CSyn`.  Those are R1's bands, already shifted by R1's
+    IT MUST NOT TOUCH `CSyn`.  Those are R1's bands, already shifted by R1's
       own `shift_syn` at exactly this loop; shifting them again moves them twice
       and the second trip lands past the end of the band the gadget declared. *)
 let rec shift_seam_at (argpos : string -> int option) (base : idx) (p : prog) : prog =
@@ -1630,7 +1630,7 @@ let rec shift_seam_at (argpos : string -> int option) (base : idx) (p : prog) : 
         kind = map_parity_band band o.kind }
   | Seq (a, b) -> Seq (go a, go b)
   | ForRange (v, lo, hi, per, b) -> ForRange (v, lo, hi, per, go b)
-  (* ★ THE GUARD'S OWN BANDS MOVE TOO — a guard that reads the trip's seam bits
+  (* THE GUARD'S OWN BANDS MOVE TOO — a guard that reads the trip's seam bits
      must move with them, exactly as `CondFrame`'s selector does one layer up. *)
   | Guard (bs, b) -> Guard (List.map band bs, go b)
   | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, go b) arms)

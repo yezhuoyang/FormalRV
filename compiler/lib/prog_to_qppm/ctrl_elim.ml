@@ -8,14 +8,14 @@
       produced by the LEAN emitter, which owns this pass.  This module is the same
       pass, so the OCaml compiler can produce the artifact itself.
 
-    ⚠ NOTHING IN THE FOUR LANGUAGES IS TOUCHED.  This is a [circ -> circ] rewrite
+    NOTHING IN THE FOUR LANGUAGES IS TOUCHED.  This is a [circ -> circ] rewrite
       plus new [gadget_decl]s; [Gexpr], [Prog]'s types, [Qppm_ast], [Qec_ast] and
       [Sys_ast] are read, never changed.  The output is ordinary QParam: gates,
       calls and gadget definitions the existing emitter already accepts.  A
       controlled twin is a call to [!ctl!g], exactly as a reversed call is a call
       to [!rev!g] ([Prog.rev_prefix]) — the direction rides on the NAME.
 
-    ★ THE INVARIANT IS [ctrl_ppm_ready], NOT "control-free".  [ctrl _ (Rz _ _)] is a
+    THE INVARIANT IS [ctrl_ppm_ready], NOT "control-free".  [ctrl _ (Rz _ _)] is a
       controlled PHASE and IS a PPM primitive (three Z-rotations, no ancilla, no
       Toffoli), so it is deliberately left standing. *)
 
@@ -38,7 +38,7 @@ let anc_param = "__anc"
 
 (* ── §2.  THE SLOT TABLE. ──────────────────────────────────────────────────
 
-   ⚠⚠ IT CANNOT BE A FORMULA OFF THE DECLARED WIDTHS, and CtrlGadget.lean:100 says
+   IT CANNOT BE A FORMULA OFF THE DECLARED WIDTHS, and CtrlGadget.lean:100 says
      why: a `.prog`'s `[q: …]` is a conservative bound and the bounds do not nest —
      `modMulInPlace[q: 4*bits+3]` is placed at `@ shift(bits)` inside
      `modMulMCP[q: 4*bits+3]`, and `bits + (4*bits+3) > 4*bits+3`.  So a slot is
@@ -61,7 +61,7 @@ let outer_anc : gexpr = Add (Add (Var "m", Mul (Lit 4, bits_e)), Lit 7)
 
 (* ── §3.  THE GATE SPELLINGS THE CONTROLLED HADAMARD NEEDS. ────────────────
 
-   ⚠⚠ `Rz q k` IS THE *NEGATIVE* STANDARD ROTATION (`GateLang.lean:412`): it puts
+   `Rz q k` IS THE *NEGATIVE* STANDARD ROTATION (`GateLang.lean:412`): it puts
      `exp(-i·π/2^k)` on |1>, so `Rz q 0` is `Z`, `Rz q 1` is `S†`, `Rz q 2` is `T†`.
      The POSITIVE gates are composites.  Getting this backwards conjugates by
      `Ry(-π/4)` instead of `Ry(π/4)` — still unitary, still type-correct, and it
@@ -89,7 +89,7 @@ let ctrl_h (cw : gexpr) (q : gexpr) : circ =
 
 let is_id (m : mapx) : bool = m = map_id
 
-(** The offset a shift map contributes, if it is one.  ⚠ THE ARM ORDER IS
+(** The offset a shift map contributes, if it is one.  THE ARM ORDER IS
     `eventsIn`'s: `#i + e` is tried before `e + #i`, so a map that mentions `#i` on
     both sides resolves the same way in both places. *)
 let shift_offset_of (m : mapx) : gexpr option =
@@ -124,12 +124,12 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
       match ctrl_one anc cw b with Some b' -> Some (CForRangeH (v, lo, hi, b')) | None -> None)
   | CForRangeDown (v, hi, b) -> (
       match ctrl_one anc cw b with Some b' -> Some (CForRangeDown (v, hi, b')) | None -> None)
-  (* ★ CITE THE TWIN.  `cw`/`anc` are appended as WIRE arguments in the CALLEE's own
+  (* CITE THE TWIN.  `cw`/`anc` are appended as WIRE arguments in the CALLEE's own
      frame, so an identity placement passes them straight through. *)
   | CCall (n, args, m) ->
       if is_id m then Some (CCall (ctl_name n, args @ [ cw; anc ], m))
       else (
-        (* ★★ A CALL PLACED BY `@ shift(o)`: `s.cw`/`s.anc` are LOCAL to the window,
+        (* A CALL PLACED BY `@ shift(o)`: `s.cw`/`s.anc` are LOCAL to the window,
            so the control is CNOT-copied to the OUTER absolute address `o + s.cw`
            and the map places the twin's arguments along with its body. *)
         match shift_offset_of m with
@@ -142,7 +142,7 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
                        CCall (ctl_name n, args @ [ s.cw; s.anc ], m) ),
                    CCXg (cw, Add (o, s.cw)) ))
         | None -> None)
-  (* ★ COPY THE CONTROL ACROSS THE WINDOW, written at the outer absolute address. *)
+  (* COPY THE CONTROL ACROSS THE WINDOW, written at the outer absolute address. *)
   | CEmbed (o, CCall (n, args, m)) when is_id m ->
       let s = slots n in
       Some
@@ -151,11 +151,11 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
                ( CCXg (cw, Add (o, s.cw)),
                  CEmbed (o, CCall (ctl_name n, args @ [ s.cw; s.anc ], m)) ),
              CCXg (cw, Add (o, s.cw)) ))
-  (* ★ A CONTROLLED PHASE IS ALREADY A PPM PRIMITIVE — not eliminated. *)
+  (* A CONTROLLED PHASE IS ALREADY A PPM PRIMITIVE — not eliminated. *)
   | CRz (q, k) -> Some (CCtrl (cw, CRz (q, k)))
-  (* ★ CONTROLLED HADAMARD, via the conjugation that turns it into a controlled phase. *)
+  (* CONTROLLED HADAMARD, via the conjugation that turns it into a controlled phase. *)
   | CH q -> Some (ctrl_h cw q)
-  (* ⚠ ANYTHING UNDER A QUANTUM CONTROL MUST BE UNITARY, so `measure` and `cif` stay
+  (* ANYTHING UNDER A QUANTUM CONTROL MUST BE UNITARY, so `measure` and `cif` stay
      refused — there is no classical register inside a coherent branch.  `ctrl` is
      refused because nesting is peeled bottom-up before this function sees it. *)
   | CMeasure _ | CCif _ | CCifPar _ | CCtrl _ | CEmbed _ -> None
@@ -215,11 +215,11 @@ let twin (d : gadget_decl) : gadget_decl option =
 
 (** Close a gadget environment under twinning, following calls.
 
-    ⚠ FUEL EXHAUSTION IS A REFUSAL, NOT A TRUNCATION: a gadget that transitively
+    FUEL EXHAUSTION IS A REFUSAL, NOT A TRUNCATION: a gadget that transitively
       calls itself under a control has no finite twin closure, and a PARTIAL
       environment would emit calls to twins that do not exist.
 
-    ⚠⚠ THE RECURSION WALKS [d.dbody], NOT [t.dbody].  [twin] rewrites every call in
+    THE RECURSION WALKS [d.dbody], NOT [t.dbody].  [twin] rewrites every call in
       [d] to a call of the twin, so [called_names t.dbody] is a list of ALREADY
       PREFIXED names; recursing on those asks for the twin of [!ctl!leaf] and finds
       nothing.  This one token is what made the Lean closure fail for Shor. *)
@@ -243,9 +243,9 @@ let rec ctl_close (genv : gadget_decl list) (fuel : int) (names : string list) :
 
 let rec elim_ctrl_g (anc : gexpr) (c : circ) : circ option =
   match c with
-  (* ★ PASS THROUGH — the controlled-phase rung compiles natively downstream. *)
+  (* PASS THROUGH — the controlled-phase rung compiles natively downstream. *)
   | CCtrl (cc, CRz (q, k)) -> Some (CCtrl (cc, CRz (q, k)))
-  (* ⚠⚠ NESTED CONTROL IS REFUSED, BY DECISION, and refused HERE on the source
+  (* NESTED CONTROL IS REFUSED, BY DECISION, and refused HERE on the source
      rather than falling out of some arm's absence: a refusal that happens by
      accident is one nobody can rely on. *)
   | CCtrl (cw, b) ->
@@ -305,7 +305,7 @@ let descend (f : prog_file) : prog_file =
                          over a measurement, a classical branch or a non-shift window)")))
             f.fprograms
         in
-        (* ★ ORIGINALS FIRST, THEN THE TWINS IN REVERSE-CREATION ORDER.  `ctl_close`
+        (* ORIGINALS FIRST, THEN THE TWINS IN REVERSE-CREATION ORDER.  `ctl_close`
            PREPENDS each twin, so `twins` already carries the seed (`modMulMCP`) LAST —
            which is the order the reference emitter produces.  Reversing here put the
            seed first and moved every twin. *)

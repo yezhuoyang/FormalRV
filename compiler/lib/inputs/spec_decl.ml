@@ -1,7 +1,7 @@
 (* ────────────────────────────────────────────────────────────────────────────
    spec_decl — THE AUTHORED PROOF OBLIGATIONS, READ AND NEVER COMPUTED.
 
-   ★★★ THE OWNER'S RULE, VERBATIM: "All proof obligation must be explicit Written
+   THE OWNER'S RULE, VERBATIM: "All proof obligation must be explicit Written
      in QParamSpecSys.  All Machine System parameters used in the proof also
      explicitly Written as well … You must then First parse all these Specs
      before proving then (Bound to the actual system level program in the Same
@@ -35,7 +35,7 @@
      owns the name refuses it — it is never DROPPED, which is the property that
      matters (cf. the `.qppm` reader's strict top-level arm).
 
-   ⚠ SOURCE FORM = EMITTED FORM, deliberately.  `machine` is authored with `=`
+   SOURCE FORM = EMITTED FORM, deliberately.  `machine` is authored with `=`
      and rendered with `:` through a rename table in `Rules2.machine_block`;
      that is shipped and works, but it is a table, and a table can drift.  This
      one has none: the author writes the line the artifact carries.
@@ -54,7 +54,7 @@ let ends_with p s =
   let n = String.length s and m = String.length p in
   n >= m && String.sub s (n - m) m = p
 
-(** ★ THE DISCRIMINATOR IS THE BRACE.  A `.prog` also has multi-line SEMANTIC
+(** THE DISCRIMINATOR IS THE BRACE.  A `.prog` also has multi-line SEMANTIC
     spec blocks — `spec shor:` followed by indented propositions — and those are
     a different language read by a different reader (`Prog.spec_blocks`).  One
     character separates them: `spec {` opens a key/value obligation block, `spec
@@ -102,12 +102,12 @@ let parse_line (line : string) : (string * int) list =
 
 (** THE DECLARATION AS IT SITS IN A FILE, RETURNED AS ITS OWN TEXT.
 
-    ⚠ TOP-LEVEL ONLY (column 0): an indented `spec {` is not a header line.
-    ⚠ AT MOST ONE: two would be two answers to "what does this listing claim",
+    TOP-LEVEL ONLY (column 0): an indented `spec {` is not a header line.
+    AT MOST ONE: two would be two answers to "what does this listing claim",
       and picking either is inventing.
     The pairs come back too, but only so a driver can SAY what it carried — the
     text is what is emitted. *)
-(** ⚠⚠⚠ SUPERSEDED — AN AUTHORED `spec { … }` BELONGS IN THE `.sysprog`, NOT HERE.
+(** SUPERSEDED — AN AUTHORED `spec { … }` BELONGS IN THE `.sysprog`, NOT HERE.
 
     This module can carry an obligation block from the `.prog` preamble into the listing, and it
     works; it is nevertheless the WRONG mechanism and it now REFUSES rather than compete.
@@ -124,7 +124,7 @@ let parse_line (line : string) : (string * int) list =
     * The owner's rule is that the machine parameters and the obligations "belong to QParamSpecSys"
       — i.e. they live in the artifact that layer reads.
 
-    ⚠ THE REAL HAZARD IS TWO PRODUCERS, NOT ONE WRONG ONE.  With both routes live, an author who
+    THE REAL HAZARD IS TWO PRODUCERS, NOT ONE WRONG ONE.  With both routes live, an author who
     writes the block in the `.prog` AND in the `.sysprog` gets one of them silently and no error
     anywhere — the exact shape (`code surface d=3` in sixteen artifacts and in no source; two
     definitions of the magic bank differing by 89x) this compiler's comments already record twice.

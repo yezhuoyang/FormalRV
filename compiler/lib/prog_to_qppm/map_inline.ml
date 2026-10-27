@@ -4,7 +4,7 @@
    explicitly. Production callers must first use Progc.elaborate to
    resolve reversed declarations and gadget-local record bases.
 
-   ★ The normalization keeps every binder's name and substitutes, exactly as the
+   The normalization keeps every binder's name and substitutes, exactly as the
    Lean elaborator's own `Circ.substE` and `Circ.place` do on a call-free body
    (formals to the actual expressions, wires through the composed placement, a
    loop or parity binder shadowing the formals it rebinds).  A binder of an
