@@ -1,0 +1,159 @@
+System stage admission at the assumed point (milestone 6), 2026-10-26
+
+compiler: qec_sys_staged built from 696f9a4c (compiler/ as committed there; main's staged compiler with the
+  branch's rules as options, docs/design/QEC_TO_SYS_PASSES.md 4.6a), sha1 b1d2f7dcc625...; run from an
+  LF archive of the branch head with a copy of the binary with a 4 GiB stack reserve (scripts/regenerate_paper_listings.py big_stack_copy)
+command: qec_sys_staged FormalRV/Audit/Beverland2022/Beverland2022.qec
+  --machine FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine
+  --opt derive-contracts,min-arms,opaque-keys,presence-cap,empty-ranges,atom-bounds,point-checks
+  --point FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs
+  -o Beverland2022.sysprog
+environment: OCAMLRUNPARAM=o=40 FORMALRV_HEAP_BUDGET_MB=9000 SYSC_KEEP_REPORT=1 (strict: no SYSC_LISTING_REPORT_ONLY)
+inputs: Beverland2022.qec joined md5 006ef1ff1954ec5679306b523abc23c3, assumed_ns_e4.machine md5
+  4b1021f00b4d319736d199405f469de7, Assumed.inputs md5 acf2cfc525fa6f449066353740a48543
+result: exit 0, 1,705 s wall; listing joined md5 9eab67df2e185593a7121cfafeb76778, byte for byte the installed
+  Beverland2022.sysprog that the VM validated (Reports/HierarchicalRuntime/Beverland2022.system.vm.json)
+
+The options opaque-keys, presence-cap and empty-ranges are those of the compiler that wrote the installed listing
+(b4f571ab). atom-bounds and point-checks act in the listing checks only (C5 and C6 after P6) and leave the listing
+unchanged. point-checks decides at the assumed point the obligations the symbolic proof leaves open (user decision of
+26 October 2026): 20 C5 separations and 424 C6 span ends below hold at that point, not for every parameter value.
+The side conditions are the layout obligations of milestone 5.
+
+---- stdout (SYSC_KEEP_REPORT) ----
+C2 templates: 504 helper checks and 1242 merges (1242 aliasing cases) match the declared codes `Surface`, `SurfaceTwoQubit`
+C2 surgery windows: 0 emitted rows of 0 round units measure their signed merged rows
+C2 families: 0 instances of the emitted family merges (sizes 1-3 at every mask pattern; a family of literal size above 3 at its own size, at the all-zero, the all-ones and two sampled masks) measure the declared product
+C2 representatives: 20 helper alternatives match the declared rows; 218 merges with a symbolic index checked at one representative (24 of them for every block identification, by the template lemma)
+C4 system calls: 121 units satisfy the route/request/release judgement
+C6 capacity: 6809 scheduled segments within every machine service and the live-ancilla budget
+C6 qubits: at the parameter point the data register (ctrl + 2)/2*338 is 1430078 and the measure qubits of its maintained blocks 1421616 of the machine's 8720000 qubits (the live ancillas on top are the VM's peak)
+K4, K5, K6: P4, P5 and P6 keep the operations of every unit (364 unit comparisons)
+program end at the parameter point: NOT EVALUATED (the program's span reads a table or a name the point does not give)
+C5 allocation: 4699 separations of ancilla allocations proved (20 of them at the parameter point only, `point-checks`), 0 not proved
+C2 maintenance: 168 checks of maintenance-only round helpers (compiled for the maintenance contracts, not emitted) match the declared code
+L1 listing templates: in the emitted listing, 672 round-helper checks measure their declared rows, 20 representative alternatives are their declared rows
+L2 listing demand: 108 units; 550 census entries equal the demand of the .qec, 0 exceed it; 1 compiler-introduced units without a .qec demand
+L2 unchecked: synthRotnZ__Data
+L3 record discipline: 2538 decode bands tiled exactly by writes; the decode starts after its writes: 3239 proved, 0 open; 0 decode bands not tiled, 0 syndrome writes not decoded, 0 units leave records to their callers
+C6 trips: 8 trip pairs examined (apart in cells or in order in time unless listed), 43 loops not compared, 0 not proved, 0 overlapping loops unverified
+C6 spans: 52802 ends proved within their unit's declared span (424 of them at the parameter point only, `point-checks`), 0 scopes not compared, 0 not proved
+side condition: cuccaroMAJ: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions
+side condition: cuccaroMAJ__a_e77a533_b_e2d32bf_cin_e21d47c: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions
+side condition: cuccaroMAJ__a_e77a533_b_e63db1_cin_e21d47c: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions
+side condition: cuccaroMAJ__a_e77a533_b_e7b2b82_cin_e21d47c: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions
+side condition: cuccaroUMA: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions
+side condition: cuccaroUMA__a_e77a533_b_e2d32bf_cin_e21d47c: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions
+side condition: cuccaroUMA__a_e77a533_b_e63db1_cin_e21d47c: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions
+side condition: cuccaroUMA__a_e77a533_b_e7b2b82_cin_e21d47c: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions
+side condition: layout: QEC layout: block index (rv_database + qecParam14 + qecSpecial3)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + cBase + qecSpecial29)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + tBase + qecSpecial29)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppLow + qecSpecial45)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppHigh + qecSpecial46)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + qecSpecial44 + 2^(4 - qecSpecial43))/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + qecSpecial44)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + (addrBase + 4 - qecSpecial43))/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + qecSpecial42)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 2^qecSpecial42)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + psspcCczWire0)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + psspcCczWire2)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + psspcCczWire1)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + expWire + qecSpecial7)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + wBase + qecSpecial7)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + pBase + qecSpecial7)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addBase + qecSpecial3)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + expWire + qecSpecial34)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + qecSpecial34)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + R + qecSpecial37/2048*(cm + 2048) + qecSpecial37%2048)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + (addrBase + qecSpecial37 - k*5))/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + R + qecSpecial36)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + (addrBase + qecSpecial36 - k*5))/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + R + cm + (qecSpecial35 - (cm + 2048)) + 2048)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + (addrBase + qecSpecial35 - k*5))/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + wBase + qecSpecial29)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + outBase + qecSpecial29)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + pBase + qecSpecial29)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ctrlIdx)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addBase + qecSpecial2)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + posBase + (cm + 2049)*(qecSpecial39/2048) + qecSpecial39%2048)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ctrl)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addBase + cm + 2048)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + wBase)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addBase)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + pBase)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + outBase)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + qecParam57)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + posBase + (cm + 2049)*((W - 1 - qecSpecial16)/2048) + (W - 1 - qecSpecial16)%2048)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + cin)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + a)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + b)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 1)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 3)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + 1)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 2)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 5)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 6)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 7)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + 2)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 4)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 9)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 10)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 11)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 12)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 13)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 14)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 15)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + 3)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 8)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 17)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 18)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 19)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 20)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 21)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 22)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 23)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 24)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 25)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 26)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 27)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 28)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 29)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 30)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 31)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + 4)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ppBase + 16)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase + 1)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase + 2)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase + 3)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase + 4)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase + 5)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + 5)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase + 6)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + 6)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase + 7)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + 7)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase + 8)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + 8)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + ancBase + 9)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index (rv_database + addrBase + 9)/2 < (ctrl + 2)/2 (family Data; a placed gadget, from its call sites' footprint check)
+side condition: layout: QEC layout: block index ctrl/2 < (ctrl + 2)/2 (family Data)
+side condition: layout: QEC layout: block index (expWire + qecSpecial27)/2 < (ctrl + 2)/2 (family Data)
+C4 group bounds: every group element is provably in bounds
+C1 contracts: 105 gadgets with a derived spec; unreached (no spec): cPrepConst, cxCascade, accYSwapG, geFoldRunways, relocUmaChainRev__n_e8761bf, relocMajChain__n_e8761bf, relocMajChain, relocUmaChainRev, relocAdder__n_e8761bf, relocAdder, geFoldOne, geUnfoldOne, geUnfoldRunways, gRunwayAdd, geUnfoldOne__qecParam37_ea68795, addConstInto
+C1 capacity_fallback: none
+C1 qubits_at_machine: none
+C1 qubits rule: per called instance
+C1 round room: a round holds at most 7289922 check ancillas at once (the machine's qubits beside the data register and its blocks' measure qubits at the point)
+C1 machine-file inputs the VM requires (fields of the maintenance contracts that no body verifies): spec inputs.maintenance@SurfaceTwoQubit: resource { blocks: (ctrl + 2)/2 total }, spec inputs.maintenance@Surface: resource { blocks: 0 total, logical_ancilla: 1 total }
+C1 budgets: 0 checked against the derived contracts (after scheduling)
+C1 root (the program's services with the background maintenance, against the machine; an upper bound unless exact, the VM decides): gates 716988/4306289 (upper bound: 6180 of `qecEntryContract0` at the printed contracts, each over its whole window, 710808 of the background maintenance), factories 2/18 (upper bound: 2 of `qecEntryContract0` at the printed contracts, each over its whole window), decoders 4273/25481 (upper bound: 42 of `qecEntryContract0` at the printed contracts, each over its whole window, 4231 of the background maintenance), classical_data_bandwidth 1073859/43062890 (upper bound: 58419 of `qecEntryContract0` at the printed contracts, each over its whole window, 1015440 of the background maintenance), qubit_routing_bandwidth 1545500/21531445 (upper bound: 1185 of `qecEntryContract0` at the printed contracts, each over its whole window, 1544315 of the background maintenance), ancilla_bandwidth 14227950/43062890 (upper bound: 11790 of `qecEntryContract0` at the printed contracts, each over its whole window, 14216160 of the background maintenance)
+Compiled FormalRV/Audit/Beverland2022/Beverland2022.qec -> C:\Users\yezhu\AppData\Local\Temp\claude\c--Users-yezhu-Documents-FormalRV\fef33959-6d73-4d71-8e6e-232690087584\scratchpad\gate_bp\sys_Beverland2022_b4\Beverland2022.sysprog (staged). VM admission and Lean certification are separate checks.
+
+---- stderr ----
+[sysc] C2: 504 helper checks, 1242 merges, 20 representative alternatives, 218 dispatched merges                   (24 parametric), 0 unverified, 8 side conditions
+[sysc] C2 families: 0 instances of emitted family merges
+System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits

@@ -5,10 +5,10 @@
   "paper_trace_equivalence": "not established; original Rust/QIR trace unavailable in retained primary sources",
   "new_language_syntax": false,
   "completion": {
-    "as_of": "2026-10-18",
+    "as_of": "2026-10-26",
     "metric": "full_stack_implementation_milestone_completion",
-    "percent": 37.5,
-    "completed_milestones": 3,
+    "percent": 62.5,
+    "completed_milestones": 5,
     "total_milestones": 8,
     "percentage_points_per_completed_milestone": 12.5,
     "partial_milestone_credit": 0,
@@ -43,12 +43,16 @@
       {
         "id": "system",
         "description": "Complete paper System schedule generated and admitted",
-        "status": "open"
+        "status": "complete",
+        "scope": "admitted at the assumed point (point-checks, user decision of 2026-10-26), not for every parameter value; the point is ours",
+        "receipt": "SystemAdmission.log"
       },
       {
         "id": "vm",
         "description": "Independent resource VM validates the full-paper listing",
-        "status": "open"
+        "status": "complete",
+        "scope": "the listing md5 9eab67df at the assumed point, strict --require-specs",
+        "receipt": "HierarchicalRuntime/Beverland2022.system.vm.json"
       },
       {
         "id": "comparison",

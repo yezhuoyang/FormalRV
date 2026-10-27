@@ -81,6 +81,16 @@
   "mechanism": "99% of D_sys is bvRecycled's 614 multiplications of 18.9 days each: 2 passes x 419 windows x 32.4 min. In each window 94% is the table lookup (unaryQROMSegCoh, 30.5 min): 1,024 entries x 2,048-bit words, about 873 us per table bit, serialized on the lookup's control. A table bit is a Clifford quarter-rotation sequence (a |Y+> request, a 13-step ladder and 13 two-tile surface rounds), charged rather than commuted away as in the paper's PBC (owner decision of 20 October). The two-tile round is 9,650 ns in the listing against 400 ns at the QEC layer: its 336 checks take 850 ns each (reset, H, a 400 ns route, four CNOTs, measure) and are spread within the block's routing share of 365 qubits/us."
  },
  "compile": "exit 0, 12.4 GB, 1,541 s",
+ "admission": {
+  "status": "ADMITTED_AT_THE_ASSUMED_POINT",
+  "date": "2026-10-26",
+  "compiler": "qec_sys_staged built from 696f9a4c (main's staged compiler with the branch's rules as options, docs/design/QEC_TO_SYS_PASSES.md 4.6a)",
+  "recipe": "qec_sys_staged FormalRV/Audit/Beverland2022/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/assumed_ns_e4.machine --opt derive-contracts,min-arms,opaque-keys,presence-cap,empty-ranges,atom-bounds,point-checks --point FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/Assumed.inputs (OCAMLRUNPARAM=o=40, FORMALRV_HEAP_BUDGET_MB=9000; strict, no SYSC_LISTING_REPORT_ONLY)",
+  "result": "exit 0, 1,705 s; listing md5 9eab67df2e185593a7121cfafeb76778, byte for byte the installed listing above",
+  "checks": "C5 4,699 separations proved (20 at the parameter point only), 0 not proved; C6 trips 0 not proved, 0 overlapping loops unverified; C6 spans 52,802 ends proved (424 at the parameter point only), 0 not compared, 0 not proved",
+  "meaning": "point-checks (user decision of 26 October 2026) decides at the assumed point the obligations the symbolic proof leaves open: the listing is admitted at that point, not for every parameter value. opaque-keys, presence-cap and empty-ranges are the rules of b4f571ab, which wrote the listing; atom-bounds and point-checks act in the listing checks only.",
+  "receipt": "FormalRV/Audit/Beverland2022/Resource/Reports/SystemAdmission.log"
+ },
  "vm_run": "exit 0, 2.19 GB, 2,673 s",
  "speed_and_memory": "With the default FORMALRV_VM_CACHE_LIMIT the VM re-walked each exponent trip's adders (about 300 cpu-s a trip, about 24 hours); with 256 entries and OCAMLRUNPARAM=o=20 the 307-trip loop takes about 25 minutes. The loop is cut to exact single trips (an inner loop's bound (10*u1 + q27) % nA varies with the trip), and without the export hull every trip kept about 190,946 classical-memory export cells in the frame (more than 20 GB in all).",
  "failures": []

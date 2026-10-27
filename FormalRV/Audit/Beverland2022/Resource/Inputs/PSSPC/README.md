@@ -1,7 +1,7 @@
 # PSSPC implementation stages
 
-**Full-stack implementation milestone completion: 37.5% (3/8), as of
-19 October 2026; change: 0 percentage points.** See the [shared completion rubric and remaining milestones](../../Reports/Validation.md#completion-percentage).
+**Full-stack implementation milestone completion: 62.5% (5/8), as of
+26 October 2026; change since 19 October: +25 percentage points (milestones 7 and 6).** See the [shared completion rubric and remaining milestones](../../Reports/Validation.md#completion-percentage).
 This is the overall audit status, not this component's proof coverage or a time estimate.
 
 **21 October 2026: the PSSPC stages are installed at the audit root.**
