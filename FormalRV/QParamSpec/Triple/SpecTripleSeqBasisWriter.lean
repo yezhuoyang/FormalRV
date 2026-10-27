@@ -34,6 +34,7 @@
 -/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.Triple.SpecTripleConseq
+import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

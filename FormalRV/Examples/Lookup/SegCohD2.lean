@@ -10,7 +10,7 @@ set_option maxRecDepth 800000
 namespace FormalRV.Examples.Lookup.SegCohD2
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning

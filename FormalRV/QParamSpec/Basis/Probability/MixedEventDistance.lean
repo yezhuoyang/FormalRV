@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
-import FormalRV.Examples.Lookup.SegCohGeneric
+import FormalRV.QParamSpec.Basis.RecordMixture
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.QParamSpec.Basis.ForgetMix
 
@@ -17,8 +17,7 @@ open scoped BigOperators
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Examples.Lookup.ListDriver
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.BasisPureEventDistance
 
 private theorem weighted_error {ι : Type*} (s : Finset ι) (w p q : ι → ℝ)
@@ -209,7 +208,7 @@ private theorem flipBy_pure_isometry (dim : Nat) (mask : List Nat)
           simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
         _ = 1 := by rw [hX, Matrix.mul_one, hU]
     · intro ψ
-      rw [flipBy_cons, hp, xConj_pureVg]
+      rw [flipBy_cons, hp, xConj_pureV]
       simp only [X, Matrix.mul_assoc]
 
 /-- Every existing record-mask branch is a shared isometry, so the same diagonal event

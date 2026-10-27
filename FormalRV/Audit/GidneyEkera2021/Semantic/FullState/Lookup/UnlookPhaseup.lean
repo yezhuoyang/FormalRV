@@ -25,7 +25,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some toBaseCom_H toB
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets uppCell uppBody uppPos upp_defines
   posOf tripOff phAct phAct_off)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open GEWordContract (relLoop0 relCell0 relLoopPar_pair recs)
 open GEWordContract
 open Matrix

@@ -45,9 +45,8 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.BasisTransport
 open FormalRV.QParamSpec.BasisMeasChain (Frames Frames_fixes)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_zero bandOverW_succ bandOverW_at bandOverW_off)
-open FormalRV.Examples.Lookup.ListDriver (xConj)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_smul mix_append mix_nil mix_add mix_cons
-  mix_xConj cEval_mix XCov)
+open FormalRV.QParamSpec.Basis (xConj)
+open FormalRV.QParamSpec.Basis (mix mix_smul mix_append mix_nil mix_add mix_cons mix_xConj cEval_mix XCov)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct ppCom ppAct_bands relAct_clears_pp
   FixesOn_ppAct FixesOn_relAct relFold_miss Frames_ppAct tblAcc_congr)

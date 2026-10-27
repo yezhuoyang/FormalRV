@@ -26,9 +26,9 @@ set_option maxRecDepth 800000
 namespace FormalRV.Examples.Lookup.SegCohNonConst
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParam
@@ -728,7 +728,7 @@ theorem segChan_run_gen
         refine cEval_mix dim _ _ _ _ hcovB1 ?_
         refine cEval_mix dim _ _ _ _ hcovB2 ?_
         rw [FormalRV.Framework.BaseCom.c_eval_smul, hv5eq, hblock,
-          mix_cons, mix_nil, xConj_smul, xConj_pureVg, smul_add, smul_smul, smul_smul]
+          mix_cons, mix_nil, xConj_smul, xConj_pureV, smul_add, smul_smul, smul_smul]
       have hK : ((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * (2 : ℂ)⁻¹
           = ((2 : ℂ) ^ (2 ^ (d + 1) - 1))⁻¹ := by
         have hn : 2 ^ (d + 1) - 1 = (2 ^ d - 1) + (2 ^ d - 1) + 1 := by omega

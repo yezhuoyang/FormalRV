@@ -13,7 +13,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.CorpusShor.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver (σx_conjTranspose)
+open FormalRV.QParamSpec.Basis (σx_conjTranspose)
 
 /-- Composition for the existing source matrix fold. -/
 theorem ascMat_isometry {dim : Nat} (cell : Nat → Square dim) (n : Nat)

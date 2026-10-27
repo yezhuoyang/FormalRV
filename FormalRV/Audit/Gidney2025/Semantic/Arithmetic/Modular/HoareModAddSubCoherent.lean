@@ -30,7 +30,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf outerOf_self)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParamSpec.BasisMixedEventDistance (forgetRest_normalized_mix)
 open FormalRV.QParamSpec.BasisForget (mem_restWires restWires_lt)

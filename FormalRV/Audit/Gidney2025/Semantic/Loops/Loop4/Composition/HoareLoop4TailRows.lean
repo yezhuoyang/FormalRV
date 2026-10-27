@@ -17,7 +17,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open HoareAddNoCarryCoherent (recs mem_recs XCov_of_avoids)
 open HoareLoop4StepCoherent HoareLoop4StepChannel HoareLoop4StepLowering
 open HoareLoop4StepCells (Layout lk relW relWH)

@@ -88,7 +88,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.CostAlgebra
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CostSelfRec

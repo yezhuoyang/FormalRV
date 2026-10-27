@@ -25,7 +25,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open HoareLoop4StepCoherent
 open HoareLoop4StepCells (Layout lk relW relWH)
 open HoareLoop4StepLowering

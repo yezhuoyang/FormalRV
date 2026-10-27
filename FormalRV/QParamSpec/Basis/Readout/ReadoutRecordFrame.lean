@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.QParam.QParamMeaning
-import FormalRV.Examples.Lookup.SegCohGeneric
+import FormalRV.QParamSpec.Basis.RecordMixture
 import FormalRV.Verifier.ProofGate
 
 /-!
@@ -15,8 +15,7 @@ open scoped BigOperators Classical
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Examples.Lookup.ListDriver
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.QParamSpec.Basis
 
 private theorem bandProj_comm_x (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool)
     (w : Nat) (hdis : ∀ q ∈ ws, q ≠ w) :

@@ -220,7 +220,7 @@ import FormalRV.QParamSpec.Basis.MeasChainBasis
 --   both halves of every step agree off the band, the `1/2`s pair off, and the marginal of the
 --   MIXTURE is the marginal of the CORE.  ⇒ `MxLC_satisfiesKetStab` turns any proved `MxLC` row
 --   into `specTriple`'s `| none =>` arm with no branch enumeration.
---   NOT a duplicate of `Lookup/ListDriver.forgetRest_branchSum`: that one takes UNIT-weight
+--   NOT a duplicate of `Basis/RecordMixture.forgetRest_branchSum`: that one takes UNIT-weight
 --   branches and returns `bs.length • marginal`; `bandMix` carries its own `1/2`s.
 import FormalRV.QParamSpec.Basis.ForgetMix
 -- ADDED 2026-08-23.  `DJ`, bound at last — and its §2 is a MEASUREMENT, not a proof:

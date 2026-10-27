@@ -547,7 +547,7 @@ theorem grover_outcomes_is_the_band_read :
 **STATED, NOT PROVED — and deliberately NOT `sorry`ed.**  What is missing is ONE mathematical
 identity, and it is named rather than hand-waved:
 
-  * the LEFT-HAND SIDE is already bridged.  `QParamBridge.grover_readsProb_eq` says
+  * the LEFT-HAND SIDE is already bridged.  `Grover.Spec.grover_readsProb_eq` says
     `FormalRV.Examples.Grover.Spec.readsProb dim rec n s ρ = bandReadsProb dim (recWires rec n) s ρ`, and `bandReadsProb`
     at the `c`-band wires is exactly what `outcomesHolds`'s `.prCmp` arm evaluates.  With
     `grover_rbase_is_the_declared_width` the two name the same wires `[rec+n, rec+2n)`.

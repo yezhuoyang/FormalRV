@@ -38,7 +38,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
 open FormalRV.QParamSpec.BasisCostAlgebra
 
@@ -50,7 +50,6 @@ namespace FormalRV.QParamSpec.CorpusArithResourceSmall
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Examples.Grover.Spec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 

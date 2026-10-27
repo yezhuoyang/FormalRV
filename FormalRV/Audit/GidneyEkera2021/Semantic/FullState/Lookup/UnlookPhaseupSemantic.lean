@@ -21,7 +21,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets posOf tripOff)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_add mix_smul)
+open FormalRV.QParamSpec.Basis (mix mix_add mix_smul)
 open GEWordContract
 open Matrix
 

@@ -17,7 +17,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cif_pair_channe
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket conj_outer)
 open FormalRV.QParamSpec.Hoare (writeCell_pair_clean ComAvoids)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_smul mix_append mix_nil cEval_mix XCov)
+open FormalRV.QParamSpec.Basis (mix mix_smul mix_append mix_nil cEval_mix XCov)
 open FormalRV.Examples.MeasAdder.Spec (cxA)
 open HoareAddNoCarryCoherent (cnot_pair XCov_of_avoids recs mem_recs addNoCarry_superposition)
 open HoareAddNoCarryLabels (addAct final_rest)

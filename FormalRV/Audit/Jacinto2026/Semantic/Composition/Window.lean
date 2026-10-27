@@ -22,7 +22,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Audit.Shared.MeasAdder (Layout Sep OffRegs)
 open FormalRV.Audit.Shared.LookupAdd (LAGeom UnlOff TYOff LAClean laRecs laOut la_mix la_xcov)
-open FormalRV.Examples.Lookup.SegCohGeneric (XCov)
+open FormalRV.QParamSpec.Basis (XCov)
 open FormalRV.QParamSpec.Hoare (MixAct)
 
 /-! ## The address -/

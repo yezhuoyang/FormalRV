@@ -214,7 +214,7 @@ theorem bandProj_eq_padBand (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool) :
 **THIS IS DJ'S DEFINITION, ADOPTED WHOLESALE.**  `FormalRV/QParamSpec/DJ.lean:447` already defines
 `minusProj q dim = uc_eval (H q) * proj q dim true * uc_eval (H q)`, and the `minus : Bool` of the
 grammar lines up exactly with `proj`'s `b : Bool` — so `|−⟩` is `b = true` and `|+⟩` is `b = false`,
-and `FormalRV.QParamSpec.QParamSpec.Bridge.minusProj_is_pmProj` is `rfl`.
+and `FormalRV.Examples.DJ.Spec.minusProj_is_pmProj` is `rfl`.
 
 AN EARLIER REVISION DEFINED THIS AS AN EXPLICIT `v * vᴴ` WITH A `1/√2` AMPLITUDE.  That was a
 reinvention, and a costly one: DJ has a whole VERIFIED OPERATOR CALCULUS hanging off its form —
@@ -406,7 +406,7 @@ theorem pmBand_idem (dim : Nat) (ws : List Nat) (h : ws.Nodup) (minus : Bool) :
 /-- A gate on ANOTHER wire commutes past a `|±⟩` projector — the same `pad_u_disjoint_comm'`
     that powers the band toolbox.  `FormalRV/QParamSpec/DJ.lean`'s `pad_comm_minusProj` is now
     LITERALLY the `minus := true` instance of this (its `minusProj` is this file's `pmProj` by
-    `rfl` — see `FormalRV.QParamSpec.QParamSpec.Bridge.minusProj_is_pmProj`). -/
+    `rfl` — see `FormalRV.Examples.DJ.Spec.minusProj_is_pmProj`). -/
 theorem pad_comm_pmProj (dim q c : Nat) (minus : Bool) (hqc : q ≠ c)
     (A : Matrix (Fin 2) (Fin 2) ℂ) :
     pad_u dim q A * pmProj dim c minus = pmProj dim c minus * pad_u dim q A := by

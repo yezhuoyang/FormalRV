@@ -16,7 +16,7 @@ namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_append mix_smul XCov XCov_useq cEval_mix)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq cEval_mix)
 open FormalRV.QParam.ExE (comAsc)
 
 /-- `C` relabels each admitted basis pair by `A` and leaves its records `R` a uniform mixture -/

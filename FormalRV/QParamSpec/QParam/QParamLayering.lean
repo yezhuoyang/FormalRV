@@ -48,7 +48,8 @@
   `FormalRV/QParamSpec/QParamBridge.lean`.
 -/
 import FormalRV.QParamSpec.QParam.QParamMeaning
-import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParam.ExH_QFT
+import FormalRV.Shor.Program.Layering
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

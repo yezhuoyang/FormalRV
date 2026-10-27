@@ -65,7 +65,7 @@ namespace FormalRV.Examples.Lookup.CohD2
 
 open FormalRV.Examples.Lookup
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.SegCohD2
 open FormalRV.QParamSpec.QParamSpec

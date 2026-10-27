@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame (satCells)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open Matrix
 open FormalRV.QParamSpec.BasisMulConst

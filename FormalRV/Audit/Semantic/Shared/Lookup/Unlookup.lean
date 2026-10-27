@@ -24,9 +24,8 @@ namespace FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (ind)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_add mix_smul mix_xConj mix_append XCov XCov_X XCov_useq
-  XCov_CNOT XCov_CCX cEval_mix)
-open FormalRV.Examples.Lookup.ListDriver (xConj xConj_smul)
+open FormalRV.QParamSpec.Basis (mix mix_add mix_smul mix_xConj mix_append XCov XCov_X XCov_useq XCov_CNOT XCov_CCX cEval_mix)
+open FormalRV.QParamSpec.Basis (xConj xConj_smul)
 open FormalRV.QParamSpec.Hoare (XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
 open GEWordContract (relLoop0 relLoopParL_pair recs relCell0 relCell0_xcov)
@@ -132,7 +131,7 @@ theorem unaryDeinit_xcov (Ug : UGeom dim aB uB L cbd) {w : Nat} (hw : w < dim)
     (hwa : w < aB ∨ aB + L ≤ w) (hwu : w < uB ∨ uB + 2 ^ L ≤ w)
     (hwr : w < cbd ∨ cbd + 2 ^ L ≤ w) : XCov dim w (unaryDeinitCom (dim := dim) aB uB L cbd) := by
   have h1 : 1 ≤ 2 ^ L := Nat.one_le_two_pow
-  refine FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _
+  refine FormalRV.QParamSpec.Basis.XCov_useq dim w _ _
     (XCov_comAsc _ L (fun jj hjj ↦ XCov_comAsc _ _ (fun p hp ↦ ?_))) (XCov_X dim w uB (by omega))
   have hb := dRec_lt_band (cb := cbd) hjj hp
   exact deinitCell_xcov Ug hjj hp hw hwa hwu (by omega)

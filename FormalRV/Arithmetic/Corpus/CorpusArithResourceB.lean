@@ -13,7 +13,7 @@
 
   **NO NEW LOOP INDUCTION IS WRITTEN HERE.**  Three shapes appear and all three are handled by
   rules that already exist:
-    * ASCENDING, head cell differs  → `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest`
+    * ASCENDING, head cell differs  → `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest`
       (itself `Core.Ledger.unrollAsc_head_rest` at the `Cost` carrier);
     * ASCENDING, constant cell      → `Grover.cost_unrollAsc_const`;
     * DESCENDING                    → `ExE.unrollDown_eq_unrollAsc_rev` (the reflection),
@@ -36,9 +36,8 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.Examples.MeasAdder.Resource
 import FormalRV.QParam.ExE_Loops
 open FormalRV.QParamSpec.BasisCostAlgebra
 
@@ -233,7 +232,7 @@ theorem gbRevPCell_succ (F k : Nat) (env : List (String × Nat)) :
 
 /-! ## §5 `gidForwardProp` — the ASCENDING cascade whose HEAD CELL DIFFERS
 
-ONE rule: `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
+ONE rule: `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
 `Cost` carrier.  Nothing is inducted here. -/
 
 theorem gfp_resource_is_the_parse :
@@ -256,7 +255,7 @@ theorem gfp_cost (m F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) gbPropCell)
           (m+1)).costN? 0 env [] = _
-  refine Eq.trans (FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest env [] 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest env [] 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ m) ?_
   · exact gbPropCell_head F env
   · intro k; exact gbPropCell_rest F k env

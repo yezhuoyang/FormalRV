@@ -26,7 +26,7 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare FormalRV.QParamSpec
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_cons)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons)
 open FormalRV.Examples.MeasAdder (cxNat ccxNat relNat testBit_cxNat testBit_ccxNat
   testBit_relNat relCom fixCom)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)

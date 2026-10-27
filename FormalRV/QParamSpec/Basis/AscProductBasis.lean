@@ -11,6 +11,8 @@
     - `c_eval_ascCom`   — a fold of conjugations conjugates by the fold of the matrices;
     - `ascMat_on_basis` — if every cell is DIAGONAL on one basis assignment, the fold is that
                           assignment times the PRODUCT of the cells' scalars.
+    - `c_eval_hRepeat`  — `n` `H`s on one wire conjugate by `I` or `H` according to the parity of
+                          `n` (`ascMat_const_involutive`); the primer's `hLayerCollapsed` row uses it.
 
   `ascMat_on_basis` is about ONE `f`, not about all of them.  That is exactly right for a phase
   layer (which never moves the assignment) and exactly wrong for anything that writes a wire — a
@@ -115,6 +117,35 @@ theorem toBaseCom_unrollAsc_asc {dim : Nat} (aenv : ArrEnv) (venv : List (String
         = some (ascCom dim cell n) := by
   intro n
   rw [toBaseCom_unrollAsc aenv dim venv off g cell hg n, ascCom_eq_foldl]
+
+/-! ## §4b AN INVOLUTION REPEATED — `H^n` IS `I` OR `H`
+
+`primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times, and its `ensures` is a Σ whose
+coefficients (`hIter`) are exactly that parity case split. The content is `H² = I` and nothing
+else, so it is stated over an arbitrary involution and the `H` instance is a corollary. -/
+
+/-- **A CONSTANT PRODUCT OF AN INVOLUTION COLLAPSES BY PARITY.** -/
+theorem ascMat_const_involutive (dim : Nat) (M : Square dim) (hM : M * M = 1) :
+    ∀ n, ascMat dim (fun _ => M) n = if n % 2 = 0 then 1 else M := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+      rw [ascMat_succ, ih]
+      by_cases hk : k % 2 = 0
+      · rw [if_pos hk, Matrix.mul_one, if_neg (by omega)]
+      · rw [if_neg hk, hM, if_pos (by omega)]
+
+/-- **`n` `H`s ON ONE WIRE, AS A CONJUGATION.**  The form `specTriple_of_conjugation`
+    consumes: `I` at even `n`, `H` at odd `n`. -/
+theorem c_eval_hRepeat (dim q : Nat) (hq : q < dim) (n : Nat) (ρ : DensityMat dim) :
+    c_eval ((List.range n).foldl
+        (fun acc _ => Com.useq acc (Com.embedU (BaseUCom.H q))) Com.cskip) ρ
+      = (if n % 2 = 0 then 1 else uc_eval (BaseUCom.H q : BaseUCom dim)) * ρ
+        * (if n % 2 = 0 then 1 else uc_eval (BaseUCom.H q : BaseUCom dim)).conjTranspose := by
+  have hfold := ascCom_eq_foldl dim (fun _ => Com.embedU (BaseUCom.H q : BaseUCom dim)) n
+  rw [← hfold, c_eval_ascCom dim _ (fun _ => uc_eval (BaseUCom.H q : BaseUCom dim))
+      (fun _ _ => rfl) n ρ, ascMat_const_involutive dim _ (uc_eval_H_involutive dim q hq) n]
 
 /-! ## §5 ANTI-VACUITY -/
 

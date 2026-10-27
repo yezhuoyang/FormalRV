@@ -204,6 +204,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 -- §21's ripple rule: the GENERAL scheduling lemma lives in `FormalRV.QParam.DepthOne`, beside the
 -- depth merge, NOT in this spec file. Acyclic: nothing under `FormalRV/` imports `FormalRV/QParamSpec/`.
 import FormalRV.QParam.DepthOne
+-- the core's Born read-off, which `grover_readsProb_eq` ties `readsProb` to.
+import FormalRV.QParamSpec.QParam.QParamBridge
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisCostAlgebra
 open FormalRV.QParamSpec.BasisZeroAt
@@ -4624,5 +4626,22 @@ example (n anc j ct : Nat) (hanc : n ≤ anc) (hj : j < n - 2) (hct : ct = 0 + (
 #verify_clean FormalRV.Examples.Grover.Spec.recProj_zero_of_zeroAt_band
 #verify_clean FormalRV.Examples.Grover.Spec.zeroAt_band_of_recProj_zero
 #verify_clean FormalRV.Examples.Grover.Spec.groverA_band_is_empty_at_n_two
+
+/-! ## Grover's read-off is the core's
+
+`readsProb` is Grover's spelling of the core's Born read-off `bandReadsProb`
+(`QParamSpec/QParam/QParamMeaning.lean`) at the record band, LSB-first.
+`scripts/checks/check_one_semantics.py` requires `grover_readsProb_eq` as the pin of that copy. -/
+
+/-- **`readsProb` IS `bandReadsProb`** at the record band — the same object, not a numerical
+    agreement. -/
+theorem grover_readsProb_eq (dim rec n s : Nat) (ρ : DensityMat dim) :
+    readsProb dim rec n s ρ
+      = FormalRV.QParamSpec.QParamSpec.Meaning.bandReadsProb dim
+          (FormalRV.QParamSpec.QParamSpec.Bridge.recWires rec n) s ρ := by
+  unfold readsProb FormalRV.QParamSpec.QParamSpec.Meaning.bandReadsProb recProj
+  rw [FormalRV.QParamSpec.QParamSpec.Bridge.bandProj_recWires]
+
+#verify_clean FormalRV.Examples.Grover.Spec.grover_readsProb_eq
 
 end FormalRV.Examples.Grover.Spec

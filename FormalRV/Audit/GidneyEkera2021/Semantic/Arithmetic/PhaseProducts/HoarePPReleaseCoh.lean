@@ -23,8 +23,8 @@ open FormalRV.Audit.Gidney2025.PPRelease
 open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.BasisForget
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 open FormalRV.QParamSpec.Hoare

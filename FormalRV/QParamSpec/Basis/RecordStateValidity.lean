@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Hoare.Physical
-import FormalRV.Examples.Lookup.SegCohGeneric
+import FormalRV.QParamSpec.Basis.RecordMixture
 
 /-! Normalization adapters for the existing pure densities and release-record
 mixture. These theorems use the maintained `ValidState` definition unchanged. -/
@@ -12,8 +12,7 @@ open scoped BigOperators ComplexOrder
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver (xConj σx_conjTranspose uc_eval_X_eq)
+open FormalRV.QParamSpec.Basis
 
 /-- Unit squared column norm gives the existing normalized pure density. -/
 theorem pure_validState (dim : Nat) (ψ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)

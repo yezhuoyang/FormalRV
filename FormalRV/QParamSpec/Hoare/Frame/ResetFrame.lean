@@ -1,7 +1,7 @@
 import FormalRV.QParamSpec.Hoare.Frame.UnitaryFrame
 import FormalRV.QParamSpec.Basis.Readout.Readout
 import FormalRV.QParamSpec.Basis.ForgetBasis
-import FormalRV.Examples.Lookup.ListDriver
+import FormalRV.QParamSpec.Basis.RecordMixture
 import FormalRV.Verifier.ProofGate
 import Mathlib.Analysis.Matrix.Order
 
@@ -34,7 +34,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt resetChain forgetRest forge
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsProj_nil cellsProj_cons)
 open FormalRV.QParamSpec.CallFrame (satCells)
 open FormalRV.QParamSpec.BasisForget (trace_forgetRest)
-open FormalRV.Examples.Lookup.ListDriver (uc_eval_X_eq σx_conjTranspose)
+open FormalRV.QParamSpec.Basis (uc_eval_X_eq σx_conjTranspose)
 open FormalRV.SQIRPort (pad_u_comm_uc_eval_of_fresh)
 open FormalRV.QParamSpec.BasisMeasBasis (emCellCom)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)

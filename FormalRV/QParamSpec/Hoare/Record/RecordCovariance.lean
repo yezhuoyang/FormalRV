@@ -2,14 +2,15 @@ import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.QParam.ExE_Loops
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
+import FormalRV.QParamSpec.Basis.FlipCovariance
 
 /-!
 # Covariance of lowered cells under an `X` on an untouched wire
 
 A record that an earlier release left as a uniform mixture stays one through a later command that
-never touches it (`SegCohGeneric.cEval_mix`), once the command is covariant under an `X` on that
-wire (`XCov`).  These are the covariance facts of the cells the lowering produces beyond SegCoh's
-gate-level ones: a measured copy into a record (`writeCell`), the controlled phase `CZ` as lowered
+never touches it (`Basis.cEval_mix`), once the command is covariant under an `X` on that wire
+(`XCov`, `QParamSpec/Basis/FlipCovariance.lean`).  These are the covariance facts of the cells the
+lowering produces beyond the gate-level ones there: a measured copy into a record (`writeCell`), the controlled phase `CZ` as lowered
 (`BasisCZ.czCom`), and an ascending loop of cells (`comAsc`).
 -/
 
@@ -19,9 +20,8 @@ namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.Examples.Lookup.SegCohGeneric (XCov XCov_useq XCov_meas XCov_skip XCov_X
-  XCov_embedU uc_eval_app1_comm X_CNOTg)
-open FormalRV.Examples.Lookup.ListDriver (uc_eval_X_eq)
+open FormalRV.QParamSpec.Basis (XCov XCov_useq XCov_meas XCov_skip XCov_X XCov_embedU uc_eval_app1_comm
+  X_CNOTg uc_eval_X_eq)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
 open FormalRV.QParam.ExE (comAsc)
 

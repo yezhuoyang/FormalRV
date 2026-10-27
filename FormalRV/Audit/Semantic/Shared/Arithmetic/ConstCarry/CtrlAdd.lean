@@ -23,8 +23,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair MixAct XCov_czCom XCov_writeCell)
 open FormalRV.QParamSpec.BasisCZ (czCom)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT
-  XCov_H XCov_X XCov_meas)
+open FormalRV.QParamSpec.Basis (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT XCov_H XCov_X XCov_meas)
 open GEWordContract (relCell)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_succ maj3B testBit_add_eq_carry_xor)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
@@ -526,7 +525,7 @@ theorem ctrlAdd_mix (Ly : AddLay dim zB cB nL ctl r0) :
         (by rw [hoff G _ _ (by omega) (by omega)]; exact hG.2 _ (by omega))
         (final_release hctl hsep (by omega) hK0) (final_release hctl hsep (by omega) hK0)),
       final_step hctl hsep (by omega) hK0 hF0, final_step hctl hsep (by omega) hK0 hG0, mix_smul, smul_smul,
-      ← FormalRV.Examples.Lookup.SegCohGeneric.mix_append]
+      ← FormalRV.QParamSpec.Basis.mix_append]
     simp only [if_true, List.length_append, List.length_singleton, pow_succ]
 
 /-- the adder never touches a wire off its register, carries, control and records -/
