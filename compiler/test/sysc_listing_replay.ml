@@ -28,7 +28,10 @@ let () =
   Canon_emit.enable ();
   (* SYSC_REPLAY_OPTS=a,b: the prover and check options of the compile (`Sysc.set_prover_options`) *)
   (match Sys.getenv_opt "SYSC_REPLAY_OPTS" with
-   | Some s -> Sysc.set_prover_options (String.split_on_char ',' s)
+   | Some s ->
+       Sysc.set_prover_options (String.split_on_char ',' s);
+       (* a replay runs checks only: `atom-bounds` is on throughout *)
+       Sysc_prove.atom_bounds := !Sysc_prove.atom_bounds_checks
    | None -> ());
   (* SYSC_C6_STATS=1: a heartbeat of where K6 and C6 are, every 30 s *)
   if Sys.getenv_opt "SYSC_C6_STATS" = Some "1" then

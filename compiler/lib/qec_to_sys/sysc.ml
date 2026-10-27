@@ -477,7 +477,7 @@ let set_prover_options (opts : string list) =
   Sysc_lin.normal_keys := List.mem "normal-keys" opts;
   Sysc_keep.presence_cap := List.mem "presence-cap" opts;
   Sysc_keep.empty_ranges := List.mem "empty-ranges" opts;
-  Sysc_prove.atom_bounds := List.mem "atom-bounds" opts
+  Sysc_prove.atom_bounds_checks := List.mem "atom-bounds" opts
 
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
@@ -1149,7 +1149,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         ~roots:(if maintain then List.concat_map maintenance_rounds (maintained_codes ()) else []) al.Sysc_alloc.aunits) in
     Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n))
   end;
-  let c5 = timed "C5 allocation" (fun () -> c5_run c5_in) in
+  let c5 = timed "C5 allocation" (fun () -> Sysc_prove.in_checks (fun () -> c5_run c5_in)) in
   if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then
     List.iter (fun m -> Printf.eprintf "[c5] %s\n%!" m) (List.rev c5.Sysc_keep.c5_open);
   let d5 = if keep_ir then [ dump_units "P5 allocate (ASC)" al.Sysc_alloc.aunits ] else [] in
@@ -2222,7 +2222,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     (* a dump keeps the allocated units for the replay tools; this run checks what a plain
        compile checks (K6 and C6 ran per unit after P6) *)
     else timed "L1, L2 listing" (fun () ->
-      listing_report ?blocks:(Option.map fst blocks)
+      Sysc_prove.in_checks @@ fun () -> listing_report ?blocks:(Option.map fst blocks)
         ~blocks_kept:(match blocks with Some (_, k) -> k | None -> false) (if keep_ir || Sys.getenv_opt "SYSC_DUMP_LISTING" = None then checked
                               else { checked with lasc = [] }) file) in
   if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then prerr_endline ("[sysc] " ^ Sysc_lin.simplex_stats ());

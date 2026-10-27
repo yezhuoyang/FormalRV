@@ -163,6 +163,13 @@ let use_monus_facts = ref true
    with the first.  An atom's interval is context-free, so it is kept per atom; a bound above 2^40
    is not used (the certificates' arithmetic stays far from overflow). *)
 let atom_bounds = ref false
+(* the option asks for it in the listing checks only (C5, and C6 after P6: `in_checks`): a check's
+   prover may be stronger than the scheduler's, and the listing is the one without it *)
+let atom_bounds_checks = ref false
+let in_checks (k : unit -> 'a) : 'a =
+  let saved = !atom_bounds in
+  atom_bounds := !atom_bounds_checks;
+  Fun.protect ~finally:(fun () -> atom_bounds := saved) k
 let bound_memo : (string, poly list) Hashtbl.t = Hashtbl.create 256
 let bound_facts (seen : (string, unit) Hashtbl.t) : poly list =
   if not !atom_bounds then [] else
@@ -833,6 +840,7 @@ let reset () =
   aux_depth := 0;
   use_monus_facts := true;
   atom_bounds := false;
+  atom_bounds_checks := false;
   Hashtbl.reset bound_memo;
   Hashtbl.reset sum_classes;
   splits := 0;

@@ -888,6 +888,11 @@ type trip_acc = { t_sp : string; t_key : string; t_rest : (string * int) list; t
    grows.  Values are naturals: sums, products, the left of a truncated subtraction, a numerator,
    a base under a fixed exponent, an exponent over a literal base >= 1, the bound of a prefix
    maximum, and the bound and the terms of a sum all keep the order. *)
+(* `empty-ranges` (off unless named; Sysc.compile_shared): C6 reads a loop by its trip count: one
+   from a maximum to a minimum that share an arm runs no trip (`never_runs`), and one of one trip at
+   most is its body at its only index (C6 spans and C6 trips) *)
+let empty_ranges = ref false
+
 let rec nondecreasing (v : string) (e : Gexpr.expr) : bool =
   let open Gexpr in
   not (mentions v e) ||
@@ -901,6 +906,33 @@ let rec nondecreasing (v : string) (e : Gexpr.expr) : bool =
   | TableMax (_, x) -> nondecreasing v x
   | Sum (w, n, b) -> nondecreasing v n && (w = v || nondecreasing v b)
   | Mod _ | Arr _ | IfLt _ | RecBand _ -> false
+
+(* `point-checks`: an expression read at the point whose remainders by a literal, x % k, all lie
+   where a larger value never makes it smaller is at most its value with each at k - 1 (x % k <= k - 1;
+   `nondecreasing` in a fresh name for them).  Beverland2022's word walk at the point: a trip of the
+   loop over q27 ends at i*(S(i) + 40), i = (10*u1 + q27) % 2048, S a sum nondecreasing in i, and its
+   step is that end at i = 2047 plus 1,177,880.  None when there is no such remainder. *)
+let remainders_at_most (e : Gexpr.expr) : Gexpr.expr option =
+  let open Gexpr in
+  let ks = ref [] in
+  let z k = "rv_rem" ^ string_of_int k in
+  let memo = Sysc_ir.PhysNode.create 64 in
+  let rec go (e : expr) : expr = match Sysc_ir.PhysNode.find_opt memo e with
+    | Some r -> r
+    | None ->
+        let r = match e with
+          | Mod (_, Lit k) when k >= 1 -> if not (List.mem k !ks) then ks := k :: !ks; Var (z k)
+          | Lit _ | Var _ -> e
+          | Add (a, b) -> Add (go a, go b) | Sub (a, b) -> Sub (go a, go b) | Mul (a, b) -> Mul (go a, go b)
+          | Div (a, b) -> Div (go a, go b) | Mod (a, b) -> Mod (go a, go b) | Pow (a, b) -> Pow (go a, go b)
+          | Arr (t, a) -> Arr (t, go a) | TableMax (t, a) -> TableMax (t, go a)
+          | IfLt (a, b, c, d) -> IfLt (go a, go b, go c, go d)
+          | RecBand (a, b, c) -> RecBand (go a, go b, go c)
+          | Sum (w, n, b) -> Sum (w, go n, go b) in
+        Sysc_ir.PhysNode.replace memo e r; r in
+  let e1 = go (fold e) in
+  if !ks = [] || not (List.for_all (fun k -> nondecreasing (z k) e1) !ks) then None
+  else Some (fold (subst_idx (List.map (fun k -> (z k, Lit (k - 1))) !ks) e1))
 
 let rec gcd_int a b = if b = 0 then abs a else gcd_int b (a mod b)
 
@@ -918,6 +950,10 @@ let serial_fits : (string * string * string, int) Hashtbl.t = Hashtbl.create 16
 let clocked_loops (body : S.prog) : (string * string, int) Hashtbl.t =
   let h = Hashtbl.create 8 in
   let rec go (p : S.prog) = match p with
+    (* `empty-ranges`: a loop of one trip at most is its body at its only index (C6 spans and C6
+       trips read it so) *)
+    | S.ForRange (v, lo, hi, _, b) when !empty_ranges && Sysc_ir.at_most_one lo hi ->
+        go (S.map_indices (fun e -> fold (subst_idx [ (v, lo) ] e)) b)
     | S.ForRange (v, _, _, per, b) ->
         if S.declared_step v per then begin
           let k = (v, pp (fold per)) in
@@ -1014,6 +1050,9 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
     [ Sysc_lin.fsub fv (exact_of lo_); Sysc_lin.fsub (exact_of hi_) (Sysc_lin.fadd fv ([], 1)) ] in
   let rec loops (p : S.prog) = match p with
     | S.Seq _ -> List.iter loops (s_items p)
+    (* `empty-ranges`: a loop of one trip at most has no two trips to order; its loops are read at
+       its only index, as the span check reads them (their steps are the ones its fits name) *)
+    | S.ForRange (v, lo, hi, _, b) when !empty_ranges && Sysc_ir.at_most_one lo hi -> loops (only_trip v lo b)
     | S.ForRange (v, lo, hi, per, b) ->
         one v lo hi per b;
         (* the loops of the body run within one trip of this loop: its range holds for them (an
@@ -2500,8 +2539,7 @@ let max_arms ?deep (e : idx) : (idx * idx) option = match presence_split ?deep e
 
 (* `lo <= v < hi` has no trip when an arm of hi (a minimum, or hi itself) is an arm of lo (a
    maximum, or lo itself): hi <= X <= lo.  Beverland2022's residue split leaves such loops.
-   C6 reads it under `empty-ranges` (off unless named; Sysc.compile_shared). *)
-let empty_ranges = ref false
+   C6 reads it under `empty-ranges`. *)
 let never_runs (lo : idx) (hi : idx) : bool =
   let arms f e = match (f e : (idx * idx) option) with Some (a, b) -> [ a; b ] | None -> [ fold e ] in
   let los = List.map ck (arms (max_arms ~deep:true) lo) in
@@ -2682,6 +2720,13 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
     | S.Seq _ -> List.fold_left (fun acc it -> join acc (ends binders it)) (Some []) (s_items p)
     (* a loop that never runs ends nothing *)
     | S.ForRange (_, lo, hi, _, _) when !empty_ranges && never_runs lo hi -> Some []
+    (* `empty-ranges`: a loop of one trip at most is its body at its only index, each end weighted
+       by the trip count (0 or 1); a loop inside it whose period read the index is then compared
+       (Beverland2022's tail multiplication, `for t1 < numMults % 2`) *)
+    | S.ForRange (v, lo, hi, _, b) when !empty_ranges && Sysc_ir.at_most_one lo hi && free lo ->
+        let count = fold (Sub (hi, lo)) in
+        Option.map (List.map (fun e -> fold (Mul (count, e))))
+          (ends binders (S.map_indices (fun e -> fold (subst_idx [ (v, lo) ] e)) b))
     | S.ForRange (v, lo, hi, per, b) ->
         (* one trip at most: the period plays no part *)
         let per = if Sysc_ir.at_most_one lo hi then Lit 0 else per in
@@ -2894,8 +2939,15 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                 | S.Skip -> [] in
               let after_base () = match fold base with
                 | Lit 0 -> true
-                | bs0 -> List.for_all (fun t -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx (fold t) bs0)) (starts b) in
+                | bs0 -> List.for_all (fun t ->
+                    holds (fun () -> Sysc_prove.geq ~ctx:!ctx (fold t) bs0)
+                    (* `point-checks`: at the parameter point, over lo <= v <= hi - 1 *)
+                    || with_point [ (Var v, lo); (hi, Add (Var v, Lit 1)) ] (fun sub c ->
+                         holds (fun () -> Sysc_prove.geq ~ctx:c (sub (fold t)) (sub bs0)))) (starts b) in
               Fun.protect ~finally:(fun () ->
+                if span_tracing name then
+                  Printf.eprintf "[span] %s: serial by fit, loop over %s every %s: fit %b, starts after the base %b\n%!"
+                    name v (pp (fold per)) (List.length rep.span_open = open0) (after_base ());
                 if List.length rep.span_open = open0 && after_base () then begin
                   let key = (name, v, pp (fold per)) in
                   Hashtbl.replace serial_fits key (1 + Option.value ~default:0 (Hashtbl.find_opt serial_fits key))
@@ -2938,7 +2990,10 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                         || geq_by_bounds (fun x y -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx x y)) per e
                         (* `point-checks`: at the parameter point, over lo <= v <= hi - 1 *)
                         || with_point [ (Var v, lo); (hi, Add (Var v, Lit 1)) ] (fun sub c ->
-                             holds (fun () -> Sysc_prove.geq ~ctx:c (sub per) (sub e))) in
+                             holds (fun () -> Sysc_prove.geq ~ctx:c (sub per) (sub e))
+                             || (match remainders_at_most (sub e) with
+                                 | Some top -> holds (fun () -> Sysc_prove.geq ~ctx:c (sub per) top)
+                                 | None -> false)) in
                       if span_tracing name then
                         Printf.eprintf "[span] %s: trip of %s: %s <= step %s: %b\n%!" name v (pp (fold e)) (pp (fold per)) ok;
                       (* a goal not proved: a sampled valuation where the end exceeds the step, if any *)
@@ -3022,7 +3077,11 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
               else
                 List.iter (fun e ->
                   if check_end e
-                     || with_point [] (fun sub c -> holds (fun () -> Sysc_prove.geq ~ctx:c (sub span) (sub e)))
+                     || with_point [] (fun sub c ->
+                          holds (fun () -> Sysc_prove.geq ~ctx:c (sub span) (sub e))
+                          || (match remainders_at_most (sub e) with
+                              | Some top -> holds (fun () -> Sysc_prove.geq ~ctx:c (sub span) top)
+                              | None -> false))
                   then rep.span_proved <- rep.span_proved + 1
                   else rep.span_open <- Printf.sprintf "%s: an operation ending at %s is not proved within the declared span %s"
                       name (pp (fold e)) (pp (fold span)) :: rep.span_open) members) (List.rev !order)
