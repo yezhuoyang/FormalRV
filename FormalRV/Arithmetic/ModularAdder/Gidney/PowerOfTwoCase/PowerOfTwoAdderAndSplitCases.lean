@@ -69,7 +69,7 @@ theorem patched_adder_add_const_pow2_bundled
         Gate.applyNat (gidney_adder_full_faithful_no_measurement_patched bits)
           (adder_input_F bits c x) (carry_idx i) = false) := by
   obtain ⟨hwt, _, hr, hc_clear⟩ :=
-    gidney_adder_patched_primitive bits c x hbits hc hx
+    gidney_adder_correct_full bits c x hbits hc hx
   exact ⟨hwt, patched_adder_add_const_pow2 bits c x hbits hc hx, hr, hc_clear⟩
 
 /-- **The patched Gidney adder with `read = 2^bits - N` implements

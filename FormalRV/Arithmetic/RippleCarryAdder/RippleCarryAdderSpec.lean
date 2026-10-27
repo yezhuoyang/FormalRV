@@ -58,6 +58,20 @@ def adder_input_F (n a b : Nat) (k : Nat) : Bool :=
   | 1 => decide (k / 3 < n) && b.testBit (k / 3)
   | _ => false
 
+/-- Helper: `adder_input_F w a b` is `false` at any position `≥ 3 * w`
+(all working positions are below `3 * w`, and out-of-range bits of `a`
+and `b` are zero by the `decide(k/3 < w)` guard). -/
+theorem adder_input_F_at_high
+    (w a b k : Nat) (hk : 3 * w ≤ k) :
+    adder_input_F w a b k = false := by
+  unfold adder_input_F
+  rcases h_mod : k % 3 with _ | _ | _
+  · have h_div_ge : k / 3 ≥ w := by omega
+    simp [show ¬(k/3 < w) from by omega]
+  · have h_div_ge : k / 3 ≥ w := by omega
+    simp [show ¬(k/3 < w) from by omega]
+  · rfl
+
 /-! ## Register decoders (LSB-first)
 
 `read[i] = 3*i`, `target[i] = 3*i+1`, `carry[i] = 3*i+2` each contribute weight

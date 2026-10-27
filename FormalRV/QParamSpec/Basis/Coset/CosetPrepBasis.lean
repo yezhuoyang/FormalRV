@@ -111,7 +111,7 @@ theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     rw [← mipAct_eq_applyNat]
   refine ⟨?_, ?_, ?_⟩
   · intro i hi
-    have hbit := FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit (fun i => regBase + i) bits
+    have hbit := FormalRV.Arithmetic.decodeReg_testBit (fun i => regBase + i) bits
       (FormalRV.Arithmetic.Gate.applyNat (acGateAll bits kOff regBase addBase)
         (mipAct bits N Ninv regBase accBase addBase cm f)) i hi
     rw [hsplit, ← hbit, ar]

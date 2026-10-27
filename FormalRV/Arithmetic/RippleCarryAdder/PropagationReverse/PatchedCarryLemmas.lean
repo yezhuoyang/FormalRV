@@ -136,16 +136,6 @@ theorem patched_interior_reverse_clears_carry_under_invariant
           (a.testBit i) (b.testBit i)
           (Adder.carry false i a.testBit b.testBit)
 
-/-- Frame helper: `gidney_first_bit_reverse_post_state` doesn't touch
-`read_idx 0`. -/
-theorem first_reverse_post_state_preserves_read_0 (f : Nat → Bool) :
-    (gidney_first_bit_reverse_post_state f) (read_idx 0) = f (read_idx 0) := by
-  unfold gidney_first_bit_reverse_post_state
-  have h1 : read_idx 0 ≠ target_idx 1 := by decide
-  have h2 : read_idx 0 ≠ read_idx 1   := by decide
-  have h3 : read_idx 0 ≠ carry_idx 0  := by decide
-  rw [update_neq _ _ _ _ h3, update_neq _ _ _ _ h2, update_neq _ _ _ _ h1]
-
 /-- **Patched first-reverse step clears `carry_idx 0`** under the
 post-forward-final-CX invariant at position 0.  The proof uses the
 existing `gidney_first_bit_reverse_preserves` (Iter 194) which states
@@ -166,7 +156,7 @@ theorem patched_first_reverse_clears_carry_under_invariant
         (carry_idx 0) = false
   simp only [Gate.applyNat_CX, update_eq]
   rw [gidney_adder_bit_step_faithful_first_reverse_applyNat]
-  rw [first_reverse_post_state_preserves_read_0]
+  rw [gidney_first_bit_reverse_preserves_read_0]
   obtain ⟨h_post_c0, _, _⟩ :=
     gidney_first_bit_reverse_preserves a b f h_r0 h_t0 h_c0 h_r1 h_t1
   rw [h_post_c0, h_r0]

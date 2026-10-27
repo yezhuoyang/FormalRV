@@ -596,17 +596,6 @@ false at `cb = 37`, `n = 2`.  So the `Circ.wires` ledger above (with `wAll_bnd`)
 
 /-! ## §N0. `hNmoves` — an instance of `hS`, as a derivation -/
 
-/-- **THE ENCODER IS `false` ABOVE ITS OWN BAND.**  At `k ≥ 3n` the `decide (k/3 < n)` guard is
-`false` in both non-carry arms, so nothing outside `[0, 3n)` is set.  ⇒ since `3n ≤ cbOf env`
-(`FormalRV.Examples.MeasAdder.Spec.measAdder_recSep`) the encoder satisfies the RECORD contract for free, which is what
-makes `Encodes`'s sixth clause a real hypothesis rather than one that excludes the canonical input.
-
-The proof is a one-line bridge to `FormalRV.Examples.MeasAdder.Spec.adder_input_F_eq_false_of_band_le`,
-which has the identical statement; the name is kept because `Ancilla.lean` consumes it. -/
-theorem adder_input_F_above_band (n a b k : Nat) (hk : 3 * n ≤ k) :
-    adder_input_F n a b k = false :=
-  adder_input_F_eq_false_of_band_le n a b k hk
-
 /-- The `1 + 1` input satisfies the spec's own precondition, at every `W`-admitted width.
 `Encodes`' record contract needs the record base above the data band, `3 * nOf env ≤ cbOf env`,
 which is `FormalRV.Examples.MeasAdder.Spec.measAdder_recSep`, an unconditional theorem; the proof
@@ -622,7 +611,7 @@ theorem encodes_one_one (env : VarEnv) (hn : 2 ≤ nOf env) :
   · exact fun i hi => adder_input_F_at_read_idx _ _ _ i hi
   · exact fun i hi => adder_input_F_at_target_idx _ _ _ i hi
   · exact fun i _ => adder_input_F_at_carry_idx _ _ _ i
-  · exact fun i _ => adder_input_F_above_band _ _ _ _ (by omega)
+  · exact fun i _ => FormalRV.Arithmetic.adder_input_F_at_high _ _ _ _ (by omega)
 
 /-- **`hNmoves` IS AN INSTANCE OF `hS`, AND HERE IS THE DERIVATION.**  Everything except the
 `c_eval` step is discharged: the encoding precondition, the input bit, the modular reduction and

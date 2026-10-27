@@ -15,7 +15,8 @@ with odd `N > 1` (`tcount_sqir_modmult_const_gate_shor`). The layer counts are `
 MAJ chain, `14·bits` for each conditional add, subtract and compare block, and `56·bits` for the
 controlled modular addition. For the in-place oracle term `modmult_MCP_gate` used by the verified
 Shor theorem, whose swaps and layout adapters are Toffoli-free, the count is exactly `112·bits²`
-(`tcount_sqir_modmult_MCP_gate_eq`, `tcount_sqir_modmult_MCP_gate_shor`).
+(`tcount_sqir_modmult_MCP_gate_eq`; `ModMultResource.modmult_tcount` discharges its hypotheses for
+every valid Shor base and inverse).
 -/
 
 namespace FormalRV.Arithmetic
@@ -259,15 +260,5 @@ theorem coprime_modsub (ainv N : Nat)
   unfold Nat.Coprime
   rw [Nat.gcd_comm, Nat.gcd_self_sub_right (le_of_lt hlt), Nat.gcd_comm]
   exact hcopinv
-
-/-- **EXACT T-count of the verified MCP oracle, for any valid Shor base + inverse.** -/
-theorem tcount_sqir_modmult_MCP_gate_shor
-    (bits N a ainv : Nat) (hcop : Nat.Coprime a N) (hcopinv : Nat.Coprime ainv N)
-    (hpos : 0 < ainv) (hlt : ainv < N) (hodd : Odd N) (h1 : 1 < N) :
-    tcount (modmult_MCP_gate bits N a ainv) = 112 * bits ^ 2 := by
-  apply tcount_sqir_modmult_MCP_gate_eq
-  · exact fun j _ => modmult_step_const_ne_zero a N hcop hodd h1 j
-  · have hc : Nat.Coprime ((N - ainv) % N) N := coprime_modsub ainv N hcopinv hpos hlt
-    exact fun j _ => modmult_step_const_ne_zero ((N - ainv) % N) N hc hodd h1 j
 
 end FormalRV.Arithmetic

@@ -44,42 +44,9 @@ open FormalRV.Shor.WindowedCircuit (toffoliCount)
 open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse applyNat_reverse_cancel)
 open FormalRV.CFS (Avoids applyNat_avoids applyNat_update_avoids wellTyped_avoids)
 
-/-! ## §0. `decodeReg` helpers.  `decodeReg_eq_mod_of_testBit`, `decodeReg_eq_zero` and
-`decodeReg_succ_eq` live beside `decodeReg` in `Arithmetic/Adder.lean` (namespace
-`FormalRV.BQAlgo`). -/
-
-/-- `decodeReg idx n f < 2^n`. -/
-theorem decodeReg_lt_two_pow (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
-    decodeReg idx n f < 2 ^ n := by
-  induction n with
-  | zero => simp [decodeReg]
-  | succ k ih =>
-    rw [decodeReg_succ_eq, pow_succ]
-    cases hb : f (idx k) <;> simp only [Bool.false_eq_true, if_true, if_false] <;> omega
-
-/-- **Decode determines the bits** (converse of `decodeReg_eq_mod_of_testBit`):
-bit `i` of `decodeReg idx n f` is the state bit at `idx i`. -/
-theorem decodeReg_testBit (idx : Nat → Nat) (n : Nat) (f : Nat → Bool)
-    (i : Nat) (hi : i < n) :
-    (decodeReg idx n f).testBit i = f (idx i) := by
-  induction n with
-  | zero => omega
-  | succ k ih =>
-    have hlt : decodeReg idx k f < 2 ^ k := decodeReg_lt_two_pow idx k f
-    rw [decodeReg_succ_eq]
-    by_cases hik : i = k
-    · subst hik
-      by_cases hb : f (idx i)
-      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_eq,
-            Nat.testBit_lt_two_pow hlt, hb]; rfl
-      · rw [if_neg hb, Nat.add_zero, Nat.testBit_lt_two_pow hlt]
-        cases hh : f (idx i)
-        · rfl
-        · exact absurd hh hb
-    · have hik' : i < k := by omega
-      by_cases hb : f (idx k)
-      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_gt hik', ih hik']
-      · rw [if_neg hb, Nat.add_zero, ih hik']
+/-! ## §0. `decodeReg` helpers.  `decodeReg_eq_mod_of_testBit`, `decodeReg_eq_zero`,
+`decodeReg_succ_eq`, `decodeReg_lt_two_pow` and `decodeReg_testBit` live beside `decodeReg` in
+`Arithmetic/Adder.lean` (namespace `FormalRV.Arithmetic`). -/
 
 /-! ## §1. The clean-input guard.
 
@@ -615,9 +582,9 @@ def babbushWindowLookupAddSpec
 
 #verify_clean FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit
 #verify_clean FormalRV.Arithmetic.decodeReg_eq_zero
-#verify_clean FormalRV.Arithmetic.BabbushQROM.decodeReg_lt_two_pow
+#verify_clean FormalRV.Arithmetic.decodeReg_lt_two_pow
 #verify_clean FormalRV.Arithmetic.decodeReg_succ_eq
-#verify_clean FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit
+#verify_clean FormalRV.Arithmetic.decodeReg_testBit
 #verify_clean FormalRV.Arithmetic.BabbushQROM.babbushQROMRead_addend_decode
 #verify_clean FormalRV.Arithmetic.BabbushQROM.leafCopyFrom_avoids
 #verify_clean FormalRV.Arithmetic.BabbushQROM.qromTree_avoids

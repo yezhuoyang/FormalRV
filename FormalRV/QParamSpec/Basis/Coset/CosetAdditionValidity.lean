@@ -107,7 +107,7 @@ theorem relocAdder_encReloc (bits accBase addBase x y : Nat)
   · have hi : w - accBase < bits := by omega
     have hw : w = accBase + (w - accBase) := by omega
     rw [hw, encReloc_acc _ _ _ _ _ _ hi hv]
-    have ht := FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit
+    have ht := FormalRV.Arithmetic.decodeReg_testBit
       (fun i ↦ accBase + i) bits
       (FormalRV.Arithmetic.Gate.applyNat
         (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase bits)

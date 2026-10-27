@@ -69,8 +69,8 @@ theorem loaded_fold_word (we wm n es src rb count : Nat) (off : Nat → Nat) (T 
       funext q
       simp only [List.range_zero, List.foldl_nil, range_zero, sum_empty, Nat.add_zero]
       by_cases hq : rb ≤ q ∧ q < rb + n
-      · rw [if_pos hq, Nat.mod_eq_of_lt (BabbushQROM.decodeReg_lt_two_pow _ _ _)]
-        have h := BabbushQROM.decodeReg_testBit (fun i => rb + i) n f (q - rb) (by omega)
+      · rw [if_pos hq, Nat.mod_eq_of_lt (FormalRV.Arithmetic.decodeReg_lt_two_pow _ _ _)]
+        have h := FormalRV.Arithmetic.decodeReg_testBit (fun i => rb + i) n f (q - rb) (by omega)
         simpa only [Nat.add_sub_of_le hq.1] using h.symm
       · rw [if_neg hq]
   | succ k ih =>

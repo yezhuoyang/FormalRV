@@ -6,9 +6,9 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.DirtyFlagWork
 This module proves the clean Gidney modular adder correct and the full state equation of the flag-masked
 constant add. After frame lemmas for `conditionalAddConstGate` and `modAddConstGate_dirtyFlag`,
 `modAddConstGate_dirtyFlag_state_eq` and `modAddConstGate_state_eq` show that `modAddConstGate bits N c`
-maps `adder_input_F (bits + 1) 0 x` to `adder_input_F (bits + 1) 0 ((x + c) % N)`, and
-`modAddConstGate_clean` bundles well-typedness, the decoded target and the restored read, carry and flag
-registers. It also proves `controlledModAddConstGate_wellTyped` (on `flagIdx + 1` qubits) and
+maps `adder_input_F (bits + 1) 0 x` to `adder_input_F (bits + 1) 0 ((x + c) % N)`
+(`Gidney.Correctness.modAddConst_correct` bundles it with well-typedness and the restored registers).
+It also proves `controlledModAddConstGate_wellTyped` (on `flagIdx + 1` qubits) and
 `conditionalAddConstGate_state_eq`, which covers both flag values: the flag is preserved and the target
 becomes `(x + (if flag then N else 0)) % 2^bits`. It is the third part of `Gidney.ForwardFaithfulness`.
 -/
@@ -161,72 +161,6 @@ theorem modAddConstGate_state_eq
     omega
   exact flagUncomputeGate_correct bits c (adder_n_qubits (bits + 1)) ((x + c) % N)
           hbits hc_pos (by omega) h_xcN_lt_2bits (le_refl _)
-
-/-- **Bundled clean theorem** — WellTyped, decoded target, read /
-carry / flag all restored.  Derives from `modAddConstGate_state_eq`. -/
-theorem modAddConstGate_clean
-    (bits N c x : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)
-    (hN : N ≤ 2^bits) (hx : x < N) (hc_pos : 0 < c) (hc : c < N) :
-    Gate.WellTyped (adder_n_qubits (bits + 1) + 1) (modAddConstGate bits N c)
-    ∧ gidney_target_val bits
-        (Gate.applyNat (modAddConstGate bits N c) (adder_input_F (bits + 1) 0 x))
-      = (x + c) % N
-    ∧ (∀ i, i < bits + 1 →
-        Gate.applyNat (modAddConstGate bits N c) (adder_input_F (bits + 1) 0 x)
-          (read_idx i) = false)
-    ∧ (∀ i, i < bits + 1 →
-        Gate.applyNat (modAddConstGate bits N c) (adder_input_F (bits + 1) 0 x)
-          (carry_idx i) = false)
-    ∧ Gate.applyNat (modAddConstGate bits N c) (adder_input_F (bits + 1) 0 x)
-        (adder_n_qubits (bits + 1)) = false := by
-  have h_state := modAddConstGate_state_eq bits N c x hbits hN_pos hN hx hc_pos hc
-  have h_xcN_lt_N : (x + c) % N < N := Nat.mod_lt _ hN_pos
-  have h_xcN_lt_2bits : (x + c) % N < 2^bits := by omega
-  have h_xcN_mod_2bits : (x + c) % N % 2^bits = (x + c) % N :=
-    Nat.mod_eq_of_lt h_xcN_lt_2bits
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · -- WellTyped: composition
-    unfold modAddConstGate
-    have h_flag_succ : adder_n_qubits (bits + 1) ≤ adder_n_qubits (bits + 1) := le_refl _
-    have h_dirty_wt :
-        Gate.WellTyped (adder_n_qubits (bits + 1) + 1)
-          (modAddConstGate_dirtyFlag bits N c (adder_n_qubits (bits + 1))) := by
-      have := (modAddConstGate_dirtyFlag_workspace bits N c x (adder_n_qubits (bits + 1))
-                hbits hN_pos hN hx hc h_flag_succ).1
-      exact this
-    have h_unc_wt :
-        Gate.WellTyped (adder_n_qubits (bits + 1) + 1)
-          (flagUncomputeGate bits c (adder_n_qubits (bits + 1))) :=
-      flagUncomputeGate_wellTyped bits c (adder_n_qubits (bits + 1)) hbits hc_pos
-        (by omega) h_flag_succ
-    exact ⟨h_dirty_wt, h_unc_wt⟩
-  · -- target decode
-    rw [h_state]
-    rw [← h_xcN_mod_2bits]
-    apply gidney_target_val_eq_sum_when_bits_match bits ((x + c) % N)
-    intro i hi
-    unfold adder_input_F
-    rw [show (target_idx i) % 3 = 1 from by unfold target_idx; omega,
-        show (target_idx i) / 3 = i from by unfold target_idx; omega]
-    simp only [show decide (i < bits + 1) = true from decide_eq_true (by omega),
-               Bool.true_and]
-    rw [h_xcN_mod_2bits]
-  · -- read restored
-    intro i hi
-    rw [h_state]
-    unfold adder_input_F
-    rw [show (read_idx i) % 3 = 0 from by unfold read_idx; omega,
-        show (read_idx i) / 3 = i from by unfold read_idx; omega]
-    simp [Nat.zero_testBit]
-  · -- carries cleared
-    intro i hi
-    rw [h_state]
-    unfold adder_input_F
-    rw [show (carry_idx i) % 3 = 2 from by unfold carry_idx; omega]
-  · -- flag restored to false
-    rw [h_state]
-    apply adder_input_F_at_high
-    unfold adder_n_qubits; omega
 
 /-- `controlledModAddConstGate` is `WellTyped` at `flagIdx + 1` when
 `controlIdx` and `flagIdx` are both out-of-band, with `controlIdx < flagIdx`. -/

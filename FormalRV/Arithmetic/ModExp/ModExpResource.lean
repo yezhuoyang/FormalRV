@@ -87,7 +87,7 @@ theorem tcount_shorModExpMCPChain (m bits N a ainv : Nat)
   | zero => simp [shorModExpMCPChain, tcount]
   | succ k ih =>
       simp only [shorModExpMCPChain, tcount]
-      rw [ih, tcount_sqir_modmult_MCP_gate_shor bits N a ainv hcop hcopinv hpos hlt hodd h1]
+      rw [ih, modmult_tcount bits N a ainv hcop hcopinv hpos hlt hodd h1]
       ring
 
 /-- Mod-exp-shaped chain of `2·bits` VERIFIED in-place MCP oracles — the honest arithmetic

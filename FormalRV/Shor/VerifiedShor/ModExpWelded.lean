@@ -39,7 +39,7 @@ theorem tcount_verified_family_iterate (a ainv N bits i : Nat)
     (hodd : Odd N) (h1 : 1 < N) :
     tcount (modmult_MCP_gate bits N ((a ^ (2 ^ i)) % N) ((ainv ^ (2 ^ i)) % N))
       = 112 * bits ^ 2 := by
-  apply tcount_sqir_modmult_MCP_gate_shor
+  apply modmult_tcount
   · exact (ZMod.coprime_mod_iff_coprime (a ^ (2 ^ i)) N).mpr (coprime_pow a N (2 ^ i) hcop_a)
   · exact (ZMod.coprime_mod_iff_coprime (ainv ^ (2 ^ i)) N).mpr (coprime_pow ainv N (2 ^ i) hcop_ainv)
   · exact coprime_pow_mod_pos ainv N (2 ^ i) h1 hcop_ainv

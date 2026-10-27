@@ -4,13 +4,13 @@ import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderUncomputeCascade
 /-!
 # Semantic correctness of the Gidney ripple-carry adder
 
-This module states the semantic-correctness theorems of the Gidney ripple-carry adder as thin wrappers
-whose proofs live in the supporting modules. For the base adder `gidney_adder n` on `adder_input_F n a b`,
+This module states the semantic-correctness theorems of the Gidney ripple-carry adder, with proofs in
+the supporting modules. For the base adder `gidney_adder n` on `adder_input_F n a b`,
 `gidney_adder_correct` shows that the target register holds the sum bits `(a + b).testBit i` and
 `gidney_adder_read_preserved` that the read register still holds `a`; its carries are left dirty. For the
-carry-clearing patched adder, `gidney_adder_correct_full` bundles well-typedness on `adder_n_qubits bits`
-qubits, the target decoding to `(a + b) % 2 ^ bits`, the preserved read register and the cleared carry
-register; it is exactly `gidney_adder_patched_primitive`, the primitive the modular-adder layer calls.
+carry-clearing patched adder, `gidney_adder_correct_full` (in `UncomputeCascade.WellTypedBackbone`, the
+primitive the modular-adder layer calls) bundles well-typedness on `adder_n_qubits bits` qubits, the
+target decoding to `(a + b) % 2 ^ bits`, the preserved read register and the cleared carry register.
 Resource counts are in `RippleCarryAdderResource`.
 -/
 
@@ -48,34 +48,5 @@ theorem gidney_adder_read_preserved (n a b : Nat)
         = a.testBit i := by
   unfold gidney_adder
   exact gidney_adder_full_faithful_no_measurement_read_correct n a b hn ha hb
-
-/-! ## The carry-clearing patched adder (the reusable primitive) -/
-
-/-- **Gidney adder — full correctness bundle (carry-clean).**
-
-The patched adder `gidney_adder_full_faithful_no_measurement_patched bits` is,
-for `bits ≥ 2` and `a, b < 2^bits`, simultaneously:
-  1. **WellTyped** on the `adder_n_qubits bits = 3·bits + 2` qubit budget;
-  2. decodes the target register to `(a + b) mod 2^bits`;
-  3. preserves the read register (`= a`);
-  4. **clears the carry register** (every carry qubit back to `0`).
-
-This is the bundled primitive the modular-adder layer calls; it is exactly
-`gidney_adder_patched_primitive`. -/
-theorem gidney_adder_correct_full (bits a b : Nat)
-    (hbits : 2 ≤ bits) (ha : a < 2 ^ bits) (hb : b < 2 ^ bits) :
-    Gate.WellTyped (adder_n_qubits bits)
-        (gidney_adder_full_faithful_no_measurement_patched bits)
-    ∧ gidney_target_val bits
-          (Gate.applyNat (gidney_adder_full_faithful_no_measurement_patched bits)
-            (adder_input_F bits a b))
-        = (a + b) % 2 ^ bits
-    ∧ (∀ i, i < bits →
-        Gate.applyNat (gidney_adder_full_faithful_no_measurement_patched bits)
-          (adder_input_F bits a b) (read_idx i) = a.testBit i)
-    ∧ (∀ i, i < bits →
-        Gate.applyNat (gidney_adder_full_faithful_no_measurement_patched bits)
-          (adder_input_F bits a b) (carry_idx i) = false) :=
-  gidney_adder_patched_primitive bits a b hbits ha hb
 
 end FormalRV.Arithmetic

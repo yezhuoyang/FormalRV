@@ -8,9 +8,9 @@ This module states the resource theorems of the Gidney adder as thin wrappers ov
 `gidney_adder_tcount` gives the T-count `14 * (n + 2)` of the gate-explicit no-measurement adder (one
 forward and one reverse Toffoli per bit at 7 T each), and `gidney_adder_tcount_vs_measurement` shows it is
 twice the measurement-uncomputation figure of qianxu Eq. E3. `gidney_adder_RSA2048_tcount` gives 462 T at
-the RSA-2048 adder size `q_A = 33`, matching `gidney_adder_RSA2048_T_count_verified`, and
-`gidney_adder_patched_wellTyped` shows the patched adder is well-typed on `adder_n_qubits bits = 3 * bits + 2`
-qubits.
+the RSA-2048 adder size `q_A = 33`, matching `gidney_adder_RSA2048_T_count_verified`. The patched
+adder's qubit budget, well-typedness on `adder_n_qubits bits = 3 * bits + 2` qubits, is
+`gidney_adder_full_faithful_no_measurement_patched_wellTyped`.
 `gidney_adder_verified` states sum correctness, read preservation and the T-count for the same circuit
 `gidney_adder (n + 2)`; semantic correctness is in `RippleCarryAdderCorrectness`.
 -/
@@ -52,16 +52,6 @@ theorem gidney_adder_RSA2048_tcount :
     tcount (gidney_adder qianxu_q_A_RSA2048) = gidney_adder_RSA2048_T_count_verified := by
   unfold gidney_adder qianxu_q_A_RSA2048 gidney_adder_RSA2048_T_count_verified
   exact tcount_gidney_adder_full_faithful_no_measurement 31
-
-/-! ## Qubits -/
-
-/-- **Gidney adder — qubit budget.** The carry-clean patched adder is WellTyped
-on `adder_n_qubits bits = 3·bits + 2` qubits (`read`, `target`, `carry`
-interleaved, `read`/`target` carrying one extra overflow position). -/
-theorem gidney_adder_patched_wellTyped (bits : Nat) (hbits : 2 ≤ bits) :
-    Gate.WellTyped (adder_n_qubits bits)
-      (gidney_adder_full_faithful_no_measurement_patched bits) :=
-  gidney_adder_full_faithful_no_measurement_patched_wellTyped bits hbits
 
 /-! ## Resource after correctness -/
 

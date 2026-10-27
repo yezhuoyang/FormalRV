@@ -8,8 +8,8 @@ the index functions `augendIdx` and `addendIdx` say where each operand lives rel
 and the contract `sumCorrect` states that `circuit n q` leaves `(augend + addend) mod 2^n` in the augend
 register when the ancilla block is clean, while `addendRestored`, `ancRestored` and `frame` keep the
 addend, the ancillas and everything outside the block unchanged. It also defines the register decoder
-`decodeReg` and the block predicate `inBlock`, with lemmas such as `decodeReg_ext` and
-`decodeReg_eq_mod_of_testBit`. The Gidney patched ripple adder and the Cuccaro adder instantiate the
+`decodeReg` and the block predicate `inBlock`, with lemmas such as `decodeReg_ext`,
+`decodeReg_eq_mod_of_testBit`, `decodeReg_lt_two_pow` and `decodeReg_testBit`. The Gidney patched ripple adder and the Cuccaro adder instantiate the
 interface in `Arithmetic/Adder/`.
 -/
 
@@ -142,5 +142,44 @@ theorem decodeReg_succ_eq (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
   unfold decodeReg
   rw [List.range_succ, List.foldl_append]
   simp only [List.foldl_cons, List.foldl_nil]
+
+/-- A `n`-bit register decode is `< 2^n`. -/
+theorem decodeReg_lt_two_pow (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
+    decodeReg idx n f < 2 ^ n := by
+  induction n with
+  | zero => simp [decodeReg]
+  | succ k ih =>
+    rw [decodeReg_succ_eq]
+    have h2 : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by rw [pow_succ]; omega
+    by_cases hb : f (idx k)
+    · rw [if_pos hb]; omega
+    · rw [if_neg hb]; omega
+
+/-- **Decode determines the bits.**  Bit `i` of `decodeReg idx n f` is exactly
+    the state bit at `idx i` — the converse of `decodeReg_eq_mod_of_testBit`,
+    by uniqueness of binary digits.  (No injectivity of `idx` needed: the
+    decode SUM indexes over `i`, reading `f (idx i)` once per `i`.) -/
+theorem decodeReg_testBit (idx : Nat → Nat) (n : Nat) (f : Nat → Bool)
+    (i : Nat) (hi : i < n) :
+    (decodeReg idx n f).testBit i = f (idx i) := by
+  induction n with
+  | zero => omega
+  | succ k ih =>
+    have hlt : decodeReg idx k f < 2 ^ k := decodeReg_lt_two_pow idx k f
+    rw [decodeReg_succ_eq]
+    by_cases hik : i = k
+    · subst hik
+      by_cases hb : f (idx i)
+      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_eq,
+            Nat.testBit_lt_two_pow hlt, hb]
+        rfl
+      · rw [if_neg hb, Nat.add_zero, Nat.testBit_lt_two_pow hlt]
+        cases hh : f (idx i)
+        · rfl
+        · exact absurd hh hb
+    · have hik' : i < k := by omega
+      by_cases hb : f (idx k)
+      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_gt hik', ih hik']
+      · rw [if_neg hb, Nat.add_zero, ih hik']
 
 end FormalRV.Arithmetic

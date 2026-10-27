@@ -17,7 +17,7 @@ for the full reverse cascade. The helpers `unpatched_full_reverse_commute_update
 `unpatched_propagation_reverse_indep_input_at_c_above` and `unpatched_full_reverse_indep_input_at_c_above`
 show that the unpatched cascades commute with an update at a carry above their range, so such an update
 leaves every other output position unchanged.
-The packaged primitive `gidney_adder_patched_primitive` is in `WellTypedBackbone`.
+The packaged primitive `gidney_adder_correct_full` is in `WellTypedBackbone`.
 -/
 
 namespace FormalRV.Arithmetic
