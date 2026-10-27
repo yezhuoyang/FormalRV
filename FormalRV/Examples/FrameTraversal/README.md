@@ -52,7 +52,8 @@ borrowed inputs remains invalid. Initial memory and classical state must follow 
 mapping; merely enlarging an input-data declaration does not prove unchanged physical occupancy.
 Quantum channel correctness and runtime guard service accounting require their own proofs.
 
-Reproduce from the repository root:
+`lake build FormalRV.Targets.Examples` checks the transformation and the inputs. Reproduce the fixtures
+from the repository root:
 
 ```sh
 lake build FormalRV.Examples.FrameTraversal.Inputs

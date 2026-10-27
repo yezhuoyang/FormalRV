@@ -6,6 +6,7 @@ import FormalRV.Examples.Shor.SourceContract
 import FormalRV.Examples.DJ.GroundEndpoint
 import FormalRV.Examples.CompilerExport.AllFixtures
 import FormalRV.Examples.SystemResources.All
+import FormalRV.Examples.FrameTraversal.Inputs
 import FormalRV.Examples.CompilerExport.InjectionBridgeControls
 import FormalRV.Examples.CompilerExport.QuarterCapsuleControls
 import FormalRV.Examples.CompilerExport.QuarterDiscardControls
