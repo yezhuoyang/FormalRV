@@ -618,11 +618,10 @@ theorem grover_W_separates :
 
 -- WHY THAT GUARD IS UNINFORMATIVE, AND WHY `R_depth` MUST STAY ON THE ELABORATE.
 -- `Layering.toffoliDepth` returns `0` — NOT `none` — on a term it cannot walk.  On the
--- call-bearing SOURCE program, and on the `.inv`-bearing partial evaluate, it reports `0` while the
--- real Toffoli depth at that point is `8`.  So (i) the `n = 2` guard above is satisfied by a
--- REFUSAL exactly as by a correct walk, and (ii) restating `grover_R_depth` on `Circ.pevalAt` — the
--- non-elaborating entry point `Norm.lean`'s header demands for `R` — would make it SILENTLY WRONG
--- rather than symbolic.  Residual (c).
+-- call-bearing SOURCE program it reports `0` while the real Toffoli depth at that point is `8`; the
+-- partial evaluate and the elaborate both report `8`.  So the `n = 2` guard above is satisfied by a
+-- REFUSAL exactly as by a correct walk, and a depth line on an unelaborated term could be silently
+-- wrong.  Residual (c).
 #guard toffoliDepth (groverEnv 4 1 9 4 8) [] groverProg = 0
 #guard toffoliDepth (groverEnv 4 1 9 4 8) [] (Circ.pevalAt groverGenv [] [] 64 groverProg) = 8
 #guard toffoliDepth (groverEnv 4 1 9 4 8) [] (groverElab 4 1 9 4 8) = 8
@@ -2122,12 +2121,13 @@ theorem grover_R_count_holds : grover_R_count := by
 
 
 
-/-! ## §14. `N` — THE REFERENCE VALUES AND THE RESOURCE DISJUNCT.  `grover_N` IS NOT DISCHARGED
+/-! ## §14. `N` — THE REFERENCE VALUES AND THE RESOURCE DISJUNCT.  `grover_N` IS PROVED IN §17.8
 
 **FOUR of `groverNfalse`'s SIX disjuncts are refuted here**, and the reduction itself is a theorem
 (`groverNfalse_reduces_to_the_two_circuit_disjuncts`) rather than prose: what survives is exactly
 `groverNfalse_S_shifted` and `groverNfalse_A_band`, the two that need `c_eval` of the `dim = 6`
-lowering.  `groverNmoves` — `N`'s positive half — is also still open.
+lowering.  §15 reduces those and `groverNmoves`, `N`'s positive half, to two record-band marginals,
+and §17.8 proves `grover_N_holds`.
 
 Disjunct 6 is the first `N` line in this file that CONSUMES a discharged obligation:
 `grover_R_count_holds` (§13.7) supplies the cost at `s = 9`, and the two closed forms differ in
@@ -2204,9 +2204,8 @@ theorem grover_N_R_blind_is_false : ¬ groverNfalse_R_blind := by
 
     Four of `groverNfalse`'s six disjuncts are refuted above (two reference values, the syntactic
     `comReady`, and the resource one).  What survives is exactly `groverNfalse_S_shifted` and
-    `groverNfalse_A_band`, both of which need `c_eval` of the `dim = 6` lowering.  Stating the
-    reduction as an implication is what keeps it honest: `grover_N` is NOT discharged, and this
-    theorem says precisely which two things are left. -/
+    `groverNfalse_A_band`, both of which need `c_eval` of the `dim = 6` lowering.  This theorem
+    says precisely which two things are left; `grover_N_holds` (§17.8) closes them. -/
 theorem groverNfalse_reduces_to_the_two_circuit_disjuncts :
     groverNfalse → groverNfalse_S_shifted ∨ groverNfalse_A_band := by
   intro h
@@ -2232,10 +2231,10 @@ theorem groverNfalse_reduces_to_the_two_circuit_disjuncts :
 
 /-! ## §15. `N` ON THE CIRCUIT — THE REUSABLE DENSITY-RAIL LAYER, AND THE REDUCTION OF `grover_N`.
 
-`grover_N` IS NOT DISCHARGED, AND NEITHER IS `groverNfalse_S_shifted`'s REFUTATION.  What is
-landed below is (a) five ∀-parametric pure-state lemmas for the two `BaseCom` leaves and the whole
+What is below is (a) five ∀-parametric pure-state lemmas for the two `BaseCom` leaves and the whole
 `mzInto` cell, (b) the EXPLICIT `k = 0` lowering, (c) both existence facts, (d) the
-`ZeroAt ⇒ readsProb = 0` bridge, and (e) the reduction of `grover_N` to TWO record-band marginals.
+`ZeroAt ⇒ readsProb = 0` bridge, and (e) the reduction of `grover_N` to TWO record-band marginals
+(`grover_N_of_k0_and_k1`), which §17 computes.
 
 `gN_recCell_pure` matches the real circuit: `gN_lower` shows the `k = 0` record band is exactly
 two instances of its LHS, at `(q, r) = (0, 4)` and `(1, 5)`.
@@ -2417,31 +2416,24 @@ theorem grover_N_of_k0_and_k1
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_of_k0_and_k1
 
 
-/-! ## §16. THE `A` LANE — a `ZeroAt` TRANSPORT CALCULUS.  `grover_A` IS NOT DISCHARGED.
+/-! ## §16. THE `A` LANE — a `ZeroAt` TRANSPORT CALCULUS.  `grover_A` IS PROVED IN `Grover/Ancilla.lean`.
 
 `ZeroAt` had NO lemmas anywhere in the repository — it was used three times (its definition, and
 inside `groverA` and `groverNfalse_A_band`) and reasoned about zero times.  The nine below give it a
 transport calculus on the canonical path: conjugation by a COMMUTING unitary, the two `BaseCom`
 leaves, `useq`, `+`, `meas`, and the initial state `pureOf`.
 
-**WHAT THEY DO NOT DO, AND WHY `grover_A` IS STILL OPEN.**  `zeroAt_conj`'s hypothesis is FULL
+**WHAT THEY DO NOT DO.**  `zeroAt_conj`'s hypothesis is FULL
 commutation — and `mcz`'s phase kick is controlled on wire `anc + n − 3` (`FormalRV/QParamSpec/Oracles.lean:65`),
 the LAST ancilla, which is INSIDE the band `groverA` quantifies over (`j < n − 2`).  So at `j = n−3`
-the kick does NOT commute past that wire's own projector, and the `mcz` block is exactly where the
-obligation remains.  A lane that claims the kick is harmless should be checked against that line.
+the kick does NOT commute past that wire's own projector.  `grover_A_holds`
+(`FormalRV.Examples.Grover.Ancilla`) avoids the conjugation: `mcz_body_basisAct` gives the whole
+compute/kick/uncompute block a diagonal basis action, which commutes with every projector.
 
 A second gap, unlisted by the draft this section came from: `groverA` is a per-wire `ZeroAt`
 statement, while the natural invariant is the BAND PRODUCT `∏_{j<n−2} proj (anc+j) dim false`.  All
-nine lemmas below are at a SINGLE wire; no bridge between the two shapes exists yet.
+nine lemmas below are at a SINGLE wire; §21.4 bridges the two shapes in both directions.
 -/
--- The `ZeroAt` transport calculus.
--- CORRECTED: 7 shipped theorems (all re-verified, unchanged) + 2 that the submission's own
--- roadmap requires and did not ship (`zeroAt_conj_range`, `zeroAt_cskip`), + honest docstrings.
--- ALL NINE re-verified together by lean_multi_attempt at FormalRV/QParamSpec/Grover.lean:2205
--- (no diagnostic at any snippet line). No new imports. No sorry / decide / native_decide.
--- PLACEMENT: immediately before `end FormalRV.Examples.Grover.Spec` (line 2224); must sit after
--- `open Matrix` (line 1429) because `ᴴ` is scoped notation.
-
 -- THE NINE TRANSPORT LEMMAS MOVED OUT — `Basis/ZeroAtCalculus.lean`.  `ZeroAt` had no lemmas
 --   anywhere in the repository until they were written here, but nothing in them is about
 --   Grover, and `Audit/Vanilla/WorkBandLinearity.lean` already reached them through this file.
@@ -4012,9 +4004,8 @@ theorem grover_R_depth_at_n4_k1 :
 /-
   -- CORRECTED RESIDUAL ---------------------------------------------------------------------------
 
-  The submission's residual was TWO open goals.  It is now ONE.
-
-  OPEN, verbatim, and it is the WHOLE remaining content of `groverRdepthFixed`:
+  The one goal this file leaves for `groverRdepthFixed`, closed in `FormalRV.Examples.Grover.Depth`
+  (`groverRdepthFixed_holds`):
 
     ⊢ FormalRV.Shor.Program.Layering.maxLayerWidth (groverEnv n k s anc rec) []
         (groverElab n k s anc rec) ≤ 1
@@ -4028,22 +4019,10 @@ theorem grover_R_depth_at_n4_k1 :
                                   WIDTH n k s anc rec hn⟩`
       for any `WIDTH` proving the one goal above.
 
-  WHY THE LAST CONJUNCT IS STILL OPEN, precisely.  `maxLayerWidth <= 1` says no two Toffoli-tagged
+  WHAT THE LAST CONJUNCT NEEDS.  `maxLayerWidth <= 1` says no two Toffoli-tagged
   operations are ever scheduled into the same ASAP layer, i.e. consecutive tagged ops always share
-  a wire.  §22 confirms it HOLDS at four concrete points, so this is a proof gap and not a false
-  claim.  Closing it ∀-parametrically still needs the two things the submission correctly
-  identified:
-    (i)  an EXPLICIT symbolic `opSupports` of `groverElab` at abstract `n`, `k` — the analogue of
-         `FormalRV.Examples.DJ.Spec.djPeval_opSupports`, but through two nested loops and a `Circ.reverse`; and
-    (ii) a serialisation lemma for `stepSched` at MULTI-wire supports.
-  `FormalRV.QParam.ExG.layerWidthsOf_serial` (`ExG_NestedShape.lean:1077`) still does not apply —
-  it wants ONE wire per op and Grover's carry three or four.  I did not re-verify that claim; it is
-  the submission's, and it is the one claim of its residual note I left unchecked.
-
-  UNRELATED DEFECT SPOTTED WHILE READING, worth a separate fix: `FormalRV/QParamSpec/Grover.lean`
-  lines 2499-2507 and 2508-2516 are a DUPLICATED `#verify_clean` block (`zeroAt_conj` ...
-  `lower_ctrl_Rz_eq`, nine lines, listed twice).  Harmless but it inflates the ACCEPT count, so a
-  census that counts `#verify_clean` lines will over-report this file by nine.
+  a wire.  §22 checks it at four concrete points, and `FormalRV.Examples.Grover.Depth` proves it
+  ∀-parametrically through the ripple property of §21's `groverRdepthFixed_of_ripple`.
 -/
 
 
@@ -4054,9 +4033,10 @@ The general rule is `FormalRV.Shor.Program.Layering.Serial` (in `FormalRV/QParam
 (its opening `H` band contributes pairwise-disjoint singletons).  What the AND chain DOES satisfy is
 a RIPPLE — each operation shares a wire with its PREDECESSOR.
 
-`grover_R_depth` IS STILL NOT DISCHARGED.  `groverRdepthFixed_of_ripple` takes the ripple property
-of Grover's own support list as a hypothesis and yields `groverRdepthFixed` OUTRIGHT — both the depth
-equation and the width bound.  Establishing that hypothesis at abstract `n` is the residual.
+`groverRdepthFixed_of_ripple` takes the ripple property of Grover's own support list as a
+hypothesis and yields `groverRdepthFixed` OUTRIGHT — both the depth equation and the width bound.
+`FormalRV.Examples.Grover.Depth` establishes that hypothesis at abstract `n` (`grover_hrip`) and
+proves `grover_R_depth_holds`.
 -/
 
 
@@ -4169,7 +4149,7 @@ theorem grover_maxWidth_4_1_degenerate :
 -/
 
 
-/-! ## §22. **`grover_A` REDUCED TO ONE COMMUTATION.**  STILL NOT DISCHARGED.
+/-! ## §22. **`grover_A` REDUCED TO ONE COMMUTATION** — a route that stops short; `grover_A` is proved in `Grover/Ancilla.lean`.
 
 **THE BLOCKER MOVED, AND §16'S DIAGNOSIS WAS INCOMPLETE.**  §16 said the obstacle was the `mcz`
 phase kick, because `zeroAt_conj` needs FULL commutation and the kick is controlled on a wire INSIDE
@@ -4181,8 +4161,9 @@ problem.
 (`Circ.CCX 0 1 anc`, then `Circ.CCX (j+1) (anc+j−1) (anc+j)` — `FormalRV/QParamSpec/Oracles.lean:53-57`), so no
 per-gate rule can hold there: the chain deliberately DIRTIES the ancillas.  Cleanliness comes only
 from the `Circ.inv` uncompute putting them back.  `proj_comm_uncompute` reduces the whole
-`andChain ⨾ kick ⨾ inv(andChain)` block to exactly one residual commutation, and that is where
-`grover_A` now sits.
+`andChain ⨾ kick ⨾ inv(andChain)` block to exactly one residual commutation, and this route stops
+there.  `grover_A_holds` (`FormalRV.Examples.Grover.Ancilla`) takes the other route: the block's
+basis action is diagonal (`mcz_body_basisAct`).
 
 **AND A VACUITY FACT ABOUT THE SPEC ITSELF**: `groverA_band_is_empty_at_n_two` — at `n = 2` the
 band `j < n − 2` is `j < 0`, so `groverA` says NOTHING there.  That is not a criticism of the spec
@@ -4190,29 +4171,6 @@ band `j < n − 2` is `j < 0`, so `groverA` says NOTHING there.  That is not a c
 `A` carries content only from `n ≥ 3`, and any `#guard` pinned at `n = 2` would be vacuous.
 -/
 
-
--- ============================================================================================
--- RE-RUN AND REFUTE PASS over close_A.lean  (grover-A lane).
---
--- WHAT I PERSONALLY RE-RAN.  Every declaration below was elaborated by `lean_multi_attempt`
--- against `FormalRV/QParamSpec/Grover.lean` at line 4000 (the blank line before the file's final
--- `end FormalRV.Examples.Grover.Spec` at 4001), inside `namespace FormalRV.Examples.Grover.Spec`, after
--- `open Matrix` (line 1429).  Runs performed:
---   * chunk A  (5 thms, §21.1)                     -> diagnostics: []
---   * chunk B  (8 thms, §21.1+§21.2)               -> diagnostics: []
---   * chunk C  (7 thms, §21.3+§21.4+§21.5)         -> diagnostics: []
---   * ALL 16 AS ONE BLOCK (15 original + converse) -> diagnostics: []
--- Negative control: `theorem BOGUS (P X : Square d) : P * X = X * P := by rw [← Matrix.mul_assoc]`
--- was ALSO submitted and DID error ("Did not find an occurrence of the pattern ?L * (?M * ?N)"),
--- so the empty-diagnostics results above are real, not a silent accept.
---
--- VERDICT ON THE SUBMISSION: all 15 claimed theorems EXIST in close_A.lean, the file is neither
--- truncated nor malformed, and all 15 RE-RUN GREEN verbatim.  No `sorry`, no `decide`, no
--- `native_decide`, no new imports, no second evaluator/scheduler/depth function.
--- `outcome = partial` is CORRECT: `grover_A` is NOT discharged and no capstone is claimed.
---
--- TWO CORRECTIONS TO THE SUBMISSION'S FRAMING (theorems fine, claims overstated) -- see §21.0.
--- ============================================================================================
 
 /-! ## §21.0 AUDIT FINDINGS (read before reusing anything below)
 
@@ -4275,14 +4233,15 @@ counter-theorem and it re-runs green.
     vacuity.  Note it does not even consume its `groverLower ... = some C` premise, so it is
     also immune to a REFUSED-walk (`none`) reading: it says nothing either way about lowering.
 
-**WHAT IS STILL OPEN (unchanged from the submission, and I confirm it).**
-`grover_A` is NOT discharged.  The residual is the AND CHAIN: `andChain`'s CCXs target band
+**WHAT THIS ROUTE LEAVES OPEN.**  `grover_A_holds` (`FormalRV.Examples.Grover.Ancilla`) does not
+use it.  On this route the residual is the AND CHAIN: `andChain`'s CCXs target band
 wires (`Circ.CCX n0 n1 (v "anc")`, `Circ.CCX (j+1) (anc+j-1) (anc+j)`, Oracles.lean:53-57), so
 no per-gate commutation can hold there, and by FINDING 1 the surviving obligation is literally
 
     (A * proj q d false * Aᴴ) * K = K * (A * proj q d false * Aᴴ)      -- A = uc_eval(andChain)
 
-with no permutation/diagonality machinery in the tree to discharge it.  Additionally the bridge
+which this route does not discharge; `Grover/Ancilla.lean` goes through the block's diagonal
+basis action (`mcz_body_basisAct`) instead.  Additionally the bridge
 from these abstract lemmas to `mcz` itself still needs `lower_ctrl_Rz_eq` instantiated at
 `cq = anc+n-3`, `ct = n-1`, `off = 0` -- `zeroAt_mcz_kick` mentions neither `mcz` nor
 `groverLower`, so its NAME is ahead of its STATEMENT.

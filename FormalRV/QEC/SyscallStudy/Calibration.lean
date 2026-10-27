@@ -262,8 +262,8 @@ theorem T1_additive_gap (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
   exact ⟨by omega, by omega, by omega⟩
 
 /-- **T1(b) — THE MODEL IS AN UPPER BOUND ON SPACE AND GATES, AND A LOWER BOUND ON CHECKS.**
-The bias is MIXED — so "the model is a lower bound" (Adversarial.lean:129) is false, and so is
-"the model is an upper bound".  Each direction is separately exhibited. -/
+The bias is MIXED — so "the model is a lower bound" is false, and so is "the model is an upper
+bound".  Each direction is separately exhibited. -/
 theorem T1_mixed_direction (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
     (hp : PatchProfile qec ℓ d) (hd : 1 ≤ d) :
     (rigCost (canonicalXSurgery qec ℓ tau b)).qubits
@@ -364,8 +364,7 @@ Column ① is only as good as the predicate that admits its gadgets.  This secti
 verified gadget in the tree is made by — and then exhibits two accepted gadgets that measure
 nothing of interest.
 
-This is a FIFTH attack, independent of `Adversarial.lean`'s four: those attack the routing
-contract, this one attacks the correctness predicate. -/
+It attacks the correctness predicate, not the routing contract. -/
 
 /-- Splitting a `vec_xor` whose right operand is zero on the prefix. -/
 theorem vec_xor_zero_prefix : ∀ (a x y : BoolVec),

@@ -85,7 +85,7 @@ example :
 
 /-- **One convention, not two.**  The hand-written 5-gate controlled-phase
     route (`Framework.BaseUCom.controlled_Rz` — definitionally the term the
-    frozen lowering emits for `.ctrl q (.Rz t k)`, GateLangLower.lean:95-110)
+    frozen lowering emits for `.ctrl q (.Rz t k)`, `Shor/Program/GateLangLower.lean`)
     has EXACTLY the semantics of the general compiled route
     `control q (Rz λ t)`; both equal `pad_ctrl q t (rotation 0 0 λ)`.
     Syntactically they differ (3 Rz + 2 CNOT vs 4 R + 2 CNOT with a

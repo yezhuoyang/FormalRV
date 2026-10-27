@@ -1076,19 +1076,11 @@ theorem the_measured_composedModExp_clifford :
 #print axioms wdComposedModExp_refutes_a_wrong_clifford
 
 
-/-! ## §9 WHAT THIS FILE DOES **NOT** CLOSE
-
-Three rows remain, and all three are behind the ONE structural hole this campaign has left:
-`wdGrayLookupAddAt`, `wdGrayWindowStep`, `wdGrayWindowedMul` all reach `ulGrayRead`, which reaches
-`ulGrayWalk`, which **CALLS ITSELF**.  See `CorpusArithResourceBabbushQROM` §5 for the measured
-obstruction and why `groundAfter` cannot help there.  DO NOT RE-SURVEY THEM. -/
-
-
-/-! ## §7 THE GRAY ROWS — the SAME contract at a DIFFERENT cost
+/-! ## §9 THE GRAY ROWS — the SAME contract at a DIFFERENT cost
 
 `grayLookupReadAt` is the paper's "position-compatible replacement" for the unary read: same
 wires, same XOR, `2·(2^w − 1)` Toffolis instead of `2·w·2^w`.  `windowed.prog` states BOTH, so the
-optimisation is a CHECKED claim and not a comment — and §7 is what checks it.
+optimisation is a CHECKED claim and not a comment — and §9 is what checks it.
 
 THE `define` IS THE SAME EXPRESSION AS `ulGrayRead`'s OWN `clifford` LINE:
 
@@ -1102,7 +1094,7 @@ open FormalRV.QParamSpec.CorpusArithResourceGrayWalk
   (gwHas grHas gwP gwS gr1 grLeafE scale_gwP v_grSum_gen ulGrayRead_cost)
 
 /-- **THE TWO CROSSINGS, AND BOTH ARE `rfl`.**  `windowed.prog` reaches `ulGrayRead`
-    through a two-step `use` chain; these are the whole environment dependency of §7. -/
+    through a two-step `use` chain; these are the whole environment dependency of §9. -/
 theorem wd_has_gw : gwHas wdG := rfl
 
 theorem wd_has_gr : grHas wdG := rfl
@@ -1116,12 +1108,12 @@ abbrev grayCliffBody : SExpr :=
   SExpr.add (SExpr.mul (SExpr.lit 3) gr1)
     (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) grLeafE)
 
-/-- §7.1 the `define` IS this.  `rfl`, so it is the parse — and so the two rows really do carry
+/-- §9.1 the `define` IS this.  `rfl`, so it is the parse — and so the two rows really do carry
     the same expression. -/
 theorem wd_grayCliff_lookup : wdD.find? (fun p => p.1 == "grayCliff")
     = some ("grayCliff", { params := ["w","W","tOff"], body := grayCliffBody }) := rfl
 
-/-- §7.2 the `.app` peel — one unit of fuel enters the `define`. -/
+/-- §9.2 the `.app` peel — one unit of fuel enters the `define`. -/
 theorem grayCliff_unfold (F : Nat) (c : Ctx) (We WWe Te : SExpr) :
     SExpr.evalF wdD (F+1) c (SExpr.app "grayCliff" [We, WWe, Te])
       = SExpr.evalF wdD F
@@ -1131,7 +1123,7 @@ theorem grayCliff_unfold (F : Nat) (c : Ctx) (We WWe Te : SExpr) :
   conv_lhs => rw [SExpr.evalF]
   rw [wd_grayCliff_lookup]; rfl
 
-/-- §7.3 **`grayCliff(w, W, tOff)` EVALUATES TO THE GRAY READ'S CLIFFORD.**
+/-- §9.3 **`grayCliff(w, W, tOff)` EVALUATES TO THE GRAY READ'S CLIFFORD.**
     FUEL `F+3`, for the same reason `readCliff` needs it: one unit enters `grayCliff`, one enters
     `popc`, one enters `bit`.  A row stated at `F+2` bottoms out inside the Σ and reads `0` at
     every summand — a well-typed FALSE claim, silently. -/
@@ -1158,7 +1150,7 @@ theorem v_grayCliff (F : Nat) (c : Ctx) (W WD TO : Nat) (TVa : Nat → Nat)
       W WD TO TVa rfl rfl rfl (fun j => hTc j)
 
 
-/-! ### §7a `wdGrayLookupAddAt` — read, add, un-read -/
+/-! ### §9a `wdGrayLookupAddAt` — read, add, un-read -/
 
 qparmspec_def rGA from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdGrayLookupAddAt"
 
@@ -1310,7 +1302,7 @@ theorem the_measured_grayLookupAddAt :
 #print axioms wdGrayLookupAddAt_refutes_a_wrong_clifford
 
 
-/-! ### §7b `wdGrayWindowStep` — copy the window in, Gray-read-and-add, copy it back out -/
+/-! ### §9b `wdGrayWindowStep` — copy the window in, Gray-read-and-add, copy it back out -/
 
 qparmspec_def rGS from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdGrayWindowStep"
 
@@ -1445,7 +1437,7 @@ theorem the_measured_grayWindowStep :
 #print axioms wdGrayWindowStep_specCostOK
 #print axioms wdGrayWindowStep_refutes_a_wrong_clifford
 
-/-! ### §7c `wdGrayWindowedMul` — A LOOP OVER A SELF-RECURSION
+/-! ### §9c `wdGrayWindowedMul` — A LOOP OVER A SELF-RECURSION
 
 **`cost_call_forRange_sum_env` CANNOT PRICE THIS CELL, AND THE REASON IS STRUCTURAL.**  That
 rule needs `groundAfter genv fc cell = true` at a NUMERAL `fc`, and `groundAfter` can NEVER be true

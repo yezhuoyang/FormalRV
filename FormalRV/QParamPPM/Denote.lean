@@ -206,26 +206,22 @@ def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.basisDefinedN
   | .app a b | .ite _ a b => a.basisDefinedN && b.basisDefinedN
 
-/-! ## §4. **THE ARROW** — `toQParamPPMAST` PRESERVES `Circ.denote`, EXACTLY.
+/-! ## §4. **THE ARROW** — `toQParamPPMAST` PRESERVES `Circ.denote`, EXACTLY, ON `basisSafe` PROGRAMS.
 
-THIS IS THE OBJECT A PREVIOUS HANDOFF CALLED MISSING AND A PROJECT.  It is neither: the two
-rails were built from the same interpreter over different leaves, so the agreement is a structural
-induction with no side condition and no error term.
+The two rails were built from the same interpreter over different leaves, so the agreement is a
+structural induction with no error term.  Its one side condition is `Circ.basisSafe`: the emitter
+applies `rotToPPM` at the leaf, so a `CX` already leaves it as three `π/4` rotations, which no
+bit-value semantics can follow (see `Circ.basisSafe`).
 
 AND IT INCLUDES THE MEASURED FRAGMENT.  `.measure → .meas` and `.cif → .cond` go straight
 through, because `c` here IS `Circ.denote`'s classical register and `.cond` reads the register the
 site names.  The prior divergence result (`TwoSemanticsBridge.dSem_denote_diverge_at_cif`) was
-about `Circ.toBaseCom`, which DISCARDS the slot index and reads a data WIRE instead — an artefact
-of that rail, which this one does not share.
+about a rail that reads the record as a QUBIT wire rather than as the classical slot — an
+artefact of that rail, which this one does not share.
 
 **AGREEMENT IS NOT FAITHFULNESS.**  Both sides erase `H`, `Rz` and `ctrl (Rz)` — `Circ.denote`
-by its own arms, this by sending them to `rot`, which it erases.  So the theorem is unconditional
-precisely because the two rails are blind in the SAME places.  Anything that needs the value column
-to mean something must carry `basisDefinedN` too.
-
-SCOPE: this is about `toQParamPPMAST`, the first of the emitter's three passes — the one its own table
-calls exact.  `compileGates`/`injectT` run AFTER it and take the leaves out of the basis fragment
-(a `CX` becomes three `π/4` rotations, none of them basis-definable). -/
+by its own arms, this by sending them to `rot`, which it erases — and `basisSafe` excludes them.
+Anything that needs the value column to mean something must carry `basisDefinedN` too. -/
 
 /-- THE LOOP CASE, ISOLATED.  All three loop forms fold a body over a list of indices, so the
 agreement propagates through `List.foldl` once — stated over an arbitrary index function so the

@@ -959,12 +959,11 @@ survive below under honest names, `measAdder_N_retired` still carries their disj
 re-derives the `N` line from configurations that are actually false.
 
 * **`measAdder_coherence_at_n2` (was `measAdder_N_false_at_coherence`).**  Written as a falsifier
-  for the SUPERSEDED computational-basis release (`Circ.mz`), where
-  `GE2021AdderWeldObstruction.meas_annihilates_disagreeing_offdiagonal` sends a disagreeing
-  off-diagonal to `0`.  The owner-authorised X-basis correction —
+  for the SUPERSEDED computational-basis release (`Circ.mz`), whose measurement sends a
+  disagreeing off-diagonal to `0`.  The owner-authorised X-basis correction —
   `H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)`, Gidney's measured AND-uncompute —
-  exists precisely to KEEP that off-diagonal, and the cited lemma is a Z-basis fact that no longer
-  applies to the shipped cells.  The old `measAdder_N_false_at` docstring said so itself ("with an
+  exists precisely to KEEP that off-diagonal, and the annihilation is a Z-basis fact that does not
+  apply to the shipped cells.  The old `measAdder_N_false_at` docstring said so itself ("with an
   X-basis release and its `CZ` fixup … the same equation would HOLD") and then kept the equation
   as a falsifier anyway.  ⇒ RELABELLED: believed TRUE, OPEN.
 * **`measAdder_S_at_width_one` (was `measAdder_N_false_at_width_one`).**  Its ONE surviving route
@@ -1354,8 +1353,8 @@ constituent facts SURVIVE and one is DEAD:
 THE TERM ALSO CHANGED FOR A SECOND, INDEPENDENT REASON: each release is no longer
 `measure 2 2 ⨾ cif 2 (X 2)` (`Circ.mz`, a COMPUTATIONAL-BASIS measure-and-reset) but Gidney's
 X-basis measured AND-uncompute, `H 2 ⨾ measure 2 0 ⨾ cif 0 ((X 1 ⨾ CZ 0 1 ⨾ X 1) ⨾ X 2)`
-(`measure 2 0`/`cif 0`, not `measure 2 2`/`cif 2`, since 2026-08-17 — see the bullet above).  That is
-the defect `GE2021/AdderWeldObstruction.lean` PROVED (`no_weld_exists`).
+(`measure 2 0`/`cif 0`, not `measure 2 2`/`cif 2` — see the bullet above).  The computational-basis
+release sends the disagreeing off-diagonals to `0`; the X-basis release keeps them.
 Note the consequence for §5's own caveat: the corrected release
 is STILL invisible to the basis-state rail (`runAt` sends `H` to the identity and `X t ⨾ CZ ⨾ X t`
 to the identity), so "visible only on the canonical path" is if anything more true than before.

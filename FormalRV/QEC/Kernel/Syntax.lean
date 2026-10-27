@@ -249,8 +249,9 @@ inductive QECStmt where
   `condMerge`, over a union.
 
   The targets must have pairwise-disjoint LOGICAL support for the batch to be physical.  That is
-  a well-formedness obligation, checked by `Syscall.PPMContract.batchDisjoint`, not by the monitor —
-  the monitor sees only patch indices. -/
+  a well-formedness obligation, checked on the targets by `Semantics.BR.batchDisjointAt` (and on
+  syscall requests by `Syscall.batchDisjoint`), not by the monitor — the monitor sees only patch
+  indices. -/
   | mergeBatch (tgts : List LTarget)
   /-- Run syndrome extraction for a symbolic number of rounds.
   `site` is §1b: the block read and the bits written.  `none` = not stated at this layer. -/

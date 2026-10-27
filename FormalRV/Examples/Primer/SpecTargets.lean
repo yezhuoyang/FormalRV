@@ -87,13 +87,10 @@ declare the same 13 unit names and 12 of the bodies are byte-identical.  Held to
 `rfl` rather than asserted in prose, because the handoff's "33 units" figure came from counting
 them file-by-file. -/
 
-/-- **THE WITNESS MOVED FROM `dim = 12` TO `dim = 14` ON 2026-09-03.**  `12` was admitted by the
-artifact's old third conjunct `base + 10*n + 2 ≤ dim` — and that is exactly the point at which the
-compiled gadget did NOT fit and `ppmSpecSat nparH` was FALSE (the loop needs 14 wires:
-`Examples/Primer/NparHPPMSpecSat.loopWires_12_1_is_false`).  So this "non-vacuity" witness was
-witnessing the defect.  The source line now reads `base + 13*n + 1 ≤ dim`; `14` is the least `dim`
-it admits at `n = 1, base = 0`, and the row holds there
-(`NparHPPMSpecSat.nparH_ppmSpecSat_canonical`). -/
+/-- **THE WITNESS IS `dim = 14` AT `n = 1, base = 0`**, the least `dim` that the row's third
+conjunct `base + 13*n + 1 ≤ dim` admits there.  That conjunct reserves the wires the compiled
+gadget's loop uses (14 at `n = 1`), so a witness below it would sit at a point where the gadget does
+not fit. -/
 theorem nparH_is_satisfiable : ppmSpecSat_nonvacuous nparH nparH_defs 64 := by
   refine ⟨14, [("n", 1), ("base", 0)], ?_, ?_⟩
   · have hn : Ctx.lookupVar

@@ -1,5 +1,3 @@
--- Narrowed from `import Mathlib` (this was the only bare-Mathlib file in the EkeraHastad subtree;
--- its dep chain is already narrow). Pure Finset/Int/Nat/ZMod arithmetic — no Complex/Matrix.
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Int.ModEq
 import Mathlib.Data.Int.GCD

@@ -202,8 +202,7 @@ clear a wire, so on their own this is a condition on the input state, exactly as
 
 **AND ON THE SECOND USE IN A GADGET THAT CONDITION IS FALSE.**  A `quarterRot` ENDS by measuring
 `anc[0]` in the X basis, leaving it in `|±>`; every `prepare` in a gadget targets the SAME wire
-`ancBase + a`.  Measured 2026-08-25
-(`.recycle_design/validate_quarterrot_ancilla_reuse.py`): one `quarterRot` from a clean ancilla
+`ancBase + a`.  Measured numerically: one `quarterRot` from a clean ancilla
 realises `S` to 1.1e-16 and `Z,X,Z` with the ancilla reset realises `H` to 1.7e-16, but `Z,X,Z`
 REUSING one wire leaves the data qubit **MAXIMALLY MIXED**.
 ⇒ `allocCircAt` now emits `Circ.mzInto` (measure-and-flip, i.e. a RESET) before these gates, so the
@@ -211,9 +210,8 @@ precondition is DISCHARGED BY THE EMITTER rather than assumed.  `PrepFromZero` i
 `toCircAt` — the non-allocating arrow, which has no slot counter and so cannot afford a reset — still
 needs it.  **Use `toCircFresh`.**
 
-`.cczState` IS REFUSED.  A `|CCZ>` resource is a THREE-qubit state and `prepMagic` names ONE
-wire, so there is nothing here to write that would be true.  Refusing is the correct semantics; the
-IR would have to name the other two wires first.  No corpus artifact prepares one. -/
+`.cczState` is the THREE-qubit `|CCZ>` state on the sites `a, a+1, a+2`: `H, H, CCX, H` from
+`|000>`, under the same precondition on each site. -/
 def prepCirc (ancBase a : GExpr) : MagicSpecies → Option Circ
   | .tState   => some (.seq (.H (.add ancBase a)) (tGate (.add ancBase a)))
   | .yState   => some (.seq (.H (.add ancBase a)) (sGate (.add ancBase a)))
@@ -269,7 +267,7 @@ THE FIVE REFUSALS ARE DELIBERATE AND EACH HAS A REASON:
   corpus artifact cannot contain one.
 * `.frameC` — an S-type Clifford frame.  Nothing emits one since the π/4 repair, `frameRefusals`
   forbids it, and giving it a circuit here would resurrect the constructor by the back door.
-* `.prepMagic .cczState` — see `prepCirc`.
+* `.parityC` — a record parity: `Circ` has no classical record write to interpret it by.
 * `.call` — `Circ.toBaseCom` refuses an un-inlined call too, so this is the rail's existing
   boundary rather than a new one.  Inline with `QParamPPMAST.substE` first. -/
 def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option Circ
@@ -302,7 +300,7 @@ def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option
       (toCircAt ancBase mBase measAnc off b).map (Circ.forRangeH v lo hi)
   | off, .forRangeDown v hi b =>
       (toCircAt ancBase mBase measAnc off b).map (Circ.forRangeDown v hi)
-  -- the five refusals
+  -- the other four refusals
   | _,   .rot _                 => none
   -- THE SIGN IS INERT HERE ONLY BECAUSE `.ppmRot` HAS NO CIRCUIT IMAGE AT ALL.  `Circ`'s one
   --   rotation gate is `Rz q k`, whose angle this repo fixes as NEGATIVE (`zGate = Rz q 0`,

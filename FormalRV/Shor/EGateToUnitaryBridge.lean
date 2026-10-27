@@ -154,11 +154,10 @@ theorem eGate_toCom_basis (dim : Nat) (g : EGate)
 
     The whole-circuit lift, applied to the measured `modExpAt`: on a clean basis
     input, the measured exponentiation's density channel reproduces the Boolean
-    value `EGate.applyNat (modExpAt …) f` — exactly the value the GE2021 weld
-    (`countOptimal_multiplyAdd_coset`) certifies computes `(a·y) mod N` in the
-    Gidney coset representation.  THIS is "the measured `modExpAt` acts as its
-    reversible unitary on the clean-ancilla encoded subspace", at the basis
-    level. -/
+    value `EGate.applyNat (modExpAt …) f`.  THIS is "the measured `modExpAt`
+    acts as its reversible unitary on the clean-ancilla encoded subspace", at the
+    basis level; that this value is `(a·y) mod N` in the Gidney coset
+    representation is the Boolean obligation §5 isolates. -/
 
 /-- **The measured count-optimal exponentiation acts as its Boolean semantics on
     clean basis states.**  Direct specialisation of `eGate_toCom_basis` to
@@ -199,9 +198,8 @@ theorem measuredModExpAt_acts_as_reversible_on_clean
     The lone genuinely-remaining work (the honest frontier) is supplying
     `egate_matches_rev` for the concrete `modExpAt`/windowed pair — i.e. proving
     the measured exponentiation's Boolean output equals the reversible windowed
-    multiplier's on each encoded basis state (the value identity the GE2021 weld
-    `countOptimal_multiplyAdd_coset` establishes for the multiply-add, here at
-    the full-circuit/encoded-layout granularity).  It is a Boolean (value-layer)
+    multiplier's on each encoded basis state, at the full-circuit/encoded-layout
+    granularity.  It is a Boolean (value-layer)
     obligation, NOT an amplitude one — the amplitude content is already
     discharged by `eGate_toCom_basis`. -/
 structure MeasuredEqualsReversibleOnEncoded

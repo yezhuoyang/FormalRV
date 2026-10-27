@@ -330,32 +330,6 @@ theorem bqLeafCopyRev_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
 #print axioms bqLeafCopyRev_refutes_a_wrong_clifford
 
 
-/-! ## §5 THE OTHER FIVE ROWS — BLOCKED, AND THE OBSTRUCTION IS MEASURED
-
-`bqTree`, `bqTreeRev`, `bqRead`, `bqReadRev`, `bqLookupAdd`.
-
-`bqTree` CALLS ITSELF (`babbushqrom.prog`, the `if d != 0` arm), and `bqRead`/`bqReadRev`/
-`bqLookupAdd` wrap it.  No rule on the `unrollAsc`/`unrollDown`/`unrollHead` rail applies, because
-there is no loop constructor in the body at all.
-
-✅ `QParamSpec/CostSelfRec.lean` PROVES THE RECURRENCE — `T 0 = l`, `T (d+1) = p + (T d + T d)` ⟹
-`T d = (2^d − 1)·p + 2^d·l`, one induction, axiom-clean, with a satisfiability witness.
-**IT IS NOT YET INSTANTIABLE AND THE OBSTRUCTION IS MEASURED, NOT GUESSED.** Unfolding a
-self-recursive skeleton one level gives a RIGHT-NESTED chain, and `elab_seq` spends one fuel per
-nesting level, so the two recursive children land at DIFFERENT fuels (`f − 6` and `f − 8` for
-`phPhaseWalkSkeleton`) while the rule wants both at one depth index.  The next step is a
-fuel-indexed statement (`∀ f, 6·d + 2 ≤ f → …`, induct) or a joint groundness+cost induction.
-
-`groundAfter` CANNOT HELP HERE, and it is worth knowing why: it is substitution-blind, so it
-cannot see `d` decrease, and it returns `false` for a self-recursive gadget at every numeral fuel.
-That is the exact opposite of its role in `CostCallLoop`, where it made the transport free.
-
-CONCRETE-DEPTH INSTANCES PRICE FINE TODAY — `bqTree`'s declared `toffoli: 2^d − 1` is exactly the
-closed form — so the gap is precisely the parametric step.  **SEVENTEEN rows tree-wide sit behind
-this one rule**, which makes it the highest-leverage item left on the campaign, ahead of breadth.
-DO NOT RE-SURVEY THESE FIVE. -/
-
-
 /-! ## §5 `bqTree` — THE SECOND Σ-LEAF SELF-RECURSION, AND `i` IS NOT A FREE INDEX
 
 `bqTree` is the same SHAPE as `ulGrayWalk`: a binary self-recursion whose leaves are table reads,

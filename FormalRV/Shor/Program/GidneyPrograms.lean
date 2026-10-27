@@ -85,43 +85,35 @@ in `Library/`, so nothing here is quoted from it.
 
 WHY THE FIXUP IS `X t ⨾ CZ r t ⨾ X t` AND NOT A BARE `CZ r t`.  At each carry's fire time —
 AFTER `forward ⨾ finalCxCascade`, where `target_j = a_j ⊕ b_j` — the measured carry holds
-`read ∧ ¬target`, NOT `read ∧ target`.  `Shor/MeasuredAdderCarryPhys.lean:11-26` derives this from
-`Gidney.post_forward_final_cx_invariant` and gives the counterexample (`a=1, b=0, c=0`: fire value
-`0` while `read ⊕ target = 1`).  So the residual phase to cancel is `(-1)^(r ∧ ¬t)`, implemented
+`read ∧ ¬target`, NOT `read ∧ target` (at `a=1, b=0, c=0`, for example, the fire value is `0`
+while `read ⊕ target = 1`).  So the residual phase to cancel is `(-1)^(r ∧ ¬t)`, implemented
 Clifford-ly — no `Z` gate — as `X t ; CZ r t ; X t`.
-`Shor/MeasuredANDNUncompute.andn_constraint_differs_from_and` (:313) pins that the PLAIN
-`measANDUncompute` is the wrong cell here; `Shor/GidneyControlledStepPhys.lean:196-199` records the
-same finding at the same sites.
+So the PLAIN `measANDUncompute` (`Shor/MeasuredANDUncompute.lean`) is the wrong cell here.
 
-THIS CELL IS `MeasuredANDNUncompute.measANDNUncompute dim r t c` WRITTEN IN `GateLang`
-(`Shor/MeasuredANDNUncompute.lean:52-58`):
+THIS CELL IS THE MEASURED ANDN-UNCOMPUTE, WRITTEN IN `GateLang`:
 
     H c ; meas c (X t ; CZ r t ; X t ; X c) cskip
 
-and the theorem the corrected adder rests on is `measANDNUncompute_perfect` (:264) — on
-`Σ αᵢ |gᵢ⟩` with `gᵢ c = gᵢ r ∧ ¬(gᵢ t)` on the support, the channel returns the PURE density of
-`Σ αᵢ |gᵢ with c cleared⟩`: coefficients intact, ancilla released as |0⟩, ZERO Toffoli.  Its own
-docstring says it "is what a CORRECTED measured Gidney adder must rest on".  The hypotheses are
-only `r,t,c < dim`, `r ≠ t`, `r ≠ c`, `t ≠ c`, and the ANDN constraint held INDEPENDENTLY by each
-branch — in particular NO branch-agreement on the measured carry.  That absence is the whole
-content, and it is what `ProgramAdapters/GE2021/AdderWeldObstruction.lean` proves the superseded
-`Circ.mz` cell cannot deliver.
+and the property the corrected adder rests on is: on `Σ αᵢ |gᵢ⟩` with `gᵢ c = gᵢ r ∧ ¬(gᵢ t)` on
+the support, the channel returns the PURE density of `Σ αᵢ |gᵢ with c cleared⟩`: coefficients
+intact, ancilla released as |0⟩, ZERO Toffoli.  It needs only `r,t,c < dim`, `r ≠ t`, `r ≠ c`,
+`t ≠ c`, and the ANDN constraint held INDEPENDENTLY by each branch — in particular NO
+branch-agreement on the measured carry, which the superseded `Circ.mz` cell cannot deliver.
 
 SPELL THE CORRECTION AS `Circ.CZ`, NOT AS `H t ⨾ CX r t ⨾ H t`.  Two independent reasons:
 
  (A) THE BIT-VALUE RAIL.  `Circ.runAt`/`Circ.applyNat` map `.H` to the IDENTITY
      (`GateLang.lean:949`, `:260`).  With the `H ; CX ; H` spelling the fixup would evaluate on the
      value rail as a BARE `CX r t` under the `cif`, silently XOR-ing read into target whenever the
-     carry fires — breaking `ProgramFuzz.lean:171-186` (the SEM adder fuzz) and every `applyNat`
-     weld.  With `Circ.CZ = ctrl r (Rz t 0)`, `runAt` gives `ctrl → Rz → identity`, so
+     carry fires — breaking every `applyNat` weld.  With `Circ.CZ = ctrl r (Rz t 0)`, `runAt` gives `ctrl → Rz → identity`, so
      `X t ⨾ CZ r t ⨾ X t` is EXACTLY the identity on bit values and the whole release has
      bit-for-bit the same value semantics as the `Circ.mz` it replaces.  Every value-level guard
      survives unchanged — which is also why no value test could ever have caught the old defect.
  (B) THE REASON THE CORRECTED QROM READER USED `H ; CX ; H` IS GONE.  `:261-267` below warns that
      `Circ.CZ` lowers to a five-gate `controlled_Rz` at `λ = -π`, leaving
-     `controlled_Rz(-π) ≡ BaseUCom.CZ` to prove.  That lemma NOW EXISTS:
-     `PhaseLayerSemantics.lean:77` `uc_eval_controlled_Rz_neg_pi_eq_CZ` and `:106`
-     `circCZ_c_equiv_embedU_CZ` (hypothesis-free at distinct in-range wires).
+     `controlled_Rz(-π) ≡ BaseUCom.CZ` to prove.  `QParamSpec/Basis/CZBasis.lean` has it:
+     `toBaseCom_cz` is what `Circ.CZ` lowers to, and `f_to_vec_cz` shows that term acts as `CZ`
+     on basis states at distinct in-range wires.
 
 THE PARENTHESES ARE LOAD-BEARING.  `⨾` is `infixr:25` (`GateLang.lean:212`), so the `cif` body
 must be written `(P) ⨾ X c` — i.e. `seq P (X c)`, with `X c` LAST at the TOP `seq`.  That is
@@ -135,7 +127,7 @@ at `:268-274` below. -/
 
     X-basis measure (`H` then `measure`), then on outcome 1 the Clifford phase fixup
     `X t ⨾ CZ r t ⨾ X t` and the reset `X c`.  This is
-    `MeasuredANDNUncompute.measANDNUncompute` written in `GateLang`; the association is
+    measured ANDN-uncompute written in `GateLang`; the association is
     `CircMzFragment.mxRzCell`'s (`X c` LAST, at the top `seq`), which is what `isMxRz` recognises
     and what `Unlookup/MeasuredRelease.measStep` builds.  All Clifford: no `T`, no Toffoli, no `Z`
     — so no resource claim moves. -/
@@ -223,15 +215,10 @@ def gidneyGadgets : GadgetEnv :=
     -- fixup".  `Circ.mz q = measure q q ⨾ cif q (X q)` (`GateLang.lean:226`) is a
     -- COMPUTATIONAL-BASIS measure-and-reset: no `H`, no `CZ`, no phase fixup at all.
     --
-    -- It was PROVED wrong, not merely suspected.  `ProgramAdapters/GE2021/AdderWeldObstruction.lean`
-    -- shows at abstract `dim`, all `#verify_clean`:
-    --   · `meas_annihilates_disagreeing_offdiagonal` (:67) — a `Com.meas` sends |f₁⟩⟨f₂| to 0 when
-    --     the branches disagree on the measured wire (decoherence, stated independently of the
-    --     adder);
-    --   · `branches_admissible_and_disagree` (:109) — two branches BOTH satisfying the carry
-    --     constraint `c = r ∧ ¬t` that DISAGREE on the carry, so that hypothesis is SATISFIABLE;
-    --   · `no_weld_exists` (:167) — therefore the Z-basis release and the physical channel are
-    --     DIFFERENT CHANNELS and no weld between them is possible.
+    -- It is wrong, not merely suspect: a `Com.meas` sends |f₁⟩⟨f₂| to 0 when the branches
+    -- disagree on the measured wire, and two branches can BOTH satisfy the carry constraint
+    -- `c = r ∧ ¬t` while DISAGREEING on the carry, so the Z-basis release and the physical channel
+    -- are DIFFERENT CHANNELS.
     -- The adder still computed `a+b` correctly on every COMPUTATIONAL-BASIS input and was wrong on
     -- superpositions: the canonical invisible-to-value-tests defect.  That is exactly why the fix
     -- had to be a PROGRAM change (owner-authorised) and not a weakened spec.

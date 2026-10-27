@@ -1089,8 +1089,9 @@ def prettyFile (f : SysFile) : String :=
 /-! ## §6. THE ASSOCIATIVITY NORMAL FORM — what the text CANNOT carry.
 
 `pretty` renders `seq` as a line break, so the tree shape of a `seq` spine is not in the listing.
-`seqNorm` is the right-nested representative the reader returns, and `pretty_seqNorm_eq` (proved
-in `RoundTrip.lean`) is the statement that this loses nothing OBSERVABLE: the two print alike. -/
+`seqNorm` is the right-nested representative the reader returns.  `RoundTrip.lean` checks by
+`#guard` that this loses nothing OBSERVABLE on its examples: a program and its `seqNorm` print
+alike. -/
 
 mutual
 

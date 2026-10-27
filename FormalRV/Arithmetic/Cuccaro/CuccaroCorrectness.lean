@@ -23,39 +23,9 @@ open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.Framework.Boolean
 
-/-! LANE REAP 2026-08-13 — SIX THEOREMS AND A WHOLE SEMANTICS DELETED FROM HERE.
+/-! ## `Gate.applyNat`-level local semantics for Cuccaro MAJ/UMA
 
-`FormalRV/Core/Semantics.lean` defined a SECOND basis-state semantics on the `Gate` IR —
-`State n := Fin n → Bool` with `Gate.apply`, `State.getBit`, `State.flipBit`, `mkState3`,
-`implements` — alongside the one everybody actually uses, `Gate.applyNat : Gate → (Nat → Bool) →
-(Nat → Bool)`.  Two basis-state semantics on one IR is exactly the disease: "the gadget is
-correct" becomes unfalsifiable because there is always a rail on which it is.
-
-That whole module had EXACTLY six consumers, all of them here, all closed 3-bit statements at the
-fixed qubits (0,1,2) discharged by `decide`:
-
-  cuccaro_MAJ_writes_xor_a / _xor_b / _majority,  MAJ_then_UMA_restores_a / _writes_sum / _restores_c
-
-Every one is a CONSTANT INSTANCE of a parametric theorem that already exists and is the one the
-rest of the repo cites:
-
-  cuccaro_MAJ_writes_xor_a   ⊑ `cuccaro_MAJ_at_a`      (below, 15 external sites)
-  cuccaro_MAJ_writes_xor_b   ⊑ `cuccaro_MAJ_at_b`      (below, 14 external sites)
-  cuccaro_MAJ_writes_majority⊑ `cuccaro_MAJ_at_c`      (below, 13 external sites)
-  MAJ_then_UMA_restores_a    ⊑ `cuccaro_UMA_undo_MAJ_a` (`CuccaroFull.lean`)
-  MAJ_then_UMA_writes_sum    ⊑ `cuccaro_UMA_undo_MAJ_b` (`CuccaroFull.lean`)
-  MAJ_then_UMA_restores_c    ⊑ `cuccaro_UMA_undo_MAJ_c` (`CuccaroFull.lean`)
-
-The survivors are strictly stronger: arbitrary distinct wires `a b c : Nat`, arbitrary state
-`f : Nat → Bool`, proved by rewriting rather than by enumerating 8 bit patterns.  So the deletion
-loses no fact — it removes a duplicate rail plus six `decide` proofs.  Do NOT reintroduce a
-`Fin n → Bool` gate semantics: state new gadget facts against `Gate.applyNat`, parametrically.
-Original module saved at `.autoresearch/ge2021/salvage/lane-reap/Semantics.lean`. -/
-
-/-! ## Tick 41 — Gate.applyNat-level local semantics for Cuccaro MAJ/UMA.
-
-The above lemmas use `apply`/`State 3` (3-bit explicit state).  For
-chain-level reasoning we need `Gate.applyNat`-level lemmas on
+For chain-level reasoning the lemmas below are stated against `Gate.applyNat` on
 `Nat → Bool` state functions, with explicit qubit-index hypotheses.
 
 ### Local formulas (derived by direct trace through `Gate.applyNat`)

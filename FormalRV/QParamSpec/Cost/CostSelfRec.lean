@@ -320,19 +320,14 @@ theorem selfrec_matches_the_phaseup_block (d : Nat) :
           rot := 0, meas := 0 } := by
   simp [scale, Nat.mul_comm]
 
-/-! ## §4 WHAT IS STILL OWED, STATED PRECISELY
+/-! ## §4 THE Σ-LEAF CASE
 
-`bqTree`'s `clifford` and `ulGrayWalk`'s are **not** of the form above: their leaf is
-`popc(nWord, T[tOff + v + k])`, a DIFFERENT table row per leaf, so the block reads
-`(2·(2^d − 1)) + (Σ k < 2^d . popc(nWord, T[tOff + v + k]))`.  The generalisation is the same
-induction with the leaf indexed by its position in the frontier:
-
-    T d j = (2^d − 1)·p + Σ_{k < 2^d} l (j + k)
-
-and the step needs `Finset.range` splitting at `2^d` (`Finset.sum_range_add`-shaped) rather than
-`scale_step`'s doubling.  Recorded in prose, NOT stubbed as a theorem: a `: True := trivial`
-placeholder is decoration, and this file's whole point is that a rule must be checked against
-something. -/
+`bqTree`'s `clifford` and `ulGrayWalk`'s are **not** of the constant-leaf form above: their leaf is
+a DIFFERENT table row per leaf, so the block reads
+`(2·(2^d − 1)) + (Σ k < 2^d . popc(nWord, T[tOff + v + k]))`.  §2c's
+`cost_selfrec_binary_leafsum_fueled` is that rule, with the index split `sum_range_two_mul_split`
+(§2c′); `CorpusArithResourceBabbushQROM.bqTree_cost` and
+`CorpusArithResourceGrayWalk.ulGrayWalk_cost` instantiate it. -/
 
 /-! ## §5 THE AXIOM GATE -/
 

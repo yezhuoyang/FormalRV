@@ -260,12 +260,10 @@ theorem exec_follows_scan (M : Device) : ∀ (p : QECProg) (env : String → Nat
             exact exec_follows_scan M body e σ σ x y hscb hx hxy
           · rw [if_neg hbal] at hsc; simp at hsc
 
-/-! ## §4. NO LEAKED GRANT, NO DANGLING SEAM.
+/-! ## §4. NO LEAKED GRANT, NO DANGLING SEAM. -/
 
-The corollary the refinement theorem needed and did not have. -/
-
-/-- **A DISCIPLINED PROGRAM RETURNS EVERY CORRIDOR IT TAKES.**  This discharges
-`Refinement.kernel_refines_protocol`'s two hypotheses instead of assuming them. -/
+/-- **A DISCIPLINED PROGRAM RETURNS EVERY CORRIDOR IT TAKES.**  From an empty-flag start, a
+program that passes `syscallOK` ends with no grant held and no merge open. -/
 theorem no_leak (M : Device) (env : String → Nat) (p : QECProg) (s t : Kern)
     (hok : syscallOK p = true) (hs : flagsOf s = ⟨false, false⟩)
     (h : exec M env p s = some t) : t.grant = none ∧ t.merging = false := by

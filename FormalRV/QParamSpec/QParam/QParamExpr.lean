@@ -333,7 +333,7 @@ def SProp'.subst (fuel : Nat) (v : String) (r : SExpr) : SProp' → SProp'
 
 /-! ## §4 THE ONE INTERPRETER
 
-`SExpr.eval` and `SProp'.holds` are the ONLY functions out of these types.  There is no
+`SExpr.evalF` and `SProp'.holds` are the ONLY functions out of these types.  There is no
 `evalNat`, no `holdsAt`, no per-lane unfolding set — the mistake `SpecAst.lean` §0.1's rule 0
 already forbids for `SProp`, restated here because this type is new and the rule must arrive with
 it rather than after it. -/

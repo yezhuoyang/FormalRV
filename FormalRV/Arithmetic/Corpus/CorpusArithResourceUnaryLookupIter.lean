@@ -910,28 +910,11 @@ example (aenv : ArrEnv) : Circ.cost? [] aenv (elabAt ulG aenv 24 []
   ulAddrFlips_cost 20 5 9 [] aenv
 
 
-/-! ## §7 WHAT THIS FILE DOES **NOT** CLOSE
+/-! ## §7 THE ROWS PRICED ELSEWHERE
 
-`unarylookup.prog` has TEN gadgets.  Four were closed by `CorpusArithResourceUnaryLookup`, three
-are closed here, and THREE remain:
-
-  * **`ulMultiIteration`** — ORDINARY WORK, not a blocker.  Its body is a call-cell loop whose cell
-    is `ulIteration` REINDEXED `k ↦ 2^w − 1 − k`, so the cost side is
-    `CostCallLoop.cost_call_forRange_sum_env` (the cell varies with `k`, so the Σ form, not the
-    constant one) followed by `Finset.sum_range_reflect` — exactly the two rails §3 already spends.
-    MEASURED at `(w,W) = (2,4)` over the table `[5,3,9,14]`: `(t,toff,cliff) = (112,16,17)`, and
-    the `.prog`'s `Σ v < 2^w . (2(w−popc(w,v)) + popc(W, T[tOff+v]))` evaluates to `[6,4,4,3]`
-    summing to **17** — it AGREES.  What it still needs is the SPEC side: the declared value is
-    an `SExpr.sum`, so it wants `QParamEval.evalF_sum_nat` at a summand that contains BOTH a
-    `SExpr.sub` (needing §1's `popcN_le` under the binder) and a `SExpr.idx`.  That is assembly,
-    not a missing rule.  `hfc` forces the row's fuel: `groundAfter` must be certified at a
-    NUMERAL exceeding the cell's call depth, so the statement has to be at `F + 14`, not `F + 11`.
-
-  * **`ulGrayWalk`, `ulGrayRead`** — BLOCKED, and by the one blocker the campaign already knows:
-    `ulGrayWalk` CALLS ITSELF (`unarylookup.prog:146`), so no rule on the
-    `unrollAsc`/`unrollDown`/`unrollHead` rail applies and `QParamSpec/CostSelfRec.lean` — which
-    proves the recurrence — is not yet instantiable.  Do NOT re-survey these: the obstruction is
-    measured and recorded (the two recursive children land at `f − 6` and `f − 8`, two fuel apart,
-    while the rule wants both at one index).  Seventeen rows tree-wide sit behind it. -/
+`unarylookup.prog` has ten gadgets.  The four prefix-ladder rows are priced in
+`CorpusArithResourceUnaryLookup`, four rows here, and the self-recursive `ulGrayWalk` and its root
+call `ulGrayRead` in `CorpusArithResourceGrayWalk` (`ulGrayWalk_specCostOK`,
+`ulGrayRead_specCostOK`). -/
 
 end FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter

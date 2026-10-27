@@ -355,8 +355,8 @@ What is missing is not a proof but two pieces of DATA, and naming them is more u
 /-- **THE REMAINING OBLIGATION.**  To run a logical program `p` on the code, one must supply, for
 every measurement of `p`, a `Realization` of its encoded target on the gadget of its layer.
 
-`BatchEncoding.encodeBatch` already provides the encoding half (logical address → symplectic vector
-via the `EncBasis`); what is absent is the gadget library covering the targets a given program
+Both halves are absent: the encoding of the program's Pauli-product targets as symplectic vectors
+(logical address → symplectic vector), and the gadget library covering the targets a given program
 actually names, plus the scheduler that groups them into logically disjoint layers.
 
 Neither is assumed anywhere above: `Layer.all_decode` is stated about a layer that has been

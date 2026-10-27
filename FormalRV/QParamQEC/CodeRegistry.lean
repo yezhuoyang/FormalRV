@@ -88,9 +88,8 @@ def code? (nm : String) : Option CSSCode :=
 **`k` IS THE REGISTRY'S, NOT `derivedK`'s, AND THAT IS A WEAKER CHECK.**  `derivedK c` is
 `n − rank Hx − rank Hz`; MEASURED, `rank lp20.hx` ALONE is 222 s, so `derivedK lp20` is ~7.5 min and
 would be paid by every parse of every file naming the code.  The number below is `lxBits.length`,
-tied to it by the `#guard` on lengths and to `derivedK` by `scripts/probes/ProbeRegistryK.lean` — which is
-off path and must actually be RUN when a `BasisImport` is regenerated.  Nothing in the build
-enforces that, which is the honest residual risk of this module. -/
+tied to it by the `#guard` on lengths.  Nothing in the build ties it to `derivedK`, which is the
+honest residual risk of this module. -/
 def nk? (nm : String) : Option (Nat × Nat) :=
   match canon nm with
   | some "LP16"   => some (2610,  744)
@@ -150,13 +149,13 @@ support the paper's ancilla graph is built on.  MEASURED: 1.43 s for `lp20`'s 24
 /-! AND THE GUARD ABOVE IS NOT VACUOUS — a vector WITH a bit at `n` fails it. -/
 #guard !([(1 <<< 15 : Nat)].all (fun m => (m >>> 15) == 0))
 
-/-! `LPTiny`'s basis is the one this tree has a KERNEL-CHECKED certificate for
-(`LPTinyBasisFullCert.lean`), so the pin fixture's data is pinned here too, by value. -/
+/-! `LPTiny` is the pin fixture, with its basis from
+`QEC/Codes/LiftedProduct/LPTinyBasisImport.lean`, so its data is pinned here too, by value. -/
 #guard bits? "LPTiny" == some ([0xc, 0x11, 0x22], [0x44, 0x81, 0x102])
 #guard nk? "LPTiny" == some (15, 3)
 /-! …and `LPTiny` really is constructible at that `n`, so the registry's `n` is not a wish.
-The same check for `lp16`/`lp20`/`lp24`/`lpproc` is OFF PATH (`ProbeRegistryK.lean`): forcing
-`Instances.lp20` is ~15 s, which a build should not pay. -/
+The same check for `lp16`/`lp20`/`lp24`/`lpproc` is not made here: forcing `Instances.lp20` is
+~15 s, which a build should not pay. -/
 #guard (code? "LPTiny").map CSSCode.n == some 15
 
 end FormalRV.QParamQEC.CodeRegistry

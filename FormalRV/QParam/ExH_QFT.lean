@@ -1274,8 +1274,8 @@ theorem rz_angle_neg (k : Nat) : -(Real.pi / (2 : ℝ) ^ k) < 0 := by
     because `Rz` is `diag(1, e^{iλ})` (`U_Rz λ = R 0 0 λ`, `QuantumGate.lean:106`) and therefore
     `2π`-periodic: chaining the phases `−π/2^j` for `j = 0 … k` gives total angle
     `−2π + π/2^k`, which is `+π/2^k` modulo `2π`. This is that arithmetic identity — the piece a
-    merge would rest on. What is still MISSING, and is not proved anywhere in this file or the
-    tree, is the target-side periodicity lemma `uc_eval (Rz (θ + 2π) q) = uc_eval (Rz θ q)`. -/
+    merge would rest on. The target-side periodicity is `FormalRV.Framework.Rz_periodic`
+    (`Core/UnitarySem/CircuitEquivalences.lean`): `Rz (θ + 2π) q ≡ Rz θ q`. -/
 theorem rz_chain_angle_sum (k : Nat) :
     ((List.range (k + 1)).foldl (fun acc j => acc + Real.pi / (2 : ℝ) ^ j) 0)
       = 2 * Real.pi - Real.pi / (2 : ℝ) ^ k := by

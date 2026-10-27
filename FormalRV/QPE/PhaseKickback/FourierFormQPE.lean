@@ -20,7 +20,7 @@ open FormalRV.Framework.BaseUCom
 
 Converts the abstract `phase_projector_product ζ m` matrix into an
 explicit phase-weighted sum over basis-control states. This is the
-state shape that QFTinv will consume in the next pass. -/
+state shape that `QFTinv` consumes. -/
 
 /-- **Control bit at position `i`.** Boolean indicator of whether the
 `i`-th qubit of `x : Fin (2^m)` (viewed via the framework's `padEquiv`
@@ -195,7 +195,7 @@ theorem phase_projector_product_on_kron_basis
 /-- **PHASE-WEIGHTED FORM OF THE UNIFORM CONTROL SUM.** Applying the
 phase-projector product to the H-prepared uniform superposition yields
 the phase-weighted sum over basis-control states. This is the state
-shape that QFTinv will consume in the next pass.
+shape that `QFTinv` consumes.
 
 Proof: `Matrix.mul_smul` pulls the prefactor through, `Matrix.mul_sum`
 distributes over the sum, then `phase_projector_product_on_kron_basis`
@@ -373,11 +373,9 @@ weighting), the composition `H^⊗m ; controlled_powers (shifted f) m`
 applied to `|0^m⟩ ⊗ |ψ⟩` produces the phase-weighted Fourier
 superposition `(1/√2^m) · ∑_x exp(2πi · x · θ) · |x⟩ ⊗ |ψ⟩`.
 
-This is the state shape that a *real* `QFTinv` would consume to produce
-`qpe_phase_state m θ ⊗ ψ`. The current `QFTinv` in
-`Framework/QPE.lean` is a stub (see `QFTinv_is_stub` below); closing
-`QPE_MMI_correct` further requires either implementing the real QFTinv
-circuit or porting a QFT semantic axiom. -/
+This is the state that the inverse QFT consumes: `QFTinv` (`QPE/QPE.lean`) is
+`real_QFTinv_layer`, whose matrix is the inverse QFT by
+`uc_eval_real_QFTinv_layer_eq_IQFT_matrix`. -/
 theorem QPE_pre_QFT_on_eigenstate_fourier_form
     {m anc : Nat} (hmanc : 0 < m + anc) (hm : 0 < m)
     (f : Nat → FormalRV.Framework.BaseUCom anc)
@@ -404,24 +402,5 @@ theorem QPE_pre_QFT_on_eigenstate_fourier_form
   apply Finset.sum_congr rfl
   intro x _
   rw [phase_prefix_qpe_eq_exp_val m θ x]
-
-/-! ### Status of QFTinv: currently a stub
-
-The `QFTinv` definition at `Framework/QPE.lean:36` is `invert (QFT n)`,
-where `QFT n` is itself a stub equal to `npar_H n`. Consequently
-`QFTinv n = invert (npar_H n)`, which is *not* the inverse quantum
-Fourier transform — it is just inverted Hadamards.
-
-The following two theorems document this honestly. Any post-QFT
-theorem that pretended to convert the Fourier-weighted superposition
-above into `qpe_phase_state m θ` would be unsound until `QFT`/`QFTinv`
-are replaced with their real circuit definitions. -/
-
--- HISTORICAL: `QFTinv_is_stub` proved `QFTinv n = invert (npar_H n)`
--- when `QFTinv` was a stub. Replaced 2026-05-26: `QFTinv n :=
--- real_QFTinv_layer n`, the actual recursive inverse-QFT circuit. The
--- correctness theorem is now `uc_eval_real_QFTinv_layer_eq_IQFT_matrix`
--- in `PostQFT.lean`.
-
 
 end FormalRV.SQIRPort

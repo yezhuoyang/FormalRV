@@ -51,48 +51,35 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam.ExJK (hasToffoli)
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §1. THE OLD CLAUSE — WHY IT WAS FALSE, AND WHY IT IS **STILL** FALSE FOR A NEW REASON
+## §1. THE `R` CLAUSE, AND WHAT IS KNOWN ABOUT IT
 
-### THE CLAUSE, VERBATIM (`FormalRV/QParamSpec/Shor.lean` §9)
+### THE CLAUSE, VERBATIM (`FormalRV/Examples/Shor/GadgetSpec.lean` §9)
 
     abbrev shor_R_holds : Prop :=
       ∃ ce : CostExpr,
         Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 FormalRV.QParamSpec.Programs.shor) = some ce
           ∧ shor_R_count ce
 
-### WHAT §1 USED TO SAY, AND WHY IT NO LONGER HOLDS (2026-08-20)
+### `shor_R_count` IS REACHED, AND THE CLAUSE IS OPEN
 
-It said: *"`Circ.costSymN`'s `.ctrl` arm INCREMENTS the accumulated control count and its `.CCX`
-arm asks `xCtrlCost (n+2)`; at `n = 1` that is `xCtrlCost 3 = none`.  ⇒ `Circ.costSym` of the whole
-program is `none`, so the `∃ ce` cannot be met and `shor_R_count` is never reached."*
+`xCtrlCost` is total, so `Circ.costSym` of the whole program is `some` and `shor_R_count` is
+reached; `FormalRV.Examples.Shor.Spec.shor_costSym_isSome` is the kernel `rfl`.  At the pin
+`m = bits = 3`, `N = 15`, `a = 2`, `ainv = 8` the program's counts are:
 
-`xCtrlCost` is now TOTAL — §2's verdict was acted on — so **`Circ.costSym` of the whole program is
-`some` and `shor_R_count` IS reached.**  `FormalRV.Examples.Shor.Spec.shor_costSym_isSome` is the kernel `rfl`.
+| clause | count |
+|---|---|
+| `meas`  | 3     |
+| `toff`  | 3675  |
+| `rot`   | 15554 |
+| `t`     | 25729 |
 
-### AND THE CLAUSE IS STILL FALSE — AT `shor_R_count`, NOT BEFORE IT
+These counts refute the earlier `R2`/`R3`, closed forms for the uncontrolled multiplier
+(`shor_R_count_uncontrolled_is_false`), and satisfy the current clauses, which are stated over the
+controlled multiplier (`shor_R_count_controlled_holds_at_pin`).  `shor_R_holds` is a `∀ env` claim
+and stays open. -/
 
-`FormalRV.QParamSpec.shor_R_holds_is_false` now proves it THROUGH the count, at a `W`-admitted point
-(`m = bits = 3`, `N = 15`, `a = 2`, `ainv = 8`):
-
-| clause | wants | is | verdict |
-|---|---|---|---|
-| `R1` `meas = m`            | 3    | 3         | ✅ |
-| `R2` `toff ≤ m·16·bits²`   | ≤432 | **3675**  | ❌ |
-| `R3` `rot = (m−1)(m−2)`    | 2    | **15554** | ❌ |
-| `R4` `2(m−1) ≤ t`          | ≥4   | 25729     | ✅ |
-
-`R2` and `R3` are closed forms for the **UNCONTROLLED** multiplier, and the program runs it under
-`ctrl j`.  `modMulToffoli bits = 16·bits²` is exact for the uncontrolled cell; the controlled cell
-is 552 / 1223 / 2190 Toffolis at `bits = 2/3/4`.  So the fault has moved from the TOOL to the SPEC
-CLAUSES, which is `Shor.lean` §9a's VERDICT 3.
-
-The clause is no longer false OUTRIGHT (at every parameter point) — it is false at the exhibited
-point, which is all a refutation needs and all this file now claims. -/
-
-/-- **THE OBSTRUCTION AT ABSTRACT CONTROL DEPTH AND ABSTRACT INDICES.**  `FormalRV/QParamSpec/Shor.lean`
-    §6 states this only at depth `1` (`controlled_toffoli_has_no_symbolic_cost`); the depth is not
-    special, and stating it at `n + 1` is what makes "nesting the cell deeper cannot rescue it" a
-    theorem rather than a remark. -/
+/-- **A TOFFOLI HAS A SYMBOLIC COST AT EVERY CONTROL DEPTH AND ALL INDICES.**  At depth `n + 1`
+    the `.CCX` arm prices the `ctrlBlocks` expansion of the controlled Toffoli. -/
 theorem ccx_has_a_symbolic_cost_under_any_control (n : Nat) (a b d : GExpr) :
     Circ.costSymN (n + 1) (Circ.CCX a b d)
       = some (CostExpr.lit (blocksCost (ctrlBlocks (n + 1) (0, 1)))) := rfl
@@ -149,14 +136,9 @@ theorem costSymN_ctrl (n : Nat) (q : GExpr) (b : Circ) :
 theorem costSymN_embed (n : Nat) (o : GExpr) (b : Circ) :
     Circ.costSymN n (Circ.embed o b) = Circ.costSymN n b := rfl
 
-/-! **`hR_slot_is_false` AND `shorSpec_structuralSlotsFilled_is_unfillable` ARE RETRACTED,
-2026-08-20 (SAME DAY, LATER STILL).**
+/-! **THE `R2`/`R3` CLAUSES ARE STATED OVER THE CONTROLLED MULTIPLIER.**
 
-Both were citations of `FormalRV.QParamSpec.shor_R_holds_is_false`, and that theorem is gone: §1's table
-was a refutation of `R2`/`R3` AS THEY WERE STATED, and §5's ledger item 4 — *"`R2`'S CONSTANT MUST
-BE RE-DERIVED — THIS IS NOW THE ONLY THING BLOCKING THE `R` COLUMN"* — has been acted on.
-
-**THE RE-DERIVATION, AND WHY ITS CONSTANTS ARE NOT FITTED.**  `FormalRV/QParamSpec/Shor.lean` §6 now
+**THE RE-DERIVATION, AND WHY ITS CONSTANTS ARE NOT FITTED.**  `FormalRV/Examples/Shor/GadgetSpec.lean` §6 now
 carries `modMulCnot bits := 44·bits² + 15·bits` and
 `modMulToffoliCtrl bits := 6·modMulToffoli bits + modMulCnot bits`, both read off
 `FormalRV/Examples/Shor/ShorLegacy.prog`'s gadget tree by the SAME walk that yields `modMulToffoli`'s
@@ -172,7 +154,7 @@ as `FormalRV.Examples.Shor.Spec.shor_R_count_uncontrolled_is_false`.
 
 **`shor_R_holds` IS OPEN, NOT PROVED.**  Nothing below discharges it, and no theorem in this
 tree does.  `FormalRV.Examples.Shor.Spec.shor_R_count_controlled_holds_at_pin` (one point, kernel `rfl`) and
-`Shor.lean` §11's 4 320-environment sweep are SATISFIABILITY evidence for a `∀ env` claim, which is
+`GadgetSpec.lean` §11's 4 320-environment sweep are SATISFIABILITY evidence for a `∀ env` claim, which is
 exactly what a `#guard` is never allowed to be mistaken for. -/
 
 /-- **A RESTATEMENT OF `shor_R_count` IS NOW EXACTLY WHAT IS NEEDED.**
@@ -381,7 +363,7 @@ imported, not restated. -/
 /-- **`meas = m` AND `cliff = m` FOR THE MEASUREMENT BAND'S COST EXPRESSION, AT EVERY
     ENVIRONMENT** — the closed form of `shor_R_count`'s `R1` line.
     `cliff = m`, not `2m`: the record migration replaced `Circ.mzRecord`'s `CX` copy with
-    `Circ.mzInto`, so only the reset `X` survives (`FormalRV/QParamSpec/Shor.lean` §11's census note). -/
+    `Circ.mzInto`, so only the reset `X` survives (`FormalRV/Examples/Shor/GadgetSpec.lean` §11's census note). -/
 theorem measure_band_costExpr_R1 (env : VarEnv) :
     ((CostExpr.sum "i" (GExpr.lit 0) (GExpr.var "m")
         (CostExpr.add (CostExpr.lit { meas := 1 }) (CostExpr.lit { cliff := 1 }))).eval env []).meas
@@ -417,7 +399,7 @@ theorem nparH_band_costExpr_R0 (env : VarEnv) :
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §4. THE **FOURTH** SLOT — `hRd` REDUCED TO ONE MEMBERSHIP FACT, WITH NO SURROGATE
 
-`shor_R_depth` (`FormalRV/QParamSpec/Shor.lean` §6) is *"every pair of modexp trips shares the
+`shor_R_depth` (`FormalRV/Examples/Shor/GadgetSpec.lean` §6) is *"every pair of modexp trips shares the
 comparison flag `m + bits + 1`"* — a REFUSAL of parallelism, which `SPEC_NORM.md` §4 makes an
 obligation.  Two of its three layers are pure bookkeeping: the outer `Circ.ctrl` contributes its
 control wire and the `Circ.embed` shifts the body's wires by `m`.  §4 peels both, ∀-parametrically,
@@ -455,9 +437,8 @@ theorem pevalAt_modexp_peels :
 
     What is left is a single statement about the multiplier `B`: *the comparison flag, at the
     multiplier's own local index `bits + 1`, is touched at every `W`-admitted point and every trip
-    index.*  It is genuinely open — `FormalRV/QParamSpec/Shor.lean` §11 sweeps it by `#guard` at
-    `N = 15` over every `W3`-admitted `(a, ainv, j)` and finds no counterexample, and a `#guard` is
-    never the claim.
+    index.*  §4b proves it (`flag_in_every_trip`), and `shor_R_depth_holds` applies this
+    reduction.
 
     `B` is not free to be anything: `hB` pins it to the partial evaluation of
     `FormalRV.QParamSpec.Programs.shor`'s own modexp body, and `pevalAt_modexp_peels` proves such a `B`
@@ -479,8 +460,8 @@ theorem shor_R_depth_of_flag_in_multiplier (B : Circ)
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §4b. **`hRd` IS DISCHARGED** — the membership fact §4 left open is now a theorem
 
-§5's ledger item 2 read: *"`shor_R_depth_of_flag_in_multiplier`'s hypothesis `h` — one membership
-fact about the multiplier, swept by `#guard` and unproved."*  It is proved here, ∀ `dim`, ∀ `W`-admitted
+`shor_R_depth_of_flag_in_multiplier`'s hypothesis `h` is one membership fact about the
+multiplier.  It is proved here, ∀ `dim`, ∀ `W`-admitted
 `env`, ∀ trip index — no `#guard`, no surrogate, no elaboration.
 
 **THE METHOD IS §4's, PUSHED FIVE LAYERS FURTHER.**  `pevalAt_modexp_peels` peels `ctrl`/`embed`
@@ -492,7 +473,7 @@ Every sub-circuit is an EXISTENTIALLY BOUND variable pinned by the equation; del
 breaks the `rfl`.  The one non-`Circ` object that is named is the guard's constant `cE : GExpr`, and
 it too is bound — `modexp_peels_to_the_flag_cx`'s first conjunct says only what it EVALUATES to.
 
-**AND THE ARITHMETIC OBLIGATION IS `W3`, EXACTLY AS §6 OF `Shor.lean` PREDICTED.**  The guard is
+**AND THE ARITHMETIC OBLIGATION IS `W3`, EXACTLY AS §6 OF `GadgetSpec.lean` PREDICTED.**  The guard is
 `GPred.isZero cE` with `cE ↦ ((a^(2^(m−1−j)) mod N)·2^w) mod N`; at `w = 0` it is
 `a^(2^(m−1−j)) mod N`, and `W3`'s `a·ainv ≡ 1 (mod N)` makes `a` coprime to `N`, so no power of `a`
 is `0 mod N`.  The modulus bound comes from `W3` AND `W6` — not from `W2` — which is why
@@ -699,41 +680,19 @@ theorem shorSpec_rdFilled_carries_the_circuit
     (shorSpec_rdFilled hBridge hA hR hN).prog = FormalRV.QParamSpec.Programs.shor := rfl
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §5. THE LEDGER OF THIS FILE
+## §6. THE LEDGER OF THIS FILE
 
 | slot | obligation | status after this file |
 |------|------------|------------------------|
-| 1 | `hLow : shor_lowers` | **DISCHARGED and NOT endangered** — §2.2 refutes alternative (a) |
-| 3 | `hBridge : ShorRailBridge` | OPEN — untouched here (`ShorSlots` §5) |
-| 4 | `hA : shor_A_holds` | OPEN — untouched here |
-| 5 | `hR : shor_R_holds` | **FALSE** (§1), and the guilty object is the RESOURCE WALK, not the program (§2) |
-| 6 | `hRd : shor_R_depth_holds` | ✅ **DISCHARGED** (§4b) — the membership fact is a theorem, ∀ `dim`, ∀ `W`, ∀ trip |
-| 7 | `hN : shor_N_moves_holds` | OPEN — untouched here |
+| 1 | `hLow : shor_lowers` | discharged (`shor_lowers_holds`); §2.2 refutes alternative (a) |
+| 3 | `hBridge : ShorRailBridge` | open (`ShorSlots` §5) |
+| 4 | `hA : shor_A_holds` | open |
+| 5 | `hR : shor_R_holds` | open; `shor_R_count` is reached (§1) and holds at the pin (`shor_R_count_controlled_holds_at_pin`) |
+| 6 | `hRd : shor_R_depth_holds` | discharged (§4b), ∀ `dim`, ∀ `W`, ∀ trip |
+| 7 | `hN : shor_N_moves_holds` | derived from `S` (§5, `shor_N_moves_of_S`), and `S` from `hBridge` |
 
-**WHAT IS STILL OPEN, NAMED.**
-1. `xCtrlCost`'s domain (§2.3).  Blocked on a DECOMPOSITION choice, frozen-layer, paired across
-   `costN?`/`costSymN`, flips ten named theorems including three of §1's.  Target property:
-   `FormalRV.QParamSpec.CostTotalOnLowerable`, not domain equality — §2.3 says why equality is
-   unreachable.
-2. ✅ **CLOSED 2026-08-20.**  This read: *"`shor_R_depth_of_flag_in_multiplier`'s hypothesis `h` —
-   one membership fact about the multiplier, swept by `#guard` and unproved."*  §4b proves it:
-   `flag_in_every_trip`, ∀ `dim`, ∀ `W`-admitted `env`, ∀ trip index, by pushing §4's kernel-`rfl`
-   peel five layers further and discharging `cAddModN`'s zero-constant guard from `W3` + `W6`.
-3. `Com.control?`'s ADEQUACY — no theorem says the compiled term MEANS the controlled channel
-   (`GateLangLower.lean:135-148`, `Core/ControlCompile.lean:239-242`).  §2 is about ACCEPTANCE
-   only, and every claim above is worded that way.
-4. The two remaining `shor_R_count` lines (`R2`, `R3`/`R4`) are fold work that §2.3's repair must
-   land before they can even be stated on the real program: the inverse-QFT ladder's double sum
-   `Σ_{i<m} Σ_{t<i} crzCost (i−t)` and the multiplier's `bits`-deep `cAddModN` tree with its
-   `iteE (isZero c)` guard.  **AND `R2`'S CONSTANT MUST BE RE-DERIVED — THIS IS NOW THE ONLY
-   THING BLOCKING THE `R` COLUMN.**  `modMulToffoli bits = 16·bits²` is the count in an
-   UNCONTROLLED `modMulMCP` (its own docstring); the program runs it under `ctrl j`, and since
-   2026-08-20 that difference is a MEASURED NUMBER: 552 / 1223 / 2190 controlled Toffolis at
-   `bits = 2/3/4` against 64 / 144 / 256 uncontrolled — ≈8.6×.  `R3` is worse: it asserts the
-   arithmetic contributes NO rotations, and a `controlled_R` block carries four.
-   The deleted `shor_R_stagewise` quoted the uncontrolled number as if it were vanilla Shor's —
-   that is the concrete harm the surrogate was doing, not just a style violation, and it is exactly
-   the harm `shor_R_count`'s `R2`/`R3` are still doing inside the spec. -/
+`shorSpec_rdnFilled` is therefore a function of the three open hypotheses `hBridge`, `hA` and
+`hR`. -/
 
 #print axioms ccx_has_a_symbolic_cost_under_any_control
 #print axioms controlled_toffoli_satisfies_CostTotalOnLowerable
@@ -747,8 +706,6 @@ theorem shorSpec_rdFilled_carries_the_circuit
 #verify_clean FormalRV.Examples.Shor.R.costSymN_forRangeDown_none
 #verify_clean FormalRV.Examples.Shor.R.costSymN_ctrl
 #verify_clean FormalRV.Examples.Shor.R.costSymN_embed
--- `hR_slot_is_false` and `shorSpec_structuralSlotsFilled_is_unfillable` WERE HERE and are
--- RETRACTED — see §1's retraction box.  The `R2`/`R3` they cited have been re-derived.
 #verify_clean FormalRV.Examples.Shor.R.an_R_count_can_now_be_reached
 #verify_clean FormalRV.Examples.Shor.R.toGate_refuses_the_controlled_toffoli
 #verify_clean FormalRV.Examples.Shor.R.cost_prices_the_controlled_toffoli

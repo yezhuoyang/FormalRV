@@ -133,8 +133,8 @@ theorem expand_hasCall_mono (genv : GadgetEnv) {fuel f : Nat} (c : Circ) (hle : 
     (Circ.expand genv f c).hasCall = false := by
   rw [expand_ge genv c hle h]; exact h
 
-/-- `noCall` is the STRONGER predicate: it also refuses an unresolved `inv`.  So it implies the
-call-free criterion that drives §1, and one `decide` on `noCall` buys both. -/
+/-- `noCall` is the negation of `hasCall`, written as its own recursion, so it implies the
+call-free criterion that drives §1. -/
 theorem hasCall_false_of_noCall : ∀ (c : Circ), c.noCall = true → c.hasCall = false := by
   intro c
   induction c with
@@ -167,12 +167,12 @@ fuel comes free from `expand_stable`, at zero further kernel cost. -/
 #guard (Circ.expand shorGadgets 9 shorProgram).noCall = true
 -- and it really is a fixpoint: more fuel changes nothing.
 #guard Circ.expand shorGadgets 16 shorProgram = Circ.expand shorGadgets 9 shorProgram
--- the frozen program's gadget library bottoms out: no `inv` either, which is what `noCall` adds.
+-- and `noCall`, the predicate `rotsI?_eq_rots?` takes, holds there too.
 #guard (Circ.expand shorGadgets 16 shorProgram).noCall = true
 
 /-- **`expand_noCall` at the frozen program — the kernel-checked threshold.**
-Nine `expand1` passes fully inline `shorProgram` against `shorGadgets`: no `call` and no
-unresolved `inv` remains.  Checked by the KERNEL (`decide`), not by `#eval`. -/
+Nine `expand1` passes fully inline `shorProgram` against `shorGadgets`: no `call`
+remains.  Checked by the KERNEL (`decide`), not by `#eval`. -/
 theorem shorProgram_expand9_noCall :
     (Circ.expand shorGadgets 9 shorProgram).noCall = true := by decide
 
@@ -870,8 +870,8 @@ theorem R_CCX (σ env) (a b c : GExpr) : SubstAt σ env (.CCX a b c) := by
 
 /-! #### Rules for the constructors `applyNat` does not interpret.
 
-`H`, `Rz`, `measure`, `cif`, `prim`, `call` and `inv` all denote the identity in this semantics
-(GateLang.lean:243-249), so substitution is trivially sound on them — BOTH SIDES ARE `f`.  That
+`H`, `Rz`, `measure`, `cif`, `cifPar`, `prim` and `call` all denote the identity in this semantics
+(`Circ.applyNat` in `QParam/GateLang.lean`), so substitution is trivially sound on them — BOTH SIDES ARE `f`.  That
 is not a gap being papered over: it is the reason `applyNat ∘ expand` (and not `applyNat`) is the
 meaning of a program with calls, which §1 states and §2e uses. -/
 
@@ -1365,8 +1365,7 @@ def demoRs : List Rot :=
 @[simp] theorem Rot_inv_angle (r : Rot) : r.inv.angle = r.angle := rfl
 
 /-- One rotation, the other way round: `r⁻¹ · r = 1`.  (`Rot.denote_mul_inv` gives `r · r⁻¹ = 1`;
-this is the same fact at `r.inv`, using the involution.)  Restored 2026-10-03: the `Circ.inv`
-deletion removed it although nothing about it mentions `Circ.inv`, and `revRots_denote` uses it. -/
+this is the same fact at `r.inv`, using the involution.)  `revRots_denote` uses it. -/
 theorem Rot_denote_inv_mul (n : Nat) (r : Rot) : Rot.denote n r.inv * Rot.denote n r = 1 := by
   have h := Rot.denote_mul_inv n r.inv
   rwa [Rot_inv_inv] at h
@@ -1404,8 +1403,8 @@ theorem lowerFlat_magicT_revRots (rs : List Rot) (a c : Nat) :
 original is the identity — EXACTLY, with no global phase and no approximation, because each
 cancellation is `rotOf θ · rotOf (−θ) = 1` (`rotOf_cancel`, already proved).
 
-This is the semantic content of `Circ.inv` at the rotation level, and it is the reason `inv`
-needs no new compiler machinery: reversal is a list operation. -/
+This is the semantic content of an uncompute at the rotation level: reversal is a list
+operation and needs no new compiler machinery. -/
 theorem revRots_denote (n : Nat) : ∀ (rs : List Rot),
     seqDenote n (revRots rs) * seqDenote n rs = 1 := by
   intro rs
@@ -1425,16 +1424,16 @@ theorem revRots_denote' (n : Nat) (rs : List Rot) :
   have h := revRots_denote n (revRots rs)
   rwa [revRots_revRots] at h
 
-/-! ## §5. THE COMPILER RULE — `rots?` extended by ONE arm.
+/-! ## §5. THE COMPILER `Circ.rotsI?`
 
 `FormalRV/Descent/PPMCompile.lean` owns `Circ.rots?` and this module must not edit it, so the
-`inv` arm is added here as `Circ.rotsI?`.  It is NOT a re-implementation: every LEAF and every
-out-of-fragment decision is `Circ.rots?` verbatim (the catch-all arm), and only the constructors
-that must recurse — `inv`, `seq`, `embed`, `ite`, and the three loops — are re-given, because a
-structural recursion has to call *itself*.  `rotsI?_eq_rots?` proves the two agree wherever
-`rots?` was already total.
-
-`inv` is then one line: **the compiled inverse of a body is `revRots` of the body's compilation.** -/
+recursive compiler is re-given here as `Circ.rotsI?`.  It is NOT a re-implementation: every LEAF
+and every out-of-fragment decision is `Circ.rots?` verbatim (the catch-all arm), and only the
+constructors that must recurse — `seq`, `embed`, `ite`, and the three loops — are re-given,
+because a structural recursion has to call *itself*.  `rotsI?_eq_rots?` proves the two agree on
+call-free programs.  `Circ` has no `inv` node (a reversed gadget is a `Circ.callRev` call), so
+`rotsI?` has no arm of its own; the inverse of a compiled body is `revRots` of its compilation
+(§4). -/
 
 def Circ.rotsI? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (List Rot)
   | .embed o b   => Circ.rotsI? env aenv (off + o.eval env aenv) b
@@ -1468,17 +1467,14 @@ def Circ.rotsI? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
   -- every LEAF, and every out-of-fragment refusal, is `Circ.rots?` verbatim
   | c            => Circ.rots? env aenv off c
 
-/-- The PPM program of an `inv`-containing `Circ`, reusing `lowerFlat` unchanged. -/
+/-- The PPM program of a `Circ` compiled by `rotsI?`, reusing `lowerFlat` unchanged. -/
 def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Option PPMProg :=
   (Circ.rotsI? env aenv off c).map (lowerFlat a s)
 
 /-! ### §5a. NUMERIC VALIDATION of the extended compiler, before any proof. -/
 
--- 2026-10-03: `Circ.inv` was DELETED on 2026-08-17 (reversal now rides on the callee's NAME,
---   `Circ.callRev`), and with it `rotsI?`'s `inv` arm and the `demoInvC` witness these guards used.
---   A reversed call is a CALL, so BOTH compilers refuse it — the gap §5 closed is open again for
---   reversed calls.  The rotation-level content of an uncompute (`revRots`, §4) is validated
---   directly instead.
+-- A reversed gadget is a `Circ.callRev` call, and both compilers refuse a call.  The
+--   rotation-level content of an uncompute (`revRots`, §4) is validated directly.
 #guard (Circ.rots? [] [] 0 (Circ.callRev "g" [] MapExpr.idM)).isNone = true
 #guard (Circ.rotsI? [] [] 0 (Circ.callRev "g" [] MapExpr.idM)).isNone = true
 -- a compute-uncompute block (forward sequence followed by its reversal) doubles the magic-state
@@ -1486,7 +1482,7 @@ def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Opt
 #guard ((Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))).map
           (fun rs => countPi8L (rs ++ revRots rs))) = some 14
 #guard ((Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))).map countPi8L) = some 7
--- … and on inv-FREE programs the two compilers agree, arm for arm.
+-- … and on call-free programs the two compilers agree, arm for arm.
 #guard Circ.rotsI? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))
         = Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))
 #guard Circ.rotsI? [] [] 0 (shorArith 2 3 2 2) = Circ.rots? [] [] 0 (shorArith 2 3 2 2)
@@ -1494,8 +1490,8 @@ def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Opt
 /-! ### §5b. `rotsI?` is a CONSERVATIVE extension. -/
 
 /-- **`rotsI?` changes nothing where `rots?` already worked.**  `Circ.noCall` is the repo's own
-predicate for "no `call` and no unresolved `inv`"; only the `inv` half is used here (the `call`
-half is slack — both compilers refuse a `call` identically). -/
+predicate for "no `call`"; the hypothesis is slack, since both compilers refuse a `call`
+identically. -/
 theorem rotsI?_eq_rots? : ∀ (c : Circ), c.noCall = true →
     ∀ (env : VarEnv) (aenv : ArrEnv) (off : Nat),
       Circ.rotsI? env aenv off c = Circ.rots? env aenv off c := by
@@ -1539,8 +1535,8 @@ theorem rotsI?_eq_rots? : ∀ (c : Circ), c.noCall = true →
       simp only [hb]
       rfl
 
-/-- Therefore §3 of `PPMCompile` transports verbatim: on the inv-free fragment, `rotsI?` is
-`toGate?`-sound, with no new proof. -/
+/-- Therefore §3 of `PPMCompile` transports verbatim: on the call-free, control-free fragment,
+`rotsI?` is `toGate?`-sound, with no new proof. -/
 theorem rotsI?_eq_toGate? (c : Circ) (hn : c.noCall = true) (hf : c.ctrlFree = true)
     (env : VarEnv) (aenv : ArrEnv) (off : Nat) :
     Circ.rotsI? env aenv off c
@@ -1548,36 +1544,12 @@ theorem rotsI?_eq_toGate? (c : Circ) (hn : c.noCall = true) (hf : c.ctrlFree = t
   rw [rotsI?_eq_rots? c hn env aenv off]
   exact FormalRV.Descent.rots?_eq_toGate? c hf env aenv off
 
-/-! ### §5c. `[R-Inv]` — the rule.
-
-The LOCAL obligation is the body's: *assume the body compiles to `rs`*.  The rule then delivers
-both halves at once — the compiled form, and the fact that it is the EXACT inverse operator.
-That pairing is the point: a compiler arm that produced the right list but the wrong operator
-would pass the first half and fail the second. -/
-
--- `[R-Inv]`  **Assume the body compiles to `rs`; then `inv body` compiles to `revRots rs`.**
--- 2026-08-23: likewise orphaned — the rule this described is gone and the docstring stayed,
---   giving "unexpected token '/-!'; expected 'lemma'".  Demoted to a line comment.
--- WARNING (audit 2026-07-28): this rule DEFINES the compiler's treatment of `.inv` as `revRots`
--- (reverse the list, flip each `Rot.neg`), and `R_Inv_denote` shows the two rotation sequences are
--- exact mutual inverses.  It does NOT connect that to the LANGUAGE's own meaning of `.inv`:
--- `GateLang.lean:1205` interprets `.inv b` as `Circ.reverse (instantiate .. b)` guarded by
--- `Circ.reverseOk`, and this file mentions none of `Circ.reverse`, `instantiate`, `reverseOk`.
-/-! ### §5d. THE BOUNDARY, named.
-
-`SoundAt` (PPMCompile §2) compares `rots?` with `Circ.toGate?`.  It **cannot be stated for
-`inv`**: `Circ.toGate? (.inv b) = none` (GateLang.lean:995), and `rotsI?` now returns `some`, so
-the equation is FALSE, not unproved.  The honest reference for `inv` is the one §5c uses — the
-matrix inverse — and that is why `R_Inv_denote` is stated against `seqDenote` rather than against
-`toGate?`.  Closing the gap properly means giving `toGate?` an `inv` arm (i.e. a `Gate`-level
-`reverse`), which lives in the module that owns `toGate?`, not here. -/
-
 /-! ## §6. AXIOM-CLEANLINESS GATES.
 
 `#verify_clean` is a build-FAILING check (not `#print axioms`, which a `sorry` walks past).
-EVERY theorem in this module is gated — including the three proved OBSTRUCTIONS
-(`substE_capture`, `expand1_not_applyNat_preserving`, `soundAt_fails_on_inv`), because a negative
-result deserves the same scrutiny as a positive one. -/
+EVERY theorem in this module is gated — including the two proved OBSTRUCTIONS
+(`substE_capture`, `expand1_not_applyNat_preserving`), because a negative result deserves the
+same scrutiny as a positive one. -/
 
 #verify_clean FormalRV.Descent.CallInv.expand1_id
 #verify_clean FormalRV.Descent.CallInv.expand_id

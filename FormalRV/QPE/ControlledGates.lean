@@ -378,57 +378,22 @@ theorem rotation_eq_exp_smul_ABXBXC (θ φ lam : ℝ) :
 
 /-! ## Step 9: `controlled_R` definition (Task 3)
 
-The `controlled_R` definition now lives in `Framework/UnitaryOps.lean`
-(near `control`) so the global `control` stub can use it. We re-export
+The `controlled_R` definition lives in `Core/UnitaryOps.lean`
+(near `control`), whose `app1` branch uses it. We re-export
 it here via `open FormalRV.Framework.BaseUCom` (already in scope at
 the top of this file). -/
 
-/-! ## Step 10: roadmap to `uc_eval_controlled_R_eq_pad_ctrl`
+/-! ## Step 10: the route to `uc_eval_controlled_R_eq_pad_ctrl`
 
-With the 2×2 algebraic identity now proven (`rotation_eq_exp_smul_ABXBXC`),
-the next-tick deliverable is the matrix-equality theorem
+The matrix equality
 
     uc_eval (controlled_R q t θ φ λ : BaseUCom dim)
-      = pad_ctrl dim q t (rotation θ φ λ).
+      = pad_ctrl dim q t (rotation θ φ λ)
 
-The cleanest path forward uses the framework's existing
-`pad_u_disjoint_comm'` and `pad_u_pad_ctrl_disjoint_comm`
-infrastructure (`Framework/UnitarySem.lean:~1083`). Sketch:
-
-1. Expand `uc_eval (controlled_R ...)` via `uc_eval_seq` (in reverse
-   order) into a product of `pad_u (rotation _ _ _)` and `ueval_cnot
-   = pad_ctrl _ σx` matrices.
-
-2. Factor out the control-qubit phase `pad_u q (rotation 0 0 ((φ+λ)/2))`
-   using `pad_u_disjoint_comm'` (the control qubit is `q`, all other
-   gates act on target `t`, with `q ≠ t`).
-
-3. The remaining product (target-side: `A · X · B · X · C` lifted via
-   `pad_u`) equals `pad_u t (A · σx · B · σx · C)` via repeated
-   application of `pad_u_mul_pad_u` (composition of single-qubit gates
-   at the same qubit).
-
-4. Apply `rotation_eq_exp_smul_ABXBXC` to identify
-   `A · σx · B · σx · C = exp(-i(φ+λ)/2) · rotation θ φ λ`.
-
-5. Combine the control-side phase factor `pad_u q (rotation 0 0 ((φ+λ)/2))`
-   with the target-side residual `pad_u t (rotation θ φ λ)` plus the
-   control-side projector decomposition to recover
-   `pad_ctrl dim q t (rotation θ φ λ)`. This step uses the
-   `pad_ctrl = pad_u q proj0 + pad_u q proj1 * pad_u t M` definition
-   plus careful handling of the projectors interacting with `rotation
-   0 0 α` (P(α) acts diagonally so `proj0 · P(α) = proj0` and
-   `proj1 · P(α) = e^{iα} · proj1`).
-
-Estimated scope: 150-300 LOC. Each step has clear infrastructure in
-the framework; the bulk is the projector-rotation algebra in step 5.
-
-In parallel, two strictly smaller next-tick options:
-- **`controlled_H`** as the special case `θ=π/2, φ=0, λ=π` after
-  `controlled_R` is proven (~10 LOC).
-- **`controlled_T`** as `θ=0, φ=0, λ=π/4` — this is actually a
-  `controlled_Rz`-class gate, already covered by
-  `uc_eval_controlled_Rz_eq_pad_ctrl`. -/
+is proved in Step 12 from the 2×2 identity `rotation_eq_exp_smul_ABXBXC`: the target-side
+product `A · σx · B · σx · C` collapses under `pad_ctrl_circuit_collapse` (Steps 11 and 12), and
+the control-side phase `pad_u q (rotation 0 0 ((φ+λ)/2))` is absorbed by
+`pad_ctrl_mul_control_phase`, using `proj0 · P(α) = proj0` and `proj1 · P(α) = e^{iα} · proj1`. -/
 
 /-! ## Step 11: helpers toward `uc_eval_controlled_R_eq_pad_ctrl`
 
@@ -706,10 +671,9 @@ Proof flow:
 4. Apply `rotation_eq_exp_smul_ABXBXC` (the 2×2 algebra) backwards
    to identify this with `rotation θ φ λ`.
 
-This is the structural theorem that, once `controlled_R` is wired
-into the `control` stub (the global rewrite at
-`Framework/UnitaryOps.lean:972`), justifies the `app1` branch's
-matrix semantics — and hence unblocks `QPE_MMI_correct`. -/
+`control` sends an `app1 (R θ φ λ)` gate to `controlled_R`
+(`Core/UnitaryOps.lean`), so this theorem gives the `app1` branch of
+`control` its matrix semantics. -/
 theorem uc_eval_controlled_R_eq_pad_ctrl {dim : Nat}
     (q t : Nat) (hq : q < dim) (ht : t < dim) (hqt : q ≠ t) (θ φ lam : ℝ) :
     uc_eval (controlled_R q t θ φ lam : BaseUCom dim)
@@ -1144,58 +1108,5 @@ theorem uc_eval_controlled_powers_on_common_eigenstate_recursive
       show pad_u dim k proj0 * φ + ζ k • (pad_u dim k proj1 * φ) =
             phase_projector k (ζ k) * φ
       rw [phase_projector_apply]
-
-/-! ## Step 13: documentation — full control-stub-fix roadmap
-
-The following declarations are intentionally NOT proved here; they
-sketch the next pieces needed for the eventual `control`-stub fix.
-
-(a) **`controlled_H q t`** — controlled-Hadamard, expressed as the
-    standard Ry-cnot-Ry decomposition:
-
-        controlled_H q t
-          := UCom.seq (Ry (π/4) t)
-               (UCom.seq (CNOT q t)
-                 (Ry (-π/4) t))
-
-    correctness target: matrix equality
-    `uc_eval (controlled_H q t) = pad_ctrl dim q t hMatrix`.
-
-(b) **`controlled_Rz q t λ`** — controlled-Rz(λ), expressed via:
-
-        controlled_Rz q t λ
-          := UCom.seq (Rz (λ/2) t)
-               (UCom.seq (CNOT q t)
-                 (UCom.seq (Rz (-λ/2) t) (CNOT q t)))
-
-    correctness target: matrix equality
-    `uc_eval (controlled_Rz q t λ) = pad_ctrl dim q t (rzMatrix λ)`.
-
-(c) **`controlled_R q t θ φ λ`** — full general 1-qubit rotation
-    controlled. The standard Nielsen-Chuang decomposition is:
-
-        controlled_R q t θ φ λ
-          := UCom.seq (UCom.app1 (R 0 0 ((λ - φ)/2)) t)
-               (UCom.seq (CNOT q t)
-                 (UCom.seq (UCom.app1 (R (-θ/2) 0 (-(φ+λ)/2)) t)
-                   (UCom.seq (CNOT q t)
-                     (UCom.app1 (R (θ/2) φ 0) t))))
-
-    correctness target: matrix equality
-    `uc_eval (controlled_R q t θ φ λ) = pad_ctrl dim q t (rotation θ φ λ)`.
-
-    NOTE: this is the largest piece and the one that would unblock
-    `QPE_MMI_correct`. It is the standard 4-gate-plus-1-phase
-    decomposition; the correctness proof reduces to a 4×4 block
-    matrix identity that takes ~200–500 lines.
-
-Once all three above are proved, replacing the `control` stub at
-`Framework/UnitaryOps.lean:972` with
-
-  `control q (UCom.app1 (BaseUnitary.R θ φ λ) t) := controlled_R q t θ φ λ`
-
-becomes the global rewrite, with the correctness of `controlled_R`
-guaranteeing the soundness of `controlled_powers` and hence of QPE
-phase kickback. -/
 
 end FormalRV.SQIRPort

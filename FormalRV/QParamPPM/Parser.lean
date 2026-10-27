@@ -94,10 +94,9 @@ def parsePauli (s : String) : Except String (List PFactorS) :=
 
 /-! ## §2. Statements.
 
-Every leaf is a `RotSym`-free measurement/frame form.  `QParamPPMAST.rot` exists and this grammar does
-NOT expose it: a rotation at symbolic depth is what the `Circ → PPM` compiler EMITS, not something a
-human writes at this layer, and a surface production for it would invite hand-written rotations that
-no `Circ` ever produced. -/
+The leaves are a Pauli-product measurement (`measStmt`), a reversible gate (`gateStmt`), a rotation
+(`rotStmt`) and a frame update (`frameStmt`).  The `gate` and `rot` productions exist so that the
+leaves `Circ.toQParamPPMAST` emits can be printed and read back; `File.lean` parses them. -/
 
 /-- **`measure <P> -> c[e]`** — a Pauli-PRODUCT measurement.
 This used to be REFUSED.  `QParamPPMAST` had only single-wire `meas`, so the parametric layer could

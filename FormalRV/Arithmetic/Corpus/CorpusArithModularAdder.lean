@@ -52,9 +52,7 @@ qparmspec_def maCtrlModAddConstReq from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCtrlModAddConst"
 
 /-- ANTI-DRIFT: 30 = the file's own 15 gadgets plus the 15 it reads through
-    `use ../RippleCarryAdder/gidney.prog`.  A gadget added on either side breaks the build here.
-    (It has fired on every gadget added 2026-08-24 — `maModMultConst`, `maMultTargetSwap`,
-    `maModMultInPlace`, `maRegSwap`, `maRevRegSwap` — always as the first thing to go red.) -/
+    `use ../RippleCarryAdder/gidney.prog`.  A gadget added on either side breaks the build here. -/
 theorem maGadgets_count : maGadgets.length = 30 := rfl
 
 theorem maModAddConstReq_present :
@@ -166,7 +164,7 @@ theorem maPrepMasked_lower_G (dim bits Nc flag F : Nat) (env venv : List (String
 /-! ## §3 THE ENVIRONMENT QUESTION — `maGadgets` IS NOT `gidGadgets`
 
 Every lowering in `CorpusArithGidney` is stated for `gidGadgets`.  This file parses `maGadgets`
-(10 own + 15 read through `use ../RippleCarryAdder/gidney.prog`), and `elabAt` recurses with the WHOLE list,
+(15 own + 15 read through `use ../RippleCarryAdder/gidney.prog`), and `elabAt` recurses with the WHOLE list,
 so a `gidAdder` lowering does not transfer for free: `List.find?` returns the FIRST match, and the
 two lists are not the same list.  Settle it by `rfl` before building anything on top. -/
 

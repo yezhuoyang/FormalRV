@@ -386,31 +386,6 @@ theorem phPhaseupFullSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
 #print axioms phPhaseupFullSkeleton_specCostOK
 #print axioms phPhaseupFullSkeleton_refutes_a_wrong_clifford
 
-/-! ## §6 WHAT THIS UNLOCKS
-
-✅ `phPhaseWalkSkeleton` (§4/§5) and `phPhaseupFullSkeleton` (§5b) are CLOSED.
-
-THE OTHER TWO `phaseup.prog` ROWS ARE NOT REACHABLE BY THIS RULE ALONE, AND THE REASON IS
-PRECISE.  `phOneHotRead` is a call to `ulGrayWalk`, whose `clifford` LEAF IS NOT CONSTANT — each
-leaf reads a different table row (`popc(2^w1, T[tOff + k·2^w2])`, and the declared block says so in
-those characters).  That wants the Σ-leaf form `T d = (2^d − 1)·p + Σ_{k < 2^d} l k`, recorded in
-`CostSelfRec` §4 as `selfrec_sum_leaf_is_the_next_step`.  `phPhaseupSkeleton` wraps
-`phOneHotRead`, so it waits on the same thing.  Their `toffoli`/`t` keys ARE constant-leaf and
-would go through today — but a row is five keys, so neither is closed.
-
-The rule composes upward the ordinary way, and the remaining `msuMeas*`,
-`ulGrayWalk`/`ulGrayRead`, `Windowed`'s Gray rows and five of `BabbushQROM`'s follow the same
-pattern: read the node's fuel drops off its own right-nested chain, pick `thr` so both children
-survive, decompose the fuel at a numeral large enough that BOTH children sit at `_ + 1`, and hand
-`cost_selfrec_binary_fueled` the leaf and the single unfolding.
-
-TWO OF THEM NEED MORE THAN THIS RULE, AND IT IS RECORDED IN `CostSelfRec` §4 rather than
-discovered late: `bqTree`'s and `ulGrayWalk`'s `clifford` leaves are NOT constant — each leaf reads
-a different table row (`popc(nWord, T[tOff + v + k])`) — so those two keys want the Σ-leaf form
-`T d = (2^d − 1)·p + Σ_{k < 2^d} l k`. Their `toffoli`/`t` keys are constant-leaf and reachable
-today. -/
-
-
 /-! ## §6 `phOneHotRead` — THE GRAY WALK, CITED ACROSS A `use` EDGE
 
 `phaseup.prog:33` is `ulGrayWalk(w1, w2, 0, 0, 2^w1, base, 1, tOff)` and nothing else.  The row

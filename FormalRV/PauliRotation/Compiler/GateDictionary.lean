@@ -44,7 +44,7 @@ def zGate (q : Nat) : RotProg := rot1 false .piHalf .z q
 def xGate (q : Nat) : RotProg := rot1 false .piHalf .x q
 def yGate (q : Nat) : RotProg := rot1 false .piHalf .y q
 
-/-- `H = Z_{π/4} · X_{π/4} · Z_{π/4}` (up to the global phase `e^{−iπ/4}`). -/
+/-- `H = Z_{π/4} · X_{π/4} · Z_{π/4}` up to the global phase `−i` (`hGate_denote`). -/
 def hGate (q : Nat) : RotProg :=
   rot1 false .piQuarter .z q ++ rot1 false .piQuarter .x q
     ++ rot1 false .piQuarter .z q

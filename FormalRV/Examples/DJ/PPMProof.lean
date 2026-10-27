@@ -153,8 +153,7 @@ the compiled channel is the source's followed by `J`; `hJ` says `J` commutes wit
 projector.  `Junk.mixOn` is the shape a rotation gadget actually leaves behind and
 `Junk.mixOn_resourceLocal` discharges `hJ` for it, so neither is an abstraction nobody can meet.
 
-AND `hLower` IS THE WHOLE OF GAP 1.  It is TRUE — `scripts/emitters/EmitNumericCases.lean`'s `dj1a1`
-and `dj1a0` confirm it on 64/64 branches each — and it is not proved: supplying it needs the
+AND `hLower` IS THE WHOLE OF GAP 1.  It is not proved: supplying it needs the
 `quarterRot` gadget's CHANNEL identity at arbitrary wires (`QuarterRotGeneral` is vector-level over
 abstract `A`/`B`/`C`) and a composition rule along the chain.  ◻ OWED. -/
 

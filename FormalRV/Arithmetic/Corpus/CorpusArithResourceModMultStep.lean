@@ -918,25 +918,4 @@ theorem mmInPlace_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN AI : Nat)
 #print axioms old_clifford_is_wrong_everywhere
 #print axioms mmInPlace_refutes_a_wrong_clifford
 
-
-/-! ## §6 WHAT THIS FILE DOES **NOT** CLOSE
-
-* ✅ ~~`mmConstGate`~~ — CLOSED in §4.  The handoff note that said it needed a `valN_*` rule that
-  did not exist was WRONG: `BasisRail.valN_iteCmp_eq` is that rule.
-  Its body is `for 0 ≤ j < bits: mmStep(bits, N, a, j)`, so the cost side is
-  `CostCallLoop.cost_call_forRange_sum_env` at §3's lemma — the same shape as `ulMultiIteration`.
-  What it still needs is the SPEC side: the declared block multiplies each window by
-  `nz((a·2^j) % N)`, where `nz(x) = if x = 0 then 0 else 1` is a `.prog` `define` carrying a
-  CONDITIONAL.  No `valN_*` rule for that arm exists yet, and writing one is the row's whole cost.
-  Under the row's own `requires (∀ w < bits . 0 < (a·2^w) % N)` every factor is `1`, so the
-  answer is the plain Σ — the `nz` is there to keep the line true when a window vanishes.
-  MEASURED: at `(bits, N, a) = (4, 5, 3)` the four windows carry constants `3, 1, 2, 4` and cost
-  `89 + 89 + 87 + 85 = 350`; `Circ.cost?` reports `(896, 128, 350)`. It AGREES.
-
-* **`mmInPlace`** — REFUTED, and re-confirmed: `toffoli`/`t` match but `clifford` is short by
-  `90/134/232/330` at `bits = 3/4/5/6`. The gap is localised —
-  `cliff = cliff(mmConstGate(bits,N,a)) + cliff(mmConstGate(bits,N,(N−ainv)%N)) + 3·bits` — and the
-  two halves use DIFFERENT constants, so one shared popcount term cannot serve both. Repairing it
-  is a `.prog` edit and must carry a control that re-refuses the old number. -/
-
 end FormalRV.QParamSpec.CorpusArithResourceModMultStep

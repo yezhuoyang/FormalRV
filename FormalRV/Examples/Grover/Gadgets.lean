@@ -394,7 +394,7 @@ theorem grover_composed_cost_is_groverCost (dim n k s anc rec : Nat) (hn : 2 ≤
 /-! ## §V WHAT THIS FILE DOES **NOT** CLAIM
 
 **ONLY THE `resource` COLUMN IS PORTED FOR THE GADGETS.**  Their `assumes`/`ensures` in
-`FormalRV/QParamSpec/QParam/Grover.prog` are superposition kets over a DECLARED amplitude family (`∀α .`,
+`FormalRV/Examples/Grover/GroverLegacy.spec` are superposition kets over a DECLARED amplitude family (`∀α .`,
 `Σ x < 2^n . α(x) * …`), and `andChain`'s `ensures` cites `andChainOut` — a RECURSIVE `define`,
 hence fuel-bounded.  Those lines are expressible (a superposition IS rank-one, so `specTriple`'s
 general-ket branch applies) but each needs a real semantic proof, and `andChain`'s needs the fuel

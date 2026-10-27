@@ -131,7 +131,8 @@ theorem ge2021_board_load_exceeds_ours :
 `loadOf` counts only the patches.  Both are defensible; they must not both be live without the
 relationship being written down.
 
-`Timing.decoderKeepsUp` uses `rotatedPhys`; `DeviceContract.Feasible` uses `loadOf`.  Reconciling
+`Gadgets.progChecks ResourceLayers.rotatedPhys` (as `ShorD25` uses it) counts with `rotatedPhys`;
+the `checksPerCycle` that `ShorFeasible` passes to `DeviceContract.Feasible` is `loadOf`.  Reconciling
 them is a modelling decision, not an arithmetic one — recorded here rather than silently resolved. -/
 theorem rival_definitions_differ_by_the_seam (k d : Nat) :
     FormalRV.QEC.Parametric.ResourceLayers.rotatedPhys.checksPerRound k d

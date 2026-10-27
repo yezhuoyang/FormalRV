@@ -169,8 +169,8 @@ theorem seams_from_ppmRes (p : PPMProg) :
 
 /-! ## §4. THE T-COUNT AMBIGUITY, RECORDED.
 
-`countMagicT` is the number of T states the FLAT program consumes.  It is not the only "T count" in
-the repo; they differ on deep rotations (module docstring).  L1 counts the former;
+`countMagicT` is the number of T states the FLAT program marks with `useT`; on deep rotations that
+is fewer than the program consumes (module docstring).  L1 counts it, and
 `cczStates` is tracked separately rather than folded into a T-equivalent, because the CCZ→T
 conversion factor is a modelling choice and would silently change the headline. -/
 

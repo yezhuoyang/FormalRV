@@ -615,45 +615,4 @@ theorem ulGrayRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (Wv WDv TOv : Na
 #print axioms ulGrayRead_specCostOK
 #print axioms ulGrayRead_refutes_a_wrong_clifford
 
-
-/-! ## §7 WHAT THIS FILE DOES **NOT** YET PROVE — NAMED AS STATEMENTS, NOT AS PROSE
-
-§2 is the piece that was genuinely missing and it is DONE: `gw_hS` discharges
-`CostSelfRec.cost_selfrec_binary_leafsum_fueled`'s `hS` for a Gray walk, which is the only
-`Finset` obligation the rule leaves to a lane.  What remains are the TWO CIRCUIT obligations, and
-both are shapes this tree already proves elsewhere — neither is a missing rule.
-
-**OWED 1 — `gw_h0`, the leaf.**
-
-    ∀ f x, gwThr 0 ≤ f → (gwC … 0 f x).costN? 0 env aenv = some (gwS … 0 x)
-
-`unarylookup.prog:150-153` is the `else` arm: a bitmask loop over `T[tOff + vPrefix]` with a
-REVERSED index.  That is `ulWordCnots`'s column verbatim
-(`CorpusArithResourceUnaryLookupIter` §4) — `cost_unrollAsc_sum`, `Finset.sum_range_reflect`,
-`Grover.sum_bitmask` — evaluated at the leaf instead of at a gadget boundary.  The mask is an
-ARRAY READ, so it must stay a `GExpr` and its value arrives as a hypothesis quantified over the
-`VarEnv`; `GExpr.idx` is not defeq to `GExpr.lit`.
-FUEL: `f = g + 5` (call, `ite`, `forRange`, then the cell's own `ite`).
-
-**OWED 2 — `gw_hs`, one unfolding.**
-
-    ∀ d f x a b, gwThr (d+1) ≤ f → … → (gwC … (d+1) f x).costN? 0 env aenv = some (gwP + (a + b))
-
-The node is the SAME seven-statement right-nested chain as `phPhaseWalkSkeleton`'s
-(`CorpusArithResourcePhaseup` §3.2), with two differences: the two children carry EIGHT arguments
-instead of three, and `kidR`'s fourth argument is `vPrefix + 2^i` rather than `vPrefix`.
-FUEL: `f = g + 9`, not `g + 8` — at `g + 8` the second child lands at `g`, where `elabAt` is
-stuck and the substituted `d + 1 − 1` can no longer be normalised to `d`.  That trap is written
-out in full at `CorpusArithResourcePhaseup`'s §3.2 and it cost a build to find.
-
-WITH THOSE TWO, `ulGrayWalk` CLOSES AND SO DO ELEVEN MORE: `ulGrayRead` wraps it,
-`Windowed`'s three Gray rows reach `ulGrayRead`, `phOneHotRead` IS a call to it,
-`phPhaseupSkeleton` wraps that, and all three `MeasuredSqrtUnlookup` rows sit behind
-`phPhaseupSkeleton`.  `bqTree`/`bqTreeRev` and their three wrappers take the same rule at their
-own node shape.
-
-DO NOT re-derive §2.  The index split is the part that is not obvious — a subtree's `2^(d+1)`
-leaves are its children's `2^d` each ENUMERATED EVEN/ODD IN THE LOW BIT, because the walk adds
-`2^i` at level `i`.  Getting that backwards type-checks and is wrong. -/
-
 end FormalRV.QParamSpec.CorpusArithResourceGrayWalk

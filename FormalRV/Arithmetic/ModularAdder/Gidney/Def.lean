@@ -32,49 +32,15 @@ def modAddConstSpec (N c x : Nat) : Nat := (x + c) % N
 adder implements natively without any extra circuitry). -/
 def addConstPow2Spec (bits c x : Nat) : Nat := (x + c) % 2^bits
 
-/-! ## Modular reduction by arbitrary N — missing pieces
+/-! ## Modular reduction by arbitrary N
 
-To implement `(x + c) mod N` for general `N` (the actual modular
-adder needed by modular multiplication), the standard construction
-requires:
-
-1. **Constant addition over `n+1` bits** (room for carry-out).  Use
-   `gidney_adder_full_faithful_no_measurement_patched (bits + 1)` to
-   compute `t := x + c` with a "free" overflow bit in the target.
-
-2. **Constant subtraction**: a gate `sub_const_gate N` that computes
-   `t := t - N` in two's complement, leaving an overflow/underflow
-   flag in a dedicated ancilla bit.  Missing.
-
-3. **Comparator / sign-bit extraction**: detect whether `t ≥ N` by
-   checking the borrow-out of step 2.  Missing.
-
-4. **Controlled add-back of `N`**: a CCX-controlled version of step 1
-   that re-adds `N` when the sign bit indicates underflow.  Missing.
-
-5. **Uncompute the comparison flag** by re-comparing `t` against `N`
-   (or by some other reversible-flag-clearing scheme).  Missing.
-
-None of these primitives currently exist in `BQAlgo/*`.  Building
-each one is itself a multi-step task analogous to the patched-Gidney-
-adder work just completed.  Estimated scope: ~3-5 ticks of
-infrastructure work (one tick each per missing primitive plus one
-tick to compose them).
-
-The next concrete sub-target is `sub_const_gate` — the reversible
-constant-subtraction gate.  The simplest construction reuses the
-patched Gidney adder via `x - N = x + (2^bits - N)`, treating the
-subtraction as addition of the two's-complement representation of
-`-N` (mod `2^bits`).  That reduces the problem to:
-
-  given the patched adder for `(x + c') mod 2^bits` (where `c' = 2^bits - N`),
-  prove that the result satisfies the borrow-flag interpretation that
-  comparator + conditional add-back will need.
-
-This is a clean follow-up tick.
-
-The `patched_adder_add_const_pow2_bundled` primitive above is the
-key building block — every subsequent step reuses it. -/
+`(x + c) mod N` for general `N` is computed at width `bits + 1`, so that the high target bit can
+carry the comparison: add `c` (`addConstGate`), subtract `N` as wraparound addition of its two's
+complement (`subConstGate`), copy the high target bit, which is `decide (x + c < N)`, to a flag
+qubit (`copyTargetHighBitToFlag`), add `N` back under that flag (`conditionalAddConstGate`) and
+clear the flag (`flagUncomputeGate`).  `modAddConstGate` composes the five steps.  Each step is
+defined below; the proofs about them are in the other `ModularAdder/Gidney` modules, starting
+from `patched_adder_add_const_pow2_bundled`. -/
 
 /-! ## Wraparound subtract-constant primitive
 
@@ -94,62 +60,20 @@ appropriate side conditions. -/
 /-- Wraparound spec for subtraction by `N` modulo `2^bits`. -/
 def subConstPow2Spec (bits N x : Nat) : Nat := (x + (2^bits - N)) % 2^bits
 
-/-! ## Underflow/borrow flag — missing infrastructure
+/-! ## Underflow/borrow flag
 
-The natural way to detect underflow (i.e., whether `x < N` at the
-input) is to expose a "borrow flag" bit in the output.  In a
-standard reversible subtractor this is the carry-out of the
-high bit, which would naturally live at position `carry_idx bits`
-(= `3*bits + 2`) — but `gidney_adder_full_faithful_no_measurement_patched bits`
-operates on `adder_n_qubits bits = 3*bits + 2` qubits, indexed
-`0..3*bits + 1`, and **does not include** position `carry_idx bits`.
-Additionally, the patch's carry-clearing zeroes all carries that
-ARE in range, removing the candidate flag from the in-range carries
-as well.
-
-To extract the borrow flag we need ONE of:
-
-1. **Widen the adder** to `bits + 1` bits.  The high bit of the
-   wider target register would directly encode the borrow (and the
-   spec becomes `(x + (2^bits - N))` without the mod — the high bit
-   is the wraparound indicator).  Requires re-instantiating the
-   patched-adder primitive at width `bits + 1`, with the "extra"
-   read bit forced to zero.  Two of the existing free qubit slots
-   (positions `3*bits, 3*bits + 1`) already provide r[bits] and
-   t[bits], so this only requires extending the adder definition,
-   not allocating more qubits.
-
-2. **Add a separate comparison circuit**: after the subtraction,
-   compare `target` to `x` (or equivalently check the high bit of
-   `target` under a specific encoding).  This introduces a new gate
-   primitive — at minimum a controlled-CX cascade that XORs an
-   ancilla flag based on the comparison result.  Then the flag
-   needs to be reversibly uncomputed before reuse.
-
-3. **Hand-craft a borrow-flag-aware variant** of the Gidney adder
-   itself, where one of the existing ancillas is repurposed as the
-   borrow output rather than being cleared by the patch.  Departs
-   from the proved patched-adder primitive.
-
-The cleanest path (lowest risk, maximum reuse) is **option 1**: a
-`(bits+1)`-bit version of the patched-adder primitive applied to a
-zero-padded input.  The borrow is then literally `target_val
-(bits+1) (...) ≥ 2^bits`, or equivalently the function
-`gidney_target_val_high_bit (bits+1) (...)`.
-
-This is the next concrete sub-target for the modular-addition layer.
-For this iteration, the wraparound subtraction primitive
-(`patched_adder_sub_const_pow2` + split-case lemmas) is complete
-under the existing infrastructure. -/
+The borrow of a subtraction would naturally be the carry-out at `carry_idx bits`
+(= `3*bits + 2`), but `gidney_adder_full_faithful_no_measurement_patched bits` operates on
+`adder_n_qubits bits = 3*bits + 2` qubits, indexed `0..3*bits + 1`, so that position is outside
+it, and the patch clears the carries that are in range.  The flag is therefore taken from the
+adder widened to `bits + 1` bits on a zero-padded input: the high bit of the wider target register
+encodes the borrow, and the slots `3*bits` and `3*bits + 1` that hold `r[bits]` and `t[bits]` are
+already inside `adder_n_qubits (bits + 1)`. -/
 
 /-! ## Widened subtraction with borrow flag extraction
 
-The "underflow flag" / "comparison flag" / "borrow bit" is the
-canonical missing piece between wraparound subtraction and the full
-modular adder.  Following the path noted above, we instantiate the
-patched Gidney adder at width `bits + 1` and prove that the high
-target bit (bit at position `bits`) is exactly the comparison flag
-`decide (x < N)`. -/
+At width `bits + 1` the high target bit (position `bits`) is exactly the comparison flag
+`decide (x < N)`; `patched_adder_sub_const_underflow_flag` proves it. -/
 
 /-- Wraparound-subtraction spec at widened bit-count `bits + 1`. -/
 def subConstPow2WideSpec (bits N x : Nat) : Nat :=
@@ -271,7 +195,7 @@ conditionalAddConstGate (bits+1) N flagIdx`.
 
 The result has the low `bits` target bits encoding `(x + c) mod N`,
 but the flag bit at `flagIdx` is LEFT DIRTY at `decide ((x + c) < N)`.
-Flag uncomputation is handled in a later tick. -/
+`flagUncomputeGate` below clears it. -/
 def modAddConstGate_dirtyFlag (bits N c flagIdx : Nat) : Gate :=
   Gate.seq (addConstGate (bits + 1) c)
     (Gate.seq (subConstGate (bits + 1) N)

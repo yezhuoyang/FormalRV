@@ -35,7 +35,8 @@ phase-ladder countdown, on `n` qubits.  Reducible alias of the canonical
 `real_QFTinv_layer n` (= framework `BaseUCom.QFTinv n`).
 
 Correctness: `iqft_correct` (`IQFTCorrectness.lean`), i.e.
-`uc_eval (IQFT n) = IQFT_matrix n`.  Compilation/resource: `IQFTResource.lean`.
+`uc_eval (IQFT n) = IQFT_matrix n`.  Compilation of its phase ladder to Clifford+T:
+`AQFTCompile.lean`.
 
 (`IQFT_matrix n y x = (1/√2ⁿ)·exp(-2πi·x·y/2ⁿ)`, re-surfaced from
 `IQFTDefinitions`, is the matrix-level target `IQFT n` must reproduce.) -/
