@@ -176,7 +176,7 @@ See `out/RESULTS_G.txt`.
 - Fix R closes R1 (a trip read a record that a later trip was still decoding) and R2 (a producer between a port's first and last read was ignored). Design: `VM_RECORD_READINESS.md`.
 - Gate by its author on the H+I source: corpus 591 x 4 configurations identical; suite 1,294 passed; record generators 6,000 runs with no violation; GE2021 one-call extracts identical.
 - Installed by the owner's decision before an independent review; formalrv-92's attack follows.
-- **Open:** R3, a call that writes and reads back a record bit that another statement rewrites in between. Witness: `compiler/_scratch/vm-differential-campaign-20261006/finding_R1/R3_call.sysprog`.
+- **Open:** R3, a call that writes and reads back a record bit that another statement rewrites in between. The witness is a scratch listing (`R3_call.sysprog`) from the differential campaign.
 
 ## Addendum 2026-10-06 (night): per-instance footprint check installed
 
@@ -185,7 +185,7 @@ See `out/RESULTS_G.txt`.
 
 ## Addendum 2026-10-07: `case` arm times (fix B) installed
 
-- **Defect B (older than this week).** A `case` whose arm is selected by an index absorbed the arm summaries at its start without making their port times relative to it, so record reads and qubit windows landed `start` ns late. It admitted record reads before their decode had ended, and a real `QUBIT_BUSY` conflict. Found by formalrv-92's attack on fix R (`compiler/_scratch/ge2021-gaps-20261002/review_R`).
+- **Defect B (older than this week).** A `case` whose arm is selected by an index absorbed the arm summaries at its start without making their port times relative to it, so record reads and qubit windows landed `start` ns late. It admitted record reads before their decode had ended, and a real `QUBIT_BUSY` conflict. Found by formalrv-92's attack on fix R.
 - **The fix** (formalrv-92's, 11 lines) makes the arms' port times relative to the case's start, as the guard path already did.
 - **Gate:**
   - corpus 591 × 4 configurations identical;
@@ -211,7 +211,7 @@ See `out/RESULTS_G.txt`.
 - **C1:** busy, write and decode entries become timed indices (issue, end, owner; owners ordered by earliest issue, bucketed by span class).
 - **C2:** busy entries that have ended are dropped from the per-start search.
 - **C3:** the refined disjointness test reuses memoised terms of the shape difference.
-- No result changes. Design and identity argument: `compiler/_scratch/vm-perf-20261008/README.md`. Review ACCEPT, with a brute-force cross-check of about 8M queries and 18M refined tests, 0 mismatches.
+- No result changes. The three changes are marked "Cost C1" to "Cost C3" in `ftq_vm/ocaml/resource_vm.ml`. Review ACCEPT, with a brute-force cross-check of about 8M queries and 18M refined tests, 0 mismatches.
 - Gate:
   - corpus 591 × 4 identical;
   - suite 1,294 passed;
@@ -248,7 +248,7 @@ See `out/RESULTS_G.txt`.
     listing has a `case`;
   - ftq_vm OCaml-driven test modules (13 modules, 100 tests): identical outcome test by test (the 29
     failures and errors are the same environment failures for base and patched);
-  - targeted listings (scratch, D:/formalrv_work/vm-skiparm-20261009/targeted):
+  - targeted listings (scratch):
     - a skip-arm case beside a parent allocation, with a binder selector and with a bounded table
       selector: refused 6 > 4 before, validated at peak 4 now;
     - the arm alone over capacity: refused by both;

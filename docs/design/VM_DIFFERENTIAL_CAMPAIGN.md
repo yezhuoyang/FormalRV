@@ -3,8 +3,8 @@
 For the repository owner. Plan only: no generator was run and no VM file was touched to write it.
 
 Labels. **REPO** = `ftq_vm/ocaml/resource_vm.ml` as it is in the tree (sha1 0c7b5817…, 5,394 lines;
-the number after REPO is a line of that file). **MEASURED** = from this week's work, with its folder.
-**PROPOSAL** = what this plan asks for. `S` = `compiler/_scratch`.
+the number after REPO is a line of that file). **MEASURED** = from this week's work, done in
+scratch folders that are not in the repository. **PROPOSAL** = what this plan asks for.
 
 Terms, once:
 - *Walk*: the VM reads a statement and lays its time, qubits and services on a timeline.
@@ -41,10 +41,10 @@ mechanism's test, or only one figure checked; **no** = none known to me.
 
 | # | Mechanism | REPO | What it assumes | Tested this week |
 |---|---|---|---|---|
-| 1 | `every` loop walked once, trips overlapping | 4068, 4114 | Every trip is the body shifted by the period; at most `ceil(span/period)` trips run at once. | **yes** for the qubit peak (92: `S/ge2021-gaps-20261002/peak_probes`, 41 probes x 29 trip counts x 6 pitches; mine: 600 random, `S/vm-peak-staircase-20261006`). **partly** for services. |
+| 1 | `every` loop walked once, trips overlapping | 4068, 4114 | Every trip is the body shifted by the period; at most `ceil(span/period)` trips run at once. | **yes** for the qubit peak (92: peak probes, 41 probes x 29 trip counts x 6 pitches; mine: 600 random). **partly** for services. |
 | 2 | Split regions (quotient, residue, truncated subtraction, presence) | 465–474, 4178 | An expression is affine on each region; regions are walked separately and laid side by side; the parent compares regions by their address hulls. | **yes** (92: `guardF/attack` matrix, 1,437 cases; peak probes). |
 | 3 | Residue-class walk and merge | 527, 4056, 2413 | A body that depends on `i % m` is walked once per class and the class summaries are united as exclusive alternatives. | **no** (one probe, `a4`, is refused through an unhandled request: a likely bug, reported). |
-| 4 | Cross-trip checks on ports (`repeat_ports`) | 1844, 1876 | Sites of different trips are translates by the loop coefficient; pairs are compared by box, exact or gcd tests (fix G). | **yes** for allocations (92: matrix + adjacent, 2,055 cases; mine `S/vm-cold-walk-20261005/unsound`, 700). **partly** for borrowed sites. |
+| 4 | Cross-trip checks on ports (`repeat_ports`) | 1844, 1876 | Sites of different trips are translates by the loop coefficient; pairs are compared by box, exact or gcd tests (fix G). | **yes** for allocations (92: matrix + adjacent, 2,055 cases; mine: 700). **partly** for borrowed sites. |
 | 5 | `step` loops and declared trip clocks | 3750, 3771, 3857 | Trip v+1 starts a declared, index-dependent step after trip v; each trip fits its step; the horizon is the closed-form sum of steps. | **partly** (92: 18 `step` cases in `adjacent`). |
 | 6 | `step` treated as `every`, `every` treated as `step` | 229 (comment), 3499 | A step that does not read its index is a period; an `every` loop under a step loop may be summed as a step loop. | **no**. |
 | 7 | Loop headers: single trip inlined, never-running loop, shifted lower bound, 0/1 "optional" loop | 3997, 4015, 4024, 4034 | A loop of exactly one trip is inlined; a bound in [0, 1] is charged as taken; a lower bound affine in an outer index is re-indexed. | **partly** (0/1 guards in my rule-E test, 340 programs). |
@@ -61,7 +61,7 @@ mechanism's test, or only one figure checked; **no** = none known to me.
 | 13 | Parametric walk and instantiation | 4793, 3318, 3280 | A formal walked as a symbol over [0, 2^128] gives a summary valid for every value; bounds that cannot hold for all values are deferred as obligations and checked at instantiation. | **no** (a switch exists: `FORMALRV_VM_NO_PARAM`). |
 | 14 | Param-exclude and its retries | 4848, 4867 | A formal the walk cannot keep symbolic is kept at the caller's value; "affects speed only". | **no**. |
 | 15 | Which formals are tried (`param_formals`, `symbolic_formals`) | 2724, 1203 | Text scans decide eligibility; "affects only speed". | **no**. |
-| 16 | Reuse by address translation | 2618, 3247 | A flat gadget's summary moves with its arguments. | **yes** (mine: 1,500 listings x 2 modes against `NO_REUSE`, `S/vm-reuse-translation-20261006`; 92: `specs/review/vm_perinst`). |
+| 16 | Reuse by address translation | 2618, 3247 | A flat gadget's summary moves with its arguments. | **yes** (mine: 1,500 listings x 2 modes against `NO_REUSE`; 92: the `vm_perinst` review). |
 | 17 | Non-affine argument abstraction | 4283, 4387 | A non-affine argument is one interval symbol inside the call; the summary must not mention it (fix F). | **yes** (mine 700; 92 matrix 1,437 + adjacent 618). |
 | 18 | Table-argument abstraction (rule E, off by default) | 169, 4409 | The same for a table read at the loop index. | **yes** (mine: 340 programs x 2 modes). |
 | 19 | Lifted arguments | 4339 | An affine argument read only by spans and counts is replaced by a symbol over its range. | **partly** (92: 42 cases in `adjacent`). |
@@ -138,19 +138,19 @@ Each switch must itself be gated: with the switch on, the corpus verdicts must n
 
 ## 4. Generators
 
-Existing, to reuse:
+Existing, to reuse (scratch tools, not in the repository):
 
-| Path | Author | Covers |
+| Tool | Author | Covers |
 |---|---|---|
-| `S/ge2021-gaps-20261002/guardF/attack/{common,matrix,adjacent}.py` | 92 | 38 argument expressions x 6 uses, pipelined and serial (1,437); 13 adjacent constructs (618). #2, #4, #17, #19, #32. |
-| `S/ge2021-gaps-20261002/peak_probes/run.py`, `H/attack.py`, `H/hand.py`, `H/ties.py` | 92 | Qubit peaks of pipelined loops, 41 probes, scans, random runs, ties at one instant. #1, #2, #24, #29. |
-| `S/ge2021-gaps-20261002/specs/review/vm_perinst/{fuzz,special,sets,regress4}.py` and `review/vm*` | 92 | Contract footprints per instance; reuse bug listings. #16, #33. |
-| `S/ge2021-gaps-20261002/guardF/{cost/scale.py,ge/extract.py,ge/scan.py,ge/strides.py}` | 92 | Scaling, GE2021 one-call extracts, static scans. Stage 3. |
-| `S/vm-cold-walk-20261005/unsound/gen.py` | this session | Non-affine argument x 10 callee uses, loop against written out. #17, #4. |
-| `S/vm-cold-walk-20261005/tools/{synth_a,synth_c,synth_e}.py` | this session | Table read at a formal; bounded-table step obligation; rule E with declines. #10, #14, #18. |
-| `S/vm-peak-staircase-20261006/tools/gen_h.py` | this session | Split and plain pipelined loops, retained storage, second band, gadget and call forms; peak never below written out. #1, #2, #29. |
-| `S/vm-reuse-translation-20261006/tools/gen_i.py`, `scan_reuse.py` | this session | Flat gadgets mixing fixed, one-formal and two-formal sites, private cells and records, against `NO_REUSE`. #16. |
-| `S/vm-cold-walk-20261005/tools/{corpus_diff,corpus_report}.py`, `S/vm-peak-staircase-20261006/tools/c4_report.py` | this session | The four-configuration corpus comparison. Gate, not a differential. |
+| `guardF/attack/{common,matrix,adjacent}.py` | 92 | 38 argument expressions x 6 uses, pipelined and serial (1,437); 13 adjacent constructs (618). #2, #4, #17, #19, #32. |
+| `peak_probes/run.py`, `H/attack.py`, `H/hand.py`, `H/ties.py` | 92 | Qubit peaks of pipelined loops, 41 probes, scans, random runs, ties at one instant. #1, #2, #24, #29. |
+| `vm_perinst/{fuzz,special,sets,regress4}.py` and `review/vm*` | 92 | Contract footprints per instance; reuse bug listings. #16, #33. |
+| `guardF/{cost/scale.py,ge/extract.py,ge/scan.py,ge/strides.py}` | 92 | Scaling, GE2021 one-call extracts, static scans. Stage 3. |
+| `unsound/gen.py` | this session | Non-affine argument x 10 callee uses, loop against written out. #17, #4. |
+| `tools/{synth_a,synth_c,synth_e}.py` | this session | Table read at a formal; bounded-table step obligation; rule E with declines. #10, #14, #18. |
+| `tools/gen_h.py` | this session | Split and plain pipelined loops, retained storage, second band, gadget and call forms; peak never below written out. #1, #2, #29. |
+| `tools/gen_i.py`, `scan_reuse.py` | this session | Flat gadgets mixing fixed, one-formal and two-formal sites, private cells and records, against `NO_REUSE`. #16. |
+| `tools/{corpus_diff,corpus_report}.py`, `tools/c4_report.py` | this session | The four-configuration corpus comparison. Gate, not a differential. |
 
 New generators (PROPOSAL). Properties checked by all: P1 no wrong admission; P2 no figure below the
 oracle (runtime, peak qubits, each service, instruction and call counts, volumes, classical bits);
@@ -205,8 +205,8 @@ Target: 300 composed cases per pair, 66 pairs, about 20,000 cases.
 
 | Check | GE2021 | Gidney2025 | CainXu2026 |
 |---|---|---|---|
-| One-call extracts, VM against VM with a switch | MEASURED: 7 extracts exist (`guardF/ge`), 21–31 CPU s each; `NO_REUSE` 75–260 s each, equal in every figure (`S/vm-reuse-translation-20261006/out/ge_extract.log`). Repeat with `NO_PARAM` and O1–O7. | Extract tool exists for the cold listing (`S/vm-cold-walk-20261005/tools/mkcut*.py`); the listing it used is no longer in scratch and must be regenerated. | No extract tool yet; a full replay needs about 30 GB (owner's memory rule), so extracts only. |
-| Single gadgets at paper arguments, trip by trip (O1) | Affordable for gadgets up to about 10^4 trips. | The `gLoop1` cut walks in about 80 CPU s (MEASURED, `S/vm-cold-walk-20261005/out/RESULTS_G.txt`); one trip written out takes 30–50 s. | As GE2021. |
+| One-call extracts, VM against VM with a switch | MEASURED: 7 extracts exist (`guardF/ge`), 21–31 CPU s each; `NO_REUSE` 75–260 s each, equal in every figure. Repeat with `NO_PARAM` and O1–O7. | A scratch extract tool exists for the cold listing (`mkcut*.py`); the listing it used is no longer in scratch and must be regenerated. | No extract tool yet; a full replay needs about 30 GB (owner's memory rule), so extracts only. |
+| Single gadgets at paper arguments, trip by trip (O1) | Affordable for gadgets up to about 10^4 trips. | The `gLoop1` cut walks in about 80 CPU s (MEASURED); one trip written out takes 30–50 s. | As GE2021. |
 | Static scans for a hole's shape | MEASURED: `scan_reuse.py` (translation), 92's `strides.py` (two strides), `scan.py` (non-affine arguments). One scan per future finding. | same tools | same tools |
 | Declared span against the VM's runtime bound | PROPOSAL: compare the listing's own top-level span with `runtime_upper_bound_ns`. | The coordinator reports agreement to the nanosecond; not measured by me. | PROPOSAL |
 | Compiler's own census against the VM's counts | PROPOSAL: the compiler prints a `resource { … }` line per listing; compare each count with the VM's `location` counts. | same | same |

@@ -4,7 +4,7 @@ User decision cited for every change below: "2026-10-04, user (formalrv-71 sessi
 result must pass the independent resource VM; VM changes only as general, sound refinements;
 syndrome rounds inside a patch are unrouted, only gates between patches are routed".
 
-Base: `compiler/_scratch/vm-merged-20261004/resource_vm.ml` (sha1 in `BASES.txt`, copied to `base/`).
+Base: a scratch copy of `resource_vm.ml`, the VM as merged on 2026-10-04.
 Working sources: `vm/`. Diff: `PATCH.diff`. Nothing in the source names GE2021, a gadget or a
 listing. The owner's binding constraints (`OWNER_NOTES_0e.md`) are kept:
 - busy windows: the staircase (F1) is built from the region's busy window and is clipped to it;

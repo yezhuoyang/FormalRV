@@ -63,8 +63,8 @@ bridge, with `recBand` refused.
 | `IndexEquality.cancel` | `FormalRV/QParamSpecSys/IndexEquality.lean:12-117` | cancel common addends | yes, `Cancellation.sound` |
 | `Gexpr.fold` | `compiler/lib/gexpr.ml:385-506` | folding, trailing-literal reassociation, guard clamp | no |
 | `Gexpr.norm` / `collect_sum` | `gexpr.ml:640-699`, `:166-195` | flatten an `Add` spine, sum literals, collect like terms by syntactic factor | no |
-| `Nat_inequality.le` | `compiler/lib/nat_inequality.ml` | budgeted linear ≤ with monus, `2^n ≥ n+1`, product bounds | no |
-| `Index_equivalence` | `compiler/lib/index_equivalence.ml` | hash-consed commutative equality, cancellation inside monus | no ("tested separately") |
+| `Nat_inequality.le` | `compiler/lib/expr/nat_inequality.ml` | budgeted linear ≤ with monus, `2^n ≥ n+1`, product bounds | no |
+| `Index_equivalence` | `compiler/lib/expr/index_equivalence.ml` | hash-consed commutative equality, cancellation inside monus | no ("tested separately") |
 | `Prog.fold_e` | `compiler/lib/prog.ml:205-225` | zero/one folding on derived counts | no |
 
 The compiler's own rule, written three times (`gexpr.ml:450`, `:655`, `:163`): *a printer-side
@@ -259,7 +259,7 @@ with no duplication, and that the OCaml compiler must use it. So the twin is gon
 normaliser is compiled by Lean into an executable, `lake build nexpr_canon`
 (`FormalRV/Tools/NExprCanon.lean`, importing only `Core/Symbolic/Poly.lean`, so it links in
 seconds without Mathlib objects), and the compiler runs it as a child process for the length
-of one invocation (`compiler/lib/canon_service.ml`). Requests are structural S-expressions
+of one invocation (`compiler/lib/expr/canon_service.ml`). Requests are structural S-expressions
 over the `NExpr` constructors, one per line, so no surface syntax and no parser crosses the
 pipe; answers are the canonical structure `Poly.toExpr (norm e)`, or `Poly.le?` for the
 conservative order. The compiler's own printers spell the answer, and the round-trip pins hold
@@ -534,7 +534,7 @@ and only when, `--canon` is given: `qppmc progc --canon` (the `program[q: …, c
 the `meas`/`frame`/`magicT` resource columns; `synthEps` and every program term are untouched),
 `qppmc qec|sys|lower --canon` and `qec_sys --canon` (every index the `.qec` and `.sysprog`
 printers write, through the same `render_normalizer` hook the `.sysprog` printer already had
-and the `.qec` printer now has). `compiler/lib/canon_emit.ml` is the switch; with it off every
+and the `.qec` printer now has). `compiler/lib/expr/canon_emit.ml` is the switch; with it off every
 printer is byte-for-byte what it was. `qppmc progc --out DIR` writes compiled units under DIR
 so canonical output can be inspected without touching an artifact (G2).
 
@@ -606,7 +606,7 @@ they stay as they are until the owner rules on regenerating them for that reason
 own scope is spelling only.
 
 The OCaml twin `compiler/lib/nat_poly.ml` was deleted and replaced by
-`FormalRV/Tools/NExprCanon.lean` (the Lean executable) and `compiler/lib/canon_service.ml`
+`FormalRV/Tools/NExprCanon.lean` (the Lean executable) and `compiler/lib/expr/canon_service.ml`
 (the client), as §3.6 now describes. `compiler/test/canon_service_test.ml` asks the service
 the 20 shape pins (all pass; the test skips itself with a notice when the executable is not
 built, so the OCaml suite does not require a Lean build) and drives the corpus differential:
@@ -619,8 +619,8 @@ The owner ruled that the non-reproducible units are regenerated too, on two cond
 the compiler used is a correct one, and the spelling comes from the unified expression system.
 What can and cannot be asserted about that:
 
-- **`.qppm`, all 22 units regenerated** with `progc --canon --write --force`, after a snapshot of
-  every artifact under `compiler/_scratch/canon/before/`. The compiler is the one other agents
+- **`.qppm`, all 22 units regenerated** with `progc --canon --write --force`, after a scratch snapshot of
+  every artifact. The compiler is the one other agents
   already pin proofs to (their uncommitted `.qppm` versions and `missing_quantum_contract`-style
   pins carry its `verify …` lines), it passes its full `dune test` suite, `--write` refuses any
   unit its own reader cannot take back with the same gadget count, and every expression is
@@ -642,7 +642,7 @@ What can and cannot be asserted about that:
   output, so the condition "a correct compiler" cannot be asserted for it; that is a decision
   about the compiler's R2 stage, not about spelling.
 
-**The OCaml carrier types are one.** `compiler/lib/gexpr.ml` now has a single `type expr` (the
+**The OCaml carrier types are one.** `compiler/lib/expr/gexpr.ml` now has a single `type expr` (the
 mirror of `NExpr` plus the record band), with `gexpr` and `idx` as aliases and `of_gexpr` as
 the admission into the index sublanguage (identity on the nine index constructors, the Iverson
 image of a conditional, refusal of a record band or a bounded sum). 1,269 constructor uses
@@ -695,7 +695,7 @@ and proofs that match parsed `.qppm` trees need the canonical tree.
 
 ### 2026-09-21 — The 17 kept `.qppm` units are regenerated with the body-level pass
 
-Snapshot first (`compiler/_scratch/canon/before/`), then `progc --write --force` on the 17
+Snapshot first (in scratch), then `progc --write --force` on the 17
 units the compiler reproduces, then `progc --check`: 17 line-identical, 0 differ, 0 refused.
 The five artifacts the compiler does not produce (`GE2021`, `DJ`, `Grover`,
 `Lookup`, `LookupLegacy`: the rich format with ancilla/record/parity/embedding fields, or a
@@ -767,7 +767,7 @@ with `GExpr.canonOrSelf_eval` from `GExpr.canon_eval`; a placement keeps its `#i
 the offset is re-spelled). `scripts/emitters/EmitQppmExamples.lean` applies it before `Render.renderFile`.
 Compiles in 27 s.
 
-**The corpus, swept at all four layers** (`compiler/_scratch/canon/corpus_junk_sweep.txt`):
+**The corpus, swept at all four layers:**
 - `DJ.qppm`, `Grover.qppm`: `progc` output plus `scripts/AnnotateScopedEmbedding.py`'s
   four fields — regenerated and re-annotated (429 and 797 hits → 0). The annotation's own
   strings (`9*n+3`, …) are the script's text and parse in the program dialect.
@@ -949,7 +949,7 @@ removed (its content became the two `canon` modules).
 ### 2026-09-22 — The merge into the main tree, executed
 
 Branch `refactor/one-expression-carrier` is committed (`8ce1b82e`, 152 files) and merged into
-the main working tree by `merge_to_main.py` (`compiler/_scratch/canon/tools/`): 87 straight
+the main working tree by a scratch script, `merge_to_main.py`: 87 straight
 copies, 47 clean three-way merges, 16 files resolved by the recorded per-file rule, one module
 added (`Core/Symbolic/ToExpr.lean`), one removed (`QParamQEC/NExprBridgePins.lean`), zero
 conflicts left.  The OCaml compiler builds and its test suite passes in the main tree
@@ -967,7 +967,7 @@ The repaired rewriter was then run over `FormalRV/` and `scripts/` only: 916 tok
 that are not in the branch's change set — other agents' uncommitted modules, which need the
 respelling to compile against the one carrier (the layer method names are macro tokens: a
 qualified or list-position spelling of them is an unknown constant).  Their owners are told in the
-session report; the list is `compiler/_scratch/canon/merge/rewritten_foreign.txt`.
+session report.
 
 **The main-tree build, three rounds (2026-09-22).**  Round 1: 11,240 of 11,467 jobs built, 34 red; round 2 (incremental): 16 red; round 3: the pre-existing set only.  Every red module is one of: red at HEAD or in the pre-migration baseline with the same error text (the QParam examples, ParserCheck, the Kernel frame modules, CostSymFast, CallInv, the moved semantics pins, the modmult and DJ/Grover artifact pins); or broken by another lane's uncommitted change (NparHPin against the rewritten .qppm map reader, ResourceControls and SystemDemos.Proof against the 19 September .sysprog regeneration, RenderCheck against the fmt 31 print tweak kept for its owner).  Carrier fallout found in other lanes' new modules and fixed in place: missing ifLt/recBand arms in 12 index definitions and their closure proofs, one untyped lambda environment in 20 places, bare equation-lemma names in 126 files whose layer namespace is not open, one table-maximum proof (TableMax), one bound definition (ExprBounds), and AncBand's normaliser, which lacked three committed QECStmt constructors.  SystemDemos.Proof binds nine listings and dies without output after about twenty minutes; each listing binds alone (2 to 7 minutes), so that is the module's scale, not the carrier.
 
@@ -1049,9 +1049,7 @@ unsimplified artifact could still be produced.
   design (`…/Before/*`, `ControlScope/Rotation`, `RecursionAdmission/Helper`,
   `ResourceComposition/Table`, `ContractedExtraction/{Addressed,Maintenance}`,
   `GlobalCapacity/{Renamed,CallResourcesCaptured}`, `SourcePasses/{Before/*,Current/*}`) are
-  deleted with their hand-written `.qec`/`.sysprog` siblings — 17 units, list in
-  `compiler/_scratch/canon/merge/deleted_artifacts.txt`, originals under
-  `compiler/_scratch/canon/before2/`.  The Lean modules that read them (`Examples/ResourceComposition/TableReader`,
+  deleted with their hand-written `.qec`/`.sysprog` siblings — 17 units.  The Lean modules that read them (`Examples/ResourceComposition/TableReader`,
   `CompilerExport/{ConditionalIndices,CorpusBoundFixtures}`) lose their input; the core-bound `Examples/QParamPPM/GadgetLoop.qppm`
   is a different file and is intact.
 
@@ -1061,8 +1059,7 @@ unsimplified artifact could still be produced.
 `bound: unknown` where the shipped text claimed a solved recursion no version of the compiler in
 the history derives (`recursive_gadgets` + a ceiling arm ⇒ `unknown`, `progc.ml` §"the label
 follows the counting rule"); `LookupRetainedResources` pins the old claim.  Every unit's `.qec`
-and `.sysprog` is regenerated by `qppmc qec` / `qppmc sys` (log `compiler/_scratch/canon/
-regen_listings2.log`).
+and `.sysprog` is regenerated by `qppmc qec` / `qppmc sys`.
 
 **Two emitter gaps the check found and closed** (the pass had not reached them):
 `synthEps: synthEps[k+1+2]+…` and the `within ||.|| <= …` error budget of the `.qppm` resource

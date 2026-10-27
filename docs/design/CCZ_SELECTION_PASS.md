@@ -7,8 +7,8 @@ run.
 
 Status (2026-10-04):
 
-- **Stage 1 (OCaml).** `progc --ccz` on a private copy of the compiler
-  (`compiler/_scratch/ccz-ocaml-20261004`). Without the option all 22 artifacts are
+- **Stage 1 (OCaml).** `progc --ccz` on a private copy of the compiler (the option is now in
+  `compiler/bin/main.ml`). Without the option all 22 artifacts are
   line-identical to the stored ones. With it all 22 compile. Per Toffoli, `N_T` goes from 7 to 1
   and `N_L` drops by 11. The changed count functions:
   - GE2021: `cuccaroMAJ`, `cuccaroUMA` (68 → 57 and 7 → 1), `unaryQROMSegCoh`, `powerProduct`;
@@ -235,7 +235,8 @@ quarters. The template `accxTel(a, b, t)` uses 9 sites and 18 records. In time o
 5. The doubly guarded frames, as in `ccxTel`.
 
 The fix-ups are measurement bases chosen after the decode; no Clifford touches the data. The OCaml
-template exists privately (`compiler/_scratch/autoccz-20261006/c`, `Ppmc.auto_ccx`).
+template was first written in a private copy of the compiler; it is now `Ppmc.auto_ccx`
+(`compiler/lib/prog_to_qppm/ppmc.ml`).
 
 ### 8.2 Why it is `CCX`: the proof route
 

@@ -18,13 +18,12 @@ ftq_vm/ocaml/_build/default/resource_vm.exe PATH.sysprog --json
 ```
 
 **Engine VM (2026-09-29).** `ocaml/resource_vm.ml` and `ocaml/symsum.ml` are the engine VM
-developed in `compiler/_scratch/vm_bigint/v44` (history and rules in
+developed as the scratch VM v44 (history and rules in
 `docs/design/DECLARED_TRIP_CLOCKS.md`, steps A–Y5). It keeps this VM's command line and reports
 and adds exact big-integer arithmetic throughout; listing tables, declared `step` loops, `case`
 and `Σ` sums; parametric call summaries with deferred disjointness obligations; residue-class
-and region partitions of loops; and triangular-loop cuts. The replaced file is backed up in
-`compiler/_scratch/vm_bigint/canonical_backup_20260929/`. Against it, the OCaml-VM tests show no
-regression; five tests whose expectations encoded the old VM's limits (32-region split limit,
+and region partitions of loops; and triangular-loop cuts. Against the replaced file, the OCaml-VM
+tests show no regression; five tests whose expectations encoded the old VM's limits (32-region split limit,
 partition limit, native-integer overflow) now check against the literal VM instead.
 
 **No Lean or compiler library is loaded.** OCaml reads the current `.sysprog`
