@@ -2,7 +2,7 @@ import FormalRV.Shor.WindowedComposedAt
 import FormalRV.Shor.MeasuredLookupUncompute
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.GateToUCom
-import FormalRV.Shor.VerifiedShor.VerifiedModMulFamilyCorrectness
+import FormalRV.Shor.VerifiedShor.ModMul.VerifiedFamily
 
 /-!
 # The measured `EGate` acts as its Boolean semantics on basis densities

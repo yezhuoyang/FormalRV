@@ -1,6 +1,6 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.VerifiedShorTheorem
-import FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily
+import FormalRV.Shor.VerifiedShor.ModMul.CircuitImpl
 import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Verifier.ProofGate
 import FormalRV.Shor.VerifiedShor.RelaxedSetting

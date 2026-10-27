@@ -33,7 +33,7 @@ R9_ALLOWLIST = [
     "FormalRV.Core.QuantumGate", "FormalRV.Core.Gate",
     "FormalRV.Arithmetic.Cuccaro.Cuccaro", "FormalRV.Arithmetic.Adder",
     "FormalRV.Shor.VerifiedShor.VerifiedShorTheorem",
-    "FormalRV.Shor.VerifiedShor.ControlledModAddLayer",
+    "FormalRV.Shor.VerifiedShor.ModMul.SqirCuccaroFamily",
     "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge",
 ]
 

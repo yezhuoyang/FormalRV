@@ -1,5 +1,5 @@
 import FormalRV.Shor.ProgramAdapters.Equiv
-import FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily
+import FormalRV.Shor.VerifiedShor.ModMul.CircuitImpl
 
 /-!
 # Shor's success bound transplanted onto the AST oracle family

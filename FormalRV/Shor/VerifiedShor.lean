@@ -1,5 +1,5 @@
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
-import FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily
+import FormalRV.Shor.VerifiedShor.ModMul.CircuitImpl
 import FormalRV.Shor.VerifiedShor.RelaxedBasicSetting
 import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
 import FormalRV.Shor.VerifiedShor.VerifiedShorTheorem
@@ -7,21 +7,21 @@ import FormalRV.Shor.VerifiedShor.ModExpWelded
 import FormalRV.Shor.VerifiedShor.ShorSettingCircuitSizing
 import FormalRV.Shor.VerifiedShor.ShorSettingLemmas
 import FormalRV.Shor.VerifiedShor.CanonicalBitWidth
-import FormalRV.Shor.VerifiedShor.ModularMultiplicationGates
-import FormalRV.Shor.VerifiedShor.ShorSuccessProbabilityTheorems
-import FormalRV.Shor.VerifiedShor.VerifiedModMulFamilyCorrectness
-import FormalRV.Shor.VerifiedShor.SqirModMulFamilyInstance
-import FormalRV.Shor.VerifiedShor.ControlledModAddLayer
-import FormalRV.Shor.VerifiedShor.MultiplierStepLayerIntro
-import FormalRV.Shor.VerifiedShor.McpAdapterLayerIntro
-import FormalRV.Shor.VerifiedShor.ReservedExtensionSlot
-import FormalRV.Shor.VerifiedShor.ToyWindow2Case3StateEquality
-import FormalRV.Shor.VerifiedShor.ToyWindow2CaseNoOpHelper
-import FormalRV.Shor.VerifiedShor.WindowedCaseUnifiedStateEq
-import FormalRV.Shor.VerifiedShor.WindowedMultiplyAddSpecification
-import FormalRV.Shor.VerifiedShor.WindowedLoaderBitExtraction
-import FormalRV.Shor.VerifiedShor.WindowedSwapLoaderWithDataClear
-import FormalRV.Shor.VerifiedShor.ShorAPIDeprecationCompat
+import FormalRV.Shor.VerifiedShor.ModMul.BitWidth
+import FormalRV.Shor.VerifiedShor.ModMul.Gate
+import FormalRV.Shor.VerifiedShor.ModMul.VerifiedFamily
+import FormalRV.Shor.VerifiedShor.ModMul.FamilyShorCorrect
+import FormalRV.Shor.VerifiedShor.ModMul.SqirCuccaroFamily
+import FormalRV.Shor.VerifiedShor.ModMul.ControlledModAddLayout
+import FormalRV.Shor.VerifiedShor.ModMul.MultiplierStepLayout
+import FormalRV.Shor.VerifiedShor.ModMul.McpAdapterLayout
+import FormalRV.Shor.VerifiedShor.Windowed.Window2Gates
+import FormalRV.Shor.VerifiedShor.Windowed.Window2StateEq
+import FormalRV.Shor.VerifiedShor.Windowed.Window2NoOps
+import FormalRV.Shor.VerifiedShor.Windowed.Window2Spec
+import FormalRV.Shor.VerifiedShor.Windowed.SelectedAddFrames
+import FormalRV.Shor.VerifiedShor.Windowed.SwapLoader
+import FormalRV.Shor.VerifiedShor.Windowed.SwapLoaderApply
 
 /-!
 # Verified Shor: the end-to-end theorem and its supporting layers
