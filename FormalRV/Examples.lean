@@ -132,6 +132,7 @@ import FormalRV.Examples.Primer.ArtifactIsTheCompilation
 import FormalRV.Examples.Primer.MzPPMSpecSat
 import FormalRV.Examples.Primer.Proof
 import FormalRV.Examples.Primer.Resource
+import FormalRV.Examples.Primer.RzDropApproximation
 import FormalRV.Examples.Primer.SpecTargets
 import FormalRV.Examples.Primer.StabArm
 
