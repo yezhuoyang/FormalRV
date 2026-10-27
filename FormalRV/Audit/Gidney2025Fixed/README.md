@@ -80,9 +80,9 @@ primes, each lane with its own registers, at the same instance. It is not part o
 - **Compiled:** `Gidney2025FixedLanes.qec` (reproduced byte for byte) and a listing with the staged
   compiler's lane options ([Resource findings](Resource/README.md#the-prime-lane-program-k--16)).
 - **Open: the VM verdict of the full listing.** The resource VM's walk of it needs more than the
-  24 GB of the machine it was run on, so no time per run is verified. The schedule's own figure,
-  2.86 days per run (about 3.7 days expected) on the lane machine before the times were scaled
-  with the distance, is a projection, not a result.
+  24 GB of the machine it was run on, so no time per run is verified. The schedule's own figure on
+  the lane machine with the same distance-scaled times, 2.92 days per run (about 3.7 days expected
+  at the point of record's success bound), is a projection, not a result.
 
 ## What is verified, and what is assumed
 
@@ -92,6 +92,7 @@ primes, each lane with its own registers, at the same instance. It is not part o
 | `Gidney2025Fixed.qppm` is the verified pass chain's compilation of `Gidney2025Fixed.prog` | Gidney2025's, transported (`artifact_is_the_compilation`) |
 | Gidney2025's parsed `requires` holds at the exact numbers the VM reads, with 50,064 certified primes | [`PointRequires`](Semantic/Validation/PointRequires.lean), the witness `FormalRV/Shor/Witness/RSA2048ResidueL16` |
 | Under the paper's Assumption 2 for the recoverable event, a run recovers with probability ≥ `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`; with the System row's locations at the rates stated, `Λ ≤ 0.129` and the probability is ≥ 0.7796 | [`PointSuccess`](Semantic/Validation/PointSuccess.lean) (`point_success_fault`), [`StochasticSuccess`](Semantic/Compilation/StochasticSuccess.lean) (`success_at_point`) |
+| Every machine the study compiles on (step 1, the point of record, the lane program's) prices its distance-dependent times at `d = 27` from Gidney2025's machine of record at `d = 25` (decode `⌈10 µs·(27/25)³⌉`, decoder input `27² − 1` bits/µs, CCZ factories `150 µs·27/25`, the cultivated `|T>` unchanged), and the layer services charge them | [`Resource/Runtime/DistanceLaw`](Resource/Runtime/DistanceLaw.lean) (`every_machine_scaled`, `services_priced`; `paper_times_refused`), re-elaborated by CI |
 | The listing meets every printed contract and the machine's capacities, in 32.71 days, on at most 2.29 M qubits | VM, default mode, `--require-specs` (2026-10-26, `RESOURCE_VALIDATED`): [`Resource/Reports/PointOfRecord`](Resource/Reports/PointOfRecord) |
 
 **Stated inputs and assumptions.** As in the Gidney2025 audit, the paper's Assumption 2 is a

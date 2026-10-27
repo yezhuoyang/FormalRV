@@ -78,8 +78,18 @@ Gidney2025's paper machine is a rule per surface-code tile (`../../../Gidney2025
 | factory contracts | the paper machine's at `d = 27` tile sizes; the T factory's 23 µs unchanged (cultivation ends in its own `d = 15` code whatever the data distance, arXiv:2409.17595) | |
 | maintenance | 16 yoked blocks, outer period 241,460,700 ns (5,252 inner rounds of 45,975 ns); 424 hot blocks | the program's blocks |
 
-**What the listing uses** (the VM's service reservations, strict mode): 12 of 12 factories, 2,621 of
-3,374 decoders, 3,192,318 of 3,341,520 bits/µs, 396,450 of 1,000,000 qubits/µs of routing, 549,411 of
+**The distance law is checked in Lean.** [`../Runtime/DistanceLaw.lean`](../Runtime/DistanceLaw.lean) reads
+this machine, step 1's, the lane machine and Gidney2025's machine of record
+(`Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine`, `d₀ = 25`), and proves of each
+machine of the study the rule of `FormalRV/QParamSpecSys/Machine/DistanceScaling.lean`
+(`every_machine_scaled`): the decode `⌈t₀·(d/d₀)³⌉`, the decoder input `d² − 1` bits/µs, the CCZ and
+AutoCCZ factories `t₀·d/d₀`, the cultivated `|T>` factory unchanged. It also proves that the layer
+services charge these times (`services_priced`) and that the rule refuses Gidney2025's own machine
+at `d = 27` (`paper_times_refused`). CI elaborates the module directly, so an edited machine cannot
+pass on a stale build.
+
+**What the listing uses** (the VM's service reservations, strict mode): 12 of 12 factories, 3,735 of
+6,748 decoders, 3,192,318 of 3,341,520 bits/µs, 396,450 of 1,000,000 qubits/µs of routing, 549,411 of
 1,670,760 gates, and at most 2,287,136 qubits. The routing it reserves is also within the 439,040
 qubits/µs the paper machine's routing rule (90 routing patches per 739 tiles) gives this board. The
 listing is compiled with `classical-headroom=300000`: the scheduler plans 300,000 bits/µs below the
@@ -97,7 +107,7 @@ it otherwise.
 | `gidney2025fixedlanes.point` | the parameter point at the lanes' `top = 8164` | written for the lanes |
 | `lanes.spec.args` | the `--specialize` scalars: the lanes' register bases (`accBase = 4713`, `bufBase = 4824` … `top = 8164`), `K = 16`, `dlogStride = 105`, `restStride = 208` | the lane program's layout clauses |
 | `gidney2025fixedlanes.layout` | the same code families; the exponent streams into the lanes' buffer `[bufBase + 6, bufBase + 12)` | written for the lanes |
-| `Gidney2025FixedLanes.machine` | the per-tile rule above on a 57.6 M-qubit board (36,734 tiles), with sixteen times this point's decoders (53,984), factories (192) and routing (16,000,000 qubits/µs); maintenance for the lanes' 5,131 hot blocks. It keeps the rule as it stood before 2026-10-26 (a 10 µs decode, 150 µs factories, one decoder per patch): the lane program has no verdict, and its listing's figures are a projection of that machine | the rule above, before the distance-scaled times |
+| `Gidney2025FixedLanes.machine` | the per-tile rule above on a 57.6 M-qubit board (36,734 tiles), with sixteen times this point's decoders (107,968, two per patch), factories (192) and routing (16,000,000 qubits/µs), the same distance-scaled times (a 12.598 µs decode, 162 µs CCZ and AutoCCZ factories), and maintenance for the lanes' 5,131 hot blocks. The lane program has no verdict, so its listing's figures are a projection of this machine | the rule above |
 
 `residue_instance_cases` checks that both inputs files' scalars are the generator's formulas at
 their points.
