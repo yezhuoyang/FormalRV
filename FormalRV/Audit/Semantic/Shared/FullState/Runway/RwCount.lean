@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwPass
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwPass
 import Mathlib.Order.Interval.Finset.Nat
 
 set_option autoImplicit false

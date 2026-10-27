@@ -374,7 +374,7 @@
   "keep": "FormalRV/Arithmetic/Correctness.lean",
   "replace": [
    "FormalRV/Audit/Gidney2025/Semantic/Readout/Fourier/QftStagePairs.lean",
-   "FormalRV/Audit/GidneyEkera2021/Semantic/Readout/Fourier/HoareIQFTFamily.lean"
+   "FormalRV/Audit/Semantic/Shared/Readout/Fourier/HoareIQFTFamily.lean"
   ],
   "claimed_copies": [
    "FormalRV/Audit/Gidney2025/Semantic/Readout/Fourier/QftStagePairs.lean (formalrv-0e)"

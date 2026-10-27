@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwBound
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverEvent
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

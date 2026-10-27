@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulFromLow
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -124,17 +125,6 @@ theorem bandOverW_setRegN (w base x : Nat) : ∀ n,
     · rw [FormalRV.Framework.update_neq _ _ _ _ hq, testBit_setRegN, testBit_setRegN]
       split_ifs <;> first | rfl | (exfalso; omega)
 
-noncomputable def hadS (n : Nat) : ℂ := (Real.sqrt 2 / 2 : ℂ) ^ n
-
-/-- the amplitude is real: times its conjugate it is `2^(−n)` -/
-theorem hadS_mul_star (n : Nat) : hadS n * star (hadS n) = (1 / 2 : ℂ) ^ n := by
-  have hs : star (Real.sqrt 2 / 2 : ℂ) = (Real.sqrt 2 / 2 : ℂ) := by simp [Complex.conj_ofReal]
-  unfold hadS
-  rw [star_pow, hs, ← mul_pow]
-  congr 1
-  rw [div_mul_div_comm, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-  norm_num
-
 /-- The leaf's own band: every clear-band word goes to the uniform superposition over the band. -/
 theorem had_pairAction (dim base n : Nat) (hfit : base + n ≤ dim) :
     PairAction (FormalRV.QParam.Ex1.hBandCom dim base n) (fun z ↦ setRegN z base n 0)
@@ -253,6 +243,5 @@ theorem had_rowAction (F dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim
 #verify_clean fullKet2_toVec
 #verify_clean had_parsedCall
 #verify_clean had_rowAction
-#verify_clean hadS_mul_star
 
 end GEFullStatePilot

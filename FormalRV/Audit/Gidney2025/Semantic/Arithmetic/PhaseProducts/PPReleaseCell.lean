@@ -30,6 +30,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableLoop
 import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment
+import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -91,7 +92,6 @@ theorem MxLC_relCell (dim a b anc slot : Nat) (hanc : anc < dim) (hslot : slot <
   rw [Nat.add_zero, smul_add]
   exact add_comm _ _
 
-
 /-! ## §3.  GENERIC `MxLC` LOOP RULES — flat and VARIABLE-WIDTH.
 
 `Corpus/MeasAdder/Proof.MxLC_revLoop` is the only loop rule in the tree and it is welded to the
@@ -101,11 +101,6 @@ DIFFERENT WIDTHS (outer trip `i` releases `2^(k-1-i) - 1` cells, so the width SH
 
 Both are proved here from `MxLC_seq'`, and both are generic: nothing below mentions `lookupPP`.
 ⇒ They belong upstream next to `MxLC`; they are here because that file is frozen for this session. -/
-
-/-- the accumulated basis action of the first `m` blocks. -/
-def actFold (act : Nat → BasisFn → BasisFn) : Nat → BasisFn → BasisFn
-  | 0,     f => f
-  | m + 1, f => act m (actFold act m f)
 
 /-- prefix sum of the block widths. -/
 def wsum (w : Nat → Nat) : Nat → Nat
@@ -443,7 +438,6 @@ theorem MxLC_ppRelease (dim k addrBase ppBase cb : Nat) (lam : ℝ)
   omega
 
 /-! ## §4.  WHAT REMAINS OF `powerProductRelease`.
-
 
 DONE here: the CELL, which is the piece that carries the measurement and was the reason this stage
 was costed as a fresh lane.  It turned out to be reuse: `mxInto_chan_mixture` is exactly the

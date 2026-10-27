@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunway
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwEnc
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwEnc
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

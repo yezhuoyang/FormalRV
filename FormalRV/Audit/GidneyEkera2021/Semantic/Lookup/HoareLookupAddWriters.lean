@@ -3,6 +3,7 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.Examples.Lookup.LookupGeneric
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 import FormalRV.QParamSpec.Basis.BasisAct
+import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 
 /-!
 The coherent lookup-add family is extracted from the audited `.prog` quantum assertions.
@@ -156,26 +157,7 @@ theorem familyKet_density (F dim w bits : Nat) (c : Ctx)
   simp only [familyIndices, Finset.product_eq_sprod, Finset.sum_product,
     familyAmplitude, writerFamily]
 
-private abbrev rangeValue (e lo hi : SExpr) : Writer := .ketE e (.range .q lo hi)
 private abbrev rangeZero (lo hi : SExpr) : Writer := .ketConst false (.range .q lo hi)
-
-/-- Read a parsed contiguous value writer by the existing `writeBits` lemmas. -/
-theorem rangeValue_at (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (value lo hi : SExpr) (v l h q : Nat) (f : BasisFn)
-    (hv : SExpr.evalF de fuel c value = (v : ℂ))
-    (hl : SExpr.evalF de fuel c lo = (l : ℂ))
-    (hh : SExpr.evalF de fuel c hi = (h : ℂ)) :
-    basisOf de fuel c (rangeValue value lo hi) f q =
-      if l ≤ q ∧ q < h then v.testBit (q - l) else f q := by
-  simp only [basisOf, wires_range_q de fuel c lo hi l h hl hh, valN_toN hv]
-  by_cases hq : l ≤ q ∧ q < h
-  · rw [if_pos hq]
-    have hq' : l + 1 * (q - l) = q := by omega
-    rw [← hq']
-    simpa only [hq'] using writeBits_stride_at l 1 v (by decide) (h - l) f (q - l)
-      (by omega)
-  · rw [if_neg hq]
-    exact writeBits_stride_off l 1 v (h - l) f q (by intro i hi; omega)
 
 /-- Read a parsed clean contiguous writer by the existing constant-write lemmas. -/
 theorem rangeZero_at (de : DefEnv) (fuel : Nat) (c : Ctx)
@@ -202,7 +184,6 @@ theorem rangeZero_at (de : DefEnv) (fuel : Nat) (c : Ctx)
 #verify_clean accumulatorBound_value
 #verify_clean familyKet_toVec_single_piece
 #verify_clean familyKet_density
-#verify_clean rangeValue_at
 #verify_clean rangeZero_at
 
 end FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters

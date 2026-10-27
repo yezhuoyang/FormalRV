@@ -1,7 +1,8 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwTable
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwSupport
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwSupport
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwIdeal
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -116,10 +117,6 @@ theorem stepE_injective (k : Nat) :
 
 end Stages
 
-/-- the index set: both registers' indices and the exponent -/
-def ixSet (Pcm n : Nat) : Finset ((Nat × Nat) × Nat) :=
-  (Finset.range (2 ^ Pcm) ×ˢ Finset.range (2 ^ Pcm)) ×ˢ Finset.range (2 ^ n)
-
 /-- the ideal stage `k`: the running residue's coset in the active register, `0`'s in the other -/
 def idealT (G cm P N : Nat) (r : Nat → Nat → Nat) (k : Nat) (x : (Nat × Nat) × Nat) :
     Nat × Nat × Nat :=
@@ -216,14 +213,6 @@ theorem ideal_step_good (r F Fi : Nat → Nat → Nat) {k e n : Nat} (hL : L = G
 end Step
 
 /-! ### The actual stages and the support bound -/
-
-/-- the register contents after `k` actual multiplications, from the prepared cosets -/
-def physT (T : Nat → Nat) (P G L cm N wE W nW tSize k : Nat) (x : (Nat × Nat) × Nat) :
-    Nat × Nat × Nat :=
-  (x.2, rsStateN T P G L wE W (cosetEnc G cm P N 1 x.1.1) (cosetEnc G cm P N 0 x.1.2) x.2 nW tSize k
-      % 2 ^ (P * L),
-    rsStateN T P G L wE W (cosetEnc G cm P N 1 x.1.1) (cosetEnc G cm P N 0 x.1.2) x.2 nW tSize k
-      / 2 ^ (P * L))
 
 open Classical in
 /-- the indices with a bad register, for the coset floor `J0` -/

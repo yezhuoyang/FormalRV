@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Bridge
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

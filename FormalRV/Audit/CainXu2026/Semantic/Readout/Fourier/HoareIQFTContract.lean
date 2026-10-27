@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFT
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTFamily
+import FormalRV.Audit.Semantic.Shared.Readout.Fourier.HoareIQFTFamily
 import FormalRV.QParamSpec.Congr.BlockFieldCongr
 import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.QParamSpec.Hoare.MarginalComposition

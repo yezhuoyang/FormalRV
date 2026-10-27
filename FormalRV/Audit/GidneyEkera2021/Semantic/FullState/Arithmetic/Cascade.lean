@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulAcc
+import FormalRV.Audit.Semantic.Shared.FullState.Arithmetic.Swap
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -329,24 +330,8 @@ theorem cc_rowAction (F dim n cS cB tS tB : Nat) (c : Ctx)
 
 /-! ### `accYSwapG` from three cascade rows -/
 
-def swapBody : SExpr :=
-  .app "xorRegS"
-    [.app "xorRegS" [.var "z", .var "aBase", .var "aStride", .var "n",
-        SExpr.xor (.app "getRegS" [.var "z", .var "aBase", .var "aStride", .var "n"])
-          (.app "getRegS" [.var "z", .var "yBase", .var "yStride", .var "n"])],
-      .var "yBase", .var "yStride", .var "n",
-      SExpr.xor (.app "getRegS" [.var "z", .var "aBase", .var "aStride", .var "n"])
-        (.app "getRegS" [.var "z", .var "yBase", .var "yStride", .var "n"])]
-
-def swapParams : List String := ["z", "aBase", "aStride", "yBase", "yStride", "n"]
-
 theorem new_swap_lookup : newDefs.find? (fun p => p.1 == "swapRegS") =
     some ("swapRegS", { params := swapParams, body := swapBody }) := rfl
-
-/-- the swap word: both registers xor their difference -/
-def swapRegSN (z aB aS yB yS n : Nat) : Nat :=
-  xorRegSN (xorRegSN z aB aS n (Nat.xor (getRegSN z aB aS n) (getRegSN z yB yS n))) yB yS n
-    (Nat.xor (getRegSN z aB aS n) (getRegSN z yB yS n))
 
 theorem swapBody_value (F : Nat) (c' : Ctx) {z aB aS yB yS n : Nat}
     (hz : c'.lookupVar "z" = (z : ℂ)) (haB : c'.lookupVar "aBase" = (aB : ℂ))
@@ -365,37 +350,6 @@ theorem swapBody_value (F : Nat) (c' : Ctx) {z aB aS yB yS n : Nat}
   exact xorRegS_value newDefs new_bit_lookup new_xorRegS_lookup (F + 2) c' _ _ _ _ _
     _ yB yS n _ inner (v _ _ hyB _) (v _ _ hyS _) (v _ _ hn _)
     (valN_xor _ _ _ _ _ _ _ (gA (F + 1)) (gY (F + 1)))
-
-/-- three cascades are the swap, as strided register arithmetic -/
-theorem swap_word {n aB aS yB yS : Nat} (haS : 0 < aS) (hyS : 0 < yS)
-    (hsep : ∀ i j, i < n → j < n → aB + aS * i ≠ yB + yS * j) (z : Nat) :
-    xorRegSN
-        (xorRegSN (xorRegSN z yB yS n (getRegSN z aB aS n)) aB aS n
-          (getRegSN (xorRegSN z yB yS n (getRegSN z aB aS n)) yB yS n))
-        yB yS n
-        (getRegSN (xorRegSN (xorRegSN z yB yS n (getRegSN z aB aS n)) aB aS n
-          (getRegSN (xorRegSN z yB yS n (getRegSN z aB aS n)) yB yS n)) aB aS n) =
-      swapRegSN z aB aS yB yS n := by
-  have ya : ∀ j, j < n → ∀ i, i < n → yB + yS * j ≠ aB + aS * i :=
-    fun j hj i hi h ↦ hsep i j hi hj h.symm
-  apply Nat.eq_of_testBit_eq
-  intro q
-  unfold swapRegSN
-  by_cases hA : ∃ i, i < n ∧ q = aB + aS * i
-  · obtain ⟨i, hi, rfl⟩ := hA
-    have hoffY : ∀ j, j < n → aB + aS * i ≠ yB + yS * j := fun j hj ↦ hsep i j hi hj
-    simp only [xorRegSN_off hyS hoffY, xorRegSN_at haS hi, xorRegSN_at hyS hi,
-      testBit_getRegSN, testBit_natXor, decide_eq_true hi, Bool.true_and]
-    cases z.testBit (aB + aS * i) <;> cases z.testBit (yB + yS * i) <;> rfl
-  by_cases hY : ∃ j, j < n ∧ q = yB + yS * j
-  · obtain ⟨j, hj, rfl⟩ := hY
-    have hoffA : ∀ i, i < n → yB + yS * j ≠ aB + aS * i := ya j hj
-    simp only [xorRegSN_at hyS hj, xorRegSN_at haS hj, xorRegSN_off haS hoffA,
-      xorRegSN_off hyS (fun j' hj' ↦ hsep j j' hj hj'), testBit_getRegSN, testBit_natXor,
-      decide_eq_true hj, Bool.true_and]
-    cases z.testBit (aB + aS * j) <;> cases z.testBit (yB + yS * j) <;> rfl
-  · push_neg at hA hY
-    simp only [xorRegSN_off hyS hY, xorRegSN_off haS hA]
 
 /-- **`accYSwapG` FROM THREE `cxCascade` ROWS.** -/
 theorem sw_parsedCall (F dim bits aB aS yB yS : Nat) (c : Ctx)

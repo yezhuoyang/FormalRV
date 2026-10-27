@@ -4,6 +4,7 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.Hoare.Record.RecordCovariance
 import FormalRV.QParamSpec.Hoare.MixAction
+import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 
 /-!
 # The measured adder on a pair of labels

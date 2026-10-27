@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldOne
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -30,16 +31,6 @@ theorem PairAction.rangeSeq {dim : Nat} (cell : Nat → BaseCom dim) (Fk : Nat �
     exact (PairAction.rangeSeq cell Fk n (fun k hk ↦ h k (by omega))).then (h n (by omega))
 
 /-! ### Words -/
-
-/-- fold `p`'s sum: piece `p + 1`'s low band plus piece `p`'s runway -/
-def fSumN (G L R z p : Nat) : Nat :=
-  getRegN z (R + (p + 1) * L) (L - G) + getRegN z (R + p * L + G) (L - G)
-
-/-- the first `n` folds, each reading the input word `z` (the source define `rwFold`) -/
-def rwFoldN (G L R P : Nat) : Nat → Nat → Nat
-  | 0, z => z
-  | p + 1, z => setRegN (setRegN (rwFoldN G L R P p z) (R + (p + 1) * L) (L - G)
-      (fSumN G L R z p % 2 ^ (L - G))) (R + P * L + p) 1 (fSumN G L R z p >>> (L - G))
 
 /-- the register's carry cells and the fold scratch at `ob` cleared -/
 def clrFoldN (G L P R ob z : Nat) : Nat := setRegN (setRegN z (R + P * L) P 0) ob (L - G + 2) 0

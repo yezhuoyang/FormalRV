@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -21,21 +22,6 @@ open Matrix
 section RState
 
 variable (T : Nat → Nat) (P g L wE wM : Nat)
-
-def rsStepN (s e m nW tSize : Nat) : Nat :=
-  rmPN T P g L wE wM (s % 2 ^ (P * L)) (s / 2 ^ (P * L)) ((e >>> (m * wE)) % 2 ^ wE) m nW tSize +
-    2 ^ (P * L) *
-      rmWN T P g L wE wM (s % 2 ^ (P * L)) (s / 2 ^ (P * L)) ((e >>> (m * wE)) % 2 ^ wE) m nW tSize
-
-def rsStateN (x y e nW tSize : Nat) : Nat → Nat
-  | 0 => x + 2 ^ (P * L) * y
-  | r + 1 => rsStepN T P g L wE wM (rsStateN x y e nW tSize r) e r nW tSize
-
-theorem rm_bounds (x y e m nW tSize : Nat) :
-    rmPN T P g L wE wM x y e m nW tSize < 2 ^ (P * L) ∧
-      rmWN T P g L wE wM x y e m nW tSize < 2 ^ (P * L) := by
-  unfold rmPN rmWN
-  split_ifs <;> exact ⟨mrAcc_lt _ _ _ _ _ _ _ _ _ _ _ _ _ _, mrAcc_lt _ _ _ _ _ _ _ _ _ _ _ _ _ _⟩
 
 theorem rs_bound (x y e nW tSize r : Nat) (hx : x < 2 ^ (P * L)) (hy : y < 2 ^ (P * L)) :
     rsStateN T P g L wE wM x y e nW tSize r < 2 ^ (P * L) * 2 ^ (P * L) := by

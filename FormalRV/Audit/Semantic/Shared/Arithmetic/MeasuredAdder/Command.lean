@@ -1,6 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.QParam.ExE_Loops
+import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge
 
 /-!
 # The measured Gidney adder on three separate registers, as commands

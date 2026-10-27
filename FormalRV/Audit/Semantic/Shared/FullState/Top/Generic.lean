@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutSemantic
+import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

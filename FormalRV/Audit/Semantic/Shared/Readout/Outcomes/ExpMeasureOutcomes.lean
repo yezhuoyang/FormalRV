@@ -22,17 +22,9 @@
   ⚠ ACROSS THE THREE PAPERS ONLY NINE BLOCKS CARRY A NON-`none` `outcomes` LINE (every other block
   discharges the column vacuously — `outcomesHolds .none = True`).  This closes two of the nine.
 -/
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.Readout
--- ★ 2026-09-04 — REGISTRATION ONLY.  `GE2021.prog`'s top `outcomes` row, assembled from its
---   gadgets' parsed rows (`FormalRV/Audit/GidneyEkera2021/Semantic/OutcomesChain.lean`).  The
---   lakefile has no glob, so an unimported module is never compiled
---   (`unreachable-lean-files-are-never-compiled`), and this file is the nearest module that is
---   itself registered in `FormalRV.lean` and already reaches the GE2021 semantic lane.
-import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.QParamSpec.Hoare.PreparedComposition
 import FormalRV.QParamSpec.Basis.AncillaFreshness
-import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
 import FormalRV.QParamSpec.Basis.MeasBasis

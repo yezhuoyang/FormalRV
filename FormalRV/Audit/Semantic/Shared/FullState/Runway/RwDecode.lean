@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwEnc
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwEnc
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Card
 

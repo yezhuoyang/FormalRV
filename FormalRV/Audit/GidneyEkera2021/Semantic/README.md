@@ -17,7 +17,9 @@ A caller uses a callee's contract and preserves the surrounding state:
 
 For example, the lookup provides a table word, addition uses that word, and measured unlookup removes it while correcting the address phase. Register separation, clean workspace and table identities are explicit hypotheses.
 
-[Full-state composition](FullState/Top/README.md) connects these local rows to the actual program.
+[Full-state composition](FullState/Top/README.md) connects these local rows to the actual program. Its
+paper-independent parts (the word contracts, the runway encoding and register words, the prepared amplitudes)
+are in [Audit/Semantic/Shared/FullState](../../Semantic/Shared/FullState), which the rows here import.
 [Compilation](Compilation/README.md) then connects the source to its QPPM artifact and propagates synthesis and located-noise error.
 
 The current logical success statement has the form
