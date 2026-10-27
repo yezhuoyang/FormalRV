@@ -1,37 +1,29 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Loop2LoopValue —
-  **`Gidney2025.prog`'s RECURSIVE `pyLoop2At` EVALUATES TO THE `loop2StepNat` FOLD.**
-
-  `Semantic/Loop2Value.lean` evaluates the four NON-recursive defines behind ONE long-division step
-  (`l2thr`, `l2sub`, `l2fix`, `loop2Step`).  This file does the LOOP: `pyLoop2At`, which the parser
-  compiles into a SINGLE body guarded by `iteCmp .eq k 0`, and `pyLoop2` on top of it.  This is the
-  value column `gLoop2`'s `ensures` cites, and the partner of `Semantic/Loop2Row.lean`'s state
-  column.
-
-  A RECURSIVE `define` IS FUEL-BOUNDED, AND THE BOUND IS IN THE STATEMENT.  `SExpr.evalF`'s
-  `.app` arm is the only fuel-consuming one, so past the fuel the recursion bottoms out at `0` and
-  the clause silently reads `= 0` — the defect `QParamSpec/Corpus/Small/Proof.lean` §7 records for
-  `xorN`.  Here the cost is EXACTLY TWO PER LEVEL (the `.app "pyLoop2At"` and the `.app "loop2Step"`
-  carrying it) on top of `loop2Step`'s own four, which is why every statement below is at
-  `2*k + F + 5` and never at a numeral.  `iteCmp` consumes none.
-
-  THE SHIPPED REFERENCE MODEL IS *NOT* CITED, AND NOT BY CHOICE.
-  `Shor.Program.Gidney2025Direct.pyLoop2` is the transcribed Python the end-to-end lane consumes,
-  and §1 below is its fold body proved equal to `loop2StepNat` — but its MODULE cannot be imported,
-  because `Shor/Program/GidneyWeld.lean` (in its import closure) fails with nine `cmp!`/`rep`
-  errors, residue of the 2026-08-17 `Circ.inv` deletion (`77429008`).  Measured, not assumed:
-  `ExE_Loops` is not upstream of `GidneyWeld`, and `GidneyWeld.lean` is unmodified in git, so this
-  is pre-existing.  §1 is therefore stated on the raw arithmetic, which is what the model's fold
-  body IS; wiring it to the model itself waits on that module building.
-
-  NUMERICALLY VALIDATED FIRST.  The `Gidney2025Direct` model, the `loop2StepNat` fold, and the
-  `iteCmp` recursion the parser actually produced were swept against each other over `D ∈ [3,12]`,
-  every `cl ∈ [2,D]`, every `modulus < 2^cl`, every `x0` in the block's domain (capped at 200), AND
-  at every prefix length `k`, before any of this was stated in Lean.  Zero mismatches.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2Value
+
+/-!
+# Recursive `pyLoop2At` evaluates to the `loop2StepNat` fold
+
+This module evaluates the loop: `pyLoop2At`, which the parser compiles into a single body guarded by
+`iteCmp .eq k 0`, and `pyLoop2` on top of it (`gPyLoop2At_value`, `gPyLoop2_value`). This is the value
+column `gLoop2`'s `ensures` cites, and the partner of `Loop2Row`'s state column; `Loop2Value` evaluates
+the four non-recursive defines behind one long-division step. `pyLoop2_trip_is_loop2StepNat` shows that
+the reference model's trip is `loop2StepNat`; it is stated on the raw arithmetic of the model's fold
+body, and this module does not cite the model itself.
+
+## Fuel
+
+A recursive `define` is fuel-bounded, and the bound is in the statement. `SExpr.evalF`'s `.app` arm is
+the only fuel-consuming one, so past the fuel the recursion bottoms out at `0` and the clause silently
+reads `= 0` (`pyLoop2At_at_zero_fuel_reads_zero`). Here the cost is exactly two per level (the
+`.app "pyLoop2At"` and the `.app "loop2Step"` carrying it) on top of `loop2Step`'s own four, which is
+why every statement is at `2*k + F + 5` and never at a numeral; `iteCmp` consumes none.
+
+## Numerical check
+
+The reference model, the `loop2StepNat` fold and the `iteCmp` recursion the parser produced agree over
+`D ∈ [3,12]`, every `cl ∈ [2,D]`, every `modulus < 2^cl`, every `x0` in the block's domain (capped at
+200), and every prefix length `k`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

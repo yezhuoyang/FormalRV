@@ -1,7 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1AdderContract
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutOutcomes
 
-/-! The first loop's parsed X-readout call: caller-derived admission and the actual source row. -/
+/-!
+# First loop's parsed X-readout call
+
+This module binds the first loop's parsed X-readout call (`parsed_readout`, a call of `mxDescending` with
+`readoutArgs`) to the actual source row, with the admission derived by the caller.
+`geometry_at_iteration` derives the readout's geometry at each iteration from the loop layout,
+`call_lower` lowers the call, and `readout_contract_at_iteration` applies all three source binders with
+the actual call's state and exact outcome clauses.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

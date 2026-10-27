@@ -1,7 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBasis
 
 /-!
-The row's `ensures` writer at one member of its family writes the master family's output label.
+# The `gOnePrime` row's `ensures` writer at one member
+
+This module shows that the row's `ensures` writer at one member of its family writes the master family's
+output label (`out_basis`), using the accumulator word the `ensures` writes (`acc_value`).
 -/
 
 set_option autoImplicit false

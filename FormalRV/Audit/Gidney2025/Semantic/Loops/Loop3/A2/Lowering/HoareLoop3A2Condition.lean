@@ -2,8 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometr
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Family
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackCondition
 
-/-! The candidate's conditional band denotes its actual persistent record.
-The additional source guard prevents relative record endpoints from underflowing. -/
+/-!
+# Conditional band of the A2 candidate
+
+This module shows that the candidate's conditional band `condition`, the classical range from
+`rslot - top` to `rslot + 1 - top` read as `m`, denotes its actual persistent record (`source_fields`,
+`endpoints`, `conditionalPost_iff`). The additional source guard prevents relative record endpoints from
+underflowing (`top_le`); `layout_of_requires` reads the step layout from the row's `requires`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

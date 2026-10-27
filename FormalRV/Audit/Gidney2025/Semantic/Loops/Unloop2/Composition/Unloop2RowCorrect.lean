@@ -1,25 +1,25 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Unloop2RowCorrect —
-  **`Gidney2025.prog`'s `gUnloop2` MEETS ITS SPEC.**
-
-  THIS ROW IS NOT THE MIRROR OF `gLoop2`'s.  Its `assumes` writes `pyLoop2(D, cl, modulus, x0)`
-  onto the band and its `ensures` demands `x0` back, so the row is only true because
-  `Loop2Inverse.pyUnloop2_inverts_pyLoop2` holds — arithmetic the forward row never needed.
-
-  Everything else is the forward recipe:
-    * the CHANNEL  — `Unloop2Row.MxLC_gUnloop2_full`
-    * the LOWERING — `Unloop2Row.gUnloop2_lower`
-    * the VALUE    — `Unloop2LoopValue.gPyUnloop2_value` and `Loop2LoopValue.gPyLoop2_value`
-                     (BOTH: the `assumes` cites the forward function, the circuit runs the inverse)
-    * the JOIN     — `Unloop2FoldState.u2Fold_target_inverts` / `_carry`
-
-  THE `ensures`' SECOND FACTOR IS A ONE-WIRE BAND, `q[dlogBase + 3*(D-1)]`, not a strided one —
-  and it lands on the `%3 = 0` residue, so it is discharged by the same carry lemma.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.State.Unloop2FoldState
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2RowCorrect
+
+/-!
+# Full-triple pin of the parsed gUnloop2 row
+
+This module pins `gU2Row_is_a_full_triple`: the parsed `gUnloop2` row has both an `assumes` and an `ensures`,
+since `specTriple` reads a missing `ensures` as `False`. The coherent, spectator-scoped `gUnloop2` row is
+proved one trip at a time from the step row by `parsed_contract` in `HoareUnloop2Source`.
+
+## Ingredients of the row
+
+This row is not the mirror of `gLoop2`'s. Its `assumes` writes `pyLoop2(D, cl, modulus, x0)` onto the band and
+its `ensures` demands `x0` back, so the row holds only because `Loop2Inverse.pyUnloop2_inverts_pyLoop2` holds,
+arithmetic the forward row does not need. The other ingredients follow the forward recipe: the channel
+`Unloop2Row.MxLC_gUnloop2_full`, the lowering `Unloop2Row.gUnloop2_lower`, the values
+`Unloop2LoopValue.gPyUnloop2_value` and `Loop2LoopValue.gPyLoop2_value` (the `assumes` cites the forward
+function, the circuit runs the inverse), and the join `Unloop2FoldState.u2Fold_target_inverts` and
+`Unloop2FoldState.u2Fold_target_carry`. The `ensures`' second factor is a one-wire band,
+`q[dlogBase + 3*(D-1)]`, not a strided one; it lands on the `%3 = 0` residue, so the same carry lemma
+discharges it.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

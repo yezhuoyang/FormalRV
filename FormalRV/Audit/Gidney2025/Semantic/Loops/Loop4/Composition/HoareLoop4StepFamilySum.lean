@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepVented
 
 /-!
-Fourth-loop step on the input family: the vented marginal is a sum over the readings of the
-input pairs, carried through the lookup and subtraction output labels.
+# Fourth-loop step on the input family as a sum over readings
+
+This module shows that the fourth-loop step's vented marginal on the input family is a sum over the readings
+of the input pairs, carried through the lookup and subtraction output labels (`step_family`). The congruences
+`s15LabelL_congr` and `c15L_congr` show that a statement-15 side and its coefficient read their labels only
+off the lookup and subtraction records.
 -/
 
 set_option autoImplicit false

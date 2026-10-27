@@ -3,8 +3,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpec
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3TopCells
 
 /-!
-The coherent `gUnloop3` row's parsed `requires` read as numbers: the production
-layout (`TopLayout`, so every trip's geometry by `geometry_of_top`), the rounds' numbers (the
+# Coherent gUnloop3 requires read as numbers
+
+This module reads the coherent `gUnloop3` row's parsed `requires` as numbers (`TopNum`, `top_num`): the
+production layout (`TopLayout`, so every trip's geometry by `geometry_of_top`), the rounds' numbers (the
 trips' table values and laws), and the closing vent's table and ANF law.
 -/
 

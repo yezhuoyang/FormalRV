@@ -1,13 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareConditionalAddPlacement
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 
-/-! The actual conditional-adder source row at an embedded call.
+/-!
+# Conditional-adder source row at an embedded call
 
-2026-09-16: the row `conditionalAddPNC` is coherent, spectator-scoped and stated AT ITS
-PLACEMENT (`∀ base < dim . ∀α .`, `HoareConstAddCoherent`).  Its placed pre/post contract at one
-basis label is read off the ROW (`cells_of_placed`: the row's `assumes`/`ensures` at the
-one-label amplitude of the basis input), no longer off the preparation/adder/unpreparation
-chain; the frame consequences below are unchanged. -/
+This module reads the `conditionalAddPNC` source row at an embedded call. The row is coherent,
+spectator-scoped and stated at its placement (`∀ base < dim . ∀α .`, `HoareConstAddCoherent`); its placed
+pre/post contract at one basis label is read off the row (`cells_of_placed`, the row's `assumes` and
+`ensures` at the one-label amplitude): `source_contract`, `source_cells`. It also gives the layout, input
+and output facts (`layoutAt_of_layout`, `input_facts`, `output_facts`, `output_no_record`) and the frame
+consequences `frame_outside` and `frame`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

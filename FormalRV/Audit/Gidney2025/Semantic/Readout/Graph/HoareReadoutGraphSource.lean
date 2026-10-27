@@ -2,11 +2,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphDensity
 import FormalRV.QParamSpec.Hoare.SourceRows
 import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 
+/-!
+# The conditional readout row of the parsed specification
+
+This module proves the conditional Hoare row owned by the actual parsed readout specification at the
+implementation `mxChain`: the geometry it needs (`geometry`), the exact prepared input (`input_exact`), the
+classicality of the record band (`classical`), and the row at each admitted reading (`row_at`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! A conditional Hoare row owned by the actual parsed readout specification. -/
 
 namespace FormalRV.Audit.Gidney2025
 

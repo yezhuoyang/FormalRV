@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerMarginal
 
-/-! The exact branch-weight and packed-reading handoff for successive inner iterations. -/
+/-!
+# Branch-weight and packed-reading handoff between inner iterations
+
+This module proves the exact branch-weight and packed-reading handoff for successive inner iterations.
+`weight` is the branch weight, and `selected_target_succ` shows that the next selected family has exactly one
+more factor of one half in density weight; `records` lists the saved records, placed by `records_fit` and
+`records_outside`.
+-/
 
 set_option autoImplicit false
 

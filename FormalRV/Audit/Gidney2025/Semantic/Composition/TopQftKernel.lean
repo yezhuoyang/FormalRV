@@ -2,23 +2,23 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftVec
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftReadPhaseBanded
 
 /-!
-The readout phase `qφ` of the top's branch weights, at full precision (finding S2, stage 6: the
-exact part of theorem T7; finding S14).
+# Readout phase of the top's branch weights at full precision
 
-`qφ Q r f` is the weight a readout gives the reading `r` on a label whose data word is `xw Q f`
-(`TopQftVec`). With at least as many gradient bits as data bits it is the Fourier kernel at the
-frequency `r`: `qφ Q r f = exp(2πi · xw · r / 2^w) / √(2^w)` (`qφ_kernel`, from
-`QftReadPhaseKernel.ω_P_kernel`). The reading is the frequency itself, not its bit reversal.
+This module evaluates the readout phase `qφ` of the top's branch weights at full precision (finding S2,
+stage 6: the exact part of theorem T7; finding S14). `qφ Q r f` is the weight a readout gives the reading
+`r` on a label whose data word is `xw Q f` (`TopQftVec`). With at least as many gradient bits as data
+bits it is the Fourier kernel at the frequency `r`: `qφ Q r f = exp(2πi · xw · r / 2^w) / √(2^w)`
+(`qφ_kernel`, from `QftReadPhaseKernel.ω_P_kernel`). The reading is the frequency itself, not its bit
+reversal.
 
-The branch weights `amp6`/`ampK` use `qφ (Q1 u) (M % 2^mx)` and `qφ (Q2 u) (M / 2^mx)`, and the
-parsed event `TopDist.goodM` tests the same two words, `M % 2^mx` and `M / 2^mx`, as recorded.
-For every `g ≥ 1`, banded or not, `qφ Q r f` is the adaptive kernel of the readout's stage phases at
-the reading and the data word (`qφ_eq_kern`, from `QftReadPhaseBanded.ω_P_eq_kern`); that kernel is
-within `w · 2π/2^g` of the exact Fourier transform (`QftReadPhaseBanded.readout_fourier_distLe`).
+## Branch weights and the event
 
-Until 2026-10-11 the program's `outcomes` column applied `wordRev` to them and the event tested
-their bit reversals: finding S14 (docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md), repaired in the
-program text by the owner's decision.
+The branch weights `amp6`/`ampK` use `qφ (Q1 u) (M % 2^mx)` and `qφ (Q2 u) (M / 2^mx)`, and the parsed
+event `TopDist.goodM` tests the same two words, `M % 2^mx` and `M / 2^mx`, as recorded; the program's
+`outcomes` column applies no `wordRev` to them (finding S14, docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md).
+For every `g ≥ 1`, banded or not, `qφ Q r f` is the adaptive kernel of the readout's stage phases at the
+reading and the data word (`qφ_eq_kern`, from `QftReadPhaseBanded.ω_P_eq_kern`); that kernel is within
+`w · 2π/2^g` of the exact Fourier transform (`QftReadPhaseBanded.readout_fourier_distLe`).
 -/
 
 set_option autoImplicit false

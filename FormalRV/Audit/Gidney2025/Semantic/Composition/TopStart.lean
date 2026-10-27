@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopReq
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopPrep
 
 /-!
-The top's first two statements from the clean register: the exponent band of Hadamards (the
-top's own body, evaluated) and the call `gApproxModexp(top)`, consumed through its framed row at
-the uniform table. After them the state, with the approximate modexp's records forgotten, is the
-uniform family over the exponent `y` and the mask `s` of the labels `L2 y (s + residue(y))`.
+# First two statements of the top from the clean register
+
+This module proves `start_inv`, the top's first two statements from the clean register: the exponent
+band of Hadamards (the top's own body, evaluated; `hloop`) and the call `gApproxModexp(top)`, consumed
+through its framed row at the uniform table `α1`. After them the state, with the approximate modexp's
+records `RAw` forgotten, is the uniform family `S2` over the exponent `y` and the mask `s` of the labels
+`L2 y (s + residue(y))`, with amplitude `c0` and accumulator word `eA`.
 -/
 
 set_option autoImplicit false

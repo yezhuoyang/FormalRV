@@ -2,8 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupContract
 import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailWindow
 
-/-! Both actual copy calls in the first loop consume the original coherent cascade row.
-All admission facts, including the clipped final window, follow from the parent source guard. -/
+/-!
+# Copy calls of the first loop and the cascade contract
+
+This module shows that both actual copy calls in the first loop (`parsed_copy`, `parsed_uncopy`: calls of
+`cxCascade` at the clipped `width`) consume the original coherent cascade row. All admission facts,
+including the clipped final window, follow from the parent source guard: `geometry_at_iteration` shows
+that the last clipped copy never reads padding past the exponent register, and
+`copy_contract_at_iteration` applies the universal source row with its guard discharged. This is call
+admission and contract use; the surrounding state handoffs remain explicit.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

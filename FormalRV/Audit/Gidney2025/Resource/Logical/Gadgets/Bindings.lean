@@ -1,24 +1,29 @@
--- After external .prog edits, run `python3 scripts/build/build_hoare.py` from the repository root.
-/-
-  FormalRV.Audit.Gidney2025.Resource.Bindings — §1-§4: **THE PROGRAM AND SPEC HALVES FROM THE
-  FILE, THE CONTEXT, THE PARSE PINS AND THE COST WITNESSES.**
-
-  Split out of the 17,101-line `Gidney2025/ResourceProof.lean` on 2026-08-26.  Content is
-  BYTE-IDENTICAL to §1-§4 of that file.  See `FormalRV/Audit/Gidney2025/ResourceProof.lean`'s
-  header for what the lane is and which of `specCostOK`'s nine keys it constrains (five:
-  `toffoli t clifford rot meas`).
-
-  Lake does not track external .prog reads. The source-refresh build command above reparses
-  reachable bindings. The checked program and gadget environment share this owner.
-
-  Everything downstream imports this.
--/
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.Examples.MeasAdder.Resource
+
+/-!
+# Gidney 2025 resource lane: program bindings, context, parse pins and cost witnesses
+
+This module opens the Gidney 2025 `resource` lane in `FormalRV.Audit.Gidney2025.ResourceProof`. It binds the
+program and spec halves of `Gidney2025.prog` (`gGadgets`, `gProgC`, `gDefs` and the spec blocks, with the
+pins `gGadgets_count` and `gTopReq_names_its_unit`), defines the context `gCtx` with its lookups, pins the
+parsed `resource` lines of the five leaf gadgets (`cxCascade_resource_is_the_parse`,
+`scatterBand_resource_is_the_parse`, `mxDescending_resource_is_the_parse`,
+`mzDescending_resource_is_the_parse`, `ventCorrectAt_resource_is_the_parse`) and gives their cost witnesses
+(`cxCascadeCost`, `scatterBandCost`, `mxDescCost`, `mzDescCost`, `ventCorrectCost`), read off the fixed leaf
+costs. Every later module of the lane builds on it; the lane constrains five of `specCostOK`'s nine keys
+(`toffoli t clifford rot meas`).
+
+## Refreshing the parse
+
+Lake does not track the elaborators' reads of the `.prog` source. After editing it, run
+`python3 scripts/build/build_hoare.py` from the repository root, which reparses the reachable bindings.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 8000

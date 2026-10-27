@@ -3,10 +3,14 @@ import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 
 /-!
-The approved coherent `gLoop3` block, bound from the source: its binders,
-`requires`, `assumes`, `ensures` and `given` fields, pinned by `rfl` to named writers and
-expressions; its define table `l3Defs`, which agrees with `gDefs` on every
-define the block reaches; and the density of a two-index spectator family.
+# Approved coherent gLoop3 block bound from the source
+
+This module binds the approved coherent `gLoop3` block from the source: its binders, `requires`, `assumes`,
+`ensures` and `given` fields, pinned by `rfl` to named writers and expressions (`binders_shape`,
+`assumes_shape`, `ensures_shape`, `given_shape`); its define table `l3Defs`, which agrees with `gDefs` on
+every define the block reaches; and the density of a two-index spectator family (`fam2_vector`,
+`fam2_density`). `draft_eq` identifies the parsed block with the production row
+`HoareLoop3RecordGuard.loopRow`.
 -/
 
 set_option autoImplicit false

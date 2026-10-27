@@ -2,11 +2,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphInserti
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphMask
 import FormalRV.QParamSpec.QParam.QParamFromProg
 
+/-!
+# Values of the readout row's defines
+
+This module evaluates the defines of the parsed coherent readout row: it checks their parsed bodies
+(`bit_shape`, `put_shape`, `clean_shape`, `sign_shape`) and gives their values, `bit_value` for `bit`,
+`put_value` for `mxPut` as a packed word, `clean_value` for `mxClean` as `ReadoutGraphMask.mask`, and
+`sign_value` for `mxSign` as a signed parity sum.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Values of the three definitions in the parsed coherent readout candidate. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

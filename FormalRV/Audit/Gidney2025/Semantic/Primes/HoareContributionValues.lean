@@ -2,11 +2,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeArithmetic
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeResidueValue
 
-/-! Exact values of the source's truncated CRT contribution functions.
-These are bridges through the maintained expression evaluator, not new circuit semantics.
-2026-10-01 generalization: the values read the instance's tables `T` (`resProd(P)`, `pAt(i)`,
-`gpAt(i)`) and the parameters `modN`, `shT`, in the source's own arithmetic (`x % 0 = 0`,
-`powMod` is `0` at a modulus `≤ 1`), so they hold without side conditions. -/
+/-!
+# Exact values of the truncated CRT contribution functions
+
+This module evaluates the source's truncated CRT contribution functions exactly. These are bridges through
+the maintained expression evaluator, not new circuit semantics. The values read the instance's tables `T`
+(`resProd(P)`, `pAt(i)`, `gpAt(i)`) and the parameters `modN`, `shT`, in the source's own arithmetic
+(`x % 0 = 0`, `powMod` is `0` at a modulus `≤ 1`), so they hold without side conditions. The main results
+are `contribOf_app_value` (the exact coefficient), `accResidue_app_value` (the nested contribution of one
+prime's residue), `approxResidue_app_value` (the approximate residue as the sum over processed primes), and
+`source_prefix_step` and `source_prefix_zero`, which show that the caller prefix starts at zero and advances
+by exactly the callee contribution.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 800000

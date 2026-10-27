@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictFamily
 
 /-!
-Reverse step as one channel: the strict wrap sign on family labels, the saved-reading phase, and
-the whole strict step on the input family.
+# Strict reverse step of the third loop as one channel
+
+This module assembles the third loop's strict reverse step `strictStep` as one channel. It proves the strict
+wrap sign on family labels (`strict_wrap_sign`), the saved-reading phase (`step_saved_phase`), statements
+3-23 with the record band forgotten (`step_pure`), and `step_whole`: on an input family, each input pair
+with agreeing saved bits keeps its amplitude times the saved bit's wrap phase of both inputs.
 -/
 
 set_option autoImplicit false

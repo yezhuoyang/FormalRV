@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2PostWriter
 
-/-! The candidate writers admit the existing parent's concrete cell state.
-The input spectator is the complete incoming basis label. Output admission uses
-the parsed writer's cells and the physical separation of the persistent record. -/
+/-!
+# A2 candidate writers on the parent's basis labels
+
+This module shows that the candidate writers admit the existing parent's concrete cell state. The input
+spectator is the complete incoming basis label (`input_exact`); output admission uses the parsed
+writer's cells and the physical separation of the persistent record (`retained_subset`,
+`retained_consistent`, `output_meets`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

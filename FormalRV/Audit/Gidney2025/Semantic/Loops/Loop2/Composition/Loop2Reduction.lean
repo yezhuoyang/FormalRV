@@ -2,8 +2,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Inverse
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
 import FormalRV.Verifier.ProofGate
 
-/-! Arithmetic meaning of the existing reversible reduction loop. The high bits
-retain its reversible history; the low `cl` bits hold the ordinary remainder. -/
+/-!
+# Arithmetic meaning of the reversible reduction loop
+
+This module gives the arithmetic meaning of the reversible reduction loop: the high bits retain its
+reversible history and the low `cl` bits hold the ordinary remainder. `step_low` reduces the active low
+word by its threshold, `loop_low_invariant` maintains a shrinking remainder window that preserves the
+input's residue, and `loop_low_eq_remainder` shows that the low word supplied to modular exponentiation
+is exactly `x0 % md`; `source_low_eq_remainder` connects this to the expression in `gLoop2`'s parsed
+postcondition. `reduction_preserves_power` shows that reducing the exponent preserves modular powering
+whenever the declared modulus is a period, a law the prime table's Fermat theorem supplies.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 

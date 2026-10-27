@@ -6,9 +6,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A
 import FormalRV.QParamSpec.Hoare.LoweringEnv
 
 /-!
-The second loop's and its reversal's calls lower at the program's array environment (their
-closure reads no table), and the third loop's call lowers to its parent command (its closure reads
-only parameters and binders, and elaborates completely at fuel 52).
+# Lowering the second and third loop calls of `gOnePrime`
+
+This module shows that the second loop's and its reversal's calls lower at the program's array environment
+(`loop2_lower`, `unloop2_lower`), since their closure `R2` reads no table, and that the third loop's call
+lowers to its parent command (`loop3_lower`), since its closure `R3` reads only parameters and binders and
+elaborates completely at fuel 52.
 -/
 
 set_option autoImplicit false

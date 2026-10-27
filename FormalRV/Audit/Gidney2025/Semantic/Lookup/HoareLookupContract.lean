@@ -2,9 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupWriters
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
-/-! The coherent lookup source row AT SPECTATOR SCOPE (2026-09-16): every wire named on entry,
-every wire but the measured record band named on exit, bound to the actual parsed gadget body.
-The circuit action is the maintained `lookup_superposition`, applied to the whole family. -/
+/-!
+# Coherent lookup source row at spectator scope
+
+This module states the coherent lookup source row at spectator scope: every wire is named on entry
+(`input_names_all`) and every wire but the measured record band on exit (`post_rest_mem`), bound to the
+actual parsed gadget body. The circuit action is the maintained lookup command `command`
+(`lookupPPCom`), applied to the whole family; `owned` and `spectList` name the bands the row owns and the
+spectator slices around the record band, and `family_mem` places the family's members.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

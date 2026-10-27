@@ -2,10 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Hal
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfBTrips
 
 /-!
-The coherent `gUnloop3HalfB` source row (repair A: saved bits `∀ ms`), proved at the
-lowered half from the parsed `gUnloop3Step` row at every trip (`source_row_closed`, no premise).
-The families are read at the `l3Defs` `define` table: `u3Acc` and `u3Wrap` by the recursion
-of `u3Acc`, `lookupVal`, `modAddBackVal` and `bit` transported from the production table.
+# Coherent gUnloop3HalfB source row
+
+This module proves the coherent `gUnloop3HalfB` source row (saved bits `∀ ms`) at the lowered half from the
+parsed `gUnloop3Step` row at every trip (`source_row_closed`, no premise). The families are read at the
+`l3Defs` `define` table: `u3Acc` and `u3Wrap` by the recursion of `u3Acc` (`u3AccB_value`, `u3Wrap_value`),
+and `lookupVal`, `modAddBackVal` and `bit` transported from the production table. `hb_sign_value` shows that
+the parsed sign at a member is the product of the trips' row phases, and `hb_blockAt`, `hb_block` and
+`hb_source_row` are the row at one saved word and amplitude table, over its parsed binders, and at the lowered
+half.
 -/
 
 set_option autoImplicit false

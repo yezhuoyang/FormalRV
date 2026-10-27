@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundValues
 
 /-!
-The round on its members, in forward terms. A member holds window `x` and the new
-residue `fsum(old)` on the residue slots `0 .. l3ResW - 1`; the round leaves it with `old` there
-and every other wire as it was, multiplied by the vent's record sign on `old` and HalfB's wrap
-signs.
+# Round on its members in forward terms
+
+This module follows the round on its members, in forward terms. A member holds window `x` and the new residue
+`fsum(old)` on the residue slots `0 .. l3ResW - 1`; the round leaves it with `old` there and every other wire
+as it was, multiplied by the vent's record sign on `old` and HalfB's wrap signs. `newN`, `cntN` and `sgnB` are
+the forward result, the vent's record count and HalfB's wrap signs; `accA_f`, `lab3_eq` and `accB_zero` follow
+one member through the four maps.
 -/
 
 set_option autoImplicit false

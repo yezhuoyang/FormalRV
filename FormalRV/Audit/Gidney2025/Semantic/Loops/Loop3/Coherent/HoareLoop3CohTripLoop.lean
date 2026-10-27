@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTripRound
 
 /-!
-The coherent `gLoop3` row's outer loop in closed form. The init chain's family is trip
-0's family with no record; each trip (its steps, swap and readout, from their parsed rows) moves
-trip `u`'s family to trip `u + 1`'s. After the loop the branch invariant holds on every record the
-trips wrote, with the closed-form amplitudes `tripAmp` and labels `tripLab`.
+# Outer loop of the coherent gLoop3 row in closed form
+
+This module gives the coherent `gLoop3` row's outer loop in closed form. The init chain's family is trip 0's
+family with no record (`start_inv`); each trip (its steps, swap and readout, from their parsed rows) moves
+trip `u`'s family to trip `u + 1`'s (`trip_stage`). After the loop the branch invariant holds on every record
+the trips wrote, with the closed-form amplitudes `tripAmp` and labels `tripLab` (`trips_stage`).
 -/
 
 set_option autoImplicit false

@@ -4,11 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Examples.Lookup.RealiserGeneric
 
 /-!
-A positive, Hermitian-preserving linear map that sends two pure inputs to two basis projectors
-sends their cross term onto the two off-diagonal basis entries between them. So the cross term
-vanishes once any wire on which the two basis labels differ is forgotten. This is how a caller
-reads the measured stage `mzDescending` on two members measuring different words: from its
-parsed row at each member alone, by positivity, without the gadget's body.
+# Cross terms of a positive map sending members to basis projectors
+
+This module shows that a positive, Hermitian-preserving linear map that sends two pure inputs to two
+basis projectors sends their cross term onto the two off-diagonal basis entries between them
+(`cross_diag`, `cross_line`), so the cross term vanishes once any wire on which the two basis labels
+differ is forgotten (`cross_forget`). This is how a caller reads the measured stage `mzDescending` on two
+members measuring different words: from its parsed row at each member alone, by positivity, without the
+gadget's body.
 -/
 
 set_option autoImplicit false

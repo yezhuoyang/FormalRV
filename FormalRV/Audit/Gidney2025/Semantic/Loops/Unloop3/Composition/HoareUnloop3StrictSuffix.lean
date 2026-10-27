@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepChannel
 
 /-!
-Reverse step, statements 16-23 and the vent phases: products, vent loops, releases, uncopies, and
-the cancellation of every table-dependent readout sign.
+# Strict reverse step: products, vents, releases, uncopies and sign cancellation
+
+This module covers statements 16-23 of the third loop's strict reverse step and its vent phases. It proves
+the products, vent loops and releases on a retained pair-sum marginal (`suffix_stage`), the uncopies
+(`uncopy_stage`), statements 3-23 as one marginal (`step_marginal`), and, under the two table laws, the
+cancellation of every table-dependent lookup readout sign with both vents applied (`step_vented`).
 -/
 
 set_option autoImplicit false

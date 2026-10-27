@@ -7,18 +7,18 @@ import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge
 
-/-! The parsed semiclassical QFT stage `gQftStage`: one Hadamard, then one recorded
-measurement of the same wire.  The source row fixes the stage wire as the exact `|+⟩`/`|−⟩`
-product state selected by its record binder `r`, unentangled from every other wire, next to
-a fresh record wire.  The implementation proof is the maintained forget/avoid transport: the
-stage touches only its two named wires, so the marginal condition of the parsed `assumes`
-transfers to the actual output, whose stage wire reads `r` and whose record reads `r` with
-probability one.  Nothing here claims the enclosing `gQftMeasure` row.
+/-!
+# Geometry, lowering and channel of the semiclassical QFT stage `gQftStage`
 
-2026-09-30: the parsed row is now the spectator-framed coherent family (`∀ r < 2 . ∀α`, a `given`
-record and `outcomes none`); its row is proved in `QftStageFramed`. The pins and the row proofs
-of the earlier unframed row were removed; the geometry, lowering and channel lemmas below are
-shared with the framed proof. -/
+This module parses the semiclassical QFT stage `gQftStage` (one Hadamard, then one recorded measurement of
+the same wire) as `gQftStageReq` and proves the lemmas its row rests on: the row context and geometry
+derived from the parsed guard, the lowering and the command, the exact channel on the prepared two-term
+input, the parsed input vector (`input_vec`), the support of the output (`out_support`), and the parsed
+resource line (`stage_cost`). The stage touches only its two named wires, the stage wire and a fresh record
+wire. The parsed row is the spectator-framed coherent family (`∀ r < 2 . ∀α`, a `given` record and
+`outcomes none`); its row is proved in `QftStageFramed`, which uses these lemmas. Nothing here claims the
+enclosing `gQftMeasure` row.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

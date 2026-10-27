@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsLoop
 
 /-!
-The rounds' `ensures` phase. `l3Phase` and `popCountBelow` at the `l3Defs` table, and
-the product of the trips' round phases is `(-1)^(l3Phase + popCountBelow((W3a-2)*W3b, rec))`.
+# Rounds' ensures phase
+
+This module gives the rounds' `ensures` phase: `l3Phase` and `popCountBelow` at the `l3Defs` table
+(`l3Phase_value`, `popCount_value`), and the product of the trips' round phases is
+`(-1)^(l3Phase + popCountBelow((W3a-2)*W3b, rec))` (`sign_prod`, with `sgnS` the rounds' phase).
 -/
 
 set_option autoImplicit false

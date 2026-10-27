@@ -4,14 +4,18 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
 import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 
-/-! The spectator-framed `mzDescending` row approved on 2026-09-28: the same circuit, with the
-rest of the machine carried coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`), the measured
-rail `|x⟩` reset to `|0⟩` and the records `|x⟩_q[cb, cb + W)` named.
+/-!
+# The spectator-framed `mzDescending` row
 
-`block` proves the row from the gadget's own lowered body (`mzChain`, a fold of measure/record and
-reset cells). `row_cells`, `row_frame`, `row_lists`, `chain_frame` and `chain_lists` are the
-caller's readings: they use the parsed row only, the caller's retained cells being carried by the
-row's spectator family. `HoareReadoutContracts.mz_semantic` adds the row's Born column. -/
+This module proves the spectator-framed `mzDescending` row: the same circuit, with the rest of the machine
+carried coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`), the measured rail `|x⟩` reset to `|0⟩` and
+the records `|x⟩_q[cb, cb + W)` named. `block` proves the row from the gadget's own lowered body (`mzChain`,
+a fold of measure/record and reset cells). `row_cells`, `row_frame`, `row_lists`, `chain_frame` and
+`chain_lists` are the caller's readings: they use the parsed row only, the caller's retained cells being
+carried by the row's spectator family. The last section adds the row's Born column
+(`HoareReadoutContracts.mz_semantic`) and binds every source binder row to the parsed gadget call
+(`mz_parsed_contract`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

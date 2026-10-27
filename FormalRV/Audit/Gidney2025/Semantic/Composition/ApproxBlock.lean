@@ -2,8 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxBasis2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBlock
 
 /-!
-The approximate modexp row's family columns member by member, and the wires they name: the
-`assumes` names every wire, the `ensures` every wire but the records.
+# Approximate modexp family columns and the wires they name
+
+This module evaluates the approximate modexp row's family columns member by member, and the wires they
+name. It defines the input members `A0` and the amplitudes `ainAmp` and `aoutAmp` (the input amplitude
+over the mask's norm), computes the family vectors (`famIn_vector`, `famOut_vector`), and relates the
+wires each family names to its writer's (`famIn_wires_sub`, `famOut_wires_sub`). The `assumes` names
+every wire (`ain_covers`) and the `ensures` every wire but the records (`aout_mem`).
 -/
 
 set_option autoImplicit false

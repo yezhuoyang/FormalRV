@@ -2,12 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareContrac
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 
-/-! The wires the comparator's marginal discards: the fresh record band, and nothing else.
+/-!
+# Comparator: the wires its marginal discards
 
-RETIRED 2026-09-16: the polarization route (`amplitudeVec`, `pair_of_source_rows`,
-`source_pair`, `retained_pair`, `framed_pair`, `framed_sum`) that recovered the operand channel
-from the relative-coordinate row.  The row is at spectator scope now (`HoareCompareCoherent`)
-and `HoareCompareInput.source_family` applies it at the collected amplitude directly. -/
+This module defines `released`, the wires the comparator's marginal discards (the fresh record band and
+nothing else), with `released_mem`. The comparator row is at spectator scope (`HoareCompareCoherent`), and
+`HoareCompareInput.source_family` applies it at the collected amplitude directly.
+-/
 
 set_option autoImplicit false
 

@@ -3,11 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Power
 
 /-!
-The coherent pair's round defines evaluated at the `l3Defs` table. `l3Old(u, …)` is the
-forward residue after `u` rounds, `g^(dlog mod 2^((u+2)·w)) mod p` (the production
-`l3Outer`/`l3Round` closed forms, transported to the `l3Defs` table); `l3Wrap` is the forward
-step's wrap bit; `l3ResW` is the named residue width; `l3RecPos` is a record position.
-The prime and generator are the context's tables (`T.At c`); `1 < p` is the caller's.
+# Coherent pair's round defines at the l3Defs table
+
+This module evaluates the coherent pair's round defines at the `l3Defs` table. `l3Old(u, …)` is the forward
+residue after `u` rounds, `g^(dlog mod 2^((u+2)·w)) mod p` (the production `l3Outer`/`l3Round` closed forms,
+transported to the `l3Defs` table; `l3Old_app_value`); `l3Wrap` is the forward step's wrap bit
+(`l3Wrap_app_value`); `l3ResW` is the named residue width; `l3RecPos` is a record position; and
+`l3PhaseRound_value` evaluates the round's phase. The prime and generator are the context's tables (`T.At c`);
+`1 < p` is the caller's.
 -/
 
 set_option autoImplicit false

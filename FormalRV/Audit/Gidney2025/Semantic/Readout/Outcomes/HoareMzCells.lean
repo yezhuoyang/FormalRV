@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAdderReadoutChain
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzFramedRow
 
-/-! Consume the parsed spectator-framed Z-readout row (`HoareMzFramedRow`) through the shared
-cell interface: the source row at a row context, and its cell reading at a readout call. -/
+/-!
+# The spectator-framed Z-readout row through the cell interface
+
+This module consumes the parsed spectator-framed Z-readout row of `HoareMzFramedRow` through the shared cell
+interface: the source row at a row context (`blockAt`), its cell reading at a readout call (`source_cells`),
+and the command's avoidance of wires outside its footprint (`command_avoids`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

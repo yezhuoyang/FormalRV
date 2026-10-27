@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfCleanupConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfSubCleanup
 
-/-! The measured subtraction, lookup readout correction and product release as one
-retained-state transition. Both arithmetic and release source rows are consumed.
-The generic X-readout source outcome obligation remains a separate open dependency. -/
+/-!
+# ANF lookup subtraction, readout correction and release as one transition
+
+This module declares nothing: its namespace `HoareAnfArithmeticConsume` is empty, and it imports the cleanup
+and subtraction modules (`HoareAnfCleanupConsume`, `HoareAnfSubCleanup`). The single retained state
+transition of the measured subtraction, the lookup readout correction and the product release is not proved
+in this module; the generic X-readout source outcome obligation is a separate open dependency.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictFamily
 
 /-!
-Fourth-loop step on the input family: the lookup and subtraction on the family, congruences of
-the step labels off the lookup and subtraction records, and the label-level coefficients.
+# Fourth-loop step: lookup and subtraction on the input family
+
+This module carries the fourth-loop step's lookup and subtraction on the input family (`lookup_sub_marginal`),
+gives congruences of the step labels off the lookup and subtraction records, and defines the label-level
+coefficients `c14L` and `c15L`. `vented_regroup` regroups the vented sum by readings over the statement-4
+matrix entries.
 -/
 
 set_option autoImplicit false

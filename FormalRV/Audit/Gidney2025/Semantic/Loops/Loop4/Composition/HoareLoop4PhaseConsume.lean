@@ -2,10 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepLowering
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 
-/-! Each fourth-loop phaseup is one record-parity grid (`HoareLoop4StepLowering.phaseCom`, an
-instance of `FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom`). On a superposition whose records are fixed it multiplies
-each branch by the product, over the records that read `1`, of that record's masked-phase sign
-(`vent_grid`); on any pair it multiplies by the grid's pair coefficient (`vent_grid_pair`). -/
+/-!
+# Fourth-loop phaseup as a record-parity grid
+
+Each fourth-loop phaseup is one record-parity grid (`HoareLoop4StepLowering.phaseCom`, an instance of
+`FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom`). On a superposition whose records are fixed it
+multiplies each branch by the product, over the records that read `1`, of that record's masked-phase sign
+(`vent_grid`); on any pair it multiplies by the grid's pair coefficient (`vent_grid_pair`). `grid_sign` and
+`grid_sign_self` are the grid's sign on one label.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

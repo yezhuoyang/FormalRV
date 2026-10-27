@@ -3,10 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryLabel
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutInstrument
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
 
-/-! Pointwise handoff from the measured subtraction and lookup readout to the
-conditional add-back input. The A2 vent changes amplitudes, not these labels;
-the intervening product release must separately preserve this helper and its
-future records. This module does not claim a parsed third-loop row. -/
+/-!
+# Pointwise handoff from the measured arithmetic to the add-back
+
+This module gives the pointwise handoff from the measured subtraction and the lookup readout to the
+conditional add-back's input: the label after the readout `afterRead` leaves every other wire alone
+(`outside`), meets the add-back's input facts (`input_facts`, `input_cells`), holds the read word
+(`read_word`), and keeps them through the product release (`release_facts`). The A2 vent changes
+amplitudes, not these labels; the intervening product release must separately preserve this helper and
+its future records. This module does not claim a parsed third-loop row.
+-/
 
 set_option autoImplicit false
 

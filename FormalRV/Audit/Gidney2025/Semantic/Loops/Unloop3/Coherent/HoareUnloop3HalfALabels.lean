@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3StepUse
 
 /-!
-The `gUnloop3HalfA` member label (its parsed `ensures` writers at an accumulator), the
-half's geometry read from its parsed `requires`, and what each trip's parsed step row does to the
-label: it meets the row's cells, and the row's exit label is the half's label at the next
-accumulator.
+# gUnloop3HalfA member label and the trip row on it
+
+This module defines the `gUnloop3HalfA` member label `hLab` (its parsed `ensures` writers at an accumulator),
+reads the half's geometry `HLay` from its parsed `requires` (`hlay_of_facts`), and shows what each trip's
+parsed step row does to the label: it meets the row's cells (`hLab_meets`), and the row's exit label is the
+half's label at the next accumulator (`outL_hLab`).
 -/
 
 set_option autoImplicit false

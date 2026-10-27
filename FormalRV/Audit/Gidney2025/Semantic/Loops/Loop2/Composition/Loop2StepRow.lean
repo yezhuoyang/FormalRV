@@ -1,27 +1,25 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Loop2StepRow — `gLoop2Step`, the long-division step.
-
-      gadget gLoop2Step[q: dlogBase + 3*(n+2), c: cb + 2*n - 1](n, cl, modulus, dlogBase, cb):
-        @ shift(dlogBase): addConstNoCarry(n+1, 2^(n+1) - modulus*2^(n-cl), cb)
-        @ shift(dlogBase): conditionalAddPNC(n, 3*n+1, modulus*2^(n-cl), cb+n)
-
-      ensures  {{ |loop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
-
-  EVERYTHING GENERIC LIVES IN `ConstAdderMaps` — the two data maps `cB1`/`cB2` at an ARBITRARY
-  constant, their full output states, their locality, the bit split, and the input encoding at an
-  offset.  `gUnloop2Step` runs the SAME two maps in the other order with other constants, so this
-  file holds only what is specific to `gLoop2Step`:
-
-    §1  the two `.prog` maps ARE `cB1`/`cB2` at this block's constants
-    §2  …composed, they compute `loop2Step` (`Loop2Arith`, numerically validated first)
-    §3  the data map at the offset
-    §4  the row
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdderMaps
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2Value
 import FormalRV.QParamSpec.Basis.StridedBand
+
+/-!
+# `gLoop2Step` data maps: the long-division step
+
+This module holds what is specific to `gLoop2Step`, the long-division step. The generic pieces (the two
+data maps `cB1`/`cB2` at an arbitrary constant, their output states, their locality, the bit split and
+the input encoding at an offset) live in `ConstAdderMaps`, and `gUnloop2Step` runs the same two maps in
+the other order with other constants. This module shows that the two `.prog` maps are `cB1`/`cB2` at this
+block's constants (`l2sMap_eq_shift`), that composed they compute `loop2Step` (`l2sBoth_state`, with the
+width-generic `l2sBoth_state_at`), and gives the data map at the offset (`l2Map_target`); it parses the
+row `gL2SReq` (`gL2SReq_is_a_full_triple`). The coherent row of `spec gLoop2Step` is proved from the two
+leaf rows in `HoareLoop2StepSource` (`parsed_contract`); the loop modules reuse the data-map lemmas here.
+
+## The gadget
+
+    gadget gLoop2Step[q: dlogBase + 3*(n+2), c: cb + 2*n - 1](n, cl, modulus, dlogBase, cb):
+      addConstNoCarry(n+1, 2^(n+1) - modulus*2^(n-cl), cb) @ shift(dlogBase)
+      conditionalAddPNC(n, 3*n+1, modulus*2^(n-cl), cb+n) @ shift(dlogBase)
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

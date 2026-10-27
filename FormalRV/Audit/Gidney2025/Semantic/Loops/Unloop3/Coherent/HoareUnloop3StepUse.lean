@@ -3,11 +3,13 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSupport
 
 /-!
-The coherent `gUnloop3Step` row consumed by a caller. From the parsed row (binders,
-`requires`, `assumes`, `ensures`; the row's readers `in_vector`, `out_vector`, `out_rest` are about
-the parsed writers only) at a saved reading `m`: the row on the pair of any two members, and on
-the pair of any two labels meeting the row's cells with an accumulator below the modulus.
-No gadget body is read.
+# Coherent gUnloop3Step row consumed by a caller
+
+This module consumes the coherent `gUnloop3Step` row from a caller. From the parsed row (binders, `requires`,
+`assumes`, `ensures`; the row's readers `in_vector`, `out_vector`, `out_rest` are about the parsed writers
+only) at a saved reading `m`: the row on the pair of any two members (`row_members`), and on the pair of any
+two labels meeting the row's cells with an accumulator below the modulus (`row_clean`, with `cells` and
+`canonOf`). No gadget body is read.
 -/
 
 set_option autoImplicit false

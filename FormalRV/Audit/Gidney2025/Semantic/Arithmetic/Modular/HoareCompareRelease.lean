@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareSweep
 import FormalRV.QParamSpec.Basis.RecordStateValidity
 
-/-! The adder's AND-NOT release is not the inverse of the comparator's AND computation.
-The existing measured-release pair rule exposes the residual record-dependent phase. -/
+/-!
+# The adder's AND-NOT release is not the comparator's inverse
+
+This module shows that the adder's AND-NOT release is not the inverse of the comparator's AND computation:
+the measured-release pair rule exposes a residual record-dependent phase (`andnPhase`, `andn_phase_pair`,
+`andn_on_and`). It defines the legacy command (`legacyCommand`, `legacy_lower`), proves that after
+forgetting the records it loses the pair (`legacy_loses_pair`), and gives an explicit counterexample input
+whose output differs (`output_differs`, `legacy_counterex`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

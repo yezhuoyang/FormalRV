@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-!
-Consume the placed comparison row on a finite caller family. Fiber amplitudes preserve repeated
-labels, and the output carries the comparison phase before taking its density. Only the retained
-marginal is promised; no distribution on the discarded comparison records is assumed.
+# Placed comparison row on a finite caller family
+
+This module consumes the placed comparison row on a finite caller family. Fiber amplitudes preserve repeated
+labels (`fiberAmp`, `fiberAmp_encode`, `coeff_fiber`), and the output carries the comparison `phase` before
+taking its density (`prepared_family`, `row_on_family`, `row_on_superposition`). Only the retained marginal
+is promised; no distribution on the discarded comparison records is assumed.
 -/
 
 set_option autoImplicit false

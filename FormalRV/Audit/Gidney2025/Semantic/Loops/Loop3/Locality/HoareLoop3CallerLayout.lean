@@ -3,10 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeRecordPrefix
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeStepAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Locality.HoareUnloop3RecordSource
 
-/-! Storage admission for the actual gOnePrime → gLoop3 call. The parent
-source guard supplies every register and record bound. Table admission and
-coherent state transfer remain separate obligations.  The callee's `modulus` is the context's
-prime `Pmod[i]`, i.e. `T.pr i` for the tables `T` the context carries (`T.At c`). -/
+/-!
+# Storage admission for the gOnePrime to gLoop3 call
+
+This module proves storage admission for the actual `gOnePrime` → `gLoop3` call. The parent source guard
+supplies every register and record bound; table admission and coherent state transfer remain separate
+obligations. The callee's `modulus` is the context's prime `Pmod[i]`, that is `T.pr i` for the tables `T` the
+context carries (`T.At c`). `layout_of_one_prime` derives all fields the loop proof needs at this caller,
+`argument_values` evaluates the arguments the parent passes, `modulus_of_one_prime` reads the modulus, and
+`layout_of_primes` supplies the layout at every executed prime iteration.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

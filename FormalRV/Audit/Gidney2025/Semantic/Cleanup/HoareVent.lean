@@ -3,11 +3,17 @@ import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
-/-! The actual vent source contract, `∀ mr ∀α`: the full-register family
-`Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` becomes the same family with every amplitude
-multiplied by `ventSignM(width, mr, tgtBase, tgtStride, z)`. The records are a definite word, so
-the measured `when c[..]: Z(..)` chain keeps every cross term; the channel proof consumes the
-maintained off-diagonal vent theorem `pair`. Only the gadget's own gates are read. -/
+/-!
+# Coherent vent source contract
+
+This module proves the actual vent source contract, `∀ mr ∀α`: the full-register family
+`Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` becomes the same family with every amplitude multiplied
+by `ventSignM(width, mr, tgtBase, tgtStride, z)`. The records are a definite word, so the measured
+`when c[..]: Z(..)` chain keeps every cross term (`kappa_product`); the channel proof consumes the
+maintained off-diagonal vent theorem `pair`. `geometry_of_requires` takes all layout facts from the parsed
+requires column, `sign_parsed` evaluates the parsed sign, `blockAt` and `block` prove the row, and
+`parsed_bound_call_correct` applies it to the parsed gadget. Only the gadget's own gates are read.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

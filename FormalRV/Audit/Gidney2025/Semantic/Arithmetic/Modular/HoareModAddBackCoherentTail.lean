@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackBranches
 
 /-!
-The coherent add-back tail consumes the supplied conditional-adder source row and then
-selects the persistent flag branch. Input labels and the fresh persistent record are explicit
-premises to be supplied by the add-back source family. No parsed conditional row is claimed here.
+# Coherent add-back tail from the conditional-adder row
+
+This module proves `from_row`: the coherent add-back tail consumes the supplied conditional-adder source row
+and then selects the persistent flag branch. Input labels and the fresh persistent record are explicit
+premises to be supplied by the add-back source family; no parsed conditional row is claimed.
 -/
 
 set_option autoImplicit false

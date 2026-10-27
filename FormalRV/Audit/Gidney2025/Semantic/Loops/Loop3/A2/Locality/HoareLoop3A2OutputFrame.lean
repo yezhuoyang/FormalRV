@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Channel
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3RetainedAddress
 
-/-! Pointwise spectator preservation of the corrected third-step output.
-The source writer identification uses these facts outside the changed work bands. -/
+/-!
+# Spectator preservation of the A2 step's output
+
+This module proves pointwise spectator preservation of the corrected third-step output: `core_eq` and
+`output_eq` express the output label through the middle label `middleLabel`, and `middle_off` and
+`output_off` show that both leave every wire outside the changed work bands unchanged. The source writer
+identification uses these facts outside the changed work bands.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

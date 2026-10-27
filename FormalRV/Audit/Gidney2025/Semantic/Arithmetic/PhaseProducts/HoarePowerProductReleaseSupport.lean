@@ -4,8 +4,13 @@ import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-!
-Numeric support for the coherent release-row implementation. Numeric facts retain
-their original namespace and proof bodies. The source-row fields are kept in the row module.
+# Numeric support for the coherent release row
+
+This module gives the numeric support of the coherent `powerProductRelease` row: the record width and fresh
+records (`recordWidth`, `freshRecords`), the input writer and its word (`inputWriter`, `word_value`), the
+cell lists (`addressCells`, `productCells`, `zeroCells`, with `release_cells`, `word_cells`, `zero_cells`,
+`source_cells`), the parsed call's lowering `parsed_call_lower`, and the witness context `witnessCtx` with
+`witness_tree_value`. The source-row fields are in the row module.
 -/
 
 set_option autoImplicit false

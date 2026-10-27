@@ -2,14 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoheren
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoherent
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 
-/-! Every admitted coherent input family through the comparator's parsed row.  The row
-(`spec gidneyCompare`, `∀ base < dim . ∀α .` at spectator scope, `HoareCompareCoherent`) names
-every wire on entry, so any basis input carrying the operands on the rails, a clean flag and a
-clean record band is a family member at its own register word, and a finite family of them is
-the parsed family at the COLLECTED amplitude: the row applies directly (colliding labels sum
-coherently, every spectator correlation is retained) and the marginal discards only the fresh
-comparator records.  2026-09-16: re-derived from the spectator-scope row; the polarization route
-(`HoareCompareCoherentUse.framed_pair`, `basis_vector`, `input_representation`) is retired. -/
+/-!
+# Comparator row on every admitted coherent input family
+
+This module proves `source_family`: every admitted coherent input family passes through the comparator's
+parsed row. The row (`spec gidneyCompare`, `∀ base < dim . ∀α .` at spectator scope, `HoareCompareCoherent`)
+names every wire on entry, so any basis input carrying the operands on the rails, a clean flag and a clean
+record band is a family member at its own register word, and a finite family of them is the parsed family at
+the collected amplitude. The row applies directly (colliding labels sum coherently, every spectator
+correlation is retained) and the marginal discards only the fresh comparator records.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

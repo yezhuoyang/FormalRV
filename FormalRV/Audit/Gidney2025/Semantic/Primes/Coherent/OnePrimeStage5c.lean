@@ -1,8 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage5b
 
 /-!
-The reverse third loop as a keyed stage of the branch invariant, from its parsed row bound at
-every reading of the forward records.
+# The reverse third loop as a keyed stage
+
+This module makes the reverse third loop a keyed stage of the branch invariant (`u3_stage`), from its parsed
+row bound at every reading of the forward records.
 -/
 
 set_option autoImplicit false

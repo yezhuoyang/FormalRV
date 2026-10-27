@@ -1,7 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2OutputFrame
 
-/-! Tight spectator framing also preserves the two unused helper padding wires.
-Only the arithmetic rails and the distinct flag are excluded from the frame. -/
+/-!
+# Tight spectator frame of the A2 step
+
+This module shows that tight spectator framing also preserves the two unused helper padding wires; only
+the arithmetic rails and the distinct flag are excluded from the frame. `retained_off` and `final_off`
+read the retained and final labels off the changed bands, and `output_off` gives the step's output there.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

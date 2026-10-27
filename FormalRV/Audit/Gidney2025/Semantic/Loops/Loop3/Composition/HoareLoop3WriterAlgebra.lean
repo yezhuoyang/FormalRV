@@ -2,7 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StateCore
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Contract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StepValue
 
-/-! Common third-step writer algebra, independent of the source assertion shape. -/
+/-!
+# Common third-step writer algebra
+
+This module defines the common third-step writer algebra, independent of the source assertion shape: the bands
+`controlBand`, `helperBand`, `addressBand`, `productBand` and `recordBand`, the flag `flagExpr`, and the
+writers `common`, `input` and `output`. `control_wires`, `helper_wires`, `common_mem`, `records_cells` and
+`input_mem` read their wires and cells.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

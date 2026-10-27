@@ -1,62 +1,36 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared — **`Gidney2025.prog`'s MEASURED-ADDER CORE
-  IS `MeasAdderLegacy.prog`'s, AT EVERY WIDTH — AND THAT LANE IS 13 OF 13 PROVED.**
-
-  ## WHY THIS FILE EXISTS
-
-  `Gidney2025.prog`'s open rows were being planned as fresh arithmetic — what
-  `gidneyAddNoCarry` / `conditionalAddPNC` / `addConstNoCarry` compute — because `Resource/`'s own
-  note says `gLoop2Step` is "composable from `addConstNoCarry` + `conditionalAddPNC`, both of which
-  reduce to `gidneyAddNoCarry`".  That is a RESOURCE note; nothing said where the SEMANTICS would
-  come from.
-
-  MEASURED: eleven of `MeasAdderLegacy.prog`'s twelve gadgets appear in `Gidney2025.prog` under
-  **the same names with the same bodies** —
-
-      gidneyAddMeasured  gidneyForward  gidneyForwardProp  gidneyFirst  gidneyInterior
-      gidneyLast  finalCxCascade  gidneyMeasReverse  gidneyMeasLastRev
-      gidneyMeasInteriorRev  gidneyMeasFirstRev
-
-  — and `MeasAdderLegacy.prog` is **13 of 13 proved** (`survey_basis_rows.py`).  §1 below shows the two
-  `prog_env`s emit the SAME `Circ` for each, at **symbolic arguments**.  So the adder core of the
-  Gidney lane is a TRANSPORT in the sense [[three-ways-two-artifacts-state-one-obligation]] means,
-  and not a second proof.
-
-  ## THE ONE REAL TEXTUAL DIFFERENCE, AND WHY IT COSTS A CASE SPLIT
-
-  The two files' `gidneyMeasReverse` differ in the loop bound alone:
-
-      MeasAdderLegacy.prog:241     for 0 ≤ k < n-2:
-      Gidney2025.prog:1604   for 0 ≤ k < max(0, n-2):
-
-  Equal in `Nat` — `n-2` is already truncated subtraction — but NOT equal as parses, and the
-  difference is not a `max` node: `max(0, e)` parses to `GExpr.ifLt 0 e e 0`, whose `<` test does
-  not reduce at a symbolic `n`.  (Read off both parsed bodies; `Nat.max 0 n = n` IS `rfl`, so the
-  obvious diagnosis is the wrong one.)  §1 therefore splits `n` at `0,1,2,k+3`, which makes the
-  comparison concrete in every branch — the same "different ASTs, equal under the guard" shape
-  `GidneyEkera2021/Semantic/SegCohTransport.lean` §4 met, one notch harder.
-
-  ## WHAT `MeasAdderLegacy.prog` DOES **NOT** SUPPLY
-
-  Gidney's lane adds six gadgets with no counterpart there, and every one sits between the proved
-  core and `gLoop2Step`:
-
-      gidneyAddNoCarry   prepMaskedP   prepConst
-      conditionalAddPNC  addConstMeasured  addConstNoCarry
-
-  `gidneyAddNoCarry` is the carry-free sibling of `gidneyAddMeasured` (`gidneyForwardProp(n-1)` and
-  a `Meas*Rev` tail instead of `gidneyForward(n)` + `gidneyMeasReverse`); the other five are two-
-  and three-line `prep; adder; prep` conjugations over it.
-
-  `Arithmetic/ModularAdder/gidney_modadd.prog` has `maAddConst` / `maCondAdd` with EXACTLY that
-  conjugation shape AND proved specs — but over `gidAdder`, the **UNMEASURED** adder.  It is a
-  template for the argument and **not** a transport source; measured uncomputation is the whole
-  point of Gidney's Toffoli count.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
+
+/-!
+# Gidney 2025's measured-adder core is MeasAdder's, transported
+
+This module transports the measured adder of `MeasAdderLegacy.prog` to `Gidney2025.prog`. Eleven gadgets
+appear in both programs under the same names with the same bodies (`gidneyAddMeasured`, `gidneyForward`,
+`gidneyForwardProp`, `gidneyFirst`, `gidneyInterior`, `gidneyLast`, `finalCxCascade`, `gidneyMeasReverse`,
+`gidneyMeasLastRev`, `gidneyMeasInteriorRev`, `gidneyMeasFirstRev`); §1 shows that the two `prog_env`s emit
+the same `Circ` for each at symbolic arguments (`gidneyFirst_agrees`, ..., `gidneyAddMeasured_agrees`), so
+the lowerings transport (§2: `g_finalCxCascade_lower`, `g_gidneyForwardProp_lower`, ...). §3 lowers
+`gidneyAddNoCarry`, which MeasAdder does not have (`g_addNoCarry_lower`); §4 shows that the measured adder
+adds (`g_addMeasured_adds`); §5 identifies `ncCell` with MeasAdder's own cell command (`ncCell_eq_maCells`);
+§6 gives the carry-free tail's mixture ledger (`MxLC_ncTail`); §V holds the controls.
+
+## The one textual difference
+
+The two programs' `gidneyMeasReverse` differ in the loop bound alone: `for 0 ≤ k < n-2` against
+`for 0 ≤ k < max(0, n-2)`. They are equal in `Nat`, but not as parses: `max(0, e)` parses to
+`GExpr.ifLt 0 e e 0`, whose `<` test does not reduce at a symbolic `n`. §1 therefore splits `n` at
+`0, 1, 2, k+3`, which makes the comparison concrete in every branch.
+
+## What MeasAdder does not supply
+
+Six gadgets have no counterpart there and sit between the transported core and `gLoop2Step`:
+`gidneyAddNoCarry`, `prepMaskedP`, `prepConst`, `conditionalAddPNC`, `addConstMeasured` and
+`addConstNoCarry`. `gidneyAddNoCarry` is the carry-free sibling of `gidneyAddMeasured`
+(`gidneyForwardProp(n-1)` and a measured-reverse tail instead of `gidneyForward(n)` and
+`gidneyMeasReverse`); the others are `prep; adder; prep` conjugations over it. The modular adders
+`maAddConst` / `maCondAdd` of `gidney_modadd.prog` have that conjugation shape but over the unmeasured
+adder, so they are a template for the argument, not a transport source.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,6 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 
-/-! The coherent fourth-step family's parsed syntax and its maintained vector meaning. -/
+/-!
+# Coherent fourth-step family and its vector meaning
+
+This module gives the coherent fourth-step family's parsed syntax and its maintained vector meaning. `input`
+and `output` are the writers, `indices`, `encode` and `amplitude` index the family, and `context` and `values`
+bind each member; `family_vector` and `family_density` give its vector and density, `input_basis` and
+`output_basis` its member labels, and `source_input_mem` and `source_output_mem` its named wires.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

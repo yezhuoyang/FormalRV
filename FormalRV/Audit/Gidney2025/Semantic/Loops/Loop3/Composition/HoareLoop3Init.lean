@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3InitState
 
-/-! The first three parsed calls are chained, including both state handoffs.
-The table requirement supplies the intended initial modular power. -/
+/-!
+# Lowering of the first three parsed gLoop3 calls
+
+This module chains the first three parsed `gLoop3` calls syntactically. `statement` takes the first three
+statements of the parsed body, `source_shape` identifies them with `copyStatement`, `lookupStatement` and
+`uncopyStatement`, and `lower` shows that they lower to `command`: the copy cascade, the lookup and the uncopy
+cascade in sequence. The module proves the lowering only; the state handoffs and the initial modular power are
+not stated here.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

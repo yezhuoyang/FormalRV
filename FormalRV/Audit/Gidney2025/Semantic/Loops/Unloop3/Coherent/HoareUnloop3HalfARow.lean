@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfATrips
 
 /-!
-The coherent `gUnloop3HalfA` source row, proved at the lowered half from the parsed
-`gUnloop3Step` row at every trip (`HoareUnloop3StepCells.source_row_closed`, no premise). The
-half's parsed families are read at the `l3Defs` `define` table (`u3Acc` evaluated by its
-recursion; `lookupVal`, `modAddBackVal` and `bit` transported from the production table on the
-names they reach).
+# Coherent gUnloop3HalfA source row
+
+This module proves the coherent `gUnloop3HalfA` source row at the lowered half from the parsed `gUnloop3Step`
+row at every trip (`HoareUnloop3StepCells.source_row_closed`, no premise). The half's parsed families are read
+at the `l3Defs` `define` table (`u3Acc` evaluated by its recursion, `u3Acc_value`; `lookupVal`,
+`modAddBackVal` and `bit` transported from the production table on the names they reach). `ha_in_vector` and
+`ha_out_vector` read the families, and `ha_blockAt`, `ha_block` and `ha_source_row` are the row at one
+amplitude table, over its parsed binder, and at the lowered half.
 -/
 
 set_option autoImplicit false

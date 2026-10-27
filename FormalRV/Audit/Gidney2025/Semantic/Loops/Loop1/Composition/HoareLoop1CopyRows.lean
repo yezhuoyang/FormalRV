@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Coherent
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
-/-! Both first-loop copy directions consume the parsed cascade contract. -/
+/-!
+# First-loop copies from the parsed cascade contract
+
+This module shows that both first-loop copy directions consume the parsed cascade contract. `geometry`
+gives the cascade geometry of window `j`, `copy_of_row` reads the copy's action on any family from a
+supplied cascade row, as the cascade label action `cascActS` on every member, and `copy_from_source`
+gives the same from the source row itself.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

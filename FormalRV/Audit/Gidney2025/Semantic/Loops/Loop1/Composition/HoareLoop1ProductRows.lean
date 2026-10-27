@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Coherent
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductSpectatorAction
 
-/-! The first loop consumes product rows with all spectator correlations retained. -/
+/-!
+# Product rows consumed by the first loop
+
+This module shows that the first loop consumes the power-product rows with all spectator correlations
+retained. At the window's values and context (`values`, `context`), `geometry` gives the product rows'
+geometry, `compute_of_row` reads the power product's action on a family from its row, and
+`release_of_row` reads the release's, with `records_marginal` for the release records.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

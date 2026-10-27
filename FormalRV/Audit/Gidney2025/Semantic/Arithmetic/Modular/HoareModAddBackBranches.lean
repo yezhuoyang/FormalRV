@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutBranches
 import FormalRV.QParamSpec.Hoare.Record.RecordFrame
 
 /-!
-The flag release selects the actual X-readout branch even when the preceding callee gives
-only a marginal on its retained wires. Discarded scratch records stay disjoint from the
-flag and its persistent record. This instrument bridge is not a conditional source row.
+# Add-back flag release selects the X-readout branch
+
+This module shows that the add-back's flag release selects the actual X-readout branch even when the
+preceding callee gives only a marginal on its retained wires: `release_as_chain`, `release_avoids`,
+`release_selected` and `release_selected_marginal`. Discarded scratch records stay disjoint from the flag
+and its persistent record. This instrument bridge is not a conditional source row.
 -/
 
 set_option autoImplicit false

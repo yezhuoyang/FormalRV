@@ -2,9 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductS
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAnfReadoutRelease
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4ReleaseLabels
 
-/-! Corrected ANF lookup cleanup consuming the actual product-release source row.
-Readout records are forgotten through structural locality. The generic readout row's
-outcome obligation is not discharged by this lemma and remains separately explicit. -/
+/-!
+# Corrected ANF lookup cleanup: context values and readout records
+
+This module defines the context `values` of the corrected ANF lookup cleanup and its readout records
+`readRecords`. The cleanup's consumption of the product-release source row is not proved in this module; the
+generic readout row's outcome obligation remains separately explicit.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

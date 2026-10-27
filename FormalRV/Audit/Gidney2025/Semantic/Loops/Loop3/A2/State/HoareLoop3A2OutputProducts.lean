@@ -1,6 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2OutputFrame
 
-/-! Every ANF product wire is cleared before the selected third-step output. -/
+/-!
+# Cleared ANF product wires in the A2 third-step output
+
+Every ANF product wire is cleared before the selected third-step output. `retained_products` proves this for a
+generic placement of the product block, and `output_products` instantiates it at the step layout `StepLayout`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

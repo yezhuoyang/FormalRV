@@ -1,11 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentRange
 import FormalRV.QParamSpec.Hoare.Record.RecordPackedMarginal
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Step layout at every executed third-loop iteration
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps source interfaces and geometry for the third loop's inner range. Its theorem `step_layout`
+gives the step's `StepLayout` at every executed iteration `(u + 2, k)` from the parsed loop row's `requires`.
+It contains no caller proof that uses a callee body or callee-body locality, and none of the semantic claims
+that depended on such proofs; the composition is to be rebuilt through parsed pre/postconditions.
 -/
 
 set_option autoImplicit false

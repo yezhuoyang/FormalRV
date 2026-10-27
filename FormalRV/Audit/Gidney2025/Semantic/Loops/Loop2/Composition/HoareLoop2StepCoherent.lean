@@ -2,11 +2,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2Value
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdderMaps
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# `gLoop2Step` row: writers, labels and family
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module supplies the source interfaces, geometry and label algebra of the parsed `gLoop2Step` row
+`stepRow`: its writers and fields (`source_fields`, `input`, `output`, `family`), its layout (`Layout`,
+`layout_of_requires`), the step's input label `labS`, its output label `labSOut` and the two leaf labels
+it passes through (`labS_is_leaf1`, `labMid_is_leaf2`, `labFin_eq`), the family as a density
+(`family_vector`, `family_density`), the writers on a clean background as the labels (`input_basis`,
+`output_basis`), and the lowered body as the two placed leaves in sequence (`command`,
+`command_is_lowering`). No callee body or callee-body locality is used here; the step's row is composed
+from the two leaf rows in `HoareLoop2StepSource`.
 -/
 
 set_option autoImplicit false

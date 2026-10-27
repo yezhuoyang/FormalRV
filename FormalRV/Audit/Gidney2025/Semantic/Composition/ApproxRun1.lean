@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxBlock
 
 /-!
-The mask on the approximate modexp's input family, through the mask's framed row only: the input
-family is the mask's family at the table summing each spectator word's members, and the mask's
-output family, regrouped, is the family over spectator, exponent and mask words.
+# The mask on the approximate modexp's input family
+
+This module runs the mask on the approximate modexp's input family through the mask's framed row only
+(`scatter_step`). The input family is the mask's family at the table `αs` summing each spectator word's
+members, and the mask's output family, regrouped (`regroup`), is the family over spectator, exponent and
+mask words.
 -/
 
 set_option autoImplicit false

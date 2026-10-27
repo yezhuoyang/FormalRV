@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedTrip
 
 /-!
-The whole framed `gQftMeasure` readout on the branch invariant. The unit is its first stage
-followed by `w - 1` trips (`commandG`), with the stage and adder calls abstract commands that
-meet their rows (`StageRows`, `AdderRows`). From the canonical family of no stage, the unit ends
-in the canonical family of `w` stages: classical on the `w` readout slots, each reading `r`
-holding the spectator family at readout word `r`, with every adder's records forgotten.
+# The whole framed `gQftMeasure` readout on the branch invariant
+
+This module runs the whole framed `gQftMeasure` readout on the branch invariant. The unit is its first stage
+followed by `w - 1` trips (`commandG`), with the stage and adder calls abstract commands that meet their
+rows (`StageRows`, `AdderRows`). `trip_step` moves the canonical family of `u` stages to the pre-stage
+family, and `run` shows that from the canonical family of no stage the unit ends in the canonical family of
+`w` stages: classical on the `w` readout slots, each reading `r` holding the spectator family at readout
+word `r`, with every adder's records forgotten.
 -/
 
 set_option autoImplicit false

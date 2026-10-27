@@ -2,11 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBandFramed
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrep
 
 /-!
-The spectator-framed `gGradientPrep` row (approved 2026-09-29): the rest of the machine is carried
+# Spectator-framed `gGradientPrep` row
+
+This module proves the spectator-framed row of `gGradientPrep`: the rest of the machine is carried
 coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`) while the gradient band goes from `|0⟩` to
-`Σ k ω(-k, 2^g)/sqrt(2^g) |k⟩`. Proved from the gadget's own lowered body (`gpCom`): the H band
-acts on every family member through `bandMatW_on_band_zero`, and the `Rz` layer multiplies each
-member by a phase read off the band bits alone.
+`Σ k ω(-k, 2^g)/sqrt(2^g) |k⟩`. The parsed row's writers and kets are `inW`, `outW`, `inKet` and `outKet`.
+The proof runs on the gadget's own lowered body (`gpCom`): the H band acts on every family member through
+`bandMatW_on_band_zero`, and the `Rz` layer multiplies each member by a phase read off the band bits alone
+(`rz_out`). `blockAt` gives the row at one amplitude table and `block` states the row at the lowered body.
 -/
 
 set_option autoImplicit false

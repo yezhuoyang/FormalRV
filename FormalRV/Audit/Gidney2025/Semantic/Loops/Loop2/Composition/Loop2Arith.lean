@@ -1,31 +1,37 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Loop2Arith —
-  **`gLoop2Step`'s TWO STATEMENTS COMPUTE `loop2Step`.**
-
-  `Gidney2025.prog` defines
-
-      l2thr(cl, md, n)      = md * 2^(n - cl)
-      l2sub(cl, md, x, n)   = (x - x%2^(n+1)) + (x%2^(n+1) + 2^(n+1) - l2thr%2^(n+1)) % 2^(n+1)
-      l2fix(cl, md, y, n)   = if bit(y,n) = 1 then (y - y%2^n) + (y%2^n + l2thr) % 2^n else y
-      loop2Step             = l2fix ∘ l2sub
-
-  and the gadget runs `addConstNoCarry(n+1, 2^(n+1) - l2thr, cb)` then
-  `conditionalAddPNC(n, 3n+1, l2thr, cb+n)`.  This file is the reconciliation: what those two
-  ADDERS do to the register IS what those two DEFINES say.
-
-  **NUMERICALLY VALIDATED BEFORE IT WAS PROVED**, per the standing rule that a spec may be
-  wrong: 173,712 states across 498 admissible `(n, cl, md)` settings, zero mismatches — and four
-  MUTATION CONTROLS all reject (statements swapped: 5,988 states; `stmt1` omitted: 9,376;
-  `stmt2` omitted: 4,688; wrong width: 7,032).  So the identity below is not a guess.
-
-  The whole content is ONE `Nat` fact.  The circuit adds `D = 2^(n+1) − thr` and reduces; the
-  `define` subtracts `thr % 2^(n+1)` after adding `2^(n+1)`.  Those agree exactly because
-  `thr < 2^n < 2^(n+1)`, which is the block's own `requires` conjunct
-  `modulus * 2^(n-cl) < 2^n` — so that conjunct is LOAD-BEARING, not decoration.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
+
+/-!
+# `gLoop2Step`'s two statements compute `loop2Step`
+
+This module reconciles `gLoop2Step`'s two adders with the program's defines: what the two adders do to
+the register is what the defines say. It writes the defines as `Nat` functions (`l2thrNat`, `l2subNat`,
+`l2fixNat`, `loop2StepNat`) and proves that statement one is `l2sub` (`l2sub_is_addConst`), statement two
+is `l2fix` (`l2fix_is_condAdd`) and their composite is `loop2Step` (`loop2Step_is_composite`); it does
+the same for the inverse step of `gUnloop2Step` (`u2borrowNat`, `u2addNat`,
+`unloop2Step_is_composite`).
+
+## The defines
+
+`Gidney2025.prog` defines
+
+    l2thr(cl, md, n)      = md * 2^(n - cl)
+    l2sub(cl, md, x, n)   = (x - x%2^(n+1)) + (x%2^(n+1) + 2^(n+1) - l2thr%2^(n+1)) % 2^(n+1)
+    l2fix(cl, md, y, n)   = if bit(y,n) = 1 then (y - y%2^n) + (y%2^n + l2thr) % 2^n else y
+    loop2Step             = l2fix ∘ l2sub
+
+and the gadget runs `addConstNoCarry(n+1, 2^(n+1) - l2thr, cb)` then
+`conditionalAddPNC(n, 3n+1, l2thr, cb+n)`.
+
+## The core identity
+
+The whole content is one `Nat` fact (`addConst_eq_sub_core`). The circuit adds `D = 2^(n+1) − thr` and
+reduces; the define subtracts `thr % 2^(n+1)` after adding `2^(n+1)`. Those agree exactly because
+`thr < 2^n < 2^(n+1)`, which is the block's own `requires` conjunct `modulus * 2^(n-cl) < 2^n`, so that
+conjunct is load-bearing; the anti-vacuity controls show that beyond the bound the two readings differ.
+A numerical check over 173,712 states across 498 admissible `(n, cl, md)` settings finds zero
+mismatches, and four mutation controls (statements swapped, `stmt1` omitted, `stmt2` omitted, wrong
+width) all reject.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

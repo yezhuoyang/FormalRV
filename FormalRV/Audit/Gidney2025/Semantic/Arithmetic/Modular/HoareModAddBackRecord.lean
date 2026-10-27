@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPlac
 import FormalRV.QParamSpec.Hoare.Record.RecordMeasurement
 
 /-!
-The actual persistent-record add-back command reconstructs as a classical record mixture.
-The last read-and-reset establishes this for every incoming matrix; it needs no fact about
-the conditional adder's internal records. The conditional source post-state remains separate.
+# Add-back as a classical record mixture
+
+This module proves that the actual persistent-record add-back command reconstructs as a classical record
+mixture (`command_classical`, and for the parsed call `parsed_classical`). The last read-and-reset gives
+this for every incoming matrix, with no fact about the conditional adder's internal records; the conditional
+source post-state is separate.
 -/
 
 set_option autoImplicit false

@@ -1,43 +1,43 @@
-/-
-  FormalRV.Audit.Gidney2025.TwoSemanticsBridge — **M4, STEP 1: THE FIRST THEOREMS RELATING
-  `dSem` AND `Circ.denote`.**
-
-  ## The keystone this attacks
-
-  Two bit-transport functions are in play over the SAME `Circ`, and the development's capstone joins
-  them with `And.intro` only:
-
-    * `Circ.denote` — `(Nat → Bool) × (Nat → Bool)`, offset-free, WITH a classical register.
-      Carries the VALUE column (`Loop2/ShippedCallSite`, and `EndToEndSemantics`).
-    * `dSem` (`CircMzFragment.lean:1373`) — ONE wire function plus an explicit offset.
-      Carries the CHANNEL column: `dFrag_pair_channel` / `htriple_of_dFrag` state their
-      postconditions in terms of `dSem` of the same circuit.
-
-  Until now **no theorem related them** (`g25-two-semantics-no-arrow`). So "the shipped circuit
-  computes `pyLoop2`" and "the shipped body is a pair channel" were theorems about two different
-  functions of the same syntax.
-
-  ## What this file establishes
-
-  §1 The value column cannot see a phase network (`denote_dPhase_id`) — the `denote`-side
-      counterpart of `pSafe_channel_id`, and the reason the `.ctrl` divergence below is harmless
-      inside `dFrag`.
-  §2 **They AGREE on the measure-and-reset cell** (`dSem_denote_agree_at_mz`) — the cell every G25
-      release is built from, and the one place the two rails were most likely to part.
-  §3 **They DIVERGE at a genuine feed-forward `cif`**, exhibited by an explicit witness
-      (`dSem_denote_diverge_at_cif`). `dSem` reads a QUBIT wire `off + c`; `denote` reads the
-      CLASSICAL slot `c`. This is the precise obstruction, no longer a prose claim.
-
-  ⇒ The arrow is therefore available on the arithmetic/release fragment and blocked exactly at
-  feed-forward. That is a much sharper statement of the keystone than "no theorem relates them",
-  and it says where the remaining work is.
-
-  NOT claimed: a full `dSem = denote` theorem. §3 proves that is FALSE without a side condition
-  tying the classical slot to the qubit wire.
--/
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Relating the two semantics `dSem` and `Circ.denote`
+
+This module relates the two bit-transport semantics of the same `Circ`. `Circ.denote` is offset-free,
+works on `(Nat → Bool) × (Nat → Bool)` with a classical register, and carries the value column; `dSem`
+(`CircMzFragment`) is one wire function plus an explicit offset and carries the channel column, in which
+the measured fragment `dFrag` states its pair-channel and Hoare-triple postconditions. The two agree on
+the measure-and-reset cell (`dSem_denote_agree_at_mz`) and diverge at a genuine feed-forward `cif`
+(`dSem_denote_diverge_at_cif`); on the feed-forward rail, where the record band is `denote`'s classical
+register, the `cif` case agrees (`ff_cif_agrees_with_denote`). The module does not prove a full
+`dSem = denote` theorem: §3 shows that it is false without a side condition tying the classical slot to
+the qubit wire.
+
+## Section map
+
+* §1: the value column cannot see a phase network (`denote_dPhase_id`), the `denote`-side counterpart of
+  `pSafe_channel_id` and the reason the `.ctrl` divergence is harmless inside `dFrag`.
+* §2: the two semantics agree on the measure-and-reset cell every Gidney2025 release is built from
+  (`dSem_denote_agree_at_mz`, `dSem_denote_agree_at_mx`, `dSem_denote_agree_at_mxRz`).
+* §3: they diverge at a genuine feed-forward `cif`, by an explicit witness
+  (`dSem_denote_diverge_at_cif`): `dSem` reads the qubit wire `off + c`, `denote` the classical slot
+  `c`; they agree when the slot matches (`dSem_denote_agree_at_cif_when_slot_matches`).
+* §4: the slot/wire invariant `SlotMirrors` over the guards a circuit reads supplies §3's side condition
+  (`dSem_denote_agree_at_cif_of_invariant`), and a measurement breaks it (`mz_breaks_slotMirrors`).
+* §5: on the feed-forward rail `toBaseComFF` the measure and the guard use the same record wire, so the
+  record band is `denote`'s classical register (`ff_guard_convention_matches_denote`).
+* §6: the feed-forward measurement records the outcome on the record wire, establishing the mirror when
+  the record band starts clear (`ff_measure_establishes_the_mirror`).
+* §7: given the mirror, the feed-forward `cif` and `denote`'s `cif` take the same branch
+  (`ff_cif_agrees_with_denote`).
+* §8: `CircTwoRailBridge.denote_is_channel_label` needs `classicalFree`, which excludes exactly the
+  measurement and feed-forward constructors treated here
+  (`classicalFree_excludes_measurement_and_feedforward`).
+* §9: `H` splits the rails by construction (`H_erased_by_denote_emitted_by_ff`), so the basis-state value
+  column is confined to the `H`-free fragment on every rail.
+-/
 
 set_option autoImplicit false
 

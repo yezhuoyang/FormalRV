@@ -1,19 +1,25 @@
-/-
-  FormalRV.Audit.Gidney2025Fixed.PointTables, the table laws — the two table-law conjuncts
-  (leaves 57 and 58) of the parsed top `requires` at the `s = 1` RSA-2048 point `pctx` of
-  `PointTables`, as `Gidney2025/Semantic/Validation/PaperPointTableLaws` proves them at the paper
-  point.
-
-  §1  the evaluator `evp` and the value lemmas at fuel `F + 101014`.
-  §2  one lemma per clause of leaf 57, symbolic in every bound variable; the two leaves.
-
-  The clause shapes (`cL1`, …, `cL58`, `leaf57_eq`, `leaf58_eq`) are the parsed syntax, shared with
-  `WitnessTablesAt`.  Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem
-  `RSA2048ResidueL16.primes_bounds` at the bound index `i < 50064`; nothing is enumerated.  No `sorry`,
-  no `axiom`, no `native_decide`; `decide` only discharges string-literal name disequalities inside
-  `evp`.
--/
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointTables
+
+/-!
+# The two table-law conjuncts at the Gidney2025Fixed `s = 1` point
+
+This module proves the two table-law conjuncts (leaves 57 and 58) of the parsed top `requires` at the
+`s = 1` RSA-2048 point `pctx` of `PointTables` (same namespace), as
+`Gidney2025/Semantic/Validation/PaperPointTableLaws` proves them at the paper point: `leaf57_holds` gives
+every per-prime table law and `leaf58_holds` the top table.
+
+## Section map
+
+- §1 the evaluator `evp` and the value lemmas at fuel `F + 101014`;
+- §2 one lemma per clause of leaf 57, symbolic in every bound variable, and the two leaves.
+
+## Conventions
+
+The clause shapes (`cL1`, …, `cL58`, `leaf57_eq`, `leaf58_eq`) are the parsed syntax, shared with
+`WitnessTablesAt`. Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem
+`RSA2048ResidueL16.primes_bounds` at the bound index `i < 50064`; nothing is enumerated. `decide` only
+discharges string-literal name disequalities inside `evp`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

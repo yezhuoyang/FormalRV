@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLoop1
 
 /-!
-The loop label at each prime: on the prime's region it is the prime's input label, off it the
-prime keeps it, and after the prime it is the next loop label; the records earlier primes forget
-lie off the prime's region.
+# The loop label at each prime
+
+This module relates the loop label to each prime: on the prime's region `RegU` it is the prime's input label
+(`stage_in`), off it the prime keeps it (`labU_off`), and after the prime it is the next loop label
+(`stage_out`); the records earlier primes forget lie below `dim` and off the prime's region (`Bk_off`).
 -/
 
 set_option autoImplicit false

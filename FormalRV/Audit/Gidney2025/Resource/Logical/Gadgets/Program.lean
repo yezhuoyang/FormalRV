@@ -1,26 +1,18 @@
-/-
-  FormalRV.Audit.Gidney2025.Resource.Program — §33: **`gidney2025`, THE TWENTY-FIFTH COLUMN —
-  THE WHOLE-PROGRAM COLUMN.**
-
-  §33a THE SUBJECT IS NOT A `Circ.call` — the program's body is a `.seq`, so the weld is stated
-  against the elaborated PROGRAM, not against a call that does not exist; §33b the six
-  `Ctx`-general value lemmas this column needs; §33c the ledger and the circuit half; §33d the
-  parsed `resource` line, the context and the block; §33e the weld; §33f the controls, AND THE
-  ONE PRECONDITION THE ARTIFACT DOES NOT STATE.
-
-  The admissibility of the point this column is welded at is a separate theorem:
-  `FormalRV/Audit/Gidney2025/ResourceWitnessAdmissible.lean`, which turned a Python measurement
-  into a proof stated against the parse so it cannot rot.
-
-  Split out of `Gidney2025/ResourceProof.lean` on 2026-08-26; content byte-identical.
-
-  THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
-  ELSE.  Seventeen of them are spent across what are now module boundaries (`qft_*` by §33,
-  `l2_*`/`u2_*`/`l3Total_*` by §31, `evalF_sum_fin` by §30/§31/§32/§33), and a `private` cannot
-  cross one.  THE SPLIT IS WHAT MADE THOSE CROSSINGS VISIBLE — inside one 17,101-line file they
-  were invisible.  Every statement and every proof is unchanged.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
+
+/-!
+# Gidney 2025 resource column for the whole program `gidney2025`
+
+This module proves the whole-program resource column of Gidney 2025 (§33). The program's body is a `.seq`,
+not a `Circ.call`, so the weld is stated against the elaborated program (`gidney2025_is_not_a_gadget`,
+`gProgC_has_calls`, `gidney2025_program_is_the_parse`). It restates six value lemmas at an arbitrary `Ctx`
+(`toffQft_app_value`, ..., `cliffApprox_app_value`), builds the ledger `topCost` and the circuit half
+`gidney2025_elab_cost`, proves the five keys of `topCost` and the block (`gidney2025_R_count_parsed`), and
+welds the column `gidney2025_R_count_parsed_holds`. §33f gives the controls
+`gidney2025_column_is_satisfiable` and `gidney2025_unelaborated_program_refuses_to_price`, and names the one
+precondition the artifact does not state. The admissibility of the point the column is welded at is proved
+separately in `ResourceWitnessAdmissible`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

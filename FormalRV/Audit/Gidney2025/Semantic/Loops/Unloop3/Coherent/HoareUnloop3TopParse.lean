@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3TopLabels
 
 /-!
-The top row's parsed `assumes` and `ensures` as finite superpositions over the members
-`(z, dlog)`: the labels are `tpIn`/`tpOut`, the `assumes` residue is `pyLoop3 = l3Old(W3a-2)`,
-the `ensures` coefficient carries the rounds' sign; the `assumes` names every wire and the
-`ensures` leaves the top's record region unnamed.
+# Top row's parsed assumes and ensures as finite superpositions
+
+This module reads the top row's parsed `assumes` and `ensures` as finite superpositions over the members
+`(z, dlog)`: the labels are `tpIn`/`tpOut` (`tp_in_vector`, `tp_out_vector`), the `assumes` residue is
+`pyLoop3 = l3Old(W3a-2)` (`py_value`), the `ensures` coefficient carries the rounds' sign; the `assumes` names
+every wire (`tp_in_rest`) and the `ensures` leaves the top's record region unnamed (`tp_out_region`).
 -/
 
 set_option autoImplicit false

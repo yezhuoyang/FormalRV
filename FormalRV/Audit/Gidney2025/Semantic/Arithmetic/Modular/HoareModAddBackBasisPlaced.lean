@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackBasi
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackBasisLabels
 
 /-!
-The existing placed cell contract follows from the proposed conditional row's two readings.
-The closed bridge supplies that row from the actual conditional-adder callee. Canonical
-source binding and migration of callers are still separate obligations.
+# Placed add-back cell contract from the conditional row
+
+This module derives the existing placed add-back cell contract from the conditional row's two readings
+(`placed_of_rows`), obtains that row from the actual conditional-adder callee (`rows_from_child`), and
+combines them in `placed`. Binding to the canonical source and migrating the callers are separate
+obligations.
 -/
 
 set_option autoImplicit false

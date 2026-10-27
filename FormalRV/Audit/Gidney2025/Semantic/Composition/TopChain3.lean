@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopChain2
 
 /-!
-The top's six statements composed on the branch invariant, from the callees' parsed rows:
-keyed on the two readout words, forgetting every record but those words, read in the gradient
-frame. Each branch is the uniform family over the exponent `y` and the mask `s`, member `(y, s)`
-weighted by `c0 · qφ₁ · qφ₂` and labelled with its measured accumulator word.
+# Top-level chain on the branch invariant
+
+This module composes the top's six statements on the branch invariant from the callees' parsed rows:
+keyed on the two readout words, forgetting every record but those words, read in the gradient frame.
+Each branch is the uniform family over the exponent `y` and the mask `s`, member `(y, s)` weighted by
+`c0 · qφ₁ · qφ₂` and labelled with its measured accumulator word. `chain_inv_of` proves the invariant
+after the whole top body from the start invariant `StartInv` of any approximate modexp, and `chain_inv`
+proves it for the program's.
 -/
 
 set_option autoImplicit false

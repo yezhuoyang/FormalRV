@@ -2,8 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Fram
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupRow
 
 /-!
-The framed gLoop4Step row: from the requires' table laws and the parsed callee rows, the lowered
-step meets the framed spec at every binding of the prime index and every amplitude family.
+# Framed gLoop4Step row from the table laws and callee rows
+
+This module proves the framed `gLoop4Step` row: from the `requires`' table laws and the parsed callee rows,
+the lowered step meets the framed spec at every binding of the prime index and every amplitude family.
+`StepCallees` collects the parsed callee rows, `row_block` is the framed row over every prime index and
+amplitude family, `callees_at` supplies each callee from its proved parsed row, and `source_row_closed` is the
+framed source row with no callee premise.
 -/
 
 set_option autoImplicit false

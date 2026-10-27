@@ -3,9 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Roun
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopLowering
 import FormalRV.QParamSpec.Hoare.LoweringEnv
 
-/-! The executed inner third-loop range multiplies the residue by one exponent
-window's modular power. Its invariant includes the complete future caller state.  The
-generator is the context's table `Gpr[i]`: `factor` and `accumulator` take the tables `T`. -/
+/-!
+# Inner third-loop range: lowering and accumulator
+
+This module treats the executed inner third-loop range `statement` (`source_shape`: a `forRange "k"` up
+to `W3b`), which multiplies the residue by one exponent window's modular power. It lowers each step and
+the whole range (`step_lower`, `step_ground`, `lower`), defines the window factor `factor` and the
+running `accumulator` with its recursion (`accumulator_zero`, `accumulator_succ`), and places the inner
+state at entry in the ready frame (`ready_entry`). The generator is the context's table `Gpr[i]`:
+`factor` and `accumulator` take the tables `T`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

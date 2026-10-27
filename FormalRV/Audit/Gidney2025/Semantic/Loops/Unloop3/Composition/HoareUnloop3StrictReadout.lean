@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictPairs
 
 /-!
-Reverse step, the second readout and the flag corrections: readout stages, the statement-14 label
-map, the conditional arm on labels and its final stage.
+# Strict reverse step: second readout, flag corrections and statement 14
+
+This module covers the second readout and the flag corrections of the third loop's strict reverse step: one
+readout outcome through its parsed row (`cond_readout_stage`), the classical records of that readout
+(`readout_classical_stage`), the statement-14 label map (`s14Label`, `s14LabelL`, `step14Cmd`), and the
+conditional arm on labels. `cond_after_flag` gives statement 15 at every outcome of the second readout, and
+`cond_marginal` gives it as one retained marginal.
 -/
 
 set_option autoImplicit false

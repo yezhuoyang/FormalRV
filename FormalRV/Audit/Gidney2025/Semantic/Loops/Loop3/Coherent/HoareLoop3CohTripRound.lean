@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTrip
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3OuterCoherent
 
 /-!
-The end of a coherent `gLoop3` trip. The swap's parsed row exchanges the residue lane
-and the helper's rail 1 (the old residue moves to the rail, the new one to the lane); the X
-readout's parsed row then writes the rail's readings to the trip's records with the old residue's
-signs and clears the rail. The trip family after its last step goes to the next trip's family.
+# Swap and X readout at the end of a coherent gLoop3 trip
+
+This module proves the end of a coherent `gLoop3` trip. The swap's parsed row exchanges the residue lane and
+the helper's rail 1 (the old residue moves to the rail, the new one to the lane; `swap_label`); the X
+readout's parsed row then writes the rail's readings to the trip's records with the old residue's signs and
+clears the rail (`mx_label`). `round_stage` takes the trip family after its last step to the next trip's
+family, from the swap's and the readout's parsed rows alone.
 -/
 
 set_option autoImplicit false

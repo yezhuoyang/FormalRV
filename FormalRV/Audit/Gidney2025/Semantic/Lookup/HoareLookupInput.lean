@@ -1,11 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCoherentUse
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 
-/-! Consume the parsed lookup contract with arbitrary coherent spectators.  The row names every
-wire on entry, so any basis input carrying the source's state on the owned wires is a family
-member at its own spectator word, and a finite family of them is the parsed family at the
-COLLECTED amplitude: the row applies directly (no polarization).  The output basis description
-writes only the source-owned wires, preserving every other wire. -/
+/-!
+# Lookup contract with arbitrary coherent spectators
+
+This module consumes the parsed lookup contract with arbitrary coherent spectators. The row names every
+wire on entry, so any basis input carrying the source's state on the owned wires is a family member at
+its own spectator word, and a finite family of them is the parsed family at the collected amplitude: the
+row applies directly, with no polarization. The output basis description `restore` writes only the
+source-owned wires and restores the caller's spectator assignment everywhere else (`restore_owned`,
+`restore_spectator`), and `label_restore` identifies the exit member at the input's spectator word with
+the restored output.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

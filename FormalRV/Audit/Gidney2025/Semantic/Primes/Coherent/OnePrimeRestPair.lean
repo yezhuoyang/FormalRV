@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRestChain
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStageP
 
 /-!
-The five later calls of `gOnePrime` on a pair of members: polarized over two-member families, the
-rest chain (`rest_chain`) moves the pair of the first loop's output labels to the pair of the
-unit's output labels once the five calls' records are forgotten (`rest_pair`). A caller that
-holds other wires (other primes' registers and records) lifts these rows with `stage_local`.
+# The five later `gOnePrime` calls on a pair of members
+
+This module states the five later calls of `gOnePrime` on a pair of members: polarized over two-member
+families, the rest chain (`rest_chain`) moves the pair of the first loop's output labels to the pair of the
+unit's output labels once the five calls' records are forgotten (`rest_pair`). `rest_stage` gives the same
+calls as a stage of the branch invariant. A caller that holds other wires (other primes' registers and
+records) lifts these rows with `stage_local`.
 -/
 
 set_option autoImplicit false

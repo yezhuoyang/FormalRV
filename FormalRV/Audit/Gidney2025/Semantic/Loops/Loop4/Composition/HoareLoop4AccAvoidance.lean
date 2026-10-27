@@ -4,9 +4,13 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.QParamSpec.Basis.BandProjBasis
 
 /-!
-Band avoidance transports back through a record-forgetting marginal: a positive state whose
-marginal is a pair sum of labels avoiding some band values has no support on those values. The
-accumulator bound of the fourth loop's step family is such a band condition.
+# Band avoidance through a record-forgetting marginal
+
+Band avoidance transports back through a record-forgetting marginal: a positive state whose marginal is a pair
+sum of labels avoiding some band values has no support on those values (`supported_avoids_of_marginal`, for
+the predicate `AvoidsBand`). The accumulator bound of the fourth loop's step family is such a band condition:
+`accBand` is the accumulator's value rail, `accBad` the words at or above the modulus, and `acc_avoids_iff`
+shows that a label avoids them exactly when its accumulator is below the modulus.
 -/
 
 set_option autoImplicit false

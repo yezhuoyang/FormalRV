@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsReqOf
 
 /-!
-The rounds row read by a caller. Its `ensures` leaves exactly the rounds' record
-region unnamed; on the pair of any two of its members the lowered loop acts, with that region
-forgotten, as the pair of their `ensures` labels times their phases — read from the rounds' parsed
-row alone by polarization, its `requires` rebuilt by `roundsReq_of` at every amplitude table.
+# Rounds row on pairs of its members
+
+This module reads the rounds row from a caller. Its `ensures` leaves exactly the rounds' record region unnamed
+(`rs_out_rest`); on the pair of any two of its members the lowered loop acts, with that region forgotten, as
+the pair of their `ensures` labels times their phases (`rsR_members`), read from the rounds' parsed row alone
+by polarization, its `requires` rebuilt by `roundsReq_of` at every amplitude table.
 -/
 
 set_option autoImplicit false

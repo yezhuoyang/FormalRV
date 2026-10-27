@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStageP
 
 /-!
-The framed `gPrimes` row as parsed: its family columns, and each prime's call context. A clause
-that reads none of the names a call rebinds holds alike at the caller's and the callee's context.
+# The framed `gPrimes` row as parsed
+
+This module parses the framed `gPrimes` row as `prow` and names its family columns: the family `pfam`, the
+`assumes` writer `pIn` and the `ensures` writer `pOut`. It then splits the clauses into their parts and
+sorts the callee's clauses at each prime's call context into the caller's per-prime clauses (`loopSrc`) and
+its global clauses (`globSrc`). A clause that reads none of the names a call rebinds holds alike at the
+caller's and the callee's context (`loopSrc_ok`, `globSrc_ok`).
 -/
 
 set_option autoImplicit false

@@ -2,9 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Sy
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Lowering
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometry
 
-/-! Lowering of the vent extracted from the parsed A2 candidate. The canonical
-source is unchanged. This binds the proposed statement to the maintained command;
-it does not yet prove the third-loop source row. -/
+/-!
+# Lowering of the A2 candidate's vent
+
+This module lowers the vent extracted from the parsed A2 candidate, binding the proposed statement to the
+maintained command: `record_base` places its records, and `cell_lower`, `row_lower` and `vent_lower`
+lower one cell, one row and the whole vent. The canonical source is unchanged, and this module does not
+prove the third-loop source row.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

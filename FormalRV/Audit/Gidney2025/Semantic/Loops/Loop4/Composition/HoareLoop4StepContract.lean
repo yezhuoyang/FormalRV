@@ -9,7 +9,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Prod
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepAvoids
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 
-/-! The fourth-step channel with every table obligation read from its parsed source row. -/
+/-!
+# Fourth-step channel with table obligations from its source row
+
+This module reads every table obligation of the fourth-step channel from its parsed source row. `contribution`
+is the step's logical contribution, the tables' window value at the row's `P`, `modN`, `shT`;
+`contribution_lt` bounds it, and `accumulator_value` shows that the step's accumulator expression evaluates to
+`(acc + contribution) % trunc`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

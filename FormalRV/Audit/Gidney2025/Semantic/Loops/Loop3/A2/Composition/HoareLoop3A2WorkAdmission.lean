@@ -1,6 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Admission
 
-/-! Clean work and record bands of the actual candidate input family. -/
+/-!
+# Clean work and record bands of the A2 input family
+
+This module reads the clean work and record bands of the actual candidate input family off its parsed
+writer: the product band (`products`), the zero rail (`zero`), the target (`target`), the carry
+(`carry`), the flag (`flag`), the fresh records (`fresh`) and the persistent records (`persistent`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

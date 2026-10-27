@@ -5,12 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Hal
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundCells
 
 /-!
-The coherent `gUnloop3Round` row's parsed `requires` read as numbers. The old
-conjuncts give the round's geometry (`HoareUnloop3RoundCells.geometry_of_pieces`). The new ones
-give the prime, the two halves' table laws at every trip, the round's table values (the first
-half's inverse terms, the second half's negated forward terms) and the forward records' base.
-The prime and generator are the context's tables (`T.At c`); `2 ≤ pAt(i)` and the Fermat clause
-`powMod(gpAt(i), pAt(i) - 1, pAt(i)) = 1` are read off the row's own `requires` (`RoundNum`).
+# Coherent gUnloop3Round requires read as numbers
+
+This module reads the coherent `gUnloop3Round` row's parsed `requires` as numbers (`RoundNum`, `round_num`).
+The old conjuncts give the round's geometry (`HoareUnloop3RoundCells.geometry_of_pieces`). The new ones give
+the prime, the two halves' table laws at every trip (`tabsAt_of_tripTables`), the round's table values (the
+first half's inverse terms, the second half's negated forward terms; `roundVal_read`) and the forward records'
+base. The prime and generator are the context's tables (`T.At c`); `2 ≤ pAt(i)` and the Fermat clause
+`powMod(gpAt(i), pAt(i) - 1, pAt(i)) = 1` are read off the row's own `requires`.
 -/
 
 set_option autoImplicit false

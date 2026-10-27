@@ -1,9 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2OuterInvariant
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Output
 
-/-! The complete parsed gLoop3 pre/post contract. Initialization, both nested
-ranges, swaps and readouts compose through the canonical Hoare rules. This
-basis-support contract does not claim coherence across different exponent binders. -/
+/-!
+# Parsed `gLoop3` parent: shape, lowering and inputs
+
+This module pins the candidate's parsed `gLoop3` parent (`parent_row`, `source_shape`: the copy, the
+lookup, the uncopy, the outer range and the final readout) and lowers it piece by piece (`copy_lower`,
+`lookup_lower`, `final_lower`) and as a whole (`lower`, to the command `command`); `withInputs` and
+`input_values` bind the prime index and the input. The complete parsed `gLoop3` pre/post contract,
+composing initialization, both nested ranges, swaps and readouts through the canonical Hoare rules, is
+not proved here; as a basis-support contract it would not claim coherence across different exponent
+binders.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

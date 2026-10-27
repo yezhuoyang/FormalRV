@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.HoarePrepContracts
 
-/-! Instantiate the preparation source Blocks and retain the untouched caller cells.
-Both constant-addition wrappers use this interface for preparation and unpreparation. -/
+/-!
+# Preparation source blocks at the caller's cells
+
+This module instantiates the preparation source Blocks and retains the untouched caller cells:
+`source_cells` consumes the source Block rather than assuming the local cell transformer, and `frame` shows
+that the preparations change only the read rail, so all target, carry and record cells survive. Both
+constant-addition wrappers use this interface for preparation and unpreparation.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -3,11 +3,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoheren
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3TopCells
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionValues
 
-/-! Fourth-step geometry, assertion cells and arithmetic label facts.
+/-!
+# Fourth-step geometry, assertion cells and arithmetic label facts
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module gives the fourth step's geometry, assertion cells and arithmetic label facts, in the namespace
+`HoareLoop4StepCells`. `Layout` and `layout` read the row's geometry from its own `requires`; the cell pieces
+(`addrC`, `ppZ`, `rail0`, `rail1`, `carryZ`, `flagC`, `resW` and the record bands `recL1` to `recRelH`) are
+placed by their `_fit` lemmas; the callee rows are read as cell triples; and `law_numeric` and `prefix_value`
+read the row's table law numerically and show that the prefix leaves the accumulator word the `ensures` names.
+It contains no proof that uses callee-body locality, and none of the claims that depended on such proofs; it
+does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

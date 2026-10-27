@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2PhysicalFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3CoherentArithmetic
 
-/-! The parsed inner call consumes its coherent source row on the complete caller invariant. -/
+/-!
+# Parsed inner call consuming its coherent source row
+
+The parsed inner call consumes its coherent source row on the complete caller invariant. `call_values_eq` and
+`call_context_values` evaluate the call's arguments and context, `canonical`, `reading`, `entry` and `post`
+name the call's labels and families, and the main results are `post_of_source` and `output_admits_successor`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

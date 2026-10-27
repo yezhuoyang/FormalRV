@@ -1,40 +1,25 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.SubmaskIsPowerProduct —
-  **STEP 1 OF `lookupPP`: GIDNEY-2025's `isSubmask` IS GIDNEY–EKERÅ-2021's `ppSpec`.**
-
-  `lookupPP` is the highest-leverage open row in `Gidney2025.prog` — it gates `gLoop1`,
-  `gLoop3Step`, `gLoop4Step` and `gUnloop3Step`.  Its body is
-
-      powerProduct(a, addrBase, ppBase) ; <ANF table CX loop> ; powerProductRelease(…)
-
-  and **the first stage is already proved, in the other paper's lane.**
-  `Audit/GidneyEkera2021/Semantic/PowerProduct.lean` proves `specTriple gePPReq`, with
-  `ppWhole_basis` giving `powerProduct`'s whole basis action and `ppFold_bands` its per-cell value.
-  The two `.prog`s declare the gadget BYTE FOR BYTE identically (`Gidney2025.prog:2087` vs
-  `GE2021.prog:760`), so the circuit half transports.
-
-  **WHAT DOES NOT TRANSPORT IS THE `define`.**  The two papers spell the same function
-  differently — GE2021 as a product, Gidney as a recursion:
-
-      ge:   define ppSpec(k, a, S)     = Π j < k . (1 - bit(S,j) + bit(S,j)*bit(a,j))
-      g25:  define isSubmask(0, s, a)  = 1
-            define isSubmask(n+1, s, a)= isSubmask(n, s, a) * (1 - bit(s,n) * (1 - bit(a,n)))
-
-  They are the same function, and §2 is the proof at the arithmetic level: the two FACTORS agree
-  pointwise, and they agree only because a `bit` is `≤ 1` — ℕ subtraction is MONUS, so
-  `1 - b*(1-c)` and `1 - b + b*c` coincide exactly on bits and differ off them.
-
-  NOTE THE ARGUMENT ORDER FLIP: `isSubmask(k, S, a)` is `ppSpec(k, a, S)`.  Mask first in one,
-  address first in the other.  That is exactly the kind of thing a "same gadget, copy the proof"
-  move gets wrong, so it is pinned here rather than assumed.
-
-  ── STATUS ───────────────────────────────────────────────────────────────────
-  §1 the parse pin, §2 the arithmetic bridge.  The remaining `lookupPP` work is recorded at the
-  bottom of this file so the next session starts from a list, not a re-derivation.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Gidney 2025's `isSubmask` is Gidney–Ekerå 2021's `ppSpec`
+
+This module bridges the first stage of `lookupPP`, whose body is
+`powerProduct(a, addrBase, ppBase) ; <ANF table CX loop> ; powerProductRelease(…)`. The two programs declare
+`powerProduct` identically, so the circuit half transports from Gidney–Ekerå 2021's `PowerProduct` module;
+what does not transport is the `define`, which the two papers spell differently:
+
+  ge:   define ppSpec(k, a, S)      = Π j < k . (1 - bit(S,j) + bit(S,j)*bit(a,j))
+  g25:  define isSubmask(0, s, a)   = 1
+        define isSubmask(n+1, s, a) = isSubmask(n, s, a) * (1 - bit(s,n) * (1 - bit(a,n)))
+
+§1 pins the parsed recursive `define` (`g_isSubmask_lookup`). §2 proves that the two factors agree pointwise
+(`subFactor_eq_ppFactor`, `subProd_eq_ppProd`, `subProd_eq_indicator`), because a `bit` is `≤ 1`: ℕ
+subtraction is monus, so `1 - b*(1-c)` and `1 - b + b*c` coincide on bits and differ off them
+(`the_two_factors_differ_off_bits`). §4 evaluates `isSubmask` (`isSubmask_value_at`) and concludes
+`isSubmask_is_the_power_product`. The argument order flips: `isSubmask(k, S, a)` is `ppSpec(k, a, S)`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackFamily
 
 /-!
-Writer interpretation for the proposed persistent add-back row. Spectator words are written
-first and the specified data bands override them, using the maintained writer semantics.
-The postcondition omits only the conditional adder's scratch band.
+# Add-back row: writer interpretation
+
+This module interprets the writers of the proposed persistent add-back row with the maintained writer
+semantics: spectator words are written first and the specified data bands override them (`spectator`,
+`core`, `writer`, `writer_basis`, `rail_wires`). The postcondition omits only the conditional adder's
+scratch band.
 -/
 
 set_option autoImplicit false

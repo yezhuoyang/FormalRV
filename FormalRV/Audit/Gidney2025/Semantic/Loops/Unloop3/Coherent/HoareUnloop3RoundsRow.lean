@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsParse
 
 /-!
-The coherent `gUnloop3Rounds` row at the lowered loop, from the round's parsed row
-alone (each trip's `requires` rebuilt by `roundReq_of` from the rounds' own `requires`; the swap's
-row enters through the round's `hS` as before).
+# Coherent gUnloop3Rounds row from the round's parsed row
+
+This module proves the coherent `gUnloop3Rounds` row at the lowered loop, from the round's parsed row alone:
+each trip's `requires` is rebuilt by `roundReq_of` from the rounds' own `requires`, and the swap's row enters
+through the round's `hS`. `rs_blockAt`, `rs_block` and `rs_source_row` are the row at one binder context, over
+its parsed binders `∀ i ∀ rec ∀α`, and at the lowered loop.
 -/
 
 set_option autoImplicit false

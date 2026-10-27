@@ -1,9 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3ParentSyntax
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Call
 
-/-! The actual inner call in the candidate's parsed parent consumes the conditional step.
-The local assertion places its classical origin at the parent's persistent-record base.
-All thirteen circuit arguments remain the actual evaluated arguments. -/
+/-!
+# A2 inner call in the candidate's parsed parent
+
+This module places the actual inner call in the candidate's parsed parent `gLoop3` (`statement`,
+`parent_statement`) and derives what the call needs to consume the conditional step: its values and
+context (`values`, `context`, `context_values`), its evaluated arguments (`argument_values`; all thirteen
+circuit arguments remain the actual evaluated arguments), and the step's `requires` from the parent
+layout (`requires`). The local assertion places its classical origin at the parent's persistent-record
+base.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
 
-/-! Basis-writer actions needed to compare the actual conditional output
-with the channel labels, including spectator bits outside the named data cells. -/
+/-!
+# Basis-writer actions of the A2 conditional output
+
+This module collects the basis-writer actions needed to compare the actual conditional output with the channel
+labels, including spectator bits outside the named data cells. `basis_off` shows that a basis writer leaves
+unnamed wires unchanged, `input_shape` spells the candidate input writer, `input_spectator` and
+`spectator_value` read the spectator bits, and `output_action` gives the output writer's action outside the
+record band.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

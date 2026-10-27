@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage5
 
 /-!
-The third loop's branch sign and the reverse third loop's sign cancel at every member: their
-product depends on the reading of the records alone and has modulus `1 / √2^N`, so the branches
-merge once the records are forgotten.
+# Third-loop branch signs cancel and the branches merge
+
+The third loop's branch sign and the reverse third loop's sign cancel at every member: `sign_cancel` shows
+that their product depends on the reading of the records alone, and `κrec_norm` that the merged sign `κrec`
+has modulus `1 / √2^N`, so the branches merge once the records are forgotten.
 -/
 
 set_option autoImplicit false

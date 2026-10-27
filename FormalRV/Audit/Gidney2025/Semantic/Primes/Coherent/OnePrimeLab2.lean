@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLayout
 
 /-!
-The second loop and its reversal on the unit's master label: at its canonical member the loop's
-input label is the master label, and its output label is the master label with the loop's
-value on the dlog rail.
+# The second loop and its reversal on the unit's master label
+
+This module covers the second loop and its reversal on the unit's master label: at its canonical member the
+loop's input label is the master label (`l2_adm`, `u2_adm`), and its output label is the master label with
+the loop's value on the dlog rail (`l2_move`); the reverse loop moves the master label back to the loop's
+input (`u2_move`).
 -/
 
 set_option autoImplicit false

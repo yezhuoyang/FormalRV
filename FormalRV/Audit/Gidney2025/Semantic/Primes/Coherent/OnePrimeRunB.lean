@@ -2,8 +2,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage4
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRel2
 
 /-!
-The framed `gOnePrime` body's fourth call on its master family: on every branch of the third
-loop's records the accumulator word moves to the loop's accumulator of the residue.
+# Fourth call of the framed `gOnePrime` body on its master family
+
+This module runs the framed `gOnePrime` body's fourth call on its master family (`run4`): on every branch of
+the third loop's records the accumulator word moves to the loop's accumulator of the residue, `A4`.
 -/
 
 set_option autoImplicit false

@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Family
 
 /-!
-The framed gLoop4Step spec (user decision 2026-09-28): the parsed row's syntax as the loop-4
-writers, pinned by `rfl`.
+# Framed gLoop4Step spec as loop-4 writers
+
+This module spells the framed `gLoop4Step` spec: the parsed row's syntax as the loop-4 writers, pinned by
+`rfl`. `spectLow`, `spectHigh` and `bandEnd` are the spectator words around the record band, `withLead`
+prefixes a writer, `familyAll` is the full-register coherent family, and `framed_assumes` and `framed_ensures`
+pin the row's `assumes` and `ensures` to `inKet` and `outKet`.
 -/
 
 set_option autoImplicit false

@@ -1,32 +1,28 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.PPReleaseLowering —
-  **STEP 5 OF `lookupPP`: `powerProductRelease`'s BODY, LOWERED FROM THE PARSE.**
-
-  `PPReleaseCell.lean` proves the SEMANTICS of `ppReleaseCom` — a hand-written `BaseCom`.  That is
-  worth nothing until the parsed `.prog` body is shown to LOWER to it, which is what this file does.
-  Everything below starts at
-
-      GadgetEnv.find gGadgets "powerProductRelease"
-
-  — the gadget as `Gidney2025.prog` declares it, read through `Resource.Bindings`' `prog_env`.
-
-  ── THE ONE PIECE OF ARITHMETIC ────────────────────────────────────────────────
-  The `.prog` writes the record slot of trip `(i, S)` as
-
-      cb + (2^i - 1)*2^(k-i) - i + (S - 1)
-
-  and `PPReleaseCell` states the ledger at `cb + wsum (relW k) i + s`, where `relW k i = 2^(k-1-i)-1`
-  and `S = 1 + s`.  §1 proves these are the same number.  BOTH ARE ℕ-SUBTRACTIONS and the
-  identity needs `i < k`; the `requires` does not supply it, the LOOP does (`for 0 ≤ i < k`).
-
-  THE SPELLING IS LOAD-BEARING IN THE OTHER DIRECTION TOO: `Gidney2025.prog:2100` records that
-  `normE` folds `(2^i - 1)*2^(k-i)` to `cb` at the first trip and REFUSES the arithmetically
-  identical `2^k - 2^(k-i)`.  So the artifact cannot be re-spelled to make this file shorter.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.QParamSpec.Basis.CZBasis
+
+/-!
+# `powerProductRelease`'s body, lowered from the parse
+
+This module shows that the parsed body of `powerProductRelease`, read from
+`GadgetEnv.find gGadgets "powerProductRelease"` through the resource lane's `prog_env`, lowers to the
+command whose semantics `PPReleaseCell` proves. It pins the parse (`pprel_is_the_parse`, `pprel_params`),
+lowers the cell, the two measured loops and the trailing pure loops (`pprel_cell_lower`,
+`pprel_inner_lower`, `pprel_outer_lower`, `pprel_undo_lower`, `pprel_body_lower`), shows that the `.prog`'s
+`CZ` is `controlled_Rz` (`czCom_is_controlled_Rz`), and proves the gadget end to end
+(`pprel_release_from_the_parse`).
+
+## Slot arithmetic
+
+The `.prog` writes the record slot of trip `(i, S)` as `cb + (2^i - 1)*2^(k-i) - i + (S - 1)`, and
+`PPReleaseCell` states the ledger at `cb + wsum (relW k) i + s`, with `relW k i = 2^(k-1-i)-1` and
+`S = 1 + s`. §1 proves these are the same number (`slot_spelling`); both are ℕ subtractions and the identity
+needs `i < k`, which the loop `for 0 ≤ i < k` supplies, not the `requires`. The spelling cannot be changed
+to the arithmetically identical `2^k - 2^(k-i)`: the normalizer folds `(2^i - 1)*2^(k-i)` to `cb` at the
+first trip and refuses the other form.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

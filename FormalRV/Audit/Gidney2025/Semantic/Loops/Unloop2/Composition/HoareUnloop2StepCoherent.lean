@@ -3,11 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2Value
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdderMaps
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.Unloop2Row
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Coherent gUnloop2Step row: fields, labels and family
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps the source interfaces, lowering, geometry and label algebra of the coherent `gUnloop2Step`
+row: its fields and geometry (`source_fields`, `Layout`, `layout_of_requires`, `requires_of_layout`), the
+labels through its two leaves (`labS`, `labMid`, `labFin`; `labFin_eq` gives the parsed `unloop2Step` value),
+the family as a density (`family_vector`, `family_density`), the writers on a clean background (`input_basis`,
+`output_basis`), and the lowered body `command` (`command_is_lowering`). It contains no caller proof that uses
+a callee body or callee-body locality, and none of the semantic claims that depended on such proofs; the
+composition is to be rebuilt through parsed pre/postconditions.
 -/
 
 set_option autoImplicit false

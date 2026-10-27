@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackChain
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSub
 
-/-! Parsed add-back row, arithmetic cell helpers and lowering; source proof is downstream. -/
+/-!
+# Parsed add-back row: data writers and lowering
+
+This module states the parsed add-back row's data: the flag, slot and result expressions (`flagExpr`,
+`slotExpr`, `resultExpr`), the writers (`dataWriter`, `input`, `output`) and their cells (`data_cells`,
+`input_cells`, with `flag_value` and `result_value`), the call `call` and its lowering `lower`, and
+`child_coverage`. The source proof is downstream.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

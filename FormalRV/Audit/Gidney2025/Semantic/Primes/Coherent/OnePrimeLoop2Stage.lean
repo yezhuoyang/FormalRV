@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop2Pairs
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCanon
 
 /-!
-The second loop and its reversal as stages of the branch invariant: a label is admitted when
-it is the loop's label at its canonical member (its own spectator word, its rail-1 word);
-the loop's label reads the spectator word only off its own bands.
+# The second loop and its reversal as branch-invariant stages
+
+This module turns the second loop and its reversal into stages of the branch invariant: a label is admitted
+when it is the loop's label at its canonical member `canon2` (its own spectator word, its rail-1 word), and
+the loop's label reads the spectator word only off its own bands (`l2_spect`, `u2_spect`). `l2_stage` and
+`u2_stage` give the forward and reverse second loop as stages, from their parsed rows.
 -/
 
 set_option autoImplicit false

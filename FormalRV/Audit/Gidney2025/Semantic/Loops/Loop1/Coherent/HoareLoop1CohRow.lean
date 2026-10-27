@@ -2,11 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohWind
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Contract
 
 /-!
-The coherent `gLoop1` row at the lowered parent, from its callees' parsed rows alone. The
-`assumes` family is the retained family of window-`0` labels; every window carries the retained
-family of its labels to the next one (`window_step`), its records forgotten; after `W1` windows
-the family is the `ensures`, whose unnamed wires are exactly those records. The rail value is the
-source's `pyLoop1` through the parsed table law (`HoareLoop1Contract.dl_eq_accumulator`).
+# Coherent `gLoop1` row at the lowered parent
+
+This module proves the coherent `gLoop1` row at the lowered parent from its callees' parsed rows alone
+(`l1_blockAt`, `l1_block`, `l1_row`). The `assumes` family is the retained family of window-`0` labels;
+every window carries the retained family of its labels to the next one (`window_step`, chained by
+`trips` over the first windows `upTo`), its records forgotten; after `W1` windows the family is the
+`ensures`, whose unnamed wires are exactly those records. The rail value is the source's `pyLoop1`
+through the parsed table law (`HoareLoop1Contract.dl_eq_accumulator`).
 -/
 
 set_option autoImplicit false

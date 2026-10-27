@@ -5,8 +5,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareReductionAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRecordAdmission
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
-/-! Admission of the actual gApproxModexp call. The record slot is rebased once;
-all arithmetic laws are derived from the top .prog guard. -/
+/-!
+# Gidney 2025 `gApproxModexp` call admission from the top guard
+
+This module derives the admission of the actual `gApproxModexp` call from the top `.prog` guard. The record
+slot is rebased once (`guard_rebase`); the scalar comparisons are projected from the parsed guard
+(`scalarGuard`, `extra_scalars`, `scalar_guard_of_top`), and the two table-law conjuncts (`tabPrimes`,
+`tabTop`) are read off its leaves (`leaves`, `holds_leaves`, `tab_mem`). `approx_requires_of_top` gives the
+complete `requires` of the call at physical record start `top`, assuming no callee arithmetic law or
+output-state fact, and `approx_pre_of_top` adds the row's universal amplitude binder required by the shared
+`SemanticAt` interface.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

@@ -1,15 +1,23 @@
-/-
-The parsed deferred-phase correction and its maintained basis/vector calculations.
-The source states a full-register family `Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` whose
-`ensures` multiplies each amplitude by `ventSignM(width, mr, tgtBase, tgtStride, z)`.
-`HoareVent` proves its universal contract using the existing off-diagonal channel.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.QParamSpec.Basis.StridedBand
 import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.QParamSpec.Hoare.Semantic
+
+/-!
+# Parsed deferred-phase correction and its basis calculations
+
+This module parses the deferred-phase correction `gVentReq` (the `ventCorrectAt` gadget) and carries its
+basis and vector calculations. The source states a full-register family
+`Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` whose `ensures` multiplies each amplitude by
+`ventSignM(width, mr, tgtBase, tgtStride, z)`. The module reads the parsed bands and coefficient
+(`vcFamily`, `vc_assumes`, `vc_ensures`), lowers the gadget (`ventCorrectAt_lower`), shows that the
+classically controlled diagonal chain fixes a basis state (`vcChain_pure`), and computes the phase
+`(-1)^popcount(mr ∧ y)` (`vcSign_value`, `ventCorrectAt_phase`). `HoareVent` proves its universal
+contract using the off-diagonal channel.
+-/
+
 open FormalRV.QParamSpec.BasisTransport
 
 set_option autoImplicit false

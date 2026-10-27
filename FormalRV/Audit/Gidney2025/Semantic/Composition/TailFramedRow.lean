@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TailFramedRun
 
 /-!
-The parsed framed `tailAfterPrimes` row: its `assumes` is the tail's family before the first
-loop (the rail holding `dlogAfter(P, y)`), its `ensures` the family after the windows with the
-record band unnamed. With the run, the row holds at the lowered call.
+# Parsed framed `tailAfterPrimes` row
+
+This module proves the parsed framed `tailAfterPrimes` row `trow`. Its `assumes` is the tail's family
+`tfam tIn` before the first loop, the rail holding `dlogAfter(P, y)`, and its `ensures` the family
+`tfam tOut` after the windows, with the record band unnamed; the `assumes` names every wire
+(`tIn_covers`) and the `ensures` every wire but the record band (`tOut_mem`). With the run, the row holds
+at the lowered call: `tail_blockAt`, `tail_block` and `tail_row`.
 -/
 
 set_option autoImplicit false

@@ -10,18 +10,22 @@ import FormalRV.Shor.Witness.RSA2048ResidueL16.Logs
 import FormalRV.Shor.Witness.RSA2048ResidueL16.Distinct
 
 /-!
-The Ekerå–Håstad `s = 1` RSA-2048 point of the generalized `Gidney2025.prog` (`Gidney2025Fixed`), at
-which the parsed top `requires` of `spec gidney2025` (65 conjuncts) holds: `N = RSA2048.N`,
-`baseG = g = 5`, `baseH = 5^(-ehD) mod N`, `ehLogD = ehD`, `m = 3033 = mx + my` with `mx = 2028`,
-`my = 1005` (`mx - my = 1023`), the residue system of `P = 50064` primes below `2^21`
-(`FormalRV.Shor.Witness.RSA2048ResidueL16`), `D = 33`, `f = 35`, `trunc = N // 2^2013 =
-19015457861` and `maskBits = 30` (`Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs`).
+# The parsed top `requires` holds at the Gidney2025Fixed `s = 1` point
 
-The proof is the paper point's (`Gidney2025/Semantic/Validation/PaperPointRequires`) at this point's
-values: every clause quantified over `i < P` is discharged by a certificate theorem at the bound
-index together with the general lemmas; the two conditions on the residue-system modulus are
-`prod_bound` (`N^506 ≤ ∏ primes`) and `deviation_bound` (`2^35 * |∏ primes bmod N| < N`); the last
-conjunct is the reconstruction law `point_crtUnits`.
+This module proves `point_satisfies_parsed_requires`: at the Ekerå–Håstad `s = 1` RSA-2048 point of the
+generalized `Gidney2025.prog` (`Gidney2025Fixed`) the parsed top `requires` of `spec gidney2025` (65
+conjuncts) holds: `N = RSA2048.N`, `baseG = g = 5`, `baseH = 5^(-ehD) mod N`, `ehLogD = ehD`,
+`m = 3033 = mx + my` with `mx = 2028`, `my = 1005` (`mx - my = 1023`), the residue system of `P = 50064`
+primes below `2^21` (`FormalRV.Shor.Witness.RSA2048ResidueL16`), `D = 33`, `f = 35`,
+`trunc = N // 2^2013 = 19015457861` and `maskBits = 30`
+(`Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs`). `point_tables` shows that the point's context
+carries the certified instance tables.
+
+The proof is the paper point's (`Gidney2025/Semantic/Validation/PaperPointRequires`) at this point's values:
+every clause quantified over `i < P` is discharged by a certificate theorem at the bound index together with
+the general lemmas; the two conditions on the residue-system modulus are `prod_bound` (`N^506 ≤ ∏ primes`)
+and `deviation_bound` (`2^35 * |∏ primes bmod N| < N`); the last conjunct is the reconstruction law
+`point_crtUnits`.
 
 The statement is at every fuel `F + 101028`: `dlogAfter(P+1, y)` unfolds `P + 1 = 50065` times.
 -/

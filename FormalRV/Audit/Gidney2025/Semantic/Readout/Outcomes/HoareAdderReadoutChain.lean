@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFrame
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubPlacement
 
-/-! Readout cell layout, argument context and parsed source row.
+/-!
+# Readout cell layout and parsed source row for the adder readout
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module fixes the readout cell layout (`readCells`), the argument values and context of the readout call
+(`readoutValues`, `readoutContext`), and discharges the measured operand through the actual parsed X-readout
+pre/post row (`readout_source`). It does not prove the whole-parent composition; that work is to be done
+through the parsed assertions, not through callee-body locality.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

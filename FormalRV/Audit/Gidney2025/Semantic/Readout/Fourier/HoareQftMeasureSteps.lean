@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureState
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# State families and channels of the `gQftMeasure` readout
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps the label algebra of the `gQftMeasure` readout: the state family (`S`, `amp`, `state`,
+`preState`, `midState`), channels on a label family (`superOf_map`, `kick_superOf`), the kickback cells and
+the label reads the trip needs (`kickAct_kickR`, `kick_avoids_rec`), the gradient reindexing (`reindex`),
+the stage's Hadamard combination (`H_pair`, `H_vec`), and the record lists (`partialRecs`, `allRecs`). It
+does not prove the caller composition through callee bodies or callee-body locality; that composition is to
+be rebuilt through the parsed pre/postconditions.
 -/
 
 set_option autoImplicit false

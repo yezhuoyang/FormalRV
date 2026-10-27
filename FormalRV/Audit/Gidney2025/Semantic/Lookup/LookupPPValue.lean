@@ -1,13 +1,18 @@
-/-
-# Lookup value arithmetic and source bindings
-
-The retained arithmetic proves the lookup's address, XOR output and cleaned product
-bands. It is shared by the coherent channel in `HoareLookupCoherent` and the parsed
-contract in `HoareLookupContract`. The source row quantifies over arbitrary address
-and output amplitudes and requires fresh physical release records.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPRow
 import FormalRV.QParamSpec.Basis.StridedBand
+
+/-!
+# Lookup value arithmetic and source bindings
+
+This module proves the lookup's value arithmetic: the address band, the XOR output and the cleaned
+product band of `lookupPPAct` (`ppAct_bands`, `relAct_clears_pp`, `lookupPPAct_bands`), from the
+read-back of constant writes, the measured phase (`relPhase_clears`, `relPhase_keeps`), the undo loop and
+the bands each stage leaves alone (`FixesOn`). It reads the `lookupPP` spec block from the file
+(`gLookupPPReq`, `lp_assumes`, `lp_ensures`, `lp_requires`) and decodes its numeric guard
+(`lookupPP_bounds_of_requires`). The arithmetic is shared by the coherent channel in
+`HoareLookupCoherent` and the parsed contract in `HoareLookupContract`; the source row quantifies over
+arbitrary address and output amplitudes and requires fresh physical release records.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

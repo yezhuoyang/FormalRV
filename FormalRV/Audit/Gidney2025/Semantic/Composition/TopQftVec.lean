@@ -3,11 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopOrtho
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedRow
 
 /-!
-The framed `gQftMeasure` row's two family columns at one basis label in the gradient frame.
-A label with a clear gradient band and clear records, dressed with the gradient state, is the
-row's `assumes` column at the table `αf` (by the column orthogonality of the parsed readout
-phase), and at that table the `ensures` column of reading `r` is the label with the data word
-reversed and the records written, dressed alike, times the readout phase `qφ`.
+# Readout row's family columns at one label in the gradient frame
+
+This module evaluates the framed `gQftMeasure` row's two family columns at one basis label in the
+gradient frame. A label with a clear gradient band and clear records (`QAdm`), dressed with the gradient
+state, is the row's `assumes` column at the table `αf` (`in_f`, by the column orthogonality of the parsed
+readout phase), and at that table the `ensures` column of reading `r` is the label with the data word
+reversed and the records written (`qπ`), dressed alike, times the readout phase `qφ` (`out_f`).
 -/
 
 set_option autoImplicit false

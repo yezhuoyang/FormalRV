@@ -3,14 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Values
 import Mathlib.Data.ZMod.Basic
 
 /-!
-The arithmetic of one reverse third-loop round, at the natural numbers.
+# Arithmetic of one reverse third-loop round
 
-A forward round multiplies the old residue by `c = g^(x·2^(j·w)) mod p` window by window. The
-reverse round's first half adds the windows of the new residue times `c⁻¹ = (g^(p-2))^(x·2^(j·w))`
-and so recovers the old residue; its second half subtracts the forward terms from the new
-residue, passing through the forward partial sums in reverse order, and so clears it; and each of
-its trips' wrap bits is the complement of the matching forward step's. The congruences are
-computed in `ZMod p`; every accumulator is an exact residue below `p`.
+This module gives the arithmetic of one reverse third-loop round, at the natural numbers. A forward round
+multiplies the old residue by `c = g^(x·2^(j·w)) mod p` window by window (`fsum`). The reverse round's first
+half adds the windows of the new residue times `c⁻¹ = (g^(p-2))^(x·2^(j·w))` and so recovers the old residue
+(`asumA`, `asumA_full`); its second half subtracts the forward terms from the new residue, passing through the
+forward partial sums in reverse order, and so clears it (`bsum`, `bsum_eq_fsum`); and each of its trips' wrap
+bits is the complement of the matching forward step's (`wrap_complement`). The congruences are computed in
+`ZMod p`; every accumulator is an exact residue below `p`.
 -/
 
 set_option autoImplicit false

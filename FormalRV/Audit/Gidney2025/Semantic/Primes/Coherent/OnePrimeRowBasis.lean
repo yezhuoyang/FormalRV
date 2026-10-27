@@ -3,8 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowShape
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionValues
 
 /-!
-The row's writers at one member of its family, pointwise: the `assumes` writer writes the master
-family's input label, the `ensures` writer its output label.
+# The `gOnePrime` row's `assumes` writer at one member
+
+This module evaluates the row's writers at one member of its family, pointwise: band-by-band skip and hit
+lemmas (`wb_skip1`, `wb_hit1`, `cl_skip1`, `cl_hit1` and their rail-3 forms), a member's context `mctx`, the
+record width `cw_value`, and `in_basis`, which shows that the `assumes` writer writes the master family's
+input label. The `ensures` writer is handled in `OnePrimeRowBasis2`.
 -/
 
 set_option autoImplicit false

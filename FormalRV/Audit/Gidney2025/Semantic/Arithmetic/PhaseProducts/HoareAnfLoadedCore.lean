@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2LoadedHandoff
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfSubCleanup
 
-/-! Pointwise facts for the live lookup, subtraction and corrected cleanup.
-These derive the conditional add-back input from the original clean work bands. -/
+/-!
+# Live ANF lookup, subtraction and cleanup: pointwise facts
+
+This module gives pointwise facts for the live lookup, the subtraction and the corrected cleanup (`add_off`,
+`add_frame`, `add_word`, `add_address`, `add_tree`, `clear_eq_after_read`) and derives from the original
+clean work bands the input of the conditional add-back (`core_input`).
+-/
 
 set_option autoImplicit false
 

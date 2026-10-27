@@ -1,10 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapChain
 
-/-! The two parsed swap rows are proved by consuming all three parsed cascade contracts.
-The intermediate coherent states and unchanged amplitudes are explicit. Since 2026-09-28 the
-Gidney2025 `accYSwapG` row is the full-register spectator row; its proof from the three cascade
-rows and its caller readings are in `HoareSwapFullRow`. -/
+/-!
+# Parsed swap rows proved from the three cascade contracts
+
+This module proves the parsed swap rows by consuming all three parsed cascade contracts, with the
+intermediate coherent states and unchanged amplitudes explicit. It parses `gidneySwapRow` from the
+Gidney2025 program and proves `geometry_of_requires` (the parent `requires` gives every child's
+cross-index separation, at arbitrary strides); `block_of_chain` interprets the source only after the
+coherent child chain has been supplied. `gidney_lower` identifies the real parent body with the sequence
+whose intermediate states `chain` proves, and `gidney_source_coverage` covers this two-gadget source
+subgraph and no other reachable gadget. The Gidney2025 `accYSwapG` row is the full-register spectator
+row; its proof from the three cascade rows and its caller readings are in `HoareSwapFullRow`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -2,8 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeArithmetic
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Reduction
 
-/-! The prime loop's reduction preserves the modular power that its next gadget
-must compute. Both sides are evaluated from the canonical source definitions. -/
+/-!
+# The prime loop's reduction preserves the modular power
+
+This module shows that the prime loop's reduction preserves the modular power its next gadget must compute
+(`source_reduction_preserves_prime_power`): the expression passed from reduction to modular exponentiation
+has the same modular power as the unreduced exponent. Both sides are evaluated from the canonical source
+definitions, without assuming that identity.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 500000

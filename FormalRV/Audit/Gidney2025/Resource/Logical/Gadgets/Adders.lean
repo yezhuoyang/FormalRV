@@ -1,26 +1,25 @@
--- REBUILD STAMP 2026-08-29: `Gidney2025.prog`'s `gLoop2`/`gUnloop2` `requires` gained
--- the record/data separation clause `dlogBase + 3*(D+2) <= cb`.  A `.prog` edit does NOT
--- invalidate this olean (lake hashes the .lean, and the listing is not a dependency), so
--- this stamp is what forces the parse to be re-read.
-/-
-  FormalRV.Audit.Gidney2025.Resource.Adders — §12-§16: **THE ADDER AND LOOP-2 COLUMNS.**
-
-  * §12 the popcount pair, the adder, and `gidneyModAddBack` — the eighth column.
-  * §14 `gLoop2Step` and `gUnloop2Step` — the ninth and tenth columns.
-  * §15 THE RAIL HOLE THAT BLOCKED EVERY REMAINING LOOP, MEASURED — and the rule that
-        closed it.  Kept in full: the measurement is the evidence the fix was aimed at the real
-        cause.
-  * §16 `gLoop2` / `gUnloop2` — the eleventh and twelfth columns.
-
-  Split out of `Gidney2025/ResourceProof.lean` on 2026-08-26; content byte-identical.
-
-  THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
-  ELSE.  Seventeen of them are spent across what are now module boundaries (`qft_*` by §33,
-  `l2_*`/`u2_*`/`l3Total_*` by §31, `evalF_sum_fin` by §30/§31/§32/§33), and a `private` cannot
-  cross one.  THE SPLIT IS WHAT MADE THOSE CROSSINGS VISIBLE — inside one 17,101-line file they
-  were invisible.  Every statement and every proof is unchanged.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Gradient
+
+/-!
+# Gidney 2025 resource columns: the adder and loop-2 columns
+
+This module proves the welded resource columns of the Gidney 2025 adders and second loops. §12 covers the
+popcount pair and the adder: the `define` chain `bit` under `popCountBelow` under `cliffBack`, the popcount
+leaves `prepMaskedP` and `prepConst`, `gidneyAddNoCarry`, `conditionalAddPNC`, `addConstNoCarry`, and the
+column `gidneyModAddBack_R_count_parsed_holds`. §14 welds the step columns `gLoop2Step` and `gUnloop2Step`,
+with the missing `.pow` arm of the evaluator (`evalF_pow_nat`) and the `@ shift` block shown transparent to
+the cost walk (`embed_is_cost_transparent`). §16 welds `gLoop2` and `gUnloop2`, whose four `Σ`-bodied
+`define`s are evaluated in closed ℕ form.
+
+## The bounded loop rules
+
+§15 gives the bounded loop rules `cost_unrollAsc_sum_bdd` and `cost_call_forRange_sum_bdd`, which the
+remaining loop columns need: a per-trip cell is priced only for trips inside the loop's range.
+`gLoop2_cell_is_wrong_out_of_range` prices three trips of `gLoop2Step` whose costs differ in every key, so
+no single cell family can serve an unbounded `∀ k` hypothesis, and `cost_unrollAsc_sum_bdd_is_satisfiable`
+shows that the bounded rule fires where the unbounded one cannot.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Consume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Bound
 
-/-! Closed parent-cell transition for the actual repaired candidate body.
-The transition consumes the complete conditional source row through both readings;
-no child-correctness premise escapes to the caller. Canonical installation is separate. -/
+/-!
+# Closed parent-cell transition of the A2 candidate: scaffold
+
+This module opens the names for the closed parent-cell transition of the actual repaired candidate body
+(`HoareLoop3A2Family.row`, `HoareLoop3A2Lowering.body`, `HoareLoop3State.state`); it declares no
+theorem. The transition is to consume the complete conditional source row through both readings, with no
+child-correctness premise escaping to the caller; canonical installation is separate.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

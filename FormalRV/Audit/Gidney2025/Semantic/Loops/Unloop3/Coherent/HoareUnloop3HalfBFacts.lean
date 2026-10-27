@@ -2,8 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Req
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpecB
 
 /-!
-The coherent `gUnloop3HalfB` `requires` read trip by trip (the step's layout at the
-trip's values and the trip's second table pair). Only parsed `requires` text is read.
+# Coherent gUnloop3HalfB requires read trip by trip
+
+This module reads the coherent `gUnloop3HalfB` `requires` trip by trip: the step's layout at the trip's values
+and the trip's second table pair, collected in `TripFactsB` and read by `halfB_facts`. Only parsed `requires`
+text is read.
 -/
 
 set_option autoImplicit false

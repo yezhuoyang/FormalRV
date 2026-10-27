@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3TopBranch
 
 /-!
-The top row's member labels, as its parsed `assumes` and `ensures` writers write them
-at a member `(z, dlog)`, and how they meet its callees: the `assumes` label is the rounds'
-`assumes` label at `z` with the tail's record region cleared, the rounds' `ensures` label there is
-admitted by the tail, and the tail's closing branch of it is the top's `ensures` label.
+# Top row's member labels and their meeting with the callees
+
+This module gives the top row's member labels `tpIn` and `tpOut`, as its parsed `assumes` and `ensures`
+writers write them at a member `(z, dlog)`, and how they meet its callees: the `assumes` label is the rounds'
+`assumes` label at `z` with the tail's record region cleared (`tpIn_eq`), the rounds' `ensures` label there is
+admitted by the tail (`tail_in`), and the tail's closing branch of it is the top's `ensures` label
+(`tpOut_eq`).
 -/
 
 set_option autoImplicit false

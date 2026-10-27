@@ -1,33 +1,29 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.ConstAdderMaps —
-  **THE TWO CONSTANT-ADDER DATA MAPS, AT AN ARBITRARY CONSTANT.**
-
-  `Gidney2025.prog`'s long-division loop and its inverse are built from the SAME two units:
-
-      addConstNoCarry(n+1, D, …)          — `cB1 m D`,  width `m+3`
-      conditionalAddPNC(n, 3n+1, P, …)    — `cB2 m P`,  width `m+2`, flag = target bit `n`
-
-  `gLoop2Step` runs `cB2 ∘ cB1`; `gUnloop2Step` runs `cB1 ∘ cB2` with different constants.  So the
-  state lemmas, the locality lemmas and the bit split are stated ONCE here, over the constant, and
-  BOTH rows are instances.  (Before this file they were written into `Loop2StepRow` with
-  `l2D`/`l2P` baked in, which would have forced a second copy for the inverse.)
-
-  §1 IS THE GLUE THE WHOLE LANE TURNS ON.  `Gate.applyNat (shiftGate b g)` **IS**
-  `shiftMap b (Gate.applyNat g)` — this tree's two shift functions take their argument in OPPOSITE
-  order (`q + b` vs `off + q`), and with the bridge `shiftMap_comp` (no side condition) collapses a
-  whole offset conjugation into the shift of a single base-zero map.
-
-  **NEITHER `_state` LEMMA CARRIES A BOUND ON ITS CONSTANT, AND THAT IS DELIBERATE.**  The
-  arithmetic lemmas underneath (`addConstGate_state_eq_general`, `condAddGate_state_eq_tight`) do
-  carry `c < 2^bits`, and both blocks' `requires` ADMIT a constant that reaches `2^bits` exactly
-  (at `modulus = 0`).  §0's two congruences remove the bound instead of assuming it: the gates read
-  only the constant's low `bits` bits, so `c` may be replaced by `c % 2^bits` for free.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.AddConstIsAddition
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CarryClean
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
+
+/-!
+# The two constant-adder data maps, at an arbitrary constant
+
+This module states, once and over the constant, the data maps of the two units from which
+`Gidney2025.prog`'s long-division loop and its inverse are built: `cB1 m D`, the map of
+`addConstNoCarry(m+3, D, ·)` at width `m+3`, and `cB2 m P`, that of `conditionalAddPNC(m+2, 3(m+2)+1, P, ·)`
+at width `m+2` with the flag on target bit `m+2`. `gLoop2Step` runs `cB2 ∘ cB1` and `gUnloop2Step` runs
+`cB1 ∘ cB2` with different constants, so both rows are instances. It proves each map's full output state
+(`cB1_state`, `cB2_state`), its shift at an offset (`cB1_shift`, `cB2_shift`), locality on its own band
+(`Cng_cB1`, `Frm_cB1`, ...), the bit split the join needs (`testBit_split`), and each map on a register of
+any width `W ≥ m+3` (`cB1_wideAt`, `cB2_wideAt`, `cB1_wide`).
+
+## Shifts and constants
+
+§1 is the glue: `Gate.applyNat (shiftGate b g)` is `shiftMap b (Gate.applyNat g)`
+(`applyNat_shiftGate_eq_shiftMap`), and with `shiftMap_comp` a whole offset conjugation collapses into the
+shift of a single base-zero map. Neither `_state` lemma bounds its constant: the arithmetic lemmas
+underneath (`addConstGate_state_eq_general`, `condAddGate_state_eq_tight`) carry `c < 2^bits`, while both
+blocks' `requires` admit a constant reaching `2^bits`; the congruences of §0b (`prepareConstRead_mod`,
+`prepareMaskedConstRead_mod`) replace `c` by `c % 2^bits` instead. §V's `overlap_refutes_the_ensures` shows
+that a released slot is mixed, so no basis `ensures` fixes a wire that doubles as a record slot.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

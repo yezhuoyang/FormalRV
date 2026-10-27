@@ -1,21 +1,13 @@
-/-
-  FormalRV.Audit.Gidney2025.ResourceWitnessApproxSum — **THE ONE CONTROL `P = 1` COULD NOT BE, IN A FOURTH
-  MODULE FOR THE SAME MEASURED REASON.**
-
-  THIS SPLIT IS A MEASUREMENT, NOT A PREFERENCE.  See `ResourceWitness.lean`'s header: all
-  five controls in `ResourceProof.lean` failed in the KERNEL, all five in one separate module failed
-  in the INTERPRETER, and two modules is where it fits.  These two are the expensive pair — they
-  price TWO primes at `W3a = W3b = 8`, roughly double §31's.
-
-  NOTHING HERE IS LOAD-BEARING FOR A COLUMN.  Every `*_column_is_satisfiable` and every
-  `*_R_count_parsed_holds` lives in `ResourceProof.lean` and does NOT depend on this file.  These
-  are the ANTI-VACUITY controls: what the witness actually prices, whether both table channels are
-  load-bearing, and whether the prime-indexed `Σ` really varies with `i`.  Deleting this file would
-  leave every column true and every column untested.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessApprox
+
+/-!
+# Gidney 2025 control: the prime-indexed sum is not a product
+
+This module proves `gApproxModexp_sum_is_not_a_product`: the two per-prime `clifford` numbers of the
+`gApproxModexp` witness differ, so the prime-indexed `Σ` is not `P` copies of one term. It prices two primes
+at `W3a = W3b = 8` and is kept in its own module because of the per-process memory cap, like
+`ResourceWitness`. No column depends on it.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

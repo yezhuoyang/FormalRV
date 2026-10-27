@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopWriters
 
-/-! Retained fourth-loop source-row module boundary.
+/-!
+# Fourth-loop source-row module boundary
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module keeps the fourth loop's source-row module boundary and declares nothing in its namespace
+`HoareLoop4LoopContract`. It contains no proof that uses callee-body locality, and none of the claims that
+depended on such proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

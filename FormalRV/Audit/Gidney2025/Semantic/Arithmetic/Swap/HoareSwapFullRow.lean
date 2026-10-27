@@ -5,14 +5,17 @@ import FormalRV.Audit.Semantic.Shared.FullState.Arithmetic.Swap
 import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 
-/-! The full-register Gidney2025 `accYSwapG` row (the spectator form of GE2021 and CainXu2026,
-approved 2026-09-28), proved from the three parsed `cxCascade` rows alone.
+/-!
+# Full-register swap row from the three cascade rows
 
-Each cascade row names every wire, so polarization (`BlockAt.pair_of_linear_kets`) reads the
-row's exact action on every pair of machine words; no cascade body and no cascade locality is
-used. The swap's pair action is the composition of the three row actions. `swap_frame` is the
-caller's cell reading of the row: the swapped registers and any retained cells off both
-registers, from the parsed row alone. -/
+This module proves the full-register Gidney2025 `accYSwapG` row (the spectator form of GE2021 and
+CainXu2026) from the three parsed `cxCascade` rows alone. Each cascade row names every wire, so
+polarization (`BlockAt.pair_of_linear_kets`) reads the row's exact action on every pair of machine words
+(`cascade_pairAction`); no cascade body and no cascade locality is used. The swap's pair action
+`swap_pairAction` is the composition of the three row actions, and `block` proves the parsed row
+`swapRow` for its lowered body. `swap_frame` is the caller's cell reading of the row: the swapped
+registers and any retained cells off both registers, from the parsed row alone.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

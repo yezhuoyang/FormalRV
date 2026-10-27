@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpec
 
 /-!
-The parsed table laws read in both directions, the reverse step's parsed `requires`
-rebuilt from numeric facts, and the coherent `gUnloop3HalfA` `requires` read trip by trip.
-Only parsed `requires` text is read; no gadget body.
+# Parsed table laws, reverse-step requires and gUnloop3HalfA requires
+
+This module reads the parsed table laws in both directions (`TabNum`, `VentNum`, `ventLaw_iff`), rebuilds the
+reverse step's parsed `requires` from numeric facts (`step_requires_of`), and reads the coherent
+`gUnloop3HalfA` `requires` trip by trip (`TripFacts`, `half_facts`). Only parsed `requires` text is read; no
+gadget body.
 -/
 
 set_option autoImplicit false

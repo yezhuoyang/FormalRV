@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSource
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackBasisPlaced
 
-/-! Existing cell callers consume both readings of the canonical conditional source row. -/
+/-!
+# Add-back cell callers from the canonical conditional row
+
+This module lets the existing cell callers consume both readings of the canonical conditional add-back
+source row: `rows_of_source` gives the two readings, `context` and `parameters` the caller's context
+(`context_values`, `context_record_base`), and `cells_from_source`, `cells` and `source_contract` the cell
+contracts.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

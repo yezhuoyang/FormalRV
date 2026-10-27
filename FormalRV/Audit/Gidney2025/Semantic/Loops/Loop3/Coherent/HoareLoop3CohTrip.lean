@@ -3,11 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3CoherentAr
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3OuterFamily
 
 /-!
-The coherent `gLoop3` row's outer trips in closed form. During trip `u` (window
-`j = u + 2`) after `k` steps a member's label holds the records written so far (the key word), the
-accumulator on the helper's rail 1 and the trip's residue on the residue lane. A step's parsed row
-moves the label to the next step's (its saved reading appended to the key) with the saved-sign phase
-of the parent table's borrow.
+# Outer trips of the coherent gLoop3 row in closed form
+
+This module gives the coherent `gLoop3` row's outer trips in closed form. During trip `u` (window `j = u + 2`)
+after `k` steps a member's label `labAt` holds the records written so far (the key word), the accumulator on
+the helper's rail 1 and the trip's residue on the residue lane. A step's parsed row moves the label to the
+next step's (its saved reading appended to the key) with the saved-sign phase of the parent table's borrow
+(`step_label`). `tripsW` and `recW` are the record wires, and `ampAt` with `amp_step` and `amp_mx` is the
+amplitude, a sign per record bit.
 -/
 
 set_option autoImplicit false

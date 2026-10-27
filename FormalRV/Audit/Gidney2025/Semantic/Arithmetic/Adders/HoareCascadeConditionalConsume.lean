@@ -2,9 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 import FormalRV.QParamSpec.Hoare.Record.RecordChannelFrame
 import FormalRV.QParamSpec.Hoare.Record.RecordPartition
 
-/-! Consume a coherent cascade after a selected record branch, retaining only
-the marginal promised by the preceding row. This transports the final address
-uncopies without assuming a distribution on discarded arithmetic scratch. -/
+/-!
+# Cascade row after a selected record branch
+
+This module consumes a coherent `cxCascade` row after a selected record branch, retaining only the marginal
+promised by the preceding row: `branch_channel`, `classical_channel` and `row_on_selected`. It transports
+the final address uncopies without assuming a distribution on discarded arithmetic scratch.
+-/
 
 set_option autoImplicit false
 

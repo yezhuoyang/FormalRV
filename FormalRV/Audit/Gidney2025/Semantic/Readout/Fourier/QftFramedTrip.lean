@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedFamily
 
 /-!
-The framed `gQftMeasure` readout as branch-invariant stages. The stage calls are read through
-their rows (`StageRows`, from the framed `gQftStage` row), the adder calls through theirs
-(`AdderRows`, from the placed `gidneyAddNoCarry` row); the kickback cells are the unit's own body.
-A stage moves the canonical family of `u` stages to that of `u + 1` (`stage_step`, with
-`hcomb_core`), and a trip moves it to the pre-stage family (with `reindex_core`).
+# Stages, kickbacks and adders of the framed `gQftMeasure` readout
+
+This module treats the framed `gQftMeasure` readout as branch-invariant stages. The stage calls are read
+through their rows (`StageRows`, from the framed `gQftStage` row), the adder calls through theirs
+(`AdderRows`, from the placed `gidneyAddNoCarry` row); the kickback cells are the unit's own body. A stage
+moves the canonical family of `u` stages to that of `u + 1` (`stage_step`, with `hcomb_core`); within a trip
+the kickback moves labels by `kickAct` (`kick_step`) and the adder by `addAct`, its records joining the
+forgotten wires (`adder_step`), and the trip moves the family to the pre-stage family (with `reindex_core`).
 -/
 
 set_option autoImplicit false

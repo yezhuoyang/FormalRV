@@ -1,22 +1,19 @@
-/-
-  FormalRV.Audit.Gidney2025.Resource.Gradient — §8-§11.
-
-  * §8  `gGradientPrep` — the sixth column, the first with a PIECEWISE cell; §8a is the closed
-        form of the sum of `rzCost j` over `j < g`.
-  * §9  THE ONE DEFECT THAT BLOCKED THE OTHER NINETEEN COLUMNS, **AS A THEOREM** rather
-        than as a paragraph — the file's own record that the blocker was measured, not assumed.
-  * §10 the adder-chain ledger, against `gGadgets`.
-  * §11 THE OPEN COLUMNS, RE-MEASURED 2026-08-25 — §7's table is stale, this one is dated.
-
-  Split out of `Gidney2025/ResourceProof.lean` on 2026-08-26; content byte-identical.
-
-  THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
-  ELSE.  Seventeen of them are spent across what are now module boundaries (`qft_*` by §33,
-  `l2_*`/`u2_*`/`l3Total_*` by §31, `evalF_sum_fin` by §30/§31/§32/§33), and a `private` cannot
-  cross one.  THE SPLIT IS WHAT MADE THOSE CROSSINGS VISIBLE — inside one 17,101-line file they
-  were invisible.  Every statement and every proof is unchanged.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Leaves
+
+/-!
+# Gidney 2025 resource columns: `gGradientPrep` and `gidneyCompare`
+
+This module proves two welded resource columns of Gidney 2025 and the ledger between them. §8 welds
+`gGradientPrep`, the first column with a piecewise cell, through the closed form of `Σ_{j<g} rzCost j`
+(`rzSum_cliff`, `rzSum_t`, ...): `gGradientPrep_R_count_parsed_holds`. §9 states, as theorems, the measured
+cost table of `gidneyCompare` against its parsed line (`gidneyCompare_measured_costs`,
+`gidneyCompare_gap_is_two_per_release`) and the agreement of the corrected Clifford line
+(`gidneyCompare_clifford_key_agrees`, `gidneyCompare_four_of_five_keys_hold`). §10 is the adder-chain ledger
+against `gGadgets` (the leaves, the release, the three reversal cells and the three loops with their
+`max(0, n−2)` guard) and welds `gidneyCompare_R_count_parsed_holds`. §11 re-measures the open-column table
+of `Leaves` §7.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

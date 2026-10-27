@@ -1,9 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Admission
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Contract
 
-/-! The actual fourth-step copy calls consume the maintained cascade contract.
-The parsed residue writer owns every full-width window, including zero padding.
-This module proves the copy handoffs, not the intervening arithmetic or its phases. -/
+/-!
+# Fourth-step copy calls and the residue window
+
+The actual fourth-step copy calls consume the maintained cascade contract. The parsed residue writer owns
+every full-width window, including zero padding. This module proves the copy handoffs, not the intervening
+arithmetic or its phases. `copy_rows` and `register_handoffs` give the copies, `writer_handoffs` the writer
+handoffs and `padding_zero` the zero padding; `former_padding_regression` and `former_geometry_regression`
+exhibit the layouts that a bound on the logical residue alone admitted, and `template_input_has_witness`,
+`template_input_rejects_padding` and `template_input_rejects_workspace` check the basis template.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

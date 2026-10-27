@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopStep
 
-/-! Fourth-loop assertion shapes, state labels and record geometry.
+/-!
+# Fourth-loop assertion shapes, state labels and record geometry
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module gives the fourth loop's assertion shapes, state labels and record geometry. `core` is the loop's
+cells other than its record band, `laterBands` the record bands of the trips not yet run, and `state` the loop
+invariant after `j` trips; `input`, `output` and `family` are the parsed `assumes` and `ensures`, with
+`input_cells` and `output_cells`. It contains no proof that uses callee-body locality, and none of the claims
+that depended on such proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

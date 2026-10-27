@@ -1,9 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 
-/-! The window-table rows the first loop reads, at the instance's tables `T`
-(`HoareDlogTables.Tables`): `dwAtP(nP, wW, i, j, a)` is `DLW[(i*W1 + j)*2^wW + a]`, and `0` from
-the prime index `nP` on; `dwPrev` is the row of the previous prime, `0` before the first. These
-values are used by the accumulator's telescoping invariant, without an assumed table law. -/
+/-!
+# The window-table rows the first loop reads
+
+This module evaluates the window-table rows the first loop reads, at the instance's tables `T`
+(`HoareDlogTables.Tables`): `dwAtP(nP, wW, i, j, a)` is `DLW[(i*W1 + j)*2^wW + a]`, and `0` from the prime
+index `nP` on (`dwAtP_app_value`); `dwPrev` is the row of the previous prime, `0` before the first
+(`dwPrev_app_value`). The accumulator's telescoping invariant uses these values, without an assumed table
+law.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

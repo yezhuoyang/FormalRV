@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutPhysicalWeights
 
-/-! Lookup graph inputs retain their distinguishing information after X readout.
-The measured word is a function of a disjoint retained address. This concrete
-criterion permits repeated family indices and preserves the exact uniform bound. -/
+/-!
+# Lookup graph inputs keep their information after X readout
+
+This module shows that lookup graph inputs retain their distinguishing information after X readout when the
+measured word is a function of a disjoint retained address (`graph_index_iff`). This concrete criterion
+permits repeated family indices and preserves the exact uniform bound (`uniform_weight`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

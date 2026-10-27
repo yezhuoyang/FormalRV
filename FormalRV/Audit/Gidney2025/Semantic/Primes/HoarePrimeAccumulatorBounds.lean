@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeStepAdmission
 
-/-! The accumulator binder of gOnePrime ranges over every word below `trunc`, and each prefix of
-the prime loop, reduced modulo `trunc`, is such a word. -/
+/-!
+# Range of the `gOnePrime` accumulator binder
+
+This module shows that the accumulator binder of `gOnePrime` ranges over every word below `trunc`
+(`source_accumulator_binder`, `accumulator_bound_value`), and that each prefix of the prime loop, reduced
+modulo `trunc`, is such a word (`actual_prefix_fits_binder`). No state-transition premise is used.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 500000

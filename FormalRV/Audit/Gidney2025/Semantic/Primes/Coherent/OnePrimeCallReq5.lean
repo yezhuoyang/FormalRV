@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCallReq3
 
 /-!
-The reverse third loop's `requires` at its call context and every reading, from the unit's
-`requires`.  One clause subtracts past zero at `W3a = 2`, so it is read over `ℤ`.
+# Call `requires` of the reverse third loop at every reading
+
+This module derives the reverse third loop's `requires` at its call context `ctx5` and at every reading from
+the unit's `requires` (`req5`). One clause subtracts past zero at `W3a = 2`, so it is read over `ℤ` through
+the integer-value lemmas `valZ_sub` and `holds_leZ`.
 -/
 
 set_option autoImplicit false

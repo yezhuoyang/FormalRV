@@ -2,8 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxReq2
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBandFramed
 
 /-!
-The approximate modexp's labels: the master label with every record (the primes' and the tail's)
-clean, and how the mask, the prime loop and the tail read and rewrite it.
+# Master labels of the approximate modexp
+
+This module defines the approximate modexp's master label `labA`, with every record (the primes' and the
+tail's) clean, and the layout `ALay` its lemmas read, and shows how the mask, the prime loop and the tail
+read and rewrite it. On the prime loop's region the loop's label is the master label (`labU_labA`); on the
+tail's region so is the tail's label, whatever its accumulator word (`tl_labA`); and the mask's input and
+output labels, read at a master label, are that label and the label with the mask word (`lin_labA`,
+`lout_labA`).
 -/
 
 set_option autoImplicit false

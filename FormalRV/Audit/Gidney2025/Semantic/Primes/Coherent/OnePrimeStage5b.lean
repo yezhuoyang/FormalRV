@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage5
 
 /-!
-The reverse third loop as a keyed stage of the branch invariant: its parsed row, bound at every
-reading `m` of the forward records, moves each member pair with the reading's sign; its
-forgotten wires do not depend on the reading.
+# Reading-independent forgotten wires of the reverse third loop
+
+This module prepares the reverse third loop as a keyed stage of the branch invariant, in which its parsed
+row, bound at every reading `m` of the forward records, moves each member pair with the reading's sign. It
+proves that the row's forgotten wires do not depend on the reading: the `ensures` writer names the same
+wires at every reading (`tpOutW_wires_rec`), so the row bound at any reading forgets the same wires
+(`u3Rest_rec`).
 -/
 
 set_option autoImplicit false

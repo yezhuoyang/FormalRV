@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedParse
 
 /-!
-The spectator-framed `gQftMeasure` given row at its lowered body. The stage calls are read
-through the framed `gQftStage` row and the adder calls through the placed `gidneyAddNoCarry`
-row, each at its call's arguments; the kickback cells are the unit's own body. The parsed
-`assumes` is the canonical family of no stage, the unit ends in the canonical family of `w`
-stages (`run`), and its branch `r` is the parsed `ensures` once the adders' records are forgotten.
+# The spectator-framed `gQftMeasure` given row
+
+This module proves the spectator-framed `gQftMeasure` given row at its lowered body (`gqft_source_row`). The
+stage calls are read through the framed `gQftStage` row and the adder calls through the placed
+`gidneyAddNoCarry` row, each at its call's arguments (`stage_rows`, `adder_rows_q`); the kickback cells are
+the unit's own body. The parsed `assumes` is the canonical family of no stage, the unit ends in the
+canonical family of `w` stages (`run`), and its branch `r` is the parsed `ensures` once the adders' records
+are forgotten (`post_of_inv`).
 -/
 
 set_option autoImplicit false

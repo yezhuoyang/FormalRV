@@ -3,10 +3,16 @@ import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.ReduceModChar
 import FormalRV.Verifier.ProofGate
 
-/-! The prime and generator tables `Pmod`, `Gpr` as the source reads them (`pAt`, `gpAt`), and the
-Fermat clause at an index.  `gpAtN`, `prime_table_facts`, `prime_unit_power` and
-`generator_order` are facts of one instance: the six-prime table of the earlier fixture
-(`N = 765770679491`), kept as data for the witnesses built at that instance. -/
+/-!
+# The prime and generator tables as the source reads them
+
+This module reads the prime and generator tables `Pmod`, `Gpr` as the source reads them (`pAt`, `gpAt`;
+`gpAt_app_value`), interprets the source's modular power (`powMod_app_value`), and states the Fermat clause
+at an index (`source_prime_unit_power`). `gpAtN`, `prime_table_facts`, `prime_unit_power` and
+`generator_order` are facts of one instance, the six-prime table with `N = 765770679491`, kept as data for
+the witnesses built at that instance.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

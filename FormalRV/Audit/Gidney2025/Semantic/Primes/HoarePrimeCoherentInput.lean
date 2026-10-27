@@ -3,8 +3,18 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
-/-! Instantiate the actual coherent gOnePrime input with a masked prime-loop prefix.
-The amplitude collection preserves cross terms; it is not a mixture of basis inputs. -/
+/-!
+# The coherent `gOnePrime` input with a masked prime-loop prefix
+
+This module instantiates the actual coherent `gOnePrime` input with a masked prime-loop prefix. The
+amplitude collection preserves cross terms; it is not a mixture of basis inputs. It defines the parsed
+`input` and `output` assertions with their reindexing (`input_reindexed`, `output_reindexed`), proves one
+full coherent transition with the omitted records forgotten (`coherent_step_from_contract`), and binds the
+step to the `gOnePrime` call resolved from the canonical parsed gadget environment
+(`parsed_step_from_contract`, `parsed_block_step_from_contract`); the supplied contract bundle carries the
+call's lowering witness as well as its source Hoare row.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 600000

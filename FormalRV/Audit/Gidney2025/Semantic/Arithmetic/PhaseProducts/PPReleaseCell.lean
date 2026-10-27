@@ -1,36 +1,35 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.PPReleaseCell —
-  **STEP 4 OF `lookupPP`: `powerProductRelease`'s CELL, AS AN `MxLC` LEDGER.**
-
-  The release is Gidney's measurement-based AND-uncompute, one cell per power-product ancilla:
-
-      H(ppBase + S + 2^(k-1-i))
-      measure (ppBase + S + 2^(k-1-i)) ↦ c[slot]
-      when c[slot]:
-        CZ(ppBase + S, addrBase + k - 1 - i)
-        X(ppBase + S + 2^(k-1-i))
-
-  ── WHAT MAKES THIS TRACTABLE, AND IT IS ALL REUSE ───────────────────────────
-  `MeasAdderState.mxInto_chan_mixture` is EXACTLY this shape already — measured ancilla `j`,
-  record slot `s`, and an arbitrary `when`-body prefix `Pc` subject to one hypothesis: that `Pc`
-  FIXES every scaled basis state.  A `CZ` is diagonal, so it does.
-
-  AND THE `.prog`'s `CZ` LOWERS TO `controlled_Rz`, NOT TO `BaseUCom.CZ`.  `Circ.CZ a b` is
-  DEFINED as `.ctrl a (.Rz b 0)` (`QParam/GateLang.lean:484`), which takes `Circ.toBaseCom`'s
-  special controlled-phase arm — the 5-leaf `controlled_Rz` term.  So the fixup hypothesis is
-  discharged by `CircMzFragment.cphase_channel_pureOf`, the lemma for the term that is actually
-  emitted, and NOT by anything about `BaseUCom.CZ`.
-
-  THE AND CONSTRAINT IS NOT NEEDED HERE, AND THAT IS WORTH SAYING.  `MeasuredANDUncompute`'s
-  `measANDUncompute_perfect` needs `f c = f a && f b` because it preserves COHERENCE across a
-  superposition.  On a single basis state the released ancilla lands at `|0⟩` in BOTH branches
-  whatever it held, and the phases are global.  `lookupPP`'s `assumes` is a basis state, so the
-  weaker fact is the right one — and it is the one `MxLC` is stated in.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableLoop
 import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment
 import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
+
+/-!
+# `powerProductRelease`'s cell and body as an `MxLC` ledger
+
+This module gives the semantics of `powerProductRelease`, Gidney's measurement-based AND-uncompute, as an
+`MxLC` mixture ledger. One cell per power-product ancilla is
+
+  H(ppBase + S + 2^(k-1-i))
+  measure (ppBase + S + 2^(k-1-i)) ↦ c[slot]
+  when c[slot]:
+    CZ(ppBase + S, addrBase + k - 1 - i)
+    X(ppBase + S + 2^(k-1-i))
+
+and `MxLC_relCell` states it, from `MeasAdderState.mxInto_chan_mixture`, whose `when`-body prefix must fix
+every scaled basis state (`cphase_fixes_smul_pureOf`). The module gives generic `MxLC` loop rules, flat and
+variable-width (`MxLC_loop`, `MxLC_loopVar`), the measured phase as one ledger (`MxLC_relMeasPhase`), and
+the trailing pure loops (`relUndo`, `relUndo_pure`). `PPReleaseLowering` shows that the parsed body lowers
+to the command described here.
+
+## Notes
+
+The `.prog`'s `CZ` lowers to `controlled_Rz`, not to `BaseUCom.CZ`: `Circ.CZ a b` is `.ctrl a (.Rz b 0)`,
+which takes `Circ.toBaseCom`'s controlled-phase arm, so the fixup hypothesis is discharged by
+`CircMzFragment.cphase_channel_pureOf`. The AND constraint `f c = f a && f b` that
+`measANDUncompute_perfect` needs for coherence is not needed here: on a single basis state the released
+ancilla lands at `|0⟩` in both branches and the phases are global, and `lookupPP`'s `assumes` is a basis
+state.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

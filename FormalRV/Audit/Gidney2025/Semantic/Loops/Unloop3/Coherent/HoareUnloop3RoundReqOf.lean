@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFacts
 
 /-!
-The converse of `round_num`/`rdGeo_of` — the coherent `gUnloop3Round` row's parsed
-`requires`, rebuilt from its numeric reading at any context reading the round's values. A caller
-(the rounds loop) discharges the round's `requires` at every amplitude table this way.
+# Coherent gUnloop3Round requires rebuilt from numbers
+
+This module proves the converse of `round_num` and `rdGeo_of`: the coherent `gUnloop3Round` row's parsed
+`requires`, rebuilt from its numeric reading at any context reading the round's values (`roundReq_of`, with
+`roundVal_write` the converse of `roundVal_read`). A caller (the rounds loop) discharges the round's
+`requires` at every amplitude table this way.
 -/
 
 set_option autoImplicit false

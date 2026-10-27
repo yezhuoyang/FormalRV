@@ -1,28 +1,29 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.CxCascade — `cxCascade`, and the proof that the REPAIR was right.
-
-      gadget cxCascade[…](n, cStride, cBase, tStride, tBase):
-        for 0 ≤ i < n:  CX(cBase + cStride*i, tBase + tStride*i)
-
-  **THIS BLOCK WAS FALSE UNTIL 2026-08-26.**  Its `requires` separated the two bands at the
-  SAME INDEX only (`cBase + cStride*i ≠ tBase + tStride*i`), which permits them to INTERLEAVE — and
-  then trip `i` writes a wire trip `i+1` reads as its control.  At `n=2, cBase=0, cStride=1,
-  tBase=1, tStride=1, z=1` the gadget ends `{0:1, 1:1, 2:1}` where the `ensures` demands
-  `{0:1, 1:1, 2:0}`; 148 of the 482 settings the old `requires` admitted falsify it.
-
-  THE REPAIRED `requires` IS CROSS-INDEX, and `cascActS_at`'s `hdisj` is exactly it — so this row
-  is the proof that the repair is not merely sufficient for the counterexample but sufficient
-  outright.  A numeric sweep said 0 falsifications; this says it for every setting.
-
-  IT IS ALSO THIS LANE'S FIRST `∀α` ROW.  `underBinders`' `none` arm quantifies over the
-  AMPLITUDE FUNCTION (`∀ g : ℕ → ℂ`), and both sides of the equality carry the SAME coefficient
-  expression — so nothing has to be known about `g`, which is what makes an arbitrary
-  superposition tractable at all.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
 import FormalRV.QParamSpec.Basis.Arithmetic.CascadeBasis
+
+/-!
+# `cxCascade`: the parsed row's bands, lowering and one-term action
+
+This module sets up the row of `cxCascade`,
+
+  gadget cxCascade[…](n, cStride, cBase, tStride, tBase):
+    for 0 ≤ i < n:  CX(cBase + cStride*i, tBase + tStride*i)
+
+It binds the parsed block and pins that it is a full triple (`gCxCascReq_is_a_full_triple`: `specTriple`
+reads a missing `ensures` as `False`), states its bands, values and spectator-scoped family (`ccCBand`,
+`ccTBand`, `ccFamily`, with `cc_binders`, `cc_assumes`, `cc_ensures`), proves the lowering
+`cxCascade_lower`, and shows that the cascade takes one term of the superposition to one term (`ccEnc_step`,
+`ccEnc_step_on`). The row itself is proved on the superposition in `HoareCascadeContract.block`.
+
+## The cross-index `requires`
+
+A `requires` that separates the two bands only at the same index (`cBase + cStride*i ≠ tBase + tStride*i`)
+lets them interleave, and then trip `i` writes a wire that trip `i+1` reads as its control: at
+`n=2, cBase=0, cStride=1, tBase=1, tStride=1, z=1` the gadget ends `{0:1, 1:1, 2:1}` where the `ensures`
+demands `{0:1, 1:1, 2:0}`. The block's `requires` is cross-index, and `ccEnc_step`'s `hdisj` is exactly it.
+The row quantifies over the amplitude function (`∀α`), and both sides carry the same coefficient expression,
+so nothing needs to be known about it.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

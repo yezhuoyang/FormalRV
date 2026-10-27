@@ -2,11 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftStageContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryPlacement
 import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailRow
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Parsed body, lowering and geometry of `gQftMeasure`
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps the source interface, lowering and geometry of the Fourier-measurement gadget
+`gQftMeasure`: its parsed body (`body`, with `shape` checking the parse), the lowered command `command`
+built from the kickback cells, the placed adders and the stages (`kick`, `trip`, `trips`), the lowering of
+the parsed call (`call_lower`), well-formedness under the row's `Geometry` (`command_comOK`), and avoidance:
+the command touches only the gradient, the data word and the record band (`Outside`, `kick_avoids`). It does
+not prove the caller composition through callee bodies or callee-body locality; that composition is to be
+rebuilt through the parsed pre/postconditions.
 -/
 
 set_option autoImplicit false

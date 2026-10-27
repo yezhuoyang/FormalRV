@@ -1,12 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionValues
 import Mathlib.Tactic.NormNum.PowMod
 
-/-! A checked regression for whole-window CRT truncation. The previous bitwise
-transcription returns 326302 on this window; the author's whole-window rule returns 326301.
+/-!
+# Whole-window CRT truncation regression for `lookup4Val`
 
-2026-10-01 (generalized source): `lookup4Val` reads the instance from the context
-(`resProd(P)`, `modN`, `shT`). The regression is pinned at the old 40-bit instance as data:
-the six-prime table `pAtN` (`P = 6`), `modN = 765770679491`, `shT = 20`. -/
+This module is a checked regression for whole-window CRT truncation: on this window a bitwise transcription
+returns 326302 (`bitwise_value_differs`), while the author's whole-window rule returns 326301
+(`whole_window_value`), and `parsed_value` pins that value to the parsed source at every sufficient fuel.
+`negative_table_value` shows that the stored table is the modular negative of the positive contribution.
+`lookup4Val` reads the instance from the context (`resProd(P)`, `modN`, `shT`); the regression is pinned at
+a 40-bit instance as data (`fixtureTables`): the six-prime table `pAtN` (`P = 6`), `modN = 765770679491`,
+`shT = 20`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

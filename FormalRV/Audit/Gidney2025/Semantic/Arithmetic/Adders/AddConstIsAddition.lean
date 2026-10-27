@@ -1,44 +1,35 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.AddConstIsAddition — **`addConstNoCarry`'s DATA MAP IS
-  `(x + d) mod 2^W`.**
-
-  `ConstAdders.lean` ends with `MxLC_addConstNoCarry`: the gadget's mixture ledger, whose data map
-  is the CONJUGATE
-
-      prepConst(W,d) ∘ (the carry-free measured adder) ∘ prepConst(W,d)
-
-  written out in `.prog` vocabulary (`vMFirst`, `vRevSeg`, `vCas`, `vFwd`).  That is a shape, not
-  yet an arithmetic statement.  This file closes the gap: the conjugate is `addConstGate W d`, and
-  on `adder_input_F W 0 x` its target register holds `(x + d) mod 2^W`.
-
-  **EVERY STEP IS A CITATION — THE ONLY NEW LEMMAS ARE TWO PIECES OF PLUMBING.**
-
-    §1  `read_or_target_of_off_carry`   NEW — "not a carry" ⇒ "a read or a target"; `omega`
-    §2  `vAll_eq_gidAdderG_off_carry`   NEW — the WELD, and it is four citations
-    §3  `Ptw_prepareConstRead`          NEW — the companion of `ConstAdders` §10's `Frames`
-    §4  `addConstAll_eq_addConstGate_off_carry`  §3 ∘ §2 ∘ `ConstAdders` §8 ∘ `maAddConstG_applyNat`
-    §5  `addConstAll_target_bit`        + `addConstGate_state_eq_general`
-    §6  `CngOC`                        NEW -- the notion `Ptw` was too strong to be
-    §7  `condAddAll_eq_condAddGate_off_carry`   the same four citations, for `conditionalAddPNC`
-    §8  the NAT reading of §7 is BLOCKED -- read it before starting there
-
-  **`gidAdderG` IS THE *PATCHED* CHAIN AND `vAll` IS THE *UNPATCHED* ONE.**  They are two
-  different gates; they agree at read and target wires only, by
-  `patched_full_reverse_eq_unpatched_at_read` / `_at_target`.  That is why §2's conclusion is
-  off-carry and not everywhere, and it is why §1 exists at all — the off-carry hypothesis has to
-  become "read or target" before those two lemmas apply.  Widening §2 to every wire would be FALSE.
-
-  **THE OFF-CARRY CAVEAT IS THE ONE THING TO CHECK, AND §V CHECKS IT.**  An exhaustive `#eval`
-  sweep over every basis state was attempted first and did NOT return in reasonable time (the
-  interpreter rebuilds `gidAdderG` per state), so the evidence here is §V's controls, not a sweep:
-  §1's hypothesis is refuted at a carry wire, and §3 is shown not to follow from `ConstAdders` §10.
-  The parent claim — that `addConstNoCarry` computes `l2sub` — is separately covered numerically by
-  `.recycle_design/validate_gLoop2Step_spec.py` (40,096 states, four mutation controls).
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
 import FormalRV.Arithmetic.Corpus.CorpusArithModularAdder
+
+/-!
+# `addConstNoCarry`'s data map is `(x + d) mod 2^W`
+
+This module turns the mixture ledger `MxLC_addConstNoCarry` of `ConstAdders`, whose data map is the
+conjugate `prepConst(W,d) ∘ (carry-free measured adder) ∘ prepConst(W,d)` in `.prog` vocabulary, into an
+arithmetic statement: off the carry wires the conjugate is `addConstGate W d`
+(`addConstAll_eq_addConstGate_off_carry`), and on the adder's input shape its target register holds
+`(x + d) mod 2^W` (`addConstAll_target_bit`). It proves the same for `conditionalAddPNC` against
+`conditionalAddConstGate` (`condAddAll_eq_condAddGate_off_carry`, `condAddAll_eq_condAddGate_off_band`).
+
+## Section map
+
+- §1 `read_or_target_of_off_carry`: a wire that is not a carry is a read or a target wire.
+- §2 `vAll_eq_gidAdderG_off_carry`: off the carries, the value chain `vAll` is the unmeasured adder
+  `gidAdderG`.
+- §3 `Ptw_prepareConstRead`: the constant preparation is pointwise.
+- §4 `addConstAll_eq_addConstGate_off_carry`; §5 `addConstAll_target_bit`.
+- §6 `CngOC`, the off-carry congruence, since `Ptw` is too strong for the masked preparation.
+- §7 `condAddAll_eq_condAddGate_off_carry`, with `gLoop2Step_flag_not_carry` discharging its side condition
+  for `gLoop2Step`'s flag; §8 the in-band variant (`CngOCW`, `condAddAll_eq_condAddGate_off_band`), whose
+  flag condition `gidneyModAddBack` meets (`modAddBack_flag_off_band`).
+
+## The off-carry caveat
+
+`gidAdderG` is the patched chain and `vAll` the unpatched one; they agree only at read and target wires
+(`patched_full_reverse_eq_unpatched_at_read` / `_at_target`), so §2's conclusion holds off the carries and
+not everywhere, and §1 turns the off-carry hypothesis into "read or target". The controls (§V) refute §1's
+hypothesis at a carry wire and show that §3 does not follow from `ConstAdders`' framing lemma alone.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

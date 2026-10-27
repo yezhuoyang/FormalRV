@@ -1,9 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerInvariant
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3RoundHandoff
 
-/-! The actual outer third-loop range computes modular exponentiation. Each
-iteration consumes the inner multiplication, swap and readout contracts and
-supplies the complete state needed by its successor. -/
+/-!
+# Outer third-loop range: lowering and residue
+
+This module lowers the actual outer third-loop range `statement` (`source_shape`: a `forRange "j"` from
+`2` to `W3a` over `iteration`), the range that computes modular exponentiation round by round: the round
+(`round_elab`, `round_lower`), each iteration (`iteration_lower`, `iteration_ground`) and the whole range
+(`lower`, the command `command`). It defines the residue after `u` outer rounds `residue`, with the
+generator the tables' `T.gr i`, and its recursion `residue_succ`. The composition of each iteration's
+inner multiplication, swap and readout contracts is not proved here.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

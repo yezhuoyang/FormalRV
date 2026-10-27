@@ -2,7 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Cohe
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemantic
 
-/-! The first loop's readout consumes the source row on its actual coherent family. -/
+/-!
+# First loop's readout on its coherent family
+
+This module shows that the first loop's readout consumes the source row on its actual coherent family.
+At the iteration's values `values`, `geometry` derives the readout's geometry, `retained_address` and
+`measured_word` read the address and the measured word of each member, and `readout_of_rows` gives the
+readout's action on the family from the source rows: a uniform sum over the readout records of the
+families labelled by the measured words.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

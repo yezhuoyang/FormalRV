@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage5b
 
 /-!
-Where the third loop's and its reversal's forgotten wires lie: inside their record spans, and off
-the forward records the reversal reads.
+# Where the third loop and its reversal forget wires
+
+This module locates the third loop's and its reversal's forgotten wires: the third loop forgets wires of its
+record span only (`l3_rest_span`), and the reverse loop forgets wires of its record band only, never a
+forward record it reads (`u3_rest`).
 -/
 
 set_option autoImplicit false

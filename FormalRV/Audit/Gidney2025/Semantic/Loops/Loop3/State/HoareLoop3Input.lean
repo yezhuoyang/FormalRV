@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3InitFrame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Contract
 
-/-! Decode the basis gLoop3 input writer (the gLoop3 `assumes` before the 2026-09-29 coherent
-spec) and feed its initialized resources into the proved first three calls. No initial-state
-handoff is assumed. -/
+/-!
+# Basis gLoop3 input writer
+
+This module decodes the basis `gLoop3` input writer `input` (the basis-state form of the `gLoop3` input, not
+the coherent row's `assumes`) and feeds its initialized resources into the proved first three calls. No
+initial-state handoff is assumed. `firstEndExpr`, `stepExpr`, `roundExpr`, `localEndExpr` and `exponentBand`
+spell its bands, and `input_cells` gives its cells.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

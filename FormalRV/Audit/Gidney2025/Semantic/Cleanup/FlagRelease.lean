@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 
-/-! Shared release primitives extracted unchanged from `ModAddBackRow`.
-The existing declaration names remain available to all arithmetic callers. -/
+/-!
+# Flag-release primitives shared by the arithmetic callers
+
+This module holds the release primitives shared by the arithmetic callers: `flagW` is the flag wire, the
+top carry slot of the width-`bits+1` layout, and `releaseCell` is the release as a `BaseCom`. `cx_lower`
+and `release_lower` lower the two primitive legs, and `MxLC_release` shows that the release is a one-slot
+mixture, `mxInto_chan_mixture` at the empty fixup.
+-/
 
 set_option autoImplicit false
 

@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerFamilyStep
 import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 
-/-! The actual third-loop inner range, composed from its conditional coherent child rows. -/
+/-!
+# Third-loop inner range from conditional coherent child rows
+
+This module states the actual third-loop inner range, composed from its conditional coherent child rows.
+`familyState` and `invariant` define the range invariant on finite coherent families, `singleton_classical`
+and `singleton_branch` treat a single family member, and `exact_input` shows that the invariant holds before
+the first iteration.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

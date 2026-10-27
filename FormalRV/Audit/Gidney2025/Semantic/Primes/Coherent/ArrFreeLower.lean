@@ -1,8 +1,13 @@
 import FormalRV.Shor.Program.GateLangLower
 
 /-!
-A circuit that reads no table, over a gadget closure that reads none either, elaborates and
-lowers alike under every array environment.
+# Table-free circuits lower alike under every array environment
+
+A circuit that reads no table, over a gadget closure that reads none either, elaborates and lowers alike
+under every array environment. This module defines the table-free expressions, predicates and circuits
+(`eAF`, `pAF`, `cAF`), the closure condition `Closed` on a set of gadgets, and the covering condition
+`Good`, and proves `lower_congr`: a covered circuit elaborates and lowers alike under every array
+environment.
 -/
 
 set_option autoImplicit false

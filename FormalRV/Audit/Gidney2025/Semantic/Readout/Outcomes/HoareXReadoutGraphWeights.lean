@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutWeights
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 
 /-!
-Uniform X-readout weights when the retained labels distinguish the coherent input family.
-The labels must remain distinct after reset; unrestricted coherent inputs need not have uniform
-weights. These instrument facts are preparation for a source row, not a parsed-row proof.
+# Uniform X-readout weights on distinguished coherent families
+
+This module proves uniform X-readout weights when the retained labels distinguish the coherent input family
+(`family_trace`, `uniform_weight`). The labels must remain distinct after reset; unrestricted coherent
+inputs need not have uniform weights. These are instrument facts toward a source row, not a parsed-row
+proof.
 -/
 
 set_option autoImplicit false

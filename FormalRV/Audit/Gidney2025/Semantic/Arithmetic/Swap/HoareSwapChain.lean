@@ -1,6 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
 
-/-! Coherent swap composition through three parsed child contracts. -/
+/-!
+# Coherent swap as a chain of three parsed cascade contracts
+
+This module composes the coherent register swap from three parsed cascade child contracts. It defines the
+cascade geometries `forward` and `reverse` and the lowered `command`, proves the XOR cancellation facts
+`xor_cancel_left` and `xor_cancel_right` and the band-exchange facts `reversed_state` and
+`reversed_assertion`, and proves `chain`: each child consumes exactly the preceding coherent
+postcondition. The family may have repeated indices, arbitrary phases or cancellation; amplitudes are
+never measured.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

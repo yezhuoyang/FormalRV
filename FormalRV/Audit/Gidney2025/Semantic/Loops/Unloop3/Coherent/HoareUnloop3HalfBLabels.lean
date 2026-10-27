@@ -2,11 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Hal
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfBFacts
 
 /-!
-The `gUnloop3HalfB` member label (its parsed `ensures` writers at an accumulator,
-with the forward saved bits `ms` on their band), the half's geometry from its parsed `requires`,
-and what each trip's parsed step row does to the label at the trip's saved reading
-`bitN ms (W3b-1-k)`: it meets the row's cells, and the row's exit label is the half's label at
-the next accumulator.
+# gUnloop3HalfB member label and the trip row on it
+
+This module defines the `gUnloop3HalfB` member label `hLabB` (its parsed `ensures` writers at an accumulator,
+with the forward saved bits `ms` on their band), reads the half's geometry `HLayB` from its parsed `requires`
+(`hlayB_of_facts`), and shows what each trip's parsed step row does to the label at the trip's saved reading
+`mB`, that is `bitN ms (W3b-1-k)`: it meets the row's cells (`hLabB_meets`), and the row's exit label is the
+half's label at the next accumulator (`outL_hLabB`).
 -/
 
 set_option autoImplicit false

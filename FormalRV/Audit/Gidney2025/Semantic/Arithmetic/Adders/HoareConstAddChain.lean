@@ -2,8 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Preparation.HoarePrepCallCells
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryPlacement
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryRow
 
-/-! The preparation/adder/unpreparation chain consumes the three source contracts.
-The intermediate addend, target, carry and record assertions are explicit. -/
+/-!
+# Constant adder as a preparation, adder, unpreparation chain
+
+This module composes the constant adder from its three source contracts: preparation, carry-free adder and
+unpreparation. It states the `Layout`, the intermediate states with explicit addend, target, carry and
+record assertions (`state`, `tail`), the steps `prep_step`, `adder_step` and `xor_unprepare`, and the
+composite `command` with `sequence`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

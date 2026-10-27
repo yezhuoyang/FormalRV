@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4TableAtoms
 
-/-! Numeric forms of the source table clauses, shared by the step and the parent loop.  The lookup
-values are the tables' (`T.At c`) at the row's `P`, `modN`, `shT`; `trunc_pos_of_comparison`: the
-comparison clause forces `0 < trunc`. -/
+/-!
+# Numeric forms of the fourth-loop table clauses
+
+This module gives numeric forms of the source table clauses, shared by the step and the parent loop. The
+lookup values are the tables' (`T.At c`) at the row's `P`, `modN`, `shT`. `LookupNumeric` and `VentNumeric`
+are the numeric clauses with `lookup_iff` and `vent_iff`, `step_shape` and `loop_shape` read the rows'
+clauses, and `trunc_pos_of_comparison` shows that the comparison clause forces `0 < trunc`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

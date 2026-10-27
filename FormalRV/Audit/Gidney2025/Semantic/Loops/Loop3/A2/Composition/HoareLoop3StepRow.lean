@@ -6,11 +6,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Condition
 
 /-!
-The parsed `gLoop3Step` source row (conditional on its saved record) at the lowered parsed
-body, from its callees' parsed rows, with no callee premise: the two copies and two uncopies
-(`cxCascade`), `powerProduct`, `gidneyModAddSub`, `mxDescending`, `powerProductRelease` and the
-conditional `gidneyModAddBackRec` row, each discharged by its proved parsed row. The inline ANF
-table and the record-controlled `Z` vent are the step's own gates.
+# Parsed `gLoop3Step` source row from its callees' rows
+
+This module proves the parsed `gLoop3Step` source row, conditional on its saved record, at the lowered
+parsed body from its callees' parsed rows, with no callee premise (`row_at`, `source_row_closed`,
+`step_rows`): the two copies and two uncopies (`cxCascade`), `powerProduct`, `gidneyModAddSub`,
+`mxDescending`, `powerProductRelease` and the conditional `gidneyModAddBackRec` row, each discharged by
+its proved parsed row. The inline ANF table and the record-controlled `Z` vent are the step's own gates.
+`row_eq` identifies the A2 family's row with `HoareLoop3RecordGuard.stepRow`, and `stepIn_of_state`,
+`core_eq` and `word_eq` match the channel's labels with the parsed input and output.
 -/
 
 set_option autoImplicit false

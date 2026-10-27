@@ -1,6 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3InnerState
 
-/-! Bounds for the still-fresh parent records, independent of a step implementation. -/
+/-!
+# Bounds for the still-fresh third-loop parent records
+
+This module bounds the still-fresh parent records independently of a step implementation: `future_fit` shows
+that every cell of `future v j k` lies below `dim`.
+-/
 
 set_option autoImplicit false
 

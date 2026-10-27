@@ -2,9 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowFinal
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopLowering
 
 /-!
-The parsed call `gPrimes(cb)` lowers to the prime loop: each loop cell is the parsed call
-`gOnePrime(i, cb + i·width)`, which elaborates to a ground circuit and so lowers alike under the
-loop index's binding, to that prime's body.
+# The parsed `gPrimes` call lowers to the prime loop
+
+This module shows that the parsed call `gPrimes(cb)` lowers to the prime loop (`primes_call_lower`): each
+loop cell is the parsed call `gOnePrime(i, cb + i·width)`, which elaborates to a ground circuit
+(`gOnePrime_ground`) and so lowers alike under the loop index's binding, to that prime's body
+(`cell_lower`). `primes_call_row` states that the call lowers to a command at which the framed `gPrimes` row
+holds.
 -/
 
 set_option autoImplicit false

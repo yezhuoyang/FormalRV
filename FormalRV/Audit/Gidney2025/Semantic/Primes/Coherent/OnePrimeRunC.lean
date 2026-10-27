@@ -3,9 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage5c
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeMerge
 
 /-!
-The framed `gOnePrime` body's fifth call on its master family: the reverse third loop, read at
-each reading of the forward records, clears the residue band; with the forward branch sign its
-sign leaves the reading's own sign `κrec`.
+# Fifth call of the framed `gOnePrime` body on its master family
+
+This module runs the framed `gOnePrime` body's fifth call on its master family (`run5`): the reverse third
+loop, with call values `w5v` and read at each reading of the forward records, clears the residue band; with
+the forward branch sign its sign leaves the reading's own sign `κrec`.
 -/
 
 set_option autoImplicit false

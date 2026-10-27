@@ -1,10 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSupport
 
+/-!
+# The basis reset assertion from the stronger readout row
+
+This module recovers the parsed reset assertion of the basis readout row `oldRow` by consuming the stronger
+coherent source row: it reads the old row's input and output parses and cells (`input_cells`,
+`output_cells`) and proves `old_blockAt`, the old row's block at any command meeting the coherent row.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Recover the former parsed reset assertion by consuming the stronger source row. -/
 
 namespace FormalRV.Audit.Gidney2025
 

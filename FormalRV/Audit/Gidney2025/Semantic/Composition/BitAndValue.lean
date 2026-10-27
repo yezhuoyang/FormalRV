@@ -2,10 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.VentCorrect
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Adders
 
 /-!
-The source's recursive `bitAnd` and the exact coefficient in `ventCorrectAt`.
-The numerical word and its bit properties are the existing `BasisRail.andNN`; only the
-source evaluator's differently named recursion needs a new bridge. Fuel is explicit.
-This retains the vector phase and does not infer a coherent feed-forward channel from a basis row.
+# Source `bitAnd` and the exact vent coefficient
+
+This module bridges the source's recursive `bitAnd` (`parsed_definition`) to the numerical word
+`BasisRail.andNN`, whose bit properties already exist; only the source evaluator's differently named
+recursion needs the bridge (`value_at`, `value_mod`), with explicit fuel. It then evaluates the exact
+coefficient in `ventCorrectAt`: `vent_exponent_value` shows that the exponent is the source's
+`popCountBelow(width, bitAnd(width,mr,y))`, and `vent_phase_matches_source` gives the maintained vector
+action with precisely the coefficient written by the parsed row. The module retains the vector phase and
+does not infer a coherent feed-forward channel from a basis row; records are explicitly assigned by
+`vcIn`.
 -/
 
 set_option autoImplicit false

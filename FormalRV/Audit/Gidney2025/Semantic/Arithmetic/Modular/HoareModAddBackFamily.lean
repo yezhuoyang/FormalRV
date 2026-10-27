@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPoststate
 
 /-!
-Finite spectator labels for the persistent add-back's proposed conditional source row.
-The channel's clean-input premises and selected output are discharged pointwise here.
-The writer interpretation and binding to the parsed source row remain separate obligations.
+# Add-back conditional row: finite spectator labels
+
+This module gives finite spectator labels for the persistent add-back's proposed conditional source row
+(`label`, `Index`, `indices`, `encode`) and discharges pointwise the channel's clean-input premises and
+selected output (`input_facts`, `output_label`, `selected_family`). The writer interpretation and the
+binding to the parsed source row are separate obligations.
 -/
 
 set_option autoImplicit false

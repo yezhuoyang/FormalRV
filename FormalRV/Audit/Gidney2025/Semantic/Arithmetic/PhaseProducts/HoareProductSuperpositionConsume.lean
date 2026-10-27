@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductR
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-!
-Embed arbitrary finite caller families in the product rows' source families. The command
-conclusions use supplied local rows; no product or release channel implementation is used.
+# Caller families embedded in the product rows' source families
+
+This module embeds arbitrary finite caller families in the source families of the product rows (`canonical`,
+`canonical_mem`, `canonical_label_below`, `canonical_release_label`, `canonical_member`) and proves
+`compute_on_superposition` and `release_on_superposition`. The conclusions use the supplied local rows; no
+product or release channel implementation is used.
 -/
 
 set_option autoImplicit false

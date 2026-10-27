@@ -1,7 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Channel
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareLeafContracts
 
-/-! Concrete scalar contexts and closed source rows for the candidate's arithmetic callees. -/
+/-!
+# Callee contexts and closed rows of the A2 candidate
+
+This module gives concrete scalar contexts and closed source rows for the A2 candidate's arithmetic
+callees. It defines the subtraction, release and add-back contexts (`subContext`, `releaseContext`,
+`backContext`) with their values, and proves the callees' rows at them: the two copies (`copies`, from
+the cascade row), the power product (`product`), the subtraction (`subtract`), the release (`release`)
+and the add-back (`back`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

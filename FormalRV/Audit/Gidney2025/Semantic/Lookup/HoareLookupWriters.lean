@@ -3,14 +3,18 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.QParamSpec.Basis.BasisAct
 
-/-! Interpret the coherent lookup's actual source writers using the maintained ANF evaluator.
+/-!
+# Writers of the coherent lookup source row
 
-SPECTATOR SCOPE (2026-09-16).  The family is `Σ z < 2^dim . Σ addr < 2^a . Σ y < 2^W .
-α(z + 2^dim*(addr + 2^a*y))`: the register word `z` on every wire outside the record band
-(`spect`, the two slices written first), the three bands overwriting it (`label`), the record
-band clean on entry (`labelIn`) and unnamed on exit.  A coherent parent presents its entangled
-superposition to this row; a per-basis consumer reads cells off it one basis input at a time
-(the input's own bits are its spectator word). -/
+This module interprets the coherent lookup's actual source writers using the maintained ANF evaluator. At
+spectator scope the family is `Σ z < 2^dim . Σ addr < 2^a . Σ y < 2^W . α(z + 2^dim*(addr + 2^a*y))`:
+the register word `z` on every wire outside the record band (`spect`, the two slices written first), the
+three bands overwriting it (`label`), the record band clean on entry (`labelIn`) and unnamed on exit.
+`layout_of_requires` and `requires_of_layout` relate the source guard to the caller geometry `Layout`,
+and `writers_value`, `family_vector` and `family_density` evaluate the writers and the family. A
+coherent parent presents its entangled superposition to this row; a per-basis consumer reads cells off it
+one basis input at a time, the input's own bits being its spectator word.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

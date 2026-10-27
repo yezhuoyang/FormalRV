@@ -5,15 +5,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRelClassCore
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.PlacedWords
 import FormalRV.Examples.MeasAdder.ShiftedLedger
 
-/-! The three measured reverse cells of Gidney's adder and their relation-class rows
-(approved 2026-09-28): `∀ s < 2 . ∀α`, the words of relation class `s` with a clean record
-`|0⟩_q[cb]` go to the released words, the record unnamed after. `gidneyMeasFirstRev` and
-`gidneyMeasInteriorRev`, which the adder calls, carry placed rows (`∀ base < dim .` first,
-approved 2026-09-29): data wires move by `base`, the record `cb` stays absolute. Each row is proved
+/-!
+# Relation-class rows of the measured reverse cells
+
+This module proves the rows of the three measured reverse cells of Gidney's adder (`ReverseCell`):
+`∀ s < 2 . ∀α`, the words of relation class `s` with a clean record `|0⟩_q[cb]` go to the released words,
+the record unnamed after. `gidneyMeasFirstRev` and `gidneyMeasInteriorRev`, which the adder calls, carry
+placed rows (`∀ base < dim .` first; `placed_row`, `parsedP`): data wires move by `base`, the record `cb`
+stays absolute. The last cell's row is `block`, bound to the parsed gadget by `parsed`. Each row is proved
 from the cell's own gates (`CX`s, then `H`, the measurement, and the conditional `X`/`CZ`/`X`/`X`
-correction): on two words of one class the correction's phase cancels the `X`-basis readout's
-sign (`HoareRelClassCore.relCom_pair_cls`). The naive row over all words is false: on words of
-different classes the record branch keeps a relative sign, so their coherence is lost. -/
+correction): on two words of one class the correction's phase cancels the `X`-basis readout's sign
+(`HoareRelClassCore.relCom_pair_cls`). The naive row over all words is false: on words of different
+classes the record branch keeps a relative sign, so their coherence is lost.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

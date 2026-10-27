@@ -7,9 +7,13 @@ import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.Verifier.ProofGate
 
 /-!
-Actual leaf source bindings, and the agreement of the `ppSpec`/`bit` definitions with GE2021's
-source. Each leaf row is proved from its own parsed source: the product row in
-`HoareLeafContracts`.
+# Leaf source bindings and agreement with GE2021's definitions
+
+This module binds the actual leaf source rows and checks the agreement of the `ppSpec` and `bit`
+definitions with GE2021's source. It parses `g25PowerProductReq` from the Gidney2025 program
+(`powerProduct_has_both_state_columns`), parses both define tables, and proves that they agree on
+`ppNames` and that GE2021's are closed over them (`geDefs_gDefs_agree`, `ppDefinitions_closed`). Each
+leaf row is proved from its own parsed source: the product row in `HoareLeafContracts`.
 -/
 
 set_option autoImplicit false

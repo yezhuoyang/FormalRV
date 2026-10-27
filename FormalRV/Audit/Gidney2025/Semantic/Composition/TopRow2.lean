@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow
 
 /-!
-The clean input: a state the `assumes {{ |0⟩_q[0, dim) }}` writer stabilises is a multiple of the
-all-zero projector.
+# Clean input of the top row
+
+This module proves `clean_input`: a state the `assumes {{ |0⟩_q[0, dim) }}` writer stabilises is its zero
+entry times the all-zero projector. `zero_index_iff` shows that a basis index reads zero on every wire
+exactly when it is the zero index, and `outer_zero_apply` gives the all-zero projector's entries.
 -/
 
 set_option autoImplicit false

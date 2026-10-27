@@ -2,12 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohSpec
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2PhysicalFamily
 
 /-!
-The parsed `gLoop3Step` row consumed on a pair of basis labels. Only the step's parsed row is
-used (through `HoareLoop3A2PhysicalFamily.row_on_superposition`, which consumes a `SourceRow`),
-together with the step's parsed ensures read at each family index: its output writer and its
-phase. For a label whose fixed step cells are clean, the row gives the saved record as a
-classical bit, and each branch moves the pair to the closed-form output labels with the closed
-form phase, after the step's own record band is forgotten.
+# Parsed gLoop3Step row on a pair of basis labels
+
+This module consumes the parsed `gLoop3Step` row on a pair of basis labels. Only the step's parsed row is used
+(through `HoareLoop3A2PhysicalFamily.row_on_superposition`, which consumes a `SourceRow`), together with the
+step's parsed ensures read at each family index: its output writer and its phase. For a label whose fixed step
+cells are clean, the row gives the saved record as a classical bit, and each branch moves the pair to the
+closed-form output labels with the closed-form phase, after the step's own record band is forgotten.
+`stepCells` are the fixed input cells, `stepWord` and `stepPh` the word and phase, and `stepOut` the output
+label at a saved reading; `state_of_cells` and `out_meets` relate the labels to the parsed cells.
 -/
 
 set_option autoImplicit false

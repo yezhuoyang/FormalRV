@@ -10,10 +10,15 @@ import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareConsume
 
 /-!
-Reverse step, statements 3-15 on pair sums: the strict comparison, the conditional arm and its
-comparator stage.
--/
+# Strict reverse step on pair sums: comparison, conditional arm, comparator stage
 
+This module covers statements 3-15 of the third loop's strict reverse step on pair sums. It proves the
+parsed lookup and comparison rows on admitted cross terms (`row_on_pair`), the strict comparison phase from
+two X levels around the comparison row (`strictPhase`, `strict_row_on_pair`), the selected reading branch
+through the second lookup (`cond_lookup_branch`, `lookup2_after_flag`), and the strict comparison block on a
+retained pair-sum marginal (`cond_compare_stage`). In `cond_lookup_branch` the lookup's input admission
+remains an explicit premise.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTelescoping
 
-/-! The discrete-log range follows from the window count and the table bound: each of the `W1`
-windows contributes one table entry below `p - 1`, and `W1 ≤ m < 2^(D - cl)`. -/
+/-!
+# Range of the discrete-log sum
+
+This module shows that the discrete-log range follows from the window count and the table bound: each of the
+`W1` windows contributes one table entry below `p - 1`, and `W1 ≤ m < 2^(D - cl)`. `windows_le_bits` bounds
+the window count by the exponent bits, and `current_sum_lt` gives the range each prime iteration requires,
+without a `dlogAfter` bound hypothesis.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 800000

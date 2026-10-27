@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Readout.HoareLoop3FinalReadout
 
-/-! Interpret the basis gLoop3 output writer (the gLoop3 `ensures` before the 2026-09-29
-coherent spec). The modular power uses the existing source-expression evaluators; all bands use
-the shared cell bridge. -/
+/-!
+# Basis gLoop3 output writer
+
+This module interprets the basis `gLoop3` output writer `output` (the basis-state form of the `gLoop3` output,
+not the coherent row's `ensures`). The modular power `value` uses the existing source-expression evaluators
+(`value_eval`); all bands use the shared cell bridge (`output_cells`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

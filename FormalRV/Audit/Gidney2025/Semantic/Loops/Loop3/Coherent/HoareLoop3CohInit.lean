@@ -3,10 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohSpec
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundParse
 
 /-!
-The coherent `gLoop3` row's input. Its parsed `requires` gives the production layout
-and `top ≤ cb`; its parsed `assumes` is the finite family over `(z, dlog)` of the closed-form
-labels `lab0`, which name every wire; the input state satisfies the branch invariant with no
-record written yet.
+# Input of the coherent gLoop3 row
+
+This module reads the coherent `gLoop3` row's input. Its parsed `requires` gives the production layout and
+`top ≤ cb` (`layout_draft`); its parsed `assumes` is the finite family over `(z, dlog)` of the closed-form
+labels `lab0`, which name every wire (`in_vector`, `in_rest`); and the input state satisfies the branch
+invariant with no record written yet (`brInv_input`).
 -/
 
 set_option autoImplicit false

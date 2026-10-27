@@ -1,25 +1,28 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableSyntax
-/-
-  FormalRV.Audit.Gidney2025.Semantic.LookupTableCircuit —
-  **STEP 6 OF `lookupPP`: THE ANF TABLE LOOP AS A CIRCUIT, LOWERED FROM THE PARSE.**
-
-  `LookupTableLoop.lean` proves what the middle stage of `lookupPP` DOES to a basis function.
-  This file supplies the two arrows that make that a statement about the artifact:
-
-      the parse  --elabAt-->  ground `Circ`  --toBaseCom-->  `tblAllCom`     (§4)
-      `tblAllCom` on a basis state  =  `tblAll`'s basis function             (§3)
-
-  The body is
-      for 0 <= S < 2^a:
-        for 0 <= jOut < W:
-          if (Tanf[tOff + S] >> jOut) % 2 = 1:
-            CX(ppBase+S, posBase + posStride*jOut)
-
-  and the guard reads an ARRAY parameter, so `elab_ite` decides it during elaboration: the cell is
-  either one `CX` or `skip`, never a runtime branch.  That is why `aenv` cannot be `[]` here, as
-  it was for `powerProduct` and `powerProductRelease` — `Tanf` is the table.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering
+
+/-!
+# ANF table loop of `lookupPP` as a lowered circuit
+
+This module turns `LookupTableLoop`'s basis-function statement about the middle stage of `lookupPP` into
+a statement about the artifact, with two arrows: the parse lowers through `elabAt` and `toBaseCom` to the
+command `tblAllCom` (`tbl_cell_lower`, `tbl_inner_lower`, `tbl_loop_lower`), and `tblAllCom` on a basis
+state is `tblAll`'s basis function (`tblAllCom_pure`). `actFold_eq_foldl` identifies the action fold with
+the one `LookupTableLoop` is stated over.
+
+## The loop
+
+The body is
+
+    for 0 <= S < 2^a:
+      for 0 <= jOut < W:
+        if (Tanf[tOff + S] >> jOut) % 2 = 1:
+          CX(ppBase+S, posBase + posStride*jOut)
+
+and the guard reads an array parameter, so `elab_ite` decides it during elaboration: the cell is either
+one `CX` or `skip`, never a runtime branch. That is why `aenv` cannot be `[]` here, as it is for
+`powerProduct` and `powerProductRelease`: `Tanf` is the table.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureSteps
 
 /-!
-Column orthogonality of the parsed readout phase word: summing the phase difference
-`ω(P_s(x0) - P_s(x))` over every outcome word `s < 2^w` gives `2^w` on the diagonal and `0`
-off it.  The top bit of `s` enters only the last stage with weight `2^(g-1)`, so it either
-doubles the sum over the low bits or cancels it against the Hadamard sign `ω(±2^(g-1)) = -1`.
+# Column orthogonality of the parsed readout phase word
+
+This module proves `col_ortho`, the column orthogonality of the parsed readout phase word: summing the
+phase difference `ω(P_s(x0) - P_s(x))` over every outcome word `s < 2^w` gives `2^w` on the diagonal and
+`0` off it. The top bit of `s` enters only the last stage with weight `2^(g-1)` (`colTm_top`), so it
+either doubles the sum over the low bits or cancels it against the Hadamard sign `ω(±2^(g-1)) = -1`
+(`col_pair`); `colPh_ortho` runs the induction on the width over the phase word `colPh`.
 -/
 
 set_option autoImplicit false

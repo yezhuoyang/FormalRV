@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsLabels
 
 /-!
-Where the rounds' labels meet each trip's round labels. The forward records sit
-below the rounds' base or on the saved band; after `u` trips the running label (the `assumes`
-label with residue `l3Old(W3a-2-u)`) is trip `u`'s round `assumes` label at `z` with the rounds'
-region cleared; after the last trip it is the rounds' `ensures` label.
+# Where the rounds' labels meet each trip's round labels
+
+This module shows where the rounds' labels meet each trip's round labels. The forward records sit below the
+rounds' base or on the saved band (`rec_where`); after `u` trips the running label (the `assumes` label with
+residue `l3Old(W3a-2-u)`) is trip `u`'s round `assumes` label at `z` with the rounds' region cleared
+(`meet_in`, with `zClr` the cleared word); after the last trip it is the rounds' `ensures` label (`meet_out`).
 -/
 
 set_option autoImplicit false

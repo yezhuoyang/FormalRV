@@ -3,11 +3,19 @@ import FormalRV.QParamSpec.Hoare.Record.RecordMixtureConsume
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemantic
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphConsume
 
+/-!
+# The complete readout channel from the authored conditional rows
+
+This module reconstructs the complete readout channel by consuming every authored conditional row. Four
+amplitude instances of the parsed row determine every cross term (`selected_pairs`), the source rows also
+establish full record classicality for cross terms (`classical_pairs`), and `mixed_graph` consumes the same
+parsed row on arbitrary finite linear combinations of graph pairs, including mixed spectators.
+`parsed_mixed_graph` binds that consequence to the actual parsed gadget and evaluated arguments.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Reconstruct the complete readout channel by consuming every authored conditional row. -/
 
 namespace FormalRV.Audit.Gidney2025
 

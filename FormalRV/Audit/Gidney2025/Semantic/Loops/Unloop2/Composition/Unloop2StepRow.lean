@@ -1,35 +1,34 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Unloop2StepRow — `gUnloop2Step`, the long-division step's
-  INVERSE.
-
-      gadget gUnloop2Step[q: dlogBase + 3*(n+2), c: cb + 2*n - 1](n, cl, modulus, dlogBase, cb):
-        @ shift(dlogBase): conditionalAddPNC(n, 3*n+1, 2^n - modulus*2^(n-cl), cb)
-        @ shift(dlogBase): addConstNoCarry(n+1, modulus*2^(n-cl), cb + (n-1))
-
-      ensures  {{ |unloop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
-
-  **THE SAME TWO UNITS AS `gLoop2Step`, IN THE OTHER ORDER, WITH OTHER CONSTANTS.**  Nothing
-  about the adders is re-proved: `ConstAdderMaps` states `cB1`/`cB2` at an ARBITRARY constant, and
-  this file only
-
-    §1  assembles the mixture ledger (the record band splits `m+1` then `m+2`, not `m+2` then `m+1`)
-    §2  names the two maps as shifts of `cB2`/`cB1`
-    §3  composes them into `unloop2Step` (`Loop2Arith` §6, numerically validated first)
-    §4  reads the composite at the strided band, and §5 is the row.
-
-  **BOTH BLOCKS SHIPPED WITHOUT SEPARATING THE RECORD BAND FROM THE DATA BAND, AND THAT WAS
-  REPAIRED (2026-08-29).**  `requires` said only `cb + 2*n - 1 ≤ dim`, so `cb = dlogBase + 1` —
-  target bit 0 of the very register the `ensures` describes — was admitted.  Under that overlap
-  the measured adders write their release outcomes ONTO data wires, and a released slot is a 50/50
-  MIXTURE that no computational-basis projector fixes: the `ensures` is FALSE, not merely
-  unprovable.  `ConstAdderMaps.overlap_refutes_the_ensures` is the compiled counterexample, and
-  `dlogBase + 3*(n+2) ≤ cb` (this file's `hqcb`) is now in both blocks' `requires`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdderMaps
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2Value
 import FormalRV.QParamSpec.Basis.StridedBand
+
+/-!
+# Inverse long-division step gUnloop2Step and its row
+
+This module proves the row of `gUnloop2Step`, the inverse of the long-division step:
+
+```
+gadget gUnloop2Step[q: dlogBase + 3*(n+2), c: cb + 2*n - 1](n, cl, modulus, dlogBase, cb):
+  @ shift(dlogBase): conditionalAddPNC(n, 3*n+1, 2^n - modulus*2^(n-cl), cb)
+  @ shift(dlogBase): addConstNoCarry(n+1, modulus*2^(n-cl), cb + (n-1))
+ensures {{ |unloop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+```
+
+It runs the same two units as `gLoop2Step`, in the other order and with other constants. Nothing about the
+adders is re-proved: `ConstAdderMaps` states `cB1`/`cB2` at an arbitrary constant. `MxLC_gUnloop2Step`
+assembles the mixture ledger (the record band splits `m+1` then `m+2`, not `m+2` then `m+1`);
+`u2sMap_eq_shift` names the two maps as shifts of `cB2`/`cB1`; `u2sBoth_state` and its width-generic form
+`u2sBoth_state_at`, which a loop over this gadget composes through, compose them into `unloop2Step`;
+`u2Map_target` reads the composite at the strided band; and `gU2SReq_is_a_full_triple` pins the row.
+
+## Record and data bands
+
+Both blocks' `requires` separate the record band from the data band: `dlogBase + 3*(n+2) ≤ cb` (this file's
+`hqcb`). Without it, `cb = dlogBase + 1` (target bit 0 of the register the `ensures` describes) would be
+admitted; under that overlap the measured adders write their release outcomes onto data wires, and a released
+slot is a 50/50 mixture that no computational-basis projector fixes, so the `ensures` is false, not merely
+unprovable. `ConstAdderMaps.overlap_refutes_the_ensures` is the compiled counterexample.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

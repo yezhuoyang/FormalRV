@@ -4,10 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubActio
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictFamily
 
 /-!
-Forward third-loop step (`gLoop3Step`), statements 1-5: the two address copies, the power
-product, the inline ANF table and the modular subtraction, each copy, product and subtraction
-through its parsed callee row. The input is the parsed coherent family; the subtraction's
-records are forgotten, as its row states.
+# Forward third-loop step, statements 1-5: copies, product, table and subtraction
+
+This module covers statements 1-5 of the forward third-loop step `gLoop3Step`: the two address copies,
+the power product, the inline ANF table and the modular subtraction, each copy, product and subtraction
+through its parsed callee row. The input is the parsed coherent family. `prefix_family` takes it through
+statements 1-4 to the label `loadL`, and `sub_marginal` through statement 5 to `subL`, the subtraction's
+records forgotten, as its row states. `Geo` collects the step's layout facts and `recSub`, `recMx`,
+`recRel`, `recBack` and `band` name its record bands.
 -/
 
 set_option autoImplicit false

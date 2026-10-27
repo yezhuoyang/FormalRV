@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepFamilySum
 
 /-!
-Fourth-loop step on the input family: the label facts of the lookup, subtraction and add-back,
-and the statement-15 coefficient, which under the two table laws is the reading weight alone.
+# Fourth-loop step: side label facts and the statement-15 coefficient
+
+This module gives the label facts of the fourth-loop step's lookup, subtraction and add-back on the input
+family, and the statement-15 coefficient, which under the two table laws is the reading weight alone
+(`c15L_family`, with `readW` the reading weight). `carry_wrap_sign` shows that the comparator's carry sign is
+the add-back readout's wrap sign, and `side_factors` gives one side's reading factors.
 -/
 
 set_option autoImplicit false

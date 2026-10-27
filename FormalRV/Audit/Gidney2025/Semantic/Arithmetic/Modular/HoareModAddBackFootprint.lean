@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackEnvelope
 
 /-!
-The proposed source family's input names every physical wire. Its output forgets exactly
-the conditional adder's scratch records, retaining the deferred flag record and spectators.
+# Add-back source family's footprint
+
+This module shows that the proposed add-back source family's input names every physical wire (`wireList`,
+`writer_wires`, `family_mem`, `input_rest`) and that its output forgets exactly the conditional adder's
+scratch records, retaining the deferred flag record and spectators (`output_rest`).
 -/
 
 set_option autoImplicit false

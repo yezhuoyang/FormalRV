@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductActionConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 
-/-! The two fourth-step product calls consume their actual parsed coherent source row. -/
+/-!
+# Two fourth-step product calls consuming their coherent source row
+
+The two fourth-step product calls consume their actual parsed coherent source row. `values` and `context` bind
+each call, `compute_geometry` and `release_geometry` give the geometry, and `compute_low` and `compute_high`
+evaluate the low and high product calls on a coherent family.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

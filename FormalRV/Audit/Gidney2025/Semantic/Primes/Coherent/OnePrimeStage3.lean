@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStages2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab3
 
 /-!
-The third loop as a branching stage of the branch invariant. Its member labels are spectator-local
-off its record span, saved band, workspace and dlog rail (`Spect3`); its given records are written
-on that region; its parsed given row, read at every reading of the records, gives the branch rows.
-The row's forgotten wires do not depend on the reading.
+# Spectator locality of the third loop's labels
+
+This module prepares the third loop as a branching stage of the branch invariant. Its member labels are
+spectator-local off its record span, saved band, workspace and dlog rail (`Spect3`; `lab0_spect3`,
+`outLab_spect3`); its given records are written on that region (`L3Geo`, `given_not_spect`); and the row's
+`ensures` names the spectator wires and the given records (`outWires_of_spect`, `given_outWires`). The
+branching stage itself is `l3_stage` in `OnePrimeStage3b`.
 -/
 
 set_option autoImplicit false

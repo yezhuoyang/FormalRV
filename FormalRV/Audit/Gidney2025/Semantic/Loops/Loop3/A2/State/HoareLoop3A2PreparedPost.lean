@@ -2,7 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Ch
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2WorkAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
 
-/-! The actual input evolves to the selected family on the exact parsed output footprint. -/
+/-!
+# A2 prepared-postcondition namespace without declarations
+
+This module opens the namespace `HoareLoop3A2PreparedPost` over the A2 lowering, channel, family and footprint
+modules and declares nothing. The statement that the actual input evolves to the selected family on the exact
+parsed output footprint is not proved here.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

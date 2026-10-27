@@ -3,8 +3,16 @@ import FormalRV.QParam.ExE_Loops
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeStepAdmission
 
-/-! The canonical prime-loop body lowers to the same ascending fold used by
-Hoare.Triple.range and Hoare.Triple.marginal_range. No second loop is introduced. -/
+/-!
+# Lowering of the canonical prime-loop body
+
+This module shows that the canonical prime-loop body lowers to the same ascending fold used by
+`Hoare.Triple.range` and `Hoare.Triple.marginal_range`; no second loop is introduced. `comAsc_eq_fold`
+identifies the ascending command representation with the Hoare loop fold, `body_lower` elaborates each
+required cell as the source call at its loop index, and `parsed_call_lower` resolves the source-named
+`gPrimes` call to that fold through the checked gadget binding.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 400000

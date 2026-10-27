@@ -3,11 +3,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.Unloop2Row
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Inverse
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Coherent gUnloop2 row: fields, labels, family and trips
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps the source interfaces, lowering, geometry and label algebra of the coherent `gUnloop2` row.
+It binds the row's fields (`source_fields`, `binders_shape`) and geometry (`Layout`, `layout_of_requires`),
+defines the loop's labels and trip chain (`labL`, `labU`, `cbAt`; `valU_last` shows that after every trip the
+register is back to `x0`), reads the family as a density (`family_vector`, `family_density`) and the writers
+on a clean background as the labels (`input_basis`, `output_basis`), consumes the reverse step row on the
+loop's superposition (`step_on_superposition`), and identifies each trip with the reverse step's lowered body
+(`cell_eq`). It contains no caller proof that uses a callee body or callee-body locality, and none of the
+semantic claims that depended on such proofs; the composition is to be rebuilt through parsed
+pre/postconditions.
 -/
 
 set_option autoImplicit false

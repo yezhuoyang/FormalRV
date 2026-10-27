@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
 
-/-! Retain future record wires when consuming the coherent fourth-step row. -/
+/-!
+# Future record wires retained through the coherent fourth-step row
+
+This module retains future record wires when consuming the coherent fourth-step row. `records` is the current
+record band, and `row_on_records` shows that the row's discard set shrinks to it because the actual command
+avoids future wires, which start and end at zero in the prepared family (`lab0_zero_above`,
+`reset_superOf_zero`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

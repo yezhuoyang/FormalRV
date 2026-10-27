@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpecRs
 
 /-!
-The coherent `gUnloop3` row parsed from the source, with its `assumes` and
-`ensures` spelled as writers and pinned to the parse by `rfl`.
+# Coherent gUnloop3 row as writers
+
+This module parses the coherent `gUnloop3` row from the source, with its `assumes` and `ensures` spelled as
+writers (`tpInW`, `tpOutW`, `tpInKet`, `tpOutKet`) and pinned to the parse by `rfl` (`tp_binders`, `tp_given`,
+`tp_assumes`, `tp_ensures`). `topEndE` is the end of the top's whole record region, and `pyLoop3_body` pins
+the parsed `pyLoop3` define.
 -/
 
 set_option autoImplicit false

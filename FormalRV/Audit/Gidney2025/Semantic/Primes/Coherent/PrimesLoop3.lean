@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLoop2
 
 /-!
-The prime loop on the master family: after the first `n` primes, with their records
-forgotten, the state is the family of the loop labels after `n` primes. Each prime is consumed
-through its framed pair rows only.
+# The prime loop on the master family
+
+This module runs the prime loop on the master family: `loop_inv` states that after the first `n` primes
+(`loopC`, their lowered bodies in sequence), with their records forgotten, the state is the family of the
+loop labels after `n` primes. Each prime is consumed through its framed pair rows only.
 -/
 
 set_option autoImplicit false

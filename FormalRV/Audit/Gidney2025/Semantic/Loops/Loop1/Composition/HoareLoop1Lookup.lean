@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogValues
 
-/-! Evaluate the actual lookup1 table entry: this prime's window logarithm minus the previous
-prime's, modulo 2^D. The subtraction is interpreted only after proving its natural-number
-bound. -/
+/-!
+# Lookup table entry of the first loop
+
+This module evaluates the actual `lookup1` table entry (`lookup1_app_value`): this prime's window
+logarithm minus the previous prime's, modulo `2^D`, the reversible accumulator width. `delta` is the
+entry before that reduction; the subtraction is interpreted only after proving its natural-number bound.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

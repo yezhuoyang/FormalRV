@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesReq2
 
 /-!
-The loop's bookkeeping: the row's fuel (every prime's unit fuel), the residue accumulated by the
-first `k` primes, the loop label after `k` primes (every record clean), each prime's label in the
-caller's names, and the records forgotten by the first `k` primes.
+# Bookkeeping of the prime loop
+
+This module sets up the prime loop's bookkeeping: the row's fuel `pFuel` (every prime's unit fuel), the
+residue `pre` accumulated by the first `k` primes, the loop label `glab` after `k` primes (every record
+clean, the accumulator word reduced modulo `trunc`), each prime's master label `labU` in the caller's names,
+the records `Bk` forgotten by the first `k` primes, and the ordering facts of the row's `requires` (`PGeo`,
+derived by `p_geo`).
 -/
 
 set_option autoImplicit false

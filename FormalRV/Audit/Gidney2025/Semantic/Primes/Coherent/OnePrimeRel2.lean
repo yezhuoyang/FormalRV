@@ -3,8 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunC
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab5
 
 /-!
-The unit's calls against its master label: the relations the label lemmas take, from the unit's
-own `requires`.
+# The unit's calls against its master label
+
+This module derives, from the unit's own `requires`, the relations the label lemmas take for each call of
+the unit against its master label: `w1_rel` for the first loop, `w3_rel` for the third loop, `w4_rel` for
+the fourth loop and `w5_rel` for the reverse third loop.
 -/
 
 set_option autoImplicit false

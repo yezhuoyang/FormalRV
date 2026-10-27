@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopChain
 
 /-!
-The top's six statements composed on the branch invariant (see `TopChain`).
+# Top-level chain: label and frame lemmas
+
+This module supplies the label lemmas the composition of the top's six statements on the branch
+invariant reads (see `TopChain`). The label `L2` after the approximate modexp reads zero below the
+exponent, on the discrete-log band and above `top` (`L2_low`, `L2_dlog`, `L2_high`); the measured stage
+leaves the low wires, the high wires and the discrete-log band alone (`mz_off_low`, `mz_off_high`,
+`mz_off_dlog`); and the three frame changes collapse (`frames_collapse`).
 -/
 
 set_option autoImplicit false

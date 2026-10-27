@@ -2,7 +2,12 @@ import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareLeafContracts
 import FormalRV.QParamSpec.Hoare.DefinitionTransport
 
-/-! Gidney2025's parsed power-product call and its row. -/
+/-!
+# Gidney 2025 parsed power-product call and its row
+
+This module proves `parsed_block`: Gidney 2025's parsed `powerProduct` call lowers to a command that meets
+the parsed row `g25PowerProductReq`, from the leaf contract `HoareLeafContracts.powerProduct_parsed_block`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 10000

@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareConditionalAddSourcePlacement
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceData
 
-/-! Add-back at a caller offset: copy the wrap bit, consume the placed conditional
-source contract, and release into the original absolute persistent record. -/
+/-!
+# Add-back at a caller offset
+
+This module places the add-back at a caller offset: it copies the wrap bit, consumes the placed conditional
+source contract, and releases into the original absolute persistent record. It states the `Layout`, data,
+input and output, the composite `command` with `sequence`, the `placement` with its data, input and output
+facts, `requires_of_layout`, the lowering (`lower`, `call_lower`) and the `frame`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

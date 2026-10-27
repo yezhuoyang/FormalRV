@@ -3,11 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureSteps
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohStages
 
 /-!
-The labels of the framed `gQftMeasure` family. A label is the retained readout label `lab` on the
-row's named wires (gradient band, data word, record band) and the spectator word `z` on every
-other wire (`labZ`). The kickback, the placed adder and the stage move only named wires
-(`FramesIn`), so the retained trip identity (`trip_labels`) and stage identities
-(`update_stage_*`) hold on every spectator.
+# Spectator labels of the framed `gQftMeasure` family
+
+This module defines the labels of the framed `gQftMeasure` family. A label is the retained readout label
+`lab` on the row's named wires (gradient band, data word, record band) and the spectator word `z` on every
+other wire (`labZ`). The kickback, the placed adder and the stage move only named wires (`FramesIn`), so the
+retained trip identity (`trip_labels`) and stage identities (`update_stage_*`) hold on every spectator
+(`trip_labZ`, `stage_labZ`).
 -/
 
 set_option autoImplicit false

@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2OutputFrame
 
-/-! The selected output has the exact arithmetic result, clean helper work
-and its persistent record. No assumption on the discarded scratch outcomes is used. -/
+/-!
+# Arithmetic result, helper work and record of the A2 selected output
+
+The selected output has the exact arithmetic result, clean helper work and its persistent record.
+`output_data` shows that the output meets the add-back placement's output cells at the step's result, and
+`output_record` that the saved slot `rslot` holds bit 0 of the reading `m`; `data_before` and `label_data` are
+the placement facts they use. No assumption on the discarded scratch outcomes is used.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

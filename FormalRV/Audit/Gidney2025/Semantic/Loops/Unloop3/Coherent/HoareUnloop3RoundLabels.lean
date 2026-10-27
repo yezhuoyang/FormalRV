@@ -2,10 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundSign
 
 /-!
-The round row's member labels, as its parsed `assumes` and `ensures` writers write
-them at a member `(z, dlog)`; the forward records' positions (inside `[top, cb)` or on the saved
-band, pairwise distinct); a member is a round `Member`; and the round's output label on a member
-is the `ensures` label.
+# Round row's member labels
+
+This module gives the round row's member labels `inLab` and `outLab`, as its parsed `assumes` and `ensures`
+writers write them at a member `(z, dlog)`; the forward records' positions (inside `[top, cb)` or on the saved
+band, pairwise distinct; `rec_inj`); that a member is a round `Member` (`inLab_member`); and that the round's
+output label on a member is the `ensures` label (`updRes_eq`).
 -/
 
 set_option autoImplicit false

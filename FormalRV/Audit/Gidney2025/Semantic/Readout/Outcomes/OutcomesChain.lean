@@ -6,19 +6,21 @@ import FormalRV.Shor.EkeraHastad.SourceEvent
 import FormalRV.Shor.EkeraHastad.NonzeroSuccess
 
 /-!
-Source-contract and event-window regression checks for Gidney2025.
+# Source-contract and event-window regression checks for Gidney2025
 
-This file does not prove the final outcome chain. The former refutation wrappers
-used a window hypothesis that the current event reader makes contradictory.
-Their generic copies and the wrapper assuming an entire chain have been removed.
-The checks below retain the actual source bindings and the regression that matters:
-the probability reader reaches the full extent of the declared record bands.
+This module holds source-contract and event-window regression checks for Gidney2025; it does not prove the
+final outcome chain. It keeps the actual source bindings (`callees_name_their_units`, `gQftMeasure_binders`,
+`gQftMeasure_given_record`) and the regression that matters: the probability reader reaches the full extent
+of the declared record bands (`first_record_base_below_window`, `probe_eventWidth`, `source_event_width`).
+It also bounds the reference success mass (`ideal_success_mass_ge_sixth`, `ideal_success_mass_ge_eighth`)
+and derives the analytic parameter bounds from the top precondition (`analytic_domain_of_requires`).
 
-The event reads the two record words as recorded (finding S14 of
-docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, owner decision 2026-10-11): no bit reversal is
-applied to them in `source_event_iff` and `source_outcome_iff`. `readout_reverse_eq` is a fact
-about `gQftMeasure`'s own `ensures`, which puts `wordRev(w, r)` on the data wires: that decoder
-is the finite-width bit reversal. It is not part of the event.
+## The event and bit reversal
+
+The event reads the two record words as recorded: no bit reversal is applied to them in `source_event_iff`
+and `source_outcome_iff` (finding S14 of `docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md`).
+`readout_reverse_eq` is a fact about `gQftMeasure`'s own `ensures`, which puts `wordRev(w, r)` on the data
+wires: that decoder is the finite-width bit reversal. It is not part of the event.
 -/
 
 set_option autoImplicit false

@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopCells
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4LoopLabels
 
-/-! The actual fourth-loop source family and its finite vector expansion. -/
+/-!
+# Fourth-loop source family and its vector expansion
+
+This module gives the actual fourth-loop source family and its finite vector expansion. `ampIdx` is the
+amplitude index and `context` and `values` bind each member; `family_vector` and `family_density` give the
+family's vector and density, and `family_mem` its named wires.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

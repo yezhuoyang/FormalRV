@@ -1,24 +1,24 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Unloop2FoldState —
-  **`gUnloop2`'s TWO COLUMNS MEET — AND THEN THE INVERSE COLLAPSES THEM.**
-
-  The mirror of `Semantic/Loop2FoldState.lean`: the state column's bit-action, read at the block's
-  own band, IS the `unloop2StepNat` fold that `Unloop2LoopValue.gPyUnloop2_value` identifies with
-  the `.prog`'s `pyUnloop2`.
-
-  AND THEN ONE MORE STEP THE FORWARD LANE DOES NOT NEED.  `gUnloop2`'s `assumes` is the FORWARD
-  fold and its `ensures` is `x0`, so the row needs the composite to collapse — which is exactly
-  `Loop2Inverse.pyUnloop2_inverts_pyLoop2`.
-
-  THE SIDE CONDITIONS ARE BOTH TRIVIAL HERE, unlike the forward lane's.  `u2sBoth_state_at`'s
-  threshold is `l2thrNat cl modulus (cl+u) < 2^(cl+u)`, and `cl ≤ cl+u` holds outright; its width
-  condition `(cl+u-2)+3 ≤ W` is tightest at the LAST trip, not the first, and reads `D ≤ W`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.Unloop2Row
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.State.Unloop2LoopValue
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Inverse
+
+/-!
+# gUnloop2's state and value columns and the inverse collapse
+
+This module is the mirror of `Loop2FoldState`: the state column's bit-action, read at the block's own band, is
+the `unloop2StepNat` fold that `Unloop2LoopValue.gPyUnloop2_value` identifies with the program's `pyUnloop2`
+(`u2Base_fold_is_unloop2StepNat_fold`, `foldMap_u2F_is_shift`). `u2Base` is the base-zero bit-action of a
+trip: the step's two constant-adder maps in the inverse order. The module then takes one step the forward lane
+does not need: `gUnloop2`'s `assumes` is the forward fold and its `ensures` is `x0`, so the row needs the
+composite to collapse, which is exactly `Loop2Inverse.pyUnloop2_inverts_pyLoop2`. `u2Fold_target_inverts`
+returns `x0` on the forward fold's output and `u2Fold_target_carry` returns the carry residue to `|0⟩`.
+
+## Side conditions
+
+Both side conditions are trivial here, unlike the forward lane's. `u2sBoth_state_at`'s threshold is
+`l2thrNat cl modulus (cl+u) < 2^(cl+u)`, and `cl ≤ cl+u` holds outright; its width condition `(cl+u-2)+3 ≤ W`
+is tightest at the last trip, not the first, and reads `D ≤ W`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

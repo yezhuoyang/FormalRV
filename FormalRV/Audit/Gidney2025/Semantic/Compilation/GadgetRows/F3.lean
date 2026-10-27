@@ -1,5 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.Defs
 
+/-!
+# Gidney2025 gadget rows: the row table's definitions
+
+This module proves the kernel fact `g25_defs`: the row table `xG25_defs` is the source's `define` table
+`xG25_srcDefs` followed by the count functions `g25Cnt`. The check runs by `qppm_kernel_rfl`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

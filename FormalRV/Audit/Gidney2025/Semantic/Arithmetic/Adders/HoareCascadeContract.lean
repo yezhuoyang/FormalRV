@@ -4,12 +4,17 @@ import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Basis.BasisAct
 
-/-! The parsed coherent cascade row AT SPECTATOR SCOPE (2026-09-16): the family is
-`Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` with `|z⟩_q[0, dim)` first and the two bands
-after
-it, so every wire is named and a coherent parent can present its entangled superposition to the
-row.  The geometry is derived at the call context; the circuit action is the maintained
-`ccEnc_step_on`, applied to the whole superposition through `superOf_map`. -/
+/-!
+# The parsed coherent cascade row at spectator scope
+
+This module proves the parsed coherent `cxCascade` row at spectator scope: the family is
+`Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` with `|z⟩_q[0, dim)` first and the two bands after it, so
+every wire is named (`names_all`) and a coherent parent can present its entangled superposition to the row.
+The geometry is derived at the call context (`Geometry`, `geometry_iff`); the circuit action is
+`ccEnc_step_on` (`action`), applied to the whole superposition through `superOf_map`. `block` is the row on
+every admitted superposition, `call_lower` evaluates the caller's arguments before the cascade lowering, and
+`parsed_call_contract` binds the contract to the parsed gadget and the evaluated call.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

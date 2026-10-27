@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesPair
 
 /-!
-The prime loop as a stage of the branch invariant: its member labels are spectator-local on the
-loop's region (the exponent, dlog, accumulator and workspace bands, and every prime's records), so
-its framed pair rows move every admitted label of the caller.
+# The prime loop as a branch-invariant stage
+
+This module makes the prime loop a stage of the branch invariant (`p_stage`): its member labels are
+spectator-local on the loop's region (the exponent, dlog, accumulator and workspace bands, and every prime's
+records; `wordsQ_reg`), so its framed pair rows move every admitted label of the caller.
 -/
 
 set_option autoImplicit false

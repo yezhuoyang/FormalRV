@@ -1,28 +1,27 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Loop2FoldState —
-  **THE TWO COLUMNS OF `gLoop2` MEET.**
-
-  `Semantic/Loop2Row.lean` is the STATE column: `gLoop2`'s lowered call is a mixture ledger whose
-  bit-action is `foldMap (l2F …) (D-cl)`.  `Semantic/Loop2LoopValue.lean` is the VALUE column: the
-  `pyLoop2` its `ensures` cites is the `D-cl`-trip fold of `loop2StepNat` at index `D-1-t`.
-
-  This file is the join: the state column's bit-action, applied to the data band, IS the value
-  column's fold.  One induction over the trip count, whose step is `Loop2StepRow.l2sBoth_state_at`
-  — the WIDTH-GENERIC step lemma, which is why no re-indexing is needed.
-
-  THE WIDTH-GENERIC FORM IS THE POINT.  A loop cannot cite its step's ROW: `gLoop2Step`'s binder
-  is `∀ x < 2^(n+2)`, its OWN register's width, and `gLoop2` feeds it values from a register `2^k`
-  times larger.  `l2sBoth_state_at` sidesteps that by being about the MAP at an arbitrary band
-  width `W`, not about the row.
-
-  EVERY TRIP'S SIDE CONDITIONS COME FROM THE LOOP BOUND, and both are tight at the last trip:
-  `l2sBoth_state_at`'s `m + 3 ≤ W` becomes `D - u ≤ W`, and `thr_lt_of_modulus_lt`'s `cl ≤ n`
-  becomes `cl ≤ D - 1 - u`, which at `u = D-cl-1` reads `cl ≤ cl`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Row
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
+
+/-!
+# Join of `gLoop2`'s state and value columns
+
+This module joins the two columns of `gLoop2`. `Loop2Row` is the state column: `gLoop2`'s lowered call is
+a mixture ledger whose bit action is `foldMap (l2F …) (D-cl)`. `Loop2LoopValue` is the value column: the
+`pyLoop2` its `ensures` cites is the `D-cl`-trip fold of `loop2StepNat` at index `D-1-t`. This module
+shows that the state column's bit action, applied to the data band, is the value column's fold
+(`l2Fold_target`), and that the carry and helper bands stay clean (`l2Fold_target_carry`,
+`l2Fold_target_helper`), by one induction over the trip count (`l2Base_fold_is_loop2StepNat_fold`,
+`foldMap_l2F_is_shift`) whose step is `Loop2StepRow.l2sBoth_state_at`.
+
+## Why the width-generic step
+
+A loop cannot cite its step's row: `gLoop2Step`'s binder is `∀ x < 2^(n+2)`, its own register's width,
+and `gLoop2` feeds it values from a register `2^k` times larger. `l2sBoth_state_at` sidesteps that by
+being about the map at an arbitrary band width `W`, not about the row, so no re-indexing is needed.
+Every trip's side conditions come from the loop bound, and both are tight at the last trip:
+`l2sBoth_state_at`'s `m + 3 ≤ W` becomes `D - u ≤ W`, and `thr_lt_of_modulus_lt`'s `cl ≤ n` becomes
+`cl ≤ D - 1 - u`, which at `u = D-cl-1` reads `cl ≤ cl` (`width_condition_is_the_first_trip`,
+`threshold_condition_is_tight`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

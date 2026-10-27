@@ -2,7 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFrame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CopyGeometry
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1CopyCells
 
-/-! Retained third-step cells and their physical bounds, independent of source positions. -/
+/-!
+# Retained third-step cells and their bounds
+
+This module defines the retained third-step cells and their physical bounds, independent of source positions:
+`controls`, `address`, `products`, `registers`, `rider`, `data`, `records` and `state`. `rider_geometry` shows
+that every retained caller cell is outside the helper and before the arithmetic records; `state_fit`,
+`records_fit` and `operand_mem` give the remaining bounds.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

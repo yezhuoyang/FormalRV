@@ -1,39 +1,39 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.PrepGadgets — **`prepConst` AND `prepMaskedP`, LOWERED.**
-
-  ## WHY THIS FILE EXISTS
-
-  `Gidney2025.prog`'s two constant-preparation gadgets are the remaining pieces between
-  `Semantic/MeasAdderShared.lean`'s adder lowerings and `gLoop2Step`:
-
-      addConstNoCarry(W, d, cb)    = prepConst(W, d)      ; gidneyAddNoCarry(W, cb) ; prepConst(W, d)
-      conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f) ; gidneyAddNoCarry(W, cb) ; prepMaskedP(W,p,f)
-
-  AND THEY ARE THE SAME CIRCUITS `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` SHIPS.
-  Byte for byte modulo the names:
-
-      Gidney2025.prog:1642  prepMaskedP(W, p, flag):  for 0 ≤ j < W: if (p >> j) % 2 = 1: CX(flag, 3*j)
-      gidney_modadd.prog:28    maPrepMasked(bits,N,flag): for 0 ≤ k < bits: if (N >> k) % 2 = 1: CX(flag, 3*k)
-
-  so the `Gate`-level content — `prepareConstRead`, `prepareMaskedConstRead` and their
-  `ascGate` identities — is REUSED, not re-derived.  What is local here is the ~10 lines of
-  elaboration plumbing, and it is local for a reason: the two artifacts differ in the LOOP
-  BINDER (`j` against `k`), which sits in the `VarEnv` the cell is elaborated under, so
-  `CorpusArithModularAdder`'s cell lemmas do not apply as stated.
-
-  **AND `gGadgets` IS NOT `maGadgets`.**  `elabAt` recurses with the WHOLE gadget list and
-  `List.find?` returns the FIRST match, so no lowering transfers for free between two parses.
-  `CorpusArithModularAdder` §3 records the same warning about `maGadgets` vs `gidGadgets`.  Every
-  statement below is about `gGadgets`, settled against `Gidney2025.prog`'s own parse.
-
-  These are lowerings. The explicit source rows for both gadgets are proved in
-  `HoarePrepContracts.lean`; composition into the higher arithmetic callers is separate.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithModularAdder
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Arithmetic.GateShift
+
+/-!
+# Lowering of the constant-preparation gadgets `prepConst` and `prepMaskedP`
+
+This module lowers the two constant-preparation gadgets of `Gidney2025.prog` over `gGadgets`.
+`g_prepConst_lower` shows that `prepConst` lowers to the `Gate` `prepareConstRead` and `g_prepMaskedP_lower`
+that `prepMaskedP` lowers to `prepareMaskedConstRead`, at a symbolic width; `g_prepConst_lowerAt` and
+`g_prepMaskedP_lowerAt` give the same at a base offset through `shiftGate`, and `g_prepConst_is_not_trivial`
+and `g_prepMaskedP_is_not_trivial` are anti-vacuity checks. The explicit source rows of both gadgets are
+proved in `HoarePrepContracts`; composition into the higher arithmetic callers is separate.
+
+## Why the gadgets are lowered here
+
+The two gadgets are the pieces between the adder lowerings of `MeasAdderShared` and `gLoop2Step`:
+
+    addConstNoCarry(W, d, cb)      = prepConst(W, d)    ; gidneyAddNoCarry(W, cb) ; prepConst(W, d)
+    conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f) ; gidneyAddNoCarry(W, cb) ; prepMaskedP(W,p,f)
+
+They are the same circuits that `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` ships, modulo the
+names:
+
+    Gidney2025.prog     prepMaskedP(W, p, flag):   for 0 ≤ j < W: if (p >> j) % 2 = 1: CX(flag, 3*j)
+    gidney_modadd.prog  maPrepMasked(bits,N,flag): for 0 ≤ k < bits: if (N >> k) % 2 = 1: CX(flag, 3*k)
+
+so the `Gate`-level content (`prepareConstRead`, `prepareMaskedConstRead` and their `ascGate` identities) is
+reused, not re-derived. The local part is the elaboration plumbing: the two artifacts differ in the loop
+binder (`j` against `k`), which sits in the `VarEnv` the cell is elaborated under, so the cell lemmas of
+`CorpusArithModularAdder` do not apply as stated.
+
+Also `gGadgets` is not `maGadgets`: `elabAt` recurses with the whole gadget list and `List.find?` returns
+the first match, so no lowering transfers for free between two parses. Every statement here is about
+`gGadgets`, settled against `Gidney2025.prog`'s own parse.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

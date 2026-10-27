@@ -5,8 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoheren
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
 /-!
-Writer algebra for coherent power-product row migration. These finite families use the
-maintained assertion meaning and existing ppSpec word. No source row is migrated here.
+# Writer algebra for coherent power-product families
+
+This module gives the writer algebra for the coherent power-product rows: finite families over the
+maintained assertion meaning and the existing `ppSpec` word (`Index`, `indices`, `encode`, `amplitude`,
+`family`, `writer`, `label`), with `family_vector`, `family_density`, `writer_basis` and the label facts
+`label_product`, `label_address`, `label_off` and `compute_label`. No source row is migrated here.
 -/
 
 set_option autoImplicit false

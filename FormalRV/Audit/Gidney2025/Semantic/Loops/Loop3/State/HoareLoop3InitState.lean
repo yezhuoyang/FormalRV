@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3InitValue
 
-/-! The executed initialization prefix, composed with the shared cell frame and
-sequential Hoare rules. Fixed operands retain the full exponent and caller cells. -/
+/-!
+# Executed initialization prefix of gLoop3
+
+This module composes the executed initialization prefix with the shared cell frame and sequential Hoare rules.
+Fixed operands retain the full exponent and caller cells. `exponent`, `address`, `residue`, `products`,
+`records` and `core` name the cell lists, `lookup_cells` and `core_fit` place them, and `copy_core` copies the
+low window while preserving the complete exponent and all lookup resources.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

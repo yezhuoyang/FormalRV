@@ -11,24 +11,25 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Hoare.GateAvoids
 
 /-!
-**THE TWO CONSTANT-ADDER WRAPPERS AS COHERENT ROWS AT THEIR PLACEMENT** (option A, 2026-09-16).
+# The two constant-adder wrappers as coherent rows at their placement
 
-`addConstNoCarry` and `conditionalAddPNC` are the arithmetic primitives the second loop's step
-calls at `@ shift(dlogBase)`.  Their rows are `∀ base < dim . ∀α .` over a spectator-scoped
-family in ABSOLUTE coordinates: `base` is the placement of the call, every wire is named (the
-ones outside the bands as slices of the spectator word `z`), and the ensures forgets the record
-band only — the shape a coherent parent consumes.
+This module proves the rows of `addConstNoCarry` and `conditionalAddPNC`, the arithmetic primitives the
+second loop's step calls at `@ shift(dlogBase)`. Their rows are `∀ base < dim . ∀α .` over a
+spectator-scoped family in absolute coordinates: `base` is the placement, every wire is named (those outside
+the bands as slices of the spectator word `z`), and the `ensures` forgets only the record band. The rows are
+proved from the lowered bodies (`prep ; gidneyAddNoCarry ; prep` at the offset): the preparations are
+basis-permutation gates, the measured adder is the superposition channel `addNoCarry_superposition`, and the
+record mixture commutes with the second preparation (`cEval_mix`). Their callee rows
+(`prepConst`/`prepMaskedP`, `gidneyAddNoCarry`) are not consumed here.
 
-The rows are proved from the LOWERED bodies (`prep ; gidneyAddNoCarry ; prep` at the offset):
-the preparations are basis-permutation gates (`IsPairChannel.gateCom`), the measured adder is
-the superposition channel `addNoCarry_superposition`, and the record mixture commutes with the
-second preparation (`cEval_mix`).  These units are the boundary of the coherent chain: their own
-callee rows (`prepConst`/`prepMaskedP`, `gidneyAddNoCarry`) are NOT consumed here, and the
-ledger says so.
+## Section map
 
-§1 the rows;  §2 the label algebra of the three gates;  §3 the channel;  §4 the family as a
-density;  §5 the row at its placement (`blockAt`, `parsed_at`);  §6 the basis reading the
-per-basis consumers take (`cells_at`).
+- §1 the rows (`constRow`, `maskedRow`, `row`, `source_fields`).
+- §2 the label algebra of the three gates (`labIn`, `labOut`, `prep_labIn`, `channel_label`).
+- §3 the channel (`channel`).
+- §4 the family as a density.
+- §5 the row at its placement (`placed`, `placed_row`, `parsed_const_at`, `parsed_masked_at`).
+- §6 the placed row consumed at one label, the cells triple read from the row alone (`cells_of_placed`).
 -/
 
 set_option autoImplicit false

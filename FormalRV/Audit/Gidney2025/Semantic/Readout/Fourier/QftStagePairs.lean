@@ -2,12 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftStageFramed
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictSuffix
 
 /-!
-The framed `gQftStage` row read by its caller on basis pairs. From the parsed given row alone
-(any command `C` meeting `SourceRow`), every pair of labels with a clean record moves, on the
-reading `k` of the record, to the pair with the stage wire and the record set to `k`, with the
-Hadamard amplitude `ω(k·b, 2)/√2` of the stage bit `b`; the output is classical on the record.
-A label is the family member at the inverse-Hadamard amplitude table `αf`; pairs follow by
-polarization over the two-point family (`pair_of_two_family`).
+# The framed `gQftStage` row on basis pairs
+
+This module reads the framed `gQftStage` row on basis pairs, as its caller does. From the parsed given row
+alone (any command `C` meeting `SourceRow`), every pair of labels with a clean record moves, on the reading
+`k` of the record, to the pair with the stage wire and the record set to `k`, with the Hadamard amplitude
+`ω(k·b, 2)/√2` of the stage bit `b` (`stage_pair`); the output is classical on the record
+(`stage_classical`). A label is the family member at the inverse-Hadamard amplitude table `αf`; pairs follow
+by polarization over the two-point family (`pair_of_two_family`).
 -/
 
 set_option autoImplicit false

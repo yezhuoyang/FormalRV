@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsSign
 
 /-!
-The rounds row's parsed `assumes` and `ensures` as finite superpositions over the
-members `(z, dlog)`: the labels are `rsIn`/`rsOut`, the `ensures` coefficient carries
-`(-1)^(l3Phase + popCountBelow)`; the `assumes` names every wire and the `ensures` leaves the
-rounds' record region unnamed.
+# Rounds row's parsed assumes and ensures as finite superpositions
+
+This module reads the rounds row's parsed `assumes` and `ensures` as finite superpositions over the members
+`(z, dlog)`: the labels are `rsIn`/`rsOut` (`rs_in_basis`, `rs_out_basis`), the `ensures` coefficient carries
+`(-1)^(l3Phase + popCountBelow)` (`rs_sign_value`); the `assumes` names every wire (`rs_in_rest`) and the
+`ensures` leaves the rounds' record region unnamed (`rs_out_region`).
 -/
 
 set_option autoImplicit false

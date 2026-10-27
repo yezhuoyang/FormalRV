@@ -1,24 +1,28 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Unloop2Row —
-  **`gUnloop2`'s STATE COLUMN — the loop over the INVERSE long-division step.**
-
-  The mirror of `Semantic/Loop2Row.lean`, and strictly SIMPLER in one respect: trip `u` runs
-  `gUnloop2Step` at `n = cl+u`, so the widths `2*(cl+u)-1` GROW and never `Nat`-truncate.  Where
-  `gLoop2`'s layout identity needed a sharp bound (`k+2 ≤ D`, false at `k = D-1`), this one holds
-  for EVERY `k`.
-
-  NUMERICALLY VALIDATED FIRST: `Σ_{j<k} (2*(cl+j)-1) = k*(2cl+k-2)` for every `cl ≥ 2` and every
-  `k`, the sum at `k = D-cl` is the block's declared `(D-cl)*(D+cl-2)`, and the offsets are
-  monotone — all swept before anything was stated.
-
-  THE `Frames` BOUND IS AGAIN AN ARBITRARY `B`, NOT THE TRIP'S `cb`.  `MxLC_gUnloop2Step` proved
-  its framing facts at its own record base; `Frames` is ANTITONE, so those do not transport to the
-  loop's smaller base.  `Unloop2StepRow.Frames_u2sMap1/2` are the extracted forms.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2FoldState
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.Unloop2StepRow
+
+/-!
+# State column of gUnloop2: the loop over the inverse long-division step
+
+This module proves `gUnloop2`'s state column, the loop over the inverse long-division step, as the mirror of
+`Loop2Row`. `gUnloop2Step_lower` lowers the step, `u2_bandOffset_is_the_prog_layout` and
+`u2_full_band_is_the_prog_record_width` fix the loop's record layout, `MxLC_gUnloop2` and `MxLC_gUnloop2_full`
+give the mixture ledger of the first `n` trips and of the block's own declared record band, and `u2Trip_lower`
+and `gUnloop2_lower` lower one trip and the whole call to the chain of trips.
+
+## Layout
+
+Trip `u` runs `gUnloop2Step` at `n = cl+u`, so the widths `2*(cl+u)-1` grow and never truncate in `Nat`. Where
+`gLoop2`'s layout identity needs a sharp bound (`k+2 ≤ D`, false at `k = D-1`), this one holds for every `k`:
+`Σ_{j<k} (2*(cl+j)-1) = k*(2cl+k-2)` for every `cl ≥ 2`, the sum at `k = D-cl` is the block's declared
+`(D-cl)*(D+cl-2)`, and the offsets are monotone.
+
+## Framing bound
+
+The `Frames` bound is an arbitrary `B`, not the trip's `cb`. `MxLC_gUnloop2Step` proves its framing facts at
+its own record base, and `Frames` is antitone, so those facts do not transport to the loop's smaller base;
+`Unloop2StepRow.Frames_u2sMap1` and `Unloop2StepRow.Frames_u2sMap2` are the extracted forms.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

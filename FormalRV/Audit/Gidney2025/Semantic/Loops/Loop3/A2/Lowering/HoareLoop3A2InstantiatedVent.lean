@@ -1,6 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2InstantiatedLeaves
 
-/-! The parsed candidate vent after call-by-value substitution, in any caller environment. -/
+/-!
+# A2 candidate vent after literal substitution
+
+This module lowers the parsed candidate vent after call-by-value substitution, in any caller environment:
+`source_shape` reads the substituted vent, and `cell_lower`, `row_lower` and `vent_lower` lower one cell,
+one row and the whole vent.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

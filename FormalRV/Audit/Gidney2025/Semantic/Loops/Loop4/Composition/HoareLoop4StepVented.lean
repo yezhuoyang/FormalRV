@@ -1,7 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepInputFamily
 
 /-!
-Fourth-loop step: with both vents applied, every lookup-table readout sign cancels.
+# Fourth-loop step with both vents applied
+
+This module shows that, with both vents applied, every lookup-table readout sign of the fourth-loop step
+cancels (`step_vented`). `s15Weight_split` splits the statement-15 weight into its table signs, and
+`tableSign_mul_self` shows that a table sign squares to one.
 -/
 
 set_option autoImplicit false

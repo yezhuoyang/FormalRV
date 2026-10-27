@@ -3,27 +3,31 @@ import FormalRV.Shor.Program.Gidney2025ResidueInterval
 import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 
 /-!
-The masked state of the program against the ideal masked state (finding S2, stage 6, theorem T5).
+# Masked state against the ideal masked state (theorem T5)
 
-`wordKet u e` is the state after the approximate modexp when the accumulator holds the word `e`:
-the uniform superposition over the exponent `y < 2^m` and the mask value `s < 2^maskBits` of the
-labels `|y⟩|e (y, s)⟩` (`TopStart.start_inv` is this family at `e = eA`). `wordDist u e e'` is
-the squared distance of two such states.
+This module proves theorem T5 of finding S2, stage 6: the masked state the program holds after the
+approximate modexp is close to the ideal masked state. `wordKet u e` is that state when the accumulator
+holds the word `e`: the uniform superposition over the exponent `y < 2^m` and the mask value
+`s < 2^maskBits` of the labels `|y⟩|e (y, s)⟩` (`TopStart.start_inv` is this family at `e = eA`).
+`wordDist u e e'` is the squared distance of two such states, and `wordDist_eA_eI_le` and
+`wordDist_eA_eI_le_of_top` bound it by `2δ/W` for the program's word `eA` and the ideal word `eI`.
 
-For each exponent `y` both the program's word `eA` and the ideal word `eI` are `(s + const_y)`
-modulo `trunc`, so the two states are supported, exponent by exponent, on two cyclic intervals of
-`W = 2^maskBits` words whose starts are within cyclic distance `δ = accDelta u` (T4); the
-intervals differ in at most `2δ` words (`Gidney2025ResidueInterval`), and each label weighs
-`1/(2^m · W)`. Hence `wordDist u (eA T u) (eI u) ≤ 2δ/W` (`wordDist_eA_eI_le`).
+## The bound
 
-`wordDist_le_of_offsets` is the same bound on words alone, with no program object: it needs the
-mask to fit the modulus (`2^maskBits ≤ T`, conjunct 11 of the `requires`), so that distinct mask
-values give distinct labels, and the modulus to fit the accumulator rail.
+For each exponent `y` both `eA` and `eI` are `(s + const_y)` modulo `trunc`, so the two states are
+supported, exponent by exponent, on two cyclic intervals of `W = 2^maskBits` words whose starts are
+within cyclic distance `δ = accDelta u` (T4); the intervals differ in at most `2δ` words
+(`Gidney2025ResidueInterval`), and each label weighs `1/(2^m · W)`. Hence
+`wordDist u (eA T u) (eI u) ≤ 2δ/W`. `wordDist_le_of_offsets` is the same bound on words alone, with no
+program object: it needs the mask to fit the modulus (`2^maskBits ≤ T`, conjunct 11 of the `requires`,
+decoded by `mask_fits_of_top`), so that distinct mask values give distinct labels, and the modulus to fit
+the accumulator rail.
 
-**Hypotheses.** `wordDist_eA_eI_le` reads the parsed `requires` and carries the reconstruction
-law `CrtUnits` as a hypothesis, as `eA_near_eI_of_crtUnits` does. `wordDist_eA_eI_le_of_top` has
-no hypothesis besides the parsed `requires`: since 2026-10-11 the law is its 65th conjunct
-(finding S12, `AccumulatorDeviation.crtUnits_of_top`).
+## Hypotheses
+
+`wordDist_eA_eI_le` reads the parsed `requires` and carries the reconstruction law `CrtUnits` as a
+hypothesis, as `eA_near_eI_of_crtUnits` does. `wordDist_eA_eI_le_of_top` has no hypothesis besides the
+parsed `requires`: the law is its 65th conjunct (finding S12, `AccumulatorDeviation.crtUnits_of_top`).
 -/
 
 set_option autoImplicit false

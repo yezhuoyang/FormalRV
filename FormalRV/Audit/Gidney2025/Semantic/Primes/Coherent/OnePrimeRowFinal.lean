@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBlock
 
 /-!
-The framed `gOnePrime` row holds at the unit's body: the `assumes` family is the master
-family on input, the body carries it call by call, and once this prime's records are forgotten the
-state is the `ensures` family.
+# The framed `gOnePrime` row at the unit's body
+
+This module proves that the framed `gOnePrime` row holds at the unit's body: the `assumes` family is the
+master family on input, the body carries it call by call, and once this prime's records are forgotten the
+state is the `ensures` family. `op_blockAt` gives the row at one context, `op_block` the row at the unit's
+body from its callees' parsed rows, and `op_row` the resulting row.
 -/
 
 set_option autoImplicit false

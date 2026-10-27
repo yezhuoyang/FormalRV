@@ -3,11 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Top
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsSign
 
 /-!
-The coherent `gLoop3` row's parsed `ensures` writer. Its bands are the spectator
-below `cb` and above the local region, the exponent, the residue lanes (the final residue on lane
-1), the clean helper, address and products, the records at `l3RecPos` (the given band's wires),
-and the final readout's clean records. Every other wire (the lookup's and the steps' scratch) is
-unnamed.
+# Parsed ensures writer of the coherent gLoop3 row
+
+This module reads the coherent `gLoop3` row's parsed `ensures` writer. Its bands are the spectator below `cb`
+and above the local region, the exponent, the residue lanes (the final residue on lane 1), the clean helper,
+address and products, the records at `l3RecPos` (the given band's wires), and the final readout's clean
+records. Every other wire (the lookup's and the steps' scratch) is unnamed. `outLab` and `outWires` are the
+label and named wires at a member (`out_basis`, `out_wires`), `phase_eq` identifies the trips' phase with the
+parsed `l3Phase`, and `coef_value` evaluates the coefficient.
 -/
 
 set_option autoImplicit false

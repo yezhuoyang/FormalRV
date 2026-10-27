@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepComposition
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureRow
 
-/-! The fourth step's final labels and record sums. The three readout bands are deterministic
-within a branch; the comparison branch is absent for flag outcome zero. -/
+/-!
+# Final labels and record sums of the fourth step
+
+This module gives the fourth step's final labels and record sums. The three readout bands are deterministic
+within a branch; the comparison branch is absent for flag outcome zero. `outLabel` is the final label
+(`g16_outLabel`) and `records` the step's records; the `forget_` lemmas compute the marginal of each branch
+and of `outputDensity`, and `accOut_modular` shows that the labels compute the modular-addition value in the
+source row.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

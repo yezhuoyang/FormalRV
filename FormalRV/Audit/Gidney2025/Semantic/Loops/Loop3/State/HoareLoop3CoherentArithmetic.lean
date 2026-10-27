@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentHandoff
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3ParentPhase
 
-/-! The actual parent table guard determines the coherent successor and its saved sign. -/
+/-!
+# Coherent successor and saved sign from the parent table guard
+
+The actual parent table guard determines the coherent successor and its saved sign. `address`, `result` and
+`borrow` define the step's address, result and borrow; `result_value` and `phase_value` evaluate them, and the
+main result `next_inner` carries the guard to the next inner iteration.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

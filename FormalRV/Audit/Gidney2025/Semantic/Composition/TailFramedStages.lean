@@ -4,9 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductA
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductSpectatorAction
 
 /-!
-The stages of the framed `tailAfterPrimes` read through their callees' rows: the two half
-power products (`powerProduct` rows at the half widths) and the two half releases
-(`powerProductRelease` rows at the tail's release records), each on every admitted family.
+# Stages of the framed tail read through their callees' rows
+
+This module reads the stages of the framed `tailAfterPrimes` through their callees' rows, each on every
+admitted family: the two half power products from the `powerProduct` rows at the half widths
+(`ppL_rows`, `ppH_rows`) and the two half releases from the `powerProductRelease` rows at the tail's
+release records (`relL_rows`, `relH_rows`). It also derives the first loop's geometry from the tail's
+(`geo_of_layout`), places the release bands inside the tail's declared records (`rel_fit`), and shows
+that the tail's own readout and phase cells do nothing on clean rails and records (`mzChain_zero`,
+`phaseCom_zero`).
 -/
 
 set_option autoImplicit false

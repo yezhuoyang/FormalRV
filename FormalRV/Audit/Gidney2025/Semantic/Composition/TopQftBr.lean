@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftStage
 
 /-!
-The framed `gQftMeasure` given row as a record-writing stage of the branch invariant in the
-gradient frame. Each branch of its reading `r` moves an admitted label to the label with the data
-word reversed and the records written, weighted by the parsed readout phase `qφ`, once the
-adders' records are forgotten.
+# Readout as a record-writing stage in the gradient frame
+
+This module proves `qft_stage`: the framed `gQftMeasure` given row is a record-writing stage of the branch
+invariant in the gradient frame. Each branch of its reading `r` moves an admitted label to the label with
+the data word reversed and the records written, weighted by the parsed readout phase `qφ`, once the
+adders' records are forgotten. `frameL` reads a command in the gradient frame, and `classical_frame`
+shows that a classical state stays classical under a frame change that fixes the record projectors.
 -/
 
 set_option autoImplicit false

@@ -15,15 +15,24 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 
 /-!
-**Gidney2025's `tailAfterPrimes` ROW** — the first measuring-spine row proved as its own
-parsed `Block`.  The unit runs the first loop once more at `tOff = P·primeStride` (its `gLoop1`
-callee ROW, consumed as a `Block`), measures and resets the dlog rail (the inlined
-`mzDescending` body, `Semantic/MzOutcomes`), and then, window by window, copies the exponent
-window into the address band, builds both power products, applies the record-conditioned phase
-flips (diagonal, so invisible to the basis cells), releases both products (fresh records), and
-uncopies.  Everything after the first loop is a basis-cell composition (`Triple.seq`,
-`Triple.range`) of the callee rows' cell readings; the record bands are pinned `|0⟩` in the
-row's `assumes` (2026-09-13 source repair) and consumed in address order.
+# Pieces of the `tailAfterPrimes` row: lowering, requirements and window cells
+
+This module supplies the pieces of Gidney2025's `tailAfterPrimes` row. It pins the parsed body
+(`tail_defines`), lowers the first loop, the dlog readout loop and one window (`call_lower`), decodes the
+row's `requires` and table law (`loop1_requires`, `tail_table`), and composes each window's seven
+statements as cells triples (`mz_step`, `copy_core`). The writers `tailInput` and `tailOutput` describe
+one basis member for the cell lemmas `input_cells` and `output_cells`; the spectator-framed coherent row
+itself is proved in `TailFramedRow`.
+
+## The unit
+
+The unit runs the first loop once more at `tOff = P·primeStride` (its `gLoop1` callee row, consumed as a
+cells triple with the tail's record bands riding), measures and resets the dlog rail (the inlined
+`mzDescending` body), and then, window by window, copies the exponent window into the address band,
+builds both power products, applies the record-conditioned phase flips (diagonal, so invisible to the
+basis cells), releases both products into fresh records, and uncopies. Everything after the first loop
+is a basis-cell composition (`Triple.seq`, `Triple.range`) of the callee rows' cell readings; the record
+bands are pinned `|0⟩` in the row's `assumes` and consumed in address order.
 -/
 
 set_option autoImplicit false

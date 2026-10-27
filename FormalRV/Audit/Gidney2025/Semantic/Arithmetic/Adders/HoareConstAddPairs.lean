@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 
 /-!
-The placed constant adders' parsed rows on pairs of labels. Polarizing the row at four amplitude
-tables gives every off-diagonal pair of family members; any label whose ancilla rails and record
-band are clean is a family member below `dim`, so the row acts on such pairs from the row alone.
+# Placed constant-adder rows on pairs of labels
+
+This module applies the placed constant adders' parsed rows to pairs of labels. Polarizing the row at four
+amplitude tables gives every off-diagonal pair of family members (`row_on_tables`, `row_on_members`); any
+label whose ancilla rails and record band are clean is a family member below `dim` (`canonical`,
+`canonical_mem`, `labIn_canonical`), so the row acts on such pairs from the row alone (`row_on_clean`).
 -/
 
 set_option autoImplicit false

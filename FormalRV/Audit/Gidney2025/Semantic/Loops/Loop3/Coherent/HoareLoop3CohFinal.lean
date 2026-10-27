@@ -3,10 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Top
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
 
 /-!
-The coherent `gLoop3` row closed. The final Z readout (its parsed framed row) leaves
-the last trip's family unchanged; the given band selects the branch of the stage-order key that
-holds the given reading; with the unnamed scratch forgotten, that branch is the parsed `ensures`
-family with the `l3Phase` sign.
+# Closed coherent gLoop3 row
+
+This module closes the coherent `gLoop3` row. The final Z readout (its parsed framed row) leaves the last
+trip's family unchanged (`final_stage`); the given band selects the branch of the stage-order key that holds
+the given reading; with the unnamed scratch forgotten, that branch is the parsed `ensures` family with the
+`l3Phase` sign. `l3_at` is the row at one binding of its parsed binders, and `l3_row` is the coherent `gLoop3`
+source row at the lowered parent, from its callees' parsed rows alone.
 -/
 
 set_option autoImplicit false

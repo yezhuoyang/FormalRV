@@ -1,6 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2CoherentUse
 
-/-! Reindex a coherent caller family into the actual conditional third-step source row. -/
+/-!
+# Coherent caller family reindexed into the A2 step row
+
+This module reindexes a coherent caller family into the actual conditional third-step source row. The
+fiber amplitude `fiberAmp` collects the caller's members by index (`fiberAmp_encode`,
+`amplitude_fiber`), `prepared_input` and `prepared_output` read the row's columns at it, and
+`row_on_family` gives the command's action on the family, with the supplied row as the only premise
+about that action.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

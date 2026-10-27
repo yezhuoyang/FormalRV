@@ -2,11 +2,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Row
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# `gLoop2` row: writers, labels and family
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module supplies the source interfaces, geometry and label algebra of the parsed `gLoop2` row
+`loopRow`. It reads the row's writers and fields (`source_fields`, `input`, `output`, `family`) and its
+layout (`Layout`, `layout_of_requires`); defines the loop's label `labL`, the register value `valT` and
+label `labT` after `k` trips, and each trip's record base `cbAt`; shows the family as a density
+(`family_vector`, `family_density`) and the writers on a clean background as the labels (`input_basis`,
+`output_basis`); and reads the step row on the loop's superposition at the fiber amplitude
+(`step_on_superposition`). No callee body or callee-body locality is used here; the loop's row is
+composed from the parsed step row in `HoareLoop2Source`.
 -/
 
 set_option autoImplicit false

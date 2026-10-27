@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackDelta
 import FormalRV.QParamSpec.Hoare.SourceRows
 
-/-! The canonical parsed add-back conditional row, at its actual placed command. -/
+/-!
+# The canonical parsed add-back conditional row
+
+This module proves the canonical parsed add-back conditional row at its actual placed command. It reads the
+parsed fields (`source_fields`, `binders_shape`, `layout_of_requires`), obtains the row at a placement from
+the conditional-adder callee (`at_from_child`, `at_row`), and proves `placed`, `prepared` and `parsed`, with
+the admission `minimal_admission`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

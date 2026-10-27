@@ -1,10 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Constant-adder row on a parent's superposition
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module reads the placed constant-adder rows on a parent's superposition. It re-indexes a superposition
+so that the amplitudes of a fiber add (`superOf_reindex`, `superOf_congr_amp`), defines the fiber amplitude
+`fiberAmp`, shows that the leaf's family at that amplitude is the parent's superposition (`amplitude_fiber`,
+`prepared_input`, `prepared_output`), applies the placed row to it (`row_on_superposition`), and states the
+clauses on the row constants and what the placed body avoids (`placed_const`, `placed_masked`). The caller
+proofs that used a callee body or callee-body locality are not in this module; their composition is to be
+rebuilt through the parsed pre/postconditions.
 -/
 
 set_option autoImplicit false

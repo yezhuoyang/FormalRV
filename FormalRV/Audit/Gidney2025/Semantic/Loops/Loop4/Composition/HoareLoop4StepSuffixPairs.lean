@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictSuffix
 
 /-!
-Fourth-loop step: the products, the two phaseup grids and the releases on one pair of labels.
-The data labels return, multiplied by the grids' coefficients on the product labels.
+# Fourth-loop step suffix on one pair of labels
+
+This module carries the fourth-loop step's products, the two phaseup grids and the releases on one pair of
+labels. The data labels return, multiplied by the grids' coefficients on the product labels (`suffix_pair`,
+with `ventPhase` the coefficient); `products_pair`, `vent_loop_pair` and `releases_pair` treat the three
+stages.
 -/
 
 set_option autoImplicit false

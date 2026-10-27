@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackBasisLabels
 
-/-! A parent consumes the canonical conditional add-back row on its own labels.
-The existing cell premises determine the canonical label at every physical wire;
-fiber amplitudes retain arbitrary spectator correlations and the wrap phase. -/
+/-!
+# Canonical conditional add-back row consumed on caller labels
+
+A parent consumes the canonical conditional add-back row on its own labels. The existing cell premises
+determine the canonical label at every physical wire; fiber amplitudes retain arbitrary spectator correlations
+and the wrap phase. `row_on_labels` applies the row on the caller's labels and `row_on_label_mixture` applies
+it on mixed caller labels with arbitrary spectators.
+-/
 
 set_option autoImplicit false
 

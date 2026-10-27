@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TailFramedRow
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimePair
 
 /-!
-The framed `tailAfterPrimes` row on a pair of its members: polarized over its amplitude table,
-the tail moves the pair of input labels to the pair of output labels once its records are
-forgotten.
+# Framed `tailAfterPrimes` row on a pair of members
+
+This module proves `t_pair`: the framed `tailAfterPrimes` row on a pair of its members. Polarized over
+its amplitude table, the tail moves the pair of input labels to the pair of output labels once its
+records `tR` are forgotten. `t_in_col` and `t_out_col` read the `assumes` and `ensures` family columns,
+and `t_rest` shows that the `ensures` leaves exactly the tail's records unnamed.
 -/
 
 set_option autoImplicit false

@@ -2,11 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3InnerState
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2ParentIntended
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Frame
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Inner third-loop handoff: kept cells and future records
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module supplies the geometry and label algebra of the inner third-loop handoff: the stable cells
+`kept` outside an inner call's rider and their partition (`stable_partition`, `kept_outside`), the
+future records and their fit (`future_fit`, `future_next`, `future_outside`, `records_in_future`), and
+the child's input cells (`child_input`, `inner_fit`). Caller proofs that use a callee body or callee-body
+locality are not part of this module; the composition is to be rebuilt through parsed
+pre/postconditions (see the semantic gap map).
 -/
 
 set_option autoImplicit false

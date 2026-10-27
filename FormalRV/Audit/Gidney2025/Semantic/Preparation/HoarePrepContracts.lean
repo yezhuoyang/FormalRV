@@ -4,8 +4,16 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.CondAddTightFlag
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QParamSpec.CallFrameTwoWindow
 
-/-! Source contracts for the two constant-read preparations. The maintained arithmetic
-actions supply the implementation; the local support rule retains all unnamed wires. -/
+/-!
+# Source contracts of the two constant-read preparations
+
+This module proves the source contracts of the constant-read preparations `prepConst` and `prepMaskedP`,
+parsed as `constRow` and `maskedRow`. The maintained arithmetic actions `prepareConstRead` and
+`prepareMaskedConstRead` supply the implementation (`const_cells`, `masked_cells`), and the local support
+rule retains all unnamed wires. `const_block` and `masked_block` give the two rows, `const_parsed` and
+`masked_parsed` the parsed rows, and `source_coverage` shows that both rows bind the actual source gadgets
+and that neither gadget body has child calls.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

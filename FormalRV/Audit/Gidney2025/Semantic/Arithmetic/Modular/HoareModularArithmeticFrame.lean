@@ -1,11 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAdderReadoutChain
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPlacement
 
-/-! Retained modular-arithmetic module boundary.
+/-!
+# Modular-arithmetic module boundary
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module declares nothing: it imports the adder readout chain and the placed add-back as the boundary of
+the modular-arithmetic proofs. Proofs that used callee-body locality are not here; the whole-parent
+composition is open and is to be rebuilt through parsed pre/postconditions.
+-/
 
 set_option autoImplicit false
 

@@ -1,6 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CallerLayout
 
-/-! The actual prime parent supplies the relative-origin guard for all saved loop records. -/
+/-!
+# Relative-origin guard for saved third-loop records
+
+The actual prime parent supplies the relative-origin guard for all saved loop records. `originGuard` is the
+guard, `source_origin` reads it from the source, and `caller_origin` and `caller_origin_clause` establish it
+at the caller.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

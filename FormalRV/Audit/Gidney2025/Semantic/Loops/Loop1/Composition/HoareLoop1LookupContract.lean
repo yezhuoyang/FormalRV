@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCells
 
-/-! The first loop's record stride, its parent and call environments, and the layout its
-parsed `requires` guarantees.  (Repair A, 2026-09-15: the window no longer calls `lookupPP`; the
-power product, the table, the vent and the release are separate statements, lowered in
-`HoareLoop1Lowering`.) -/
+/-!
+# First-loop record stride, environments and layout
+
+This module defines the first loop's record stride `recordStride`, its parent and call environments
+`parentEnv` and `callEnv`, and the layout `LoopLayout` its parsed `requires` guarantees
+(`loop_layout_of_requires`). The window does not call `lookupPP`: the power product, the table, the vent
+and the release are separate statements, lowered in `HoareLoop1Lowering`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

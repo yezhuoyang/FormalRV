@@ -2,8 +2,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CxCascade
 import FormalRV.QParamSpec.Basis.BasisAct
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
-/-! The tail copies the same clipped exponent window as gLoop1. The source guard
-admits both calls, and the existing cascade action proves their zero extension. -/
+/-!
+# Exponent-window copy of the tail
+
+This module shows that the tail copies the same clipped exponent window as `gLoop1`. `parsed_copy` and
+`parsed_uncopy` read the copy and uncopy calls (`cxCascade`) from the parsed window body, `geometry`
+derives their layout from the actual tail `requires`, including its padded workspace, and
+`copy_pre_of_tail` proves every clause of the parsed coherent cascade contract at the call. The source
+guard admits both calls, and `copy_family` and `parsed_copy_channel` transport all off-diagonal terms
+through the existing cascade action, which proves their zero extension. The regressions
+`partial_window_regression` and `padding_bit_regression` pin concrete admitted windows on which the
+clipped width reads nothing outside the three-bit exponent and copies no padding bit into the phase
+address.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 8000

@@ -6,9 +6,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunD
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeReq3
 
 /-!
-The framed `gOnePrime` body on its master family, call by call: the six calls' stages composed
-on the branch invariant, the third loop's records merged, and the state left once every call's
-records are forgotten.
+# The framed `gOnePrime` body on its master family
+
+This module runs the framed `gOnePrime` body (`body`) on its master family, call by call: the six calls'
+stages composed on the branch invariant, the third loop's records merged, and the state left once every
+call's records (`allRecs`) are forgotten. `one_prime_chain` states that each member then holds the next
+prime's dlog word and its accumulator plus the prime's contributions, modulo `trunc`.
 -/
 
 set_option autoImplicit false

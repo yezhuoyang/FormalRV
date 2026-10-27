@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundArith
 
 /-!
-The halves' accumulators and HalfB's wrap phase at the round's table values. On the
-new residue `fsum(old)` HalfA's accumulator is `old`; from it HalfB's accumulator returns to `0`,
-and each HalfB trip's wrap bit is the complement of the matching forward step's.
+# Halves' accumulators and HalfB's wrap phase at the round's table values
+
+This module evaluates the halves' accumulators and HalfB's wrap phase at the round's table values. On the new
+residue `fsum(old)` HalfA's accumulator is `old` (`accN_eq`, the reverse partial sum `asumA`); from it HalfB's
+accumulator returns to `0` (`accNB_eq`, the partial sum `bsum`), and each HalfB trip's wrap bit is the
+complement of the matching forward step's (`phK_eq`).
 -/
 
 set_option autoImplicit false

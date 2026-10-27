@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundCanon
 
 /-!
-The round's four calls as retained-marginal stages on a weighted pure family. Each
-stage uses only its callee's pair action on admitted labels (read from the callee's parsed row
-elsewhere): HalfA forgets its record band, the vent multiplies by its record signs, the swap
-permutes labels, HalfB forgets its record band and multiplies by its wrap signs.
+# Round's four calls as retained-marginal stages
+
+This module runs the round's four calls as retained-marginal stages on a weighted pure family. Each stage uses
+only its callee's pair action on admitted labels (read from the callee's parsed row elsewhere): HalfA forgets
+its record band, the vent multiplies by its record signs, the swap permutes labels, HalfB forgets its record
+band and multiplies by its wrap signs. `fam_stage1` is one stage and `round_chain` the four stages.
 -/
 
 set_option autoImplicit false

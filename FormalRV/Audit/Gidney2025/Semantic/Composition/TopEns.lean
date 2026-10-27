@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopDist2
 
 /-!
-The `ensures` column of `gidney2025` at the top's output: the discrete-log rail above the
-gradient (which sits on the rail's first `gradBits` cells) and the accumulator rail read zero.
-Every branch of the composed invariant is a family whose labels hold zero there, and these wires
-are neither forgotten nor in the gradient frame, so the output is supported on them reading zero.
+# `ensures` column of `gidney2025` at the top's output
+
+This module proves the `ensures` column of `gidney2025` at the top's output: the discrete-log rail above
+the gradient, which sits on the rail's first `gradBits` cells, and the accumulator rail read zero
+(`top_rails_of`, `top_rails`). Every branch of the composed invariant is a family whose labels hold zero
+there (`lab6_adm`), and these wires are neither forgotten nor in the gradient frame, so the output is
+supported on them reading zero (the projector `Pe`).
 -/
 
 set_option autoImplicit false

@@ -2,9 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopLower
 import FormalRV.QParamSpec.GenvCongr
 
 /-!
-The parsed top program `gidney2025` lowers to the sequence of its statements' lowerings: the
-exponent Hadamards, `gApproxModexp(top)`, the measured accumulator, the gradient preparation and
-the two readouts at their record bases.
+# Lowering of the parsed top program
+
+This module proves `top_lower`: the parsed top program `gidney2025` lowers to the sequence `topCmd` of
+its statements' lowerings, namely the exponent Hadamards, `gApproxModexp(top)`, the measured
+accumulator, the gradient preparation and the two readouts at their record bases. `top_lower_in` states
+the same for the program with its approximate modexp call naming any gadget (`progWith`), in a gadget
+table that elaborates the other statements (`topCallees`) as Gidney2025's, and `mz_top_lower` lowers the
+measured accumulator's call at the top's arguments.
 -/
 
 set_option autoImplicit false

@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Prod
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 
 /-!
-Release inputs for the fourth step's prepared source family. The future-zero premise is
-discharged by that family's bounded spectator word, rather than added to its source guard.
+# Release inputs of the fourth step's prepared source family
+
+This module gives the release inputs for the fourth step's prepared source family. The future-zero premise is
+discharged by that family's bounded spectator word, rather than added to its source guard:
+`input_future_zero`, `g11_future_zero`, `g13_future_zero` and `g14_future_zero` discharge it at each stage,
+and `low_product_input` and `high_product_input` give the two releases' product inputs.
 -/
 
 set_option autoImplicit false

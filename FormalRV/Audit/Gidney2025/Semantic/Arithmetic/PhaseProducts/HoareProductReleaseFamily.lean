@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductF
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupWriters
 
 /-!
-The release family explicitly prepares fresh records and retains spectators below their base.
-The actual source migration and its Block/locality wrapper remain separate obligations.
+# Release family: fresh records and spectators
+
+This module states the coherent release family: it prepares fresh records explicitly (`recordBand`, `input`,
+`input_prepared`, `release_prepared`) and keeps spectators below their base (`spectator`, `spectatorInput`,
+`spectatorOutput`, `member`, with `spectator_basis` and `spectator_member_basis`). The source binding and
+its `Block`/locality wrapper are separate obligations.
 -/
 
 set_option autoImplicit false

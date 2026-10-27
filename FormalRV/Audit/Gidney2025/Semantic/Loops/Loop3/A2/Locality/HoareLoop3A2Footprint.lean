@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2PostWriter
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Contexts
 
-/-! The parsed five-sum postcondition forgets exactly its local scratch band. -/
+/-!
+# Footprint of the parsed A2 postcondition
+
+This module shows that the parsed five-sum postcondition forgets exactly its local scratch band:
+`sum_mem_const` and `family_mem_const` read the wires a constant sum family names, `target_mem` places
+the target's wires, and `output_rest` identifies the unnamed wires of the output with the scratch band.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

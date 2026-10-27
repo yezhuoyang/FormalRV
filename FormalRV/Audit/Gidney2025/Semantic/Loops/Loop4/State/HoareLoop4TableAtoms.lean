@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4TableLaws
 
-/-! Numeric equivalences for the three source table clauses, at arbitrary call contexts.  The
-lookup value is bounded by `Mtrunc(modN, shT) ≤ trunc` (the rows' own clause); `trunc` may be `0`,
-where the source's `x % 0 = 0` agrees with the natural-number form. -/
+/-!
+# Numeric forms of the three fourth-loop table clauses
+
+This module proves numeric equivalences for the three source table clauses, at arbitrary call contexts. The
+lookup value is bounded by `Mtrunc(modN, shT) ≤ trunc` (the rows' own clause; `window_le`); `trunc` may be
+`0`, where the source's `x % 0 = 0` agrees with the natural-number form (`srcMod_sub_self`). `lawRhs` and
+`law_cmp_iff` read both table laws, `comparisonRhs` and `comparison_cmp_iff` the comparison clause, and
+`ventAtom` and `vent_atom_iff` the vent atom.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

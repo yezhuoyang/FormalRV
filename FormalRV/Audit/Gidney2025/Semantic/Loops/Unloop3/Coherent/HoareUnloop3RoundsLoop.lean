@@ -1,12 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsMeet
 
 /-!
-The rounds loop as `loop_chain` over the round's parsed row. Trip `u` admits the
-members of trip `u`'s round (any `z`, so the earlier trips' forgotten bands are free), acts on
-them by the round row's pair action (`rdR_members`, whose `requires` is rebuilt by
-`roundReq_of` from the rounds' own `requires`), and moves the running label by writing the next
-residue. The loop's output, with the rounds' region forgotten, is the rounds' `ensures` family
-times the trips' round phases.
+# Rounds loop as a chain over the round's parsed row
+
+This module runs the rounds loop as `loop_chain` over the round's parsed row. Trip `u` admits the members of
+trip `u`'s round (`rAdm`; any `z`, so the earlier trips' forgotten bands are free), acts on them by the round
+row's pair action (`trip_rows`, through `rdR_members`, whose `requires` is rebuilt by `roundReq_of` from the
+rounds' own `requires`), and moves the running label by writing the next residue (`rPi`). The loop's output,
+with the rounds' region forgotten, is the rounds' `ensures` family times the trips' round phases
+(`rounds_family`).
 -/
 
 set_option autoImplicit false

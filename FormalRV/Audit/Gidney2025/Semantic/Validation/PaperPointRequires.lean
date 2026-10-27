@@ -10,30 +10,33 @@ import FormalRV.Shor.Witness.RSA2048Residue.Logs
 import FormalRV.Shor.Witness.RSA2048Residue.Distinct
 
 /-!
-The RSA-2048 paper point of the generalized `Gidney2025.prog`, at which the parsed top
-`requires` of `spec gidney2025` (65 conjuncts) holds, so the top row's `requires` is satisfiable at
-the paper's instance: `N = RSA2048.N` (2048 bits), `baseG = g = 5`, `baseH = 5^(-ehD) mod N`
-(`g^ehD * baseH ≡ 1`), `ehLogD = ehD` (Ekerå's offset reduction at `ehM = 1023`),
-`m = 1280 = mx + my` with `mx = 1152`, `my = 128`, the residue system of `P = 21696` primes below
-`2^21`, `trunc = N // 2^2015 = 4753864465` and `maskBits = 28`
-(`Resource/Inputs/Instance/rsa2048.inputs`).
+# The parsed top `requires` holds at the RSA-2048 paper point
+
+This module proves `paper_point_satisfies_parsed_requires`: at the RSA-2048 paper point of the generalized
+`Gidney2025.prog` every one of the 65 conjuncts of the parsed top `requires` of `spec gidney2025` holds, so
+the top row's `requires` is satisfiable at the paper's instance: `N = RSA2048.N` (2048 bits),
+`baseG = g = 5`, `baseH = 5^(-ehD) mod N` (`g^ehD * baseH ≡ 1`), `ehLogD = ehD` (Ekerå's offset reduction at
+`ehM = 1023`), `m = 1280 = mx + my` with `mx = 1152`, `my = 128`, the residue system of `P = 21696` primes
+below `2^21`, `trunc = N // 2^2015 = 4753864465` and `maskBits = 28`
+(`Resource/Inputs/Instance/rsa2048.inputs`). `paper_point_tables` shows that the point's context carries the
+certified instance tables.
+
+## The arrays and how each clause is discharged
 
 The arrays are the kernel-checked certificates of `FormalRV.Shor.Witness.RSA2048Residue`:
-`Pmod[i] = primes[i]`, `Pm1[i] = primes[i] - 1`, `Gpr[i] = gens[i]` (Lucas certificates),
-`DLW[n] = dwT n` (the window discrete logarithms, `Classical.choose` of the existence theorem),
-and `Tanf`/`Tbar` the constructed lookup tables of `PaperPointTables` (their laws:
-`PaperPointTableLaws`).  Every clause quantified
-over `i < P` is discharged by a certificate theorem at the bound index (`primes_bounds`,
-`gens_fermat`, `dwT_law`) together with the general lemmas (`dlogAfter_app_value`,
-`current_sum_lt`, `gPyLoop2_value`, `source_compatibility`); no index range is enumerated.  The
-two conditions on the residue-system modulus are the certificate theorems `prod_bound`
-(`N^214 ≤ ∏ primes`) and `deviation_bound` (`2^33 * |∏ primes bmod N| < N`), read at
-`resProd(P)` through `resProdN_eq_list_prod`; the relation of the two bases is `baseH_rel`.  The
-kernel evaluates `N / 2^2015 = 4753864465` and the two instance literals `N`, `ehD` once.
-The last conjunct, `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (finding S12: the primes
-are a residue system), is the reconstruction law `CrtUnits TR 21696`
-(`PaperPointAccumulator.paper_point_crtUnits`: the 21696 certified primes are distinct), read at
-the parsed clause through `HoareResidueReconstruction.holds_crtClause_iff`.
+`Pmod[i] = primes[i]`, `Pm1[i] = primes[i] - 1`, `Gpr[i] = gens[i]` (Lucas certificates), `DLW[n] = dwT n`
+(the window discrete logarithms, `Classical.choose` of the existence theorem), and `Tanf`/`Tbar` the
+constructed lookup tables of `PaperPointTables` (their laws: `PaperPointTableLaws`). Every clause quantified
+over `i < P` is discharged by a certificate theorem at the bound index (`primes_bounds`, `gens_fermat`,
+`dwT_law`) together with the general lemmas (`dlogAfter_app_value`, `current_sum_lt`, `gPyLoop2_value`,
+`source_compatibility`); no index range is enumerated. The two conditions on the residue-system modulus are
+the certificate theorems `prod_bound` (`N^214 ≤ ∏ primes`) and `deviation_bound`
+(`2^33 * |∏ primes bmod N| < N`), read at `resProd(P)` through `resProdN_eq_list_prod`; the relation of the
+two bases is `baseH_rel`. The kernel evaluates `N / 2^2015 = 4753864465` and the two instance literals `N`,
+`ehD` once. The last conjunct, `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (finding S12: the
+primes are a residue system), is the reconstruction law `CrtUnits TR 21696`
+(`PaperPointAccumulator.paper_point_crtUnits`: the 21696 certified primes are distinct), read at the parsed
+clause through `HoareResidueReconstruction.holds_crtClause_iff`.
 
 The statement is at every fuel `F + 44000`: `dlogAfter(P+1, y)` unfolds `P + 1 = 21697` times.
 -/

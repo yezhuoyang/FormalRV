@@ -3,8 +3,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPR
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
 /-!
-The existing lowered product and release commands on spectator-scoped writer families.
-These are preparation lemmas for source migration, not implementations of a new source row.
+# Product and release commands on spectator-scoped families
+
+This module applies the existing lowered product and release commands to spectator-scoped writer families:
+`prepared_family`, `compute_prepared`, `release_label`, `release_family` and `release_marginal`, with the
+records `records`. These are preparation lemmas for the source rows, not implementations of a new source
+row.
 -/
 
 set_option autoImplicit false

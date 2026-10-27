@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTelescoping
 
-/-! Source evaluation of dlogAfter. The accumulator invariant is the selected
-previous-prime table sum modulo 2^D, including the final clearing iteration. -/
+/-!
+# Source evaluation of `dlogAfter`
+
+This module evaluates the source's `dlogAfter` recurrence. The accumulator invariant is the selected
+previous-prime table sum modulo `2^D`, including the final clearing iteration: `dlogAfter_app_value` shows
+that the recurrence telescopes across all processed primes, and `dlogAfter_tail_zero` that the final source
+iteration clears the accumulator for every exponent word.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

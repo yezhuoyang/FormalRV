@@ -1,25 +1,16 @@
-/-
-  FormalRV.Audit.Gidney2025.ResourceWitness — **§31's NUMERIC CONTROLS, IN THEIR OWN MODULE BECAUSE
-  THE ELABORATOR RAN OUT OF MEMORY.**
-
-  THIS SPLIT IS A MEASUREMENT, NOT A PREFERENCE.  With all five of §31's and §32's numeric
-  controls inside `ResourceProof.lean` the build FAILED — `(kernel) excessive memory consumption
-  detected` at three of them.  Moving all five into ONE module then failed too, and differently:
-  `excessive memory consumption detected at 'interpreter'`, i.e. it was `decide`'s ELABORATION, not
-  the kernel replay.  So they are split TWO ways, and this file holds §31's three; §32's two are in
-  `ResourceWitnessApprox.lean`.  The cap is real and deliberate (`lakefile.toml`
-  `moreLeanArgs = ["-M", "8000"]`, added after two Lean OOM crashes on this machine) and it is
-  PER-PROCESS.  THE SPLIT POINT WAS MEASURED AT EACH STEP, NOT GUESSED — twice.
-
-  NOTHING HERE IS LOAD-BEARING FOR A COLUMN.  Every `*_column_is_satisfiable` and every
-  `*_R_count_parsed_holds` lives in `ResourceProof.lean` and does NOT depend on this file.  These
-  are the ANTI-VACUITY controls: what the witness actually prices, whether both table channels are
-  load-bearing, and whether the prime-indexed `Σ` really varies with `i`.  Deleting this file would
-  leave every column true and every column untested.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Summary.ResourceProof
+
+/-!
+# Gidney 2025 numeric controls for `gOnePrime`
+
+This module holds the numeric anti-vacuity controls of the `gOnePrime` column (§31):
+`gOnePrime_witness_cost` (what the witness actually prices),
+`gOnePrime_declared_band_is_meas_minus_persistent_fixups` and `gOnePrime_column_reads_Tanf_not_Tbar` (which
+table channel is load-bearing). They are kept apart from the resource modules because evaluating them there
+exceeds the per-process memory cap (`moreLeanArgs = ["-M", "8000"]` in `lakefile.toml`); `gApproxModexp`'s
+controls are in `ResourceWitnessApprox` and `ResourceWitnessApproxSum`. No column depends on this module:
+every `*_column_is_satisfiable` and `*_R_count_parsed_holds` lives in the resource modules.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

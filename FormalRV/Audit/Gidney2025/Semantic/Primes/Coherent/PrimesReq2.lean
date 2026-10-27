@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesReq
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
 
 /-!
-Each prime's `gOnePrime` requirement at its call context, from the `gPrimes` requirement: the
-callee's per-prime clauses are the caller's at that prime, its global clauses the caller's, and
-its record-layout clauses the caller's layout read at that prime's record base.
+# Each prime's `gOnePrime` requirement from the `gPrimes` requirement
+
+This module derives each prime's `gOnePrime` requirement at its call context from the `gPrimes` requirement
+(`prime_req`): the callee's per-prime clauses are the caller's at that prime (`via_loop`), its global
+clauses the caller's (`via_glob`), and its record-layout clauses the caller's layout read at that prime's
+record base (`p_layout`).
 -/
 
 set_option autoImplicit false

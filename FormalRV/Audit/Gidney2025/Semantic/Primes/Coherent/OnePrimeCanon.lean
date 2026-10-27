@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.HoareOnePrimeTools
 
 /-!
-A callee's pair rows on its members, read on every label its family admits: a label is admitted
-when the callee's input label at the label's canonical index is the label itself (below `dim`),
-and moves to the output label at that index. With the canonical index spectator-local, the
-admission and the move ignore every forgotten record, as the branch stages require.
+# Callee pair rows on admitted labels
+
+This module reads a callee's pair rows on its members on every label its family admits: a label is admitted
+(`CAdm`) when the callee's input label at the label's canonical index is the label itself (below `dim`), and
+moves to the output label at that index (`rows_of_members`). With the canonical index spectator-local, the
+admission and the move ignore every forgotten record, as the branch stages require; `stage_canon` gives one
+callee stage on the branch invariant from its member pair rows alone.
 -/
 
 set_option autoImplicit false

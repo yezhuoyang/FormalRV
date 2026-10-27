@@ -3,8 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2Targe
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2InputExact
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Condition
 
-/-! The parsed candidate conditional row follows from its consumed arithmetic callees.
-Canonical installation and the readout source contract are separate audit obligations. -/
+/-!
+# Conditional A2 source row from its callees: scaffold
+
+This module is the place for deriving the parsed candidate conditional row from its consumed arithmetic
+callees; it imports the prepared postcondition, target density, exact input and condition modules and
+declares no theorem. Canonical installation and the readout source contract are separate audit
+obligations.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

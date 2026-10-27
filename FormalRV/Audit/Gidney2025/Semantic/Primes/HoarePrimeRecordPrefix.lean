@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeStepAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Locality.HoareUnloop3RecordSource
 
-/-! Shared scalar admission for the prime record prefix. This depends on the
-parsed allocation and its arithmetic, independently of the third-loop implementation. -/
+/-!
+# Scalar admission for the prime record prefix
+
+This module gives the shared scalar admission for the prime record prefix: `fourth_prefix_le_width` shows
+that the first four calls' record allocations fit the complete prime allocation. It depends on the parsed
+allocation and its arithmetic, independently of the third-loop implementation.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

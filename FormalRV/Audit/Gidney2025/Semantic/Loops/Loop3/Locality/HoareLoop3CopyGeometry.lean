@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometry
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeCells
 
-/-! Copy arguments and placement, independent of the source prefix and suffix pins. -/
+/-!
+# Copy arguments and placement of the third step
+
+This module gives the copy call's arguments and placement, independent of the source prefix and suffix pins:
+`values` are the copy's call values, `argument_values` evaluates the arguments and `geometry` proves the
+copy's geometry.
+-/
 
 set_option autoImplicit false
 

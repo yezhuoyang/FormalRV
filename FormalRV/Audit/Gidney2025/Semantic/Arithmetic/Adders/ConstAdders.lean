@@ -1,40 +1,34 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.ConstAdders — **`addConstNoCarry` AND `conditionalAddPNC`,
-  LOWERED.**
-
-  These are the two gadgets `gLoop2Step` is built from, and each is a three-line conjugation:
-
-      addConstNoCarry(W, d, cb)      = prepConst(W,d)      ; gidneyAddNoCarry(W,cb) ; prepConst(W,d)
-      conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f)  ; gidneyAddNoCarry(W,cb) ; prepMaskedP(W,p,f)
-
-  Every part is already lowered — `Semantic/PrepGadgets.lean` for the two preps (landing on
-  `Arithmetic/ModularAdder/`'s own `prepareConstRead` / `prepareMaskedConstRead`) and
-  `Semantic/MeasAdderShared.lean` for the adder (built from `MeasAdderLegacy.prog`'s `fpCell` and
-  `relCom`).  So this file is assembly: three rewrites each, no new circuit reasoning.
-
-  **OFFSET `0`, AND THAT IS NOT A RESTRICTION HERE.**  `PrepGadgets`' lowerings are stated at
-  offset `0` because the `Gate` they land on carries ABSOLUTE wire indices, and `gateCom` has no
-  shifted form.  That is the right frame for these gadgets: `gLoop2Step` supplies the offset
-  OUTSIDE them, with `@ shift(dlogBase)`, which is a `Circ.embed` and is applied by `toBaseCom`'s
-  own `off` accumulator.
-
-  **FUEL IS MEASURED, NOT GUESSED.**  The body is `seq A (seq B C)`, so at top `F+23` the three
-  parts land at `F+21`, `F+20`, `F+20` — pinned by `rfl` before anything was built on it.  The
-  offsets are what they are because `gidneyAddNoCarry` itself needs `F+20` (its `Meas*Rev` cells
-  are seven `Circ` levels deep, and a symbolic fuel stalls where a numeral would reduce to `0`).
-
-  These are LOWERINGS, not rows.  `Gidney2025.prog` declares no `spec` for either gadget; the
-  row they feed is `gLoop2Step`.  What is still owed for that row is the SEMANTIC step — that this
-  conjugation computes `(x + d) mod 2^W` — for which `gidney_modadd.prog`'s `maAddConst`/`maCondAdd`
-  are a template over the UNMEASURED adder, not a source.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.PrepGadgets
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 import FormalRV.Examples.MeasAdder.ShiftedLedger
 import FormalRV.Arithmetic.GateShift
 import FormalRV.Arithmetic.ModularAdder.Gidney.CondAddTightFlag
+
+/-!
+# `addConstNoCarry` and `conditionalAddPNC`, lowered, with their mixture ledgers
+
+This module lowers the two gadgets `gLoop2Step` is built from, each a three-line conjugation:
+
+  addConstNoCarry(W, d, cb)      = prepConst(W,d)     ; gidneyAddNoCarry(W,cb) ; prepConst(W,d)
+  conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f) ; gidneyAddNoCarry(W,cb) ; prepMaskedP(W,p,f)
+
+The preparations are lowered in `PrepGadgets` and the adder in `MeasAdderShared`, so
+`g_addConstNoCarry_lower` and `g_conditionalAddPNC_lower` are assembly. The module then builds the mixture
+ledgers: the carry-free adder as one ledger entry (`MxLC_addNoCarry`), its data map against the
+carry-computing one off the carries (`ncAll_eq_vAll_off_carry`, `ncAll_eq_vAll_off_band`), the rule for a
+pure gate after a mixture (`MxLC_seq_pure`), the framing of the record band by the preparations
+(`Frames_prepareConstRead`, `Frames_prepareMaskedConstRead`), and the two composed ledgers
+`MxLC_addConstNoCarry` and `MxLC_condAddPNC`, also at an arbitrary base (`MxLC_addConstNoCarryAt`,
+`MxLC_condAddPNCAt`).
+
+## Offset and fuel
+
+The lowerings are stated at offset `0`: the `Gate` they land on carries absolute wire indices, and
+`gLoop2Step` supplies the offset outside them with `@ shift(dlogBase)`, a `Circ.embed` applied by
+`toBaseCom`'s offset accumulator. The body is `seq A (seq B C)`, so at top fuel `F+23` the three parts land
+at `F+21`, `F+20`, `F+20`; `gidneyAddNoCarry` itself needs `F+20`. These are lowerings, not rows: the
+arithmetic step (`(x + d) mod 2^W`) is in `AddConstIsAddition` and the rows in `HoareConstAddCoherent`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -2,8 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapContracts
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapFullRow
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 
-/-! Fixed-register consequences of the shared coherent swap source interface.
-The source Block, including its three child contracts, remains the proof owner. -/
+/-!
+# Fixed-register cell readings of the coherent swap row
+
+This module reads fixed-register consequences from the shared coherent swap source interface; the source
+block, including its three child contracts, remains the proof owner. `requires_of_geometry` discharges
+the swap row's `requires` from the cascade geometry, `family_mem` and `basis_vector` place basis states in
+the row's family, and `source_cells` specializes either paper's shared coherent source shape to fixed
+registers through the coherent-to-cell adapter. `gidney_cells` reads the swap's register cells from the
+parsed full-register row `HoareSwapFullRow.block`, consumed through `HoareSwapFullRow.swap_frame`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

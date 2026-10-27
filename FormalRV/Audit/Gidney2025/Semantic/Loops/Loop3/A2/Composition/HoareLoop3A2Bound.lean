@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Source
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Callees
 
-/-! Close the candidate's arithmetic callees and bind the conditional row to its parsed body.
-The canonical source, recursive parent and readout outcome obligation remain separate. -/
+/-!
+# A2 candidate's arithmetic callees: binding scaffold
+
+This module opens the names for closing the A2 candidate's arithmetic callees and binding its
+conditional row (`HoareLoop3A2Family.row`) to its parsed body (`HoareLoop3A2Lowering.body`), with the
+callee contexts of `HoareLoop3A2Callees`; it declares no theorem. The canonical source, the recursive
+parent and the readout outcome obligation remain separate.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

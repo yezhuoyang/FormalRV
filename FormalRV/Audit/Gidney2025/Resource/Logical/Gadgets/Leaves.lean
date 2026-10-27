@@ -1,20 +1,19 @@
-/-
-  FormalRV.Audit.Gidney2025.Resource.Leaves — §5-§7: **THE FIVE LEAF COLUMNS, WELDED, AND THE
-  LEDGER OF WHAT WAS THEN OPEN.**
-
-  * §5  the spec half — the parsed `resource` block HOLDS of the cost.
-  * §6  the WELD: the subject is the ELABORATED call, not a look-alike.  §6a `*_defines` pins,
-        §6b pricing lemmas, §6c the columns, §6d anti-vacuity at a NONZERO point, §6e the
-        `Circ.cost?`-refuses-an-un-inlined-call control, §6f the SECOND control — the five
-        costs are not the same number.
-  * §7  the twenty columns this file did not then prove, and what each was blocked on.
-        SUPERSEDED by §11 (`Resource/Gradient.lean`), kept because a stale table beside the dated
-        one is what makes the correction checkable.
-
-  THE ANTI-VACUITY WITNESSES AND NEGATIVE CONTROLS STAY WITH THEIR COLUMNS.  `specCostOK` is
-  NOT conditioned on `requires`, so a column can be true and vacuous.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
+
+/-!
+# Gidney 2025 resource lane: the five leaf columns, welded
+
+This module proves the resource columns of the five Gidney 2025 leaf gadgets `cxCascade`, `scatterBand`,
+`mxDescending`, `mzDescending` and `ventCorrectAt`. §5 is the spec half (`*_R_count_parsed`: the parsed
+`resource` block holds of the cost). §6 welds it to the elaborated call: `*_defines` pins against
+`gGadgets`, the pricing lemmas `*_elab_cost`, the columns `*_R_count_parsed_holds`, anti-vacuity witnesses
+at a nonzero point (`*_column_is_satisfiable`), the control that `Circ.cost?` refuses an un-inlined call
+(`*_unelaborated_call_refuses_to_price`) and a second control, `mx_and_mz_do_not_cost_the_same`. §7 is a
+table of the columns not proved in this module with their blockers, superseded by §11 of `Gradient` and kept
+for comparison. `specCostOK` is not conditioned on `requires`, so the anti-vacuity witnesses stay beside
+their columns.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

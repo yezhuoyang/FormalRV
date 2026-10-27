@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictReadout
 
 /-!
-Fourth-loop step: the second readout on the conditional branch, through its parsed row, on a
-retained pair-sum marginal; its records are classical and each reading is a selected branch.
+# Fourth-loop step: second readout on the conditional branch
+
+This module carries the fourth-loop step's second readout on the conditional branch, through its parsed row,
+on a retained pair-sum marginal; its records are classical and each reading is a selected branch. `ReadoutAdm`
+is the readout's admission, `readout2_pair` the parsed row on an admitted pair, `cond_readout_stage` one
+outcome on the marginal, and `readout_classical_stage` the classical records.
 -/
 
 set_option autoImplicit false

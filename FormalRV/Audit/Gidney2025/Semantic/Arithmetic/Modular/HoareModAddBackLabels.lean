@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackCoherentTail
 
 /-!
-Pointwise facts for the actual add-back sign copy and the conditional-adder family.
-The clean-input facts are premises for now; an authored coherent source family must supply them.
+# Add-back sign copy and conditional-adder family: pointwise facts
+
+This module gives pointwise facts for the actual add-back sign copy and the conditional-adder family: the
+input facts `InputFacts`, the copied word (`copied`, `copied_flag`, `copied_off`, `wrap_bit`,
+`copied_shape`), its family index, and the word after the addition (`afterAdd`, `afterAdd_persistent`). The
+clean-input facts are premises that an authored coherent source family must supply.
 -/
 
 set_option autoImplicit false

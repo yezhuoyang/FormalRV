@@ -1,8 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Contexts
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2PostFamily
 
-/-! Single-label specializations of the exact five-index source family.
-These are the basis instances needed when a parent consumes the coherent conditional row. -/
+/-!
+# Single-label specializations of the A2 source family
+
+This module specializes the exact five-index source family to single labels. The index encoding
+`encode` is injective (`encode_injective`), the Dirac table `delta` at one index gives the amplitude
+context `deltaCtx` (`delta_amplitude`, `sum_delta`), and there the input family is one basis vector and
+the output family is `√(1/2)` times the phased basis vector of the output label (`input_vector`,
+`output_vector`). These are the basis instances needed when a parent consumes the coherent conditional
+row.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

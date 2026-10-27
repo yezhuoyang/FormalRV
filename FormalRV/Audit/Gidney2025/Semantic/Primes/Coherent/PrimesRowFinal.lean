@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBlock
 
 /-!
-The framed `gPrimes` row holds at the prime loop's command: the `assumes` family is the loop
-family before the first prime, the loop carries it prime by prime through each prime's framed
-pair rows, and once every prime's records are forgotten the state is the `ensures` family.
+# The framed `gPrimes` row at the prime loop
+
+This module proves that the framed `gPrimes` row holds at the prime loop's command: the `assumes` family is
+the loop family before the first prime, the loop carries it prime by prime through each prime's framed pair
+rows, and once every prime's records are forgotten the state is the `ensures` family. `p_blockAt` gives the
+row at one context, `p_block` the block at the prime loop, and `p_row` the row from each prime's parsed row.
 -/
 
 set_option autoImplicit false

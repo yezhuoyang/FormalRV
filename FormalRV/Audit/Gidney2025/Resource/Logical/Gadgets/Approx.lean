@@ -1,26 +1,17 @@
-/-
-  FormalRV.Audit.Gidney2025.Resource.Approx — §32: **`gPrimes` AND `gApproxModexp`, THE
-  TWENTY-FOURTH COLUMN.**
-
-  §32a the parse off the `repr` dump; §32b the ledger; §32c the circuit half; §32e the three
-  `Approx` lines off the parse; §32g the five keys of `approxCost` and the block; §32h the weld;
-  §32i the controls.
-
-  §32's two expensive numeric controls are in
-  `FormalRV/Audit/Gidney2025/ResourceWitnessApprox.lean` and `...ApproxSum.lean`, for the measured
-  memory reason recorded in `ResourceWitness.lean`'s header.  `...ApproxSum.lean` carries
-  `gApproxModexp_sum_is_not_a_product`, the control that the prime-indexed sum really varies with
-  `i` — the single most likely way to get this column wrong.
-
-  Split out of `Gidney2025/ResourceProof.lean` on 2026-08-26; content byte-identical.
-
-  THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
-  ELSE.  Seventeen of them are spent across what are now module boundaries (`qft_*` by §33,
-  `l2_*`/`u2_*`/`l3Total_*` by §31, `evalF_sum_fin` by §30/§31/§32/§33), and a `private` cannot
-  cross one.  THE SPLIT IS WHAT MADE THOSE CROSSINGS VISIBLE — inside one 17,101-line file they
-  were invisible.  Every statement and every proof is unchanged.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.OnePrime
+
+/-!
+# Gidney 2025 resource column for `gPrimes` and `gApproxModexp`
+
+This module proves the welded resource column of `gApproxModexp` (§32). It pins the parsed bodies of
+`gPrimes` and `gApproxModexp` (`gPrimes_defines`, `gApproxModexp_defines`), builds the ledger (`onePrimeAt`,
+`primesCost`, `approxCost`) and the circuit half (`gPrimes_elab_cost`, `gApproxModexp_elab_cost`), reads the
+three `Approx` lines off the parse, proves the five keys of `approxCost` and the block, and welds the column
+`gApproxModexp_R_count_parsed_holds`, with the controls `gApproxModexp_column_is_satisfiable` and
+`gApproxModexp_unelaborated_call_refuses_to_price`. The two expensive numeric controls are in
+`ResourceWitnessApprox` and `ResourceWitnessApproxSum`, for memory reasons; the latter holds
+`gApproxModexp_sum_is_not_a_product`, the control that the prime-indexed sum varies with `i`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

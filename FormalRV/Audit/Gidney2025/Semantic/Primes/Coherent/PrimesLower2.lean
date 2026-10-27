@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLower
 
 /-!
-The parsed call `gPrimes(cb)` lowers to the prime loop at any environment that agrees with the
-caller's values off the record base `cb` (the call's own parameter, which the program may also
-bind globally to another value).
+# The `gPrimes` call lowers at any agreeing environment
+
+This module shows that the parsed call `gPrimes(cb)` lowers to the prime loop at any environment that agrees
+with the caller's values off the record base `cb` (`primes_call_lower'`), the call's own parameter, which
+the program may also bind globally to another value. `step_eq` evaluates the loop cell's arguments to the
+prime index and its record base, and `cell_lower'` lowers each cell.
 -/
 
 set_option autoImplicit false

@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2CandidateBound
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Physical
 
-/-! The candidate's complete semantic row includes physical-state preservation.
-The conditional post and the source's outcome clause concern the same actual command. -/
+/-!
+# Complete semantic row of the A2 candidate: scaffold
+
+This module is the place for the candidate's complete semantic row including physical-state
+preservation, where the conditional post and the source's outcome clause concern the same actual
+command; it imports the bound candidate row (`HoareLoop3A2CandidateBound`) and the physical layout
+(`HoareLoop3A2Physical`) and declares no theorem.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

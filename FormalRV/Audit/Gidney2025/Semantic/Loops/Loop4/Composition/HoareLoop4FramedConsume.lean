@@ -2,9 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4AccA
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 
 /-!
-The framed `gLoop4Step` row consumed by a caller: on any superposition of its members, on the pair
-of any two members, and on the pair of any two labels meeting its cells with an accumulator below
-the modulus. Only the row's parsed binders, `requires`, `assumes` and `ensures` are read.
+# Framed gLoop4Step row consumed by a caller
+
+This module consumes the framed `gLoop4Step` row from a caller: on any superposition of its members
+(`framed_on_family`), on the pair of any two members (`framed_on_members`), and on the pair of any two labels
+meeting its cells with an accumulator below the modulus (`framed_on_clean`). Only the row's parsed binders,
+`requires`, `assumes` and `ensures` are read. `stepCellsL` are the cells a caller's label must meet, `canonOf`
+its row index, and `state_meets_cells` shows that a basis label meeting the step's input cells meets them.
 -/
 
 set_option autoImplicit false

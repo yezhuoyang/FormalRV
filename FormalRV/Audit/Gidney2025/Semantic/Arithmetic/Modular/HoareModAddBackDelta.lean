@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackConditional
 
 /-!
-Single-label instances of the proposed conditional family. The input does not depend on the
-selected reading. The selected output retains its source scale and phase explicitly.
+# Single-label instances of the add-back conditional family
+
+This module gives single-label instances of the proposed add-back conditional family: the selected
+`reading`, its `values`, and the one-label amplitude `delta` (`delta_amplitude`, `sum_delta`,
+`family_delta`, `input_delta`). The input does not depend on the selected reading, and the selected output
+keeps its source scale and phase explicitly.
 -/
 
 set_option autoImplicit false

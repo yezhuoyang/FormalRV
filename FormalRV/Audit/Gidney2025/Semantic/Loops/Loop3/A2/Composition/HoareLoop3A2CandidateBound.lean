@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Bound
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2DefEnv
 
-/-! Bind the complete candidate row to its own parsed definitions and actual circuit body.
-Canonical installation, parent composition and readout contract use remain separate. -/
+/-!
+# Complete A2 candidate row: binding scaffold
+
+This module opens the names for binding the complete candidate row (`HoareLoop3A2Family.row`) to its own
+parsed definitions (`HoareLoop3A2DefEnv.defs`) and actual circuit body (`HoareLoop3A2Lowering.body`); it
+declares no theorem. Canonical installation, parent composition and readout contract use remain
+separate.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

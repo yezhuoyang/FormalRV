@@ -1,7 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCallReq2
 
 /-!
-The third loop's `requires` at its call context and every reading, from the unit's `requires`.
+# Call `requires` of the third loop at every reading
+
+This module derives the third loop's `requires` at its call context `ctx3` and at every reading from the
+unit's `requires` (`req3`).
 -/
 
 set_option autoImplicit false

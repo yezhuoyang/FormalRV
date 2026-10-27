@@ -3,11 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemantic
 
 /-!
-The parsed `mxDescending` row read by its caller on admitted labels. The row
-(`ReadoutGraphSemantic.state_rows`), consumed on any family whose records are clean and whose rail
-is a fixed function `beta` of the rest of the label (`ReadoutGraphCaller.row_on_graph`), is
-classical on its records at every admitted pair, and each reading `k` moves the pair to its
-`k` branch with the readout sign, at weight `(1/2)^W`.
+# Parsed mxDescending readout row read by its caller
+
+This module reads the parsed `mxDescending` row on admitted labels. The row
+(`ReadoutGraphSemantic.state_rows`), consumed on any family whose records are clean and whose rail is a fixed
+function `beta` of the rest of the label (`ReadoutGraphCaller.row_on_graph`), is classical on its records at
+every admitted pair (`mx_classical`), and each reading `k` moves the pair to its `k` branch with the readout
+sign, at weight `(1/2)^W` (`mx_pair`). `MxAdm` is the admission and `mxPhi` the branch amplitude.
 -/
 
 set_option autoImplicit false

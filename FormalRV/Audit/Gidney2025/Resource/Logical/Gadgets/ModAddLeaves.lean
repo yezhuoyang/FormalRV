@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft
 
-/-! Arithmetic leaf prices independent of the third-loop body and its resource row.
-The declaration names and proof terms are retained from Resource.Loop3. -/
+/-!
+# Gidney 2025 modular-adder leaf prices
+
+This module prices the arithmetic leaves that the third loop's step calls, independently of the third loop's
+body and its resource row: it pins and prices `gidneyModAddSub` (`gidneyModAddSub_defines`,
+`gidneyModAddSub_elab_cost`) and `gidneyModAddBackRec` (`gidneyModAddBackRec_defines`,
+`gidneyModAddBackRec_elab_cost`), and defines the step core's cost `l3StepCoreCost`. The declaration names
+and proof terms are those of the third-loop resource module. `HoareLoop3A2Cost` builds on it.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

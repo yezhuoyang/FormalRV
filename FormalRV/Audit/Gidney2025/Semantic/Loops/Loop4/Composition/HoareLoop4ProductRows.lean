@@ -1,6 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4ProductTailRows
 
-/-! Supply the actual parsed product and release rows at the fourth step's call arguments. -/
+/-!
+# Parsed product and release rows at the fourth step's arguments
+
+This module supplies the actual parsed product and release rows at the fourth step's call arguments:
+`products` proves `ProductRows` and `releases` proves `ReleaseRows`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

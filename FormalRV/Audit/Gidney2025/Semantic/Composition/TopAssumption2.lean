@@ -1,38 +1,46 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopWordMass
 
 /-!
-The paper's Assumption 2 on the instance's ideal masked state, and the success mass it gives
-(finding S2, stage 6: the design's §4b and theorem T9).
+# Assumption 2 and the success mass it gives (theorem T9)
 
-**The assumption.** `maskedIdealMassOn good u` is the mass of an event `good` on the two frequency
-words for the ideal masked state `Σ_{y < 2^m, s < W} |y⟩|eI u (y, s)⟩ / √(2^m · W)`, its output
-word measured and its two exponent registers read by the EXACT Fourier transform
-(`kappa u y M = exp(2πi((y mod 2^mx)(M mod 2^mx)/2^mx + (y div 2^mx)(M div 2^mx)/2^my))`).
-Only the instance's values appear: no program object. `maskedIdealMass u` is its value at the
-parsed event `goodM`, and
+This module states the paper's Assumption 2 on the instance's ideal masked state and proves the success
+mass it gives (finding S2, stage 6: the design's §4b and theorem T9). It defines the ideal masked mass
+`maskedIdealMassOn` and `maskedIdealMass`, the assumption `Assumption2` (and `Assumption2On` for an
+event), the readout-gap statement `ReadoutGap` and the margin `SuccessMargin`, and proves
+`sqrt_progMass_ge_of_assumption2`, `progMass_ge_of_margin` and `progMass_ge_eighth_of_assumption2`.
+
+## The assumption
+
+`maskedIdealMassOn good u` is the mass of an event `good` on the two frequency words for the ideal masked
+state `Σ_{y < 2^m, s < W} |y⟩|eI u (y, s)⟩ / √(2^m · W)`, its output word measured and its two exponent
+registers read by the exact Fourier transform
+(`kappa u y M = exp(2πi((y mod 2^mx)(M mod 2^mx)/2^mx + (y div 2^mx)(M div 2^mx)/2^my))`). Only the
+instance's values appear: no program object. `maskedIdealMass u` is its value at the parsed event
+`goodM`, and
 
   `Assumption2 u : (1 - maskShare u) * idealMass u ≤ maskedIdealMass u`
 
-is the paper's Assumption 2 (main.tex l.785-792): a mask covering the share
-`S = 2^maskBits / (N >> t)` of the output space costs at most the factor `1 - S` of the
-Ekerå–Håstad good-pair mass `idealMass u`.
+is the paper's Assumption 2 (main.tex l.785-792): a mask covering the share `S = 2^maskBits / (N >> t)`
+of the output space costs at most the factor `1 - S` of the Ekerå–Håstad good-pair mass `idealMass u`.
 
-**The readout gap (theorem T7), as a statement.** `ReadoutGap u` says that reading the ideal
-masked state with the program's banded readout instead of the exact transform loses at most
-`readoutEta u = 2π·(mx + my)/2^gradBits` in the root of the mass:
-`√(maskedIdealMass u) − readoutEta u ≤ √(wordMass u (eI u))`. The theorems below take it as a
-hypothesis; `TopReadoutGap.readoutGap_of_top` proves it from the parsed `requires`, and the top
-theorems (`TopRow4` and above) pass that proof.
+## The readout gap (theorem T7), as a statement
 
-**Theorem T9.** Under the parsed `requires`, `Assumption2 u` and `ReadoutGap u`:
+`ReadoutGap u` says that reading the ideal masked state with the program's banded readout instead of the
+exact transform loses at most `readoutEta u = 2π·(mx + my)/2^gradBits` in the root of the mass:
+`√(maskedIdealMass u) − readoutEta u ≤ √(wordMass u (eI u))`. The theorems here take it as a hypothesis;
+`TopReadoutGap.readoutGap_of_top` proves it from the parsed `requires`, and the top theorems (`TopRow4`
+and above) pass that proof.
+
+## Theorem T9
+
+Under the parsed `requires`, `Assumption2 u` and `ReadoutGap u`:
 
   `√((1 − S)·(1/6)) − readoutEta u − √(2·accDelta u / 2^maskBits) ≤ √(progMass T u)`
 
-(`sqrt_progMass_ge_of_assumption2`: T5 and T6 from `TopWordMass.sqrt_progMass_ge_of_top`, the
-ideal mass at least `1/6` from `NonzeroSuccess.eh_nonzero_good_event_ge_sixth`). Hence every
-`b` whose root fits under that bound is a lower bound of the program's success mass
-(`progMass_ge_of_margin`), and `1/8` is one when the instance has the margin `SuccessMargin u`
-(`progMass_ge_eighth_of_assumption2`).
+(`sqrt_progMass_ge_of_assumption2`: T5 and T6 from `TopWordMass.sqrt_progMass_ge_of_top`, the ideal mass
+at least `1/6` from `NonzeroSuccess.eh_nonzero_good_event_ge_sixth`). Hence every `b` whose root fits
+under that bound is a lower bound of the program's success mass (`progMass_ge_of_margin`), and `1/8` is
+one when the instance has the margin `SuccessMargin u` (`progMass_ge_eighth_of_assumption2`).
 -/
 
 set_option autoImplicit false

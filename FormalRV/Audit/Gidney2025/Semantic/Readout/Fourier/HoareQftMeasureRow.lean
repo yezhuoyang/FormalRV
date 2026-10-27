@@ -2,11 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Forgetting and the final family of the `gQftMeasure` readout
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps label-level lemmas for the `gQftMeasure` row: forgetting agrees on labels that agree off
+the forgotten wires (`forgetRest_outerOf_congr`, `forgetRest_superOf_congr`), the final family as a sum over
+the gradient value alone (`state_w`), and the exact output holding the outcome word on its record slots
+(`final_cells`). Its sections for the semantic row and for the parsed contract bound to the actual call are
+empty: this module does not prove that row, which is to be rebuilt through the parsed pre/postconditions
+rather than through callee bodies or callee-body locality.
 -/
 
 set_option autoImplicit false

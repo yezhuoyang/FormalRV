@@ -1,9 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Family
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3WriterAlgebra
 
-/-! Pointwise admission of the candidate's spectator family. The original basis
-writer supplies the declared cells, and the leading spectator word supplies its
-otherwise untouched wires. No relation between different amplitudes is assumed. -/
+/-!
+# Pointwise admission of the A2 candidate's spectator family
+
+This module proves the pointwise admission of the A2 candidate's spectator family. `withSpectator` prepends
+the spectator word `z` over the whole register to a writer, and `input_shape` identifies
+`HoareLoop3A2Family.input` as the step writer with that spectator. The original basis writer supplies the
+declared cells and the leading spectator word supplies its otherwise untouched wires (`spectator_basis`);
+`input_meets` shows that the input meets every cell of the step state. No relation between different
+amplitudes is assumed.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

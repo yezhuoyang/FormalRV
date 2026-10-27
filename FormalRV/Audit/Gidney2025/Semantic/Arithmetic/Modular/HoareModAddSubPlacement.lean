@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSub
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryPlacement
 
-/-! The subtraction wrapper's source assertions at a caller's data offset.
-The actual child source contract supplies the arithmetic; physical records do not move. -/
+/-!
+# Subtraction wrapper at a caller's data offset
+
+This module states the subtraction wrapper's source assertions at a caller's data offset (`source_contract`)
+and its lowering there (`call_lower`). The child source contract supplies the arithmetic; physical records
+do not move.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

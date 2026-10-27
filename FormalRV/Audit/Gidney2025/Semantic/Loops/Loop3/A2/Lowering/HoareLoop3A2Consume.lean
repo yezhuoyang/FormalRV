@@ -1,9 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2Basis
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2BasisLabels
 
-/-! The existing parent's full cell state consumes the repaired conditional step row.
-Both persistent readings are required; the retained-cell conclusion follows for
-arbitrary supported density matrices, including correlations with spectator wires. -/
+/-!
+# Parent cell state consuming the repaired conditional step row
+
+This module proves `cells`: the existing parent's full cell state consumes the repaired conditional step
+row, taking the step's input cell state to its output cell state, which holds the middle result
+`HoareLoop3Middle.result`. Both persistent readings are required (`reading_layout`); the retained-cell
+conclusion follows for arbitrary supported density matrices, including correlations with spectator
+wires.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

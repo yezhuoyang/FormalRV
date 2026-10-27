@@ -1,19 +1,21 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Unloop2LoopValue —
-  **`Gidney2025.prog`'s RECURSIVE `pyUnloop2At` EVALUATES TO THE `unloop2StepNat` FOLD.**
-
-  The mirror of `Semantic/Loop2LoopValue.lean`, and simpler in one respect: the forward lane needed
-  `clv + kv ≤ Dv` to keep `gLoop2Step_value`'s own `cl ≤ n` alive at every level, because its index
-  DESCENDS towards `cl`.  Here the index ASCENDS from `cl`, so `cl ≤ cl + t` is trivial and the
-  statements below carry NO side condition at all.
-
-  THE FUEL IS THE SAME `2*k + F + 5`: `pyUnloop2At` is a recursive `define`, costing two per level
-  on top of `unloop2Step`'s four.  Past the fuel `evalF`'s `.app` arm returns `0` and the clause is
-  a different, silently satisfiable claim.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
+
+/-!
+# Recursive pyUnloop2At as the unloop2StepNat fold
+
+This module shows that the program's recursive `pyUnloop2At` evaluates to the `unloop2StepNat` fold, as the
+mirror of `Loop2LoopValue`. `gPyUnloop2At_lookup` and `gPyUnloop2_lookup` pin the parsed defines,
+`gPyUnloop2At_value` shows that `pyUnloop2At(k, D, cl, md, x0)` is the `k`-prefix of the fold, and
+`gPyUnloop2_value` that `pyUnloop2(D, cl, md, x0)` is the full `D-cl`-trip fold, at index `cl+t` on trip `t`.
+
+## Side conditions and fuel
+
+The forward lane needs `clv + kv ≤ Dv` to keep `gLoop2Step_value`'s own `cl ≤ n` alive at every level, because
+its index descends towards `cl`. Here the index ascends from `cl`, so `cl ≤ cl + t` is trivial and the
+statements carry no side condition. The fuel is the same `2*k + F + 5`: `pyUnloop2At` is a recursive `define`,
+costing two per level on top of `unloop2Step`'s four. Past the fuel `evalF`'s `.app` arm returns `0` and the
+clause is a different, silently satisfiable claim.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

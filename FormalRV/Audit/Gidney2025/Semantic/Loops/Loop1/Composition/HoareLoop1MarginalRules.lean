@@ -3,7 +3,15 @@ import FormalRV.QParamSpec.Hoare.MarginalComposition
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
-/-! Record forgetting and locality for chaining the first loop's source rows. -/
+/-!
+# Record forgetting and locality for chaining first-loop rows
+
+This module proves the record-forgetting and locality rules for chaining the first loop's source rows.
+`transport_subset` transports an equality of marginals through a command that avoids the smaller
+forgotten set, `record_subset` and `past_frame` let a window's command ignore the records of earlier
+windows, and `pass_of_windows` composes per-window marginal rows into the whole loop's command
+`HoareLoop1Lowering.command`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

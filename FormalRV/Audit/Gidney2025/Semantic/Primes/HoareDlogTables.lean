@@ -1,12 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeArithmetic
 import FormalRV.Shor.Witness.WindowProducts
 
-/-! The window discrete-log table of the source: `dwAt(wW, i, j, a) = DLW[(i*W1 + j)*2^wW + a]`.
-The top `requires` states what it holds: for every prime index `i < P`, window `j < W1` and
-address `a < 2^w1`, the entry is a logarithm, below `pAt(i) - 1`, of the window product
-`winProd(w1, mx, j, a)` (a number below `modN`) to the base `gpAt(i)` modulo `pAt(i)`
-(`top_table_powers`).  `winProd` evaluates to `FormalRV.Shor.Witness.winProd`
-(`winProd_app_value`). -/
+/-!
+# The source's window discrete-log table
+
+This module reads the window discrete-log table of the source:
+`dwAt(wW, i, j, a) = DLW[(i*W1 + j)*2^wW + a]` (`dwAt_app_value`), over the instance's tables `Tables`
+(primes `Pmod`, generators `Gpr`, window table `DLW`). The top `requires` states what it holds: for every
+prime index `i < P`, window `j < W1` and address `a < 2^w1`, the entry is a logarithm, below `pAt(i) - 1`,
+of the window product `winProd(w1, mx, j, a)` (a number below `modN`) to the base `gpAt(i)` modulo `pAt(i)`
+(`top_table_powers`). `winProd` evaluates to `FormalRV.Shor.Witness.winProd` (`winProd_app_value`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

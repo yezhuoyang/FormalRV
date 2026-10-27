@@ -1,16 +1,23 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohWindow
 
 /-!
-One window of `gLoop1` without its copies, for a caller that copies the exponent slice into the
-address register itself: the window-major prime lanes of `Gidney2025Fixed`, where one fan-out
-copies window `j`'s slice into every lane's address register, each lane runs this core, and one
-fan-out clears them again. The stages are `window_step`'s second to seventh (the power product,
-the table, the placed adder, the X-readout, the vent and the release), read on the copied label
-`copyAct v j (lab .. j)`; the window's readout branches merge as there, into the copied label of
-window `j + 1`. Two things are general here: the label maps are framed at any bound `fb` between
-the product workspace and the records (a lane frames them at its program's `top`, below every
-lane's records), and the caller may hold forgotten records `E` of its own (the other lanes'
-records) beside the window's, so long as they are outside this prime's record band.
+# Core of one `gLoop1` window without its copies
+
+This module proves `window_core`: one window of `gLoop1` without its copies (`coreCommand`), for a caller
+that copies the exponent slice into the address register itself. That caller is the window-major prime
+lanes of `Gidney2025Fixed`, where one fan-out copies window `j`'s slice into every lane's address
+register, each lane runs this core, and one fan-out clears them again. The stages are `window_step`'s
+second to seventh (the power product, the table, the placed adder, the X-readout, the vent and the
+release), read on the copied label `copyAct v j (lab .. j)`; the window's readout branches merge as
+there, into the copied label of window `j + 1`.
+
+## Generality
+
+The label maps are framed at any bound `fb` between the product workspace and the records
+(`pp_frames_at`, `table_frames_at`, `adder_frames_at`, `release_frames_at`); a lane frames them at its
+program's `top`, below every lane's records. The caller may hold forgotten records `E` of its own (the
+other lanes' records) beside the window's, so long as they are outside this prime's record band
+(`mxAdm_congr_off`). The copy undoes itself (`copyAct_copyAct`).
 -/
 
 set_option autoImplicit false
