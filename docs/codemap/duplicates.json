@@ -818,7 +818,7 @@
   "keep": "FormalRV/QParamSpec/QParam/QParamExpr.lean",
   "replace": [
    "FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Program/SpecHalf.lean",
-   "FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Qft.lean"
+   "FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Qft/LookupPP.lean"
   ],
   "claimed_copies": [
    "FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Program.lean (formalrv-8e)",
