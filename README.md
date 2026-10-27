@@ -6,12 +6,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 How many physical qubits—and how much time—does factoring RSA-2048 actually require?
-FormalRV audits three published estimates by making their algorithms, specifications,
+FormalRV audits published estimates by making their algorithms, specifications,
 compilation choices and machine assumptions explicit. Lean checks mathematical claims;
 an independent resource VM checks the generated schedule against the declared machine.
 
-[Three paper audits](FormalRV/Audit/README.md) · [Compiler guide](compiler/README.md) ·
-[VM and syscalls](ftq_vm/README.md) · [Worked examples](FormalRV/Examples/README.md)
+[Paper audits](FormalRV/Audit/README.md) · [Compiler guide](compiler/README.md) ·
+[VM and syscalls](ftq_vm/README.md) · [Worked examples](FormalRV/Examples/README.md) ·
+[Conventions](docs/reference/CONVENTIONS.md)
 
 ```mermaid
 flowchart LR
@@ -22,6 +23,33 @@ flowchart LR
   H["Explicit machine<br/>qubits, services, latencies"] --> S
   H --> V
 ```
+
+## Repository layout
+
+Every paper audit uses the same four languages, one semantics and Hoare logic per language, and the same
+compiler and VM; a paper folder holds only that paper's programs, proofs and machine inputs.
+
+| Path | What it holds |
+|---|---|
+| [`FormalRV/Core`](FormalRV/Core), `QFT`, `QPE` | Gates with unitary and density semantics; the SQIR-ported QFT and phase estimation |
+| [`FormalRV/QParam`](FormalRV/QParam), [`QParamSpec`](FormalRV/QParamSpec) | `.prog`: syntax and elaboration; the specification language, its parser, the Hoare logic (`Hoare/`) and the basis-state rail (`Basis/`) |
+| [`FormalRV/Arithmetic`](FormalRV/Arithmetic), [`Shor`](FormalRV/Shor) | Adders, multipliers and lookups with their `.prog` proofs (`Arithmetic/Corpus`); Shor's algorithm and its success bounds |
+| [`FormalRV/Descent`](FormalRV/Descent) | `.prog` → `.qppm`: the compiler passes (`Passes/`) and their soundness |
+| [`FormalRV/PPM`](FormalRV/PPM), `PauliRotation`, [`QParamPPM`](FormalRV/QParamPPM), [`QParamSpecPPM`](FormalRV/QParamSpecPPM) | `.qppm`: Pauli-product measurements, gate → rotation → measurement, the language and its specifications and certificates |
+| [`FormalRV/QEC`](FormalRV/QEC), [`QParamQEC`](FormalRV/QParamQEC), `QParamSpecQEC` | Codes (surface, lifted-product), GF(2) algebra and lattice surgery; the `.qec` language and its resource line |
+| [`FormalRV/Compile`](FormalRV/Compile) | `.qppm` → `.qec` (`Passes/`) and `.qec` → `.sysprog` (`SysPasses/`) soundness, and the translation-validation certificates |
+| [`FormalRV/System`](FormalRV/System), `QParamSys`, [`QParamSpecSys`](FormalRV/QParamSpecSys) | `.sysprog`: the timed system-call language, its parser, machine model and resource certificates |
+| `FormalRV/Resource`, `Contract`, `Framework`, `Verifier` | Resource counters per language, the obligation framework, paper claims and the `#verify_clean` proof gate |
+| [`FormalRV/Audit`](FormalRV/Audit/README.md) | One folder per paper audit, plus the rules and inputs they share |
+| [`FormalRV/Examples`](FormalRV/Examples/README.md) | Worked examples and regression fixtures |
+| [`FormalRV/Targets`](FormalRV/Targets) | Build targets: one per paper, `Examples`, and `All` (what CI builds) |
+| [`compiler/`](compiler/README.md) | The OCaml compiler `.prog` → `.qppm` → `.qec` → `.sysprog`, its tests and hand-run tools |
+| [`ftq_vm/`](ftq_vm/README.md) | The independent resource VM (OCaml) and the machine-point tool |
+| [`scripts/`](scripts/README.md) | Repository guards run by CI, code generators and the code map |
+| [`docs/`](docs/README.md) | Design documents, reference, maintenance inventories and the code map |
+
+Before adding code, ask the [code map](docs/codemap/README.md) where it belongs
+(`python3 scripts/codemap/codemap.py where "<subject>"`) and follow the [conventions](docs/reference/CONVENTIONS.md).
 
 ## Program specification and Hoare proof
 
@@ -499,25 +527,18 @@ small programs, explicit assumptions, hand calculations and reproduction command
 Each guide separates the result to calculate from the proof or VM check that
 supports it, and includes cases that should be refused.
 
-## The three audits
+## The paper audits
 
-Read each paper page for its assumptions, every identified gap, saved evidence and
-reproduction commands. These are audits of our explicit implementations; a slower
-compiled schedule is not a lower bound on what the authors could achieve.
-
-| Paper | Published target | State of the repository evidence, 2026-10-07 |
-|---|---|---|
-| [Gidney–Ekerå 2021](FormalRV/Audit/GidneyEkera2021/README.md) | About 20 million qubits, 8 hours ([paper](https://arxiv.org/abs/1905.09749)) | Saved 16.30-day run is provisional after VM soundness findings; machine and scheduling gaps are itemized |
-| [Gidney 2025](FormalRV/Audit/Gidney2025/README.md) | Below 1 million qubits, below a week ([paper](https://arxiv.org/abs/2505.15917)) | Paper-machine compilation is refused (qubits). With the proved fan-out pass, the 57.17-day run validates on the VM at 2 million qubits (peak bound 1.60 million; [details](FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q2M/README.md)) |
-| [Cain–Xu 2026](FormalRV/Audit/CainXu2026/README.md) | Selected RSA-2048 point: 102,000 qubits, 97 days ([paper](https://arxiv.org/abs/2603.28627)) | Newer compiler schedules improve the historical baseline; no full VM replay establishes a resource result |
-
-Semantic coverage is separate: Gidney 2025 retains the paper's **Assumption 2**.
-Synthesis error and declared logical-noise rates must be included when interpreting
-success bounds. No row above is a completed, unconditional source-to-hardware proof.
+[`FormalRV/Audit/README.md`](FormalRV/Audit/README.md) lists every audit with its current verified figures:
+Gidney–Ekerå 2021, Gidney 2025, Cain–Xu 2026, Zhou et al. 2025, Jacinto–Gouzien–Sangouard 2026, Pinnacle
+and Beverland et al. 2022 (in progress), the textbook-Shor study on the Gidney–Ekerå machine, and the two
+construction studies that close a gap (GidneyEkera2021Fixed, Gidney2025Fixed). Each paper guide gives its
+assumptions, every identified gap, the saved evidence and the commands that reproduce it. These are audits of
+our explicit implementations: a slower compiled schedule is not a lower bound on what the authors could achieve.
 
 ## Run a small example
 
-Use Python 3.14 (used for the checks below) and the Lean version in [lean-toolchain](lean-toolchain). Fetch Git LFS data when
+Use the Lean version in [lean-toolchain](lean-toolchain) and Python ≥ 3.10 for the repository checks. Fetch Git LFS data when
 cloning—the large audit listings need it. Commands below run from the repository root;
 the compiler uses OCaml, Dune ≥ 3 and Zarith (setup in its guide).
 
