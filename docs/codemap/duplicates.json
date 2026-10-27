@@ -242,7 +242,7 @@
   "name": "boolN_xor",
   "verdict": "REAL_DUPLICATE",
   "reason": "boolN is defined once (QclaCarry.lean:232, namespace CainXu2026.SemanticProof) and QclaCarry's boolN_xor sits in that namespace; RelocWords opens SemanticProof (boolN) and re-proves boolN_xor.",
-  "keep": "FormalRV/Audit/CainXu2026/Semantic/Arithmetic/QCLA/QclaCarry.lean",
+  "keep": "FormalRV/Audit/CainXu2026/Semantic/Arithmetic/QCLA/QclaCarry/Adders.lean",
   "replace": [
    "FormalRV/Audit/CainXu2026/Semantic/Arithmetic/Adders/RelocWords.lean"
   ],
