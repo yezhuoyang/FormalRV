@@ -3,9 +3,13 @@ import FormalRV.QParamSpec.Basis.Coset.CosetSupport
 import FormalRV.QParamSpec.Basis.Coset.CosetReadout
 
 /-!
-Finite physical-basis support facts for the already proved loaded lookup/add action.
-The permutation below is derived from that existing action on physical basis indices;
-it introduces no alternative gate, state, or program semantics.
+# Physical-basis support of the loaded lookup/add action
+
+This module proves finite physical-basis support facts for the loaded lookup/add action. The permutation
+`loadedPermutation` is derived from that action on physical basis indices (`loaded_index_injective`,
+`loadedPermutation_basis`) and introduces no other gate, state or program semantics. It bounds the
+labelled support of a coset family under the action (`loaded_coset_support_card_le_two`,
+`loaded_labelled_support_card_le`) and describes it as an image (`bandCosetSupport_eq_image`).
 -/
 
 set_option autoImplicit false

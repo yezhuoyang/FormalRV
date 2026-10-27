@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplyAddColumn
 
+/-!
+# Runway resource column: a two-pass multiplication
+
+This module proves the runway resource column of `gMultiplicationRwLoaded`
+(`gMultiplicationRwLoaded_rw_R_count_parsed_holds`), a multiplication made of two runway passes
+(`mulRwCost`). Its `resource` line is the passes' line doubled; `pair_value` evaluates the two passes'
+`clifford` sum as the source writes it. The modular exponentiation that repeats it is in `ModExpColumn`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

@@ -1,18 +1,19 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Resource.Leaves — §5-§7: **THE FOUR LEAF COLUMNS, WELDED, AND
-  THEIR NEGATIVE CONTROLS.**
-
-  `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`: the spec half (§5), the weld onto the
-  ELABORATED call (§6, with its `*_defines` pins, pricing lemmas, columns and anti-vacuity
-  witnesses), and the `Circ.cost?`-refuses-an-un-inlined-call controls (§7).
-
-  Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
-
-  THE ANTI-VACUITY WITNESSES AND THE NEGATIVE CONTROLS STAY WITH THEIR COLUMNS, deliberately.
-  `specCostOK` is NOT conditioned on `requires`, so a column can be true and say nothing; the
-  witness that excludes that is only readable beside the statement it guards.
--/
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
+
+/-!
+# The four leaf resource columns of GE2021, welded
+
+This module proves the four leaf columns `hadamards`, `holdCtrl`, `copyWindowTo` and `gExpAllMeasure`
+(§5-§7): the spec half, in which the parsed `resource` block holds of the cost (`hadamards_R_count_parsed`
+and its siblings, §5); the weld onto the elaborated call, with its `*_defines` pins, pricing lemmas
+(`hadamards_elab_cost`), columns (`hadamards_R_count_parsed_holds`) and anti-vacuity witnesses
+(`hadamards_column_is_satisfiable`, §6); and the negative controls showing that `Circ.cost?` refuses an
+un-inlined call (`hadamards_unelaborated_call_refuses_to_price`, §7).
+
+The anti-vacuity witnesses and the negative controls stay with their columns on purpose: `specCostOK` is not
+conditioned on `requires`, so a column can be true and say nothing, and the witness that excludes that is
+only readable beside the statement it guards.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

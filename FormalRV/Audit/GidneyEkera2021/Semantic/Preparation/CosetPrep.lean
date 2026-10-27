@@ -1,10 +1,14 @@
-/-
-GE2021 coset-preparation source lowerings. The arithmetic and gate semantics are shared
-with the existing coset backbone; HoareCoherentPrepRows owns the canonical coherent row.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Multiplication.MulConst
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.SmallRows
 import FormalRV.QParamSpec.Basis.Coset.CosetPrepBasis
+
+/-!
+# Lowerings of the GE2021 coset-preparation gadgets at `geGadgets`
+
+This module pins the source lowerings of GE2021's coset preparation at `geGadgets`: `addConstInto_lower`
+(prepare, add, unprepare) and `cosetPrepFromZero_lower`. The arithmetic and gate semantics are shared
+with the coset backbone, and `HoareCoherentPrepRows` holds the coherent row.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

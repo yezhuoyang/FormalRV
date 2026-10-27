@@ -1,8 +1,14 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Semantic.SmallRows — the two rows that are one gate or one
-  driver instantiation: `holdCtrl` and `hadamards`.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
+
+/-!
+# `holdCtrl` notes and the `hadamards` lowering
+
+This module concerns the two GE2021 rows that are one gate or one driver instantiation, `holdCtrl` and
+`hadamards`. It proves `hadamards_lower`: the parsed `hadamards` call lowers to the contiguous Hadamard band
+`Ex1.hBandCom`. The canonical coherent `hadamards` contract is proved in `HoareCoherentPrepRows`, which
+reuses this lowering. The `holdCtrl` sections record the parsed block, the fuel at which a one-gate gadget
+lowers (`F+2`) and the row's basis action, and contain no theorem.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

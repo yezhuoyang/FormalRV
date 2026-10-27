@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromChain
 
+/-!
+# One level of `unaryQROMSegCoh` from its two halves' rows
+
+This module proves `uq_step`: one level of the unary QROM `unaryQROMSegCoh` meets the lookup's row at
+depth `d + 1` when its two halves are opaque commands with the lookup's own row at depth `d`. The level's
+gates and cell are its own; the halves enter only through their rows.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

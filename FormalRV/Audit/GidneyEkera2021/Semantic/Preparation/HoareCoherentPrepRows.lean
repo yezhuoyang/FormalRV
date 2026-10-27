@@ -5,10 +5,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 
 /-!
-Coherent preparation contracts of the canonical GE2021 source. Both rows retain arbitrary
-spectator amplitudes, including the first prepared coset at the second preparation call.
-The existing matrix actions discharge the parsed rows; the source requires, writers and
-complete retained-wire coverage are evaluated explicitly here.
+# Coherent preparation contracts of the GE2021 source
+
+This module is organised around the coherent preparation contracts of the canonical GE2021 source for
+`cosetPrepFromZero` and `hadamards`, whose rows keep arbitrary spectator amplitudes. It pins the
+coefficient shape both rows share, `amplitudeOver` (`α(z) * (1/sqrt(2^v))`), and evaluates it as
+`α(z) * (√2/2)^v` (`amplitudeOver_eval`). The sections for the families, the `requires` columns and
+the rows themselves hold no declarations in this module.
 -/
 
 set_option autoImplicit false

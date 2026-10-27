@@ -3,6 +3,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedWords
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwCount
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# The virtual word of a folded register decodes it
+
+Folding adds each runway into the next piece's low wires and keeps its carry apart. This module defines
+the virtual weights (`vwWeightN`: a carry at its piece's runway weight) and proves what the folds leave
+in each piece (`fold_low`, `fold_carry`, `fold_keep`). Its main result `vw_decode` shows that the
+virtual word's bits at the virtual weights sum to the register's decoded integer `decN`, through the
+per-piece identity `piece_key`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

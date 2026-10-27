@@ -3,9 +3,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareCosetIQFT
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareExponentTableValue
 
 /-!
-Exact identification of the arithmetic reference with the already proved ideal
-IQFT input. The proof reindexes the actual packed exponent word and both coset
-seeds; it assumes no equality or distribution of output states.
+# The arithmetic reference is the ideal IQFT input
+
+This module identifies the arithmetic reference exactly with the already proved ideal IQFT input:
+`arithmetic_reference_eq_cosetKet` shows that the final arithmetic reference is the two-coset input of the
+parsed IQFT/readout theorem, with the actual register parity and physical exponent-bit order, and
+`logicalResidue_packed` that its natural residue is the value of the signed modular label the Fourier input
+uses. The proof reindexes the actual packed exponent word and both coset seeds (`packedInputEquiv`); it
+assumes no equality or distribution of output states.
 -/
 
 set_option autoImplicit false

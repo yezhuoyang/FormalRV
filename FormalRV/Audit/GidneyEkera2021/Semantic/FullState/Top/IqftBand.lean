@@ -2,6 +2,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Measure
 import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTFold
 
+/-!
+# The inverse QFT row's output is a band superposition
+
+This module proves `iqftState_bandSup`: the per-word output of `gIdealIQFT` superposes the exponent band
+`[expWire, expWire + numMults·wExp)` with coefficients read from that band only. So its row commutes
+with forgetting wires off the band (`forget_comm_bandSup`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

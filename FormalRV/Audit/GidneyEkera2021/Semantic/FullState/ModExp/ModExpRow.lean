@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpWords
 
+/-!
+# The parsed row words of `gModExpIdealLoaded`
+
+This module states the words of the `gModExpIdealLoaded` row through the production value lemmas of
+`measLaChain` and `geModState`: the state after the multiplications (`meStEc`), the input and output
+words (`mePreEc`, `meQEc`, `meHI`) and the binding lists (`meBinds`, `meBindsC`). The defines the words
+read are collected in `meBuild`, and `me_ev` shows that a closed word reads the same in any table that
+agrees on them.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

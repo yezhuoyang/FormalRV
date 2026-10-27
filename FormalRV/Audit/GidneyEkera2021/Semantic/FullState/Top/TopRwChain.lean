@@ -1,6 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwPrefix
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
 
+/-!
+# The eight statements of `ge2021Ideal` with runways compose
+
+This module composes the eight statements of the runway top program, each callee entering through its
+row's action only (`rw_top_chain`, over the layout `RwTopGeom`). Statements 1-4 give the prepared coset
+superposition (`rw_prefix`); the mod-exp row admits its words and writes the actual register pair
+`physT` with its records forgotten (`rw_pre_fix`, `rw_out5`); the inverse QFT row commutes with
+forgetting those records and moves the state again; the exponent measurement carries the exponent band's
+distribution to the exponent records and clears the band, and the readout keeps them (`rw_meas`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

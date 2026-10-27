@@ -3,6 +3,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateAction
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
 
+/-!
+# The full-state rows' mod-exp output is the production reference family
+
+The success bound of GE2021 is stated on the production reference state, the production inverse QFT
+`giqftMat` applied to the arithmetic family. This module proves that the mod-exp row's output on the
+prepared state is that family term for term: each output word is the production label
+`HoareModExpError.actualFamily` of the same seed, with the same amplitude (`top_word_actual`, from the
+production `modexp_fold_words` and `modexp_fold_off`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

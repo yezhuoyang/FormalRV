@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReq
 
+/-!
+# The runway top `requires`, encoded
+
+`rw_req_of_requires` reads every premise of the runway top row off the parsed `requires`, losing only
+three conjuncts (`0 < gInv`, `gInv < N`, `N < 2^W`) that the top proof never uses. This module proves
+the converse, `rw_requires_of_req`: with those three, the parsed `requires` follows from the numbers
+alone. It encodes each clause from its values: the table clauses (`clause_of_table`), the phase-table
+clause (`clause_of_phase`), the period guard (`clause_of_period_guard`), and the factor clauses from a
+factorisation into two distinct primes (`fields_of_factorization`, `fields_of_factorizationO`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 12000

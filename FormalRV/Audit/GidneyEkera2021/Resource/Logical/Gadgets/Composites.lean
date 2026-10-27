@@ -1,18 +1,25 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Resource.Composites — §8-§13: **THE FIRST MULTI-LEVEL CALL
-  DESCENTS.**
-
-  * §8  the `gRunwayAdd` DEVIATION and the retraction of how it was previously stated — including
-        *a pin on a call cannot witness its callee*, which is why §11a's `define` pins exist.
-  * §9  `readout` — the column the missing division bridge used to block.
-  * §11 `gRunwayAdd` — the first composite column in this lane.
-  * §12 `powerProduct` — the first non-constant cell.
-  * §13 `maskedPhaseParity` — the parity guard charges each cell once.
-
-  Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
--/
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Leaves
 import FormalRV.QParamSpec.Cost.CostEnvCongr
+
+/-!
+# The first multi-level call descents of the GE2021 resource lane
+
+This module proves the first composite resource columns of the GE2021 lane (§8-§13):
+
+- §8 the `gRunwayAdd` deviation and the retraction of how it was earlier stated, including the point that a
+  pin on a call cannot witness its callee, which is why the `define` pins of §11a exist
+  (`gRunwayAdd_circuit_costs_two_pieceLen_per_piece`);
+- §9 `readout`, with `regWidth` read as `⌈bits/gSep⌉·(pieceLen + 1)` (`regWidth_value`) and its column
+  `readout_R_count_parsed_holds`;
+- §11 `gRunwayAdd`, the first composite column (`gRunwayAdd_R_count_parsed_holds`);
+- §12 `powerProduct`, the first non-constant cell (`powerProduct_R_count_parsed_holds`);
+- §13 `maskedPhaseParity`, whose parity guard charges each cell once
+  (`maskedPhaseParity_R_count_parsed_holds`).
+
+Each column comes with its anti-vacuity witness and a negative control showing that the unelaborated call
+refuses to price.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

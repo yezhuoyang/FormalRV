@@ -1,7 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseFamily
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
-/-! Consume the coherent parsed masked-phase row through its family at fiber amplitudes. -/
+/-!
+# Index map for consuming the coherent masked-phase row
+
+This module defines `canonical`, which reads a Boolean labelling of the wires as an `Index` of the parsed
+masked-phase family: its machine word and the two power-product bands at `ppLow` and `ppHigh`. It is the
+index map for consuming the coherent parsed masked-phase row through its family at fiber amplitudes.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

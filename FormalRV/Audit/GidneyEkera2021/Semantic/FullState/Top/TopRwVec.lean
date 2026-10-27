@@ -2,6 +2,17 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVector
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBound
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Bridge
 
+/-!
+# The runway reference state at the vector level
+
+This module proves that the ideal runway family, indexed by the two coset indices and the packed
+exponent word, is the reference `rwIdealKet` (`rw_ideal_eq`). The running residue is the signed modular
+label of the reversed exponent registers (`rres_packed`, from the straddled window product: a window may
+cross from the first register into the second, and the last may run past the second's end). The second
+base is Ekerå's `g^{f(N)}`, `f(N) = (N − 1)/2 − 2^m` (ePrint 2017/1122, App. A.2), so the label's
+logarithm is the short `d = (p − 1)/2 + (q − 1)/2 − 2^m`; `normSq_amp` computes the amplitude's weight.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

@@ -3,6 +3,16 @@ import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwDecode
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# The folded register's virtual word and the window copy's gates
+
+This module defines window `k` of a folded register's virtual word (`vwWindowN`) and the gates that copy
+it (`cfGates`). Virtual bit `v` sits on one wire: a non-top piece's low `G` wires, the top piece, or a
+fold carry; three CX loops copy window `k` into the address band. It proves that every gate is
+`(vwPosN v, addr + (v - kW))` for one virtual bit of the window (`mem_cfGates`), that every target is hit
+once (`cfGates_nodup`), and that the gates add the window to the address band (`cf_word`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

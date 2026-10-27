@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddWords
 
+/-!
+# The words along the three rows of `gLaRunwayAt`
+
+This module computes the words of `gLaRunwayAt` along its three rows: the lookup's word is the entry
+XORed into the cleared position wires (`la_x1_eq`), the runway add admits it (`la_A1`, `la_A2`), and its
+sum is the source's `runwayLookupAdd` (`la_sum_eq`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

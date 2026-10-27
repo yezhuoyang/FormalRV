@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTFold
 
+/-!
+# The ideal IQFT's full-state row, for any define table
+
+This module states, in namespace `CxIQFT`, the full-state row of the ideal inverse QFT whose spec text is
+shared by GE2021's `gIdealIQFT` and CainXu2026's `cxIQFT`. Only the `requires` differ, CainXu2026's
+carrying extra layout conjuncts; `iqft_decode` and `iqft_encode` read and produce the six conjuncts both
+share, and `iqft_fold_of_facts` derives the fold's side conditions from them. The row for any table and
+spec carrying the shared text is `iqft_block`, with its pair action `iqft_rowAct`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

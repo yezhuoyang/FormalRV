@@ -8,10 +8,13 @@ import FormalRV.Shor.EkeraHastad.SourceEvent
 import FormalRV.QParamSpec.Basis.BandProjBasis
 
 /-!
-The actual requested GE2021 measurement suffix excludes the parsed success event
-when the exponent and its fresh measurement records are zero. Work data, copy
-targets, readout slots, and older records may contain arbitrary supported matrices.
-The earlier program must still establish this suffix input condition.
+# Zero-table regression: the measurement suffix and the success event
+
+This module defines `event`, the success predicate of the parsed top `outcomes` (`draftTop.outcomes`), for
+the zero-table regression at the `ZeroTableWitness` point. The claim it is set up for is that the actual
+GE2021 measurement suffix excludes this event when the exponent and its fresh measurement records are
+zero, with work data, copy targets, readout slots and older records holding arbitrary supported matrices;
+the earlier program must still establish this suffix input condition. This module states only the event.
 -/
 
 set_option autoImplicit false

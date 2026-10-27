@@ -1,6 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulAcc
 import FormalRV.Audit.Semantic.Shared.FullState.Arithmetic.Swap
 
+/-!
+# Full-state rows of `cxCascade` and `accYSwapG`
+
+This module parses the `cxCascade` and `accYSwapG` gadgets of `GE2021.prog` and proves their full-state
+rows. The cascade xors a strided control register into a strided target register; its leaf row is read
+from its own gates (`cc_fold_eq`, `cc_pairAction`, `cc_parsedCall`, `cc_rowAction`) under the strided
+`requires` shape `stridedReq`. The swap is three cascade rows (`sw_parsedCall`, `sw_rowAction`). Both
+rows are stated with the shared strided words `getRegS` and `xorRegS` at every stride the `requires`
+admits.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

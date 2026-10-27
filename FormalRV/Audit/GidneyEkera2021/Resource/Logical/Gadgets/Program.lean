@@ -1,11 +1,22 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Resource.Program: the whole-program resource column.
-
-  General resource expressions are related to a concrete elaborated program cost.
-  The numerical point is historical and is rejected by the current source precondition.
-  SpecCost does not assert that precondition or a quantum outcome.
--/
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
+
+/-!
+# Whole-program resource material for `ge2021Ideal`
+
+This module relates the general resource expressions of the top program `ge2021Ideal` to a concrete
+elaborated program cost (§24). It pins that `ge2021Ideal` is a program block, not a gadget
+(`ge2021Ideal_is_not_a_gadget`, `geProgC_has_calls`), gives the closed form `topCost` of the `define`s the
+top resource line reads and the context `geCtxTop`, and keeps selected arithmetic and layout checks of a
+historical numerical point (`ge2021Ideal_point_arithmetic_holds`, `ge2021Ideal_point_layout_holds`) with the
+closed form evaluated there (`topCost_at_the_point`). That point is rejected by the current source
+precondition, and `SpecCost` asserts neither that precondition nor a quantum outcome. The negative controls
+show that one peel less of fuel refuses to price (`ge2021Ideal_program_at_fortyone_peels_refuses`) and that
+the Clifford column depends on the lookup table (`ge2021Ideal_sees_the_table`). The module contains no
+theorem pricing the elaborated whole program against the parsed top resource line: its spec-half section
+(§24d) is empty, and its weld section (§24f) holds the historical point (`geTopTables`, `geTopEnv`) and the
+two theorems above.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

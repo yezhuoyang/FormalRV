@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupWords
 
+/-!
+# The five rows of `ge2021Unlookup` in sequence
+
+This module composes the five rows of `ge2021Unlookup`, each used only through its row's action
+(`unl_chain`). It defines the words after each row (`unlU1` to `unlU5`), proves that each row admits the
+word its predecessor leaves (`unl_adm3`, `unl_adm4`, `unl_adm5`), and shows that after the five rows both
+bands, every position wire and every record are clear (`unl_final`). `unl_products`, `unl_upp_step` and
+`unl_release_tail` are the three stages of the composition.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

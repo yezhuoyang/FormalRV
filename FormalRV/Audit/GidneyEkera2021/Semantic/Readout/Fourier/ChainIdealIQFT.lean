@@ -2,67 +2,48 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
 import FormalRV.QParamSpec.Basis.Coset.CosetReadout
 import FormalRV.Verifier.ProofGate
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
-
 /-!
-# `FormalRV.Audit.GidneyEkera2021.Semantic.ChainIdealIQFT` — `gIdealIQFT`'s row, from its loop
+# The `gIdealIQFT` loop as two inverse-QFT ladders
 
-**THE IQFT ARM'S TOP GADGET.**  `GE2021.prog`'s
+The top gadget of the IQFT arm of `GE2021.prog` runs one read per exponent window:
 
     gadget gIdealIQFT[q: expWire + numMults*wExp](wExp, expWire, numMults, nA):
       for 0 ≤ m < numMults:
         gIdealIQFTRead(wExp, expWire, m, nA) @ id()
 
-and the block proved here is that file's own `spec gIdealIQFT:`, read off disk by
-`qparmspec_def geIQFTReq from "…/GE2021.prog"` — never a hand-built `SpecBlock`.
+This module proves the circuit side of its block, parsed from the source as `geIQFTReq`. The composed
+circuit is `giqftCom` with matrix `giqftMat` (`c_eval_giqftCom`); its loop body is the callee's own
+circuit, trip `m` being `iqrCom` at the floor `iqrFloor` and depth `iqrDepth` (`giqft_lower`). Under the
+block's `requires` the trips splice into the two swap-free inverse-QFT ladders on `[expWire, expWire+nA)`
+and `[expWire+nA, expWire+nT)` (`giqft_mat_splits`), which act through the callee's `iqr_acts`
+(`giqft_ladder_acts`). The module also states the block's coherent writers and coefficient
+(`giqftPreKet`, `giqftPostKet`, `giqft_eval_COEF`) and shows that the post state is the matrix applied
+to the pre state (`giqft_post_eq_mat_pre`).
 
-## The shape of the link
+## The ladder split
 
-§1  **THE LOOP BODY IS THE CALLEE'S OWN CIRCUIT.**  `giqft_lower` elaborates the parsed
-    `gIdealIQFT` call and lands on `ascCom (fun m => iqrCom …) numMults` — trip `m` is
-    `IdealIQFTRead.iqr_lower`'s `iqrCom dim (expWire + iqrFloor wExp m nA) (iqrDepth wExp m nA)
-    wExp`, verbatim.  Nothing about the trip is re-derived here.
-§2  **THE TRIPS SPLICE INTO TWO LADDERS.**  Under the block's own `requires`
-    (`nA % wExp = 0`, `0 < nT - nA`, `nT - nA ≤ nA`) the floor `iqrFloor wExp m nA` is `0` for the
-    first `nA / wExp` trips and `nA` for the rest, so the `numMults` chunks of `wExp` stages are
-    exactly the two swap-free inverse-QFT ladders on `[expWire, expWire+nA)` and
-    `[expWire+nA, expWire+nT)`.  Two inductions over `ascMat`, one chunk lemma.
-§3  the band algebra: a full-width band write splits into low ⊗ high, and the two writes commute.
-§4  **THE LADDERS ACT** — `iqr_acts` (the callee's, at `D = 0`) twice, so the double sum of the
-    caller's `ensures` is produced by the callee's own action lemma, not by a new induction.
-§5  the parse of `gIdealIQFT`, pinned field by field.
-§6  the coefficient: `1/sqrt(2^nT) · ω(-rev(e%2^nA,nA)·a, 2^nA) · ω(-rev(e//2^nA,nB)·b, 2^nB)`
-    IS `((√2/2)^nA · ph(a·rev)) · ((√2/2)^nB · ph(b·rev))`;
-    §6b the `requires` column DECODED, so the six ℕ side conditions are the parsed text.
-§7  **THE ROW**: `gIdealIQFT_correct`, `gIdealIQFT_correct_of_requires`, and
-    `gIdealIQFT_from_chain` at the parsed call.
-§8  **THE CALLEE ROW, CITED**: every trip of the caller's parsed loop IS the circuit
-    `gIdealIQFTRead_correct` is about, and satisfies the callee's PARSED block.
-§9  anti-vacuity.
+Under the `requires` (`nA % wExp = 0`, `0 < nT - nA`, `nT - nA ≤ nA`) the floor `iqrFloor wExp m nA` is
+`0` for the first `nA / wExp` trips and `nA` for the rest, so the `numMults` chunks of `wExp` stages are
+exactly the two ladders (`giqft_phase1`, `giqft_phase2`). The coefficient
+`1/sqrt(2^nT) · ω(-rev(e%2^nA,nA)·a, 2^nA) · ω(-rev(e//2^nA,nB)·b, 2^nB)` is
+`((√2/2)^nA · ph(a·rev)) · ((√2/2)^nB · ph(b·rev))`.
 
-**WHAT THIS FILE DOES *NOT* DO, AND WHY.**  The semantic step of §4 cites the callee's
-`iqr_acts` — the general-background action of the callee's circuit — and NOT the callee's row
-`gIdealIQFTRead_correct`.  That is forced, not a shortcut:
+## Why the callee's action and not its row
 
-* a row's `assumes` PINS every wire it does not name to `|0⟩`, and at trip `m` the caller's wires
-  `[expWire+(m+1)*wExp, expWire+numMults*wExp)` still hold the untouched high bits of `e` — so the
-  callee's row does not apply to the state the loop is in;
-* and `specTriple`'s ket arm is `satisfiesKetStab`, a density equality AFTER FORGETTING, from which
-  no vector equation can be recovered — so even where the row does apply it cannot be fed to
-  `SpecTriple.loopChain`'s exact `hstep`.
+The ladder step cites the callee's general-background action `iqr_acts`, not the callee's row. A row's
+`assumes` pins every wire it does not name to `|0⟩`, and at trip `m` the wires
+`[expWire+(m+1)*wExp, expWire+numMults*wExp)` still hold the untouched high bits of `e`, so the callee's
+row does not apply to the state the loop is in. Moreover the ket arm of `specTriple` is a density
+equality after forgetting, from which no vector equation can be recovered.
 
-MEASURED (`#deps_of`): `gIdealIQFT_correct`'s closure CITES `geIQFTReq`, `iqrCom`, `iqrMat`,
-`iqrFloor`, `iqrDepth`, `iqr_acts`, `iqr_writeBits_splice`, `iqr_writeBits_eq_bandOverW`,
-`ge_rev_value` — and AVOIDS `geIQRReq` and `gIdealIQFTRead_correct`.  `gIdealIQFT_from_chain`
-additionally cites `iqr_lower`.  §8's `gIdealIQFT_trip_is_the_callee_row` is where `geIQRReq` and
-`gIdealIQFTRead_correct` enter.  Editing `spec gIdealIQFTRead`'s text still turns this file RED —
-`IdealIQFTRead.lean`'s `iqr_assumes` / `iqr_ensures` / `iqr_binders` `rfl` pins break and this file
-imports it — but that is a FILE-level dependence, not the theorem-closure one the chain criterion
-asks for.  Closing it needs the missing frame rule (`the-spec-language-has-no-frame-rule`).
+## Scope
 
-No `sorry`, no `axiom`, no `native_decide`, no hand-built `SpecBlock`.
+The sections for the row itself, the callee row cited at every trip and anti-vacuity (§7–§9) hold no
+declarations in this module.
 -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 

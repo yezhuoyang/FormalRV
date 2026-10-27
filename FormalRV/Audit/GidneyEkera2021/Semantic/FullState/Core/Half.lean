@@ -3,6 +3,16 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 import FormalRV.QParamSpec.Basis.RecordStateValidity
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 
+/-!
+# Fair records and the trace of a superposition of words
+
+This module proves that a record list's `mix` reads each record wire with either value at half the
+mixture's trace (`bandReadsProb_mix_mem`), and that the trace of a superposition of words depends only on
+which amplitudes share a word (`trace_wordKet_congr`). It also proves that a measuring row whose output
+map is injective on its admitted words, and which keeps a wire it does not record, keeps that wire's Born
+weight (`MargAction.bornWeight`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

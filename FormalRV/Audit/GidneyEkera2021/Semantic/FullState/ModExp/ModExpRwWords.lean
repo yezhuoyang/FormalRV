@@ -1,6 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# The words of the runway modular-exponentiation loop
+
+This module defines the words of the multiplication loop of the runway `gModExpIdealLoaded`.
+Multiplication `m` reads exponent window `m` and updates both registers; after `r` of them the registers
+hold the two halves of the source define `rwModState` at `r` (`reSN`, `reStN`, layout `RELay`). It
+proves that each multiplication admits and advances the word before it (`re_adm`, `re_step`), and
+sequences the multiplications by `margLoop` (`re_chain`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

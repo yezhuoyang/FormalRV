@@ -4,14 +4,10 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops
 import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.Verifier.ProofGate
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
-
 /-!
-# `FormalRV.Audit.GidneyEkera2021.Semantic.IdealIQFTRead` — `gIdealIQFTRead`'s row
+# One trip of the semi-classical inverse QFT: `gIdealIQFTRead`
 
-**ONE OUTER TRIP OF THE SEMI-CLASSICAL INVERSE QFT, AS THE ARTIFACT WRITES IT.**  The unit
-is `GE2021.prog`'s
+The unit is the gadget of `GE2021.prog`
 
     gadget gIdealIQFTRead[q: expWire + (m + 1)*wExp](wExp, expWire, m, nA):
       for 0 ≤ i < wExp:
@@ -20,50 +16,32 @@ is `GE2021.prog`'s
             Rz(expWire + m*wExp + i, m*wExp + i - u)
         H(expWire + m*wExp + i)
 
-and the block proved here is that file's own `spec gIdealIQFTRead:` — read off disk by
-`qparmspec_def geIQRReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"`, NEVER a hand-built
-`SpecBlock`.  Its three binders split the exponent register into a settled prefix `p`, the
-already-transformed middle `x` of width `ladderLen(wExp, nA, m, 0)`, and this trip's fresh window
-`z` of width `wExp`; the `ensures` is the `Σ y < 2^wExp` with coefficient
+with its block `spec gIdealIQFTRead` in the same source. The circuit is a suffix of the inverse-QFT ladder
+of the textbook lane, so nothing new is proved about rotations: `iqrCom` and `iqrMat` are `ascCom` and
+`ascMat` over the `QftInv` stages based at `expWire + L`, with `L = iqrFloor wExp m nA`, running
+stages `D … D + wExp - 1` with `D = iqrDepth wExp m nA = m*wExp - L`. This module proves the lowering of
+the parsed call rung by rung, stage by stage and loop by loop (`iqr_rung_lower`, `iqr_stage_lower`,
+`iqr_lower`), that the three-band input and two-band output writers are one `bandOverW` over the
+background (`iqr_writeBits_splice`, `iqr_writeBits_eq_bandOverW`), that the ladder acts on the window
+(`iqr_ladder_acts`, `iqr_acts`), and the value chain of the `rev` define (`ge_rev_lookup`,
+`ge_rev_value`).
+
+## The block
+
+Its three binders split the exponent register into a settled prefix `p`, the already-transformed middle
+`x` of width `ladderLen(wExp, nA, m, 0)`, and this trip's fresh window `z` of width `wExp`; the
+`ensures` is the `Σ y < 2^wExp` with coefficient
 `(1/sqrt(2^wExp)) * ω(-rev(z, wExp)*(x + 2^ladderLen*y), 2^(ladderLen + wExp))`.
 
-## How it is proved
+## Scope
 
-**The circuit is a SUFFIX of the ladder the vanilla lane already proved.**  Nothing new is
-proved about rotations here.  `iqrCom`/`iqrMat` are `ascCom`/`ascMat` over
-`stageCom dim (expWire + L) (D + ·)` — the SAME `QftInv` stages `Shor.prog`'s inverse QFT is
-built from — with
-
-* `L = iqrFloor wExp mv nA = (m*wExp // nA)*nA`, the block's own floor, and
-* `D = iqrDepth wExp mv nA = m*wExp - L`, which is exactly `ladderLen(wExp, nA, m, 0)` (§5).
-
-so this unit runs stages `D … D + wExp - 1` of one ladder based at `expWire + L`.
-
-§1  the LOWERING: `elabAt` of the parsed `.call` is that `ascCom`, rung by rung
-    (`iqr_rung_lower`), stage by stage (`iqr_stage_lower`), loop by loop (`iqr_lower`).
-§2  the three-band `assumes`/two-band `ensures` writers are ONE `bandOverW` over the `p`
-    background (`iqr_writeBits_splice`, `iqr_writeBits_eq_bandOverW`).
-§3  the ladder ACTS: an induction on the number of stages, each step `stage_step_over`.
-§4  the matrix side, assembled: `c_eval_iqrCom` turns the `Com` into `iqrMat`, and `iqr_acts`
-    reads the whole window off `iqr_ladder_acts`.
-§5  the two `define` value chains the block spends — `rev` and `ladderLen` — pinned against
-    `geDefs.find?` and evaluated to `revN`/`iqrDepth`.
-§6–§9  the parse: binders, `assumes`, `ensures`, `qWidth`, the four band `wires`, the coefficient.
-§10 **THE ROW**: `gIdealIQFTRead_correct : specTriple geIQRReq geDefs (F+2) c dim (iqrCom …)`.
-§11 the two halves meet (`gIdealIQFTRead_spec_is_about_the_parsed_call`), plus anti-vacuity.
-§12 the `resource` column, welded to the elaborated call's `Circ.cost?`.
-
-`qubits` IS NOT A KEY OF THIS BLOCK.  The `resource` line carries exactly
-`toffoli, t, clifford, rot, meas`; `geIQRReq_resource_is_the_parse` pins that list, so a `qubits`
-key reappearing in the artifact turns this file RED rather than being read as `True`.
-
-THE ROW IS NOT VACUOUS.  `gIdealIQFTRead_is_satisfiable` exhibits `wExp = 1, expWire = 0, m = 1,
-nA = 2, dim = 2`, where the floor is `0` and the single stage really runs one controlled rotation
-and one `H`; `iqrCom_witness_is_not_skip` says that circuit is not `cskip`, and
-`geIQRReq_requires_is_inhabited` discharges the block's own `requires` at that point.
-
-No `sorry`, no `axiom`, no `native_decide`, no hand-built `SpecBlock`.
+The module states the parse's expressions (`iqrLE`, `iqrLAD`) and parameter lookups (`IQRParamsAt`),
+but the sections for the bands' wires, the coefficient, the row, the meeting of parse and call, and the
+`resource` column (§8–§12) hold no theorem about the row; this module does not prove the row.
 -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 

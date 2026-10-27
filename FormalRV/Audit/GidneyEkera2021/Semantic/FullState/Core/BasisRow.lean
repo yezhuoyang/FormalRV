@@ -9,6 +9,17 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpDischarge
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutRow
 
+/-!
+# Basis rows of measuring gadgets, one per machine word
+
+A measuring gadget whose records copy its data has no superposition row, so this module states its row
+per machine word: `∀ z < 2^dim . |pre(z)⟩_q[0, dim) ↦ |post(z)⟩_q[0, dim)`, with `basisKet` the parsed
+basis column and `allCells` every cell of a word. `block_of_basisAction` and `basisAction_of_block`
+convert between the parsed row and the word action, and `marginal_of_wordAction` and
+`cells_of_wordAction` carry record marginals and cleared cells through such a row with the
+dual-positivity argument of `record_marginal_of_full_basis_rows`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

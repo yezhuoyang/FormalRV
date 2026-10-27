@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTReadRow
 
+/-!
+# The ideal IQFT as a fold of read rows
+
+This module proves, in namespace `CxIQFT`, that chaining IQFT read rows builds the Fourier transform of
+a register one window at a time, from the rows alone. Each read's row says only that it maps the word
+`u` to `iqrOut u`; the step is the phase identity `ladder_phase`, built from the bit-reversal split
+`revN_add` and the phase rescaling `ph_scale`. `ladder_fold` shows that a ladder of read rows is the
+Fourier transform of its register, and `iqft_fold` that reads `0 … K-1` and `K … M-1` build the low and
+high registers of the two-register transform `iqftState`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

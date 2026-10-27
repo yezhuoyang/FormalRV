@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddRow
 
+/-!
+# Parsed call and row action of `gLaRunwayAt`
+
+This module proves the parsed call of the lookup-add gadget `gLaRunwayAt` from its three calls' rows
+(`la_parsedCall`, with `la_lower` showing the call is the three parsed calls in sequence) and reads the
+row's marginal action from the row alone (`la_rowAction`). `la_geom` and `la_req` convert between the
+parsed `requires` and the decoded layout, entry bound and packed table law.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

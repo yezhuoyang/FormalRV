@@ -1,6 +1,18 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunway
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwMath
 
+/-!
+# `geFoldOne` and `geUnfoldOne` from their callees' rows
+
+This module parses `geFoldOne` and `geUnfoldOne` from `GE2021.prog` (`rwFold1`, `rwUnfold1`) and proves
+their rows from their callees' rows only. The fold swaps a fresh carry cell into the bit above the
+target's low band, adds a copy of the runway into the low band with one carry (`relocAdder` on `cm + 1`
+bits), uncopies and swaps the carry back out: the low band holds `(low + runway) mod 2^cm` and the carry
+cell the carry (`fold_word`, `fold_action`). The unfold complements the same `cm + 1` bits around the
+add, which subtracts (`unfold_word`, `unfold_action`); the rows are `fold_parsedCall` and
+`unfold_parsedCall`, with their actions `fold_rowAction` and `unfold_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

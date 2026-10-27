@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 
+/-!
+# Full-state row of the `cuccaroMAJ` leaf
+
+This module parses the `cuccaroMAJ` gadget of `GE2021.prog` and proves its full-state row from its own
+gates. It pins the source defines the row uses (`new_majWord_lookup`, `xorBitAt_value`), defines the
+word map `majN`, and proves the bit action `maj_bits`, the pair action `maj_pairAction` and the parsed
+call `maj_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

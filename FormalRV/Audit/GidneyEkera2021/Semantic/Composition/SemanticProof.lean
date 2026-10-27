@@ -1,39 +1,4 @@
 import Lean
-/-
-  FormalRV.Audit.GidneyEkera2021.SemanticProof — **GE2021's `assumes`/`ensures` COLUMN.**
-
-  THIS FILE IS A TABLE OF CONTENTS.  It was a single 1,753-line module; the rows now live one
-  per topic under `Semantic/`, and this module re-exports them so every existing consumer of
-  `FormalRV.Audit.GidneyEkera2021.SemanticProof` keeps working unchanged.  The NAMESPACE is
-  unchanged too, so no theorem was renamed.
-
-    Semantic.Bindings      the artifact, bound — `prog_env`, `qparmspec_defs`, the census pin
-    Semantic.CopyWindow    `copyWindowTo`
-    Semantic.SmallRows     `holdCtrl`, `hadamards`
-    Semantic.Readout       `readout`, `gExpAllMeasure`   (both MEASURING rows)
-    Semantic.PowerProduct  `powerProduct` — model, value chain, act, 2-D induction, lowering
-    Semantic.RelocAdder    `relocAdder`'s lowering at `geGadgets` — SEVEN `rfl`s, nothing else;
-                           the machinery is `QParamSpec.Corpus.RelocAdderBasis`, shared with
-                           `CainXu2026.prog` whose text for these five gadgets is identical
-    Semantic.CosetPrep     `cosetPrepFromZero` — the lane's FIRST Σ row; shared with CainXu, which
-                           declares the same block (its offset is `kOff`, not `k`)
-    Semantic.MulConst      `mulInPlaceConst`, `mulFromLowConst` — the algorithm AND the row driver
-                           are `QParamSpec.Corpus.MulConstBasis`, shared with CainXu, which
-                           declares the same two blocks with the same spec
-    Semantic.RunwayAdd     `gRunwayAdd`  — the piece loop; its layout/frame/fold are SHARED, in
-                           `QParamSpec.Corpus.RunwayAddBasis`, because `CainXu2026.prog`'s
-                           `qclaRunwayAddC` has the same layout with a different piece adder
-    Semantic.MaskedPhaseFlips  `maskedPhaseFlips` — the lane's first SIGN row; the CZ grid
-                           itself is `QParamSpec.Corpus.CZBasis`, over the generic
-                           ascending product `QParamSpec.Corpus.AscProductBasis`
-
-  EACH PART BINDS THE `.prog` ITSELF.  `scripts/surveys/survey_basis_rows.py` scans only Lean files that
-  bind it, so a row in a file with no `qparmspec_def` would be PROVED AND UNCOUNTED.
-
-  `resource` is `ResourceProof.lean`; `outcomes` is nobody's yet.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CopyWindow
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.SmallRows
@@ -65,6 +30,20 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 --   callee -- each needs `IsPairChannel`, and a `Com.meas` gives a MIXTURE -- so this goes
 --   through `MxStep`/`specTriple_meets_mx` (`QParamSpec/SpecTripleMeasFrame.lean`).
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
+
+/-!
+# The GE2021 assumes/ensures column, gathered
+
+This module declares nothing; importing it brings in the per-topic modules of GE2021's semantic column,
+most of which declare into the namespace `FormalRV.Audit.GidneyEkera2021.SemanticProof`. They are the
+source bindings (`Bindings`); the rows and lowerings of `copyWindowTo`, `holdCtrl` and `hadamards`,
+`readout` and `gExpAllMeasure`, `powerProduct`, `relocAdder`, `cosetPrepFromZero` and
+`maskedPhaseFlips`, with the shared runway-add basis; the `unaryQROMSegCoh` transport
+(`SegCohTransport`); the measuring blocks `powerProductRelease` and `ge2021UnlookPhaseup` and the
+windowed inverse QFT read; the `gIdealIQFT` chain (`ChainIdealIQFT`); and the unlookup chain across
+measurement-based uncomputation (`ChainUnlookup`).
+-/
+
 -- …and its gate: the first chain link across measurement-based uncomputation, asked
 --   whether it really rests on its five callee rows.
 

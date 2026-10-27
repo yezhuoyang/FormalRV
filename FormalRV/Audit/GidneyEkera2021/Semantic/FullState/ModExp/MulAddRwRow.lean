@@ -1,6 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddCall
 
+/-!
+# The parsed row of `gMultiplyAddRwLoaded` with runways
+
+This module parses the runway multiply-add pass (`rwMA`) and states its row. The pre word clears both
+registers' carry cells, the lookup-output area, the zones and the records and sets the control; the post
+word writes the source define `rwPassSum` into the target. It pins the runway defines `vwWord` and
+`rwPassSum` (`new_vwWord_lookup`, `new_rwPass_lookup`), defines the row's words (`mrClrE`, `mrPreE`,
+`mrQE`) and proves its binders, assumes and ensures.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

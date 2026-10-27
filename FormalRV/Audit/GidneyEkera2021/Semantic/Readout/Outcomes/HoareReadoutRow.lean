@@ -1,9 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutDischarge
 import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
 
-/-! Consume the actual readout row on a coherent caller with fresh physical records.
-This module uses the parsed row's classical postcondition and validity, not the readout
-implementation's channel formula. -/
+/-!
+# GE2021 readout row on a coherent caller
+
+This module is the place for consuming the actual readout row on a coherent caller with fresh physical
+records, using the parsed row's classical postcondition and validity rather than the readout
+implementation's channel formula. It opens `HoareReadoutDischarge` and `ResourceProof.geDefs` and declares
+no theorem of its own.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

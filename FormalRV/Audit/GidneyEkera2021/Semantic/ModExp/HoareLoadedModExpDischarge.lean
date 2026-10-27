@@ -1,8 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareModExpPreparationHandoff
 
-/-! Discharge the parsed coherent modular-exponentiation row using the existing source loop.
-The input family includes every spectator, exponent and arithmetic word. The normalized
-record mixture is retained until the existing source postcondition forgets those records. -/
+/-!
+# Namespace for discharging the coherent modular-exponentiation row
+
+This module opens the namespace `HoareLoadedModExpDischarge`, with `HoareLoadedModExpWriters`,
+`HoareLoadedPass` and `HoareLoadedModExp` opened, for discharging the parsed coherent
+modular-exponentiation row through the source loop. It holds no declarations and does not prove the
+discharge.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

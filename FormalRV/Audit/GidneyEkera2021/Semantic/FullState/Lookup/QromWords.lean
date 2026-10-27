@@ -1,6 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupSemantic
 import FormalRV.Audit.Semantic.Shared.FullState.Lookup.QromWords
 
+/-!
+# The cells of `unaryQROMSegCoh` as word maps and measuring rows
+
+This module gives the gadget's own cells as full-state actions. One level is `CCX`, the upper half,
+`CX`, the lower half, `CX`, then a measure-uncompute cell: `H` on the ancilla, measure it, and on `1`
+apply `CZ(ctrl, addr)` and reset the ancilla. It proves the gate word maps (`ccxN`, `cxN`,
+`ccx_pairAction`, `cx_pairAction`), the cell as a measuring row that clears the ancilla coherently with a
+fair, forgotten record (`cell_margAction`), and the `d = 0` leaf that XORs the table entry into the
+position wires under the control (`leaf_pairAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

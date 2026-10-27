@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTSpec
 
+/-!
+# The spec text of GE2021's `gIdealIQFT`, for any define table
+
+This module states the spec of `gIdealIQFT(expWire, nE, nA)`, the inverse QFT over the `nE` exponent
+wires with one read per bit, in namespace `GEIQFTBit`. Its ensures is the two-register transform of
+`CxIQFT` with the exponent width named `nE`, and the state is `iqftState` at `w = 1`, `M = nE`
+(`iqftState_bit`). The module proves the column's values, decodes and encodes the `requires`
+(`iqfs_decode`, `iqfs_encode`), and gives the row for any table and spec carrying this text
+(`iqfs_block`, `iqfs_rowAct`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

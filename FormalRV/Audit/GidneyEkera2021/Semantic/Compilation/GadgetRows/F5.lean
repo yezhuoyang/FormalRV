@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Defs
 
+/-!
+# GE2021 gadget rows: the `N_L` count table
+
+This module proves the kernel fact `f_tableL`: the computed table check `tableOKB .L` holds for the
+artifact's gadgets over the source `define` table and the count functions `geCnt`. The check runs by
+`qppm_kernel_rfl`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

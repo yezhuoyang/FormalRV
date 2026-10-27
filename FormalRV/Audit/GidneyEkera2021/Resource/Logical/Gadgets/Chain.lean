@@ -1,20 +1,26 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Resource.Chain — §19-§23: **THE COMPOSITION CHAIN, ROOT TO
-  MODULAR EXPONENTIATION.**
-
-  * §19 `ge2021Unlookup` — the root of the remaining chain; five calls, right-nested.
-  * §20 `gLaRunwayAt` — the lookup-addition, the first column over TWO tables.
-  * §21 `gLaRwAtLoaded` — pure composition.
-  * §22 `gMultiplyAddRwLoaded` — the Σ-fold: a loop whose cell is a call with a moving argument.
-  * §23 `gModExpIdealLoaded` — the modular-exponentiation chain.
-
-  The `Ctx`-general value lemmas each level needs are stated where they are first needed (§19b,
-  §20a) rather than hoisted, because each is proved by the `evalF` unfolding of ITS OWN `define`
-  and reads nothing else.
-
-  Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
--/
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops
+
+/-!
+# The GE2021 composition chain, root to modular exponentiation
+
+This module carries the GE2021 resource lane's composition chain (§19-§23):
+
+- §19 `ge2021Unlookup`, the root of the chain: five calls, right-nested, with its column
+  `ge2021Unlookup_R_count_parsed_holds`;
+- §20 `gLaRunwayAt`, the lookup-addition and the first column over two tables
+  (`gLaRunwayAt_R_count_parsed_holds`);
+- §21 `gLaRwAtLoaded`, pure composition;
+- §22 `gMultiplyAddRwLoaded`, the Σ-fold: a loop whose cell is a call with a moving argument;
+- §23 `gModExpIdealLoaded`, the modular-exponentiation chain, with its `define` pins, cost witnesses and
+  parse pin (`gModExpIdealLoaded_resource_is_the_parse`).
+
+§21-§23 give concrete resource examples and negative controls (for example
+`gModExpIdealLoaded_sees_the_table`); the parsed `_R_count_parsed_holds` columns of this module are those of
+§19 and §20. The `Ctx`-general value lemmas each level needs are stated where they are first needed (§19b,
+§20a) rather than hoisted, because each is proved by the `evalF` unfolding of its own `define` and reads
+nothing else.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

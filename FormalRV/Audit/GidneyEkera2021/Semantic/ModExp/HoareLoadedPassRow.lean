@@ -8,14 +8,15 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 
-/-! **GE2021's `gMultiplyAddRwLoaded` ROW (one windowed pass of the loaded arithmetic) AS A
-`Block`.**  The row is a full-register coherent family (`Σ z e x y`, every wire named) with a
-measured record band.  Its `Block` is the density statement on the exact prepared input
-(`PreparedAt.block_of_full_input`): the parsed pass command's channel is the maintained
-`HoareLoadedPass.parsed_pass_channel` (the fold of the loaded cells), the per-term action is
-`HoareLoadedLoop.loaded_fold_values`, and the `ensures` family is reached after forgetting the
-fresh record band (`forgetRest_normalized_mix`).  The writer normal form follows
-`HoareLoadedModExpWriters` with the pass row's own band endpoints. -/
+/-!
+# Layout of GE2021's `gMultiplyAddRwLoaded` row
+
+This module states the band endpoints of GE2021's `gMultiplyAddRwLoaded` row (one windowed pass of the
+loaded arithmetic) — `zoneStop`, `exponentStop`, `recordStop` — and `Layout`, the geometry its
+`requires` states. `Layout.family` shows that every member of the row's full-register family
+(`Σ z e x y`, every wire named) meets that layout. The sections for the row's superposition, normal
+form, pass action and `Block` hold no declarations in this module.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

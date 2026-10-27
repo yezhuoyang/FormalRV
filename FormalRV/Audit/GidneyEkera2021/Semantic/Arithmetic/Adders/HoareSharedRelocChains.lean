@@ -1,13 +1,21 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocUmaRow
 
-/-! **GE2021's `relocMajChain` / `relocUmaChainRev` ROWS FROM ITS `cuccaroMAJ` / `cuccaroUMA`
-ROWS.**  Each chain row is a coherent double Σ-ket over the accumulator and addend bands (plus
-the carry wire); its body is a loop over one cell call.  The cell's classical action is read off
-the CELL'S ROW at a Dirac amplitude (never off the cell's circuit), the loop is the fold of that
-action, and the fold's arithmetic (the Cuccaro carry recursion, relocated) is the paper-neutral
-rail of `CainXu2026/Semantic/RelocWords` and `Arithmetic/Adder/RelocatedTransport`.  The rows are
-landed by the reverse bridge.  Axiom-clean: see the verifier gates. -/
+/-!
+# Cell actions and defines for GE2021's relocated MAJ and UMA chains
+
+This module prepares GE2021's `relocMajChain` and `relocUmaChainRev` rows from its `cuccaroMAJ` and
+`cuccaroUMA` rows. Each chain row is a coherent double Σ-ket over the accumulator and addend bands (plus the
+carry wire), whose body is a loop over one cell call; the cell's classical action is read off the cell's row
+at a Dirac amplitude (never off the cell's circuit), and the loop is the fold of that action. The module
+gives the cells' specifications (`majSpec`, `umaSpec`, `maj_gate_spec`, `uma_gate_spec`), the loops' cell
+wires and geometry (`majA`, `umaA`, `majCell_geom`, `umaCell_geom`), and the values of GE2021's defines
+`geAdderCarry` and `geAdderMiddle` (`ge_carry_value`, `ge_middle_value`). The fold's arithmetic, the Cuccaro
+carry recursion relocated, is the paper-neutral rail of `CainXu2026/Semantic/Arithmetic/Adders/RelocWords`
+and `Arithmetic/Adder/RelocatedTransport`. The sections for the state between the halves (§3) and for the
+two chain rows, their vectors, wires and parsed calls (§5-§7) are empty: this module does not prove the two
+chain rows.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000

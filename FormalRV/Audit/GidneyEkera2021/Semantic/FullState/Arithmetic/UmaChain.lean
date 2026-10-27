@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Uma
 
+/-!
+# Full-state row of `relocUmaChainRev` from the `cuccaroUMA` contract
+
+This module parses the `relocUmaChainRev` gadget of `GE2021.prog` and proves its row using only
+`uma_parsedCall` for each trip's command. The row starts where the `relocMajChain` row ends and ends at
+the sum word `addQ`; the UMA ripple (`umaInv`, `umaInv_final`, `uchain_bits`) is about the spec map and
+the arithmetic carry. The parent's loop is lowered to opaque calls in `uchain_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

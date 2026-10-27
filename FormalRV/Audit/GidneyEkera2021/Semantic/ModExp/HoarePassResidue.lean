@@ -2,9 +2,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPassError
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareTableRequires
 
 /-!
-The ideal reference of a complete loaded source pass has the intended modular value.
-The table offsets are the actual parsed source schedule, and the full physical source
-coset representative is reduced away only after all windows have been summed.
+# The ideal residue of a complete loaded source pass
+
+This module proves that the ideal reference of a complete loaded source pass has the intended modular
+value. The table offsets are the parsed source schedule (`packed_window_address_lt`,
+`source_loaded_addend_lt`), and the physical source coset representative is reduced away only after all
+windows have been summed (`source_pass_sum`, `passResidue_end`, `two_pass_residue_end`). Exchanging the
+roles of the two coset seeds reindexes them without moving any qubit (`swapCosetSeeds`,
+`two_coset_roles_support`, `two_coset_roles_ket`).
 -/
 
 set_option autoImplicit false

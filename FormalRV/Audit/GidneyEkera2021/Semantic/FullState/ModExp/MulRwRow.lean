@@ -1,6 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationCall
 
+/-!
+# The parsed row of `gMultiplicationRwLoaded` with runways
+
+This module parses the runway multiplication (`rwMul`) and states its row: it pins the runway defines
+`rwMulP` and `rwMulW` (`new_rwMulP_lookup`, `new_rwMulW_lookup`), defines the row's words (`rmPreE`,
+`rmQE`) and proves its binders, assumes and ensures (`rm_binders`, `rm_assumes`, `rm_ensures`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

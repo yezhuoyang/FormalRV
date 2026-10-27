@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromRow
 
+/-!
+# What the three rows of `gLaRunwayAt` need
+
+This module supplies the pieces the lookup-add composition consumes: the `gRunwayAdd` row as a pair
+action (`rwa_rowAction`), the unlookup's `requires` from its geometry and packed table law (`unl_req`),
+and frames for the maps that run while the lookup's records wait to be forgotten
+(`bandFrame_setRegN_on`, `bandFrame_setRegN_dep`, `bandFrame_setRegSN0`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

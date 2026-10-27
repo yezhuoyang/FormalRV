@@ -2,9 +2,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareExponentTableValue
 import FormalRV.Shor.EkeraHastad.OffsetReduction
 
 /-!
-Exponent windows whose bits carry per-bit logical weights: a window may straddle the
-boundary between the two exponent registers, and windows past the end of the second register
-carry weight zero. The product of the selected factors is the public modular label.
+# Straddled exponent windows and their public modular label
+
+This module treats exponent windows whose bits carry per-bit logical weights: a window may straddle the
+boundary between the two exponent registers, and windows past the end of the second register carry
+weight zero. It proves that the product of the selected factors is the public modular label
+(`straddled_register_product`, `straddled_register_product_signed`), that the factor is invertible and
+the second pass clears (`factorS_inverse`, `second_pass_clears_S`), and evaluates the source defines
+of the straddled factor (`StraddleDefs`, `e1_value`, `e2_value`, `offset_value`, `factorS_value`).
 -/
 
 set_option autoImplicit false

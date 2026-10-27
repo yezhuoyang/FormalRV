@@ -1,11 +1,16 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Semantic.PowerProduct — `powerProduct`'s row.
-
-  Built in the `copyWindowTo` order: the `Nat`/`Bool` MODEL first (§6), the value chain that ties
-  it to the artifact's own `define` (§6b), the circuit's classical ACT and its 2-D tree induction
-  (§6c–§6e), and the LOWERING (§6f).
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
+
+/-!
+# The `powerProduct` model, value chain, classical act and lowering
+
+This module builds the semantics of `powerProduct`, the circuit that writes into its power-product band
+the bits `ppSpec(k, a, S)` of the address `a`. It first states the `Nat`/`Bool` model (`ppFactor`,
+`ppProd`, `ppUpto`, with `ppProd_eq`), independent of any parse; then the value chain tying the model to
+the source's own `ppSpec` define (`ge_ppSpec_lookup`, `ge_ppSpec_value`); then the circuit's classical
+act and its two-level tree induction (`ppInnerAct`, `ppOuterAct`, `ppFold_bands`, `ppPrefix_bands`); then
+the lowering (`pp_inner_lower`, `pp_outer_lower`, `pp_lower`); and finally that the act meets the
+lowered circuit on basis states (`ppWhole_basis`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

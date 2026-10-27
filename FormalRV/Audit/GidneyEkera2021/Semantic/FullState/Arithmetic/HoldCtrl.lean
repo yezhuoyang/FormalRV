@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.Half
 
+/-!
+# Full-state row of the `holdCtrl` leaf
+
+This module parses the `holdCtrl` gadget of `GE2021.prog` and proves its full-state row: the leaf's own
+`X` gate maps `Σ z α(z)|setReg(z, ctrl, 1, 0)⟩` to `Σ z α(z)|setReg(z, ctrl, 1, 1)⟩` on the clear
+control wire (`hold_pairAction`, `hold_parsedCall`). The gate's bit action `x_gate_bits` and `x_gate_set`
+also describes the top level's own `X(ctrl)`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

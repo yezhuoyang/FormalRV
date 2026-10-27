@@ -1,6 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwCall2
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# The words of the two passes of a runway multiplication
+
+This module defines the words of `gMultiplicationRwLoaded`'s two passes. Pass `0` adds into the register
+that `(m + 1) % 2` selects and pass `1` into the other one, reading the register pass `0` wrote; the
+source defines `rwMulP` and `rwMulW` name the two results by the parity of `m` (layout `RMLay`). It
+proves that each pass admits the word it receives (`rm_adm0`, `rm_adm1`), that after both passes the two
+registers hold `rwMulP` and `rwMulW` (`rm_final`), and composes the passes (`rm_chain`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

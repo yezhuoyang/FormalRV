@@ -2,6 +2,19 @@ import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwCount
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# The ideal runway state and its exponent band after the inverse QFT
+
+In the ideal runway state both registers hold coset encodings `cosetEnc r a`, the value
+`r + (a mod 2^cm)·N` with the runway digits `a >> cm`, every index equally weighted. This module proves
+that the encoding is injective (`cosetEnc_inj`, `rw_active_coset_index_iff`), so the exponent band's Born
+probabilities are the two-coset residue fibres (`rw_uniform_two_coset_band_probability`) and the ideal
+state has the Ekerå–Håstad probability of the one-piece reference
+(`rw_modular_coset_spectrum_probability`). For the reference input `rwIdealKet` it proves the inverse
+QFT's output family and probability (`rw_parsed_iqft_coset_probability`) and a good-pair probability of
+at least one eighth (`rw_ideal_iqft_selected_ge_eighth`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

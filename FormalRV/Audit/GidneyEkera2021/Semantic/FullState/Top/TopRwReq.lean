@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFactors
 
+/-!
+# The runway top `requires`, decoded
+
+This module reads every numeric, table, phase-table, factorisation and period premise of the runway top
+row off its parsed `requires`, clause by clause, into `RwTopReq` (`rw_req_of_requires`). The table
+clause is read with the `geTableValue` define (`table_of_clause`, `tbound_of_clause`); the phase-table
+clause supplies every packed word unlookup consumes (`phase_of_clause`); the factor and period clauses
+use the existing clause decoders.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 12000

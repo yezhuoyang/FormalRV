@@ -6,9 +6,14 @@ import FormalRV.QParamSpec.Basis.BasisAct
 import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 
 /-!
-The coherent lookup-add family is extracted from the audited `.prog` quantum assertions.
-These adapters reuse `Ket.toVec`, `basisOf`, and the existing finite-sum lemmas;
-there is no additional assertion evaluator or quantum state semantics.
+# The coherent lookup-add family from the parsed assertions
+
+This module extracts the coherent lookup-add family from the quantum assertions of the audited `.prog`.
+The adapters reuse `Ket.toVec`, `basisOf` and the existing finite-sum lemmas, with no additional
+assertion evaluator or state semantics: `familyKet` and `familyContext` are the parsed two-sum envelope
+and its context, `familyKet_toVec` evaluates it (with the single-piece case `familyKet_toVec_single_piece`),
+and `familyKet_density` shows that both source quantum columns denote the coherent density family
+`writerFamily`.
 -/
 
 set_option autoImplicit false

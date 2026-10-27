@@ -2,17 +2,21 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedL
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
-/-! **THE GE2021 `accYSwapG` ROW FROM GE2021's `cxCascade` ROW.**  GE2021's shared file states
-its swap and cascade rows as DOUBLE Σ-kets (`Σ x < 2^n . Σ y < 2^n . α(x + 2^n·y) …`), so neither
-`HoareSwapContracts.block_of_chain` (single Σ over `z < 2^(2n)`) nor the Gidney/CainXu cascade
-readings apply to them.  This module consumes the GE2021 cascade ROW (`SharedLeafRows.cc_block`)
-the way the rail reads any coherent row at a basis input — at a Dirac amplitude, through
-`CoherentCells.cellStep_of_coherent_blockAt` — extracts the cascade's classical action from that
-cell step, composes the three calls of `accYSwapG`'s body into the XOR swap, and lands the parsed
-swap row with the vector-level reverse bridge.  The cascade's own proof internals are never used
-here: replace `cc_block` by any other proof of the same row and nothing below changes.
+/-!
+# Context bindings for the shared GE2021 `accYSwapG` row
 
-Axiom-clean: the verifier gate at the end checks the parsed-call theorem's axioms. -/
+This module is organised to read GE2021's `accYSwapG` row from its `cxCascade` row: GE2021's shared file
+states both rows as double Σ-kets over `x, y < 2^n`, so neither `HoareSwapContracts.block_of_chain` nor
+the Gidney2025 and CainXu2026 cascade readings apply. It defines `SWCtx`, the binding of the swap row's
+parameter names (`dim`, `bits`, `aBase`, `aStride`, `yBase`, `yStride`) in a context, kept under a new
+amplitude by `SWCtx.amps`, and `SharedLeafRows.CCGeom.symm`, which exchanges the two registers of a
+cascade geometry.
+
+## Scope
+
+The sections for the cascade row at a Dirac amplitude, the cascade's classical action, the swap's
+composition (§1–§5) and the parsed swap row and call (§7) hold no declarations in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

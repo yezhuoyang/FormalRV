@@ -1,6 +1,18 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Bridge
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
 
+/-!
+# The eight statements of `ge2021Ideal` compose
+
+This module composes the eight statements of the top program `ge2021Ideal`, each callee entering
+through its row's action only (`top_chain`, over the layout `TopGeom`). Statements 1-4 give the prepared
+superposition (`top_prefix`); the mod-exp row moves it with its records forgotten (`MargAction.on_sum`);
+the inverse QFT row commutes with forgetting those records (`forget_comm_bandSup`) and moves it again;
+and the two measuring rows carry the exponent band's distribution to the exponent records and clear the
+exponent band (`top_meas`). The mod-exp row is read through any row that fixes the prepared words and
+writes `topOut5` of them.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

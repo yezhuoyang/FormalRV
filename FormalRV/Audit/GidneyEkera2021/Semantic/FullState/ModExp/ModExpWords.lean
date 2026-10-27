@@ -1,4 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationCall
+
+/-!
+# The words of the `gModExpIdealLoaded` multiplication loop
+
+This module defines the words of the multiplication loop of `gModExpIdealLoaded`. Multiplication `m`
+reads exponent window `m` and updates both registers; after `r` of them the registers hold the two
+halves of the production state, the source's `geModState` (`meSN`, `meStN`, layout `MELay`). It proves
+that each multiplication admits and advances the word before it (`me_adm`, `me_step`), and sequences the
+multiplications through any rows that fix and write those words (`me_chainV`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

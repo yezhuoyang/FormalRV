@@ -2,6 +2,17 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.Binder
 import FormalRV.Audit.Semantic.Shared.FullState.Core.ParityRelease
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase
 
+/-!
+# The `ge2021UnlookPhaseup` loop under its measuring full-state row
+
+This module parses the `ge2021UnlookPhaseup` gadget of `GE2021.prog` and proves its loop's action. Trip
+`i` measures position wire `i` in the `X` basis into record `cb + i` and flips it back on `1`; one
+`maskedPhaseParity` call follows, read from its row alone, and multiplies a word with record band `r` by
+`(-1)^parityPhase(…, r, z)` (`upp_lower`, `uppOmega_flip`). When each position bit is the parity of its
+trip's masked phase (`phaseBitsN`), the signs cancel and the loop clears the position wires coherently:
+`upp_pair` on every admitted word pair, and `upp_margAction` with the records forgotten.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

@@ -1,10 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRow
 import FormalRV.QParamSpec.GenvCongr
 
+/-!
+# The coset amplitude of the runway rows
+
+This module defines `ampE`, the coset amplitude `α(z) * (1/sqrt(2^E))` of the runway rows for an
+exponent expression `E`, in any define table, and proves its value `ampE_value`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-
-/-! The coset amplitude `α(z) * (1/sqrt(2^E))` of the runway rows, in any define table. -/
 
 namespace GERunway
 

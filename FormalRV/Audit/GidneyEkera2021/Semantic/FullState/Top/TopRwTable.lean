@@ -1,6 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwChain
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwTable
 
+/-!
+# The source table define `geTableValue`, evaluated
+
+This module evaluates the table define the runway top row reads. The full-state and resource readings of
+the source are one table (`newDefs_eq_geDefs`); `geSourceWindow` weighs a window's bits by `vwWeight`,
+the virtual word's weights (`new_vwWeight_lookup`, `new_srcWin_lookup`), and `geTableValue` is pinned by
+`new_table_lookup`. The factor defines are read through the agreement of the two tables on them, and
+`new_straddle_defs` shows that the source's table answers the straddled factor's lookups.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 12000

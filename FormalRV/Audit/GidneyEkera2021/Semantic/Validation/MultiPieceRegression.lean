@@ -3,14 +3,20 @@ import Mathlib.Tactic.ReduceModChar
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-A two-piece point of the runway source at which the parsed top `requires` holds, so the runway
-top row `GERunway.rw_top_semantic` is not vacuous where the carry runways are inserted:
-`bits = 52`, `gSep = 26`, `cm = 24`, hence `pieceCount = 2` and `2^(gSep + cm + 1) ≤ N`.
+# GE2021 runway source: a two-piece point where the top `requires` holds
 
-`N = 53654387 · 61972717`, and `g = 2` has order `17139732091404` modulo `N`, certified from
-that number's prime factors. Ekerå's offset reduction reads `p + q = 2(ehD + 2^ehM + 1)`: at
-`ehM = 25` the short logarithm is `ehD = 24259119 < 2^25`. The two arrays are the closed forms the proved decoders read back;
-`GERunway.rw_requires_of_req` checks them, and every other number, against the parsed clauses.
+This module exhibits a two-piece point of the runway source at which the parsed top `requires` holds, so
+the runway top row `GERunway.rw_top_semantic` is not vacuous where the carry runways are inserted:
+`bits = 52`, `gSep = 26`, `cm = 24`, hence `pieceCount = 2` (`rwP_eq`) and `2^(gSep + cm + 1) ≤ N`. Its main
+results are `req : RwTopReq v T tb` and `requires_holds`, the parsed requirement at the point's `context`.
+
+## The point
+
+`N = 53654387 · 61972717`, and `g = 2` has order `17139732091404` modulo `N` (`order_two`), certified from
+that number's prime factors (`prime_dvd_order`); `period_guard` follows. Ekerå's offset reduction reads
+`p + q = 2(ehD + 2^ehM + 1)`: at `ehM = 25` the short logarithm is `ehD = 24259119 < 2^25`. The two arrays
+`T` and `tb` are the closed forms the proved decoders read back; `GERunway.rw_requires_of_req` checks them,
+and every other number, against the parsed clauses.
 -/
 
 set_option autoImplicit false

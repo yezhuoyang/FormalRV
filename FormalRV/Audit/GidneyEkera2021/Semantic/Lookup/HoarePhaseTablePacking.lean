@@ -2,9 +2,14 @@ import FormalRV.QParamSpec.Basis.Phase.PhaseTablePacking
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 
 /-!
-The GE source's natural-number coefficients and packed words, connected to the existing
-power-product predicate and finite-set ANF inversion. The scalar source-evaluation pins and
-the measured phase channel consume this arithmetic; it does not assume phase cancellation.
+# Packed phase-table words and their parity
+
+This module connects the GE source's natural-number phase coefficients and packed words to the
+power-product predicate and finite-set ANF inversion (`ppUpto_iff`, `ppUpto_iff_subset`). The
+coefficient `phaseCoeffN` is `gePhaseCoeff` as natural arithmetic, and its monomials evaluate to the
+original lookup bit (`phaseCoeffN_evaluation`); `phaseWordN` is the word layout of `gePhaseWord`, and
+`packed_grid_parity` gives the exact parity of the masked-phase grid on the two power-product registers.
+The arithmetic does not assume phase cancellation.
 -/
 
 set_option autoImplicit false

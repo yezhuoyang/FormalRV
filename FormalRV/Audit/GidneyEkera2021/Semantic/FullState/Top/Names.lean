@@ -1,4 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.IqftBand
+
+/-!
+# The parsed top row of `ge2021Ideal` and define-table congruence
+
+This module parses the top program `ge2021Ideal` of `GE2021.prog` (`newTop`) and proves
+`assertionHolds_congr`: a parsed assertion reads the define tables only through its names, so it holds
+in one table exactly when it holds in another that agrees on those names.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

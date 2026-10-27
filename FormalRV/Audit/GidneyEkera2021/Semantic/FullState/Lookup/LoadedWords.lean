@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddCall
 
+/-!
+# The words the loaded lookup-add `gLaRwAtLoaded` passes through
+
+This module defines the words of `gLaRwAtLoaded`: two window copies load the zone's address, the
+lookup-add adds the addressed entry into the target runway, and the two copies are undone (`lwX1` to
+`lwX4`, with the zone stride `lwS` and the layout `LWLay`). It proves that the copies load the zone with
+the exponent and multiplicand windows (`lw_addr`), that the lookup-add admits the loaded word (`lw_A3`),
+and that after the uncopies the target holds `runwayLookupAdd` and the zone is clear again (`lw_final`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

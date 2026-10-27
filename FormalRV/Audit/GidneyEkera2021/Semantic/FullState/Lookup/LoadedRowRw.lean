@@ -1,6 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedChainRw
 import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 
+/-!
+# The parsed row of `gLaRwAtLoaded` with a folded source
+
+This module parses the folded-source variant of `gLaRwAtLoaded` (`rwLA`) and states its row: the assumes
+and the cleared words are the unchanged ones, read through the kept defines, while the index reads the
+virtual window of the folded source (`lrIdxEc`, `lrQE`). It proves the row's binders, assumes and ensures
+(`lr_binders`, `lr_assumes`, `lr_ensures`) and the values of its words (`lrPreE_value`, `lrQE_value`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

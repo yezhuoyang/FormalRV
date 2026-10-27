@@ -3,6 +3,17 @@ import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 import FormalRV.QParamSpec.Basis.Probability.UniformSupport
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# The vector error of the runway modular exponentiation
+
+This module bounds the distance between the actual runway family after the modular exponentiation and
+the ideal coset family. The pass tables give the coset multiplication its sums (`table_facts`, from
+`table_sum_rw`); the machine words of the register triples are distinct (`rtw_inj`, `physT_injOn`), so
+the normalised actual and ideal vectors differ by the support difference times one amplitude's weight.
+`rw_vector_errorJ` gives the bound for a coset floor `J0`, and `rw_vector_error` GE2021's instance,
+at most `2·(2·nM·(P·nW + 2)) / 2^cm`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

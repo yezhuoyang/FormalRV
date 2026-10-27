@@ -4,11 +4,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.PaddingRegression
 import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.Shor.EkeraHastad.ArithmeticBudget
+
 /-!
-The complete modular-exponentiation support bound for the actual source loop.
-Both coset registers and physical exponent words are explicit. The reference
-residue is the product of the source's selected modular factors, and every local
-comparison is discharged by the proved two-pass table arithmetic.
+# Support and vector error of the source modular-exponentiation loop
+
+This module bounds the error of the complete source modular-exponentiation loop, with both coset
+registers and physical exponent words explicit. The reference residue `logicalResidue` is the product of
+the source's selected modular factors, and each local comparison is discharged by the two-pass table
+arithmetic (`multiplication_ideal_discrepancy`). The loop accumulates only a linear number of
+discrepancies (`modexp_support_discrepancy`), and the normalized loop vector and its reference
+`idealFamily` are close (`modexp_vector_error`); `actualFamily` is the loop's output family.
 -/
 
 set_option autoImplicit false

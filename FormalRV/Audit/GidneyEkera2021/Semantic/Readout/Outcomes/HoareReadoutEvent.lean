@@ -4,8 +4,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.SuccessEventBind
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 
 /-!
-Readout interpretation for the actual parsed GE2021 top outcome. The source expressions
-below are projections of that parsed row, not a replacement event or probability model.
+# GE2021 top readout event: the parsed good-pair outcome and its probability
+
+This module interprets the actual parsed GE2021 top `outcomes`. It defines the record-band start
+`readStart`, the two exponent words `firstWord` and `secondWord`/`secondWordNE`, and the good-pair events
+`event` and `eventNE` (the second word ending at `nA + ehL`, the event GE2021 reads), with `rfl` shape pins
+against the parsed row. `event_holds_iff` and `event_holds_iffNE` show that the parsed event is the analytic
+nonzero good-pair predicate on the two decoded readout words, and `eventProb_eq_diagonal_of_geometry`,
+`eventProb_eq_exponent_band_of_geometry` and their `NE` forms express its probability as a diagonal sum
+and as the exponent band's reading probability. The source expressions are projections of the parsed row,
+not a replacement event or probability model.
 -/
 
 set_option autoImplicit false

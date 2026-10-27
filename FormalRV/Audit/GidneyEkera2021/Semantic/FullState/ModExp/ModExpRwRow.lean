@@ -1,6 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpCall
 
+/-!
+# The parsed row of `gModExpIdealLoaded` with runways
+
+This module parses the runway `gModExpIdealLoaded` (`rwME`) and states its row. It pins the runway
+defines `rwModStep`, `rwModState` and `measLaChain` (`new_rwModStep_lookup`, `new_rwModState_lookup`,
+`new_measLaChain_lookup`), defines the row's words (`reStE`, `rePreE`, `reQE`) and proves its binders,
+assumes and ensures (`re_binders`, `re_assumes`, `re_ensures`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

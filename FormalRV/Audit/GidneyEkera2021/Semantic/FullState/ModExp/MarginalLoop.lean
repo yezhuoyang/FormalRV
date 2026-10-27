@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedCall
 
+/-!
+# A loop of measuring rows with consecutive record bands
+
+This module proves `margLoop` and `margLoopFrom`: a loop whose cell `k` records into its own band of
+consecutive record wires, and which neither reads nor writes the earlier records (`BandFrame` over the
+records before it), can forget all records at the end. The loop is sequenced by `MargAction.afterS`, one
+cell at a time; `st k` is the word before cell `k` with the records cleared, and `margLoopFrom` starts
+after earlier records.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

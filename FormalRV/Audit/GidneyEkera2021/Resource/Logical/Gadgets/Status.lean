@@ -1,18 +1,16 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Resource.Status — §10″/§10′/§10: **WHAT IS AND IS NOT DONE, AND
-  THE TWO SUPERSEDED COUNTS KEPT SO THE CORRECTION IS READABLE.**
-
-  §10 AND §10′ ARE SUPERSEDED IN THEIR COUNTS BY §10″ (19 of 19) AND ARE KEPT ANYWAY.  A
-  status paragraph that is quietly rewritten loses the evidence that the earlier reading was
-  wrong; this lane has retracted two claims (§8 and §14j) and both retractions are only checkable
-  because the superseded text is still here.
-
-  It also carries the `#print axioms` block for §1-§13 — the trust base, printed where a reader
-  can see all of it at once.
-
-  Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
--/
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Composites
+
+/-!
+# Status sections and axiom report of the GE2021 resource lane
+
+This module holds the GE2021 resource lane's status sections §10″, §10′ and §10, and the `#print axioms`
+block for §1-§13, the trust base printed where a reader can see all of it at once. §10′ and §10 are
+superseded in their counts by §10″ and are kept so that the lane's two retractions (§8 and §14j) stay
+checkable. The status prose records counts from earlier passes and is not kept current; for example it cites
+a whole-program pricing theorem for `ge2021Ideal` that `Program` does not contain. The theorems of the
+lane's modules and the `#print axioms` lines are authoritative.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false

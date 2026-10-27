@@ -2,12 +2,17 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Swap.HoareSharedSwapRo
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.Arithmetic.Cuccaro.CuccaroCorrectness
 
-/-! **GE2021's `cuccaroMAJ` / `cuccaroUMA` ROWS.**  Both are coherent triple Σ-kets over three
-single wires (`Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2v + 4z) * (|u⟩_a ⊗ |v⟩_b ⊗ |z⟩_cin)`), the
-leaves of GE2021's shared-file adder subtree.  They are proved from the two cells' classical
-actions (`Arithmetic/Cuccaro/CuccaroCorrectness`) through the reverse bridge, in its finite-sum
-form; the callers (`relocMajChain`, `relocUmaChainRev`) will consume them by the Dirac reading
-exactly as `accYSwapG` consumes `cxCascade`.  Axiom-clean: see the verifier gates. -/
+/-!
+# Context, geometry and lowerings for GE2021's `cuccaroMAJ` and `cuccaroUMA` rows
+
+This module prepares GE2021's `cuccaroMAJ` and `cuccaroUMA` rows, the leaves of GE2021's shared-file adder
+subtree. Both rows are coherent triple Σ-kets over three single wires
+(`Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2v + 4z) * (|u⟩_a ⊗ |v⟩_b ⊗ |z⟩_cin)`). The module gives the rows'
+requirement `mReq`, context `MCtx` and geometry `MGeom` (three distinct wires below `dim`), and the
+lowerings of the parsed calls at `geGadgets` (`cuccaroMAJ_lower`, `cuccaroUMA_lower`). The sections for the
+reverse bridge, the basis states and cell actions, the rows' vectors and the two rows themselves are empty:
+this module does not prove the two rows.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

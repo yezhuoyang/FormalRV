@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Hadamards
 
+/-!
+# Full-state row of `cosetPrepFromZero` from its callees' rows
+
+This module parses the `cosetPrepFromZero` gadget of `GE2021.prog` and proves its row from its three
+callees' rows only. The `hadamards` row turns the clear register into a uniform superposition, and the
+`mulFromLowConst` and `addConstInto` rows act on each branch (`PairAction.seqSum`), giving `k + x*N`
+(`coset_branch`, `coset_action`). The output column holds the register `k + j*N` in every branch `j`
+(`coset_Q`), and `coset_parsedCall` is the parsed call with its row.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

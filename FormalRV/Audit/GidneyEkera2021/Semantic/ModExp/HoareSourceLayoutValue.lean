@@ -1,8 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.QParamSpec.Basis.Rail
 
-/-! Source-owned workspace expressions and their numeric values. These are
-ordinary expression-evaluator lemmas, independent of any quantum cell channel. -/
+/-!
+# Source workspace expressions and their values
+
+This module states the source-owned workspace expressions and their numeric values, as ordinary
+expression-evaluator lemmas independent of any quantum cell channel: the define table `definitions`, the
+widths `registerWidth` and `windowWidth`, and the zone stride (`zoneStrideBody`, `zone_definitions`,
+`zone_stride_value`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

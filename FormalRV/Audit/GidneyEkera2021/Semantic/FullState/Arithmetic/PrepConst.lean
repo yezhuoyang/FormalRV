@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.RelocAdder
 
+/-!
+# Full-state rows of the constant-prep leaves `cPrepConst` and `cPrepMasked`
+
+This module parses the `cPrepConst` and `cPrepMasked` gadgets of `GE2021.prog` and proves their
+full-state rows from their own gates. `cPrepConst` xors a constant into a register (`cp_fold_eq`,
+`cpc_pairAction`); `cPrepMasked` xors it under a control bit (`cm_fold_eq`, `cpm_pairAction`). Each
+exports its parsed call and its row's action: `cpc_parsedCall`, `cpc_rowAction`, `cpm_parsedCall` and
+`cpm_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

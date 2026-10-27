@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MajChain
 
+/-!
+# Full-state row of the `cuccaroUMA` leaf
+
+This module parses the `cuccaroUMA` gadget of `GE2021.prog` and proves its full-state row from its own
+gates: the word map `umaN`, the bit action `uma_bits`, the pair action `uma_pairAction` and the parsed
+call `uma_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

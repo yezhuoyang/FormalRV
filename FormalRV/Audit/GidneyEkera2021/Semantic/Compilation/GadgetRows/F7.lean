@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Defs
 
+/-!
+# GE2021 gadget rows: rotation-free library and fresh definitions
+
+This module proves two kernel facts: `f_quiet` shows that the gadgets in `quietGadgets` (the library
+outside the readout) request nothing and call only into that set (`LibRotFree`), and `f_fresh` shows
+that the source `define` table with the count functions is fresh for the location names `locNames`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

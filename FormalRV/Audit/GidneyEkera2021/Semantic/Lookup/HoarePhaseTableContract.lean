@@ -2,9 +2,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableSource
 import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 /-!
-The canonical QPPM file adds resource definitions to the GE source environment.
-Only agreement on the closed phase-table definition set is needed to reuse the
-maintained source evaluator proof. This module does not define another evaluator.
+# Phase-table definitions shared by the source and QPPM environments
+
+The canonical QPPM file adds resource definitions to the GE source environment; only agreement on the
+closed phase-table definition set is needed to reuse the source evaluator proof. This module names that
+set (`phaseDefinitions`, closed by `phaseDefinitions_closed`), proves that equal contracts give equal
+words (`word_eq_of_contract_equality`), and evaluates the phase offset and guard (`phaseOffset`,
+`phaseGuard`, `phaseGuard_values`). It defines no other evaluator.
 -/
 
 set_option autoImplicit false

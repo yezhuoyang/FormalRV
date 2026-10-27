@@ -8,9 +8,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithme
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
 
 /-!
-The program's concrete two-coset preparation is an instance of the actual parsed
-modular-exponentiation input assertion. The output transition is obtained from
-that row as a hypothesis, without using its implementation correctness theorem.
+# The two-coset preparation as an input of the modular-exponentiation row
+
+This module shows that the program's two-coset preparation is an instance of the parsed
+modular-exponentiation input assertion: `preparationKey` maps a preparation index (`PreparationIndex`:
+the exponent word and the two coset seeds) to a source family index, and `preparation_key_admitted`
+proves that both coset seeds fit the source binders. The output transition is to be taken from that row
+as a hypothesis, without its implementation correctness theorem.
 -/
 
 set_option autoImplicit false

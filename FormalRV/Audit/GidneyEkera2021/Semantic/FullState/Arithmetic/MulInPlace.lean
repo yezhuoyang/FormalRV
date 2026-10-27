@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.HoldCtrl
 
+/-!
+# Full-state row of `mulInPlaceConst` from its callees' rows
+
+This module parses the `mulInPlaceConst` gadget of `GE2021.prog` and proves its row from its three
+callees' rows: a multiply-accumulate by `cst` into the cleared accumulator, the swap, and a
+multiply-accumulate by `-cstInv`, composed through `mul_inplace_tail` at `low = bits`. The program never
+calls this gadget; its row (`mip_parsedCall`, `mip_rowAction`) is proved all the same.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

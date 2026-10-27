@@ -2,11 +2,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareWindowValue
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
 
 /-!
-The aligned exponent-window factor (`geExpWord`, `geFactor` with a window never crossing the
-register split), evaluated through QParamSpec in any define table that carries those bodies.
-Natural subtraction is justified by the window alignment assumptions; it is not silently
-substituted for complex subtraction. GE2021's source now uses the straddled factor
-(`HoareStraddledExponent`); CainXu2026's source carries these bodies.
+# The aligned exponent-window factor, evaluated
+
+This module evaluates the aligned exponent-window factor (`geExpWord` and `geFactor`, with a window that
+never crosses the register split) through QParamSpec in any define table that carries those bodies
+(`OldFactorDefs`, `exp_word_value`, `factor_value`). Natural subtraction is justified by the window
+alignment assumptions (`aligned_window_end`) and is not substituted for complex subtraction. It proves
+that the summed table entries implement either multiplication pass (`table_window_sum_correct`) and that
+the second pass clears the old value (`second_pass_clears`). GE2021's source uses the straddled factor
+of `HoareStraddledExponent`; CainXu2026's source carries these bodies.
 -/
 
 set_option autoImplicit false

@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTBitSpec
 
+/-!
+# GE2021's `gIdealIQFT` row from its read rows
+
+This module parses the `gIdealIQFT` gadget of `GE2021.prog` (`newIQFT`) and proves its row from its
+`gIdealIQFTRead` rows: `gIdealIQFT(expWire, nE, nA)` runs one `gIdealIQFTRead(1, expWire, p, nA)` per
+exponent bit `p < nE`. The text layer is `GEIQFTBit` and the fold is `CxIQFT.iqft_fold_of_facts` at
+`w = 1`; the results are `iqft_parsedCall`, `iqft_req` and `iqft_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

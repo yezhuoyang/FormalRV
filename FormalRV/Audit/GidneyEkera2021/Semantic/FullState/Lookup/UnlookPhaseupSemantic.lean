@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseupRow
 
+/-!
+# `ge2021UnlookPhaseup` with its fair-record outcomes
+
+This module proves the authored row of `ge2021UnlookPhaseup`, its fair-record `outcomes` included
+(`upp_semantic`), for the loop followed by any command meeting the `maskedPhaseParity` row. On a valid
+input the loop leaves the record mixture `(1/2)^W · mix` of the uncomputed superposition (`upp_pair`);
+the pre and post word maps have the same fibres (`upp_fibres`), so each record reads `1` with
+probability `1/2`. `upp_parsedCall` gives the parsed call and its row from the parity call's parsed call
+and row alone.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

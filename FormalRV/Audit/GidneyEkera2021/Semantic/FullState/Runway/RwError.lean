@@ -4,6 +4,19 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwIdeal
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# The runway modular exponentiation stays near the ideal coset family
+
+This module tracks register contents as triples `(e, X, Y)`: the exponent, `pBase`'s pieces and
+`wBase`'s pieces. The ideal stage `k` (`idealT`) holds the coset encodings of the running residue and of
+`0` in the two registers, their roles alternating with `k`, with every index present. A multiplication
+maps an ideal triple with good indices to the next ideal stage (`ideal_step_goodJ`); the steps are
+injective on the registers' range (`stepT_inj`), so after `nM` multiplications the actual and ideal
+supports differ by at most `2·nM` times the bad indices (`support_symmDiffJ`), and the bad indices are
+few (`badSet_cardJ`). The `J` forms take a floor `J0` on the coset index; the plain forms are GE2021's
+instances.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

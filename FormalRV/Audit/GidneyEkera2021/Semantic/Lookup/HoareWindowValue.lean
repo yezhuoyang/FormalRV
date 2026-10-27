@@ -4,9 +4,13 @@ import FormalRV.Arithmetic.Windowed.WindowedArith
 import Mathlib.Data.Nat.Bitwise
 
 /-!
-The source's physical-window weights and the maintained windowed multiplication theorem.
-The top program currently admits the single-piece binary layout; the general source
-expression still retains its piece geometry and its final-window zero padding.
+# Physical-window weights of the source and the windowed table values
+
+This module defines the source's physical-window value `sourceWindowN` and connects it to the windowed
+multiplication theorem. The top program admits the single-piece binary layout
+(`sourceWindow_single_piece`), while the general source expression keeps its piece geometry and its
+final-window zero padding (`sourceWindow_on_window`). `window_table_sum_correct` shows that the source
+weights supply the modular-window table values.
 -/
 
 set_option autoImplicit false

@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReq
 
+/-!
+# The runway top program, its `ensures` and its outcome event
+
+This module reads the shape of the runway top row. The parsed program is the two runway preparations
+followed by the unchanged statements 2-7, text for text (`rwProg_split`, `rwProg_elab`). The `ensures`
+clears the exponent band, the address zones and the lookup-output area, read as cell support on those
+bands (`rw_ensures_iff_cells`), and the outcome event reads only unchanged defines (`rw_event_eq`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

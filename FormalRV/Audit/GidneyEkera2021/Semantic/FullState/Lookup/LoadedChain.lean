@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedWords
 
+/-!
+# The five rows of `gLaRwAtLoaded` in sequence
+
+This module composes the five rows of the loaded lookup-add `gLaRwAtLoaded`: copy, copy, lookup-add,
+uncopy, uncopy, each read from its own action on inputs precomposed with a word map `v`. `lw_chainV`
+reads the lookup-add through any row `inp3 ↦ g3` that fixes the word after the two copies and writes the
+word `lwX3` reads.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

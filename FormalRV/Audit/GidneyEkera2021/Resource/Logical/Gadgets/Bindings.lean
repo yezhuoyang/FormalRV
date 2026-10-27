@@ -1,24 +1,28 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Resource.Bindings — §1-§4: **THE FILE, BOUND, AND EVERY PIN THE
-  REST OF THE LANE SPENDS.**
-
-  Originally split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26. Read
-  `FormalRV/Audit/GidneyEkera2021/ResourceProof.lean`'s header for what the lane as a whole is and
-  which of `specCostOK`'s nine keys it actually constrains (five: `toffoli t clifford rot meas`).
-
-  After changing .prog sources, run `python3 scripts/build/build_hoare.py` from the repository
-  root. Lake does not track the elaborators' external file reads. The program binding
-  lives here with its gadget environment so semantic clients need no resource-program import.
-
-  Everything downstream imports this.
-  The top contract now binds modular/phase tables and excludes unsupported encodings.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamCompose
+
+/-!
+# GE2021 resource lane: program bindings, contexts, parse pins and cost witnesses
+
+This module binds `GE2021.prog` for the GidneyEkera2021 resource lane (§1-§4): the gadget environment
+`geGadgets`, the program `geProgC`, the defines `geDefs` and every parsed contract the lane uses (`geTopReq`
+for `ge2021Ideal` and one `qparmspec_def` per gadget), pinned by `geGadgets_count` and
+`geTopReq_names_its_unit`; the evaluation contexts (`geCtx`, `geCtxW`, `geCtx2`, `geCtxR`, `geCtxK`); the
+parse pins of the leaf resource lines (`hadamards_resource_is_the_parse` and its siblings); and the cost
+witnesses read off the leaf costs (`hadamardsCost`, `holdCtrlCost`, `copyWindowCost`, `expMeasCost`). Every
+other module of the lane imports it, and the program binding lives here with its gadget environment so
+semantic clients need no resource-program import. `Summary/ResourceProof` describes the lane as a whole,
+including which of `specCostOK`'s nine keys it constrains (five: `toffoli t clifford rot meas`).
+
+## Rebuilding
+
+Lake does not track the elaborators' external file reads: after changing `.prog` sources, run
+`python3 scripts/build/build_hoare.py` from the repository root.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

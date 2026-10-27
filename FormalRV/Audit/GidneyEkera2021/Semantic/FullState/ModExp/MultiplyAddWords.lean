@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MarginalLoop
 
+/-!
+# The words of one `gMultiplyAddRwLoaded` pass
+
+This module defines the words of one multiply-add pass. Window `k` of the source register addresses entry
+`k` of the pass's table, and each `gLaRwAtLoaded` row adds that entry into the target register, one
+runway piece of `bits` bits since `gSep = pieceLen = bits` (`maPS`, `maAccN`, `maStN`, layout `MALay`).
+It proves that window `k`'s row admits and advances the word before it (`ma_adm`, `ma_step`) and
+composes the windows through any rows that fix and write those words (`ma_chainV`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

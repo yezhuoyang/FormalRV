@@ -10,13 +10,15 @@ import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 
 /-!
-The GE2021 good-pair bound for the PURE readout state `iqftKet`, proved directly at
-the vector level. Nothing here elaborates or lowers a program: the arithmetic vector
-is compared with the modular-product reference by `modexp_vector_error`, the parsed
-IQFT matrix is an isometry by `giqftMat_isometry`, the reference is the proved
-two-coset input by `arithmetic_reference_eq_cosetKet`, and the ideal one-eighth bound
-is `ideal_iqft_selected_ge_eighth`. All numeric premises are decoded from the parsed
-top `requires` through the existing condition decoders.
+# The good-pair bound for the pure readout state
+
+This module proves the GE2021 good-pair bound for the pure readout state at the vector level
+(`pure_iqft_selected_ge_sixteenth`); nothing here elaborates or lowers a program. The arithmetic vector
+is compared with the modular-product reference by `modexp_vector_error`, the parsed IQFT matrix is an
+isometry by `giqftMat_isometry`, the reference is the two-coset input by
+`arithmetic_reference_eq_cosetKet`, and the ideal one-eighth bound is `ideal_iqft_selected_ge_eighth`;
+the event error passes through the isometry by `pure_isometry_event_error`. All numeric premises are
+decoded from the parsed top `requires` through the condition decoders.
 -/
 
 set_option autoImplicit false

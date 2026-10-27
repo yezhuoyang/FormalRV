@@ -3,6 +3,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwWindow
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MarginalLoop
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# The words of one runway multiply-add pass
+
+This module defines the words of one pass of `gMultiplyAddRwLoaded`: the source register is folded, each
+window's `gLaRwAtLoaded` row adds its entry into the target piece by piece, and the source is unfolded
+(`mrFN`, `mrStN`, `mrWN`, `mrQN`, layout `MRLay`). It proves that the fold writes and reads only its
+register (`bandFrame_rwFold`), that window `k`'s row admits and advances the word before it (`mr_adm`,
+`mr_step`), and composes the pass with the windows' rows sequenced by `margLoop` (`mr_chain`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

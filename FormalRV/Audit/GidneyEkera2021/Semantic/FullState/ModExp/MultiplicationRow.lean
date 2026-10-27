@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationWords
 
+/-!
+# The parsed row words of `gMultiplicationRwLoaded`
+
+This module states the words of the `gMultiplicationRwLoaded` row, reading `geMulP` and `geMulW` through
+the production value lemma: the input and output words (`mulPreEc`, `mulQEc`, `mulHI`), the pass
+arguments (`mulArgsc`) and the binding lists (`mulBinds`, `mulBindsC`, `mulBinds_sub`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

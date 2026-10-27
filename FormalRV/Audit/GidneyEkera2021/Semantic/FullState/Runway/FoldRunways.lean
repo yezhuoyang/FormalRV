@@ -1,6 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldOne
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# The fold and unfold loops over the runways, as word maps
+
+This module proves the word arithmetic of `geFoldRunways` and `geUnfoldRunways` from their per-runway
+rows. Fold `p` reads piece `p`'s runway and piece `p + 1`'s low band and writes that low band and carry
+cell `p`, with the shared lookup-output area as scratch (geometry `RwGeom`). Distinct runways touch
+distinct cells (`fold_cells`), so a loop is the composition of the per-runway rows trip by trip
+(`PairAction.rangeSeq`, `PairAction.rangeSeqDown`, `fold_step`); `unfold_fold` shows the per-runway
+unfold undoes the per-runway fold on clean cells.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

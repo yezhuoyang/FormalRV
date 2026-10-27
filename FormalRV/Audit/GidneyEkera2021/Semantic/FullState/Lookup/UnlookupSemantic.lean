@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow
 
+/-!
+# `ge2021Unlookup` with its fair-record outcomes
+
+This module proves the authored row of `ge2021Unlookup`, its fair-record `outcomes` included, for any
+five commands meeting the calls' rows (`unl_semantic`). After the two products the state is a
+superposition that meets the phase-up row's `assumes` with trace one (`unl_pre_of_U2`), so the phase-up
+row's own semantics supplies the record outcomes. `unl_parsedCall` gives the parsed call and its row from
+the five calls' rows.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

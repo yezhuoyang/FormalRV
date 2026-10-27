@@ -4,6 +4,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwCall
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunwaysRow
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 
+/-!
+# Statements 1-5 of `ge2021Ideal` with runways: prepared cosets and exponentiation
+
+This module proves `rw_prefix`: the two runway preparations, the exponent Hadamards and `X(ctrl)` give
+`Σ x ∈ ixSet(P·cm, n)  hadS(P·cm)²·hadS(n) |rtw(x.2, cosetEnc 1 x.1.1, cosetEnc 0 x.1.2)⟩` (`rwU4`,
+`rwV4`). The mod-exp row admits these words and writes the actual register pair of `physT` with its
+records clear; each call enters only through its row's pair action.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

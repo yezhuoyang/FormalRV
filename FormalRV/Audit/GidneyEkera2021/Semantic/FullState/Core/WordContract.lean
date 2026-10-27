@@ -35,14 +35,19 @@ import FormalRV.QParamSpec.Hoare.Readout.ReadoutContract
 import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 
-/-! Whole-machine contracts, consumed only through their parsed pre/post conditions.
+/-!
+# Whole-machine word contracts for the GE2021 full-state rows
 
-A full-state source row reads `Σ z < 2^dim . α(z) * |P⟩_q[0, dim)` before and
-`Σ z < 2^dim . α(z) * |Q⟩_q[0, dim)` after. It names every wire, so its universal `Block` pins the
-exact action of the command on the span of the admitted words. `pairAction_of_block` extracts that
-action from the parsed row alone, by polarization; `block_of_pairAction` states a proved action
-as the parsed row. Composition (`PairAction.seq`, `PairAction.range`) never looks inside a
-callee. -/
+This module states whole-machine contracts that callers consume only through their parsed pre- and
+postconditions. A full-state source row reads `Σ z < 2^dim . α(z) * |P⟩_q[0, dim)` before and
+`Σ z < 2^dim . α(z) * |Q⟩_q[0, dim)` after; it names every wire, so its universal `Block` pins the exact
+action of the command on the span of the admitted words. `pairAction_of_block` extracts that action from
+the parsed row alone, by polarization, and `block_of_pairAction` states a proved action as the parsed
+row; composition (`PairAction.seq`, `PairAction.range`, `PairAction.rangeOn`) never looks inside a
+callee. The module also pins the register words, parameter contexts and size defines of `GE2021.prog`
+(`setReg_value`, `ceilDiv_value`, `runwaySum_value`), the measuring-row contract `MargAction.of_pair`,
+and the bit helpers shared by the measuring parents.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

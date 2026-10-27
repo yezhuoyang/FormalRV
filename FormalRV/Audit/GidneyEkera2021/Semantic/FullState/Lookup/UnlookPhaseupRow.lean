@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseup
 
+/-!
+# The parsed row of `ge2021UnlookPhaseup`
+
+This module states the row of `ge2021UnlookPhaseup`: the `phaseBits` define (`new_phaseBits_lookup`), the
+input, output and cleared words (`uppPreE`, `uppQE`, `uppHI`), and the binders, assumes and ensures. It
+derives the α-row from the `maskedPhaseParity` row (`upp_blockA`, `upp_callAction`) and reads the row's
+marginal action from the row alone (`upp_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

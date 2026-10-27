@@ -1,5 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.BasisRow
 
+/-!
+# Full-state basis row of `gExpAllMeasure`
+
+This module parses the `gExpAllMeasure` gadget of `GE2021.prog` and proves its basis row: per machine
+word `z` the gadget measures the exponent band into the records and resets it, mapping
+`|setReg(z, cb, n, 0)⟩` to `|setReg(setReg(z, expWire, n, 0), cb, n, e)⟩` with `e = getReg(z, expWire, n)`.
+The leaf's action is its own loop of measure-and-reset cells (`erCell_basis`, `erLoop_basis`,
+`er_action`), and its call exports the row and the command's well-formedness (`er_block`,
+`er_parsedCall`, `er_rowAction`). The module also defines the measure-and-copy words (`EMGeom`, `emPN`,
+`emQN`, `em_action`) that the top chain and CainXu2026's `cxExpMeasure` read.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

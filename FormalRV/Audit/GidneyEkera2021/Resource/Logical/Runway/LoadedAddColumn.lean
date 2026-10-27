@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.CopyFoldedColumn
 
+/-!
+# Runway resource column: the loaded lookup-addition with a folded window
+
+This module proves the runway resource column of `gLaRwAtLoaded` (`gLaRwAtLoaded_rw_R_count_parsed_holds`),
+on the windows the multiplication uses: it copies the exponent window (`copyWindowTo`) and the multiplicand
+window of the folded register (`geCopyFoldedWindow`), runs the unchanged `gLaRunwayAt`, and uncopies
+(`laRwCost`). Its `clifford` line is `2·wExp + 2·min(wMul, vwWidth − k·wMul) + cliffLookupAdd(…)`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

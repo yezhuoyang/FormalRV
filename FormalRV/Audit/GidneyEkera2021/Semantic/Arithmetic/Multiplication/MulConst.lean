@@ -1,22 +1,22 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Semantic.MulConst — `mulInPlaceConst` and `mulFromLowConst`.
-
-  **THE MATHEMATICS IS NOT HERE — IT IS SHARED, AND THAT IS THE POINT.**  `CainXu2026.prog`
-  declares these two blocks with the SAME `assumes`/`ensures` over a 13-gadget closure that is
-  IDENTICAL to this file's (measured; the one textual difference is a line break in `accYSwapG`'s
-  header).  `FormalRV.QParamSpec.Basis.MulConstBasis` carries the algorithm AND the row driver, so
-  this file is the second of two instantiations rather than the second of two copies.
-
-  WHAT IS GE2021's, and all of it: the seven lowerings AT `geGadgets` — each one `rfl` checking
-  that `GE2021.prog` really defines that gadget with that body — and the two rows.
-
-  THE FUEL LADDER IS NOT DECORATIVE.  `Circ.seq` consumes ONE fuel PER LEVEL (`elab_seq`), so a
-  three-statement body puts its first statement one fuel above the other two.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
+
+/-!
+# Lowerings of the GE2021 constant-multiplication gadgets at `geGadgets`
+
+This module checks, gadget by gadget, that `GE2021.prog` defines the constant-multiplication closure with
+the bodies the shared driver expects: each lowering is an `rfl` against the artifact at `geGadgets`
+(`cPrepMasked_lower`, `cPrepConst_lower`, `cxCascade_lower`, `accYSwapG_lower`, `ctrlAddConst_lower`,
+`mulAccConst_lower`, `mulAccConstLow_lower`, `mulFromLowConst_lower`). The algorithm and the row driver
+for `mulInPlaceConst` and `mulFromLowConst` live in `FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis`,
+shared with `CainXu2026.prog`, which declares the same two blocks with the same `assumes` and `ensures`
+over the same gadget closure; this module is GE2021's instantiation of that shared development.
+
+## Fuel
+
+`Circ.seq` consumes one fuel per level (`elab_seq`), so a three-statement body puts its first statement
+one fuel above the other two; the fuel offsets in the lowerings follow that ladder.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

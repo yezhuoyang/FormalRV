@@ -6,12 +6,17 @@ import FormalRV.QParamSpec.Hoare.ActionOfCellStep
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QParamSpec.GateLocality
 
-/-! GE2021's SHARED-FILE COHERENT LEAF ROWS FROM THEIR GATES.  `GE2021.shared.prog` states its
-arithmetic rows coherently, `Σ x < 2^n . Σ y < 2^n . α(x + 2^n·y) * (|x⟩ ⊗ |y⟩ …)`, with a packed
-amplitude; none of them is statement-identical to the proved Gidney2025 or CainXu2026 twins, so
-each is proved here from the classical action of its lowered gate through the reverse bridge
-(`coherent_blockAt_of_gate_vectors`).  This module holds the LEAF rows (no callees):
-`cPrepConst` (an X fold) and `cxCascade` (a CNOT cascade at any strides). -/
+/-!
+# Geometry for GE2021's shared-file coherent leaf rows
+
+`GE2021.shared.prog` states its arithmetic rows coherently,
+`Σ x < 2^n . Σ y < 2^n . α(x + 2^n·y) * (|x⟩ ⊗ |y⟩ …)`, with a packed amplitude; none of them is
+statement-identical to the proved Gidney2025 or CainXu2026 twins. This module is the place for the leaf rows
+(no callees) `cPrepConst` (an X fold) and `cxCascade` (a CNOT cascade at any strides), to be proved from the
+classical action of the lowered gate through the reverse bridge (`coherent_blockAt_of_gate_vectors`). It
+contains only the `cxCascade` row geometry `CCGeom`; its sections for the two rows are empty, and it proves
+no row.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTRead
 
+/-!
+# GE2021's `gIdealIQFTRead` row as an instance of the generic read row
+
+This module parses the `gIdealIQFTRead` gadget of `GE2021.prog` (`newIQR`) and instantiates the generic
+`CxIQFT` read row on it: everything about the circuit and the columns comes from `CxIQFT`. The results
+are `iqr_parsedCall`, the parsed call under its full-state row, and `iqr_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase
 
+/-!
+# Full-state row of the `powerProduct` leaf
+
+This module parses the `powerProduct` gadget of `GE2021.prog` and proves its full-state row. The leaf
+writes into its clear power-product band the word `ppWordN` whose bit `S` is `ppSpec(k, a, S)` for the
+address `a`, and every wire off the band keeps its value (`action_off`, `pp_pairAction`). The row is
+`pp_block`, with the parsed call `pp_parsedCall` and the row's action `pp_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

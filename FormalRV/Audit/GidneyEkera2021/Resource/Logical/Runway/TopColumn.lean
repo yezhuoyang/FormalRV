@@ -1,6 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.ModExpColumn
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwProg
 
+/-!
+# Runway resource column of `ge2021Ideal` at every parameter point
+
+This module proves the resource column of the runway program `ge2021Ideal` at every parameter point meeting
+the arithmetic side conditions (`rw_top_R_count_parsed_holds`). The circuit half: the parsed program lowers
+to its eight statements and each statement's call prices by its gadget's pricing lemma, so the program
+prices to `rwTopCost` (`rw_top_elab_cost`). The spec half: the parsed top `resource` line, with the runway
+preparations, the `laChain` defines, the existing ideal-read ladders and the two measurement bands,
+evaluates to `rwTopCost` (`rw_top_R_count_parsed`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
