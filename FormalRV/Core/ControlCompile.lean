@@ -1,48 +1,33 @@
-/-
-  FormalRV.Core.ControlCompile — the control-compiler SURFACE for `BaseUCom`.
-
-  THE CLAIM BEING ORGANISED (not re-proved): the base alphabet {R, CNOT} is
-  CLOSED under adding one control.  The compiler itself has been in the tree
-  since the QPE port — REUSED here, never re-derived:
-
-    `BaseUCom.control q : BaseUCom dim → BaseUCom dim`   (Core/UnitaryOps.lean:991)
-       seq  c₁ c₂        ↦ seq (control q c₁) (control q c₂)
-       app1 (R θ φ λ) t  ↦ controlled_R q t θ φ λ        (Core/UnitaryOps.lean:968 —
-                            the Barenco/Nielsen–Chuang ABC decomposition WITH the
-                            control-wire phase `Rz ((φ+λ)/2) q`; validated
-                            numerically in .recycle_design/validate_control_abc.py,
-                            including the negative control showing the phase arm
-                            is load-bearing: dropping it fails exactly on the
-                            cases with e^{i(φ+λ)/2} ≠ 1)
-       app2 CNOT a b     ↦ CCX q a b                      (the proved 15-gate tree)
-       app3 _            ↦ SKIP                            (vacuous: `BaseUnitary 3`
-                                                            is uninhabited)
-
-    TOTAL, structural, no fuel, no ancilla.
-
-  ADEQUACY is already proved in `QPE/ControlledGates.lean:907`
-  (`FormalRV.SQIRPort.uc_eval_control_eq_proj_decomp`):
-
-      uc_eval (control q c) = pad_u dim q proj0 + pad_u dim q proj1 * uc_eval c
-
-  under `q < dim`, `is_fresh q c`, `WellTyped dim c`.  Its support-list phrasing
-  (`q ∉ u.support`) lives in `QPE/ControlCompileAdequacy.lean` — it cannot live
-  here because layering rule R5 keeps `Core.*` imports inside `Core.*`, and the
-  adequacy proof sits in `QPE/`.
-
-  THIS file adds the pieces that were genuinely missing:
-    §1  `UCom.support` — the wire footprint as a `List Nat`, plus the bridge
-        `not_mem_support_iff_is_fresh` connecting `q ∉ u.support` to the
-        `is_fresh` hypothesis the shipped adequacy theorem consumes.
-    §2  Anti-vacuity: the compiled term is never the input term (constructor-
-        level witness; the count-level version is `Resource/ControlCount.lean`).
-    §3  THE FALSIFICATION WITNESS: with the control placed ON a support wire
-        (`control 0 (Z 0)` at dim 1 — the `ctrl q (X q)` shape with a diagonal
-        body, which keeps every non-CNOT step of the walk scalar) the projector
-        formula is FALSE.  The freshness hypothesis is load-bearing, not decor.
--/
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.PadAction
+
+/-!
+# Control-compiler surface for `BaseUCom` and `BaseCom`
+
+This module organizes the control compiler `BaseUCom.control` (defined in `Core/UnitaryOps.lean`), which
+witnesses that the base alphabet `{R, CNOT}` is closed under adding one control, and adds the syntactic
+pieces around it. It defines the wire footprint `UCom.support` with the bridge `not_mem_support_iff_is_fresh`
+to the `is_fresh` hypothesis of the adequacy theorem `SQIRPort.uc_eval_control_eq_proj_decomp`, proves the
+anti-vacuity facts `control_X_ne_X` and `control_CNOT_eq_CCX`, and gives the falsification witness
+`control_formula_fails_on_support_wire`: with the control on a support wire the projector formula is false,
+so freshness is load-bearing. It then defines the `Com`-level compile `Com.control?` (per-leaf `control`
+guarded by `c ∉ u.support`, `cskip ↦ cskip`, `meas` refused) with `Com.leafWires`, `Com.LeafWT` and the
+support lemmas `support_control_subset` and `Com.leafWires_control?`; the adequacy proofs live outside
+`Core`, in `QPE/ControlCompileAdequacy.lean` and `Audit/Textbook/Semantic/Composition/ControlMatrixLift.lean`.
+
+## The compiler being organized
+
+`BaseUCom.control q` is total and structural, with no fuel and no ancilla. It maps `seq c₁ c₂` to
+`seq (control q c₁) (control q c₂)`, `app1 (R θ φ λ) t` to `controlled_R q t θ φ λ` (the
+Nielsen–Chuang ABC decomposition including the control-wire phase `Rz ((φ+λ)/2) q`), `app2 CNOT a b`
+to `CCX q a b`, and `app3` to `SKIP`, which is vacuous because there are no 3-qubit base unitaries.
+Its adequacy, `uc_eval (control q c) = pad_u dim q proj0 + pad_u dim q proj1 * uc_eval c` under
+`q < dim`, `is_fresh q c` and `WellTyped dim c`, is `uc_eval_control_eq_proj_decomp` in
+`QPE/ControlledGates.lean`. Its phrasing over `q ∉ u.support` cannot live here, because the layering
+rule R5 keeps `Core` imports inside `Core`. The anti-vacuity facts here are constructor-level; the
+count-level version is `Resource/ControlCount.lean`. The falsification witness is `control 0 (Z 0)`
+at `dim = 1`, a diagonal body that keeps every non-CNOT step of the walk scalar.
+-/
 
 namespace FormalRV.Framework
 

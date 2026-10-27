@@ -1,24 +1,3 @@
-/-
-  FormalRV.PauliRotation.Gadgets — umbrella.
-
-  ALL existing arithmetic gadget families, compiled to Pauli rotations
-  through the verified pipeline (`GateBridge.lean`), ONE FILE PER FAMILY:
-
-    • `Gadgets/CuccaroAdder.lean`        — n-bit adder + const-arithmetic variants
-    • `Gadgets/GidneyAdder.lean`         — faithful / patched Gidney ripple adders
-    • `Gadgets/ModularAdderCuccaro.lean` — THE LIVE (x+c) mod N + controlled form
-    • `Gadgets/ModularAdderGidney.lean`  — the standalone Gidney mod-add pipeline
-    • `Gadgets/ModMult.lean`             — const multiplier + in-place MCP oracle
-    • `Gadgets/ModExp.lean`              — Shor mod-exp chains (verified-oracle + counting model)
-    • `Gadgets/UnaryLookup.lean`         — faithful QROM + Gray-code read
-    • `Gadgets/Windowed.lean`            — windowed mul, mod-N, in-place weld, Gray-code
-
-  Uniform shape per gadget: `<g>Rot` (the parallelized rotation program),
-  `<g>Rot_countPi8` (SYMBOLIC rotation T-count, composing the family's
-  existing anchored `tcount` theorem), and where small, an anchored
-  `gateRotSchedule_denote` correctness instance with `decide` side
-  conditions.
--/
 import FormalRV.PauliRotation.Gadgets.CuccaroAdder
 import FormalRV.PauliRotation.Gadgets.GidneyAdder
 import FormalRV.PauliRotation.Gadgets.ModularAdderCuccaro
@@ -27,3 +6,18 @@ import FormalRV.PauliRotation.Gadgets.ModMult
 import FormalRV.PauliRotation.Gadgets.ModExp
 import FormalRV.PauliRotation.Gadgets.UnaryLookup
 import FormalRV.PauliRotation.Gadgets.Windowed
+
+/-!
+# Arithmetic gadget families compiled to Pauli rotations
+
+This umbrella module imports the arithmetic gadget families compiled to Pauli rotations through
+`GateBridge`, one file per family: `CuccaroAdder` (the n-bit adder and constant-arithmetic
+variants), `GidneyAdder` (faithful and patched Gidney ripple adders), `ModularAdderCuccaro`
+(`(x + c) mod N` and its controlled form), `ModularAdderGidney` (the Gidney modular-addition
+pipeline), `ModMult` (constant multiplier and in-place MCP multiplier), `ModExp` (Shor
+modular-exponentiation chains), `UnaryLookup` (unary-iteration QROM and Gray-code read) and
+`Windowed` (windowed, mod-N, in-place and Gray-code windowed multipliers). Each gadget has the same
+shape: `<g>Rot`, the parallelized rotation program; `<g>Rot_countPi8`, its symbolic rotation
+T-count composed from the family's `tcount` theorem; and, where small, a `gateRotSchedule_denote`
+correctness instance with `decide` side conditions.
+-/

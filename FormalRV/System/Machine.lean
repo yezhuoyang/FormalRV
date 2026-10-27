@@ -1,53 +1,35 @@
-/-
-  FormalRV.System.Machine
-  ───────────────────────
-  **ONE MACHINE RECORD — replacing seven.**
-
-  A survey of this repository found SEVEN structures all meaning "the machine":
-
-      System.DeviceLane.DeviceSchedule.Device      totalResources, nDecoders, reactionTime, d
-      System.Core.ZonedArch                        zones
-      System.Params.HardwareCatalog.HardwareSpec   the declared catalog
-      System.Params.HardwareParams.MachineParams   claims to reconcile four of them
-      System.Bounds.HardwareSensitivity.HW         d, timeLB
-      QEC.Kernel.Device                            maxPatches, maxCells, factoryCount, decoderChecks
-      QEC.Kernel.DeviceContract.Hardware           cycleTime, reaction, bandwidth, service
-
-  They disagree on values, on units, and on which fields exist.  `MachineParams` was declared "the
-  ONE canonical record" and predates three of the others.
-
-  ## WHY THIS FILE IS IN `System/` AND NOT IN `QEC/Kernel/`
-
-  `scripts/checks/check_layering.py` R1 forbids `FormalRV/QEC/**` from importing `FormalRV.System.*`, and
-  nothing constrains `System/**` from importing `QEC`.  So the machine record must live ABOVE the
-  kernel, not inside it.  That also gives the right division:
-
-      QEC/Kernel/   the PROGRAM   — parametric syntax, compiler, resource walks, disciplines
-      System/       the MACHINE   — geometry, clocks, services, factory bank, feasibility
-
-  The kernel stays program-level and machine-agnostic; the machine lives here and imports it.
-
-  ## WHAT THIS FIXES — defects found in an audit of my own work
-
-  1. **`d` was a loose argument.**  `audit S env d p`, `Feasible … d …`, `compileK L (.lit 27) …` and
-     `rotatedSurface 27` each took their own distance with NOTHING forcing agreement;
-     `ShorFeasible.shor_is_feasible` passes `27` three separate times by hand.  Here `d` is a FIELD,
-     and every projection reads it.
-  2. **`Device` and `Hardware` could contradict each other.**  `DeviceContract.Feasible` takes both
-     and nothing forced `H.decoderService = M.decoderChecksPerRound`; `ge2021HW` hand-copied the
-     literal and that copy had already drifted once (a dropped zero).  Here both are PROJECTIONS of
-     one record, so they cannot disagree — `projections_agree` proves it.
-  3. **`factoryCount` was declared the fix and then routed around.**  `FactoryModel` named
-     `Device.factoryCount` as the unread rung and introduced a parallel `FactorySpec.count`.  Here
-     there is one field and `toDevice` carries it.
-  4. **`ge2021Board.maxPatches = 6200` could not host the 10 240-patch program priced on it.**  The
-     preset below is sized from the workload it is for, and `ge2021_hosts_its_own_program` checks it.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §5.
--/
 import FormalRV.QEC.Kernel.FactoryModel
 import FormalRV.System.SysProg
 import FormalRV.Verifier.ProofGate
+
+/-!
+# One machine record for the system layer
+
+This module defines `Machine`, one record for the machine that replaces several older ones, with the
+well-formedness predicate `MachineOK`. Its projections to the device, hardware, syscall and factory views
+(`Machine.toDevice`, `Machine.toHardware`, `Machine.toSyscallSpec`, `Machine.toFactorySpec`) agree by
+construction (`projections_agree`), and its qubit count is itemised by column
+(`deviceQubits_is_itemised`). The presets are `ge2021_d27`, GE2021 at distance 27 sized for its own
+workload, and the small `surface_d3` and `surface_d3_bank`, with the cycle time derived from atomic
+hardware parameters (`cycle_is_derived`).
+
+## Placement
+
+The record lives in `FormalRV/System/`, above the QEC kernel, because
+`scripts/checks/check_layering.py` rule R1 forbids `FormalRV/QEC/**` from importing
+`FormalRV.System.*`. The kernel `FormalRV/QEC/Kernel/` holds the program (parametric syntax,
+compiler, resource walks, disciplines) and stays machine-agnostic; `FormalRV/System/` holds the
+machine (geometry, clocks, services, factory bank, feasibility) and imports the kernel.
+
+## Design
+
+The code distance is a field that every projection reads (`distance_is_shared`), not an argument
+passed separately to each consumer. The device and hardware views are projections of one record, so
+the decoder rate the device advertises is the one the hardware provides (`projections_agree`), and
+the factory count is one field that `Machine.toDevice` carries. A preset is sized from the workload
+it is for: `ge2021_hosts_its_own_program` checks that `ge2021_d27` hosts the 10,240-patch program
+priced on it together with its factory bank. Every theorem is `#verify_clean`-gated in §5.
+-/
 
 namespace FormalRV.System.Machine
 

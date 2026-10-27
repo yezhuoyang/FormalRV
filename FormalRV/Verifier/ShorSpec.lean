@@ -1,30 +1,19 @@
-/-
-  FormalRV.Verifier.ShorSpec — the AIRTIGHT obligation a Shor implementation must satisfy.
-
-  The USER (spec-setter) fixes the inputs: the number `N` to factor, the LP code `code`
-  (a `CSSCode`), and the logical operators `L` (a `LogicalBasis`, giving the logical Z̄_i for
-  every logical qubit).  The IMPLEMENTER must then inhabit `VerifiedShorOnCode N Δ k code L`,
-  and `#verify_clean` (ProofGate) rejects any submission that uses `sorry` or an extra axiom.
-
-  Every field is a REAL obligation — no escape hatches, no vacuous `:= True` placeholders:
-
-  * `code_valid` / `code_qldpc` / `logical_valid` / `N_target` are DECIDABLE facts about the
-    user's inputs (a `= true` / concrete `Prop`), so they cannot be faked.
-  * `succeeds` demands the genuine measurement-success metric `probability_of_success ≥ κ/(log₂N)⁴`
-    on an oracle satisfying `ModMulImpl` (the actual SQIR Shor statement) — NOT a gate-count proxy.
-  * `realized_on_code` demands a CONCRETE physical circuit on the code's qubits that REALIZES the
-    logical oracle through an encoding isometry into the code (`uc_eval physical · enc = enc · uc_eval (u i)`),
-    with the user's `L.zbar` as the logical Z observables.  This is a matrix equation — it is
-    false unless the physical construction genuinely implements the logical computation.
-
-  This file only DEFINES the obligation (it compiles).  The construction + proof is the
-  implementer's job, gated by `#verify_clean`.
--/
 import FormalRV.QEC.Logical
 import FormalRV.Shor.VerifiedShor
 import FormalRV.Arithmetic.GateToUCom
 import FormalRV.PPM.Semantics.LogicalState
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Verification obligation for a Shor implementation on a code
+
+This module defines `VerifiedShorOnCode`, the obligation a Shor implementation must inhabit for a number
+`N`, a CSS code and its logical basis. Its fields are decidable validity facts about the code, the
+logical basis and the target (`ShorTarget`: `N` odd, composite and greater than 1), the
+measurement-success bound `LogicalShorSucceeds` on an oracle family implementing modular multiplication,
+and a concrete physical circuit on the code that realizes it (`OracleRealizedOnCode`).
+`verified_guarantees` extracts these guarantees from an inhabitant.
+-/
 
 namespace FormalRV.Verifier
 

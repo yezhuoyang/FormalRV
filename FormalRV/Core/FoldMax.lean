@@ -1,50 +1,22 @@
-/-
-  FormalRV.Core.FoldMax
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  **`foldl max` STAYS UNDER A BOUND — the one copy.**
-
-  ## WHY THIS FILE EXISTS
-
-  `foldl_max_le` was proved in **SEVEN** files:
-
-      Arithmetic/ObliviousRunwayAdder/ParallelDepth/Scheduler.lean   QParam/DepthOne.lean
-      QParam/ExA_Reversible.lean   QParam/ExG_NestedShape.lean   QParam/ExH_QFT.lean
-      QParam/ExI_Adder.lean        QParamSpecSys/BoundsProofs.lean
-
-  Six of the seven prove the same thing — *folding `max` over a list, starting under a bound and
-  never exceeding it at any element, stays under the bound* — in four slightly different shapes:
-
-  | shape | hypothesis on the element bound | quantifiers |
-  |---|---|---|
-  | `Scheduler`             | `∀ q ∈ qs, s q ≤ B` | list fixed first |
-  | `DepthOne`, `ExG`       | `∀ q, r q ≤ B` (GLOBAL) | list quantified after |
-  | `ExH`, `ExI`            | `∀ q ∈ s, g q ≤ B` | list quantified after |
-  | `BoundsProofs`          | `∀ a ∈ l, f a ≤ m` | POLYMORPHIC in the element type |
-
-  `BoundsProofs`' shape subsumes all the others: it is polymorphic, and the membership-bounded
-  hypothesis is implied by the global one.  That is the shape kept here, plus one derived
-  convenience for the global-bound callers so they do not each write `fun a _ => h a`.
-
-  THE SEVENTH IS A DIFFERENT THEOREM WEARING THE SAME NAME.  `QParam/ExA_Reversible.lean`'s
-  `foldl_max_le` is a MONOTONICITY statement with an offset —
-
-      (∀ w, st₁ w ≤ st₂ w + c) → foldl max st₁ m₁ ≤ foldl max st₂ m₂ + c
-
-  — which is not this lemma at all.  It is renamed `foldl_max_mono_offset` at its own site rather
-  than merged: a name shared with a different proposition is its own hazard, and merging would have
-  been wrong.
-
-  ## WHY IT LIVES IN `Core/`
-
-  The statement mentions `List`, `Nat` and `max` and nothing else — no gate, no circuit, no
-  semantics.  Its consumers sit in three unrelated subtrees (`Arithmetic/`, `QParam/`,
-  `QParamSpecSys/`), so the home has to be below all of them.  This file imports Mathlib and
-  nothing from `FormalRV`, so it can never create a cycle.
-
-  MATHLIB DOES NOT HAVE IT.  `exact?` on the statement fails; this is not a re-export.
--/
 import Mathlib.Data.List.Basic
 import Mathlib.Order.Basic
+
+/-!
+# Bounds on `foldl max` over a list
+
+This module holds the single shared copy of `foldl_max_le`: folding `max` over a list, starting under a bound
+`m` and never exceeding it at any element, stays under `m`; it is polymorphic in the element type and
+assumes the membership-bounded hypothesis, and `foldl_max_le_of_forall` derives the form for a global
+element bound. It also proves `foldl_max_replicate_one`, the congruence `foldl_congr_fn` for pointwise-equal
+step functions, and the anti-vacuity checks `foldl_max_le_is_tight` and
+`foldl_max_le_needs_the_hypothesis`. The statements mention only `List`, `Nat` and `max` and the file imports
+only Mathlib, so it sits below its consumers in `Arithmetic/`, `QParam/` and `QParamSpecSys/`.
+
+Mathlib has no such lemma. The membership-bounded hypothesis is implied by a global bound, so this
+form covers the global-bound callers too. `foldl_max_mono_offset` in `QParam/ExA_Reversible.lean` is a
+different statement, monotonicity with an offset
+(`(∀ w, st₁ w ≤ st₂ w + c) → foldl max st₁ m₁ ≤ foldl max st₂ m₂ + c`), and is not a copy of this one.
+-/
 
 namespace FormalRV.Core
 

@@ -1,20 +1,16 @@
-/-
-  FormalRV.PauliRotation.Correctness.SingleQubitRows
-  ──────────────────────────────────────────────────
-  The SINGLE-QUBIT rows of the gate dictionary, proven at the 2x2 level
-  (each with its EXPLICIT global phase `phaseC θ`):
-
-      Z-axis : rotOf θ Z  =  diag(e^{−iθ}, e^{iθ})      (generic θ)
-      T  row : rotOf (π/8) Z  =  e^{−iπ/8} • diag(1, e^{iπ/4})
-      S  row : rotOf (π/4) Z  =  e^{−iπ/4} • diag(1, i)
-      Z/X rows : rotOf (π/2) P = (−i) • P               (rotOf_pi_div_two)
-      H  row : Z_{π/4}·X_{π/4}·Z_{π/4} = e^{−iπ/4} • H
-
-  These are exactly the 2×2 facts the n-qubit lift consumes; the lift
-  itself lives in `GateRows`/`CCZRow`/`CCXRow` and assembles in
-  `Assembly` (`gateRots_denote_applyNat`) — the dictionary leg is CLOSED.
--/
 import FormalRV.PauliRotation.Semantics.Core
+
+/-!
+# Single-qubit rows of the gate dictionary
+
+This module defines the global phase `phaseC θ = e^{iθ}` (with `phaseC_add`) and proves the
+single-qubit rows of the gate dictionary at the 2×2 level, each with its explicit global phase:
+Z-axis rotations are the phase diagonals `diag(e^{−iθ}, e^{iθ})` (`rotZ_eq_diag`), the T row is
+`rotOf (π/8) Z = e^{−iπ/8} • diag(1, e^{iπ/4})` (`dict_T`), the S row is
+`rotOf (π/4) Z = e^{−iπ/4} • diag(1, i)` (`dict_S`), and the H row is
+`Z_{π/4}·X_{π/4}·Z_{π/4} = e^{−iπ/4} • H` (`dict_H`, with `H` given by `hMat`). The n-qubit lift of
+these facts lives in `GateRows`, `CCZRow` and `CCXRow` and assembles in `Assembly`.
+-/
 
 namespace FormalRV.PauliRotation
 

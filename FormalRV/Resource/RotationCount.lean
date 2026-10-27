@@ -1,26 +1,13 @@
-/-
-  FormalRV.Resource.RotationCount
-  ───────────────────────────────
-  The canonical, INDEPENDENT resource counters for the Pauli-rotation IR
-  (`PauliRotation/Syntax.lean` — the Litinski layer between circuits and PPM).
-
-  Same discipline as the rest of `Resource/`: imports ONLY the leaf IR, never
-  a semantics, compiler, or gadget builder, so a count theorem cannot fudge —
-  the number is forced by the program's syntax tree, and a skeptic can `#eval`
-  the counters on any constructed rotation program without reading a proof.
-
-  TIME readouts:
-    • `countPi8`   — π/8 (T-level) rotations: THE T-count of the program
-                     (the only non-Clifford angle).
-    • `countAngle` — rotations at any given angle level.
-    • `countRot`   — all rotations.
-    • `depth`      — number of parallel layers: the PARALLEL logical depth
-                     (the whole point of the layer structure — grouped
-                     commuting rotations cost ONE time step, not many).
-  SPACE: the IR's own `RotProg.width` (logical data qubits; this layer has
-  no ancillas) is the space readout.
--/
 import FormalRV.PauliRotation.Syntax
+
+/-!
+# Resource counters for the Pauli-rotation IR
+
+This module defines independent counters for the Pauli-rotation IR, importing only that IR: the T-count
+`countPi8`, the per-angle count `countAngle`, the total `countRot` and the parallel depth `rotDepth`. It
+proves that they are additive over program concatenation (`countPi8_append` and the others) and that the
+four angle counters partition the total (`countRot_eq_angle_partition`).
+-/
 
 namespace FormalRV.Resource
 

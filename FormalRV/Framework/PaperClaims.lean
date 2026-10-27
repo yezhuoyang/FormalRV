@@ -1,20 +1,12 @@
-/-
-  FormalRV.PaperClaims — canonical index of every major resource claim
-  in the papers under review.
+/-!
+# Index of the resource claims of the papers under review
 
-  Per CLAUDE.md "Paper-claim-first workflow", each `paper_claim_*` is the
-  paper's stated number (with citation). Verification modules import from
-  here and prove `*_meets_paper_claim` (or fail to). This file is data
-  only — no theorems. If a number is wrong here, fix it; the verification
-  cascade will re-run.
-
-  Naming convention: `<bibkey>_<what>_<units>`. Always carry units in the
-  identifier (`_qubits`, `_toffolis`, `_cycles`, `_microseconds`,
-  `_milliseconds`, `_days`).
-
-  Approximations: where the paper writes "≈" we record the central value
-  and note the approximation in the docstring. Where the paper writes "≤"
-  we record the upper bound and the docstring carries that.
+This module records the resource numbers that the reviewed papers state, each as a `Nat` constant named
+`<bibkey>_<what>_<units>` with its citation in the docstring, such as `qianxu_bb18_n_qubits` and
+`qianxu_tau_s_numerator`. Where a paper writes an approximation the constant holds the central value, and
+where it writes a bound the constant holds the bound. Verification modules import these constants and
+prove that their derived values meet them; the file itself proves only a few such checks, such as
+`gidney_n_bit_adder_meets_qianxu_E3`.
 -/
 
 namespace FormalRV.PaperClaims

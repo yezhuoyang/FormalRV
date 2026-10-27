@@ -1,44 +1,16 @@
-/-
-  FormalRV.System.SysProg
-  ───────────────────────
-  **THE FIXED PARAMETRIC SYSTEM IR — Clifford gates, system calls, and TIME, with a printed form.**
-
-  ## THE SYNTAX IS FIXED AND IT CARRIES TIME
-
-  Every operation names WHEN it runs, as an `IdxExpr`.  Time is not a layer above the syntax and not
-  something a scheduler bolts on afterwards: it is a field of the instruction, at the lowest level.
-
-  `Schedule.derived_sequential_time_is_vacuous` is why.  If the VM assigns times itself by laying
-  operations back to back, no two intervals ever meet, so the ownership check passes for EVERY
-  program — including one where every operation uses the same qubit.  A program that does not say
-  when it runs cannot be checked for collisions at all.
-
-  ## WHAT THE PROGRAM MAY AND MAY NOT SAY
-
-      the PROGRAM says  WHICH qubits, and WHEN            — `qubits`, `startAt`
-      the MACHINE says  HOW LONG                          — supplied at audit, never in the text
-      the VM says       whether ownership is respected
-
-  Duration is deliberately absent from the syntax.  A compiler able to choose durations sets them to
-  zero and hides every conflict (`VM.zero_duration_hides_conflicts`), so that power is not given.
-
-  ## THE PRINTED FORM
-
-  `SysProg.pretty` renders the program as a fixed, line-oriented listing — the parametric successor to
-  the FTQ-VM's `DEVICE-PROGRAM 1.0`, which had the same eight opcodes and no loops.  What is audited
-  is what is printed.  `pretty_is_bounded` proves the listing's SIZE is `O(nodes)` and independent of
-  every parameter: an RSA-2048 program prints in the same few lines as a toy one, which is the whole
-  reason the loop is a constructor.
-
-  ## NO CODE IS BAKED IN
-
-  No patches, no seams, no tiles, no distance.  The code enters only through `CodeSpec`, and §5
-  instantiates it at a surface patch AND an LDPC block and shows the walks disagree.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §7.
--/
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The timed parametric system IR `SysProg`
+
+This module defines the fixed system IR: operations (`SysOp`, with kinds `SysOpKind`) over sites (`Site`)
+of a code given as a parameter (`CodeSpec`), each naming its qubits and its start time as an expression
+with a unit (`Time`, `TimeUnit`), while durations come from the machine at audit. It defines the printed
+form (`SysProg.prettyLines`) that is audited, code-agnostic resource walks (`progSyscalls`, `progRounds`,
+`physicalQubits`), and two codes, `surfaceRotated` and `ldpcBlock`, to exercise genericity. Its checks
+include `billion_trip_loop_is_cheap` for parametric loops and `unit_mismatch_is_caught` for time units.
+-/
 
 namespace FormalRV.System.SysProg
 

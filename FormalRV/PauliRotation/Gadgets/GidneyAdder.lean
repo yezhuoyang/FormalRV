@@ -1,21 +1,19 @@
-/-
-  FormalRV.PauliRotation.Gadgets.GidneyAdder
-  ──────────────────────────────────────────
-  THE (PATCHED) GIDNEY RIPPLE-CARRY ADDER, compiled to Pauli rotations
-  (`GateBridge.lean`): the canonical faithful no-measurement adder
-  (`gidney_adder`, T-count `14·(n+2)`), the carry-clean PATCHED variant the
-  modular-adder layer builds on, and the forward-faithful reverse-patched
-  composition (`7·(n+2)`).
-
-  HONESTY: the COST-ONLY skeleton gates of `RippleCarryAdderCostSkeleton.lean`
-  are deliberately NOT compiled here — they have the right T-count but the
-  wrong carry logic (their own header says so); only the faithful gadgets
-  get rotation programs.  Correctness = the optimizer leg (see
-  `PauliRotation/README.md`).
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderResource
 import FormalRV.Arithmetic.ModularAdder.Gidney.TimeCount
+
+/-!
+# The Gidney ripple-carry adders compiled to Pauli rotations
+
+This module compiles the Gidney ripple-carry adders to Pauli rotations through `GateBridge`: the
+canonical faithful no-measurement adder `gidneyRot` (from `gidney_adder`, T-count `14·(n+2)`), the
+carry-clean patched variant `gidneyPatchedRot` that the modular-adder layer builds on
+(`14·(n+2)`), and the forward-faithful reverse-patched composition `gidneyForwardRevRot`
+(`7·(n+2)`). Each has a `_countPi8` T-count theorem, and the first two have correctness instances
+at 2 bits (`gidneyRot_denote_2`, `gidneyPatchedRot_denote_2`). The cost-only skeleton gates of
+`RippleCarryAdderCostSkeleton.lean`, which have the right T-count but not the carry logic, are not
+compiled here.
+-/
 
 namespace FormalRV.PauliRotation
 

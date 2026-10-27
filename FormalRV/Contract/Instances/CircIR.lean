@@ -1,61 +1,40 @@
-/-
-  FormalRV.Contract.Instances.CircIR
-  ──────────────────────────────────
-  The **SEMANTICS tier** of the `Circ` instance: the interpretations of
-  `FormalRV.Shor.Program.GateLang.Circ`, and the transports that need them.
-
-  This is the module that makes the contract vocabulary's IR-parameterisation
-  pay: `GateIR.lean` shows the obligations serve a second *gadget*, and this
-  shows they serve a second *IR*, with a genuinely different shape:
-
-  | | `Gate` | `Circ` |
-  |---|---|---|
-  | circuits | 5 constructors, reversible-classical | 18 constructors, incl. `H`/`Rz`/`measure`/`cif` |
-  | cost | a scalar `Nat` | a **vector** (`t`, `cliff`, `rot`, `meas`) … |
-  | cost domain | total | … that is **partial** — `prim`/`call`/`inv` have no cost |
-
-  Both are `CostModel C P` for the ONE `P`-polymorphic `CostBound`.  The repo
-  currently carries four unrelated cost abstractions (`Framework.CostModel`,
-  `Resource.HasResourceCount`, the pilot's own `CostModel`, and
-  `GateLang.Cost`); this instance is the demonstration that the generic one
-  subsumes at least the scalar and the vector case in a single relation.
-
-  ## Partiality is carried in the ORDER, not swallowed
-
-  `Circ.cost?` returns `Option Cost`: a `prim`, an un-inlined `call` or an
-  unresolved `inv` costs `none`, because an opaque named unitary must never
-  read as a silent zero (GateLang.lean §9).  Rather than discard that with
-  `.getD {}`, the cost model is valued in `Option Cost` under an order in which
-  **`none` is below nothing and above nothing**.  Consequently
-
-      CostBound (costModel …) Pre impl (some budget)
-
-  is UNSATISFIABLE for any program whose cost is undefined — the resource claim
-  simply cannot be stated about a circuit nobody can emit.  That is the
-  `#guard c.costDefined` discipline, promoted from a build-time check on one
-  program to a property of the obligation itself.  The order, the model and the
-  composition lemmas all live in `CircSyntax.lean`, since none of them mentions
-  a state space.
-
-  ## Where this module sits
-
-  The syntactic half of this instance — the layout predicates, the width
-  function, the cost model, and every composition lemma for them — is
-  `Contract/Instances/CircSyntax.lean`, one tier BELOW, because none of it
-  mentions an `Interp`.  It used to live here, which meant a layout certificate
-  had to import the `Circ` semantics to reach `confinedTo`;
-  `scripts/checks/check_layering.py` R10 flagged that as an upward edge and the split
-  is the repair.  Both files share the namespace `FormalRV.Contract.CircIR`, so
-  the split is invisible to consumers and importing `CircIR` still yields the
-  whole instance.
-
-  Like `GateIR`, this is an INSTANCE module and therefore sits above the IR it
-  instantiates.  `Contract.Obligation` and `Contract.Transfer` import nothing
-  from `FormalRV`; only the instance modules name `Circ`.
--/
 import FormalRV.Contract.Instances.CircSyntax
 import FormalRV.Contract.Instances.GateIR
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Semantic tier of the `Circ` contract instance
+
+This module gives `FormalRV.Shor.Program.GateLang.Circ` its interpretations for the contract vocabulary:
+`interp` over `Circ.applyNat` and `denoteInterp` over `Circ.denote`, with their sequential laws
+`sequential` and `denoteSequential`. It proves the loop rules for invariants (`denote_forRange_invariant`
+and its bounded and indexed forms), the frame theorems (`denote_frame`, `denote_frame_loadUnload`,
+`denote_frame_qubit_of_writeWires`), two-pass accumulation (`denote_two_pass_accumulates`) and frame
+preservation (`denote_preserves_family`). It ends where the `Circ` and `Gate` instances meet:
+`functionalCorrect_transport` and `returnsZero_transport` carry a certificate between a program and the
+`Gate` circuit that acts the same.
+
+## `Circ` beside `Gate`
+
+| | `Gate` | `Circ` |
+|---|---|---|
+| circuits | 5 constructors, reversible-classical | 18 constructors, including `H`, `Rz`, `measure`, `cif` |
+| cost | a scalar `Nat` | a vector (`t`, `toff`, `cliff`, `rot`, `meas`) |
+| cost domain | total | partial: a `prim` or an un-inlined `call` has no cost |
+
+Both are a `CostModel` for the one `P`-polymorphic `CostBound`. Partiality is kept in the order:
+`Circ.cost?` returns `Option Cost`, and on `Option Cost` the value `none` is comparable to nothing,
+so `CostBound (costModel …) Pre impl (some budget)` is unsatisfiable for any program whose cost is
+undefined (`no_costBound_of_undefined`); an opaque named unitary never reads as a silent zero.
+
+## Layering
+
+The syntactic half of the instance (layout predicates, width, the cost model and its order, and
+their composition lemmas) is `CircSyntax.lean`, one tier below, because none of it mentions an
+`Interp`. Both files share the namespace `FormalRV.Contract.CircIR`, so importing `CircIR` yields
+the whole instance. Like `GateIR`, this is an instance module and sits above the IR it
+instantiates; `Contract.Obligation` and `Contract.Transfer` do not name `Circ`.
+-/
 
 namespace FormalRV.Contract.CircIR
 

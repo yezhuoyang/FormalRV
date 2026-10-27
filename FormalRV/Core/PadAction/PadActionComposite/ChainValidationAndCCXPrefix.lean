@@ -1,5 +1,13 @@
-/- PadActionComposite — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.PadAction.PadActionComposite.PadCompositionBasics
+
+/-!
+# Chained gate action and the CCX prefix up to ten gates
+
+This module checks that gate actions chain through `f_to_vec` (`f_to_vec_T_T`, `f_to_vec_TDAG_T`) and then
+computes the action of growing prefixes of the Toffoli decomposition on a basis state: `f_to_vec_H_CNOT`,
+`f_to_vec_H_CNOT_TDAG`, `f_to_vec_H_CNOT_TDAG_CNOT` and `f_to_vec_CCX_prefix_5` through
+`f_to_vec_CCX_prefix_10`. `CCXPrefixContinued` extends the chain to fourteen gates.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex

@@ -1,50 +1,35 @@
-/-
-  FormalRV.Contract.Instances.CircSyntax
-  ──────────────────────────────────────
-  The **SYNTAX tier** of the `Circ` instance: everything that is a property of
-  the emitted TERM, and nothing that is a property of its ACTION.
-
-  ## Why this file exists apart from `CircIR.lean`
-
-  The hierarchy in `Contract/README.md` places the syntactic columns (layout,
-  space, cost) strictly BELOW the semantic instances, on the grounds that
-  "prove this gadget's layout" is a job needing no semantics at all — two
-  people, two modules, no coordination.
-
-  That was true of the *predicates* and false of the *import graph*: every
-  layout and cost declaration below used to sit in `CircIR.lean` next to
-  `interp`, so a layout certificate could not reach `confinedTo` without
-  importing the `Circ` semantics. `scripts/checks/check_layering.py` R10 reported it
-  as an upward edge from two certificate modules; this file is the repair.
-
-  The rule that decides what belongs here is mechanical, and it is worth
-  stating because it is the same rule that will decide the next IR's split:
-
-      a declaration belongs to the SYNTAX tier iff its statement mentions
-      neither `Interp`, nor a state space, nor any `Circ.applyNat` /
-      `Circ.denote`.
-
-  Everything below passes it. Note in particular that `Additive` is stated over
-  `SeqOp` rather than over `Sequential` — that split is precisely what makes the
-  cost column expressible here, since a cost fact used to carry an `inState` its
-  proof never used.
-
-  ## The namespace is deliberately SHARED with `CircIR`
-
-  Both files declare `namespace FormalRV.Contract.CircIR`. A Lean namespace may
-  span modules, and sharing it means the split is invisible to every consumer:
-  `CircIR.confinedTo` still resolves, `CircIR.lean` imports this file so anyone
-  who wants the whole instance still gets it by importing `CircIR` alone, and
-  the only modules that change are the ones that WANT the lighter import — the
-  layout and cost certificates. A rename would have touched every consumer to
-  buy nothing.
--/
 import FormalRV.Contract.Transfer
 import FormalRV.QParam.GateLang
 -- `max_le_iff`, for `foldl_max_succ_le`.  It used to arrive incidentally through
 -- `GateIR -> Arithmetic.Correctness`; naming it directly is what lets this tier
 -- drop the semantic import rather than inherit a lemma from one.
 import Mathlib.Order.MinMax
+
+/-!
+# Syntactic tier of the `Circ` contract instance
+
+This module holds the properties of an emitted `Circ` term that mention no interpretation, state space,
+`Circ.applyNat` or `Circ.denote`: well-formedness (`wellFormed`, `typedWithin`, `classicalSlotsOK`), the
+layout predicates `confinedTo`, `confinedIn` and `WritesAbove`, and their composition rules over `seq`
+and the loops (`confinedTo_seq`, `confinedTo_forRange`, `writesAbove_forRange`). It also proves the
+`GExpr.eval`, substitution and `Circ.instantiate` unfolding lemmas, the layout and space laws at the
+contract level (`layoutSafe_seq_typed`, `spaceBound_seq`), and the vector cost model `costModel` valued
+in `Option`, with `costBound_seq`, `exactCost_seq` and `no_costBound_of_undefined`. It shares the
+namespace `FormalRV.Contract.CircIR`, and `CircIR.lean` imports it.
+
+## Why the split
+
+`FormalRV/Contract/README.md` places the syntactic columns (layout, space, cost) below the semantic
+instances, so a layout or cost certificate must be provable without importing the `Circ` semantics;
+`scripts/checks/check_layering.py` rule R10 rejects the upward import otherwise. The rule for this
+tier is mechanical: a declaration belongs here iff its statement mentions neither `Interp`, nor a
+state space, nor `Circ.applyNat` or `Circ.denote`. In particular `Additive` is stated over `SeqOp`
+rather than `Sequential`, which is what makes the cost column expressible here.
+
+The namespace is shared with `CircIR` on purpose: `CircIR.confinedTo` still resolves, importing
+`CircIR` alone still gives the whole instance, and only the modules that want the lighter import
+(the layout and cost certificates) import this one.
+-/
 
 namespace FormalRV.Contract.CircIR
 

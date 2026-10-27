@@ -1,74 +1,52 @@
-/-
-  FormalRV.Descent.CtrlElim
-  ─────────────────────────
-  **CONTROL ELIMINATION AT THE `Circ` LEVEL** — the pass that turns `ctrl c body` into an
-  honest `ctrlFree` program, so that `Circ.rots?` / `Circ.toPPM?` (Descent/PPMCompile.lean)
-  stop returning `none` on `shorProgram`'s QPE loop body.
-
-  ## The blocker this removes
-
-  `Gate.ctrlBy .CCX = none` (GateLang.lean:966): the `Gate` IR has no three-control gate, so
-  `Circ.toGate?` — and therefore `Circ.rots?`, `Circ.cost?`, `Circ.toPPM?` — is `none` on any
-  `ctrl` whose body contains a Toffoli.  `shorProgram` is exactly that shape.
-
-  ## The reuse surface (nothing here re-derives it)
-
-  `Descent/PPMCompile.lean` §5 already proves the *gate*-level fix: `ctrlAnc` mediates a
-  controlled Toffoli through a fresh ancilla, and `applyNat_ctrlAnc` proves it correct.  This
-  module reuses `avoids`, `applyNat_avoids`, `applyNat_above` verbatim, and
-  `ProgramAdapters/CircGateBridge.applyNat_eq_toGate` to move between `Circ.applyNat` and
-  `Gate.applyNat` — so NOT ONE loop-fold semantics argument is repeated here.
-
-  ## THE ANCILLA-SUPPLY DISCIPLINE (the point of this module)
-
-  `ctrlAnc` allocates a fresh ancilla PER TOFFOLI and threads a counter.  That is sound but
-  unusable at the `Circ` level, because under a `forRange` the counter would have to advance
-  once per unrolled iteration — it is not a static `GExpr`.
-
-  The observation that fixes it: the ancilla is **uncomputed immediately**, inside the same
-  three-gate block
-
-        ctrl c (CCX a b t)  =  CCX c a anc ; CCX anc b t ; CCX c a anc
-
-  so it is `0` again before the next Toffoli starts.  Hence ONE ancilla suffices for the whole
-  body — indeed for a loop body of unbounded trip count.  `ctrlAnc1` (§1) is `ctrlAnc` with the
-  counter deleted and the SAME `anc` reused, and `applyNat_ctrlAnc1` proves that reuse correct.
-  The cost: **one ancilla per control-NESTING DEPTH**, not per Toffoli.  For `shorProgram`,
-  whose only `ctrl` is the QPE loop's, that is exactly ONE wire.
-
-  This is what lets the ancilla be a plain `GExpr` parameter of `Circ.ctrlOne` rather than a
-  threaded counter, which is what lets the pass go under loops at all.
-
-  ## Layout
-
-    §1  `ctrlAnc1` (Gate, single reused ancilla) + `applyNat_ctrlAnc1`.  `#guard`s FIRST.
-    §2  `Circ.ctrlOne anc c` — one control layer, as inductive rules on the `Circ` AST.
-        `#guard`s over ALL input assignments FIRST.
-    §3  **RULE-BY-RULE STRUCTURE**: `R_Ctrl<Ctor>`, one named lemma per translation rule, each
-        with a LOCAL obligation (`R_CtrlSeq` assumes its two subprograms are already correctly
-        controlled and establishes the composite).  `ctrlOne_toGate` is then one rule
-        application per constructor.
-    §4  **THE CORRECTNESS THEOREM** `ctrlOne_applyNat`:
-          `Circ.applyNat env p f = Circ.applyNat env (.ctrl c b) f`,
-        obtained by transporting §1 along §3.  Plus `ctrlOne_ctrlFree`.
-    §5  `Circ.elimCtrl` — the whole-program pass (recursive, nesting-aware), its `ctrlFree`
-        theorem, and the correctness rules for the composition constructors.
-    §6  The refusal theorems.  `embed` is REFUSED (`= none`), not assumed away — see §0.
-    §7  `#verify_clean` gates.
-
-  ## §0. WHY `embed` IS REFUSED RATHER THAN HANDLED
-
-  `Circ.applyNat env (.embed o b)` runs `b` on the shifted state `fun j => f (j + d)`.  A
-  control wire `c` living OUTSIDE the embedded window is at absolute index `c`, i.e. relative
-  index `c - d`, and `Nat` subtraction TRUNCATES: every control below the window would silently
-  alias onto wire `0` of the body.  There is no correct local rewrite.  The fix is to push
-  embeds down to the leaves first (`Circ.pushEmbed`, a sibling module); `ctrlOne` therefore
-  takes embed-freeness not as a docstring but as a `none`, and §6 proves it
-  (`ctrlOne_embed_eq_none`).
--/
 import FormalRV.Descent.PPMCompile
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircGateBridge
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Control elimination for `Circ` through one reused ancilla
+
+This module turns `ctrl c body` into a control-free `Circ` program so that `Circ.rots?` and `Circ.toPPM?`
+apply to it. A controlled Toffoli is mediated by one ancilla that is uncomputed inside its own three-gate
+block (`ctrlAnc1`, `applyNat_ctrlAnc1`), so a single scratch wire serves a whole body, loops included.
+`Circ.ctrlOne` eliminates one control layer by rules on the AST (`R_CtrlX` through `R_CtrlForRangeDown`),
+and the whole-program pass `Circ.elimCtrl` is proved correct by `elimCtrl_applyNat`: on every state whose
+scratch wire starts clean it acts as the source and restores the ancilla. `qpe_elim_applyNat` checks the
+pass on a concrete QPE skeleton, and refusal lemmas such as `ctrlOne_embed_eq_none` and
+`elimCtrl_embed_eq_none` record the constructors the pass refuses.
+
+`Circ.rots?` returns `none` on every `ctrl`, and `Gate.ctrlBy` has no image for a `CCX` because the
+`Gate` IR has no three-control gate, so a `ctrl` over a Toffoli lowers through neither route
+without this pass.
+
+## Ancilla discipline
+
+`ctrlAnc` (`PPMCompile`) controls each Toffoli through a fresh ancilla and threads a counter, which a
+`forRange` cannot express as a static `GExpr`. Here the ancilla is uncomputed inside the same block,
+
+    ctrl c (CCX a b t)  =  CCX c a anc ; CCX anc b t ; CCX c a anc
+
+so it is 0 again before the next Toffoli and one ancilla serves the whole body for any trip count.
+The cost is one ancilla per control-nesting depth, not per Toffoli, and the ancilla is a plain `GExpr`
+parameter of `Circ.ctrlOne`. The gate-level facts `avoids`, `applyNat_avoids` and `applyNat_above`
+and the bridge `applyNat_eq_toGate` are reused, so no loop-fold argument is repeated.
+
+## §0. Why `embed` is refused
+
+`Circ.applyNat env (.embed o b)` runs `b` on the shifted state `fun j => f (j + d)`. A control wire `c`
+outside the embedded window has relative index `c - d`, and ℕ subtraction truncates, so every control
+below the window would alias onto wire 0 of the body. No local rewrite is correct: embeds have to be
+pushed down to the leaves first, and `ctrlOne` returns `none` on an `embed` (`ctrlOne_embed_eq_none`,
+§8).
+
+## Layout
+
+§1 `ctrlAnc1` and `applyNat_ctrlAnc1`; §2 `Circ.ctrlOne`, one control layer as rules on the AST; §3
+one named lemma per translation rule, each with a local obligation (`R_CtrlSeq` assumes its two parts
+are already correctly controlled), assembled per constructor in `ctrlOne_toGate`; §4 `ctrlOne_applyNat`;
+§5 the frame lemma `applyNat_above_toGate`; §6 the whole-program pass `Circ.elimCtrl`; §7 its
+correctness rule by rule; §8 the refusals; §9 the axiom gates. Numeric `#guard`s precede the proofs in
+§1, §2 and §6.
+-/
 
 namespace FormalRV.Descent.CtrlElim
 -- Re-opened so references to sibling Descent modules still resolve unqualified.
@@ -902,7 +880,7 @@ bound to it by the trivial loop `4 ..< 5`), wire 5 is the single shared ancilla.
 -- WARNING (audit 2026-07-28): this is a ONE-ITERATION shape (`forRange "j" 4 5`) over two
 -- Toffolis, with no `embed` and no arithmetic.  It reproduces exactly one structural feature of
 -- `shorProgram` -- the control wire IS the loop binder -- and nothing else.  It is NOT the frozen
--- program, and `shorProgram` itself still does not compile (see this module's header).
+-- program, and `shorProgram` itself still does not compile (its `ctrl` wraps an `embed`; see §0).
 def qpeShape : Circ :=
   .seq (.seq (.prim "npar_H" [.lit 1])
              (.forRange "j" (.lit 4) (.lit 5)

@@ -1,5 +1,15 @@
-/- UnitarySem — Part5 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.UnitarySem.CircuitEquivalences
+
+/-!
+# SKIP and ID laws and powers of padded gates
+
+This module proves that `pad_u` of the identity is the identity (`pad_u_id`, `pad_u_one`), that ID and SKIP
+evaluate to the identity and are units of sequencing (`uc_eval_ID_eq_one`, `useq_ID_l`, `uc_eval_SKIP_eq_one`,
+`useq_SKIP_l`), and that `pad_u` commutes with matrix powers (`pad_u_pow`). It derives padded identities for Rz
+composition and inverses (`pad_u_rotation_Rz_compose`, `pad_u_rotation_Rz_neg_inv`), Pauli squares
+(`pad_u_σx_sq`, ...), and fourth, fifth and sixth powers of the padded Paulis and H (`pad_u_σx_pow_four`,
+`pad_u_pow_six_eq_one`, ...).
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex

@@ -1,6 +1,16 @@
 import FormalRV.Core.UnitarySem
 import FormalRV.Core.QuantumLib
 
+/-!
+# Definitions for the basis-state action of padded gates
+
+This module defines the reindexing equivalence `padEquiv dim n`, which splits a `Fin (2^dim)` index into high,
+middle and low parts the way `pad_u dim n` embeds a one-qubit matrix, the bit flip `flipBit` on `Fin 2`, the
+diagonal matrices `sdagMatrix` (S†) and `tdagMatrix` (T†), and `nat_to_funbool`, the inverse of
+`funbool_to_nat`. The `PadActionGateEntry` and `PadActionComposite` modules use them to compute how padded gates
+act on `f_to_vec` basis states.
+-/
+
 namespace FormalRV.Framework
 open Matrix Complex
 open scoped Kronecker

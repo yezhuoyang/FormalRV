@@ -1,32 +1,15 @@
-/-
-  FormalRV.Resource.QECCircuitCount — canonical independent counters for the
-  QEC-layer physical-circuit IR (`FormalRV.QEC.Circuit.PhysCircuit`).
-
-  ## Discipline (see FormalRV/Resource/README.md)
-
-  Counters are honest tree-walks importing ONLY the circuit IR — never gadget
-  constructors or correctness proofs — so `counter(object) = formula` theorems
-  cannot be fudged and a skeptic can `#eval` the counter on the constructed
-  object.  The per-gadget count theorems (e.g. that the compiled syndrome-
-  extraction circuit of a surgery gadget has width `surgeryPhysQubits g`)
-  live with the gadgets, in `FormalRV/QEC/Circuit/ExtractionCount.lean`.
-
-  ## TIME vs SPACE
-
-  * TIME : `cxCountC` (two-qubit gates), `measCountC`, `prepCountC`,
-           `opCountC` (total ops = sequential-depth upper bound, one op per
-           step — the IR is a flat sequential list; logical-cycle time is the
-           `FormalRV/QEC/Time/LogicalCycle.lean` algebra, not a gate count).
-  * SPACE: `widthC` — max touched virtual-qubit index + 1.  Because syndrome
-           and surgery ancillas are explicit indices in the syntax tree, they
-           are counted; this is the layer at which "hidden" QEC overhead
-           becomes visible to a skeptic.
-
-  No Mathlib.  No `sorry`, no `axiom`.
--/
-
 import FormalRV.QEC.Circuit.PhysCircuit
 import FormalRV.Resource.Interface
+
+/-!
+# Resource counters for the QEC physical-circuit IR
+
+This module defines independent counters for `FormalRV.QEC.Circuit.PhysCircuit`, importing only that IR:
+the time counters `cxCountC`, `measCountC`, `prepCountC` and `opCountC`, and the space counter `widthC`,
+with their append laws. It also walks the circuit for its ancilla and data qubits (`ancillaQubits`,
+`dataQubits`, `numPhysQubits`) and proves they are disjoint (`data_ancilla_disjoint`). Per-gadget count
+theorems live with the gadgets in `FormalRV/QEC/Circuit/ExtractionCount.lean`.
+-/
 
 namespace FormalRV.Resource
 

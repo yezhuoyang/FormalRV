@@ -1,8 +1,16 @@
-/- PadActionComposite — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.UnitarySem
 import FormalRV.Core.QuantumLib
 import FormalRV.Core.PadAction.PadActionDefinitions
 import FormalRV.Core.PadAction.PadActionGateEntry
+
+/-!
+# Power and inverse identities for padded phase and Clifford gates
+
+This module proves padded and circuit-level identities for S, S†, T, T†, H and the Paulis: `S_Z_eq_SDAG` and
+`SDAG_Z_eq_S`, triple and quadruple powers such as `S_S_S_eq_SDAG`, `T_T_T_T_eq_Z`, `H_H_H_H_eq_ID` and
+`S_S_S_S_eq_ID`, fifth powers such as `pad_u_tMatrix_pow_five`, and inverse pairs `S_SDAG_eq_id` and
+`SDAG_S_eq_id`, together with their `f_to_vec` forms (`f_to_vec_T_T_T_T`, `f_to_vec_TDAG_then_T`, ...).
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex

@@ -1,30 +1,19 @@
-/-
-  FormalRV.Core.Symbolic.Tactics — **THE THREE ℕ TACTICS OF THE NORMAL FORM.**
-
-  `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.5.  A goal about natural-number terms built from
-  `+ - * / % ^`, `min`, `max`, `if x < y then … else …` and literals over ANY other subterms
-  (`v "cb"`, `bandWidth v`, a bound variable, …) is REIFIED into an `NExpr` whose atoms are those
-  other subterms, normalised, and closed by the theorems of `Poly.lean`:
-
-    nexpr_eq     closes `t₁ = t₂`             when `norm e₁ = norm e₂`          (`eq_of_norm_eq`)
-    nexpr_le     closes `t₁ ≤ t₂` / `t₁ < t₂`  when `Poly.le? …` decides it      (`le_of_norm_le`)
-    nexpr_prep   rewrites both sides of an `=`, `≤`, `<` goal into their canonical spelling and
-                 adds the atom facts (`x - y ≤ x`, `x / y ≤ x`, `x % y ≤ x`, `n < 2 ^ n`) to the
-                 context, leaving an `omega`-shaped goal.  This is the manual recipe of the audit
-                 proofs — unfold, inject every `2^` fact, then `omega` — made mechanical.
-
-  THE KERNEL DOES THE ARITHMETIC.  `norm e₁ = norm e₂` is checked as an auxiliary lemma whose
-  proof is `of_decide_eq_true (Eq.refl true)`, so the kernel evaluates `norm` by reduction and
-  the elaborator never unfolds it (the route `QParamSpecPPM/KernelSyntax.lean` takes, and the
-  reason: `rfl` in the elaborator blows up where the kernel does not).  The meta level runs the
-  compiled `norm` first, so a false goal fails fast with both normal forms printed.
-
-  ATOMS ARE COMPARED UP TO DEFINITIONAL EQUALITY (`isDefEq`), so `v "cb"` twice is one atom.
-  THE ENVIRONMENT IS A CHAIN OF `Env.update`s keyed by the atom names `a0, a1, …`; the kernel
-  resolves a lookup by deciding string equality on literals, which is cheap for a few dozen atoms.
--/
 import Lean
 import FormalRV.Core.Symbolic.Poly
+
+/-!
+# The ℕ tactics of the `NExpr` normal form
+
+This module defines the three tactics of `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.5, which reify a goal
+about natural-number terms built from `+ - * / % ^`, `min`, `max`, `if x < y then … else …` and literals into
+an `NExpr` (`reify`, with other subterms as atoms compared up to definitional equality) and close it with the
+theorems of `Poly.lean`: `nexpr_eq` closes `t₁ = t₂` when the normal forms agree (`eq_of_norm_eq`),
+`nexpr_le` closes `t₁ ≤ t₂` or `t₁ < t₂` when `Poly.le?` decides it (`le_of_norm_le`), and `nexpr_prep`
+rewrites both sides of an `=`, `≤` or `<` goal into canonical spelling and adds atom facts such as
+`x - y ≤ x` and `n < 2 ^ n`, leaving a goal for `omega`. The normal-form check is discharged by the kernel
+through `kernelDecide` (a proof by `of_decide_eq_true (Eq.refl true)`), after the compiled `norm` has run at
+the meta level so a false goal fails fast with both normal forms printed.
+-/
 
 namespace FormalRV.Symbolic.Tactic
 

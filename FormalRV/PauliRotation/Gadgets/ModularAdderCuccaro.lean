@@ -1,16 +1,17 @@
-/-
-  FormalRV.PauliRotation.Gadgets.ModularAdderCuccaro
-  ──────────────────────────────────────────────────
-  THE LIVE MODULAR ADDER — the Cuccaro/SQIR-style `(x + c) mod N` and its
-  controlled form (`sqir_style_controlledModAddConst_gate` is the per-bit
-  primitive the verified multiplier and Shor actually stack) — compiled to
-  Pauli rotations (`GateBridge.lean`).
-
-  T-counts carry the family's honest `if c = 0` dispatch (the `c = 0` case
-  is the identity, zero rotations).
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
 import FormalRV.Arithmetic.ModularAdder.Cuccaro.TimeCount
+
+/-!
+# Cuccaro-style modular adders compiled to Pauli rotations
+
+This module compiles to Pauli rotations, through `GateBridge`, the clean Cuccaro and SQIR-style
+modular adder `(x + c) mod N` (`cuccaroModAddRot`) and its controlled form
+(`cuccaroCtrlModAddRot`, from `sqir_style_controlledModAddConst_gate`), the per-bit primitive that
+the verified multiplier and Shor stack. The T-count theorems `cuccaroModAddRot_countPi8` and
+`cuccaroCtrlModAddRot_countPi8` carry the family's `if c = 0` dispatch, where the `c = 0` case is
+the identity with zero rotations, and `cuccaroModAddRot_denote_3` is a correctness instance at 3
+bits.
+-/
 
 namespace FormalRV.PauliRotation
 

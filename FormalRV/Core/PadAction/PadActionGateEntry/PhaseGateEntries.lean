@@ -1,5 +1,15 @@
-/- PadActionGateEntry — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.PadAction.PadActionGateEntry.EntryFormulaAndBasisAction
+
+/-!
+# Basis-state action of T, Rz, Z, S, S†, T†, SKIP and H
+
+This module computes the entries of the single-qubit gate matrices (`tMatrix_apply`, `rotation_Rz_apply`,
+`σz_apply`, `sMatrix_apply`, `sdagMatrix_apply`, `tdagMatrix_apply`, `hMatrix_apply`) and their action on
+`f_to_vec` basis states: the diagonal gates multiply by a phase when the qubit is set (`f_to_vec_T_proved`,
+`f_to_vec_Rz_proved`, `f_to_vec_Z_proved`, `f_to_vec_S_proved`, `f_to_vec_SDAG_proved`, `f_to_vec_TDAG_proved`),
+SKIP and ID act as the identity (`f_to_vec_SKIP_uc_eval`, `f_to_vec_ID`), and H gives a superposition of two basis
+states (`pad_u_H_on_basis_vector_padEquiv`).
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex

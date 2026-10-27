@@ -1,51 +1,34 @@
-/-
-  FormalRV.System.Compile
-  ───────────────────────
-  **SCHEDULING THE SOURCE PROGRAM — a compiler, not a transcription.**
-
-  ## THE GAP THIS CLOSES
-
-  `ShorSchedule.shorFullP` is a hand-authored `SysProg`.  NO theorem connected it to `shorI`, the
-  parametric Shor the QEC layer actually reasons about.  The only link was numerical: the FTQ-VM's
-  count on the printed listing and `progMagic rsaEnv (compileK L d shorI)` both give
-  `297 700 515 840`.  That is real evidence — it would catch a wrong rotation weight — but a
-  schedule with the right magic-state count and the WRONG WIRES passes it unchanged.
-
-  So the audited artifact rested on a hand transcription.  This module replaces the transcription
-  with a function, and the coincidence with a theorem.
-
-  ## THE COMPILER
-
-  `sched d : QecProgS → SysProg`, structure-preserving in the same sense `compileK` is: `seq ↦ seq`
-  with the second operand SHIFTED past the first, `forRange ↦ forRange` with the same variable, the
-  same symbolic bounds, and a PERIOD derived from the body's own span rather than supplied.
-
-  Deriving the period is the whole content.  A hand-written schedule can declare any period it
-  likes and the VM will check it; a compiled one cannot declare a period the body does not fit in.
-
-  ## WHAT IS AND IS NOT COVERED
-
-  `sched` handles every `QecStmtS` constructor, and the WHOLE of `shorI` — modular exponentiation
-  AND the triangular inverse QFT.  §1b is what makes the second possible: a `forRange` carries ONE
-  period for all its trips, so a body whose span varies with the loop variable (the IQFT's inner
-  bound is `rotWeight (i − k)`) needs a period that DOMINATES every trip, and `spanCapAll` builds
-  one with `spanCapCore_sound` behind it.
-
-  THE PERIODS ARE UPPER BOUNDS.  The compiled schedule is CORRECT and may be slower than optimal;
-  a period that is too long never creates a conflict.  Every runtime figure derived from it is
-  therefore an upper bound on what THIS SCHEDULE achieves, not a lower bound on what the algorithm
-  requires.  §5 proves the domination against the period `sched` actually emits.
-
-  WHAT IS *NOT* PROVED: that the schedule computes anything.  This module is about resources and
-  causality.  See `SYSTEM_MODEL_ASSUMPTIONS.md` §4.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §6.
--/
 import FormalRV.QEC.Kernel.Compile
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.System.Schedule
 import FormalRV.System.SysProg
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Scheduling a QEC program into a system program
+
+This module defines the compiler `sched` from a `QecProgS` program to a timed `SysProg`, structure
+preserving: a sequence shifts its second operand past the first, and a loop keeps its variable and
+symbolic bounds with a period derived from the body's span (`stmtSpan`, `spanCapAll`). It proves that the
+compiler preserves the magic-state count (`sched_draws`), that the schedule agrees with the compiled
+program (`sched_matches_compiled`), and that the emitted period is large enough for the loop trips not to
+conflict (`sched_period_dominates`, `compiled_body_no_cross_trip_conflict`).
+
+A matching magic-state count alone would not catch a schedule with the wrong wires; `sched` makes the
+schedule a function of the source program. Deriving the period is the content: a hand-written
+schedule may declare any period and leave the VM to check it, while a compiled one cannot declare a
+period its body does not fit in.
+
+`sched` handles every `QecStmtS` constructor and the whole of `shorI`, modular exponentiation and the
+triangular inverse QFT. A `forRange` carries one period for all its trips, so a body whose span varies
+with the loop variable (the inverse QFT's inner bound is `rotWeight (i − k)`) needs a period that
+dominates every trip; §1b's `spanCapAll` builds one, with `spanCapCore_sound` behind it.
+
+The periods are upper bounds: the compiled schedule is correct but may be slower than optimal, since a
+period that is too long never creates a conflict. Runtime figures derived from it bound what this
+schedule achieves, not what the algorithm requires. The module is about resources and causality; it
+does not prove that the schedule computes anything (`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` §4).
+-/
 
 namespace FormalRV.System.Compile
 

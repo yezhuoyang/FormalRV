@@ -1,5 +1,12 @@
-/- PadActionComposite — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.PadAction.PadActionComposite.ChainValidationAndCCXPrefix
+
+/-!
+# The CCX prefix from eleven to fourteen gates
+
+This module continues the basis-state computation of the Toffoli decomposition with `f_to_vec_CCX_prefix_11`
+(the second `CNOT a b`, which restores the `b` bit), `f_to_vec_CCX_prefix_12` (`T a`), `f_to_vec_CCX_prefix_13`
+(`T b`) and `f_to_vec_CCX_prefix_14` (`T c`). `CCXToffoliComplete` adds the final `H c` and the phase cancellation.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex

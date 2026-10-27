@@ -1,21 +1,19 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.GadgetLowering
-  ───────────────────────────────────────────
-  **THE GADGET-TO-PPM CAPSTONE**: gluing the preservation theorem
-  (`lowerFlat_denote`) to the dictionary capstone
-  (`gateRots_denote_applyNat`):
-
-      every compiled Gate-IR gadget's LOWERED PPM PROGRAM implements the
-      gadget's own Boolean semantics, up to `gphase` and the explicit
-      branch scalar, tensored with the ancilla collapses — on EVERY
-      measurement branch.
-
-  `gateRots_kinds` discharges the Z/X side condition once and for all
-  (every dictionary axis is Z/X by construction).
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.Induction
 import FormalRV.PauliRotation.Correctness.Assembly
 import FormalRV.PauliRotation.Correctness.ShorEndToEnd
+
+/-!
+# Lowered PPM programs of compiled gadgets implement the gadgets
+
+This module joins the preservation theorem `lowerFlat_denote` with the dictionary theorem
+`gateRots_denote_applyNat`, after `gateRots_kinds` shows that every axis the dictionary emits is of
+kind Z or X. `lowerGate_denote` proves that for every Gate-IR gadget and every measurement branch,
+the lowered PPM program applied to `ψ` with its ancillas equals the branch scalar times `gphase g`
+times the gadget's Boolean semantics `applyMat m g` on the data, tensored with the collapsed
+ancillas. `lowerH_denote` proves the same for a single Hadamard, which the Gate IR does not contain,
+and `lowerShorQPE_denote` for the full QPE circuit of an H layer, an oracle and the banded inverse
+QFT (with `kinds_qpe` for its axes).
+-/
 
 namespace FormalRV.PauliRotation
 

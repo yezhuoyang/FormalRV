@@ -1,89 +1,58 @@
-/-
-  FormalRV.System.PPMBridge
-  ─────────────────────────
-  **WHAT THE FTQ VM CAN AND CANNOT AUDIT ABOUT A PARALLEL-PPM LAYER.**
-
-  `QEC/Semantics/PPMLayerCompat.lean` proves that the merges a `PPMProg` emits are not freely
-  pairable: the teleport block's own two measurements anticommute, so `layeringOK ppmCompat` rejects
-  putting them in one surgery layer.  That is a **Lean-side** fact about Pauli algebra.
-
-  This module asks the question the system layer has to answer: **does the VM see it?**
-
-  `SYSTEM_MODEL_ASSUMPTIONS.md` §4 says it does not — *"the VM checks space, time, ownership,
-  causality and capacity, and is deliberately blind to what a gate does."*  That is a statement
-  about intent.  §3 and §5 below turn it into theorems, and the answer is sharper than "the VM
-  cannot tell":
-
-  > **THE OCCUPANCY OF A MEASUREMENT DEPENDS ONLY ON ITS WIRE LIST.**
-  > `measure_occ_depends_only_on_qubits` (§5, general — it binds both products) says two
-  > measurements with equal wire lists emit EQUAL occupancies, whatever their Pauli kinds and
-  > whatever outcome slot they bind.  `System.VM.Occ` records qubits, start and duration; it has no
-  > field for an axis.  So the commuting pair `Z₀Z₄ ‖ Z₂Z₄` and the anticommuting pair `Z₀Z₄ ‖ X₂X₄`
-  > are the SAME `Trace` (`good_and_bad_emit_the_same_trace`).  The VM cannot return different
-  > verdicts on them because it is not given different programs.  Commutation is not
-  > under-checked; it is **absent from the IR**.
-
-  This is not a defect of `Occ` alone — the erasure happens THREE times on the shipped path, and
-  the middle one is in `Compile.lean` itself: `LogicalOp` carries ONE `axis : PKind` for the whole
-  operator (`QEC/Parametric/Syntax.lean:87`), `schedStmt` then emits `kind := .measure 0` — the
-  literal `0`, at both its `.meas` and `.measSel` arms (`Compile.lean:366,371`; `.axis` occurs
-  nowhere in that file) — and `SysOpKind.measure` can only hold that one `Nat`.  So a merge on the
-  shipped path is a `.measure 0`, and even the single uniform axis the source layer does carry is
-  discarded before the VM sees it.
-
-  ## THE ONE THING THE SYSTEM LAYER *CAN* CONTRIBUTE — A NAMING RULE
-
-  A merge's `SysOp` names sites.  If it names the **full support**, §3's transfer theorem applies:
-
-  > `layer_refused_of_incompatible_pair` — if ANY two statements of a co-scheduled layer are
-  > rejected by `ppmCompat`, the emitted trace fails `System.VM.traceOK`.  Any width, not just two.
-
-  The proof is `commF_of_disjoint_support`: **commF-anticommuting products cannot have disjoint
-  support.**  So full-support naming makes the VM's ownership check a *conservative* proxy — it
-  never admits a layer `ppmCompat` rejects.
-
-  **SCOPE, STATED RATHER THAN IMPLIED.**  "Conservative proxy" means exactly this and no more:
-  * It is conservative **relative to `ppmCompat`**, which is itself only NECESSARY, not sufficient
-    (`PPMLayerCompat.lean:42-43` says so).  A pair `ppmCompat` accepts may still be unschedulable.
-  * It is **not faithful**: `commuting_pair_also_refused` exhibits a commuting pair refused for
-    sharing a patch.  Over-refusal is the safe direction, which is why the rule is usable.
-  * `ppmCompat` returns `true` for two `.useCCZ` on the same qubits, because `stmtAxes` is empty
-    off the measurement constructors.  What stops that being a false accept is the SITE function,
-    not the compatibility relation: sites come from `Labeling.stmtQubits`, which gives
-    `.useCCZ a b c => [a,b,c]`, so ownership refuses it.  An earlier draft of this file defined
-    its own site function that returned `[]` there — an empty occupancy conflicts with nothing
-    (`VM.lean:28-29`), so two magic injections on one qubit were ACCEPTED.  Reusing the existing
-    `stmtQubits` is what closes it; that is why nothing here defines a site function of its own.
-
-  ## WHAT THIS SAYS ABOUT `cczOps`
-
-  `System/Compile.lean`'s `cczOps` names `[q, m]` — one data wire per block, not three
-  (`SYSTEM_MODEL_ASSUMPTIONS.md` §1, seam 5, recorded there as a 1.92× occupancy question).
-  §5's `oneSiteNaming` is a `take 1` **proxy** for that style of under-naming — it is NOT `cczOps`
-  and this file cannot prove it is.  On the proxy, `onesite_admits_an_anticommuting_pair` exhibits
-  an anticommuting co-scheduled pair that ownership admits.  So seam 5 is an audit question and not
-  only a costing question — stated as an existence claim, which is what is proved.
-
-  ## WHAT IS NOT CLAIMED
-
-  * **Nothing here prices anything.**  No cost, `footprint`, `admits` or cycle count is computed
-    from a `LayeredPPM`.  It is a carrier for the obligation, not a resource model.
-  * **No cross-layer conflict-freedom theorem exists.**  §7 proves admission WITHIN a layer; layers
-    are separated only by the emitter's `2·τ` period, which is an arithmetic fact about `emit` and
-    not a theorem here.  The remaining gap is unmodelled physics (routing, connectivity, qLDPC
-    ancilla blocks — `SYSTEM_MODEL_ASSUMPTIONS.md` A11).
-  * Under full-support naming, two merges in one layer that share a patch make `traceOK` false
-    whether or not they commute, so a `LayeredPPM` built on `ppmCompat` alone generally emits a
-    trace the VM refuses.  Patch-sharing and commutation are different conditions — which is why
-    §7's scheduler pairs on the former, and `ppmCompat_of_sitesDisjoint` is what makes that sound.
-
-  No `sorry`, no `axiom`, no `native_decide`.  The general theorems bind parameters and are proved
-  structurally; `by decide` appears only on closed instances.
--/
 import FormalRV.QEC.Semantics.PPMLayerCompat
 import FormalRV.QEC.LogicalLayout.Labeling
 import FormalRV.System.VM
 import FormalRV.Verifier.ProofGate
+
+/-!
+# What the FTQ VM can audit about a parallel PPM layer
+
+This module relates the PPM layering check `ppmCompat` to what the system VM checks. Anticommuting Pauli
+products must share a wire (`shares_wire_of_not_commF`), so the VM refuses every layer that `ppmCompat`
+refuses (`vm_refuses_what_ppmCompat_refuses`). The converse fails in general: the occupancy of a
+measurement depends only on its wire list (`measure_occ_depends_only_on_qubits`), so the VM cannot tell a
+compatible pair from an incompatible one on the same wires (`good_and_bad_emit_the_same_trace`). The
+module packages a layered PPM program with its obligation as a field (`LayeredPPM`) and shows what the VM
+does certify, such as `layer_admitted_of_pairwise` for pairwise disjoint sites. The Lean-side fact it
+starts from is `QEC/Semantics/PPMLayerCompat.lean`: the teleport block's two measurements anticommute,
+so `layeringOK ppmCompat` refuses to put them in one surgery layer.
+
+## Commutation is absent from the IR
+
+`Occ` records qubits, start and duration and has no field for an axis, so the commuting pair
+`Z₀Z₄ ‖ Z₂Z₄` and the anticommuting pair `Z₀Z₄ ‖ X₂X₄` are the same `Trace`: the VM cannot return
+different verdicts because it is not given different programs. The axis is erased three times on the
+shipped path: `LogicalOp` carries one `axis` for the whole operator (`QEC/Parametric/Syntax.lean`),
+`schedStmt` (`System/Compile.lean`) emits `kind := .measure 0` at both of its measuring arms, and
+`SysOpKind.measure` holds only that one `Nat`.
+
+## Scope of the transfer
+
+If a merge's `SysOp` names the full support, `layer_refused_of_incompatible_pair` holds at any layer
+width, via `commF_of_disjoint_support`, so ownership is a conservative proxy that never admits a layer
+`ppmCompat` rejects. That is all it means:
+
+- it is conservative relative to `ppmCompat`, which is itself only necessary, not sufficient;
+- it is not faithful: `commuting_pair_also_refused` exhibits a commuting pair refused for sharing a
+  patch (over-refusal is the safe direction);
+- `ppmCompat` accepts two `.useCCZ` on the same qubits, since `stmtAxes` is empty off the measurement
+  constructors; ownership refuses them only because the sites come from `Labeling.stmtQubits`
+  (`useCCZ_pair_accepted_by_ppmCompat_refused_by_ownership`), which is why this module defines no site
+  function of its own.
+
+`cczOps` (`System/Compile.lean`) names one data wire and one magic wire per block, not three. The
+`take 1` naming `oneSiteNaming` is a proxy for that style of under-naming, not `cczOps` itself; on it,
+`onesite_admits_an_anticommuting_pair` exhibits an anticommuting co-scheduled pair that ownership admits.
+
+## Not claimed
+
+Nothing here prices anything: no cost, footprint, `admits` or cycle count is computed from a
+`LayeredPPM`. There is no cross-layer conflict-freedom theorem: §7 proves admission within a layer,
+and separation between layers comes from the emission schedule, not from a theorem here; routing,
+connectivity and qLDPC ancilla blocks remain unmodelled (`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md`,
+A11). Under full-support naming two merges sharing a patch make `traceOK` false whether or not they
+commute, so a `LayeredPPM` built on `ppmCompat` alone generally emits a trace the VM refuses; §7's
+scheduler pairs on site-disjointness, which implies compatibility (`ppmCompat_of_sitesDisjoint`).
+-/
 
 namespace FormalRV.System.PPMBridge
 
@@ -234,7 +203,7 @@ theorem conflictsAny_of_mem {o x : Occ} {ts : Trace} (hx : x ∈ ts) (h : confli
 `ppmCompat`-incompatible with SOME member of `rest` emits a trace the VM refuses.
 
 What this is: no false accepts **relative to `ppmCompat`**.  It is not "no false accepts" — see
-the module header's scope note. -/
+the module docstring's scope note. -/
 theorem layer_refused_of_incompatible_pair {s t : PPMStmt} {rest : List PPMStmt}
     (ht : t ∈ rest) (h : ppmCompat s t = false) (start dur : Nat) (hd : 0 < dur) :
     traceOK (occOf start dur s :: rest.map (occOf start dur)) = false := by

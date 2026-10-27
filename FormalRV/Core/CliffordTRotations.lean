@@ -1,33 +1,17 @@
-/-
-  FormalRV.Core.CliffordTRotations — exact Clifford+T synthesis of the
-  `π/4`-multiple z-rotations, and the (cited) Solovay–Kitaev contract for
-  the rest.  This is the rotation layer of "compile QPE to Clifford+T".
-
-  ## The exact cases (proved here, sorry-free)
-
-  A z-rotation `R_z(λ) = diag(1, e^{iλ})` is exactly Clifford+T iff
-  `λ ∈ (π/4)·ℤ`, in which case it is a power of the `T` gate
-  (`T = R_z(π/4)`).  We prove the phase-composition law and hence
-
-      T^k = R_z(k·π/4)      (`tPow_eq_rotation`)
-
-  which covers `Z = T⁴`, `S = T²`, `T = T¹` — and so the QFT's exact
-  controlled rotations `R_1 = Z`, `R_2 = S`, `R_3 = T`
-  (`R_k := diag(1, e^{2πi/2^k})`).
-
-  ## The approximate cases (the honest boundary)
-
-  The QFT rotations `R_k` for `k ≥ 4` are irrational-angle and provably
-  NOT exactly Clifford+T.  Rather than ASSUME a decomposition exists
-  (Solovay–Kitaev as an axiom), we compile them constructively by the
-  standard approximate-QFT (Coppersmith) algorithm: DROP every rotation
-  below the cutoff.  With cutoff `≤ 3` the kept rotations are exactly
-  `Z, S, T`, so the whole QFT becomes exactly Clifford+T, and the error
-  of each dropped rotation is DERIVED (`‖R_z(θ) − I‖ ≤ |θ|`), not
-  assumed.  That construction and its error budget live in
-  `FormalRV.Core.ApproxQFT`.
--/
 import FormalRV.Core.UnitarySem
+
+/-!
+# Exact Clifford+T synthesis of the π/4-multiple z-rotations
+
+This module is the rotation layer of compiling QPE to Clifford+T. It proves the phase-composition law for
+z-rotations `R_z(λ) = diag(1, e^{iλ})` (`rotation_zz_diag`, `rotation_zz_mul`, `rotation_zz_pow`) and hence
+`tPow_eq_rotation`, `T^k = R_z(k·π/4)`; with the QFT phase rotation `qftRot k = R_z(2π/2^k)` this gives the
+exact cases `qftRot_one_eq_TPow4` (`R_1 = Z = T⁴`), `qftRot_two_eq_TSq` (`R_2 = S = T²`) and
+`qftRot_three_eq_T`. It defines `IsCliffordT`, the predicate that a `BaseUCom` is built from
+`{H, S, T, S†, T†, I}` and `CNOT`. The existence of a Clifford+T approximation for off-lattice rotations
+(the Solovay–Kitaev contract) is not axiomatized: `FormalRV.Core.ApproxQFT` drops those rotations and derives
+the resulting error.
+-/
 
 namespace FormalRV.Framework.CliffordTRotations
 

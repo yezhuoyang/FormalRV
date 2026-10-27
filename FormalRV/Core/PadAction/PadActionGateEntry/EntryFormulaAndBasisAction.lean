@@ -1,7 +1,17 @@
-/- PadActionGateEntry — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.UnitarySem
 import FormalRV.Core.QuantumLib
 import FormalRV.Core.PadAction.PadActionDefinitions
+
+/-!
+# Entry formula of `pad_u` and the action of σx and projectors on basis states
+
+This module proves the entry formula `pad_u_apply_reindex`, which factors an entry of `pad_u dim n M` through
+`padEquiv` into a middle-bit entry of `M` and equalities on the high and low parts, and uses it to compute the
+action of `pad_u` on basis vectors: `pad_u_σx_on_basis_vector_padEquiv` and the `proj0`/`proj1` cases. With
+`funbool_to_nat_split`, `padEquiv_val_formula` and `f_to_vec_eq_basis_padEquiv` it lifts these to f-coordinates
+(`pad_u_σx_on_f_to_vec`, `pad_u_proj0_on_f_to_vec`, `pad_u_proj1_on_f_to_vec`) and proves `f_to_vec_CNOT_proved`
+through the projector decomposition.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex

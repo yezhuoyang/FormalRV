@@ -1,18 +1,10 @@
-/-
-  FormalRV.Framework.L4_QECCode — Layer 4 (QEC code) interface.
+/-!
+# QEC code interface of the four-layer framework
 
-  Phase A.1 of the paper plan (`PAPER_PLAN.md`). This is the bottom
-  layer of the four-layer software-stack framework: parity-check
-  matrices + code parameters + a placeholder for the subthreshold
-  logical-error-rate ansatz.
-
-  Layer-4 supplies the L4 → L3 contract:
-     cycle_logical_error_rate (qec : QECCode) (hw : HardwareParams) : Nat
-  bounded by `f_code (hw.p_g_thousandths) qec.d`.
-
-  This tick creates only the `structure QECCode` declaration and a
-  stub `f_code`. Mathematical content (surface-code analytic
-  ansatz, qLDPC numerical fit) is the job of future ticks.
+This module defines `QECCode`, a quantum LDPC code given by its `[[n, k, d]]` parameters and its X and Z
+parity-check matrices, as the bottom layer of the four-layer software-stack framework. It also defines
+`f_code`, a stub for the subthreshold logical-error-rate ansatz that returns the physical error rate
+unchanged.
 -/
 
 namespace FormalRV.Framework

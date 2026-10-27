@@ -1,25 +1,14 @@
-/-
-  FormalRV.Resource.UComCount
-  ───────────────────────────
-  The canonical, INDEPENDENT resource counters for the `BaseUCom` UNITARY IR
-  (Hadamards, rotations, CNOT, SWAP, …) — the genuinely-quantum circuits (QFT,
-  QPE) that the reversible `Gate` IR cannot express.
-
-  CLOSES THE GAP: before this file, `BaseUCom` had NO gate counter at all — QFT/QPE
-  "resource" was only an `IsCliffordT` predicate plus a real-valued approximation
-  ERROR budget, neither of which is a gate count.  Here are honest counters.
-
-  Each counter is a structural recursion over the `UCom` syntax tree.  It matches
-  ONLY the shape (`app1` = 1-qubit gate, `app2` = CNOT, `seq` = compose) and never
-  inspects the rotation angles, so it is a pure, computable tree-walk independent
-  of the gate parameters — the same uncheatable discipline as `GateCount.lean`,
-  now over the unitary IR.  (`BaseUnitary 1 = {R}`, `BaseUnitary 2 = {CNOT}`,
-  `BaseUnitary 3` is empty — so these three shapes cover every `BaseUCom`.)
-
-  Imports ONLY the IR (`Core.QuantumGate`).  The per-gadget count THEOREMS
-  (`countCNOT (IQFT n) = …`) live with their gadget (e.g. `QFT/IQFTResource.lean`).
--/
 import FormalRV.Core.QuantumGate
+
+/-!
+# Resource counters for the `BaseUCom` unitary IR
+
+This module defines independent counters for the unitary `BaseUCom` IR as walks over the syntax that
+never inspect rotation angles: `oneQCountU`, `cnotCountU`, `gateCountU` and the width `widthU`, plus the
+finer counters `hCountU`, `xCountU`, `idCountU` and `sCountU`. It proves their laws over `seq`, the split
+`gateCountU_eq_oneQ_add_cnot`, and the counts of the named gates used by QFT and QPE (`oneQCountU_H`,
+`cnotCountU_SWAP`). Per-gadget count theorems live with their gadgets.
+-/
 
 namespace FormalRV.Resource
 

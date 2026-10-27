@@ -1,20 +1,22 @@
-/-
-  FormalRV.Framework.QuantumLib — Lean implementation of the QuantumLib
-  helpers SQIR depends on.
-
-  Originally axiomatized; now being converted to real definitions one by one.
-  Each axiom that gets discharged here lets a downstream sorry in QPE.lean,
-  GateDecompositions.lean, or Shor/Order.lean become attackable.
-
-  Status: PARTIAL. Core state-vector helpers are defined; some
-  Shor-specific helpers (modmult, probability_of_success) remain
-  axiomatized pending circuit-implementation work.
--/
 import FormalRV.Core.UnitarySem
 import Mathlib.Data.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.OrderOfElement
+
+/-!
+# QuantumLib state-vector helpers used by the SQIR translation
+
+This module implements in Lean the QuantumLib helpers that SQIR depends on. It defines the big-endian
+encoding `funbool_to_nat`, the basis states `basis_vector`, `f_to_vec` and `kron_zeros`, the state-vector
+tensor product `kron_vec` with its index maps `kron_vec_high`, `kron_vec_low`, `kron_vec_combine` and
+`kronEquiv`, the unit-norm predicate `Pure_State_Vector`, the overlap probability `probability_of_outcome`,
+and the function update `update`, together with their evaluation, linearity, normalization and
+orthogonality lemmas (for example `f_to_vec_kron_split`, `kron_vec_normSq_sum`,
+`probability_of_outcome_basis` and `Pure_State_Vector_kron`). It also defines the Shor-specific helpers
+`ord` (multiplicative order via `orderOf` in `ZMod N`), `modinv`, `modmult_rev_anc` and the success-probability
+constant `kappa`.
+-/
 
 namespace FormalRV.Framework
 

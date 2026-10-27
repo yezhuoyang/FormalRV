@@ -1,22 +1,17 @@
-/-
-  FormalRV.Core.UComUnitary — generic `WellTyped → unitary` for `uc_eval`.
-  ════════════════════════════════════════════════════════════════════════════
-
-  The matrix-unitarity obligation `(uc_eval c)ᴴ * uc_eval c = 1` for every well-typed circuit,
-  built by structural induction over the `BaseUCom` AST.  This discharges the `hisom` hypothesis
-  of the coset-Shor H4/H5 deviation bounds (each QPE stage is a `pmDist` isometry because its
-  `uc_eval` is genuinely unitary — NOT merely a permutation; the inverse-QFT stage is a real
-  unitary, which is exactly why the ℓ²/`pmDist` route was needed).
-
-  Pieces:
-    • `rotation_conjTranspose_mul` — the universal single-qubit gate `R(θ,ϕ,λ)` is unitary;
-    • `pad_u_conjTranspose` / `pad_u_unitary` — padding a unitary 2×2 to `dim` qubits is unitary;
-    • `ueval_cnot_unitary` — the CNOT semantics (`pad_ctrl … σx`) is unitary (self-adjoint involution);
-    • `uc_eval_unitary_of_wellTyped` — the headline structural induction.
-
-  Kernel-clean: no `sorry`, no `native_decide`, axioms ⊆ {propext, Classical.choice, Quot.sound}.
--/
 import FormalRV.Core.UnitaryOps
+
+/-!
+# Unitarity of `uc_eval` for every well-typed circuit
+
+This module proves `uc_eval_unitary_of_wellTyped`, `(uc_eval c)ᴴ * uc_eval c = 1` for every well-typed
+`BaseUCom`, by structural induction over the circuit AST; this is genuine unitarity, not only permutation
+invariance, and it discharges the `hisom` hypothesis of the coset-Shor H4/H5 deviation bounds. The pieces are
+`rotation_conjTranspose_mul` (the universal single-qubit gate `R(θ,ϕ,λ)` is unitary), `pad_u_conjTranspose`
+and `pad_u_unitary` (padding a unitary 2×2 to `dim` qubits stays unitary), and `ueval_cnot_unitary` (the CNOT
+semantics is unitary). It also holds the shared copy of `BaseUCom.proj_conjTranspose` (the measurement
+projector is self-adjoint, argument order `(q dim b)`) with the projector lemmas `proj_eq_pad`, `proj_X_swap`,
+`suppPush` and `PR_X`.
+-/
 
 namespace FormalRV.Framework
 

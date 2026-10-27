@@ -1,27 +1,17 @@
-/-
-  FormalRV.Framework.QuantumGate — quantum unitary circuit IR.
-
-  Lean translation of SQIR/SQIR/SQIR.v, narrowed to the base gate set
-  used in the SQIR formalization of Shor's algorithm. Targets
-  Shor-correctness as the end goal.
-
-  Hierarchy of IRs in this project:
-    - `Framework.Gate` (already written): RCIR-level reversible classical
-       circuits (I/X/CX/CCX/seq). Used for adders, modular multipliers,
-       lookups. Bit-vector semantics in `Framework.Semantics`.
-    - `Framework.QuantumGate` (this file): general unitary circuits with
-       a parametric R(θ,ϕ,λ) rotation gate and CNOT. Matrix semantics in
-       `Framework.UnitarySem`.
-    - Future: density-matrix / measurement semantics (SQIR's NDSem.v,
-       DensitySem.v) when we model the full Shor algorithm with classical
-       post-processing.
-
-  Refs:
-    - SQIR/SQIR/SQIR.v (this file's source)
-    - Peng et al. 2022 (arXiv:2204.07112) §2 — formal methods overview
--/
 import Mathlib.Data.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+/-!
+# Quantum unitary circuit IR (`UCom`, `Com`)
+
+This module is a Lean translation of `SQIR/SQIR/SQIR.v`, narrowed to the base gate set used in SQIR's
+formalization of Shor's algorithm (refs: SQIR.v; Peng et al. 2022, arXiv:2204.07112, §2). It defines the
+primitive set `BaseUnitary` (the universal rotation `R θ ϕ λ` and `CNOT`), the unitary circuit AST
+`UCom U dim` with `BaseUCom`, the single-qubit shorthands `U_H`, `U_X`, `U_T`, `U_Rz` and relatives with
+circuit forms `H`, `X`, `T`, `Rz`, `SKIP` and `CNOT`, the derived gates `CZ`, `SWAP`, `CCX` (Toffoli from
+H/T/CNOT) and `CCZ`, the predicate `UCom.WellTyped`, and the measurement-carrying programs `Com` with
+`BaseCom`. Its matrix semantics is in `Core/UnitarySem.lean`; the reversible classical IR is `Core/Gate.lean`.
+-/
 
 namespace FormalRV.Framework
 
