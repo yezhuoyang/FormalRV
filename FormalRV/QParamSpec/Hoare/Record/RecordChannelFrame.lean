@@ -1,9 +1,13 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordAssertion
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 
-/-! Transport an authored conditional branch through a following command that
-avoids its records. This is needed by the third step's final address uncopies.
-All channel and assertion meanings are the maintained ones. -/
+/-!
+# Conditional branches through commands that avoid their records
+
+This module transports an authored conditional branch through a following command that avoids its
+records (`channel_band`, `selected_channel`, `classical_channel`, `conditional_sequence`). The third
+step's final address uncopies need it. All channel and assertion meanings are the shared ones.
+-/
 
 set_option autoImplicit false
 

@@ -1,7 +1,14 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordChannelFrame
 import FormalRV.QParamSpec.Hoare.Record.RecordJointSelection
 
-/-! One packed reading selects exactly the corresponding ordered band readings. -/
+/-!
+# Packed readings select ordered band readings
+
+This module proves that one packed reading selects exactly the corresponding ordered band readings.
+`band_append`, `band_append_reading` and `select_append` split an appended band, `band_reading_mod` and
+`selected_split` split the reading, and `classical_append` and `classical_flatten` transport
+classicality across appended and flattened bands.
+-/
 
 set_option autoImplicit false
 

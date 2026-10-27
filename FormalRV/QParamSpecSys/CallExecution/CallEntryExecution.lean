@@ -1,6 +1,11 @@
 import FormalRV.QParamSpecSys.CallExecution.CallBoundaryCoherence
 
-/-! Accepted entry supplies every readiness, ordering, and local space premise for callee reuse. -/
+/-!
+# Readiness premises from accepted call entry
+
+This module proves `enter_prefixes`: an accepted entry supplies every readiness, ordering and local space
+premise needed to reuse the callee's certificate.
+-/
 namespace FormalRV.QParamSpecSys.CallEntryExecution
 open FormalRV.System.SysProg Lifetimes CallMemoryReturn CallMemoryRefinement
 open CallMemorySeparation CallBorrowedView CallBoundaryCoherence CallLifetimeContract

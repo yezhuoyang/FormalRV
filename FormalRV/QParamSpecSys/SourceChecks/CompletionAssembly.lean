@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecSys.SourceChecks.SourceCompletion
 import Lean.Elab.Tactic
 
-/-! Small composition rules for the existing source-completion checker. These
-prove its original Boolean obligation; they do not replace source admission by
-an assumed deadline, discard call boundaries, or change its guarded boundary. -/
+/-!
+# Composition rules for the source-completion checker
+
+This module gives small composition rules for the source-completion checker, `sequence`, `call` and
+`loop`, and the tactic `completion_by_parts` that applies them. These prove the checker's original
+Boolean obligation; they do not replace source admission by an assumed deadline, discard call
+boundaries, or change its guarded boundary.
+-/
 namespace FormalRV.QParamSpecSys.CompletionAssembly
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Materialize SourceCompletion
 

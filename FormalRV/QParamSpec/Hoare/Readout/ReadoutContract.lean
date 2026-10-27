@@ -1,8 +1,13 @@
 import FormalRV.QParamSpec.Hoare.Readout.Readout
 import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
 
-/-! The existing write-only readout loop satisfies its fixed-word contract on arbitrary
-supported states. Fresh physical record cells are part of the input assertion. -/
+/-!
+# Fixed-word contract of the readout loop
+
+This module proves `roLoop_word_contract`: the write-only readout loop satisfies its fixed-word contract
+on arbitrary supported states, with `roChain_comOK` for well-formedness. Fresh physical record cells are
+part of the input assertion.
+-/
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare

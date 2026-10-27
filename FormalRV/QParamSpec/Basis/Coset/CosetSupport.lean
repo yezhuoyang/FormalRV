@@ -2,9 +2,16 @@ import FormalRV.QParamSpec.Basis.Coset.CosetAdditionValidity
 import Mathlib.Data.Finset.SymmDiff
 
 /-!
-Support counts for the existing coherent finite-coset addition. The two-endpoint identity
-implies a support discrepancy of at most two per spectator label. Arbitrary embeddings can
-only decrease this count; no new gate interpreter or quantum state semantics is defined.
+# Support counts for coherent finite-coset addition
+
+This module counts supports for the existing coherent finite-coset addition. The two-endpoint identity
+implies a support discrepancy of at most two per spectator label (`coset_support_symmDiff_subset`,
+`coset_support_symmDiff_card_le_two`, `relocAdder_support_symmDiff_card_le_two`), so `R` spectator
+labels give at most `2*R` changed labels (`card_symmDiff_biUnion_le_sum`,
+`labelled_relocAdder_support_card_le`), while the support cardinality itself is preserved
+(`encReloc_coset_injOn`, `relocAdder_coset_injOn`, `labelled_coset_support_card`,
+`labelled_relocAdder_support_card`). Arbitrary embeddings can only decrease this count; no new gate
+interpreter or quantum state semantics is defined.
 -/
 
 set_option autoImplicit false

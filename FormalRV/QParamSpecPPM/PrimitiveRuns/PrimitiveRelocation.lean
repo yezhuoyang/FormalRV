@@ -2,8 +2,13 @@ import FormalRV.QParamSpecPPM.AllocatorTransport.RotationPlacement
 import FormalRV.QParamSpecPPM.Capsules.GenericTLayout
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotation
 
-/-! Relocation across both placements and parameter environments. Only physical-address
-equalities and the grounded Pauli operator are required; no channel equality is assumed. -/
+/-!
+# Relocation across placements and parameter environments
+
+This module relocates primitive gadgets across both placements and parameter environments: `frame`,
+`quarter`, `injection` and `command`. Only physical-address equalities and the grounded Pauli operator are
+required; no channel equality is assumed.
+-/
 
 set_option autoImplicit false
 

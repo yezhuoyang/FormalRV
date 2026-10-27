@@ -1,9 +1,12 @@
 import FormalRV.Shor.EkeraHastad.ModularLabels
 
 /-!
-Exact Fourier algebra for the guarded modular labels. These identities evaluate finite
-complex amplitude sums; they neither assume a circuit output distribution nor identify
-an approximate physical circuit with the ideal modular oracle.
+# Fourier algebra for the guarded modular labels
+
+This module proves exact Fourier identities for the guarded modular labels: `phase_eq_phase_bmod`,
+`fourier_fibre_normSq_eq_centered` and `modular_fourier_sum_eq_ehProb`, which equates the modular Fourier
+sum with `ehProb`. These identities evaluate finite complex amplitude sums; they neither assume a circuit
+output distribution nor identify an approximate physical circuit with the ideal modular oracle.
 -/
 
 set_option autoImplicit false

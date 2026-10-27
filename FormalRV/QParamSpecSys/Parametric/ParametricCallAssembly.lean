@@ -2,14 +2,22 @@ import FormalRV.QParamSpecSys.Certificate.ParametricResourceSpec
 import FormalRV.QParamSpecSys.CallExecution.CallPlanAssembly
 import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveServiceGroups
 
-/-! Per-invocation resource clauses at opaque call boundaries. Source expansion, service
-reservations, local storage/memory contracts, and mixed ordering use the existing canonical
-definitions. Only the named-field environment changes at a call. Child contracts remain
-inside their parent's local proof; callers retain one complete reservation and memory item.
+/-!
+# Per-invocation resource clauses at opaque call boundaries
 
-This layer covers the finite scalar call/loop fragment of `Materialize.Expands`. Runtime
-guards still require the separate event-language rules. Protocol admission is not inferred
-from a memory or service certificate.
+This module evaluates per-invocation resource clauses at opaque call boundaries (`Specifications`,
+`namedExpressions`, `callFields`, `resourceClosed`, `itemOfProof`). Source expansion, service
+reservations, local storage and memory contracts, and mixed ordering use the canonical definitions; only
+the named-field environment changes at a call. Child contracts stay inside their parent's local proof,
+and callers keep one complete reservation and memory item. A `Block` (`Block.seq`, `Block.events`)
+assembles a program, with `Layout.expands`, `Layout.items_exact`, `Block.schedule_exact` and
+`Block.machine_check` as results.
+
+## Scope
+
+This layer covers the finite scalar call and loop fragment of `Materialize.Expands`. Runtime guards still
+require the separate event-language rules. Protocol admission is not inferred from a memory or service
+certificate.
 -/
 namespace FormalRV.QParamSpecSys.ParametricCallAssembly
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Materialize SourceServices

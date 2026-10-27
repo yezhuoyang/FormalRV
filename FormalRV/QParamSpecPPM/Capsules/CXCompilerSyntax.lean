@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecPPM.Capsules.GenericQuarterSupport
 import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryBasic
 
-/-! The actual CX rotation run and its merger obligation, at arbitrary symbolic operands. -/
+/-!
+# CX rotation run and its merger obligation
+
+This module gives the actual CX rotation run and its merger obligation at arbitrary symbolic operands.
+It defines the rotations `joint`, `control` and `target`, the axis predicate `Axis` and `axisBlock`, and
+proves `axis_data`, `axis_valid`, `axis_wires`, `merge_cx`, `axes_commute` and `source_compile`.
+-/
 
 set_option autoImplicit false
 

@@ -3,8 +3,15 @@ import FormalRV.Compile.NativePlan.Resource.NativeResourceConstruction
 import FormalRV.Examples.ResourceComposition.Uniform
 import FormalRV.Examples.ResourceComposition.Emitted
 
-/-! Construct the actual native CCZ/surgery/rotation body after arbitrary scoped relocation.
-All four offsets, parameters, tables and outer gadget frames remain symbolic. -/
+/-!
+# Native loop body constructed after scoped relocation
+
+This module constructs the actual native CCZ/surgery/rotation body after arbitrary scoped relocation
+(`body`, `emitted`, `actual_placement`, `actual_body`) and the loop and file built from it (`loop`,
+`file`, `accepted`, `certificate`). All four offsets, parameters, tables and outer gadget frames remain
+symbolic.
+-/
+
 namespace FormalRV.Examples.ResourceComposition.Relocated
 open FormalRV.Compile NativePlanWindows TranslationValidation
 open FormalRV.QParamQEC.Syntax

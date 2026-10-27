@@ -1,9 +1,13 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordFrame
 import FormalRV.QParamSpec.Hoare.Record.RecordFamily
 
-/-! Consume conditional callee rows on the explicit scratch-record mixture.
-Each component retains its given weight; there is no normalization assumption.
-The branch equations concern only the declared retained marginal. -/
+/-!
+# Conditional callee rows on the scratch-record mixture
+
+This module consumes conditional callee rows on the explicit scratch-record mixture (`classical_sum`,
+`row_on_sum`). Each component keeps its given weight; there is no normalization assumption. The branch
+equations concern only the declared retained marginal.
+-/
 
 set_option autoImplicit false
 

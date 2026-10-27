@@ -3,8 +3,13 @@ import FormalRV.QParamSpecSys.Services.ResourceTransportServices
 import FormalRV.QParamSpecSys.Services.GadgetServices
 import FormalRV.QParamSpecSys.Core.BoundsProofs
 
-/-! Injective relocation preserves the existing six service axes, including factory traffic.
-The reservation belongs to the same machine and interval; it is reused without replaying checks.
+/-!
+# Service axes under identity transport
+
+This module proves that injective relocation preserves the six service axes, including factory traffic:
+`OpImage.weight`, `factory_contract`, `service_load`, `service_peak` and `service_check`, with `group`
+transporting a certified group. The reservation belongs to the same machine and interval, so it is
+reused without replaying checks.
 -/
 namespace FormalRV.QParamSpecSys.IdentityTransport
 open FormalRV.System.SysProg MachineContract GadgetServices

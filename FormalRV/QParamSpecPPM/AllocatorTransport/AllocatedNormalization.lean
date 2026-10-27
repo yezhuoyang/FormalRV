@@ -2,10 +2,14 @@ import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedSequences
 import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 
 /-!
-Allocator transport for the renderer's statement association normalization. The proof recovers
-every intermediate cursor and classical binding map from the actual allocator. It covers
-straight-line leaves and retained-record conditionals; loop and placement normalization are
-deliberately outside this fragment because their symbolic layout needs separate accounting.
+# Allocator transport for statement association normalization
+
+This module transports the allocator through the renderer's statement association normalization. The
+proof recovers every intermediate cursor and classical binding map from the actual allocator. It covers
+straight-line leaves and retained-record conditionals (`cond`, `cond_inv`, `condNot`, `condNot_inv`,
+with `controlWire` and `condNotCom`); `runFragment` names the covered fragment and `normApp` is the
+normalization result. Loop and placement normalization are outside this fragment because their symbolic
+layout needs separate accounting.
 -/
 
 set_option autoImplicit false

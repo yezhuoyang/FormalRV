@@ -1,9 +1,12 @@
 import FormalRV.QParamSpecSys.Execution.LifetimeFraming
 
 /-!
-Compose separately checked lifetime traces in any chronological, order-preserving interleaving.
-The two complete footprints are disjoint, including borrowed inputs and private allocations.
-The combined trace runs in the canonical lifetime interpreter; no global run is a premise.
+# Interleaving separately checked lifetime traces
+
+This module composes separately checked lifetime traces in any chronological, order-preserving
+interleaving (`Weave`, `chronological`, `run_weave`). The two complete footprints are disjoint,
+including borrowed inputs and private allocations (`within`, `covers`, `step_in_partition`). The combined
+trace runs in the canonical lifetime interpreter; no global run is a premise.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeInterleaving
 open FormalRV.System.SysProg Lifetimes LifetimeFrame LifetimeFraming

@@ -1,6 +1,12 @@
 import FormalRV.QParamSpecSys.CallLeases.CallLeaseRefinement
 
-/-! Derive active-call separation from the canonical admission trace. -/
+/-!
+# Active-call separation from the admission trace
+
+This module derives active-call separation from the canonical admission trace. `Separated` states the
+invariant; `initial_separated`, `step_separated`, `run_separated` and `prefix_separated` show that it
+holds initially and is preserved, using `advance_separate`, `enter_conditions` and `leave_conditions`.
+-/
 namespace FormalRV.QParamSpecSys.CallMemorySeparation
 open FormalRV.System.SysProg Lifetimes CallMemory
 set_option autoImplicit false

@@ -1,7 +1,12 @@
 import FormalRV.QParamPPM.Pauli.PauliMeasurementChannel
 import FormalRV.QParamPPM.Pauli.PauliProductResources
 
-/-! Resource support is preserved by an actual recorded Pauli measurement away from its record. -/
+/-!
+# Resource support preserved by a recorded Pauli measurement
+
+This module proves `measurement_preserves_resource`: an actual recorded Pauli measurement preserves the
+resource support away from its record.
+-/
 
 set_option autoImplicit false
 

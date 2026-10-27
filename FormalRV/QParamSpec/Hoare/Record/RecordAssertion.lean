@@ -2,10 +2,14 @@ import FormalRV.QParamSpec.Hoare.Record.RecordPlacement
 import FormalRV.QParamSpec.Hoare.Semantic
 
 /-!
-The state predicate needed by an authored conditional ensures clause. It reuses the parsed
-band's placement, the existing projector, and the existing state-assertion meaning. It checks
-classical reconstruction as well as the selected subnormalized branch. Parser and SpecBlock
-integration remain separate; this module alone does not make a source contract conditional.
+# State predicate for conditional ensures clauses
+
+This module defines the state predicate needed by an authored conditional ensures clause:
+`ClassicalOnWires`, `selectedRecord` and `ConditionalPost`, with the range lemmas
+`classicalOnWires_stride`, `selectedRecord_range` and `conditionalPost_range`. It reuses the parsed
+band's placement, the band projector and the shared state-assertion meaning, and checks classical
+reconstruction as well as the selected subnormalized branch. Parser and `SpecBlock` integration are
+separate; this module alone does not make a source contract conditional.
 -/
 
 set_option autoImplicit false

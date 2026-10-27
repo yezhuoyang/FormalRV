@@ -1,9 +1,14 @@
 import FormalRV.QParamPPM.ScopedCalls
 import FormalRV.QParamSpecPPM.Surface.FromQppm
 
-/-! Read the actual artifact and materialize its checked resource-scope expansion.
-The macro supplies syntax only; clients prove the exact `inlineCallsScoped` equation
-in the kernel. It never installs a proof of its own successful execution. -/
+/-!
+# Reading a `.qppm` artifact with its resource-scope expansion
+
+This module defines the command `qppm_scoped_def` (elaborated by `elabQppmScopedDef`), which reads the
+actual artifact and materializes its checked resource-scope expansion. The command supplies syntax only;
+clients prove the exact `inlineCallsScoped` equation in the kernel. It never installs a proof of its own
+successful execution.
+-/
 
 namespace FormalRV.QParamSpecPPM
 

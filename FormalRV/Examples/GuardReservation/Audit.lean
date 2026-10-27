@@ -2,8 +2,16 @@ import FormalRV.Compile.Lowering.Loops.LoopReservation
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.Artifact.ArtifactText
 
-/-! The actual public QEC input that previously reserved only one trip because of its name.
-Native regression tests compile this saved syntax through both public AST and text paths. -/
+/-!
+# Name-independent reservation of a guard loop
+
+This module checks the actual public QEC input `NamedLoop.qec`, whose loop is named `rv_g0`; its
+reservation must not depend on that name. It reads the `input` (`parsed`), finds its loop (`firstLoop`,
+`actual_loop`), and proves that the loop reserves three trips (`actual_extent`) whose bands are separated
+from the later allocation (`actual_trip_separation`). Native regression tests compile this saved syntax
+through both public AST and text paths.
+-/
+
 namespace FormalRV.Examples.GuardReservation
 open FormalRV.Compile FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)

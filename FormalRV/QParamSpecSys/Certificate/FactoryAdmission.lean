@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
-/-! Factory admission boundaries shared with native request lowering. These are resource
-checks on the existing certificate, not factory fidelity or fault-tolerance assumptions. -/
+/-!
+# Factory admission boundaries
+
+This module proves the factory admission boundaries shared with native request lowering:
+`insufficient_hold_refused`, `wrong_output_refused`, `zero_workspace_refused` and
+`insufficient_workspace_refused`. These are resource checks on the certificate, not factory fidelity or
+fault-tolerance assumptions.
+-/
 
 namespace FormalRV.QParamSpecSys.FactoryAdmission
 

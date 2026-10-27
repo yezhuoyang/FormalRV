@@ -1,8 +1,16 @@
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Verifier.ProofGate
 
-/-! Reader coverage exposed by the actual Lookup source. Specification-only dictionary
-headers are ignored like the native parser; executable uses of unsupported functions fail. -/
+/-!
+# Artifact reader coverage for the Lookup source
+
+This module checks reader coverage exposed by the actual Lookup source. Specification-only dictionary
+headers are ignored like the native parser (`preparation_alias`, `alias_accepted`,
+`metadata_preserves_executable_source`); executable uses of unsupported functions fail
+(`executable_dictionary_call_refused`), as do data preparations, malformed aliases and nested metadata
+(`data_preparation_refused`, `malformed_alias_refused`, `nested_metadata_refused`).
+-/
+
 namespace FormalRV.Examples.GlobalCapacity.ReaderAliases
 open FormalRV.Compile.ArtifactRead
 set_option maxRecDepth 100000

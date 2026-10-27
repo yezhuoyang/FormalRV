@@ -1,9 +1,13 @@
 import FormalRV.QParamSpecPPM.Certificates.ExactChannelBounds
 import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 
-/-! Global continuity of concrete resource maps. These bounds use the actual
-matrix norm and BaseCom bound interpreter, including reset and measurement.
-They make no contraction assumption about a quantum channel in operator norm.
+/-!
+# Global continuity of concrete resource maps
+
+This module proves global continuity of concrete resource maps, using the actual matrix norm and the
+`BaseCom` bound interpreter, including reset and measurement. `comp` composes Lipschitz bounds,
+`mixFactor` with `mix_lipschitz` covers the mixing step, and `quarterFactor` with `quarter_lipschitz` the
+quarter resource map. They make no contraction assumption about a quantum channel in operator norm.
 -/
 
 set_option autoImplicit false

@@ -1,10 +1,16 @@
 import FormalRV.QParamSpecPPM.Regions.ApproximateRegionComposition
 import FormalRV.QParamSpecPPM.Regions.ConditionalApproximation
 
-/-! Fresh-resource regions with retained classical guards. Existing coherent capsules embed
-unchanged. A guard may be read repeatedly; sequencing rejects writes to a guard on which the
-prefix resource map depends. Frames preserve the complete retained marginal, with correlations,
-on states classical at the listed guards. No all-input frame claim is made for those guards. -/
+/-!
+# Fresh-resource regions with retained classical guards
+
+This module composes fresh-resource regions with retained classical guards. It defines `ClassicalOn`,
+`ReadsOnly`, `GuardCommutes` and the guarded `Capsule`; coherent capsules embed unchanged (`of_plain`). A
+guard may be read repeatedly, and `Capsule.seq` rejects writes to a guard on which the prefix resource map
+depends; `Capsule.cif` handles conditionals. Frames preserve the complete retained marginal, with
+correlations, on states classical at the listed guards. No all-input frame claim is made for those
+guards.
+-/
 
 set_option autoImplicit false
 

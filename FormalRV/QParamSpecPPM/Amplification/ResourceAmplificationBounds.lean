@@ -1,9 +1,15 @@
 import FormalRV.QParamSpecPPM.Amplification.TResourceAmplification
 import FormalRV.QParamSpecPPM.Amplification.ResetAmplification
 
-/-! Scalar ceilings for the existing quarter and T resource-map continuity summaries.
-The constants bound the actual norm expressions, using only in-range physical addresses.
-They do not assume that a reset channel contracts the operator norm. -/
+/-!
+# Scalar ceilings for quarter and T amplification factors
+
+This module gives scalar ceilings for the quarter and T resource-map continuity summaries. The constants
+bound the actual norm expressions using only in-range physical addresses: for example
+`quarterFactor_le_eight`, `positiveFactor_le_seventy_two` and `negativeFactor_le_576`, built from
+per-command bounds such as `mzInto_factor_le_four` and `qrJunkCom_factor_le_eight`. They do not assume
+that a reset channel contracts the operator norm.
+-/
 
 set_option autoImplicit false
 

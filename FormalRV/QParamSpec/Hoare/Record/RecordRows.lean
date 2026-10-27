@@ -1,10 +1,15 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordAssertion
 
 /-!
-Adapters for a condition supplied by the source layer. An absent condition is definitionally
-the existing judgment. A present condition selects the branch postcondition; it does not also
-require the unconditional pure-state postcondition. Outcomes always use the full output.
-The source field and parser are integrated separately; these adapters alone prove no source row.
+# Row judgments with an optional record condition
+
+This module adapts the row judgments to a condition supplied by the source layer: `At`, `Row`,
+`Prepared`, `PreparedColumn` and `Semantic` take an `Option (Band × SExpr)`. An absent condition is
+definitionally the plain judgment (`at_none`, `row_none` and companions). A present condition selects
+the branch postcondition and does not also require the unconditional pure-state postcondition
+(`prepared_of_row`, `semantic_of_comOK`, `semantic_branch`); outcomes always use the full output
+(`semantic_outcomes`). The source field and parser are integrated separately; these adapters alone
+prove no source row.
 -/
 
 set_option autoImplicit false

@@ -2,6 +2,17 @@ import FormalRV.Examples.CallRecords.Generated
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.QParamSys.FromSys
 
+/-!
+# Call-record reservation checks on actual compiler output
+
+This module checks the call-records example against its actual artifacts: `qec_text_checked` binds the
+QEC text `Incoming.qec` to the exported `target`, and `declared_window` reads the callee `reader`'s
+declared record window. On `Incoming.sysprog`, `actual_split_destination` and `actual_callee_read`
+give the record written by the direct operations (`directOps`) and the record read by the callee
+`futureRead`; `old_scratch_collides` and `corrected_scratch_separated` show that the old scratch band
+`(2, 3)` overlaps the band `(2, 3)` while the corrected band `(3, 4)` is disjoint from it.
+-/
+
 namespace FormalRV.Examples.CallRecords
 open FormalRV.Compile FormalRV.System.SysProg
 

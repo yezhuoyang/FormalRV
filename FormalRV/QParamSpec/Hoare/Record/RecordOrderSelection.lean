@@ -2,7 +2,14 @@ import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 import Mathlib.Data.List.Nodup
 import FormalRV.QParamSpec.Hoare.Record.RecordChannelFrame
 
-/-! Reordering saved records preserves selection when readings name the same physical bits. -/
+/-!
+# Record selection under reordering of saved records
+
+This module proves that reordering saved records preserves selection when the readings name the same
+physical bits. `cellsProj_perm`, `bandProj_perm` and `selected_perm` handle permuted bands;
+`reorderReading` with `branch_reorder` and `reorderReading_inverse` reindexes branches, and
+`readingEquiv` and `classical_perm` transport classicality.
+-/
 
 set_option autoImplicit false
 

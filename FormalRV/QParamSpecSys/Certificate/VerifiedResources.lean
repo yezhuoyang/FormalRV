@@ -3,10 +3,15 @@ import FormalRV.QParamSpecSys.Execution.Protocol
 import FormalRV.QParamSpecSys.Machine.MachineContract
 
 /-!
-The strict resource-certificate entry point for finite physical system regions. All checks
-consume the same AST, parameter environment and timing table. Initial ownership consists
-only of the declared physical data register; ancillas and factory workspace must be requested.
-This is a resource/protocol certificate, not a quantum-circuit or fault-tolerance theorem.
+# Strict resource certificates for physical system regions
+
+This module is the strict resource-certificate entry point for finite physical system regions. All
+checks consume the same AST, parameter environment and timing table. Initial ownership consists only of
+the declared physical data register (`dataInputs`); ancillas and factory workspace must be requested
+(`FactoryServices`, `FactoryFootprint`, `factoryFits`, `factoryFits_contract`). `certify` produces the
+`Certificate`, and the `FileCertificate` gives `prefix_qubits_fit`, `services_fit`,
+`implementation_services_fit` and `final_identities_unique`. This is a resource and protocol
+certificate, not a quantum-circuit or fault-tolerance theorem.
 -/
 
 namespace FormalRV.QParamSpecSys.VerifiedResources

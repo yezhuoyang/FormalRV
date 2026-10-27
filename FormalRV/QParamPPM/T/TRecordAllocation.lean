@@ -1,7 +1,14 @@
 import FormalRV.QParamPPM.T.TInjectionPin
 
-/-! Parametric record arithmetic for the actual local quarter/T allocation. No parameter is
-evaluated at a sample environment: every formula holds for arbitrary scalar and array inputs. -/
+/-!
+# Parametric record arithmetic of the T injection allocation
+
+This module gives parametric record arithmetic for the actual local quarter/T allocation of
+`TInjectionPin`: `advance_eval` and `record_eval` evaluate the symbolic records, `records_distinct` and
+`record_zero_origin` keep local slots distinct, and `injection_next_eval` and
+`injection_record_before_next` place every allocated slot before the next cursor. No parameter is
+evaluated at a sample environment: every formula holds for arbitrary scalar and array inputs.
+-/
 
 set_option autoImplicit false
 

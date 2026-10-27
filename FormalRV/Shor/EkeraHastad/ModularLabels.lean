@@ -2,9 +2,13 @@ import FormalRV.Shor.EkeraHastad.FactoringReduction
 import FormalRV.Shor.EkeraHastad.EkeraEndToEnd
 
 /-!
-The finite modular labels and the existing integer fibres describe the same partition
-under the source's explicit short-period guard. The weighted identities preserve arbitrary
-complex amplitudes. They assume no circuit output distribution and define no quantum semantics.
+# Modular labels and integer fibres describe the same partition
+
+This module proves that the finite modular labels and the integer fibres describe the same partition
+under the source's explicit short-period guard: `public_power_eq_factor_sum`, `modular_label_eq_iff`,
+`integer_fibre_eq_image_ehBe`, `modular_fibre_eq_image_ehBe`, `sum_modular_fibre_eq_ehBe` and
+`sum_normSq_modular_fibres_eq_ehBe`. The weighted identities preserve arbitrary complex amplitudes. They
+assume no circuit output distribution and define no quantum semantics.
 -/
 
 set_option autoImplicit false

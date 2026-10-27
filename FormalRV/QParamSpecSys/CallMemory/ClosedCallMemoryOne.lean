@@ -1,9 +1,13 @@
 import FormalRV.QParamSpecSys.CallMemory.CallMemoryClosedFamily
 import FormalRV.QParamSpecSys.CallMemory.CallEventOrder
 
-/-! One saved opaque call over an arbitrary physical data register. The existing closed-call
-roundtrip theorem replaces replay of the caller's full live-qubit ledger. Only the call's own
-borrowed/private footprint is checked; unrelated data qubits remain symbolic.
+/-!
+# One saved opaque call over a physical data register
+
+This module certifies one saved opaque call over an arbitrary physical data register (`inData`,
+`dataScope`, `certificate`, `peak`). The closed-call roundtrip theorem replaces replay of the caller's
+full live-qubit ledger: only the call's own borrowed and private footprint is checked, and unrelated data
+qubits stay symbolic.
 -/
 namespace FormalRV.QParamSpecSys.ClosedCallMemoryOne
 open FormalRV.System.SysProg CallMemory CallMemoryClosedFamily

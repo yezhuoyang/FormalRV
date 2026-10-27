@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.Amplification.ResourceContraction
 import FormalRV.QParamSpecPPM.Regions.ApproximateHRegion
 
-/-! Unit amplification for the actual allocating H cell, obtained from its existing exact
-encapsulation and the proved contraction of its resource map. -/
+/-!
+# Unit amplification for the allocating H cell
+
+This module gives unit amplification for the actual allocating H cell, obtained from its exact
+encapsulation and the proved contraction of its resource map: `of_exact`, `leaf_bound`, `junk_bound`,
+`junk_lipschitz` and `single`.
+-/
 
 set_option autoImplicit false
 

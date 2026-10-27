@@ -2,18 +2,20 @@ import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 import FormalRV.QParamSpec.Hoare.GateAvoids
 
-/-! **A COHERENT (`∀α`) ROW FROM A GATE'S CLASSICAL ACTION** — the reverse bridge.
+/-!
+# Coherent rows from a gate's classical action
 
-If a gate is local to the wires a coherent row names and maps each named basis state `W(z)` to
-`W'(z)`, then the row `Σ z < N . α(z) * W(z) ⟹ Σ z < N . α(z) * W'(z)` holds at EVERY amplitude
-family: the prepared Σ-state is the amplitude-weighted sum of basis vectors, a gate acts on that
-sum term by term (`uc_eval_toUCom_acts_on_basis`), and `PreparedAt.block_of_avoids` carries the
-exact-state conclusion to every state whose marginal is that Σ-state.
+This module is the reverse bridge from basis behaviour to a coherent (`∀α`) row. If a gate is local to
+the wires a coherent row names and maps each named basis state `W(z)` to `W'(z)`, then the row
+`Σ z < N . α(z) * W(z) ⟹ Σ z < N . α(z) * W'(z)` holds at every amplitude family: the prepared Σ-state
+is the amplitude-weighted sum of basis vectors (`toVec_sum_amp`), a gate acts on that sum term by term,
+and `PreparedAt.block_of_avoids` carries the exact-state conclusion to every state whose marginal is
+that Σ-state. The main results are `preparedAt_of_gate_vectors`, `coherent_blockAt_of_gate_vectors`
+and `coherent_blockAt_of_gate`; §2 treats the double-Σ shape through `pairsBelow` and `toVec_sum2_amp`.
 
-The rail already reads a COHERENT row at a BASIS input
-(`CoherentCells.cellStep_of_coherent_blockAt`, used by `HoareSwapCells.source_cells`); this is
-the OTHER direction, for gate-only gadgets, and it is not yet registered in the aggregate or
-consumed by any row. -/
+The opposite direction, reading a coherent row at a basis input, is
+`CoherentCells.cellStep_of_coherent_blockAt`; this module serves gate-only gadgets.
+-/
 
 set_option autoImplicit false
 

@@ -1,9 +1,15 @@
 import FormalRV.QParamSpecSys.Machine.DecoderInputTime
 import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
-/-! The explicit input phase of one atomic decoder job uses the canonical opcode, timing,
-protocol and machine reservations. Input bandwidth is conservatively reserved for the whole job;
-compute follows transfer and its latency cannot be used to hide insufficient input bandwidth.
+/-!
+# Input phase of an atomic decoder job
+
+This module shows that the explicit input phase of one atomic decoder job uses the canonical opcode,
+timing, protocol and machine reservations: `duration`, `decoder_slot`, `traffic`,
+`every_duration_lower`, `member_load`, `certificate_lower`, `ready_inputs` and `decoded_at_completion`.
+Input bandwidth is conservatively reserved for the whole job; compute follows transfer and its latency
+cannot hide insufficient input bandwidth. `ge2021_minimum` evaluates the input finish time for one
+parameter set.
 -/
 namespace FormalRV.QParamSpecSys.SizedDecode
 open FormalRV.System.SysProg FormalRV.QEC.Parametric MachineContract

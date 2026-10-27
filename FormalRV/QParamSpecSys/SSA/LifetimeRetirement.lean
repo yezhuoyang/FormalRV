@@ -3,10 +3,13 @@ import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
 import FormalRV.QParamSpecSys.Execution.LifetimeFrame
 
 /-!
-Historical SSA and successful ownership execution make a released private name permanently
-absent. This is the structural premise needed to defer a quantum partial trace across the
-remaining local operations. It includes factory workspace and every actual touched key.
-No alternative lifetime checker or quantum interpretation of release is introduced.
+# Released private names stay absent
+
+This module proves that historical SSA and successful ownership execution make a released private name
+permanently absent: `step_untouched`, `run_untouched`, `live_origin`, `released_private`,
+`certificate_retired` and `certificate_retired_at`. This is the structural premise needed to defer a
+quantum partial trace across the remaining local operations. It includes factory workspace and every
+actual touched key. No alternative lifetime checker or quantum interpretation of release is introduced.
 -/
 
 namespace FormalRV.QParamSpecSys.LifetimeRetirement

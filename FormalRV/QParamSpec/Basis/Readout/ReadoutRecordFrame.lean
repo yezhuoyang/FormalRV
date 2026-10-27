@@ -3,8 +3,14 @@ import FormalRV.QParamSpec.Basis.RecordMixture
 import FormalRV.Verifier.ProofGate
 
 /-!
-The existing Born read of a selected data band ignores the existing release-record mixture
-on disjoint wires. No alternative event, density, or forgetting semantics is introduced.
+# Data-band Born reads ignore the release-record mixture
+
+This module proves that the existing Born read of a selected data band ignores the existing
+release-record mixture on disjoint wires: a physical X on a disjoint record wire leaves the read unchanged
+(`bandReadsProb_xConj_eq`), so does every record-mask branch (`bandReadsProb_flipBy_eq`), and the
+normalized release mixture has the core's selected data-band probability
+(`bandReadsProb_normalized_mix_eq`, `selected_band_normalized_mix_eq`). No alternative event, density,
+or forgetting semantics is introduced.
 -/
 
 set_option autoImplicit false

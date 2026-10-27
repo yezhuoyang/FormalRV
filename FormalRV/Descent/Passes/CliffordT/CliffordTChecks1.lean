@@ -1,6 +1,12 @@
 import FormalRV.Descent.Passes.CliffordT.CliffordTCerts
 
-/-! Kernel checks of the word certificates for `4 ≤ e ≤ 13`. -/
+/-!
+# Kernel checks of the Clifford+T word certificates, `4 ≤ e ≤ 13`
+
+This module checks in the kernel the word certificates of `CliffordTCerts` for the rotations by
+`±π/2^e` with `4 ≤ e ≤ 13`: the theorems `w4p_check`, `w4n_check`, ..., `w13n_check` state that
+the words for the positive and the negative angle pass `check` against `gammaCert`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

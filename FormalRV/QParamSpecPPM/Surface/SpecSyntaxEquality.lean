@@ -1,7 +1,12 @@
 import FormalRV.QParamSpec.QParam.QParamAst
 import FormalRV.Verifier.ProofGate
 
-/-! Decidable equality for checking parsed specification transformations. -/
+/-!
+# Decidable equality of specification expressions
+
+This module gives decidable equality for checking parsed specification transformations: `exprBeq` and
+`listBeq` compare expressions, and the `BEq`, `LawfulBEq` and `DecidableEq` instances for `SExpr` follow.
+-/
 
 set_option autoImplicit false
 

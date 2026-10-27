@@ -2,11 +2,14 @@ import FormalRV.QParamSpecPPM.Source.SourceExecution
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunCompiler
 
 /-!
-A checked producer for an arbitrary source run. The input checker inspects only supported gate
-syntax, evaluated addresses, and distinctness. Induction produces the dictionary certificate,
-source command and actual pending-compiler output. No gate identity is supplied by a program.
-This lower-level interface retains explicit resource and symbolic-exchange premises. The
-`CheckedRunCompilation` adapter derives the exchange premises from this checker, and
+# Checked certificate producer for source runs
+
+This module is a checked producer for an arbitrary source run. The input checker `check` (sound for
+`Admitted` by `checked`) inspects only supported gate syntax, evaluated addresses and distinctness.
+Induction produces the dictionary certificate, the source command and the actual pending-compiler output
+(`Admitted.produce`, `produce`, `produce_uniform`, `compiled`, `compiled_at`); no gate identity is
+supplied by a program. This lower-level interface keeps explicit resource and symbolic-exchange premises.
+The `CheckedRunCompilation` adapter derives the exchange premises from this checker, and
 `ScopedCheckedRunIntervals` derives compact resource obligations from scalar interval bounds.
 -/
 

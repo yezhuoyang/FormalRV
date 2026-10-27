@@ -4,8 +4,10 @@ import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 import FormalRV.QParamSpec.QParam.QParamBridge
 
 /-!
-A derived canonical range rule for coherent arithmetic with fresh fair records.
-It uses the maintained channel semantics and old-record transport theorem.
+# Canonical range rule for coherent arithmetic with fresh records
+
+This module proves `family_channel_range`, a derived canonical range rule for coherent arithmetic with
+fresh fair records. It uses the shared channel semantics and the old-record transport theorem.
 -/
 
 set_option autoImplicit false

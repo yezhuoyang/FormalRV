@@ -1,10 +1,15 @@
 import FormalRV.QParamSpecSys.Composition.ExecutionComposition
 
-/-! Injective physical-resource relocation. Quantum keys may cross register namespaces;
-classical record kinds remain fixed. Local instruction images still check allocation/release
-shape, complete operands, payloads, timing and record effects. This is the common execution
-transport behind the register-preserving compatibility API and borrowed-ancilla placement.
-No new machine interpreter or admission predicate is introduced. -/
+/-!
+# Injective physical-resource relocation
+
+This module relocates physical resources injectively. Quantum keys may cross register namespaces, while
+classical record kinds stay fixed (`Renaming`, `Renaming.ofIndices`, `Renaming.comp`). Local instruction
+images, `OpImage`, still check allocation and release shape, complete operands, payloads, timing and
+record effects; `memory_run`, `protocol_run` and `execution` transport the run. This is the common
+execution transport behind the register-preserving compatibility API and borrowed-ancilla placement. No
+new machine interpreter or admission predicate is introduced.
+-/
 namespace FormalRV.QParamSpecSys.ResourceTransport
 open FormalRV.System.SysProg FormalRV.QEC.Parametric
 set_option autoImplicit false

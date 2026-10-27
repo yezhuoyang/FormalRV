@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemory
 import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
 
-/-! Return a complete owned allocation using linear premises. This proves the existing lifetime
-transition, including shape, distinct identities, readiness and chronology. It avoids repeatedly
-searching the whole live ledger once per released key during a closed kernel computation. -/
+/-!
+# Releasing a whole owned allocation
+
+This module returns a complete owned allocation using linear premises (`keys_unique`, `step_all`,
+`memory`). It proves the lifetime transition, including shape, distinct identities, readiness and
+chronology, and avoids repeatedly searching the whole live ledger once per released key during a closed
+kernel computation.
+-/
 namespace FormalRV.QParamSpecSys.WholeAllocationRelease
 open FormalRV.System.SysProg Lifetimes
 set_option autoImplicit false

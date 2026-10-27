@@ -2,9 +2,16 @@ import FormalRV.QParamSpec.Basis.EncodingValidity
 import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 
 /-!
-A finite coset addition preserves the logical residue away from its final representative.
-The circuit theorem uses the existing relocated Cuccaro adder and its proved sum action.
-These are basis-state arithmetic facts, not a trace-distance or whole-program error bound.
+# Finite coset addition preserves the logical residue
+
+This module proves that a finite coset addition preserves the logical residue away from its final
+representative (`coset_add_index_lt`, `coset_add_lt`, `coset_add_residue`, `coset_add_failure_boundary`).
+The circuit theorems use the existing relocated Cuccaro adder and its proved sum action
+(`relocAdder_coset_residue`, `relocAdder_encReloc`, `relocAdder_coherent_sum`): the adder's coherent
+coset error is exactly its two boundary basis vectors (`coset_add_sum_boundary`,
+`relocAdder_coset_boundary`), and one normalized coherent coset addition has squared L2 vector error at
+most `2/2^cm` (`relocAdder_coset_squared_error`). These are basis-state arithmetic facts, not a
+trace-distance or whole-program error bound.
 -/
 
 set_option autoImplicit false

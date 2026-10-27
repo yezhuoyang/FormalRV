@@ -1,9 +1,15 @@
 import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 
 /-!
-Record partitions for conditional assertions. All projections are the maintained `bandProj`;
-all channel composition uses `c_eval`. A classical mixture has an explicit reconstruction
-equation. Equal diagonal branches alone do not imply that equation.
+# Record partitions for conditional assertions
+
+This module defines the record partition used by conditional assertions: `projector` (the shared
+`bandProj`), `branch` and `ClassicalOn`, with all channel composition through `c_eval`. It proves the
+projector algebra (`projector_hermitian`, `projector_idempotent`, `projector_sum`,
+`projector_orthogonal`), the branch algebra (`branch_branch`, `sum_branches_classical`,
+`eq_of_classical_branches`, `channel_of_branches`) and the Born weights of branches. A classical mixture
+has an explicit reconstruction equation; `diagonal_branches_are_insufficient` shows that equal diagonal
+branches alone do not imply it.
 
 This module supplies algebra only. It does not add a source clause or discharge a parsed row.
 -/

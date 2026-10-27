@@ -1,8 +1,14 @@
 import FormalRV.QParamSpecPPM.Allocator.ContextualAllocation
 import FormalRV.QParamSpecPPM.Capsules.HCompilerCertificate
 
-/-! Exact allocator transport through printed sequence association. The evolving record map
-is recovered from the real allocator at each split and is preserved by each composition. -/
+/-!
+# Allocator transport through sequence association
+
+This module transports the allocator exactly through printed sequence association. The evolving record
+map is recovered from the real allocator at each split and is preserved by each composition. The main
+results are `AllocatedAs.unique`, `AllocatedAs.app_inv`, `AllocatedAs.app_assoc` and
+`AllocatedAs.seqAll_append`.
+-/
 
 set_option autoImplicit false
 

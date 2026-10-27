@@ -1,9 +1,15 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordAssertion
 import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 
-/-! Algebra for retaining several source-authored record bands. The existing band
-projectors and selectedRecord meaning are used throughout. No parser extension or
-third-loop source contract is installed by these lemmas. -/
+/-!
+# Joint selection of several record bands
+
+This module gives the algebra for retaining several source-authored record bands, using the band
+projectors and the `selectedRecord` meaning throughout. It proves that band projectors and selections
+commute (`projectors_commute`, `sandwich_commute`, `selected_commute`), that selection preserves
+classicality (`selected_preserves_classical`), and `joint_reconstruction`. No parser extension or
+third-loop source contract is installed by these lemmas.
+-/
 
 set_option autoImplicit false
 

@@ -4,9 +4,16 @@ import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.QParamSpec.Basis.ForgetMix
 
 /-!
-Convex transport for the existing density-matrix event meaning and the exact record mixture
-used by coherent measured release. All branches use the same event and the same weights.
-The record mixture remains a density matrix; no pure superposition replaces its branches.
+# Convex event-error transport for density-matrix mixtures
+
+This module transports event-probability error bounds through convex mixtures, for the existing
+density-matrix event meaning and the exact record mixture used by coherent measured release. All
+branches use the same event and the same weights (`diagonal_mixture_error`, `pure_mixture_error`), and the
+parsed `Pr[predicate]` meaning is linear (`eventProb_add`, `eventProb_smul`) and obeys the same transport
+(`eventProb_mixture_error`). For the release mixture, `normalized_mix_eq_sum`,
+`record_mix_eventProb_error`, `forgetRest_normalized_mix`, `flipBy_born_error`, `record_mix_born_error`
+and `record_mix_isometry_error` give the bounds. The record mixture remains a density matrix; no pure
+superposition replaces its branches.
 -/
 
 set_option autoImplicit false

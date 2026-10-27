@@ -2,8 +2,13 @@ import FormalRV.QParamSpecSys.Composition.ResourceTransport
 import FormalRV.QParamSpecSys.Services.GadgetServices
 import FormalRV.QParamSpecSys.Core.BoundsProofs
 
-/-! Physical-resource relocation preserves the existing six service axes, including factory traffic.
-The reservation belongs to the same machine and interval; it is reused without replaying checks.
+/-!
+# Service axes under physical-resource relocation
+
+This module proves that physical-resource relocation preserves the six service axes, including factory
+traffic: `OpImage.weight`, `factory_contract`, `service_load`, `service_peak` and `service_check`, with
+`group` transporting a certified group. The reservation belongs to the same machine and interval, so it
+is reused without replaying checks.
 -/
 namespace FormalRV.QParamSpecSys.ResourceTransport
 open FormalRV.System.SysProg MachineContract GadgetServices

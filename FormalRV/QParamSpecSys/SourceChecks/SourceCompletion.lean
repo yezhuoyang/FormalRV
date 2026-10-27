@@ -1,10 +1,14 @@
 import FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
 
 /-!
-Completion of the concrete source schedule includes call returns, even for empty callees.
-This supplements canonical primitive admission; it is not a schedule-independent lower bound.
-Bindings and physical operation instantiation use Materialize's existing definitions. The event
-relation retains source call boundaries that disappear from the primitive operation list.
+# Completion of the concrete source schedule
+
+This module checks completion of the concrete source schedule, including call returns, even for empty
+callees: `Event` is the source event relation, `check` with `check_sound` decides completion, and
+`Certificate.all_events_finish` is the certificate's guarantee. The event relation keeps source call
+boundaries that disappear from the primitive operation list; bindings and physical operation
+instantiation use `Materialize`'s definitions. This supplements canonical primitive admission; it is not
+a schedule-independent lower bound.
 -/
 namespace FormalRV.QParamSpecSys.SourceCompletion
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Materialize

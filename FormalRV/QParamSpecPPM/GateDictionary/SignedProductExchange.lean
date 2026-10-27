@@ -1,9 +1,15 @@
 import Mathlib.Data.Matrix.Basic
 import FormalRV.Verifier.ProofGate
 
-/-! Exchange of products with a checked anticommutation parity. Individual
-factors may anticommute: two negative exchanges cancel. No factorwise commuting
-assumption is substituted for the compiler's parity decision. -/
+/-!
+# Exchange of products with a checked anticommutation parity
+
+This module exchanges products of factors under a checked anticommutation parity. Individual factors may
+anticommute, and two negative exchanges cancel: `twist` applies a sign, `parity`, `rowParity` and
+`wordParity` count anticommutations, and `one_product`, `products` and `checked_products` are the
+exchange results (`fold_sound`, `step_sound` for the checker). No factorwise commuting assumption is
+substituted for the compiler's parity decision.
+-/
 
 set_option autoImplicit false
 

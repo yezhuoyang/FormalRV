@@ -1,9 +1,14 @@
 import FormalRV.Compile.Index.IndexNormalization
 import FormalRV.Compile.Lowering.Loops.LoopReservation
 
-/-! Additive clock decomposition used before release-endpoint analysis. A successful
-decomposition is exact for every scalar and table environment. No rule cancels through
-truncated subtraction. Whole-trace completion and resource translation reuse ClockTranslation. -/
+/-!
+# Additive clock decomposition
+
+This module gives the additive clock decomposition used before release-endpoint analysis: `add` and
+`residual`, with `add_eval`, `residual_eval`, `guarded_max` and `guarded_residual_max`. A successful
+decomposition is exact for every scalar and table environment, and no rule cancels through truncated
+subtraction.
+-/
 namespace FormalRV.QParamSpecSys.ClockResidual
 open FormalRV.QEC.Parametric
 

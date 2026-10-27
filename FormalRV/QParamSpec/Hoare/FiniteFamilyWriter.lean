@@ -1,9 +1,12 @@
 import FormalRV.QParamSpec.Basis.Rail
 
 /-!
-Finite coherent writer envelopes using the existing Ket.toVec and basisOf
-semantics. Bounds and coefficients may depend on enclosing source binders;
-their evaluated values are explicit premises rather than a second evaluator.
+# Finite coherent writer envelopes
+
+This module expresses finite coherent writer envelopes through the shared `Ket.toVec` and `basisOf`
+semantics. `sum_toVec` writes the meaning of a source sum as a finite set sum, and `fourSum`, `indices4`
+and `fourSum_toVec` do the same for a four-index family. Bounds and coefficients may depend on
+enclosing source binders; their evaluated values are explicit premises rather than a second evaluator.
 -/
 
 set_option autoImplicit false

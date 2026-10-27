@@ -2,10 +2,16 @@ import FormalRV.QParamSpecPPM.Semantics.ApproximateSource
 import FormalRV.QParamSpec.QParam.QParamEval
 
 /-!
-Parsed specification transformation for local compilation certificates. The supplied compiler
-budget is an obligation, not a theorem inferred from a sum of synthesis requests. An absent
-compiler bound denotes zero. Source approximation is scaled by the explicitly supplied
-continuity bound for the same resource map used by the local compilation certificate.
+# Error-bound transformation of parsed specifications
+
+This module transforms parsed specifications for local compilation certificates: `combine`, `assertion`
+and `block` add the compiler budget and the continuity-scaled source error, and `sameClauses`,
+`declaration_preserved`, `error_value`, `wellFormed` and `assertion_of_source` prove the transformation
+sound; `TotalErrorMatches` relates a target to its source. The supplied compiler budget is an
+obligation, not a theorem inferred from a sum of synthesis requests, and an absent compiler bound denotes
+zero (`compilerOption`). Source approximation is scaled by the explicitly supplied continuity bound for
+the same resource map used by the local compilation certificate; `under_budget_rejected` shows that an
+under-budgeted handwritten replacement cannot discharge the emitted recurrence.
 -/
 
 set_option autoImplicit false

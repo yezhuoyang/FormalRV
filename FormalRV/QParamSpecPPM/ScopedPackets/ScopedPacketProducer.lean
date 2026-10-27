@@ -10,12 +10,17 @@ import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedAssociation
 import FormalRV.QParamSpecPPM.ScopedPackets.ControlledRzTruncation
 import FormalRV.QParamSpecPPM.ScopedPackets.CliffordRunPacket
 
-/-! A structural producer indexed by the existing source and scoped target syntax.
-Admission contains local syntax checks, parameter hygiene and scalar layout bounds only.
-Induction constructs every child quantum packet, including nested calls and loop bodies.
-Actual compilation, policy resolution and scoped-output pins are checked at the endpoint;
-they are not assumed to commute with substitution or independently closed source sequences.
-This is a sound admitted fragment, not completeness for the whole pending compiler. -/
+/-!
+# Structural packet producer indexed by source and scoped target syntax
+
+This module defines a structural producer indexed by the source and scoped target syntax. Admission, the
+inductive `Checked`, contains local syntax checks, parameter hygiene and scalar layout bounds only (with
+`loopInside`, `loopAfter`, `rzBounds`, `measurementBounds` and `retainedFrameBounds`). Induction in
+`produce` constructs every child quantum packet, including nested calls and loop bodies. Actual
+compilation, policy resolution and scoped-output pins are checked at the endpoint; they are not assumed
+to commute with substitution or with independently closed source sequences. This is a sound admitted
+fragment, not completeness for the whole pending compiler.
+-/
 
 set_option autoImplicit false
 

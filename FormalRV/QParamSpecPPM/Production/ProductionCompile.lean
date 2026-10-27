@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.Production.ProductionDraft
 
-/-! Actual compiler derivations, policy resolution and scoped outputs used by the frontend.
-Every successful result carries kernel-checked equations for the existing passes. -/
+/-!
+# Production compiler derivations used by the frontend
+
+This module packages the actual compiler derivations, policy resolution and scoped outputs used by the
+frontend. `compileAt` produces an `At` record (with `At.raw`), and every successful result carries
+kernel-checked equations for the compiler passes (`At.compilation`, `At.pins`).
+-/
 
 set_option autoImplicit false
 

@@ -1,17 +1,28 @@
 import FormalRV.QParamSpecSys.Execution.Lifetimes
 
 /-!
-Routing and classical-record discipline for the same finite trace checked by `Lifetimes`.
+# Routing and classical-record protocol for system traces
 
-Every two-qubit gate needs a completed route containing both operands. A release, fresh allocation,
-or overlapping route invalidates the previous route capability. Syndrome outputs remain pending
-until an explicit decoder reads them. Syndrome-controlled operations wait for decoding to finish.
-The final check refuses orphan syndrome outputs. Measurement does not release a qubit.
+This module checks routing and classical-record discipline for the same finite trace checked by
+`Lifetimes`. It defines `Record`, `Route` and `State`, the readiness tests `rawReady`, `controlReady`,
+`frameReady` and `routeReady`, the transition `validStep`, `advance`, `step` and `run`, `complete`, and
+`check`. It proves `run_sound` for the `Execution` relation and the guarantees
+`gate_has_ready_route`, `decode_has_ready_inputs`, `frame_inputs_are_decoded` and
+`frame_has_decoded_inputs`.
+
+## Rules
+
+Every two-qubit gate needs a completed route containing both operands. A release, fresh allocation or
+overlapping route invalidates the previous route capability. Syndrome outputs stay pending until an
+explicit decoder reads them, and syndrome-controlled operations wait for decoding to finish. The final
+check refuses orphan syndrome outputs. Measurement does not release a qubit.
+
+## Scope
 
 This is a protocol certificate, not a proof that a measured operator is the requested stabilizer or
-that a decoder corrects physical faults. Input classical records are an explicit caller premise.
-Record overwrites and symbolic synthesis are refused. Calls, loops and runtime guards use the same
-fail-closed flattening boundary as the allocation checker; no body projection is certified.
+that a decoder corrects physical faults. Input classical records are an explicit caller premise. Record
+overwrites and symbolic synthesis are refused. Calls, loops and runtime guards use the same fail-closed
+flattening boundary as the allocation checker; no body projection is certified.
 -/
 
 namespace FormalRV.QParamSpecSys.Protocol

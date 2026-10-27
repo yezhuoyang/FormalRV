@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecPPM.Amplification.ResourceAmplificationBounds
 
-/-! Sharper bounds for recorded measurements on distinct wires. These are bounds for the
-actual channels, not an assumption that arbitrary resetting channels contract operator norm. -/
+/-!
+# Sharper bounds for recorded measurements on distinct wires
+
+This module gives sharper bounds for recorded measurements on distinct wires: `dephase_bound`,
+`recorded_channel` and `recorded_bound`, composed through `seq_bound` and `unitary_bound` into
+`quarter_bound` and `quarter_lipschitz`. These are bounds for the actual channels, not an assumption that
+arbitrary resetting channels contract the operator norm.
+-/
 
 set_option autoImplicit false
 

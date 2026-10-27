@@ -1,5 +1,12 @@
 import FormalRV.QParamQEC.Syntax
 
+/-!
+# Typed QEC input of the extraction-target example
+
+This module holds, as data, the exact OCaml input AST of the extraction-target example as a
+`FormalRV.QParamQEC.Syntax.File` value `source`, exported by `compiler/test/extraction_targets.ml`.
+-/
+
 namespace FormalRV.Examples.ExtractionTargets
 -- Exact compiler input data, including extraction metadata absent from surface syntax.
 def source : FormalRV.QParamQEC.Syntax.File :=

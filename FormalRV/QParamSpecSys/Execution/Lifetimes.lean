@@ -2,16 +2,23 @@ import FormalRV.QParamSpecSys.Core.Spec
 import FormalRV.Verifier.ProofGate
 
 /-!
-An explicit allocation ledger for the existing system AST and nanosecond timing table.
+# Allocation ledger for finite system regions
 
-This certificate checks finite, straight-line regions. Calls, loops and runtime guards are refused
-by `flatten`; they require a separately justified composition rule, rather than the last-iteration
-projection used by the reporting walks. The initial live sites are an explicit caller obligation.
-Measurement preserves ownership. Only `releaseAncilla` releases it, including factory workspace.
+This module defines an explicit allocation ledger for the system AST and nanosecond timing table: keys,
+`Lease` and `Ledger`, the per-operation key lists (`allocationKeys`, `workspaceKeys`, `releasedKeys`,
+`usedKeys`), the transition `validStep`, `advance`, `step` and `run`, and the whole-program `check`. It
+proves validity, ownership, peak and uniqueness facts such as `step_owned_ready`, `run_peak_mono`,
+`run_unique`, `run_peak_attained` and `prefix_live_le_final_peak`.
 
-The checker validates identities, allocation widths, allocation readiness, operation exclusion and
-release readiness. It does not establish a stabilizer circuit's quantum meaning, syndrome decoding
-completeness, or a physical implementation of a factory. Those remain separate contracts.
+## Scope
+
+This certificate checks finite, straight-line regions. Calls, loops and runtime guards are refused by
+`flatten` (`unsupported_refused`); they require a separately justified composition rule rather than the
+last-iteration projection used by the reporting walks. The initial live sites are an explicit caller
+obligation. Measurement preserves ownership; only `releaseAncilla` releases it, including factory
+workspace. The checker validates identities, allocation widths, allocation readiness, operation exclusion
+and release readiness. It does not establish a stabilizer circuit's quantum meaning, syndrome decoding
+completeness or a physical implementation of a factory; those are separate contracts.
 -/
 
 namespace FormalRV.QParamSpecSys.Lifetimes

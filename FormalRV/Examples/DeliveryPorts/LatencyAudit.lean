@@ -1,8 +1,13 @@
 import FormalRV.Examples.DeliveryPorts.Resources
 import FormalRV.QParamSpecSys.Certificate.FactoryAdmission
 
-/-! Reuse actual compiler-emitted Steane T and CCZ files and their authored contracts.
-Only the machine hold is corrupted; output ports, workspace and factory contracts stay fixed. -/
+/-!
+# Factory hold-time corruption refused for emitted delivery files
+
+This module reuses the actual compiler-emitted Steane T and CCZ files and their authored contracts.
+`positive_controls` admits them, and `shortened_factory_holds_refused` shows that corrupting only the
+machine hold is refused; output ports, workspace and factory contracts stay fixed.
+-/
 
 namespace FormalRV.Examples.DeliveryPorts.LatencyAudit
 

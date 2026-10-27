@@ -1,10 +1,16 @@
 import FormalRV.Examples.Primer.MzCheckedCompilation
 import FormalRV.Examples.Primer.MzArtifactChannel
 
-/-! Both semantic columns of the actual printed Primer `mz` gadget. The raw compiler
-certificate is checked separately; the printed parity measurement is connected through its
-actual clean-syndrome circuit. The only imported semantic assumption is the source outcome
-specification, exactly as at the compiler's source-proof boundary. -/
+/-!
+# Semantic columns of the printed Primer `mz` gadget
+
+This module proves both semantic columns of the actual printed Primer `mz` gadget. The raw compiler
+certificate is checked separately; the printed parity measurement is connected through its actual
+clean-syndrome circuit (`printed_denote`, `printed_input_channel`). `printed_quantum_spec`,
+`printed_outcomes_spec` and `semantic_spec` give the quantum post-condition and the outcome column
+between the pre- and post-assertions `pre` and `post`. The only imported semantic assumption is the
+source outcome specification, exactly as at the compiler's source-proof boundary.
+-/
 
 set_option autoImplicit false
 

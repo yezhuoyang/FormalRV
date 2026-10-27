@@ -2,9 +2,10 @@ import Mathlib.Data.Int.ModEq
 import Mathlib.Algebra.Order.Ring.Abs
 
 /-!
-Canonical balanced-residue and good-pair definitions, recovered unchanged from
-`d76de297^`. The former module also contained unrelated classical recovery and
-abstract success interfaces; those are not needed by the probability analysis.
+# Balanced residues and good pairs for Ekerå–Håstad
+
+This module defines the canonical balanced residue `cresid` and the good-pair predicate `EHGoodPair`
+used by the Ekerå–Håstad probability analysis.
 -/
 
 namespace FormalRV.Shor.EkeraHastad.EkeraHastad

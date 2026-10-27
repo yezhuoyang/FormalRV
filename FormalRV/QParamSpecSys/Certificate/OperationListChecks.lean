@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecSys.Certificate.ResourceReflection
 
-/-! Check instruction-local Boolean obligations in the existing reflected list chunks.
-Each chunk is checked synchronously by the kernel. The final proof uses `List.all_append`;
-no native Boolean result, list reordering or unchecked equality is used as a proof. -/
+/-!
+# Kernel checks of instruction-local obligations
+
+This module defines the tactic `sys_check_operations`, which checks instruction-local Boolean
+obligations in the reflected list chunks. Each chunk is checked synchronously by the kernel, and the
+final proof uses `List.all_append` (`checked_append`, `append_equal`, `checked_equal`); no native Boolean
+result, list reordering or unchecked equality is used as a proof.
+-/
 namespace FormalRV.QParamSpecSys.OperationListChecks
 open FormalRV.System.SysProg
 

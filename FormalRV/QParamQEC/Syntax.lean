@@ -2,10 +2,17 @@ import FormalRV.QParamPPM.Ast
 import FormalRV.QParamQEC.IdxExpr
 
 /-!
-The executable QEC syntax. This is the information-bearing image of `compiler/lib/qec_ast.ml`.
-The older `QEC.Kernel` syntax is a resource projection and cannot describe the preparations,
-record selectors, or dependent merged-code declarations needed for quantum correctness.
-Indices, loops and calls remain symbolic. Depth fields are compiler binding metadata.
+# Executable QEC syntax
+
+This module defines the executable QEC syntax, the information-bearing image of
+`compiler/lib/qec_ast.ml`: bands and logical factors (`Band`, `LFactor`, `LTarget`), classical registers
+and selectors (`CReg`, `CSel`), merged blocks, splits and extractions (`MergedBlock`, `SplitSite`,
+`ExtractSite`), statements and programs (`Stmt`, `Prog`, with `Prog.spine`), gadgets (`Gadget`,
+`Formal`, `Totals`), signed code rows and code declarations (`CodeOper`, `CodePhase`, `CodeGate`,
+`CodeBlock`), noise declarations (`NoiseDecl`), and the target and source files `File` and `SourceFile`.
+The `QEC.Kernel` syntax is a resource projection and cannot describe the preparations, record selectors,
+or dependent merged-code declarations needed for quantum correctness. Indices, loops and calls remain
+symbolic. Depth fields are compiler binding metadata.
 -/
 
 namespace FormalRV.QParamQEC.Syntax

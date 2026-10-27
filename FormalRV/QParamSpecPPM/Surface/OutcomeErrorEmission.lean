@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.Surface.OutcomeErrorSurface
 import FormalRV.QParamSpec.QParam.QParamMeaning
 
-/-! Conservative probability-budget emission. This produces proof obligations: the eventual
-certificate must prove the input density norm bound and the readout width bound. -/
+/-!
+# Conservative probability-budget emission
+
+This module defines `annotate`, a conservative probability-budget emission. It produces proof
+obligations: the eventual certificate must prove the input density norm bound and the readout width
+bound.
+-/
 
 set_option autoImplicit false
 

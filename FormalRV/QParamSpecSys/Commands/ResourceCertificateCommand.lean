@@ -18,14 +18,19 @@ import FormalRV.QParamSpecSys.CallExecution.LifetimeSelectionReturn
 import FormalRV.QParamSpecSys.Certificate.VerifiedResourceReindex
 
 /-!
-Reusable proof production for a finite, explicitly witnessed system file. The command reads the
-actual file and fills the existing certificate records. Every admission condition and both
-reflected-data equations are kernel checked. It neither supplies missing parameters nor changes
-the machine, schedule, program budget or unsupported-operation boundary.
+# Resource certificate commands for witnessed system files
 
-Run once in a fresh namespace. The resulting `certificate` can be used with all general resource,
-composition and pool theorems. Factory contracts are read for the two supported output species;
-missing contracts are never replaced with free factory service.
+This module defines the commands `sys_certify_resources` and `sys_certify_scheduled_resources`, which
+produce resource proofs for a finite, explicitly witnessed system file. The command reads the actual file
+and fills the certificate records. Every admission condition and both reflected-data equations are
+kernel checked. It neither supplies missing parameters nor changes the machine, schedule, program budget
+or unsupported-operation boundary.
+
+## Use
+
+Run the command once in a fresh namespace. The resulting `certificate` can be used with all general
+resource, composition and pool theorems. Factory contracts are read for the two supported output
+species; missing contracts are never replaced with free factory service.
 -/
 
 namespace FormalRV.QParamSpecSys.ResourceCertificateCommand

@@ -2,9 +2,14 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.Basis.Readout.Readout
 
-/-! Coherent record-only readout, using the existing `roChain` and label invariants.
-The channel reads the source without resetting it. This is the final Cain–Xu and GE
-program sweep, distinct from the `mzInto` reset sweep. -/
+/-!
+# Coherent record-only readout
+
+This module proves coherent record-only readout using `roChain` and its label invariants. The channel
+reads the source without resetting it: `roLoop_pair` and `roLoop_superposition` give the coherent
+transfer, and `writeCell_frame` and `roLoop_frame` the frame facts. This is the final Cain–Xu and GE
+program sweep, distinct from the `mzInto` reset sweep.
+-/
 
 set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare

@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecSys.Core.Schedule
 import FormalRV.Verifier.ProofGate
 
-/-! Controls for system guards, signed rotations, and static resource projections.
-Named theorems are kernel checked; the final section contains executable synthetic regressions.
-These concern syntax preservation and enabled-branch reservations, not quantum execution. -/
+/-!
+# Controls for system guards, signed rotations and resource projections
+
+This module holds controls for system guards, signed rotations and static resource projections. Named
+theorems such as `signed_rotation_magic`, `guard_reserves_instruction`, `guarded_release_keeps_live` and
+`saturation_cap_is_load_bearing` are kernel checked; the final section contains executable synthetic
+regressions. These concern syntax preservation and enabled-branch reservations, not quantum execution.
+-/
 
 namespace FormalRV.QParamSpecSys.ControlTests
 

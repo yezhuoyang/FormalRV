@@ -2,13 +2,20 @@ import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 import FormalRV.QParamSpecSys.Core.PoolEmbedding
 
 /-!
-Persistent physical-slot placement for the existing lifetime ledger. A placement is only
-auxiliary proof data: the allocation transitions, identities, readiness and peak computation
-remain those of Lifetimes. Retained names keep their slots across every instruction.
+# Persistent physical-slot placement for the lifetime ledger
 
-Slots are homogeneous capacity units. This does not establish geometric packing, routing
-latency, reset/partial-trace semantics or a physical factory implementation. A returned slot
-is not presumed to contain a fresh quantum state; reuse still requires the checked reset.
+This module gives persistent physical-slot placement for the lifetime ledger. A `Placement` is only
+auxiliary proof data: the allocation transitions, identities, readiness and peak computation stay those
+of `Lifetimes`, and retained names keep their slots across every instruction (`Stable`,
+`step_placement`). `Realizes` relates a run to a placement (`Realizes.run`, `Realizes.append`,
+`Realizes.split`, `Realizes.peak_le`), and `run_realizes`, `initial_pool_minimal`,
+`certificate_realizes` and `certificate_pool_minimal` are the main results.
+
+## Scope
+
+Slots are homogeneous capacity units. This does not establish geometric packing, routing latency, reset
+or partial-trace semantics, or a physical factory implementation. A returned slot is not presumed to
+contain a fresh quantum state; reuse still requires the checked reset.
 -/
 
 namespace FormalRV.QParamSpecSys.PoolRealization

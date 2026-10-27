@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotation
 
-/-! Scalar interval bounds discharge the concrete primitive resource obligations.
-Positive T uses two actual preparations; negative T uses three. -/
+/-!
+# Scalar interval bounds for primitive resource obligations
+
+This module discharges the concrete primitive resource obligations from scalar interval bounds. `preps`
+counts the preparations of a rotation (positive T uses two actual preparations, negative T three) and
+`records` the corresponding record count; `quarter_resources`, `ready`, `clean_bounds` and `touched_bounds`
+are the resulting obligations.
+-/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.PrimitiveInterval
 open FormalRV.Framework FormalRV.Shor.Program.GateLang FormalRV.QParamPPM

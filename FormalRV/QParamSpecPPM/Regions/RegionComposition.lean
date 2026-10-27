@@ -1,9 +1,15 @@
 import FormalRV.QParamSpecPPM.Capsules.JunkFoldSupport
 import FormalRV.QParamSpecPPM.Capsules.ResourceCommutation
 
-/-! Sequential local certificates with an explicit interval of fresh VM records.
-Only the parity workspace is shared. The record interval advances monotonically.
-The retained register includes both source data and source output records. -/
+/-!
+# Sequential local certificates over fresh record intervals
+
+This module composes local certificates sequentially over an explicit interval of fresh VM records.
+`pool` is the clean pool of an interval (`mem_pool`, `pool_sub`, `pool_bounds`), `Capsule` is the local
+certificate, and `Capsule.seq` and `exact_operation` compose and create capsules. Only the parity
+workspace is shared, and the record interval advances monotonically. The retained register includes both
+source data and source output records.
+-/
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.RegionComposition

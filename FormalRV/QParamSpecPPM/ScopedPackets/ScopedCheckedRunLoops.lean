@@ -1,10 +1,15 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunBackward
 import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedNormalization
 
-/-! A mechanical descending-loop producer for arbitrary admitted coherent bodies. One
-symbolic family of syntax checks and scalar bounds supplies every child packet. The actual
-allocator body pin is constructed even when the loop has zero iterations. Source execution,
-resource preservation, applied frames, and the parent error recurrence are outputs.
+/-!
+# Descending-loop producer for admitted coherent bodies
+
+This module is a mechanical descending-loop producer for arbitrary admitted coherent bodies. One symbolic
+family of syntax checks and scalar bounds (`BodySyntax`, `Bounds`) supplies every child packet, and the
+actual allocator body pin is constructed even when the loop has zero iterations
+(`BodySyntax.allocated`). `forRangeDown` is the main result: source execution, resource preservation,
+applied frames and the parent error recurrence are its outputs, with `ideal`, `physical`, `resourceMap`
+and `resourceAmp` naming the loop's parts.
 -/
 
 set_option autoImplicit false

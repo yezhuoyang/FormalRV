@@ -2,9 +2,16 @@ import FormalRV.QParamSpecPPM.Resources.ResourceUsage
 import FormalRV.QParamSpec.QParam.QParamEval
 
 /-!
-Resource expressions use the existing specification language. Loop counts are differences of
-prefix sums, so both bounds are evaluated outside the loop binder. No caller expression is
-substituted beneath a new binder. Calls use ordinary specification function application.
+# Resource expressions in the specification language
+
+This module derives resource expressions in the specification language. `index` translates indices,
+`Counts` with `Counts.add` and `Counts.interval` holds the derived counts, `Functions` and
+`SynthesisNames` describe calls and pending synthesis, `derive` computes the counts and `render` prints
+them. Loop counts are differences of prefix sums, so both bounds are evaluated outside the loop binder,
+and no caller expression is substituted beneath a new binder; calls use ordinary specification function
+application. `interval_value` and `interval_meas_reserved` are the value lemmas.
+
+## Scope
 
 The derivation is syntax, not a resource certificate. Its results must be checked against
 `ResourceUsage.reserved`, and unresolved synthesis profiles remain explicit obligations.

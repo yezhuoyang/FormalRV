@@ -1,8 +1,14 @@
 import FormalRV.QParamSpecSys.CallMemory.CallMemory
 
-/-! Reuse a primitive lifetime derivation for the canonical call-memory interpreter.
-The incoming allocation, readiness times, order and recorded peak are unchanged. This rule
-requires an event stream consisting entirely of primitives; it cannot erase opaque call frames. -/
+/-!
+# Primitive lifetime derivations in the call-memory interpreter
+
+This module reuses a primitive lifetime derivation for the canonical call-memory interpreter: `state`
+embeds a ledger, `step` and `run` transfer the derivation, and `certificate`, `from_ordered` and
+`of_storage` build call-memory certificates. The incoming allocation, readiness times, order and recorded
+peak are unchanged. This rule requires an event stream consisting entirely of primitives
+(`unsorted_primitives`, `events_primitives`); it cannot erase opaque call frames.
+-/
 namespace FormalRV.QParamSpecSys.PrimitiveCallMemory
 open FormalRV.System.SysProg
 set_option autoImplicit false

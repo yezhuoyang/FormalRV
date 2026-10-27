@@ -1,8 +1,12 @@
 import FormalRV.QParamSys.FromSys
 
-/-! Reflect a parsed source into bounded definitions without changing its tree.
-Chunks are ordinary transparent constants, not assumed contracts or proof axioms.
-Calls, guards, loop binders, instruction order and every operand remain unchanged. -/
+/-!
+# Reflecting a parsed system source into bounded definitions
+
+This module defines the command `sys_def_shared`, which reflects a parsed source into bounded definitions
+without changing its tree. Chunks are ordinary transparent constants, not assumed contracts or proof
+axioms. Calls, guards, loop binders, instruction order and every operand stay unchanged.
+-/
 namespace FormalRV.QParamSpecSys.SharedSource
 open Lean Elab Command Term FormalRV.System.SysProg FormalRV.QParamSys.Parser
 

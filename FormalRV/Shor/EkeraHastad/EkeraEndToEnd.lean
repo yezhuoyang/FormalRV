@@ -4,9 +4,14 @@ import FormalRV.Shor.EkeraHastad.EkeraHastad
 import FormalRV.Verifier.ProofGate
 
 /-!
-The existing integer-label Ekerå–Håstad probability formula and its analytic bound.
-Recovered from d76de297^ for the nonzero-event proof. The former factoring capstone
-is omitted: this module claims no connection to a parsed modular-arithmetic program.
+# Ekerå–Håstad integer-label probability and its analytic bound
+
+This module defines the integer-label Ekerå–Håstad probability formula `ehProb` and proves its analytic
+bound: `ehProb_ge_of_good` bounds each good outcome, `goodOutcomes` and `kPair` (`kPair_good`) pick the
+good pairs, and `ehShor_per_run_ge_eighth` shows that the good pairs carry total probability at least
+`1/8`. The
+nonzero-event proof builds on it. This module claims no connection to a parsed modular-arithmetic
+program.
 -/
 
 namespace FormalRV.Shor.EkeraHastad.EkeraEndToEnd

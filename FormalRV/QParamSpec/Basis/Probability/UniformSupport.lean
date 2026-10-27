@@ -1,9 +1,13 @@
 import FormalRV.QParamSpec.Basis.BasisAct
 
 /-!
-Equal-amplitude finite sums of the existing computational basis vectors. Injective
-physical labels give exact support coefficients and normalization; these are algebraic
-properties of `f_to_vec`, not an alternative definition of a quantum state.
+# Equal-amplitude sums of computational basis vectors
+
+This module studies equal-amplitude finite sums of the existing computational basis vectors. Injective
+physical labels give exact support coefficients and normalization (`basis_sum_coeff`, `family_coeff`,
+`family_normSq`, `family_normalized`), and a proved physical permutation transports them
+(`family_after_permutation`). These are algebraic properties of `f_to_vec`, not an alternative definition
+of a quantum state.
 -/
 
 set_option autoImplicit false

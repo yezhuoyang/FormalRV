@@ -1,9 +1,13 @@
 import FormalRV.QParamSpecSys.Execution.Lifetimes
 
 /-!
-Local admission and foreign-frame rules for the existing lifetime transition.
-The global clock is supplied separately: independence cannot justify time going backwards.
-Foreign leases retain both their keys and busyUntil values, in their original list order.
+# Local admission and foreign frames for the lifetime transition
+
+This module gives local admission and foreign-frame rules for the lifetime transition: `opened` and
+`touched` name an operation's keys, `validStep_of_local_agreement` and `step_of_local_agreement` admit a
+step from local agreement, and `advance_preserves_disjoint_live` and `step_preserves_disjoint_live` frame
+foreign leases. The global clock is supplied separately, since independence cannot justify time going
+backwards. Foreign leases keep both their keys and `busyUntil` values in their original list order.
 Neither rule equates peaks or clocks, commutes operations, or introduces another interpreter.
 -/
 

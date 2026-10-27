@@ -2,10 +2,14 @@ import FormalRV.QParamSpec.Basis.Readout.FourierReadout
 import FormalRV.QParamSpec.Basis.BasisAct
 
 /-!
-The maintained coherent Born formula grouped by a physical label. The hypotheses specify
-the bits read by a band and collisions of actual computational basis indices. They do not
-assume a probability distribution. Coset instantiations must retain both representative
-indices in the label until their normalization is summed.
+# Coherent Born formula grouped by a physical label
+
+This module groups the maintained coherent Born formula by a physical label: `bandReadsProb_eq_fibre_sum`
+writes the band Born read of a coherent family as a squared-amplitude fibre sum, and
+`bandReadsProb_eq_finite_fibre_sum` does so for a finite structured label. The hypotheses specify the bits
+read by a band and collisions of actual computational basis indices; they do not assume a probability
+distribution. Coset instantiations must retain both representative indices in the label until their
+normalization is summed.
 -/
 
 set_option autoImplicit false

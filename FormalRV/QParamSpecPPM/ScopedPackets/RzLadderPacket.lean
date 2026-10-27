@@ -1,8 +1,14 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.RzTruncationPacket
 
-/-! A symbolic Rz loop produced from one reusable local packet. The actual compiler,
-explicit truncation policy, and scoped allocator all preserve the loop. The enclosing
-approximation is derived by `Packet.forRange`, including the zero-trip case. -/
+/-!
+# Symbolic Rz loop from one reusable packet
+
+This module produces a symbolic Rz loop (`source`, compiled to `raw` and resolved to `target`) from one
+reusable local packet. The actual compiler, the explicit truncation policy and the scoped allocator all
+preserve the loop (`compilation`, `resolution`, `scoping`), and the enclosing approximation is derived by
+`Packet.forRange`, including the zero-trip case (`packet`). `nonzero_error` shows that the error is
+nonzero for a nonempty loop.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

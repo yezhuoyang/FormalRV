@@ -2,9 +2,14 @@ import Lean.Elab.Tactic
 import Lean.Elab.Tactic.Decide
 import Lean.Meta.CollectFVars
 
-/-! Check definitional syntax equations directly in Lean's kernel and cache the result.
-The explicit lambda over local parameters avoids native evaluation and universal decision
-instances. An incorrect equation is rejected by the kernel when adding the auxiliary lemma. -/
+/-!
+# Kernel-checked syntax equations
+
+This module defines the tactic `qppm_kernel_rfl`, which checks definitional syntax equations directly in
+Lean's kernel and caches the result as an auxiliary lemma. The explicit lambda over local parameters
+avoids native evaluation and universal decision instances. An incorrect equation is rejected by the
+kernel when the auxiliary lemma is added.
+-/
 
 namespace FormalRV.QParamSpecPPM.KernelSyntax
 

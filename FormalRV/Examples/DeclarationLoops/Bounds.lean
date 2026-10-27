@@ -1,5 +1,13 @@
 import FormalRV.Compile.Lowering.Loops.DeclarationCeiling
 
+/-!
+# Declaration-loop bounds exported by the compiler
+
+This module holds, as data, the `cases` of the declaration-loop example exported by
+`compiler/test/declaration_loops.ml`: for each symbolic family, the exact loop endpoints, the body
+ceiling and the output inferred by the OCaml pass.
+-/
+
 namespace FormalRV.Examples.DeclarationLoops
 
 open FormalRV.QEC.Parametric (IdxExpr)

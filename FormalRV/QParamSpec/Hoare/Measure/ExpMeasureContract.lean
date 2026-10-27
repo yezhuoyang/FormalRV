@@ -2,8 +2,14 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 import FormalRV.QParamSpec.Hoare.Semantic
 import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 
-/-! The existing measurement loop discharges its complete basis support contract.
-The proof uses the existing band invariant and coherent loop rule; spectators are arbitrary. -/
+/-!
+# Basis support contract of the measurement loop
+
+This module proves that the measurement loop discharges its complete basis support contract:
+`emLoop_word_contract` states it for the word band `wordBandCells`, with `wordBandCells_support` and
+`wordBandCells_probability` as the read-off lemmas. The proof uses the band invariant and the coherent
+loop rule; spectators are arbitrary.
+-/
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare

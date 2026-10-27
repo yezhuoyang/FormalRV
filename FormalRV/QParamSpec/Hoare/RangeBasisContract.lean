@@ -1,7 +1,12 @@
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QParamSpec.GateLocality
 
-/-! Full interval basis rows lifted through the existing pair-channel and locality interface. -/
+/-!
+# Interval basis rows through the pair-channel interface
+
+This module proves `block_of_range_basis`, which lifts full interval basis rows to a source block
+through the pair-channel and gate-locality interface.
+-/
 
 set_option autoImplicit false
 

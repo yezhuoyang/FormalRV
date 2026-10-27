@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.Capsules.ClassicalRead
 import FormalRV.QParamSpecPPM.Amplification.ResourceAmplificationBounds
 
-/-! Approximate retained-control lowering. Only the taken child's compilation error is
-charged; the skipped branch is exactly the identity. The child need not be exact. -/
+/-!
+# Approximate retained-control lowering
+
+This module proves approximate retained-control lowering: `approximate_on` charges only the taken child's
+compilation error, and the skipped branch is exactly the identity. The child need not be exact.
+`projected_norm` and `conditional_lipschitz` are the supporting bounds.
+-/
 
 set_option autoImplicit false
 

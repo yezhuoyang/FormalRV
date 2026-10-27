@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecSys.CallExecution.CallMixedExecution
 
-/-! Assemble mixed ordering proofs from the certificates retained by source admission.
-The builder checks reservation transitions and local instruction order. It never executes the
-global physical ledger: `Plan.from_initial` constructs that run from the resulting proof.
+/-!
+# Assembly of mixed ordering proofs from admission certificates
+
+This module assembles mixed ordering proofs from the certificates kept by source admission. `Item`,
+`Event`, `schedule` and `select` order the events, `build` produces a `Built` plan, and `assembleSource`
+with `source_execution` applies it to an admitted source. The builder checks reservation transitions
+and local instruction order. It never executes the global physical ledger: `Plan.from_initial`
+constructs that run from the resulting proof (`Built.from_initial`).
 -/
 namespace FormalRV.QParamSpecSys.CallPlanAssembly
 open FormalRV.System.SysProg CallMixedExecution SourceServices Materialize

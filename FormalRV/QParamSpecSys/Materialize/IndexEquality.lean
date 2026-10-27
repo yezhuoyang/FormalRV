@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecSys.Materialize.ParameterScope
 
-/-! Certified cancellation for symbolic allocation-address comparisons. Only addition is
-cancellative without side conditions over naturals. In particular, no rule cancels subtraction
-or a multiplication factor that could be zero. The certificate is valid for all parameter and
-table valuations; the OCaml optimizer's corresponding rules are tested separately.
+/-!
+# Certified cancellation in symbolic address comparisons
+
+This module certifies cancellation for symbolic allocation-address comparisons. `Cancellation` is the
+certificate (`Cancellation.sound`, `Cancellation.sub_sound`, `Cancellation.separated`), and `cancel`
+computes one (`cancel_sound`, `cancel_indicator`). Only addition is cancellative without side conditions
+over naturals: no rule cancels subtraction or a multiplication factor that could be zero
+(`subtraction_not_cancellative`, `zero_factor_not_cancellative`). The certificate is valid for all
+parameter and table valuations; the OCaml optimizer's corresponding rules are tested separately.
 -/
 namespace FormalRV.QParamSpecSys.IndexEquality
 open FormalRV.QEC.Parametric

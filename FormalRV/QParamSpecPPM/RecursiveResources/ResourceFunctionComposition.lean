@@ -1,9 +1,15 @@
 import FormalRV.QParamSpecPPM.RecursiveResources.ResourceFunctionCalls
 
-/-! Resource-function proofs compose through arbitrarily many proved callees. Definition
-lookup remains first-match, arguments retain the existing evaluator's binding semantics,
-and the required fuel increases at each function boundary. The client must discharge each
-body proof; no numerical correctness oracle is added to a compiler certificate. -/
+/-!
+# Composition of resource-function proofs
+
+This module composes resource-function proofs through arbitrarily many proved callees. Definition lookup
+stays first-match, arguments keep the evaluator's binding semantics, and the required fuel increases at
+each function boundary (`Functions.OperationDefinitions`, `Counts.StableValue`,
+`Functions.apply_composed_value`, `Functions.apply_stable_value`, `Counts.stable_of_derived`). The
+client must discharge each body proof; no numerical correctness oracle is added to a compiler
+certificate.
+-/
 
 set_option autoImplicit false
 

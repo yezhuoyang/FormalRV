@@ -2,6 +2,19 @@ import FormalRV.Compile.NativePlan.NativeLoweringPlan
 import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Compile.Artifact.ArtifactSourceText
 
+/-!
+# Compact native-plan exports and chunked artifact text
+
+This module checks the compact export format of native lowering plans, as exported by
+`compiler/test/compact_plan.ml`. For text lengths around the chunk boundaries (0, 255, 256, 257, 511,
+512, 513 and 768 characters) it proves that a chunked string literal, its reflected form and the proof
+text agree (`same_text`, `same_reflection`, `same_proof_text`). For the plans of `ReservationLoop`,
+`RecursiveLoop` and `NestedPortBounds` it proves that the shared and metadata-shared encodings equal the
+ordinary one (`same_data`), that the recorded input text is the current fixture (`input_fresh`,
+`proof_input_fresh`, `input_lines_checked`, `input_source_checked`), and that the compact source and
+target bodies equal the full files (`source_same`, `target_same`).
+-/
+
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 open FormalRV.Compile.NativeLoweringPlan

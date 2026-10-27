@@ -5,9 +5,14 @@ import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemoryConverse
 import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
 import FormalRV.QParamSpecSys.Certificate.ScheduledResources
 
-/-! Assemble primitive file admission from one saved memory execution. Calls and guards are
-excluded by the existing syntactic predicate, and the exact parsed source expansion is required.
-All service weights, memory transitions, machine fields and budgets remain canonical. -/
+/-!
+# Primitive file admission from one saved memory execution
+
+This module assembles primitive file admission from one saved memory execution: `fromMemory`, with
+`lifetime`, `ssa_ascending` and `identity_order`. Calls and guards are excluded by the syntactic
+predicate, and the exact parsed source expansion is required. All service weights, memory transitions,
+machine fields and budgets stay canonical.
+-/
 namespace FormalRV.QParamSpecSys.PrimitiveFileAdmission
 open FormalRV.System.SysProg FormalRV.QParamSys.Parser Materialize MachineContract
 set_option autoImplicit false

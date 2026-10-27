@@ -2,9 +2,13 @@ import FormalRV.QParamSpecPPM.Regions.ApproximateRegionBackward
 import FormalRV.QParamSpecPPM.Amplification.ResourceAmplification
 import FormalRV.QParamSpecPPM.Regions.HRegionCapsules
 
-/-! The concrete emitted H cell supplies the reusable approximate interval
-interface from scalar resource arithmetic alone. Its compiler error is zero;
-its actual reset/record junk still has an explicitly computed continuity bound.
+/-!
+# Approximate interval interface for the emitted H cell
+
+This module shows that the concrete emitted H cell supplies the reusable approximate interval interface
+from scalar resource arithmetic alone (`single`, `single_backward`). Its compiler error is zero; its
+actual reset and record junk still has an explicitly computed continuity bound (`leafFactor`,
+`junkFactor`, `junk_lipschitz`).
 -/
 
 set_option autoImplicit false

@@ -2,9 +2,13 @@ import FormalRV.QParamSpecSys.CallExecution.CallEntryExecution
 import FormalRV.QParamSpecSys.CallExecution.CallInternalSnapshot
 
 /-!
-Derive each callee state from its own certified instruction order and its actual entry leases.
-The caller tracks only the consumed prefix; it supplies neither the next local ledger nor a
-local space proof. This is physical-memory composition, not protocol or quantum refinement.
+# Callee progress from certified local instruction order
+
+This module derives each callee state from its own certified instruction order and its actual entry
+leases. `Entry` and `Progress` describe a callee's position; `Progress.covered`, `Progress.next`,
+`Progress.finished`, `enter_progress`, `Progress.global_next` and `Progress.global_return` advance it.
+The caller tracks only the consumed prefix and supplies neither the next local ledger nor a local space
+proof. This is physical-memory composition, not protocol or quantum refinement.
 -/
 namespace FormalRV.QParamSpecSys.CallLocalProgress
 open FormalRV.System.SysProg Lifetimes CallLifetimeContract SourceServices

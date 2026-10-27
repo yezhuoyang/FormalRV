@@ -2,11 +2,14 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProgramComposition
 import FormalRV.QParamSpecPPM.GateDictionary.RzDictionary
 
 /-!
-The existing arbitrary-angle Rz drop theorem as a scoped compilation packet. The policy is
-explicitly `Synthesis.truncate`; an unresolved request is never silently interpreted as skip.
-The angle, wire, program parameters, and surrounding allocator state remain arbitrary. No VM
-resource is consumed by this realization. Its nonzero error and unit amplification bounds
-are derived here, so structural composition needs no new channel proof at a loop or call.
+# Arbitrary-angle Rz truncation as a scoped packet
+
+This module packages the arbitrary-angle Rz drop theorem as a scoped compilation packet. The policy is
+explicitly `Synthesis.truncate`; an unresolved request is never silently interpreted as skip. The angle,
+wire, program parameters and surrounding allocator state are arbitrary, and no VM resource is consumed by
+this realization. Its nonzero `error` (`error_pos`) and unit amplification bounds are derived here
+(`region`, `packet`), so structural composition needs no new channel proof at a loop or call;
+`compilation`, `resolution` and `scoping` pin the compiler path.
 -/
 
 set_option autoImplicit false

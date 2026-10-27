@@ -1,6 +1,13 @@
 import FormalRV.QParamSpecSys.CallLeases.CallEntryReadiness
 
-/-! Canonical execution up to lease order, with exact private leases after call entry. -/
+/-!
+# Canonical execution up to lease order
+
+This module relates canonical execution up to lease order, with exact private leases after call entry.
+`Equivalent` and `Related` are the relations, preserved by `Equivalent.advance` and `run_related`;
+`private_advance`, `advance_private_equal` and `run_private_equal` keep private leases exact, and
+`run_on_ready_permuted` is the main transport result.
+-/
 namespace FormalRV.QParamSpecSys.LifetimeLeaseRefinement
 open FormalRV.System.SysProg Lifetimes LifetimeReadiness
 set_option autoImplicit false

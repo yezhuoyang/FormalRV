@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecSys.Execution.LifetimeFrame
 
 /-!
-Lift an entire local lifetime derivation into a caller retaining an unrelated allocation.
-The caller's leases keep their readiness times and their ownership; the peak includes them.
-This is a rule for Lifetimes.run itself, not another allocation interpreter.
+# Framing a local lifetime derivation into a caller
+
+This module lifts an entire local lifetime derivation into a caller that keeps an unrelated allocation:
+`framed` and `apart` describe the frame, and `run_framed`, `framed_unique` and `peak_bound` are the
+framing results, with `remembering`, `run_framed_with_history`, `peak_bound_with_history` and
+`prefix_capacity_with_history` for prior peak history. The caller's leases keep their readiness times and
+their ownership, and the peak includes them. This is a rule for `Lifetimes.run` itself, not another
+allocation interpreter.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeFraming
 open FormalRV.System.SysProg Lifetimes LifetimeFrame

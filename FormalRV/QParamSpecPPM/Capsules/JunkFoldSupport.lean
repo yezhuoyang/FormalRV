@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.Capsules.QuarterFrameClosure
 import FormalRV.QParamPPM.T.TResourceComposition
 
-/-! Resource closure for parametric loops, reusing the existing junk fold. -/
+/-!
+# Resource closure for parametric loops
+
+This module proves resource closure for parametric loops by reusing the junk fold: `extend_frame`,
+`frame_closed`, `preserves_clean`, `commutes` and `resource_local`.
+-/
 
 set_option autoImplicit false
 

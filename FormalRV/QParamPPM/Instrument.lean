@@ -2,15 +2,24 @@ import FormalRV.QParamPPM.Ast
 import FormalRV.QEC.Semantics.CanonicalSurgery
 
 /-!
-Branch-sensitive semantics for the existing parametric PPM syntax. The quantum payload is
-abstract in the compositional theorem and is instantiated below by density matrices. Records
-in `c` and `m` remain distinct. A branch contains an unnormalized quantum state, so measurement
-probabilities and coherence are retained; this is not a computational-basis interpreter.
+# Branch-sensitive semantics of parametric PPM programs
 
-Call fuel bounds call nesting only. Exhaustion, missing gadgets, and arity mismatches are explicit
-errors. Loops, parameter guards, runtime record guards, argument environments, and placement are
-interpreted directly from `QParamPPMAST`. Local leaf contracts lift to the whole existing AST.
-This structural result does not itself certify a parser or an external compiler's output.
+This module gives branch-sensitive semantics for the existing parametric PPM syntax. `eval` interprets a
+`QParamPPMAST` over a `LeafAlgebra` and a `CallAlgebra`, producing a list of `State` branches or an
+explicit `Error`; `eval_congr` and `eval_contract` show that local leaf contracts (`LeafAgreement`,
+`LeafContract`) lift to the whole existing AST. The quantum payload is abstract in the compositional
+theorem and is instantiated in the `Density` section by density matrices, where `densityLeaves`,
+`eval_density_surgery`, `eval_density_surgery_codespace` and `eval_checked_density_surgery` interpret
+surgery measurements through a `SurgeryPlan`.
+
+## Conventions and scope
+
+Records in `c` and `m` remain distinct. A branch contains an unnormalized quantum state, so measurement
+probabilities and coherence are retained; this is not a computational-basis interpreter. Call fuel
+bounds call nesting only. Exhaustion, missing gadgets, and arity mismatches are explicit errors. Loops,
+parameter guards, runtime record guards, argument environments, and placement are interpreted directly
+from `QParamPPMAST`. This structural result does not itself certify a parser or an external compiler's
+output.
 -/
 
 namespace FormalRV.QParamPPM.Instrument

@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecPPM.ErrorRows.SpecErrorEmission
 import FormalRV.QParamSpecPPM.ErrorRows.ErrorDefinitions
 
-/-! Composition of emitted error bounds with explicitly checked definition resolution. -/
+/-!
+# Emitted error bounds with checked definition resolution
+
+This module composes emitted error bounds with explicitly checked definition resolution. It defines
+`approxAssertionHolds`, `approxSpecTriple`, `conditions` and `exactConditions`, and proves `wellFormed`,
+`assertion_of_source`, `spec_of_source`, `spec_of_old_source` and `spec_of_exact_source`.
+-/
 
 set_option autoImplicit false
 

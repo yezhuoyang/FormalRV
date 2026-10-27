@@ -1,9 +1,12 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordPartition
 
 /-!
-Consume a supplied Hoare row on every classical record branch and recombine by the
-linearity of the existing channel. Reconstruction is a premise; diagonal branch facts
-alone cannot supply it. The consumer never invokes an implementation of the callee.
+# Consuming a Hoare row on every record branch
+
+This module consumes a supplied Hoare row on every classical record branch and recombines the branches
+by the linearity of the channel (`triple_of_branches`, `sequence_of_branches`, `output_of_branch_rows`).
+Reconstruction is a premise; diagonal branch facts alone cannot supply it. The consumer never invokes an
+implementation of the callee.
 -/
 
 set_option autoImplicit false

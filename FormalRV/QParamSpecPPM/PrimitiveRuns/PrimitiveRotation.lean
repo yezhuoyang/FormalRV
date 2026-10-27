@@ -1,8 +1,15 @@
 import FormalRV.QParamSpecPPM.Capsules.GenericTSupport
 import FormalRV.QParamSpecPPM.Certificates.ExactRunComposition
 
-/-! One actual primitive rotation, with a concrete resource contract. The same definitions
-are used by arbitrary merged runs, rather than duplicating the T and quarter gadget proofs. -/
+/-!
+# One primitive rotation with a concrete resource contract
+
+This module describes one actual primitive rotation with a concrete resource contract: its data wires
+(`dataWires`, `DataValid`), its `depth`, ancilla and record slots (`ancilla`, `slot`), its `clean` and
+`touched` wires, its `command`, `junk` and final cursor `after`, packaged as a `step`, and the resource
+side condition `ResourcesReady`. It proves `allocated` and `certificate`. Arbitrary merged runs use the
+same definitions rather than duplicating the T and quarter gadget proofs.
+-/
 
 set_option autoImplicit false
 

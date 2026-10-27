@@ -1,8 +1,12 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedRunAccounting
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveInterval
 
-/-! Prefix positions in the actual compact scoped item stream. These are
-parametric arithmetic theorems, independent of any quantum-channel premise.
+/-!
+# Prefix positions in the compact scoped item stream
+
+This module proves arithmetic facts about prefix positions in the actual compact scoped item stream:
+`preps_eq`, `count_cons`, `offsets`, `bounds` and `record_order`. These are parametric arithmetic
+theorems, independent of any quantum-channel premise.
 -/
 
 set_option autoImplicit false

@@ -1,8 +1,14 @@
 import FormalRV.QParamSpec.Hoare.Physical
 import FormalRV.QParamSpec.Basis.RecordMixture
 
-/-! Normalization adapters for the existing pure densities and release-record
-mixture. These theorems use the maintained `ValidState` definition unchanged. -/
+/-!
+# Validity of pure densities and release-record mixtures
+
+This module gives normalization adapters for the pure densities and the release-record mixture, stated
+against the shared `ValidState` definition unchanged. `pure_validState` shows a pure density is valid,
+`mix_posSemidef` and `trace_mix` give positivity and the trace of the record mixture, and
+`normalized_mix_validState` concludes that the normalized mixture is a valid state.
+-/
 
 set_option autoImplicit false
 

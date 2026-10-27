@@ -1,11 +1,17 @@
 import FormalRV.Compile.NativePlan.NativePlanLoopWindows
 import FormalRV.Examples.ResourceComposition.Loop
 
-/-! Symbolic resource composition for the actual variable-workspace native loop. The body
-contains CCZ preparation, lattice surgery and symbolic rotation. All parameter/array values
-and gadget frames are quantified. The final theorem bounds the schedule checked by the
-native loop-placement pass. The companion Emitted module proves whole-file interpreter
-admission for this Example. -/
+/-!
+# Symbolic resource composition for the variable-workspace native loop
+
+This module gives symbolic resource composition for the actual variable-workspace native loop. The body
+contains CCZ preparation, lattice surgery and symbolic rotation (`preparation`, `measurement`,
+`rotation`), and `body_derivation`, `body_decoded`, `body_windows`, `native_pitch`, `loop_windows` and
+`body_producer` compose them. All parameter/array values and gadget frames are quantified. The final
+theorem bounds the schedule checked by the native loop-placement pass. The companion module `Emitted`
+proves whole-file interpreter admission for this example.
+-/
+
 namespace FormalRV.Examples.ResourceComposition.Uniform
 open FormalRV.Compile NativeLoweringPlan NativePlanReservations NativePlanWindows
 open TranslationValidation FormalRV.QParamQEC.Syntax

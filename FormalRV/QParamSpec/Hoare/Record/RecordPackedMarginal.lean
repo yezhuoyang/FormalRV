@@ -1,7 +1,13 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 import FormalRV.QParamSpec.Hoare.Record.RecordMarginalRow
 
-/-! Conditional rows on ordered record bands compose across retained old scratch. -/
+/-!
+# Conditional rows on ordered bands with retained scratch
+
+This module composes conditional rows on ordered record bands across retained old scratch:
+`branch_smul` and `branch_forget` are the branch lemmas, and `conditional_scaled` and
+`conditional_marginal` the composition results.
+-/
 
 set_option autoImplicit false
 
