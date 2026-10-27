@@ -547,7 +547,7 @@ def q_module(target):
     if target in ("FormalRV.lean", "FormalRV"):
         count = db.execute("select count(*) from modules where root_import=1").fetchone()[0]
         return (f"FormalRV.lean is the root of the default `lake build` target: {count} direct imports. "
-                "It is a registry, not a module of the index; see docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md phase 3.")
+                "It is a registry, not a module of the index.")
     row = db.execute("select * from modules where path=? collate nocase or module=?", (target, target)).fetchone()
     if row is None and not target.endswith(".lean"):
         row = db.execute("select * from modules where path=?", (target.replace(".", "/") + ".lean",)).fetchone()

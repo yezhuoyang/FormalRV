@@ -162,8 +162,7 @@ jobs:
       # Two `.sysprog` steps were removed here on 2026-10-03: they ran
       # FormalRV/QParamSys/ExampleCorpus.lean and FormalRV/QParamSpecSys/Pins.lean, which no longer
       # exist. The `.sysprog` corpus is re-checked by the steps below and by the VM checkers; a
-      # cache-proof round-trip and resource-pin step for the current corpus is an open item
-      # (docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md, phase 6).
+      # cache-proof round-trip and resource-pin step for the current corpus is an open item.
       # ⚠⚠ Laws: the ONLY place `tightAt` is ever evaluated — the parallelism obligation, its
       # satisfiability control, and the `delayBy` negative control.  It was outside the build graph
       # AND outside CI while its own header claimed both spellings were here.  A `.sysprog` edit

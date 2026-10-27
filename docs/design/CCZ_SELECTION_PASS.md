@@ -421,9 +421,8 @@ lake slot.
   the arms are exclusive, so a port consumed in one is live in the other, as R1 reads out both.
 - Measured on the cold point: 28.42 d → 19.21 d with the transversal readouts and `peel-first`
   (`FormalRV/Audit/Gidney2025/Resource/Reports/GAP_ATTRIBUTION.md` §6).
-- Correction to §8.13: Lean's `MagicKind` (`FormalRV/QParamQEC/Syntax.lean`) does not have `autoCczState` yet;
-  the constructor is in the unapplied `docs/maintenance/PROG_TO_QPPM_AUTOCCZ_LEAN_2026-10-08.patch`. Applying it
-  is the first step of the proof below.
+- Correction to §8.13: Lean's `MagicKind` (`FormalRV/QParamQEC/Syntax.lean`) now has `autoCczState`; the patch
+  that added it was applied, which was the first step of the proof below.
 
 #### Open: the Lean L4/L5 proof for `when !` and `|AutoCCZ>` (estimated 7-10 days; owner decision 2026-10-08)
 
