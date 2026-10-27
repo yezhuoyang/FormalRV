@@ -20,8 +20,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.GidneyInPlace.GateReversible
 open HoareForwardSource
 open PPRelease (lamCZ)
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 
 /-- The maintained forward gates at a caller's quantum offset. -/

@@ -28,7 +28,7 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open ResourceProof (gDefs gGadgets gQftReq)
 open HoareQftMeasureLowering (command Geometry Outside command_comOK call_lower adderRec)
 open HoareQftMeasureState

@@ -167,7 +167,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (xConj_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf cif_pair_channel cifKappa cifSem
   embedU_X_pair)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_cons mix_append mix_add)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons mix_append mix_add)
 open Matrix
 
 variable {dim : Nat}
@@ -294,7 +294,7 @@ namespace FormalRV.Audit.CainXu2026.CxFixup
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (xConj_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_cons mix_append mix_add)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons mix_append mix_add)
 open Matrix
 
 variable {dim : Nat}

@@ -29,8 +29,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_czCom XCov_writeCell
   XCov_comAsc)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_append mix_smul XCov XCov_useq
-  XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT XCov_CCX cEval_mix)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT XCov_CCX cEval_mix)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)

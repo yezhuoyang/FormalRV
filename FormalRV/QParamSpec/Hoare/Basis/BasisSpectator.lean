@@ -10,7 +10,7 @@ namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.Examples.Lookup.ListDriver (σx_conjTranspose)
+open FormalRV.QParamSpec.Basis (σx_conjTranspose)
 open Matrix
 
 def spectatorFactors (ws : List Nat) (f : BasisFn) :

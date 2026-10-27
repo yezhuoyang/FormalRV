@@ -21,7 +21,7 @@ namespace FormalRV.Audit.Shared.LookupAdd
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (MixAct bitWord_congr bitWord_eq_iff)
-open FormalRV.Examples.Lookup.SegCohGeneric (XCov XCov_useq XCov_X)
+open FormalRV.QParamSpec.Basis (XCov XCov_useq XCov_X)
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Audit.Shared.MeasAdder (adderCom Layout OffRegs addOut addendOf targetOf adder_mix
   adder_xcov addOut_off mem_recWires regLab_b)

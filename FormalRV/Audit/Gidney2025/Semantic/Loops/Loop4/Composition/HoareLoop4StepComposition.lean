@@ -19,7 +19,7 @@ open FormalRV.QParamSpec.BasisCZ FormalRV.QParamSpec.BasisAsc
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open HoareAddNoCarryCoherent (recs mem_recs XCov_of_avoids)
 open HoareLoop4StepCoherent HoareLoop4StepChannel HoareLoop4StepLowering
 open HoareLoop4StepCells (Layout lk relW relWH)

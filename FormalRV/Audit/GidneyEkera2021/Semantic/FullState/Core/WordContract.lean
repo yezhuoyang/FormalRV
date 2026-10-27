@@ -2007,7 +2007,7 @@ theorem c_eval_resetAt_shape' (dim w : Nat) (ρ : DensityMat dim) :
         * (BaseUCom.proj w dim true * ρ * (BaseUCom.proj w dim true)ᴴ)
         * (uc_eval (BaseUCom.X w : BaseUCom dim))ᴴ
       + BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ = _
-  rw [FormalRV.Examples.Lookup.ListDriver.uc_eval_X_eq]
+  rw [FormalRV.QParamSpec.Basis.uc_eval_X_eq]
 
 theorem trace_mul_pad_conj_herm {dim w : Nat} {P : Square dim} (N : Matrix (Fin 2) (Fin 2) ℂ)
     (hN : Nᴴ = N) (hP : P * pad_u dim w N = pad_u dim w N * P) (σ : DensityMat dim) :
@@ -2029,8 +2029,8 @@ theorem trace_mul_resetAt_eq_set {dim w : Nat} (P : Square dim) (hw : w < dim)
     (ρ : DensityMat dim) :
     Matrix.trace (P * c_eval (resetAt dim w) ρ) = Matrix.trace (P * ρ) := by
   rw [c_eval_resetAt_shape', Matrix.mul_add, Matrix.trace_add,
-    trace_mul_pad_conj_herm σx FormalRV.Examples.Lookup.ListDriver.σx_conjTranspose hX,
-    FormalRV.Examples.Lookup.ListDriver.σx_conjTranspose, σx_mul_σx, pad_u_id hw,
+    trace_mul_pad_conj_herm σx FormalRV.QParamSpec.Basis.σx_conjTranspose hX,
+    FormalRV.QParamSpec.Basis.σx_conjTranspose, σx_mul_σx, pad_u_id hw,
     Matrix.one_mul]
   change Matrix.trace (P * (pad_u dim w (BaseUCom.bool_to_matrix true) * ρ
       * (pad_u dim w (BaseUCom.bool_to_matrix true))ᴴ))
@@ -2627,9 +2627,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf expand_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_append mix_smul XCov XCov_useq
-  XCov_meas XCov_skip XCov_H XCov_X cEval_mix)
-open FormalRV.Examples.Lookup.ListDriver (xConj)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X cEval_mix)
+open FormalRV.QParamSpec.Basis (xConj)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (phAct phAct_off)
 open Matrix
 

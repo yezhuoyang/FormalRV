@@ -14,7 +14,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
 open FormalRV.QParamSpec.BasisForget (forgetRest_smul)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareLoop4StepComposition (finalBranch conditionalBranch flagBranches outputDensity)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)

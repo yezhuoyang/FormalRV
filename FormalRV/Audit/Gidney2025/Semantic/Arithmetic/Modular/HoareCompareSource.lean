@@ -17,7 +17,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 open FormalRV.Examples.MeasAdder FormalRV.Examples.Lookup.SegCohLowering
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open ResourceProof (gGadgets gDefs gCmpReq compareReleaseCirc)
 open HoareForwardSource HoareCompareSweep
 

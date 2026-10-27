@@ -25,8 +25,8 @@ open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver (xConj σx_conjTranspose)
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
+open FormalRV.QParamSpec.Basis (xConj σx_conjTranspose)
 open FormalRV.Examples.MeasAdder (relCom fixCom fpCell maIntRevComAt maFirstRevComAt)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell ncCell_eq_maCells)

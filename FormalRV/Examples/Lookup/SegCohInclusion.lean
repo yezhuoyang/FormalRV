@@ -6,7 +6,7 @@
   with `posStride = 1` because at `posStride > 1` the `ensures` leaves unnamed GAPS between the
   position wires and the equality is FALSE.
 
-  `ListDriver.satisfiesKetStab_of_branches`'s hypothesis is a MEMBERSHIP condition
+  `FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s hypothesis is a MEMBERSHIP condition
   (`∀ m ∈ bs, ∀ w ∈ m, w ∈ restWires …`), so only `recBand cb d ⊆ restWires dim (…)` is needed —
   and that is true at an ARBITRARY `posStride`.  This file proves the inclusion, generic in
   `c : Ctx` (hence in all thirteen layout parameters and in the table), and exhibits the gap:
@@ -25,7 +25,7 @@ set_option maxRecDepth 800000
 namespace FormalRV.Examples.Lookup.SegCohInclusion
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohSpecSide
@@ -351,7 +351,7 @@ theorem the_gap_wires_are_the_difference :
 
 /-! ## §6 THE DRIVER HYPOTHESIS IS DISCHARGED BY THE INCLUSION
 
-`ListDriver.satisfiesKetStab_of_branches`'s `hsub` is
+`FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s `hsub` is
 `∀ m ∈ bs, ∀ w ∈ m, w ∈ restWires dim (Ket.wires de fuel c kt)` — a MEMBERSHIP condition.  With
 `bs := allMasks (recBand cb d)`, `allMasks_sub` reduces it to exactly §3.  This is the shape the
 `_of_residual` bridge needs, at a GENERAL layout. -/

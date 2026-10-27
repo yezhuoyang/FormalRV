@@ -24,10 +24,14 @@ Files here: [Rail](Rail.lean) (the proof path and its basis-writer rules), [Basi
 [BandProjBasis](BandProjBasis.lean) (a band projector keeps or kills a basis state),
 [StridedBand](StridedBand.lean) (writer cells over a strided band), [CZBasis](CZBasis.lean) (masked
 `CZ` cells), [AscProductBasis](AscProductBasis.lean) and [AscGateFrame](AscGateFrame.lean) (an
-ascending loop as a product; a loop of gate cells read wire by wire), [MeasBasis](MeasBasis.lean) (a
+ascending loop as a product, and `H` repeated on one wire; a loop of gate cells read wire by wire), [MeasBasis](MeasBasis.lean) (a
 measuring cell is a basis map), [MeasChainBasis](MeasChainBasis.lean) (the record band `bandMix` and
 measuring-callee composition), [ForgetBasis](ForgetBasis.lean) and [ForgetMix](ForgetMix.lean)
 (forgetting wires on a basis state and on a measurement mixture),
+[RecordMixture](RecordMixture.lean) (record-wire flips, branch sums, the uniform record mixture
+`mix` and the `satisfiesKetStab` list driver), [FlipCovariance](FlipCovariance.lean) (channels that
+commute with a flip on a record wire, `XCov`, and the mixture they preserve),
+[MinusKickback](MinusKickback.lean) (the `|−⟩` state on one wire and CNOT phase kickback into it),
 [RecordStateValidity](RecordStateValidity.lean) and [EncodingValidity](EncodingValidity.lean)
 (normalization of record mixtures; finite coset encoding validity), [CostAlgebra](CostAlgebra.lean)
 (`Cost` arithmetic and loop folds), [SExprNat](SExprNat.lean) and [SExprNatPins](SExprNatPins.lean)

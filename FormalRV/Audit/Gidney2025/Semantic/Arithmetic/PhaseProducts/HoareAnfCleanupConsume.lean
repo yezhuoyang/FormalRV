@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open HoareLoop1Lowering (mxBase mxCommand ventCommand)
 open HoareAnfReadoutRelease (cleared)
 open HoareProductSuperpositionConsume (canonical)

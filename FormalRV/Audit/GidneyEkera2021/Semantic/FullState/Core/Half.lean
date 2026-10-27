@@ -23,8 +23,8 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_cons mix_add mix_smul)
-open FormalRV.Examples.Lookup.ListDriver (xConj)
+open FormalRV.QParamSpec.Basis (mix mix_cons mix_add mix_smul)
+open FormalRV.QParamSpec.Basis (xConj)
 open Matrix
 
 /-! ### One record wire in a mixture -/

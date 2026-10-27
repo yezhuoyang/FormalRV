@@ -1,7 +1,7 @@
 import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 import FormalRV.QParamSpec.Hoare.Frame.UnitaryFrame
 import FormalRV.QParamSpec.Basis.BasisAct
-import FormalRV.Examples.Lookup.SegCohGeneric
+import FormalRV.QParamSpec.Basis.RecordMixture
 
 /-!
 # Coherent release with a distinct measurement record
@@ -21,8 +21,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.BasisTransport
 
 private theorem xConj_eval (dim w : Nat) (ρ : DensityMat dim) :

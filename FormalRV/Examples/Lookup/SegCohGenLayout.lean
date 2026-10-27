@@ -22,9 +22,9 @@ set_option maxRecDepth 800000
 namespace FormalRV.Examples.Lookup.SegCohGenLayout
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.SegCohNonConst
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide
@@ -197,7 +197,7 @@ end Wires
 
 /-! ### §2a TARGET A'S LEMMA, IN ITS INCLUSION FORM, AS A SELF-CONTAINED `Prop` -/
 
-/-- **THE ASSUMED PIECE.**  `ListDriver.satisfiesKetStab_of_branches`'s `hsub` is a MEMBERSHIP
+/-- **THE ASSUMED PIECE.**  `FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s `hsub` is a MEMBERSHIP
     condition, not the equality `restWires … = recBand cb d`, so this — not the equality — is what
     the row needs.  §2b proves it outright from the separation hypotheses; it is kept as a named
     `def` so that a Target A lemma can be substituted for §2b by name. -/

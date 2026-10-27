@@ -19,7 +19,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisReadout
 open FormalRV.QParamSpec.BasisReadoutRecordFrame
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.QParamSpec.Basis
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 
 private theorem band_projected_probability (dim : Nat) (ws : List Nat) (v q : Nat)

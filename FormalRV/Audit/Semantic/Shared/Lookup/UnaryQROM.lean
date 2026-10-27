@@ -32,9 +32,8 @@ open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_append mix_smul XCov XCov_useq
-  XCov_CNOT XCov_CCX XCov_skip XCov_X cEval_mix recBand recBand_zero recBand_succ recBand_bounds blockComg
-  XCov_blockComg)
+open FormalRV.Examples.Lookup.SegCohGeneric (recBand recBand_zero recBand_succ recBand_bounds blockComg XCov_blockComg)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_CNOT XCov_CCX XCov_skip XCov_X cEval_mix)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open GEWordContract (relCell_pair)
 open GEFullStatePilot (hcxhCom hcxh_outer blockComg_eval)

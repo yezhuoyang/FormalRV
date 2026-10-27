@@ -30,7 +30,7 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.Examples.MeasAdder FormalRV.Examples.MeasAdder.Spec
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open HoareReverseCells
 open HoareRelClassCore
 open GEWordContract (ampCtx)

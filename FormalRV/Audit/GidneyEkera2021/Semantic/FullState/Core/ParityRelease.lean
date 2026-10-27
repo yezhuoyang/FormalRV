@@ -19,9 +19,8 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_cons mix_append mix_xConj XCov
-  XCov_useq XCov_meas XCov_skip XCov_H XCov_X xConj_comm)
-open FormalRV.Examples.Lookup.ListDriver (xConj xConj_add xConj_smul)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons mix_append mix_xConj XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X xConj_comm)
+open FormalRV.QParamSpec.Basis (xConj xConj_add xConj_smul)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (phAct phAct_off)
 open Matrix
 

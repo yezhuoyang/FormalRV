@@ -32,7 +32,7 @@
   "reason": "forgetRest (QParamMeaning:720) and DensityMat are shared; ForgetMix (BasisForget) already holds forgetRest_add/smul.",
   "keep": "FormalRV/QParamSpec/Basis/ForgetMix.lean",
   "replace": [
-   "FormalRV/Examples/Lookup/ListDriver.lean",
+   "FormalRV/QParamSpec/Basis/RecordMixture.lean",
    "FormalRV/QParamPPM/JunkForget.lean"
   ],
   "claimed_copies": []
@@ -599,7 +599,7 @@
   "keep": "FormalRV/QParamSpec/Basis/ForgetMix.lean",
   "replace": [
    "FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Core/WordContract.lean",
-   "FormalRV/Examples/Lookup/ListDriver.lean"
+   "FormalRV/QParamSpec/Basis/RecordMixture.lean"
   ],
   "claimed_copies": []
  },
@@ -1405,7 +1405,7 @@
   "reason": "Confirmed. Every object is Core: uc_eval, BaseUCom.X, pad_u (Core/UnitarySem/GateMatricesAndPadding.lean) and σx. No Core lemma states this. Further copies outside the group are Descent/Passes/ObsParity.lean:271 uc_eval_X (stated via the abbrev Xw; claimed by formalrv-46), Examples/MeasAdder/Ancilla.lean:129 uc_eval_X', and the instance uc_eval_X0 at Audit/Textbook/Semantic/Composition/ControlMatrixLift.lean:402.",
   "keep": "FormalRV/Core/UnitarySem/UnitarySemantics.lean (new lemma beside uc_eval)",
   "replace": [
-   "FormalRV/Examples/Lookup/ListDriver.lean",
+   "FormalRV/QParamSpec/Basis/RecordMixture.lean",
    "FormalRV/Examples/Primer/StabArm.lean",
    "FormalRV/QParamPPM/MeasureResetCore.lean"
   ],
@@ -1672,7 +1672,7 @@
   "verdict": "REAL_DUPLICATE",
   "keep": "FormalRV/QParamSpec/Basis/ForgetBasis.lean (proposed; keep StabArm.lean's membership form)",
   "replace": [
-   "FormalRV/Examples/Lookup/ListDriver.lean",
+   "FormalRV/QParamSpec/Basis/RecordMixture.lean",
    "FormalRV/Examples/Primer/StabArm.lean"
   ],
   "claimed_copies": [],
@@ -1824,7 +1824,7 @@
  {
   "name": "xConj_pureV",
   "verdict": "REAL_DUPLICATE",
-  "keep": "FormalRV/Examples/Lookup/ListDriver.lean (next to def xConj at line 162)",
+  "keep": "FormalRV/QParamSpec/Basis/RecordMixture.lean (next to def xConj)",
   "replace": [
    "FormalRV/Examples/Lookup/LookupD1Run.lean",
    "FormalRV/Examples/Lookup/SegCohD2Run.lean"
