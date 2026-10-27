@@ -2,7 +2,7 @@
   FormalRV.Audit.Gidney2025.ResourceProof — **GIDNEY 2025's `resource` COLUMN, GADGET BY
   GADGET.**  The first resource proof for this paper's `.prog`.
 
-  After editing `Gidney2025.prog`, run `python scripts/build/build_hoare.py` from the
+  After editing `Gidney2025.prog`, run `python3 scripts/build/build_hoare.py` from the
   repository root. It refreshes source bindings and rebuilds their dependents.
 
   ✅ **2026-08-24 21:5x — UNBLOCKED, AND THE PREDICTION IN THIS HEADER HELD EXACTLY.**

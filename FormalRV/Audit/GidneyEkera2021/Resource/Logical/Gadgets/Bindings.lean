@@ -6,7 +6,7 @@
   `FormalRV/Audit/GidneyEkera2021/ResourceProof.lean`'s header for what the lane as a whole is and
   which of `specCostOK`'s nine keys it actually constrains (five: `toffoli t clifford rot meas`).
 
-  After changing .prog sources, run `python scripts/build/build_hoare.py` from the repository
+  After changing .prog sources, run `python3 scripts/build/build_hoare.py` from the repository
   root. Lake does not track the elaborators' external file reads. The program binding
   lives here with its gadget environment so semantic clients need no resource-program import.
 

@@ -48,7 +48,7 @@ def readBytes (p : System.FilePath) : IO ByteArray := do
     IO.FS.readBinFile p
 
 /-- Write a program stage, keeping the target's form.  A stage FOLDER is re-split from `text` by
-    `python scripts/program_sources.py split` (run from the repo root, the CWD `lake` runs in) into a
+    `python3 scripts/program_sources.py split` (run from the repo root, the CWD `lake` runs in) into a
     staging folder beside it, swapped in whole, and its join checked against `text`; any other target is
     written as a single file.  Leftovers of an interrupted write are refused, never removed: the set-aside
     copy may be the only one. -/
@@ -72,7 +72,7 @@ def writeText (p : System.FilePath) (text : String) : IO Unit := do
     IO.FS.writeFile tmp text
     IO.FS.createDirAll staging
     let out ← IO.Process.output
-      { cmd := "python", args := #["scripts/program_sources.py", "split", tmp.toString, staged.toString] }
+      { cmd := "python3", args := #["scripts/program_sources.py", "split", tmp.toString, staged.toString] }
     unless out.exitCode == 0 do
       throw <| IO.userError s!"{p}: `program_sources.py split` refused the new text: {out.stderr}{out.stdout}"
     unless (← readText staged) == text do

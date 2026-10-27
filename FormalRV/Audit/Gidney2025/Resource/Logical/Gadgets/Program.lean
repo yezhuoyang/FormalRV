@@ -1545,7 +1545,7 @@ theorem gidney2025_R_count_parsed_holds
 /-! ### §33f THE CONTROLS, AND THE ONE PRECONDITION THE ARTIFACT DOES NOT STATE -/
 
 /-- THE WITNESS ENVIRONMENT.  Every value here is a row of
-    `python scripts/checks/ProbeG25OnePrimeAdmissible.py --top`. -/
+    `python3 scripts/checks/ProbeG25OnePrimeAdmissible.py --top`. -/
 def gTopEnv : VarEnv :=
   [ ("m", 4), ("maskBits", 1), ("P", 2)
   , ("W1", 2), ("w1", 2), ("D", 21), ("cl", 17)

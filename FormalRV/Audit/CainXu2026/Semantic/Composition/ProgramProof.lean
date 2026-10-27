@@ -2,7 +2,7 @@
 Checked source bindings for the Cain-Xu program and its declared specification blocks.
 These constants are parsed data, not semantic correctness certificates.
 
-After changing .prog sources, run `python scripts/build/build_hoare.py` from the repository
+After changing .prog sources, run `python3 scripts/build/build_hoare.py` from the repository
 root. Lake does not track the elaborators' external file reads. The Hoare program target
 imports this module so that the refresh script covers this binding and its consumers.
 -/

@@ -87,7 +87,7 @@ missing corrections.
 For the larger LP24/BB18 component, after building the compiler:
 
 ```powershell
-python compiler/examples/multicode/check_actual_codes.py --compiler-dir compiler/_build/default/bin --output compiler/_scratch/readme-demo/actual-codes
+python3 compiler/examples/multicode/check_actual_codes.py --compiler-dir compiler/_build/default/bin --output compiler/_scratch/readme-demo/actual-codes
 ```
 
 This is a substantially larger component check. It reads the actual declarations,

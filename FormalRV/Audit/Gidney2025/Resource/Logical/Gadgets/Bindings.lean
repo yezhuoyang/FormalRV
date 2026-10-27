@@ -1,4 +1,4 @@
--- After external .prog edits, run `python scripts/build/build_hoare.py` from the repository root.
+-- After external .prog edits, run `python3 scripts/build/build_hoare.py` from the repository root.
 /-
   FormalRV.Audit.Gidney2025.Resource.Bindings — §1-§4: **THE PROGRAM AND SPEC HALVES FROM THE
   FILE, THE CONTEXT, THE PARSE PINS AND THE COST WITNESSES.**
