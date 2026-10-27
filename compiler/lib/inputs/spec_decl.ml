@@ -112,7 +112,7 @@ let parse_line (line : string) : (string * int) list =
     This module can carry an obligation block from the `.prog` preamble into the listing, and it
     works; it is nevertheless the WRONG mechanism and it now REFUSES rather than compete.
 
-    `bin/main.ml`'s `user_region` / `splice_region` (added by formalrv-bf) preserves a hand-written
+    `bin/main.ml`'s `user_region` / `splice_region` preserves a hand-written
     block across regeneration, in the `.sysprog` itself.  That is the mechanism this tree uses for
     `machine { … }`, `spec { … }` and `witness`, and it is the right one for three reasons:
 

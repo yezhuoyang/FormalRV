@@ -5,12 +5,5 @@
   "rule": "in flight: do not move, rename or delete; tell this session before editing these studies",
   "paths": "FormalRV/Audit/GidneyEkera2021Fixed/**, FormalRV/Audit/Gidney2025Fixed/**, FormalRV/QParamSpecSys/Machine/DistanceScaling.lean",
   "since": "2026-10-26"
- },
- {
-  "session": "claude-RepoOrganization (owner's request of 2026-10-26: reorganize the repository)",
-  "lane": "repository-wide cleanup on branch refactor/repo-organization (worktree ../FormalRV-reorg): dead code, folder layout, Python retirement, docs and READMEs; owner released every claim dated before 2026-10-20",
-  "rule": "tell this session before moving or deleting shared code; the Fixed studies are left to claude-FixedDistanceLaw",
-  "paths": "FormalRV/** (except FormalRV/Audit/{GidneyEkera2021Fixed,Gidney2025Fixed}/** and FormalRV/QParamSpecSys/Machine/DistanceScaling.lean), compiler/**, ftq_vm/**, scripts/**, docs/**, README.md",
-  "since": "2026-10-26"
  }
 ]

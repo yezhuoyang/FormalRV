@@ -60,8 +60,6 @@ FormalRV.Examples.PublicCalls.Resources
 FormalRV.Examples.SelectorTransport.Source
 FormalRV.Examples.SourcePasses.Current.Effects
 FormalRV.QEC.Parametric.Render
-FormalRV.QParamPPM.QuarterRotPin
-FormalRV.QParamSpec.Hoare.RecordCollection
 FormalRV.QParamSpecPPM.Amplification.ResourceContraction
 FormalRV.QParamSpecPPM.ErrorRows.ErrorDefinitions
 FormalRV.QParamSpecPPM.ErrorRows.SpecErrorEmission

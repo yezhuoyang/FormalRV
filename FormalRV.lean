@@ -28,24 +28,21 @@ import FormalRV.QParamSpec
 -- L2 `.qppm`: Pauli-product measurement programs, parser + renderer + compiler.
 import FormalRV.QParamPPM.DictBridge
 import FormalRV.QParamPPM.Render
+import FormalRV.QParamPPM.QuarterRotPin
+import FormalRV.Descent.CallInv
 
 -- The specification language at the `.qppm` layer.
-import FormalRV.QParamSpecPPM.Surface.Census
-import FormalRV.QParamSpecPPM.Capsules.CliffordBranches
 import FormalRV.QParamSpecPPM.Pins.Pins
 import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpecPPM.Surface.SynthError
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
 import FormalRV.QParamSpecPPM.Semantics.ApproximateObligation
-import FormalRV.QParamSpecPPM.Certificates.CertifiedObligation
+import FormalRV.QParamSpecPPM.Semantics.ApproximateSource
 import FormalRV.QParamSpecPPM.Certificates.FlushCertificate
 import FormalRV.QParamSpecPPM.Allocator.AllocatorStructure
 import FormalRV.QParamSpecPPM.Certificates.PendingCertifiedSpec
 import FormalRV.QParamSpecPPM.CompilationClauses.CheckedCompilation
-import FormalRV.QParamSpecPPM.CompilationClauses.SemanticCompilationWithRecords
-import FormalRV.QParamSpecPPM.CompilationClauses.ApproximateSourceCompilation
-import FormalRV.QParamSpecPPM.Semantics.ProbabilityBudgetExpression
 import FormalRV.QParamSpecPPM.Surface.OutcomeErrorEmission
 import FormalRV.QParamSpecPPM.Capsules.HCompilerCertificate
 import FormalRV.QParamSpecPPM.GateDictionary.GateDictionary
@@ -83,7 +80,6 @@ import FormalRV.QParamSpecPPM.Capsules.ConditionalFrameClosure
 import FormalRV.QParamPPM.TRecordAllocation
 
 -- L3 `.qec`: the logical QEC program, parser + renderer + lowering.
-import FormalRV.QParamQEC.Examples
 import FormalRV.QParamQEC.FilePins
 import FormalRV.QParamQEC.FromQecPins
 import FormalRV.QParamQEC.LayoutPins
@@ -107,7 +103,6 @@ import FormalRV.QParamQEC.OfGExprPins
 import FormalRV.QParamQEC.Render
 import FormalRV.QParamQEC.ResourceModelPins
 import FormalRV.QParamQEC.StatementsPins
-import FormalRV.QParamQEC.SurfaceFill
 
 -- The specification language at the `.qec` layer.
 import FormalRV.QParamSpecQEC.Pins
@@ -127,11 +122,6 @@ import FormalRV.QParamSpecSys.Core.OccupancyProofs
 
 -- Descent between layers: circuit -> rotations -> PPM.
 import FormalRV.Descent.EmitterGadgetSoundness
-import FormalRV.Descent.LowerFlatNDenote
-import FormalRV.Descent.MeasureStage
-import FormalRV.Descent.PPMLoopCallRules
-import FormalRV.Descent.PushEmbed
-import FormalRV.Descent.SuccessBound
 -- The .prog -> .qppm front end as passes of inference rules (docs/design/PROG_TO_QPPM_PASSES.md).
 import FormalRV.Descent.Passes.Rules
 import FormalRV.Descent.Passes.Allocation
@@ -228,25 +218,7 @@ import FormalRV.Descent.Passes.P2bEndpoint
 import FormalRV.Descent.Passes.P2bContract.Check
 
 -- QEC codes, kernel and semantics backing the `.qec` layer.
-import FormalRV.QEC.Circuit.DecodePayload
 import FormalRV.QEC.Codes.LiftedProduct.LPCheckCount
-import FormalRV.QEC.Kernel.ExtractionWeld
-import FormalRV.QEC.Kernel.Independence
-import FormalRV.QEC.Kernel.LPPPM
-import FormalRV.QEC.Kernel.LPWeight
-import FormalRV.QEC.Kernel.LowerCorrect
-import FormalRV.QEC.Kernel.Sensitivity
-import FormalRV.QEC.Kernel.ShorBoard
-import FormalRV.QEC.Kernel.SystemGaps
-import FormalRV.QEC.Kernel.Timing
-import FormalRV.QEC.Parametric.Adversarial
-import FormalRV.QEC.Parametric.LoopSound
-import FormalRV.QEC.Semantics.BatchSem
-import FormalRV.QEC.Semantics.BatchWitness
-import FormalRV.QEC.Semantics.LayerScheduleW
-import FormalRV.QEC.Semantics.MixedAxisLoss
-import FormalRV.QEC.Semantics.ProgramAdmission
-import FormalRV.QEC.Semantics.SpaceColumn
 
 -- Pauli-product measurement syntax and semantics backing the `.qppm` layer.
 
@@ -255,28 +227,8 @@ import FormalRV.System.PhysicalLowering
 
 -- Shor program adapters and the frozen-program semantics rails.
 import FormalRV.Shor.Program.AuditManifest
-import FormalRV.Shor.Program.CostSymDemo
-import FormalRV.Shor.Program.CostSymTests
-import FormalRV.Shor.Program.Gidney2025Phaseup
 import FormalRV.Shor.Program.Gidney2025Residue
-import FormalRV.Shor.Program.QCLA
-import FormalRV.Shor.ProgramAdapters.EflatCongr
-import FormalRV.Shor.ProgramAdapters.GE2021.CallFactorsLower
-import FormalRV.Shor.ProgramAdapters.GE2021.Coset.HadamardChannel
-import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageReferences
-import FormalRV.Shor.ProgramAdapters.GE2021.QROM.ReleaseDefect
-import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.SuperpositionLift
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComCPTP
-import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordFragment
-import FormalRV.Shor.ProgramAdapters.Semantics.Core.CircCostLoops
-import FormalRV.Shor.ProgramAdapters.Semantics.Core.CircForRangeChannel
-import FormalRV.Shor.ProgramAdapters.Semantics.Core.CircGround
-import FormalRV.Shor.ProgramAdapters.Semantics.Core.CircHasCallFold
-import FormalRV.Shor.ProgramAdapters.Semantics.Core.CircRunAtDenote
-import FormalRV.Shor.ProgramAdapters.Semantics.Core.DenoteCongruence
-import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircUnitaryLine
-import FormalRV.Shor.ProgramAdapters.SignedLoop
-import FormalRV.Shor.ProgramAdapters.Workspace.Witness
 
 -- Scalable witnesses for the number-theoretic and table clauses of a Shor `requires` block.
 import FormalRV.Shor.Witness.Certificates
@@ -284,22 +236,18 @@ import FormalRV.Shor.Witness.Tables
 import FormalRV.Shor.Witness.RSA2048
 
 -- The inter-layer proof-obligation interface.
-import FormalRV.Contract.Instances.CompilerIR
 
 -- Code construction and ideal merge/split correctness for the OCaml compiler.
 import FormalRV.Compile.Code.CanonicalProduct
 import FormalRV.Compile.Code.CanonicalStabilizer
 import FormalRV.Compile.Code.CodeInterpretation
 import FormalRV.Compile.SysPasses.All
-import FormalRV.Compile.Validation.ValidationAudit
 import FormalRV.Compile.Validation.ValidatedAdaptive
 import FormalRV.Compile.Validation.ValidatedSequence
 import FormalRV.Compile.Code.SignedPauliMatrix
 import FormalRV.Compile.Execution.CheckedExecution
 import FormalRV.Compile.FileCertificate.CanonicalDecodedArtifact
 import FormalRV.Compile.FileCertificate.ArtifactCertification
-import FormalRV.Compile.FileCertificate.DecodedPreparation
-import FormalRV.Compile.Preparation.PreparationReadout
 import FormalRV.Compile.Preparation.PreparationMass
 import FormalRV.Compile.Preparation.PreparationPositivity
 import FormalRV.Compile.Execution.GuardedExecutionSimulation
@@ -332,8 +280,6 @@ import FormalRV.Compile.Register.CursorLogicalLayout
 import FormalRV.Compile.Register.BlockRegisterChecks
 import FormalRV.Compile.Register.InventoryRegisterChecks
 import FormalRV.Compile.Register.LogicalSubsystemActions
-import FormalRV.Compile.Code.EncodingCompletenessDensity
-import FormalRV.Compile.Code.SparseEncodingCompleteness
 import FormalRV.Compile.CodeBlock.ExactMatrixEncoder
 import FormalRV.Compile.CodeBlock.ExactMatrixCompleteness
 import FormalRV.Compile.CodeBlock.BlockEncoding
@@ -364,7 +310,6 @@ import FormalRV.Compile.System.Protocol.MergedDeclarationRank
 import FormalRV.Compile.System.Protocol.MergedDeclarationSemantics
 import FormalRV.Compile.System.Protocol.CheckedMergedDeclaration
 import FormalRV.Compile.Code.MergedRank
-import FormalRV.QEC.LatticeSurgery.VerifiedMergedCode
 import FormalRV.QEC.Semantics.CanonicalSurgery
 
 -- Canonical Hoare rules and the source-specific proof-interface migration.
@@ -387,7 +332,6 @@ import FormalRV.Compile.Register.ResourceRebinding
 import FormalRV.Compile.Register.InventoryBlockChart
 import FormalRV.Compile.Register.InventoryResourceChart
 import FormalRV.Compile.Register.InventoryResourceBits
-import FormalRV.Compile.Register.InventoryResourceReset
 import FormalRV.Compile.Register.SignedResourceChart
 import FormalRV.Compile.Register.InventorySignedDelivery
 import FormalRV.Compile.Register.PartialLogicalReduction
@@ -599,7 +543,6 @@ import FormalRV.Compile.Passes.SelectLayoutGlobal
 import FormalRV.Compile.Passes.SingleFamily
 import FormalRV.Compile.Passes.SingleFamilyFull
 import FormalRV.Compile.Passes.SingleFamilyLibrary
-import FormalRV.Compile.Passes.SingleFamilyValidate
 import FormalRV.Compile.Passes.ToffoliBridge
 import FormalRV.Compile.Passes.ToffoliSoundM
 import FormalRV.Compile.Passes.ValidateLedgerM

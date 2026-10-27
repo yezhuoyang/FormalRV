@@ -26,7 +26,7 @@ let ok = function Ok x -> x | Error m -> refuse "%s" m
    other invariants are the validators R2 applies to a mapped file. *)
 (* `magic_in` header clauses (prefetch-magic, owner decision 2026-10-07): every call of a gadget
    that receives a delivered magic state must deliver it, in one of the shapes the authoritative
-   check `Qec_magic_in.validate` (formalrv-54) accepts.  P2 lowers a clause (Sysc_expand
+   check `Qec_magic_in.validate` accepts.  P2 lowers a clause (Sysc_expand
    `magic_inputs`) for the straight-line and passed-on shapes; a loop that delivers the next trip's
    state (the double buffer) would need a group living across two trips, which the staged IR does
    not have, so P1 refuses it here. *)

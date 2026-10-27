@@ -50,7 +50,6 @@ FormalRV.QParam.GateLang::Circ.runOn                  LEGACY  # runAt wrapper: r
 FormalRV.QParam.GateLang::Circ.runOn?                 LEGACY  # runAt wrapper, partial.
 FormalRV.QParam.GateLang::Circ.runOnC                 LEGACY  # runAt wrapper, qubits+classical.
 FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment::dSem  LEGACY  # ⚠ PROVED to disagree with Circ.denote at feed-forward `cif`.
-FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordFragment::dSemR  LEGACY  # dSem lifted to a distribution over states.
 
 # ── LEGACY: gate-IR rails ───────────────────────────────────────────────────
 FormalRV.QParam.GateLang::Circ.toGate                 LEGACY  # total version: maps `.H` to `.I` — a silent erasure. ⚠ NOT RETIRABLE: census 2026-08-13 found 174 CODE uses in 19 live files (`CircGateBridge.applyNat_eq_toGate`, `Descent/CtrlElim`, `ProgramAdapters/Equiv`, the GE2021 Coset/Runway/QROM anchors, `LibraryAnchor`, `SpecTransplant`). Retiring it is a migration, not a deletion.

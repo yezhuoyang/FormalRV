@@ -42,13 +42,10 @@
 -- (19 of 68, not 62).  `normE` and its soundness are all that survives of `Core/Syntax.lean`.
 import FormalRV.QParamSpec.Core.Normalise
 import FormalRV.QParamSpec.Core.PlacementLimit
-import FormalRV.QParamSpec.Core.DeclaredLayout
 -- 2026-08-14, LANE DECIDE: LEVEL 2 (registers + affine strided layouts) evaluated by CENSUS, not
 -- by assertion.  `WireCensus` walks every wire expression of the five programs and their gadget
 -- closures and `#guard`s the classification (exactly ONE is not affine).  `Disjoint` is the
 -- decision procedure that census licenses.
-import FormalRV.QParamSpec.Core.WireCensus
-import FormalRV.QParamSpec.Core.Disjoint
 -- 2026-08-16, LANE LEDGER: THE ONE STRUCTURAL TRAVERSAL of an elaborated `Circ`.  Eight columns
 -- across five files had each re-inducted the same `skip`/`⨾`/`unrollAsc` fold; `Core.Ledger`
 -- derives the walk ONCE from a unit and a binary compose.
@@ -270,7 +267,6 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasProgram
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasSqrt
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceTransport
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceWindowed
-import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeas
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasParam
 import FormalRV.Arithmetic.Corpus.CorpusArithModMult
 -- ★★★★★★ ADDED 2026-08-25.  THE CALL-CELL LOOP RAIL AND THE TWO ROWS IT UNBLOCKS.

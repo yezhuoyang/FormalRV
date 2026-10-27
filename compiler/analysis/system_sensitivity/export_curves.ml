@@ -97,7 +97,7 @@ let cain_xu_replay () =
     "sources",array str [
       "Cain-Xu et al., arXiv:2603.28627v1, Appendix F; Library/2603.28627/source/main.tex:758-780";
       "Draper et al., quant-ph/0406142, Sections 3-4; Library/quant-ph.0406142/source/log-adder.tex:395-447,647-655";
-      "Masked controlled completion: FormalRV/Shor/Program/QCLA.lean:363-374; fanout, mask, uncontrolled addition, unmask, unfanout; applied here to the reconstructed modulo-adder profile";
+      "Masked controlled completion: FormalRV/Shor/Program/QCLA.lean:363-374 at e4d8062db; fanout, mask, uncontrolled addition, unmask, unfanout; applied here to the reconstructed modulo-adder profile";
       "Cain-Xu Fig. 3 and Appendix E Eq. 24; Gidney 2025 Table 5 (https://arxiv.org/html/2505.15917v1#S3.T5): approximately 6.5e9 expected Toffolis per factoring, already including expected shots; Appendix F applies an adder speedup proxy to this balanced baseline";
       "Cain-Xu Fig. 3 time-efficient RSA logical count approximated as 3*2048=6144; block-rounding and figure precision are not specified"];
     "inputs",obj ["adder_bits",string_of_int n;

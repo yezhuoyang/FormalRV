@@ -3,16 +3,6 @@
  (modules presence_scope)
  (libraries formalrv_compile))
 
-(executable
- (name qec_gadget_probe)
- (modules qec_gadget_probe)
- (libraries formalrv_compile))
-
-(executable
- (name prog_channel_export)
- (modules prog_channel_export)
- (libraries formalrv_compile))
-
 (test
  (name borrowed_maintenance)
  (modules borrowed_maintenance)
@@ -195,11 +185,6 @@
  (modules lean_export_tests)
  (libraries formalrv_compile))
 
-(executable
- (name artifact_export_tests)
- (modules artifact_export_tests)
- (libraries formalrv_compile))
-
 (rule
  (alias runtest)
  (deps ../examples/memory.qppm ../examples/checked_measurement.qppm ../examples/checked_loop.qppm)
@@ -380,11 +365,6 @@
  (modules compiled_renaming)
  (libraries formalrv_compile))
 
-(executable
- (name profile_lowering)
- (modules profile_lowering)
- (libraries formalrv_compile))
-
 (test
  (name local_gadget_scaling)
  (modules local_gadget_scaling)
@@ -532,33 +512,10 @@
  (deps fixtures/translation/MixedLoopRecords.qppm)
  (action (run %{exe:../bin/export_lean.exe} fixtures/translation/MixedLoopRecords.qppm
    mixed_loop_records_regression.lean surface FormalRV.CompilerExportTests.MixedLoopRecordsFixture)))
-(executable
- (name system_contract_input)
- (modules system_contract_input)
- (libraries formalrv_compile))
-(executable
- (name direct_frames)
- (modules direct_frames)
- (libraries formalrv_compile))
 
 (test
  (name recursive_frames)
  (modules recursive_frames)
- (libraries formalrv_compile))
-
-(executable
- (name paper_extraction)
- (modules paper_extraction)
- (libraries formalrv_compile))
-
-(executable
- (name extraction_sequence)
- (modules extraction_sequence)
- (libraries formalrv_compile))
-
-(executable
- (name extraction_loops)
- (modules extraction_loops)
  (libraries formalrv_compile))
 
 (test
@@ -770,31 +727,6 @@
 (test
  (name resource_schedule_frontier)
  (modules resource_schedule_frontier)
- (libraries formalrv_compile))
-
-(executable
- (name ge2021_component)
- (modules ge2021_component)
- (libraries formalrv_compile))
-
-(executable
- (name sized_decode)
- (modules sized_decode)
- (libraries formalrv_compile))
-
-(executable
- (name routing_ladder)
- (modules routing_ladder)
- (libraries formalrv_compile))
-
-(executable
- (name shared_maintenance)
- (modules shared_maintenance)
- (libraries formalrv_compile))
-
-(executable
- (name ge2021_round)
- (modules ge2021_round)
  (libraries formalrv_compile))
 
 (executable
@@ -1149,11 +1081,6 @@
  (libraries formalrv_compile))
 
 (executable
- (name r1_corpus_oracle)
- (modules r1_corpus_oracle)
- (libraries formalrv_compile))
-
-(executable
  (name fused_cx)
  (modules fused_cx)
  (libraries unix formalrv_compile))
@@ -1182,25 +1109,6 @@
  (name table_guard_release)
  (modules table_guard_release)
  (libraries formalrv_compile unix))
-
-(executable
- (name program_source_plan)
- (modules program_source_plan)
- (libraries formalrv_compile))
-
-(executable
- (name sysc_listing_mutants)
- (modules sysc_listing_mutants)
- ; the stack reserve of bin/qec_sys_staged: the listing checks of a large listing recurse deeply
- (link_flags (:include stack_flags.sexp))
- (libraries formalrv_compile unix))
-
-(executable
- (name sysc_listing_replay)
- (modules sysc_listing_replay)
- ; the stack reserve of bin/qec_sys_staged: the listing checks of a large listing recurse deeply
- (link_flags (:include stack_flags.sexp))
- (libraries formalrv_compile unix threads.posix))
 
 (test
  (name classical_memory_fields)
@@ -1390,23 +1298,6 @@
  (modules decoder_latency)
  (libraries formalrv_compile))
 
-; flexlink's 2 GiB stack reserve for the executables below that recurse deeply on large listings. The flag
-; is Windows-only (gcc on Linux and macOS rejects `-stack`); there, raise the limit with `ulimit -s`.
-(rule
- (target stack_flags.sexp)
- (enabled_if (= %{os_type} Win32))
- (action (with-stdout-to %{target} (echo "(-ccopt -stack -ccopt 2147483647)"))))
-
-(rule
- (target stack_flags.sexp)
- (enabled_if (<> %{os_type} Win32))
- (action (with-stdout-to %{target} (echo "()"))))
-
-(executable
- (name extract_over_roundtrip)
- (modules extract_over_roundtrip)
- (libraries formalrv_compile))
-
 (test
  (name magic_in_admission)
  (modules magic_in_admission)
@@ -1581,3 +1472,30 @@
  (name program_point_budget)
  (modules program_point_budget)
  (libraries formalrv_compile))
+
+; Tests that also write fixtures when given an output directory (see each file's header).
+(test
+ (name system_contract_input)
+ (modules system_contract_input)
+ (libraries formalrv_compile))
+
+(test
+ (name sized_decode)
+ (modules sized_decode)
+ (libraries formalrv_compile))
+
+(test
+ (name routing_ladder)
+ (modules routing_ladder)
+ (libraries formalrv_compile))
+
+(test
+ (name shared_maintenance)
+ (modules shared_maintenance)
+ (libraries formalrv_compile))
+
+; The fused CX/CZ channel test (Choi states against the Lueders instrument) takes about 4.5 min:
+; `dune build @test/slow`, not part of `dune test`.
+(rule
+ (alias slow)
+ (action (run %{exe:fused_cx.exe})))

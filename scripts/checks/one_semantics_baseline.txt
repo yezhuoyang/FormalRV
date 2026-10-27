@@ -51,7 +51,6 @@ FormalRV.QParamSpec.QParamMeaning::specTriple                                  t
 FormalRV.QParamSpec.QParamMeaning::specTripleTooStrong                         triple            no user: delete
 FormalRV.QParamSpecPPM.Certificates.ExactRunComposition::PreservesLater        triple
 FormalRV.QParamSpecPPM.Certificates.PendingApproximation::PendingBound         triple            relation between two commands, not a triple
-FormalRV.QParamSpecPPM.CompilationClauses.ClassicalTransfer::approxFullTriple  triple            same shape (1 user file)
 FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::approxSpecTriple           triple            second copy of `approxSpecTriple`, same text (2 user files, outside every build target): delete
 FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::conditions                 triple
 FormalRV.QParamSpecPPM.Semantics.ApproximateSpec::approxSpecTriple             triple            approximate triple (14 user files); give it one unfolding lemma to `Triple`
@@ -75,9 +74,6 @@ FormalRV.QParam.GateLang::Circ.costN?                           cost:Circ       
 FormalRV.QParam.GateLang::Circ.ctrlCost?                        cost:Circ
 FormalRV.QParam.Unitary::circCost?                              cost:Circ         tied by `circCost?_eq_cost?`
 FormalRV.QParam.Unitary::circCostSym?                           cost:Circ
-FormalRV.QParamSpec.Core.WireCensus::callCount                  cost:Circ
-FormalRV.QParamSpec.Core.WireCensus::ccxCount                   cost:Circ
-FormalRV.QParamSpec.Core.WireCensus::gateCount                  cost:Circ
 FormalRV.Shor.Program.CostSym::Circ.costSym                     cost:Circ         symbolic cost; tied by `costSym_sound`
 FormalRV.Shor.Program.CostSym::Circ.costSymN                    cost:Circ
 FormalRV.Shor.Program.GidneyPrograms::costOf                    cost:Circ
@@ -85,7 +81,6 @@ FormalRV.Shor.Program.GidneyPrograms::czCount                   cost:Circ
 FormalRV.Shor.Program.GidneyPrograms::mzCellCount               cost:Circ
 FormalRV.Shor.Program.Layering::circDepth?                      cost:Circ
 FormalRV.Shor.Program.Layering::toffoliDepth                    cost:Circ
-FormalRV.Shor.ProgramAdapters.Semantics.Core.CircGround::depth  cost:Circ         second `depth`: delete
 
 # cost of QParamPPMAST
 FormalRV.Descent.Passes.LogicalNoise::countL                      cost:QParamPPMAST HOME candidate
@@ -109,7 +104,6 @@ FormalRV.QParamSpecSys.Core.Spec::countAdaptive                  cost:SysProg
 FormalRV.QParamSpecSys.Core.Spec::countLoops                     cost:SysProg
 FormalRV.QParamSys.Parser::countCallsOf                          cost:SysProg
 FormalRV.QParamSys.Parser::countLoopsOf                          cost:SysProg
-FormalRV.System.RecordBands::loopCount                           cost:SysProg
 
 # cost of QECProg
 FormalRV.QParamSpecQEC.Spec::stmtCost  cost:QECProg      no tie to the kernel columns of `QEC/Kernel/Resource.lean`; its docstring records a past contradiction with `stmtMerges`

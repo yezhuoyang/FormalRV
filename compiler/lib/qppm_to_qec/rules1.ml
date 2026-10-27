@@ -665,7 +665,7 @@ let anc_lookup (c : ctx) (e : idx) : idx * int =
     let positive = function Lit n -> n > 0 | _ -> false in
     (* `12*k` and `k*12 + 2` are one base spelled two ways: after a common +1 shift both
        normalise to `base + n`, and equal bases with different n are different cells
-       (formalrv-53's fix, 2026-10-06; `fold (Sub ..)` cannot cancel the two spellings). *)
+       (fixed 2026-10-06; `fold (Sub ..)` cannot cancel the two spellings). *)
     let split z = match norm (fold (Add (z, Lit 1))) with
       | Add (b, Lit n) -> Some (b, n) | _ -> None in
     positive (fold (Sub (x, y))) || positive (fold (Sub (y, x)))

@@ -1,5 +1,4 @@
 import FormalRV.QParamSpecSys.Core.Schedule
-import FormalRV.System.RecordBands
 import FormalRV.Verifier.ProofGate
 
 /-! Controls for system guards, signed rotations, and static resource projections.
@@ -48,15 +47,6 @@ theorem guard_reserves_instruction :
       (costOf (.guard bands (.op (rotation true)))).magic = 1 := by
   simp [costOf, FormalRV.QParamSys.Parser.opsOf, FormalRV.QParamSys.Parser.opsOf.go,
     rotation, kindCost, SysCost.add, SysCost.zero, opSyscalls]
-
-/-- A flat annotator must not turn a conditional block into unconditional instructions. -/
-theorem guarded_annotation_refused :
-    FormalRV.System.RecordBands.annotatable (.guard bands (.op (rotation true))) = false ∧
-      (FormalRV.System.RecordBands.annotate 3 (.guard bands (.op (rotation true)))).pretty =
-        (SysProg.guard bands (.op (rotation true))).pretty := by
-  simp [FormalRV.System.RecordBands.annotatable, FormalRV.System.RecordBands.hasGuard,
-    FormalRV.System.RecordBands.hasGuard.go, FormalRV.System.RecordBands.loopCount,
-    FormalRV.System.RecordBands.loopCount.go, FormalRV.System.RecordBands.annotate]
 
 /-- The schedule task retains the guard's record dependencies and adaptive status. -/
 theorem guard_task_retains_dependencies (P : SysParams) (env : String → Nat) (i : Nat) :
@@ -134,7 +124,6 @@ theorem saturation_cap_is_load_bearing :
 #verify_clean rotation_fields_substituted
 #verify_clean guard_substitution_keeps_control
 #verify_clean guard_reserves_instruction
-#verify_clean guarded_annotation_refused
 #verify_clean guard_task_retains_dependencies
 #verify_clean guarded_release_keeps_live
 #verify_clean unconditional_release_retires

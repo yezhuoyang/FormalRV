@@ -2,8 +2,8 @@
 #
 # docs/design/SYMBOLIC_ARITHMETIC_PLAN.md Phase 0: the Lean workflow never ran dune, so a
 # compiler regression could only be caught by hand.  This job is
-# independent of the Lean job and runs on the same triggers.  The toolchain matches
-# compiler/ocamlenv.sh (OCaml 4.14.1); the library needs dune and zarith (unix and str ship
+# independent of the Lean job and runs on the same triggers.  The toolchain is OCaml
+# 4.14.1; the library needs dune and zarith (unix and str ship
 # with the compiler).
 name: ocaml-compiler
 
