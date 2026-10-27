@@ -37,8 +37,8 @@ of arbitrary cross-call optimization or of universal OCaml compiler correctness.
 The independent comparison can be run from the repository root:
 
 ```text
-python -m ftq_vm.decode_response FormalRV/Examples/DecodeResponse/queued_source.sysprog FormalRV/Examples/DecodeResponse/queued_checked.sysprog
-python -m unittest ftq_vm.test_decode_response
+python3 -m ftq_vm.decode_response FormalRV/Examples/DecodeResponse/queued_source.sysprog FormalRV/Examples/DecodeResponse/queued_checked.sysprog
+python3 -m unittest ftq_vm.test_decode_response
 ```
 
 The resource VM validates all five listings at 2 qubits: both sources at 6000 ns, the checked
@@ -57,7 +57,7 @@ establish any logical error-rate guarantee.
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_decode_response
+python3 -m unittest ftq_vm.test_decode_response
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

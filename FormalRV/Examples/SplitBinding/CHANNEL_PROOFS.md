@@ -22,6 +22,6 @@ and each retained branch comparison.
 Reproduce with:
 
 ```text
-python -m unittest discover -s ftq_vm -p "test_*.py"
+python3 -m unittest discover -s ftq_vm -p "test_*.py"
 dune runtest --root ftq_vm/ocaml
 ```

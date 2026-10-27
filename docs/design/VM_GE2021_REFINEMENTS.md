@@ -243,7 +243,7 @@ one trip.
   `tests/run_ocaml_tests.py`, which substitutes the executable without building in the tree):
   base 90 ok, 1 fail, 1 error; F3, F6, F6d, F6e and F6f identical, test by test
   (`runs/tests/*.json`). The fail and the error are
-  environment issues of the harness (a launcher test running `python -m ftq_vm` outside the repo
+  environment issues of the harness (a launcher test running `python3 -m ftq_vm` outside the repo
   root, and a compiler test reading a missing `examples/multicode/measurement.qppm`), the same for
   the base.
 - No test files exist in the merged folder (`vm-merged-20261004` has only `ph.patch`, `rr.patch`).

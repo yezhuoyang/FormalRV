@@ -90,7 +90,7 @@ of 40,082,623,168 ns (listing `b50ae537`, not run through the VM).
 `spec.args` is `../Counterfactual_q1055k_local/`'s; `yoked_ws.qec/`, `gidney2025.layout` and
 `gadgets.sysspec` are `../Counterfactual_q1051k_ws/`'s; the instance is `../Instance/rsa2048.inputs` (md5
 `93f5c785d4855f9e91f16c7be37bebf7`), for the compile's `--point` and the VM's `--inputs` alike. Read stage
-folders only through `python scripts/program_sources.py join DIR OUT`.
+folders only through `python3 scripts/program_sources.py join DIR OUT`.
 
 ## Reproducing
 

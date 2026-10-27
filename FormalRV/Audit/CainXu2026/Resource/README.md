@@ -97,7 +97,7 @@ High-rate surgery windows are installed in the compiler as an optional pass (`do
 From the repository root after building the compiler:
 
 ```powershell
-python scripts/regenerate_paper_listings.py --papers CainXu2026 --out compiler/_scratch/readme-cainxu-20261007
+python3 scripts/regenerate_paper_listings.py --papers CainXu2026 --out compiler/_scratch/readme-cainxu-20261007
 ```
 
 With the current options and machine contracts the compile takes 13 minutes and 10 GB; on a machine with about 16 GB free it needs the compiler's heap budget, `FORMALRV_HEAP_BUDGET_MB=8500`, set first. [System provenance](System/Full/README.md) lists its inputs.

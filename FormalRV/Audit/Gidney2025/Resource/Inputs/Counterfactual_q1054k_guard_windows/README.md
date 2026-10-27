@@ -93,7 +93,7 @@ the mode. The whole program's verdict is the one above.
 
 `gadgets.sysspec` is `../Counterfactual_q1051k_ws/`'s (md5 `cb8b7d5d`); the instance is
 `../Instance/rsa2048.inputs` (md5 `93f5c785d4855f9e91f16c7be37bebf7`), for the compile's `--point` and the VM's
-`--inputs` alike. Read stage folders only through `python scripts/program_sources.py join DIR OUT`.
+`--inputs` alike. Read stage folders only through `python3 scripts/program_sources.py join DIR OUT`.
 
 ## Reproducing
 

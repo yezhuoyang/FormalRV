@@ -56,8 +56,8 @@ Existing declaration namespaces were preserved through that move. Use the
 [code map](../../docs/codemap/README.md) for current paths and callers:
 
 ```powershell
-python scripts/codemap/codemap.py area FormalRV/Compile
-python scripts/codemap/codemap.py search "surgery measurement"
+python3 scripts/codemap/codemap.py area FormalRV/Compile
+python3 scripts/codemap/codemap.py search "surgery measurement"
 ```
 
 <details>

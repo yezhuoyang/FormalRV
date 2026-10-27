@@ -70,7 +70,7 @@ The other inputs are those of [`../Counterfactual_q3M_cdb/`](../Counterfactual_q
 - `gadgets.sysspec` (md5 `174fddc5…`);
 - `execution.cold.inputs` (md5 `8afdae63…`).
 
-Read stage folders only through `python scripts/program_sources.py join DIR OUT`.
+Read stage folders only through `python3 scripts/program_sources.py join DIR OUT`.
 
 ## Reproducing
 

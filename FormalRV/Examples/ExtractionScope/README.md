@@ -39,7 +39,7 @@ passes all 490 tests.
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_extraction_scope
+python3 -m unittest ftq_vm.test_extraction_scope
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

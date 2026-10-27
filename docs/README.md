@@ -1,9 +1,9 @@
 # Documentation guide
 
-[Project overview](../README.md) · [Paper audits](../FormalRV/Audit/README.md)
+[Project overview](../README.md) · [Paper audits](../FormalRV/Audit/README.md) · [Conventions](reference/CONVENTIONS.md)
 
-Start with a small example, then follow the stage that answers your question.
-Design documents explain the rules; dated reports record what was actually run.
+Start with a small example, then follow the stage that answers your question. Design documents explain the
+rules; dated reports (under each paper's `Resource/Reports`) record what was actually run.
 
 ## Read by question
 
@@ -14,52 +14,43 @@ Design documents explain the rules; dated reports record what was actually run.
 | What makes a resource estimate admissible? | [VM guide and syscall reference](../ftq_vm/README.md), [machine fields](../MachineSpectable.md) |
 | Which paper claims have been reproduced? | [Audit index](../FormalRV/Audit/README.md), then the paper's `Resource` and `Semantic` pages |
 | Which further Shor estimates could we audit, and why select them? | [Literature survey and audit selection](reference/SHOR_AUDIT_LITERATURE_2026-10-17.md) |
-| Where should a new component go? | [Code map](codemap/README.md), [repository rules](../AGENTS.md) |
+| Where should a new component go, and how is it named? | [Code map](codemap/README.md), [conventions](reference/CONVENTIONS.md), [repository rules](../AGENTS.md) |
 
-## Compiler and language design
+## Folders
 
-| Stage or feature | Design document |
+| Folder | Holds |
 |---|---|
-| Gates → Pauli-product measurements | [Source pass chain](design/PROG_TO_QPPM_PASSES.md) |
-| Measurements → encoded blocks and surgery | [QEC pass chain](design/QPPM_TO_QEC_PASSES.md) |
-| Encoded operations → timed machine calls | [System pass chain](design/QEC_TO_SYS_PASSES.md) |
-| Preserve Toffoli/CCZ structure | [CCZ selection](design/CCZ_SELECTION_PASS.md) |
-| Track Clifford corrections | [Clifford frames](design/CLIFFORD_FRAME_PBC.md) |
-| Compile mixed code families | [Multiple-code layout](design/MULTICODE_LAYOUT.md) |
-| Account for synthesis and logical noise | [Located noise](design/LOGICAL_NOISE_LOCATIONS.md) |
-| Overlap syndrome production and decoding | [Streamed decode](design/STREAMED_DECODE.md) |
-| Retain large loops symbolically | [Declared trip clocks](design/DECLARED_TRIP_CLOCKS.md) |
-| Represent measurement-dependent branches | [Record parity guards](design/RECORD_PARITY_GUARD.md) |
-| Package an inspectable generated artifact | [Program stage folders](design/PROGRAM_STAGE_FOLDERS.md) |
-| Generate named system contracts | [System contracts](design/SYSPROG_GENERATED_CONTRACTS.md) |
+| [`design/`](design) | One document per language feature, compiler pass chain or VM rule (below) |
+| [`reference/`](reference) | [Conventions](reference/CONVENTIONS.md), [glossary](reference/GLOSSARY.md), [layering rules](reference/ARCHITECTURE.md), the [literature survey](reference/SHOR_AUDIT_LITERATURE_2026-10-17.md) |
+| [`maintenance/`](maintenance) | Dated inventories still being worked through: [duplicates](maintenance/DUPLICATES_2026-10-04.md) and the [duplication inventory](maintenance/DUPLICATION_INVENTORY_2026-10-10.md), the [soundness audit](maintenance/SOUNDNESS_AUDIT_2026-10-10.md), the [evaluator inventory](maintenance/EVALUATOR_INVENTORY_2026-10-11.md) and the [Python-only VM rules](maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md); two decision records ([Gidney2025 closure](maintenance/GIDNEY2025_CLOSURE_2026-09-30.md), [semiclassical readout](maintenance/SEMICLASSICAL_READOUT_HANDOFF_2026-10-17.md)) |
+| [`codemap/`](codemap/README.md) | The code map's curated data: components, findings, path claims, the modules outside every build target |
+| [`QEC_PROGRAM.pp.txt`](QEC_PROGRAM.pp.txt) | The printed `.qec` program of `scripts/emitters/print_qec_program.lean` |
 
-For example, a logical measurement can become a surgery circuit, then a timed
-sequence of preparation, gates, measurements and decoding. Semantic preservation
-and machine capacity are separate obligations. The compiler and VM guides identify
-which are formally proved, checked by trusted code, or still open.
+## Design documents
 
-A proposal or design proof does not establish that an enabled production pass and
-every paper artifact are covered. Read the document's latest status together with
-the current code and the paper's recorded run.
+| Subject | Documents |
+|---|---|
+| The pass chains | [`.prog` → `.qppm`](design/PROG_TO_QPPM_PASSES.md), [`.qppm` → `.qec`](design/QPPM_TO_QEC_PASSES.md), [`.qec` → `.sysprog`](design/QEC_TO_SYS_PASSES.md), [staged-compile speed](design/STAGED_COMPILE_SPEED.md) |
+| Gates and measurements | [CCZ selection](design/CCZ_SELECTION_PASS.md), [Clifford frames](design/CLIFFORD_FRAME_PBC.md), [located noise](design/LOGICAL_NOISE_LOCATIONS.md), [selective measurement and joint surgery](design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md), [record-parity guards](design/RECORD_PARITY_GUARD.md) |
+| Codes and surgery | [`.qec` surface](design/QEC_SURFACE_DESIGN.md), [multiple-code layout](design/MULTICODE_LAYOUT.md), [transversal gates](design/TRANSVERSAL_GATES.md), [cold storage and heterogeneous surgery](design/QEC_STORAGE_SURGERY_CAPABILITIES.md), [yoked cold storage](design/YOKED_COLD_STORAGE_PROPOSAL.md), [fuse-fanout and its Lean link](design/FUSE_FANOUT_LEAN_LINK.md) |
+| System calls and machines | [system layer](design/SYSTEM_LAYER_DESIGN.md), [system-model assumptions](design/SYSTEM_MODEL_ASSUMPTIONS.md), [generated contracts](design/SYSPROG_GENERATED_CONTRACTS.md), [maintenance interface](design/SYSPROG_MAINTENANCE_INTERFACE.md), [streamed decode](design/STREAMED_DECODE.md), [declared trip clocks](design/DECLARED_TRIP_CLOCKS.md), [hierarchical runtime](design/HIERARCHICAL_RUNTIME.md) |
+| Resource VM rules | [record readiness](design/VM_RECORD_READINESS.md), [peak staircase](design/VM_PEAK_STAIRCASE.md), [per-instance footprints](design/VM_PER_INSTANCE_FOOTPRINTS.md), [reuse by translation](design/VM_REUSE_BY_TRANSLATION.md), [abstract table argument](design/VM_ABSTRACT_TABLE_ARGUMENT.md), [bounded table trips](design/VM_BOUNDED_TABLE_TRIPS_PROPOSAL.md), [cross-trip identity](design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md), [GE2021 refinements](design/VM_GE2021_REFINEMENTS.md), [performance checks](design/VM_COMPILER_PERFORMANCE.md), [differential campaign](design/VM_DIFFERENTIAL_CAMPAIGN.md) |
+| Artifacts and tooling | [program stage folders and machine points](design/PROGRAM_STAGE_FOLDERS.md), [symbolic arithmetic](design/SYMBOLIC_ARITHMETIC_PLAN.md), [Python to OCaml](design/PYTHON_TO_OCAML_MIGRATION.md) (`python_budget.txt` is its ratchet), [full-program compilation](design/PAPER_PIPELINE_CONTINUATION.md) |
+| Gidney 2025 | [phase-up parity](design/GIDNEY2025_PHASEUP_PARITY.md), [S2 repair](design/GIDNEY2025_S2_REPAIR.md) |
+
+A design document records a rule and how it is checked; it does not establish that every paper artifact is
+covered. Read its status together with the current code and the paper's recorded run.
 
 ## Locate an implementation
 
 Run from the repository root:
 
 ```sh
-python scripts/codemap/codemap.py where "decoder readiness"
-python scripts/codemap/codemap.py area FormalRV/Compile
-python scripts/codemap/codemap.py search "CCZ"
+python3 scripts/codemap/codemap.py where "decoder readiness"
+python3 scripts/codemap/codemap.py area FormalRV/Compile
+python3 scripts/codemap/codemap.py search "CCZ"
 ```
 
 [areas.json](codemap/areas.json) records component purposes and entry points;
 [owners.json](codemap/owners.json) records active work. Follow the
 [code-map rules](codemap/README.md) before editing or relocating components.
-
-## Historical material
-
-[Maintenance records](maintenance/) preserve dated handoffs, earlier build failures
-and cleanup decisions. Older [reference documents](reference/) use names from prior
-architectures; use the current code map for paths. Earlier figures in a paper's
-reports are experiments at their recorded revision and machine, not assertions about
-all later compiler outputs. Exact replay also needs the recorded inputs and tool build.

@@ -49,9 +49,9 @@ The three established reconstruction folders have authored source, generated sta
 Run from the repository root after the [build prerequisites](../../README.md):
 
 ```powershell
-python scripts/build/build_hoare.py --list
-python scripts/regenerate_paper_listings.py --help
-python scripts/check_audit_layout.py
+python3 scripts/build/build_hoare.py --list
+python3 scripts/regenerate_paper_listings.py --help
+python3 scripts/check_audit_layout.py
 ```
 
 These list source-binding modules selected for refresh, describe fresh candidate generation, and check repository layout. They do not establish a new resource result. Fresh compilation uses today's compiler and inputs; paper guides identify the saved inputs and logs for dated results.

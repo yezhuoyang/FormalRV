@@ -115,7 +115,7 @@ From the repository root, with the documented OCaml tools already built:
 python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py --stage
 python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py --compile
 python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py --tests --vm
-python scripts/check_audit_layout.py
+python3 scripts/check_audit_layout.py
 ```
 
 The tool refuses a changed canonical baseline or a different existing staged

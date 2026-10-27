@@ -18,7 +18,7 @@ To regenerate and check the current source, with the repository OCaml and Lean e
 
 ```text
 compiler/_build_pinnacle_20261017/default/analysis/system_sensitivity/prepare_mapped_qppm.exe FormalRV/Audit/Pinnacle/Pinnacle.prog --jones -o FormalRV/Audit/Pinnacle/Pinnacle.qppm
-python scripts/build/build_hoare.py --target FormalRV.Targets.Pinnacle --source-directory FormalRV/Audit/Pinnacle
+python3 scripts/build/build_hoare.py --target FormalRV.Targets.Pinnacle --source-directory FormalRV/Audit/Pinnacle
 ```
 
 The driver itself is built from `compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml`; its build directory is disposable. After source edits, use the repository's source-aware Lean build helper rather than relying on cached parser bindings.

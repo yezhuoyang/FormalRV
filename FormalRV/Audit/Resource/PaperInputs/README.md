@@ -29,8 +29,8 @@ For example, two components may each fit a machine separately but exceed its dec
 From the repository root:
 
 ```powershell
-python scripts/vm_audits/audit_paper_architectures.py --output compiler/_scratch/paper-readiness-20261007.json
-python scripts/vm_audits/audit_cainxu_code_blocks.py --help
+python3 scripts/vm_audits/audit_paper_architectures.py --output compiler/_scratch/paper-readiness-20261007.json
+python3 scripts/vm_audits/audit_cainxu_code_blocks.py --help
 ```
 
 The architecture checker returns a failure status when its selected compilation inputs are incomplete. That result concerns the catalog's exact inputs, not every later paper-root candidate. Inspect each audit tool's options before regenerating evidence.

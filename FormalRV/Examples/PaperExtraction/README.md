@@ -48,7 +48,7 @@ test their physical aliasing. Overlapping actual arguments are rejected by admis
 From the repository root:
 
 ```powershell
-python -m unittest ftq_vm.test_current_paper_extraction
+python3 -m unittest ftq_vm.test_current_paper_extraction
 python -X utf8 scripts/vm_audits/audit_current_paper_extraction.py
 ```
 

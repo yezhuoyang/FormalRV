@@ -330,7 +330,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   per-shot count, which is the right unit for a per-shot bound.
 - **Reproduce.** Join the `.qppm` with `scripts/program_sources.py`. Build a point JSON from
   `Counterfactual_q3M_cdb/spec.args` and the scalar and `Pm1`/`Pmod` lines of `execution.cold.inputs`.
-  Then run `python scripts/noise/noise_counts.py Gidney2025.qppm point.json --tables ones`. The
+  Then run `python3 scripts/noise/noise_counts.py Gidney2025.qppm point.json --tables ones`. The
   2026-10-08 fix lets the script read this artifact: `Tanf` is now a table, and the point may supply
   prime lists.
 

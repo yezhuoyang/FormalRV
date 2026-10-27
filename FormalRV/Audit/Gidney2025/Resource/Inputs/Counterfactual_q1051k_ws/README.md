@@ -78,7 +78,7 @@ As at `PaperMachine_q1M`.
 | `vm_ws_q1051k_9dabe3ba.json` | the installed VM's verdict: `RESOURCE_VALIDATED` | |
 
 `spec.args` and `execution.inputs` are `../PaperMachine_q1M/`'s. Read stage folders only through
-`python scripts/program_sources.py join DIR OUT`.
+`python3 scripts/program_sources.py join DIR OUT`.
 
 ## Reproducing
 

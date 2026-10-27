@@ -3,8 +3,8 @@
 From the repository root:
 
 ```powershell
-python -m ftq_vm run-symbolic PATH.sysprog --json
-python -m unittest ftq_vm.test_resource_paper_scale
+python3 -m ftq_vm run-symbolic PATH.sysprog --json
+python3 -m unittest ftq_vm.test_resource_paper_scale
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -41,7 +41,7 @@ Generated programs can receive their missing scalar and table values without
 editing a compiled stage:
 
 ```powershell
-python -m ftq_vm run-symbolic PATH.sysprog --inputs execution.witness --json
+python3 -m ftq_vm run-symbolic PATH.sysprog --inputs execution.witness --json
 ```
 
 The input file has one binding per line. Scalar bindings use `n=3`; finite

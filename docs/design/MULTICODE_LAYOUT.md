@@ -209,7 +209,7 @@ coverage is in [multicode_layout.ml](../../compiler/test/multicode_layout.ml),
 [test_multicode_layout.py](../../ftq_vm/test_multicode_layout.py).
 
 From `compiler`, run `dune runtest --build-dir _build_resource_continuation -j 2`.
-From the root, run `python -m unittest ftq_vm.test_multicode_layout -v`.
+From the root, run `python3 -m unittest ftq_vm.test_multicode_layout -v`.
 The latter generates QEC/SysProg from authored PPM in temporary storage, compares
 the separate public compiler stages, and checks both the native resource VM and
 the literal Python VM. It includes reduced-capacity rejection controls. The

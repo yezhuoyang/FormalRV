@@ -691,7 +691,7 @@ weight, and cold accesses that merge only the accessed inner patch (2.8).
 
 ## Reproduce
 
-From the repository root, with the point's listing joined (`python scripts/program_sources.py join
+From the repository root, with the point's listing joined (`python3 scripts/program_sources.py join
 FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1500k_parity/Gidney2025.sysprog g25.sysprog`)
 and `C=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb`:
 

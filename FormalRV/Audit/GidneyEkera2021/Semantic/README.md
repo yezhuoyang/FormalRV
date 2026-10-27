@@ -57,4 +57,4 @@ A certified [parameter witness](Validation/README.md) makes the exact reference 
 - [Validation/ZeroTable](Validation/ZeroTable/README.md)
 - [FullState/Runway](FullState/Runway/README.md)
 
-Use `python scripts/build/build_hoare.py --list --target FormalRV.Targets.GidneyEkera2021` from the repository root to list the source-binding modules selected for refresh. Run `lake build FormalRV.Targets.GidneyEkera2021` to build that paper's proof target. A README index lists proof locations, not a claim that every theorem was rebuilt during this documentation revision. The [reports](Reports) preserve older gap maps; current theorem statements and source bindings govern their scope.
+Use `python3 scripts/build/build_hoare.py --list --target FormalRV.Targets.GidneyEkera2021` from the repository root to list the source-binding modules selected for refresh. Run `lake build FormalRV.Targets.GidneyEkera2021` to build that paper's proof target. A README index lists proof locations, not a claim that every theorem was rebuilt during this documentation revision. The [reports](Reports) preserve older gap maps; current theorem statements and source bindings govern their scope.

@@ -29,7 +29,7 @@ The retained-guard files are audited with `ftq_vm.guard_paths`. Negative control
 live-qubit capacity, decoder count or classical bandwidth, or delay decoder completion.
 Routing and ancilla bandwidth are explicit but unused by this workload.
 
-Run `python -m unittest ftq_vm.test_frame_native_chart` from the repository root. The Python
+Run `python3 -m unittest ftq_vm.test_frame_native_chart` from the repository root. The Python
 audit independently checks the namespace permutation, every quantum outcome and the
 machine failures; using an unshifted data coordinate produces a different result.
 
@@ -50,7 +50,7 @@ claim that every paper-sized verification pass is already scalable.
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_frame_native_chart
+python3 -m unittest ftq_vm.test_frame_native_chart
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

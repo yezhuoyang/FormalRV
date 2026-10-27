@@ -85,7 +85,7 @@ negative control. Missing execution inputs must still be refused.
 
 ```powershell
 python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_workspace_reuse.py --vm
-python scripts/check_audit_layout.py
+python3 scripts/check_audit_layout.py
 ```
 
 The checker requires the saved generation and system receipts; it does not

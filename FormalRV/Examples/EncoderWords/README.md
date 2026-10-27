@@ -47,7 +47,7 @@ dune exec --build-dir _build_allocation_extents test/css_prep_validation.exe -- 
 From the repository root, run:
 
 ```text
-python -m unittest discover -s ftq_vm -p "test_*.py"
+python3 -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 
 ## Remaining correspondence obligations

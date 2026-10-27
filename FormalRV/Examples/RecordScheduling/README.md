@@ -57,7 +57,7 @@ flags, matching the current compiler grammar; record-dependent frame updates use
 
 ```text
 dune runtest --root ftq_vm/ocaml
-python -m unittest discover -s ftq_vm -p 'test_*.py'
+python3 -m unittest discover -s ftq_vm -p 'test_*.py'
 ```
 
 ## Still required for the universal compiler endpoint

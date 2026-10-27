@@ -52,9 +52,9 @@ The [empty-loop control](../SystemAudit/empty_loop.sysprog) uses bounds 5 to 3:
 zero trips, zero runtime, but its declared resident data qubit still counts.
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/parallel_gates.sysprog
-python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/bounded_loop.sysprog
-python -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/nested_calls.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/parallel_gates.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/bounded_loop.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/nested_calls.sysprog
 ```
 
 ## 2. Concurrent services and decoder contention
@@ -86,7 +86,7 @@ bandwidth to 7 bits/µs similarly rejects the simultaneous measurements. These v
 are cases of `ftq_vm/ocaml/test/cases/scheduling_audit.cases`; the fixtures are not edited:
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/decoder_capacity.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/decoder_capacity.sysprog
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -132,8 +132,8 @@ live interval can be shorter in other gadgets. The
 [call-memory example](../CallMemory/README.md) isolates that difference.
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/private_calls.sysprog
-python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/private_call_capacity.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/private_calls.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/private_call_capacity.sysprog
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -166,8 +166,8 @@ for every legal retiming of the first fixture's operations. Its feasible schedul
 attains that bound.
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/returned_preparation.sysprog
-python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/returned_capacity.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/returned_preparation.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/returned_capacity.sysprog
 dune runtest --root ftq_vm/ocaml
 ```
 

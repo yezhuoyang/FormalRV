@@ -52,7 +52,7 @@ Reproduce the VM suites with:
 
 ```text
 dune runtest --root ftq_vm/ocaml
-python -m unittest discover -s ftq_vm -p 'test_*.py'
+python3 -m unittest discover -s ftq_vm -p 'test_*.py'
 ```
 
 Validation on 2026-09-10: the full VM suite passed 283 tests. No OCaml lowering code was

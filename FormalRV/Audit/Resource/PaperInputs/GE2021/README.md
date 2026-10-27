@@ -45,7 +45,7 @@ Follow each example's current proof index and `AUDIT.json` files. A historical c
 The [surface-component guide](../components/README.md#reproduce) gives a small, read-only replay with a hand calculation. For a fresh full-program candidate, after building the compiler, run from the repository root:
 
 ```powershell
-python scripts/regenerate_paper_listings.py --papers GE2021 --out compiler/_scratch/readme-ge2021-20261007
+python3 scripts/regenerate_paper_listings.py --papers GE2021 --out compiler/_scratch/readme-ge2021-20261007
 ```
 
 That command uses the **paper-root** QEC and current machine/contracts, not this catalog's older experiment. It may take substantial time and memory. The [historical full-program recipe](../../../GidneyEkera2021/Resource/Reports/GAP_AND_SENSITIVITY_2026_10_02.md#9-reproducing) identifies the inputs and compiler snapshot behind the reported 16.30-day candidate.

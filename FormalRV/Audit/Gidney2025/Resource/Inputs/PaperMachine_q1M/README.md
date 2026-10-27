@@ -65,7 +65,7 @@ gradient family and its gadget copies (`__Hot1`) are gone. This run does not spl
 | `vm_paper_q1M_9dabe3ba.json` | the installed VM's verdict: `RESOURCE_VALIDATED` | |
 
 The yoked code is `../Counterfactual_q3M_cdb/yoked.qec/`. Read stage folders only through
-`python scripts/program_sources.py join DIR OUT`.
+`python3 scripts/program_sources.py join DIR OUT`.
 
 ## Reproducing
 

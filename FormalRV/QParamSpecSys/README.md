@@ -71,7 +71,7 @@ Default and explicit build targets cover different subsets. The following driver
   `.github/workflows/lean_action_ci.yml` build named modules, mostly from `Tests`.
 
 A rename or move breaks these drivers. Before changing a module, run
-`python scripts/codemap/codemap.py dependents <path>` and `status <path>`, and search the drivers
+`python3 scripts/codemap/codemap.py dependents <path>` and `status <path>`, and search the drivers
 above for the module name and the file path.
 
 ## Entry points and related places

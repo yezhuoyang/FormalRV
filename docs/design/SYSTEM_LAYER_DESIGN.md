@@ -683,13 +683,13 @@ inspection, not proof.
 
 ```
 lake build FormalRV.System.Compile             # 14 theorems, #verify_clean
-python -m ftq_vm.backend.crosscheck_scale      # both engines + a LIVE run of estimate_costs.py
-python -m ftq_vm.backend.roundtrip             # Lean prints -> parser -> VM
-python -m ftq_vm.backend.crosscheck_shor       # VM vs the Lean figures
-python -m ftq_vm.backend.difftest --cases 2000 # random-program differential test
-python -m ftq_vm.backend.difftest --shapes late --cases 25000   # and the LATE checks
-python -m pytest ftq_vm/backend/tests -q       # 309 tests; 55 fault table, 36 parameter sensitivity
-python scripts/checks/check_layering.py
+python3 -m ftq_vm.backend.crosscheck_scale      # both engines + a LIVE run of estimate_costs.py
+python3 -m ftq_vm.backend.roundtrip             # Lean prints -> parser -> VM
+python3 -m ftq_vm.backend.crosscheck_shor       # VM vs the Lean figures
+python3 -m ftq_vm.backend.difftest --cases 2000 # random-program differential test
+python3 -m ftq_vm.backend.difftest --shapes late --cases 25000   # and the LATE checks
+python3 -m pytest ftq_vm/backend/tests -q       # 309 tests; 55 fault table, 36 parameter sensitivity
+python3 scripts/checks/check_layering.py
 ```
 
 ⚠ **Pin a commit before quoting any of these numbers.** Three headline figures in an earlier draft

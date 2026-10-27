@@ -5,7 +5,7 @@
 crosschecks and `tests/test_documented_numbers.py`, which pinned the figures of §2) was deleted by
 owner decision ([evaluator inventory](../maintenance/EVALUATOR_INVENTORY_2026-10-11.md)): it read a
 listing dialect the system language no longer has. Every `ftq_vm/backend/...` path and every
-`python -m ftq_vm.backend...` command below is history; nothing in the tree reproduces the figures.
+`python3 -m ftq_vm.backend...` command below is history; nothing in the tree reproduces the figures.
 Last state, at commit `929effbe`: 344 unit tests passed; the three 25,000-case differential runs
 and `crosscheck_scale`, `crosscheck_shor`, `crosscheck_qec_codes` and `roundtrip` exited 0 (the
 GE2021 board reproduction skipped, `Library/` being absent).
@@ -750,16 +750,16 @@ Toffolis; that gap is algorithmic and is reported as such, never attributed to t
 ```
 lake build FormalRV.System.Compile            # 14 theorems, #verify_clean
 FTQVM_REQUIRE_GE2021_SCRIPT=1 \
-  python -m ftq_vm.backend.crosscheck_scale   # both engines + a LIVE run of estimate_costs.py
-python -m ftq_vm.backend.roundtrip            # Lean prints -> VM reads -> VM runs
-python -m ftq_vm.backend.crosscheck_shor      # VM vs the Lean figures
-python -m ftq_vm.backend.crosscheck_lp        # the non-surface machine and its listings
-python -m ftq_vm.backend.difftest --cases 2000
-python -m ftq_vm.backend.difftest --shapes late --cases 25000           # the LATE checks
-python -m ftq_vm.backend.difftest --shapes late-symbolic --cases 25000  # ... symbolically
-python -m pytest ftq_vm/backend/tests -q      # 309 tests; 55 fault table, 36 parameter sensitivity
-python scripts/checks/check_layering.py
-python scripts/checks/check_system_ledger.py   # audited closure vs 46 superseded models
+  python3 -m ftq_vm.backend.crosscheck_scale   # both engines + a LIVE run of estimate_costs.py
+python3 -m ftq_vm.backend.roundtrip            # Lean prints -> VM reads -> VM runs
+python3 -m ftq_vm.backend.crosscheck_shor      # VM vs the Lean figures
+python3 -m ftq_vm.backend.crosscheck_lp        # the non-surface machine and its listings
+python3 -m ftq_vm.backend.difftest --cases 2000
+python3 -m ftq_vm.backend.difftest --shapes late --cases 25000           # the LATE checks
+python3 -m ftq_vm.backend.difftest --shapes late-symbolic --cases 25000  # ... symbolically
+python3 -m pytest ftq_vm/backend/tests -q      # 309 tests; 55 fault table, 36 parameter sensitivity
+python3 scripts/checks/check_layering.py
+python3 scripts/checks/check_system_ledger.py   # audited closure vs 46 superseded models
 ```
 
 ⚠ **CASE COUNTS ARE LOAD-BEARING.** Every real engine disagreement in this repo was found at 25,000

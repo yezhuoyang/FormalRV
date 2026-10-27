@@ -57,7 +57,7 @@ Reproduce from the repository root:
 ```sh
 lake build FormalRV.Examples.FrameTraversal.Inputs
 lake env lean --run scripts/emitters/export_frame_traversal.lean
-python -m unittest ftq_vm.test_frame_traversal
+python3 -m unittest ftq_vm.test_frame_traversal
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -69,7 +69,7 @@ The final VM suite passes 321 tests. Build and audit logs are under
 From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_frame_traversal
+python3 -m unittest ftq_vm.test_frame_traversal
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

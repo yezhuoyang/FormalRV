@@ -69,7 +69,7 @@ Reproduce from the repository root, with the OCaml toolchain on PATH:
 cd compiler
 dune exec --build-dir _build_system_contracts test/split_binding.exe -- ../FormalRV/Examples/SplitBinding
 cd ..
-python -m unittest ftq_vm.test_split_binding
+python3 -m unittest ftq_vm.test_split_binding
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -87,7 +87,7 @@ independent VM suite to 279 tests.
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_split_binding
+python3 -m unittest ftq_vm.test_split_binding
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

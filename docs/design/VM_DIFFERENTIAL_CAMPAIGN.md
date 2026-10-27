@@ -214,7 +214,7 @@ Target: 300 composed cases per pair, 66 pairs, about 20,000 cases.
 
 ## 7. Process
 
-- **Home.** `python scripts/codemap/codemap.py where …` names the area "FTQ VM" (`ftq_vm/`), and
+- **Home.** `python3 scripts/codemap/codemap.py where …` names the area "FTQ VM" (`ftq_vm/`), and
   AGENTS.md says reusable regression examples belong in VM tests. PROPOSAL:
   - `ftq_vm/differential/` for the harness, the composer and the generators (Python);
   - `ftq_vm/fixtures/differential/<finding>/` for each found counterexample: the looped listing, its

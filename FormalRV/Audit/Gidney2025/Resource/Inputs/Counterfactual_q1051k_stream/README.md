@@ -65,7 +65,7 @@ the 64.3 s prime ([gap study §2.10](../../Reports/GAP_ATTRIBUTION.md#210-the-cu
 
 The cold `.qec` is `../Counterfactual_q1051k_ws/Gidney2025.qec/` (`2d9b659a`, unchanged), and `gadgets.sysspec`
 is `Counterfactual_q1051k_ws`'s; `spec.args` and `execution.inputs` are `../PaperMachine_q1M/`'s. Read stage
-folders only through `python scripts/program_sources.py join DIR OUT`.
+folders only through `python3 scripts/program_sources.py join DIR OUT`.
 
 ## Reproducing
 

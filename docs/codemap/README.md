@@ -10,7 +10,7 @@ It is registered as the MCP server `formalrv-codemap` in `.mcp.json`; the same q
 
 | Question | MCP tool | Shell |
 |---|---|---|
-| Where does this new code belong, and what already does it? | `codemap_where` | `python scripts/codemap/codemap.py where "<what you are about to write>"` |
+| Where does this new code belong, and what already does it? | `codemap_where` | `python3 scripts/codemap/codemap.py where "<what you are about to write>"` |
 | What is this file, is it built, who imports or names it? | `codemap_module` | `... module <path or Lean module>` |
 | What is in this directory? | `codemap_area` | `... area <dir>` |
 | Is this legacy or a delete candidate, and is someone working on it? | `codemap_status` | `... status <path>` |

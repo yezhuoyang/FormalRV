@@ -19,7 +19,7 @@ dune exec bin/qec_sys.exe -- _scratch/readme-demo/measurement.qec --machine exam
 From the repository root:
 
 ```powershell
-python -m ftq_vm run-symbolic compiler/_scratch/readme-demo/measurement.sysprog --json
+python3 -m ftq_vm run-symbolic compiler/_scratch/readme-demo/measurement.sysprog --json
 ```
 
 The compiler reports that the multi-family layout's L4/L5 Lean proof is pending.
@@ -76,7 +76,7 @@ include geometric patch splitting, yoke checks or paper-specific noise analysis.
 From the repository root:
 
 ```powershell
-python -m unittest ftq_vm.test_multicode_layout -v
+python3 -m unittest ftq_vm.test_multicode_layout -v
 ```
 
 The tests exercise public compiler stages, literal/native resource comparisons

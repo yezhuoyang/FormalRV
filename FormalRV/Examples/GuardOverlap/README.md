@@ -47,7 +47,7 @@ final regenerated fixtures also pass the focused four-test audit.
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_guard_overlap
+python3 -m unittest ftq_vm.test_guard_overlap
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

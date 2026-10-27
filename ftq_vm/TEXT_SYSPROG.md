@@ -25,8 +25,8 @@ Per-call services and private-qubit reservations use that call's evaluated speci
 From `C:\Users\yezhu\Documents\FormalRV`:
 
 ```powershell
-python -m ftq_vm run-sysprog FormalRV/Examples/SystemAudit/factory.sysprog --json
-python -m unittest ftq_vm.test_sysprog
+python3 -m ftq_vm run-sysprog FormalRV/Examples/SystemAudit/factory.sysprog --json
+python3 -m unittest ftq_vm.test_sysprog
 ```
 
 The first command reports 4 peak physical qubits and 6000 ns completion. Omitting `run-sysprog`
@@ -151,7 +151,7 @@ the four `IdleMaintenance` cases exercise repeated and nested decoded XXXX/ZZZZ 
 complete DJ/Shor programs and compiler-wide automatic idle coverage remain work to do.
 The new small machine and factory numbers are artificial test assumptions, not published estimates.
 
-`python -m unittest ftq_vm.test_idle_maintenance` runs these maintenance examples and seven invalid
+`python3 -m unittest ftq_vm.test_idle_maintenance` runs these maintenance examples and seven invalid
 controls. See
 `FormalRV/Examples/IdleMaintenance/README.md` for hand calculations and the precise proof boundary.
 
@@ -323,7 +323,7 @@ empty-band parity semantics in the ideal, dependency and path audits. The
 
 ## Static SSA audit for retained guards
 
-Run `python -m ftq_vm.potential_ssa PATH.sysprog` to check all potential allocation/workspace and
+Run `python3 -m ftq_vm.potential_ssa PATH.sysprog` to check all potential allocation/workspace and
 record-write identities without enumerating guard assignments. The audit reuses the strict text
 parser, checked arithmetic and lexical loop/call expansion. It visits every guard body, including
 statically false ones, and never forgets retired names. Diagnostics identify both the repeated
@@ -331,7 +331,7 @@ identity and its original source line/call context. `--max-ops` bounds the inven
 
 This command reports `ssa_checked=true` and `resource_admitted=false` on success. It checks name
 uniqueness only: missing decoder readiness, machine capacity or overlapping call ownership still
-require resource admission. Use `python -m ftq_vm.guard_paths PATH.sysprog` for the separate,
+require resource admission. Use `python3 -m ftq_vm.guard_paths PATH.sysprog` for the separate,
 bounded all-path resource audit of small retained-guard examples. In particular, a potential
 history is not a schedule obtained by executing incompatible branch states together.
 

@@ -73,7 +73,7 @@ instructions. Its run-time bound there is `7700*n + L*ceil(n/K)` ns and its peak
 Run the [VM regression](../../../ftq_vm/test_streaming_maintenance.py) from the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_streaming_maintenance
+python3 -m unittest ftq_vm.test_streaming_maintenance
 ```
 
 Use the parameters and machine declared by this example. Negative controls are
