@@ -175,6 +175,16 @@ jobs:
       # a coincidence between two computations.  41 `#verify_clean` acceptances, 0 rejections.
       - name: .sysprog lower-bound meta-theorems (cache-proof)
         run: lake env lean FormalRV/QParamSpecSys/Core/BoundsProofs.lean
+      # The Fixed constructions price every machine time that grows with the code distance at their
+      # distance (owner rule 2026-10-26, FormalRV/QParamSpecSys/Machine/DistanceScaling.lean): each
+      # study's DistanceLaw module reads its paper's machine of record and every machine the study
+      # compiles on, and proves the rule of each by `decide`. `lake env lean`, NOT `lake build`, for
+      # the measured reason above: the machine files are not imports, so an edited machine would not
+      # invalidate the olean and `lake build` would replay a stale green.
+      - name: Fixed constructions' distance-scaled machine times (cache-proof)
+        run: |
+          lake env lean FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/DistanceLaw.lean
+          lake env lean FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/DistanceLaw.lean
       # Two steps were removed here on 2026-10-06: "Compiled ZZ program upper and lower resource bounds"
       # and "Compiled system resource corpus" elaborated FormalRV/Examples/QParamPPM/ZZ*Certificate.lean and
       # FormalRV/Examples/SystemResources/*.lean, which were retired with the broken modules on 2026-10-03

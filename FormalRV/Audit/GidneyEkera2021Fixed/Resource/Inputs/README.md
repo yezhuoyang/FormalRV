@@ -44,6 +44,15 @@ Everything else follows from the rule:
 | `spec factory_autoccz` | 266,240 workspace qubits, 8,649 output, 130 decoders | 130 tiles of 2,048 qubits; nine `d = 31` patches |
 | `spec factory_ccz`, `spec factory` (`|T>`) | 186,368 workspace qubits, 2,883 and 961 output, 91 decoders | 91 tiles; three patches and one |
 
+**The distance law is checked in Lean.** [`../Runtime/DistanceLaw.lean`](../Runtime/DistanceLaw.lean) reads
+this machine, the machines of step 1 and steps 2 to 4b, and GE2021's title machine (`d₀ = 27`), and
+proves of each machine of the study the rule of `FormalRV/QParamSpecSys/Machine/DistanceScaling.lean`
+(`every_machine_scaled`): the decode `⌈t₀·(d/d₀)³⌉`, the decoder input `d² − 1` bits/µs, and every
+factory, distilled in the data code, `t₀·d/d₀`. It also proves that the layer services charge these
+times (`services_priced`) and that the rule refuses GE2021's own machine at `d = 31`
+(`paper_times_refused`). CI elaborates the module directly, so an edited machine cannot pass on a
+stale build.
+
 **The factory at these distances.** GE2021's estimator (`anc/estimate_costs.py`) sets the factory's
 level-2 distance to the data distance and its level-1 distance `d₁` separately. At `(d₁, d₂) =
 (17, 31)` its `logical_factory_dimensions` is 13 × 7 tiles, as at GE2021's `(15, 27)`, and its
@@ -51,7 +60,8 @@ level-2 distance to the data distance and its level-1 distance `d₁` separately
 The success bound charges `1.02·10⁻¹²` (`Semantic/Compilation/StochasticSuccess.factory_law`).
 
 **Why this board.** (Measured with one decoder per tile and the 10 µs decode, before the latency was
-scaled; the board's width is set by classical bandwidth, which the scaling leaves unchanged.) On the
+scaled; the board's width is set by classical bandwidth, which the scaling leaves unchanged: on the
+scaled machine step 4b reserves the same 29,359,255 bits/µs, [`Reports/Steps`](../Reports/Steps/README.md).) On the
 title board at `d = 31` (198 columns, 25,141,248 qubits) the background maintenance of the program's
 blocks takes one decoder and 1,920 bits/µs each, and the eight runway
 pieces need about 4,600 more decoders and 9.6 M more bits/µs. The compiler's plan reserves

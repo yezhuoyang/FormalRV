@@ -1,5 +1,6 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.ArtifactIsG25
 import FormalRV.Audit.Gidney2025Fixed.Resource.Runtime.HierarchicalRuntime
+import FormalRV.Audit.Gidney2025Fixed.Resource.Runtime.DistanceLaw
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.LaneArtifact
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Compilation.LaneSuccess
@@ -53,7 +54,9 @@ the VM checks (50,064 certified residue primes, `FormalRV.Shor.Witness.RSA2048Re
 stochastic faults of budget `Λ`, `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`, under the paper's Assumption 2 for
 the recoverable event; and `Compilation/StochasticSuccess` its value at the System row's locations
 and rates: `Λ ≤ 0.129` and a recovery probability of at least `0.7796` per run. The physical timing
-is the VM's, not a Lean theorem.
+is the VM's, not a Lean theorem. `Resource/Runtime/DistanceLaw` proves that every machine the study
+compiles on (the lane program's included), and the layer services, price the decode and factory
+times at `d = 27` from Gidney2025's machine at `d = 25` (`FormalRV.QParamSpecSys.DistanceScaling`).
 
 The prime-lane construction `Gidney2025FixedLanes.prog` (Gidney2025's prime loop as `P/K` trips of
 `K` lanes) is proved in `Semantic/Lanes` (its top meets Gidney2025's top row with the recoverable

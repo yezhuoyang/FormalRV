@@ -53,15 +53,16 @@ its own.)
 | Source | [`Gidney2025FixedLanes.prog`](../Gidney2025FixedLanes.prog/sources): Gidney2025's gadgets by `use`, the lanes' prime loop (`gL1Core`, `gWin`, `gRestLane`, `gRestL`, `gPrimesL`), `gApproxModexpL` and the top | Lean: the parsed program meets Gidney2025's top row (`Lanes/LaneTop.top_semanticL`) |
 | Logical | [`Gidney2025FixedLanes.qppm`](../Gidney2025FixedLanes.qppm/sources) (`prepare_mapped_qppm --accx-open`) | Lean: the pass chain's compilation (`Compilation/LaneArtifact.lane_pins`) |
 | Code level | [`Gidney2025FixedLanes.qec`](../Gidney2025FixedLanes.qec/sources), md5 `3c1a5dfc…` (joined) | `prepare_qec` below reproduces it byte for byte |
-| Listing | not installed: the staged compiler below writes it (md5 `41145b14…`, 12 minutes, 7 GB) | **no VM verdict** |
+| Listing | not installed: the staged compiler below writes it (md5 `f0183942…`, 7 minutes, 7.2 GB) | **no VM verdict** |
 
 The inputs are [`Gidney2025FixedLanes.inputs`](Inputs/Gidney2025FixedLanes.inputs) and
 [`Gidney2025FixedLanes.machine`](Inputs/Gidney2025FixedLanes.machine) (the same instance, the lanes'
-layout; [Inputs](Inputs/README.md#the-prime-lane-programs-inputs)). The listing's own schedule is
-246,674,227,411,424 ns (2.86 days) per run, on the lane machine before the study's times were scaled
-with the distance. That is the compiler's figure, not a verified one: the
-resource VM's walk of the full listing needed more than the 24 GB of the machine it was run on
-(2026-10-24, stopped at 20 GB three times). Its live memory, about 10 GB at the stop, is held by the
+layout; [Inputs](Inputs/README.md#the-prime-lane-programs-inputs)), with the study's distance-scaled
+times and two decoders per patch. The listing's own schedule is 252,477,446,858,409 ns (2.92 days) per
+run (246,674,227,411,424 ns, 2.86 days, with the paper's 10 µs decode, 150 µs factories and one
+decoder per patch). That is the compiler's figure, not a verified one: the resource VM's walk of the
+full listing needed more than the 24 GB of the machine it was run on (2026-10-24, on the listing
+before the times were scaled, stopped at 20 GB three times). Its live memory, about 10 GB at the stop, is held by the
 cross-trip checks of `gRestL`'s 16-lane loop (the trips' ports and time windows, and the record
 checks), not by garbage. Until a verdict exists the lane program supplies no time per run.
 

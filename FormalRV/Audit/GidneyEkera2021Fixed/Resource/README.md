@@ -5,12 +5,12 @@
 **GE2021's program runs in 4.876 days on a 31.5 M-qubit machine built by GE2021's own rule, and
 succeeds with probability at least 0.9423 per run: at most 5.17 days expected.** Every figure below
 is a strict VM verdict (`--require-specs`, default mode) or a compiler figure, and the table says
-which. All use GE2021's 25 System options. Step 1 and the point of record run on the study's
-distance-scaled machine ([Inputs](Inputs/README.md)): a decode takes GE2021's 10 µs scaled by
-`(31/27)³`, 15.136 µs, so a tile needs two decoders to keep pace, and a factory cycle is `5d = 155 µs`.
-They were compiled and judged at ae8cf3810 (compiler and VM sources as at 328924f5f). Steps 2 to 4b
-were compiled earlier (b3bf3e451) with GE2021's 10 µs decode and one decoder per tile; they record how
-the point was found, and only the point of record was compiled again. The success figures use GE2021's laws at the step's distance: per
+which. All use GE2021's 25 System options. Every step runs on the study's distance-scaled machine
+([Inputs](Inputs/README.md)): a decode takes GE2021's 10 µs scaled by `(31/27)³`, 15.136 µs, so a
+tile needs two decoders to keep pace, and a factory cycle is `5d = 155 µs`; Lean checks every step's
+machine ([`DistanceLaw.lean`](Runtime/DistanceLaw.lean)). All were compiled and judged with the
+compiler and VM sources as at 328924f5f (step 1 and the point of record at ae8cf3810). The success
+figures use GE2021's laws at the step's distance: per
 block-round `0.1·(100p)^{(d+1)/2}`, a logical measurement at `d` block-rounds, the two-level
 factory's output error, and the idle locations of every logical qubit for the run's time in 1 µs
 rounds.
@@ -21,20 +21,23 @@ rounds.
 |---|---|---|---:|---:|---:|---:|---|
 | GE2021 of record | 27; 5, 5; 1,024; 38 | title, 198 × 62, 19.25 M, 28 factories | 14.23 d | 12.09 | 1.8·10⁵ | 6,984 yr | VM; Lean (`GidneyEkera2021 ge_value`) |
 | 1. distance 31 | **31**; 5, 5; 1,024; 38 | title rule at `d = 31`, 198 × 62, 25.14 M, two decoders per tile | 16.57 d | 0.142 | 1.16 | 19.2 d | VM ([point](Sensitivity/ge2021_point_d31)); Λ by the rates below, not a Lean theorem |
-| 2. small windows, four pieces | 31; **3, 3; 512; 42** | as step 1 | 8.16 d | | | | compiler; the VM refuses it (`decoders: reservation 12384 exceeds limit 12276`) |
-| 3. + `reset-read-linear` | as step 2 | as step 1 | 6.46 d | | | | compiler (bound 12,302 of 12,276 decoders, 26.0 M of 25.1 M qubits) |
-| 4a. eight pieces | 31; 3, 3; **256; 44** | 240 × 62, 30.47 M, 28 factories | 6.81 d | | | | compiler: 28 factories run seven pieces at once |
-| 4b. + 36 factories | as 4a | 240 × 62, **36** factories | 4.758 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 29359255 exceeds limit 28569600`) |
+| 2. small windows, four pieces | 31; **3, 3; 512; 42** | as step 1 | 8.35 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 23777280 exceeds limit 23569920`) |
+| 3. + `reset-read-linear` | as step 2 | as step 1 | 6.58 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 23960940 exceeds limit 23569920`) |
+| 4a. eight pieces | 31; 3, 3; **256; 44** | 240 × 62, 30.47 M, 28 factories | 6.93 d | | | | compiler (28 factories run seven pieces at once); the VM refuses it (`classical_data_bandwidth: reservation 29259415 exceeds limit 28569600`) |
+| 4b. + 36 factories | as 4a | 240 × 62, **36** factories | 4.876 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 29359255 exceeds limit 28569600`) |
 | **4c. point of record** | as 4a | **248 × 62, 31.49 M**, 36 factories, two decoders per tile; `classical-headroom=952320` | **4.876 d** | **≤ 0.051** | **≤ 1.0613** | **≤ 5.17 d** | **VM ([PaperPoint](Reports/PaperPoint)); Lean (`success_at_point`)** |
 
 The compile reports, machines, inputs and VM verdicts of steps 2 to 4b are kept in
-[`Reports/Steps`](Reports/Steps/README.md).
+[`Reports/Steps`](Reports/Steps/README.md). With GE2021's 10 µs decode and one decoder per tile they
+scheduled 8.16, 6.46, 6.81 and 4.758 days; the scaled decode adds 1.7% to 2.5% to each, and the
+second decoder per tile moves steps 2 and 3 from the decoder limit to the classical one.
 
 Step 4b on the 248-column board without headroom plans more concurrent decoding and needs
 30,320,255 bits/µs. Holding the difference to the 240-column board back (`classical-headroom`, the
 re-planning rule of GE2021's sensitivity study) gives the 4b schedule, which the 248-column board
 holds (29,359,255 of 29,521,920 bits/µs). Holding back only 789,655 bits/µs on the 240-column board
-leaves seven pieces at once and 6.81 days.
+leaves seven pieces at once and 6.81 days. (The 30,320,255 bits/µs and the 6.81 days were measured with
+the 10 µs decode; the scaling leaves step 4b's classical reservation unchanged.)
 
 ## Where the 4.876 days go
 
@@ -101,7 +104,8 @@ runs; at most 4.876 × 1.0613 = **5.175 days**. The listing's own round is 1,075
 - **Decoders and reaction.** A decode of 15.136 µs, two decoders per tile keeping pace with its
   tile's syndrome (960 bits/µs each), is GE2021's 10 µs reaction scaled with the cube of the
   distance: conservative against parallel decoder hardware (linear growth gives 11.48 µs), not
-  demonstrated hardware.
+  demonstrated hardware. Lean checks that every machine of the study follows the scaling
+  (`Runtime/DistanceLaw.lean`); the scaling law itself is the assumption.
 - **The rates are a model.** `0.1·(100p)^{(d+1)/2}` at `p = 10⁻³` and the two-level factory are
   GE2021's laws. The bound is conditional on independent stochastic faults at these rates, as in
   every audit.

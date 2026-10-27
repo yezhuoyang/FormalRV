@@ -12,7 +12,9 @@ so a rotation's T step is `27 + 1 + 12.598 = 40.598 µs`. The 1 µs cycle is unc
 QEC services are written in 1-ns ticks; the QEC stage has its own file, `Gidney2025Fixed.qec.services`. The stages read the point
 of record's inputs (`../Inputs/Gidney2025Fixed.inputs`, Ekerå–Håstad `s = 1`, 50,064 primes) and its
 specialization (`../Inputs/spec.args`). `HierarchicalRuntime.lean` pins the services, the bounds and
-the ratios between rows.
+the ratios between rows. `DistanceLaw.lean` proves that these services charge the machine's decode
+and factory times, and that every machine of the study prices them by the distance law from
+Gidney2025's machine at `d = 25` ([Inputs](../Inputs/README.md#the-machine)).
 
 | Stage | Bound (ns) | Hours | Report | Gidney2025 |
 |---|---:|---:|---|---:|

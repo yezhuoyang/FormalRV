@@ -9,7 +9,9 @@ joint measurement in `d = 31` cycles, a factory cycle of `5d = 155 µs`, and the
 GE2021's 10 µs at `d = 27` with the syndrome volume of a `d`-round window, `10 µs·(31/27)³ = 15.136 µs`
 (the machine's decoder latency, [Inputs](../Inputs/README.md)); the 1 µs cycle is unchanged. The
 services are written in 1-ns ticks. The stages read the point of record's inputs
-(`../Inputs/GE2021Fixed.inputs`).
+(`../Inputs/GE2021Fixed.inputs`). `DistanceLaw.lean` proves that these services charge the machine's
+decode and factory times, and that every machine of the study prices them by the distance law from
+GE2021's title machine at `d = 27` ([Inputs](../Inputs/README.md)).
 
 | Stage | Bound (ns) | Hours | Report | GE2021 |
 |---|---:|---:|---|---:|
