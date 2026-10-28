@@ -14,6 +14,7 @@ namespace FormalRV.QParamPPM.TResourceComposition
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.TFrameClosure
+open FormalRV.QParamPPM.GenericTProduction (positiveJ)
 open FormalRV.QParamSpecPPM.ConditionalCapsule
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.GenericQuarterChannel
 open Matrix

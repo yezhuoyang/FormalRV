@@ -37,7 +37,7 @@ Status (2026-10-04):
   `prepare |CCZ>` on three sites, with three resets, in `ToCirc` and `ScopedCalls`). Then the
   located-noise admission, which today refuses `|CCZ>` (`LocatedAdmit`, `LocatedIdeal`), and the
   leaf rule (stage 5): a `RotsSound` for a seven-rotation block, from `ccz_channel`,
-  `invis_cczJunk` and `ccz_ideal` through `OCapsule.of_exact_unitary`.
+  `invis_cczJunk` and `ccz_ideal` through `OCapsule.of_unitary`.
 
 Status (2026-10-06): stages 2–6 done for `S-CCZ`; a second window rule `S-CCX` installed; CainXu2026
 switched to `S-CCX`.

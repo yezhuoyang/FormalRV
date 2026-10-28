@@ -21,6 +21,7 @@ open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamPPM.GenericQuarterProduction FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.TInjectionPin FormalRV.QParamSpecPPM.TFrameClosure
+open FormalRV.QParamPPM.GenericTProduction (positiveJ)
 open FormalRV.QParamSpecPPM.ExactRunComposition
 
 def dataWires (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (r : RotSym) : List Nat :=

@@ -3,6 +3,7 @@ import FormalRV.Examples.DJ.ParsedArtifacts
 import FormalRV.QParamPPM.MeasureResetCore
 import FormalRV.QParamSpecPPM.Semantics.WriterArmVacuity
 import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamPPM.Quarter.QuarterRotPin
 
 /-!
 # `mz` ⊨ ITS `.qppm` SPEC — the first `ppmSpecSat` row closed by LOCAL PPM correctness
@@ -160,18 +161,6 @@ broken import chain; see the session handoff) -/
 -- `proj_false_on_denote_sum` (`proj w false` fixes a sum of basis vectors all `false` at `w`) lives
 -- in `Core/GateDecompositions.lean`.
 
-/-- A pure state whose vector is fixed by `proj k b` has support at `k = b`. -/
-theorem suppAt_outer (dim k : Nat) (b : Bool) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
-    (hv : BaseUCom.proj k dim b * v = v) : SuppAt dim k b (v * vᴴ) := by
-  have hv' : vᴴ * BaseUCom.proj k dim b = vᴴ := by
-    have := congrArg conjTranspose hv
-    rwa [Matrix.conjTranspose_mul, BaseUCom.proj_conjTranspose] at this
-  show BaseUCom.proj k dim b * (v * vᴴ) * BaseUCom.proj k dim b = v * vᴴ
-  calc BaseUCom.proj k dim b * (v * vᴴ) * BaseUCom.proj k dim b
-      = (BaseUCom.proj k dim b * v) * (vᴴ * BaseUCom.proj k dim b) := by
-        simp only [Matrix.mul_assoc]
-    _ = v * vᴴ := by rw [hv, hv']
-
 /-- **THE SPEC LANGUAGE PINS EVERY UNNAMED WIRE TO `|0⟩`.**  `Ket.toVec` starts from the
 all-`false` basis function and `mzKet` writes only `q0`, so the input is supported at `false` on
 every other in-range wire. -/
@@ -180,7 +169,7 @@ theorem mz_input_clean (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : Arr
     SuppAt dim k false
       (Ket.toVec de fuel (ctxOfEnv dim env) dim mzKet
         * (Ket.toVec de fuel (ctxOfEnv dim env) dim mzKet)ᴴ) := by
-  apply suppAt_outer
+  apply FormalRV.QParamPPM.QuarterRotPin.suppAt_outer_of_proj_fix
   have hq0 : toN (SExpr.evalF de fuel (ctxOfEnv dim env) (.var "q0"))
       = (GExpr.var "q0").eval env aenv := by
     simp only [SExpr.evalF, ctxOfEnv_lookupVar dim env aenv "q0" (by decide), toN, toI_natCast,

@@ -439,6 +439,16 @@ def pretty : MapExpr → String
     visible in the source rather than absent from it. -/
 protected def idM : MapExpr := .gen (.var idxVar)
 
+/-- The identity placement is a fixed point of parameter substitution, for every `σ`. -/
+theorem subst_idM (σ : List (String × GExpr)) : MapExpr.subst σ MapExpr.idM = MapExpr.idM := by
+  simp only [MapExpr.idM, MapExpr.subst, FormalRV.Symbolic.NExpr.subst]
+  have : (σ.filter (fun p ↦ p.1 != idxVar)).find? (fun p ↦ p.1 == idxVar) = none := by
+    rw [List.find?_eq_none]
+    intro p hp
+    simp only [List.mem_filter, bne_iff_ne, ne_eq] at hp
+    simpa using hp.2
+  rw [this]
+
 /-- `shift(a)(i) = a + i` — the contiguous placement, ONE map among many.  This is exactly what
     `Circ.embed a` does to a GROUND circuit, and `place_shift_is_wireShift` proves it. -/
 def shift (a : GExpr) : MapExpr := .gen (.add a (.var idxVar))
@@ -718,6 +728,16 @@ def gateShift (off : Nat) : FormalRV.Framework.Gate → FormalRV.Framework.Gate
   | .CX a b    => .CX (off + a) (off + b)
   | .CCX a b c => .CCX (off + a) (off + b) (off + c)
   | .seq g h   => .seq (gateShift off g) (gateShift off h)
+
+/-- Two shifts compose to one shift by the sum of the offsets. -/
+theorem gateShift_gateShift (o p : Nat) : ∀ g : FormalRV.Framework.Gate,
+    gateShift o (gateShift p g) = gateShift (o + p) g := by
+  intro g; induction g with
+  | I => rfl
+  | X q => simp [gateShift, Nat.add_assoc]
+  | CX a b => simp [gateShift, Nat.add_assoc]
+  | CCX a b c => simp [gateShift, Nat.add_assoc]
+  | seq g h ih1 ih2 => simp [gateShift, ih1, ih2]
 
 /-- **Translation into the repo's `Gate` IR** (the reversible fragment), TOTAL and therefore
     LOSSY. `forRange` builds the accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is exactly

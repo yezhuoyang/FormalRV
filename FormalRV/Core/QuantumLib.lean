@@ -627,6 +627,14 @@ theorem update_apply (f : Nat → Bool) (c i : Nat) (v : Bool) :
 @[simp] theorem update_neq (f : Nat → Bool) (c i : Nat) (v : Bool) (h : i ≠ c) :
     update f c v i = f i := by simp [update, h]
 
+/-- `update` is Mathlib's `Function.update` on `Nat → Bool`. -/
+theorem update_eq_Function_update (f : Nat → Bool) (c : Nat) (v : Bool) :
+    update f c v = Function.update f c v := by
+  funext j
+  by_cases h : j = c
+  · subst h; rw [update_eq, Function.update_self]
+  · rw [update_neq f c j v h, Function.update_of_ne h]
+
 /-- Two updates at the same index: only the latter one survives. -/
 @[simp] theorem update_idem (f : Nat → Bool) (n : Nat) (v₁ v₂ : Bool) :
     update (update f n v₁) n v₂ = update f n v₂ := by
@@ -908,5 +916,10 @@ theorem Pure_State_Vector_kron_f_to_vec {a b : Nat} (f g : Nat → Bool) :
   Pure_State_Vector_kron _ _
     (Pure_State_Vector_f_to_vec a f)
     (Pure_State_Vector_f_to_vec b g)
+
+/-- A sign applied twice cancels: `(-1)^n · (-1)^n = 1`. -/
+theorem neg_one_pow_mul_self (n : Nat) : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by
+  rw [← mul_pow]
+  norm_num
 
 end FormalRV.Framework

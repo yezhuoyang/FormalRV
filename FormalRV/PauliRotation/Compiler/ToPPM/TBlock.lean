@@ -36,6 +36,11 @@ theorem projHalf_mulVec {d : Type*} [Fintype d] [DecidableEq d]
   unfold projHalf
   rw [smul_mulVec, Matrix.add_mulVec, Matrix.one_mulVec, smul_mulVec]
 
+/-- The branch projector of a Hermitian observable is Hermitian. -/
+theorem projHalf_hermitian {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ)
+    (hA : A.conjTranspose = A) (b : Bool) : (projHalf A b).conjTranspose = projHalf A b := by
+  cases b <;> simp [projHalf, hA]
+
 theorem tensorHigh_amps_add (n : Nat) (α α' β β' : ℂ) (ψ : Fin (2 ^ n) → ℂ) :
     tensorHigh n (α + α') (β + β') ψ
       = tensorHigh n α β ψ + tensorHigh n α' β' ψ := by
@@ -44,10 +49,6 @@ theorem tensorHigh_amps_add (n : Nat) (α α' β β' : ℂ) (ψ : Fin (2 ^ n) �
       = (if (m : Nat).testBit n then β else α) * ψ (lowBits n m)
         + (if (m : Nat).testBit n then β' else α') * ψ (lowBits n m)
   by_cases h : (m : Nat).testBit n <;> simp [h] <;> ring
-
-theorem tensorHigh_amps_smul (n : Nat) (c α β : ℂ) (ψ : Fin (2 ^ n) → ℂ) :
-    tensorHigh n (c * α) (c * β) ψ = c • tensorHigh n α β ψ :=
-  tensorHigh_smul n c α β ψ
 
 /-! ## §2. The T-block branches. -/
 

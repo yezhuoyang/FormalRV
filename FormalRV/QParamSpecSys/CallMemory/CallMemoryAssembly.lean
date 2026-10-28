@@ -32,12 +32,6 @@ theorem executed_exact (timing : SysParams) (env : String → Nat)
   rw [partition]
   exact executed
 
-/-- The assembled object is also exactly the result of the existing executable checker. -/
-theorem certify_eq {timing : SysParams} {env : String → Nat}
-    {actions : List Action} {inputs : List Lifetimes.Key}
-    (certificate : Certificate timing env actions inputs) :
-    certify timing env actions inputs = some certificate := CallMemory.certify_eq certificate
-
 /-- Keep a saved boundary execution while connecting its cached actions to the source. -/
 def reindex {timing : SysParams} {env : String → Nat} {cached : List Action}
     {inputs : List Lifetimes.Key} (saved : Certificate timing env cached inputs)
@@ -345,6 +339,5 @@ elab_rules : tactic
 
 #verify_clean executed_append
 #verify_clean executed_exact
-#verify_clean certify_eq
 #verify_clean reindex
 end FormalRV.QParamSpecSys.CallMemoryAssembly

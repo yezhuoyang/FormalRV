@@ -104,6 +104,11 @@ def follow (xs : Result α) (f : Step α) : Result α :=
   | .error e => .error e
   | .ok ss => collect f ss
 
+/-- Following a single branch runs the continuation on it. -/
+theorem pureStep_follow (s : State α) (f : Step α) : follow (pureStep s) f = f s := by
+  simp only [pureStep, follow, collect]
+  cases f s <;> simp
+
 def runIndices (body : Nat → Step α) : List Nat → Step α
   | [], s => pureStep s
   | i :: is, s => follow (body i s) (runIndices body is)

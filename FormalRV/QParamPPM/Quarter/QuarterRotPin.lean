@@ -57,9 +57,7 @@ theorem suppAt_both_branches_zero {dim k : Nat} {σ : DensityMat dim}
   rw [ht] at h
   exact h
 
-/-- A pure state whose vector is fixed by `proj k b` has support at `k = b`
-(a copy of `FormalRV.Examples.Primer.MzPPMSpecSat.suppAt_outer`, `MzPPMSpecSat.lean:174`, kept
-here so that this file does not import an `Examples` file). -/
+/-- A pure state whose vector is fixed by `proj k b` has support at `k = b`. -/
 theorem suppAt_outer_of_proj_fix (dim k : Nat) (b : Bool) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
     (hv : BaseUCom.proj k dim b * v = v) : SuppAt dim k b (v * vᴴ) := by
   have hv' : vᴴ * BaseUCom.proj k dim b = vᴴ := by

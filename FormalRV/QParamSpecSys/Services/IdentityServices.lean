@@ -16,18 +16,6 @@ open FormalRV.System.SysProg MachineContract GadgetServices
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-theorem record_count (env : String → Nat) (bands : List RecordBand) :
-    (Protocol.recordKeys env bands).length = bandBits env bands := by
-  simp [Protocol.recordKeys, Protocol.bandKeys, bandBits, BoundsProofs.foldl_add_eq_sum]
-
-theorem site_count (env : String → Nat) (sites : List Site) :
-    (Lifetimes.keysOf env 1 sites).length = (sites.map (siteWidth env)).sum := by
-  induction sites with
-  | nil => rfl
-  | cons site rest ih =>
-    cases last : site.hi <;>
-      simp_all [Lifetimes.keysOf, Lifetimes.siteKeys, siteKeysAt, siteWidth, Nat.add_comm]
-
 variable {ρ : Renaming} {fromEnv toEnv : String → Nat} {source target : SysOp}
 
 theorem OpImage.weight (h : OpImage ρ fromEnv toEnv source target) (timing : SysParams)

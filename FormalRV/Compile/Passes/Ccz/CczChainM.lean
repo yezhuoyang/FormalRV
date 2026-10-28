@@ -279,19 +279,19 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
     simp [opsFree, h1, h2, h3, h4]
   obtain ⟨Kbc, hxbc, hKbcA, hKbcI, hKbcC, hFBbc⟩ := fusedBlock_mix E qcall qcallOK hM hchecks (hR _) (hR _) hA
     c₉ (blk + 7) (c := b) (ts := [c]) _ _ _ _ hb (by simp [hc]) (hfree2 hpb hlb hpc hlc) hvb hbd
-    (vWords_single hvc) (hdw yc _ hcd) (by simp [Ne.symm hbc, Fin.val_ne_iff])
+    (vWordsL_one hvc) (hdw yc _ hcd) (by simp [Ne.symm hbc, Fin.val_ne_iff])
     hkb (by rw [hKw, ← hCw]; exact Fusion.kW_sq hkc yc)
     (by rw [hKw, ← hCw]; exact Fusion.kW_herm hkc yc)
     (hwidth _) (hwidth _) hwz0 hqGbc
   obtain ⟨Kac, hxac, hKacA, hKacI, hKacC, hFBac⟩ := fusedBlock_mix E qcall qcallOK hM hchecks (hR _) (hR _) hA
     c₈ (blk + 5) (c := a) (ts := [c]) _ _ _ _ ha (by simp [hc]) (hfree2 hpa hla hpc hlc) hva had
-    (vWords_single hvc) (hdw yc _ hcd) (by simp [Ne.symm hac, Fin.val_ne_iff])
+    (vWordsL_one hvc) (hdw yc _ hcd) (by simp [Ne.symm hac, Fin.val_ne_iff])
     hka (by rw [hKw, ← hCw]; exact Fusion.kW_sq hkc yc)
     (by rw [hKw, ← hCw]; exact Fusion.kW_herm hkc yc)
     (hwidth _) (hwidth _) hwz0 hqGac
   obtain ⟨Kab, hxab, hKabA, hKabI, hKabC, hFBab⟩ := fusedBlock_mix E qcall qcallOK hM hchecks (hR _) (hR _) hA
     c₇ (blk + 3) (c := a) (ts := [b]) _ _ _ _ ha (by simp [hb]) (hfree2 hpa hla hpb hlb) hva had
-    (vWords_single hvb) (hdw yb _ hbd) (by simp [Ne.symm hab, Fin.val_ne_iff])
+    (vWordsL_one hvb) (hdw yb _ hbd) (by simp [Ne.symm hab, Fin.val_ne_iff])
     hka (by rw [hZ yb _ hkb]; exact hsq yb) (by rw [hZ yb _ hkb]; exact hhm yb)
     (hwidth _) (hwidth _) hwz0 hqGab
   simp only [hKw] at hFBbc hFBac

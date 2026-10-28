@@ -788,6 +788,12 @@ it first: `GE2021.prog`'s `xorBitAt` chain and its `ppSpec` product both spend i
 theorem bitN_lt_two (x k : Nat) : bitN x k < 2 := by
   unfold bitN; cases Nat.testBit x k <;> decide
 
+/-- The low bit of a product of two `bit`s is their conjunction. -/
+theorem testBit_bitN_mul (x a b : Nat) :
+    (bitN x a * bitN x b).testBit 0 = (x.testBit a && x.testBit b) := by
+  unfold bitN
+  cases x.testBit a <;> cases x.testBit b <;> rfl
+
 /-- `bit` AS A VALUE, over ANY `DefEnv` that declares it. -/
 theorem bit_value_gen (de : DefEnv)
     (hlk : de.find? (fun p => p.1 == "bit")

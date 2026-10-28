@@ -125,7 +125,7 @@ theorem rotsSound_accx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (
       nab nac nbc (by omega) (by omega) hmeas
     refine ⟨_, 0, by rw [budget_free eps _ (free_accx _ _ _ _ _)], hall, ?_⟩
     rw [hbase, ← Nat.add_assoc]
-    refine (OCapsule.of_exact_unitary (ccxP qa qb qc) (ccxP_unitary nab nac nbc)
+    refine (OCapsule.of_unitary (ccxP qa qb qc) (ccxP_unitary nab nac nbc)
       (fun w hw ↦ ccxP_within qa qb qc w (by
         simp only [List.mem_cons, List.not_mem_nil, or_false, qa, qb, qc]; omega))
       (Nat.le_add_right _ _) (by omega) (by omega) hmeas (fun ρ hρ ↦ hlow ρ hρ)

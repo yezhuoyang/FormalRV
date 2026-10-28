@@ -1,5 +1,6 @@
 import FormalRV.Contract.Transfer
 import FormalRV.QParam.GateLang
+import FormalRV.Shor.Program.WiresFootprint
 -- `max_le_iff`, for `foldl_max_succ_le`.  It used to arrive incidentally through
 -- `GateIR -> Arithmetic.Correctness`; naming it directly is what lets this tier
 -- drop the semantic import rather than inherit a lemma from one.
@@ -147,9 +148,6 @@ fold's layout certificate follows from its body's, for EVERY parameter value,
 and none of them mentions `Interp`, `inState` or a state space — which is
 precisely what splitting `SeqOp` out of `Sequential` bought. -/
 
-theorem wires_seq (env : VarEnv) (aenv : ArrEnv) (a b : Circ) :
-    (Circ.seq a b).wires env aenv = a.wires env aenv ++ b.wires env aenv := rfl
-
 theorem hasCall_seq (a b : Circ) : (Circ.seq a b).hasCall = (a.hasCall || b.hasCall) := rfl
 
 /-! ### `classicalOK` NO LONGER SPLITS OVER `seq` — and that is not a proof gap
@@ -240,7 +238,7 @@ theorem typedWithin_seq (env : VarEnv) (aenv : ArrEnv) (dim : Cfg → Nat)
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at *
   refine ⟨?_, ?_⟩
   · rw [hasCall_seq, ha.1, hb.1]; rfl
-  · rw [wireBound_le_iff, wires_seq]
+  · rw [wireBound_le_iff, Circ.wires_seq]
     intro w hw
     rcases List.mem_append.mp hw with h | h
     · exact (wireBound_le_iff env aenv a _).mp ha.2 w h
@@ -251,7 +249,7 @@ theorem confinedTo_seq (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat)
     (ha : confinedTo env aenv lo hi c a) (hb : confinedTo env aenv lo hi c b) :
     confinedTo env aenv lo hi c (Circ.seq a b) := by
   intro w hw
-  rw [wires_seq] at hw
+  rw [Circ.wires_seq] at hw
   rcases List.mem_append.mp hw with h | h
   · exact ha w h
   · exact hb w h
@@ -284,7 +282,7 @@ theorem classicalSlotsOK_seq (c : Cfg) (a b : Circ)
 theorem width_seq_le (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (q : Nat)
     (ha : Circ.wireBound env aenv a ≤ q) (hb : Circ.wireBound env aenv b ≤ q) :
     Circ.wireBound env aenv (Circ.seq a b) ≤ q := by
-  rw [wireBound_le_iff, wires_seq]
+  rw [wireBound_le_iff, Circ.wires_seq]
   intro w hw
   rcases List.mem_append.mp hw with h | h
   · exact (wireBound_le_iff env aenv a _).mp ha w h
@@ -319,22 +317,10 @@ theorem mem_foldl_append {α : Type} (f : Nat → List α) (x : α) :
         · exact Or.inl (Or.inr hx)
         · exact Or.inr ⟨j, hj, hx⟩
 
-theorem wires_forRange (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr) (b : Circ) :
-    (Circ.forRange v lo hi b).wires env aenv
-      = (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-          (fun acc k => acc ++ b.wires ((v, lo.eval env aenv + k) :: env) aenv) [] := rfl
-
 theorem hasCall_forRange (v : String) (lo hi : GExpr) (b : Circ) :
     (Circ.forRange v lo hi b).hasCall = b.hasCall := rfl
 
-/-- **A loop's footprint is exactly the union of its body's.** -/
-theorem mem_wires_forRange (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
-    (b : Circ) (w : Nat) :
-    w ∈ (Circ.forRange v lo hi b).wires env aenv ↔
-      ∃ k < hi.eval env aenv - lo.eval env aenv,
-        w ∈ b.wires ((v, lo.eval env aenv + k) :: env) aenv := by
-  rw [wires_forRange, mem_foldl_append]
-  simp only [List.not_mem_nil, false_or, List.mem_range]
+/- A loop's footprint is exactly the union of its body's (`Circ.mem_wires_forRange_iff`). -/
 
 theorem wires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExpr) (q : GPred)
     (b : Circ) :
@@ -372,10 +358,6 @@ register a circuit READS but never WRITES needs — an address register consulte
 in `wires` and not in `writeWires`.
 
 The inversions below mirror the `wires` ones exactly; `mem_foldl_append` is shared. -/
-
-theorem writeWires_seq (env : VarEnv) (aenv : ArrEnv) (a b : Circ) :
-    (Circ.seq a b).writeWires env aenv
-      = a.writeWires env aenv ++ b.writeWires env aenv := rfl
 
 theorem writeWires_forRange (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) :
@@ -504,7 +486,7 @@ theorem writesAbove_seq (env : VarEnv) (aenv : ArrEnv) (b : Nat) (x y : Circ)
     (hx : WritesAbove env aenv b x) (hy : WritesAbove env aenv b y) :
     WritesAbove env aenv b (Circ.seq x y) := by
   intro p hp
-  rw [writeWires_seq] at hp
+  rw [Circ.writeWires_seq] at hp
   rcases List.mem_append.mp hp with h | h
   · exact hx p h
   · exact hy p h
@@ -555,7 +537,7 @@ theorem confinedTo_forRange (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat)
       confinedTo ((v, elo.eval env aenv + k) :: env) aenv lo hi c b) :
     confinedTo env aenv lo hi c (Circ.forRange v elo ehi b) := by
   intro w hw
-  obtain ⟨k, hk, hwk⟩ := (mem_wires_forRange env aenv v elo ehi b w).mp hw
+  obtain ⟨k, hk, hwk⟩ := (Circ.mem_wires_forRange_iff env aenv v elo ehi b w).mp hw
   exact hb k hk w hwk
 
 /-- **Well-typedness descends through a loop.**
@@ -579,7 +561,7 @@ theorem typedWithin_forRange (env : VarEnv) (aenv : ArrEnv) (dim : Cfg → Nat)
   refine ⟨by rw [hasCall_forRange]; exact hcall, ?_⟩
   rw [wireBound_le_iff]
   intro w hw
-  obtain ⟨k, hk, hwk⟩ := (mem_wires_forRange env aenv v elo ehi b w).mp hw
+  obtain ⟨k, hk, hwk⟩ := (Circ.mem_wires_forRange_iff env aenv v elo ehi b w).mp hw
   exact (wireBound_le_iff _ aenv b _).mp (hb k hk).2 w hwk
 
 /-! The same rules for the other two loop constructors.  `Circ.wires` shares one match arm between
@@ -592,33 +574,13 @@ theorem wires_forRangeH (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GEx
       = (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
           (fun acc k => acc ++ b.wires ((v, lo.eval env aenv + k) :: env) aenv) [] := rfl
 
-theorem wires_forRangeDown (env : VarEnv) (aenv : ArrEnv) (v : String) (hi : GExpr) (b : Circ) :
-    (Circ.forRangeDown v hi b).wires env aenv
-      = ((List.range (hi.eval env aenv)).reverse).foldl
-          (fun acc k => acc ++ b.wires ((v, k) :: env) aenv) [] := rfl
-
-theorem mem_wires_forRangeH (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
-    (b : Circ) (w : Nat) :
-    w ∈ (Circ.forRangeH v lo hi b).wires env aenv ↔
-      ∃ k < hi.eval env aenv - lo.eval env aenv,
-        w ∈ b.wires ((v, lo.eval env aenv + k) :: env) aenv := by
-  rw [wires_forRangeH, mem_foldl_append]
-  simp only [List.not_mem_nil, false_or, List.mem_range]
-
-theorem mem_wires_forRangeDown (env : VarEnv) (aenv : ArrEnv) (v : String) (hi : GExpr)
-    (b : Circ) (w : Nat) :
-    w ∈ (Circ.forRangeDown v hi b).wires env aenv ↔
-      ∃ k < hi.eval env aenv, w ∈ b.wires ((v, k) :: env) aenv := by
-  rw [wires_forRangeDown, mem_foldl_append]
-  simp only [List.not_mem_nil, false_or, List.mem_reverse, List.mem_range]
-
 theorem confinedTo_forRangeH (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat)
     (c : Cfg) (v : String) (elo ehi : GExpr) (b : Circ)
     (hb : ∀ k < ehi.eval env aenv - elo.eval env aenv,
       confinedTo ((v, elo.eval env aenv + k) :: env) aenv lo hi c b) :
     confinedTo env aenv lo hi c (Circ.forRangeH v elo ehi b) := by
   intro w hw
-  obtain ⟨k, hk, hwk⟩ := (mem_wires_forRangeH env aenv v elo ehi b w).mp hw
+  obtain ⟨k, hk, hwk⟩ := (Circ.mem_wires_forRangeH_iff env aenv v elo ehi b w).mp hw
   exact hb k hk w hwk
 
 theorem confinedTo_forRangeDown (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat)
@@ -626,7 +588,7 @@ theorem confinedTo_forRangeDown (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → 
     (hb : ∀ k < ehi.eval env aenv, confinedTo ((v, k) :: env) aenv lo hi c b) :
     confinedTo env aenv lo hi c (Circ.forRangeDown v ehi b) := by
   intro w hw
-  obtain ⟨k, hk, hwk⟩ := (mem_wires_forRangeDown env aenv v ehi b w).mp hw
+  obtain ⟨k, hk, hwk⟩ := (Circ.mem_wires_forRangeDown_iff env aenv v ehi b w).mp hw
   exact hb k hk w hwk
 
 theorem width_forRange_le (env : VarEnv) (aenv : ArrEnv) (v : String) (elo ehi : GExpr)
@@ -636,7 +598,7 @@ theorem width_forRange_le (env : VarEnv) (aenv : ArrEnv) (v : String) (elo ehi :
     Circ.wireBound env aenv (Circ.forRange v elo ehi b) ≤ q := by
   rw [wireBound_le_iff]
   intro w hw
-  obtain ⟨k, hk, hwk⟩ := (mem_wires_forRange env aenv v elo ehi b w).mp hw
+  obtain ⟨k, hk, hwk⟩ := (Circ.mem_wires_forRange_iff env aenv v elo ehi b w).mp hw
   exact (wireBound_le_iff _ aenv b _).mp (hb k hk) w hwk
 
 
@@ -774,10 +736,6 @@ theorem instantiate_call (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : 
   simp only [Circ.instantiate, hr, Bool.false_eq_true, if_false, hg]
   rfl
 
-theorem instantiate_seq (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (a b : Circ) :
-    Circ.instantiate genv aenv (fuel + 1) env (.seq a b)
-      = .seq (Circ.instantiate genv aenv fuel env a) (Circ.instantiate genv aenv fuel env b) := rfl
-
 theorem instantiate_ite_pos (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (p : GPred) (a b : Circ) (h : p.eval env aenv = true) :
     Circ.instantiate genv aenv (fuel + 1) env (.ite p a b)
@@ -863,7 +821,7 @@ theorem confinedIn_seq (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat → Prop)
     (ha : confinedIn env aenv S c a) (hb : confinedIn env aenv S c b) :
     confinedIn env aenv S c (Circ.seq a b) := by
   intro w hw
-  rw [wires_seq] at hw
+  rw [Circ.wires_seq] at hw
   rcases List.mem_append.mp hw with h | h
   · exact ha w h
   · exact hb w h
@@ -874,7 +832,7 @@ theorem confinedIn_forRange (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat → 
       confinedIn ((v, elo.eval env aenv + k) :: env) aenv S c b) :
     confinedIn env aenv S c (Circ.forRange v elo ehi b) := by
   intro w hw
-  obtain ⟨k, hk, hwk⟩ := (mem_wires_forRange env aenv v elo ehi b w).mp hw
+  obtain ⟨k, hk, hwk⟩ := (Circ.mem_wires_forRange_iff env aenv v elo ehi b w).mp hw
   exact hb k hk w hwk
 
 theorem confinedIn_forRangeH (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat → Prop) (c : Cfg)
@@ -883,7 +841,7 @@ theorem confinedIn_forRangeH (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat →
       confinedIn ((v, elo.eval env aenv + k) :: env) aenv S c b) :
     confinedIn env aenv S c (Circ.forRangeH v elo ehi b) := by
   intro w hw
-  obtain ⟨k, hk, hwk⟩ := (mem_wires_forRangeH env aenv v elo ehi b w).mp hw
+  obtain ⟨k, hk, hwk⟩ := (Circ.mem_wires_forRangeH_iff env aenv v elo ehi b w).mp hw
   exact hb k hk w hwk
 
 theorem confinedIn_forRangeDown (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat → Prop) (c : Cfg)
@@ -891,7 +849,7 @@ theorem confinedIn_forRangeDown (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat 
     (hb : ∀ k < ehi.eval env aenv, confinedIn ((v, k) :: env) aenv S c b) :
     confinedIn env aenv S c (Circ.forRangeDown v ehi b) := by
   intro w hw
-  obtain ⟨k, hk, hwk⟩ := (mem_wires_forRangeDown env aenv v ehi b w).mp hw
+  obtain ⟨k, hk, hwk⟩ := (Circ.mem_wires_forRangeDown_iff env aenv v ehi b w).mp hw
   exact hb k hk w hwk
 
 /-! The three below have no `confinedTo` counterpart either (grep `confinedTo_ite|_cif|_ctrl` → 0),

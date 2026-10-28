@@ -161,10 +161,4 @@ theorem srcChk_ctrl {bd F : Nat} {env : VarEnv} {off : Nat} {cw : GExpr} {b : Ci
       else none := by
   cases b <;> first | exact absurd rfl (hb _ _) | rfl
 
-theorem wt_ccx_of {a b t : Nat} (ha : a < dim) (hb : b < dim) (ht : t < dim) (hab : a ≠ b)
-    (hat : a ≠ t) (hbt : b ≠ t) : UCom.WellTyped dim (BaseUCom.CCX a b t : BaseUCom dim) := by
-  simp only [BaseUCom.CCX, BaseUCom.CNOT, BaseUCom.H, BaseUCom.T, BaseUCom.TDAG, WellTyped_seq_iff,
-    WellTyped_app1_iff, WellTyped_app2_iff]
-  tauto
-
 end FormalRV.Descent.Passes.P2bContract

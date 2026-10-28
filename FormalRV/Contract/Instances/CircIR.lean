@@ -411,7 +411,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
   | seq a b iha ihb =>
       intro he env aenv s p hp
       simp only [embedFree, Bool.and_eq_true] at he
-      rw [wires_seq] at hp
+      rw [Circ.wires_seq] at hp
       have hpa : p ∉ a.wires env aenv := fun h => hp (List.mem_append_left _ h)
       have hpb : p ∉ b.wires env aenv := fun h => hp (List.mem_append_right _ h)
       obtain ⟨h1, h2⟩ := iha he.1 env aenv s p hpa
@@ -426,7 +426,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       have hkr : k < hi.eval env aenv - lo.eval env aenv := by
         simpa using List.mem_range.mp hk
       have hpb : p ∉ b.wires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
-        hp ((mem_wires_forRange env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
+        hp ((Circ.mem_wires_forRange_iff env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, lo.eval env aenv + k) :: env) aenv t p hpb
       exact ⟨h1.trans ht.1, h2.trans ht.2⟩
   | forRangeH v lo hi b ih =>
@@ -436,7 +436,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       have hkr : k < hi.eval env aenv - lo.eval env aenv := by
         simpa using List.mem_range.mp hk
       have hpb : p ∉ b.wires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
-        hp ((mem_wires_forRangeH env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
+        hp ((Circ.mem_wires_forRangeH_iff env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, lo.eval env aenv + k) :: env) aenv t p hpb
       exact ⟨h1.trans ht.1, h2.trans ht.2⟩
   | forRangeDown v hi b ih =>
@@ -447,7 +447,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
         have := List.mem_reverse.mp hk
         simpa using List.mem_range.mp this
       have hpb : p ∉ b.wires ((v, k) :: env) aenv := fun h =>
-        hp ((mem_wires_forRangeDown env aenv v hi b p).mpr ⟨k, hkr, h⟩)
+        hp ((Circ.mem_wires_forRangeDown_iff env aenv v hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, k) :: env) aenv t p hpb
       exact ⟨h1.trans ht.1, h2.trans ht.2⟩
   | cifPar v n c q b ih =>
@@ -713,7 +713,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       · next h => rw [if_neg h]; exact ihb env aenv s p hp
   | seq a b iha ihb =>
       intro env aenv s p hp
-      rw [writeWires_seq] at hp
+      rw [Circ.writeWires_seq] at hp
       have hpa : p ∉ a.writeWires env aenv := fun h => hp (List.mem_append_left _ h)
       have hpb : p ∉ b.writeWires env aenv := fun h => hp (List.mem_append_right _ h)
       show (Circ.denote env aenv b (Circ.denote env aenv a s)).1 p = s.1 p

@@ -60,6 +60,32 @@ theorem evalF_min_any (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
       = (if (SExpr.evalF de f c a).re ≤ (SExpr.evalF de f c b).re
          then SExpr.evalF de f c a else SExpr.evalF de f c b) := by simp [SExpr.evalF]
 
+/-- The ℕ bridge for `.min`: `SExpr.min` compares real parts, so at two ℕ-valued arguments it is
+    the ℕ minimum. -/
+theorem evalF_min_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
+    (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
+    SExpr.evalF de f c (.min a b) = ((min av bv : ℕ) : ℂ) := by
+  rw [evalF_min_any, ha, hb]
+  by_cases h : av ≤ bv
+  · have hre : (((av : ℕ) : ℂ)).re ≤ (((bv : ℕ) : ℂ)).re := by
+      simp only [Complex.natCast_re]; exact_mod_cast h
+    rw [if_pos hre, Nat.min_eq_left h]
+  · have hre : ¬ (((av : ℕ) : ℂ)).re ≤ (((bv : ℕ) : ℂ)).re := by
+      simp only [Complex.natCast_re, not_le]
+      exact_mod_cast (by omega : bv < av)
+    rw [if_neg hre, Nat.min_eq_right (by omega)]
+
+theorem evalF_iteCmp_any (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
+    SExpr.evalF de f c (.iteCmp op l r a b)
+      = (if cmpHolds op (SExpr.evalF de f c l) (SExpr.evalF de f c r)
+         then SExpr.evalF de f c a else SExpr.evalF de f c b) := by
+  simp [SExpr.evalF]
+
+/-- The value of a printed `2 * L`. -/
+theorem twice_value (de : DefEnv) (F : Nat) (c : Ctx) (x : SExpr) :
+    (SExpr.evalF de F c (.mul (.lit 2) x)).re = 2 * (SExpr.evalF de F c x).re := by
+  simp [SExpr.evalF]
+
 theorem evalF_fdiv_any (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de f c (.fdiv a b)
       = (if toI (SExpr.evalF de f c b) = 0 then 0

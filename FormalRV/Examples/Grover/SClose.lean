@@ -272,15 +272,9 @@ theorem groverSpec_modulo_R_symbolic_S_is_holds
 /-- CONTROL 1 — `grover_S_holds` IS the shipped `def`, not a restatement. -/
 theorem control_S_is_the_shipped_def : FormalRV.Examples.Grover.Spec.grover_S := grover_S_holds
 
-/-- CONTROL 2 — the trip body's `∀ C, … = some C → …` premise is REALLY met: at every `W`
-    admitted point the trip body lowers, so `grover_tripBody_holds` is not refusal-satisfiable. -/
-theorem control_trip_body_premise_is_met (dim n k s anc rec i : Nat) :
-    ∃ Cb : BaseCom dim,
-      (elabAt groverGenv [] 29 (("t", 0 + i) :: groverEnv n k s anc rec)
-        (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
-          ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom [] dim (groverEnv n k s anc rec) 0
-        = some Cb :=
-  FormalRV.Examples.Grover.Init.control_trip_body_lowers n k s anc rec i
+/- CONTROL 2 — the trip body's `∀ C, … = some C → …` premise is REALLY met: at every `W`
+    admitted point the trip body lowers (`Init.control_trip_body_lowers`), so
+    `grover_tripBody_holds` is not refusal-satisfiable. -/
 
 /-- CONTROL 3 — **`GroverW` supplies the strict bound `anc + n < dim`.**
 
@@ -588,7 +582,6 @@ end FormalRV.Examples.Grover.SClose
 #verify_clean FormalRV.Examples.Grover.SClose.groverSpec_modulo_R_symbolic_prog
 #verify_clean FormalRV.Examples.Grover.SClose.groverSpec_modulo_R_symbolic_S_is_holds
 #verify_clean FormalRV.Examples.Grover.SClose.control_S_is_the_shipped_def
-#verify_clean FormalRV.Examples.Grover.SClose.control_trip_body_premise_is_met
 #verify_clean FormalRV.Examples.Grover.SClose.groverW_supplies_the_strict_dim_bound
 #verify_clean FormalRV.Examples.Grover.SClose.groverW_beats_the_strict_bound_by_two
 #verify_clean FormalRV.Examples.Grover.SClose.control_S_at_the_sharp_two_qubit_point

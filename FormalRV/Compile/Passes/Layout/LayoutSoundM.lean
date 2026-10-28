@@ -34,7 +34,7 @@ open FormalRV.QEC.Semantics.CanonicalSurgery
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.Compile.EncodingIsometry (encodeDensity conjugation_transport measurement_transport)
-open FormalRV.PauliRotation (projHalf rotOf)
+open FormalRV.PauliRotation (projHalf rotOf projHalf_hermitian)
 open FormalRV.Compile.Passes.WireView (Wiring prepW bits wireOp OffWire reset0)
 open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.Passes.Layout
@@ -560,8 +560,8 @@ theorem simK_measureAt (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     · simp only [surgeryOutcome, Config.with_quantum, encoded]
       rw [measure_encoded E (hM.logical_hermitian _ P hP) hPV]
     · show ω.clean (projHalf F b * s.quantum * projHalf F b) = _
-      rw [ω.clean_conj (fun w hw ↦ offWire_projHalf (hoff w hw) b)
-        (fun w hw ↦ offWire_projHalf (hoff w hw) b), hsq]
+      rw [ω.clean_conj (fun w hw ↦ Fusion.offWire_projHalf' (hoff w hw) b)
+        (fun w hw ↦ Fusion.offWire_projHalf' (hoff w hw) b), hsq]
       exact (ω.lifts_conj (lifts_projHalf hlift b) (lifts_projHalf hlift b) Rx).symm
     · refine ⟨fun _ ↦ ?_, ?_⟩
       · simp only [FormalRV.QParamPPM.Instrument.measuredState,
@@ -736,8 +736,8 @@ theorem simK_readoutAt (hM : M.Laws) {vctx : VContext} {env : Env} (hA : Agrees 
       simp only [Config.with_quantum, encoded, discardAncilla_tensor, zeroState_trace, one_smul,
         hme]
     · show ω.clean (projHalf F b * s.quantum * projHalf F b) = _
-      rw [ω.clean_conj (fun w hw ↦ offWire_projHalf (hoff w hw) b)
-        (fun w hw ↦ offWire_projHalf (hoff w hw) b), hsq]
+      rw [ω.clean_conj (fun w hw ↦ Fusion.offWire_projHalf' (hoff w hw) b)
+        (fun w hw ↦ Fusion.offWire_projHalf' (hoff w hw) b), hsq]
       exact (ω.lifts_conj (lifts_projHalf hlift b) (lifts_projHalf hlift b) Rx).symm
     · refine ⟨fun _ ↦ ?_, ?_⟩
       · simp only [FormalRV.QParamPPM.Instrument.measuredState,

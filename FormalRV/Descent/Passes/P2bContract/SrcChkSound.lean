@@ -92,7 +92,8 @@ theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
           simp only [Option.some.injEq] at hr; subst hr
           rw [GAt.unique hC (gat_CCX gs ae dim env off a b t)]
           obtain ⟨ha, hb, ht, hab, hat, hbt⟩ := gateOK_three hbd hg
-          refine ⟨fun w hw ↦ ?_, fun _ ↦ wt_ccx_of ha hb ht hab hat hbt⟩
+          refine ⟨fun w hw ↦ ?_, fun _ ↦
+            FormalRV.Framework.BaseUCom.CCX_well_typed _ _ _ ha hb ht hab hat hbt⟩
           rcases mem_support_CCX _ _ _ w hw with h | h | h <;> simp [h]
         · cases hr
     | measure q k =>

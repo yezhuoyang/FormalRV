@@ -34,7 +34,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving c_eval_psd_preserving)
 open FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.RegionComposition (pool pool_sub mem_pool pool_bounds)
-open FormalRV.QParamPPM.GenericQuarterChannel (CommutesAt)
+open FormalRV.QParamPPM.GenericQuarterChannel (CommutesAt commutesAt_one)
 open FormalRV.QParamPPM.MeasureResetCore (SuppAt suppAt_conj)
 open FormalRV.QParamSpecPPM.SourceSequenceAssociation (Related)
 open Matrix
@@ -43,8 +43,6 @@ open scoped ComplexOrder
 variable {dim D M : Nat}
 
 /-! ## Operators trivial on a wire -/
-
-theorem commutesAt_one (w : Nat) : CommutesAt (1 : Square dim) w := fun V ↦ by simp
 
 theorem commutesAt_high {N : Square dim} {w : Nat} (hw : dim ≤ w) : CommutesAt N w := fun V ↦ by
   rw [pad_u_ill_typed _ hw]; simp

@@ -318,7 +318,7 @@ theorem R_CCX (env aenv off) (a b c : GExpr) :
 
 /-- **`[R-H]` — THE HADAMARD RULE.**  `Gate` has no `H` constructor, so this rule is stated
 against the dictionary entry `hGate` (three exact `π/4` rotations), NOT against `Circ.toGate?`.
-Its semantic content is `D_H` below (`hGate_denote`, reused verbatim). -/
+Its semantic content is `[D-H]`, `hGate_denote`. -/
 theorem R_H (env aenv off) (q : GExpr) :
     RotsAt env aenv off (.H q) ((hGate (off + q.eval env aenv)).flatten) := rfl
 
@@ -497,30 +497,12 @@ theorem R_NparH_zero {env aenv} {n : GExpr} :
 
 /-! ### §1.6 The SEMANTIC rules, and `npar_H` all the way down to PPM.
 
-Nothing below is new mathematics — `D_H` and `D_NparH` are the existing rows, cited as the
-semantic content of `R_H` and `R_NparH`. -/
-
-/-- `[D-H]` — the semantic content of `[R-H]`: the three emitted `π/4` rotations denote the
-generalized Hadamard at that wire, with the explicit global phase `−i`.
-**This IS `hGate_denote` (Correctness/CircuitIdentities.lean:176), reused verbatim.** -/
-theorem D_H (n w : Nat) (hw : w + 1 ≤ n) :
-    seqDenote n ((hGate w).flatten)
-      = (-Complex.I) • ((((Real.sqrt 2 : ℝ) / 2 : ℝ) : ℂ)
-          • (axisMat n [⟨w, .z⟩] + axisMat n [⟨w, .x⟩])) :=
-  hGate_denote n w hw
-
-/-- `[D-Seq]` — **`seqDenote_append` (Correctness/CCXRow.lean:30), reused verbatim.** -/
-theorem D_Seq (n : Nat) (ra rb : List Rot) :
-    seqDenote n (ra ++ rb) = seqDenote n rb * seqDenote n ra :=
-  seqDenote_append n ra rb
-
-/-- `[D-NparH]` — the semantic content of `[R-NparH]` at offset 0: the emitted layer denotes the
-product of generalized Hadamards on wires `0 … k−1`.
-**This IS `hLayer_denote` (Correctness/ShorEndToEnd.lean:~57), reused verbatim.** -/
-theorem D_NparH (n k : Nat) (hk : k ≤ n) :
-    seqDenote n (hLayerRots k)
-      = ((-Complex.I) * (((Real.sqrt 2 : ℝ) / 2 : ℝ) : ℂ)) ^ k • hLayerMat n k :=
-  hLayer_denote n k hk
+Nothing below is new mathematics: the semantic rules are the existing rows.
+`[D-H]`, the semantic content of `[R-H]` (the three emitted `π/4` rotations denote the generalized
+Hadamard at that wire, with the explicit global phase `−i`), is `hGate_denote`
+(Correctness/CircuitIdentities); `[D-Seq]` is `seqDenote_append` (Correctness/CCXRow); `[D-NparH]`,
+the semantic content of `[R-NparH]` at offset 0 (the emitted layer denotes the product of
+generalized Hadamards on wires `0 … k−1`), is `hLayer_denote` (Correctness/ShorEndToEnd). -/
 
 /-- Every rotation the H layer emits has a canonical single-qubit axis inside the register. -/
 theorem hLayerRots_axes (k : Nat) :
@@ -558,7 +540,7 @@ theorem nparH_toPPM_denote (n k : Nat) (hk : k ≤ n) (ω : Nat → Bool) (outs 
           rw [show hLayerRots k = (List.range k).flatMap (fun q => (hGate q).flatten) from rfl] at hr
           rcases List.mem_flatMap.mp hr with ⟨q, _, hrq⟩
           exact kinds_hGate q r hrq),
-      D_NparH n k hk]
+      hLayer_denote n k hk]
 
 /-- The emitted program is the compiler's output, in closed form. -/
 theorem nparH_toPPMH?_eq (env : VarEnv) (aenv : ArrEnv) (a s : Nat) (n : GExpr) :
@@ -672,14 +654,9 @@ theorem measurePhasePPM_magicT (a s m : Nat) :
 
 /-! ### §2.4 Correctness — reusing `lowerMz_denote_basis` / `lowerMzList_denote_basis`. -/
 
-/-- `[R-Mz]` — the SINGLE measurement node.  On a basis state the block keeps only the consistent
-branch `outcome = x_q` and there returns `|x⟩` with wire `q` cleared.
-**This IS `lowerMz_denote_basis` (Shor/EGatePPMLowering.lean:247), reused verbatim.** -/
-theorem R_Mz (n q : Nat) (hq : q < n) (ω : Nat → Bool) (outs : List Bool) (x : Fin (2 ^ n)) :
-    (progDenote n ω outs (lowerMz outs.length q)).mulVec (Pi.single x (1 : ℂ))
-      = (if ω outs.length = (x : Nat).testBit q then (1 : ℂ) else 0)
-          • (Pi.single (clearBitFin n q hq x) (1 : ℂ) : Fin (2 ^ n) → ℂ) :=
-  lowerMz_denote_basis n q hq ω outs x
+/- `[R-Mz]`, the SINGLE measurement node, is `lowerMz_denote_basis` (Shor/EGatePPMLowering): on a
+basis state the block keeps only the consistent branch `outcome = x_q` and there returns `|x⟩`
+with wire `q` cleared. -/
 
 /-- **THE MEASUREMENT IS NOT UNITARY — a killed branch, exhibited.**  On the branch whose outcome
 disagrees with the state's bit, the block annihilates the vector.  This is precisely what no
@@ -688,24 +665,16 @@ rotation tier rather than extending it. -/
 theorem R_Mz_kills_branch (n q : Nat) (hq : q < n) (ω : Nat → Bool) (outs : List Bool)
     (x : Fin (2 ^ n)) (hω : ω outs.length ≠ (x : Nat).testBit q) :
     (progDenote n ω outs (lowerMz outs.length q)).mulVec (Pi.single x (1 : ℂ)) = 0 := by
-  rw [R_Mz n q hq ω outs x, if_neg hω, zero_smul]
+  rw [lowerMz_denote_basis n q hq ω outs x, if_neg hω, zero_smul]
 
-/-- `[R-MzSweep]` — the SWEEP, composed with `progDenote_append'`.
-**This IS `lowerMzList_denote_basis` (Shor/EGatePPMLowering.lean:294), reused verbatim.** -/
-theorem R_MzSweep (n : Nat) (L : List Nat) (hL : ∀ q ∈ L, q < n)
-    (ω : Nat → Bool) (outs : List Bool) (x : Fin (2 ^ n)) :
-    ∃ (sc : ℂ) (y : Fin (2 ^ n)),
-      (progDenote n ω outs (lowerEGate n outs.length (mzList L))).mulVec (Pi.single x (1 : ℂ))
-          = sc • (Pi.single y (1 : ℂ) : Fin (2 ^ n) → ℂ)
-        ∧ ∀ b, (y : Nat).testBit b
-            = EGate.applyNat (mzList L) (fun k => (x : Nat).testBit k) b :=
-  lowerMzList_denote_basis n L hL ω outs x
+/- `[R-MzSweep]`, the SWEEP composed with `progDenote_append'`, is `lowerMzList_denote_basis`
+(Shor/EGatePPMLowering). -/
 
 /-- **(B) CLOSED: `measure_phase` COMPILES TO PPM AND MEASURES THE PHASE REGISTER.**
 
 On every branch the emitted program takes a basis state `|x⟩` to a scalar times a basis state
 `|y⟩` in which every phase wire `q < m` has been READ OUT and cleared, and every wire outside the
-phase register is untouched.  One application of `[R-MzSweep]`; the wire-by-wire conclusion comes
+phase register is untouched.  One application of `[R-MzSweep]` (`lowerMzList_denote_basis`); the wire-by-wire conclusion comes
 from the repo's own `applyNat_mzList_clears` / `applyNat_mzList_preserves`. -/
 theorem measurePhasePPM_denote_basis (n m : Nat) (hm : m ≤ n) (ω : Nat → Bool)
     (outs : List Bool) (x : Fin (2 ^ n)) :
@@ -720,7 +689,7 @@ theorem measurePhasePPM_denote_basis (n m : Nat) (hm : m ≤ n) (ω : Nat → Bo
       have := List.mem_reverse.mp hq
       exact List.mem_range.mp this
     omega
-  obtain ⟨sc, y, hy, hbits⟩ := R_MzSweep n (sweepWires m) hL ω outs x
+  obtain ⟨sc, y, hy, hbits⟩ := lowerMzList_denote_basis n (sweepWires m) hL ω outs x
   refine ⟨sc, y, hy, ?_, ?_⟩
   · intro q hq
     rw [hbits q]
@@ -930,7 +899,7 @@ end FrozenProgram
 This file does not compile `QFTinv`.  The banded (cutoff-2) inverse QFT in this rotation IR is
 `aqft2Schedule` (`PauliRotation/Compiler/QFTLadder.lean`; T-count `aqft2Schedule_countPi8`), its
 semantics is `PauliRotation/Correctness/ShorEndToEnd.lean` (`shorQPE_rots_denote`), and its error
-budget is `compileLadder_error_budget` (`QFT/AQFTCompile.lean`): dropping every rung of distance
+budget is `aqft_ladder_error_budget` (`Core/ApproxQFT.lean`): dropping every rung of distance
 `≥ c` costs at most `2π/2^c` in operator norm.  The semi-classical `scStage` gadgets
 (`Shor/Program/GidneyPrograms.lean`) replace `prim "QFTinv"` by measure-then-classically-controlled
 `Rz`; that removes the `ctrl` obstruction but not the `RAngle` one, since `Circ.cphaseC c b k`
@@ -971,9 +940,6 @@ does not axiomatize).  The banded route avoids both by dropping the rungs and pa
 #verify_clean FormalRV.Descent.Prims.R_NparH
 #verify_clean FormalRV.Descent.Prims.R_NparH_zero
 -- … the semantics, and (A) end to end …
-#verify_clean FormalRV.Descent.Prims.D_H
-#verify_clean FormalRV.Descent.Prims.D_Seq
-#verify_clean FormalRV.Descent.Prims.D_NparH
 #verify_clean FormalRV.Descent.Prims.hLayerRotsFrom_zero
 #verify_clean FormalRV.Descent.Prims.hLayerRots_axes
 #verify_clean FormalRV.Descent.Prims.nparH_toPPMH?_eq
@@ -985,9 +951,7 @@ does not axiomatize).  The banded route avoids both by dropping the rungs and pa
 -- §2 (B) — measurement, direct to PPM …
 #verify_clean FormalRV.Descent.Prims.R_Measure_none
 #verify_clean FormalRV.Descent.Prims.R_Measure_toPPM_none
-#verify_clean FormalRV.Descent.Prims.R_Mz
 #verify_clean FormalRV.Descent.Prims.R_Mz_kills_branch
-#verify_clean FormalRV.Descent.Prims.R_MzSweep
 #verify_clean FormalRV.Descent.Prims.measurePhasePPM_ancIndep
 #verify_clean FormalRV.Descent.Prims.measurePhasePPM_cwidth
 #verify_clean FormalRV.Descent.Prims.measurePhasePPM_magicT

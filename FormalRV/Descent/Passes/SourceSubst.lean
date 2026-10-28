@@ -319,15 +319,6 @@ theorem fvs_subst_lit (β : List (String × Nat)) (args : List GExpr) (x : Strin
   obtain ⟨e, he, hx⟩ := hx
   exact ⟨⟨e, he, (fv_subst_lit β e x hx).1⟩, (fv_subst_lit β e x hx).2⟩
 
-theorem idM_subst (σ : List (String × GExpr)) : MapExpr.idM.subst σ = MapExpr.idM := by
-  simp only [MapExpr.idM, MapExpr.subst, FormalRV.Symbolic.NExpr.subst]
-  have : (σ.filter (fun p ↦ p.1 != idxVar)).find? (fun p ↦ p.1 == idxVar) = none := by
-    rw [List.find?_eq_none]
-    intro p hp
-    simp only [List.mem_filter, bne_iff_ne, ne_eq] at hp
-    simpa using hp.2
-  rw [this]
-
 theorem filter_mem (v : String) (β : List (String × Nat)) (x : String)
     (hm : x ∈ β.map Prod.fst) (hv : x ≠ v) : x ∈ (β.filter (fun p ↦ p.1 != v)).map Prod.fst := by
   simp only [List.mem_map, List.mem_filter, bne_iff_ne, ne_eq] at hm ⊢
@@ -373,7 +364,7 @@ theorem fvC_subst_lit (gs : GadgetEnv) : ∀ (c : Circ) (β : List (String × Na
         simp only [hd, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at hc
         have hm := isId_eq hc.1.2
         subst hm
-        simp only [Circ.substE, fvC, idM_subst, List.mem_append] at hx ⊢
+        simp only [Circ.substE, fvC, MapExpr.subst_idM, List.mem_append] at hx ⊢
         rcases hx with hx | hx
         · exact ⟨Or.inl (fvs_subst_lit β args x hx).1, (fvs_subst_lit β args x hx).2⟩
         · exact absurd hx (by
@@ -446,7 +437,7 @@ theorem callOK_subst_lit (gs : GadgetEnv) : ∀ (c : Circ) (β : List (String ×
         have hm := isId_eq hc.1.2
         subst hm
         show callOK gs (Circ.call n (args.map _) (MapExpr.idM.subst _)) = true
-        rw [idM_subst]
+        rw [MapExpr.subst_idM]
         simp only [callOK, hd, hc.1.1, List.length_map, hc.2]
         simp [MapExpr.idM, MapExpr.isId]
   | cif q b ih | ctrl q b ih | embed q b ih => intro β hc; simpa [Circ.substE, callOK] using ih β hc
@@ -849,7 +840,7 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
           have hm' := isId_eq hm
           subst hm'
           show elabAt gs ae (f + 1) env (.call n (args.map _) (MapExpr.idM.subst _)) = _
-          rw [idM_subst, elab_call_idM (h := hd') (hm := hm) (hr := hr),
+          rw [MapExpr.subst_idM, elab_call_idM (h := hd') (hm := hm) (hr := hr),
             elab_call_idM (h := hd') (args := args) (hm := hm) (hr := hr)]
           simp only [List.map_map, Function.comp_def, eval_subst_lit]
           rw [zip_litSub]

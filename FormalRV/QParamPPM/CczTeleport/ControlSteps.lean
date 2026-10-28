@@ -34,8 +34,6 @@ theorem CommutesAt.add' {r : Nat} {A B : Square dim} (hA : CommutesAt A r) (hB :
 theorem CommutesAt.smul' {r : Nat} {A : Square dim} (c : ℂ) (hA : CommutesAt A r) :
     CommutesAt (c • A) r := fun V ↦ by rw [Matrix.smul_mul, Matrix.mul_smul, hA V]
 
-theorem CommutesAt.one' (r : Nat) : CommutesAt (1 : Square dim) r := fun V ↦ by simp
-
 /-- `K` commutes on every wire outside `S`. -/
 def Within (S : List Nat) (K : Square dim) : Prop := ∀ w, w ∉ S → CommutesAt K w
 
@@ -43,7 +41,7 @@ namespace Within
 
 variable {S : List Nat}
 
-theorem one : Within (dim := dim) S 1 := fun w _ ↦ CommutesAt.one' w
+theorem one : Within (dim := dim) S 1 := fun w _ ↦ commutesAt_one w
 
 theorem mul {A B : Square dim} (hA : Within S A) (hB : Within S B) : Within S (A * B) :=
   fun w hw ↦ CommutesAt.mul (hA w hw) (hB w hw)

@@ -12,8 +12,7 @@ angle-doubling rows `rot_eighth_sq`, `rot_quarter_sq` and `rot_half_sq`; the pus
 `rot_quarter_push`, under which a π/4 rotation moves past a rotation about an anticommuting axis by
 conjugating the axis `N ↦ (−i)·MN`; and the braid `rot_braid`,
 `M_{π/4} · N_{π/4} · M_{π/4} = (−i) · (M + N)/√2`, derived from push and merge. The instantiations
-are `dict_H_from_braid` (re-deriving `dict_H`), `axisMat_anticomm` for anticommuting axes, and
-`hGate_denote`, the n-qubit H row: the dictionary's three rotations at any wire `q < n` denote the
+are `axisMat_anticomm` for anticommuting axes and `hGate_denote`, the n-qubit H row: the dictionary's three rotations at any wire `q < n` denote the
 generalized Hadamard about `(X_q + Z_q)/√2`.
 -/
 
@@ -129,17 +128,6 @@ theorem hMat_eq_sum :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [hMat, Pauli.toMatrix]
-
-/-- **`dict_H`, re-derived structurally from the braid** — the same theorem
-as `Dictionary.dict_H`, now a three-line corollary of the reusable identity
-instead of an entrywise computation. -/
-theorem dict_H_from_braid :
-    rotOf (Real.pi / 4) (Pauli.toMatrix .Z)
-        * rotOf (Real.pi / 4) (Pauli.toMatrix .X)
-        * rotOf (Real.pi / 4) (Pauli.toMatrix .Z)
-      = (-Complex.I) • hMat := by
-  rw [rot_braid (Pauli.toMatrix_mul_self .Z) pauliZX_anticomm, hMat_eq_sum,
-      add_comm]
 
 /-- **Anticommutation bridge**: an ODD anticommuting-overlap count makes the
 axis matrices anticommute (the odd twin of `axisMat_comm_of_commF`). -/

@@ -95,10 +95,6 @@ theorem vWord_data {vctx : VContext} {f : LFactor} {w : Word}
       rw [e]
       exact ⟨rfl, hh.2.1, hh.2.2⟩
 
-theorem vWords_single {vctx : VContext} {o : Operand} {w : Word}
-    (h : vWordL N dc lw vctx o = some w) : vWordsL N dc lw vctx [o] = some [w] := by
-  simp [vWordsL, h]
-
 theorem groundWord_vdata {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {f : LFactor}
     (hf : f.lfam ∈ fams) (hp : srcFree f.patch = true) (hl : srcFree f.logical = true) {w : Word}
     (hw : vWordL N dc lw vctx (.data f) = some w) : groundWord N dc lw k (env.ground f) = some w := by
@@ -150,20 +146,6 @@ theorem vWords_triple {vctx : VContext} {o₁ o₂ o₃ : Operand} {w₁ w₂ w�
     cases h₃ : vWordL N dc lw vctx o₃ <;> simp_all
 
 /-! ### The target's statements -/
-
-variable (M) in
-theorem condFrame_implements (env : Env) (band : Band)
-    (target : LTarget) {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
-    (hP : M.logical (env.target target) = some P) :
-    ImplementsOn (fun c ↦ c.seam = .idle)
-      (runBody M qcall env (.stmt (.condFrame [.bits .cRec band 0] target)))
-      (Kernel.branch env band (Kernel.conjBy P) (Kernel.relabel id)) := by
-  intro t _
-  simp only [runBody, stmt, selectors_one, Kernel.apply, Kernel.branch, State.config]
-  by_cases hb : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
-  · simp only [hb, logicalOf, hP, if_true]; rfl
-  · simp only [Bool.not_eq_true] at hb
-    simp only [hb]; rfl
 
 theorem encoded_smul (c : ℂ) (ρ : Density lw) : encoded E (c • ρ) = c • encoded E ρ := by
   simp only [encoded, encodeDensity, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_kronecker]

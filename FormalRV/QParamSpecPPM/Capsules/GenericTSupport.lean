@@ -20,6 +20,7 @@ open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.GenericQuarte
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.PendingApproximation
 open FormalRV.QParamSpecPPM.FrameDictionary FormalRV.QParamSpecPPM.GenericFrameCapsule
 open FormalRV.QParamSpecPPM.GenericQuarterSupport FormalRV.QParamSpecPPM.TFrameClosure
+open FormalRV.QParamPPM.GenericTProduction (positiveJ)
 open FormalRV.QParamPPM.TResourceComposition
 
 section

@@ -615,11 +615,6 @@ theorem parLeaf_reverse : ∀ (b : Circ), Circ.parBody b = true → b.reverse = 
   | .X _, _ | .CX _ _, _ | .Rz _ _, _ => rfl
   | .ctrl _ (.Rz _ _), _ => rfl
 
-/-- Reversal neither creates nor destroys a parity leaf. -/
-theorem parBody_reverse (b : Circ) : (Circ.reverse b).parBody = b.parBody := by
-  cases b <;> try rfl
-  case ctrl q b' => cases b' <;> rfl
-
 /-- A ground parity leaf touches the same wires at every environment. -/
 theorem parLeaf_wires_env (aenv : ArrEnv) (e1 e2 : VarEnv) :
     ∀ (b : Circ), Circ.parBody b = true → isGround b = true → b.wires e1 aenv = b.wires e2 aenv
@@ -1215,7 +1210,7 @@ theorem isGround_reverse_eq : ∀ (c : Circ), isGround c.reverse = isGround c :=
   | cifPar v n c q b ih =>
       simp only [Circ.reverse, isGround, ih]
       cases hpb : Circ.parBody b
-      · have : Circ.parBody b.reverse = false := by rw [parBody_reverse]; exact hpb
+      · have : Circ.parBody b.reverse = false := by rw [Circ.parBody_reverse]; exact hpb
         simp [parKeeps, hpb, this]
       · rw [parLeaf_reverse b hpb]
 

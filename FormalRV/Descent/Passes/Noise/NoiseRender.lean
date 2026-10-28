@@ -266,11 +266,6 @@ private theorem eval_clamped (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) 
     rw [if_neg (not_le.mpr (sub_neg.mpr hc)), Nat.sub_eq_zero_of_le (by omega)]
     simp only [Nat.cast_zero]
 
-theorem eval_iteCmp (de : DefEnv) (fuel : Nat) (c : Ctx) (op : CmpOp) (a b x y : SExpr) :
-    SExpr.evalF de fuel c (.iteCmp op a b x y) =
-      if cmpHolds op (SExpr.evalF de fuel c a) (SExpr.evalF de fuel c b) then
-        SExpr.evalF de fuel c x else SExpr.evalF de fuel c y := by simp [SExpr.evalF]
-
 /-- **The index translation evaluates to the index**, in an agreeing context. -/
 theorem sidx_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : Ctx}
     (h : AgreeOff S A env ae c) (de : DefEnv) (fuel : Nat) :
@@ -298,7 +293,7 @@ theorem sidx_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : Ctx}
           | exact evalF_mul_nat de fuel c _ _ _ _ va vb
           | exact evalF_fdiv_nat de fuel c _ _ _ _ va vb
           | (rw [evalF_pow_any, va, vb, toI_natCast, zpow_natCast]; simp [nexpr_eval])
-          | (rw [eval_iteCmp, vb, evalF_lit_any, Nat.cast_zero]
+          | (rw [evalF_iteCmp_any, vb, evalF_lit_any, Nat.cast_zero]
              by_cases hz : b.eval env ae = 0
              · simp [cmpHolds, hz, va, nexpr_eval]
              · have hc : (b.eval env ae : ℂ) ≠ 0 := by exact_mod_cast hz
@@ -320,7 +315,7 @@ theorem sidx_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : Ctx}
       cases ha : sidx a <;> cases hb : sidx b <;> cases hx : sidx x <;> cases hy : sidx y <;>
         simp [sidx, ha, hb, hx, hy, bind, Except.bind] at hs
       cases hs
-      rw [eval_iteCmp, sidx_value h de fuel a _ ha he.1.1.1, sidx_value h de fuel b _ hb he.1.1.2,
+      rw [evalF_iteCmp_any, sidx_value h de fuel a _ ha he.1.1.1, sidx_value h de fuel b _ hb he.1.1.2,
         sidx_value h de fuel x _ hx he.1.2, sidx_value h de fuel y _ hy he.2]
       simp only [cmpHolds, Complex.natCast_re, nexpr_eval, decide_eq_true_eq, Nat.cast_lt]
       split_ifs <;> rfl
@@ -488,7 +483,7 @@ theorem renderPred_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : C
     | ok se =>
       simp only [renderPred, he, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at hs
       subst hs
-      rw [eval_iteCmp, sidx_value h de fuel e se he hp, evalF_lit_any]
+      rw [evalF_iteCmp_any, sidx_value h de fuel e se he hp, evalF_lit_any]
       simp [cmpHolds, GPred.eval]
   | nonzero e =>
     simp only [predOK] at hp
@@ -497,7 +492,7 @@ theorem renderPred_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : C
     | ok se =>
       simp only [renderPred, he, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at hs
       subst hs
-      rw [eval_iteCmp, sidx_value h de fuel e se he hp, evalF_lit_any]
+      rw [evalF_iteCmp_any, sidx_value h de fuel e se he hp, evalF_lit_any]
       simp [cmpHolds, GPred.eval]
   | testBit x n =>
     simp only [predOK, Bool.and_eq_true] at hp
@@ -516,7 +511,7 @@ theorem renderPred_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : C
           rw [evalF_pow_any, evalF_lit_any, vn, toI_natCast, zpow_natCast]; push_cast; rfl
         have vd := evalF_fdiv_nat de fuel c _ _ _ _ vx v2
         have vm := evalF_mod_nat de fuel c _ _ _ 2 (by norm_num) vd (evalF_lit_any de fuel c 2)
-        rw [eval_iteCmp, vm, evalF_lit_any]
+        rw [evalF_iteCmp_any, vm, evalF_lit_any]
         simp only [GPred.eval, Nat.testBit_eq_decide_div_mod_eq, cmpHolds]
         by_cases hb : x.eval env ae / 2 ^ n.eval env ae % 2 = 1
         · simp [hb]
@@ -714,7 +709,7 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
                       (.iteCmp .lt (.var v) slo (.lit 0) lb.toExpr)).re =
                     if j < lo.eval env ae then 0
                     else lb.val de F (c.withVar v ((j : ℕ) : ℂ)) := fun j ↦ by
-                  rw [eval_iteCmp, evalF_var_any,
+                  rw [evalF_iteCmp_any, evalF_var_any,
                     sidx_value (hc.withVar v j) de F lo slo hsl hlo, gFree_eval v j env ae lo hfree]
                   have hvj : (c.withVar v ((j : ℕ) : ℂ)).lookupVar v = ((j : ℕ) : ℂ) := by
                     simp [Ctx.lookupVar, Ctx.withVar]

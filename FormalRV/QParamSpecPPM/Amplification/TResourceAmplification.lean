@@ -19,6 +19,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.ExactChannelBounds
 open FormalRV.QParamSpecPPM.ResourceAmplification
 open FormalRV.QParamSpecPPM.ConditionalCapsule FormalRV.QParamSpecPPM.TFrameClosure
+open FormalRV.QParamPPM.GenericTProduction (positiveJ)
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open Matrix
 open scoped Matrix.Norms.L2Operator

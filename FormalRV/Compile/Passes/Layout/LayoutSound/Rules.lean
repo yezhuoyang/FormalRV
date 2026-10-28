@@ -217,22 +217,12 @@ theorem lifts_rotOf {ω : Wiring lw lw} {A2 A : Matrix (Fin (2 ^ lw)) (Fin (2 ^ 
   rw [sub_eq_add_neg, sub_eq_add_neg, ← neg_smul, ← neg_smul]
   exact ω.lifts_add (ω.lifts_smul _ ω.lifts_one) (ω.lifts_smul _ h)
 
-theorem offWire_projHalf {w : Fin lw} {A : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ}
-    (h : WireView.OffWire lw w A) (b : Bool) : WireView.OffWire lw w (projHalf A b) := by
-  unfold projHalf
-  exact WireView.OffWire.smul _ (WireView.OffWire.add WireView.OffWire.one
-    (WireView.OffWire.smul _ h))
-
 theorem offWire_rotOf {w : Fin lw} {A : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ}
     (h : WireView.OffWire lw w A) (θ : ℝ) : WireView.OffWire lw w (rotOf θ A) := by
   unfold rotOf
   rw [sub_eq_add_neg, ← neg_smul]
   exact WireView.OffWire.add (WireView.OffWire.smul _ WireView.OffWire.one)
     (WireView.OffWire.smul _ h)
-
-theorem projHalf_hermitian {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ)
-    (hA : A.conjTranspose = A) (b : Bool) : (projHalf A b).conjTranspose = projHalf A b := by
-  cases b <;> simp [projHalf, hA]
 
 /-- The logical product is Hermitian when an Hermitian representative intertwines it. -/
 theorem logical_hermitian_of (E : Encoding M fam dc lw k)

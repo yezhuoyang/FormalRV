@@ -132,10 +132,6 @@ theorem vWord_data {vctx : VContext} {f : LFactor} {w : Word}
   cases h
   exact ⟨rfl, hh.1, hh.2⟩
 
-theorem vWords_single {vctx : VContext} {o : Operand} {w : Word}
-    (h : vWord dc lw k vctx o = some w) : vWords dc lw k vctx [o] = some [w] := by
-  simp [vWords, h]
-
 theorem groundWord_vdata {vctx : VContext} {env : Env} (hA : Agrees fam vctx env) {f : LFactor}
     (hf : f.lfam = fam) (hp : srcFree f.patch = true) (hl : srcFree f.logical = true) {w : Word}
     (hw : vWord dc lw k vctx (.data f) = some w) : groundWord dc lw k (env.ground f) = some w := by
