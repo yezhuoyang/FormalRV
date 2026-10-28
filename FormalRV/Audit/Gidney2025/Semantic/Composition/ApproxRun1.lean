@@ -24,6 +24,7 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs)
 open PrimesFramed (PT mem_PT)
 open ScatterBandFramed (lin lout wire inKet outKet)
+open TailFramed (tamp)
 open FormalRV.QParam.Ex1W (hBandComW)
 
 /-- a family indexed by its members, regrouped by a word of each member -/
@@ -41,7 +42,7 @@ noncomputable def wIn (u : String → Nat) (x : Nat × Nat) : Nat :=
 
 /-- the mask's amplitude table: each spectator word's members summed -/
 noncomputable def αs (c : Ctx) (u : String → Nat) (n : Nat) : ℂ :=
-  ∑ x ∈ A0 u with wIn u x = n, ainAmp c u x
+  ∑ x ∈ A0 u with wIn u x = n, tamp c u x
 
 section scatter
 variable (F0 : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
@@ -61,12 +62,12 @@ theorem hfit_s : ∀ i, i < u "maskBits" → wire (u "accBase") i < u "dim" := b
 
 theorem vin_s :
     Ket.toVec gDefs F0 (OnePrimeFramed.ampC c (αs c u)) (u "dim") inKet =
-      ∑ x ∈ A0 u, ainAmp c u x • f_to_vec (u "dim") (labA u x.1 x.2 0 0) := by
+      ∑ x ∈ A0 u, tamp c u x • f_to_vec (u "dim") (labA u x.1 x.2 0 0) := by
   rw [ScatterBandFramed.vec_in F0 _ _ _ _ (vals_s c u hu)]
   simp only [OnePrimeFramed.ampC_lookup]
   rw [show (∑ z ∈ Finset.range (2 ^ u "dim"), αs c u z •
       f_to_vec (u "dim") (lin (u "dim") (u "accBase") (u "maskBits") z)) =
-      ∑ x ∈ A0 u, ainAmp c u x •
+      ∑ x ∈ A0 u, tamp c u x •
         f_to_vec (u "dim") (lin (u "dim") (u "accBase") (u "maskBits") (wIn u x)) from
     regroup (A0 u) _ (wIn u) (fun x _ ↦ Finset.mem_range.mpr (bitWord_lt _ _)) _ _]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
@@ -90,7 +91,7 @@ theorem vout_s :
   simp_rw [e1]
   rw [show (∑ z ∈ Finset.range (2 ^ u "dim"), αs c u z • ∑ s ∈ Finset.range (2 ^ u "maskBits"),
       r⁻¹ • f_to_vec (u "dim") (lout (u "dim") (u "accBase") (u "maskBits") z s)) =
-      ∑ x ∈ A0 u, ainAmp c u x • ∑ s ∈ Finset.range (2 ^ u "maskBits"),
+      ∑ x ∈ A0 u, tamp c u x • ∑ s ∈ Finset.range (2 ^ u "maskBits"),
         r⁻¹ • f_to_vec (u "dim") (lout (u "dim") (u "accBase") (u "maskBits") (wIn u x) s) from
     regroup (A0 u) _ (wIn u) (fun x _ ↦ Finset.mem_range.mpr (bitWord_lt _ _)) _
       (fun z ↦ ∑ s ∈ Finset.range (2 ^ u "maskBits"),
@@ -107,13 +108,13 @@ theorem vout_s :
 /-- the mask on the input family, through its framed row -/
 theorem scatter_step :
     c_eval (hBandComW (u "dim") (wire (u "accBase")) (u "maskBits"))
-        (superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0)) =
+        (superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labA u x.1 x.2 0 0)) =
       superOf (u "dim") (PT u) (aoutAmp c u) (fun t ↦ labA u t.1 t.2.1 0 t.2.2) := by
   have h := vals_s c u hu
   have B := ScatterBandFramed.blockAt 0 _ _ _ _ h (hfit_s u L)
   have hρ : AssertionHolds gDefs 0 (OnePrimeFramed.ampC c (αs c u)) (u "dim")
       ScatterBandFramed.row.assumes
-      (superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0)) := by
+      (superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labA u x.1 x.2 0 0)) := by
     unfold AssertionHolds
     rw [ScatterBandFramed.row_assumes]
     change satisfiesKetStab gDefs 0 _ (u "dim") inKet _

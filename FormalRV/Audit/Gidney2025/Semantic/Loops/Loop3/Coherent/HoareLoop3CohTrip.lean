@@ -235,7 +235,7 @@ theorem labAt_low (u k M z d q : Nat) (hu : u < v "W3a" - 2) (hk : k ≤ v "W3b"
 theorem step_words (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     dlogWin (stepV v u k) (labAt T v u k M z d) = window (v "w3") (u + 2) d ∧
     resWin (stepV v u k) (labAt T v u k M z d) = window (v "w3") k (residue T v u d) ∧
-    accW (stepV v u k) (labAt T v u k M z d) = accumulator T v (u + 2) k d (residue T v u d) := by
+    HoareUnloop3StepCells.accW (stepV v u k) (labAt T v u k M z d) = accumulator T v (u + 2) k d (residue T v u d) := by
   obtain ⟨hmod, hmle⟩ := modulus_eq F c v hv h aenv ht T hT hold
   have e1 := h.dlog_residue; have e2 := h.dlog_windows; have e3 := h.residue_helper
   have e4 := h.helper_address; have e5 := h.address_product; have e6 := h.product_records

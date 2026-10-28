@@ -312,23 +312,23 @@ theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   have hout := HoareVentFull.family_density F cc v hvc h true
   simp only [Bool.false_eq_true, if_false, if_true] at hin hout
   have hvec1 : vInV v g = ∑ z ∈ Finset.range (2 ^ v "dim"),
-      HoareVentFull.coef cc v false z • f_to_vec (v "dim") (lab v z) := by
+      HoareVent.coef cc v false z • f_to_vec (v "dim") (lab v z) := by
     simp only [vInV, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, HoareVentFull.coef]
+      LinearMap.proj_apply, HoareVent.coef]
     refine Finset.sum_congr rfl (fun z _ ↦ ?_)
     simp [cc, Ctx.lookupAmp]
   have hvec2 : vOutV v g = ∑ z ∈ Finset.range (2 ^ v "dim"),
-      HoareVentFull.coef cc v true z • f_to_vec (v "dim") (lab v z) := by
+      HoareVent.coef cc v true z • f_to_vec (v "dim") (lab v z) := by
     simp only [vOutV, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, HoareVentFull.coef, smul_smul]
+      LinearMap.proj_apply, HoareVent.coef, smul_smul]
     refine Finset.sum_congr rfl (fun z _ ↦ ?_)
     simp [cc, Ctx.lookupAmp]
   have hv1 : vInV v g * (vInV v g)ᴴ =
-      superOf (v "dim") (Finset.range (2 ^ v "dim")) (HoareVentFull.coef cc v false)
+      superOf (v "dim") (Finset.range (2 ^ v "dim")) (HoareVent.coef cc v false)
         (lab v) := by
     rw [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket, hvec1]
   have hv2 : vOutV v g * (vOutV v g)ᴴ =
-      superOf (v "dim") (Finset.range (2 ^ v "dim")) (HoareVentFull.coef cc v true)
+      superOf (v "dim") (Finset.range (2 ^ v "dim")) (HoareVent.coef cc v true)
         (lab v) := by
     rw [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket, hvec2]
   have hA : AssertionHolds l3Defs (F + 2) cc (v "dim") draftVent.assumes

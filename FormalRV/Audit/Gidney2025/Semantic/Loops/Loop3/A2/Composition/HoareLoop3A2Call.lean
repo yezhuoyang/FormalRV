@@ -30,7 +30,9 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering (body body_shape command)
-open HoareLoop3A2InstantiatedLeaves (substitution copy_lower product_lower table_lower subtract_lower readout_lower release_lower back_lower)
+open HoareLoop3A2CallCost (substitution)
+open HoareLoop3A2InstantiatedLeaves (copy_lower product_lower table_lower subtract_lower readout_lower
+  release_lower back_lower)
 open HoareLoop3A2InstantiatedVent (vent_lower)
 open HoareLoop3A2Family (row)
 open HoareLoop3StepValue (fuel)

@@ -18,7 +18,7 @@ open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_cif)
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering (ventS ventC values)
-open HoareLoop3A2InstantiatedLeaves (substitution)
+open HoareLoop3A2CallCost (substitution)
 open HoareLoop1Lowering (zRow mxBase ventCommand)
 
 def cell (v : String → Nat) : Circ :=

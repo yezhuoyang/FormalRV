@@ -31,7 +31,7 @@ open ResourceProof (gDefs)
 open OnePrimeFramed (e3D e3f2 e3f1 eM zs clr clr3 core cwE pW)
 open PrimesFramed (e3mb pctx pctx_values pval pval_ne PT mem_PT pre pFuel pFuel_pos)
 open HoareTailRow (tailWidth)
-open TailFramed (tR)
+open TailFramed (tR tamp)
 open ScatterBandFramed (wire)
 open FormalRV.QParam.Ex1W (hBandComW)
 open HoareDlogTables (Tables)
@@ -43,7 +43,7 @@ include hu
 /-- the input family's vector -/
 theorem famInL_vector :
     Ket.toVec gDefs FL c (u "dim") famInL =
-      ∑ x ∈ A0 u, ainAmp c u x •
+      ∑ x ∈ A0 u, tamp c u x •
         f_to_vec (u "dim") (basisOf gDefs FL (actx c x) aInL (fun _ ↦ false)) := by
   rw [famInL, sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]
@@ -207,7 +207,7 @@ theorem a_in_namesL :
 theorem a_in_densityL :
     Ket.toVec gDefs (aFuel F u) c (u "dim") famInL *
         (Ket.toVec gDefs (aFuel F u) c (u "dim") famInL)ᴴ =
-      superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labAL u x.1 x.2 0 0) := by
+      superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labAL u x.1 x.2 0 0) := by
   have L := a_layL F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_factsL _ (aFuel_two F u) c u hu hr
   rw [famInL_vector _ c u hu, ← superOf_eq_ket]
@@ -262,7 +262,7 @@ include ht hb hT in
 /-- the lane approximate row at one context, from its callees -/
 theorem a_blockAtL : BlockAt arowL gDefs (aFuel F u) c (u "dim") (aCmdL TB u aenv tb) := by
   intro ρ hρ
-  have hin : ρ = superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labAL u x.1 x.2 0 0) := by
+  have hin : ρ = superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labAL u x.1 x.2 0 0) := by
     have h' := hρ
     unfold AssertionHolds at h'
     rw [arowL_assumes] at h'

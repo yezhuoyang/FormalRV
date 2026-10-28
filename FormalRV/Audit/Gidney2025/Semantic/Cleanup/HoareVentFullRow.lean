@@ -23,7 +23,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisTransport FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Audit.Gidney2025.HoareUnloop3Coherent (draftVent l3Defs)
-open FormalRV.Audit.Gidney2025.HoareVent (Values Geometry command names lab cnt)
+open FormalRV.Audit.Gidney2025.HoareVent (Values Geometry command names lab coef)
 open FormalRV.Audit.Gidney2025.SemanticProof (gVentReq vcFamily)
 
 /-! ### The parsed row -/
@@ -40,10 +40,8 @@ theorem draft_ensures : draftVent.ensures = some { ket := outK } := rfl
 /-! ### Labels and their vent sign -/
 
 /- The member `z` with the record band set to the word `mr` is `HoareVent.lab`; the number of
-cells whose record bit and target bit are both set is `HoareVent.cnt`. -/
-
-noncomputable def coef (c : Ctx) (v : String → Nat) (phased : Bool) (z : Nat) : ℂ :=
-  c.lookupAmp "α" z * if phased then (-1 : ℂ) ^ cnt v z (v "width") else 1
+cells whose record bit and target bit are both set is `HoareVent.cnt`, and the member's amplitude,
+signed by it in the output, is `HoareVent.coef`. -/
 
 /-! ### The row, read through the pair's parse -/
 

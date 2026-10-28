@@ -240,40 +240,6 @@ theorem labL_high (dim D cl modulus dlogBase cb z x : Nat) (h : Layout dim D cl 
   rw [if_neg (by omega), if_neg (by omega)]
   exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) hq))
 
-theorem labS_of_facts (dim dlogBase n cb x : Nat) (f : Nat → Bool)
-    (hfit : dlogBase + 3 * (n + 2) ≤ cb ∧ cb + (2 * n - 1) ≤ dim)
-    (h0 : ∀ i, i < n + 2 → f (dlogBase + 3 * i) = false)
-    (h1 : ∀ i, i < n + 2 → f (dlogBase + (3 * i + 1)) = x.testBit i)
-    (h2 : ∀ i, i < n + 2 → f (dlogBase + (3 * i + 2)) = false)
-    (hrec : ∀ k, k < 2 * n - 1 → f (cb + k) = false)
-    (hhigh : ∀ q, dim ≤ q → f q = false) :
-    f = labS dlogBase n cb (bitWord f dim) x := by
-  funext q
-  unfold labS
-  by_cases hq : q < dim
-  · by_cases hr : dlogBase ≤ q ∧ q < dlogBase + 3 * (n + 2)
-    · rw [if_pos hr]
-      rcases (show (q - dlogBase) % 3 = 0 ∨ (q - dlogBase) % 3 = 1 ∨ (q - dlogBase) % 3 = 2 by
-        omega) with h | h | h
-      · rw [if_neg (by omega)]
-        have := h0 ((q - dlogBase) / 3) (by omega)
-        rwa [show dlogBase + 3 * ((q - dlogBase) / 3) = q by omega] at this
-      · rw [if_pos h]
-        have := h1 ((q - dlogBase) / 3) (by omega)
-        rwa [show dlogBase + (3 * ((q - dlogBase) / 3) + 1) = q by omega] at this
-      · rw [if_neg (by omega)]
-        have := h2 ((q - dlogBase) / 3) (by omega)
-        rwa [show dlogBase + (3 * ((q - dlogBase) / 3) + 2) = q by omega] at this
-    · rw [if_neg hr]
-      by_cases hc : cb ≤ q ∧ q < cb + (2 * n - 1)
-      · rw [if_pos hc]
-        have := hrec (q - cb) (by omega)
-        rwa [show cb + (q - cb) = q by omega] at this
-      · rw [if_neg hc]
-        exact (testBit_bitWord f dim q hq).symm
-  · rw [hhigh q (by omega), if_neg (by omega), if_neg (by omega)]
-    exact (testBit_bitWord_high _ _ _ (by omega)).symm
-
 /-- trip `k`'s geometry, from the loop's -/
 theorem step_layout (dim D cl modulus dlogBase cb k : Nat) (h : Layout dim D cl modulus dlogBase cb)
     (hk : k < D - cl) :
@@ -296,7 +262,8 @@ theorem labU_is_step (dim D cl modulus dlogBase cb k z x0 : Nat)
   have hnext := cbAt_le_band D cl cb (k + 1) hcl hclD (by omega)
   have hsucc := cbAt_succ cl cb k
   simp only [u2M] at hnext hsucc ⊢
-  apply labS_of_facts dim dlogBase (cl + k - 2 + 2) (cbAt cl cb k) _ _ ⟨by omega, by omega⟩
+  apply HoareLoop2Coherent.labS_of_facts dim dlogBase (cl + k - 2 + 2) (cbAt cl cb k) _ _
+    ⟨by omega, by omega⟩
   · intro i hi; unfold labU HoareLoop2Coherent.labL; rw [if_pos (by omega), if_neg (by omega)]
   · intro i hi; unfold labU HoareLoop2Coherent.labL
     rw [if_pos (by omega), if_pos (by omega), show (dlogBase + (3 * i + 1) - dlogBase) / 3 = i by

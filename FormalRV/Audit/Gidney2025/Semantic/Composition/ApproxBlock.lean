@@ -5,10 +5,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBlock
 # Approximate modexp family columns and the wires they name
 
 This module evaluates the approximate modexp row's family columns member by member, and the wires they
-name. It defines the input members `A0` and the amplitudes `ainAmp` and `aoutAmp` (the input amplitude
-over the mask's norm), computes the family vectors (`famIn_vector`, `famOut_vector`), and relates the
-wires each family names to its writer's (`famIn_wires_sub`, `famOut_wires_sub`). The `assumes` names
-every wire (`ain_covers`) and the `ensures` every wire but the records (`aout_mem`).
+name. It defines the input members `A0` and the output amplitude `aoutAmp` (the input amplitude
+`TailFramed.tamp` over the mask's norm), computes the family vectors (`famIn_vector`, `famOut_vector`),
+and relates the wires each family names to its writer's (`famIn_wires_sub`, `famOut_wires_sub`). The
+`assumes` names every wire (`ain_covers`) and the `ensures` every wire but the records (`aout_mem`).
 -/
 
 set_option autoImplicit false
@@ -35,10 +35,6 @@ theorem mem_A0 (u : String → Nat) (x : Nat × Nat) :
     x ∈ A0 u ↔ x.1 < 2 ^ u "dim" ∧ x.2 < 2 ^ u "m" := by
   simp [A0]
 
-/-- an input member's amplitude -/
-noncomputable def ainAmp (c : Ctx) (u : String → Nat) (x : Nat × Nat) : ℂ :=
-  c.lookupAmp "α" (x.1 + 2 ^ u "dim" * x.2)
-
 /-- an output member's amplitude: the input amplitude over the mask's norm -/
 noncomputable def aoutAmp (c : Ctx) (u : String → Nat) (x : Nat × Nat × Nat) : ℂ :=
   c.lookupAmp "α" (x.1 + 2 ^ u "dim" * x.2.1) / (Real.sqrt ((2 : ℝ) ^ u "maskBits") : ℂ)
@@ -50,7 +46,7 @@ include hu
 /-- the input family's vector -/
 theorem famIn_vector :
     Ket.toVec gDefs FL c (u "dim") famIn =
-      ∑ x ∈ A0 u, ainAmp c u x •
+      ∑ x ∈ A0 u, TailFramed.tamp c u x •
         f_to_vec (u "dim") (basisOf gDefs FL (actx c x) aIn (fun _ ↦ false)) := by
   rw [famIn, sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]

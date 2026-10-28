@@ -142,16 +142,6 @@ theorem mem_preB (v : String → Nat) (u w : Nat) :
 theorem sgnR_snd (T : Tables) (w : String → Nat) (p : Nat × Nat) : sgnR T w p = sgnR T w (0, p.2) :=
   rfl
 
-theorem ctxT_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (u : Nat) : ∀ s, (HoareUnloop3RoundsCells.tripCtx c v u).lookupVar s = (trip v u s : ℂ) := by
-  intro s
-  by_cases h1 : s = "cb"
-  · subst s; simp [HoareUnloop3RoundsCells.tripCtx, Ctx.withVar, Ctx.lookupVar, HoareUnloop3RoundsLowering.trip_cb]
-  by_cases h2 : s = "u2"
-  · subst s; simp [HoareUnloop3RoundsCells.tripCtx, Ctx.withVar, Ctx.lookupVar, HoareUnloop3RoundsLowering.trip_u2]
-  rw [HoareUnloop3RoundsLowering.trip_ne v u s h2 h1]
-  simpa [HoareUnloop3RoundsCells.tripCtx, Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
-
 theorem ctxT_arr (c : Ctx) (v : String → Nat) (u : Nat) (nm : String) (n : Nat) :
     (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr nm n = c.lookupArr nm n := by
   simp [HoareUnloop3RoundsCells.tripCtx, Ctx.withVar, Ctx.lookupArr]
@@ -181,7 +171,7 @@ theorem trip_rows (u : Nat) (hu : u < v "W3a" - 2) (f f₂ : Nat → Bool) (hf :
   have hN := (hT u hu).num
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19,
     a20, a21⟩ := trip_all v u g
-  have hvT := ctxT_values c v hv u
+  have hvT := HoareUnloop3RoundsCells.trip_values c v hv u
   have htT : ∀ n, (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
     rw [ctxT_arr]; exact ht n
   have hbT : ∀ n, (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr "Tbar" n = (tb n : ℂ) := fun n ↦ by

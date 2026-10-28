@@ -29,7 +29,7 @@ open FormalRV.QParamSpec.BasisForget (mem_restWires)
 open ResourceProof (gDefs)
 open OnePrimeFramed (pW)
 open PrimesFramed (pre PT mem_PT pR loopC pFuel)
-open TailFramed (tR)
+open TailFramed (tR tamp)
 open HoareTailRow (tailWidth)
 open ScatterBandFramed (wire)
 open FormalRV.QParam.Ex1W (hBandComW)
@@ -63,7 +63,7 @@ theorem a_in_names :
 theorem a_in_density :
     Ket.toVec gDefs (aFuel F u) c (u "dim") famIn *
         (Ket.toVec gDefs (aFuel F u) c (u "dim") famIn)ᴴ =
-      superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0) := by
+      superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labA u x.1 x.2 0 0) := by
   have L := a_lay F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_facts _ (aFuel_two F u) c u hu hr
   rw [famIn_vector _ c u hu, ← superOf_eq_ket]
@@ -119,7 +119,7 @@ include ht hb hT in
 /-- the framed `gApproxModexp` row at one context, from its callees' rows -/
 theorem a_blockAt : BlockAt arow gDefs (aFuel F u) c (u "dim") (aCmd TB u aenv tb) := by
   intro ρ hρ
-  have hin : ρ = superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0) := by
+  have hin : ρ = superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labA u x.1 x.2 0 0) := by
     have h' := hρ
     unfold AssertionHolds at h'
     rw [arow_assumes] at h'

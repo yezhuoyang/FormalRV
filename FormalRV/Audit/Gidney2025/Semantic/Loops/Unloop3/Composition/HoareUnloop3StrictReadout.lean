@@ -450,13 +450,9 @@ def postCells (v : String → Nat) : List (Nat × Bool) :=
 def extCells (v : String → Nat) : List (Nat × Bool) :=
   carryZ v ++ flagC v ++ recAB v ++ recFix v ++ (recsAfterAB v ++ ppZ v)
 
-theorem laterCells_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ recsAfterAB v, p.1 < v "dim" :=
-  fit_app (fit_app (fit_app (fit_app (fit_app (recFix2_fit v h) (recL2_fit v h))
-    (recCmp_fit v h)) (recMx2_fit v h)) (recRelL_fit v h)) (recRelH_fit v h)
-
 theorem extCells_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ extCells v, p.1 < v "dim" :=
   fit_app (fit_app (fit_app (fit_app (carryZ_fit v h) (flagC_fit v h)) (recAB_fit v h))
-    (recFix_fit v h)) (fit_app (laterCells_fit v h) (ppZ_fit v h))
+    (recFix_fit v h)) (fit_app (recsAfterAB_fit v h) (ppZ_fit v h))
 
 theorem laterCells_gt (v : String → Nat) (h : Layout v) :
     ∀ p ∈ recsAfterAB v, fixup v + 1 ≤ p.1 := by
@@ -578,7 +574,7 @@ theorem step4_cells :
   exact mx_lookup_subtraction_addback_clean_with_cells F c v h hv
     (recsAfterAB v ++ ppZ v)
     (fun p hp' ↦ by
-      refine ⟨fit_app (laterCells_fit v h) (ppZ_fit v h) p hp', ?_⟩
+      refine ⟨fit_app (recsAfterAB_fit v h) (ppZ_fit v h) p hp', ?_⟩
       rcases List.mem_append.mp hp' with hl | hpz
       · exact Or.inl (by have := hLaterGt p hl; omega)
       · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hpz

@@ -26,7 +26,7 @@ open ResourceProof (gDefs)
 open HoareLoop3Coherent (BrInv)
 open OnePrimeFramed (pW dAf holds_conj)
 open PrimesFramed (vk pre PT mem_PT pR loopC pFuel p_stage p_geo pFuel_pos SxQ prow)
-open TailFramed (tR t_stage)
+open TailFramed (tR t_stage tamp)
 open ScatterBandFramed (wire)
 open FormalRV.QParam.Ex1W (hBandComW)
 open HoareDlogTables (Tables)
@@ -65,7 +65,7 @@ theorem approx_run :
     forgetRest (u "dim") (tR (tv u) ++ (pR u ++ []))
         (c_eval (HoareTailRow.command (tv u) aenv tb) (c_eval (loopC TB u aenv tb (u "P"))
           (c_eval (hBandComW (u "dim") (wire (u "accBase")) (u "maskBits"))
-            (superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0))))) =
+            (superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labA u x.1 x.2 0 0))))) =
       forgetRest (u "dim") (tR (tv u) ++ (pR u ++ []))
         (superOf (u "dim") (PT u) (aoutAmp c u)
           (fun t ↦ labA u t.1 t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))) := by

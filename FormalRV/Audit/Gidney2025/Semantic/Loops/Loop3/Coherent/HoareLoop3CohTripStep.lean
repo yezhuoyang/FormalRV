@@ -31,6 +31,7 @@ open HoareLoop3A2InnerInvariant (accumulator)
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open ReadoutGraphSupport (Meets)
+open HoareUnloop3StepCells (accW)
 
 /-! ### Where the forgotten bands lie -/
 

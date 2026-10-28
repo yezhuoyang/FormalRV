@@ -37,6 +37,7 @@ open HoareLoop3A2PostFamily (target)
 open HoareLoop3A2Admission (label)
 open HoareModAddBackDelta (reading reading_values)
 open HoareModAddBackChain (wrap result)
+open HoareUnloop3StepCells (accW)
 open ResourceProof (gDefs)
 
 theorem row_eq : HoareLoop3A2Family.row = HoareLoop3RecordGuard.stepRow := rfl
@@ -78,7 +79,7 @@ theorem stepIn_of_state (v : String → Nat) (f : Nat → Bool) (x y ad b : Nat)
 
 theorem rail1_of_state (v : String → Nat) (f : Nat → Bool) (x y ad b : Nat)
     (hb : b < 2 ^ (v "ell" + 1))
-    (hf : ∀ q ∈ HoareLoop3State.state v true x y ad b, f q.1 = q.2) : rail1W v f = b := by
+    (hf : ∀ q ∈ HoareLoop3State.state v true x y ad b, f q.1 = q.2) : accW v f = b := by
   apply (bitWord_eq_iff _ _ _ hb).mpr
   intro k hk
   have e := hf (v "helpBase" + (3 * k + 1), b.testBit k) (by
@@ -171,7 +172,7 @@ theorem row_at (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
       (PreparedState gDefs F cc (vm "dim") { ket := target })
     rw [hT, (hch.2 ⟨m, by simpa using hm⟩)]
     have hword (p : Index) (hp : p ∈ indices vm) :
-        rail1W vm (coreL vm (subL vm aenv (label F cc p))) =
+        accW vm (coreL vm (subL vm aenv (label F cc p))) =
           HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values vm) 0 aenv
             (HoareLoop3Address.copied vm p.2.2.1 p.2.2.2.1 p.2.1) p.2.2.2.2 := by
       have hs := HoareLoop3A2Admission.meets F cc vm hvm h p

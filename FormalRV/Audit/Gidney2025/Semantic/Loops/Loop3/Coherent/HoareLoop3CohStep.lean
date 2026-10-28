@@ -33,6 +33,7 @@ open HoareLoop3A2PostFamily (target output phase)
 open HoareModAddBackDelta (reading reading_values)
 open HoareModAddBackChain (wrap result)
 open HoareLoop3StepCells (Geo geo band mem_band)
+open HoareUnloop3StepCells (accW)
 open ReadoutGraphSupport (Meets)
 open ResourceProof (gDefs)
 
@@ -45,10 +46,6 @@ def dlogWin (V : String → Nat) (f : Nat → Bool) : Nat :=
 /-- The residue window the step reads. -/
 def resWin (V : String → Nat) (f : Nat → Bool) : Nat :=
   bitWord (fun i ↦ f (V "resBase" + 3 * (V "k" * V "w3") + 1 + 3 * i)) (V "w3")
-
-/-- The accumulator word on the helper's rail 1. -/
-def accW (V : String → Nat) (f : Nat → Bool) : Nat :=
-  bitWord (fun i ↦ f (V "helpBase" + (3 * i + 1))) (V "ell" + 1)
 
 /-- The step's fixed input cells: helper rails 0 and 2, the flag, the address, the products,
 the scratch band and the saved slot are clean. -/

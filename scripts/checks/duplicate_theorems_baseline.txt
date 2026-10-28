@@ -158,7 +158,6 @@ input_covers                       2
 input_names_all                    4
 labFin_eq                          2
 labS_high                          2
-labS_of_facts                      2
 lastHolds_of_rel                   2
 layout                             2
 layout_accepted                    3

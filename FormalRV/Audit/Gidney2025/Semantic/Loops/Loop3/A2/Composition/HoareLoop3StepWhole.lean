@@ -34,6 +34,7 @@ open HoareLoop3CopyContract (copyC)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open ReadoutGraphSupport (Meets Supported)
 open GidneyEkera2021.SemanticProof (ppUpto)
+open HoareUnloop3StepCells (accW)
 
 /-! ### The input family's cells -/
 
@@ -151,7 +152,7 @@ theorem core_facts (b : Nat)
       HoareLoop3CoherentCopies.copied_off v f _ (Or.inr (by omega))]; exact hf.slot)
 
 theorem core_meets : Meets (backCells v) (coreL v (subL v aenv f)) := by
-  have hi := core_facts v g aenv f hf (rail1W v f)
+  have hi := core_facts v g aenv f hf (accW v f)
     (fun k hk ↦ (testBit_bitWord (fun k ↦ f (v "helpBase" + (3 * k + 1))) _ k hk).symm)
   intro p hp
   have hm := backCells_mem v p hp
@@ -169,9 +170,9 @@ theorem core_meets : Meets (backCells v) (coreL v (subL v aenv f)) := by
     rwa [show backBase v + (v "rslot" - backBase v) = v "rslot" by omega] at e
 
 theorem core_rail1 :
-    rail1W v (coreL v (subL v aenv f)) =
-      (HoareUnloop3StepCells.anf1 v aenv (cAddr v f) + rail1W v f) % 2 ^ (v "ell" + 1) := by
-  have hi := core_facts v g aenv f hf (rail1W v f)
+    accW v (coreL v (subL v aenv f)) =
+      (HoareUnloop3StepCells.anf1 v aenv (cAddr v f) + accW v f) % 2 ^ (v "ell" + 1) := by
+  have hi := core_facts v g aenv f hf (accW v f)
     (fun k hk ↦ (testBit_bitWord (fun k ↦ f (v "helpBase" + (3 * k + 1))) _ k hk).symm)
   apply (bitWord_eq_iff _ _ _ (Nat.mod_lt _ (Nat.two_pow_pos _))).mpr
   intro k hk

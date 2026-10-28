@@ -245,7 +245,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
           (satCells_of_marginal Bk hBkdim L hLdim hdis sigma hpos (S ×ˢ S) wt
             (fun p ↦ M p.1) (fun p ↦ M p.2) he (fun p hp hw ↦ ⟨(hmeet p hp hw).1.1,
               (hmeet p hp hw).2.1⟩)))
-        (supported_avoids_of_marginal Bk (accBand vk) hBkdim
+        (HoareUnloop3Coherent.supported_avoids_of_marginal Bk (accBand vk) hBkdim
           (fun q hq ↦ by have := haccBand q hq; omega) hdisA (accBad vk) sigma hpos (S ×ˢ S)
           wt (fun p ↦ M p.1) (fun p ↦ M p.2) he (fun p hp hw ↦ (hmeet p hp hw).1.2))
     let pi : (Nat → Bool) → Nat → Bool := fun u ↦ outLab T vk (canonOf vk u)

@@ -26,7 +26,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
 open OnePrimeFramed (pW dAf holds_conj)
 open PrimesFramed (vk pre PT mem_PT pFuel pFuel_pos)
-open TailFramed (tR t_stage)
+open TailFramed (tR t_stage tamp)
 open ScatterBandFramed (wire)
 open FormalRV.QParam.Ex1W (hBandComW)
 open HoareDlogTables (Tables)
@@ -70,7 +70,7 @@ theorem approx_runL :
       (c_eval (HoareTailRow.command (tv u) aenv tb)
         (c_eval ((Concrete.trips u).primesCmd (Concrete.rest u) TB (u "bufBase") aenv tb)
           (c_eval (hBandComW (u "dim") (wire (u "accBase")) (u "maskBits"))
-            (superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labAL u x.1 x.2 0 0))))) =
+            (superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labAL u x.1 x.2 0 0))))) =
       forgetRest (u "dim") (tR (tv u) ++ ((Concrete.trips u).Bin (Concrete.rest u) (u "P" / u "K") ++
           (Concrete.trips u).tail.lrecs (u "W1") 0))
         (superOf (u "dim") (PT u) (aoutAmp c u)

@@ -31,7 +31,7 @@ open HoareLoop3Coherent (BrInv)
 open ResourceProof (gDefs)
 open OnePrimeFramed (pW)
 open HoareTailRow (tailWidth)
-open ApproxFramed (arow famIn famOut A0 ainAmp aoutAmp labA aFuel)
+open ApproxFramed (arow famIn famOut A0 aoutAmp labA aFuel)
 open PrimesFramed (PT mem_PT pre)
 
 /-- a label after the approximate modexp: the exponent `y`, the accumulator word `e` -/
@@ -149,9 +149,9 @@ theorem start_inv :
     have e := ApproxFramed.a_in_density F cα (uA u) hwα hrα
     rw [hdim] at e
     rw [e, superOf_eq_ket]
-    have hv : ∑ x ∈ A0 (uA u), ainAmp cα (uA u) x • f_to_vec (u "dim") (labA (uA u) x.1 x.2 0 0) =
+    have hv : ∑ x ∈ A0 (uA u), TailFramed.tamp cα (uA u) x • f_to_vec (u "dim") (labA (uA u) x.1 x.2 0 0) =
         ψ1 u := by
-      unfold A0 ainAmp ψ1
+      unfold A0 TailFramed.tamp ψ1
       rw [hdim, uA_ne u "m" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
