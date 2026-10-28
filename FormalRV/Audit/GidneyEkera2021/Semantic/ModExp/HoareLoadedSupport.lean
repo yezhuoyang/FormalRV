@@ -76,13 +76,13 @@ theorem loaded_index_injective (dim we wm n es ss rb tOff : Nat) (T : Nat → Na
       2 ^ we * decodeReg (fun i ↦ ss + i) wm g))) hdr
   change decodeReg (fun i ↦ rb + i) n f % 2 ^ n =
     decodeReg (fun i ↦ rb + i) n g % 2 ^ n at hr
-  rw [Nat.mod_eq_of_lt (BabbushQROM.decodeReg_lt_two_pow _ _ _),
-    Nat.mod_eq_of_lt (BabbushQROM.decodeReg_lt_two_pow _ _ _)] at hr
+  rw [Nat.mod_eq_of_lt (FormalRV.Arithmetic.decodeReg_lt_two_pow _ _ _),
+    Nat.mod_eq_of_lt (FormalRV.Arithmetic.decodeReg_lt_two_pow _ _ _)] at hr
   apply funbool_to_nat_congr
   intro q hq
   by_cases ht : rb ≤ q ∧ q < rb + n
-  · have hf := BabbushQROM.decodeReg_testBit (fun i ↦ rb + i) n f (q - rb) (by omega)
-    have hg := BabbushQROM.decodeReg_testBit (fun i ↦ rb + i) n g (q - rb) (by omega)
+  · have hf := FormalRV.Arithmetic.decodeReg_testBit (fun i ↦ rb + i) n f (q - rb) (by omega)
+    have hg := FormalRV.Arithmetic.decodeReg_testBit (fun i ↦ rb + i) n g (q - rb) (by omega)
     rw [hr] at hf
     simpa only [Nat.add_sub_of_le ht.1] using hf.symm.trans hg
   · have h := hb q hq

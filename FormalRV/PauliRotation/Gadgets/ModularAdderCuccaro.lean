@@ -1,5 +1,5 @@
 import FormalRV.PauliRotation.Compiler.GateBridge
-import FormalRV.Arithmetic.ModularAdder.Cuccaro.TimeCount
+import FormalRV.Arithmetic.Cuccaro.CuccaroVariantsResource
 
 /-!
 # Cuccaro-style modular adders compiled to Pauli rotations
@@ -30,7 +30,7 @@ theorem cuccaroModAddRot_countPi8 (bits N c : Nat) :
     countPi8 (cuccaroModAddRot bits N c)
       = if c = 0 then 0 else 56 * bits := by
   rw [cuccaroModAddRot, gateRotSchedule_countPi8,
-      tcount_cuccaro_style_modAddConst_clean_gate]
+      tcount_sqir_style_modAddConst_clean_gate]
 
 /-- Correctness instance (3 bits, `(x + 2) mod 5`). -/
 theorem cuccaroModAddRot_denote_3 :
@@ -53,6 +53,6 @@ theorem cuccaroCtrlModAddRot_countPi8
     countPi8 (cuccaroCtrlModAddRot bits q_start N c controlIdx flagPos)
       = if c = 0 then 0 else 56 * bits := by
   rw [cuccaroCtrlModAddRot, gateRotSchedule_countPi8,
-      tcount_cuccaro_style_controlledModAddConst_gate]
+      tcount_sqir_style_controlledModAddConst_gate]
 
 end FormalRV.PauliRotation

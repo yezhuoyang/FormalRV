@@ -536,8 +536,6 @@ section Rel
 
 variable {A A' B B' Cc : BaseCom dim}
 
-theorem rel_refl (A : BaseCom dim) : Related A A := ⟨fun _ ↦ rfl, fun _ ↦ Iff.rfl⟩
-
 theorem rel_symm (h : Related A B) : Related B A :=
   ⟨fun ρ ↦ (h.1 ρ).symm, fun w ↦ (h.2 w).symm⟩
 
@@ -574,7 +572,7 @@ theorem rel_foldr (X Y : Nat → BaseCom dim) :
     ∀ (ks : List Nat), (∀ k ∈ ks, Related (X k) (Y k)) →
       Related (ks.foldr (fun k acc ↦ Com.useq (X k) acc) Com.cskip)
         (ks.foldr (fun k acc ↦ Com.useq (Y k) acc) Com.cskip)
-  | [], _ => rel_refl _
+  | [], _ => Related.refl _
   | k :: ks, hk =>
       rel_seq (hk k (by simp)) (rel_foldr X Y ks (fun j hj ↦ hk j (by simp [hj])))
 
@@ -597,7 +595,7 @@ theorem SrcEquiv.sound {c c' : Circ} (h : SrcEquiv c c') :
     (∀ env off (C' : BaseCom dim), GAt gs ae dim env off c' C' →
       ∃ C, GAt gs ae dim env off c C ∧ Related C' C) := by
   induction h with
-  | refl c => exact ⟨fun _ _ C h ↦ ⟨C, h, rel_refl C⟩, fun _ _ C h ↦ ⟨C, h, rel_refl C⟩⟩
+  | refl c => exact ⟨fun _ _ C h ↦ ⟨C, h, Related.refl C⟩, fun _ _ C h ↦ ⟨C, h, Related.refl C⟩⟩
   | symm _ ih => exact ⟨ih.2, ih.1⟩
   | trans _ _ ih1 ih2 =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
@@ -670,11 +668,11 @@ theorem SrcEquiv.sound {c c' : Circ} (h : SrcEquiv c c') :
       · obtain ⟨X, hX, rfl⟩ := GAt.forRange_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.1 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRange_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldl X Y _ _ _ (rel_refl _) (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
+          rel_foldl X Y _ _ _ (Related.refl _) (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRange_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.2 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRange_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldl X Y _ _ _ (rel_refl _) (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
+          rel_foldl X Y _ _ _ (Related.refl _) (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
   | forRangeH v lo hi _ ih =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRangeH_iff.mp h
@@ -686,19 +684,19 @@ theorem SrcEquiv.sound {c c' : Circ} (h : SrcEquiv c c') :
         exact ⟨_, GAt.forRangeH_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
           rel_foldr X Y _ (fun k hk ↦ (hY k (List.mem_range.mp hk)).2)⟩
   | parUnfold v n k q b =>
-      exact ⟨fun env off C h ↦ ⟨C, GAt.cifPar_unfold.mp h, rel_refl C⟩,
-        fun env off C h ↦ ⟨C, GAt.cifPar_unfold.mpr h, rel_refl C⟩⟩
+      exact ⟨fun env off C h ↦ ⟨C, GAt.cifPar_unfold.mp h, Related.refl C⟩,
+        fun env off C h ↦ ⟨C, GAt.cifPar_unfold.mpr h, Related.refl C⟩⟩
   | forRangeDown v hi _ ih =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRangeDown_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.1 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRangeDown_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldl X Y _ _ _ (rel_refl _)
+          rel_foldl X Y _ _ _ (Related.refl _)
             (fun k hk ↦ (hY k (List.mem_range.mp (List.mem_reverse.mp hk))).2)⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRangeDown_iff.mp h
         obtain ⟨Y, hY⟩ := choose_family (fun k hk ↦ ih.2 _ off (X k) (hX k hk))
         exact ⟨_, GAt.forRangeDown_iff.mpr ⟨Y, fun k hk ↦ (hY k hk).1, rfl⟩,
-          rel_foldl X Y _ _ _ (rel_refl _)
+          rel_foldl X Y _ _ _ (Related.refl _)
             (fun k hk ↦ (hY k (List.mem_range.mp (List.mem_reverse.mp hk))).2)⟩
 
 end FormalRV.Descent.Passes

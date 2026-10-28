@@ -551,7 +551,7 @@ theorem basis_at (p : Idx) :
 
 /-- The wires the `ensures` names. -/
 theorem named_iff (q : Nat) :
-    q ∈ Ket.wires l3Defs (G + 1) cc (fam2 coefE outW) ↔ q ∈ outWires w :=
+    q ∈ Ket.wires l3Defs (G + 1) cc (HoareUnloop3Coherent.rdFam coefE outW) ↔ q ∈ outWires w :=
   fam2_mem l3Defs (G + 1) cc w hw coefE outW q (q ∈ outWires w) (fun p _ ↦ by
     have hwp : ∀ s, (ctx2 cc p).lookupVar s = (HoareUnloop3Coherent.valsR w p s : ℂ) :=
       HoareUnloop3Coherent.ctxR_values cc w hw p
@@ -607,7 +607,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
   intro ρ hρ
   rw [assumes_shape] at hρ
   obtain ⟨hρ1, -⟩ := hρ
-  change satisfiesKetStab l3Defs (rowFuel F w) cc (w "dim") (fam2 (.amp "α" idxE) inW) ρ at hρ1
+  change satisfiesKetStab l3Defs (rowFuel F w) cc (w "dim") (HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW) ρ at hρ1
   rw [satisfiesKetStab_eq_full _ _ _ _ _ _ (in_rest _ cc w hw hpg ha),
     in_vector _ cc w hw hpg ha, ← superOf_eq_ket] at hρ1
   subst hρ1
@@ -642,11 +642,11 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
       rfl
     rw [hsel]
     refine ⟨?_, fun p hp ↦ absurd hp List.not_mem_nil⟩
-    change satisfiesKetStab l3Defs (G + 1) cc (w "dim") (fam2 coefE outW) _
+    change satisfiesKetStab l3Defs (G + 1) cc (w "dim") (HoareUnloop3Coherent.rdFam coefE outW) _
     unfold satisfiesKetStab
     simp only
     rw [fam2_vector _ _ cc w hw coefE outW outW_basis, ← superOf_eq_ket]
-    have hRm : ∀ q, q ∈ restWires (w "dim") (Ket.wires l3Defs (G + 1) cc (fam2 coefE outW)) ↔
+    have hRm : ∀ q, q ∈ restWires (w "dim") (Ket.wires l3Defs (G + 1) cc (HoareUnloop3Coherent.rdFam coefE outW)) ↔
         q < w "dim" ∧ q ∉ outWires w := by
       intro q
       unfold restWires
@@ -658,7 +658,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
       have := List.mem_range.mp hi
       omega
     have hsub : ∀ q ∈ tripBands w (w "W3a" - 2),
-        q ∈ restWires (w "dim") (Ket.wires l3Defs (G + 1) cc (fam2 coefE outW)) := by
+        q ∈ restWires (w "dim") (Ket.wires l3Defs (G + 1) cc (HoareUnloop3Coherent.rdFam coefE outW)) := by
       intro q hq
       obtain ⟨h1, h2, h3⟩ := hB q hq
       rw [show w "W3a" - 2 + 2 = w "W3a" by omega] at h2

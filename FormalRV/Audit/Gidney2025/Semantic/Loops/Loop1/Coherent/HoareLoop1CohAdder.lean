@@ -215,9 +215,6 @@ theorem bits_bitWord (dim : Nat) (f : Nat → Bool) : Nat.testBit (bitWord f dim
   · exact testBit_bitWord f dim q hq
   · exact testBit_bitWord_high f dim q (by omega)
 
-theorem bitWord_bits (dim y : Nat) (hy : y < 2 ^ dim) : bitWord (Nat.testBit y) dim = y :=
-  (bitWord_eq_iff _ _ _ hy).mpr (fun _ _ ↦ rfl)
-
 /-- the adder's row on a pair of admitted labels: the pair of `addAct` labels, once the
 record band is forgotten -/
 theorem adder_label_pair (F dim J cb off : Nat) (c : Ctx) (h : Vals c dim (J + 2) cb)
@@ -246,7 +243,7 @@ theorem adder_label_pair (F dim J cb off : Nat) (c : Ctx) (h : Vals c dim (J + 2
       rw [hbits, bits_bitWord]
       rfl
     rw [← e]
-    conv_lhs => rw [← bitWord_bits dim _ hlt]
+    conv_lhs => rw [← FormalRV.QParamSpec.Hoare.bitWord_testBit_lt hlt]
     exact (f_to_vec_congr dim _ _
       (fun q hq ↦ (testBit_bitWord _ dim q hq).symm)).symm
   rw [outer_label_word dim f g]

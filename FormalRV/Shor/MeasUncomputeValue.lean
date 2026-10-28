@@ -40,16 +40,6 @@ open FormalRV.Shor.WindowedCircuit FormalRV.Shor.WindowedLookupAdd
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.WindowedEndToEnd
 
-/-! ## §1. `decodeReg` recursion helper. -/
-
-/-- `decodeReg` peels its top bit: bit `n` (at `idx n`) carries weight `2^n`. -/
-theorem decodeReg_succ (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
-    decodeReg idx (n + 1) f
-      = decodeReg idx n f + (if f (idx n) then 2 ^ n else 0) := by
-  unfold decodeReg
-  rw [List.range_succ, List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil]
-
 /-! ## §2. `unaryQROM` frame: positions off the output word and the ancilla
 register are untouched (no hypotheses needed). -/
 
@@ -264,7 +254,7 @@ theorem unaryQROM_selects_word (W : Nat) (T : Nat → Nat) (addrBase ancBase out
     have hne_out : outBase + j ≠ ancBase + d := Ne.symm (h_anc_out d j hlt hj)
     rw [hg, Function.update_of_ne hne_out, hs5, Gate.applyNat_CX,
         update_neq _ _ _ _ hne_out, v4 j hj, hs3_out j hj, v2 j hj]
-    simp only [decodeReg_succ]
+    simp only [decodeReg_succ_eq]
     by_cases hb : f (addrBase + d) = true
     · have hidx : decodeReg (fun i => addrBase + i) d f
           + (if f (addrBase + d) = true then 2 ^ d else 0)

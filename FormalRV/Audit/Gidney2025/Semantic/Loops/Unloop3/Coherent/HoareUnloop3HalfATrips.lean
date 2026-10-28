@@ -331,11 +331,6 @@ theorem trip_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
 
 /-! ### The loop invariant -/
 
-theorem superOf_pairs {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) :
-    superOf dim S α F = ∑ p ∈ S ×ˢ S, (α p.1 * star (α p.2)) • outerOf dim (F p.1) (F p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
 /-- The trip row's member, read off a label, keeps its windows and accumulator when the label
 changes only at or above the half's records. -/
 theorem canon_off (v : String → Nat) (h : HLay v) (k : Nat) (hk : k < v "W3b")
@@ -420,7 +415,7 @@ theorem tripsA : ∀ k, k ≤ v "W3b" →
     let wt : ι × ι → ℂ := fun p ↦ α p.1 * star (α p.2)
     have he : forgetRest (v "dim") Bk sigma = forgetRest (v "dim") Bk
         (∑ p ∈ S ×ˢ S, wt p • outerOf (v "dim") (M p.1) (M p.2)) := by
-      rw [← superOf_pairs]
+      rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
       exact ih
     let wk := trip v false k
     let L := cells wk 0
@@ -560,7 +555,7 @@ theorem tripsA : ∀ k, k ≤ v "W3b" →
       (c_eval (stepCmd v false aenv tb k) sigma)]
     change forgetRest (v "dim") Bk1 (forgetRest (v "dim") (Rk ++ Bk)
       (evalLin (stepCmd v false aenv tb k) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, superOf_pairs]
+    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]

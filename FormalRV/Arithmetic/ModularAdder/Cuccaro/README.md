@@ -15,4 +15,4 @@ status are stated there.
 
 - [Correctness.lean](Correctness.lean)
 - [Resource.lean](Resource.lean)
-- [TimeCount.lean](TimeCount.lean)
+- [T-counts](../../Cuccaro/CuccaroVariantsResource.lean) (`tcount_sqir_style_modAddConst_clean_gate`, `tcount_sqir_style_controlledModAddConst_gate`)

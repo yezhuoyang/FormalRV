@@ -7,7 +7,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 This module reads the `conditionalAddPNC` source row at an embedded call. The row is coherent,
 spectator-scoped and stated at its placement (`∀ base < dim . ∀α .`, `HoareConstAddCoherent`); its placed
 pre/post contract at one basis label is read off the row (`cells_of_placed`, the row's `assumes` and
-`ensures` at the one-label amplitude): `source_contract`, `source_cells`. It also gives the layout, input
+`ensures` at the one-label amplitude): `source_contract` (its compact cell form is
+`HoareConditionalAddPlacement.sequence`). It also gives the layout, input
 and output facts (`layoutAt_of_layout`, `input_facts`, `output_facts`, `output_no_record`) and the frame
 consequences `frame_outside` and `frame`.
 -/
@@ -129,13 +130,6 @@ theorem source_contract (F dim off W cb d flag s x : Nat) (c : Ctx)
   obtain ⟨hflag, h0, h1, h2, hrec⟩ := input_facts off W cb flag s x f hf
   exact labIn_of_facts true dim off W cb flag s x f (fun _ ↦ hflag) h0 h1 h2 hrec
 
-/-- Use the placed source contract at the compact state interface needed by callers. -/
-theorem source_cells (dim off W cb d flag s x : Nat) (c : Ctx)
-    (h : Layout dim off W cb flag) (hs : s < 2) (hx : x < 2^W) :
-    CellStep dim (command dim off W cb d flag) (state off W cb flag s 0 x true)
-      (state off W cb flag s 0 ((x+s*d)%2^W) false) :=
-  (source_contract 0 dim off W cb d flag s x c h hs hx).2.2.2
-
 /-- Preserve cells on either side of the placed data, using the same child frame proofs. -/
 theorem frame_outside (dim off W cb d flag : Nat) (L : List (Nat × Bool))
     (h : Layout dim off W cb flag) (hL : ∀ p ∈ L, p.1 < dim)
@@ -175,7 +169,6 @@ theorem frame (dim off W cb d flag : Nat) (L : List (Nat × Bool))
   frame_outside dim off W cb d flag L h hL (fun p hp ↦ Or.inr (hdata p hp)) hrec
 
 #verify_clean source_contract
-#verify_clean source_cells
 #verify_clean frame
 #verify_clean frame_outside
 

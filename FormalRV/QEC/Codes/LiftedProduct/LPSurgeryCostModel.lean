@@ -56,12 +56,12 @@ are all this study needs to add. -/
 count, in closed form, for every code and every support.  This is the `②` column of
 the numerical study — a model prediction with no free parameters.
 
-Derived directly from `SyscallStudy.canonicalX_merged_n` and
+Derived directly from `Compile.CanonicalProduct.merged_n` and
 `SyscallStudy.canonicalX_check_count`; the content is theirs, the packaging is ours. -/
 theorem canonicalX_footprint (qec : QECCode) (ℓ : BoolVec) (tau bound : Nat) :
     surgeryPhysQubits (canonicalXSurgery qec ℓ tau bound)
       = (qec.n + 1) + (qec.hx.length + qec.hz.length + 2) := by
-  have hn := FormalRV.QEC.SyscallStudy.canonicalX_merged_n qec ℓ tau bound
+  have hn := Compile.CanonicalProduct.merged_n qec ℓ tau bound
   have hc := FormalRV.QEC.SyscallStudy.canonicalX_check_count qec ℓ tau bound
   unfold surgeryPhysQubits
   omega

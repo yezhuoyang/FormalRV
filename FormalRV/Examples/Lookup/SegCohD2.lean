@@ -234,21 +234,11 @@ theorem lkSeg_row_at_d2_of_residual (h : lkSegResidual) :
 
 /-! ## §7 The refutation — no channel satisfies the unbounded hypothesis -/
 
-theorem proj_false_list (dim w : Nat) (hw : w < dim) :
-    ∀ (M : List (ℂ × (Nat → Bool))), (∀ p ∈ M, p.2 w = false) →
-      BaseUCom.proj w dim false * (M.map (fun p => p.1 • f_to_vec dim p.2)).sum
-        = (M.map (fun p => p.1 • f_to_vec dim p.2)).sum
-  | [],     _ => by simp
-  | p :: t, h => by
-      simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul]
-      rw [f_to_vec_proj_eq dim w hw false p.2 (h p (by simp)),
-        proj_false_list dim w hw t (fun q hq => h q (by simp [hq]))]
-
 theorem outVec_supp0 (g : ℕ → ℂ) (w : Nat) (hw : w = 7 ∨ w = 8 ∨ w = 9) :
     BaseUCom.proj w 10 false * outVec 0 0 g = outVec 0 0 g := by
   rcases hw with rfl | rfl | rfl <;>
   · unfold outVec Ket.toVec
-    refine proj_false_list 10 _ (by norm_num) _ ?_
+    refine proj_false_on_denote_sum 10 _ (by norm_num) _ ?_
     simp [lkSegKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
       SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
       find_bit, find_xorLow, cmpHolds, four, List.range_succ, Nat.testBit]
@@ -257,7 +247,7 @@ theorem outVec_supp2 (g : ℕ → ℂ) (w : Nat) (hw : w = 7 ∨ w = 8 ∨ w = 9
     BaseUCom.proj w 10 false * outVec 0 2 g = outVec 0 2 g := by
   rcases hw with rfl | rfl | rfl <;>
   · unfold outVec Ket.toVec
-    refine proj_false_list 10 _ (by norm_num) _ ?_
+    refine proj_false_on_denote_sum 10 _ (by norm_num) _ ?_
     simp [lkSegKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
       SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
       find_bit, find_xorLow, cmpHolds, four, List.range_succ, Nat.testBit]
@@ -308,7 +298,6 @@ theorem lkSeg_run_hypothesis_is_unsatisfiable (C : BaseCom 10)
     outVec_u0_entry, outVec_u2_entry] at e
   norm_num at e
 
-#print axioms proj_false_list
 #print axioms outVec_supp0
 #print axioms outVec_supp2
 #print axioms outVec_forget

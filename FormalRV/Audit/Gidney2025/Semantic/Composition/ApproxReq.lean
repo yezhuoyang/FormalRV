@@ -123,7 +123,7 @@ theorem pW_bind (v : String → Nat) (s : String) (n : Nat)
     (h : s ∉ ["W1", "w1", "D", "cl", "w3", "W3a", "W3b", "ell", "W4", "w4", "f"]) :
     pW (bindValues v s n) = pW v := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp [pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W, OnePrimeFramed.u3W,
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
     HoareLoop1LookupContract.recordStride, bindValues, Ne.symm h.1, Ne.symm h.2.1,
     Ne.symm h.2.2.1, Ne.symm h.2.2.2.1, Ne.symm h.2.2.2.2.1, Ne.symm h.2.2.2.2.2.1,
     Ne.symm h.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.2.1,

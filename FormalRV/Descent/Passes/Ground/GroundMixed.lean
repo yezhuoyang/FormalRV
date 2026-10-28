@@ -209,12 +209,12 @@ theorem RotsSound.append {cfg : Placement} {env : VarEnv} {G1 G1' G2 G2' : List 
   obtain ⟨o1, b1, a1, s1, ⟨F1, hs1⟩, hc1, hb1, hr1, ⟨Q1, hq1⟩, hg1⟩ := h1 st bb am hst
   obtain ⟨o2, b2, a2, s2, ⟨F2, hs2⟩, hc2, hb2, hr2, ⟨Q2, hq2⟩, hg2⟩ := h2 s1 b1 a1 hc1
   refine ⟨o1 ++ o2, b2, a2, s2, ⟨max F1 F2, fun F hF ↦ ?_⟩, hc2, by omega, by omega,
-    ⟨_, allocated_append hq1 hq2⟩, fun hB hR ↦ ?_⟩
+    ⟨_, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ hq1 hq2⟩, fun hB hR ↦ ?_⟩
   · exact scopeL_append genv F _ _ _ _ _ _ _ _ _ _ (hs1 F (le_of_max_le_left hF))
       (hs2 F (le_of_max_le_right hF))
   · obtain ⟨P1, e1, he1, ha1, hcap1⟩ := hg1 (by omega) (by omega)
     obtain ⟨P2, e2, he2, ha2, hcap2⟩ := hg2 hB hR
-    refine ⟨Com.useq P1 P2, e1 + e2, by rw [budget_append]; linarith, allocated_append ha1 ha2,
+    refine ⟨Com.useq P1 P2, e1 + e2, by rw [budget_append]; linarith, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ ha1 ha2,
       (hcap1.seq hcap2).ideal_congr (fun ρ ↦ ?_)⟩
     rw [idealRotations_append]
     rfl

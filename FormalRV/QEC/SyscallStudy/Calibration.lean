@@ -1,3 +1,4 @@
+import FormalRV.Compile.Code.CanonicalProduct
 import FormalRV.QEC.Gidney21.RotatedMerge
 import FormalRV.QEC.LatticeSurgery.SurfaceShorResourceCount
 import FormalRV.QEC.Parametric.CycleModel
@@ -13,7 +14,7 @@ form of the merged code of `canonicalXSurgery` (`canonicalX_matW`, `rigCost_cano
 calibration profile `PatchProfile` it bounds the gap (`T1_additive_gap`, `T1_multiplicative`,
 `T1_relative_error_vanishes`), shows that exact calibration is impossible
 (`T3_no_conformant_spec_matches_min_rounds`, `T3_qubits_cannot_match`), and shows that passing
-`verify_surgery_gadget` does not certify a genuine logical (`canonicalX_targets_is_vacuous`,
+`verify_surgery_gadget` does not certify a genuine logical (`Compile.CanonicalProduct.targets_logical_correctly`,
 `genuineness_is_extra`). The profile holds for the rotated surface code at d = 3, 5, 7
 (`profile_d3`, `profile_d5`, `profile_d7`), where `T2_realisable` exhibits verified merges that
 measure a genuine logical X in the minimum number of rounds.
@@ -111,25 +112,13 @@ Proved for EVERY data code and EVERY target vector, so nothing below is pinned t
 `canonicalXSurgery` is the builder every verified gadget in the corpus is made by
 (`XSurgeryBuilder.lean:41`); the demos' hand-rolled gadgets have the same shape. -/
 
-theorem canonicalX_merged_n (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
-    (canonicalXSurgery qec ℓ tau b).merged_n = qec.n + 1 := rfl
-
-theorem canonicalX_merged_hx (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
-    (canonicalXSurgery qec ℓ tau b).merged_hx
-      = qec.hx.map (fun r => r ++ [false]) ++ [ℓ ++ [true], zero_vec qec.n ++ [true]] := rfl
-
-theorem canonicalX_merged_hz (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
-    (canonicalXSurgery qec ℓ tau b).merged_hz = qec.hz.map (fun r => r ++ [false]) := by
-  show hcat qec.hz (List.replicate qec.hz.length [false]) ++ [] = _
-  rw [List.append_nil, hcat_replicate]
-
 /-- **CHECK COUNT.**  The merge adds exactly TWO checks to the data code's — the seam is one
 ancilla qubit carrying two X-checks. -/
 theorem canonicalX_check_count (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
     (canonicalXSurgery qec ℓ tau b).merged_hx.length
         + (canonicalXSurgery qec ℓ tau b).merged_hz.length
       = qec.hx.length + qec.hz.length + 2 := by
-  rw [canonicalX_merged_hx, canonicalX_merged_hz]
+  rw [Compile.CanonicalProduct.merged_hx, Compile.CanonicalProduct.merged_hz]
   simp only [List.length_append, List.length_map, List.length_cons, List.length_nil]
   omega
 
@@ -139,7 +128,7 @@ theorem canonicalX_matW (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
     matW (canonicalXSurgery qec ℓ tau b).merged_hx
         + matW (canonicalXSurgery qec ℓ tau b).merged_hz
       = matW qec.hx + matW qec.hz + rowW ℓ + 2 := by
-  rw [canonicalX_merged_hx, canonicalX_merged_hz, matW_append,
+  rw [Compile.CanonicalProduct.merged_hx, Compile.CanonicalProduct.merged_hz, matW_append,
       matW_pad_right qec.hx [false] rowW_false,
       matW_pad_right qec.hz [false] rowW_false]
   have h2 : matW [ℓ ++ [true], zero_vec qec.n ++ [true]] = rowW ℓ + 2 := by
@@ -192,7 +181,7 @@ theorem rigCost_canonicalX (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
   unfold rigCost
   rw [Cost.mk.injEq]
   refine ⟨?_, canonicalX_matW qec ℓ tau b, canonicalX_check_count qec ℓ tau b, rfl⟩
-  rw [canonicalX_merged_n, canonicalX_check_count]
+  rw [Compile.CanonicalProduct.merged_n, canonicalX_check_count]
 
 /-! ## §3. The calibration profile.
 
@@ -402,21 +391,6 @@ theorem seam_rows_xor (qec : QECCode) (ℓ : BoolVec) (hlen : ℓ.length = qec.n
   rw [← hz, ← hlen, vec_xor_zero_prefix]
   rfl
 
-/-- **T5(a) — CONJUNCT 4 OF THE VERIFIER IS A TAUTOLOGY ON THIS BUILDER.**
-`targets_logical_correctly` holds for EVERY target vector of the right length — including the
-all-zero vector and including a stabilizer.  It therefore carries NO information about whether the
-gadget measures a genuine logical operator.  Proved for all `qec`, `ℓ`, `tau`, `b`: this is not an
-instance check, it is the whole builder. -/
-theorem canonicalX_targets_is_vacuous (qec : QECCode) (ℓ : BoolVec) (tau b : Nat)
-    (hlen : ℓ.length = qec.n) :
-    (canonicalXSurgery qec ℓ tau b).targets_logical_correctly = true := by
-  show decide (row_combination (zero_vec qec.hx.length ++ [true, true])
-      ((canonicalXSurgery qec ℓ tau b).merged_hx) = ℓ ++ [false]) = true
-  rw [canonicalX_merged_hx]
-  have hm : (qec.hx.map (fun r => r ++ [false])).length = qec.hx.length := List.length_map _
-  rw [← hm, row_combination_skip_zeros, seam_rows_xor qec ℓ hlen]
-  exact decide_eq_true rfl
-
 /-- **T5(b) — THE SEPARATING OBLIGATION.**  The tautology is not merely permissive in
 principle: the all-zero target — a gadget that measures the IDENTITY — passes, and is provably
 NOT an X-logical of the code.  This is the case that would have to fail if conjunct 4 carried
@@ -500,15 +474,8 @@ theorem profile_d7 : PatchProfile ((rotatedSurface 7).toQECCode 1 7) (logicalX 7
 A gadget that passes the verifier AND measures a genuine logical operator AND whose cost obeys the
 T1 bounds.  §6 showed the first conjunct alone is worthless, so the second is carried explicitly.
 
-The corpus proves `logicalX5_valid` / `logicalX7_valid` by `native_decide`
-(`RotatedLogical.lean:62-65`), which is NOT kernel-checked and would fail `#verify_clean`.  The
-kernel-`decide` versions below are proved here so this study's chain is axiom-clean throughout. -/
-
-set_option maxRecDepth 40000 in
-theorem logicalX5_valid_kernel : isXLogical 5 (logicalX 5) = true := by decide
-
-set_option maxRecDepth 40000 in
-theorem logicalX7_valid_kernel : isXLogical 7 (logicalX 7) = true := by decide
+`Codes.Surface.logicalX5_valid` / `logicalX7_valid` are proved by kernel `decide`, and the merge
+checks below are kernel-`decide` too, so this study's chain is axiom-clean throughout. -/
 
 set_option maxRecDepth 40000 in
 theorem rotatedXMerge5_verifies_kernel :
@@ -529,8 +496,8 @@ theorem T2_realisable :
     ∧ (SurgeryGadget.verify_surgery_gadget (rotatedXMerge 7 (tauMin 7) 12) = true
       ∧ isXLogical 7 (logicalX 7) = true) :=
   ⟨⟨rotatedXMerge3_verifies, logicalX3_valid⟩,
-   ⟨rotatedXMerge5_verifies_kernel, logicalX5_valid_kernel⟩,
-   ⟨rotatedXMerge7_verifies_kernel, logicalX7_valid_kernel⟩⟩
+   ⟨rotatedXMerge5_verifies_kernel, Codes.Surface.logicalX5_valid⟩,
+   ⟨rotatedXMerge7_verifies_kernel, Codes.Surface.logicalX7_valid⟩⟩
 
 /-! ## §10. T4 — monotonicity and rate. -/
 
@@ -605,9 +572,6 @@ theorem round_ratio_varies :
 #verify_clean matW_append
 #verify_clean matW_pad_right
 #verify_clean hcat_replicate
-#verify_clean canonicalX_merged_n
-#verify_clean canonicalX_merged_hx
-#verify_clean canonicalX_merged_hz
 #verify_clean canonicalX_check_count
 #verify_clean canonicalX_matW
 #verify_clean rigCost_canonicalX
@@ -624,7 +588,6 @@ theorem round_ratio_varies :
 #verify_clean vec_xor_zero_prefix
 #verify_clean row_combination_skip_zeros
 #verify_clean seam_rows_xor
-#verify_clean canonicalX_targets_is_vacuous
 #verify_clean verifier_accepts_identity_merge
 #verify_clean identity_target_is_not_logical
 #verify_clean verifier_accepts_stabilizer_merge
@@ -637,8 +600,6 @@ theorem round_ratio_varies :
 #verify_clean profile_d3
 #verify_clean profile_d5
 #verify_clean profile_d7
-#verify_clean logicalX5_valid_kernel
-#verify_clean logicalX7_valid_kernel
 #verify_clean rotatedXMerge5_verifies_kernel
 #verify_clean rotatedXMerge7_verifies_kernel
 #verify_clean T2_realisable

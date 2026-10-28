@@ -96,13 +96,6 @@ theorem strideWires_one_lt {dim a n : Nat} (h : a + n ≤ dim) :
   obtain ⟨j, hj, rfl⟩ := (mem_strideWires_one a n q).mp hq
   omega
 
-theorem bitWord_congr (b b' : Nat → Bool) :
-    ∀ n, (∀ j < n, b j = b' j) → bitWord b n = bitWord b' n
-  | 0, _ => rfl
-  | n + 1, h => by
-    rw [bitWord_succ, bitWord_succ, bitWord_congr b b' n (fun j hj => h j (by omega)),
-      h n (by omega)]
-
 theorem bitWord_eq_iff (b : Nat → Bool) (n w : Nat) (hw : w < 2 ^ n) :
     bitWord b n = w ↔ ∀ j < n, b j = Nat.testBit w j := by
   constructor
@@ -115,6 +108,16 @@ theorem bitWord_eq_iff (b : Nat → Bool) (n w : Nat) (hw : w < 2 ^ n) :
     · rw [testBit_bitWord b n j hj, h j hj]
     · rw [testBit_bitWord_high b n j (by omega),
         Nat.testBit_lt_two_pow (lt_of_lt_of_le hw (Nat.pow_le_pow_right (by norm_num) (by omega)))]
+
+/-- a word below `2^dim`, read as a label and packed again -/
+theorem bitWord_testBit_lt {dim z : Nat} (hz : z < 2 ^ dim) :
+    bitWord z.testBit dim = z :=
+  (bitWord_eq_iff _ dim z hz).mpr (fun _ _ ↦ rfl)
+
+/-- `bitWord` of a number's bits is the number modulo `2 ^ n`. -/
+theorem bitWord_testBit_mod (v n : Nat) : bitWord (Nat.testBit v) n = v % 2 ^ n :=
+  (bitWord_eq_iff _ n _ (Nat.mod_lt _ (Nat.two_pow_pos n))).mpr
+    (fun j hj ↦ by rw [Nat.testBit_mod_two_pow]; simp [hj])
 
 theorem preparedInput_apply (EW n e q : Nat) :
     preparedInput EW n e q
@@ -564,7 +567,6 @@ theorem cleanup_of_basis_rows {dim n EW RB CB : Nat}
 #verify_clean mem_strideWires_one
 #verify_clean strideWires_one_nodup
 #verify_clean strideWires_one_lt
-#verify_clean bitWord_congr
 #verify_clean bitWord_eq_iff
 #verify_clean preparedInput_apply
 #verify_clean preparedInput_band

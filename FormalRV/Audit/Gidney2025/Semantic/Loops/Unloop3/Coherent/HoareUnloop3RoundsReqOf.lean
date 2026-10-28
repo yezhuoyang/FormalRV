@@ -38,13 +38,13 @@ structure RsNum (T : Tables) (v : String → Nat) (tanf tb : Nat → Nat) : Prop
   p_two : 2 ≤ T.pr (v "i")
   ferm : T.gr (v "i") ^ (T.pr (v "i") - 1) % T.pr (v "i") = 1
   ell_le : v "ell" ≤ v "W3b" * v "w3"
-  top : v "top" + CWFN v + L4WN v ≤ v "cb"
+  top : v "top" + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb"
   trips : ∀ u2, u2 < v "W3a" - 2 → RdsTrip T v tanf tb u2
 
 /-- The vent's record base, as the rounds' `∀ u2` block spells it. -/
 def ventUE : SExpr :=
   ((((cbU.add ((lkwE.add ((((SExpr.var "W3a").sub (.lit 3)).sub (.var "u2")).mul owE)).add
-    ((SExpr.var "W3b").mul swE))).sub ((SExpr.var "u2").mul bw2E)).sub cwfE).sub l4wE)
+    ((SExpr.var "W3b").mul HoareLoop3Input.stepExpr))).sub ((SExpr.var "u2").mul bw2E)).sub cwfE).sub l4wE)
 
 /-- The rounds' `∀ u2` block. -/
 def blockU : SProp' :=
@@ -90,12 +90,12 @@ theorem cbU_value (de : DefEnv) (fl : Nat) (ck : Ctx) (vk : String → Nat)
 /-- The vent's record base at a loop context. -/
 theorem ventU_value (fl : Nat) (ck : Ctx) (vk : String → Nat)
     (hw : ∀ s, ck.lookupVar s = (vk s : ℂ)) (hj : 2 ≤ vk "W3a" - 1 - vk "u2")
-    (htop : vk "u2" * (2 * vk "W3b" * bandWidth vk) + CWFN vk + L4WN vk ≤
+    (htop : vk "u2" * (2 * vk "W3b" * bandWidth vk) + CWFN vk + HoareUnloop3RecordSource.fourthWidth vk ≤
       vk "cb" + vk "u2" * (2 * vk "W3b" * bandWidth vk)) :
     SExpr.evalF l3Defs fl ck ventUE =
       ((vk "cb" + vk "u2" * (2 * vk "W3b" * bandWidth vk) +
         (lkN vk + (vk "W3a" - 3 - vk "u2") * owN vk + vk "W3b" * swN vk) -
-        vk "u2" * (2 * vk "W3b" * bandWidth vk) - CWFN vk - L4WN vk : Nat) : ℂ) := by
+        vk "u2" * (2 * vk "W3b" * bandWidth vk) - CWFN vk - HoareUnloop3RecordSource.fourthWidth vk : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (vk s) (hw s)
   have hA := evalF_add_nat _ _ _ _ _ _ _ (cbU_value l3Defs fl ck vk hw) (evalF_add_nat _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (lkwE_value fl ck vk hw) (evalF_mul_nat _ _ _ _ _ _ _
@@ -144,24 +144,24 @@ theorem blockU_of {T : Tables} (fl : Nat) (ck : Ctx) (v : String → Nat) (u2 : 
       (e7 : vk "W4" = v "W4") (e8 : vk "w4" = v "w4") (e9 : vk "f" = v "f") :
       SExpr.evalF l3Defs fl c' ventUE = ((v "cb" + u2 * (2 * v "W3b" * bandWidth v) +
         (lkN v + (v "W3a" - 3 - u2) * owN v + v "W3b" * swN v) -
-        u2 * (2 * v "W3b" * bandWidth v) - CWFN v - L4WN v : Nat) : ℂ) := by
+        u2 * (2 * v "W3b" * bandWidth v) - CWFN v - HoareUnloop3RecordSource.fourthWidth v : Nat) : ℂ) := by
     have hbw : bandWidth vk = bandWidth v := by
       unfold bandWidth; rw [e5, e6]
     have hlk : lkN vk = lkN v := by unfold lkN; rw [e5]
     have hsw : swN vk = swN v := by unfold swN; rw [e5, e6]
     have how : owN vk = owN v := by unfold owN; rw [hsw, e4, e6]
     have hcw : CWFN vk = CWFN v := by unfold CWFN; rw [hlk, how, e3, e6]
-    have hl4 : L4WN vk = L4WN v := by unfold L4WN; rw [e7, e8, e9]
+    have hl4 : HoareUnloop3RecordSource.fourthWidth vk = HoareUnloop3RecordSource.fourthWidth v := by unfold HoareUnloop3RecordSource.fourthWidth; rw [e7, e8, e9]
     have h := ventU_value fl c' vk hw (by rw [e3, e2]; exact a4) (by
       rw [e1, e2, e4, hbw, hcw, hl4]
       omega)
     rw [h, e1, e2, e3, e4, hbw, hlk, how, hsw, hcw, hl4]
   have hvB : ∀ k, k < v "ell" + 1 → (v "cb" + u2 * (2 * v "W3b" * bandWidth v) +
       (lkN v + (v "W3a" - 3 - u2) * owN v + v "W3b" * swN v) -
-      u2 * (2 * v "W3b" * bandWidth v) - CWFN v - L4WN v) + k < v "cb" ∧
+      u2 * (2 * v "W3b" * bandWidth v) - CWFN v - HoareUnloop3RecordSource.fourthWidth v) + k < v "cb" ∧
       v "top" ≤ v "cb" + u2 * (2 * v "W3b" * bandWidth v) +
       (lkN v + (v "W3a" - 3 - u2) * owN v + v "W3b" * swN v) -
-      u2 * (2 * v "W3b" * bandWidth v) - CWFN v - L4WN v := by
+      u2 * (2 * v "W3b" * bandWidth v) - CWFN v - HoareUnloop3RecordSource.fourthWidth v := by
     intro k hk
     have hmul : (v "W3a" - 3 - u2) * owN v ≤ (v "W3a" - 3) * owN v :=
       Nat.mul_le_mul_right _ (by omega)

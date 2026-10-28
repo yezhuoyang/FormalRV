@@ -59,9 +59,9 @@ theorem printed_denote (dim Q CB theta phaseNum phaseDen : Nat) :
 theorem printed_input_channel (dim Q CB theta phaseNum phaseDen fuel : Nat)
     (hCB : CB + 2 ≤ dim) (hQR : Q + 1 ≤ CB) :
     c_eval (mzComC dim Q (CB + 1) CB)
-        (inputDensity checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre) =
+        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre) =
       c_eval (model dim Q CB)
-        (inputDensity checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre) := by
+        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre) := by
   apply MzArtifactChannel.printed_channel dim Q (CB + 1) CB
     (by omega) (by omega) (by omega) (by omega) (by omega)
   have hh := MzPPMSpecSat.mz_input_clean checkedTarget_defs fuel dim
@@ -81,11 +81,11 @@ theorem printed_quantum_spec (dim Q CB theta phaseNum phaseDen fuel : Nat)
   refine ⟨?_, ?_⟩
   · simp [post, errorWellFormed, errorArraysBound, errorInputsSupplied, errorValue]
   · change ‖c_eval (mzComC dim Q (CB + 1) CB)
-        (inputDensity checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre) -
+        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre) -
       c_eval (model dim Q CB)
-        (inputDensity checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre)‖ ≤
+        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre)‖ ≤
       errorValue checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) post *
-        ‖inputDensity checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre‖
+        ‖QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre‖
     rw [printed_input_channel dim Q CB theta phaseNum phaseDen fuel hCB hQR]
     simp [post, errorValue]
 
@@ -100,7 +100,7 @@ theorem printed_outcomes_spec (dim Q CB theta phaseNum phaseDen fuel : Nat)
   have hs := OutcomeTransfer.source_outcomes preserved_clauses _ _ _ _ _ hsource
   unfold specOutcomesOf at hs ⊢
   rw [target_binders] at hs ⊢
-  change (_ → outcomesHolds _ _ _ _ (c_eval _ (inputDensity _ _ _ _ pre)) _) at hs ⊢
+  change (_ → outcomesHolds _ _ _ _ (c_eval _ (QParamSpec.Hoare.PreparedState _ _ _ _ pre)) _) at hs ⊢
   rw [printed_input_channel dim Q CB theta phaseNum phaseDen fuel hCB hQR]
   exact hs
 

@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gL1Req)
 open HoareLoop3Coherent (givenW outWires endN spanN)
-open HoareUnloop3Coherent (draftTop tpOutKet tpFuel CWFN L4WN l3Defs)
+open HoareUnloop3Coherent (draftTop tpOutKet tpFuel CWFN l3Defs)
 open HoareLoop4LawNumeric (bindValues bind_values)
 open FormalRV.QParamSpec.BasisForget (mem_restWires)
 
@@ -103,9 +103,9 @@ theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : OPNu
     (bindValues (w5v TB v) "rec" 0) _ tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n) TB hT5 (hr5 0 0)
   obtain ⟨a1, a2, a3, -⟩ := HoareUnloop3Coherent.top_all _ _ tb NT
   have ha : 2 ≤ w5v TB v "W3a" := a3
-  have htop0' : CWFN (bindValues (w5v TB v) "rec" 0) + L4WN (bindValues (w5v TB v) "rec" 0) ≤
+  have htop0' : CWFN (bindValues (w5v TB v) "rec" 0) + HoareUnloop3RecordSource.fourthWidth (bindValues (w5v TB v) "rec" 0) ≤
       bindValues (w5v TB v) "rec" 0 "cb" := by have := NT.rs.top; omega
-  have htop0 : CWFN (w5v TB v) + L4WN (w5v TB v) ≤ w5v TB v "cb" := htop0'
+  have htop0 : CWFN (w5v TB v) + HoareUnloop3RecordSource.fourthWidth (w5v TB v) ≤ w5v TB v "cb" := htop0'
   have hcap' : TB.pr (bindValues (w5v TB v) "rec" 0 "i") ≤
       2 ^ (bindValues (w5v TB v) "rec" 0 "W3b" * bindValues (w5v TB v) "rec" 0 "w3") :=
     le_trans NT.rs.p_le (Nat.pow_le_pow_right (by norm_num) NT.rs.ell_le)

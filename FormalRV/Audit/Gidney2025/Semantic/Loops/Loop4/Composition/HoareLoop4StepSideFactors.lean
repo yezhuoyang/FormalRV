@@ -47,18 +47,6 @@ def accW (v : String → Nat) (f : Nat → Bool) : Nat :=
 /-- A label's address word. -/
 def addrW (v : String → Nat) (f : Nat → Bool) : Nat := ewWord (v "addrBase") (v "w4") f
 
-/-- A word read back from its own low bits. -/
-theorem bitWord_testBit_mod (n w : Nat) : bitWord (fun k ↦ n.testBit k) w = n % 2 ^ w := by
-  apply (bitWord_eq_iff _ _ _ (Nat.mod_lt _ (Nat.two_pow_pos _))).mpr
-  intro j hj
-  rw [Nat.testBit_mod_two_pow]
-  simp [hj]
-
-/-- The readout sign of the zero word. -/
-theorem sign_word_zero (W m : Nat) : ReadoutGraphFamily.sign W m 0 = 1 := by
-  rw [sign_eq_prod]
-  exact Finset.prod_eq_one (fun k _ ↦ by simp)
-
 section labels
 variable (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (f : Nat → Bool)
   (hpp : ∀ k < 2 ^ (v "w4"), f (v "ppBase" + k) = false)
@@ -237,8 +225,6 @@ theorem carry_on_side (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
   unfold HoareCompareConsume.carryPhase
   rw [w1, w0]
 
-#verify_clean bitWord_testBit_mod
-#verify_clean sign_word_zero
 #verify_clean lsLabel_keep
 #verify_clean lsLabel_rail1
 #verify_clean lsLabel_accW
@@ -347,7 +333,7 @@ theorem side_factors (r : Fin (2 ^ (v "f" + 1))) (m : Fin (2 ^ 1)) :
   obtain ⟨hflag, _, _, _⟩ := s14LabelL_facts v h r m L
   refine ⟨hflag, ?_, ?_⟩
   · unfold kL
-    simp only [sign_word_zero, one_mul]
+    simp only [HoareUnloop3StepCells.sign_word_zero, one_mul]
     change (-1 : ℂ) ^ (m.val * wrap (v "f") (accW v L)) = _
     rw [hwrap]
   · have ht2 : table2 v aenv (addrW v L) < 2 ^ (v "f" + 1) := by

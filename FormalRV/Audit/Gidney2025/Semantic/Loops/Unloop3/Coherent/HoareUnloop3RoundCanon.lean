@@ -45,12 +45,9 @@ theorem meets_zc (ws : List Nat) (f : Nat → Bool) :
   unfold Meets zc
   simp
 
-/-- The bits of a word on consecutive wires. -/
-def wc (a n m : Nat) : List (Nat × Bool) := (List.range n).map (fun t ↦ (a + t, m.testBit t))
-
 theorem meets_wc (a n m : Nat) (f : Nat → Bool) :
-    Meets (wc a n m) f ↔ ∀ t < n, f (a + t) = m.testBit t := by
-  unfold Meets wc
+    Meets (QParamSpec.Hoare.wordBandCells a n m) f ↔ ∀ t < n, f (a + t) = m.testBit t := by
+  unfold Meets QParamSpec.Hoare.wordBandCells
   simp
 
 theorem meets_append (L M : List (Nat × Bool)) (f : Nat → Bool) :
@@ -71,7 +68,7 @@ def cellsA (v : String → Nat) : List (Nat × Bool) :=
 
 /-- HalfB's cells: its saved bits and its clear wires (not its accumulator rail). -/
 def cellsB (v : String → Nat) : List (Nat × Bool) :=
-  wc (slotB0 v) (v "W3b") (v "ms") ++ zc [flag v] ++
+  QParamSpec.Hoare.wordBandCells (slotB0 v) (v "W3b") (v "ms") ++ zc [flag v] ++
     zc (strideWires (v "helpBase" + 2) 3 (v "ell" + 1)) ++
     zc (strideWires (v "helpBase") 3 (v "ell" + 1)) ++
     zc (strideWires (v "ppBase") 1 (2 ^ (2 * v "w3"))) ++

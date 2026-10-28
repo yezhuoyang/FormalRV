@@ -74,7 +74,7 @@ theorem row_clauses :
     jcRow.requires = jcTop.requires ∧ jcRow.assumes = jcTop.assumes ∧
       jcRow.ensures = jcTop.ensures ∧
       jcRow.qWidth = some (.add (.var "bits") (.var "tBase")) ∧
-      jcRow.outcomes = widen lsumE (widen splitBound jcTop.outcomes) :=
+      jcRow.outcomes = widen SpecText.programLterm (widen splitBound jcTop.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -83,7 +83,7 @@ theorem row_defs : jcRow_defs = jcDefs := rfl
 /-- The printed trace-norm bound is the readout's synthesis budget plus twice the located
 logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    jcRow_traceNormError = some (.add splitBound (.mul (.lit 2) lsumE)) ∧
+    jcRow_traceNormError = some (.add splitBound (.mul (.lit 2) SpecText.programLterm)) ∧
       jcRow_outcomeError = none :=
   ⟨rfl, rfl⟩
 
@@ -274,7 +274,7 @@ theorem artifact_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (v "dim") → Square (v "dim")),
       LocatedGround rs (ctPolicy aenv) jcArtifact.gadgets f F' aenv (v "dim") ab mb ma env
         jcArtifact.prog N V →
-      LocatedRow jcRow jcRow_defs (F + 6)
+      NoisyRow jcRow jcRow_defs (F + 6)
         (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF jcNoise.defs (F + 6) c jcNoise.nL)
           (SExpr.evalF jcNoise.defs (F + 6) c jcNoise.nT) (V : ℂ))
         (v "dim") D (pool ma mb (mb + r)) jcRow_traceNormError N := by
@@ -327,10 +327,10 @@ theorem artifact_meets_printed_spec
   have hd := outcomes_on_data F c v T D hv hbase Rq hdata
   have hdN := (outcomesOnData_congr jcRow_defs locNames hde (F + 6) cN c hagree D _ hfo).mpr hd
   have hne : NoNe jcTop.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + 2 * (SExpr.evalF jcRow_defs (F + 6) cN lsumE).re ≤
+  have hEt : ε + 2 * (SExpr.evalF jcRow_defs (F + 6) cN SpecText.programLterm).re ≤
       boundValue jcRow_defs (F + 6) cN jcRow_traceNormError := by
     rw [row_bounds.1]
-    have h2 := twice_value jcRow_defs (F + 6) cN lsumE
+    have h2 := twice_value jcRow_defs (F + 6) cN SpecText.programLterm
     simp only [boundValue, SExpr.evalF, Complex.add_re] at h2 ⊢
     linarith
   exact locatedRow_ext locNames hde hagree hfa hfe hfo happ cNch hclose
@@ -341,13 +341,13 @@ theorem artifact_meets_printed_spec
 recoverable (`ehRecoverable(…)`) with probability at least the printed bound minus `E` and `L`. -/
 theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow jcRow jcRow_defs (F + 6) c dim D pool' jcRow_traceNormError N)
+    (h : NoisyRow jcRow jcRow_defs (F + 6) c dim D pool' jcRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds jcRow_defs (F + 6) c dim jcRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     (SExpr.evalF jcRow_defs (F + 6) c recBound).re -
         (SExpr.evalF jcRow_defs (F + 6) c splitBound).re -
-        (SExpr.evalF jcRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF jcRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb jcRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
@@ -358,7 +358,7 @@ with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − 
 ehR0, ehB` read in the row's context. -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow jcRow jcRow_defs (F + 6) c dim D pool' jcRow_traceNormError N)
+    (h : NoisyRow jcRow jcRow_defs (F + 6) c dim D pool' jcRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds jcRow_defs (F + 6) c dim jcRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)
@@ -367,7 +367,7 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
     (hB : c.lookupVar "ehB" = (B : ℂ)) :
     1 - FormalRV.Shor.EkeraHastad.Recover.ehTail ℓ m A r - 1 / 2 ^ B -
         (SExpr.evalF jcRow_defs (F + 6) c splitBound).re -
-        (SExpr.evalF jcRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF jcRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb jcRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h1 := success_probability h ρ hv ha hcl
   rw [row_defs, jacinto_resource_definitions] at h1 ⊢

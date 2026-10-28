@@ -142,24 +142,19 @@ theorem mem_preB (v : String → Nat) (u w : Nat) :
 theorem sgnR_snd (T : Tables) (w : String → Nat) (p : Nat × Nat) : sgnR T w p = sgnR T w (0, p.2) :=
   rfl
 
-/-- The round's context at trip `u`. -/
-def ctxT (c : Ctx) (v : String → Nat) (u : Nat) : Ctx :=
-  (c.withVar "u2" (u : ℂ)).withVar "cb"
-    ((v "cb" + u * (2 * v "W3b" * bandWidth v) : Nat) : ℂ)
-
 theorem ctxT_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (u : Nat) : ∀ s, (ctxT c v u).lookupVar s = (trip v u s : ℂ) := by
+    (u : Nat) : ∀ s, (HoareUnloop3RoundsCells.tripCtx c v u).lookupVar s = (trip v u s : ℂ) := by
   intro s
   by_cases h1 : s = "cb"
-  · subst s; simp [ctxT, Ctx.withVar, Ctx.lookupVar, rt_cb]
+  · subst s; simp [HoareUnloop3RoundsCells.tripCtx, Ctx.withVar, Ctx.lookupVar, HoareUnloop3RoundsLowering.trip_cb]
   by_cases h2 : s = "u2"
-  · subst s; simp [ctxT, Ctx.withVar, Ctx.lookupVar, rt_u2]
+  · subst s; simp [HoareUnloop3RoundsCells.tripCtx, Ctx.withVar, Ctx.lookupVar, HoareUnloop3RoundsLowering.trip_u2]
   rw [HoareUnloop3RoundsLowering.trip_ne v u s h2 h1]
-  simpa [ctxT, Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
+  simpa [HoareUnloop3RoundsCells.tripCtx, Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
 
 theorem ctxT_arr (c : Ctx) (v : String → Nat) (u : Nat) (nm : String) (n : Nat) :
-    (ctxT c v u).lookupArr nm n = c.lookupArr nm n := by
-  simp [ctxT, Ctx.withVar, Ctx.lookupArr]
+    (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr nm n = c.lookupArr nm n := by
+  simp [HoareUnloop3RoundsCells.tripCtx, Ctx.withVar, Ctx.lookupArr]
 
 /-! ### The loop -/
 
@@ -187,16 +182,16 @@ theorem trip_rows (u : Nat) (hu : u < v "W3a" - 2) (f f₂ : Nat → Bool) (hf :
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19,
     a20, a21⟩ := trip_all v u g
   have hvT := ctxT_values c v hv u
-  have htT : ∀ n, (ctxT c v u).lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
+  have htT : ∀ n, (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
     rw [ctxT_arr]; exact ht n
-  have hbT : ∀ n, (ctxT c v u).lookupArr "Tbar" n = (tb n : ℂ) := fun n ↦ by
+  have hbT : ∀ n, (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr "Tbar" n = (tb n : ℂ) := fun n ↦ by
     rw [ctxT_arr]; exact hb n
-  have hr : ∀ g₁, SProp'.holds l3Defs (rdFuel F (trip v u)) (ampCtxA (ctxT c v u) g₁)
+  have hr : ∀ g₁, SProp'.holds l3Defs (rdFuel F (trip v u)) (ampCtxA (HoareUnloop3RoundsCells.tripCtx c v u) g₁)
       draftRound.requires := fun g₁ ↦
-    roundReq_of (F + 2 * v "W3a" + 2 * v "W3b" + 31) (ampCtxA (ctxT c v u) g₁) (trip v u)
+    roundReq_of (F + 2 * v "W3a" + 2 * v "W3b" + 31) (ampCtxA (HoareUnloop3RoundsCells.tripCtx c v u) g₁) (trip v u)
       (arrAt aenv "Tanf") tb (ampCtxA_values _ _ hvT g₁) (fun n ↦ by rw [ampCtxA_arr]; exact htT n)
       (fun n ↦ by rw [ampCtxA_arr]; exact hbT n) T hTa hN g
-  have hm := rdR_members F (ctxT c v u) (trip v u) aenv tb hvT htT hbT T hTa (hS (trip v u)) hr
+  have hm := rdR_members F (HoareUnloop3RoundsCells.tripCtx c v u) (trip v u) aenv tb hvT htT hbT T hTa (hS (trip v u)) hr
     (z, d)
     (z₂, d₂) (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz, Finset.mem_range.mpr hd⟩)
     (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz₂, Finset.mem_range.mpr hd₂⟩)
@@ -296,8 +291,8 @@ theorem rounds_family (hn : 0 < v "W3a" - 2) (a : Nat × Nat → ℂ) :
         omega
       show _ = writeBits (recWires (trip v u)) (v "rec") (inIn T (trip v u) _ d) q
       rw [rt_recWires, lab_off0 v u g _ q hrec, inIn_ite]
-      simp only [rt_cb, rt_u2, rt_w3, rt_W3a, rt_W3b, rt_ell, rt_dlogBase, rt_resBase,
-        rt_addrBase, rt_ppBase, rt_helpBase, rt_dim, rt_i, rt_bw, rt_slotA, rt_flag, rt_RWn]
+      simp only [HoareUnloop3RoundsLowering.trip_cb, HoareUnloop3RoundsLowering.trip_u2, rt_w3, rt_W3a, rt_W3b, rt_ell, rt_dlogBase, rt_resBase,
+        rt_addrBase, rt_ppBase, rt_helpBase, rt_dim, rt_i, HoareUnloop3RoundsCells.bandWidth_trip, rt_slotA, rt_flag, rt_RWn]
       have hRW := RWn_ge v
       simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self, Nat.sub_zero]
       rw [hzq]

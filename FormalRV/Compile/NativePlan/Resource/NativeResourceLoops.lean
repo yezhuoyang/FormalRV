@@ -37,7 +37,7 @@ theorem pitch_eval (accepted : NativePlanReservations.pitchCheck v lo hi demand 
   | some ceiling =>
     have same : NativePlanReservations.equalIndex pitch ceiling = true := by
       simpa [NativePlanReservations.pitchCheck, found] using accepted
-    rw [LoopBodySlots.bind_eval]
+    rw [CallBinderSubstitution.bound_eval]
     simp only [Environment.eval]
     rw [NativePlanReservations.equalIndex_eval same,
       NativePlanReservations.equalIndex_eval same]

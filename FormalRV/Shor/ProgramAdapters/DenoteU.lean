@@ -78,22 +78,8 @@ def splitMeasure : Circ → Option (Circ × String)
           | _ => none
   | _ => none
 
-/-- The frozen program's unitary prefix: the three QPE stages, in the order the program lists
-    them. (Not a new spec — it is `shorProgram` with its last stage removed, see
-    `splitMeasure_shorProgram`.) -/
-def shorPrefix : Circ :=
-  prim "npar_H" [var "m"]
-    ⨾ forRange "j" (lit 0) (var "m")
-        (ctrl (var "j")
-          (Circ.embed (var "m")
-            (call "modMulMCP"
-              [ var "bits", var "N"
-              , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-              , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
-    ⨾ prim "QFTinv" [var "m"]
-
-/-- The split of the FROZEN program is exactly `shorPrefix` plus a `measure_phase` on `m`. -/
-theorem splitMeasure_shorProgram : splitMeasure shorProgram = some (shorPrefix, "m") := rfl
+/-- The split of the FROZEN program is exactly `progNoMeasure` plus a `measure_phase` on `m`. -/
+theorem splitMeasure_shorProgram : splitMeasure shorProgram = some (progNoMeasure, "m") := rfl
 
 /-! ## 2. The compositional UNITARY denotation. -/
 
@@ -165,7 +151,7 @@ theorem shorProgram_skeleton_eq_QPE_var_lsb (cfg : ShorCfg) :
 /-- **The frozen prefix denotes the repo's QPE circuit.** Every stage was read off the program
     text; the result is the existing `QPE_var_lsb` at the existing AST oracle family. -/
 theorem denoteU_shorPrefix (cfg : ShorCfg) :
-    denoteU cfg.env "m" "j" (var "bits") shorPrefix
+    denoteU cfg.env "m" "j" (var "bits") progNoMeasure
       = some (QPE_var_lsb cfg.m (cfg.bits + FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.bits)
                 (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits)) := rfl
 
@@ -298,7 +284,7 @@ informative, since they exhibit the DIFFERENT term a mangled program denotes. -/
 
 -- The frozen program splits, and splits into exactly the three-stage prefix.
 #guard (splitMeasure shorProgram).isSome
-#guard splitMeasure shorProgram = some (shorPrefix, "m")
+#guard splitMeasure shorProgram = some (progNoMeasure, "m")
 
 -- The measurement stage really is required, and really is the LAST stage.
 #guard (splitMeasure progNoMeasure).isNone

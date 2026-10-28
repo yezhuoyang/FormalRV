@@ -287,7 +287,7 @@ theorem tripsB : ∀ k, k ≤ v "W3b" →
     let wt : ι × ι → ℂ := fun p ↦ A p.1 * star (A p.2)
     have he : forgetRest (v "dim") Bk sigma = forgetRest (v "dim") Bk
         (∑ p ∈ S ×ˢ S, wt p • outerOf (v "dim") (M p.1) (M p.2)) := by
-      rw [← superOf_pairs]
+      rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
       exact ih
     let wk := trip v true k
     let mk := mB ms v k
@@ -447,7 +447,7 @@ theorem tripsB : ∀ k, k ≤ v "W3b" →
       (c_eval (stepCmd v true aenv tb k) sigma)]
     change forgetRest (v "dim") Bk1 (forgetRest (v "dim") (Rk ++ Bk)
       (evalLin (stepCmd v true aenv tb k) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, superOf_pairs]
+    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [hfin p.1 h1p, hfin p.2 h2p]

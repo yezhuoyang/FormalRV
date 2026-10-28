@@ -15,7 +15,7 @@ set_option maxRecDepth 16000
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
 open FormalRV.QParamSpec.QParamSpec
-open HoareUnloop3StepCells (widthE addrBand ppBand carryBand flagBand rail0Band rail1Band)
+open HoareUnloop3StepCells (widthE addrBand carryBand flagBand rail0Band rail1Band)
 
 qparmspec_def draftRounds from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3Rounds"
@@ -37,7 +37,7 @@ def rsInW : Writer :=
   (((((((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "dim"))).tensor
     (.ketE (.var "dlog") dlogFullBand)).tensor
     (.ketE (oldAppE ((SExpr.var "W3a").sub (.lit 2))) resWBand)).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketConst false rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketConst false roundsBand)).tensor (.ketConst false slotBand)).tensor
@@ -48,7 +48,7 @@ def rsOutW : Writer :=
     (.ketE ((SExpr.var "z").shr ((SExpr.var "cb").add allE))
       (.range .q ((SExpr.var "cb").add allE) (.var "dim")))).tensor
     (.ketE (.var "dlog") dlogFullBand)).tensor (.ketE (oldAppE (.lit 0)) resWBand)).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketConst false rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketConst false slotBand)).tensor (.ketE (.var "rec") recMapSBand)

@@ -505,9 +505,9 @@ theorem fault_event_ge {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F : 
 /-- At zero rates the printed located term `pL * N_L + pT * N_T + pI * N_I` is zero, whatever
 the counts: the noiseless run's row has no logical-error charge. -/
 theorem lsumE_zero (de : DefEnv) (F : Nat) (c : Ctx) (xL xT xI : ℂ) :
-    (SExpr.evalF de F (withLoc c 0 0 0 xL xT xI) lsumE).re = 0 := by
+    (SExpr.evalF de F (withLoc c 0 0 0 xL xT xI) SpecText.programLterm).re = 0 := by
   obtain ⟨lpL, lpT, lpI, lxL, lxT, lxI⟩ := withLoc_lookups c 0 0 0 xL xT xI
-  simp only [lsumE, SExpr.evalF, lpL, lpT, lpI, lxL, lxT, lxI]
+  simp only [SpecText.programLterm, SExpr.evalF, lpL, lpT, lpI, lxL, lxT, lxI]
   simp
 
 end Ground

@@ -33,8 +33,9 @@ theorem cuccaro_adder_correct (bits q_start a b : Nat)
     cuccaro_target_val bits q_start
         (Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
           (cuccaro_input_F q_start false a b))
-      = (a + b) % 2 ^ bits :=
-  cuccaro_n_bit_adder_full_target_decode bits q_start a b ha hb
+      = (a + b) % 2 ^ bits := by
+  have := cuccaro_n_bit_adder_full_target_decode_carry bits q_start a b false ha hb
+  simpa [Bool.toNat] using this
 
 /-- **Cuccaro adder — full correctness bundle.** The adder is WellTyped on
 the `2*bits + 1` qubit budget, writes `(a+b) % 2^bits` to the target
@@ -50,6 +51,9 @@ theorem cuccaro_adder_correct_full (bits q_start a b : Nat)
             (cuccaro_input_F q_start false a b)) = a
     ∧ Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
           (cuccaro_input_F q_start false a b) q_start = false :=
-  cuccaro_n_bit_adder_full_primitive bits q_start a b ha hb
+  ⟨cuccaro_n_bit_adder_full_wellTyped bits q_start _ (by omega),
+   cuccaro_adder_correct bits q_start a b ha hb,
+   cuccaro_n_bit_adder_full_read_decode bits q_start a b false ha,
+   cuccaro_n_bit_adder_full_carry_in_decode bits q_start a b false⟩
 
 end FormalRV.Arithmetic

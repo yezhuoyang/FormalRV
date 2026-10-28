@@ -26,19 +26,19 @@ open scoped Matrix.Norms.L2Operator
 noncomputable def leafFactor (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
     (site : GExpr) (dim : Nat) (r : RotSym) : ℝ :=
   match depth r with
-  | 2 => quarterFactor dim (ancilla cfg env ae site 0) (slot cfg st env ae 0)
-      (slot cfg st env ae 1) (slot cfg st env ae 2)
+  | 2 => quarterFactor dim (HCompilation.ancilla cfg env ae site 0) (HCompilation.record cfg st env ae 0)
+      (HCompilation.record cfg st env ae 1) (HCompilation.record cfg st env ae 2)
   | 3 => if r.neg then
-      negativeFactor dim (ancilla cfg env ae site 0) (slot cfg st env ae 0)
-        (slot cfg st env ae 1) (slot cfg st env ae 2)
-        (ancilla cfg env ae site 1) (slot cfg st env ae 3)
-        (slot cfg st env ae 4) (slot cfg st env ae 5)
-        (ancilla cfg env ae site 2) (slot cfg st env ae 6)
-        (slot cfg st env ae 7) (slot cfg st env ae 8)
-    else positiveFactor dim (ancilla cfg env ae site 0) (slot cfg st env ae 0)
-      (slot cfg st env ae 1) (slot cfg st env ae 2)
-      (ancilla cfg env ae site 1) (slot cfg st env ae 3)
-      (slot cfg st env ae 4) (slot cfg st env ae 5)
+      negativeFactor dim (HCompilation.ancilla cfg env ae site 0) (HCompilation.record cfg st env ae 0)
+        (HCompilation.record cfg st env ae 1) (HCompilation.record cfg st env ae 2)
+        (HCompilation.ancilla cfg env ae site 1) (HCompilation.record cfg st env ae 3)
+        (HCompilation.record cfg st env ae 4) (HCompilation.record cfg st env ae 5)
+        (HCompilation.ancilla cfg env ae site 2) (HCompilation.record cfg st env ae 6)
+        (HCompilation.record cfg st env ae 7) (HCompilation.record cfg st env ae 8)
+    else positiveFactor dim (HCompilation.ancilla cfg env ae site 0) (HCompilation.record cfg st env ae 0)
+      (HCompilation.record cfg st env ae 1) (HCompilation.record cfg st env ae 2)
+      (HCompilation.ancilla cfg env ae site 1) (HCompilation.record cfg st env ae 3)
+      (HCompilation.record cfg st env ae 4) (HCompilation.record cfg st env ae 5)
   | _ => 1
 
 theorem leafFactor_nonneg (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
@@ -60,24 +60,24 @@ theorem leaf_lipschitz (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrE
   | 0 | 1 => simp only [PrimitiveRotation.junk, leafFactor, hd, id_eq, one_mul, le_refl]
   | 2 =>
     simp only [PrimitiveRotation.junk, leafFactor, hd]
-    exact quarter_lipschitz dim (ancilla cfg env ae site 0) (slot cfg st env ae 0)
-      (slot cfg st env ae 1) (slot cfg st env ae 2) σ τ
+    exact quarter_lipschitz dim (HCompilation.ancilla cfg env ae site 0) (HCompilation.record cfg st env ae 0)
+      (HCompilation.record cfg st env ae 1) (HCompilation.record cfg st env ae 2) σ τ
   | 3 =>
     cases hn : r.neg with
     | true =>
       simp only [PrimitiveRotation.junk, leafFactor, hd, hn, if_true]
-      exact negative_lipschitz dim (ancilla cfg env ae site 0) (slot cfg st env ae 0)
-        (slot cfg st env ae 1) (slot cfg st env ae 2)
-        (ancilla cfg env ae site 1) (slot cfg st env ae 3)
-        (slot cfg st env ae 4) (slot cfg st env ae 5)
-        (ancilla cfg env ae site 2) (slot cfg st env ae 6)
-        (slot cfg st env ae 7) (slot cfg st env ae 8) σ τ
+      exact negative_lipschitz dim (HCompilation.ancilla cfg env ae site 0) (HCompilation.record cfg st env ae 0)
+        (HCompilation.record cfg st env ae 1) (HCompilation.record cfg st env ae 2)
+        (HCompilation.ancilla cfg env ae site 1) (HCompilation.record cfg st env ae 3)
+        (HCompilation.record cfg st env ae 4) (HCompilation.record cfg st env ae 5)
+        (HCompilation.ancilla cfg env ae site 2) (HCompilation.record cfg st env ae 6)
+        (HCompilation.record cfg st env ae 7) (HCompilation.record cfg st env ae 8) σ τ
     | false =>
       simp only [PrimitiveRotation.junk, leafFactor, hd, hn, Bool.false_eq_true, if_false]
-      exact positive_lipschitz dim (ancilla cfg env ae site 0) (slot cfg st env ae 0)
-        (slot cfg st env ae 1) (slot cfg st env ae 2)
-        (ancilla cfg env ae site 1) (slot cfg st env ae 3)
-        (slot cfg st env ae 4) (slot cfg st env ae 5) σ τ
+      exact positive_lipschitz dim (HCompilation.ancilla cfg env ae site 0) (HCompilation.record cfg st env ae 0)
+        (HCompilation.record cfg st env ae 1) (HCompilation.record cfg st env ae 2)
+        (HCompilation.ancilla cfg env ae site 1) (HCompilation.record cfg st env ae 3)
+        (HCompilation.record cfg st env ae 4) (HCompilation.record cfg st env ae 5) σ τ
   | n + 4 => simp only [PrimitiveRotation.junk, leafFactor, hd, id_eq, one_mul, le_refl]
 
 noncomputable def itemsFactor (cfg : Placement) (env : VarEnv) (ae : ArrEnv)

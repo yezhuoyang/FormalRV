@@ -45,8 +45,8 @@ theorem cnot_allocated (s : ACursor) (site m : Nat → GExpr) (u v : GExpr)
     (h01 : m 0 ≠ m 1) (h23 : m 2 ≠ m 3) (h45 : m 4 ≠ m 5) :
     AllocatedAs cfg s (czAfter cfg s m) ae dim env
       (QParamPPMAST.seqAll (cnotList site m u v)) (cnotCom cfg ae dim env s site m u v) :=
-  allocated_append (NamedQuarterAllocation.allocated cfg s ae dim env (site 0) _ _ h01 _)
-    (allocated_append (NamedQuarterAllocation.allocated cfg _ ae dim env (site 1) _ _ h23 _)
+  QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ (NamedQuarterAllocation.allocated cfg s ae dim env (site 0) _ _ h01 _)
+    (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ (NamedQuarterAllocation.allocated cfg _ ae dim env (site 1) _ _ h23 _)
       (NamedQuarterAllocation.allocated cfg _ ae dim env (site 2) _ _ h45 _))
 
 variable (site : Nat → GExpr) (a b c : GExpr)

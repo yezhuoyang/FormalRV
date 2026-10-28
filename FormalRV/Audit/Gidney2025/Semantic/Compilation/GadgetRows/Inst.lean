@@ -61,7 +61,7 @@ theorem vent_row_lib
       (N : Square (v "dim") → Square (v "dim")),
       LocatedGround rs (ctPolicy aenv) g25Artifact.gadgets f F' aenv (v "dim") ab mb ma env
         (printed Tg) N V →
-      LocatedRow (blockOf d.art) xG25_defs (F + 2) (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ))
+      NoisyRow (blockOf d.art) xG25_defs (F + 2) (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ))
         (v "dim") D (pool ma mb (mb + r)) d.art.bound N := by
   have hfacts := vent_found
   rw [hfind] at hfacts

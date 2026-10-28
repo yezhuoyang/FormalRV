@@ -50,8 +50,8 @@ theorem source_loaded_addend_lt
     T (((2 * m + pass) * windows + k) * tSize +
       (decodeReg (fun i ↦ es + i) we bg +
         2 ^ we * decodeReg (fun i ↦ src + k * wm + i) wm bg)) < N := by
-  have he := BabbushQROM.decodeReg_lt_two_pow (fun i ↦ es + i) we bg
-  have hw := BabbushQROM.decodeReg_lt_two_pow (fun i ↦ src + k * wm + i) wm bg
+  have he := FormalRV.Arithmetic.decodeReg_lt_two_pow (fun i ↦ es + i) we bg
+  have hw := FormalRV.Arithmetic.decodeReg_lt_two_pow (fun i ↦ src + k * wm + i) wm bg
   have ha : decodeReg (fun i ↦ es + i) we bg +
       2 ^ we * decodeReg (fun i ↦ src + k * wm + i) wm bg < tSize := by
     rw [pow_add] at hts

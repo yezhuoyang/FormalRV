@@ -112,12 +112,12 @@ theorem words_glab (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") :
       (G.trunc_f.trans (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ _)))
   unfold wordsP
   simp (disch := decide) only [vk_ne]
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr (fun j ↦ glab TB u k x (u "expBase" + j))
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr (fun j ↦ glab TB u k x (u "expBase" + j))
       (fun j ↦ x.2.1.testBit j) _ (fun j hj ↦ ?_),
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr
+    FormalRV.QParamSpec.Hoare.bitWord_congr
       (fun j ↦ glab TB u k x (u "accBase" + 1 + 3 * j))
       (fun j ↦ ((x.2.2 + pre TB u k x.2.1) % u "trunc").testBit j) _ (fun j hj ↦ ?_),
-    HoareLoop4StepCells.bitWord_testBit_mod, HoareLoop4StepCells.bitWord_testBit_mod,
+    HoareUnloop3StepCells.bitWord_testBit_mod, HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt he]
   all_goals
     beta_reduce

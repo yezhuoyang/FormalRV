@@ -23,8 +23,11 @@ equality, computed structurally from the construction. -/
 theorem modmult_tcount (bits N a ainv : Nat)
     (hcop : Nat.Coprime a N) (hcopinv : Nat.Coprime ainv N)
     (hpos : 0 < ainv) (hlt : ainv < N) (hodd : Odd N) (h1 : 1 < N) :
-    tcount (modmult_MCP_gate bits N a ainv) = 112 * bits ^ 2 :=
-  tcount_sqir_modmult_MCP_gate_shor bits N a ainv hcop hcopinv hpos hlt hodd h1
+    tcount (modmult_MCP_gate bits N a ainv) = 112 * bits ^ 2 := by
+  apply tcount_sqir_modmult_MCP_gate_eq
+  · exact fun j _ => modmult_step_const_ne_zero a N hcop hodd h1 j
+  · have hc : Nat.Coprime ((N - ainv) % N) N := coprime_modsub ainv N hcopinv hpos hlt
+    exact fun j _ => modmult_step_const_ne_zero ((N - ainv) % N) N hc hodd h1 j
 
 /-- **SQIR modular multiplier — verified-with-resource (resource AFTER
 correctness).** The single gate `modmult_MCP_gate bits N a ainv` is

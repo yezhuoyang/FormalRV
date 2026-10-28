@@ -770,21 +770,11 @@ theorem prop_pairsP (dim J off : Nat) (c : Ctx) (hoff : off < dim) (hd : off + 3
           (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc'))) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ (dim_value _ off dim hdim)) (by omega)⟩) hb
 
-theorem shiftGate_ascGate (off : Nat) (g : Nat → Gate) :
-    ∀ n, FormalRV.Arithmetic.shiftGate off (ascGate g n) =
-      ascGate (fun i ↦ FormalRV.Arithmetic.shiftGate off (g i)) n
-  | 0 => rfl
-  | n + 1 => by
-      show Gate.seq (FormalRV.Arithmetic.shiftGate off (ascGate g n))
-        (FormalRV.Arithmetic.shiftGate off (g n)) = _
-      rw [shiftGate_ascGate off g n]
-      rfl
-
 theorem cascade_command_at (dim off n : Nat) :
     gateCom dim (FormalRV.Arithmetic.shiftGate off (HoareForwardSource.cascadeGate n)) =
       (List.range n).foldl (fun acc k ↦ Com.useq acc
         (Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1))))) Com.cskip := by
-  rw [HoareForwardSource.cascadeGate, shiftGate_ascGate, gateCom_ascGate_eq_foldl]
+  rw [HoareForwardSource.cascadeGate, HoareForwardSource.shiftGate_ascGate, gateCom_ascGate_eq_foldl]
   congr 1
   funext acc k
   simp [gateCom, FormalRV.Arithmetic.shiftGate, Nat.add_comm]

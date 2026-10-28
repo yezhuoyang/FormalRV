@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3TableMeaning
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpecR
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfReqOf
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3InvValue
@@ -73,11 +74,6 @@ def tAk (w : String → Nat) (k : Nat) : Nat :=
 def tBk (w : String → Nat) (k : Nat) : Nat :=
   w "tOff" + 2 * ((w "W3a" - 1 - w "u2") * (2 * w "W3b") + w "W3b" + k) * 2 ^ (2 * w "w3")
 
-/-- `lookup3aVal` at the natural numbers. -/
-def l3aN (T : Tables) (w i j k a : Nat) : Nat :=
-  ((a % 2 ^ w * 2 ^ (k * w)) % T.pr i * ((T.gr i) ^ ((a / 2 ^ w) * 2 ^ (j * w)) % T.pr i)) %
-    T.pr i
-
 /-- `lookup3aInvVal` at the natural numbers. -/
 def l3iN (T : Tables) (w i j k a : Nat) : Nat :=
   ((a % 2 ^ w * 2 ^ (k * w)) % T.pr i *
@@ -119,7 +115,7 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
       l3iN T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") ∧
     AnfFold.anfFoldN tanf (2 * w "w3") (w "ell" + 1) (tBk w (w "k") + 2 ^ (2 * w "w3"))
         (w "addr") (2 ^ (2 * w "w3")) =
-      (T.pr (w "i") - l3aN T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr")) %
+      (T.pr (w "i") - HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr")) %
         T.pr (w "i") := by
   set K := AnfFold.anfFuel (2 * w "w3") (w "ell" + 1) (2 ^ (2 * w "w3")) with hK
   have vv (f : Nat) (s : String) := valN_var l3Defs f ck s (w s) (hw s)
@@ -164,7 +160,7 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames])]
     exact pAt_app_value f ck (.var "i") (w "i") (valN_var _ _ _ _ _ (hw "i")) T.pr hT.1
   have hL3 : SExpr.evalF l3Defs (G + K + 9) ck (.app "lookup3aVal" l3Args) =
-      ((l3aN T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") : Nat) : ℂ) := by
+      ((HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames, l3Args, jE]),
       show G + K + 9 = (G + K + 5) + 4 by omega]
     have e (s : String) : SExpr.evalF gDefs (G + K + 5 + 3) ck (.var s) = (w s : ℂ) :=
@@ -175,7 +171,7 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
     exact HoareLoop3Values.lookup3a_app_value _ ck _ _ _ _ _ _ _ _ _ _ (e "w3") (e "i") hjg
       (e "k") (e "addr") T hT hp1
   have hpr := hp1
-  have hlt : l3aN T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") ≤ T.pr (w "i") :=
+  have hlt : HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") ≤ T.pr (w "i") :=
     (Nat.mod_lt _ (by omega)).le
   obtain ⟨hA, hB⟩ := h
   refine ⟨eq_of_holds _ _ _ _ _ _ _ (hLV _ _ htA) hInv hA,
@@ -246,7 +242,7 @@ structure RoundNum (T : Tables) (v : String → Nat) (tanf tb : Nat → Nat) : P
   valB : ∀ k < v "W3b", ∀ addr < 2 ^ (2 * v "w3"),
     AnfFold.anfFoldN tanf (2 * v "w3") (v "ell" + 1) (tBk v k + 2 ^ (2 * v "w3")) addr
       (2 ^ (2 * v "w3")) =
-      (T.pr (v "i") - l3aN T (v "w3") (v "i") (v "W3a" - 1 - v "u2") k addr) % T.pr (v "i")
+      (T.pr (v "i") - HoareLoop3TableAgreement.contribution T (v "w3") (v "i") (v "W3a" - 1 - v "u2") k addr) % T.pr (v "i")
 
 /-- The round row's evaluation fuel (the halves' rows run at it). -/
 def roundFuel (F : Nat) (v : String → Nat) : Nat := FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) v

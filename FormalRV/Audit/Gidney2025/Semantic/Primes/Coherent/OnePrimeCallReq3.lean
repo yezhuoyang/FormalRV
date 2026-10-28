@@ -138,7 +138,7 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
     · rw [h, zero_mul] at e; omega
     · exact h
   have : v "cb" ≤ cb3 v := by unfold cb3 cb2; omega
-  have : cb3 v + l3W v ≤ v "cb" + pW v := by unfold pW cb3 cb2; omega
+  have : cb3 v + HoareLoop3Coherent.spanN v ≤ v "cb" + pW v := by unfold pW cb3 cb2; omega
   have : 2 * v "w3" < 2 ^ (2 * v "w3") := Nat.lt_two_pow_self
   have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
   have e1 : bindValues (w3v TB v) "rec" k "cb" = cb3 v := rfl
@@ -151,9 +151,9 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
     hl1, hl2, ?_⟩
   all_goals first
     | (apply holds_le <;> valnx hvv, hw, hpA
-       all_goals first | omega | (simp only [e1, e2, e3, l3W] at *; omega))
+       all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN] at *; omega))
     | (apply holds_lt <;> valnx hvv, hw, hpA
-       all_goals first | omega | (simp only [e1, e2, e3, l3W] at *; omega))
+       all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN] at *; omega))
     | (apply holds_eq <;> valnx hvv, hw, hpA
        all_goals first | rfl | omega)
 

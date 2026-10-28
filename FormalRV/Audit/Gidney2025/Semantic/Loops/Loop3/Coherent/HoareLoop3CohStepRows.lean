@@ -121,7 +121,7 @@ theorem out_label (a : Nat → ℂ) (m : Nat) (f : Nat → Bool) (hf : Meets (st
         (outVals V m f "addr")) (outVals V m f "b") = stepWord V aenv f := by
     unfold stepWord
     rw [HoareLoop3StepCells.word_eq, HoareLoop3StepCells.word_eq]
-    simp only [HoareLoop3StepCells.table, HoareLoop3Address.copied, e3, eL, eT]
+    simp only [HoareUnloop3StepCells.anf1, HoareLoop3Address.copied, e3, eL, eT]
     rfl
   have hRes : SExpr.evalF gDefs (HoareLoop3StepValue.fuel Q V) c'
       HoareLoop3StepValue.resultExpr = ((stepRes V aenv f : Nat) : ℂ) := by
@@ -195,7 +195,7 @@ theorem word_congr (v v' : String → Nat) (h3 : v' "w3" = v "w3") (hL : v' "ell
       HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values v) 0 aenv
         (HoareLoop3Address.copied v x y a) b := by
   rw [HoareLoop3StepCells.word_eq, HoareLoop3StepCells.word_eq]
-  simp only [HoareLoop3StepCells.table, HoareLoop3Address.copied, h3, hL, hT]
+  simp only [HoareUnloop3StepCells.anf1, HoareLoop3Address.copied, h3, hL, hT]
 
 /-- Half a family is the family at amplitudes scaled by `√(1/2)`. -/
 theorem half_superOf {ι : Type} (dim : Nat) (S : Finset ι) (a : ι → ℂ)

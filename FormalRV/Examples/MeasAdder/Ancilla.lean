@@ -1045,7 +1045,7 @@ theorem measAdder_A2_precondition_holds_at_the_encoder (dim : Nat) (env : VarEnv
         (FormalRV.Arithmetic.adder_input_F (nOf env) a b) := by
   obtain ⟨hn2, -, hcont⟩ := (measAdder_W_eq dim env).mp hw
   refine FormalRV.QParamSpec.BasisZeroAt.zeroAt_pureOf dim (cbOf env + (nOf env - 1 - i)) _ (by omega) ?_
-  exact FormalRV.Examples.MeasAdder.Spec.adder_input_F_above_band (nOf env) a b _
+  exact FormalRV.Arithmetic.adder_input_F_at_high (nOf env) a b _
     (by have := FormalRV.Examples.MeasAdder.Spec.measAdder_recSep env; omega)
 
 /-- CONTROL 3.  `A2` has the physical reading it claims, at EVERY carry and EVERY record-clean

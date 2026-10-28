@@ -214,10 +214,10 @@ theorem sqirCuccaro_satisfiesMultiplyCircuitProperty_via_interfaces
 
 /-! ### MCP bridge — real interface routing (Phase R6h-real)
 
-Replays each old SQIR proof step with the new R6g-real
-constant-gate theorem (and its downstream consumers).
+Replays each SQIR proof step from the constant-gate theorem
+`modmult_const_gate_state_eq_from` (and its downstream consumers).
 
-* In-place candidate: uses R6g-real const-gate ×2 + swap + arithmetic.
+* In-place candidate: uses the const-gate theorem ×2 + swap + arithmetic.
 * In-place shifted: uses real in-place candidate via funext over the
   shift offset.
 * MCP gate apply-encode: uses real shifted + adapter aliases.
@@ -227,8 +227,7 @@ constant-gate theorem (and its downstream consumers).
   wellTyped through the `toUCom_satisfies_MultiplyCircuitProperty_of_applyNat_encodeDataZeroAnc`
   bridge.
 
-None calls `modmult_const_gate_state_eq_from`,
-`modmult_inplace_candidate_state_eq`,
+None calls `modmult_inplace_candidate_state_eq`,
 `modmult_inplace_shifted_correct`,
 `modmult_MCP_gate_apply_encode`, or
 `modmult_MCP_gate_satisfies_MultiplyCircuitProperty`. -/
@@ -244,13 +243,13 @@ theorem sqirCuccaro_inplace_candidate_state_eq_real_sqir_form
   unfold modmult_inplace_candidate
   simp only [Gate.applyNat_seq]
   have hx_lt_pow : x < 2^bits := Nat.lt_of_lt_of_le hx hN
-  rw [MultiplierStep.sqirCuccaro_const_gate_state_eq_from_real_sqir_form
+  rw [modmult_const_gate_state_eq_from
         bits N a x 0 hbits hN_pos hN hN2 hN_pos hx_lt_pow]
   simp only [Nat.zero_add]
   have hax_lt_N : (a * x) % N < N := Nat.mod_lt _ hN_pos
   have hax_lt_pow : (a * x) % N < 2^bits := Nat.lt_of_lt_of_le hax_lt_N hN
   rw [modmult_swap_acc_mult_apply bits x ((a * x) % N) hbits hx_lt_pow hax_lt_pow]
-  rw [MultiplierStep.sqirCuccaro_const_gate_state_eq_from_real_sqir_form
+  rw [modmult_const_gate_state_eq_from
         bits N ((N - ainv) % N) ((a * x) % N) x hbits hN_pos hN hN2 hx hax_lt_pow]
   congr 1
   exact modmult_inverse_clear_arith N a ainv x hN_pos hx h_ainv_le h_inv

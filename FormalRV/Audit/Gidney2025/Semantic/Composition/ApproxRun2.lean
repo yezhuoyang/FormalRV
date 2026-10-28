@@ -47,12 +47,12 @@ theorem wordsQ_labA (z y s : Nat) (hy : y < 2 ^ u "m") (hs : s < 2 ^ u "maskBits
   have G := L.G
   have := G.exp_dlog; have := G.dlog_acc; have := G.acc_res; have := G.mb_f
   unfold wordsQ
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr (fun j ↦ labA u z y 0 s (u "expBase" + j))
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr (fun j ↦ labA u z y 0 s (u "expBase" + j))
       (fun j ↦ y.testBit j) _ (fun j hj ↦ ?_),
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr
+    FormalRV.QParamSpec.Hoare.bitWord_congr
       (fun j ↦ labA u z y 0 s (u "accBase" + 1 + 3 * j))
       (fun j ↦ s.testBit j) _ (fun j hj ↦ ?_),
-    HoareLoop4StepCells.bitWord_testBit_mod, HoareLoop4StepCells.bitWord_testBit_mod,
+    HoareUnloop3StepCells.bitWord_testBit_mod, HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt hs]
   all_goals
     beta_reduce
@@ -96,8 +96,8 @@ theorem wordsT_labA (z y d e : Nat) (hy : y < 2 ^ u "m") :
     wordsT (tv u) (labA u z y d e) = y := by
   unfold wordsT
   simp (disch := decide) only [tv_ne]
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ (fun j ↦ y.testBit j) _
-      (fun j hj ↦ ?_), HoareLoop4StepCells.bitWord_testBit_mod, Nat.mod_eq_of_lt hy]
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun j ↦ y.testBit j) _
+      (fun j hj ↦ ?_), HoareUnloop3StepCells.bitWord_testBit_mod, Nat.mod_eq_of_lt hy]
   unfold labA
   rw [if_pos ⟨by omega, by omega⟩]
   congr 1; omega

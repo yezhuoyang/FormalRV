@@ -51,7 +51,7 @@ theorem wrapN_eq (T : Tables) (w i j x r k : Nat) (hp : 0 < T.pr i) :
   have e1 : (r % 2 ^ (k * w) * cN T w i j x) % T.pr i =
       (r % 2 ^ (k * w) * T.gr i ^ (x * 2 ^ (j * w))) % T.pr i := by
     unfold cN; rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]
-  have e2 : l3aN T w i j k (x * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) =
+  have e2 : HoareLoop3TableAgreement.contribution T w i j k (x * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) =
       term (T.pr i) (cN T w i j x) w k (winK w r k) := by
     rw [show x * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w = r / 2 ^ (k * w) % 2 ^ w + 2 ^ w * x by ring]
     exact l3aN_term T w i j k _ x (Nat.mod_lt _ (Nat.two_pow_pos _))

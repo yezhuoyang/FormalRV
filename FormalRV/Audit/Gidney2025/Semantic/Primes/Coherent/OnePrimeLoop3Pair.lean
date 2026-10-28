@@ -23,8 +23,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open HoareLoop3Coherent (draft l3Defs Idx S0 lab0 outLab givenW nRec keyBranch rowFuel fam2
-  coefE outW)
+open HoareLoop3Coherent (draft l3Defs Idx S0 lab0 outLab givenW nRec keyBranch rowFuel coefE outW)
 open HoareOnePrimeCoherent (famCol famCol_single)
 open HoareDlogTables (Tables)
 
@@ -44,12 +43,6 @@ theorem famColK_single (dim : Nat) {ι : Type} (S : Finset ι) (enc : ι → Nat
   show ∑ q ∈ S, ((if enc q = enc p then (1 : ℂ) else 0) * κ q) • f_to_vec dim (L q) = _
   rw [Finset.sum_eq_single_of_mem p hp (fun q hq hne ↦ by
     rw [if_neg (fun h ↦ hne (henc q hq p hp h)), zero_mul, zero_smul]), if_pos rfl, one_mul]
-
-/-- forgetting a band, as a linear map -/
-noncomputable def forgetL (dim : Nat) (rs : List Nat) : DensityMat dim →ₗ[ℂ] DensityMat dim where
-  toFun := forgetRest dim rs
-  map_add' := forgetRest_add dim rs
-  map_smul' := forgetRest_smul dim rs
 
 /-- the sign weight of a member's `dlog` word at the bound reading -/
 noncomputable def l3κ (T : Tables) (w : String → Nat) (d : Nat) : ℂ :=
@@ -74,7 +67,7 @@ include hw ht hT hrb hr
 
 /-- the row's forgotten records: the wires its `ensures` leaves unnamed -/
 noncomputable def l3Rest : List Nat :=
-  restWires (w "dim") (Ket.wires l3Defs (rowFuel F w) cc (fam2 coefE outW))
+  restWires (w "dim") (Ket.wires l3Defs (rowFuel F w) cc (HoareUnloop3Coherent.rdFam coefE outW))
 
 omit hw ht hT hrb hr in
 theorem enc3_inj (dim : Nat) (v : String → Nat) (hd : v "dim" = dim) :
@@ -115,7 +108,7 @@ theorem l3_post (α : ℕ → ℂ) :
   rw [HoareLoop3Coherent.given_shape] at hA
   obtain ⟨_, htr⟩ := hA
   have hin : Ket.toVec l3Defs (rowFuel F w) (ampC cc α) (w "dim")
-      (fam2 (.amp "α" HoareLoop3Coherent.idxE) HoareLoop3Coherent.inW) =
+      (HoareUnloop3Coherent.rdFam (.amp "α" HoareLoop3Coherent.idxE) HoareLoop3Coherent.inW) =
       famCol (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ lab0 w p.1 p.2) α := by
     rw [HoareLoop3Coherent.in_vector _ (ampC cc α) w hwa hpg ha]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
@@ -127,7 +120,7 @@ theorem l3_post (α : ℕ → ℂ) :
     rw [HoareLoop3Coherent.assumes_shape]
     refine ⟨?_, fun p hp ↦ (List.not_mem_nil hp).elim⟩
     change satisfiesKetStab l3Defs (rowFuel F w) (ampC cc α) (w "dim")
-      (fam2 (.amp "α" HoareLoop3Coherent.idxE) HoareLoop3Coherent.inW) _
+      (HoareUnloop3Coherent.rdFam (.amp "α" HoareLoop3Coherent.idxE) HoareLoop3Coherent.inW) _
     rw [satisfiesKetStab_eq_full _ _ _ _ _ _
       (HoareLoop3Coherent.in_rest _ (ampC cc α) w hwa hpg ha), hin]
   obtain ⟨_, hcl, hst⟩ := htr _ hpre
@@ -135,7 +128,7 @@ theorem l3_post (α : ℕ → ℂ) :
   refine ⟨hcl, ?_⟩
   have hsel := hst.1
   rw [HoareLoop3Coherent.ensures_shape] at hsel
-  change satisfiesKetStab l3Defs (rowFuel F w) (ampC cc α) (w "dim") (fam2 coefE outW) _ at hsel
+  change satisfiesKetStab l3Defs (rowFuel F w) (ampC cc α) (w "dim") (HoareUnloop3Coherent.rdFam coefE outW) _ at hsel
   unfold satisfiesKetStab at hsel
   simp only at hsel
   rw [hG] at hsel
@@ -148,7 +141,7 @@ theorem l3_post (α : ℕ → ℂ) :
     simp only
     rw [HoareLoop3Coherent.given_wires G (ampC cc α) w hwa h htop hrb, evalF_var_any, hwa,
       toN_natCast]
-  have hout : Ket.toVec l3Defs (G + 1) (ampC cc α) (w "dim") (fam2 coefE outW) =
+  have hout : Ket.toVec l3Defs (G + 1) (ampC cc α) (w "dim") (HoareUnloop3Coherent.rdFam coefE outW) =
       famColK (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ l3κ T w p.2) (l3Out T w) α := by
     rw [HoareLoop3Coherent.fam2_vector _ _ (ampC cc α) w hwa coefE outW
       HoareLoop3Coherent.outW_basis]
@@ -157,7 +150,7 @@ theorem l3_post (α : ℕ → ℂ) :
       HoareLoop3Coherent.basis_at G (ampC cc α) w hwa hpg ha T hT hp1 hcap hGb p, ampC_lookup]
     unfold l3κ l3Out enc3
     rw [mul_div_assoc]
-  have hrs : restWires (w "dim") (Ket.wires l3Defs (G + 1) (ampC cc α) (fam2 coefE outW)) =
+  have hrs : restWires (w "dim") (Ket.wires l3Defs (G + 1) (ampC cc α) (HoareUnloop3Coherent.rdFam coefE outW)) =
       l3Rest F cc w := by
     unfold l3Rest restWires
     rw [hG]
@@ -209,10 +202,10 @@ theorem l3_branch (p q : Idx) (hp : p ∈ S0 w) (hq : q ∈ S0 w) :
     rw [LinearMap.zero_apply, hD, sub_eq_zero, hinp p hp, hinp q hq] at hp2
     exact hp2
   · have hp2 := linear_pair_of_pure_family
-      ((forgetL (w "dim") (l3Rest F cc w)).comp
+      ((HoareUnloop3StepCells.forgetLin (w "dim") (l3Rest F cc w)).comp
         ((HoareLoop3Coherent.branchLin (w "dim") (givenW w) (w "rec")).comp
           (ReadoutGraphSupport.evalLin C)))
-      (forgetL (w "dim") (l3Rest F cc w))
+      (HoareUnloop3StepCells.forgetLin (w "dim") (l3Rest F cc w))
       (famCol (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ lab0 w p.1 p.2))
       (famColK (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ l3κ T w p.2) (l3Out T w))
       (fun a ↦ (l3_post F cc w aenv hw ht T hT hrb hr a).2)

@@ -223,7 +223,7 @@ theorem readout2_after_addback
     let sel := fun f : Nat → Bool ↦ if f (fixSlot v) = true then (1 : ℂ) else 0
     let sp := HoareCompareConsume.carryPhase (v "accBase") (v "f" + 1)
     let sgn := ReadoutGraphCaller.pairSign (ReadoutGraphSemantic.absoluteValues
-      (mxVal v (rec2 v))) (fun z ↦ table2 v aenv (mxAddress v z)) m2
+      (mxVal v (rec2 v))) (fun z ↦ table2 v aenv (Loop4FirstReadoutGraph.address v z)) m2
     let rd := HoareXReadoutInstrument.branch (v "accBase") 3 (rec2 v) (v "f" + 1) m2.val
     forgetRest (v "dim") (cmpRecs v ++ (R2 ++ rs))
         (RecordPartition.branch (v "dim") (rec2 v) (v "f" + 1) m2
@@ -349,7 +349,7 @@ noncomputable def s15Weight (v : String → Nat) (aenv : ArrEnv) (table : Nat �
   let sp := HoareCompareConsume.carryPhase (v "accBase") (v "f" + 1)
   let sgn := fun m : Fin (2 ^ (v "f" + 1)) ↦ ReadoutGraphCaller.pairSign
     (ReadoutGraphSemantic.absoluteValues (mxVal v (rec2 v)))
-    (fun z ↦ table2 v aenv (mxAddress v z)) m
+    (fun z ↦ table2 v aenv (Loop4FirstReadoutGraph.address v z)) m
   Sum.elim
     (fun y ↦ w y.2 * (sel (Fl y.2) * star (sel (Gl y.2))) * 1 *
       (sp (out2 v aenv (Fl y.2)) * star (sp (out2 v aenv (Gl y.2)))) *
@@ -488,7 +488,7 @@ theorem cond_after_addback (m2 : Fin (2 ^ (v "f" + 1))) :
       if ewWord (rec2 v) (v "f" + 1) f = m2.val then (1 : ℂ) else 0
     let sp := HoareCompareConsume.carryPhase (v "accBase") (v "f" + 1)
     let sgn := ReadoutGraphCaller.pairSign (ReadoutGraphSemantic.absoluteValues
-      (mxVal v (rec2 v))) (fun z ↦ table2 v aenv (mxAddress v z)) m2
+      (mxVal v (rec2 v))) (fun z ↦ table2 v aenv (Loop4FirstReadoutGraph.address v z)) m2
     let rd := HoareXReadoutInstrument.branch (v "accBase") 3 (rec2 v) (v "f" + 1) m2.val
     forgetRest (v "dim") (cmpRecs v ++ (R2 ++ rs))
         (RecordPartition.branch (v "dim") (rec2 v) (v "f" + 1) m2

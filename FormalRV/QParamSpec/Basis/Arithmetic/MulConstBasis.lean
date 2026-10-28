@@ -646,7 +646,7 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
     fun i hi => (d1 _ (Or.inl (by omega))).trans (hregb i hi)
   have h1acc : ∀ i, i < bits → s1 (accBase + i) = Nat.testBit ((cst * x) % 2 ^ bits) i := by
     intro i hi
-    rw [← a1, FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit (fun i => accBase + i) bits s1 i hi]
+    rw [← a1, FormalRV.Arithmetic.decodeReg_testBit (fun i => accBase + i) bits s1 i hi]
   -- STAGE 2 — the swap
   set s2 : BasisFn := swapAct regBase accBase bits s1 with hs2
   have hdisj : ∀ i k, i < bits → k < bits → regBase + i ≠ accBase + k :=
@@ -686,7 +686,7 @@ theorem mipAct_spec (bits cst cstInv regBase accBase addBase x T : Nat)
     rw [mipAct, ← hs1, ← hs2, d3 _ (Or.inl (by omega))]
     exact h2reg i hi
   · intro i hi
-    have hbit := FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit (fun i => accBase + i) bits
+    have hbit := FormalRV.Arithmetic.decodeReg_testBit (fun i => accBase + i) bits
       (macAct bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase addBase bits s2) i hi
     rw [mipAct, ← hs1, ← hs2, ← hbit, a3, Nat.zero_testBit]
   · intro w hw

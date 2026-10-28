@@ -46,18 +46,6 @@ theorem lookup_self (c : Ctx) (v : String) (x : Nat) :
 
 /-! ### `gMultiplicationRwLoaded` -/
 
-theorem gMultiplicationRwLoaded_rw_defines :
-    ∃ d : GadgetDef, GadgetEnv.find ResourceProof.geGadgets "gMultiplicationRwLoaded" = some d
-      ∧ d.params = ["wExp", "wMul", "W", "bits", "gSep", "pieceLen", "pBase", "wBase",
-                    "outBase", "addrZone", "eBase", "eWin", "m", "numWin", "numWinMul", "tSize",
-                    "ctrl", "cb"]
-      ∧ d.body = mrwBody (.var "wExp") (.var "wMul") (.var "W") (.var "bits") (.var "gSep")
-          (.var "pieceLen") (.var "pBase") (.var "wBase") (.var "outBase") (.var "addrZone")
-          (.var "eBase")
-          (.var "eWin") (.var "m") (.var "numWin") (.var "numWinMul") (.var "tSize")
-          (.var "ctrl") (.var "cb") :=
-  ⟨_, rfl, rfl, rfl⟩
-
 /-- the two passes of a multiplication -/
 def mulRwCost (we wm Wv b g p mv nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
   maRwCost we wm Wv b g p mv 0 nwm tsz tT + maRwCost we wm Wv b g p mv 1 nwm tsz tT
@@ -76,7 +64,7 @@ theorem gMultiplicationRwLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv
       = some (mulRwCost (weE.eval eenv aenv) (wmE.eval eenv aenv) (WE.eval eenv aenv)
           (bE.eval eenv aenv) (gE.eval eenv aenv) (pE.eval eenv aenv) (mE.eval eenv aenv)
           (nwmE.eval eenv aenv) (tszE.eval eenv aenv) tT) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := gMultiplicationRwLoaded_rw_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.Audit.GidneyEkera2021.ResourceProof.gMultiplicationRwLoaded_defines
   set we := weE.eval eenv aenv
   set wm := wmE.eval eenv aenv
   have hsub : d.body.substE (d.params.zip

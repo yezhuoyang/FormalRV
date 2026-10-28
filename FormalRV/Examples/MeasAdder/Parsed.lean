@@ -44,11 +44,6 @@ theorem maCtx_vars (dim n : Nat) :
 theorem maLookup_n (dim n : Nat) : (maCtx dim n).lookupVar "n" = ((n : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, maCtx_vars]
 
-/-- …and the record base is `MeasAdderLegacy.prog`'s own `program[q: 3·n, c: n]`, i.e. `3n` — the same
-    expression `MeasAdder.lean`'s `cbOf` is, which is what makes `measAdder_W_eq` an `Iff.rfl`. -/
-theorem ma_qWidth_is_the_declaration :
-    measReq.qWidth = some (SExpr.mul (.lit 3) (.var "n")) := rfl
-
 /-! ## §2 The `resource` line is the parse -/
 
 theorem ma_resource_is_the_parse :

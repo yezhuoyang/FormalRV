@@ -41,7 +41,7 @@ noncomputable def approxSpecTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c
   underBinders de fuel b.binders c fun c' =>
     match b.assumes, b.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         approxAssertionHolds de fuel c' dim post ρin (c_eval C ρin)
     | _, _ => False
 
@@ -125,7 +125,7 @@ noncomputable def conditions (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   underBinders de fuel source.binders c fun c' =>
     match source.assumes, source.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         ErrorDefinitions.wellFormed de fuel c' { post with err := compiler } ∧
         ErrorDefinitions.wellFormed de fuel c' { post with err := some continuity } ∧
         ‖c_eval Cp ρin - J c' (c_eval Cs ρin)‖ ≤
@@ -195,7 +195,7 @@ noncomputable def exactConditions (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
   underBinders de fuel source.binders c fun c' =>
     match source.assumes, source.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         post.err = none ∧
         ErrorDefinitions.wellFormed de fuel c' { post with err := compiler } ∧
         ‖c_eval Cp ρin - J c' (c_eval Cs ρin)‖ ≤

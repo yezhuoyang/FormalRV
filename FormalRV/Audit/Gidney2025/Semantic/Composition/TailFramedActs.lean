@@ -88,7 +88,7 @@ theorem relAct_below (v : String → Nat) (f : Nat → Bool)
 open HoareTailRow (Layout kL kH halves_le)
 open HoareLoop1Coherent (trunc trunc_lt copyAct width_le slice_bound)
 open HoareLoop1CopyContract (width)
-open FormalRV.QParamSpec.BasisReadoutEvent (bitWord_congr)
+open FormalRV.QParamSpec.Hoare (bitWord_congr)
 
 section halves
 variable (v : String → Nat) (h : Layout v)

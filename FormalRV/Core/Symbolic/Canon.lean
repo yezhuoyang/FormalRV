@@ -6,7 +6,7 @@ import FormalRV.Core.Symbolic.Poly
 This module defines `NExpr.canon`, the canonical re-spelling of an index expression: its normal form `norm`
 printed back as a tree by `Poly.toExpr` (total, wrapped in `Option` for its consumers). It proves
 `NExpr.canon_eval` (the re-spelling has the same value in every environment, list-shaped or function-shaped),
-`NExpr.eval_eq_of_norm_eq` (equal normal forms give equal values) and `NExpr.eval_le_of_norm_le` (a decided
+`NExpr.eval_eq_of_norm_eq` (equal normal forms give equal values) and `le_of_norm_le` (in `Poly`; a decided
 `Poly.le?` between normal forms gives `≤` everywhere). Its consumers include `QParamPPM/CanonExprs.lean`,
 `scripts/lean_checks/CheckNatPolyAgreement.lean` and the symbolic tactics' pins.
 -/
@@ -28,11 +28,5 @@ theorem NExpr.eval_eq_of_norm_eq (a b : NExpr) (h : norm a = norm b)
     {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
     NExpr.eval env aenv a = NExpr.eval env aenv b :=
   eq_of_norm_eq h env aenv
-
-/-- A decided `≤` between normal forms holds everywhere. -/
-theorem NExpr.eval_le_of_norm_le (a b : NExpr) (h : Poly.le? (norm a) (norm b) = true)
-    {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
-    NExpr.eval env aenv a ≤ NExpr.eval env aenv b :=
-  le_of_norm_le h env aenv
 
 end FormalRV.Symbolic

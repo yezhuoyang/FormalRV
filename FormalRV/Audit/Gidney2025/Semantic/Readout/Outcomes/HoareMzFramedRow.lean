@@ -43,14 +43,13 @@ qparmspec_def mzRow from
 
 def spectBand : Band := .range .q (.lit 0) (.var "dim")
 def recBand : Band := .range .q (.var "cb") ((SExpr.var "cb").add (.var "W"))
-def railBand : Band := .strided .q (.var "base")
-  ((SExpr.var "base").add ((SExpr.var "stride").mul (.var "W"))) (.var "stride")
+
 def inW : Writer :=
   ((Writer.ketE (.var "z") spectBand).tensor (.ketConst false recBand)).tensor
-    (.ketE (.var "x") railBand)
+    (.ketE (.var "x") SemanticProof.mzBand)
 def outW : Writer :=
   ((Writer.ketE (.var "z") spectBand).tensor (.ketE (.var "x") recBand)).tensor
-    (.ketConst false railBand)
+    (.ketConst false SemanticProof.mzBand)
 def fam (w : Writer) : Ket :=
   .sum "z" ((SExpr.lit 2).pow (.var "dim")) (.smul (.amp "α" (.var "z")) (.w w))
 
@@ -219,7 +218,7 @@ theorem band_values (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc :
     (hg : Geometry v) :
     Band.wires de F c spectBand = List.range (v "dim") ∧
     Band.wires de F c recBand = strideWires (v "cb") 1 (v "W") ∧
-    Band.wires de F c railBand = strideWires (v "base") (v "stride") (v "W") := by
+    Band.wires de F c SemanticProof.mzBand = strideWires (v "base") (v "stride") (v "W") := by
   have hv (s : String) (hs : s ∈ names) := valN_var de F c s _ (hc s hs)
   refine ⟨?_, ?_, ?_⟩
   · rw [spectBand, wires_range_q _ _ _ _ _ 0 (v "dim") (evalF_lit_any _ _ _ _)
@@ -228,7 +227,7 @@ theorem band_values (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc :
       (hv _ (by simp [names]))
       (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))),
       Nat.add_sub_cancel_left]
-  · rw [railBand, wires_strided_q _ _ _ _ _ _ (v "base")
+  · rw [SemanticProof.mzBand, wires_strided_q _ _ _ _ _ _ (v "base")
       (v "base" + v "stride" * v "W") (v "stride")
       (hv _ (by simp [names]))
       (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names]))
@@ -298,26 +297,6 @@ theorem fam_names_all (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc
 
 /-! ### The body's action on the family (the gadget's own proof) -/
 
-theorem mzFold_wire_zero (base stride cb N : Nat) (hst : 0 < stride)
-    (hsep : ∀ a b : Nat, a < N → b < N → base + stride * a ≠ cb + b) :
-    ∀ W, W ≤ N → ∀ (f : BasisFn) (i : Nat), i < W →
-      mzFold base stride cb W f (base + stride * i) = false := by
-  intro W
-  induction W with
-  | zero => intro _ _ i hi; omega
-  | succ M ih =>
-    intro hM f i hi
-    rw [mzFold_succ]
-    show update (update _ (cb + M) _) (base + stride * M) false (base + stride * i) = false
-    by_cases hiM : i = M
-    · subst hiM; exact update_eq _ _ _
-    · have hne : base + stride * i ≠ base + stride * M := by
-        intro he
-        exact hiM (Nat.eq_of_mul_eq_mul_left hst (Nat.add_left_cancel he))
-      rw [update_neq _ _ _ _ hne,
-        update_neq _ _ _ _ (fun he ↦ hsep i M (by omega) (by omega) he)]
-      exact ih (by omega) f i (by omega)
-
 theorem mzFold_off (base stride cb : Nat) :
     ∀ W (f : BasisFn) (q : Nat), (∀ k < W, q ≠ base + stride * k ∧ q ≠ cb + k) →
       mzFold base stride cb W f q = f q := by
@@ -367,7 +346,7 @@ theorem fold_lin (v : String → Nat) (hg : Geometry v) (x z : Nat) :
       lin_rail v hg x z k hk, lout_rec v hg x z k hk]
   · by_cases hd : ∃ k < v "W", q = v "base" + v "stride" * k
     · obtain ⟨k, hk, rfl⟩ := hd
-      rw [mzFold_wire_zero _ _ _ (v "W") hg.stride_pos hg.separated (v "W") le_rfl _ k hk,
+      rw [HoareOutcomes.mzFold_wire_zero _ _ _ (v "W") hg.stride_pos hg.separated (v "W") le_rfl _ k hk,
         lout_rail v x z k hk]
     · have hq : ∀ k < v "W", q ≠ v "base" + v "stride" * k ∧ q ≠ v "cb" + k :=
         fun k hk ↦ ⟨fun he ↦ hd ⟨k, hk, he⟩, fun he ↦ hr ⟨k, hk, he⟩⟩

@@ -35,7 +35,7 @@ def dlogRegE : SExpr :=
 /-- The round's two new geometry conjuncts. -/
 theorem rd_extra (F : Nat) (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVar s = (w s : ℂ))
     (hr : SProp'.holds l3Defs F c draftRound.requires) :
-    w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + L4WN w ≤ w "cb" ∧
+    w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" ∧
       w "dlogBase" + 3 * (w "W3a" * w "w3") ≤ w "resBase" := by
   have geo := round_old F c w hv hr
   have hj := (geo.reqA 0 geo.pos).j2
@@ -92,7 +92,7 @@ theorem rlink_of (w : String → Nat) (g : RdGeo w) : RLink w := by
     rw [show w "W3a" - 2 = (w "W3a" - 3) + 1 by omega, Nat.add_mul, one_mul]
   have hlk : 2 * w "w3" + 1 ≤ 2 ^ (2 * w "w3") := Nat.lt_two_pow_self
   refine ⟨?_, ?_, g.res_help2⟩ <;>
-  · simp only [ventBase, uR, CWFN, L4WN, lkN, owN, swN] at *
+  · simp only [ventBase, uR, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN] at *
     omega
 
 #verify_clean rd_extra

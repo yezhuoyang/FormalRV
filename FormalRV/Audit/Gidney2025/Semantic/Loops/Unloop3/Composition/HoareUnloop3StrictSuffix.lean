@@ -622,7 +622,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
   (cAB : Ctx) (hcAB : ∀ n, cAB.lookupVar n = (addbackValues v n : ℂ))
   (hrAB : cAB.recBase = 3 * (v "ell" + 2))
@@ -1340,7 +1340,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
   (cAB : Ctx) (hcAB : ∀ n, cAB.lookupVar n = (addbackValues v n : ℂ))
   (hrAB : cAB.recBase = 3 * (v "ell" + 2))

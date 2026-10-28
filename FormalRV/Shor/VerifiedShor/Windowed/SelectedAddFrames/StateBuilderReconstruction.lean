@@ -136,7 +136,7 @@ result that survives any future clean-theorem port. -/
 
 /-- **q_start frame preservation: gate preserves state at any single
 position disjoint from its working set.** Direct consequence of the
-L-2′ `sqir_modAdd_qstart_commute_update_disjoint` via
+`style_controlledModAddConst_gate_commute_update_outside_fun_qstart` via
 `update_self`. -/
 theorem sqir_modAdd_qstart_preserves_at_outside
     (bits q_start N c controlIdx flagPos q : Nat) (s : Nat → Bool)
@@ -148,7 +148,7 @@ theorem sqir_modAdd_qstart_preserves_at_outside
         (sqir_style_controlledModAddConst_gate bits q_start N c controlIdx flagPos) s q
       = s q := by
   have h_self : update s q (s q) = s := FormalRV.Framework.update_self s q
-  have h_commute := sqir_modAdd_qstart_commute_update_disjoint
+  have h_commute := style_controlledModAddConst_gate_commute_update_outside_fun_qstart
     bits q_start N c controlIdx flagPos q (s q) s
     h_q_outside h_q_ne_flag h_q_ne_control
   rw [h_self] at h_commute

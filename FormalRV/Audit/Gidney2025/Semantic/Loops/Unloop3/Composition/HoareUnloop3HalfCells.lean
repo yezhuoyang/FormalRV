@@ -23,9 +23,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Arithmetic FormalRV.Arithmetic
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3HalfLowering
-open HoareUnloop3StepCells (bandWidth lkRecords Layout addrC ppZ carryZ flagC band lkE ellE relE
-  widthE cbWidthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit relW
-  addrBand ppBand carryBand flagBand rowOutput withAddr addr_values)
+open HoareUnloop3StepCells (bandWidth lkRecords Layout addrC ppZ carryZ flagC band lkE ellE relE widthE cbWidthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit relW addrBand carryBand flagBand rowOutput withAddr addr_values)
 open HoareUnloop3StepLowering (copyCmd lookupCmd subCmd mx1Cmd cxCmd condAddCmd hCmd meas1Cmd
   fix1Cmd fixPCmd meas2Cmd fix2Cmd cmpCmd mx2Cmd condCmd ppLCmd ppHCmd phaseCom
   phaseACmd phaseBCmd relLCmd relHCmd release records fixup flag)
@@ -429,7 +427,7 @@ def recBand : Band :=
 
 /-- the parsed `assumes` of either half -/
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false ppBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 
 theorem unit_shape (high : Bool) : (row high).unit = name high := by

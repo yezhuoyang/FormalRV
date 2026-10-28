@@ -152,7 +152,7 @@ theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.table
       (fun j hj ↦ oneLab_off (by omega)),
     bitWord_congr (fun i ↦ oneLab r1 jL F _ (r0 + i)) (fun i ↦ F (r0 + i)) jL
       (fun j hj ↦ oneLab_off (by omega)), hoff eB E (by omega), hoff r0 jL (by omega),
-    bitWord_testBit, hY0]
+    QParamSpec.Hoare.bitWord_testBit_mod, hY0]
   have hA0 : GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
       (getRegN z eB E) nW < 2 ^ jL := by
     have h := GERunway.mrAcc_lt T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)

@@ -185,11 +185,11 @@ theorem eA_near_eI_of_crtUnits (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
     pre_eq_table_sum FL c T u hu hTab hr hFL y, hf]
   exact hdev
 
-/-- The same over the family of the masked state, `S2 u`: every member `(y, s)` with
+/-- The same over the family of the masked state, `PrimesFramed.SxQ u`: every member `(y, s)` with
 `y < 2^m` and `s < 2^maskBits`. -/
 theorem eA_near_eI_on_S2 (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
     (hcrt : CrtUnits T (u "P")) :
-    ∀ x ∈ S2 u, devNum (u "trunc") (eA T u x) (eI u x) ≤ accDelta u := fun x hx =>
+    ∀ x ∈ PrimesFramed.SxQ u, devNum (u "trunc") (eA T u x) (eI u x) ≤ accDelta u := fun x hx =>
   eA_near_eI_of_crtUnits FL c T u hu hTab hr hFL hcrt x.1
     (mem_range.mp (mem_product.mp hx).1) x.2
 
@@ -203,10 +203,10 @@ theorem eA_near_eI_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
   eA_near_eI_of_crtUnits FL c T u hu hTab hr hFL
     (crtUnits_of_top FL c T u hu hTab hr (by omega)) y hy s
 
-/-- The same over the family of the masked state, `S2 u`, from the parsed `requires`
+/-- The same over the family of the masked state, `PrimesFramed.SxQ u`, from the parsed `requires`
 alone. -/
 theorem eA_near_eI_on_S2_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :
-    ∀ x ∈ S2 u, devNum (u "trunc") (eA T u x) (eI u x) ≤ accDelta u :=
+    ∀ x ∈ PrimesFramed.SxQ u, devNum (u "trunc") (eA T u x) (eI u x) ≤ accDelta u :=
   eA_near_eI_on_S2 FL c T u hu hTab hr hFL (crtUnits_of_top FL c T u hu hTab hr (by omega))
 
 end top

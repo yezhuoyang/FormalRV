@@ -16,6 +16,20 @@ little-endian `Nat.testBit` convention (`bitWord_eq_foldl`, `evalF_bandRead_eq_b
 
 set_option autoImplicit false
 
+namespace FormalRV.QParamSpec.Hoare
+
+open FormalRV.QParamSpec.BasisRail (bitWord bitWord_succ)
+
+/-- `bitWord` depends only on the bits below its declared width. -/
+theorem bitWord_congr (b b' : Nat → Bool) :
+    ∀ n, (∀ j < n, b j = b' j) → bitWord b n = bitWord b' n
+  | 0, _ => rfl
+  | n + 1, h => by
+    rw [bitWord_succ, bitWord_succ, bitWord_congr b b' n (fun j hj => h j (by omega)),
+      h n (by omega)]
+
+end FormalRV.QParamSpec.Hoare
+
 namespace FormalRV.QParamSpec.BasisReadoutEvent
 
 open scoped BigOperators Classical
@@ -237,20 +251,11 @@ theorem evalF_bandRead_eq_bitWord (de : DefEnv) (fuel : Nat) (c : Ctx)
     Bool.false_eq_true, if_false, Nat.one_mul]
   rw [← bitWord_eq_foldl]
 
-/-- The existing decoder only depends on bits below its declared width. -/
-theorem bitWord_congr (b d : Nat → Bool) (w : Nat)
-    (h : ∀ j, j < w → b j = d j) : bitWord b w = bitWord d w := by
-  apply window_pattern_unique 0 w b _ _ (bitWord_lt b w) (bitWord_lt d w)
-  · intro j hj
-    simpa using (testBit_bitWord b w j hj).symm
-  · intro j hj
-    simpa only [Nat.zero_add] using (h j hj).trans (testBit_bitWord d w j hj).symm
-
 /-- Reading an in-range subband after packing the full record window preserves its bits. -/
 theorem bitWord_subwindow (b : Nat → Bool) (full base w : Nat) (hw : base + w ≤ full) :
     bitWord (fun j ↦ Nat.testBit (bitWord b full) (base + j)) w =
       bitWord (fun j ↦ b (base + j)) w := by
-  apply bitWord_congr
+  apply Hoare.bitWord_congr
   intro j hj
   exact testBit_bitWord b full (base + j) (by omega)
 
@@ -263,7 +268,7 @@ theorem bitWord_subwindow (b : Nat → Bool) (full base w : Nat) (hw : base + w 
 #verify_clean selected_band_eq_diagonal_reading
 #verify_clean bitWord_eq_foldl
 #verify_clean evalF_bandRead_eq_bitWord
-#verify_clean bitWord_congr
+#verify_clean FormalRV.QParamSpec.Hoare.bitWord_congr
 #verify_clean bitWord_subwindow
 
 end FormalRV.QParamSpec.BasisReadoutEvent

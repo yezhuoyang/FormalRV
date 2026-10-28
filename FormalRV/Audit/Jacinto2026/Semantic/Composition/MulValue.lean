@@ -37,11 +37,6 @@ theorem jc_addr_word (eB E sB Du : Nat) (F : Nat → Bool) :
     addrOf_eq_bitWord, addrOf_eq_bitWord, bitWord_succ, pow_add]
   by_cases h : F (sB + Du) <;> simp [h]; ring
 
-/-- a number's low `n` bits, as a word -/
-theorem bitWord_testBit (x n : Nat) : bitWord x.testBit n = x % 2 ^ n :=
-  (bitWord_eq_iff _ n _ (Nat.mod_lt _ (Nat.two_pow_pos n))).mpr
-    (fun j hj ↦ by rw [Nat.testBit_mod_two_pow]; simp [hj])
-
 /-- a window on a label whose target holds `ν`: the target then holds the entry plus `ν` -/
 theorem jcWinOut_oneLab (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL Du sB yB tOff : Nat)
     (F ν : Nat → Bool) (he : eB + E ≤ yB ∨ yB + jL ≤ eB) (hs : sB + Du + 1 ≤ yB ∨ yB + jL ≤ sB) :
@@ -78,7 +73,7 @@ theorem jc_loop_value (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL 
   | n + 1, hs => by
       show jcWinOut aenv W eB E jL (wM - 1) (src + n * wM) yB ((tO + n) * tS) (loopAct _ n F) = _
       rw [jc_loop_value aenv W eB E jL wM src yB tO tS F he n (fun k hk ↦ hs k (by omega)),
-        jcWinOut_oneLab aenv W eB E jL (wM - 1) _ yB _ F _ he (hs n (by omega)), bitWord_testBit,
+        jcWinOut_oneLab aenv W eB E jL (wM - 1) _ yB _ F _ he (hs n (by omega)), QParamSpec.Hoare.bitWord_testBit_mod,
         Finset.sum_range_succ]
       apply oneLab_testBit_mod
       rw [Nat.add_mod_mod]
@@ -124,7 +119,7 @@ theorem jc_pass_value (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb 
       (loopAct (fun k ↦ jcWinOut aenv W eB E jL (wM - 1) (src + k * wM) yB ((tO + k) * tS)) nF F) = _
   rw [jc_loop_value aenv W eB E jL wM src yB tO tS F (by omega) nF
       (fun k hk' ↦ by have := hk k hk'; omega),
-    jcWinOut_oneLab aenv W eB E jL _ _ yB _ F _ (by omega) (by omega), bitWord_testBit,
+    jcWinOut_oneLab aenv W eB E jL _ _ yB _ F _ (by omega) (by omega), QParamSpec.Hoare.bitWord_testBit_mod,
     Finset.sum_range_succ]
   apply oneLab_testBit_mod
   rw [Nat.add_mod_mod]

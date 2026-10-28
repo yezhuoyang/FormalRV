@@ -261,6 +261,12 @@ theorem superOf_singleton (dim : Nat) {ι : Type} [DecidableEq ι] (x : ι) (F :
     superOf dim ({x} : Finset ι) (fun _ => 1) F = pureOf dim (F x) := by
   simp [superOf, outerOf_self]
 
+/-- `superOf` as one sum over ordered pairs of labels. -/
+theorem superOf_pairs {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) :
+    superOf dim S α F = ∑ p ∈ S ×ˢ S, (α p.1 * star (α p.2)) • outerOf dim (F p.1) (F p.2) := by
+  unfold superOf
+  rw [Finset.sum_product]
+
 /-- **A REVERSIBLE FRAGMENT OF THE FROZEN PROGRAM TRANSPORTS AN ARBITRARY SUPERPOSITION.**
 
     Input `∑ x ∈ S, α x • |F x⟩`; output `∑ x ∈ S, (α x · ω (F x)) • |dSem (F x)⟩`.  The labels move
@@ -324,23 +330,6 @@ theorem meas_pair_vanishes (dim : Nat) (n : Nat) (t e : BaseCom dim) (ρ : Densi
 one, and `vent` is a `forRange` of them.  It lowers to `Com.meas c b' cskip` (§6b.1, by `rfl`), and
 its pair action is computed exactly below: a phase when the two labels agree on the guard wire, and
 ZERO when they do not. -/
-
-/-- **THE ANCHOR.**  `.cif` lowers to a `Com.meas` with an empty `else` branch — by `rfl`, so
-    the leaf below is about the real language rather than a lookalike primitive.
-
-    The guard index is `c.eval env aenv`, not shifted by `off`: `.cif`'s guard is a record slot,
-    and `GateLangLower.lean`'s `.cif` arm does not shift it (matching `Circ.runAt`, whose record
-    reads are `rd s.c (c.eval env aenv)` while its qubit reads are `rd s.q (off + …)`).  The body's
-    wires shift; the guard does not. -/
-theorem cif_lowers_to_meas (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
-    (c : GExpr) (b : Circ) (B : BaseCom dim)
-    (hb : b.toBaseCom aenv dim env off = some B) :
-    (Circ.cif c b).toBaseCom aenv dim env off
-      = some (Com.meas (c.eval env aenv) B Com.cskip) := by
-  show (match b.toBaseCom aenv dim env off with
-        | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip)
-        | none => none) = _
-  rw [hb]
 
 /-- **A PROJECTOR ACTS ON AN OUTER PRODUCT BY A PRODUCT OF INDICATORS.**
 
@@ -673,7 +662,7 @@ def ventCellCirc (mE tE : GExpr) : Circ := Circ.cif mE (Circ.Z tE)
 /-- The cell lowers to exactly `ventCellCom`.  `Circ.Z` is `Rz _ 0`, which the lowering sends to
     the angle `−π/2^0`; the `norm_num` is what identifies that with `−π`.
 
-    The pair is `(mE.eval, off + tE.eval)` (`cif_lowers_to_meas`): the vent's guard is a record
+    The pair is `(mE.eval, off + tE.eval)` (`CircBaseComBridge.cif_toBaseCom`): the vent's guard is a record
     slot and its `Z` target is a qubit, and the two index spaces shift differently. -/
 theorem ventCellCirc_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (mE tE : GExpr) :
@@ -1142,7 +1131,6 @@ theorem dRev_excludes_H (q : GExpr) : dRev (Circ.H q) = false := rfl
 #verify_clean superOf_singleton
 #verify_clean dRev_superposition
 #verify_clean meas_pair_vanishes
-#verify_clean cif_lowers_to_meas
 #verify_clean proj_outerOf
 #verify_clean cif_pair_channel
 #verify_clean cif_kills_disagreeing_guards

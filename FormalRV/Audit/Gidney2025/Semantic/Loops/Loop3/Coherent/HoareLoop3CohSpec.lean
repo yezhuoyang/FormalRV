@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpecRd
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTools
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
@@ -97,10 +98,7 @@ def coefE : SExpr :=
   ((SExpr.amp "α" idxE).mul ((SExpr.lit 1).neg.pow phaseE)).div ((SExpr.lit 2).pow NE).sqrt
 
 def zeroR (lo hi : SExpr) : Writer := .ketConst false (.range .q lo hi)
-def dlogB : Band := .strided .q ((SExpr.var "dlogBase").add (.lit 1))
-  (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul ((SExpr.var "W3a").mul (.var "w3")))).add
-    (.lit 1))
-  (.lit 3)
+
 def lane0B : Band := .strided .q (.var "resBase") resEndE (.lit 3)
 def lane1B : Band :=
   .strided .q ((SExpr.var "resBase").add (.lit 1)) (resEndE.add (.lit 1)) (.lit 3)
@@ -110,7 +108,7 @@ def recB : Band := .mapped .q "t" NE recPosE
 
 def inW : Writer :=
   (((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "dim"))).tensor
-    (.ketE (.var "dlog") dlogB)).tensor
+    (.ketE (.var "dlog") HoareUnloop3Coherent.dlogFullBand)).tensor
     (zeroR (.var "resBase") (.var "helpBase"))).tensor
     (zeroR (.var "helpBase") (.var "addrBase"))).tensor
     (zeroR (.var "addrBase") ((SExpr.var "addrBase").add w2E))).tensor
@@ -121,7 +119,7 @@ def inW : Writer :=
 def outW : Writer :=
   (((((((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "cb"))).tensor
     (.ketE ((SExpr.var "z").shr endE) (.range .q endE (.var "dim")))).tensor
-    (.ketE (.var "dlog") dlogB)).tensor
+    (.ketE (.var "dlog") HoareUnloop3Coherent.dlogFullBand)).tensor
     (.ketConst false lane0B)).tensor
     (.ketE pyE lane1B)).tensor
     (.ketConst false lane2B)).tensor
@@ -132,18 +130,14 @@ def outW : Writer :=
     (.ketE (.var "rec") recB)).tensor
     (zeroR mzBaseE ((mzBaseE.add (.var "ell")).add (.lit 1)))
 
-def fam2 (coef : SExpr) (w : Writer) : Ket :=
-  .sum "z" ((SExpr.lit 2).pow (.var "dim"))
-    (.sum "dlog" ((SExpr.lit 2).pow ((SExpr.var "W3a").mul (.var "w3"))) (.smul coef (.w w)))
-
 /-! ### The parsed fields -/
 
 theorem binders_shape : draft.binders =
     [("i", some (.var "P")), ("rec", some ((SExpr.lit 2).pow NE)), ("α", none)] := rfl
 
-theorem assumes_shape : draft.assumes = some { ket := fam2 (.amp "α" idxE) inW } := rfl
+theorem assumes_shape : draft.assumes = some { ket := HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW } := rfl
 
-theorem ensures_shape : draft.ensures = some { ket := fam2 coefE outW } := rfl
+theorem ensures_shape : draft.ensures = some { ket := HoareUnloop3Coherent.rdFam coefE outW } := rfl
 
 theorem given_shape : draft.given =
     some (.mapped .c "t" NE (recPosE.sub (.var "top")), .var "rec") := rfl
@@ -170,10 +164,10 @@ def ctx2 (c : Ctx) (p : Idx) : Ctx := (c.withVar "z" (p.1 : ℂ)).withVar "dlog"
 theorem fam2_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (coef : SExpr)
     (w : Writer) (hw : isBasisWriter w = true) :
-    Ket.toVec defs F c (v "dim") (fam2 coef w) =
+    Ket.toVec defs F c (v "dim") (HoareUnloop3Coherent.rdFam coef w) =
       ∑ p ∈ S0 v, SExpr.evalF defs F (ctx2 c p) coef •
         f_to_vec (v "dim") (basisOf defs F (ctx2 c p) w (fun _ ↦ false)) := by
-  rw [fam2, sum_toVec _ _ _ _ _ _ _ _
+  rw [HoareUnloop3Coherent.rdFam, sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [S0, Finset.sum_product]
   apply Finset.sum_congr rfl
@@ -193,7 +187,7 @@ theorem fam2_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
 theorem fam2_density (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (coef : SExpr)
     (w : Writer) (hw : isBasisWriter w = true) :
-    PreparedState defs F c (v "dim") { ket := fam2 coef w } =
+    PreparedState defs F c (v "dim") { ket := HoareUnloop3Coherent.rdFam coef w } =
       superOf (v "dim") (S0 v) (fun p ↦ SExpr.evalF defs F (ctx2 c p) coef)
         (fun p ↦ basisOf defs F (ctx2 c p) w (fun _ ↦ false)) := by
   change Ket.toVec _ _ _ _ _ * (Ket.toVec _ _ _ _ _)ᴴ = _
@@ -204,8 +198,8 @@ theorem fam2_density (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
 theorem fam2_mem (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (coef : SExpr) (w : Writer) (q : Nat) (P : Prop)
     (hw : ∀ p ∈ S0 v, q ∈ Writer.wires defs F (ctx2 c p) w ↔ P) :
-    q ∈ Ket.wires defs F c (fam2 coef w) ↔ P := by
-  unfold fam2
+    q ∈ Ket.wires defs F c (HoareUnloop3Coherent.rdFam coef w) ↔ P := by
+  unfold HoareUnloop3Coherent.rdFam
   apply HoareLoop3A2Footprint.sum_mem_const defs F c "z" _ _ (2 ^ v "dim") q P
     (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
     (Nat.two_pow_pos _)

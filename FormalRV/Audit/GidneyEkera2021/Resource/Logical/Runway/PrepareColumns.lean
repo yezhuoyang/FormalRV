@@ -214,7 +214,7 @@ theorem toffIns_value (F : Nat) (c : Ctx) (Bs Cs Gs : SExpr) (bits cm G : Nat) (
   intro k hk
   have hp : ∀ f, SExpr.evalF ResourceProof.geDefs f (c1.withVar "p" ((k : ℕ) : ℂ)) (.var "p") =
       ((k : ℕ) : ℂ) := fun f ↦ by rw [evalF_var_any]; simp [Ctx.withVar, Ctx.lookupVar]
-  exact app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup (F + 2) _ _ _
+  exact app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup (F + 2) _ _ _
     (insW_value F _ bits cm G k hG hb hk (withVar_p _ k _ (by decide) _ lb)
       (withVar_p _ k _ (by decide) _ lc) (withVar_p _ k _ (by decide) _ lg) (hp))
 
@@ -270,7 +270,7 @@ theorem geInsertRunway_R_count_parsed (dim bits cm G p : Nat) (hb : 0 < bits) (h
   have lg := lv "gSep" G (by simp [c, Ctx.lookupVar, ctxOf, natEnv])
   have lp := lv "p" p (by simp [c, Ctx.lookupVar, ctxOf, natEnv])
   have hw := insW_value 61 c bits cm G p hG hb hp lb lc lg lp
-  have ht := app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup 63 c _ _ hw
+  have ht := app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _ hw
   intro key val hmem
   rw [rsIns_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem

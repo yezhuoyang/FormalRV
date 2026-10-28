@@ -419,7 +419,7 @@ theorem mcp_shift_wt (dim m bits N a ainv : Nat) (hb1 : 1 ≤ bits)
 theorem cell_outerRelabel (dim m bits N aa ainv k : Nat) (hk : k < m)
     (hb1 : 1 ≤ bits) (hdim : m + (4 * bits + 3) ≤ dim) :
     OuterRelabel dim (shCell dim m bits N aa ainv k)
-      (ctrlRelabel k (Gate.applyNat (mcpTripG m bits N aa ainv k))) := by
+      (Shor.ProgramAdapters.CircPairRail.cifSem k (Gate.applyNat (mcpTripG m bits N aa ainv k))) := by
   have hwt : Gate.WellTyped dim
       (gateShift m (modmult_MCP_gate bits N (mcpCst m N aa k) (mcpCst m N ainv k))) :=
     mcp_shift_wt dim m bits N (mcpCst m N aa k) (mcpCst m N ainv k) hb1 hdim

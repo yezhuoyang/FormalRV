@@ -41,7 +41,7 @@ structure L4Rel (v w : String → Nat) (W : List Nat) : Prop where
   f : w "f" = v "f"
   ell : w "ell" = v "ell"
   cb : w "cb" = cb4 v
-  band : w "W4" * stepSize w = l4W v
+  band : w "W4" * stepSize w = HoareUnloop3RecordSource.fourthWidth v
   W4pos : 0 < w "W4"
   res_pad : v "resBase" + 3 * (w "W4" * w "w4") ≤ v "top"
   addr_pp : v "addrBase" + w "w4" ≤ v "ppBase"
@@ -52,11 +52,11 @@ section l4
 variable (v w : String → Nat) (W : List Nat) (h : OPGeo v) (R : L4Rel v w W) (z y d : Nat)
 include h R
 
-theorem l4_bands : v "cb" ≤ cb3 v ∧ cb3 v ≤ cb4 v ∧ cb4 v + l4W v ≤ v "cb" + pW v := by
+theorem l4_bands : v "cb" ≤ cb3 v ∧ cb3 v ≤ cb4 v ∧ cb4 v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" + pW v := by
   unfold cb4 cb3 cb2 pW; omega
 
 /-- the third loop's records lie above the workspace, off the fourth loop's record band -/
-theorem l4_wtop (q : Nat) (hq : q ∈ W) : v "top" ≤ q ∧ ¬ (cb4 v ≤ q ∧ q < cb4 v + l4W v) := by
+theorem l4_wtop (q : Nat) (hq : q ∈ W) : v "top" ≤ q ∧ ¬ (cb4 v ≤ q ∧ q < cb4 v + HoareUnloop3RecordSource.fourthWidth v) := by
   have := h.top_cb; have hr := rb_ge' v h; have hb := one_prime_band v h
   have hc := l4_bands v w W h R
   rcases R.wpos q hq with h1 | h1 <;> omega
@@ -114,7 +114,7 @@ theorem l4_lab (e py k A : Nat) (hpy : py < 2 ^ (v "ell" + 1)) (q : Nat) (hq : q
   have := h.help_addr; have := h.addr_top; have := h.top_cb; have := h.rb_top
   have hrb := rb_ge' v h; have hb := one_prime_band v h; have hc := l4_bands v w W h R
   have := R.res_pad; have := R.addr_pp; have := R.pp_top
-  have hstep : stepSize w ≤ l4W v := R.band ▸ Nat.le_mul_of_pos_left _ R.W4pos
+  have hstep : stepSize w ≤ HoareUnloop3RecordSource.fourthWidth v := R.band ▸ Nat.le_mul_of_pos_left _ R.W4pos
   have p2 := Nat.two_pow_pos (w "w4")
   rw [canon4_res v w W h R z y d e py k hpy]
   set f := oneLab v W z y d e py k with hf

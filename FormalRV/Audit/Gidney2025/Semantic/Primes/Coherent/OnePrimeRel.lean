@@ -61,7 +61,7 @@ local macro "w3simp" " at " h:ident : tactic => `(tactic| simp only [w3v_dim, w3
 /-- the third loop's record span ends at the fourth loop's record base -/
 theorem w3_localEnd : HoareLoop3Layout.localEnd (w3v TB v) = cb4 v := by
   unfold HoareLoop3Layout.localEnd HoareLoop3Layout.firstSize HoareLoop3Layout.roundSize
-    HoareLoop3Layout.stepSize HoareLoop3State.recordCount cb4 l3W
+    HoareLoop3Layout.stepSize HoareLoop3State.recordCount cb4 HoareLoop3Coherent.spanN
   w3simp
   omega
 

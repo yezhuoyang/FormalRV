@@ -41,9 +41,9 @@ theorem wordsQ_reg (u : String → Nat) (G : PGeo u) (g g' : Nat → Bool)
   have := G.exp_dlog; have := G.dlog_acc; have := G.acc_res; have := G.res_help
   have := G.help_top; have := G.top_dim; have := G.mb_f
   unfold wordsQ
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inl ⟨by omega, by omega⟩)),
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+    FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))))]
 
 /-- the prime loop as a stage of the branch invariant, from its framed pair rows -/

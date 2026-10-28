@@ -57,7 +57,7 @@ theorem jacinto2026_gadget_rows
       some (sites, r) → sites ≤ Bmax → r ≤ Rmax →
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
       LocatedGround rs (ctPolicy ae) jcArtifact.gadgets f F' ae dim ab mb ma env (printed Tg) N V →
-      LocatedRow (blockOf d.art) xJC_defs F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
+      NoisyRow (blockOf d.art) xJC_defs F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) d.art.bound N := by
   have hg := gadgets_are_the_compilation
   rw [compileGadgetsW_raw false .plainOpen] at hg

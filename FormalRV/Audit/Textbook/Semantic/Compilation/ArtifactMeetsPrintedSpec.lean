@@ -269,7 +269,7 @@ theorem artifact_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N' : Square dim → Square dim),
       LocatedGround rs (ctPolicy []) vaArtifact.gadgets f F' [] dim ab mb ma
         (shorEnv m bits N aa ainv rec) vaArtifact.prog N' V →
-      LocatedRow vaRow vaRow_defs Fs
+      NoisyRow vaRow vaRow_defs Fs
         (withLoc (c.withVar "r" ((j : Nat) : ℂ)) rs.pL rs.pT rs.pI
           (SExpr.evalF vaNoise.defs Fs c vaNoise.nL) (SExpr.evalF vaNoise.defs Fs c vaNoise.nT)
           (V : ℂ))
@@ -321,11 +321,11 @@ theorem artifact_meets_printed_spec
   have hdN := (outcomesOnData_congr vaRow_defs locNames hde Fs cN c1 hagree (rec + m + m) _
     hfo).mpr hd'
   have hne : NoNe shShorReq.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + 2 * (SExpr.evalF vaRow_defs Fs cN lsumE).re ≤
+  have hEt : ε + 2 * (SExpr.evalF vaRow_defs Fs cN SpecText.programLterm).re ≤
       boundValue vaRow_defs Fs cN vaRow_traceNormError := by
     rw [row_bounds.1]
-    have h2 : (SExpr.evalF vaRow_defs Fs cN (.mul (.lit 2) lsumE)).re =
-        2 * (SExpr.evalF vaRow_defs Fs cN lsumE).re := by simp [SExpr.evalF]
+    have h2 : (SExpr.evalF vaRow_defs Fs cN (.mul (.lit 2) SpecText.programLterm)).re =
+        2 * (SExpr.evalF vaRow_defs Fs cN SpecText.programLterm).re := by simp [SExpr.evalF]
     simp only [boundValue, SExpr.evalF, Complex.add_re] at h2 ⊢
     linarith
   exact locatedRow_ext locNames hde hagree hfa hfe hfo happ' cNch hclose
@@ -338,12 +338,12 @@ theorem artifact_meets_printed_spec
 `pL * N_L + pT * N_T + pI * N_I`. -/
 theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N' : Square dim → Square dim}
-    (h : LocatedRow vaRow vaRow_defs F c dim D pool' vaRow_traceNormError N')
+    (h : NoisyRow vaRow vaRow_defs F c dim D pool' vaRow_traceNormError N')
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds vaRow_defs F c dim vaRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     (SExpr.evalF vaRow_defs F c shBound).re - (SExpr.evalF vaRow_defs F c qftBound).re -
-        (SExpr.evalF vaRow_defs F c lsumE).re ≤
+        (SExpr.evalF vaRow_defs F c SpecText.programLterm).re ≤
       (eventProb vaRow_defs F c dim (N' ρ) shPred).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
@@ -355,12 +355,12 @@ hypothesis `hrow` of the shot count (`Resource/Logical/ErrorBudget/Shots.lean`).
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N' : Square dim → Square dim} (N : Nat)
     (hN : SExpr.evalF vaRow_defs F c (SExpr.var "N") = (N : ℂ))
-    (h : LocatedRow vaRow vaRow_defs F c dim D pool' vaRow_traceNormError N')
+    (h : NoisyRow vaRow vaRow_defs F c dim D pool' vaRow_traceNormError N')
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds vaRow_defs F c dim vaRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     4 / (Real.pi ^ 2 * (FormalRV.SQIRPort.invFact N : ℝ)) -
-        (SExpr.evalF vaRow_defs F c qftBound).re - (SExpr.evalF vaRow_defs F c lsumE).re ≤
+        (SExpr.evalF vaRow_defs F c qftBound).re - (SExpr.evalF vaRow_defs F c SpecText.programLterm).re ≤
       (eventProb vaRow_defs F c dim (N' ρ) shPred).re := by
   have h1 := success_probability h ρ hv ha hcl
   rwa [FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shBound_re vaRow_defs F c N hN] at h1

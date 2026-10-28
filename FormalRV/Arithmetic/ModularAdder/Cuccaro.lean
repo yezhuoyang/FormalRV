@@ -1,6 +1,6 @@
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.ModularAdder.Cuccaro.Correctness
-import FormalRV.Arithmetic.ModularAdder.Cuccaro.TimeCount
+import FormalRV.Arithmetic.Cuccaro.CuccaroVariantsResource
 import FormalRV.Arithmetic.ModularAdder.Cuccaro.Resource
 
 /-!
@@ -9,7 +9,7 @@ import FormalRV.Arithmetic.ModularAdder.Cuccaro.Resource
 This module re-exports the Cuccaro/SQIR-style modular adder family that the verified modular multiplier
 and Shor use: `Cuccaro.Def` (the gates `sqir_style_modAddConst_clean_gate` and
 `sqir_style_controlledModAddConst_gate`), `Cuccaro.Correctness` (`cuccaroModAddConst_correct`,
-`cuccaroControlledModAddConst_correct`), `Cuccaro.TimeCount` (the `56 * bits` T-counts) and
+`cuccaroControlledModAddConst_correct`), `Cuccaro.CuccaroVariantsResource` (the `56 * bits` T-counts) and
 `Cuccaro.Resource` (the qubit budget `sqir_modmult_rev_anc bits`). It follows the same Def / Correctness /
 Resource layout as `ModularAdder.Gidney`, while the definitions and proofs themselves live under
 `FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag`. The live path is `ModMult.modmult_step_gate` →

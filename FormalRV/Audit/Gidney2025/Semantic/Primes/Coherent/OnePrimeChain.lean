@@ -224,8 +224,8 @@ theorem one_prime_chain :
     rcases List.mem_append.mp hx with h4 | h3
     · rw [HoareAddNoCarryCoherent.mem_recs] at h4
       obtain ⟨k, hk, rfl⟩ := h4
-      have hband : v "W4" * stepSize (w4v v) = l4W v := R4r.band
-      have h45 : cb5 v = cb4 v + l4W v := rfl
+      have hband : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v := R4r.band
+      have h45 : cb5 v = cb4 v + HoareUnloop3RecordSource.fourthWidth v := rfl
       refine ⟨⟨by omega, by omega⟩, fun q hq he ↦ ?_⟩
       rcases hWpos q hq with h5 | h5 <;> omega
     · exact ⟨by have := (hB3 x h3).1; omega, fun q hq ↦ hWB3 x h3 q hq⟩

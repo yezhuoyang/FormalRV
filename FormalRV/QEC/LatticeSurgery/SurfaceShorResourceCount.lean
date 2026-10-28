@@ -10,7 +10,7 @@ This module counts the physical resources of a surgery gadget's emitted circuit
 (`surgeryPhysQubits`, `surgeryCNOTs`, `surgeryMeasPerRound`, `surgeryRounds`, `surgeryTotalMeas`)
 and gives the exact counts for the verified surface-code logical-X̄ surgery `surface3_x_surgery`: 28
 physical qubits, 45 CNOTs and 14 measurements per round over 2 rounds (`surface3_phys_qubits` to
-`surface3_total_meas`, gated by `counted_surgery_is_verified`). It then composes the primitive's
+`surface3_total_meas`, gated by `surface3_x_surgery_verifies`). It then composes the primitive's
 per-patch qubit count and distance with a Toffoli count through the `surfaceModel` cost model
 (`shor_surface_qubits`, `shor_surface_time`, `ctl_adder4_surface_qubits`,
 `ctl_adder4_surface_time`). That composition is a parametric estimate, not an enumeration of the
@@ -77,14 +77,6 @@ def surgeryTotalMeas (g : SurgeryGadget) : Nat :=
   surgeryMeasPerRound g * surgeryRounds g
 
 /-! ## Part B — the VERIFIED surface3 X̄ surgery, counted exactly -/
-
-/-- The counted primitive is the structurally-verified gadget.  Its full semantic
-    correctness (it MEASURES the logical X̄) is `surface3_x_surgery_measures_logicalX`;
-    we re-expose the structural verifier here as the gate that the resource count
-    is allowed to proceed. -/
-theorem counted_surgery_is_verified :
-    SurgeryGadget.verify_surgery_gadget surface3_x_surgery = true :=
-  surface3_x_surgery_verifies
 
 /-- The [[13,1,3]] logical-X̄ lattice surgery uses **28 physical qubits**
     (14 data+ancilla + 8 X-syndrome + 6 Z-syndrome ancillas). -/

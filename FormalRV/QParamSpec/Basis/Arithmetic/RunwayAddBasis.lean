@@ -190,7 +190,7 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
           rw [if_pos (by omega)]
           simp only [raGt]
           rw [relocAdder_applyNat _ _ _ hv, ← hsum,
-            FormalRV.Arithmetic.BabbushQROM.decodeReg_testBit
+            FormalRV.Arithmetic.decodeReg_testBit
               (fun i => raAcc runBase pieceLen k + i) pieceLen _ i hi]
         · -- EVERY OTHER TRIP — framed away, and the `if` does not move
           rw [raGt_frame runBase P pieceLen k hkP _ _

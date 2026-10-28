@@ -39,11 +39,6 @@ open ReadoutGraphSupport (Meets supported_of_satCells satCells_of_marginal meets
 open HoareLoop1CopyCells (wordCells)
 open scoped BigOperators ComplexOrder
 
-theorem superOf_pairs {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) :
-    superOf dim S α F = ∑ p ∈ S ×ˢ S, (α p.1 * star (α p.2)) • outerOf dim (F p.1) (F p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
 /-- The loop-4 label reads its spectator word only off every band it names. -/
 theorem lab0_sp_eq (w : String → Nat) (sp sp' : Nat → Bool) (a r q : Nat)
     (hq : Outside w q → sp q = sp' q) : lab0 w sp a r q = lab0 w sp' a r q := by
@@ -124,7 +119,6 @@ theorem label_step (v : String → Nat) (p : HoareLoop4Family.Index) (k a : Nat)
   HoareLoop4LoopLabels.lab0_stepValues v p.1 a p.2.1 k 0 hz
 
 
-#verify_clean superOf_pairs
 #verify_clean lab0_sp_eq
 #verify_clean lab0_meets_cells
 #verify_clean accW_lab0

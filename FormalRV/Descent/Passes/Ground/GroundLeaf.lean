@@ -486,7 +486,7 @@ theorem groundBlock_allocated (cfg : Placement) (hc : ClosedCfg cfg ae) (dim : N
         (by rw [tmplAfter_base cfg stN ae [] _ (groundRot env ae r) hr.2,
               primAfter_base cfg stL ae env r hr.2, prep_groundRot]
             omega)
-      have happ := allocated_append hhead htail
+      have happ := QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ hhead htail
       simp only [scopedBlock, blockAfter]
       cases rs with
       | nil =>

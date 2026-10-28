@@ -1,3 +1,4 @@
+import FormalRV.QParamSpecPPM.Capsules.HCompilation
 import FormalRV.QParamSpecPPM.Capsules.GenericTSupport
 import FormalRV.QParamSpecPPM.Certificates.ExactRunComposition
 
@@ -5,7 +6,7 @@ import FormalRV.QParamSpecPPM.Certificates.ExactRunComposition
 # One primitive rotation with a concrete resource contract
 
 This module describes one actual primitive rotation with a concrete resource contract: its data wires
-(`dataWires`, `DataValid`), its `depth`, ancilla and record slots (`ancilla`, `slot`), its `clean` and
+(`dataWires`, `DataValid`), its `depth`, ancilla and record slots (`HCompilation.ancilla`, `HCompilation.record`), its `clean` and
 `touched` wires, its `command`, `junk` and final cursor `after`, packaged as a `step`, and the resource
 side condition `ResourcesReady`. It proves `allocated` and `certificate`. Arbitrary merged runs use the
 same definitions rather than duplicating the T and quarter gadget proofs.
@@ -32,26 +33,22 @@ structure DataValid (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (dim : Nat)
   bounded : ∀ f ∈ r.axis, cfg.dataOff.eval env aenv + f.qubit.eval env aenv < dim
 
 def depth (r : RotSym) : Nat := r.exp.eval [] []
-def ancilla (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (site : GExpr) (i : Nat) : Nat :=
-  cfg.ancBase.eval env aenv + (site.eval env aenv + i)
-def slot (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv) (i : Nat) : Nat :=
-  cfg.mBase.eval env aenv + (st.base.eval env aenv + i)
 
 section
 variable (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv) (site : GExpr)
-local notation "A" => ancilla cfg env aenv site 0
-local notation "B" => ancilla cfg env aenv site 1
-local notation "C" => ancilla cfg env aenv site 2
+local notation "A" => HCompilation.ancilla cfg env aenv site 0
+local notation "B" => HCompilation.ancilla cfg env aenv site 1
+local notation "C" => HCompilation.ancilla cfg env aenv site 2
 local notation "M" => cfg.measAnc.eval env aenv
-local notation "s0" => slot cfg st env aenv 0
-local notation "s1" => slot cfg st env aenv 1
-local notation "s2" => slot cfg st env aenv 2
-local notation "s3" => slot cfg st env aenv 3
-local notation "s4" => slot cfg st env aenv 4
-local notation "s5" => slot cfg st env aenv 5
-local notation "s6" => slot cfg st env aenv 6
-local notation "s7" => slot cfg st env aenv 7
-local notation "s8" => slot cfg st env aenv 8
+local notation "s0" => HCompilation.record cfg st env aenv 0
+local notation "s1" => HCompilation.record cfg st env aenv 1
+local notation "s2" => HCompilation.record cfg st env aenv 2
+local notation "s3" => HCompilation.record cfg st env aenv 3
+local notation "s4" => HCompilation.record cfg st env aenv 4
+local notation "s5" => HCompilation.record cfg st env aenv 5
+local notation "s6" => HCompilation.record cfg st env aenv 6
+local notation "s7" => HCompilation.record cfg st env aenv 7
+local notation "s8" => HCompilation.record cfg st env aenv 8
 
 def clean (r : RotSym) : List Nat := match depth r with
   | 2 => [M, s0, s1, s2]
@@ -133,14 +130,14 @@ theorem certificate (dim : Nat) (r : RotSym) (hc : closedE r.exp = true)
       GenericFrameCapsule.depth_one aenv dim env cfg.ancBase cfg.dataOff r (hd'.trans hz)
         hd.quantum hd.distinct hd.bounded []
   · simp only [ResourcesReady, hz] at hr
-    simpa only [clean, command, junk, hz, ancilla, slot, Nat.add_zero, Nat.add_assoc] using
+    simpa only [clean, command, junk, hz, HCompilation.ancilla, HCompilation.record, Nat.add_zero, Nat.add_assoc] using
       GenericQuarterCapsule.quarter cfg st aenv dim env site r (hd'.trans hz)
         hd.quantum hd.distinct hd.bounded hr.1 hr.2
   · cases hn : r.neg with
     | false =>
       simp only [ResourcesReady, hz, hn, Bool.false_eq_true, if_false] at hr
       obtain ⟨ha, hb, hf, hs⟩ := hr
-      simpa only [clean, command, junk, hz, hn, Bool.false_eq_true, if_false, ancilla, slot,
+      simpa only [clean, command, junk, hz, hn, Bool.false_eq_true, if_false, HCompilation.ancilla, HCompilation.record,
         TInjectionPin.record, advance, nexpr_eval, Nat.add_zero, Nat.add_assoc] using
         GenericTCapsule.positive cfg st aenv dim env site (.add site (.lit 1))
           (.add site (.lit 2)) r hn (hd'.trans hz) hd.quantum hd.distinct hd.bounded
@@ -148,7 +145,7 @@ theorem certificate (dim : Nat) (r : RotSym) (hc : closedE r.exp = true)
     | true =>
       simp only [ResourcesReady, hz, hn, if_true] at hr
       obtain ⟨ha, hb, hf, hC, hs, hfA, hfB⟩ := hr
-      simpa only [clean, command, junk, hz, hn, if_true, ancilla, slot,
+      simpa only [clean, command, junk, hz, hn, if_true, HCompilation.ancilla, HCompilation.record,
         TInjectionPin.record, advance, nexpr_eval, Nat.add_zero, Nat.add_assoc] using
         GenericTCapsule.negative cfg st aenv dim env site (.add site (.lit 1))
           (.add site (.lit 2)) r hn (hd'.trans hz) hd.quantum hd.distinct hd.bounded

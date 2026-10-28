@@ -61,9 +61,9 @@ theorem words1_reg (w : String → Nat) (hexp : w "expBase" + w "m" ≤ w "dim")
     (hdl : w "dlogBase" + 3 * w "D" ≤ w "dim") (f f' : Nat → Bool)
     (h : ∀ q, q < w "dim" → Reg1 w q → f q = f' q) : words1 w f = words1 w f' := by
   unfold words1
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inl ⟨by omega, by omega⟩)),
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+    FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inr (Or.inl ⟨by omega, by omega⟩)))]
 
 /-- the first loop as a stage of the branch invariant, from its parsed row -/

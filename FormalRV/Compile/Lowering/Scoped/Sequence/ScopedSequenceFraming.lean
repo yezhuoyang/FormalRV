@@ -57,7 +57,7 @@ noncomputable def construct (d : Lowered cfg depth before source output)
       have selected : above < result.pair.2 := of_decide_eq_true fresh
       refine ⟨.seq (.atom ((result.move offset above).action env)) .skip,
         .primitive (.conditional _ _) ?_ .nil,
-        .cons (.atom (ScopedLeafFraming.reflexive _ _ _)) .nil⟩
+        .cons (.atom (TargetReplayEquivalence.atom_refl _)) .nil⟩
       unfold ScopedConditional.Result.instruction
       rw [← CallAtomicCorrespondence.conditional env offset above result.target
         (.bits .cRec result.pair.1 result.pair.2) operands (by
@@ -71,7 +71,7 @@ noncomputable def construct (d : Lowered cfg depth before source output)
       have selected : above < result.pair.2 := of_decide_eq_true fresh
       refine ⟨.seq (.atom (result.action offset above env)) .skip,
         .primitive (.conditional _ _) ?_ .nil,
-        .cons (.atom (ScopedLeafFraming.reflexive _ _ _)) .nil⟩
+        .cons (.atom (TargetReplayEquivalence.atom_refl _)) .nil⟩
       unfold ScopedFamilyConditional.Result.instruction
       rw [← CallAtomicCorrespondence.conditional env offset above result.target
         (.bits .cRec result.pair.1 result.pair.2) operands (by

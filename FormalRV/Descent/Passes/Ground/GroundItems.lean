@@ -1,3 +1,4 @@
+import FormalRV.Descent.Passes.MapInline.MapInlineAt
 import FormalRV.Descent.Passes.Ground.GroundLeaf
 import FormalRV.QParamSpecPPM.ScopedPackets.SingleZMeasurement
 
@@ -309,37 +310,33 @@ end Meas
 
 /-! ## Substitution by nothing -/
 
-theorem nexpr_subst_nil : ∀ e : GExpr, e.subst [] = e := by
-  intro e
-  induction e <;> simp_all [FormalRV.Symbolic.NExpr.subst]
-
 theorem gpred_subst_nil (p : GPred) : p.subst [] = p := by
-  cases p <;> simp [GPred.subst, nexpr_subst_nil]
+  cases p <;> simp [GPred.subst, MapInline.subst_nil]
 
 theorem csite_subst_nil (c : CSite) : c.subst [] = c := by
-  cases c; simp [CSite.subst, nexpr_subst_nil]
+  cases c; simp [CSite.subst, MapInline.subst_nil]
 
 theorem map_subst_nil (m : MapExpr) : m.subst [] = m := by
-  cases m <;> simp [MapExpr.subst, nexpr_subst_nil]
+  cases m <;> simp [MapExpr.subst, MapInline.subst_nil]
 
 /-- The scoper's hygiene renaming, with nothing to avoid and nothing to substitute, is the
 identity. -/
 theorem substEWithAvoid_nil : ∀ p : QParamPPMAST, p.substEWithAvoid [] [] = p := by
   intro p
   induction p with
-  | gate g => cases g <;> simp [QParamPPMAST.substEWithAvoid, nexpr_subst_nil]
-  | rot r => simp [QParamPPMAST.substEWithAvoid, nexpr_subst_nil]
-  | frameC r => simp [QParamPPMAST.substEWithAvoid, nexpr_subst_nil]
+  | gate g => cases g <;> simp [QParamPPMAST.substEWithAvoid, MapInline.subst_nil]
+  | rot r => simp [QParamPPMAST.substEWithAvoid, MapInline.subst_nil]
+  | frameC r => simp [QParamPPMAST.substEWithAvoid, MapInline.subst_nil]
   | forRange v l h b ih =>
-      simp [QParamPPMAST.substEWithAvoid, QParamPPMAST.underBinder, nexpr_subst_nil, ih]
+      simp [QParamPPMAST.substEWithAvoid, QParamPPMAST.underBinder, MapInline.subst_nil, ih]
   | forRangeH v l h b ih =>
-      simp [QParamPPMAST.substEWithAvoid, QParamPPMAST.underBinder, nexpr_subst_nil, ih]
+      simp [QParamPPMAST.substEWithAvoid, QParamPPMAST.underBinder, MapInline.subst_nil, ih]
   | forRangeDown v h b ih =>
-      simp [QParamPPMAST.substEWithAvoid, QParamPPMAST.underBinder, nexpr_subst_nil, ih]
+      simp [QParamPPMAST.substEWithAvoid, QParamPPMAST.underBinder, MapInline.subst_nil, ih]
   | parityC v n s q d =>
-      simp [QParamPPMAST.substEWithAvoid, QParamPPMAST.underBinder, nexpr_subst_nil,
+      simp [QParamPPMAST.substEWithAvoid, QParamPPMAST.underBinder, MapInline.subst_nil,
         gpred_subst_nil, csite_subst_nil]
-  | _ => simp_all [QParamPPMAST.substEWithAvoid, nexpr_subst_nil, gpred_subst_nil,
+  | _ => simp_all [QParamPPMAST.substEWithAvoid, MapInline.subst_nil, gpred_subst_nil,
       map_subst_nil, csite_subst_nil]
 
 /-! ## A stream of loop trips -/
@@ -400,7 +397,7 @@ theorem loop_acc (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : 
         envOf Lk E Bmax Rmax hD hRM hM ks (List.nodup_cons.mp hnd).2
         (fun j hj ↦ trip j (List.mem_cons_of_mem k hj)) s1 b1 a1 hc1
       refine ⟨o1 ++ o2, b2, a2, s2, ?_, hc2, by omega, by omega,
-        ⟨_, allocated_append hq1 hq2⟩, fun hB hR ↦ ?_⟩
+        ⟨_, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ hq1 hq2⟩, fun hB hR ↦ ?_⟩
       · obtain ⟨F1, h1⟩ := h1s
         obtain ⟨F2, h2⟩ := h2s
         exact ⟨max F1 F2, fun F hF ↦ by
@@ -421,7 +418,7 @@ theorem loop_acc (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : 
         simp [X']
       have hε : e1 + e2 ≤ ((k :: ks).map E).sum := by
         simp only [List.map_cons, List.sum_cons]; linarith
-      refine ⟨Com.useq P1 P2, X', e1 + e2, hε, allocated_append g1.allocated ha2, ?_, ?_⟩
+      refine ⟨Com.useq P1 P2, X', e1 + e2, hε, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ g1.allocated ha2, ?_, ?_⟩
       · rw [e]; exact hcap.ideal_congr (c_eval_useq_fn _ _)
       · intro j hj
         rcases List.mem_cons.mp hj with rfl | hj

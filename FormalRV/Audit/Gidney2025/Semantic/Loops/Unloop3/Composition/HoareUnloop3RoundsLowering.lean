@@ -71,9 +71,9 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
 theorem trip_args (v : String → Nat) (u2 : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (roundArgs.map (fun e ↦ e.subst (substitution v))).map
       (fun e ↦ e.eval (("u2", u2) :: env) aenv) =
-      HoareUnloop3RoundLowering.params.map (trip v u2) := by
+      HoareUnloop3HalfLowering.paramsB.map (trip v u2) := by
   simp [roundArgs, roundG, widthG, HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG,
-    substitution, params, HoareUnloop3RoundLowering.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, trip,
+    substitution, params, HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst, nexpr_eval, trip,
     bandWidth]
 
 theorem round_ground : groundAfter gGadgets 43 roundCall = true := by decide

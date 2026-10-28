@@ -33,7 +33,7 @@ theorem zc_all (ws : List Nat) (P : Nat → Prop) (h : ∀ q ∈ ws, P q) : ∀ 
   intro p hp; obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp; exact h q hq
 
 theorem wc_all (a n m : Nat) (P : Nat → Prop) (h : ∀ t < n, P (a + t)) :
-    ∀ p ∈ wc a n m, P p.1 := by
+    ∀ p ∈ wordBandCells a n m, P p.1 := by
   intro p hp; obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hp; exact h t (List.mem_range.mp ht)
 
 theorem app_all (L M : List (Nat × Bool)) (P : Nat → Prop) (hL : ∀ p ∈ L, P p.1)

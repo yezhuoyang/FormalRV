@@ -103,17 +103,9 @@ abbrev walkThr (d : Nat) : Nat := 8 * d + 3
 
 Naming them is not cosmetic: the `show` below has to reproduce a SEVEN-statement right-nested
 chain exactly, and a mis-grouped parenthesis in that term reads as a wrong cost rather than as a
-syntax error. -/
+syntax error.  The X, CCX and CX cells are the Gray walk's (`gX`, `gCCX`, `gCX`). -/
 
-abbrev nX (i : Nat) : Circ :=
-  Circ.X (GExpr.add (GExpr.lit 1) (GExpr.mul (GExpr.lit 2) (GExpr.lit i)))
-
-abbrev nCCX (i pa : Nat) : Circ :=
-  Circ.CCX (GExpr.lit pa) (GExpr.add (GExpr.lit 1) (GExpr.mul (GExpr.lit 2) (GExpr.lit i)))
-    (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit i)) (GExpr.lit 2))
-
-abbrev nCX (i pa : Nat) : Circ :=
-  Circ.CX (GExpr.lit pa) (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit i)) (GExpr.lit 2))
+open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gX gCCX gCX)
 
 /-- the recursive call AS THE BODY WRITES IT — `d + 1 − 1`, `i + 1`, `2·i + 2` as EXPRESSIONS. -/
 abbrev nREC (d i : Nat) : Circ :=
@@ -176,24 +168,24 @@ theorem walk_hs (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env lenv : VarEn
     rw [walk_args_norm G hG aenv env g d i]
     have h8 : g + 9 - 8 = g + 1 := by omega
     rw [h8] at hb; exact hb
-  have hx1 : Circ.cost? lenv aenv (elabAt G aenv (g+6) env (nX i))
+  have hx1 : Circ.cost? lenv aenv (elabAt G aenv (g+6) env (gX i))
       = some ({ cliff := 1 } : Cost) := rfl
-  have hc1 : Circ.cost? lenv aenv (elabAt G aenv (g+5) env (nCCX i pa))
+  have hc1 : Circ.cost? lenv aenv (elabAt G aenv (g+5) env (gCCX i pa))
       = some ({ t := 7, toff := 1 } : Cost) := rfl
-  have hx2 : Circ.cost? lenv aenv (elabAt G aenv (g+4) env (nX i))
+  have hx2 : Circ.cost? lenv aenv (elabAt G aenv (g+4) env (gX i))
       = some ({ cliff := 1 } : Cost) := rfl
-  have hcx : Circ.cost? lenv aenv (elabAt G aenv (g+2) env (nCX i pa))
+  have hcx : Circ.cost? lenv aenv (elabAt G aenv (g+2) env (gCX i pa))
       = some ({ cliff := 1 } : Cost) := rfl
-  have hc2 : Circ.cost? lenv aenv (elabAt G aenv (g+1) env (nCCX i pa))
+  have hc2 : Circ.cost? lenv aenv (elabAt G aenv (g+1) env (gCCX i pa))
       = some ({ t := 7, toff := 1 } : Cost) := rfl
   have hpeel : walkC G aenv env (d+1) (g+9) (i, pa)
-      = Circ.seq (elabAt G aenv (g+6) env (nX i))
-        (Circ.seq (elabAt G aenv (g+5) env (nCCX i pa))
-          (Circ.seq (elabAt G aenv (g+4) env (nX i))
+      = Circ.seq (elabAt G aenv (g+6) env (gX i))
+        (Circ.seq (elabAt G aenv (g+5) env (gCCX i pa))
+          (Circ.seq (elabAt G aenv (g+4) env (gX i))
             (Circ.seq (elabAt G aenv (g+3) env (nREC d i))
-              (Circ.seq (elabAt G aenv (g+2) env (nCX i pa))
+              (Circ.seq (elabAt G aenv (g+2) env (gCX i pa))
                 (Circ.seq (elabAt G aenv (g+1) env (nREC d i))
-                  (elabAt G aenv (g+1) env (nCCX i pa))))))) := by
+                  (elabAt G aenv (g+1) env (gCCX i pa))))))) := by
     show elabAt G aenv (g+9) env (Circ.call "phPhaseWalkSkeleton"
         [GExpr.lit (d+1), GExpr.lit i, GExpr.lit pa] MapExpr.idM) = _
     rw [FormalRV.QParam.elab_call_idM (genv := G) (aenv := aenv) (f := g+8) (env := env)

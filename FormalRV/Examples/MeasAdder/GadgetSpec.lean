@@ -291,15 +291,6 @@ def Encodes (env : VarEnv) (a b : Nat) (f : Nat → Bool) : Prop :=
     ∧ (∀ i, i < nOf env → f (carry_idx i) = false)
     ∧ (∀ i, i < nOf env → f (cbOf env + i) = false)
 
-/-- `adder_input_F` is `false` everywhere above the data band — its own `decide (k / 3 < n)`
-guard.  Needed for clause 6 of `Encodes`, and stated separately because it is a fact about
-`RippleCarryAdderSpec`'s encoder rather than about this gadget. -/
-theorem adder_input_F_eq_false_of_band_le (n a b k : Nat) (h : 3 * n ≤ k) :
-    adder_input_F n a b k = false := by
-  have hd : ¬ (k / 3 < n) := by omega
-  rcases (show k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 by omega) with h3 | h3 | h3 <;>
-    simp [adder_input_F, h3, hd]
-
 /-- **`S`'s AND `A1`'s PRECONDITION IS INHABITED — BY THE FILE'S OWN ENCODER.**
 
 The anti-vacuity companion to `measAdder_W_inhabited`: `W` having a point is worthless if
@@ -323,7 +314,7 @@ theorem measAdder_Encodes_at_the_encoder (n a b : Nat) (ha : a < 2 ^ n) (hb : b 
   · intro i hi; simp [adder_input_F, carry_idx]
   · intro i hi
     rw [hn] at hi; rw [hc]
-    exact adder_input_F_eq_false_of_band_le n a b (3 * n + i) (by omega)
+    exact FormalRV.Arithmetic.adder_input_F_at_high n a b (3 * n + i) (by omega)
 
 /-! ## §2. `S` — semantic action, on the canonical path, ∀-parametric
 

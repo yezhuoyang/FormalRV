@@ -63,7 +63,7 @@ theorem packed_recoverable_ge (ℓ m d A r₀ : Nat) (hℓm : 5 ≤ ℓ + m) (hA
         (if Recoverable ℓ m d A r₀ (v % 2 ^ (ℓ + m)) (v / 2 ^ (ℓ + m)) then 0
           else ehProb ℓ m d (v % 2 ^ (ℓ + m)) (v / 2 ^ (ℓ + m))) := by
     intro v hv
-    rw [bitWord_testBit_mod, bitWord_testBit_high _ _ _ (Finset.mem_range.mp hv)]
+    rw [QParamSpec.Hoare.bitWord_testBit_mod, bitWord_testBit_high _ _ _ (Finset.mem_range.mp hv)]
     split_ifs <;> ring
   rw [Finset.sum_congr rfl hdec, Finset.sum_sub_distrib, htot,
     sum_packed_words ℓ m (fun j k ↦ if Recoverable ℓ m d A r₀ j k then 0 else ehProb ℓ m d j k)]

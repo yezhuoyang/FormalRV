@@ -6,7 +6,7 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.ChainQcla
 
 This module serves the proof of the parsed `qclaCarry` and `qclaCarryInv` rows by sequencing the parsed
 rounds rows (`qclaPRounds ⨾ qclaGRounds ⨾ qclaCRounds ⨾ qclaPRoundsInv`, and the inverse order). It proves
-the words at the seams (`bitWord_ext`, `cTreeWordN_top`, `cTreeWordN_bottom`) and defines the carry rows'
+the words at the seams (`bitWord_congr`, `cTreeWordN_top`, `cTreeWordN_bottom`) and defines the carry rows'
 layout `CarryLayout` with `CarryLayout.rounds` and `RGCtx.rounds`. The cell-step reading of the rounds
 rows, the propagate rounds' locality and the two carry rows themselves are not proved in this module.
 -/
@@ -35,18 +35,11 @@ open FormalRV.Audit.CainXu2026.QclaGCRoundsRow (RGCtx)
 
 /-! ## §2 The words at the seams -/
 
-theorem bitWord_ext (b b' : Nat → Bool) :
-    ∀ w, (∀ j, j < w → b j = b' j) → bitWord b w = bitWord b' w
-  | 0, _ => rfl
-  | w + 1, h => by
-    show bitWord b w + (if b w then 2 ^ w else 0) = bitWord b' w + (if b' w then 2 ^ w else 0)
-    rw [bitWord_ext b b' w (fun j hj => h j (by omega)), h w (by omega)]
-
 /-- the last generate level leaves the carry word the carry levels start from -/
 theorem cTreeWordN_top (n lg p g : Nat) (hhi : n < 2 * 2 ^ lg) :
     cTreeWordN lg n p g = gTreeWordN lg n p g := by
   unfold cTreeWordN gTreeWordN
-  apply bitWord_ext
+  apply bitWord_congr
   intro j hj
   by_cases hj0 : j = 0
   · subst hj0; rw [cTreeBitB_wire0, gTreeBitB_wire0]
@@ -92,7 +85,7 @@ theorem cTreeWordN_top (n lg p g : Nat) (hhi : n < 2 * 2 ^ lg) :
 /-- once every carry level has run the `qz` band is the carry word the row states -/
 theorem cTreeWordN_bottom (n p g : Nat) : cTreeWordN 0 n p g = bitWord (cPG p g) (n + 1) := by
   unfold cTreeWordN
-  apply bitWord_ext
+  apply bitWord_congr
   intro j hj
   by_cases hj0 : j = 0
   · subst hj0; rw [cTreeBitB_wire0]; rfl

@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4Release
 /-!
 # Fourth-step releases retaining only the used records
 
-Both fourth-step releases consume their source rows and retain only the used records. `records_marginal`
+Both fourth-step releases consume their source rows and retain only the used records. `Loop1ProductRows.records_marginal`
 transports equal marginals through the release records, and `release_low` and `release_high` give the two
 releases' marginals on a coherent family.
 -/
@@ -25,23 +25,6 @@ open HoareLoop4ProductConsume (values context context_values release_geometry)
 open HoareLoop4ReleaseLabels
 open HoareAddNoCarryCoherent (recs mem_recs)
 
-theorem records_marginal (v : String → Nat)
-    (hfit : HoareProductReleaseConsume.endRecord v ≤ v "dim")
-    (rho sigma : DensityMat (v "dim"))
-    (hh : forgetRest (v "dim") (HoareProductReleaseConsume.records v) rho =
-      forgetRest (v "dim") (HoareProductReleaseConsume.records v) sigma) :
-    forgetRest (v "dim") (recs (v "cb") (2 ^ v "k" - v "k" - 1)) rho =
-      forgetRest (v "dim") (recs (v "cb") (2 ^ v "k" - v "k" - 1)) sigma := by
-  have absorb := forgetRest_absorb_subset (v "dim") (HoareProductReleaseConsume.records v)
-    (recs (v "cb") (2 ^ v "k" - v "k" - 1)) (fun q hq ↦ by
-      have hb := (HoareProductReleaseConsume.records_mem v hfit q).mp hq
-      exact (mem_recs _ _ q).mpr ⟨q - v "cb", by
-        unfold HoareProductReleaseConsume.endRecord at hb
-        omega, by omega⟩) (fun q hq ↦
-      ((HoareProductReleaseConsume.records_mem v hfit q).mp hq).2.trans_le hfit)
-  have he := congrArg (forgetRest (v "dim") (recs (v "cb") (2 ^ v "k" - v "k" - 1))) hh
-  simpa only [absorb] using he
-
 section Release
 variable {ι : Type} (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -60,7 +43,7 @@ theorem release_low
       forgetRest (v "dim") (recs (relBase v) (relW v))
         (superOf (v "dim") S α (fun x ↦ g14 v tanf (sp x) (a x) (r x) m1 m m2)) := by
   obtain ⟨hsep, hcb, hfit⟩ := release_geometry v h false
-  apply records_marginal (values v false) hfit
+  apply Loop1ProductRows.records_marginal (values v false) hfit
   refine HoareProductActionConsume.release_on_action F (context c v false) (values v false)
     (context_values c v false hv) hsep hcb hfit S α _ ?_ ?_ (relLCmd v) row
   · intro x hx j hj
@@ -78,7 +61,7 @@ theorem release_high
       forgetRest (v "dim") (recs (relBase v + relW v) (relWH v))
         (superOf (v "dim") S α (fun x ↦ g15 v tanf (sp x) (a x) (r x) m1 m m2)) := by
   obtain ⟨hsep, hcb, hfit⟩ := release_geometry v h true
-  apply records_marginal (values v true) hfit
+  apply Loop1ProductRows.records_marginal (values v true) hfit
   refine HoareProductActionConsume.release_on_action F (context c v true) (values v true)
     (context_values c v true hv) hsep hcb hfit S α _ ?_ ?_ (relHCmd v) row
   · intro x hx j hj
@@ -89,7 +72,6 @@ theorem release_high
 
 end Release
 
-#verify_clean records_marginal
 #verify_clean release_low
 #verify_clean release_high
 

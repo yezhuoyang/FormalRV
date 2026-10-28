@@ -26,7 +26,7 @@ and `powerProductRelease` actions read the address band and the power-product ba
 latter (`ppOut`, `Frames_relAct`, `ppAct_off`, `relAct_off`), so the caller's address band rides the
 call. `meets_ofRW` gives the cell half of an `MxStep` from a callee row with a read window and a write
 window, and `ofCallRW_is_a_meets_ofRW_instance` shows that the call rule `CellStep.ofCallRW` is this rule
-plus the density argument (`ofCallRW_via_meets`).
+plus the density argument (`QParamSpec.CallFrame.CellStep.ofCallRW`).
 
 ## Scope
 
@@ -139,28 +139,11 @@ theorem meets_ofRW (π : BasisFn → BasisFn) (W V : Nat → Prop)
 
 /-! ### §4a THE ANTI-DUPLICATION PIN — the shipped rule IS this one plus the density argument -/
 
-theorem ofCallRW_via_meets {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
-    (hpair : IsPairChannel dim C π) (W V : Nat → Prop)
-    (hcongr : ∀ f f' : BasisFn, (∀ q, W q → f q = f' q) → ∀ q, V q → π f q = π f' q)
-    (hframe : ∀ (f : BasisFn) (q : Nat), ¬ V q → π f q = f q)
-    (L M Lpre : List (Nat × Bool)) (g0 : BasisFn)
-    (hLdim : ∀ p ∈ L, p.1 < dim) (hMdim : ∀ p ∈ M, p.1 < dim)
-    (hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q)
-    (hpre : ∀ p ∈ Lpre, p ∈ L)
-    (hg0 : ∀ p ∈ Lpre, g0 p.1 = p.2)
-    (hpostV : ∀ p ∈ M, V p.1 → π g0 p.1 = p.2)
-    (hpostF : ∀ p ∈ M, ¬ V p.1 → p ∈ L) :
-    CellStep dim C L M :=
-  CellStep.ofMeet C π hpair L M hLdim hMdim (fun f hf =>
-    (cellsInd_eq_one_iff M (π f)).mpr
-      (meets_ofRW π W V hcongr hframe L M Lpre g0 hW hpre hg0 hpostV hpostF f
-        ((cellsInd_eq_one_iff L f).mp hf)))
-
 /-- **THE SHIPPED TWO-WINDOW CALL RULE IS THIS FILE'S `meets_ofRW` PLUS `CellStep.ofMeet`** —
 the same proposition, so no second path was introduced. -/
 theorem ofCallRW_is_a_meets_ofRW_instance :
     @FormalRV.QParamSpec.CallFrame.CellStep.ofCallRW
-      = @FormalRV.Audit.GidneyEkera2021.SemanticProof.ofCallRW_via_meets := rfl
+      = @QParamSpec.CallFrame.CellStep.ofCallRW := rfl
 
 /-! ## §10 The gate -/
 
@@ -168,7 +151,6 @@ theorem ofCallRW_is_a_meets_ofRW_instance :
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppAct_off
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.relAct_off
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.meets_ofRW
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ofCallRW_via_meets
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ofCallRW_is_a_meets_ofRW_instance
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof

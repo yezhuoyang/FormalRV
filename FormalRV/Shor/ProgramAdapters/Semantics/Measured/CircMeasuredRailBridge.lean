@@ -488,18 +488,6 @@ deterministically, so the conditional's channel is an `if` on that slot, full st
 CLAIM RESTATED throughout §8: every `off + c.eval env aenv` below is now `c.eval env aenv`.  The
 `off` parameter survives because the BODY is still offset-shifted — a body acts on qubits. -/
 
-/-- The classical conditional's density image: a two-branch measurement of the RECORD SLOT whose
-else-branch is `skip`. -/
-theorem cif_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
-    (c : GExpr) (b : Circ) (B : BaseCom dim)
-    (hb : b.toBaseCom aenv dim env off = some B) :
-    (Circ.cif c b).toBaseCom aenv dim env off
-      = some (Com.meas (c.eval env aenv) B Com.cskip) := by
-  show (match b.toBaseCom aenv dim env off with
-    | some x => some (Com.meas (c.eval env aenv) x Com.cskip)
-    | none => none) = _
-  rw [hb]
-
 /-- **THE CLASSICAL CONDITIONAL'S CHANNEL.**  On a basis state, `Circ.cif c b` applies `b`'s
 channel exactly when the record slot `c` is set, and is the identity otherwise — deterministically,
 with no mixing. -/
@@ -511,7 +499,7 @@ theorem cif_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
     ∃ C : BaseCom dim, (Circ.cif c b).toBaseCom aenv dim env off = some C
       ∧ c_eval C (pureOf dim f)
         = pureOf dim (if f (c.eval env aenv) then f' else f) := by
-  refine ⟨_, cif_toBaseCom dim aenv env off c b B hb, ?_⟩
+  refine ⟨_, CircBaseComBridge.cif_toBaseCom dim aenv env off c b B hb, ?_⟩
   rw [c_eval_meas_pureOf dim _ hc B Com.cskip f]
   by_cases h : f (c.eval env aenv) = true
   · rw [if_pos h, if_pos h]; exact hB
@@ -531,7 +519,7 @@ theorem cif_channel_skip (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (f : Nat → Bool) (hoff : f (c.eval env aenv) = false) :
     ∃ C : BaseCom dim, (Circ.cif c b).toBaseCom aenv dim env off = some C
       ∧ c_eval C (pureOf dim f) = pureOf dim f := by
-  refine ⟨_, cif_toBaseCom dim aenv env off c b B hb, ?_⟩
+  refine ⟨_, CircBaseComBridge.cif_toBaseCom dim aenv env off c b B hb, ?_⟩
   rw [c_eval_meas_pureOf dim _ hc B Com.cskip f, hoff]
   rfl
 
@@ -581,7 +569,7 @@ theorem measure_then_cif_fires (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
       | some x, some y => some (Com.useq x y) | _, _ => none) = _
     rw [show (Circ.measure q rec).toBaseCom aenv dim env off
           = some (writeCell dim (off + q.eval env aenv) (rec.eval env aenv)) from rfl,
-      cif_toBaseCom dim aenv env off rec b B hb]
+      CircBaseComBridge.cif_toBaseCom dim aenv env off rec b B hb]
   · show c_eval (Com.meas (rec.eval env aenv) B Com.cskip)
         (c_eval (writeCell dim (off + q.eval env aenv) (rec.eval env aenv)) (pureOf dim f)) = _
     rw [writeCell_pureOf dim _ _ hq hr f, if_pos hset, hrec, Bool.not_false,
@@ -607,7 +595,7 @@ theorem measure_then_cif_skips (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
       | some x, some y => some (Com.useq x y) | _, _ => none) = _
     rw [show (Circ.measure q rec).toBaseCom aenv dim env off
           = some (writeCell dim (off + q.eval env aenv) (rec.eval env aenv)) from rfl,
-      cif_toBaseCom dim aenv env off rec b B hb]
+      CircBaseComBridge.cif_toBaseCom dim aenv env off rec b B hb]
   · show c_eval (Com.meas (rec.eval env aenv) B Com.cskip)
         (c_eval (writeCell dim (off + q.eval env aenv) (rec.eval env aenv)) (pureOf dim f)) = _
     rw [writeCell_pureOf dim _ _ hq hr f, if_neg (by simp [hclear]),
@@ -984,7 +972,6 @@ end FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.foldl_useq_pureOf
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.mzDescBody_channel_clears
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.mz_seq_clears_both
-#verify_clean FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.cif_toBaseCom
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.cif_channel_pureOf
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.cif_channel_skip
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.cif_really_branches

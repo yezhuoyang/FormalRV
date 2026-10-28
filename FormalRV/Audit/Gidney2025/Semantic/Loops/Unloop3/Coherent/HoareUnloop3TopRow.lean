@@ -38,13 +38,6 @@ open HoareAddNoCarryCoherent (recs mem_recs)
 /-- The top row's evaluation fuel. -/
 def tpFuel (F : Nat) (v : String → Nat) : Nat := rsFuel F v
 
-theorem tp_superOf_pairs {ι : Type} (dim : Nat) (S : Finset ι) (a : ι → ℂ)
-    (lab : ι → Nat → Bool) :
-    superOf dim S a lab =
-      ∑ p ∈ S ×ˢ S, (a p.1 * star (a p.2)) • outerOf dim (lab p.1) (lab p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
 section fam
 variable (F : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
   (hv : ∀ s, c.lookupVar s = (w s : ℂ))
@@ -92,7 +85,7 @@ theorem tp_stage1 (a : Nat × Nat → ℂ) :
     rw [c_eval_smul, c_eval_smul, smul_smul, star_mul']
     congr 1
     ring
-  rw [tp_superOf_pairs, tp_superOf_pairs]
+  rw [Shor.ProgramAdapters.CircPairRail.superOf_pairs, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   change c_eval (resetChain (w "dim") _) (c_eval _ _) = c_eval (resetChain (w "dim") _) _
   rw [c_eval_finset_sum, c_eval_finset_sum, c_eval_finset_sum]
   exact Finset.sum_congr rfl key
@@ -213,7 +206,7 @@ theorem tp_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
     T hTa hr
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18⟩ :=
     top_all w _ tb N
-  have htop0 : CWFN w + L4WN w ≤ w "cb" := by have := N.rs.top; omega
+  have htop0 : CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" := by have := N.rs.top; omega
   have hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3") :=
     le_trans N.rs.p_le (Nat.pow_le_pow_right (by norm_num) N.rs.ell_le)
   have hp1 : 1 < T.pr (w "i") := by have := N.rs.p_two; omega

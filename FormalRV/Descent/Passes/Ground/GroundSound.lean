@@ -254,7 +254,7 @@ theorem Sound.seq {cfg : Placement} {env : VarEnv} {st : ACursor} {bb : Nat} {am
   obtain ⟨G2, hi2, G2', hv2, o2, b2, a2, s2, ⟨F2, hs2⟩, hc2, hb2, hr2, ⟨Q2, hq2⟩, hg2⟩ := h2 s1 b1 a1 hc1
   refine ⟨G1 ++ G2, hi1.app hi2, G1' ++ G2', by simpa using rsv_append pol hv1 hv2,
     o1 ++ o2, b2, a2, s2, ⟨max F1 F2, fun F hF ↦ ?_⟩, hc2, by omega, by omega,
-    ⟨_, allocated_append hq1 hq2⟩, fun hB hR ↦ ?_⟩
+    ⟨_, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ hq1 hq2⟩, fun hB hR ↦ ?_⟩
   · simpa using scopeL_append genv F _ _ _ _ _ _ _ _ _ _ (hs1 F (le_of_max_le_left hF))
       (hs2 F (le_of_max_le_right hF))
   · obtain ⟨P1, S1, e1, he1, g1⟩ := hg1 (by omega) (by omega)

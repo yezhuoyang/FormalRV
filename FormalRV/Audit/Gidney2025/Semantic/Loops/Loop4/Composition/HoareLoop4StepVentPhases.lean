@@ -375,13 +375,13 @@ open scoped BigOperators ComplexOrder
 theorem mx2_sign (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
     (m2 : Fin (2 ^ (v "f" + 1))) (u : Nat → Bool) :
     ReadoutGraphCaller.pairSign (ReadoutGraphSemantic.absoluteValues (mxVal v (rec2 v)))
-      (fun z ↦ table2 v aenv (mxAddress v z)) m2 u =
+      (fun z ↦ table2 v aenv (Loop4FirstReadoutGraph.address v z)) m2 u =
       tableSign v (arrAt aenv "Tanf") (v "tOff" + 2 ^ (v "w4")) m2.val u := by
   have hh := (acc_addr v h); have ha := h.addr_pp; have hp := h.pp_top; have hct := h.top_cb
   have hpow := Nat.lt_two_pow_self (n := v "w4")
   have hr2 : v "cb" ≤ rec2 v := rec2_ge v h
   show ReadoutGraphFamily.sign (v "f" + 1) m2.val (ReadoutGraphValues.word (v "f" + 1)
-      ((table2 v aenv (mxAddress v (ReadoutGraphCaller.canonical
+      ((table2 v aenv (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical
         (ReadoutGraphSemantic.absoluteValues (mxVal v (rec2 v))) u)) : Nat) : ℂ)) = _
   rw [mx_retained_address v h (rec2 v) hr2 u]
   unfold tableSign table2

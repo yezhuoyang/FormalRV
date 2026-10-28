@@ -678,7 +678,7 @@ def measAdder_R_space_split : Prop :=
     The environment `[("n", 2)]` is one `measAdder_W` admits —
     `FormalRV.Examples.MeasAdder.Spec.measAdder_W_inhabited : measAdder_W 8 [("n", 2)]` — so the
     instantiation is evidence about the shape `measAdder_R_space_split` claims;
-    `measAdder_R_space_split_at_the_admitted_point` below carries that link as a type. -/
+    `measAdder_W_inhabited` below carries that link as a type. -/
 theorem measAdder_R_space_split_measured :
     -- SIX distinct qubits, and all of them below `3n = 6` ⇒ the qubit column is exactly `[0,6)`.
     -- (Stated via `eraseDups` rather than `qubitFootprint`: the latter's `mergeSort` does not
@@ -692,13 +692,6 @@ theorem measAdder_R_space_split_measured :
     -- cannot see the base and a set-valued clause cannot see the order.
       ∧ Circ.measSlots (elabProg [("n", 2)]) [("n", 2)] [] = [6, 7] :=
   ⟨rfl, rfl, rfl, rfl⟩
-
-/-- **AND THE POINT IT IS MEASURED AT IS ONE THE SPEC ADMITS — AS A TYPE, NOT AS A COMMENT.**
-    `measAdder_W_inhabited` is `measAdder_W 8 [("n", 2)]`; this theorem is nothing but the pair
-    "the environment above" / "that witness", so the two cannot drift apart silently.  Without it
-    the repair of `measAdder_R_space_split_measured`'s environment is a claim in a docstring. -/
-theorem measAdder_R_space_split_at_the_admitted_point : measAdder_W 8 [("n", 2)] :=
-  measAdder_W_inhabited
 
 /-- **The gadget's record column follows its base `cb`.**  At `cb = 37` and at `cb = 0`,
     `gidneyAddMeasured 2 cb` writes `[cb, cb + 1]`, ascending (`gidneyMeasReverse` allocates in time
@@ -751,12 +744,10 @@ theorem measAdder_wires_merged_form_is_still_false :
   ⟨rfl, rfl⟩
 
 #print axioms measAdder_R_space_split_measured
-#print axioms measAdder_R_space_split_at_the_admitted_point
 #print axioms gadget_record_column_follows_cb
 #print axioms measAdder_record_column_is_derived_not_declared
 #print axioms measAdder_wires_merged_form_is_still_false
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_space_split_measured
-#verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_space_split_at_the_admitted_point
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gadget_record_column_follows_cb
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_record_column_is_derived_not_declared
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_wires_merged_form_is_still_false
@@ -767,21 +758,6 @@ theorem measAdder_wires_merged_form_is_still_false :
 it needs on BOTH sides: membership travels into and out of an `unrollAsc` through `Circ.wires`, at
 an ABSTRACT cell family and trip count.  The lower bound ("every wire < 3n IS touched") needs the
 first; the upper bound ("every wire touched is < 3n") needs the second. -/
-
-/-- Membership travels into an `unrollAsc` from any cell. -/
-theorem mem_wires_unrollAsc (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ) (w : Nat) :
-    ∀ (m k : Nat), k < m → w ∈ (g k).wires env aenv →
-      w ∈ (FormalRV.QParam.unrollAsc g m).wires env aenv := by
-  intro m
-  induction m with
-  | zero => intro k hk; exact absurd hk (Nat.not_lt_zero k)
-  | succ m ih =>
-      intro k hk hw
-      rw [FormalRV.QParam.unrollAsc_succ]
-      show w ∈ (FormalRV.QParam.unrollAsc g m).wires env aenv ++ (g m).wires env aenv
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hk with h | rfl
-      · exact List.mem_append_left _ (ih k h hw)
-      · exact List.mem_append_right _ hw
 
 /-- …and out of it. -/
 theorem mem_wires_unrollAsc_inv (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ) (w : Nat) :

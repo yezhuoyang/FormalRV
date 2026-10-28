@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft.QftMeasure
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.PrepareColumns
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedRow
 
@@ -115,15 +116,6 @@ theorem rsCopyW_resource_is_the_parse :
       , (ResKey.clifford, .min (.var "wMul") (.sub (.app "vwWidth"
           [.var "bits", .var "gSep", .var "pieceLen"]) (.mul (.var "k") (.var "wMul")))) ] := rfl
 
-theorem valN_min (de : DefEnv) (F : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
-    (ha : SExpr.evalF de F c a = (x : ℂ)) (hb : SExpr.evalF de F c b = (y : ℂ)) :
-    SExpr.evalF de F c (.min a b) = ((min x y : ℕ) : ℂ) := by
-  rw [evalF_min_any, ha, hb]
-  simp only [Complex.natCast_re, Nat.cast_le]
-  split_ifs with h
-  · rw [Nat.min_eq_left h]
-  · rw [Nat.min_eq_right (by omega)]
-
 theorem geCopyFoldedWindow_R_count_parsed (dim bits G L W k : Nat) (hb : 0 < bits) (hG : 0 < G)
     (hk : k * W ≤ vwWidthN ((bits + G - 1) / G) G L) :
     specCostOK rsCopyW ResourceProof.geDefs 64
@@ -148,7 +140,7 @@ theorem geCopyFoldedWindow_R_count_parsed (dim bits G L W k : Nat) (hb : 0 < bit
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
-  · exact toI_of_natCast_eq (valN_min _ _ _ _ _ _ _ (lw 64)
+  · exact toI_of_natCast_eq (FormalRV.Audit.Gidney2025.ResourceProof.evalF_min_nat _ _ _ _ _ _ _ (lw 64)
       (valN_sub _ _ _ _ _ _ _ hvw (evalF_mul_nat _ _ _ _ _ _ _ (lk 64) (lw 64)) hk))
 
 /-- the `geCopyFoldedWindow` column, on the windows the callers use -/

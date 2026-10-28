@@ -108,21 +108,12 @@ theorem prep_step (masked : Bool) (dim W cb d flag s a x : Nat) (fresh : Bool)
     (hc ρ (satCells_of_sub _ _ _ hfit (fun p hp ↦ List.mem_append_left _ hp) ρ hρ))
     (hf ρ (satCells_of_sub _ _ _ hfit (fun p hp ↦ List.mem_append_right _ hp) ρ hρ))
 
-/-- The adder's coherent row, read at the one-member amplitude table of the prepared addend
-and current target (`HoareAddNoCarryRow.cells_of_row`). -/
-theorem adder_source_cells (dim W cb a x : Nat) (c : Ctx)
-    (hW : 2 ≤ W) (hcb : 3*W ≤ cb) (hfit : cb+(W-1) ≤ dim)
-    (ha : a < 2^W) (hx : x < 2^W) :
-    CellStep dim (addNoCarryCom dim W cb) (inputCells W cb a x)
-      (dataCells W a ((a+x)%2^W)) :=
-  HoareAddNoCarryRow.cells_of_row dim W cb a x c hW hcb hfit ha hx
-
 /-- The measured adder consumes its complete input and preserves the separate control flag. -/
 theorem adder_step (masked : Bool) (dim W cb flag s a x : Nat) (c : Ctx)
     (h : Layout masked dim W cb flag) (ha : a < 2^W) (hx : x < 2^W) :
     CellStep dim (addNoCarryCom dim W cb) (state masked W cb flag s a x true)
       (state masked W cb flag s a ((a+x)%2^W) false) := by
-  have hc := adder_source_cells dim W cb a x c h.width h.records_after h.records_fit ha hx
+  have hc := HoareAddNoCarryRow.cells_of_row dim W cb a x c h.width h.records_after h.records_fit ha hx
   have hn : W-2+2 = W := by have := h.width; omega
   have hf := frame_contract_at dim 0 (W-2) cb (flags masked flag s)
     (by simpa [hn] using h.records_after) (by have := h.records_fit; omega)

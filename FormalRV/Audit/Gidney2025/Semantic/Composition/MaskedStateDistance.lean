@@ -53,7 +53,7 @@ open FormalRV.Shor.Program.Gidney2025Residue (devNum devNum_mod_left devNum_mod_
 and the mask value `s` of the labels `|y⟩|e (y, s)⟩`, each with the amplitude `c0`. -/
 noncomputable def wordKet (u : String → Nat) (e : Nat × Nat → Nat) :
     Matrix (Fin (2 ^ u "dim")) (Fin 1) ℂ :=
-  ∑ x ∈ S2 u, c0 u • f_to_vec (u "dim") (L2 u x.1 (e x))
+  ∑ x ∈ PrimesFramed.SxQ u, c0 u • f_to_vec (u "dim") (L2 u x.1 (e x))
 
 /-- The squared distance of two masked states. -/
 noncomputable def wordDist (u : String → Nat) (e e' : Nat × Nat → Nat) : ℝ :=
@@ -105,14 +105,14 @@ theorem lidx_inj (u : String → Nat) (N : TopNum u) {y y' e e' : Nat} (hy : y <
 /-- the labels a masked state is supported on -/
 noncomputable def wordSupp (u : String → Nat) (e : Nat × Nat → Nat) :
     Finset (Fin (2 ^ u "dim")) :=
-  (S2 u).image fun x => lidx u x.1 (e x)
+  (PrimesFramed.SxQ u).image fun x => lidx u x.1 (e x)
 
 /-- a masked state whose members have distinct labels is the constant `c0` on its support -/
 theorem wordKet_apply (u : String → Nat) (e : Nat × Nat → Nat)
-    (hinj : Set.InjOn (fun x : Nat × Nat => lidx u x.1 (e x)) (S2 u : Set (Nat × Nat)))
+    (hinj : Set.InjOn (fun x : Nat × Nat => lidx u x.1 (e x)) (PrimesFramed.SxQ u : Set (Nat × Nat)))
     (i : Fin (2 ^ u "dim")) :
     wordKet u e i 0 = if i ∈ wordSupp u e then c0 u else 0 := by
-  have hterm : wordKet u e i 0 = ∑ x ∈ S2 u, if lidx u x.1 (e x) = i then c0 u else 0 := by
+  have hterm : wordKet u e i 0 = ∑ x ∈ PrimesFramed.SxQ u, if lidx u x.1 (e x) = i then c0 u else 0 := by
     unfold wordKet
     rw [Matrix.sum_apply]
     refine sum_congr rfl fun x _ => ?_
@@ -156,7 +156,7 @@ theorem wordDist_le_of_offsets (hT : 0 < T) (hWT : 2 ^ u "maskBits" ≤ T)
   -- distinct members have distinct labels
   have hinj : ∀ o : Nat → Nat, Set.InjOn
       (fun x : Nat × Nat => lidx u x.1 ((fun x : Nat × Nat => (x.2 + o x.1) % T) x))
-      (S2 u : Set (Nat × Nat)) := by
+      (PrimesFramed.SxQ u : Set (Nat × Nat)) := by
     intro o x hx x' hx' h
     obtain ⟨hx1, hx2⟩ := mem_product.mp (mem_coe.mp hx)
     obtain ⟨hx1', hx2'⟩ := mem_product.mp (mem_coe.mp hx')

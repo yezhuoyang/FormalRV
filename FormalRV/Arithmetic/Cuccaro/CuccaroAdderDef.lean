@@ -52,7 +52,7 @@ def cuccaro_uma_chain_reverse : Nat → Nat → Gate
 then REVERSE UMA chain, on `2*n + 1` qubits from `q_start`, computing
 `target := (a + b + c_in) mod 2^n` in place.
 
-Correctness: `cuccaro_n_bit_adder_full_target_decode` (CuccaroAdderCorrectness).
+Correctness: `cuccaro_adder_correct` (CuccaroAdderCorrectness).
 Resource: `tcount_cuccaro_n_bit_adder_full = 14 * n` (CuccaroAdderResource). -/
 def cuccaro_n_bit_adder_full (n q_start : Nat) : Gate :=
   seq (cuccaro_maj_chain n q_start) (cuccaro_uma_chain_reverse n q_start)

@@ -15,7 +15,7 @@ set_option maxRecDepth 16000
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
 open FormalRV.QParamSpec.QParamSpec
-open HoareUnloop3StepCells (widthE relE addrBand ppBand carryBand flagBand rail0Band rail1Band)
+open HoareUnloop3StepCells (widthE relE addrBand carryBand flagBand rail0Band rail1Band)
 
 qparmspec_def draftTop from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3"
@@ -32,7 +32,7 @@ def pyE : SExpr := .app "pyLoop3" [.var "w3", .var "W3a", .var "W3b", .var "i", 
 def tpInW : Writer :=
   (((((((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "dim"))).tensor
     (.ketE (.var "dlog") dlogFullBand)).tensor (.ketE pyE resWBand)).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketConst false rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketConst false topBand)).tensor (.ketConst false slotBand)).tensor
@@ -42,7 +42,7 @@ def tpOutW : Writer :=
   (((((((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "cb"))).tensor
     (.ketE ((SExpr.var "z").shr topEndE) (.range .q topEndE (.var "dim")))).tensor
     (.ketE (.var "dlog") dlogFullBand)).tensor (.ketConst false resWBand)).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketConst false rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketConst false slotBand)).tensor (.ketE (.var "rec") recMapSBand)

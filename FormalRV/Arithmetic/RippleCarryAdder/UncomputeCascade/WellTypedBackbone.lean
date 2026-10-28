@@ -8,7 +8,7 @@ This module proves that the patched full faithful no-measurement Gidney adder is
 and `gidney_adder_bit_step_faithful_interior_reverse_patched_wellTyped`, cascade lemmas such as
 `gidney_adder_forward_faithful_full_wellTyped` and `gidney_final_cx_cascade_wellTyped`, and the composite
 `gidney_adder_full_faithful_no_measurement_patched_wellTyped`. It then proves
-`gidney_adder_patched_primitive`, which bundles well-typedness, the target decoding to `(a + b) % 2^bits`,
+`gidney_adder_correct_full`, which bundles well-typedness, the target decoding to `(a + b) % 2^bits`,
 the preserved read register and the cleared carry register; it is the theorem the modular-addition layer
 calls. It builds on `Correctness`.
 -/
@@ -200,10 +200,15 @@ theorem gidney_adder_full_faithful_no_measurement_patched_wellTyped
   · exact gidney_final_cx_cascade_wellTyped (n + 2) (n + 2) (by omega)
   · exact gidney_adder_forward_faithful_full_reverse_patched_wellTyped (n + 2) (by omega)
 
-/-- **Bundled reusable patched-adder primitive** combining WellTyped,
-decoded target correctness, read preservation, and carry clearing —
-the single theorem the modular-addition layer calls. -/
-theorem gidney_adder_patched_primitive
+/-- **Gidney adder — full correctness bundle (carry-clean).**
+The patched adder `gidney_adder_full_faithful_no_measurement_patched bits` is,
+for `bits ≥ 2` and `a, b < 2^bits`, simultaneously:
+  1. **WellTyped** on the `adder_n_qubits bits = 3·bits + 2` qubit budget;
+  2. decodes the target register to `(a + b) mod 2^bits`;
+  3. preserves the read register (`= a`);
+  4. **clears the carry register** (every carry qubit back to `0`).
+This is the bundled primitive the modular-addition layer calls. -/
+theorem gidney_adder_correct_full
     (bits a b : Nat) (hbits : 2 ≤ bits) (ha : a < 2^bits) (hb : b < 2^bits) :
     Gate.WellTyped (adder_n_qubits bits)
       (gidney_adder_full_faithful_no_measurement_patched bits)

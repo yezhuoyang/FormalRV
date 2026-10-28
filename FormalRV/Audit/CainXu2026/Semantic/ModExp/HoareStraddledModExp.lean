@@ -82,8 +82,8 @@ theorem source_loaded_addend_ltF (bits N we wm m pass windows tSize es src k : N
     T (((2 * m + pass) * windows + k) * tSize +
       (decodeReg (fun i ↦ es + i) we bg +
         2 ^ we * decodeReg (fun i ↦ src + k * wm + i) wm bg)) < N := by
-  have he := BabbushQROM.decodeReg_lt_two_pow (fun i ↦ es + i) we bg
-  have hw := BabbushQROM.decodeReg_lt_two_pow (fun i ↦ src + k * wm + i) wm bg
+  have he := FormalRV.Arithmetic.decodeReg_lt_two_pow (fun i ↦ es + i) we bg
+  have hw := FormalRV.Arithmetic.decodeReg_lt_two_pow (fun i ↦ src + k * wm + i) wm bg
   have ha : decodeReg (fun i ↦ es + i) we bg +
       2 ^ we * decodeReg (fun i ↦ src + k * wm + i) wm bg < tSize := by
     rw [pow_add] at hts
@@ -311,7 +311,7 @@ theorem exponent_background_bitsP (bits base EW expBits word exp we m : Nat)
       (window we exp m).testBit i := by
   intro i hi
   rw [writeBits_stride_off base 1 word bits _ (EW + m * we + i) (by intros; omega),
-    window_testBit we exp m i hi]
+    Shor.WindowedCircuit.window_testBit we exp m i hi]
   by_cases hm : m * we + i < expBits
   · simpa only [Nat.one_mul, Nat.add_assoc] using
       writeBits_stride_at EW 1 exp (by omega) expBits bg (m * we + i) hm

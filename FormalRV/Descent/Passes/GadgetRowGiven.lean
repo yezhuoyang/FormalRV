@@ -5,7 +5,7 @@ import FormalRV.QParamSpec.Hoare.SourceRows
 /-!
 # A compiled gadget meets its printed located row, record-conditioned rows included
 
-`GadgetRow.gadget_row_located` reads a row through `SemanticAt`/`LocatedRow`, which ignore a
+`GadgetRow.gadget_row_located` reads a row through `SemanticAt`/`NoisyRow`, which ignore a
 `given` clause.  A record-conditioned source row
 
     assumes  {{ A }}
@@ -18,8 +18,8 @@ is classical on the selected records and its branch selected by `c[…] = m` mee
 row with the same reading:
 
 * `RowPost b`: `ensures` (no `given`), or the `ConditionalPost` of `given` and `ensures`;
-* `LocatedRowGiven`: `LocatedRow` with `RowPost` for the state the realisation is close to;
-  `locatedRowGiven_none`: with no `given` it IS `LocatedRow`;
+* `LocatedRowGiven`: `NoisyRow` with `RowPost` for the state the realisation is close to;
+  `locatedRowGiven_none`: with no `given` it IS `NoisyRow`;
 * `gadget_row_located_given`: `gadget_row_located` from `SourceSemanticAt` to `LocatedRowGiven`,
   through the same pass chain (`Endpoint`), the same located bound, and the same transport
   (`transportRow` keeps the `given` clause, `transportRow_given`).
@@ -64,7 +64,7 @@ theorem rowPost_fields {b b' : SpecBlock} (he : b.ensures = b'.ensures) (hg : b.
     RowPost b de fuel c dim σ ↔ RowPost b' de fuel c dim σ := by
   unfold RowPost; rw [he, hg]
 
-/-- **The located row of a record-conditioned row**: `LocatedRow` with the row's post. -/
+/-- **The located row of a record-conditioned row**: `NoisyRow` with the row's post. -/
 def LocatedRowGiven (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : Nat)
     (pool : List Nat) (E : Option SExpr) (N : Square dim → Square dim) : Prop :=
   ExactAssertion b.assumes ∧ ExactAssertion b.ensures ∧
@@ -74,11 +74,11 @@ def LocatedRowGiven (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D 
         TraceNormLe (forgetRest dim (ancWires D dim) (N ρ - σ)) (boundValue de fuel c E)) ∧
       outcomesHolds de fuel c dim (N ρ) b.outcomes
 
-/-- **With no `given`, the located row is `LocatedRow`.** -/
+/-- **With no `given`, the located row is `NoisyRow`.** -/
 theorem locatedRowGiven_none {b : SpecBlock} (h : b.given = none) (de : DefEnv) (fuel : Nat)
     (c : Ctx) (D : Nat) (pool : List Nat) (E : Option SExpr) (N : Square dim → Square dim) :
-    LocatedRowGiven b de fuel c dim D pool E N ↔ LocatedRow b de fuel c dim D pool E N := by
-  simp only [LocatedRowGiven, LocatedRow, RowPost, h]
+    LocatedRowGiven b de fuel c dim D pool E N ↔ NoisyRow b de fuel c dim D pool E N := by
+  simp only [LocatedRowGiven, NoisyRow, RowPost, h]
 
 /-! ## The source row, uniformly -/
 

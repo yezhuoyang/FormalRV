@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareDlogTables (Tables)
-open HoareUnloop3StepCells (bandWidth bitWord_testBit_mod)
+open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3RoundLowering (ventBase)
 open ReadoutGraphSupport (Meets)
@@ -98,7 +98,7 @@ theorem pow_facts : T.pr (v "i") ≤ 2 ^ v "ell" ∧ 2 ^ v "ell" ≤ 2 ^ (v "W3b
 theorem xW_f : xW v f = x := by
   unfold xW
   rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun t ↦ x.testBit t) _ hxw,
-    bitWord_testBit_mod, Nat.mod_eq_of_lt hx]
+    HoareUnloop3StepCells.bitWord_testBit_mod, Nat.mod_eq_of_lt hx]
 
 theorem rW_f : rW v f = newN T v x old := by
   have hn := new_lt v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres
@@ -106,7 +106,7 @@ theorem rW_f : rW v f = newN T v x old := by
   unfold rW
   rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun t ↦ (newN T v x old).testBit t) _
     (fun t ht ↦ hres t (by have := (RWn_ge v).1; omega)),
-    bitWord_testBit_mod, Nat.mod_eq_of_lt (by omega)]
+    HoareUnloop3StepCells.bitWord_testBit_mod, Nat.mod_eq_of_lt (by omega)]
 
 theorem resLow_f : resLow v f = newN T v x old := by
   have hn := new_lt v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres
@@ -114,7 +114,7 @@ theorem resLow_f : resLow v f = newN T v x old := by
   unfold resLow
   rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun t ↦ (newN T v x old).testBit t) _
     (fun t ht ↦ hres t (by have := (RWn_ge v).2; omega)),
-    bitWord_testBit_mod, Nat.mod_eq_of_lt (by omega)]
+    HoareUnloop3StepCells.bitWord_testBit_mod, Nat.mod_eq_of_lt (by omega)]
 
 /-- HalfA's accumulator on the member is `old`. -/
 theorem accA_f : accN v tanf (xW v f) (rW v f) (v "W3b") = old := by
@@ -184,7 +184,7 @@ theorem lab3_rW : rW (vbOf v ms) (piS v (piA v tanf f)) = old := by
   unfold rW
   rw [vb_ne v ms "resBase" (by decide) (by decide), vb_ne v ms "W3b" (by decide) (by decide),
     vb_ne v ms "w3" (by decide) (by decide),
-    FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun t ↦ old.testBit t), bitWord_testBit_mod,
+    FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun t ↦ old.testBit t), HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt (by omega)]
   intro t ht
   dsimp only

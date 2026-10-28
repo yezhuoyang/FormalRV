@@ -89,7 +89,7 @@ theorem Certificate.demand (certificate : Certificate binder hi initial before a
       (bind env binder (env.eval hi - 1 - i)).eval before +
         (bind env binder (env.eval hi - 1 - i)).eval certificate.increment.amount :=
     certificate.increment.exact _ _
-  rw [amount, certificate.at_iteration env i inside, LoopBodySlots.bind_eval]
+  rw [amount, certificate.at_iteration env i inside, CallBinderSubstitution.bound_eval]
   change _ ≤ env.eval certificate.bound.upper at bounded
   rw [Nat.add_mul, Nat.one_mul]
   omega

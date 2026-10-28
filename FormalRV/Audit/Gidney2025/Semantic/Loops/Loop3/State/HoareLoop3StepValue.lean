@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTables
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3ValueArithmetic
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Address
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddBackRow
@@ -22,7 +23,8 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open AnfFold
-open HoareLoop3Address (copied packed)
+open HoareLoop3Address (copied)
+open HoareCascadeFamily (packed)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 
@@ -55,12 +57,6 @@ theorem lookup_value (tanf : Nat → Nat) (a W tOff addr F : Nat) (c : Ctx)
   exact lookupVal_value_at tanf a W tOff addr F c ht _ _ _ _
     (fun _ ↦ evalF_lit_any _ _ _ _) (fun _ ↦ evalF_lit_any _ _ _ _)
     (fun _ ↦ evalF_lit_any _ _ _ _) (fun _ ↦ evalF_lit_any _ _ _ _)
-
-theorem fold_lt (tanf : Nat → Nat) (a W tOff addr s : Nat) :
-    anfFoldN tanf a W tOff addr s < 2 ^ W := by
-  cases s with
-  | zero => exact Nat.two_pow_pos _
-  | succ s => exact xorNN_lt _ _ _
 
 theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -110,7 +106,7 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
       ("b", (sum : ℂ))] ++ c.vars } rfl rfl rfl
   convert he using 1
   unfold HoareLoop3Middle.result HoareLoop3LookupArithmetic.operand
-  rw [HoareConstAddChain.xor_zero_mod, Nat.mod_eq_of_lt (fold_lt _ _ _ _ _ _), Nat.add_comm]
+  rw [HoareConstAddChain.xor_zero_mod, Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _), Nat.add_comm]
 
 #verify_clean result_value
 

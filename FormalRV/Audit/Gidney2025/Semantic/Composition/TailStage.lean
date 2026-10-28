@@ -67,7 +67,7 @@ theorem wordsT_reg (v : String → Nat) (h : Layout v) (g g' : Nat → Bool)
   have := h.exp_dlog; have := h.dlog_addr; have := h.addr_pp
   have : v "ppBase" ≤ v "dim" := le_trans (Nat.le_add_right _ _) h.pp_dim
   unfold wordsT
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
     hg _ (by omega) (Or.inl ⟨by omega, by omega⟩))]
 
 /-- the tail as a stage of the branch invariant, from its framed pair rows -/

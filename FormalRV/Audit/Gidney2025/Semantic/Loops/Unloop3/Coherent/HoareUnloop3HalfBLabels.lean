@@ -90,16 +90,14 @@ theorem trB_W3b : trip v true k "W3b" = v "W3b" := rfl
 theorem trB_j : trip v true k "j" = v "W3a" - 1 - v "u2" := rfl
 theorem trB_k : trip v true k "k" = v "W3b" - 1 - k := rfl
 theorem trB_cb : trip v true k "cb" = v "cb" + k * bandWidth v := rfl
-theorem trB_rOff : trip v true k "rOff" =
-    v "recBase" + (v "W3a" - 3 - v "u2") * v "W3b" + v "W3b" - 1 - k -
-      (v "cb" + k * bandWidth v) := rfl
+
 theorem trB_bw : bandWidth (trip v true k) = bandWidth v := rfl
 theorem trB_flag : flag (trip v true k) = flag v := rfl
 end tripNamesB
 
 theorem trB_slot (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b") :
     trip v true k "cb" + trip v true k "rOff" = slotB v k := by
-  rw [trB_cb, trB_rOff]
+  rw [trB_cb, HoareUnloop3HalfLowering.trip_rOff_true]
   have := h.slot_hi
   have hks : k * bandWidth v + bandWidth v ≤ v "W3b" * bandWidth v := ks_le v k hk
   unfold hEnd at this
@@ -117,9 +115,9 @@ theorem hlayB_of_facts (v : String → Nat) (tanf tb : Nat → Nat) (hW : 0 < v 
   have e2 := hl.slot_above
   rw [trB_resBase, trB_k, trB_w3, trB_helpBase] at e0
   rw [trB_dlogBase, trB_j, trB_w3, trB_resBase] at e1
-  rw [trB_bw, trB_rOff] at e2
+  rw [trB_bw, HoareUnloop3HalfLowering.trip_rOff_true] at e2
   have e3 := h0.slot_top
-  rw [trB_cb, trB_rOff, trB_recTop] at e3
+  rw [trB_cb, HoareUnloop3HalfLowering.trip_rOff_true, trB_recTop] at e3
   have hrec := h0.rec_dim
   rw [trB_recTop, trB_dim] at hrec
   have hb : 0 < bandWidth v := HoareUnloop3HalfCells.bandWidth_pos v (by
@@ -391,7 +389,7 @@ theorem outLabelB_trip_low (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k 
   have hkw := kw_le v k h.wb_pos
   rw [outLabel_ite]
   simp only [trB_w3, trB_ell, trB_dlogBase, trB_resBase, trB_addrBase, trB_ppBase, trB_helpBase,
-    trB_dim, trB_j, trB_k, trB_cb, trB_rOff, trB_bw, trB_flag]
+    trB_dim, trB_j, trB_k, trB_cb, HoareUnloop3HalfLowering.trip_rOff_true, trB_bw, trB_flag]
   unfold slotB0 at hh
   (ite_omega <;> try simp only [Nat.sub_zero])
 

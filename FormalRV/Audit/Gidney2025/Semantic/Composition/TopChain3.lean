@@ -51,7 +51,7 @@ theorem qπ_off (Q : HoareQftMeasureState.Inst) (r : Nat) (f : Nat → Bool) (q 
 /-- the state after the Hadamards and an approximate modexp `CA`, its records forgotten: what the
 rest of the top reads of `CA` (`start_inv` proves it for `gApproxModexp`'s lowering) -/
 def StartInv (T : Tables) (u : String → Nat) (CA : BaseCom (u "dim")) : Prop :=
-  BrInv [] (RAw u) (S2 u) (fun _ _ ↦ c0 u) (fun _ x ↦ L2 u x.1 (eA T u x))
+  BrInv [] (RAw u) (PrimesFramed.SxQ u) (fun _ _ ↦ c0 u) (fun _ x ↦ L2 u x.1 (eA T u x))
     (c_eval CA (ψ1 u * (ψ1 u)ᴴ))
 
 section chainOf
@@ -71,7 +71,7 @@ include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 /-- the invariant after the whole top body, from the start invariant of any approximate
 modexp -/
 theorem chain_inv_of :
-    BrInv (W6 u) (B6 u) (S2 u) (amp6 T u) (lab6 T u)
+    BrInv (W6 u) (B6 u) (PrimesFramed.SxQ u) (amp6 T u) (lab6 T u)
       ((gU (u "dim") (u "gradBase") (u "gradBits"))ᴴ *
         c_eval C2 (c_eval C1 (c_eval CP (c_eval CM (c_eval CA (ψ1 u * (ψ1 u)ᴴ))))) *
         gU (u "dim") (u "gradBase") (u "gradBits")) := by
@@ -102,7 +102,7 @@ theorem chain_inv_of :
       · have := hRA q hq
         simp only [vM] at hk ⊢; simp at hk ⊢
         constructor <;> omega)
-    (S2 u) _ _ _ I2
+    (PrimesFramed.SxQ u) _ _ _ I2
     (fun _ _ x _ k hk ↦ L2_high u N _ _ _ (by simp only [vM] at hk ⊢; simp; omega))
   -- stage 3: into the gradient frame
   have hmzR (q : Nat) (hq : q ∈ mzR (vM u)) : mzB u ≤ q ∧ q < q1B u := by
@@ -121,7 +121,7 @@ theorem chain_inv_of :
     (fun w hw ↦ (hB3 w hw).1) (fun _ _ q hq ↦ absurd hq List.not_mem_nil)
     (fun q hq i hi ↦ by
       have := hB3 q hq; unfold ScatterBandFramed.wire; omega)
-    (S2 u) _ _ _ I3
+    (PrimesFramed.SxQ u) _ _ _ I3
     (fun _ _ x _ i hi ↦ by
       show L3 T u x (ScatterBandFramed.wire (u "gradBase") i) = false
       unfold ScatterBandFramed.wire
@@ -150,7 +150,7 @@ theorem chain_inv_of :
         refine ⟨by simpa [v1] using this.1, fun hn ↦ ?_⟩
         have hn' := (hN1 q).mp hn
         omega)
-    (fun _ _ q hq ↦ absurd hq List.not_mem_nil) (S2 u) _ _ _ I4
+    (fun _ _ q hq ↦ absurd hq List.not_mem_nil) (PrimesFramed.SxQ u) _ _ _ I4
     (fun _ _ x _ ↦ by
       refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩
       · simp only [HoareQftMeasureValues.inst, v1] at hj ⊢; simp at hj ⊢
@@ -192,7 +192,7 @@ theorem chain_inv_of :
       rcases List.mem_append.mp hw with h | h
       · have := hA5 q h; omega
       · have := hB3 q h; omega)
-    (S2 u) _ _ _ I5
+    (PrimesFramed.SxQ u) _ _ _ I5
     (fun m _ x _ ↦ by
       refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩
       · simp only [HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢
@@ -253,7 +253,7 @@ include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 
 /-- the invariant after the whole top body -/
 theorem chain_inv :
-    BrInv (W6 u) (B6 u) (S2 u) (amp6 T u) (lab6 T u)
+    BrInv (W6 u) (B6 u) (PrimesFramed.SxQ u) (amp6 T u) (lab6 T u)
       ((gU (u "dim") (u "gradBase") (u "gradBits"))ᴴ *
         c_eval C2 (c_eval C1 (c_eval CP (c_eval CM (c_eval CA (ψ1 u * (ψ1 u)ᴴ))))) *
         gU (u "dim") (u "gradBase") (u "gradBits")) :=

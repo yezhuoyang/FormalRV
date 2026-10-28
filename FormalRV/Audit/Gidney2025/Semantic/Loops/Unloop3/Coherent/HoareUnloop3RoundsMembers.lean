@@ -35,7 +35,7 @@ open HoareUnloop3RoundsLowering (trip)
 /-! ### The rest wires of the rounds' `ensures` -/
 
 theorem rs_out_rest (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+    (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
     (T : Tables) (hTa : T.At c) (hp1 : 1 < T.pr (v "i"))
     (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3"))
     (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)
@@ -175,7 +175,7 @@ theorem rsR_family (g : Nat → ℂ) :
   have hBA := rs_blockAt F cc w aenv tb hvc (fun n ↦ by rw [ampCtxA_arr]; exact ht n)
     (fun n ↦ by rw [ampCtxA_arr]; exact hb n) T hTa hS hr
   have hW2 := N.W3a2
-  have htop0 : CWFN w + L4WN w ≤ w "cb" := by have := N.top; omega
+  have htop0 : CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" := by have := N.top; omega
   have hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3") :=
     le_trans N.p_le (Nat.pow_le_pow_right (by norm_num) N.ell_le)
   have hp1 : 1 < T.pr (w "i") := by have := N.p_two; omega

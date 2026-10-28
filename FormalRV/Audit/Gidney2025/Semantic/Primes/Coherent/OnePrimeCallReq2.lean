@@ -221,7 +221,7 @@ theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
   have := g.rb_top; have := g.recTop_dim
   have hb := one_prime_band v g; have hrb := rb_ge' v g
   have hc := cb6_end v
-  have : cb4 v + l4W v ≤ v "cb" + pW v := by unfold pW cb4 cb3 cb2; omega
+  have : cb4 v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" + pW v := by unfold pW cb4 cb3 cb2; omega
   have hW4 : 1 ≤ v "W4" := by
     have e := N.ellW4
     rcases Nat.eq_zero_or_pos (v "W4") with h | h
@@ -242,7 +242,7 @@ theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
   all_goals first
     | exact hM
     | (apply holds_le <;> valn hvv, hw
-       all_goals first | omega | (simp only [hc4c, l4W] at *; omega))
+       all_goals first | omega | (simp only [hc4c, HoareUnloop3RecordSource.fourthWidth] at *; omega))
     | (apply holds_lt <;> valn hvv, hw
        all_goals omega)
     | (apply holds_eq <;> valn hvv, hw

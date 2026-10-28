@@ -263,7 +263,7 @@ theorem vk_cb (u : String → Nat) (k : Nat) : vk u k "cb" = u "cb" + k * pW u :
   simp only [vk, bindValues]; rfl
 
 theorem pW_vk (u : String → Nat) (k : Nat) : pW (vk u k) = pW u := by
-  simp [pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W, OnePrimeFramed.u3W,
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
     HoareLoop1LookupContract.recordStride, vk, bindValues]
 
 theorem ag_glob (c : Ctx) (u : String → Nat) (k : Nat) :

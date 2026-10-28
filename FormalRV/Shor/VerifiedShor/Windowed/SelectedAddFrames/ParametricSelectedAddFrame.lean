@@ -7,7 +7,7 @@ This module makes the window-size-2 selected-add gates parametric in the base `q
 Cuccaro workspace (`toyWindow2Case1Gate_qstart`, `toyWindow2Case2Gate_qstart`,
 `toyWindow2Case3Gate_qstart`, `toyWindow2SelectedAddGate_qstart`) and proves their frame property:
 they commute with an update at any position disjoint from the layout
-(`sqir_modAdd_qstart_commute_update_disjoint`,
+(from `style_controlledModAddConst_gate_commute_update_outside_fun_qstart`:
 `toyWindow2SelectedAddGate_qstart_commute_update_disjoint`, and its data-position corollary). For
 Architecture D, which reads window `k` from bits `2k` and `2k+1` of the data register, it defines
 the positions `gidneyB0Idx`, `gidneyB1Idx`, `gidneyFlagPos` and the compute input
@@ -31,8 +31,8 @@ workspace — specifically at data positions `[0, bits)` when the
 workspace starts at `q_start = bits`.
 
 This section:
-1. Generalizes `style_controlledModAddConst_gate_commute_update_outside_fun`
-   to arbitrary `q_start` and `flagPos`.
+1. Uses `style_controlledModAddConst_gate_commute_update_outside_fun_qstart`,
+   the frame lemma at arbitrary `q_start` and `flagPos`.
 2. Defines q_start-parametric versions of the three case gates and
    the composed selected-add gate.
 3. Proves the q_start-parametric frame property for the composed
@@ -45,43 +45,6 @@ Critically, the frame disjointness hypothesis allows
 `q_start + 2*bits + 1 ≤ p` (high ancilla). The old q_start = 2
 version only allowed `p < 2` (degenerate, just the prefix) plus
 high ancilla. -/
-
-/-- **q_start-parametric controlled-mod-add frame lemma.** The
-underlying gate `sqir_style_controlledModAddConst_gate bits q_start
-N c controlIdx flagPos` commutes with an `update _ updateIdx v`
-when `updateIdx` is disjoint from the Cuccaro workspace
-(`< q_start` or `≥ q_start + 2*bits + 1`), distinct from `flagPos`,
-and distinct from `controlIdx`. -/
-theorem sqir_modAdd_qstart_commute_update_disjoint
-    (bits q_start N c controlIdx flagPos updateIdx : Nat) (v : Bool)
-    (f : Nat → Bool)
-    (hupdate_out :
-      updateIdx < q_start ∨ q_start + 2 * bits + 1 ≤ updateIdx)
-    (hupdate_ne_flag : updateIdx ≠ flagPos)
-    (hupdate_ne_control : updateIdx ≠ controlIdx) :
-    Gate.applyNat
-        (sqir_style_controlledModAddConst_gate bits q_start N c controlIdx flagPos)
-        (update f updateIdx v)
-      = update (Gate.applyNat
-          (sqir_style_controlledModAddConst_gate bits q_start N c controlIdx flagPos)
-          f) updateIdx v := by
-  unfold sqir_style_controlledModAddConst_gate
-  by_cases hc : c = 0
-  · simp [hc, Gate.applyNat_I]
-  · simp only [hc, if_false]
-    unfold sqir_style_controlledModAddConst_candidate
-    simp only [Gate.applyNat_seq]
-    rw [sqir_conditionalAddConstGate_commute_update_outside_fun bits q_start c
-          controlIdx updateIdx v f hupdate_out hupdate_ne_control]
-    rw [sqir_style_compareConst_candidate_commute_update_outside_fun bits q_start N
-          flagPos updateIdx v _ hupdate_out hupdate_ne_flag]
-    rw [sqir_conditionalSubConstGate_commute_update_outside_fun bits q_start N
-          flagPos updateIdx v _ hupdate_out hupdate_ne_flag]
-    rw [controlledCompareConst_commute_update_outside_fun bits q_start c
-          controlIdx flagPos updateIdx v _
-          hupdate_out hupdate_ne_flag hupdate_ne_control]
-    rw [Gate.applyNat_CX_commute_update_outside_fun controlIdx flagPos updateIdx v _
-          hupdate_ne_control hupdate_ne_flag]
 
 /-- **q_start-parametric case-3 selected-add gate** (binary 11).
 Same structure as `toyWindow2Case3Gate` but operating at parametric
@@ -154,7 +117,7 @@ theorem toyWindow2Case3Gate_qstart_commute_update_disjoint
   · intro f
     refine applyNat_seq_commute_update _ _ f p v ?_ ?_
     · intro g
-      exact sqir_modAdd_qstart_commute_update_disjoint bits q_start N
+      exact style_controlledModAddConst_gate_commute_update_outside_fun_qstart bits q_start N
         (tableValue a N 2 k 3) flagIdx flagPos p v g
         hp_disj_workspace hp_ne_flagPos hp_ne_flag
     · intro g
@@ -188,7 +151,7 @@ theorem toyWindow2Case1Gate_qstart_commute_update_disjoint
     · intro g
       refine applyNat_seq_commute_update _ _ g p v ?_ ?_
       · intro h
-        exact sqir_modAdd_qstart_commute_update_disjoint bits q_start N
+        exact style_controlledModAddConst_gate_commute_update_outside_fun_qstart bits q_start N
           (tableValue a N 2 k 1) flagIdx flagPos p v h
           hp_disj_workspace hp_ne_flagPos hp_ne_flag
       · intro h
@@ -226,7 +189,7 @@ theorem toyWindow2Case2Gate_qstart_commute_update_disjoint
     · intro g
       refine applyNat_seq_commute_update _ _ g p v ?_ ?_
       · intro h
-        exact sqir_modAdd_qstart_commute_update_disjoint bits q_start N
+        exact style_controlledModAddConst_gate_commute_update_outside_fun_qstart bits q_start N
           (tableValue a N 2 k 2) flagIdx flagPos p v h
           hp_disj_workspace hp_ne_flagPos hp_ne_flag
       · intro h

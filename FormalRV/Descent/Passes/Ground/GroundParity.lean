@@ -64,7 +64,7 @@ theorem rel_foldl_filter (p : Nat → Bool) (f : Nat → BaseCom dim) :
       · simp only [Bool.false_eq_true, ↓reduceIte]
         exact rel_foldl_filter p f l _ _ (rel_trans (rel_skipR S) h)
       · simp only [↓reduceIte, List.foldl_cons]
-        exact rel_foldl_filter p f l _ _ (rel_seq h (rel_refl _))
+        exact rel_foldl_filter p f l _ _ (rel_seq h (Related.refl _))
 
 /-! ## The target -/
 
@@ -148,10 +148,10 @@ theorem GAt.cifPar_chain {gs : GadgetEnv} {ae : ArrEnv} {env : VarEnv} {off : Na
     rw [e, Nat.sub_zero]
     have := rel_foldl_filter (fun j ↦ q.eval ((v, j) :: env) ae)
       (fun j ↦ Com.meas (k.eval ((v, j) :: env) ae) Bs Com.cskip) (List.range (n.eval env ae))
-      Com.cskip Com.cskip (rel_refl _)
+      Com.cskip Com.cskip (Related.refl _)
     refine rel_trans (by simpa [X] using this) ?_
     simp only [chainCom, paritySel, List.foldl_map]
-    exact rel_refl _
+    exact Related.refl _
 
 /-! ## The bodies a record parity admits -/
 

@@ -44,7 +44,7 @@ theorem s15Weight_split (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (tab
       tableSign v (arrAt aenv "Tanf") (v "tOff") x.1.val (labelOf (v "dim") i)
     let sg := fun u : Nat → Bool ↦ y.elim (fun z ↦ ReadoutGraphCaller.pairSign
       (ReadoutGraphSemantic.absoluteValues (mxVal v (rec2 v)))
-      (fun q ↦ table2 v aenv (mxAddress v q)) z.1 u) (fun _ ↦ 1)
+      (fun q ↦ table2 v aenv (Loop4FirstReadoutGraph.address v q)) z.1 u) (fun _ ↦ 1)
     s15Weight v aenv table S a lab y = s15Vented v aenv table S a lab y *
       (T x.2.2.1 * star (T x.2.2.2) * (sg (out2 v aenv (s14Label v x x.2.2.1)) *
         star (sg (out2 v aenv (s14Label v x x.2.2.2))))) := by

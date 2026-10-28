@@ -41,17 +41,6 @@ theorem g25_bound_is_one_eighth :
       gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8)) :=
   ⟨_, rfl⟩
 
-/-- **GIDNEY–EKERÅ 2021's DECLARED BOUND IS THE RECOVERABLE BOUND**
-`Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB` — `rfl` against the parse. -/
-theorem ge2021_bound_is_recoverable :
-    geTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge recBound :=
-  FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.outcomes_shapeRec
-
-/-- **CAIN–XU 2026's DECLARED BOUND IS THE SAME RECOVERABLE BOUND**, on the same event. -/
-theorem cx_bound_is_recoverable :
-    cxTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge recBound :=
-  FormalRV.Audit.CainXu2026.HoareReadoutEvent.outcomes_shape
-
 /-! ## Each paper's bound
 
 The parsed numerical bound is now in the statement.  `hMeasuredOutcomesRow` is the artifact's own `outcomes` row; everything
@@ -90,7 +79,7 @@ theorem ge2021_outcomes_row_implies_recoverable_bound
         (eventProb geDefs (F + 1) c dim (rowOutputState geDefs (F + 1) c C pre) eventRec).re := by
   refine ⟨_, rfl, ?_⟩
   have h := specOutcomesOf_born_bound_nil geTopReq geDefs (F + 1) c dim C _ _ _ rfl rfl
-    ge2021_bound_is_recoverable trivial hMeasuredOutcomesRow
+    FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.outcomes_shapeRec trivial hMeasuredOutcomesRow
   rwa [FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.recBound_value F c m ℓ A r B h5 hM hL hA
     hR hB] at h
 
@@ -108,7 +97,7 @@ theorem cainxu2026_outcomes_row_implies_recoverable_bound
         (eventProb cxDefs (F + 1) c dim (rowOutputState cxDefs (F + 1) c C pre) eventRec).re := by
   refine ⟨_, rfl, ?_⟩
   have h := specOutcomesOf_born_bound_nil cxTopReq cxDefs (F + 1) c dim C _ _ _ rfl rfl
-    cx_bound_is_recoverable trivial hMeasuredOutcomesRow
+    FormalRV.Audit.CainXu2026.HoareReadoutEvent.outcomes_shape trivial hMeasuredOutcomesRow
   rwa [FormalRV.Audit.CainXu2026.HoareReadoutEvent.recBound_value F c m ℓ A r B h5 hM hL hA hR
     hB] at h
 
@@ -131,12 +120,12 @@ theorem g25_event_excludes_zero_first_word :
 /-- **Gidney–Ekerå 2021's event is the recoverable test** `ehRecoverable(…)`. -/
 theorem ge2021_event_is_the_recoverable_test :
     ∃ bnd : SExpr, geTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge bnd :=
-  ⟨_, ge2021_bound_is_recoverable⟩
+  ⟨_, FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.outcomes_shapeRec⟩
 
 /-- **AND CAIN–XU 2026's.** -/
 theorem cx_event_is_the_recoverable_test :
     ∃ bnd : SExpr, cxTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge bnd :=
-  ⟨_, cx_bound_is_recoverable⟩
+  ⟨_, FormalRV.Audit.CainXu2026.HoareReadoutEvent.outcomes_shape⟩
 
 /-! ## Textbook Shor's bound is not a literal
 
@@ -252,7 +241,6 @@ theorem ge2021_factors_N_of_outcomes_row_and_recovery
   · nlinarith
   · simp [hN]
 
-#verify_clean ge2021_bound_is_recoverable
 #verify_clean ge2021_outcomes_row_implies_recoverable_bound
 #verify_clean ge2021_factors_N_of_outcomes_row_and_recovery
 

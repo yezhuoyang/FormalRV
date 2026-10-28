@@ -27,7 +27,7 @@ theorem release_classical (dim flag rec : Nat) (hr : rec < dim) (hne : rec ≠ f
     (rho : DensityMat dim) :
     ClassicalOn dim rec 1 (c_eval (ModAddBackRow.releaseCell dim flag rec) rho) := by
   simp only [ModAddBackRow.releaseCell, c_eval_useq]
-  exact classical_meas rec hr _ _ (.embedU _ ((BaseUCom.fresh_X _ _).mp hne)) .cskip _
+  exact meas_classical hr (.embedU _ ((BaseUCom.fresh_X _ _).mp hne)) .cskip _
 
 theorem back_classical (v : String → Nat) (h : StepLayout v)
     (rho : DensityMat (v "dim")) :

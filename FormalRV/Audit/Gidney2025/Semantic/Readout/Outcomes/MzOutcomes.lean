@@ -1,3 +1,4 @@
+import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.Hoare
@@ -178,13 +179,6 @@ theorem mz_outcomes_pin :
       = Outcomes.prCmp (Band.range Space.c (SExpr.var "cb")
           ((SExpr.var "cb").add (SExpr.var "W"))) (SExpr.var "x") CmpOp.eq (SExpr.lit 1) := rfl
 
-/-- a basis state is stabilised by the projector that agrees with it. -/
-theorem proj_pureOf (dim q : Nat) (hq : q < dim) (b : Bool) (f : BasisFn) (hf : f q = b) :
-    BaseUCom.proj q dim b * pureOf dim f = pureOf dim f := by
-  show BaseUCom.proj q dim b * (f_to_vec dim f * (f_to_vec dim f)ᴴ) = _
-  rw [← Matrix.mul_assoc, f_to_vec_proj_eq dim q hq b f hf]
-  rfl
-
 /-- the parsed RECORD band, as wires.  `Band.wires` adds `Ctx.recBase` for a `c`-space band,
 while the gadget's own `cb` is already an ABSOLUTE slot index (`toBaseCom`'s `.measure` arm does
 not shift the record), so the two line up exactly when `recBase = 0`. -/
@@ -234,7 +228,7 @@ theorem mzDescending_outcomes (de : DefEnv) (F : Nat) (c : Ctx)
       * pureOf dim (mzFold base stride cb W (mzEnc base stride W x))
       = pureOf dim (mzFold base stride cb W (mzEnc base stride W x)) :=
     FormalRV.QParamSpec.QParamSpec.Bridge.bandProj_recWires_support _ cb W _
-      (fun i hi => proj_pureOf dim (cb + i) (by omega) _ _ (hval i hi))
+      (fun i hi => DeterministicOutcomes.proj_pureOf dim (cb + i) (by omega) _ _ (hval i hi))
   unfold specOutcomes
   rw [mz_outcomes_pin]
   show CmpOp.relR CmpOp.eq (bandReadsProb dim

@@ -962,19 +962,6 @@ theorem measAdder_R_depth_depth (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
   rw [FormalRV.QParam.DepthOne.exH_circDepth_eq, measAdder_R_depth_canonical dim env hw hsep]
   rfl
 
-/-- The non-vacuity guard, which needs no separation: the walk succeeds at every `cb`, aliasing
-    or not, so the proof takes the `some M` witness from `measAdderProg_elab_sw` directly rather
-    than from the canonical depth equation (which would bring in `hsep`).  This and §R7's
-    `measAdder_R_depth_supports` read the same `opSupports` walk. -/
-theorem measAdder_R_depth_supports_of_canonical (dim : Nat) (env : VarEnv)
-    (hw : measAdder_W dim env) :
-    (opSupports env [] 0 [] [] (elabProg env)).isSome = true := by
-  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
-  obtain ⟨M, hM, _⟩ := measAdderProg_elab_sw env env 5 j (cbOf env) hj rfl
-  have hM' : opSupports env [] 0 [] [] (elabProg env) = some M := hM
-  rw [hM']
-  rfl
-
 /-! ### The record-base binding is inert
 
 The depth at `n = 1` (`15`, not `12·1 − 5 = 7`) is limb 2 of `measAdder_N_false_at`:
@@ -1062,7 +1049,7 @@ theorem measAdder_R_depth_holds_sep :
         ∧ circDepth env [] (elabProg env) = 12 * nOf env - 5
         ∧ (opWires env [] (elabProg env)).length = 14 * nOf env - 6 :=
   fun dim env hw hsep =>
-    ⟨measAdder_R_depth_supports_of_canonical dim env hw,
+    ⟨measAdder_R_depth_supports dim env hw,
      measAdder_R_depth_depth dim env hw hsep,
      measAdder_R_depth_ops dim env hw⟩
 
@@ -1072,7 +1059,7 @@ theorem measAdder_R_depth_holds_sep :
     `measAdder_RecSep_holds`, since the program passes `cb = 3n`. -/
 theorem measAdder_R_depth_holds : measAdder_R_depth :=
   fun dim env hw =>
-    ⟨measAdder_R_depth_supports_of_canonical dim env hw,
+    ⟨measAdder_R_depth_supports dim env hw,
      measAdder_R_depth_depth dim env hw
        (measAdder_RecSep_holds env (by have := ((measAdder_W_eq dim env).mp hw).1; omega)),
      measAdder_R_depth_ops dim env hw⟩
@@ -1107,7 +1094,6 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
 #print axioms measAdder_elab_opWires
 #print axioms measAdder_asapDepth_dwAll
 #print axioms measAdder_R_depth_canonical
-#print axioms measAdder_R_depth_supports_of_canonical
 #print axioms measAdder_R_depth_depth
 #print axioms measAdder_R_depth_unguarded_now_holds
 #print axioms measAdder_envAlias_is_excluded_by_the_new_W
@@ -1150,7 +1136,6 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_elab_opWires
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_asapDepth_dwAll
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_canonical
-#verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_supports_of_canonical
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_depth
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_depth_lt_ops
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_RecSep_holds

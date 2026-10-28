@@ -55,7 +55,6 @@ open FormalRV.QParamSpec.CorpusShorRow.Modexp (loopCom mcpState modexpAcc mcpTri
   outerRelabel_modexpLoop bandOver_eq_mcpState shor_R_is_revN)
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel outerRelabel_carries_a_superposition
   bandOver bandOver_eq_bandOverW)
-open FormalRV.QParamSpec.CorpusShorRow.ControlLift (ctrlRelabel)
 open FormalRV.QParamSpec.CorpusShorRow.Chain (modexpLoop_mcpState_via_chain)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.Ex1 (hBandCom bandAssign hBandCom_makes_uniform_over)
@@ -169,7 +168,7 @@ in the proofs is `modexpLoop_mcpState ↦ modexpLoop_mcpState_via_chain` at the 
 theorem shorLoop_carries_the_nparH_superposition_via_chain {dim : Nat}
     (m bits N aa ainv : Nat) (cell : Nat → BaseCom dim) (α : Nat → ℂ)
     (hcell : ∀ j, j < m → OuterRelabel dim (cell j)
-      (ctrlRelabel j (FormalRV.Arithmetic.Gate.applyNat (mcpTripG m bits N aa ainv j))))
+      (Shor.ProgramAdapters.CircPairRail.cifSem j (FormalRV.Arithmetic.Gate.applyNat (mcpTripG m bits N aa ainv j))))
     (hbits : 1 ≤ bits) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
     (hnp : ∀ j, N ≠ 2 ^ j) :
     c_eval (loopCom cell m)

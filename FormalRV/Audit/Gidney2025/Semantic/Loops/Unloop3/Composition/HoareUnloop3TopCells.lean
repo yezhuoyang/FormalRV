@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Input
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3TopLowering
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzCells
 
@@ -33,9 +34,7 @@ open HoareUnloop3RoundCells (Geometry swap_avoids vent_frame satCells_meas_frame
   round_layout)
 open HoareUnloop3RoundLowering (halfBValues withCb withCb_cb withCb_ne)
 open HoareUnloop3HalfCells (StepReq bandWidth_trip)
-open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC ppLoZ ppHiZ ppRestZ ppLoP
-  ppHiP addrLo addrHi relW widthE relE geo mem_zeroBand_add fit_of_zeroBand addrBand ppBand
-  carryBand flagBand exists_word addr_orig triple_conj xorNN_cancel)
+open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC ppLoZ ppHiZ ppRestZ ppLoP ppHiP addrLo addrHi relW widthE relE geo mem_zeroBand_add fit_of_zeroBand addrBand carryBand flagBand exists_word addr_orig triple_conj xorNN_cancel)
 open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_map_range)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
@@ -602,18 +601,6 @@ theorem copy_geometry (v : String → Nat) (h : TopLayout v) :
     show v "dlogBase" + 1 + 3 * i ≠ v "addrBase" + 1 * j
     omega
 
-theorem xorNN_zero_left (n x : Nat) (hx : x < 2 ^ n) : xorNN n 0 x = x := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  by_cases hk : k < n
-  · rw [testBit_xorNN _ _ _ _ hk, Nat.zero_testBit, Bool.false_xor]
-  · have h1 := Nat.testBit_lt_two_pow (xorNN_lt n 0 x |>.trans_le (Nat.pow_le_pow_right
-      (by norm_num) (le_refl _)))
-    rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (xorNN_lt n 0 x)
-      (Nat.pow_le_pow_right (by norm_num) (Nat.not_lt.mp hk))),
-      Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num)
-        (Nat.not_lt.mp hk)))]
-
 /-- the copy ROW at the dlog word: the address goes from `y` to `y ⊕ a` -/
 theorem copy_row (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog y : Nat)
     (hy : y < 2 ^ (2 * v "w3")) :
@@ -641,7 +628,7 @@ theorem t4 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : Li
   obtain ⟨fAx, -⟩ := fits v h 0 dlog (aW v dlog) 0 0
   have ha : aW v dlog < 2 ^ (2 * v "w3") := Nat.mod_lt _ (Nat.two_pow_pos _)
   have core := copy_row c v h dlog 0 (Nat.two_pow_pos _)
-  rw [xorNN_zero_left _ _ ha] at core
+  rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ ha] at core
   refine triple_lists (R := dlogRest v dlog ++ L) (fit_app fW fA0) (fit_app fRest hL)
     (fit_app fW fAx) ?_ (fit_app (fit_app fA0 fD) hL) ?_ core ?_
   · intro p hp
@@ -681,7 +668,7 @@ theorem t10 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : L
   have core := copy_row c v h dlog (aW v dlog) ha
   have hz : xorNN (2 * v "w3") (aW v dlog) (aW v dlog) = 0 := by
     have := xorNN_cancel (2 * v "w3") 0 (aW v dlog) (Nat.two_pow_pos _)
-    rwa [xorNN_zero_left _ _ ha] at this
+    rwa [HoareLoop1LookupAgreement.xor_zero_bounded _ _ ha] at this
   rw [hz] at core
   refine triple_lists (R := dlogRest v dlog ++ L) (fit_app fW fAx) (fit_app fRest hL)
     (fit_app fW fA0) ?_ (fit_app (fit_app fAx fD) hL) ?_ core ?_
@@ -748,9 +735,7 @@ def resBand : Band :=
   .strided .q ((SExpr.var "resBase").add (.lit 1))
     (((SExpr.var "resBase").add ((SExpr.lit 3).mul ((SExpr.var "ell").add (.lit 1)))).add (.lit 1))
     (.lit 3)
-def dlogBand : Band :=
-  .strided .q ((SExpr.var "dlogBase").add (.lit 1))
-    (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (.var "D"))).add (.lit 1)) (.lit 3)
+
 def helpBand : Band :=
   .strided .q ((SExpr.var "helpBase").add (.lit 1))
     (((SExpr.var "helpBase").add ((SExpr.lit 3).mul ((SExpr.var "ell").add (.lit 1)))).add (.lit 1))
@@ -761,15 +746,15 @@ def recBand : Band :=
 
 /-- the parsed `assumes` -/
 def rowInput : Writer :=
-  ((((((Writer.ketConst false addrBand).tensor (.ketConst false ppBand)).tensor
+  ((((((Writer.ketConst false addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
-    (.ketE (.var "res") resBand)).tensor (.ketE (.var "dlog") dlogBand)).tensor
+    (.ketE (.var "res") resBand)).tensor (.ketE (.var "dlog") HoareLoop3Input.exponentBand)).tensor
     (.ketConst false recBand)
 /-- the parsed `ensures` -/
 def rowOutput : Writer :=
-  ((((((Writer.ketConst false resBand).tensor (.ketE (.var "dlog") dlogBand)).tensor
+  ((((((Writer.ketConst false resBand).tensor (.ketE (.var "dlog") HoareLoop3Input.exponentBand)).tensor
     (.ketConst false helpBand)).tensor (.ketConst false addrBand)).tensor
-    (.ketConst false ppBand)).tensor (.ketConst false carryBand)).tensor (.ketConst false flagBand)
+    (.ketConst false HoareLoop3StepWriters.productBand)).tensor (.ketConst false carryBand)).tensor (.ketConst false flagBand)
 
 section writers
 variable (f : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -808,9 +793,9 @@ theorem res_zero_cells : writerCells gDefs f c (.ketConst false resBand) = resW 
     (strided_wires f c v hv "resBase" (v "ell" + 1) _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))]
   simp only [resW, wordCells, Nat.zero_testBit]
 
-theorem dlog_cells : writerCells gDefs f c (.ketE (.var "dlog") dlogBand) = dlogW v (v "dlog") := by
+theorem dlog_cells : writerCells gDefs f c (.ketE (.var "dlog") HoareLoop3Input.exponentBand) = dlogW v (v "dlog") := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  unfold dlogBand
+  unfold HoareLoop3Input.exponentBand
   rw [cellsEq_ketE_stride _ _ _ _ _ (v "dlogBase" + 1) 3 (v "D") (v "dlog")
     (strided_wires f c v hv "dlogBase" (v "D") _ (vv "D")) (valN_toN (vv "dlog"))]
   rfl

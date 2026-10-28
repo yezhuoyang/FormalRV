@@ -43,9 +43,9 @@ theorem l3iN_term (T : Tables) (w i j k y x : Nat) (hy : y < 2 ^ w) :
   rw [h1, h2]
 
 theorem l3aN_term (T : Tables) (w i j k y x : Nat) (hy : y < 2 ^ w) :
-    l3aN T w i j k (y + 2 ^ w * x) = term (T.pr i) (cN T w i j x) w k y := by
+    HoareLoop3TableAgreement.contribution T w i j k (y + 2 ^ w * x) = term (T.pr i) (cN T w i j x) w k y := by
   obtain ⟨h1, h2⟩ := addr_split w y x hy
-  unfold l3aN term cN
+  unfold HoareLoop3TableAgreement.contribution term cN
   rw [h1, h2]
 
 theorem tripA_tOff (v : String → Nat) (k : Nat) (hk : k < v "W3b") :

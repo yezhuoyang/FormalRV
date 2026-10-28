@@ -22,8 +22,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
-open HoareUnloop3Coherent (draftTop tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR valsR
-  sgnS tpFuel rs_vals_facts rs_bands recWires recWires0_vals rd_fam_mem CWFN L4WN l3Defs)
+open HoareUnloop3Coherent (draftTop tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR valsR sgnS tpFuel rs_vals_facts rs_bands recWires recWires0_vals rd_fam_mem CWFN l3Defs)
 open HoareUnloop3RoundsCells (withU2)
 open HoareLoop3Coherent (keyL BrInv)
 open HoareLoop4LawNumeric (bindValues bind_values)
@@ -69,9 +68,9 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     TB hT (hr 0 0)
   obtain ⟨a1, a2, a3, -⟩ := HoareUnloop3Coherent.top_all _ _ tb N
   have ha : 2 ≤ w "W3a" := a3
-  have htop0' : CWFN (bindValues w "rec" 0) + L4WN (bindValues w "rec" 0) ≤
+  have htop0' : CWFN (bindValues w "rec" 0) + HoareUnloop3RecordSource.fourthWidth (bindValues w "rec" 0) ≤
       bindValues w "rec" 0 "cb" := by have := N.rs.top; omega
-  have htop0 : CWFN w + L4WN w ≤ w "cb" := htop0'
+  have htop0 : CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" := htop0'
   have hp1' : 1 < TB.pr (bindValues w "rec" 0 "i") := by have := N.rs.p_two; omega
   have hp1 : 1 < TB.pr (w "i") := hp1'
   have hcap' : TB.pr (bindValues w "rec" 0 "i") ≤
@@ -109,7 +108,7 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     (Finset.range (2 ^ (w "W3a" * w "w3"))) (fun f ↦ (canon3 w f).2)
     (fun f f' h ↦ by
       show bitWord _ _ = bitWord _ _
-      exact FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun c hc ↦
+      exact FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun c hc ↦
         h _ (by omega) ⟨fun hs ↦ hs.2.2.2.2.2.2.2.2.2.2 ⟨by omega, by omega, by omega⟩,
           hdW c hc⟩))
     (fun m z x ↦ tpIn TB (bindValues w "rec" m) z x)
