@@ -109,12 +109,14 @@ ongoing frozen source audit; it must not silently invalidate its inputs.
 
 ## Reproduction
 
-From the repository root, with the documented OCaml tools already built:
+The checker that wrote these receipts (`--stage`, `--compile`, `--tests --vm`),
+`FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py`, ran once and is no
+longer in the tree; `git show
+565dc7fad:FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py` recovers it;
+the table generator `scripts/generators/ge2021_tables.py` is recovered the same way. The layout
+check still runs from the repository root:
 
 ```powershell
-python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py --stage
-python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py --compile
-python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_exponent_boundaries.py --tests --vm
 python3 scripts/check_audit_layout.py
 ```
 

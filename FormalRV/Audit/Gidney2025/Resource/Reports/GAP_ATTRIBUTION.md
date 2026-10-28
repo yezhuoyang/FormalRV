@@ -691,9 +691,10 @@ weight, and cold accesses that merge only the accessed inner patch (2.8).
 
 ## Reproduce
 
-From the repository root, with the point's listing joined (`python3 scripts/program_sources.py join
-FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1500k_parity/Gidney2025.sysprog g25.sysprog`)
-and `C=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb`:
+The two tools below and the listing of
+`FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1500k_parity` ran once and are no longer
+in the tree; `git show 565dc7fad:<path>` recovers each of them. With that listing joined as
+`g25.sysprog` and `C=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb`:
 
     python -X utf8 FormalRV/Audit/Gidney2025/Resource/Tools/GapStudy/gap_tables.py g25.sysprog $C/execution.cold.inputs
     python FormalRV/Audit/Gidney2025/Resource/Tools/GapStudy/calltree.py g25.sysprog $C/execution.cold.inputs gidneyAddNoCarry__Hot2 --depth 1

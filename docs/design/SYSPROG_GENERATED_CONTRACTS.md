@@ -294,7 +294,7 @@ without a spec member = report `unreached` = VM `unreached_gadgets`; status `ERR
 ## 6. (e) Gates and mutant controls
 
 Byte identity (all stages): build the snapshot (old) and the patched (new) binary in private `dune --root`
-folders; run both with no new option on the corpus (`scripts/check_staged_corpus.py`'s cases, `compiler/test`,
+folders; run both with no new option on the corpus (the cases of `scripts/checks/check_perf_equivalence.py compiler-corpus`, `compiler/test`,
 `ftq_vm/listings`, `specs/*_exp`); compare md5 of every listing and VM JSON minus `cpu_seconds`. Paper listings:
 option-off compile against md5 `c43296e0...` (GE2021) and `62c276ff...` (Gidney2025, by 0e).
 

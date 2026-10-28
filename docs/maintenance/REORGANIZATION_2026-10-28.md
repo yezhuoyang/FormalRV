@@ -50,7 +50,14 @@ later): edits to a moved file follow it to its new path. What is left to do:
 4. **Guards.** Run `python3 scripts/check_duplication.py` and `python3 scripts/checks/check_layering.py`.
    A baseline key `Module::decl` whose module moved is updated to the new module name; that is not a new
    baseline line.
-5. **Another machine.** After `git pull`, `lake build` rebuilds what changed; the `.olean` files of moved
+5. **Deleted tools.** One-off scripts that no CI job ran were deleted, among them
+   `scripts/check_staged_corpus.py` and `scripts/sweep_staged_witness.py`
+   (`git diff --name-only --diff-filter=D 565dc7fad origin/main -- '*.py' '*.sh'` lists them). A
+   verdict-preservation check of a compiler change is
+   `scripts/checks/check_perf_equivalence.py compiler-corpus BASE CAND` on the same corpus, and of a VM
+   change `ftq_vm/ocaml/test/vm_equiv`. `git show 565dc7fad:<path>` recovers a deleted tool for a run
+   outside the tree; a checker that is needed again is ported to OCaml (AGENTS.md).
+6. **Another machine.** After `git pull`, `lake build` rebuilds what changed; the `.olean` files of moved
    or deleted modules stay unused under `.lake/build`. The OCaml tools build with `dune build` in
    `compiler/` and `ftq_vm/ocaml/`.
 

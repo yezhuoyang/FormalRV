@@ -175,7 +175,7 @@ location counts for the noise bound.
   `addConstMeasured` have no `spec` in `Gidney2025.prog`, so nothing states their contracts. This is a
   gap in the authored program, recorded here and not filled with a guessed spec.
 - **The VM's multi-code idle check (`QEC_TO_SYS_PASSES.md` §7).** A dropped idle round of a cold
-  family is now refused by the listing checker L2. The control is `scripts/sysc_idle_fault_control.sh`.
+  family is now refused by the listing checker L2. The control was `scripts/sysc_idle_fault_control.sh` (`git show 565dc7fad:scripts/sysc_idle_fault_control.sh`).
 
 ### Findings added 2026-10-05 (cold-storage listing)
 

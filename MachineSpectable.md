@@ -649,7 +649,7 @@ bounds well enough that `scheduleIsVacuous` does not fire. **That is unmeasured*
 ### §6b. GidneyEkera2021 — the only paper with a machine in this tree
 
 **Headline, sourced:** RSA-2048 in ~20,000,000 physical qubits, in ~8 hours —
-`FormalRV/Audit/GidneyEkera2021/Semantic/Reports/PreviousOverview.md:3` (arXiv:1905.09749). As Lean constants,
+the paper's abstract (arXiv:1905.09749). As Lean constants,
 `ge2021Qubits := 20000000`, `ge2021Hours := 8`, `ge2021Toffolis := 2700000000` at
 `FormalRV/QEC/Kernel/ShorResource.lean:192-194`.
 
@@ -680,7 +680,7 @@ preset marks *OURS* are exactly the three keys §5a shows no supply check reads.
 ### §6c. Gidney2025 — headline sourced, machine absent
 
 **Headline, sourced:** RSA-2048 in fewer than 1,000,000 physical qubits, in under a week —
-`FormalRV/Audit/Gidney2025/Semantic/Reports/PreviousOverview.md:1,3` (arXiv:2505.15917).
+the paper's abstract (arXiv:2505.15917).
 
 **There is no Gidney-2025 `Machine` preset.** `Machine.lean` ships exactly three: `ge2021_d27`,
 `surface_d3`, `surface_d3_bank`. So every device number on this listing is a compiler default.

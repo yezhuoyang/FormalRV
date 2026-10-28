@@ -2089,8 +2089,8 @@ The listing checkers follow:
   nothing compared P2's emitted idle count with the schedule.
 - **Fix.** L2 now derives the demand from the schedule as above. The same fault is refused, for
   example `coldpair decoded:syndrome+: listing 7470 < demand 7614`.
-- **Control.** `scripts/sysc_idle_fault_control.sh OUTDIR` builds a throwaway copy of `compiler/` with
-  the fault (`FAULT_IDLE=1`). It checks the two-family fixtures in `compiler/test/fixtures/idle_cadence/`:
+- **Control.** `scripts/sysc_idle_fault_control.sh OUTDIR` (recovered with `git show 565dc7fad:<path>`) builds a
+  throwaway copy of `compiler/` with the fault (`FAULT_IDLE=1`). It checks the two-family fixtures in `compiler/test/fixtures/idle_cadence/`:
   the clean copy compiles, the faulty one is refused, and the script returns 0 only then.
 
 **Residual (open).** If a family's base-phase helper is absent from the listing, L2 has no span to

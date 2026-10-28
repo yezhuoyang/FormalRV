@@ -67,7 +67,7 @@ pass, 1,098,880 lookup-additions, 6,258 Toffolis per lookup-addition, 3,696 per 
 6,884,256,960 in the multiplications and 17,949,456 in the two runway preparations.
 
 Gidney–Ekerå baseline at a 900 µs cycle (finding Z6), from the repository's copy of their
-estimator, run from `FormalRV/Audit/GidneyEkera2021/Resource/Tools/gap_study/papermodel` as
+estimator (`FormalRV/Audit/GidneyEkera2021/Resource/Tools/gap_study/papermodel`, no longer in the tree; `git show 565dc7fad:<path>` recovers it), run as
 `ge.eh_rsa(2048, 1e-3, reaction_time=tr, cycle_time=900e-6)` with `import estimate_costs_param as ge`:
 
 ```text
