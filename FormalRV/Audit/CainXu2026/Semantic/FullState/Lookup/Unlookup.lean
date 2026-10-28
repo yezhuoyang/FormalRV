@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.PhaseFixup
 
+/-!
+# Cain–Xu `cxUnlookup`: the phase fixup's row, then the two releases
+
+This module finishes `cxPhaseFixup` and proves the row of `cxUnlookup`. `pf_req` derives the fixup's
+`requires` from the unlookup geometry and the packed table law, and `pf_rowAction` is the fixup row's
+marginal action. For `cxUnlookup` it shows that the fixup admits the unlookup's input (`unlx_pfAdm`,
+`unlx_pfOut`), that the three rows compose (`unlx_chain`), and proves the row from its three calls' rows
+only (`unlx_parsedCall`), with its marginal action `unlx_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

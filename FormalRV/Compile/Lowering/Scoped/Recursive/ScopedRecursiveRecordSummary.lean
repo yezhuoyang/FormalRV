@@ -1,9 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordHistory
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedRecursiveHistory
 
-/-! Accepted common lowering generates recursive record-summary executions directly from
-its canonical replay histories. The adapter includes every export in the new prefix and
-uses no scalar-only filtering or externally supplied measurement history. -/
+/-!
+# Recursive record summaries from canonical replay
+
+Accepted common lowering generates recursive record-summary executions directly from its canonical replay
+histories. The adapter `summary` includes every export in the new prefix and uses no scalar-only filtering or
+externally supplied measurement history; `delta` and `correct` prove the executions.
+-/
+
 namespace FormalRV.Compile.ScopedRecursiveRecordSummary
 
 open TranslationValidation (Environment)

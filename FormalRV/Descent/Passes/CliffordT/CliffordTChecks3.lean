@@ -1,6 +1,12 @@
 import FormalRV.Descent.Passes.CliffordT.CliffordTCerts
 
-/-! Kernel checks of the word certificates for `24 ≤ e ≤ 32`. -/
+/-!
+# Kernel checks of the Clifford+T word certificates, `24 ≤ e ≤ 32`
+
+This module checks in the kernel the word certificates of `CliffordTCerts` for the rotations by
+`±π/2^e` with `24 ≤ e ≤ 32`: the theorems `w24p_check`, `w24n_check`, ..., `w32n_check` state that
+the words for the positive and the negative angle pass `check` against `gammaCert`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

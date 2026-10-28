@@ -4,8 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Fo
 import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 
-/-! Consume both readings of the candidate row to recover a support contract.
-The parent must prove its concrete input and output cell admissions separately. -/
+/-!
+# Support contract from both readings of the A2 candidate row
+
+This module consumes both readings of the A2 third-step candidate row to recover a support contract.
+`requires_reading` shows that the row's `requires` holds at a reading context exactly when it holds at the
+caller's, `row_instance` instantiates the parsed row (`SourceRowAt`) at each reading, and `target_support` and
+`cells_from_source` derive the cell facts of the selected output. The parent must prove its concrete input and
+output cell admissions separately.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

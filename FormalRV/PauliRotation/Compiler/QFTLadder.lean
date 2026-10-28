@@ -1,35 +1,31 @@
-/-
-  FormalRV.PauliRotation.Compiler.QFTLadder
-  ────────────────────────────────
-  QFT / QPE in the rotation IR — the HONEST boundary.
-
-  The inverse-QFT ladder rotation at distance `m = j − t` is
-  `controlled_Rz j t (−π/2^m)`, whose constituent single-qubit rotations
-  have full angle `π/2^(m+2)`: exactly Clifford+T iff `m ≤ 1` — the SAME
-  boundary the repo's actual Clifford+T compiler proves
-  (`QFT/AQFTCompile.lean: compileLadder_isCliffordT`, cutoff ≤ 2), with the
-  dropped `m ≥ 2` tail carrying the DERIVED approximation budget
-  (`compileLadder_error_budget`).  So what compiles EXACTLY into the
-  four-angle rotation IR is the banded (cutoff-2) inverse QFT:
-
-    • each kept ladder gate (m = 1, the controlled-S† of adjacent pairs)
-      is THREE Z-type π/8 rotations — all-Z, hence ONE commuting layer;
-    • the Hadamards are the dictionary's three π/4 rotations;
-    • the bit-reversal SWAPs are Clifford (9 π/4 rotations each).
-
-  QPE then assembles as: H-layer ++ oracle (any Gate-IR modexp, via
-  `GateBridge.gateRots` — exact) ++ banded inverse QFT, and its rotation
-  T-count is `Gate.tcount oracle + 3·(k−1)` (`qpeSchedule_gate_countPi8`).
-
-  HONESTY: (1) rotations with `m ≥ 2` are NOT expressible at the four
-  discrete angles — they require Clifford+T synthesis; this file compiles
-  the SAME banded circuit the proven error budget is about, never the exact
-  QFT.  (2) The correctness theorems here are the verified-optimizer leg
-  (schedule = naive sequence); the dictionary leg (sequence = `uc_eval` of
-  the BaseUCom circuit, up to global phase — including the CS† sign
-  orientation) is the layer's known open item.
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
+
+/-!
+# Banded inverse QFT and QPE in the Pauli-rotation IR
+
+This module compiles the banded (cutoff 2) inverse QFT into Pauli rotations: each kept ladder gate,
+the controlled-S† of adjacent qubits, is three Z-type π/8 rotations (`csDagRots`), followed by the
+dictionary's Hadamards (`aqftLadderLow`) and bit-reversal SWAPs of three CNOTs each (`swapRots`,
+`bitRevRots`), assembled in `aqft2Rots` and scheduled in `aqft2Schedule`. QPE is an H layer, an
+oracle and this inverse QFT (`qpeRots`, `qpeSchedule`), and for an oracle compiled by `gateRots` on
+`n + 1` counting qubits its T-count is `Gate.tcount g + 3·n` (`qpeSchedule_gate_countPi8`). It also
+proves that both schedules denote their naive sequences (`aqft2Schedule_denote`,
+`qpeSchedule_denote`). Ladder rotations at distance 2 or more are not expressible at the four
+rotation angles and are dropped, so this is the banded circuit, not the exact QFT.
+
+## The banding boundary
+
+The inverse-QFT ladder rotation at distance `m = j − t` is `controlled_Rz j t (−π/2^m)`, whose
+single-qubit constituents have full angle `π/2^(m+2)`: exactly Clifford+T iff `m ≤ 1`. This is the
+boundary of the Clifford+T compiler in `QFT/AQFTCompile.lean` (`compileLadder_isCliffordT`, cutoff
+`≤ 2`), and the dropped `m ≥ 2` tail carries the approximation budget derived there
+(`compileLadder_error_budget`). Rotations with `m ≥ 2` need Clifford+T synthesis, which this file
+does not do. The kept `m = 1` gate's three Z-type rotations form one commuting layer.
+
+The theorems here are the scheduler leg (schedule = naive sequence). The dictionary leg (the sequence
+denotes the circuit's matrix up to global phase, including the CS† sign) is proved in
+`Correctness/QFTRows.lean` (`csDag_rots_denote`) and `Correctness/ShorEndToEnd.lean`.
+-/
 
 namespace FormalRV.PauliRotation
 

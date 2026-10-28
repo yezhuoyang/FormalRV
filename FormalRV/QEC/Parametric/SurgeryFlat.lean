@@ -1,28 +1,19 @@
-/-
-  FormalRV.QEC.Parametric.SurgeryFlat
-  ───────────────────────────────────
-  **THE COMPILER ON A FLAT `PPMProg`, AND ITS CORRECTNESS BY INDUCTION.**
-
-  `Surgery.lean` compiles the PARAMETRIC syntax `QecProgS`.  This module compiles the ground type
-  `PPMProg = List PPMStmt` — the type `exactShorPPMFrame` inhabits — so the same attribution and
-  resource laws can be INSTANTIATED at the proven Shor program.
-
-  ## Why this route exists
-
-  `exactShorPPMFrame` (FixedBridgeProof.lean:266) is `noncomputable`, and its flat lowering
-  `lowerFlatN` (ExactShorPPM.lean:158) overflows the Lean interpreter even at the smallest
-  parameters.  So **no reflection tactic can ever touch it** — no `#eval`, no `#guard`, no
-  `decide`, no `native_decide`.  Everything below is therefore proved by STRUCTURAL INDUCTION over
-  the statement list, which needs no evaluation and holds at every parameter.
-
-  ## Reuse
-
-  The emitted object is the SAME `LSPhase`/`LSProg` vocabulary as `Surgery.lean`; a ground wire `q`
-  embeds as the symbolic index `IdxExpr.lit q`.  So `emittedMerges`, `emittedRounds`,
-  `emittedMergeCount`, `emittedSplitCount` and the routing/helper readers all apply verbatim, and
-  the append lemmas of `SurgeryCorrect.lean` do the work.
--/
 import FormalRV.QEC.Parametric.SurgeryCorrect
+
+/-!
+# Lattice-surgery compiler on flat PPM programs and its correctness
+
+This module compiles the ground program type `PPMProg = List PPMStmt`, which `exactShorPPMFrame`
+inhabits, to the `LSPhase` vocabulary of `Surgery`, embedding a ground wire `q` as `IdxExpr.lit q`
+(`wireOf`, `productWires`, `productAxis`, `compileStmtP`, `compileFlat`), so that the readers and
+append lemmas of `SurgeryCorrect` apply unchanged. Because that program cannot be evaluated, every
+theorem is proved by structural induction over the statement list: attribution, merge count,
+merge/split balance and rounds, per statement and per program (`attributionP`, `attribution_prog`,
+`merge_count_prog`, `rounds_prog`, `balanced_prog`). T and CCZ states are counted separately and
+correctly (`stmtTStates`, `stmtCczStates`, `tStates_prog`, `cczStates_prog`, `species_do_not_leak`,
+`ccz_one_state_three_seams`), and negative controls such as `attributionP_refutes_constant` and
+`seam_count_separates` show that the theorems depend on the compiler.
+-/
 
 namespace FormalRV.QEC.Parametric
 
@@ -191,7 +182,7 @@ theorem balanced_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
                  emittedSplitCount_append] at *
       rw [stmt_balancedP, ih]
 
-/-! ## §4. NEGATIVE CONTROLS. -/
+/-! ## §4. Negative controls. -/
 
 /-- Classical statements emit NO surgery — so the seam tally tracks the quantum content. -/
 theorem classical_emits_nothing (S : RoutingSpec) (d magicBase : Nat) (P : PauliProduct) :
@@ -290,7 +281,7 @@ theorem cczStates_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
                  List.map_cons, List.sum_cons] at *
       rw [stmt_cczStates_correct, ih]
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean attributionP
 #verify_clean stmt_merge_countP

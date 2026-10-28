@@ -1,5 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Leaves
 
+/-!
+# Cain–Xu QCLA rounds rows from the level rows
+
+This module proves the six rounds rows of Cain–Xu's carry-lookahead adder from the level rows alone. For the
+P rounds it evaluates the strided reader `getRegS` and `pRoundsWord` under the table, consumes the P-level
+row (`pLevel_use`), folds the levels (`pRounds_fold`, `pRoundsInv_fold`) and proves `pRounds_parsedCall` and
+`pRoundsInv_parsedCall`. For the G and C rounds it works on the frame `Zn` (the P tree in `qx` and a word in
+`qz`), folds the levels (`gRounds_fold`, `gRoundsInv_fold`, `cRounds_fold`, `cRoundsInv_fold`), consumes the
+G- and C-level rows (`gLevel_use`, `cLevel_use`) and proves `gRounds_parsedCall`, `gRoundsInv_parsedCall`,
+`cRounds_parsedCall` and `cRoundsInv_parsedCall`. `Carry` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

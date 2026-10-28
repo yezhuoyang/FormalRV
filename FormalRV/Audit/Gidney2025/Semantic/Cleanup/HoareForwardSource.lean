@@ -5,12 +5,17 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRelClassCore
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.PlacedWords
 
-/-! Source-bound forward-adder rows. `gidneyFirst`, `gidneyInterior` and `finalCxCascade` carry
-placed full-register rows `∀ base < dim .` `Σ z < 2^dim . α(z) * |z⟩_q[0, dim)` →
-`|z % 2^base + 2^base * f(z >> base)⟩_q[0, dim)` (approved 2026-09-29), proved from their own
-`CCX`/`CX` gates shifted by the placement. `gidneyForwardProp`'s placed row is proved from its
-callees' placed rows alone (their word actions composed along its loop), and `gidneyForward`'s
-basis row from its own gates. -/
+/-!
+# Source-bound forward-adder rows
+
+This module proves the source-bound rows of the forward adder cells. `gidneyFirst`, `gidneyInterior` and
+`finalCxCascade` carry placed full-register rows `∀ base < dim .` `Σ z < 2^dim . α(z) * |z⟩_q[0, dim)` →
+`|z % 2^base + 2^base * f(z >> base)⟩_q[0, dim)`, proved from their own `CCX`/`CX` gates shifted by the
+placement (`gidneyFirst_block`, `gidneyInterior_block`, `finalCxCascade_block`). `gidneyForwardProp`'s
+placed row (`gidneyForwardProp_block`) is proved from its callees' placed rows alone, their word actions
+composed along its loop, and `gidneyForward`'s basis row (`gidneyForward_block`) from its own gates. The
+`_parsed` theorems bind each row to the parsed gadget.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

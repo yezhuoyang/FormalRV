@@ -1,8 +1,14 @@
 import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.QParamSpec.Congr.DefEnvCongr
 
-/-! Transport universal source contracts across agreeing reachable definitions.
-Numeric guards and both assertion columns are checked separately. -/
+/-!
+# Source contracts across agreeing reachable definitions
+
+This module transports universal source contracts across define environments that agree on the
+reachable definitions. Numeric guards and both assertion columns are checked separately: `guardApps`
+and `guard_defEnv_congr` handle the guards, `assertionHolds_defEnv_congr` the assertions, and
+`block_defEnv_fields_congr` combines them for a whole `SpecBlock`.
+-/
 
 set_option autoImplicit false
 

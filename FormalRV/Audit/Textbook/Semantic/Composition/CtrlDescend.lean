@@ -1,29 +1,33 @@
-/-
-  THE `shor` PROGRAM'S LAST CONTROL QUBIT, REMOVED — AND THE EMITTER TAKES THE RESULT.
-
-  `Circ.toQParamPPMAST` refuses exactly ONE node in the whole of `Shor.prog`:
-
-      for 0 ≤ j < m:
-        ctrl j:
-          @ shift(m):
-            modMulMCP(bits, N, …) @ id()          -- Shor.prog:67-69
-
-  Every other node already descends — the four gadget calls as calls, the `@ shift(m)` window as a
-  window, the loop as a loop, and `qftInv`'s own `ctrl base+s: Rz(base+i, i-s)` (`:361-365`)
-  NATIVELY, as `cpRungSym`.
-
-  This file is the deliverable: `Circ.elimCtrlG` removes that one control, and the emitter accepts
-  what comes out — with the gadget calls and the loop STILL THERE.
-
-  THE ANTI-VACUITY GUARD IS THE POINT.  There is a route to this same place that has shipped
-  for months: `ShorCapstone.lean:158-166` runs `expand 22 → pushEmbed → elimCtrl → toGate?`, which
-  inlines every gadget and unrolls every loop.  A pass that had quietly done the same would satisfy
-  "the emitter accepts it" perfectly.  `hasCall = true` and the loop-shape guard are what separate
-  the two.
--/
 import FormalRV.Descent.CtrlGadget
 import FormalRV.Audit.Textbook.Semantic.Composition.ProgramRow
 import FormalRV.Descent.CoherentPPM
+
+/-!
+# Removing the last control qubit of the `shor` program for the PPM emitter
+
+`Circ.toQParamPPMAST` refuses exactly one node of `Shor.prog`: the controlled call
+`for 0 ≤ j < m: ctrl j: @ shift(m): modMulMCP(bits, N, …) @ id()`. Every other node already descends: the
+gadget calls as calls, the `@ shift(m)` window as a window, the loop as a loop, and `qftInv`'s
+`ctrl base+s: Rz(base+i, i-s)` natively. This module removes that one control with `Circ.elimCtrlG`, using
+the slot table `shSlots` and ancilla `shAnc`, and checks by `#guard` that the emitter accepts the result
+`shProgCtrlFree` with the gadget calls and the loop still there. `shGadgetsCtl` closes the gadget
+environment `shGadgetsV` under twinning (`ctlClose`), and the guards check that every gadget the result
+calls is defined. `Parse` builds on these definitions.
+
+## Guards
+
+- Anti-vacuity: inlining every gadget and unrolling every loop would also make the emitter accept the
+  program, so `shProgCtrlFree.hasCall = true` and `ctrlPPMReady` separate the two.
+- `Circ.toQParamPPMAST` has no gadget environment in its signature and compiles a `.call` by name, so it
+  accepts a dangling call to `!ctl!modMulMCP`; §2b's closure guards supply the missing obligation that
+  every called gadget is defined, and check that the closure adds the twin the program names.
+- §3: the source really is refused, and for a control.
+- §4: a controlled Hadamard (`CtrlGadget.ctrlH`) reaches the emitter as a controlled phase and costs
+  exactly two `T`; what survives is a controlled `Rz`, which the emitter compiles natively.
+
+`shGadgetsV` is a second `prog_env` on `Shor.prog`, so this control does not depend on the semantic proof
+in `Proof`. These checks are `#guard`s, not theorems.
+-/
 
 namespace FormalRV.Audit.Vanilla.CtrlDescend
 
@@ -32,7 +36,7 @@ open FormalRV.Descent.CtrlGadget
 open FormalRV.QParamPPM
 open FormalRV.QParamSpec.CorpusShorRow (shProgC)
 
-/-! ## §1. THE SLOT TABLE.
+/-! ## §1. The slot table.
 
 **A SLOT IS NOT `declared width + 1`.**  The `.prog`'s `[q: …]` bounds are conservative and do
 NOT nest: `modMulInPlace[q: 4*bits + 3]` (`Shor.prog:124`) is placed at `@ shift(bits)` INSIDE
@@ -58,7 +62,7 @@ control is refused outright (`CtrlGadget` §7), so there is only ever one layer 
 never nested a control in the first place — no `.prog` in the tree does. -/
 def shAnc : GExpr := .add (.add (.var "m") (.mul (.lit 4) bitsE)) (.lit 7)
 
-/-! ## §2. THE DELIVERABLE. -/
+/-! ## §2. The deliverable. -/
 
 /-- The `shor` program with its one refused control removed. -/
 def shProgCtrlFree : Circ := (elimCtrlG shSlots shAnc shProgC).getD .skip
@@ -74,18 +78,15 @@ def shProgCtrlFree : Circ := (elimCtrlG shSlots shAnc shProgC).getD .skip
 #guard shProgCtrlFree.hasCall = true
 #guard ctrlPPMReady shProgCtrlFree = true
 
-/-! ## §2b. **THE TWIN CLOSURE — the guard §2 was missing.**
+/-! ## §2b. The twin closure
 
-**§2's `toQParamPPMAST` GUARD IS GREEN OVER A DANGLING CALL, AND THAT IS NOT A NITPICK.**
-`Circ.toQParamPPMAST : Circ → Option QParamPPMAST` has NO gadget environment in its signature — it
-compiles a `.call` by name pass-through and never looks the callee up.  So `elimCtrlG` rewriting the
-controlled call to `!ctl!modMulMCP` satisfies it whether or not that twin exists.  Measured before
-this section was written: `CALLED BUT NOT DEFINED : [!ctl!modMulMCP]`, with §2 fully green.
+§2's `toQParamPPMAST` guard passes over a dangling call.  `Circ.toQParamPPMAST : Circ → Option
+QParamPPMAST` has no gadget environment in its signature: it compiles a `.call` by name
+pass-through and never looks the callee up.  So `elimCtrlG` rewriting the controlled call to
+`!ctl!modMulMCP` satisfies it whether or not that twin exists.
 
-THE MISSING OBLIGATION IS "EVERY GADGET THE RESULT CALLS IS DEFINED", and `ctlClose` is what
-supplies the definitions.  It could not, until 2026-08-31: it recursed on `calledNames t.body` where
-`t` is ALREADY the twin, so the next lookup asked for `!ctl!!ctl!leaf` and it returned `none` at
-every fuel.  With that fixed the closure builds, and this section is the control that says so. -/
+The obligation this section adds is that every gadget the result calls is defined; `ctlClose`
+supplies the definitions, and the guards below check that the closure builds and covers every call. -/
 
 /-! `Shor`'s gadget environment.  A SECOND `prog_env` ON THE SAME FILE, deliberately:
 `Proof.lean` binds one at `:77`, but importing 8 000 lines of semantic proof to reach a name would
@@ -112,7 +113,7 @@ def shGadgetsCtl : GadgetEnv := (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).g
 -- AND THE FILTER IS NOT VACUOUSLY EMPTY: the program does name the twin.
 #guard (calledNames shProgCtrlFree).contains (ctlName "modMulMCP") = true
 
-/-! ## §3. THE CONTROLS THAT WERE, AND WERE NOT, REMOVED. -/
+/-! ## §3. The controls that were, and were not, removed. -/
 
 -- THE SOURCE REALLY WAS REFUSED — without this the two guards above could be about a program
 --   that never had the problem.
@@ -121,7 +122,7 @@ def shGadgetsCtl : GadgetEnv := (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).g
 #guard ctrlPPMReady shProgC = false
 
 
-/-! ## §4. CONTROLLED HADAMARD REACHES THE EMITTER, AND COSTS TWO `T`.
+/-! ## §4. Controlled Hadamard reaches the emitter, and costs two `T`.
 
 `CtrlGadget` §6 validates `ctrlH` against the 2×2 matrices — that `U·U† = I` and `U·Z·U† = H`.
 These two guards close the loop at the layer that consumes it, and they live here because

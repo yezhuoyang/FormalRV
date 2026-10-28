@@ -1,83 +1,45 @@
-/-
-  FormalRV.Descent.RotN
-  ─────────────────────
-  **THE DEPTH-PARAMETRIC ROTATION IR, WITH ITS MATRIX SEMANTICS.**
-
-  `Descent/AngleDepth.lean` (M3) made the angle alphabet a PARAMETER — `RAngleN.exp : Nat`,
-  `RAngleN.val = π / 2 ^ exp` — and gave the extended rotation record
-
-      structure RotN where neg : Bool ; angle : RAngleN ; axis : PauliProduct   (AngleDepth.lean:177)
-
-  but it deliberately stopped at REAL NUMBERS: its own honest scope says
-  "**No semantics.**  This module … does NOT give `RotN` a matrix denotation"
-  (`AngleDepth.lean:53-56`).  This module supplies exactly that missing half, and nothing else.
-
-  ## Why this is not a new IR
-
-  `RotN.denote` is defined as
-
-      denote n r = rotOf r.theta (axisMat n r.axis)
-
-  with `rotOf` (`PauliRotation/Semantics/Core.lean:52`) and `axisMat`
-  (`PauliRotation/Semantics/Core.lean:140`) taken VERBATIM from the existing Pauli-rotation
-  semantics.  `Rot.denote` (`Core.lean:172`) is the SAME expression at the SAME two functions —
-  the only difference is which `θ` is fed in.  `rotOf` already accepts an ARBITRARY real angle, so
-  no new denotational machinery is created here; §6 re-derives the merge / cancel / commute laws
-  by direct application of the existing `rotOf_mul_same`, `rotOf_cancel`, `rotOf_comm`
-  (`Core.lean:78,91,97`).  That reuse is the content of the claim "the extended rotations live in
-  the PPM rotation layer": they are values of the layer's own semantic function.
-
-  §3 proves the embedding `ofRot` (`AngleDepth.lean:200`) is semantics-preserving at all three
-  granularities (`denote_ofRot`, `denoteSeq_ofRot_map`, `denoteLayer_ofRot_map`,
-  `denoteProg_ofRotProg`), so every existing `Rot` / `RotLayer` / `RotProg` program is a `RotN`
-  program WITH THE SAME MATRIX.  §4/§5 prove the converse direction and close the loop:
-
-      depth_le_three_iff_expressible_in_Rot :
-        magicDepth rs ≤ 3  ↔  ∃ out : List Rot, rs = out.map ofRot ∧ ∀ n, ⟦rs⟧ = ⟦out⟧
-
-  — an IFF, with the `≤ 3` side producing the ACTUAL `List Rot` (not merely `isSome`), the
-  syntactic identity `rs = out.map ofRot`, and equality of denotations at every width.  So `RotN`
-  is a CONSERVATIVE EXTENSION of the existing rotation IR, and the depth parameter is meaningful
-  in both directions.
-
-  ## HONEST SCOPE — read before citing anything here
-
-  * **"Lives in PPM" here means EXPRESSIBILITY AND SEMANTICS, not fault-tolerant realizability.**
-    A rotation at depth `exp > 3` is a perfectly good value of `rotOf`, and its denotation is
-    exact (`denote_rungRot`, no ε).  It is NOT free on a surface-code substrate: `π/2^e` for
-    `e ≥ 4` is not in Clifford+T, so realizing it costs MAGIC-STATE SYNTHESIS (Ross–Selinger), a
-    T-count that grows like `O(log(1/ε))` per rotation.  This repo does NOT axiomatize that; it is
-    carried as a NAMED CONTRACT in the `CliffordTToPPMProgContract` style
-    (`PPM/Gadgets/QFT/AQFTCliffordTBoundary.lean:60`).  Nothing in this file discharges, prices, or
-    weakens that obligation, and nothing here should be read as a free lunch.
-  * **No lowering.**  This module does NOT lower a `RotN` to a `PPMProg`.  The repo's lowering
-    `PauliRotation/Compiler/ToPPM/Lowering.lean:91 lowerRot` is total over the four `RAngle`
-    constructors only and has no arm for depth ≥ 4.
-  * **No QFT identity.**  §7 gives the ladder-rung ROTATION `rungRot d axis` and proves its
-    denotation is exactly `rotOf (π/2^(d+2)) (axisMat n axis)`.  It does NOT prove any equality
-    with `uc_eval (BaseUCom.QFTinv m)`; assembling the rungs into the inverse QFT and welding that
-    to `uc_eval` is a DIFFERENT module's job and is not done here.
-  * **No T-count.**  `magicDepth` is a syntactic maximum, inherited from `AngleDepth`.  The
-    identity "`countPi8` IS the T-count" (`Resource/RotationCount.lean:46`) holds because `RAngle`
-    is a finite enum; it does not survive to `RAngleN` and is not claimed.
-  * **The negative statements are about the `ofRot` IMAGE, and are SINGLE-rotation.**
-    `rungRot_exact_but_not_in_Rot_image` and `demoHigh_exact_and_not_in_Rot_image` say that a
-    depth-`≥ 4` rotation is not `ofRot s` for any single `s : Rot`, and that its ANGLE is not an
-    `RAngle` value (reusing `AngleDepth.RAngleN_not_representable`).  They do NOT say that no
-    SEQUENCE of `Rot` rotations has the same denotation — that is a stronger claim, it is false in
-    general for approximations, and it is not proved anywhere in this repo.
-  * **Layer order.**  `denoteLayer` mirrors `RotLayer.denote` (list-order product) and `denoteSeq`
-    mirrors `seqDenote` (`Compiler/Scheduler.lean:74`, later rotations on the LEFT).  These two
-    orders differ unless the axes commute; that asymmetry is inherited verbatim, not repaired.
-  * **This module is not in `FormalRV.lean`.**  It is a leaf; the author was scoped to one file
-    and must not edit the build root.
-
-  §1 does the NUMERIC VALIDATION FIRST, per the repo's standing rule: `Float` checks that the
-  depth-4 angle and the `(0,0)` entry `e^{-iθ}` of `rotOf θ Z` are what they should be, that the
-  entry is unit-modulus, and — the negative control — that depth 4 is separated from EVERY depth
-  `≤ 3`, followed by decidable round-trip `#guard`s on concrete programs.
--/
 import FormalRV.Descent.AngleDepth
+
+/-!
+# Matrix semantics of depth-parametric rotations
+
+This module gives the depth-parametric rotations `RotN` of `Descent/AngleDepth.lean` their denotation
+`denote n r = rotOf r.theta (axisMat n r.axis)`, reusing the existing Pauli-rotation semantics, with
+`denoteSeq`, `denoteLayer` and `denoteProg` for lists, layers and programs. It proves that the embedding
+`ofRot` and the down-conversion `toRot?` preserve semantics (`denote_ofRot`, `denote_toRot?`), that depth
+at most 3 is exactly expressibility in `Rot` (`depth_le_three_iff_expressible_in_Rot`), and the merge,
+inverse and commutation laws (`denote_mul_same_axis`, `denote_mul_inv`, `denote_comm`). It also gives the
+exact inverse-QFT ladder rung as a rotation, `rungRot`.
+
+`RotN` is the record of `neg : Bool`, `angle : RAngleN` and `axis : PauliProduct`, with
+`RAngleN.val = π / 2 ^ exp`. `Rot.denote` is the same expression at the same two functions `rotOf`
+and `axisMat`; only the angle fed in differs, and `rotOf` already takes an arbitrary real angle, so
+no new denotational machinery is introduced and §6 derives its laws directly from `rotOf_mul_same`,
+`rotOf_cancel` and `rotOf_comm`. The embedding is semantics-preserving at every granularity
+(`denote_ofRot`, `denoteSeq_ofRot_map`, `denoteLayer_ofRot_map`, `denoteProg_ofRotProg`), and in the
+characterization the depth-at-most-3 side produces the actual `List Rot` `out` with
+`rs = out.map ofRot` and equal denotations at every width, so `RotN` is a conservative extension.
+
+## Scope
+
+- Expressibility and semantics only, not fault-tolerant realizability: a depth `exp > 3` rotation
+  has an exact denotation (`denote_rungRot`, no ε), but `π/2^e` for `e ≥ 4` is not Clifford+T and
+  costs magic-state synthesis, which this module neither assumes nor prices.
+- This module does not lower `RotN` to `PPMProg`; that is `LowerRotN`.
+- `denote_rungRot` gives each rung as `rotOf (π/2^(d+2)) (axisMat n axis)`; no equality with
+  `uc_eval (BaseUCom.QFTinv m)` is proved here.
+- No T-count: `magicDepth` is a syntactic maximum, and the fact that `countPi8` is the T-count holds
+  for the finite `RAngle` alphabet only and is not claimed for `RAngleN`.
+- The negative results `rungRot_exact_but_not_in_Rot_image` and `demoHigh_exact_and_not_in_Rot_image`
+  concern a single rotation: a depth-at-least-4 rotation is not `ofRot s` for any `s : Rot`, and its
+  angle is no `RAngle` value. They do not say that no sequence of `Rot` rotations has the same
+  denotation.
+- `denoteLayer` is the list-order product, like `RotLayer.denote`, while `denoteSeq` puts later
+  rotations on the left, like `seqDenote`; the two orders differ unless the axes commute.
+
+§1 checks numerically, before any proof, the depth-4 angle, the `(0,0)` entry `e^{-iθ}` of
+`rotOf θ Z` and its unit modulus, and that depth 4 is separated from every depth at most 3.
+-/
 
 namespace FormalRV.Descent.RotN
 
@@ -86,7 +48,7 @@ open FormalRV.PPM.Prog
 open FormalRV.Descent.AngleDepth
 open Matrix
 
-/-! ## §1. NUMERIC VALIDATION FIRST (before any proof). -/
+/-! ## §1. Numeric validation first (before any proof). -/
 
 private def piF : Float := 3.14159265358979323846
 

@@ -1,8 +1,16 @@
 import FormalRV.Compile.Injection.DisjointHelperObservation
 import FormalRV.Compile.Injection.Canonical.CanonicalTResetChannel
 
-/-! Quarter and corrected T-prefix branches share one selected-data observation. Every
-unselected wire is discarded, whether its service executed or its storage was only reserved. -/
+/-!
+# Selected-data observation of the canonical quarter and T-prefix branches
+
+This module gives the quarter-rotation and corrected T-prefix branches one shared selected-data observation:
+`quantum` and `observe` discard every unselected wire, whether its service executed or its storage was only
+reserved. `quarter_branch` and `t_prefix` state the observed branch equations, `quarter_branch_compatible` and
+`t_prefix_compatible` take compatible rather than distinct Pauli axes, and `quarter_correct` gives the
+observed output `quarterOutput` of the complete quarter capsule.
+-/
+
 namespace FormalRV.Compile.CanonicalDataDiscard
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation

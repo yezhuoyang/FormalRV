@@ -1,4 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupSemantic
+import FormalRV.Audit.Semantic.Shared.FullState.Lookup.QromWords
+
+/-!
+# The cells of `unaryQROMSegCoh` as word maps and measuring rows
+
+This module gives the gadget's own cells as full-state actions. One level is `CCX`, the upper half,
+`CX`, the lower half, `CX`, then a measure-uncompute cell: `H` on the ancilla, measure it, and on `1`
+apply `CZ(ctrl, addr)` and reset the ancilla. It proves the gate word maps (`ccxN`, `cxN`,
+`ccx_pairAction`, `cx_pairAction`), the cell as a measuring row that clears the ancilla coherently with a
+fair, forgotten record (`cell_margAction`), and the `d = 0` leaf that XORs the table entry into the
+position wires under the control (`leaf_pairAction`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -92,38 +104,6 @@ theorem cx_pairAction {dim a t : Nat} (ha : a < dim) (ht : t < dim) (hat : a ≠
 /-- the cell's input: the ancilla holds `ctrl ∧ addr`, the record is clear -/
 def cellPreN (q ct ad r z : Nat) : Nat :=
   setRegN (setRegN z q 1 (bitN z ct * bitN z ad)) r 1 0
-
-/-- `CZ(ct, ad)` as the gadget writes it -/
-noncomputable def hcxhCom (dim ct ad : Nat) : BaseCom dim :=
-  Com.useq (Com.embedU (BaseUCom.H ad))
-    (Com.useq (Com.embedU (BaseUCom.CNOT ct ad)) (Com.embedU (BaseUCom.H ad)))
-
-/-- the lowered cell is the release cell around `CZ` -/
-theorem blockComg_eval (dim q ct ad r : Nat) (ρ : DensityMat dim) :
-    c_eval (blockComg dim q ct ad r) ρ = c_eval (relCell (hcxhCom dim ct ad) q r) ρ := rfl
-
-theorem hcxh_outer {dim ct ad : Nat} (hct : ct < dim) (had : ad < dim) (hne : ct ≠ ad)
-    (a b : Nat → Bool) :
-    c_eval (hcxhCom dim ct ad) (outerOf dim a b) =
-      ((if a ct && a ad then (-1 : ℂ) else 1) * star (if b ct && b ad then (-1 : ℂ) else 1)) •
-        outerOf dim a b := by
-  have hU : ∀ f : Nat → Bool, uc_eval (BaseUCom.H ad : BaseUCom dim) *
-      (uc_eval (BaseUCom.CNOT ct ad : BaseUCom dim) *
-        (uc_eval (BaseUCom.H ad : BaseUCom dim) * f_to_vec dim f)) =
-      (if f ct && f ad then (-1 : ℂ) else 1) • f_to_vec dim f := by
-    intro f
-    rw [← FormalRV.Shor.MeasuredANDUncompute.f_to_vec_CZ dim ct ad hct had hne f]
-    show _ = (uc_eval (BaseUCom.H ad : BaseUCom dim) * uc_eval (BaseUCom.CNOT ct ad : BaseUCom dim)
-      * uc_eval (BaseUCom.H ad : BaseUCom dim)) * f_to_vec dim f
-    simp only [Matrix.mul_assoc]
-  show c_eval (Com.embedU (BaseUCom.H ad)) (c_eval (Com.embedU (BaseUCom.CNOT ct ad))
-      (c_eval (Com.embedU (BaseUCom.H ad)) (f_to_vec dim a * (f_to_vec dim b)ᴴ))) = _
-  simp only [c_eval_embedU]
-  have e : ∀ (M N : Square dim) (u v : Vec dim), M * (N * (M * (u * vᴴ) * Mᴴ) * Nᴴ) * Mᴴ =
-      (M * (N * (M * u))) * (M * (N * (M * v)))ᴴ := by
-    intro M N u v; simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-  rw [e, hU a, hU b, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  rfl
 
 theorem cellPre_bits {q ct ad r z : Nat} (hqr : q ≠ r) (hqc : q ≠ ct) (hqa : q ≠ ad)
     (hrc : r ≠ ct) (hra : r ≠ ad) :

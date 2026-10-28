@@ -1,28 +1,18 @@
-/-
-  FormalRV.QEC.Codes.Surface.RotatedSurface
-  ─────────────────────────────────────────
-  **THE ROTATED SURFACE CODE `[[d², 1, d]]`** — the footprint-exact patch
-  Gidney–Ekerå (and every lattice-surgery layout) actually use: `d²` data
-  qubits and `d² − 1` syndrome qubits, versus the unrotated HGP's
-  `d² + (d−1)²` data.
-
-  Construction (the standard rotated planar lattice, verified orthogonal in
-  `PyCircuits`-style enumeration before porting): data qubits on a `d × d`
-  grid `idx r c = r·d + c`; one stabilizer per active dual-lattice face
-  `(a, b)`, `a, b ∈ [0, d]`, supported on the in-grid corners
-  `{(a−1,b−1), (a−1,b), (a,b−1), (a,b)}`.  A face is X-type iff `a + b` is
-  even (Z-type iff odd); the boundary trim — drop corner faces, keep only
-  X on the top/bottom face-edges and only Z on the left/right — is EXACTLY
-  what forces every X·Z overlap even (an adjacent X–Z pair on a clipped
-  boundary would share one qubit; the trim deletes precisely those).
-
-  Reuses the existing `CSSCode` / `orthogonal` / `BoolMat` layer; validity
-  is `decide` throughout for the COUNTS (see §4); `native_decide` survives only for `valid`, which
-  genuinely inspects every row.  At the distances an audit
-  needs (the parametric CSS proof is the geometric even-overlap argument,
-  tracked as the remaining step).
--/
 import FormalRV.QEC.CSSCode
+
+/-!
+# The rotated surface code [[d², 1, d]] and its qubit counts
+
+This module defines `rotatedSurface d`, the rotated planar surface code with `d²` data qubits on a
+grid indexed by `ridx d r c = r·d + c` and one stabilizer per active dual-lattice face (`faceSupp`,
+`faceActive`, `colourFaces`): X-type when `a + b` is even and Z-type when odd, with corner faces
+dropped and each boundary keeping one type. It proves `rotatedSurface_well_shaped` for every `d`,
+CSS validity at `d = 3` by `decide` and at `d = 5, 7, 27` by `native_decide`, and the check counts
+by kernel `decide` after rewriting with `hx_length_eq_faces` and `hz_length_eq_faces`. It defines
+`rotatedSyndromeQubits` and `rotatedPhysicalQubits`, with 1457 physical qubits per round at
+`d = 27` (`rotated27_physical`), 111 fewer than the per-patch footprint `2(d+1)²`
+(`rotated27_vs_paper_footprint`).
+-/
 
 namespace FormalRV.QEC.Codes.Surface
 

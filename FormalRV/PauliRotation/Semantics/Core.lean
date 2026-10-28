@@ -1,25 +1,21 @@
-/-
-  FormalRV.PauliRotation.Semantics.Core
-  ────────────────────────────────
-  Matrix semantics for the Pauli-rotation IR — BY REUSE of the proven
-  PPM matrix layer (`PPM/Semantics/LogicalState.lean`):
-
-    • a rotation `e^{-iθP}` denotes  `cos θ • 1 − (i sin θ) • P.toMatrix`
-      (exact, since `P² = 1` — no matrix exponential needed);
-    • the axis matrix comes from the EXISTING Kronecker interpretation
-      `PauliString.toMatrix` through a sparse → dense bridge, inheriting the
-      proven involution `toMatrix_mul_self`;
-    • a layer denotes the product of its rotations; a program the
-      composition of its layers (later layers act on the left).
-
-  §2 proves the core rotation algebra over ANY involutive matrix:
-  same-axis rotations MERGE angles (`rotOf_mul_same`), inverses CANCEL
-  (`rotOf_cancel`), `π` rotations are the global phase `−1` (`rotOf_pi`) —
-  these are the engines behind every optimization rule in `Rules.lean`.
--/
 import FormalRV.PauliRotation.Syntax
 import FormalRV.PPM.Semantics.LogicalState
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+/-!
+# Matrix semantics of the Pauli-rotation IR
+
+This module gives the Pauli-rotation IR its matrix semantics by reusing the PPM matrix layer
+(`PPM/Semantics/LogicalState.lean`). A rotation `e^{−iθM}` about an involutive `M` is defined in
+closed form as `rotOf θ M = cos θ • 1 − (i sin θ) • M`; the axis matrix `axisMat` is the Kronecker
+interpretation `opsMat` of the sparse axis through the dense bridge (`pkindToBQ`, `kindFn`,
+`toDenseOps`) and is an involution (`axisMat_mul_self`); and `Rot.denote`, `RotLayer.denote` and
+`RotProg.denote` take a layer to the product of its rotations and a program to the composition of
+its layers, later layers acting on the left. Over any involutive matrix it proves that same-axis
+rotations merge angles (`rotOf_mul_same`), inverses cancel (`rotOf_cancel`), `π` rotations are the
+global phase `−1` (`rotOf_pi`) and commuting matrices give commuting rotations (`rotOf_comm`),
+with program-level laws such as `RotProg.denote_append` and `Rot.denote_mul_inv`.
+-/
 
 namespace FormalRV.PauliRotation
 

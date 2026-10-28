@@ -2,8 +2,15 @@ import FormalRV.QParamSpecPPM.Capsules.CXCompilerSyntax
 import FormalRV.QParamSpecPPM.Capsules.HCompilerCertificate
 import FormalRV.QParamPPM.T.TRecordAllocation
 
-/-! The production CX certificate assembled from its three exact quarter leaves. The
-symbolic allocation cursor is retained, including its existing classical name map. -/
+/-!
+# Production CX certificate from three quarter leaves
+
+This module assembles the production CX certificate from its three exact quarter leaves, keeping the
+symbolic allocation cursor and its classical name map. It defines the layout (`stage`, `ancilla`,
+`record`, `pool`, `privateWires`), the side condition `Valid` (`valid_of_regions`) and the composite
+`command` and `junk`, and proves `allocated`, the leaf lemmas `leaf_certificate`, `leaf_commutes` and
+`leaf_preserves`, `capsule` and `closed`. `nonvacuous` exhibits a concrete valid placement.
+-/
 
 set_option autoImplicit false
 

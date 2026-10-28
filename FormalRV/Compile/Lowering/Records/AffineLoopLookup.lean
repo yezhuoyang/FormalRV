@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Records.AffineLoopSummary
 
-/-! Compute a loop-export selector by affine inversion and range checking. A certain hit
-has the same last writer for every allowed outcome history; an uncertain hit is refused.
-The row-separation admission check connects site-grouped lookup to actual iteration order. -/
+/-!
+# Affine loop-export selectors by inversion and range checking
+
+This module computes a loop-export selector by affine inversion and range checking (`readEntry`, `readSites`,
+`resolve`, with `inversion`). A certain hit has the same last writer for every allowed outcome history, and an
+uncertain hit is refused; `readEntry_sound`, `readSites_sound` and `resolve_sound` prove this, with the
+row-separation admission check connecting site-grouped lookup to actual iteration order.
+-/
+
 namespace FormalRV.Compile.AffineLoopLookup
 
 open FormalRV.QParamPPM

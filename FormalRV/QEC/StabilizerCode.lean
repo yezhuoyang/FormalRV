@@ -1,42 +1,33 @@
-/-
-  FormalRV.QEC.StabilizerCode — ARBITRARY stabilizer codes, beyond CSS.
-
-  ## Why this exists (refactor goal 4, John 2026-06-10)
-
-  "Allow the user to define arbitrary QEC codes under the stabilizer
-  framework, while also providing shorthand helper frameworks for well-known
-  codes."  Until this file the only code structure was `CSSCode` (a pair of
-  GF(2) check matrices — X-type and Z-type rows only).  A general stabilizer
-  code is just a list of PHASED Pauli check generators over `n` qubits; its
-  validity (uniform length + pairwise commutation) is precisely
-  `StabilizerState.valid`, so every general code plugs directly into the
-  existing Gottesman PPM machinery (`apply_PPM_pos/neg`,
-  `SurgeryCorrect.measureChecks`, `LogicalMeasurementGeneral`).
-
-  Contents:
-    * `StabilizerCode`        — n qubits + arbitrary Pauli check list;
-    * `StabilizerCode.valid`  — decidable well-formedness;
-    * `CSSCode.toStabilizerCode` + the theorem that every well-shaped CSS
-      code with the CSS condition is a valid stabilizer code (riding on
-      `syndrome_circuit_implements_code`);
-    * `isCSSShaped`           — decidable "is this code expressible in the
-      CSS fragment?";
-    * `code513`               — the [[5,1,3]] perfect code, the canonical
-      NON-CSS stabilizer code, validity by kernel `decide`, non-CSS-ness
-      pinned by theorem.
-
-  Shorthand families (surface / hypergraph-product / bivariate-bicycle /
-  lifted-product) remain in `FrontendAlgebraic.lean` — they are CSS by
-  construction and embed here via `toStabilizerCode`.  Syndrome-extraction
-  circuit compilation (`Circuit/SyndromeExtraction.lean`) currently covers
-  the CSS fragment (X/Z-basis check blocks); general-Pauli extraction blocks
-  need basis-change gates in the IR — documented residue.
-
-  No Mathlib.  No `sorry`, no `axiom`.
--/
-
 import FormalRV.QEC.CSSCode
 import FormalRV.QEC.Logical
+
+/-!
+# Arbitrary stabilizer codes beyond CSS
+
+This module defines `StabilizerCode`, `n` qubits with an arbitrary list of phased Pauli check
+generators, and its decidable well-formedness `StabilizerCode.valid` (uniform length and pairwise
+commutation, which is `StabilizerState.valid`), so a valid code's checks form a measurable
+stabilizer state for the Gottesman PPM semantics. It embeds CSS codes by `CSSCode.toStabilizerCode`,
+proves that a well-shaped CSS code satisfying the CSS condition is a valid stabilizer code
+(`CSSCode.toStabilizerCode_valid`), and decides membership in the CSS fragment with `isCSSShaped`.
+The [[5,1,3]] perfect code `code513` is valid and not CSS-shaped (`code513_valid`,
+`code513_not_css`). `valid` does not check sign consistency or generator independence.
+
+Because validity is `StabilizerState.valid`, a general code plugs into the existing Gottesman PPM
+machinery (`apply_PPM_pos`, `apply_PPM_neg`, `SurgeryCorrect.measureChecks`,
+`LogicalMeasurementGeneral`). The CSS embedding theorem rides on
+`CSSCode.syndrome_circuit_implements_code`.
+
+## Scope
+
+The shorthand families (surface, hypergraph-product, bivariate-bicycle, lifted-product) are in
+`FrontendAlgebraic.lean`; they are CSS by construction and embed here through
+`CSSCode.toStabilizerCode`. Syndrome-extraction compilation (`Circuit/SyndromeExtraction.lean`)
+covers only the CSS fragment (X- and Z-basis check blocks); extraction blocks for general Pauli
+checks would need basis-change gates in the IR.
+
+No `sorry`, no `axiom`.
+-/
 
 namespace FormalRV.QEC
 

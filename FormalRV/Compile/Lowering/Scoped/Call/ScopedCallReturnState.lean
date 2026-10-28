@@ -2,9 +2,16 @@ import FormalRV.Compile.Lowering.Calls.CallReturn
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedAllocation
 import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortHistory
 
-/-! Return a callee's local allocation state with simultaneous argument substitution. The
-callee's entire reserved extent is retained, independently of which ports a branch delivered.
-Flat record selectors are cleared; the recursive record summary is returned separately. -/
+/-!
+# Callee allocation state returned with argument substitution
+
+This module returns a callee's local allocation state with simultaneous argument substitution (`port`, `next`,
+`close`). The callee's entire reserved extent is retained, independently of which ports a branch delivered
+(`Local`, `next_eval`, `patch_bound`, `covered`, `ready`), and `represents`, `history` and `tracks` give the
+returned port tracking. Flat record selectors are cleared, and the recursive record summary is returned
+separately.
+-/
+
 namespace FormalRV.Compile.ScopedCallReturnState
 
 open FormalRV.QEC.Parametric (IdxExpr)

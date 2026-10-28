@@ -2,8 +2,17 @@ import FormalRV.Compile.Register.Block.BlockRegister
 import FormalRV.Compile.CodeBlock.CanonicalLogicalAction
 import FormalRV.Compile.CodeBlock.CertifiedCodeBlock
 
-/-! Identify the composed block operators with the existing flat-register Pauli interpreter.
-This connects tensor certificate coordinates to actual little-endian wire operations. -/
+/-!
+# Block operators as flat-register Pauli operators
+
+This module identifies the composed block operators with the existing flat-register Pauli interpreter:
+`family` and `BlockEncoding.onPort` act on the block family (`onPort_family`), `wireEquiv` numbers the
+flat wires, and `family_ops`, `onPort_ops`, `onPort_signed` and `onPort_axis` show that they are the
+little-endian wire operations.
+`declared_intertwines` shows that a certified code block's declared logical operator on any block port
+intertwines the composed encoder with the matching flat-register wire operator.
+-/
+
 namespace FormalRV.Compile.BlockRegisterOperators
 
 open BlockEncoding BlockRegister SystemTensorPermutation

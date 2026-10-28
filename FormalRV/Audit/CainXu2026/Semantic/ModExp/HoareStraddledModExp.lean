@@ -1,12 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
 
 /-!
-The one-piece loaded modular exponentiation for any factor table. Multiplication `m` adds
+# One-piece loaded modular exponentiation with straddled windows
+
+This module proves the one-piece loaded modular exponentiation for any factor table. Multiplication `m` adds
 `fac m e · y` in its first pass and `(N − facInv m e) · (fac m e · y mod N)` in its second, with
-`fac m e · facInv m e ≡ 1 (mod N)`. The exponent register may be narrower than the windows read
-(`expBits ≤ mults·we`): the windows past its end read declared zero wires. This is
-`HoareModExpError` with the factor and the register width as parameters; CainXu2026's straddled
-windows (`HoareStraddledExponent.factorSN`) are its instance.
+`fac m e · facInv m e ≡ 1 (mod N)` (`tableF`, `tableF_window_sum`, `second_pass_clearsF`). The exponent
+register may be narrower than the windows read (`expBits ≤ mults·we`): the windows past its end read
+declared zero wires (`exponent_background_bitsP`). The main result `modexp_vector_errorF` states that the
+loop's vector and the two-coset reference (`idealFamilyF`) are normalized and their squared distance is at
+most `2·K/2^cm`, with `K = 2·m·windows` additions. This is `HoareModExpError` with the factor and the
+register width as parameters; Cain–Xu's straddled windows (`HoareStraddledExponent.factorSN`) are its
+instance.
 -/
 
 set_option autoImplicit false

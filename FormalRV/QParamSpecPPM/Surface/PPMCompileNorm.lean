@@ -1,22 +1,16 @@
-/-
-  FormalRV.QParamSpecPPM.PPMCompileNorm
-  ───────────────────────────────────
-  **THE `.prog` -> `.qppm` COMPILE AND NORMALISE FUNCTIONS — SYNTAX ONLY.**
-
-  Lifted out of the deleted `DJTransport.lean`, which mixed these with the semantic transport the
-  owner removed on 2026-08-28.  Everything here is a total function on SYNTAX
-  (`Circ -> Option QParamPPMAST`, `QParamPPMAST -> QParamPPMAST`); nothing denotes anything.
-
-  `Examples/<Example>/ArtifactIsTheCompilation.lean` — "this `.qppm` IS the compilation of its
-  `.prog`", by `decide` — is stated over these, one file per example, and is a SYNTAX pin worth
-  keeping.  `FormalRV/Examples/README.md` records which units it closes and which three it does
-  not.  `railNorm` is not
-  cosmetic: without it the artifact equation is FALSE, because the reader and the compiler build the
-  same program with different `.app` association.
--/
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Surface.FromQppm
 import FormalRV.QParamPPM.Denote
+
+/-!
+# The `.prog` to `.qppm` compile and normalisation functions
+
+This module defines total syntax functions for compiling a `.prog` circuit to `QParamPPMAST` and
+normalising the result: `compilePPM`, `measNorm`, `leavesOf`, `normApp` and `railNorm`. The per-example
+statements that a `.qppm` artifact is the compilation of its `.prog` are stated over them, and `railNorm`
+is needed for those equations to hold because the reader and the compiler build the same program in
+different shapes.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

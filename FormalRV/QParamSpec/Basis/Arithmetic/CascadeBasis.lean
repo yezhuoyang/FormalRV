@@ -1,22 +1,14 @@
-/-
-  FormalRV.QParamSpec.Basis.CascadeBasis — **A CX CASCADE AT TWO ARBITRARY STRIDES.**
-
-      for 0 ≤ i < n:  CX(cBase + cStride*i, tBase + tStride*i)
-
-  `Gidney2025.prog`'s `cxCascade` is this at general strides; `accYSwapG` (both papers) is it
-  three times at stride ONE.  `Corpus.MulConstBasis` takes its stride-one cascade from here rather
-  than repeating the induction.
-
-  **THE SEPARATION HYPOTHESIS IS CROSS-INDEX, AND THAT IS THE WHOLE CONTENT OF THIS FILE.**
-  `∀ i k, i < n → k < n → cBase + cStride*i ≠ tBase + tStride*k` — NOT the same-index form
-  `cBase + cStride*i ≠ tBase + tStride*i`.  The same-index form permits the two bands to
-  INTERLEAVE, and then trip `i` writes a wire trip `i+1` reads as its control, so the cascade is
-  not a per-wire XOR at all.  `Gidney2025.prog` shipped the same-index form and the block was
-  FALSE at 148 of the 482 settings it admitted (repaired 2026-08-26).
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# A CX cascade at two arbitrary strides
+
+This module proves the action of the loop `CX(cBase + cStride*i, tBase + tStride*i)` for `i < n`, as used
+by `Gidney2025.prog`'s `cxCascade` and, at stride one, by `accYSwapG`. Under the cross-index separation
+hypothesis, which keeps the control and target bands from interleaving, the cascade is a per-wire XOR
+(`cascActS_at`, `cascActS_off`). It also proves well-typedness (`cascGateS_wellTyped`) and the lowering
+(`toBaseCom_cascS`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

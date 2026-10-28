@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRun2
 
 /-!
-The approximate modexp's run: the mask, the prime loop and the tail, each through its own
-framed row, carry the input family to the output family once the primes' and the tail's records
-are forgotten.
+# Run of the approximate modexp on its input family
+
+This module proves `approx_run`: the mask, the prime loop and the tail, each through its own framed row,
+carry the approximate modexp's input family to the output family once the primes' and the tail's records
+are forgotten. `hrp` and `hrt` supply the prime loop's and the tail's `requires`, and `a_lay` the layout
+the labels read, from the row's `requires`.
 -/
 
 set_option autoImplicit false

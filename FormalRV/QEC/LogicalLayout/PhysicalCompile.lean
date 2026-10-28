@@ -1,36 +1,26 @@
-/-
-  FormalRV.QEC.LogicalLayout.PhysicalCompile
-  ──────────────────────────────────────────
-  **THE PPM → DETAILED-PHYSICAL-CIRCUIT DRIVER (P0-1).**
-
-  Every PPM wire is a logical qubit of a surface-code patch (`LogicalLayout`
-  labeling).  This file compiles that to ACTUAL physical instructions
-  (`PhysCircuit`: `prep`/`cx`/`meas`):
-
-    §1  the IR qubit-shifter (`Round.shift`) — the missing combinator that
-        places a patch's circuit on a FRESH, disjoint physical range, with
-        gate counts provably preserved;
-    §2  `CSSCode.extractionCircuitN` — the FULL per-cycle syndrome
-        extraction of a patch (one detailed round per surface-code cycle,
-        `d` rounds per logical cycle), reusing `CSSCode.extractionRound`;
-    §3  the BOARD: lay every patch of a `BlockLayout` on disjoint ranges and
-        emit ALL their syndrome extraction each cycle, with the physical
-        qubit count = `Σ (data + syndrome)` proven on the nose;
-    §4  the LATTICE-SURGERY realization of a logical Pauli measurement:
-        a single-block PPM `Measure` term → a verified `SurgeryGadget`
-        (reusing `canonicalXSurgery` / `selectX`) whose merged-code
-        extraction circuit IS the physical surgery.
-
-  Reuses the whole `QEC/Circuit` + `QEC/LatticeSurgery` + `QEC/Addressing`
-  stack; the new content is the shifter, the board assembly, and the
-  PPM-term → gadget bridge.
--/
 import FormalRV.QEC.LogicalLayout.Labeling
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Circuit.ExtractionCount
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder
 import FormalRV.QEC.LatticeSurgery.SurgeryCorrect
 import FormalRV.QEC.Addressing
+
+/-!
+# Compiling surface-code patch layouts to physical circuits
+
+This module compiles PPM wires placed on surface-code patches to physical `prep`/`cx`/`meas`
+instructions (`PhysCircuit`). It defines a shifter (`PhysOp.shift`, `physShift`, `Round.shift`) that
+places a patch's circuit on a disjoint physical range with gate counts preserved
+(`measCountC_physShift`, `cxCountC_physShift`), the multi-round syndrome extraction of a patch
+(`CSSCode.extractionCircuitN`), and the board that puts every patch on its own range and extracts
+all of them each cycle (`boardExtraction`, `boardPhysQubits`, `boardExtraction_measCount`). A
+single-block logical X measurement becomes a lattice-surgery gadget (`logicalXMeasurementGadget`)
+whose merged-code extraction circuit is the physical surgery, and `logicalXMeasurement_correct`
+shows that it measures exactly the target when the verifier passes; `boardStim` and `surgeryStim`
+emit Stim text. The uniform board is proved once for every patch count (`uniformBoard_physQubits`,
+`uniformBoard_measCount`) and instantiated at the 14238-patch GE2021 board
+(`ge2021_board_verified_and_counted`).
+-/
 
 namespace FormalRV.QEC.LogicalLayout
 
@@ -251,7 +241,7 @@ example :
   rw [boardExtraction_measCount]
   decide
 
-/-! ## §7. RESOURCE COUNTS ON VERIFIED-CORRECT CIRCUITS.
+/-! ## §7. Resource counts on verified-correct circuits.
 
   Per the audit discipline: the syntactic circuit whose resources we count
   must be PROVEN to do the right thing.  The two correctness pillars —

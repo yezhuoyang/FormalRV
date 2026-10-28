@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.SubRunway
 
+/-!
+# Full-state row of `geShiftUp` from its `accYSwapG` rows
+
+This module parses the `geShiftUp` gadget of `GE2021.prog` (`rwShift`) and proves its row from its
+`accYSwapG` rows only. Descending single-qubit swaps move a band up by `s` into a clear gap above it, and
+the gap ends up below the band (`shiftStep`, `shift_word`, `sh_action`). The results are
+`sh_parsedCall` and `sh_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

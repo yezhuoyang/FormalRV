@@ -2,10 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.ArrFreeLower
 import FormalRV.QParam.Elab
 
 /-!
-Elaborating a gadget body with its parameters replaced by literal arguments is elaborating it with
-the parameters bound in front of the caller's environment — when every gadget the body reaches
-reads only its own parameters and loop binders, and every call binds all of its callee's
-parameters.
+# Literal-argument substitution agrees with environment binding
+
+Elaborating a gadget body with its parameters replaced by literal arguments is elaborating it with the
+parameters bound in front of the caller's environment, when every gadget the body reaches reads only its own
+parameters and loop binders, and every call binds all of its callee's parameters. This module defines the
+parameter-only expressions, predicates and circuits (`eOnly`, `pOnly`, `cOnly`) and the closure condition
+`Closed`, shows that elaboration reads the environment only at the names the circuit reads
+(`inst_env_congr`), and proves the substitution law as `bridge`.
 -/
 
 set_option autoImplicit false

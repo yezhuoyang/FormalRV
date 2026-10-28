@@ -1,9 +1,12 @@
 import FormalRV.Shor.CFS.EkeraLemma7
 
 /-!
-Exact overlap counts for the existing Ekerå–Håstad integer fibres. Double-counting
-pairs in each fibre gives their second moment without the generic Cauchy–Schwarz
-loss. This is arithmetic about `ehBe`; it introduces no probability semantics.
+# Overlap counts of the Ekerå–Håstad integer fibres
+
+This module gives exact overlap counts for the Ekerå–Håstad integer fibres. Double-counting pairs in each
+fibre gives their second moment without the generic Cauchy–Schwarz loss: `eh_pair_fibre_count`,
+`eh_fibre_energy` and `eh_fibre_energy_ge`. This is arithmetic about `ehBe`; it introduces no
+probability semantics.
 -/
 
 set_option autoImplicit false

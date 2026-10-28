@@ -5,12 +5,14 @@ import FormalRV.QParamSpec.Basis.BasisAct
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 /-!
-The spectator-framed `gQftStage` row (approved 2026-09-29). The rest of the machine is carried
-coherently as a family `Σ z Σ s α(z + 2^dim*s) …` whose stage wire holds `|±⟩_s`. The row is a
-`given` row on the stage's record: the record is classical after the stage, and the branch that
-read `r` is `Σ z α(z + 2^dim*r) |z⟩ ⊗ |r⟩_stage ⊗ |r⟩_record` (not normalized). Proved from the
-gadget's lowered body `H; writeCell`: `H` turns each member's `|±⟩_s` into `|s⟩`, and the
-measurement keeps only the pairs that agree on the stage wire.
+# The spectator-framed `gQftStage` row
+
+This module proves the spectator-framed `gQftStage` given row at its lowered body (`source_row`). The rest
+of the machine is carried coherently as a family `Σ z Σ s α(z + 2^dim*s) …` whose stage wire holds `|±⟩_s`.
+The row is a `given` row on the stage's record: the record is classical after the stage, and the branch that
+read `r` is `Σ z α(z + 2^dim*r) |z⟩ ⊗ |r⟩_stage ⊗ |r⟩_record` (not normalized). The proof runs on the
+gadget's lowered body `H; writeCell`: `H` turns each member's `|±⟩_s` into `|s⟩`, and the measurement keeps
+only the pairs that agree on the stage wire.
 -/
 
 set_option autoImplicit false

@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveHistoryCorrect
 import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseRecordHistory
 
-/-! The common recursive correctness induction additionally constructs exact record extensions.
-The incoming store remains fixed through sequences, embeddings, both kinds of runtime guards,
-and parameter choices. No body write history is an input to this theorem. -/
+/-!
+# Exact record extensions of recursive scoped lowering
+
+The common recursive correctness induction `Lowered.correct_records` additionally constructs exact record
+extensions. The incoming store remains fixed through sequences, embeddings, both kinds of runtime guards, and
+parameter choices. No body write history is an input to this theorem. `Lowered.records_of_replay` and
+`Lowered.certifies_records` restate it for a given replay and as a certificate.
+-/
+
 namespace FormalRV.Compile.ScopedRecursiveLowering
 
 open FormalRV.QParamPPM

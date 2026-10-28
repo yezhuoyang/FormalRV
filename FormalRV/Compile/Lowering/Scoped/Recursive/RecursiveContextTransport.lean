@@ -2,8 +2,15 @@ import FormalRV.Compile.Lowering.Scoped.SourceReplayTransport
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordExtension
 import FormalRV.Compile.Lowering.Scoped.ScopedEnvironment
 
-/-! Administrative environment transport for recursive histories and source-facing scoped
-invariants. Exact record extensions and all nested family outcomes survive the transport. -/
+/-!
+# Environment transport for recursive record histories
+
+This module transports recursive histories and source-facing scoped invariants across an administrative
+environment equivalence. Exact record extensions and all nested family outcomes survive the transport:
+`binder`, `represents`, `tracks`, `execution` and `extension` cover the record summaries, and `checked` and
+`scoped_cursor` cover the checked and scoped cursor invariants.
+-/
+
 namespace FormalRV.Compile.RecursiveContextTransport
 
 open TranslationValidation (Environment)

@@ -1,20 +1,17 @@
-/-
-  FormalRV.QEC.Codes.Surface.RotatedLogical
-  ─────────────────────────────────────────
-  **The logical X̄ and Z̄ operators of the rotated surface code.**
-
-  On the `d × d` data grid (`ridx d r c = r·d + c`):
-    • X̄ = X on COLUMN 0  — `{ridx d r 0 : r < d}` = `{0, d, 2d, …}`;
-    • Z̄ = Z on ROW 0     — `{ridx d 0 c : c < d}` = `{0, 1, …, d−1}`.
-
-  Each is a boundary-to-boundary string of its type.  Validity (it commutes
-  with every opposite-type check and is NOT a product of same-type checks) is
-  `native_decide`-checked at `d = 3, 5, 7, 27`.  X̄ and Z̄ intersect at exactly
-  one qubit (the corner `0`), so they anticommute — a genuine logical pair.
--/
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.LogicalFinder
 import FormalRV.QEC.GF2Rank
+
+/-!
+# Logical X̄ and Z̄ operators of the rotated surface code
+
+On the `d × d` data grid of `rotatedSurface d`, this module defines the logical X̄ as X on column 0
+(`logicalXSupp`, `logicalX`) and the logical Z̄ as Z on row 0 (`logicalZSupp`, `logicalZ`), and the
+validity predicates `isXLogical` and `isZLogical`: commuting with every opposite-type check and
+lying outside the row space of the same-type checks. Validity is checked at `d = 3` by `decide`
+and at `d = 5, 7, 27` by `native_decide` (`logicalX27_valid`, `logicalZ27_valid`), and
+`logicalXZ27_anticommute` shows the two operators anticommute, so they form a logical pair.
+-/
 
 namespace FormalRV.QEC.Codes.Surface
 

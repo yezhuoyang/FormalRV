@@ -1,9 +1,18 @@
 import FormalRV.Compile.Register.Block.BlockObservation
 import FormalRV.Compile.Register.LayoutSearch
 
-/-! Generate a logical subsystem split from the active wire addresses. Coverage includes
-every bounded injective selection, including zero active wires. The same generated split
-constructs the initial signed encoding and the branch's partial-trace observation. -/
+/-!
+# Logical subsystem split generated from active wire addresses
+
+This module generates a logical subsystem split from the active wire addresses. `generate` returns a
+`Certificate` for every bounded injective selection, including zero active wires (`generate_complete`),
+and `Certificate.split` with its bit law `Certificate.bit` reads source bit `i` from exactly `ports i`,
+independently of the chosen completion. The same generated split constructs the initial signed encoding
+(`Certificate.initial`, with `Certificate.initial_isometry`, `Certificate.initial_recovers` and
+`Certificate.initial_codespace`) and the branch's partial-trace observation (`Certificate.observation`,
+`Certificate.trace`).
+-/
+
 namespace FormalRV.Compile.LogicalSubsystem
 
 open SystemTensorEmbedding SystemTensorPermutation

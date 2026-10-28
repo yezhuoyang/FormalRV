@@ -1,10 +1,14 @@
 import FormalRV.QParamPPM.ScopedCalls
 import FormalRV.Verifier.ProofGate
 
-/-! Exact syntax of resource scoping for a production primitive rotation. The
-input handle is local; each preparation receives the scoper's next fresh address.
-Positive T injection consumes two preparation sites, while negative T consumes
-three. The compiler's conservative raw reservation is left unchanged. -/
+/-!
+# Resource-scoping syntax of a primitive rotation
+
+This module gives the exact syntax of resource scoping for a production primitive rotation. The input
+handle is local, and each preparation receives the scoper's `next` fresh address. Positive T injection
+consumes two preparation sites, while negative T consumes three (`frame_inline`, `quarter_inline`,
+`injection_inline`). The compiler's conservative raw reservation is left unchanged.
+-/
 
 set_option autoImplicit false
 

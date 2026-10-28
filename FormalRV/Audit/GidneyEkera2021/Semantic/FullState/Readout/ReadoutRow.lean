@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureRow
 
+/-!
+# Full-state basis row of `readout`
+
+This module parses the `readout` gadget of `GE2021.prog` and proves its basis row: per machine word `z`
+the gadget copies the active register into its records, mapping `|setReg(z, cb, w, 0)⟩` to
+`|setReg(z, cb, w, getReg(z, act, w))⟩` with `w = regWidth(bits, gSep, pieceLen)`. The leaf's action is
+its own record sweep (`ro_actionN`, at any register width, covering GE2021's geometry `ROGeomS` and
+CainXu2026's `ROGeom`), and its call exports the row and the command's well-formedness (`ro_block`,
+`ro_parsedCall`, `ro_rowAction`). `regWidth_value_any` reads `regWidth` at every separation.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

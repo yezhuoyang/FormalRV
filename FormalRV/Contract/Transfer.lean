@@ -1,35 +1,23 @@
-/-
-  FormalRV.Contract.Transfer
-  ──────────────────────────
-  The lemmas ABOUT the obligations — kept out of `Contract.Obligation` so that a
-  module may import an obligation without importing one line of proof.
-
-  Three families, each of which is the reason the vocabulary is worth sharing:
-
-  1. **Transport along agreement** (§2).  A weld, a compiler-correctness
-     theorem or a refinement produces `SameAction`; every semantic obligation
-     rides it, in either direction and ACROSS IRs.  This is the contract-level
-     form of the "pointwise agreement lifts the headline" workhorse that
-     `REFACTOR_PLAN_SPEC_DRIVEN.md` B1.9 asks for at the `f`-seam: prove the
-     action once, and the functional and workspace certificates follow without
-     re-deriving anything.
-
-  2. **Sequential composition** (§4).  A pipeline of certified stages is
-     certified.  Stated over the `Sequential` law rather than over one IR's
-     `seq` constructor, so it serves `Gate.seq`, `Circ.seq` and `Com.useq`
-     alike.
-
-  3. **Precondition weakening** (§1).  A consumer whose call site satisfies a
-     STRONGER condition may still use the certificate.  Trivial, and needed
-     constantly, so it is proved once rather than re-`intro`d everywhere.
-
-  What deliberately does NOT transfer, recorded as machine-checked absence
-  rather than as prose: `CostBound`, `LayoutSafe` and `SpaceBound` do not
-  descend along a refinement — they are properties of the emitted TERM, not of
-  its action, and refining to a cheaper or differently-shaped circuit is the
-  entire point.  See §3.
--/
 import FormalRV.Contract.Obligation
+
+/-!
+# Laws of the contract obligations
+
+This module proves the lemmas about the obligations of `Contract.Obligation`, kept apart so that an
+obligation can be imported without any proof. It covers precondition weakening
+(`FunctionalCorrect.mono_pre` and the other `mono_pre` lemmas), reindexing along `Interp.comap`,
+transport of the semantic obligations along `SameAction`, sequential and fold composition
+(`functionalCorrect_seq`, `invariant_foldRun`), and the cost algebra (`CostBound.seq`, `ExactCost.seq`).
+`cost_does_not_descend_along_refines` records that cost does not descend along a refinement. For compiler
+certificates it proves `CompilerRules.sound`, `CompilesTo.comp`, `Anchored.comp`,
+`erasing_compiler_is_not_anchored` and `ApproxCompiles.trans`.
+
+Transport along `SameAction` works in either direction and across IRs, so a weld, compiler
+correctness theorem or refinement carries every semantic obligation without re-derivation.
+Sequential composition is stated over the `Sequential` law, not one IR's `seq`, so it serves
+`Gate.seq`, `Circ.seq` and `Com.useq` alike. `CostBound`, `LayoutSafe` and `SpaceBound` are
+properties of the emitted term, not of its action, so none of them descends along a refinement.
+-/
 
 namespace FormalRV.Contract
 
@@ -119,7 +107,7 @@ theorem PreservesInvariant.imp {φ : Interp Cfg C S} {Pre : Cfg → Prop}
     PreservesInvariant φ Pre inv' impl :=
   fun c hc => hi c _ hc (h c hc)
 
-/-! ## §1b. CONFIGURATION REINDEXING
+/-! ## §1b. Configuration reindexing
 
 The third structural dimension, and the one the layer was missing.  §1 moves the
 PRECONDITION and §2 moves the INTERPRETATION; neither moves a certificate
@@ -656,7 +644,7 @@ theorem preservesInvariant_seq {Pre : Cfg → Prop} {inv : Cfg → S → Prop}
 
 end Sequential
 
-/-! ## §4b. LOOP / FOLD COMPOSITION
+/-! ## §4b. Loop / fold composition
 
 §4 is BINARY.  A binary law does not compose a loop, and every real program in
 this repo is a `forRange` — over windows, over bits, over primes.  Until this

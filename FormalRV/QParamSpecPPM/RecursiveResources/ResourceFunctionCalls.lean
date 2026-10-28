@@ -1,10 +1,16 @@
 import FormalRV.QParamSpecPPM.Resources.ResourceDerivationSoundness
 import FormalRV.QParamSpecPPM.Production.ProductionSavedFrontend
 
-/-! Resource-function applications reuse the count proof of the actual scoped body.
-The definition environment is checked by first-match lookup, arguments use the existing
-natural-index translation, and each function application consumes one unit of evaluator fuel.
-These lemmas do not assume the value of a resource function or a replacement instruction tree. -/
+/-!
+# Resource-function applications
+
+This module shows that resource-function applications reuse the count proof of the actual scoped body.
+`Functions.apply` applies a resource function and `Functions.Definitions` relates it to the definition
+environment, which is checked by first-match lookup; arguments use the natural-index translation
+(`bindArguments`, `arguments_value`), and each function application consumes one unit of evaluator
+fuel. The results are `Functions.apply_value`, `derive_call` and `Functions.apply_operation_value`.
+These lemmas do not assume the value of a resource function or a replacement instruction tree.
+-/
 
 set_option autoImplicit false
 

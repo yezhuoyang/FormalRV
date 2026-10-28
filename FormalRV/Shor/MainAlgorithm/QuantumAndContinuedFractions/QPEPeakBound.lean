@@ -1,5 +1,14 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ShorStatesAndHeadlineStatements
 
+/-!
+# QPE peak bound at the closest integer `s_closest`
+
+This module bridges `s_closest` to the analytic QPE peak bound:
+`qpe_phase_discrepancy_s_closest_le_half` shows that `s_closest m k r` is within half a step of
+`2^m · k/r`, so `qpe_prob_at_s_closest_ge` gives the ideal-amplitude probability
+`qpe_prob m (s_closest m k r) (k/r) ≥ 4/π²`. `QPE_MMI_correct_conditional` states the Shor QPE
+success bound conditional on a peak hypothesis for the modular-multiplier family.
+-/
 
 namespace FormalRV.SQIRPort
 
@@ -12,7 +21,7 @@ outcome `s_closest m k r` is the integer closest to `k · 2^m / r`, so
 the phase discrepancy `2^m · θ - s_closest` is bounded by `1/2`. This
 makes `qpe_prob_peak_bound` directly applicable, yielding `qpe_prob ≥ 4/π²`. -/
 
-/-- **Closest-integer property of `s_closest`** (added 2026-05-24):
+/-- **Closest-integer property of `s_closest`**:
 the QPE phase discrepancy at `θ = k/r` and outcome `s_closest m k r` is
 bounded by `1/2`. Combinatorial Nat fact: `s_closest m k r = (k·2^m + r/2)/r`
 (Nat div), so `r · s_closest = k·2^m + (r/2:ℕ) - R` with `R = (k·2^m + r/2)
@@ -65,17 +74,13 @@ theorem qpe_prob_at_s_closest_ge
   FormalRV.Framework.qpe_prob_peak_bound m _ _
     (qpe_phase_discrepancy_s_closest_le_half m k r h_r_pos)
 
--- The `QPE_MMI_correct` axiom was DELETED on 2026-05-27 and replaced
--- by a theorem of the same name in `PostQFT.lean`. The replacement
--- chains through `QPE_MMI_correct_modulo_qpe_semantics` (proved here in
--- Shor.lean) + the LSB-pipeline state equality
--- `Shor_final_state_lsb_eq_shor_orbit_state` (proved in PostQFT.lean).
--- The proof is enabled by the design change to `Shor_final_state`,
--- which now uses `QPE_var_lsb` (the LSB-compatible QPE wrapper).
--- `Shor_correct_var` and `Shor_correct` are now also defined in
--- PostQFT.lean for the same reason.
+-- `QPE_MMI_correct` is a theorem in `Shor/PostQFT/PostQFTCompletion.lean`. It chains
+-- `QPE_MMI_correct_modulo_qpe_semantics` (in `QPEEigenstateAndDimCast.lean`) with the
+-- LSB-pipeline state equality `Shor_final_state_lsb_eq_shor_orbit_state`, which holds because
+-- `Shor_final_state` uses `QPE_var_lsb` (the LSB-compatible QPE wrapper). `Shor_correct_var`
+-- is proved in the same file.
 
-/-- **`QPE_MMI_correct_conditional`** (added 2026-05-24): the
+/-- **`QPE_MMI_correct_conditional`**: the
 kernel-clean form of the QPE+modular-multiplication peak bound,
 parameterized by a hypothesis-form QPE-MMI peak statement. Mirrors
 the `Shor_correct_var_conditional` pattern: the deep external

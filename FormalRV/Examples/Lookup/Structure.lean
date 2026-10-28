@@ -1,201 +1,60 @@
-/-
-  FormalRV.Examples.Lookup.Structure — **THE STRUCTURAL AND NON-VACUITY COLUMNS OF
-  `FormalRV/QParamSpec/Lookup.lean`, AND THE `A`-FROM-`S` RULE.**
-
-  Mirrors `FormalRV/QParamSpec/MeasAdderStructure.lean` for the QROM lane, and adds two things that lane
-  did not need.  What lands here, and what each is worth:
-
-  ## 1. THE INDUCTION ON THE `unaryQROMSegCoh` RECURSION — `segCall_OKb`
-
-  `FormalRV/QParamSpec/Lookup.lean`'s residual (a) and §11 item 1 record the obstruction as
-  *"`Circ.instantiate` cannot unroll `unaryQROMSegCoh` at symbolic `d`, so `lookupElab` is not a term
-  a ∀-`d` induction can see"*.  **That is true of the SEMANTIC column and false of the SYNTACTIC
-  one, and the difference is now compiled.**  `segCall_OKb` is an induction on `d` over exactly that
-  recursion:
-
-      ∀ d e env a₀ … a₁₁,  a₀.eval env aenv = d →
-        OKb (elabAt lookupGenv aenv (6·d + 8 + e) env (call "unaryQROMSegCoh" [a₀ … a₁₁] idM))
-
-  where `OKb c = isGround c && c.comReady && ctrlFree c`.  The `∀ e` is not decoration — the fuel
-  law is TIGHT (`FormalRV/QParamSpec/Lookup.lean` §10b measures the minimum ground fuel as `16, 22, 28` at
-  `d = 1, 2, 3`, i.e. exactly `6d + 10`), so the induction step spends its two recursive calls at
-  `6d+8+(e+2)` and `6d+8+e` with NO slack, and only the extra-fuel-quantified statement closes.
-
-  ⇒ `lookupElab_OKb`: the elaborate of `FormalRV.QParamSpec.Programs.lookup` is ground, `comReady` and
-  `ctrlFree` at EVERY address width, EVERY word width, EVERY layout and EVERY table.  Nothing is
-  instantiated; no `#guard` is consulted.
-
-  ## 2. TWO OBLIGATION FIELDS DISCHARGED ∀-PARAMETRICALLY
-
-  * `lookup_lowers_holds` — `GadgetSpec.lowers`, ∀ `dim`, ∀ `env`.  Real content: the program
-    LOWERS into `BaseCom` and does ≥ 1 operation.  `hw` is unused, exactly as in
-    `measAdder_lowers_holds`, and that is a claim: no `LookupW` clause is needed for the lowering.
-  * `lookup_loopsLive_holds` — `GadgetSpec.loopsLive`, ∀ `dim`, ∀ `env`.
-    **BOOKKEEPING, NOT PROGRESS.**  `lookup_loopsLive_is_vacuous` (`Lookup.lean` §8) already
-    proves this field cannot fail: `Circ.instantiate` unrolls every loop, so the elaborate has NO
-    loop node and `loopsRun` returns `true` for every program.  Discharging it removes a slot from
-    the ledger and asserts nothing about a trip count.  It is counted here as zero.
-
-  ## 3. `N` IS CLOSED — `lookup_N_moves_holds`
-
-  `lookupNmoves` was the LAST open half of `lookup_N` (`lookup_N_iff_moves`, `Lookup.lean` §10a).
-  It is a theorem.  **AND ITS PROOF WAS REBUILT FROM SCRATCH ON 2026-08-18 — THE OLD ROUTE NO
-  LONGER EXISTS.**  It used to be one application of §10a-ter's `demoChannel_is_the_coherent_load`
-  at the two indicator amplitude vectors; that theorem was WITHDRAWN upstream (`Lookup.lean`
-  §10a-ter-bis) when `Circ.toBaseCom` began honouring `Circ.measure`'s record index.  The
-  replacement computes the channel: `demoPre_on_branch` (the reversible prefix at one address) then
-  `demoRelease_on_basis` (`H`, the RECORDING measurement, the guard) gives a TWO-BRANCH, half-weight
-  mixture, and `outcomeProb_add` / `outcomeProb_half` / `outcomeProb_pureOf` read wire `2` off it.
-  ⇒ `lookup_N_holds : lookup_N`, unchanged in content.  `N` survives a defect that kills `S` and `A`
-  for one reason only, and it is stated: the release touches wires `1`, `3` and `4`, and `N` reads
-  wire `2` (`demoOut_target_reads_the_table`).
-  `lookupNmoves` is a CLOSED proposition — it names `demoTbl`, `dim = 5` and one layout — so this
-  discharges the `N_moves_holds` field of `LookupObligations d tbl` for EVERY `d` and EVERY `tbl`,
-  which is a fact about how the field is stated and not about the general program.
-  The width was `dim = 4` until 2026-08-19; `LookupW.hdim` became `ctrl + 2^d ≤ dim` and the fifth
-  wire is the RECORD slot.  The claim did not move — it still reads wire `2`.
-
-  ## 3-bis. AND THE SAME COMPUTATION REFUTES `S` AT THAT INDEX — RESTATED 2026-08-19
-
-  **THIS ITEM USED TO READ:** *"The composed channel leaves the unary-iteration ancilla `|1⟩` in
-  BOTH branches (`demoRelease_leaves_the_ancilla_dirty`), because the `X`-correction fires off the
-  RECORD slot and `lookupEnv` pins `cb := 0`, which at the demo layout IS `addrBase`."*  That was
-  the ALIASING, and it is repaired: `cb` has left the program's parameter list, the record base is
-  the program's own qubit width `ctrl + 1 = 4`, and the ancilla comes back CLEAN
-  (`demoRelease_cleans_the_ancilla`).
-
-  What the computation shows NOW, each consequence compiled:
-
-  * `demoCom_is_not_the_coherent_load` — the shipped lowering is not `pureOf (demoLoad 1)`.
-    UNCHANGED as a statement; RE-PROVED through the RECORD wire (`demoCom_record_false_slice_is_half`)
-    instead of through the ancilla, because the ancilla no longer separates them.
-  * `lookupS_fails_at_the_shipped_lowering : ¬ lookupS 1 demoTbl 5 demoEnv demoCom` — NEW, and it
-    is the direct form: at the indicator of address `1` the two sides of `lookupS` ARE the two
-    operators above.
-  * `lookupS_holds_is_refuted_at_demoTbl` — the `lookupS`-shaped `S_holds` field is UNINHABITED, so
-    the `lookupSpec_fourSlotsFilled 1 demoTbl` OF 2026-08-19 was a function that could never be
-    applied.  **THAT IS FIXED, 2026-08-20: THE FIELD IS `lookupS_recorded` NOW** (§A5's note).
-    The theorem is kept, unchanged, as the record of the defect.
-    ITS PROOF CHANGED: it used to run item 4's `lookup_A_holds_of_S` BACKWARDS from a refutation
-    of `A`; it now runs forwards from the refutation of `S` itself.  Strictly better, because the
-    old reason was a layout defect and this one is structural — a RECORDING release cannot meet a
-    rank-one postcondition, at ANY layout (`Lookup.lean` §4-bis).
-  * **AND ONE ITEM IS GONE, NOT MOVED.**  `lookup_A_fails_at_demo : ¬ lookupA 1 demoTbl 4
-    demoEnv` stood here and is WITHDRAWN; so are its two supports.  `A` at the demo point is OPEN.
-    Nothing below claims it holds — `lookupA` quantifies over every amplitude vector and every clean
-    surrounding state, and this file computes the channel only at the two address indicators.
-
-  ## 4. `A` IS A COROLLARY OF `S`, ∀-PARAMETRICALLY — `lookupA_pointwise`
-
-  `Lookup.lean`'s `lookupA` docstring ARGUES that `lookupS` implies all three `A` clauses and says
-  the band argument is why.  Nothing compiled it.  `lookupA_pointwise` does, at ABSTRACT `dim`, `d`,
-  `W`, layout, table, amplitude vector and clean surrounding state:
-
-  * `A1` from `loadAt_on_anc` (the ancilla band is below the target band and above the address
-    band, so the ideal load never touches it) + `cleanInput`;
-  * `A2` from `loadAt_on_ctrl` (`setBit … ctrl true`);
-  * `A3` from `annihilated_of_labels` + `pureVec_sum_ne_zero`, whose hypothesis is the label
-    injectivity `loadAt_labels_inj` — the address band still reads `k`, which is what makes the
-    `2^d` branches distinguishable.  `funbool_to_nat` is BIG-ENDIAN (`f (dim-1-j)`), and getting
-    that backwards is what the explicit `hrw` step in `loadAt_labels_inj` records.
-
-  ⇒ `lookup_A_holds_of_S`: `A_holds` is DISCHARGED given `S_holds`.  Read this correctly — it does
-  not prove `A`; it proves that `A` is not a second obligation.
-  **ITS DIRECTION OF USE INVERTED ON 2026-08-18 AND INVERTED BACK ON 2026-08-19.**  It first
-  ended *"`Lookup.lean`'s §5 says `A` earns its own line only because `S` is FALSE for this program;
-  `S` is no longer false, and this is the compiled consequence"*.  Then, when the record band
-  aliased the address wire, it read *"the implication is now run BACKWARDS: item 3-bis refutes `A`
-  at the demo point and reads off `¬ S_holds` there"*.  The aliasing is gone, `A` at the demo point
-  is no longer refuted, and NOTHING now runs this theorem backwards: `¬ S_holds` is read off the
-  refutation of `S` directly.  `lookup_A_holds_of_S` is therefore currently UNUSED by any
-  refutation in this file — it is kept because it is the ∀-parametric statement `SPEC_NORM.md` asks
-  for, not because something consumes it.
-
-  ## WHAT IS **NOT** HERE
-
-  * `S_holds` — open in general, and REFUTED at `(d, tbl) = (1, demoTbl)` (item 3-bis).  This
-    entry used to read *"still open in general; `lookup_S_holds_at_demo` is one configuration"*,
-    naming a theorem that no longer exists.  TWO distinct obstructions are now owed, and conflating
-    them is the mistake to avoid:
-    (i) the WELL-FORMEDNESS one — ✅ **CLOSED 2026-08-19, AND IT WAS NOT THE BLOCKER.**  This
-        sub-item read *"the live blocker and … cheap — `LookupW` says nothing about the record band
-        and `cleanInput` does not put it in `|0⟩`, so the shipped demo layout aliases the record
-        onto the address wire"*.  `LookupW.hdim` is now `ctrl + 2^d ≤ dim`, `cleanInput` has a
-        record-clean clause, and disjointness is structural (the record base IS the qubit width).
-        Closing it did NOT unblock `S`: obstruction (ii) is untouched and `lookupS` is refuted at
-        the demo point either way.
-    (ii) the SEMANTIC one, unchanged: §1's induction transports a SYNTACTIC predicate (three `Bool`
-        walks) through the recursion, and the same skeleton will not carry a CHANNEL equation,
-        because at `d ≥ 2` the release cells are INTERLEAVED with the reversible blocks and the
-        `demoPre ; release` split of §10a-ter does not exist.  The missing rule is the one
-        `CircPairRail`'s own "WHAT IS NOT HERE" names: a `dFrag` fold at pair strength.
-    And the target of (ii) is now `lookupS_recorded` (`Lookup.lean` §4-bis), not `lookupS`: a
-    RECORDING release cannot meet a rank-one postcondition at all.
-  * `R_holds` / `R_depth_holds` — untouched.  Both need the analogous induction over `Circ.pevalAt`
-    / `Layering.opSupports`, plus a ∀-`W` identity for `tablePop`; neither is attempted here and
-    neither should be read as close because §1 landed.
-  * A LEDGER CORRECTION: `Lookup.lean`'s `LookupObligations` docstring says the bundle is "EIGHT
-    fields, not nine".  It has **SEVEN** (`lowers`, `loopsLive`, `S_holds`, `A_holds`, `R_holds`,
-    `R_depth_holds`, `N_moves_holds`).  The `N_refuted` deletion was right; the arithmetic was not.
-    After this file THREE are owed, and `lookupSpec_fourSlotsFilled` is the slot-pin.  "Owed" is
-    the wrong word for one of the three at `(1, demoTbl)`: `S_holds` there is not owed, it is
-    IMPOSSIBLE (item 3-bis).  The slot-pin is still the right object — it just cannot be applied at
-    that index.  This entry used to end *"until the record-band clause lands"*; that clause has
-    landed and `S_holds` is STILL impossible there, because the reason was never the clause.
-
-  ## WHAT MOVED ON 2026-08-18, IN ONE LIST
-
-  `Circ.toBaseCom` began honouring `Circ.measure`'s RECORD INDEX, and `Circ` keeps record slots and
-  qubit wires in ONE index space.  Everything below that touched the demo channel moved:
-
-  * `segNode` — the literalisation of `unaryQROMSegCoh`'s body.  The release now records into
-    `cb + 2^d − 2` (it used to be written as measuring into its own wire `ancBase + d − 1`), the
-    `cif` guards on that same slot, and the SECOND recursive call takes record base
-    `cb + 2^(d−1) − 1` (it used to take `cb`).  `segCoh_defines` is the `rfl` that caught it.
-    **A DELTA WAS EXPECTED HERE AND IS NOT THERE.**  The record index changed the ARGUMENTS of
-    `measure`/`cif`/the second `call`, not the NODE COUNT, so §1's `6d + 8 + e` and
-    `lookupFuel = 6d + 10` are byte-for-byte what they were.  That is CHECKED — the induction
-    re-compiles at those exact numbers — and it is a SUFFICIENCY check only: the TIGHTNESS claim
-    (`Lookup.lean` §10b's measured minima `16, 22, 28`) was not re-measured by this lane.
-  * `demoCom_on_branch` — restated from a pure state to a two-branch mixture.
-  * `outVec_indicator` — DELETED (scaffolding for the withdrawn proof); replaced in role by
-    `demoCom_is_not_the_coherent_load`.
-  * `lookup_A_at_demo` — WITHDRAWN and refuted (`lookup_A_fails_at_demo`).
-  * NEW: `demoCorr_on_basis`, `demoGuard_on_basis`, `demoRelease_on_basis`, `demoPre_on_branch`,
-    `demoRelease_leaves_the_ancilla_dirty`, `demoCom_ancilla_false_slice_is_zero`,
-    `demoOut_target_reads_the_table`, `outcomeProb_add`, `outcomeProb_half`,
-    `lookupS_holds_is_refuted_at_demoTbl`.
-
-  ## WHAT MOVED ON 2026-08-19, IN ONE LIST
-
-  `cb` LEFT the program's parameter list: a program's slot `c[j]` IS record wire `qubits + j`, so
-  `FormalRV/Examples/Lookup/LookupLegacy.prog` passes its own declared qubit width `ctrl + 1` and `lookupEnv`
-  went from EIGHT bindings to SEVEN.  `Lookup.lean` strengthened `LookupW.hdim` to
-  `ctrl + 2^d ≤ dim` and added a record-clean clause to `cleanInput`.  In THIS file:
-
-  * every `dim = 4` became `dim = 5` — forced by `hdim` (`3 + 2^1 = 5`), not chosen.  The demo
-    LAYOUT is unchanged; the fifth wire is the record slot.
-  * `lookupElab_OKb` / `lookupElab_head` — the two sites that name the program's argument list
-    literally.  `.var "cb"` ⟶ `.add (.var "ctrl") (.lit 1)`, and `cohBody … 0 0 0` ⟶
-    `cohBody … 0 0 (c + 1)`.  EVERYTHING ELSE IN §1 IS PARAMETRIC IN THE RECORD BASE AND DID NOT
-    MOVE — `segNode`, `segBody`, `segCoh_defines`, `ecall`, `segCall_OKb`, `cohBody`,
-    `unaryQROMCoh_defines`, `ecallCoh` all quantify over it as an ordinary argument.  That is the
-    file's most expensive asset and it survived intact.
-  * `demoRelBranch` — the guard wire `0` ⟶ `4`; `demoOutRec1` — the recorded flip `0` ⟶ `4`;
-    `demoGuard_on_basis`, `demoRelease_on_basis` — the same two indices.
-  * `demoRelease_leaves_the_ancilla_dirty` ⟶ `demoRelease_cleans_the_ancilla` (REFUTED, restated
-    negated); `demoCom_ancilla_false_slice_is_zero` ⟶ `demoCom_record_false_slice_is_half`
-    (REFUTED, replaced by the record slice).
-  * `lookup_A_fails_at_demo` — WITHDRAWN, no replacement.  `A` at the demo point is OPEN.
-  * `demoCom_is_not_the_coherent_load` — statement unchanged, proof rebuilt on the record slice.
-  * `lookupA_pointwise` — `hdim` is no longer the strict `ctrl < dim` its three lemmas want, so it
-    derives `hctrldim` from `hdim` and `0 < 2^d`.  No content change.
-  * NEW: `lookupS_fails_at_the_shipped_lowering`, and `lookupS_holds_is_refuted_at_demoTbl` re-proved
-    from it.
--/
 import FormalRV.Examples.Lookup.GadgetSpec
 import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.QParamSpec.Core.Ledger
+
+/-!
+# Structural and non-vacuity obligations of the lookup gadget spec
+
+This module discharges the structural fields of the lookup `GadgetSpec` and relates its `A` clauses to `S`.
+By induction on the `unaryQROMSegCoh` recursion it proves that the elaborate is ground, `comReady` and
+`ctrlFree` at every fuel `6 * d + 8 + e` (`segCall_OKb`), hence at every address width, word width, layout
+and table (`lookupElab_OKb`), which gives the `lowers` and `loopsLive` fields (`lookup_lowers_holds`,
+`lookup_loopsLive_holds`). It computes the two-branch channel at the demo point to prove the `N` field
+(`lookup_N_moves_holds`, `lookup_N_holds`) and to refute `lookupS` at that lowering
+(`lookupS_fails_at_the_shipped_lowering`, `lookupS_holds_is_refuted_at_demoTbl`). It derives the `A`
+clauses from `S` at abstract parameters (`lookupA_pointwise`, `lookup_A_holds_of_S`) and assembles
+`lookupSpec_fourSlotsFilled`, which fills four of the seven obligation fields and takes the record-sliced
+`lookupS_recorded`, `R` and `R_depth` obligations as hypotheses.
+
+## The induction
+
+`OKb c = isGround c && c.comReady && ctrlFree c`. `segCall_OKb` quantifies over extra fuel `e`
+because the fuel law is tight (`GadgetSpec.lean` §10b measures the minimum ground fuel `16, 22, 28`
+at `d = 1, 2, 3`, i.e. `lookupFuel = 6 * d + 10`): the step spends its two recursive calls at
+`6 * d + 8 + (e + 2)` and `6 * d + 8 + e` with no slack. `Circ` keeps record slots and qubit wires
+in one index space: slot `c[j]` is wire `qubits + j`, so the program passes its qubit width
+`ctrl + 1` as record base; in `segNode` the release records into `cb + 2^d - 2`, the `cif` guards on
+that slot, and the second recursive call takes record base `cb + 2^(d-1) - 1`. Everything in the
+induction is parametric in the record base, and `segCoh_defines` (`rfl`) pins `segNode` to the gadget.
+
+## What each field is worth
+
+* `lookup_lowers_holds` uses only the layout `hw` fixes, no `LookupW` clause: none is needed for the
+  lowering.
+* `lookup_loopsLive_holds` is bookkeeping: `lookup_loopsLive_is_vacuous` shows the field cannot fail,
+  since `Circ.instantiate` unrolls every loop.
+* `lookupNmoves` is a closed proposition (`demoTbl`, `dim = 5`, one layout; `dim = 5` is forced by
+  `LookupW.hdim : ctrl + 2^d ≤ dim`, the fifth wire being the record slot), so `lookup_N_moves_holds`
+  fills the field for every `d` and `tbl` by how the field is stated. Its proof computes the channel:
+  `demoPre_on_branch` then `demoRelease_on_basis` give a two-branch, half-weight mixture, read off by
+  `outcomeProb_add`, `outcomeProb_half` and `outcomeProb_pureOf`. The release touches wires 1, 3 and 4
+  while `N` reads wire 2 (`demoOut_target_reads_the_table`).
+* `lookupS_holds_is_refuted_at_demoTbl` is structural: a recording release cannot meet the rank-one
+  postcondition of `lookupS` at any layout, which is why the record's `S` field is `lookupS_recorded`.
+* `lookup_A_holds_of_S` does not prove `A`; it shows `A` is not a second obligation. `A` at the demo
+  point is open: this file computes the channel only at the two address indicators.
+* `funbool_to_nat` is big-endian (nat bit `j` is wire `dim - 1 - j`), as the `hrw` step in
+  `loadAt_labels_inj` records.
+
+## Scope
+
+`lookupS_recorded` is open in general. The induction transports a syntactic predicate through the
+recursion; the same skeleton will not carry a channel equation, because at `d ≥ 2` the release cells
+are interleaved with the reversible blocks. The missing rule is the whole-gadget `dFrag` induction at
+pair strength, which `CircPairRail.lean` does not provide. `R` and `R_depth` are not attempted here
+(`R` is in `Resource.lean`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -253,13 +112,10 @@ theorem OKb_ite {p : Prop} [Decidable p] {a b : Circ} (ha : OKb a = true) (hb : 
 
 /-! ## The gadget bodies, literalised -/
 
-/-- **RESTATED 2026-08-18 — THE RECORD BASE IS NOW PART OF THE BODY.**  This literalisation
-used to read `measure (nb+d-1) (nb+d-1)` and `cif (nb+d-1)` — the release measuring into ITS OWN
-WIRE — and it threaded the SAME `cb` into both recursive calls.  Neither was ever the gadget's text;
-both were artefacts of the lowering that discarded `Circ.measure`'s record index.  The shipped
-`GidneyPrograms.unaryQROMSegCoh` records into slot `cb + 2^d − 2` and gives its SECOND sub-call the
-record base `cb + 2^(d−1) − 1`, so the two subtrees own disjoint slot ranges.  `segCoh_defines`
-(`rfl`) is what pins this literalisation to the frozen gadget, and it is what caught the drift. -/
+/-- **The record base is part of the body.**  `GidneyPrograms.unaryQROMSegCoh` records into slot
+`cb + 2^d − 2` and gives its second sub-call the record base `cb + 2^(d−1) − 1`, so the two
+subtrees own disjoint slot ranges.  `segCoh_defines` (`rfl`) pins this literalisation to the
+gadget. -/
 def segNode (d W ab nb pb ps sl ss c b t cb : Nat) : Circ :=
   Circ.CCX (.lit c) (.add (.lit ab) (.sub (.lit d) (.lit 1)))
            (.add (.lit nb) (.sub (.lit d) (.lit 1)))
@@ -398,7 +254,7 @@ theorem ecall (h : f = g + 1) (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) :
 
 end Peel
 
-/-! ## THE INDUCTION ON THE RECURSION -/
+/-! ## The induction on the recursion -/
 
 theorem segCall_OKb (aenv : ArrEnv) :
     ∀ (d e : Nat) (env : VarEnv) (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr),
@@ -621,46 +477,24 @@ private theorem inVec_indicator (k : Nat) (hk : k < 2) :
   rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one]
   interval_cases k <;> simp [demoIn]
 
--- `outVec_indicator` (`outVec … = f_to_vec 5 (demoLoad k)`) STOOD HERE and is DELETED, not
--- withdrawn: it was true, and it was scaffolding for the one proof that used it — the withdrawn
--- pure-state `demoCom_on_branch`.  What it existed to say is now said directly, and negatively, by
--- `demoCom_is_not_the_coherent_load` below.
+/-! ### The channel at the demo point
 
-/-! ### THE CHANNEL AT THE DEMO POINT — RECOMPUTED TWICE, AND THE ANSWER CHANGED TWICE
+`c_eval demoCom (pureOf 4 (demoIn k)) = pureOf 4 (demoLoad k)` is false.  `Circ.toBaseCom`
+honours `Circ.measure`'s record index, so the release's outcome lands on a wire and the output is
+a rank-two cq state — never a `pureOf`.  `demoCom_on_branch` below states the two-branch form.
 
-**(2026-08-18) `demoCom_on_branch` USED TO READ
-`c_eval demoCom (pureOf 4 (demoIn k)) = pureOf 4 (demoLoad k)`, AND THAT IS FALSE.**  It is
-restated below rather than deleted, and its old proof — one application of
-`FormalRV/QParamSpec/Lookup.lean`'s `demoChannel_is_the_coherent_load` at the two indicator amplitude
-vectors — no longer exists, because that theorem was WITHDRAWN in the same lane (`Lookup.lean`
-§10a-ter-bis).  The cause is the one the whole lane turns on: `Circ.toBaseCom` now honours
-`Circ.measure`'s RECORD INDEX, so the release's outcome lands on a WIRE and the output is a
-rank-TWO cq state — never a `pureOf`.  **THAT HALF IS UNCHANGED AND STILL TRUE.**
+The record base is the program's own qubit width `ctrl + 1 = 4`, so the record slot is wire `4`,
+above the whole qubit footprint `[0,3]`.  The guard reads the ancilla's own X-basis outcome, the
+correction fires on exactly the branch it should, and the ancilla comes back clean in both branches
+(`demoRelease_cleans_the_ancilla`).  `demoCom_is_not_the_coherent_load` is proved through the
+record wire.
 
-**(2026-08-19) THE SECOND HALF OF THAT DIAGNOSIS IS NOW FALSE, AND ITS FALSITY IS THE REPAIR.**
-This block used to continue: *"AND AT THIS CONFIGURATION IT IS WORSE THAN 'rank two'.  `lookupEnv`
-pins `cb := 0`, so the record slot `cb + 2^d − 2` is wire `0`, which IS `addrBase`.  The release
-therefore records into the ADDRESS wire and then takes its `X`-correction decision from it, so the
-correction fires on the wrong condition and **the ancilla is left DIRTY in BOTH branches**
-(`demoRelease_leaves_the_ancilla_dirty`)."*
-
-`cb` is no longer a program parameter.  The record base is the program's own qubit width
-`ctrl + 1 = 4`, so the slot is wire `4`, ABOVE the whole qubit footprint `[0,3]`.  The guard now
-reads the ancilla's OWN X-basis outcome, the correction fires on exactly the branch it should, and
-**the ancilla comes back CLEAN in both branches** (`demoRelease_cleans_the_ancilla` — the same
-statement, negated, in the same place).  ⇒ what was `lookup_A_fails_at_demo` is WITHDRAWN, and
-`demoCom_is_not_the_coherent_load` survives but is re-proved through the RECORD wire instead of
-the ancilla.
-
-WHAT SURVIVES UNCHANGED, and it is exactly the `N` column: the release touches wires `1`, `3`
-and `4` only, so the TARGET wire `2` still reads `T[k]` in both branches
-(`demoOut_target_reads_the_table`) — measured through the composed channel, not asserted. -/
+The release touches wires `1`, `3` and `4` only, so the target wire `2` reads `T[k]` in both
+branches (`demoOut_target_reads_the_table`) — measured through the composed channel, not
+asserted. -/
 
 /-- The label the guard leaves: it reads the RECORD slot — wire `4 = ctrl + 1` at this
-configuration — and on `1` applies `CZ(3,0)` (a pure phase, invisible on a density) and `X 1`.
-
-**THE GUARD WIRE MOVED `0 ⟶ 4` ON 2026-08-19.**  Wire `0` was `addrBase`; the old definition
-`if h 0 = true then …` was the aliasing, written down. -/
+configuration — and on `1` applies `CZ(3,0)` (a pure phase, invisible on a density) and `X 1`.  The guard wire is `4`, not `addrBase = 0`. -/
 def demoRelBranch (h : Nat → Bool) : Nat → Bool :=
   if h 4 = true then update h 1 (!(h 1)) else h
 
@@ -882,9 +716,9 @@ theorem outcomeProb_half (dim n : Nat) (b : Bool) (ρ : DensityMat dim) :
   simp [outcomeProb]
   ring
 
-/-- **PROVED — `lookupNmoves`, the last open half of `lookup_N`.**  Re-proved from scratch
-on 2026-08-18: the old route went through `demoCom_on_branch`'s WITHDRAWN pure-state form.  The
-claim itself has NOT moved — it reads wire `2`, which the recorded release does not touch. -/
+/-- **PROVED — `lookupNmoves`, the last open half of `lookup_N`.**  Proved through
+`demoCom_on_branch`'s two-branch form; the claim reads wire `2`, which the recorded release does
+not touch. -/
 theorem lookup_N_moves_holds : lookupNmoves := by
   refine ⟨demoCom, demoCom_is_the_lowering, ?_, ?_⟩
   · rw [demoCom_on_branch 0 (by norm_num), outcomeProb_add, outcomeProb_half, outcomeProb_half,
@@ -905,7 +739,7 @@ theorem lookup_N_holds : lookup_N := lookup_N_iff_moves.mpr lookup_N_moves_holds
 
 
 
-/-! ## §A1. WHAT THE IDEAL LOAD DOES TO THE THREE BANDS -/
+/-! ## §A1. What the ideal load does to the three bands -/
 
 /-- The strided target band lies at or above `posBase`, so a wire BELOW `posBase` carries no word
 bit. -/
@@ -946,7 +780,7 @@ theorem loadAt_on_addr (tbl : List Nat) (d W ab nb pb ps ctrl k i : Nat)
   rw [if_pos (by omega)]
   simp
 
-/-! ## §A2. SUPPORT OF A SUPERPOSITION WITH A CONSTANT BIT -/
+/-! ## §A2. Support of a superposition with a constant bit -/
 
 theorem supported_of_labels (dim q : Nat) (hq : q < dim) (b : Bool) (S : Finset Nat) (α : Nat → ℂ)
     (F : Nat → (Nat → Bool)) (hF : ∀ k ∈ S, F k q = b) :
@@ -973,12 +807,12 @@ theorem annihilated_of_labels (dim q : Nat) (hq : q < dim) (b : Bool) (S : Finse
   rw [conj_outer_product (proj q dim b), hψ]
   simp
 
-/-! ## §A3. THE STATE IS NOT THE ZERO MATRIX -/
+/-! ## §A3. The state is not the zero matrix -/
 
 /-- **THE AMPLITUDE IS READ OFF THE LABEL.**  At distinct labels the superposition's entry at
-`F k₀`'s index is exactly `α k₀`.  Factored out of `pureVec_sum_ne_zero` on 2026-08-20 because the
-recorded reading needs the ENTRY, not just the non-vanishing — `weighted_pureVec_sum_ne_zero` takes
-one summand's entry and the positivity of the rest. -/
+`F k₀`'s index is exactly `α k₀`.  Factored out of `pureVec_sum_ne_zero` because the recorded
+reading needs the entry, not just the non-vanishing — `weighted_pureVec_sum_ne_zero` takes one
+summand's entry and the positivity of the rest. -/
 theorem sum_labels_entry (dim : Nat) (S : Finset Nat) (α : Nat → ℂ) (F : Nat → (Nat → Bool))
     (hinj : ∀ k ∈ S, ∀ k' ∈ S, k ≠ k' →
       funbool_to_nat dim (F k) ≠ funbool_to_nat dim (F k'))
@@ -1044,17 +878,14 @@ theorem loadAt_labels_inj (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
 
 /-! ## §A4. `A` IS A COROLLARY OF `S` — at abstract `dim`, `d`, `W`, layout and table
 
-**THE HYPOTHESIS MOVED FROM `lookupS` TO `lookupS_recorded` ON 2026-08-20, AND THAT IS A
-REPAIR OF A VACUITY, NOT A CONVENIENCE.**  `lookupS_fails_at_the_shipped_lowering` (§A5 below)
-PROVES the old hypothesis FALSE at `(1, demoTbl)`, so `lookupA_pointwise` and
-`lookup_A_holds_of_S` were implications with a refuted antecedent — they discharged
+The hypothesis is `lookupS_recorded`, not `lookupS`: `lookupS_fails_at_the_shipped_lowering`
+(§A5 below) proves `lookupS` false at `(1, demoTbl)`, so an implication from it would discharge
 `GadgetSpec.A_holds` only in the sense that anything follows from `False`.
 
-THE THREE ARGUMENTS SURVIVE UNCHANGED; ONLY THE PLUMBING IS NEW.  The recorded postcondition is a
-FINITE POSITIVE COMBINATION of the very `pureVec (outVec …)` operators the old one was a single
-copy of, so §A2's `supported_of_labels` / `annihilated_of_labels` apply SUMMAND-WISE and are lifted
-by `supported_of_sum` / `annihilated_of_sum` (both one line of `Finset.mul_sum`).  Two things do
-change and both are stated:
+The recorded postcondition is a finite positive combination of `pureVec (outVec …)` operators, so
+§A2's `supported_of_labels` / `annihilated_of_labels` apply summand-wise and are lifted by
+`supported_of_sum` / `annihilated_of_sum` (both one line of `Finset.mul_sum`).  Two points differ
+from the rank-one argument:
 
 * `A1`'s band fact now reads the RECORD-PATTERNED surrounding state `writeAddr (ctrl+1) (2^d−1) r f`
   instead of `f`.  `loadAt_on_anc` is already ∀-`f`, and `writeAddr_below_base` is the one new
@@ -1133,7 +964,7 @@ of a state whose every branch has `ctrl = |1⟩`, which is a contradiction only 
 NON-ZERO — and that is `weighted_pureVec_sum_ne_zero` at the label injectivity
 `loadAt_labels_inj`.
 
-`hS` is `lookupS_recorded`, NOT `lookupS`, since 2026-08-20.  See the section header. -/
+`hS` is `lookupS_recorded`, not `lookupS`; see the section header. -/
 theorem lookupA_pointwise (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
     (hW : LookupW tbl dim d W ab nb pb ps ctrl)
     (C : BaseCom dim) (hS : lookupS_recorded d tbl dim (lookupEnv d W ab nb pb ps ctrl) C)
@@ -1203,12 +1034,9 @@ theorem lookupA_pointwise (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
         k0 (Finset.mem_range.mpr hk0)).symm.trans hzero)
 
 /-- **DISCHARGED — `GadgetSpec.A_holds`, GIVEN `S_holds`.**  This does not prove `A`; it
-proves that `A` is not a SECOND obligation.  `Lookup.lean` §5 argued exactly this in prose and said
-`A` earns its own line "only because `S` is FALSE for this program" — and that sentence was RIGHT
-about `lookupS`, which IS false for this program.  Since 2026-08-20 `hS` is `lookupS_recorded`, the
-reading a recording release can meet, so this implication finally has an antecedent that is merely
-UNPROVED rather than REFUTED.  Until then it was a vacuous discharge: `A_holds` was being derived
-from a hypothesis `lookupS_holds_is_refuted_at_demoTbl` proves uninhabited. -/
+proves that `A` is not a second obligation.  `hS` is `lookupS_recorded`, the reading a recording
+release can meet, so the antecedent is unproved rather than refuted; from the rank-one `lookupS`,
+which `lookupS_holds_is_refuted_at_demoTbl` proves uninhabited, the discharge would be vacuous. -/
 theorem lookup_A_holds_of_S (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
@@ -1222,35 +1050,19 @@ theorem lookup_A_holds_of_S (d : Nat) (tbl : List Nat)
   · intro C hC α f hclean
     exact lookupA_pointwise tbl dim d W ab nb pb ps c hW' C (hS dim _ hw C hC) α f hclean
 
-/-! ### TWO THEOREMS STOOD HERE.  ONE IS WITHDRAWN; THE OTHER SURVIVES BY A NEW ROUTE.
+/-! ### `A` at the demo point, and the refutation of `lookupS`
 
-**(a) `lookup_A_at_demo : lookupA 1 demoTbl 4 demoEnv` stood here until 2026-08-18.**  It was
-`lookupA_pointwise` applied to `FormalRV/QParamSpec/Lookup.lean`'s `lookup_S_holds_at_demo`, and that
-theorem was WITHDRAWN in the same lane (`Lookup.lean` §10a-ter-bis).
+This file proves nothing about `A` at the demo point.  `A1` and `A2` hold on the two branch labels
+the demo channel produces (the guard reads the ancilla's own outcome and the correction fires on
+the right branch: `demoRelease_cleans_the_ancilla`), but `lookupA` quantifies over every amplitude
+vector and every clean surrounding state, and nothing here computes the channel at that
+generality.  So `A` at the demo point is open.
 
-**(b) `lookup_A_fails_at_demo : ¬ lookupA 1 demoTbl 4 demoEnv` replaced it, and IS NOW WITHDRAWN IN
-ITS TURN — 2026-08-19.**  It read, and PROVED, that `A1` (ancilla returned to `|0⟩`) is FALSE at
-the indicator of address `1`, *"because the composed channel's two branch labels both read `true`
-on wire `1`, so the `false`-eigenspace slice of the output is `0` while the output has trace `1`"*.
-Its whole content was `demoRelease_leaves_the_ancilla_dirty`, and that theorem is itself refuted:
-with the record base at `ctrl + 1` the guard reads the ancilla's own outcome and the correction
-fires on the right branch (`demoRelease_cleans_the_ancilla`).
-
-**SO SAY PLAINLY WHAT WAS LOST.**  The file no longer proves ANYTHING about `A` at the demo
-point.  `A1` and `A2` do now hold on the two branch labels the demo channel produces, but `lookupA`
-quantifies over EVERY amplitude vector and EVERY clean surrounding state, and nothing here computes
-the channel at that generality — so `lookup_A_at_demo` is NOT reinstated either.  ⇒ `A` at the demo
-point is OPEN, where it was previously REFUTED.  That is a real loss of a proved result, and it is
-the price of the repair, not a discovery.
-
-**WHAT SURVIVES, AND IT IS THE ONE THAT MATTERED.**  `lookupS_holds_is_refuted_at_demoTbl` used
-to be derived from (b) by running `lookup_A_holds_of_S` backwards.  It is re-proved below DIRECTLY
-from `demoCom_is_not_the_coherent_load`, i.e. from §4-bis's structural fact — a RECORDING release
-cannot meet a rank-one postcondition — instead of from the aliasing.  Same statement, strictly
-better reason: the old proof would have evaporated the moment the layout was fixed, and this one
-does not.  Read its scope narrowly: it refutes `lookupS`, the COHERENT rank-one reading.  It says
-nothing against `lookupS_recorded` (`Lookup.lean` §4-bis), which is the reading this program could
-satisfy and which no one has proved. -/
+`lookupS_holds_is_refuted_at_demoTbl` below is proved from `demoCom_is_not_the_coherent_load`,
+i.e. from §4-bis's structural fact — a recording release cannot meet a rank-one postcondition —
+and not from the layout.  Its scope is narrow: it refutes `lookupS`, the coherent rank-one
+reading, and says nothing against `lookupS_recorded` (`Examples/Lookup/GadgetSpec.lean` §4-bis),
+the reading this program could satisfy, which is unproved. -/
 
 /-- **PROVED — `lookupS` IS FALSE OF THE SHIPPED LOWERING AT THE DEMO POINT.**
 At `α` = the indicator of address `1` and `f ≡ false`, `lookupS`'s two sides are exactly
@@ -1275,21 +1087,15 @@ theorem lookupS_fails_at_the_shipped_lowering : ¬ lookupS 1 demoTbl 5 demoEnv d
 `lookupS` shape would deliver `lookupS 1 demoTbl 5 demoEnv demoCom`,
 which is false.  ⇒ THAT RECORD IS NOT MERELY UNFILLED — IT IS UNFILLABLE.
 
-**AND THIS IS WHY THE FIELD MOVED ON 2026-08-20.**  This theorem's statement is UNCHANGED
-— it still names `lookupS`, because that is the statement it refutes — but it is no longer a
-statement about `LookupObligations.S_holds`, `lookup_S` or `lookupSpec_fourSlotsFilled`: all three
-now carry `lookupS_recorded`.  It is retained as the RECORD OF WHAT WAS WRONG, which is the reason
-`lookupS` itself is retained.  Do not read it as refuting the current `S` field; the current
-field is UNPROVED, not refuted, and `Lookup.lean`'s `lookupS_recorded_fails_at_the_old_lowering` is
-the only refutation of it anywhere and is aimed at the SUPERSEDED lowering on purpose.
+It names `lookupS`, because that is the statement it refutes; it is not a statement about
+`LookupObligations.S_holds`, `lookup_S` or `lookupSpec_fourSlotsFilled`, which all carry
+`lookupS_recorded`.  The current field is unproved, not refuted, and
+`lookupS_recorded_fails_at_the_old_lowering` (`Examples/Lookup/GadgetSpec.lean`) is its only
+refutation anywhere, aimed at the superseded lowering on purpose.
 
-**THE PROOF CHANGED ON 2026-08-19 AND THE REASON IS DIFFERENT IN KIND.**  It used to run
-`lookup_A_holds_of_S` backwards from `lookup_A_fails_at_demo`, i.e. from the record band ALIASING
-the address wire — a layout defect, repairable by moving wires.  It now runs from
-`demoCom_is_not_the_coherent_load`, i.e. from the release RECORDING at all.  ⇒ this is no longer
-evidence that the demo layout is wrong; it is evidence that `lookupS` is the wrong postcondition
-for a recording release, which is exactly what `Lookup.lean` §4-bis says and what
-`lookupS_recorded` exists to carry.  Moving the layout again will not close it. -/
+The proof runs from `demoCom_is_not_the_coherent_load`, i.e. from the release recording at all,
+not from the layout: it is evidence that `lookupS` is the wrong postcondition for a recording
+release, which is what `lookupS_recorded` exists to carry.  No layout change closes it. -/
 theorem lookupS_holds_is_refuted_at_demoTbl :
     ¬ (∀ (dim : Nat) (env : VarEnv), lookupW 1 demoTbl dim env → ∀ C : BaseCom dim,
         (elabAt lookupGenv (lookupAenv demoTbl) (lookupFuel 1 env) env lookupProg).toBaseCom
@@ -1297,27 +1103,17 @@ theorem lookupS_holds_is_refuted_at_demoTbl :
   fun hS => lookupS_fails_at_the_shipped_lowering
     (hS 5 demoEnv lookupW_is_inhabited.2 demoCom demoCom_is_the_lowering)
 
-/-! ## §A5. THE SLOT-PIN — FOUR OF SEVEN FIELDS SUPPLIED
+/-! ## §A5. The slot-pin — four of seven fields supplied
 
-The pattern of `FormalRV.Examples.MeasAdder.Spec.measAdderSpec_sixSlotsFilled`.  The bundle has SEVEN
-proof fields, not the "eight" `LookupObligations`' docstring claims; after this file THREE are
-owed, and they are named in the signature.
+The pattern of `FormalRV.Examples.MeasAdder.Spec.measAdderSpec_sixSlotsFilled`.  The bundle has
+seven proof fields; after this file three are owed, and they are named in the signature.
 
-**THE 2026-08-18 NOTE HERE IS SUPERSEDED, AND THE DEFECT IT RECORDED IS FIXED, NOT
-RESTATED — 2026-08-20.**  It read: *"SINCE 2026-08-18 THE `hS` HYPOTHESIS IS KNOWN TO BE UNINHABITED
-AT `(d, tbl) = (1, demoTbl)` — `lookupS_holds_is_refuted_at_demoTbl`.  This definition is therefore
-still well-typed and still says what it said, but at that index it is a function that can never be
-applied.  It is NOT weakened here."*  And: *"The obstruction was never the clause: `lookupS` asks a
-RECORDING release for a rank-one output, and no layout repairs that.  The reading that could be
-inhabited is `Lookup.lean`'s `lookupS_recorded`, and THIS SLOT-PIN DOES NOT TAKE IT."*
-
-⇒ **IT TAKES IT NOW.**  Keeping a refuted hypothesis was not honesty, it was vacuity: every
-conclusion drawn under `hS` — including `lookup_A_holds_of_S`'s discharge of `GadgetSpec.A_holds`
-— was true for free.  `hS` is `lookupS_recorded`, so the slot-pin is a function that CAN be applied
-once someone proves the record-sliced load.  Nothing below claims anyone has: `lookupS_recorded`
-is UNPROVED at every point.  And it is not vacuous either —
-`Lookup.lean`'s `lookupS_recorded_fails_at_the_old_lowering` refutes it of the SUPERSEDED release at
-`d = 1`, at a configuration `lookupW_is_inhabited` admits. -/
+`hS` is `lookupS_recorded`, so the slot-pin is a function that can be applied once the
+record-sliced load is proved; `lookupS_recorded` is unproved at every point.  It is not vacuous:
+`lookupS_recorded_fails_at_the_old_lowering` (`Examples/Lookup/GadgetSpec.lean`) refutes it of
+the superseded release at `d = 1`, at a configuration `lookupW_is_inhabited` admits.  With the
+rank-one `lookupS` as `hS`, every conclusion drawn under it — including `lookup_A_holds_of_S`'s
+discharge of `GadgetSpec.A_holds` — would be true for free. -/
 
 noncomputable def lookupSpec_fourSlotsFilled (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
@@ -1344,7 +1140,7 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
       ∧ (lookupSpec_fourSlotsFilled d tbl hS hR hRdepth).fuel [] = 6 * d + 10 :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ## §A6. VERIFIER GATE -/
+/-! ## §A6. Verifier gate -/
 
 #print axioms segCall_OKb
 #print axioms lookupElab_OKb
@@ -1383,7 +1179,7 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
 #verify_clean FormalRV.Examples.Lookup.Spec.loadAt_on_addr
 #verify_clean FormalRV.Examples.Lookup.Spec.loadAt_labels_inj
 #verify_clean FormalRV.Examples.Lookup.Spec.pureVec_sum_ne_zero
--- THE FOUR LEMMAS THE RECORD-SLICED `S` NEEDED (2026-08-20).
+-- THE LEMMAS THE RECORD-SLICED `S` NEEDS.
 #verify_clean FormalRV.Examples.Lookup.Spec.sum_labels_entry
 #verify_clean FormalRV.Examples.Lookup.Spec.writeAddr_below_base
 #verify_clean FormalRV.Examples.Lookup.Spec.supported_of_sum

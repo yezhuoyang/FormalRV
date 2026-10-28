@@ -3,9 +3,13 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.RCLike.Basic
 
 /-!
-Positive input operators produce positive physical branches. Combined with total trace, every
-event on the source-visible records has a real probability between zero and one. Preparation
-positivity follows from its actual Kraus family, and surgery uses its checked projector law.
+# Positivity of physical preparation branches
+
+Positive input operators produce positive physical branches. Preparation positivity follows from its actual
+Kraus family (`kraus_positive`, `carrier_positive`), and surgery uses its checked projector law
+(`projector_hermitian`, `checked_leaf_positive`, `run_positive`). Combined with total trace, every event on
+the source-visible records has a real probability between zero and one (`event_interval`,
+`PhysicalPreparation.Evidence.output_positive`, `PhysicalPreparation.Evidence.event_probability`).
 -/
 
 namespace FormalRV.Compile.PreparationPositivity

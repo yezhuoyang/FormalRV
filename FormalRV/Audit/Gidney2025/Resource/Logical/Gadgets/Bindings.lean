@@ -1,24 +1,29 @@
--- After external .prog edits, run `python3 scripts/build/build_hoare.py` from the repository root.
-/-
-  FormalRV.Audit.Gidney2025.Resource.Bindings — §1-§4: **THE PROGRAM AND SPEC HALVES FROM THE
-  FILE, THE CONTEXT, THE PARSE PINS AND THE COST WITNESSES.**
-
-  Split out of the 17,101-line `Gidney2025/ResourceProof.lean` on 2026-08-26.  Content is
-  BYTE-IDENTICAL to §1-§4 of that file.  See `FormalRV/Audit/Gidney2025/ResourceProof.lean`'s
-  header for what the lane is and which of `specCostOK`'s nine keys it constrains (five:
-  `toffoli t clifford rot meas`).
-
-  Lake does not track external .prog reads. The source-refresh build command above reparses
-  reachable bindings. The checked program and gadget environment share this owner.
-
-  Everything downstream imports this.
--/
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.Examples.MeasAdder.Resource
+
+/-!
+# Gidney 2025 resource lane: program bindings, context, parse pins and cost witnesses
+
+This module opens the Gidney 2025 `resource` lane in `FormalRV.Audit.Gidney2025.ResourceProof`. It binds the
+program and spec halves of `Gidney2025.prog` (`gGadgets`, `gProgC`, `gDefs` and the spec blocks, with the
+pins `gGadgets_count` and `gTopReq_names_its_unit`), defines the context `gCtx` with its lookups, pins the
+parsed `resource` lines of the five leaf gadgets (`cxCascade_resource_is_the_parse`,
+`scatterBand_resource_is_the_parse`, `mxDescending_resource_is_the_parse`,
+`mzDescending_resource_is_the_parse`, `ventCorrectAt_resource_is_the_parse`) and gives their cost witnesses
+(`cxCascadeCost`, `scatterBandCost`, `mxDescCost`, `mzDescCost`, `ventCorrectCost`), read off the fixed leaf
+costs. Every later module of the lane builds on it; the lane constrains five of `specCostOK`'s nine keys
+(`toffoli t clifford rot meas`).
+
+## Refreshing the parse
+
+Lake does not track the elaborators' reads of the `.prog` source. After editing it, run
+`python3 scripts/build/build_hoare.py` from the repository root, which reparses the reachable bindings.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 8000
@@ -31,7 +36,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE
+/-! ## §1 The program and spec halves, from the file
 
 Nothing below is hand-written: every constant is the elaborator reading `Gidney2025.prog` off
 disk through `parseChecked`, the door `prog_def` uses. -/
@@ -54,7 +59,7 @@ theorem gGadgets_count : gGadgets.length = 52 := rfl
 /-- …and the program block is bound to the unit it NAMES. -/
 theorem gTopReq_names_its_unit : gTopReq.unit = "gidney2025" := rfl
 
-/-! ## §2 THE CONTEXT
+/-! ## §2 The context
 
 Built from the PROGRAM's block (`gTopReq`), as every lane does, because `ctxOf` reads the `q:`
 width off the block it is given.
@@ -90,7 +95,7 @@ theorem look_width (dim n maskBits W width : Nat) :
     (gCtx dim n maskBits W width).lookupVar "width" = ((width : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtx_vars]
 
-/-! ## §3 THE PARSE PINS
+/-! ## §3 The parse pins
 
 `rfl` against the PARSE.  Every list here was `#eval`'d off the artifact
 (`scripts/probes/ProbeGidneyResource.lean`) before it was written down — an obligation's shape is the
@@ -149,10 +154,3 @@ def mzDescCost (W : Nat) : Cost := { cliff := W, meas := W }
 def ventCorrectCost (width : Nat) : Cost := { cliff := width }
 
 end FormalRV.Audit.Gidney2025.ResourceProof
-
--- reparse-2026-08-29: forces lake to re-elaborate after a `.prog` edit
-
--- reparse-2026-08-30: `gidney2025`.requires gained four wire-layout clauses (see the .prog).
--- reparse-2026-08-30b: `lookupPP`.requires gained `ppBase + 2^a <= cb` (see the .prog).
-
--- reparse-2026-08-30b: `.prog` comment updated (clause text unchanged).

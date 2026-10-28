@@ -1,10 +1,14 @@
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-!
-A callee's clause read at the callee's context is the caller's clause read at the caller's
-context, once each rebound parameter is replaced by its argument.  The side conditions are
-decidable: the clause reads a rebound name only through the replacement, and every `define`
-reads a rebound name only through a parameter the call binds.
+# Transporting a callee's clause to the caller's context
+
+A callee's clause read at the callee's context is the caller's clause read at the caller's context, once
+each rebound parameter is replaced by its argument. This module defines the substitution `sbP` and its side
+conditions `okP` and `envOK`, the context agreement `Ag`, and proves the transport as `transport` and, for
+leaf values that also read the caller's arrays, `transportA`. The side conditions are decidable: the clause
+reads a rebound name only through the replacement, and every `define` reads a rebound name only through a
+parameter the call binds.
 -/
 
 set_option autoImplicit false

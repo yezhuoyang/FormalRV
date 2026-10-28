@@ -1,5 +1,15 @@
-/- PhaseKickback — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QPE.PhaseKickback.PadEquivBridge
+
+/-!
+# Control-side `pad_u` factorization and the Hadamard layer
+
+This module, part 3 of `PhaseKickback`, proves that a single-qubit gate on the control register acts
+on `kron_vec χ ψ` through the control component: the index identity
+`padEquiv_control_eq_kron_combine`, the basis form `pad_u_control_kron_basis_factors`, and by
+linearity `pad_u_control_kron_vec_factors` and `uc_eval_app1_control_kron_vec`. It derives the same
+factorization for the Hadamard column `npar_H m` (`uc_eval_npar_H_kron_vec`) and proves the base
+facts `hMatrix_mul_basis_zero` and `H_zero_eq_plus`.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

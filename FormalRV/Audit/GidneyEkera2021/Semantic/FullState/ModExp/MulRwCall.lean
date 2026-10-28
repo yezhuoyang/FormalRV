@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwRow
 
+/-!
+# Parsed call and row action of `gMultiplicationRwLoaded` with runways
+
+This module states the `requires` of the runway multiplication `gMultiplicationRwLoaded` over values
+(`RMGeom`), derives each pass's `requires` at its record base (`rm_maGeom`) and converts between the
+parsed `requires` and the geometry (`rm_reqGeom`, `rm_req`). It proves the parsed call and its row from
+the two passes' rows (`rm_parsedCall`) and reads the row's marginal action from the row alone
+(`rm_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StateCore
 
-/-! Relate the two copied address halves to the single packed source binder.
-The source's XOR expression is exactly the address presented to lookup. -/
+/-!
+# Packed address of the third step's two copied halves
+
+This module relates the two copied address halves to the single packed source binder. `low`, `high` and
+`packed` split and join the address, `xor_packed` shows that the source's XOR expression is exactly the
+address presented to lookup, and `registers_packed_mem`, `registers_input_mem` and `registers_output_mem`
+identify the source register cells with the two cascade register lists.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

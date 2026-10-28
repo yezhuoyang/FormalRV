@@ -1,114 +1,67 @@
-/-
-  FormalRV.Audit.Vanilla.SystemBounds.LeafPPM
-  ───────────────────────────────────────────
-  **THE PER-LEAF PPM TALLIES OF THE EMITTER, AND THE TIGHT SEAM TABLE THEY JUSTIFY.**
-  (task W5-T19 of `SCR/design/FINAL.md` §I; the numbers it feeds are §G.2's interval ratio.)
-
-  ## What this file is
-
-  Every system-time bound in this lane prices a `.prog` COST VECTOR (`Cost`: `t`, `toff`, `cliff`,
-  `rot`, `meas`) in PPMs — joint Pauli-product measurements, the only physical operation a
-  lattice-surgery machine performs.  The conversion is a *seam table*: how many PPMs one unit of
-  each cost column can hide.  Until now that table was SUPPLIED (`Model.lean`'s `seamsEmitter =
-  ⟨6, 42, 8, 16, 1⟩`, §H R7 — "a wrong table gives a true theorem about the wrong machine").
-
-  This file MEASURES it, as theorems, against the emitter's own lowering
-  (`Circ.toQParamPPMAST`, `FormalRV/Descent/CoherentPPM.lean:731` — the function that wrote
-  `FormalRV/Examples/Shor/Shor.qppm`), and draws the two consequences:
-
-  * the **`toff` column is a DOUBLE COUNT.**  `Circ.costN?` prices one `CCX` as
-    `{ t := 7, toff := 1 }` (`xCtrlCost 2` → `blocksCost (0,1)`, `QParam/GateLang.lean:1771`),
-    and the emitter lowers that same `CCX` to **exactly 42** PPMs — which is `6 · 7`, i.e. the
-    `t` column ALREADY pays for it.  So `perToff` may be **0**: `seamsTight = ⟨6, 0, 8, 16, 1⟩`.
-  * the **per-T floor is 6, not 2.**  `Model.lean`'s `ppmFloor c = 2 * c.t + c.meas` charges the
-    two unconditional measurements of a T-injection.  But the emitter's `injectTRot` gadget runs
-    a `quarterRot` S-correction under `cond m[0]`, and `countsWith` counts a `.cond` body in
-    full — so a positive injection is 4 PPMs and a negative one 6, and every `t` this program
-    produces is negative (`rzRotSym` sets `neg := true`) or comes from a `CCX` (42 = 6 · 7).
-    Hence `ppmFloor6 c = 6 * c.t + c.meas`, proved **leaf by leaf** below — and **NOT for the
-    program**: see the third honesty pin in §5, which measures it FALSE at this lane's own witness.
-
-  ## THE SUBJECT IS THE LOWERING FUNCTION, NOT A COPIED LIST
-
-  Every tally below is a closed equation whose left-hand side APPLIES the emitter
-  (`Circ.toQParamPPMAST`) and the emitter's own counter (`QParamPPMAST.countsWith`,
-  `CoherentPPM.lean:792`).  Nothing here transcribes a number from a `.qppm` file.  Delete the
-  emitter and not one theorem in this file can be stated.
-
-  ## THE ROUTE IS `simp`, NOT `rfl` AND NOT `decide` — MEASURED
-
-  `SCR/design/probes/artifact-first_leaf_factor.out`: `rfl` on `measOf (gateToPPM (.CCX a b t))`
-  times out at 4 000 000 heartbeats, and `decide` is worse (and is forbidden in produced theorems
-  anyway).  The working route, used throughout, is a STRUCTURAL RAIL: one `rfl` lemma per AST
-  constructor (each on a term of size O(1)), then `simp` with a bounded, named unfolding set.
-  The kernel then never whnf's the whole gadget tree.
-
-  That probe also asserted three tallies that are simply FALSE, and its `rfl` failures hid it:
-  `measOf (rotToPPM q (rzRotSym q (.lit 2)))` is **6**, not 2 (`rzRotSym` builds `exp = k + 1`, so
-  `k = 2` is a π/8 T-injection, and its `neg` bit is `true`), and at `k = 3` the exponent is 4, so
-  the rotation becomes a `ppmRot` synthesis stub with **0** measurements, not 6.  See
-  `rz_leaf_tallies_by_index` below, which states all four index classes.
-
-  ## THE `ctrlH` TALLY HAS TWO SUBJECTS, AND ONLY ONE OF THEM IS LOWERED
-
-  Design §A.3's "ctrlH → 36" is `CtrlGadget.ctrlH cw q = ryNegC q ⨾ ctrl cw (Rz q 0) ⨾ ryPosC q`
-  (`FormalRV/Descent/CtrlGadget.lean:151`) — the CONTROL-ELIMINATED form that `ctrlOneG`'s `.H`
-  arm emits, which the emitter accepts and lowers to **36 PPMs and 2 magic states**
-  (`ctrlH_ppm_tally`).  The RAW `ctrl _ (H _)` is a different term, and that one the emitter
-  REFUSES (`ctrlH_emitter_refuses`: `Circ.toPPMPending` lowers `ctrl _ (Rz _ _)` natively and
-  sends every other quantum control to `none`).  Nothing ever hands the emitter the raw form —
-  control elimination runs first (`CtrlDescend.lean:131` guards the eliminated form `isSome`).
-  AND THE TWO ARE PRICED DIFFERENTLY: `Circ.cost?` charges the raw `ctrl a (H b)`
-  `{ cliff := 2, rot := 4 }` (`hCtrlCost 1`), but the eliminated `CtrlGadget.ctrlH`
-  `{ t := 2, cliff := 15 }` — the leaf bracket (`leafBracket_ctrlH`: 12 ≤ 36 ≤ 132) is stated
-  against the LATTER, because that is the term that is lowered.  A previous version of this file
-  called the tally "unwritable"; that claim was false and is withdrawn.
-
-  ## What is NOT here
-
-  * A CEILING AT ROTATION DEPTH ≥ 4.  `rotToPPM` sends those to a `ppmRot` SYNTHESIS STUB,
-    which NAMES its resource (`tSynth[e]`) instead of carrying a circuit — so both its PPM
-    count and its magic demand read 0 here (`rz_leaf_tallies_by_index`,
-    `rz_leaf_synthesis_stub_hides_its_magic`).  That is an UNDER-count, not a bound; W5-T20's
-    whole-program lift must carry the stub column separately or restrict to depth ≤ 3.
-  * A WHOLE-PROGRAM statement.  These are LEAF facts.  Lifting them to
-    `∀ env, (emitted PPM count) ≤ seamsTight.ops (shCEfree.eval env [])` is task W5-T20; until it
-    lands, the RSA upper side stays labelled H on `hU1`.
-  * **AND FOR `ppmFloor6` THE LIFT IS NOT MERELY MISSING — IT IS FALSE, AND IT FAILS ONE STEP
-    ABOVE THE LEAF.**  A sum of per-leaf floors is not a floor for a SEQUENCE, because the
-    emitter's Clifford merge runs ACROSS gate boundaries (the same pass that takes one `CCX` from
-    46 to 42 *inside* a leaf also fires *between* leaves).  The minimal counterexample is TWO
-    TOFFOLIS, and it is a theorem about the emitter itself with nothing transcribed:
-    `Circ.cost? [] [] (CCX ⨾ CCX) = { t := 14, toff := 2 }`, so `ppmFloor6 = 84`, while the
-    emitter emits exactly **80** — 42 + 42 − 4, one more cross-seam merge.  See
-    `ppmFloor6_fails_at_two_toffolis` (§5c).  The same failure at program scale, on this lane's
-    own numbers, is the arithmetic pin `ppmFloor6_is_not_a_program_floor_on_transcribed_literals`
-    (§5d): `6 · 23274 + 4 = 139648` against the artifact's `Bridge.measC = 137920`, an overshoot
-    of 1728 — on TRANSCRIBED literals, hence the name.
-    `Model.ppmFloor` (`2 · t + meas`) must remain the whole-program floor.
-
-  ## WHAT SURVIVES, IN ONE LINE
-
-  **The CEILING half of T19 survives; the FLOOR half is REFUTED.**  `seamsTight = ⟨6,0,8,16,1⟩`
-  is sound at every leaf of §4 and still covers the artifact at the witness — but only under the
-  side condition `7 * c.toff ≤ c.t` (`seamsTight_is_only_sound_under_the_toffoli_t_invariant`),
-  and only on the `t`/`toff`/`cliff`/`meas` columns: `perRot := 16` is bracketed against
-  synthesis STUBS that score 0, so the `rot` column is UNVERIFIED (see `seamsTight`'s docstring).
-  `ppmFloor6` is sound at a leaf and FALSE at two gates, so it may be consumed by NOTHING above a
-  leaf, and in particular not by the lane's lower (time) bound.  The §G.2 "52 → 5.6" interval
-  ratio is therefore only half realised: the ceiling drops (84 → 42 at a Toffoli), the floor
-  cannot rise.
-
-  ## How to verify it
-
-      LEAN_NUM_THREADS=1 lake build FormalRV.Audit.Vanilla.SystemBounds.LeafPPM
-
-  Every headline is followed by `#verify_clean`.  `#eval` / `#guard` live under the
-  `COMPUTED, NOT VERIFIED` header at the end and are labelled as such.
--/
 import FormalRV.Descent.CoherentPPM
 import FormalRV.Descent.CtrlGadget
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Per-leaf PPM tallies of the emitter and the tight seam table
+
+Every system-time bound in this lane prices a `.prog` cost vector (`Cost`: `t`, `toff`, `cliff`, `rot`,
+`meas`) in PPMs, the joint Pauli-product measurements a lattice-surgery machine performs, through a seam
+table: how many PPMs one unit of each cost column can hide. This module measures that table, as theorems,
+against the emitter's own lowering `Circ.toQParamPPMAST` and its counter `QParamPPMAST.countsWith`
+(through `measOf` and `magicOf`). Its headline tallies are `ccx_ppm_tally` (a `CCX` lowers to exactly 42
+PPMs), `t_ppm_tally` (6 PPMs and one magic state), `crz1_ppm_tally` and `ctrlH_ppm_tally` (36 PPMs and 2
+magic states). From them it defines the tight seam table `seamsTight = ⟨6, 0, 8, 16, 1⟩` (against
+`seamsEmitterLoose = ⟨6, 42, 8, 16, 1⟩`) and the per-T floor `ppmFloor6 c = 6 * c.t + c.meas`, and proves
+both sound at the leaves `Shor` contains (`leafBracket`, `seamsTight_sound_at_leaves`).
+
+## Consequences
+
+- The `toff` column is a double count: `Circ.costN?` prices one `CCX` as `{ t := 7, toff := 1 }`, and the
+  emitter lowers it to exactly `42 = 6 · 7` PPMs, so the `t` column already pays for it and `perToff` may
+  be `0`.
+- The per-T floor is 6, not 2: the emitter's `injectTRot` runs a `quarterRot` S-correction under
+  `cond m[0]`, and `countsWith` counts a `.cond` body in full, so a positive injection is 4 PPMs and a
+  negative one 6; every `t` this program produces is negative (`rzRotSym` sets `neg := true`) or comes
+  from a `CCX`.
+
+## Method
+
+Every tally is a closed equation whose left side applies the emitter and its counter; nothing is
+transcribed from a `.qppm` file. The route is a structural rail, one `rfl` lemma per AST constructor on a
+term of size O(1), then `simp` with a bounded, named unfolding set, so the kernel never reduces the whole
+gadget tree (`rfl` on a whole `CCX` lowering times out, and `decide` is worse).
+`rz_leaf_tallies_by_index` states all four rotation index classes: at `k = 2` the rotation is a π/8
+T-injection with 6 measurements, and at `k = 3` it becomes a `ppmRot` synthesis stub with 0 measurements.
+
+## The `ctrlH` tally
+
+`CtrlGadget.ctrlH cw q = ryNegC q ⨾ ctrl cw (Rz q 0) ⨾ ryPosC q` is the control-eliminated form that
+`ctrlOneG`'s `.H` arm emits; the emitter lowers it to 36 PPMs and 2 magic states (`ctrlH_ppm_tally`). The
+raw `ctrl _ (H _)` is refused (`ctrlH_emitter_refuses`: `Circ.toPPMPending` lowers `ctrl _ (Rz _ _)`
+natively and sends every other quantum control to `none`), and control elimination always runs first.
+The two are priced differently (`hCtrlCost 1` charges the raw form `{ cliff := 2, rot := 4 }`, the
+eliminated form costs `{ t := 2, cliff := 15 }`), and `leafBracket_ctrlH` (12 ≤ 36 ≤ 132) is stated
+against the lowered, eliminated term.
+
+## Scope and limitations
+
+- No ceiling at rotation depth ≥ 4: `rotToPPM` sends those to a `ppmRot` synthesis stub that names its
+  resource (`tSynth[e]`) instead of carrying a circuit, so its PPM count and magic demand read 0
+  (`rz_leaf_synthesis_stub_hides_its_magic`). That is an under-count, not a bound.
+- No whole-program statement: these are leaf facts. For `ppmFloor6` the lift is false one step above the
+  leaf, because the emitter's Clifford merge runs across gate boundaries. Two Toffolis cost
+  `{ t := 14, toff := 2 }`, so `ppmFloor6 = 84`, while the emitter emits exactly 80
+  (`ppmFloor6_fails_at_two_toffolis`); at program scale `6 · 23274 + 4 = 139648` exceeds the artifact's
+  measurement count 137920 (`ppmFloor6_is_not_a_program_floor_on_transcribed_literals`, on transcribed
+  literals). `ppmFloor2` (`2 · t + meas`) must remain the whole-program floor.
+- `seamsTight` is sound at every leaf and covers the artifact at the witness, but only under the side
+  condition `7 * c.toff ≤ c.t` (`seamsTight_is_only_sound_under_the_toffoli_t_invariant`) and only on the
+  `t`/`toff`/`cliff`/`meas` columns: `perRot := 16` is bracketed against synthesis stubs that score 0, so
+  the `rot` column is unverified. The ceiling half survives (84 → 42 at a Toffoli); the floor cannot rise.
+
+The `#eval`/`#guard` results under the "computed, not verified" header at the end are labelled as such.
+-/
 
 open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang
@@ -124,7 +77,7 @@ only under the side condition `7 * c.toff ≤ c.t` (every charged `toff` arrives
 vector that breaks it.  And `ppmFloor6` is a LEAF floor that is FALSE for the program (banner). -/
 namespace FormalRV.Audit.Vanilla.SystemBounds.LeafPPM
 
-/-! ## §0. THE TWO COUNTERS, APPLIED TO THE EMITTER'S OWN OUTPUT
+/-! ## §0. The two counters, applied to the emitter's own output
 
 `QParamPPMAST.countsWith` returns a `PPMCounts` of `GExpr`s (the count stays symbolic in the
 program's parameters).  A leaf's count is closed, so evaluating it in the empty environment loses
@@ -173,7 +126,7 @@ in the empty environment an absent array reads 0.  See `rz_leaf_synthesis_stub_h
 @[simp] theorem magicOf_ppmRot (n : Bool) (ax : List PFactorS) (e m al ah cl ch : GExpr) :
     magicOf (.ppmRot n ax e m al ah cl ch) = m.eval [] [] := rfl
 
-/-! ## §1. THE TWO ROTATION GADGETS, AT EVERY WIRE AND EVERY SIGN
+/-! ## §1. The two rotation gadgets, at every wire and every sign
 
 Both are ∀-quantified over the site expressions, the outcome slots and the whole `RotSym` —
 nothing is specialised to a wire, so these are statements about the GADGET, not about one
@@ -272,7 +225,7 @@ theorem measOf_rotToPPM_synth (site : GExpr) (r : RotSym)
     measOf (rotToPPM site r) = 0 := by
   simp [rotToPPM, hclosed, hexp, ppmRotSynth]
 
-/-! ### §1b. THE PROBE'S `Rz` TALLIES WERE FALSE — ALL FOUR INDEX CLASSES, STATED
+/-! ### §1b. The probe's `Rz` tallies were false — all four index classes, stated
 
 `SCR/design/probes/artifact-first_leaf_factor.lean` asserted 2 PPMs at `k = 2` and 6 at `k = 3`,
 and its own `rfl` failures (whnf timeout at 4 000 000 heartbeats) hid that both are wrong.  The
@@ -326,7 +279,7 @@ theorem rz_leaf_synthesis_stub_hides_its_magic (q : GExpr) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.rz_leaf_synthesis_stub_hides_its_magic
 
-/-! ## §2. THE LEAVES OF `Shor.prog`, LOWERED BY THE EMITTER ITSELF
+/-! ## §2. The leaves of `Shor.prog`, lowered by the emitter itself
 
 THE WIRES ARE NAMED, AND THE 46 → 42 MERGE DOES NOT DEPEND ON THEIR DISTINCTNESS — MEASURED.
 The emitter's Clifford-merge pass (`RotMerge.mergeCliffords`) is handed the gate's own distinctness
@@ -405,7 +358,7 @@ theorem ctrlH_is_the_emitters_output (cw q : GExpr) :
     Circ.toQParamPPMAST (CtrlGadget.ctrlH cw q) = some (ctrlHToPPM cw q) :=
   eq_some_getD_of_isSome (ctrlH_not_refused cw q)
 
-/-! ### §2a. THE FOUR HEADLINE TALLIES -/
+/-! ### §2a. The four headline tallies -/
 
 set_option maxHeartbeats 2000000 in
 /-- **ONE TOFFOLI IS 42 PPMs AND 7 MAGIC STATES.**
@@ -558,7 +511,7 @@ theorem ctrlH_raw_and_eliminated_differ_at_the_emitter :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ctrlH_raw_and_eliminated_differ_at_the_emitter
 
-/-! ### §2b. THE ANTI-VACUITY CONTROLS FOR §2a
+/-! ### §2b. The anti-vacuity controls for §2a
 
 `#verify_clean` cannot see vacuity.  Each tally above is an equation on a NUMBER, so the way it
 could be empty is that the number is wrong-but-unfalsifiable, or that the lowering is the zero
@@ -631,7 +584,7 @@ theorem ccx_tally_route_recomputes_and_refuses_the_wrong_numbers :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_tally_route_recomputes_and_refuses_the_wrong_numbers
 
-/-! ## §3. THE TIGHT SEAM TABLE, AND THE PER-T FLOOR OF 6 -/
+/-! ## §3. The tight seam table, and the per-T floor of 6 -/
 
 /-- PPMs (merges) per `.prog` cost column.  FIELD ORDER IS `Model.SeamTable`'s, so an instance
 written here is syntactically transportable there — but a table with `perToff = 0` may be
@@ -742,8 +695,8 @@ theorem seamsTight_is_only_sound_under_the_toffoli_t_invariant :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.seamsTight_is_only_sound_under_the_toffoli_t_invariant
 
-/-! ## §4. `seamsTight` AND `ppmFloor6` ARE SOUND AT THE THIRTEEN LEAVES `Shor` CONTAINS
-(AND AT THE DESIGN'S `ctrlH` LEAF)
+/-! ## §4. `seamsTight` and `ppmFloor6` are sound at the thirteen leaves `Shor` contains
+(and at the design's `ctrlH` leaf)
 
 "AT THESE LEAVES", NOT "AT EVERY LEAF".  Fourteen `Circ` terms are stated below — `CCX`, `X`,
 `H`, `CX`, `measure`, `skip`, `Rz` at indices 0/1/2/3, `ctrl (Rz …)` at 0/1/2, and the
@@ -891,7 +844,7 @@ theorem ppmFloor_coefficient_cannot_be_seven :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ppmFloor_coefficient_cannot_be_seven
 
-/-! ## §5. FOUR HONESTY PINS
+/-! ## §5. Four honesty pins
 
 Each records a place where the tight table's justification has a boundary, so a later reader
 cannot mistake §4 for more than it is.  The third (§5c) is the most important: it REFUTES the
@@ -930,7 +883,7 @@ theorem crz1_magic_exceeds_the_cost_column :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.crz1_magic_exceeds_the_cost_column
 
-/-! ### §5c. THE THIRD PIN — `ppmFloor6` IS ALREADY FALSE AT **TWO** TOFFOLIS
+/-! ### §5c. The third pin — `ppmFloor6` is already false at two Toffolis
 
 The refutation of the raised floor does NOT need the program, and it does not need a single
 transcribed number: it fires at the smallest composite the emitter can build.  Two `CCX` gates in
@@ -1009,7 +962,7 @@ theorem two_toffolis_are_really_lowered :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.two_toffolis_are_really_lowered
 
-/-! ### §5d. THE FOURTH PIN — THE SAME FAILURE RE-MEASURED AT PROGRAM SCALE
+/-! ### §5d. The fourth pin — the same failure re-measured at program scale
 
 CORROBORATION ONLY.  §5c already refutes `ppmFloor6` above the leaf, over the emitter, with
 nothing transcribed.  This pin re-measures the same failure at the lane's witness, where the
@@ -1078,7 +1031,7 @@ theorem seamsTight_ceiling_still_covers_the_artifact_at_the_witness_on_transcrib
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.seamsTight_ceiling_still_covers_the_artifact_at_the_witness_on_transcribed_literals
 
-/-! ## COMPUTED, NOT VERIFIED
+/-! ## Computed, not verified
 
 Everything below runs the COMPILER (`#eval` / `#guard`), not the kernel.  It is evidence that
 the theorems above are about the numbers they claim to be about, and nothing more. -/
@@ -1132,7 +1085,7 @@ the theorems above are about the numbers they claim to be about, and nothing mor
 floor6 demands {ppmFloor6 { t := 14, toff := 2 }}, ceiling allows \
 {seamsTight.ops { t := 14, toff := 2 }}"
 
-/-! ### THE PROGRAM-SCALE REFUTATION, ON THE LANE'S OWN NUMBERS
+/-! ### The program-scale refutation, on the lane's own numbers
 
 `Parse.lean:302` (`#guard shCEfree.eval (shorEnv 4 3 3 2 2 19) [] == { t := 23274, toff := 3324,
 cliff := 142, rot := 6, meas := 4 }`) and `Bridge.lean:250` (`#guard measC = 137920`).  Both are

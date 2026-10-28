@@ -1,12 +1,17 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ReverseFramesAndHeadline
-  BACKBONE (part 4/4): per-step + cascade reverse frame conditions, the
-  cascade-equals-first-reverse-on-low lemmas, THE headline j=0 / j=1 cases
-  (`gidney_classical_action_with_reverse_target_0/_1`), and the
-  propagation-reverse-at-target reduces-to-interior-reverse assembly lemma.
-  Builds on `ReverseStepScaffold`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ReverseStepScaffold
+
+/-!
+# Reverse-cascade frame conditions and the low sum bits of the Gidney adder
+
+This module proves the frame conditions of the per-step and whole reverse cascades, for example
+`gidney_full_reverse_preserves_target_0` and `gidney_propagation_reverse_preserves_target_above`, and
+`gidney_full_reverse_eq_first_rev_low`, which reduces the full reverse cascade on low positions to the
+first-bit reverse. From these it proves the headline cases `gidney_classical_action_with_reverse_target_0`
+and `gidney_classical_action_with_reverse_target_1`: after forward, final-CX and reverse, target bits 0
+and 1 equal `adder_sum_bit_classical a b`. It ends with
+`gidney_propagation_reverse_at_target_eq_interior_reverse`, which reduces the propagation reverse at
+`target_idx j` to the single interior reverse step `j - 1`. It builds on `ReverseStepScaffold`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -14,14 +19,14 @@ open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ### Per-step reverse cascade frame conditions (Iter 200, 2026-05-13)
+/-! ### Per-step reverse cascade frame conditions
 
     Each per-step reverse touches a fixed set of positions:
     - `gidney_first_bit_reverse_post_state` modifies {t_1, r_1, c_0}.
     - `gidney_interior_bit_reverse_post_state i` modifies {t_{i+1}, r_{i+1}, c_i}.
     - `gidney_last_bit_reverse_post_state i` modifies only {c_i}.
 
-    Key frame: `target_idx 0` is NEVER touched by any per-step reverse
+    Key frame: `target_idx 0` is never touched by any per-step reverse
     (provided i ≥ 1 for last/interior). This means the post-full-reverse
     `target_0` equals the post-final-CX `target_0` = `a_0 ⊕ b_0` =
     `sum_0` (since c_0 math = 0). This is the trivial half of the
@@ -149,10 +154,9 @@ theorem gidney_last_bit_reverse_post_state_preserves_outside
   unfold gidney_last_bit_reverse_post_state
   rw [update_neq _ _ _ _ h_q, update_neq _ _ _ _ h_q]
 
-/-- **Last-reverse target/read frame** (2026-05-14 tick, anchors the
-    cascade-induction k=0 → k=1 step). The last-bit reverse modifies
-    ONLY `carry_idx i` (see def line 2637), so it's the identity on
-    every `target_idx j` and `read_idx j`.
+/-- **Last-reverse target/read frame**. The last-bit reverse modifies
+    only `carry_idx i`, so it is the identity on every `target_idx j`
+    and `read_idx j`.
 
     The frame holds universally (for ALL i, j) because the qubit
     layout `read_j = 3j`, `target_j = 3j + 1`, `carry_j = 3j + 2`
@@ -161,10 +165,9 @@ theorem gidney_last_bit_reverse_post_state_preserves_outside
     needed.
 
     This is the matching frame for the outer cascade's first step
-    (`last_reverse(n-1)` in `gidney_full_reverse_post_state`). Once
-    the cascade-induction proof factors through `propagation_reverse`,
-    this lemma transfers the post-final-CX target/read state across
-    the last-reverse layer unchanged. -/
+    (`last_reverse(n-1)` in `gidney_full_reverse_post_state`): it
+    transfers the post-final-CX target/read state across the
+    last-reverse layer unchanged. -/
 theorem Gidney.last_reverse_target_read_frame
     (i j : Nat) (f : Nat → Bool) :
     gidney_last_bit_reverse_post_state i f (target_idx j) = f (target_idx j)
@@ -175,19 +178,13 @@ theorem Gidney.last_reverse_target_read_frame
   · apply gidney_last_bit_reverse_post_state_preserves_outside
     unfold read_idx carry_idx; omega
 
-/-- **`reverse_step_invariant` transfers across last-reverse**
-    (2026-05-14 tick). Since `last_reverse(i)` only modifies
-    `carry_idx i` (per `last_reverse_target_read_frame`), every
-    target/read claim in `reverse_step_invariant k n a b f` is
-    preserved when `f` is replaced by `last_bit_reverse i f`.
-
-    This is the structural lemma that lets the outer cascade
-    `gidney_full_reverse_post_state` factor through last_reverse:
-    if we can establish `inv_n` after the propagation_reverse
-    cascade alone (starting from `last_reverse(n-1) post_final_cx`),
-    this lemma's NOT what we need; rather, it's the dual — if
-    `inv_k` already held BEFORE last_reverse, it still holds AFTER.
-    Useful as a frame helper in the cascade-induction proof. -/
+/-- **`reverse_step_invariant` transfers across last-reverse**. Since
+    `last_reverse(i)` only modifies `carry_idx i` (per
+    `last_reverse_target_read_frame`), every target/read claim in
+    `reverse_step_invariant k n a b f` is preserved when `f` is
+    replaced by `last_bit_reverse i f`: if `inv_k` holds before
+    last_reverse, it still holds after. A frame helper for the outer
+    cascade `gidney_full_reverse_post_state`. -/
 theorem Gidney.reverse_step_invariant_preserved_by_last_reverse
     (k n a b i : Nat) (f : Nat → Bool)
     (h : Gidney.reverse_step_invariant k n a b f) :
@@ -210,63 +207,32 @@ theorem Gidney.reverse_step_invariant_preserved_by_propagation_reverse_zero
     Gidney.reverse_step_invariant k n a b
       (gidney_propagation_reverse_post_state 0 f) := h
 
-/-- **Parametric propagation-cascade target for `inv_K`** (SORRIED,
-    2026-05-14 tick — scaffolding the cascade-induction core).
+/-- **`reverse_step_invariant` at K = 0 after `propagation_reverse(0)`**
+    (vacuous). The K-parametric statement is false for intermediate K:
+    the predicate `reverse_step_invariant K n a b` ranges over
+    `j ∈ [n-K, n-1]` (growing downward from n-1 as K increases), while
+    `propagation_reverse(K) input` corrects positions `j ∈ [1, K]`
+    (growing upward from 1). The ranges coincide only at K = n - 1,
+    where both equal `[1, n-1]`.
 
-    For register width `n ≥ 2`, the propagation_reverse cascade
-    starting from the post-final-CX state produces a state
-    satisfying `Gidney.reverse_step_invariant K n a b` for the
-    matching K. This is the substantive induction target.
+    Counterexample: for n=4, K=1, the predicate requires
+    target_3 = sum_3 after `propagation_reverse(1) input`. But
+    `propagation_reverse(1)` = first_bit_reverse, which only modifies
+    {target_1, read_1, carry_0}, so target_3 stays at the input's
+    value a_3 ⊕ b_3 ≠ sum_3 unless c_3 = 0.
 
-    **Proof strategy** (next 2-3 ticks):
-    Induct on K. For each K → K+1 step:
-    - Position j = n-K-1 (newly added): use
-      `gidney_propagation_reverse_at_target_eq_interior_reverse`
-      (line 5364) to reduce `propagation_reverse(K+1) at target_j`
-      to `interior_reverse(j-1) g at target_j`, then apply Iter 201
-      (`gidney_interior_bit_reverse_computes_sum`) with the
-      `post_forward_final_cx_invariant` carry/read hypotheses.
-    - Positions j > n-K-1 (already correct, by ih): use
-      `gidney_propagation_reverse_preserves_target_above` (line 5316)
-      as the frame.
-
-    The j = 1 case (K = n - 1) needs first_bit_reverse handling
-    via `gidney_propagation_reverse_eq_first_rev_low` (line 5116) +
-    Iter 194's `gidney_first_bit_reverse_preserves`. Target_0 is
-    handled by `gidney_propagation_reverse_preserves_target_0`
-    (line 4966), combined with the pre-cascade fact that target_0
-    = sum_0 after final-CX (since c_0 = 0). -/
--- **REVIEW FINDING (2026-05-14 14:23 tick — MCP-assisted recon).**
--- This K-parametric theorem is UNPROVABLE FOR INTERMEDIATE K. The
--- predicate `reverse_step_invariant K n a b` has range `j ∈ [n-K, n-1]`
--- (grows downward from n-1 as K increases). But the cascade
--- `propagation_reverse(K) input` corrects positions `j ∈ [1, K]`
--- (grows upward from 1 as K increases). The ranges coincide ONLY at
--- the endpoint K = n - 1, where both equal `[1, n-1]`.
---
--- Concrete counterexample: for n=4, K=1, the predicate requires
--- target_3 = sum_3 after propagation_reverse(1) input. But
--- propagation_reverse(1) = first_bit_reverse, which only modifies
--- positions {target_1, read_1, carry_0} — target_3 stays at input's
--- value a_3 ⊕ b_3 ≠ sum_3 unless c_3 = 0.
---
--- The K=0 base case below is provable (vacuous) but the succ case
--- is FALSE for K < n-1. Keep the K=0 base as review data; the right
--- statement is the direct `_n_minus_1_after_propagation_reverse`
--- below (no K-induction; case-split on j with the parametric lemmas).
+    The cascade target at K = n - 1 is
+    `Gidney.reverse_step_invariant_n_minus_1_after_propagation_reverse`
+    (`PropagationReverse/SemanticCorrectness.lean`), proved by a
+    case split on j without K-induction. -/
 theorem Gidney.reverse_step_invariant_K_holds_after_propagation_reverse_K_zero_only
     (n a b : Nat) (_hn : 1 < n) (input : Nat → Bool) :
     Gidney.reverse_step_invariant 0 n a b
       (gidney_propagation_reverse_post_state 0 input) :=
   Gidney.reverse_step_invariant_zero n a b input
 
--- NOTE: `Gidney.reverse_step_invariant_n_minus_1_after_propagation_reverse`
--- (the direct non-K-inductive cascade target) was moved further down
--- in this file (to after `gidney_propagation_reverse_at_target_eq_interior_reverse`)
--- to resolve forward-reference issues. See line ~5630 area.
-
-/-- **Last-bit reverse preserves the low-position frame** (Iter 203,
-    2026-05-13). For i ≥ 1, the last-bit reverse only modifies
+/-- **Last-bit reverse preserves the low-position frame**. For i ≥ 1,
+    the last-bit reverse only modifies
     `carry_idx i = 3i + 2 ≥ 5`. Positions 0..4 (= read_0, target_0,
     carry_0, read_1, target_1) are all preserved. -/
 theorem gidney_last_bit_reverse_preserves_low
@@ -321,17 +287,17 @@ theorem gidney_full_reverse_eq_first_rev_low
    j=1 case, superseded by the n-parametric `gidney_classical_action_with_reverse_target_1`
    in `RippleCarryAdderPropagationReverse.lean`; it had no remaining consumers.) -/
 
-/-- **Headline j=0 case PROVEN parametrically** (Iter 202, 2026-05-13).
-    For any n ≥ 2 and valid a, b, the j=0 case of
-    `TODO_gidney_classical_action_with_reverse` holds: target_0 after
-    full forward + final-CX + reverse = `adder_sum_bit_classical a b 0`.
+/-- **Headline j=0 case, parametric**. For any n ≥ 2 and valid a, b,
+    the j=0 case of `gidney_classical_action_with_reverse` holds:
+    target_0 after full forward + final-CX + reverse =
+    `adder_sum_bit_classical a b 0`.
 
     Composes:
-    - Iter 200's `gidney_full_reverse_preserves_target_0` (target_0
-      unchanged by full reverse cascade).
-    - Iter 189's `Gidney.post_forward_final_cx_invariant_holds`
+    - `gidney_full_reverse_preserves_target_0` (target_0 unchanged by
+      the full reverse cascade).
+    - `Gidney.post_forward_final_cx_invariant_holds`
       (post-CX target_0 = a_0 ⊕ b_0).
-    - Iter 163's `Adder.testBit_add_zero` ((a+b).testBit 0 = a_0 ⊕ b_0). -/
+    - `Adder.testBit_add_zero` ((a+b).testBit 0 = a_0 ⊕ b_0). -/
 theorem gidney_classical_action_with_reverse_target_0
     (n a b : Nat) (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n) :
     gidney_full_reverse_post_state n
@@ -346,10 +312,11 @@ theorem gidney_classical_action_with_reverse_target_0
   unfold adder_sum_bit_classical
   rw [Adder.testBit_add_zero]
 
-/-- **Headline j=1 case PROVEN parametrically over n** (Iter 207, 2026-05-13).
-    Uses Iter 206's `gidney_full_reverse_eq_first_rev_low` to reduce the
-    full reverse cascade at target_idx 1 (= 4 < 5) to just first_reverse,
-    then applies Iter 194 with hypotheses verified from Iter 189's invariant. -/
+/-- **Headline j=1 case, parametric over n**. Uses
+    `gidney_full_reverse_eq_first_rev_low` to reduce the full reverse
+    cascade at target_idx 1 (= 4 < 5) to just first_reverse, then
+    applies `gidney_first_bit_reverse_preserves` with hypotheses from
+    `Gidney.post_forward_final_cx_invariant_holds`. -/
 theorem gidney_classical_action_with_reverse_target_1
     (n a b : Nat) (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n) :
     gidney_full_reverse_post_state n
@@ -386,8 +353,8 @@ theorem gidney_first_bit_reverse_preserves_target_above
   unfold gidney_first_bit_reverse_post_state
   rw [update_neq _ _ _ _ h_c0, update_neq _ _ _ _ h_r1, update_neq _ _ _ _ h_t1]
 
-/-- **First-bit reverse preserves read_j for j > 1** (2026-05-14 tick,
-    read-side analog of `_preserves_target_above`). Modifies
+/-- **First-bit reverse preserves read_j for j > 1** (read-side
+    analog of `_preserves_target_above`). Modifies
     {t_1, r_1, c_0}; for j > 1, read_idx j = 3j ≠ any of those. -/
 theorem gidney_first_bit_reverse_preserves_read_above
     (j : Nat) (hj : 1 < j) (f : Nat → Bool) :
@@ -409,8 +376,8 @@ theorem gidney_interior_bit_reverse_preserves_target_above
   have h_c : target_idx j ≠ carry_idx i := by unfold target_idx carry_idx; omega
   exact gidney_interior_bit_reverse_post_state_preserves_outside i f _ h_c h_r h_t
 
-/-- **Interior-bit reverse preserves read_j for j > i+1** (2026-05-14
-    tick, read-side analog). Same proof structure as the target
+/-- **Interior-bit reverse preserves read_j for j > i+1** (read-side
+    analog). Same proof structure as the target
     version with read_idx in place of target_idx. -/
 theorem gidney_interior_bit_reverse_preserves_read_above
     (i j : Nat) (hij : i + 1 < j) (f : Nat → Bool) :
@@ -442,8 +409,8 @@ theorem gidney_propagation_reverse_preserves_target_above
           -- Goal: interior_reverse(p+1) f (target_idx j) = f (target_idx j).
           exact gidney_interior_bit_reverse_preserves_target_above (p + 1) j (by omega) f
 
-/-- **Propagation reverse preserves read_j for j > K** (2026-05-14
-    tick, read-side analog of `_preserves_target_above` at line 5404).
+/-- **Propagation reverse preserves read_j for j > K** (read-side
+    analog of `gidney_propagation_reverse_preserves_target_above`).
     Same induction-on-K structure with `read_idx` in place of
     `target_idx`. -/
 theorem gidney_propagation_reverse_preserves_read_above
@@ -478,9 +445,9 @@ theorem gidney_interior_bit_reverse_at_target_low_dependence
       h_t, h_c]
 
 /-- **Interior reverse at read_(i+1) only depends on inputs at
-    {r_{i+1}, c_i}** (2026-05-14 tick). Read-side analog of
+    {r_{i+1}, c_i}**. Read-side analog of
     `_at_target_low_dependence`. Same proof structure with `.2.1`
-    (read component of Iter 195's `_in_bits` triple) instead of
+    (read component of the `_in_bits` triple) instead of
     `.2.2`. -/
 theorem gidney_interior_bit_reverse_at_read_low_dependence
     (i : Nat) (hi : 0 < i) (g h : Nat → Bool)

@@ -2,6 +2,21 @@ import FormalRV.Core.Gate
 import FormalRV.Framework.PaperClaims
 import FormalRV.Arithmetic.Correctness
 
+/-!
+# Unary lookup circuit: register layout, gate sequences and classical post-states
+
+This module defines the unary lookup circuit of Fig. 4(b) of the qianxu paper over the `Gate` IR. The
+layout puts the controller at `ulookup_ctrl_idx`, interleaves the address and AND-ancilla bits
+(`ulookup_address_idx`, `ulookup_and_idx`) and places the word after them (`ulookup_word_idx`,
+`unary_lookup_n_qubits`). The gate sequences are the prefix-AND cascade `prefix_and_cascade`, its reverse
+`prefix_and_uncompute`, one lookup iteration `unary_lookup_iteration` (X flips, cascade, word CNOTs,
+uncompute, X flips) and the loop `unary_lookup_multi_iteration`, while
+`gray_code_unary_lookup_toffoli_count` is the Gray-code-amortized count `n_addr + (2^q_a - 1)`. It also
+defines the Boolean post-states used by the correctness proofs (`prefix_and_cascade_post_state`,
+`Lookup.iteration_post_state`, `Lookup.multi_iteration_post_state`) and the classical specification
+`Lookup.address_and`, `Lookup.effective_addr` and `Lookup.multi_iteration_xor_value_via_address_and`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -62,12 +77,10 @@ def unary_lookup_n_qubits (n_addr n_word : Nat) : Nat :=
 /-- Placeholder: the empty lookup (Iter 1 only encodes indexing). -/
 def unary_lookup_stub (_n_addr _n_word : Nat) : Gate := Gate.I
 
-/-! ## Prefix-AND cascade (Iter 11, 2026-05-12)
+/-! ## Prefix-AND cascade
 
-    The "address-decoder" inner structure of Fig. 4(b). Faithful Lean
-    encoding of `PyCircuits/lookups/unary_lookup_qrisp.py`'s
-    `build_prefix_and_cascade(ctrl, address, and_anc)` (Iter 5
-    Python implementation). The cascade emits:
+    The "address-decoder" inner structure of Fig. 4(b), with inputs
+    `(ctrl, address, and_anc)`. The cascade emits:
 
       and[0] = ctrl ∧ address[0]              -- 1 CCX
       and[i] = and[i-1] ∧ address[i]   (i≥1)  -- 1 CCX each
@@ -94,24 +107,20 @@ def prefix_and_cascade : Nat → Gate
   | 0       => Gate.I
   | n + 1   => Gate.seq (prefix_and_cascade n) (prefix_and_step n)
 
-/-! ## Single-iteration unit framing (Iter 13, 2026-05-12)
+/-! ## Single-iteration unit framing
 
-    The `prefix_and_cascade` above is the **address-decoder unit
-    that runs ONCE per iteration of the unary lookup loop**. The
-    full lookup (qianxu p. 23) iterates through 2^q_a address
-    bitstrings, using Gray-code-style amortization + measurement-
-    based uncomputation to achieve a total of **2^q_a Toffolis**,
-    NOT `2 · q_a · 2^q_a`.
+    The `prefix_and_cascade` above is the address-decoder unit that
+    runs once per iteration of the unary lookup loop. The full lookup
+    (qianxu p. 23) iterates through 2^q_a address bitstrings, using
+    Gray-code-style amortization + measurement-based uncomputation to
+    achieve a total of 2^q_a Toffolis, not `2 · q_a · 2^q_a`.
 
-    For the explicit gate-level review, we still encode the reverse
-    cascade `prefix_and_uncompute` below. The reason: this gives
-    the **upper-bound** Toffoli count if NO measurement-based
-    optimization is used (2·q_a per iteration, 2·q_a·2^q_a total),
-    against which the paper's claim of 2^q_a represents an
-    optimization factor of 2·q_a.
-
-    The measurement-based path is the topic of future ticks (Phase B
-    of CLAUDE.md roadmap: PPM construction). -/
+    The explicit gate-level encoding keeps the reverse cascade
+    `prefix_and_uncompute` below. It gives the upper-bound Toffoli
+    count when no measurement-based optimization is used (2·q_a per
+    iteration, 2·q_a·2^q_a total), against which the paper's claim of
+    2^q_a represents an optimization factor of 2·q_a. The
+    measurement-based uncomputation is not encoded in this file. -/
 
 /-- One reverse step of the prefix-AND cascade — same gate as the
     forward step (CCX is self-inverse) but emitted in reverse order
@@ -134,10 +143,10 @@ def prefix_and_uncompute : Nat → Gate
 def prefix_and_compute_and_uncompute (n : Nat) : Gate :=
   Gate.seq (prefix_and_cascade n) (prefix_and_uncompute n)
 
-/-! ## Unary lookup iteration body (Iter 14, 2026-05-12)
+/-! ## Unary lookup iteration body
 
     One "iteration" of the unary lookup loop for a single address
-    value. Structure (mirrors Iter 5 Python's full flow):
+    value. Structure:
     1. **Address-bit flips** (X gates): flip address bits that are 0 in
        the target address value, so the prefix-AND cascade fires exactly
        on this address.
@@ -174,7 +183,7 @@ def unary_lookup_iteration (n_addr : Nat)
   let uncompute  := prefix_and_uncompute n_addr
   Gate.seq (Gate.seq (Gate.seq (Gate.seq flips cascade) cnots) uncompute) flips
 
-/-! ## Multi-iteration unary lookup (Iter 27, 2026-05-12)
+/-! ## Multi-iteration unary lookup
 
     The full unary lookup loop iterates through 2^q_a address values,
     one iteration per address. Each iteration calls `unary_lookup_iteration`
@@ -184,7 +193,7 @@ def unary_lookup_iteration (n_addr : Nat)
     For the no-measurement Toffoli count, each iteration contributes
     `14 · n_addr` T-gates, so the multi-iteration total is
     `14 · n_addr · addr_count`. The paper's claim of `2^q_a` Toffolis
-    (= `7 · 2^q_a` T) requires BOTH:
+    (= `7 · 2^q_a` T) requires both:
     - the Gidney measurement-based uncompute (factor of 2: 14n → 7n per iter)
     - Gray-code amortization (factor of n_addr: n_addr cascade Toffolis
       per iteration → 1 amortized across consecutive iterations)
@@ -200,11 +209,10 @@ def unary_lookup_multi_iteration (n_addr : Nat) :
       Gate.seq (unary_lookup_multi_iteration n_addr rest)
                (unary_lookup_iteration n_addr flips cnots)
 
-/-! ## Cascade correctness by induction (Iter 64, 2026-05-12)
+/-! ## Cascade correctness by induction
 
-    Lift the per-step correctness to the full `prefix_and_cascade n`.
-    Mirrors Iter 58 for the adder. **Second Verified-tier review chain
-    under the new hard rules.** -/
+    Lift the per-step correctness to the full `prefix_and_cascade n`,
+    mirroring the adder's cascade induction. -/
 
 /-- Per-step post-state: applying `prefix_and_step i` XORs
     `(prev ∧ address[i])` into `and[i]`, where `prev = ctrl` at i=0
@@ -234,13 +242,13 @@ structure ULookupBitDisjointness (dim i : Nat) : Prop where
   h_addr     : ulookup_address_idx i < dim
   h_and      : ulookup_and_idx i < dim
 
-/-! ## Gray-code amortization scaffolding (Iter 46, 2026-05-12)
+/-! ## Gray-code amortization count
 
     The standard `unary_lookup_multi_iteration` re-runs the full
     `n_addr`-step cascade on every iteration, giving `n_addr · 2^q_a`
-    cascade Toffolis. The **Gray-code amortization** orders the
-    iterations so consecutive address values differ by exactly ONE
-    bit. Then only the ONE differing position needs a cascade-step
+    cascade Toffolis. The Gray-code amortization orders the
+    iterations so consecutive address values differ by exactly one
+    bit. Then only the one differing position needs a cascade-step
     update; the other `n_addr - 1` AND-bits remain stable.
 
     **Total Toffolis under Gray-code amortization**:
@@ -250,7 +258,7 @@ structure ULookupBitDisjointness (dim i : Nat) : Prop where
 
     For q_a=6 (RSA-2048): standard = 6·64 = 384 Toffolis; Gray-code =
     6 + 63 = 69 Toffolis; paper figure = 2^6 = 64 Toffolis. The
-    Gray-code count is **within +5 of the paper claim** — close
+    Gray-code count is within +5 of the paper claim — close
     enough that the residual gap is bookkeeping (whether the initial
     cascade counts as "Toffolis for this lookup" or amortized across
     multiple lookups). -/
@@ -261,37 +269,36 @@ structure ULookupBitDisjointness (dim i : Nat) : Prop where
 def gray_code_unary_lookup_toffoli_count (n_addr q_a : Nat) : Nat :=
   n_addr + (2 ^ q_a - 1)
 
-/-- **Two-step closure roadmap**: the lookup review-gap (12× at q_a=6)
-    decomposes as 2× (Gidney AND, closed Iter 43-44) × 6× (Gray-code,
-    scaffolded here). With Gray-code Toffoli count = `n_addr + 2^q_a - 1`,
-    the ratio Lean-Gray-code / paper-claim is
-    `(n_addr + 2^q_a - 1) / 2^q_a ≈ 1.08` at q_a=6 — **down from 6×
-    to ~8% residual**. The residual is the initial-cascade
-    bookkeeping discussed above. -/
+/-- **Two-factor decomposition of the lookup gap**: the lookup review
+    gap (12× at q_a=6) decomposes as 2× (Gidney measurement-based AND,
+    `FormalRV/PPM/Magic/GidneyAND.lean`) × 6× (Gray-code amortization).
+    With Gray-code Toffoli count = `n_addr + 2^q_a - 1`, the ratio
+    Lean-Gray-code / paper-claim is `(n_addr + 2^q_a - 1) / 2^q_a ≈ 1.08`
+    at q_a=6, down from 6× to an ~8% residual. The residual is the
+    initial-cascade bookkeeping discussed above. -/
 def gray_code_residual_ratio (n_addr q_a : Nat) : Nat × Nat :=
   (gray_code_unary_lookup_toffoli_count n_addr q_a,
    qianxu_E9_lookup_gate_derived_count q_a)
 
-/-! ## Cascade on zero input — smoke test (Iter 91, 2026-05-12)
+/-! ## Cascade on zero input — smoke test
 
-    Mirror of Iter 89's adder-side zero-input theorems. On the all-
-    zero input (every qubit false), the lookup prefix-AND cascade
-    produces all-zero output: each CCX writes
-    `xor false (false ∧ false) = false`, a no-op via
-    `Function.update_eq_self`.
+    Mirror of the adder-side zero-input theorems. On the all-zero
+    input (every qubit false), the lookup prefix-AND cascade produces
+    all-zero output: each CCX writes `xor false (false ∧ false) = false`,
+    a no-op via `Function.update_eq_self`.
 
-    Combined with Iter 74's matrix cascade · uncompute = 1, this
-    gives the **lookup-side analog of Iter 89's full-adder zero
-    smoke test**: the prefix-AND cascade and its uncompute act as
-    identity on the zero input. -/
+    Combined with the matrix identity cascade · uncompute = 1
+    (`prefix_and_cascade_uncompute_eq_one`), the prefix-AND cascade
+    and its uncompute act as identity on the zero input
+    (`prefix_and_cascade_uncompute_on_zero`). -/
 
 /-- The all-zero input function (local re-abbreviation; the adder
     side defines a `zeroF` in its own namespace). -/
 abbrev zeroFLook : Nat → Bool := fun _ => false
 
-/-! ## Concrete 2-bit lookup example: prefix-AND cascade on (ctrl=1, addr=10) (Iter 97, 2026-05-12)
+/-! ## Concrete 2-bit lookup example: prefix-AND cascade on (ctrl=1, addr=10)
 
-    Mirror of Iter 94's adder concrete decide example. For a 2-bit
+    Mirror of the adder's concrete decide example. For a 2-bit
     unary lookup cascade with input `ctrl = 1, address_0 = 1,
     address_1 = 0` (i.e., address bitstring "10" with the
     least-significant bit set), the cascade computes:
@@ -315,9 +322,9 @@ def inputF_lookup_ctrl_addr_11 : Nat → Bool
   | 3 => true   -- address_1 = 1
   | _ => false
 
-/-! ## Concrete 3-bit lookup cascade decide examples (Iter 112, 2026-05-12)
+/-! ## Concrete 3-bit lookup cascade decide examples
 
-    Extends Iter 97's 2-step decide examples to 3 steps,
+    Extends the 2-step decide examples to 3 steps,
     matching the q_a=3 lookup instance from qianxu Fig. 4(b)
     (which shows a 3-address-bit, 6-word-bit lookup).
 
@@ -345,9 +352,8 @@ def inputF_lookup_q3_addr_111 : Nat → Bool
   | _ => false  -- and ancillas
 
 /-! ### Semantic-correctness invariant for the prefix-AND cascade
-    (Iter 219, 2026-05-13)
 
-    Mirror of Iter 175's `Gidney.propagation_step_invariant` for the
+    Mirror of `Gidney.propagation_step_invariant` for the
     forward adder cascade. The lookup's prefix-AND chain builds up
     the AND of `ctrl` with successive address bits:
     - After step 0: and_0 = ctrl ∧ addr.testBit 0.
@@ -376,7 +382,7 @@ def Lookup.cascade_step_invariant (k n : Nat) (ctrl : Bool) (addr : Nat)
     post (ulookup_and_idx i) =
       if i < k then Lookup.address_and ctrl addr (i + 1) else false
 
-/-! ## X-flip layer + CNOT layer classical post-states (Iter 224, 2026-05-13)
+/-! ## X-flip layer + CNOT layer classical post-states
 
     Specs for the two non-cascade gate-layer factors of
     `unary_lookup_iteration`:
@@ -385,7 +391,7 @@ def Lookup.cascade_step_invariant (k n : Nat) (ctrl : Bool) (addr : Nat)
 
     The recursion order matches the Gate.seq nesting in the source:
     `i :: xs` builds `seq (...xs cascade) (X i)` — the head is applied
-    LAST. The post-state therefore wraps the tail's post-state in an
+    last. The post-state therefore wraps the tail's post-state in an
     `update` at position `i`. -/
 
 /-- **Classical post-state of `x_gates_from_indices xs`**: starting from
@@ -410,14 +416,16 @@ def Lookup.cnot_layer_post_state (ctrl : Nat) : List Nat → (Nat → Bool) → 
     let f' := Lookup.cnot_layer_post_state ctrl xs f
     Function.update f' tgt (xor (f' tgt) (f' ctrl))
 
-/-! ## Boolean-level cascade · uncompute = identity (Iter 229, 2026-05-13)
+/-! ## Boolean-level cascade · uncompute = identity
 
-    Iter 76 proved `prefix_and_cascade n · prefix_and_uncompute n = 1`
-    at the matrix level (Mathlib `Matrix`). The boolean-level analog,
-    needed for the `unary_lookup_iteration_correct` headline, lifts
-    this to: applying the bool-level cascade-then-uncompute post-state
+    `prefix_and_cascade_uncompute_eq_one` proves
+    `prefix_and_cascade n · prefix_and_uncompute n = 1` at the matrix
+    level (Mathlib `Matrix`). The boolean-level analog
+    (`prefix_and_cascade_uncompute_post_state_eq_id`), needed for the
+    `Lookup.unary_lookup_iteration_correct` headline, states that
+    applying the bool-level cascade-then-uncompute post-state
     composition to any `f` yields `f`. Proof by induction on n, using
-    Iter 227's `prefix_and_step_post_state_involution`. -/
+    `prefix_and_step_post_state_involution`. -/
 
 /-- **Boolean post-state of the reverse cascade**: applies
     `prefix_and_step_post_state` in the reverse order (n-1, n-2, ..., 0),
@@ -426,7 +434,7 @@ def prefix_and_uncompute_post_state : Nat → (Nat → Bool) → (Nat → Bool)
   | 0    , f => f
   | n + 1, f => prefix_and_uncompute_post_state n (prefix_and_step_post_state n f)
 
-/-! ## Iteration post-state + word/and disjointness (Iter 230, 2026-05-13)
+/-! ## Iteration post-state + word/and disjointness
 
     Define the boolean post-state of `unary_lookup_iteration` as the
     explicit 5-stage composition: flips → cascade → cnots → uncompute → flips.
@@ -435,9 +443,10 @@ def prefix_and_uncompute_post_state : Nat → (Nat → Bool) → (Nat → Bool)
     indices (≥ 1 + 2·n_addr), they don't touch any and-bit (which lie
     at positions 2 + 2·i < 1 + 2·n_addr for i < n_addr).
 
-    Together with Iter 226 (X-flip involution) and Iter 229 (cascade·uncompute = id),
-    these are the cancellation arguments that make the iteration body's
-    NET effect = "trigger-conditioned XOR on the word register, identity
+    Together with `Lookup.x_flip_post_state_involution` and
+    `prefix_and_cascade_uncompute_post_state_eq_id`, these are the
+    cancellation arguments that make the iteration body's net effect
+    "trigger-conditioned XOR on the word register, identity
     elsewhere". -/
 
 /-- **Boolean post-state of `unary_lookup_iteration`**. The 5-stage
@@ -458,14 +467,14 @@ def Lookup.iteration_post_state
 def Lookup.AllWordIdx (n_addr : Nat) (xs : List Nat) : Prop :=
   ∀ i ∈ xs, 1 + 2 * n_addr ≤ i
 
-/-! ## Multi-iteration post-state (Iter 248, 2026-05-14)
+/-! ## Multi-iteration post-state
 
     Bool-level analog of `unary_lookup_multi_iteration`. Folds
     `iteration_post_state` over an iter list to model the full
     multi-iteration lookup loop's classical action.
 
-    The Gray-code amortization (qianxu p. 23) is a GATE-COUNT
-    optimization; the SEMANTIC behavior is the same regardless of
+    The Gray-code amortization (qianxu p. 23) is a gate-count
+    optimization; the semantic behavior is the same regardless of
     iter ordering, so this post-state captures the abstract
     "for each iter, apply its single-iter transformation" pattern. -/
 
@@ -480,17 +489,15 @@ def Lookup.multi_iteration_post_state (n_addr : Nat) :
       Lookup.iteration_post_state n_addr flips cnots
         (Lookup.multi_iteration_post_state n_addr rest f)
 
-/-! ## Abstract trigger predicate + multi-iter XOR value (Iter 249, 2026-05-14)
+/-! ## Abstract trigger predicate + multi-iter XOR value
 
     Pure classical formulation of the multi-iteration semantics:
     `iter_triggers` says whether a given iter's prefix-AND chain fires
     on (ctrl, addr); `multi_iteration_xor_value` sums the boolean
-    contributions across iters at a target word position.
-
-    The Iter 251 headline will state:
-      `multi_iteration_post_state n_addr iters f p =
-         xor (f p) (multi_iteration_xor_value ctrl addr n_addr iters p)`
-    for word positions p, given f carrying the expected (ctrl, addr, clean and-bits). -/
+    contributions across iters at a target word position. The
+    multi-iteration headline `Lookup.unary_lookup_multi_iteration_correct`
+    states the word-position action through the `address_and` form
+    `multi_iteration_xor_value_via_address_and` below. -/
 
 /-- **Iter trigger predicate** (pure classical): true iff the iter's
     prefix-AND chain fires on input `(ctrl, addr)`, equivalently iff
@@ -517,17 +524,13 @@ def Lookup.multi_iteration_xor_value
       xor (decide (p ∈ cnots) && Lookup.iter_triggers ctrl addr n_addr flips)
           (Lookup.multi_iteration_xor_value ctrl addr n_addr rest p)
 
-/-! ## Effective-address Nat construction (Iter 250, 2026-05-14)
+/-! ## Effective-address Nat construction
 
-    To connect `iter_triggers` (Iter 249, recursive Bool) to
-    `Lookup.address_and ctrl effective_addr n_addr` (Iter 219, indexed
-    by a Nat), we construct an explicit Nat `effective_addr addr flips n`
-    whose first `n` bits match the X-flipped pattern.
-
-    The bridge theorem
-    `iter_triggers ctrl addr n_addr flips = address_and ctrl (effective_addr addr flips n_addr) n_addr`
-    deferred to Iter 251 (requires Nat.testBit lemmas for the recursive
-    Nat construction). For now: definition + decide-witnesses validating it. -/
+    To connect `iter_triggers` (recursive Bool) to
+    `Lookup.address_and ctrl effective_addr n_addr` (indexed by a Nat),
+    this section constructs an explicit Nat `effective_addr addr flips n`
+    whose first `n` bits match the X-flipped pattern. Its bits are
+    characterized by `Lookup.effective_addr_testBit`. -/
 
 /-- **Effective address Nat construction (Iter 253 reform via `Nat.lor`)**.
     Recursively builds a Nat whose i-th bit (for i < n) equals
@@ -544,7 +547,7 @@ def Lookup.effective_addr (addr : Nat) (flips : List Nat) : Nat → Nat
     then lower ||| (2 ^ n)
     else lower
 
-/-! ## Multi-iter headline assembly (Iter 257, 2026-05-14)
+/-! ## Multi-iter headline assembly
 
     The multi-iter classical XOR contribution at a word position is the
     sum (XOR) over all iters of `(p ∈ cnots_i) AND (iter's trigger fires)`.

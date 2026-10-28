@@ -1,9 +1,17 @@
 import FormalRV.Compile.Register.Encoded.EncodedResourceReset
 import FormalRV.Compile.Preparation.PreparationInitial
 
-/-! Construct the quantum part of initial and output certificates from a complete signed
-block encoder and a logical subsystem split. Hidden logical slots are traced out. No dense
-quantum equation, normalization, or observation operator is supplied by an example. -/
+/-!
+# Initial and output observations from a block encoder
+
+This module constructs the quantum part of initial and output certificates from a complete signed block
+encoder and a logical subsystem split. `observation` traces out the hidden logical slots (`reduce`, `run`,
+`trace`), and `initial` and `initialCertificate` give the initial encoding with `initial_isometry`,
+`initial_recovers` and `initial_codespace`; logical intertwining generates each Kraus output-action equation
+(`operator_action`, `initial_action`). No dense quantum equation, normalization, or observation operator is
+supplied by an example.
+-/
+
 namespace FormalRV.Compile.BlockObservation
 
 open EncodingIsometry ObservedPreparationExecution

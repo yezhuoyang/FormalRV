@@ -1,14 +1,16 @@
-/-
-  FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
-  ───────────────────────────────────────────────────
-  THE semantic-correctness theorem for the Cuccaro n-bit adder.
-
-  Imports the definition from `CuccaroAdderDef.lean`. The single theorem to
-  audit is `cuccaro_adder_correct`. Its proof is delegated to the supporting
-  lemmas in `CuccaroDecoded.lean` / `CuccaroFull.lean` / `CuccaroCorrectness.lean`.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
+
+/-!
+# Semantic correctness of the Cuccaro n-bit adder
+
+This module states the correctness theorem for the adder `cuccaro_n_bit_adder_full` defined in
+`CuccaroAdderDef`. `cuccaro_adder_correct` shows that on the input encoding
+`cuccaro_input_F q_start false a b` with `a, b < 2^bits` the target register decodes to
+`(a + b) mod 2^bits`, and `cuccaro_adder_correct_full` adds well-typedness on the `2*bits + 1`
+qubit budget, preservation of the read register `a` and restoration of the carry-in to 0. The proofs
+delegate to the supporting lemmas in `CuccaroDecoded`.
+-/
 
 namespace FormalRV.Arithmetic
 

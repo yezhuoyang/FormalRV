@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3TopProducts
 
 /-!
-The pieces of the reverse third loop's closing tail: the copy through the cascade's
-row, the product registers of a copied label, the tail's commands and admitted labels, and the
-cancellation of the X readout's sign against the vent's sign on every branch.
+# Pieces of the reverse third loop's closing tail
+
+This module gives the pieces of the reverse third loop's closing tail: the copy through the cascade's row
+(`cx_pair`, an involution on the tail's labels by `cp_cp`), the product registers of a copied label
+(`pl_bands`), the tail's commands and admitted labels (`tailCmd`, `tailRecs`, `TailIn`, `tail_geo`), and the
+cancellation of the X readout's sign against the vent's sign on every branch (`branch_cancel`).
 -/
 
 set_option autoImplicit false

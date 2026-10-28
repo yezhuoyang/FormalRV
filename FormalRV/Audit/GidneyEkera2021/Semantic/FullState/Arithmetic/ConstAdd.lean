@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.PrepConst
 
+/-!
+# Full-state rows of `addConstInto` and `ctrlAddConst`
+
+This module parses the `addConstInto` and `ctrlAddConst` gadgets of `GE2021.prog` and proves their
+full-state rows from their callees' rows only. Both gadgets prepare a constant, add it and unprepare it;
+each callee enters through its parsed call theorem and its row's action, and the composite is register
+arithmetic on the spec words (`prep_add_unprep`, using `const_add_word`). The exported results are
+`aci_parsedCall`, `aci_rowAction`, `cac_parsedCall` and `cac_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

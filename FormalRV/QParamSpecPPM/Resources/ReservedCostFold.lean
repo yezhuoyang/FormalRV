@@ -1,13 +1,19 @@
 import FormalRV.QParamSpecPPM.Resources.ResourceUsage
 
 /-!
-A reservation-only fold for the existing resource semantics. Reserving all branches does not
-depend on an execution's outcome choices, so the recursive computation need not accumulate
-choice-path functions. Loops retain their actual evaluated binders and execution order.
+# Reservation-only fold of the resource semantics
 
-The equivalence includes every AST constructor, including the current zero-cost treatment of
-unsupported instructions. Admission through `ResourceUsage.supported` remains separate; this
-optimization does not assign a supported resource meaning to a refused instruction.
+This module gives `fold`, a reservation-only fold for the resource semantics. Reserving all branches does
+not depend on an execution's outcome choices, so the recursive computation need not accumulate
+choice-path functions; loops keep their actual evaluated binders and execution order. The results are
+`costAt_eq_fold`, `reserved_eq` and `execution_le_fold`, and `recordWidth` with `mWidth_eval_eq` for the
+record width.
+
+## Scope
+
+The equivalence covers every AST constructor, including the zero-cost treatment of unsupported
+instructions. Admission through `ResourceUsage.supported` is separate; this optimization does not assign
+a supported resource meaning to a refused instruction.
 -/
 
 set_option autoImplicit false

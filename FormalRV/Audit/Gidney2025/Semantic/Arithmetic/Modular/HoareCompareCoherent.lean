@@ -1,16 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 
-/-! # `gidneyCompare` as a coherent leaf row at its placement (2026-09-16)
+/-! # `gidneyCompare` as a coherent leaf row at its placement
 
 The measured comparator on the register placed at `base`: `spec gidneyCompare` is
-`∀ base < dim . ∀α .` over `Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` in ABSOLUTE
+`∀ base < dim . ∀α .` over `Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` in absolute
 coordinates — every wire named on entry (the register word `z` on the slice below the record band
 and on the slice above it, the two operand rails, the carry rail, the flag and the clean record
 band), the record band — measured by the release — unnamed on exit, the comparison sign
-`(-1)^cmpCarry(n, x%2^n, x>>n)` on the coefficient.  The row is proved from the LOWERED BODY
-(`HoareCompareSweep.compare_family`, the channel the old relative-coordinate row rested on): this
-unit is an arithmetic primitive and the boundary of the coherent chain.
+`(-1)^cmpCarry(n, x%2^n, x>>n)` on the coefficient.  The row is proved from the lowered body
+(`HoareCompareSweep.compare_family`): this unit is an arithmetic primitive and the boundary of the
+coherent chain.
 
 §1 the row;  §2 the label;  §3 the channel;  §4 the family as a density;  §5 the row at its
 placement (`placed`, `placed_row`, `parsed_at`);  §6 the cells reading the per-basis consumers
@@ -31,7 +31,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf outerOf_self)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParamSpec.BasisMixedEventDistance (forgetRest_normalized_mix)
 open FormalRV.QParamSpec.BasisForget (mem_restWires restWires_lt)
@@ -139,7 +139,7 @@ theorem values_of_three (c : Ctx) (off n cb dim : Nat)
     by simpa [Ctx.withVar, Ctx.lookupVar] using hv.2.1,
     by simp [Ctx.withVar, Ctx.lookupVar]⟩
 
-/-! ## §2 THE LABEL -/
+/-! ## §2 The label -/
 
 /-- the family's label, on both sides: the two operand rails at the placement, the carry rail,
 the flag and the records clean, the register word everywhere else -/
@@ -207,7 +207,7 @@ theorem lab_rail1 (off n cb z a b : Nat) (ha : a < 2 ^ n) (i : Nat) (hi : i < n)
     lab off n cb z (a + 2 ^ n * b) (off + (3 * i + 1)) = b.testBit i := by
   rw [lab_target off n cb z _ i hi, pack_shr n a b ha]
 
-/-! ## §3 THE CHANNEL -/
+/-! ## §3 The channel -/
 
 theorem channel {ι : Type} (dim off n cb : Nat) (h : LayoutAt dim off n cb)
     (S : Finset ι) (α : ι → ℂ) (z x : ι → Nat) (hx : ∀ i ∈ S, x i < 2 ^ (2 * n)) :
@@ -225,7 +225,7 @@ theorem channel {ι : Type} (dim off n cb : Nat) (h : LayoutAt dim off n cb)
       fun k hk ↦ lab_rec off n cb _ _ k hk hra, lab_flag off n cb _ _⟩)
   simpa only [records_as_source_band, recs] using hc
 
-/-! ## §4 THE FAMILY AS A DENSITY -/
+/-! ## §4 The family as a density -/
 
 abbrev Index := Nat × Nat
 
@@ -552,7 +552,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE ROW AT ITS PLACEMENT -/
+/-! ## §5 The row at its placement -/
 
 /-- the member context at complex binder values (the family's sums iterate `↑j`) -/
 def ctxC (c : Ctx) (a b : ℂ) : Ctx := (c.withVar "z" a).withVar "x" b
@@ -748,7 +748,7 @@ theorem parsed_at (F G : Nat) (c : Ctx) (dim off n cb : Nat) (hn : 2 ≤ n)
     HoareCompareSource.call_lower G dim off n cb hn eenv lenv aenv args he,
     placed F c dim off n cb hv, rfl⟩
 
-/-! ## §6 THE PLACED ROW CONSUMED AT ONE LABEL — THE CELLS TRIPLE FROM THE ROW ALONE -/
+/-! ## §6 The placed row consumed at one label — the cells triple from the row alone -/
 
 def ampCtx (c : Ctx) (g : ℕ → ℂ) : Ctx := { c with amps := ("α", g) :: c.amps }
 

@@ -3,9 +3,13 @@ import FormalRV.QParamSpec.Parser
 import FormalRV.Verifier.ProofGate
 
 /-!
-Materialize demanded reverse gadgets in the source language before local PPM compilation.
-The existing source reversibility checker rejects unsupported reversals, and all nested marked
-calls are resolved to separately compiled source definitions. PPM measurements are never reversed.
+# Materializing reverse gadgets before PPM compilation
+
+This module materializes demanded reverse gadgets in the source language before local PPM compilation:
+`markedCalls`, `reverseDecl`, `selected`, `closeNames` and `materialize`, with `materialize_source`,
+`compiled_source_reverse` and the example `reverse_leaf_compiles`. The source reversibility checker
+rejects unsupported reversals, and all nested marked calls are resolved to separately compiled source
+definitions. PPM measurements are never reversed.
 -/
 
 set_option autoImplicit false

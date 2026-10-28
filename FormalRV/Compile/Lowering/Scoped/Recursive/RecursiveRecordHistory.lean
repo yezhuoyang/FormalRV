@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordSummary
 import FormalRV.Compile.Lowering.Scoped.Record.ScopedRecordHistoryChoices
 
-/-! Exact sequential and loop histories for recursive record summaries. The scoped adapter
-retains every exported family, including nested ones, and fixes the incoming record store.
-The loop theorem follows an actual predecessor path through the supplied branch histories. -/
+/-!
+# Sequential and loop histories for recursive record summaries
+
+This module proves exact sequential and loop histories for recursive record summaries. The scoped adapter
+`fromScoped` (built on `ofExports` and `ofHistory`) retains every exported family, including nested ones, and
+fixes the incoming record store (`scoped_delta`). `Execution` states that a summary describes the change from
+an input to an output store, with `Execution.seq`, `Execution.tracks` and `Execution.range`. The loop theorems
+`path` and `range_return` follow an actual predecessor path through the supplied branch histories.
+-/
+
 namespace FormalRV.Compile.RecursiveRecordHistory
 
 open TranslationValidation (Environment)

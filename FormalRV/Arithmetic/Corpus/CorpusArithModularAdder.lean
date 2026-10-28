@@ -1,53 +1,32 @@
-/-
-  FormalRV.QParamSpec.CorpusArithModularAdder —
-  **`FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog`, BOUND TO LEAN.**
-
-  The modular adder sits on the SAME stride-3 Gidney layout as `Adder/gidney.prog`, at width
-  `bits + 1`, with the comparison flag at `adder_n_qubits (bits + 1) = 3*bits + 5`.
-  `CorpusArithGidney` is the companion; this file reads its gadgets through the `.prog`'s `use`.
-
-  SAME ONE PROOF PATH.  §12c over §12b′/§12b, quoting `FormalRV/Arithmetic/` rather than
-  re-deriving it.  The two headline facts are FULL STATE EQUALITIES, which is what makes this
-  family cheap:
-
-      modAddConstGate_state_eq           ForwardFaithfulness/ConditionalAddStateEq.lean:123
-      controlledModAddConstGate_correct  ControlledPipeline/… (via Gidney/Correctness.lean:59)
-
-  **READ THE THEOREM THE WRAPPER POINTS AT.**  `Gidney/Correctness.lean` calls itself "thin
-  wrappers; the heavy proofs live in the supporting files", and its `modAddConst_correct` is a
-  FIVE-PART CONJUNCTION that is strictly WEAKER than the state equality above — it says nothing
-  about `target_idx bits`.  Quoting the wrapper made `maModAddConst` look unspecifiable when it is
-  not.  A headline theorem may be weaker than the one it wraps.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `gidney_modadd.prog`, change THIS file or the constants below keep the OLD parse.
-
-  **REBUILT 2026-08-24 — FOUR `resource` BLOCKS IN THE `.prog` WERE WRONG, AND THE ARGUMENT
-  THAT FOUND THE FIRST ONE WAS ITSELF OFF A FALSE PREMISE.**  `HANDOFF_SPECS.md` §1 diagnosed
-  `maModAddConst` as short by one adder — correct — by appealing to `maCtrlModAddConst` as the
-  row that "correctly claims `10 * (bits + 1)`".  It does not: `maCtrlModAddConst` never priced
-  the two `CCX(ctl, 3*bits + 1, flag)`s in its own body, so it was short by 2 Toffolis, and its
-  `clifford`/`ops` carried the same lossy closed form (`40n` for five adders that cost
-  `40n - 30` plus popcounts).  `maModMultConst` and `maModMultInPlace` inherited both errors.
-
-  ALL FOUR ARE NOW PRICED AGAINST `Circ.cost?` — NOT ARGUED.  `specCostOK`
-  (`QParamMeaning.lean:728`) is an EQUALITY against the priced ground circuit, so a `resource`
-  block is an exact count, and the check is mechanical:
-      `Circ.cost? [] [] (elabAt maGadgets [] 400 [] (Circ.call n args MapExpr.idM))`
-  at ten parameter points across the four rows, against the PARSED `SExpr`s (not the source
-  text) evaluated through a mirror of `SExpr.evalF`.  10/10 agree; the pre-fix formulas are
-  detected wrong at 6/6.  `maModMultConst`'s counting columns CANNOT be `multBits * c`: the
-  fold's constant `(a * 2^k) % N` changes with `k` and `addCliff` is popcount-sensitive, so
-  they are a `Σ` over the fold while the popcount-blind Toffoli columns stay closed forms.
-
-  No `assumes`/`ensures`/`binders` moved, so the `rfl` pins below are untouched by this.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithGidney
 -- §16 only: the two `GidneySubtractFixup` defs that duplicate this file's prep walls.
 import FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.Correctness
+
+/-!
+# Gidney modular adder gadgets of `gidney_modadd.prog` bound to Lean
+
+This module binds `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` through `maGadgets` and
+`maDefs`: its own 15 gadgets plus the 15 read through `use ../RippleCarryAdder/gidney.prog` (pinned
+by `maGadgets_count`), on the stride-3 Gidney layout at width `bits + 1` with the comparison flag at
+`adder_n_qubits (bits + 1) = 3*bits + 5`. It lowers the chain to `Gate` terms (`maAddConst_lower`,
+`maModAddConst_lower`, `maCtrlModAddConst_lower`, ...) and proves the rows `maModAddConst` and
+`maCtrlModAddConst` through `BasisRail`'s `specTriple_of_gate_transplant`, quoting the full state
+equalities `modAddConstGate_state_eq` and `controlledModAddConstGate_correct` (the five-part
+`modAddConst_correct` wrapper is weaker and says nothing about `target_idx bits`);
+`maModAddConst_meets_its_spec` and `maCtrlModAddConst_meets_its_spec` apply them to the parsed
+circuit. The multipliers `maModMultConst` and `maModMultInPlace` are lowered and related to the
+legacy `modMultConstGate` and `modMultInPlace` only at the `applyNat` level
+(`maModMultConstG_applyNat`, `maModMultInPlaceG_applyNat`), because the controlled adder is not
+term-equal to its legacy definition. `loadConst_eq_prepareConstRead` and
+`prepareMaskedP_eq_prepareMaskedConstRead` show that two `GidneySubtractFixup` definitions
+duplicate this file's preparation walls `maPrepConst` and `maPrepMasked`.
+
+The companion `CorpusArithGidney` binds `gidney.prog` itself; this file reaches those gadgets through
+the `.prog`'s `use`. `prog_env` and `qparmspec_defs` read the `.prog` at elaboration time and Lake does
+not track it, so after editing `gidney_modadd.prog` this file must be changed (or rebuilt by hand), or
+its constants keep the old parse. The file uses no `sorry`, `axiom` or `native_decide`.
+-/
 
 namespace FormalRV.QParamSpec.CorpusArithModularAdder
 
@@ -60,7 +39,7 @@ open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.CorpusArithGidney
 open FormalRV.Arithmetic
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env maGadgets from "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog"
 qparmspec_defs maDefs from "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog"
@@ -73,9 +52,7 @@ qparmspec_def maCtrlModAddConstReq from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCtrlModAddConst"
 
 /-- ANTI-DRIFT: 30 = the file's own 15 gadgets plus the 15 it reads through
-    `use ../RippleCarryAdder/gidney.prog`.  A gadget added on either side breaks the build here.
-    (It has fired on every gadget added 2026-08-24 — `maModMultConst`, `maMultTargetSwap`,
-    `maModMultInPlace`, `maRegSwap`, `maRevRegSwap` — always as the first thing to go red.) -/
+    `use ../RippleCarryAdder/gidney.prog`.  A gadget added on either side breaks the build here. -/
 theorem maGadgets_count : maGadgets.length = 30 := rfl
 
 theorem maModAddConstReq_present :
@@ -83,7 +60,7 @@ theorem maModAddConstReq_present :
 theorem maCtrlModAddConstReq_present :
     (maCtrlModAddConstReq.assumes.isSome && maCtrlModAddConstReq.ensures.isSome) = true := rfl
 
-/-! ## §2 THE TWO READ-REGISTER PREPARATIONS — both UNIFORM, so both are `ascGate`
+/-! ## §2 The two read-register preparations — both uniform, so both are `ascGate`
 
 `prepareConstRead` and `prepareMaskedConstRead` (`ModularAdder/Gidney/Def.lean:240,200`) are
 BOTH written `| 0 => I | k+1 => seq (prev) (cell k)` — the uniform ascending recursion, which is
@@ -184,10 +161,10 @@ theorem maPrepMasked_lower_G (dim bits Nc flag F : Nat) (env venv : List (String
         (fun k => maPrepMaskedCell_lower dim Nc flag k F env venv) bits,
       prepareMaskedConstRead_eq_ascGate Nc flag bits]
 
-/-! ## §3 THE ENVIRONMENT QUESTION — `maGadgets` IS NOT `gidGadgets`
+/-! ## §3 The environment question — `maGadgets` is not `gidGadgets`
 
 Every lowering in `CorpusArithGidney` is stated for `gidGadgets`.  This file parses `maGadgets`
-(10 own + 15 read through `use ../RippleCarryAdder/gidney.prog`), and `elabAt` recurses with the WHOLE list,
+(15 own + 15 read through `use ../RippleCarryAdder/gidney.prog`), and `elabAt` recurses with the WHOLE list,
 so a `gidAdder` lowering does not transfer for free: `List.find?` returns the FIRST match, and the
 two lists are not the same list.  Settle it by `rfl` before building anything on top. -/
 
@@ -350,7 +327,7 @@ one is a `rfl`, not a bridge. -/
 theorem maCopyFlagG_eq (bits flag : Nat) :
     maCopyFlagG bits flag = copyTargetHighBitToFlag bits flag := rfl
 
-/-! ## §7 THE TWO FOUR-STATEMENT BODIES — `maModAddDirty` and `maFlagUncompute`
+/-! ## §7 The two four-statement bodies — `maModAddDirty` and `maFlagUncompute`
 
 A four-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ s₄))`, so from an outer `G` the call costs 1 and
 the three `.seq`s cost one each down the spine: `s₁` at `G-2`, `s₂` at `G-3`, `s₃` and `s₄` at
@@ -728,7 +705,7 @@ theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
         exact maRegister_false_above de F c bits x _ hb hx (by omega))]
   exact maRegister_basisOf de F c bits x hb hx
 
-/-! ## §12 **THE ROW** — `maModAddConst` MEETS ITS SPEC
+/-! ## §12 The row — `maModAddConst` meets its spec
 
 The four obligations of `TRANSPLANT.md`, in order: the CIRCUIT is §4–§8 (`maModAddConst_lower`),
 the SEMANTICS is free through §12, the ASSUMES is §11's bridge, and the ENSURES is
@@ -945,7 +922,7 @@ theorem maCtrlModAddConstG_wt (dim bits N cst ctl flag : Nat) (hb1 : 1 ≤ bits)
          ⟨by omega, by omega, by omega⟩,
          maCondAddG_wt dim (bits+1) cst ctl (by omega) (by omega) (by omega) hneC⟩
 
-/-! ## §14 THE CONTROLLED ROW'S BANDS — its ancillas are VARIABLES, not `3*bits + 5`
+/-! ## §14 The controlled row's bands — its ancillas are variables, not `3*bits + 5`
 
 `maModAddConst` names its flag by an EXPRESSION (`3*bits + 5`, the internal wire); `maCtrlModAddConst`
 takes `ctl` and `flag` as PARAMETERS and names them by `.var`.  Same shape, different terms, so the
@@ -1010,7 +987,7 @@ theorem maCtrlModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx)
         rw [if_neg (by omega)]
         exact adder_input_F_false_above bits x flag (by omega)), hreg]
 
-/-! ## §16 **THE CONTROLLED ROW** -/
+/-! ## §16 The controlled row -/
 
 theorem maCtrlModAddConst_binders : maCtrlModAddConstReq.binders
     = [("x", some (SExpr.var "N")), ("d", some (SExpr.lit 2))] := rfl
@@ -1398,7 +1375,7 @@ theorem maMultTargetSwapG_is_not_trivial :
         (qubit_swap (3*1 + 5 + 1) (3*1 + 1)) = _
   norm_num
 
-/-! ## §14 `maModMultInPlace` — THE GIDNEY-LAYOUT IN-PLACE MULTIPLIER
+/-! ## §14 `maModMultInPlace` — the Gidney-layout in-place multiplier
 
 Three stages, and this file now owns all three: multiply-accumulate by `a` (§12), swap the
 multiplier and target registers (§13), multiply-accumulate by `(N - ainv) % N` — which UNDOES the
@@ -1491,7 +1468,7 @@ theorem maModMultInPlaceG_middle_is_not_trivial (bits N a ainv : Nat) :
       = Gate.seq (maModMultConstG bits N a 2)
           (Gate.seq (maMultTargetSwapG bits 2) (maModMultConstG bits N ((N - ainv) % N) 2)) := rfl
 
-/-! ## §15 THE OTHER TWO SWAP FAMILIES — `register_swap` and `reverse_register_swap`
+/-! ## §15 The other two swap families — `register_swap` and `reverse_register_swap`
 
 Both are `| 0 => Gate.I | k+1 => seq (aux k) (qubit_swap …)`, i.e. `ascGate` over a different wire
 map, and both cells are the LEGACY `qubit_swap` — so both pin at the TERM level, like §13 and unlike
@@ -1590,11 +1567,11 @@ theorem maRegSwapG_and_reverse_differ :
     ∧ maRegSwapG 2 10 20 ≠ maRevRegSwapG 2 10 20 := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-! ## §16 TWO OF `GidneySubtractFixup`'s FIVE "PORT" ROWS ARE **DUPLICATE DEFINITIONS**
+/-! ## §16 Two of `GidneySubtractFixup`'s five "port" rows are duplicate definitions
 
-Found while working the last item of the Arithmetic-port list.  `GidneySubtractFixup/Def.lean`
-declares `loadConst` and `prepareMaskedP`; `ModularAdder/Gidney/Def.lean` declares
-`prepareConstRead` and `prepareMaskedConstRead`.  **They are the same two functions.**  Compare:
+`GidneySubtractFixup/Def.lean` declares `loadConst` and `prepareMaskedP`;
+`ModularAdder/Gidney/Def.lean` declares `prepareConstRead` and `prepareMaskedConstRead`.
+They are the same two functions.  Compare:
 
     loadConst           | 0,_ => I | k+1, d => seq (loadConst k d)           (if d.testBit k then X (read_idx k) else I)
     prepareConstRead    | 0,_ => I | k+1, c => seq (prepareConstRead k c)    (if c.testBit k then X (read_idx k) else I)
@@ -1602,26 +1579,18 @@ declares `loadConst` and `prepareMaskedP`; `ModularAdder/Gidney/Def.lean` declar
 — identical but for the name and the binder letter; and `prepareMaskedP` is
 `prepareMaskedConstRead` with its arguments permuted (`flagIdx` curried first instead of last).
 
-**THE LEDGER COUNTS THE SAME CIRCUIT TWICE — once CARRIED, once OWED.**
-`prepareConstRead` and `prepareMaskedConstRead` are `ALREADY-CARRIED` (pinned by
-`prepareConstRead_eq_ascGate` / `prepareMaskedConstRead_eq_ascGate` above); `loadConst` and
-`prepareMaskedP` sit in `PORT`.  So two of the five rows the port list calls new work are **not new
-work at all**: the `.prog` already contains this circuit, as `maPrepConst` and `maPrepMasked`.
+`prepareConstRead` and `prepareMaskedConstRead` are already carried (pinned by
+`prepareConstRead_eq_ascGate` / `prepareMaskedConstRead_eq_ascGate` above), so the two port rows
+for `loadConst` and `prepareMaskedP` are not new work: the `.prog` already contains this circuit,
+as `maPrepConst` and `maPrepMasked`.
 
-**NO NEW GADGET IS ADDED HERE, AND THAT IS THE POINT.**  Writing `maLoadConst` would put a third
-copy of the same X-wall in the tree.  What is added is the two equalities, so the duplication is a
-CHECKED fact rather than an observation — and so a future session cannot "port" these two rows by
-writing the circuit a third time.
+No new gadget is added here.  Writing `maLoadConst` would put a third copy of the same X-wall in
+the tree; the two equalities below make the duplication a checked fact instead.
 
-**DELETING THE LEGACY DUPLICATES IS NOT A BUG FIX — MEASURED, AND MY FIRST ESTIMATE WAS WRONG.**
-This banner first said the consumers were "inside `GidneySubtractFixup/Correctness.lean`".  Counted:
-the two names occur across **31 files**, and `loadConst` anchors a whole certificate family in the
-Gidney-2025 signed column — `loadConstSpec`, `loadConstCert`, `loadConstClosed`, `loadConstRealized`,
-`loadConstAtom`, `loadConstCircuitCert`, `loadConstFree`, plus `"loadConst"` as a STRING in the
-gadget censuses.  (There is exactly ONE `def` of each, so the duplication is real; it is the
-reference base that is large.)  So deletion is a cross-column design change, not the tidy-up it
-looked like.  What WAS a defect is the ledger counting these as OWED work — fixed 2026-08-24 in
-`build_arith_ledger.py`, which now credits them through the equalities below. -/
+The legacy definitions stay: `loadConst` and `prepareMaskedP` are used by the `PauliCall` and
+`PauliCond` examples, `PauliLadder` and `Shor/Program/GidneyPrograms.lean`, and `"loadConst"`
+appears as a string in gadget censuses, so deleting them is a cross-file change rather than a
+local tidy-up.  There is exactly one `def` of each. -/
 
 -- SELECTIVE `open`, and it is load-bearing for the LEDGER as well as for readability:
 --   `build_arith_ledger.py`'s name match excludes a DOTTED occurrence, so the fully-qualified

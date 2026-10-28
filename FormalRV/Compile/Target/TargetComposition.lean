@@ -1,8 +1,14 @@
 import FormalRV.Compile.Execution.Parametric.ParametricExpansion
 
-/-! Compositional decoding receipts for the actual retained target syntax. Each constructor
-consumes a complete protocol or instruction and accounts for its continuation. Loop children
-are quantified over trips; the syntax and call budgets do not count executed iterations. -/
+/-!
+# Compositional decoding derivations for retained target syntax
+
+This module defines compositional decoding receipts for the actual retained target syntax. Each
+constructor of `Derivation` consumes a complete protocol or instruction (`Primitive`) and accounts for
+its continuation, and `Derivation.expands` relates the derivation to the target expansion. Loop children
+are quantified over trips; the syntax and call budgets do not count executed iterations.
+-/
+
 namespace FormalRV.Compile.TargetComposition
 
 open FormalRV.QParamQEC.Syntax

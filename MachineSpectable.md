@@ -253,7 +253,7 @@ operator the seam had just measured. See §3.11 — it interacted with the relea
 
 ## §1. The eleven instructions of `QParamSys`
 
-`FormalRV/System/SysProg.lean` (`SysOpKind`). Printed forms: `compiler/lib/sys_ast.ml`.
+`FormalRV/System/SysProg.lean` (`SysOpKind`). Printed forms: `compiler/lib/syntax/sys_ast.ml`.
 Every column is a function in the tree, verified against current source.
 
 | # | instruction | printed form | **TIME** (`opHoldNsAt`) | **SERVICE** (`demandOf`) | **SYSCALL** | **QUBITS** (`peakLive`) | **COUNT** (`kindCost`) |

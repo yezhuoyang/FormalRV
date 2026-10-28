@@ -1,37 +1,34 @@
-/-
-  FormalRV.Audit.PlacementOnSpecBands —
-  **`@ shift(off)` ON THE SPEC SIDE: MOVE THE QUANTUM BANDS, FIX THE RECORD BANDS.**
-
-  This is the spec-side twin of the circuit-side fix in `Audit/PlacementFixesRecords.lean`.  There,
-  `Circ.place` was made to leave a record slot alone.  Here the same rule is given to the columns a
-  block declares, so a caller can relabel a callee's `assumes`/`ensures` instead of re-deriving
-  them — which is the only way a placed call can CITE its callee rather than inline it.
-
-  ── WHAT ALREADY EXISTED, AND IS REUSED RATHER THAN REBUILT ───────────────────
-  * `QParam/GateLang.gateShift off : Gate → Gate` — the wire shift on a lowered gate.
-    THE TREE ALREADY CARRIES THREE OF THESE: `gateShift` (`GateLang`, `off + q`) and TWO copies
-    of `shiftGate` (`Arithmetic/GateShift`, `Arithmetic/…/ParallelDepth/Shift`, both `q + off`,
-    opposite operand order).  **No fourth is added here.**
-  * `Audit/Vanilla/EmbedOuterRelabel.lean` — the CHANNEL-level transport
-    (`embed_c_eval_outerRelabel`, `embed_channel_outerRelabel`, `embed_seq_outerRelabel`), with its
-    own non-vacuity and its documented fragment limit.  **Not restated here.**
-
-  What was missing is the BAND level: nothing in the tree shifts a `Band`.  That is what this file
-  adds, and nothing else.
-
-  ── THE RULE ──────────────────────────────────────────────────────────────────
-  `Band.shiftQ off` adds `off` to a `Space.q` band's endpoints and is the IDENTITY on a `Space.c`
-  band.  §2 proves that on wires; §3 is the enforcement pair, matching the circuit side theorem for
-  theorem.
-
-  THIS IS NOT THE WHOLE `@ map` TRANSPORT.  Carrying a callee's ROW across a placement also needs
-  the channel-level conjugation for the callee's body, and `EmbedOuterRelabel`'s route is gated on
-  `straightLine`, which is FALSE for `.measure`/`.cif` — so a MEASURING callee still has no channel
-  transport.  That gap is real and is named here rather than papered over.
--/
 import FormalRV.QParamSpec.QParam.QParamAst
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Placement on the spec side: shift qubit bands, fix record bands
+
+This module is the spec-side twin of `PlacementFixesRecords`: it gives the columns a block declares the
+same placement rule `Circ.place` follows, so a caller can relabel a callee's `assumes`/`ensures` instead
+of re-deriving them, which is how a placed call can cite its callee rather than inline it. It defines
+`Band.shiftQ off`, which adds `off` to a `Space.q` band's endpoints and is the identity on a `Space.c`
+band, and `Writer.shiftQ`, which shifts a writer band by band and leaves the written value untouched.
+`wires_shiftQ_range` shows that a shifted qubit band is the old one translated, `shiftQ_fixes_c_range`
+and its companions that record bands are fixed, `shiftQ_fixes_every_classical_band` and
+`writer_shiftQ_fixes_a_classical_ketE` are the enforcement pair matching the circuit side, and
+`shiftQ_moves_a_qubit_band` and `the_two_spaces_are_treated_differently` show the shift is not the
+identity.
+
+## What is reused
+
+The wire shift on a lowered gate already exists (`gateShift` in `GateLang`, `shiftGate` in
+`Arithmetic/GateShift`), and the channel-level transport is `EmbedOuterRelabel`
+(`embed_c_eval_outerRelabel`, `embed_channel_outerRelabel`, `embed_seq_outerRelabel`); neither is
+restated here. This module adds only the band level.
+
+## Scope
+
+This is not the whole `@ map` transport. Carrying a callee's row across a placement also needs the
+channel-level conjugation for the callee's body, and `EmbedOuterRelabel`'s route is gated on
+`straightLine`, which is false for `.measure`/`.cif`; a measuring callee has no channel transport.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -41,13 +38,13 @@ namespace FormalRV.Audit.PlacementOnSpecBands
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail (valN_add valN_toN)
 
-/-! ## §1  THE BAND SHIFT. -/
+/-! ## §1  The band shift. -/
 
-/-- **A PLACEMENT MOVES QUBIT BANDS AND FIXES RECORD BANDS.**
+/-- **A placement moves qubit bands and fixes record bands.**
 
 The `Space.c` arms are deliberately the identity, not `off + …`: the record namespace is global and
 a gadget's record base arrives as a parameter, already in the caller's frame.  Same rule as
-`Circ.place`'s `measure`/`cif` arms after 2026-08-31. -/
+`Circ.place`'s `measure`/`cif` arms. -/
 def Band.shiftQ (off : SExpr) : Band → Band
   | .range Space.q lo hi     => .range Space.q (off.add lo) (off.add hi)
   | .strided Space.q lo hi s => .strided Space.q (off.add lo) (off.add hi) s
@@ -63,7 +60,7 @@ def Writer.shiftQ (off : SExpr) : Writer → Writer
   | .ketMinus b   => .ketMinus (Band.shiftQ off b)
   | .tensor l r   => .tensor (Writer.shiftQ off l) (Writer.shiftQ off r)
 
-/-! ## §2  WHAT IT DOES TO WIRES. -/
+/-! ## §2  What it does to wires. -/
 
 /-- **A SHIFTED QUBIT BAND IS THE OLD ONE, TRANSLATED.** -/
 theorem wires_shiftQ_range (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr) (d a b : Nat)

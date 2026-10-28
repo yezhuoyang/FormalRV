@@ -1,63 +1,41 @@
-/-
-  FormalRV.Arithmetic.Windowed.WindowedGrayLookup — the **Gray-code-read
-  windowed multiplier**: the adder-generic windowed multiplier with the QROM
-  lookup slot filled by the gate-level Gray-code/sawtooth read
-  (`grayLookupReadAt`, FormalRV/Arithmetic/UnaryLookup/UnaryLookupGrayCode.lean)
-  instead of the faithful per-row read (`lookupReadAt`).
-
-  ## Why this file exists (audit grade: Gidney–Ekerå 2021)
-
-  The faithful windowed multiplier (`windowedMulCircuitOf`,
-  Windowed/WindowedCircuit.lean) charges `14·w·2^w` T per table read — the
-  no-optimization unary cascade re-run per row.  Gidney–Ekerå 2021 (and
-  qianxu p. 23) charge the Gray-code-amortized cost.  This file builds the SAME
-  windowed multiplier with the Gray-code read dropped into the lookup slot,
-  closing the factor `w` at the gate level:
-
-      per read:   14·w·2^w   →   14·(2^w − 1)
-      per window: 28·w·2^w + adder   →   28·(2^w − 1) + adder
-
-  The residual ×2 against the papers' `2^w` Toffolis per lookup is the
-  measurement-based uncompute (EXIT Toffolis replaced by X-basis measurements
-  + classically-controlled Cliffords), which is not expressible in the pure
-  X/CX/CCX `Gate` IR — see the UnaryLookupGrayCode module docstring and
-  `FormalRV/Shor/MeasUncompute.lean`.
-
-  ## Headlines
-
-  * `grayWindowedMulCircuitOf_correct` — VALUE: for ANY adder `A`, the
-    Gray-code windowed multiplier leaves `(a·y) mod 2^bits` in the
-    accumulator.  Same statement (same hypotheses, same input `mulInputOf`)
-    as the faithful `windowedMulCircuitOf_correct`; instances
-    `grayWindowedMulCircuit_correct_cuccaro` / `_gidney`.
-  * `tcount_grayWindowedMulCircuitOf` — RESOURCE:
-    `numWin · (2·(14·(2^w − 1)) + tcount (A.circuit bits (1+2w)))`; Cuccaro
-    closed form `numWin · (28·(2^w − 1) + 14·bits)` and Toffoli count
-    `numWin · (4·(2^w − 1) + 2·bits)` — versus the faithful
-    `numWin · (4·w·2^w + 2·bits)`: the factor `w` is GONE.
-  * `tcount_grayWindowedMulCircuitOf_le_faithful` — the Gray-code multiplier
-    never costs more than the faithful one (any adder, `0 < w`).
-
-  ## Which file to import when auditing
-
-  Import THIS file when auditing the optimized (Gray-code) lookup counts that
-  Gidney–Ekerå-style resource estimates charge; import the faithful
-  `Windowed/WindowedCircuit(Correct)` when auditing the no-optimization
-  baseline.  Both expose the same value theorem, so the choice only moves the
-  resource count.
-
-  Proof reuse: `StepInv`, `stepInv_init`, `mulInputOf` and all the
-  copy-window/adder-contract lemmas are circuit-independent and are REUSED
-  from WindowedCircuitCorrect; only the step/fold/headline are cloned, with
-  `grayLookupReadAt_selects_word` / `grayLookupReadAt_frame` consumed as
-  black boxes exactly where the faithful proof consumed
-  `lookupReadAt_selects_word` / `lookupReadAt_frame` (the contracts are
-  statement-identical).
-
-  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
--/
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupGrayCode
 import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
+
+/-!
+# Windowed multiplier with the Gray-code QROM read
+
+This module builds the adder-generic windowed multiplier with the lookup slot filled by the gate-level
+Gray-code read `grayLookupReadAt` of `UnaryLookupGrayCode` instead of the faithful per-row read
+`lookupReadAt` (`grayLookupAddAtOf`, `grayWindowStepOf`, `grayWindowedMulCircuitOf` and the table-generic
+`grayWindowedMulCircuitTOf`), on the same layout. `grayWindowedMulCircuitOf_correct` has the same
+statement as the faithful `windowedMulCircuitOf_correct` (for any adder `A` the multiplier leaves
+`(a·y) mod 2^bits` in the accumulator), with instances `grayWindowedMulCircuit_correct_cuccaro` and
+`grayWindowedMulCircuit_correct_gidney`, and its proof reuses `StepInv`, `stepInv_init` and `mulInputOf`
+from `WindowedCircuitCorrect`. On the resource side `tcount_grayWindowedMulCircuitOf` gives
+`numWin · (2·(14·(2^w − 1)) + tcount (A.circuit bits (1+2w)))`, so the Cuccaro Toffoli count
+`grayWindowedMulCircuit_toffoli_cuccaro` is `numWin · (4·(2^w − 1) + 2·bits)` against the faithful
+`numWin · (4·w·2^w + 2·bits)`, and `tcount_grayWindowedMulCircuitOf_le_faithful` shows it never costs
+more. The remaining factor 2 against the papers' `2^w` Toffolis per lookup is the measurement-based
+uncompute, which the `Gate` IR cannot express and which lives in `FormalRV/Shor/MeasUncompute.lean`.
+
+## Cost change and when to use this file
+
+The faithful `windowedMulCircuitOf` re-runs the unary cascade per table row and charges `14·w·2^w`
+T per read; Gidney–Ekerå 2021 charge the Gray-code-amortized cost. Here a read costs `14·(2^w − 1)`
+T and a window `28·(2^w − 1)` plus the adder (Cuccaro closed form
+`tcount_grayWindowedMulCircuit_cuccaro`: `numWin · (28·(2^w − 1) + 14·bits)`), so the factor `w` is
+gone. The residual factor 2 comes from the EXIT Toffolis, which the papers replace by X-basis
+measurements and classically controlled Cliffords, outside the pure X/CX/CCX `Gate` IR. Import this
+file to audit Gray-code lookup counts and `WindowedCircuit`/`WindowedCircuitCorrect` for the
+no-optimization baseline; both expose the same value theorem, so the choice moves only the count.
+
+## Proof reuse
+
+Only the step, fold and headline are cloned from `WindowedCircuitCorrect`; the copy-window and
+adder-contract lemmas are reused, and `grayLookupReadAt_selects_word` and `grayLookupReadAt_frame`
+are consumed exactly where the faithful proof uses `lookupReadAt_selects_word` and
+`lookupReadAt_frame`, whose statements they match.
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 

@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.State.HoareLoop1Value
 
-/-! The table differences telescope modulo the reversible accumulator width.
-This algebra is applied to the parsed recurrence in HoareDlogAfter. -/
+/-!
+# Telescoping of the discrete-log table differences
+
+This module shows that the table differences telescope modulo the reversible accumulator width:
+`iteration_telescopes` states that an iteration replaces the selected table sum of the previous prime by
+that of this prime, with no separately assumed arithmetic transition for the accumulator. `HoareDlogAfter`
+applies this algebra to the parsed recurrence.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 800000

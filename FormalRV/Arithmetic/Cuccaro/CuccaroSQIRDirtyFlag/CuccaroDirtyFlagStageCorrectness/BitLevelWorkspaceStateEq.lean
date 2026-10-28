@@ -1,16 +1,26 @@
-/- CuccaroDirtyFlagStageCorrectness — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.ExactLayoutAndFlagUncompute
+
+/-!
+# Bit-level workspace and state equality for the dirty-flag modular adder
+
+This module proves per-position facts about `sqir_style_modAddConst_dirtyFlag_candidate`: the target
+bits (`sqir_style_modAddConst_dirtyFlag_target_bit`), the read bits
+(`sqir_style_modAddConst_dirtyFlag_read_bit`) and the frame outside the workspace
+(`sqir_style_modAddConst_dirtyFlag_frame_outside`). It combines them into the function-level state
+equality `sqir_style_modAddConst_dirtyFlag_state_eq`: the post-stage state equals
+`update (cuccaro_input_F q_start false 0 ((x + c) % N)) flagPos (decide (N ≤ x + c))`, for a flag
+below or above the workspace.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 63 — Bit-level dirty-flag workspace + state equality + flag restoration.
+/-! ## Bit-level dirty-flag workspace and state equality
 
-These theorems close the Tick 62 blocker by establishing
-per-position state-correctness facts for the dirty-flag candidate,
-combining them into a function-level state equality, and using that
-equality to prove clean-flag restoration. -/
+Per-position state-correctness facts for the dirty-flag candidate,
+combined into a function-level state equality, which the clean-flag
+restoration uses. -/
 
 /-- Helper: `prepare(0)` is identity. -/
 lemma cuccaro_prepareConstRead_zero_eq_id_fun
@@ -37,7 +47,7 @@ lemma cuccaro_addConstGate_zero_eq_full_adder_fun
   simp only [Gate.applyNat_seq]
   rw [cuccaro_prepareConstRead_zero_eq_id_fun, cuccaro_prepareConstRead_zero_eq_id_fun]
 
-/-- **HEADLINE Deliverable A — dirty-flag target bit theorem.**  At each
+/-- **Dirty-flag target bit theorem.**  At each
 target position `q_start + 2*i + 1` for `i < bits`, the dirty-flag
 candidate's output bit equals `((x + c) % N).testBit i`. -/
 theorem sqir_style_modAddConst_dirtyFlag_target_bit
@@ -102,7 +112,7 @@ theorem sqir_style_modAddConst_dirtyFlag_target_bit
     have h_mod : (x + c) % N = x + c := Nat.mod_eq_of_lt h_flag
     rw [h_mod, Nat.add_zero]
 
-/-- **HEADLINE Deliverable B — dirty-flag read bit theorem.**  At each
+/-- **Dirty-flag read bit theorem.**  At each
 read position `q_start + 2*i + 2` for `i < bits`, the dirty-flag
 candidate's output bit is `false`. -/
 theorem sqir_style_modAddConst_dirtyFlag_read_bit
@@ -211,7 +221,7 @@ theorem sqir_style_modAddConst_dirtyFlag_frame_outside
   · rw [cuccaro_n_bit_adder_full_frame_above bits q_start _ q h_above]
     rw [cuccaro_prepareConstRead_at_other bits q_start c q h_q_not_read]
 
-/-- **HEADLINE Deliverable C — dirty-flag state equality.**  As a
+/-- **Dirty-flag state equality.**  As a
 function, the post-dirty-flag state equals
 `update (cuccaro_input_F false 0 ((x+c) % N)) flagPos (decide(N ≤ x+c))`.
 -/
@@ -230,7 +240,7 @@ theorem sqir_style_modAddConst_dirtyFlag_state_eq
   funext q
   have h_xc_mod_N_lt : (x + c) % N < 2 ^ bits := Nat.lt_of_lt_of_le (Nat.mod_lt _ hN_pos) hN
   by_cases hq_flag : q = flagPos
-  · -- flagPos: use Tick 60 flag_value (general).
+  · -- flagPos: use `sqir_style_modAddConst_dirtyFlag_flag_value_general`.
     rw [hq_flag, update_eq]
     exact sqir_style_modAddConst_dirtyFlag_flag_value_general bits q_start N c x flagPos
       hbits hN_pos hN hN2 hx hc h_flag_distinct hflag_out

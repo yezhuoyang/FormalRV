@@ -1,33 +1,18 @@
-/-
-  FormalRV.Arithmetic.ModExp.ModExpResource — EXACT T-counts of two concrete mod-exp-shaped
-  `Gate` IR chains.  The counts are exact and machine-checked; the LABELS below are carefully
-  honest about what each chain is (a counting audit, 2026-06-03, flagged earlier overclaims).
-
-  TWO chains, TWO numbers — do NOT confuse them:
-
-  * `shorModExp` (this section): chains the OUT-OF-PLACE `modmult_const_gate` (8·bits²
-    Toffoli/step).  T-count EXACTLY `112·bits³` (= 16·bits³ Toffoli; `16·2048³ =
-    137 438 953 472`).  This is a COUNTING MODEL only: an out-of-place multiplier writes
-    `a·x` into a FRESH accumulator with no feedback, so a chain of them does NOT compute
-    modular exponentiation.  It is NOT the term the verified Shor algorithm uses.  Keep it
-    only as the per-step structural skeleton.
-
-  * `shorModExpVerified` (below): chains the IN-PLACE verified oracle `modmult_MCP_gate`
-    (16·bits² Toffoli/step) — the term the verified Shor theorem actually uses.  T-count
-    EXACTLY `224·bits³` (= 32·bits³ Toffoli; `32·2048³ = 274 877 906 944` = 2× the above, the
-    in-place forward+uncompute factor).  This is the honest verified-oracle arithmetic figure.
-
-  HONEST STATUS (CLAUDE.md "semantic correctness before resource counts"): the COUNTS are
-  exact, but NEITHER chain has a proof that it computes `a^x mod N`.  Each per-step multiplier
-  is semantically verified (`const_gate`: (a·m)%N decode; `MCP`: MultiplyCircuitProperty), but
-  the chain-realizes-modular-exponentiation theorem is NOT proved here (the verified mod-exp
-  semantics lives in `Shor_correct_verified_no_modmult_axioms` via `controlled_powers`, a
-  DIFFERENT BaseUCom-level term — no bridge to these Gate chains yet).  So both chains are
-  SCAFFOLDED (count-only), and the `2·bits` exponent-register multiplicity is structural.
-
-  EXACT counts derived by induction (math — the 2048 circuit is never built), no `sorry`/`axiom`.
--/
 import FormalRV.Arithmetic.ModMult
+
+/-!
+# Exact T-counts of two mod-exp-shaped modular-multiplier chains
+
+This module proves exact T-counts, by induction on the chain length, of two chains of `2·bits`
+modular multipliers. `shorModExp` chains the out-of-place `modmult_const_gate` and has T-count
+`112·bits³` (`tcount_shorModExp`); it is a counting model only, because an out-of-place multiplier
+has no feedback, so the chain does not compute modular exponentiation. `shorModExpVerified` chains
+the in-place verified oracle `modmult_MCP_gate`, the term the verified Shor theorem uses, and has
+T-count `224·bits³` (`tcount_shorModExpVerified`), twice the first. Neither chain is proved here to
+compute `a^x mod N`: the verified modular-exponentiation semantics lives in
+`Shor_correct_verified_no_modmult_axioms`, a different `BaseUCom`-level term with no bridge to
+these chains, so both are count-only and the `2·bits` multiplicity is structural.
+-/
 
 namespace FormalRV.Arithmetic
 

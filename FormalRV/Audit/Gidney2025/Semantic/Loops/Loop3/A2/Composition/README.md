@@ -10,11 +10,9 @@ Compose the actual call sequence from its callees’ parsed pre/postconditions. 
 <summary>Proof modules (19)</summary>
 
 - [HoareLoop3A2Admission](HoareLoop3A2Admission.lean)
-- [HoareLoop3A2Bound](HoareLoop3A2Bound.lean)
 - [HoareLoop3A2Call](HoareLoop3A2Call.lean)
 - [HoareLoop3A2Callees](HoareLoop3A2Callees.lean)
 - [HoareLoop3A2Calls](HoareLoop3A2Calls.lean)
-- [HoareLoop3A2CandidateBound](HoareLoop3A2CandidateBound.lean)
 - [HoareLoop3A2CoherentParentCall](HoareLoop3A2CoherentParentCall.lean)
 - [HoareLoop3A2InnerHandoff](HoareLoop3A2InnerHandoff.lean)
 - [HoareLoop3A2InnerInvariant](HoareLoop3A2InnerInvariant.lean)

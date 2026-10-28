@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StateCore
 
-/-! Decode the repaired outer-loop guard once and partition its actual local and
-persistent records. The full step's admission follows at each executed (j,k). -/
+/-!
+# Outer-loop guard layout of the third loop
+
+This module decodes the outer-loop guard once and partitions its actual local and persistent records.
+`stepSize`, `firstSize`, `roundSize`, `stepBase` and `slot` give the allocation, `Layout` collects the fields
+and `layout_of_requires` reads every one from a clause of the outer source `requires`. `step_records` and
+`step_requires` show that each executed step `(j, k)` receives its own scratch interval and persistent slot,
+with its copied windows in the declared outer storage.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

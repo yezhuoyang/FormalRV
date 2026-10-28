@@ -1,6 +1,12 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordChannelFrame
 
-/-! A final measurement makes its record classical on the full state, including scratch. -/
+/-!
+# Final measurements make records classical on the full state
+
+This module proves that a final measurement makes its record classical on the full state, including
+scratch. `branch_classical`, `classical_add` and `classical_avoids` are the closure lemmas, and
+`classical_meas` is the measurement result.
+-/
 
 set_option autoImplicit false
 

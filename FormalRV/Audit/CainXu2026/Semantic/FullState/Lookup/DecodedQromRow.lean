@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecLower
 
+/-!
+# Decoded lookup: `decodedQROMSegCoh`'s row, proved
+
+This module proves the row of Cain–Xu's decoded lookup. `dq_state` follows the lowered command stage by
+stage on every superposition of the admitted words, the un-levels' records forgotten; `dq_final` reads the
+output word, `dq_block` is the row of the lowered lookup at GE2021's table, and `dq_parsedCall` is the
+parsed `decodedQROMSegCoh` call and its row: every parsed call elaborated at fuel 17 or more lowers to a
+command that meets the row. The rows of `cxLaRunwayAt`, `cxLaAt` and the modular exponentiation rest on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 

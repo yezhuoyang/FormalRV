@@ -1,6 +1,18 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Summary.ResourceProof
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 
+/-!
+# Gidney 2025 admissibility witness point
+
+This module fixes the point at which the parsed Gidney 2025 top `requires` is shown to hold. It re-binds the
+top spec and define table and pins them to the resource lane's (`gAdmTopReq_is_gTopReq`,
+`gAdmDefs_is_gDefs`), indexes the conjuncts of the parsed `requires` (`leaves`, `leaf`, `conjunct_count`),
+and builds the witness: the layout names `admLayout`, the instance parameters `admParams` (the fixture's
+modulus, shift and two bases), the stored logarithms `dwW`, the instance tables `admTables` and arrays
+`admArrs`, and the witness context `admCtx`, with one value lemma per parameter (`adm_dim`, `adm_P`,
+`adm_cl`, ...). `WitnessTablesAt` and `ResourceWitnessConjuncts` build on it.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 40000
@@ -17,7 +29,7 @@ The instance is data of the context. The witness takes the 40-bit fixture as its
 (`admParams`), the prime/generator tables `Pmod = pAtN`, `Gpr = gpAtN`, and the window
 discrete-logarithm table `DLW` holding the logarithms of the window products at the witness
 indices `i < P = 6`, `j < W1 = 2`, `a < 2^w1 = 4` (`dwW`; `admArrs`). `admTables` packages them.
-All six fixture primes are used (2026-10-10, finding S2): their product is at least `modN^W1`
+All six fixture primes are used: their product is at least `modN^W1`
 and is within `modN / 2^f` of a multiple of `modN`, and `trunc = modN // 2^shT = 730295`.
 -/
 

@@ -1,11 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundUse
 
 /-!
-The round's admission cells for its two halves, and the canonical reading of an
-admitted label as a half's member label. A label meeting HalfA's cells is HalfA's member at its
-own spectator word, window and residue with accumulator `0`; a label meeting HalfB's cells is
-HalfB's member at its own words. The halves' exit maps change a label only on the accumulator
-rail and the half's record band.
+# Round admission cells and canonical half members
+
+This module gives the round's admission cells for its two halves (`cellsA`, `cellsB`, spelled out by `ZA` and
+`ZB`), and the canonical reading of an admitted label as a half's member label. A label meeting HalfA's cells
+is HalfA's member at its own spectator word, window and residue with accumulator `0` (`canonA`); a label
+meeting HalfB's cells is HalfB's member at its own words (`canonB`). The halves' exit maps change a label only
+on the accumulator rail and the half's record band.
 -/
 
 set_option autoImplicit false

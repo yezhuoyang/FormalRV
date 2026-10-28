@@ -2,10 +2,15 @@ import FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
 import FormalRV.QParamSpecSys.Core.BoundsProofs
 
 /-!
-Whole-program budget and scheduling bounds over the existing strict resource certificate.
-The service-area argument reuses BoundsProofs.sum_indicator, with precisely the weights and
-windows used by MachineContract. Retiming preserves every instruction field except its start.
-These are resource theorems; an OCaml/QEC semantic compilation equation is a separate premise.
+# Whole-program budget and scheduling bounds
+
+This module proves whole-program budget and scheduling bounds over the strict resource certificate. The
+service-area argument reuses `BoundsProofs.sum_indicator` with precisely the weights and windows used by
+`MachineContract` (`work`, `work_eq_integral`, `work_le_capacity_time`, `data_qubit_floor`). Retiming
+preserves every instruction field except its start (`withoutStart`, `SameInstructions`,
+`work_invariant`, `every_schedule_work_floor`, `every_schedule_operation_floor`). The `Certificate`
+structure gives `upper_bounds` and `all_machine_services`. These are resource theorems; an OCaml or QEC
+semantic compilation equation is a separate premise.
 -/
 
 namespace FormalRV.QParamSpecSys.ProgramResourceBounds

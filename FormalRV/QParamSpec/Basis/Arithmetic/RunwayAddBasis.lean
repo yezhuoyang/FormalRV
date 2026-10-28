@@ -1,26 +1,14 @@
-/-
-  FormalRV.QParamSpec.Basis.RunwayAddBasis — **THE RUNWAY LAYOUT, AND WHY THE PIECES
-  DO NOT SEE EACH OTHER.**
-
-  A *runway* add is one loop over `P` independent adders, piece `p` using
-      acc band  `[runBase + p*pieceLen, runBase + (p+1)*pieceLen)`
-      add band  `[runBase + P*pieceLen + p*(pieceLen+1), … + pieceLen)`
-      carry     `runBase + P*pieceLen + p*(pieceLen+1) + pieceLen`.
-
-  **THE SPEC QUANTIFIES ONE PIECE AND THE CIRCUIT RUNS ALL OF THEM.**  `gRunwayAdd`'s `ensures`
-  names only piece `p`'s acc band and EVERY piece's carry, so the row is false unless the other
-  `P-1` trips provably leave piece `p` alone.  That is what this module is: the layout, the
-  disjointness, and the fold invariant — all of it arithmetic about `runBase/P/pieceLen`, none of it
-  about a gadget table or a paper.
-
-  WHY SHARED: `GE2021.prog`'s `gRunwayAdd` and `CainXu2026.prog`'s `qclaRunwayAddC` use the
-  SAME layout — only the per-piece adder differs (Cuccaro vs carry-lookahead).  §1–§2 below are
-  stated about an ARBITRARY per-piece `Gate` family with a frame hypothesis, so the QCLA row can
-  reuse them the day `qclaCarry` closes.  §3 instantiates at the relocated Cuccaro adder.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
+
+/-!
+# Runway adder layout and piece independence
+
+This module proves the layout facts of a runway add, one loop over `P` independent adders at fixed
+offsets from `runBase`, as used by `GE2021.prog`'s `gRunwayAdd` and `CainXu2026.prog`'s `qclaRunwayAddC`.
+It defines the accumulator and addend bands (`raAcc`, `raAdd`) and proves their disjointness, the frame
+of one piece's trip on every other piece (`raGt_frame`), the fold in which piece `p` sees exactly one
+trip (`raFold`), well-typedness and the encoding facts a row reads (`raEnc_acc`, `raEnc_carry`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -33,7 +21,7 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisRelocAdder
 
-/-! ## §1 THE LAYOUT, AND ITS DISJOINTNESS
+/-! ## §1 The layout, and its disjointness
 
 Every bound here is NONLINEAR (`p * pieceLen` against `j * pieceLen`), so `omega` cannot see any
 of it on its own.  The shape of each proof is the same: turn the ONE product comparison into a
@@ -139,8 +127,7 @@ induction below carries the three facts that make the step go through — piece 
 `p`'s add, and EVERY piece's carry — because dropping any one of them breaks the next step:
 the carry band is what `relocated_sumCorrect` and `relocated_ancRestored` both need as input. -/
 
--- `applyNat_ascGate_zero` / `_succ` MOVED to `BasisRail` §12b (2026-08-26): they are
---   generic `ascGate` facts, and `Corpus.MulConstBasis` needed them too.  Resolved
+-- `applyNat_ascGate_zero` / `_succ` are generic `ascGate` facts in `BasisRail` §12b, resolved
 --   below through this file's `open ... BasisRail`.
 
 set_option maxHeartbeats 1000000 in
@@ -236,7 +223,7 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
           exact ihc j hj
 
 
-/-! ## §4 WELL-TYPEDNESS, AND THE `assumes` ASSIGNMENT
+/-! ## §4 Well-typedness, and the `assumes` assignment
 
 Both are read straight off the block's own `requires`: `runBase + regWidth ≤ dim` is what bounds
 every piece, and the three read-off lemmas are what §3's induction takes as its base case. -/
@@ -320,7 +307,7 @@ theorem raRun (runBase P pieceLen p x y : Nat) (hp : p < P)
   exact ⟨fun i hi => by rw [ha i hi, if_pos hp], hc⟩
 
 
-/-! ## §5 THE THREE FACTS A ROW READS OFF THE BAND SHAPES
+/-! ## §5 The three facts a row reads off the band shapes
 
 `Band.wires` computes a strided band's CELL COUNT as `(hi - lo + st - 1) / st` and a row must not
 re-derive it — but it does have to be SHOWN equal to `P`, and for the carry band that is a genuine
@@ -358,5 +345,3 @@ theorem raCar_lt_top (runBase P pieceLen j : Nat) (hj : j < P) :
 
 
 end FormalRV.QParamSpec.BasisRunwayAdd
-
--- reparse-2026-08-29

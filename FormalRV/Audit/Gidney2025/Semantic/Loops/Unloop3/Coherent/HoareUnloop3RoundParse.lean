@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFacts
 
 /-!
-The round row's parsed `assumes` and `ensures` as finite superpositions over the
-members `(z, dlog)`: the member labels are `inLab`/`outLab`, the `ensures` coefficient carries
-`(-1)^(l3PhaseRound + Σ_k saved bits)`, the `assumes` names every wire and the `ensures` leaves
-exactly the round's record band unnamed.
+# Round row's parsed assumes and ensures as finite superpositions
+
+This module reads the round row's parsed `assumes` and `ensures` as finite superpositions over the members
+`(z, dlog)`: the member labels are `inLab`/`outLab` (`rd_in_basis`, `rd_out_basis`), the `ensures` coefficient
+carries `(-1)^(l3PhaseRound + Σ_k saved bits)`, the `assumes` names every wire and the `ensures` leaves
+exactly the round's record band unnamed. `rd_fam_vector` and `rd_amp` give the two-index family's vector and
+amplitude.
 -/
 
 set_option autoImplicit false

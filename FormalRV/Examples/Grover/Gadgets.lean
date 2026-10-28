@@ -1,51 +1,28 @@
-/-
-  FormalRV.Examples.Grover.Gadgets — **THE GADGETS' OWN SPECS, AS PARSES — AND THE PROGRAM'S SPEC
-  PROVED *FROM* THEM.**
-
-  ## THE GAP THIS CLOSES
-
-  Owner, 2026-08-21: *"you need to prove the specs of all gadgets, not just the spec for program.
-  And using the specs proved for all gadgets to prove the final specs for the program."*
-
-  **AND UNTIL THIS FILE, `FormalRV/Examples/Grover/GroverLegacy.prog` CARRIED EXACTLY ONE SPEC BLOCK.**  The
-  file DEFINES three gadgets — `groverOracle`, `mcz`, `andChain` — and none of them had an
-  obligation of any kind.  `qparmspec_def NAME from "…" for "<unit>"` could always select a gadget
-  block; there was simply nothing to select.  So the program's `resource` line was an unexplained
-  closed form: `2*n + k*(4*n + 2*zeroBits(n,s) + 6)` with no account of WHERE the terms came from.
-
-  ## WHAT "PROVED FROM THE GADGETS" MEANS HERE, PRECISELY
-
-  A gadget's parsed `resource` block writes all five `Cost` keys, so `specCostOK` on it
-  **determines that gadget's `Cost`** — there is nothing left free.  `grover_resource_composes`
-  (§4) therefore takes the gadgets' obligations as HYPOTHESES and derives the program's, with the
-  program's own structure supplying only the glue:
-
-      program  =  2n·clifford  +  k · (oracle + diffusion)  +  n·meas
-      diffusion =  4n·clifford  +  mcz
-
-  Eliminating `diffusion` (it is inlined in the shipped program, and `Programs.groverDiffusion` is
-  a `rfl`-pinned sub-term, not a second source) leaves the program's cost a function of `oracle`
-  and `mcz` alone.  Change a gadget's number and the PROGRAM's column goes red.
-
-  ## AND THE COMPOSITION EXPLAINS THE CORPUS'S ERROR RATHER THAN JUST RECORDING IT
-
-  `FormalRV/QParamSpec/QParam/Grover.prog` prices a `CZ` at ONE Clifford where `crzCost` prices it at THREE.  Under
-  composition that single wrong price predicts every observed gap exactly:
-
-  | unit | corpus `clifford` | Lean | gap | CZs |
-  |---|---|---|---|---|
-  | `andChain` | `0` | `0` | **0** | 0 |
-  | `mcz` | `1` | `3` | 2 | 1 |
-  | `groverOracle` | `2*zeroBits + 1` | `2*zeroBits + 3` | 2 | 1 (its `mcz`) |
-  | `program` | `… + 2` | `… + 6` | `4*k` | 2 per iteration |
-
-  `andChain` agreeing EXACTLY is the control: the corpus is not randomly wrong, it has one wrong
-  price, and the gadget hierarchy propagates it.
--/
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.Examples.Grover.Parsed
+
+/-!
+# Grover gadget resource specs and the program's resource line composed from them
+
+This module reads the `resource` blocks of the three Grover gadgets `groverOracle`, `mcz` and `andChain` from
+`FormalRV/Examples/Grover/GroverLegacy.spec` with `qparmspec_def` (`oracleReq`, `mczReq`, `andChainReq`) and
+proves each gadget's cost column against the parse (`oracle_R_count_parsed`, `mcz_R_count_parsed`,
+`andChain_R_count_parsed`), with the `*_holds` forms tying that cost to the gadget's own elaboration. The main
+theorem `grover_resource_composes` takes the oracle and `mcz` obligations as hypotheses and derives the
+program's `specCostOK` from the program structure `2n · clifford + k · (oracle + diffusion) + n · meas`, where
+the inlined diffusion is `4n · clifford + mcz`; `grover_composed_cost_is_groverCost` instantiates it at the
+proved gadget costs. Only the `resource` column is composed: the gadgets' `assumes`/`ensures` lines and the
+Toffoli depth are not.
+
+Each gadget's parsed `resource` block writes all five `Cost` keys, so `specCostOK` on it determines that
+gadget's `Cost`: the program's cost is then a function of the oracle and `mcz` costs alone, and changing a
+gadget's number breaks the program's column. The diffusion is inlined in the shipped program;
+`Programs.groverDiffusion` is a Lean term pinned to that sub-term by `grover_contains_the_diffusion`, not a
+second source.
+-/
+
 open FormalRV.QParamSpec
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -60,7 +37,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Grover.Spec
 open FormalRV.Examples.Grover.Parsed
 
-/-! ## §1 THE THREE GADGET BLOCKS, AS LEAN CONSTANTS
+/-! ## §1 The three gadget blocks, as Lean constants
 
 Same file, same reader, same `qparmspec_def` — only the `for` unit differs.  That the command
 already supported this and no lane used it is exactly the gap the owner named. -/
@@ -101,7 +78,7 @@ theorem gLookup_s (b : SpecBlock) (dim n k s anc rec : Nat) :
     (gCtx b dim n k s anc rec).lookupVar "s" = ((s : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtx_vars]
 
-/-! ## §2 THE THREE `resource` LINES **ARE** THE PARSE -/
+/-! ## §2 The three `resource` lines are the parse -/
 
 theorem oracle_resource_is_the_parse :
     oracleReq.resource =
@@ -146,25 +123,21 @@ theorem gadget_resources_are_fully_meant :
     simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hk
     rcases hk with ⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩ <;> rfl
 
-/-! ## §3 EACH GADGET'S `R_count` COLUMN, PROVED AS THE PARSE
+/-! ## §3 Each gadget's `R_count` column, proved as the parse
 
-**HEADER CORRECTED 2026-08-21.  IT PREVIOUSLY CLAIMED "each is the lane's own cost lemma …
-carried across.  Nothing is re-measured", AND THAT WAS FALSE AS SHIPPED.**  The theorems in this
-section prove `specCostOK <g>Req … (<g>Cost n …)` where `<g>Cost` is a **hand-written `def` in this
-file**, and `andChain_cost` / `mcz_cost` / `groverOracle_cost` appeared nowhere but in prose.
+The theorems in this section prove `specCostOK <g>Req … (<g>Cost n …)` where `<g>Cost` is a
+hand-written `def` in this file.  `specCostOK` takes a bare `Cost` and never mentions a `Circ`, so
+§3 alone says
 
-THE DISTINCTION IS THE WHOLE POINT OF THE COLUMN.  `specCostOK` takes a **bare `Cost`** and
-never mentions a `Circ` (`QParamMeaning.lean:449`).  So §3 alone says
+  *"the parsed block evaluates to these numbers"*
 
-  *"the parsed block EVALUATES to these numbers"*
+and not
 
-and NOT
-
-  *"the GADGET COSTS these numbers"*.
+  *"the gadget costs these numbers"*.
 
 Without §3b below, a `<g>Cost` `def` that drifted from the gadget would leave every theorem here
-green — the same shape as `specCostOK`'s empty-`resource` vacuity, one level up.  §3b is the weld,
-and it is where `andChain_cost`, `mcz_cost` and `groverOracle_cost` are actually consumed. -/
+green — the same shape as `specCostOK`'s empty-`resource` vacuity, one level up.  §3b ties the two
+together, and it is where `andChain_cost`, `mcz_cost` and `groverOracle_cost` are consumed. -/
 
 /-- The `Cost` a gadget's parsed block names.  Written as a `def` so §4 can state the
     composition over it rather than over an inline record literal. -/
@@ -248,7 +221,7 @@ theorem oracle_R_count_parsed (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', oracleCost])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', oracleCost])
 
-/-! ## §3b **THE WELD — THE GADGET REALLY COSTS WHAT ITS BLOCK SAYS**
+/-! ## §3b The weld — the gadget really costs what its block says
 
 THIS SECTION WAS MISSING, AND WITHOUT IT §3 WAS AN OVERCLAIM.  Each theorem below carries the
 EXISTENTIAL WITNESS that the gadget's own elaboration prices, and pins that price to the parsed
@@ -303,7 +276,7 @@ theorem oracle_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
     (by rw [env_n]; exact hn), env_n, env_s]
   rfl
 
-/-! ## §4 **THE PROGRAM'S SPEC, FROM THE GADGETS' SPECS**
+/-! ## §4 The program's spec, from the GADGETS' specs
 
 THIS IS THE THEOREM THE OWNER ASKED FOR, AND ITS HYPOTHESES ARE WHAT MAKE IT ONE.  `cO` and `cM`
 are ARBITRARY `Cost`s; all that is assumed of them is that they satisfy the two GADGETS' parsed
@@ -379,7 +352,7 @@ theorem grover_resource_composes (dim n k s anc rec : Nat) (hn : 2 ≤ n) (cO cM
   rw [hcomp]
   exact grover_specCostOK_at_groverCost dim n k s anc rec hn
 
-/-! ### WHY THERE IS NO `grover_R_count_parsed_of_gadgets`, AND WHY THAT IS THE HONEST ANSWER
+/-! ### Why there is no `grover_R_count_parsed_of_gadgets`, and why that is the honest answer
 
 I wrote one, and then deleted it, because **its hypotheses were unused**.  The shape was
 
@@ -414,25 +387,25 @@ theorem grover_composed_cost_is_groverCost (dim n k s anc rec : Nat) (hn : 2 ≤
   grover_resource_composes dim n k s anc rec hn _ _
     (oracle_R_count_parsed dim n k s anc rec hn) (mcz_R_count_parsed dim n k s anc rec hn)
 
-/-! ## §V WHAT THIS FILE DOES **NOT** CLAIM
+/-! ## §V What this file does not claim
 
-**ONLY THE `resource` COLUMN IS PORTED FOR THE GADGETS.**  Their `assumes`/`ensures` in
-`FormalRV/QParamSpec/QParam/Grover.prog` are superposition kets over a DECLARED amplitude family (`∀α .`,
-`Σ x < 2^n . α(x) * …`), and `andChain`'s `ensures` cites `andChainOut` — a RECURSIVE `define`,
-hence fuel-bounded.  Those lines are expressible (a superposition IS rank-one, so `specTriple`'s
-general-ket branch applies) but each needs a real semantic proof, and `andChain`'s needs the fuel
-side condition made explicit.  Writing them unproved would be honest; writing them and letting the
-recursive call read `0` would not.
+Only the `resource` column is proved for the gadgets.  Their `assumes`/`ensures` in
+`FormalRV/Examples/Grover/GroverLegacy.spec` are superposition kets over a declared amplitude
+family (`∀α .`, `Σ x < 2^n . α(x) * …`), and `andChain`'s `ensures` cites `andChainOut` — a
+recursive `define`, hence fuel-bounded.  Those lines are expressible (a superposition is rank-one,
+so `specTriple`'s general-ket branch applies) but each needs a real semantic proof, and
+`andChain`'s needs the fuel side condition made explicit.
 
-**`groverDiffusion` IS NOT A UNIT OF THE SHIPPED FILE.**  The program inlines it, and
-`FormalRV.QParamSpec.Programs.groverDiffusion` is a Lean term PINNED to that sub-term by
+`groverDiffusion` is not a unit of the program file.  The program inlines it, and
+`FormalRV.QParamSpec.Programs.groverDiffusion` is a Lean term pinned to that sub-term by
 `grover_contains_the_diffusion` (`rfl`).  So the composition above eliminates it in favour of
-`4n·clifford + mcz` rather than citing a gadget block that does not exist.  If the file ever grows
-a `gadget groverDiffusion`, §4 should cite it instead.
+`4n·clifford + mcz` rather than citing a gadget block that does not exist; a
+`gadget groverDiffusion` in the file would be cited by §4 instead.
 
-**`R_depth` IS NOT COMPOSED.**  `Layering.toffoliDepth` is not additive over `⨾` in general (that
-is the whole content of a parallelism claim), so the program's `toffdepth` does NOT follow from the
-gadgets' by arithmetic. It stays `FormalRV.Examples.Grover.Parsed.grover_R_depth_parsed_holds`, proved directly. -/
+`R_depth` is not composed.  `Layering.toffoliDepth` is not additive over `⨾` in general (that is
+the content of a parallelism claim), so the program's `toffdepth` does not follow from the
+gadgets' by arithmetic.  It is `FormalRV.Examples.Grover.Parsed.grover_R_depth_parsed_holds`,
+proved directly. -/
 
 end FormalRV.Examples.Grover.Gadgets
 

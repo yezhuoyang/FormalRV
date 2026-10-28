@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTrip
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentInnerCall
 
 /-!
-One step of the coherent `gLoop3` row's outer trip as a record-writing branch stage.
-The step's parsed row, read at the parent's call context, moves every reading's branch from the
-trip family after `k` steps to the family after `k + 1` steps: its saved reading is appended to the
-key, its borrow sign to the amplitude, and its local record band joins the forgotten bands.
+# One step of a coherent gLoop3 trip as a branch stage
+
+This module proves one step of the coherent `gLoop3` row's outer trip as a record-writing branch stage. The
+step's parsed row, read at the parent's call context, moves every reading's branch from the trip family after
+`k` steps to the family after `k + 1` steps: its saved reading is appended to the key, its borrow sign to the
+amplitude, and its local record band joins the forgotten bands. `tripAmp` and `tripLab` are the trip family's
+amplitudes and labels, and `step_stage` is the step from its parsed row alone.
 -/
 
 set_option autoImplicit false

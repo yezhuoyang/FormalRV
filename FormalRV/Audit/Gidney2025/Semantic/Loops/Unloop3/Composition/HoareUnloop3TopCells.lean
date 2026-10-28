@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3TopLowering
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzCells
 
-/-! # `gUnloop3`: THE ROW, ON THE CELLS RAIL
+/-! # `gUnloop3`: the row, on the cells rail
 
 The unit's `requires` discharges every round's geometry (§1 — the chain's arithmetic: windows fit
 their registers, every slot lies above every band), so the rounds are their parsed ROW
@@ -43,7 +43,7 @@ open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder
 
-/-! ## §1 THE UNIT'S `requires` DISCHARGES EVERY ROUND -/
+/-! ## §1 The unit's `requires` discharges every round -/
 
 /-- the unit's eighteen `requires` conjuncts, as ℕ facts -/
 structure TopLayout (v : String → Nat) : Prop where
@@ -240,7 +240,7 @@ theorem geometry_of_top (v : String → Nat) (h : TopLayout v) : Geometry' v := 
     have := h.band_rec
     omega
 
-/-! ## §2 THE DLOG WORD RIDES THROUGH THE ROUNDS -/
+/-! ## §2 The dlog word rides through the rounds -/
 
 /-- the dlog rail -/
 def dlogW (v : String → Nat) (dlog : Nat) : List (Nat × Bool) :=
@@ -286,7 +286,7 @@ theorem avoids_useq_right {dim q : Nat} {a b : BaseCom dim} (h : ComAvoids q (Co
   cases h; assumption
 
 
-/-! ## §3 THE TAIL'S CELL PIECES -/
+/-! ## §3 The tail's cell pieces -/
 
 /-- one release's record count -/
 def relC (v : String → Nat) : Nat := 2 ^ v "w3" - v "w3" - 1
@@ -435,7 +435,7 @@ theorem ppZ_split (p : Nat × Bool) : p ∈ ppZ v ↔ p ∈ ppLoZ v ∨ p ∈ pp
 
 end geometry
 
-/-! ## §4 THE TEN STATEMENTS -/
+/-! ## §4 The ten statements -/
 
 /-- the unit's own value map satisfies the step's `Layout` at every round's trip: the address
 and product geometry the tail's own statements need, read once at trip `(0, 0)` -/
@@ -731,7 +731,7 @@ theorem t7 (v : String → Nat) (h : TopLayout v) (tb : Nat → Nat) (L : List (
   exact satCells_outerOf L hL f f hf hf
 
 
-/-! ## §5 THE WHOLE UNIT ON THE CELLS RAIL -/
+/-! ## §5 The whole unit on the cells rail -/
 
 theorem relH_eq (v : String → Nat) (h : TopLayout v) :
     relHCmd v = PPRelease.ppReleaseCom (v "dim") (v "w3") (v "addrBase" + v "w3")
@@ -743,7 +743,7 @@ theorem relH_eq (v : String → Nat) (h : TopLayout v) :
   rw [e]
 
 
-/-! ## §6 THE PARSED ROW -/
+/-! ## §6 The parsed row -/
 
 def resBand : Band :=
   .strided .q ((SExpr.var "resBase").add (.lit 1))

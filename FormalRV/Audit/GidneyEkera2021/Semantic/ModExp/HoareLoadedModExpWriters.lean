@@ -5,9 +5,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
 /-!
-The actual outer modular-exponentiation quantum assertions, with all complex
-amplitudes, both arithmetic words, the full exponent word, and correlated
-spectators. This owner reuses the common finite-family writer envelope.
+# The outer modular-exponentiation quantum assertions as a finite family
+
+This module reads the outer modular-exponentiation quantum assertions of the source, with all complex
+amplitudes, both arithmetic words, the full exponent word and correlated spectators, through the common
+finite-family writer envelope. `familyKet` and `familyContext` are the parsed family and its context,
+`familyKet_toVec` evaluates it, and `familyKet_density` shows it denotes the coherent density family
+`writerFamily`. The band endpoints (`pEnd`, `zoneEnd`, `recordEnd`), the writer values
+(`sourceWriter`, `normalValue`) and the decoded `Layout` with `Layout.family` give its normal form.
 -/
 
 set_option autoImplicit false

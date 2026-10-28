@@ -2,8 +2,16 @@ import FormalRV.Compile.Register.Disjoint.DisjointRebindingChart
 import FormalRV.Compile.Register.ResourceRebinding
 import FormalRV.Compile.Register.SpectatorReset
 
-/-! The common source/resource coordinates implement quantum reset after rebinding.
-Source coherence, old destination entanglement, and all discarded spectators are included. -/
+/-!
+# Quantum reset after rebinding on disjoint source and resource coordinates
+
+This module proves that the common source/resource coordinates implement quantum reset after a source
+port is rebound. It defines the joint coordinate map `joint` and the observed states `before` and
+`after`, relates them to the register by `before_reindex` and `after_reindex`, and proves the reset
+law `reset` together with its packed forms `packed_reset` and `reset_packed` (through `sourceRest`).
+Source coherence, entanglement with the old destination, and all discarded spectators are included.
+-/
+
 namespace FormalRV.Compile.DisjointRebindingQuantum
 
 open PreparationExecution EncodedBlockReset

@@ -1,6 +1,14 @@
 import FormalRV.QParamSpecSys.CallLeases.CallMemorySeparation
 
-/-! Recover an actual callee partition from the shared borrowed view and private frames. -/
+/-!
+# Callee partitions from the shared borrowed view
+
+This module recovers an actual callee partition from the shared borrowed view and the private frames.
+`Agrees`, `CoversPrivate` and `foreign` describe a callee's view; `physical_partition` and
+`foreign_separate` split the physical ledger, `internal_step`, `run_live_origin`,
+`private_prefix_covered`, `rebase_covered` and `local_prefix_covered` follow it through the callee, and
+`entry_view_exact` and `entry_view` give the view at entry.
+-/
 namespace FormalRV.QParamSpecSys.CallBorrowedView
 open FormalRV.System.SysProg Lifetimes CallLifetimeContract CallMemoryRefinement
 open CallMemoryReturn CallMemorySeparation

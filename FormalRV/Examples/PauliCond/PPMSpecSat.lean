@@ -1,32 +1,3 @@
-/-
-  FormalRV.Examples.PauliCond.PPMSpecSat
-  ──────────────────────────────────────
-  **`PauliCond` — THE CONDITIONAL SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
-
-  | program | the arm it forces |
-  |---|---|
-  | `for 0≤i<n: if bit(cst,i): X(i)` | `ite` |
-
-  This is one rung of the five-rung Pauli ladder.  The ladder's shared reasoning — why these five
-  are provable at all, what they do NOT depend on, and the three things a reader should check — is
-  in `FormalRV/Examples/PauliLadder.lean`, which also conjoins all five in one statement.
-
-  THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
-  2026-10-03): the source's exact row read in the `.qppm`'s own definitions, beside the row the
-  `.qppm` prints (`…Spec_artifact`, its own `within ||Tr_anc(.)||_1` bound); §T proves in the kernel
-  that the printed row is the exact row transported.  Nothing is hand-written.
-
-  THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
-
-  THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
-  `ppmDenote … = src.toBaseCom …`, which is FALSE here for a structural reason: the compiled
-  program carries a seed `skip` and a placement offset the source does not.  `specTriple` reads the
-  command only through `c_eval C ρin`, so the honest hypothesis is `c_equiv`.
-
-  NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
-  unsatisfiable `requires` makes the obligation TRUE and empty.
--/
-
 import FormalRV.QParamSpecPPM.Semantics.Obligation
 import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
@@ -36,6 +7,18 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Semantics.FoldInduction
 import FormalRV.QParamSpecPPM.Capsules.FrameLeaf
 import FormalRV.Examples.PauliCond.Proof
+
+/-!
+# `PauliCond` satisfies its `.qppm` spec
+
+This module proves that the compiled artifact `FormalRV/Examples/PauliCond/PauliCond.qppm` satisfies its spec
+for the program `for 0≤i<n: if bit(cst,i): X(i)`, the conditional rung of the Pauli ladder, at every `n` and
+`cst`. It reads the artifact and its source row (`condQppm`, `condSpec`), shows the `.qppm` spec is the `.prog`
+spec column by column (`cond_columns`), derives the band bound from the precondition (`cond_pre_gives_le`),
+computes the lowering (`cond_lowers`), and proves `cond_ppmSpecSat` with the satisfiability witness
+`cond_is_satisfiable`. It also proves `cond_artifact_is_the_compilation`, binds the wrong artifact
+`PauliCondBadPolarity.qppm` that `PauliLadder` shows refused, and proves `condSpec_transport`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -67,7 +50,7 @@ theorem cond_columns :
   ∧ condSpec.assumes = condReq.assumes ∧ condSpec.ensures = condReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §7 RUNG 4 — `PauliCond`, A PARAMETRIC CONDITIONAL
+/-! ## §7 Rung 4 — `PauliCond`, a parametric conditional
 
 `toBaseCom`'s `ite` arm takes the branch that RUNS, so the compiled fold's body is an `if` over
 the same `testBit` the source tests.  `93` is the general form of the four pure-frame constant-load
@@ -149,16 +132,16 @@ theorem cond_artifact_is_the_compilation :
 
 qppm_file_def badPolQppm   from "FormalRV/Examples/PauliCond/PauliCondBadPolarity.qppm"
 
-/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows
 
-Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
+Each artifact row carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
 SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
 (`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
 kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
 logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
-pI * N_I` for the program) and no synthesis budget.  Everything proved above about the exact rows
-is unchanged. -/
+pI * N_I` for the program) and no synthesis budget.  Everything proved above is about the exact
+rows. -/
 
 open FormalRV.Descent.Passes in
 theorem condSpec_transport :

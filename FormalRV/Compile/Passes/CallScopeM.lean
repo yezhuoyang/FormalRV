@@ -27,10 +27,6 @@ open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.Compile.Passes.Select
 
-/-! ## §1. Names -/
-
-/-! ## §2. Agreement -/
-
 /-! ## §3. The leaves read only their own names -/
 
 variable {N : PLayout} {dataCapacity logicalWidth : Nat}

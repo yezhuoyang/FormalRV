@@ -103,13 +103,14 @@ corpus differential unchanged for listings without the new forms.
 
 ### Status
 
-- 2026-09-28: the summation algebra exists as `compiler/_scratch/vm_bigint/v44/symsum.ml`
+- 2026-09-28: the summation algebra exists as `symsum.ml` in the scratch VM v44, now
+  `ftq_vm/ocaml/symsum.ml`
   (polynomials over loop symbols, table reads and floors with rational coefficients; Faulhaber sums;
   strided prefix-sum tables; exact piecewise floors; interval bounds). `symsum_test.ml`: 8031 closed
   forms equal brute-force sums, among them nested IQFT-shaped sums and the paper point itself
   (`wExp = 5`, `nA = 2026`, 606 windows: one closed form equals the 2,562,935-term sum). Not yet
   wired into the VM (stages 1 and 4 remain), R2 or the rotation pass.
-- 2026-09-28 (later): stage 1 is in the scratch VM v44 (`compiler/_scratch/vm_bigint/v44`): listing
+- 2026-09-28 (later): stage 1 is in the scratch VM v44 (now `ftq_vm/ocaml/resource_vm.ml`): listing
   tables, sums in expressions, `step` loops, chains of symbolic starts, symbolic call spans, `case`
   dispatch, table-only call arguments lifted to one symbol, and relational bounds for triangular
   loops (a step loop's variable is bounded by expressions in the enclosing variables). Checked
@@ -120,7 +121,7 @@ corpus differential unchanged for listings without the new forms.
   216 cases (gaps, parallel work declared from an older base, `every` loops, `case` blocks and step
   loops after a base, parallel variable-length calls) plus 6 refusal controls; the earlier suites
   are unchanged.
-- 2026-09-28 (later): compiler side, in a scratch tree (`compiler/_scratch/clock`, patch scripts
+- 2026-09-28 (later): compiler side, in a scratch tree (patch scripts
   `patch_gexpr.py`, `patch_sys_ast.py`, `patch_rules2.py`, `patch_system.py`, replayable on main):
   bounded sums in time expressions (every index utility has a `Sum` arm; the binder shadows),
   `case` in the system AST (every walker), listing tables printed from a registry, and
@@ -164,9 +165,8 @@ corpus differential unchanged for listings without the new forms.
   and a run passed 165 M nodes in 95 minutes still inside it; per the scalability rule this is
   reported, not chased. The paper's system machine refuses the listing at load: the data register
   alone is 32,455,809 physical qubits (44,521 patches x 729) against 22,325,184.
-- 2026-09-28 (evening): VM steps O-Y, found by profiling the whole GE2021 program (scripts
-  `stage_o.py` ... `stage_y2.py` in `compiler/_scratch/vm_bigint/v44`; full source diff
-  `stages_p_to_u.diff` and later backups `resource_vm.pre_*.ml`). All concern parametric call
+- 2026-09-28 (evening): VM steps O-Y, found by profiling the whole GE2021 program (scratch
+  scripts `stage_o.py` ... `stage_y2.py` on v44). All concern parametric call
   summaries (a callee walked once with some formals as symbols, then instantiated per call) and
   loop partitions:
   - O, Q, V: two record bands, two qubit bands, or two operands of one instruction whose bases
@@ -334,7 +334,7 @@ corpus differential unchanged for listings without the new forms.
   layers. Both are gaps of our program and compilation, not of the paper; the .prog is owned by
   the GE2021 lane (reported, not edited).
 - 2026-09-29, the two approved changes measured (same frozen compiler flags, loose-capacity
-  machine, VM with the source record register; scratch sources in `compiler/_scratch/unlookup`).
+  machine, VM with the source record register; scratch copies of the sources).
   A recompile of the unchanged source with the same compiler is byte-identical to the listing
   measured at 5.23 years, so the differences are the changes alone.
   - XOR-combined unlookup fixup (`docs/design/RECORD_PARITY_GUARD.md` §3, `maskedPhaseParity`):
@@ -365,14 +365,14 @@ corpus differential unchanged for listings without the new forms.
     - Plain CCZ, 1000 ns routes: 246.2 days.
     - AutoCCZ: 193.8 days.
     - AutoCCZ, 100 ns routes and layered rounds: 127.3 days (382x the paper's 8 h).
-  - The VM run that admits the last listing is in progress (`compiler/_scratch/sysc/final`).
+  - The VM run that admits the last listing is in progress.
 - 2026-09-29, GE2021 fits the paper's system machine. The listing is compiled from the combined
   GE2021 source switch staged by formalrv-3c: one address zone, the parity unlookup, and
-  `maskedPhaseFlips` removed (`compiler/_scratch/ge2021-onezone-20260929`). It used the same
+  `maskedPhaseFlips` removed (a scratch copy of the source). It used the same
   frozen compiler and flags as the 17.5-day row, the paper point with expWire=6462, ctrl=9492,
   cb=9493, and the canonical VM with `FORMALRV_VM_ACTUAL_SERVICES=1` and
   `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`.
-  - On the paper board machine (`compiler/_scratch/onezone_parity/grid/vm_paper.json`) it is
+  - On the paper board machine (a scratch machine file) it is
     RESOURCE_VALIDATED. Each figure is followed by the machine's limit:
     - initial data 6,920,397, down from 32,455,809, which was refused at load;
     - peak 19,427,969 (22,325,184);
@@ -386,7 +386,7 @@ corpus differential unchanged for listings without the new forms.
   - Cause of the old refusal: 35,112 of the 44,521 data patches were 418 per-window lookup
     address zones, used strictly in sequence and returned to |0>.
   - The runtime does not depend on the streamed-decode rule. formalrv-11 recompiled the same `.qec`
-    without `FORMALRV_STREAM_DECODE` (`compiler/_scratch/sysc/r2_nostream`): every decode is then
+    without `FORMALRV_STREAM_DECODE`: every decode is then
     a batch decode charged its input transfer and latency. The VM result is identical to the digit
     (1,515,079,068,954,603 ns; peak 19,427,969). The decodes are off the critical path.
   - Conditional reads wait for their decode. In each output-bit step of `ge2021UnlookPhaseup`, the
@@ -396,7 +396,7 @@ corpus differential unchanged for listings without the new forms.
   - Where the time goes: `Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md` (formalrv-11).
   - With the canonical compiler (20:43, after the grid-layers and streamed-decode ports) the same
     recipe gives a different program, because canonical R1 now honours `FORMALRV_AUTOCCZ=1`; the
-    frozen compiler ignored it. Results are in `compiler/_scratch/port_final/ge/`.
+    frozen compiler ignored it.
     - Without that flag, the canonical listing equals the frozen one: VALIDATED on the paper machine,
       17.54 days.
     - With AutoCCZ it runs 1,205,374,428,363,139 ns (13.95 days) on the loose machine: 8 fused CCZ
@@ -411,9 +411,7 @@ corpus differential unchanged for listings without the new forms.
     - So R2 needs capacity-aware scheduling (queueing against machine services) before the faster
       AutoCCZ program can be admitted on the paper machine; formalrv-11's staged compiler has it.
 - 2026-09-29, the IQFT's exponent-bit loop is summed by region, not trip by trip. Engine steps
-  IQ1–IQ3 (`compiler/_scratch/vm_iqft/stage_iq*.py`) and SE (`compiler/_scratch/vm_stepevery/stage_se.py`)
-  are installed in `ftq_vm/ocaml/resource_vm.ml`; the pre-install source is in
-  `compiler/_scratch/vm_final/canonical_backup`.
+  IQ1–IQ3 and SE are installed in `ftq_vm/ocaml/resource_vm.ml`.
   - IQ1: a region of a loop with numeric bounds is bounded by its own box, not the whole loop's
     range. Before, region p ∈ [4, 7) got the reading gadget's span for p = 63. At small IQFT
     scales this made the VM refuse valid listings (QUBIT_BUSY); at the paper point it forced the
@@ -440,8 +438,8 @@ corpus differential unchanged for listings without the new forms.
     - `ftq_vm` `test_ocaml_*`: 49/49.
     - `test_iq_regions.py`: 280 cases, 0 mismatches; the old build fails 78 of 80.
     - 645-program corpus: every report key unchanged except cpu (IQ stages).
-- 2026-09-28: the compiler side is APPLIED to main (working tree, not committed; record and
-  rollback in `compiler/_scratch/clock/APPLY.md`). Selection: `--opt synth-rotations` and
-  `FORMALRV_DECLARED_STEPS=1`, both off by default; flag-off listings byte-identical (25 checked).
-  The VM side (steps A-N) lives in the scratch engine VM `compiler/_scratch/vm_bigint/v44`
-  (frozen `resource_vm_v44o.exe`); the canonical ftq_vm VM does not read `table`/`step`/`case`/`Σ`.
+- 2026-09-28: the compiler side is APPLIED to main (working tree, not committed). Selection:
+  `--opt synth-rotations` and `FORMALRV_DECLARED_STEPS=1`, both off by default; flag-off listings
+  byte-identical (25 checked). The VM side (steps A-N) lives in the scratch engine VM v44 (frozen
+  `resource_vm_v44o.exe`; installed on 2026-09-29 as `ftq_vm/ocaml/resource_vm.ml`); the
+  canonical ftq_vm VM does not read `table`/`step`/`case`/`Σ`.

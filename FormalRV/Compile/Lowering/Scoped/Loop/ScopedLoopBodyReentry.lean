@@ -3,9 +3,14 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveCorrect
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedRecursiveHistory
 import FormalRV.Compile.Lowering.Walk.SparseSourceEffects
 
-/-! Inferred source effects and accepted common scoped lowering construct safe body reentry.
-The executable entry masks imports before lowering. The correctness proof derives the exit
-branches, effect preservation, returned contexts and allocation coverage from that same receipt. -/
+/-!
+# Safe body reentry from inferred source effects
+
+This module constructs safe body reentry from inferred source `effects` and accepted common scoped lowering:
+the executable entry `lower` masks imports before lowering. `initial`, `correct` and `correct_placed` derive
+the exit branches, effect preservation, returned contexts and allocation coverage from that same receipt.
+-/
+
 namespace FormalRV.Compile.ScopedLoopBodyReentry
 
 open FormalRV.QParamPPM

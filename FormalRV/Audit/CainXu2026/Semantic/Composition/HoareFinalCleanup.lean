@@ -1,6 +1,25 @@
-import FormalRV.Audit.CainXu2026.Semantic.Composition.HoareTerminalMeasured
+import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareFourierReference
+import FormalRV.Audit.CainXu2026.Semantic.Contracts.HoareTerminalAdmission
+import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareContractChain
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
+import FormalRV.QParamSpec.ExprLemmas
+import FormalRV.QParamSpec.Hoare.Semantic
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
+import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareModExpPreparationHandoff
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutDischarge
+import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
 
-/-! The actual five-band ensures column follows through the terminal measurements. -/
+/-!
+# Cain–Xu final cleanup: the five-band `ensures` column
+
+This module follows the parsed five-band `ensures` column of the Cain–Xu top row through the terminal
+measurements. It names the exponent, width and zone of the output (`exponent`, `width`, `zone`), pins the
+parsed postcondition to the tensor `outputWriter` (`ensures_shape`), defines the scratch cells
+`scratchCells` with `zero_cells`, and evaluates every leaf of the actual output tensor
+(`ensures_iff_cells`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
@@ -11,7 +30,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
-open HoareTerminalAdmission HoareTerminalMeasured
+open HoareTerminalAdmission
 open HoareFourierReference
 open GidneyEkera2021.HoareLoadedModExp (activeBase activeBase_cases)
 open GidneyEkera2021.HoareFinalCleanupRequires (measurementBase)

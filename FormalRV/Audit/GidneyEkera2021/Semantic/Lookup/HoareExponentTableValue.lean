@@ -2,9 +2,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareModularTableValue
 import FormalRV.Shor.EkeraHastad.ModularLabels
 
 /-!
-The source's exponent windows have low-to-high physical addresses and reversed
-logical weights. Reuse the maintained windowed exponentiation theorem after
-proving that this exact reversal gives the intended public modular powers.
+# Reversed exponent windows give the public modular labels
+
+The source's exponent windows have low-to-high physical addresses and reversed logical weights. This
+module proves that this exact reversal gives the intended public modular powers, so the windowed
+exponentiation theorem applies: the window and weight reversals (`reverse_window`, `reverse_weight`),
+the factors of each register (`first_register_product`, `second_register_product`) and of the packed
+register (`packed_register_product`), and, with the supplied inverse the modular unit's inverse
+(`natural_inverse_eq_unit_inverse`), the signed label the Fourier theorem uses
+(`packed_register_product_signed`).
 -/
 
 set_option autoImplicit false

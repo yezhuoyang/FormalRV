@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutGraphWeights
 import FormalRV.QParamSpec.Hoare.Physical
 
-/-! Uniform physical readout weights for coherent graph families with repeated indices.
-Coincident labels are allowed; the retained labels must distinguish the input states.
-Normalization comes from the maintained ValidState judgment, not a new assumption
-about arbitrary amplitude tables or a weakened probability claim. -/
+/-!
+# Uniform physical readout weights with repeated indices
+
+This module proves uniform physical readout weights for coherent graph families with repeated indices
+(`family_trace`, `relative_weight`, `uniform_weight`). Coincident labels are allowed; the retained labels
+must distinguish the input states. Normalization comes from the maintained `ValidState` judgment, not from a
+new assumption about arbitrary amplitude tables or a weakened probability claim.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

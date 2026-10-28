@@ -3,11 +3,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.Unloop2Row
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Inverse
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Coherent gUnloop2 row: fields, labels, family and trips
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps the source interfaces, lowering, geometry and label algebra of the coherent `gUnloop2` row.
+It binds the row's fields (`source_fields`, `binders_shape`) and geometry (`Layout`, `layout_of_requires`),
+defines the loop's labels and trip chain (`labL`, `labU`, `cbAt`; `valU_last` shows that after every trip the
+register is back to `x0`), reads the family as a density (`family_vector`, `family_density`) and the writers
+on a clean background as the labels (`input_basis`, `output_basis`), consumes the reverse step row on the
+loop's superposition (`step_on_superposition`), and identifies each trip with the reverse step's lowered body
+(`cell_eq`). It contains no caller proof that uses a callee body or callee-body locality, and none of the
+semantic claims that depended on such proofs; the composition is to be rebuilt through parsed
+pre/postconditions.
 -/
 
 set_option autoImplicit false
@@ -144,7 +151,7 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : N
     le_of_holds _ _ _ _ _ _ _ hce (valN_var _ _ _ _ _ hv.hdim) hr.2.2.2.1,
     le_of_holds _ _ _ _ _ _ _ he hcb hr.2.2.2.2⟩
 
-/-! ## §2 THE LABELS: THE LOOP'S FAMILY AND THE TRIP CHAIN -/
+/-! ## §2 The labels: the loop's family and the trip chain -/
 
 def labL (D cl dlogBase cb z x : Nat) (q : Nat) : Bool :=
   if dlogBase ≤ q ∧ q < dlogBase + 3 * (D + 2) then
@@ -353,7 +360,7 @@ theorem labSOut_is_next (dim D cl modulus dlogBase cb k z x0 : Nat)
   · rw [if_neg (by omega), if_neg (by omega), testBit_bitWord_high _ _ _ (by omega)]
     exact (labL_high dim D cl modulus dlogBase cb z _ h hz q (by omega)).symm
 
-/-! ## §3 THE FAMILY AS A DENSITY -/
+/-! ## §3 The family as a density -/
 
 abbrev Index := Nat × Nat
 
@@ -575,7 +582,7 @@ theorem records_rest (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (by have := h.cl2; omega))] at hw
   exact output_no_record dim D cl modulus dlogBase cb h w hw ⟨h1, h2⟩
 
-/-! ## §4 THE WRITERS ON A CLEAN BACKGROUND ARE THE LABELS -/
+/-! ## §4 The writers on a clean background are the labels -/
 
 /-- the row's fuel: the parsed `pyLoop2` in the `assumes` unfolds `D - cl` trips -/
 def fuel (F D cl : Nat) : Nat := 2 * (D - cl) + F + 6
@@ -667,7 +674,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE REVERSE STEP ROW ON THE LOOP'S SUPERPOSITION (at the fiber amplitude) -/
+/-! ## §5 The reverse step row on the loop's superposition (at the fiber amplitude) -/
 
 section StepConsume
 
@@ -809,7 +816,7 @@ theorem step_on_superposition (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb 
 
 end StepConsume
 
-/-! ## §6 THE TRIPS: THE STEP ROW, ONE TRIP AT A TIME -/
+/-! ## §6 The trips: the step row, one trip at a time -/
 
 def stepCtx (c : Ctx) (cl cb k : Nat) : Ctx :=
   (c.withVar "n" ((u2M cl k + 2 : Nat) : ℂ)).withVar "cb" ((cbAt cl cb k : Nat) : ℂ)
@@ -831,7 +838,7 @@ theorem cell_eq (dim cl modulus dlogBase cb k : Nat) :
       HoareUnloop2StepCoherent.command dim (u2M cl k + 2) cl modulus dlogBase (cbAt cl cb k) := rfl
 
 
-/-! ## §7 THE PREPARED ROW, THE BLOCK, THE PARSED CONTRACT -/
+/-! ## §7 The prepared row, the block, the parsed contract -/
 
 noncomputable def command (dim D cl modulus dlogBase cb : Nat) : BaseCom dim :=
   comAsc (u2Cell dim cl modulus dlogBase cb) (D - cl)

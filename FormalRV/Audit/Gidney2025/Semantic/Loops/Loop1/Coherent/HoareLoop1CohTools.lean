@@ -3,13 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
 
 /-!
-Generic tools for the coherent `gLoop1` row. A window of `gLoop1` is a chain of callee rows and
-parent statements carried through the record-branch invariant `HoareLoop3Coherent.BrInv`. The
-stage conditions a label map owes (it keeps the forgotten wires and reads nothing there) follow
-from its commuting with writes to those wires (`FramesIn`), read on the label cut to the register
-(`trunc`). The vent is a record-controlled stage: its rows hold on pairs of labels reading one
-record word (`stage_keyed`). After a window the readout branches differ only on their records,
-at one weight, and merge into one retained family (`merge_records`).
+# Generic tools for the coherent `gLoop1` row
+
+This module provides generic tools for the coherent `gLoop1` row. A window of `gLoop1` is a chain of
+callee rows and parent statements carried through the record-branch invariant `HoareLoop3Coherent.BrInv`.
+The stage conditions a label map owes (it keeps the forgotten wires and reads nothing there) follow from
+its commuting with writes to those wires (`FramesIn`, `keep_of_framesIn`, `pi_of_framesIn`), read on the
+label cut to the register (`trunc`). The vent is a record-controlled stage: its rows hold on pairs of
+labels reading one record word (`stage_keyed`). After a window the readout branches differ only on their
+records, at one weight, and merge into one retained family (`merge_records`).
 -/
 
 set_option autoImplicit false

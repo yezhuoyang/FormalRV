@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage3
 
 /-!
-The third loop's stage: its parsed given row read at every reading `k` of its records (the row
-bound at `rec = k`), with the forgotten wires independent of the reading, is a branching stage of
-the branch invariant.
+# The third loop as a branching stage
+
+This module makes the third loop a branching stage of the branch invariant (`l3_stage`): its parsed given
+row, read at every reading `k` of its records (the row bound at `rec = k`), gives the branch rows, and the
+row bound at any reading forgets the same wires (`l3Rest_rec`).
 -/
 
 set_option autoImplicit false

@@ -1,28 +1,16 @@
-/-
-  FormalRV.QParamSys.FromSys
-  ──────────────────────────
-  **`sys_def name from "…/f.sysprog"` — DECLARE A CONSTANT AS THE PARSE OF A LISTING.**
-
-  The system layer's analogue of `qec_def` (`QParamQEC/FromSys.lean`'s sibling), `qppm_file_def` and
-  `qparmspec_def`, and it exists for the same reason all of those do: **the obligation must BE the
-  parse.**  Until this command existed, a Lean statement about `DJ.sysprog` could only be a
-  statement about the `SysProg` term that PRINTED it — the file itself was never read back, so text
-  and term could drift with nothing to detect it.
-
-  `addAndCompile`, NOT `addDecl` — `addDecl` installs for the kernel only, and every downstream
-  `#guard` then fails with *"Failed to find LCNF signature"*.  Same hard-won detail as `qec_def`.
-
-  **THE STALENESS TRAP.**  Editing a `.sysprog` changes nothing Lake tracks, so importers REPLAY
-  and a stale `olean` answers.  After editing a listing, make a CONTENT change to the `.lean` that
-  reads it before believing any build result.
-
-  THE `ToExpr` FOR `IdxExpr` IS IMPORTED, NOT RE-DERIVED.  `QParamQEC.FromQec` already declares
-  it; deriving it a second time here would clash the moment any module imported both.  The import
-  direction is the compilation direction anyway — `.qec` lowers to `.sysprog`.
--/
 import FormalRV.QParamSys.Parser
 import FormalRV.QParamQEC.FromQec
 import Lean.Elab.Command
+
+/-!
+# The `sys_def` command: a constant defined as the parse of a `.sysprog` listing
+
+This module defines the command `sys_def name from "…/f.sysprog"` (`elabSysDef`), which declares a
+constant equal to the parse of a system listing, so that a statement about the listing is about the file
+itself. It installs the declaration with `addAndCompile`, gives reflection instances and structural
+equality, and runs a text-level fidelity check at build time (`certifyText`, `checkText`,
+`TextCertificate`) through the command `#sys_roundtrip` (`elabSysRoundTrip`).
+-/
 
 namespace FormalRV.QParamSys
 
@@ -87,7 +75,7 @@ def elabSysDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-! ## THE TEXT-LEVEL FIDELITY CHECK, RUN AT BUILD TIME.
+/-! ## The text-level fidelity check, run at build time.
 
 `sys_def` proves a listing PARSES.  It does not prove the parse is FAITHFUL — a reader that dropped
 every clause it did not recognise would still bind a term.  This command closes that: it re-prints

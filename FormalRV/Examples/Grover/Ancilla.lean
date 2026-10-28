@@ -1,96 +1,53 @@
-/-
-  FormalRV.Examples.Grover.Ancilla — `grover_A` IS DISCHARGED.  Grover is 5 of 6.
-
-  `grover_A_holds : FormalRV.Examples.Grover.Spec.grover_A` — the SHIPPED `def` (`Grover.lean:706`),
-  unedited, unconditional: ∀ dim, ∀ env, ∀ n k s anc rec, ∀ t ≤ k, ∀ lowering C, ∀ j < n−2.
-
-  THE RECORDED ROUTE WAS WRONG, AND THE FILE ALREADY SAID SO.  `Grover.lean` §22's header
-  (`Grover.lean:4363`) claims `proj_comm_uncompute` "reduces the whole block to exactly one
-  residual commutation, and that is where `grover_A` now sits".  There is NO declaration under that
-  header, and §21.0 FINDING 1 (`Grover.lean:4410`) records that `proj_comm_uncompute` is CIRCULAR —
-  the converse is proved beside it, so it is a change of variables on the same obligation, not a
-  reduction.
-
-  WHAT ACTUALLY CLOSES IT: the `mcz` block's unitary is DIAGONAL in the computational basis, and
-  that is already in the tree — `GroverDiffusion.lean:298`'s `mcz_body_basisAct` gives permutation
-  `id` with a ±1 phase.  A diagonal `BasisAct` commutes with EVERY `proj q dim false`, so
-  `zeroAt_conj`'s hypothesis is met at every wire and there is no A-conjugation obligation at all.
-  `proj_comm_uncompute`, its converse, `zeroAt_uncompute` and the §21.3/§21.4 band-product
-  apparatus are ALL UNUSED here.
-
-  `andChain_compute_uncompute` (FormalRV.Examples.Grover.Mcz.lean:436) is NOT sufficient by itself: it lives on the
-  density rail restricted to `pureOf` basis states, and after Grover's opening H band the state is a
-  SUPERPOSITION.  What is load-bearing is the same cancellation lifted to the VECTOR rail, which is
-  what `mcz_body_basisAct` packages.  §7's CONTROL 4 compiles the fact that the chain ALONE is not
-  the identity permutation, so this cannot be obtained gate-by-gate.
-
-  HONEST LIMITS, carried from the lane that produced this:
-   * the Lean `Prop` `grover_A` is discharged; the PROSE line "the ancillas are clean after every
-     diffusion" is NOT literally what it says (`Grover.lean:90-96`, sharpening 7, records that
-     "(stated A) ≥ (prose A)" is ARGUED and not compiled).  That gap is unchanged.
-   * `grover_A` says nothing at `n = 2` (the band `j < n−2` is empty).  §7's CONTROLS 2/3 pin a
-     point (n=4, t=1, anc=4, rec=8, dim=16) where the chain, the ancillas and the `.inv` are all
-     live, the lowering EXISTS with `0 < comOps`, and the band has TWO real wires.
-   * `KZ` is vacuously true when a lowering fails; CONTROL 1 discharges that parametrically from
-     the already-landed `grover_W_holds`.
-
-  ## DELTA — THE READOUT CELL MIGRATED FROM `Circ.mzRecord` TO `Circ.mzInto` (2026-08-17)
-
-  `Circ.toBaseCom` now HONOURS a measurement's record index, so the release cell is
-  `measure i r ⨾ cif r (X i)` instead of `measure i i ⨾ cif i (CX i r ⨾ X i)`.
-  Three statements in this file changed CONTENT as a result, and none of them was weakened:
-
-   * `lower_cif_inv` / `kz_cif` — the guard wire is `e.eval envL aenv`, **not** `off + e.eval …`.
-     `cif` now branches on a RECORD slot, and records are not shifted by `off` (`Circ.runAt` reads
-     the store at the raw index).  At `off = 0` — every call site here — the two coincide.
-   * `kz_measure` — GAINED a second freshness hypothesis `hc : q ≠ c'.eval envL aenv`.  The
-     `.measure` arm lowers to `Com.meas (off+q) (embedU (X c)) cskip`, so a measurement now moves
-     a second wire; the old statement was sound only because the record index was discarded.
-   * `kz_recordBand` — `Circ.mzInto`, one `rw` step shorter, and `hr` is stated on
-     `recE.eval … + w` RAW.
-
-  ## DELTA 2 — THE RECORD BAND BASE MOVED FROM `rec` TO `rec + n` (2026-08-18)
-
-  NO MECHANISM MOVED; ONE SLOT EXPRESSION DID.  The `.prog` surface declares the program's
-  classical register PRIVATELY and 0-BASED (`program[q: rec + n, c: n]` in
-  `FormalRV/Examples/Grover/GroverLegacy.prog`), and `FormalRV/QParamSpec/Parser.lean` resolves the PROGRAM's slot `c[i]`
-  to the physical wire `<program qubits> + i = (rec + n) + i`.  So
-  `FormalRV.QParamSpec.Programs.grover`'s readout band is `Circ.mzInto (v "i") (add (add (v "rec") (v "n"))
-  (v "i"))`, and the record band is `[rec+n, rec+2n)`.  Two things in THIS file follow it:
-
-   * `kz_groverProg`'s `show` term and its freshness hypothesis `hr`, which is now stated at
-     `(GExpr.var "rec").eval env [] + (GExpr.var "n").eval env [] + w`.  Left at `rec + w` the
-     hypothesis would be freshness against `n` wires the program never touches — still TRUE, but
-     useless, and `kz_recordBand` would have nothing to consume.  The `off` shift is still absent:
-     records are not shifted (see `kz_recordBand`).
-   * §7's CONTROLS 2/3 moved `dim = 12 → 16`, because `GroverW.hdim` is now `rec + n + n ≤ dim`.
-     At `dim = 12` the point `(n,anc,rec) = (4,4,8)` no longer satisfies `W` at all.
-
-  `kz_recordBand` ITSELF DID NOT MOVE: it is already ∀-parametric in the slot expression `recE`,
-  so the migration is entirely in what `kz_groverProg` passes for `recE` (`.var "rec"` →
-  `(.var "rec").add (.var "n")`).  That is the whole change.
-
-  `grover_A` ITSELF IS UNCHANGED AND STILL TRUE, AND IT DID NOT GO VACUOUS.  It reads the
-  ANCILLA band `anc + j`, not the record band, so the wires it names are exactly the wires it named
-  before; nothing about the claim's content moved.  It is the shipped `def` (`Grover.lean:706`),
-  taken unedited, and it needs NO `|0⟩`-record hypothesis — unlike the density-rail cells
-  (`FormalRV.Examples.DJ.Spec.recCell_minusAt`, `FormalRV.Examples.Grover.Mcz.gN_recCell_pure`), which gained one.  The reason is structural:
-  those compute the cell's ACTION, where a pre-set record would cancel the XOR write and misfire
-  the reset; this column only transports `ZeroAt` at wire `anc + j`, and `W`'s band layout
-  (`n ≤ anc`, `anc + (n−2) ≤ rec`) puts that wire outside both `{i}` and `{(rec+n)+i}` — the
-  second set is now HIGHER than it was, so the separation argument is if anything slacker.
-  Freshness is the whole argument, so ancilla cleanliness holds at every record value.
-
-  NO new semantics: every `KZ`/`PZ` is a Prop over `c_eval` and `Circ.toBaseCom`, the unitary is
-  EXTRACTED from the lowering by the shipped `comUnitary`, and the only bridge is the shipped
-  `c_eval_of_comUnitary`.
--/
 import FormalRV.Examples.Grover.Diffusion
 -- THE ONE STRUCTURAL TRAVERSAL: `KZ`'s `skip`/`⨾`/`unrollAsc` walk is an INSTANCE of
 -- `FormalRV.QParamSpec.Core.Ledger`, shared with `KSk` (GroverInit) and MeasAdder's five columns.
 import FormalRV.QParamSpec.Core.Ledger
 import FormalRV.Verifier.ProofGate
 import FormalRV.QParamSpec.Basis.AncillaFreshness
+
+/-!
+# Grover ancilla cleanliness: `grover_A`
+
+This module proves `grover_A_holds : FormalRV.Examples.Grover.Spec.grover_A`: on the lowered Grover program,
+every ancilla wire `anc + j` with `j < n - 2` ends at `|0>`. It transports `ZeroAt` through the program with
+the `KZ` column of `QParamSpec.Basis.AncillaFreshness`; the `mcz` block's unitary is diagonal in the
+computational basis, so it commutes with every `proj q dim false` (`kz_mcz_call`), and the bands, oracle,
+diffusion and iteration loop follow by freshness (`kz_hBand`, `kz_recordBand`, `kz_groverDiffusion`,
+`kz_groverIterations`, `kz_groverProg`). `grover_zeroAt_above_inputs` gives the same fact for every wire in
+`[n, rec + n)`, padding included; the measured input band `[0, n)` is excluded. Anti-vacuity controls such as
+`grover_A_premise_is_satisfiable` and `grover_A_two_clean_ancillas`, and `grover_A_fills_the_record`, which
+places the theorem in the `hA` slot of `groverSpec`, close the file.
+
+## Why `mcz` needs no conjugation argument
+
+`mcz_body_basisAct` (in `FormalRV.Examples.Grover.Diffusion`) gives the compute/kick/uncompute block
+the identity permutation with a ±1 phase. A diagonal `BasisAct` commutes with every
+`proj q dim false`, so `zeroAt_of_basisAct_id` applies at every wire and no conjugation obligation is
+left; the `proj_comm_uncompute` route of `FormalRV.Examples.Grover.GadgetSpec`, which is circular (its
+converse is proved beside it), and `zeroAt_uncompute` are not used. `andChain_compute_uncompute`
+alone does not suffice: it lives on the density rail restricted to `pureOf` basis states, while
+after the opening `H` band the state is a superposition. The AND chain by itself is not the identity permutation
+(`control_chain_alone_is_not_the_identity_permutation`), so the fact cannot be built gate by gate.
+
+## Conventions and scope
+
+- The readout cell is `Circ.mzInto`: `measure i r ⨾ cif r (X i)`. Records are not shifted by `off`
+  (`cif` branches on a record slot and `Circ.runAt` reads the store at the raw index), so record
+  freshness hypotheses are stated on raw indices; at `off = 0`, every call site here, the two agree.
+- The `.prog` declares the classical register privately and 0-based, so slot `c[i]` is wire
+  `(rec + n) + i` and the record band is `[rec + n, rec + 2n)`; `kz_groverProg` passes that base to
+  `kz_recordBand`, which is parametric in it.
+- No `|0⟩`-record hypothesis is needed: the column only transports `ZeroAt` at `anc + j`, which
+  `GroverW`'s layout (`n ≤ anc`, `anc + (n - 2) ≤ rec`) keeps outside the input and record bands.
+- `grover_A` is empty at `n = 2` (no `j < n - 2`); controls 2 and 3 pin `n = 4, t = 1, anc = 4,
+  rec = 8, dim = 16`, where the chain, two ancillas and the uncompute are live. `KZ` is vacuously
+  true where the lowering fails; control 1 shows the lowering exists at every admitted point.
+- No new semantics: `KZ`/`PZ` are Props over `c_eval` and `Circ.toBaseCom`, the unitary is
+  extracted from the lowering by `comUnitary`, and the only bridge is `c_eval_of_comUnitary`.
+- The Lean `Prop` `grover_A` is discharged. That it implies the prose line "the ancillas are clean
+  after every diffusion" is argued in `FormalRV.Examples.Grover.GadgetSpec`, not proved.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
@@ -118,14 +75,14 @@ set_option maxHeartbeats 200000
 
 namespace FormalRV.Examples.Grover.Ancilla
 
-/-! ## §1-§2.3 THE PER-WIRE TRANSPORT CALCULUS MOVED OUT — `Basis/AncillaFreshness.lean`
+/-! ## §1-§2.3 The per-wire transport calculus is in `Basis/AncillaFreshness.lean`
 
-`PZ`/`KZ`, `BitAt`/`PB`/`KB`, the loop RELEASE rule and leaf FRESHNESS are general: they say
+`PZ`/`KZ`, `BitAt`/`PB`/`KB`, the loop release rule and leaf freshness are general: they say
 whether a circuit keeps a wire at `|0>`, which every ancilla-cleanliness obligation in the tree
-is written in.  Seventeen `Audit/` sites already reached them through this file.  Opened above. -/
+is written in.  The module is opened above. -/
 
 
-/-! ## §3. THE `mcz` BLOCK KEEPS EVERY WIRE CLEAN — BOTH ARMS OF ITS COMPILE-TIME `ite`. -/
+/-! ## §3. The `mcz` block keeps every wire clean — both arms of its compile-time `ite`. -/
 
 theorem kz_mcz_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr) (hq : q < dim)
@@ -147,7 +104,7 @@ theorem kz_mcz_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
       (mcz_body_basisAct dim off (ancE.eval env aenv) (nE.eval env aenv - 2 - 1)
         (by omega) (by omega)) ρ hρ
 
-/-! ## §4. THE BANDS -/
+/-! ## §4. The bands -/
 
 theorem kz_hBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat) (nE : GExpr)
     (h : ∀ w : Nat, w < nE.eval env aenv → q ≠ off + w) :
@@ -241,7 +198,7 @@ theorem kz_recordBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off :
   · show q ≠ recE.eval (("i", 0 + i) :: env) aenv + (0 + i); omega
   · show q ≠ off + (0 + i); omega
 
-/-! ## §5. THE ORACLE, THE DIFFUSION, THE WHOLE PROGRAM -/
+/-! ## §5. The oracle, the diffusion, the whole program -/
 
 theorem kz_groverOracle_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE sE ancE : GExpr) (hq : q < dim)
@@ -391,7 +348,7 @@ theorem grover_A_holds : FormalRV.Examples.Grover.Spec.grover_A := by
       omega
   exact hkz C hC _ (zeroAt_pureOf dim (anc + j) _ hqd rfl)
 
-/-! ## §6b. THE WHOLE BAND `[n, rec + n)` — ANCILLAS **AND** PADDING, IN ONE THEOREM
+/-! ## §6b. The whole band `[n, rec + n)` — ancillas and padding, in one theorem
 
 **THIS NEEDED NO NEW ARGUMENT, AND THE HANDOFF SAID IT DID.**  `Exercise/HANDOFF_PARSED_OBLIGATIONS.md`
 listed "the untouched padding bands `[n, anc)` and `[anc + n − 2, rec + n)`" as a second unnamed
@@ -549,5 +506,3 @@ end FormalRV.Examples.Grover.Ancilla
 #verify_clean FormalRV.QParamSpec.BasisAncillaFreshness.kf_ctrl_general
 #verify_clean FormalRV.QParamSpec.BasisAncillaFreshness.kf_ctrl_Rz
 #verify_clean FormalRV.QParamSpec.BasisAncillaFreshness.kz_ctrl_Rz
-
--- reparse-2026-08-29

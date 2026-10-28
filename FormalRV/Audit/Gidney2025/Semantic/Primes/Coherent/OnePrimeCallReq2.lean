@@ -2,8 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCallReq
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
 
 /-!
-The second loop's, its reversal's and the fourth loop's `requires` at their call contexts, from
-the unit's `requires`.
+# Call `requires` of the second loop, its reversal and the fourth loop
+
+This module derives the `requires` of the second loop, its reversal and the fourth loop at their call
+contexts (`ctx2`, `ctx4`) from the unit's `requires`: `req2` for the second loop, `req6` for the reverse
+second loop and `req4` for the fourth loop, with the truncation facts they need (`mtrunc_at`, `op_trunc`).
 -/
 
 set_option autoImplicit false

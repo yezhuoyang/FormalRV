@@ -1,10 +1,14 @@
 import FormalRV.QParamSpecPPM.GateDictionary.SignedProductExchange
 import FormalRV.QParamSpecPPM.GateDictionary.AxisProductCommute
 
-/-! Soundness of the symbolic merger's actual exchange decision. Distinct-wire
-witnesses are evaluated at the current parameter/array environment; an undecidable
-cross-factor pair is never guessed. Signed product exchange handles even numbers
-of anticommutations as well as factorwise commuting products.
+/-!
+# Soundness of the symbolic Pauli exchange decision
+
+This module proves the symbolic merger's actual exchange decision sound. Distinct-wire witnesses are
+evaluated at the current parameter and array environment (`DistinctValid`, `knownDistinct_sound`,
+`sameWire_sound`), and an undecidable cross-factor pair is never guessed (`anti`, `factorAnti_sound`).
+Signed product exchange handles even numbers of anticommutations as well as factorwise commuting products
+(`factor_exchange`, `DataAxis`, `axes_commute`).
 -/
 
 set_option autoImplicit false

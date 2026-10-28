@@ -1,83 +1,44 @@
-/-
-  FormalRV.QParam.ExE_Loops — **EXERCISE E1: `forRange`, `forRangeH`, `forRangeDown`,
-  AND THE DESIGN DECISION.**
-
-  Spec: `FormalRV/QParam/SPECS.md` §E1.  Every obligation below is stated at an ABSTRACT body, an
-  ABSTRACT trip count, an ABSTRACT environment and an ABSTRACT fuel.  No loop is ever unrolled at
-  a number; there is no `decide`, no `native_decide`, no `rfl` on an instantiated program.
-
-  ## THE ANSWER TO THE DESIGN QUESTION, UP FRONT
-
-  > **THE DESIGN QUESTION: do `forRange` and `forRangeH` have the SAME unitary?**  They differ
-  > only in `seq` association and composition is associative — **prove or refute**.  If they agree,
-  > the language needs **one** loop constructor, not three.
-
-  **PROVED — they agree, and they agree on BOTH paths and at THREE strengths:**
-
-  | strength | theorem | side condition |
-  |---|---|---|
-  | same CHANNEL (superoperator), ∀ body incl. `measure`/`cif` | `forRangeH_same_channel` | none |
-  | same UNITARY MATRIX, on the measurement-free fragment | `forRangeH_same_unitary` | `0 < dim` |
-  | same CELL SCHEDULE, hence same gate count AND same DEPTH | `cellsOf_unrollHead`, `circLayerDepth_forRangeH_eq` | none |
-  | same COST EXPRESSION (by `rfl` — the shipped walk cannot see the difference) | `costSym_forRange_eq_forRangeH` | none |
-
-  and they are NOT the same object at Layer 1 (`Elab.unrollAsc_ne_unrollHead`, restated here as
-  `forRangeH_elaborates_differently`).  So the distinction is **purely presentational**: it is
-  invisible to the state, invisible to the unitary, invisible to the cost and invisible to the
-  schedule, while forcing every parametric lemma to be proved twice.
-
-  **`forRangeDown` is also derivable** — `unrollDown_eq_unrollAsc_rev` proves, at an ABSTRACT cell
-  function and ABSTRACT `n`, that
-
-      unrollDown g n  =  unrollAsc (fun k => g (n - 1 - k)) n
-
-  i.e. a descending loop's elaborate *is* an ascending loop's elaborate over the reversed cell
-  function.  But the reversal lives in the ENVIRONMENT (the binder is bound to `n-1-k`), and the
-  source-level rewrite that would make this a `Circ`-to-`Circ` equation needs the body re-indexed
-  by `hi-1-v`, i.e. a `substE` under `instantiate`.  That commutation is not available in this
-  development, so the collapse of `forRangeDown` is proved at the CELL level and is honestly
-  reported as such (§7, finding **E-4**).
-
-  ⇒ **RECOMMENDATION: keep ONE ascending loop constructor.**  Delete `forRangeH` outright (it is
-  provably indistinguishable, on every rail this repo has).  `forRangeDown` may stay as SUGAR, but
-  only if `elab_forRangeDown_as_unrollAsc` below is the *definition* of its meaning, so that no
-  lemma ever has to be proved a third time.
-
-  ## STRUCTURE (the non-negotiable one)
-
-    §1  LAYER 1 — pure structure, `Circ = Circ`.  No matrix, no state, no ket, no `dim`.
-    §2  LAYER 2 — pure target, `BaseCom`/`BaseUCom` only.  `Circ` does not appear; delete §1 and
-        §2 still compiles.
-    §3  the shipped lowering, `Option (BaseCom dim)` equations — still structure.
-    §4  COMPOSITION — the C-spec.
-    §5  RESOURCE — the R-spec.  Independent of §1–§4: counts through `Circ.costSymN`, and DEPTH
-        through a scheduler that is built here because the tree has none (§7, finding **E-1**).
-    §6  NON-VACUITY and the attributable negative controls.
-    §7  FINDINGS.
-
-  ## WE DO NOT ADD A SEVENTEENTH SEMANTICS
-
-  The only `Circ`-consuming functions used are `FormalRV.QParam.elabAt` (= the shipped
-  `Circ.instantiate`), the shipped `Circ.toBaseCom`, the shipped `Circ.costSymN` / `Circ.wires`,
-  and `cellsOf` (§5) — which is a STATIC ANALYSIS of the syntax returning `List (List Nat)`, in
-  the same class as `wires` / `cost?` / `footprint`, not a semantics (`NORM.md` §2).  No forbidden
-  legacy rail (`denote`, `applyNat`, `dSem`, `runAt`, `toEGate`, `toGate`, `toBaseCom!`, `nd_eval`,
-  `flatC`, `denoteU`) appears in any proof.
-
-  ## REUSE (searched first)
-
-    * `Lang/Elab.lean` — `elab_forRange`, `elab_forRangeH`, `elab_forRangeDown`, `unrollAsc`,
-      `unrollHead`, `downFrom`, `unrollDown`, and the peel rules.  Not re-derived.
-    * `Lang/Unitary.lean` — `comUnitary`, `comUnitary_useq`, `uc_eval_SKIP_eq_one` (via
-      `SignedCircBridge`), `circCostSym?`, `circCostSym?_sound`.
-    * `Shor/Program/CostSym.lean` — `Circ.costSymN`, `CostExpr`, `Cost.scale`.  The count half of
-      the R-spec is stated through the SHIPPED symbolic walk, not a private tally.
-    * `Shor/Program/WiresFootprint.lean` — `Circ.wires_seq`; the wire side of the layering.
-    * `Lang/Ex2_Adder.lean` has `downFrom_peel` (the OUTER peel of a descending loop).  It is a
-      different lemma from `unrollDown_eq_unrollAsc_rev` and that module is not imported here.
--/
 import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.WiresFootprint
+
+/-!
+# Exercise E: the three loop constructors
+
+This module proves the specification of `forRange`, `forRangeH` and `forRangeDown` at an abstract body,
+trip count, environment and fuel, without unrolling at a number. `forRangeDown` elaborates as an
+ascending loop over the reversed range (`elab_forRangeDown_as_unrollAsc`), and `forRange` and
+`forRangeH`, which differ only in `seq` association, give the same channel (`forRangeH_same_channel`),
+the same unitary on the measurement-free fragment (`forRangeH_same_unitary`), the same cell schedule and
+depth (`cellsOf_unrollHead`, `circLayerDepth_forRangeH_eq`) and the same cost expression
+(`costSym_forRange_eq_forRangeH`), though they elaborate to different terms
+(`forRangeH_elaborates_differently`).
+
+The specification is `FormalRV/QParam/SPECS.md` §E1. No obligation is discharged by `decide`,
+`native_decide` or `rfl` on an instantiated program.
+
+## The design answer
+
+The `forRange`/`forRangeH` distinction is purely presentational: invisible to the state, the
+unitary, the cost and the schedule, while forcing every parametric lemma to be proved twice, so one
+ascending loop constructor suffices (finding E-2). `forRangeDown` is derivable at the cell level,
+`unrollDown g n = unrollAsc (fun k => g (n - 1 - k)) n` (`unrollDown_eq_unrollAsc_rev`), but the
+reflection lives in the environment: a `Circ`-to-`Circ` rewrite would need the body re-indexed by
+`hi - 1 - v`, i.e. `Circ.substE` commuting with `Circ.instantiate`, which this development does not
+have (E-4). So `forRangeDown` can stay only as sugar whose meaning is
+`elab_forRangeDown_as_unrollAsc`.
+
+## Structure
+
+§1 is Layer 1, pure structure (`Circ = Circ`, no matrix, state or `dim`); §2 is Layer 2, the target
+(`BaseCom`/`BaseUCom` only, no `Circ`); §3 the shipped lowering; §4 the composition (C-spec); §5 the
+resource R-spec, independent of §1–§4, with counts through `Circ.costSymN` and depth through a
+scheduler built here because the tree has none (E-1); §6 non-vacuity and negative controls; §7
+the findings E-1 to E-8; §8 the verifier gate. The only `Circ`-consuming functions used are
+`elabAt` (the shipped `Circ.instantiate`), `Circ.toBaseCom`, `Circ.costSymN`, `Circ.wires`, and
+`cellsOf`, a static analysis of the syntax rather than a semantics; no other semantic rail (such as
+`Circ.denote` or `Circ.runAt`) appears in a proof. The loop shapes, `unrollAsc`, `unrollHead`,
+`unrollDown`, `downFrom` and their peel rules are reused from `QParam/Elab.lean`.
+-/
 
 -- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
@@ -91,7 +52,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParam
 
-/-! # §1. LAYER 1 — THE ELABORATION OF THE THREE LOOPS
+/-! # §1. Layer 1 — the elaboration of the three loops
 
 Every statement in this section is an equation (or a disequation) between `Circ`s.  Nothing here
 knows what a qubit is: `dim` does not appear and could not. -/
@@ -129,7 +90,7 @@ theorem elab_forRangeDown_at (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
       = unrollDown (fun k => elabAt genv aenv f ((v, k) :: env) b) n := by
   rw [elab_forRangeDown, hn]
 
-/-! ## §1.2 THE DESCENDING LOOP IS AN ASCENDING LOOP
+/-! ## §1.2 The descending loop is an ascending loop
 
 The first half of the design answer, and it is pure list algebra: `forRangeDown` folds LEFT over the
 REVERSED range, and a left fold over `l.reverse` is a left fold over `l` with the index reflected. -/
@@ -176,7 +137,7 @@ theorem elab_forRangeDown_as_unrollAsc (genv : GadgetEnv) (aenv : ArrEnv) (f : N
       = unrollAsc (fun k => elabAt genv aenv f ((v, n - 1 - k) :: env) b) n := by
   rw [elab_forRangeDown_at genv aenv f env v hi b n hn, unrollDown_eq_unrollAsc_rev]
 
-/-! ## §1.3 `W` — WELL-FORMEDNESS: THE BOUND MUST BE A VARIABLE ACTUALLY IN SCOPE
+/-! ## §1.3 `W` — well-formedness: the bound must be a variable actually in scope
 
 > **W.** bound is a *bound* variable actually in scope. An unbound name evaluates to `0`, so a
 > typo makes a zero-trip loop that elaborates to `skip` — a successful elaboration of nothing.
@@ -231,7 +192,7 @@ theorem elab_forRange_bound_reads_outer (genv : GadgetEnv) (aenv : ArrEnv) (f : 
     elabAt genv aenv (f + 1) env (.forRange v (.lit 0) (.var v) b) = Circ.skip :=
   (elab_loops_unbound_bound genv aenv f env v v b h).1
 
-/-! ## §1.4 `N` — THE STRUCTURAL SEPARATIONS
+/-! ## §1.4 `N` — the structural separations
 
 `Elab.unrollAsc_ne_unrollHead` already refutes the Layer-1 identification of the two ascending
 loops.  The two theorems below add the other two separations the spec asks for. -/
@@ -268,7 +229,7 @@ theorem forRangeH_elaborates_differently :
     unrollAsc (fun _ => Circ.skip) 2 ≠ unrollHead (fun _ => Circ.skip) 2 :=
   unrollAsc_ne_unrollHead
 
-/-! ## §1.5 A CONCRETE PARAMETRIC LOOP — still `Circ = Circ`
+/-! ## §1.5 A concrete parametric loop — still `Circ = Circ`
 
 §5 and §6 need a loop that is a real gadget rather than an abstract body, so that the parallelism
 claims are about something.  This is the spec's own §B1 gadget, and its Layer-1 elaboration is
@@ -298,7 +259,7 @@ theorem elab_hBandLoop (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEn
   show (GExpr.add (.var bv) (.var iv)).eval ((iv, 0 + k) :: env) aenv = _
   simp [nexpr_eval, List.find?, hne]
 
-/-! # §2. LAYER 2 — THE TARGET
+/-! # §2. Layer 2 — the target
 
 Ordinary `BaseCom` / `BaseUCom` algebra.  **`Circ` does not appear in §2**, nor does `elabAt`,
 `GExpr` or an environment: delete §1 and §2 still compiles.  That separation IS the design under
@@ -373,7 +334,7 @@ theorem c_eval_comAsc_eq_comHead {dim : Nat} (cell : Nat → BaseCom dim) (n : N
   funext ρ
   rw [c_eval_comAsc, c_eval_comHead]
 
-/-! ## §2.2 `A` — ANCILLA CLEANLINESS ACROSS TRIPS
+/-! ## §2.2 `A` — ancilla cleanliness across trips
 
 > **A.** clean if the body is, and if bodies do not alias each other's ancillas across trips.
 
@@ -496,7 +457,7 @@ theorem comUnitary_comHead {dim : Nat} :
       exact comUnitary_useq (h 0) (ih (fun j => cell (j + 1)) (fun j => u (j + 1))
         (fun k => h (k + 1)))
 
-/-! # §3. THE SHIPPED LOWERING — `Circ` to the repo's `BaseCom`
+/-! # §3. The shipped lowering — `Circ` to the repo's `BaseCom`
 
 Still structure: `Option (BaseCom dim)` equations.  `Circ.toBaseCom` is the repo's own lowering
 (`GateLangLower.lean:64`); nothing here defines a second one. -/
@@ -576,7 +537,7 @@ theorem toBaseCom_unrollDown {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : N
   exact toBaseCom_unrollAsc aenv env off (fun k => g (n - 1 - k)) (fun k => cell (n - 1 - k))
     (fun k => h (n - 1 - k)) n
 
-/-! # §4. THE COMPOSITION — THE C-SPEC
+/-! # §4. The composition — the C-spec
 
 Layer 1 (§1) says which circuit each loop denotes.  §3 sends it through the shipped lowering.
 Layer 2 (§2) says what that command does to a state.  Here — and NOWHERE ELSE in this file — a
@@ -679,7 +640,7 @@ theorem forRange_preserves {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f : N
   ⟨comAsc cell n, forRange_lowers genv aenv f env off v lo hi b n hn cell hcell,
    fun ρ h => comAsc_preserves Clean cell hstep n ρ h⟩
 
-/-! # §5. THE R-SPEC — COUNT AND DEPTH
+/-! # §5. The R-spec — count and depth
 
 > **R.** count: `Σ_{k<n} cost(b[k])`, `= n · cost b` when body cost is index-independent | depth:
 > `= depth b` if the bodies' supports are **pairwise disjoint** (the B1 case); `= n · depth b` if
@@ -769,7 +730,7 @@ theorem eval_sumDown_const (v : String) (hi : GExpr) (ce : CostExpr) (env : VarE
     List.length_reverse, List.length_range]
   exact cost_zero_add _
 
-/-! ## §5.2 THE DEPTH — A LAYERING, BECAUSE THE TREE HAS NONE
+/-! ## §5.2 The depth — a layering, because the tree has none
 
 `Lang/Unitary.lean` §7 records the gap in terms:
 
@@ -1212,7 +1173,7 @@ theorem circLayerDepth_forRangeH_eq (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
     elab_forRangeH_at genv aenv f env v lo hi b n hn, circLayerDepth, circLayerDepth,
     cellsOf_unrollAsc aenv env _ cs h n, cellsOf_unrollHead aenv env n _ cs h]
 
-/-! ### §5.2.4 THE TWO SIDES OF THE PARALLELISM SPEC, AS THEOREMS ABOUT REAL GADGETS -/
+/-! ### §5.2.4 The two sides of the parallelism spec, as theorems about real gadgets -/
 
 /-- **`B1` — `n` GATES, DEPTH `1`.**  The parallel Hadamard band: `for i in 0..<n do H(base+i)`
 elaborated at an ABSTRACT `base` and an ABSTRACT `n`, with the loop binder distinct from the base
@@ -1281,7 +1242,7 @@ theorem loop_depth_ge_of_shared_wire (q : Nat) (cs : Nat → List (List Nat)) (m
   rw [Sched.length_concatUpto cs m hlen n] at this
   exact this
 
-/-! ### §5.2.5 THE R-SPEC ON A SOURCE-LEVEL LOOP — `n` GATES, DEPTH `1`, both parametric
+/-! ### §5.2.5 The R-spec on a source-level loop — `n` gates, depth `1`, both parametric
 
 §5.2.4 is stated on the elaborated band.  §5.2.5 states the same thing about the SOURCE gadget, so
 the claim is about the resource path as a whole: `elab → cellsOf → layerDepth` for the depth, and
@@ -1323,7 +1284,7 @@ theorem hBandLoop_cost (bv nv iv : String) (env : VarEnv) (aenv : ArrEnv) (genv 
     (by simp only [nexpr_eval, Nat.sub_zero]; exact hn) (fun _ => rfl)]
   exact scale_cliff_one n
 
-/-! # §6. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROLS -/
+/-! # §6. Non-vacuity and the attributable negative controls -/
 
 /-- **THE SCHEDULER IS NOT DEGENERATE.**  A single gate has depth `1`, and the empty program has
 depth `0` — so `layerDepth` is not the constant `0` that would make every parallelism theorem

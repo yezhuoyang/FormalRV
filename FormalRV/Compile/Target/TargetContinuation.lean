@@ -1,9 +1,16 @@
 import FormalRV.Compile.Target.TargetComposition
 import FormalRV.Compile.Source.SourceComposition
 
-/-! Compose emitted target syntax and its continuation without assuming a new expansion
-receipt. Internal loop and call bodies keep their original trees; only the outer suffix
-is attached. The resulting spine is exactly the source sequence's concatenation. -/
+/-!
+# Target derivations composed with their continuation
+
+This module composes emitted target syntax and its continuation without assuming a new expansion
+receipt. `attach` joins two decoded trees (`spine_attach`, `atoms_attach`, `run_attach`), and `append`
+with `budget` and `expanded` composes two derivations: internal loop and call bodies keep their
+original trees and only the outer suffix is attached. The resulting spine is exactly the source
+sequence's concatenation (`source_sequence`).
+-/
+
 namespace FormalRV.Compile.TargetContinuation
 
 open FormalRV.QParamQEC.Syntax

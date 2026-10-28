@@ -1,27 +1,19 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.TBlock
-  ───────────────────────────────────
-  **B1 — THE π/8 TELEPORT-BLOCK IDENTITIES.**
-
-  The lowering's T-block on data axis `P` with the `|T⟩` ancilla at wire `n`:
-
-      c_a = Measure  P·Z[n]
-      c_b = MeasureIf c_a then Y[n] else X[n]      (selective destruction)
-      if c_b == 1 then frame P
-
-  This file proves the four outcome branches in matrix-land: applying the
-  branch projectors to `ψ ⊗ |T⟩` (amplitudes `(1, e^{iπ/4})`, the `1/√2`
-  normalizations tracked in the explicit Born scalars) yields
-
-      (scalar) • (correction ∘ e^{−iπ/8 P}) ψ ⊗ (collapsed ancilla)
-
-  with the data correction `P` exactly when the SECOND outcome is `1` —
-  i.e. the emitted `correct [c_b] P` statement is the right one, on every
-  branch.  The proofs are coefficient-wise `ring` identities after the
-  double-angle substitution `π/4 = 2·(π/8)`; no Pythagorean relation and
-  no normalization conventions are needed.
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.BlockIdentities
+
+/-!
+# Branch identities of the π/8 teleport block
+
+This module proves the outcome branches of the T block that lowers a π/8 rotation on a Z/X axis `P`
+with the `|T⟩` ancilla at wire `n`: measure `P·Z[n]`, measure `Y[n]` or `X[n]` according to the
+first outcome, and apply `P` when the second outcome is 1. With the branch projector
+`projHalf M b = (1 + (−1)^b M)/2`, each branch (`tBlock_branch_00`, `tBlock_branch_01`,
+`tBlock_branch_10`, `tBlock_branch_11`) equals an explicit scalar times `rotOf (π/8)` of `P` applied
+to `ψ`, with an extra factor `P` exactly when the second outcome is 1, tensored with the collapsed
+ancilla; the proofs are `ring` identities after `π/4 = 2·(π/8)`. `tBlock_branch_10_X` and
+`tBlock_branch_11_X` treat measuring `X` instead of `Y` after first outcome 1, as the `CoherentPPM`
+emitter does, and show that this gives `rotOf (−π/8)`, the rotation of the opposite sign, which the
+emitter repairs with a gated π/4 rotation.
+-/
 
 namespace FormalRV.PauliRotation
 

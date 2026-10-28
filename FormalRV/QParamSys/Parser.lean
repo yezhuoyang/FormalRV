@@ -1,51 +1,41 @@
-/-
-  FormalRV.QParamSys.Parser
-  ─────────────────────────
-  **THE `.sysprog` READER — the system layer's listing becomes a PROGRAM again.**
-
-  ## Why this file exists
-
-  `FormalRV/System/SysProg.lean` can PRINT a system program and nothing in Lean could read one back.
-  Its own docstring says so, and says what that costs:
-
-  > That the listing genuinely ROUND-TRIPS is checked OUTSIDE Lean, by the VM's parser
-  > (`ftq_vm/backend/parse_listing.py`), which reads this printer's output and re-derives the
-  > resources.  A Lean theorem about indentation would only restate this definition; parsing it is
-  > the real test.
-
-  That is the correct diagnosis and this is the missing half.  Every layer above the system layer
-  holds itself to the rule that **the obligation must BE the parse** — `qparmspec_def` for `.prog`,
-  `qppm_file_def` for `.qppm`, `qec_def` for `.qec`.  At the system layer the listing was
-  WRITE-ONLY from Lean's side: a `.sysprog` was an output artifact, and the only reader was Python.
-  So a Lean claim about a listing was a claim about the term that printed it, never about the text.
-
-  **THIS PARSER IS WRITTEN AGAINST THE GRAMMAR, NOT AGAINST THE PRINTER.**  That is the whole
-  point.  A reader derived case-by-case from `SysOp.pretty` would make `parse (pretty p) = p` a
-  restatement of the printer — exactly the vacuity `SysProg.lean` warns about.  This one is an
-  ordinary recursive-descent reader over a field grammar (§2–§4) with its own precedence climber
-  for `IdxExpr` (§1), and it can fail: `parseFile` returns `Except`, and `RoundTrip.lean` runs the
-  negative controls that show it really refuses.
-
-  ## The one thing the round-trip does NOT recover, stated plainly
-
-  `SysProg.seq` IS NOT RECOVERABLE FROM THE TEXT.  `pretty` renders `seq a b` as `a ⏎ b`, so
-  `seq (seq a b) c` and `seq a (seq b c)` print the SAME LINES.  No reader can distinguish them and
-  this one does not pretend to: it returns the right-nested spine.  The honest statement is
-  therefore `parseFile (pretty p) = seqNorm p`, with `seqNorm` defined in §6 and
-  `pretty_seqNorm_eq` proving that re-association changes no character of the listing.  Quoting a
-  bare "it round-trips" without that qualifier would be false.
-
-  ## Fuel
-
-  Two recursions carry fuel (`lexAux`, `pExpr`/`pClimb`) because neither is structural on its
-  argument.  In both the fuel is derived from the input length at the call site and is therefore
-  never the binding constraint — but a fuel-bounded function is one whose totality claim is only as
-  good as its budget, so `RoundTrip.lean` pins the budget with a deep-nesting control rather than
-  asserting the bound is generous.
--/
 import FormalRV.System.SysProg
 import FormalRV.QParamQEC.IdxRead
 import FormalRV.QParamQEC.DelimitedText
+
+/-!
+# Reader for `.sysprog` listings
+
+This module reads a system listing back into a `SysProg`, so that the system layer's printed form can be
+parsed in Lean. It reads times, sites and bands (`parseTime`, `parseSite`, `parseBand`), opcodes
+(`parseKind`, `parseOp`), loops, gadget headers and calls, the top-level `params` and `witness` lines and
+the program (`parseProg`, `parseFile`). It shares the stack-safe printer (`prettySafe`, `prettyFile`) and
+defines the associativity normal form `seqNorm`, which the text cannot carry.
+
+## Written against the grammar, not the printer
+
+Every layer above this one holds itself to the rule that the obligation is the parse
+(`qparmspec_def` for `.prog`, `qppm_file_def` for `.qppm`, `qec_def` for `.qec`); this reader gives
+the system layer the same, so a Lean claim about a listing is about its text rather than about the
+term that printed it. A reader derived case by case from `SysOp.pretty` would make
+`parse (pretty p) = p` a restatement of the printer. This one is an ordinary reader over the field
+grammar (§2–§5), and it can fail: `parseFile` returns `Except`, and `RoundTrip.lean` runs the
+negative controls that show it refuses malformed text.
+
+## What the round trip does not recover
+
+`pretty` renders `seq a b` as `a` followed by `b` on the next line, so `seq (seq a b) c` and
+`seq a (seq b c)` print the same lines. No reader can distinguish them; this one returns the
+right-nested spine. The round trip is therefore `parseProg (pretty p) = seqNorm p` (`rt` in
+`RoundTrip.lean`, which also checks that `seqNorm` changes no character of the listing), and a bare
+"it round-trips" would be false.
+
+## Fuel
+
+The recursions that are not structural on their argument (`IdxExpr` lexing and precedence climbing
+in `IdxRead.lean`, `readSections` and `parseBlock` here) carry fuel derived from the input length at
+the call site, so it is never the binding constraint. A fuel-bounded function is only as total as its
+budget, so `RoundTrip.lean` pins the budget with deep-nesting controls.
+-/
 
 namespace FormalRV.QParamSys.Parser
 
@@ -120,16 +110,13 @@ private def unbracket (s : String) : Option String :=
   let t := tr s
   if t.startsWith "[" && t.endsWith "]" then some (tr (dpe 1 (drp 1 t))) else none
 
-/-- **ONE SITE** — `data[E]`, `ancilla[E]`, `syndrome[E]`, or a collapsed RUN `data[lo:hi]`.
+/-- **One site** — `data[E]`, `ancilla[E]`, `syndrome[E]`, or a collapsed run `data[lo:hi]`.
 
-THE REGISTER IS A WORD, NOT A LETTER, and there are no wrapping brackets around the list.
-`[a[0], d[1]]` was the older spelling; the compiler`s own note records the owner`s ruling —
-*"ONE NAME PER REGISTER, SPELLED OUT"* — and that the abbreviation `anc` is banned outright.
+The register is a word, not a letter, and there are no wrapping brackets around the list: one name
+per register, spelled out; the abbreviation `anc` is not accepted.
 
-THE SECOND ENDPOINT OF A RUN IS THE LAST INDEX — and so is a `RecordBand`s, since 2026-09-04.
-IT WAS A LENGTH THERE, and reading either as the other was a silent off-by-a-whole-band.  One
-  reading now covers both, so `parseSite` and `parseBand` differ only in which registers they
-  accept. -/
+The second endpoint of a run is the last index, as is a `RecordBand`'s, so `parseSite` and
+`parseBand` differ only in which registers they accept. -/
 def parseSite (t0 : String) : Option Site := do
   let t0 := tr t0
   -- AN OPTIONAL LEADING PAULI: `Z data[0:8]`.  Only a frame operand carries one, but the
@@ -412,7 +399,7 @@ def parseFor (line : String) : Option (String × IdxExpr × IdxExpr × Time) := 
     | _ => none
   | _ => none
 
-/-! ### §4a. THE GADGET HEADER AND THE CALL.
+/-! ### §4a. The gadget header and the call.
 
 These are the two productions that let a `.sysprog` keep the structure its `.qec` source has.  They
 are written against the SAME grammar `QParamQEC/File.lean` reads one layer up — `gadget name(…):`
@@ -892,8 +879,8 @@ def machineField (src : String) (name unit : String) : Option Nat :=
   ((machineEntries src).find? (fun e => e.1 == name && e.2.2 == unit)).map (·.2.1)
 
 /-- The eight primitive durations of a listing written WITHOUT the `# holds` comment, read from its
-`machine { … }` declaration (owner decision 2026-10-02: program files carry no `#` comments by
-default, and a reader must accept both forms).  Each hold is the declaration's nanosecond field of
+`machine { … }` declaration (program files carry no `#` comments by default, and a reader must
+accept both forms).  Each hold is the declaration's nanosecond field of
 the same primitive: `gate1q_ns`, `gate2q_ns`, `measure_ns`, `reset_ns` (`request_ancilla`),
 `route_latency_ns` (`transit`), `decoder_latency_ns` (`decode_syndrome`), `magic_state_latency_ns`
 (`request_magic`) and `pauli_frame_update_ns`; a field written in any other unit is not read.  A
@@ -1044,7 +1031,7 @@ where
   termination_by (stack.map eventWorkSize).sum
   decreasing_by all_goals (simp [eventWorkSize, SysProg.nodes]; try omega)
 
-/-! ## §5b. THE STACK-SAFE PRINTER — NOW SHARED, NOT A SECOND COPY.
+/-! ## §5b. The stack-safe printer — now shared, not a second copy.
 
 `SysProg.prettyAt` descends once per `seq` node and dies on `GE2021` (9,728 instructions).  This
 module briefly carried its own worklist printer, which made TWO printers for one listing format —
@@ -1096,11 +1083,12 @@ def prettyFile (f : SysFile) : String :=
           ++ String.intercalate "\n" (f.body.prettyLines.map (fun l => "  " ++ l))
   String.intercalate "\n" (paramLine ++ witnessLine ++ gadgetBlocks ++ [progBlock])
 
-/-! ## §6. THE ASSOCIATIVITY NORMAL FORM — what the text CANNOT carry.
+/-! ## §6. The associativity normal form — what the text cannot carry.
 
 `pretty` renders `seq` as a line break, so the tree shape of a `seq` spine is not in the listing.
-`seqNorm` is the right-nested representative the reader returns, and `pretty_seqNorm_eq` (proved
-in `RoundTrip.lean`) is the statement that this loses nothing OBSERVABLE: the two print alike. -/
+`seqNorm` is the right-nested representative the reader returns.  `RoundTrip.lean` checks by
+`#guard` that this loses nothing OBSERVABLE on its examples: a program and its `seqNorm` print
+alike. -/
 
 mutual
 

@@ -2,7 +2,16 @@ import FormalRV.QParamSpecSys.Execution.LifetimeFraming
 import FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
 import FormalRV.QParamSpecSys.Core.StableSort
 
-/-! Local qubit budgets and returned leases, using the canonical physical allocation ledger. -/
+/-!
+# Local qubit budgets and returned leases of a call
+
+This module defines the call lifetime `Certificate`: local qubit budgets and returned leases, using the
+canonical physical allocation ledger. `ordered`, `borrowed`, `returnCount`, `retained` and
+`preservesInputs` are its ingredients, and `certifyFromRun` and `certify` produce it
+(`certifyFromRun_eq`, `certify_eq`). Its consequences are `Certificate.prefix_bound`,
+`Certificate.framed`, `Certificate.returned_ready`, `Certificate.borrowed_present` and
+`Certificate.no_borrowed_release`.
+-/
 namespace FormalRV.QParamSpecSys.CallLifetimeContract
 open FormalRV.System.SysProg Lifetimes AuthoredResourceSpec
 set_option autoImplicit false

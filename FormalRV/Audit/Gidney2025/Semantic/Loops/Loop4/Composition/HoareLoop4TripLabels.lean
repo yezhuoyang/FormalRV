@@ -4,8 +4,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Loop
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopFamily
 
 /-!
-The fourth loop's trip labels: the loop-4 label read by the framed step row, the step's exit on
-it, and the lowered loop as a fold of its trips.
+# Fourth-loop trip labels
+
+This module gives the fourth loop's trip labels: the loop-4 label read by the framed step row
+(`lab0_meets_cells`), the step's exit on it (`outLab_canon`), and the lowered loop as a fold of its trips
+(`tripsCmd`, `command_trips`).
 -/
 
 set_option autoImplicit false

@@ -1,11 +1,17 @@
 import FormalRV.Compile.System.Protocol.SystemControlled
 
 /-!
-Composition of local encoder conjugation certificates using the established chronological
-matrix product. Spectator operators are arbitrary, so lifting does not require a separable
-input state. Gate recognition, address embeddings and the initial stabilizers remain explicit
-obligations; this theorem does not assert that an arbitrary compiler output meets them.
+# Composition of local encoder conjugation certificates
+
+This module composes local encoder conjugation certificates using the established chronological matrix
+product. A local conjugation equation lifts through an arbitrary spectator operator (`spectator`), so
+lifting does not require a separable input state, and through any bijective address embedding
+(`reindex`, `reindex_isometry`). `word` composes the local update laws of a finite word, `word_isometry`
+keeps isometry for the same product, and `eigenstate` transports an actual eigenstate with its
+eigenvalue. Gate recognition, address embeddings and the initial stabilizers remain explicit
+obligations; these theorems do not assert that an arbitrary compiler output meets them.
 -/
+
 namespace FormalRV.Compile.EncoderConjugation
 
 open Matrix SystemControlled

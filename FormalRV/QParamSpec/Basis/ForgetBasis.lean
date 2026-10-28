@@ -1,46 +1,27 @@
-/-
-  FormalRV.QParamSpec.Basis.ForgetBasis —
-  **THE `| none =>` ARM, MET ON A BASIS STATE.**
-
-  `specTriple`'s general-ket arm is `satisfiesKetStab`, i.e.
-
-      forgetRest dim rs (c_eval C ρin)  =  forgetRest dim rs (⟦ensures⟧ * ⟦ensures⟧ᴴ)
-
-  where `rs = restWires dim (wires the ensures names)`.  Every producer of that arm so far has
-  been either `satisfiesKetStab_of_eq` (a FULL density equality, which no measuring block has) or
-  `Lookup/ListDriver`'s branch-list driver (a MIXTURE over measurement outcomes).  Neither serves
-  the commonest remaining shape: **both sides are basis states, and they differ only on wires the
-  `ensures` never names.**
-
-  THE THREE FACTS THAT SHAPE IS MADE OF (§2–§4), and they are stated here once rather than
-  per lane:
-
-    §2 `forgetRest_pure`        — forgetting a basis state gives a BASIS state: the same
-                                  assignment with every forgotten wire pushed to `false`.
-    §3 `forgetRest_pure_congr`  — hence two assignments that agree OUTSIDE `rs` are
-                                  indistinguishable.  This is the arm's whole content for a
-                                  block whose `ensures` names a sub-band.
-    §4 `c_eval_rz_pure`         — a DIAGONAL gate is invisible to a basis density matrix.
-                                  `specTriple` is phase-blind (`spectriple-is-phase-blind`), and
-                                  this is the lemma that says so constructively rather than as a
-                                  complaint: an `Rz` layer moves no amplitude, so `ρ` is fixed.
-
-  §3c IS A SECOND RAIL — TRACE PRESERVATION — and it is why this file imports
-  `Shor/ProgramAdapters/BaseComCPTP`.  `forgetRest` is not an abstract map: it IS the program
-  `resetChain`, so over on-device wires it is `ComOK` and preserves trace (`trace_forgetRest`,
-  `trace_forgetRest_restWires`), as does the `.prog` rail's H-band circuit (`comOK_hBandCom`,
-  `trace_hBandCom`).  That is what lets a lane refute a ZERO CHANNEL without opening a ket —
-  `QParamSpecPPM/WriterArmVacuity` §2c and `Examples/Primer/NparHPPMSpecSat` §5 are the consumers.
-
-  §4 IS NOT A CLAIM THAT THE PHASE IS UNVERIFIED-BY-ACCIDENT.  A `(-1)^…` in an `ensures` is
-  real content that `specTriple` cannot see; §4's `unit_smul_pure` is the other half of the same
-  observation — a unit scalar cancels against its own conjugate in `v * vᴴ`.  A lane that wants
-  the phase must state it on the VECTOR, as `Audit/.../VentCorrect.lean` does.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.MeasBasis
 import FormalRV.Shor.ProgramAdapters.BaseComCPTP
+
+/-!
+# The forgetful spec arm on basis states
+
+This module proves the facts that close `specTriple`'s general-ket arm when both sides are basis states
+that differ only on wires the `ensures` does not name. Forgetting a basis state gives the basis state
+with the forgotten wires cleared (`forgetRest_pure`, via `clearOn`), so two assignments that agree on the
+named band have the same marginal (`forgetRest_pure_congr`). It also shows that the rail's circuits
+preserve trace (`trace_forgetRest`, `trace_hBandCom`) and that a diagonal gate is invisible to a basis
+density matrix (`c_eval_rz_pure`), with controls showing that the agreement hypothesis is needed.
+
+The arm is `satisfiesKetStab`:
+`forgetRest dim rs (c_eval C ρin) = forgetRest dim rs (⟦ensures⟧ * ⟦ensures⟧ᴴ)`, with
+`rs = restWires dim ws` for `ws` the wires the `ensures` names. Its other producers do not fit this
+shape: `satisfiesKetStab_of_eq` needs a full density equality, which no measuring block has, and the
+branch-list driver of `Examples/Lookup/ListDriver.lean` produces a mixture over measurement outcomes.
+
+`c_eval_rz_pure` and `unit_smul_pure` (§4) state `specTriple`'s phase-blindness: a unit scalar cancels
+against its conjugate in `v * vᴴ`, so a sign `(-1)^…` in an `ensures` is real content that
+`specTriple` cannot see. A proof that needs the phase must state it on the vector, as
+`VentCorrect.lean` does.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -56,7 +37,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open Matrix
 
-/-! ## §1 THE ASSIGNMENT A FORGET LEAVES BEHIND -/
+/-! ## §1 The assignment a forget leaves behind -/
 
 /-- push every wire of `rs` to `false`, leave the rest alone. -/
 def clearOn (rs : List Nat) (f : BasisFn) : BasisFn := fun w => if w ∈ rs then false else f w
@@ -82,7 +63,7 @@ theorem clearOn_congr (rs : List Nat) (f g : BasisFn) (h : ∀ w, w ∉ rs → f
   · simp [clearOn, hw]
   · simp [clearOn, hw, h w hw]
 
-/-! ## §2 FORGETTING A BASIS STATE GIVES A BASIS STATE -/
+/-! ## §2 Forgetting a basis state gives a basis state -/
 
 /-- one reset, on a basis state.  `resetAt` is `measure w; on 1 flip w`, so it is an `if` on
 `f w` and both branches land on `update f w false`. -/
@@ -112,7 +93,7 @@ theorem forgetRest_pure (dim : Nat) :
       rw [forgetRest_cons, resetAt_pure dim w (h w (by simp)) f,
         forgetRest_pure dim t (fun u hu => h u (by simp [hu])), clearOn_cons]
 
-/-! ## §3 THE ARM, FOR TWO ASSIGNMENTS THAT AGREE ON THE NAMED BAND -/
+/-! ## §3 The arm, for two assignments that agree on the named band -/
 
 /-- **TWO BASIS STATES AGREEING OUTSIDE `rs` HAVE THE SAME MARGINAL.**  This is the
 whole of `satisfiesKetStab` for a block whose `assumes` and `ensures` are basis writers over
@@ -123,7 +104,7 @@ theorem forgetRest_pure_congr (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w
     forgetRest dim rs (pureOf dim f) = forgetRest dim rs (pureOf dim g) := by
   rw [forgetRest_pure dim rs hrs f, forgetRest_pure dim rs hrs g, clearOn_congr rs f g h]
 
-/-! ### §3b `restWires`, AS A MEMBERSHIP -/
+/-! ### §3b `restWires`, as a membership -/
 
 theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (h : w ∈ restWires dim ws) :
     w < dim ∧ w ∉ ws := by
@@ -140,7 +121,7 @@ theorem mem_of_not_mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (hlt : w 
   by_contra hc
   exact h (by rw [restWires, List.mem_filter, List.mem_range]; exact ⟨hlt, by simpa using hc⟩)
 
-/-! ### §3c THE RAIL'S CIRCUITS ARE WELL-FORMED PROGRAMS — SO THEY PRESERVE TRACE
+/-! ### §3c The rail's circuits are well-formed programs — so they preserve trace
 
 `forgetRest` is not an abstract map: it is `c_eval (resetChain dim rs)`, a PROGRAM.  Over
 ON-DEVICE wires that program is well formed (`ComOK`), hence trace-preserving
@@ -192,7 +173,7 @@ theorem trace_hBandCom (dim base n : Nat) (h : base + n ≤ dim) (ρ : DensityMa
     Matrix.trace (c_eval (FormalRV.QParam.Ex1.hBandCom dim base n) ρ) = Matrix.trace ρ :=
   c_eval_trace_preserving (comOK_hBandCom dim base n h) ρ
 
-/-! ## §4 A DIAGONAL GATE IS INVISIBLE TO A BASIS DENSITY MATRIX
+/-! ## §4 A diagonal gate is invisible to a basis density matrix
 
 `Rz` multiplies `|f⟩` by a phase and moves no amplitude, so `U ρ Uᴴ = ρ` on `ρ = |f⟩⟨f|`.
 This is `specTriple`'s phase-blindness, stated as a usable lemma. -/

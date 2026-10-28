@@ -2,10 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohFina
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop2Pairs
 
 /-!
-The coherent third loop's parsed given row on pairs of its members: its output is classical on
-the given records, and the branch at the bound reading moves each pair to the pair of output
-labels with the reading's sign weights, once the loop's other records are forgotten. Polarized
-over the row's amplitude table.
+# The coherent third loop's given row on pairs of members
+
+This module reads the coherent third loop's parsed given row on pairs of its members, polarized over the
+row's amplitude table: `l3_post` reads the row at one amplitude table as a column pair, its output is
+classical on the given records, and `l3_branch` moves each pair at the bound reading to the pair of output
+labels with the reading's sign weights, once the loop's other records are forgotten.
 -/
 
 set_option autoImplicit false

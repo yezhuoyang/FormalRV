@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplicationColumn
 
+/-!
+# Runway resource column: the modular exponentiation
+
+This module proves the runway resource column of `gModExpIdealLoaded`
+(`gModExpIdealLoaded_rw_R_count_parsed_holds`), which repeats the two-pass multiplication over the
+multiplications (`modExpRwCost`). Its `resource` line is `toffLaChain`, `cliffLaChain` and `measLaChain`,
+the first two carrying the fold pairs; `toffLaChain_rw_value` and `cliffLaChain_rw_value` evaluate them.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

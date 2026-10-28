@@ -1,8 +1,15 @@
 import FormalRV.Compile.Injection.Selected.SelectedQuarterInstrument
 
-/-! The complete conditional correction and negative repair, observed only on selected data.
-The branch lists are those of the actual capsule instrument;
-no interpreter reassociation is used. -/
+/-!
+# Conditional T correction observed on selected data
+
+This module observes the complete conditional correction and negative repair only on selected data, with
+`total` summing the observed branch list. `post_quarter`, `conditional`, `tail` and `prefix_total` give the
+observed channel after each stage of the capsule, each with a version for compatible source axes
+(`post_quarter_compatible`, `conditional_compatible`, `tail_compatible`, `prefix_total_compatible`). The
+branch lists are those of the actual capsule instrument, and no interpreter reassociation is used.
+-/
+
 namespace FormalRV.Compile.SelectedTChannel
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation

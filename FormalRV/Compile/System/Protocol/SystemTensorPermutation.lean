@@ -2,12 +2,15 @@ import FormalRV.Compile.System.Protocol.SystemSurgeryTensor
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
-Wire permutations for the existing Pauli tensor matrices. The standard finite-function
-equivalence encodes wire i with weight 2^i, matching opsMat's little-endian convention.
-Matrix entries factor into the existing single-wire Pauli entries. Reindexing both matrix
-indices therefore transports any matching permutation of those Paulis, with scalars intact.
+# Wire permutations for Pauli tensor matrices
 
-This is a change of coordinates, not a physical SWAP or an execution interpreter.
+This module defines wire permutations for the existing Pauli tensor matrices. The standard
+finite-function equivalence encodes wire i with weight 2^i, matching `opsMat`'s little-endian convention
+(`encode_succ`), and matrix entries factor into the existing single-wire Pauli entries
+(`opsMat_basis_product`). `basisPerm` moves basis states along a wire permutation (`basisPerm_encode`,
+`basisPerm_symm_encode`, `basisPerm_bit`), so reindexing both matrix indices transports any matching
+permutation of those Paulis, with scalars intact (`opsMat_reindex`, `scalar_opsMat_reindex`). This is a
+change of coordinates, not a physical SWAP or an execution interpreter.
 -/
 
 namespace FormalRV.Compile.SystemTensorPermutation

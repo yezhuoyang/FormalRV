@@ -8,10 +8,23 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.OneStep
 
+/-!
+# Per-position facts for the modular-multiplier step gate
+
+This module proves the carry-in restoration chain of the modular add-constant gates at `q_start = 2`,
+ending in `style_controlledModAddConst_gate_carry_in_restored`, and the position-wise behaviour of
+`modmult_step_gate` on `modmult_input_F`: a `false` position outside its support stays `false`
+(`modmult_step_at_untouched_pos`), position `0`, the carry-in and the positions above the layout are
+`false` (`modmult_step_flag0_false`, `modmult_step_carry_in_restored`), each target bit is the matching
+bit of the advanced accumulator (`modmult_step_target_bit`) and each read bit is `false`
+(`modmult_step_read_bit`). The `q_start`-parametric ports `modmult_step_target_bit_qstart`,
+`modmult_step_read_bit_qstart` and `modmult_step_preserves_all_control_bits_qstart` close the module.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 76 — Carry-in restoration chain. -/
+/-! ## Carry-in restoration chain. -/
 
 /-- **Clean candidate carry-in (`q_start = 2`) restored to `false`.**
 
@@ -89,7 +102,7 @@ theorem style_controlledModAddConst_gate_carry_in_restored
     exact style_controlledModAddConst_candidate_carry_in_restored bits N c x controlIdx control
       hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
-/-! ## Tick 76 — Step gate position-wise facts. -/
+/-! ## Step gate position-wise facts. -/
 
 /-- **Generic helper — step gate doesn't touch positions outside its
 support.**  At any `q` outside workspace, distinct from flag and
@@ -168,7 +181,7 @@ theorem modmult_step_carry_in_restored
 /-- **Step gate's output at target bit `i` equals `acc'.testBit i`.**
 
 Uses the per-bit converse `cuccaro_target_val_eq_implies_bits_match`
-plus the Tick 74 `modmult_step_target_decode`. -/
+plus `modmult_step_target_decode`. -/
 theorem modmult_step_target_bit
     (bits N a j m acc i : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)

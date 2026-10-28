@@ -1,29 +1,16 @@
-/-
-  FormalRV.QParamSpec.Basis.MeasBasis — **A MEASURING CELL IS A BASIS MAP, SO IT RIDES
-  THE ORDINARY BASIS RAIL.**
-
-  **THE BASIS RAIL WAS NEVER RESTRICTED TO UNITARY CIRCUITS, AND THE WHOLE CORPUS HAS BEEN
-  READ AS IF IT WERE.**  `BasisRail` §5's `c_eval_loop_basis` asks of a cell exactly one thing —
-
-      ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f)
-
-  — and NOTHING about the cell being a gate.  `Com.meas` satisfies it: on a basis state the outcome
-  is determined, so the measurement is an `if`, not a sum (`CircMeasuredRailBridge`'s
-  `c_eval_meas_pureOf`, which has been in the tree the whole time).
-
-  ⇒ `scripts/surveys/survey_basis_rows.py`'s `basis` column, which EXCLUDES any gadget that transitively
-  measures, is more conservative than the rail it is named after.  A measuring gadget whose
-  `ensures` is a basis writer can be closed by §4 `specTriple_of_basis_relabel` like any other row
-  — no release calculus, no stabilisation arm, no density-matrix algebra.  See
-  [[basis-column-means-one-rail-not-reachability]].
-
-  WHAT IS HERE: the three spelling bridges the rail needs to talk to the measured column, the
-  measure-and-copy CELL of `cxExpMeasure`/`gExpAllMeasure`, and what that cell does per wire.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge
+
+/-!
+# Measuring cells as basis maps on the basis rail
+
+This module shows that a measuring cell satisfies the basis-rail hypothesis, since a measurement of a
+basis state has a determined outcome (`c_eval_meas_pure`), so a measuring gadget with a basis-writer
+`ensures` can be closed like any other row. It treats the measure-and-copy cell
+`measure q ↦ c[s]; when c[s]: CX(q,t); X(q)` (`emCellCom`, `emCell_basis`), its loop over three
+unit-stride bands (`emFold`, `emLoop_basis`) and lowering (`emLower`), and proves the row of
+`cxExpMeasure` and `gExpAllMeasure` as `specTriple_of_expMeasure`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -39,7 +26,7 @@ open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (c_eval_meas_pureOf)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §1 THE SPELLING BRIDGES
+/-! ## §1 The spelling bridges
 
 **TWO `pureOf`s LIVE IN THIS TREE** — `CircTwoRailBridge.pureOf` (what the measured column is
 stated at) and `BasisRail.pureOf` (what every corpus row uses).  They are DEFEQ, both being
@@ -58,7 +45,7 @@ theorem c_eval_meas_pure (dim n : Nat) (hn : n < dim) (A B : BaseCom dim) (f : B
 -- `c_eval_x_pure` / `c_eval_cx_pure` / `c_eval_ccx_pure` MOVED TO `BasisRail`, beside
 --   `pureOf` — they are about Rail's own gate corollaries and TWO lanes were restating them.
 
-/-! ## §2 THE MEASURE-AND-COPY CELL — `measure q ↦ c[s]; when c[s]: CX(q,t); X(q)`
+/-! ## §2 The measure-and-copy cell — `measure q ↦ c[s]; when c[s]: CX(q,t); X(q)`
 
 This is the cell of `CainXu2026.prog`'s `cxExpMeasure` and `GE2021.prog`'s
 `gExpAllMeasure`, which are BYTE-IDENTICAL gadget AND spec.  It measures `q`, records the outcome
@@ -113,11 +100,10 @@ theorem emCell_basis (dim q c t : Nat) (hq : q < dim) (hc : c < dim) (ht : t < d
       rw [hfq]
     · rw [if_neg h1, if_neg h1]; rfl
 
-/-! ## §3 WHAT THE CELL DOES, FROM A CLEAN SLOT
+/-! ## §3 What the cell does, from a clean slot
 
 The three facts a row reads off, each stated at the hypothesis it actually needs.  `hs : f c =
-false` is the RECORD-SLOT cleanliness the `.prog`'s own `requires` supplies (and which four paper
-blocks were missing until 2026-08-26 — see the notes in the three `.prog`s). -/
+false` is the record-slot cleanliness the `.prog`'s own `requires` supplies. -/
 
 /-- the RECORD slot ends holding the measured bit. -/
 theorem emAct_slot (q c t : Nat) (f : BasisFn) (hs : f c = false) (hqc : q ≠ c) (hct : c ≠ t) :
@@ -167,8 +153,7 @@ theorem emFold_succ (EW CB RB m : Nat) (f : BasisFn) :
 band is released, and BOTH the record band and the target band carry the bit — while the indices
 from `m` on are still exactly as they started.
 
-THE THREE SEPARATIONS ARE THE BLOCK'S OWN `requires`, and two of them were MISSING from the
-`.prog` until 2026-08-26 (`cb` was not mentioned at all).  Without `hEC`/`hRC` this is FALSE, not
+The three separations are the block's own `requires`.  Without `hEC`/`hRC` this is false, not
 merely unprovable: at `CB = EW` the record write resets the wire it measured and the `when` never
 fires. -/
 theorem emFold_bands (EW CB RB N e : Nat) (f : BasisFn)
@@ -269,7 +254,7 @@ theorem emLoop_basis (dim EW CB RB N : Nat)
         (hER k hk') g)
     f
 
-/-! ## §5 THE `cxExpMeasure` / `gExpAllMeasure` ROW, PROVED ONCE
+/-! ## §5 The `cxExpMeasure` / `gExpAllMeasure` row, proved once
 
 THE TWO BLOCKS ARE BYTE-IDENTICAL — gadget body AND spec — in `CainXu2026.prog` and
 `GE2021.prog`.  So the row is proved HERE over an ARBITRARY `SpecBlock` and an ARBITRARY
@@ -299,7 +284,7 @@ def emLoop : Circ :=
           (Circ.CX ((GExpr.var "expWire").add (.var "g")) ((GExpr.var "recBase").add (.var "g")))
           (Circ.X ((GExpr.var "expWire").add (.var "g"))))))
 
-/-! ### §5a THE LOWERING — `elab_forRange` then §10's `toBaseCom_unrollAsc` -/
+/-! ### §5a The lowering — `elab_forRange` then §10's `toBaseCom_unrollAsc` -/
 
 theorem emLower (genv : GadgetEnv) (dim EW CB RB N gf : Nat) (env : VarEnv)
     (hNg : emNEg.eval env [] = N)
@@ -355,7 +340,7 @@ theorem emLower (genv : GadgetEnv) (dim EW CB RB N gf : Nat) (env : VarEnv)
   simp only [Nat.zero_add]
   rfl
 
-/-! ### §5b THE ROW -/
+/-! ### §5b The row -/
 
 /-- **`CainXu2026`'s `cxExpMeasure` MEETS ITS SPEC** — the exponent band is released to
 `|0⟩` and the record band ends holding `e`, at every `e` the `assumes` can carry. -/
@@ -469,5 +454,3 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     exact emLoop_basis dim EW CB RB N hEd hCd hRd (fun k hk => hER k k hk hk) enc
 
 end FormalRV.QParamSpec.BasisMeasBasis
-
--- reparse-2026-08-29

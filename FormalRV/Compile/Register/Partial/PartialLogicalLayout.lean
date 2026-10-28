@@ -1,8 +1,17 @@
 import FormalRV.Compile.Register.Logical.LogicalSubsystem
 
-/-! A partial source-to-storage map has an explicit support. Unbound source slots are absent
-from that support; they never acquire a default physical address. Source and physical support
-orders are generated together, allowing sparse source names without demanding storage for holes. -/
+/-!
+# Partial source-to-storage layout with explicit support
+
+This module gives a partial source-to-storage map an explicit `support` (`support_nodup`,
+`mem_support`). Unbound source slots are absent from that support; they never acquire a default
+physical address. The `source` and `physical` support orders are generated together (`source_injective`,
+`physical_exact`), allowing sparse source names without demanding storage for holes. `generate` returns
+a `Certificate` for every injective map (`Injective`, `generate_complete`), and `sourceSelection`,
+`Certificate.physicalSelection`, `sourceLayout` and `Certificate.physicalLayout` give the selections
+and logical-subsystem layouts on both sides.
+-/
+
 namespace FormalRV.Compile.PartialLogicalLayout
 
 variable {sourceWidth storageWidth : Nat}

@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2Input
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2PostFamily
 
-/-! The parsed output writer keeps the two spectator slices, declared data
-and the persistent record, omitting exactly the local scratch interval. -/
+/-!
+# Footprint of the A2 parsed output writer
+
+The parsed output writer keeps the two spectator slices, declared data and the persistent record, omitting
+exactly the local scratch interval. `source_shape` writes the output as `prepend spectator` applied to the
+common step writer, tensored with the record; `scratchEnd` is the end of the scratch interval, and
+`writer_mem` characterises the named wires as those below `dim` and outside `[cb, cb + recordCount v)`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

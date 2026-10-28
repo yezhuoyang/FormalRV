@@ -1,9 +1,13 @@
 import FormalRV.QParamSys.FromSys
 import FormalRV.Verifier.ProofGate
 
-/-! The large-file check runs the same parser and printer on each gadget, retaining every
-earlier declaration. These executable controls compare its verdict and all reported counts
-with the whole-file check, including corruptions at chunk boundaries. -/
+/-!
+# Chunked round-trip check of large system files
+
+The large-file check runs the same parser and printer on each gadget, keeping every earlier
+declaration. This module's executable controls (`reparseAgrees`, `inputs`, `checksAgree`) compare its
+verdict and all reported counts with the whole-file check, including corruptions at chunk boundaries.
+-/
 namespace FormalRV.QParamSys.ChunkedRoundTrip
 open RoundTrip
 

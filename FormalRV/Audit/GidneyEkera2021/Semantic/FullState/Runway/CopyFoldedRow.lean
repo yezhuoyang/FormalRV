@@ -1,6 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFolded
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwEncValue
 
+/-!
+# The parsed row of `geCopyFoldedWindow`
+
+This module states the row of `geCopyFoldedWindow`: it pins the virtual-word defines `vwWidth`, `vwPos`
+and `vwWindow` (`new_vwWidth_lookup`, `new_vwPos_lookup`, `new_vwWindow_lookup`), defines the row's word
+`cfE` and geometry `CFGeom`, and proves the parsed call from the gadget's own gates (`cf_parsedCall`)
+with the row's action read from the row alone (`cf_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

@@ -7,8 +7,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareTableRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
 
 /-!
-Decode the remaining analytic and number-theoretic input conditions from the
-actual authored GE2021 top requirement. No output distribution is an input.
+# GE2021 top requirement: decoding the factoring and period clauses
+
+This module decodes the remaining analytic and number-theoretic input conditions from the actual authored
+GE2021 top requirement; no output distribution is an input. It defines the authored factor expressions
+`factorExpr` and their values `factorN`, proves `factor_definition` and `factor_value` (one application
+level evaluates them), and decodes the clause list `factorFields` into the factorization of `N` into two
+distinct primes with `d = p + q` (`factorization_of_fields`). `period_guard_of_clause` decodes the finite
+no-collision clause `periodClause` independently of its containing program row.
 -/
 
 set_option autoImplicit false

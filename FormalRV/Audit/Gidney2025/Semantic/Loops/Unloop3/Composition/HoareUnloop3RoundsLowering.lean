@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundCells
 
-/-! # `gUnloop3Rounds`, LOWERED
+/-! # `gUnloop3Rounds`, lowered
 
 `for 0 ≤ u2 < W3a - 2` over `gUnloop3Round` at the round's record base `cb + u2*(2*W3b*S)`: the
 loop lowers to the fold of the round's lowered command at the trip values (§2), every trip
@@ -20,7 +20,7 @@ open ResourceProof (gGadgets)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (widthG)
 
-/-! ## §1 THE PARSED BODY -/
+/-! ## §1 The parsed body -/
 
 /-- one round's record consumption `2*W3b*S` -/
 def roundG : GExpr := .mul (.mul (.lit 2) (.var "W3b")) widthG
@@ -42,7 +42,7 @@ def substitution (v : String → Nat) : List (String × GExpr) :=
 theorem filter_u2 (v : String → Nat) :
     (substitution v).filter (fun p ↦ p.1 != "u2") = substitution v := rfl
 
-/-! ## §2 THE TRIP VALUES AND THE LOWERED COMMAND -/
+/-! ## §2 The trip values and the lowered command -/
 
 /-- the round's formals at trip `u2` -/
 def trip (v : String → Nat) (u2 : Nat) : String → Nat
@@ -66,7 +66,7 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
     BaseCom (v "dim") :=
   (List.range (v "W3a" - 2)).foldl (fun acc u2 ↦ Com.useq acc (roundCmd v aenv tb u2)) Com.cskip
 
-/-! ## §3 THE LOWERING -/
+/-! ## §3 The lowering -/
 
 theorem trip_args (v : String → Nat) (u2 : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (roundArgs.map (fun e ↦ e.subst (substitution v))).map

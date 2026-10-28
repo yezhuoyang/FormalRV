@@ -1,29 +1,25 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.QclaPiece — the INTERLEAVED PIECE adder.
-
-      gadget qclaPieceAdd[q: …](n, lg, qbase, qanc):
-        qclaInPlace(n, lg, qbase + 2, qbase + 1, 2, qanc, qanc + n + 1) @ id()
-
-  One call, `st = 2`, into the paper's interleaved runway layout: `x` on the ODD offsets of the
-  data block and `y` on the EVEN ones, with a single ancilla block behind it.
-
-  THE ROW IS NOT A RELABELLING OF `qclaInPlaceStd`'s, FOR TWO REASONS, AND BOTH ARE INVISIBLE
-  UNTIL THE `basisOf` IS WRITTEN OUT:
-
-    1. THE WRITER NAMES ITS BANDS IN THE OPPOSITE ORDER.  The `.prog` lists `|x⟩` (the TARGET)
-       first and `|y⟩` (the addend) second, while `qclaInPlace`'s writer lists the addend first.
-       `basisOf` is a FOLD, so the two nest their `writeBits` the other way round — equal only
-       because the bands are disjoint, which is a `funext`, not a `rfl`.
-    2. THE TWO ANCILLA BANDS ARE MERGED.  `qclaInPlace` writes `|0⟩_q[qz, qz+n+1)` and
-       `|0⟩_q[qx, qx+n)`; this block writes ONE range `q[qanc, qanc+2n+1)` covering both.  Same
-       WIRE SET, same value, different `Writer`.
-
-  Nothing else costs anything: `inPlaceGate_action` applies verbatim, and every disjointness
-  hypothesis comes from the block's single `qbase + 2n + 2 ≤ qanc ∨ qanc + 2n + 1 ≤ qbase`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry
+
+/-!
+# Cain–Xu QCLA piece adders: parsed `qclaPieceAdd` and `qclaPieceAddC`
+
+This module binds the parsed piece adders of `CainXu2026.prog` as `cxPieceAddReq` and `cxPieceAddCReq` and
+proves the lowering `qclaPieceAddC_lower` of the contiguous piece. The interleaved row of `qclaPieceAdd`
+(§2, §3) is not proved in this module.
+
+## The interleaved piece
+
+  gadget qclaPieceAdd[q: …](n, lg, qbase, qanc):
+    qclaInPlace(n, lg, qbase + 2, qbase + 1, 2, qanc, qanc + n + 1) @ id()
+
+is one call with `st = 2` into the interleaved runway layout: `x` on the odd offsets of the data block, `y`
+on the even ones, one ancilla block behind it. Its row is not a relabelling of `qclaInPlaceStd`'s, for two
+reasons: the writer names the target band first and the addend second, the opposite of `qclaInPlace`'s, so
+the nested `writeBits` agree only because the bands are disjoint (a `funext`, not an `rfl`); and the two
+ancilla bands of `qclaInPlace` are merged into one range `q[qanc, qanc+2n+1)`, the same wire set and value
+under a different `Writer`. Every disjointness hypothesis comes from the block's single
+`qbase + 2n + 2 ≤ qanc ∨ qanc + 2n + 1 ≤ qbase`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -42,16 +38,12 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ## §1 THE INTERLEAVED LAYOUT, AS PARSED -/
+/-! ## §1 The interleaved layout, as parsed -/
 
 qparmspec_def cxPieceAddReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaPieceAdd"
 
-/-! ## §2 THE ROW -/
-
-/-! ## §3 THE WELD AND THE WITNESS -/
-
-/-! ## §4 `qclaPieceAddC` — THE SAME PIECE, CONTIGUOUS
+/-! ## §4 `qclaPieceAddC` — the same piece, contiguous
 
       qclaInPlace(n, lg, addBase, accBase, 1, qanc, qanc + n + 1)
 
@@ -83,5 +75,3 @@ theorem qclaPieceAddC_lower (dim n lg accBase addBase qanc F : Nat) (env venv : 
   exact qclaInPlace_lower dim n lg addBase accBase 1 qanc (qanc + n + 1) F env venv
 
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

@@ -1,59 +1,43 @@
-/-
-  FormalRV.Audit.RecursiveDefinesAndFuel —
-  **WHY `SExpr.evalF` HAS FUEL, EXACTLY HOW MUCH OF IT IS AVOIDABLE, AND THE MIGRATION.**
-
-  ── THE QUESTION ─────────────────────────────────────────────────────────────
-  `Circ`'s loops are BOUNDED (`forRange lo hi`), so the circuit layer needs no fuel for them — the
-  `elabAt` fuel is for `Circ.call` and counts AST/call DEPTH, not iterations.  The fuel that shows
-  up in row statements as `2*k + F + 5` is a different one: `SExpr.evalF`'s, and it exists for
-  exactly one reason, which the evaluator says itself:
-
-      -- THE ONLY FUEL-CONSUMING ARM.  A `define` may be recursive, so this is where divergence
-      -- would live if it lived anywhere; at zero fuel the call yields `0` rather than getting stuck.
-      | 0, _, .app _ _ => 0                                  (QParamExpr.lean:438)
-
-  CONFIRMING THE INTUITION: `.sum` and `.prod` — the expression-level analogue of a loop — pass
-  fuel through UNCHANGED.  Bounded iteration spends none.  Only `define` application does.
-
-  ── THE CENSUS (measured over all 34 `.prog` files, 386 distinct `define`s) ──
-  * **47** `define`s have the recursive shape `f(0, …)` / `f(k+1, …)`.
-  * **38** of them are LIVE — reachable from a `requires`/`assumes`/`ensures`/`outcomes`/`resource`
-    column by forward closure through the call graph.  (9 are declared but never reached.)
-  * By fold shape: **18 are `f(k+1) = f(k) + g(k)`** (a Σ), **2 are `f(k+1) = f(k) * g(k)`** (a Π),
-    **25 are general folds**, 2 are not actually recursive.
-  * Crossing the two: **16 of the 38 live ones are mechanically respellable** (14 Σ + 2 Π).
-    **22 are not.**
-
-  **SO RECURSION CANNOT BE BANNED.**  The 22 are iterated function application — each step's
-  input is the previous step's output — and `Σ`/`Π` accumulate only with `+`/`*`.  They include the
-  RIPPLE-CARRY RECURRENCE `carryAt(k+1) = maj3(carryAt(k), bit(v,k), bit(u,k))` (in `Shor`,
-  `CainXu2026`, `cuccaro`), the algorithm's own loops (`pyLoop1At`, `pyLoop2At`, `l3Outer`,
-  `l3Round`, `lk1`, `lk4`), the measured-adder basis maps (`vCas`, `vFwd`, `vRevSeg`,
-  `copyWindow`), and order finding (`ofIter`).  Ban recursion and every adder's spec becomes
-  unstatable.
-
-  **AND FUEL CANNOT SIMPLY BE REPLACED BY `Nat.rec` EITHER, THOUGH IT LOOKS LIKE IT SHOULD.**
-  All 47 recurse structurally on their FIRST argument, and `GRAMMAR.md` §5 says the intended
-  semantics is `Nat.rec` on it — so a well-founded definition ought to be available.  It is not,
-  because of a circularity: the recursion measure is the VALUE of argument 1, and that value is
-  computed by `evalF` itself.  You would need `evalF` to define `evalF`'s termination.  (The
-  parser compounds it by fusing the two clauses into one `iteCmp .eq n 0` fixpoint, which discards
-  the structural information; keeping them separate is necessary but not sufficient.)
-
-  ── WHAT THIS FILE DELIVERS ─────────────────────────────────────────────────
-  §1  the migration theorem for the Σ class, on `xorN` — the most-duplicated live define in the
-      corpus (7 declarations, 5 of them live).  Same value, and **the fuel bound loses its `k`**.
-  §2  the vacuity witness: under-fuelled, the recursive spelling really does read `0`.
-
-  THE POINT OF §1 IS THE FUEL, NOT THE VALUE.  `xorN_value_at` (Corpus/Rail) already gives the
-  recursive spelling's value — at fuel **`F + (k+1)`**.  The Σ spelling below is proved at fuel
-  **`F + 1`**, with no `k` anywhere.  That is the whole benefit of the migration, stated as a
-  theorem rather than asserted.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Verifier.ProofGate
 
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# Recursive `define`s and the fuel of `SExpr.evalF`
+
+This module explains why `SExpr.evalF` takes fuel and proves how much of it a respelling avoids. It proves
+`xorNN_eq_foldl` (`xorNN` is the fold a `Σ` denotes) and `xorNSigma_value`: the `Σ` spelling `xorNSigma`
+of the recursive `xorN` has the same value at fuel `F + 1` for every `k`, where the recursive spelling
+needs `F + (k + 1)`. `app_at_zero_fuel_is_zero` and `the_under_fuelled_value_is_wrong` show that an
+under-fuelled `define` call reads `0`, and `sigma_spelling_has_no_k_in_its_fuel_bound` states the
+contrast in one theorem.
+
+## Where the fuel comes from
+
+`Circ`'s loops are bounded (`forRange lo hi`), so the circuit layer needs no fuel for them; the `elabAt`
+fuel counts AST and call depth. The fuel that appears in row statements as `2*k + F + 5` is
+`SExpr.evalF`'s, and its only fuel-consuming arm is `define` application: a `define` may be recursive, and
+at zero fuel the call yields `0` rather than getting stuck. `.sum` and `.prod`, the expression-level loops,
+pass fuel through unchanged. A row whose `ensures` cites a recursive `define` and whose consumers pass
+`fuel := 64` is true only for `k < 64`.
+
+## Why recursion stays
+
+Recursion cannot be banned: many live `define`s are iterated function application, such as the
+ripple-carry recurrence `carryAt(k+1) = maj3(carryAt(k), bit(v,k), bit(u,k))`, the algorithm's loops, the
+measured-adder basis maps and order finding, and `Σ`/`Π` accumulate only with `+`/`*`. Fuel cannot simply
+be replaced by `Nat.rec` either: the recursion measure is the value of the first argument, which `evalF`
+itself computes, and the parser fuses the two clauses into one `iteCmp .eq n 0` fixpoint.
+
+## The migration list (§3)
+
+The `Σ` class: `xorN`, `xorLow`, `andN`, `bitAnd`, `bitXor`, `winSum`, `zeroBits`, `revBits`; the `Π` class:
+`isSubmask` (whose `Π` spelling in `GE2021.prog` is proved equal by `subProd_eq_ppProd`) and `andPrefix`.
+Not in the class: `djF` folds with `⊕`, `anyRowBit` with `max`, and `subMul` squares. A `.prog` edit
+obliges re-emitting its `.qppm`; the equivalence theorems here touch no artifact.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

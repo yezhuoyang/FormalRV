@@ -1,9 +1,15 @@
 import FormalRV.Compile.Preparation.PreparationDeliveryLayout
 import FormalRV.Compile.Register.VirtualLayout
 
-/-! Delivery layout completeness for arbitrary code widths and virtual placements.
-The local obligations identify the exact prepared band and its inventory blocks; physical
-wire bounds and distinctness follow from the shared inventory placement invariant. -/
+/-!
+# Delivery layout completeness for virtual placements
+
+This module proves delivery layout completeness for arbitrary code widths and virtual placements
+(`selected_valid`, `checked`). The local obligations identify the exact prepared band and its inventory
+blocks; physical wire bounds and distinctness follow from the shared inventory placement invariant
+`VirtualLayout.Valid`.
+-/
+
 namespace FormalRV.Compile.PreparationLayoutComplete
 
 open FormalRV.QParamPPM

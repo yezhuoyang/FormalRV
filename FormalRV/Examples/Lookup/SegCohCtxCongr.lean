@@ -1,29 +1,19 @@
-/-
-  FormalRV.Examples.Lookup.SegCohCtxCongr —
-  **`unaryQROMCoh` ⟵ `unaryQROMSegCoh`, GENERICALLY — AND THE `lookup` ROW WITH IT.**
-
-  ## WHAT THIS FILE IS
-
-  `unaryQROMSegCoh` opens `∀ y < 2^W . ∀ u < 2 . ∀α .` and `unaryQROMCoh` opens `∀ y < 2^W . ∀α .`,
-  so `underBinders` hands the two bodies contexts differing by EXACTLY one `Ctx.withVar "u"`
-  (`LookupGeneric.segCtx_is_cohCtx_withVar`, by `rfl`).  Carrying the obligation across that one
-  difference is what `QParamCtxCongr` does; **this file is the Lookup lane's USE of it.**
-
-  The congruence family itself (§0–§4f as originally written here) was promoted to
-  `FormalRV/QParamSpec/QParamCtxCongr.lean` — it mentions no corpus block and belongs beside
-  `QParamMeaning.lean`.  Nothing below fixes `d`, `W`, `dim`, the layout, the table, the `DefEnv`
-  or the fuel.
-
-  `lkDefs_u_fresh` discharges the `DefEnv` side condition on `Lookup.prog`'s own seven
-  `define`s, so `lkCoh_row_at_d2_via_generic : specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC`
-  carries NO hypothesis.  `generic_subsumes_CohD2` then inhabits `CohD2`'s own type, twice
-  discharged — the control that this really does replace the point lemma.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.Examples.Lookup.LookupGeneric
 import FormalRV.Examples.Lookup.SegCohD2Run
+
+/-!
+# `unaryQROMCoh` and `lookup` rows from the `unaryQROMSegCoh` row
+
+This module carries the `unaryQROMSegCoh` row of `Lookup.prog` to the `unaryQROMCoh` and `lookup` rows,
+generically in `d`, `W`, `dim`, the layout, the table, the `DefEnv` and the fuel. The two blocks' binder
+prefixes differ by one `∀ u < 2`, so their bodies see contexts that differ by one `Ctx.withVar "u"`, and the
+congruence of `QParamCtxCongr` carries the obligation across: `lkCoh_row_of_lkSeg_row_generic` and
+`lookup_row_of_lkSeg_row_generic`. `lkDefs_u_fresh` discharges the `DefEnv` freshness condition on
+`Lookup.prog`'s own `define`s, so `lkCoh_row_at_d2_via_generic` holds with no hypothesis, and
+`generic_subsumes_CohD2` inhabits the type of the `d = 2` point lemma `CohD2.lkCoh_row_at_d2_of_lkSeg_row`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -33,7 +23,7 @@ set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 1000000
 
-/-! ## §5 `unaryQROMCoh` ⟵ `unaryQROMSegCoh`, GENERICALLY
+/-! ## §5 `unaryQROMCoh` ⟵ `unaryQROMSegCoh`, generically
 
 THE TWO BLOCKS' BINDER PREFIXES DIFFER BY ONE `∀ u < 2`, so `underBinders` hands their bodies
 contexts that differ by exactly one `Ctx.withVar "u"` — and §0–§4 is what carries an assertion
@@ -53,7 +43,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 
-/-! ### §5a THE SEGMENT BLOCK'S TWO ASSERTIONS, OFF THE PARSE -/
+/-! ### §5a The segment block's two assertions, off the parse -/
 
 /-- `unaryQROMSegCoh` writes its control wire with a `ketE (.var "u")`, not a `ketConst`. -/
 noncomputable def wrapWU (e ue : SExpr) : Writer :=
@@ -170,7 +160,7 @@ theorem var_u_fresh (nm : String) (h : nm ≠ "u") : FreshOff ["u"] (SExpr.var n
   simp only [SExpr.varsOf, List.mem_singleton] at hm
   exact h hm.symm
 
-/-! ### §5d THE ROW -/
+/-! ### §5d The row -/
 
 /-- **`unaryQROMCoh`'s ROW IS `unaryQROMSegCoh`'s AT `u = 1` — AT EVERY POINT.**
 
@@ -267,7 +257,7 @@ theorem lkCoh_row_of_lkSeg_row_generic
 
 end FormalRV.Examples.Lookup.SegToCoh
 
-/-! ## §6 ANTI-VACUITY — THE WHOLE HYPOTHESIS BUNDLE HAS A MODEL, AND THE ROW IS CLOSED
+/-! ## §6 Anti-vacuity — the whole hypothesis bundle has a model, and the row is closed
 
 A reduction whose hypotheses no point satisfies is worth nothing.  §6 discharges BOTH side
 conditions at the corpus's own environment and then produces a **CLOSED `Prop`**: the segment row
@@ -313,7 +303,7 @@ example : ∀ (C : BaseCom 10), specTriple lkSegReq lkDefs 64 ctx2 10 C →
 example : ∀ (C : BaseCom 10), specTriple lkSegReq lkDefs 64 ctx2 10 C →
     specTriple lkCohReq lkDefs 64 ctx2 10 C := generic_subsumes_CohD2
 
-/-! ### §6a …AND THE WHOLE `lookup` ROW, IN ONE COMPOSITION
+/-! ### §6a …and the whole `lookup` row, in one composition
 
 `LookupGeneric.lookup_row_of_coh_row_of_offsets` already turns `lookup` into `unaryQROMCoh`
 generically (three scalars of the caller's `Ctx` and the `X(ctlW)` prefix).  Chaining it with §5
@@ -342,7 +332,7 @@ theorem ctl_bit_reads_u (de : DefEnv) (fuel : Nat) (c : Ctx) (e ue : SExpr) (f :
 
 end FormalRV.Examples.Lookup.SegToCoh
 
-/-! ## §7 THE AXIOM AUDIT -/
+/-! ## §7 The axiom audit -/
 
 section AxiomAudit
 open FormalRV.QParamSpec.QParamSpec

@@ -1,35 +1,39 @@
-/-
-  FormalRV.QParamSpecPPM.CleanLowering
-  ────────────────────────────────────
-  **THE LOWERING RELATION, CONDITIONED ON CLEAN WIRES — because the unconditional one is
-  FALSE for every real rotation gadget.**
-
-  `LoweringComposition.LowersUpToJunk Cp Cs J` quantifies over EVERY input `ρ`.  A compiled
-  rotation gadget reads its measurement-ancilla and record wires — `DJ`'s `quarterRot` writes
-  three records `m[base], m[base+1], m[base+2]` and measures `anc[0]` twice — and a DIRTY record
-  inverts the frame correction: with `m[base+1] = |1⟩` on input the gadget applies `Z_Q · S`
-  instead of `S`, a state distinguishable on the data wire.  No junk `J` supported away from the
-  data can repair that, and the only `J` that satisfies the `∀ ρ` form is the vacuous
-  `c_eval Cp ∘ conj(S†)`.  ⇒ THE HONEST LEAF CARRIES A PRECONDITION: the wires the gadget reads
-  and expects fresh must be in `|0⟩`.
-
-  THAT PRECONDITION IS FREE AT THE OBLIGATION.  `ppmSpecSat_of_resourceLocal` uses `hLower` at
-  ONE state, `toVec pre * (toVec pre)ᴴ`, and an `assumes` PINS every wire it does not name to
-  `|0⟩` (`the-spec-language-has-no-frame-rule`).  So the conditional relation is exactly as strong
-  as the unconditional one where it is consumed, and it is TRUE where the other is not.
-
-  ## What is here
-  §1  `CleanOn dim W ρ` — every wire of `W` is in `|0⟩` (`MeasureResetCore.SuppAt … false`).
-  §2  `LowersUpToJunkOn W Cp Cs J`, `EncapsulatesGateOn W Cp U J` — the relation under `CleanOn`.
-  §3  Cleanliness PRESERVATION — from freshness (`ComFresh`) and from resource-locality of `J`.
-  §4  The SEQUENCE rule — the second step's precondition is delivered by the first step's channel.
-  §5  The FOLD rule — over an arbitrary seed, with per-step wire sets and a `Nodup` list.
-
-  NOTHING HERE ENUMERATES A BRANCH.  This file is the composition spine; the branch collapse
-  lives in the per-gadget leaf (`QParamPPM/QuarterRotEncapsulation.lean`).
--/
 import FormalRV.QParamSpecPPM.Semantics.LoweringComposition
 import FormalRV.QParamPPM.MeasureResetCore
+
+/-!
+# Lowering up to junk on clean wires
+
+This module conditions the lowering relation on clean wires, because the unconditional relation fails for
+every real rotation gadget, whose result depends on its ancilla and record wires starting in `|0⟩`.
+`CleanOn` says a list of wires is clean, and `LowersUpToJunkOn` and `EncapsulatesGateOn` are the
+conditional forms of `LowersUpToJunk` and `EncapsulatesGate` (`lowersUpToJunk_toOn`,
+`encapsulatesGate_toOn`). It proves that fresh commands and resource-local junk preserve cleanliness
+(`cleanOn_c_eval_of_fresh`, `cleanOn_of_resourceLocal_proj`) and gives the sequence and fold rules
+(`encapsulatesGateOn_seq`, `encapsulatesGateOn_foldl`).
+
+## Why the unconditional relation fails
+
+`LowersUpToJunk Cp Cs J` quantifies over every input `ρ`. A compiled rotation gadget reads its
+measurement-ancilla and record wires: DJ's `quarterRot` writes three records `m[base]`,
+`m[base+1]`, `m[base+2]` and measures `anc[0]` twice, and a dirty record inverts the frame
+correction (with `m[base+1] = |1⟩` on input the gadget applies `Z_Q · S` instead of `S`, which is
+distinguishable on the data wire). No junk `J` supported away from the data repairs that, and the
+only `J` meeting the `∀ ρ` form is the vacuous `c_eval Cp ∘ conj(S†)`. So the relation carries a
+precondition: the wires the gadget reads and expects fresh are in `|0⟩`.
+
+That precondition costs nothing where the relation is consumed: `ppmSpecSat_of_resourceLocal` uses
+the lowering at the one state `toVec pre * (toVec pre)ᴴ`, and an `assumes` puts every wire it does
+not name in `|0⟩` (`Ket.toVec`).
+
+## Map
+
+§1 `CleanOn`, stated with `SuppAt … false`; §2 the conditional relations; §3 preservation of
+cleanliness by fresh commands (`ComFresh`) and by resource-local junk; §4 the sequence rule, where
+the second step's precondition is delivered by the first step's channel; §5 the fold rule, over an
+arbitrary seed with per-step wire sets and a `Nodup` list. No branch is enumerated here: the branch
+collapse lives in the per-gadget leaf `FormalRV/QParamPPM/Quarter/QuarterRotEncapsulation.lean`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -41,7 +45,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore
 open Matrix
 
-/-! ## §1 CLEAN ON A WIRE SET -/
+/-! ## §1 Clean on a wire set -/
 
 /-- **EVERY WIRE OF `W` IS IN `|0⟩`.**  `SuppAt dim w false ρ` is `P⁰_w ρ P⁰_w = ρ` — the same
 predicate the writer arm of `specTriple` is stated with, so the obligation's own `assumes`
@@ -83,7 +87,7 @@ theorem cleanOn_append_right {dim : Nat} {W₁ W₂ : List Nat} {ρ : DensityMat
     (h : CleanOn dim (W₁ ++ W₂) ρ) : CleanOn dim W₂ ρ :=
   cleanOn_mono (fun _ hw => List.mem_append.mpr (Or.inr hw)) h
 
-/-! ## §2 THE CONDITIONAL RELATIONS -/
+/-! ## §2 The conditional relations -/
 
 /-- **`Cp` LOWERS `Cs` UP TO `J`, ON INPUTS CLEAN ON `W`.**  The unconditional
 `LowersUpToJunk` is the case `W = []`. -/
@@ -123,7 +127,7 @@ theorem lowersUpToJunkOn_refl {dim : Nat} (W : List Nat) (C : BaseCom dim) :
     LowersUpToJunkOn W C C id :=
   fun _ _ => rfl
 
-/-! ## §3 CLEANLINESS IS PRESERVED — BY FRESH COMMANDS AND BY RESOURCE-LOCAL JUNK
+/-! ## §3 Cleanliness is preserved — by fresh commands and by resource-local junk
 
 Both facts are one-liners over the existing rail, and both are needed by the sequence rule: the
 first step's COMPILED channel must deliver the second step's precondition (a fact about `Cp₁`),
@@ -177,7 +181,7 @@ theorem cleanOn_c_eval_embedU_of_fresh {dim : Nat} {W : List Nat} (hW : ∀ w �
     {σ : DensityMat dim} (hσ : CleanOn dim W σ) : CleanOn dim W (c_eval (Com.embedU U) σ) :=
   cleanOn_c_eval_of_fresh hW (Com.embedU U) (fun w hw => hfresh w hw) hσ
 
-/-! ## §4 THE SEQUENCE RULE
+/-! ## §4 The sequence rule
 
 `useq Cp₁ Cp₂` lowers `useq Cs₁ Cs₂` up to `J₂ ∘ J₁` on inputs clean on `W`, provided
   (i)   step 1 lowers on `W₁`, and `W`-clean inputs are `W₁`-clean;
@@ -219,7 +223,7 @@ theorem encapsulatesGateOn_seq {dim : Nat} {W W₁ W₂ : List Nat}
   rw [c_eval_embedU_seq U₁ U₂ ρ]
   exact lowersUpToJunkOn_useq h₁ h₂ hcomm hW₁ hpres ρ hρ
 
-/-! ## §5 THE FOLD RULE
+/-! ## §5 The fold rule
 
 Over an arbitrary seed `(A, B, J0, Wl)`, exactly as `lowersUpToJunk_foldl`, with per-step wire
 sets `W k` and one extra hypothesis: step `k`'s COMPILED channel preserves cleanliness on every

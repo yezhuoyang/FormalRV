@@ -1,46 +1,38 @@
-/-
-  FormalRV.Audit.Vanilla.ChainCondAdd —
-  **THE SECOND LINK: `prepMasked ⨾ adder ⨾ prepMasked` IS THE `condAdd` ROW — BY THE
-  CALLEE ROWS, NOT BY THE CUCCARO THEOREM.**
-
-  ── WHAT THIS IS ─────────────────────────────────────────────────────────────
-  `condAdd_correct` (`Audit/Textbook/Proof.lean`) proves the `condAdd` block for the circuit
-  `caPM ⨾ adder ⨾ caPM` by re-running `cuccaro_adder_correct_full` inside a basis relabel.  It
-  does NOT cite the `adder` row or the `prepMasked` row: delete either row and `condAdd_correct`
-  still compiles.  That is precisely the insensitivity the user's goal forbids.
-
-  This file proves the SAME `(block, circuit)` obligation — `condAdd_from_chain` — from
-    • `prepMasked_correct`      (the `prepMasked` row, called twice), and
-    • `adder_correct_via_chain` (the `adder` row, itself chained from `majChain`/`umaChainRev`),
-  through the CELL-LEVEL CALL RULE `CellStep.ofCall` (`QParamSpec/SpecTripleCallFrame.lean`).
-  Nothing about the adder's arithmetic is re-proved; only its LOCALITY (`cuccaro_adder_within`)
-  and WELL-TYPEDNESS (`cuccaro_n_bit_adder_full_wellTyped`) are cited, which are typing facts.
-
-  ── WHY THE SEQUENCE RULES DID NOT FIT ───────────────────────────────────────
-  Every link above `adder` is a CALL WITH A FRAME: the callee's block binds ITS OWN variables
-  (`adder` binds `u`,`v` under `n`; `prepMasked` binds `u`,`f` under `bits`), names ITS OWN wires
-  (the adder never mentions the `flag` wire that `condAdd` carries through it), and is
-  instantiated at DIFFERENT VALUES at each call site (the second `prepMasked` sees `u = f·cst`,
-  not the caller's `u`).  `seqBasisWriter` needs A's post to BE B's pre as one parsed assertion in
-  one context; no such assertion exists between `condAdd`'s three statements.  The honest
-  composition is on CELLS: a callee's row, read through `specTriple_meets`, says "on the wires
-  the callee's `ensures` names, the output bit is the named one" — for ANY instantiation of its
-  binders.  `CellStep.ofCall` turns that into a step on the caller's cell list, with the frame
-  (`hframe`) and locality (`hcongr`) of the callee circuit as the only extra input.
-
-  ── THE SHAPE ────────────────────────────────────────────────────────────────
-  `caCells B bits FL odd even fl` is the caller's cell list at each of the four states:
-    (B,0) · odd-band = `odd` · even-band = `even` · (FL, fl)
-  State 0 = parsed `assumes` (`ca_assumes_cells`), state 3 = parsed `ensures` (`ca_ensures_cells`);
-  `pm_link` and `adder_link` are the three steps, each a `CellStep.ofCall` whose `Lpre` is the
-  CALLEE's own `writerCells` at the callee's instantiated context, and whose `hpostW` is the
-  callee's row.  So: change any `ensures` text in `prepMasked`, `adder`, `majChain`, or
-  `umaChainRev`, and this file breaks.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainCondAdd`
--/
 import FormalRV.Audit.Textbook.Semantic.Arithmetic.Adders.ChainAdder
 import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
+
+/-!
+# Textbook Shor: the `condAdd` row from its `prepMasked` and `adder` callee rows
+
+`condAdd_correct` (`Proof`) proves the `condAdd` block for the circuit `caPM ⨾ adder ⨾ caPM` by re-running
+`cuccaro_adder_correct_full` inside a basis relabel, without citing the `adder` or `prepMasked` row. This
+module proves the same `(block, circuit)` obligation, `condAdd_from_chain`, from `prepMasked_correct`
+(called twice) and `adder_correct_via_chain` (the `adder` row, itself chained from
+`majChain`/`umaChainRev`), through the cell-level call rule `CellStep.ofCall`. Nothing about the adder's
+arithmetic is re-proved; only its locality (`cuccaro_adder_within`) and well-typedness
+(`cuccaro_n_bit_adder_full_wellTyped`) are cited. Changing any `ensures` text in `prepMasked`, `adder`,
+`majChain` or `umaChainRev` breaks this module.
+
+## Why the sequence rules do not fit
+
+Every link above `adder` is a call with a frame: the callee's block binds its own variables (`adder` binds
+`u`, `v` under `n`; `prepMasked` binds `u`, `f` under `bits`), names its own wires (the adder never mentions
+the `flag` wire `condAdd` carries through it), and is instantiated at different values at each call site
+(the second `prepMasked` sees `u = f·cst`). `seqBasisWriter` needs A's post to be B's pre as one parsed
+assertion in one context, and no such assertion exists between `condAdd`'s three statements. The
+composition is therefore on cells: a callee's row, read through `specTriple_meets`, fixes the output bit
+on the wires the callee's `ensures` names, for any instantiation of its binders, and `CellStep.ofCall`
+turns that into a step on the caller's cell list, with the frame (`hframe`) and locality (`hcongr`) of the
+callee circuit as the only extra input.
+
+## The shape
+
+`caCells B bits FL odd even fl` is the caller's cell list at each of the four states: `(B,0)`, the odd band
+`odd`, the even band `even` and `(FL, fl)`. State 0 is the parsed `assumes` (`ca_assumes_cells`), state 3
+the parsed `ensures` (`ca_ensures_cells`); `pm_link` and `adder_link` are the three steps, each a
+`CellStep.ofCall` whose `Lpre` is the callee's own `writerCells` at the callee's instantiated context and
+whose `hpostW` is the callee's row.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,5 +1,6 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.LookupLower
 import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Loop
+import FormalRV.Examples.Lookup.SegCohLowering
 
 /-!
 # The coset initialiser, lowered

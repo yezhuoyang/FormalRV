@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsRow
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapFullRow
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapFullRow
 
 /-!
-The round's swap premise discharged from the installed full-register `accYSwapG` row.
-The swap's pair action is read from its parsed row (`HoareSwapFullRow.row_pairAction` on
-`HoareSwapFullRow.block`); its bit facts are the row's word map's (`swap_testBit`). With it the
-coherent `gUnloop3Round` and `gUnloop3Rounds` rows hold from their callees' parsed rows alone.
+# Round's swap premise from the full-register swap row
+
+This module discharges the round's swap premise from the installed full-register `accYSwapG` row. The swap's
+pair action is read from its parsed row (`HoareSwapFullRow.row_pairAction` on `HoareSwapFullRow.block`); its
+bit facts are the row's word map's (`swap_testBit`), giving `swapRow_of`. With it the coherent `gUnloop3Round`
+and `gUnloop3Rounds` rows hold from their callees' parsed rows alone (`rd_source_row_closed`,
+`rs_source_row_closed`).
 -/
 
 set_option autoImplicit false

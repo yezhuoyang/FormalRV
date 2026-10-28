@@ -1,61 +1,48 @@
-/-
-  FormalRV.QParam.ExB_HPhase — **EXERCISE B: `H` AND `Rz`.**
-
-  The two gadgets of `FormalRV/QParam/SPECS.md` §B1 and §B2, carried along the canonical path
-
-      Circ --[elabAt = Circ.instantiate]--> Circ --[Circ.toBaseCom]--> BaseCom --[uc_eval/c_eval]--> state
-
-  and, INDEPENDENTLY, along the resource path
-
-      Circ --[elabAt]--> Circ --[Circ.cost? / Circ.wires / the ASAP layering]--> counts, depth, space.
-
-  ## WHAT IS NEW HERE, AND WHAT IS CITED
-
-  §B1's `S` (the uniform superposition) is ALREADY PROVED, in `FormalRV/QParam/Ex1_ParallelH.lean`
-  (`Ex1.hLayer_uniform_superposition`).  `SPEC_NORM.md` rule 4 — *one gadget, one spec, one place* —
-  forbids restating it, so this file CITES it (§5.1) and never re-proves it.  What this file adds:
-
-    * **§B1's `R`, which existed NOWHERE.**  "n gates at DEPTH 1" is a parallelism claim, and the
-      repo's only circuit-depth analysis (`Shor/Program/Layering.lean`) counts TOFFOLI layers.  `H`
-      and `Rz` are tagged `false` there, so they occupy no layer at all: the shipped `toffoliDepth`
-      of an n-Hadamard band is `0`, not `1`.  That is PROVED below (`hBand_toffoliDepth_blind`),
-      and it is why §3.2 extends the resource path with an all-gate ASAP depth rather than reusing
-      the Toffoli one.  The extension is a MERGE, not a rail: it consumes `Layering.opSupports` —
-      the repo's own walk, the one `toffoliDepth` runs on — so the two depths are readings of ONE
-      extraction and cannot be about different circuits.
-
-    * **§B2 ENTIRE.**  `Rz` is the constructor the legacy rails erase (`Circ.denote` drops it;
-      `Circ.writeWires` returns `[]` for it — `rz_invisible_to_writeWires`, §7 D3).  Its `S` is a
-      PHASE claim, so it is unstatable on any rail that does not carry the gate; on the canonical
-      path it lands on `f_to_vec_Rz_uc_eval`, and the ladder composes to the PRODUCT of its phases.
-
-  ## THE DEPTH CLAIM IS AN OBLIGATION, NOT AN ANNOTATION
-
-  `SPECS.md` §B1 says depth **1** "because the wires `base+i` are pairwise disjoint — the
-  disjointness *is* the obligation".  So the disjointness is discharged as a hypothesis of the
-  scheduler theorem (`run_depth_of_pairwiseDisjoint`), and §B2 is the CONTRAST: `n` `Rz` on ONE
-  wire schedule to depth `n` (`run_depth_of_sameWire`).  Two theorems, one scheduler, opposite
-  answers — which is what makes "depth 1" mean something.
-
-  And the negative control is ATTRIBUTABLE: `hLayerCollapsed` is `hLayer` with the `+ i` deleted
-  from its wire expression.  Same gate COUNT (`{cliff := n}`, proved), depth `n` instead of `1`.
-  The depth changes because of THAT sub-expression and nothing else.
-
-  ## NO SEVENTEENTH SEMANTICS
-
-  Nothing in this file maps `Circ` to anything quantum.  The `Circ`-consuming functions used are
-  `FormalRV.QParam.elabAt` (= the shipped `Circ.instantiate`), the shipped `Circ.toBaseCom`,
-  `Circ.cost?`, `Circ.wires`, `Circ.writeWires` and `Layering.opSupports` — the last five are
-  static analyses of the SYNTAX returning `Cost` / `List Nat` / `Option (List (Bool × List Nat))`,
-  which `NORM.md` §2 explicitly excludes from the one-semantics rule.  `gateDepth` (§3.2) returns
-  `Option Nat` and is in the same class.
-
-  No `sorry`, no `admit`, no `decide`, no `native_decide`, no new axiom.
--/
 import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.Layering
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Exercise B: Hadamard and `Rz` gadgets
+
+This module proves the specification of the Hadamard band and the `Rz` ladder `rzLadder` from
+`FormalRV/QParam/SPECS.md` §B on the canonical path and, independently, on the resource path. The
+correctness of the Hadamard band is cited from `Ex1_ParallelH`; this file adds the counts
+(`hLayer_R_count`, `rzLadder_R_count`) and an all-gate ASAP depth `gateDepth` built on
+`Layering.opSupports`, because the shipped Toffoli depth is blind to these gates
+(`hBand_toffoliDepth_blind`), with `hLayer_R_depth`. For `rzLadder` it proves the relative phase it
+applies (`rzChainU_relative_phase`) and its spec `rzLadder_S`, with non-vacuity facts such as
+`rzLadder_N_moves`.
+
+## Paths
+
+    Circ --[elabAt = Circ.instantiate]--> Circ --[Circ.toBaseCom]--> BaseCom --[uc_eval]--> state
+    Circ --[elabAt]--> Circ --[Circ.cost? / Circ.wires / gateDepth]--> counts, depth, space
+
+The Hadamard band's `S` is `Ex1.hLayer_uniform_superposition`, cited in §5.1 and not re-proved
+(`SPEC_NORM.md` rule 4). `gateDepth` (§3.2) consumes `Layering.opSupports`, the same extraction
+`toffoliDepth` runs on, so the two depths are readings of one walk and cannot be about different
+circuits. `Rz` is invisible to `Circ.writeWires` (`rz_invisible_to_writeWires`, §7 D3); its `S` is
+a phase claim, landing on the canonical path on `f_to_vec_Rz_uc_eval`, and the ladder composes to
+the product of its phases.
+
+## The depth claim is an obligation
+
+Depth 1 holds because the wires `base+i` are pairwise disjoint, and that disjointness is a
+hypothesis of the scheduler theorem `run_depth_of_pairwiseDisjoint`. The contrast is
+`run_depth_of_sameWire`: `n+1` operations on one wire take `n+1` layers. The negative control is
+attributable: `hLayerCollapsed` is the band with the `+ iv` deleted from its wire expression, with
+the same count `{cliff := n}` (`hLayerCollapsed_R_count`) and depth `n+1` instead of 1
+(`hLayerCollapsed_R_depth`).
+
+No function defined here maps `Circ` to anything quantum. The `Circ`-consuming functions used are
+`elabAt`, the shipped `Circ.toBaseCom`, and the static analyses of the syntax `Circ.cost?`,
+`Circ.wires`, `Circ.writeWires`, `Layering.opSupports` and `gateDepth`, which `NORM.md` §2 excludes
+from the one-semantics rule.
+
+No `sorry`, `admit`, `decide`, `native_decide` or new axiom.
+-/
 
 -- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
@@ -100,7 +87,7 @@ def rzLadder (qv nv iv : String) (ke : GExpr) : Circ :=
 def hLayerCollapsed (bv nv iv : String) : Circ :=
   .forRange iv (.lit 0) (.var nv) (Circ.H (.var bv))
 
-/-! # §2. LAYER 1 — ELABORATION
+/-! # §2. Layer 1 — elaboration
 
 Every statement in §2 is an equation between `Circ`s.  Nothing here knows what a qubit is; `dim`
 does not appear, and could not. -/
@@ -156,7 +143,7 @@ theorem elab_hLayerCollapsed (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
   congr 2
   exact Ex1.eval_var_cons_ne hne k env aenv
 
-/-! # §3. THE RESOURCE PATH — `R`
+/-! # §3. The resource path — `R`
 
 INDEPENDENT of §4-§6.  Nothing in §3 mentions a state, a matrix or a `dim`; §3 would still
 compile if §4 onwards were deleted.  It shares exactly one thing with the correctness path:
@@ -306,7 +293,7 @@ theorem rzLadder_R_count (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : Var
   rw [hq, hn] at he
   rw [he, cost_unrollAsc_Rz env aenv q (fun k => ke.eval ((iv, k) :: env) aenv) n]
 
-/-! ## §3.2  DEPTH — the MERGE
+/-! ## §3.2  Depth — the merge
 
 **THE GAP.**  The repo's only circuit-depth analysis is `Shor/Program/Layering.lean`, and it
 counts TOFFOLI layers: `opSupports` tags `H` and `Rz` with `false`, and `stepSched` gives a
@@ -624,7 +611,7 @@ theorem rzLadder_R_depth (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : Var
       = some (n + 1)
   rw [List.map_replicate, depthOfOps_sameWire q n]
 
-/-! ### §3.2.4 THE ATTRIBUTABLE NEGATIVE CONTROL -/
+/-! ### §3.2.4 The attributable negative control -/
 
 /-- **SAME COUNT, DEPTH `n+1` INSTEAD OF `1`.**  Delete the `+ iv` from the band's wire
     expression and the layer collapses to a serial chain.
@@ -833,7 +820,7 @@ theorem rzLadder_A_and_space (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
     rw [he, wires_unrollAsc_Rz env aenv q (fun k => ke.eval ((iv, k) :: env) aenv) n]
   exact ⟨hw, fun x hx => List.eq_of_mem_replicate (by rw [← hw]; exact hx)⟩
 
-/-! # §4. LAYER 2 — THE TARGET
+/-! # §4. Layer 2 — the target
 
 `Circ` does not appear anywhere in §4.  Delete §1-§3 and §4 still compiles: it is ordinary linear
 algebra on the repo's `BaseCom` / `BaseUCom` / `f_to_vec`. -/
@@ -972,7 +959,7 @@ theorem ladderAngle_zero_phase :
 §4 says what that object does to a state.  Here — and NOWHERE ELSE in this file — do a `Circ` and
 a state appear in the same statement. -/
 
-/-! ## §5.1 §B1's `S` — CITED, NOT RESTATED
+/-! ## §5.1 §B1's `S` — cited, not restated
 
 `Ex1.hLayer_uniform_superposition` (`FormalRV/QParam/Ex1_ParallelH.lean`) already proves, at abstract
 `dim`, abstract `base`, abstract `n` with `base + n ≤ dim`, that the gadget lowers to the Hadamard
@@ -1092,7 +1079,7 @@ theorem rzLadder_S_density (dim q : Nat) (hd : 0 < dim) (θ : Nat → ℝ) (n : 
       = (uc_eval (rzChainU dim q θ n) * v) * (uc_eval (rzChainU dim q θ n) * v)ᴴ :=
   c_eval_pure_of_comUnitary hd _ _ (comUnitary_rzChainCom dim q θ n) v
 
-/-! # §6. NON-VACUITY — `N`
+/-! # §6. Non-vacuity — `N`
 
 Every claim above is paired here with a state it MOVES and a configuration where it is FALSE. -/
 
@@ -1218,7 +1205,7 @@ theorem rzLadder_depths_disagree (env : VarEnv) (aenv : ArrEnv) (q : Nat) (m : N
       = some (n + 1)
   rw [List.map_replicate, depthOfOps_sameWire q n]
 
-/-! # §8. VERIFIER GATE -/
+/-! # §8. Verifier gate -/
 
 #verify_clean FormalRV.QParam.ExB.elab_rzLadder
 #verify_clean FormalRV.QParam.ExB.elab_rzLadder_zero_trip

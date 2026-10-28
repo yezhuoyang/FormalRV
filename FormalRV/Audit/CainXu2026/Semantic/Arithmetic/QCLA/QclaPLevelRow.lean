@@ -2,13 +2,17 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaTreeWordsGC
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaLocality
 import FormalRV.QParamSpec.Hoare.Cells
 
-/-! The parsed `qclaPLevel` row: one propagate level of the carry-lookahead tree, on the actual
-lowered gate, for every admitted `p`, both toggle directions `b`, and every level `s ≥ 1`.
+/-!
+# One propagate level of the QCLA tree: the `qclaPLevel` row's facts
 
-The row states the `qx` band as `pTreeWord(s-1, n, p)` before and `pTreeWord(s, n, p)` after when
-`b = 0`, and the reverse when `b = 1` (the level is an involution).  The forward direction is the
-maintained per-level value lemma; the reverse is the maintained involution.  Bound to the
-canonical source. -/
+This module serves the parsed `qclaPLevel` row, one propagate level `s ≥ 1` of the carry-lookahead tree: the
+`qx` band goes from `pTreeWord(s-1, n, p)` to `pTreeWord(s, n, p)` when `b = 0` and back when `b = 1` (the
+level is an involution). It defines the define table `de`, the bands `pBand` and `xBand`, the `Layout` and
+context `RowCtx`, the cells `pxCells` and window `pxWin`; it proves the level gate's locality
+(`pLevelGate_local`), the writers' values (`xWord_value`) and one level on a basis state whose `qx` band
+holds the tree word below it (`level_value`, `level_action`). The `Block` row on the lowered gate and its
+converse (§5, §6) are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -247,9 +251,5 @@ theorem level_action (n qb st qx s pv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     obtain ⟨h1, h2⟩ := level_value n qb st qx pv m hst f hfb hx hbx
     refine ⟨h1, fun w hw => ?_⟩
     rw [h2 w hw, pTreeWordN, testBit_bitWord _ n w hw]
-
-/-! ## §5 The row: `Block` on the lowered level gate, then bound to the parsed call -/
-
-/-! ## §6 The converse: a caller that knows the layout discharges the parsed `requires` -/
 
 end FormalRV.Audit.CainXu2026.QclaPLevelRow

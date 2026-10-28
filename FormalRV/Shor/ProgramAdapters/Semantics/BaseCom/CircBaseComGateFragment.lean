@@ -1,118 +1,60 @@
-/-
-  FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
-  ═════════════════════════════════════════════════════
-  CERTIFICATE tier.  **THE GATE-FRAGMENT COLLAPSE — the object that lets `Gate`-rail
-  arithmetic enter the DENSITY rail.**
-
-  ## Why this exists
-
-  A Step-11 survey (2026-07-29, 4 read-only agents) named this the single highest-leverage missing
-  object on the `toBaseCom` rail, and the reason is a shape mismatch nobody had written down:
-
-  * the density-side weld target (`interleavedPerWindowRecycledFF`,
-    `Recycled/Interleaved/RecycledEHInterleaved.lean:541-552`) has its arithmetic factor as **one**
-    `Com.embedU (Gate.toUCom dim …)`;
-  * `Circ.toBaseCom` on the program's arithmetic subtree emits a **`Com.useq` chain of per-gate
-    `embedU`s** (`GateLangLower.lean:67-72`, `:122-125`).
-
-  **Consequence, which is the finding**: a weld between them **cannot be a term equality at all.**
-  `= some …` is false for shape reasons alone.  It has to be a `c_equiv` — i.e. an equality of
-  CHANNELS — and the bridge that makes one available is below.
-
-  ## What it gives
-
-  Steps 4–9 of the GE2021 refactor proved the modular arithmetic on the `Gate` and `Circ.denote`
-  rails.  Neither can see a phase, so none of it was reachable from a density-rail claim.  This
-  lemma is the door: for any straight-line reversible `Circ`, the density image of the LOWERING is
-  channel-equal to the density image of the `Gate` the same term translates to.  So a `Gate`-level
-  fact about GE2021's arithmetic becomes a `BaseCom`-level fact by `rw`.
-
-  ## Scope, stated precisely
-
-  The fragment is `{skip, X, CX, CCX, seq, ite, forRange}` — `straightLine` below, decidable.
-
-  ## CORRECTED SCOPE — the fragment does NOT yet reach GE2021's ADDER
-
-  **An earlier version of this header claimed `forRangeH` and `forRangeDown` are "not on the path",
-  citing a survey.  That is FALSE, and I propagated it without checking.**  Both are on the shipped
-  path, and the first one is GE2021's title gadget:
-
-      ge2021FullShor (GE2021Paper.lean:1114) → gModExpRwLoaded (:427) → gMultiplicationRwLoaded (:372)
-        → gMultiplyAddRwLoaded (:358) → gLaRwAtLoaded (:342) → gLaRunwayAt (:148)
-        → gRunwayAdd (:135) → cuccaroAdder (GidneyPrograms.lean:482)
-        → cuccaroMajChain   = forRangeH    (GidneyPrograms.lean:466)
-        → cuccaroUmaChainRev = forRangeDown (GidneyPrograms.lean:476)
-
-  and independently `gLaRunwayAt (:157) → ge2021Unlookup → powerProductRelease`, whose body is
-  `forRangeDown` (`GidneyPrograms.lean:321`).  `straightLine` returns `false` on both — this module
-  PROVES it (`straightLine_still_excludes`) — so the carry-runway Cuccaro adder is outside the collapse
-  by construction.
-
-  ⇒ **What the fragment does reach today: the address COPY (`copyBody`) and any other loop-of-CX
-  gadget.  It does NOT reach the adder or the power-product release.**  Extending it is the same work as
-  `forRange` twice more (`forRangeH` is a `foldr`; `forRangeDown` a `foldl` over the reversed range
-  binding `k` directly), and both `toBaseCom` and `toGate?` have matching arms for each.
-
-  What is left out, corrected:
-
-  | left out | why |
-  |---|---|
-  | `H`, `Rz`, `measure`, `cif`, `prim`, `call`, `inv` | `toGate?` is `none` on all of them, so the hypothesis `toGate? = some g` is unsatisfiable — excluded *by the statement*, not by the fragment |
-  | `forRangeH` / `forRangeDown` | **ON the GE2021 path** (above).  Not yet done; the honest limit of this module |
-  | `embed` | the earlier reason given here — "needs `gateShift off (gateShift o g) = gateShift (off + o) g`, which is not `rfl`" — was ALSO wrong to present as an obstruction: **`gateShift_gateShift` already exists** (`Descent/PPMCompile.lean:125`) and is reused twice in `Descent/PushEmbed.lean`.  So `embed` is cheap to add; it is simply not done |
-  | `ctrl` | `toBaseCom`'s `.ctrl _ (.Rz _ _)` arm fires before its general one, while `toGate?` is `none` there, so the two disagree on exactly that body and a uniform proof needs the sub-case split.  The only `ctrl` in the GE2021 closure IS `ctrl _ (Circ.Z _)` = `ctrl _ (.Rz _ 0)` — precisely the excluded case, so this one really is off the path |
-
-  ## THE LEAN TRAP THAT SHAPED THIS MODULE
-
-  **Every `match` compiles to its own auxiliary constant.**  Two syntactically identical matches in
-  different declarations are different terms and do not unify — it surfaces as a type mismatch whose two
-  sides differ only in bound-variable names, which is maximally confusing.
-
-  Three designs failed on it before the fourth worked: writing the step as an inline `match` in a generic
-  lemma; abstracting over the step FUNCTION (fixes the lemma, not the call site, since the caller still
-  has to name the program's match); and stating the fold facts locally (same problem, one declaration
-  further in).  What works is to **eliminate the match on BOTH sides first** —
-  `CircBaseComBridge.toBaseCom_forRange_foldl` already did it for the density side, and
-  `toGate_forRange_foldl` below does it for the `Gate` side.  With both sides match-free the collapse is
-  a three-line induction.
-
-  Generalisable: *on this language, a cross-rail loop proof should begin by converting both loop arms
-  to match-free folds.*  Any other order fights the elaborator.
-
-  `hd : 0 < dim` is load-bearing and only for `skip`: `Gate.I` translates to `BaseUCom.ID 0`, whose
-  `uc_eval` is the identity matrix only when the padded wire is in range
-  (`Core/UnitarySem/SkipIdEquivalences.uc_eval_ID_eq_one`).  `cskip_c_equiv_embedU_ID` below is where
-  that enters, and it is the only place.
-
-  ## `0 < dim` IS NOT ENOUGH FOR THE RESULT TO HAVE CONTENT
-
-  An audit raised this and it is right, though not as a falsity: the collapse is ∀-`dim` and TRUE, but
-  `uc_eval` pads out-of-range wires, so at any `dim` below the gadget's top wire **both sides degenerate
-  and the statement carries no information.**  A consumer instantiates at the real `dim`, so nothing here
-  is wrong — what is missing is the statement that the real `dim` is large enough.
-
-  That statement is `Gate.WellTyped dim g` (`Arithmetic/GateToUCom.lean`), and it is the SAME side
-  condition the next link needs: `Arithmetic/Correctness.uc_eval_toUCom_acts_on_basis` (`:229`) —
-  `uc_eval (Gate.toUCom dim g) * f_to_vec dim f = f_to_vec dim (Gate.applyNat g f)` — is gated on it.
-  So one obligation unlocks both.
-
-  The route is already built, and **it must not be rebuilt**: `wellTyped_foldl_seq` (fold-of-`seq` is
-  well-typed when every cell is) exists in THREE copies —
-  `Audit/Gidney2025/Modexp/Unloop/RealModexpUnloop2Contig.lean:82`,
-  `.../RealModexpUnloop3Contig.lean:752`, and
-  `Audit/GidneyEkera2021/Modexp/AtMul/ModExpAtLayoutAdapterInstance.lean:382`.  Since `copyWindowTo` IS
-  `(List.range w).foldl (fun g i => Gate.seq g (Gate.CX …)) Gate.I`, discharging it is that helper plus
-  per-wire bounds from the shipped layout.
-
-  **NOT DONE HERE, deliberately.**  The three copies have no shared home, and giving them one means
-  editing two Gidney-2025 modules — outside this handoff's stated scope ("work only on GE2021").  Writing
-  a fourth copy would be the wrong answer to a duplication finding.  So the residual is named with its
-  route rather than closed: **`Gate.WellTyped dim (gateShift off (copyWindowTo …))` at the shipped
-  layout**, whose owner-facing prerequisite is a home for `wellTyped_foldl_seq`.
--/
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 import FormalRV.Core.DensitySem
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Gate-fragment collapse: straight-line reversible `Circ` on the density rail
+
+The density-side weld targets have their arithmetic as one `Com.embedU (Gate.toUCom dim …)`, while
+`Circ.toBaseCom` emits a `Com.useq` chain of per-gate `embedU`s, so the two can only be related as
+channels. This module proves that for the straight-line reversible fragment `straightLine` (`skip`,
+`X`, `CX`, `CCX`, `seq`, `ite` and the three loop forms) every circuit translates to a `Gate`
+(`straightLine_translates`) and lowers (`straightLine_lowers`), and its lowering is `c_equiv` to the
+single `embedU` of that `Gate` (`toBaseCom_c_equiv_embedU_toGate`, `straightLine_collapses`). The
+supporting lemmas are the identity leaf `cskip_c_equiv_embedU_ID`, the `seq` split
+`toGate_seq_split`, the loop folds `toGate_forRange_foldl`, `toGate_forRangeDown_foldl`,
+`toGate_forRangeH_foldr`, and the collapses `foldl_collapse_free`, `foldr_collapse_free`. With it a
+`Gate`-level fact about GE2021's arithmetic becomes a `BaseCom`-level fact by rewriting;
+`collapse_fires_on_a_loop` checks it on a loop, and `straightLine_still_excludes` shows that
+`embed`, `H`, `ctrl` and `call` are outside the fragment.
+
+## Why it matters
+
+The modular arithmetic of GE2021 is proved on the `Gate` and `Circ.denote` rails, neither of which
+can see a phase; this collapse is what makes those facts reachable from a density-rail claim. All
+three loop forms are on the shipped GE2021 path: the carry-runway adder under `gRunwayAdd` is built
+from `cuccaroMajChain` (a `forRangeH`) and `cuccaroUmaChainRev` (a `forRangeDown`), and
+`powerProductRelease` is a `forRangeDown` (`straightLine_accepts_all_three_loops`).
+
+## What is left out
+
+- `H`, `Rz`, `measure`, `cif`, `prim`, `call`: `toGate?` is `none` on them, so the hypothesis
+  `toGate? = some g` excludes them by the statement, not by the fragment.
+- `embed`: not done, though cheap, since `gateShift_gateShift` (`Descent/PPMCompile.lean`) supplies
+  the composition of shifts.
+- `ctrl`: `toBaseCom`'s `.ctrl _ (.Rz _ _)` arm fires before its general one while `toGate?` is `none`
+  there, so the two disagree on that body. The only `ctrl` in the GE2021 closure is
+  `ctrl _ (Circ.Z _)`, which is exactly that case.
+
+## The match-auxiliary trap
+
+Every `match` compiles to its own auxiliary constant, so two syntactically identical matches in
+different declarations do not unify (the mismatch shows as two sides differing only in bound-variable
+names). Inline matches, abstracting over the step function, and local fold facts all fail on it. What
+works is eliminating the match on both sides first: `CircBaseComBridge.toBaseCom_forRange_foldl` on the
+density side and `toGate_forRange_foldl` on the `Gate` side, after which the collapse is a short
+induction. On this language a cross-rail loop proof should start by converting both loop arms to
+match-free folds.
+
+## Hypotheses on `dim`
+
+`hd : 0 < dim` is needed only for `skip`: `Gate.I` translates to `BaseUCom.ID 0`, whose `uc_eval` is
+the identity only when the padded wire is in range (`uc_eval_ID_eq_one`); it enters only in
+`cskip_c_equiv_embedU_ID`. It is not enough for content: the collapse holds at every `dim`, but
+`uc_eval` pads out-of-range wires, so below the gadget's top wire both sides degenerate. The condition
+that the real `dim` is large enough is `Gate.WellTyped dim g` (`Arithmetic/GateToUCom.lean`), the same
+side condition `uc_eval_toUCom_acts_on_basis` needs, so one obligation serves both.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 
@@ -122,44 +64,15 @@ open FormalRV.Arithmetic (Gate.toUCom)
 
 set_option autoImplicit false
 
-/-! ## §0. THREE REUSE FINDINGS, ASSESSED FROM SOURCE
+/-! ## §0. One fold pattern at three types
 
-An audit raised three claims that this module duplicates existing work.  I read each target rather than
-accepting or dismissing it; the verdicts differ, and the reasons are recorded so the next reader does not
-re-raise them.
+`Descent.foldl_some_bridge` (at `List Rot` with `++`), `toGate_forRange_foldl` (at `Gate` with
+`Gate.seq`) and `CircBaseComBridge.toBaseCom_forRange_foldl` (at `BaseCom` with `Com.useq`) are
+three instantiations of one Option-fold collapse.  A common lemma has to be abstracted over the step
+function, like `foldl_pair_some` below, because a version written with the match inline does not
+unify across declarations (see the match-auxiliary note in the module docstring). -/
 
-**(a) "`toGate_seq_split` is the inversion of `Contract.CompilerIR.toGate?_compilesSeq` (`:277`)."**
-**TRUE as a description, DECLINED as a change.**  That theorem is the FORWARD direction — the compiler is
-a sequencing morphism, `toGate? (a ⨾ b) = match toGate? a, toGate? b with …`.  §2b needs the INVERSION
-(from `= some g`, both halves are `some`), whose content is the two-`Option` case analysis plus an
-injection; the forward equation is only its first line.  Citing it would replace one definitional `have`
-with a `rw` **and add a `Contract.Instances.CompilerIR` import** to this two-import module.  More
-coupling for one line is not an improvement — but the reader can disagree, which is why it is written down
-rather than silently dropped.
-
-**(b) "`Descent.foldl_some_bridge` (`Parametric.lean:123`) is a third copy of the Option-fold collapse."**
-**REAL, remedy identified, DEFERRED.**  That lemma is at `List Rot` with `++`; `toGate_forRange_foldl` is
-at `Gate` with `Gate.seq`; `CircBaseComBridge.toBaseCom_forRange_foldl` at `BaseCom` with `Com.useq`.
-Three instantiations of one pattern at three types — genuine duplication.  The remedy is a lemma
-abstracted over the STEP FUNCTION, exactly like `foldl_pair_some` below, because a version written with
-the match inline does not unify across declarations (see the match-auxiliary note in the header — four
-designs failed on it, which is plausibly *why* nobody generalised this before).  Deferred because its home
-is shared and re-pointing `Descent/Parametric.lean` belongs to that arc, not this one.
-
-**(c) "`circGrammar` + `circGenerated` + `CompilerRules.sound` already does the 18-constructor walk once
-per IR, so the three inductions here are redundant."**  **REFUTED, with evidence.**  `circGenerated`
-(`CompilerIR.lean:137`) sends `H`, `Rz`, `measure`, `cif`, `prim`, `call`, `inv` and `ctrl` to
-`Generated.leaf trivial` — the grammar accepts them as leaves with a *trivial* side condition.  So
-`Generated` is a COVERAGE fact for assembling compiler soundness over all of `Circ`; it cannot express
-"this fragment excludes `H`", and it cannot carry `toGate? = some g` into a leaf.  Routing §2c/§3 through
-it would require inventing a fragment-indexed grammar — strictly more work than the inductions it would
-replace.
-
-What (c) *is* good for, and worth a pointer: if someone later wants this collapse for a different PAIR
-of compilers out of `Circ`, `CompilerRules.sound` is the reusable route.  That is an argument for the
-grammar, not against these three inductions. -/
-
-/-! ## §1. THE FRAGMENT -/
+/-! ## §1. The fragment -/
 
 /-- The straight-line reversible fragment: the four `Gate` leaves plus the two structural
 constructors whose `toBaseCom` and `toGate?` arms agree without an auxiliary lemma.
@@ -177,7 +90,7 @@ def straightLine : Circ → Bool
   | .forRangeDown _ _ b => straightLine b
   | _              => false
 
-/-! ## §2. THE ONE MISSING LEAF IDENTITY
+/-! ## §2. The one missing leaf identity
 
 `Com.cskip` and `Com.embedU (BaseUCom.ID 0)` are different TERMS that denote the same channel.  The
 repo has `c_equiv_useq_embedU_ID_l`/`_r` (`Core/DensitySem.lean:148`, `:158`) for `ID` inside a
@@ -212,7 +125,7 @@ theorem toGate_seq_split (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (g : Gate)
   | some _, none => rw [hga, hgb] at h'; exact absurd h' (by simp)
   | none, _ => rw [hga] at h'; exact absurd h' (by simp)
 
-/-! ## §2b'. THE TWO GENERIC FOLD LEMMAS
+/-! ## §2b'. The two generic fold lemmas
 
 `toBaseCom`'s loop arm (`GateLangLower.lean:126-132`) and `toGate?`'s (`GateLang.lean:1009-1015`) are
 the SAME accumulate fold over the SAME range, seeded at `some Com.cskip` and `some Gate.I`.  So the loop
@@ -360,7 +273,7 @@ theorem foldr_collapse_free (dim off : Nat) (cellC : Nat → BaseCom dim) (cellG
       exact (BaseCom.c_useq_congr _ _ _ _ (hcell k) (ih _ _ h0)).trans
         (BaseCom.c_equiv_useq_embedU_embedU _ _)
 
-/-! ## §2b''. THE FRAGMENT ALWAYS TRANSLATES
+/-! ## §2b''. The fragment always translates
 
 Needed by the loop case below: the per-`k` cells must be known `some`, and at a loop that cannot be read
 off the whole fold's hypothesis without inverting the fold.  Getting it UPWARD from the fragment instead
@@ -438,7 +351,7 @@ theorem straightLine_translates (aenv : ArrEnv) :
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
-/-! ## §2c. THE FRAGMENT LOWERS
+/-! ## §2c. The fragment lowers
 
 Needed by §3's `seq` case — `toBaseCom_seq` wants the halves' terms, not just their equivalences — and
 independently useful: it is the totality fact for the fragment, and it is the hypothesis
@@ -517,7 +430,7 @@ theorem straightLine_lowers (dim : Nat) (aenv : ArrEnv) :
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
-/-! ## §3. THE COLLAPSE
+/-! ## §3. The collapse
 
 For a straight-line reversible `Circ`, the density image of `toBaseCom` is channel-equal to the
 density image of the `Gate` the same term translates to — shifted by the same `off`.
@@ -713,21 +626,13 @@ theorem straightLine_collapses (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : C
   obtain ⟨g, hg⟩ := straightLine_translates aenv c hfrag env
   exact ⟨g, hg, toBaseCom_c_equiv_embedU_toGate dim hd aenv c hfrag env off g hg⟩
 
-/-! ## §4. NON-VACUITY, AND THE HONEST LIMIT
+/-! ## §4. Non-vacuity, and the limit
 
-A collapse lemma for a fragment nobody's program lies in proves nothing.  §4 says both halves of that:
-the fragment is inhabited and the theorem fires on an instance.
-
-**CORRECTED 2026-07-30.**  This paragraph used to end "**and it does NOT yet reach any GE2021
-arithmetic gadget**, because every one of them is a `forRange`".  That was wrong twice over:
-`straightLine` ACCEPTS `forRange` (`:175`), as `straightLine_accepts_all_three_loops` (`:783`) in this
-very section proves.  `GE2021/StraightLineLeafSemantics.lean` now uses this theorem to give
-`gidneyFirst`, `gidneyInterior`, `gidneyLast` and `powerProduct` — the adder's carry cells and the
-power-product builder, the last a DOUBLY-nested `forRange` — their density-rail channels.
-
-⇒ The limit was never the fragment; it was that nobody had written the two-line join (a `rfl` anchor
-to `gidneyGadgets` plus a `decide`).  A stale "we cannot reach X" note is expensive: it discourages
-exactly the work that was already possible. -/
+A collapse lemma for a fragment nobody's program lies in proves nothing.  §4 shows that the
+fragment is inhabited and that the theorem fires on an instance.  `straightLine` accepts `forRange`
+(`straightLine_accepts_all_three_loops`), so the fragment covers looped straight-line gadgets such
+as `gidneyFirst`, `gidneyInterior`, `gidneyLast` and `powerProduct` (the last a doubly-nested
+`forRange`); the join to one of them is a `rfl` anchor to `gidneyGadgets` plus a `decide`. -/
 
 /-- The fragment is inhabited by real straight-line reversible circuits. -/
 theorem straightLine_is_inhabited :
@@ -760,9 +665,8 @@ theorem collapse_fires_on_a_loop (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env
           (((Circ.forRange "i" (.lit 0) hiE (Circ.CX (.lit 0) (.var "i"))).toBaseCom aenv dim env
             off).getD Com.cskip)
           (Com.embedU (Gate.toUCom dim (gateShift off g))) :=
-  -- CORRECTED: the first version took `toGate? = some g` as a HYPOTHESIS, so it assumed the very
-  -- witness it was presented as exhibiting — an audit caught that.  Going through
-  -- `straightLine_collapses` DERIVES it, which is what makes this a non-vacuity result.
+  -- Going through `straightLine_collapses` derives the `toGate? = some g` witness rather than
+  -- assuming it, which is what makes this a non-vacuity result.
   -- `rfl`, not `decide`: `straightLine` of a `forRange` never inspects the bound, so the free
   -- `hiE` is no obstacle — but `decide` needs a CLOSED proposition and refuses.
   straightLine_collapses dim hd aenv _ rfl env off
@@ -771,7 +675,7 @@ theorem collapse_fires_on_a_loop (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env
 
 `forRangeH`, `forRangeDown`, `embed`, `ctrl` and every non-reversible constructor remain out.  An earlier
 version of this docstring said a survey had verified none of them was on Step 11's path; **that was false
-for the two loop constructors** — see the corrected header.  `cuccaroMajChain` is a `forRangeH` and
+for the two loop constructors** — see the module docstring.  `cuccaroMajChain` is a `forRangeH` and
 `cuccaroUmaChainRev` a `forRangeDown`, both under `gRunwayAdd → cuccaroAdder`, and
 `powerProductRelease` is a second `forRangeDown`.
 
@@ -789,7 +693,7 @@ carry-runway adder's two halves, `cuccaroMajChain` (a `forRangeH`) and `cuccaroU
 `forRangeDown`), and `powerProductRelease` (a second `forRangeDown`).
 
 This replaces the earlier `straightLine_still_excludes` entries for the two, which recorded the gap the
-corrected header describes. -/
+module docstring describes. -/
 theorem straightLine_accepts_all_three_loops :
     straightLine (Circ.forRange "i" (.lit 0) (.lit 3) (Circ.CX (.lit 0) (.var "i"))) = true
     ∧ straightLine (Circ.forRangeH "k" (.lit 0) (.var "n") (Circ.CX (.lit 0) (.var "k"))) = true

@@ -1,30 +1,19 @@
-/-
-  FormalRV.QEC.Parametric.Surgery
-  ───────────────────────────────
-  **THE PPM → LATTICE-SURGERY COMPILER.**  Definitions only; theorems in `SurgeryCorrect.lean`.
-
-  Each PPM statement is lowered to EXPLICIT lattice surgery — request helpers, open the seam
-  (merge), run `d` rounds of syndrome extraction, close the seam (split), release helpers, apply the
-  classical Pauli-frame update.  Nothing else happens.
-
-  ## The design, and why it is easy
-
-  Helper (ancilla / magic) patches and the routing between them are supplied by a **virtual
-  machine**: the compiler emits `request`/`release` SYSCALLS and never allocates or routes a qubit.
-  That is the assumption, and it is what makes this tractable — the compiler does not have to solve
-  placement, which is the genuinely hard research problem (`COMPILER_DESIGN.md` §4-§5).
-
-  Because of that, the compiler is a **structure-preserving map**: `seq ↦ seq`, `forRange ↦ forRange`
-  with the SAME loop variable and the SAME symbolic bounds. The loop structure is not touched, not
-  unrolled, not re-derived. `compile_forRange` (in the proof module) is `rfl`.
-
-  ## What the emitted object is
-
-  A `LSProg` — the same shape as the source `QecProgS`, with each statement replaced by its surgery
-  phase list. So the compiled program is still parametric and still printable, by construction
-  rather than by effort.
--/
 import FormalRV.QEC.Parametric.RoutingContract
+
+/-!
+# PPM to lattice-surgery compiler for parametric QEC programs
+
+This module lowers each parametric QEC statement (`QecStmtS`) to explicit lattice surgery: request
+helpers, merge, `d` rounds of syndrome extraction, split, release, then the classical Pauli-frame
+update (`LSPhase`, `oneSurgery`, `compileStmt`). Helper patches and routing come from a virtual
+machine through `request` and `release` syscalls carrying a `HelperReq`, with T and CCZ states kept
+apart as `MagicKind` species, so the compiler never allocates or routes a qubit. `compile` preserves
+structure, mapping `seq` to `seq` and `forRange` to `forRange` with the same variable and bounds, so
+the compiled `LSProg` stays parametric and printable. Readers recover merges, rounds, routing and
+helper peaks and magic counts from the compiled object (`emittedMerges`, `emittedRounds`,
+`emittedTStates`, `emittedCczStates`, `lsRounds`, `lsMerges`); the module holds definitions only,
+and its theorems are in `SurgeryCorrect`.
+-/
 
 namespace FormalRV.QEC.Parametric
 

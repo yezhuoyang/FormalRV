@@ -2,15 +2,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohAdde
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Readout.HoareLoop1ReadoutGraph
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1ProductRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1CopyRows
-import FormalRV.Audit.Semantic.Shared.Arithmetic.PhaseProducts.HoarePowerProductContracts
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerProductContracts
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerProductRelease
 
 /-!
-The stages of a `gLoop1` window as branch-invariant stages. Each callee is read through its
-parsed row on every family of labels it admits (the copy and uncopy `cxCascade`, `powerProduct`,
-the placed `gidneyAddNoCarry`, `powerProductRelease`); the table and the vent are the parent's
-own statements. Every label map commutes with writes to the record region (`frames_*`), so the
-stage conditions hold on the labels cut to the register.
+# Stages of a `gLoop1` window as branch-invariant stages
+
+This module reads the stages of a `gLoop1` window as branch-invariant stages. Each callee is read through
+its parsed row on every family of labels it admits: the copy and uncopy `cxCascade` (`copy_rows`),
+`powerProduct` (`pp_rows`), the placed `gidneyAddNoCarry` (`adder_rows`) and `powerProductRelease`
+(`release_rows`); the table and the vent are the parent's own statements (`table_rows`, `vent_rows`).
+Every label map commutes with writes to the record region (`frames_*`), so the stage conditions hold on
+the labels cut to the register (`stage_frames`, `rows_of_reading`).
 -/
 
 set_option autoImplicit false

@@ -1,52 +1,31 @@
-/-
-  FormalRV.QEC.Semantics.LayerSchedule
-  ────────────────────────────────────
-  **THE SCHEDULER: GROUPING LOGICAL MEASUREMENTS INTO PARALLEL LAYERS.**
-
-  `LogicalPPMCompile` proves that a LAYER decodes.  It does not say where layers come from.  A
-  program is a *sequence* of logical measurements; turning it into a sequence of merges means
-  grouping them, and a scheduler that quietly dropped, duplicated or reordered a measurement would
-  invalidate everything downstream while leaving every existing theorem true.
-
-  So the property that matters is not "the layers are wide" — it is
-
-  ```
-      layering.flatten = program
-  ```
-
-  **nothing lost, nothing invented, order preserved.**  §1 makes that the first clause of the check.
-
-  ## THE SCHEDULER IS NOT WRITTEN, AND THAT IS THE POINT
-
-  An earlier draft computed a greedy chunking and then had to prove the chunking correct — a
-  well-founded recursion, a termination argument, and three inductions, all to establish a property
-  the *caller* can simply be required to exhibit.
-
-  Instead the layering is a **certificate**: the (untrusted, arbitrarily clever) scheduler supplies
-  it, and this module checks it.  The checker is four decidable clauses and its soundness is one
-  destructuring.  That is smaller, strictly more general — any layering, not just consecutive runs —
-  and it keeps the trusted surface at zero, which is the discipline the rest of the development uses.
-
-  **THAT RULE IS NOW AMENDED — SEE §4c BEFORE RE-DELETING THE SCHEDULER.**  "The caller can simply
-  exhibit the certificate" is true exactly as far as `decide` reaches, and it does not reach the
-  objects this development schedules: 4 998 statements for the modular multiplier, 35 070 for the
-  end-to-end QPE program, where `decide` is banned on parameters and would not terminate anyway.
-  §4b supplies the missing INTRODUCTION rule (`layeringOK_of`) and §4c a greedy width-2 scheduler
-  with a ∀-proof of its output.  The checker is untouched and the trusted surface is still zero —
-  what changed is that certificates are now produced by a theorem instead of by `decide`.
-
-  ## WHAT COMPATIBILITY MEANS HERE
-
-  `admissible` is parametric in the compatibility relation, deliberately.  The note establishes that
-  the precondition every provable parallel-surgery scheme uses is **logical** disjointness relative
-  to a chosen symplectic basis, and that *physical* overlap is tolerable but costs degree.  Supplying
-  the right relation is the caller's obligation; §4 records that rather than hard-wiring a choice
-  that would be wrong for some code.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.ShorLPResource
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Certified grouping of logical measurements into parallel layers
+
+This module checks a layering of a measurement sequence into parallel merges as a certificate
+supplied by an untrusted scheduler: `layeringOK compat w p ls` requires `ls.flatten = p`, so that
+nothing is lost, invented or reordered, every layer nonempty, duplicate-free and of width at most
+`w`, and every layer pairwise compatible under the caller's relation (`admissible`).
+`layeringOK_sound` extracts these facts, `layeringOK_of` introduces the certificate from them, and
+`merges_times_width` and `verified_width_two_halves_merges` give the merge count of a uniform
+layering. The greedy width-2 scheduler `greedyLayers` produces a valid layering for every program
+(`greedy_layering_ok`, `greedyLayers_length_le`, `greedyLayers_length_ge`). Negative controls reject
+dropped, reordered, overwide, duplicated and incompatible layerings and show that the layer count
+follows the relation (`greedy_layer_count_tracks_the_relation`).
+
+`LogicalPPMCompile` proves that a layer decodes; this module says where layers come from. The
+property that matters is `ls.flatten = p`: a scheduler that dropped, duplicated or reordered a
+measurement would leave every per-layer theorem true. Because the layering is a certificate, the
+checker accepts any layering, not only runs of consecutive measurements, and the scheduler is
+untrusted. `decide` can produce a certificate only for small examples; for programs of thousands of
+statements it comes from `layeringOK_of` or from the greedy scheduler (§4c).
+
+`admissible` is parametric in the compatibility relation on purpose. Parallel surgery requires
+logical disjointness relative to a chosen symplectic basis, while physical overlap is tolerable at
+a cost in check degree, so the right relation depends on the code and is the caller's obligation.
+-/
 
 namespace FormalRV.QEC.Semantics.Sched
 
@@ -55,7 +34,7 @@ open FormalRV.QEC.Semantics.Res
 
 variable {α : Type*} [DecidableEq α]
 
-/-! ## §1. THE CHECK. -/
+/-! ## §1. The check. -/
 
 /-- Every layer is pairwise compatible.  Reflexive pairs are exempted, so a singleton layer passes
 with nothing to check. -/
@@ -71,7 +50,7 @@ def layeringOK (compat : α → α → Bool) (w : Nat) (p : List α) (ls : List 
     && ls.all (fun c => decide c.Nodup)
     && admissible compat ls
 
-/-! ## §2. SOUNDNESS. -/
+/-! ## §2. Soundness. -/
 
 /-- The five conjuncts, peeled once and for all.  Doing this by hand at each use site is where the
 first version of this file got the nesting wrong. -/
@@ -188,7 +167,7 @@ theorem layeringOK_mono {r q : α → α → Bool} (hrq : ∀ a b, r a b = true 
   obtain ⟨hf, hw, hne, hnd, hc⟩ := layeringOK_sound h
   exact layeringOK_of hf hw hne hnd (fun c hcm a ha b hb hab => hrq a b (hc c hcm a ha b hb hab))
 
-/-! ## §3. THE RESOURCE CONSEQUENCE. -/
+/-! ## §3. The resource consequence. -/
 
 /-- Merges cost: one per layer. -/
 def merges (ls : List (List α)) : Nat := ls.length
@@ -225,7 +204,7 @@ theorem verified_width_two_halves_merges {p : List α} {ls : List (List α)}
   have := merges_times_width h huniform
   omega
 
-/-! ## §4. NON-VACUITY, AND NEGATIVE CONTROLS. -/
+/-! ## §4. Non-vacuity, and negative controls. -/
 
 /-- A compatibility relation that permits everything. -/
 def allCompat : Nat → Nat → Bool := fun _ _ => true
@@ -306,9 +285,9 @@ theorem four_measurements_two_merges :
     ∧ merges ([[0, 1], [2, 3]] : List (List Nat)) = 2 := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §4c. A VERIFIED WIDTH-2 SCHEDULER — AND WHY THE HEADER'S RULE IS AMENDED.
+/-! ## §4c. A verified width-2 scheduler — and why the certificate-only rule is amended.
 
-The header says the scheduler is deliberately not written, because the caller can exhibit the
+The certificate design of §1 leaves the scheduler deliberately unwritten, because the caller can exhibit the
 certificate.  That reasoning holds **exactly as far as `decide` reaches**.  It does not reach the
 object this development actually schedules: `Descent.groundPPM 2 3 2 2` is 4 998 statements and the
 LP15 ledger counts 25 097 seams, where `decide` is banned on parameters (standing constraint) and
@@ -441,7 +420,7 @@ theorem greedyLayers_length_ge (r : α → α → Bool) : ∀ p : List α,
       rw [greedyLayers_split r s t rest (by simpa using hp)]
       simp only [List.length_cons] at *; omega
 
-/-! ### THE NEGATIVE CONTROLS — the layer count must be ATTRIBUTABLE TO THE RELATION. -/
+/-! ### The negative controls — the layer count must be attributable to the relation. -/
 
 /-- **UNDER A RELATION THAT PERMITS NOTHING, GREEDY *IS* THE SERIAL LAYERING.**
 
@@ -488,7 +467,7 @@ of `7` that `duplicate_layer_rejected` refuses are serialised rather than collap
 theorem greedy_refuses_the_duplicate_merge :
     greedyLayers allCompat [7, 7, 7, 7, 7] = [[7], [7], [7], [7], [7]] := by decide
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean layeringOK_parts
 #verify_clean layeringOK_flatten

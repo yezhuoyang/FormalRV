@@ -1,37 +1,41 @@
-/-
-  FormalRV.QEC.Kernel.ShorFeasible
-  ────────────────────────────────
-  **THE POSITIVE THEOREM: a machine on which the compiled Vanilla Shor provably runs.**
-
-  ## WHY POSITIVE, AND NOT "INFEASIBLE"
-
-  An earlier module proved `¬ Feasible …` and called it "Vanilla Shor is infeasible on this decoder".
-  That was wrong twice over.  Methodologically: an infeasibility claim quantifies over ALL
-  compilations and optimisations — to say Shor "can never" run under a given budget one must rule out
-  every way of compiling it, which no theorem here does.  Technically: the statement was vacuous, its
-  program argument never appearing in the proof.
-
-  The right shape is the opposite.  FIX the system parameters so that verification PASSES, prove that
-  positively and rigorously, and then POINT AT the parameters the proof needed.  The gap is disclosed
-  by what the positive theorem requires, not by a negative claim about what cannot be done.
-
-  ## AND A CORRECTION TO THE PUBLISHED RUNTIME
-
-  `ShorResource.hours_2048` reported 944 h (one-CCZ) and 2 232 h (8T) using `cyclesAt`, which counts
-  EXTRACTION cycles only.  `DeviceContract.wallClockNs` reads `SysReport.totalCycles`, which is
-  extraction PLUS syscall latency — and the syscall side dominates: at `ge2021Syscalls` a magic draw
-  costs 135 cycles against the seam's 27 rounds.  Per seam the true cost is
-
-      27 (extraction)  +  135 (magic) + 1 (request) + 1 (release) + 10 (decode)  =  174 cycles
-
-  so the runtime figures were understated by 174/27 = 6.44×.  Corrected in §2.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §5.
--/
 import FormalRV.QEC.Kernel.ShorGrounded
 import FormalRV.QEC.Kernel.SyndromeLoad
 import FormalRV.QEC.Kernel.Board
 import FormalRV.Verifier.ProofGate
+
+/-!
+# A machine on which the compiled textbook Shor provably runs
+
+This module proves a positive feasibility result: it fixes system parameters (`shorMachine`,
+`shorHW`) under which the compiled textbook Shor `tinyShor` (`R = 2`, `A = T = 1`, `d = 27`) passes
+every conjunct of `Feasible` (`shor_is_feasible`), and `shor_is_feasible_with_board` repeats it with
+a register file that makes the board conjunct bind. It then states what the proof required
+(`required_service`, `required_service_scales`, `required_factory_and_routing`), and
+`board_conjunct_is_trivial_here` records that `tinyShor` itself allocates nothing. It also fixes the
+per-seam cost law (`toffoli_cost_law`; `perSeamTotal = 174` cycles, 27 of extraction and 147 of
+syscall latency) and gives the RSA-2048 runtime from total cycles including syscall latency
+(`hours_2048_one_ccz`, `hours_2048_eight_t`).
+
+## Scope
+
+The result is positive by design. A claim that Shor cannot run under some budget would quantify
+over every compilation and optimisation, which no theorem here does. Instead the system parameters
+are fixed so that `Feasible` holds, and the gap is disclosed by the parameters the proof needs (§4).
+
+## Runtime with syscall latency
+
+`ShorResource.hours_2048` (2232 h, 8T) and `ShorResource.cczArch_hours_2048` (944 h, one-CCZ)
+count extraction cycles only (`cyclesAt`, `cyclesArch`). `DeviceContract.wallClockNs` reads
+`SysReport.totalCycles`, which is extraction plus syscall latency, and the syscall side dominates:
+at `ge2021Syscalls` a magic draw costs 135 cycles against the seam's 27 rounds. Per seam
+
+    27 (extraction) + 135 (magic) + 1 (request) + 1 (release) + 10 (decode) = 174 cycles,
+
+so extraction-only figures understate the runtime by 174/27 ≈ 6.44× (`omission_factor`); §2 gives
+the runtime from total cycles.
+
+No `sorry`, `axiom` or `native_decide`; every theorem is `#verify_clean`-gated in §5.
+-/
 
 namespace FormalRV.QEC.Kernel.ShorFeasible
 
@@ -42,7 +46,7 @@ open FormalRV.QEC.Kernel.Resource
 open FormalRV.QEC.Kernel.DeviceContract
 open FormalRV.QEC.Kernel.ShorResource
 
-/-! ## §1. THE PER-SEAM COST LAW, GROUNDED.
+/-! ## §1. The per-seam cost law, grounded.
 
 Every block `ShorIndexed.shorI` compiles to is a `tBlock`: a magic draw, a corridor request, one
 seam, `d` rounds, a split, a release and a decode.  So each seam carries exactly one of each
@@ -72,7 +76,7 @@ def perSeamTotal : Nat := 27 + perSeamSyscall
 
 theorem perSeamTotal_eq : perSeamTotal = 174 := by decide
 
-/-! ## §2. THE CORRECTED RUNTIME. -/
+/-! ## §2. The corrected runtime. -/
 
 /-- Total cycles of a program whose every seam costs `perSeamTotal`. -/
 def totalCyclesOf (seams : Nat) : Nat := perSeamTotal * seams
@@ -95,7 +99,7 @@ theorem hours_2048_eight_t :
 because the published figure was wrong, not merely imprecise. -/
 theorem omission_factor : perSeamTotal * 100 = 27 * 644 + 12 := by decide
 
-/-! ## §3. THE POSITIVE THEOREM.
+/-! ## §3. The positive theorem.
 
 A concrete machine, with every system parameter fixed, on which a genuinely compiled Vanilla Shor
 program provably passes the full feasibility test.  The instance is small enough that every column is
@@ -169,7 +173,7 @@ theorem board_conjunct_is_trivial_here :
         Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, QECStmt.merge,
         Residency.touchesBoard]
 
-/-! ## §3b. THE BOARD CONJUNCT, MADE TO BITE.
+/-! ## §3b. The board conjunct, made to bite.
 
 `tinyShor` allocates nothing, so its patch conjunct held for any device.  Recompiling the SAME source
 through `Board.compileB` adds the register prologue, and the conjunct becomes a real bound.
@@ -217,7 +221,7 @@ theorem shor_is_feasible_with_board :
   · decide
   · decide
 
-/-! ## §4. WHAT THE POSITIVE THEOREM REQUIRED — the disclosure.
+/-! ## §4. What the positive theorem required — the disclosure.
 
 The gap is not a negative claim.  It is the list of parameters `shor_is_feasible` had to fix, and the
 observation that GE2021's cost model has no field for most of them. -/
@@ -248,7 +252,7 @@ one corridor at a time — the latter a limit of our own reference monitor, not 
 theorem required_factory_and_routing :
     ge2021Syscalls.magicTiles .cczState = 91 ∧ shorHW.routingBandwidth = 1 := ⟨rfl, rfl⟩
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean toffoli_cost_law
 #verify_clean toffoli_latency_is_per_seam

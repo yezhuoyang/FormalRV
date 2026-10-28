@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3RoundState
 
-/-! The actual swap/readout sequence turns the inner product into the next
-outer iteration's residue, with all required workspace and record handoffs. -/
+/-!
+# Residue handoff through the swap and readout of a round
+
+The actual swap/readout sequence turns the inner product into the next outer iteration's residue, with all
+required workspace and record handoffs. `cleanup` shows that the product replaces the old residue and that the
+helper readout supplies the next outer input and consumes precisely its own record interval; `swap_boundary`,
+`readout_boundary` and `next_future` are its handoff steps.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

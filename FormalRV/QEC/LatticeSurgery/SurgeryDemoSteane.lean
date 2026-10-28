@@ -1,43 +1,24 @@
-/-
-  FormalRV.LatticeSurgery.SurgeryDemoSteane — concrete LDPC lattice
-  surgery gadget on Steane [[7,1,3]] code.
-
-  Demonstrates the surgery infrastructure
-  (`Framework/LDPCMatrix.lean` + `Framework/LDPCSurgery.lean`)
-  on the smallest non-trivial code instance:
-
-    * Data code: Steane [[7, 1, 3]] with explicit parity matrices
-      (Hx = Hz = three weight-4 parity-check rows).
-    * Target measurement: logical X̄ on the data qubit, with
-      X̄ = X_0 X_1 X_2 (the standard Steane weight-3 representative).
-    * Ancilla: 2 ancilla X-checks on 1 ancilla qubit — a 1-edge
-      tree graph G(V={v_0, v_1}, E={(v_0, v_1)}), satisfying
-      `dim ker H_X'^T = 1` (one connected component).
-    * Connection f_X': v_0 connects to data qubits 0, 1, 2 (the
-      support of L̄_X); v_1 connects to no data qubits.
-    * τ_s = 2 cycles, giving 3·τ_s = 6 ≥ 2·d = 6 (the FT cycle
-      criterion).
-
-  The framework verifies:
-    (1) all matrix dimensions consistent;
-    (2) merged code is qLDPC with degree bound 4;
-    (3) τ_s sufficient;
-    (4) target X̄ lies in the row span of merged H̃_X.
-
-  All four close by `decide`.  This is the concrete physical
-  realisation that qianxu's surgery infrastructure makes
-  verifiable.
-
-  Per the paper (App. C, qianxu): every PPM in the
-  compiled Cuccaro / Shor pipeline is implemented by exactly
-  this kind of surgery gadget (plus a bridge for cross-block
-  PPMs).  The framework's verifier discharges the structural
-  correctness condition for each.
--/
-
 import FormalRV.QEC.LDPCMatrix
 import FormalRV.QEC.LatticeSurgery.LDPCSurgery
 import FormalRV.QEC.QECCodeInstances
+
+/-!
+# Lattice-surgery gadget measuring logical X̄ on the Steane code
+
+This module builds `steane_x_surgery`, a surgery gadget on the Steane [[7,1,3]] code that measures
+the logical X̄ = X₀X₁X₂ with one ancilla qubit carrying two ancilla X-checks (a one-edge tree), a
+connection from the first ancilla check to data qubits 0, 1 and 2, and `τ_s = 2`. It proves by
+`decide` that the dimensions are consistent, the merged code is qLDPC with degree bound 4, `τ_s` is
+sufficient and the target lies in the row span of the merged `H_X` (`steane_x_surgery_verifies`).
+The counter-examples `steane_x_surgery_WRONG` (target X₀, not a logical) and
+`steane_x_surgery_TAU_TOO_SMALL` (`τ_s = 1`) are rejected by the verifier.
+
+The data code is `steane_713_with_parity`, whose `H_X` and `H_Z` are both the three weight-4 Steane
+checks. The ancilla graph has one connected component (`ker H_X'^T` has dimension 1), and `τ_s = 2`
+meets the cycle criterion `3·τ_s ≥ 2·d` of `SurgeryGadget.tau_s_sufficient` with equality
+(6 = 6). The gadget type and its verifier are in `LDPCSurgery.lean`, over the matrices of
+`LDPCMatrix.lean`.
+-/
 
 namespace FormalRV.LatticeSurgery.SurgeryDemoSteane
 

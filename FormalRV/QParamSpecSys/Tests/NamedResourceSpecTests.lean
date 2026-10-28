@@ -1,6 +1,12 @@
 import FormalRV.QParamSpecSys.Core.Spec
 
-/-! Executable syntax controls; resource soundness still uses AuthoredResourceSpec.Budget.sound. -/
+/-!
+# Named resource clause syntax controls
+
+This module runs executable syntax controls for named resource clauses (`parseNamedResourceSpecs` and
+`parseResource`): scoping, exact units and refusal of malformed clauses. Resource soundness still uses
+`AuthoredResourceSpec.Budget.sound`.
+-/
 namespace FormalRV.QParamSpecSys
 
 private def namedFixture :=

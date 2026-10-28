@@ -1,29 +1,15 @@
-/-
-  FormalRV.QParamSpec.DefEnvCongr — **TWO `.prog` FILES, ONE PROOF.**
-
-  `QParamCtxCongr` answers "same block, same table, different CONTEXTS".  This file answers the
-  other half of what sharing a gadget between papers needs: **same expression, same context,
-  different `DefEnv`s**.
-
-  THE POINT.  When two artifacts declare the same gadget — `Lookup.prog` and
-  `GE2021.prog`'s `unaryQROMSegCoh`, `Gidney2025.prog` and `GE2021.prog`'s shared
-  arithmetic — their `qparmspec_defs` tables are DIFFERENT CONSTANTS.  A row proved against one
-  cannot be quoted against the other, however identical the circuits, because `SExpr.evalF` takes
-  the table as an argument.  What actually matters is far weaker: the two tables need only agree
-  on the `define`s the expression can REACH.
-
-  REACHABILITY MUST BE A CLOSED SET, NOT A FIXPOINT.  `DefClosedOn de S` says every body found
-  through `S` calls only names in `S`.  The caller supplies `S` — for the QROM writers it is
-  `{xorLow, bit}` — and closure is then a finite check.  A genuine least-fixpoint would be the
-  honest statement and is far harder to use.
-
-  THE `.app` ARM IS THE ONLY ONE THAT CONSUMES FUEL, so it is the only arm that needs the OUTER
-  induction; every other arm is structural at the SAME fuel.  That is why the proof is an
-  induction on fuel whose body is an induction on the expression, and not the other way round.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
+
+/-!
+# Spec-triple congruence under a change of `define` table
+
+This module proves that a spec obligation transports between two `.prog` files whose `define` tables
+agree on the definitions an expression can reach. `DefClosedOn` and `DefAgreeOn` state reachability as a
+closed set and agreement on it, and `evalF_defEnv_congr` proves the congruence for `SExpr.evalF`. It
+lifts through bands, writers, kets and assertions (`band_wires_defEnv_congr`, `ket_toVec_defEnv_congr`)
+to the whole obligation, and the controls show that the hypotheses are inhabited and that agreement is
+needed (`evalF_defEnv_congr_needs_agreement`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -32,7 +18,7 @@ namespace FormalRV.QParamSpec.QParamSpec
 
 namespace DefCongr
 
-/-! ## §1 THE `define` NAMES AN EXPRESSION CAN CALL
+/-! ## §1 The `define` names an expression can call
 
 DIRECT calls only — the transitive closure is the caller's `DefClosedOn` obligation.  Blind to
 binders, exactly as `SExpr.varsOf` is. -/
@@ -69,7 +55,7 @@ theorem CallsWithin.appL {S : List String} {a b : SExpr}
     (h : CallsWithin S (SExpr.add a b)) : CallsWithin S a := by
   intro x hx; exact h x (by simp [SExpr.appsOf, hx])
 
-/-! ## §2 THE CONGRUENCE -/
+/-! ## §2 The congruence -/
 
 /-- the `.app` arm, written out.  `rw` cannot fire on `evalF`'s `match` without this. -/
 theorem evalF_app_unfold (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (as : List SExpr) :
@@ -310,7 +296,7 @@ theorem evalF_defEnv_congr_needs_agreement (c : Ctx) :
   rw [other_in_deA, other_in_deB]
   norm_num
 
-/-! ## §4 THE LIFT — `Band` → `Writer` → `Ket` → `Assertion`
+/-! ## §4 The lift — `Band` → `Writer` → `Ket` → `Assertion`
 
 **§2 IS NOT USABLE BY A ROW ON ITS OWN.**  A `specTriple` obligation never mentions
 `SExpr.evalF`; it mentions `Assertion.toVec`, which goes through `Ket.denote`, `Writer.denote` and
@@ -474,7 +460,7 @@ theorem assertion_toVec_defEnv_congr (de1 de2 : DefEnv) (S : List String)
   simp only [Assertion.toVec, Ket.toVec,
     ket_denote_defEnv_congr de1 de2 S hag hcl fuel a.ket h c (fun _ => false)]
 
-/-! ## §5 ANTI-VACUITY FOR THE LIFT — a band whose WIDTH is a `define` call
+/-! ## §5 Anti-vacuity for the lift — a band whose width is a `define` call
 
 **AN AGREEMENT AT `[]` WOULD PROVE NOTHING.**  Every arm of §4 would hold trivially if both
 sides collapsed — a band whose bound misses the table denotes ZERO wires, and `[] = []` is not
@@ -521,7 +507,7 @@ theorem writer_denote_defEnv_congr_is_satisfiable (c : Ctx) (f : BasisFn) :
   intro x hx
   exact bandCall_calls_dbl x (by simpa [Writer.appsOf] using hx)
 
-/-! ## §7 THE WHOLE OBLIGATION TRANSPORTS — `specTriple` under a change of `DefEnv`
+/-! ## §7 The whole obligation transports — `specTriple` under a change of `DefEnv`
 
 The `DefEnv` twin of `QParamCtxCongr` §4d–§4e and of `RenameCongr` §6.  Same three plug points
 (`underBinders`, `satisfiesWriter`, `satisfiesKetStab`), same shape.
@@ -686,7 +672,7 @@ end DefCongr
 
 end FormalRV.QParamSpec.QParamSpec
 
-/-! ## §6 AXIOM AUDIT -/
+/-! ## §6 Axiom audit -/
 
 section AxiomAudit
 open FormalRV.QParamSpec.QParamSpec.DefCongr
@@ -708,5 +694,3 @@ open FormalRV.QParamSpec.QParamSpec.DefCongr
 #print axioms specTriple_defEnv_congr
 
 end AxiomAudit
-
--- reparse-2026-08-29

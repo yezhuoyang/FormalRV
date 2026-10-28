@@ -1,19 +1,15 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.Embed
-  ──────────────────────────────────
-  **THE EMBEDDING LAYER**: a lowered block's statements act on the wires
-  `< n`, so their action passes through a top split `ψ ⊗ (α,β)` at wire
-  `n` untouched.  Iterating this is how block `i` of the lowered program
-  acts on the joint state `ψ ⊗ anc_i ⊗ … ⊗ anc_k`: the outer ancillas are
-  spectators.
-
-    §1  vector linearity of the split,
-    §2  the `Y_q` data-wire pass-through (completing Z/X/Y),
-    §3  the KIND-FREE axis pass-through (`mulVec_axis_tensorHigh'`),
-    §4  statement- and program-level pass-through (`stmtLow`,
-        `stmtDenote_tensorHigh`, `progDenote_tensorHigh`).
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.Lowering
+
+/-!
+# Lowered PPM statements act through an ancilla split
+
+This module proves that statements acting on wires below `n` pass through a top split
+`tensorHigh n α β ψ` untouched, so in a lowered program the outer ancillas are spectators of each
+block. It proves linearity of the split in the vector (`tensorHigh_vec_add`, `tensorHigh_vec_smul`),
+the pass-through of `Y_q` on a data wire (`mulVec_yq_tensorHigh`) and of any axis
+(`mulVec_axis_tensorHigh'`), and, with `stmtLow` testing that a statement stays below `n`, the
+statement- and program-level forms `stmtDenote_tensorHigh` and `progDenote_tensorHigh`.
+-/
 
 namespace FormalRV.PauliRotation
 

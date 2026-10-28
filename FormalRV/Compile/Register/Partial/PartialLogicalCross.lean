@@ -1,8 +1,14 @@
 import FormalRV.Compile.Register.Partial.PartialLogicalSwapBits
 import FormalRV.Compile.Register.Partial.PartialLogicalIndexBits
 
-/-! The explicit shadow exchange has an exact crossed-coordinate form in the generated
-partial source/storage charts. This is a basis identity for every valid partial selection. -/
+/-!
+# Crossed-coordinate form of the shadow exchange
+
+This module proves `index`: the explicit shadow exchange has an exact crossed-coordinate form in the
+generated partial source/storage charts. This is a basis identity for every valid partial selection,
+built from the bit laws of `PartialLogicalSwapBits` and `PartialLogicalIndexBits`.
+-/
+
 namespace FormalRV.Compile.PartialLogicalCross
 
 open PartialLogicalLayout SystemTensorEmbedding

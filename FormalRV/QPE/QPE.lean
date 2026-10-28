@@ -1,18 +1,20 @@
-/-
-  FormalRV.Framework.QPE — Quantum Phase Estimation circuit.
-
-  Lean translation skeleton of `SQIR/examples/QPEGeneral.v`.
-  QPE applied to a unitary U with eigenstate |ψ⟩ (eigenvalue e^(2πi·θ))
-  outputs an n-bit approximation of θ.
-
-  Status: SCAFFOLDING. The circuit is defined; the correctness theorem
-  (success probability ≥ 4/π² for n-bit precision) is sorried — it requires
-  significant analysis of the inverse QFT applied to the right input state.
--/
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.NDSem
 import FormalRV.Core.DensitySem
 import FormalRV.Core.QuantumLib
+
+/-!
+# The quantum phase estimation circuit
+
+This module defines, polymorphic in the register width and after SQIR's `QPEGeneral.v`, the
+inverse-QFT circuit pieces `controlled_Rz`, `inverse_qft_phase_ladder`, `bit_reversal_swaps` and
+`real_QFTinv_layer`, with `QFTinv n := real_QFTinv_layer n`; `controlled_powers f n`, which applies
+`f i` controlled on qubit `i`; and `QPE k n c`, Hadamards on the measurement register, the
+controlled powers, then `QFTinv k`. The forward `QFT` is a stub equal to `npar_H` (`QFT_eq_npar_H`).
+The module proves only unfolding, well-typedness and base-case lemmas (`uc_eval_QPE`,
+`uc_eval_controlled_powers_succ`, `uc_eval_QFTinv_zero_eq_one`); the matrix correctness of
+`real_QFTinv_layer` is `SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix`.
+-/
 
 namespace FormalRV.Framework
 
@@ -88,19 +90,10 @@ noncomputable def real_QFTinv_layer {dim : Nat} (n : Nat) : BaseUCom dim :=
     | k+1 => UCom.seq (inverse_qft_phase_ladder n k) (countdown k)
   UCom.seq (bit_reversal_swaps n) (countdown n)
 
-/-- **Inverse QFT (QFT†)**: the real recursive inverse-QFT layer.
-
-Previously a stub `invert (QFT n) = invert (npar_H n)` (semantically
-wrong — see `FormalRV.SQIRPort.QFTinv_is_stub`). Replaced
-2026-05-26 with the real recursive layer
+/-- **Inverse QFT (QFT†)**: the real recursive inverse-QFT layer
 `real_QFTinv_layer n`, whose matrix correctness is established by
-`FormalRV.SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix`.
-
-This replacement breaks the prior `QFT_QFTinv_id`-style cancellation
-theorems (which only held because both QFT and QFTinv were `npar_H`
-stubs). Those theorems are removed; the corresponding correct
-behavior is captured in
-`SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix`. -/
+`FormalRV.SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix`.  `QFT` is the `npar_H` stub (below),
+so no `QFT`/`QFTinv` cancellation theorem holds. -/
 noncomputable def QFTinv {dim : Nat} (n : Nat) : BaseUCom dim :=
   real_QFTinv_layer n
 
@@ -267,38 +260,12 @@ theorem uc_eval_QPE {k n : Nat} (c : Nat → BaseUCom (k + n)) :
       = uc_eval (QFTinv k) * uc_eval (controlled_powers c k) * uc_eval (npar_H k) :=
   rfl
 
-/-! ## QPE correctness — the headline theorem of the QPE module
+/-! ## QPE correctness
 
-    Statement: For any U with eigenstate |ψ⟩ (eigenvalue e^(2πi·θ)),
-    measuring the QPE output gives k such that k/2^n ≈ θ with high
-    probability (≥ 4/π² for an n-bit precision target).
-
-    SQIR proves this in QPEGeneral.v ~200 LOC. Here it's stated precisely;
-    the proof is one of the big open Lean targets. -/
-
-/-! ## QPE_semantics_full — faithful translation of SQIR's headline QPE theorem
-
-    SQIR/examples/shor/QPEGeneral.v line 105:
-    ```
-    Lemma QPE_semantics_full : forall k n (c : base_ucom n) z (ψ : Vector (2^n)) (δ : R),
-      (n > 0)%nat -> (k > 1)%nat -> uc_well_typed c -> Pure_State_Vector ψ ->
-      (-1 / 2^(k+1) <= δ < 1 / 2^(k+1))%R ->
-      let θ := ((INR (funbool_to_nat k z) / 2^k) + δ)%R in
-      (uc_eval c) × ψ = Cexp (2 * PI * θ) .* ψ ->
-      probability_of_outcome
-          ((f_to_vec k z) ⊗ ψ)
-          (@Mmult _ _ (1*1) (uc_eval (QPE k n c)) (k ⨂ ∣0⟩ ⊗ ψ))
-      >= 4 / (PI ^ 2).
-    ```
-
-    The Lean translation below has the EXACT SAME shape. Helpers are from
-    `Framework.QuantumLib` (axiomatized; their Lean implementations are
-    future work). The proof is sorried — it requires translating the
-    180+ line SQIR proof plus all of QuantumLib it depends on. -/
-
--- (removed 2026-06-09) Dead axiom `QPE_semantics_full` deleted: it was only ever
--- referenced by comments. The verified QPE peak bound is the proven theorem
--- `FormalRV.SQIRPort.QPE_MMI_correct`.
+    For any U with eigenstate |ψ⟩ (eigenvalue e^(2πi·θ)), measuring the QPE output gives k such
+    that k/2^n ≈ θ with probability at least 4/π² — SQIR's `QPE_semantics_full`
+    (`SQIR/examples/shor/QPEGeneral.v`).  The verified QPE peak bound is
+    `FormalRV.SQIRPort.QPE_MMI_correct` (`FormalRV/Shor/PostQFT/PostQFTCompletion.lean`). -/
 
 end BaseUCom
 end FormalRV.Framework

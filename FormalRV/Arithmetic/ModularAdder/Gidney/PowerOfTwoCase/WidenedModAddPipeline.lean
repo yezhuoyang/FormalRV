@@ -1,5 +1,19 @@
-/- PowerOfTwoCase — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.FrameRestorationAndUnderflowFlag
+
+/-!
+# Widened modular-addition pipeline: arithmetic and per-step decodes
+
+This module proves the arithmetic and per-step facts of the widened modular-addition pipeline at width
+`bits + 1`: add `c`, subtract `N` (whose high bit is the flag `decide (x + c < N)`), and conditionally add
+`N` back. `modAdd_sum_bound` and `modAdd_sum_lt_twoN` bound the intermediate sum, and
+`modAddConstArithmeticSpec_correct` and `modAddConstArithmeticSpec_low_bit_correct` show that the low `bits`
+bits of the result equal `(x + c) mod N`. The step theorems `modAdd_step1_target_decode`,
+`modAdd_step2_flag_at_target_idx_bits` and `modAdd_step3_target_decode` decode each step on idealised
+`adder_input_F` inputs, and the weak normal forms `addConstGate_modAdd_step1_state_normal` and
+`subConstGate_modAdd_step2_state_normal` describe the output at the working positions only. It also proves
+the flag-copy gate correct (`copyTargetHighBitToFlag_correct`) and is the third part of
+`Gidney.PowerOfTwoCase`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -21,7 +35,7 @@ The arithmetic correctness is `z % 2^bits = (x + c) % N`.  This
 section proves that identity at the Nat level, then begins the
 gate-level chain via per-step idealized-input theorems. -/
 
-/-! ### Deliverable A — sum bounds -/
+/-! ### Sum bounds -/
 
 /-- After widened add, the sum fits in `bits + 1` bits. -/
 theorem modAdd_sum_bound
@@ -81,7 +95,7 @@ theorem modAddConstArithmeticSpec_correct
       rw [Nat.add_mod_right, Nat.mod_eq_of_lt h_sN_lt_N]
     rw [h_s_mod]
 
-/-! ### Deliverable C — low-bit version of the arithmetic correctness -/
+/-! ### Low-bit version of the arithmetic correctness -/
 
 /-- Bit-level form of `modAddConstArithmeticSpec_correct`: bit `i` of
 the pipeline result (for `i < bits`) equals bit `i` of `(x + c) % N`. -/
@@ -97,7 +111,7 @@ theorem modAddConstArithmeticSpec_low_bit_correct
     rw [Nat.testBit_mod_two_pow]; simp [hi]
   rw [← h_bit, h_main]
 
-/-! ### Deliverable D — per-step gate-level theorems (idealized inputs)
+/-! ### Per-step gate-level theorems (idealized inputs)
 
 Each gate step in the pipeline is decoded into target-register
 semantics, taking the *idealized* `adder_input_F` form as input.
@@ -168,23 +182,16 @@ For full gate-level composition, we need per-bit / per-position
 gate that promotes the comparison flag from the in-band
 `target_idx bits` to an out-of-band `flagIdx`.
 
-This section delivers:
-* per-bit target correctness for `addConstGate` (Deliverable A);
-* weak normal-form (working positions only) for step 1
-  (Deliverable B);
-* weak normal-form (working positions + flag bit) for step 2
-  (Deliverable C);
-* flag-copy gate + correctness + frame + WellTyped (Deliverable D).
+This section gives:
+* per-bit target correctness for `addConstGate`;
+* weak normal-form (working positions only) for step 1;
+* weak normal-form (working positions + flag bit) for step 2;
+* flag-copy gate + correctness + frame + WellTyped.
 
-Full gate-level chain composition (Deliverable E) is *blocked* by the
-need to prove the patched Gidney adder is `WellTyped` at the tight
-dimension `3 * n` (or equivalent: that the cascade preserves the gap
-positions `read_idx n` and `target_idx n` for an `n`-bit adder).  The
-existing WellTyped is at `adder_n_qubits n = 3*n + 2`, two positions
-too loose to bridge intermediate gate states; see the closing comments
-of this section for the precise blocker statement. -/
+The composed gate is decoded in `ForwardFaithfulness.AdderAndConstReadFrames`
+(`modAddConstGate_dirtyFlag_target_decode`); see the closing section. -/
 
-/-! ### Deliverable A — per-bit target correctness for `addConstGate` -/
+/-! ### Per-bit target correctness for `addConstGate` -/
 
 /-- Bit-level form of `addConstGate_clean`'s target-decode line:
 applied to `adder_input_F bits 0 x`, the gate's value at `target_idx i`
@@ -229,7 +236,7 @@ theorem addConstGate_target_bit_no_overflow
   rw [addConstGate_target_bit (bits+1) c x i hbits' h_c_lt h_x_lt hi]
   rw [Nat.mod_eq_of_lt h_xc_lt]
 
-/-! ### Deliverable B — weak normal-form for step 1 (`addConstGate`)
+/-! ### Weak normal-form for step 1 (`addConstGate`)
 
 Working-position state characterization for `addConstGate (bits + 1) c`
 applied to a clean `adder_input_F (bits + 1) 0 x`. -/
@@ -264,7 +271,7 @@ theorem addConstGate_modAdd_step1_state_normal
   intro i hi
   exact addConstGate_target_bit_no_overflow bits N c x i hbits hN hx hc hi
 
-/-! ### Deliverable C — weak normal-form for step 2 (`subConstGate`)
+/-! ### Weak normal-form for step 2 (`subConstGate`)
 
 Applied to a clean `adder_input_F (bits + 1) 0 s` (idealised input —
 NOT the actual post-step-1 state, but the structurally-clean version),
@@ -342,72 +349,17 @@ theorem copyTargetHighBitToFlag_wellTyped
   unfold adder_n_qubits target_idx at *
   refine ⟨?_, ?_, ?_⟩ <;> omega
 
-/-! ### Deliverable E — STATUS
+/-! ### The composed gate
 
-Composing `addConstGate (bits+1) c → subConstGate (bits+1) N →
-copyTargetHighBitToFlag bits flagIdx → conditionalAddConstGate (bits+1) N flagIdx`
-into a single `modAddConstGate_dirtyFlag` gate, with the target-decode
-theorem `gidney_target_val bits (...) = (x + c) % N`, is BLOCKED on
-the following gate-level intermediate-state preservation gap.
-
-**Specific blocker.**  To chain the per-step theorems via the
-existing primitive infrastructure, we need the state after step 1 to
-be *extensionally equal* to `adder_input_F (bits+1) 0 (x+c)` (so that
-the step-2 primitive `subConstGate_clean` / `addConstGate_target_bit`
-can be applied).  The WEAK normal-form (Deliverable B) gives equality
-at the working positions `read_idx i, target_idx i, carry_idx i` for
-`i < bits + 1` — these are positions `0..3*bits + 2`.  But the
-ambient dimension `adder_n_qubits (bits + 1) = 3*bits + 5` includes
-two *gap* positions `read_idx (bits + 1) = 3*bits + 3` and
-`target_idx (bits + 1) = 3*bits + 4` that are touched by neither the
-prep cascade nor the (`bits + 1`)-wide patched Gidney adder cascade
-(whose maximum touched position is `carry_idx bits = 3*bits + 2`),
-but for which we lack a Lean frame lemma.
-
-To close this gap, the next tick needs ONE of:
-(a) a frame lemma showing the patched Gidney adder of width `n`
-    preserves positions `≥ 3 * n` (which would give the strong
-    normal-form `Gate.applyNat (addConstGate (bits+1) c) (adder_input_F
-    (bits+1) 0 x) = adder_input_F (bits+1) 0 (x + c)` extensionally);
-(b) a re-proof of the patched adder's `WellTyped` at the tight
-    dimension `3 * n` (which would yield the same frame via the
-    existing `applyNat_commute_update_above_dim`);
-(c) a `Gate.applyNat` congruence lemma at a custom dimension matching
-    the cascade's actual max-touched position, plus a per-gate
-    "doesn't-touch" infrastructure.
-
-The weak normal-forms (Deliverables B and C) together with
-`conditionalAddConstGate_clean` are SUFFICIENT to prove Deliverable
-E's headline once any of (a)/(b)/(c) closes; the proof skeleton is
-the chain `addConstGate_modAdd_step1_state_normal →
-(intermediate-state bridge) → subConstGate_modAdd_step2_state_normal →
-(intermediate-state bridge) → copyTargetHighBitToFlag_correct →
-(intermediate-state bridge) → modAdd_step3_target_decode →
-modAddConstArithmeticSpec_low_bit_correct`.
-
-The dirty-flag composite gate is NOT defined or proved in this
-commit, to avoid making any unproven claim. -/
-
-/-! ## Tick 1 — Gap-position frame lemmas and strengthened normalization
-
-This section closes the gap blocker by proving:
-
-* Per-step frame lemmas: `bit_step_*_preserves_above` for the first /
-  interior / last / *_reverse / *_reverse_patched gates, each with a
-  tight position bound derived from the bit index.
-* Cascade frame lemmas: `forward_with_propagation`,
-  `forward_faithful_full`, `forward_with_propagation_reverse_patched`,
-  `forward_faithful_full_reverse_patched`, `final_cx_cascade` — each
-  preserves positions above its actual support.
-* Full patched-adder frame: positions `≥ 3 * w` preserved.
-* `prepareConstRead`, `addConstGate`, `subConstGate` frame lemmas with
-  the uniform bound `3 * bits ≤ p`.
-* **Strengthened state normalization** lifting the weak normal-form
-  theorems to full extensional `Gate.applyNat ... = adder_input_F ...`
-  equalities.
-
-These frame lemmas close the gap-position blocker identified in the
-previous section. -/
-
+The weak normal forms fix the working positions `0..3*bits + 2` only.  The ambient dimension
+`adder_n_qubits (bits + 1) = 3*bits + 5` also holds the gap positions
+`read_idx (bits + 1) = 3*bits + 3` and `target_idx (bits + 1) = 3*bits + 4`, which no step
+touches.  The frame lemmas for them are in `PerStepAndCascadeFrames` (per bit step and per
+cascade) and `ForwardFaithfulness.AdderAndConstReadFrames`
+(`gidney_adder_full_faithful_no_measurement_patched_preserves_above`,
+`addConstGate_preserves_above_actual`, `subConstGate_preserves_above_actual`); they lift the weak
+normal forms to extensional state equalities such as `addConstGate_modAdd_step1_state_eq`, and
+`modAddConstGate_dirtyFlag_target_decode` decodes the composed `modAddConstGate_dirtyFlag` to
+`(x + c) % N`. -/
 
 end FormalRV.Arithmetic

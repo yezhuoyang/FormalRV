@@ -1,9 +1,13 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordFamily
 
 /-!
-Subnormalized conditional branches and normalized state descriptions agree when the branch
-weight is nonzero. The unnormalized equation remains meaningful at zero weight and for
-arbitrary amplitude families. No probability or normalization is inferred from a source ket.
+# Subnormalized branches and normalized state descriptions
+
+This module proves that subnormalized conditional branches and normalized state descriptions agree when
+the branch weight is nonzero (`branch_eq_iff_rescaled`, `branch_eq_iff_born_and_normalized`,
+`branch_eq_scaled_ket_iff`). The unnormalized equation stays meaningful at zero weight
+(`zero_weight_branch`) and for arbitrary amplitude families. No probability or normalization is inferred
+from a source ket.
 -/
 
 set_option autoImplicit false

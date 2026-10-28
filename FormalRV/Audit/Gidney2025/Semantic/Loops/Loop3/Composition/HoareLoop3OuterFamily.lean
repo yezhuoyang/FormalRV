@@ -5,11 +5,19 @@ import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordOrder
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordSource
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Outer third-loop families, record geometry and phase products
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps source interfaces, geometry and label algebra for the third loop's outer family.
+`HoareLoop3RoundFamily` and `HoareLoop3OuterFamily` define the round and outer families (`evolve`), prove that
+every chronological reading satisfies the next round's cell admission (`admitted`) and that no branch is
+normalized (`weight_succ`), and identify the executed record list with the source's packed record band up to
+permutation (`records_chronological`, `records_perm_selected`). `HoareLoop3RoundGeometry` and
+`HoareLoop3OuterGeometry` place the records, and `HoareLoop3InnerPhaseProduct` and
+`HoareLoop3OuterPhaseProduct` show that the family's `coefficient` carries every inner borrow sign and every
+helper-readout sign. It contains no caller proof that uses a callee body or callee-body locality, and none of
+the semantic claims that depended on such proofs; the composition is to be rebuilt through parsed
+pre/postconditions.
 -/
 
 set_option autoImplicit false

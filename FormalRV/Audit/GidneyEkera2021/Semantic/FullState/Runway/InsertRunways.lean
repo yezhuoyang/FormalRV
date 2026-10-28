@@ -1,6 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwEncValue
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunwayRow
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwCount
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwCount
+
+/-!
+# `geInsertRunways` from its `geInsertRunway` rows
+
+This module proves the row of `geInsertRunways` from its per-runway `geInsertRunway` rows only. After `k`
+insertions the register holds the partial encoding `rwPartN … k` of its binary value, in uniform
+superposition over the `k` runway digits (`irStateN`, `ir_step`, `ir_loop`). It parses the gadget
+(`rwInsAll`), states its row and output column (`irOut`), and proves `ir_parsedCall` and
+`ir_rowAction`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

@@ -1,35 +1,26 @@
-/-
-  FormalRV.QParamSys.RoundTrip
-  ────────────────────────────
-  **THE TEST `System/SysProg.lean` ASKED FOR, RUN INSIDE LEAN.**
-
-  > That the listing genuinely ROUND-TRIPS is checked OUTSIDE Lean, by the VM's parser …  A Lean
-  > theorem about indentation would only restate this definition; parsing it is the real test.
-  >                                                          — `SysProg.prettyAt`, before this file
-
-  The objection is right and it is the reason `Parser.lean` is written against the GRAMMAR rather
-  than case-by-case against `SysOp.pretty`.  Two independent programs now agree on the text:
-
-      p  ──pretty──▶  listing  ──parseProg──▶  seqNorm p
-
-  ## What is checked, and what each check would catch
-
-  §1  EVERY CONSTRUCTOR, one per line.  The shipped corpus uses TWO of the ten opcodes
-      (`measure`, `decode_syndrome`); a reader tested only on it would refuse the other eight and
-      report success.  `pAllOps` is the control for that.
-  §2  The clause grammar — `adaptive`, `-> `, `<- `, `consumes` — which NO shipped listing exercises.
-  §3  `IdxExpr` precedence, including the cases where `fmt` must emit parentheses.  If the climber
-      got associativity wrong, `a - (b + 1)` and `a^b^c` are where it shows.
-  §4  Loops, nested, since indentation is the block delimiter.
-  §5  THE NEGATIVE CONTROLS.  A parser never seen to REFUSE is not known to parse anything: if
-      `parseProg` returned `.ok .skip` on garbage, every check above would still pass.
-  §6  THE FUEL, exercised rather than asserted to be generous.
-
-  `seqNorm`, not `p`, on the right — and that is not a weakening of convenience.  `pretty` writes
-  `seq` as a line break, so `seq (seq a b) c` and `seq a (seq b c)` are THE SAME TEXT and no reader
-  can tell them apart.  §7 pins that this is invisible: both associations print identically.
--/
 import FormalRV.QParamSys.FromSys
+
+/-!
+# Round-trip checks for `.sysprog` listings
+
+This module checks inside Lean that printing a system program and reading it back gives the program up to
+`seq` association (`rt`, `rtText`). It covers every opcode (`pAllOps`), the clauses no shipped listing
+uses (`pClauses`), `IdxExpr` precedence (`pExprs`), nested loops (`pLoops`), gadgets and calls
+(`oneGadget`), and deep nesting that exercises the fuel (`deepPow`, `deepLoops`). The negative controls
+show that the reader refuses malformed text (`refuses`, `refusesFile`), and the last section pins what
+the listing cannot carry (`leftNest`, `rightNest`).
+
+The check is `p ──pretty──▶ listing ──parseProg──▶ seqNorm p`. `Parser.lean` is written against the
+grammar rather than case by case against `SysOp.pretty`, so two independent programs agree on the text.
+The right-hand side is `seqNorm p`, not `p`, because `pretty` writes `seq` as a line break: both
+associations of a `seq` are the same text, and §7 pins that.
+
+What each section would catch: the shipped corpus does not use every opcode, so a reader tested on it
+alone could refuse the rest (§1); no shipped listing exercises some clauses, such as the record
+`writes`/`reads` (§2); a wrong associativity in the precedence climber shows at `a - (b + 1)` and
+`a^b^c` (§3); indentation is the block delimiter (§4); and a reader never seen to refuse is not known
+to parse anything (§5).
+-/
 
 namespace FormalRV.QParamSys.RoundTrip
 
@@ -66,7 +57,7 @@ private def cy (n : Nat) : Time := ⟨.lit n, .us⟩
 private def op (k : SysOpKind) (qs : List IdxExpr) (n : Nat) : SysProg :=
   .op { kind := k, qubits := qs.map Site.dataAt, startAt := cy n }
 
-/-! ## §1. ALL TEN OPCODES. -/
+/-! ## §1. All ten opcodes. -/
 
 def pAllOps : SysProg :=
   Parser.spine [
@@ -86,7 +77,7 @@ def pAllOps : SysProg :=
 #guard rt pAllOps
 #guard rtText pAllOps
 
-/-! ## §2. THE CLAUSES NO SHIPPED LISTING USES.
+/-! ## §2. The clauses no shipped listing uses.
 
 `writes`/`reads` are the fields that make decode volume DATA rather than a reconstruction from
 machine parameters — `SysProg.lean` records that the VM's syndrome figure was invariant to an 8×
@@ -190,7 +181,7 @@ def pLoops : SysProg :=
 silently unrolled would blow this up. -/
 #guard (pLoops.pretty.splitOn "\n").length == 9
 
-/-! ## §4b. THE SECOND PRINTER IS THE SAME PRINTER.
+/-! ## §4b. The second printer is the same printer.
 
 `Parser.prettySafe` exists because `SysProg.pretty` overflows the stack on the largest listing.  A
 second printer is a second rail, so it is pinned equal to the first on every program here -- all ten
@@ -257,7 +248,7 @@ it at the `.prog` layer — "`..<` is gone; BOTH bounds are always written" — 
 the abandoned form fails here rather than being accepted by a SECOND grammar for one concept. -/
 #guard refuses "for i in 0 ..< 4 every 27 µs:\n  skip"
 
-/-! ## §5b. THE NEW PRODUCTIONS — `params`, `witness`, `gadget` AND `call`.
+/-! ## §5b. The new productions — `params`, `witness`, `gadget` and `call`.
 
 A PRODUCTION ADDED WITHOUT A CONTROL IS A PRODUCTION NOBODY HAS SEEN REFUSE ANYTHING, and at this
 layer the failure mode is not a parse error but a SILENT ZERO: every cost column charges an
@@ -330,7 +321,7 @@ variable it was meant to set silently evaluates to `0`. -/
 the file is well-formed, it is ORDERED wrong. -/
 #guard refusesFile "skip\ngadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]"
 
-/-! ## §6. THE FUEL, EXERCISED.
+/-! ## §6. The fuel, exercised.
 
 `lexAux` and `pExpr`/`pClimb` are fuel-bounded, so their totality is only as good as the budget.
 These are deliberately deeper than anything a compiler emits. -/
@@ -358,7 +349,7 @@ private def deepLoops : Nat → SysProg
 /-! and the two printers agree at depth 12 too. -/
 #guard prettySafe (deepLoops 12) == (deepLoops 12).pretty
 
-/-! ## §7. WHAT THE LISTING CANNOT CARRY, PINNED.
+/-! ## §7. What the listing cannot carry, pinned.
 
 `seq` association is not in the text.  These two programs are DIFFERENT TREES that print the SAME
 LISTING, which is exactly why §0 compares against `seqNorm`.  Pinning it here means the day someone

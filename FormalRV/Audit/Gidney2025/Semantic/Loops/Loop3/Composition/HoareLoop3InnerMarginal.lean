@@ -3,7 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3StepClassical
 import FormalRV.QParamSpec.Hoare.Record.RecordMarginalRow
 
-/-! Apply the actual coherent inner-call row with previously used scratch still present. -/
+/-!
+# Coherent inner-call row applied with used scratch present
+
+This module applies the actual coherent inner-call row with the scratch used by earlier calls still present.
+`scratch` and `usedScratch` name the scratch bands, `used_before` and `used_outside` place the used scratch, and
+`fixed_post` gives the call's output on a finite coherent family.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -2,10 +2,15 @@ import FormalRV.QParamSpecSys.Machine.MachineContract
 import FormalRV.QParamSpecSys.Core.StableSort
 import FormalRV.Core.FoldMax
 
-/-! A service sweep with proofs against the canonical all-times load. It keeps only active
-reservations, preserves repeated occurrences, and removes an interval at its exclusive end.
-The compact inputs carry the original quantity/duration weights; they do not redefine bandwidth.
-Empty or reversed intervals have zero load, including zero-duration release instructions. -/
+/-!
+# Service sweep against the all-times load
+
+This module defines a service sweep, `run` and `check`, with proofs against the canonical all-times
+`load` (`run_sound`, `run_complete`, `check_iff`, `check_windows`). It keeps only active reservations,
+preserves repeated occurrences, and removes an interval at its exclusive end. The compact `Claim` inputs
+carry the original quantity and duration weights; they do not redefine bandwidth. Empty or reversed
+intervals have zero load, including zero-duration release instructions (`nonzero`, `nonzero_load`).
+-/
 namespace FormalRV.QParamSpecSys.ServiceSweep
 open FormalRV.System.SysProg MachineContract
 set_option autoImplicit false

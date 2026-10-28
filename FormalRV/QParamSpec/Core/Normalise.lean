@@ -1,18 +1,12 @@
-/-
-  FormalRV.QParamSpec.Core.Normalise — `normE`, the ℕ-SOUND wire-expression normaliser, and its soundness.
-
-  THIS IS ALL THAT SURVIVES OF `FormalRV/QParamSpec/Core/Syntax.lean`.  That module defined `SCirc`, a
-  SECOND surface AST with its own elaborator (`Core/Elab.lean`), sitting beside the `.qprog`
-  parser — two concrete syntaxes for one circuit language, which is the shape
-  `one-canonical-proof-path-no-second-rail` forbids.  `FormalRV/QParamSpec/Parser.lean` is now the ONE
-  grammar and it targets `Circ` directly, so the whole `SCirc` column is deleted.
-
-  `normE` is kept because it is not about `SCirc` at all: it is a `GExpr → GExpr` fact, and it is
-  the load-bearing lemma of `FormalRV/QParamSpec/Core/PlacementLimit.lean` — the compiled REFUTATION of the
-  recorded plan to remove the 68 `hsep`/`hdim` side conditions with a normaliser.  Deleting it
-  would delete the evidence, not the scaffolding.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# The wire-expression normaliser `normE`
+
+This module defines `normE`, a normaliser of `GExpr` wire expressions that is sound over the natural
+numbers, and proves its soundness `normE_eval`. It is the lemma on which
+`FormalRV/QParamSpec/Core/PlacementLimit.lean` rests.
+-/
 
 namespace FormalRV.QParamSpec.Core
 

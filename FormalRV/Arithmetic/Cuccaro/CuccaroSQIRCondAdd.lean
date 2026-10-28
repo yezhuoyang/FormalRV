@@ -1,28 +1,18 @@
-/-
-  FormalRV.BQAlgo.CuccaroSQIRCondAdd — SQIR-style conditional
-  add-constant / subtract-constant gates and dirty-flag modular adder.
-
-  Tick 54: build the conditional add/sub primitives needed to turn the
-  Tick 53 mod-2^bits skeleton into a true mod-N add-constant primitive.
-
-  Route chosen: B (masked constant preparation). Our Gate IR has X,
-  CX, CCX but no controlled-CCX. Following the existing Gidney-route
-  `prepareMaskedConstRead`/`conditionalAddConstGate` pattern, we use
-  CX(flagPos, read_pos_i) for each bit of the constant.
-
-  This file lands:
-  - `sqir_prepareMaskedConstRead`: definition.
-  - per-position semantics (at_read, at_other) for masked prepare.
-  - `sqir_prepareMaskedConstRead_wellTyped`.
-  - `sqir_conditionalAddConstGate`: prepare(masked) ; full_adder ; prepare(masked).
-  - WellTyped for the conditional add.
-  - `sqir_conditionalSubConstGate`: alias for add by 2^bits - N.
-
-  Semantic correctness (target decode) for conditional add/sub and
-  the dirty-flag modular adder is left for a follow-up tick due to
-  the depth of the input-state equivalence argument needed.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRModAdd
+
+/-!
+# SQIR-style conditional add/subtract-constant gates on the Cuccaro adder
+
+This module builds flag-controlled add- and subtract-constant gates by masked constant preparation:
+`sqir_prepareMaskedConstRead` applies `CX flagPos (q_start + 2*i + 2)` for each set bit of `N`,
+since the `Gate` IR has no controlled `CCX`. `sqir_conditionalAddConstGate` is masked preparation,
+`cuccaro_n_bit_adder_full`, then masked preparation again; `sqir_conditionalSubConstGate`
+conditionally adds `2^bits - N`; and `sqir_style_modAddConst_dirtyFlag_candidate` composes
+add-constant, comparison and conditional subtraction, leaving the flag dirty. It proves locality
+lemmas showing the adder and `cuccaro_addConstGate` commute with updates outside the workspace, the
+clean bundle `sqir_conditionalAddConstGate_clean` (target `(x + (if flag then N else 0)) % 2^bits`,
+read register 0, carry-in false, flag preserved), and `sqir_conditionalSubConstGate_target_decode`.
+-/
 
 namespace FormalRV.Arithmetic
 
@@ -268,7 +258,7 @@ theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped
   · exact sqir_conditionalSubConstGate_wellTyped bits q_start N flagPos dim
       h_workspace h_flag h_flag_distinct
 
-/-! ## Tick 55 — Helper lemmas for masked prepare with explicit flag value. -/
+/-! ## Helper lemmas for masked prepare with explicit flag value. -/
 
 /-- **Masked prepare with flag = false is identity** (per position). -/
 theorem sqir_prepareMaskedConstRead_eq_id_at_flag_false
@@ -310,7 +300,7 @@ theorem sqir_prepareMaskedConstRead_eq_unmasked_at_flag_true
     rw [sqir_prepareMaskedConstRead_at_other bits q_start N flagPos q h_neq]
     rw [cuccaro_prepareConstRead_at_other bits q_start N q h_neq]
 
-/-! ## Tick 56 — Function-level reductions for conditional add.
+/-! ## Function-level reductions for conditional add.
 
 We prove that `applyNat sqir_conditionalAddConstGate` reduces to
 `applyNat cuccaro_n_bit_adder_full` (flag = false) or
@@ -337,9 +327,9 @@ theorem sqir_prepareMaskedConstRead_eq_unmasked_fun
   exact sqir_prepareMaskedConstRead_eq_unmasked_at_flag_true bits q_start N flagPos f
     h_flag_distinct h_flag_true q
 
-/-! ## Deliverable A — False-flag reduction. -/
+/-! ## False-flag reduction -/
 
-/-- **HEADLINE — false-flag reduction**: when the flag value in the input
+/-- **False-flag reduction**: when the flag value in the input
 state is `false`, the conditional add gate behaves like the bare full
 Cuccaro adder. -/
 theorem sqir_conditionalAddConstGate_apply_false_fun
@@ -371,9 +361,9 @@ theorem sqir_conditionalAddConstGate_apply_false_fun
   rw [sqir_prepareMaskedConstRead_eq_id_fun bits q_start N flagPos _
         h_flag_distinct h_adder_flag_false]
 
-/-! ## Deliverable B — True-flag reduction. -/
+/-! ## True-flag reduction -/
 
-/-- **HEADLINE — true-flag reduction**: when the flag value in the input
+/-- **True-flag reduction**: when the flag value in the input
 state is `true`, the conditional add gate behaves like
 `cuccaro_addConstGate N`. -/
 theorem sqir_conditionalAddConstGate_apply_true_fun
@@ -419,11 +409,12 @@ theorem sqir_conditionalAddConstGate_apply_true_fun
   rw [sqir_prepareMaskedConstRead_eq_unmasked_fun bits q_start N flagPos _
         h_flag_distinct h_inner2_flag_true]
 
-/-! ## Deliverable C — target theorem.
+/-! ## Locality of `cuccaro_carry`
 
-We derive the target_decode from the function-level reductions plus
-the existing cuccaro_addConstGate_target_decode (via locality at
-workspace, which we establish separately for the simpler case). -/
+The target decode of the conditional add follows from the function-level
+reductions plus `cuccaro_addConstGate_target_decode`, transferred to
+states with an `update` outside the workspace by the locality lemmas
+below. -/
 
 /-- **Locality**: `cuccaro_carry` doesn't depend on input at positions
 outside its computation support. -/
@@ -457,7 +448,7 @@ theorem cuccaro_carry_update_outside_locality
         · omega
         · omega)]
 
-/-! ## Tick 57 — Function-level commutativity with update outside workspace.
+/-! ## Function-level commutativity with update outside workspace.
 
 Strategy: prove that each gate commutes with `update f flagPos v` when
 `flagPos` is outside the gate's wires/workspace. Then for the full
@@ -622,9 +613,9 @@ theorem cuccaro_n_bit_adder_full_commute_update_outside_workspace
   rw [cuccaro_maj_chain_commute_update_outside_workspace bits q_start flagPos v f hflag_out]
   rw [cuccaro_uma_chain_reverse_commute_update_outside_workspace bits q_start flagPos v _ hflag_out]
 
-/-! ## HEADLINE Deliverable A — full-adder locality and flag preservation. -/
+/-! ## Full-adder locality and flag preservation -/
 
-/-- **HEADLINE — full-adder locality at workspace under outside update.** -/
+/-- **Full-adder locality at workspace under outside update.** -/
 theorem cuccaro_n_bit_adder_full_update_outside_workspace_at
     (bits q_start flagPos : Nat) (v : Bool) (f : Nat → Bool) (p : Nat)
     (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos)
@@ -647,7 +638,7 @@ theorem cuccaro_n_bit_adder_full_preserves_outside_workspace
   rw [cuccaro_n_bit_adder_full_commute_update_outside_workspace bits q_start flagPos v f hflag_out]
   exact update_eq _ _ _
 
-/-! ## Deliverable B — addConstGate locality. -/
+/-! ## addConstGate locality -/
 
 /-- **`cuccaro_prepareConstRead` commutes with `update` outside its workspace.** -/
 theorem cuccaro_prepareConstRead_commute_update_outside_workspace
@@ -727,12 +718,12 @@ theorem cuccaro_addConstGate_preserves_outside_workspace
   rw [cuccaro_addConstGate_commute_update_outside_workspace bits q_start c flagPos v f hflag_out]
   exact update_eq _ _ _
 
-/-! ## Deliverable C — Conditional add target theorem.
+/-! ## Conditional add target theorem
 
-Combine the function-level reductions (A and B) with the locality
-theorems to derive the target_decode. -/
+The function-level reductions for a false and a true flag, combined with
+the locality theorems, give the target decode. -/
 
-/-- **HEADLINE Deliverable C — conditional add target decode.** -/
+/-- **Conditional add target decode.** -/
 theorem sqir_conditionalAddConstGate_target_decode
     (bits q_start N x flagPos : Nat) (flag : Bool)
     (hbits : 1 ≤ bits) (hN : N < 2^bits) (hx : x < 2^bits)
@@ -746,7 +737,7 @@ theorem sqir_conditionalAddConstGate_target_decode
   -- For flag_out above, the input flagPos value is already false.
   cases flag with
   | false =>
-    -- Use Deliverable A: gate reduces to bare adder.
+    -- False-flag reduction: the gate reduces to the bare adder.
     have h_flag_false : (update (cuccaro_input_F q_start false 0 x) flagPos false) flagPos
                        = false := update_eq _ _ _
     rw [sqir_conditionalAddConstGate_apply_false_fun bits q_start N flagPos
@@ -799,7 +790,7 @@ theorem sqir_conditionalAddConstGate_target_decode
           _ (q_start + 2 * i + 1) hflag_out (by omega)]
     exact cuccaro_addConstGate_target_bit bits q_start N x i hi hN
 
-/-! ## Deliverable D — Workspace cleanup and flag preservation. -/
+/-! ## Workspace cleanup and flag preservation -/
 
 /-- **Conditional add carry-in restored.** -/
 theorem sqir_conditionalAddConstGate_carry_in_restored
@@ -889,9 +880,9 @@ theorem sqir_conditionalAddConstGate_flag_preserved
     exact cuccaro_addConstGate_preserves_outside_workspace bits q_start N flagPos true
       (cuccaro_input_F q_start false 0 x) hflag_out
 
-/-! ## Deliverable E — Clean bundle. -/
+/-! ## Clean bundle -/
 
-/-- **HEADLINE Deliverable E — packaged clean conditional add.** -/
+/-- **Packaged clean conditional add.** -/
 theorem sqir_conditionalAddConstGate_clean
     (bits q_start N x flagPos dim : Nat) (flag : Bool)
     (hbits : 1 ≤ bits) (hN : N < 2^bits) (hx : x < 2^bits)
@@ -923,9 +914,9 @@ theorem sqir_conditionalAddConstGate_clean
   · exact sqir_conditionalAddConstGate_flag_preserved bits q_start N x flagPos flag
       h_flag_distinct hflag_out
 
-/-! ## Deliverable F — Conditional sub target decode. -/
+/-! ## Conditional sub target decode -/
 
-/-- **HEADLINE Deliverable F — conditional sub target decode.** -/
+/-- **Conditional sub target decode.** -/
 theorem sqir_conditionalSubConstGate_target_decode
     (bits q_start N x flagPos : Nat) (flag : Bool)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
@@ -939,32 +930,5 @@ theorem sqir_conditionalSubConstGate_target_decode
   have h_K_lt : 2^bits - N < 2^bits := by omega
   exact sqir_conditionalAddConstGate_target_decode bits q_start (2^bits - N) x flagPos flag
     hbits h_K_lt hx h_flag_distinct hflag_out
-
-/-! ## Status note (Tick 56).
-
-Landed (kernel-clean):
-- Tick 55 helpers (per-position).
-- Tick 56 function-level reductions:
-  * `sqir_prepareMaskedConstRead_eq_id_fun`
-  * `sqir_prepareMaskedConstRead_eq_unmasked_fun`
-- **HEADLINE Deliverable A** `sqir_conditionalAddConstGate_apply_false_fun`:
-  conditional gate ≡ bare adder at function level when flag = false.
-- **HEADLINE Deliverable B** `sqir_conditionalAddConstGate_apply_true_fun`:
-  conditional gate ≡ cuccaro_addConstGate N at function level when flag = true.
-- `cuccaro_carry_update_outside_locality`: cuccaro_carry's input-locality.
-
-NOT yet landed (next tick):
-- Deliverable C (target_decode): the function-level reductions reduce
-  the conditional add to known primitives, but extracting target_decode
-  on the `update input flagPos flag` state requires a full
-  cuccaro_addConstGate locality argument (analogous to Tick 52's work
-  for chain_inv). This is tractable but several theorems of work.
-- Deliverables D, E, F.
-
-The function-level reductions (A and B) are the structural foundation:
-they reduce the conditional gate to gates whose behavior on
-cuccaro_input_F-style states is already proved. The remaining gap is
-the locality argument for transferring those theorems to states with
-`update` at outside-workspace positions. -/
 
 end FormalRV.Arithmetic

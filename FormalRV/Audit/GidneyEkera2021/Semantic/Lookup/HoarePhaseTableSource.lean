@@ -2,8 +2,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTablePacking
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 
 /-!
-The actual source definitions `gePhaseCoeff` and `gePhaseWord`, evaluated through
-the maintained QParamSpec evaluator and connected to the proved finite table algebra.
+# The source phase-table defines, evaluated
+
+This module evaluates the source definitions `gePhaseCoeff` and `gePhaseWord` through the QParamSpec
+evaluator and connects them to the finite table algebra. It pins their bodies to the parse
+(`coefficient_lookup`, `word_lookup`), proves their values (`coefficient_value`, `word_value`), and
+shows that equal source words give equal packed words (`word_eq_of_source_equality`).
 -/
 
 set_option autoImplicit false

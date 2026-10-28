@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalLowering
 
-/-! Exact syntax decoding and resource erasure for the generated hierarchy. None of the
-results require a source/target replay certificate or expand a loop in emitted code. -/
+/-!
+# Exact syntax decoding of the generated hierarchy
+
+This module proves exact syntax decoding and resource erasure for the generated hierarchy: `Output.decoding`
+with `Output.expands` and `Output.tree_embedded`, and the reservation and band facts `reservations_attach`,
+`Output.reservations` and `Output.bands`. None of the results require a source/target replay certificate or
+expand a loop in emitted code.
+-/
+
 namespace FormalRV.Compile.HierarchicalLowering
 
 open FormalRV.QParamQEC.Syntax

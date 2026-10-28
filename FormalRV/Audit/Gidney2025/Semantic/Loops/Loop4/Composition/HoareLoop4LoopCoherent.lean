@@ -1,12 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4LoopLabels
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4LoopLocality
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepComposition
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopLowering
 
-/-! Discarded-record bounds and per-iteration layout.
+/-!
+# Discarded-record bounds and per-iteration layout of the fourth loop
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module gives the discarded-record bounds and the per-iteration layout: `discard` is the discarded record
+set with `discard_bounds`, and `step_layout` the step's layout. `trunc_pos` takes `0 < trunc` from the caller,
+since the arithmetic guard allows `trunc = 0`. It contains no proof that uses callee-body locality, and none
+of the claims that depended on such proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

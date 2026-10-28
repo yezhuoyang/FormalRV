@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Loops.LoopPortBarriers
 
-/-! Compress finite active-port histories into a fixed list of loop barriers. Writes are
-assigned to the first matching barrier; regrouping disjoint source slots preserves the exact
-active map. The compiled barrier list therefore need not grow with the iteration count. -/
+/-!
+# Compressing active-port histories into fixed loop barriers
+
+This module compresses finite active-port histories into a fixed list of loop barriers: `pack` assigns each
+write to the first matching barrier (`hit`), given that every write is `Supported`. `filter_source`,
+`partition`, `shape`, `valid`, `remainder` and `apply` prove that regrouping disjoint source slots preserves
+the exact active map, and `prepend` keeps the tracking of older exports, so the compiled barrier list need not
+grow with the iteration count.
+-/
+
 namespace FormalRV.Compile.PortBarrierHistory
 
 open TranslationValidation (Environment)

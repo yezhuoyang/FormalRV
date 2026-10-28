@@ -1,40 +1,3 @@
-/-
-  FormalRV.QEC.Semantics.BatchRank
-  ────────────────────────────────
-  **THE HONEST OPERATOR COLUMN: `dim⟨L⟩`, NOT `|L|`.**
-
-  ## THE UNIT WAS WRONG
-
-  `Resource.stmtPPMs` scores a batch as `ts.length`.  That is not the paper's quantity.  Cain–Xu
-  define high-rate surgery by `dim ker H_X'ᵀ = t > 1`, and the merging requirement
-  `⟨L⟩ = f_X'ᵀ ker(H_X'ᵀ)` (`main.tex:435`) makes the constraint on a target list
-  **`dim⟨L⟩ ≤ t`** — a DIMENSION of the group generated, never a length.  `L` is written as a SET
-  throughout (`main.tex:414`, `:542`); duplicates are not expressible in the paper's own notation,
-  which is why it never had to forbid them.
-
-  Consequences, both measured:
-
-  * Five copies of one operator have `dim⟨L⟩ = 1`.  They are a LOW-rate (`t = 1`) gadget, and the
-    honest count is **1**, not 5.
-  * Three pairwise-distinct, pairwise-commuting operators can still be dependent —
-    `P₃ = P₁·P₂` gives `dim⟨L⟩ = 2` at `|L| = 3`.  So de-duplication is also the wrong fix.
-
-  ## WHY THIS IS A COLUMN AND NOT A SIDE CONDITION
-
-  `BatchSurgery.columns_cannot_tell_real_from_fake` proves `progPPMs` and `progCycles` are IDENTICAL
-  for `[a,b]` and `[a,a]`.  So **no hypothesis on `ts` can ever be load-bearing** for a conclusion
-  phrased in those columns — adding `(h : batchWellFormed ts)` to the speedup theorem would be a
-  decoration that changes nothing.  The CONCLUSION has to change.  `batchRank` is that changed
-  conclusion: it reports 1 for the duplicate batch with no hypothesis anyone can forget.
-
-  ## WHAT THIS IS NOT
-
-  Rank independence and logical disjointness are INDEPENDENT conditions — neither implies the other
-  — and a real gadget needs both, plus Cain–Xu's three fault-tolerance obligations, which the paper
-  instantiates only at `t = 1`.  §5 exhibits the independence rather than asserting it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QEC.Kernel.LPauli
 import FormalRV.QEC.GF2Rank
 -- §7's program column sums with `Resource.sumOver` — the SAME loop arm every other counted
@@ -42,6 +5,33 @@ import FormalRV.QEC.GF2Rank
 --   `Kernel.Resource` imports only `Kernel.Syntax` and `ProofGate`.
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Batch rank: the operator count of a surgery batch
+
+This module counts a batch of logical targets by `batchRank`, the GF(2) rank of their symplectic
+encodings, which is the dimension of the group they generate rather than the list length, matching
+Cain–Xu's constraint `dim⟨L⟩ ≤ t`. Five copies of one operator have rank 1, identity targets rank 0,
+and three distinct but dependent operators rank 2 (`duplicate_batch_has_rank_one`,
+`identity_batch_has_rank_zero`, `distinct_but_dependent`), and the rank never exceeds the length
+(`batchRank_le_length`). Rank independence and logical disjointness are independent conditions
+(`rank_does_not_imply_disjoint`, `disjoint_does_not_imply_rank`), and symbolic targets can alias
+once grounded (`symbolic_aliasing_is_real`). The program column `progPPMRank` sits beside
+`Resource.progPPMs`, is bounded by it (`progPPMRank_le_progPPMs`) and counts a duplicated batch once
+(`duplicate_batch_is_caught_by_the_honest_column`).
+
+The constraint comes from Cain–Xu (arXiv:2603.28627): high-rate surgery has `dim ker H_X'ᵀ = t > 1`,
+and the merging requirement `⟨L⟩ = f_X'ᵀ ker(H_X'ᵀ)` bounds the dimension of the group the targets
+generate, not their number; the paper writes `L` as a set. `Resource.stmtPPMs` counts a batch as
+its length, and de-duplication would not fix that, since distinct operators can be dependent.
+
+The rank is a separate column rather than a hypothesis on the targets because the length-based
+columns cannot see the difference: `columns_cannot_tell_real_from_fake` (`BatchSurgery`) shows that
+`progPPMs` and `progCycles` agree on the batches `[a, b]` and `[a, a]`, so no hypothesis on the
+batch can matter to a conclusion stated in them. Neither column says the batch is physical: a real
+gadget needs rank independence and disjointness together, plus Cain–Xu's fault-tolerance
+obligations, which the paper instantiates only at `t = 1` and which this module does not address.
+-/
 
 namespace FormalRV.QEC.Semantics.BR
 
@@ -51,7 +41,7 @@ open FormalRV.QEC.Kernel
 open FormalRV.QEC.Kernel.LPauli
 open FormalRV.Framework.LDPC
 
-/-! ## §1. THE SYMPLECTIC ENCODING OF A GROUND TARGET. -/
+/-! ## §1. The symplectic encoding of a ground target. -/
 
 /-- The site a factor acts on: a `(patch, logical)` pair. -/
 def siteOf (f : GFactor) : Nat × Nat := (f.patch, f.logical)
@@ -87,7 +77,7 @@ def batchRank (env : String → Nat) (ts : List LTarget) : Nat :=
   rank ((ts.map (groundTarget env)).map
           (encodeTarget (sitesOf (ts.map (groundTarget env)))))
 
-/-! ## §2. THE MEASURED HOLE, CLOSED BY ARITHMETIC. -/
+/-! ## §2. The measured hole, closed by arithmetic. -/
 
 def env0 : String → Nat := fun _ => 0
 
@@ -118,7 +108,7 @@ theorem distinct_but_dependent :
                     [⟨.lit 1, .lit 0, PKind.z⟩, ⟨.lit 2, .lit 0, PKind.z⟩],
                     [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 2, .lit 0, PKind.z⟩]] = 2 := by rfl
 
-/-! ## §3. THE COLUMN IS SOUND AS AN UPPER BOUND. -/
+/-! ## §3. The column is sound as an upper bound. -/
 
 private def redStep (acc : BoolMat) (row : BoolVec) : BoolMat :=
   if (reduceVec acc row).any id then acc ++ [reduceVec acc row] else acc
@@ -155,7 +145,7 @@ theorem batchRank_le_length (env : String → Nat) (ts : List LTarget) :
   simp only [List.length_map] at h
   exact h
 
-/-! ## §4. THE SYMBOLIC TRAP, EXHIBITED.
+/-! ## §4. The symbolic trap, exhibited.
 
 `batchRank` is env-relative on purpose.  A syntactic predicate on `IdxExpr` would call these two
 targets distinct; they are the same operator. -/
@@ -174,7 +164,7 @@ theorem symbolic_aliasing_is_real :
     batchRank envJ0 [tj, t0] = 1 ∧ batchRank envJ7 [tj, t0] = 2 := by
   refine ⟨by rfl, by rfl⟩
 
-/-! ## §5. RANK AND DISJOINTNESS ARE INDEPENDENT — BOTH ARE NEEDED. -/
+/-! ## §5. Rank and disjointness are independent — both are needed. -/
 
 /-- Ground-level disjointness: no shared site. -/
 def gDisjoint (a b : GTarget) : Bool := a.all (fun f => b.all (fun g => ! sameSite f g))
@@ -210,7 +200,7 @@ theorem good_batch_passes_both :
     batchRank env0 [oneOp, twoOp] = 2 ∧ batchDisjointAt env0 [oneOp, twoOp] = true := by
   refine ⟨by rfl, by rfl⟩
 
-/-! ## §7. THE PROGRAM COLUMN — `ppmrank`, BESIDE `Resource.progPPMs`.
+/-! ## §7. The program column — `ppmrank`, beside `Resource.progPPMs`.
 
 `Resource.progPPMs` counts what the text DECLARES (`ts.length`); this counts what is INDEPENDENT
 (`dim⟨L⟩`).  §2 measured the gap: the duplicate batch declares 3 and is worth 1.
@@ -254,7 +244,7 @@ def progPPMRank (env : String → Nat) : QECProg → Nat
   --   `.trace`/`.hash` survived — a partial build that looked green.
   | .call _ _ => 0
 
-/-! ### §7a. THE COLUMNS, ON REAL PROGRAMS. -/
+/-! ### §7a. The columns, on real programs. -/
 
 /-- A third operator, on sites nothing else touches. -/
 def threeOp : LTarget := [⟨.lit 4, .lit 0, PKind.z⟩, ⟨.lit 5, .lit 0, PKind.z⟩]
@@ -364,7 +354,7 @@ omission loud rather than silent. -/
 theorem ppmrank_call_arm_is_zero_and_loud :
     progPPMRank env0 (.call "g" []) = 0 ∧ (QECProg.call "g" []).hasCall = true := ⟨rfl, rfl⟩
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean duplicate_batch_has_rank_one
 #verify_clean disjoint_pair_has_rank_two

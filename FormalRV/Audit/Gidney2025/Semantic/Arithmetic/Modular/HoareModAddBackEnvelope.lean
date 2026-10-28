@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackWriter
 
 /-!
-The finite coherent envelope uses the existing assertion interpreter, including its nested
-scalar products. No normalization of the amplitude family is assumed or inferred.
+# Add-back finite coherent envelope
+
+This module builds the finite coherent envelope of the proposed add-back row with the existing assertion
+interpreter, including its nested scalar products: the context and values, the amplitude index, `phase` and
+`scale`, the `family` and `target`, with `family_vector`, `family_density` and `target_vector`. No
+normalization of the amplitude family is assumed or inferred.
 -/
 
 set_option autoImplicit false

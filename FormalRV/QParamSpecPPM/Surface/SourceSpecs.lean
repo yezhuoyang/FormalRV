@@ -1,25 +1,14 @@
-/-
-  FormalRV.QParamSpecPPM.SourceSpecs
-  ──────────────────────────────────
-  **WHERE A `.qppm`'s SEMANTIC CLAUSES COME FROM — the `.prog` that was compiled.**
-
-  THE PREMISE OF THE WHOLE PPM SPEC COLUMN IS THAT THE CLAUSES ARE INHERITED UNCHANGED.
-  `Circ.toQParamPPMAST` compiles the SAME circuit, so the states a gadget assumes and ensures are not
-  altered by lowering it; the PPM layer adds an ERROR TERM and nothing else.  That is why the
-  emitter transfers `assumes`/`ensures`/`outcomes`/`requires` verbatim instead of re-deriving them,
-  and it is the step every transport argument starts from.
-
-  IT IS ALSO A HAND-ROLLED LINE SLICER WITH FOUR SKIP RULES, AND IT HAD NEVER BEEN CHECKED.
-  `specBlocksOf` drops the `resource` line and its continuations, drops blank lines, drops `#`
-  comments, and re-indents to two spaces.  Any one of those can silently eat a clause — and then
-  the `.qppm` states something the `.prog` does not, while every resource number still checks out.
-  `scripts/lean_checks/CheckQppmClauseTransfer.lean` holds all 217 units to it.
-
-  THIS MODULE EXISTS SO THERE IS ONE COPY.  The emitter and the checker must slice the source the
-  SAME way; two copies of a four-rule slicer is the duplication that makes a checker agree with a
-  bug instead of catching it.
--/
 import FormalRV.QParamSpec.Parser
+
+/-!
+# Spec clauses of a `.qppm` taken from its `.prog`
+
+This module extracts the spec clauses a `.qppm` artifact inherits unchanged from the `.prog` it was
+compiled from: `specBlocksOf` slices the spec blocks, dropping the `resource` line and its continuations,
+blank lines and comments, and `headerTablesOf` carries the source header's tables as text, including
+wrapped `define` bodies. It also resolves the files of a corpus unit (`unitDir`, `srcOf`, `dstOf`,
+`qecOf`, `sysprogOf`, `corpusUnits`) and the IO resolvers `resolveProg` and `resolveQppm`.
+-/
 
 namespace FormalRV.QParamSpecPPM.SourceSpecs
 
@@ -84,9 +73,7 @@ by nine times.  Lines out, same lines in.  The READER folds them.
 
 A `define` BODY MAY WRAP.  `Grover.prog`'s `grvAmp` and five lines of `MeasAdder.prog`
 continue onto an indented next line; taking only the `define` line would truncate the body into a
-DIFFERENT, well-formed expression.  Continuations are collected until the first unindented line.
-
-RESTORED 2026-08-24 — a git operation reverted it along with `QppmFile.amps`/`.defines`. -/
+DIFFERENT, well-formed expression.  Continuations are collected until the first unindented line. -/
 def headerTablesOf (src : String) : List String × List String := Id.run do
   let ls := (src.splitOn "\n").map (fun l => l.replace "\r" "")
   let mut amps : List String := []
@@ -112,19 +99,13 @@ def headerTablesOf (src : String) : List String × List String := Id.run do
 
 /-- **THE `Examples/` SUBJECT FOLDER — THE ONE PLACE THAT KNOWS WHERE AN EXAMPLE LIVES.**
 
-**THE FALLBACK BELOW WAS A DIRECTORY THAT DOES NOT EXIST, AND `dstOf` STILL IS ONE.**
-`srcOf` fell through to `FormalRV/QParamSpec/Basis/{subject}/{nm}.prog` and `dstOf` to
-`FormalRV/PPM/Examples/{nm}.qppm`; neither path is on disk — `FormalRV/Examples/README.md` moved
-every example into its own folder.  This file's own header states the consequence: *"a stale entry
-does not fail loudly — it reads as a missing source, which the emitter reports and SKIPS, so the
-artifact silently keeps its old contents."*  Measured 2026-09-02 on the OCaml port of this very
-table (`compiler/lib/progc.ml`), which had the same two stale fallbacks: **15 of 22 units refused
-for "no `.prog`" and 3 more had no artifact to compare.**  With the table repaired, every unit
-resolves and the only refusals left are the two REAL ones (`Shor`, `ShorLegacy`).
+Every example lives in its own folder under `FormalRV/Examples/`.  This file's header states why a
+wrong path matters: *"a stale entry does not fail loudly — it reads as a missing source, which the
+emitter reports and SKIPS, so the artifact silently keeps its old contents."*  The OCaml port of
+this table is `compiler/lib/prog_to_qppm/progc.ml`.
 
-`srcOf` and `dstOf` are now both DERIVED from this function, which is the structural answer to
-this file's repeated "they are DUALS and must stay duals": adding an example is ONE line here, and
-the two cannot be edited apart. -/
+`srcOf` and `dstOf` are both derived from this function, so they stay duals: adding an example is
+one line here, and the two cannot be edited apart. -/
 def subjectOf (nm : String) : String :=
   -- an exercise `ex_X` lives in subject `X` — `DJLegacy` compiles `Examples/DJ/DJLegacy.prog`
   if nm.endsWith "Legacy" then (nm.dropEnd 6).toString
@@ -205,58 +186,37 @@ def srcOf (nm : String) : String :=
 
 /-- **WHERE EACH ARTIFACT IS WRITTEN — the dual of the source lookup, and it must stay its dual.**
 
-**THIS EXISTS BECAUSE THE FAILURE IT PREVENTS HAS NOW HAPPENED TWICE.**  The three PAPER
-artifacts live under `FormalRV/Audit/<Paper>/`, not under `FormalRV/PPM/Examples/`.  The emitter
-resolves its SOURCE correctly (via `resolveProg`) but its write site was a hardcoded
-`FormalRV/PPM/Examples/{nm}.qppm`, so it read `GE2021.prog` from `Audit/` and wrote the
-compiled artifact back to the OLD directory — leaving a STALE `.qppm` beside the fresh source.
-Measured 2026-08-24: fresh files appeared at `PPM/Examples/` at 19:52 while the `Audit/` copies sat
-at 18:08, and the stale ones still round-tripped and still passed every gate.
+The paper artifacts live under `FormalRV/Audit/<Paper>/`, and the emitter writes each compiled
+artifact next to its source through this function rather than a hardcoded directory, so no stale
+`.qppm` is left beside a fresh source.  A `.qppm` is derived, so a stale one is not obviously wrong
+— it parses, it renders, `CheckQppmSpecs` accepts it — and only a comparison against the source
+catches it.
 
-THAT IS THE WHOLE DANGER: a `.qppm` is DERIVED, so a stale one is not obviously wrong — it
-parses, it renders, `CheckQppmSpecs` accepts it.  Only a comparison against the source catches it.
-
-Keyed on the SAME names as `srcOf`.  **If you add a program, add it to BOTH.**  A previous
-version of this function was removed by a concurrent session and the defect reappeared within the
-hour. -/
+Keyed on the same names as `srcOf`; a program added to one is added to both. -/
 def dstOf (nm : String) : String := s!"{unitDir nm}/{nm}.qppm"
 
-/-- **THE TWO LOWER LAYERS HAD NO TABLE AT ALL**, which is why ten `Examples/` folders held a
-`.qppm` and no `.qec`: nothing named where the file was supposed to go, so nobody ran the
-compiler for them.  The OCaml driver's `lower` subcommand writes through the same convention. -/
+/-- Where the `.qec` lowering of a unit is written, by the same convention as `dstOf`.  The OCaml
+driver's `lower` subcommand writes through the same convention. -/
 def qecOf (nm : String) : String := s!"{unitDir nm}/{nm}.qec"
 
 /-- The physical system listing compiled from `qecOf nm`. -/
 def sysprogOf (nm : String) : String := s!"{unitDir nm}/{nm}.sysprog"
 
-/-! ## THE IO RESOLVERS — RESTORED 2026-08-25, SIX SCRIPTS WERE DEAD WITHOUT THEM
+/-! ## The io resolvers
 
-**`resolveProg` / `resolveQppm` WERE REFERENCED BY SIX `scripts/*.lean` AND DEFINED NOWHERE.**
-`git log -S` finds them arriving with `5f1838f6` in the scripts and never landing in any module —
-so `CheckQppmObligations`, `CheckQppmSpecParse`, `DiffCompiledArtifact`, `ProbeCallInlining`,
-`ProbeExactFragment`, `ProbeOneGadgetEndToEnd` and `ProbeSmallShapes` all failed at ELABORATION
-with `unknown identifier`, i.e. every audit they perform had silently stopped running.  That is the
-[[renames-silently-disable-check-scripts]] failure with the rename being a deletion.
-
-They are thin wrappers over `srcOf`/`dstOf` on purpose: the location table stays in ONE place, and
-a resolver that searched instead of consulting it would be a second, drifting copy. -/
+`resolveProg` / `resolveQppm` are used by the check scripts (`scripts/lean_checks/`).  They are
+thin wrappers over `srcOf`/`dstOf`: the location table stays in one place, and a resolver that
+searched instead of consulting it would be a second, drifting copy. -/
 
 /-- **THE CORPUS — ONE LIST, AND EVERY PRODUCER AND CHECKER READS IT.**
 
-THIS EXISTS BECAUSE EIGHT `scripts/Check*.lean` EACH CARRIED THEIR OWN COPY, and every one of
-them had drifted.  Measured 2026-09-01: the emitter wrote 22 units while `CheckQppmRoundTrip`,
-`CheckQppmSpecs`, `CheckQppmClauseTransfer` and `CheckQppmSpecParse` each listed 14 — so `Shor`,
-`ShorLegacy`, `CainXu2026` and the whole `9x` Pauli ladder were emitted and **never checked by any
-gate**.  SEVEN OF THE EIGHT ALSO READ A HARDCODED `FormalRV/PPM/Examples/{nm}.qppm` while `dstOf`
-had long since routed the three PAPERS to `Audit/<Paper>/` — so their `GE2021` and
-`Gidney2025` rows were about two abandoned orphans, not about the shipping artifacts.
+A hand-written list per check script cannot answer "is every artifact checked?": the units it
+omits are exactly the ones nothing looks at, and an omission is invisible because the report only
+counts the units it was given.  So every producer and checker reads this list, and adding a
+program to `srcOf`/`dstOf` adds it to every gate.
 
-A hand-written list per script cannot answer "is every artifact checked?": the units it omits are
-exactly the ones nothing looks at, and an omission is invisible because the report only counts the
-units it was given.  Adding a program to `srcOf`/`dstOf` now adds it to every gate.
-
-A CHECKER MAY DELIBERATELY COVER A SUBSET — but it must then say so by FILTERING this list, not
-by retyping a shorter one, so the omission is visible as a filter rather than as an absence. -/
+A checker may deliberately cover a subset, but it says so by filtering this list, not by retyping a
+shorter one, so the omission is visible as a filter rather than as an absence. -/
 def corpusUnits : List String :=
   [ "primer", "DJ", "Grover", "MeasAdder", "Lookup", "Shor"
   , "GE2021", "Gidney2025", "CainXu2026"
@@ -285,5 +245,3 @@ def resolveQppm (nm : String) : IO String := do
 (relative to the repo root, the CWD `lake` runs in).  Add `{nm}` to BOTH `srcOf` and `dstOf`."
 
 end FormalRV.QParamSpecPPM.SourceSpecs
-
--- reparse-2026-08-29

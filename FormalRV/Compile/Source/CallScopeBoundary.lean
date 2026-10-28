@@ -1,11 +1,18 @@
 import FormalRV.Compile.Source.SourceScope
 import FormalRV.QParamSpecSys.Materialize.Materialize
 
-/-! The environment obligation at the source/QEC to system call boundary.
-Source interpretation inherits caller locals. System materialization uses global bindings
-and explicit actuals. These agree on a callee expression only when unpassed scalar reads
-cannot be captured. No statement here silently identifies the two calling conventions.
+/-!
+# Environment obligation at the source-to-system call boundary
+
+This module states the environment obligation at the source/QEC to system call boundary. Source
+interpretation inherits caller locals, while system materialization uses global bindings and explicit
+actuals. These agree on a callee expression only when unpassed scalar reads cannot be captured: the
+check `uncaptured` (sound by `uncaptured_sound`) gives `call_agreement` and `index_agreement`, and
+`implicit_capture_counterexample` shows that dropping an inherited local is observably wrong without it.
+`explicit_actual_agrees` shows that passing the dependency as an explicit argument restores agreement.
+No statement here silently identifies the two calling conventions.
 -/
+
 namespace FormalRV.Compile.CallScopeBoundary
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM

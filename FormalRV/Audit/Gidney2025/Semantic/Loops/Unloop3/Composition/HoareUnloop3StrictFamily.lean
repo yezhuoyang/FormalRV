@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictSuffix
 
 /-!
-Reverse step on the input family: forgotten lookup and subtraction records, the label-level
-statement-14 cells, and the vented regrouping.
+# Strict reverse step on the input family: records, statement-14 cells, regrouping
+
+This module runs the strict reverse step of the third loop on its input family. It shows that the measured
+adder's action reads only the helper rails (`addAct_congr`), forgets the lookup and subtraction records
+(`lsLabel`, `lookup_sub_marginal`), proves the label-level statement-14 and statement-15 cell facts
+(`s14LabelL_facts`, `s15LabelL_congr`), regroups the vented sum by readings (`vented_regroup`), and states
+the strict comparison phase on a flag-corrected side (`strict_on_side`).
 -/
 
 set_option autoImplicit false

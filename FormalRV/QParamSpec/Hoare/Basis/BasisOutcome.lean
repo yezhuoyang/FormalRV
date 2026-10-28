@@ -1,8 +1,14 @@
 import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 
-/-! Transport deterministic measurement rows to the Born marginal of a coherent caller.
-The rows include arbitrary spectators. Positivity of the existing channel's dual rules out
-uncontrolled off-diagonal contributions; no basis-to-superposition shortcut is assumed. -/
+/-!
+# Born marginals from deterministic measurement rows
+
+This module transports deterministic measurement rows to the Born marginal of a coherent caller; the
+rows include arbitrary spectators. Positivity of the channel's dual rules out uncontrolled off-diagonal
+contributions, and no basis-to-superposition shortcut is assumed. The main results are
+`mul_cellsProj_eq_of_basis_action`, `record_marginal_of_full_basis_rows` and
+`sum_bandReadsProb_eq_trace`.
+-/
 
 set_option autoImplicit false
 

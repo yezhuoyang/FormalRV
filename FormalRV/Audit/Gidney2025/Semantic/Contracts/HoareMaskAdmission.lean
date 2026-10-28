@@ -2,11 +2,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftAdmission
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
 import FormalRV.QParamSpec.Congr.DefEnvCongr
 
-/-! The rows bound the accumulator modulus `trunc`: the mask fits below it
-(`2^maskBits ≤ trunc`), it fits the `f`-bit register (`trunc ≤ 2^f`), and it is at least the
-truncated modulus (`Mtrunc(modN, shT) ≤ trunc`; the top row pins `trunc = Mtrunc(modN, shT)`).
-The accumulator is a word modulo `trunc`, so the rows state no contribution budget.
-These are admission facts, not success-probability assumptions. -/
+/-!
+# Admission bounds on the accumulator modulus `trunc`
+
+This module reads the rows' bounds on the accumulator modulus `trunc`: the mask fits below it
+(`2^maskBits ≤ trunc`, `maskLimit`, `mask_guard_of_top`), it fits the `f`-bit register (`trunc ≤ 2^f`),
+and it is at least the truncated modulus (`Mtrunc(modN, shT) ≤ trunc`, `mtruncLe`, finding S2), which is
+positive (`mtruncPos`); the top row pins `trunc = Mtrunc(modN, shT)` (`trunc_eq_of_top`).
+`truncated_modulus_value` evaluates `Mtrunc(modN, shT)` to `modN // 2^shT`, and the `_of_top`,
+`_of_approx`, `_of_primes` and `_of_one_prime` lemmas read the conjuncts off the rows of `gidney2025`,
+`gApproxModexp`, `gPrimes` and `gOnePrime`. The accumulator is a word modulo `trunc`, so the rows state
+no contribution budget; these are admission facts, not success-probability assumptions.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 12000
 set_option maxHeartbeats 1000000
@@ -50,8 +58,8 @@ theorem truncated_modulus_value (F : Nat) (c : Ctx) (n t : Nat)
     (valN_pow _ _ _ _ _ 2 t (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
     (Nat.two_pow_pos t)
 
-/-- The `requires` conjunct `1 ≤ Mtrunc(modN, shT)` (appended 2026-10-01 to the rows of
-`gidney2025`, `gApproxModexp`, `gPrimes` and `gOnePrime`). -/
+/-- The `requires` conjunct `1 ≤ Mtrunc(modN, shT)` of the rows of `gidney2025`,
+`gApproxModexp`, `gPrimes` and `gOnePrime`. -/
 def mtruncPos : SProp' := .cmp .le (.lit 1) modulusTrunc
 
 /-- The conjunct, decoded: `0 < modN / 2^shT`. -/
@@ -97,7 +105,7 @@ theorem mtrunc_pos_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
   tauto
 
 /-- The `requires` conjunct `Mtrunc(modN, shT) ≤ trunc` of the rows of `gApproxModexp`, `gPrimes`
-and `gOnePrime` (2026-10-10, finding S2): the accumulator modulus is at least the truncated
+and `gOnePrime`: the accumulator modulus is at least the truncated
 modulus, so every table contribution, a residue of `Mtrunc(modN, shT)`, is a residue of `trunc`. -/
 def mtruncLe : SProp' := .cmp .le modulusTrunc (.var "trunc")
 
@@ -127,7 +135,7 @@ theorem mtrunc_le_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
   tauto
 
 /-- The top row pins the accumulator modulus to the truncated modulus:
-`trunc = Mtrunc(modN, shT)` (2026-10-10, finding S2; the paper's accumulator modulo `N >> t`). -/
+`trunc = Mtrunc(modN, shT)` (the paper's accumulator modulo `N >> t`). -/
 theorem trunc_eq_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (htop : SProp'.holds gDefs (F + 1) c gTopReq.requires) :

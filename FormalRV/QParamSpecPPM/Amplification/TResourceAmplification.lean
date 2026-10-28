@@ -1,9 +1,15 @@
 import FormalRV.QParamSpecPPM.Amplification.ResourceAmplification
 import FormalRV.QParamSpecPPM.Capsules.TFrameClosure
 
-/-! Continuity of the actual conditional quarter resource map in T injection.
-Both branch contributions are bounded, including the branch that skips injection.
-No additivity, frame equation or channel contraction is a caller assumption. -/
+/-!
+# Continuity of the conditional quarter resource map in T injection
+
+This module proves continuity of the actual conditional quarter resource map in T injection. Both branch
+contributions are bounded, including the branch that skips injection (`branch_sum_lipschitz`,
+`conditionalFactor`, `conditional_lipschitz`); `positiveFactor` and `negativeFactor` with
+`positive_lipschitz` and `negative_lipschitz` cover the two T signs. No additivity, frame equation or
+channel contraction is a caller assumption.
+-/
 
 set_option autoImplicit false
 

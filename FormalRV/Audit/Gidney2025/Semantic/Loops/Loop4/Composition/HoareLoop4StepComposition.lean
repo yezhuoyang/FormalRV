@@ -1,11 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepChannel
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 
-/-! Fourth-step branch definitions and algebraic phase cancellation.
+/-!
+# Fourth-step branch definitions and phase cancellation
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module defines the fourth step's branches and proves their algebraic phase cancellation. `tailCommand`,
+`finalBranch`, `conditionalBranch` and `flagBranches` are the branches, `branchPhase` the signs accumulated
+before the two vents, and `outputDensity` the exact record distribution; `all_phases_cancel` is the
+cancellation. It contains no proof that uses callee-body locality, and none of the claims that depended on
+such proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -19,7 +23,7 @@ open FormalRV.QParamSpec.BasisCZ FormalRV.QParamSpec.BasisAsc
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open HoareAddNoCarryCoherent (recs mem_recs XCov_of_avoids)
 open HoareLoop4StepCoherent HoareLoop4StepChannel HoareLoop4StepLowering
 open HoareLoop4StepCells (Layout lk relW relWH)

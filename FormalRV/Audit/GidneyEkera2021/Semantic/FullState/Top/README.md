@@ -11,7 +11,6 @@ The top-level proof chains the actual parsed statements from initialization to t
 - [Bridge](Bridge.lean)
 - [Chain](Chain.lean)
 - [Final](Final.lean)
-- [Generic](Generic.lean)
 - [IqftBand](IqftBand.lean)
 - [Measure](Measure.lean)
 - [Names](Names.lean)

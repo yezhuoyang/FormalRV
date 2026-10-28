@@ -2,11 +2,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Row
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# `gLoop2` row: writers, labels and family
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module supplies the source interfaces, geometry and label algebra of the parsed `gLoop2` row
+`loopRow`. It reads the row's writers and fields (`source_fields`, `input`, `output`, `family`) and its
+layout (`Layout`, `layout_of_requires`); defines the loop's label `labL`, the register value `valT` and
+label `labT` after `k` trips, and each trip's record base `cbAt`; shows the family as a density
+(`family_vector`, `family_density`) and the writers on a clean background as the labels (`input_basis`,
+`output_basis`); and reads the step row on the loop's superposition at the fiber amplitude
+(`step_on_superposition`). No callee body or callee-body locality is used here; the loop's row is
+composed from the parsed step row in `HoareLoop2Source`.
 -/
 
 set_option autoImplicit false
@@ -146,7 +152,7 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : N
     le_of_holds _ _ _ _ _ _ _ hce (valN_var _ _ _ _ _ hv.hdim) hr.2.2.2.2.1,
     le_of_holds _ _ _ _ _ _ _ he hcb hr.2.2.2.2.2⟩
 
-/-! ## §2 THE LABELS: THE LOOP'S FAMILY AND THE TRIP CHAIN -/
+/-! ## §2 The labels: the loop's family and the trip chain -/
 
 /-- the loop's label: rails over the declared `D+2` cells, the whole record band clean, the
 spectator word everywhere else -/
@@ -380,7 +386,7 @@ theorem labSOut_is_next (dim D cl modulus dlogBase cb k z x0 : Nat)
   · rw [if_neg (by omega), if_neg (by omega), testBit_bitWord_high _ _ _ (by omega)]
     exact (labL_high dim D cl modulus dlogBase cb z _ h hz q (by omega)).symm
 
-/-! ## §3 THE FAMILY AS A DENSITY -/
+/-! ## §3 The family as a density -/
 
 abbrev Index := Nat × Nat
 
@@ -604,7 +610,7 @@ theorem records_rest (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (by have := h.cl2; omega))] at hw
   exact output_no_record dim D cl modulus dlogBase cb h w hw ⟨h1, h2⟩
 
-/-! ## §4 THE WRITERS ON A CLEAN BACKGROUND ARE THE LABELS -/
+/-! ## §4 The writers on a clean background are the labels -/
 
 theorem input_basis (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) (h : Layout dim D cl modulus dlogBase cb)
@@ -697,7 +703,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE STEP ROW ON THE LOOP'S SUPERPOSITION (at the fiber amplitude) -/
+/-! ## §5 The step row on the loop's superposition (at the fiber amplitude) -/
 
 section StepConsume
 
@@ -856,7 +862,7 @@ theorem step_on_superposition (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb 
 
 end StepConsume
 
-/-! ## §6 THE TRIPS: THE STEP ROW, ONE TRIP AT A TIME -/
+/-! ## §6 The trips: the step row, one trip at a time -/
 
 /-- the loop's context for trip `k`'s step -/
 def stepCtx (c : Ctx) (D cb k : Nat) : Ctx :=
@@ -879,7 +885,7 @@ theorem cell_eq (dim D cl modulus dlogBase cb k : Nat) :
       HoareLoop2StepCoherent.command dim (D - 3 - k + 2) cl modulus dlogBase (cbAt D cb k) := rfl
 
 
-/-! ## §7 THE PREPARED ROW, THE BLOCK, THE PARSED CONTRACT -/
+/-! ## §7 The prepared row, the block, the parsed contract -/
 
 /-- the lowered body: the chain of the trips (`gLoop2_lower`) -/
 noncomputable def command (dim D cl modulus dlogBase cb : Nat) : BaseCom dim :=

@@ -1,10 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSource
 
+/-!
+# Outcome and state clauses of one parsed readout run
+
+This module shows that the authored outcome and state clauses refer to the same parsed readout run: the
+outcome clause (`outcomes`), the state rows at each reading (`state_rows`), the semantic rows at the
+implementation `mxChain` (`semantic_rows`), the lowering of the `mxDescending` call to `mxChain` (`lower`),
+and the rows of the parsed call (`parsed_rows`), also at the absolute context where literal gadget calls are
+lowered at offset zero (`absoluteContext`, `absolute_parsed_rows`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! The authored outcome and state clauses refer to the same parsed readout run. -/
 
 namespace FormalRV.Audit.Gidney2025
 

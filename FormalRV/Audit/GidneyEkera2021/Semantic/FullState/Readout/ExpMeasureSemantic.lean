@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
 
+/-!
+# The whole row of `gExpAllMeasure` with its outcomes
+
+This module proves the authored row of `gExpAllMeasure`, `outcomes` included, for the leaf's own command
+(`er_semantic`). At each word the row's input is that word alone (`valid_allCells`), so the leaf's output
+is the post word and the records read the exponent word with probability `1` (`bandReadsProb_word`,
+`er_outcomes`). The record band is read from the row's record base and the gadget's declared width.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

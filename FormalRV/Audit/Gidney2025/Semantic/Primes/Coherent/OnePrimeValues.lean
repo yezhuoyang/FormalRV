@@ -3,8 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTelescoping
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeReq2
 
 /-!
-The words the body computes, as the source's values: the dlog word after the first loop is the
-next prime's `dlogAfter`, and the residue the third loop writes is `resAt`.
+# Source values of the words the `gOnePrime` body computes
+
+This module identifies the words the body computes with the source's values: the dlog word after the first
+loop is the next prime's `dlogAfter` (`D1_value`), and the residue the third loop writes is `resAt`
+(`py3_value`), under the source's value facts `OPVal`.
 -/
 
 set_option autoImplicit false

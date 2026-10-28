@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopIterations
 
-/-! Check loop-binder hygiene once, then derive administrative-name freshness and lexical
-range validity at every executing iteration. Outer bounds must be independent of the binder;
-the new bound is established by the iteration index itself. -/
+/-!
+# Loop-binder hygiene for every iteration
+
+This module checks loop-binder hygiene once (`check`, with `namesFree` and `boundFree`) and derives
+administrative-name freshness and lexical range validity at every executing iteration (`names`, `outer`,
+`iteration`). Outer bounds must be independent of the binder; the new bound is established by the iteration
+index itself.
+-/
+
 namespace FormalRV.Compile.ScopedLoopEnvironment
 
 open FormalRV.QEC.Parametric (IdxExpr)

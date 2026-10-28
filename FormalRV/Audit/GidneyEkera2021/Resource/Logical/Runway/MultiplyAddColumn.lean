@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.LoadedAddColumn
 
+/-!
+# Runway resource column: one multiplication pass with folded runways
+
+This module proves the runway resource column of `gMultiplyAddRwLoaded`
+(`gMultiplyAddRwLoaded_rw_R_count_parsed_holds`): one pass folds the source's runways, runs the unchanged
+window loop over the loaded lookup-addition with a folded window, and unfolds (`maRwCost`). Its `toffoli`
+line adds `toffFoldPair` and its `clifford` line `cliffFoldPair`; `maSum_value` evaluates the per-window
+`clifford` sum.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

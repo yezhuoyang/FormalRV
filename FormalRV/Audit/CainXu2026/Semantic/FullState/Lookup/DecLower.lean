@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecUnlevel
 
+/-!
+# Decoded lookup: the lowered command `dqCom`
+
+This module lowers the parsed calls of Cain–Xu's decoded lookup. It gives the copy trees as ground circuits
+(`cpRoundC`, `cpFirstC`) and proves that the parsed `decQROMCopies` and `decQROMCopiesInv` calls lower to
+the copy tree and its inverse (`cp_lower`, `cpInv_lower`). It defines the whole lookup's lowered command
+`dqCom` and proves `dq_lower`: the parsed `decodedQROMSegCoh` call lowers to `dqCom` at fuel 17 or more.
+`DecodedQromRow` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 

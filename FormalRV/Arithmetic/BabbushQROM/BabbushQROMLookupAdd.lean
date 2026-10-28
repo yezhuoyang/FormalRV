@@ -1,44 +1,33 @@
-/-
-  FormalRV.Arithmetic.BabbushQROM.BabbushQROMLookupAdd
-  ─────────────────────────────────────────────────────
-  PART B — the Babbush lookup-ADDITION gadget: the composition GE2021 actually
-  charges per window (main.tex:706, "2n + … + 2^(g_exp+g_pad)").
-
-      babbushLookupAdd = read T[address] into a temp register   (babbushQROMRead)
-                       ; add temp into the target               (Cuccaro n-bit adder, 2n Toffoli)
-                       ; uncompute the read                      (Gate.reverse, reversible)
-
-  GENERIC in the table `T`, widths `nAddr`/`nWord`, adder width `addWidth`, and
-  all wire placements — reusable for any windowed-arithmetic lookup addition.
-
-  ## Toffoli count (the headline weld number)
-
-      toffoliCount(babbushLookupAdd) = 2·(2^nAddr − 1)  [read + reversible uncompute]
-                                     + 2·addWidth        [Cuccaro addition, main.tex:593]
-
-  compared to the repo's PER-ENTRY windowed multiplier per-window cost
-  (`WindowedCircuit.windowedMulCircuit_toffoli = numWin·(4·w·2^w + 2·bits)`): the
-  Babbush read replaces each `2·w·2^w`-Toffoli per-entry read by a `(2^nAddr − 1)`-
-  Toffoli SHARED-tree read.  So per window this gadget is
-  `2·(2^nAddr − 1) + 2·addWidth` vs the repo's `4·w·2^w + 2·bits` — the exact
-  STEP-0 lookup gap, made concrete as a same-object Toffoli count.
-
-  Honest note on the ×2: this uses a REVERSIBLE uncompute (`Gate.reverse`, another
-  `2^nAddr − 1` Toffoli).  GE2021's headline instead uses Babbush/Berry
-  MEASUREMENT-based uncomputation (berry2019 appendix C, cost `≈ 2·√(2^nAddr)`,
-  Toffoli-negligible), so the paper's per-window leading term is `2^nAddr + 2n`
-  (one read, negligible uncompute).  The reversible version here is a factor ≤2
-  on the read term; the addition term `2·addWidth = 2n` matches exactly.
-
-  Anti-cheat: counts go through the shared `Gate.tcount` / `WindowedCircuit.toffoliCount`
-  API only — the read count via `tcount_babbushQROMRead`, the adder via the repo's
-  `tcount_cuccaro_n_bit_adder_full`, the uncompute via `tcount_reverse`.  No
-  paper-local counter, no ℚ formula, no `native_decide`.  Kernel-clean.
--/
 import FormalRV.Arithmetic.BabbushQROM.BabbushQROMResource
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Shor.GidneyInPlace.Gate.Def.GateReversible
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Babbush lookup-addition gadget and its Toffoli count
+
+This module defines `babbushLookupAdd`, the lookup-addition that GE2021 charges per window: read
+`T[address]` into a temporary register with `babbushQROMRead`, add it into the target with the Cuccaro
+`addWidth`-bit adder, and uncompute the read with `Gate.reverse`; it is generic in the table, the widths
+and all wire placements. It proves the T-count `tcount_babbushLookupAdd` and the headline
+`babbushLookupAdd_toffoliCount`, `2·(2^nAddr - 1) + 2·addWidth`, through the shared `Gate.tcount` and
+`toffoliCount` API; the reversible uncompute doubles the read term, where the paper's measurement-based
+uncompute makes it negligible. `babbush_read_uncompute_le_perEntry` shows that the shared-tree read and
+uncompute cost at most the `4·w·2^w` Toffoli of the per-entry reads in `WindowedCircuit`.
+
+## Relation to GE2021
+
+The count is matched term by term with GE2021's per-window cost (main.tex:706,
+`2n + … + 2^(g_exp+g_pad)`): `2·addWidth = 2n` is the Cuccaro addition (main.tex:593) and agrees
+exactly. GE2021 uncomputes the read by measurement (berry2019, appendix C, about `2·√(2^nAddr)` work and
+no significant Toffoli count), so the paper's per-window leading term is `2^nAddr + 2n`; the reversible
+uncompute used here costs at most a factor 2 more on the read term. Against the per-entry windowed
+multiplier (`windowedMulCircuit_toffoli`, `numWin·(4·w·2^w + 2·bits)`), one window costs
+`2·(2^nAddr - 1) + 2·addWidth` instead of `4·w·2^w + 2·bits`.
+
+The counts are composed only from `tcount_babbushQROMRead`, `tcount_cuccaro_n_bit_adder_full` and
+`tcount_reverse`, with no gadget-local counter and no `native_decide`.
+-/
 
 namespace FormalRV.Arithmetic.BabbushQROM
 

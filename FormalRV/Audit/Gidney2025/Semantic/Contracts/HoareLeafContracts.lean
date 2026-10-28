@@ -1,6 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductFamilyRows
 
-/-! The coherent product clause and its actual parsed call. -/
+/-!
+# Coherent power-product contract and its parsed call
+
+This module proves the coherent product clause of the parsed `powerProduct` row
+`TransplantedLeafSpecs.g25PowerProductReq` and binds it to its actual parsed call. `powerProduct_fields`
+reads the row's fields, `powerProduct_bounds` derives its layout bounds, `powerProduct_block` proves the
+row as a `Block`, and `powerProduct_parsed_block` shows that the parsed call lowers to a command at which
+the row holds.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

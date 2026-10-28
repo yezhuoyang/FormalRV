@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.Unlookup
 
+/-!
+# Decoded lookup: `decodedQROMSegCoh`'s parsed row and its action
+
+This module states the parsed row of `decodedQROMSegCoh`, Cain–Xu's decoded lookup. It defines the row's
+input and output words (`dqPreN`, `dqQN`), the geometry `DQGeom` read from the parsed `requires` (one field
+per conjunct, in source order), the row's expressions and their values (`dqBandE_value`, `dqTopE_value`,
+`dqPreE_value`, `dqQE_value`), and proves the `requires` in both directions (`dq_geom`, `dq_req`) and the
+row's marginal action read from the row alone (`dqx_rowAction`): on words with the flag and copy band and
+the records clear, the entry is XORed into the positions.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

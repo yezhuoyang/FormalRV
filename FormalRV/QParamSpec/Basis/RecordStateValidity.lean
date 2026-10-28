@@ -1,8 +1,14 @@
 import FormalRV.QParamSpec.Hoare.Physical
-import FormalRV.Examples.Lookup.SegCohGeneric
+import FormalRV.QParamSpec.Basis.RecordMixture
 
-/-! Normalization adapters for the existing pure densities and release-record
-mixture. These theorems use the maintained `ValidState` definition unchanged. -/
+/-!
+# Validity of pure densities and release-record mixtures
+
+This module gives normalization adapters for the pure densities and the release-record mixture, stated
+against the shared `ValidState` definition unchanged. `pure_validState` shows a pure density is valid,
+`mix_posSemidef` and `trace_mix` give positivity and the trace of the record mixture, and
+`normalized_mix_validState` concludes that the normalized mixture is a valid state.
+-/
 
 set_option autoImplicit false
 
@@ -12,8 +18,7 @@ open scoped BigOperators ComplexOrder
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver (xConj σx_conjTranspose uc_eval_X_eq)
+open FormalRV.QParamSpec.Basis
 
 /-- Unit squared column norm gives the existing normalized pure density. -/
 theorem pure_validState (dim : Nat) (ψ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)

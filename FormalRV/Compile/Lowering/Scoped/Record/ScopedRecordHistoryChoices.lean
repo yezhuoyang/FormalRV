@@ -2,8 +2,15 @@ import FormalRV.Compile.Lowering.Scoped.Record.ScopedRecordHistory
 import FormalRV.Compile.Lowering.Scoped.Choice.ScopedChoiceContext
 import FormalRV.Compile.Lowering.Scoped.ScopedEnvironment
 
-/-! Exact record extensions through parameter choices. The unselected arm retains barriers
-but contributes no writes, and extensional environment transport preserves every actual row. -/
+/-!
+# Exact record histories through parameter choices
+
+This module extends `ScopedRecordHistory` to parameter choices. The unselected arm retains barriers but
+contributes no writes (`weaken`, `empty`, `choice_left`, `choice_right`), extensional environment transport
+preserves every actual row (`transport`), and `Branches` with `Branches.trans` and `Branches.below` relate the
+histories of sparse branches.
+-/
+
 namespace FormalRV.Compile.ScopedRecordHistory
 
 open ScopedSequenceRecords (State)

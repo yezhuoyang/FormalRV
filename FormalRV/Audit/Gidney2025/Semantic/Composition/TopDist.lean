@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopChain3
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopOutcome
 
 /-!
-The record distribution of `gidney2025`, from the composed invariant. The probability of the
-parsed `outcomes` event on the program's actual output state is the sum, over the readout words
-the event accepts, of the explicit branch weights `topDist T u M` (the trace of branch `M`'s family:
-the uniform exponent and mask, weighted by `c0 · qφ₁ · qφ₂`, measured accumulator word recorded).
+# Record distribution of `gidney2025`
+
+This module computes the record distribution of `gidney2025` from the composed invariant. The
+probability of the parsed `outcomes` event `goodM` on the program's actual output state `ρ6` is the sum,
+over the readout words the event accepts, of the explicit branch weights `topDist T u M`: the trace of
+branch `M`'s family, the uniform exponent and mask weighted by `c0 · qφ₁ · qφ₂`, with the measured
+accumulator word recorded (`event_branches`, `branch_trace`).
 -/
 
 set_option autoImplicit false

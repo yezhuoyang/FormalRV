@@ -3,11 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopStageL
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop3Pair
 
 /-!
-The framed `gQftMeasure` given row as a record-writing stage of the branch invariant, read in
-the gradient frame: the state conjugated by the fixed gradient unitary `gU`, in which the
-gradient register's state is the clear label. The row is consumed only through its parsed
-`assumes` and `ensures` columns, polarized over its amplitude table; a label dressed with the
-gradient state is its `assumes` column at the label's own table (`in_f`).
+# Readout given row as a stage of the branch invariant
+
+This module reads the framed `gQftMeasure` given row as a record-writing stage of the branch invariant,
+in the gradient frame: the state conjugated by the fixed gradient unitary `gU`, in which the gradient
+register's state is the clear label. The row is consumed only through its parsed `assumes` and `ensures`
+columns (`inL`, `outL`), polarized over its amplitude table; a label dressed with the gradient state is
+its `assumes` column at the label's own table (`in_f`). `q_post` gives the row at one reading and one
+table, and `q_classical` and `q_branch` its classical records and its branch on every pair of tables.
 -/
 
 set_option autoImplicit false

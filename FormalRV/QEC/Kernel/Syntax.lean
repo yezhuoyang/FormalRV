@@ -1,45 +1,33 @@
-/-
-  FormalRV.QEC.Kernel.Syntax
-  ──────────────────────────
-  **THE PARAMETRIC SYSTEM-LEVEL PROGRAM.  DEFINITIONS ONLY (house rule: spec ⟂ proof).**
-
-  `Parametric/Syntax.lean` fixed the parametric program at the PPM/logical level: loops stay loops,
-  parameters stay parameters, and the printed form is bounded independently of every parameter.
-  This module does the same at the SYSTEM/QEC level, which had no such object.
-
-  ## WHAT THIS REPLACES, AND WHY
-
-  The first version of this kernel executed `List QECOp` — a FLAT list — with the loop supplied as a
-  Lean-level trip count (`runLoop M body s n`).  That is not a parametric program:
-
-  * the loop lives in the META-language, so the program cannot be printed, nested, or composed;
-  * an inner bound depending on an outer index is INEXPRESSIBLE, so the triangular nests that
-    Shor's IQFT ladder actually has cannot be written down at all;
-  * `body` and `n` are separate arguments, so there is no single syntactic object to verify.
-
-  `QECProg` below is a pure AST.  Loops are a CONSTRUCTOR carrying symbolic bounds, and — the point
-  the design turns on — **the system calls `request` and `release` are AST nodes too**, not effects
-  performed on the side.  A syscall is part of the program text, so it can be counted, printed and
-  reasoned about exactly like a merge.
-
-  ## THE TWO LAYERS OF INDEX
-
-  `IdxExpr` (`Parametric/Syntax.lean:42`) is the repo's symbolic index type at the QEC layer and is
-  REUSED here rather than duplicated.  A region's tiles are therefore symbolic — a corridor may
-  depend on the loop variable — and `evalRegion` instantiates them.
-
-  ## THE INDEPENDENCE DISCIPLINE
-
-  This module defines syntax and evaluation. Nothing else.  Two SEPARATE consumers import it and
-  NEITHER imports the other:
-
-      Kernel/Resource.lean   — what the program COSTS   (no `Kern`, no `step`, no invariant)
-      Kernel/Exec.lean       — what the program DOES    (no cost function anywhere)
-
-  Resource verification and correctness verification therefore cannot lean on one another, by
-  construction of the import graph rather than by convention.
--/
 import FormalRV.QEC.Kernel.ResourceKernel
+
+/-!
+# Parametric system-level QEC program syntax
+
+This module defines the parametric system-level program as a pure AST: symbolic tiles and regions
+(`CellE`, `RegionE`, instantiated by `evalRegion`), measured operators (`LFactor`, `LTarget`), the
+surface fields (`Band`, `SAddr`, `MergedBlk`, `SplitSite`, `ExtractSite`), the statement `QECStmt`,
+in which the system calls `request` and `release` are AST nodes, and the program `QECProg`, whose
+loops carry symbolic `IdxExpr` bounds. It also grounds a statement to a kernel `QECOp` (`evalStmt`),
+prints programs (`QECProg.pretty`), and proves a few size lemmas (`evalRegion_length`,
+`rect_size_reads_the_parameter`). `Kernel/Resource.lean` (what a program costs) and
+`Kernel/Exec.lean` (what it does) both import it, and neither imports the other, so resource
+verification and correctness verification cannot lean on one another, by construction of the import
+graph.
+
+## Design
+
+This is the system/QEC-level counterpart of `QEC/Parametric/Syntax.lean`, which fixes the
+parametric program at the PPM/logical level: loops stay loops, parameters stay parameters, and the
+printed form is bounded independently of every parameter. A loop is a constructor carrying symbolic
+bounds, not a Lean-level trip count, so the program is one syntactic object that can be printed,
+nested and composed, and an inner bound may depend on an outer index (the triangular nests of Shor's
+IQFT ladder). Because `request` and `release` are AST nodes, a syscall can be counted, printed and
+reasoned about exactly like a merge.
+
+`IdxExpr` (`QParamQEC/IdxExpr.lean`, namespace `FormalRV.QEC.Parametric`) is the symbolic index
+type, reused here rather than duplicated. A region's tiles are therefore symbolic, so a corridor may
+depend on the loop variable, and `evalRegion` instantiates them.
+-/
 
 namespace FormalRV.QEC.Kernel
 
@@ -156,27 +144,23 @@ abbrev LTarget := List LFactor
 needs.  The logical indices and Pauli kinds are invisible to it by design. -/
 def LTarget.patches (t : LTarget) : List IdxExpr := t.map LFactor.patch
 
-/-! ## §1b. THE SURFACE FIELDS — which BITS and which ANCILLAS, stated in the program.
+/-! ## §1b. The surface fields — which bits and which ancillas, stated in the program.
 
-**Owner, 2026-08-24:** *"there should be explicit specification which set of classical bits store
-syndrome data, which set of Ancilla qubits help Lattice Merge."*
-
-`QECStmt` held `extract (rounds)` and nothing else, while the surface writes
+The program states which classical bits store syndrome data and which ancilla qubits help a
+lattice merge.  The surface writes
 
     mergedSurface[[18,1,3]] T0 = merge Z[P[0][0]] Z[P[1][0]] with anc[0,5)
       extract T0[0][0] rounds=3 -> c[0,48)
       decode  rounds=3         c[0,48)
 
-so five surface fields existed in the TEXT and nowhere in the term.  The reader checked them and
-threw them away, the printer could not write them back, and nothing holding a `QECStmt` could say
-which bits a syndrome landed in.  These four types are those fields.
+and these four types carry those fields in the term, so the reader keeps them, the printer writes
+them back, and a holder of a `QECStmt` can say which bits a syndrome lands in.
 
-**EVERY ONE IS AN `Option`, AND THAT IS THE DESIGN, NOT A CONVENIENCE.**  88 sites in 41 files
-CONSTRUCT these statements — the resource proofs, the Shor board, the audit layers — and none has a
-syndrome band to state.  A default `⟨.lit 0, .lit 0⟩` would put a FABRICATED bit range into every
-one of them, which is the plausible-number defect this repo keeps paying for.  `none` means **this
-layer does not state it**; `Render` prints an unwritable marker rather than inventing one; and only
-a reader that actually parsed the range, or an allocator that actually assigned it, makes a `some`. -/
+**Every one is an `Option`, by design.**  88 sites in 41 files construct these statements — the
+resource proofs, the Shor board, the audit layers — and none has a syndrome band to state.  A
+default `⟨.lit 0, .lit 0⟩` would put a fabricated bit range into every one of them.  `none` means
+**this layer does not state it**; `Render` prints an unwritable marker rather than inventing one;
+and only a reader that parsed the range, or an allocator that assigned it, makes a `some`. -/
 
 /-- A half-open band `[lo, hi)` — a syndrome range `c[lo,hi)` or an ancilla range `anc[lo,hi)`. -/
 structure Band where
@@ -209,11 +193,9 @@ structure MergedBlk where
 
 /-- What a `split` YIELDS: the block being split, and the logical operators it comes apart into.
 
-SYMMETRIC TO THE MERGE, deliberately.  A merge reads `<Type> T0 = merge Z[…] X[…] with anc[…)`;
-a split reads `Z[…] X[…] = split T0`.  Owner, 2026-08-24: *"You split which logical qubit into what
-set of logical qubits?"*  A bare `split` named neither, so the text said a seam closed without
-saying what came out of it — and "a split must yield exactly what was merged" was a property no
-reader could even state, let alone check. -/
+Symmetric to the merge: a merge reads `<Type> T0 = merge Z[…] X[…] with anc[…)`; a split reads
+`Z[…] X[…] = split T0`, naming which logical qubit is split into which set of logical qubits, so
+that "a split yields exactly what was merged" can be stated and checked. -/
 structure SplitSite where
   /-- The block being split — the `T0` a merge bound. -/
   blk    : String
@@ -261,8 +243,9 @@ inductive QECStmt where
   `condMerge`, over a union.
 
   The targets must have pairwise-disjoint LOGICAL support for the batch to be physical.  That is
-  a well-formedness obligation, checked by `Syscall.PPMContract.batchDisjoint`, not by the monitor —
-  the monitor sees only patch indices. -/
+  a well-formedness obligation, checked on the targets by `Semantics.BR.batchDisjointAt` (and on
+  syscall requests by `Syscall.batchDisjoint`), not by the monitor — the monitor sees only patch
+  indices. -/
   | mergeBatch (tgts : List LTarget)
   /-- Run syndrome extraction for a symbolic number of rounds.
   `site` is §1b: the block read and the bits written.  `none` = not stated at this layer. -/
@@ -353,14 +336,10 @@ inductive QECProg where
   | forRange (v : String) (lo hi : IdxExpr) (body : QECProg)
   /-- `g(e₁, …, e_k)` — A CALL, BY NAME.
 
-  **THE BODY IS NOT IN THIS NODE, AND THAT IS THE WHOLE POINT.**
-
-  **Owner, 2026-08-24:** *"Don't inline call! This makes the proof non-parametricable!"*
-
-  A call used to be encoded as `k` nested one-trip `forRange`s binding the formals under `k` more
-  that snapshot the arguments (`QParamQEC.File.callProg`).  That needs no fuel and it costs exactly
-  right — and it is still INLINING, because the callee's body is spliced at the call site.  The
-  consequence is not stylistic: **the size of the program then depends on its parameters**, so
+  **The body is not in this node.**  Encoding a call as `k` nested one-trip `forRange`s binding
+  the formals under `k` more that snapshot the arguments (`QParamQEC.File.callProg`) needs no fuel
+  and costs exactly right, but it is inlining: the callee's body is spliced at the call site, so
+  **the size of the program then depends on its parameters**, so
   there is no finite syntax to induct over and nothing about the program can be stated once and for
   all.  `modmult`'s twenty-eight gadgets expand to a megabyte of text at ONE parameter point; at a
   symbolic point they do not expand at all.
@@ -369,10 +348,9 @@ inductive QECProg where
   — and a property of a gadget is proved ONCE and instantiated at each call site, which is what
   "parametric" means.
 
-  `callProg` IS NOT DELETED.  It stops being how a call is REPRESENTED and stays what it always
-  was semantically: the COST identity.  `QECProg.resolve` (`QParamQEC/File.lean` §15) rewrites
-  `.call` to exactly that encoding against a gadget environment, so every existing cost column
-  keeps its meaning and its proofs without a signature change. -/
+  `callProg` is the cost identity: `QECProg.resolve` (`QParamQEC/File.lean` §15) rewrites `.call`
+  to exactly that encoding against a gadget environment, so every cost column keeps its meaning and
+  its proofs. -/
   | call (name : String) (args : List IdxExpr)
   deriving Repr, Inhabited
 

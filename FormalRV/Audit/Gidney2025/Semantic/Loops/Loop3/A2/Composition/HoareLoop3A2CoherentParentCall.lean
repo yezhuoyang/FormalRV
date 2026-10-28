@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2FiberUse
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentCall
 
-/-! The actual parsed inner call consumes the coherent conditional row on its caller family. -/
+/-!
+# A2 inner call on its caller family
+
+This module shows that the actual parsed inner call consumes the coherent conditional row on its caller
+family. `from_source` gives, from the source row, the Hoare triple from the caller family's state
+`initial` to `post`: the one-bit readout record is classical, and each of its branches is, on the row's
+target wires, half the family with the parsed phase and output.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

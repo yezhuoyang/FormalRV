@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Call.CallBodyReturn
 
-/-! Return active ports produced by a constructed callee body. The moved origin tags determine
-which addresses are already placed. Simultaneous substitution changes caller-visible indices;
-the actual writes and imported caller ports stay in their existing resource frame. -/
+/-!
+# Active ports returned by a constructed callee body
+
+This module returns the active ports produced by a constructed callee body (`entry`, `exports`): the moved
+origin tags determine which addresses are already placed. `returned` and `scope` show that simultaneous
+substitution changes the caller-visible indices while the actual writes and imported caller ports stay in
+their own resource frame.
+-/
+
 namespace FormalRV.Compile.CallBodyPorts
 
 open FormalRV.QParamPPM

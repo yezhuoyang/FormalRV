@@ -4,8 +4,16 @@ import FormalRV.QParamPPM.Pauli.PauliMeasurementChannel
 import FormalRV.QParamPPM.Pauli.PauliProductResources
 import FormalRV.QParamPPM.Quarter.GenericQuarterBranch
 
-/-! Injection algebra laws derived from bounded distinct source axes and a fresh helper.
-These hypotheses concern wire names; none is a supplied quantum operator equation. -/
+/-!
+# Injection algebra laws for the canonical source axes
+
+This module derives the injection algebra laws from bounded distinct source axes and a fresh helper; these
+hypotheses concern wire names, and none is a supplied quantum operator equation. `circuit_bounded`,
+`circuit_distinct` and `circuit_fresh` transfer the wire conditions to `circuitWords`; `square`, `hermitian`
+and `commutes` prove that the source product is an involution, is Hermitian and commutes at the helper wire,
+and `joint` collects these laws.
+-/
+
 namespace FormalRV.Compile.CanonicalInjectionRelations
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PPM.Prog

@@ -1,55 +1,25 @@
-/-
-  FormalRV.Shor.Program.CostSym
-  ==============================================================================
-  THE PARAMETRIC RESOURCE COUNTER — walks the `Circ` AST and returns the resource
-  count AS AN EXPRESSION IN THE PROGRAM'S PARAMETERS.
-
-  ## Why this exists
-
-  `GateLang.Circ.costN?` is an honest AST walk, but it takes a concrete `VarEnv` and
-  returns a `Cost` of `Nat`s: it answers "what does this program cost AT THIS
-  ENVIRONMENT".  Its `forRange` case folds over
-  `List.range (hi.eval env aenv - lo.eval env aenv)`, so it cannot run at all without
-  concrete loop bounds.
-
-  Consequently every parametric resource result in the repo was, until now, a
-  HAND-WRITTEN closed form proved per object — `tcount_rowLoop1 = (P+1)*W1*(...)`,
-  `rsa2048_modExpAt_toffoli = 2578993152`, the eight `tcount_row*` theorems behind
-  `toffoli_gidney2025RealModexp`, and the hand-transcribed iteration counts in
-  `Audit/Gidney2025/Resource/ToffoliReproduction.lean`.  None of that was derived
-  from the AST; each was re-proved by hand for each object.
-
-  This module closes that gap.  `Circ.costSymN` walks the SAME AST by the SAME rules
-  as `costN?` and returns a `CostExpr` — a symbolic cost in the parameters — for ANY
-  parametric program, with no restriction on the loop bodies.
-
-  ## The design, in one paragraph
-
-  `CostExpr` is a small expression language over `Cost` vectors.  Three of its formers
-  exist because three leaves of `costN?` are genuinely environment-dependent and cannot
-  be decided symbolically: `Rz q k` costs by the VALUE of `k` (`k=0` is `Z`, `k=1` is
-  `S`, `k=2` is `T`, `k≥3` needs synthesis), the controlled case likewise, and `ite`
-  branches on a `GPred`.  Rather than restrict the input language, `rzAt`/`crzAt`/`iteE`
-  carry those decisions into `CostExpr.eval`.  The loop binder is handled by `sum` /
-  `sumDown`, which bind the index exactly as the loops do — so a body whose cost DEPENDS
-  on the loop index is fine, and no index-independence side condition is needed.
-
-  ## Soundness
-
-  `costSymN_sound` proves the two walkers agree: whenever `costSymN` succeeds, evaluating
-  its `CostExpr` at any environment gives exactly what `costN?` computes there.  So the
-  symbolic count is not a second, independently-maintained cost model that could drift —
-  it is the same rules, and the theorem says so.
-
-  ## Layering
-
-  This sits beside the language rather than in `FormalRV/Resource/`, because it is a
-  counter FOR `Circ` and must import `GateLang`; `Resource/README.md` requires the modules
-  in that folder to import only the circuit IRs.  It imports nothing but the language.
-
-  No `sorry`, no `native_decide`, no new `axiom`.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# Symbolic resource counter for parametric `Circ` programs
+
+`Circ.costN?` counts a program at a concrete environment and cannot run without concrete loop
+bounds; this module's `Circ.costSymN` (and `Circ.costSym`) walks the same AST by the same rules and
+returns a `CostExpr`, a cost expression in the program's parameters, for any parametric program.
+`CostExpr` carries the three environment-dependent decisions of `costN?` (the `Rz` angle class, its
+controlled case, and `ite`) into `CostExpr.eval`, and binds loop indices with `sum` and `sumDown`,
+so loop bodies whose cost depends on the index need no side condition. `costSymN_sound` and
+`costSym_sound` prove that evaluating the symbolic count at any environment gives exactly what
+`costN?` computes there. `CostExpr.evalFast` multiplies instead of folding when a loop body does not
+read its index (`CostExpr.boundVars`, `CostExpr.readsVar`), which makes the count usable at paper
+scale. The module imports only the language, so it sits beside `GateLang` rather than in
+`FormalRV/Resource/`.
+
+`rzAt` exists because `Rz q k` costs by the value of `k` (`rzCost`: `k = 0` is `Z` and `k = 1` is `S`,
+both Clifford; `k = 2` is `T`; only `k ≥ 3` needs synthesis), which a symbolic `k` does not decide.
+Because the soundness theorems tie the two walkers together rule for rule, the symbolic count is not
+a second cost model that could drift from `costN?`.
+-/
 
 namespace FormalRV.Shor.Program.GateLang
 
@@ -98,27 +68,22 @@ private def xCtrlSym (n : Nat) : Option CostExpr := (xCtrlCost n).map CostExpr.l
 
 /-- Lift `hCtrlCost`'s `Option Cost` to an `Option CostExpr`.
 
-    The `.X`/`.CX`/`.CCX` widening of 2026-08-20 needed NO edit in this file — it rides in
-    through `xCtrlSym`, which is the structural reason the depth-keyed interface was kept instead
-    of computing a control's cost from its body's `CostExpr` (that would have needed a new
-    `CostExpr` constructor, i.e. a spec-adjacent change).  The `.H` arm needs this twin only
-    because it was an `if n == 0` rather than a lifted table. -/
+    A control's cost is keyed by its depth (`xCtrlSym`, `hCtrlSym`) rather than computed from
+    its body's `CostExpr`, which would need a new `CostExpr` constructor.  The `.H` arm needs
+    this twin because `H` has its own depth table, `hCtrlCost`. -/
 private def hCtrlSym (n : Nat) : Option CostExpr := (hCtrlCost n).map CostExpr.lit
 
-/-- **THE PARAMETRIC AST WALK.**  `costSymN n c` is the resource cost of `c` under `n`
-    accumulated quantum controls, AS AN EXPRESSION IN THE PARAMETERS.
+/-- **The parametric AST walk.**  `costSymN n c` is the resource cost of `c` under `n`
+    accumulated quantum controls, as an expression in the parameters.
 
     One rule per constructor, matching `Circ.costN?` case for case.  `none` exactly where
     `costN?` gives `none`: a `prim`, an un-inlined `call`, an unresolved `inv`, or a `measure`/
     `cif` under a quantum control.
 
-    **2026-08-20 — THE CONTROL-DEPTH REFUSALS ARE GONE, IN LOCKSTEP WITH `costN?`.**  `H` under
-    a control, `Rz` under two, and `X`/`CX`/`CCX` past `Gate`'s three-gate ceiling all have prices
-    now, because `Circ.toBaseCom` lowers them (per-`embedU`-leaf `BaseUCom.control`; `GateLang`
-    §9a).  Both walks were widened at the SAME three arms in the SAME shape — that is what keeps
-    `costSymN_sound` a theorem rather than a false statement, exactly as the 2026-08-17 `.inv`
-    widening did.  Both new prices are CONSTANTS in `n`, so both are `CostExpr.lit`s: no new
-    `CostExpr` constructor was added and the spec syntax is untouched. -/
+    `H` under a control, `Rz` under two, and `X`/`CX`/`CCX` past three gates all have prices,
+    because `Circ.toBaseCom` lowers them (per-`embedU`-leaf `BaseUCom.control`; `GateLang` §9a).
+    The two walks agree on these arms, which is what makes `costSymN_sound` hold.  These prices
+    are constants in `n`, so they are `CostExpr.lit`s. -/
 def Circ.costSymN : Nat → Circ → Option CostExpr
   | _, .skip        => some (.lit {})
   | n, .X _         => xCtrlSym n
@@ -197,16 +162,14 @@ theorem costSymN_sound (aenv : ArrEnv) :
       simp only [Circ.costSymN, xCtrlSym, Option.map_eq_some_iff] at h
       obtain ⟨x, hx, rfl⟩ := h
       simp [Circ.costN?, hx, CostExpr.eval]
-  -- 2026-08-20: this case USED to discharge by `simp … at h` producing `False` for `n ≠ 0`.
-  -- Now `.H` has a price at every depth, so it is the same three-line shape as `X`/`CX`/`CCX`:
+  -- `.H` has a price at every depth, so this is the same three-line shape as `X`/`CX`/`CCX`:
   -- destructure the `Option.map`, then the two walks agree by `rfl` on the lifted literal.
   | H q =>
       intro n ce env h
       simp only [Circ.costSymN, hCtrlSym, Option.map_eq_some_iff] at h
       obtain ⟨x, hx, rfl⟩ := h
       simp [Circ.costN?, hx, CostExpr.eval]
-  -- 2026-08-20: the `m + 2` arm used to be the vacuous `simp … at h`; it is now a real case,
-  -- and it closes by `rfl` because `rzCtrlCost m` is a LITERAL on both sides.
+  -- Every arm closes by `rfl`: for `m + 2`, `rzCtrlCost m` is a literal on both sides.
   | Rz q k =>
       intro n ce env h
       match n with

@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepMid
 
 /-!
-Forward third-loop step, statements 9-11: the saved-sign modular add-back through its parsed
-conditional row (one record branch at a time), then the two uncopies through their parsed
-cascade rows, on a retained pair-sum marginal. The uncopies commute with every branch of the
-saved record.
+# Forward third-loop step, statements 9-11: add-back and uncopies
+
+This module covers statements 9-11 of the forward third-loop step on a retained pair-sum marginal: the
+saved-sign modular add-back through its parsed conditional row, one record branch at a time
+(`back_rows`, `back_pair`, `back_stage`), then the two uncopies through their parsed cascade rows
+(`uncopy_pair`, `uncopy_stage`). The add-back's placement is `backVals`/`backCtx`, its clean input cells
+`backCells`, and its output label and phase of a reading of the saved sign `backL` and `backPhase`. The
+uncopies commute with every branch of the saved record (`uncopy_branch`).
 -/
 
 set_option autoImplicit false

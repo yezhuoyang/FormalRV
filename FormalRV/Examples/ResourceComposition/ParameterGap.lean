@@ -4,8 +4,15 @@ import FormalRV.Compile.Artifact.ArtifactReflection
 import FormalRV.Compile.Target.TargetComposition
 import FormalRV.Examples.CompilerExport.ParameterGapFixture
 
-/-! Uniform resource admission for the actual parameter-choice file. Both branch slots are
-reserved, but only one is decoded. The later preparation must still use slot 2. -/
+/-!
+# Resource admission for the parameter-choice file
+
+This module gives uniform resource admission for the actual parameter-choice file. Both branch slots
+are reserved, but only one is decoded (`tree`, `decoding`), and the later preparation must still use
+slot 2: `resources`, `header`, `accepted` and `files` hold for every `n`, and
+`missing_reserved_slot_rejected` refuses a file without the reserved slot.
+-/
+
 namespace FormalRV.Examples.ResourceComposition.ParameterGap
 open FormalRV.Compile TranslationValidation FormalRV.QParamQEC.Syntax
 open ReservationTraversal (Bases Ordered Window Windows Derivation)

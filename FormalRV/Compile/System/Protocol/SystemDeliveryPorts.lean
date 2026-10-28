@@ -2,11 +2,17 @@ import FormalRV.Compile.System.Protocol.AllocationExtent
 import FormalRV.Compile.System.Protocol.SystemMagicPreparation
 
 /-!
-Code-sized ports for a parametric batch of typed factory deliveries. Ownership is proved per
-batch slot; callers reuse these interval laws instead of expanding all physical qubits. These
-are address and allocation laws. The encoded state produced by a factory remains its separate
-quantum contract, and its workspace/time/service costs remain the system resource obligations.
+# Code-sized ports for batches of factory deliveries
+
+This module defines code-sized ports for a parametric batch of typed factory deliveries: `width` (one
+encoded block for T, three for CCZ), the counted operand `port` of each draw and the batch
+`allocation`. Ownership is proved per batch slot (`port_contained`, `ports_disjoint`, `port_unique`,
+`complete_cover`, with `port_size`, `batch_size` and `encoded_capacity`); callers reuse these interval
+laws instead of expanding all physical qubits. These are address and allocation laws. The encoded state
+produced by a factory remains its separate quantum contract, and its workspace/time/service costs remain
+the system resource obligations.
 -/
+
 namespace FormalRV.Compile.SystemDeliveryPorts
 
 open FormalRV.QParamQEC.Syntax FormalRV.System.SysProg

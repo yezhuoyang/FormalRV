@@ -1,15 +1,23 @@
-/-
-The parsed deferred-phase correction and its maintained basis/vector calculations.
-The source states a full-register family `Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` whose
-`ensures` multiplies each amplitude by `ventSignM(width, mr, tgtBase, tgtStride, z)`.
-`HoareVent` proves its universal contract using the existing off-diagonal channel.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.QParamSpec.Basis.StridedBand
 import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.QParamSpec.Hoare.Semantic
+
+/-!
+# Parsed deferred-phase correction and its basis calculations
+
+This module parses the deferred-phase correction `gVentReq` (the `ventCorrectAt` gadget) and carries its
+basis and vector calculations. The source states a full-register family
+`Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` whose `ensures` multiplies each amplitude by
+`ventSignM(width, mr, tgtBase, tgtStride, z)`. The module reads the parsed bands and coefficient
+(`vcFamily`, `vc_assumes`, `vc_ensures`), lowers the gadget (`ventCorrectAt_lower`), shows that the
+classically controlled diagonal chain fixes a basis state (`vcChain_pure`), and computes the phase
+`(-1)^popcount(mr ∧ y)` (`vcSign_value`, `ventCorrectAt_phase`). `HoareVent` proves its universal
+contract using the off-diagonal channel.
+-/
+
 open FormalRV.QParamSpec.BasisTransport
 
 set_option autoImplicit false
@@ -34,7 +42,7 @@ qparmspec_def gVentReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "ven
 theorem gVentReq_is_a_full_triple :
     (gVentReq.assumes.isSome && gVentReq.ensures.isSome) = true := rfl
 
-/-! ## §1 THE BANDS AND THE COEFFICIENT, AS PARSED -/
+/-! ## §1 The bands and the coefficient, as parsed -/
 
 def vcPhExp : SExpr :=
   SExpr.app "popCountBelow"
@@ -65,7 +73,7 @@ theorem vc_assumes : gVentReq.assumes = some { ket := vcFamily false } := rfl
 
 theorem vc_ensures : gVentReq.ensures = some { ket := vcFamily true } := rfl
 
-/-! ## §2 THE LOWERING
+/-! ## §2 The lowering
 
 `when c[e]: Z(t)` is `Circ.cif e (Circ.Rz t (.lit 0))`, and `Circ.toBaseCom` sends it to
 `Com.meas e (Com.embedU (Rz (-π/2^0) t)) Com.cskip` — the record index UNSHIFTED, the qubit index
@@ -175,14 +183,14 @@ theorem vcAngle_exp : Complex.exp ((vcAngle : ℂ) * Complex.I) = -1 := by
   rw [h, neg_mul, Complex.exp_neg, Complex.exp_pi_mul_I]
   norm_num
 
-/-! ### §6a ONE CELL -/
+/-! ### §6a One cell -/
 
 theorem vcCell_vec (dim tB tS k : Nat) (ht : tB + tS * k < dim) (f : BasisFn) :
     uc_eval (BaseUCom.Rz vcAngle (tB + tS * k) : BaseUCom dim) * f_to_vec dim f
       = (if f (tB + tS * k) then (-1 : ℂ) else 1) • f_to_vec dim f := by
   rw [f_to_vec_Rz_uc_eval dim (tB + tS * k) ht vcAngle f, vcAngle_exp]
 
-/-! ### §6b THE CHAIN -/
+/-! ### §6b The chain -/
 
 theorem vcU_vec (dim mB st tB tS N : Nat) (ht : ∀ k, k < N → tB + tS * k < dim) (f : BasisFn) :
     ∀ W, W ≤ N → vcU dim mB st tB tS f W * f_to_vec dim f
@@ -230,7 +238,7 @@ theorem vcChain_is_vcU (dim mB st tB tS N : Nat)
     unit_smul_pure _ (vcSign_unit mB st tB tS f W) _]
   rfl
 
-/-! ### §6c THE VALUE — `(-1)^popcount(mr ∧ y)` -/
+/-! ### §6c The value — `(-1)^popcount(mr ∧ y)` -/
 
 /-- the count the vent's sign exponentiates. -/
 def vcCount (width mr y : Nat) : Nat :=

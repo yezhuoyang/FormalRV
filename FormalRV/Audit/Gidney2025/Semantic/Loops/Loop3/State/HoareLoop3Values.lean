@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 
-/-! Interpret the exponentiation loop's actual lookup definitions. All modular
-powering and expression evaluation reuse the established source bridges.  The prime and
-generator are the context's tables `Pmod[i]`, `Gpr[i]` (`T.At c`); the prime's `1 < p` is the
-caller's (`2 <= modulus`, `modulus = pAt(i)` in the rows' `requires`). -/
+/-!
+# Exponentiation-loop lookup definitions of the third loop
+
+This module interprets the exponentiation loop's actual lookup definitions. All modular powering and
+expression evaluation reuse the established source bridges. The prime and generator are the context's tables
+`Pmod[i]`, `Gpr[i]` (`T.At c`); the prime's `1 < p` is the caller's (`2 <= modulus`, `modulus = pAt(i)` in the
+rows' `requires`). `window_succ`, `lookup3c_app_value` and `lookup3a_app_value` evaluate the lookup defines.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 800000

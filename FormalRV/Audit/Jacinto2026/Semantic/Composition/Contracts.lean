@@ -1,12 +1,12 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.Words
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
 import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Loop
 
 /-!
 # The new gadgets' contracts, as named premises
 
-User decision of 2026-10-20 (source first, gap explicit): the source bound of `jacinto2026` is
-proved from two contracts of Jacinto's own gadgets, stated here.  Both are discharged: the
+The source bound of `jacinto2026` is proved from two contracts of Jacinto's own gadgets, stated
+here as named premises.  Both are discharged: the
 multiplication's (`MulContract.jc_mult_contract`, with the program's table `T`) and the coset
 initialiser's (`CosetContract.jc_coset_contracts`, with the program's tables `KC`, `KCbar`).
 

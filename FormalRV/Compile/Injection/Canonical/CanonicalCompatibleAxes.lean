@@ -1,7 +1,15 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalInjectionRelations
 
-/-! The factorwise Pauli contract allows repeated equal axes on one wire. It implies the
-actual ordered product is Hermitian and involutive, including complete cancellation to identity. -/
+/-!
+# Compatible Pauli axes for the canonical source product
+
+This module defines `Compatible`, the factorwise Pauli contract that allows repeated equal axes on one wire,
+and proves it is implied by distinct wires (`of_distinct`) and preserved by sublists and injective relabeling
+(`subset`, `map`). For compatible words the actual ordered product of the padded factors (`factor`) is
+involutive and Hermitian (`square`, `hermitian`, `laws`), including complete cancellation to the identity, and
+`joint` combines these laws with a fresh helper wire.
+-/
+
 namespace FormalRV.Compile.CanonicalCompatibleAxes
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PPM.Prog

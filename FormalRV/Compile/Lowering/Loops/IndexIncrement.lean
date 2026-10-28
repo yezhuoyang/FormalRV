@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Records.SymbolicLoopAffine
 
-/-! Recover the resource increment in an emitted cursor expression. Acceptance proves an
-additive identity over naturals; subtraction is never cancelled without such an identity. -/
+/-!
+# Resource increment of an emitted cursor expression
+
+This module recovers the resource increment in an emitted cursor expression: `generate` produces a
+`Certificate` whose `amount` satisfies the additive identity `after = before + amount` over naturals.
+Subtraction is never cancelled without such an identity.
+-/
+
 namespace FormalRV.Compile.IndexIncrement
 
 open FormalRV.QEC.Parametric (IdxExpr)

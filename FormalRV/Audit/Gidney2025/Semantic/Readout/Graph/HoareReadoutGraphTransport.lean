@@ -5,8 +5,12 @@ import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Examples.Lookup.RealiserGeneric
 
 /-!
-Mixed-state transport for parsed rows: pair sums over admitted labels, the retained
-marginal of a linear map from its pair rows, and one chained stage that forgets one more band.
+# Mixed-state transport for parsed rows
+
+This module gives mixed-state transport for parsed rows: pair sums over admitted labels (`pairSum`,
+`Supported`, `supported_pairs`), the retained marginal of a linear map from its pair rows
+(`pairMap_conditions`), and one chained stage that forgets one more band (`marginal_stage`).
+`satCells_of_marginal` derives the next stage's cell precondition from a positive state's pair-sum marginal.
 -/
 
 set_option autoImplicit false

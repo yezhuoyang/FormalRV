@@ -1,5 +1,17 @@
-/- ForwardFaithfulness — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.DirtyFlagWorkspaceAndUncompute
+
+/-!
+# Clean Gidney modular adder and the conditional add's state equation
+
+This module proves the clean Gidney modular adder correct and the full state equation of the flag-masked
+constant add. After frame lemmas for `conditionalAddConstGate` and `modAddConstGate_dirtyFlag`,
+`modAddConstGate_dirtyFlag_state_eq` and `modAddConstGate_state_eq` show that `modAddConstGate bits N c`
+maps `adder_input_F (bits + 1) 0 x` to `adder_input_F (bits + 1) 0 ((x + c) % N)`, and
+`modAddConstGate_clean` bundles well-typedness, the decoded target and the restored read, carry and flag
+registers. It also proves `controlledModAddConstGate_wellTyped` (on `flagIdx + 1` qubits) and
+`conditionalAddConstGate_state_eq`, which covers both flag values: the flag is preserved and the target
+becomes `(x + (if flag then N else 0)) % 2^bits`. It is the third part of `Gidney.ForwardFaithfulness`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -115,10 +127,10 @@ theorem modAddConstGate_dirtyFlag_state_eq
         unfold adder_input_F
         rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
 
-/-- **Tick 5 HEADLINE — clean modular add-constant**.  Applied to
+/-- **Clean modular add-constant.**  Applied to
 `adder_input_F (bits + 1) 0 x`, the clean modular adder produces
 `adder_input_F (bits + 1) 0 ((x + c) mod N)` — full state-eq with
-target encoding the modular sum and ALL workspace (read, carry,
+target encoding the modular sum and all workspace (read, carry,
 internal flag) restored. -/
 theorem modAddConstGate_state_eq
     (bits N c x : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)
@@ -259,7 +271,7 @@ theorem controlledModAddConstGate_wellTyped
   exact ⟨h_cond_c_ctrl, h_cond_subN_ctrl, h_ccx, h_cond_N_flag, h_cond_subc_ctrl, h_ccx,
          h_cx, h_cond_c_ctrl⟩
 
-/-! ### Tick 6b — `conditionalAddConstGate` full state-eq
+/-! ### `conditionalAddConstGate` full state-eq
 
 The key reusable building block for `controlledModAddConstGate`
 correctness: a STRONG (extensional) state-eq for `conditionalAddConstGate`

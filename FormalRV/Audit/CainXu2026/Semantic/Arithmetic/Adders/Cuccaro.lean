@@ -1,7 +1,13 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.Cuccaro — `cuccaroMAJ` and `cuccaroUMA` — the three-wire cells, and the `maj3` reading.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.Bindings
+
+/-!
+# Cain–Xu Cuccaro cells: parsed `cuccaroMAJ` and `cuccaroUMA` blocks
+
+This module binds the parsed `cuccaroMAJ` and `cuccaroUMA` blocks of `CainXu2026.prog` as `cxMAJReq` and
+`cxUMAReq`. It proves no row: its section notes (§2-§3d) describe how the three-wire cells are read — `maj3`
+through the parsed `cxDefs` (a `define` that does not resolve evaluates silently to `0`), the straight-line
+circuits at fuel `F+4`, the `assumes` assignment as three one-wire bands, and the block's binder prefix.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -20,14 +26,14 @@ open FormalRV.Framework.BaseCom
 qparmspec_def cxMAJReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cuccaroMAJ"
 qparmspec_def cxUMAReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cuccaroUMA"
 
-/-! ## §2 READING `maj3` — the ONE way (Rail §3's recipe, at THIS file's `DefEnv`)
+/-! ## §2 Reading `maj3` (Rail §3's recipe, at this file's `DefEnv`)
 
-A `define` THAT DOES NOT RESOLVE EVALUATES TO `0`, SILENTLY (`SExpr.evalF`'s `.app` arm returns
-`0` both when the name is missing and when the fuel runs out).  A row proved against `de = []`
-would be a claim about the constant `0` and would still be green.  Hence: the parsed `cxDefs`, and
-a `rfl` lookup pin. -/
+A `define` that does not resolve evaluates to `0` silently (`SExpr.evalF`'s `.app` arm returns
+`0` both when the name is missing and when the fuel runs out), so a row proved against `de = []`
+would be a claim about the constant `0`.  Rows therefore read `maj3` through the parsed `cxDefs`,
+pinned by a `rfl` lookup. -/
 
-/-! ## §3 THE THREE-WIRE CUCCARO CELLS — `cuccaroMAJ` and `cuccaroUMA`
+/-! ## §3 The three-wire Cuccaro cells — `cuccaroMAJ` and `cuccaroUMA`
 
 Both blocks, as parsed:
 
@@ -43,29 +49,16 @@ THE FUEL IS `F+4` AND IT IS ARITHMETIC, NOT TASTE: a `.call` costs one, each `.s
 and the leaf costs one.  `CorpusArithCuccaro.ccMajCell_lower` states the identical body at the
 identical `F+4`. -/
 
-/-! ### §3a THE CIRCUIT -/
+/-! ### §3c The `assumes` assignment: three one-wire bands, read off the parse
 
-/-! ### §3b THE CHANNEL — §13's `c_eval_useq_basis` over §2's three gate corollaries -/
+`basisOf` of a `tensor` is the right writer applied to the left's result, so the three
+`writeBits_one` rewrites come out in `.prog` order and the outermost write is the last factor. -/
 
-/-! ### §3c THE `assumes` ASSIGNMENT — three one-wire bands, read off the parse
+/-! ### §3d The binder prefix
 
-`basisOf` of a `tensor` is the RIGHT writer applied to the LEFT's result, so the three
-`writeBits_one` rewrites come out in `.prog` order and the outermost write is the LAST factor. -/
-
-/-! ### §3d THE BINDER PREFIX, DISCHARGED ONCE
-
-**THE BLOCK'S `∀` PREFIX IS PART OF THE CLAIM.**  `specTriple` applies `underBinders` to
+The block's `∀` prefix is part of the claim.  `specTriple` applies `underBinders` to
 `b.binders`, and both blocks here open with `∀ u < 2 . ∀ v < 2 . ∀ z < 2 .`.  Reading the
-assertions in the CALLER's `Ctx` instead would leave `u`/`v`/`z` unbound — and an unbound name
-evaluates to `0`, i.e. the row would silently mean only its `u = v = z = 0` instance. -/
-
-/-! ### §3e THE ROWS -/
-
-/-! ### §3f THE WELD — the row is about what the parsed CALL lowers to
-
-Stated separately and deliberately: `cuccaroMAJ_correct` alone is a claim about a `BaseCom` that
-nothing connects to `CainXu2026.prog`.  This is the line that makes it an AUDIT. -/
+assertions in the caller's `Ctx` instead would leave `u`/`v`/`z` unbound, and an unbound name
+evaluates to `0`, so the row would mean only its `u = v = z = 0` instance. -/
 
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

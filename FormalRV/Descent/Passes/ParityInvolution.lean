@@ -1,8 +1,6 @@
 import FormalRV.Descent.LadderProd
 import FormalRV.Shor.Program.GateLangLower
 
-set_option autoImplicit false
-
 /-!
 # The bodies a record parity admits are their own inverses
 
@@ -10,6 +8,8 @@ set_option autoImplicit false
 inverse as a channel.  This is what lets the per-record chain collapse to one application at the
 parity (`ObsParity.lean`).
 -/
+
+set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.ParityInvolution
 

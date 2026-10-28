@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.AllocatorTransport.NamedCXAllocation
 
-/-! Exact relocation of local compiler models by equality of physical wire addresses.
-The proof normalizes production gadgets before comparing scalar resource parameters. -/
+/-!
+# Relocation of local compiler models by wire-address equality
+
+This module relocates local compiler models exactly when their physical wire addresses are equal. The
+proof normalizes production gadgets before comparing scalar resource parameters. The results are
+`frame_ground`, `quarter_model` and `cx_model`.
+-/
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.RzTruncationPacket
 
-/-! Truncation of the controlled rotation used by Shor's inverse QFT. The matrix estimates
-are the existing controlled-Rz estimates; this module packages their channel/resource rule. -/
+/-!
+# Truncation of the controlled rotation in Shor's inverse QFT
+
+This module packages the truncation of the controlled rotation used by Shor's inverse QFT as a channel and
+resource rule. The matrix estimates are the controlled-Rz estimates. It defines `sourceCommand` and
+proves `source`, `drop_error`, `channel_lipschitz`, `region` and `packet`.
+-/
 
 set_option autoImplicit false
 

@@ -1,8 +1,15 @@
 import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 
-/-! Finite diagnostics for the newly exposed arithmetic middle state. The circuits and input
-encoding are the existing separated Cuccaro owners. These checks are not a general proof of
-the coherent source rows; they detect a wrong carry orientation or bit order before binding. -/
+/-!
+# Finite checks of the relocated Cuccaro adder's middle state
+
+This module holds finite diagnostics for the arithmetic middle state of the separated Cuccaro adder
+(`relocMajGt`, `relocUmaGt` over `encReloc`). `middle_and_sum_small` checks by `decide`, for widths 1 to 4
+and all inputs, that after the MAJ ladder the registers hold `x xor y`, the carry-derived middle word and
+the low bit of `y`, and that after the UMA ladder they hold `(x + y) mod 2^n`, `y` and a clean ancilla.
+These checks are not a general proof of the coherent source rows; they detect a wrong carry orientation or
+bit order before binding.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

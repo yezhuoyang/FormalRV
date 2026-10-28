@@ -1,60 +1,40 @@
-/-
-  FormalRV.Arithmetic.UnaryLookup.UnaryLookupGrayCode — the GATE-LEVEL
-  Gray-code/sawtooth QROM lookup (babbush2018 unary iteration with the
-  branch-switch CX trick).
-
-  ## What this file makes real
-
-  The repo's faithful per-row QROM read (`lookupReadAt`, built on
-  `BQAlgo.unary_lookup_multi_iteration`) re-runs the full `w`-deep prefix-AND
-  cascade for every one of the `2^w` table rows: `14·w·2^w` T
-  (= `2·w·2^w` Toffolis) per table read.  The Gray-code amortization that
-  Gidney–Ekerå 2021 (and qianxu p. 23) charge for was previously present
-  ONLY as the cost formula `BQAlgo.gray_code_unary_lookup_toffoli_count`
-  — a number with no circuit behind it.
-
-  This file builds the actual circuit: a recursive unary-iteration tree walk
-  (`grayWalk`) over the SAME wire layout as the faithful read
-  (`ulookup_ctrl_idx` / `ulookup_address_idx` / `ulookup_and_idx`, word bits at
-  caller-chosen positions `pos j`).  Per internal node at level `i` with parent
-  wire `p` and address wire `a_i`:
-
-    ENTER  : `X a_i ; CCX p a_i and_i ; X a_i`   -- and_i := p ∧ ¬a_i   (1 Toffoli)
-    (recurse into the 0-subtree)
-    SWITCH : `CX p and_i`                        -- and_i := p ∧ a_i    (0 Toffolis!)
-    (recurse into the 1-subtree)
-    EXIT   : `CCX p a_i and_i`                   -- and_i := 0          (1 Toffoli)
-
-  The SWITCH line is the sawtooth trick: moving from the 0-branch to the
-  1-branch costs a single CX, not a recompute of the ladder.  Each of the
-  `2^w − 1` internal nodes costs exactly 2 Toffolis (enter + exit), so a full
-  table read costs `2·(2^w − 1)` Toffolis (`tcount_grayLookupReadAt`) instead
-  of the faithful read's `2·w·2^w` — exactly the `lookupReadAt = w ×
-  (grayLookupReadAt + ε)` gap proved in `tcount_lookupReadAt_eq_w_mul_gray`.
-
-  ## Contract parity (drop-in for the windowed machinery)
-
-  `grayLookupReadAt_selects_word` / `grayLookupReadAt_frame` have the SAME
-  statement shape as the faithful read's `lookupReadAt_selects_word` /
-  `lookupReadAt_frame` (FormalRV/Arithmetic/Windowed/WindowedLookupSelect.lean):
-  with ctrl set, the address register holding `v < 2^w`, and the AND-ladder
-  clean, the read XORs exactly `(T v).testBit j` into `pos j` and restores
-  everything else.  So the Gray-code read can replace the faithful read
-  inside the windowed multiplier wholesale.
-
-  ## The residual ×2 vs the paper's `2^w`
-
-  Gidney–Ekerå / qianxu (E9, `PaperClaims.qianxu_E9_lookup_gate_derived_count`)
-  charge `2^w` Toffolis per lookup, not our `2·(2^w − 1) ≈ 2·2^w`.  The missing
-  factor 2 is the measurement-based uncompute (the EXIT Toffolis are replaced
-  by X-basis measurements + classically-controlled Cliffords), which is NOT
-  expressible in this file's pure X/CX/CCX `Gate` IR — that leg lives in
-  `FormalRV/Shor/MeasUncompute.lean` (extended-IR `EGate` with measurement).
-  Within the reversible IR, `2·(2^w − 1)` is the honest optimum this
-  construction reaches, and the audit-bridge theorems below quantify both
-  the ×w saving over the faithful read and the ×2 residual.
--/
 import FormalRV.Arithmetic.Windowed.WindowedLookupSelect
+
+/-!
+# Gate-level Gray-code (sawtooth) QROM lookup
+
+This module builds the babbush2018 unary-iteration tree walk `grayWalk` with the branch-switch CX trick, and
+the table read `grayLookupReadAt`, on the same ctrl, address and AND-ladder wires as the faithful per-row
+read `lookupReadAt`: each internal node computes `parent ∧ ¬a_i` with one Toffoli, switches to
+`parent ∧ a_i` with a single CX, and clears the ladder wire with a second Toffoli. It proves
+`grayLookupReadAt_selects_word` and `grayLookupReadAt_frame`, which have the same shape as the faithful
+read's `lookupReadAt_selects_word` and `lookupReadAt_frame`, so the Gray-code read can replace the faithful
+read inside the windowed multiplier. A read costs `2·(2^w − 1)` Toffolis (`toffoliCount_grayLookupReadAt`)
+against the faithful read's `2·w·2^w`, with the exact relation `tcount_lookupReadAt_eq_w_mul_gray`. The
+remaining factor 2 against the paper's `2^w` Toffolis is the measurement-based uncompute, which the
+reversible `Gate` IR cannot express and which lives in `FormalRV/Shor/MeasUncompute.lean`.
+
+## Node gates
+
+The wires are those of the faithful read (`ulookup_ctrl_idx`, `ulookup_address_idx`,
+`ulookup_and_idx`), with word bits at caller-chosen positions `pos j`. At an internal node of level
+`i` with parent wire `p` and address wire `a_i`:
+
+* enter: `X a_i; CCX p a_i and_i; X a_i`, so `and_i := p ∧ ¬a_i` (1 Toffoli), then the 0-subtree;
+* switch: `CX p and_i`, so `and_i := p ∧ a_i` (no Toffoli), then the 1-subtree;
+* exit: `CCX p a_i and_i`, so `and_i := 0` (1 Toffoli).
+
+The switch is the sawtooth trick: moving from the 0-branch to the 1-branch costs one CX instead of a
+recompute of the ladder. Each of the `2^w − 1` internal nodes costs exactly 2 Toffolis.
+
+## Paper counts
+
+Gidney–Ekerå 2021 and Cain, Xu et al. (bibkey qianxu, p. 23, claim E9,
+`qianxu_E9_lookup_gate_derived_count`) charge `2^w` Toffolis per lookup. Within the reversible IR, `2·(2^w − 1)` is what this construction
+reaches; `toffoliCount_lookupReadAt_eq_w_mul_gray` quantifies the factor-`w` saving over the
+faithful read, and `toffoliCount_grayLookupReadAt_vs_formula` places the circuit within a factor 2
+of the cost formula `gray_code_unary_lookup_toffoli_count`.
+-/
 
 namespace FormalRV.Shor.WindowedCircuit
 

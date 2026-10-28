@@ -1,47 +1,28 @@
-/-
-  FormalRV.QParamSpec.Norm — **THE OUTDATED SPEC RECORD.  THIS FILE IS A DELETION TARGET.**
-
-  **OWNER'S RULING, 2026-08-21:** *"Norm.lean is outdated, please delete it.  Use our
-  QParamSpec language/Semantics instead.  For each spec there's `ensure`, `assume`, etc. — THEY are
-  the proof obligations (parsed from the `.prog` file)."*
-
-  **THE RULING IS CORRECT AND FOLLOWS FROM L1.**  `GadgetSpec` below declares six obligation
-  fields — `W`, `S`, `A`, `R_count`, `R_depth`, `N_moves` — as Lean `Prop`s.  An obligation
-  written in Lean says whatever its author decided it should say, so discharging it proves nothing
-  about the `.prog` file the program is actually parsed from.  The replacement already exists and
-  is live: the five SURFACE LINES of a `spec` block — `requires` / `assumes` / `ensures` /
-  `outcomes` / `resource` — read by the five meaning functions `SpecBlock.pre`, `specTriple`,
-  `specOutcomes`, `specCostOK`, `specLayeringOK`.
-
-  | this record's field | the parsed obligation that replaces it | meaning function |
-  |---|---|---|
-  | `W`        | `requires` | `SpecBlock.pre` |
-  | `S`        | `assumes` + `ensures` | `specTriple` |
-  | `A`        | `assumes` + `ensures` (the ancilla bands) | `specTriple` |
-  | `R_count`  | `resource` (5 `Cost` keys) | `specCostOK` |
-  | `R_depth`  | `resource` (`depth` / `toffdepth`) | `specLayeringOK` |
-  | `N_moves`  | `outcomes` | `specOutcomes` |
-
-  **WHAT STILL BLOCKS THE DELETION, STATED HONESTLY.**  The parsed rail does not yet cover
-  every cell this record holds.  Deleting today would destroy PROVED results with no parsed
-  replacement — principally the `S` and `A` cells, which are blocked on ONE missing meaning:
-  `specTriple`'s general-ket branch demands a RANK-ONE `v * vᴴ`, and four of the five lanes
-  specify a MIXTURE over measurement outcomes.  That is a SEMANTICS gap, not a syntax gap, and
-  the owner has sanctioned closing it (*"you might need to add some semantic (not redefining)"*)
-  — exactly as `specLayeringOK` was added for the depth keys without touching the grammar.
-
-  **THE ORDER OF WORK**, so the deletion is a subtraction and never a loss:
-    1. add the mixture meaning function over the EXISTING `SProp'` syntax;
-    2. port each lane's `assumes`/`ensures` and re-prove `S`/`A` as parses;
-    3. re-point every `*Spec` assembler consumer at the parsed obligations;
-    4. delete `GadgetSpec`, the assemblers, and this file.
-
-  **ALREADY DONE (2026-08-21):** the 1014 lines of this file that were NOT the record — the
-  lowering domain and the cost walk's totality, including `cost_is_total_on_lowerable` — moved to
-  `FormalRV/QParamSpec/LoweringDomain.lean`.  They are L2's canonical path, not a spec, and must survive
-  the deletion.  What remains below is the record and nothing else.
--/
 import FormalRV.QParamSpec.LoweringDomain
+
+/-!
+# The `GadgetSpec` record of Lean-stated gadget obligations
+
+This module defines `GadgetSpec`, a record holding a gadget's circuit, its call environment and six
+obligations stated as Lean propositions (`W`, `S`, `A`, `R_count`, `R_depth`, `N_moves`). It proves what
+any instance yields (`GadgetSpec.S_on_the_circuit`, `GadgetSpec.R_holds_at_every_env`), exhibits an
+instance on a probe program (`probeSpec`), and records that a gadget call blocks the symbolic cost
+(`call_blocks_the_symbolic_cost`). Spec obligations parsed from a `.prog` spec block are the `QParamSpec`
+alternative to this record.
+
+An obligation written in Lean says whatever its author chose, so discharging it proves nothing about
+the `.prog` file the program is parsed from. The parsed spec lines and their meaning functions cover
+the same fields:
+
+| field | parsed spec line | meaning function |
+|---|---|---|
+| `W` | `requires` | `SpecBlock.pre` |
+| `S`, `A` | `assumes` + `ensures` (the ancilla bands for `A`) | `specTriple` |
+| `R_count` | `resource` (the five `Cost` keys) | `specCostOK` |
+| `R_depth` | `resource` (`depth`, `toffdepth`) | `specLayeringOK` |
+| `N_moves` | `outcomes` | `specOutcomes` |
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -53,7 +34,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParam (elabAt comUnitary c_eval_of_comUnitary)
 open Matrix
 
-/-! ## §2. THE RECORD -/
+/-! ## §2. The record -/
 
 /-- **ONE GADGET, ONE SPEC, FIVE CATEGORIES, EVERY LINE A FIELD.**
 
@@ -238,34 +219,21 @@ theorem probeSpec_guards_are_real {dim : Nat} :
       ∧ loopsRun [] [] (Circ.forRange "i" (.lit 0) (.lit 1) (Circ.X (.lit 0))) = true :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §5. THE THREE RESIDUALS THE LANES INHERIT — stated, not implied
+/-! ## §5. The three residuals the lanes inherit — stated, not implied
 
-**(a) `S` FOR A MEASURED PROGRAM HAS NO HELPER YET.**  `§1 DJ`, `§3 MeasAdder` and `§5 Shor` all
-measure, so their `S` is a probability statement over `c_eval` on a density operator, not a ket
-equation.  `circUnitary?` returns `none` on them BY DESIGN (`Unitary.lean:781`, `:789` — `.cif`
-lowers to `Com.meas`).  The `S` field's type admits it (`c_eval` is a channel), but `FormalRV/QParam/`
-ships no probability read-off, so the S-lane must build one AS A MERGE.
+**(a) `S` for a measured program.**  `§1 DJ`, `§3 MeasAdder` and `§5 Shor` all measure, so their
+`S` is a probability statement over `c_eval` on a density operator, not a ket equation.
+`circUnitary?` returns `none` on them by design (`Unitary.lean` — `.cif` lowers to `Com.meas`).
+The `S` field's type admits it (`c_eval` is a channel), but `FormalRV/QParam/` has no probability
+read-off; that is `QParamMeaning`'s `eventProb` / `bandReadsProb`.
 
-**(b) ✅ CLOSED 2026-08-17 — `R` IS NO LONGER BLOCKED BY `.inv`.**  This residual used to read:
-*"`Circ.costSymN` returns `none` on `.inv`, so `Circ.costSym (Circ.pevalAt …) = none` for Grover at
-every `rknown`/`rfuel`"* — Grover's `mcz` uncomputes its AND chain with `Circ.inv`
-(`FormalRV/QParamSpec/Oracles.lean`).  That refusal is GONE: `Circ.costN?`, `Circ.costSymN` and
-`Layering.opSupports` now charge an `.inv` its BODY'S tally, in lockstep, under the single guard
-`Circ.revCostOk` (`GateLang.lean` §8b).  `costSymN_sound` is re-proved through the paired arm, so
-the two walks still agree.
+**(b) Uncomputation is not a residual for `R`.**  An uncompute is a reversed call
+(`Circ.callRev`), which `Circ.instantiate` and `Circ.peval1` resolve by reversing the substituted
+body, so the cost walks see ordinary gates.
 
-THE PAIRING IS THE WHOLE POINT: widening one side alone would have made `costSymN_sound` FALSE,
-not merely unproved.  And the guard is load-bearing rather than decorative — a NESTED `.inv` fails
-it (`Circ.reverse` PEELS the node, so the tallies genuinely differ), which
-`nested_inv_still_blocks_the_symbolic_cost` compiles.
-
-`Circ.peval1` STILL PRESERVES `.inv` (`GateLang.lean:493`), and that is now a feature rather than
-the blocker: the node survives partial evaluation and is COSTED where it stands, instead of having
-to be unrolled by `Circ.instantiate` first.
-
-**(c) ALL FIVE PROGRAMS HAVE `Circ.costSym = none` AS WRITTEN**, because `costSymN` refuses `.call`
-and all five are call-based — which is exactly why `R_holds` is stated on `Circ.pevalAt … prog` and
-not on `prog`. -/
+**(c) All five programs have `Circ.costSym = none` as written**, because `costSymN` refuses `.call`
+and all five are call-based — which is why `R_holds` is stated on `Circ.pevalAt … prog` and not on
+`prog`. -/
 
 /-- **RESIDUAL (c), AS A COMPILED FACT.**  A `.call` has no symbolic cost, so `R` must be stated
 downstream of `pevalAt` — the reason the record carries `rknown` and `rfuel` at all. -/

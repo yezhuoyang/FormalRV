@@ -1,8 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedRotationReplay
 
-/-! Every accepted plain source leaf constructs its quantum matcher under explicit local
-code/axis/band conditions and generated context invariants. Legacy conditional leaves
-are excluded. -/
+/-!
+# Quantum matcher of accepted plain source leaves
+
+This module proves `matched`: every accepted plain source leaf constructs its quantum matcher under explicit
+local code, axis and band `Conditions` and generated context invariants. Conditional leaves are excluded:
+`source_leaf` shows that a plain emitted operation comes from a source leaf.
+-/
+
 namespace FormalRV.Compile.ScopedLeafReplay
 
 open FormalRV.QParamPPM

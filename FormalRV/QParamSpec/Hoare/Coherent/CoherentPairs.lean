@@ -2,9 +2,14 @@ import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.QParamSpec.Basis.ForgetMix
 import FormalRV.Verifier.ProofGate
 
-/-! Polarize proved source rows to retain cross terms between different amplitude tables.
-This uses the existing channel and marginal semantics. It does not turn basis support into
-phase correctness, or discard a spectator that the caller needs to retain. -/
+/-!
+# Polarized source rows across amplitude tables
+
+This module polarizes proved source rows to retain cross terms between different amplitude tables, using
+the shared channel and marginal semantics. The steps are `outer_polarization`,
+`linear_pair_of_pure_family`, `marginal_pair_of_pure_family` and `BlockAt.pair_of_linear_kets`. It does
+not turn basis support into phase correctness, or discard a spectator that the caller needs to retain.
+-/
 
 set_option autoImplicit false
 

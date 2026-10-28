@@ -1,19 +1,18 @@
-/-
-  FormalRV.Core.Symbolic.Pins — the proof gate and the SHAPE pins of the normal form.
-
-  `norm_eval` says the normaliser changes no value.  These pins say what it DOES, on the shapes
-  the plan was written for, so that a rule change shows up as a red pin and not as a quietly
-  different artifact:
-    · the Grover guard indicator `1 - (1 - (rec + n + 1))` is the literal `1`
-      (`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §0: 88,907 of them on one line);
-    · like terms collect across a sum, whatever the spelling;
-    · `2^(w+1)` is `2·2^w` (decision D1);
-    · what must NOT fold does not: `a - b + b` is not `a` in ℕ, and a symbolic `ifLt` stays.
-  Every pin is checked by the interpreter (`#guard`) and the last one by the KERNEL (`decide`),
-  which is the evaluation path the tactics of plan §3.5 will take.
--/
 import FormalRV.Core.Symbolic.Poly
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Proof gate and shape pins of the `NExpr` normal form
+
+This module runs the proof gate (`#verify_clean`) on the normal-form soundness theorems `norm_eval`,
+`eq_of_norm_eq`, `canon_eval` and `le_of_norm_le`, and pins what `norm` does on the shapes of
+`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md`, so that a rule change shows up as a failing pin. The pins check
+that the Grover guard indicator `1 - (1 - (rec + n + 1))` folds to the literal `1`, that like terms collect
+in any spelling, that `2^(w+1)` is `2·2^w` (decision D1), that literal arithmetic folds, that what must not
+fold does not (`a - b + b` is not `a` in ℕ, a symbolic `ifLt` stays), that the conservative order `Poly.le?`
+decides the expected comparisons, and that `norm` is idempotent after `Poly.toExpr`. The pins run in the
+interpreter with `#guard`; the indicator and like-term folds are also checked in the kernel with `decide`.
+-/
 
 namespace FormalRV.Symbolic
 

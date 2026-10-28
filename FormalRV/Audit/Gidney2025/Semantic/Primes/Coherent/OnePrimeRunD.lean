@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunC
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunA2
 
 /-!
-The end of the framed `gOnePrime` body on its master family: the branches of the third loop's
-records, at the reading's own sign, merge once the records are forgotten; the reverse second loop
-then returns the dlog word to `D1 y`, leaving the master family holding the prime's outputs.
+# End of the framed `gOnePrime` body on its master family
+
+This module finishes the framed `gOnePrime` body on its master family (`run6`): the branches of the third
+loop's records, at the reading's own sign, merge once the records are forgotten, and the reverse second loop
+then returns the dlog word to `D1 y`, leaving the master family `L5` holding the prime's outputs. `W_clean`
+shows that the third loop's records lie off the master family's named words.
 -/
 
 set_option autoImplicit false

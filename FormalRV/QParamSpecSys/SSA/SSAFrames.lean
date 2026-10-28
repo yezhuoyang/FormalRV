@@ -1,10 +1,14 @@
 import FormalRV.QParamSpecSys.Materialize.ParameterScope
 
-/-! Fresh coordinates for arbitrary nested allocation frames.
+/-!
+# Fresh coordinates for nested allocation frames
 
-Widths and repetition counts are unrestricted natural numbers, so these rules apply after any
-parameter valuation, including zero-sized bodies. A frame is a namespace reservation, not a live
-qubit count. Releasing an allocation does not make its SSA identity fresh again.
+This module gives fresh coordinates for arbitrary nested allocation frames. A `Shape` has a
+`Shape.width` and `Position`s, and `offset` and `address` place them (`offset_lt`, `offset_injective`,
+`address_bounds`, `address_injective`, `separate_frames`, `distinct_writes`). Widths and repetition
+counts are unrestricted natural numbers, so these rules apply after any parameter valuation, including
+zero-sized bodies. A frame is a namespace reservation, not a live qubit count, and releasing an
+allocation does not make its SSA identity fresh again.
 -/
 namespace FormalRV.QParamSpecSys.SSAFrames
 set_option autoImplicit false

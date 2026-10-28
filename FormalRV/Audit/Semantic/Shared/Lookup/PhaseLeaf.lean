@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.Hoare (XCov_czCom XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisAsc (ascCom ascCom_succ ascCom_zero ascCom_eq_foldl)
 open FormalRV.QParamSpec.BasisCZ (czCom)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix XCov XCov_meas XCov_skip XCov_useq)
+open FormalRV.QParamSpec.Basis (mix XCov XCov_meas XCov_skip XCov_useq)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (parCell parCell_pair ascCom_sign ind)
 
 theorem comAsc_eq_ascCom {dim : Nat} (cell : Nat → BaseCom dim) :

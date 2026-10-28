@@ -1,8 +1,14 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpOutput
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateAction
 
-/-! Source-writer interpretation of CainXu's complete arithmetic action, for every
-spectator word. All circuit action and finite-register arithmetic are reused. -/
+/-!
+# Cain–Xu modexp source-writer layout
+
+This module states `Layout`, the layout facts beyond the input `Geometry` that the shared finite-register
+action theorem needs to interpret Cain–Xu's arithmetic action through the source writer (exact register
+width `2·bits + 1`, window cover and fit), and proves `Layout.family`: the layout holds at every spectator
+word. All circuit action and finite-register arithmetic are reused.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 20000

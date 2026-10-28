@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackChannel
 
 /-!
-The selected flag branch has the sign and record value that its source ket must state.
-These pointwise facts keep the retained record; forgetting it would lose the deferred phase.
+# Add-back selected flag branch: sign and record
+
+This module shows that the selected flag branch of the add-back has the sign and record value its source ket
+must state: the `output` word with `output_flag`, `output_record`, `output_off` and `output_rail1`, and the
+branch phase `phase_value`. These pointwise facts keep the retained record, since forgetting it would lose
+the deferred phase.
 -/
 
 set_option autoImplicit false

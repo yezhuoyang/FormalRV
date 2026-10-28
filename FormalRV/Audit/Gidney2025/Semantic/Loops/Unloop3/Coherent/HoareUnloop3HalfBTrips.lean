@@ -2,11 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Hal
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfBLabels
 
 /-!
-The trips of `gUnloop3HalfB`, each through the parsed `gUnloop3Step` row
+# Trips of gUnloop3HalfB through the parsed step row
+
+This module runs the trips of `gUnloop3HalfB`, each through the parsed `gUnloop3Step` row
 (`HoareUnloop3StepCells.source_row_closed`) at the trip's context and the trip's saved reading
-`bitN ms (W3b-1-k)`: after `k` trips, forgetting the record bands of those trips, the state is
-the half's family at the `k`-th accumulator with every member's amplitude multiplied by the
-product of the trips' row phases `(-1)^(m_j * wrap_j)`.
+`bitN ms (W3b-1-k)`: after `k` trips, forgetting the record bands of those trips, the state is the half's
+family at the `k`-th accumulator with every member's amplitude multiplied by the product of the trips' row
+phases `(-1)^(m_j * wrap_j)` (`tripsB`). `accNB`, `phK` and `phiK` are the accumulator, a trip's phase and the
+phase product, and `tripB_blockAt` is the trip's row with its `requires` rebuilt from the half's.
 -/
 
 set_option autoImplicit false

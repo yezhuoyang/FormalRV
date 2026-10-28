@@ -1,8 +1,16 @@
 import FormalRV.Compile.Validation.ParentCount
 
-/-! R1 parent counting before logical allocation scopes are relocated. Equal temporary indices
-in distinct logical scopes are different parents. The unscoped counter remains the semantics
-of final addressed QEC factors; scope separation must be justified when relocating a body. -/
+/-!
+# Scoped parent counting before logical relocation
+
+This module counts R1 parents before logical allocation scopes are relocated: `count` keys a parent by its
+`Origin` and index (`origin`, `key`), with `count_eval`, `exact_count` and `count_bound`. Equal temporary
+indices in distinct logical scopes are different parents (`scopes_distinct`), where the unscoped counter sees
+one (`temporary_alias`). The unscoped counter remains the semantics of final addressed QEC factors, so scope
+separation must be justified when relocating a body; `relocated_pair` shows that a fresh allocation band makes
+the scoped distinction true there.
+-/
+
 namespace FormalRV.Compile.ScopedParentCount
 
 open FormalRV.QParamQEC.Syntax (LFactor LTarget)

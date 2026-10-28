@@ -4,11 +4,16 @@ import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 
-/-! The coherent lookup source row at fixed operand values.  The row names every wire on
-entry (spectator scope), so a per-basis consumer reads its cells off the row ONE BASIS INPUT AT
-A TIME: each basis input is the family member at the Dirac amplitude whose spectator word is the
-input's own bits (`bitWord`); the measured record band is what the row's `ensures` forgets.  No
-circuit action is reproved. -/
+/-!
+# Lookup source row at fixed operand values
+
+This module reads the coherent lookup source row at fixed operand values. The row names every wire on
+entry (spectator scope), so a per-basis consumer reads its cells `cells` off the row one basis input at a
+time: each basis input is the family member at the Dirac amplitude `dirac` whose spectator word is the
+input's own bits (`bitWord`, `labelIn_of_state`), and the measured record band is what the row's
+`ensures` forgets. `source_cells` consumes the source contract at the input's own Dirac amplitude,
+retaining the operand registers; no circuit action is reproved.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

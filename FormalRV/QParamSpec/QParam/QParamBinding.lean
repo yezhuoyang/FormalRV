@@ -1,31 +1,16 @@
-/-
-  FormalRV.QParamSpec.QParamBinding — **THE PROOF THAT THE BINDING WORKS: DJ, GROVER, VANILLA SHOR.**
-
-  Layers 1–5 build a spec language and read the corpus.  None of that is worth anything unless a
-  LANE CAN PROVE SOMETHING against the parsed obligation.  This file is that demonstration, for
-  the three lanes the owner named, and it is deliberately small: three preconditions, taken from
-  the `.prog` files, each PROVED INHABITED at a witness.
-
-  **WHY INHABITANCE IS THE RIGHT DEMONSTRATION AND NOT A TOY.**  A precondition that no
-  environment satisfies makes every `W`-guarded obligation VACUOUSLY true — this tree has been bitten
-  by exactly that (`measAdder_A1_holds` and two siblings would have been vacuously true with a green
-  build, no `sorry`, and no error anywhere).  So "the parsed `W` has an inhabitant" is the first
-  thing any consumer needs and the last thing a broken parse would give you.
-
-  WHAT EACH `example` ACTUALLY EXERCISES, end to end:
-    `.prog` file → `Parser.parseSpecFile` → `SpecBlock` (a Lean constant, via `qparmspec_def`)
-                 → `SpecBlock.pre` → `SProp'.holds` → a `Prop` → a PROOF.
-  If any link were broken the file would not compile.
-
-  ✅ **ALL FIVE LANES ARE NOW READ FROM THE SHIPPED `Exercise/programs/*.prog`.**  Shor and
-  MeasAdder were the two that wrote modulus as ` mod ` and multiplication as `·` where
-  `GRAMMAR.md` §1 spells them `%` and `*`; their `requires` lines are converted (ONE line each,
-  spec section only — the program sections are untouched and `ProgramsQ` still pins every gadget).
-  The legacy reader was taught BOTH spellings first, so the conversion and the legacy parse
-  could land on the same commit without taking the build red; that concession dies with the legacy
-  reader (`HANDOFF_QPARMSPEC.md` §-1c step 3).
--/
 import FormalRV.QParamSpec.QParam.QParamFromProg
+
+/-!
+# Parsed spec obligations of DJ, Grover and vanilla Shor, inhabited
+
+This module shows that a lane can prove something against a parsed obligation: it binds the spec blocks
+and `define` tables parsed from the `.prog` files of Deutsch-Jozsa, Grover and vanilla Shor and proves
+each `requires` inhabited at a witness (`dj_W_inhabited'`, `grover_W_inhabited'`, `shor_W_inhabited'`).
+Further checks show that the constants are the parse (`dj_is_the_parse`), that the `define` tables are
+read (`grover_defs_are_the_parse`), that every lane's `qWidth` parses (`every_lane_qWidth_parses`), that
+the record band is offset from the quantum band (`dj_c_band_is_offset`), and that the strided-span clause
+is live (`lookup_strided_span_clause_is_live`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -36,28 +21,24 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.FromProg
 
 /-! ## §0 THE PARSED OBLIGATIONS — three `.prog` files, three Lean constants -/
 
--- EDITING A `.prog` FILE CHANGES NOTHING LAKE TRACKS.  `qparmspec_def` reads the file at
--- ELABORATION time, but the module trace has no input-file list, so `lake build` happily replays a
--- stale `.olean` and reports 0 errors against the OLD parse — green OR red, both meaningless.
--- Touching this comment is what forces the re-read; it was last bumped on 2026-08-21, when
--- `FormalRV/Examples/Grover/GroverLegacy.prog` gained `assumes`, `ensures` and `resource`.
+-- Editing a `.prog` file changes nothing Lake tracks.  `qparmspec_def` reads the file at
+-- elaboration time, but the module trace has no input-file list, so `lake build` replays a stale
+-- `.olean` and reports the old parse.  Touching this comment forces the re-read.
 qparmspec_def djReq     from "FormalRV/Examples/DJ/DJLegacy.spec"     for "program"
 qparmspec_def groverReq from "FormalRV/Examples/Grover/GroverLegacy.spec" for "program"
 qparmspec_def shorReq   from "FormalRV/Examples/Shor/ShorLegacy.spec"   for "program"
 qparmspec_def measReq   from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "program"
 qparmspec_def lookupReq from "FormalRV/Examples/Lookup/LookupLegacy.prog" for "program"
 
-/-! ## §0b THE `define` TABLES — **THE HALF THAT USED TO BE THROWN AWAY**
+/-! ## §0b The `define` tables
 
-Until 2026-08-21 these did not exist and could not have: `parseSpecFile` computed each file's
-value-level `DefEnv` and DISCARDED it on the spot, and `qparmspec_def` reflected the `SpecBlock`
-alone.  Every consumer therefore passed `de := []` to `SExpr.evalF`, whose `.app` arm is
-`| none => 0` — and `parseAtom` emits `.app f ps` for ANY name without checking it is declared.  So
-a `.prog` line written in the file's own functions parsed cleanly and MEANT `0`.  Grover's
-`outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` would have read `Pr[…] = 0`: a FALSE claim wearing
-the corpus's words, with no error and no warning.
+`qparmspec_defs` reflects each file's value-level `DefEnv`, so a consumer evaluates a line against
+the file's own functions.  Against `de := []`, `SExpr.evalF`'s `.app` arm is `| none => 0`, and
+`parseAtom` emits `.app f ps` for any name without checking it is declared, so a line written in
+the file's own functions would mean `0`: Grover's `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)`
+would read `Pr[…] = 0`, with no error and no warning.
 
-ONE FILE, ONE PAIR.  `<lane>Req` and `<lane>Defs` are two reads of the SAME path; a consumer that
+One file, one pair.  `<lane>Req` and `<lane>Defs` are two reads of the SAME path; a consumer that
 crosses them (`specOutcomes groverReq lookupDefs …`) is reading one file's line against another
 file's functions, and no type stops it.  §0c pins each table to a distinguishing member of its own
 file, so a crossed pair goes red instead of going unnoticed. -/
@@ -93,16 +74,15 @@ theorem the_other_three_lanes_declare_no_defines :
     djDefs = [] ∧ shorDefs = [] ∧ measDefs = [] :=
   ⟨rfl, rfl, rfl⟩
 
-/-- **AND LOOKUP IS NO LONGER ONE OF THEM** (2026-08-21).  `FormalRV/Examples/Lookup/LookupLegacy.prog` now
-    carries the corpus's nine spec functions, two of them RECURSIVE pairs, so the theorem above
-    went red exactly as it was written to. -/
+/-- Lookup is not one of them: `FormalRV/Examples/Lookup/LookupLegacy.prog` carries the corpus's
+    nine spec functions, two of them recursive pairs. -/
 theorem lookup_defs_are_not_empty : lookupDefs ≠ [] := by
   intro h
   have hw : (lookupDefs.find? (fun p => p.1 == "wordPop")).isSome = true := by rfl
   rw [h] at hw
   simp at hw
 
-/-! ## §0d **EVERY LANE'S `qWidth` PARSES — AND ONE OF THEM DID NOT**
+/-! ## §0d Every lane's `qWidth` parses — and one of them did not
 
 `Ctx.rbase` is `match b.qWidth with | some w => … | none => 0`.  So a declaration line the SPEC
 reader cannot parse does not fail: it yields `qWidth = none`, `rbase = 0`, and `c[j]` silently names
@@ -152,7 +132,7 @@ noncomputable def preAt (b : SpecBlock) (dim : Nat) (e : List (String × Nat)) :
     the migration, and naming it once is what keeps it from being rediscovered per lane. -/
 attribute [local simp] SProp'.holds CmpOp.rel SExpr.evalF Ctx.lookupVar
 
-/-! ## §1 DEUTSCH–JOZSA
+/-! ## §1 Deutsch–Jozsa
 
 `requires 0 < n ∧ n + 1 ≤ dim ∧ rec + n + n ≤ dim ∧ n < rec ∧ a < 2^n` -/
 
@@ -220,7 +200,7 @@ theorem meas_requires_is_not_trivial   : measReq.requires ≠ SProp'.tt :=
 theorem lookup_requires_is_not_trivial : lookupReq.requires ≠ SProp'.tt :=
   fun h => SProp'.noConfusion h
 
-/-! ## §VI THE RECORD OFFSET IS REAL — `c[0,n)` IS NOT `q[0,n)`
+/-! ## §VI The record offset is real — `c[0,n)` is not `q[0,n)`
 
 THE CONTROL THAT WOULD HAVE CAUGHT THE BUG.  `Band.wires` used to match `Space` with `_`, so
 `c[0,n)` and `q[0,n)` returned THE SAME wires and DJ's `outcomes Pr[c[0,n) = a]` measured the three
@@ -276,14 +256,14 @@ theorem c_band_ne_q_band :
       ≠ (Band.range .q (.lit 0) (.var "n")).wires [] 64 djCtx := by
   rw [dj_c_band_is_offset, dj_q_band_is_not_offset]; decide
 
-/-! ## §VII THE STRIDED-SPAN CLAUSE IS LIVE — the control for a SILENT-ZERO parse
+/-! ## §VII The strided-span clause is live — the control for a silent-zero parse
 
-`FormalRV/Examples/Lookup/LookupLegacy.prog`'s clause `posBase + posStride*W ≤ ctrl` was, until 2026-08-20,
-written with U+00B7 (`posStride·W`).  `isIdent` admitted non-ASCII characters so `α` could be a
-variable, so the whole thing lexed as ONE identifier; `Ctx.lookupVar` returns `0` for an unknown
-name without failing; and the clause silently read `posBase + 0 ≤ ctrl`.  Green build, no error.
+`FormalRV/Examples/Lookup/LookupLegacy.prog`'s clause `posBase + posStride*W ≤ ctrl` must be
+written with `*`.  Written with U+00B7 (`posStride·W`), it would lex as one identifier (`isIdent`
+admits non-ASCII characters so `α` can be a variable), `Ctx.lookupVar` would return `0` for the
+unknown name without failing, and the clause would silently read `posBase + 0 ≤ ctrl`.
 
-THIS WITNESS DISCRIMINATES.  At `posBase = 2`, `posStride = 3`, `W = 4`, `ctrl = 3`:
+This witness discriminates.  At `posBase = 2`, `posStride = 3`, `W = 4`, `ctrl = 3`:
   • the BUGGY reading is `2 + 0 ≤ 3` — TRUE, so the precondition would be inhabited here;
   • the CORRECT reading is `2 + 12 ≤ 3` — FALSE.
 So this theorem is exactly the statement that the multiplication is being read. -/

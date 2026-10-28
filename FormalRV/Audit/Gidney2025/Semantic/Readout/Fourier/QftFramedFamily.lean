@@ -1,12 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedLabels
 
 /-!
-The canonical families of the framed `gQftMeasure` readout. After `u` stages the record branch
-`M` is `Σ z Σ s Σ x Σ k [s ≡ M mod 2^u] α(z + 2^dim s) amp_s(u, x, k) |labZ_M z u u x k⟩`: the
-readout word `s` sets the amplitude, the branch key `M` sets the label. Two vector identities
-move the family: the gradient reindexing after a trip (`reindex_core`), and the combination of
-the two top data values at a stage (`hcomb_core`), which is `√2 · amp` when the reading is the
-next bit of `s` and cancels otherwise.
+# Canonical families of the framed `gQftMeasure` readout
+
+This module defines the canonical families of the framed `gQftMeasure` readout. After `u` stages the record
+branch `M` is `Σ z Σ s Σ x Σ k [s ≡ M mod 2^u] α(z + 2^dim s) amp_s(u, x, k) |labZ_M z u u x k⟩`: the
+readout word `s` sets the amplitude, the branch key `M` sets the label. Two vector identities move the
+family: the gradient reindexing after a trip (`reindex_core`), and the combination of the two top data
+values at a stage (`hcomb_core`), which is `√2 · amp` when the reading is the next bit of `s` and cancels
+otherwise.
 -/
 
 set_option autoImplicit false

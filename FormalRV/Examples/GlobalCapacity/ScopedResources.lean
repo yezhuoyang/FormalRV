@@ -1,9 +1,17 @@
 import FormalRV.Examples.GlobalCapacity.Repaired
 import FormalRV.Compile.NativePlan.QecPhysicalCapacity
 
-/-! Actual repaired source through scope admission, native-plan admission and allocation.
-This is the original `Captured.qppm` at its declared n=3 environment. It does not include
-private service overhead or claim universal acceptance of every parameter valuation. -/
+/-!
+# Scoped resource admission of the repaired global-capacity source
+
+This module runs the actual repaired source through scope admission, native-plan admission and
+allocation: `admitted`, `certificate`, `physical_checked` and `reserved_qubits` (46 qubits) hold at
+the declared `environment` n=3 of the original `Captured.qppm`, and changing a global width or dropping
+a gadget or instruction is refused (`changed_global_width_refused`, `dropped_gadget_refused`,
+`dropped_instruction_refused`). It does not include private service overhead or claim universal
+acceptance of every parameter valuation.
+-/
+
 namespace FormalRV.Examples.GlobalCapacity.ScopedResources
 open FormalRV.Compile Repaired
 

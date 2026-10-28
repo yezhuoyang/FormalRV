@@ -1,11 +1,15 @@
-/-
-  FormalRV.Arithmetic.ModMult.ShorOracle.Correctness
-  Semantic correctness of the Shor-layout modmult: WellTyped, the encodeDataZeroAnc
-  action (x -> a*x mod N), and the `MultiplyCircuitProperty` discharge that lets it
-  serve as Shor's ModMulImpl oracle. HEADLINE: modMultInPlaceShor_MultiplyCircuitProperty.
--/
 import FormalRV.Arithmetic.ModMult.ShorOracle.Def
 import FormalRV.Arithmetic.MCPBridge
+
+/-!
+# Semantic correctness of the Shor-layout modular multiplier
+
+This module proves that `modMultInPlaceShor` is well typed at the Shor dimension
+(`modMultInPlaceShor_wellTyped`), that it maps `encodeDataZeroAnc` of `x` to `encodeDataZeroAnc` of
+`(a * x) % N` (`modMultInPlaceShor_correct`), and that it therefore satisfies
+`MultiplyCircuitProperty` (`modMultInPlaceShor_MultiplyCircuitProperty`), which lets it serve as
+Shor's `ModMulImpl` oracle.
+-/
 
 namespace FormalRV.Arithmetic
 
@@ -83,9 +87,8 @@ theorem modMultInPlaceShor_correct
 /-- **HEADLINE: `modMultInPlaceShor` satisfies `MultiplyCircuitProperty`.**
 The compiled `BaseUCom (multBits + (adder_n_qubits (bits+1) + 1))` from
 `Gate.toUCom` satisfies the SQIR-shape modular-multiplication property
-required by `Shor_correct_var` / `Shor_correct`.  This is the structural
-Phase 6 obligation, blocked since Tick 10 (out-of-place vs in-place,
-layout mismatch) and now closed via path (A). -/
+required by `Shor_correct_var` / `Shor_correct`, bridging the in-place
+multiplier's layout to the SQIR encoding through the register swap. -/
 theorem modMultInPlaceShor_MultiplyCircuitProperty
     (bits N a ainv multBits : Nat)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits)

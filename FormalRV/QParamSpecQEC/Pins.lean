@@ -1,40 +1,19 @@
-/-
-  FormalRV.QParamSpecQEC.Pins
-  ───────────────────────────
-  **THE `.qec` RESOURCE OBLIGATION, RUN.**
-
-  `QParamQEC` holds a file to its STRUCTURE.  `QParamSpecQEC` holds it to its COST: every key a
-  `.qec` file writes in `resource { … }` must equal what the parsed program COUNTS.
-
-  Each check is paired with `resourceKeysPresent`.  `specQECCostOK` is a conjunction over the keys
-  a file WRITES, so a file writing none passes trivially — the pairing is what separates "checked"
-  from "claimed nothing".
-
-  AND THE NEGATIVE CONTROLS ARE RUN, NOT ASSERTED.  A checker never seen to REFUSE is not known
-  to check anything.
-
-  ## THE SUBJECT CHANGED, AND THE REASON MATTERS
-
-  This file used to bind `FormalRV/QEC/Exercises/{DJ,Grover,MeasAdder}.qec`.  Those six
-  GENERATED artifacts — 18,956 unrolled lines — are **deleted**, and with them
-  `Exercises/Corpus.lean`, which existed only to bind them.  Three measured reasons:
-
-  * **Their emitter cannot run.**  `scripts/EmitQecExercises.lean:47` reads
-    `FormalRV/QParamSpec/QParam/{nm}.prog`; that directory now holds only `.md`/`.tsv` — the corpus
-    moved to `FormalRV/QParamSpec/Basis/<Paper>/`.  They were the output of a script that no
-    longer resolves its own inputs.
-  * **Their stated provenance was false.**  `Corpus.lean`'s header said they came *"down the whole
-    chain … `Gidney21.compileToQEC` at d = 27"*.  The emitter does not import `EndToEnd`; every
-    occurrence of `compileToQEC` in it is inside a string literal or a docstring.
-  * **They are the wrong KIND of artifact.**  A `.qec` is written and PARSED, never rendered out of
-    a Lean term.  A flat 11,082-line file at one toy parameter point is precisely what the
-    parametric surface exists to replace.
-
-  ⇒ The obligation is re-homed onto `FormalRV/Examples/QECLanguage/cnot_surface_d3.qec`, which is
-  HAND-WRITTEN.  A `resource` line was added to it for exactly this purpose.
--/
 import FormalRV.QParamSpecQEC.Spec
 import FormalRV.QParamSpec.Core.SourceLoad
+
+/-!
+# Checks for the `.qec` resource obligation
+
+This module runs the resource check `specQECCostOK` on
+`FormalRV/Examples/QECLanguage/cnot_surface_d3.qec`, bound by `qec_def` and read with its own `resource`
+line, so that every key the file writes must equal what the parsed program counts. Each check is paired
+with `resourceKeysPresent`, because a file that writes no key passes trivially, and the negative controls
+show that the checker refuses wrong claims. It also records that the flat parser emits no statement for
+`alloc` lines, so the `allocs` count is zero on every parsed `.qec` program and is not evidence.
+
+`QParamQEC` holds a `.qec` file to its structure; `QParamSpecQEC` holds it to its cost. The subject
+is a hand-written file because a `.qec` is written and parsed, never rendered out of a Lean term.
+-/
 
 namespace FormalRV.QParamSpecQEC
 
@@ -42,7 +21,7 @@ open FormalRV.QEC.Kernel FormalRV.QParamQEC
 
 qec_def cnotBody from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 
-/-! ## §1. THE FILE'S OWN `resource` LINE IS READ, NOT TYPED.
+/-! ## §1. The file's own `resource` line is read, not typed.
 
 **THIS SECTION USED TO TRANSCRIBE.**  It read
 
@@ -101,7 +80,7 @@ first. -/
 #guard specQECCostOK cnotBody [("decodes", 4)]  == false
 #guard specQECCostOK cnotBody [("magic", 1)]    == false
 
-/-! ## §4. `allocs` IS REFUSAL-SATISFIABLE ON EVERY `.qec` FILE — pinned as a WARNING.
+/-! ## §4. `allocs` is refusal-satisfiable on every `.qec` file — pinned as a warning.
 
 `09` writes TWO `alloc anc[lo,hi)` lines and the count is ZERO.  The flat parser records those lines
 in `allocd`/`ancTotal` to check the `anc:` header and emits NO `QECStmt` for them, so
@@ -113,7 +92,7 @@ and no file may quote `allocs` as evidence. -/
 
 #guard (costOf cnotBody).allocs == 0
 
-/-! ## §5. THE VACUITY, NAMED.
+/-! ## §5. The vacuity, named.
 
 A file writing NO `resource` line satisfies the obligation.  That is not a defect in the checker —
 it is why `resourceKeysPresent` must be quoted beside it.  Examples 01–08 carry no `resource`
@@ -125,8 +104,7 @@ which is why the `resource` line was added there rather than anywhere else. -/
 
 end FormalRV.QParamSpecQEC
 
--- resource-binding control run 2026-08-24: perturbing cnot_surface_d3.qec `merges: 2`->`3`
--- (with a content change here, per the staleness trap) breaks §1's identity guard AND §2's
--- obligation, exit 1; restoring makes it green.  Before `qec_resource_def` the same perturbation
--- changed NOTHING, because the numbers were transcribed into this file by hand.
+-- The resource numbers are read from cnot_surface_d3.qec by `qec_resource_def`, not transcribed:
+-- changing its `merges: 2` to `3` (with a content change here, since Lake does not track the file)
+-- breaks §1's identity guard and §2's obligation.
 

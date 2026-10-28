@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepReadWeights
 
 /-!
-The whole fourth-loop step on a coherent input family: with its record band forgotten, the step
-is pure. Every input pair keeps its amplitude on labels independent of the readings; the
-comparator's carry phase cancels the add-back readout's wrap phase reading by reading.
+# Whole fourth-loop step on a coherent input family
+
+This module proves the whole fourth-loop step on a coherent input family: with its record band `stepBand`
+forgotten, the step is pure (`step_pure`, `step_whole`). Every input pair keeps its amplitude on labels
+independent of the readings; the comparator's carry phase cancels the add-back readout's wrap phase reading by
+reading.
 -/
 
 set_option autoImplicit false

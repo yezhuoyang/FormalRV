@@ -1,56 +1,32 @@
-/-
-  FormalRV.Shor.Program.Gidney2025PaperCost — the paper's OWN cost model, RECONSTRUCTED AND
-  VALIDATED, as the acceptance criterion for any candidate Gidney-2025 program.
-
-  This file exists because a program was shipped whose Toffoli count was ~94x the paper's, and
-  the gap was *documented and accepted* in a passing `#guard` rather than treated as a defect.
-  That is the mistake this file is here to prevent: the paper's number is encoded once, as a
-  target, and any candidate program is measured against it. A candidate that misses FAILS.
-
-  ## What is new here, and why it matters
-
-  The model is no longer fitted to the single headline "6.5 billion". It is assembled from the
-  paper's own stated per-operation costs and its own symbolic subroutine tally, and then checked
-  against **all seven rows** of the paper's generated cost table (`assets/gen/logical-cost-table.tex`),
-  whose parameters (`ℓ`, `w₄`, `f`, `m`, E(shots)) vary independently between rows. It reproduces
-  every row to within 2.5% — i.e. to the precision of the table's two significant figures.
-
-  That is a much stronger statement than hitting one number, and it is what promotes this file
-  from "a transcription" to "a validated reconstruction".
-
-  ## Source
-
-  Everything is transcribed from `Library/2505.15917/source/main.tex`:
-
-    * main.tex:993  — an `r` qubit ADDITION costs `r − 1` Toffoli (citing gidney2018addition).
-    * main.tex:996  — an `a` qubit address LOOKUP costs `2^a − a − 1` Toffoli (citing babbush2018).
-    * main.tex:998  — an `a` qubit PHASEUP costs `√(2^a) ± O(a)` (citing berry2019qubitization).
-    * tbl:subroutine-tallies (main.tex:1051) — per-subroutine ITERATIONS, register size, address
-      size, and counts of additions / lookups / phaseups.
-    * tbl:symbols (main.tex:1030) — `W_i = ⌈·⌉` definitions and `|P| ≈ nm/(ℓ w₁)`.
-    * `assets/gen/logical-cost-table.tex` — the seven (parameters, Toffolis, E(shots)) rows.
-
-  ## The one place the paper contradicts itself, and how it is resolved
-
-  tbl:subroutine-tallies lists the loop3-BODY and unloop3-BODY address size as `w₃`. The paper's
-  own reference code disagrees: `assets/gen/detailed_example_code.py:190-193` builds the body's
-  lookup address by MERGING two windows,
-
-      Q_l1 = Q_dlog[j * window3a:][:window3a]      # w₃ bits
-      Q_l0 = Q_result[k * window3b:][:window3b]    # w₃ bits
-      Q_l  = (Q_l1 << window3b) | Q_l0             # ← 2·w₃ bits
-
-  so the body reads a `2·w₃` address. (Startup and cleanup read `2·w₃` in the table too, so only
-  the body rows are affected.)
-
-  The cost table settles it. Taking the table's `w₃` gives 0.73x, 0.75x, 0.78x, 0.81x, 0.84x,
-  0.87x, 0.89x of the published Toffoli column across the seven rows — always low, and DRIFTING,
-  which is the signature of a wrong exponent rather than a rounding artifact. Taking the code's
-  `2·w₃` gives 1.007x, 1.025x, 1.010x, 0.989x, 1.023x, 1.003x, 0.996x — flat, and centred on 1.
-
-  So: the CODE is right and the table row is a simplification. `bodyAddr = 2 * w₃` below.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# Gidney 2025's Toffoli cost model, reconstructed and checked against the paper's table
+
+This module encodes the paper's own cost model (arXiv:2505.15917) as the target any candidate Gidney
+2025 program is measured against. It defines the per-operation Toffoli costs the paper states
+(`lookupCost` `2^a − a − 1`, `addCost` `r − 1`, `phaseupCost` `√(2^a)`), one cost-table row `Row`
+with the derived symbols (`W1`, `W3`, `W4`, `PP`, `lenm`), and the per-subroutine tally `rowsOf`,
+`perShot` and `expectedTotal`. Its `#guard`s check that the model reproduces all seven rows of
+`logical-cost-table.tex` within 2.5%, which requires the loop3 body address to be `2·w₃`
+(`bodyAddr`) as the paper's reference code builds it rather than the `w₃` of its tally table. At
+RSA-2048 it fixes the target `paperPerShotToffoli` (709,068,218 per shot, about 6.5 billion over the
+expected shots) and the acceptance test `withinFactor`, and `ourPerShot` predicts the same tally at
+the repository's gadget costs (`ourLookupCost`, `ourAddCost`, `ourPhaseupCost`).
+
+The model is transcribed from the paper source: the per-operation costs at main.tex:993-998, the
+per-subroutine iterations, register and address sizes and operation counts of tbl:subroutine-tallies
+(main.tex:1051), the `W_i = ⌈·⌉` definitions and `|P| ≈ nm/(ℓ w₁)` of tbl:symbols (main.tex:1030), and
+the seven (parameters, Toffolis, E(shots)) rows of `assets/gen/logical-cost-table.tex`, whose parameters
+vary independently between rows, so a fit to the single 6.5 billion headline could not pass.
+
+tbl:subroutine-tallies lists the loop3 and unloop3 body address size as `w₃`, but the reference code
+(`assets/gen/detailed_example_code.py:190-193`) builds the body's lookup address by merging two
+`w₃`-bit windows, `Q_l = (Q_l1 << window3b) | Q_l0`, so the body reads `2·w₃` bits (startup and cleanup
+read `2·w₃` in the table too). The cost table decides it: with `w₃` the model is low on every row by a
+factor that drifts from row to row, the signature of a wrong exponent, while with `2·w₃` the ratios are
+flat around 1.
+-/
 
 namespace FormalRV.Shor.Program.Gidney2025PaperCost
 

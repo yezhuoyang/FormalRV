@@ -2,10 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedRun
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
 
 /-!
-The parsed framed `gQftMeasure` row. Its `assumes` is the canonical family of no stage, its
-`ensures` (with the adders' records unnamed) is the branch `r` of the canonical family of `w`
-stages, and its `given` slot band is the readout records. The amplitudes are evaluated through
-the parsed `qftReadPhase` and `wordRev` defines; the writers write the spectator labels.
+# The parsed framed `gQftMeasure` row
+
+This module reads the parsed framed `gQftMeasure` row. Its `assumes` (`inKet`) is the canonical family of no
+stage, its `ensures` (writer `outW`, with the adders' records unnamed) is the branch `r` of the canonical
+family of `w` stages, and its `given` slot band is the readout records. The amplitudes are evaluated through
+the parsed `qftReadPhase` and `wordRev` defines; the writers write the spectator labels. The later sections
+give the bands and basis columns, the two family columns, and the named wires (`wires_in`, `outW_wires`,
+`rest_perm`).
 -/
 
 set_option autoImplicit false

@@ -1,4 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddCall
+
+/-!
+# The words of the two passes of `gMultiplicationRwLoaded`
+
+This module defines the words of the multiplication's two passes. Pass `0` adds into the register that
+`(m + 0 + 1) % 2` selects and pass `1` into the other one, reading the register pass `0` wrote; the
+source's `geMulP` and `geMulW` name the two results by the parity of `m` (`mulX1`, `mulQN`, layout
+`MulLay`). It proves that each pass admits the word it receives (`mul_adm0`, `mul_adm1`), that after both
+passes the registers hold `geMulP` and `geMulW` (`mul_final`), and composes the passes through any rows
+that fix and write those words (`mul_chainV`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

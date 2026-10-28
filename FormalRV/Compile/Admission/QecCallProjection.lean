@@ -1,11 +1,18 @@
 import FormalRV.Compile.Lowering.Records.CallSubstitution
 
-/-! Scalar argument projection at the QEC-to-system calling boundary.
-Pair full signatures with full actuals before erasing family positions. This reference rule
-checks arity and family argument syntax. It proves exact positional coverage and simultaneous
-caller-environment substitution using the existing index theorem. It does not resolve family
-aliases, prove callee bodies, or assert universal refinement of the OCaml executable.
+/-!
+# Scalar argument projection at the QEC-to-system calling boundary
+
+This module pairs full signatures with full actuals before erasing family positions. The reference rule
+`project` checks arity and family argument syntax (`Valid`: every family argument is a variable);
+`project_sound` and `project_complete` relate it to `Valid`, `scalar_bindings_unique` and `project_names`
+give exact positional coverage, and `projected_environment` / `substitution_correct` give simultaneous
+caller-environment substitution using the existing index theorem. `emitted_position` shows that
+administrative syndrome replacement indexes the emitted scalar list (`scalarNames`), never the full QEC
+list. It does not resolve family aliases, prove callee bodies, or assert universal refinement of the OCaml
+executable.
 -/
+
 namespace FormalRV.Compile.QecCallProjection
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)

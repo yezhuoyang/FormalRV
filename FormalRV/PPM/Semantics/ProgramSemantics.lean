@@ -1,28 +1,19 @@
-/-
-  FormalRV.PPM.Semantics.ProgramSemantics
-  ────────────────────────────────────────
-  Operational (stabilizer-level) semantics for the new PPM program syntax
-  (`Syntax/Program.lean`) — defined BY REUSE of the existing, already-proven
-  machinery (John's directive: "I'm just changing the syntax"):
-
-    • `c = Measure P`  steps the stabilizer by the EXISTING Gottesman update
-      `apply_PPM_pos/neg` (`Semantics/PPMOperational.lean`), via the sparse →
-      dense bridge `PauliProduct.toDense`, and records the outcome in slot `c`.
-    • `frame P` / fired `if … == 1 then …` corrections fold into the Pauli
-      frame via the frame algebra `mulF` (`Syntax/PauliAlgebra.lean`).
-    • `useT[q]` / `useCCZ[a,b,c]` tick the magic audit counters.
-
-  Measurement outcomes are nondeterministic: a run is parametrized by an
-  outcome stream `ω : Nat → Bool` (slot index ↦ outcome), the standard
-  branch-explicit treatment.
-
-  §4 proves the SEMANTICS ↔ RESOURCE reconciliation: the trace lengths of an
-  actual run are EXACTLY the `Resource/PPMCount.lean` counters — the counters
-  honestly predict what an execution does.
--/
 import FormalRV.PPM.Syntax.PauliAlgebra
 import FormalRV.PPM.Semantics.PPMOperational
 import FormalRV.Resource.PPMCount
+
+/-!
+# Operational semantics of PPM programs
+
+This module runs a `PPMProg` of `Syntax/Program.lean` on an `ExecState` holding the Gottesman
+stabilizer, the PPM outcome trace, the accumulated Pauli frame, the higher program's record trace
+and the magic-state counters. `stepStmt` applies a measurement through `apply_PPM_pos` or
+`apply_PPM_neg` on the dense string `PauliProduct.toDense`, folds frame updates and fired
+corrections into the frame with `mulF`, copies an outcome into the record trace for `record`, and
+counts `useT` and `useCCZ`; `run` takes the outcomes from a stream `ω : Nat → Bool`. It proves
+`run_append` and that for every outcome stream the trace lengths of a run equal the counters of
+`Resource/PPMCount.lean` (`run_outs_length`, `run_magicT`, `run_magicCCZ`).
+-/
 
 namespace FormalRV.PPM.Prog
 

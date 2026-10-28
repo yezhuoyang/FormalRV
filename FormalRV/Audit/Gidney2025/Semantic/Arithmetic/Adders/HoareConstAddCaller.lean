@@ -1,12 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 
-/-! Instantiate the conditional-adder row at placement `0` and retain a caller's future records.
+/-!
+# Conditional-adder row at placement `0` for callers
 
-2026-09-16: the row is coherent and spectator-scoped (`HoareConstAddCoherent`); the basis
-cells the add-back chain consumes are read off the ROW through `cells_of_placed` — the row's own
-`assumes` and `ensures` at the one-label amplitude — never through the child chain.  The row
-places the flag below the record band, so the caller now supplies `flag < cb` (every caller's
-flag sits inside its own local scratch). -/
+This module instantiates the conditional-adder row at placement `0` and retains a caller's future records.
+The row is coherent and spectator-scoped (`HoareConstAddCoherent`); the basis cells the add-back chain
+consumes are read off the row through `cells_of_placed`, at the row's own `assumes` and `ensures` with a
+one-label amplitude, never through the child chain (`source_cells`, `input_facts`, `output_facts`,
+`output_no_record`, `frame`). The row places the flag below the record band, so the caller supplies
+`flag < cb` (`layoutAt_of_layout`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

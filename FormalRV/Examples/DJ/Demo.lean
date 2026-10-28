@@ -1,15 +1,15 @@
-/-
-  FormalRV.Examples.DJ.Demo — DEUTSCH–JOZSA: demo instances and regression guards.
-  Program: `FormalRV.QParamSpec.Programs.dj`.  Oracle: `FormalRV.QParamSpec.Oracles.exerciseGadgets` (`djOracle`).
-  Spec: `FormalRV/QParamSpec/SPECS.md` §1.  Maths: `FormalRV/QParamSpec/TUTORIAL.tex` §1.
-
-  ONE PARAMETRIC ORACLE FOR THE WHOLE PROMISE CLASS.  `f_a(x) = a·x mod 2` is a linear
-  functional on 𝔽₂ⁿ, hence identically zero or exactly 2-to-1:
-      a = 0  ⟹  f ≡ 0        CONSTANT
-      a ≠ 0  ⟹  f BALANCED   (|f⁻¹(1)| = 2^{n-1})
-  So the spec's `W` is a condition on a NUMBER, and the two `N` witnesses are `a = 0` and `a = 1`.
--/
 import FormalRV.QParamSpec.Programs
+
+/-!
+# Deutsch–Jozsa demo instances and regression guards
+
+This module instantiates the Deutsch–Jozsa program `FormalRV.QParamSpec.Programs.dj` with the oracle gadgets
+`exerciseGadgets` at `n = 3`: `balancedEnv` (`a = 1`) and `constantEnv` (`a = 0`), giving the circuits
+`djBalancedInst` and `djConstantInst`. The oracle `f_a(x) = a·x mod 2` is constant when `a = 0` and balanced
+otherwise, so one parametric oracle covers the whole promise class. Its `#guard` checks (well-formed calls,
+scoping, non-empty and distinct instances) run the untrusted evaluator and are regression guards, not proofs.
+-/
+
 open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.DJ.Demo

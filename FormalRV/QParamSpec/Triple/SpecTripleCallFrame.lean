@@ -1,56 +1,38 @@
-/-
-  FormalRV.QParamSpec.SpecTripleCallFrame —
-  **THE CALL / FRAME RULE — a CALLEE's row, used INSIDE its caller.**
-
-  `SpecTriple.seqBasisWriter` chains two rows that share ONE binder prefix and ONE middle assertion
-  (`majChain ⨾ umaChainRev ⇒ adder`).  It cannot chain a CALL.  `condAdd` is
-
-      prepMasked(bits, base, cst, flag) ⨾ adder(bits, base) ⨾ prepMasked(bits, base, cst, flag)
-
-  and every callee is stated over ITS OWN binders (`adder`: `∀ u < 2^n . ∀ v < 2^n`, params
-  `n, base`) while the caller runs `∀ u < 2^bits . ∀ f < 2` with the callee's `v := u`,
-  `u := f*cst`, `n := bits` — and with `flag` a wire the callee never names.  Three things are
-  missing from every `seq` rule in `QParamCompose.lean`:
-
-    1. **instantiation** — the callee's `∀`-prefix is INSTANTIATED at values the caller's state
-       carries, and its parameters are looked up in the callee's OWN `Ctx`;
-    2. **the frame** — the callee's `assumes` pins every wire it does not name to `|0⟩` (memory:
-       `the-spec-language-has-no-frame-rule`), so its row says NOTHING about a caller state whose
-       odd band holds `u ≠ 0`.  The caller needs "`C` leaves what it does not touch alone";
-    3. **the middle** — a caller like `condAdd` has NO assertion between its statements; the
-       middle state is the callee's `ensures` PLUS the frame, which is not a `Writer` in the
-       artifact.
-
-  This module answers all three at the CELL level.  A basis writer denotes a projector that is the
-  product of its cells (`writerProj_eq_cellsProj`), so the semantic content of a row is a statement
-  about CELL LISTS, not about `Writer` syntax:
-
-      CellStep dim C L M  :=  ∀ ρ, satCells L ρ → satCells M (c_eval C ρ)
-
-  `CellStep` composes by function application (`CellStep.seq`).  A callee's row yields, at any
-  instance of its binders, `∀ p ∈ cells(post), π g₀ p.1 = p.2` where `g₀` is the canonical state
-  of its `assumes` and `π` is the circuit's basis action (`specTriple_meets`).  The call rule
-  `CellStep.ofCall` turns that one fact about one state into a `CellStep` for EVERY caller state
-  supported on a cell list `L` that fixes the callee's input, provided:
-
-    * `W` (the callee's footprint — the wires `π` may read or write) is named by the callee's
-      `assumes` (`hW`) — this is exactly the `|0⟩`-pinning made explicit: the callee's row holds
-      only where the caller's state fixes every footprint wire;
-    * `π` is congruent on `W` and the identity off `W` (`hcongr`, `hframe`) — the locality of the
-      lowered circuit (`applyNat_congr_within`, `applyNat_frame_out`);
-    * the caller's post `M` is the callee's post inside `W` (`hpostW`) and the caller's pre `L`
-      outside `W` (`hpostF`) — the framed post.
-
-  Every hypothesis is about the PARSED writers' cells; the caller's row is then
-  `specTriple_of_cellStep`, whose input is the parsed `assumes` and whose output is the parsed
-  `ensures`.  If a callee's `ensures` were wrong, `hpostW` would not close — that is the whole
-  point: the top row is now SENSITIVE to the gadget specs below it.
-
-  The semantic core is the same basis expansion as `satisfiesWriter_chain`; the only new step is
-  `hmeet`, where the label's image is read off `π g₀` inside `W` and off the label itself outside.
--/
 import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.QParamSpec.Hoare
+
+/-!
+# Call and frame rule for using a callee's spec row in its caller
+
+This module composes a callee's spec row inside a caller that instantiates the callee's binders at values
+its state carries and holds wires the callee never names. It works on cell lists: `satCells` says a state
+meets every cell (`satisfiesWriter_iff_satCells`), `CellStep` is the cell-level Hoare step with
+`CellStep.seq`, and `IsPairChannel` covers the circuits that conjugate basis pairs by a basis action. The
+call rule is `CellStep.ofCall`, the bridges to `specTriple` are `specTriple_meets` and
+`specTriple_of_cellStep`, and `WindowLocal` packages a callee's footprint. It also gives the cell
+decoders a use site needs, the loop rule on cells, and controls showing that the frame and window
+hypotheses are needed.
+
+`SpecTriple.seqBasisWriter` chains two rows that share one binder prefix and one middle assertion; it
+cannot chain a call. In `condAdd = prepMasked ⨾ adder ⨾ prepMasked` each callee is stated over its own
+binders and parameters, which the caller instantiates (`adder`'s `v := u`, `u := f*cst`, `n := bits`),
+and the caller holds a `flag` wire the callee never names. A call rule needs three things the `seq`
+rules lack: instantiation of the callee's binders, a frame (the callee's `assumes` pins every wire it
+does not name to `|0⟩`, so its row alone says nothing about such wires), and a middle state (the
+callee's `ensures` plus the frame, which is not a `Writer` of the program).
+
+All three are handled at the level of cell lists, since a basis writer's projector is the product of
+its cells (`writerProj_eq_cellsProj`). `CellStep dim C L M` means every state meeting the cells `L` is
+sent to a state meeting `M`. From a callee row, `specTriple_meets` gives that `π g₀` meets every cell
+of the callee's post, where `g₀` is the canonical state of its `assumes` and `π` the circuit's basis
+action. `CellStep.ofCall` lifts this one fact to every caller state on a cell list `L` that fixes the
+callee's input, provided the footprint `W` is named by the callee's `assumes` (`hW`), `π` is congruent
+on `W` and the identity off it (`hcongr`, `hframe`; the locality lemmas `applyNat_congr_within` and
+`applyNat_frame_out`), and the caller's post `M` is the callee's post inside `W` (`hpostW`) and the
+caller's pre outside it (`hpostF`). The caller's row is then `specTriple_of_cellStep`, from the parsed
+`assumes` to the parsed `ensures`, so a wrong callee `ensures` makes `hpostW` fail. The semantic core is
+the basis expansion of `satisfiesWriter_chain`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -69,7 +51,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 open Matrix
 
-/-! ## §1  STATES IN A CELL LIST, AND THE CELL-LEVEL HOARE STEP -/
+/-! ## §1  States in a cell list, and the cell-level Hoare step -/
 
 /-- `ρ` lies in the joint eigenspace of the cells `L` — `cellsProj L` fixes it. -/
 def satCells (dim : Nat) (L : List (Nat × Bool)) (ρ : DensityMat dim) : Prop :=
@@ -121,7 +103,7 @@ theorem satCells_of_sub (dim : Nat) (L M : List (Nat × Bool))
       · rw [cellsInd_eq_zero_of_ne_one _ _ hj, mul_zero, zero_mul] at he; exact he
     rw [hz, zero_smul, zero_smul]
 
-/-! ## §2  PURE BASIS STATES: `satCells` IS "MEETS EVERY CELL" -/
+/-! ## §2  Pure basis states: `satCells` is "meets every cell" -/
 
 /-- a pure basis state in `L` meets every cell of `L`. -/
 theorem meets_of_satCells_pure (dim : Nat) (L : List (Nat × Bool))
@@ -220,7 +202,7 @@ theorem IsPairChannel.pure {dim : Nat} {C : BaseCom dim} {π : BasisFn → Basis
     c_eval C (pureOf dim g) = pureOf dim (π g) :=
   h g g
 
-/-! ## §4  THE CALL RULE, SEMANTIC -/
+/-! ## §4  The call rule, semantic -/
 
 /-- **ONE CALLEE STATE, PLUS LOCALITY, GIVES THE STEP ON EVERY CALLER STATE.**
 
@@ -276,7 +258,7 @@ theorem CellStep.ofCall {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
       · rw [cellsInd_eq_zero_of_ne_one _ _ hj, mul_zero, zero_mul] at he; exact he
     rw [hz, zero_smul, zero_smul]
 
-/-! ## §5  THE TWO BRIDGES TO `specTriple` -/
+/-! ## §5  The two bridges to `specTriple` -/
 
 /-- **A CALLEE'S ROW, READ AS CELLS.**  Under the callee's own binders: its `ensures` cells are
     met by `π` of its canonical `assumes` state.  (`hdim` is discharged per instance from the
@@ -401,7 +383,7 @@ theorem cellsEq_ketConst_one (de : DefEnv) (fuel : Nat) (c : Ctx) (bit : Bool) (
     writerCells de fuel c (.ketConst bit b) = [(w, bit)] := by
   simp [writerCells, hb, List.zipIdx]
 
-/-! ## §7  DELETE-THE-HYPOTHESIS CONTROLS
+/-! ## §7  Delete-the-hypothesis controls
 
 Each drops ONE hypothesis of `CellStep.ofCall` and exhibits a refutation on `dim = 2`. -/
 
@@ -485,7 +467,7 @@ theorem control_drop_hW :
     have := meets_of_satCells_pure 2 _ (by simp) _ h (1, false) (by simp)
     exact absurd this (by decide)
 
-/-! ## §8  `WindowLocal` — THE FOOTPRINT AS ONE OBJECT
+/-! ## §8  `WindowLocal` — the footprint as one object
 
 `CellStep.ofCall` takes the footprint's two halves (`hcongr`, `hframe`) separately.  Every
 gadget above `adder` is a SEQUENCE of window-local actions on the SAME window (or on a smaller
@@ -580,7 +562,7 @@ theorem CellStep.conseq {dim : Nat} {C : BaseCom dim} {L M : List (Nat × Bool)}
   Hoare.Triple.conseq (satCells_of_sub dim L' L hL'dim hL)
     (satCells_of_sub dim M M' hMdim hM) h
 
-/-! ## §9  THE LOOP RULE ON CELLS
+/-! ## §9  The loop rule on cells
 
 An ascending `for` lowers to `(List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip`
 (`toBaseCom_unrollAsc`).  If the body at trip `k` sends the cell list `L k` to `L (k+1)`, the loop

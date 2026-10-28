@@ -1,9 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 
 /-!
-The former zero-table counterexample input. The repaired source rejects this environment;
-its actual execution is retained as a regression for the missing original requirements.
-The modulus is 15 = 3 * 5, and both factor roots are nontrivial.
+# Zero-table regression: the witness environment
+
+This module defines the zero-table input environment of GE2021: `dim = 279`, the scalar parameters
+`params` (`bits = 4`, `N = 15`), the all-zero tables `arrays` and the shared `context` built from
+`geTopReq`. The modulus is `15 = 3 * 5`, and both factor roots are nontrivial. The source's requirements
+reject this environment; its actual execution is a regression for the original missing requirements, and
+`ZeroTableLoop`, `ZeroTableOutcome` and `ZeroTablePreparation` build on it.
 -/
 
 set_option autoImplicit false

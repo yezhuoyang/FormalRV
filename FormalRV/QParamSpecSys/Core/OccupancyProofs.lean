@@ -2,10 +2,15 @@ import FormalRV.QParamSpecSys.Core.Schedule
 import FormalRV.Verifier.ProofGate
 
 /-!
-Soundness of the pairwise occupancy check, including every index of an inclusive site range.
-The checking view expands ranges only at the supplied finite parameter point. Its list size grows
-with those evaluated widths; the program AST stays parametric. `occsOf` still excludes background
-extraction and uses representative-loop windows, so it does not certify every program iteration.
+# Soundness of the pairwise occupancy check
+
+This module proves the pairwise occupancy check sound, including every index of an inclusive site range:
+`occDisjoint_iff_pairwise`, `occDisjoint_overlap_pairs`, `siteExclusive_sound` and
+`siteExclusive_overlap_pairs`, with the examples `range_overlap_refused`, `task_sites_expand_range` and
+`count_allocation_overlap_refused`. The checking view expands ranges only at the supplied finite
+parameter point, so its list size grows with those evaluated widths while the program AST stays
+parametric. `occsOf` excludes background extraction and uses representative-loop windows, so it does
+not certify every program iteration.
 -/
 
 namespace FormalRV.QParamSpecSys.OccupancyProofs

@@ -1,52 +1,38 @@
-/-
-  FormalRV.QEC.LPCssCondition — toward a PARAMETRIC (native-free) proof that the lifted-
-  product LP codes (lp16/lp20) satisfy the CSS condition `H_X H_Z^T = 0`.
-
-  Track (b) of the validity programme: the strengthened verifier's no-native acceptance
-  forbids `decide`/`native_decide` on the 2610/4350-column matrices, so `code.valid`
-  (= well_shaped ∧ css_condition) must be proven algebraically.  The CSS cancellation of the
-  lifted product rests on ONE structural fact — the GF(2) transpose of a lifted circulant
-  block equals the lift of the ring conjugate:
-
-      circulant ℓ (circDagger ℓ p) = transpose (circulant ℓ p) ℓ
-
-  currently only `decide`-verified on instances.  This file proves it GENERICALLY (for
-  reduced exponent supports `p`, which the real seeds satisfy), via the modular-negation
-  bijection `e ↦ (ℓ−e) mod ℓ`.
-
-  ## §10 — WHY THE CANCELLATION NEEDS NO CONVOLUTION MACHINERY
-
-  `css_condition` is `∀ hxrow hzrow, dotBit hxrow hzrow = false`, and `dotBit` is the PARITY of
-  the overlap count.  So the entire condition is one arithmetic fact: **the overlap of two
-  lifted rows is even.**
-
-  §10 proves the decomposition that makes that fact reachable: a lifted row is a concatenation
-  of `ℓ`-wide circulant rows, so the overlap of two lifted rows is the SUM of the
-  per-ring-column overlaps (`overlap_liftRow`).  That moves the statement off `n` GF(2) columns
-  (2610–5278) and onto `rA · nA` RING columns (21, or 15 for the processor seed) — the
-  difference between an obligation algebra can discharge and one it cannot.
-
-  And the cancellation itself is then elementary.  For `Hx = [A ⊗ I | I ⊗ A†]` against
-  `Hz = [I ⊗ A | A† ⊗ I]`, the two halves contribute `A[a][s]·(A[t][u])†` and
-  `(A[t][u])†·A[a][s]` — the SAME ring element, since `circMul` is commutative (§4).  Two equal
-  contributions sum to zero in characteristic 2.  The cancellation is `2x = 0`; no convolution
-  coefficient is ever needed.
-
-  **WHAT REMAINS, AS A NAMED OBJECT.**  `LPOverlapEven` (§10) is that per-ring-column sum
-  being even, stated with a type rather than as a sentence in this header.  Discharging it is
-  index bookkeeping through `pKron`/`pHcat` (for which §6's `getElem?_flatMap_uniform` and §7's
-  `liftMat_entry` are the tools) — arithmetic on the seed, not on the code.
-
-  NOTHING HERE IS SIZE-DEPENDENT.  Every theorem binds `ℓ` and the seed, so each holds at
-  `n = 5278` exactly as at `n = 15`.  That is the point: `decide` is out of reach at the paper's
-  scale and `native_decide` is forbidden, so the only route is algebra that does not compute.
-
-  Needs `Mathlib.Tactic.SplitIfs`.  No `sorry`, no `axiom`, no `native_decide`.
--/
-
 import FormalRV.QEC.FrontendAlgebraic
 import FormalRV.Verifier.ProofGate
 import Mathlib.Tactic.SplitIfs
+
+/-!
+# Parametric well-shapedness and CSS structure of lifted-product codes
+
+This module works toward a proof, without `decide` or `native_decide` on the full matrices, that the
+lifted-product codes satisfy `code.valid` (well-shapedness and the CSS condition `H_X H_Z^T = 0`).
+It proves that the GF(2) transpose of a lifted circulant is the lift of the ring conjugate
+(`circulant_circDagger_eq_transpose`, for reduced exponent supports), that `circMul` is commutative
+(`circMul_comm`), that the lifted product is well shaped (`liftedProduct_well_shaped`), and that the
+overlap of two lifted rows is the sum of the per-ring-column overlaps (`overlap_liftRow`), and it
+states the remaining CSS obligation as the definition `LPOverlapEven`. It also derives the
+stabilizer weight of every lifted row from one ring-size check
+(`liftMat_row_weight_of_ringRowsUniform`). Every theorem binds `ℓ` and the seed, so it holds at
+every code size; `LPInstancesValid` instantiates `liftedProduct_well_shaped` at the paper codes.
+
+The paper codes have 2610 to 5278 columns, where `decide` is out of reach and `native_decide` is
+not accepted, so the route is algebra that never computes on a matrix. The structural fact is
+`circulant ℓ (circDagger ℓ p) = transpose (circulant ℓ p) ℓ`, proved through the modular-negation
+bijection `e ↦ (ℓ - e) % ℓ` on exponents (§2, §3).
+
+## The CSS cancellation
+
+`css_condition` asks that `dotBit` of every X-row and Z-row be false, and `dotBit` is the parity of
+the overlap count, so the condition is that the overlap of two lifted rows is even
+(`dotBit_eq_false_of_even`). A lifted row concatenates one `ℓ`-wide circulant row per ring column,
+so `overlap_liftRow` turns that overlap into a sum over the `rA · nA` ring columns of the seed
+instead of the `n` GF(2) columns. For `Hx = [A ⊗ I | I ⊗ A†]` against `Hz = [I ⊗ A | A† ⊗ I]` the
+two halves contribute `A[a][s]·(A[t][u])†` and `(A[t][u])†·A[a][s]`, the same ring element by
+`circMul_comm`, so the sum is `2x = 0`. The evenness itself, `LPOverlapEven`, is not proved here:
+what remains is index bookkeeping through `pKron` and `pHcat`, for which `getElem?_flatMap_uniform`
+(§6) and `liftMat_entry` (§7) are the tools.
+-/
 
 namespace FormalRV.QEC.Algebraic
 
@@ -474,7 +460,7 @@ def LPOverlapEven (ℓ : Nat) (A : List (List Circ)) (rA nA : Nat) : Prop :=
       (fun q => (((circulant ℓ q.1).getD r []).zip
         ((circulant ℓ q.2).getD r' [])).countP (fun p => p.1 && p.2))).sum % 2 = 0
 
-/-! ## §11. STABILIZER WEIGHT — A CONCRETE PROPERTY OF THE REAL CODES, AT FULL SIZE.
+/-! ## §11. Stabilizer weight — a concrete property of the real codes, at full size.
 
 The paper's Extended Data Table `tab:all_codes` gives a "Weight" column: 8 for the processor seed,
 10 for all three memory seeds.  It is not decoration — the paper says the stabilizer weight "is
@@ -630,12 +616,12 @@ theorem liftMat_row_weight_of_ringRowsUniform (ℓ w : Nat) (A : List (List Circ
   · exact monomialRow_of_B ℓ prow ((Bool.and_eq_true _ _).mp ((List.all_eq_true.mp h) prow hp)).1
   · exact of_decide_eq_true ((Bool.and_eq_true _ _).mp ((List.all_eq_true.mp h) prow hp)).2
 
-/-! ## §12. THE GATE.
+/-! ## §12. The gate.
 
 THIS FILE WAS UNGATED.  Every theorem in it — including `liftedProduct_well_shaped`, which is
 what gives `lp16`/`lp20`/`lp24`/`lpproc` their well-shapedness at 2610–5278 columns without a
-`decide` — carried no `#verify_clean`.  The header's "no `sorry`, no `axiom`, no `native_decide`"
-was a comment, not a check. -/
+`decide` — carried no `#verify_clean`.  A "no `sorry`, no `axiom`, no `native_decide`" note in a
+comment is not a check. -/
 
 #verify_clean subMod
 #verify_clean negMod

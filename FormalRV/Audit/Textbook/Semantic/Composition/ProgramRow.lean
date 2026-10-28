@@ -1,39 +1,40 @@
-/-
-  **THE `shor` PROGRAM ROW OF `FormalRV/Examples/Shor/Shor.prog` — REDUCED TO ONE GOAL.**
-
-  **THIS FILE DOES NOT CLOSE THE `shor` ROW, AND IS NAMED SO THAT THE LEDGER AGREES.**
-  `shor_row_given_all_bands` concludes `specTriple shShorReq …` but ASSUMES `hzero` on all three
-  bands — including band 2, `[m+bits, m+4*bits+3)`, which is exactly the open `ShorWorkClean`.
-  It was called `shor_correct` in the scratch draft.  `scripts/surveys/survey_basis_rows.py` keys a row on
-  the stem `<block>_correct` and checks only that the STATEMENT applies `specTriple` to the block's
-  `Req` — it never inspects hypotheses — so shipping that name would have reported `shor` as
-  PROVED while band 2 was assumed.  That is the false-green class `c8f7ddb1` had to remove once
-  already.  **Do not restore the `_correct` stem until `ShorWorkClean` is discharged.**
-
-  ## WHAT IS ACTUALLY PROVED HERE (all `#print axioms`-clean, no sorry/axiom/native_decide)
-  * `prog_def shProgC` — the `shor` PROGRAM block, bound.  The lane had `prog_env shGadgets` but no
-    `prog_def`, because `shor` is a `program` block and `GadgetEnv.find shGadgets "shor" = none`.
-  * `shProgC_eq` — the parse pinned to a written term by `rfl` (depends on NO axioms).
-  * `sh_obligation` — the row's obligation, in the shape the proof consumes.
-  * bands 1 and 3 of the `ensures`'s three.
-  * `kf_of_straightLine` — a REUSABLE rule, not a `shor` lemma: it promotes any
-    (`straightLine` + `toGate?` + `Gate.WellTyped W`) triple to `KF` at every wire `≥ off + W`.
-  * `shorLoopClean` — **GOAL 1, DISCHARGED**, at `G = F + 20`.
-  * `shor_row_one_goal` — the row from exactly ONE remaining hypothesis, `ShorWorkClean`.
-
-  ## GOAL 2 (`ShorWorkClean`) IS UNCOMPUTED, NOT MERELY UNPROVED
-  `cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels ONLY when the
-  accumulator is `< N`.  So a per-wire `∀ρ` claim is FALSE there.  Closing it needs the
-  modular-exponentiation `< N` invariant carried across the whole `nparH` superposition;
-  `modMulMCP_channel` is `pureOf → pureOf` only and nothing composes it over a superposition.
-
-  ✅ §11 — this block's `requires` WAS unsatisfiable as parsed (`∀ r < N` distributed over a
-  `requires` asserting `0 < r`). REPAIRED in `Shor.prog` by making `BasicSetting` the ANTECEDENT
-  of an implication, which is what the block meant. `sh_pre_is_satisfiable` +
-  `sh_antecedent_is_met_at_r_eq_2` are the anti-vacuity witnesses.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 import FormalRV.Examples.Grover.Readout
+
+/-!
+# Textbook Shor: the `shor` program row of `Shor.prog`, reduced to one goal
+
+This module binds the `shor` program block of `Shor.prog` and reduces its row to one remaining hypothesis.
+`prog_def shProgC` binds the block (a `program` block, which `GadgetEnv.find shGadgets "shor"` does not
+return), and `shProgC_eq` pins the parse to a written term by `rfl`. `sh_obligation` states the row's
+obligation in the shape the proof consumes, and `shor_row_given_all_bands` concludes
+`specTriple shShorReq …` assuming `hzero` on all three bands of the `ensures`. `kf_of_straightLine` is a
+reusable rule: it promotes any `straightLine` + `toGate?` + `Gate.WellTyped W` triple to `KF` at every wire
+`≥ off + W`. `shorLoopClean` discharges goal 1 (`ShorLoopClean`) at `G = F + 20`, and `shor_row_one_goal`
+gives the row from exactly one remaining hypothesis, `ShorWorkClean` (band 2, `[m+bits, m+4*bits+3)`).
+`RowClose` builds on it.
+
+## Naming
+
+This module does not close the `shor` row, and no theorem here carries the `shor_correct` stem: the
+survey script keys a row on the stem `<block>_correct` and checks only that the statement applies
+`specTriple` to the block's `Req`, never its hypotheses, so that name would report `shor` as proved while
+band 2 is assumed.
+
+## Goal 2 (`ShorWorkClean`)
+
+`cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels only when the accumulator is
+`< N`, so a per-wire `∀ρ` claim is false there. Closing it needs the modular-exponentiation `< N` invariant
+carried across the whole `nparH` superposition; `modMulMCP_channel` is `pureOf → pureOf` only. §13 records
+why no per-wire rule can do it, what exists, and the four gaps (G2-1) to (G2-4) in dependency order.
+
+## The `requires`
+
+The block's `requires` makes `BasicSetting` the antecedent of an implication under `∀ r < N`;
+`sh_pre_is_satisfiable` and `sh_antecedent_is_met_at_r_eq_2` are the anti-vacuity witnesses, and §12i
+checks the new column at the smallest legal setting.
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 open FormalRV.QParamSpec.BasisTransport
@@ -139,7 +140,7 @@ theorem sh_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
               (Ket.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW)
                 * (Ket.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW))ᴴ)) := rfl
 
-/-! # §4 THE THREE BANDS, AS ONE-SIDED SUPPORT -/
+/-! # §4 The three bands, as one-sided support -/
 
 /-- folding `setAt _ false` over wires that are ALREADY `false` changes nothing.
     the companion of `Meaning.foldl_setAt_false`, which needs the WHOLE assignment false. -/
@@ -232,7 +233,7 @@ theorem shAssW_basis (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
   simp only [FormalRV.QParam.Ex1.bandAssign]
   rw [if_neg (by omega)]
 
-/-! # §6 **THE ROW, REDUCED TO ITS PER-WIRE RELEASE FAMILY** -/
+/-! # §6 The row, reduced to its per-wire release family -/
 
 theorem shor_row_given_all_bands (de : DefEnv) (F : Nat) (c : Ctx) (dim m bits rec R : Nat)
     (C : BaseCom dim)
@@ -557,7 +558,7 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
   show EZ dim (0 + (0 + i)) ((rec + m) + i) [] _ 0 _
   simpa [nexpr_eval, shorEnv] using hEZ
 
-/-! # §9 **THE ROW, REDUCED TO EXACTLY TWO GOALS** -/
+/-! # §9 The row, reduced to exactly two goals -/
 
 /-- **GOAL 1 — ✅ DISCHARGED IN §12g (`shorLoopClean`), at `G = F + 20`.**  The modmult loop
     preserves cleanliness at every wire at or above `m+4·bits+3`.  A FRESHNESS fact: nothing in the
@@ -615,7 +616,7 @@ theorem shor_row_reduced (de : DefEnv) (F : Nat) (c : Ctx)
     exact kz_shProgC (dim := dim) (q := q) m bits N aa ainv rec G (by omega)
       (fun w hw => by omega) (hloop q h3.1) C hC _ hin
 
-/-! # §10 ANTI-VACUITY — THE LOWERING EXISTS AT THE SMALLEST `requires`-LEGAL SETTING
+/-! # §10 Anti-vacuity — the lowering exists at the smallest `requires`-legal setting
 
 `m = 4, bits = 3, N = 3, a = 2, ainv = 2, rec = 19, dim = 27` is FORCED by the block's own
 `requires`: `N² < 2^m ≤ 2N²` gives `9 < 16 ≤ 18`, `2N ≤ 2^bits` gives `6 ≤ 8`, `0 < a < N` with
@@ -630,38 +631,31 @@ theorem sh_lowers_at_the_smallest_legal_setting :
       ∧ 0 < FormalRV.QParamSpec.comOps C :=
   ⟨_, rfl, by decide⟩
 
-/-! # §11 ✅ **A VACUITY DEFECT, FOUND AND REPAIRED — `shor`'s `requires` USED TO BE UNSATISFIABLE**
+/-! # §11 `shor`'s `requires` is satisfiable: the order condition is an antecedent
 
-**THE DEFECT.**  The block opens `∀ r < N .` and its `requires` USED TO READ
-`0 < m ∧ BasicSetting(a, r, N, m, bits) ∧ …`.  `BasicSetting` expands through `Order(a, r, N)`
-whose first conjunct is `0 < r`, and `SpecBlock.pre` applies the binder prefix to the WHOLE
-`requires` — so `pre` read *"for EVERY `r < N`: `0 < r` and …"*, which is FALSE at `r = 0`, at
-every `N > 0`, and `N > 0` is forced by the same line (`0 < a ∧ a < N`).
-⇒ `specSat shShorReq …`, whose shape is `∀ dim e, b.pre … → …`, was **VACUOUSLY TRUE**, and no
-proof of it said anything about the program.  A theorem `sh_pre_is_unsatisfiable` used to stand
-here and PROVED that.
-
-✅ **THE REPAIR (owner decision, 2026-08-25): fix the `.prog` text, not the language.**  The order
-condition is a HYPOTHESIS about `r`, not an assertion true of every `r`, so it is now the
-ANTECEDENT of an implication:
+The block opens `∀ r < N .`, and `SpecBlock.pre` applies the binder prefix to the whole
+`requires`.  `BasicSetting` expands through `Order(a, r, N)`, whose first conjunct is `0 < r`.  As a
+conjunct of the `requires`, `pre` would read *"for every `r < N`: `0 < r` and …"*, which is false at
+`r = 0` for every `N > 0` (and `N > 0` is forced by `0 < a ∧ a < N`), so `specSat shShorReq …`
+(shape `∀ dim e, b.pre … → …`) would be vacuously true.  The order condition is a hypothesis about
+`r`, not an assertion true of every `r`, so the `.prog` text writes it as the antecedent of an
+implication:
 
     requires   BasicSetting(a, r, N, m, bits)
                →  0 < m  ∧  CircuitSizing(N, bits)  ∧  …
 
-which is also what the block MEANT: *"if `r` is the order of `a` mod `N`, then …"* — Shor's theorem.
-The language already had `→` (`Parser.lean:902` parses it to `SProp'.imp`, `QParamExpr.lean:496`
-gives it implication semantics) and `Order` itself already used it, so this needed no language
-change and no new syntax.  Binder-scope was NOT changed: 60 of the design corpus's 75 blocks open
-with a binder and a `requires`-scoping change would silently reinterpret every one of them.
+which is what the block means: *"if `r` is the order of `a` mod `N`, then …"* — Shor's theorem.
+The language's `→` parses to `SProp'.imp`, which has implication semantics, and `Order` itself uses
+it, so this needs no new syntax.  Binder scope is unchanged: 60 of the design corpus's 75 blocks
+open with a binder, and a `requires`-scoping change would reinterpret every one of them.
 
-**AND THE REPAIR IS WHY THE WITNESS BELOW IS CHEAP.**  The consequent mentions `m`, `bits`, `N`,
-`a`, `ainv`, `rec`, `dim` — and **no `r`**.  So `pre` (a `∀ r < N` of an implication) follows from
-the consequent alone, at every `r`, whether or not the antecedent holds.  The old shape could not
-be discharged this way at any `r`, which is exactly what made it unsatisfiable.
+This is also why the witness below is cheap.  The consequent mentions `m`, `bits`, `N`, `a`,
+`ainv`, `rec`, `dim` and no `r`, so `pre` (a `∀ r < N` of an implication) follows from the
+consequent alone, at every `r`, whether or not the antecedent holds.
 
-`shor` is the ONLY block in `Shor.prog` whose `requires` constrained its own binder variable;
+`shor` is the only block in `Shor.prog` whose `requires` constrains its own binder variable;
 every other block's binder (`u`, `v`, `x`, `f`, `d`) is unmentioned by its `requires`.
-The `define`s are MACRO-EXPANDED by the reader, not stored: `shDefs.find? "Order"` and
+The `define`s are macro-expanded by the reader, not stored: `shDefs.find? "Order"` and
 `shDefs.find? "BasicSetting"` are both `none`, and the parsed `requires` carries
 `SProp'.imp (SProp'.and …) …` with `SProp'.cmp .lt (.lit 0) (.var "r")` inline in the antecedent. -/
 
@@ -715,7 +709,7 @@ theorem sh_antecedent_is_met_at_r_eq_2 :
   intro s hs hs0
   interval_cases s <;> norm_num
 
-/-! # §12 **GOAL 1, DISCHARGED — THE `ShorLoopClean` FRESHNESS CALCULUS**
+/-! # §12 Goal 1, discharged — the `ShorLoopClean` freshness calculus
 
 **§8's DIAGNOSIS WAS WRONG.**  It said the loop row was blocked because "the tree has no
 `toBaseCom`-at-nonzero-offset transport for `modMulMCP`; every `_lower_G`/`_lower_gate` lemma is
@@ -747,7 +741,7 @@ open FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 
-/-! ## §12a  `Gate.WellTyped` DECOMPOSES OVER THE LOOP FOLDS -/
+/-! ## §12a  `Gate.WellTyped` decomposes over the loop folds -/
 
 theorem wellTyped_foldl_seq (W : Nat) (cell : Nat → Gate) :
     ∀ (ks : List Nat) (g0 : Gate),
@@ -781,7 +775,7 @@ theorem wellTyped_foldr_seq (W : Nat) (cell : Nat → Gate) :
         · exact h.1
         · exact hks j hj'⟩
 
-/-! ## §12b  `FreshC` COMPOSES OVER THE TWO `Com.useq` FOLDS -/
+/-! ## §12b  `FreshC` composes over the two `Com.useq` folds -/
 
 theorem freshC_foldl_useq {dim q : Nat} (cell : Nat → BaseCom dim) :
     ∀ (ks : List Nat) (c0 : BaseCom dim), FreshC dim q c0 →
@@ -805,7 +799,7 @@ theorem freshC_foldr_useq {dim q : Nat} (cell : Nat → BaseCom dim) :
       intro c0 h hc
       exact ⟨hc k (by simp), ih _ h (fun j hj => hc j (by simp [hj]))⟩
 
-/-! ## §12c **THE ONE GENERIC RULE**
+/-! ## §12c The one generic rule
 
 `straightLine c` + `c.toGate? env aenv = some g` + `Gate.WellTyped W g` + `off + W ≤ q`
 ⇒ `KF dim q aenv env off c`.
@@ -960,7 +954,7 @@ theorem kf_of_straightLine {dim q W : Nat} (aenv : ArrEnv) :
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
-/-! ## §12d  THE GENERAL `.ctrl` ARM, PACKAGED
+/-! ## §12d  The general `.ctrl` arm, packaged
 
 `FormalRV.Examples.Grover.Ancilla.kf_ctrl_general` is stated POINTWISE (body command in, compiled command out), because
 `Circ.toBaseCom` special-cases `.ctrl _ (.Rz _ _)` BEFORE its general arm, so a `KF`-to-`KF` form
@@ -986,7 +980,7 @@ theorem kf_ctrl_embed {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
       rw [hbc] at hC'
       exact kf_ctrl_general hq (FormalRV.QParamSpec.BasisAncillaFreshness.kf_embed hb) bc hbc C hC'
 
-/-! ## §12e  `modMulMCP` IS FRESH ABOVE ITS OWN DECLARED WIDTH `4·bits+3`
+/-! ## §12e  `modMulMCP` is fresh above its own declared width `4·bits+3`
 
 Three statements: two `encodeAdapter`s at the block's base and one `modMulInPlace` under
 `@ shift(bits)`.  `straightLine` EXCLUDES `.embed`, so the middle one cannot go to §12c whole —
@@ -1057,7 +1051,7 @@ theorem kf_modMulMCP_gen {dim q : Nat} (env envL : VarEnv) (F : Nat) (e1 e2 e3 e
   rw [mcp_call_lits env F e1 e2 e3 e4, hbits]
   exact kf_modMulMCP_call env envL F bits _ _ _ off hb1 hq
 
-/-! ## §12g **GOAL 1 — `ShorLoopClean`, PROVED**
+/-! ## §12g Goal 1 — `ShorLoopClean`, proved
 
 The fuel is `F + 20` and that is FORCED, not chosen: `elabAt` spends one unit at the `forRange`, one
 at the `ctrl` and one at the `embed`, so the `modMulMCP` call sits at `(F+20+10) - 3 = F+27`, which
@@ -1088,7 +1082,7 @@ theorem shorLoopClean (dim m bits N aa ainv rec F : Nat) (hb1 : 1 ≤ bits) :
   · show KF dim q [] (shorEnv m bits N aa ainv rec) (0 + m) _
     exact kf_modMulMCP_gen _ _ F _ _ _ _ bits (0 + m) rfl hb1 (by omega)
 
-/-! ## §12h **THE ROW, NOW FROM EXACTLY ONE HYPOTHESIS**
+/-! ## §12h The row, now from exactly one hypothesis
 
 `ShorWorkClean` (GOAL 2) is all that is left, and it is NOT a freshness fact — see its docstring in
 §9: `cAddModN`'s flag returns to `|0⟩` only under the modular-exponentiation `< N` invariant, so no
@@ -1115,7 +1109,7 @@ theorem shor_row_one_goal (de : DefEnv) (Fs : Nat) (c : Ctx)
   shor_row_reduced de Fs c dim m bits N aa ainv rec R (F + 20) C hbits hrec hdim
     hm hmb hd hw hrm hR hC (shorLoopClean dim m bits N aa ainv rec F hbits) hband2
 
-/-! ## §12i ANTI-VACUITY FOR THE NEW COLUMN
+/-! ## §12i Anti-vacuity for the new column
 
 `KZ`/`KF` both read `∀ C, lowering = some C → …`, so a term that REFUSES to lower satisfies them
 VACUOUSLY — and `Circ.toBaseCom` refuses a `.ctrl` whose body does not lower, or whose control wire
@@ -1144,7 +1138,7 @@ theorem sh_rowC_at_the_smallest_legal_setting :
 
 end FreshnessCalculus
 
-/-! # §13 **GOAL 2 (`ShorWorkClean`), SCOPED — AND IT IS NOT `shor`-LOCAL**
+/-! # §13 Goal 2 (`ShorWorkClean`), scoped — and it is not `shor`-local
 
 NOT ATTEMPTED here, deliberately.  What follows is the survey, with every claim checked against the
 tree rather than recalled.

@@ -4,7 +4,13 @@ import FormalRV.QParamSpec.Hoare.Record.RecordMeasurement
 import FormalRV.QParamSpec.Hoare.Record.RecordFrame
 import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
 
-/-! Measured families and classical records, reusing the existing readout channels. -/
+/-!
+# Measured families and classical records of the readouts
+
+This module treats measured families and classical records, reusing the existing readout channels:
+`cell_classical` and `chain_classical` show that the readout cells and chain leave their records classical,
+using only measurement and record locality, and `channel` gives the Z-readout channel on a spectator family.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

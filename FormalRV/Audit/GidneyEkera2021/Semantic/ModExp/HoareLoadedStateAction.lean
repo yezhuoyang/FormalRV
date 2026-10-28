@@ -2,9 +2,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateValue
 
 /-!
-The scalar state recurrence is the arithmetic of the maintained source-pass
-actions. These lemmas use their existing value invariant and retain source-word
-padding, so subsequent source windows read the correct finite-register word.
+# The scalar state recurrence from the source-pass actions
+
+This module proves that the scalar state recurrence of the modular exponentiation is the arithmetic of
+the source-pass actions. Both passes give the exact finite-register arithmetic (`pass_word_bits`,
+`multiplicationAction_words`), and the complete data fold realizes the source recurrence
+(`modexp_fold_words`); source-word padding is kept, so later windows read the correct finite-register
+word.
 -/
 
 set_option autoImplicit false

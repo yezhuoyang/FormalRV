@@ -1,15 +1,24 @@
-/-
-  FormalRV.Audit.CainXu2026.Resource.Composites — §11-§13: **THE FIRST MEASURING COLUMN AND THE
-  FIRST MULTI-LEVEL DESCENTS.**
-
-  * §11 `cxExpMeasure` — the first MEASURING column; its parse pin declares SEVEN keys (no `depth`,
-        no `toffdepth`, no `width`), which is why its `rcases` chain is not nine long.
-  * §12 `relocAdder` — the first composite column, and the first `define`-valued line.
-  * §13 `cPrepConst` / `cPrepMasked` — the first DATA-DEPENDENT columns.
-
-  Split out of `CainXu2026/ResourceProof.lean` on 2026-08-26; content byte-identical.
--/
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Leaves
+
+/-!
+# Cain–Xu resource columns: the first measuring, composite and data-dependent gadgets
+
+This module proves the welded resource columns of three groups of Cain–Xu gadgets. §11 treats
+`cxExpMeasure`, the first measuring column, whose parse pin declares seven keys (no `depth`, `toffdepth` or
+`width`), so its `rcases` chain is not nine long. §12 treats `relocAdder`, the first composite column and
+the first `define`-valued line (`toffRelocAdder_value`, `cliffRelocAdder_value`). §13 treats `cPrepConst`
+and `cPrepMasked`, the first data-dependent columns, priced through the `popCount` define
+(`popCount_cst_n_value`).
+
+## Shape of each column
+
+Each column has a parse pin (`*_resource_is_the_parse`), a spec half (`*_R_count_parsed`), `*_defines` pins
+against `cxGadgets`, a pricing lemma on the elaborated call (`*_elab_cost`), the welded column
+(`cxExpMeasure_R_count_parsed_holds`, `relocAdder_R_count_parsed_holds`, `cPrepConst_R_count_parsed_holds`,
+`cPrepMasked_R_count_parsed_holds`), an anti-vacuity witness at a point the gadget's own `requires` admits
+(`*_column_is_satisfiable`) and negative controls such as `relocAdder_unelaborated_call_refuses_to_price`
+and `toffRelocAdder_at_empty_defenv_reads_zero`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -26,7 +35,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 
-/-! ## §11 **THE FIRST MEASURING COLUMN — `cxExpMeasure`**
+/-! ## §11 The first measuring column — `cxExpMeasure`
 
 **THE CONTEXT CHANGES HERE, AND IT HAS TO.**  Every column in §4–§9 reads a `resource` line
 written in `n` alone, so `cxCtx dim n` sufficed.  `cxExpMeasure`'s line is written in `numMults`
@@ -82,7 +91,7 @@ theorem cxExpMeasure_resource_is_the_parse :
 def expMeasureCost (numMults wExp : Nat) : Cost :=
   { cliff := 2 * (numMults * wExp), meas := numMults * wExp }
 
-/-! ### §11b THE SPEC HALF -/
+/-! ### §11b The spec half -/
 
 theorem cxExpMeasure_R_count_parsed (dim numMults wExp : Nat) :
     specCostOK cxExpMeasureReq cxDefs 64 (cxCtxEM dim numMults wExp)
@@ -166,7 +175,7 @@ theorem cxExpMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, expMeasureCost, Cost.mk.injEq]
   and_intros <;> omega
 
-/-! ### §11e THE COLUMN, WELDED -/
+/-! ### §11e The column, welded -/
 
 theorem cxExpMeasure_R_count_parsed_holds (dim numMults wExp : Nat) (env : VarEnv) (off : Nat)
     (wExpE expWireE recBaseE numMultsE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -204,7 +213,7 @@ theorem cxExpMeasure_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "cxExpMeasure" [.lit 2, .lit 0, .lit 8, .lit 3, .lit 0] MapExpr.idM))
       = none := rfl
 
-/-! ## §12 **`relocAdder` — THE FIRST COMPOSITE COLUMN, AND THE FIRST `define`-VALUED LINE**
+/-! ## §12 `relocAdder` — the first composite column, and the first `define`-valued line
 
 Three firsts, and each is the reason this column was worth doing before the QCLA composites:
 
@@ -233,7 +242,7 @@ the runway totals.  The line is `toffRelocAdder(n) = 2n` / `cliffRelocAdder(n) =
 `cuccaroMAJ`s plus `n` `cuccaroUMA`s at `{ t := 7, toff := 1, cliff := 2 }` each — a consistency
 column, and it is labelled as such. -/
 
-/-! ### §12a THE `define` LOOKUPS AND THEIR VALUES
+/-! ### §12a The `define` lookups and their values
 
 `rfl` against `cxDefs`, the `qparmspec_defs` constant for THIS file — never `[]`. -/
 
@@ -286,7 +295,7 @@ theorem cliffRelocAdder_value (dim n : Nat) :
   simp only [SExpr.evalF, look_n_shadowed]
   push_cast; ring
 
-/-! ### §12b THE PARSE PIN AND THE COST WITNESS -/
+/-! ### §12b The parse pin and the cost witness -/
 
 theorem relocAdder_resource_is_the_parse :
     cxRelocAdderReq.resource =
@@ -492,7 +501,7 @@ theorem relocAdder_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   --   `omega` REFUSES a `True` goal, so the split needs `trivial` as well.
   and_intros <;> first | trivial | omega
 
-/-! ### §12f THE COLUMN, WELDED -/
+/-! ### §12f The column, welded -/
 
 theorem relocAdder_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
     (nE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -516,7 +525,7 @@ theorem relocAdder_column_is_satisfiable :
       cxRelocAdderReq cxDefs 64 (cxCtx 64 5) :=
   relocAdder_R_count_parsed_holds 64 5 [("n", 5)] 0 (.var "n") (.lit 0) (.lit 8) MapExpr.idM rfl rfl
 
-/-! ### §12h THE NEGATIVE CONTROLS
+/-! ### §12h The negative controls
 
 The first is the usual one.  The SECOND is specific to this section and is the reason §12a
 exists: `SExpr.evalF` at the EMPTY `DefEnv` reads `toffRelocAdder(n)` as `0`, silently — so a
@@ -533,7 +542,7 @@ theorem toffRelocAdder_at_empty_defenv_reads_zero (dim n : Nat) :
   conv_lhs => rw [show (64 : Nat) = 63 + 1 from rfl, SExpr.evalF]
   rfl
 
-/-! ## §13 **`cPrepConst` AND `cPrepMasked` — THE FIRST DATA-DEPENDENT COLUMNS**
+/-! ## §13 `cPrepConst` and `cPrepMasked` — the first data-dependent columns
 
 **THE CELL'S COST IS NOT CONSTANT, AND NO `requires` CAN MAKE IT SO.**  Both bodies are
 `for 0 ≤ i < n: if (cst >> i) % 2 = 1: <one gate>`, so trip `i` costs one Clifford or nothing
@@ -559,7 +568,7 @@ instead of `popCount(cst, n)`.  ⇒ `f + 4` is not decoration.
 NEITHER COLUMN IS DRAPER's OR CAIN–XU's: constant-preparation is stated in both papers only as
 "XOR in the constant", and `popCount(cst, n)` is OUR count.  Labelled as ours. -/
 
-/-! ### §13a THE `define` CHAIN — `popCount` OVER `bit`, AND THE ℕ IT READS TO -/
+/-! ### §13a The `define` chain — `popCount` over `bit`, and the ℕ it reads to -/
 
 theorem popCount_lookup :
     cxDefs.find? (fun p => p.1 == "popCount")
@@ -659,7 +668,7 @@ theorem popCount_cst_n_value (dim cst n : Nat) :
     (by rw [evalF_var_any]; exact look_cst dim cst n)
     (by rw [evalF_var_any]; exact look_nC dim cst n)
 
-/-! ### §13c THE PARSE PINS AND THE COST WITNESSES — SIX keys each -/
+/-! ### §13c The parse pins and the cost witnesses — six keys each -/
 
 theorem cPrepConst_resource_is_the_parse :
     cxPrepConstReq.resource =
@@ -680,7 +689,7 @@ def cPrepConstCost (cst n : Nat) : Cost := { cliff := popCount cst n }
 /-- One `CX` per SET bit — the same vector, a controlled circuit. -/
 def cPrepMaskedCost (cst n : Nat) : Cost := { cliff := popCount cst n }
 
-/-! ### §13d THE SPEC HALVES -/
+/-! ### §13d The spec halves -/
 
 theorem cPrepConst_R_count_parsed (dim cst n : Nat) :
     specCostOK cxPrepConstReq cxDefs 64 (cxCtxC dim cst n) (cPrepConstCost cst n) := by
@@ -731,7 +740,7 @@ theorem cPrepMasked_defines :
               Circ.skip) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §13f THE PRICING LEMMAS — `Grover.cost_call_forRange_sum`, the VARYING-cell rule -/
+/-! ### §13f The pricing lemmas — `Grover.cost_call_forRange_sum`, the varying-cell rule -/
 
 /-- The bitmask cell's cost family: one Clifford where the bit is set, nothing where it is not. -/
 def maskCell (cst : Nat) (k : Nat) : Cost := if cst.testBit k then { cliff := 1 } else {}
@@ -836,7 +845,7 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
   simpa using sum_range_testBit_eq_popCount cstv nv
 
-/-! ### §13g THE COLUMNS, WELDED -/
+/-! ### §13g The columns, welded -/
 
 theorem cPrepConst_R_count_parsed_holds (dim cst n : Nat) (env : VarEnv) (off : Nat)
     (addBaseE cstE nE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -859,7 +868,7 @@ theorem cPrepMasked_R_count_parsed_holds (dim cst n : Nat) (env : VarEnv) (off :
     (cPrepMasked_elab_cost env env off ctrlE addBaseE cstE nE m hm cst n hcE hnE)
     (cPrepMasked_R_count_parsed dim cst n)
 
-/-! ### §13h ANTI-VACUITY, AND THE FUEL CONTROL THAT MAKES `f + 4` REAL
+/-! ### §13h Anti-vacuity, and the fuel control that makes `f + 4` real
 
 `cPrepConst`'s `requires` is `addBase + n ≤ dim`; `cPrepMasked` adds
 `(∀ i < n . ctrlIdx ≠ addBase + i) ∧ ctrlIdx < dim`.  At `addBase = 8`, `n = 5`, `dim = 64`,

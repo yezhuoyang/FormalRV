@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPrep
 import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 
 /-!
-The proposed clause's relative endpoints denote the actual persistent record only at the
-declared record base. The declaration width is tied to the existing parsed add-back source.
+# Add-back conditional clause and its record endpoints
+
+This module ties the proposed add-back clause to the actual persistent record: its relative endpoints (`lo`,
+`hi`) denote that record only at the declared record base (`endpoints`), the declaration width is tied to
+the parsed add-back source (`declarationWidth`, `source_width`, `width_value`), and `conditionalPost_iff`
+reads the clause `condition`.
 -/
 
 set_option autoImplicit false

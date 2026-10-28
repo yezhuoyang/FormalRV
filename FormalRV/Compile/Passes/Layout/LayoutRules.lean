@@ -938,9 +938,6 @@ def LState.afterCcz (Γ : LState) (π : Protocol) (wd : LTarget → IdxExpr × I
     blk := Γ.blk + 9
     mirror := Γ.mirror }
 
-/-! ## §4c. Facts -/
-
-
 /-! ## §5. The rules -/
 
 /-- **The rules of L5.**  `nchecks` is the number of stabilizers per block of the declared code.

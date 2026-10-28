@@ -1,9 +1,17 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedLoweringBounds
 import FormalRV.Compile.Lowering.Walk.FamilySparseContext
 
-/-! Accepted recursive lowering constructs its scoped exports and allocation envelope.
-Incoming origin tags and record families survive; only newly generated ports receive the
-current lexical depth. The underlying walk still refuses general loops and retained calls. -/
+/-!
+# Scoped exports and allocation envelope of recursive lowering
+
+Accepted recursive lowering constructs its scoped exports and allocation envelope. `lower` produces a `Result`
+from a caller state, with `entry` and `finish` moving between scoped and local states and `Result.state` the
+returned state. Incoming origin tags and record families survive; only newly generated ports receive the
+current lexical depth (`ports_erase`, `Result.ports`, `records_prepend`, `records_return`).
+`Result.allocated`, `Result.sparse`, `Result.decoding` and `Result.correct` give the allocation, sparse replay
+and decoding facts. The underlying walk refuses general loops and retained calls.
+-/
+
 namespace FormalRV.Compile.ScopedRecursiveContext
 
 open FormalRV.QParamPPM

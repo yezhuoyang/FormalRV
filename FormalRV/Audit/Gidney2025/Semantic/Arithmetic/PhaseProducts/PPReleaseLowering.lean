@@ -1,32 +1,28 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.PPReleaseLowering —
-  **STEP 5 OF `lookupPP`: `powerProductRelease`'s BODY, LOWERED FROM THE PARSE.**
-
-  `PPReleaseCell.lean` proves the SEMANTICS of `ppReleaseCom` — a hand-written `BaseCom`.  That is
-  worth nothing until the parsed `.prog` body is shown to LOWER to it, which is what this file does.
-  Everything below starts at
-
-      GadgetEnv.find gGadgets "powerProductRelease"
-
-  — the gadget as `Gidney2025.prog` declares it, read through `Resource.Bindings`' `prog_env`.
-
-  ── THE ONE PIECE OF ARITHMETIC ────────────────────────────────────────────────
-  The `.prog` writes the record slot of trip `(i, S)` as
-
-      cb + (2^i - 1)*2^(k-i) - i + (S - 1)
-
-  and `PPReleaseCell` states the ledger at `cb + wsum (relW k) i + s`, where `relW k i = 2^(k-1-i)-1`
-  and `S = 1 + s`.  §1 proves these are the same number.  BOTH ARE ℕ-SUBTRACTIONS and the
-  identity needs `i < k`; the `requires` does not supply it, the LOOP does (`for 0 ≤ i < k`).
-
-  THE SPELLING IS LOAD-BEARING IN THE OTHER DIRECTION TOO: `Gidney2025.prog:2100` records that
-  `normE` folds `(2^i - 1)*2^(k-i)` to `cb` at the first trip and REFUSES the arithmetically
-  identical `2^k - 2^(k-i)`.  So the artifact cannot be re-spelled to make this file shorter.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.QParamSpec.Basis.CZBasis
+
+/-!
+# `powerProductRelease`'s body, lowered from the parse
+
+This module shows that the parsed body of `powerProductRelease`, read from
+`GadgetEnv.find gGadgets "powerProductRelease"` through the resource lane's `prog_env`, lowers to the
+command whose semantics `PPReleaseCell` proves. It pins the parse (`pprel_is_the_parse`, `pprel_params`),
+lowers the cell, the two measured loops and the trailing pure loops (`pprel_cell_lower`,
+`pprel_inner_lower`, `pprel_outer_lower`, `pprel_undo_lower`, `pprel_body_lower`), shows that the `.prog`'s
+`CZ` is `controlled_Rz` (`czCom_is_controlled_Rz`), and proves the gadget end to end
+(`pprel_release_from_the_parse`).
+
+## Slot arithmetic
+
+The `.prog` writes the record slot of trip `(i, S)` as `cb + (2^i - 1)*2^(k-i) - i + (S - 1)`, and
+`PPReleaseCell` states the ledger at `cb + wsum (relW k) i + s`, with `relW k i = 2^(k-1-i)-1` and
+`S = 1 + s`. §1 proves these are the same number (`slot_spelling`); both are ℕ subtractions and the identity
+needs `i < k`, which the loop `for 0 ≤ i < k` supplies, not the `requires`. The spelling cannot be changed
+to the arithmetically identical `2^k - 2^(k-i)`: the normalizer folds `(2^i - 1)*2^(k-i)` to `cb` at the
+first trip and refuses the other form.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -72,7 +68,7 @@ theorem slot_spelling (k cb i s : Nat) (hik : i < k) :
   omega
 
 
-/-! ## §2.  THE PARSE, PINNED.
+/-! ## §2.  The parse, pinned.
 
 Every `GExpr` below is transcribed from `GadgetEnv.find gGadgets "powerProductRelease"` and the
 transcription is CHECKED by `pprel_is_the_parse` — a `rfl` against the parser's own output.  If the
@@ -125,7 +121,7 @@ theorem pprel_params :
     (GadgetEnv.find gGadgets "powerProductRelease").map (·.params)
       = some ["k", "addrBase", "ppBase", "cb"] := rfl
 
-/-! ## §3.  THE CELL LOWERS.
+/-! ## §3.  The cell lowers.
 
 `Circ.CZ a b` is stored as `ctrl a (Rz b 0)` and `Rz _ 0` carries the angle `-(π/2^0)`, so the
 lowered five-leaf gate is `controlled_Rz a b (-π)`.  That is the `lam` `PPReleaseCell`'s cell lemma
@@ -213,7 +209,7 @@ theorem toBaseCom_unrollAsc_lt (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off :
             | _, _ => none) = _
       rw [ih (fun j hj => hg j (by omega)), hg m (by omega)]
 
-/-! ## §4.  THE TWO MEASURED LOOPS LOWER. -/
+/-! ## §4.  The two measured loops lower. -/
 
 /-- **THE INNER LOOP LOWERS TO `relInnerBlk`** — the block `MxLC_relInnerBlk` is about. -/
 theorem pprel_inner_lower (dim k addrBase ppBase cb i gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv)
@@ -272,7 +268,7 @@ theorem pprel_outer_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : 
     (fun x => by simp [nexpr_eval])
 
 
-/-! ## §5.  THE TRAILING PURE LOOPS, AND THE WHOLE GADGET BODY. -/
+/-! ## §5.  The trailing pure loops, and the whole gadget body. -/
 
 /-- **THE UNDO LOOP AND ITS `X` LOWER TO `relUndo`.** -/
 theorem pprel_undo_lower (dim k addrBase ppBase gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
@@ -335,7 +331,7 @@ theorem pprel_body_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : G
     (pprel_undo_lower dim k addrBase ppBase gf kE abE pbE cbE aenv env venv hk0 hpb0 habi hpbi)
 
 
-/-! ## §6.  THE GADGET, END TO END. -/
+/-! ## §6.  The gadget, end to end. -/
 
 /-- the ledger width the artifact declares (`c: cb + 2^k - k - 1`) IS the prefix sum §4b folds. -/
 theorem relBandWidth (k : Nat) : wsum (relW k) k = 2 ^ k - k - 1 := by

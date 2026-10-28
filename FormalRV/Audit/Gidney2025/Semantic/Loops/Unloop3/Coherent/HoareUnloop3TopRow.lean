@@ -3,10 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Top
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3SwapUse
 
 /-!
-The coherent `gUnloop3` row at the lowered unit, from its callees' parsed rows: the
-rounds' row (read by `rsR_members`, its `requires` rebuilt from the top's) on the top's family,
-then the tail (its callee rows and inline readout gates, `tail_pair`) as one retained-marginal
-stage whose admission is blind to the rounds' record region.
+# Coherent gUnloop3 row from its callees' parsed rows
+
+This module proves the coherent `gUnloop3` row at the lowered unit, from its callees' parsed rows: the rounds'
+row (read by `rsR_members`, its `requires` rebuilt from the top's) on the top's family (`tp_stage1`), then the
+tail (its callee rows and inline readout gates, `tail_pair`) as one retained-marginal stage whose admission is
+blind to the rounds' record region (`tp_family`). `tp_block` and `tp_source_row` give the row over its parsed
+binders and at the lowered unit, and `tp_source_row_closed` from its callees' parsed rows alone.
 -/
 
 set_option autoImplicit false

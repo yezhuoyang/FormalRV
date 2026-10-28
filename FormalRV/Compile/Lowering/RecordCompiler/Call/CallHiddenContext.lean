@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.SourceCounterReplay
 
-/-! Administrative call bindings are invisible to source replay when every reachable gadget
-body avoids them. The induction includes retained recursive calls and preserves error paths,
-branch histories, placement maps and actual target measurement environments. -/
+/-!
+# Administrative call bindings are invisible to source replay
+
+This module proves that administrative call bindings are invisible to source replay when every reachable
+gadget body avoids them: `mapAt`, `called`, `expansion`, `replay` and `index` carry the agreement of two
+contexts that differ only in such bindings. The induction includes retained recursive calls and preserves
+error paths, branch histories, placement maps and actual target measurement environments.
+-/
+
 namespace FormalRV.Compile.CallHiddenContext
 
 open FormalRV.QParamPPM

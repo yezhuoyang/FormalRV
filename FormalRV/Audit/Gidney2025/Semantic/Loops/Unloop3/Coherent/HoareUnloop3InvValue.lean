@@ -4,10 +4,13 @@ import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 
 /-!
-The coherent pair's `lookup3aInvVal` define evaluated at the `l3Defs` table, and the loop-3
-value defines it shares with the production table (`pAt`, `gpAt`, `powMod`, `modInv`,
-`lookup3aVal`) transported to it.  The prime and generator are the context's tables
-`Pmod[i]`, `Gpr[i]` (`T.At c`); `1 < p` is the caller's (`2 ≤ pAt(i)` in the rows' `requires`).
+# lookup3aInvVal at the l3Defs table
+
+This module evaluates the coherent pair's `lookup3aInvVal` define at the `l3Defs` table
+(`lookup3aInv_app_value`: the window term times `c⁻¹ = (g^(p-2))^e mod p`), and transports the loop-3 value
+defines it shares with the production table (`pAt`, `gpAt`, `powMod`, `modInv`, `lookup3aVal`) to it
+(`evalF_nt`). The prime and generator are the context's tables `Pmod[i]`, `Gpr[i]` (`T.At c`); `1 < p` is the
+caller's (`2 ≤ pAt(i)` in the rows' `requires`).
 -/
 
 set_option autoImplicit false

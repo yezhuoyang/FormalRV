@@ -1,4 +1,16 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutSemantic
+
+/-!
+# Statements 1-4 of `ge2021Ideal`: the coherent prefix
+
+This module proves `top_prefix`: from `|0⟩` the two coset preparations, the exponent Hadamards and the
+program's own `X(ctrl)` give `Σ j, j', e  hadS(cm)²·hadS(n) |topU4 e j j'⟩`, where `pBase` holds
+`1 + j·N`, `wBase` holds `j'·N`, the exponent band holds `e` and the control is set. Each call enters
+only through its row's pair action and the gate through its own bit action; `topU4`, `topS4` and
+`topV4` are the prepared word, index set and state.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -19,9 +31,6 @@ open Matrix
 /-- the prepared word -/
 def topU4 (bits N pb wb xw n ctrl e j j' : Nat) : Nat :=
   setRegN (setRegN (setRegN (setRegN 0 pb bits (1 + j * N)) wb bits (j' * N)) xw n e) ctrl 1 1
-
-/-- the prepared amplitude -/
-noncomputable def topB4 (cm n : Nat) : ℂ := hadS cm * hadS cm * hadS n
 
 /-- the index set of the prepared superposition: `((j, j'), e)` -/
 def topS4 (cm n : Nat) : Finset ((Nat × Nat) × Nat) :=

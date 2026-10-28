@@ -1,9 +1,16 @@
 import FormalRV.Compile.Source.SourceFormalRenaming
 
-/-! Independent checking of the loop-binder part of native source normalization.
-The entire control tree and every non-binder field are checked. Bounds use the enclosing
-aliases; only loop bodies receive the new binding. Numeric preservation is uniform in scalar
-values and arrays. This is a source/resource pass, not another lowering compiler. -/
+/-!
+# Independent check of loop-binder normalization
+
+This module independently checks the loop-binder part of native source normalization. `check` and
+`checkFile` compare the entire control tree (`Shape`, `shape`, `control_tree`) and every non-binder
+field at every node (`nodes`, `localCheck`, `nodes_cover`, `every_node`, `local_fields`). Bounds use
+the enclosing aliases; only loop bodies receive the new binding (`under`). Numeric preservation is
+uniform in scalar values and arrays (`index_value`, `global_index`), and `header` and `program` lift it
+to whole files. This is a source/resource pass, not another lowering compiler.
+-/
+
 namespace FormalRV.Compile.SourceLoopNormalization
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open FormalRV.Shor.Program.GateLang

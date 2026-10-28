@@ -2,9 +2,13 @@ import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.Verifier.ProofGate
 
 /-!
-Composition of parsed ket rows while retaining arbitrary discarded measurement records.
-The invariant uses the existing `forgetRest`. A later command need only preserve equality
-of the retained output; its full output is allowed to retain earlier records.
+# Composition of parsed rows with discarded measurement records
+
+This module composes parsed ket rows while retaining arbitrary discarded measurement records. The
+invariant uses the shared `forgetRest` (`forgetRest_append`); a later command need only preserve
+equality of the retained output, and its full output may retain earlier records. The main results are
+`Triple.of_marginal_row`, `Triple.marginal_range`, `PreparedAt.marginal_step` and
+`PreparedAt.block_of_full_input`.
 -/
 
 set_option autoImplicit false

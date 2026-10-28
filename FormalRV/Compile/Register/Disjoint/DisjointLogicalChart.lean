@@ -3,8 +3,17 @@ import FormalRV.Compile.Register.WireObservationChart
 import FormalRV.Compile.Register.Logical.LogicalSubsystemObservation
 import FormalRV.Compile.Register.Inventory.InventoryBlockChart
 
-/-! Source and resource selections share one quantum basis chart. Its source observation
-traces both resource values and ambient spectators, preserving arbitrary source coherence. -/
+/-!
+# Common basis chart for disjoint source and resource selections
+
+This module gives two disjoint injective wire selections, a source selection `p` and a resource
+selection `q`, one shared quantum basis chart `index` built from the common register decomposition of
+`DisjointLogicalSelection`. The bit laws `bit`, `left_bit` and `right_bit` read selected wires off the
+chart, and `inactive` shows that wires outside both selections do not depend on the selected values.
+The wire-observation certificates `before` (source) and `resource` follow; the source observation
+traces out both the resource values and the ambient spectators, so arbitrary source coherence is kept.
+-/
+
 namespace FormalRV.Compile.DisjointLogicalChart
 
 open DisjointLogicalSelection SystemTensorEmbedding

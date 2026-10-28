@@ -8,9 +8,8 @@ their original scope and compiler versions.
 
 The 2026-09-20 continuation uses current authored programs to generate fresh
 QPPM review inputs, then uses `prepare_qec` and `qec_sys`. Canonical paper
-snapshots are unchanged because other audits bind to their bytes. Review
-artifacts and diagnostic snapshots are under
-`compiler/_scratch/three_paper_pipeline`. They are not paper certificates.
+snapshots are unchanged because other audits bind to their bytes. The review
+artifacts and diagnostic snapshots are scratch output. They are not paper certificates.
 
 ## External code declarations
 

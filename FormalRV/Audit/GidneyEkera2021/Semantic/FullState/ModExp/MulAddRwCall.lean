@@ -2,6 +2,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwRow
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunwaysCall
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedCall2Rw
 
+/-!
+# The `requires` of `gMultiplyAddRwLoaded` with runways
+
+This module states the `requires` of the runway multiply-add pass `gMultiplyAddRwLoaded` over values
+(`MRGeom`) and derives what its calls need from it: the source and target registers of the pass
+(`mrg_ts`), its layout (`mrg_lay`) and window `k`'s `requires` (`mrg_lr`). `mr_reqGeom` and `mr_req`
+convert between the parsed `requires` and the geometry, entry bounds and packed table laws.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

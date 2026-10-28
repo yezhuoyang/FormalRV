@@ -4,10 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphTranspo
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 /-!
-The `gUnloop2Step` source row from its two leaves' parsed rows. The first leaf's row acts on the
-step's family and forgets its records; the second leaf's row acts on the resulting mixed state
-through its pair rows (the placed row polarized on clean labels), carried by the retained
-marginal. No callee body or callee-body locality is used.
+# gUnloop2Step source row from its two leaves' parsed rows
+
+This module proves the `gUnloop2Step` source row from its two leaves' parsed rows. The first leaf's row acts
+on the step's family and forgets its records; the second leaf's row acts on the resulting mixed state through
+its pair rows (the placed row polarized on clean labels), carried by the retained marginal. No callee body or
+callee-body locality is used. `second` is the second leaf's basis map, `step_channel` the step's channel on
+its family, and `block`, `source_row` and `parsed_contract` the `gUnloop2Step` row on the lowered body, bound
+to the literal parsed call at `n = m + 2`.
 -/
 
 set_option autoImplicit false

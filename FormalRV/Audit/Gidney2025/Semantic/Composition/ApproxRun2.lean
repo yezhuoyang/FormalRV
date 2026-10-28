@@ -1,9 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRun1
 
 /-!
-The approximate modexp on its input family: the mask through its framed row, then the prime
-loop and the tail as stages of the branch invariant through their framed pair rows; once the
-primes' and the tail's records are forgotten the state is the output family.
+# Prime-loop and tail labels on the approximate modexp's run
+
+This module reads the labels of the prime loop and the tail along the approximate modexp's run on its
+input family: the mask goes through its framed row, then the prime loop and the tail act as stages of the
+branch invariant through their framed pair rows, and once the primes' and the tail's records are
+forgotten the state is the output family. `p_in_labA` and `p_out_labA` read the prime loop's input and
+output labels at a masked label, the output carrying the last dlog word and the accumulated residue
+modulo `trunc`; `t_in_labA` and `t_out_labA` read the tail's, whose output has the dlog register clean
+once the tail's windows clear it.
 -/
 
 set_option autoImplicit false

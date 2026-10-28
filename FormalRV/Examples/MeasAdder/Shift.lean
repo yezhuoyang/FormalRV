@@ -1,31 +1,17 @@
-/-
-  FormalRV.Examples.MeasAdder.Shift — **A DATA MAP MOVED TO A BASE.**
-
-  `Gidney2025.prog` writes five step gadgets under an offset (`@ shift(dlogBase)`), and
-  `Circ.toBaseCom` applies it with its own accumulator: every QUANTUM wire becomes `off + q`, while
-  the RECORD index deliberately does not move (`toBaseCom`'s `.measure` arm says so).  So an
-  offset gadget's channel is the base-zero one on a moved band, with the same record slots.
-
-  The circuit side of that is already offset-ready: `fpCell dim off k`, `ncCell dim off N CB k`,
-  `ma_cx_chan dim a b` and `mxInto_chan_mixture dim j s` all take arbitrary wires, and
-  `MxLC_revLoop` is generic over the cell.  What is base-zero is the **DATA MAPS** — `vFwd`, `vCas`,
-  `vRevSeg`, `vMFirst` are built from `cxA 2 3`, `relA 2` and friends, with absolute indices.
-
-  `shiftMap b F` is the missing half: `F` acting on the band starting at `b`.
-
-  **THE CONVENTION IS `Arithmetic/GateShift.lean`'s, DELIBERATELY.**  That file already shifts a
-  `Gate` (`shiftGate b`, `applyNat_shiftGate`), and it reads a shifted state as `fun j => f (j + b)`
-  at index `i - b` under `b ≤ i`.  There is ALSO a `QParam.GateLang.gateShift` with the OPPOSITE
-  argument order (`off + q`), so index expressions from the two lanes are not syntactically equal.
-  Matching `GateShift` keeps this file on one side of that split rather than inventing a third.
-
-  **§2's `shiftMap_comp` NEEDS NO SIDE CONDITION**, which is the fact that makes the whole
-  approach work: a composite map shifts by shifting each factor, so `vAll`-style chains transport
-  factor by factor with nothing to discharge.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.MeasAdder.Classical
+
+/-!
+# Moving the measured adder's data maps to an offset band
+
+This module defines `shiftMap b F`, a bit-function map `F` acting on the band starting at `b`, following the
+read convention of `Arithmetic/GateShift.lean`, so that base-zero data maps such as `vFwd`, `vCas` and
+`vRevSeg` can be used for gadgets placed under an offset, where `Circ.toBaseCom` moves quantum wires but not
+record slots. It proves the two readings `shiftMap_below` and `shiftMap_at`, functoriality `shiftMap_id` and
+`shiftMap_comp` with no side condition, the cell equations `cxA_shift` and `relA_shift`, and the transport of
+the locality predicates (`Frm_shiftMap`, `Frames_shiftMap`), with anti-vacuity checks that the shift is not
+the identity.
+-/
+
 set_option autoImplicit false
 open FormalRV.QParamSpec
 set_option relaxedAutoImplicit false
@@ -34,7 +20,7 @@ namespace FormalRV.Examples.MeasAdder.Spec
 
 open FormalRV.Framework
 
-/-! ## §1 THE SHIFTED MAP, AND THE TWO WAYS TO READ IT -/
+/-! ## §1 The shifted map, and the two ways to read it -/
 
 /-- `F` moved to the band starting at `b`: below `b` nothing happens; at `i + b` it is `F` on the
 down-shifted state. -/
@@ -104,7 +90,7 @@ theorem relA_shift (b w : Nat) : relA (w + b) = shiftMap b (relA w) := by
     show update f (w + b) false i = f i
     exact update_neq _ _ _ _ (by omega)
 
-/-! ## §4 THE TWO LOCALITY PREDICATES TRANSPORT
+/-! ## §4 The two locality predicates transport
 
 `Frm` (fixes everything above the band) and `Frames` (commutes with an update above the band) are
 the side conditions every `MxLC` composition rule asks for.  Both move up by `b`. -/

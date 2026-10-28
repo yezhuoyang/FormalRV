@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepCells
 
-/-! # `gUnloop3HalfA` / `gUnloop3HalfB`, LOWERED
+/-! # `gUnloop3HalfA` / `gUnloop3HalfB`, lowered
 
 Each half is one `for 0 ≤ k2 < W3b` over a `gUnloop3Step` call whose thirteen arguments are the
 half's own expressions in `k2` (§1, pinned to the parsed bodies by `rfl`).  The loop lowers to a
@@ -8,7 +8,7 @@ left fold of the step's lowered command at the trip values (§2, §3): every tri
 `HoareUnloop3StepLowering.call_lower` at the trip's environment, moved to the parent environment
 by the groundness certificate of the step call (§3).
 
-THE FIXUP SLOT (2026-09-14).  The step reads `c[cb + rOff]` with ITS OWN `cb`; the halves pass
+The fixup slot.  The step reads `c[cb + rOff]` with its own `cb`; the halves pass
 `rOff := slot - (cb + k2*S)`, so the trip's `cb + rOff` is the absolute slot: the spare record
 `recBase + (W3a-2)*W3b` for HalfA and the forward trip's `recBase + (j-2)*W3b + k` for HalfB. -/
 
@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.Hoare
 open ResourceProof (gGadgets)
 open HoareUnloop3StepCells (bandWidth)
 
-/-! ## §1 THE PARSED BODIES -/
+/-! ## §1 The parsed bodies -/
 
 /-- one lookup's record count, as the source spells it -/
 def lkG : GExpr :=
@@ -99,7 +99,7 @@ theorem subst_lit (v : String → Nat) (high : Bool) (n : Nat) :
 theorem isRev_name (high : Bool) : isRev (name high) = false := by
   cases high <;> rfl
 
-/-! ## §2 THE TRIP VALUES AND THE LOWERED COMMAND -/
+/-! ## §2 The trip values and the lowered command -/
 
 /-- the step's formals at trip `k2` of a half -/
 def trip (v : String → Nat) (high : Bool) (k2 : Nat) : String → Nat
@@ -147,7 +147,7 @@ noncomputable def command (v : String → Nat) (high : Bool) (aenv : ArrEnv) (tb
     BaseCom (v "dim") :=
   (List.range (v "W3b")).foldl (fun acc k2 ↦ Com.useq acc (stepCmd v high aenv tb k2)) Com.cskip
 
-/-! ## §3 THE LOWERING -/
+/-! ## §3 The lowering -/
 
 theorem trip_args (v : String → Nat) (high : Bool) (k2 : Nat) (env : VarEnv) (aenv : ArrEnv) :
     ((stepArgs high).map (fun e ↦ e.subst (substitution v high))).map

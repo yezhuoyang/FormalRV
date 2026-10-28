@@ -4,10 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.HoareOnePrimeTools
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCanon
 
 /-!
-The measured stage `mzDescending` on the branch invariant, from its parsed row alone. Two members
-measuring one word move by the row's polarized pair rows; two members measuring different words
-have a cross term that positivity sends onto the off-diagonal entries between their two outputs,
-and those differ on a record, so forgetting the records clears it.
+# Measured stage `mzDescending` on the branch invariant
+
+This module reads the measured stage `mzDescending` on the branch invariant from its parsed row alone
+(`mz_stage`). Two members measuring one word move by the row's polarized pair rows (`mz_pairs`); two
+members measuring different words have a cross term that positivity sends onto the off-diagonal entries
+between their two outputs, and those differ on a record, so forgetting the records `mzR` clears it. The
+output label `mzOut` has the rail cleared and its word recorded.
 -/
 
 set_option autoImplicit false

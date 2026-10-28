@@ -1,10 +1,17 @@
 import FormalRV.Compile.CodeBlock.BlockEncoding
 import FormalRV.Compile.Code.CodeRankQuantum
 
-/-! Executable local code certification. Data-only Gaussian amplitudes and a binary rank witness
-are checked against the actual code declaration and canonical logical X/Y/Z operators. Every
-accepted receipt supplies complete block evidence; no quantum equality is trusted from OCaml.
-The producer is deliberately separate from the still-required seed/rank witness search. -/
+/-!
+# Executable local code certification
+
+This module certifies a local code block executably. Data-only Gaussian `Amplitudes` and a binary rank
+witness are checked against the actual code declaration and the canonical logical X/Y/Z operators
+(`logicalCheck`, `certify`, `fromSeeds`). Every accepted `Certificate` supplies complete block evidence
+(`Certificate.block`, `Certificate.rank`): `Certificate.sound` gives the encoder isometry, the rank equation
+`rank + k = n` and signed consistency, and `Certificate.logical_action` the logical actions. No quantum
+equality is trusted from OCaml. The producer is separate from the seed and rank witness search.
+-/
+
 namespace FormalRV.Compile.CertifiedCodeBlock
 
 open FormalRV.QParamQEC.Syntax FormalRV.PPM.Prog

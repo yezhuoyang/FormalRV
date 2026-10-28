@@ -1,6 +1,14 @@
 import FormalRV.QParamPPM.Quarter.GenericQuarterChannel
 
-/-! # Resource junk after assembling the four recorded branches -/
+/-!
+# Resource junk after assembling the four recorded branches
+
+This module proves that the four recorded measurement branches of a quarter-rotation, once
+corrected, equal a reference channel `U` applied after a record mix on `r0`.
+`four_branch_sum_junk` sums the four uniform first-outcome branches into
+`conjBy U (mixOn dim r0 (recorded r1 P1 reference))`, and `recorded_four_branches_junk` composes it
+with `recorded_four_branches` to state the same for the corrected two-record channel.
+-/
 
 set_option autoImplicit false
 

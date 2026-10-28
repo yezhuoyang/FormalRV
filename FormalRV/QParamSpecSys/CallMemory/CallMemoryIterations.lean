@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecSys.CallMemory.CallMemory
 
-/-! Compose variable-length opaque-memory traces using the canonical global call numbering
-and stable event order. An iteration supplies its own transition proof; the parent never
-re-executes that iteration. Empty loops and equal-time return/entry boundaries are included.
+/-!
+# Composition of variable-length opaque-memory traces
+
+This module composes variable-length opaque-memory traces using the canonical global call numbering and
+the stable event order (`indexed`, `actions`, `offset`, `chunk`, `before`). An iteration supplies its own
+transition proof, and the parent never re-executes that iteration (`chunks_ordered`, `canonical_events`,
+`run_chunks`, `run_iterations`, `certificate`). Empty loops and equal-time return and entry boundaries
+are included.
 -/
 namespace FormalRV.QParamSpecSys.CallMemoryIterations
 open FormalRV.System.SysProg CallMemory

@@ -1,12 +1,14 @@
 import FormalRV.Compile.Execution.Preparation.PreparationExecution
 
 /-!
-The active-port observation needed when compilation prepares a fresh physical block for a
-source port that is being reset. The old block may remain entangled with the data. It is
-retained as physical garbage and traced out when observing the new source port.
+# Observing a source port reset onto a fresh physical block
 
-This is distinct from the dynamic Memory simulation: that simulation compares encoded
-densities with changing addresses, whereas these lemmas justify forgetting inactive ports.
+This module proves the active-port observation needed when compilation prepares a fresh physical block for a
+source port being reset. The old block may remain entangled with the data; it is retained as physical garbage
+and traced out when observing the new source port (`reset_rebind_active`, `reset_rebind_instrument`,
+`active_trace_same`, `reset_encoding`, `fresh_preparation_encoding`). This is distinct from the dynamic
+`Memory` simulation, which compares encoded densities with changing addresses; these lemmas justify
+forgetting inactive ports.
 -/
 
 namespace FormalRV.Compile.PreparationObservation

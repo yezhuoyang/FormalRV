@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Resources.ResourceComposition
 
-/-! Compose local allocation windows in the four independent resource namespaces. Retained
-guards reserve their complete body, including skipped outcomes. Calls and loop iterations
-compose in their already-rebased frames; no global band check is assumed. -/
+/-!
+# Composition of allocation windows in four resource namespaces
+
+This module composes local allocation windows (`Window`, `Windows`) in the four independent resource
+namespaces, with ordered bases (`Bases`, `Ordered`). A `Derivation` records how a program reserves them
+(`Derivation.windows`, `Derivation.unused`): retained guards reserve their complete body, including skipped
+outcomes (`optional`), and calls and loop iterations compose in their already-rebased frames (`sequence`,
+`checked`); no global band check is assumed.
+-/
+
 namespace FormalRV.Compile.ReservationTraversal
 
 open TranslationValidation

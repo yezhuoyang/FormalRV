@@ -1,24 +1,23 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.AnfFoldValue —
-  **STEP 2 OF `lookupPP`: `anfFold` — the value its `ensures` cites — AS A NUMBER.**
-
-  `lookupPP`'s `ensures` writes `bitXor(W, y, lookupVal(a, W, tOff, addr))`, and
-
-      define lookupVal(a, W, tOff, addr) = anfFold(2^a, a, W, tOff, addr)
-      define anfFold(0, …)               = 0
-      define anfFold(s+1, a, W, tOff, addr)
-        = bitXor(W, anfFold(s, a, W, tOff, addr), isSubmask(a, s, addr) * Tanf[tOff + s])
-
-  NO MÖBIUS STEP IS NEEDED.  `Arithmetic/PowerProductLookup/ANF.anf_eval_decodeReg` proves
-  `⊕ ANF coefficients = T[decodeReg addr]`, but the `ensures` cites `lookupVal`, which IS the fold —
-  so the row matches the circuit's own accumulation directly.
-
-  ── §1 `bitXor`, §2 `anfFold`, §3 THE FUEL, WHICH IS THE FINDING ──────────
-  `bitXor` is character-for-character `BasisRail.xorN` with `k` renamed `n`, so §1 is that proof
-  mirrored — it cannot be re-used directly, because the lookup hypothesis pins the NAME and the
-  recursion VARIABLE into the body term.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.SubmaskIsPowerProduct
+
+/-!
+# `anfFold`, the value `lookupPP`'s `ensures` cites, as a number
+
+This module evaluates the `define`s behind `lookupPP`'s `ensures`, which writes
+`bitXor(W, y, lookupVal(a, W, tOff, addr))` with
+
+  define lookupVal(a, W, tOff, addr) = anfFold(2^a, a, W, tOff, addr)
+  define anfFold(0, …)               = 0
+  define anfFold(s+1, a, W, tOff, addr)
+    = bitXor(W, anfFold(s, a, W, tOff, addr), isSubmask(a, s, addr) * Tanf[tOff + s])
+
+It pins the parsed bodies (`g_bitXor_lookup`, `g_anfFold_lookup`, `g_lookupVal_lookup`) and evaluates them:
+`bitXor_value_at` at fuel `F + (n+1)`, `anfFold_value_at` against the Lean fold `anfFoldN`, and
+`lookupVal_value_at`, whose fuel `anfFuel` is exponential in `a`. No Möbius step is needed: the `ensures`
+cites `lookupVal`, which is the fold itself, so the row matches the circuit's own accumulation directly.
+`bitXor` is the rail's `xorN` define with `k` renamed `n`; §1 mirrors the rail's proof (value `xorNN`),
+since the lookup hypothesis pins the name and the recursion variable into the body term.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -142,7 +141,7 @@ theorem bitXor_value_at (x y : Nat) :
             (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
 
 
-/-! ## §2.  `anfFold` AS A VALUE.
+/-! ## §2.  `anfFold` as a value.
 
 **THE FUEL IS `s*(W+2) + a + 1`, AND THAT IS THE POINT OF THIS SECTION.**  Each level of the
 recursion costs `W + 2` — one to enter `anfFold`, and `W + 1` for the `bitXor` call that combines
@@ -262,7 +261,7 @@ theorem anfFold_value_at (tanf : Nat → Nat) (a W tOff addr : Nat) :
           (valN_mul _ _ _ _ _ (subProd addr K a) (tanf (tOff + K)) hsub (hTanf _))
 
 
-/-! ## §3.  `lookupVal` — AND ITS FUEL IS EXPONENTIAL IN `a`.
+/-! ## §3.  `lookupVal` — and its fuel is exponential in `a`.
 
     define lookupVal(a, W, tOff, addr) = anfFold(2^a, a, W, tOff, addr)
 
@@ -341,7 +340,7 @@ theorem lookupVal_value_at (tanf : Nat → Nat) (a W tOff addr F : Nat) (c : Ctx
   exact anfFold_value_at tanf a W tOff addr (2^a) F c' _ _ _ _ _ harr'
     (hpow _) (hva _) (hvw _) (hvt _) (hvad _)
 
-/-! ## §4.  WHAT `lookupPP` STILL NEEDS.
+/-! ## §4.  What `lookupPP` still needs.
 
 DONE: the `powerProduct` stage (GE2021's lane, reused), the `isSubmask` bridge
 (`SubmaskIsPowerProduct`), and now the whole VALUE side — `bitXor`, `anfFold`, `lookupVal`.

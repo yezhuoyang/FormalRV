@@ -1,10 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaPLevelRow
 
-/-! The parsed `qclaGLevel` row: one generate level of the carry-lookahead tree on the actual
-lowered gate, for every admitted `p`, `g`, propagate depth `L` and direction `b`.  The `qz`
-band is `gTreeWord(s-1, n, p, g)` before and `gTreeWord(s, …)` after (`b = 0`), or the
-reverse (`b = 1`); the `qb` and `qx` bands are read and preserved.  Forward by the maintained
-per-level value lemmas, backward by the involution.  Bound to the canonical source. -/
+/-!
+# One generate level of the QCLA tree: the `qclaGLevel` row's facts
+
+This module serves the parsed `qclaGLevel` row, one generate level of the carry-lookahead tree: the `qz`
+band goes from `gTreeWord(s-1, n, p, g)` to `gTreeWord(s, …)` (`b = 0`), or the reverse (`b = 1`), while the
+`qb` and `qx` bands are read and preserved. It defines the context `GRowCtx` and window `pzxWin`, proves the
+level gate's locality (`gLevelGate_local`), and proves one generate level on a basis state of the row's
+shape (`gTreeBitB_init`, `gTreeBitB_hit`, `gTreeBitB_miss`, `glevel_value`, `glevel_action`). The `Block`
+row on the lowered gate and its converse (§5, §6) are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -22,8 +27,6 @@ open FormalRV.Audit.CainXu2026.SemanticProof (pBase pBlock_lt_n gLevelGate gLeve
   qclaGLevel_lower_one qclaGLevel_lower_up qcCallGLevel cxGadgets)
 open FormalRV.Audit.CainXu2026.QclaTreeWords
 open FormalRV.Audit.CainXu2026.QclaPLevelRow
-
-/-! ## §0 The binding and the parse pins -/
 
 /-! ## §1 Layout and context -/
 
@@ -61,8 +64,6 @@ theorem gLevelGate_local (n qb st qz qx m : Nat) :
   WindowLocal.ofGIn _ _ (gLevelGate_gIn (pzxWin n qb st qz qx) n qb st qz qx m
     (fun i hi => Or.inl ⟨i, hi, rfl⟩) (fun j hj => Or.inr (Or.inl ⟨j, hj, rfl⟩))
     (fun w hw => Or.inr (Or.inr ⟨w, hw, rfl⟩)))
-
-/-! ## §3 The writers evaluate to those cells (row fuel `F + 2n + s + 4`) -/
 
 /-! ## §4 One generate level on a basis state of the row's shape -/
 
@@ -223,9 +224,5 @@ theorem glevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hs1 : 1
     refine ⟨h1, fun j hj => ?_, fun w hw => ?_⟩
     · rw [h2 j hj, gTreeWordN, testBit_bitWord _ (n + 1) j (by omega)]
     · rw [h3 w hw, pTreeWordN, testBit_bitWord _ n w hw]
-
-/-! ## §5 The row: `Block` on the lowered level gate, then bound to the parsed call -/
-
-/-! ## §6 The converse: a caller that knows the layout discharges the parsed `requires` -/
 
 end FormalRV.Audit.CainXu2026.QclaGLevelRow

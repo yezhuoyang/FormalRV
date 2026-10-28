@@ -1,39 +1,3 @@
-/-
-  FormalRV.QParamSpec.CorpusShor — **`Shor.prog`, BOUND TO LEAN.**
-
-  The corpus's largest file: 25 gadgets, 26 spec blocks, and — measured by the corpus survey on
-  2026-08-22 — **24 of 26 are `basis → basis`**, i.e. in scope for
-  `BasisRail.specTriple_of_basis_relabel`.
-
-  This file could not be bound until 2026-08-22: `parseChecked` refused it with "`define ` calls
-  `BasicSetting(…)`, which is declared LATER" — of a `define` sitting FIFTY-THREE LINES ABOVE its
-  use.  The reader skips `define` bodies by design, so its `DefCtx.defs` was always empty and every
-  call from a `requires` landed in the forward-reference branch.  Fixed in `Parser.lean`; the
-  program half parses now, which is what makes `prog_env` below possible.
-
-  Shor's `resource` line is REFUTED and must NOT be ported —
-  `shor-corpus-resource-line-is-refuted-do-not-port`.  This file binds the STATE columns.
-
-  **2026-08-23 — `Shor.prog` CARRIED A SILENTLY WRONG CIRCUIT IN SIX GADGETS, NOW REPAIRED.**
-  `adder`, `condAdd`, `condSub`, `compareConst`, `ctrlCompare` and `cAddModN` passed the bare names
-  `q` and `c` where their parameters are `base` and `cst` — `adder`'s body read `majChain(n, q)`.
-  Neither name is bound, and `GExpr.eval` reads an unbound variable as **0** (`GateLang.lean:79`,
-  `.getD 0`), so the whole arithmetic stack elaborated AT BASE 0 whatever `base` it was called with,
-  and `cst` collapsed to `0` (making `prepMasked` a no-op).  Measured before the repair: at
-  `n = 1, base = 5`, `adder` emitted `CX(2,1); CX(2,0); CCX(0,1,2); …` — wires 0–2, not 5–7, while
-  its `assumes` places everything at `base`.  The two halves could not have met at any `base ≠ 0`.
-
-  It was a TYPO, not a design: the same bodies write `CX(base+2*bits, flag)` correctly one line
-  away, and `cAddModN`'s guard `if not c = 0` matches the resource line's `nz(cst)`.  `q` and `c`
-  are the SPACE TAGS of `q[…]`/`c[…]`, which is how the slip happened.  19 call sites repaired by
-  exact-string replacement with asserted counts.  Resource lines are untouched — no shipped NUMBER
-  changes; only the wires the program actually names.
-
-  `scripts/checks/check_gadget_body_scope.py` is the control that would have caught it, and now does;
-  `checkFile` scopes `define` bodies and `spec requires` but NOT gadget bodies.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
@@ -55,6 +19,48 @@ import FormalRV.Arithmetic.BitReverseVal
 import FormalRV.Arithmetic.ModMult.ModMultCorrectness
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 import FormalRV.QParamSpec.ExprLemmas
+import FormalRV.Audit.Semantic.Shared.Readout.Fourier.QftPhases
+
+/-!
+# Textbook Shor: `Shor.prog` bound to Lean, and its basis rows
+
+This module binds `Shor.prog` to Lean and proves the state columns of its spec blocks. It reads the
+program half as `prog_env shGadgets` (25 gadgets, `shGadgets_count`) and the `define` table as `shDefs`,
+parses the 26 spec blocks (`shShorReq`, `shModMulMCPReq`, `shCAddModNReq`, `shAdderReq` and the rest) with
+`rfl` presence pins, and proves the basis rows through the corpus rail (`BasisRail`) and the verified
+Cuccaro and modular-multiplication arithmetic: `swapW_correct`, `qubitSwapW_correct`, `shMaj_correct`,
+`uma_correct`, `majinv_correct`, `adder_correct`, `majChain_correct`, `umaChainRev_correct`,
+`majChainInv_correct`, `prepConst_correct`, `prepMasked_correct`, `condAdd_correct`, `condSub_correct`,
+`compareConst_correct`, `ctrlCompare_correct`, `revRegSwap_correct`, `encodeAdapter_correct`,
+`swapAccMult_correct`, `cAddModN_correct`, `modMulConst_correct`, `modMulInPlace_correct` and
+`modMulMCP_correct`, together with the Σ row `shNparH_correct`, the measure-and-release row
+`measurePhase_correct` and the inverse-QFT row `shQftInv_correct`. Shor's `resource` line is not ported;
+this module binds the state columns only. The chained rows in `ChainAdder` through `ChainShor`, and
+`ProgramRow`, build on it.
+
+## Section map
+
+- §1–§3: the program and spec halves, the 26 blocks, and the pins.
+- §4–§5: the first rows (`swapW`, `qubitSwap`, `MAJ`, `UMA`, `MAJinv`) and reusable value lemmas.
+- §N–§N.9: the verified arithmetic layer on the corpus rail: the `adder` row, the `define` chains `bit`,
+  `xorN`, `maj3`, `carryAt` (with the bridge to `cuccaro_carry`) and `majWord`, and the `majChain`,
+  `umaChainRev` and `majChainInv` rows.
+- §N.10–§N.19: `prepConst`, `prepMasked`, the first composite `condAdd`, `condSub`, `compareConst`,
+  `ctrlCompare`, `revRegSwap`, `encodeAdapter` and `swapAccMult`.
+- §N.20–§N.25: the `cAddModN` row, with its Beauregard arithmetic and state normalisation.
+- §N.26–§N.34: the bridge to `FormalRV/Arithmetic/ModMult/`, the `modMulConst` and `modMulInPlace` rows,
+  the `Gate`-arrow tower, the `modMulMCP` channel and the `modMulMCP` row.
+- The `nparH` Σ row, §17 `measurePhase`, and §Q the inverse QFT (lowering, matrices, the rung chain, the
+  ladder induction, the reversing swap layer and the row).
+
+## Unbound names in gadget bodies
+
+`GExpr.eval` reads an unbound variable as `0`, and `checkFile` scopes `define` bodies and `spec requires`
+but not gadget bodies, so a gadget body that names an unbound variable elaborates silently at `0`. The
+arithmetic gadgets therefore pass their parameters `base` and `cst` by name, never the space tags `q` and
+`c`.
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
@@ -71,7 +77,7 @@ open FormalRV.QParamSpec.BasisRail
     neither imports the other — so it belongs in their common ancestor, which is this file. -/
 theorem idm_isId : (MapExpr.gen (GExpr.var "#i")).isId = true := rfl
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE
+/-! ## §1 The program and spec halves, from the file
 
 REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
 dependency. After editing `Shor.prog`, change THIS file (not just `touch` it: lake hashes
@@ -80,7 +86,7 @@ content) or the constants below silently keep the OLD parse. -/
 prog_env shGadgets from "FormalRV/Examples/Shor/Shor.prog"
 qparmspec_defs shDefs from "FormalRV/Examples/Shor/Shor.prog"
 
-/-! ## §2 THE TWENTY-SIX BLOCKS -/
+/-! ## §2 The twenty-six blocks -/
 
 qparmspec_def shShorReq from "FormalRV/Examples/Shor/Shor.prog" for "shor"
 qparmspec_def shNparHReq from "FormalRV/Examples/Shor/Shor.prog" for "nparH"
@@ -109,7 +115,7 @@ qparmspec_def shSwapAccMultReq from "FormalRV/Examples/Shor/Shor.prog" for "swap
 qparmspec_def shMajChainInvReq from "FormalRV/Examples/Shor/Shor.prog" for "majChainInv"
 qparmspec_def shMAJinvReq from "FormalRV/Examples/Shor/Shor.prog" for "MAJinv"
 
-/-! ## §3 THE PINS -/
+/-! ## §3 The pins -/
 
 theorem shGadgets_count : shGadgets.length = 25 := rfl
 
@@ -140,7 +146,7 @@ theorem shSwapAccMultReq_present : (shSwapAccMultReq.assumes.isSome && shSwapAcc
 theorem shMajChainInvReq_present : (shMajChainInvReq.assumes.isSome && shMajChainInvReq.ensures.isSome) = true := rfl
 theorem shMAJinvReq_present : (shMAJinvReq.assumes.isSome && shMAJinvReq.ensures.isSome) = true := rfl
 
-/-! ## §4 THE FIRST SHOR ROWS, DISCHARGED
+/-! ## §4 The first Shor rows, discharged
 
 Three cells, all `basis → basis`, all through `BasisRail.specTriple_of_basis_relabel`.
 `swapW` and `qubitSwap` are the same three-CNOT cell under two names; `MAJ` is the primer's cell
@@ -372,7 +378,6 @@ theorem shMaj3_value (F : Nat) (c : Ctx) (ju jv jw : Nat)
   norm_num [toN, toI]
   congr 1
   rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
-
 
 set_option maxHeartbeats 2000000 in
 theorem shMaj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
@@ -743,8 +748,7 @@ theorem majinv_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
     rw [hfin]
     rfl
 
-
-/-! ## §N THE VERIFIED ARITHMETIC LAYER, SPEAKING ON THE CORPUS RAIL
+/-! ## §N The verified arithmetic layer, speaking on the corpus rail
 
 **DO NOT RE-PROVE THE ADDER.**  `FormalRV/Arithmetic/Cuccaro/` already carries the semantic
 correctness of the previous design's Vanilla Shor arithmetic, and it is the SAME CIRCUIT this file's
@@ -842,7 +846,7 @@ theorem cuccaro_uma_chain_reverse_eq_downGate :
 
 /-! the two cell call-terms, named once -/
 
-/-! ### THE PINS, **ENV- AND ARG-GENERAL** — what a COMPOSITE can actually quote
+/-! ### The pins, env- and arg-general — what a composite can actually quote
 
 A pin stated at ONE env and ONE arg spelling is unusable inside a composite.  When `condAdd`
 inlines, `elabAt` literalises its arguments (`elab_call_idM`), so the inner call reads
@@ -937,7 +941,6 @@ theorem adder_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
   rw [majChain_unroll_lower_G dim N B F env venv, umaChainRev_unroll_lower_G dim N B F env venv]
   rfl
 
-
 abbrev cellArgs : List GExpr :=
   [GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k")),
    GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 1),
@@ -1020,23 +1023,19 @@ theorem umaChainRev_lower (dim N B : Nat) :
           [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_uma_chain_reverse N B)) := umaChainRev_lower_F dim N B 0
 
-/-! ### §N.2 THE WRITER SIDE — the corpus's `assumes` assignment IS Cuccaro's input encoding
+/-! ### §N.2 The writer side: the corpus's `assumes` assignment is Cuccaro's input encoding
 
-This is the half `adder_lower` does NOT give.  `adder`'s `assumes` is a left-associated TENSOR of
+This is the half `adder_lower` does not give.  `adder`'s `assumes` is a left-associated tensor of
 three writers — `|0⟩_q[base]`, `|v⟩_q[base+1, base+2n : 2)`, `|u⟩_q[base+2, base+2n+1 : 2)` — and
 `basisOf (.tensor l r) f = basisOf r (basisOf l f)`, so reading a wire back means knowing which
-band owns it.  §9e's `writeBits_stride_at` / `_off` are exactly that, and no further machinery is
-needed.
+band owns it; §9e's `writeBits_stride_at` / `_off` give that.
 
-THE ENCODINGS ALREADY AGREE, which is the whole reason this is short: `cuccaro_input_F` puts the
-carry at offset `0`, `b` on the ODD offsets and `a` on the EVEN ones.  So Cuccaro's `b` is the
-corpus's `v` and Cuccaro's `a` is the corpus's `u`, wire for wire.
-
-`u < 2^n` and `v < 2^n` — the block's own binder bounds — are load-bearing OFF the band: past
+The encodings agree: `cuccaro_input_F` puts the carry at offset `0`, `b` on the odd offsets and `a`
+on the even ones, so Cuccaro's `b` is the corpus's `v` and Cuccaro's `a` is the corpus's `u`, wire
+for wire.  The binder bounds `u < 2^n` and `v < 2^n` are load-bearing off the band: past
 `base + 2*n` the corpus writes nothing (`false`) while `cuccaro_input_F` still reads
-`v.testBit ((i-1)/2)`, and only the bound makes those agree.
-`omega` does the parity/range arithmetic because the stride is the LITERAL `2`; at a symbolic
-stride it could not (see §9e). -/
+`v.testBit ((i-1)/2)`, and only the bound makes those agree.  `omega` does the parity and range
+arithmetic because the stride is the literal `2`; at a symbolic stride it could not (see §9e). -/
 
 /-! ## the three bands of `adder`, as wire lists -/
 
@@ -1149,23 +1148,20 @@ theorem adder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (B N u v : Nat)
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hul (Nat.pow_le_pow_right (by omega)
                 (by omega)))]
 
+/-! ## §N.3 The `adder` row, assembled from existing proofs
 
+    circuit    `adder_lower`          the parse is `cuccaro_n_bit_adder_full`
+    semantics  `c_eval_gateCom` (§12)  `Gate.applyNat` facts become `c_eval` facts
+    assumes    `adder_basisOf`        the parsed assignment is `cuccaro_input_F`
+    ensures    `cuccaro_adder_correct_full` + `cuccaro_{target,read}_val_testBit`
 
-/-! ## §N.3 **THE `adder` ROW** — closed almost entirely out of existing proofs
+The three `ensures` cell families come from existing lemmas: the carry wire from
+`cuccaro_adder_correct_full`'s fourth conjunct, the sum band from `cuccaro_target_val_testBit`
+composed with `cuccaro_target_val … = (u+v) % 2^n`, and the read band from
+`cuccaro_read_val_testBit` composed with `cuccaro_read_val … = u`.  No arithmetic is proved here.
 
-    ✅ CIRCUIT    `adder_lower`          the parse IS `cuccaro_n_bit_adder_full`
-    ✅ SEMANTICS  `c_eval_gateCom` (§12)  `Gate.applyNat` facts become `c_eval` facts
-    ✅ ASSUMES    `adder_basisOf`        the parsed assignment IS `cuccaro_input_F`
-    ✅ ENSURES    `cuccaro_adder_correct_full` + `cuccaro_{target,read}_val_testBit`
-
-The three `ensures` cell families come straight off the shelf: the CARRY wire from
-`cuccaro_adder_correct_full`'s fourth conjunct, the SUM band from `cuccaro_target_val_testBit`
-composed with `cuccaro_target_val … = (u+v) % 2^n`, and the READ band from
-`cuccaro_read_val_testBit` composed with `cuccaro_read_val … = u`.  **No arithmetic is proved
-here** — the row is an assembly.
-
-`underBinders` at TWO binders costs one extra `intro` pair and nothing else; the bounds it
-hands over (`ju, jv < 2^n`) are exactly what `adder_basisOf` needs off the band. -/
+`underBinders` at two binders costs one extra `intro` pair; the bounds it hands over
+(`ju, jv < 2^n`) are what `adder_basisOf` needs off the band. -/
 
 /-! ## the pins -/
 
@@ -1286,7 +1282,6 @@ theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   · -- the CHANNEL — §12, verbatim
     exact c_eval_gateCom _ hwt _
 
-
 /-- **THE TWO HALVES MEET** for the Shor adder. -/
 theorem adder_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
@@ -1306,23 +1301,19 @@ theorem adder_row_is_satisfiable (F : Nat) (c : Ctx)
     specTriple shAdderReq shDefs F c 3 (gateCom 3 (cuccaro_n_bit_adder_full 1 0)) :=
   adder_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (adder_lower 3 1 0)
 
-
-/-! ## §N.4 THE `define` CHAINS — `bit` and `xorN`
+/-! ## §N.4 The `define` chains — `bit` and `xorN`
 
 `xorN` is `Shor.prog`'s most-reused `define`: `prepConst`, `prepMasked`, `majChain` and
-`umaChainRev` all state an `ensures` in terms of it.  Read through `BasisRail` §8 exactly as
-`MeasAdder`'s `vCas`/`vFwd` were (`recursive-defines-are-fuel-bounded`).
+`umaChainRev` all state an `ensures` in terms of it.  It is read through `BasisRail` §8 as
+`MeasAdder`'s `vCas`/`vFwd` are (`recursive-defines-are-fuel-bounded`).
 
-THE FUEL IS `F + (k+1)`, NOT `2*k+…`.  `vCas` cost TWO per level because its body nested a
-`cxV` call inside the recursive call; `xorN`'s recursive call sits at the SAME depth as its two
-`bit` calls, so the bound grows by ONE.  Reading the recurrence off the body is the whole method —
-guessing it costs a build.
+The fuel is `F + (k+1)`, not `2*k+…`.  `vCas` costs two per level because its body nests a
+`cxV` call inside the recursive call; `xorN`'s recursive call sits at the same depth as its two
+`bit` calls, so the bound grows by one.
 
-`testBit_xorNN` is what a ROW consumes: the corpus's `ensures` cells are BITWISE, so a value
-theorem alone is not enough.  Its proof is the `cuccaro_target_val_testBit` pattern —
-`Nat.testBit_two_pow_add_eq` / `_gt` over a value bounded by `2^k`.
-`bitN_xor_eq` is factored out because a `cases Nat.testBit x k` does NOT substitute into a
-hypothesis that mentions the same term; splitting in place left four unprovable-looking goals. -/
+A row consumes `testBit_xorNN` (`BasisRail` §8a′): the corpus's `ensures` cells are bitwise, so a
+value theorem alone is not enough.  `bitN_xor_eq` is factored out there because a
+`cases Nat.testBit x k` does not substitute into a hypothesis that mentions the same term. -/
 
 /-! ## `bit`, for `Shor.prog` -/
 
@@ -1340,13 +1331,10 @@ theorem sh_bit_unfold (F : Nat) (c : Ctx) (A K : SExpr) :
   rw [sh_bit_lookup]
   rfl
 
--- (the docstring for `bitN` went with it.)
--- `bitN` and `bit_value_gen` USED TO BE DEFINED HERE.  They moved to
--- `BasisRail` §8a on 2026-08-23 and resolve through this file's `open FormalRV.QParamSpec.BasisRail`
--- — the references below are unchanged.  They were always generic over the `DefEnv` ("one
--- derivation, two files"), and `primer`/`Grover`/`MeasAdder`/`Shor` all declare the
--- same `define bit(e, k) = (e >> k) % 2`, so the shared rail is their home.  Keeping them here
--- made them unreachable from `Corpus/Primer/Proof.lean`, which imports Rail and not this file.
+-- `bitN` and `bit_value_gen` are in `BasisRail` §8a and resolve through this file's
+-- `open FormalRV.QParamSpec.BasisRail`.  They are generic over the `DefEnv`, and
+-- `primer`/`Grover`/`MeasAdder`/`Shor` all declare the same `define bit(e, k) = (e >> k) % 2`,
+-- so the shared rail is their home.
 
 /-- `shDefs`'s `bit`, as the general lemma at this file's `DefEnv`. -/
 theorem sh_bit_value (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)
@@ -1357,12 +1345,8 @@ theorem sh_bit_value (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)
 
 /-! ## `xorN` — the corpus's low-`k` bitwise XOR -/
 
-
-
 theorem xorN_lookup : shDefs.find? (fun p => p.1 == "xorN")
     = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
-
-
 
 theorem sh_xorN_unfold (F : Nat) (c : Ctx) (K X Y : SExpr) :
     SExpr.evalF shDefs (F+1) c (SExpr.app "xorN" [K, X, Y])
@@ -1383,9 +1367,6 @@ theorem sh_xorN_value (x y : Nat) :
         = ((xorNN k x y : Nat) : ℂ) :=
   xorN_value_gen shDefs xorN_lookup sh_bit_lookup x y
 
-
-
-
 theorem sh_xorN_value_is_satisfiable (c : Ctx) :
     SExpr.evalF shDefs 3 c (SExpr.app "xorN" [SExpr.lit 2, SExpr.lit 1, SExpr.lit 3])
       = ((2 : Nat) : ℂ) := by
@@ -1395,22 +1376,21 @@ theorem sh_xorN_value_is_satisfiable (c : Ctx) :
   rw [e] at h
   exact h
 
+/-! ## §N.5 `maj3`, `carryAt`, and the carry bridge
 
-/-! ## §N.5 `maj3`, `carryAt`, AND THE CARRY BRIDGE
+The fuel recurrences differ per define, and each is read off its own body:
+`bit` → `F+1`; `maj3` → `F+1`; `xorN` → `F + (k+1)` (recursion at the same depth as its `bit`s);
+`carryAt` → `F + (2*k+1)` (recursion inside a `maj3` call, so two per level, like `vCas`).
+A bound that is too low makes the claim false past the fuel.
 
-THE FUEL RECURRENCES DIFFER PER DEFINE, and each must be read off its own body:
-`bit` → `F+1`; `maj3` → `F+1`; `xorN` → `F + (k+1)` (recursion at the SAME depth as its `bit`s);
-`carryAt` → `F + (2*k+1)` (recursion INSIDE a `maj3` call, so TWO per level, like `vCas`).
-Guessing costs a build; guessing LOW makes the claim false past the fuel.
+The carry bridge.  `carryAtN_eq_cuccaro_carry` makes `majChain`'s `ensures` reachable from existing
+work: the corpus's arithmetic `carryAt` is `FormalRV/Arithmetic/`'s `cuccaro_carry` on
+`cuccaro_input_F`.  `maj3(u,v,w) = w ⊕ ((u⊕w)*(v⊕w))` is `Boolean.majority` on bits
+(`maj3N_eq_majority`, eight cases), and the register read-backs are `cuccaro_input_F_at_c_in` /
+`_at_b` / `_at_a`.
 
-**THE CARRY BRIDGE.**  `carryAtN_eq_cuccaro_carry` is the last piece that made `majChain`'s
-`ensures` reachable out of existing work: the corpus's arithmetic `carryAt` IS
-`FormalRV/Arithmetic/`'s `cuccaro_carry` on `cuccaro_input_F`.  Its two halves were both already
-there — `maj3(u,v,w) = w ⊕ ((u⊕w)*(v⊕w))` is `Boolean.majority` on bits (`maj3N_eq_majority`, eight
-cases), and the register read-backs are `cuccaro_input_F_at_c_in` / `_at_b` / `_at_a`.
-
-The base case is NOT `rfl`: `cuccaro_input_F` opens with `if q < q_start`, and `B < B` does not
-reduce at a symbolic `B`.  `cuccaro_input_F_at_c_in` is what closes it. -/
+The base case is not `rfl`: `cuccaro_input_F` opens with `if q < q_start`, and `B < B` does not
+reduce at a symbolic `B`; `cuccaro_input_F_at_c_in` closes it. -/
 
 /-! ## `maj3` -/
 
@@ -1572,13 +1552,12 @@ theorem carryAtN_eq_cuccaro_carry (B u v : Nat) :
       rw [hb, ha, maj3N_eq_majority]
       rfl
 
+/-! ## §N.6 `majWord` — the Σ-define `majChain` reads
 
-/-! ## §N.6 `majWord` — the Σ-define, and the last piece `majChain` was waiting on
-
-`testBit_majWordN` says bit `j` of `majWord n u v 0` is `c_j ⊕ a_j` — which is EXACTLY what
+`testBit_majWordN` says bit `j` of `majWord n u v 0` is `c_j ⊕ a_j`, which is what
 `cuccaro_maj_chain_at_carry_a` says the even wires hold after the chain.  With
 `carryAtN_eq_cuccaro_carry` (§N.5) and `testBit_xorNN` (§N.4), all three of `majChain`'s `ensures`
-cell families now have both sides in the same form. -/
+cell families have both sides in the same form. -/
 
 /-! ## `majWord` -/
 
@@ -1710,7 +1689,6 @@ theorem testBit_majWordN (B u v : Nat) :
         · subst hjm
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
-
 
 /-! ## §N.7 **THE `majChain` ROW** — every part off the shelf
 
@@ -1891,14 +1869,12 @@ theorem majChain_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
   cases hC
   exact majChain_correct F c dim N B hnc hbc hdim
 
-
 /-- ANTI-VACUITY: `B + 2*N + 1 ≤ dim` and `hC` discharged together at the smallest legal
     setting (`n = 1`, `base = 0`, `dim = 3`), `hC` from the corpus's own lowering. -/
 theorem majChain_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
     specTriple shMajChainReq shDefs (F + (2*1+1)) c 3 (gateCom 3 (cuccaro_maj_chain 1 0)) :=
   majChain_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChain_lower 3 1 0)
-
 
 /-! ## §N.8 **THE `umaChainRev` ROW** — three `rfl` pins do most of the work
 
@@ -2015,7 +1991,6 @@ theorem majChain_post_basisOf (F : Nat) (cc : Ctx) (B N ju jv : Nat)
               testBit_majWordN B ju jv N ((w - B)/2) hj,
               cuccaro_maj_chain_at_carry_a N B f0 ((w - B)/2) hj, hf0, cuccaro_input_F_at_a]
 
-
 /-! ## THE ROW -/
 
 set_option maxHeartbeats 4000000 in
@@ -2127,14 +2102,12 @@ theorem umaChainRev_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
   cases hC
   exact umaChainRev_correct F c dim N B hnc hbc hdim
 
-
 /-- ANTI-VACUITY at the smallest legal setting, `hC` from the corpus's own lowering. -/
 theorem umaChainRev_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
     specTriple shUmaChainRevReq shDefs (F + (2*1+1)) c 3
       (gateCom 3 (cuccaro_uma_chain_reverse 1 0)) :=
   umaChainRev_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (umaChainRev_lower 3 1 0)
-
 
 /-! ## §N.9 **THE `majChainInv` ROW** — the channel is the IDENTITY, and that is a theorem
 
@@ -2328,7 +2301,6 @@ theorem majChainInv_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
   cases hC
   exact majChainInv_correct F c dim N B hnc hbc hdim
 
-
 /-- ANTI-VACUITY at the smallest legal setting, `hC` from the corpus's own lowering. -/
 theorem majChainInv_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
@@ -2336,8 +2308,7 @@ theorem majChainInv_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 3 (cuccaro_maj_chain_inv 1 0)) :=
   majChainInv_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChainInv_lower 3 1 0)
 
-
-/-! ## §N.10 **THE `prepConst` ROW** — the FIRST CONSUMER OF §12c, THE TRANSPLANT DRIVER
+/-! ## §N.10 The `prepConst` row — the first consumer of §12c, the transplant driver
 
 ```
 gadget prepConst[q: base + 2*bits + 1](bits, base, cst):
@@ -2347,46 +2318,26 @@ gadget prepConst[q: base + 2*bits + 1](bits, base, cst):
 ```
 
 The predicate parses to a dedicated `GPred.testBit (var "cst") (var "b")`, and `GPred.eval`
-makes it LITERALLY `Nat.testBit C k`.  At a symbolic `cst` it does not reduce — so unlike
-`gidneyLast` / `gidneyForwardProp`, no `cases` on the index helps.  The cell is instead DEFINED with
+makes it literally `Nat.testBit C k`.  At a symbolic `cst` it does not reduce, so unlike
+`gidneyLast` / `gidneyForwardProp`, no `cases` on the index helps.  The cell is instead defined with
 the same `if`, and `hg` goes through by `by_cases` + `elab_ite`.  That is the general recipe for a
-compile-time branch on a PARAMETER rather than on the loop index.
+compile-time branch on a parameter rather than on the loop index.
 
-`(if p then a else b).toBaseCom` is NOT `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom`
-at a symbolic `p` — pushing a function through an `ite` needs the case split.  Do the `by_cases`
-FIRST, then `elab_ite`.
+`(if p then a else b).toBaseCom` is not `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom`
+at a symbolic `p`: pushing a function through an `ite` needs the case split, so the `by_cases`
+comes first, then `elab_ite`.
 
-**2026-08-23 — THIS ROW WAS RE-DERIVED THROUGH `specTriple_of_gate_transplant` (§12c), WHICH
-UNTIL THAT DAY HAD ZERO CONSUMERS** (`PLAN_ARITHMETIC_PORT.md` §H0).  The measurement, because the
-whole `FormalRV/Arithmetic/` port is costed against it:
-
-| | hand-rolled | via §12c |
-|---|---:|---:|
-| row proof | 53 | 46 (40 of tactic + 6 of comment) |
-| loop-semantics machinery it needs | 50 — `pcAct` 2, `pcCell_basis` 10, `pc_fold` 38 | **0** |
-| **total, row-specific** | **103** | **46** |
-
-HONEST CAVEAT: `pcFold_eq_gateCom` (23 lines) is counted at ZERO because it ALREADY EXISTED —
-`compareConst` (§N.15) wrote it.  A row with no such bridge yet must write one, so the fair range
-for a FRESH transplant is **46–69 against 103**: a 33–55% reduction, and the floor is what a family
-pays once, not per row (one bridge serves every gadget over the same `Gate`).
-
-**AND THE 50 DELETED LINES ARE THE WHOLE POINT, NOT THE 7.**  The row proof barely moved; what
-vanished is the LOOP INDUCTION.  The hand-rolled version had to invent `xorLow` — the partial value
-after `k` steps — because the `ensures` value `xorN bits u C` is FALSE at every intermediate step
-(`xorN k` zeroes the bits above `k`; the partial state does not).  Choosing that invariant is the
-one part of a transplant `TRANSPLANT.md` calls *not mechanical*.  §12c deletes the question: the
-loop is lowered to ONE `Gate` by `pcFold_eq_gateCom`, and `cuccaro_prepareConstRead_at_read`
-(`CuccaroAddConst.lean:82`) — a theorem that already existed — is read per cell.
-
-What the row now owes is exactly `TRANSPLANT.md`'s two obligations and nothing else:
-  (A) the ENCODING BRIDGE — and it is `simp only [basisOf, wires_pc]`, ONE line, because
-      `basisOf`'s `.ketE` arm (`QParamMeaning.lean:90`) IS a `writeBits` of the same value;
-  (B) the OLD THEOREM per cell — 5 lines, of which 4 are index arithmetic.
-`Gate.WellTyped` came free off the shelf (`cuccaro_prepareConstRead_wellTyped`), and the SEMANTICS
-(obligation 2) never appears: no `c_eval` step survives into this file.
-
-`xorLow`/`testBit_xorLow` are NOT deleted — `prepMasked` (§N.11) still states its fold with them. -/
+The row goes through `specTriple_of_gate_transplant` (§12c), so it needs no loop induction: the
+`ensures` value `xorN bits u C` is false at every intermediate step (`xorN k` zeroes the bits above
+`k`; the partial state does not), and a hand-rolled proof would need the partial-value invariant
+`xorLow`.  Instead the loop is lowered to one `Gate` by `pcFold_eq_gateCom`, and
+`cuccaro_prepareConstRead_at_read` (`CuccaroAddConst.lean`) is read per cell.  What the row owes
+is `TRANSPLANT.md`'s two obligations:
+  (A) the encoding bridge, `simp only [basisOf, wires_pc]`, one line, because `basisOf`'s `.ketE`
+      arm is a `writeBits` of the same value;
+  (B) the existing theorem per cell, 5 lines, of which 4 are index arithmetic.
+`Gate.WellTyped` is `cuccaro_prepareConstRead_wellTyped`, and no `c_eval` step appears in this
+file.  `xorLow`/`testBit_xorLow` remain because `prepMasked` (§N.11) states its fold with them. -/
 
 /-! ## the cell, and the FOLD-IS-A-GATE bridge -/
 
@@ -2426,10 +2377,6 @@ theorem pcFold_eq_gateCom (dim B C : Nat) : ∀ bits : Nat,
 `xorLow` and `testBit_xorLow` are NOT `prepConst`'s.  `prepMasked` (§N.11) runs the SAME loop
 under an external control and states its fold with them (`pm_fold`, `:2867`), so they stay here
 even though `prepConst` itself no longer needs them. -/
-
-def xorLow : Nat → Nat → Nat → Nat
-  | 0,     u, _ => u
-  | k + 1, u, C => if Nat.testBit C k then (xorLow k u C) ^^^ 2^k else xorLow k u C
 
 theorem testBit_xorLow (u C : Nat) :
     ∀ (k j : Nat), Nat.testBit (xorLow k u C) j
@@ -2623,7 +2570,6 @@ theorem prepConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C : Nat)
   cases hC2
   exact prepConst_correct F c dim bits B C hnc hbc hcc hdim
 
-
 /-- ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering. -/
 theorem prepConst_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
@@ -2633,8 +2579,7 @@ theorem prepConst_row_is_satisfiable (F : Nat) (c : Ctx)
   prepConst_meets_its_spec F c 5 2 0 3 hnc hbc hcc (by omega) _
     (by rw [prepConst_lower 5 2 0 3, pcFold_eq_gateCom])
 
-
-/-! ## §N.11 **THE `prepMasked` ROW** — the FIRST row whose `assumes` is a TENSOR
+/-! ## §N.11 The `prepMasked` row, whose `assumes` is a tensor
 
 ```
 gadget prepMasked[q: base + 2*bits + 1](bits, base, cst, flag):
@@ -2643,23 +2588,21 @@ gadget prepMasked[q: base + 2*bits + 1](bits, base, cst, flag):
       CX(flag, base+2*b+2)
 ```
 
-`prepConst` (§N.10) with the `X` replaced by a `CX` off an EXTERNAL control.  Three things change,
+`prepConst` (§N.10) with the `X` replaced by a `CX` off an external control.  Three things differ,
 and all three are the general shape of a controlled gadget:
 
-1. **The base state is no longer `fun _ => false`.**  The `assumes` is
-   `|f⟩_q[flag] ⊗ |u⟩_band` and `basisOf (.tensor l r) = basisOf r ∘ basisOf l`, so the band write
-   sits ON TOP of the control write.  §9e's `update_writeBits_stride` was stated at the zero base;
-   it is now stated at an ARBITRARY base — nothing in its proof ever used the zero.
-2. **The control value must be shown INVARIANT.**  Every cell writes a band wire, and `flag` is off
-   the band by the block's own `requires` (`∀ i < bits . flag ≠ base + 2*i + 2`), so
-   `writeBits_stride_off` carries `init flag` through the whole fold.  **Drop that `requires` and
-   the row is FALSE, not merely unprovable** — a `flag` inside the band would be flipped by its own
-   cascade.
-3. **The loop's constant is the PRODUCT `f * cst`, not `cst`.**  Rather than case-split the whole
-   row on `f`, `pm_fold` takes the constant ABSTRACTLY with
+1. The base state is not `fun _ => false`.  The `assumes` is `|f⟩_q[flag] ⊗ |u⟩_band` and
+   `basisOf (.tensor l r) = basisOf r ∘ basisOf l`, so the band write sits on top of the control
+   write; §9e's `update_writeBits_stride` is stated at an arbitrary base.
+2. The control value is invariant.  Every cell writes a band wire, and `flag` is off the band by
+   the block's own `requires` (`∀ i < bits . flag ≠ base + 2*i + 2`), so `writeBits_stride_off`
+   carries `init flag` through the whole fold.  Without that `requires` the row is false, not
+   merely unprovable: a `flag` inside the band would be flipped by its own cascade.
+3. The loop's constant is the product `f * cst`, not `cst`.  Rather than case-split the whole row
+   on `f`, `pm_fold` takes the constant abstractly with
    `hCm : ∀ k, Nat.testBit Cm k = (Nat.testBit C k && init flag)` — one hypothesis that says
    "the branch fires iff the control is set".  The caller discharges it at `Cm := f * cst` by
-   `interval_cases f` (the binder gives `f < 2`), and the loop value is then LITERALLY the
+   `interval_cases f` (the binder gives `f < 2`), and the loop value is then literally the
    `xorN(bits, u, f * cst)` the spec asks for, with no second bridge. -/
 
 /-! ## the cell and its action -/
@@ -2773,10 +2716,6 @@ theorem pm_fold (B C FL bits u : Nat) (init : BasisFn) (Cm : Nat)
     rw [pm_fold_off B C FL _ w k (fun i hi => hw i (by omega)),
         writeBits_stride_off (B+2) 2 u bits init w (fun i hi => by have := hw i hi; omega),
         writeBits_stride_off (B+2) 2 _ bits init w (fun i hi => by have := hw i hi; omega)]
-
-
-
-
 
 abbrev pmBody : Circ :=
   Circ.ite (GPred.testBit (GExpr.var "cst") (GExpr.var "b"))
@@ -2979,7 +2918,6 @@ theorem prepMasked_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
   cases hC2
   exact prepMasked_correct F c dim bits B C FL hnc hbc hcc hfc hoff hdim hfd
 
-
 /-- ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering.  `flag = 5` is OFF the
     band `q[2, 5 : 2)` = wires 2, 4 — the side condition is DISCHARGED, not assumed. -/
 theorem prepMasked_row_is_satisfiable (F : Nat) (c : Ctx)
@@ -2990,7 +2928,6 @@ theorem prepMasked_row_is_satisfiable (F : Nat) (c : Ctx)
   prepMasked_meets_its_spec F c 6 2 0 3 5 hnc hbc hcc hfc
     (fun i hi => by interval_cases i <;> omega) (by omega) (by omega) _
     (prepMasked_lower 6 2 0 3 5)
-
 
 /-! ### the Cuccaro chains are LOCAL to their block — §12d's hypothesis, DISCHARGED
 
@@ -3047,8 +2984,7 @@ theorem cuccaro_adder_within (n q lo hi : Nat) (h1 : lo ≤ q) (h2 : q + 2*n + 1
   ⟨cuccaro_maj_chain_within n q lo hi h1 h2,
    cuccaro_uma_chain_reverse_within n q lo hi h1 h2⟩
 
-
-/-! ## §N.12 **THE FIRST COMPOSITE LOWERING** — `condAdd` = `prepMasked ⨾ adder ⨾ prepMasked`
+/-! ## §N.12 The first composite lowering — `condAdd` = `prepMasked ⨾ adder ⨾ prepMasked`
 
 ```
 gadget condAdd[q: base + 2*bits + 1](bits, base, cst, flag):
@@ -3094,7 +3030,6 @@ theorem condAdd_lower_G (dim bits B C FL F : Nat) (env venv : List (String × Na
       (adder_lower_G dim bits B F env venv)
       (prepMasked_lower_G dim bits B C FL F env venv))
 
-
 /-! ## §N.13 **THE `condAdd` ROW** — the corpus's FIRST COMPOSITE, and what it cost
 
 The whole row is: the parse (§N.12), §13's `c_eval_useq_basis` applied twice, and THREE state
@@ -3131,7 +3066,6 @@ theorem pmF_at (B C FL bits : Nat) (g : BasisFn) (j : Nat) (hj : j < bits)
     (h : ∀ i, i < bits → FL ≠ B + 2*i + 2) :
     pmF B C FL bits g (B + 2*j + 2) = xor (g (B + 2*j + 2)) (Nat.testBit C j && g FL) :=
   pm_fold_at B C FL g bits j hj h
-
 
 theorem condAdd_binders : shCondAddReq.binders
     = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("f", some (SExpr.lit 2))] := rfl
@@ -3459,8 +3393,7 @@ theorem condAdd_row_is_satisfiable (F : Nat) (c : Ctx)
   condAdd_meets_its_spec F c 6 2 0 3 5 hnc hbc hcc hfc (by norm_num) (Or.inr (by omega))
     (by omega) (by omega) 0 [] [] _ (condAdd_lower_G 6 2 0 3 5 0 [] [])
 
-
-/-! ## §N.14 **`condSub`** — a row with NO PROOF, only a PARAMETERISATION
+/-! ## §N.14 `condSub` — a row with no proof, only a parameterisation
 
 ```
 gadget condSub[q: base + 2*bits + 1](bits, base, N, flag):
@@ -3540,8 +3473,7 @@ theorem condSub_row_is_satisfiable (F : Nat) (c : Ctx)
   condSub_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
     (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (condSub_lower_G 6 2 0 3 5 0 [] [])
 
-
-/-! ## §N.15 **`compareConst`** — the MATHEMATICS WAS ALREADY PROVED
+/-! ## §N.15 `compareConst` — the mathematics is in `CuccaroCompare`
 
 ```
 gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
@@ -3557,22 +3489,22 @@ gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
     cuccaro_compareConstForwardGate bits q N
       = seq (cuccaro_prepareConstRead bits q (2^bits - N)) (cuccaro_maj_chain bits q)
 
-which **IS** this gadget's first two statements, and proves `cuccaro_compareConstForward_top_carry`:
-the wire at `q + 2*bits` holds `decide (N ≤ x)`.  So the row needed NO new mathematics — not the
-two's-complement trick, not the carry-out identity.  Three BRIDGES make the fit exact:
+which is this gadget's first two statements, and proves `cuccaro_compareConstForward_top_carry`:
+the wire at `q + 2*bits` holds `decide (N ≤ x)`.  So the row needs no new mathematics — neither the
+two's-complement trick nor the carry-out identity.  Three bridges make the fit exact:
 
-* `pcFold_eq_gateCom` — the corpus's `pcCell` fold IS `gateCom dim (cuccaro_prepareConstRead …)`.
-  `cond` is a `match`, not an `if`: `rw [hb]` on the SCRUTINEE; `if_pos` does not fire.
+* `pcFold_eq_gateCom` — the corpus's `pcCell` fold is `gateCom dim (cuccaro_prepareConstRead …)`.
+  `cond` is a `match`, not an `if`: `rw [hb]` on the scrutinee; `if_pos` does not fire.
 * `prepareConstRead_involutive` — it is a wall of `X`s, so statement 5 undoes statement 1.
 * `prepareConstRead_within` — `gWithin`, so §12d applies to the whole forward gate.
 
-The state chain is four rewrites, and §12d does the work TWICE: the mid-body `CX` writes only
-`flag`, which `requires` puts OFF the block, so it rides through the forward gate AND through the
+The state chain is four rewrites, and §12d is used twice: the mid-body `CX` writes only `flag`,
+which `requires` puts off the block, so it rides through the forward gate and through the
 uncompute untouched.  `cuccaro_maj_chain_inv_after_chain_eq_id` then collapses statements 2 and 4,
-and involutivity collapses 1 and 5, leaving exactly `update (input) flag (f ⊕ decide (N ≤ u))`.
+and involutivity collapses 1 and 5, leaving `update (input) flag (f ⊕ decide (N ≤ u))`.
 
 The obligation's flag value is `f ⊕ cmpGE(u, N)`, and `Nat.testBit (cmpGEN u N) 0` is
-`decide (N ≤ u)` — the `define` and the prior theorem meet at the BIT, not at the number. -/
+`decide (N ≤ u)`: the `define` and the existing theorem meet at the bit, not at the number. -/
 
 /-! ## the three BRIDGES to `CuccaroCompare` -/
 
@@ -3662,7 +3594,7 @@ theorem ccCX_lower (dim B bits FL F : Nat) (env venv : List (String × Nat)) :
       = some (Com.embedU (BaseUCom.CNOT (B + 2*bits) FL)) :=
   cxLit_lower_G dim (B + 2*bits) FL F env venv
 
-/-! ## the LOWERING -/
+/-! ## The lowering -/
 
 abbrev ccPrep (bits B N : Nat) : Gate := cuccaro_prepareConstRead bits B (2^bits - N)
 
@@ -3892,8 +3824,7 @@ theorem compareConst_row_is_satisfiable (F : Nat) (c : Ctx)
   compareConst_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
     (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (compareConst_lower_G 6 2 0 3 5 0 [] [])
 
-
-/-! ## §N.16 **`ctrlCompare`** — `compareConst` with the prepare CONTROLLED
+/-! ## §N.16 `ctrlCompare` — `compareConst` with the prepare controlled
 
 ```
 gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
@@ -3904,24 +3835,24 @@ gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
   prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()
 ```
 
-**THE ROW NEEDS NO CASE SPLIT ON THE CONTROL** — which is the point worth keeping.  The naive
-reading is "if `d = 1` compare against `cst`, else do nothing", i.e. two different circuits and two
-proofs.  Instead, `pmF_eq_prep` says the controlled prepare IS the UNcontrolled
-`cuccaro_prepareConstRead` at a control-DEPENDENT constant:
+The row needs no case split on the control.  The naive reading is "if `d = 1` compare against
+`cst`, else do nothing", i.e. two different circuits and two proofs.  Instead, `pmF_eq_prep` says
+the controlled prepare is the uncontrolled `cuccaro_prepareConstRead` at a control-dependent
+constant:
 
     pmF B C ctrl bits g = Gate.applyNat (cuccaro_prepareConstRead bits B (if g ctrl then C else 0)) g
 
 and `(if d then 2^bits - cst else 0) = 2^bits - tcNeff`, where `tcNeff = if d then cst else 2^bits`.
-So the SAME prior theorem (`cuccaro_compareConstForward_top_carry`) applies to both branches, and
-the `d = 0` case comes out as "compare against `2^bits`", which every `u < 2^bits` fails — exactly
-the intended no-op.  The only case split left is the two-line `tcNeff_bit`.
+So the same theorem (`cuccaro_compareConstForward_top_carry`) applies to both branches, and the
+`d = 0` case comes out as "compare against `2^bits`", which every `u < 2^bits` fails — the intended
+no-op.  The only case split left is the two-line `tcNeff_bit`.
 
 `cuccaro_prepareConstRead bits B 0` is a wall of `cond false`, i.e. the identity, so the `d = 0`
-instance is not a degenerate abuse of the lemma — it is the same gate.
+instance is the same gate, not a degenerate use of the lemma.
 
-TWO off-block wires now ride through the block (`ctrl` AND `flag`), so §12d's
-`applyNat_update_out` is applied EIGHT times — twice per within-block gate.  `update_comm` is what
-lets the two updates be reordered so `update_update` can collapse the flag write. -/
+Two off-block wires ride through the block (`ctrl` and `flag`), so §12d's `applyNat_update_out` is
+applied eight times, twice per within-block gate.  `update_comm` lets the two updates be reordered
+so `update_update` can collapse the flag write. -/
 
 /-! ## `prepMasked`'s fold IS `prepareConstRead` at a CONTROL-DEPENDENT constant -/
 
@@ -3942,7 +3873,6 @@ theorem pmF_eq_prep (B C CT bits : Nat) (g : BasisFn)
   · push_neg at hq
     rw [pmF_off B C CT bits g q (fun i hi => hq i hi),
         cuccaro_prepareConstRead_at_other bits B _ q (fun i hi => (hq i hi).symm ∘ Eq.symm)]
-
 
 /-! ## the EFFECTIVE comparison constant — the control turns the comparison on or off -/
 
@@ -4003,7 +3933,7 @@ theorem ctrlCompare_assumes : shCtrlCompareReq.assumes
 theorem ctrlCompare_ensures : shCtrlCompareReq.ensures
     = some { ket := Ket.w tcEnsuresW } := rfl
 
-/-! ## the LOWERING -/
+/-! ## The lowering -/
 
 theorem ctrlCompare_lower_G (dim bits B C CT FL F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+13) env
@@ -4293,8 +4223,7 @@ theorem ctrlCompare_row_is_satisfiable (F : Nat) (c : Ctx)
     (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
     0 [] [] _ (ctrlCompare_lower_G 7 2 0 3 6 5 0 [] [])
 
-
-/-! ## §N.17 **`revRegSwap`** — and `rev` MEETS THE PRIOR DESIGN'S BIT-REVERSAL
+/-! ## §N.17 `revRegSwap` — `rev` and `BitReverseVal`'s bit-reversal
 
 ```
 gadget revRegSwap[q: oA + oB + n](n, oA, oB):
@@ -4305,49 +4234,20 @@ gadget revRegSwap[q: oA + oB + n](n, oA, oB):
 The circuit half is §S's `swapFold` at `wa r = oA+r`, `wb r = oB+(n-1-r)`; the `requires`
 (`0 < n`, and the two registers disjoint) is exactly `swapFold_at`'s hypothesis set.
 
-The VALUE half reuses `FormalRV/Arithmetic/BitReverseVal.lean`: `bitReverseVal_testBit` already
-says bit `j` of the reversal is bit `n-1-j` of the input.  But the two recursions DO NOT MATCH —
-the corpus's `revBits` adds `bit(x,k) * 2^(w-1-k)` at a DESCENDING exponent while `funbool_to_nat`
-DOUBLES and appends at the bottom.  They agree only up to a factor, and the bridge that makes the
-induction go is
+The value half reuses `FormalRV/Arithmetic/BitReverseVal.lean`: `bitReverseVal_testBit` says bit
+`j` of the reversal is bit `n-1-j` of the input.  The two recursions differ: the corpus's `revBits`
+adds `bit(x,k) * 2^(w-1-k)` at a descending exponent while `funbool_to_nat` doubles and appends at
+the bottom.  They agree only up to a factor, and the bridge that makes the induction go is
 
     revBitsN k n x = 2^(n-k) * funbool_to_nat k (fun j => x.testBit j)      (for k ≤ n)
 
-— stating it WITHOUT the `2^(n-k)` fails at every step.  At `k = n` the factor is `1` and
-`revN n x = bitReverseVal n x`, so `testBit_revN` is the prior lemma, unchanged.
+— without the `2^(n-k)` the statement fails at every step.  At `k = n` the factor is `1` and
+`revN n x = bitReverseVal n x`, so `testBit_revN` is the existing lemma, unchanged.
 
-The two bands are read at `oA + 1*j` (`strideWires _ 1 _`), and `1 * j` does NOT reduce to `j`
-at a symbolic `j` — every band access needs an `omega`-backed `show`. -/
+The two bands are read at `oA + 1*j` (`strideWires _ 1 _`), and `1 * j` does not reduce to `j`
+at a symbolic `j`, so every band access needs an `omega`-backed `show`. -/
 
-/-! ## §R the `rev` VALUE CHAIN -/
-
-def revBitsN : Nat → Nat → Nat → Nat
-  | 0,     _, _ => 0
-  | k + 1, w, x => revBitsN k w x + (bitN x k) * 2^(w - 1 - k)
-
-def revN (w x : Nat) : Nat := revBitsN w w x
-
-/-- the corpus's HIGH-first accumulator IS `funbool_to_nat`'s LOW-first one, scaled.
-    The two recursions differ: `revBits` adds `bit(x,k) * 2^(w-1-k)` at a DESCENDING exponent,
-    `funbool_to_nat` doubles and appends at the bottom.  They agree only up to the factor
-    `2^(w-k)`, and stating the bridge WITH that factor is what makes the induction go. -/
-theorem revBitsN_eq_fb (n x : Nat) : ∀ k, k ≤ n →
-    revBitsN k n x = 2^(n-k) * funbool_to_nat k (fun j => Nat.testBit x j) := by
-  intro k
-  induction k with
-  | zero => intro _; simp [revBitsN]
-  | succ m ih =>
-      intro hm
-      show revBitsN m n x + (bitN x m) * 2^(n - 1 - m) = _
-      rw [ih (by omega), funbool_to_nat_succ]
-      have he : n - m = (n - (m+1)) + 1 := by omega
-      rw [he, pow_succ]
-      unfold bitN
-      have he2 : n - 1 - m = n - (m+1) := by omega
-      rw [he2]
-      by_cases hb : Nat.testBit x m
-      · rw [if_pos hb]; ring
-      · rw [if_neg hb]; ring
+/-! ## §R The `rev` value chain -/
 
 theorem revN_eq_bitReverseVal (n x : Nat) : revN n x = bitReverseVal n x := by
   unfold revN bitReverseVal
@@ -4471,8 +4371,7 @@ theorem sh_rev_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
     (fun f => valN_var _ _ _ _ _ rfl) (fun f => valN_var _ _ _ _ _ rfl)
     (fun f => valN_var _ _ _ _ _ rfl)
 
-
-/-! ## the LOWERING -/
+/-! ## The lowering -/
 
 noncomputable abbrev swapCom (dim A B : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.CNOT A B))
@@ -4691,7 +4590,6 @@ theorem revRegSwap_row_is_satisfiable (F : Nat) (c : Ctx)
   revRegSwap_meets_its_spec F c 4 2 0 2 hnc hac hbc (by omega) (Or.inl (by omega))
     (by omega) (by omega) 0 [] [] _ (revRegSwap_lower_G 4 2 0 2 0 [] [])
 
-
 /-! ## §N.18 **`encodeAdapter`** — the SECOND instance of the reversing-swap shape
 
 ```
@@ -4773,7 +4671,6 @@ theorem encodeAdapter_row_is_satisfiable (F : Nat) (c : Ctx)
         (fun acc r => Com.useq acc (swapCom 11 (0 + r) ((3*2+3) + (2-1-r)))) Com.cskip) :=
   encodeAdapter_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
     (encodeAdapter_lower_G 11 2 0 [] [])
-
 
 /-! ## §N.19 **`swapAccMult`** — §S's fold at a STRIDED/CONTIGUOUS wire pair
 
@@ -5033,8 +4930,7 @@ theorem swapAccMult_row_is_satisfiable (F : Nat) (c : Ctx)
   swapAccMult_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
     (swapAccMult_lower_G 11 2 0 [] [])
 
-
-/-! ## §N.20 **`cAddModN`, OBLIGATION 1 OF 4** — the corpus's DEEPEST parse, discharged
+/-! ## §N.20 `cAddModN`, obligation 1 of 4 — the corpus's deepest parse
 
 ```
 gadget cAddModN[q: 4*bits + 3](bits, base, N, cst, ctrl, flag):
@@ -5046,25 +4942,24 @@ gadget cAddModN[q: 4*bits + 3](bits, base, N, cst, ctrl, flag):
     CX(ctrl, flag)
 ```
 
-FIVE statements, FOUR of them composites that are themselves multi-statement, under a
-COMPILE-TIME BRANCH — and the lowering is four `toBaseCom_seq` plus four pin quotes.  Every pin is
-one that already existed; nothing about this parse needed new machinery.  That is the whole return
-on making the pins ENV-, ARG- and FUEL-general back in `62c70414`.
+Five statements, four of them composites that are themselves multi-statement, under a
+compile-time branch; the lowering is four `toBaseCom_seq` plus four pin quotes.  Every pin is an
+existing one, general in environment, arguments and fuel, so this parse needs no new machinery.
 
-**THE FUEL BUDGET IS THE ONLY DELICATE PART.**  `.seq` decrements and the body is right-nested,
-so from an outer `F+19` the five statements land at `F+16, F+15, F+14, F+13, F+13` — and the
-`ite` costs one on top of the call.  `ctrlCompare` needs `+13` and `compareConst` `+13`, which is
-what forces `+19` rather than something smaller.
+The fuel budget is the only delicate part.  `.seq` decrements and the body is right-nested, so
+from an outer `F+19` the five statements land at `F+16, F+15, F+14, F+13, F+13`, and the `ite`
+costs one on top of the call.  `ctrlCompare` needs `+13` and `compareConst` `+13`, which is what
+forces `+19` rather than something smaller.
 
-The guard parses as `ite (isZero cst) skip (chain)` — the TRUE branch is the EMPTY circuit, so
-the two branches are `cskip` and the chain, in that order.  At a symbolic `cst` it does not reduce:
+The guard parses as `ite (isZero cst) skip (chain)`: the true branch is the empty circuit, so the
+two branches are `cskip` and the chain, in that order.  At a symbolic `cst` it does not reduce:
 `by_cases` then `elab_ite`, the `prepConst` recipe.
 
-This is obligation 1 of the four (CIRCUIT).  Obligation 2 (SEMANTICS) is free via §13.
-Obligations 3–4 need each sub-gadget's basis ACTION as a standalone lemma — a `specTriple` is NOT
-composable — plus the Beauregard uncompute argument.  See `TRANSPLANT.md`.
+This is obligation 1 of the four (circuit).  Obligation 2 (semantics) is free via §13.
+Obligations 3–4 (§N.21–§N.24) use each sub-gadget's basis action as a standalone lemma, since a
+`specTriple` is not composable, plus the Beauregard uncompute argument; see `TRANSPLANT.md`.
 
-`ccCX_lower` is REFOLDED onto `cxLit_lower_G`: it was that lemma at one fixed control. -/
+`ccCX_lower` is `cxLit_lower_G` at one fixed control. -/
 
 /-! ## the four sub-gadget commands, named -/
 
@@ -5086,7 +4981,7 @@ noncomputable abbrev cmCtrlCompare (dim bits B C CT FL : Nat) : BaseCom dim :=
         (Com.useq (gateCom dim (cuccaro_maj_chain_inv bits B))
           (caPM dim B (2^bits - C) CT bits))))
 
-/-! ## THE LOWERING -/
+/-! ## The lowering -/
 
 theorem cAddModN_lower_G (dim bits B N C CT FL F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+19) env
@@ -5147,19 +5042,15 @@ theorem cAddModN_lower_G (dim bits B N C CT FL F : Nat) (env venv : List (String
             (ctrlCompare_lower_G dim bits B C CT FL F env venv)
             (cxLit_lower_G dim CT FL (F+12) env venv))))
 
+/-! ## §N.21 `cAddModN`'s mathematics — the content of obligations 3–4
 
-/-! ## §N.21 **`cAddModN`'s MATHEMATICS** — obligation 3–4's content, ahead of its plumbing
+§N.20 discharges the circuit obligation.  This section proves the part of the remaining two that
+is not plumbing: the Beauregard argument that the accumulator lands on `(u + d*cst) % N` and the
+flag returns to zero.  The second half matters most: a flag left dirty is not an uncompute.
 
-§N.20 discharged the CIRCUIT obligation.  This discharges the only part of the remaining two
-that is not plumbing: the Beauregard argument that the accumulator lands on `(u + d*cst) % N`
-**and the flag returns to ZERO**.  The second half is the whole point — a flag left dirty is not
-an uncompute, and it is the half that a hand-wave would get wrong.
-
-What is still OWED is the state plumbing: each of the five statements' basis ACTION at the
-SHARED state shape `update (update (cuccaro_input_F B false 0 v) flag bf) ctrl bd`, since a
-`specTriple` is not composable (§13).  Every ingredient exists — `pmF_eq_prep`,
-`applyNat_update_out`, `cuccaro_adder_correct_full`, `cuccaro_compareConstForward_top_carry`,
-`prepareConstRead_involutive` — they have not been assembled. -/
+The state plumbing — each of the five statements' basis action at the shared state shape
+`update (update (cuccaro_input_F B false 0 v) flag bf) ctrl bd`, needed because a `specTriple` is
+not composable (§13) — is §N.22–§N.24. -/
 
 /-! ## the BEAUREGARD arithmetic — `cAddModN`'s only real mathematics -/
 
@@ -5226,8 +5117,7 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
               rw [decide_eq_true_iff, ha]; simp]
         rfl
 
-
-/-! ## §N.22 **STATE NORMALISATION** — turning READINGS into a STATE MAP
+/-! ## §N.22 State normalisation — turning readings into a state map
 
 §13 says the composable unit is the basis ACTION, and §N.21 supplies the mathematics; what was
 missing between them is that the prior design gives its results as READINGS (`cuccaro_target_val`,
@@ -5328,7 +5218,6 @@ theorem adder_normalises (bits B a b : Nat) (ha : a < 2^bits) (hb : b < 2^bits) 
         input_F_out B bits a b q ha hb (Or.inr h),
         input_F_out B bits a ((a+b) % 2^bits) q ha hmod (Or.inr h)]
 
-
 /-! ## the `condAdd` STEP -/
 
 /-- **`condAdd` AS A STATE MAP** — the template every `cAddModN` statement follows.
@@ -5378,7 +5267,6 @@ theorem condAdd_step (bits B C W1 W2 v : Nat) (b1 b2 : Bool)
       applyNat_update_out B (B + 2*bits + 1) _ hPw _ W2 b2 hW2,
       applyNat_update_out B (B + 2*bits + 1) _ hPw _ W1 b1 hW1,
       prep_normalises bits B _ _ _ hKb hKb hmod, Nat.xor_self]
-
 
 /-! ## §N.23 **THE OTHER FOUR STEPS** — `cAddModN`'s five statements, all as STATE MAPS
 
@@ -5516,7 +5404,6 @@ theorem cx_step (B FL CT v : Nat) (bf bd : Bool) (hne : CT ≠ FL) :
   rw [update_neq _ _ _ _ hne.symm, update_eq, update_eq,
       FormalRV.Framework.update_comm _ CT FL _ _ hne, update_update]
 
-
 /-! ## §N.24 **`cAddModN`'s BODY, COMPOSED** — five steps, one state map
 
 §N.22 and §N.23 turned each statement into a state map; this chains them and discharges the
@@ -5611,26 +5498,25 @@ theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
   simp only [hv2, hv1, Bool.false_xor, hA, hform]
   rw [hflag, hval]
 
+/-! ## §N.25 The `cAddModN` row — the modular adder
 
-/-! ## §N.25 **THE `cAddModN` ROW** — the modular adder, CLOSED
+The four obligations are circuit (§N.20), semantics (§13), mathematics (§N.21) and plumbing
+(§N.22–§N.24).  The body's five statements are state maps, they compose, and one `cAddModN_arith`
+closes both the accumulator and the flag.
 
-Four obligations, all discharged: CIRCUIT (§N.20), SEMANTICS (§13), MATHEMATICS (§N.21) and the
-PLUMBING (§N.22–§N.24).  The body's five statements are state maps, they compose, and one
-`cAddModN_arith` closes both the accumulator and the flag.
-
-**THE `assumes` HAS `|0⟩` AT THE FLAG — a `ketConst`, not the `|f⟩` every other row carries** — so
+The `assumes` has `|0⟩` at the flag — a `ketConst`, not the `|f⟩` every other row carries — so
 `condAdd_basisOf` does not apply and `cn_basisOf` redoes the bridge for this shape.  The flag being
-a CONSTANT rather than a binder is what makes the row's postcondition "the flag is clean" checkable
-at all: there is no `f` to hide behind.
+a constant rather than a binder is what makes the row's postcondition "the flag is clean"
+checkable: there is no `f` to hide behind.
 
 The `if cst = 0` guard never fires under the block's own `requires` (`0 < cst`), so the
 lowering's branch is discharged by `if_neg` rather than proved twice.
 
-`simp only [hs0, update_comm, hchain]` is WRONG: `simp` re-applies `update_comm` to the RESULT
+`simp only [hs0, update_comm, hchain]` does not work: `simp` re-applies `update_comm` to the result
 as well as the input, and the cells then read the two off-block wires in the wrong nesting.  Use
-`simp only [hs0]` then `rw [update_comm …, hchain]`, so the commute lands once.
-And `hchain` must be BETA-REDUCED first (`simp only [] at hchain`) — `simp only [hs0]` beta-reduces
-the goal, after which the chain's `(fun g => …) x` head no longer matches. -/
+`simp only [hs0]` then `rw [update_comm …, hchain]`, so the commute lands once.  `hchain` is
+beta-reduced first (`simp only [] at hchain`): `simp only [hs0]` beta-reduces the goal, after which
+the chain's `(fun g => …) x` head no longer matches. -/
 
 /-! ## the PINS -/
 
@@ -5717,7 +5603,6 @@ theorem cn_basisOf (F : Nat) (c : Ctx) (B bits FL CT w jd : Nat) (val : SExpr)
             have := List.mem_range.mp hi; omega),
           writeBits_stride_off (B+1) 2 w bits _ q (fun i hi => by omega),
           input_F_out B bits 0 w q (Nat.two_pow_pos bits) hw (Or.inr h)]
-
 
 /-! ## THE ROW -/
 
@@ -5879,7 +5764,6 @@ theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
                     (hpm (2^bits - C) CT hctd hCTb) o) m) l) k)
             (fun k => c_eval_cx_basis dim CT FL hctd hfd hne k) h) g) f) _
 
-
 /-- **THE TWO HALVES MEET** for `cAddModN`.
     The `if cst = 0` guard never fires under the block's own `requires` (`0 < cst`), so the
     lowering's branch is discharged by `if_neg` rather than proved twice. -/
@@ -5920,8 +5804,7 @@ theorem cAddModN_row_is_satisfiable (F : Nat) (c : Ctx)
     (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
     0 [] [] _ (cAddModN_lower_G 9 3 0 4 1 8 7 0 [] [])
 
-
-/-! ## §N.26 **THE BRIDGE TO `FormalRV/Arithmetic/ModMult/`** — a SHAPE identity
+/-! ## §N.26 The bridge to `FormalRV/Arithmetic/ModMult/` — a shape identity
 
 **THE PREVIOUS DESIGN ALREADY PROVES THE MODULAR MULTIPLIER.**  `Shor.prog`'s `cAddModN`
 body is a TRANSCRIPTION of `sqir_style_controlledModAddConst_candidate`
@@ -5998,7 +5881,6 @@ theorem cAddModN_com_eq_gateCom (dim bits B N C CT FL : Nat) :
   rw [cmCondAdd_eq, cmCompare_eq, cmCondAdd_eq, cmCtrlCompare_eq]
   rfl
 
-
 /-! ## §N.27 **THE GUARD AND THE LOOP** — `cAddModN` and the ascending fold, as GATES
 
 §N.26 pinned the five-statement BODY; these two pin the wrappers around it.  The corpus emits
@@ -6038,7 +5920,6 @@ theorem prefixFold_eq_gateCom (dim bits N a : Nat) : ∀ n,
   | succ m ih =>
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
       rfl
-
 
 /-! ## §N.28 **`modMulConst`'s PARSE IS `modmult_const_gate`** — the CIRCUIT obligation
 
@@ -6100,8 +5981,6 @@ theorem modMulConst_lower_G (dim bits N a F : Nat) (env venv : List (String × N
         (fun k => mcCell_lower_G dim bits N a k F env venv) bits,
       prefixFold_eq_gateCom]
   rfl
-
-
 
 /-! ## §N.29 **`modMulConst`'s `assumes` IS `modmult_input_F`** — the ASSUMES obligation
 
@@ -6271,8 +6150,6 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
           writeBits_stride_off 3 2 jv bits _ q (by intro i hi; omega),
           hmmOut q (by omega)]
 
-
-
 /-! ## §N.31 **THE TIGHT `WellTyped`** — closing §N.30's dimension gap
 
 §N.30 was proved under `hwide : sqir_modmult_rev_anc bits ≤ dim`, i.e. `3*bits+11 ≤ dim`, which
@@ -6392,7 +6269,6 @@ theorem mmI_u (bits ju w j : Nat) (hj : j < bits) :
   rw [if_neg (by omega), if_pos (by omega)]
   congr 1; omega
 
-
 /-- the corpus's `modMulConst` writer, GENERALISED over the accumulator's value expression. -/
 abbrev mcWv (val : SExpr) : Writer :=
   ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
@@ -6431,7 +6307,6 @@ theorem mcCells (F : Nat) (c : Ctx) (dim bits ju w : Nat) (val : SExpr)
     exact ⟨by simp only [hqe]; omega, by simp only [hqe]; exact mmI_even bits ju w q.2 hlt⟩
   · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (2*bits+3) 1 bits q hq
     exact ⟨by simp only [hqe]; omega, by simp only [hqe]; exact mmI_u bits ju w q.2 hlt⟩
-
 
 abbrev mcEnsE : SExpr :=
   SExpr.mod (SExpr.add (.var "v") (SExpr.mul (.var "a") (.var "u"))) (.var "N")
@@ -6491,8 +6366,7 @@ theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
     exact mcCells F cc dim bits ju ((jv + a*ju) % N) mcEnsE (hn _) hens
       (valN_toN (hu _)) hb1 hdim p hp
 
-
-/-! ## §N.32 **THE `modMulConst` ROW, CLOSED** -/
+/-! ## §N.32 The `modMulConst` row, closed -/
 
 /-- **THE TWO HALVES MEET** for `modMulConst`. -/
 theorem modMulConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a : Nat)
@@ -6517,7 +6391,6 @@ theorem modMulConst_row_is_satisfiable (F : Nat) (c : Ctx)
   modMulConst_meets_its_spec F c 15 3 3 1 hnc hNc hac
     (by omega) (by omega) (by norm_num) (by omega)
     0 [] [] _ (modMulConst_lower_G 15 3 3 1 0 [] [])
-
 
 /-! ## §N.33 **THE `modMulInPlace` ROW, CLOSED** — three statements, all off the shelf
 
@@ -6602,7 +6475,6 @@ theorem modMulInPlace_lower_G (dim bits N a ainv F : Nat) (env venv : List (Stri
           (modMulConst_lower_G dim bits N ((N - ainv) % N) F env venv))]
   rfl
 
-
 /-- `modMulInPlace`'s writer: the accumulator band is a `ketConst`, not a `ketE`. -/
 abbrev mcW0 (uval : SExpr) : Writer :=
   ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
@@ -6649,7 +6521,6 @@ theorem mcCells0 (F : Nat) (c : Ctx) (dim bits ju : Nat) (val : SExpr)
     exact ⟨by simp only [hqe]; omega, by simp only [hqe]; exact mmI_even bits ju 0 q.2 hlt⟩
   · obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (2*bits+3) 1 bits q hq
     exact ⟨by simp only [hqe]; omega, by simp only [hqe]; exact mmI_u bits ju 0 q.2 hlt⟩
-
 
 theorem modMulInPlace_basisOf (F : Nat) (c : Ctx) (bits ju : Nat)
     (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ))
@@ -6721,7 +6592,6 @@ theorem modMulInPlace_basisOf (F : Nat) (c : Ctx) (bits ju : Nat)
       show _ = (if q < 2 + 2*bits + 1 then _ else if q < 2 + 2*bits + 1 + bits then _ else _)
       rw [if_neg (by omega), if_neg (by omega)]
 
-
 set_option maxHeartbeats 4000000 in
 theorem modMulInPlace_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
@@ -6786,8 +6656,6 @@ theorem modMulInPlace_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
     0 [] [] _ (modMulInPlace_lower_G 15 3 3 1 1 0 [] [])
 
-
-
 /-! ## §N.34 **THE `Gate` ARROW** — `modMulMCP`'s offset, solved by what already exists
 
 **THE OFFSET PROBLEM IS ALREADY SOLVED IN THE TREE, TWICE OVER.**
@@ -6842,7 +6710,6 @@ theorem straightLine_unrollAsc (g : Nat → Circ) (hg : ∀ k, straightLine (g k
       rw [FormalRV.QParam.unrollAsc_succ]
       show (straightLine _ && straightLine _) = true
       rw [ih, hg m]; rfl
-
 
 /-! ### the `Gate`-arrow tower, first rung: `qubitSwap` and `swapAccMult`
 
@@ -6908,7 +6775,6 @@ theorem swapAccMult_toGate_gate (bits F : Nat) (env1 env2 : VarEnv) :
       = some (modmult_swap_acc_mult bits) := by
   rw [swapAccMult_toGate, swapGateFold]
   rfl
-
 
 /-! ### the `Gate`-arrow tower, rungs 2–3: the HEAD/DOWN loops and the whole CUCCARO chain
 
@@ -7039,7 +6905,6 @@ theorem umaChainRev_straightLine (N B F : Nat) (env : VarEnv) :
             (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N) = true
   exact straightLine_downFrom _ (fun k => umaCell_straightLine _ (F+2) _) N Circ.skip rfl
 
-
 /-! ### the `Gate`-arrow tower, rungs 4–5: the PREP folds and `majChainInv`
 
 `pcGate` / `pmGate` are the Gate-arrow cells, and their folds are `cuccaro_prepareConstRead` and
@@ -7122,7 +6987,6 @@ theorem pmGateFold (B C FL : Nat) : ∀ bits,
   | succ n ih =>
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]; rfl
 
-
 theorem prepConst_toGate (bits B C F : Nat) (env1 env2 : VarEnv) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8) env1
         (Circ.call "prepConst" [GExpr.lit bits, GExpr.lit B, GExpr.lit C]
@@ -7190,7 +7054,6 @@ theorem majChainInv_straightLine (N B F : Nat) (env : VarEnv) :
           (fun k => FormalRV.QParam.elabAt shGadgets [] (F+2+4) (("k", k) :: env)
             (Circ.call "MAJinv" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N) = true
   exact straightLine_downFrom _ (fun k => majinvCell_straightLine _ (F+2) _) N Circ.skip rfl
-
 
 /-! ### the `Gate`-arrow tower, rungs 6–7: `adder` and `cAddModN`'s four statements
 
@@ -7274,7 +7137,6 @@ theorem adder_straightLine (N B F : Nat) (env : VarEnv) :
             (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) N)) = true
   rw [majChain_unroll_straightLine N B F env, umaChainRev_unroll_straightLine N B F env]; rfl
 
-
 theorem condAdd_toGate (bits B C FL F : Nat) (env1 env2 : VarEnv) :
     (FormalRV.QParam.elabAt shGadgets [] (F+11) env1
         (Circ.call "condAdd" [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
@@ -7324,7 +7186,6 @@ theorem condAdd_straightLine (bits B C FL F : Nat) (env : VarEnv) :
                 MapExpr.idM)))) = true
   rw [prepMasked_straightLine bits B C FL (F+1) env, adder_straightLine bits B F env,
       prepMasked_straightLine bits B C FL F env]; rfl
-
 
 theorem cxLit_toGate (a b F : Nat) (env1 env2 : VarEnv) :
     (FormalRV.QParam.elabAt shGadgets [] (F+1) env1
@@ -7381,7 +7242,6 @@ theorem ctrlCompare_straightLine (bits B C CT FL F : Nat) (env : VarEnv) :
       (straightLine_seq _ _ (cxLit_straightLine (B + 2*bits) FL (F+8) env)
         (straightLine_seq _ _ (majChainInv_straightLine bits B F env)
           (prepMasked_straightLine bits B (2^bits - C) CT F env))))
-
 
 /-! ### the `Gate`-arrow tower, TOP: `cAddModN` → `modMulConst` → `modMulInPlace`
 
@@ -7459,7 +7319,6 @@ theorem prefixGateFold (bits N a : Nat) : ∀ n,
   | zero => rfl
   | succ m ih =>
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]; rfl
-
 
 theorem mcCell_toGate (bits N a k F : Nat) (env1 env2 : VarEnv) :
     (FormalRV.QParam.elabAt shGadgets [] (F+19) (("w", 0+k) :: env1)
@@ -7548,7 +7407,6 @@ theorem modMulInPlace_straightLine (bits N a ainv F : Nat) (env1 : VarEnv) :
     (straightLine_seq _ _ (swapAccMult_straightLine bits (F+11) env1)
       (modMulConst_straightLine bits N ((N - ainv) % N) F env1))
 
-
 /-! ### the `Gate`-arrow tower, CAPSTONE: `modMulMCP`'s parse IS `modmult_MCP_gate`
 
 `Circ.toGate?` applies `gateShift` at its OWN `.embed` arm, so the `@ shift(bits)` block costs
@@ -7625,7 +7483,6 @@ theorem encodeAdapter_straightLine (bits F : Nat) (env1 : VarEnv) :
             MapExpr.idM)) = true
   exact revRegSwap_straightLine bits 0 (bits + (2 + (2*bits+1) + 0)) F env1
 
-
 theorem toGate?_embed (env : VarEnv) (aenv : ArrEnv) (o : GExpr) (b : Circ) (g : Gate)
     (h : b.toGate? env aenv = some g) :
     (Circ.embed o b).toGate? env aenv = some (gateShift (o.eval env aenv) g) := by
@@ -7661,7 +7518,6 @@ theorem modMulMCP_toGate (bits N a ainv F : Nat) (env1 env2 : VarEnv) :
   show some (Gate.seq _ (Gate.seq (gateShift bits _) _)) = _
   rw [gateShift_eq_shift]
   rfl
-
 
 /-! ### **THE `modMulMCP` CHANNEL** — the `@ shift(bits)` statement, discharged
 
@@ -7760,7 +7616,6 @@ theorem modMulMCP_channel (dim bits N a ainv F : Nat) (env venv : List (String �
   simp only [Gate.applyNat_seq, gateShift_eq_shift, Nat.zero_add]
   rfl
 
-
 /-! ## **THE `modMulMCP` ROW, CLOSED** — the LAST basis row of the corpus
 
 `encodeDataZeroAnc n anc x = nat_to_funbool (n+anc) (x * 2^anc)` is BIG-ENDIAN, so at wire `q < n`
@@ -7808,7 +7663,6 @@ theorem mcpEnc_off (bits anc x q : Nat) (hq : bits ≤ q) (h0 : 0 < anc) :
   obtain ⟨e, he⟩ := hc2
   rw [he, show x * (2 * e) = 2 * (x * e) from by ring, Nat.mul_mod_right]
   omega
-
 
 abbrev mcpData : Band := Band.range Space.q (SExpr.lit 0) (SExpr.var "bits")
 abbrev mcpZero : Band := Band.range Space.q (SExpr.var "bits")
@@ -7873,7 +7727,6 @@ theorem modMulMCP_basisOf (F : Nat) (c : Ctx) (bits jx : Nat) (val : SExpr)
             intro y hy; obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hy
             have := List.mem_range.mp hi; omega),
           writeBits_stride_off 0 1 (revN bits jx) bits _ q (by intro i hi; omega)]
-
 
 theorem mcpCells (F : Nat) (c : Ctx) (dim bits jx : Nat) (val : SExpr)
     (hn : SExpr.evalF shDefs (F+(bits+1)) c (SExpr.var "bits") = (bits : ℂ))
@@ -7991,8 +7844,6 @@ theorem modMulMCP_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
 
 end GateArrow
 
-
-
 /-- **ANTI-VACUITY.**  Every hypothesis of `modMulMCP_correct` is inhabited at a real setting:
     `bits=3, N=3, a=1, ainv=1` (so `(a*ainv) % N = 1`) at the block's declared `dim = 4*bits+3 = 15`,
     with `hC2` supplied by the corpus's OWN lowering via `modMulMCP_lowers`. -/
@@ -8005,16 +7856,14 @@ theorem modMulMCP_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
     0 [] [] Cm hCm⟩
 
-/-! ## §N `nparH` — THE Σ ROW, AT **THIS** FILE'S BLOCK
+/-! ## §N `nparH` — the Σ row, at this file's block
 
-**`Shor.prog` AND `primer.prog` BOTH DECLARE `nparH`, AND THEY ARE DIFFERENT PARSES** —
-this one binds `v`, the primer's binds `x` — over different `DefEnv`s.  `CorpusPrimer.nparH_correct`
-therefore says NOTHING about this block, and for one day the survey claimed otherwise: closing the
-primer's row made the corpus total jump by TWO (fixed by an `ALIAS` entry on 2026-08-23, which this
-theorem now retires).
+`Shor.prog` and `primer.prog` both declare `nparH`, and they are different parses — this one
+binds `v`, the primer's binds `x` — over different `DefEnv`s.  `CorpusPrimer.nparH_correct`
+therefore says nothing about this block, and this section proves it separately.
 
-The driver is parametric in the binder name and lives in `BasisRail` §14d precisely so this row
-is an instantiation and not a second copy of the proof. -/
+The driver is parametric in the binder name and lives in `BasisRail` §14d so this row is an
+instantiation and not a second copy of the proof. -/
 
 theorem shNparH_binders : shNparHReq.binders = [] := rfl
 
@@ -8088,7 +7937,7 @@ theorem shNparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
         hp]
     norm_num
 
-/-! ## §17 `measurePhase` — THE PHASE REGISTER IS MEASURED AND RELEASED
+/-! ## §17 `measurePhase` — the phase register is measured and released
 
 The gadget is `for 0 ≤ i < n: measure base+i ↦ c[cb+i]; when c[cb+i]: X(base+i)` — a measure-and-
 fix-up band.  Its `ensures` is the bare writer `|0⟩_q[base, base+n)`, so
@@ -8113,7 +7962,7 @@ open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
 open FormalRV.Examples.Grover.Readout (ez_recordBandAt)
 open Matrix
 
-/-! ### §17a THE PARSE PINS -/
+/-! ### §17a The parse pins -/
 
 /-- the parsed body of `measurePhase`, verbatim — pinned by `mp_is_the_parse`. -/
 def mpLoop : Circ :=
@@ -8164,7 +8013,7 @@ theorem mp_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
                     (.range .q (.var "base")
                       ((SExpr.var "base").add (SExpr.var "n"))))))ᴴ)) := rfl
 
-/-! ### §17b THE ROW -/
+/-! ### §17b The row -/
 
 /-- **`Shor`'s `measurePhase` MEETS ITS SPEC** — every measured wire of the phase
 register returns to `|0⟩`, at EVERY input value `x` the `assumes` can carry. -/
@@ -8234,7 +8083,7 @@ theorem measurePhase_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n base rec c
       omega)
     i (by simpa [nexpr_eval] using hi) C hC _ (hzin i hi)
 
-/-! ### §17c THE LOWERING, SUPPLIED -/
+/-! ### §17c The lowering, supplied -/
 
 /-- the lowering at `n = 2, base = 1, rec = 3, cb = 5, dim = 8` — COMPUTED by `rfl`, not assumed.
     Note the asymmetry, which is `toBaseCom`'s: the QUBIT index carries `off` (here `0`), the
@@ -8289,7 +8138,6 @@ theorem measurePhase_row_is_satisfiable (de : DefEnv) (F : Nat) :
 
 end MeasurePhase
 
-
 /-! # §Q  `qftInv` — the corpus circuit meets its OWN `ensures`, directly.
 
 A previous session recorded this row as STRUCTURALLY BLOCKED on the claim that the corpus term
@@ -8313,10 +8161,6 @@ theorem ascCom_zero {dim : Nat} (cell : Nat → BaseCom dim) : ascCom cell 0 = C
 theorem ascCom_succ {dim : Nat} (cell : Nat → BaseCom dim) (m : Nat) :
     ascCom cell (m + 1) = Com.useq (ascCom cell m) (cell m) := by
   simp only [ascCom, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-
-/-- one rung: `ctrl base+s : Rz(base+i, i-s)`. -/
-noncomputable def rungCell (dim base i : Nat) (s : Nat) : BaseCom dim :=
-  Com.embedU (BaseUCom.controlled_Rz (base + s) (base + i) (-(Real.pi / (2 : ℝ) ^ (i - s))))
 
 /-- stage `i`: the rung chain then `H (base+i)`. -/
 noncomputable def stageCom (dim base i : Nat) : BaseCom dim :=
@@ -8437,43 +8281,7 @@ theorem qftInv_lower (dim base n F : Nat) (venv : VarEnv) :
         (fun k => by simpa using swapcell_lower dim base n (0 + k) F venv) (n / 2)]
   rfl
 
-/-! ## §Q.2 THE PHASE PRIMITIVE — `ph a m = e^{-2πi·a/2^m}` -/
-
-noncomputable def ph (a m : Nat) : ℂ :=
-  Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I) * (a : ℂ) / ((2 : ℂ) ^ m))
-
-theorem ph_zero (m : Nat) : ph 0 m = 1 := by
-  simp [ph]
-
-theorem ph_add (a b m : Nat) : ph (a + b) m = ph a m * ph b m := by
-  rw [ph, ph, ph, ← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
-
-/-- `e^{-2πi·c} = 1`: a whole number of turns. -/
-theorem ph_turn (c m : Nat) : ph (2 ^ m * c) m = 1 := by
-  have h2 : ((2 : ℂ) ^ m) ≠ 0 := pow_ne_zero _ two_ne_zero
-  rw [ph]
-  have : -(2 * (Real.pi : ℂ) * Complex.I) * ((2 ^ m * c : Nat) : ℂ) / ((2 : ℂ) ^ m)
-      = ((-(c : ℤ) : ℤ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
-    push_cast
-    field_simp
-  rw [this, Complex.exp_int_mul_two_pi_mul_I]
-
-theorem ph_shift (a c m : Nat) : ph (a + 2 ^ m * c) m = ph a m := by
-  rw [ph_add, ph_turn, mul_one]
-
-/-- one level down: `e^{-2πi·2a/2^{m+1}} = e^{-2πi·a/2^m}`. -/
-theorem ph_double (a m : Nat) : ph (2 * a) (m + 1) = ph a m := by
-  rw [ph, ph]
-  congr 1
-  have h2 : ((2 : ℂ) ^ m) ≠ 0 := pow_ne_zero _ two_ne_zero
-  push_cast
-  field_simp
-  ring
-
-/-! ## §Q.3 THE MATRICES, AND `c_eval` AS A CONJUGATION -/
+/-! ## §Q.3 The matrices, and `c_eval` as a conjugation -/
 
 noncomputable def ascMat {dim : Nat} (cell : Nat → Square dim) : Nat → Square dim
   | 0 => 1
@@ -8552,30 +8360,7 @@ theorem c_eval_qftInvCom (dim base n : Nat) (ρ : DensityMat dim) :
       qftInvMat, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-! ## §Q.4 THE BIT CALCULUS OF A BAND VALUE `y + 2^i * W` -/
-
-theorem tb_lo (y W i t : Nat) (h : t < i) :
-    Nat.testBit (y + 2 ^ i * W) t = Nat.testBit y t := by
-  have hpow : (2 : Nat) ^ i * W = 2 ^ t * (2 ^ (i - t) * W) := by
-    rw [← Nat.mul_assoc, ← pow_add]
-    congr 2
-    omega
-  obtain ⟨d, hd⟩ : ∃ d, i - t = d + 1 := ⟨i - t - 1, by omega⟩
-  have h2 : (2 : Nat) ^ (i - t) * W = 2 * (2 ^ d * W) := by
-    rw [hd, pow_succ]
-    ring
-  have key : (y + 2 ^ i * W) / 2 ^ t % 2 = y / 2 ^ t % 2 := by
-    rw [hpow, Nat.add_mul_div_left _ _ (show 0 < (2:Nat) ^ t by positivity), h2,
-        Nat.add_mul_mod_self_left]
-  rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, key]
-
-theorem tb_hi (y W i u : Nat) (hy : y < 2 ^ i) :
-    Nat.testBit (y + 2 ^ i * W) (i + u) = Nat.testBit W u := by
-  have key : (y + 2 ^ i * W) / 2 ^ (i + u) % 2 = W / 2 ^ u % 2 := by
-    rw [pow_add, ← Nat.div_div_eq_div_mul,
-        Nat.add_mul_div_left _ _ (show 0 < (2:Nat) ^ i by positivity),
-        Nat.div_eq_of_lt hy, Nat.zero_add]
-  rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, key]
+/-! ## §Q.4 The bit calculus of a band value `y + 2^i * W` -/
 
 theorem mod_two_pow_succ (V m : Nat) :
     V % 2 ^ (m + 1) = V % 2 ^ m + (if Nat.testBit V m then 2 ^ m else 0) := by
@@ -8627,13 +8412,10 @@ theorem update_bandAssign (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
   · rw [update_neq _ _ _ _ (by omega), bandAssign_off base n u w hw,
         bandAssign_off base n v w hw]
 
-/-! ## §Q.5 THE RUNG CHAIN IS ONE PHASE -/
+/-! ## §Q.5 The rung chain is one phase -/
 
 noncomputable def bket (dim base n v : Nat) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   f_to_vec dim (FormalRV.QParam.Ex1.bandAssign base n v)
-
-/-- `0`/`1` as a natural number. -/
-def bnat (b : Bool) : Nat := if b then 1 else 0
 
 /-- the rung angle IS `ph (2^s) (i+1)`. -/
 theorem exp_rung (i s : Nat) (h : s ≤ i) :
@@ -8653,7 +8435,7 @@ theorem exp_rung (i s : Nat) (h : s ≤ i) :
   have hd : ((2 : ℂ) ^ (i - s)) ≠ 0 := pow_ne_zero _ two_ne_zero
   field_simp
 
-/-! ### THE BAND KET OVER A GENERAL BACKGROUND
+/-! ### The band ket over a general background
 
 **A GADGET ROW IS ABOUT A ZERO BACKGROUND, AND THAT IS A SPEC-DESIGN CHOICE, NOT A LAW.**
 `Assertion.toVec` denotes from `(fun _ => false)`, so `bket dim base n v` — the state every `_acts`
@@ -8735,26 +8517,6 @@ theorem rung_acts (dim base n i : Nat) (hbn : base + n ≤ dim) (hin : i < n) (V
 theorem tb_div_two (W u : Nat) : Nat.testBit (W / 2) u = Nat.testBit W (u + 1) := by
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq,
       Nat.div_div_eq_div_mul, show (2 : Nat) * 2 ^ u = 2 ^ (u + 1) from by ring]
-
-theorem tb_band (y W i t : Nat) (hy : y < 2 ^ i) :
-    Nat.testBit (y + 2 ^ i * W) t
-      = if t < i then Nat.testBit y t else Nat.testBit W (t - i) := by
-  by_cases h : t < i
-  · rw [if_pos h, tb_lo y W i t h]
-  · rw [if_neg h, show t = i + (t - i) from by omega, tb_hi y W i _ hy]
-    congr 1
-    omega
-
-theorem ph_half (i : Nat) : ph (2 ^ i) (i + 1) = -1 := by
-  rw [ph]
-  have hpi : -(2 * (Real.pi : ℂ) * Complex.I) * ((2 ^ i : Nat) : ℂ) / ((2 : ℂ) ^ (i + 1))
-      = -((Real.pi : ℂ) * Complex.I) := by
-    have h2 : ((2 : ℂ) ^ i) ≠ 0 := pow_ne_zero _ two_ne_zero
-    push_cast
-    rw [pow_succ]
-    field_simp
-  rw [hpi, Complex.exp_neg, Complex.exp_pi_mul_I]
-  norm_num
 
 theorem sign_ph (b : Bool) (i : Nat) : (if b then (-1 : ℂ) else 1) = ph (bnat b * 2 ^ i) (i + 1) := by
   cases b
@@ -8862,7 +8624,6 @@ theorem stage_step (dim base n i : Nat) (hbn : base + n ≤ dim) (hin : i < n)
       ← bketOver_false dim base n ((2 ^ i + y) + 2 ^ (i + 1) * (W / 2))]
   exact stage_step_over dim base n i (fun _ => false) hbn hin y W hy
 
-
 /-! ## §Q.7 THE LADDER — the invariant, and its induction -/
 
 /-- the state after `i` stages: a uniform superposition over the low `i` wires, each branch
@@ -8870,25 +8631,6 @@ theorem stage_step (dim base n i : Nat) (hbn : base + n ≤ dim) (hin : i < n)
 noncomputable def psi (dim base n i v0 : Nat) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   ∑ y ∈ Finset.range (2 ^ i),
     ((Real.sqrt 2 / 2 : ℂ) ^ i * ph (y * revN i v0) i) • bket dim base n (y + 2 ^ i * (v0 / 2 ^ i))
-
-/-- `rev` at width `i+1` is `2·rev(i) + bitᵢ` — the corpus's own `revBits` recursion, read off
-    `revBitsN_eq_fb`. -/
-theorem revN_succ (i v : Nat) : revN (i + 1) v = 2 * revN i v + bnat (Nat.testBit v i) := by
-  have h1 : revBitsN (i + 1) (i + 1) v
-      = revBitsN i (i + 1) v + bitN v i * 2 ^ (i + 1 - 1 - i) := rfl
-  have h2 : revBitsN i (i + 1) v = 2 ^ (i + 1 - i) * funbool_to_nat i (fun j => Nat.testBit v j) :=
-    revBitsN_eq_fb (i + 1) v i (by omega)
-  have h3 : revBitsN i i v = 2 ^ (i - i) * funbool_to_nat i (fun j => Nat.testBit v j) :=
-    revBitsN_eq_fb i v i (le_refl i)
-  have hbit : bitN v i = bnat (Nat.testBit v i) := by
-    unfold bitN bnat
-    rw [Nat.testBit_eq_decide_div_mod_eq]
-  show revBitsN (i + 1) (i + 1) v = 2 * revBitsN i i v + bnat (Nat.testBit v i)
-  have e1 : i + 1 - 1 - i = 0 := by omega
-  have e2 : i + 1 - i = 1 := by omega
-  have e3 : i - i = 0 := by omega
-  rw [h1, h2, h3, hbit, e1, e2, e3]
-  ring
 
 /-- the state after `i` stages, over a general background — `psi` is the `bg = false` instance. -/
 noncomputable def psiOver (bg : Nat → Bool) (dim base n i v0 : Nat) :
@@ -8965,8 +8707,7 @@ theorem ladder_acts (dim base n : Nat) (hbn : base + n ≤ dim) (v0 : Nat) :
   rw [← bketOver_false dim base n v0, ← psiOver_false dim base n i v0]
   exact ladder_acts_over dim base n (fun _ => false) hbn v0 i hi
 
-
-/-! ## §Q.8 THE REVERSING SWAP LAYER -/
+/-! ## §Q.8 The reversing swap layer -/
 
 theorem swpMat_basis (dim A B : Nat) (hA : A < dim) (hB : B < dim) (hne : A ≠ B) (f : BasisFn) :
     swpMat dim A B * f_to_vec dim f = f_to_vec dim (swapAct A B f) := by
@@ -9062,8 +8803,7 @@ theorem swapLayer_acts (dim base n : Nat) (hbn : base + n ≤ dim) (w : Nat) :
   rw [← bketOver_false dim base n w, ← bketOver_false dim base n (revN n w)]
   exact swapLayer_acts_over dim base n (fun _ => false) hbn w
 
-
-/-! ## §Q.8b `rev` IS AN INVOLUTION ON `[0, 2ⁿ)` -/
+/-! ## §Q.8b `rev` is an involution on `[0, 2ⁿ)` -/
 
 theorem revN_lt (n v : Nat) : revN n v < 2 ^ n := by
   have h : revN n v = funbool_to_nat n (fun j => Nat.testBit v j) := by
@@ -9082,7 +8822,7 @@ theorem revN_revN (n x : Nat) (hx : x < 2 ^ n) : revN n (revN n x) = x := by
         Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx
           (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
-/-! ## §Q.8c THE WHOLE GADGET, AS A STATE MAP -/
+/-! ## §Q.8c The whole gadget, as a state map -/
 
 theorem qftInvMat_acts_over (dim base n : Nat) (bg : Nat → Bool)
     (hbn : base + n ≤ dim) (x : Nat) (hx : x < 2 ^ n) :
@@ -9105,7 +8845,7 @@ theorem qftInvMat_acts (dim base n : Nat) (hbn : base + n ≤ dim) (x : Nat) (hx
   rw [qftInvMat_acts_over dim base n (fun _ => false) hbn x hx]
   exact Finset.sum_congr rfl (fun y _ => by rw [bketOver_false])
 
-/-! ## §Q.9 THE PARSE, AND THE ROW -/
+/-! ## §Q.9 The parse, and the row -/
 
 theorem shQftInv_binders :
     shQftInvReq.binders = [("x", some ((SExpr.lit 2).pow (SExpr.var "n")))] := rfl

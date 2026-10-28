@@ -1,9 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseSource
 
-/-! The complete parsed reverse sweep, with its whole clean-record band in the source.
-The maintained measured-adder loop theorem supplies the implementation; the common support
-adapter lifts it to arbitrary caller matrices. Relative phases across data binders remain outside
-this support contract. -/
+/-!
+# Parsed reverse sweep with its clean-record band
+
+This module proves the complete parsed reverse sweep, with its whole clean-record band in the source. The
+maintained measured-adder loop theorem supplies the implementation and the common support adapter lifts
+it to arbitrary caller matrices: `block` proves the row for the result word `result`, `call_lower` lowers
+the actual source call to the maintained reverse command at every admitted width, and `parsed_all` covers
+arbitrary source parameters, with the width condition derived from the parsed guard.
+`recursive_source_coverage` resolves every call inside the reverse core to an explicit state row at its
+arity. Relative phases across data binders remain outside this support contract.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

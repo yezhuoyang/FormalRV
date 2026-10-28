@@ -1,13 +1,18 @@
-/-
-  **THE `lookup` ROW OF `Lookup.prog`** — the whole program, at the smallest parameter point
-  its (repaired) `requires` admits with a NON-CONSTANT table.
-
-  Structure copied from `Corpus/Lookup/SegCohD2.lean`, which is the worked example for the
-  sibling gadget row `unaryQROMSegCoh` at `d = 2`.
-
-  `cb` is read off `lkProgC_pin` (`= ctlW + 1`), NEVER off `Lookup.prog:26`, which writes `0`.
--/
 import FormalRV.Examples.Lookup.ListDriver
+
+/-!
+# The `lookup` row of `Lookup.prog` at `d = 1`, reduced to one circuit fact
+
+This module fixes the smallest parameter point that `lookup`'s `requires` admits with a non-constant table
+(`envL`, `ctxL`), lowers the program to `lkupC` with no default (`lkup_lowering_is_total`,
+`lkupC_is_the_lowering`), writes out the `assumes` and `ensures` kets tied to the parse by `rfl`, and measures
+the record band. It reduces the row to a bounded run hypothesis (`lookup_row_of_run_bounded`) and then to the
+single residual `lookupResidual` (`lookup_row_of_residual`), and checks that the point satisfies `lookup`'s own
+`requires` (`lkup_requires_holds_at_the_point`) and that the hypothesis is not self-contradictory
+(`lkup_inVec_separates`). `LookupD1Run` discharges the residual. The classical base `cb` is read off
+`lkProgC_pin` (`ctlW + 1`), not off the source line, which writes `0`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -19,7 +24,7 @@ set_option maxRecDepth 800000
 namespace FormalRV.Examples.Lookup.LookupD1
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
@@ -29,7 +34,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 
-/-! ## §1 THE PARAMETER POINT
+/-! ## §1 The parameter point
 
 `d = 1, W = 2, addrBase = 0, ancBase = 1, posBase = 2, posStride = 1, ctlW = 4, dim = 6`,
 `T[k] = k + 1` (so `T[0] = 1 ≠ 2 = T[1]`, both `< 2^W = 4`).
@@ -82,7 +87,7 @@ theorem lkup_recLits : ListDriverLane.recLits (elabAt lkGadgets aenvL 16 envL lk
 theorem lkup_cifLits : ListDriverLane.cifLits (elabAt lkGadgets aenvL 16 envL lkProgC) = [5] := by
   decide
 
-/-! ## §3 THE SPEC HALF, WRITTEN OUT AND TIED TO THE FILE BY `rfl` -/
+/-! ## §3 The spec half, written out and tied to the file by `rfl` -/
 
 noncomputable def lkupKet : Ket :=
   Ket.sum "k" (SExpr.pow (.lit 2) (.var "d"))
@@ -139,7 +144,7 @@ theorem inVecL_eq (jy : Nat) (g : ℕ → ℂ) :
     inVecL jy g = Ket.toVec lkDefs 64 (ctxAtL jy g) 6 lkupPreKet := by
   rw [inVecL, Assertion.toVec, lkupPre_ket]
 
-/-! ## §4 THE TWO SIDES OF THE RECORD BAND, MEASURED AT THE SAME POINT -/
+/-! ## §4 The two sides of the record band, measured at the same point -/
 
 /-- **THE WIRES THE `ensures` NAMES.**  no band mentions `y` or `α`, so the rest-set is
     the same at every point of the `∀` prefix. -/
@@ -155,7 +160,7 @@ theorem lkup_restWires (jy : Nat) (g : ℕ → ℂ) :
     restWires 6 (Ket.wires lkDefs 64 (ctxAtL jy g) lkupKet) = [5] := by
   rw [lkup_wires]; decide
 
-/-! ## §5 THE ROW, REDUCED TO ONE CIRCUIT FACT -/
+/-! ## §5 The row, reduced to one circuit fact -/
 
 /-- the `y` binder's bound, evaluated at `ctxL`. -/
 theorem lkup_ybound :
@@ -253,7 +258,7 @@ theorem lkup_record_band_separated :
       ∧ restWires 6 (Ket.wires lkDefs 64 (ctxAtL 0 (fun _ => 1)) lkupKet) = [5] :=
   ⟨rfl, lkup_recLits, lkup_restWires 0 _⟩
 
-/-! ## §7 THE HYPOTHESIS IS NOT SELF-CONTRADICTORY — no `lkSeg`-style target collision
+/-! ## §7 The hypothesis is not self-contradictory — no `lkSeg`-style target collision
 
 `lkSeg_row_at_d2_of_run` was VACUOUS because its `assumes` wrote `|u⟩` into a ONE-wire band
 while the hypothesis ranged over ALL `u : Nat`: `inVec jy 0 = inVec jy 2` while the two targets

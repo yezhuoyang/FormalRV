@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductSpectatorConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductActionConsume
 
-/-! The actual release contract on arbitrary finite families at full spectator scope.
-Only the release's own measurement band must be fresh. Future wires may be entangled
-with the address and product tree, and all their cross terms are retained. -/
+/-!
+# Release contract at full spectator scope
+
+This module proves `release_on_action`: the release contract on arbitrary finite families at full spectator
+scope. Only the release's own measurement band must be fresh; future wires (`future`) may be entangled with
+the address and product tree, and all their cross terms are retained (`input_below`, `output_below`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

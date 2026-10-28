@@ -1,36 +1,27 @@
-/-
-  FormalRV.PauliRotation.Correctness.ShorEndToEnd
-  ───────────────────────────────────
-  THE COMPOSITION: all the proven gadget rows assemble into an end-to-end
-  semantic statement for the Pauli-rotation compilation of the Shor/QPE
-  circuit shape
-
-      H-layer ; modexp oracle ; banded inverse QFT
-
-  Every block reduces to its CLOSED operator form:
-    • the H-layer to a product of generalized Hadamards (`hLayer_denote`,
-      from `hGate_denote`),
-    • the IQFT ladder to a product of Hadamards and controlled-S†
-      diagonals (`ladderLow_denote`, from `csDag_rots_denote`),
-    • the bit-reversal cascade to CX permutation products
-      (`swapRots_denote`/`bitRev_denote`, from `cnot_rots_applyNat`),
-    • the Gate-IR modexp oracle to its own Boolean semantics
-      (`gateRots_denote_applyNat`),
-  and `shorQPE_rots_denote` multiplies them out with ONE explicit global
-  phase — composed end-to-end semantics for the whole compiled algorithm,
-  with `shorQPE_schedule_denote` extending it through the verified
-  parallelizer and `shor15_schedule_denote` instantiating it at the
-  verified Shor-15 modexp oracle.
-
-  HONEST SCOPE: the oracle enters as the QPE black box on the same wire
-  pool (the repo's own QPE design — the controlled-powers wiring is the
-  QPE-side contract); relating the closed operator form to
-  `IQFT_matrix`/`uc_eval` is the BaseUCom bridge (unstarted); the banding ε
-  is the existing derived budget in `QFT/AQFTCompile`.
--/
 import FormalRV.PauliRotation.Correctness.Assembly
 import FormalRV.PauliRotation.Correctness.QFTRows
 import FormalRV.PauliRotation.Gadgets
+
+/-!
+# End-to-end semantics of the compiled Shor/QPE circuit shape
+
+This module assembles the proven gate rows into an end-to-end statement for the Pauli-rotation
+compilation of `H-layer ; modexp oracle ; banded inverse QFT`, reducing every block to a closed
+operator form: the H layer to a product of unnormalized Hadamards (`hadSum`, `hLayer_denote`), the
+IQFT ladder to Hadamards and controlled-S† diagonals (`ladderLow_denote`), the bit-reversal cascade
+to CX permutation products (`swapRots_denote`, `bitRev_denote`), the banded IQFT to `iqftMat`
+(`aqft2_denote`), and the Gate-IR oracle to its Boolean semantics. `shorQPE_rots_denote` multiplies
+them out with one explicit global phase, `shorQPE_schedule_denote` extends it through the verified
+scheduler, and `shor15_schedule_denote` instantiates it at the verified Shor-15 modexp oracle with
+three phase qubits. The oracle enters as the QPE black box on the same wire pool, and the closed
+operator form is not related here to `IQFT_matrix` or `uc_eval`.
+
+Block matrices are kept scalar-free (the H layer uses the unnormalized `Z + X`), and every `√2/2`, `−i` and
+rotation phase is collected in the one global phase. The oracle is any Gate-IR circuit within the width
+(`opsOK`, `width ≤ n`); the controlled-powers wiring belongs to the QPE side. The banded IQFT keeps only each
+target's adjacent controlled-S†; the error of the dropped rotations is not bounded here but in
+`FormalRV/QFT/AQFTCompile.lean` (`compileLadder_error_budget`).
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -176,7 +167,7 @@ theorem aqft2_denote (n k : Nat) (hk : k + 1 ≤ n) :
   unfold iqftPhase
   ring
 
-/-! ## §5. THE COMPOSED SHOR/QPE STATEMENT. -/
+/-! ## §5. The composed Shor/QPE statement. -/
 
 /-- **END-TO-END SEMANTICS OF THE COMPILED SHOR/QPE CIRCUIT SHAPE**: the
 full rotation sequence — H-layer, then any Gate-IR modular-exponentiation

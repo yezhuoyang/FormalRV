@@ -1,7 +1,13 @@
 import FormalRV.Compile.Execution.Parametric.ParametricExpansion
 
-/-! Source control-flow composition with local cursor obligations. Descending execution uses
-the actual reversed source order; guarded joins reserve storage on both runtime outcomes. -/
+/-!
+# Source control-flow composition with local cursor obligations
+
+This module composes source control flow with local cursor obligations: `descending` runs a loop in the actual
+reversed source order, and `guarded` joins reserve storage on both runtime outcomes
+(`skipped_join_preserves_active`).
+-/
+
 namespace FormalRV.Compile.ParametricControlFlow
 
 open FormalRV.QParamPPM

@@ -1,84 +1,39 @@
-/-
-  FormalRV.Shor.EGateToUnitaryBridge — the foundational
-  measured-`EGate` ⇒ reversible-unitary bridge.
-  ════════════════════════════════════════════════════════════════════════════
-
-  THE PRINCIPLE LIFTED.  Gidney's measurement-based uncomputation (`EGate.mz`,
-  `Shor/MeasUncompute.lean`) is — at the DENSITY layer — the PERFECT uncompute
-  on the clean-ancilla computed subspace: each measured gadget acts EXACTLY as
-  its reversible unitary counterpart (`measANDUncompute_perfect`,
-  `measWordUncompute_perfect`).  This file lifts that per-gadget principle from
-  the gadget level to the WHOLE circuit, giving the general reusable lemma
-
-      `eGate_toCom_basis` :
-        on a single computational basis density `|f⟩⟨f|`, the measured EGate's
-        density channel `c_eval (EGate.toCom dim g)` reproduces EXACTLY the
-        EGate's Boolean semantics:
-            c_eval (EGate.toCom dim g) (|f⟩⟨f|)
-              = |EGate.applyNat g f⟩⟨EGate.applyNat g f| .
-
-  THE WELD.  The measured `EGate` is translated to a `BaseCom` density program
-  (`EGate.toCom`) in which `mz q` becomes the genuine measure-and-RESET channel
-  `measReset` (X-measure ; on outcome 1 reset with `X`), NOT a free Boolean
-  reset.  We then PROVE that on every basis state this channel coincides with
-  the Boolean `Function.update _ q false` of `EGate.applyNat` — the foundational
-  single-gadget measurement-uncompute fact, kernel-clean (no amplitude axiom).
-
-  Because the lift `eGate_toCom_basis` is parametric in `g`, it composes through
-  the whole `seqAll` structure of `modExpAt` (`Shor/WindowedComposedAt.lean`)
-  for FREE — the per-gadget perfection (AND/word uncompute) is exactly the
-  basis-state behaviour `measReset_basis` certifies, now lifted to the entire
-  measured exponentiation circuit.
-
-  ════════════════════════════════════════════════════════════════════════════
-  WHAT THIS FILE DELIVERS (kernel-clean: no sorry / native_decide / axioms)
-  ════════════════════════════════════════════════════════════════════════════
-
-  • `EGate.toCom` — the density translation of the measured IR: base gates via
-    `Gate.toUCom`, `mz q` via the measure-and-reset channel `measReset`, `seq`
-    via `useq`.
-  • `EGate.WellTypedAt` — the recursive well-typedness predicate (base gates
-    `Gate.WellTyped`, every measured qubit `< dim`).
-  • `measReset_basis` — THE per-gadget measurement-uncompute fact at the basis
-    level: the measure-and-reset channel sends `|f⟩⟨f|` to
-    `|update f q false⟩⟨…|`, i.e. it RESETS qubit `q` to |0⟩ regardless of its
-    (basis) value.  This is the density-faithful justification of `EGate.mz`'s
-    Boolean `update … false` model.
-  • `eGate_toCom_basis` — **THE REUSABLE LIFT**: for every well-typed EGate `g`
-    and basis state `f`, the measured channel `c_eval (EGate.toCom dim g)` on
-    `|f⟩⟨f|` equals `|EGate.applyNat g f⟩⟨…|`.  Lifts the per-gadget principle
-    to the whole circuit (induction over the EGate structure).
-  • `measuredModExpAt_acts_as_reversible_on_clean` — the SPECIALISATION to the
-    count-optimal `modExpAt`: the measured exponentiation's density channel on a
-    clean basis state equals `|EGate.applyNat (modExpAt …) f⟩⟨…|` — the Boolean
-    value the GE2021 weld (`countOptimal_multiplyAdd_coset`) already certifies
-    computes `(a·y) mod N` in the coset rep.
-
-  ════════════════════════════════════════════════════════════════════════════
-  HONEST FRONTIER (stated, not hidden)
-  ════════════════════════════════════════════════════════════════════════════
-  The lift above is for a SINGLE basis input `|f⟩⟨f|`.  The `VerifiedModMulFamily`
-  the Shor bound consumes is a UNITARY `BaseUCom` family acting on SUPERPOSITIONS
-  (the QPE control register is in a uniform superposition).  Promoting the
-  basis-state lift to the matrix `uc_eval` of a single unitary `BaseUCom` (the
-  step that would let `eGate_to_family` be the literal lift of `modExpAt`)
-  requires the SUPERPOSITION form of the per-gadget perfection — which is exactly
-  `measWordUncompute_perfect` / `measANDUncompute_perfect` over a finite-support
-  family `Σ_i α_i |g i⟩`, NOT a single basis state.  We therefore connect
-  `eGate_to_family` to the EXACT reversible windowed multiplier
-  (`windowedModNMultiplier_verifiedModMulFamily`, which inhabits
-  `VerifiedModMulFamily` unconditionally) and record, as the single precise
-  residual, the superposition-level channel equality
-  `MeasuredEqualsReversibleOnEncoded` — the named structure whose ONE field is
-  the family-level (not basis-level) measured = reversible identity.  The
-  basis-level half of that identity IS proven here (`eGate_toCom_basis`); the
-  residual is its extension from basis states to the encoded superposition.
--/
 import FormalRV.Shor.WindowedComposedAt
 import FormalRV.Shor.MeasuredLookupUncompute
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.GateToUCom
-import FormalRV.Shor.VerifiedShor.VerifiedModMulFamilyCorrectness
+import FormalRV.Shor.VerifiedShor.ModMul.VerifiedFamily
+
+/-!
+# The measured `EGate` acts as its Boolean semantics on basis densities
+
+This module translates the measured IR to a density program, `EGate.toCom`, in which `mz q` is the
+measure-and-reset channel `measReset` rather than a free Boolean reset, and proves that on every
+basis state this channel resets qubit `q` (`measReset_basis`). Lifted through the whole circuit,
+`eGate_toCom_basis` shows that `c_eval (EGate.toCom dim g)` sends `|f⟩⟨f|` to
+`|EGate.applyNat g f⟩⟨EGate.applyNat g f|` for every well-typed `g` (`EGate.WellTypedAt`). Because
+the lift is parametric in `g`, it applies to the count-optimal exponentiation `modExpAt`
+(`measuredModExpAt_acts_as_reversible_on_clean`). The structure `MeasuredEqualsReversibleOnEncoded`
+ties a measured `EGate` family to a reversible one on encoded inputs, and
+`MeasuredEqualsReversibleOnEncoded.channel_eq_unitary_on_encoded` turns that into equality with the
+unitary channel there.
+
+At the density layer Gidney's measurement-based uncompute is the perfect uncompute on the
+clean-ancilla computed subspace, gadget by gadget (`measANDUncompute_perfect`,
+`measWordUncompute_perfect`); this module lifts that principle from one gadget to a whole `EGate`
+circuit. `measReset dim q` measures `q` and on outcome 1 applies `X q`, so `measReset_basis` is the
+density-level justification of `EGate.mz`'s Boolean `Function.update f q false` model.
+
+## Scope
+
+Every statement here is about a single basis input `|f⟩⟨f|`, or the encoded basis densities
+`|encode i x⟩⟨encode i x|`. The Shor bound consumes `VerifiedModMulFamily`, a unitary family acting
+on superpositions (the QPE control register is in uniform superposition), and the lift is not
+extended to superpositions here. `MeasuredEqualsReversibleOnEncoded` takes its field
+`egate_matches_rev`, that the reversible unitary reproduces the measured family's Boolean output on
+every encoded basis state, as data: it is not supplied here for the concrete `modExpAt` and the
+windowed reversible multiplier.
+-/
 
 namespace FormalRV.Shor.EGateToUnitaryBridge
 
@@ -199,11 +154,10 @@ theorem eGate_toCom_basis (dim : Nat) (g : EGate)
 
     The whole-circuit lift, applied to the measured `modExpAt`: on a clean basis
     input, the measured exponentiation's density channel reproduces the Boolean
-    value `EGate.applyNat (modExpAt …) f` — exactly the value the GE2021 weld
-    (`countOptimal_multiplyAdd_coset`) certifies computes `(a·y) mod N` in the
-    Gidney coset representation.  THIS is "the measured `modExpAt` acts as its
-    reversible unitary on the clean-ancilla encoded subspace", at the basis
-    level. -/
+    value `EGate.applyNat (modExpAt …) f`.  THIS is "the measured `modExpAt`
+    acts as its reversible unitary on the clean-ancilla encoded subspace", at the
+    basis level; that this value is `(a·y) mod N` in the Gidney coset
+    representation is the Boolean obligation §5 isolates. -/
 
 /-- **The measured count-optimal exponentiation acts as its Boolean semantics on
     clean basis states.**  Direct specialisation of `eGate_toCom_basis` to
@@ -244,9 +198,8 @@ theorem measuredModExpAt_acts_as_reversible_on_clean
     The lone genuinely-remaining work (the honest frontier) is supplying
     `egate_matches_rev` for the concrete `modExpAt`/windowed pair — i.e. proving
     the measured exponentiation's Boolean output equals the reversible windowed
-    multiplier's on each encoded basis state (the value identity the GE2021 weld
-    `countOptimal_multiplyAdd_coset` establishes for the multiply-add, here at
-    the full-circuit/encoded-layout granularity).  It is a Boolean (value-layer)
+    multiplier's on each encoded basis state, at the full-circuit/encoded-layout
+    granularity.  It is a Boolean (value-layer)
     obligation, NOT an amplitude one — the amplitude content is already
     discharged by `eGate_toCom_basis`. -/
 structure MeasuredEqualsReversibleOnEncoded

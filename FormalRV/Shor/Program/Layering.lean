@@ -1,51 +1,40 @@
-/-
-  FormalRV.Shor.Program.Layering — TOFFOLI LAYERS, WIDTHS, DEPTH AND BATCH COUNT for `Circ`.
-
-  ## Why this exists
-
-  `Circ` had no circuit-depth notion at all.  `CostSym` answers "how many Toffolis"; `CircGround.depth`
-  is AST nesting depth, not circuit depth; `ObliviousRunwayAdder.ParallelDepth.parallelDepth` is a
-  critical-path depth on `Gate`, over ALL gates rather than Toffoli layers, and `Circ.toGate` drops
-  `ctrl` so the `Gate` rail cannot see a controlled subcircuit anyway.
-
-  Every parallelism claim about these programs is a claim about layer WIDTHS.  Cain–Xu's
-  time-efficient architecture is priced from exactly two of them (arXiv:2603.28627):
-
-      "the circuits are comprised of ≈ 4 log(n) parallel layers of Toffoli gates, each acting on
-       a potentially different subset of logical qubits"                              (main.tex:760)
-      "At each step, the maximum possible number of Toffolis are implemented, corresponding to
-       either P … or the number of remaining Toffoli gates in the current Toffoli layer,
-       whichever quantity is smaller."                                                (main.tex:762)
-
-  The second sentence is `∑_ℓ ⌈w_ℓ / P⌉` — `batchCount` below — and it is NOT the same as the layer
-  count whenever any `w_ℓ > P`.  Neither quantity can be discussed without extracting `{w_ℓ}` from
-  a circuit, which is what this module does.
-
-  ## What is extracted
-
-  `toffSupports` walks the AST and returns, for every operation this repository's cost model
-  charges as a Toffoli, the full set of wires it acts on — **including accumulated `ctrl` wires**.
-  That inclusion is the point: two Toffolis that share a control cannot run in the same layer, and
-  a controlled adder shares its control with everything.  A supports list that dropped `ctrl` would
-  report the parallelism of a circuit nobody is running.
-
-  It mirrors `GateLang.Circ.costN?` case for case, and returns `none` in exactly the same places —
-  an un-inlined `call`, an unresolved `inv`, a `prim`, an `H`/`measure`/`cif` under a quantum
-  control, or more controls than `Gate` can express.  So `toffSupports` and `cost` are two readings
-  of one walk, and `layerWidths_sum_eq_toffCount` (checked per program, not assumed) says the total
-  width equals the Toffoli count.  Without that link the histogram could be about a different
-  circuit than the ledger.
-
-  `asapSchedule` is greedy as-soon-as-possible on the resulting dependency structure: an operation
-  runs one tick after the latest of the wires it touches becomes free.  ASAP is optimal for
-  makespan under pure wire-exclusion, so `toffoliDepth` is the true minimum layer count for the
-  given gate ORDER — not merely an upper bound.  It does not reorder commuting gates, so a smarter
-  compiler could do better; the number is therefore an honest depth for the circuit as written,
-  which is the object being priced.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# Toffoli layers, depth and batch count for `Circ`
+
+This module extracts the parallel structure of a circuit's Toffolis. `opSupports` (`supportsOf`)
+walks the AST and returns, for every operation the cost model charges as a Toffoli, the full set of
+wires it acts on including accumulated `ctrl` wires, mirroring `GateLang.Circ.costN?` case for case;
+a `#guard` that the total width equals the Toffoli count on the test circuits ties it to the
+ledger. A greedy as-soon-as-possible schedule (`stepSched`) gives the layer-width histogram
+`layerWidths`, `toffoliDepth`, `maxLayerWidth` and `toffTotal`, and `batchCount` is
+`∑_ℓ ⌈w_ℓ / P⌉`, the number of magic-state batches at parallelism `P` in Cain–Xu's time-efficient
+architecture (arXiv:2603.28627), which exceeds the layer count whenever a layer is wider than `P`
+(`batchExcess`). The `#guard` validations use serial chains, disjoint layers and shared-control
+layers. The ASAP scheduler
+`tickOf`, `readyAfter`, `asapFrom`, `asapAcc` and `circDepth?` is the one
+`FormalRV/QParam/DepthOne.lean` proves equal to its examples' schedulers (`asapAcc_fst`,
+`asapDepth_eq_acc`).
+
+## Why layer widths
+
+The cost model answers how many Toffolis, not how deep. Every parallelism claim about these programs
+is a claim about layer widths, and Cain–Xu price their time-efficient architecture from two of them:
+"≈ 4 log(n) parallel layers of Toffoli gates" (main.tex:760), and at each step "the maximum possible
+number of Toffolis", either `P` or the Toffolis remaining in the current layer, whichever is smaller
+(main.tex:762). The second is `batchCount`, which differs from the layer count whenever some
+`w_ℓ > P`.
+
+## Supports and schedule
+
+Accumulated `ctrl` wires are part of a support because two Toffolis that share a control cannot run
+in one layer, and a controlled adder shares its control with everything; supports that dropped
+`ctrl` would report the parallelism of a different circuit. ASAP is optimal for makespan under pure
+wire exclusion, so `toffoliDepth` is the minimum layer count for the given supports and gate order,
+not merely an upper bound. It does not reorder commuting gates, so it is the depth of the circuit as
+written, which is the object being priced.
+-/
 
 namespace FormalRV.Shor.Program.Layering
 
@@ -110,26 +99,21 @@ theorem mem_blockSupports_snd {s : List Nat} {p : Nat × Nat} {e : Bool × List 
     quantum controls, which raise the gate class; `deps` collects classical-feedback wires, which
     create a dependency without raising the class.  Both appear in every support.
 
-    `none` in exactly the positions `Circ.costN?` gives `none`, and that is a THEOREM
+    `none` in exactly the positions `Circ.costN?` gives `none`, and that is a theorem
     (`FormalRV.Examples.Grover.Spec.opSupports_isSome_iff_costN_isSome`), not a comment.
 
-    **2026-08-20 — WIDENED IN LOCKSTEP WITH THE TWO COST WALKS.**  This walk used to refuse
-    every control depth past `Gate`'s three-gate ceiling (`.X` at 3+, `.CX` at 2+, `.CCX` at 1+),
-    plus `.H` under any control and `.Rz` under two.  `Circ.toBaseCom` lowers all of those — it
-    controls each `embedU` LEAF via `BaseUCom.control` — so `GateLang` §9a gave them prices, and
-    leaving this walk narrow would have REFUTED `opSupports_countP_eq_costN_toff` at
-    `ctrl w (CCX a b c)` (`none` here against `some 6` there).  This is the same lockstep the
-    2026-08-17 `.inv` widening required; the precedent is recorded at §19 of `Grover.lean`.
+    Every control depth has supports, including `.X` at 3+ controls, `.CX` at 2+, `.CCX` at 1+,
+    `.H` under any control and `.Rz` under two.  `Circ.toBaseCom` lowers all of those (it controls
+    each `embedU` leaf via `BaseUCom.control`) and `GateLang` §9a prices them, so this walk must
+    accept them for `opSupports_countP_eq_costN_toff` to hold at `ctrl w (CCX a b c)`.
 
-    THE OLD VALUES SURVIVE UNCHANGED at every depth the old walk accepted, because
-    `blockSupports s (ctrlBlocks 0 (0,1))` is DEFINITIONALLY `[(true, s)]` — the single tagged
-    Toffoli the walk used to emit for `CCX`-at-0 / `CX`-at-1 / `X`-at-2 is the `k = 0` instance of
-    the block recursion, not a case that was replaced.
+    At the depths of `Gate`'s three-gate ceiling the walk emits a single tagged Toffoli, because
+    `blockSupports s (ctrlBlocks 0 (0,1))` is definitionally `[(true, s)]`: the Toffoli for
+    `CCX`-at-0 / `CX`-at-1 / `X`-at-2 is the `k = 0` instance of the block recursion.
 
-    Consequence to be aware of when reading depth numbers: `supportsOf` is `(opSupports …).getD
-    []`, so on a program containing a controlled Toffoli this walk used to return `[]` and every
-    depth/width claim about it was the vacuous `0`.  Those programs now get a REAL depth.  Numbers
-    move only where they were previously refusal-satisfiable. -/
+    `supportsOf` is `(opSupports …).getD []`, so a program on which this walk returned `none`
+    would get the vacuous depth `0`; a program containing a controlled Toffoli gets its real
+    depth. -/
 def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat) :
     Circ → Option (List (Bool × List Nat))
   | .skip        => some []
@@ -293,7 +277,7 @@ def batchesAt (P : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Nat :=
 def batchExcess (P : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Nat :=
   batchesAt P env aenv c - toffoliDepth env aenv c
 
-/-! ## §4. VALIDATION.
+/-! ## §4. Validation.
 
 Three properties, `#guard`ed on circuits built here so the extractor cannot be wrong in a way the
 audits would inherit. -/
@@ -359,24 +343,17 @@ private def sharedControlLayer (n : Nat) : Circ :=
         && toffTotal [] [] (sharedControlLayer n) == toffTotal [] [] (disjointLayer n)
         && (n == 1 || toffoliDepth [] [] (sharedControlLayer n) != toffoliDepth [] [] (disjointLayer n)))
 
--- **INVERTED 2026-08-20 — THIS GUARD USED TO ASSERT THE OPPOSITE, AND IT WAS WRONG.**
---
---     It read: "you cannot control a Toffoli in this gate set at all … `xCtrlCost 3` is `none`
---     and the circuit has neither a cost nor a layer structure.  Both walks agree."  The two
---     walks did agree — with each other, and NOT with the compiler.  `Circ.toBaseCom` accepts
+-- A controlled Toffoli has a cost and a layer structure.  `Circ.toBaseCom` accepts
 --     `ctrl w (CCX a b c)`: its `.ctrl` arm lowers the body and calls `Com.control?`, which
---     controls each `embedU` leaf, and `{R, CNOT}` is closed under one control.  The gate-set
---     ceiling was `Gate.ctrlBy`'s, and `Gate` LEFT the lowering rail on 2026-08-13.
+--     controls each `embedU` leaf, and `{R, CNOT}` is closed under one control.  A controlled
+--     Toffoli is 6 Toffolis and 9 controlled rotations, with no ancilla: the 15-leaf `CCX` tree
+--     with each of its 6 CNOTs promoted to a `CCX` tree and each of its 9 single-qubit gates to a
+--     `controlled_R` block.
 --
---     So the honest fact is the price, not the refusal: a controlled Toffoli is **6 Toffolis and
---     9 controlled rotations, with no ancilla** — the 15-leaf `CCX` tree with each of its 6 CNOTs
---     promoted to a `CCX` tree and each of its 9 single-qubit gates to a `controlled_R` block.
---
---     WHAT THIS DOES **NOT** LICENSE, and the Cain–Xu reading below still stands: "control
---     every gate of the QCLA on the same wire" is now a circuit with a cost, but that cost is
---     ~9.36× per control level, so it is not the `4 log n` Cain–Xu quote for the controlled case
---     (main.tex:760).  A cheap controlled QCLA still has to be BUILT (fan-out, or a redesigned
---     adder); what changed is that the naive version is expensive rather than inexpressible.
+--     This does not license the Cain–Xu reading: "control every gate of the QCLA on the same
+--     wire" is a circuit with a cost, but that cost is ~9.36× per control level, so it is not the
+--     `4 log n` Cain–Xu quote for the controlled case (main.tex:760).  A cheap controlled QCLA has
+--     to be built (fan-out, or a redesigned adder); the naive version is expensive.
 #guard
   let ctrlToff : Circ := Circ.ctrl (lit 9999) (Circ.CCX (lit 1) (lit 2) (lit 3))
   rep s!"a controlled Toffoli COSTS: supports={(opSupports [] [] 0 [] [] ctrlToff).isSome} cost={repr (Circ.cost? [] [] ctrlToff)}"
@@ -418,11 +395,9 @@ private def sharedControlLayer (n : Nat) : Circ :=
       && batchCount 1160 [2048, 1535, 767, 383] == 2 + 2 + 1 + 1)
 
 
-/-! ## §5. THE ASAP SCHEDULER, HOISTED FROM `FormalRV/QParam/ExA_Reversible.lean`
+/-! ## §5. The ASAP scheduler
 
-RECONSTRUCTED 2026-08-16 after this section was lost from the working tree (it was uncommitted).
-Every definition below is PINNED BY A PROOF IN `FormalRV/QParam/DepthOne.lean`, which is why this is
-a reconstruction and not a guess:
+Every definition below is pinned by a proof in `FormalRV/QParam/DepthOne.lean`:
 
   * `tickOf` / `readyAfter` — `DepthOne.stepAll_eq` rewrites `ExH.stepAll` into
     `⟨readyAfter ready s, max d (tickOf ready s)⟩` and its proof unfolds both by name;
@@ -431,9 +406,9 @@ a reconstruction and not a guess:
   * `asapAcc` — `DepthOne.schedAll_eq` steps it to `(max d (tickOf ready s), readyAfter ready s)`;
   * `asapAcc_fst` / `asapDepth_eq_acc` — `DepthOne.exH_circDepth_eq` consumes them by name.
 
-THE RECONSTRUCTION IS SELF-VERIFYING: if any body here were wrong those four proofs would not
-compile.  Do not "simplify" these — `asapFrom` and `asapAcc` are two presentations (recursive and
-accumulator) of ONE schedule, and `asapAcc_fst` is the bridge; collapsing them would break `ExH`. -/
+If any body here changed, those four proofs would not compile.  `asapFrom` and `asapAcc` are two
+presentations (recursive and accumulator) of one schedule, and `asapAcc_fst` is the bridge;
+collapsing them would break `ExH`. -/
 
 /-- The tick at which an operation with support `s` may run, given per-wire ready times. -/
 def tickOf (ready : Nat → Nat) (s : List Nat) : Nat :=

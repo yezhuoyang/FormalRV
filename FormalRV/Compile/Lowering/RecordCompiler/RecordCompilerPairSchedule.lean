@@ -1,8 +1,13 @@
 import FormalRV.Compile.Lowering.RecordCompiler.LoopPairContext
 
-/-! Construct cursor and record histories from an accepted body receipt when both the allocation
-counter and source iterator change. No intermediate histories are caller inputs. Only checked
-scope independence and allocation frontier inequalities are needed between actual trips. -/
+/-!
+# Receipt iteration with counter and iterator changing together
+
+This module constructs cursor and record histories from an accepted body receipt when both the allocation
+counter and the source iterator change (`step`, `through`, `complete`). No intermediate histories are caller
+inputs; only checked scope independence and allocation frontier inequalities are needed between actual trips.
+-/
+
 namespace FormalRV.Compile.RecordCompilerPairSchedule
 
 open FormalRV.QParamPPM

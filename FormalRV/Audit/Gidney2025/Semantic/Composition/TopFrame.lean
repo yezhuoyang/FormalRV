@@ -4,11 +4,13 @@ import FormalRV.Core.UComUnitary
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohBranch
 
 /-!
-The gradient frame `gU` of the top-level row: a band of Hadamards on the rail-1 wires
-`A + 1 + 3 i` (`i < M`) followed by the gradient phases on the same wires. It is a fixed unitary
-touching only those wires, so it commutes with every pad, band projector, key branch and reset
-chain on other wires, and it sends a basis label whose band is clear to the uniform gradient
-superposition over that band.
+# Gradient frame of the top-level row
+
+This module defines the gradient frame `gU` of the top-level row: a band of Hadamards on the rail-1
+wires `A + 1 + 3 i` (`i < M`) followed by the gradient phases on the same wires. It is a fixed unitary
+(`gU_unitary`) touching only those wires, so it commutes with every pad, band projector, key branch and
+reset chain on other wires (`gU_padComm`, `gU_bandProj`, `gU_keyBranch`, `gU_forget`), and it sends a
+basis label whose band is clear to the uniform gradient superposition over that band (`gU_vec`).
 -/
 
 set_option autoImplicit false

@@ -1,28 +1,29 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.CxCascade — `cxCascade`, and the proof that the REPAIR was right.
-
-      gadget cxCascade[…](n, cStride, cBase, tStride, tBase):
-        for 0 ≤ i < n:  CX(cBase + cStride*i, tBase + tStride*i)
-
-  **THIS BLOCK WAS FALSE UNTIL 2026-08-26.**  Its `requires` separated the two bands at the
-  SAME INDEX only (`cBase + cStride*i ≠ tBase + tStride*i`), which permits them to INTERLEAVE — and
-  then trip `i` writes a wire trip `i+1` reads as its control.  At `n=2, cBase=0, cStride=1,
-  tBase=1, tStride=1, z=1` the gadget ends `{0:1, 1:1, 2:1}` where the `ensures` demands
-  `{0:1, 1:1, 2:0}`; 148 of the 482 settings the old `requires` admitted falsify it.
-
-  THE REPAIRED `requires` IS CROSS-INDEX, and `cascActS_at`'s `hdisj` is exactly it — so this row
-  is the proof that the repair is not merely sufficient for the counterexample but sufficient
-  outright.  A numeric sweep said 0 falsifications; this says it for every setting.
-
-  IT IS ALSO THIS LANE'S FIRST `∀α` ROW.  `underBinders`' `none` arm quantifies over the
-  AMPLITUDE FUNCTION (`∀ g : ℕ → ℂ`), and both sides of the equality carry the SAME coefficient
-  expression — so nothing has to be known about `g`, which is what makes an arbitrary
-  superposition tractable at all.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
 import FormalRV.QParamSpec.Basis.Arithmetic.CascadeBasis
+
+/-!
+# `cxCascade`: the parsed row's bands, lowering and one-term action
+
+This module sets up the row of `cxCascade`,
+
+  gadget cxCascade[…](n, cStride, cBase, tStride, tBase):
+    for 0 ≤ i < n:  CX(cBase + cStride*i, tBase + tStride*i)
+
+It binds the parsed block and pins that it is a full triple (`gCxCascReq_is_a_full_triple`: `specTriple`
+reads a missing `ensures` as `False`), states its bands, values and spectator-scoped family (`ccCBand`,
+`ccTBand`, `ccFamily`, with `cc_binders`, `cc_assumes`, `cc_ensures`), proves the lowering
+`cxCascade_lower`, and shows that the cascade takes one term of the superposition to one term (`ccEnc_step`,
+`ccEnc_step_on`). The row itself is proved on the superposition in `HoareCascadeContract.block`.
+
+## The cross-index `requires`
+
+A `requires` that separates the two bands only at the same index (`cBase + cStride*i ≠ tBase + tStride*i`)
+lets them interleave, and then trip `i` writes a wire that trip `i+1` reads as its control: at
+`n=2, cBase=0, cStride=1, tBase=1, tStride=1, z=1` the gadget ends `{0:1, 1:1, 2:1}` where the `ensures`
+demands `{0:1, 1:1, 2:0}`. The block's `requires` is cross-index, and `ccEnc_step`'s `hdisj` is exactly it.
+The row quantifies over the amplitude function (`∀α`), and both sides carry the same coefficient expression,
+so nothing needs to be known about it.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,7 +46,7 @@ qparmspec_def gCxCascReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "c
 theorem gCxCascReq_is_a_full_triple :
     (gCxCascReq.assumes.isSome && gCxCascReq.ensures.isSome) = true := rfl
 
-/-! ## §1 THE BANDS AND THE VALUES, AS PARSED -/
+/-! ## §1 The bands and the values, as parsed -/
 
 def ccCBand : Band :=
   .strided .q (.var "cBase")
@@ -57,8 +58,8 @@ def ccCVal : SExpr := (SExpr.var "x").mod ((SExpr.lit 2).pow (.var "n"))
 def ccPreT : SExpr := (SExpr.var "x").shr (.var "n")
 def ccPostT : SExpr := SExpr.app "bitXor" [.var "n", ccPreT, ccCVal]
 def ccBound : SExpr := (SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "n"))
-/-- SPECTATOR SCOPE (2026-09-16): the outer sum runs over the whole register's word `z`, the
-amplitude is indexed by `z + 2^dim*x`, and `|z⟩_q[0, dim)` comes FIRST so that the two bands
+/-- Spectator scope: the outer sum runs over the whole register's word `z`, the
+amplitude is indexed by `z + 2^dim*x`, and `|z⟩_q[0, dim)` comes first so that the two bands
 overwrite it (`writeBits` folds left to right). -/
 def ccDimBound : SExpr := (SExpr.lit 2).pow (.var "dim")
 def ccAmpIdx : SExpr := (SExpr.var "z").add (ccDimBound.mul (.var "x"))
@@ -73,7 +74,7 @@ theorem cc_assumes : gCxCascReq.assumes = some { ket := ccFamily ccPreT } := rfl
 
 theorem cc_ensures : gCxCascReq.ensures = some { ket := ccFamily ccPostT } := rfl
 
-/-! ## §2 THE LOWERING -/
+/-! ## §2 The lowering -/
 
 set_option maxHeartbeats 1000000 in
 theorem cxCascade_lower (dim n cS cB tS tB F : Nat) (env venv : List (String × Nat))
@@ -93,7 +94,7 @@ theorem cxCascade_lower (dim n cS cB tS tB F : Nat) (env venv : List (String × 
   rw [h, Nat.sub_zero]
   exact toBaseCom_cascS gGadgets dim cB cS tB tS n F env venv aenv
 
-/-! ## §3 ONE TERM OF THE SUPERPOSITION -/
+/-! ## §3 One term of the superposition -/
 
 /-- the `assumes` assignment at index `z`. -/
 noncomputable def ccEnc (n cB cS tB tS z : Nat) : BasisFn :=
@@ -136,7 +137,7 @@ theorem ccEnc_step (n cB cS tB tS z : Nat) (hcS : 0 < cS) (htS : 0 < tS)
       hf, ccEnc, writeBits_stride_off tB tS _ n _ w (fun i hi he => hw' i hi he),
       writeBits_stride_off tB tS _ n _ w (fun i hi he => hw' i hi he)]
 
-/-- THE SAME ACTION ON ANY BASE ASSIGNMENT (2026-09-16).  The spectator-scoped family puts the
+/-- The same action on any base assignment.  The spectator-scoped family puts the
 register's word under the two bands; the cascade reads and writes the bands only, so the
 base `f` is carried through untouched. -/
 theorem ccEnc_step_on (n cB cS tB tS a b : Nat) (f : BasisFn) (hcS : 0 < cS) (htS : 0 < tS)
@@ -171,11 +172,11 @@ theorem ccEnc_step_on (n cB cS tB tS a b : Nat) (f : BasisFn) (hcS : 0 < cS) (ht
       cascActS_off cB cS tB tS g n w hw',
       hg, writeBits_stride_off tB tS _ n _ w hw', writeBits_stride_off tB tS _ n _ w hw']
 
-/-! ## §4 THE ROW — proved on the superposition in `HoareCascadeContract.block` (2026-09-16).
+/-! ## §4 The row
 
-The old `cxCascade_correct` was a `specTriple` on the two-band family; with the row at spectator
-scope the row IS `HoareCascadeContract.block`: `family_density` (the family's vector is the
-superposition of its members), `superOf_map` with `IsPairChannel.gateCom` (the gate acts on
-every member) and `ccEnc_step_on` (what it does to a member). -/
+The row at spectator scope is `HoareCascadeContract.block`, proved on the superposition from
+`family_density` (the family's vector is the superposition of its members), `superOf_map` with
+`IsPairChannel.gateCom` (the gate acts on every member) and `ccEnc_step_on` (what it does to a
+member). -/
 
 end FormalRV.Audit.Gidney2025.SemanticProof

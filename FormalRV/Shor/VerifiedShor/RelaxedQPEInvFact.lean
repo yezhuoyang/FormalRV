@@ -1,26 +1,17 @@
-/-
-  FormalRV.BQAlgo — order finding succeeds with probability at least `4 / (π² · invFact N)`
-
-  `shor_bound_of_peak` (`RelaxedQPE_MMI`) bounds the success of order finding by the textbook
-  `κ / (log₂ N)⁴`: it shows the weighted sum is at least `(4/(π² r))·φ(r)` and then bounds Euler's
-  totient by `e⁻²/(log₂ N)⁴`.  Here the same sum is bounded with the sharper totient bound of
-  `OrderFinding/TotientFactorialBound`, `φ(r)/r ≥ 1/invFact N`, `invFact N` the largest `k` with
-  `k! ≤ N`:
-
-  * `shor_sum_ge_totient`: the sum is at least `(4/(π² r))·φ(r)`;
-  * `shor_bound_of_peak_invFact`: hence at least `4/(π² · invFact N)`;
-  * `Shor_correct_var_relaxed_invFact`: the instance for `probability_of_success`.
-
-  REPEATED PROOF STEPS, ON PURPOSE.  The three steps of `shor_sum_ge_totient` are the first three
-  steps inside the proof of `shor_bound_of_peak`.  They are repeated here instead of being factored
-  out of that proof because `RelaxedQPE_MMI.lean` has 1,820 modules downstream (2026-10-13), and
-  editing it makes every one of them rebuild.  When that file is next edited for another reason:
-  move `shor_sum_ge_totient` into it, prove `shor_bound_of_peak` from it in two lines, and delete
-  this note.
--/
-
 import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
 import FormalRV.Shor.OrderFinding.TotientFactorialBound
+
+/-!
+# Order finding succeeds with probability at least `4/(π² · invFact N)`
+
+`RelaxedQPE_MMI.shor_bound_of_peak` bounds the success of order finding by `κ/(log₂ N)⁴`; this
+module bounds the same weighted sum with the sharper totient bound `φ(r)/r ≥ 1/invFact N` of
+`OrderFinding/TotientFactorialBound`. `shor_sum_ge_totient` shows the sum is at least
+`(4/(π² r))·φ(r)`, `shor_bound_of_peak_invFact` that it is therefore at least `4/(π² · invFact N)`,
+and `Shor_correct_var_relaxed_invFact` is the instance for `probability_of_success`. The steps of
+`shor_sum_ge_totient` repeat the first three steps of the proof of `shor_bound_of_peak`, which
+belongs in `RelaxedQPE_MMI`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

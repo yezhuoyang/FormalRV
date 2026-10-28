@@ -1,23 +1,15 @@
-/-
-  FormalRV.QParamQEC.FromQecPins
-  ────────────────────────────────
-  **THE FIRST SOURCE-BOUND `.qec` OBJECT — and the controls that make the binding mean something.**
-
-  `cnotQec` below is **the parse of `programs/cnot.qec`**, not a Lean term that resembles it.
-
-  ## Why §2's controls are the point
-
-  A `qec_def` that silently produced `[]` on a bad file would satisfy any theorem of the form
-  "the parse has SOME shape" that never pinned the shape.  §1 pins the shape exactly, by `rfl`;
-  §2 pins that malformed sources are REFUSED, each for its own reason, with an accepted sibling
-  beside it so the refusal is attributable rather than a parser that rejects everything.
-
-  **THE STALENESS TRAP IS NOT CLOSED BY ANYTHING HERE.**  Editing `cnot.qec` changes nothing
-  Lake tracks, so an importer REPLAYS and these theorems would keep passing against a stale parse.
-  The only sound check is: edit the `.qec`, then make a CONTENT change to this file, then rebuild.
-  Recorded because a green file is otherwise evidence of nothing after a source edit.
--/
 import FormalRV.QParamQEC.FromQec
+
+/-!
+# Checks for the source-bound `.qec` parse
+
+This module checks `cnotQec`, the parse of `FormalRV/Examples/QECLanguage/cnot_surface_d3.qec` by
+`qec_def`. The parse has exactly the shape the file spells (`cnotQec_shape`, `cnotQec_length`,
+`cnotQec_is_not_empty`), and malformed sources are refused, each beside an accepted sibling so that the
+refusal is attributable. Further checks cover merge and split with their ancillas, the `program[...]`
+header against the body, syndrome storage, the `syscall magic` production and the parallel seam in the
+ground reader.
+-/
 
 namespace FormalRV.QParamQEC
 
@@ -101,7 +93,7 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract Q[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 
-/-! ## §3. MERGE/SPLIT ARE FIRST-CLASS, AND THEIR ANCILLAS ARE COUNTED. -/
+/-! ## §3. Merge/split are first-class, and their ancillas are counted. -/
 
 /-! **Ancillas must be `alloc`ed before a merge names them** — the silent free lunch this
 language exists to prevent. -/
@@ -161,7 +153,7 @@ program[q: 2, c: 48, anc: 5] (Surface[2] P):
   mergedSurface[[9,1,3]] T0 = merge Z[P[0][0]] with anc[0,5)
 ").isOk == false
 
-/-! ## §4. THE `program[...]` HEADER IS CHECKED AGAINST THE BODY. -/
+/-! ## §4. The `program[...]` header is checked against the body. -/
 
 /-! wrong logical-qubit total -/
 #guard (Parser.parseProgram "codes:
@@ -205,7 +197,7 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract rounds=3 -> c[0,24)
 ").isOk == false
 
-/-! ## §N. `syscall magic` — THE PRODUCTION THAT DID NOT EXIST.
+/-! ## §N. `syscall magic` — the production that did not exist.
 
 `QECStmt.magic` was a node no `.qec` file could contain: the kernel had the constructor, `QECCost`
 had the column, and the GRAMMAR had nothing, so `magic:` could only ever read 0 while the generated
@@ -266,7 +258,7 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 
-/-! ## §6. THE PARALLEL SEAM READS IN THE GROUND READER TOO.
+/-! ## §6. The parallel seam reads in the ground reader too.
 
 `mergeBatch` was the one seam-opener with no flat production, so `qec_def` could bind no file
 containing a batch — `QECStmt.mergeBatch` was a node this grammar had no way to produce.
@@ -387,6 +379,5 @@ program[q: 2, c: 48, anc: 5] (Surface[2] P):
 
 end FormalRV.QParamQEC
 
--- source-binding controls run 2026-08-22: perturbing cnot_surface_d3.qec (c[0]->c[7]; deleting
--- one `extract`; widening a syndrome range) each BREAKS cnotQec_shape with exit 1, and restoring
--- makes it green. The binding is LIVE, not a cache replay.
+-- `cnotQec_shape` is bound to the source file: an edit to cnot_surface_d3.qec (moving a record,
+-- deleting an `extract`, widening a syndrome range) breaks it.

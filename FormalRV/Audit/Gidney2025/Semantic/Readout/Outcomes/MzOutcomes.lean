@@ -1,37 +1,47 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.MzOutcomes — **`mzDescending`'s BORN COLUMN.**
-
-  `Gidney2025.prog`'s `mzDescending` carries
-
-      outcomes  Pr[ c[cb, cb + W) = x ] = 1
-
-  and `specTriple` does not read it — `SemanticProof.mzDescending_correct` proves the STATE half
-  only, and says so.  This file is the other half: the record band reads `x` with certainty.
-
-  **WHY IT IS TRACTABLE, AND `djC_outcomes`'s DOCSTRING SAYS IT:** an `outcomes` line needs the
-  ONE-SIDED support `P * ρ = ρ`, where an `ensures` needs `P * ρ * Pᴴ = ρ`.  Reaching for the
-  `ensures` lemma is what makes Born columns look hard.
-
-  And the measurement here is DETERMINISTIC, so unlike a released ancilla the channel is PURE:
-  `mzInto_channel_pureOf` says one trip sends a basis state `f` to
-  `update (update f (cb+k) (f (base+stride*k))) (base+stride*k) false` — the slot takes the bit,
-  the wire goes to `|0⟩` — PROVIDED the slot was clean.  So the whole loop is a fold of basis
-  functions, and §2's three lemmas are all that is needed:
-
-      mzFold_slot_above   slots at or above the trip count are UNTOUCHED (so each trip's
-                          precondition holds when it runs)
-      mzFold_wire_above   ditto for the qubit wires — this is where `0 < stride` is spent
-      mzFold_slot         slot `cb+i` ends holding `f (base + stride*i)`
-
-  `c_eval_loop_basis` does NOT apply: its `hcell` demands the cell channel at EVERY input, and
-  `mzInto_channel_pureOf` needs the record slot clean.  The invariant has to be carried, so §3 carries it through the common Hoare range rule.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.Hoare
 import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
+
+/-!
+# The Born column of `mzDescending`
+
+The parsed row of `mzDescending` in `Gidney2025.prog` carries the outcome clause
+
+    outcomes  Pr[ c[cb, cb + W) = x ] = 1
+
+and `specTriple` does not read it: `SemanticProof.mzDescending_correct` proves the state half only. This
+module proves the other half, `mzDescending_outcomes`: the record band reads `x` with probability one, at
+every width, stride, base and slot. It models one trip as `mzAct` and the descending sweep as the fold
+`mzFold`, proves the channel through `mzCell` and `mzChain`, and binds the result to the parsed row
+(`gMzDescOutRow_is_gMzDescendingReq`).
+
+## Why it is tractable
+
+An `outcomes` line needs the one-sided support `P * ρ = ρ`, where an `ensures` needs `P * ρ * Pᴴ = ρ`; the
+docstring of `djC_outcomes` makes the same point. The measurement here is deterministic, so unlike a
+released ancilla the channel is pure: `mzInto_channel_pureOf` says one trip sends a basis state `f` to
+`update (update f (cb+k) (f (base+stride*k))) (base+stride*k) false` (the slot takes the bit, the wire goes
+to `|0⟩`), provided the slot was clean. So the whole loop is a fold of basis functions, and three lemmas
+suffice:
+
+    mzFold_slot_above   slots at or above the trip count are untouched (so each trip's
+                        precondition holds when it runs)
+    mzFold_wire_above   the same for the qubit wires; this is where `0 < stride` is used
+    mzFold_slot         slot `cb+i` ends holding `f (base + stride*i)`
+
+`c_eval_loop_basis` does not apply: its `hcell` demands the cell channel at every input, and
+`mzInto_channel_pureOf` needs the record slot clean. The invariant has to be carried, so the channel section
+carries it through the common Hoare range rule.
+
+## Section map
+
+- §1 one trip and the fold (`mzAct`, `mzFold`);
+- §2 the three fold lemmas above;
+- §3 the channel, a fold of deterministic trips (`mzCell`, `mzChain`, `mzDescending_outcomes`);
+- §V anti-vacuity: the separation and the stride are both used;
+- §6 the ledger binding `gMzDescOutRow`, which makes the Born column visible to the corpus survey.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -48,7 +58,7 @@ open FormalRV.Audit.Gidney2025.SemanticProof
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open Matrix
 
-/-! ## §1 ONE TRIP, AND THE FOLD -/
+/-! ## §1 One trip, and the fold -/
 
 /-- trip `k`: the slot takes the wire's bit, the wire goes to `|0⟩`. -/
 def mzAct (base stride cb k : Nat) (g : BasisFn) : BasisFn :=
@@ -64,7 +74,7 @@ theorem mzFold_succ (base stride cb W : Nat) (f : BasisFn) :
   unfold mzFold
   rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
-/-! ## §2 THE THREE FACTS
+/-! ## §2 The three facts
 
 All three are stated inside a fixed total width `N`, because the separation hypothesis the
 `.prog`'s `requires` supplies is itself bounded (`∀ a b < W`). -/
@@ -122,7 +132,7 @@ theorem mzFold_slot (base stride cb N : Nat) (hst : 0 < stride)
       · rw [update_neq _ _ _ _ (by omega : cb + i ≠ cb + M)]
         exact ih (by omega) f i (by omega)
 
-/-! ## §3 THE CHANNEL — a fold of DETERMINISTIC trips
+/-! ## §3 The channel — a fold of deterministic trips
 
 One trip is `writeCell j r ⨾ writeCell r j`, whose channel is `writeCell_pair_pureOf`.  Its
 precondition is that the RECORD SLOT is clean, which §2's `mzFold_slot_above` supplies at every
@@ -158,7 +168,7 @@ theorem mzDescChan (dim base stride cb N : Nat) (hst : 0 < stride)
   rw [← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl] at h
   exact h _ rfl
 
-/-! ## §4 THE BORN COLUMN
+/-! ## §4 The Born column
 
 The record band's projector STABILISES the final state one-sidedly (§2's value lemma, wire by
 wire), so the read collapses to the trace, which is `1`. -/
@@ -265,7 +275,7 @@ example (base cb : Nat) (f : BasisFn)
 
 end AntiVacuity
 
-/-! ## §6 THE LEDGER BINDING
+/-! ## §6 The ledger binding
 
 The survey scans for a `<stem>_outcomes` theorem only in files that are IN the corpus set, and
 that set is one directory plus every file carrying a `qparmspec_def`.  Without this the Born

@@ -1,8 +1,15 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalPaddedOperator
 
-/-! Every canonical T/Y reset Kraus term satisfies the preparation invariant used by the
-injection algebra. The complete source service is the sum of these terms, including the
-old-one term; no zero-state or separability premise is imposed on its input. -/
+/-!
+# Canonical T/Y reset Kraus terms and the preparation invariant
+
+This module proves that every canonical T/Y reset Kraus term satisfies the preparation invariant used by the
+injection algebra. `t_kraus` and `y_kraus` identify each Kraus term with a padded local `erase` operator,
+`t_invariant` and `y_invariant` prove the invariant per term, and `t_channel` and `y_channel` state it for the
+complete source service, the sum of these terms including the old-one term. No zero-state or separability
+premise is imposed on the service's input.
+-/
+
 namespace FormalRV.Compile.CanonicalInjectionReset
 
 open FormalRV.Framework FormalRV.QParamPPM

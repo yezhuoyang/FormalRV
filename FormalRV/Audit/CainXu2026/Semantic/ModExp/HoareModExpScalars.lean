@@ -1,7 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInputLayout
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpWriterAction
 
-/-! Scalar admission at the actual modexp call. Table laws remain separate obligations. -/
+/-!
+# Cain–Xu modexp scalar admission
+
+This module discharges the scalar admission of the Cain–Xu modexp call from the top row. `scalarGuard` is
+the first 26 conjuncts of the call's guard in the row's order, `Numeric` the implementation conditions
+decoded from the gadget's own guard, and `scalar_guard_of_top` derives every scalar guard from the top row
+at the renamed call. `tableGuard` projects the two remaining table clauses from the parsed row, and
+`requires_of_parts` and `pre_of_top_tables` assemble the call's `requires` once the table clauses are
+supplied; the table laws remain separate obligations.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

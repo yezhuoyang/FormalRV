@@ -1,41 +1,25 @@
-/-
-  FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment
-  ═════════════════════════════════════════════════════
-  **THE MEASURED-FRAGMENT COLLAPSE — STEP 1: the unitary half, on the `BaseCom` side.**
-
-  ## Why the existing collapse cannot reach the frozen program
-
-  `CircBaseComGateFragment.straightLine_collapses` (`:708`) names a lowered `Circ`'s channel as
-  `Com.embedU (Gate.toUCom dim (gateShift off g))`.  Its target is a `Gate`, and `Gate` is five
-  constructors — `I | X | CX | CCX | seq` (`Core/Gate.lean:28-34`).  There is no `H` and no `Rz`, so
-  the RIGHT-HAND SIDE cannot NAME the operator the frozen program emits.  That is a rail limitation,
-  not a semantic gap: `toBaseCom (.H q)` is already a single `Com.embedU` (`GateLangLower.lean:73`).
-
-  ⇒ Move the target from `Gate` to `BaseUCom` and the whole unitary fragment — `H`, `Rz`, both `ctrl`
-  arms — collapses with no new mathematics.  That is §1–§2.
-
-  ## …and why measurement needs a genuinely different target
-
-  `Com.meas` is not unitary.  `c_eval (Com.meas n c₁ c₂) ρ = c_eval c₁ (P₁ρP₁†) + c_eval c₂ (P₀ρP₀†)`
-  (`DensitySem.lean:40-43`), which annihilates the `n`-off-diagonal block, whereas `c_eval (embedU u)`
-  is `ρ ↦ UρU†` — injective whenever `uc_eval u` is invertible (`uc_eval_unitary_of_wellTyped`).
-  §3 records this as the definitional UNFOLDING (`meas_c_eval_is_a_branch_sum`), not as an
-  impossibility proof — no theorem here proves "no `embedU` can equal a `meas` channel".  The unfolding
-  is what the normal form is designed against; so the next increment (the alternating normal form `AltNF`, right-nested
-  *unitary block ; measurement with unitary branches ; …*) starts from a stated fact rather than a
-  guess.
-
-  ## Scope, stated exactly
-
-  §1 defines `measFree` / `flattenU` and proves the collapse for the measurement-free fragment.
-  §2 gives the decidable mirror.  §3 is the boundary + the non-vacuity controls.  This module does NOT
-  yet handle `Com.meas`; that is the next step and it is named, not hidden.
-
-  Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
--/
 import FormalRV.Core.DensitySem
 import FormalRV.Core.UnitarySem.SkipIdEquivalences
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Measurement-free `BaseCom` collapses to one embedded unitary
+
+`CircBaseComGateFragment.straightLine_collapses` names a lowered circuit's channel as the `embedU`
+of a `Gate`, which has no `H` or `Rz`; this module moves the target to `BaseUCom`, so the whole
+unitary fragment collapses with no new mathematics. It defines `measFree` (no `Com.meas` anywhere)
+and the total flattener `flattenU`, and proves that every measurement-free `BaseCom` is `c_equiv` to
+the single `embedU` of its flattening (`measFree_collapses`), with the decidable mirror `measFreeB`
+(`measFree_of_measFreeB`, `collapses_of_measFreeB`). The controls show that `flattenU` forgets every
+measurement and that `Com.meas` is outside the fragment (`flattenU_forgets_every_measurement`,
+`meas_is_outside_the_fragment`), and `meas_c_eval_is_a_branch_sum` unfolds `c_eval` of a measurement
+as the sum of its two projected branches, the reason measurement needs a different normal form.
+
+The `Gate` target (`I`, `X`, `CX`, `CCX`, `seq`) is a limit of the rail, not a semantic gap: the
+lowering of `.H q` is already a single `Com.embedU`. `meas_c_eval_is_a_branch_sum` is the definitional
+unfolding, not an impossibility proof: nothing here shows that no `Com.embedU` has the channel of a
+`Com.meas`, and the module does not handle `Com.meas` at all.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment
 
@@ -45,7 +29,7 @@ open FormalRV.Framework.BaseUCom (proj)
 
 set_option autoImplicit false
 
-/-! ## §1. THE MEASUREMENT-FREE FRAGMENT COLLAPSES TO ONE `BaseUCom` -/
+/-! ## §1. The measurement-free fragment collapses to one `BaseUCom` -/
 
 /-- No `Com.meas` node anywhere in the command. -/
 def measFree {dim : Nat} : BaseCom dim → Prop
@@ -124,7 +108,7 @@ theorem collapses_of_measFreeB {dim : Nat} (hd : 0 < dim) (c : BaseCom dim)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.collapses_of_measFreeB
 
-/-! ## §3. THE BOUNDARY, AND THE CONTROLS
+/-! ## §3. The boundary, and the controls
 
 §3a records exactly what the unguarded statement would assert, so `measFree` is visibly load-bearing.
 §3b confirms the fragment is a proper subset. §3c states the structural reason no `embedU` target can

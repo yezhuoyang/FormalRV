@@ -1,6 +1,12 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
 
-/-! Compose conditional Hoare rows while retaining both ordered record bands. -/
+/-!
+# Sequential conditional rows over two ordered bands
+
+This module composes conditional Hoare rows while retaining both ordered record bands. It defines the
+band `branch` (`branch_eq_selectedRecord`) and proves `classical_sum`, `high_reading_lt` and the
+composition rule `conditional_sequence`.
+-/
 
 set_option autoImplicit false
 

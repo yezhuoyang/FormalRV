@@ -1,54 +1,30 @@
-/-
-  FormalRV.QParamPPM.Denote
-  ─────────────────────────
-  **THE MISSING OBJECT: A DENOTATION FOR `QParamPPMAST`, AND THE ARROW TO `Circ.denote`.**
-
-  ## WHY THIS IS SMALL, WHEN A PREVIOUS HANDOFF CALLED IT A PROJECT
-
-  `.qppm` is still at the LOGICAL level — no code, no syndrome, no decoder — so it wants exactly
-  the semantics `.prog` already has: `Circ.denote`'s bit-value column over `(Nat → Bool)` states,
-  in which a `measure` COPIES a wire into a classical slot and a `cif` READS that slot.  Nothing
-  here is new physics; it is the same interpreter over different leaves.  The layer's own header
-  says so — *"one grammar, different leaves"* — and the denotation follows the same split.
-
-  So this file mirrors `Circ.denote` arm for arm.  The only genuinely new leaf is `measP`: a
-  Pauli-PRODUCT measurement, which on a computational-basis state and an all-`Z` product returns
-  the PARITY of the measured wires, deterministically.
-
-  ## THE STATE HAS FOUR REGISTERS, AND EVERY ONE OF THEM IS FORCED
-
-  | field | what | forced by |
-  |---|---|---|
-  | `q`   | the program's qubits | `PFactorS.reg = .q` |
-  | `anc` | resource qubits (magic-state injection sites) | `PFactorS.reg = .anc`, which `@ shift` does NOT move |
-  | `c`   | the SOURCE program's records | `CSite.reg = .c` — this is `Circ.denote`'s `s.2` |
-  | `m`   | PPM measurement outcomes | `CSite.reg = .m` |
-
-  `c` AND `m` ARE TWO REGISTERS AND MUST NOT BE ONE.  A gadget writes injection outcomes to `m`
-  without knowing the caller's record width; collapsing them lets a gadget silently clobber the
-  program's records.
-
-  AND THAT SPLIT IS **EXACTLY** WHAT MAKES THE ARROW BELOW GO THROUGH.  The nearest prior
-  attempt at a `Circ`-to-lowered-rail agreement (`Audit/Gidney2025/TwoSemanticsBridge.lean`) proved
-  its rails DIVERGE at a genuine feed-forward `cif`, with an exhibited witness — because
-  `Circ.toBaseCom` DISCARDS the slot index and reads a data WIRE instead, so there is no object on
-  that rail playing the role of the classical register.  Here there is one: `c` is the classical
-  register, `.cond` reads it, `.meas` writes it, and the guard convention is `denote`'s by
-  construction.  **The divergence was a property of that rail, not of measurement.**
-
-  ## WHAT THIS COLUMN CANNOT SEE — read before quoting `toQParamPPMAST_denote`
-
-  This is a bit-VALUE semantics, not a full quantum one.  `Circ.denote` erases `H` and `Rz`; this
-  erases `rot`, `ppmRot` and `prepMagic` for the same reason — a rotation is a PHASE and a `|T⟩` is
-  not a basis state.  `basisDefinedN` REFUSES every one of them, so the fragment where the column
-  means something is named rather than assumed.
-
-  The agreement theorem is nonetheless UNCONDITIONAL, and that is not a contradiction: the two
-  rails agree *including where both are blind*, because `toQParamPPMAST` sends exactly the constructors
-  `Circ.denote` erases to constructors this erases.  **Agreement is not faithfulness.**  A caller
-  who needs the value column to MEAN something must carry `basisDefinedN` as well.
--/
 import FormalRV.Descent.CoherentPPM
+
+/-!
+# Bit-value denotation of `QParamPPMAST`
+
+This module gives `QParamPPMAST` the bit-value semantics that `Circ.denote` gives `.prog`, arm for arm,
+over the four-register state `PSt`; the new leaf is a Pauli-product measurement, which on an all-`Z`
+product records the parity of the measured wires (`parityOf`). It proves that the Clifford merge
+preserves this semantics (`mergeCliffords_denote`) and that the arrow `Circ.toQParamPPMAST` preserves
+`Circ.denote` exactly on `Circ.basisSafe` programs (`toQParamPPMAST_denote`). Anti-vacuity facts follow,
+together with the limits of the column: `toQParamPPMAST_refuses_prim` and
+`gateToPPM_erases_the_value_column`, which shows that gate compilation is not visible in this semantics.
+
+The registers of `PSt` are the ones the syntax names: `q` the program's qubits and `anc` the
+resource qubits (magic-state injection sites), which `@ shift` placement does not move; `c` the
+source program's records, which is `Circ.denote`'s classical component; and `m` the PPM measurement
+outcomes. `c` and `m` are kept apart so that a gadget writing injection outcomes to `m`, without
+knowing the caller's record width, cannot clobber the program's records. Since `c` is the classical
+register of `Circ.denote`, with `.meas` writing it and `.cond` reading it, measurement and
+feed-forward go through the arrow unchanged.
+
+This is a bit-value semantics, not a quantum one. As `Circ.denote` erases `H` and `Rz`, this erases
+`rot`, `ppmRot`, `prepMagic` and `prepAutoCcz`, which have no action on basis states;
+`QParamPPMAST.basisDefinedN` names the fragment where the column is faithful. Agreement with
+`Circ.denote` is not faithfulness: a caller that needs the value column to mean something must also
+carry `basisDefinedN`.
+-/
 
 namespace FormalRV.QParamPPM
 
@@ -104,13 +80,10 @@ def PSt.ofCirc (s : PSt) (r : (Nat → Bool) × (Nat → Bool)) : PSt :=
 
 end FormalRV.QParamPPM
 
-/-! ## §2. THE DENOTATION.
+/-! ## §2. The denotation.
 
-DECLARED IN `QParamPPMAST`'s OWN NAMESPACE, not this file's.  `QParamPPMAST` lives in
-`FormalRV.QParamPPM` — the AST's OWN namespace, so `b.denote` resolves there and nowhere
-else.  Until 2026-08-29 this said `FormalRV.Descent.CoherentPPM`: the QParamPPM SEMANTICS was
-being declared into the compiler lane's namespace. —
-declaring it under `FormalRV.QParamPPM` compiles to a name the recursive calls cannot see. -/
+Declared in `FormalRV.QParamPPM`, the namespace of `QParamPPMAST`, so `b.denote` resolves
+there. -/
 
 namespace FormalRV.QParamPPM
 
@@ -205,7 +178,7 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => b.denote ((v, k) :: env) aenv acc) s
 
-/-! ## §3. WHERE THE COLUMN MEANS SOMETHING. -/
+/-! ## §3. Where the column means something. -/
 
 /-- **THE FRAGMENT ON WHICH THE VALUE COLUMN IS FAITHFUL.**
 
@@ -230,26 +203,22 @@ def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.basisDefinedN
   | .app a b | .ite _ a b => a.basisDefinedN && b.basisDefinedN
 
-/-! ## §4. **THE ARROW** — `toQParamPPMAST` PRESERVES `Circ.denote`, EXACTLY.
+/-! ## §4. The arrow — `toQParamPPMAST` preserves `Circ.denote`, exactly, on `basisSafe` programs.
 
-THIS IS THE OBJECT A PREVIOUS HANDOFF CALLED MISSING AND A PROJECT.  It is neither: the two
-rails were built from the same interpreter over different leaves, so the agreement is a structural
-induction with no side condition and no error term.
+The two rails were built from the same interpreter over different leaves, so the agreement is a
+structural induction with no error term.  Its one side condition is `Circ.basisSafe`: the emitter
+applies `rotToPPM` at the leaf, so a `CX` already leaves it as three `π/4` rotations, which no
+bit-value semantics can follow (see `Circ.basisSafe`).
 
 AND IT INCLUDES THE MEASURED FRAGMENT.  `.measure → .meas` and `.cif → .cond` go straight
 through, because `c` here IS `Circ.denote`'s classical register and `.cond` reads the register the
 site names.  The prior divergence result (`TwoSemanticsBridge.dSem_denote_diverge_at_cif`) was
-about `Circ.toBaseCom`, which DISCARDS the slot index and reads a data WIRE instead — an artefact
-of that rail, which this one does not share.
+about a rail that reads the record as a QUBIT wire rather than as the classical slot — an
+artefact of that rail, which this one does not share.
 
 **AGREEMENT IS NOT FAITHFULNESS.**  Both sides erase `H`, `Rz` and `ctrl (Rz)` — `Circ.denote`
-by its own arms, this by sending them to `rot`, which it erases.  So the theorem is unconditional
-precisely because the two rails are blind in the SAME places.  Anything that needs the value column
-to mean something must carry `basisDefinedN` too.
-
-SCOPE: this is about `toQParamPPMAST`, the first of the emitter's three passes — the one its own table
-calls exact.  `compileGates`/`injectT` run AFTER it and take the leaves out of the basis fragment
-(a `CX` becomes three `π/4` rotations, none of them basis-definable). -/
+by its own arms, this by sending them to `rot`, which it erases — and `basisSafe` excludes them.
+Anything that needs the value column to mean something must carry `basisDefinedN` too. -/
 
 /-- THE LOOP CASE, ISOLATED.  All three loop forms fold a body over a list of indices, so the
 agreement propagates through `List.foldl` once — stated over an arbitrary index function so the
@@ -290,7 +259,7 @@ directions; it is depth 1 — two Paulis becoming a global phase — that this c
 
 open FormalRV.QParamPPM.RotMerge FormalRV.QParamPPM.PauliAlgebra
 
-/-! ### §3b-i. ONE FLIP: IT COMMUTES WITH EVERY OTHER, AND IT IS ITS OWN INVERSE. -/
+/-! ### §3b-i. One flip: it commutes with every other, and it is its own inverse. -/
 
 /-- The value action of ONE Pauli factor.  `Z` is a phase and this column cannot see it. -/
 def oneFlip (env : VarEnv) (aenv : ArrEnv) (f : PFactorS) (s : PSt) : PSt :=
@@ -362,7 +331,7 @@ theorem flipAct_invol (env : VarEnv) (aenv : ArrEnv) :
       intro s
       rw [flipAct_cons, flipAct_cons, flipAct_oneFlip env aenv f P, IH, oneFlip_invol]
 
-/-! ### §3b-ii. THE FRAGMENT, AND THE ACTION OF ONE ROTATION IN IT. -/
+/-! ### §3b-ii. The fragment, and the action of one rotation in it. -/
 
 /-- **A ROTATION AT PAULI DEPTH OR BELOW** — the only kind a `basisSafe` circuit emits, and the only
 kind `mergeRotsAtDepth 1` produces from one.  Written as a LITERAL test on `exp`, not on its
@@ -482,7 +451,7 @@ theorem mergeableAt_pauli (d : Nat) (r : RotSym) (hp : r.isPauliRot = true)
       | (exfalso; simp [nexpr_eval] at hm; omega)
       | (refine ⟨hp, ?_⟩; simp [nexpr_eval] at hm; omega)
 
-/-! ### §3b-iv. **THE MERGE IS MEANING-PRESERVING ON THE VALUE COLUMN.**
+/-! ### §3b-iv. The merge is meaning-preserving on the value column.
 
 THE INDUCTION IS ON THE PASS'S OWN FUEL, and the `0` case — "out of fuel, return the stream
 untouched" — is meaning-preserving for free.  That is the second dividend of the fuel formulation:
@@ -635,7 +604,7 @@ def Circ.basisSafe : Circ → Bool
   | .ite _ x y => Circ.basisSafe x && Circ.basisSafe y
   | .seq a b => Circ.basisSafe a && Circ.basisSafe b
 
-/-! ### §4a. THE EMITTER CARRIES AN OPEN RUN NOW, SO THE INDUCTION MUST CARRY ONE TOO.
+/-! ### §4a. The emitter carries an open run now, so the induction must carry one too.
 
 `Circ.toPPMPending` returns the part it has closed AND the straight-line run still open at the end.
 The invariant that makes the induction go through is therefore not "the compiled circuit means the
@@ -735,7 +704,7 @@ theorem xRot_act (env : VarEnv) (aenv : ArrEnv) (q : GExpr) (s : PSt) :
   simp only [gateRotsSym, xRotsSym]
   rw [rotsAct_cons, rotsAct_nil, rotAct_lit1 env aenv _ rfl]
 
-/-! ### §4b. THE OPEN RUN NEVER LEAVES PAULI DEPTH. -/
+/-! ### §4b. The open run never leaves Pauli depth. -/
 
 theorem toPPMPending_isPauli :
     ∀ (c : Circ), Circ.basisSafe c = true → ∀ (pend : PendingRun), pend.isPauli →
@@ -1054,7 +1023,7 @@ theorem toQParamPPMAST_refuses_prim : Circ.toQParamPPMAST (.prim "oracle" []) = 
 theorem toQParamPPMAST_refuses_ctrl_nonRz :
     Circ.toQParamPPMAST (.ctrl (.lit 0) (.X (.lit 1))) = none := rfl
 
-/-! ## §6. **HOW FAR THIS REACHES — AND WHY IT STOPS SHORT OF THE `.qppm` ON DISK**
+/-! ## §6. How far this reaches — and why it stops short of the `.qppm` on disk
 
 §4 is about `toQParamPPMAST`, the FIRST of the emitter's three passes.  The artifacts in
 `FormalRV/PPM/Examples/` are written by an emitter that applies `rotToPPM` AT THE LEAF, and **the basis-value

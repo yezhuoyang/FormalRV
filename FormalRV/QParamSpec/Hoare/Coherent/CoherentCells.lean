@@ -2,8 +2,13 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 import FormalRV.QParamSpec.Basis.ForgetBasis
 
-/-! Consume a coherent source row at a single basis amplitude, then use the existing
-Kraus support rule to obtain a fixed-cell triple. This derives support, not relative phases. -/
+/-!
+# Fixed-cell triples from coherent source rows
+
+This module consumes a coherent source row at a single basis amplitude and then uses the Kraus support
+rule to obtain a fixed-cell triple. `satisfiesKetStab_basis_of_agrees` reads the row at a basis state,
+and `cellStep_of_coherent_blockAt` gives the cell step. This derives support, not relative phases.
+-/
 
 set_option autoImplicit false
 

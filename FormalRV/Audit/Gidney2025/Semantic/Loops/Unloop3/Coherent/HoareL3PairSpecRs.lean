@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpecRd
 
 /-!
-The coherent `gUnloop3Rounds` row parsed from the source, with its `assumes`
-and `ensures` spelled as writers and pinned to the parse by `rfl`.
+# Coherent gUnloop3Rounds row as writers
+
+This module parses the coherent `gUnloop3Rounds` row from the source, with its `assumes` and `ensures` spelled
+as writers (`rsInW`, `rsOutW`, `rsInKet`, `rsOutKet`) and pinned to the parse by `rfl` (`rs_binders`,
+`rs_given`, `rs_assumes`, `rs_ensures`). `allE` is the rounds' whole record region width and `cbFsE` the
+forward records' base as the rounds see it.
 -/
 
 set_option autoImplicit false

@@ -2,9 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareRequirements
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Verifier.ProofGate
 
-/-! Admission of both Fourier-measurement rows from the parsed program guard.
-The contexts use physical record coordinates, with record rebasing applied once.
-This module proves admission only; it assumes no measurement correctness or success bound. -/
+/-!
+# Admission of both Fourier-measurement rows from the program guard
+
+This module derives the admission of both Fourier-measurement rows from the parsed program guard. The
+contexts (`callCtx`) use physical record coordinates, with record rebasing applied once: `bounds_of_top`
+derives the two layouts and record bounds without circuit or outcome facts, and `both_preconditions_of_top`
+derives both parsed row guards at their call coordinates. The module proves admission only; it assumes no
+measurement correctness or success bound.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 12000
 set_option maxHeartbeats 1000000

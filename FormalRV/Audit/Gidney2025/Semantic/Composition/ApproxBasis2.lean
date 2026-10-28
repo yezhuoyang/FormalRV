@@ -2,8 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxBasis
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBasis2
 
 /-!
-The approximate modexp row's `ensures` writer at one member writes the master label with the
-dlog register clean and the input accumulator plus every prime's contributions.
+# Approximate modexp `ensures` writer at one member
+
+This module proves `aout_basis`: the approximate modexp row's `ensures` writer at one member writes the
+master label with the dlog register clean and the input accumulator plus every prime's contributions,
+that is, the master label with the accumulated residue.
 -/
 
 set_option autoImplicit false

@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Calls.FramedProtocol
 import FormalRV.Compile.Source.SourceResourceFrame
 
-/-! A callee's translated resources remain fresh against an unshifted caller history.
-Earlier caller bands end at or below the three corresponding call bases; only the callee's
-local history is translated. Caller bands are neither discarded nor shifted a second time. -/
+/-!
+# Freshness of framed callee resources against the caller history
+
+This module proves that a callee's translated resources remain fresh against an unshifted caller history.
+`Below` states that earlier caller bands end at or below the three corresponding call bases, and only the
+callee's local history is translated (`environment`); caller bands are neither discarded nor shifted a second
+time. `disjoint_prior`, `valid`, `checked`, `final_pair` and `measurement` carry this through surgery validity
+and measurement.
+-/
+
 namespace FormalRV.Compile.FramedProtocolPrefix
 
 open FormalRV.QParamQEC.Syntax

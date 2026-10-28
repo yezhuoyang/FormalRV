@@ -1,10 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.FrameLemmas
-  Patched-adder uncompute cascade — frame lemmas (part 1/3). The
-  "patched = unpatched at non-carry positions" cascade theorems plus the
-  unpatched commute / input-independence helpers. Supporting lemmas only; the
-  backbone (`gidney_adder_patched_primitive`) is in `WellTypedBackbone`.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -13,6 +6,19 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPropagationReverse
+
+/-!
+# Frame lemmas for the patched Gidney adder's uncompute cascade
+
+This module proves that the patched reverse cascades agree with the unpatched ones on the target and read
+registers: `patched_unpatched_propagation_reverse_eq_at_target` and `_eq_at_read` for the propagation
+cascade, and `patched_full_reverse_eq_unpatched_at_target` and `patched_full_reverse_eq_unpatched_at_read`
+for the full reverse cascade. The helpers `unpatched_full_reverse_commute_update_at_c_above`,
+`unpatched_propagation_reverse_indep_input_at_c_above` and `unpatched_full_reverse_indep_input_at_c_above`
+show that the unpatched cascades commute with an update at a carry above their range, so such an update
+leaves every other output position unchanged.
+The packaged primitive `gidney_adder_patched_primitive` is in `WellTypedBackbone`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -35,7 +41,7 @@ theorem unpatched_full_reverse_commute_update_at_c_above
   rw [unpatched_last_reverse_commute_update_at_c_above (n + 1) (by omega) g j (by omega) v]
   rw [unpatched_propagation_reverse_commute_update_at_c_above n _ v j (by omega)]
 
-/-- **Input-independence of the unpatched propagation cascade** (Deliverable A):
+/-- **Input-independence of the unpatched propagation cascade**:
 changing the input at `carry_idx (m+1)` (above the cascade's range)
 does not affect the output at any other position. -/
 theorem unpatched_propagation_reverse_indep_input_at_c_above
@@ -55,7 +61,7 @@ theorem unpatched_full_reverse_indep_input_at_c_above
   rw [unpatched_full_reverse_commute_update_at_c_above n g v (n + 2) (by omega)]
   rw [update_neq _ _ _ _ h_k]
 
-/-! ## Cascade-level "patched = unpatched at non-carry" theorems (Deliverable B) -/
+/-! ## Cascade-level "patched = unpatched at non-carry" theorems -/
 
 /-- Patched propagation cascade equals unpatched at `target_idx i`. -/
 theorem patched_unpatched_propagation_reverse_eq_at_target (m : Nat) :

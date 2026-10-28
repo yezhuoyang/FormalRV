@@ -3,10 +3,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareTableRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableSource
+
 /-!
-Eliminate the actual source precondition at the preparation/arithmetic boundary.
-Array and scalar agreement relate the specification context to the actual caller;
-all layout and table laws are obtained from the parsed source requirement.
+# Numeric conditions at the preparation/arithmetic boundary
+
+This module states the numeric obligations that remain at the preparation/arithmetic boundary of GE2021, as
+the structure `Conditions` (the preparation conditions, widths, the table size and the disjoint layout of
+the work, zone, exponent and record bands). `draft_requires_eq` shows that the canonical source and the
+requested draft share the authored top requirement, and `block_index_lt` bounds the block indices every
+multiplication pass uses. The derivation of `Conditions` from the parsed source requirement is not in this
+module.
 -/
 
 set_option autoImplicit false

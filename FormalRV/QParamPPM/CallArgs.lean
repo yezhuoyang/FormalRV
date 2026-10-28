@@ -1,19 +1,12 @@
-/-
-  FormalRV.QParamPPM.CallArgs
-  ───────────────────────────
-  **THE GADGET CALLS A PPM PROGRAM MAKES, WITH THEIR ARGUMENTS.**
-
-  One fold over `QParamPPMAST`, collecting every `.call` with the argument list it was given.
-
-  THIS IS A FACT ABOUT THE LANGUAGE, NOT ABOUT ANY EXAMPLE.  It lived in a cross-example sweep
-  file next to two theorems that used it; both of those are now per-example, and the fold is here
-  because `QParamPPM` is where things true of every PPM program belong.
-
-  Its consumers pin a call's LAST argument, which by the `GRAMMAR.md` §9.6 convention is the
-  callee's record base — the argument that must carry the PHYSICAL base and not the surface `0`.
--/
-
 import FormalRV.QParamPPM.Ast
+
+/-!
+# Gadget calls of a PPM program with their arguments
+
+This module defines `callArgs`, one fold over `QParamPPMAST` that collects every `.call` together with
+its argument list. Its consumers pin the last argument of a call, which by the convention of `GRAMMAR.md`
+§9.6 is the callee's record base and must carry the physical base.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

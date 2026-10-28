@@ -1,44 +1,3 @@
-/-
-  `Gidney2025.prog` — THE SEMANTIC COLUMN
-
-**THIS FILE OPENS GIDNEY 2025's SEMANTIC LANE.**  Until it existed the paper had a resource
-column (`ResourceProof.lean`) and a PPM column, and **no row anywhere said what a single one of its
-gadgets COMPUTES.**  `scripts/surveys/survey_basis_rows.py` reported the paper as `25 blocks, 0 basis,
-0 proved` — a whole paper of `phase/sum/meas` rows.
-
-**AND THAT "0 basis" IS CORRECT BUT WAS READ WRONG ONCE, SO READ IT RIGHT HERE.**  The survey's
-`basis` column means *reachable by `BasisRail.specTriple_of_basis_relabel`* — the `Gate.applyNat`
-rail — and it excludes any gadget that transitively `measure`s, `H`s or `Rz`s.  `mzDescending`
-measures, so it is correctly OFF that rail.  **It does not follow that the row is unreachable.**
-`ShorLegacy.prog`'s `measurePhase` measures too, and its row is CLOSED (`Shor/Proof.lean` §17) through
-`specTriple`'s band-STABILISATION arm.  What decides reachability is the shape of the `ensures`, not
-the presence of a measurement — and `mzDescending`'s `ensures` is the bare writer `|0⟩_band`.
-
-EVERY THEOREM HERE IS BOUND TO `FormalRV/Audit/Gidney2025/Gidney2025.prog` BY A
-`qparmspec_def` / `prog_env` CONSTANT READ OFF THE FILE BY THE ELABORATOR.  Nothing is restated as a
-Lean `def`; the obligation IS the parse.
-
-## What is closed here
-
-  `mzDescending`  §1–§2 — the parse pins of its body and `requires`, and the clean-record input.
-  Since 2026-09-28 its row is spectator-framed: the row is `HoareMzFramedRow.block`, its Born
-  column `HoareReadoutContracts.mz_semantic`; the prepared-input row was removed here.
-  `mxDescending`  §4 — source bindings only. Its complete current semantic row is proved in
-  `HoareXReadoutOutcomes`; the universal reset interface is in `HoareReadoutContracts`.
-
-## What this file deliberately does NOT claim
-
-**`mzDescending` CARRIES AN `outcomes` LINE AND `specTriple` CANNOT SEE IT.**  The block says
-
-    outcomes  Pr[ c[cb, cb + W) = x ] = 1
-
-and a `specTriple` row proves the STATE half only.  That the
-record band reads back `x` with probability 1 is a *separate* obligation — `Meaning.specOutcomes`
-exists and is NOT folded into `specTriple` (the same gap `survey_basis_rows.py` reports for
-`groverProgram`, `mz` and `measurePhase`).  `HoareReadoutContracts.mz_semantic` proves both
-columns on one run.
--/
-
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
@@ -48,6 +7,43 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 -- contiguous `ez_recordBandAt` that Shor's `measurePhase` uses cannot serve here: its `hQ` is
 -- `qE.eval … = B + x`, and `base + stride*k` is not of that form at any `B` unless `stride = 1`.
 import FormalRV.Examples.Grover.Readout
+
+/-!
+# Gidney2025 semantic column: bindings and the `mzDescending` parse
+
+This module binds the semantic lane of Gidney 2025 to `FormalRV/Audit/Gidney2025/Gidney2025.prog`: every
+theorem here is bound to the file by a `qparmspec_def` constant read off it by the elaborator, so nothing
+is restated as a Lean `def` and the obligation is the parse. It fixes the gadget and define tables
+`gGadgets` and `gDefs` (52 gadgets, `gGadgets_count`) and the parsed rows `gMzDescendingReq` and
+`gMxDescendingReq`, pins `mzDescending`'s body, binders, `requires` and clean-record input
+(`mz_is_the_parse`, `mz_params`, `mz_requires_is_the_parse`, `measureInput_toVec`), and shows that the
+separation hypothesis is the block's own `requires` (`mz_requires_gives_hsep`,
+`mz_repaired_requires_is_satisfiable`).
+
+## Where the rows are
+
+`mzDescending`'s row is spectator-framed: it is `HoareMzFramedRow.block`, with its Born column
+`HoareReadoutContracts.mz_semantic`. For `mxDescending` this module holds source bindings only
+(`mx_is_the_parse`, `mxLoop`); its complete semantic row is proved in `HoareXReadoutOutcomes`, and the
+universal reset interface is in `HoareReadoutContracts`.
+
+## Reachability
+
+A basis-row survey counts as `basis` only the gadgets reachable by
+`BasisRail.specTriple_of_basis_relabel`, the `Gate.applyNat` rail, which excludes any gadget that
+transitively measures or applies `H` or `Rz`. `mzDescending` measures, so it is off that rail, but that
+does not make its row unreachable: what decides reachability through `specTriple`'s band-stabilisation
+arm is the shape of the `ensures`, not the presence of a measurement, and `mzDescending`'s `ensures` is
+the bare writer `|0⟩_band`.
+
+## What this module does not claim
+
+`mzDescending` carries an `outcomes` line, `Pr[ c[cb, cb + W) = x ] = 1`, which `specTriple` cannot see:
+a `specTriple` row proves the state half only. That the record band reads back `x` with probability 1
+is a separate obligation (`Meaning.specOutcomes`, not folded into `specTriple`);
+`HoareReadoutContracts.mz_semantic` proves both columns on one run.
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
@@ -157,10 +153,9 @@ theorem mzEnc_offBand (base stride W x cb i : Nat) (hi : i < W)
   rw [writeBits_stride_off base stride x W _ (cb + i)
     (fun k hk he => hsep k i hk hi he.symm)]
 
-/-! The prepared-input row `mzDescending_correct` and its witness `mzDescending_is_satisfiable`
-were removed on 2026-09-28 with the approved spectator-framed row, whose `assumes` names the whole
-register: `HoareMzFramedRow.block` proves that row from `mzChain`, and
-`HoareReadoutContracts.mz_semantic` adds its Born column. -/
+/-! The `mzDescending` row is the spectator-framed row, whose `assumes` names the whole register:
+`HoareMzFramedRow.block` proves it from `mzChain`, and `HoareReadoutContracts.mz_semantic` adds its
+Born column. -/
 
 /-! The parsed X-readout body and columns. Its universal reset proof lives in
 `HoareReadoutContracts`; the outcome-complete contract lives in `HoareXReadoutOutcomes`.
@@ -180,25 +175,18 @@ def mxLoop : Circ :=
       (Circ.mzInto ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
         ((GExpr.var "cb").add (.var "k"))))
 
-/-! ## §5 THE SEPARATION HYPOTHESIS IS THE BLOCK'S OWN `requires` — NOT THIS LANE'S INVENTION
+/-! ## §5 The separation hypothesis is the block's own `requires`
 
-**A DEFECT THIS LANE FOUND IN ITS OWN ROW, 2026-08-26.** The historical prepared-input
-wrappers for both readouts assumed
+The readout rows use
 
     hsep : ∀ a b, a < W → b < W → base + stride*a ≠ cb + b
 
-and when they were first written **the `.prog`'s `requires` did not say it.**  A row whose
-hypotheses exceed its block's `requires` is not a proof of that block: it is a proof of a
-*different*, stronger statement wearing the block's name.  The block was in fact FALSE as written —
-the counterexample is recorded in `Gidney2025.prog` above `spec mxDescending` and was
-kernel-checked at `W = 3, base = 0, stride = 2, cb = 0, dim = 8`, where 4 of the 8 inputs violate
-the `ensures`.
-
-THE `.prog` IS REPAIRED (the conjunct is now in both blocks and mirrored into the `.qppm`), and
-the two theorems below are what make that repair LOAD-BEARING rather than a comment:
-`mz_requires_is_the_parse` pins the conjunct as part of the parsed block, and
-`mz_requires_gives_hsep` derives the rows' hypothesis FROM it.  ⇒ the rows now assume exactly what
-`Gidney2025.prog` says. -/
+A row whose hypotheses exceed its block's `requires` is not a proof of that block but of a
+different, stronger statement under the block's name, and without this separation the block is
+false: at `W = 3, base = 0, stride = 2, cb = 0, dim = 8`, 4 of the 8 inputs violate the `ensures`.
+The conjunct is in the `requires` of both readout blocks and in the `.qppm`;
+`mz_requires_is_the_parse` pins it as part of the parsed block, and `mz_requires_gives_hsep`
+derives the rows' hypothesis from it, so the rows assume exactly what `Gidney2025.prog` says. -/
 
 /-- **THE `requires`, PINNED** — the separation conjunct is the last one, and it is IN THE
 PARSE.  Only `lake env lean` runs this line; a stale olean replays the old text

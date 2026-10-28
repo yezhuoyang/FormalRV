@@ -1,6 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3WriterAlgebra
 
-/-! The common source writer names every region changed by the coherent channel. -/
+/-!
+# Regions named by the common A2 source writer
+
+This module shows that the common source writer names every region changed by the coherent channel:
+`common_wires` reads its wires, `helper_mem`, `flag_mem`, `address_mem` and `product_mem` place the
+helper, the flag, the address and the product band among them, and `frame` gives the resulting frame.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

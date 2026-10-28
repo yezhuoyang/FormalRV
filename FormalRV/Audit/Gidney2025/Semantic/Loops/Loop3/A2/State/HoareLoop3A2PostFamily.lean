@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Family
 
-/-! Exact conditional output envelope of the parsed third-step candidate.
-Both nested source scalars and the square-root half weight remain explicit. -/
+/-!
+# Conditional output envelope of the parsed A2 third-step candidate
+
+This module defines the exact conditional output envelope of the parsed third-step candidate: the output
+writer `output`, the sign `phase`, the half weight `scale` and the amplitude family `family`, combined in
+`target`. `source_shape` pins the row's `ensures` to `target` by `rfl`, and `family_vector`, `target_vector`
+and `prepared_output` give their vectors and prepared state. Both nested source scalars and the square-root
+half weight remain explicit.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Loops.BoundedLoopSlot
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopExitState
 
-/-! All four resource pitches are extracted from the accepted body's emitted cursors.
-The generated certificate checks relocation freedom and the caller's logical return layout;
-its ordering theorem has no supplied numeric bounds or per-iteration ordering premises. -/
+/-!
+# Resource pitches of a scoped loop body
+
+This module extracts all four resource pitches from the accepted body's emitted cursors: `generate` produces a
+`Certificate` that checks relocation freedom and the caller's logical return layout. `Certificate.ordered` and
+`Certificate.initial` give the iteration ordering with no supplied numeric bounds or per-iteration ordering
+premises.
+-/
+
 namespace FormalRV.Compile.ScopedLoopBudget
 
 open FormalRV.QEC.Parametric (IdxExpr)

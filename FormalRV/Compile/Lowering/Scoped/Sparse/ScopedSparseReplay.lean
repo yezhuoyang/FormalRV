@@ -1,9 +1,18 @@
 import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlCorrect
 import FormalRV.Compile.Target.SparseReplayBounds
 
-/-! Scoped replay with unused allocation slots. The static cursor retains the compiler's
-reservation boundary; the actual cursor retains precisely the active ports and record history.
-The canonical sparse producer determines administrative advances from emitted preparations. -/
+/-!
+# Scoped replay with unused allocation slots
+
+This module defines scoped replay with unused allocation slots. The static cursor `staticCursor` retains the
+compiler's reservation boundary (`boundary`); the actual cursor retains precisely the active ports and record
+history, as the sparse `Invariant` states. The canonical sparse producer determines administrative advances
+from emitted preparations. `correct` proves that accepted scoped lowering generates sparse replay, output
+contexts and resource floors, `producer_after` that the independent producer returns the exact output cursors
+of canonical replay, and `certifies` that one accepted lowering receipt constructs independent replay
+acceptance.
+-/
+
 namespace FormalRV.Compile.ScopedSparseReplay
 
 open FormalRV.QParamPPM

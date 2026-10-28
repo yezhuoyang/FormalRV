@@ -1,10 +1,11 @@
-/-
-  FormalRV.Framework.Boolean — boolean helpers used in arithmetic
-  correctness proofs.
+/-!
+# Boolean helpers for arithmetic correctness proofs
 
-  Centralizes the small set of Boolean operations BQ-Algo needs (majority,
-  half-add carry, full-add carry-out) so each correctness proof can refer to
-  a named function instead of an inlined expression.
+This module names the small Boolean operations that the arithmetic correctness proofs use, so each proof can
+refer to a named function instead of an inlined expression. It defines `majority`, true iff at least two of its
+three inputs are true (the carry-out of a full adder), and proves `majority_eq_cuccaro_form`, the identity
+`majority a b c = c ⊕ ((a ⊕ c) ∧ (b ⊕ c))` that makes the Cuccaro MAJ gate implementable as 2 CX + 1 CCX. It
+also proves `parity_succ`: adding one flips the parity bit.
 -/
 
 namespace FormalRV.Framework.Boolean

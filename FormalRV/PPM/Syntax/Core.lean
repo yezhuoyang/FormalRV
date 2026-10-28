@@ -1,24 +1,16 @@
-/-
-  FormalRV.BQCode.PPM — Pauli operators and Parallel Pauli-product
-  Measurement scaffolding.
+/-!
+# Pauli operators, Pauli strings and the two-patch [[4,2,2]] surgery data
 
-  Per CLAUDE.md scope expansion (2026-05-12) bringing the QEC stack
-  in-scope, plus the Phase B roadmap (Iter 30 reflection): start
-  formalizing the stabilizer measurement primitives that the qianxu
-  cost claims load-bearingly assume.
-
-  This file is the first piece of Phase B. It establishes the basic
-  Pauli algebra primitives. Future ticks add:
-  - Pauli strings (Iter 34)
-  - PPM data type and basic semantics (Iter 35+)
-  - Stabilizer simulator semantics
-  - The Gidney measurement-based logical-AND as a concrete PPM
-    sequence (closes Iter 25's 14n-vs-7n structural finding)
-  - LP qLDPC parity-check matrix definition for a small instance
-
-  Decoder correctness/runtime remains `axiom`. Atom-trapping physics
-  remains `axiom`. PPM algebraic primitives + lattice surgery on
-  small concrete codes are IN scope.
+This module defines the single-qubit `Pauli` operators with phases (`Pauli.Phase`, `Pauli.mul`) and
+commutation (`Pauli.commutes`), `PauliString` as a list of Paulis with `PauliString.mul`,
+`PauliString.commutes` and the symplectic form `PauliString.toSymplectic`, and the `PPM` record,
+with commutation and length lemmas for Pauli strings. On these it builds the [[4,2,2]] code
+(`Code4_stabilizers` and logical operators such as `Code4_X_L1`) and the five-PPM CNOT
+lattice-surgery schedule between two patches (`Code4Code4_CNOT_surgery_schedule`).
+`Code4Code4_surgery_schedule_logical_identity` proves that every PPM of the schedule commutes with
+every logical operator, and the four `TODO_emergent_CNOT_image_*` theorems state the logical-CNOT
+images of the logical operators, which hold by `rfl` at the Pauli-algebra level; that the schedule
+implements a logical CNOT on states is not proved here.
 -/
 
 namespace FormalRV.BQCode
@@ -93,7 +85,7 @@ example : (mul .X .Y).2 = (mul .Y .X).2 := by decide
 /-- And the phase differs by complex conjugation (here: `posI` vs `negI`). -/
 example : (mul .X .Y).1 = .posI ∧ (mul .Y .X).1 = .negI := by decide
 
-/-! ## Commutation predicates (Iter 34, 2026-05-12)
+/-! ## Commutation predicates
 
     Two Pauli operators either commute or anti-commute (a fundamental
     property of the Pauli group). The predicate `commutes p q` holds
@@ -154,7 +146,7 @@ theorem distinct_nonI_anticommute :
 
 end Pauli
 
-/-! ## Pauli strings and PPM data types (Iter 35, 2026-05-12)
+/-! ## Pauli strings and PPM data types
 
     A **Pauli string** is a tensor product `P_0 ⊗ P_1 ⊗ ... ⊗ P_{n-1}`
     of single-qubit Paulis. Represented as a List Pauli of fixed
@@ -169,7 +161,7 @@ end Pauli
     Per qianxu pp. 5-6 + §V, PPMs are the basic stabilizer-measurement
     primitive: each round of QEC measures the parity-check matrix
     rows as PPMs in parallel. The Gidney measurement-based AND
-    construction (which closes the Iter 25 review gap) is also a PPM:
+    construction is also a PPM:
     a single-qubit Z-basis measurement on the AND-ancilla followed
     by a classical-controlled CX. -/
 
@@ -203,7 +195,7 @@ inductive PPM_outcome where
 example : (PPM_outcome.zero = PPM_outcome.one) = False := by decide
 
 /-- A PPM primitive: input is the Pauli string to measure; output is
-    the outcome. **Semantics defer** to a future tick — this is
+    the outcome. It carries no semantics — this is
     structural data only, sufficient to schedule and count PPM
     operations for the τ_s review. Carrying just the input string lets
     us cost-account PPMs without committing to a Hilbert-space
@@ -212,7 +204,7 @@ structure PPM where
   /-- The Pauli string this PPM measures. -/
   measure : PauliString
 
-/-! ## Pauli string multiplication (Iter 37, 2026-05-12)
+/-! ## Pauli string multiplication
 
     Pauli strings form a group under point-wise multiplication, modulo
     the phase factors that come from anti-commuting per-qubit Pauli
@@ -253,7 +245,7 @@ example : PauliString.mul [.X, .X, .X] [.X, .X, .X] = (.pos, [.I, .I, .I]) := by
     so the product of phases is `negI · posI = pos`. Verify via decide. -/
 example : PauliString.mul [.X, .Z] [.Z, .X] = (.pos, [.Y, .Y]) := by decide
 
-/-! ## Pauli string commutation (Iter 38, 2026-05-12)
+/-! ## Pauli string commutation
 
     Two Pauli strings A and B commute iff `A·B = B·A` as elements of
     the Pauli group. Since the result Pauli is the same in both orders
@@ -290,10 +282,10 @@ example : PauliString.commutes [.X, .I] [.Z, .I] = false := by decide
 
 /-- **The 4-qubit code stabilizers commute**: `XXXX` and `ZZZZ` have 4
     anti-commuting positions (even). This is the foundational fact for
-    the 4-qubit error-detection code (target of Iter 39). -/
+    the 4-qubit error-detection code below. -/
 example : PauliString.commutes [.X, .X, .X, .X] [.Z, .Z, .Z, .Z] = true := by decide
 
-/-! ## A small concrete stabilizer code (Iter 39, 2026-05-12)
+/-! ## A small concrete stabilizer code
 
     The **4-qubit error-detection code** `[[4, 2, 2]]`. Parameters:
     - n = 4 physical qubits
@@ -345,7 +337,7 @@ theorem Code4_stabilizers_commute_symm :
   unfold Code4_S1 Code4_S2
   decide
 
-/-! ## Third stabilizer-group element (Iter 139, 2026-05-13)
+/-! ## Third stabilizer-group element
 
     The [[4,2,2]] stabilizer group has order 4 (1 + 2 generators
     + 1 product). The 2 explicit generators `S1, S2` (XXXX, ZZZZ)
@@ -365,7 +357,7 @@ def Code4_S3 : PauliString := [.Y, .Y, .Y, .Y]
 /-- **Decide-witness**: the product `S1 · S2` evaluates to
     `(.pos, S3)`. Verifies the third-element identity directly
     via Pauli multiplication, complementing the parity-based
-    commutation theorems (Iter 99). -/
+    commutation theorems. -/
 example :
     PauliString.mul Code4_S1 Code4_S2 = (Pauli.Phase.pos, Code4_S3) := by
   decide
@@ -383,7 +375,7 @@ example :
     PauliString.commutes Code4_S3 Code4_S1 = true
     ∧ PauliString.commutes Code4_S3 Code4_S2 = true := by decide
 
-/-! ## Symplectic (X|Z) representation (Iter 40, 2026-05-12)
+/-! ## Symplectic (X|Z) representation
 
     Each single-qubit Pauli factors as `phase · X^x · Z^z` for binary
     `(x, z)`:
@@ -447,7 +439,7 @@ example :
          PauliString.toSymplectic
   decide
 
-/-! ## Lattice surgery (Iter 41, 2026-05-12)
+/-! ## Lattice surgery
 
     A **lattice-surgery operation** is a structured sequence of PPMs
     that implements a logical gate by temporarily merging stabilizer
@@ -507,15 +499,15 @@ def Code4Code4_CNOT_surgery_schedule : List PPM :=
 theorem Code4Code4_CNOT_surgery_count :
     Code4Code4_CNOT_surgery_schedule.length = 5 := by decide
 
-/-! ## PauliString commutation lemmas (Iter 93, 2026-05-12)
+/-! ## PauliString commutation lemmas
 
     Lift the single-Pauli `commutes_self` / `commutes_I_left` /
-    `commutes_I_right` (Iter 33-area) to the multi-qubit
+    `commutes_I_right` to the multi-qubit
     `PauliString` level. Every PauliString commutes with itself
     (trivial reflexivity), and the identity string commutes with
     every other string (no anti-commuting positions).
 
-    These are foundational for **Phase B PPM correctness arguments**:
+    These are used in **PPM correctness arguments**:
     when proving that a measurement schedule preserves the
     stabilizer group, we need to know which PauliStrings commute
     with which — and self-commutation + identity-commutation are
@@ -577,9 +569,9 @@ theorem PauliString.mul_id_left_phase_pos (n : Nat) (P : PauliString) :
     equal `.pos` (the latter via symmetry of Pauli mul-with-I), so
     they're equal, so commutes returns true.
 
-    Lifts the single-qubit `commutes_I_left` (Iter 33) to multi-qubit.
-    Closes the parametric form that Iter 98's decide-examples only
-    covered at n=4. -/
+    Lifts the single-qubit `commutes_I_left` to multi-qubit, in
+    parametric form; the identity-string decide-examples cover only
+    n=4. -/
 theorem PauliString.commutes_I_left (n : Nat) (P : PauliString) :
     PauliString.commutes (PauliString.id n) P = true := by
   unfold PauliString.commutes
@@ -769,7 +761,7 @@ example :
          Code4Code4_split_L_X_PPM Code4Code4_split_R_Z_PPM
   decide
 
-/-! ## Identity-string commutation (Iter 98, 2026-05-12)
+/-! ## Identity-string commutation
 
     The identity PauliString `[I, I, ..., I]` commutes with every
     other PauliString (the per-qubit Pauli `I` commutes with all
@@ -802,7 +794,7 @@ example :
     ∧ PauliString.commutes (PauliString.id 4) (PauliString.singleX 4 3) = true := by
   decide
 
-/-! ## PPM commutation with stabilizers — surgery review (Iter 99, 2026-05-12)
+/-! ## PPM commutation with stabilizers — surgery review
 
     Define `PPM.commutes_with` (thin wrapper around
     `PauliString.commutes` for the PPM's measure-string) and use it
@@ -880,7 +872,7 @@ example :
   unfold Code4Code4_CNOT_surgery_schedule Code4Code4_stabilizers
   decide
 
-/-! ## [[4,2,2]] logical operators (Iter 104, 2026-05-12)
+/-! ## [[4,2,2]] logical operators
 
     For the 4-qubit error-detection code with stabilizers `XXXX`
     and `ZZZZ`, the 2 logical qubits have canonical representatives
@@ -937,9 +929,9 @@ example :
     ∧ PauliString.commutes Code4_Z_L1 Code4_Z_L2 = true := by
   decide
 
-/-! ## CNOT surgery action on extended logical operators (Iter 105, 2026-05-12)
+/-! ## CNOT surgery action on extended logical operators
 
-    Extend the [[4,2,2]] logical operators (Iter 104) to the 2-patch
+    Extend the [[4,2,2]] logical operators above to the 2-patch
     system used by the CNOT surgery. Verify that all surgery PPMs
     commute with all extended logicals — confirming the surgery
     preserves the **logical Pauli algebra**.
@@ -992,50 +984,36 @@ def Code4Code4_logicals : List PauliString :=
 /-- **40-check theorem**: every surgery PPM commutes with every
     extended logical operator.
 
-    **REVIEW FINDING (Iter 297, 2026-05-14, via Qiskit verification
-    per John's directive)**: this 40-way commutation is also the
-    SMOKING GUN that `Code4Code4_CNOT_surgery_schedule` does NOT
-    implement a logical CNOT. If every PPM commutes with every
-    logical, the projection-onto-+1-eigenspace of each PPM leaves
-    each logical operator untouched on the codespace, so the joint
-    schedule's logical-conjugation action is the IDENTITY, not
-    CNOT.
+    This 40-way commutation also shows that
+    `Code4Code4_CNOT_surgery_schedule` does not implement a logical
+    CNOT.  If every PPM commutes with every logical, the projection
+    onto the +1 eigenspace of each PPM leaves each logical operator
+    untouched on the codespace, so the joint schedule's
+    logical-conjugation action is the identity, not CNOT.
+    Pauli-feedback corrections after a measurement chain can only
+    multiply by a Pauli operator, and Pauli operators that preserve
+    the codespace are stabilizers (which act as identity on logical
+    states), so no classical-controlled correction turns the identity
+    action into CNOT.
 
-    The original docstring above claimed that "the actual logical
-    CNOT action emerges from the SCHEDULE (merge + checks + splits
-    combine to copy logical X from control to target, and logical
-    Z from target to control)." This claim is FALSE — Pauli-feedback
-    corrections after a measurement chain can only multiply by a
-    Pauli operator, and Pauli operators that preserve the codespace
-    are stabilizers (which act as identity on logical states). No
-    classical-controlled correction can transform identity-action
-    into CNOT-action.
-
-    Verified out-of-band by:
-    `PyCircuits/qec/code422_cnot_surgery_qiskit.py` — runs the all-
-    plus-outcome branch of the schedule and compares to transversal
-    CNOT (the genuinely correct logical CNOT for [[4,2,2]] by
-    Hadamard-Steane transversality). Result: 2/4 conjugation
-    checks FAIL.
-
-    **Resolution**: the bridge theorem should target TRANSVERSAL
-    CNOT (`apply CNOT pairwise on qubits (i, i+4) for i = 0..3`),
-    not surgery. The `Code4Code4_CNOT_surgery_schedule` definition
-    remains in the codebase as a SYNTACTIC PLACEHOLDER but is
-    marked NOT a CNOT implementation.
-
-    See `PyCircuits/qec/code422_surgery_FINDING.md` for full
-    details. -/
+    The out-of-band check `PyCircuits/qec/code422_cnot_surgery_qiskit.py`
+    runs the all-plus-outcome branch of the schedule against transversal
+    CNOT (the logical CNOT for [[4,2,2]] by Hadamard-Steane
+    transversality): 2 of 4 conjugation checks fail
+    (`PyCircuits/qec/code422_surgery_FINDING.md`).  A logical-CNOT
+    bridge theorem targets transversal CNOT (CNOT pairwise on qubits
+    `(i, i+4)` for `i = 0..3`); `Code4Code4_CNOT_surgery_schedule` is a
+    syntactic placeholder, not a CNOT implementation. -/
 example :
     ∀ ppm ∈ Code4Code4_CNOT_surgery_schedule,
     ∀ L ∈ Code4Code4_logicals, ppm.commutes_with L = true := by
   unfold Code4Code4_CNOT_surgery_schedule Code4Code4_logicals
   decide
 
-/-- **Review finding theorem (Iter 297)**: corollary of the 40-way
-    commutation example above — the surgery schedule's logical-
-    conjugation action on each generator is the IDENTITY, NOT a
-    CNOT.
+/-- **The surgery schedule acts as the identity on the logicals**:
+    corollary of the 40-way commutation example above — the surgery
+    schedule's logical-conjugation action on each generator is the
+    identity, not a CNOT.
 
     Specifically: for any logical operator L from
     `Code4Code4_logicals` and any PPM measurement in the schedule,
@@ -1050,14 +1028,14 @@ example :
     (which is what's actually proved, via `commutes_with = true`
     above; matrix-level lifting is `PauliString.commutes_of_pointwise`
     in `LogicalState.lean` plus the iterated projector commutation
-    chain). The review-grade interpretation is the docstring text. -/
+    chain, which is not proved). -/
 theorem Code4Code4_surgery_schedule_logical_identity :
     ∀ ppm ∈ Code4Code4_CNOT_surgery_schedule,
     ∀ L ∈ Code4Code4_logicals, ppm.commutes_with L = true := by
   unfold Code4Code4_CNOT_surgery_schedule Code4Code4_logicals
   decide
 
-/-! ## Pauli-string product of a list — joint surgery action (Iter 109, 2026-05-12)
+/-! ## Pauli-string product of a list — joint surgery action
 
     Define iterated `PauliString.mul` over a list, useful for
     computing the **joint Pauli action** of a measurement schedule
@@ -1102,13 +1080,13 @@ example :
 example :
     Code4Code4_surgery_joint_action.1 = Pauli.Phase.pos := by decide
 
-/-- **`product_of_list` empty-list base case** (Iter 124): with no
+/-- **`product_of_list` empty-list base case**: with no
     further PauliStrings to multiply, the result is `(.pos, head)`.
     Direct from the def. -/
 theorem PauliString.product_of_list_nil (head : PauliString) :
     PauliString.product_of_list head [] = (Pauli.Phase.pos, head) := rfl
 
-/-- **`product_of_list` singleton case** (Iter 124): with one
+/-- **`product_of_list` singleton case**: with one
     further PauliString `P`, the result is exactly `head · P` (no
     phase accumulation beyond `Pauli.mul`'s own). Useful for
     unfolding surgery sub-products step by step. -/
@@ -1120,15 +1098,15 @@ theorem PauliString.product_of_list_singleton (head P : PauliString) :
   -- Phase.mul .pos φ_new = φ_new; tuple recombines to mul head P
   rfl
 
-/-! ## `product_of_list` cons-relation lemmas (Iter 135, 2026-05-12)
+/-! ## `product_of_list` cons-relation lemmas
 
     Parametric component-projection forms of the `product_of_list`
     recursion. Both projections are `rfl` by the def's
     let-binding structure — they give `simp` (and downstream proofs)
     direct rewrite rules without needing to unfold `match`.
 
-    Combined with `product_of_list_nil` and `product_of_list_singleton`
-    (Iter 124), enables step-by-step analysis of arbitrary surgery
+    Combined with `product_of_list_nil` and `product_of_list_singleton`,
+    enables step-by-step analysis of arbitrary surgery
     sub-schedules at the `simp` / `rw` level. -/
 
 /-- **Cons relation for the PauliString component**: the string
@@ -1174,7 +1152,7 @@ theorem PauliString.product_of_list_pair (head P Q : PauliString) :
           (PauliString.mul (PauliString.mul head Q).2 P).2)
   rw [PauliString.product_of_list_singleton]
 
-/-! ## Pauli/PauliString self-product = identity (Iter 110, 2026-05-12)
+/-! ## Pauli/PauliString self-product = identity
 
     Every Pauli squared is `(.pos, .I)`: `X·X = Y·Y = Z·Z = I·I = (.pos, I)`.
     Lifted to PauliString: every length-`n` PauliString squared is
@@ -1182,7 +1160,7 @@ theorem PauliString.product_of_list_pair (head P Q : PauliString) :
 
     **Foundation for stabilizer-group reasoning**: a measured
     Pauli string P satisfies `P² = +I`, so the eigenvalues are
-    `±1`. Combined with the commutativity algebra (Iter 93/95/103),
+    `±1`. Combined with the commutativity algebra above,
     this characterizes the abelian subgroup of stabilizers. -/
 
 /-- Every Pauli is self-inverse: `p · p = (.pos, I)`. -/
@@ -1216,10 +1194,10 @@ theorem PauliString.mul_self_string_eq_id : ∀ (P : PauliString),
       rw [PauliString.mul_self_string_eq_id ps]
       rfl
 
-/-! ## Logical conjugation by merge PPM — direct-product review (Iter 131, 2026-05-12)
+/-! ## Logical conjugation by merge PPM — direct-product review
 
-    Complementary to Iter 105's parity-based commutation theorem.
-    Where Iter 105 used the `commutes_with` predicate (counts
+    Complementary to the parity-based commutation check above.
+    Where that uses the `commutes_with` predicate (counts
     anti-commuting positions modulo 2), this section uses **direct
     PauliString multiplication** to witness the same commutation
     fact: `mul L_op merge_measure = mul merge_measure L_op`,
@@ -1263,7 +1241,7 @@ example :
 
 /-- **`product_of_list` singleton wrapper**: applying
     `product_of_list X_L1_left [merge_measure]` reduces (via the
-    Iter 124 `product_of_list_singleton` lemma) to
+    `product_of_list_singleton` lemma) to
     `mul X_L1_left merge_measure`, yielding the same Pauli-string
     result. Demonstrates that the iterated product machinery
     behaves correctly on a singleton input. -/
@@ -1288,14 +1266,10 @@ example :
         = PauliString.mul Code4Code4_merge_measure Code4Code4_Z_L2_left := by
   decide
 
-/-! ## Phase B emergent surgery action — first statement attempt (Iter 140, 2026-05-13)
-
-    Per Iter 138 reflection: state the headline open theorem with
-    named sorries. The act of stating forces identification of
-    missing primitives without burning ticks on proof attempts.
+/-! ## CNOT conjugation images on the two-patch logical Pauli algebra
 
     **The conjecture**: the 5-PPM CNOT surgery schedule
-    `Code4Code4_CNOT_surgery_schedule` (Iter 41), when applied to
+    `Code4Code4_CNOT_surgery_schedule`, when applied to
     the joint [[4,2,2]] ⊗ [[4,2,2]] system with appropriate
     measurement-outcome-dependent Pauli corrections, implements
     a **logical CNOT** on the encoded logical qubits — control on
@@ -1310,7 +1284,12 @@ example :
     | Z_L1 (control Z) | Z_L1 (unchanged) |
     | Z_R1 (target Z) | Z_L1 · Z_R1 (copies back to control) |
 
-    **Missing primitives** identified by stating this theorem:
+    `Code4Code4_surgery_schedule_logical_identity` above shows the
+    schedule's conjugation action is the identity, so the conjecture
+    does not hold for this schedule; the images below are the
+    Pauli-algebra shape a logical CNOT must have.
+
+    **Primitives an operational statement needs**:
     1. `LogicalState` type — a quantum state in the +1 eigenspace
        of all 4 extended stabilizers (`XXXX_L`, `ZZZZ_L`, `XXXX_R`, `ZZZZ_R`).
     2. `MeasurementOutcome` type — the {+1, -1} result of each
@@ -1320,18 +1299,14 @@ example :
     4. `logical_equiv` — equivalence of `LogicalState`s modulo
        stabilizer multiplication (within the codespace).
 
-    Without these primitives the full theorem can't be precisely
-    stated. What follows is a **Pauli-algebra shadow** that captures
-    the conjugation-rule content using only existing infrastructure:
-    4 SORRIED theorems giving the Pauli-multiplication form of the
-    CNOT image for each generator. These are the "structural skeleton"
-    of the emergent-action theorem; the missing primitives turn them
-    into operational statements about quantum states. -/
+    (`LogicalState.lean` defines placeholder forms of 1–3.)  What
+    follows is a **Pauli-algebra shadow** that captures the
+    conjugation-rule content: four `rfl` theorems giving the
+    Pauli-multiplication form of the CNOT image for each generator. -/
 
 /-- **Expected post-surgery image of `X_L1_left`**: by the CNOT
     conjugation rule, `X_L1` (control X) should copy to
-    `X_L1 · X_R1`. We define this as a top-level def for use in the
-    sorried theorem below. -/
+    `X_L1 · X_R1`. A top-level def for use in the theorem below. -/
 def Code4Code4_CNOT_image_X_L1 : PauliString :=
   (PauliString.mul Code4Code4_X_L1_left Code4Code4_X_L1_right).2
 
@@ -1363,58 +1338,41 @@ example :
 example :
     Code4Code4_CNOT_image_Z_R1 = [.Z, .I, .Z, .I, .Z, .I, .Z, .I] := by decide
 
-/-- **Phase B emergent-action theorem (statement, parked)**: the
-    5-PPM CNOT surgery schedule implements logical CNOT_L1,R1 by
-    transforming the X_L1 operator to X_L1 · X_R1. SORRIED until
-    `apply_surgery_with_corrections` infrastructure is added.
-
-    **The Pauli-algebra shadow** (what we CAN say without the
-    missing primitives): `Code4Code4_CNOT_image_X_L1` equals
-    `mul X_L1_left X_L1_right`'s string component. The emergent-
-    action theorem extends this from "Pauli-multiplication equality"
-    to "operational quantum-state equivalence". -/
+/-- **CNOT conjugation image of `X_L1`, Pauli-algebra shadow**:
+    `Code4Code4_CNOT_image_X_L1` equals `mul X_L1_left X_L1_right`'s
+    string component.  The operational statement (quantum-state
+    equivalence after the surgery) is not stated. -/
 theorem TODO_emergent_CNOT_image_X_L1 :
     -- Placeholder shape: `apply_surgery (X_L1_left) ≅ X_L1·X_R1`
     -- needs LogicalState + apply_surgery_with_corrections.
-    -- For now: the Pauli-algebra shadow holds (decide-checked above).
+    -- The Pauli-algebra shadow holds (decide-checked above).
     Code4Code4_CNOT_image_X_L1
       = (PauliString.mul Code4Code4_X_L1_left Code4Code4_X_L1_right).2 := by
   rfl
 
-/-- **Phase B emergent-action theorem #2**: surgery preserves
-    `X_R1`. Pauli-algebra shadow: `Code4Code4_CNOT_image_X_R1 = X_R1`
+/-- **CNOT conjugation image of `X_R1`**: unchanged. Pauli-algebra shadow: `Code4Code4_CNOT_image_X_R1 = X_R1`
     by definition (no transformation needed for the target's X). -/
 theorem TODO_emergent_CNOT_image_X_R1 :
     Code4Code4_CNOT_image_X_R1 = Code4Code4_X_L1_right := rfl
 
-/-- **Phase B emergent-action theorem #3**: surgery preserves
-    `Z_L1`. Pauli-algebra shadow: trivial by def. -/
+/-- **CNOT conjugation image of `Z_L1`**: unchanged. Pauli-algebra shadow: trivial by def. -/
 theorem TODO_emergent_CNOT_image_Z_L1 :
     Code4Code4_CNOT_image_Z_L1 = Code4Code4_Z_L1_left := rfl
 
-/-- **Phase B emergent-action theorem #4**: surgery copies
-    `Z_R1` back to `Z_L1 · Z_R1`. Pauli-algebra shadow: by def. -/
+/-- **CNOT conjugation image of `Z_R1`**: copied back to
+    `Z_L1 · Z_R1`. Pauli-algebra shadow: by def. -/
 theorem TODO_emergent_CNOT_image_Z_R1 :
     Code4Code4_CNOT_image_Z_R1
       = (PauliString.mul Code4Code4_Z_L1_left Code4Code4_Z_L1_right).2 := rfl
 
-/-! ### Open: operational emergent-action theorem
+/-! ### Not proved: the operational statement
 
-    The 4 `TODO_emergent_CNOT_image_*` theorems above hold by `rfl`
-    at the Pauli-algebra level. The operational claim — that
-    applying the surgery schedule to a quantum state in the joint
-    codespace yields the state transformed by logical CNOT —
-    remains open pending infrastructure for `LogicalState` and
-    `apply_surgery_with_corrections`.
-
-    See [gaps/qianxu-G-Phase-B.md](../../../gaps/qianxu-G-Phase-B.md)
-    "What is NOT closed at this layer" for the formal scope of the
-    open direction.
-
-    What Iter 140 contributes: the **conjugation-rule images** are
-    now defined and decide-witnessed (X_L1 → X_L1·X_R1, X_R1
-    unchanged, Z_L1 unchanged, Z_R1 → Z_L1·Z_R1), establishing the
-    target Pauli-algebra shape that the operational theorem must
-    deliver. Future work fills in the operational machinery. -/
+    The four `TODO_emergent_CNOT_image_*` theorems above hold by `rfl`
+    at the Pauli-algebra level (X_L1 → X_L1·X_R1, X_R1 unchanged,
+    Z_L1 unchanged, Z_R1 → Z_L1·Z_R1).  The operational claim — that
+    applying a schedule to a quantum state in the joint codespace
+    yields the state transformed by logical CNOT — is not proved, and
+    for `Code4Code4_CNOT_surgery_schedule` it is false
+    (`Code4Code4_surgery_schedule_logical_identity`). -/
 
 end FormalRV.BQCode

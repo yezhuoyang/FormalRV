@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Calls.CallConvention
 import FormalRV.Compile.Lowering.RecordCompiler.Call.CallHiddenContext
 
-/-! Derive the callee's scalar and placement scope from the caller. A proof context contains
-administrative variables, while replay returns to the actual source call with its original
-context. Every actual is evaluated before binding any formal, including shadowed formals. -/
+/-!
+# Callee scalar and placement scope from the caller
+
+This module derives the callee's scalar and placement scope from the caller (`hidden`, `caller`, `inside`): a
+proof context contains administrative variables, while replay returns to the actual source call with its
+original context. `actuals`, `scalars`, `placement` and `replay` prove that every actual is evaluated before
+any formal is bound, including shadowed formals.
+-/
+
 namespace FormalRV.Compile.CallEntryContext
 
 open FormalRV.QParamPPM

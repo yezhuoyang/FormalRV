@@ -1,43 +1,19 @@
-/-
-  FormalRV.Shor.Program.Elaborate — `Circ` STATIC ANALYSIS of the classical band.
-
-  ## WHAT THIS FILE USED TO BE, AND WHY IT SHRANK
-
-  It used to define `Circ.elab : Nat → VarEnv → ArrEnv → Circ → Option (List Instr)`, a SECOND
-  elaborator, together with its own flat `Instr` IR.  Both are DELETED.  `Circ.elab` was one of
-  the sixteen rival `Circ` semantics the one-semantics norm (`FormalRV/QParam/NORM.md`) exists to
-  retire: it took a circuit as data and returned a rival target IR, so "what this program means"
-  had one more possible answer.  It was on the allowlist as LEGACY and is now off it.
-
-  It is replaced, not merely removed.  The canonical path
-
-      Circ --Circ.instantiate--> Circ (ground) --Circ.toBaseCom--> BaseCom --c_eval--> state
-
-  (`FormalRV/QParam/CANONICAL.md`) does everything `elab` did and reaches a state, which `elab`
-  could not.  In particular `elab`'s only theorem, the H-band structure theorem `elab_H_band`
-  (`∀ m base`, the parametric band elaborates to `[H base, …, H (base+m-1)]`), is STRICTLY
-  SUPERSEDED by `FormalRV/QParam/Ex1_ParallelH.lean`, which proves the same band statement on the
-  canonical path — `elab_hBand_toBaseCom` (the lowering, at arbitrary offset) composed with
-  `hBandCom_makes_uniform` (`c_eval` of the band on `|0…0⟩` is the uniform superposition, ∀ base,
-  under `base + n ≤ dim`).  `elab_H_band` stopped at a `List Instr` and had to state its physics
-  half in PROSE (the old §6); Ex1 proves it.
-
-  The original file is salvaged at
-  `.autoresearch/ge2021/salvage/lang-canonical-tier1/Elaborate.lean.ORIGINAL`.
-
-  ## WHAT SURVIVES, AND WHY
-
-  The two things below are NOT semantics: they take a circuit and return `List Nat` / `Bool`.
-  They are STATIC ANALYSES of the syntax, in the same class as `Circ.wires` and `Circ.cost?`, and
-  the one-semantics checker deliberately does not flag them.  Neither is replaced by anything on
-  the canonical path, so neither was licensed for deletion:
-
-    * `Circ.measSlots`   — the classical slots a program WRITES, in program order.
-    * `Circ.cifSlotSafe` — the guard that no `cif` re-cohères its own condition slot.
-
-  PURE DATA, COMPUTABLE — every claim here is `#guard`-able.  No amplitude, no `ℂ`, no state.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# Static analyses of the classical band of `Circ`
+
+This module defines two computable static analyses of `Circ` syntax, in the same class as
+`Circ.wires` and `Circ.cost?`: `Circ.measSlots`, the classical slots a program writes in program
+order, and the guard `Circ.cifSlotSafe`, which checks through `Circ.cifRecoheres` that no `cif`
+re-coheres its own condition slot. They return `List Nat` and `Bool`, use no amplitudes or states,
+and their claims are checked by `#guard`s. The meaning of a program is given by the canonical path
+`Circ.instantiate`, `Circ.toBaseCom`, `c_eval`, not here.
+
+Because they return syntax-level data rather than a meaning, these analyses are not rival semantics
+under the one-semantics norm (`FormalRV/QParam/NORM.md`), and nothing on the canonical path
+(`FormalRV/QParam/CANONICAL.md`) replaces them.
+-/
 
 namespace FormalRV.Shor.Program.GateLang
 

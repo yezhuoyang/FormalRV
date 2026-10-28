@@ -2,10 +2,13 @@ import FormalRV.Compile.Execution.SourceExecution
 import FormalRV.Compile.Execution.TargetExecution
 
 /-!
-Relational execution over independently expanded source and target trees. Source records and
-decoded target-pair parities are separate stores. A record map observes the newest writer;
-fresh target pairs preserve every other source record, including across a retained call.
-Composition concerns all branches and their invariant, not just a selected measurement trace.
+# Relational execution over source and target trees
+
+This module defines relational execution over independently expanded source and target trees (`Simulates`).
+Source records and decoded target-pair parities are separate stores (`Records`); a record map observes the
+newest writer (`observe`), and fresh target pairs preserve every other source record, including across a
+retained call. Composition concerns all branches and their invariant, not just a selected measurement trace
+(`simulates_seq`, `Derivation.correct`, `compiled_execution_correct`).
 -/
 
 namespace FormalRV.Compile.ExecutionSimulation

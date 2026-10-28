@@ -5,9 +5,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareModExpIQFT
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareModExpPreparationHandoff
 
-/-! Interpret the actual CainXu modexp input on the state produced by preparation.
-The finite amplitude family is the shared GE family; the extra clean ancilla band
-is checked against the CainXu source tensor. No circuit action is assumed here. -/
+/-!
+# Cain–Xu modexp input on the prepared state
+
+This module interprets the actual Cain–Xu modexp input on the state produced by preparation. It names the
+register ends of the source tensor (`width`, `pEnd`, `wEnd`, `ancEnd`, `zoneEnd`, `expEnd`, `recEnd`),
+defines `sourceWriter`, the source tensor including the extra clean ancilla band, and the `Geometry` needed
+to interpret the ordered writer on a clean background (`registerWidth`, `zoneStop`, `recordStop`). The
+finite amplitude family is the shared GE family; no circuit action is assumed here.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 500000

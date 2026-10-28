@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.Recursive.RecursiveChoiceGrowth
 import FormalRV.Compile.Target.SparseReplayBounds
 
-/-! Accepted recursive choice lowering constructs its histories, join invariants and canonical
-sparse replay. The induction follows nested source arms without inlining retained target loops. -/
+/-!
+# Correctness of recursive choice lowering
+
+Accepted recursive choice lowering constructs its histories, join invariants and canonical sparse replay
+(`Lowered.correct`, `correct`). The induction follows nested source arms without inlining retained target
+loops.
+-/
+
 namespace FormalRV.Compile.RecursiveChoice
 
 open FormalRV.QParamPPM

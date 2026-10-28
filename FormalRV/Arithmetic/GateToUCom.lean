@@ -1,18 +1,3 @@
-/-
-  FormalRV.BQAlgo.GateToUCom — translation from the BQ-Algo `Gate` IR
-  (used for cost accounting + optimization) to the Framework `BaseUCom`
-  (used for semantic reasoning).
-
-  The translation is faithful in the obvious sense: each `Gate`
-  constructor maps to its `BaseUCom` analog, and `seq` becomes
-  `UCom.seq`. This enables lifting BQ-Algo optimization theorems
-  (tcount/gcount monotonicity) to BaseUCom semantic-preservation
-  proofs via the existing `Framework` layer.
-
-  Status: translation function + structural unfolding lemmas. Semantic
-  preservation theorems (e.g., `uc_eval (toUCom (optimize_full g)) =
-  uc_eval (toUCom g)`) are the natural next milestones.
--/
 import FormalRV.Core.Gate
 import FormalRV.Core.QuantumGate
 import FormalRV.Core.PadAction
@@ -28,6 +13,19 @@ import FormalRV.Core.GateToUComDef
 -- the Cuccaro module file. The Cuccaro-specific corollaries of this
 -- bridge live in `FormalRV.Arithmetic.Cuccaro.CuccaroUComBridge`.
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
+
+/-!
+# Semantic preservation of the `Gate` optimizer under `Gate.toUCom`
+
+This module builds on the translation `Gate.toUCom` from the `Gate` IR, used for cost accounting and
+optimization, to the Framework `BaseUCom`, used for semantic reasoning; the translation and its unfolding
+lemmas live in `FormalRV.Core.GateToUComDef`. It defines the well-typedness predicate `Gate.WellTyped` and
+proves that the optimizer passes preserve `uc_eval`: the CCX-pair rewrite
+(`uc_eval_toUCom_optimize_ccx_pair_top`), its deep and I-elimination variants, `optimize_full`
+(`uc_eval_toUCom_optimize_full`) and the well-founded fixpoint `optimize_to_fixpoint`
+(`uc_eval_toUCom_optimize_to_fixpoint`, `optimize_to_fixpoint_uc_equiv`), together with well-typedness
+preservation. It also proves `wellTyped_toUCom_of_Gate_WellTyped`, which `MCPBridge` re-exports.
+-/
 
 namespace FormalRV.Arithmetic
 

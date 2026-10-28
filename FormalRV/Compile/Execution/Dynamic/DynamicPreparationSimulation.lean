@@ -1,7 +1,14 @@
 import FormalRV.Compile.Execution.Dynamic.DynamicPreparationMatch
 
-/-! Generated cursor joins compose through the existing guarded quantum execution semantics.
-Local quantum laws are explicit premises; no example-specific control-flow invariant is supplied. -/
+/-!
+# Quantum composition of generated cursor joins
+
+This module shows that generated cursor joins compose through the existing guarded quantum execution
+semantics: `related_output`, `correct` and `certified_correct` conclude under the `Invariant` at each cursor
+(`AtCursor`). Local quantum laws (`LocalLaws`) are explicit premises; no example-specific control-flow
+invariant is supplied.
+-/
+
 namespace FormalRV.Compile.DynamicPreparationSimulation
 
 open FormalRV.QParamPPM

@@ -6,8 +6,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopWordMass
 
 `Composition.MaskedStateDistance.wordDist_eA_eI_le_of_top` (T5) and
 `Composition.TopWordMass.sqrt_progMass_ge_of_top` (T5 with T6) read the parsed `requires` and
-nothing else: the reconstruction law `CrtUnits` is its 65th conjunct since 2026-10-11 (finding
-S12). At the paper point the `requires` is proved (`PaperPointRequires`), so no hypothesis is left:
+nothing else: the reconstruction law `CrtUnits` is its 65th conjunct (finding S12). At the paper point the `requires` is proved (`PaperPointRequires`), so no hypothesis is left:
 
 * `paper_point_masked_distance`: the program's masked state and the ideal masked state are at
   squared distance at most `2 · 168516 / 2^28` (about `1.26e-3`);

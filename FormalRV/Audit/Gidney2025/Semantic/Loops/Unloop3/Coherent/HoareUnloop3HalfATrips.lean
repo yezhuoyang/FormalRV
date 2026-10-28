@@ -4,11 +4,14 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.QParamSpec.Basis.BandProjBasis
 
 /-!
-The trips of `gUnloop3HalfA`, each through the parsed `gUnloop3Step` row
-(`HoareUnloop3StepCells.source_row_closed`) at the trip's context on the mixed state of the loop:
-after `k` trips, forgetting the record bands of those trips, the state is the half's family at the
-`k`-th accumulator. The step's `requires` at each trip is rebuilt from the half's parsed
-`requires`; the saved reading of every trip is the spare slot, `0`.
+# Trips of gUnloop3HalfA through the parsed step row
+
+This module runs the trips of `gUnloop3HalfA`, each through the parsed `gUnloop3Step` row
+(`HoareUnloop3StepCells.source_row_closed`) at the trip's context on the mixed state of the loop: after `k`
+trips, forgetting the record bands of those trips, the state is the half's family at the `k`-th accumulator
+(`tripsA`). The step's `requires` at each trip is rebuilt from the half's parsed `requires` (`trip_blockAt`);
+the saved reading of every trip is the spare slot, `0`. `piK` is the trip row's exit label map, and
+`supported_avoids_of_marginal` transports band avoidance through a record-forgetting marginal.
 -/
 
 set_option autoImplicit false

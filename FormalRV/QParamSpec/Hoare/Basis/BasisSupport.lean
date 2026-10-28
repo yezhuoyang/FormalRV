@@ -1,8 +1,14 @@
 import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
 import FormalRV.QParamSpec.Hoare.PairSupport
 
-/-! Fixed cell postconditions follow from all admitted basis rows of the existing
-completely positive channel. This proves support only, not preservation of relative phases. -/
+/-!
+# Fixed cell postconditions from basis rows
+
+This module proves that fixed cell postconditions follow from all admitted basis rows of a completely
+positive channel: `krausList_support_of_basis_support` gives the Kraus-level statement and
+`triple_of_basis_support` the Hoare triple. This proves support only, not preservation of relative
+phases.
+-/
 
 set_option autoImplicit false
 

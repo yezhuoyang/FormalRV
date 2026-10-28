@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Calls.CallReturn
 
-/-! Callee-return preservation of the joint context invariant. The callee supplies its local
-write history and local reservation expression. Their execution/syntax induction is separate;
-this theorem derives the caller's resulting tracking and reservation, rather than assuming it. -/
+/-!
+# Callee return preserves the joint context invariant
+
+This module proves `preservation`: returning from a callee preserves the joint context invariant, with the
+caller's resulting state and cursor given by `state` and `cursor`. The callee supplies its local write history
+and local reservation expression, whose execution and syntax induction is separate; the theorem derives the
+caller's resulting tracking and reservation rather than assuming them.
+-/
+
 namespace FormalRV.Compile.CallReturnContext
 
 open FormalRV.QParamPPM

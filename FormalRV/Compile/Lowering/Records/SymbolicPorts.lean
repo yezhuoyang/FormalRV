@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Records.PortHistory
 import FormalRV.Compile.Lowering.Records.SymbolicRecordLookup
 
-/-! Symbolic prepared-port lookup with R1's uncertain-write barriers. Each barrier represents
-all writes it can hide, including an empty skipped branch. A successful lookup is valid for
-every such history, not just the history where a guard executes. -/
+/-!
+# Symbolic prepared-port lookup with uncertainty barriers
+
+This module defines symbolic prepared-port lookup with R1's uncertain-write barriers: an `Export` is a
+prepared port or a barrier, and `Represents` makes each barrier stand for all writes it can hide, including
+an empty skipped branch. `resolve` with `sound`, and `Tracks` with `Tracks.empty`, `Tracks.prepend` and
+`Tracks.lookup`, show that a successful lookup is valid for every such history, not only the history where
+a guard executes.
+-/
+
 namespace FormalRV.Compile.SymbolicPorts
 
 open FormalRV.QEC.Parametric (IdxExpr)

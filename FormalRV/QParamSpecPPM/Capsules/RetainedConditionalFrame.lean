@@ -2,13 +2,17 @@ import FormalRV.QParamSpecPPM.Capsules.ConditionalFrameClosure
 import FormalRV.QParamSpecPPM.Capsules.MeasurementCapsule
 
 /-!
-Retained classical controls for conditional compilation.
+# Retained classical controls for conditional compilation
 
-The existing conditional junk dephases its guarding record. This is invisible when the record
-is already classical, including its correlations with every retained data wire. The invariant
-below uses the existing dephasing channel; it does not change any compiler or channel semantics.
-In particular, these theorems do not assert the all-input `FrameClosedOn` contract when a
-coherent guarding wire is retained.
+The conditional junk dephases its guarding record. This is invisible when the record is already
+classical, including its correlations with every retained data wire. This module defines that
+invariant, `ClassicalAt`, through the dephasing channel; it does not change any compiler or channel
+semantics. It proves closure lemmas (`classical_add`, `classical_dephase`,
+`recorded_measurement_classical`, `conditional_classical`) and the marginal results
+`frameClosed_on_classical`, `conditional_retained_marginal` and `conditional_retained_marginal_of_fresh`.
+These theorems do not assert the all-input `FrameClosedOn` contract when a coherent guarding wire is
+retained: `unconditional_identity_rejected` shows that without a classical-input invariant even identity
+child junk dephases a retained wire.
 -/
 
 set_option autoImplicit false

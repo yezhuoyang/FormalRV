@@ -1,17 +1,15 @@
-/-
-  FormalRV.Core.Symbolic.Canon — **THE CANONICAL RE-SPELLING, ONCE.**
-
-  `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.4 and §9.  Before the one-carrier migration each
-  layer had a bridge module (`QParamQEC/NExprOfGExpr.lean`, `QParamQEC/NExprOfIdxExpr.lean`)
-  embedding its expressions into `NExpr`, normalising, and coming back.  With `GExpr = IdxExpr =
-  NExpr` the two were byte-for-byte twins of this one definition and three theorems, so they are
-  gone and every consumer (`QParamPPM/CanonExprs.lean`, `scripts/lean_checks/CheckNatPolyAgreement.lean`, the
-  tactics' pins) names these.
-
-  `canon` is total; the `Option` is kept because every consumer was written against it (a
-  `none` was the refused record band of the former embeddings).
--/
 import FormalRV.Core.Symbolic.Poly
+
+/-!
+# Canonical re-spelling of an `NExpr`
+
+This module defines `NExpr.canon`, the canonical re-spelling of an index expression: its normal form `norm`
+printed back as a tree by `Poly.toExpr` (total, wrapped in `Option` for its consumers). It proves
+`NExpr.canon_eval` (the re-spelling has the same value in every environment, list-shaped or function-shaped),
+`NExpr.eval_eq_of_norm_eq` (equal normal forms give equal values) and `NExpr.eval_le_of_norm_le` (a decided
+`Poly.le?` between normal forms gives `≤` everywhere). Its consumers include `QParamPPM/CanonExprs.lean`,
+`scripts/lean_checks/CheckNatPolyAgreement.lean` and the symbolic tactics' pins.
+-/
 
 namespace FormalRV.Symbolic
 

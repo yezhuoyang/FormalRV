@@ -1,33 +1,15 @@
-/-
-  FormalRV.Examples.DJ.Resource —
-
-  **`DJ.prog`'s `dj` — the resource column for the corpus's first whole PROGRAM.**
-
-  `dj` is six statements: an `H` layer, `X`, `H`, the oracle, a second `H` layer, and a
-  measure-and-correct loop.  Its `clifford` is `3*n + 2 + popCountBelow(n, a)` and every term of
-  that is a different shape, which is what makes the row worth stating:
-
-  * `3*n` is THREE loops of `n` — two `H` layers and the `X` inside the `when`;
-  * `+2` is the lone `X(n)` and `H(n)`;
-  * `+ popCountBelow(n, a)` is the ORACLE, whose own row costs the POPCOUNT of `a`, not `n`.
-
-  A row that read the oracle as `n` CXs would be right exactly at `a = 2^n − 1`, which is the
-  coincidence `PauliCond` shipped for two sessions.  The control below is chosen off it.
-
-  `prog_env` BINDS GADGETS ONLY — a `program` block's circuit comes from `prog_def`, and
-  `djProgC` is that.  The `dj` row was recorded as open for exactly as long as nobody wrote the
-  `prog_def` line.
-
-  THE MEASUREMENT SLOT IS NOT WHAT THE TEXT SAYS.  `measure i ↦ c[i]` parses to
-  `Circ.measure (var "i") (add (add (var "n") (lit 1)) (var "i"))` — the classical base (`q: n+1`)
-  is ADDED by the loader.  The same thing happens in `MeasAdder.prog`, where a recorded finding
-  about an "unsatisfiable `requires`" turned out to be an artefact of reading the text instead of
-  the parse.  Nothing here depends on the slot's value (a measurement costs `meas := 1` wherever it
-  records), but the pin below states it so the next reader does not have to rediscover it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Primer.Resource
+
+/-!
+# Resource column of the Deutsch–Jozsa program in `DJ.prog`
+
+This module reads the `dj` program of `FormalRV/Examples/DJ/DJ.prog` as a parse (`prog_env`, `prog_def`,
+`qparmspec_def`) and proves its resource row: `dj_cost` computes the Clifford count `3*n + 2 + popCountBelow(n, a)`
+(two `H` layers and the corrective `X` loop, the lone `X(n)` and `H(n)`, and the oracle, which costs the popcount of
+`a`), and `dj_specCostOK` checks it against the declared `resource` line. The oracle's cost is imported from
+`FormalRV.Examples.Primer.Resource`, since `DJ.prog` uses the primer.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisCostAlgebra
 
@@ -42,7 +24,7 @@ open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq cost_unrol
 open FormalRV.Examples.Primer.Resource
   (pG djOracleHas djOracle_cost_at popCountBelow_app_eval_gen)
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env djG from "FormalRV/Examples/DJ/DJ.prog"
 prog_def djC from "FormalRV/Examples/DJ/DJ.prog"
@@ -83,7 +65,7 @@ theorem rdj_parse :
 
 theorem rdj_resource_is_not_empty : rdj.resource ≠ [] := by rw [rdj_parse]; simp
 
-/-! ## §2 THE PROGRAM'S PRICE
+/-! ## §2 The program's price
 
 THE FUEL IS `F + 9` AND EVERY UNIT IS SPENT: six right-nested statements put the last two at
 `F + 4`, the measure-and-correct cell at `F + 3`, its `measure`/`cif` at `F + 2`, and the `X` INSIDE
@@ -149,7 +131,7 @@ theorem dj_cost (F N A : Nat) (env : List (String × Nat)) :
   try and_intros
   all_goals (first | trivial | omega)
 
-/-! ## §3 THE COLUMN -/
+/-! ## §3 The column -/
 
 theorem dj_specCostOK (F : Nat) (c : Ctx) (N A : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ)) :

@@ -1,13 +1,18 @@
-/-
-# Lookup value arithmetic and source bindings
-
-The retained arithmetic proves the lookup's address, XOR output and cleaned product
-bands. It is shared by the coherent channel in `HoareLookupCoherent` and the parsed
-contract in `HoareLookupContract`. The source row quantifies over arbitrary address
-and output amplitudes and requires fresh physical release records.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPRow
 import FormalRV.QParamSpec.Basis.StridedBand
+
+/-!
+# Lookup value arithmetic and source bindings
+
+This module proves the lookup's value arithmetic: the address band, the XOR output and the cleaned
+product band of `lookupPPAct` (`ppAct_bands`, `relAct_clears_pp`, `lookupPPAct_bands`), from the
+read-back of constant writes, the measured phase (`relPhase_clears`, `relPhase_keeps`), the undo loop and
+the bands each stage leaves alone (`FixesOn`). It reads the `lookupPP` spec block from the file
+(`gLookupPPReq`, `lp_assumes`, `lp_ensures`, `lp_requires`) and decodes its numeric guard
+(`lookupPP_bounds_of_requires`). The arithmetic is shared by the coherent channel in
+`HoareLookupCoherent` and the parsed contract in `HoareLookupContract`; the source row quantifies over
+arbitrary address and output amplitudes and requires fresh physical release records.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -34,7 +39,7 @@ open FormalRV.Shor.Program.GateLang (GExpr ArrEnv VarEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §1.  READING BACK AN `actFold` OF CONSTANT WRITES. -/
+/-! ## §1.  Reading back an `actFold` of constant writes. -/
 
 theorem update_read_eq (g : BasisFn) (s : Nat) (b : Bool) : update g s b s = b := by
   show (if s = s then b else g s) = b
@@ -73,7 +78,7 @@ theorem actFold_clear_hit (base : Nat) (wr : Nat → Nat) :
         · exact absurd (hsm ▸ hq) hm
         · exact ih g q ⟨s, by omega, hq⟩
 
-/-! ## §2.  ONE TRIP OF THE MEASURED PHASE. -/
+/-! ## §2.  One trip of the measured phase. -/
 
 /-- `ppBase + (1+s) + 2^d` is `(ppBase + (1+s)) + 2^d`; the fold rules of §1 want the offset on
 the RIGHT of the base.  Same number, different term. -/
@@ -107,7 +112,7 @@ theorem relInnerAct_miss (ppBase k i q : Nat) (g : BasisFn)
   refine actFold_clear_miss ppBase _ _ g q (fun s hs => ?_)
   exact h ((1 + s) + 2 ^ (k - 1 - i)) (by omega) (by omega)
 
-/-! ## §3.  THE WHOLE MEASURED PHASE. -/
+/-! ## §3.  The whole measured phase. -/
 
 theorem relFold_hit (ppBase k : Nat) : ∀ (m w : Nat), m ≤ k → ∀ g : BasisFn,
     (∃ i, i < m ∧ 2 ^ (k - 1 - i) < w ∧ w < 2 ^ (k - i)) →
@@ -192,7 +197,7 @@ theorem relPhase_keeps (ppBase k w : Nat) (g : BasisFn)
         omega
     omega
 
-/-! ## §4.  `ppUpto` AT THE CELLS THE UNDO LOOP TOUCHES. -/
+/-! ## §4.  `ppUpto` at the cells the undo loop touches. -/
 
 theorem testBit_two_pow_self_or_not (i m : Nat) :
     Nat.testBit (2 ^ i) m = decide (i = m) := by
@@ -228,7 +233,7 @@ theorem ppUpto_two_pow (addr i : Nat) : ∀ m, i < m → ppUpto addr (2 ^ i) m
         simp
 
 
-/-! ## §5.  THE UNDO LOOP.
+/-! ## §5.  The undo loop.
 
 `for 0 ≤ i < k: CX(addrBase+i, ppBase+2^i)` writes cell `2^i` and READS `addrBase+i`.  The reads
 are never clobbered — the whole address register sits strictly below `ppBase` — and the writes are
@@ -283,7 +288,7 @@ theorem relUndoFold_hit (addrBase ppBase : Nat) : ∀ (m i : Nat), i < m → add
         rw [update_read_ne _ _ _ _ hne]
         exact ih i (by omega) (by omega) g
 
-/-! ## §6.  WHAT EACH STAGE LEAVES ALONE.
+/-! ## §6.  What each stage leaves alone.
 
 One predicate covers all three stages: `powerProduct` and the release touch nothing BELOW `ppBase`,
 the table loop touches nothing AT OR ABOVE `addrBase`.  Both facts are pure wire arithmetic and both
@@ -404,7 +409,7 @@ theorem FixesOn_tblAll (addrBase : Nat) (tanf : Nat → Nat)
   exact FixesOn_tblInner addrBase tanf tOff ppBase posBase posStride S j (by omega)
 
 
-/-! ## §7.  THE THREE BANDS OF `lookupPPAct`. -/
+/-! ## §7.  The three bands of `lookupPPAct`. -/
 
 /-- `powerProduct`'s act on the two bands the row reads — `ppPrefix_bands` then `ppFold_bands`,
 both from GE2021's lane, at `m := a - 1`. -/
@@ -568,13 +573,13 @@ theorem lookupPPAct_bands (a W addrBase ppBase posBase posStride tOff addr : Nat
       FormalRV.Audit.GidneyEkera2021.SemanticProof.ppProd_eq addr S a]
 
 
-/-! ## §8.  THE SPEC BLOCK, READ FROM THE FILE. -/
+/-! ## §8.  The spec block, read from the file. -/
 
 qparmspec_def gLookupPPReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "lookupPP"
 
 
 
-/-! ### §8a.  ONE CELL OF A CONTIGUOUS BAND WHOSE BASE IS NOT `0`.
+/-! ### §8a.  One cell of a contiguous band whose base is not `0`.
 
 `BasisRail.writerCells_range_mem` is stated at `Band.range Space.q (lit 0) E` — `lookupPP`'s two
 contiguous bands both start at a VARIABLE (`addrBase`, `ppBase`), so it does not apply.  These are
@@ -653,8 +658,8 @@ def lpPPW : Writer :=
 def lpRecEnd : SExpr :=
   SExpr.add (.var "cb") (.sub (.sub (.pow (.lit 2) (.var "a")) (.var "a")) (.lit 1))
 
-/-- SPECTATOR SCOPE (2026-09-16): the register word `z` on the two slices around the record
-band, written FIRST so that the three bands overwrite it (`writeBits` folds left to right). -/
+/-- Spectator scope: the register word `z` on the two slices around the record
+band, written first so that the three bands overwrite it (`writeBits` folds left to right). -/
 def lpSpectLo : Writer := .ketE (.var "z") (.range .q (.lit 0) (.var "cb"))
 def lpSpectHi : Writer := .ketE ((SExpr.var "z").shr lpRecEnd) (.range .q lpRecEnd (.var "dim"))
 def lpSpect : Writer := lpSpectLo.tensor lpSpectHi
@@ -832,7 +837,7 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.lookupPP_bounds_of_requires
 
 
-/-! ## §13.  THE `requires` COLUMN, PINNED — AND THE CLAUSE I ADDED, JUSTIFIED. -/
+/-! ## §13.  The `requires` column, pinned — and the clause I added, justified. -/
 
 /-- the eight conjuncts of `spec lookupPP`'s `requires`, transcribed. -/
 def lpRequires : SProp' :=
@@ -859,14 +864,14 @@ def lpRequires : SProp' :=
 goes red before anything downstream does. -/
 theorem lp_requires : gLookupPPReq.requires = lpRequires := rfl
 
-/-- **THE SEPARATION CLAUSE IS INDEPENDENT OF THE OTHER SEVEN.**
+/-- The separation clause is independent of the other seven.
 
-`ppBase + 2^a ≤ cb` was added to `Gidney2025.prog` on 2026-08-30 because `MxLC_pure_seq` needs
-it.  This exhibits values satisfying every OTHER conjunct and violating it — so the edit changed the
-obligation rather than restating something already there, and a reviewer can see that in one line:
+`Gidney2025.prog`'s `requires` states `ppBase + 2^a ≤ cb` because `MxLC_pure_seq` needs it.  This
+exhibits values satisfying every other conjunct and violating it, so the clause adds to the
+obligation rather than restating something already there:
 `a = W = posStride = 1`, `posBase = 0`, `addrBase = 1`, `ppBase = 2`, `cb = 0`, `dim = 10`.
 
-Without the clause the row is FALSE, not merely unproved: the record band would sit inside the
+Without the clause the row is false, not merely unproved: the record band would sit inside the
 power-product register, and the release would be measuring wires the table loop still reads. -/
 theorem the_separation_clause_is_not_implied :
     ∃ a W addrBase ppBase posBase posStride cb dim : Nat,

@@ -1,43 +1,30 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceBabbushQROM —
-  **`FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog`, BOUND TO LEAN AND PRICED FOR THE FIRST
-  TIME.**
-
-  **NOTHING HAD EVER PRICED A ROW OF THIS FILE.**  An earlier handoff recorded it as *"NO FILE
-  EXISTS"*; the next said *"every row surveyed AGREES with its declared block"*.  Both were wrong
-  in different directions — the file has 30 gadgets and parses, but it had no `prog_env` anywhere
-  in the tree, so **a survey was all anyone had ever done and a survey is not a pricing.**  §1
-  binds it; §3/§4 are the first two rows to go through `Circ.cost?`.
-
-  WHAT IS CLOSED HERE: `bqLeafCopy` and `bqLeafCopyRev`, the two LEAF rows.  Measured first, at
-  two table entries with different popcounts (`T[0] = 5 → 2`, `T[3] = 14 → 3`), on BOTH gadgets —
-  four points, all agreeing with `babbushqrom.prog`.  No `.prog` line was touched.
-
-  THE OTHER FIVE ROWS ARE BLOCKED AND IT IS THE CAMPAIGN'S ONE REMAINING STRUCTURAL HOLE.
-  `bqTree`/`bqTreeRev` CALL THEMSELVES, and `bqRead`/`bqReadRev`/`bqLookupAdd` wrap them.
-  `QParamSpec/CostSelfRec.lean` proves the recurrence `T d = (2^d − 1)·p + 2^d·l` but is not yet
-  instantiable — see §5.
-
-  ## THE TWO GADGETS ARE THE SAME ACTION AND MUST STILL BE PRICED TWICE
-
-  `bqLeafCopyRev` emits the same CXs in the opposite order.  They share one control and hit
-  DISJOINT targets, so they commute and the basis action is identical — but `Circ.cost?` walks a
-  TERM, and the two terms differ, so one row does not license the other.  What the two proofs
-  share is the RAIL, not the theorem: the forward one is `Grover.sum_bitmask` directly, the
-  reversed one is `Finset.sum_range_reflect` and then the same `sum_bitmask`.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops` dispatches to
-  `True`; the `trivial` is on its own line so that stays visible.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `babbushqrom.prog`, change THIS file or the `rfl`-pinned parses below keep the OLD text.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 import FormalRV.QParamSpec.Cost.CostSelfRec
+
+/-!
+# Resource columns of the Babbush QROM gadgets in `babbushqrom.prog`
+
+This module binds `FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog` through `bqG` and `bqD` (30
+gadgets, including those spliced in by `use ../Cuccaro/cuccaro.prog`, pinned by `bqG_is_the_file`)
+and discharges `specCostOK` for its seven QROM rows. The leaf rows `bqLeafCopy` and `bqLeafCopyRev`
+emit the same commuting CXs in opposite orders, so each is priced on its own term: the forward one
+by `sum_bitmask` directly, the reversed one after `Finset.sum_range_reflect` (`bqLeafCopy_cost_G`,
+`bqLeafCopyRev_cost_G`). The self-recursive trees `bqTree` and `bqTreeRev` are priced by
+`CostSelfRec`'s `cost_selfrec_binary_leafsum_fueled` (`bqTree_cost`, `bqTreeRev_cost`), with the
+tree index carried as `i = d - 1` as the row's `requires` states, and the wrappers `bqRead`,
+`bqReadRev` and `bqLookupAdd` are priced on top of them (`bqRead_cost`, `bqLookupAdd_specCostOK`).
+Negative controls such as `bqTree_refutes_a_wrong_clifford` show that the rows reject a wrong
+Clifford count. `specCostOK` constrains five keys (toffoli, t, clifford, rot, meas); `ops` is not
+constrained.
+
+## Rebuilding
+
+`babbushqrom.prog` is not a Lean dependency: editing it does not invalidate this module's olean.
+After editing the `.prog`, change this file, or the `rfl`-pinned parses keep the old text.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
@@ -246,7 +233,7 @@ theorem bqLeafCopy_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
 #print axioms bqLeafCopy_refutes_a_wrong_clifford
 
 
-/-! ## §4 `bqLeafCopyRev` — THE SAME ACTION, A DIFFERENT TERM, AND IT MUST BE PRICED SEPARATELY
+/-! ## §4 `bqLeafCopyRev` — the same action, a different term, and it must be priced separately
 
 The CXs share one control and hit disjoint targets, so reversing the emission order cannot
 change the basis ACTION — the `.prog` margin proves that.  But `Circ.cost?` walks a TERM, and the
@@ -343,33 +330,7 @@ theorem bqLeafCopyRev_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
 #print axioms bqLeafCopyRev_refutes_a_wrong_clifford
 
 
-/-! ## §5 THE OTHER FIVE ROWS — BLOCKED, AND THE OBSTRUCTION IS MEASURED
-
-`bqTree`, `bqTreeRev`, `bqRead`, `bqReadRev`, `bqLookupAdd`.
-
-`bqTree` CALLS ITSELF (`babbushqrom.prog`, the `if d != 0` arm), and `bqRead`/`bqReadRev`/
-`bqLookupAdd` wrap it.  No rule on the `unrollAsc`/`unrollDown`/`unrollHead` rail applies, because
-there is no loop constructor in the body at all.
-
-✅ `QParamSpec/CostSelfRec.lean` PROVES THE RECURRENCE — `T 0 = l`, `T (d+1) = p + (T d + T d)` ⟹
-`T d = (2^d − 1)·p + 2^d·l`, one induction, axiom-clean, with a satisfiability witness.
-**IT IS NOT YET INSTANTIABLE AND THE OBSTRUCTION IS MEASURED, NOT GUESSED.** Unfolding a
-self-recursive skeleton one level gives a RIGHT-NESTED chain, and `elab_seq` spends one fuel per
-nesting level, so the two recursive children land at DIFFERENT fuels (`f − 6` and `f − 8` for
-`phPhaseWalkSkeleton`) while the rule wants both at one depth index.  The next step is a
-fuel-indexed statement (`∀ f, 6·d + 2 ≤ f → …`, induct) or a joint groundness+cost induction.
-
-`groundAfter` CANNOT HELP HERE, and it is worth knowing why: it is substitution-blind, so it
-cannot see `d` decrease, and it returns `false` for a self-recursive gadget at every numeral fuel.
-That is the exact opposite of its role in `CostCallLoop`, where it made the transport free.
-
-CONCRETE-DEPTH INSTANCES PRICE FINE TODAY — `bqTree`'s declared `toffoli: 2^d − 1` is exactly the
-closed form — so the gap is precisely the parametric step.  **SEVENTEEN rows tree-wide sit behind
-this one rule**, which makes it the highest-leverage item left on the campaign, ahead of breadth.
-DO NOT RE-SURVEY THESE FIVE. -/
-
-
-/-! ## §5 `bqTree` — THE SECOND Σ-LEAF SELF-RECURSION, AND `i` IS NOT A FREE INDEX
+/-! ## §5 `bqTree` — the second Σ-leaf self-recursion, and `i` is not a free index
 
 `bqTree` is the same SHAPE as `ulGrayWalk`: a binary self-recursion whose leaves are table reads,
 so `cost_selfrec_binary_leafsum_fueled` prices it and the lane owes exactly one `Finset` fact.
@@ -468,7 +429,7 @@ theorem bt_hS_rev : ∀ d x, btS NW TO TVa (d+1) x
   simp only [cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-! ### §5.2 THE NODE'S CELLS, NAMED -/
+/-! ### §5.2 The node's cells, named -/
 
 abbrev btCCX (d base sel : Nat) : Circ :=
   Circ.CCX (GExpr.lit sel) (GExpr.add (GExpr.lit AB) (GExpr.mul (GExpr.lit AS) (GExpr.lit d)))
@@ -532,7 +493,7 @@ theorem btRR_norm (g d base sel v : Nat) :
             (btArgs AB AS WB WS NB NS NW TO d (btKidR NB NS d (base, sel, v)))
             MapExpr.idM) := rfl
 
-/-! ### §5.3 THE TWO CIRCUIT OBLIGATIONS FOR `bqTree` -/
+/-! ### §5.3 The two circuit obligations for `bqTree` -/
 
 theorem bt_h0 (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
@@ -604,7 +565,7 @@ theorem bqTree_cost (hTa : ∀ (a b : Nat) (e : VarEnv),
     (bt_hs AB AS WB WS NB NS NW TO aenv env)
     (fun _ _ h => by simp only [btThr] at h ⊢; omega) d f (base, sel, v) hf
 
-/-! ### §5.5 THE SAME TWO OBLIGATIONS FOR `bqTreeRev` — children FIRST, and at DIFFERENT fuels -/
+/-! ### §5.5 The same two obligations for `bqTreeRev` — children first, and at different fuels -/
 
 theorem btr_h0 (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :

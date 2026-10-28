@@ -3,11 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohStep
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFamily
 
 /-!
-The parsed `gLoop3Step` row read by its caller on admitted labels. The installed
-row (`HoareLoop3StepCells.step_rows`), consumed on any family of admitted labels through
+# Parsed gLoop3Step row on admitted labels
+
+This module reads the parsed `gLoop3Step` row by its caller on admitted labels. The installed row
+(`HoareLoop3StepCells.step_rows`), consumed on any family of admitted labels through
 `HoareLoop3A2PhysicalFamily.row_on_superposition`, gives the output classical on the saved slot
-and, on each saved reading, a half-weight family of the closed-form output labels `stepOut` with
-the closed-form phase `stepPh`, the step's own record band forgotten.
+(`step_classical`) and, on each saved reading, a half-weight family of the closed-form output labels `stepOut`
+with the closed-form phase `stepPh`, the step's own record band forgotten (`step_pair`). `step_rest` shows
+that the step's local record band is exactly what its `ensures` leaves unnamed.
 -/
 
 set_option autoImplicit false

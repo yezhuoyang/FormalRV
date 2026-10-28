@@ -1,72 +1,52 @@
-/-
-  FormalRV.QParamSpec.SpecTripleLoop — **THE SEMANTIC LOOP RULE.**
-
-  ## WHY THIS FILE EXISTS
-
-  `QParamCompose.lean` §S built the SEQUENCE rule for `specTriple` and §F the FRAME lemma.  Measured
-  against the RESOURCE judgment in the same file, the semantic column was still missing the rule
-  that every paper lane's open rows actually need:
-
-  | form        | RESOURCE (`SpecCost`)               | SEMANTIC (`specTriple`)      |
-  |-------------|-------------------------------------|------------------------------|
-  | sequence    | `SpecCost.seq`, `.seqAdd`           | `SpecTriple.seqBlind/Full/Writer` |
-  | loop        | `SpecCost.unrollAsc`, `.unrollAscSum` | **was MISSING — this file** |
-  | frame       | —                                   | `frame_of_commuting_replacement` |
-
-  That gap is what blocks `Gidney2025.prog`: its open rows come in `Step`/`Loop` pairs, and each
-  `Loop` gadget is literally one `for` over one call —
-
-      gadget gLoop2[q: dlogBase + 3*(D+2), c: cb + (D-cl)*(D+cl-2)](D, cl, modulus, dlogBase, cb):
-        for 0 ≤ u < D - cl:
-          gLoop2Step(D-1-u, cl, modulus, dlogBase, cb + u*(2*D-2-u)) @ id()
-
-  ## THE STANDING RULE THIS FILE OBEYS — NO UNROLLING, NO INLINING
-
-  Owner: *"There is definitely no need to completely destroy the syntactic structure (Such as
-  inlining, Loop unrolling) to prove the specs."*  So the trip count `m` is **symbolic throughout**;
-  nothing below ever instantiates it at a numeral, and the cell is an arbitrary `g : Nat → BaseCom`.
-  `Gidney2025` has 50 gadgets and 44 loops — an unrolling proof is exponential in that where a
-  citing proof is linear.
-
-  ## THE SHAPE, AND WHY IT IS THE HONEST ONE
-
-  A `for` is not a Hoare loop with ONE invariant: `elabAt` turns it into `unrollAsc`, a LEFT FOLD of
-  distinct cells (`Elab.elab_forRange`, by `rfl`), and Gidney's trips genuinely differ — trip `u` of
-  `gLoop2` runs `gLoop2Step` at `n = D-1-u` over a band of width `D+1-u`, at classical base
-  `cb + u*(2*D-2-u)`.  The invariant therefore has to be **indexed**: a family `S : Nat → DensityMat`
-  with `{S k} cell k {S (k+1)}`.  That is `SpecCost.unrollAscSum`'s `cc : Nat → Ctx` discipline
-  transposed to the state column, and it is the reason this is `loopChain` and not `loopInvariant`.
-
-  WHAT MAKES IT PROVABLE IS THE SAME ONE DEFINITIONAL FACT §S USES: `c_eval (Com.useq C₁ C₂) ρ`
-  **is** `c_eval C₂ (c_eval C₁ ρ)` (`Core/DensitySem.lean:49`).  §1 is then four lines.
-
-  **THE CELL HYPOTHESIS IS BOUNDED (`k < m`) AND THE ENV IS WRITTEN ONCE.**  Both traps are on
-  record (`loop-rule-cell-hypothesis-must-be-bounded`, `a-cost-lemma-must-not-write-the-same-env-twice`)
-  and both bit earlier sessions on the resource rail.  The cell at trip `k` may address wires that
-  only `k < m` keeps inside `dim`, so an unbounded hypothesis is not merely stronger — it is false
-  of the lanes.  `S` is indexed by `Nat`, never re-bound.
-
-  ## LAYERING
-
-  * §1  `c_eval_foldl_useq_chain`       — block-free, `Ctx`-free, `SpecBlock`-free.  EXACT steps.
-  * §2  `SpecTriple.loopChain`          — the block rule, over the fold `toBaseCom` emits.
-  * §3  `SpecTriple.loopChainKet`       — the endpoint-exact corollary.
-  * §4  `c_eval_foldl_useq_chain_blind` — steps that hold only UP TO FORGETTING, plus per-cell
-                                          blindness.  §1 is its `fs ≡ []` instance
-                                          (`chain_blind_generalises_chain`).
-  * §5  `SpecTriple.loopChainBlind`     — the form a loop over CALLS needs: a callee's row pins
-                                          its state only up to the wires it never names, so an
-                                          EXACT chain cannot be fed from one.  See §4's header.
-  * §6  `SpecTriple.unrollAscKet`       — ASSEMBLED: from the `Circ` `for` to `specTriple`, via
-                                          `Rail.toBaseCom_unrollAsc`.  What a lane cites.
-  * §V   anti-vacuity — `hstep` is inhabited at a MOVING cell and is LOAD-BEARING (the conclusion
-         is false without it); `hblind` is inhabited via §1-as-an-instance.
-
-  Registered in `FormalRV/QParamSpec.lean` — the lakefile has no glob, so an unimported module is
-  NEVER COMPILED by a full build (`unreachable-lean-files-are-never-compiled`).
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParam.ExA_Reversible
+
+/-!
+# Semantic loop rule for spec triples
+
+This module proves the loop rule for `specTriple`, the semantic counterpart of `SpecCost.unrollAsc`. The
+chain lemma `c_eval_foldl_useq_chain` shows that a fold of cells carries a chain of states, and
+`SpecTriple.loopChain` and its endpoint-exact form `SpecTriple.loopChainKet` turn it into a rule for a
+block. The blind variants `c_eval_foldl_useq_chain_blind` and `SpecTriple.loopChainBlind` cover a loop
+over calls, and `SpecTriple.unrollAscKet` assembles the rule from the `for` in the artifact. The controls
+show that the step hypothesis is inhabited and needed.
+
+## Relation to the other rules
+
+| form     | resource (`SpecCost`)                 | semantic (`specTriple`)                         |
+|----------|---------------------------------------|-------------------------------------------------|
+| sequence | `SpecCost.seq`, `.seqAdd`             | `SpecTriple.seqBlind`, `.seqFull`, `.seqWriter` |
+| loop     | `SpecCost.unrollAsc`, `.unrollAscSum` | this file                                       |
+| frame    | none                                  | `frame_of_commuting_replacement`                |
+
+The sequence rules and the frame lemma are in `QParamSpec/QParam/QParamCompose.lean`. The typical
+consumer is a `Loop` gadget of `Gidney2025.prog`, one `for` over one call: `gLoop2` runs trip `u` as
+`gLoop2Step(D-1-u, …)` at classical base `cb + u*(2*D-2-u)`.
+
+## Shape of the rule
+
+There is no unrolling and no inlining: the trip count `m` is symbolic throughout and the cell is an
+arbitrary `g : Nat → BaseCom dim`. A `for` is not a Hoare loop with one invariant: `elab_forRange`
+turns it into `unrollAsc`, a left fold of distinct cells, and the trips genuinely differ. The
+invariant is therefore an indexed family `S k` with `{S k} g k {S (k+1)}`, the state-column analogue
+of the indexed contexts of `SpecCost.unrollAscSum`, hence `loopChain` rather than one invariant. The
+proof rests on `c_eval (Com.useq C₁ C₂) ρ` being definitionally `c_eval C₂ (c_eval C₁ ρ)`. The cell
+hypothesis is bounded (`k < m`), because trip `k` may address wires that only `k < m` keeps inside
+`dim`, so an unbounded hypothesis would be false of the lanes; `S` is indexed by `Nat`, never re-bound.
+
+## Map
+
+- §1 `c_eval_foldl_useq_chain`: exact steps, free of blocks, `Ctx` and `SpecBlock`.
+- §2 `SpecTriple.loopChain`: the block rule, over the fold `toBaseCom` emits.
+- §3 `SpecTriple.loopChainKet`: the endpoint-exact corollary.
+- §4 `c_eval_foldl_useq_chain_blind`: steps that hold only up to forgetting, with per-cell blindness;
+  §1 is its empty-forget-set instance (`chain_blind_generalises_chain`).
+- §5 `SpecTriple.loopChainBlind`: the form a loop over calls needs, since a callee's row pins its
+  state only up to the wires it never names.
+- §6 `SpecTriple.unrollAscKet`: assembled from the `Circ` `for` via `BasisRail.toBaseCom_unrollAsc`;
+  this is what a lane cites.
+- §V anti-vacuity: `hstep` is inhabited at a moving cell and load-bearing; `hblind` is inhabited.
+-/
 
 namespace FormalRV.QParamSpec.QParamSpec.Meaning
 
@@ -120,7 +100,7 @@ theorem c_eval_foldl_useq_chain_det {dim : Nat} (g : Nat → BaseCom dim)
   have e2 := c_eval_foldl_useq_chain g T Com.cskip ρ hT0.symm m hT
   rw [← e1, ← e2]
 
-/-! ## §2 THE BLOCK RULE
+/-! ## §2 The block rule
 
 The block's `∀` prefix is part of the claim (`specTriple` applies `underBinders`), so all three
 inputs sit UNDER the SAME binder list and are combined there by `underBinders_mp2` — the discipline
@@ -269,7 +249,7 @@ theorem c_eval_foldl_useq_chain_blind {dim : Nat} (g : Nat → BaseCom dim)
       rw [hsame]
       exact hstep n (by omega)
 
-/-! ## §5 THE BLIND BLOCK RULE — a loop over CALLS
+/-! ## §5 The blind block rule — a loop over calls
 
 This is the form `Gidney2025`'s `gLoop*`/`gUnloop*` rows need: the cell is a CALL whose callee
 has its own proved row, and that row constrains only the band it names.

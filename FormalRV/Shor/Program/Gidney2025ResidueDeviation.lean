@@ -1,25 +1,22 @@
-/-
-  FormalRV.Shor.Program.Gidney2025ResidueDeviation: the deviation of the truncated residue sum
-  (Gidney 2025, main.tex l.367-404, eq. deviated-sum-2), with an explicit constant.
-
-  The circuit adds `A` table entries `((s mod L mod N) >> t) mod T`, `T = N >> t`, in an
-  accumulator modulo `T`.  When the untruncated terms add up to `X` modulo `L` (`X < L`) and
-  `2^f · |L bmod N| < N`, the accumulated word is within cyclic distance
-
-      (2^f·(A + 1) + T·(A - 1)) / 2^f  ≤  A·(1 + (T + 1)/2^f) + 1
-
-  of `(X mod N) >> t` (`truncated_sum_deviation`, `truncated_sum_devDelta`).  The proof keeps the
-  cancellation between the `A` floor errors (each in `(-1, 0]`) and the wraps modulo `N` (each
-  adds `N mod 2^t < 2^t`, so `≥ 0`): their sum stays in `(-A, A)`, not `(-A, 2A)`.
-
-  `windowed_sum_deviation` is the statement for the windowed table of the residue number system,
-  and `contribOf_sum_deviation` joins it with the reconstruction `crt_sum_contribOf`.
--/
 import Mathlib.Tactic
 import FormalRV.Shor.Program.Gidney2025ResidueCRT
 import FormalRV.Shor.Program.Gidney2025ResidueDistance
 import FormalRV.Arithmetic.Windowed.WindowedArith
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Deviation bound for the truncated residue sum of Gidney 2025
+
+This module bounds the deviation of the truncated residue sum (Gidney 2025, main.tex l.367–404, eq.
+deviated-sum-2) with an explicit constant. The circuit adds `A` table entries
+`((s mod L mod N) >> t) mod T`, `T = N >> t`, in an accumulator modulo `T`; when the untruncated
+terms sum to `X` modulo `L` (`X < L`) and `2^f · |L bmod N| < N`, the accumulated word is within
+cyclic distance `devDelta A T f = A·(1 + (T + 1)/2^f) + 1` of `(X mod N) >> t`
+(`truncated_sum_deviation`, `truncated_sum_devDelta`). The proof keeps the cancellation between the
+`A` floor errors and the wraps modulo `N`, so their sum stays in `(-A, A)` (`dev_core`).
+`windowed_sum_deviation` is the statement for the windowed table of the residue number system, and
+`contribOf_sum_deviation` joins it with `crt_sum_contribOf`.
+-/
 
 set_option autoImplicit false
 

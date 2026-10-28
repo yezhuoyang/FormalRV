@@ -3,9 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop4Pair
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab5
 
 /-!
-The fourth loop as a stage of the branch invariant: its member labels are spectator-local off its
-accumulator rails, residue rail, address and product bands and record band, so its parsed row's
-member pairs move every admitted label.
+# The fourth loop as a branch-invariant stage
+
+This module makes the fourth loop a stage of the branch invariant: its member labels are spectator-local off
+its accumulator rails, residue rail, address and product bands and record band (`Spect4`; `lab0_spect4`), so
+its parsed row's member pairs move every admitted label (`l4_stage`).
 -/
 
 set_option autoImplicit false

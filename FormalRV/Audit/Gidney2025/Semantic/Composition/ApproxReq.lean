@@ -2,9 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TailStage
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesStage
 
 /-!
-The framed `gApproxModexp` row as parsed: its family columns, the approximate record width, the
-row's fuel (the prime loop's and the tail's alike), and its callees' `requires` at their call
-contexts from its own.
+# Parsed approximate modexp row, record width and fuel
+
+This module reads the framed `gApproxModexp` row `arow` as parsed: its family columns `famIn` and
+`famOut` with the writers `aIn` and `aOut` (`arow_assumes`, `arow_ensures`), the approximate record width
+`cWidthApprox(P)`, which is `n` primes' records and the tail's (`cwa_value`), and the row's fuel, the
+prime loop's and the tail's alike (`rowFuel_lin`, `aFuel`). It defines the tail's values `tv` and call
+context `ct`, both with the record base after the primes, from which the callees' `requires` at their
+call contexts are read off the row's own.
 -/
 
 set_option autoImplicit false

@@ -1,42 +1,29 @@
-/-
-  FormalRV.Framework.SurgeryReadout — Step 2 of the LDPC-PPM
-  correctness plan (`notes/topic-ldpc-ppm-correctness.md`): the
-  READOUT bridge from the decidable kernel condition of a qLDPC
-  code-surgery gadget to the Pauli-operator statement "the product
-  of the measured merged X-checks equals the target logical Pauli".
-
-  ## Where this sits
-
-  `LDPCSurgery.SurgeryGadget` carries the merged-code parity matrices
-  `merged_hx`/`merged_hz` (qianxu App. C, `main.tex:425`) and the
-  decidable structural verifier `verify_surgery_gadget`, whose
-  load-bearing clause is the kernel condition
-     `targets_logical_correctly : row_combination span_witness merged_hx
-                                   = target_pauli`
-  (i.e. qianxu's `⟨ℒ⟩ = f_X'^T ker(H_X'^T)`, restated as a GF(2)
-  row-span identity).  That clause is a fact about *bit vectors*.
-
-  This file lifts it to a fact about *Pauli operators*: under the
-  lowering `xRow` (X-support bitvector ↦ X-type PauliString), GF(2)
-  addition of supports IS Pauli multiplication (`xRow_vec_xor_ops`),
-  so the row-span identity says exactly that the product of the
-  `span_witness`-selected merged X-checks acts as the target logical
-  X-operator `P̄`.  This is the "back-end realization obligation"
-  that the QMeas measurement language (sibling paper) takes as the
-  axiom `transversal_X_is_logical_X` — here PROVED for the qLDPC
-  merged-code construction, code-generally (any data code).
-
-  Scope of THIS slice: the operator-support (`.ops`) statement —
-  i.e. *which* logical Pauli is measured.  The eigenvalue-extraction
-  (folding `apply_PPM` over the merged stabilizers, using the
-  `PPMUpdateInvariants` lemmas) and non-disturbance are the next
-  slice.  Phase/sign is +1 for X-type CSS checks; tracked separately.
-
-  No Mathlib.  Pure Bool / Nat / List + the PauliString algebra.
--/
-
 import FormalRV.PPM.Rules.PPMUpdateInvariants
 import FormalRV.QEC.LatticeSurgery.LDPCSurgery
+
+/-!
+# Operator-level readout of a qLDPC surgery gadget
+
+This module lifts the kernel condition `targets_logical_correctly` of a `SurgeryGadget`, a GF(2)
+row-span identity, to a statement about Pauli operators. Under the lowering `xRow` from X-support
+bit vectors to X-type Pauli strings, GF(2) addition of supports is Pauli multiplication
+(`xRow_vec_xor_ops`), so `surgery_readout_operator` shows that the product of the
+`span_witness`-selected merged X-checks (`selectedXProduct`) acts at the operator-support level as
+the target logical X-operator, for any data code. It also proves the length lemmas `vec_xor_length`
+and `row_combination_length`; `SurgeryCorrect` builds on it for the eigenvalue and non-disturbance
+statements.
+
+The kernel condition `row_combination span_witness merged_hx = target_pauli` is Cain–Xu's merging
+requirement `⟨ℒ⟩ = f_X'^T ker(H_X'^T)` (arXiv:2603.28627, App. C) for the merged-code parity
+matrices `merged_hx`/`merged_hz`. Proved here for any data code, it is the realization obligation
+that a logical measurement language would otherwise have to assume.
+
+Scope: the statement is about operator supports (`.ops`), that is, which logical Pauli is measured.
+It assumes the merged `H_X` is rectangular (every row of width `n`). Phases are not tracked: `xRow`
+gives every string phase `+`, the sign of an X-type CSS check; outcome signs, eigenvalue extraction
+and non-disturbance are left to `SurgeryCorrect`.
+-/
+
 namespace FormalRV.Framework.SurgeryReadout
 
 open FormalRV.Framework.PauliSem

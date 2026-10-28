@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Choice.ScopedChoiceLowering
 import FormalRV.Compile.Lowering.Scoped.ScopedEnvironment
 
-/-! Exact scoped parameter-choice syntax retains two complementary one-trip loops.
-Replay uses their actual binder-extended environments and restores the caller context. -/
+/-!
+# Syntax and decoding of scoped parameter choices
+
+This module gives the exact scoped parameter-choice syntax, which retains two complementary one-trip loops
+(`loop`, `loopTree`, `program`, `tree`, `budget`, `decoding`). `selected_spine` and `correct` show that replay
+uses their actual binder-extended environments and restores the caller context, and `thenProgram`, `thenTree`,
+`then_decoding`, `then_expands` and `correct_then` do the same for a choice followed by a tail.
+-/
+
 namespace FormalRV.Compile.ScopedChoiceSyntax
 
 open FormalRV.QParamPPM

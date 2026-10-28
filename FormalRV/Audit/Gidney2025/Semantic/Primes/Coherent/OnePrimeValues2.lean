@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunB
 
 /-!
-The accumulator word the fourth loop leaves: the input word plus the prime's window
-contributions, reduced modulo `trunc` (the loop adds each contribution modulo `trunc`).
+# The accumulator word after the fourth loop
+
+This module computes the accumulator word the fourth loop leaves (`A4_value`): the input word plus the
+prime's window contributions `accSum`, reduced modulo `trunc`, since the loop adds each contribution modulo
+`trunc`.
 -/
 
 set_option autoImplicit false

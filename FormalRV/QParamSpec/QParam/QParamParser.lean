@@ -1,34 +1,15 @@
-/-
-  FormalRV.QParamSpec.QParamParser — **THE PARSER FOR `FormalRV/QParamSpec/QParam/GRAMMAR.md`, LAYER 3.**
-
-  Layer 1 is `QParamExpr.lean` (§1 tower, §2 logic), layer 2 is `QParamAst.lean` (§6 state, §7
-  surface).  This file turns the concrete syntax into those types.
-
-  ## PRECEDENCE IS PARSED LOOSEST-FIRST, AND THE TABLE IS SORT-STRATIFIED
-
-  `GRAMMAR.md` §3, tightest first: `1` atoms · `2` `^` (right) · `3` unary `-` ·
-  `4` `* / // %` (left) · `5` `+ -` (left) · `6` `>>` (left) · `7` `⊕` (left) · `8` `⊗` (writer) ·
-  `9` comparisons (NON-assoc) · `10` `¬` · `11` `∧` (right) · `12` `∨` (right) · `13` `→` (right) ·
-  `14` `↔` (non-assoc) · `15` binders and `if`, bodies extending maximally right.
-
-  Two rulings in that table are load-bearing and are implemented literally:
-  * **`⊕` sits at 7, INSIDE the numeric levels.**  It used to sit looser than `=`, so `a ⊕ b = c`
-    parsed as `a ⊕ (b = c)` — feeding a proposition to an operator §2 says takes `0`/`1`-valued
-    NUMBERS.  Here `⊕` is split before the comparisons are reached, so it cannot see one.
-  * **`∧` and `∨` are RIGHT-associative.**  §3: *"A five-clause `requires` must denote
-    `a ∧ (b ∧ (c ∧ (d ∧ e)))`, because that is the shape every `obtain ⟨h₁,…,h₅⟩` in the proof tree
-    destructures."*  A left parse is a DIFFERENT TERM and would break every consumer.
-
-  `//` MUST be tested before `/`, and `≤`/`≥`/`≠` before `<`/`>`/`=`, or the longer token is
-  shredded by the shorter one.  That is the whole reason the split helpers take an ordered list.
-
-  ## WHAT THIS SUPERSEDES
-
-  `FormalRV/QParamSpec/Parser.lean` reads the PROGRAM sublanguage plus `requires`, over `GExpr`/`SProp`.  Its
-  spec half is superseded by this file; its program half is not, and the two must be merged in one
-  step rather than left as two live spec parsers.
--/
 import FormalRV.QParamSpec.QParam.QParamAst
+
+/-!
+# Parser for the spec language
+
+This module is layer 3 of the spec language: it parses the concrete syntax of `GRAMMAR.md` into the types
+of `QParamExpr` and `QParamAst`. It parses expressions by precedence, loosest first (`parseExpr`),
+propositions (`parseProp`), refusing banned tokens (`checkBanned`), then bands, writers and kets
+(`parseBand`, `parseWriter`, `parseKet`), the surface lines (`parseResource`, `parseAssertion`,
+`parseOutcomes`), multi-line logical lines, declarations, spec blocks and recursive `define` pairs, and
+whole files.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -37,7 +18,7 @@ namespace FormalRV.QParamSpec.QParamSpec.Parser
 
 open FormalRV.QParamSpec.QParamSpec
 
-/-! ## §0 SPLITTING, DEPTH-AWARE
+/-! ## §0 Splitting, depth-aware
 
 Depth counts `(`, `[`, `{`.  A ket's `⟩` is NOT a bracket — `|e⟩_q[a,b)` closes with `)` from the
 band, and the `|` … `⟩` pair is handled by the atom reader, not by depth. -/
@@ -245,7 +226,7 @@ private def asIndex (s : String) : Option (String × String) := Id.run do
       if !fullyBracketed rest '[' ']' then return none
       return some (nm, (rest.toList.drop 1 |>.dropLast).asString)
 
-/-! ## §1 THE EXPRESSION PARSER — levels 15 down to 1 -/
+/-! ## §1 The expression parser — levels 15 down to 1 -/
 
 /-- ORDER MATTERS in every list below: the LONGER token first, or `//` is shredded by `/`. -/
 private def mulToks : List String := ["*", "//", "/", "%"]
@@ -479,7 +460,7 @@ def checkBanned (s : String) : Except String Unit := do
   return ()
 
 
-/-! ## §4 KETS, BANDS AND WRITERS — `GRAMMAR.md` §6
+/-! ## §4 Kets, bands and writers — `GRAMMAR.md` §6
 
 A band closes with `)` when it is an interval (`q[0, n)`) and with `]` when it is a single wire
 (`q[ctl]`).  That asymmetry is the grammar's half-open-interval notation, not a typo, so the reader
@@ -585,7 +566,7 @@ partial def parseKet (pc : PCtx) (s : String) : Except String Ket := do
   | none => pure ()
   return .w (← parseWriter pc s)
 
-/-! ## §5 THE FIVE SURFACE LINES — `GRAMMAR.md` §7 -/
+/-! ## §5 The five surface lines — `GRAMMAR.md` §7 -/
 
 def resKeyOf : String → Except String ResKey
   | "toffoli"   => .ok .toffoli
@@ -743,7 +724,7 @@ def logicalLines (heads : List String) (ls : List String) : List String := Id.ru
   if !cur.trim.isEmpty then out := out ++ [cur]
   return out
 
-/-! ## §7 DECLARATIONS — `GRAMMAR.md` §4, §5 and §9.1 -/
+/-! ## §7 Declarations — `GRAMMAR.md` §4, §5 and §9.1 -/
 
 /-- `params a, b, c` / `amps α` — a comma- or space-separated name list. -/
 def parseNameList (s : String) : List String :=
@@ -777,7 +758,7 @@ def parseDefineHead (s : String) : Except String (RawDefine) := do
         | some (nm, args) => return { name := nm, args := args, second := [], body := body.trim }
         | none => throw s!"define head is not a call: {lhs}"
 
-/-! ## §8 SPEC BLOCKS — `GRAMMAR.md` §7 -/
+/-! ## §8 Spec blocks — `GRAMMAR.md` §7 -/
 
 /-- Read the `∀ v < e .` / `∀α .` prefix binders a spec block may open with, returning them and
     the remainder of the text. -/
@@ -861,7 +842,7 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
              , assumes := asm, ensures := ens, outcomes := outc, resource := res, given := given }
 
 
-/-! ## §8b FOLDING A RECURSIVE `define` PAIR INTO ONE FUNCTION
+/-! ## §8b Folding a recursive `define` pair into one function
 
 **26 OF THE CORPUS'S 280 `define`s ARE TWO SOURCE LINES FOR ONE FUNCTION** —
 `zeroBits(0, s) = 0` and `zeroBits(k+1, s) = zeroBits(k, s) + …`.  Parsing them as two entries is
@@ -943,7 +924,7 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
     | _ => throw s!"`define {nm}` has {group.length} declarations; expected 1 (plain) or 2 (recursive)"
   return (de, pde)
 
-/-! ## §9 THE FILE HARNESS — `GRAMMAR.md`'s "THE FILES"
+/-! ## §9 The file harness — `GRAMMAR.md`'s "the files"
 
 This reads the SPEC half of a `.prog` file: `params`, `amps`, `define`, and every `spec` block.
 The PROGRAM half (§9's gate/statement sublanguage) is `FormalRV/QParamSpec/Parser.lean`'s and is not
@@ -955,16 +936,12 @@ structure SpecFile where
   amps    : List String
   params  : List String
   defines : List RawDefine
-  /-- **THE FOLDED `define` TABLE — THE THING THAT USED TO BE THROWN AWAY.**
+  /-- **THE FOLDED `define` TABLE** — the value-level environment `collectDefines` computes.
 
-  Until 2026-08-21 this field did not exist and `parseSpecFile` wrote
-  `let (_, pde) ← collectDefines …`, discarding the value-level environment on the spot.  Only the
-  RAW text survived, in `defines` above.  The consequence was not a missing feature but a SILENTLY
-  FALSE READING: every consumer passed `de := []` to `SExpr.evalF`, whose `.app` arm is
-  `| none => 0` (`QParamExpr.lean:439`), and `parseAtom` emits `.app f ps` for ANY name without
-  checking it is declared.  So `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` parsed cleanly and
-  meant `Pr[…] = 0` — with no error and no warning.  Same class as the floored `outcomes`
-  comparison and the guessed record base. -/
+  Consumers evaluate against it.  Against `de := []`, `SExpr.evalF`'s `.app` arm is
+  `| none => 0` (`QParamExpr.lean`), and `parseAtom` emits `.app f ps` for any name without
+  checking it is declared, so `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` would parse cleanly and
+  mean `Pr[…] = 0` — with no error and no warning. -/
   defenv  : DefEnv
   /-- The proposition-valued `define`s.  These are EXPANDED at parse time (§8b), so unlike
       `defenv` they never needed to reach Lean — which is exactly why the value-level half's
@@ -1069,5 +1046,3 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
          , defenv := de, pdefenv := pde, specs := specs }
 
 end FormalRV.QParamSpec.QParamSpec.Parser
-
--- reparse-2026-08-29

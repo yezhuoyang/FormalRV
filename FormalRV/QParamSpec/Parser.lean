@@ -1,94 +1,5 @@
-/-
-  Exercise.Parser — **THE ONE SURFACE SYNTAX.**  `.prog` text ⟶ `Circ`.
-  ═══════════════════════════════════════════════════════════════════════════════════════════════
-
-  There is exactly ONE circuit language in this project and it is called `Circ`
-  (`FormalRV/Shor/Program/GateLang.lean`).  This module is its ONE concrete syntax.  There is no
-  second AST, no surface type, no elaboration step in between: `parseFile` produces `Circ` and
-  `GadgetDef`s directly, so every program in `Exercise/programs/*.prog` travels the one canonical
-  path — `Circ ──instantiate──▶ Circ ──toBaseCom──▶ BaseCom ──c_eval──▶`.
-  (`scripts/checks/check_semantics_rails.py` sees a `String → Except String _`, never a `Circ → _`, so
-  this is not a rail.)
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  §A  WHAT THIS GRAMMAR DELETED, AND WHY EACH DELETION IS SAFE
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  The previous grammar was the INVERSE OF `Circ.render`, the frozen debug printer.  That is why it
-  spoke in the legacy dialect.  Every one of the following productions is now GONE — writing one is
-  a parse error, not a deprecation warning:
-
-  | deleted spelling            | replaced by                | note |
-  |-----------------------------|----------------------------|------|
-  | `for i in 0 ..< n do`       | `for 0 <= i < n:`          | `..<` is gone; BOTH bounds are always written |
-  | `forH k in 0 ..< n do`      | `for 0 <= k < n headfirst:` | names the `seq` association it really is |
-  | `for k = n-1 down to 0 do`  | `for n > k >= 0:`          | descending, and it READS descending |
-  | `at offset m:`              | `@ shift(m):`              | `embed` IS the shift map (`Lang/EmbedIsAMap.lean`) — same notation as a placed call |
-  | `controlled by qubit q:`    | `ctrl q:`                  | |
-  | `reverse:` / `inv:`         | `uncompute g(…) @ m(…)`    | reversal is a modifier on a CALL, not a block: the direction rides on the callee's NAME and so is resolved where the body arrives |
-  | `unless p:`                 | `if not p:`                | one compile-time conditional form, with a real `not` |
-  | `if c[q]:`                  | `when q:`                  | `when` is the RUNTIME branch; `if` is the COMPILE-TIME one.  They no longer share a keyword |
-  | `measure(q) → c[k]`         | `measure q`                | see §C — the record index is no longer WRITABLE |
-  | `prims` header + `prim`     | — deleted outright —       | the canonical lowering refuses `prim`; nothing may use it |
-  | `calls` header              | — deleted outright —       | a call resolves against the file's OWN `gadget` blocks; an undefined callee is a parse error |
-  | `Rz(q, -π/2^k)`             | `Rz(q, k)`                 | the field is the DEPTH `k`; the phase `exp(−iπ/2^k)` is documentation, not syntax |
-
-  **TWO LEGACY SPELLINGS SURVIVE, MARKED, AND THEY ARE NOT AN EXERCISE-SIDE CHOICE.**
-  `headfirst` (`Circ.forRangeH`) and `n > k >= 0` (`Circ.forRangeDown`) exist because
-  `FormalRV/Shor/Program/Gadgets.lean` — FROZEN, shared with the Shor/GE2021/Gidney columns —
-  builds `majChain` / `umaChainRev` / `majChainInv` out of them, and `majChain`'s own docstring
-  says the head-first association is what "matches `cuccaro_maj_chain`'s seq association".  Only
-  `ShorLegacy.prog` names them (3 sites); the other four files are free of every legacy construct.
-  Removing them is `DEMOLITION.md` M2/M3 — a frozen-tree migration needing
-  `toBaseCom_forRangeH_c_equiv_forRange` and a `CostExpr.sumDown` collapse — not a parser change.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  §B  WHAT THIS GRAMMAR ADDED — the three declarations the design always had and no program used
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  ```
-  qubits  rec + n                       -- the PROGRAM's declared width
-  records n                             -- the PROGRAM's declared measurement-site budget
-  map shift(b)(i) = b + i               -- a NAMED wire map
-  gadget andChain[q: anc + n - 2, c: 0](n, anc):   -- gadget width and classical width
-    ...
-  mcz(n, anc) @ shift(off)              -- CALL-SITE PLACEMENT
-  ```
-  **A DECLARATION THAT IS NOT CHECKED IS DECORATION.**  `checkFile` (§6) is what makes these
-  load-bearing, and `Exercise/ParserCheck.lean` runs it on all five files:
-    * `c: K` — a gadget whose body has more than `K` measurement SITES is REFUSED
-      (`Err.tooManyRecords`).  This is a syntactic site count, not a slot namespace — see §C.
-    * `q: W` — every wire expression in the body is compared against `W`.  Closed cases are
-      DECIDED; symbolic ones are RETURNED as obligations (`Check.wireObligations`), never assumed.
-      The counts are pinned as theorems, so a body that grows a new unproved wire is a build break.
-    * a call to a gadget the file does not define is `Err.unknownGadget`;
-    * an argument-count mismatch against the callee's declared `params` is `Err.gadgetArity`;
-    * `@ m(...)` with the wrong number of map arguments is `Err.mapArity`, and an undefined map
-      name is `Err.unknownMap`.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  §C  `measure q` — WHY THE RECORD INDEX IS NO LONGER WRITABLE
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  `Circ.classicalOK` is `| .measure q c => q == c`, and `Circ.cif c` lowers to `Com.meas c` — it
-  RE-MEASURES wire `c`.  A record at a genuinely different address would therefore condition the
-  reset on an unrelated wire.  The old grammar let you write `measure(2) → c[7]`, i.e. it let you
-  write the defect down.  The new one has no place to put the second index: `measure q` emits
-  `Circ.measure q q` and `when q:` emits `Circ.cif q`.
-
-  ⇒ `Circ.classicalOK` is TRUE BY CONSTRUCTION for every `.prog` file, and
-  `Exercise/ParserCheck.lean` pins it for all five.  This is the same guarantee the prototype
-  elaborator's `elabCore_classicalOK` gave, obtained here by removing the syntax rather than by
-  checking it afterwards.
-
-  AND `records K` IS NOT A PRIVATE SLOT NAMESPACE.  It is the number of `Circ.measure` SITES the
-  body may contain (loops count once — the site, not the trip).  Stated plainly because the design
-  document once proposed a `s[0] … s[c-1]` namespace disjoint from the wires, and that is
-  unimplementable for exactly the reason above: there is ONE index space.
--/
--- 2026-08-22: were `Exercise.Core.*`.  The `Exercise/` -> `FormalRV/QParamSpec/` rename moved
--- the FILES (git records it R100 = content unchanged) but not the import lines inside them, so
--- this module was UN-BUILDABLE from the moment `Exercise/` disappeared.  It looked green only
--- because an olean built while `Exercise/` still existed was being replayed; deleting an unrelated
--- orphaned olean forced a re-derive and exposed it.  The NAMESPACE `Exercise.Parser` below is
--- deliberately left alone -- filename/namespace divergence is this repo's stated convention.
+-- The namespace `Exercise.Parser` below differs from the file path; filename/namespace
+-- divergence is this repo's convention.
 import FormalRV.QParamSpec.Core.Normalise
 import FormalRV.QParamSpec.Core.SpecAst
 -- **THE KET READER, IMPORTED RATHER THAN REBUILT.**  `assumes`/`ensures` carry the STATE
@@ -98,6 +9,44 @@ import FormalRV.QParamSpec.Core.SpecAst
 -- NO CYCLE: `QParamParser → QParamAst → QParamExpr → Mathlib`, and none of the three names this
 --   module.  A second ket AST here would be exactly the duplicate rail the one-grammar rule forbids.
 import FormalRV.QParamSpec.QParam.QParamParser
+
+/-!
+# Parser for the `.prog` surface syntax
+
+This module is the one concrete syntax of `Circ`: it parses `.prog` text directly into `Circ` and
+`GadgetDef`s, with no intermediate AST. It reads the declarations of a file (`GadgetDecl`, `ProgramDecl`,
+`ProgFile`), expands `define` as a macro, and parses index expressions (`parseExpr`), spec propositions
+(`parseSProp`), predicates (`parsePred`), wire maps, statements and whole files with their `spec` blocks
+and `define` declarations. Its declaration checks make the `q:` and `c:` widths and call names binding,
+so a violation is a parse error.
+
+## The canonical path
+
+There is no surface type and no elaboration step between text and `Circ`, so every `.prog` program
+travels one path: `Circ`, instantiated, then `Circ.toBaseCom` to `BaseCom`, then `c_eval`. Consumers
+enter through `parseChecked`, which is `parseFile` followed by `checkFile`.
+
+## Statement forms (§5)
+
+- Loops: `for lo <= v < hi:` (`Circ.forRange`), `for lo <= v < hi headfirst:` (`Circ.forRangeH`) and
+  `for hi > v >= 0:` (`Circ.forRangeDown`); both bounds are always written. The head-first and
+  descending forms exist because the shared gadgets of `Shor/Program/Gadgets.lean` (`majChain`,
+  `majChainInv`, `umaChainRev`) are built from them.
+- `if p:` / `if not p:`, with an optional `else:`, is the compile-time conditional; `when c[k]:` is
+  the runtime branch on a classical register slot; `ctrl q:` is quantum control.
+- Every gadget call carries a placement, `g(args) @ map(margs)` (`@ id()` for the identity), and a
+  pure `@ shift(b)` desugars to `Circ.embed`. Reversal exists only on a call,
+  `uncompute g(args) @ m(args)`; an `inv:` block and a placed block are refused.
+- `measure q -> c[k]` writes both the measured qubit and the record slot.
+- `Rz(q, k)` takes the depth `k`; the phase `exp(−iπ/2^k)` is documentation, not syntax.
+
+## What `checkFile` decides (§7)
+
+Every call resolves against the file's own `gadget` blocks at the declared arity
+(`Err.unknownGadget`, `Err.gadgetArity`); no body has more measurement sites than its `c:` declares
+(`Err.tooManyRecords`); every wire expression is compared with the enclosing `q:`, decided when both
+are closed and returned as an obligation otherwise, never assumed.
+-/
 
 namespace Exercise.Parser
 
@@ -175,7 +124,7 @@ instance : Inhabited GadgetDecl :=
 def GadgetDecl.toDef (d : GadgetDecl) : GadgetDef :=
   { name := d.name, params := d.params, body := d.body, doc := "" }
 
-/-! ### THE REFUSAL TYPE.
+/-! ### The refusal type.
 
 IT IS DECLARED HERE, ABOVE `ProgFile`, AND NOT AT §7 WHERE `checkFile` SPENDS IT.  Two
 things now need it before §7: `ProgFile` CARRIES the define-expansion refusals the parser
@@ -234,36 +183,34 @@ inductive Err where
   /-- ORIGINS THAT DISAGREE ON THEIR BASE VARIABLE: the unit has no single record base, so
       a caller has nothing to thread and the band is not one band. -/
   | recBaseAmbiguous (gadget : String)
-  /-- A RECORD ORIGIN UNDER A LOOP THAT DOES NOT MENTION THAT LOOP'S BINDER — 2026-08-19.
+  /-- A record origin under a loop that does not mention that loop's binder.
 
       `recWrites`' own docstring says a slot inside a loop "is one write, not one per trip", and
       `slotsInOrder`' says "trip `i` is the `i`-th measurement and writes slot `i`".  The second
-      sentence is only true when the slot expression NAMES `i`, and until now nothing checked it:
-      `for 0 <= i < n: measure i -> c[0]` passed every clause — one syntactic write site, one
-      slot expression, starting at the base — while writing the SAME record bit `n` times.  Since
+      sentence is only true when the slot expression names `i`, which this clause checks:
+      `for 0 <= i < n: measure i -> c[0]` passes the other clauses — one syntactic write site, one
+      slot expression, starting at the base — while writing the same record bit `n` times.  Since
       a write is an XOR into a zero slot, `n` trips leave the outcome scrambled and any `when` on
       it reads a bit that is `0` whenever `n` is even.
 
-      It is the SAME defect for a delegated origin: `for 0 <= k < m: g(cb)` hands every trip the
-      same base.  And it is direction-blind — `forRangeDown` has exactly the same hole, which is
-      why the descending arm could not be called "safe" merely because its FIRST-TRIP index fails
-      to normalise. -/
+      It is the same defect for a delegated origin: `for 0 <= k < m: g(cb)` hands every trip the
+      same base.  And it is direction-blind — `forRangeDown` has the same hole, so the descending
+      arm is not safe merely because its first-trip index fails to normalise. -/
   | recOriginLoopInvariant (gadget binder : String) (origin : GExpr)
-  /-- TWO RECORD ORIGINS THAT CAN BOTH RUN AND NAME THE SAME SLOT — 2026-08-19.
+  /-- Two record origins that can both run and name the same slot.
 
-      `program: g(4) @ id(); g(4) @ id()` was ACCEPTED: `recWrites`, `slotsInOrder`, `measSites`
-      and `slotExprsB` all lack a `.call` arm, so nothing between the checker and the callee's
-      `measure` could see that both instances open at record wire `4`.  Origins in the two arms
-      of a compile-time `.ite` are ALTERNATIVES and are NOT compared (`sameBranch`).
+      In `program: g(4) @ id(); g(4) @ id()` both instances open at record wire `4`; `recWrites`,
+      `slotsInOrder`, `measSites` and `slotExprsB` all lack a `.call` arm, so only this clause sees
+      it.  Origins in the two arms of a compile-time `.ite` are alternatives and are not compared
+      (`sameBranch`).
 
-      THIS IS THE COLLISION HALF OF THE SIBLING-CALL HOLE AND NOT THE WHOLE OF IT.  It fires on
-      origins that are SYNTACTICALLY the same slot after `normE`; it says nothing about siblings
-      that merely OVERLAP or leave a GAP (`g(cb)` then `g2(cb+500)`).  Partitioning needs a
-      symbolic slot COUNT per callee, and `c: K` is a base-relative TOP OF RANGE — three
+      This is the collision half of the sibling-call hole, not the whole of it.  It fires on
+      origins that are syntactically the same slot after `normE`; it says nothing about siblings
+      that merely overlap or leave a gap (`g(cb)` then `g2(cb+500)`).  Partitioning needs a
+      symbolic slot count per callee, and `c: K` is a base-relative top of range — three
       record-carrying gadgets declare no `c:` at all, `normE` has no ℕ-subtraction rules, and the
-      partition identities the shipped programs satisfy (`cb+1+(n-2) = cb+n-1`) are FALSE without
-      an `n ≥ 2` side condition the header grammar cannot express.  Stated here rather than left
-      to be discovered. -/
+      partition identities the shipped programs satisfy (`cb+1+(n-2) = cb+n-1`) are false without
+      an `n ≥ 2` side condition the header grammar cannot express. -/
   | recOriginsCollide (gadget : String) (slot : GExpr)
   /-- A `spec <unit>:` for a unit the file does not declare.  Without this the block is dead
       text: nothing would ever look it up, and a typo would be a spec attached to nothing. -/
@@ -280,11 +227,9 @@ inductive Err where
   /-- AN ARRAY READ IN A `requires` **THAT NAMES AN ARRAY THE FILE DOES NOT DECLARE**.
       `SProp.holds` takes an `ArrEnv`, and `GExpr.eval`'s `.idx` arm returns `0` for an absent
       table — the same silent-`0` vacuity as `specFreeName`.
-      NARROWED 2026-08-20.  This used to fire on ANY array read, on the ground that the Phase-1
-      consumers all passed `ArrEnv := []`.  `Exercise/Spec/Lookup.lean` now passes a REAL one
-      (`lookupAenv tbl = [("T", …)]`), so a read of a DECLARED array (`arrays T`) is honest and is
-      admitted; a read of an UNDECLARED name has no possible supplier — the `arrays` line is the
-      only thing a consumer can key its `ArrEnv` to — and is still refused, by this clause. -/
+      A read of a declared array (`arrays T`) is admitted, since a consumer can supply it (e.g.
+      `lookupAenv tbl = [("T", …)]`); a read of an undeclared name has no possible supplier — the
+      `arrays` line is the only thing a consumer can key its `ArrEnv` to — and is refused. -/
   | specArrayRead (unit name : String)
   /-- `dim` DECLARED AS A PARAMETER.  `GRAMMAR.md` §4: it is reserved and always in scope.
       `SProp.holds` binds it by CONSING at the front, so a `params dim` entry would be shadowed —
@@ -627,15 +572,12 @@ private def resolveCall (c : DefCtx) (nm : String) (argc : Nat) : ExpM (Option D
   match c.defs.find? (fun d => d.name == nm) with
   | none =>
       if c.allNames.contains nm then
-        -- **NOT A FORWARD REFERENCE — `c.defs` IS ALWAYS EMPTY IN THIS READER.**  The header
-        --   loop SKIPS every `define` body by design (its `GExpr` has no `Σ`, no `sqrt`, no `⊕`),
-        --   so a call from a `requires` to a name the file DOES declare fell into this branch and
-        --   was reported as "declared LATER" — of a define sitting a hundred lines ABOVE it.
-        --   Measured 2026-08-22: this refused `Lookup` (`posSeg`, declared :10, used :115) and
-        --   `Shor` (`BasicSetting`, :18, used :71), and a one-`define` file reproduces it.
-        --   The spec column has exactly ONE reader — `QParamParser` — and it resolves these names
-        --   properly; this reader owns the CIRCUIT.  An UNDECLARED name is still refused below,
-        --   so a typo is still caught.
+        -- Not a forward reference: `c.defs` is always empty in this reader.  The header loop
+        --   skips every `define` body by design (its `GExpr` has no `Σ`, no `sqrt`, no `⊕`), so a
+        --   call from a `requires` to a name the file declares lands in this branch (e.g.
+        --   `Lookup`'s `posSeg`, `Shor`'s `BasicSetting`) and is accepted here.  The spec column
+        --   has one reader — `QParamParser` — and it resolves these names; this reader owns the
+        --   circuit.  An undeclared name is refused below, so a typo is still caught.
         if c.self.isEmpty then pure () else note (.specDefineForwardRef c.self nm)
       else
         note (.specDefineUnknown c.unit nm)
@@ -847,7 +789,7 @@ where
     nothing can be recorded (`atom` THROWS on a call there rather than noting it). -/
 def parseExpr (s : String) : Except String GExpr := (parseExprIn none s).run' []
 
-/-! ## §2b SPEC PROPOSITIONS — `SpecTem/GRAMMAR.md` §2 and §3
+/-! ## §2b Spec propositions — `SpecTem/GRAMMAR.md` §2 and §3
 
 **ONE GRAMMAR, ONE PARSER.**  This is not a second parser: it is the same file reader, and the
 arithmetic inside every comparison is `parseExpr` above — the SAME `GExpr` a wire index is written
@@ -1255,16 +1197,14 @@ where
       -- translation and nothing else, which `Lang/EmbedIsAMap.lean`'s `MapTranslatesBy` is
       -- exactly the statement of.  A `table`/permutation map on a block is REFUSED rather than
       -- silently approximated.
-      -- WARNING: **THE PLACED BLOCK IS ILL SYNTAX -- OWNER RULING, 2026-08-31.**  `@ map` is a
-      -- POSTFIX on a gadget CALL (`GRAMMAR.md:645`: "`f(a) @ id()` is `(f(a)) @ (id())`"),
-      -- never a prefix header over a region.  It was accepted here as an undocumented extension
-      -- and used at 16 sites; all 16 are now written the supported way, and this production
-      -- REFUSES so the form cannot come back silently.
+      -- A placed block is not syntax.  `@ map` is a postfix on a gadget call (`GRAMMAR.md`:
+      -- "`f(a) @ id()` is `(f(a)) @ (id())`"), never a prefix header over a region, so this
+      -- production refuses it.
       --
-      -- THE REWRITE IS MECHANICAL AND NEEDS NO NEW CONSTRUCT.  To place a region at `base`:
-      --     a CALL keeps its arguments and takes the map      `g(args) @ shift(base)`
-      --     a GATE adds the offset to each of its WIRES       `CX(base+a, base+b)`
-      --     a RECORD SLOT is NOT shifted -- a placement addresses qubits, and the `c` register
+      -- To place a region at `base` without a new construct:
+      --     a call keeps its arguments and takes the map      `g(args) @ shift(base)`
+      --     a gate adds the offset to each of its wires       `CX(base+a, base+b)`
+      --     a record slot is not shifted -- a placement addresses qubits, and the `c` register
       --       is global (`Circ.place`'s `.measure`/`.cif` arms leave it alone).
       if head.startsWith "@ " then
         throw ("a placed BLOCK is not syntax: `@ map` is a POSTFIX on a gadget call. Put the map on the call (`g(args) @ shift(base)`) and add the offset to each gate wire (`CX(base+a, base+b)`); record slots are NOT shifted. Got: " ++ head)
@@ -1388,20 +1328,13 @@ where
             match ← argsOf inside with
             | [q, k] => return (Circ.Rz q k, rest)
             | _ => throw s!"Rz needs 2 arguments (`Rz(q, k)`, phase exp(-iπ/2^k)): {t}"
-          -- **A GADGET CALL WITHOUT A PLACEMENT IS REFUSED — OWNER RULING, 2026-08-22:
-          --   "@ map is a must!!  It cannot be omitted anywhere when calling a gadget."**
+          -- A gadget call without a placement is refused: `@ map` cannot be omitted anywhere
+          --   when calling a gadget (`GRAMMAR.md` §9.2, mandatory placement).
           --
           --   A bare `g(args)` does not say which of the caller's wires the callee's local wires
-          --   land on — the one question a call raises.  There is NO default.
-          --
-          --   THIS WAS BRIEFLY RELAXED, AND THE RELAXATION IS REVERTED.  `GRAMMAR.md` §9.5
-          --   had claimed "`@ id()` may be OMITTED; a bare call means identity placement", which
-          --   contradicted §9.2's "mandatory placement" — and the permissive reading won only
-          --   because the corpus had been written against it.  Silently supplying `MapExpr.idM`
-          --   is exactly the hazard `@map`-is-semantics names: an unwritten placement is an
-          --   UNCHECKED one, and a mis-landing would look like a correct program.  All 243 bare
-          --   calls in `FormalRV/QParamSpec/QParam/*.prog` now write `@ id()`, and the five
-          --   `Exercise/programs/*.prog` files always did.
+          --   land on — the one question a call raises.  There is no default: silently supplying
+          --   `MapExpr.idM` would make an unwritten placement an unchecked one, and a mis-landing
+          --   would look like a correct program.
           throw s!"a gadget call needs a PLACEMENT — write `{nm}(…) @ id()`, or the map that says \
                    where the callee's wires land.  `@ map` is mandatory (`GRAMMAR.md` §9.2): a \
                    bare call says nothing about which of this unit's wires the callee occupies, \
@@ -1512,7 +1445,7 @@ private def takeIndented (ind : Nat) : List String → List String × List Strin
     list was written to prevent. -/
 private def specLinesNotYet : List String := ["outcomes", "resource", "∀", "∃"]
 
-/-! ### A `define` DECLARATION — `SpecTem/GRAMMAR.md` §5 -/
+/-! ### A `define` declaration — `SpecTem/GRAMMAR.md` §5 -/
 
 /-- The index of the `)` matching the `(` at `i`. -/
 private def matchParen (cs : List Char) (i : Nat) : Option Nat := Id.run do
@@ -1593,7 +1526,7 @@ private def prefixBinders (t : String) : List String :=
     let nm := (String.mk (frag.trim.toList.takeWhile (fun c => c != '<' && c != '.'))).trim
     if nm.isEmpty then none else some nm)
 
-/-! ### `assumes` / `ensures` — READ BY `QParamParser`, NOT BY A SECOND READER
+/-! ### `assumes` / `ensures` — read by `QParamParser`, not by a second reader
 
 §6's state language (`Band` / `Writer` / `Ket` / `Assertion`) has exactly one reader in this tree,
 `FormalRV/QParamSpec/QParamParser.lean`, and these three helpers CALL it.  Nothing below defines a
@@ -1952,12 +1885,9 @@ partial def slotExprsB (bs : List (String × GExpr)) : Circ → List (List (Stri
     writes `k`.  A slot inside a LOOP is counted ONCE here — the loop body is one site — which
     is why a slot written inside a loop is one write, not one per trip.
 
-    **`partial` REMOVED 2026-08-31 — DELIBERATELY, AND IT IS THE ENABLING CHANGE.**  Every arm
-    recurses on a DIRECT subterm, so structural recursion accepts it as written; `partial` only ever
-    cost the equation lemmas.  Without them this function can be COMPUTED but never REASONED about,
-    and `Audit/PlacementFixesRecords.lean` needs induction on it to state the project-wide invariant
-    "no placement, anywhere, changes the slots a circuit writes".  Nothing about the returned value
-    changed. -/
+    Not `partial`: every arm recurses on a direct subterm, so structural recursion accepts it and
+    the equation lemmas exist.  The invariant "no placement, anywhere, changes the slots a circuit
+    writes" is stated by induction on it. -/
 def recWrites : Circ → List GExpr
   | .measure _ c => [c]
   | .seq a b | .ite _ a b => recWrites a ++ recWrites b
@@ -1965,8 +1895,8 @@ def recWrites : Circ → List GExpr
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => recWrites b
   | _ => []
 
-/-- **RECORD SLOTS READ** — every `when c[k]:`.  `partial` removed 2026-08-31 for the same reason
-    as `recWrites` above: the invariant is stated by induction, so the equations must exist. -/
+/-- **RECORD SLOTS READ** — every `when c[k]:`.  Not `partial`, for the same reason as
+    `recWrites` above: the invariant is stated by induction, so the equations must exist. -/
 def recReads : Circ → List GExpr
   | .cif c b => c :: recReads b
   | .cifPar _ _ c _ b => c :: recReads b
@@ -2245,7 +2175,7 @@ def dischargeWire (bs : List (String × GExpr)) (wire W : GExpr) : Option String
   | some r => some r
   | none   => bs.findSome? (fun (v, b) => dischargeAffine wire W v b)
 
-/-! ## §7b. THE RECORD BASE, ACROSS CALLS
+/-! ## §7b. The record base, across calls
 
 `slotsInOrder` has NO `.call` arm, so a unit that measures nothing and delegates everything showed
 an EMPTY slot list and the whole classical block was a no-op on it.  That is exactly the shape of
@@ -2253,26 +2183,22 @@ an EMPTY slot list and the whole classical block was a no-op on it.  That is exa
 check.  **A CALL IS A RECORD ORIGIN**, and its origin is the argument sitting at the callee's
 record-base parameter.
 
-**2026-08-19 — WHAT (1d) NOW DECIDES, AND WHAT IT STILL DOES NOT.**  The 2026-08-18 clause
-anchored ONE origin: the head of a flattened traversal had to equal the unit's base, and every
-other origin had to lie on that base's `+`/`-` spine.  Four things it accepted are now refused,
-each with a fixture in `ParserCheck` §11–§12 that used to pass:
+What (1d) decides, and what it does not.  Every record origin lies on the `+`/`-` spine of the
+unit's base, and four further cases are refused, each with a fixture in `ParserCheck` §11–§12:
 
-  (1d-0) a unit that OWNS records and declares no `c:` — `Err.undeclaredRecords` was reachable
-         only through `measSites`, which has no `.call` arm, so every DELEGATING unit was exempt;
-  (1d-i) a record origin under a loop that does not MENTION the loop's binder — the same slot on
+  (1d-0) a unit that owns records and declares no `c:`, including a unit that only delegates
+         (`measSites` has no `.call` arm);
+  (1d-i) a record origin under a loop that does not mention the loop's binder — the same slot on
          every trip, invisible to `slotWrittenTwice` because `recWrites` counts a loop body once;
   (1d-ii) two origins that can both run and open at the same slot;
-  (1d-iii) a compile-time `if` whose ELSE arm opens the register somewhere else — the old
-         traversal flattened `.ite` into `.seq`, so the head was always the THEN arm's.
+  (1d-iii) a compile-time `if` whose else arm opens the register somewhere else (`.ite` is not
+         flattened into `.seq`).
 
-**AND WHAT REMAINS OPEN, SAID PLAINLY RATHER THAN LEFT TO BE FOUND.**  (1d) anchors and
-de-duplicates the band; it does not PARTITION it.  `g(cb)` followed by `g2(cb+500)` is still
-accepted, with 499 dead slots, because deciding it needs a symbolic slot COUNT per callee:
-`c: K` is a base-relative TOP OF RANGE, `normE` has no ℕ-subtraction rules, and the partition
-identity `MeasAdder` satisfies (`cb+1+(n-2) = cb+n-1`) is FALSE without an `n ≥ 2` side condition
-the header grammar has no production for.  A check that could not fire on a symbolic base would be
-this clause restated, not a stronger one. -/
+Not decided: (1d) anchors and de-duplicates the band; it does not partition it.  `g(cb)` followed
+by `g2(cb+500)` is accepted, with 499 dead slots, because deciding it needs a symbolic slot count
+per callee: `c: K` is a base-relative top of range, `normE` has no ℕ-subtraction rules, and the
+partition identity `MeasAdder` satisfies (`cb+1+(n-2) = cb+n-1`) is false without an `n ≥ 2` side
+condition the header grammar has no production for. -/
 
 /-- The variable an offset expression is based at -- the LEFT SPINE of `+`/`-`.
     `sub` is on the spine because the OFFSET may itself be a subtraction: `LookupLegacy.prog` really
@@ -2310,8 +2236,7 @@ partial def callArgSites : Circ → List (String × List GExpr)
                 slot on every trip; see `Err.recOriginLoopInvariant`.
     * `path`  — the `.ite` branch trail, outermost first.  A compile-time `if` picks ONE arm, so
                 two origins whose paths DISAGREE are ALTERNATIVES and must not be compared with
-                each other.  The pre-2026-08-19 traversal flattened `.ite` exactly like `.seq`
-                and therefore had no way to say this. -/
+                each other; flattening `.ite` like `.seq` would lose this. -/
 structure RecOrigin where
   bs    : List (String × GExpr)
   loops : List String
@@ -2513,44 +2438,38 @@ def recBaseOf (rb : String → Option Nat) (d : GadgetDecl) : RecBase :=
                | []       => .literal
                | v0 :: vs => if vs.all (fun x => x == v0) then .literal else .ambiguous)
 
-/-! ## §7c. THE RECORD BAND ACROSS CALLS — **FINISHING A REPAIR THE SIBLING CLAUSE ALREADY HAS**
+/-! ## §7c. The record band across calls
 
-**A CALL IS A RECORD ORIGIN** — `recOriginsX` (`:2028` above) has said so since 2026-08-19,
-and clause (1d) has decided the BASE of a delegated band ever since.  Clauses (1b)
-(`firstUnwrittenRead`) and (1c) (`slotsInOrder`) never got the same arm, and the consequence was
-not a missing feature but a pair of **jointly unsatisfiable** requirements:
+A call is a record origin: `recOriginsX` (above) treats it so, and clause (1d) decides the base of
+a delegated band.  This section gives clauses (1b) (`firstUnwrittenRead`) and (1c)
+(`slotsInOrder`) the same call arm.  Without it the two are jointly unsatisfiable for a unit that
+delegates a band to a callee and reads it:
 
-* **(1b)** tested membership with `wr.contains`, i.e. RAW STRUCTURAL EQUALITY against the list of
-  slot expressions this unit's own literal `measure`s wrote.  A `when c[k]:` could therefore read
-  only a slot its OWN unit measured, spelled CHARACTER-IDENTICALLY.
-* **(1c)** flattened calls away entirely, so a callee-owned band was an invisible GAP and
-  consecutive literal `measure`s had to satisfy `normE (a+1) == normE b` ACROSS it.
+* (1b) would test membership with raw structural equality against the slot expressions this
+  unit's own literal `measure`s wrote, so a `when c[k]:` could read only a slot its own unit
+  measured, spelled identically;
+* (1c) would flatten calls away, so a callee-owned band would be a gap and consecutive literal
+  `measure`s would have to satisfy `normE (a+1) == normE b` across it.
 
-⇒ A unit could DELEGATE its band (and then never `when`-read it) or OWN it literally (and then
-every literal `measure` had to form one unbroken `+1` run).  **A unit that delegates a band to a
-callee AND reads it could not be expressed.**  `Gidney2025.prog` is written in exactly that
-shape: `gLoop4Step` reads `c[cb+2·(2^w4−w4)+4·f+1+b]` for `b < f+1`, which is precisely the band
-`mxDescending(f+1, accBase, 3, cb+2·(2^w4−w4)+4·f+1)` opens.  Fixing that read by INLINING the
-callee's `measure` (the only move (1b) admitted) makes (1c) fire on the same unit, because the
-conditional `lookupPP` + `gidneyCompare` own `(2^w4−w4)+f+1` slots BETWEEN the two literal
+`Gidney2025.prog` is written in that shape: `gLoop4Step` reads `c[cb+2·(2^w4−w4)+4·f+1+b]` for
+`b < f+1`, which is the band `mxDescending(f+1, accBase, 3, cb+2·(2^w4−w4)+4·f+1)` opens, and the
+conditional `lookupPP` + `gidneyCompare` own `(2^w4−w4)+f+1` slots between the two literal
 regions — no spelling makes that gap `+1`.
 
-**WHY THIS IS A NEW SIBLING RATHER THAN A MUTATION OF `recWrites`.**  `recWrites` returns a list
-of POINTS and its one other consumer is `slotWrittenTwice`, which compares those points with raw
-`==`.  Crediting a callee's band BASE there as if it were a written point would (i) claim one slot
+Why this is a new sibling rather than a change to `recWrites`.  `recWrites` returns a list of
+points and its one other consumer is `slotWrittenTwice`, which compares those points with raw
+`==`.  Crediting a callee's band base there as if it were a written point would (i) claim one slot
 where the callee owns many, and (ii) manufacture false `slotWrittenTwice` refusals on the `.ite`
-ALTERNATIVES that (1d-ii) deliberately exempts via `sameBranch`.  So the `.call` arm lives here, on
-a type that can carry a WIDTH, and `recWrites` keeps its narrow meaning.  Its docstring is amended
-to point here.
+alternatives that (1d-ii) exempts via `sameBranch`.  So the `.call` arm lives here, on a type that
+can carry a width, and `recWrites` keeps its narrow meaning.
 
-**WHAT THIS LAYER DOES NOT DO, SAID PLAINLY.**  `normE` COLLECTS NO LINEAR COMBINATION — it is a
-constant-folder with unit/zero laws and a proved `normE_eval`, and `…+2·ell+1+ell+1` and the
-arithmetically identical `…+3·ell+2` are DIFFERENT EXPRESSIONS to it.  It is NOT fixed here and
-deliberately so: it is the load-bearing lemma of `Core/PlacementLimit.lean` and the elaborator
-normalises placed wires with it, so a rewrite would need `normE_eval` re-proved and would move
-every elaborated `Circ` in the corpus.  Instead the band algebra below works on the `+` SPINE —
-which is how every `.prog` in the tree actually spells a running record base — and defers what it
-cannot align, exactly as `checkFile`'s wire clause defers `wire < W`. -/
+What this layer does not do.  `normE` collects no linear combination — it is a constant-folder with
+unit/zero laws and a proved `normE_eval`, and `…+2·ell+1+ell+1` and the arithmetically identical
+`…+3·ell+2` are different expressions to it.  It is not changed here: it is the load-bearing lemma
+of `Core/PlacementLimit.lean` and the elaborator normalises placed wires with it, so a rewrite
+would need `normE_eval` re-proved and would change every elaborated `Circ` in the corpus.  The band
+algebra below works on the `+` spine — which is how every `.prog` in the tree spells a running
+record base — and defers what it cannot align, as `checkFile`'s wire clause defers `wire < W`. -/
 
 /-- A record REGION: `[base, base + width)`.  A literal `measure` is a region of width `1`; a CALL
     is a region of the callee's own declared width.  `via` names the callee (`""` for a `measure`)
@@ -2654,9 +2573,9 @@ def sweepBand (v : String) (lo hi : GExpr) (bd : RecBand) : Option RecBand :=
       else none
 
 /-- **EVERY RECORD REGION A TERM OPENS — `measure` AND `.call` ALIKE.**  This is the `.call`
-    arm clause (1b) and clause (1c) were missing, credited through the argument sitting at the
-    callee's record-base parameter — exactly as `recOriginsX` (`:2028`) has done since
-    2026-08-19.  Loops are SWEPT (`sweepBand`), so a band opened per trip becomes one region. -/
+    arm of clauses (1b) and (1c), credited through the argument sitting at the callee's
+    record-base parameter, as in `recOriginsX`.  Loops are swept (`sweepBand`), so a band opened
+    per trip becomes one region. -/
 partial def recWriteBands (bt : BandTbl) (cons : List String) :
     Circ → List RecBand
   | .measure _ c => [⟨normE c, .lit 1, ""⟩]
@@ -3010,17 +2929,15 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     let wrs := recWrites body
     for k in wrs do
       if (wrs.filter (fun e => e == k)).length > 1 then throw (.slotWrittenTwice nm k)
-    -- **THE `.call` ARM — §7c.**  `firstUnwrittenRead` compared a read with `wr.contains`,
-    --      raw structural equality against this unit's OWN literal `measure` slots, so a `when`
-    --      on a DELEGATED band was refused however it was spelled.  `uncoveredReads` credits the
-    --      callee's region through the argument at its record-base parameter, exactly as
-    --      `recOriginsX` (`:2028`) has since 2026-08-19, and returns a VERDICT per read:
-    --        `false` — no write band even shares the read's `+` spine.  That is the dead branch
-    --                  clause (1b) has always caught, and it still refuses it.
+    -- The `.call` arm (§7c).  Raw structural equality against this unit's own literal
+    --      `measure` slots would refuse a `when` on a delegated band however it was spelled.
+    --      `uncoveredReads` credits the callee's region through the argument at its record-base
+    --      parameter, as `recOriginsX` does, and returns a verdict per read:
+    --        `false` — no write band even shares the read's `+` spine: a dead branch, refused.
     --        `true`  — a band could cover it but the offset is symbolic and undischarged.  Filed
     --                  as an obligation, the same treatment the wire clause gives `wire < W`.
-    --      NOT A WEAKENING OF THE CLOSED CASE: `dischargeSlotR` decides closed offsets against
-    --      closed widths numerically, so every refusal that was decidable before is decidable now.
+    --      `dischargeSlotR` decides closed offsets against closed widths numerically, so the
+    --      closed case is decided, not weakened.
     -- THE CONSUMER RULE.  A unit that writes NOTHING and reads a band based at one of its
     --      own formals does not own that band — its caller does.  Its reads are therefore not
     --      checked HERE; they are checked at every CALL SITE by `uncoveredCallReads`, which is
@@ -3075,14 +2992,12 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     --      control stays attributable to `slotsDoNotStartAtZero`: on an input both clauses can
     --      see, the older and narrower one must be the one that fires.
     let origs := recOriginsX recBase [] [] [] body
-    -- (1d-0) A UNIT THAT OWNS RECORDS MUST DECLARE A CLASSICAL WIDTH — 2026-08-19.
-    --        `Err.undeclaredRecords` existed but was reachable only through `measSites`, which
-    --        has no `.call` arm; so `gidneyMeasReverse[q: 3·n](n, cb)` — responsible for all `n`
-    --        record slots and declaring NO `c:` at all — passed.  `c:` DEFAULTS to `0`
-    --        (`parseGadgetHead`), so omission was legal by construction for every DELEGATING
-    --        unit.  The test is SYNTACTIC (`cw == .lit 0`) rather than `closedE`-guarded,
-    --        because the honest declarations here are symbolic (`c: cb+n`) and a value test
-    --        would skip exactly the units that need it.
+    -- (1d-0) A unit that owns records must declare a classical width.  `measSites` has no
+    --        `.call` arm, so a delegating unit such as `gidneyMeasReverse[q: 3·n](n, cb)` —
+    --        responsible for all `n` record slots — is caught here, through its origins.  `c:`
+    --        defaults to `0` (`parseGadgetHead`).  The test is syntactic (`cw == .lit 0`) rather
+    --        than `closedE`-guarded, because the declarations here are symbolic (`c: cb+n`) and a
+    --        value test would skip exactly the units that need it.
     unless origs.isEmpty do
       if cw == .lit 0 then throw (.undeclaredRecords nm (measSites body + origs.length))
     -- (1d-i) AN ORIGIN UNDER A LOOP MUST BE INDEXED BY THAT LOOP.  `for 0 <= i < n:
@@ -3209,5 +3124,3 @@ def nSeq : Circ → Circ
   | c => c
 
 end Exercise.Parser
-
--- reparse-2026-08-29

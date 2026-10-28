@@ -1,9 +1,15 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
-  Part 3/4: `adder_input_F` position-evaluation lemmas, the k=0 cascade base
-  case, and the last-bit bit-extraction helper. Builds on `SumfbTestBit`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit
+
+/-!
+# Input-state evaluation lemmas for the ripple-carry adder cascade
+
+This module evaluates the adder input state `adder_input_F n a b` at the read, target and carry positions:
+`adder_input_F_at_read_idx`, `adder_input_F_at_target_idx` and `adder_input_F_at_carry_idx` give the values
+under a `j < n` bound, and `adder_input_F_at_read`, `adder_input_F_at_target` and `adder_input_F_at_carry`
+carry the bound in the result instead. It proves `adder_input_F_at_first_bit_positions` for the five
+first-bit positions, the base case `Gidney.propagation_step_invariant_base_k0` of the cascade induction, and
+the last-bit bit-extraction helper `gidney_last_bit_post_state_in_bits`. It builds on `SumfbTestBit`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -11,25 +17,17 @@ open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ### Per-bit-step preservation lemma skeletons (Iter 160, 2026-05-13)
+/-! ### Input-state evaluation for the per-bit-step induction
 
-    Per the proof decomposition in AutoScript/goal.md, the
-    SQIR-style induction over n requires per-bit-step preservation
-    lemmas. Three step types (first / interior / last), each takes
-    a step-i invariant + the corresponding gate-step's classical
-    action (`gidney_first_bit_post_state`, etc.) and produces the
-    step-(i+1) invariant.
-
-    This tick STATES the three preservation lemmas as named
-    placeholders. Future ticks prove each (likely via case analysis
-    on `a_i`, `b_i`, `c_i` — each `Bool` has 2 values, so 8 inner
-    cases per step type, decide-able once unfolded).
-
-    These follow SQIR's MAJseq'_correct induction structure:
-    base case = first-bit-step preservation (analog of MAJ at i=0);
-    inductive step = interior-bit preservation (analog of MAJ at i+1).
-    Last-bit step is the n=n termination, no analog needed in SQIR
-    because Cuccaro is uniform. -/
+    The SQIR-style induction over `n` uses per-bit-step preservation
+    lemmas for three step types (first / interior / last); each takes a
+    step-`i` invariant and the gate step's classical action
+    (`gidney_first_bit_post_state`, etc.) and produces the step-`(i+1)`
+    invariant.  This follows SQIR's `MAJseq'_correct` induction: the
+    base case is the first-bit step (MAJ at `i = 0`) and the inductive
+    step the interior bits; the last-bit step has no SQIR analog
+    because Cuccaro is uniform.  The lemmas below evaluate the input
+    state these invariants start from. -/
 
 /-- **Preliminary lemma** (partial — bottom 3 positions only):
     `adder_input_F n a b` evaluates as expected at qubit indices
@@ -77,7 +75,7 @@ theorem adder_input_F_at_carry_idx
         | _ => false) = false
   rw [h_mod]
 
-/-! ### The UNCONDITIONAL forms
+/-! ### The unconditional forms
 
 The three lemmas above carry a `j < n` hypothesis and state the value under it.  The three below
 drop the hypothesis and carry the bound in the result instead, which is what a proof that has not

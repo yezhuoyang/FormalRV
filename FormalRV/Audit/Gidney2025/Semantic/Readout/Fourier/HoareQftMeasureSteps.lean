@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureState
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# State families and channels of the `gQftMeasure` readout
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps the label algebra of the `gQftMeasure` readout: the state family (`S`, `amp`, `state`,
+`preState`, `midState`), channels on a label family (`superOf_map`, `kick_superOf`), the kickback cells and
+the label reads the trip needs (`kickAct_kickR`, `kick_avoids_rec`), the gradient reindexing (`reindex`),
+the stage's Hadamard combination (`H_pair`, `H_vec`), and the record lists (`partialRecs`, `allRecs`). It
+does not prove the caller composition through callee bodies or callee-body locality; that composition is to
+be rebuilt through the parsed pre/postconditions.
 -/
 
 set_option autoImplicit false
@@ -17,7 +21,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cif_pair_channe
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket conj_outer)
 open FormalRV.QParamSpec.Hoare (writeCell_pair_clean ComAvoids)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_smul mix_append mix_nil cEval_mix XCov)
+open FormalRV.QParamSpec.Basis (mix mix_smul mix_append mix_nil cEval_mix XCov)
 open FormalRV.Examples.MeasAdder.Spec (cxA)
 open HoareAddNoCarryCoherent (cnot_pair XCov_of_avoids recs mem_recs addNoCarry_superposition)
 open HoareAddNoCarryLabels (addAct final_rest)
@@ -25,7 +29,7 @@ open HoareQftMeasureLowering (kickTrips adderRec kickCell kick trip trips comman
 open HoareQftStageContract (stageCom stage_avoids sqrt_two_ne_zero)
 open HoareQftMeasureState
 
-/-! ## §1 THE STATE FAMILY -/
+/-! ## §1 The state family -/
 
 /-- the index set after `s` stages: the unmeasured data word and the gradient value -/
 def S (Q : Inst) (s : Nat) : Finset (Nat × Nat) :=
@@ -55,7 +59,7 @@ theorem mem_S (Q : Inst) (s : Nat) (p : Nat × Nat) :
     p ∈ S Q s ↔ p.1 < 2 ^ (Q.w - s) ∧ p.2 < 2 ^ Q.g := by
   simp [S, Finset.mem_product]
 
-/-! ## §2 CHANNELS ON A LABEL FAMILY -/
+/-! ## §2 Channels on a label family -/
 
 theorem superOf_map {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
     (C : BaseCom dim) (π : (Nat → Bool) → Nat → Bool)
@@ -217,7 +221,7 @@ theorem kick_avoids_rec (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (i : Nat
     (.embedU _ ((BaseUCom.fresh_CNOT _ _ _).mp ⟨by unfold adderRec; omega,
       by unfold adderRec; omega⟩)) .cskip
 
-/-! ## §3 THE GRADIENT REINDEXING -/
+/-! ## §3 The gradient reindexing -/
 
 /-- a cyclic shift of the gradient index is the phase `ω(c)` -/
 theorem shift_sum {M : Type} [AddCommGroup M] [Module ℂ M] (Q : Inst) (PP : ℤ) (c : Nat)
@@ -284,7 +288,7 @@ theorem reindex (Q : Inst) (u : Nat) :
     rw [mul_assoc]
   rw [hV]
 
-/-! ## §4 THE STAGE -/
+/-! ## §4 The stage -/
 
 theorem amp_split (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x : Nat)
     (hx : x < 2 ^ (Q.w - 1 - u)) (k : Nat) :
@@ -375,10 +379,7 @@ theorem H_vec (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) :
   exact H_pair Q G u hu x hx k
 
 
-/-! ## §5 THE TRIP -/
-
-
-/-! ## §6 THE WHOLE UNIT -/
+/-! ## §6 The whole unit -/
 
 /-- the adder records of trips `1 … n` -/
 def partialRecs (Q : Inst) (n : Nat) : List Nat :=

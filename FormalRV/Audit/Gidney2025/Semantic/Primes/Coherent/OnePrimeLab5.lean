@@ -2,10 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab4
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 
 /-!
-The fourth loop on labels: at a label's canonical member (its word, the rail-1 residue word, the
-rail-1 accumulator word) the loop's member label is the unit's master label with the accumulator
-word replaced, so the loop admits the master label and moves it to the master label holding the
-loop's new accumulator.
+# The fourth loop on the unit's master label
+
+This module covers the fourth loop on labels: at a label's canonical member `canon4` (its word, the rail-1
+residue word, the rail-1 accumulator word) the loop's member label is the unit's master label with the
+accumulator word replaced (`l4_lab`), so the loop admits the master label and moves it to the master label
+holding the loop's new accumulator.
 -/
 
 set_option autoImplicit false

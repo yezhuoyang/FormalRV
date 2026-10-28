@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerControl
 
-/-! Parameter-choice composition for recursive receipts. Both arms reserve storage;
-the selected arm supplies actual histories. Only the redundant flat record cache is erased. -/
+/-!
+# Parameter-choice composition for recursive receipts
+
+This module composes parameter choices for recursive receipts: `certificate` builds the receipt of a choice
+and `output` its returned state. Both arms reserve storage, the selected arm supplies the actual histories,
+and only the redundant flat record cache is erased.
+-/
+
 namespace FormalRV.Compile.RecordCompilerChoice
 
 open FormalRV.QParamPPM

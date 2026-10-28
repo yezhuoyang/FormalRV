@@ -3,6 +3,19 @@ import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 
+/-!
+# Full-state phase rows of the masked-phase leaves
+
+This module proves the full-state phase rows of the masked-phase leaves. For `maskedPhaseFlips`
+(Gidney2025, CainXu2026), each `CZ` of the masked grid multiplies a word by `-1` when both of its wires
+hold `1`; the row keeps every word and records the sign (`mpf_pairAction`, `mpf_blockOf`,
+`mpf_rowActionOf`), stated over the gadget table, the define table and the spec block so each paper
+instantiates it with its own parse. For `maskedPhaseParity` (GE2021), cell `(mL, mH)` applies
+`CZ(ppLow + mL, ppHigh + mH)` once for every selected record that reads `1`, so the grid multiplies a
+word with record band `r` by the sign of `parityPhase` (`mppCount_word`); the row and parsed call are
+`mpp_block`, `mpp_rowAction` and `mpp_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

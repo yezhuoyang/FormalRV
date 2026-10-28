@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunwaysRow
 
+/-!
+# Parsed calls of `geFoldRunways` and `geUnfoldRunways`
+
+This module states the parsed rows of `geFoldRunways` and `geUnfoldRunways` (`foldP`, `foldQ`, with their
+binders, assumes and ensures) and their `requires` (`fa_geom`, `fa_req`). It proves each loop's parsed
+call from its per-runway rows: `fa_parsedCall` from the `geFoldOne` rows and `ua_parsedCall` from the
+`geUnfoldOne` rows, with the actions `fa_rowAction` and `ua_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

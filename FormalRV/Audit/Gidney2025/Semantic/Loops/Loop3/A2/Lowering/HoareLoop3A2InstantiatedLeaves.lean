@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Lowering
 
-/-! The candidate's actual leaf calls after QParam's literal argument substitution.
-The caller environment is arbitrary, including bindings shadowed by the callee parameters. -/
+/-!
+# A2 candidate's leaf calls after literal substitution
+
+This module lowers the candidate's actual leaf calls after QParam's literal argument substitution
+`substitution` of the formals `params`: the copies, the product, the subtraction, the readout, the
+release, the add-back and the inline table (`copy_lower`, `product_lower`, `subtract_lower`,
+`readout_lower`, `release_lower`, `back_lower`, `table_lower`). The caller environment is arbitrary,
+including bindings shadowed by the callee parameters.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -252,16 +252,34 @@ theorem bestBound_mem (S : Finset ℚ) (h : S.Nonempty) : bestBound S h ∈ S :=
 theorem bestBound_le (S : Finset ℚ) (h : S.Nonempty) : ∀ b ∈ S, bestBound S h ≤ b :=
   fun b hb => Finset.min'_le S b hb
 
-#verify_clean barrier_is_not_asynchronous
-#verify_clean layered_bound
-#verify_clean static_branch_worst_case
-#verify_clean minmax_ge_maxmin
-#verify_clean branch_costs_minmax
-#verify_clean zero_duration_keeps_order
-#verify_clean premature_consumer_refused
-#verify_clean coverage_refused
-#verify_clean factory_offset_carried
-#verify_clean factory_inventory_refused
-#verify_clean bestBound_mem
+/-! These results use only the standard axioms: Lean's `#print axioms`, pinned by `#guard_msgs` (the
+resource layer imports no proof gate). -/
+
+/-- info: 'FormalRV.Resource.Runtime.Regressions.barrier_is_not_asynchronous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in #print axioms barrier_is_not_asynchronous
+/-- info: 'FormalRV.Resource.Runtime.Regressions.layered_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms layered_bound
+/-- info: 'FormalRV.Resource.Runtime.Regressions.static_branch_worst_case' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms static_branch_worst_case
+/-- info: 'FormalRV.Resource.Runtime.Regressions.minmax_ge_maxmin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms minmax_ge_maxmin
+/-- info: 'FormalRV.Resource.Runtime.Regressions.branch_costs_minmax' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms branch_costs_minmax
+/-- info: 'FormalRV.Resource.Runtime.Regressions.zero_duration_keeps_order' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms zero_duration_keeps_order
+/-- info: 'FormalRV.Resource.Runtime.Regressions.premature_consumer_refused' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms premature_consumer_refused
+/-- info: 'FormalRV.Resource.Runtime.Regressions.coverage_refused' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms coverage_refused
+/-- info: 'FormalRV.Resource.Runtime.Regressions.factory_offset_carried' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in #print axioms factory_offset_carried
+/-- info: 'FormalRV.Resource.Runtime.Regressions.factory_inventory_refused' depends on axioms: [propext] -/
+#guard_msgs in #print axioms factory_inventory_refused
+/-- info: 'FormalRV.Resource.Runtime.Regressions.bestBound_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms bestBound_mem
 
 end FormalRV.Resource.Runtime.Regressions

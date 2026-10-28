@@ -1,35 +1,27 @@
-/-
-  FormalRV.PauliRotation.Compiler.GateBridge
-  ─────────────────────────────────
-  THE ARITHMETIC ENTRY POINT: compile the reversible Gate IR
-  (`FormalRV.Framework.Gate` — I/X/CX/CCX/seq, the language of EVERY
-  arithmetic gadget: Cuccaro, Gidney, ModularAdder, ModMult, ModExp,
-  Windowed, …) into the Pauli-rotation IR.  Toffoli-class circuits are
-  EXACTLY Clifford+T, so this compilation is exact — no approximation.
-
-      X q       ↦  X_q^{π/2}                                (1 rotation)
-      CX c t    ↦  the signed-π/4 triple (`cnotGate`)        (3 rotations)
-      CCX a b t ↦  H_t ; CCZ(sort₃ a b t) ; H_t              (13 rotations,
-                   7 of them π/8 — CCZ is symmetric, so operands sort)
-
-  Generic theorems — EVERY Gate-IR gadget inherits them by composition with
-  its existing `tcount`/`countToffoli` theorems:
-
-    • `gateRots_countPi8`   : rotation T-count = `Gate.tcount` ON THE NOSE
-    • `gateRots_length`     : #rotations = countX + 3·countCNOT + 13·countToffoli
-    • `gateRots_bounded`    : every emitted axis canonical, within
-                              `Resource.width g` (needs distinct operands)
-    • `gateRotSchedule_denote` : the ASAP-parallelized program denotes
-                              exactly the naive sequence
-    • `gateRotSchedule_countPi8` : … and scheduling keeps the T-count.
-
-  HONESTY: the correctness theorem is semantic preservation of the
-  compile+schedule pipeline against `seqDenote (gateRots g)`; the dictionary
-  leg (`seqDenote (gateRots g)` = the Gate's unitary, up to global phase) is
-  the known open item (`README.md`).
--/
 import FormalRV.PauliRotation.Compiler.Scheduler
 import FormalRV.Resource.GateCount
+
+/-!
+# Compiling the reversible Gate IR to Pauli rotations
+
+This module compiles the reversible `Gate` IR (`I`, `X`, `CX`, `CCX`, `seq`) into Pauli rotations:
+`gateRots` sends `X q` to one π/2 rotation, `CX` to the three rotations of `cnotGate`, and
+`CCX a b t` to `H_t ; CCZ ; H_t` with the CCZ operands sorted by `sort3`, and `gateRotSchedule`
+schedules the result in parallel layers. It proves that the π/8 count equals `Gate.tcount`
+(`gateRots_countPi8`), the rotation count `countX g + 3·countCNOT g + 13·countToffoli g`
+(`gateRots_length`), and that under `opsOK` every axis is canonical and within `width g`
+(`gateRots_bounded`). The schedule denotes the naive sequence `seqDenote (gateRots g)`
+(`gateRotSchedule_denote`), keeps the T-count (`gateRotSchedule_countPi8`) and has depth at most the
+sequence length (`gateRotSchedule_depth_le`); that the sequence equals the gate's unitary is not
+proved in this module.
+
+`Gate` is the language of the arithmetic gadgets (Cuccaro and Gidney adders, modular adders and
+multipliers, modular exponentiation, windowed arithmetic), and Toffoli-class circuits are exactly
+Clifford+T, so the compilation is exact; each gadget inherits these counts through its own `tcount` and
+`countToffoli` theorems. A `CCX` costs 13 rotations, 7 of them π/8; `CCZ` is symmetric, which is why its
+operands may be sorted. The dictionary leg, `seqDenote (gateRots g)` equal to the gate's unitary up to a
+global phase, is `gateRots_denote_applyNat`.
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -103,8 +95,8 @@ theorem gateRots_length (g : Gate) :
 
 /-! ## §3. Boundedness (the side condition of the semantic theorem). -/
 
-/-- NOT `private` SINCE 2026-08-30.  `GadgetLowering.lowerH_denote` needs exactly this side
-condition, and the alternative was a second copy of a six-line proof in another file. -/
+/-- Every rotation of `hGate q` has a strictly sorted axis of width at most `q + 1`.  Public
+because `GadgetLowering.lowerH_denote` needs exactly this side condition. -/
 theorem hGate_bounded (q : Nat) :
     ∀ r ∈ (hGate q).flatten,
       sortedStrict r.axis = true ∧ PauliProduct.width r.axis ≤ q + 1 := by

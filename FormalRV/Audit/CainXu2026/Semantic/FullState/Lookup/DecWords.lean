@@ -2,6 +2,18 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecodedQrom
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.GateFrame
 import FormalRV.QParamSpec.Basis.AscGateFrame
 
+/-!
+# Decoded lookup: words and states, bit by bit
+
+This module defines the words of Cain–Xu's decoded lookup and reads them bit by bit. It covers the copy
+band's blocks (`blk_lt`, `blk_cover`, `blk_inj`), the copy-band values `cvN` and `cvR` (after `r` doubling
+rounds), the flag values `fwN`, `fvJ` (after `j` levels) and `fvU` (inside an un-level), and the lookup's
+states `dqSt`: flag value, copy value and the entry XORed into the positions over the cleared input. Its
+lemmas read `dqSt` by region (`dq_cases`, `dqSt_flag`, `dqSt_copy`, `dqSt_pos`, `dqSt_slot`), show when a
+word is such a state (`eq_dqSt`, `dqSt_gate`) and that the cleared input is one (`dqSt_zero`). `DecLevel`
+builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

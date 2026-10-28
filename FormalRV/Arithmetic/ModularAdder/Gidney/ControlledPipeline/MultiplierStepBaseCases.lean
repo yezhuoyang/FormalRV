@@ -1,8 +1,20 @@
-/- ControlledPipeline — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.RippleCarryAdder
 import Mathlib.Data.Nat.Bitwise
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness
+
+/-!
+# Controlled Gidney modular adder correctness and multiplier base cases
+
+This module proves the correctness of the eight-step controlled Gidney modular adder and starts the
+multiplier proof. The step lemmas `controlled_step5_true` to `controlled_step8_true` follow the state when
+the control bit is set, giving `controlledModAddConstGate_correct_true` and then
+`controlledModAddConstGate_correct`: the target becomes `if controlBit then (x + c) % N else x` with all
+workspace restored. For the multiplier `modMultConstGate` it proves the unfolding lemmas, well-typedness
+on `adder_n_qubits (bits + 1) + multBits + 1` qubits (`modMultConstGate_wellTyped`), the zero-step base
+cases and `controlledModAddConstGate_commute_update_outer`, which lets each controlled adder commute past
+updates outside its read/write set. It is the first part of `Gidney.ControlledPipeline`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -184,7 +196,7 @@ theorem controlled_step8_true
   rw [h_eq, Nat.add_mod_right]
   exact Nat.mod_eq_of_lt h_mod_lt_pow
 
-/-- **Tick 6p HEADLINE — `controlBit = true` branch**.  When the
+/-- **`controlBit = true` branch.**  When the
 control bit is `true`, the full 8-step pipeline produces target =
 `(x + c) % N` with all workspace restored. -/
 theorem controlledModAddConstGate_correct_true
@@ -235,7 +247,7 @@ theorem controlledModAddConstGate_correct_true
   rw [collapse_flag_false_update_at_high (bits + 1) flagIdx controlIdx ((x + c) % N) true
         h_3_succ_flag]
 
-/-- **Tick 6 HEADLINE — full `controlledModAddConstGate_correct`**.
+/-- **Full `controlledModAddConstGate_correct`.**
 For any `controlBit`, the 8-step pipeline produces target =
 `if controlBit then (x + c) % N else x` with all workspace restored. -/
 theorem controlledModAddConstGate_correct
@@ -324,7 +336,7 @@ theorem modMultConstGate_wellTyped
   unfold modMultConstGate
   exact modMultConstGateAux_wellTyped bits N a multBits multBits hbits (le_refl _)
 
-/-! #### Tick 7a — base cases and a commute lemma for the multiplier step. -/
+/-! #### base cases and a commute lemma for the multiplier step. -/
 
 /-- Base case: the zero-step multiplier auxiliary gate is identity. -/
 theorem modMultConstGateAux_correct_zero

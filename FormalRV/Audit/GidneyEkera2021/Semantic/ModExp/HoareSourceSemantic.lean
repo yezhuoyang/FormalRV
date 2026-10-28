@@ -27,9 +27,12 @@ import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.QParamSpec.Hoare.PreparedComposition
 import FormalRV.QParamSpec.Basis.AncillaFreshness
 
-/-! The canonical parsed GE2021 source contract on every physical input satisfying
-its authored assumption. The source circuit and specification are selected by the
-maintained bindings; the precondition supplies all mathematical restrictions. -/
+/-!
+# The declared quantum width of the parsed GE2021 top contract
+
+This module proves `declared_quantum_width`: the parsed top block's declared quantum width is
+`ctrl + 1`, which supplies the physical record origin through `ctxOf`.
+-/
 
 set_option autoImplicit false
 

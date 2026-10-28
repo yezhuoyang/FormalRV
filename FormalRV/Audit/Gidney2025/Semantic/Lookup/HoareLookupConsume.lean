@@ -4,9 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-!
-Consume the actual coherent lookup row on a finite caller family. Fiber amplitudes retain
-interference between repeated labels. The conclusion determines a retained marginal; no
-distribution on the lookup's discarded records is inferred from the supplied Block.
+# Consuming the coherent lookup row on a caller family
+
+This module consumes the actual coherent lookup row on a finite caller family. Fiber amplitudes
+(`fiberAmp`) retain interference between repeated labels; `row_on_family` reads the result from the
+parsed row's `ensures` column, `row_on_superposition` admits every caller family with fresh product and
+record bands through the canonical index `canonical`, and `row_preserves_cells` derives the preserved
+cells from the source postcondition, including on its mixed output. The conclusion determines a retained
+marginal; no distribution on the lookup's discarded records is inferred from the supplied block.
 -/
 
 set_option autoImplicit false

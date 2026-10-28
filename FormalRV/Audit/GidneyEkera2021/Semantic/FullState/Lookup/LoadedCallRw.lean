@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRowRw
 
+/-!
+# The `requires` and layout of `gLaRwAtLoaded` with a folded source
+
+This module states the `requires` of `gLaRwAtLoaded` with a folded source register over values
+(`LRGeom`), derives the layout its five-row chain uses (`lr_lay`), and converts between the parsed
+`requires` and the decoded layout, entry bound and packed table law (`lr_geom`, `lr_req`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

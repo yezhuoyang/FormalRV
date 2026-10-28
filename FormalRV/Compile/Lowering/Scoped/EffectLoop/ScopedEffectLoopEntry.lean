@@ -2,9 +2,16 @@ import FormalRV.Compile.Lowering.Walk.Effect.EffectRecordFamilies
 import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedAllocation
 
-/-! Effect-based loop reentry retains producer origins and allocation reservations. Only
-possibly overwritten imports are weakened; resource positions and the actual cursor's active
-ports, records and reservation history remain those of the executed branch. -/
+/-!
+# Effect-based loop reentry with producer origins
+
+This module defines effect-based loop reentry (`entry`, with `port` and `record` masking), which retains
+producer origins and allocation reservations. Only possibly overwritten imports are weakened, while resource
+positions and the actual cursor's active ports, records and reservation history remain those of the executed
+branch (`port_move`, `record_move`, `placed_ports`, `placed_records`, `restore`, `allocated`, `ready`). The
+masking is idempotent (`port_twice`, `record_twice`, `entry_idempotent`).
+-/
+
 namespace FormalRV.Compile.ScopedEffectLoopEntry
 
 open TranslationValidation (Environment)

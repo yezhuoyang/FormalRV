@@ -1,10 +1,33 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Semantic.CopyWindow — `copyWindowTo`'s row.
-
-  The `Nat` model of `xorBitAt`/`copyWindow`, the four-`define` value chain, and the row itself.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 import FormalRV.QParamSpec.Hoare
+
+/-!
+# The `copyWindowTo` model and value chain
+
+This module builds the semantics of `copyWindowTo`, which copies window `j` of the exponent register onto
+the address register. It states the `Nat` model of the source defines `xorBitAt` and `copyWindow`
+(`xorBitAtN`, `copyWindowN`, with their bit lemmas), pins and evaluates the four defines `copySrc`,
+`copyTgt`, `xorBitAt` and `copyWindow`, three of them nested (`ge_copyWindow_lookup`,
+`ge_copyWindow_value`), and proves that the gadget's loop folds to `copyWindowN` (`copyWindow_fold_eq`).
+
+## The gadget and its block
+
+    gadget copyWindowTo[q: max(yBase + j*w + w, addrBase + w)](w, yBase, j, addrBase):
+      for 0 ≤ i < w:
+        CX(yBase + j*w + i, addrBase + i)
+
+    spec copyWindowTo:
+      ∀ f < 2^dim .
+        requires  0 < w
+                  ∧ (∀ i < w . ∀ i2 < w . copySrc(w, yBase, j, i) ≠ copyTgt(addrBase, i2))
+                  ∧ copySrc(w, yBase, j, w) ≤ dim ∧ copyTgt(addrBase, w) ≤ dim
+        assumes   {{ |f⟩_q[0, dim) }}
+        ensures   {{ |copyWindow(w, f, w, yBase, j, addrBase)⟩_q[0, dim) }}
+
+The disjointness clause of the `requires` is what `copyWindow_fold_eq` spends: the circuit reads the
+live state for its source while `copyWindow` reads the original `f`, and the two agree only because no
+earlier trip wrote a source wire.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -410,7 +433,7 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
         rw [show F + 2*N + 3 = (F + 2*N + 1) + 2 from by omega]
         exact ge_xorBitAt_value (F + 2*N + 1) c' _ _ _ _ _ _ hA1 hA2 hA3
 
-/-! ## §1d `copyWindowTo` — THE ROW, THROUGH §9d's DRIVER
+/-! ## §1d `copyWindowTo` — the row, through §9d's driver
 
     gadget copyWindowTo[q: max(yBase + j*w + w, addrBase + w)](w, yBase, j, addrBase):
       for 0 ≤ i < w:
@@ -472,5 +495,3 @@ theorem copyWindow_fold_eq (dim w yBase j addrBase jf : Nat)
       exact testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two jf _) hk
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

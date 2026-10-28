@@ -1,64 +1,43 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceModAddChain —
-  **THE NINE `gidney_modadd.prog` ROWS THAT WERE DEFERRED ON `gidAdder`, AND THE TWO ALIASES
-  THAT WERE REFUTED.**
-
-  **THE DEFERRAL WAS ALREADY BEATABLE WHEN IT WAS WRITTEN.**  `CorpusArithResourceModAdd` §7
-  refuses nine rows with ONE named blocker — *"`gidPropRevPatched` is a DESCENDING loop and THE
-  TREE HAS NO COST RULE FOR THAT SHAPE"* — and asks for exactly one thing to unblock them:
-
-  > the unblocking work is ONE rail lemma … or a shape bridge
-  > `unrollDown g n = unrollAsc (fun k => g (n-1-k)) n`
-
-  That bridge is `FormalRV.QParam.ExE.unrollDown_eq_unrollAsc_rev` (`ExE_Loops.lean:163`), stated
-  in those characters, and it already existed.  `CorpusArithResourceB` §7–§9 used it to close
-  `gidPropRevPatched`, `gidForwardFullRevPatched` and `gidAdder` PARAMETRICALLY.  So §7's blocker
-  was gone before §7 was read; this file is the nine rows falling out, as §7 predicted they would
-  (*"the nine rows are `cost_seq` compositions over §5/§6 and the seven §5c leaves"*).
-
-  **AND THE `HANDOFF_RESOURCE.md` §3 ENTRY FOR THE TWO ALIASES IS WRONG IN THE OTHER
-  DIRECTION.**  It calls `cmaGidneyBackend` / `mrGidneyBackend` a *"two-number fix"* — `toffoli`
-  and `t`.  It is a FOUR-key fix.  `CorpusArithResourceSmall` §4a, the file the handoff points at,
-  proves the deeper half itself: at `bits = 6` the declared `clifford` had to equal BOTH `293`
-  (`N=63, cst=31`) and `275` (`N=32, cst=1`), so no expression in `bits` alone can be right.  The
-  repair is the one the aliases' own margin already mandates — *carry the callee's contract
-  VERBATIM* — i.e. `ctrlCliff(bits+1, N, cst)`, which is popcount-sensitive and reproduces all six
-  measured points.  §9 proves the corrected column and KEEPS §4a's refutation of the old numbers.
-
-  **NO NEW LOOP INDUCTION, AND NO SECOND COPY OF ONE.**  Everything here is `cost_seq` over
-  rules that already exist:
-    * `CorpusArithResourceB.gadder_cost`        — the whole adder, at all `n ≥ 2`;
-    * `CorpusArithResourceModAdd.maPrepConst_cost` / `maPrepMasked_cost` — the two bitmask loops;
-    * `CorpusArithResourceModAdd.popc_app_eval`  — the `popc` define, evaluated.
-
-  **§0 IS THE CONSOLIDATION THAT MADE IT FINITE.**  `gadder_cost` is stated over `gidney.prog`'s
-  `prog_env`; every row here lives in `gidney_modadd.prog`'s.  Those are DIFFERENT `GadgetEnv`
-  terms, and re-proving the adder over the second one would have been a ~400-line second copy of a
-  rail that was just consolidated to one.  It is not needed: `use` splices the callee file
-  textually (`Core/SourceLoad.expandUses`), so the gidney gadgets sit FIRST in both lists, every
-  `GadgetEnv.find` agrees, and `elabAt` on the `gidAdder` subtree is DEFEQ across the two envs —
-  at a symbolic width AND a symbolic fuel.  `gadder_cost_maG` is therefore `gadder_cost` itself,
-  applied.  §9 does the same thing again for the two alias files' envs.
-
-  **WHY THE ROWS ARE WRITTEN AT `bits = m+2` / `bits = m+1`.**  That IS each row's own
-  `requires` (`2 ≤ bits` for the three adders, `1 ≤ bits` for the modular ones), and it is FORCED,
-  not chosen: `gidAdder` reaches `gidForwardProp(n-1)` through a TRUNCATED subtraction, so at a
-  symbolic `bits` there is no closed elaboration to price.  It also dissolves `SExpr.sub` — the
-  declared `addCliff(n,c) = (8n - 6) + 2*popc(n,c)` is TRUE subtraction over ℂ while `Cost.cliff`
-  is ℕ, and at `n = m+2` the ℕ side is already `8m+10`.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops` dispatches to
-  `True`; the `trivial`s below are one per line so that stays visible.  Every row here also
-  declares `ops` as an `addOps` / `ctrlOps` sum and NONE of it is proved.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `gidney_modadd.prog`, `ctrlmodadd.prog` or `modaddreg.prog`, touch THIS file or the `rfl` parse
-  pins silently keep the OLD parse.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceB
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAdd
+
+/-!
+# Resource rows for the `gidAdder`-based gadgets of `gidney_modadd.prog` and two aliases
+
+This module closes the resource rows `maAddConst`, `maCondAdd`, `maSubConst`, `maModAddDirty`,
+`maFlagUncompute`, `maModAddConst` and `maCtrlModAddConst` of `ModularAdder/gidney_modadd.prog` as
+`cost_seq` compositions over `CorpusArithResourceB.gadder_cost` and `CorpusArithResourceModAdd`'s
+`maPrepConst_cost`, `maPrepMasked_cost` and `popc_app_eval`, with the bridges `addCliff_app_eval` and
+`ctrlCliff_app_eval` for the `.prog`'s defines. `gadder_cost_maG` is `gadder_cost` itself, because
+`use` splices `gidney.prog` first so `elabAt` on the `gidAdder` subtree is defeq across the two envs;
+the rows are stated at `bits = m+2` or `bits = m+1`, their own `requires`. §9 proves the corrected
+column of the aliases `cmaGidneyBackend` (`ctrlmodadd.prog`) and `mrGidneyBackend` (`modaddreg.prog`),
+which carry the callee's `ctrlCliff(bits+1, N, cst)`, and refutes their old `clifford` line
+(`cma_refutes_the_old_clifford_at_six_A`, `mr_refutes_the_old_clifford_at_six_A`). The `ops` key is not
+proved, and `maModMultConst` and `maModMultInPlace` are closed in `CorpusArithResourceModMultFold`
+(§11).
+
+## Conventions
+
+The width is `bits = m+2` for the three adders `maAddConst`, `maCondAdd` and `maSubConst`
+(`requires 2 ≤ bits`) and `bits = m+1` for the modular rows (`requires 1 ≤ bits`). The shape is
+forced: `gidAdder` reaches `gidForwardProp(n-1)` through a truncated subtraction, so at a symbolic
+`bits` there is no closed elaboration to price. It also removes the subtraction mismatch: the declared
+`addCliff(n,c) = (8n - 6) + 2*popc(n,c)` is true subtraction over ℂ while `Cost.cliff` is ℕ, and at
+`n = m+2` the ℕ side is already `8m+10`.
+
+The transport in §0 works because `use` splices the callee file textually (`expandUses`), so the
+`gidney.prog` gadgets come first in both gadget lists and every `GadgetEnv.find` agrees, at a
+symbolic width and a symbolic fuel; re-proving the adder over the second env is not needed. No new
+loop induction is written: every row is a `cost_seq` over existing cost lemmas.
+
+## Rebuilding
+
+`gidney_modadd.prog`, `ctrlmodadd.prog` and `modaddreg.prog` are not Lean dependencies: editing them
+does not invalidate this module's olean. After editing one of them, change this file, or the `rfl`
+parse pins keep the old parse.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModAddChain
@@ -74,7 +53,7 @@ open FormalRV.QParamSpec.CorpusArithResourceB (gadder_cost)
 
 set_option maxHeartbeats 4000000
 
-/-! ## §0 THE TRANSPORT -/
+/-! ## §0 The transport -/
 
 theorem gadder_cost_maG (m F : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt maG [] (F+17) env
@@ -90,7 +69,7 @@ theorem evalF_linv (de : DefEnv) (F : Nat) (c : Ctx) (v : String) (a N r : Nat)
   rw [evalF_mul_any, evalF_lit_any, evalF_var_any, hn]
   exact_mod_cast h
 
-/-! ## §0b THE `addCliff` BRIDGE -/
+/-! ## §0b The `addCliff` bridge -/
 
 open FormalRV.QParamSpec.CorpusArithResourceB (evalF_lin_sub)
 open FormalRV.QParamSpec.BasisRail (valN_sub valN_pow)
@@ -1092,7 +1071,7 @@ theorem maCtrlModAddConst_refutes_the_old_onetwentythree (F : Nat) (c : Ctx)
   maCtrlModAddConst_refutes_a_wrong_clifford F c 1 3 1 hb hN hc (by decide) (by decide)
     { cliff := 123 } (by decide)
 
-/-! ## §9 THE TWO REFUTED ALIASES — `cmaGidneyBackend` AND `mrGidneyBackend`
+/-! ## §9 The two refuted aliases — `cmaGidneyBackend` and `mrGidneyBackend`
 
 **WHAT WAS WRONG, AND WHY "TWO-NUMBER FIX" UNDERSTATES IT.**  Both files carry ONE gadget whose
 body is `maCtrlModAddConst(bits, N, cst, ctl, flag) @ id()` — the identity placement, formals
@@ -1357,7 +1336,7 @@ theorem mr_refutes_the_old_clifford_at_six_B (F : Nat) (c : Ctx)
   mr_refutes_a_wrong_clifford F c 5 32 1 hb hN hc (by decide) (by decide)
     { cliff := 283 } (by decide)
 
-/-! ## §10 THE MEASUREMENTS, AT HELD-OUT POINTS
+/-! ## §10 The measurements, at held-out points
 
 Every closed form above was proved PARAMETRICALLY, but a parametric proof of the wrong statement
 is still wrong.  These price the elaborated call by `rfl` at concrete parameters and agree with the
@@ -1410,57 +1389,32 @@ example : Circ.cost? [] [] (FormalRV.QParam.elabAt mrG [] 29 []
       [GExpr.lit 6, GExpr.lit 63, GExpr.lit 31, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
   = some { t := 504, toff := 72, cliff := 293, rot := 0, meas := 0 } := rfl
 
-/-! ## §11 WHAT THIS FILE DOES **NOT** CLOSE
+/-! ## §11 What this file does not close
 
-**`maModMultConst` AND `maModMultInPlace` ARE STILL OPEN, AND THE BLOCKER IS A NAMED RAIL HOLE
-— NOT "one more step".**  (An earlier revision of this section said "one step, not a rail hole".
-That was wrong, and it was wrong in exactly the way §7 of `CorpusArithResourceModAdd` was wrong:
-asserted from the shape of the goal instead of measured.  Corrected here.)
+`maModMultConst` and `maModMultInPlace` are not closed here; `CorpusArithResourceModMultFold`
+closes them.  Their `clifford`/`ops` cells are `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)`,
+a parsed `Σ` over a `define` whose argument moves with `k`.  The spec side uses `evalF_sum_nat`,
+which is fuel- and binder-general, with §8's `ctrlCliff_at_bits_succ` as the summand, and
+`Meaning.sum_map_range_eq_finset_sum` to join the `List` and `Finset.range` sums.  The cost side
+needs a loop rule whose cell is a call: `cost_call_forRange_sum` elaborates the cell under
+`("k", …) :: eenv` but prices it under `lenv`, while every `_cost` lemma here, including §7's, uses
+one env in both positions, so none of them instantiates its cell hypothesis directly.
+`CostEnvCongr.costN?_env_congr` (on a ground circuit `costN?` ignores its `VarEnv`) and
+`CostCallLoop.cost_cell_transport` bridge the two forms.
 
-The `clifford`/`ops` cells are `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)` — a parsed `Σ`
-over a `define` whose argument moves with `k`.  **THE SPEC SIDE IS REACHABLE**: `evalF_sum_nat`
-(`QParamEval.lean:295`) is fuel- and binder-general, §8's `ctrlCliff_at_bits_succ` is the summand,
-and `Meaning.sum_map_range_eq_finset_sum` (`QParamCompose.lean:175`) bridges its `List`-sum answer
-to the `Finset.range` sum the cost rule produces.
+The `ops` key, declared by every row here (as `addOps` / `ctrlOps` sums), dispatches to `True` in
+`specCostOK`; it is not proved.
 
-**THE COST SIDE IS BLOCKED ON AN ENV MISMATCH, AND IT BLOCKS EVERY "LOOP WHOSE CELL IS A CALL
-WITH A PROVED COST LEMMA" IN THIS TREE.**  `Grover.cost_call_forRange_sum` takes TWO environments
-and its cell hypothesis is
+The column is not tied to `specSat`.  `specCostOK` takes a bare `Cost`, so a proved column says
+that the block accepts a cost the parse really prices.  Each `<g>_cost` / `<g>_specCostOK` pair is
+stated at the same `Cost` term so that connecting them is plumbing, but `specSat` for these rows
+is not proved here.
 
-    hcell : ∀ k, (elabAt genv aenv f ((v, lo.eval eenv aenv + k) :: eenv) cell).costN? 0 lenv aenv
-              = some (x k)
+Nothing here is a state row.  `Circ.cost?` walks the elaborated `Circ` directly: no `toBaseCom`, no
+`Gate`, no basis action.  The `max(…)` headers these gadgets carry block `specTriple`, which is a
+different obligation in a different file. -/
 
-— the cell is ELABORATED under `("k", …) :: eenv` but PRICED under `lenv`.  Every `_cost` lemma in
-this tree, including §7's, is stated with ONE env in both positions
-(`Circ.cost? env [] (elabAt … env …)`), so none of them instantiates `hcell`.  The rows below it —
-`maPrepConst`, `maPrepMasked` — do not hit this because their cells are PRIMITIVES, whose cost is
-`rfl` at any env; the defect only appears once the cell is a call.
-
-⇒ **the missing lemma, as a statement**:
-
-    theorem costN?_env_congr (n : Nat) (aenv : ArrEnv) (e₁ e₂ : VarEnv) (c : Circ)
-        (h : <c contains no env-reading node>) : c.costN? n e₁ aenv = c.costN? n e₂ aenv
-
-`Circ.costN?` reads its `VarEnv` in exactly three arms (`GateLang.lean:1997`): `.Rz` (via
-`k.eval env aenv`), `.ite` (the predicate) and the loop bounds.  The hypothesis **cannot** be
-`isGround` — §7b′ records that `isGround (elabAt … f env c)` is not computable at a SYMBOLIC width,
-which is precisely where these rows live.  It has to be structural.  The alternative fix is to give
-`gadder_cost` and the §1–§7 chain a second env parameter throughout; that is a wider edit and it
-touches `CorpusArithResourceB`, another lane's file.
-
-**FIVE KEYS OF SIX.**  `ops` is declared by every row here (as `addOps` / `ctrlOps` sums) and
-`specCostOK` dispatches it to `True`.  Not proved, not claimed.
-
-**THE COLUMN IS NOT WELDED TO `specSat`.**  `specCostOK` takes a BARE `Cost`, so a green column
-says "the block accepts this cost, and the parse really prices it".  Each `<g>_cost` /
-`<g>_specCostOK` pair is stated at the SAME `Cost` term so the weld is plumbing — but `specSat`
-still has zero uses repo-wide.
-
-**NOTHING HERE IS A STATE ROW.**  `Circ.cost?` walks the elaborated `Circ` directly: no
-`toBaseCom`, no `Gate`, no basis action.  The `max(…)` headers these gadgets carry block
-`specTriple`, and that is a different obligation in a different file. -/
-
-/-! ## §12 THE AXIOM GATE -/
+/-! ## §12 The axiom gate -/
 
 #print axioms gadder_cost_maG
 #print axioms addCliff_app_eval

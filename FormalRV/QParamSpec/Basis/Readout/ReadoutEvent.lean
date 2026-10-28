@@ -3,9 +3,15 @@ import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Verifier.ProofGate
 
 /-!
-The existing parsed record-event probability is a selected computational-basis diagonal
-sum. Physical wire values are decoded with the framework's `nat_to_funbool`; record values
-retain the specification's little-endian `Nat.testBit` convention.
+# Parsed record-event probabilities as diagonal sums
+
+This module shows that the existing parsed record-event probability is a selected computational-basis
+diagonal sum: band projectors are diagonal (`bandProj_eq_diagonal`, `bandReadsProb_eq_diagonal_sum`,
+`window_pattern_iff`), and `eventProbAtWidth_eq_diagonal_sum`, `eventProbAtWidth_eq_diagonal_reading` and
+`eventProb_re_eq_selected_sum` give the parsed event probability as a selected diagonal event. Physical
+wire values are decoded with the framework's `nat_to_funbool`; record values retain the specification's
+little-endian `Nat.testBit` convention (`bitWord_eq_foldl`, `evalF_bandRead_eq_bitWord`, `bitWord_congr`,
+`bitWord_subwindow`).
 -/
 
 set_option autoImplicit false

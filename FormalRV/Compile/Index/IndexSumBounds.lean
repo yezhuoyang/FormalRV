@@ -1,8 +1,15 @@
 import FormalRV.Compile.Index.IndexNormalization
 
-/-! A conservative inequality checker for natural sums. Matching symbolic terms are
-consumed with their multiplicities; subtraction, table lookups and powers remain opaque.
-This handles repeated recursive resource summaries without assuming their values. -/
+/-!
+# Conservative inequality checker for natural-index sums
+
+This module defines `check`, a conservative inequality checker for natural sums of `IdxExpr`: after
+normalization, matching symbolic terms of the left side are consumed from the right side with their
+multiplicities (`consume`, `consumeAll`); subtraction, table lookups and powers remain opaque. `check_sound`
+proves that an accepted pair satisfies `a.eval ≤ b.eval` under every environment, which handles repeated
+recursive resource summaries without assuming their values.
+-/
+
 namespace FormalRV.Compile.IndexSumBounds
 open FormalRV.QEC.Parametric (IdxExpr)
 open IndexNormalization

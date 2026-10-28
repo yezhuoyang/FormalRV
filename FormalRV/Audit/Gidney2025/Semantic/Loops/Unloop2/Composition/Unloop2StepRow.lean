@@ -1,35 +1,34 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Unloop2StepRow — `gUnloop2Step`, the long-division step's
-  INVERSE.
-
-      gadget gUnloop2Step[q: dlogBase + 3*(n+2), c: cb + 2*n - 1](n, cl, modulus, dlogBase, cb):
-        @ shift(dlogBase): conditionalAddPNC(n, 3*n+1, 2^n - modulus*2^(n-cl), cb)
-        @ shift(dlogBase): addConstNoCarry(n+1, modulus*2^(n-cl), cb + (n-1))
-
-      ensures  {{ |unloop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
-
-  **THE SAME TWO UNITS AS `gLoop2Step`, IN THE OTHER ORDER, WITH OTHER CONSTANTS.**  Nothing
-  about the adders is re-proved: `ConstAdderMaps` states `cB1`/`cB2` at an ARBITRARY constant, and
-  this file only
-
-    §1  assembles the mixture ledger (the record band splits `m+1` then `m+2`, not `m+2` then `m+1`)
-    §2  names the two maps as shifts of `cB2`/`cB1`
-    §3  composes them into `unloop2Step` (`Loop2Arith` §6, numerically validated first)
-    §4  reads the composite at the strided band, and §5 is the row.
-
-  **BOTH BLOCKS SHIPPED WITHOUT SEPARATING THE RECORD BAND FROM THE DATA BAND, AND THAT WAS
-  REPAIRED (2026-08-29).**  `requires` said only `cb + 2*n - 1 ≤ dim`, so `cb = dlogBase + 1` —
-  target bit 0 of the very register the `ensures` describes — was admitted.  Under that overlap
-  the measured adders write their release outcomes ONTO data wires, and a released slot is a 50/50
-  MIXTURE that no computational-basis projector fixes: the `ensures` is FALSE, not merely
-  unprovable.  `ConstAdderMaps.overlap_refutes_the_ensures` is the compiled counterexample, and
-  `dlogBase + 3*(n+2) ≤ cb` (this file's `hqcb`) is now in both blocks' `requires`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdderMaps
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2Value
 import FormalRV.QParamSpec.Basis.StridedBand
+
+/-!
+# Inverse long-division step gUnloop2Step and its row
+
+This module proves the row of `gUnloop2Step`, the inverse of the long-division step:
+
+```
+gadget gUnloop2Step[q: dlogBase + 3*(n+2), c: cb + 2*n - 1](n, cl, modulus, dlogBase, cb):
+  @ shift(dlogBase): conditionalAddPNC(n, 3*n+1, 2^n - modulus*2^(n-cl), cb)
+  @ shift(dlogBase): addConstNoCarry(n+1, modulus*2^(n-cl), cb + (n-1))
+ensures {{ |unloop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+```
+
+It runs the same two units as `gLoop2Step`, in the other order and with other constants. Nothing about the
+adders is re-proved: `ConstAdderMaps` states `cB1`/`cB2` at an arbitrary constant. `MxLC_gUnloop2Step`
+assembles the mixture ledger (the record band splits `m+1` then `m+2`, not `m+2` then `m+1`);
+`u2sMap_eq_shift` names the two maps as shifts of `cB2`/`cB1`; `u2sBoth_state` and its width-generic form
+`u2sBoth_state_at`, which a loop over this gadget composes through, compose them into `unloop2Step`;
+`u2Map_target` reads the composite at the strided band; and `gU2SReq_is_a_full_triple` pins the row.
+
+## Record and data bands
+
+Both blocks' `requires` separate the record band from the data band: `dlogBase + 3*(n+2) ≤ cb` (this file's
+`hqcb`). Without it, `cb = dlogBase + 1` (target bit 0 of the register the `ensures` describes) would be
+admitted; under that overlap the measured adders write their release outcomes onto data wires, and a released
+slot is a 50/50 mixture that no computational-basis projector fixes, so the `ensures` is false, not merely
+unprovable. `ConstAdderMaps.overlap_refutes_the_ensures` is the compiled counterexample.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -58,7 +57,7 @@ open FormalRV.Audit.Gidney2025.Loop2Arith
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! ## §1 THE LEDGER
+/-! ## §1 The ledger
 
 THE RECORD BAND SPLITS THE OTHER WAY.  `conditionalAddPNC(n, …)` owns `n-1 = m+1` slots at `cb`
 and `addConstNoCarry(n+1, …)` owns `n = m+2` at `cb + (n-1)` — the mirror of `gLoop2Step`, whose
@@ -97,7 +96,7 @@ noncomputable def u2sMap2 (dlogBase m cl modulus : Nat) : BasisFn → BasisFn :=
         (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus))) f))
 
 
-/-! ## §1b THE TWO FRAMING FACTS, AT AN ARBITRARY BOUND
+/-! ## §1b The two framing facts, at an arbitrary bound
 
 SAME EXTRACTION AS `ConstAdders`' §18b, AND FOR THE SAME REASON.  `MxLC_gUnloop2Step` proved its
 framing facts inline at `cb` — the trip's OWN record base.  `Frames` is ANTITONE in its bound, so a
@@ -264,7 +263,7 @@ theorem MxLC_gUnloop2Step (dim m cl modulus dlogBase cb : Nat)
     (u2sMap1 dlogBase m cl modulus) (u2sMap2 dlogBase m cl modulus)
     (le_refl cb) (by omega) hA hB hFrA hFrB
 
-/-! ## §2 THE TWO MAPS ARE `cB2`/`cB1` AT THIS BLOCK'S CONSTANTS -/
+/-! ## §2 The two maps are `cB2`/`cB1` at this block's constants -/
 
 theorem u2sMap1_eq_shift (dlogBase m cl modulus : Nat) :
     u2sMap1 dlogBase m cl modulus = shiftMap dlogBase (cB2 m (u2C m cl modulus)) := by
@@ -287,7 +286,7 @@ theorem u2sMap_eq_shift (dlogBase m cl modulus : Nat) :
   rw [shiftMap_comp dlogBase (cB2 m (u2C m cl modulus)) (cB1 m (l2P (m + 2) cl modulus)),
     u2sMap1_eq_shift, u2sMap2_eq_shift]
 
-/-! ## §3 THE TWO STATEMENTS, COMPOSED, ARE `unloop2Step` -/
+/-! ## §3 The two statements, composed, are `unloop2Step` -/
 
 theorem wideCond_is_u2borrow (m cl modulus x : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
@@ -329,7 +328,7 @@ theorem u2sBoth_state_at_extends (m cl modulus x : Nat)
       = adder_input_F (m + 4) 0 (unloop2StepNat cl modulus x (m + 2)) :=
   u2sBoth_state_at m cl modulus x (m + 4) (by omega) hthr
 
-/-! ## §4 THE DATA MAP AT THE OFFSET -/
+/-! ## §4 The data map at the offset -/
 
 theorem u2Map_target (dlogBase m cl modulus xv j : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) (hj : j < m + 4) :
@@ -353,10 +352,8 @@ qparmspec_def gU2SReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnl
 theorem gU2SReq_is_a_full_triple :
     (gU2SReq.assumes.isSome && gU2SReq.ensures.isSome) = true := rfl
 
-/-! RETIRED (2026-09-16): the basis-lane row proof `gUnloop2Step_correct` (a `specTriple` on the
-old `∀ x < 2^(n+2) .` writer shape, which named the data rail only) is gone with the spec:
-`spec gUnloop2Step` is a coherent, spectator-scoped row now — the two work rails named clean —
-proved from the two leaf rows in `HoareUnloop2StepCoherent` (`parsed_contract`).  The data-map
-lemmas above (`u2sBoth_state_at`, `u2Map_target`) are what the loop module still reuses. -/
+/-! `spec gUnloop2Step` is a coherent, spectator-scoped row, with the two work rails named clean,
+proved from the two leaf rows in `HoareUnloop2StepCoherent` (`parsed_contract`).  The loop module
+reuses the data-map lemmas above (`u2sBoth_state_at`, `u2Map_target`). -/
 
 end FormalRV.Audit.Gidney2025.Unloop2StepRow

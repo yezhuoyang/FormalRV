@@ -1,8 +1,14 @@
 import FormalRV.QParamSpecSys.CallMemory.CallMemoryIterations
 import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemory
 
-/-! Linear adjacent-order evidence removes sorting from already ordered memory traces.
-The result is equality with the original stable time/rank ordering, including equal-time ties. -/
+/-!
+# Adjacent-order checks for memory traces
+
+This module removes sorting from already ordered memory traces using linear adjacent-order evidence:
+`after` and `check` are the checks, with `after_sound` and `check_sound`. `canonical` and
+`primitive_canonical` give equality with the original stable time and rank ordering, including
+equal-time ties.
+-/
 namespace FormalRV.QParamSpecSys.CallEventOrder
 open FormalRV.System.SysProg CallMemory CallMemoryIterations
 set_option autoImplicit false

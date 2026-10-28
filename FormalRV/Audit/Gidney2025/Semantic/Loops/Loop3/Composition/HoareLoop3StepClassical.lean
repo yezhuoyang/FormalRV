@@ -2,7 +2,13 @@ import FormalRV.QParamSpec.Hoare.Record.RecordMeasurementFrame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Parameters
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentCopies
 
-/-! The actual third-step tail makes its saved record classical for every full input state. -/
+/-!
+# Classical saved record of the third-step tail
+
+The actual third-step tail makes its saved record classical for every full input state. `release_classical`
+and `back_classical` treat the release and add-back stages, and `command_classical` the whole tail; only the
+measurement and its untouched record are used, while active data uses source rows.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

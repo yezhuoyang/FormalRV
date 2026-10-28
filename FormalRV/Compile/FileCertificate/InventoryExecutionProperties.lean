@@ -1,8 +1,14 @@
 import FormalRV.Compile.Register.Inventory.InventoryDeliveryModel
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 
-/-! Codespace, positivity and total branch mass for the generated inventory service and
-the actual guarded target interpreter. Skipped guards preserve their input branch exactly. -/
+/-!
+# Codespace, positivity and branch mass of the inventory service
+
+This module proves codespace preservation, positivity and total branch mass for the generated inventory
+service (`leaf`) and the actual guarded target interpreter (`preserves`, `positive`, `mass`). Skipped guards
+preserve their input branch exactly (`guarded`).
+-/
+
 namespace FormalRV.Compile.InventoryExecutionProperties
 
 open AddressedPauliMatrix TranslationValidation PreparationExecution

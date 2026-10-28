@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
 
+/-!
+# Full-state row of `relocMajChain` from the `cuccaroMAJ` contract
+
+This module parses the `relocMajChain` gadget of `GE2021.prog` and proves its row using nothing about MAJ
+but its parsed row: each trip's command comes from `maj_parsedCall` as an opaque command. The ripple
+arithmetic is about the spec word functions (`majN`, `chainN`, the invariant `majInv`, `chain_bits`), so
+it holds for any MAJ implementation that meets the same row. The parent's loop is lowered to opaque calls
+in `chain_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

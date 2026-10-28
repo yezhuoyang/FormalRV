@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedFrameReplay
 
-/-! Symbolic rotation metadata and the full placed axis follow accepted source lowering.
-Both workspace endpoints retain exact translated width under explicit source-band ordering. -/
+/-!
+# Rotation metadata and placed axis of scoped lowering
+
+This module proves `matched`: symbolic rotation metadata and the full placed axis follow from accepted source
+lowering under the local `Conditions`. Both workspace endpoints retain exact translated width under explicit
+source-band ordering (`shape`).
+-/
+
 namespace FormalRV.Compile.ScopedRotationReplay
 
 open FormalRV.QParamPPM

@@ -1,7 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunA
 
 /-!
-The framed `gOnePrime` body's second and third calls on its master family.
+# Second call of the framed `gOnePrime` body on its master family
+
+This module runs the framed `gOnePrime` body's second loop on its master family (`run2`), with the record
+band ordering it needs (`cb_order`).
 -/
 
 set_option autoImplicit false

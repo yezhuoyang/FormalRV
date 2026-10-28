@@ -1,10 +1,13 @@
 import FormalRV.Compile.Execution.TargetExecution
 
 /-!
-An independent hierarchical execution view of emitted QEC. Ordinary atoms are decoded by the
-published flat target interpreter. Runtime block guards retain their selectors and full bodies;
-their predicate is evaluated once on entry. Loops and calls expand only in this proof view.
-Expansion conservatively validates both branches, while execution visits only the selected one.
+# Hierarchical execution view of emitted QEC
+
+This module gives an independent hierarchical execution view of emitted QEC (`expand`, `run`, `denote`).
+Ordinary atoms are decoded by the published flat target interpreter (`atomic_protocol`). Runtime block guards
+retain their selectors and full bodies; their predicate is evaluated once on entry (`run_guard_false`,
+`run_guard_true`, `run_single_guard`). Loops and calls expand only in this proof view. Expansion
+conservatively validates both branches, while execution visits only the selected one.
 -/
 
 namespace FormalRV.Compile.GuardedTargetExecution

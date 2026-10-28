@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.StepColumns
 
+/-!
+# Runway resource columns: folding and unfolding all runways
+
+This module proves the resource columns of `geFoldRunways` and `geUnfoldRunways`
+(`geFoldRunways_R_count_parsed_holds`, `geUnfoldRunways_R_count_parsed_holds`): `geFoldRunways` repeats
+`geFoldOne` over the `P − 1` runways and `geUnfoldRunways` repeats `geUnfoldOne` in descending order, every
+trip costing one runway's fold (`foldAllCost`, `unfoldAllCost`). `fold_res_values` evaluates the two
+columns' shared `resource` defines.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

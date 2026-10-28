@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.LookupAdd
 
+/-!
+# Cain–Xu `cxLaAt`: copy, copy, lookup-add, uncopy, uncopy
+
+This module proves the full-state row of `cxLaAt` from its five calls' rows only: two window copies, the
+lookup-add `cxLaRunwayAt`, and the two uncopies. It places the lookup output (`cx_lwBuild`, `cx_zoneBase`),
+states the spec, decodes and encodes the `requires` (`LwFacts`, `lwx_geom`, `lwx_req`), carries the clear
+band through the copies (`lwx_anz`), lowers the call (`lwx_lower`) and checks the define table the row reads
+(`lwxDefs`, `lwx_agree`, `lwx_closed`, `lwx_values`). The row is `lwx_parsedCall`, and `lwx_rowAction` is
+its marginal action read from the row alone.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

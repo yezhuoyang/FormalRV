@@ -1,27 +1,15 @@
-/-
-  FormalRV.QParamSpec.Basis.CosetPrepBasis — **COSET PREPARATION, SHARED.**
-
-  `cosetPrepFromZero` is declared by BOTH `CainXu2026.prog` and `GE2021.prog`, with
-  IDENTICAL bodies (the one difference is that CainXu names the offset `kOff` and GE2021 names it
-  `k`) and identical specs.  So this is one proof serving two rows.
-
-      gadget cosetPrepFromZero[…](bits, cm, N, Ninv, kOff, regBase, accBase, addBase):
-        hadamards(regBase, cm) @ id()
-        mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) @ id()
-        addConstInto(bits, kOff, regBase, addBase) @ id()
-
-  THE ALGORITHM: put the low `cm` wires into uniform superposition, multiply the register by `N`,
-  add `kOff`.  The result is the uniform superposition over the COSET `{kOff + j·N}`.
-
-  The Hadamard layer creates a superposition. The subsequent arithmetic must act with
-  consistent phases across its terms. This proof therefore uses the existing vector-action
-  theorem `Arithmetic.Correctness.uc_eval_toUCom_acts_on_basis`, with the `Gate` supplied by
-  `MulConstBasis`. The parsed input itself is the zero preparation.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# Shared coset preparation
+
+This module proves `cosetPrepFromZero`, which `CainXu2026.prog` and `GE2021.prog` declare with the same
+body and spec, once for both papers: a Hadamard layer on the low `cm` wires, a multiplication by `N` and
+an addition of `kOff` prepare the uniform superposition over the coset `{kOff + j·N}`. It defines the
+circuit `cosetGate`, proves its action term by term (`cosetGate_applyNat`, `cosetGate_term`) and its
+lowering `cosetCom`, and states the row as `specTriple_of_cosetPrep`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -37,7 +25,7 @@ open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE CIRCUIT
+/-! ## §1 The circuit
 
 The Hadamard layer is NOT a `Gate` (a `Gate` is X/CX/CCX only), so the circuit is a `Com.useq` of
 the H band and the `gateCom` of everything after it.  That split is exactly the phase story: the H
@@ -56,7 +44,7 @@ theorem cosetGate_wellTyped (dim bits cm N Ninv kOff regBase accBase addBase : N
   ⟨mipGate_wellTyped dim bits N Ninv regBase accBase addBase cm h0 hcmb hsrc hv hdim,
    acGateAll_wellTyped dim bits kOff regBase addBase h0 (by omega) (by omega)⟩
 
-/-! ## §2 WHAT IT DOES TO ONE TERM OF THE SUPERPOSITION
+/-! ## §2 What it does to one term of the superposition
 
 **THE WHOLE ARITHMETIC OF THE ROW, AND IT PROVES NONE OF ITS OWN.**  `mipAct_spec` does the
 multiply; `acGateAll_spec` does the add; `acGateAll_gap` is what keeps the accumulator band clean
@@ -155,7 +143,7 @@ theorem cosetGate_off (bits cm N Ninv kOff regBase accBase addBase : Nat)
     acGateAll_off_gen bits kOff regBase addBase (by omega) _ w hw2]
   exact mipAct_off_gen bits N Ninv regBase accBase addBase cm hsrc hv hcmb f w hw
 
-/-! ## §3 THE TERM-BY-TERM IDENTIFICATION
+/-! ## §3 The term-by-term identification
 
 **ONE TERM OF THE `assumes` GOES TO ONE TERM OF THE `ensures`.**  With the three band
 values and the frame, the two assignments agree at EVERY wire — which is what a vector equality
@@ -206,7 +194,7 @@ theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     rw [if_neg (by rcases hout with hA | ⟨hB, hC⟩ | ⟨hD, hE⟩ | hF <;> omega)]
 
 
-/-! ## §4 THE ROW, ONCE, FOR BOTH PAPERS
+/-! ## §4 The row, once, for both papers
 
 The two blocks differ ONLY in the offset's NAME (`kOff` in `CainXu2026.prog`, `k` in
 `GE2021.prog`), so the value expression is a PARAMETER here and each lane pins it. -/
@@ -347,5 +335,3 @@ theorem specTriple_of_cosetPrep
 
 
 end FormalRV.QParamSpec.BasisCosetPrep
-
--- reparse-2026-08-29

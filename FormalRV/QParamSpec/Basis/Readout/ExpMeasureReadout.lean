@@ -4,9 +4,14 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.QParamSpec.Basis.BasisAct
 
 /-!
-Born readout through the existing exponent-measurement loop. Its canonical coherent pair
-action is reused. Clean record and copy bands are explicit; surrounding registers and
-the measured input may be entangled.
+# Born readout through the exponent-measurement loop
+
+This module transports Born readout through the existing exponent-measurement loop, reusing its canonical
+coherent pair action. `emFold_read_bits` and `emFold_index_iff` describe the classical fold, which copies
+the source bits into both destination bands, and `emLoop_bandReadsProb_pair`,
+`emLoop_bandReadsProb_superposition` and `emLoop_bandReadsProb_pure_sum` transfer each band's Born
+probability to its records, including all off-diagonal terms. Clean record and copy bands are explicit;
+surrounding registers and the measured input may be entangled.
 -/
 
 set_option autoImplicit false

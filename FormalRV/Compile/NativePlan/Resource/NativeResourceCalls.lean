@@ -1,5 +1,16 @@
 import FormalRV.Compile.NativePlan.Resource.NativeResourceComposition
 
+/-!
+# Native resource calls derived from call admission
+
+This module turns an accepted native call check into the facts the resource composition needs about a
+call. In `NativePlanCalls`, `summary_initial` and `summary_widths` read the callee root's zero entry
+resources and its exit widths off `summaryCheck`, `SummaryRoot` packages them with the recursive-scope
+guard, and `checked_summary` extracts the summary check from `localCheck`. In `NativeResourceCalls`,
+`resolved` and `hidden_shape` decode the actual call and its hidden base arguments, and `call` and
+`call_from_root` build the active call from the native checks and the callee's induction hypothesis.
+-/
+
 namespace FormalRV.Compile.NativePlanCalls
 open FormalRV.QParamQEC.Syntax TranslationValidation NativeLoweringPlan NativePlanReservations
 open FormalRV.QEC.Parametric (IdxExpr)

@@ -1,13 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry
 
-/-! The carry-lookahead propagate tree, as the source `define`s state it.
+/-!
+# The QCLA propagate tree word, as the source defines it
 
-`spec qclaPLevel` / `qclaPRounds` name the `qx` ancilla band by `pTreeWord(L, n, p)`: the word
-whose block `t+1` (wires `pBase n t + r`, `1 ≤ r < n/2^(t+1)`) holds the propagate span
-`pSpan p (2^(t+1)·r) (2^(t+1))` for every level `t < L`, and is `0` elsewhere.  This module pins
-the parsed bodies of those defines, evaluates them at sufficient fuel to the Lean word
-`pTreeWordN`, and relates that word to the per-level values `QclaCarry` already proves for the
-lowered gates.  Nothing here is about a channel. -/
+This module evaluates the carry-lookahead propagate tree of the source `define`s. `spec qclaPLevel` and
+`qclaPRounds` name the `qx` ancilla band by `pTreeWord(L, n, p)`: block `t+1` (wires `pBase n t + r`,
+`1 ≤ r < n/2^(t+1)`) holds the propagate span `pSpan p (2^(t+1)·r) (2^(t+1))` for every level `t < L`, and
+the word is `0` elsewhere. The module defines the Lean mirrors `pTreeBitB` and `pTreeWordN`, pins the parsed
+bodies (`pAndBody`, `pTreeBitBody`, `pTreeWordBody`, `PTreeDefs`), evaluates them at sufficient fuel
+(`pAnd_value`, `pTreeBit_value`, `pTreeWord_value`), and reads the word wire by wire (`pTreeBitB_block`,
+`pTreeBitB_outside`, `pTreeWordN_zero`). Nothing here is about a channel.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

@@ -1,12 +1,20 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge
-  Part 2/4: the `Gate.applyNat` bridge — per-bit-step rfl wrappers, n-bit
-  forward/reverse cascade applyNat forms, decoder bounds, the full-adder applyNat
-  identity, the applyNat-form target/read correctness lift, the does-not-clear-
-  carries finding, and the patched n=2/n=3 exhaustive decide tests.
-  Builds on `SemanticCorrectness`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.SemanticCorrectness
+
+/-!
+# `Gate.applyNat` form of the Gidney adder and its carry-clearance defect
+
+This module restates the Gidney adder's basis-state semantics as Boolean `Gate.applyNat` identities: `rfl`
+wrappers for each bit step and its reverse (for example `gidney_adder_bit_step_faithful_first_applyNat`),
+the cascade forms such as `gidney_adder_forward_faithful_full_applyNat`, and
+`gidney_adder_full_faithful_no_measurement_applyNat` for the full adder, with decoder bounds such as
+`gidney_read_val_lt`. It lifts the arithmetic correctness to this form
+(`gidney_adder_full_faithful_no_measurement_target_correct`,
+`gidney_adder_full_faithful_no_measurement_read_correct`). The theorem
+`gidney_adder_full_does_not_clear_carries_in_general` proves that the unpatched adder does not clear the
+carry register in general, and exhaustive `decide` tests such as `patched_n2_clears_carries` and
+`patched_n3_target_correct` check the patched adder at `n = 2` and `n = 3`. It builds on
+`SemanticCorrectness`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -272,24 +280,23 @@ theorem gidney_adder_full_faithful_no_measurement_applyNat
       gidney_final_cx_cascade_applyNat,
       gidney_adder_forward_faithful_full_reverse_applyNat]
 
-/-! ## `Gate.applyNat` lift of the Iter 191 arithmetic-correctness theorems
+/-! ## `Gate.applyNat` lift of the arithmetic-correctness theorems
 
 The headline arithmetic-correctness theorem `gidney_classical_action_with_reverse`
-(Iter 207, 2026-05-13) is stated against the chained `post_state`
+is stated against the chained `post_state`
 expression
 `gidney_full_reverse_post_state n (gidney_final_cx_cascade_post_state n
   (gidney_forward_faithful_full_post_state n (adder_input_F n a b)))`.
 
-The Tick E wrapper `gidney_adder_full_faithful_no_measurement_applyNat`
+The wrapper `gidney_adder_full_faithful_no_measurement_applyNat`
 shows that this chained `post_state` equals `Gate.applyNat
 (gidney_adder_full_faithful_no_measurement n) (adder_input_F n a b)`.
 Combining the two gives `Gate.applyNat`-form correctness for the
-**target** and **read** registers (both already proved by the Iter 191+
-work in chained-post_state form).
+target and read registers (both proved in chained-post_state form).
 
-The matching **carry** statement is FALSE in general — see
-`gidney_adder_full_does_not_clear_carries_in_general` below.  This
-is the structural defect that blocks Tick D's modular adder. -/
+The matching carry statement is false in general — see
+`gidney_adder_full_does_not_clear_carries_in_general` below: this
+adder does not return its carry register to zero. -/
 
 /-- **`Gate.applyNat`-form arithmetic correctness, target register.**
 For `n ≥ 2`, the full faithful Gidney adder applied to the standard

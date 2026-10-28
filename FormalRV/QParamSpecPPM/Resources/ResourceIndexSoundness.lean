@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.Resources.ResourceExpressions
 
-/-! The resource emitter's index translation preserves natural arithmetic, including
-truncated subtraction, remainder by zero, arrays and shadowed loop parameters. -/
+/-!
+# Soundness of the resource emitter's index translation
+
+This module proves that the resource emitter's index translation preserves natural arithmetic, including
+truncated subtraction, remainder by zero, arrays and shadowed loop parameters. `IndexContext` and
+`IndexInputs` state the inputs, and `index_value_local` and `index_value` are the soundness results.
+-/
 
 set_option autoImplicit false
 

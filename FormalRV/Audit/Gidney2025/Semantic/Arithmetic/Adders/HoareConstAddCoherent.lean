@@ -11,24 +11,25 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Hoare.GateAvoids
 
 /-!
-**THE TWO CONSTANT-ADDER WRAPPERS AS COHERENT ROWS AT THEIR PLACEMENT** (option A, 2026-09-16).
+# The two constant-adder wrappers as coherent rows at their placement
 
-`addConstNoCarry` and `conditionalAddPNC` are the arithmetic primitives the second loop's step
-calls at `@ shift(dlogBase)`.  Their rows are `∀ base < dim . ∀α .` over a spectator-scoped
-family in ABSOLUTE coordinates: `base` is the placement of the call, every wire is named (the
-ones outside the bands as slices of the spectator word `z`), and the ensures forgets the record
-band only — the shape a coherent parent consumes.
+This module proves the rows of `addConstNoCarry` and `conditionalAddPNC`, the arithmetic primitives the
+second loop's step calls at `@ shift(dlogBase)`. Their rows are `∀ base < dim . ∀α .` over a
+spectator-scoped family in absolute coordinates: `base` is the placement, every wire is named (those outside
+the bands as slices of the spectator word `z`), and the `ensures` forgets only the record band. The rows are
+proved from the lowered bodies (`prep ; gidneyAddNoCarry ; prep` at the offset): the preparations are
+basis-permutation gates, the measured adder is the superposition channel `addNoCarry_superposition`, and the
+record mixture commutes with the second preparation (`cEval_mix`). Their callee rows
+(`prepConst`/`prepMaskedP`, `gidneyAddNoCarry`) are not consumed here.
 
-The rows are proved from the LOWERED bodies (`prep ; gidneyAddNoCarry ; prep` at the offset):
-the preparations are basis-permutation gates (`IsPairChannel.gateCom`), the measured adder is
-the superposition channel `addNoCarry_superposition`, and the record mixture commutes with the
-second preparation (`cEval_mix`).  These units are the boundary of the coherent chain: their own
-callee rows (`prepConst`/`prepMaskedP`, `gidneyAddNoCarry`) are NOT consumed here, and the
-ledger says so.
+## Section map
 
-§1 the rows;  §2 the label algebra of the three gates;  §3 the channel;  §4 the family as a
-density;  §5 the row at its placement (`blockAt`, `parsed_at`);  §6 the basis reading the
-per-basis consumers take (`cells_at`).
+- §1 the rows (`constRow`, `maskedRow`, `row`, `source_fields`).
+- §2 the label algebra of the three gates (`labIn`, `labOut`, `prep_labIn`, `channel_label`).
+- §3 the channel (`channel`).
+- §4 the family as a density.
+- §5 the row at its placement (`placed`, `placed_row`, `parsed_const_at`, `parsed_masked_at`).
+- §6 the placed row consumed at one label, the cells triple read from the row alone (`cells_of_placed`).
 -/
 
 set_option autoImplicit false
@@ -45,7 +46,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf outerOf_self)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParamSpec.BasisMixedEventDistance (forgetRest_normalized_mix)
 open FormalRV.QParamSpec.BasisForget (mem_restWires restWires_lt)
@@ -56,7 +57,7 @@ open HoareAddNoCarryCoherent (recs mem_recs addNoCarry_superposition XCov_of_avo
 open HoareAddNoCarryLabels (addAct final_read final_target_sum final_carry final_rest)
 open ConstAdders (addNoCarryComAt)
 
-/-! ## §1 THE ROWS -/
+/-! ## §1 The rows -/
 
 def baseE : SExpr := .var "base"
 def railEnd : SExpr := .add baseE (.mul (.lit 3) (.var "W"))
@@ -165,7 +166,7 @@ theorem layout_of_requires (masked : Bool) (F dim off W cb d flag : Nat) (c : Ct
         (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (valN_var _ _ _ _ _ hv.hflag))
         (valN_var _ _ _ _ _ hv.hcb) hr.2.2.2.2⟩
 
-/-! ## §2 THE LABEL ALGEBRA OF THE THREE GATES -/
+/-! ## §2 The label algebra of the three gates -/
 
 /-- the family's label before the call: rails `0`/`x`/`0` at the placement, the flag `s`
 (masked), clean records, the spectator word everywhere else -/
@@ -348,7 +349,7 @@ theorem channel_label (masked : Bool) (dim off W cb flag d z s x : Nat)
       unfold labIn
       simp only [if_neg (show ¬ (off ≤ q ∧ q < off + 3 * W) by omega)]
 
-/-! ## §3 THE CHANNEL -/
+/-! ## §3 The channel -/
 
 /-- the placed body: prepare, the measured adder, unprepare (`g_*_lowerAt`) -/
 noncomputable def commandAt (masked : Bool) (dim off W cb d flag : Nat) : BaseCom dim :=
@@ -453,7 +454,7 @@ theorem channel {ι : Type} (masked : Bool) (dim off W cb d flag : Nat)
   rw [superOf_congr dim S α _ _
     (fun i hi ↦ channel_label masked dim off W cb flag d (z i) (s i) (x i) h (hs i hi))]
 
-/-! ## §4 THE FAMILY AS A DENSITY -/
+/-! ## §4 The family as a density -/
 
 abbrev Index := Nat × Nat × Nat
 
@@ -913,7 +914,7 @@ theorem output_basis (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
     simp (disch := omega) only [if_pos, if_neg] <;>
     first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE ROW: THE CHANNEL ON THE PARSED FAMILY, THE PREPARED ROW, ITS PLACEMENT
+/-! ## §5 The row: the channel on the parsed family, the prepared row, its placement
 
 The row's first binder is the placement `base`.  `Block` takes ONE command (the language places
 circuits, not rows), so a placement-bound row is stated one placement at a time: `PlacedRow`
@@ -1152,7 +1153,7 @@ theorem parsed_masked_at (F G : Nat) (c : Ctx) (dim off W cb d flag : Nat) (env 
     ConstAdders.g_conditionalAddPNC_lowerAt dim off W flag d cb G env env,
     placed true F c dim off W cb d flag hv, rfl⟩
 
-/-! ## §6 THE PLACED ROW CONSUMED AT ONE LABEL — THE CELLS TRIPLE FROM THE ROW ALONE
+/-! ## §6 The placed row consumed at one label — the cells triple from the row alone
 
 A per-basis consumer takes the row's clause at `base := off` (proved above, or hypothesised),
 instantiates the amplitude binder at the one-label amplitude of its basis input (spectator bits

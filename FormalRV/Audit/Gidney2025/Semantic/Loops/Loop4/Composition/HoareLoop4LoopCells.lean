@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopStep
 
-/-! Fourth-loop assertion shapes, state labels and record geometry.
+/-!
+# Fourth-loop assertion shapes, state labels and record geometry
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module gives the fourth loop's assertion shapes, state labels and record geometry. `core` is the loop's
+cells other than its record band, `laterBands` the record bands of the trips not yet run, and `state` the loop
+invariant after `j` trips; `input`, `output` and `family` are the parsed `assumes` and `ensures`, with
+`input_cells` and `output_cells`. It contains no proof that uses callee-body locality, and none of the claims
+that depended on such proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -43,7 +47,7 @@ theorem guard_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hr : SProp'.holds gDefs (fuel F v) c gL4Req.requires) : LoopGuard v :=
   HoareLoop4LoopAdmission.guard_of_requires F c v hv hr
 
-/-! ## §3 ONE TRIP: THE STEP'S PARSED ROW, CONSUMED -/
+/-! ## §3 One trip: the step's parsed row, consumed -/
 
 /-- the loop's cells other than its record band, at accumulator `x` -/
 def core (v : String → Nat) (x : Nat) : List (Nat × Bool) :=
@@ -125,10 +129,7 @@ theorem band_sv : band (stepValues v j a) =
 end trip
 
 
-/-! ## §4 THE FOLD -/
-
-
-/-! ## §5 THE PARSED ROW -/
+/-! ## §5 The parsed row -/
 
 def recordBand : Band := .range .q (.var "cb")
   (.add (.var "cb") (.mul (.var "W4") HoareLoop4Admission.sizeExpr))

@@ -2,9 +2,12 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Basis.BasisAct
 
 /-!
-Instantiate a source amplitude binder for an arbitrary finite coherent input family.
-Coefficients sharing the same source index are added, so no injectivity assumption is
-imposed on the input family or on a gadget's arithmetic map.
+# Reindexing source amplitude binders for finite coherent families
+
+This module instantiates a source amplitude binder for an arbitrary finite coherent input family.
+`pack4` packs four indices injectively (`pack4_injective_on`), and `collectAmplitude` adds the
+coefficients that share a source index (`sum_collectAmplitude`, `superOf_collectAmplitude`), so no
+injectivity assumption is imposed on the input family or on a gadget's arithmetic map.
 -/
 
 set_option autoImplicit false

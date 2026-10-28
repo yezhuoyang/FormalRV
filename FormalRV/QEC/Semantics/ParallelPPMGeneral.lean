@@ -1,44 +1,29 @@
-/-
-  FormalRV.QEC.Semantics.ParallelPPMGeneral
-  ─────────────────────────────────────────
-  **PARALLEL PPM, FOR ANY GADGET AT ANY WIDTH.**
-
-  `ParallelPPMCapstone` proves the result for `lpBatch2` with its four generators named explicitly.
-  That is a demonstration, not a theory: it does not scale to a larger code, a wider batch, or a
-  different sector.  This module removes every one of those restrictions.
-
-  ```
-      parallel_ppm_general :
-        ∀ gadget, ∀ selection of generators, ∀ outcome string of matching length,
-        given   (i)  the selected rows lie in the merged generator set,
-                (ii) the merged set is isotropic          — the checker's own clause,
-                (iii) the selected rows are single-sector — X-type or Z-type,
-        the target's operator acts on the branch by the sign of the XOR of the outcomes.
-  ```
-
-  Nothing is fixed: not the code, not `t`, not the width, not which generators are chosen.  The
-  `lpBatch2` capstone becomes one instantiation (§5), and a larger LP code would be another with no
-  new proof.
-
-  ## THE TWO SECTORS
-
-  The operator homomorphism `rowMat (p ⊕ q) = rowMat p · rowMat q` is exact on the **X-type** sector
-  and, dually, on the **Z-type** sector, because `X^aX^b = X^{a⊕b}` and `Z^aZ^b = Z^{a⊕b}` carry no
-  phase.  §2 and §3 prove both, so a CSS gadget measuring an X-type target and one measuring a
-  Z-type target are both covered — `lpBatch2` and `lpZ0` respectively.
-
-  ## WHAT GENUINELY MIXED TYPES NEED, AND WHY IT IS NOT HERE
-
-  For a selection mixing the sectors the homomorphism is only *projective*, and the phase is a
-  **fourth** root of unity, not a sign: `X·Z = −iY` while `Z·X = +iY`.  A ±1-valued correction
-  cannot express it, so `sgn` is the wrong codomain and the decode theorem would need a
-  `ZMod 4`-graded phase.  That is a real extension, and §6 states it as an obligation rather than
-  pretending the present lemmas cover it.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.ParallelPPMCapstone
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Parallel PPM for any single-sector gadget at any width
+
+This module generalizes `ParallelPPMCapstone` to every gadget, generator selection and width:
+`parallel_ppm_general` (X-type) and `parallel_ppm_general_z` (Z-type) show that if the selected rows
+lie in the merged generator set, that set is isotropic and the rows are single-sector, then the
+target's operator acts on the post-measurement branch by the sign of the XOR of the outcomes. It
+proves the Z-sector homomorphism `rowMat_zType_mul`, dual to the capstone's X-sector one, and the
+operator product of any number of single-sector generators (`prod_rowMat_xType`,
+`prod_rowMat_zType`). The `lpBatch2` capstone is an instance (`lpBatch2_via_general`). Selections
+that mix sectors need a phase that is a fourth root of unity rather than a sign, which
+`mixed_sector_needs_a_fourth_root` records as a remaining extension.
+
+Nothing is fixed: not the code, not `t`, not the width, not which generators are chosen, so a
+larger LP code is another instance with no new proof. The isotropy hypothesis is the checker's own
+clause. The two sectors are covered because the operator homomorphism
+`rowMat (p ⊕ q) = rowMat p · rowMat q` is exact on X-type and on Z-type rows, where
+`X^a X^b = X^(a ⊕ b)` and `Z^a Z^b = Z^(a ⊕ b)` carry no phase; so a CSS gadget measuring an X-type
+target (`lpBatch2`) and one measuring a Z-type target (`lpZ0`) are both instances. Across sectors
+the homomorphism is only projective (`X·Z = −iY` but `Z·X = +iY`), so a `±1` sign is the wrong
+codomain and the decode theorem would need a `ZMod 4`-graded phase; that extension is not proved
+here (§6).
+-/
 
 namespace FormalRV.QEC.Semantics.General
 
@@ -53,7 +38,7 @@ open FormalRV.QEC.Semantics.Instr
 open FormalRV.QEC.Semantics.SympBridge
 open FormalRV.QEC.Semantics.Capstone
 
-/-! ## §1. THE IDENTITY OPERATOR. -/
+/-! ## §1. The identity operator. -/
 
 theorem opsMat_allI (n : Nat) : opsMat n (fun _ => Pauli.I) = 1 := by
   induction n with
@@ -169,7 +154,7 @@ theorem rowMat_zType_mul (m : Nat) (p q : SPauli)
       pauliFn_zero_x (xs m q) (zs m q) (fun i => by rw [hqx]; exact zero_vec_getD m i),
       zs_vec_xor, opsMat_zType_mul m (zs m p) (zs m q) hp hq]
 
-/-! ## §3. SECTORS ARE PRESERVED BY THE FOLD. -/
+/-! ## §3. Sectors are preserved by the fold. -/
 
 /-- A list of rows, all X-type, folds to an X-type row. -/
 theorem foldr_zs_zero (m : Nat) : ∀ (rs : List SPauli),
@@ -212,7 +197,7 @@ theorem foldr_zs_len (m : Nat) : ∀ (rs : List SPauli),
       rw [zs_vec_xor, vec_xor_length, h r List.mem_cons_self,
           foldr_zs_len m rest (fun x hx => h x (List.mem_cons_of_mem _ hx)), Nat.min_self]
 
-/-! ## §4. THE PRODUCT OF ANY NUMBER OF GENERATORS. -/
+/-! ## §4. The product of any number of generators. -/
 
 /-- **THE LIST HOMOMORPHISM, X-SECTOR.**  ∀ list of X-type rows: the product of their
 operators is the operator of their `GF(2)` sum. -/
@@ -243,7 +228,7 @@ theorem prod_rowMat_zType (m : Nat) : ∀ (rs : List SPauli),
         (hl r List.mem_cons_self) (foldr_zs_len m rest hlr)
         (hxt r List.mem_cons_self) (foldr_xs_zero m rest hxr)).symm
 
-/-! ## §5. THE GENERAL THEOREM. -/
+/-! ## §5. The general theorem. -/
 
 /-- **PARALLEL PPM, FOR ANY GADGET, ANY BATCH WIDTH, ANY CODE SIZE.**
 
@@ -300,7 +285,7 @@ theorem parallel_ppm_general_z (m : Nat) (S : BoolMat) (rs : List SPauli) (out :
         exact isotropic_gives_commuting m S hwid hiso r (hsub r hr) t (hsub t ht))
   rwa [hprod] at h
 
-/-! ## §6. THE CAPSTONE AS AN INSTANCE, AND THE REMAINING EXTENSION. -/
+/-! ## §6. The capstone as an instance, and the remaining extension. -/
 
 /-- **`lpBatch2` IS NOW A COROLLARY**, not a special construction: the same theorem that would
 serve a `[[1122,148]]` code with `t = 66`. -/
@@ -344,7 +329,7 @@ theorem mixed_sector_needs_a_fourth_root :
            Complex.ext_iff] at this
      try norm_num at this)
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean opsMat_allI
 #verify_clean xs_zero_vec

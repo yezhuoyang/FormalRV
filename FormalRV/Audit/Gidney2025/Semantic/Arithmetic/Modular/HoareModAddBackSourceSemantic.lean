@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddBackRow
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSource
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceConditional
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPhysical
 
-/-! Physical-state and outcome columns for the canonical conditional add-back row. -/
+/-!
+# Add-back conditional row: physical-state and outcome columns
+
+This module proves the physical-state and outcome columns of the canonical conditional add-back row
+(`semantic`, `parsed_semantic`, `parsed_placements`), and in `ModAddBackRow` the same for the
+`gidneyModAddBack` back row (`backInput`, `backOutput`, `back_block`, `back_semantic`,
+`back_parsed_semantic`).
+-/
 
 set_option autoImplicit false
 

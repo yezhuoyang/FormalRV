@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepSecondLookup
 
 /-!
-Fourth-loop step: the conditional arm on the flag record. The selected reading runs the parsed
-second lookup, comparator and second readout; the unselected reading is the identity. Both are
-carried as one retained marginal through statement 15.
+# Fourth-loop step: conditional arm on the flag record
+
+This module carries the fourth-loop step's conditional arm on the flag record. The selected reading runs the
+parsed second lookup, comparator and second readout; the unselected reading is the identity. Both are carried
+as one retained marginal through statement 15. `s15Label` and `s15Weight` are the marginal's labels and
+weights, `cond_after_addback` treats each outcome of the second readout, and `cond_marginal` gives the
+statement as one retained marginal.
 -/
 
 set_option autoImplicit false

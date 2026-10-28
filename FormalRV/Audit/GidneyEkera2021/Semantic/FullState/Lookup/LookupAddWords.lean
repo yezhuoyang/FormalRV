@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddSupport
 
+/-!
+# The words of `gLaRunwayAt`
+
+This module defines the words of the lookup-add. The runway holds `P` pieces of `L` bits; the shared
+lookup-output area holds `P` addend segments of `L + 1` bits, and the lookup writes entry bit `i` to
+segment `i / gSep` (`la_pos_seg`, `la_pos_at`, `la_posInj`). The words after the lookup, the runway add
+and the unlookup are `laX1`, `laX2` and `laX3`, with the source's `runwayLookupAdd` as `rlaN` and the
+geometry `LAGeom`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

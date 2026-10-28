@@ -1,5 +1,4 @@
 import Mathlib.Tactic
-import FormalRV.Verifier.ProofGate
 
 /-!
 # Runtime schedules: start-time certificates and their meaning
@@ -403,9 +402,19 @@ theorem execution_meets_makespan {c : Contract} {ready : List ℕ} {ts : List Ti
       (finish_le_makespan c (List.getElem_mem hi)),
    fun sel => valid_filter h sel⟩
 
-#verify_clean capOK_of_capAtStarts
-#verify_clean supplyOK_of_supplyRun
-#verify_clean valid_filter
-#verify_clean execution_meets_makespan
+/-! The four results use only the standard axioms (the layer imports no proof gate, so the check is
+Lean's own `#print axioms`, pinned by `#guard_msgs`). -/
+
+/-- info: 'FormalRV.Resource.Runtime.capOK_of_capAtStarts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms capOK_of_capAtStarts
+
+/-- info: 'FormalRV.Resource.Runtime.supplyOK_of_supplyRun' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms supplyOK_of_supplyRun
+
+/-- info: 'FormalRV.Resource.Runtime.valid_filter' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms valid_filter
+
+/-- info: 'FormalRV.Resource.Runtime.execution_meets_makespan' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms execution_meets_makespan
 
 end FormalRV.Resource.Runtime

@@ -1,39 +1,12 @@
-/-
-  FormalRV.QParamSpec.BasisRail — **THE ONE PROOF PATH, WRITTEN ONCE.**
-
-  Owner directive (2026-08-22): *"keep consolidat[ing] the unique proof path: `Circ → elabAt →
-  toBaseCom → c_eval`, also the unique way to bind the parsed program/spec with the proof. Make it
-  as simple and elegant as possible."*  This file IS that path.  Nothing else may re-derive it —
-  `one-canonical-proof-path-no-second-rail`.
-
-  THE PATH, IN FOUR STEPS, AND WHERE EACH ONE LIVES:
-
-  | # | step                                   | what does it            | where               |
-  |---|----------------------------------------|-------------------------|---------------------|
-  | 1 | `.prog` text ⟶ `Circ` + `SpecBlock`   | `prog_env`/`qparmspec_*`| `QParamFromProg`    |
-  | 2 | parametric `Circ` ⟶ ground `Circ`     | `elabAt genv aenv fuel` | `QParam.Elab`       |
-  | 3 | ground `Circ` ⟶ `Option (BaseCom dim)`| `Circ.toBaseCom`        | `GateLangLower`     |
-  | 4 | `BaseCom` ⟶ density semantics         | `c_eval`                | `Core/DensitySem`   |
-
-  Steps 1–3 are pinned per gadget by `rfl` (`X_body`, `X_elab`, `X_lower`).  Step 4 is where the
-  MATHEMATICS is, and everything mathematical about a BASIS-writer row funnels through exactly one
-  theorem here: `c_eval_pure_of_basis_action`.
-
-  WHY ONE RULE AND NOT ONE PER GATE.  Before this file, `deferMz` needed a CNOT lemma and `MAJ`
-  would have needed a Toffoli lemma with the same six lines of proof.  The content is not the gate
-  — it is that *a unitary with a known basis action relabels a pure basis outer product*.  Stated
-  once over an arbitrary `BaseUCom`, every gate is a two-line corollary.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Arithmetic.Correctness
 -- for `decodeReg_eq_mod_of_testBit` / `decodeReg_succ_eq`, which `mod_two_pow_succ` below is
 --   derived from rather than re-proved by hand against `Nat.testBit`.
 import FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
--- for `minusAt` / `cnot_minusAt`, the `|−⟩` calculus §14b joins `toVec` to.  NOT a cycle:
--- nothing in `DJ.lean`'s closure imports `Corpus.*` (checked 2026-08-23).
-import FormalRV.Examples.DJ.GadgetSpec
+-- for `minusAt` / `cnot_minusAt`, the `|−⟩` state and its kickback, which §14b joins `toVec` to.
+import FormalRV.QParamSpec.Basis.MinusKickback
+-- for `conj_outer_product` / `smul_outer_product`, which §14's phase driver uses.
+import FormalRV.Shor.MeasuredANDUncompute
 -- for `unrollAsc` / `elab_forRange`, which §10 lowers.
 import FormalRV.QParam.Elab
 -- for `comUnitary` / `c_eval_of_comUnitary` — §14's CASCADE arm.  This module is the CANONICAL
@@ -50,6 +23,19 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 import Mathlib.Data.Nat.Digits.Lemmas
 
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# The canonical proof path for basis rows
+
+This module is the proof path from a parsed program to its meaning, `Circ` through `elabAt` and
+`Circ.toBaseCom` to `c_eval`, written once for rows whose specification is a basis function. It proves
+the basis-action rule for gates (`c_eval_x_pure`, `c_eval_cx_pure`, `c_eval_ccx_pure`), the driver
+`specTriple_of_basis_relabel`, and the loop rule `c_eval_loop_basis` by which a `for` loop is a fold. It
+also develops the value calculus the rows read: band writes and strided bands, `flip` as XOR
+(`flip_eq_xor`), and the natural-number values of spec expressions (`valN_add`, `valN_mul`, `valN_sub`,
+`valN_pow`).
+-/
+
 namespace FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec
@@ -59,7 +45,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ## §1 THE RULE
+/-! ## §1 The rule
 
 Everything a basis-writer row needs from the density semantics. -/
 
@@ -107,19 +93,17 @@ theorem c_eval_x_basis (dim n : Nat) (h : n < dim) (f : BasisFn) :
   c_eval_pure_of_basis_action _ _ _ (by
     rw [← Gate.toUCom_X dim n]; exact gate_x_acts_on_basis dim n h f)
 
-/-! ## §3 READING A `define` — the ONE way
+/-! ## §3 Reading a `define` — the one way
 
-**A `define` THAT DOES NOT RESOLVE EVALUATES TO `0`, SILENTLY.**  `SExpr.evalF`'s `.app` arm
-returns `0` both when the name is missing from the `DefEnv` and when the fuel runs out
-(`QParamExpr.lean:443`), so a row proved against `de = []` would be proving a claim about the
-constant `0` and would still be green.  `prog-defines-never-reach-lean` is that bug, already paid
-for once.
+A `define` that does not resolve evaluates to `0`, silently.  `SExpr.evalF`'s `.app` arm returns
+`0` both when the name is missing from the `DefEnv` and when the fuel runs out
+(`QParamExpr.lean`), so a row proved against `de = []` would be a claim about the constant `0`.
 
-THE RULE: a row that mentions a `define` must be stated with the **parsed** `DefEnv` — the
-`qparmspec_defs` constant for its own file — and must unfold it through a `rfl` lookup pin.
+The rule: a row that mentions a `define` is stated with the parsed `DefEnv` — the
+`qparmspec_defs` constant for its own file — and unfolds it through a `rfl` lookup pin.
 
-THE RECIPE, which is the same for every `define` in the corpus (`bit`, `delta`, `popCountBelow`,
-`maj3`, `hIter`, `djF`):
+The recipe, the same for every `define` in the corpus (`bit`, `delta`, `popCountBelow`, `maj3`,
+`hIter`, `djF`):
 
 ```
 theorem NAME_lookup : DEFS.find? (fun p => p.1 == "NAME")
@@ -133,39 +117,36 @@ theorem NAME_unfold (fuel : Nat) (c : Ctx) (args...) :
   rfl
 ```
 
-Three traps, each paid for:
-* `SExpr.evalF` is WELL-FOUNDED, so the unfold is NOT `rfl` — it needs the equation lemma.
-* the `find?` IS `rfl`, but `simp` will NOT do it: `"bit" == "maj3"` is `Bool`-valued, not a
+Three traps:
+* `SExpr.evalF` is well-founded, so the unfold is not `rfl` — it needs the equation lemma.
+* the `find?` is `rfl`, but `simp` does not do it: `"bit" == "maj3"` is `Bool`-valued, not a
   `Decidable` proposition, so neither `decide` nor `simp +decide` reduces it.  The kernel does.
-* `rw [SExpr.evalF]` rewrites the FIRST match, which is on the right-hand side.  Use `conv_lhs`.
+* `rw [SExpr.evalF]` rewrites the first match, which is on the right-hand side.  Use `conv_lhs`.
 
-And `.app` is the ONLY fuel-consuming arm, so a row with a `define` must carry its fuel as
-`fuel + k` for `k` at least the call depth — `recursive-defines-are-fuel-bounded`. -/
+`.app` is the only fuel-consuming arm, so a row with a `define` carries its fuel as `fuel + k`
+for `k` at least the call depth. -/
 
-/-! ## §4 THE DRIVER — a basis row is a BASIS-FUNCTION claim, nothing more
+/-! ## §4 The driver — a basis row is a basis-function claim, nothing more
 
-Before this section every row open-coded the SAME seven-line prologue (`unfold specTriple` /
-`rw [X_binders]` / `intro` / `show (match …)` / `rw [X_assumes, X_ensures]` / `simp only [...]` /
-`rw [toVec_of_isBasis …]`) and the SAME thirteen-line epilogue (`writer_*_is_padBand` rewrites,
+`specTriple_of_basis_relabel` absorbs the prologue every basis row would otherwise open-code
+(`unfold specTriple` / `rw [X_binders]` / `intro` / `show (match …)` / `rw [X_assumes, X_ensures]` /
+`simp only [...]` / `rw [toVec_of_isBasis …]`) and the epilogue (`writer_*_is_padBand` rewrites,
 `simp only [padBand, …]`, one `f_to_vec_proj_eq` per wire, a `calc` re-associating the projectors).
-Measured across `probe`/`deferMz`/`qubitSwap`/`MAJ`: ~20 of ~45 lines per row were that boilerplate.
-
-`specTriple_of_basis_relabel` absorbs all of it.  What a row must supply is ONE fact —
+What a row must supply is one fact —
 **the channel relabels the `assumes` assignment to some `act`, and `act` agrees with the `ensures`
 cells** — and both halves are statements about `BasisFn`, i.e. pure computation.  No matrix algebra
 reaches the row at all.
 
-SCOPE, stated so it cannot become the next green-and-dead claim: this covers rows whose `assumes`
-AND `ensures` are BASIS writers (`ketE`/`ketConst`/`tensor`).  Measured over the design corpus on
-2026-08-22: **44 of the 63 unique blocks**.  It does NOT cover `|±⟩` (`isBasisWriter` is false),
-phase (`.smul`), or Σ (`.sum`) rows — those land in `specTriple`'s state-EQUALITY arm and need
-`toVec_smul` / `toVec_sum`, neither of which exists yet. -/
+Scope: this covers rows whose `assumes` and `ensures` are basis writers
+(`ketE`/`ketConst`/`tensor`).  It does not cover `|±⟩` (`isBasisWriter` is false), phase
+(`.smul`), or Σ (`.sum`) rows — those land in `specTriple`'s state-equality arm and go through
+`toVec_smul` / `toVec_sum` (§11). -/
 
 /-- the pure state an assignment names. -/
 noncomputable def pureOf (dim : Nat) (f : BasisFn) : DensityMat dim :=
   f_to_vec dim f * (f_to_vec dim f)ᴴ
 
-/-! ### THE THREE GATE COROLLARIES AT THE `pureOf` SPELLING
+/-! ### The three gate corollaries at the `pureOf` spelling
 
 §1/§2 state `c_eval_x_basis` / `_cx_` / `_ccx_` at the UNFOLDED `f_to_vec dim f * (…)ᴴ`,
 because `pureOf` is defined HERE and they come earlier in the file.  The two are DEFEQ but `rw`
@@ -387,7 +368,7 @@ theorem c_eval_loop_basis_bound_is_satisfiable (dim : Nat) (h2 : 2 ≤ dim) (f :
   c_eval_loop_basis _ _ (List.range 2)
     (fun k hk g => c_eval_x_basis dim k (by have := List.mem_range.mp hk; omega) g) f
 
-/-! ## §6 READING A VALUE OUT OF A BAND WRITE
+/-! ## §6 Reading a value out of a band write
 
 Every row so far used SINGLE-wire bands (`.one`).  Every remaining row uses RANGES — `q[0, 3*n)`,
 `q[base+2, base+2*bits+1 : 2)` — so `basisOf` becomes a `writeBits` over a list and a proof must be
@@ -477,7 +458,7 @@ theorem foldl_setAt_eq :
         simp [setAt]
         exact hall p (by simp) hp
 
-/-! ## §7 THE INTEGER MODEL IS THE BIT MODEL — `flip` IS XOR
+/-! ## §7 The integer model is the bit model — `flip` is xor
 
 `MeasAdder.prog` specifies its gadgets by an INTEGER-level model of what the gates do:
 
@@ -579,7 +560,7 @@ theorem two_pow_le_of_testBit (x k : Nat) (h : Nat.testBit x k = true) : 2 ^ k �
   rw [Nat.testBit_lt_two_pow (by omega : x < 2 ^ k)] at h
   exact Bool.noConfusion h
 
-/-! ## §8 THE NAT-VALUE CALCULUS — an `SExpr` THAT *MEANS* A NATURAL NUMBER
+/-! ## §8 The nat-value calculus — an `SExpr` that *means* a natural number
 
 **`toN` IS LOSSY, SO A `toN`-ONLY LEMMA CANNOT COMPOSE.**  Every corpus `define` computes on ℕ,
 but `SExpr.evalF` computes in ℂ and `toN = ⌊·.re⌋.toNat` collapses everything negative to `0`.  A
@@ -664,7 +645,7 @@ theorem valN_xor (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     SExpr.evalF de fuel c (SExpr.xor a b) = ((Nat.xor x y : Nat) : ℂ) := by
   simp only [SExpr.evalF, ha, hb, toN_cast]
 
-/-! ## §6d THE `requires` COLUMN, IN BOTH DIRECTIONS — **THE ONE CANONICAL COPY**
+/-! ## §6d The `requires` column, in both directions — the one canonical copy
 
 **THESE FOUR CONSTRUCTORS WERE PROVED IN FOUR FILES, TEN COPIES, BYTE FOR BYTE**
 (`Audit/Vanilla/ProgramRow.lean`, `Corpus/Grover/Proof.lean`, `Corpus/Lookup/Proof.lean`, and —
@@ -795,11 +776,9 @@ theorem valN_iteCmp_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
 
 /-! ### §8a `bit` — the corpus's ONE bit-extraction `define`, as a value
 
-MOVED HERE FROM `Audit/Vanilla/Proof.lean` on 2026-08-23. It was already written generically ("over
-ANY `DefEnv` that declares it — one derivation, two files") and it uses NOTHING but §7's
-`div_mod_two_eq_bit` and §8's `valN_*`, all of which live here. `primer`, `Grover`,
-`MeasAdder` and `Shor` all declare the same `define bit(e, k) = (e >> k) % 2`, so Rail is its
-home; leaving it in `Shor` made it unreachable from `Primer`, which imports Rail and not Shor. -/
+Stated over any `DefEnv` that declares it, using only §7's `div_mod_two_eq_bit` and §8's
+`valN_*`.  `primer`, `Grover`, `MeasAdder` and `Shor` all declare the same
+`define bit(e, k) = (e >> k) % 2`, so Rail is its home: `Primer` imports Rail and not Shor. -/
 
 def bitN (e k : Nat) : Nat := if Nat.testBit e k then 1 else 0
 
@@ -836,16 +815,14 @@ theorem bit_value_gen (de : DefEnv)
 
 /-! ### §8a′ `xorN` — the corpus's low-`k` bitwise XOR, over ANY `DefEnv`
 
-MOVED HERE FROM `Audit/Vanilla/Proof.lean` on 2026-08-23, for the reason §8a records for
-`bit_value_gen`: a `DefEnv`-GENERAL value chain kept in ONE corpus's proof file is unreachable from
-the others.  `primer` / `Grover` / `MeasAdder` / `Shor` and
-`FormalRV/Arithmetic/Adder/{cuccaro,gidney}.prog` all declare the same
-`define xorN(k+1,x,y) = xorN(k,x,y) + ((bit(x,k) ⊕ bit(y,k)) * 2^k)`, and `Corpus/Primer/Proof.lean`
-imports Rail and NOT Shor — so the chain had to live on the shared rail or be copied per file.
+It lives on the shared rail for the reason §8a gives for `bit_value_gen`: a `DefEnv`-general value
+chain kept in one corpus's proof file is unreachable from the others.  `primer` / `Grover` /
+`MeasAdder` / `Shor` and `FormalRV/Arithmetic/Adder/{cuccaro,gidney}.prog` all declare the same
+`define xorN(k+1,x,y) = xorN(k,x,y) + ((bit(x,k) ⊕ bit(y,k)) * 2^k)`.
 
-The `shDefs` INSTANCES (`xorN_lookup`, `sh_xorN_unfold`, `sh_xorN_value`,
-`sh_xorN_value_is_satisfiable`) STAY in the Shor file: they name that file's own `DefEnv` and
-belong with it, exactly as `sh_bit_value` stayed behind when §8a moved. -/
+The `shDefs` instances (`xorN_lookup`, `sh_xorN_unfold`, `sh_xorN_value`,
+`sh_xorN_value_is_satisfiable`) name the Shor file's own `DefEnv` and live with it, as
+`sh_bit_value` does. -/
 
 def xorNN : Nat → Nat → Nat → Nat
   | 0,     _, _ => 0
@@ -859,7 +836,7 @@ abbrev xorNBody : SExpr :=
                    (SExpr.app "bit" [.var "y", SExpr.sub (.var "k") (.lit 1)]))
         (SExpr.pow (.lit 2) (SExpr.sub (.var "k") (.lit 1)))))
 
-/-! ### THE VALUE CHAIN, OVER **ANY** `DefEnv` THAT DECLARES THESE TWO `define`s
+/-! ### The value chain, over any `DefEnv` that declares these two `define`s
 
 **THIS WAS `shDefs`-SPECIFIC, AND THAT BLOCKED THE `FormalRV/Arithmetic/` PORT.**  Every `.prog`
 declaring the same `define bit` / `define xorN` — `Shor.prog`, `Grover.prog`, and now
@@ -884,22 +861,21 @@ theorem xorN_unfold_gen (de : DefEnv)
   rw [hlk]
   rfl
 
-/-! ### **`_at` vs `_gen` — WHY THE WEAKER HYPOTHESIS EXISTS** (2026-08-25)
+/-! ### `_at` vs `_gen` — why the weaker hypothesis exists
 
-**A `∀ f` ARGUMENT HYPOTHESIS CANNOT BE MET BY A *NESTED* `define`, EVER.**  `xorN_value_gen`
-demanded `∀ f, SExpr.evalF de f c Ye = y` — true of a VARIABLE (a lookup ignores fuel) and of a
-literal, and FALSE of `andN(n, u, v)`, which evaluates to `0` at small fuel because `.app` is the
-one fuel-consuming arm (§3).  So a block whose `ensures` is `xorN(n, t, andN(n, a, b))` — Cain–Xu's
-`qclaInitG` and `qclaMask`, i.e. **every CCX row** — could not use the chain at all.
+A `∀ f` argument hypothesis cannot be met by a nested `define`.  `xorN_value_gen` demands
+`∀ f, SExpr.evalF de f c Ye = y` — true of a variable (a lookup ignores fuel) and of a literal,
+and false of `andN(n, u, v)`, which evaluates to `0` at small fuel because `.app` is the one
+fuel-consuming arm (§3).  So a block whose `ensures` is `xorN(n, t, andN(n, a, b))` — Cain–Xu's
+`qclaInitG` and `qclaMask`, i.e. every CCX row — cannot use the `_gen` form.
 
-THE PROOF NEVER NEEDED `∀ f`.  It consumes each argument at exactly ONE fuel, `F + k`, and the
-recursive call re-supplies its own hypotheses as VARIABLE lookups (which are `∀ f`).  So the
-`_at` form below is the same proof with the honest hypothesis, and `_gen` is a one-line corollary
-that instantiates it — every existing caller keeps working unchanged.
+The proof consumes each argument at exactly one fuel, `F + k`, and the recursive call re-supplies
+its own hypotheses as variable lookups (which are `∀ f`).  So the `_at` form below states that
+hypothesis, and `_gen` is a one-line corollary that instantiates it.
 
-⇒ **When an `ensures` nests one `define` inside another, use `_at` and count the fuel: the OUTER
-call needs its argument at `F + k`, and the INNER chain delivers at `F' + (k+1)`, so the outer fuel
-is one higher than it looks.**
+When an `ensures` nests one `define` inside another, use `_at` and count the fuel: the outer call
+needs its argument at `F + k`, and the inner chain delivers at `F' + (k+1)`, so the outer fuel is
+one higher than it looks.
 -/
 /-- `xorN` AS A VALUE.  Fuel `F + (k+1)`: entering costs 1 and the recursive call sits at
     the SAME depth as the two `bit` calls, so the bound grows by ONE per level (unlike `vCas`, whose
@@ -1037,7 +1013,7 @@ theorem testBit_xorNN (x y : Nat) :
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
 
-/-! ### §8a‴ A WORD BUILT FROM AN ARBITRARY BIT FAMILY
+/-! ### §8a‴ A word built from an arbitrary bit family
 
 **`xorNN` ABOVE IS THIS, AT ONE FAMILY.**  So is `andNN` below, and so is `CainXu2026.prog`'s
 `cWordPG(n, p, g) = Σ j < n+1 . cFromPG(j, p, g) * 2^j`.  Each was about to grow its own
@@ -1097,20 +1073,17 @@ theorem bitWord_is_satisfiable :
       ∧ Nat.testBit (bitWord (fun j => decide (j = 1)) 3) 5 = false := by
   refine ⟨by decide, by decide, testBit_bitWord_high _ 3 5 (by omega)⟩
 
-/-! ### §8a″ `andN` — the corpus's low-`k` bitwise AND, over ANY `DefEnv`
+/-! ### §8a″ `andN` — the corpus's low-`k` bitwise AND, over any `DefEnv`
 
-ADDED 2026-08-25, and it belongs HERE for exactly the reason §8a′ records for `xorN`: **two
-`.prog` files already declare `andN` and NOTHING in the tree could read it** —
-`FormalRV/Arithmetic/RippleCarryAdder/gidney.prog:8-9` and
-`FormalRV/Audit/CainXu2026/CainXu2026.prog:48-49`.  Their bodies are the SAME term: the second
-writes `bit(x,k) * bit(y,k) * 2^k` and the first `(bit(x,k) * bit(y,k)) * 2^k`, and `*` is
-left-associative, so both parse to `mul (mul bit bit) (pow 2 k)`.  A per-file copy would have been
-a second rail for one lemma.
+It lives here for the reason §8a′ gives for `xorN`: more than one `.prog` declares `andN` (the
+Gidney ripple-carry adder and `CainXu2026.prog`).  Their bodies are the same term: one writes
+`bit(x,k) * bit(y,k) * 2^k` and the other `(bit(x,k) * bit(y,k)) * 2^k`, and `*` is
+left-associative, so both parse to `mul (mul bit bit) (pow 2 k)`.
 
-THE CONSUMERS ARE THE CCX ROWS.  A `for … CCX(a, b, t)` writes `t ⊕= a·b`, so its `ensures` is
-`xorN(n, t, andN(n, a, b))` — Cain–Xu's `qclaInitG` and `qclaMask` are both exactly that shape.
-Without this section neither can even evaluate its `ensures`, and an unresolved `define` evaluates
-to `0` SILENTLY (§3), so a row written without it would be green about the constant zero.
+The consumers are the CCX rows.  A `for … CCX(a, b, t)` writes `t ⊕= a·b`, so its `ensures` is
+`xorN(n, t, andN(n, a, b))` — Cain–Xu's `qclaInitG` and `qclaMask` are both that shape.  An
+unresolved `define` evaluates to `0` silently (§3), so these rows need this section to evaluate
+their `ensures`.
 
 `andNN`, `andNN_lt` and `testBit_andNN` are `DefEnv`-FREE — they are statements about `Nat` — so
 only the unfold and the value chain carry a `DefEnv`, exactly as in §8a′. -/
@@ -1444,7 +1417,7 @@ theorem foldl_range_add_eq_sum (g : Nat → Nat) : ∀ m : Nat,
       rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]
       rfl
 
-/-! ### §8b′ DRAPER'S BINARY-WEIGHT IDENTITY, INSIDE `SExpr.evalF`
+/-! ### §8b′ Draper's binary-weight identity, inside `SExpr.evalF`
 
 **`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`** — `log-adder.tex:137-138`, eq. `wn-eqn`.  A per-paper agent
 proving Cain–Xu's QCLA columns named this as one of exactly two blockers: our circuits produce the
@@ -1587,7 +1560,7 @@ theorem valN_sum_shr_succ_is_satisfiable (de : DefEnv) (fuel : Nat) :
         (by norm_num)]
   norm_num [binWeight]
 
-/-! ### §8b″ **`w(n)` AS THE `.prog` ACTUALLY WRITES IT — AND THE THREE CARRY-TREE SUMS**
+/-! ### §8b″ `w(n)` as the `.prog` actually writes it — and the three carry-tree sums
 
 §8b′ names the closed form `binWeight` on the LEAN side and says, correctly, that `w` is not a
 grammar leaf.  What it did not supply is the bridge to the way a `.prog` is FORCED to write the
@@ -1893,7 +1866,7 @@ theorem valN_sum_sum_bit_idx (de : DefEnv)
           nI (rowf m) tb (hbdI m hm) (fun j => harr j) (fun k hk => hie m hm k hk)),
       foldl_range_add_eq_sum]
 
-/-! #### §8c′ THE SANITY CHECKS AND THE NEGATIVE CONTROLS
+/-! #### §8c′ The sanity checks and the negative controls
 
 Two controls in this campaign were "refused" for a SYNTAX error, never reached the clause under
 test, and printed green anyway.  Each control below therefore asserts **which** clause fired. -/
@@ -1961,7 +1934,7 @@ theorem valN_sum_bit_idx_is_satisfiable (de : DefEnv)
         (fun k _ => by rw [valN_lit de F _ 0]; exact toN_cast 0)]
   rw [show arrRowPop nqProbe 0 3 = 3 from by decide]
 
-/-! ## §9 THE CONTIGUOUS BAND, READ BY INDEX
+/-! ## §9 The contiguous band, read by index
 
 §6 gives the AGREEMENT machinery for an arbitrary list of writes, which is what a STRIDED band
 needs.  The overwhelmingly common shape in the corpus is simpler and was still missing: a
@@ -2081,28 +2054,27 @@ theorem update_writeBits_range_is_satisfiable (W : Nat) (hW : 0 < W) :
     simp [Nat.testBit_succ])
 
 
-/-! ### §9d **THE SECOND DRIVER** — the corpus's dominant row shape, in ONE theorem
+/-! ### §9d The second driver — the corpus's dominant row shape, in one theorem
 
-Measured over the four rows written on 2026-08-22/23 (`gidneyFirst`, `gidneyInterior`,
-`gidneyLast`, `finalCxCascade`, `gidneyForwardProp`, `gidneyForward`): **~45 of ~60 lines per row
-were IDENTICAL** — `rw [X_binders]; intro`, the `withVar` lookups, `writerCells_range_mem` + `omega`
-for the ensures conjunct, and the `basisOf` / `wires_range_zero` rewrite for the assumes.  Only the
-band's value, the `define`'s value and the CHANNEL's action differ.
+Rows such as `gidneyFirst`, `gidneyInterior`, `gidneyLast`, `finalCxCascade`, `gidneyForwardProp`
+and `gidneyForward` share most of their proof — `rw [X_binders]; intro`, the `withVar` lookups,
+`writerCells_range_mem` + `omega` for the ensures conjunct, and the `basisOf` / `wires_range_zero`
+rewrite for the assumes.  Only the band's value, the `define`'s value and the channel's action
+differ.
 
-`specTriple_of_basis_relabel` (§4) removed the MATRIX boilerplate.  This removes the BINDER and
-BAND boilerplate on top of it, for the shape
+`specTriple_of_basis_relabel` (§4) removes the matrix boilerplate.  This removes the binder and
+band boilerplate on top of it, for the shape
 
       ∀ x < bd .  assumes |x⟩_q[0, E)   ensures |V⟩_q[0, E)
 
 which is every contiguous-band basis row in `MeasAdder` and the shape `GE2021` /
-`Gidney2025` use throughout.  A row is then THREE facts and nothing else:
+`Gidney2025` use throughout.  A row is then three facts and nothing else:
 `E` means `W`, `V` means `vNat j`, and the channel carries the band write of `j` to that of
 `vNat j`.
 
-SCOPE, stated so it cannot become the next green-and-dead claim: ONE binder, assumes writer
-exactly `|x⟩_q[0, E)`.  `Shor` and `Grover` do NOT fit — their writers are TENSORS of
-`.one`/STRIDED bands at a non-zero base, and they need the tensor + stride counterparts of §9.
-That is the next mechanisation step, not a defect of this one. -/
+Scope: one binder, assumes writer exactly `|x⟩_q[0, E)`.  `Shor` and `Grover` do not fit — their
+writers are tensors of `.one`/strided bands at a non-zero base, and need the tensor and stride
+counterparts of §9. -/
 
 /-- **A CONTIGUOUS-BAND BASIS ROW IS THREE FACTS.**  Give the band's width, the `ensures`
     value, and the channel's action on a band write; everything else is discharged here. -/
@@ -2294,14 +2266,11 @@ theorem writeBits_stride_congr (a st n : Nat) (hst : 0 < st) (V W : Nat) (f : Ba
     rw [writeBits_stride_off a st V n f x (fun i hi he => absurd he (hx i hi)),
         writeBits_stride_off a st W n f x (fun i hi he => absurd he (hx i hi))]
 
-/-- **A `Nat`-VS-NOTATION SPELLING BRIDGE, AND IT IS LOAD-BEARING.**  Rail's
-`valN_xor` concludes at `Nat.xor x y` (it is stated over `Nat`), while core's bit lemmas
-(`Nat.testBit_xor`, `Nat.xor_zero`) are stated at the `^^^` notation.  The two are `rfl`, but
-`rw` matches SYNTACTICALLY and reports "did not find an occurrence" — which reads like a wrong
-lemma rather than a spelling.  One `rfl` bridge, used by every band row.
-
-Moved here from `CainXu2026/Semantic/QclaBands.lean` (2026-08-26) when the shared
-`Corpus.ConstPrepBasis` needed it: a spelling bridge is a rail fact, not a paper's. -/
+/-- A `Nat`-vs-notation spelling bridge.  Rail's `valN_xor` concludes at `Nat.xor x y` (it is
+stated over `Nat`), while core's bit lemmas (`Nat.testBit_xor`, `Nat.xor_zero`) are stated at the
+`^^^` notation.  The two are `rfl`, but `rw` matches syntactically and reports "did not find an
+occurrence" — which reads like a wrong lemma rather than a spelling.  One `rfl` bridge, used by
+every band row; a spelling bridge is a rail fact, not a paper's. -/
 theorem nat_xor_eq (x y : Nat) : Nat.xor x y = x ^^^ y := rfl
 
 /-- …and the SAME gap for AND.  `Nat.land` is what `andNN` is written over; core's
@@ -2429,7 +2398,7 @@ theorem c_eval_forRange_basis_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : 
     (fun _ _ h => c_eval_x_basis dim 0 h0 h) f C hC
 
 
-/-! ### §10b THE **DESCENDING** LOOP, LOWERED — the `Com`-level twin of §10
+/-! ### §10b The descending loop, lowered — the `Com`-level twin of §10
 
 **§12b SHIPPED `toBaseCom_downFrom_gate` AND NOTHING AT THE PLAIN `Com` LEVEL.**  That one
 concludes at `gateCom dim (downGate …)`, i.e. it is only usable by a row that is TRANSPLANTING from
@@ -2520,11 +2489,9 @@ theorem sum_flatMap {α β : Type*} [AddMonoid β] (l : List α) (g : α → Lis
   | nil => rfl
   | cons a t ih => simp [List.flatMap_cons, List.sum_append, ih]
 
-/-- **A MATRIX DISTRIBUTES OVER A `List.sum` OF VECTORS.**  `toVec_sum` below hands a Σ row a
-`List.map … |>.sum`, and a conjugation row then has to push its matrix inside — this is that step.
-
-Moved here from `Corpus/Grover/Proof.lean` (2026-08-26) when `Gidney2025.prog`'s `cxCascade`
-needed it: a two-line matrix fact is a RAIL lemma, not one corpus file's. -/
+/-- A matrix distributes over a `List.sum` of vectors.  `toVec_sum` below hands a Σ row a
+`List.map … |>.sum`, and a conjugation row then has to push its matrix inside — this is that
+step.  It is shared by the Grover and `Gidney2025.prog` `cxCascade` rows. -/
 theorem mul_list_sum {dim : Nat} {ι : Type*} (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (v : ι → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (l : List ι) :
     M * (l.map v).sum = (l.map (fun j => M * v j)).sum := by
@@ -2578,7 +2545,7 @@ theorem toVec_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
   simp
 
 
-/-! ## §12 THE `Gate` LAYER, ON THE CORPUS RAIL — **REUSE, DO NOT RE-PROVE**
+/-! ## §12 The `Gate` layer, on the corpus rail — reuse, do not re-prove
 
 **`FormalRV/Arithmetic/` ALREADY CONTAINS THE SEMANTIC CORRECTNESS OF VANILLA SHOR'S
 ARITHMETIC** — the previous design's `Gate` IR, with `Cuccaro/`, `RippleCarryAdder/`,
@@ -2681,7 +2648,7 @@ theorem c_eval_gateCom {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g → �
       rw [ih1 h1 f, ih2 h2 (Gate.applyNat g1 f)]
       rfl
 
-/-! ### §12b THE HEAD-FIRST LOOP, AS A `Gate` TREE — the SHAPE half of the reuse
+/-! ### §12b The head-first loop, as a `Gate` tree — the shape half of the reuse
 
 §12 removed the SEMANTICS from a reused row; this removes the SHAPE for the head-first loop,
 which is the one `FormalRV/Arithmetic/`'s chains are written in.  The two recursions already line
@@ -2840,13 +2807,12 @@ theorem ascGate_only_trip_is_satisfiable :
 theorem toBaseCom_unrollAsc_gate_is_satisfiable (dim : Nat) :
     ascGate (fun _ => Gate.X 0) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 0) := rfl
 
-/-! ### §12b‴ **THE ASCENDING-FAMILY META-RULE** — *"a legacy `| 0 => I | k+1 => seq (aux k)
-(cell k)` recursion IS `ascGate cell`"*, proved ONCE
+/-! ### §12b‴ The ascending-family meta-rule — *"a legacy `| 0 => I | k+1 => seq (aux k)
+(cell k)` recursion is `ascGate cell`"*, proved once
 
-**THIS EXISTED TEN TIMES BY HAND BEFORE IT EXISTED ONCE HERE.**  `prepareConstRead_eq_ascGate`,
-`prepareMaskedConstRead_eq_ascGate`, `sqir_prepareMaskedConstRead_eq_ascGate`,
-`gidney_final_cx_eq_ascGate`, and six more added 2026-08-24 for the multiplier and the three swap
-families — every one the SAME four lines:
+The instances (`prepareConstRead_eq_ascGate`, `prepareMaskedConstRead_eq_ascGate`,
+`sqir_prepareMaskedConstRead_eq_ascGate`, `gidney_final_cx_eq_ascGate`, and those for the
+multiplier and the three swap families) would each be the same four lines:
 
     intro n; induction n with
     | zero => rfl
@@ -2854,15 +2820,14 @@ families — every one the SAME four lines:
                    rw [ih]
                    <cell tidy>
 
-The induction never varied.  Only the `<cell tidy>` did, and that is a fact about ONE CELL, not
-about the fold — so it belongs in a hypothesis, where it is stated once and read once.  This is
-`resource-needs-meta-rules-not-per-case-theorems` applied to the circuit column.
+The induction never varies.  Only the `<cell tidy>` does, and that is a fact about one cell, not
+about the fold — so it is a hypothesis, stated once and read once.
 
-**BOTH HYPOTHESES ARE `rfl` FOR EVERY LEGACY RECURSION OF THIS SHAPE**, because that shape IS
-`ascGate`'s.  So the typical instance is a one-liner, and a family whose cell is spelled differently
-(`cond`/`bif` against `if … = true`, `read_idx k` against `3*k`) pays for the difference exactly
-once, at `hs`, instead of inside an induction. -/
-/-! ### §12b⁗ **THE TWO NESTINGS COMPUTE THE SAME FUNCTION** — `ascGate` ⇄ `headGate`
+Both hypotheses are `rfl` for every legacy recursion of this shape, because that shape is
+`ascGate`'s.  So the typical instance is a one-liner, and a family whose cell is spelled
+differently (`cond`/`bif` against `if … = true`, `read_idx k` against `3*k`) pays for the
+difference once, at `hs`, instead of inside an induction. -/
+/-! ### §12b⁗ The two nestings compute the same function — `ascGate` ⇄ `headGate`
 
 **§12b SHIPPED BOTH NESTINGS AND NO BRIDGE BETWEEN THEM, AND THAT IS A REAL OBSTRUCTION, NOT
 AN AESTHETIC ONE.**  `Gate.seq` is a CONSTRUCTOR, so `((I;g₀);g₁);g₂` and `g₀;(g₁;(g₂;I))` are
@@ -2897,8 +2862,7 @@ theorem applyNat_headGate_succ (gt : Nat → Gate) :
       rfl
 
 /-- `ascGate`'s two computation rules at `Gate.applyNat`, which every fold over it opens
-with.  Moved here from `Corpus.RunwayAddBasis` (2026-08-26) when a second module needed
-them — they are facts about `ascGate`, not about the runway. -/
+with. -/
 theorem applyNat_ascGate_zero (gt : Nat → Gate) (f : BasisFn) :
     FormalRV.Arithmetic.Gate.applyNat (ascGate gt 0) f = f := rfl
 
@@ -2940,12 +2904,10 @@ theorem ascGate_of_recursion {gt aux : Nat → Gate}
   | zero => exact h0
   | succ m ih =>
       rw [hs m, ih]
-      -- THE TRAILING `rfl` IS NOT DECORATION, AND THIS IS THE THIRD TIME THE SAME WALL APPEARED
-      --   on 2026-08-24 (after `target_idx` and `modMultInPlace`).  `rw` finishes with a `rfl` at
-      --   REDUCIBLE transparency, and `ascGate` is a plain `def`, so `ascGate gt (m+1)` does NOT
-      --   unfold to `Gate.seq (ascGate gt m) (gt m)` for it.  A separate `rfl` runs at default
-      --   transparency and closes.  **If a `rw` leaves a goal that looks definitionally true, it
-      --   is almost always a plain `def` on one side.**
+      -- The trailing `rfl` is needed: `rw` finishes with a `rfl` at reducible transparency, and
+      --   `ascGate` is a plain `def`, so `ascGate gt (m+1)` does not unfold to
+      --   `Gate.seq (ascGate gt m) (gt m)` for it.  A separate `rfl` runs at default
+      --   transparency and closes.
       rfl
 
 /-- ANTI-VACUITY for §12b‴: the meta-rule FIRES on a real recursion of the shape it describes, and
@@ -3102,7 +3064,7 @@ theorem ascGate_wellTyped {dim : Nat} (gt : Nat → Gate) (h0 : 0 < dim) :
   | zero => intro _; exact h0
   | succ m ih => intro h; exact ⟨ih (fun k hk => h k (by omega)), h m (by omega)⟩
 
-/-! ### §12b‴ **PEELING THE LAST CELL OFF A `downGate`**
+/-! ### §12b‴ Peeling the last cell off a `downGate`
 
 WHY THIS IS NEEDED.  `downGate` accumulates into a SEED (`downGate gt (seq seed (gt n)) n`),
 but the legacy descending chains recurse on the SUFFIX INDEX instead —
@@ -3322,8 +3284,8 @@ theorem applyNat_update_out (lo hi : Nat) (g : Gate) (hg : gWithin lo hi g)
           applyNat_frame_out lo hi g hg f q (by omega)]
       exact update_neq _ _ _ _ hqw
 
-/-! ### §12g THE **VALUE-BAND STABILISATION** DRIVER — `ensures {{ |u⟩_band }}` at a
-MEASURING block
+/-! ### §12g The value-band stabilisation driver — `ensures {{ |u⟩_band }}` at a
+measuring block
 
 **NEITHER EXISTING WRITER-ARM DRIVER REACHES THIS SHAPE.**
   * §4 `specTriple_of_basis_relabel` and §12c `specTriple_of_gate_transplant` route through
@@ -3362,7 +3324,7 @@ theorem specTriple_of_ketE_stabilises
   exact satisfiesWriter_ketE_of_support de fuel c' dim band ve C _
     (outer_conjTranspose _) hc'
 
-/-! ## §13 THE COMPOSITION RULE — `a ⨾ b` on the BASIS rail
+/-! ## §13 The composition rule — `a ⨾ b` on the basis rail
 
 The composable unit is NOT `specTriple` — a triple is about ONE block's `assumes`/`ensures` and a
 composite's mid-state is named by neither.  The composable unit is the BASIS ACTION
@@ -3439,7 +3401,7 @@ theorem foldl_setAtC_mem (bit : Bool) :
             hwa]
         simp [setAt]
 
-/-! ### §11b **A `ketConst` BAND OVER WIRES THAT ALREADY HOLD THAT BIT IS A NO-OP**
+/-! ### §11b A `ketConst` band over wires that already hold that bit is a no-op
 
 WHY THIS IS A RAIL LEMMA AND NOT A ROW STEP.  A spec that borrows a clean ancilla writes it
 twice — `⊗ |0⟩_q[flag]` in BOTH `assumes` and `ensures` — while the prior design's encoding function
@@ -3569,7 +3531,7 @@ theorem update_update (f : BasisFn) (w : Nat) (a b : Bool) :
   · subst hx; rw [update_eq, update_eq]
   · rw [update_neq _ _ _ _ hx, update_neq _ _ _ _ hx, update_neq _ _ _ _ hx]
 
-/-! ### §S THE SWAP CELL AND THE SWAP FOLD, over ARBITRARY WIRE MAPS
+/-! ### §S The swap cell and the swap fold, over arbitrary wire maps
 
 Three corpus rows are the same loop of three-CNOT swaps over DIFFERENT wire maps — `revRegSwap`
 pairs `oA+r` with `oB+(n-1-r)`, `swapAccMult` pairs a STRIDED band with a CONTIGUOUS one.  So the
@@ -3853,8 +3815,9 @@ emits exactly `minusAt`'s two branches and the coefficients agree (`1/√2 = √
 in the time budgeted.  It is a COMPUTATION, not a mathematical gap."  Discharged here.
 
 IN RAIL, NOT IN `DJParsed`, because `kickbackCX`, `djOracle`, `dj`, `mcz` and `groverOracle` all
-need the SAME object.  Stated against DJ's `minusAt` rather than re-spelling its two branches, so
-there is one `|−⟩` state in the tree and not two (`one-canonical-proof-path-no-second-rail`). -/
+need the SAME object.  Stated against `Basis.minusAt` (`Basis/MinusKickback.lean`) rather than
+re-spelling its two branches, so there is one `|−⟩` state in the tree and not two
+(`one-canonical-proof-path-no-second-rail`). -/
 
 private theorem one_div_sqrt2_C :
     (1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
@@ -3881,16 +3844,16 @@ private theorem inv_sqrt2_C :
 --   public twin.  A THIRD copy still lives at `FormalRV.Examples.DJ.Parsed.lean:615` — out of this lane, but it is
 --   now the ONLY remaining duplicate (`one-canonical-proof-path-no-second-rail`).
 
-/-- **`|−⟩_q[e]` ON TOP OF A BASIS WRITER IS DJ's `minusAt`.**  The `⊗` runs the right
+/-- **`|−⟩_q[e]` ON TOP OF A BASIS WRITER IS `minusAt`.**  The `⊗` runs the right
     writer on the single branch the left one produced, so the whole state is `minusAt` at the
     `|−⟩` wire over the basis assignment the left writer wrote. -/
 theorem toVec_tensor_minus (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (hw : isBasisWriter w = true) (e : SExpr) :
     Ket.toVec de fuel c dim (.w (.tensor w (.ketMinus (.one .q e))))
-      = FormalRV.Examples.DJ.Spec.minusAt dim (toN (SExpr.evalF de fuel c e))
+      = FormalRV.QParamSpec.Basis.minusAt dim (toN (SExpr.evalF de fuel c e))
           (basisOf de fuel c w (fun _ => false)) := by
   simp [Ket.toVec, Ket.denote, Writer.denote, denote_singleton_of_isBasis de fuel c w hw,
-        Band.wires, branchOver, FormalRV.Examples.DJ.Spec.minusAt, neg_one_div_sqrt2_C,
+        Band.wires, branchOver, FormalRV.QParamSpec.Basis.minusAt, neg_one_div_sqrt2_C,
         setAt_eq_update, inv_sqrt2_C]
 
 /-- **THE KICKBACK, ON THE CORPUS RAIL — the phase rows' workhorse.**  A `CX` whose TARGET
@@ -3898,8 +3861,8 @@ theorem toVec_tensor_minus (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     off the CONTROL's bit.  §14's driver wants exactly this shape, so a kickback row is now this
     lemma plus a value-calculus step and nothing else.
 
-    This is `cnot_minusAt` (DJ.lean:1698) lifted from `minusAt` onto the PARSE, which is what
-    `the-obligation-must-BE-the-parse` asks for. -/
+    This is `cnot_minusAt` (`Basis/MinusKickback.lean`) lifted from `minusAt` onto the PARSE,
+    which is what `the-obligation-must-BE-the-parse` asks for. -/
 theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (hw : isBasisWriter w = true) (e : SExpr) (b : Nat)
     (hb : b < dim) (ht : toN (SExpr.evalF de fuel c e) < dim)
@@ -3909,9 +3872,9 @@ theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
       = (if (basisOf de fuel c w (fun _ => false)) b then (-1 : ℂ) else 1)
           • Ket.toVec de fuel c dim (.w (.tensor w (.ketMinus (.one .q e)))) := by
   rw [toVec_tensor_minus de fuel c dim w hw e]
-  exact FormalRV.Examples.DJ.Spec.cnot_minusAt dim b _ hb ht hbt _
+  exact FormalRV.QParamSpec.Basis.cnot_minusAt dim b _ hb ht hbt _
 
-/-! ### §14c THE CNOT **CASCADE** INTO A `|−⟩` WIRE IS A SINGLE SIGN
+/-! ### §14c The CNOT cascade into a `|−⟩` wire is a single sign
 
 §14b handles ONE `CX`.  The corpus's phase rows are loops: `djOracle` is a `for` emitting one
 `CX(k, n)` per set bit of the secret, and it lowers to a `foldl` of `useq` over `cskip`.  This
@@ -3963,9 +3926,9 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
             ((List.range m).foldl (fun acc k => Com.useq acc
                 (if a.testBit k then Com.embedU (BaseUCom.CNOT k N) else Com.cskip))
               Com.cskip) = some u
-        ∧ uc_eval u * FormalRV.Examples.DJ.Spec.minusAt dim N g
+        ∧ uc_eval u * FormalRV.QParamSpec.Basis.minusAt dim N g
             = (if maskParity a g m then (-1 : ℂ) else 1)
-              • FormalRV.Examples.DJ.Spec.minusAt dim N g := by
+              • FormalRV.QParamSpec.Basis.minusAt dim N g := by
   intro m
   induction m with
   | zero =>
@@ -3990,11 +3953,11 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
                   else BaseUCom.SKIP) * uc_eval u from rfl,
             Matrix.mul_assoc, hact, Matrix.mul_smul]
         have hcell : uc_eval (if a.testBit k then (BaseUCom.CNOT k N : BaseUCom dim)
-              else BaseUCom.SKIP) * FormalRV.Examples.DJ.Spec.minusAt dim N g
+              else BaseUCom.SKIP) * FormalRV.QParamSpec.Basis.minusAt dim N g
             = (if a.testBit k && g k then (-1 : ℂ) else 1)
-              • FormalRV.Examples.DJ.Spec.minusAt dim N g := by
+              • FormalRV.QParamSpec.Basis.minusAt dim N g := by
           by_cases hb : a.testBit k
-          · rw [if_pos hb, FormalRV.Examples.DJ.Spec.cnot_minusAt dim k N hkd hN hkN g, hb]
+          · rw [if_pos hb, FormalRV.QParamSpec.Basis.cnot_minusAt dim k N hkd hN hkN g, hb]
             simp
           · rw [if_neg hb, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
             simp [hb]
@@ -4126,7 +4089,7 @@ theorem specTriple_of_hband
           simp [Ctx.withVar, Ctx.lookupVar]) hS]
   exact FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit
 
-/-! ### §14d′ THE H-BAND ROW AT A **STRIDED** BAND
+/-! ### §14d′ The H-band row at a strided band
 
 **`specTriple_of_hband` IS THE CONTIGUOUS CASE AND `Gidney2025.prog` HAS NONE OF THOSE.**
 That lane lays every register out at stride three (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`),
@@ -4255,40 +4218,15 @@ theorem toBaseCom_unrollAsc_HW {dim : Nat} (venv : List (String × Nat))
   intro n
   rw [toBaseCom_unrollAsc [] dim venv 0 cell _ hcell n, hBandComW_eq_foldl]
 
-/-! ### §14e AN INVOLUTION REPEATED — `H^n` IS `I` OR `H`
+/-! ### §14e `H` is an involution
 
-`primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times, and its `ensures` is a Σ whose
-coefficients (`hIter`) are exactly that parity case split. The content is `H² = I` and nothing
-else, so it is stated over an arbitrary involution and the `H` instance is two lines. -/
-
-/-- **A CONSTANT PRODUCT OF AN INVOLUTION COLLAPSES BY PARITY.** -/
-theorem prodAsc_const_involutive {dim : Nat} (M : Square dim) (hM : M * M = 1) :
-    ∀ n, FormalRV.Examples.DJ.Spec.prodAsc (fun _ => M) n = if n % 2 = 0 then 1 else M := by
-  intro n
-  induction n with
-  | zero => simp [FormalRV.Examples.DJ.Spec.prodAsc]
-  | succ k ih =>
-      rw [FormalRV.Examples.DJ.Spec.prodAsc_succ, ih]
-      by_cases hk : k % 2 = 0
-      · rw [if_pos hk, Matrix.mul_one, if_neg (by omega)]
-      · rw [if_neg hk, hM, if_pos (by omega)]
+`primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times; the parity collapse of that loop,
+`c_eval_hRepeat`, is in `Basis/AscProductBasis.lean` beside the ascending product it folds. -/
 
 /-- `H` on a wire in range IS an involution. -/
 theorem uc_eval_H_involutive (dim q : Nat) (hq : q < dim) :
     uc_eval (BaseUCom.H q : BaseUCom dim) * uc_eval (BaseUCom.H q : BaseUCom dim) = 1 := by
   rw [FormalRV.QParam.Ex1.uc_eval_H_eq_pad, pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id hq]
-
-/-- **`n` `H`s ON ONE WIRE, AS A CONJUGATION.**  The form `specTriple_of_conjugation`
-    consumes: `I` at even `n`, `H` at odd `n`. -/
-theorem c_eval_hRepeat (dim q : Nat) (hq : q < dim) (n : Nat) (ρ : DensityMat dim) :
-    c_eval ((List.range n).foldl
-        (fun acc _ => Com.useq acc (Com.embedU (BaseUCom.H q))) Com.cskip) ρ
-      = (if n % 2 = 0 then 1 else uc_eval (BaseUCom.H q : BaseUCom dim)) * ρ
-        * (if n % 2 = 0 then 1 else uc_eval (BaseUCom.H q : BaseUCom dim))ᴴ := by
-  rw [FormalRV.Examples.DJ.Spec.c_eval_foldl_conj
-        (fun _ => Com.embedU (BaseUCom.H q)) (fun _ => uc_eval (BaseUCom.H q))
-        (fun _ _ => rfl) n ρ,
-      prodAsc_const_involutive _ (uc_eval_H_involutive dim q hq) n]
 
 /-- **ANTI-VACUITY.**  `cnotCascade_minusAt`'s bounded hypothesis is inhabited AND the sign is
     really `-1` somewhere — a witness at parity `false` would be met by the identity and would not
@@ -4297,30 +4235,4 @@ theorem cnotCascade_minusAt_is_satisfiable :
     maskParity 1 (fun k => decide (k = 0)) 1 = true := by
   simp [maskParity]
 
-
-/-! ## §15 THE BAND BORN READ-OFF LIVES IN `QParamMeaning`, NOT HERE — MY DUPLICATE, DELETED
-
-I added a `bandOutcomeProb` here on 2026-08-23 after measuring that nothing checked a block's
-`outcomes` line and that `CircBornRail.outcomeProb` was per-wire only.  **Both halves of that
-measurement had gone stale before I wrote the code**: a concurrent session had already built the
-whole column in `QParamMeaning` — `bandReadsProb`, `eventProb`, `outcomesHolds`, `specOutcomes` —
-and `DJParsed`/`GroverParsed` already consume it.
-
-USE `Meaning.bandReadsProb`, and note the spelling difference is not cosmetic:
-
-    Meaning.bandReadsProb dim ws v ρ  =  trace (bandProj dim ws (testBit v) * ρ)      -- ONE-SIDED
-    (mine)                            =  (trace (bandProj … * ρ * bandProjᴴ)).re      -- conjugated
-
-They agree for a projector, but the one-sided form is the RIGHT one: a Born read needs
-`P * ρ = ρ`, while an `ensures` needs the conjugation `P * ρ * Pᴴ = ρ`.  `bandReadsProb_of_support`
-is stated against the first, and its docstring records that the tree previously had only the second
-— which is why `outcomes` columns "looked harder than they are".
-
-THE LESSON, PAID FOR: I had searched for this machinery EARLIER IN THE SESSION and correctly
-found none.  A stale negative search is not a licence to build
-(`search-for-the-parametric-calculus-before-hand-rolling`); on this tree, re-check HEAD immediately
-before writing, not once per session. -/
-
 end FormalRV.QParamSpec.BasisRail
-
--- reparse-2026-08-29

@@ -1,6 +1,17 @@
 import FormalRV.QParamPPM.CczTeleport.Capsule
 import FormalRV.QParamPPM.CczTeleport.Auto.AutoAlgebra
 
+/-!
+# Branch-sum steps of the automatic CCZ teleport channel
+
+This module proves the per-step lemmas that evaluate the automatic CCZ teleport's ground commands on a
+sum of branches. `condNot_step` shows that `condNotCom r Q` (`X r; cif r Q; X r`) runs `Q` exactly on the
+branches whose record is clear, and `frame1` handles a frame step with no junk. For a routing pair it
+defines the `Z` and `X` read blocks `zBlock` and `xBlock` and their guarded pair `pairCom`, and
+`pair_step` shows that each branch splits by the two outcomes with the pair's projectors and frames
+joining the branch operator.
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.CczTeleport

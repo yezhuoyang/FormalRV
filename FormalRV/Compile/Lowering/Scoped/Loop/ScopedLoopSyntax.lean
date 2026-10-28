@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopIterations
 import FormalRV.Compile.Lowering.Loops.CompiledLoopSyntax
 
-/-! The same scoped body receipt determines retained loop syntax and its decoded action tree.
-Bounds are evaluated before binding the iteration variable. Source replay composes the generated
-iteration histories without unrolling the emitted program. -/
+/-!
+# Retained loop syntax from a scoped body receipt
+
+This module shows that the same scoped body receipt determines retained loop syntax and its decoded action
+tree (`program`, `tree`, `decoding`). Bounds are evaluated before the iteration variable is bound, and
+`source_range` and `source_range_context` compose the generated iteration histories into source replay without
+unrolling the emitted program.
+-/
+
 namespace FormalRV.Compile.ScopedLoopSyntax
 
 open FormalRV.QParamPPM

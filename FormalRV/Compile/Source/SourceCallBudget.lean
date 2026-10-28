@@ -1,9 +1,15 @@
 import FormalRV.Compile.Source.SourceFuel
 
-/-! A static source call-depth check. All retained branches and loop bodies are checked once;
-trip counts, scalar actuals, arrays and placement do not consume fuel. The bounded search
-constructs sufficient fuel from the actual gadget table, without an expanded execution tree.
-Failure includes unresolved calls, arity errors, and call chains beyond the search limit. -/
+/-!
+# Static source call-depth check
+
+This module defines a static source call-depth check. `body` and `check` inspect all retained branches
+and loop bodies once; trip counts, scalar actuals, arrays and placement do not consume fuel. The bounded
+search `generate` constructs sufficient fuel from the actual gadget table, without an expanded execution
+tree, and `generated`, `ready`, `stable` and `eval_stable` show that the fuel it returns is sufficient
+and stable. Failure includes unresolved calls, arity errors, and call chains beyond the search limit.
+-/
+
 namespace FormalRV.Compile.SourceCallBudget
 
 open FormalRV.QParamPPM Instrument SourceExecution

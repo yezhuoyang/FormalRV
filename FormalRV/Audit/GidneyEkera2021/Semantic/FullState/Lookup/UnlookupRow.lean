@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.Unlookup
 
+/-!
+# The parsed row of `ge2021Unlookup`
+
+This module states the row of `ge2021Unlookup`. It reads the table defines through the source's own
+evaluation lemmas (`halfLo_new`, `halfHi_new`), proves the packed table law both ways (`tbarLaw`,
+`tbar_decode`, `tbar_encode`), defines the row's words (`unlPreE`, `unlQE`, `unlHI`) and decodes the
+`requires` into the geometry and table law (`unl_geom`). From the five calls' row actions (`UnlRows`) it
+proves the α-row (`unl_blockA`) and the row's marginal action (`unl_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

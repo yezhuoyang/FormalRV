@@ -1,21 +1,17 @@
-/-
-  FormalRV.PauliRotation.Correctness.CCXRow
-  ─────────────────────────────
-  THE CCX ROW: `gateRots (CCX a b t) = H_t ; CCZ(sort₃ a b t) ; H_t`
-  denotes the Toffoli's Boolean semantics, with explicit global phase
-  `−e^{−iπ/8}` — combining the proven H row (`hGate_denote`, the
-  generalized Hadamard `(Z_t+X_t)/√2`) with the proven CCZ diagonal
-  (`ccz_rots_denote`) by a conjugation computation in the
-  diagonal/permutation calculus of `BasisAction`.
-
-    §1  `seqDenote_append` — sequences compose contravariantly.
-    §2  `flipT` and the X-permutation collapse lemmas
-        (`xMat_mul_apply`, `mul_xMat_apply`).
-    §3  `applyMat_CCX` + `sort3_bits` (the sorted triple tests the same
-        bit set).
-    §4  **`ccx_rots_applyNat`** — the end-to-end CCX row.
--/
 import FormalRV.PauliRotation.Correctness.CCZRow
+
+/-!
+# The CCX row of the gate dictionary
+
+This module proves `ccx_rots_applyNat`: `gateRots (CCX a b t)`, which is
+`H_t ; CCZ(sort₃ a b t) ; H_t`, denotes the Toffoli's Boolean semantics with the explicit global
+phase `−e^{−iπ/8}`. It combines the H row `hGate_denote` (the generalized Hadamard
+`(Z_t + X_t)/√2`) with the CCZ diagonal `ccz_rots_denote` by a conjugation computation
+(`had_conj_core`) in the diagonal and permutation calculus of `BasisAction`. The supporting lemmas
+are `seqDenote_append` (sequences compose contravariantly), the bit-flip permutation `flipT` with
+`xMat_mul_apply` and `mul_xMat_apply`, and `applyMat_CCX` with `sort3_bits` (the sorted triple
+tests the same bit set).
+-/
 
 namespace FormalRV.PauliRotation
 

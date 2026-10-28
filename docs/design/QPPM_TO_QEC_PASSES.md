@@ -3,7 +3,7 @@
 Status: design adopted 2026-09-26. The OCaml pass chain is being built additively beside the
 production compiler and validated byte-for-byte against it. §8 proposes the stage split that
 finishes R1, and where each optimization inside R1 goes (approved 2026-09-28; steps 1–3 done, §8.9; step 4 design §8.10). The Lean rulebook is under
-`FormalRV/Compile/Passes/`. Scope: the back end `Rules1` (`compiler/lib/rules1.ml`).
+`FormalRV/Compile/Passes/`. Scope: the back end `Rules1` (`compiler/lib/qppm_to_qec/rules1.ml`).
 The front end `.prog → .qppm` has its own chain ([PROG_TO_QPPM_PASSES.md](PROG_TO_QPPM_PASSES.md)).
 `.qec → .sysprog` (`Rules2`) is out of scope.
 
@@ -280,7 +280,7 @@ The trusted base is the rule definitions, their soundness proofs and the Lean pa
 The pass chain is implemented additively, beside the unchanged production path.
 
 - New modules:
-  - `compiler/lib/lower_ir.ml` (VQEC);
+  - `compiler/lib/qppm_to_qec/lower_ir.ml` (VQEC);
   - `lower_desugar.ml` (L3);
   - `lower_select.ml` (L4);
   - `lower_ssa.ml` (VQECᴿ), `lower_resolve.ml` and `lower_alloc.ml` (L5, split on 2026-09-28
@@ -700,7 +700,7 @@ program's rank ceiling there). The larger programs (`GE2021`, `Lookup`, `MeasAdd
 ### Migration
 
 **Production switched on 2026-09-30** (the owner's decision). `Qec_lowering`
-(`compiler/lib/qec_lowering.ml`) chooses the lowering of each program:
+(`compiler/lib/qppm_to_qec/qec_lowering.ml`) chooses the lowering of each program:
 
 - the pass chain (`Lower_passes.compile`) for a single-code program whose optional passes the
   chain implements;
@@ -878,7 +878,7 @@ shares with L5 move into `Lower_layout`.
 5. **OCaml.** Split L5 into a pure def-use pass and an allocator, once 1–4 fix the interfaces.
 6. **Owner decisions.** Approved 2026-09-30. Production runs the chain wherever it
    applies (§6, Migration). The overlay was installed into the tree on 2026-09-30 at 12:16
-   (`compiler/_scratch/stage-design/lean/install2.py`: 65 files, 69 imports added to
+   (by a scratch install script: 65 files, 69 imports added to
    `FormalRV.lean`), and the shared build ran from 12:58. The install needed three repairs:
    - **Two shared proofs broken by the new constructor `PrepState.plus`.**
      - `Compile/FramedTargetAtoms.preparation`'s `prepState` case now does case analysis on the
@@ -1074,7 +1074,7 @@ body's exit uses the latest definition of every `c` slot, and no `m` definition.
 then needs no killed slots at all. The end-to-end theorem then speaks of `c` at exit, and of
 `m` only through its reads; today it relates every live slot.
 
-Static census (`compiler/_scratch/stage-design/census.py`): one flag at a time, surface
+Static census (a scratch script): one flag at a time, surface
 `d = 3`, counts of printed statements. Each loop body and gadget is counted once, and calls
 are not expanded. Merges are listed as `base → flag`, with magic where it changes.
 
@@ -1375,8 +1375,8 @@ same mirror:
     `compile_sound_library_split`. They conclude what `compile_sound_program` and
     `compile_sound_library` conclude, and use the standard axioms only.
 
-Evidence: both validators on R1's output for every corpus source (Lean `#eval` harnesses
-`compiler/_scratch/stage-design/lean/eval/`).
+Evidence: both validators on R1's output for every corpus source (scratch Lean `#eval`
+harnesses).
 
 | Corpus | Programs | Both accept | Both reject | Differ |
 |---|---|---|---|---|
@@ -1401,11 +1401,11 @@ They wait for the shared cache, and registration is the owner's decision (§8.8)
 **Step 3 done (2026-09-28).** Every optional pass is selected by name, `prepare_qec --opt NAME`
 (repeatable; `r1_corpus_oracle` takes the same option), and is off by default.
 
-- **`compiler/lib/optional_passes.ml`** is the one registry: 17 passes, each with its option
+- **`compiler/lib/qppm_to_qec/optional_passes.ml`** is the one registry: 17 passes, each with its option
   name, IR, rewrite and former environment variable. R1's flag cells, `Rotation_synthesis.enabled`
   and `Spacelike_pass.enabled` read its cells, not the environment.
-- **The former variables** still select their passes. About forty scripts of other sessions in
-  `compiler/_scratch` set them. `prepare_qec` reports each one set as deprecated.
+- **The former variables** still select their passes. About forty scratch scripts of other
+  sessions set them. `prepare_qec` reports each one set as deprecated.
 - **`autoccz`** is selectable (2026-09-29); see §8.5.
 - **R2 still reads variables.** `Rules2` reads `FORMALRV_RESET_READ` and
   `FORMALRV_PORT_READ_ANY_K`, and `qec_sys` reads `FORMALRV_PIPELINE_CARRY`. They are left to the
@@ -1415,13 +1415,13 @@ Evidence:
 
 - `test/optional_passes.ml`: names and variables are distinct; R1's cells are the registry's
   cells; selection sets exactly one cell; unknown and unselectable names are refused.
-- `compiler/_scratch/stage-design/options/identity.py` compiles 10 fixtures × 20 configurations
+- A scratch script (`identity.py`) compiles 10 fixtures × 20 configurations
   (none, each pass, the paper sets, Toffoli with twist and batch), once with the variables and once
   with `--opt`. All 200 agree: `.qec` bytes, exit code and stderr (deprecation lines aside),
   refusals included.
 
 **Step 4, `dead-port-read`, proved, validated and installed (2026-09-28).** The Lean work was
-done in the scratch overlay `compiler/_scratch/stage-design/lean/src`, compiled in its olean
+done in a scratch overlay, compiled in its olean
 mirror, and installed at 15:45: 23 modules of `FormalRV/Compile/Passes`, including the new
 `ReadoutPass` and `ReadoutTemplate`, and the 12 pass-chain examples. `ArtifactRead`'s new arm
 stays in the overlay: core `Compile` modules import it, so changing it would rebuild much of the
@@ -1864,8 +1864,8 @@ a fired fixup's three outcomes are that injection's quarter outcomes and the `m�
 `4`, `5` or `6`. The scales of one target branch sum to one because the sum over the source's
 branches factorises over its injections (each injection's `m₁` is a fair bit).
 
-**Status (2026-09-29, overlay `compiler/_scratch/stage-design/lean`).** `fuse-ccz` is proved:
-`simK_ccz` (`Passes/CczSound`) and `allocSim_ccz` (`Passes/AllocationSound`) carry no `sorry`.
+**Status (2026-09-29, scratch overlay).** `fuse-ccz` is proved:
+`simK_ccz` (`Passes/Ccz/CczSound`) and `allocSim_ccz` (`Passes/Allocation/AllocationSound`) carry no `sorry`.
 The proof is split into the algebra (`CczAlgebra`), the source (`CczSource`: the seven units run to
 their outcome tuples, each branch `w · T R T†` and the product of the units' operators `CCZ`), the
 target (`CczTarget`: the stages as kernels on encoded branches, the fused fix-up's eight

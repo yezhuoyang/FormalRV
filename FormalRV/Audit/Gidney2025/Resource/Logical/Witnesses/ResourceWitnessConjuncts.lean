@@ -1,22 +1,3 @@
-/-
-The conjuncts of the parsed Gidney2025 top `requires` at the admissibility witness point
-(`WitnessPoint.admCtx tanf tbar`), for any lookup tables: every conjunct other than the two
-table laws (leaves 57 and 58 of the 65) holds, at every fuel above 400 (`adm_of_tables`).
-`ResourceWitnessAdmissible` adds the constructed tables, the resource column and the control.
-
-2026-10-10 (finding S2, 64 conjuncts): the instance is data of the context. The witness instance
-is the 40-bit fixture with all six of its primes (`WitnessPoint.admParams`, `admArrs`,
-`admTables`): the two window-table clauses `dwAt(w1, i, j, a) < pAt(i) - 1` and
-`powMod(gpAt(i), dwAt(w1, i, j, a), pAt(i)) = winProd(w1, mx, j, a) % pAt(i)` are checked at the
-stored logarithms (`dwW_law`); `trunc = Mtrunc(modN, shT) = modN // 2^shT = 730295`;
-`modN^W1 ≤ resProd(P)` and `2^f * bmodAbs(resProd(P), modN) < modN` at the product of the six
-primes (`HoareContributionValues.resProdN_fixture`, `L mod modN = 27501`); and
-`baseG^ehLogD * baseH ≡ 1 (mod modN)` at `baseH = 478606674682`.
-
-2026-10-11 (finding S12, 65 conjuncts): the last conjunct
-`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`HoareResidueReconstruction.crtClause`)
-holds because the six fixture primes are distinct (`adm_crtUnits`).
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareResidueReconstruction
@@ -25,6 +6,27 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogBounds
 import FormalRV.Shor.EkeraHastad.SourceEvent
 import Mathlib.Tactic.NormNum.PowMod
+
+/-!
+# Gidney 2025 top `requires`: the conjuncts other than the table laws
+
+This module proves the conjuncts of the parsed Gidney 2025 top `requires` at the admissibility witness point
+(`WitnessPoint.admCtx tanf tbar`), for any lookup tables: every conjunct other than the two table laws
+(leaves 57 and 58 of the 65) holds at every fuel above 400 (`adm_of_tables`). `ResourceWitnessAdmissible`
+adds the constructed tables, the resource column and the control.
+
+## The witness instance
+
+The instance is the 40-bit fixture with all six of its primes (`WitnessPoint.admParams`, `admArrs`,
+`admTables`). The two window-table clauses `dwAt(w1, i, j, a) < pAt(i) - 1` and
+`powMod(gpAt(i), dwAt(w1, i, j, a), pAt(i)) = winProd(w1, mx, j, a) % pAt(i)` are checked at the stored
+logarithms (`dwW_law`); `trunc = Mtrunc(modN, shT) = modN // 2^shT = 730295` (`mtruncVal`);
+`modN^W1 ≤ resProd(P)` and `2^f * bmodAbs(resProd(P), modN) < modN` hold at the product of the six primes
+(`HoareContributionValues.resProdN_fixture`, `L mod modN = 27501`); and
+`baseG^ehLogD * baseH ≡ 1 (mod modN)` at `baseH = 478606674682`. The last conjunct
+`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`HoareResidueReconstruction.crtClause`) holds
+because the six fixture primes are distinct (`adm_crtUnits`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -47,7 +49,7 @@ open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables EntryCtx entryBound entry
   entryBound_iff entryLaw_iff)
 open FormalRV.Shor.Witness (winProd)
 
-/-! ## THE CONJUNCTS OTHER THAN THE TABLE LAWS -/
+/-! ## The conjuncts other than the table laws -/
 
 theorem valNapp2 (de : DefEnv) (fu : Nat) (c : Ctx) (nm p1 p2 : String) (bd : SExpr)
     (a1 a2 : SExpr) (x1 x2 r : Nat)

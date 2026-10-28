@@ -11,3 +11,4 @@ These proofs turn the final state assertion into a probability for the declared 
   reference reads a recoverable outcome with probability at least `1 − ehTail − 2^{−ehB}`
 - [HoareSuccessConditions](HoareSuccessConditions.lean)
 - [HoareSuccessTables](HoareSuccessTables.lean)
+- [SuccessEventBindings](SuccessEventBindings.lean): the parsed `bmodAbs` definition and top `outcomes` row are Ekerå's recoverable test

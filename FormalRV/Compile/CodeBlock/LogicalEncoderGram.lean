@@ -1,7 +1,14 @@
 import FormalRV.Compile.CodeBlock.LogicalEncoderOrbit
 
-/-! Orthogonality and exact normalization of the generated signed logical encoder.
-Distinct computational labels have different declared logical-Z eigenvalues. -/
+/-!
+# Orthogonality and normalization of the signed logical encoder
+
+This module proves orthogonality and exact normalization of the generated signed logical encoder. Distinct
+computational labels have different declared logical-Z eigenvalues (`column_eigen`, `differing_bit`), so
+the columns are orthogonal (`eigen_orthogonal`, `columns_orthogonal`); `candidate_gram` gives the Gram
+matrix, and `encoder_check_exists` shows some seed passes the exact encoder check.
+-/
+
 namespace FormalRV.Compile.LogicalEncoderGram
 
 open FormalRV.QParamQEC.Syntax CodeInterpretation SignedPauliMatrix ExactCodeEncoder

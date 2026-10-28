@@ -1,88 +1,39 @@
-/-
-  FormalRV.QParamQEC.Render
-  ─────────────────────────
-  **THE `.qec` PRINTER — a `QecFile` back out as source text.  THIS MODULE'S OUTPUT IS THE ARTIFACT.**
-
-  `File.lean` reads a `.qec` into a `QecFile` whose program is a real `QECProg`: loops stay loops,
-  and `if`/`call` are DERIVED — a `forRange` over a 0/1 Iverson bound, and nested one-trip
-  `forRange`s binding a gadget's formals.  Nothing wrote that shape back out.  The `.qppm` layer
-  measured what a missing printer costs (`QParamPPM/Render.lean:12-15`): with no way OUT, the
-  emitters went through `QParamPPMAST.eventsIn` — the INLINER — and `Grover`'s seven gadgets and
-  eleven loops became ZERO of each in the emitted `.ppm`, `.qec` and `.sysprog`.
-
-  ## THE DESUGARED BINDER IS PRINTED BACK AS ITS SOURCE FORM
-
-  A `#`-prefixed binder is UNWRITABLE by construction — `clean` strips `#` to end of line — so it
-  can only have come from `iteProg`/`callProg`.  Printing those loops literally would be honest and
-  unreadable: `seam(2*i, 2*i+1, 5*i, 48*i)` is EIGHT nested one-trip loops.  So
-
-  * `#g<ln>` → `if <guard>:`, the guard read back out of its Iverson bracket, and the paired
-    `#e<ln>` sibling → `else:`;
-  * `#a<ln>$k` → one `call(p = e, …):` block over the gadget body.
-
-  **WHERE THE SOURCE FORM CANNOT BE RECOVERED THE LOOP IS PRINTED HONESTLY**, `#` binder and all —
-  which makes the line one the reader REFUSES.  That is the `.qppm` printer's own rule for `GateS.I`
-  (*"prints a no-op the reader rejects loudly"*).  A printer that guesses is worse than one that
-  refuses, because a guess PARSES.
-
-  ## THIS IS AN INVERSE OF THE IR, NOT OF THE SOURCE TEXT — five fields are gone before it runs
-
-  Not cosmetic, and not repairable here.  These surface fields are dropped by the reader and exist
-  nowhere in `QECProg`:
-
-  | source | the node | what is not carried |
-  |---|---|---|
-  | `extract T0[0][0] rounds=3 -> c[0,48)` | `.extract (rounds : IdxExpr)` | the address AND the syndrome range |
-  | `decode rounds=3 c[0,48)` | `.decode (rounds)` | the syndrome range |
-  | `mergedSurface[[18,1,3]] T0 = merge … with anc[0,5)` | `.mergeOp (tgt : LTarget)` | the merged block's name, its `[[n,k,d]]`, the ancilla range |
-  | `magic \|T> x1 -> anc[0,1)` | `.magic (kind) (count)` | the DESTINATION — the node takes a count and no site |
-  | `g(e₁,…,e_k)` | nested one-trip `forRange`s | the gadget's NAME (`callProg` INLINES the body) |
-
-  So `extract rounds=3` and `decode rounds=3` are what can be written, and they are shorter than the
-  grammar's productions.  **Nothing is invented to fill the gap.**  Emitting `extract T0[0][0]
-  rounds=3 -> c[0,48)` from a term holding only `3` would manufacture an address, a block name and a
-  bit range — the plausible-number defect class, inside an artifact a human is meant to audit.
-  Closing those gaps is a change to `QECStmt`, not to this file.
-
-  ## The two scoped forms ARE recovered, because they are what the surface has
-
-  A scoped `alloc anc[lo,hi):` emits `.alloc` … body … `.free`, and a scoped merge emits `.mergeOp`
-  … body … `.split`, so balance is structural and `split` needs no production at all.  A flat
-  `split` line would therefore be text the surface cannot read.  §4 pairs each opener with its
-  closer ON A FLAT ITEM STREAM — where matching is an ordinary `List` walk, with none of the
-  same-level lookahead a walk over the tree cannot do — and **only a matched pair prints as a
-  block**.  An UNMATCHED `.alloc` prints flat, colon-less: opening a block that never closes would
-  put a `free` into the re-read program that the term does not contain.
-
-  ## Round-trip discipline, inherited
-
-  `QParamSys/RoundTrip.lean` holds `IdxExpr.fmt` and `parseIdx` to being exact inverses, including
-  the cases that need parentheses (`a - (b + 1)`, `(a^b)^c`).  **Every index here goes through
-  `IdxExpr.pretty`** for that reason, and no expression is assembled by hand.
-
-  Definitions only (house rule: spec ⟂ proof).  Round-trip and refusal pins belong in a `Pins`
-  module beside this one, exactly as `FilePins.lean` sits beside `File.lean`.
-
-  ## THIS IS A ROUND-TRIP CHECK, NOT A WAY TO CREATE A `.qec`
-
-  **Owner, 2026-08-24:** *"Defining program in Lean and rendered in .qec file is the wrong way to
-  go. Instead, you should directly write .qec file, and only parse it by Lean. .qec file is the
-  first class citizen."*
-
-  A `.qec` produced by printing a Lean term is a REPORT ABOUT that term: the term is then the
-  truth, the file is derived, and every property proved holds of the term rather than of the
-  artifact anyone reads.  That inverts the arrow the whole repo runs on — `qec_def` exists so a
-  Lean constant IS the parse of a file, and rendering makes the file the parse of a constant.
-
-  ⇒ **The only legitimate use of this module is `parse ∘ render = id` on an ALREADY-PARSED file** —
-  a check that the reader and the printer agree, which is what catches a reader that silently drops
-  a production.  Note that `parse ∘ render` is NOT the identity at PPM today, so this check is
-  worth running rather than assuming.
-
-  NOTHING in `FormalRV/Examples/QECLanguage/` or `FormalRV/QEC/Exercises/` may be generated by calling
-  `renderFile`.  Those files are written directly and bound by `qec_def`.
--/
 import FormalRV.QParamQEC.File
+
+/-!
+# Printer for `.qec` files
+
+This module prints a `QecFile` back as `.qec` source text. It recovers
+addresses `family[block][logical]` from flat patch indices (`addrOf`), prints regions, statements and
+guards (`guardOf` reads a guard back out of its Iverson bracket), prints the desugared one-trip loops of
+`if` and `call` back in their source form, and renders typed registers and gadget blocks. The entry
+points are `renderFile` and `renderLibrary`.
+
+## Use
+
+The legitimate use is `parse ∘ render = id` on an already-parsed file: a check that reader and
+printer agree, which catches a reader that silently drops a production. A `.qec` printed from a Lean
+term would be a report about that term, with every property holding of the term rather than of the
+file anyone reads. Files under `FormalRV/Examples/QECLanguage/` are written directly and bound by
+`qec_def`; none may be generated with `renderFile`.
+
+## Desugared binders and refusals
+
+A `#`-prefixed binder cannot be written in source (`Parser.clean` strips `#` to end of line), so it
+can only come from `iteProg` or `callProg`. Printing those loops literally would be unreadable (a
+four-argument call is eight nested one-trip loops), so `#g<ln>` prints as `if <guard>:` with its
+paired `#e<ln>` as `else:`, and the `#a<ln>$k` snapshots print as one `call(p = e, …):` block.
+Where the source form cannot be recovered the loop is printed literally, `#` binder and all
+(`honestLoops`), which makes the line one the reader refuses. Likewise a statement whose term lacks
+a surface field (`mergeOp t none`, `mergeBatch`, `extract r none`, `magic k c none`) prints its
+short form, which the reader refuses; nothing is invented to fill the gap, since a guess parses.
+
+Every index goes through `IdxExpr.pretty`, never assembled by hand, because
+`QParamSys/RoundTrip.lean` holds `IdxExpr.fmt` and `parseIdx` to being exact inverses, including
+the cases that need parentheses (`a - (b + 1)`, `(a^b)^c`). §4 matches openers to closers on a flat
+item stream, and only a matched pair prints as a block; an unmatched opener prints flat, without its
+colon, so the re-read program gains no closer the term does not contain.
+-/
 
 namespace FormalRV.QParamQEC.Render
 
@@ -328,12 +279,9 @@ TOTAL, WITH NO FALLBACK CASE — deliberately, and it is the `.qppm` printer's r
 constructor must be a COMPILE ERROR at the one place that has to decide how it reads, never a
 silently dropped line. -/
 def stmtItems (D : QecDecl) : QECStmt → List Item
-  -- AN `alloc` IS A FLAT STATEMENT.  Owner, 2026-08-24: *"I don't think we need indentation and
-  --    `:` when we allocate ancilla qubits."*  It was a scoped block whose closer `free` was
-  --    EMITTED rather than written, which bought balance-by-construction — but at the cost of a
-  --    block whose body is everything that follows, indenting the whole program under its own
-  --    ancilla.  The band `anc[lo,hi)` already SAYS what is allocated and for how long; the nesting
-  --    added no information.
+  -- An `alloc` is a flat statement, with no indentation and no `:`.  The band `anc[lo,hi)`
+  --    already says what is allocated; a scoped block would indent everything that follows under
+  --    its own ancilla and add no information.
   | .alloc r => [.leaf ("alloc " ++ ancRegionOf r)]
   -- `free` IS NOT PART OF THIS LANGUAGE (owner: *"`free` looks unnecessary, please remove it"*).
   --   With `alloc` flat there is no block for it to close, and the `anc:` header already states the
@@ -404,7 +352,7 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
       [.leaf (c.pretty ++ " magic " ++ speciesOf k ++ " -> " ++ bandOf "anc" b)]
   | .magic k c none => [.leaf (c.pretty ++ " magic " ++ speciesOf k)]
 
-/-! ## §6. THE GUARD, READ BACK OUT OF ITS IVERSON BRACKET.
+/-! ## §6. The guard, read back out of its Iverson bracket.
 
 `ltI x y = 1 - (1 - (y - x))`, `leI x y = ltI x (y+1)`, `eqI x y = 1 - ((x-y) + (y-x))`.  Matching
 those three shapes recovers the relation a human wrote.  `eqI`'s two differences must be checked
@@ -455,7 +403,7 @@ def guardOf (g : IdxExpr) : Option String :=
           (relOf h).map (fun p => p.1.pretty ++ " " ++ p.2.1.negStr ++ " " ++ p.2.2.pretty)
       | _ => none
 
-/-! ## §7. THE BODY.
+/-! ## §7. The body.
 
 Structural recursion, and the DEPTH of the recursion is the program's nesting depth — not one step
 per instruction.  That is the whole difference between this artifact and the flattened one. -/
@@ -638,7 +586,7 @@ LEGACY: kept for the pins that still exercise the pre-typed-register grammar. -/
 def familyLine (f : BlockFamily) : String :=
   f.name ++ " : " ++ toString f.count ++ " x " ++ familyCode f
 
-/-! ## §8b. TYPED REGISTERS (`File.lean` §0b) — `codes:` LISTS TYPES, THE PROGRAM DECLARES BLOCKS.
+/-! ## §8b. Typed registers (`File.lean` §0b) — `codes:` lists types, the program declares blocks.
 
 `BlockFamily` is (name, count, code, k), which is exactly a REGISTER.  So the split is purely in
 the printing: the code half goes to `codes:` once per distinct type, and the name-and-count half

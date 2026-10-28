@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSafety
 
-/-! Successful recursive lowering constructs source correspondence and every branch invariant.
-No intermediate history, branch join or target decoding is a theorem input. -/
+/-!
+# Correctness of hierarchical lowering
+
+Successful recursive lowering constructs source correspondence and every branch invariant. `Lowered.correct`
+and `correct` build a `Receipt` for every successful recursive sequence or guard lowering, and `compilation`
+packages it. No intermediate history, branch join or target decoding is a theorem input.
+-/
+
 namespace FormalRV.Compile.HierarchicalLowering
 
 open FormalRV.QParamPPM

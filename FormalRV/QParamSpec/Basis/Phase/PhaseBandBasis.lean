@@ -1,22 +1,15 @@
-/-
-  FormalRV.QParamSpec.Basis.PhaseBandBasis — **A DIAGONAL `Rz` LAYER OVER A WIRE FAMILY.**
-
-      for 0 ≤ i < m:  Rz(wire i, kᵢ)
-
-  `Rz` is DIAGONAL: it multiplies each computational basis state by a phase and moves no
-  amplitude between them (`GateLang.lean` records this as `| .Rz _ _, f => f` on the bit action).
-  So a layer of them scales `f_to_vec dim f` by ONE number — the product over the wires the
-  assignment sets — and that is the whole content of this file.
-
-  **THIS IS A DIFFERENT ARM FROM `specTriple_of_phase_eigen`.**  That one is for a GLOBAL
-  phase, where every basis state picks up the same factor.  Here the factor DEPENDS ON THE BASIS
-  STATE, so the row cannot be an eigenvalue statement — it has to go term by term through the Σ.
-  `Gidney2025.prog`'s `gGradientPrep` is the first row in the three paper lanes that needs it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParam.Ex1_HBandWires
+
+/-!
+# A diagonal `Rz` layer over a wire family
+
+This module proves that a layer of `Rz` gates over a wire family multiplies each basis state by one
+phase, the product over the wires the assignment sets (`rzCom`, `rzMat_on_basis`, `rzPhase`). Unlike a
+global phase, this factor depends on the basis state. It specializes the phase to a gradient
+(`gradAngle`, `gradPhase_eq`), as `Gidney2025.prog`'s `gGradientPrep` needs, and gives the lowering
+bridge `toBaseCom_unrollAsc_Rz`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -29,7 +22,7 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
 
-/-! ## §1 THE LAYER, AND ITS MATRIX -/
+/-! ## §1 The layer, and its matrix -/
 
 /-- the `Com` an `Rz` loop lowers to.  `| 0 => Com.cskip`, matching a zero-trip loop. -/
 noncomputable def rzCom (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) : Nat → BaseCom dim
@@ -66,7 +59,7 @@ theorem c_eval_rzCom (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) :
       rw [Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-! ## §2 THE SCALAR IT MULTIPLIES BY
+/-! ## §2 The scalar it multiplies by
 
 ONE number per basis state, and it is a product over the wires the assignment SETS. -/
 
@@ -103,7 +96,7 @@ theorem rzPhase_bandAssignW (wire : Nat → Nat) (θ : Nat → ℝ) (m x : Nat)
   rw [Finset.mem_range] at hi
   rw [FormalRV.QParam.Ex1W.bandAssignW_at wire x m i hi hinj]
 
-/-! ## §3 THE PHASE GRADIENT
+/-! ## §3 The phase gradient
 
 **THE ONE COMPUTATION THE ROW IS ABOUT.**  With `θ i = -(π / 2^(g-i-1))` on wire `i`, the
 layer's phase on `|k⟩` is `exp(-2πi·k / 2^g)` — which is `ω(-k, 2^g)`, the `ensures`'s own word.
@@ -186,7 +179,7 @@ theorem gradPhase_eq (g k : Nat) (hk : k < 2 ^ g) :
   congr 1
   field_simp
 
-/-! ## §4 THE LOWERING BRIDGE -/
+/-! ## §4 The lowering bridge -/
 
 theorem rzCom_eq_foldl (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) :
     ∀ m, rzCom dim wire θ m

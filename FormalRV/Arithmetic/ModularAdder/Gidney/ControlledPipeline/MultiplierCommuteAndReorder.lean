@@ -1,11 +1,24 @@
-/- ControlledPipeline — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.MultiplierStepBaseCases
+
+/-!
+# Gidney modular multiplier: commute lemmas and single-step correctness
+
+This module proves the commute and reordering lemmas for the Gidney modular multiplier and its single-step
+correctness on the multiplier-encoded input. `modMultConstGateAux_commute_update_outer`,
+`modMultConstGate_commute_update_outer` and `modMultConstGateAux_commute_update_mult_pos_above` let an
+`update` at a position above the circuit, or at a multiplier bit not yet used, commute through the
+multiplier gates. The lemmas on `mult_input_F_aux` and `mult_input_F` (`mult_input_F_at_mult_pos`,
+`mult_input_F_isolate_k`, `mult_input_F_aux_absorb_at_k_position`) reorder the encoded input to isolate
+the `k`-th multiplier bit, and `controlledModAddConstGate_on_mult_input_F` shows that the controlled
+modular adder controlled by that bit takes the target from `x` to `(x + c) % N` when bit `k` of `m` is set
+and leaves it unchanged otherwise. It is the second part of `Gidney.ControlledPipeline`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! #### Tick 7b — multiplier-level commute lemma. -/
+/-! #### multiplier-level commute lemma. -/
 
 /-- **Commute lemma for `modMultConstGateAux`.**  At positions strictly
 above the multiplier circuit's flag (i.e., `p > adder_n_qubits (bits+1)
@@ -144,7 +157,7 @@ theorem mult_input_F_at_non_mult_pos
   unfold mult_input_F
   exact mult_input_F_aux_at_non_mult_pos bits multBits m multBits p h_outside _
 
-/-! #### Tick 7d — `mult_input_F` reordering (pulling out the k-th
+/-! #### `mult_input_F` reordering (pulling out the k-th
 multiplier update). -/
 
 /-- `mult_input_F_aux` commutes with an `update _ (adder_n_qubits (bits+1) + j) v`
@@ -217,7 +230,7 @@ theorem mult_input_F_isolate_k
       · omega
     rw [update_neq _ _ _ _ h_q_ne_k]
 
-/-! #### Tick 7e — full single-step correctness on `mult_input_F`. -/
+/-! #### full single-step correctness on `mult_input_F`. -/
 
 /-- Absorption lemma: when an outer `update` at the k-th multiplier
 position rewrites a value that the inner aux-at-iteration-k already

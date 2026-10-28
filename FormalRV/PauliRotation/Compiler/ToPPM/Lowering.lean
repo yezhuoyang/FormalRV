@@ -1,37 +1,28 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.Lowering
-  ─────────────────────────────────────
-  **THE LOWERING `Rot → PPMProg` AND ITS BRANCH SEMANTICS.**
-
-  §1 `stmtDenote`/`progDenote` — the per-outcome-branch MATRIX denotation
-     of PPM programs (the denotational side of the operational `run`):
-     measurements apply branch projectors, `measureSel` applies the
-     parity-SELECTED projector, frames and fired corrections apply their
-     Pauli matrices IMMEDIATELY (the decided convention), magic markers
-     are semantically inert (resource audit only).
-
-  §2 `lowerRot`/`lowerFlat` — one rotation becomes one teleport block:
-
-       π      ↦  (global phase −1; handled by the proven `dropPi` pre-pass)
-       π/2    ↦  frame P                                  (phase −i tracked)
-       π/4    ↦  |Y⟩-block:  c = Measure P·Z[a]; c' = Measure X[a];
-                              if c ^^ c' == 1 then P      (S-block, proven)
-       π/8    ↦  |T⟩-block:  useT[a]; c = Measure P·Z[a];
-                              c' = MeasureIf c then Y[a] else X[a];
-                              if c' == 1 then P           (T-block, proven)
-
-     Each π/4 and π/8 block consumes ONE fresh ancilla (wire counter `a`)
-     and binds TWO outcome slots (counter `c`).  Negative π/4 appends a
-     `frame P` (since `e^{+iπ/4P} = iP·e^{−iπ/4P}`); negative π/8 uses the
-     `|T†⟩` chirality of the SAME statements (the ancilla-state convention
-     of the correctness theorem; the magic audit is identical).
-
-  §3 Count transfer: `countMagicT ∘ lowerFlat` = number of π/8 rotations
-     (THE T-count), measurement/slot bookkeeping, and well-formedness.
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.SBlock
 import FormalRV.PPM.Semantics.ProgramSemantics
 import FormalRV.Resource.PPMCount
+
+/-!
+# Lowering Pauli rotations to PPM programs, with branch semantics
+
+This module defines the per-branch matrix denotation of PPM programs (`stmtDenote`, `progDenote`):
+measurements apply branch projectors, selective measurements the projector chosen by an outcome
+parity, frames and fired corrections their Pauli matrices at once, and `record`, `useT` and `useCCZ`
+the identity. It defines the lowering `lowerRot` and `lowerFlat`: a π rotation emits nothing, a π/2
+rotation a `frame`, a π/4 rotation a `|Y⟩` block of two measurements and a parity correction (with
+an extra `frame` when negative), and a π/8 rotation a `|T⟩` block of `useT`, a measurement, a
+selective measurement and a correction, each π/4 and π/8 block taking one fresh ancilla and two
+outcome slots. It proves that the lowered program uses one T state per π/8 rotation
+(`lowerFlat_magicT`), binds two slots per π/4 and π/8 rotation (`lowerFlat_cwidth`) and uses no CCZ
+state (`lowerFlat_magicCCZ`).
+
+Block shapes for an axis `P`, ancilla `a` and slots `c`, `c+1`: a π/4 block measures `P·Z[a]` into `c` and
+`X[a]` into `c+1` and applies `P` when `c XOR (c+1)` is set; a negative one appends `frame P`, since
+`e^{+iπ/4 P} = iP·e^{−iπ/4 P}`. A π/8 block marks `useT a`, measures `P·Z[a]` into `c`, then `Y[a]` if `c` is
+set and `X[a]` otherwise into `c+1`, and applies `P` on `c+1` (on `c XOR (c+1)` when negative). A π rotation
+is the global phase `−1`, and a π/2 rotation is `frame P` up to the tracked phase `−i`. In the denotation the
+magic-state markers are inert; they serve only the resource audit.
+-/
 
 namespace FormalRV.PauliRotation
 

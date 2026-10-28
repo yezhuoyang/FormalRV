@@ -3,10 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVentFullRow
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 
 /-!
-The round's callee rows read by a caller, from their parsed rows only. The coherent
-half rows (`ha_blockAt`, `hb_blockAt`) act on the pair of any two of their members; the vent's
-full-register row (`HoareVentFull.blockAt`) acts on the pair of any two labels carrying its
-record word, multiplying by the two signs. No callee body is read.
+# Round's callee rows read by a caller
+
+This module reads the round's callee rows from their parsed rows only. The coherent half rows (`ha_blockAt`,
+`hb_blockAt`) act on the pair of any two of their members (`rowA_members`, `rowB_members`); the vent's
+full-register row (`HoareVentFull.blockAt`) acts on the pair of any two labels carrying its record word,
+multiplying by the two signs (`rowV_members`). No callee body is read.
 -/
 
 set_option autoImplicit false

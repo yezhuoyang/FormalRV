@@ -1,18 +1,19 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Resource.Leaves — §5-§7: **THE FOUR LEAF COLUMNS, WELDED, AND
-  THEIR NEGATIVE CONTROLS.**
-
-  `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`: the spec half (§5), the weld onto the
-  ELABORATED call (§6, with its `*_defines` pins, pricing lemmas, columns and anti-vacuity
-  witnesses), and the `Circ.cost?`-refuses-an-un-inlined-call controls (§7).
-
-  Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
-
-  THE ANTI-VACUITY WITNESSES AND THE NEGATIVE CONTROLS STAY WITH THEIR COLUMNS, deliberately.
-  `specCostOK` is NOT conditioned on `requires`, so a column can be true and say nothing; the
-  witness that excludes that is only readable beside the statement it guards.
--/
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
+
+/-!
+# The four leaf resource columns of GE2021, welded
+
+This module proves the four leaf columns `hadamards`, `holdCtrl`, `copyWindowTo` and `gExpAllMeasure`
+(§5-§7): the spec half, in which the parsed `resource` block holds of the cost (`hadamards_R_count_parsed`
+and its siblings, §5); the weld onto the elaborated call, with its `*_defines` pins, pricing lemmas
+(`hadamards_elab_cost`), columns (`hadamards_R_count_parsed_holds`) and anti-vacuity witnesses
+(`hadamards_column_is_satisfiable`, §6); and the negative controls showing that `Circ.cost?` refuses an
+un-inlined call (`hadamards_unelaborated_call_refuses_to_price`, §7).
+
+The anti-vacuity witnesses and the negative controls stay with their columns on purpose: `specCostOK` is not
+conditioned on `requires`, so a column can be true and say nothing, and the witness that excludes that is
+only readable beside the statement it guards.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -102,7 +103,7 @@ theorem gExpAllMeasure_R_count_parsed (dim nm we : Nat) :
     push_cast; ring
   · trivial   -- ops : not constrained by `specCostOK`
 
-/-! ## §6 **THE WELD — THE SUBJECT IS THE ELABORATED CALL, NOT A LOOK-ALIKE**
+/-! ## §6 The weld — the subject is the elaborated call, not a look-alike
 
 **`FormalRV.Examples.MeasAdder.Gadgets.lean` §7 IS A RETRACTION** of exactly the mistake this section avoids: a
 genuine `SpecCost` proved for a HAND-BUILT `⨾`-composite and advertised as a gadget's column.  The
@@ -131,7 +132,7 @@ stuck at a SYMBOLIC `f` and the per-trip `rfl` does not close.  `call` (1) + `fo
 cell (3) = 5 suffice; one spare unit keeps every leaf at a successor fuel.
 This is `elabat-fuel-must-be-a-numeral` in its composite form. -/
 
-/-! ### §6a THE `*_defines` PINS — `rfl` AGAINST `geGadgets` -/
+/-! ### §6a The `*_defines` pins — `rfl` against `geGadgets` -/
 
 theorem hadamards_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "hadamards" = some d
@@ -174,7 +175,7 @@ theorem gExpAllMeasure_defines :
                 (Circ.X (GExpr.add (.var "expWire") (.var "g"))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §6b THE PRICING LEMMAS — on the ELABORATED CALL
+/-! ### §6b The pricing lemmas — on the elaborated call
 
 Only the SIZE arguments are constrained.  That is measured content, not laxity: `Circ.costN?`
 prices by CONSTRUCTOR and never by wire index, so the placement arguments cannot move the vector.
@@ -274,7 +275,7 @@ theorem gExpAllMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, expMeasCost, Cost.mk.injEq]
   and_intros <;> omega
 
-/-! ### §6c THE COLUMNS, WELDED
+/-! ### §6c The columns, welded
 
 `SpecCost.intro (hprice) (hblock)` — §6b supplies `hprice` about the ELABORATED CALL, §5 supplies
 `hblock` about the PARSED BLOCK, and neither is restated.  `Circ.cost? env aenv c` is
@@ -325,7 +326,7 @@ theorem gExpAllMeasure_R_count_parsed_holds (dim nm we : Nat) (env : VarEnv) (of
     (gExpAllMeasure_elab_cost env env off wExpE expWireE numMultsE cbE m hm (nm * we) hM)
     (gExpAllMeasure_R_count_parsed dim nm we)
 
-/-! ### §6d ANTI-VACUITY — THE HYPOTHESES HAVE INHABITANTS, AT NONZERO POINTS
+/-! ### §6d Anti-vacuity — the hypotheses have inhabitants, at nonzero points
 
 Every theorem in §6c is hypothesised on `hm : m.isId = true` plus a size equation.  Had either been
 unsatisfiable the columns would be vacuous with the build green
@@ -366,7 +367,7 @@ theorem gExpAllMeasure_column_is_satisfiable :
   gExpAllMeasure_R_count_parsed_holds 64 4 3 [] 0 (.lit 3) (.lit 0) (.lit 4) (.lit 16)
     MapExpr.idM rfl rfl
 
-/-! ## §7 THE NEGATIVE CONTROLS — `Circ.cost?` REALLY DOES REFUSE AN UN-INLINED CALL
+/-! ## §7 The negative controls — `Circ.cost?` really does refuse an un-inlined call
 
 The header says the `∃` in `SpecCost` is load-bearing because `Circ.cost?` is `none` on a
 surviving `.call`.  That is asserted all over the tree; here it is CHECKED, on this file's own
@@ -391,5 +392,3 @@ theorem gExpAllMeasure_unelaborated_call_refuses_to_price (env : VarEnv) :
       = none := rfl
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
-
--- reparse-2026-08-29

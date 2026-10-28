@@ -1,42 +1,27 @@
-/-
-  FormalRV.QParamSpec.QParamBridge — **THE UNIQUE INTERFACE: THE LANES' READ-OFFS *ARE* THE CORE'S.**
-
-  `FormalRV/QParamSpec/QParamMeaning.lean` defines ONE Born read-off, `bandReadsProb`, built from the
-  SAME `bandProj` a `ket` denotes.  But the tree already had TWO more, written independently:
-
-    * `FormalRV.Examples.Grover.Spec.readsProb dim rec n s ρ  =  tr (recProj dim rec n s * ρ)`
-    * `FormalRV.Examples.DJ.Spec.probAllRecordsZero dim ρ rec n = (tr (recProj dim rec n * ρ * Pᴴ)).re`
-
-  over two DIFFERENT `recProj`s, in two files, with different types (ℂ vs ℝ) and different formulas
-  (`tr(Pρ)` vs `tr(PρPᴴ)`).  They agree — but nothing SAID so, and "they obviously agree" is how a
-  tree ends up with sixteen semantics.  This file is the saying.
-
-  WHY A SEPARATE FILE.  The core must not import the lanes (that is the wrong dependency
-  direction and would make `QParamMeaning` unusable by a new lane).  The lanes must not each
-  re-derive the bridge.  So the bridge sits ABOVE both and BELOW every consumer, and it is the only
-  place the two vocabularies meet.
-
-  **EVERY NON-TRIVIAL STEP BELOW IS A REUSED LEMMA.**  Nothing here re-proves matrix algebra:
-
-    Mathlib   `Matrix.conjTranspose_list_prod`   `ᴴ` of a product reverses it
-              `List.Perm.prod_eq'`               a pairwise-commuting product is permutation-invariant
-              `Commute.list_prod_right`          commuting with each factor ⇒ commuting with the product
-              `IsIdempotentElem.mul_of_commute`  commuting idempotents multiply to an idempotent
-    FormalRV  `pad_u_disjoint_comm'`             DISTINCT-WIRE COMMUTATION (no dim side conditions)
-              `BaseComCPTP.proj_conjTranspose`   one-wire Hermiticity
-              `BaseUCom.proj_mul_proj`           one-wire idempotence
-
-  **A CORRECTION.**  An earlier revision of this file recorded band-projector Hermiticity as an
-  OPEN OBLIGATION, on the stated ground that the tree contained "no cross-wire commutation lemma at
-  all".  That was wrong — I had grepped only `FormalRV/Core/*.lean` with patterns that missed it.
-  `pad_u_disjoint_comm'` has been in `FormalRV/Core/UnitarySem/UnitarySemantics.lean:284` all along,
-  and `proj_conjTranspose` is proved in FIVE separate places.  Both are now reused, and the
-  obligation is discharged in §4.
--/
 import FormalRV.QParamSpec.QParam.QParamMeaning
-import FormalRV.Examples.DJ.GadgetSpec
-import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.Shor.ProgramAdapters.BaseComCPTP
+
+/-!
+# The record band's wire list, and the core's band projector on it
+
+`c[0,n)` with record base `rec` is the wire list `recWires rec n = [rec, …, rec+n-1]`. On it the
+core's band projector `bandProj` (`QParamSpec/QParam/QParamMeaning.lean`) is a plain `List.range`
+fold (`bandProj_recWires`), so a record band supports a state as soon as each of its wires does
+(`bandProj_recWires_support`). `recWires_nodup` and `recWires_append` are the list facts a
+record-band argument needs, and `pmMat_true_is_djs_cell` pins the core's `|−⟩` cell to the matrix
+`H · P₁ · H`.
+
+The examples' own read-offs are tied to the core where they are defined: Deutsch–Jozsa's
+`recProj`/`probAllRecordsZero`/`minusProj` in `Examples/DJ/GadgetSpec.lean` (`djRecProj_eq`,
+`dj_probAllRecordsZero_is_bandReadsProb`, `minusProj_is_pmProj`) and Grover's `readsProb` in
+`Examples/Grover/GadgetSpec.lean` (`grover_readsProb_eq`). The readout statements of the shared
+audit (`Audit/Semantic/Shared/Readout`) and the papers' outcome rows use `recWires` and
+`bandProj_recWires_support`.
+
+Every non-trivial step is a reused lemma: Mathlib's `List.Perm.prod_eq'`,
+`Commute.list_prod_right` and `IsIdempotentElem.mul_of_commute`, and the repository's
+`pad_u_disjoint_comm'`, `BaseComCPTP.proj_conjTranspose` and `BaseUCom.proj_mul_proj`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,10 +30,10 @@ namespace FormalRV.QParamSpec.QParamSpec.Bridge
 
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework Matrix
 
-/-! ## §1 THE WIRE LIST A `c` BAND NAMES
+/-! ## §1 The wire list a `c` band names
 
 `c[0,n)` with record base `rec` is wires `[rec, rec+1, …, rec+n-1]` — record-relative in the spec,
-absolute on the rail.  Both lanes' `recProj` fold over exactly this list. -/
+absolute on the rail. -/
 
 /-- The wires of `c[0, n)` at record base `rec`. -/
 def recWires (rec n : Nat) : List Nat := (List.range n).map (fun j => rec + j)
@@ -96,39 +81,7 @@ theorem bandProj_recWires_support {dim : Nat} (ρ : Square dim) (base n : Nat)
   rw [bandProj_recWires]
   exact range_foldl_proj_support ρ base bitAt n h
 
-/-! ## §2 GROVER — `readsProb` IS `bandReadsProb` -/
-
-/-- **THE ALIAS.**  Grover's read-off is the core's, at the record band, LSB-first.
-    Not "agrees numerically" — the same object. -/
-theorem grover_readsProb_eq (dim rec n s : Nat) (ρ : DensityMat dim) :
-    FormalRV.Examples.Grover.Spec.readsProb dim rec n s ρ = bandReadsProb dim (recWires rec n) s ρ := by
-  unfold FormalRV.Examples.Grover.Spec.readsProb bandReadsProb FormalRV.Examples.Grover.Spec.recProj
-  rw [bandProj_recWires]
-
-/-! ## §3 DJ — THE SAME PROJECTOR, AT `v = 0` -/
-
-/-- The bit pattern of `0` is `false` everywhere — so `bandProj … (Nat.testBit 0)` IS DJ's
-    all-zeros `recProj`. -/
-theorem djRecProj_eq (dim rec n : Nat) :
-    FormalRV.Examples.DJ.Spec.recProj dim rec n = bandProj dim (recWires rec n) (Nat.testBit 0) := by
-  rw [bandProj_recWires]
-  unfold FormalRV.Examples.DJ.Spec.recProj
-  simp only [Nat.zero_testBit]
-  induction n with
-  | zero => simp
-  | succ m ih =>
-      rw [List.range_succ, List.map_append, List.prod_append, List.foldl_append, ih]
-      simp
-
-/-- DJ's read-off, written entirely in core vocabulary. -/
-theorem dj_probAllRecordsZero_eq (dim rec n : Nat) (ρ : DensityMat dim) :
-    FormalRV.Examples.DJ.Spec.probAllRecordsZero dim ρ rec n
-      = (Matrix.trace (bandProj dim (recWires rec n) (Nat.testBit 0) * ρ
-          * (bandProj dim (recWires rec n) (Nat.testBit 0))ᴴ)).re := by
-  unfold FormalRV.Examples.DJ.Spec.probAllRecordsZero
-  rw [djRecProj_eq]
-
-/-! ## §4 THE BAND PROJECTOR IS A HERMITIAN IDEMPOTENT — **FROM THE CORE, NOT RE-PROVED**
+/-! ## §2 The band projector is A Hermitian idempotent — from the core, not re-proved
 
 An earlier revision of this file carried its own `prod_conjTranspose`, `prod_idem`,
 `bandFactors`, `bandFactors_pairwise` and a bespoke `trace_sandwich_eq`.  All of that has moved
@@ -140,47 +93,24 @@ only the computational-basis one.  A bridge should ALIAS, not own theory. -/
 theorem recWires_nodup (rec n : Nat) : (recWires rec n).Nodup :=
   List.Nodup.map (fun _ _ hab => by omega) List.nodup_range
 
-/-! ## §5 THE TWO TRACE FORMULAS COINCIDE -/
+/-- Two adjacent record bands are one: `[a, a+m)` followed by `[a+m, a+m+k)` is `[a, a+m+k)`. -/
+theorem recWires_append (a m k : Nat) : recWires a m ++ recWires (a + m) k = recWires a (m + k) := by
+  simp only [recWires]
+  rw [List.range_add, List.map_append, List.map_map]
+  refine congrArg₂ (· ++ ·) rfl (List.map_congr_left (fun j _ => ?_))
+  simp [Nat.add_assoc]
 
-/-- **THE DJ ALIAS, COMPLETE.**  DJ's `Pr[all records = 0]` IS the core's `Pr[c[0,n) = 0]` —
-    same projector, same number, no residual. -/
-theorem dj_probAllRecordsZero_is_bandReadsProb (dim rec n : Nat) (ρ : DensityMat dim) :
-    FormalRV.Examples.DJ.Spec.probAllRecordsZero dim ρ rec n
-      = (bandReadsProb dim (recWires rec n) 0 ρ).re := by
-  rw [dj_probAllRecordsZero_eq]
-  unfold bandReadsProb
-  rw [bandProj_eq_padBand]
-  rw [padBand_trace_sandwich dim _ (recWires_nodup rec n) _
-        (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose _) (fun j => bool_to_matrix_idem _)]
+/-! ## §3 The `|−⟩` primitive — one definition, not two
 
-/-! ## §6 THE `|−⟩` PRIMITIVE — ONE DEFINITION, NOT TWO
+`|+⟩`/`|−⟩` are §6 PRIMITIVE WRITERS of the grammar, so the core owns them (`pmProj`, `pmMat`).
+Deutsch–Jozsa's `minusProj` is the same term as `pmProj … true` (`minusProj_is_pmProj`, in
+`Examples/DJ/GadgetSpec.lean`). -/
 
-`|+⟩`/`|−⟩` are §6 PRIMITIVE WRITERS of the grammar, so the core owns them.  DJ owned one first.
-The core now uses DJ's spelling verbatim, so the alias is `rfl` and DJ's verified calculus
-(`minusProj_eq_pad`, `pad_comm_minusProj`, `cnot_minusProj`, …) applies to the core's `pmProj`
-without a single further lemma. -/
-
-/-- **THE ALIAS — AND IT IS `rfl`.** -/
-theorem minusProj_is_pmProj (dim q : Nat) :
-    FormalRV.Examples.DJ.Spec.minusProj q dim = pmProj dim q true := rfl
-
-/-- **THE 2×2 CELLS AGREE TOO** — the core's `pmMat true` IS the matrix DJ's
-    `minusProj_eq_pad` names.  With `minusProj_is_pmProj` above, that pins BOTH levels: the
-    operator and the cell it pads. -/
+/-- **THE 2×2 CELL** — the core's `pmMat true` is `H · P₁ · H`, the matrix Deutsch–Jozsa's
+    `minusProj_eq_pad` names.  With `minusProj_is_pmProj` that pins both levels: the operator and
+    the cell it pads. -/
 theorem pmMat_true_is_djs_cell :
     pmMat true = rotation (Real.pi / 2) 0 Real.pi
       * BaseUCom.bool_to_matrix true * rotation (Real.pi / 2) 0 Real.pi := rfl
-
-/-- …and therefore DJ's own `minusProj_eq_pad` and the core's general `pmProj_eq_pad` are the
-    same statement.  Stated as a CONSUMER of DJ's lemma so that, if the two ever drift apart, this
-    line goes red rather than the duplication going unnoticed. -/
-theorem dj_minusProj_eq_pad_is_the_core_lemma (dim q : Nat) :
-    FormalRV.Examples.DJ.Spec.minusProj q dim = pad_u dim q (pmMat true) :=
-  FormalRV.Examples.DJ.Spec.minusProj_eq_pad dim q
-
-/-! `FormalRV/QParamSpec/DJ.lean`'s `pad_comm_minusProj` needs NO alias: it is now literally the
-`minus := true` instance of the core's `pad_comm_pmProj`, because `minusProj` and `pmProj … true`
-are the same term by `rfl`.  Restating it here would re-introduce the duplication this file exists
-to remove. -/
 
 end FormalRV.QParamSpec.QParamSpec.Bridge

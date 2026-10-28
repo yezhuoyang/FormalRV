@@ -2,16 +2,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryLabel
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareForwardSource
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseSource
 
-/-! The measured no-carry adder as a chain of its callees' rows. The forward sweep and the
-cascade act on machine words as their full-register rows say; each measured release acts on the
-words of its relation class as its relation-class row says, forgetting its fresh record. The
-words reaching release `k` are of class `0` (the carry wire holds `read ∧ ¬target`,
-`HoareAddNoCarryLabels.rev_release_int`/`rev_release_first`), so the chain of marginals
-(`GEWordContract.MargAction.afterS`) carries any superposition of clean input words to the
-superposition of their added words, with every record forgotten. `chainP` is the chain at a
-placement (the rows placed, approved 2026-09-29): the label maps are the base-0 maps shifted
-(`fwdFold_shift`, `casFold_shift`, `revAct_shift`). No callee body is read here: the callees enter
-only through their word actions, which the rows determine. -/
+/-!
+# The measured no-carry adder as a chain of its callees' rows
+
+This module composes the measured no-carry adder from its callees' rows. The forward sweep and the cascade
+act on machine words as their full-register rows say; each measured release acts on the words of its
+relation class as its relation-class row says, forgetting its fresh record. The words reaching release `k`
+are of class `0` (the carry wire holds `read ∧ ¬target`,
+`HoareAddNoCarryLabels.rev_release_int`/`rev_release_first`; here `wk_props`), so the chain of marginals
+(`GEWordContract.MargAction.afterS`) carries any superposition of clean input words to the superposition of
+their added words, every record forgotten: `chain`. `chainP` is the chain at a placement, where the label
+maps are the base-0 maps shifted (`fwdFold_shift`, `casFold_shift`, `revAct_shift`). No callee body is read:
+the callees enter only through their word actions.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

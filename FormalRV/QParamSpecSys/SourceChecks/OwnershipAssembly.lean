@@ -1,10 +1,15 @@
 import FormalRV.QParamSpecSys.SourceChecks.SourceOwnership
 import FormalRV.QParamSpecSys.SourceChecks.CompletionAssembly
 
-/-! Construct the existing ownership certificate from checked local pieces.
-Every footprint remains tied to a declarative `Expands` derivation. Primitive
-regions use the existing primitive-only ownership rule; all call boundaries
-retain the full `Safe` predicate. Physical resource admission remains separate. -/
+/-!
+# Ownership certificates from checked local pieces
+
+This module constructs the ownership certificate from checked local pieces through the tactics
+`ownership_by_parts` and `source_expands_by_parts`, with `PrimitiveRegions`, `primitive_append`,
+`ExposedTrips`, `exposed_nil` and `exposed_cons` as supporting facts. Every footprint stays tied to a
+declarative `Expands` derivation. Primitive regions use the primitive-only ownership rule, and all call
+boundaries keep the full `Safe` predicate. Physical resource admission is separate.
+-/
 namespace FormalRV.QParamSpecSys.OwnershipAssembly
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Materialize SourceOwnership
 

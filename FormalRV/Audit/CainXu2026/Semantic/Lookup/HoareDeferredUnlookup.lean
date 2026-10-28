@@ -3,8 +3,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePow
 import FormalRV.QParamSpec.Hoare.Measure.MeasuredOrder
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
 
-/-! CainXu's measurement-first unlookup has the same channel as the maintained
-interleaved unlookup. Explicit physical records are retained throughout the proof. -/
+/-!
+# Cain–Xu measurement-first unlookup: the read cell
+
+This module defines `readCell`, one read of Cain–Xu's measurement-first unlookup: a Hadamard on the position
+wire, then a measurement into its record (`writeCell`), with the physical record retained. The unlookup is
+to have the same channel as the maintained interleaved unlookup; that equality is not stated in this module.
+`HoareDeferredLowering` builds on it.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

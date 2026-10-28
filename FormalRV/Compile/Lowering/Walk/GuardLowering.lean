@@ -2,8 +2,17 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalGuardContext
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringStructure
 import FormalRV.Compile.Target.TargetContinuation
 
-/-! Construct a retained runtime block guard and its branch join from accepted local body
-lowering. This extension retains the full body; recursive guard/loop/call lowering is separate. -/
+/-!
+# Lowering of a retained runtime guard
+
+This module constructs a retained runtime block guard and its branch join from accepted local body lowering:
+`lower` produces a `Result` with its program `Result.program`, and `lowerThen` adds a continuation. `correct`
+returns a `Receipt` in which the body receipt, both exit branches and their joined invariant are compiler
+conclusions, and `correct_then` compiles the continuation against a single context valid for both guard
+outcomes; `resource_windows` and `target_derivation` give the resource and target facts. The guard retains the
+full body; recursive guard, loop and call lowering is separate.
+-/
+
 namespace FormalRV.Compile.GuardLowering
 
 open FormalRV.QParamPPM

@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsRow
 
 /-!
-The converse of `rounds_trips` — the coherent `gUnloop3Rounds` row's parsed
-`requires`, rebuilt from its numeric reading at any context reading the rounds' values. A caller
-(the reverse third loop's top) discharges the rounds' `requires` at every amplitude table this way.
+# Coherent gUnloop3Rounds requires rebuilt from numbers
+
+This module proves the converse of `rounds_trips`: the coherent `gUnloop3Rounds` row's parsed `requires`,
+rebuilt from its numeric reading `RsNum` at any context reading the rounds' values (`roundsReq_of`, through
+the per-trip block `blockU` and `blockU_of`). A caller (the reverse third loop's top) discharges the rounds'
+`requires` at every amplitude table this way.
 -/
 
 set_option autoImplicit false

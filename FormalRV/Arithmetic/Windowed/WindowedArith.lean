@@ -1,23 +1,21 @@
-/-
-  FormalRV.Shor.WindowedArith — Phase D, the parametric windowed-arithmetic core.
-
-  Gidney's windowed multiplication (arXiv:1905.07682) computes `k · x` by splitting
-  `x` into `w`-bit windows and, for each window, looking up `k · windowⱼ(x)` from a
-  precomputed table and adding it shifted by `j·w`.  The reason this computes the
-  right product is the base-`2^w` (windowed) digit expansion — pure number theory,
-  independent of the QROM gate realization:
-
-      x = Σⱼ windowⱼ(x) · (2^w)^j,     windowⱼ(x) = (x / (2^w)^j) % 2^w   (x < (2^w)^n)
-
-  hence  k · x = Σⱼ (k · windowⱼ(x)) · (2^w)^j.
-
-  This file proves both (parametric in window size `w` and window count `n`),
-  generalizing the hard-wired `windowSize = 2` model in `WindowedShorConnection`.
-  Kernel-clean.
--/
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic
+
+/-!
+# Windowed digit expansion and windowed multiplication identities
+
+This module proves the number theory behind Gidney's windowed arithmetic (arXiv:1905.07682), independent
+of the QROM gate realization and parametric in the window size `w` and window count `n`. With
+`window w x j` the `j`-th base-`2^w` digit, `windowed_expansion` writes any `x < (2^w)^n` as the weighted
+sum of its windows and `windowed_mul` gives `k · x = Σⱼ (k · windowⱼ(x)) · (2^w)^j`, while `windowed_exp`
+and `windowed_exp_modProduct` are the multiplicative analogues for exponent windows. For the modular
+product-add it defines the table entry `tableValue` and the per-window fold `windowedLookupFold`, and
+proves `windowed_modProductAdd` and `windowedLookupFold_eq_modmul` (from a zero accumulator the fold
+computes `(a·x) mod N`). It also proves the address split `address_concat` used by the exponent-window
+lookup and states the obligation `WindowedExpCorrect` for the composition over all exponent windows.
+These results generalize the window-size-2 model of `WindowedShorConnection`.
+-/
 
 namespace FormalRV.Shor.WindowedArith
 

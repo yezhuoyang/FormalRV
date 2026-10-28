@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepRow
 
 /-!
-Generic tools for the coherent `gLoop3` row: a retained-marginal stage on a weighted pure family,
-support of a state whose marginal is a family admitted by cells that depend on a key word read
-from other wires, and splitting sums over binary words.
+# Generic tools for the coherent gLoop3 row
+
+This module provides generic tools for the coherent `gLoop3` row: a retained-marginal stage on a weighted pure
+family (`fam_stage`), support of a state whose marginal is a family admitted by cells that depend on a key
+word read from other wires (`keyL`, `keyBranch`, `keyed_supported`), and splitting sums over binary words
+(`sum_blocks`, `sum_split`).
 -/
 
 set_option autoImplicit false

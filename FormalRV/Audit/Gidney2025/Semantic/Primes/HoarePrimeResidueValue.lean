@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeArithmetic
 
-/-! Evaluate the actual resAt label using the existing discrete-log and modular-power
-bridges. This fixes its value across the different evaluator depths in adjacent rows. -/
+/-!
+# Value of the source's `resAt` label
+
+This module evaluates the actual `resAt` label using the existing discrete-log and modular-power bridges
+(`resAt_app_value`): only its five free scalar inputs matter. `resAt_stable` shows that sufficient extra
+evaluator fuel does not change the label, which fixes its value across the different evaluator depths of
+adjacent rows.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 600000

@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.GuardExports
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringGrowth
 
-/-! Construct the compiler context at a retained guard's exit. Only the new export prefix
-is uncertain; allocation cursors advance equally on both outcomes. -/
+/-!
+# Compiler context at a retained guard's exit
+
+This module constructs the compiler context at a retained guard's exit (`closeGuard`). Only the new export
+prefix is uncertain (`close_ports`, `close_records`); allocation cursors advance equally on both outcomes
+(`Invariant.close_taken`, `Invariant.close_skipped`).
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open TranslationValidation (Environment)

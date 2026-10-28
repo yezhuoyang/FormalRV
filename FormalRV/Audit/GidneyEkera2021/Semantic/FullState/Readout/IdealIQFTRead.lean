@@ -1,14 +1,24 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpCall
 import FormalRV.QParamSpec.GenvCongr
 
+/-!
+# The ideal IQFT read under its full-state row, for any gadget and define table
+
+This module proves, in namespace `CxIQFT`, the full-state row of the IQFT read shared by
+`gIdealIQFTRead` (GE2021) and `cxIQFTRead` (CainXu2026), which have the same parameters, body and spec
+text. The row takes the gadget table, the define table (`IQRLk`) and the parsed spec as hypotheses, so
+each paper instantiates it on its own parse. It defines the read's output column `iqrOut`, proves the
+circuit's action on machine words (`iqr_pairAction`) and its lowering (`iqr_lower_gen`), and gives the
+row and its action (`iqr_block`, `iqr_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
 /-! ## The ideal IQFT read under its full-state row, for any gadget and define table
 
 `gIdealIQFTRead` (GE2021) and `cxIQFTRead` (CainXu2026) have the same parameters and body, and
-the proposed sources give them the same full-state spec text (agreed with GE2021 on
-2026-09-25). The row below takes the gadget table, the define table and the parsed spec as
+the sources give them the same full-state spec text. The row below takes the gadget table, the define table and the parsed spec as
 hypotheses, so each paper instantiates it once. The circuit facts are GE2021's `iqr_lower`,
 `c_eval_iqrCom` and `iqr_acts`. The value lemmas generalise GE2021's `ge_rev_value` and
 `ge_ladderLen_value` from `geDefs` to any table with the same defines. -/

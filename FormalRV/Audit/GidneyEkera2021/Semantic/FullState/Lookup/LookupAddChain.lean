@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddIds
 
+/-!
+# The three rows of `gLaRunwayAt` in sequence
+
+This module composes lookup, runway add and unlookup, each used only through its row, into the action of
+`gLaRunwayAt` (`la_chainS`, `la_chainV`, `la_chainG`, `la_chain`). It proves the frames over the lookup's
+records that the runway add needs while those records wait to be forgotten (`la_fClr`, `la_fSum`), and
+that after the three rows the pieces hold `runwayLookupAdd` and everything else is as it came in
+(`la_final`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

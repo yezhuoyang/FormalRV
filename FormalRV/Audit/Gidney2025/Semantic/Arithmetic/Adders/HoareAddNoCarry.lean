@@ -2,11 +2,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CarryClean
 import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
 
-/-! The carry-free measured adder's arithmetic on basis cells, from its maintained mixture
-ledger and the measured-adder arithmetic theorem, and the binding of its parsed row. The row is
-the coherent spectator-framed `∀α` row (approved 2026-09-28); it is proved from its callees'
-rows in `HoareAddNoCarryRow`. The cell contracts below read the lowered body and are what the
-placed callers (`@ shift(…)`) use; the unplaced row does not speak about a shifted command. -/
+/-!
+# Carry-free measured adder: cell contracts and parsed row bindings
+
+This module gives the carry-free measured adder's arithmetic on basis cells, from its mixture ledger and the
+measured-adder arithmetic theorem, and binds its parsed row. `arithmetic_cells` shows that the carry-free
+action adds modulo its width and cleans every in-band carry; `basis_support` and `basis_support_at` lift
+this to the measured channel for every admitted basis input, with arbitrary spectators and fresh physical
+records; `cells_contract`, `cells_contract_at` and `frame_contract_at` are the cell contracts that the
+placed callers (`@ shift(…)`) use. It also states the row's writers and cells (`input`, `output`,
+`rail_cells`, `carry_cells`, `input_cells`, `output_cells`). The row is the coherent spectator-framed `∀α`
+row, proved from its callees' rows in `HoareAddNoCarryRow`; the unplaced row does not speak about a shifted
+command.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

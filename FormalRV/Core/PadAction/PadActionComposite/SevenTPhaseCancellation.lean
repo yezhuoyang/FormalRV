@@ -1,5 +1,13 @@
-/- PadActionComposite — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.PadAction.PadActionComposite.CCXPrefixContinued
+
+/-!
+# Phase algebra for the 7-T cancellation in CCX
+
+This module proves the identities about `Complex.exp (I·π/4)` that the CCX phase cancellation needs, such as
+`exp_pi4_mul_exp_neg_pi4`, `exp_pi4_pow_four`, `exp_pi4_pow_two_eq_I` and `exp_pi4_mul_four_eq_neg_one`, together
+with Clifford conjugations of the Paulis (`hMatrix_σx_hMatrix`, `sMatrix_σx_sdagMatrix`, `tMatrix_σz_tdagMatrix`,
+...) and the circuit equivalences `H_X_H_eq_Z` and `H_Z_H_eq_X`.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex

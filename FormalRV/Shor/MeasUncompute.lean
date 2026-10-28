@@ -1,37 +1,34 @@
-/-
-  FormalRV.Shor.MeasUncompute — measurement-based uncomputation as a top-level IR design,
-  and the measurement-uncompute lookup-add (Gidney/Berry, 1905.07682 l.200–227, l.772).
-
-  Gidney's lookup-add does `read · add · UNcompute`.  The unitary uncompute is a SECOND
-  full table read (`2·w·2^w` Toffolis).  Measurement-based uncomputation instead MEASURES
-  the temp register (disentangling it) and applies a cheap phase fixup, so the temp returns
-  to |0⟩ for ~0 Toffolis.  This halves the read cost — the `4·w·2^w → 2·w·2^w` step toward
-  the paper's `2^w`.
-
-  Modelling measurement needs a new IR constructor.  Rather than touch the core `Gate`
-  inductive (which would break every exhaustive match across the codebase), we add a small
-  measurement-augmented IR `EGate = base Gate | mz | seq`.  `mz q` resets qubit `q` to |0⟩ —
-  the net COMPUTATIONAL effect of measure-in-X + phase-fixup + reset.  (The PHASE-fixup
-  correctness is a named obligation, cited; it lives in the amplitude layer, not the
-  Boolean `applyNat`.)
-
-  CROSS-REFERENCES (status updates to the model above):
-
-  * The `mz`-as-reset Boolean model is now JUSTIFIED at the density layer: see
-    `FormalRV.Shor.MeasuredANDUncompute`, `FormalRV.Shor.MeasuredLookupUncompute`, and
-    `FormalRV.Shor.PhaseLookupFixup`, where the X-measure + classically-controlled-fixup
-    channel is PROVEN to be the perfect uncompute.  The "named obligation" caveat above
-    is therefore discharged — `mz` is no longer an unproven amplitude-layer assumption.
-
-  * `babbushLookupAdd` (below) has a PROVEN value-level layout defect for `W ≥ 2`
-    (`babbushLookupAddValueSpec_unsatisfiable` / `babbushLookupAdd_misses_table` in
-    `FormalRV.Shor.MeasUncomputeValue`).  Its Toffoli-count theorems in this file remain
-    valid; for value-correct semantics use `babbushLookupAddAt` from
-    `FormalRV.Shor.MeasUncomputeAt`.
--/
 import FormalRV.Arithmetic.Windowed.WindowedCircuit
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupGateDerivations
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
+
+/-!
+# Measurement-based uncomputation: the measured IR `EGate` and lookup-adds
+
+Measurement-based uncomputation (Gidney/Berry, arXiv:1905.07682) measures a lookup's temporary
+register and applies a phase fixup instead of a second table read, so the temporary returns to `|0⟩`
+for almost no Toffolis. This module adds the measurement-augmented IR `EGate` (`base`, `mz`, `seq`),
+with Boolean semantics `EGate.applyNat` in which `mz q` resets qubit `q`, and counts `EGate.tcount`
+and `EGate.toffoli`. It defines the measured lookup-adds `measLookupAdd`, `optLookupAdd` and
+`babbushLookupAdd` (over the unary-iteration QROM `unaryQROM`, `2^w − 1` Toffolis) with their
+Toffoli counts, and proves the saving of one read (`measUncompute_saves_a_read`) and the clearing
+and frame facts of `mzList` (`applyNat_mzList_clears`, `applyNat_mzList_preserves`). The
+density-level justification of `mz` as a perfect uncompute is in `MeasuredANDUncompute` and
+`MeasuredLookupUncompute`; `babbushLookupAdd` is value-correct only for one-bit words
+(`MeasUncomputeValue`), and `MeasUncomputeAt.babbushLookupAddAt` is the value-correct variant.
+
+## Model
+
+Gidney's lookup-add is read, add, uncompute (arXiv:1905.07682, l.200-227, l.772).
+The unitary uncompute is a second full table read (`2·w·2^w` Toffolis); measuring the temporary
+instead halves the read cost, the `4·w·2^w → 2·w·2^w` step toward the paper's `2^w`. `EGate` is a
+separate small IR so that the core `Gate` inductive, and every exhaustive match on it, is untouched.
+`mz q` models only the net computational effect of measure-in-X, phase fixup and reset; the phase
+fixup lives in the amplitude layer, not in the Boolean `EGate.applyNat`, and is the part the density
+modules above prove. The value-level defect of `babbushLookupAdd` for `W ≥ 2`
+(`babbushLookupAddValueSpec_unsatisfiable`, `babbushLookupAdd_misses_table`) leaves its Toffoli-count
+theorems here valid.
+-/
 
 namespace FormalRV.Shor.MeasUncompute
 

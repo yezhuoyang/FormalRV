@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromFrame
 
+/-!
+# The words along one level of `unaryQROMSegCoh`
+
+This module defines the words along one level of the unary QROM `unaryQROMSegCoh`. Level `d + 1` runs
+`CCX(ctrl, a, t)`, the upper half, `CX(ctrl, t)`, the lower half, `CX(ctrl, t)` and the cell, and both
+halves enter only through the lookup's own row at depth `d`. Its input `uqPreN` has the ancillas
+and records clear and its output `uqQN` has the entry XORed into the position wires under control. The
+geometry is `UQGeom` (with `UQGeom.child` for each half), the intermediate words are `uqU1` to `uqU6`,
+and `uq_final` shows that after the level the entry is XORed in with every ancilla and record clear.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

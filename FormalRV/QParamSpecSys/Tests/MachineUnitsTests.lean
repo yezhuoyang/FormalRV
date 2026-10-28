@@ -1,6 +1,11 @@
 import FormalRV.QParamSpecSys.Core.MachineUnits
 
-/-! Executable parser regressions. These test the text boundary, not resource admission. -/
+/-!
+# Machine-unit parser regressions
+
+This module runs executable regressions for the machine-unit parser of `MachineUnits` through
+`expectUnits`. These test the text boundary, not resource admission.
+-/
 namespace FormalRV.QParamSpecSys
 
 private def expectUnits [BEq α] (label : String) (actual expected : Except String α) : IO Unit := do

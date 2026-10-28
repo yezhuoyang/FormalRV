@@ -21,7 +21,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Audit.Shared.LookupAdd (LAClean laRecs laOut)
 open FormalRV.QParamSpec.Hoare (MixAct loopRecs loopAct loopAct_inv mem_loopRecs)
-open FormalRV.Examples.Lookup.SegCohGeneric (XCov)
+open FormalRV.QParamSpec.Basis (XCov)
 open FormalRV.QParam.ExE (comAsc)
 
 /-- the multiplication's admitted labels: its scratch `[cB, tB + W)` and its record band clear -/

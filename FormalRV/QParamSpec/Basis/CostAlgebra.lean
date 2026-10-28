@@ -1,32 +1,16 @@
-/-
-  FormalRV.QParamSpec.BasisCostAlgebra
-  ────────────────────────────────────
-  **THE COST ALGEBRA — `Cost` arithmetic, the loop folds, and the `call -> forRange` descent.**
-
-  NONE OF THIS IS ABOUT GROVER.  It lived in `QParamSpec/Grover.lean` §13.1-§13.3a because Grover
-  was the first program whose resource column needed it, and it stayed there while FOUR
-  `Arithmetic/Corpus/CorpusArithResource*.lean` files grew to
-  depend on it — a general rail reachable only through an example.
-
-  What it holds:
-
-  * `Cost` arithmetic (`cost_add_eq`, `cost_add_comm`, `cost_zero_add`) and `costToff`-style field
-    algebra;
-  * COST IS INVARIANT UNDER `Circ.reverse` on the fragment an uncompute lives in (`cRev`,
-    `cost_reverse`, `cRevLedger`, `cRev_unrollAsc`);
-  * the loop folds: `cost_seq`, `costLedger`, `cost_unrollAsc_sum` / `_const`, `cost_downFrom_sum`,
-    `cost_unrollDown_sum`;
-  * the bitmask cell `popcN` with `popcN_succ` and `sum_bitmask` — `popcN` IS DEFINED HERE, with
-    `popcN_eq_list_sum`;
-  * the `call -> forRange -> leaf` descent, once: `cost_call_forRange_sum` / `_const`.
-
-  The Grover-specific cost proofs that consume these (`andChain_cost`, `mcz_cost`,
-  `groverOracle_cost`, ...) stay with Grover.
--/
-
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Programs
 import FormalRV.QParamSpec.Core.Ledger
+
+/-!
+# Cost algebra of `Circ` programs
+
+This module proves the general cost lemmas of the spec layer: `Cost` arithmetic (`cost_add_eq`,
+`cost_add_comm`), invariance of cost under `Circ.reverse` on the fragment an uncompute lives in
+(`cost_reverse`), the loop folds (`cost_seq`, `cost_unrollAsc_sum`, `cost_downFrom_sum`,
+`cost_unrollDown_sum`), the bitmask cell `popcN` with `sum_bitmask`, and the descent from a call to a
+`forRange` to its leaves (`cost_call_forRange_sum`, `cost_call_forRange_const`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -106,7 +90,7 @@ theorem cost_seq {a b : Circ} {n : Nat} {env : VarEnv} {aenv : ArrEnv} {x y : Co
 
 /-- **THE RESOURCE COLUMN IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`).
     Carrier `Cost`, unit `{}` (`cost_zero_add`), compose `+` (`cost_seq`).  The `unrollAsc` rules
-    below — and `MeasAdderResource`'s head/rest variant — are that generic walk, not a second
+    below — the head/rest variant included — are that generic walk, not a second
     induction: the SAME theorem that carries `KZ`'s projector fact and `StL`'s state map. -/
 def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Core.Ledger Cost where
   P := fun c x => c.costN? n env aenv = some x
@@ -166,10 +150,8 @@ theorem cost_unrollAsc_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat →
 /-- The cost of an unrolled loop whose every cell costs the SAME — the `unrollAsc` form, which
     is what `elabAt` produces (going through the raw `List.range` fold is unnecessary).
 
-    **RE-DERIVED 2026-08-24 AS THE CONSTANT INSTANCE OF `cost_unrollAsc_sum`.**  The STATEMENT
-    is byte-identical to what it always was — every consumer (`andChain_cost`,
-    `MeasAdderResource`, all seven `*_elab_cost` lemmas in `Audit/CainXu2026/ResourceProof.lean`)
-    is untouched — but there is now ONE loop induction on this rail instead of two. -/
+    It is the constant instance of `cost_unrollAsc_sum`, so there is one loop induction on this
+    rail. -/
 theorem cost_unrollAsc_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost)
     {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some c) :
     ∀ m, (FormalRV.QParam.unrollAsc g m).costN? n env aenv
@@ -179,7 +161,35 @@ theorem cost_unrollAsc_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost)
   rw [cost_unrollAsc_sum env aenv n (fun _ => c) hg m]
   simp [Finset.sum_const, Finset.card_range, smul_eq_mul]
 
-/-! #### §13.2a′ THE **DESCENDING** LOOP, AND WHY IT NEEDED ITS OWN WALK
+/-- **THE COST OF AN UNROLLED LOOP WHOSE FIRST CELL DIFFERS FROM THE REST.**  `elabAt` produces
+    `unrollAsc`, whose cell `0` is the innermost, so the head is the `i = 0` cell.  ∀ trip count. -/
+theorem cost_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) (nc : Nat) (c0 c : Cost)
+    {g : Nat → Circ}
+    (h0 : (g 0).costN? nc env aenv = some c0)
+    (hs : ∀ k, (g (k+1)).costN? nc env aenv = some c) :
+    ∀ m, (FormalRV.QParam.unrollAsc g (m+1)).costN? nc env aenv
+      = some { t := c0.t + m * c.t, toff := c0.toff + m * c.toff, cliff := c0.cliff + m * c.cliff,
+               rot := c0.rot + m * c.rot, meas := c0.meas + m * c.meas } :=
+  fun m => (costLedger nc env aenv).unrollAsc_head_rest c0 (fun _ => c)
+    (fun m => { t := c0.t + m * c.t, toff := c0.toff + m * c.toff,
+                cliff := c0.cliff + m * c.cliff, rot := c0.rot + m * c.rot,
+                meas := c0.meas + m * c.meas })
+    (by
+      show ({ t := c0.t + 0 * c.t, toff := c0.toff + 0 * c.toff, cliff := c0.cliff + 0 * c.cliff,
+              rot := c0.rot + 0 * c.rot, meas := c0.meas + 0 * c.meas } : Cost) = c0
+      cases c0; simp)
+    (fun m => by
+      show ({ t := c0.t + (m+1) * c.t, toff := c0.toff + (m+1) * c.toff,
+              cliff := c0.cliff + (m+1) * c.cliff, rot := c0.rot + (m+1) * c.rot,
+              meas := c0.meas + (m+1) * c.meas } : Cost)
+        = { t := c0.t + m * c.t, toff := c0.toff + m * c.toff, cliff := c0.cliff + m * c.cliff,
+            rot := c0.rot + m * c.rot, meas := c0.meas + m * c.meas } + c
+      cases c0; cases c
+      simp [cost_add_eq, Nat.succ_mul]
+      omega)
+    m h0 (fun k _ => hs k)
+
+/-! #### §13.2a′ The descending loop, and why it needed its own walk
 
 **`for n > k ≥ 0` IS A DIFFERENT FOLD, NOT A REVERSED ONE.**  `elabAt` sends `forRangeDown` to
 `FormalRV.QParam.unrollDown`, whose peel rule changes the **SEED** rather than the tail
@@ -256,7 +266,7 @@ example (env : VarEnv) (aenv : ArrEnv) :
       simpa using cost_unrollAsc_const env aenv 0 ({ cliff := 1 } : Cost) (fun _ => rfl) k)]
   simp [Finset.sum_range_succ]
 
-/-! #### §13.2b THE BITMASK CELL — `popc`, AND **NO THIRD INDUCTION**
+/-! #### §13.2b The bitmask cell — `popc`, and no third induction
 
 14 of the 115 `FormalRV/Arithmetic/` gadgets are a loop whose cell is a BIT TEST ON A CONSTANT
 (`maPrepMasked`: `if (N >> k) % 2 = 1: CX(flag, 3*k)`).  `elabAt` decides that `if` at ELABORATION
@@ -311,7 +321,7 @@ example (w : Nat) (hw : w ≠ 0) :
   rw [show Nat.testBit 5 0 = true from by decide, show Nat.testBit 5 1 = false from by decide]
   simpa using hw
 
-/-! #### §13.3a THE `call → forRange → leaf` DESCENT, ONCE
+/-! #### §13.3a The `call → forRange → leaf` descent, once
 
 **THE EVIDENCE.**  `FormalRV/Audit/CainXu2026/ResourceProof.lean` carries SEVEN pricing lemmas
 (`qclaInitG_elab_cost`, `qclaInitP_`, `hadamards_`, `qclaSumOut_`, `qclaSumIn_`, `qclaNotB_`,

@@ -1,54 +1,37 @@
-/-
-  FormalRV.Framework.LDPCSurgery — LDPC lattice surgery gadget
-  structure and structural verifier.
-
-  Implements qianxu (Cain–Xu et al. 2026) Appendix C, especially
-  Sec. C.1 ("Description").  A surgery gadget on a qLDPC code
-  performs a single logical-Pauli-product measurement (PPM) by:
-
-    (1) Initialising an ancilla system A in |0⟩.
-    (2) Measuring τ_s cycles of merged-code stabilisers — the
-        joint stabilisers of the data code Q and ancilla code A,
-        coupled via connection matrices f_X' and f_Z.
-    (3) Detaching A from Q by measuring A in the Z basis with
-        adaptive Pauli corrections.
-
-  The merged code's parity-check matrices are
-
-       H̃_X = [ H_X   0   ]      H̃_Z = [ H_Z   f_Z  ]
-             [ f_X'  H_X' ]            [  0    H_Z' ]
-
-  Per the paper, the surgery gadget is fault-tolerant iff:
-
-    (i)   The merged code has distance d̃ = Θ(d_data).
-    (ii)  The merged code remains qLDPC.
-    (iii) τ_s = Θ(d_data) (we use τ_s ≥ ⌈2 d_data / 3⌉).
-
-  Plus the structural constraint that the target logical
-  operator P̄ lies in the row span of H̃_X (X-type PPM) or H̃_Z
-  (Z-type PPM):
-
-       ⟨ℒ⟩ = f_X'ᵀ · ker(H_X'ᵀ)
-
-  is restated here as a row-span identity on the merged matrix,
-  which the implementer supplies a witness for.
-
-  We accept (i) — the merged-code distance — as implementer-
-  supplied (paper-cited from QDistRnd numerical computation).
-  We verify (ii) and (iii) structurally; we verify the row-span
-  identity (the kernel condition) decidably.
-
-  ## Single-qubit vs multi-block PPMs
-
-  This file handles the SINGLE-CODE-BLOCK case (one data code +
-  one ancilla system).  For PPMs across two code blocks
-  (e.g., Z̄_i ⊗ Z̄'_j with i on memory, j on processor), use
-  the bridge construction in `LDPCSurgeryBridge.lean`.
--/
-
 import FormalRV.Framework.L4_QECCode
 import FormalRV.QEC.LDPCMatrix
 import FormalRV.QEC.GF2Linear
+
+/-!
+# Single-block qLDPC surgery gadgets and their structural verifier
+
+This module defines `SurgeryGadget`, a single-code-block surgery gadget that measures one logical
+Pauli product on a qLDPC data code by coupling it to an ancilla system through connection matrices
+(Cain–Xu, Appendix C), together with its merged parity-check matrices `merged_hx` and `merged_hz`.
+It defines the decidable checks `dimensions_consistent`, `tau_s_sufficient` (`3 · τ_s ≥ 2 · d`),
+`merged_is_qldpc`, `merged_is_css` and `targets_logical_correctly` (the target logical lies in the
+row span of `merged_hx`), combined in the verifier `verify_surgery_gadget` and its list form
+`verify_surgery_schedule`. The merged-code distance is not checked here; it is an
+implementer-supplied claim.
+
+## Gadget and fault-tolerance criteria
+
+Following Cain–Xu Sec. C.1, a gadget (1) initialises an ancilla system A in |0⟩, (2) measures `τ_s`
+cycles of the merged-code stabilisers, the joint checks of the data code Q and A coupled through the
+connection matrices f_X' (`conn_x`) and f_Z (`conn_z`), and (3) detaches A from Q by measuring A in
+the Z basis with adaptive Pauli corrections. The gadget is fault-tolerant when (i) the merged code
+has distance Θ(d_data), (ii) the merged code remains qLDPC (`merged_is_qldpc`), and
+(iii) `τ_s = Θ(d_data)` (`tau_s_sufficient`). Criterion (i) is accepted as implementer-supplied (the
+paper computes it numerically with QDistRnd). The paper's kernel condition
+`⟨ℒ⟩ = f_X'ᵀ · ker(H_X'ᵀ)` is restated as a row-span identity on the merged matrix, with the
+implementer supplying the witness `span_witness`.
+
+## Scope
+
+Only the single-code-block case (one data code, one ancilla system) is handled. PPMs across two
+code blocks (e.g. Z̄_i ⊗ Z̄'_j with i on a memory block and j on a processor block) are not covered
+by this module.
+-/
 
 namespace FormalRV.Framework.LDPC
 

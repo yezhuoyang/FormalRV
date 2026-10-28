@@ -1,11 +1,25 @@
-/- ControlledPipeline — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.MultiplierCommuteAndReorder
+
+/-!
+# Gidney modular multiplier correctness, step-gate family and swap primitives
+
+This module proves the correctness of the Gidney modular multiplier by repeated controlled modular
+addition. `modMultConstGateAux_correct` is the induction over multiplier bits, and `modMultConstGate_correct`
+shows that, when each per-bit constant `(a * 2^j) % N` is non-zero and `m < 2^multBits`, the multiplier
+sends the target from `x` to `(x + a * m) % N` while preserving the multiplier register;
+`modMultConstGate_on_init_correct` gives `(a * x) % N` from `mult_state_init`. It lifts this to the
+modular-exponentiation step gates (`f_modmult_step_gate_on_init_correct`,
+`f_modmult_gate_family_on_init_correct`, holding `(a^(2^i) * x) % N`) with their well-typedness, and proves
+well-typedness and position-level correctness of the swap primitives (`qubit_swap_correct`,
+`register_swap_wellTyped`, `register_swap_aux_at_A`, `register_swap_aux_at_B`). It is the third part of
+`Gidney.ControlledPipeline`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! #### Tick 7f — full multiplier correctness. -/
+/-! #### full multiplier correctness. -/
 
 /-- **Bit decomposition for the next power of two.**
 `m mod 2^(k+1) = m mod 2^k + (testBit m k as Nat) * 2^k`. -/

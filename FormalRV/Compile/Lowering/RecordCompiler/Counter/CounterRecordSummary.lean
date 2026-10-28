@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordSubstitution
 
-/-! A two-binder descending history returns an execution-counter range with capture-checked
-substitution in its body. The representation preserves newest-first write order, rather than
-merely preserving the set of iteration indices. No new summary constructor is needed. -/
+/-!
+# Record summary of a two-binder descending loop
+
+This module returns an execution-counter range from a two-binder descending history, with capture-checked
+substitution in its body: `summary` substitutes `reverseIndex` for the source binder, and `generate` produces
+a `Certificate`. `environment`, `Certificate.execution`, `Certificate.returned` and `Certificate.tracks` prove
+that the representation preserves newest-first write order rather than merely the set of iteration indices. No
+new summary constructor is needed.
+-/
+
 namespace FormalRV.Compile.CounterRecordSummary
 
 open FormalRV.QEC.Parametric (IdxExpr)

@@ -4,8 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSour
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCells
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3RecordGuard
 
-/-! Third-step placement and source-guard geometry, separated from body-position pins.
-The existing geometry statements and their proofs keep their original names. -/
+/-!
+# Third-step placement and source-guard geometry
+
+This module gives the third step's placement and source-guard geometry, separated from body-position pins.
+`HoareLoop3AdderReadout.layout_of_requires` derives the adder width, shifted data separation and both record
+bands from the parent; `HoareLoop3AddBackHandoff` places the add-back call (`back_base_value`, `future_fit`,
+`future_outside`); and `HoareLoop3LookupContract.StepLayout` is the shared physical geometry for lookup and
+both copy windows, with `step_layout` and `lookup_layout`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

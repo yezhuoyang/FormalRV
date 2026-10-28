@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Hal
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFamily
 
 /-!
-The round row's bands at a context. The forward records' base, their positions
-and every band's wires, as the parsed `assumes`/`ensures` of `gUnloop3Round` evaluate them; and
-writing a word on a duplicate-free mapped band.
+# Bands of the round row at a context
+
+This module evaluates the round row's bands at a context: the forward records' base, their positions
+(`recPosW`, `recWires`) and every band's wires, as the parsed `assumes` and `ensures` of `gUnloop3Round`
+evaluate them (`rd_bands`); and writing a word on a duplicate-free mapped band (`writeBits_map_at`,
+`writeBits_map_off`).
 -/
 
 set_option autoImplicit false

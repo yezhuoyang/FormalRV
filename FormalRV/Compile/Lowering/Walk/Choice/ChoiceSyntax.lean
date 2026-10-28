@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 import FormalRV.Compile.Lowering.Walk.ProductionPredicate
 
-/-! Construct exact decoding of a choice as two complementary retained loops. The semantic
-proof uses the actual binder-extended target environment, then transports the context back to
-the outer environment for the continuation. No decoded target tree is a theorem premise. -/
+/-!
+# Exact decoding of a choice as two retained loops
+
+This module constructs exact decoding of a choice as two complementary retained loops (`loop`, `program`,
+`decoding`, and `then_decoding` with a continuation). The semantic proof uses the actual binder-extended
+target environment (`selectedEnvironment`, `selected_spine`, `selected_equivalent`), then transports the
+context back to the outer environment for the continuation (`correct`, `correct_then`). No decoded target tree
+is a theorem premise.
+-/
+
 namespace FormalRV.Compile.ChoiceSyntax
 
 open FormalRV.QParamQEC.Syntax

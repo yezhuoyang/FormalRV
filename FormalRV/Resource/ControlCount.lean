@@ -1,41 +1,30 @@
-/-
-  FormalRV.Resource.ControlCount
-  ──────────────────────────────
-  Gate-count laws for the `BaseUCom` control compiler
-  (`BaseUCom.control`, Core/UnitaryOps.lean:991), stated on the canonical
-  independent counters of `Resource/UComCount.lean` (`oneQCountU` /
-  `cnotCountU` / `gateCountU` — honest structural tree-walks that never
-  inspect angles).
-
-  PER-ARM COSTS (each a `rfl` — forced by the syntax tree):
-    • R-arm    `controlled_R q t θ φ λ` : 4 one-qubit gates + 2 CNOT
-               (the 4 one-qubit gates include the control-wire phase
-                `Rz ((φ+λ)/2) q`; on a diagonal body the emitted `R (θ/2) φ 0`
-                arm degenerates to the identity rotation `R 0 0 0`, which is
-                still counted — it is a real `app1` node).
-    • CNOT-arm `CCX q a b`             : 9 one-qubit gates + 6 CNOT
-               (the shipped 15-gate H/T/T†/CNOT Toffoli tree).
-
-  COMPILER-LEVEL LAWS (structural induction; `app3` arm vacuous since
-  `BaseUnitary 3` is uninhabited):
-      oneQCountU (control q u) = 4·oneQCountU u + 9·cnotCountU u
-      cnotCountU (control q u) = 2·oneQCountU u + 6·cnotCountU u
-      gateCountU (control q u) = 6·oneQCountU u + 15·cnotCountU u
-
-  ANTI-VACUITY: every `BaseUCom` contains at least one gate
-  (`gateCountU_pos` — leaves are `app1`/`app2`; `app3` cannot be built), so
-  compilation STRICTLY grows the term (`gateCountU_control_gt`) and therefore
-  `control q u ≠ u` for EVERY `u` (`control_ne_self`) — the compiler is never
-  the identity map, and the compiled term always contains named gates
-  (e.g. `cnotCountU_control_H`: a compiled controlled-H contains 2 CNOTs).
-
-  This file (rather than `Core/ControlCompile.lean`) owns the count theorems
-  because layering keeps `Core.*` imports inside `Core.*` (R5) while
-  `Resource/*` may import `Core.*` (R3) — the counters cannot move down, so
-  the theorems move up.
--/
 import FormalRV.Core.UnitaryOps
 import FormalRV.Resource.UComCount
+
+/-!
+# Gate-count laws of the `BaseUCom` control compiler
+
+This module proves the gate counts of `BaseUCom.control` on the counters of `Resource/UComCount.lean`.
+Each controlled arm has a fixed cost by `rfl`: a controlled rotation costs 4 one-qubit gates and 2 CNOTs
+(`gateCountU_controlled_R`) and a controlled CNOT is a 15-gate Toffoli (`gateCountU_CCX`). By induction,
+`oneQCountU_control`, `cnotCountU_control` and `gateCountU_control` give the counts of a controlled
+circuit in terms of its body, and `gateCountU_control_gt` shows that control strictly grows every
+circuit.
+
+The counters `oneQCountU`, `cnotCountU` and `gateCountU` walk the syntax tree and never inspect angles.
+A controlled rotation is `controlled_R`: the control-wire phase `Rz ((φ+λ)/2) q` plus the target-side
+`Rz · CNOT · R · CNOT · R`; an arm that degenerates for a particular body (such as the last
+`R (θ/2) φ 0` at `θ = 0`) is still a real `app1` node and is counted. A controlled CNOT is the
+H/T/T†/CNOT Toffoli tree, 9 one-qubit gates and 6 CNOTs. The compiler-level laws are
+
+    oneQCountU (control q u) = 4·oneQCountU u + 9·cnotCountU u
+    cnotCountU (control q u) = 2·oneQCountU u + 6·cnotCountU u
+    gateCountU (control q u) = 6·oneQCountU u + 15·cnotCountU u
+
+and since every `BaseUCom` has at least one gate (`gateCountU_pos`), `control q u ≠ u` for every `u`
+(`control_ne_self`). The theorems sit here rather than beside the compiler in
+`Core/ControlCompile.lean` because `Core` modules import only `Core`, and the counters are in `Resource`.
+-/
 
 namespace FormalRV.Resource
 

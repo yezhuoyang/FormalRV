@@ -1,29 +1,20 @@
-/-
-  FormalRV.Examples.Grover.Assembly — the `grover_S` assembly and its honest residual.
-
-  Produced in parallel with `FormalRV.Examples.Grover.Init.lean`, which reduces `grover_S` to a SINGLE hypothesis;
-  this module's `grover_S_of_pieces` takes two.  Both are kept: they are independent reductions of
-  the same obligation, and having two makes the residual checkable from either side.
-
-  **THE READOUT CELL MIGRATED AND `gR` MOVED WITH IT.**  `Circ.toBaseCom` now honours
-  `Circ.measure`'s RECORD index, so the program's own readout cell is
-  `Circ.mzInto i r = measure i r ⨾ cif r (X i)` where it was
-  `Circ.mzRecord i r = measure i i ⨾ cif i (CX i r ⨾ X i)` — the `CX` copy is gone.  `gR` (§1) is
-  pinned to `groverProg` by `rfl`, so it is written at the new cell.  NOTHING ELSE HERE MOVED:
-  the fuel split is still 32 → 31/30/30, and `Read.grover_readsProb_of_premeasurement` is still
-  applied at `g = 25` (its `g + 5` binder), so no claim in this file changed CONTENT.
--/
-
-/-
-  LANE: Grover — the `grover_S` assembly.
-  This block used to read "SCRATCH — `grover_S` ASSEMBLY.  Contains a deliberate SENTINEL that
-  MUST error."  That claim is FALSE and is corrected rather than deleted: there is no sentinel in
-  this file, the module compiles clean, and what states its standing is the five `#verify_clean`
-  lines at the foot.
--/
 import FormalRV.Examples.Grover.L2
 import FormalRV.Examples.Grover.Read
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Grover `grover_S` assembly from named pieces
+
+This module reduces the Grover success-probability obligation `grover_S` to named `Prop`s stated on the
+program's own sub-blocks: it splits `groverProg` by `rfl` into the opening Hadamard band `gH`, the iteration
+loop `gK` and the readout band `gR` (`groverProg_split`), states `HBandUniform` and `LoopIsIterate`, and proves
+`grover_S_of_pieces` from them using `L2`, `L3.groverProb_eq_sq` and `Read.grover_readsProb_of_premeasurement`.
+`hBandUniform_holds` discharges the first piece from `Ex1_ParallelH`, so `grover_S_of_loop` leaves
+`LoopIsIterate` as the one hypothesis. `loopIsIterate_interface_is_inhabited` and `loop_lowers_at_every_W`
+show that the remaining piece is not vacuous; `FormalRV.Examples.Grover.Init` gives an independent reduction
+of the same obligation.
+-/
+
 open FormalRV.QParamSpec
 
 
@@ -44,7 +35,7 @@ open Matrix
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-! ## §1.  THE THREE SYNTACTIC BLOCKS, PINNED TO THE PROGRAM BY `rfl` -/
+/-! ## §1.  The three syntactic blocks, pinned to the program by `rfl` -/
 
 /-- The opening Hadamard band. -/
 def gH : Circ := Circ.forRange "i" n0 (v "n") (Circ.H (v "i"))
@@ -55,17 +46,13 @@ def gK : Circ := Circ.forRange "t" n0 (v "k")
 
 /-- The record band.
 
-    **THE CELL MIGRATED — `Circ.mzRecord` → `Circ.mzInto`.**  The lowering now honours
-    `Circ.measure`'s record index, so the program's own readout cell is
-    `mzInto i r = measure i r ⨾ cif r (X i)` in place of
-    `mzRecord i r = measure i i ⨾ cif i (CX i r ⨾ X i)`; the `CX` copy is gone.  This `def` is
-    pinned to the program by `groverProg_split`'s `rfl`, so it had to move with it.
+    The lowering honours `Circ.measure`'s record index, so the program's readout cell is
+    `mzInto i r = measure i r ⨾ cif r (X i)`, with no `CX` copy.
 
-    **AND THE SLOT MOVED TO `(rec + n) + i` (2026-08-18).**  A program's surface slot `c[j]` is
-    record wire `qubits + j` under the 0-based private-record convention, and `grover` declares
-    `q: rec + n`.  `groverProg_split` is `rfl`, so this `def` cannot drift from the program
-    silently — write the old base here and the module stops compiling, which is why the pin is
-    kept in this shape rather than as a lookalike stated inline. -/
+    The slot is `(rec + n) + i`: a program's surface slot `c[j]` is record wire `qubits + j` under
+    the 0-based private-record convention, and `grover` declares `q: rec + n`.  This `def` is
+    pinned to the program by `groverProg_split`'s `rfl`, so it cannot drift from the program
+    silently: a different base here stops the module compiling. -/
 def gR : Circ := Circ.forRange "i" n0 (v "n")
   (Circ.mzInto (v "i") (GExpr.add (GExpr.add (v "rec") (v "n")) (v "i")))
 
@@ -98,7 +85,7 @@ theorem seq_lower_inv (a b : Circ) (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (o
           rw [ha, hb] at h
           exact ⟨x, y, rfl, rfl, (Option.some.inj h).symm⟩
 
-/-! ## §2.  THE TWO STILL-MISSING PIECES, AS NAMED `Prop`s
+/-! ## §2.  The two still-missing pieces, as named `Prop`s
 
 Each is stated ON THE PROGRAM'S OWN SUB-BLOCK, at the fuel `groverFuel = 32` actually forces, and
 each is quantified exactly as `grover_S` quantifies.  Nothing below weakens `grover_S`. -/
@@ -191,7 +178,7 @@ def LoopIsIterate : Prop :=
           c_eval CK (superOf dim (Finset.range (2 ^ n)) α (bandAssign 0 n))
             = (L2.conjBy G)^[k] (superOf dim (Finset.range (2 ^ n)) α (bandAssign 0 n))
 
-/-! ## §3.  THE ASSEMBLY -/
+/-! ## §3.  The assembly -/
 
 /-- **`grover_S` FROM THE TWO OWED PIECES.**
 

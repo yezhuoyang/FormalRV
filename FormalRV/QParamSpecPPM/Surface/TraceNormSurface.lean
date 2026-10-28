@@ -26,7 +26,7 @@ on `}}`), so no consumer of that reader can take such a row for an exact one.
 `qppm_tracenorm_def` makes the parse of an artifact's row a Lean constant, with the trust boundary
 of `qppm_compilation_def`: the parser and the `ToExpr` reflection.
 
-Two printed forms are read besides the plain row (row errors on every spec row, 2026-10-03):
+Two printed forms are read besides the plain row:
 
 * a record-conditioned row prints its `given` clause on the `ensures` line, before the bound,
   `ensures {{ B }} given c[…] = m  within ||Tr_anc(.)||_1 <= W`; `cut` returns it as the two clauses

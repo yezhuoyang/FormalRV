@@ -5,11 +5,13 @@ import FormalRV.QParamSpec.Hoare.PlacedRow
 import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 /-!
-Machine words at a placement. A placed full-register row writes `z % 2^base + 2^base * e(z >> base)`
-(`placeW base e z`): the wires below the placement keep `z`, the rest carry the unplaced word map
-`e` of the word above it. A leaf's gate tree shifted by the placement acts on words as `placeW` of
-its word map (`shift_bits`), placed words compose as their maps do (`placeW_comp`), and the placed
-expression evaluates to `placeW` under the MeasAdder define table (`placed_value`).
+# Machine words at a placement
+
+This module describes machine words at a placement. A placed full-register row writes
+`z % 2^base + 2^base * e(z >> base)` (`placeW base e z`): the wires below the placement keep `z`, the rest
+carry the unplaced word map `e` of the word above it. A leaf's gate tree shifted by the placement acts on
+words as `placeW` of its word map (`shift_bits`), placed words compose as their maps do (`placeW_comp`), and
+the placed expression `placedE` evaluates to `placeW` under the MeasAdder define table (`placed_value`).
 -/
 
 set_option autoImplicit false

@@ -1,40 +1,29 @@
-/-
-  FormalRV.Shor.ProgramAdapters.CircBaseComBridge
-  ──────────────────────────────────────────────
-  The `Circ` → `BaseCom` lowering, with THEOREMS.
-
-  `GateLangLower.lean` defines `Circ.comReady`, `Circ.toBaseCom` and `Circ.toBaseCom!` and contains
-  **zero theorems**; repo-wide, `SemiClassicalWeld.lean` was its only consumer.  This module is the
-  first proof-level statement about that lowering, and it exists because the lowering had a silent
-  soundness hole.
-
-  ## Why this is not in `GateLangLower.lean`
-
-  That module is in the FROZEN program layer (`check_layering` R8: the frozen layer may import only
-  itself, `Core/*` and Mathlib) and has a **4-module import closure**.  `#verify_clean` lives in
-  `FormalRV.Verifier.ProofGate`, which is neither.  Gating from outside is the same choice
-  `FormalRV/Contract/README.md` records for the obligation layer.
-
-  ## THE DEFECT THIS MODULE PINS
-
-  `Circ.toBaseCom!` is `(… ).getD Com.cskip` (`GateLangLower.lean:127`) — a lowering that FAILS
-  becomes the IDENTITY, silently.  `Circ.comReady` is the intended totality guard, but its `.ctrl`
-  arm is `b.comReady`, which for `b = .Rz _ _` falls through to `| _ => true`.  Meanwhile the
-  general `.ctrl` arm of `toBaseCom` routes the body through `toGate?`, which is `none` on `.Rz`
-  (`GateLang.lean:984`) because `Gate` is `{I,X,CX,CCX,seq}` with no Z.
-
-  Since `Circ.CZ a b = .ctrl a (.Rz b 0)`, that made **every controlled phase in the language lower
-  to `none`** while `comReady` reported `true` — so a weld written through `toBaseCom!` over any
-  program containing a `CZ` was a true theorem about `Com.cskip`.  That is the paper's own
-  `maskedPhaseFlips` (`GidneyPrograms.lean:298`) and hence `phaseupPP`.  Same class as the recorded
-  "loop4 is an identity" defect.
-
-  `§1` proves the repair.  `§2` proves, in the kernel, that `comReady` is STILL not a sound totality
-  guard for other bodies — recorded as a theorem rather than a comment, because a comment is what
-  let this survive in the first place.
--/
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Theorems about the `Circ` to `BaseCom` lowering
+
+This module proves the properties of `Circ.toBaseCom` that `GateLangLower` defines without theorems.
+Controlled and classically controlled phases lower, to the standard controlled-`Rz` decomposition
+(`cz_toBaseCom_isSome`, `cphase_toBaseCom`, `cphaseC_toBaseCom`), and so do the recording
+constructors (`mzRecord_toBaseCom`, `mzInto_toBaseCom`, `measure_toBaseCom`); sequencing and the
+three loop forms lower as explicit folds (`toBaseCom_seq`, `toBaseCom_forRange_foldl`,
+`toBaseCom_forRangeDown_foldl`, `toBaseCom_forRangeH_foldr`, `toBaseCom_cifPar_foldl`) that keep
+their `H` gates (`toBaseCom_keeps_H`). `lowerReady` is a sound totality guard (`lowerReady_sound`),
+and its call-tolerant form `lowerReadyUC` is preserved by placement, reversal, expansion and
+`instantiate` (`lowerReadyUC_instantiate`), so an instantiated program lowers
+(`instantiated_program_lowers`); `ctrl_of_loop_fails_lowerReadyUC` records where that hypothesis
+fails. `comReady_not_sound` shows in the kernel that `Circ.comReady` is not a sound guard. The module
+is outside `GateLangLower` so that `#verify_clean` can gate it.
+
+`Circ.comReady`'s `.ctrl` arm only asks that the body be `comReady`, so it accepts a measurement under a
+quantum control, which the lowering refuses; `comReady_not_sound` is that witness, and `comReady` must
+never justify a total lowering. A total wrapper such as `(c.toBaseCom aenv dim env 0).getD Com.cskip`
+would turn a failed lowering into a true theorem about the identity, so statements here are about
+`Circ.toBaseCom … = some …`. `GateLangLower` is in the frozen program layer, which by rule R8 of
+`check_layering.py` imports no proof module, and `#verify_clean` lives in `FormalRV.Verifier.ProofGate`.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 
@@ -92,13 +81,9 @@ the repo's whole deferred-measurement theory is stated about.  That identificati
 made in `CircRecordChannel.lean`, which already carries the heavy closure; here the term is written
 out in raw `Com` constructors so THIS module keeps its two-import closure.
 
-**RESTATED 2026-08-17 — the guard index is `c`, NOT `off + c`.**  The `.cif` arm of
-`Circ.toBaseCom` used to emit `Com.meas (off + c.eval env aenv) …`, re-MEASURING the source qubit,
-because `.measure q c` discarded its record index `c` and the outcome only survived on the wire it
-came from.  The arm now reads a REAL record slot, and record slots are not shifted by `off` — the
-reference semantics `Circ.runAt` never shifted them either (`rd s.c (c.eval env aenv)` against
-`rd s.q (off + …)`).  So the CLAIM changed: what was `off + c` is now `c`.  At `off = 0` — where
-every existing consumer sits — the two agree, which is why nothing downstream moves. -/
+The guard index is `c`, not `off + c`: the `.cif` arm of `Circ.toBaseCom` reads a record slot,
+and record slots are not shifted by `off`, as in the reference semantics `Circ.runAt`
+(`rd s.c (c.eval env aenv)` against `rd s.q (off + …)`).  At `off = 0` the two agree. -/
 
 /-- **The classically-controlled phase lowers**, at every angle index. -/
 theorem cphaseC_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -108,8 +93,8 @@ theorem cphaseC_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off
 /-- **The explicit lowered channel** — a two-branch measurement on the RECORD SLOT `c`, with
 `Rz (-(π/2^k))` fed forward on the `|1⟩` branch and nothing on the `|0⟩` branch.
 
-CLAIM CHANGED (see the note above): the measured index is `c.eval env aenv`, where it used to be
-`off + c.eval env aenv`.  The TARGET is still offset-shifted — it is a qubit. -/
+The measured index is the record slot `c.eval env aenv`; the target is offset-shifted, because it
+is a qubit. -/
 theorem cphaseC_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (c b k : GExpr) :
     (Circ.cphaseC c b k).toBaseCom aenv dim env off
@@ -118,45 +103,30 @@ theorem cphaseC_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
             (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (k.eval env aenv))) (off + b.eval env aenv)))
           Com.cskip) := rfl
 
-/-! ## §1b. THE RECORDING CONSTRUCTORS LOWER — the hinge for the measured/feed-forward transplant
+/-! ## §1b. The recording constructors lower — the hinge for the measured/feed-forward transplant
 
-`Circ.mzRecord q rec = .seq (.measure q q) (.cif q (.seq (.CX q rec) (.X q)))`
-(`GateLang.lean:504`) is the constructor a previous audit called "outside every bridge, therefore
-without semantics".  That conflated two things.  It IS outside `toEGate`'s fragment — necessarily,
-since `EGate.mz` DISCARDS the bit it measures and `Gate` has no classical register.  But it lowers
-here without trouble, because `BaseCom` has a real `Com.meas` with two branches.
+`Circ.mzRecord q rec = .seq (.measure q q) (.cif q (.seq (.CX q rec) (.X q)))` (`GateLang.lean`) is
+outside `toEGate`'s fragment — necessarily, since `EGate.mz` discards the bit it measures and
+`Gate` has no classical register — but it lowers here, because `BaseCom` has a real `Com.meas`
+with two branches.
 
-**RESTATED 2026-08-17 — AND WHAT `mzRecord` LOWERS TO IS NO LONGER THE SHAPE THE PROSE BELOW
-NAMED.**  The `.measure q c` arm used to DISCARD `c` and emit `Com.meas (off+q) cskip cskip`, a bare
-collapse; `mzRecord` then recovered the bit by RE-measuring `q` under the `cif` and copying it out
-with `CX q rec`.  The arm now WRITES the outcome: `Com.meas (off+q) (embedU (X c)) cskip`.  So
-`mzRecord`'s first arm — whose record index is `q` ITSELF, the alias `Circ.classicalOK` used to
-demand — emits `X` ON THE MEASURED QUBIT.  The equation below states exactly that, and it is what
-the emitted term is; I am not weakening it to hide the shape.
+The `.measure q c` arm writes the outcome: `Com.meas (off+q) (embedU (X c)) cskip`.  So
+`mzRecord`'s first arm, whose record index is `q` itself, emits `X` on the measured qubit, and the
+equation below states exactly that shape.  Its outer measurement is not the bare collapse
+`Com.meas _ cskip cskip`.
 
-**The old claim's citation is now FALSE and is withdrawn.**  This block used to assert the RHS was
-"definitionally `recordResetBody (off+q) (off+rec)`" (`RecycledQFT/Support/RecycledOutcomeRecord.lean:80`),
-with the ~27 gated theorems there — `recordMeas_ctrl_reset`, `cnot_records_bit`,
-`record_reset_factorization`, `recycledIterMeasRec_factorization` — stated about that shape.  The
-outer measurement is no longer `Com.meas _ cskip cskip`, so that `rfl` does not hold any more and the
-identification is NOT re-asserted here.  Whether those theorems still apply is a question for the
-module that carries that 284-module closure, not for this one.
-
-**`Circ.mzInto` is the constructor that now does the job**, and its lowering (below) IS the
-clean two-slot shape: measure the qubit and write the outcome to the record slot, then feed the
-record back to reset the qubit.  It needs no `CX` copy, because the record write is no longer a
-no-op.  New consumers should reach for `mzInto`, not `mzRecord`. -/
+`Circ.mzInto` lowers to the clean two-slot shape: measure the qubit and write the outcome to the
+record slot, then feed the record back to reset the qubit.  It needs no `CX` copy, because the
+record write is not a no-op.  New consumers should use `mzInto`, not `mzRecord`. -/
 
 /-- **The measured-and-recorded reset lowers to a genuine two-branch channel.**
 
-CLAIM CHANGED, twice over, and both changes are forced by the new `measure`/`cif` arms:
-  * the OUTER measurement's `|1⟩` branch is no longer `Com.cskip` — it is `embedU (X q)`, the record
-    write, and `mzRecord`'s record slot IS `q` (it measures `q` into itself);
-  * the INNER `cif`'s guard index is `q.eval env aenv`, not `off + q.eval env aenv` — record slots
+  * the outer measurement's `|1⟩` branch is `embedU (X q)`, the record write, and `mzRecord`'s
+    record slot is `q` (it measures `q` into itself);
+  * the inner `cif`'s guard index is `q.eval env aenv`, not `off + q.eval env aenv` — record slots
     are not offset-shifted, matching `Circ.runAt`'s `rd s.c`.
-Note the two indices in the `Com.meas` heads therefore DIFFER at `off ≠ 0`: the outer one is a qubit
-(`off + q`), the inner one a record slot (`q`).  That asymmetry is the alias convention `mzRecord`
-was built on showing through; `mzInto` below does not have it. -/
+So the two indices in the `Com.meas` heads differ at `off ≠ 0`: the outer one is a qubit
+(`off + q`), the inner one a record slot (`q`).  `mzInto` below does not have this asymmetry. -/
 theorem mzRecord_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q rec : GExpr) :
     (Circ.mzRecord q rec).toBaseCom aenv dim env off
       = some (Com.useq
@@ -199,7 +169,7 @@ theorem measure_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
       = some (Com.meas (off + q.eval env aenv)
           (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip) := rfl
 
-/-! ## §1c. THE LOOP RULE for the H-FAITHFUL rail
+/-! ## §1c. The loop rule for the H-faithful rail
 
 `Circ.toBaseCom` is the ONLY rail that keeps `H` and `Rz`: `applyNat`, `denote`, `toGate` and
 `toEGate` all send `.H`/`.Rz` to the identity (`GateLang.lean:243,244,926,927,284`; `Circ.Z`,
@@ -384,7 +354,7 @@ theorem toBaseCom_forRangeH_foldr (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (of
   exact step _
 
 
-/-! ### §1d. THE TOTALITY COLUMN — `isSome` in, `isSome` out
+/-! ### §1d. The totality column — `isSome` in, `isSome` out
 
 The rules above are VALUE-level: each needs an explicit `cell` for the loop body.  That is right for
 a weld, and wrong for the prior question a weld has to answer first — *does this program lower at all?*
@@ -810,13 +780,12 @@ theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
   | cif c bd ih =>
       intro m b' hp hu
       have hu' : lowerReadyUC bd = true := by simpa [lowerReadyUC] using hu
-      -- NO `m.apply c` SPLIT (2026-08-31).  `Circ.place` no longer maps a RECORD slot — the
-      --   record namespace is global and a gadget's record base already arrives in the caller's
-      --   absolute frame — so the guard rides through unchanged and only the body is placed.
-      --   This arm followed `GateLang.Circ.place`'s old two-way `match`; it now follows the
-      --   `Option.map` the fixed definition uses, exactly as `Circ.loopBinders_place` does.
-      -- `Option.map_eq_some_iff` is the spelling `GateLang.Circ.place`'s own repaired proofs
-      --   use (`:1960`, `:1965`, `:1970`); `Option.map_some'` does not exist in this Mathlib.
+      -- No `m.apply c` split.  `Circ.place` does not map a record slot — the record namespace is
+      --   global and a gadget's record base already arrives in the caller's absolute frame — so
+      --   the guard rides through unchanged and only the body is placed.  This arm follows the
+      --   `Option.map` of `GateLang.Circ.place`, as `Circ.loopBinders_place` does.
+      -- `Option.map_eq_some_iff` is the spelling `GateLang.Circ.place`'s own proofs use;
+      --   `Option.map_some'` does not exist in this Mathlib.
       simp only [Circ.place, Option.map_eq_some_iff] at hp
       obtain ⟨bd', hb, rfl⟩ := hp
       simpa [lowerReadyUC] using ih m bd' hb hu'
@@ -911,13 +880,13 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
   | measure _ _ => intro _; rfl
   | call n args m =>
       intro _
-      -- THE PLACEMENT SPLITS THIS ARM (`GateLang.lean:702-710`): identity inlines the body as
-      -- written, a real map inlines the PLACED body (`lowerReadyUC_place`), and a REFUSED map
+      -- The placement splits this arm (`GateLang.lean`): identity inlines the body as
+      -- written, a real map inlines the placed body (`lowerReadyUC_place`), and a refused map
       -- hands back the un-inlined call — which `lowerReadyUC` accepts (`:522`).
-      -- THE DIRECTION SPLITS THIS ARM TOO, since 2026-08-17: a call whose name `isRev` inlines
-      -- the FORWARD gadget and applies `Circ.reverse`.  `lowerReadyUC_reverse` is what carries
+      -- The direction splits this arm too: a call whose name `isRev` inlines the forward gadget
+      -- and applies `Circ.reverse`.  `lowerReadyUC_reverse` is what carries
       -- the library's readiness across that — and it is a real obligation, because `lowerReadyUC`
-      -- on a `.ctrl` is the HEAD-SENSITIVE `ctrlRz`.
+      -- on a `.ctrl` is the head-sensitive `ctrlRz`.
       simp only [Circ.expand1]
       match hf : genv.find (if isRev n then dropRev n else n) with
       | some d =>
@@ -1014,7 +983,7 @@ theorem lowerReadyUC_is_weaker :
     lowerReadyUC (Circ.call "g" [] MapExpr.idM) = true ∧ lowerReady (Circ.call "g" [] MapExpr.idM) = false := by
   refine ⟨by decide, by decide⟩
 
-/-! ### §1f'. THE LIBRARY HYPOTHESIS IS **NOT** SATISFIED BY THE FULL SHIPPED LIBRARY
+/-! ### §1f'. The library hypothesis is not satisfied by the full shipped library
 
 `lowerReadyUC_expand1` needs `∀ d ∈ genv, lowerReadyUC d.body = true`.  I checked whether
 `ge2021Gadgets ++ gidneyGadgets` satisfies it.  **It does not**, and finding out cost one grep:
@@ -1291,36 +1260,31 @@ theorem instantiated_program_lowers (genv : GadgetEnv) (aenv : ArrEnv) (dim : Na
     (lowerReady_of_lowerReadyUC _ (lowerReadyUC_instantiate genv aenv hlib fuel env c hc) hcall)
     env off
 
-/-! ## §2. `comReady` IS STILL NOT A SOUND TOTALITY GUARD
+/-! ## §2. `comReady` is still not a sound totality guard
 
-**UPDATED 2026-08-13 — the `.ctrl` arm of `toBaseCom` was REWIRED through the Core control
-compiler** (`Com.control?`, Core/ControlCompile.lean §4; the arm change is in
-`GateLangLower.lean`).  The OLD witness here was `.ctrl _ (.H _)`: the old arm routed the body
-through `Circ.toGate?`, which refuses `H`, so `comReady` said `true` while the lowering said
-`none`.  That witness is DEAD — a controlled `H` now lowers (`ctrlH_toBaseCom_isSome` below
-pins the flip) — but the GUARD IS STILL UNSOUND, because the rewired arm still refuses a body
-whose lowering carries a MEASUREMENT (a controlled measurement is not a controlled unitary),
-and `comReady`'s `.ctrl` arm accepts `.measure` bodies.  The witness below is that program.
+The `.ctrl` arm of `toBaseCom` goes through the Core control compiler (`Com.control?`,
+Core/ControlCompile.lean §4; the arm is in `GateLangLower.lean`), so a controlled `H` lowers
+(`ctrlH_toBaseCom_isSome` below).  The guard is still unsound: the arm refuses a body whose
+lowering carries a measurement (a controlled measurement is not a controlled unitary), and
+`comReady`'s `.ctrl` arm accepts `.measure` bodies.  The witness below is that program.
 
-This is proved rather than commented because the same gap, uncommented, is what made every `CZ`
-weld vacuous.  Anyone lowering must pair an `isSome` fact about the ACTUAL program, not
-`comReady`. -/
+This is proved rather than commented because the same gap, uncommented, makes a `CZ` weld
+vacuous.  Anyone lowering must pair an `isSome` fact about the actual program, not `comReady`. -/
 
-/-- The OLD witness body: a Hadamard under a quantum control. -/
+/-- A Hadamard under a quantum control. -/
 private def ctrlH : Circ := .ctrl (.lit 0) (.H (.lit 1))
 
 /-- **`comReady` accepts it.** -/
 theorem ctrlH_comReady : ctrlH.comReady = true := rfl
 
-/-- **…and since the 2026-08-13 `.ctrl`-arm rewire the lowering accepts it too** — the old
-    refusal (`ctrlH_toBaseCom_none`, deleted) is the defect the control compiler closed.  The
-    guard `0 ∉ support(H 1)` is discharged definitionally at offset 0. -/
+/-- **…and the lowering accepts it too**, through the control compiler.  The guard
+    `0 ∉ support(H 1)` is discharged definitionally at offset 0. -/
 theorem ctrlH_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) :
     (ctrlH.toBaseCom aenv dim env 0).isSome = true := rfl
 
-/-- The LIVE witness body: a MEASUREMENT under a quantum control.  `comReady`'s `.ctrl` arm
-    only asks `b.comReady`, and `.measure` is `comReady`; but the rewired lowering refuses a
-    measured body under a control (`Com.control?`'s `meas` arm is `none`). -/
+/-- The witness body: a measurement under a quantum control.  `comReady`'s `.ctrl` arm only asks
+    `b.comReady`, and `.measure` is `comReady`; but the lowering refuses a measured body under a
+    control (`Com.control?`'s `meas` arm is `none`). -/
 private def ctrlMeas : Circ := .ctrl (.lit 0) (.measure (.lit 1) (.lit 1))
 
 /-- **`comReady` accepts it.** -/
@@ -1339,17 +1303,6 @@ theorem comReady_not_sound :
   have := h ctrlMeas 4 [] [] 0 ctrlMeas_comReady
   rw [ctrlMeas_toBaseCom_none 4 [] [] 0] at this
   exact absurd this (by decide)
-
-/-! LANE REAP 2026-08-13 — the companion `ctrlH_toBaseCom_bang_is_cskip` used to sit here,
-proving `ctrlH.toBaseCom! aenv dim env = Com.cskip` — "on that program the total lowering IS the
-identity, so any theorem proved through it says nothing".  `Circ.toBaseCom!` has now been DELETED
-outright (`Shor/Program/GateLangLower.lean`), which is the stronger fix: the trap cannot be walked
-into if the function does not exist.  `comReady_not_sound` above carries the whole remaining content —
-`comReady` still does NOT imply the lowering succeeds (witness: a MEASURED body under `ctrl` is
-still refused, correctly, by the rewired arm), and that is the fact every caller of
-`Circ.toBaseCom` needs.  (`ctrlH_toBaseCom_none` is GONE because the 2026-08-13 `.ctrl`-arm rewire
-through `Com.control?` made it FALSE: a controlled `H` now lowers via the ABC decomposition — that
-refusal was the defect the control compiler closed.) -/
 
 end FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 

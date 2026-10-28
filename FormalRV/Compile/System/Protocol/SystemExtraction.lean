@@ -2,22 +2,27 @@ import FormalRV.QEC.Circuit.CircuitSemantics
 import FormalRV.QParamSpecSys.Execution.Lifetimes
 
 /-!
-Translation validation of actual physical system extraction blocks against the existing CSS circuit.
+# Translation validation of physical syndrome-extraction blocks
 
+This module validates actual physical system extraction blocks against the existing CSS circuit.
 `tokenOf` retains the physical preparation, ordered CNOT operands, measurement basis, and syndrome
-destination of every input instruction. It refuses unsupported opcodes and side effects. Candidate
-parsing is followed by an independent exact token-spine check: no instruction can disappear through
-successful recognition. `checkRound` then compares the independently decoded round to the code's
-existing `CSSCode.extractionRound`, and reuses its established per-check Heisenberg theorem.
+destination of every input instruction, and refuses unsupported opcodes and side effects
+(`noSideEffects`, `resultAt`). Candidate parsing is followed by an independent exact token-spine check
+in `decodeRound`, so no instruction can disappear through successful recognition (`tokenize_forall₂`,
+`decodeRound_tokens`, `decodeRound_exact_ops`). `checkRound` then compares the independently decoded
+round to the code's existing `CSSCode.extractionRound` (`checked_round_eq`, `checked_round_exact_ops`)
+and reuses its established per-check Heisenberg theorem.
 
-The normalization contract is explicit: a fresh `requestAncilla` resets its carrier to |0>, and an
-immediately following H prepares |+>. Route and release services preserve the data's quantum state.
-This file checks that the actual instruction list has precisely those shapes; it does not introduce
-or prove a system-level density-matrix semantics for these service contracts. Timing, ownership and
-readiness must be supplied by the resource certificate for the same trace. The result is a list of
-per-check observables, not a full-round channel theorem, decoder correctness, or fault tolerance.
+## Normalization contract and scope
 
-The supported placement is one physical data-register block plus syndrome ancillas in the distinct
+A fresh `requestAncilla` resets its carrier to |0>, and an immediately following H prepares |+>. Route
+and release services preserve the data's quantum state. This file checks that the actual instruction
+list has precisely those shapes; it does not introduce or prove a system-level density-matrix semantics
+for these service contracts. Timing, ownership and readiness must be supplied by the resource
+certificate for the same trace. The result is a list of per-check observables, not a full-round channel
+theorem, decoder correctness, or fault tolerance.
+
+The supported `Placement` is one physical data-register block plus syndrome ancillas in the distinct
 ancilla register. Register-role reconstruction through retained calls is outside this boundary.
 -/
 

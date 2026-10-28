@@ -1,52 +1,35 @@
-/-
-  FormalRV.QEC.Kernel.SyndromeLoad
-  ────────────────────────────────
-  **THE SYNDROME LOAD, READ OFF THE CODE OBJECT.**
-
-  `ShorResource.checksPerRoundAt W d = W * (d*d - 1)` is a FORMULA.  Its agreement with the rotated
-  surface code was documentary — `SystemGaps` imported no code module, and there was no theorem
-  linking the two.  An audit of our own work flagged it, together with a rival definition elsewhere
-  in the tree that differs by one.
-
-  This module removes the formula.  The load is computed from `CSSCode` itself:
-
-      loadOf patches c = patches * (c.hx.length + c.hz.length)
-
-  so `loadOf W (rotatedSurface d)` is grounded by construction — there is no arithmetic to disagree
-  with the code, because the code is the argument.
-
-  ## WHAT IS KERNEL-CLEAN AND WHAT IS NOT
-
-  The rotated patch's check count is a filtered `(d+1)²` face grid (`colourFaces`), and this
-  repository has NO parametric theorem counting it.  What exists is:
-
-      d = 3   `rotatedSurface3_counts`   kernel `decide`   — 4 + 4 = 8
-      d = 5   `rotated5_physical`        kernel `decide`
-      d = 27  `rotatedSurface27_counts`  kernel `decide`   — 364 + 364 = 728
-
-  ALL THREE ARE NOW KERNEL-CLEAN.  `d = 5` and `d = 27` were `native_decide` until the counts were
-  optimised: `hx` is `(colourFaces d _).map suppRow`, so asking for `hx.length` directly forced the
-  kernel to build 364 × 729 ≈ 265 000 booleans per axis.  `List.length_map` makes the rows
-  unnecessary — counting `colourFaces 27 _` is a filter over `28² = 784` pairs, which the kernel does
-  comfortably.  `RotatedSurface.hx_length_eq_faces` is the rewrite; `native_decide` was never needed
-  for a COUNT, only for `valid`, which genuinely inspects every row.
-
-  So the `d = 27` load figure below is now proved outright rather than carried as a hypothesis.
-
-  ## THE RIVAL DEFINITION, RECONCILED
-
-  `Parametric.ResourceLayers.rotatedPhys.checksPerRound k d = k*(d*d − 1) + 1` — one MORE than
-  `loadOf`, the extra being the seam check.  `Timing.decoderKeepsUp` uses that version while
-  `DeviceContract.Feasible` uses this one.  §4 proves the exact relationship rather than leaving two
-  numbers in the tree; picking one is a modelling decision recorded there.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §6.
--/
 import FormalRV.QEC.Kernel.DeviceContract
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Codes.Surface.RotatedSurfaceCount
 import FormalRV.QEC.Parametric.ResourceLayers
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Syndrome load read off the code object
+
+This module computes the syndrome load from the `CSSCode` itself: `patchChecks c` is the number of
+X- and Z-checks one patch measures per round and `loadOf patches c = patches * patchChecks c`. It
+proves the counts for the rotated surface code at `d = 3` and `d = 27` (`patchChecks_rotated3`,
+`patchChecks_rotated27`, `load_at_27`: `728 * W`) and at every distance (`patchChecks_rotated`,
+`loadOf_rotated`: `W * (d * d - 1)`). It states the requirement on a decoder's service as
+`MeetsSyndromeLoad` and proves that the load exceeds any fixed service on a large enough board
+(`load_exceeds_any_fixed_service`), and it relates the count
+`ResourceLayers.rotatedPhys.checksPerRound`, which adds the seam check, to `loadOf`
+(`rival_definitions_differ_by_the_seam`, `rival_off_by_one_at_3`).
+
+Because the code is the argument, the load cannot disagree with the code: the formula
+`W * (d * d - 1)` that `ShorResource.checksPerRoundAt` states is here a theorem about
+`rotatedSurface d` (`loadOf_rotated`) rather than a documentary claim. Which of the two counts
+(with or without the seam check) a consumer should use is a modelling decision; §4 only records
+their exact relationship.
+
+The fixed-distance counts are kernel `decide` proofs without `native_decide`. A rotated patch's
+checks are a filtered `(d+1)²` face grid (`colourFaces`) and `hx` is that face list mapped to rows,
+so `hx_length_eq_faces` rewrites the row count to a face count and the kernel never builds the
+rows. Only `valid`, which inspects every row, needs them. The every-distance count comes from
+`Codes.Surface.RotatedSurfaceCount`; it says nothing about validity, which is proved only at fixed
+distances (see §5).
+-/
 
 namespace FormalRV.QEC.Kernel.SyndromeLoad
 
@@ -63,7 +46,7 @@ def patchChecks (c : CSSCode) : Nat := c.hx.length + c.hz.length
 construction: the code object is an argument, so no formula can drift from it. -/
 def loadOf (patches : Nat) (c : CSSCode) : Nat := patches * patchChecks c
 
-/-! ## §2. GROUNDED, AT THE DISTANCE THE KERNEL CAN CHECK. -/
+/-! ## §2. Grounded, at the distance the kernel can check. -/
 
 /-- **THE `d = 3` ROTATED PATCH MEASURES 8 CHECKS** — from the code, in the kernel. -/
 theorem patchChecks_rotated3 : patchChecks (rotatedSurface 3) = 8 := by
@@ -87,7 +70,7 @@ theorem load_reads_the_board (W : Nat) (hW : 0 < W) :
   rw [load_rotated3, load_rotated3]
   omega
 
-/-! ## §3. THE CRITICISM, IN ITS ONLY DEFENSIBLE FORM.
+/-! ## §3. The criticism, in its only defensible form.
 
 Not "Vanilla Shor is infeasible" — that was vacuous and misattributed.  Not "the decoder is k×
 short" — that compared our own invented budget against itself.  What survives is a REQUIREMENT,
@@ -140,7 +123,7 @@ theorem ge2021_board_load_exceeds_ours :
   rw [load_at_27 10240, load_at_27 14238]
   exact ⟨by decide, by decide⟩
 
-/-! ## §4. THE RIVAL DEFINITION, RECONCILED. -/
+/-! ## §4. The rival definition, reconciled. -/
 
 /-- **THE TWO CHECK-COUNT MODELS DIFFER BY EXACTLY ONE — the seam check.**
 
@@ -148,7 +131,8 @@ theorem ge2021_board_load_exceeds_ours :
 `loadOf` counts only the patches.  Both are defensible; they must not both be live without the
 relationship being written down.
 
-`Timing.decoderKeepsUp` uses `rotatedPhys`; `DeviceContract.Feasible` uses `loadOf`.  Reconciling
+`Gadgets.progChecks ResourceLayers.rotatedPhys` (as `ShorD25` uses it) counts with `rotatedPhys`;
+the `checksPerCycle` that `ShorFeasible` passes to `DeviceContract.Feasible` is `loadOf`.  Reconciling
 them is a modelling decision, not an arithmetic one — recorded here rather than silently resolved. -/
 theorem rival_definitions_differ_by_the_seam (k d : Nat) :
     FormalRV.QEC.Parametric.ResourceLayers.rotatedPhys.checksPerRound k d
@@ -160,7 +144,7 @@ theorem rival_off_by_one_at_3 (k : Nat) :
       = loadOf k (rotatedSurface 3) + 1 := by
   rw [rival_definitions_differ_by_the_seam, loadOf, patchChecks_rotated3]
 
-/-! ## §5. THE PARAMETRIC COUNT — CLOSED.
+/-! ## §5. The parametric count — closed.
 
 This section used to record the family-level count as the open obligation: every load figure was
 kernel-clean AT THE DISTANCES IT NAMED, and a distance SWEEP was therefore extrapolating decided
@@ -197,7 +181,7 @@ theorem count_varies_with_distance :
   refine ⟨patchChecks_rotated3, patchChecks_rotated27, ?_⟩
   rw [patchChecks_rotated]
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean patchChecks_rotated3
 #verify_clean rotated3_matches_formula

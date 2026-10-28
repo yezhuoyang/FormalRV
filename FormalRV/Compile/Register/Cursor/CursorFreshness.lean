@@ -1,9 +1,16 @@
 import FormalRV.Compile.Register.Cursor.CursorPreparationIsolation
 import FormalRV.Compile.Execution.Dynamic.DynamicReplay
 
-/-! Source ancilla bindings remain in previously reserved blocks, at logical slot zero.
-Separate data/resource families and this syntactic invariant discharge whole-block isolation
-for each next preparation, including after skipped guards reserve their emitted bands. -/
+/-!
+# Freshness of source ancilla bindings
+
+Source ancilla bindings remain in previously reserved blocks, at logical slot zero, as `Valid` states. The
+invariant holds initially (`initial`) and survives binding, reservation and skipped guards that reserve their
+emitted bands (`bind`, `reserve`, `skipped`), and every matched preparation and replay plan keeps it
+(`matching`, `matched`, `matched_all`, `plan`). Separate data and resource families and this syntactic
+invariant discharge whole-block isolation for each next preparation (`resolved_older`, `isolated`).
+-/
+
 namespace FormalRV.Compile.CursorFreshness
 
 open FormalRV.QParamPPM PreparationExecution

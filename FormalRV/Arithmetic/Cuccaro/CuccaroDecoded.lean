@@ -1,28 +1,18 @@
-/-
-  FormalRV.BQAlgo.CuccaroDecoded — integer-level decoded specification
-  of the exact-budget full Cuccaro adder.
-
-  Tick 44 bridges the bit-level symbolic correctness of
-  `cuccaro_n_bit_adder_full` (proved in `CuccaroFull.lean`) to the
-  Nat-level statement
-    `cuccaro_target_val bits q_start (output) = (a + b + c_in) % 2^bits`
-  using the framework's existing `Adder.carry`/`Adder.sumfb` machinery
-  (proved in `RippleCarryAdder.lean`).
-
-  This is the natural next step toward closing the original SQIR
-  placeholder axioms: the adder primitive now matches the integer
-  arithmetic spec, exposing a clean composable interface.
-
-  Structure of this file:
-  - decoders: `cuccaro_target_val`, `cuccaro_read_val`.
-  - decoder sanity lemmas on `cuccaro_input_F`.
-  - `cuccaro_target_val_eq_sum_when_bits_match` (generic bit-stream→Nat).
-  - `cuccaro_carry_eq_Adder_carry` (bridge to framework `Adder.carry`).
-  - decoded correctness theorems for the full adder.
-  - packaged primitive `cuccaro_n_bit_adder_full_primitive`.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Arithmetic.RippleCarryAdder
+
+/-!
+# Integer-level decoded correctness of the full Cuccaro adder
+
+This module lifts the bit-level correctness of `cuccaro_n_bit_adder_full` from `CuccaroFull` to the
+Nat-level statement that the target register decodes to `(a + b + c_in) % 2^bits`, using the
+`Adder.carry`/`Adder.sumfb` machinery of `RippleCarryAdder`. It defines the register decoders
+`cuccaro_target_val` and `cuccaro_read_val`, bridges the chain carry to the framework carry
+(`cuccaro_carry_eq_Adder_carry`), proves the decoded results
+`cuccaro_n_bit_adder_full_target_decode` and `cuccaro_n_bit_adder_full_read_decode`, and packages
+them with well-typedness on `2*bits + 1` qubits and carry-in restoration as
+`cuccaro_n_bit_adder_full_primitive`.
+-/
 
 namespace FormalRV.Arithmetic
 
@@ -274,7 +264,7 @@ theorem cuccaro_n_bit_adder_full_carry_in_decode
       (cuccaro_input_F q_start c_in a b)]
   exact cuccaro_input_F_at_c_in q_start c_in a b
 
-/-! ## Packaged exact-budget Cuccaro adder primitive (Deliverable E).
+/-! ## Packaged exact-budget Cuccaro adder primitive
 
 Bundles WellTyped + target decode + read restored + carry-in restored
 into a single theorem so downstream consumers (controlled add-constant,

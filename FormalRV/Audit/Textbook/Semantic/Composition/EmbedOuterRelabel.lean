@@ -1,46 +1,40 @@
-/-
-  **THE `.embed` / STRAIGHT-LINE TRANSPORT, UPGRADED FROM `pureOf` TO `OuterRelabel`.**
-
-  **THIS DOES NOT CLOSE (G2-2), AND §Z BELOW PROVES IT DOES NOT REACH `modMulMCP`.**
-  `ProgramRow.lean:1223` names (G2-2) as "generalise to a fragment CLOSED UNDER `.embed`".  Every
-  theorem here still carries `hfrag : straightLine b = true`, and `straightLine` REJECTS `.embed`.
-  `modMulMCP`'s elaboration is `Circ.seq _ (Circ.seq (Circ.embed _ _) _)` (`Proof.lean:7733`), so
-  §Z's `modMulMCP_shape_is_never_straightLine` shows the `hfrag` slot at that body is a proof of
-  `false = true` — **unsatisfiable at exactly the circuit (G2-2) is about.**  The fragment-closure
-  repair IS the residual.  What is genuinely delivered below is the diagonal->pair upgrade, which
-  is real and reusable but is a different, smaller result.
-
-  `CircTwoRailBridge`'s `straightLine_c_eval_pureOf` / `embed_c_eval_pureOf` are DIAGONAL — they
-  speak only about `pureOf dim f`. The Σ lift in `WorkBandLinearity` needs the off-diagonal PAIRS.
-  These are their pair-level twins, ∀-offset.
-
-  **IT IS NOT NEW MATHEMATICS, AND THE REASON IS STRUCTURAL.** `straightLine_collapses`
-  (`CircBaseComGateFragment.lean:705`) concludes `BaseCom.c_equiv`, and `c_equiv` is
-  `c_eval c₁ = c_eval c₂` — FUNCTION equality. So `congrFun` fires at ANY density matrix, not only
-  at a `pureOf`. **The `pureOf` restriction was never in the transport; it was only in the leaf
-  lemma cited afterwards.** Swap that one leaf and the whole proof carries verbatim:
-  `c_eval_embedU_pureOf` → `MeasuredStageCoherence.embedU_toUCom_outer` (which is the same algebra
-  through `conj_outer_product₂` instead of `conj_outer_product`). That leaf is ALREADY
-  `outerRelabel_embedU_gate`'s leaf, so the pair rail and the two-rail bridge were one identifier
-  apart.
-
-  NOTHING WAS TRADED AWAY: `straightLine_c_eval_pureOf_recovered` and
-  `embed_c_eval_pureOf_recovered` re-derive the EXACT shipped statements as one-line corollaries.
-
-  **AND THE UPGRADE IS STRICT, NOT cosmetic** — `outerRelabel_strictly_stronger_than_pureOf`
-  exhibits the full-dephasing channel `Com.meas q cskip cskip`, which satisfies the `pureOf`
-  conclusion with relabel `id` and REFUTES `OuterRelabel _ _ id`. So `OuterRelabel` does NOT follow
-  from the diagonal form, and this file is doing real work.
-
-  Controls also shipped: `embed_hypotheses_inhabited` / `embed_transport_fires` (the hypothesis
-  bundle is satisfiable and the theorem fires on a concrete `@ shift(4) (CX 0 1)` at dim 16, ambient
-  offset 3), `outerRelabel_is_genuinely_off_diagonal` (the exhibited pair is off-diagonal on BOTH
-  input and output labels, so the conclusion is not a disguised `pureOf` claim), and
-  `embed_still_refuses_H` (the straight-line fragment still refuses what it should).
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.WorkBandLinearity
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
+
+/-!
+# Straight-line and `.embed` transport at `OuterRelabel` strength
+
+`CircTwoRailBridge`'s `straightLine_c_eval_pureOf` and `embed_c_eval_pureOf` are diagonal: they speak only
+about `pureOf dim f`, while the Σ lift in `WorkBandLinearity` needs the off-diagonal pairs. This module
+proves their pair-level twins for every offset: `straightLine_c_eval_outerRelabel`,
+`embed_c_eval_outerRelabel`, `embed_channel_outerRelabel` and `embed_embed_c_eval_outerRelabel`, which
+compose (`embed_seq_outerRelabel`). Nothing is traded away: `straightLine_c_eval_pureOf_recovered` and
+`embed_c_eval_pureOf_recovered` re-derive the diagonal statements as corollaries, and
+`outerRelabel_strictly_stronger_than_pureOf` shows the upgrade is strict (the full-dephasing channel
+`dephase` satisfies the `pureOf` conclusion with relabel `id` and refutes `OuterRelabel _ _ id`).
+
+## Why the upgrade is cheap
+
+`straightLine_collapses` concludes `BaseCom.c_equiv`, which is function equality of `c_eval`, so
+`congrFun` applies at any density matrix, not only at a `pureOf`. The `pureOf` restriction was only in the
+leaf lemma cited afterwards; swapping `c_eval_embedU_pureOf` for
+`MeasuredStageCoherence.embedU_toUCom_outer` (the same algebra through `conj_outer_product₂`), which is
+`outerRelabel_embedU_gate`'s leaf, carries the proof over.
+
+## Scope: this does not close (G2-2)
+
+`ProgramRow` names (G2-2) as generalising to a fragment closed under `.embed`. Every theorem here carries
+`hfrag : straightLine b = true`, and `straightLine` rejects `.embed`. `modMulMCP`'s elaboration is
+`Circ.seq _ (Circ.seq (Circ.embed _ _) _)`, so `modMulMCP_shape_is_never_straightLine` and
+`hfrag_is_false_at_the_modMulMCP_body` show the `hfrag` slot is unsatisfiable at exactly the circuit
+(G2-2) is about; the fragment-closure repair remains.
+
+## Controls (§5)
+
+`embed_hypotheses_inhabited` / `embed_transport_fires` (the theorem fires on a concrete `@ shift(4) (CX 0 1)`
+at `dim = 16`, ambient offset 3), `outerRelabel_is_genuinely_off_diagonal` (the exhibited pair is
+off-diagonal on both input and output labels) and `embed_still_refuses_H`.
+-/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.EmbedOuter
 
@@ -55,7 +49,7 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1  THE STRAIGHT-LINE TRANSPORT, ∀-OFFSET, AT PAIR STRENGTH -/
+/-! ## §1  The straight-line transport, ∀-offset, at pair strength -/
 
 /-- **THE OFF-DIAGONAL TWIN OF `straightLine_c_eval_pureOf`.**  Same five hypotheses, same
 ∀-offset, conclusion is `OuterRelabel` instead of a `pureOf → pureOf` equation.
@@ -94,7 +88,7 @@ theorem straightLine_c_eval_outerRelabel_zero (dim : Nat) (hd : 0 < dim) (aenv :
   rw [gateShift_zero] at h
   exact h
 
-/-! ## §2  …AND THROUGH AN `.embed` — the (G2-2) shape -/
+/-! ## §2  …and through an `.embed` — the (G2-2) shape -/
 
 /-- **THE OFF-DIAGONAL TWIN OF `embed_c_eval_pureOf`.**  ∀-offset.  Proof verbatim: rewrite by the
 `embed` arm of the lowering (`embed_toBaseCom`, a `rfl`) and re-apply §1 at the shifted offset. -/
@@ -190,7 +184,7 @@ theorem embed_seq_outerRelabel (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv)
     (embed_c_eval_outerRelabel dim hd aenv o₁ b₁ hf₁ env off g₁ hg₁ hwt₁ C₁ hC₁)
     (embed_c_eval_outerRelabel dim hd aenv o₂ b₂ hf₂ env off g₂ hg₂ hwt₂ C₂ hC₂)
 
-/-! ## §5  NON-VACUITY
+/-! ## §5  Non-vacuity
 
 Two obligations.  (a) the hypothesis bundle of §2 is jointly satisfiable at a CONCRETE embed, and
 (b) the conclusion really is off-diagonal — i.e. it says something at `f ≠ f'` and the two output
@@ -251,7 +245,7 @@ theorem embed_still_refuses_H :
     straightLine (Circ.H (GExpr.lit 0)) = false
     ∧ straightLine (Circ.embed (GExpr.lit 4) (Circ.X (GExpr.lit 0))) = false := ⟨rfl, rfl⟩
 
-/-! ## §6  THE UPGRADE IS NOT FREE — `OuterRelabel` IS STRICTLY STRONGER THAN THE `pureOf` FORM
+/-! ## §6  The upgrade is not free — `OuterRelabel` is strictly stronger than the `pureOf` form
 
 A control for the standing rule.  Had `OuterRelabel dim C g` followed from
 `∀ f, c_eval C (pureOf dim f) = pureOf dim (g f)`, §1–§2 would be restating what they replace.
@@ -328,7 +322,7 @@ theorem outerRelabel_strictly_stronger_than_pureOf :
       (∀ f, c_eval C (pureOf dim f) = pureOf dim (id f)) ∧ ¬ OuterRelabel dim C id :=
   ⟨4, dephase 4 0, dephase_pureOf 4 0 (by omega), dephase_not_outerRelabel 4 0 (by omega)⟩
 
-/-! # §Z **REACH — WHAT THIS FILE DOES *NOT* COVER, PROVED**
+/-! # §Z Reach — what this file does *not* cover, proved
 
 An adversarial re-check produced these.  They are kept because a transport lemma whose hypothesis
 cannot be discharged at the circuit it exists for is the vacuity class this tree keeps paying for,

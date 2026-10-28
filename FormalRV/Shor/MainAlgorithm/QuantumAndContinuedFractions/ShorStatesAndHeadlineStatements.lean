@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.ContinuedFractionBridgeAndOrderFinding
 
+/-!
+# Shor setting, states and success-probability statements
+
+This module ports the definitions of SQIR's `Shor.v`: the parameter predicate `BasicSetting`, the
+multiplier specifications `MultiplyCircuitProperty` and `ModMulImpl`, the states
+`Shor_initial_state` and `Shor_final_state`, and `probability_of_success`. It defines the
+success-probability constant `κ = 4·exp(−2)/π²` (`κ_pos`), the closest integer `s_closest m k r` to
+`k · 2^m / r`, and proves `Order_r_lt_N`, `s_closest_ub` and `s_closest_injective`.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-! ## §3. SQIR `Shor.v` definitions (lines 14–65). -/
@@ -18,7 +28,7 @@ def BasicSetting (a r N m n : Nat) : Prop :=
 that `c` is a faithful "multiply-by-`a` mod `N`" oracle: for every
 `x ∈ [0, N)`, `c · |x⟩|0_anc⟩ = |a·x mod N⟩|0_anc⟩`.
 
-**Closed 2026-05-24**: realized as a Prop-level operational equality on
+Realized as a Prop-level operational equality on
 `uc_eval c`. The encoding `|x⟩|0_anc⟩ = basis_vector (2^(n+anc)) (x · 2^anc)`
 uses the integer factorization of the combined-register Hilbert space
 (n-qubit "data" + anc-qubit "ancilla" → joint basis state `|x · 2^anc⟩`
@@ -60,15 +70,11 @@ noncomputable def Shor_initial_state (m n anc : Nat) :
 before measurement: QPE applied to the modular-multiplication oracle
 family `f`, on input `|0⟩_m ⊗ |1⟩_n ⊗ |0⟩_anc`.
 
-**Closed 2026-05-24 as an operational definition.** Realized as
-`uc_eval (QPE_var m (n + anc) f) (Shor_initial_state m n anc)`, casted
+Realized as
+`uc_eval (QPE_var_lsb m (n + anc) f) (Shor_initial_state m n anc)`, cast
 from the unitary-acting dimension `2^(m + (n + anc))` to the
 constructor-product dimension `2^m * 2^n * 2^anc` via `QState.cast`
-(value-preserving on corresponding numerical indices).
-
-`QPE_var` itself remains axiomatized (separate Phase-3 obligation), but
-`Shor_final_state` is no longer a free symbol — it is now a concrete
-function of `(m, n, anc, f)`. -/
+(value-preserving on corresponding numerical indices). -/
 noncomputable def Shor_final_state (m n anc : Nat)
     (f : Nat → BaseUCom (n + anc)) : QState (2^m * 2^n * 2^anc) :=
   QState.cast (by rw [pow_add, pow_add, mul_assoc])
@@ -108,7 +114,7 @@ proofs.  -/
 of `a` mod `N` is strictly less than `N` (when `N > 0` and `a` has an
 order).  Standard number-theoretic fact.
 
-**Closed 2026-05-23 via Euler's theorem** (Phase 1 axiom #1):
+Proof via Euler's theorem:
 - N = 1 case: `a^r % 1 = 0 ≠ 1` contradicts the order definition.
 - N ≥ 2 case: derive `Nat.Coprime a N` from `a^r % N = 1` via
   `Nat.dvd_mod_iff`. Apply `Nat.pow_totient_mod_eq_one` (Euler) to
@@ -148,7 +154,7 @@ noncomputable def s_closest (m k r : Nat) : Nat :=
 satisfies `BasicSetting`, the closest-outcome `s_closest m k r` lies
 in `[0, 2^m)`.
 
-**Closed 2026-05-23 via Nat arithmetic** (Phase 1 axiom #2):
+Proof via Nat arithmetic:
 Unpack `BasicSetting` to get `0 < r`, `r < N` (via `Order_r_lt_N`),
 `N² < 2^m`. Chain `r < N ≤ N² < 2^m`. Then `s_closest m k r =
 (k·2^m + r/2)/r < 2^m` iff `k·2^m + r/2 < 2^m · r` (via
@@ -174,7 +180,7 @@ theorem s_closest_ub (a r N m n k : Nat) (h_basic : BasicSetting a r N m n)
 /-- **`s_closest_injective`** (Coq: `Shor.v:670`).  Distinct `k`s in
 `[0, r)` produce distinct `s_closest m k r` outcomes.
 
-**Closed 2026-05-23 via Nat arithmetic** (Phase 1 axiom #3):
+Proof via Nat arithmetic:
 After unpacking `BasicSetting` to get `r < N ≤ N² < 2^m`, decompose
 both `i*2^m + r/2` and `j*2^m + r/2` via `Nat.div_add_mod`. The
 hypothesis `s_closest m i r = s_closest m j r` says both share the

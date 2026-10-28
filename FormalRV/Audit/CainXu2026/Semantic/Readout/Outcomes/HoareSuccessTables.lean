@@ -2,11 +2,17 @@ import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.HoareSuccessCondition
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareTableRequires
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareStraddledRecoverBound
 
-/-! The table used by the arithmetic reference is constrained by the actual
-modular table clause in CainXu's top row. The clause is read in CainXu's own define
-table: its `geTableValue` and one-piece `geSourceWindow` are evaluated here; its straddled factor
-(`geFactor` over `geE1Word`/`geE2Word` and Ekerå's offset exponent `ehOffsetExp`) is evaluated by
-`HoareStraddledExponent.factorS_value`, which holds in any define table carrying those bodies. -/
+/-!
+# Cain–Xu reference table from the modular table clause
+
+This module constrains the table used by the arithmetic reference by the modular table clause of Cain–Xu's
+top row, read in Cain–Xu's own define table. `table_clause_of_top` extracts the authored equation;
+`geTableValue` and the one-piece `geSourceWindow` are evaluated here (`window_value`, `table_value`), and
+the straddled factor (`geFactor` over `geE1Word`/`geE2Word` and Ekerå's offset exponent `ehOffsetExp`) by
+`HoareStraddledExponent.factorS_value`, in any define table carrying those bodies (`cx_straddle_defs`).
+`table_entries_of_top` then gives every numeric table entry from the top row, with no table-law premise.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

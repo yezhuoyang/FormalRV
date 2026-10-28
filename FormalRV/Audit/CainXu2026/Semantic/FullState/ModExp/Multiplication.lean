@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.ModExp.MultiplyAdd
 
+/-!
+# Cain–Xu `cxMultiplication`: the two passes
+
+This module proves the full-state row of `cxMultiplication` from its two passes' rows only. It states the
+spec, decodes and encodes the `requires` (`mulx_geom`, `mulx_req`), carries the clear band through the
+passes (`mulx_anz0`, `mulx_anz1`) and lowers the call (`mulx_lower`). It evaluates Cain–Xu's one-piece
+two-pass words (`multiplication_lookup`, `multiplication_value`, `mulx_post_value`) and proves the row
+`mulx_parsedCall` and its marginal action `mulx_rowAction`. `ModExp` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

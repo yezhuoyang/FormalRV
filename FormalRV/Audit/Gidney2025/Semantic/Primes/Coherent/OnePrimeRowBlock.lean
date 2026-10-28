@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBasis2
 
 /-!
-The framed `gOnePrime` row: its `assumes` is the master family on input, its body carries it
-call by call, and its `ensures` is the master family on output once this prime's records are
-forgotten.
+# The framed `gOnePrime` row's family and writer wires
+
+This module prepares the framed `gOnePrime` row: its `assumes` is the master family on input, its body
+carries it call by call, and its `ensures` is the master family on output once this prime's records are
+forgotten. It defines the family's members and amplitudes (`OS`, `oamp`) and the member output label
+`outLabel`, gives the family's vector member by member (`ofam_vector`), and shows that the `assumes` names
+every wire (`oIn_covers`) while the `ensures` names every wire but this prime's records (`oOut_mem`).
 -/
 
 set_option autoImplicit false

@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Fram
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 
 /-!
-The framed gLoop4Step row's members after the copy: they satisfy every premise of the whole-step
-theorem, and off the record band the step's output label is the exit label with the ensured
-accumulator.
+# Members of the framed gLoop4Step row after the copy
+
+This module shows that the framed `gLoop4Step` row's members after the copy satisfy every premise of the
+whole-step theorem (`family_premises`), and that off the record band the step's output label is the exit label
+with the ensured accumulator (`out_label`). `famLab` is the member label, and `lsLabel_keep2` and
+`addback_gap` record which wires the lookup, subtraction and add-back keep.
 -/
 
 set_option autoImplicit false

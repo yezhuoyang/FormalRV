@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.Capsules.ConditionalCapsule
 import FormalRV.QParamSpecPPM.Capsules.QuarterFrameClosure
 
-/-! Strong data-marginal closure and future-resource cleanliness for conditional gadget junk.
-The guarding record is erased with the other resources, so its dephasing does not alter data. -/
+/-!
+# Frame closure of conditional gadget junk
+
+This module proves strong data-marginal closure and future-resource cleanliness for conditional gadget
+junk (`projected_clean`, `frameClosed`, `preserves_clean`). The guarding record is erased with the other
+resources, so its dephasing does not alter data.
+-/
 
 set_option autoImplicit false
 

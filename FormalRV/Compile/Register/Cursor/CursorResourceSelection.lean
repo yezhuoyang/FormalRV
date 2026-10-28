@@ -5,8 +5,16 @@ import FormalRV.Compile.Register.Inventory.InventoryPhysicalLayout
 import FormalRV.Compile.Register.Disjoint.DisjointLogicalSelection
 import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 
-/-! The old source selection and every logical slot of the newly prepared resource are
-disjoint. Freshness supplies this from actual cursor bindings and emitted allocation bands. -/
+/-!
+# Disjoint source selection and fresh resource slots
+
+The old source selection and every logical slot of the newly prepared resource are disjoint. This module names
+the resource slots (`base`, `ordered`, `resource`) and the common chart wires (`master`, `resourceWire`,
+`sourceWire`), and proves injectivity and disjointness (`base_injective`, `ordered_injective`, `fresh_base`,
+`fresh_resource`, `master_resource_wire`, `master_source_wire`). Freshness supplies this from actual cursor
+bindings and emitted allocation bands.
+-/
+
 namespace FormalRV.Compile.CursorResourceSelection
 
 open AddressedPauliMatrix TranslationValidation PreparationExecution

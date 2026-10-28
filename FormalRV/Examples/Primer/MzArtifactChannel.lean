@@ -3,9 +3,14 @@ import FormalRV.QParamPPM.Pauli.PauliMeasurementChannel
 import FormalRV.QParamSpecPPM.Capsules.MeasurementCapsule
 import FormalRV.QParamSpecPPM.ScopedPackets.SingleZMeasurement
 
-/-! The printed single-Z PPM measurement uses a clean syndrome wire. Its actual parity circuit
-has the same channel as the raw source measurement. Applying the local X frame then gives the
-source's recorded measurement/reset command, on arbitrary entangled spectator states. -/
+/-!
+# Channel of the printed single-Z measurement in the Primer
+
+This module shows that the printed single-Z PPM measurement uses a clean syndrome wire and that its
+actual parity circuit has the same channel as the raw source measurement (`measurement_z_channel`).
+Applying the local X frame then gives the source's recorded measurement/reset command, on arbitrary
+entangled spectator states (`printed_channel`).
+-/
 
 set_option autoImplicit false
 

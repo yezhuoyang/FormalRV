@@ -1,48 +1,38 @@
-/-
-  FormalRV.QParamPPM.QuarterRotEncapsulation
-  ──────────────────────────────────────────
-  **THE `quarterRot` LEAF — the compiled Z-axis quarter rotation IS the gate `S`, up to
-  junk, at DENSITY level and at EVERY `dim`.**
-
-  This is the leaf `LoweringComposition` §9 was built for.  `DJ.qppm`'s `quarterRotZSym`
-  compiles (`PPMSyntaxPins.quarterRotZSym_alloc`, `rfl`; lowered to `BaseCom` by
-  `QuarterRotPin.quarterRotZ_lowers`) to ONE reset, ONE `|Y+⟩` preparation, TWO measurements and
-  TWO record-conditioned frame corrections — `2^2 = 4` outcome branches.  THIS FILE IS STATED
-  AT ABSTRACT WIRES `Q A M rr r0 r1 : Nat` and imports no paper artifact.  THE FOUR BRANCHES ARE COLLAPSED HERE, ONCE, on the OPERATOR
-  `W_A = pad_u A (S·H·P₀)` (not per input state), by `QuarterRotGeneral.branch_*`; past this
-  file the gadget is `Com.embedU (Rz (π/2) Q)` and the program proof is the `.prog` proof.
-
-  ## What is proved
-  `quarterRotZ_encapsulates`:
-      EncapsulatesGateOn [M, rr, r0, r1] (quarterRotZComC dim Q A M rr r0 r1)
-                         (BaseUCom.Rz (π/2) Q) (qrJunk dim A rr r0 r1)
-  with `qrJunk := mixOn dim r0 ∘ c_eval (useq (mzIntoComC A rr) (useq (prepYComC A)
-  (measXrecComC A r1)))` — a channel on the ANCILLA and RECORD wires only, independent of `Q`
-  and of the measurement ancilla `M`.  Wires: `Q` data, `A = anc[0]` the rotation ancilla,
-  `M = measAnc` the parity ancilla, `rr, r0, r1 = m[base], m[base+1], m[base+2]` the records.
-
-  ## WHY THE RELATION IS CONDITIONAL (`CleanLowering.lean`)
-  The unconditional `EncapsulatesGate` is FALSE: a dirty `r0` inverts the `Z_Q` correction
-  (`quarterRotZ_not_encapsulates_unconditionally`, §8).  The precondition — `M, rr, r0, r1` in
-  `|0⟩` — is exactly what the `.qppm` `assumes` pins, so it costs the obligation nothing.
-
-  ## The `|Y+⟩` INVARIANT, not a vector
-  The prepared ancilla enters only through ONE operator relation,
-      `X_A · W_A = i · Z_A · W_A`          (`padX_prepW`)
-  — the statement `Y_A = +1` on the range of `W_A`.  Nothing here fixes `dim = 2`, the data
-  register, or a basis; that is what lifts `QuarterRotGeneral`'s four branches off `Fin 4`.
-
-  ## Discipline
-  `c_eval` is never unfolded past the constructor lemmas (`c_eval_useq`, `c_eval_skip`) and the
-  five leaf rewrites of `MeasureResetCore` §5a; every gate matrix enters through a stated 2×2
-  fact (§1).  Never `show`/`rfl` through `uc_eval` — its `rotation` is transcendental.
-
-  Verify: `lake build FormalRV.QParamPPM.QuarterRotEncapsulation`.
--/
 import FormalRV.QParamPPM.MeasureResetCore
 import FormalRV.QParamPPM.LadderConjugation
 import FormalRV.QParamPPM.Quarter.QuarterRotGeneral
 import FormalRV.QParamSpecPPM.Semantics.CleanLowering
+
+/-!
+# The compiled `quarterRot` leaf encapsulates the gate `S`
+
+This module proves that the compiled `Z`-axis quarter rotation `quarterRotZComC` (one reset, one `|Y+⟩`
+preparation, two measurements and two record-conditioned corrections) is the gate `Rz (π/2)` up to junk,
+at density level and at every `dim`. The statement is `quarterRotZ_encapsulates`, at abstract wires, with
+the four branches collapsed once on an operator by the branch lemmas of `QuarterRotGeneral`. It builds
+the operator calculus (`conjBy`, `halfProj`, support transport) and the stages (`mzIntoComC`,
+`prepYComC`, `measP2ComC`, `measP1ComC`, `corrZComC`) that the proof uses.
+
+## Statement and wires
+
+`quarterRotZ_encapsulates` states `EncapsulatesGateOn [M, rr, r0, r1] C (BaseUCom.Rz (π/2) Q) J`
+for `C = quarterRotZComC dim Q A M rr r0 r1` and `J = qrJunk dim A rr r0 r1`. The junk (the reset,
+`|Y+⟩` preparation and `X_A` measurement of `qrJunkCom`, then `mixOn dim r0`) acts on the ancilla
+and record wires only and is independent of `Q` and `M`. Wires: `Q` data, `A = anc[0]` the rotation
+ancilla, `M` the parity ancilla (`measAnc`), `rr, r0, r1 = m[base], m[base+1], m[base+2]` the
+records. Past this file the gadget is `Com.embedU (Rz (π/2) Q)`. The relation is conditional on
+`M, rr, r0, r1` being `|0⟩` (`CleanLowering` explains why the unconditional form fails), which costs
+nothing at use sites because a `.qppm` `assumes` puts every wire it does not name in `|0⟩`. The
+prepared ancilla enters only through the operator identity `X_A · W_A = i · Z_A · W_A` with
+`W_A = pad_u A (S·H·P₀)`, i.e. `Y_A = +1` on the range of `W_A`.
+
+## Proof discipline
+
+`c_eval` is unfolded only through its constructor lemmas (`c_eval_useq`, `c_eval_skip`) and the
+leaf rewrites of `MeasureResetCore` §5a, and every gate matrix enters through a stated 2×2 fact
+(§1) used by a leaf lemma such as `uc_eval_H_eq`; nothing is computed through `uc_eval` by `rfl`,
+since its `rotation` is transcendental.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -138,7 +128,7 @@ theorem uc_eval_H_eq (dim q : Nat) :
   show pad_u dim q (rotation (Real.pi / 2) 0 Real.pi) = _
   rw [rotation_H]
 
-/-! ## §2 PADDED HELPERS -/
+/-! ## §2 Padded helpers -/
 
 theorem padZ_conjTranspose (dim w : Nat) : (pad_u dim w σz)ᴴ = pad_u dim w σz := by
   rw [pad_u_conjTranspose, σz_conjTranspose]
@@ -177,7 +167,7 @@ theorem pad_half (dim w : Nat) (hw : w < dim) (s : ℂ) (N : Matrix (Fin 2) (Fin
       = (1 / 2 : ℂ) • ((1 : Square dim) + s • pad_u dim w N) := by
   rw [pad_u_smul, pad_u_add, pad_u_smul, pad_u_one hw]
 
-/-! ## §3 THE COMPILED COMMAND, AS `BaseCom`
+/-! ## §3 The compiled command, as `BaseCom`
 
 Each piece is written exactly as `Circ.toBaseCom` produces it from `PPMSyntaxPins`'s pinned
 `Circ` (skips and all — see `quarterRotZ_lowers`), so the pin is `rfl` after unfolding. -/
@@ -352,7 +342,7 @@ theorem conjBy_reduce {dim : Nat} (Pi3 Pi P : Square dim) (σ : DensityMat dim)
     _ = (Pi * P) * σ * (P * Pi) := by rw [h1, h2]
     _ = Pi * (P * σ * P) * Pi := by simp only [Matrix.mul_assoc]
 
-/-! ## §5 THE STAGES -/
+/-! ## §5 The stages -/
 
 /-! ### §5a  `mzInto` — the reset lands the rotation ancilla in `|0⟩` -/
 
@@ -1023,7 +1013,7 @@ theorem quarterRotZ_encapsulates (dim Q A M rr r0 r1 : Nat)
   abel
 
 
-/-! ## §9 THE `X`-AXIS LEAF — `H_Q`-CONJUGATION TRANSPORT, NOT A SECOND BRANCH COLLAPSE
+/-! ## §9 The `X`-axis leaf — `H_Q`-conjugation transport, not a second branch collapse
 
 `quarterRotX` differs from `quarterRotZ` in exactly two places: the parity ladder is wrapped in
 `H_Q` (`measP2XCircAt`), and the two corrections are `X_Q` instead of `Z_Q`.  Both are the `H_Q`
@@ -1263,7 +1253,7 @@ theorem quarterRotX_encapsulates (dim Q A M rr r0 r1 : Nat)
   simp only [c_eval_embedU_rw, uc_eval_H_eq]
   exact qrJunk_conjBy_pad hQ hQA hQrr hQr0 hQr1 hMatrix _
 
-/-! ## §10 THREE QUARTER TURNS ARE ONE `H` — THE CELL
+/-! ## §10 Three quarter turns are one `H` — the cell
 
 `S_Q · (H_Q S_Q H_Q) · S_Q = e^{iπ/4} · H_Q`, a 2×2 identity; `conjBy` kills the phase.  So the
 `Z ; X ; Z` cell — three encapsulated gadgets chained by the sequence rule — encapsulates `H_Q`.

@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Shared.Transport
 
+/-!
+# Cain–Xu `cosetPrepFromZero` row from the generic coset lemmas
+
+This module states the row of `cosetPrepFromZero` for any name of the offset parameter and any define table
+carrying the shared texts (`CosetLk`), with the define values `prepZeroBody_value`, `cosetP_value` and
+`amp_value`, the spec words (`cosetE`, `cosetQk`, `cosetReq`) and the output column (`coset_Q`, `coset_Qw`);
+GE2021's statements are the instances with the offset named `k`. It then proves Cain–Xu's row from its three
+calls' rows on Cain–Xu's tables: `cx_coset_lk`, the parsed spec's fields (`sCoset_binders`,
+`sCoset_assumes`, `sCoset_ensures`, `sCoset_requires`) and `coset_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

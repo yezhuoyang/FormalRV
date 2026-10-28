@@ -1,8 +1,17 @@
 import FormalRV.Compile.Lowering.Walk.Effect.EffectInference
 
-/-! Derive preservation of imported loop bindings from the computed source effects. Invalidated
-ports and records cannot be read as their pre-loop values. Unwritten namespaces retain their
-actual latest writer on every branch, without equality assumptions about intermediate cursors. -/
+/-!
+# Imported loop bindings preserved by source effects
+
+This module derives preservation of imported loop bindings from the computed source effects. `ports` and
+`record` invalidate the exports an effect mask may overwrite, so invalidated ports and records cannot be read
+as their pre-loop values: an accepted lookup through the masked records reads an unwritten register with its
+original result (`selector_origin`). Unwritten namespaces retain their actual latest writer on every branch,
+without equality assumptions about intermediate cursors (`preserved_ports`, `preserved_selector`,
+`preserved_records`, `reenter_records`). The `inferred_ports`, `inferred_selector` and `inferred_records`
+theorems take the effect invariant from the complete source syntax walk.
+-/
+
 namespace FormalRV.Compile.EffectLoopEntry
 
 open FormalRV.QParamPPM

@@ -3,10 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsChain
 
 /-!
-The rounds row's member labels, as its parsed `assumes` and `ensures` writers write
-them at a member `(z, dlog)`, and how they meet each trip's round labels: after `u` trips the
-running label is the `assumes` label with its residue slots holding `l3Old(W3a-2-u)`, which is a
-member of trip `u`'s round at `z` with the rounds' record region cleared.
+# Rounds row's member labels
+
+This module gives the rounds row's member labels `rsIn` and `rsOut`, as its parsed `assumes` and `ensures`
+writers write them at a member `(z, dlog)`, and the trip values (`rt_` lemmas) through which they meet each
+trip's round labels: after `u` trips the running label is the `assumes` label with its residue slots holding
+`l3Old(W3a-2-u)`, which is a member of trip `u`'s round at `z` with the rounds' record region cleared.
 -/
 
 set_option autoImplicit false

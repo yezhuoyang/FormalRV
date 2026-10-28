@@ -1,42 +1,41 @@
-/-
-  FormalRV.Audit.Vanilla.ChainModMulInPlace —
-  **THE FIFTH LINK: `modMulConst(bits,N,a) ⨾ swapAccMult(bits) ⨾ modMulConst(bits,N,(N−ainv) mod N)`
-  IS THE `modMulInPlace` ROW — BY THE `modMulConst` ROW (TWICE) AND THE `swapAccMult` ROW.**
-
-  ── WHAT THIS IS ─────────────────────────────────────────────────────────────
-  `modMulInPlace_correct` (`Audit/Textbook/Proof.lean`) proves the `modMulInPlace` block for
-  `gateCom dim (modmult_inplace_candidate bits N a ainv)` by transplanting the `Arithmetic/`
-  state lemma `modmult_inplace_candidate_state_eq`.  It cites NOTHING about the `modMulConst`
-  or `swapAccMult` rows.
-
-  This file proves the SAME `(block, circuit)` obligation — `modMulInPlace_from_chain_gate` — from
-    • `modMulConst_from_chain`  (the `modMulConst` row, itself chained four links deep),
-    • `swapAccMult_correct`     (the `swapAccMult` row, a LEAF proved from its parse),
-    • `CellStep.seq`            (sequencing on cells) and `CellStep.ofCallCells` (the call rule),
-  and number lemmas about the two constants (`cst_pos_of_coprime`, `mip_uncompute`).
-
-  ── THE SHAPE ────────────────────────────────────────────────────────────────
-  The body is three calls on the WHOLE `modMulConst` layout `[0, 3·bits+3)`: wires `0,1,2`,
-  the odd band (accumulator), the even band (junk), the `u` band.  On cells:
-      mmCells bits 0 u  ─modMulConst(a)─▶  mmCells bits ((a·u) mod N) u
-                        ─swapAccMult────▶  mmCells bits u ((a·u) mod N)
-                        ─modMulConst(b)─▶  mmCells bits ((u + b·((a·u) mod N)) mod N) ((a·u) mod N)
-  with `b = (N − ainv) mod N`, and `mip_uncompute` says the last accumulator is `0` — because
-  `a·ainv ≡ 1 (mod N)` (the parsed `requires` of `modMulInPlace`).
-
-  ── THE FINDING: THE CALLERS' `requires` DO NOT ENTAIL THE CALLEE'S ─────────
-  `modMulConst`'s parsed `requires` has the conjunct `∀ w < bits, 0 < (a·2^w) mod N` (the `if C = 0`
-  guard in the loop body needs it).  `modMulInPlace`'s parsed `requires` does NOT imply it: with
-  `a` a unit mod `N`, `(a·2^w) mod N = 0 ⟺ N ∣ 2^w ⟺ N = 2^j` for some `j ≤ w`, and `N = 2`,
-  `a = ainv = 1`, `bits = 2` satisfies every `modMulInPlace` conjunct.  So this row carries the
-  EXTRA hypothesis `hnp : ∀ j, N ≠ 2^j` (N odd suffices), from which BOTH constants' conjuncts
-  follow by `cst_pos_of_coprime`.  The legacy `modMulInPlace_correct` needs no such hypothesis —
-  its circuit lemma never runs through `modMulConst`'s spec.  `hnp` must be carried upward
-  (`modMulMCP`, `shor`) and surfaced at the top-level theorem.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainModMulInPlace`
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainModMulConst
+
+/-!
+# Textbook Shor: the `modMulInPlace` row from its three callee rows
+
+`modMulInPlace_correct` (`Proof`) proves the `modMulInPlace` block for
+`gateCom dim (modmult_inplace_candidate bits N a ainv)` by transplanting the state lemma
+`modmult_inplace_candidate_state_eq`, citing nothing about the `modMulConst` or `swapAccMult` rows. This
+module proves the same `(block, circuit)` obligation, `modMulInPlace_from_chain_gate` (with
+`modMulInPlace_from_chain` on the three lowered calls `inPlaceCom`), from `modMulConst_from_chain` (cited
+twice), the leaf row `swapAccMult_correct`, `CellStep.seq` and `CellStep.ofCallCells`, and number lemmas
+about the two constants (`cst_pos_of_coprime`, `mip_uncompute`).
+
+## The shape
+
+The body is three calls on the whole `modMulConst` layout `[0, 3·bits+3)`: wires `0, 1, 2`, the odd band
+(accumulator), the even band (junk) and the `u` band. On cells, with `b = (N − ainv) mod N`:
+
+```
+mmCells bits 0 u  ─modMulConst(a)─▶  mmCells bits ((a·u) mod N) u
+                  ─swapAccMult────▶  mmCells bits u ((a·u) mod N)
+                  ─modMulConst(b)─▶  mmCells bits ((u + b·((a·u) mod N)) mod N) ((a·u) mod N)
+```
+
+and `mip_uncompute` says the last accumulator is `0`, because `a·ainv ≡ 1 (mod N)` (the parsed `requires`
+of `modMulInPlace`).
+
+## The callers' `requires` do not entail the callee's
+
+`modMulConst`'s parsed `requires` has the conjunct `∀ w < bits, 0 < (a·2^w) mod N` (the `if C = 0` guard in
+the loop body needs it). `modMulInPlace`'s parsed `requires` does not imply it: with `a` a unit mod `N`,
+`(a·2^w) mod N = 0 ⟺ N ∣ 2^w ⟺ N = 2^j` for some `j ≤ w`, and `N = 2`, `a = ainv = 1`, `bits = 2` satisfies
+every `modMulInPlace` conjunct. This row therefore carries the extra hypothesis `hnp : ∀ j, N ≠ 2^j`
+(`N` odd suffices), from which both constants' conjuncts follow by `cst_pos_of_coprime`.
+`modMulInPlace_correct` needs no such hypothesis, since its circuit lemma never runs through
+`modMulConst`'s spec; `hnp` must be carried upward (`modMulMCP`, `shor`) and surfaced at the top-level
+theorem.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -381,8 +380,8 @@ theorem swapAccMult_link (F : Nat) (cc : Ctx) (dim bits u v : Nat)
 
     `hnp : ∀ j, N ≠ 2^j` is NOT a conjunct of the parsed `requires` — it is what the callee
     `modMulConst`'s conjunct `∀ w < bits, 0 < (a·2^w) mod N` needs and the caller does not supply
-    (see the file header).  `hinv0 : 0 < ainv` is implied by `hinv` but is taken as a hypothesis
-    to keep the number lemmas simple. -/
+    (see the module docstring's section on the callers' `requires`).  `hinv0 : 0 < ainv` is
+    implied by `hinv` but is taken as a hypothesis to keep the number lemmas simple. -/
 theorem modMulInPlace_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hac : c.lookupVar "a" = (a : ℂ))

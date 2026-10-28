@@ -1,9 +1,12 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedArithmetic
 
 /-!
-The multiplication-pass invariant for the already proved loaded-cell data action.
-Each source window is unchanged by an accumulator update, so the exact output word
-is the sum of the actual table entries modulo the physical target word size.
+# The multiplication-pass invariant of the loaded-cell action
+
+This module proves the multiplication-pass invariant for the loaded-cell data action. Each source window
+is unchanged by an accumulator update (`loaded_decode_off`, `decoded_window_of_word`), so the exact
+output word is the sum of the table entries modulo the physical target word size (`loaded_fold_word`,
+`loaded_fold_values`).
 -/
 
 set_option autoImplicit false

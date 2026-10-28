@@ -1,7 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarry
 
-/-! Placement of the parsed adder's cell assertions. Data move; physical records stay fixed.
-The channel and arithmetic are the maintained shifted versions of the standalone proof. -/
+/-!
+# Placement of the parsed adder's cell assertions
+
+This module places the parsed carry-free adder's cell assertions at a data offset: data move, physical
+records stay fixed. `placeCell` keeps the quantum footprint below `3*n` and the absolute record band above
+it (`data_placement`, `records_fixed`, `input_placement`); `requires_of_layout` keeps the source guard
+admission explicit; `source_contract` interprets the adder's basis writers and places their cells; and
+`call_lower` reuses the parsed lowering at the caller's data offset. The channel and arithmetic are the
+shifted versions of the standalone proof.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

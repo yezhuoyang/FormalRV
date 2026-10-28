@@ -1,33 +1,19 @@
-/-
-  FormalRV.PauliRotation.Correctness.GateRows
-  ───────────────────────────────
-  THE n-QUBIT GATE ROWS of the dictionary leg, built from the reusable
-  identity library (`CircuitIdentities.lean`) — each row a structural
-  derivation, no entrywise n-qubit computations:
-
-    §1  `opsMat_mul_pointwise` / `axisMat_mk2_split` — DISJOINT-SUPPORT
-        MULTIPLICATIVITY: the axis matrix of a multi-qubit product is the
-        product of its single-qubit axis matrices.  This reduces EVERY
-        multi-qubit axis the Gate dictionary emits (Z_cX_t, Z_aZ_b, …) to
-        single-qubit ones.
-    §2  `rot_controlled_pauli` — THE CONTROLLED-PAULI IDENTITY (abstract):
-        for commuting involutions `A`, `B`,
-        `B_{−π/4} · A_{−π/4} · (AB)_{π/4} = e^{iπ/4} · ½(1 + A + B − AB)`
-        — the projector form of a controlled gate (`½(1+A)` selects the
-        `A = +1` sector where nothing happens; `½(1−A)` applies `B`).
-    §3  `cnot_rots_denote` — **THE n-QUBIT CX ROW**: at any distinct wires
-        `c, t < n`, the dictionary's three rotations denote
-        `e^{iπ/4} · ½(1 + Z_c + X_t − Z_cX_t)` — the controlled-X in
-        operator (projector) form, with the explicit global phase.
-
-  Remaining for the full assembly (next tranche): the single-qubit
-  basis-action lemmas (Z_q = bit-parity diagonal, X_q = bit flip), which
-  convert these operator forms into `Gate.applyNat` permutation matrices,
-  and the CCZ row (seven commuting Z-type diagonals, phase polynomial from
-  `EightTToCCZScheme`).
--/
 import FormalRV.PauliRotation.Correctness.CircuitIdentities
 import FormalRV.PauliRotation.Compiler.GateBridge
+
+/-!
+# Disjoint-support products, the controlled-Pauli identity and the CX row
+
+This module derives n-qubit gate rows of the dictionary from the identity library in
+`CircuitIdentities`, without entrywise n-qubit computations. Disjoint-support multiplicativity
+(`opsMat_mul_pointwise`, `axisMat_mk2_split`) states that the axis matrix of a multi-qubit product
+is the product of its single-qubit axis matrices. The controlled-Pauli identity
+`rot_controlled_pauli` states that for commuting involutions `A` and `B`,
+`B_{−π/4} · A_{−π/4} · (AB)_{π/4} = e^{iπ/4} · ½(1 + A + B − AB)`, the projector form of a
+controlled gate. The CX row `cnot_rots_denote` then states that for `c ≠ t` and `c < n` the
+dictionary's three rotations for `CX c t` denote `e^{iπ/4} · ½(1 + Z_c + X_t − Z_cX_t)`, the
+controlled-X in projector form with its explicit global phase.
+-/
 
 namespace FormalRV.PauliRotation
 

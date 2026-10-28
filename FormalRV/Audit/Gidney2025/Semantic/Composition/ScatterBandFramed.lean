@@ -3,10 +3,13 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
 /-!
-The spectator-framed `scatterBand` row (approved 2026-09-29): the rest of the machine is carried
-coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`) while the mask band goes from `|0⟩` to the
-uniform superposition. Proved from the gadget's own lowered body (`hBandComW`), acting on every
-family member through `bandMatW_on_band_zero`.
+# Spectator-framed `scatterBand` row
+
+This module proves the spectator-framed `scatterBand` row `row`: the rest of the machine is carried
+coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`) while the mask band goes from `|0⟩` to the uniform
+superposition. The proof uses the gadget's own lowered body (`hBandComW`), acting on every family member
+through `bandMatW_on_band_zero`. `hfit_of_requires` reads the band's fit from the parsed `requires`, and
+`blockAt` and `block` give the row.
 -/
 
 set_option autoImplicit false

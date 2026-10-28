@@ -1,11 +1,22 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Resource.Program: the whole-program resource column.
-
-  General resource expressions are related to a concrete elaborated program cost.
-  The numerical point is historical and is rejected by the current source precondition.
-  SpecCost does not assert that precondition or a quantum outcome.
--/
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
+
+/-!
+# Whole-program resource material for `ge2021Ideal`
+
+This module relates the general resource expressions of the top program `ge2021Ideal` to a concrete
+elaborated program cost (§24). It pins that `ge2021Ideal` is a program block, not a gadget
+(`ge2021Ideal_is_not_a_gadget`, `geProgC_has_calls`), gives the closed form `topCost` of the `define`s the
+top resource line reads and the context `geCtxTop`, and keeps selected arithmetic and layout checks of a
+historical numerical point (`ge2021Ideal_point_arithmetic_holds`, `ge2021Ideal_point_layout_holds`) with the
+closed form evaluated there (`topCost_at_the_point`). That point is rejected by the current source
+precondition, and `SpecCost` asserts neither that precondition nor a quantum outcome. The negative controls
+show that one peel less of fuel refuses to price (`ge2021Ideal_program_at_fortyone_peels_refuses`) and that
+the Clifford column depends on the lookup table (`ge2021Ideal_sees_the_table`). The module contains no
+theorem pricing the elaborated whole program against the parsed top resource line: its spec-half section
+(§24d) is empty, and its weld section (§24f) holds the historical point (`geTopTables`, `geTopEnv`) and the
+two theorems above.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
@@ -21,7 +32,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §24 `ge2021Ideal` — **THE WHOLE-PROGRAM RESOURCE COLUMN AT A HISTORICAL POINT**
+/-! ## §24 `ge2021Ideal` — the whole-program resource column at a historical point
 
 PRE-FLIGHT FIRST.  `ge2021Ideal` is `UNPRICEABLE` on the bare grid — 14400 tries, 14400
 discarded, refused most often by `nA % wExp = 0` — so it was seeded:
@@ -113,7 +124,7 @@ def topCost (bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat) (tT : Nat → N
     rot := ∑ mv ∈ Finset.range nm, rotIdealReadN weV nA mv,
     meas := (measLaChainN weV wmV Wv nm nwm + nm * weV) + regWidthN bits g p }
 
-/-! ### §24c THE CONTEXT AND THE PARSE PIN -/
+/-! ### §24c The context and the parse pin -/
 
 /-- THIRTEEN names and TWO tables.  A name missing here reads as `0` (`specFreeName` vacuity) and
 the column would be about a different number — `cliffLaChain` alone reads nine of them. -/
@@ -145,8 +156,6 @@ theorem geCtxTop_lookupTbar (dim bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : 
     (geCtxTop dim bits cm nn ninv weV wmV Wv g p nm nwm tsz nA tT tB).lookupArr "Tbar" j
       = ((tB j : ℕ) : ℂ) := by
   simp [Ctx.lookupArr, geCtxTop]
-
-/-! ### §24d THE SPEC HALF — ∀-QUANTIFIED IN ALL FOURTEEN PARAMETERS AND BOTH TABLES -/
 
 /-! ### §24e Historical arithmetic and layout checks
 
@@ -186,15 +195,15 @@ theorem ge2021Ideal_point_layout_holds :
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
     by decide, by decide⟩
 
-/-! ### §24f THE WELD -/
+/-! ### §24f The weld -/
 
 def geTopT : Nat → Nat := fun j => (7 * j + 3) % 8
 def geTopB : Nat → Nat := fun j => (5 * j + 1) % 8
 def geTopTables : ArrEnv := [("T", geTopT), ("Tbar", geTopB)]
 
--- Migration 2026-09-04: the following is a historical cost witness. The current top
--- requires tSize = 2^(wExp+wMul), so its (2,2,4) values fail (the stride must be 16).
--- See Audit.TableLayout.ge_historical_witness_rejected; the counts remain historical.
+-- The following is a cost witness at a point the top `requires` rejects: it requires
+-- tSize = 2^(wExp+wMul), so its (2,2,4) values fail (the stride must be 16); see
+-- Audit.TableLayout.ge_historical_witness_rejected.
 /-- The historical resource point, as the elaboration `VarEnv` — a `program` block's parameters arrive
 this way, not as `Circ.call` arguments. -/
 def geTopEnv : VarEnv :=
@@ -217,7 +226,7 @@ theorem topCost_at_the_point :
     topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 geTopT
       = { t := 2078, toff := 296, cliff := 2029, rot := 6, meas := 162 } := by decide
 
-/-! ### §24g THE NEGATIVE CONTROLS -/
+/-! ### §24g The negative controls -/
 
 /-- …and the TABLE is load-bearing at the top too: at `T ≡ 0` the whole program's Clifford
 column drops from `2029` to `1901`, so the column is genuinely a function of the lookup DATA and
@@ -228,7 +237,7 @@ theorem ge2021Ideal_sees_the_table :
       ∧ (topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 (fun _ => 0)).cliff = 1901 :=
   ⟨by decide, by decide⟩
 
--- §24 — the whole-program column (2026-08-25)
+-- §24 — the whole-program column
 #print axioms ge2021Ideal_is_not_a_gadget
 #print axioms geProgC_has_calls
 #print axioms regWidth_value_gen
@@ -239,5 +248,3 @@ theorem ge2021Ideal_sees_the_table :
 #print axioms ge2021Ideal_sees_the_table
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
-
--- reparse-2026-08-29

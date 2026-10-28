@@ -1,6 +1,7 @@
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Word
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Kernel
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwError
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
 
 /-!
 # One record branch of a recycled-window phase estimation

@@ -1,38 +1,23 @@
-/-
-  FormalRV.PPM.Rules.CliffordPPMRules — faithful, stabilizer-level
-  correctness of Clifford gate implementations by Pauli measurements
-  with back-action (Heisenberg picture), via the real Gottesman update
-  `apply_PPM_pos` / `apply_PPM_neg` — NOT the deterministic Boolean
-  stand-in.
-
-  ## The H rule (gate teleportation)
-
-  The logical Hadamard is implemented by consuming a 2-qubit `|H⟩`
-  resource state (stabilised by `X⊗Z` and `Z⊗X` on the ancilla pair
-  `(a,b)`) and performing two Pauli-product measurements on the data `d`
-  and ancilla `a`:
-
-      measure  X_d X_a ,   then   measure  Z_d Z_a .
-
-  Tracking the stabiliser through these REAL measurements (Gottesman
-  `apply_PPM_pos`), the output qubit `b` ends up in `H|ψ⟩`:
-
-      |0⟩ ↦ |+⟩,  |1⟩ ↦ |−⟩,  |+⟩ ↦ |0⟩,  |−⟩ ↦ |1⟩.
-
-  Each is the Heisenberg fact that `H` swaps `X ↔ Z` (the `b`-qubit
-  effective stabiliser is the `H`-conjugate of the input's), proved by
-  `decide` on the actual stabiliser evolution.
-
-  ## Faithfulness / back-action
-
-  `apply_PPM_pos` / `apply_PPM_neg` ARE the two measurement-outcome
-  branches of the Gottesman update; the `+1/+1` branch shown here has
-  trivial Pauli correction, and the other outcome branches differ only
-  by a standard Pauli byproduct (the back-action), tracked classically
-  in the Pauli frame.  This is the genuine stabiliser semantics, not a
-  reverse-engineered Boolean interpretation.
--/
 import FormalRV.PPM.Semantics.PPMSemanticsGeneral
+
+/-!
+# Clifford gates by Pauli measurements on stabilizer states
+
+This module proves H, CNOT and S gadgets built from Pauli-product measurements correct under the
+Gottesman stabilizer update `apply_PPM_pos`. The H gadget `hGadget` consumes a two-qubit `|H⟩`
+resource (stabilizers `hRes_XZ`, `hRes_ZX`) and measures `X_d X_a` then `Z_d Z_a`; the output qubit
+then carries `H|ψ⟩` for the four basis inputs (`hRule_truth_table`), and the gadget keeps a valid
+stabilizer (`hGadget_valid_0` and its siblings). The CNOT gadget `cnotGadget`, three measurements
+consuming a `|+⟩` ancilla (`cnotRule_truth_table`), and the S gadget `sGadget`, the same
+measurements on a different resource (`sRule_truth_table`), are proved the same way, all by `decide`
+on the stabilizer evolution. Only the `+1` outcome branches are evaluated here; the other branches
+differ by a Pauli byproduct.
+
+The H truth table is `|0⟩ ↦ |+⟩`, `|1⟩ ↦ |−⟩`, `|+⟩ ↦ |0⟩`, `|−⟩ ↦ |1⟩`: the output qubit's effective
+stabilizer is the `H`-conjugate of the input's (`X ↔ Z`). `apply_PPM_pos` and `apply_PPM_neg` are the two
+outcome branches of the Gottesman update, so this is the stabilizer semantics with measurement back-action,
+not a deterministic Boolean model; the byproduct of a `-1` branch is tracked classically in the Pauli frame.
+-/
 
 namespace FormalRV.Framework.CliffordPPMRules
 

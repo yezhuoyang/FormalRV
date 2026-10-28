@@ -1,7 +1,13 @@
 import FormalRV.Compile.SyntaxComparison.FlatBodyComparison
 
-/-! Recover decoded continuations from the exact leading target syntax. These views retain
-the original budgets and trees, so syntax comparison does not need new decoder hypotheses. -/
+/-!
+# Decoded continuations recovered from leading target syntax
+
+This module recovers decoded continuations from the exact leading target syntax, one theorem per
+leading form: `protocol`, `primitive`, `preparation`, `guard`, `range` and `call`. These views retain
+the original budgets and trees, so syntax comparison does not need new decoder hypotheses.
+-/
+
 namespace FormalRV.Compile.TargetShapeInversion
 
 open FormalRV.QParamQEC.Syntax

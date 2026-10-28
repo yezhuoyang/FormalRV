@@ -1,10 +1,16 @@
 import FormalRV.QParamSpec.QParam.QParamMeaning
-import FormalRV.Examples.Lookup.SegCohGeneric
+import FormalRV.QParamSpec.Basis.RecordMixture
 import FormalRV.Verifier.ProofGate
 
 /-!
-The existing Born read of a selected data band ignores the existing release-record mixture
-on disjoint wires. No alternative event, density, or forgetting semantics is introduced.
+# Data-band Born reads ignore the release-record mixture
+
+This module proves that the existing Born read of a selected data band ignores the existing
+release-record mixture on disjoint wires: a physical X on a disjoint record wire leaves the read unchanged
+(`bandReadsProb_xConj_eq`), so does every record-mask branch (`bandReadsProb_flipBy_eq`), and the
+normalized release mixture has the core's selected data-band probability
+(`bandReadsProb_normalized_mix_eq`, `selected_band_normalized_mix_eq`). No alternative event, density,
+or forgetting semantics is introduced.
 -/
 
 set_option autoImplicit false
@@ -15,8 +21,7 @@ open scoped BigOperators Classical
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Examples.Lookup.ListDriver
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.QParamSpec.Basis
 
 private theorem bandProj_comm_x (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool)
     (w : Nat) (hdis : ∀ q ∈ ws, q ≠ w) :

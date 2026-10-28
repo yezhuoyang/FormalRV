@@ -1,49 +1,28 @@
-/-
-  FormalRV.QEC.Kernel.FactoryModel
-  ────────────────────────────────
-  **THE MAGIC FACTORY IS A BANK, NOT A BOX — and its qubits and its syndrome both count.**
-
-  ## THE UNDER-COUNT THIS FIXES
-
-  `Resource.progFactoryTiles` is a MAX over `SyscallSpec.magicTiles`, a per-species constant.  So an
-  audit charges ONE factory's footprint however many the machine actually runs.  GE2021 runs 14 per
-  adder piece and 2 pieces at `n = 2048` — **28 CCZ factories** — so our physical-qubit figure omitted
-  the bank by a factor of 28.
-
-  `Device.factoryCount` has existed all along and `Audit.audit` never reads it: the bounded rung was
-  there and the discharge routed around it.
-
-  ## THE PAPER'S FACTORY, EXACTLY (`anc/estimate_costs.py`, read directly)
-
-      footprint      13 × 7 = 91 level-2 tiles   at d₁ = 15, d₂ = 27   (15 × 8 = 120 at d₁ = 17)
-      depth          5, in units of d₂ rounds  ⇒  period 5 · 27 = 135 cycles
-      count          ceil(ccz_time / reaction_time / 2) = 7 pairs = 14 per adder piece
-      pieces         ceil(n / runway_sep) = 2 at n = 2048        ⇒  28 factories
-      qubits         COUNTED: `logical_qubits = piece_width · piece_height · piece_count`, and both
-                     dimensions are built FROM the factory dimensions
-
-  Our `magicTiles = 91` and `magicLatency = 135` were already the paper's numbers.  What was missing
-  is that there are twenty-eight of them.
-
-  ## AN ASYMMETRY IN THE PAPER, WORTH RECORDING
-
-  GE2021 counts the distillation area for QUBITS but SUBTRACTS it from the topological-error volume:
-  `unit_cells = (logical_qubits − distillation_area) · cycles`.  The factory's own errors are already
-  inside the distillation error term, so double-charging them would be wrong.  That is a deliberate
-  and correct choice — noted here because a reader comparing our volume with theirs must know the
-  distillation area is in one and not the other.
-
-  ## THE SECOND OMISSION: THE FACTORY'S OWN SYNDROME
-
-  A factory is lattice surgery on logical patches, so ITS patches are extracted every round too.
-  Our syndrome load counted data patches only.  Including the bank raises it by 25%.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §5.
--/
 import FormalRV.QEC.Kernel.SyndromeLoad
 import FormalRV.QEC.Kernel.ShorResource
 import FormalRV.QEC.Kernel.ShorFeasible
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The magic-state factory bank: qubits, syndrome load and feasibility
+
+This module charges the whole CCZ factory bank rather than one factory: GE2021's 91-tile factory,
+14 per adder piece and 2 pieces at `n = 2048`, give `bankTiles = 2548` (`bank_is_2548`,
+`rate_match_gives_14`). It proves that the syscall spec charges one factory's tiles
+(`audit_charged_one_factory`), that the bank adds 3 995 264 physical qubits at `d = 27`
+(`omitted_factory_qubits`, `corrected_total_2048`), and that its own syndrome raises the per-round
+load from 7 454 720 to 9 309 664 checks (`load_includes_the_bank`). `FactorySpec` makes the factory
+a charged system parameter and `FeasibleWithBank` is the feasibility test with the bank included;
+`old_test_is_strictly_weaker` exhibits a machine and program that `DeviceContract.Feasible`
+accepts and the bank test refuses.
+
+The under-count arises because `Resource.progFactoryTiles` is a maximum over `SyscallSpec.magicTiles`, a
+per-species constant, and `Audit.audit` does not read `Device.factoryCount`. The factory figures are those
+of GE2021's cost script (anc/estimate_costs.py in the paper's code): 13 × 7 level-2 tiles at `d₁ = 15`,
+`d₂ = 27` (15 × 8 at `d₁ = 17`), a period of depth 5 times `d₂`, i.e. 135 cycles, and a qubit count
+`piece_width · piece_height · piece_count` whose dimensions are built from the factory's, so the paper does
+count the bank's qubits.
+-/
 
 namespace FormalRV.QEC.Kernel.FactoryModel
 
@@ -77,7 +56,7 @@ theorem rate_match_gives_14 : 5 * 27 = 135 ∧ 2 * (135 / 10 / 2 + 1) = factorie
   refine ⟨rfl, ?_⟩
   decide
 
-/-! ## §2. THE QUBIT UNDER-COUNT. -/
+/-! ## §2. The qubit under-count. -/
 
 /-- Physical qubits of a board of `patches` logical tiles at distance `d`. -/
 def physOf (patches d : Nat) : Nat := patches * (2 * (d + 1) * (d + 1))
@@ -111,7 +90,7 @@ theorem previous_figure_omitted_the_bank :
   refine ⟨by decide, ?_⟩
   rw [bank_is_2548]; decide
 
-/-! ## §3. THE FACTORY'S OWN SYNDROME. -/
+/-! ## §3. The factory's own syndrome. -/
 
 /-- **THE FACTORY BANK EMITS SYNDROME TOO.**  Its tiles are logical patches under lattice surgery,
 extracted every round like any other.  Counting them raises the RSA-2048 load from `7 454 720` to
@@ -134,7 +113,7 @@ theorem bank_raises_load_by_a_quarter :
   rw [SyndromeLoad.load_at_27 10240, bank_is_2548, SyndromeLoad.load_at_27 12788]
   exact ⟨by decide, by decide⟩
 
-/-! ## §4. WHAT IS THE PAPER'S AND WHAT IS OURS. -/
+/-! ## §4. What is the paper's and what is ours. -/
 
 /-- **THE PAPER'S NUMBERS**: footprint, depth-period and factory count all come from
 `estimate_costs.py`.  Nothing in §1 is invented. -/
@@ -157,7 +136,7 @@ theorem factory_syndrome_is_our_addition :
     SyndromeLoad.loadOf bankTiles (rotatedSurface 27) = 1854944 := by
   rw [bank_is_2548, SyndromeLoad.load_at_27 2548]
 
-/-! ## §5. THE FACTORY AS A SYSTEM PARAMETER — a black box that is CHARGED.
+/-! ## §5. The factory as a system parameter — a black box that is charged.
 
 The factory's internals — cultivation, 15-to-1 distillation, the level-1 bank, its own Clifford
 feedback — are NOT modelled here and do not need to be.  What a system-level audit needs is what the
@@ -204,7 +183,7 @@ theorem bank_syndrome_matches_geometry :
   rw [show ge2021Bank.bank = 2548 from by decide, SyndromeLoad.load_at_27 2548]
   decide
 
-/-! ### FEASIBILITY WITH THE BANK CHARGED. -/
+/-! ### Feasibility with the bank charged. -/
 
 /-- **THE CORRECTED ADMISSION TEST.**  Every conjunct of `Feasible`, plus the bank: its tiles are
 on the board, its syndrome is on the link and in the decoder.
@@ -229,7 +208,7 @@ theorem phys_with_bank_2048 : physWithBank 10240 ge2021Bank 27 = 20051584 := by
   rw [physWithBank, show ge2021Bank.bank = 2548 from by decide]
   decide
 
-/-! ### THE FACTORY PARAMETERS BITE.
+/-! ### The factory parameters bite.
 
 Each field flips the verdict, so none is decoration. -/
 
@@ -305,7 +284,7 @@ theorem old_test_is_strictly_weaker :
   · rw [ShorFeasible.tinyShorB_board, show hugeBank.bank = 16000 from by decide]
     decide
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean old_test_is_strictly_weaker
 #verify_clean bank_syndrome_matches_geometry

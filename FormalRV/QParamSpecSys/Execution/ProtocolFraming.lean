@@ -1,7 +1,14 @@
 import FormalRV.QParamSpecSys.Execution.Protocol
 import FormalRV.QParamSpecSys.Execution.LifetimeInterleaving
 
-/-! Frame canonical protocol transitions with unrelated classical records and route capabilities. -/
+/-!
+# Framing protocol transitions with unrelated records and routes
+
+This module frames canonical protocol transitions with unrelated classical records and route
+capabilities. `traffic` and `invalidates` name what an operation touches, `framed` joins a foreign
+state with a local one, and `Separate` is the side condition; `foreign_reads`, `foreign_writes`,
+`foreign_routes`, `valid_framed` and `advance_framed` are the framing results.
+-/
 namespace FormalRV.QParamSpecSys.ProtocolFraming
 open FormalRV.System.SysProg Protocol
 set_option autoImplicit false

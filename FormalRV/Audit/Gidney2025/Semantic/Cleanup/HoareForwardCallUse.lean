@@ -1,8 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareForwardSource
 import FormalRV.QParamSpec.Hoare.LoweringEnv
 
-/-! Recursive source coverage and actual forward-propagation branch applications.
-These assertions retain the current input state as a premise; coverage is not an outcome proof. -/
+/-!
+# Forward-propagation calls and recursive source coverage
+
+This module proves recursive source coverage and the actual forward-propagation branch applications.
+`recursive_source_coverage` shows that every child in the core rows `coreRows` has both state columns and
+resolves with the right arity. `prop_step_contract` shows that both branches of the actual loop body
+`propStep` consume a proved placed source contract, the parent width at a placement supplying the child's
+admission for every executed iteration, and `forward_calls_contract` reads the propagation's placed row at
+every placement the forward caller `forwardCalls` can take. These assertions retain the current input
+state as a premise; coverage is not an outcome proof.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

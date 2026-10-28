@@ -1,31 +1,21 @@
-/-
-  **TARGET C — RESIDUAL 2 OF `SegCohGeneric`, AT A SYMBOLIC DEPTH `d`, WORD WIDTH `W`
-  AND AN ARBITRARY TABLE `T`.**
-
-  `SegCohGeneric.lkSeg_spec_side_generic` is a two-conjunct `Prop` whose only witness today is
-  `lkSeg_spec_side_generic_at_d2` — both halves are `decide` / `interval_cases` facts pinned at
-  `d = 2`, `W = 2`, `dim = 10`, `T ≡ 1`.  This file lifts both halves off that point.
-
-  * §0  arithmetic and list plumbing (`toN` on casts, `writeBits` on a band, `recBand` as a range).
-  * §1  **THE CANONICAL LAYOUT AT SYMBOLIC `d`, `W`** — `segCtxG`, and the CONTROL that it
-        instantiates definitionally to the shipped `ctx2` / `ctxAt` at `d = W = 2`, `T ≡ 1`.
-  * §2  **CONJUNCT 1, PROVED GENERICALLY** — `lkSeg_restWires_generic`:
-        `restWires dim (Ket.wires … lkSegKet) = recBand cb d` at every `d`, `W`, `T`, `y`, `u`, `α`.
-        Table-independent, as promised: `Ket.wires` reads BANDS only.
-  * §3  **CONJUNCT 2 IS A CONSTANT-TABLE STATEMENT** — and the honest replacement.  The `ensures`
-        basis assignment is the `assumes` one with the pos band XOR-ed by `u · T[tOff+base+k]`,
-        which is `k`-DEPENDENT; the single `CNOT ct tg` of the shipped statement is the `T ≡ 1`
-        collapse of it.  §3 proves the per-address relation at general `T`, `W`, `d`, exhibits the
-        data operator as the fold of `CX`s the bits of `T` name, and collapses it back to
-        `uc_eval (CNOT ctlW posBase)` exactly when `T` is constant.  §4c shows by `decide` on the
-        REAL basis assignments that at `T = [1,2]` that single `CNOT` carries term `k = 0` and
-        MISSES term `k = 1`.
-  WHAT IS **NOT** PROVED HERE: that the shipped conjunct 2's STATE equality is refutable at a
-        non-constant table.  §4c refutes the term-by-term mechanism, not the state equation; a
-        refutation of the latter needs the `f_to_vec` independence argument and is not attempted.
--/
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# The spec side of `unaryQROMSegCoh` at a symbolic depth, width and table
+
+This module lifts both conjuncts of `SegCohGeneric.lkSeg_spec_side_generic` off the `d = 2`, `W = 2`,
+`T ≡ 1` point, at the packed layout `segCtxG` (which is `ctx2` at `d = W = 2`, `segCtxG_is_ctx2`).
+Conjunct 1, `lkSeg_restWires_generic`, proves `restWires dim (Ket.wires … lkSegKet) = recBand cb d` for every
+`d`, `W` and table, since `Ket.wires` reads bands only. For conjunct 2 it evaluates `xorLow` at a symbolic
+width (`xorLowN_eq`) and shows that term `k` of the `ensures` state is term `k` of the `assumes` state moved
+by `cxFold`, the fold of `CX`s named by the bits of `T[k]` (`outVec_is_dataFold_generic`), which collapses to
+a single `CNOT ctlW posBase` only at a constant table (`outVec_is_cnot_generic`). The corrected statement
+`lkSeg_spec_side_generic'` is proved by `lkSeg_spec_side_generic'_holds` and has a non-constant model; at
+the table `T = [1,2]` the single `CNOT` carries the `k = 0` term and misses the `k = 1` term
+(`cnot_carries_term0_at_a_nonconstant_table`, `cnot_misses_term1_at_a_nonconstant_table`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -49,7 +39,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
 open Matrix
 
-/-! ## §0 PLUMBING -/
+/-! ## §0 Plumbing -/
 
 theorem toI_natCast (n : Nat) : toI ((n : Nat) : ℂ) = (n : ℤ) := by simp [toI]
 
@@ -87,7 +77,7 @@ theorem ketWires_sumSmulW (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd 
   exact congrArg (fun F => List.flatMap F (List.range (toN (SExpr.evalF de fuel c bd))))
     (funext (fun j => by rw [Ket.wires, Ket.wires]))
 
-/-! ### §0a `recBand` IS A CONTIGUOUS RANGE -/
+/-! ### §0a `recBand` is a contiguous range -/
 
 /-- `[a, a+n)` — every band of the canonical layout has stride 1, and so does the record band. -/
 def bandOf (a n : Nat) : List Nat := (List.range n).map (fun t => a + t)
@@ -142,7 +132,7 @@ theorem filter_range_ge (a m : Nat) :
   rw [h1, h2, bandOf]
   simp
 
-/-! ### §0b `writeBits` ON A STRIDE-1 BAND, AND THE `ketConst` FOLD -/
+/-! ### §0b `writeBits` on a stride-1 band, and the `ketConst` fold -/
 
 /-- the `foldl` `writeBits` is, with an explicit starting index — the induction needs the offset. -/
 def wbFrom (ws : List Nat) (v o : Nat) (f : BasisFn) : BasisFn :=
@@ -222,7 +212,7 @@ theorem foldConst_mem (bit : Bool) : ∀ (ws : List Nat) (f : BasisFn) (i : Nat)
         have : i = w := by rcases List.mem_cons.mp h with h1 | h2; exact h1; exact absurd h2 hm
         simp [setAt, this]
 
-/-! ## §1 THE CANONICAL LAYOUT AT A SYMBOLIC `d` AND `W`
+/-! ## §1 The canonical layout at a symbolic `d` and `W`
 
 `addr = [0, d)`, `anc = [d, 2d)`, `pos = [2d, 2d+W)` (stride 1), `ctlW = 2d+W`,
 `cb = 2d+W+1`, `dim = 2d+W+2^d = cb + 2^d - 1`.
@@ -314,7 +304,7 @@ theorem ctl_wires :
 
 end Lookups
 
-/-! ## §2 CONJUNCT 1 — THE WIRE COUNT, GENERIC IN `d`, `W` AND `T` -/
+/-! ## §2 Conjunct 1 — the wire count, generic in `d`, `W` and `T` -/
 
 section Wires
 variable (d W sl ss : Nat) (tf : ℕ → ℂ) (jy ju : Nat) (g : ℕ → ℂ)
@@ -392,7 +382,7 @@ theorem lkSeg_restWires_generic_at_d2 (jy ju : Nat) (g : ℕ → ℂ) :
   rw [show (10:Nat) = 2*2 + 2 + 2^2 from rfl, h, show (7:Nat) = 2*2+2+1 from rfl]
   exact recBand_7_2
 
-/-! ## §3 CONJUNCT 2 — WHAT IS TRUE AT A GENERAL TABLE
+/-! ## §3 Conjunct 2 — what is true at a general table
 
 **THE SHIPPED CONJUNCT 2 IS A CONSTANT-TABLE STATEMENT.**  It says
 `Ket.toVec … lkSegKet = uc_eval (CNOT ct tg) * Assertion.toVec … lkSegPre` — ONE operator, applied
@@ -420,7 +410,7 @@ THE HONEST GENERAL FORM, and what §3 proves:
 `xorLow(W, y, u·T[…])` reads all of `u`.  At `u = 2` the two sides differ and no `U` fixes it
 (`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`). -/
 
-/-! ### §3a `xorLow` AT A SYMBOLIC `W` -/
+/-! ### §3a `xorLow` at a symbolic `W` -/
 
 theorem bitv_eq (v n : Nat) : (v / 2^n) % 2 = if v.testBit n then 1 else 0 := by
   have h : v.testBit n = (v / 2^n % 2 == 1) := by
@@ -569,7 +559,7 @@ theorem xorLow_body : ∀ (n F : Nat), n + 1 ≤ F → ∀ (c : Ctx) (x z : Nat)
 #print axioms bit_app
 #print axioms xorLow_body
 
-/-! ### §3b THE BASIS ASSIGNMENT A `wrapW e` WRITES, AT A SYMBOLIC `d` AND `W`
+/-! ### §3b The basis assignment a `wrapW e` writes, at a symbolic `d` and `W`
 
 the generic analogue of `SegCohD2Run.wrapW_at`, which is the same statement with `d = W = 2`
 substituted and the five wires written as numerals. -/
@@ -638,7 +628,7 @@ end Basis
 
 #print axioms wrapW_basis
 
-/-! ### §3c THE DATA OPERATOR — THE FOLD OF `CX`s THE BITS OF `T` NAME
+/-! ### §3c The data operator — the fold of `CX`s the bits of `T` name
 
 At a CONSTANT table this collapses to a single `CX`; that collapse is what the shipped
 `lkSeg_spec_side_generic` hard-codes. -/
@@ -740,7 +730,7 @@ theorem cxFold_zero_table (dim ctl pb : Nat) : ∀ (m : Nat), cxFold dim ctl pb 
 #print axioms cxFold_basis
 #print axioms cxFold_one_is_cnot
 
-/-! ### §3d THE SPEC STATES, AT A SYMBOLIC `d`, `W` AND AN ARBITRARY (Nat-valued) TABLE -/
+/-! ### §3d The spec states, at a symbolic `d`, `W` and an arbitrary (Nat-valued) table -/
 
 theorem segBasisAt_pos (d W av pv cv w : Nat) (h : 2*d ≤ w ∧ w < 2*d + W) :
     segBasisAt d W av pv cv w = Nat.testBit pv (w - 2*d) := by
@@ -922,7 +912,7 @@ end Assembly
 #print axioms outVec_is_one_op_at_constant_table
 #print axioms outVec_is_cnot_generic
 
-/-! ## §4 THE CORRECTED RESIDUAL 2, AND THE CONTROLS
+/-! ## §4 The corrected residual 2, and the controls
 
 NAMING: nothing here is `_correct`.  `lkSeg_spec_side_generic'_holds` is generic in `d`, `W`,
 `T`, `y`, `u`, `α` and in the two layout slack parameters, but it still carries three hypotheses —
@@ -974,7 +964,7 @@ theorem lkSeg_spec_side_generic_at_d2_via_generic (jy ju : Nat) (hju : ju < 2) (
     exact h1
   · exact outVec_is_cnot_via_generic jy ju hju g
 
-/-! ### §4b ANTI-VACUITY, AND WHY THE SHIPPED CONJUNCT 2 CANNOT BE THE GENERAL FORM -/
+/-! ### §4b Anti-vacuity, and why the shipped conjunct 2 cannot be the general form -/
 
 /-- **THE `ensures` MOVES DIFFERENT ADDRESSES BY DIFFERENT OPERATORS.**  At `W = 2`, `u = 1`,
     `y = 0`, table entry `1` writes pos wire `0` and table entry `2` writes pos wire `1`.  So the
@@ -1014,7 +1004,7 @@ theorem lkSeg_spec_side_generic'_has_a_nonconstant_model :
 #print axioms cxFold_targets_differ
 #print axioms lkSeg_spec_side_generic'_has_a_nonconstant_model
 
-/-! ### §4c THE SINGLE `CNOT` CARRIES ONE TERM AND NOT THE OTHER — the spec-side twin of
+/-! ### §4c The single `CNOT` carries one term and not the other — the spec-side twin of
 `SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table`, by `decide` on the REAL basis
 assignments the `ensures` and the `assumes` write.
 
@@ -1054,7 +1044,7 @@ theorem cnot_does_not_carry_term1_at_a_nonconstant_table :
 #print axioms cnot_misses_term1_at_a_nonconstant_table
 #print axioms cnot_does_not_carry_term1_at_a_nonconstant_table
 
-/-! ## §5 EXACTLY WHAT IS GENERIC HERE, AND WHAT REMAINS PINNED
+/-! ## §5 Exactly what is generic here, and what remains pinned
 
 **GENERIC** (no numeral appears in the statement):
   * the recursion depth `d` — `lkSeg_restWires_generic`, `outVec_is_dataFold_generic`,

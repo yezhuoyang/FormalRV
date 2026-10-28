@@ -64,7 +64,7 @@ open FormalRV.SQIRPort (r_found invFact Order)
 open FormalRV.Arithmetic (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
 open Matrix
 
-/-! ## §1  THE `qftInv` CALL LOWERS AT ANY CALLER ENVIRONMENT
+/-! ## §1  The `qftInv` call lowers at any caller environment
 
 `QftInv.stage_lower` / `qftInv_lower` (Proof.lean) lower the BODY at a literal environment.  The
 program calls `qftInv(m, 0)` with `m` a VARIABLE of the caller's env, and `elab_call_idM` inlines
@@ -160,7 +160,7 @@ theorem qftInv_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
           swapcell_lower_lit dim (bE.eval env []) (nE.eval env []) (0 + k) fu env venv) _]
   rfl
 
-/-! ## §2  THE LOOP SEMANTICS, VIA THE CHAIN
+/-! ## §2  The loop semantics, via the chain
 
 Statement-identical twins of `Modexp.shorLoop_carries_the_nparH_superposition`,
 `WireA.shorLoop_at_the_real_cells` and `WireA.nparH_then_loop`, each plus `hnp`.  The ONLY change
@@ -232,7 +232,7 @@ theorem nparH_then_loop_via_chain (dim m bits N aa ainv R : Nat)
   exact shorLoop_at_the_real_cells_via_chain dim m bits N aa ainv
     (fun _ => ((Real.sqrt 2 / 2 : ℂ)) ^ m) hb1 hdim hN hN2 hinv hnp
 
-/-! ## §3  THE THREE MECHANICAL DECODES
+/-! ## §3  The three mechanical decodes
 
 `vanillaShor_outcomes_closed` took `hbound` and `hw` as hypotheses.  Both are readings of the
 parsed text: the bound `4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1
@@ -305,11 +305,10 @@ theorem shPred_cBands : shPred.cBands = [(SExpr.lit 0, SExpr.var "m")] := by
 
 /-- the window `eventProb` reads off `shPred` is `m`.
 
-2026-09-04: `Meaning.eventWidth` is the maximum band EXTENT (`hi`), not the maximum band WIDTH
-(`hi - lo`) — the repair that made an OFFSET band readable at all.  `shPred`'s only `c`-band is
-`c[0, m)`, whose `lo` is the literal `0`, so this theorem proves the SAME NUMBER it proved before;
-`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` is that fact in general, and it is
-why this file's `outcomes` row is untouched by the repair. -/
+`Meaning.eventWidth` is the maximum band extent (`hi`), not the maximum band width (`hi - lo`), so
+that an offset band is readable.  `shPred`'s only `c`-band is `c[0, m)`, whose `lo` is the literal
+`0`, so the two readings give the same number here;
+`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` is that fact in general. -/
 theorem shPred_width (de : DefEnv) (F : Nat) (c : Ctx) (m : Nat)
     (hm : SExpr.evalF de F c (SExpr.var "m") = (m : ℂ)) :
     eventWidth de F c shPred = m := by
@@ -317,10 +316,10 @@ theorem shPred_width (de : DefEnv) (F : Nat) (c : Ctx) (m : Nat)
   rw [shPred_cBands]
   simp [SExpr.evalF, hm, toN, toI]
 
-/-- **AND THE OLD READING GAVE THE SAME NUMBER HERE** — the no-op, instantiated at the one
-`outcomes` row this repository has actually proved.  `shPred`'s band starts at the literal `0`, so
-`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` applies and the Born sum
-`vanillaShor_outcomes_via_chain` bounds is TERM FOR TERM the sum it bounded before 2026-09-04. -/
+/-- The maximum-band-width reading gives the same event probability here.  `shPred`'s band starts
+at the literal `0`, so `Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` applies and
+the Born sum `vanillaShor_outcomes_via_chain` bounds is, term for term, the sum at the
+maximum-band-width window (`eventWidthByMaxBandWidth`). -/
 theorem shor_outcomes_is_untouched_by_the_extent_repair
     (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (ρ : FormalRV.Framework.DensityMat dim) :
     eventProbAtWidth de F c dim ρ shPred (eventWidthByMaxBandWidth de F c shPred)
@@ -345,7 +344,7 @@ theorem evalF_add_at (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de f c (.add a b) = SExpr.evalF de f c a + SExpr.evalF de f c b := by
   simp [SExpr.evalF]
 
-/-! ## §4  THE ASSEMBLY -/
+/-! ## §4  The assembly -/
 
 /-- **THE PROGRAM LOWERS TO FOUR NAMED PIECES** — `nparH`, the controlled-modexp loop,
     `qftInv`, `measurePhase` — each by its own call-level lowering lemma.  Nothing is unrolled. -/
@@ -573,7 +572,7 @@ theorem vanillaShor_outcomes_via_chain_at_blockCtx (Fs dim m bits N aa ainv rec 
 
 end FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 
-/-! ## §5  AXIOM GATE -/
+/-! ## §5  Axiom gate -/
 
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.stage_lower_lit
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.swapcell_lower_lit

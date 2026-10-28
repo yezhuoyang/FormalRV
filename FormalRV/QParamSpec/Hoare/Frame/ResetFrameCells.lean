@@ -1,9 +1,12 @@
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 
 /-!
-Cell support is preserved by any command that never touches the cells' wires, and in
-particular by the reset chain that implements `forgetRest`. Together with
-`satCells_of_forgetRest` this transports a basis-writer `ensures` both ways across the
+# Cell support across commands that avoid the cells
+
+This module proves that cell support is preserved by any command that never touches the cells' wires
+(`c_eval_cellsProj_conj_of_avoids`, `satCells_frame_of_avoids`), and in particular by the reset chain
+that implements `forgetRest` (`ComAvoids.resetAt`, `ComAvoids.resetChain`, `satCells_forgetRest`).
+Together with `satCells_of_forgetRest` this transports a basis-writer `ensures` both ways across the
 forgetting of an unrelated record band.
 -/
 

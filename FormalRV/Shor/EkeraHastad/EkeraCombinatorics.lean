@@ -1,11 +1,3 @@
-/-
-The existing Ekerå–Håstad good-pair counting proof, recovered from d76de297^.
-The general bound permits every 0 < d < 2^m; oddness is required only by the
-intermediate unit-transport specialization. No measurement distribution is assumed.
-Definitions retain their established owner and namespace.
--/
--- Narrowed from `import Mathlib` (this was the only bare-Mathlib file in the EkeraHastad subtree;
--- its dep chain is already narrow). Pure Finset/Int/Nat/ZMod arithmetic — no Complex/Matrix.
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Int.ModEq
 import Mathlib.Data.Int.GCD
@@ -29,6 +21,20 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.Prime
 import FormalRV.Shor.EkeraHastad.EkeraHastad
+
+/-!
+# Ekerå–Håstad good-pair counting bounds
+
+This module proves the counting lemma `count-good-pairs` of Ekerå–Håstad (arXiv:1702.00249) for the
+good-pair predicate `EHGoodPair` on the balanced residue `cresid`. The eq:dj reduction
+`{dj + 2^m k}_{2^{ℓ+m}} = {dj}_{2^m}` (`cresid_reduction_exists`, `eh_good_pair_iff`) reduces
+goodness to a residue condition; for odd `d` a coprime bijection and periodicity give
+`count_good_pairs_lower_bound`. The general bound `count_good_pairs_lower_bound_general` allows
+every `0 < d < 2^m`: writing `d = 2^κ · d'` with `d'` odd, the unit `d'` transports the count
+(`count_unit_transport`) to the pure power `2^κ`, whose count is bounded by a 2-adic fibre argument
+(`count_scaled_residue_lower`, `count_general_residue_lower`). Oddness is needed only for the
+intermediate unit-transport specialization, and no measurement distribution is assumed.
+-/
 
 namespace FormalRV.Shor.EkeraHastad.EkeraCombinatorics
 

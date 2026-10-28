@@ -3,9 +3,16 @@ import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.QParam.Ex1_HBandWires
 import FormalRV.QParamSpec.Basis.Readout.ExpMeasureReadout
 
-/-! Exact record-dependent phases of the existing X-readout loop.
-The uniform Born column is derived from this channel proof in `HoareXReadoutOutcomes`.
-The source's fixed-word row does not yet characterize its action on coherent data words. -/
+/-!
+# Record-dependent phases of the X-readout loop
+
+This module gives the exact record-dependent phases of the existing X-readout loop: the branch label
+`branch` and phase `phase` of a recorded word, their step laws (`branch_succ`, `phase_succ_true`), each
+record word's equal weight on a fixed data word including spectator cross terms (`pair_probability`), and
+uniform readout on every matrix supported on the source's fixed-word input cells (`probability_on_cells`).
+`HoareXReadoutOutcomes` derives the uniform Born column from this channel proof. The source's fixed-word row
+does not characterize the readout's action on coherent data words.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

@@ -1,11 +1,17 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
-  BACKBONE (part 3/3): the WellTyped induction for the patched adder, then THE
-  bundled reusable primitive `gidney_adder_patched_primitive` (WellTyped +
-  decoded target = (a+b) mod 2^bits + read preservation + carry clearing) — the
-  single theorem the modular-adder layer calls. Builds on `Correctness`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.Correctness
+
+/-!
+# Well-typedness of the patched Gidney adder and the bundled adder primitive
+
+This module proves that the patched full faithful no-measurement Gidney adder is `Gate.WellTyped` at
+`adder_n_qubits bits = 3 * bits + 2`: per-step lemmas such as `gidney_adder_bit_step_faithful_first_wellTyped`
+and `gidney_adder_bit_step_faithful_interior_reverse_patched_wellTyped`, cascade lemmas such as
+`gidney_adder_forward_faithful_full_wellTyped` and `gidney_final_cx_cascade_wellTyped`, and the composite
+`gidney_adder_full_faithful_no_measurement_patched_wellTyped`. It then proves
+`gidney_adder_patched_primitive`, which bundles well-typedness, the target decoding to `(a + b) % 2^bits`,
+the preserved read register and the cleared carry register; it is the theorem the modular-addition layer
+calls. It builds on `Correctness`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -13,7 +19,7 @@ open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ## WellTyped for the patched Gidney adder (Deliverable C)
+/-! ## WellTyped for the patched Gidney adder
 
 Structural proof that the full patched faithful no-measurement
 Gidney adder is `Gate.WellTyped` at the natural dimension
@@ -181,7 +187,7 @@ theorem gidney_adder_forward_faithful_full_reverse_patched_wellTyped
   · exact gidney_adder_forward_with_propagation_reverse_patched_wellTyped (n+2)
             (by omega) (n+1) (by omega)
 
-/-- **Deliverable C**: full patched-adder WellTyped at the natural
+/-- **Full patched-adder WellTyped** at the natural
 dimension `adder_n_qubits bits = 3 * bits + 2`. -/
 theorem gidney_adder_full_faithful_no_measurement_patched_wellTyped
     (bits : Nat) (hb2 : 2 ≤ bits) :
@@ -194,10 +200,9 @@ theorem gidney_adder_full_faithful_no_measurement_patched_wellTyped
   · exact gidney_final_cx_cascade_wellTyped (n + 2) (n + 2) (by omega)
   · exact gidney_adder_forward_faithful_full_reverse_patched_wellTyped (n + 2) (by omega)
 
-/-- **Deliverable D**: bundled reusable patched-adder primitive
-combining WellTyped, decoded target correctness, read preservation,
-and carry clearing — the single theorem the modular-addition layer
-should call. -/
+/-- **Bundled reusable patched-adder primitive** combining WellTyped,
+decoded target correctness, read preservation, and carry clearing —
+the single theorem the modular-addition layer calls. -/
 theorem gidney_adder_patched_primitive
     (bits a b : Nat) (hbits : 2 ≤ bits) (ha : a < 2^bits) (hb : b < 2^bits) :
     Gate.WellTyped (adder_n_qubits bits)

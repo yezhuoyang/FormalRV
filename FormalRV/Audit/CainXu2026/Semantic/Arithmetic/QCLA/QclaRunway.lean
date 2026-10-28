@@ -1,27 +1,26 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.QclaRunway — the RUNWAY loops.
-
-      gadget qclaRunwayAdd[…](bits, gSep, pieceLen, lg, qbase, ancBase):
-        for 0 ≤ p < (bits + gSep - 1)//gSep:
-          qclaPieceAdd(pieceLen, lg, qbase + p*(2*pieceLen + 1), ancBase + p*(2*pieceLen + 1))
-
-  THE SPEC BINDS **ONE** PIECE INDEX WHILE THE CIRCUIT RUNS **ALL** PIECES.  That is the whole
-  difficulty of these two rows, and the obvious route — a frame lemma saying "trip `q` writes only
-  block `q`" — is much more work than needed.
-
-  ⭐ THE SHORTCUT: the writer names ONE piece's bands and `basisOf` pads every wire it does not
-  name with `|0⟩`, so every OTHER trip runs on a block that is entirely ZERO — where the adder
-  computes `(0 + 0) mod 2ⁿ = 0` and writes back what was already there.  The other trips are
-  literally the IDENTITY on this input (`inPlaceGate_id_on_zero`), and `ascGate_only_trip` turns
-  that into "the loop IS its `p`-th trip".
-
-  `omega` CANNOT DO THE BLOCK ARITHMETIC.  Cross-piece disjointness is `p*W + a ≠ q*W + b`,
-  which multiplies two variables; §1 stages it through `Nat.mul_le_mul_right` instead.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaPiece
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Loops
+
+/-!
+# Cain–Xu QCLA runway loops: parsed `qclaRunwayAdd` and `qclaRunwayAddC`
+
+This module binds the parsed runway adders of `CainXu2026.prog` as `cxRunwayAddReq` and `cxRunwayAddCReq`,
+defines the runway loop's block width and trip count (`rwW`, `rwCount`) and the contiguous runway's cell and
+gate (`runwayCCell`, `runwayCGate`), and proves the lowering `qclaRunwayAddC_lower`. The block arithmetic,
+the `qclaRunwayAdd` row and its weld are not proved in this module.
+
+## The runway loop
+
+  gadget qclaRunwayAdd[…](bits, gSep, pieceLen, lg, qbase, ancBase):
+    for 0 ≤ p < (bits + gSep - 1)//gSep:
+      qclaPieceAdd(pieceLen, lg, qbase + p*(2*pieceLen + 1), ancBase + p*(2*pieceLen + 1))
+
+The spec binds one piece index while the circuit runs all pieces. The writer names one piece's bands and
+`basisOf` pads every other wire with `|0⟩`, so every other trip runs on an all-zero block, where the adder
+computes `(0 + 0) mod 2ⁿ = 0` and acts as the identity; `ascGate_only_trip` then turns the loop into its
+`p`-th trip. Cross-piece disjointness `p*W + a ≠ q*W + b` multiplies two variables, so `omega` cannot prove
+it and the block arithmetic goes through `Nat.mul_le_mul_right`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -40,12 +39,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ## §1 BLOCK ARITHMETIC — the two facts `omega` cannot reach
-
-Both multiply two variables, which `omega` refuses; both come straight from
-`Nat.mul_le_mul_right` once the successor is exposed. -/
-
-/-! ## §2 `qclaRunwayAdd` — THE LOOP, AS A GATE -/
+/-! ## §2 `qclaRunwayAdd` — the loop, as a gate -/
 
 abbrev rwW (L : Nat) : Nat := 2 * L + 1
 
@@ -56,9 +50,7 @@ abbrev rwCount (bits gSep : Nat) : Nat := (bits + gSep - 1) / gSep
 qparmspec_def cxRunwayAddReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaRunwayAdd"
 
-/-! ## §4 THE WELD AND THE WITNESS -/
-
-/-! ## §5 `qclaRunwayAddC` — THE CONTIGUOUS RUNWAY
+/-! ## §5 `qclaRunwayAddC` — the contiguous runway
 
       for 0 ≤ p < count:
         qclaPieceAddC(pieceLen, lg, runBase + p*pieceLen,
@@ -114,5 +106,3 @@ qparmspec_def cxRunwayAddCReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaRunwayAddC"
 
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundLabels
 
 /-!
-The round's geometry from its parsed `requires`: the two new conjuncts (the forward
-records' base above `top`, the exponent register below the residue), the halves' layouts at
-their call values, and the vent's record band.
+# Round geometry from its parsed requires
+
+This module reads the round's geometry from its parsed `requires`: the two new conjuncts (the forward records'
+base above `top`, the exponent register below the residue; `rd_extra`), the halves' layouts at their call
+values (`hlay_of_round`, `hlayB_of_round`), the round's geometry (`rdGeo_of`), and the vent's record band
+(`rlink_of`).
 -/
 
 set_option autoImplicit false

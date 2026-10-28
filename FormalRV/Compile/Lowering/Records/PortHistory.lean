@@ -1,8 +1,15 @@
 import FormalRV.Compile.Execution.Guarded.GuardedPreparationCursor
 
-/-! Actual active-port histories, newest first. Reserved but skipped preparations contribute no
-bindings. A multi-port delivery writes all its ports; a later partial overwrite changes only
-the addressed slots. This history has the same semantics as the published preparation cursor. -/
+/-!
+# Active-port histories
+
+This module defines actual active-port histories, newest first: a `Write` binds ports (`bind`), and `apply`
+folds a history over an initial `Map`. Reserved but skipped preparations contribute no bindings, a multi-port
+delivery writes all its ports (`span`, `apply_span`), and a later partial overwrite changes only the addressed
+slots (`apply_append`, `absent`). `prepare` shows the history has the same semantics as the published
+preparation cursor, and `map_ports` that renaming ports commutes with `apply`.
+-/
+
 namespace FormalRV.Compile.PortHistory
 
 open FormalRV.QParamPPM

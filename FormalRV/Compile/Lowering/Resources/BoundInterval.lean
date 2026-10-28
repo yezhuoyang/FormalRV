@@ -1,7 +1,16 @@
 import FormalRV.Compile.Lowering.Resources.BoundNormalization
 import FormalRV.Compile.Lowering.Resources.ResourcePitch
 
-/-! Locally proved interval constructors used by the complete symbolic bound walk. -/
+/-!
+# Interval constructors for the symbolic bound walk
+
+This module defines the locally proved interval constructors used by the complete symbolic bound walk. A
+`Certificate` gives lower and upper bounds, free of the loop binder, that hold for an index expression at
+every binder value in the loop range. The constructors cover each expression form: `unchanged`,
+`boundVariable`, `add`, `mul`, `sub`, `upperOnly`, `divLoose`, `divPositive`, `powBase`, `powExponent`,
+`modDividend`, `modPositive`, `modSymbolic`, `ltIndex`, `eqIndex`, `array` and `maximum`.
+-/
+
 namespace FormalRV.Compile.BoundInterval
 
 open FormalRV.QEC.Parametric (IdxExpr)

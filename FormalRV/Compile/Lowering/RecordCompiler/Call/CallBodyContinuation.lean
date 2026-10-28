@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Call.CallBodyStateReturn
 
-/-! Resume the common compiler from a constructed call return. This composes source replay
-and caller-state histories across the call boundary. The callee body and caller continuation
-still have separate decoding contexts; retained-call linking is a separate obligation. -/
+/-!
+# Resuming the common compiler after a call return
+
+This module resumes the common compiler from a constructed call return: `generate` produces a `Result`
+(`generate_some` shows it succeeds), and `Result.histories` and `Result.certifies` compose source replay and
+caller-state histories across the call boundary, with `Result.tree` the combined syntax. The callee body and
+caller continuation keep separate decoding contexts, and retained-call linking is a separate obligation.
+-/
+
 namespace FormalRV.Compile.CallBodyContinuation
 
 open FormalRV.QParamPPM

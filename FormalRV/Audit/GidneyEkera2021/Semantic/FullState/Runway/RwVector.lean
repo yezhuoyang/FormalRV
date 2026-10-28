@@ -1,6 +1,18 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwError
 import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 import FormalRV.QParamSpec.Basis.Probability.UniformSupport
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The vector error of the runway modular exponentiation
+
+This module bounds the distance between the actual runway family after the modular exponentiation and
+the ideal coset family. The pass tables give the coset multiplication its sums (`table_facts`, from
+`table_sum_rw`); the machine words of the register triples are distinct (`rtw_inj`, `physT_injOn`), so
+the normalised actual and ideal vectors differ by the support difference times one amplitude's weight.
+`rw_vector_errorJ` gives the bound for a coset floor `J0`, and `rw_vector_error` GE2021's instance,
+at most `2·(2·nM·(P·nW + 2)) / 2^cm`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -85,31 +97,9 @@ end Table
 
 /-! ### Machine words of register triples -/
 
-/-- the machine word with the two registers, the exponent and the control -/
-def rtwN (pb wb xw n ctrl PL : Nat) (t : Nat × Nat × Nat) : Nat :=
-  setRegN (setRegN (setRegN (setRegN 0 pb PL t.2.1) wb PL t.2.2) xw n t.1) ctrl 1 1
-
 section Words
 
 variable {pb wb xw n ctrl PL : Nat}
-
-theorem rtw_get (hpw : pb + PL ≤ wb) (hwx : wb + PL ≤ xw) (hxc : xw + n ≤ ctrl)
-    (t : Nat × Nat × Nat) :
-    getRegN (rtwN pb wb xw n ctrl PL t) pb PL = t.2.1 % 2 ^ PL ∧
-      getRegN (rtwN pb wb xw n ctrl PL t) wb PL = t.2.2 % 2 ^ PL ∧
-      getRegN (rtwN pb wb xw n ctrl PL t) xw n = t.1 % 2 ^ n := by
-  unfold rtwN
-  refine ⟨?_, ?_, ?_⟩
-  · rw [getRegN_setRegN_off (by omega), getRegN_setRegN_off (by omega),
-      getRegN_setRegN_off (by omega), getRegN_setRegN_same]
-  · rw [getRegN_setRegN_off (by omega), getRegN_setRegN_off (by omega), getRegN_setRegN_same]
-  · rw [getRegN_setRegN_off (by omega), getRegN_setRegN_same]
-
-theorem rtw_lt {dim : Nat} (hpw : pb + PL ≤ wb) (hwx : wb + PL ≤ xw) (hxc : xw + n ≤ ctrl)
-    (hcd : ctrl < dim) (t : Nat × Nat × Nat) : rtwN pb wb xw n ctrl PL t < 2 ^ dim := by
-  unfold rtwN
-  exact setRegN_lt (setRegN_lt (setRegN_lt (setRegN_lt (Nat.two_pow_pos dim) (by omega))
-    (by omega)) (by omega)) (by omega)
 
 theorem rtw_inj (hpw : pb + PL ≤ wb) (hwx : wb + PL ≤ xw) (hxc : xw + n ≤ ctrl)
     {s t : Nat × Nat × Nat} (hs : regD PL s) (ht : regD PL t) (hs1 : s.1 < 2 ^ n)

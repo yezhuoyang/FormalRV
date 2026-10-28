@@ -1,51 +1,33 @@
-/-
-  FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderNoCarry — **THE CARRY-FREE MEASURED ADDER COMPUTES
-  WHAT THE CARRY-COMPUTING ONE DOES, ON EVERY READ/TARGET WIRE.**
-
-  ## WHY THIS FILE EXISTS
-
-  `Gidney2025.prog` ships TWO measured adders:
-
-      gidneyAddMeasured(n, cb) = gidneyForward(n)      ; finalCxCascade(n) ; gidneyMeasReverse(n, cb)
-      gidneyAddNoCarry (n, cb) = gidneyForwardProp(n-1); finalCxCascade(n) ; <propagation reverse>
-
-  and its own comment (`:1658`) says of them:
-
-  > "The two forms are NOT interchangeable in general … They are interchangeable HERE, and that was
-  > checked rather than asserted: `.recycle_design/validate_gidney_carry_and_width_fix.py`
-  > enumerates every `x < 2^(n+2)` at every `(n, cl, modulus)` for `n = 2..5`."
-
-  **A NUMERICAL CHECK OVER FOUR WIDTHS.  THIS FILE MAKES IT A THEOREM, AT EVERY WIDTH.**
-
-  ## AND IT NEEDED NO NEW MATHEMATICS — EVERY PIECE WAS ALREADY HERE
-
-  The two adders differ by a MATCHED PAIR: `gidney_adder_bit_step_faithful_last (n+1)` in the
-  forward and `…_last_reverse (n+1)` in the reverse.  Both write ONLY `carry_idx (n+1)`
-  (`gidney_last_bit_post_state_preserves_outside`,
-  `gidney_last_bit_reverse_post_state_preserves_outside`), and the only thing between them is
-  `gidney_final_cx_cascade`, which never touches a carry
-  (`gidney_final_cx_cascade_preserves_carry`).  So the pair brackets a segment disjoint from the
-  wire it computes on, and the propagation reverse cannot see the difference —
-  `propagation_reverse_clear_carry_insensitive`, already proved for exactly this purpose.
-
-  The MEASURED-to-unitary half was likewise already done: `gidneyMeasPropReverse_rt` and
-  `gidneyMeasFullReverse_rt` say each measured reverse agrees with its unitary counterpart at every
-  non-carry position.  So §2's statement about post-states is the whole content, and §3 carries it
-  to the measured circuits by citing those two.
-
-  ## SCOPE
-
-  **READ/TARGET ONLY, AND THAT IS EXACTLY THE CLAIM.**  The two adders emphatically do NOT agree
-  on the carry band — the carry-computing one leaves a released top carry where the carry-free one
-  never wrote it, which is the whole point of the variant and why they own `n` and `n-1` record
-  slots respectively.  The hypothesis `∀ m, q ≠ carry_idx m` is not red tape.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ReverseFramesAndHeadline
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.PropagationInvariantBackbone
+
+/-!
+# Carry-free measured adder agrees with the carry-computing one
+
+`Gidney2025.prog` ships two measured adders, `gidneyAddMeasured` and the carry-free `gidneyAddNoCarry`,
+whose agreement had been checked only numerically for `n = 2..5`; this module proves it at every width,
+on every read/target wire. `noCarry_post_eq_full_post` states
+it on post-states: the two adders differ by the matched last forward and last reverse steps, which
+write only `carry_idx (n+1)`, the final CX cascade between them never touches a carry
+(`cascade_post_update_carry`), and the propagation reverse cannot see that wire
+(`propagation_reverse_clear_carry_insensitive`). `measNoCarry_eq_measFull` carries it to the measured
+circuits through `gidneyMeasPropReverse_rt` and `gidneyMeasFullReverse_rt`. The hypothesis
+`∀ m, q ≠ carry_idx m` is needed, since the two adders differ on the carry band
+(`forward_halves_differ_at_the_top_carry`).
+
+The two adders are
+
+    gidneyAddMeasured(n, cb) = gidneyForward(n)       ; finalCxCascade(n) ; gidneyMeasReverse(n, cb)
+    gidneyAddNoCarry(n, cb)  = gidneyForwardProp(n-1) ; finalCxCascade(n) ; <propagation reverse>
+
+and they differ by the matched pair `gidney_adder_bit_step_faithful_last (n+1)` in the forward and its
+`_reverse` in the reverse. The carry-computing adder leaves a released top carry that the carry-free
+one never writes, which is why they own `n` and `n-1` record slots. §1 proves two frames, §2 the
+cancellation on post-states, §3 the transfer to the measured circuits. The file uses no `sorry`,
+`axiom` or `native_decide`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -56,7 +38,7 @@ open FormalRV.Framework
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 
-/-! ## §1 TWO SMALL FRAMES -/
+/-! ## §1 Two small frames -/
 
 /-- a function that agrees with `f` off `c` IS `f` updated at `c`.  The shape every
     `preserves_outside` lemma turns into. -/
@@ -95,7 +77,7 @@ theorem cascade_post_update_carry (n k : Nat) (v : Bool) (f : Nat → Bool) :
         · rw [update_neq _ _ _ _ hq', update_neq _ _ _ _ hq, update_neq _ _ _ _ hq,
               update_neq _ _ _ _ hq']
 
-/-! ## §2 THE CANCELLATION, ON POST-STATES
+/-! ## §2 The cancellation, on post-states
 
 The carry-free composition and the carry-computing one agree at every non-carry position.  This is
 the statement `Gidney2025.prog` validates numerically. -/
@@ -147,7 +129,7 @@ theorem noCarry_post_eq_full_post (n : Nat) (f : Nat → Bool) (q : Nat)
   exact (propagation_reverse_clear_carry_insensitive (n + 1) (n + 1) _ X q (le_refl _)
     (hq (n + 1))).symm
 
-/-! ## §3 AND ON THE MEASURED CIRCUITS
+/-! ## §3 And on the measured circuits
 
 `gidneyMeasPropReverse_rt` / `gidneyMeasFullReverse_rt` already say each measured reverse agrees
 with its unitary counterpart off the carry band, so §2 transfers with two rewrites. -/
@@ -165,7 +147,7 @@ theorem measNoCarry_eq_measFull (n : Nat) (f : Nat → Bool) (q : Nat)
   rw [gidneyMeasPropReverse_rt (n + 1) _ q hq, gidneyMeasFullReverse_rt n _ q hq]
   exact noCarry_post_eq_full_post n f q hq
 
-/-! ## §V ANTI-VACUITY
+/-! ## §V Anti-vacuity
 
 `hq` is LOAD-BEARING: the two adders do NOT agree on the carry band.  The carry-computing form
 releases a top carry the carry-free form never computes, which is why they own `n` and `n-1` record

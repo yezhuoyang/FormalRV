@@ -1,41 +1,43 @@
-/-
-  FormalRV.Core.Symbolic.Poly — **THE NORMAL FORM: a sum of products over canonical atoms, and
-  every operation's soundness theorem.**
-
-  `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.2.  No nested inductive: an ATOM is a canonical
-  `NExpr` subtree, so a polynomial is plain list data over `NExpr`:
-
-      Mono := List (NExpr × Nat)     atom, exponent ≥ 1; sorted by `NExpr.compare`, no repeats
-      Poly := List (Mono × Nat)      monomial, coefficient ≥ 1; sorted by `compareMono`
-                                     `[]` is 0; `([], c)` is the constant `c`
-
-  THE ONE RULE OF THIS FILE: every operation is followed by the theorem that it changes no
-  value — `Poly.eval env aenv (op p q) = Poly.eval env aenv p OP Poly.eval env aenv q` — for EVERY
-  environment.  The compiler's policy that a printer-side simplification "must never claim two
-  different expressions are one" (`compiler/lib/gexpr.ml:450`) is, here, `norm_eval`.
-
-  ℕ IS NOT A RING.  `+`, `*` and a literal `^` get a true polynomial form.  Monus, division,
-  remainder, the conditional, table reads and bounded sums are ATOMS, and the only rules that
-  touch them are the ones that hold in ℕ without side conditions:
-    · `sub`: the common part of the two sides cancels (`cancel`), which is what turns the
-      Grover guard indicator `1 - (1 - (rec + n + 1))` into the literal `1`; a fully covered
-      subtrahend is exact; a fully covered minuend is `0`.
-    · `div`/`mod`: literal divisor `0`, `1`, a divisor of every coefficient, or two literals.
-    · `pow`: literal exponent up to 8 is expanded; the constant part of a symbolic exponent is
-      split off (`2^(w+1) = 2·2^w`, plan decision D1).
-    · `ifLt`: equal branches, a closed comparison, or a comparison `le?` decides.
-
-  EVERY FUNCTION IS STRUCTURAL (a `List.foldl` or a match), never `termination_by`: the
-  tactics evaluate `norm` inside the kernel (plan §2 item 3).  For the same reason every
-  equality test is a structural Boolean one (`NExpr.eqB`, `Mono.eqB`, `Poly.eqB`, §2b), never a
-  derived `DecidableEq`, and a sum merges its operands in one pass (§4).
-
-  INVARIANTS (sortedness, positivity, no repeats) ARE MAINTAINED BY CONSTRUCTION AND NOT
-  ASSUMED BY ANY THEOREM.  `cancel`, in particular, is written as a walk that removes what it
-  finds, so `cancel_eval` holds for ANY two lists.  Canonicity of the printed form is what the
-  order buys; soundness never depends on it.
--/
 import FormalRV.Core.Symbolic.NExpr
+
+/-!
+# Polynomial normal form of `NExpr` and its soundness
+
+This module defines the normal form of `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.2: a `Poly` is a sorted
+list of monomials with positive coefficients and a `Mono` a sorted list of canonical `NExpr` atoms with
+positive exponents, evaluated by `Poly.eval` and `Mono.eval`. Every operation (`Poly.add`, `Poly.mul`,
+`Poly.sub`, `Poly.div`, `Poly.mod`, `Poly.pow`, `Poly.ifLt`, the re-spelling `Poly.toExpr`, the cancellation
+`cancel` and the conservative order `Poly.le?`) is followed by its theorem that it changes no value in any
+environment; since ℕ is not a ring, monus, division, remainder, the conditional, table reads and bounded
+sums stay atoms touched only by rules that hold in ℕ without side conditions. Every function is structural
+and every equality test a structural Boolean one (`NExpr.eqB`, `Mono.eqB`, `Poly.eqB`) so that the tactics
+can evaluate `norm` in the kernel, and no theorem assumes the sortedness invariants. It ends with the
+normaliser `norm` and its soundness theorems `norm_eval`, `eq_of_norm_eq`, `canon_eval` and `le_of_norm_le`.
+
+## Representation
+
+A `Mono` is a `List (NExpr × Nat)` of atoms with exponents at least 1, sorted by `NExpr.compare` with no
+repeats; a `Poly` is a `List (Mono × Nat)` of monomials with coefficients at least 1, sorted by
+`compareMono`. The empty list `[]` is 0 and `([], c)` is the constant `c`. No nested inductive is needed,
+because an atom is a canonical `NExpr` subtree.
+
+## Rules for the atoms
+
+Only `+`, `*` and a literal `^` get a true polynomial form. Monus cancels the common part of its two
+sides (`cancel`), which turns the Grover guard indicator `1 - (1 - (rec + n + 1))` into `1`; a fully
+covered subtrahend is exact and a fully covered minuend gives 0. Division and remainder simplify for a
+literal divisor 0 or 1, a divisor of every coefficient, or two literals. A literal exponent up to 8 is
+expanded, and the constant part of a symbolic exponent is split off (`2^(w+1) = 2·2^w`, plan decision
+D1). A conditional reduces when its branches are equal, when the comparison is closed, or when
+`Poly.le?` decides it.
+
+Every function is a `List.foldl` or a match, never `termination_by`, and a sum merges its operands in
+one pass (§4). Sortedness, positivity and absence of repeats are maintained by construction: `cancel`
+removes what it finds, so `cancel_eval` holds for any two lists. The order buys canonicity of the
+printed form; soundness never depends on it. `norm_eval` is the Lean form of the compiler's rule
+(`compiler/lib/expr/gexpr.ml`) that a printer-side simplification must never claim two different
+expressions are one.
+-/
 
 namespace FormalRV.Symbolic
 
@@ -948,7 +950,7 @@ theorem Poly.ifLt_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (x y a
             rw [if_pos (by omega)]
         · rw [Poly.atom_eval]; simp only [NExpr.eval, Poly.toExpr_eval]
 
-/-! ## §14 THE NORMALISER AND ITS SOUNDNESS
+/-! ## §14 The normaliser and its soundness
 
 One structural pass over the expression (`normStep`), parameterised by the re-normaliser the
 monus rule needs; the re-normaliser is the pass itself at one unit less FUEL (`normF`).  Both

@@ -1,8 +1,22 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2InstantiatedVent
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2ClosedCells
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Consume
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Channel
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2WorkAdmission
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2TargetDensity
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2InputExact
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Condition
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Callees
 
-/-! Bind the repaired candidate's consumed row to an actual QParam call.
-Literal substitution and the caller's environment use the maintained elaborator. -/
+/-!
+# A2 candidate row bound to an actual QParam call
+
+This module binds the repaired candidate's consumed row to an actual QParam call. `instantiated_lower`
+lowers the body at literal substitution, and `call_lower` shows that the parsed call
+`.call "gLoop3Step" args .idM` in the candidate's gadget table, at any caller arguments evaluating to the
+formals, lowers to the candidate's lowered command. Literal substitution and the caller's environment
+use the maintained elaborator.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

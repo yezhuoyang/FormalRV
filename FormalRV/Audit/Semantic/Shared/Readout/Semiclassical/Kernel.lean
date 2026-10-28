@@ -1,4 +1,4 @@
-import FormalRV.Audit.Textbook.Semantic.Composition.Proof
+import FormalRV.Audit.Semantic.Shared.Readout.Fourier.QftPhases
 
 /-!
 # The semiclassical inverse QFT: stage amplitudes and the ladder kernel

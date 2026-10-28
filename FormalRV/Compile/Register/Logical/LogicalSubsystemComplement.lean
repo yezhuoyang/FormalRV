@@ -1,7 +1,15 @@
 import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 
-/-! A wire permutation fixing the selected source ports acts only on their complement.
-Consequently its basis action can change hidden coordinates without changing source bits. -/
+/-!
+# Wire permutations that fix the selected source ports
+
+This module shows that a wire permutation fixing the selected source ports acts only on their
+complement. It defines the induced permutation of the hidden wires (`remaining`, `remaining_placed`,
+`remaining_injective`, `permutation`, with `outside` placing hidden wires after the active ones) and
+proves `basis`: the permutation's basis action can change hidden coordinates without changing source
+bits.
+-/
+
 namespace FormalRV.Compile.LogicalSubsystemComplement
 
 open SystemTensorEmbedding SystemTensorPermutation

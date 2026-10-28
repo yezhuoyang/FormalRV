@@ -1,8 +1,14 @@
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 import FormalRV.Core.PadAction.PadActionGateEntry.EntryFormulaAndBasisAction
 
-/-! Represent arbitrary basis spectators by products of the existing padded X matrices.
-This supplies the representation premise of the coherent contract frame rule. -/
+/-!
+# Basis spectators as products of padded X matrices
+
+This module represents arbitrary basis spectators by products of the padded X matrices:
+`spectatorFactors` lists the factors, `adjointFactors` their adjoints, and `spectatorFactors_vec` shows
+that the product obtains any assignment on the spectator wires from the state with zero spectators. This
+supplies the representation premise of the coherent contract frame rule.
+-/
 
 set_option autoImplicit false
 
@@ -10,7 +16,7 @@ namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.Examples.Lookup.ListDriver (σx_conjTranspose)
+open FormalRV.QParamSpec.Basis (σx_conjTranspose)
 open Matrix
 
 def spectatorFactors (ws : List Nat) (f : BasisFn) :

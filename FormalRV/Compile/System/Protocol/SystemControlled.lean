@@ -2,14 +2,23 @@ import FormalRV.QEC.Semantics.CanonicalSurgery
 import FormalRV.PauliRotation.Correctness.SingleQubitRows
 
 /-!
-Matrix identities for connecting actual controlled-Pauli instruction sequences to the existing
-canonical check-ancilla instrument. The data tensor factor comes first and the control is the
-final `Fin 2` factor, exactly as in `CanonicalSurgery.controlledCheck`.
+# Controlled-Pauli matrix identities for the check-ancilla instrument
 
-These are algebraic bridges, not another system-circuit semantics. A recognizer must separately
-identify each actual gate, its control/target addresses and its signed target operator. Fresh
-reset, virtual routing and register embedding remain explicit implementation contracts. In
-particular, chronological order is preserved: a later matrix multiplies on the left.
+This module gives matrix identities for connecting actual controlled-Pauli instruction sequences to the
+existing canonical check-ancilla instrument. `chronologicalProduct` multiplies matrices in execution
+order, and `controlled_mul`, `controlled_chronologicalProduct` and `chronologicalProduct_append` show
+that a controlled product keeps that order; `controlZ_eq` and `controlled_neg` show that the sign of a
+negative controlled target is observable. `targetParity` is the data-parity-controlled X on a check
+ancilla (`targetParity_eq`, `targetParity_mul`, `targetParity_chronologicalProduct`,
+`targetParity_hermitian`), and `reset_hadamard_plus` prepares the plus density.
+
+## Conventions and scope
+
+The data tensor factor comes first and the control is the final `Fin 2` factor, exactly as in
+`CanonicalSurgery.controlledCheck`. These are algebraic bridges, not another system-circuit semantics.
+A recognizer must separately identify each actual gate, its control/target addresses and its signed
+target operator. Fresh reset, virtual routing and register embedding remain explicit implementation
+contracts. Chronological order is preserved: a later matrix multiplies on the left.
 -/
 
 namespace FormalRV.Compile.SystemControlled

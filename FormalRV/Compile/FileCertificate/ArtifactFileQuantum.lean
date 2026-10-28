@@ -1,9 +1,15 @@
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.FileCertificate.FileFuel
 
-/-! Sparse-capable whole-file quantum certification from independently read file text.
-The common checker accepts reserved allocation gaps as emitted by parameter branches. Reader
-equations keep certificates tied to the supplied bytes. Existing dense APIs remain unchanged. -/
+/-!
+# Whole-file quantum certification from file text
+
+This module certifies whole files quantumly, sparse-capable, from independently read file text
+(`certify`, `Certificate`, `certify_isOk`, `Certificate.correct`). The common checker accepts reserved
+allocation gaps as emitted by parameter branches. Reader equations keep certificates tied to the supplied
+bytes. Existing dense APIs remain unchanged.
+-/
+
 namespace FormalRV.Compile.ArtifactFileQuantum
 
 open FormalRV.QParamPPM

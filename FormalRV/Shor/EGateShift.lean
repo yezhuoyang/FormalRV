@@ -1,20 +1,18 @@
-/-
-  FormalRV.Shor.EGateShift — relabel every qubit of a measured `EGate` by a constant base offset `+m`,
-  the measured-IR analogue of `Arithmetic.GateShift.shiftGate`.
-  ════════════════════════════════════════════════════════════════════════════════════════════
-
-  A general reusable utility for placing a measured circuit at an arbitrary base in a wider register
-  (e.g. the work register of a routed QPE stage sits at offset `m` above the QPE register).  Lifts
-  `shiftGate` through the `EGate` structure (base gates via `shiftGate`, measured `mz q` to `mz (q+m)`,
-  `seq` recursively) with the transport law, the below-offset frame, well-typedness, and count
-  invariance.  Extracted from `GidneyRoutedStage` so it is reusable independently of Gidney specifics.
-
-  No `sorry`, no `native_decide`, no axioms beyond the prelude (enforced by `#verify_clean`).
--/
 import FormalRV.Shor.MeasUncompute
 import FormalRV.Shor.EGateToUnitaryBridge
 import FormalRV.Arithmetic.GateShift
 import FormalRV.Verifier
+
+/-!
+# Shifting every qubit of a measured `EGate` by a constant offset
+
+This module defines `shiftEGate m`, the measured-IR analogue of `GateShift.shiftGate`: base gates
+are shifted by `shiftGate`, `mz q` becomes `mz (q + m)`, and `seq` recurses. It proves the transport
+law (`applyNat_shiftEGate`, `applyNat_shiftEGate_at`), the frame below the offset
+(`shiftEGate_frame`), well-typedness (`shiftEGate_wellTypedAt`), and invariance of the T and Toffoli
+counts (`tcount_shiftEGate`, `toffoli_shiftEGate`). It places a measured circuit at an arbitrary
+base in a wider register, for example a routed QPE stage's work register above the QPE register.
+-/
 
 namespace FormalRV.Shor.EGateShift
 

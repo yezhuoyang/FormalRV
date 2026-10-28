@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StateCore
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Input
 
-/-! The inner-loop state retains complete controls and residue padding, the
-arithmetic helper, and precisely the still-fresh local and persistent records. -/
+/-!
+# Third-loop inner-loop state
+
+The inner-loop state retains complete controls and residue padding, the arithmetic helper, and precisely the
+still-fresh local and persistent records. `window`, `stable`, `future` and `inner` define the state's pieces;
+`residue_window` shows that each fixed-width residue copy sees zero padding above the logical word, and
+`stable_consistent` that the stable cells are consistent.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

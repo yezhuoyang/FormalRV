@@ -1,28 +1,15 @@
-/-
-  FormalRV.Framework.NDSem — non-deterministic semantics for `Com`.
-
-  Lean translation of `SQIR/SQIR/NDSem.v` (138 LOC of Coq).
-  Defines the operational semantics of `Com` (programs with measurement)
-  as a relation `nd_eval c ψ ψ'` meaning "starting from state ψ, program c
-  can produce state ψ'". The relation is non-deterministic: measurement
-  branches.
-
-  LANE REAP 2026-08-13.  This module used to carry a full `BaseCom.nd_equiv`
-  ALGEBRA — the `nd_equiv` relation plus ~55 `nd_equiv_*` / `nd_*` structural
-  and gate-cancellation theorems (lines 55–569 of the old file), a mirror of
-  `DensitySem`'s `c_equiv_*` layer.  Every one of them had ZERO consumers
-  outside this file (measured by whole-repo grep on each name), so the whole
-  block was a rival rail nobody rode.  It is deleted; the original is in
-  `.autoresearch/ge2021/salvage/lane-reap/NDSem.lean`.
-
-  What survives is what is actually used: the state-vector vocabulary
-  (`StateVec`, `basisState`, `prob_outcome`) — 78 / 42 external sites — and the
-  `nd_eval` inductive itself, whose one consumer is
-  `FormalRV/QParam/Ex3_MeasUncompute.lean`.  Do NOT re-grow the equivalence
-  algebra here: `Core/DensitySem.lean`'s `c_equiv` is the surviving one.
--/
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.PadAction
+
+/-!
+# Non-deterministic semantics for `Com` and state-vector vocabulary
+
+This module is a Lean translation of `SQIR/SQIR/NDSem.v`. It defines the pure-state vocabulary `StateVec`,
+`basisState`, `zeroState` and `prob_outcome` (the probability `|ψ k 0|²` of a computational-basis outcome),
+and the operational semantics `nd_eval c ψ ψ'` of programs with measurement: from input `ψ`, program `c`
+can output `ψ'`, branching non-deterministically on `meas`. The equivalence algebra for `Com` is
+`c_equiv` in `Core/DensitySem.lean`.
+-/
 
 namespace FormalRV.Framework
 

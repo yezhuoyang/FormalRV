@@ -1,7 +1,13 @@
 import FormalRV.Compile.Target.TargetDerivationProducer
 
-/-! The independent target producer accepts every existing compositional derivation at its
-stated budgets. Finite loop instances and callees are reconstructed by the producer itself. -/
+/-!
+# Completeness of the target derivation producer
+
+This module proves that the independent target producer accepts every existing compositional derivation
+at its stated budgets (`accepted`, with `iterations_accepted`) and returns the same decoded tree
+(`tree_eq`). Finite loop instances and callees are reconstructed by the producer itself.
+-/
+
 namespace FormalRV.Compile.TargetDerivationComplete
 
 open FormalRV.QParamQEC.Syntax

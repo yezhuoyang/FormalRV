@@ -1,17 +1,20 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryCoherent
 
-/-! Relation-class rows of the three measured releases of Gidney's adder
-(`gidneyMeasFirstRev`, `gidneyMeasInteriorRev`, `gidneyMeasLastRev`; approved 2026-09-28).
+/-!
+# Relation-class rows of the measured adder releases
 
-A release measures wire `A` in the `X` basis into a fresh record `cb` and, on outcome `1`,
-applies the phase fix `(-1)^(Q0 ∧ ¬Q1)` and resets `A`. On a basis pair the record-`1` branch
-carries the product of the two labels' signs `(-1)^(A ⊕ (Q0 ∧ ¬Q1))`, so coherence survives
-exactly between words of one relation class `s` (`relCom_pair_cls`). The parsed rows range over
-`Σ z < 2^dim . α(z)*(1 - (relCls(…) ⊕ s)) * …`: the words of class `s`, record `|0⟩` before and
-unnamed after. This module turns such a row into its marginal pair action and back
-(`blockAt_of_clsPairs`, `clsPairs_of_blockAt`), and gives a caller's cell triple
-(`cells_of_clsPairs`) and a `MargAction` (`margAction_of_clsPairs`) from the pair action. -/
+This module treats the relation-class rows of the three measured releases of Gidney's adder
+(`gidneyMeasFirstRev`, `gidneyMeasInteriorRev`, `gidneyMeasLastRev`). A release measures wire `A` in the
+`X` basis into a fresh record `cb` and, on outcome `1`, applies the phase fix `(-1)^(Q0 ∧ ¬Q1)` and resets
+`A`. On a basis pair the record-`1` branch carries the product of the two labels' signs
+`(-1)^(A ⊕ (Q0 ∧ ¬Q1))`, so coherence survives exactly between words of one relation class `s` (`clsL`,
+`relCom_pair_cls`). The parsed rows range over `Σ z < 2^dim . α(z)*(1 - (relCls(…) ⊕ s)) * …`
+(`clsKet`): the words of class `s`, record `|0⟩` before and unnamed after. The module turns such a row
+into its marginal pair action and back (`blockAt_of_clsPairs`, `clsPairs_of_blockAt`), and gives a
+caller's cell triple (`cells_of_clsPairs`) and a `MargAction` (`margAction_of_clsPairs`) from the pair
+action.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -26,7 +29,7 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare FormalRV.QParamSpec
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_cons)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons)
 open FormalRV.Examples.MeasAdder (cxNat ccxNat relNat testBit_cxNat testBit_ccxNat
   testBit_relNat relCom fixCom)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)

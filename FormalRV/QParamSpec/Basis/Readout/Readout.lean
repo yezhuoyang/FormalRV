@@ -1,7 +1,14 @@
 import FormalRV.QParamSpec.Basis.MeasBasis
 
-/-! Generic record-writing sweep, extracted without changing its definitions or proofs
-from the GE2021 readout proof so Cain–Xu and GE2021 share the same semantic backbone. -/
+/-!
+# Generic record-writing readout sweep
+
+This module defines the generic record-writing sweep shared by the GE2021 and Cain–Xu readout proofs as
+their semantic backbone. A single `writeCell` assigns a clean slot (`writeCell_assign`); the classical
+fold `roFold` (step `roAct`) copies each wire's bit into its slot and leaves the data band untouched
+(`roFold_wire`, `roFold_slot`, `roFold_slot_above`); the channel `roChain` is that fold (`roChan`), and
+`roChain_eq_foldl` identifies the lowered body with `roChain`.
+-/
 
 set_option autoImplicit false
 namespace FormalRV.QParamSpec.BasisReadout
@@ -34,7 +41,7 @@ theorem writeCell_assign (dim j r : Nat) (hj : j < dim) (hr : r < dim) (f : Basi
       | false => rfl
     rw [hfj, ← hrec, update_self]
 
-/-! ## §2  THE FOLD, AND THE THREE FACTS.
+/-! ## §2  The fold, and the three facts.
 
 Every fact is stated inside a fixed total width `N`, because the separation the `requires`
 supplies is itself bounded (`∀ i j < N`). -/
@@ -94,7 +101,7 @@ theorem roFold_slot (B cb N : Nat) (hsep : ∀ a b : Nat, a < N → b < N → B 
       · rw [update_neq _ _ _ _ (by omega)]
         exact ih (by omega) f i (by omega)
 
-/-! ## §3  THE CHANNEL. -/
+/-! ## §3  The channel. -/
 
 /-- the lowered body: one `writeCell` per trip. -/
 noncomputable def roChain (dim B cb : Nat) : Nat → BaseCom dim

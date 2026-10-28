@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 import FormalRV.Compile.Lowering.Records.CallSubstitution
 
-/-! Construct the enclosing allocation state by substituting the terminal loop index. The
-terminal value is lower + (upper - lower), which also handles reversed and empty intervals. -/
+/-!
+# Enclosing allocation state at loop exit
+
+This module constructs the enclosing allocation state by substituting the terminal loop index: `terminal` is
+`lower + (upper - lower)`, which also handles reversed and empty intervals, and `close` substitutes it.
+`evaluated` and `positions` show the closed state has the bases of the terminal iteration, and `invariant`
+carries the sparse invariant at the terminal binding to the enclosing environment.
+-/
+
 namespace FormalRV.Compile.LoopExitPosition
 
 open TranslationValidation (Environment)

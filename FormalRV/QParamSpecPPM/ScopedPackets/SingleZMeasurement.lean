@@ -3,9 +3,14 @@ import FormalRV.QParamPPM.Pauli.PauliBasisPin
 import FormalRV.QParamSpecPPM.ScopedPackets.MeasurementPacket
 import FormalRV.QParamSpecPPM.Regions.ApproximateTargetCongruence
 
-/-! The printed single-Z measurement as a reusable compiler leaf. The existing clean-syndrome
-channel theorem supplies exactness; the packet exposes address separation and retains the
-source record, allocator cursor and classical map. The syndrome is clean again on return. -/
+/-!
+# Printed single-Z measurement as a compiler leaf
+
+This module makes the printed single-Z measurement `target` a reusable compiler leaf. The clean-syndrome
+channel theorem supplies exactness (`channel`); the packet exposes address separation and keeps the
+source record, allocator cursor and classical map (`allocated`, `packet`). The syndrome is clean again
+on return.
+-/
 
 set_option autoImplicit false
 

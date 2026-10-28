@@ -1,86 +1,37 @@
-/-
-  FormalRV.Examples.Grover.Mcz — **`mcz` GETS A SEMANTICS, ON THE CANONICAL PATH.**
-  ══════════════════════════════════════════════════════════════════════════════════════════
-  LANDED 2026-08-15.  `lake build FormalRV.Examples.Grover.Mcz`, EXIT=0.
-
-  ## READ THIS FIRST — WHY THIS IS NOT A SECOND SEMANTICS
-
-  `mcz` had NO semantics anywhere in the repo: it was syntax in `FormalRV/QParamSpec/Oracles.lean` and
-  `GateLang.lean` and nothing else, so a gadget could be built, lowered and COSTED with no theorem
-  saying what it COMPUTES.  This file closes that — and the ONE thing that must not happen while
-  closing it is the invention of a second evaluator.
-
-  **NOTHING HERE EVALUATES A `Circ`.**  The semantics of `mcz` is, and remains, exactly
-
-      Circ --elabAt--> ground Circ --toBaseCom--> BaseCom --c_eval--> Superoperator
-
-  Every theorem below is an equation whose LEFT-hand side is `c_eval` (or `uc_eval`) applied to the
-  **program's own lowering**, obtained from `elabAt groverGenv … (Circ.call "andChain" …)` and
-  `Circ.reverse` of it.  There is no `mcz_eval`, no `mcz_matrix`, no alternative denotation, and no
-  `Circ` recursion.
-
-  **The `def`s below are the RIGHT-hand sides — state specifications, not evaluators.**
-  `ccxBit`, `andHead`, `andStep`, `andChainRun` and `conjUpto` are functions `(Nat → Bool) →
-  (Nat → Bool)` (or `→ Bool`): they say what happens to a computational-basis LABEL.  They are the
-  same species as `MeasAdder`'s `gidney_target_val` and DJ's decoders, and they earn their keep only
-  through theorems like
-
-      andChain_basis_action :  c_eval C (pureOf dim f) = pureOf dim (andChainRun off anc m f)
-
-  where `C` is the lowering.  Delete the `c_eval` side and they mean nothing; that is the test.
-  (`revChain` / `revRun` are the reversed-composition helpers the uncompute needs, and
-  `andChain_reverse_lowered_eq` ties them to the real `Circ.reverse` lowering.)
-
-  ## WHAT IS PROVED
-
-  * `andChain_basis_action` — the chain's lowering acts on a basis label as `andChainRun`.
-  * `andChainRun_off_band` / `andChainRun_band` — WHAT that permutation is: the identity off the
-    ancilla band, and the running conjunction `conjUpto off f j` on it (given the ancillas arrive
-    `false`).  `andChainRun_band` was DEAD CODE in the lane that produced it — consumed by nothing
-    — until `mcz_kick_scalar_is_conjunction` below; the "if I deleted it, would this compile?" test
-    caught that.
-  * `andChain_compute_uncompute` — chain then `Circ.reverse` chain is the identity on basis labels,
-    for EVERY `f`.  This is the `A`-shaped half.
-  * `kick_scalar` / `kick_scalar_neg_pi` — the five-gate ABC term `mcz`'s controlled `Circ.Z`
-    lowers to (`Circ.Z q = .Rz q 0`, so `lam = -pi`) multiplies a basis vector by
-    `(-1)^(x_cq ∧ x_ct)`.  All four control cases discharged.
-  * `mcz_kick_scalar_is_conjunction` — ON THE CHAIN'S OUTPUT that scalar is the FULL
-    conjunction `x₀ ∧ … ∧ x_{m+2}`, i.e. at `m = n−3` exactly `x₀ ∧ … ∧ x_{n−1}`.  **This is the
-    `mcz` oracle phase, and it is the semantic content the gadget was missing.**
-
-  ## WHAT IS NOT YET PROVED, AND WHY THE DENSITY CAPSTONE IS WEAKER THAN IT LOOKS
-
-  `mcz_body_identity_on_basis` says the whole body is the IDENTITY CHANNEL on a `pureOf` basis
-  state.  That is TRUE and nearly content-free: on a basis state the `(-1)` is a GLOBAL phase and
-  `c_eval` is a superoperator, so it cancels in `ρ ↦ UρU†`.  The lane that produced it presented
-  it as the five-star capstone; the audit found it adds nothing over the compute/uncompute lemma
-  plus the identity-channel step.  **The phase is only visible on a SUPERPOSITION**, which is
-  precisely Grover's actual input after the `H` band.
-
-  ⇒ THE REMAINING BRIDGE, and it is what `grover_S` and `grover_A` both need: lift these to the
-  VECTOR level as a `FormalRV.QParamSpec.BasisTransport.BasisAct`, i.e.
-
-      BasisAct dim U_mcz (fun g => if <conjunction of g on the band> then -1 else 1) id
-
-  and then `FormalRV.QParamSpec.BasisTransport.superOf_transport` carries it to `superOf`, inhabiting `hDmid` at ∀ `n`.
-  `GroverIterate.lean` is imported here for exactly that purpose.  `hDmid`'s `±1` elaborates at
-  **ℤ** (zsmul), not ℂ — a restatement with a ℂ scalar will not unify.
-
-  ## NON-VACUITY
-
-  `hC` and `hD` (the "the lowering exists" hypotheses) are SATISFIABLE — `control_hC_satisfiable` is
-  the hypothesis-free corollary, so §5–§8 are not vacuous.  `control_loop_nonempty` exhibits `m = 3`
-  genuine trips at `n = 6, anc = 7` (the `n ≤ 3` edge truncates to `m = 0`, and the theorems are
-  ∀-`m`).  `control_conjUpto_is_real` shows `conjUpto` at `j = 3` is a genuine 5-wire conjunction,
-  not a `getD 0` stub.  `hsep : m + 2 < anc` is load-bearing — the step reads `off+m+2` and needs it
-  below the ancilla band.
-
-  No `sorry`, no `decide`, no `native_decide`.  Verified by a real `lake env lean` run carrying a
-  deliberately failing sentinel (it errored, so the run was not a false green).
--/
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Examples.Grover.Iterate
+
+/-!
+# Basis-state semantics of the Grover `andChain` and `mcz` gadgets
+
+This module gives the `mcz` gadget a semantics on the canonical path `elabAt`, `Circ.toBaseCom`, `c_eval`:
+every theorem has the program's own lowering on the left, and the label functions `ccxBit`, `andHead`,
+`andStep`, `andChainRun` and `conjUpto` are right-hand sides, not evaluators.
+`andChain_basis_action` shows that the AND chain's lowering acts on a basis label as `andChainRun`, which is
+the identity off the ancilla band and the running conjunction `conjUpto` on it (`andChainRun_off_band`,
+`andChainRun_band`), and `andChain_compute_uncompute` shows that the chain followed by its `Circ.reverse` is
+the identity on every basis label. `kick_scalar_neg_pi` and `mcz_kick_scalar_is_conjunction` show that the
+controlled-`Z` kick multiplies a basis vector by `-1` exactly when the full conjunction of the band holds,
+while `mcz_body_identity_on_basis` records that on a single basis state the whole body is the identity
+channel; controls such as `control_hC_satisfiable` and `control_loop_nonempty` show the hypotheses are met.
+
+## Details and scope
+
+`revChain` and `revRun` are the reversed-composition helpers the uncompute needs;
+`andChain_reverse_lowered_eq` ties them to the lowering of the real `Circ.reverse`.
+`andChainRun_band` assumes the ancillas arrive `false`, and `hsep : m + 2 < anc` is load-bearing.
+The kick is the five-gate term that `mcz`'s controlled `Circ.Z` lowers to, at `λ = -π`; on the chain's
+output its scalar is the conjunction `x₀ ∧ … ∧ x_{m+2}`, which at `mcz`'s trip count `m = n - 3` is
+`x₀ ∧ … ∧ x_{n-1}`, the oracle phase.
+
+The density-rail results are weaker than they look: on a single basis state the `-1` is a global
+phase that `c_eval` cancels, so `mcz_body_identity_on_basis` adds little beyond compute/uncompute.
+The phase is visible only on a superposition, which is Grover's input after the `H` band. The
+vector-level `BasisAct` form that the `S` and `A` proofs consume is `mcz_body_basisAct` in
+`FormalRV.Examples.Grover.Diffusion`.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisTransport
 
@@ -173,7 +124,7 @@ theorem revRun_foldl_cancel (step : Nat → (Nat → Bool) → (Nat → Bool))
       show revRun step m (step m (step m _)) = f
       rw [hinv m, ih f]
 
-/-! ## §2. THE `CCX` LEAF -/
+/-! ## §2. The `CCX` leaf -/
 
 def ccxBit (a b c : Nat) (f : Nat → Bool) : Nat → Bool := update f c (xor (f c) (f a && f b))
 
@@ -192,7 +143,7 @@ theorem ccxBit_involutive (a b c : Nat) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat
   rw [update_neq _ _ _ _ hac, update_neq _ _ _ _ hbc, update_eq, update_idem,
     Bool.xor_assoc, Bool.xor_self, Bool.xor_false, update_self]
 
-/-! ## §3. THE AND CHAIN'S ASSIGNMENT -/
+/-! ## §3. The and chain's assignment -/
 
 def andHead (off anc : Nat) (f : Nat → Bool) : Nat → Bool :=
   ccxBit (off + 0) (off + 1) (off + anc) f
@@ -318,7 +269,7 @@ theorem andChain_reverse_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarE
     exact lower_reverse_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_CCX]; rfl) _
   · rw [FormalRV.QParam.elab_CCX]; rfl
 
-/-! ## §5. THE CONTRACT — THE CHAIN'S BASIS ACTION -/
+/-! ## §5. The contract — the chain's basis action -/
 
 theorem andChain_basis_action {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr)
@@ -339,7 +290,7 @@ theorem andChain_basis_action {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f
         (andHead off (ancE.eval env aenv) f)]
   rfl
 
-/-! ### §5.1 WHAT THE PERMUTATION IS -/
+/-! ### §5.1 What the permutation is -/
 
 /-- OFF THE ANCILLA BAND THE CHAIN IS THE IDENTITY.  No hypotheses. -/
 theorem andChainRun_off_band (off anc : Nat) :
@@ -404,7 +355,7 @@ theorem andChainRun_band (off anc : Nat) :
         rw [update_eq, hgz, hgx, hgc, Bool.false_xor]
         exact Bool.and_comm _ _
 
-/-! ## §6. THE UNCOMPUTE IS EXACT -/
+/-! ## §6. The uncompute is exact -/
 
 theorem andChain_uncompute_basis {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr)
@@ -449,7 +400,7 @@ theorem andChain_compute_uncompute {dim : Nat} (aenv : ArrEnv) (env envL : VarEn
   rw [andChain_basis_action aenv env envL fu off nE ancE hsep hdim C hC f]
   exact andChain_uncompute_basis aenv env envL fu off nE ancE hsep hdim D hD f
 
-/-! ## §7. THE PHASE KICK ON THE DENSITY RAIL (identity channel — a LIMITATION, see §10) -/
+/-! ## §7. The phase kick on the density rail (identity channel — a limitation, see §10) -/
 
 theorem phase_unit (θ : ℝ) :
     Complex.exp ((θ : ℂ) * Complex.I) * (starRingEnd ℂ) (Complex.exp ((θ : ℂ) * Complex.I))
@@ -658,7 +609,7 @@ theorem control_conjUpto_is_real (off : Nat) (f : Nat → Bool) :
 
 end FormalRV.Examples.Grover.Mcz
 
-/-! ## §12.  THE VERIFIER GATE -/
+/-! ## §12.  The verifier gate -/
 
 #verify_clean FormalRV.Examples.Grover.Mcz.andChain_basis_action
 #verify_clean FormalRV.Examples.Grover.Mcz.andChainRun_band

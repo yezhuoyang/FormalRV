@@ -4,31 +4,17 @@ import FormalRV.Audit.CainXu2026.Semantic.Bindings.Bindings
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
 
 /-!
-# The Cain–Xu IQFT: its lowering, its frame, and its (now coherent) parsed row
+# Cain–Xu IQFT: the zone-stride sign lemma
 
-The circuit is the existing coherent H/controlled-Rz ladder. Matrix freshness proves the
-primitive frame rule; the common Hoare loop rule composes its rungs, stages, and windows.
-No basis-permutation assumption is made for Hadamard gates.
+This module proves that the parsed zone stride of the Cain–Xu IQFT is nonnegative, the sign fact that
+keeps the workspace bands below the exponent band: `iqft_zoneStride_lookup` pins the parsed `zoneStride` define
+(`iqftZoneStrideBody`), and `iqft_zoneStride_nonneg` shows that at every fuel its value has nonnegative
+real part on natural parameters, using `iqft_pow_two_re_nonneg`.
 
-## 2026-09-07: the parsed row changed, and this module's `Block` proof went with it
-
-Until 2026-09-07 `spec cxIQFT` was a FRAME-ONLY row — `assumes = ensures = |0⟩_anzBase ⊗
-|0⟩_addrZone` — and `iqft_block`/`iqft_parsedCall` here proved that row from `iqft_frame` via
-`blockAt_of_cellStep`.  That row was true of a circuit that does nothing and said nothing about
-the exponent band, so it could not feed the top row.  The artifact now carries GE2021's coherent
-`∀α .` row verbatim (`FrameInEnsures.cxIQFT_row_is_ge2021s_coherent_row`), whose `assumes` is a
-`Σ`-family: every `CellStep.*` rule is `satCells`-based and none applies to a superposition row,
-so the old `Block` proof cannot be repaired by re-pointing it.
-
-What survives, unchanged in content: the two lowering equalities (`iqftRead_elab_eq`,
-`iqft_lower` — the body did not move), the frame theorems about the COMMAND (`iqft_stage_frame`,
-`iqft_frame`, which are facts about `giqftCom` and not about any row), and the `zoneStride`
-sign lemma.  What is new: the parse pins of the coherent row, bridged to GE2021's binding.
-
-`HoareIQFTContract` now proves the coherent row under `cxDefs`, its universal Hoare block,
-and its binding to the program's actual statement 6. The definition transport checks the
-closed set `rev`, `bit` using the existing `DefEnvCongr` interface. `HoareIQFTRequires`
-derives the circuit's six arithmetic conditions from the parsed top requirement.
+`spec cxIQFT` carries GE2021's coherent `∀α .` row, whose `assumes` is a `Σ`-family.
+`HoareIQFTContract` proves that row under `cxDefs`, its universal Hoare block, and its binding to the
+program's statement 6; `HoareIQFTRequires` derives the circuit's six arithmetic conditions from the
+parsed top requirement.
 -/
 
 set_option autoImplicit false
@@ -51,13 +37,7 @@ open FormalRV.Audit.CainXu2026.SemanticProof
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open Matrix
 
-/-! ## The parsed row, pinned (2026-09-07)
-
-`iqftSpec` is `HoareLayout`'s binding of `spec cxIQFT`; `geIQFTReq` is `ChainIdealIQFT`'s binding
-of GE2021's `spec gIdealIQFT`.  The two artifacts' rows are the same text in their state columns,
-so the equalities are `rfl` against TWO parses. -/
-
-/-! ## The workspace bands still sit below the exponent band -/
+/-! ## The workspace bands sit below the exponent band -/
 
 def iqftZoneStrideBody : SExpr :=
   SExpr.add

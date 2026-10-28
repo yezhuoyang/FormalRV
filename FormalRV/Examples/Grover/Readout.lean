@@ -1,39 +1,30 @@
 import FormalRV.Examples.MeasAdder.Ancilla
+
+/-!
+# The Grover readout band as a release of the measured input wires
+
+This module proves that a readout loop of `Circ.mzInto` cells releases each wire it measures, driving it
+back to `|0⟩`; it is the dual of `Ancilla.kz_recordBand`, which covers the wires the loop does not name.
+The release is non-uniform across trips, so it uses the loop rule `ez_unrollAsc_release`, and the generic
+forms `ez_recordBandAtWires`, `ez_recordBandAt` and `ez_recordBand` hold over any gadget environment `genv`,
+band width, record base and offset, provided the qubit band and the record band are disjoint (`hband`).
+For Grover, `grover_zeroAt_inputs` shows that every input wire `i < n` ends at `|0⟩`, and
+`grover_zeroAt_below_records` combines it with `Ancilla.grover_zeroAt_above_inputs` to cover the whole band
+`[0, rec + n)` that the `.prog` `ensures` names; `grover_hband_is_satisfiable` and
+`grover_zeroAt_inputs_is_not_vacuous` are the controls.
+
+`kz_recordBand` is a freshness claim, uniform across trips, so the `Ledger Unit` walk `kz_unrollAsc` proves
+it; a release is asymmetric (trip `i` clears wire `i`, and the other trips must only not disturb it), which
+is why it needs the non-uniform rule. Nothing in the generic forms is Grover-specific: any band of
+`measure i -> c[i]` followed by `when c[i]: X(i)` is an instance. The disjointness hypothesis `hband` is
+load-bearing: a release conditioned on a record reading is false from a dirty slot
+(`FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell`), and the slot stays clean only because the
+bands do not overlap, which is the `.prog` rule that records live above the qubits.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
-
-/-!
-# THE READOUT BAND, AS A RELEASE — the dual of `kz_recordBand`
-
-`FormalRV.Examples.Grover.Ancilla.kz_recordBand` says what the readout loop does to a wire it never names: nothing.
-This file says what it does to the wires it DOES name — it RELEASES them, driving each measured
-input wire back to `|0⟩`.
-
-**THE TWO ARE NOT THE SAME THEOREM AND CANNOT BE.**  `kz_recordBand` is a freshness claim and is
-uniform across the trips, so `kz_unrollAsc` (a `Ledger Unit` walk) proves it.  A release is
-ASYMMETRIC — trip `i` is the one that clears wire `i`, and the other trips merely have to not
-disturb it — so it needs `FormalRV.Examples.Grover.Ancilla.ez_unrollAsc_release`, which is the non-uniform loop rule.
-
-**NOTHING HERE IS GROVER-SPECIFIC.**  The statement is over an arbitrary gadget environment
-`genv`, band width `nE`, record base `recE` and offset `off`.  Grover's readout loop is an instance;
-so is any lane that writes `measure i -> c[i]` + `when c[i]: X(i)` over a band.
-
-**THE `genv` BINDER WAS ONCE `groverGenv`, AND THAT WAS A LATENT DEFECT, NOT A NAME.**  This
-module shipped without `set_option autoImplicit false` — which **60 of its sibling modules under
-`FormalRV/QParamSpec/` carry** — and `groverGenv` is NOT in scope here (`Grover` is opened
-selectively, for `ZeroAt` only).  So the identifier did not fail to resolve: it silently became a
-fresh auto-bound implicit `{groverGenv : GadgetEnv}`.  The theorem still elaborated, still verified
-clean, and was *more* general than written — but it was **not the theorem the author typed**, and a
-reader would reasonably have believed it was pinned to Grover's environment.  The `set_option`
-lines at the top of this file are the fix; the explicit `{genv}` binder is what makes the generality
-INTENDED rather than accidental.
-
-**THE DISJOINTNESS HYPOTHESIS IS LOAD-BEARING.**  A release conditioned on a record reading is
-FALSE from a dirty slot (`FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell`), and the slot stays clean only
-because the qubit band and the record band do not overlap.  `hband` is that, and it is exactly the
-`.prog` language's own "records live above the qubits" rule.
--/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -423,7 +414,7 @@ theorem grover_zeroAt_inputs_is_not_vacuous :
     (FormalRV.Examples.Grover.Spec.GroverW.mk (by omega) (by norm_num) (by omega) (by omega)
       (by omega)) i hi C hC⟩
 
-/-! ## §V. THE VERIFIER GATE -/
+/-! ## §V. The verifier gate -/
 
 #print axioms ez_mzInto_at
 #print axioms ez_recordBandAt
@@ -441,5 +432,3 @@ theorem grover_zeroAt_inputs_is_not_vacuous :
 #verify_clean FormalRV.Examples.Grover.Readout.grover_zeroAt_inputs_is_not_vacuous
 
 end FormalRV.Examples.Grover.Readout
-
--- reparse-2026-08-29

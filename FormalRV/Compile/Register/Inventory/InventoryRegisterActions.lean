@@ -1,9 +1,18 @@
 import FormalRV.Compile.Register.Inventory.InventoryRegister
 import FormalRV.Compile.Register.AddressedTensorTransport
 
-/-! Logical actions of the generated whole-inventory encoder at the actual virtual addresses.
-The declaration, block number, local logical slot, signed operator and physical layout are
-the same data consumed by the compiler's addressed interpreter. -/
+/-!
+# Logical actions of the whole-inventory encoder at virtual addresses
+
+This module proves the logical actions of the generated whole-inventory encoder at the actual virtual
+addresses. The declaration, block number, local logical slot, signed operator and physical layout are
+the same data consumed by the compiler's addressed interpreter. `local_intertwines` and
+`declared_intertwines` show that the encoder intertwines logical and placed physical operators,
+`stabilizer_fixed` that each placed stabilizer fixes the encoder, `parent_actions` that every
+interpreter check fixes the full encoder and is self-adjoint, and `encoded_globalSpace` that encoded
+densities lie in the interpreter's `GlobalSpace`.
+-/
+
 namespace FormalRV.Compile.InventoryRegisterActions
 
 open AddressedPauliMatrix TranslationValidation SignedPauliMatrix

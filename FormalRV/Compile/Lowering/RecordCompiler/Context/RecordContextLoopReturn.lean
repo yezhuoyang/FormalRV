@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextLoopLowering
 import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextPorts
 
-/-! Return a retained recursive loop to its caller with exact active-port and recursive
-record histories. The flat record cache is cleared: nested records live in the recursive
-summary used by subsequent record-context lowering, without a false scalar projection. -/
+/-!
+# Return of a retained recursive loop to its caller
+
+This module returns a retained recursive loop to its caller with exact active-port and recursive record
+histories: `core` and `after` give the returned state, and `positions`, `ready`, `tracked_ports`, `leave` and
+`correct` prove it. The flat record cache is cleared; nested records live in the recursive summary used by
+subsequent record-context lowering, without a false scalar projection.
+-/
+
 namespace FormalRV.Compile.RecordContextLoopReturn
 
 open FormalRV.QParamPPM

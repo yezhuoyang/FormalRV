@@ -2,10 +2,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedNormalization
 import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 
 /-!
-One actual loaded arithmetic pass: its physical action is the same ascending fold
-as `HoareLoadedLoop`. Its reference support retains the complete source coset word
-while reducing the target prefix sum modulo N. The error is derived from the proved
-loaded permutations and boundary counts, not supplied as a comparison premise.
+# Support error of one loaded arithmetic pass
+
+One loaded arithmetic pass acts by the same ascending fold as `HoareLoadedLoop`. This module defines its
+reference residue `passResidue` and basis `passBasis`, which keep the complete source coset word while
+reducing the target prefix sum modulo `N`, and proves that the physical pass differs from that reference
+support in a bounded number of places (`pass_support_discrepancy`). The error is derived from the
+loaded permutations (`loaded_fold_index_injective`) and boundary counts, not supplied as a premise.
 -/
 
 set_option autoImplicit false

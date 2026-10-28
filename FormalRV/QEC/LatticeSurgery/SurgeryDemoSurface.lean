@@ -1,35 +1,20 @@
-/-
-  FormalRV.LatticeSurgery.SurgeryDemoSurface — a concrete LDPC lattice-surgery gadget
-  on the SURFACE CODE [[13,1,3]] (Path A, John 2026-06-02).
-
-  This is the first concrete surface-code instantiation of the code-general,
-  axiom-free surgery-correctness theorem
-  `SurgeryCorrect.surgery_implements_logical_measurement`.  It closes — for the
-  surface code — the gap John flagged: "we don't know how to implement PPM with
-  a code".  The surgery infrastructure was already proven CODE-GENERALLY; what
-  was missing was a verified concrete surface-code `SurgeryGadget`.  This file
-  supplies one (X-type, measuring the logical X̄) and connects it to the
-  correctness engine, so "one logical Pauli-product measurement on the surface
-  code is verified-correct".
-
-  Construction (mirrors `Corpus/SurgeryDemoSteane.lean`):
-    * Data code: surface3 = `surfaceHGP 3` = unrotated [[13,1,3]] surface code
-      (6 X-checks, 6 Z-checks), wrapped as a `QECCode` with d = 3, k = 1.
-    * Target: logical X̄ = X₆X₇X₈ (the bottom VV-row string), the standard
-      distance-3 surface-code logical-X representative.  It commutes with every
-      Z-stabiliser (even overlap) and is not a product of X-stabilisers (the
-      CC qubits cannot cancel to leave {6,7,8}) — a genuine logical.
-    * Ancilla: 1 qubit, 2 ancilla X-checks `H_X' = [[1],[1]]` — a 1-edge tree
-      graph (dim ker H_X'ᵀ = 1), exactly as in the Steane demo.
-    * Connection f_X': v₀ couples to the X̄ support {6,7,8}; v₁ is trivial.
-    * τ_s = 2, giving 3·τ_s = 6 ≥ 2·d = 6.
-
-  No Mathlib.  Pure Bool / Nat / List + decide + the PauliString algebra.
--/
-
 import FormalRV.QEC.Instances
 import FormalRV.QEC.CSSCode
 import FormalRV.QEC.LatticeSurgery.SurgeryCorrect
+
+/-!
+# Lattice-surgery gadget measuring logical X̄ on the [[13,1,3]] surface code
+
+This module builds `surface3_x_surgery`, a surgery gadget on the unrotated [[13,1,3]] surface code
+`surface3_qec` that measures the logical X̄ = X₆X₇X₈ with one ancilla qubit carrying two ancilla
+X-checks, a connection to the support {6,7,8} (`supp678`) and `τ_s = 2`. It proves that the gadget
+passes `verify_surgery_gadget` (`surface3_x_surgery_verifies`) and, through
+`SurgeryCorrect.surgery_implements_logical_measurement`, that it measures the logical X̄
+(`surface3_x_surgery_measures_logicalX`). It also proves that the merged code `surface3_merged_css`
+is well shaped and CSS and that its lowered stabilizer group is valid, so the CSS
+syndrome-extraction circuit implements the merge (`surface3_merged_syndrome_circuit_implements`).
+-/
+
 namespace FormalRV.LatticeSurgery.SurgeryDemoSurface
 
 open FormalRV.Framework

@@ -2,10 +2,19 @@ import FormalRV.QPE.PhaseKickback
 import FormalRV.QPE.QPEAmplitude
 import FormalRV.QFT.IQFTDefinitions
 import FormalRV.QFT.IQFTRecursiveArbitrary
--- QPE-on-modmult-eigenstate theorems relocated here (2026-06-10) out of
--- IQFTRecursiveArbitrary: `QPE_var_lsb_on_modmult_eigenstate`,
--- `orbit_decomposition_combined_matrix`, etc.
 import FormalRV.Shor.PostQFT.QPEModmultEigenstate
+
+/-!
+# QPE on the orbit superposition and the closure of `QPE_MMI_correct`
+
+This module applies the LSB-first QPE circuit `QPE_var_lsb` to the Shor initial state written as the
+`(1/√r)`-weighted sum of combined modular-multiplier eigenstates (`QPE_var_lsb_on_orbit_sum`,
+`QPE_var_lsb_on_Shor_initial_raw`) and identifies the result with the orbit state
+(`Shor_final_state_lsb_eq_shor_orbit_state`). From that state equality,
+`qpe_semantics_measurement_eq_from_lsb` discharges the QPE-semantics hypothesis of
+`QPE_MMI_correct_modulo_qpe_semantics`, giving the theorem `QPE_MMI_correct` (the probability of
+measuring `s_closest m k r` is at least `4/(π² r)`). It then states `Shor_correct_var` on top of it.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
@@ -232,10 +241,8 @@ theorem Shor_correct_var
       QPE_MMI_correct a' r' N' m' n' anc' k' f' h_b h_m h_w h_k)
     (fun r' N' h_pos h_le => phi_n_over_n_lowerbound r' N' h_pos h_le)
 
--- (removed 2026-06-09) Deprecated `theorem Shor_correct` deleted together with
--- the placeholder axioms `f_modmult_circuit{,_MMI,_uc_well_typed}` it consumed.
 -- The verified, axiom-free headline is
--- `FormalRV.BQAlgo.Shor_correct_verified_no_modmult_axioms` (SQIR-faithful
+-- `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms` (SQIR-faithful
 -- modular multiplier); the oracle-parametric statement is `Shor_correct_var`.
 
 end FormalRV.SQIRPort

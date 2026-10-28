@@ -1,61 +1,40 @@
-/-
-  FormalRV.Contract.Instances.CircIR
-  ──────────────────────────────────
-  The **SEMANTICS tier** of the `Circ` instance: the interpretations of
-  `FormalRV.Shor.Program.GateLang.Circ`, and the transports that need them.
-
-  This is the module that makes the contract vocabulary's IR-parameterisation
-  pay: `GateIR.lean` shows the obligations serve a second *gadget*, and this
-  shows they serve a second *IR*, with a genuinely different shape:
-
-  | | `Gate` | `Circ` |
-  |---|---|---|
-  | circuits | 5 constructors, reversible-classical | 18 constructors, incl. `H`/`Rz`/`measure`/`cif` |
-  | cost | a scalar `Nat` | a **vector** (`t`, `cliff`, `rot`, `meas`) … |
-  | cost domain | total | … that is **partial** — `prim`/`call`/`inv` have no cost |
-
-  Both are `CostModel C P` for the ONE `P`-polymorphic `CostBound`.  The repo
-  currently carries four unrelated cost abstractions (`Framework.CostModel`,
-  `Resource.HasResourceCount`, the pilot's own `CostModel`, and
-  `GateLang.Cost`); this instance is the demonstration that the generic one
-  subsumes at least the scalar and the vector case in a single relation.
-
-  ## Partiality is carried in the ORDER, not swallowed
-
-  `Circ.cost?` returns `Option Cost`: a `prim`, an un-inlined `call` or an
-  unresolved `inv` costs `none`, because an opaque named unitary must never
-  read as a silent zero (GateLang.lean §9).  Rather than discard that with
-  `.getD {}`, the cost model is valued in `Option Cost` under an order in which
-  **`none` is below nothing and above nothing**.  Consequently
-
-      CostBound (costModel …) Pre impl (some budget)
-
-  is UNSATISFIABLE for any program whose cost is undefined — the resource claim
-  simply cannot be stated about a circuit nobody can emit.  That is the
-  `#guard c.costDefined` discipline, promoted from a build-time check on one
-  program to a property of the obligation itself.  The order, the model and the
-  composition lemmas all live in `CircSyntax.lean`, since none of them mentions
-  a state space.
-
-  ## Where this module sits
-
-  The syntactic half of this instance — the layout predicates, the width
-  function, the cost model, and every composition lemma for them — is
-  `Contract/Instances/CircSyntax.lean`, one tier BELOW, because none of it
-  mentions an `Interp`.  It used to live here, which meant a layout certificate
-  had to import the `Circ` semantics to reach `confinedTo`;
-  `scripts/checks/check_layering.py` R10 flagged that as an upward edge and the split
-  is the repair.  Both files share the namespace `FormalRV.Contract.CircIR`, so
-  the split is invisible to consumers and importing `CircIR` still yields the
-  whole instance.
-
-  Like `GateIR`, this is an INSTANCE module and therefore sits above the IR it
-  instantiates.  `Contract.Obligation` and `Contract.Transfer` import nothing
-  from `FormalRV`; only the instance modules name `Circ`.
--/
 import FormalRV.Contract.Instances.CircSyntax
 import FormalRV.Contract.Instances.GateIR
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Semantic tier of the `Circ` contract instance
+
+This module gives `FormalRV.Shor.Program.GateLang.Circ` its interpretations for the contract vocabulary:
+`interp` over `Circ.applyNat` and `denoteInterp` over `Circ.denote`, with their sequential laws
+`sequential` and `denoteSequential`. It proves the loop rules for invariants (`denote_forRange_invariant`
+and its bounded and indexed forms), the frame theorems (`denote_frame`, `denote_frame_loadUnload`,
+`denote_frame_qubit_of_writeWires`), two-pass accumulation (`denote_two_pass_accumulates`) and frame
+preservation (`denote_preserves_family`). It ends where the `Circ` and `Gate` instances meet:
+`functionalCorrect_transport` and `returnsZero_transport` carry a certificate between a program and the
+`Gate` circuit that acts the same.
+
+## `Circ` beside `Gate`
+
+| | `Gate` | `Circ` |
+|---|---|---|
+| circuits | 5 constructors, reversible-classical | 18 constructors, including `H`, `Rz`, `measure`, `cif` |
+| cost | a scalar `Nat` | a vector (`t`, `toff`, `cliff`, `rot`, `meas`) |
+| cost domain | total | partial: a `prim` or an un-inlined `call` has no cost |
+
+Both are a `CostModel` for the one `P`-polymorphic `CostBound`. Partiality is kept in the order:
+`Circ.cost?` returns `Option Cost`, and on `Option Cost` the value `none` is comparable to nothing,
+so `CostBound (costModel …) Pre impl (some budget)` is unsatisfiable for any program whose cost is
+undefined (`no_costBound_of_undefined`); an opaque named unitary never reads as a silent zero.
+
+## Layering
+
+The syntactic half of the instance (layout predicates, width, the cost model and its order, and
+their composition lemmas) is `CircSyntax.lean`, one tier below, because none of it mentions an
+`Interp`. Both files share the namespace `FormalRV.Contract.CircIR`, so importing `CircIR` yields
+the whole instance. Like `GateIR`, this is an instance module and sits above the IR it
+instantiates; `Contract.Obligation` and `Contract.Transfer` do not name `Circ`.
+-/
 
 namespace FormalRV.Contract.CircIR
 
@@ -97,7 +76,7 @@ def sequential (env : VarEnv) (inState : Cfg → (Nat → Bool)) :
   toSeqOp := seqOp
   run_seq _ _ _ := rfl
 
-/-! ## §2. THE SECOND INTERPRETATION — `Circ.denote`
+/-! ## §2. The second interpretation — `Circ.denote`
 
 `Circ.applyNat` is not enough for a real program, and the gap is not marginal.
 
@@ -135,25 +114,20 @@ def denoteSequential (env : VarEnv) (aenv : ArrEnv) (inState : Cfg → DState) :
 /-- The honest static guard for this interpretation: `basisDefined` ALONE — `measure`, `cif` and
 array reads are inside this semantics' domain, unlike `applyNat`'s.  `basisDefined` is NOT a
 complete guard: its catch-all arm accepts `.Rz`, which `Circ.denote` erases (`.Rz _ _, s => s`).
-The guarded wrapper `Circ.denote?` that used to advertise this was deleted 2026-08-13 as dead
-code; the guard belongs at the call site, where the caller can also rule out `Rz`. -/
+There is no guarded wrapper; the guard belongs at the call site, where the caller can also rule out
+`Rz`. -/
 def denoteWellFormed : Cfg → Circ → Prop := fun _ c => c.basisDefined = true
 
 /-! ### §2b. THE LOOP RULE for the workspace column
 
-`Contract.Sequential` is BINARY (`Obligation.lean:363`), and until now there was no loop or fold
-rule for ANY ancilla obligation, in any IR — while every GE2021 gadget is a loop.  So the binary
-composition rules bought two-gadget composites and nothing more.
+`Contract.Sequential` is binary, so its composition rules give two-gadget composites only, while
+every GE2021 gadget is a loop.  This section gives the loop rule.
 
-UPDATED 2026-07-29.  The paragraph here used to say the gap closes in this module "rather than in
-`Transfer.lean`, because it is not a fact about the obligations: it is a fact about `Circ.denote`'s
-own `List.foldl`".  Half of that was right and half was wrong, and the wrong half cost a duplicate.
-What is `Circ`-specific is that all three loop constructors DENOTE as a left fold of the body's
-action over the trip range (`GateLang.lean:938–946`) — that part genuinely belongs here.  The
-induction over the fold is not `Circ`-specific at all, and GE2021 proved it a second time for the
-VALUE column, where an invariant is not the right shape.  Both inductions now live once in
-`Contract.Transfer` §4b (`invariant_foldRun`, `accumulates_foldRun`); this module supplies the
-`Circ`-side spelling and the three constructor arms.
+What is `Circ`-specific is that all three loop constructors denote as a left fold of the body's
+action over the trip range (`Circ.denote` in `GateLang.lean`), and that part belongs here.  The
+induction over the fold is not `Circ`-specific: it lives in `Contract.Transfer` §4b
+(`invariant_foldRun`, and `accumulates_foldRun` for the value column, where an invariant is not
+the right shape).  This module supplies the `Circ`-side spelling and the three constructor arms.
 
 Note what the step hypothesis demands: preservation **from an arbitrary state satisfying the
 invariant**, not merely from the loop's own entry state.  That is the price of a loop rule and it
@@ -530,28 +504,26 @@ theorem denote_frame_classical_needs_embedFree :
   · show (if (5 : Nat) = 5 then decide (0 + 100 = 100) else false) ≠ false
     simp
 
-/-! ### THE TARGET-ONLY FRAME — a register a circuit READS but never WRITES
+/-! ### The target-only frame — a register a circuit reads but never writes
 
-`denote_frame` is keyed on `Circ.wires`, which lists every wire a circuit MENTIONS — controls
+`denote_frame` is keyed on `Circ.wires`, which lists every wire a circuit mentions, controls
 included.  So it cannot express the commonest frame in a lookup-based circuit: *the address register
-is consulted as a CCX control and never driven, therefore it survives*.
+is consulted as a CCX control and never driven, therefore it survives*.  `Circ.writeWires`
+(`.CX _ b => [b]`, `.CCX _ _ c => [c]`, controls dropped) is that notion, and
+`denote_frame_qubit_of_writeWires` (below) is the frame keyed on it.  It is a sound
+over-approximation of the qubit writes:
 
-`Circ.writeWires` is exactly that notion (`.CX _ b => [b]`, `.CCX _ _ c => [c]`, controls dropped),
-and it is a SOUND OVER-APPROXIMATION of the qubit writes:
-
-* `.measure q _ => [q]` names the QUBIT, while `Circ.denote`'s measure arm writes only the classical
-  slot.  That is a known unsoundness of `writeWires` as a footprint key — and it points the SAFE
-  way here: `writeWires` claims MORE qubit writes than occur, so `p ∉ writeWires` still implies `p`
-  is undriven.  (It is exactly why the CLASSICAL half is false; `denote_frame_classical_needs_writeWires`
-  below exhibits that.)
+* `.measure q _ => [q]` names the qubit, while `Circ.denote`'s measure arm writes only the classical
+  slot.  As a qubit footprint this errs on the safe side: `p ∉ writeWires` still implies `p` is
+  undriven.  It is why the classical half is false; `denote_frame_classical_needs_writeWires`
+  exhibits that.
 * `.ctrl _ b => b.writeWires` over-approximates too: `denote` runs `b` only when the control is set.
 * `.H`, `.Rz`, `.prim`, `.call`, `.inv` are `[]` on both sides — `denote` sends all five to the
   identity.
 
-No `embedFree` guard is needed: the qubit component and `writeWires` shift together under `.embed`.
-That was only ever the classical half's problem. -/
+No `embedFree` guard is needed: the qubit component and `writeWires` shift together under `.embed`. -/
 
-/-! ### A FRAME THROUGH A LOAD/ACT/UNLOAD PALINDROME
+/-! ### A frame through a load/act/unload palindrome
 
 GE2021's shipped per-window body is `c₁ ⨾ c₂ ⨾ inner ⨾ c₂ ⨾ c₁` — two `copyWindowTo` calls that load an
 address zone, the lookup-add, then the same two calls unloading it
@@ -860,7 +832,7 @@ theorem applyNat_forRange_invariant (env : VarEnv) (v : String) (lo hi : GExpr) 
     (fun acc k => Circ.applyNat ((v, lo.eval env [] + k) :: env) b acc) s)
   exact foldl_invariant inv _ hstep _ s hs
 
-/-! ### THE REVERSIBLE RAIL WAS MISSING ITS BOUNDED AND INDEXED SPELLINGS
+/-! ### The reversible rail was missing its bounded and indexed spellings
 
 The `denote` rail has nine loop rules; the `applyNat` rail had exactly one — unbounded AND
 unindexed.  So a reversible gadget with an arithmetic invariant (one that says how far the loop has

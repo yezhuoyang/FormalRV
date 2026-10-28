@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Calls.FramedOperandNormalization
 import FormalRV.Compile.Lowering.Scoped.TargetReplayTransport
 
-/-! Normalize canonical protocol fields while preserving the full unchanged validity predicate.
-Redundant syntax is reconstructed consistently; arbitrary malformed protocols are not repaired
-or admitted by this theorem. A separate exact-shape gate checks that reconstruction. -/
+/-!
+# Canonical protocol normalization preserving validity
+
+This module normalizes canonical protocol fields while preserving the full unchanged validity predicate.
+A protocol is read into `Data` (`data`, `Data.protocol`), normalized by `Data.normal`, and `validity`
+and `compatible` show that normalization keeps validity and compatibility. Redundant syntax is
+reconstructed consistently; arbitrary malformed protocols are not repaired or admitted by this theorem.
+The separate exact-shape gate `shape` checks that reconstruction.
+-/
+
 namespace FormalRV.Compile.CanonicalProtocolNormalization
 
 open FormalRV.QParamQEC.Syntax

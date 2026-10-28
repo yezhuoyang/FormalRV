@@ -2,9 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade
 
 /-!
-The round's four label maps and sign phases, and the facts `round_chain` needs about
-them: which wires each map keeps, that each map and phase reads only wires off HalfA's record
-band, and the canonical reading of a label carrying the vent's record word.
+# Round's label maps and sign phases
+
+This module defines the round's four label maps and sign phases (`piA`, `piS`, `piB`, `phV`, `phB`) and the
+facts `round_chain` needs about them: which wires each map keeps, that each map and phase reads only wires off
+HalfA's record band (`piA_congr`, `piS_congr`, `piB_congr`, `phV_congr`, `phB_congr`), and the canonical
+reading of a label carrying the vent's record word (`canonV`). `RLink` and `SwapT` are the vent's placement
+and the swap's word map.
 -/
 
 set_option autoImplicit false

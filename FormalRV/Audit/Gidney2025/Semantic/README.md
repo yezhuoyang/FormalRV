@@ -58,7 +58,7 @@ This is a bound on the stated good-record event: the Ekerå–Håstad good-pair 
 
 | Stage | Read first | What is retained |
 |---|---|---|
-| Arithmetic | [Adders](Arithmetic/Adders/README.md), [modular operations](Arithmetic/Modular/README.md) | Values, carry cleanup and coherent phases |
+| Arithmetic | [Adders](Arithmetic/Adders/README.md), [modular operations](Arithmetic/Modular/README.md), [swap](Arithmetic/Swap/README.md) | Values, carry cleanup and coherent phases |
 | Lookup | [Lookup](Lookup/README.md), [power products](Arithmetic/PhaseProducts/README.md) | Address amplitudes and table agreement |
 | Loop 1 | [Coherent lookup-addition](Loops/Loop1/Coherent/README.md) | Discrete-log window invariant and canceled readout phase |
 | Loops 2–3 | [Compression](Loops/Loop2/Composition/README.md), [residue computation](Loops/Loop3/Coherent/README.md) | Modular values and recorded forward phases |

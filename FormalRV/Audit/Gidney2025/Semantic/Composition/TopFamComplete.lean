@@ -3,21 +3,23 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow3
 import FormalRV.QParamSpec.Basis.Probability.PureEventSqrt
 
 /-!
-Completeness of the top's readout (finding S2, stage 6, towards theorem T6).
+# Completeness of the top's readout
 
+This module proves the completeness of the top's readout (finding S2, stage 6, towards theorem T6).
 After the approximate modexp the top runs four commands: the measured accumulator, the gradient
-preparation and the two readouts. `TopFamChain.fam_chain_inv` gives, for any family `(S, a, L)`
-of admitted labels, the family of each branch `M` of the two readout words; its vector is
-`famVec u S a L M`.
+preparation and the two readouts. `TopFamChain.fam_chain_inv` gives, for any family `(S, a, L)` of
+admitted labels, the family of each branch `M` of the two readout words, whose vector is
+`famVec u S a L M`. `fam_complete` shows that, summed over the readout words, the squared norms of the
+branch vectors are the squared norm of the family's own vector.
 
-`fam_complete`: summed over the readout words, the squared norms of the branch vectors are the
-squared norm of the family's own vector. The four commands are run on the family's pure state;
-each preserves the trace (`readout_trace`: the measured accumulator and the two readouts are
-well-formed programs, `c_eval_trace_preserving`; the gradient preparation is a unitary), and the
-output's trace is the sum of its branches' traces (`TopDist.event_branches`), each the trace of
-the branch's family (`fam_branch_trace`). No property of the readout phases is used, and the
-labels need not be distinct: this is the statement that the readout is a complete measurement,
-on every vector the labels span.
+## The proof
+
+The four commands are run on the family's pure state. Each preserves the trace (`readout_trace`: the
+measured accumulator and the two readouts are well-formed programs, `c_eval_trace_preserving`; the
+gradient preparation is a unitary, `trace_gpCom`), and the output's trace is the sum of its branches'
+traces (`TopDist.event_branches`), each the trace of the branch's family (`fam_branch_trace`). No
+property of the readout phases is used, and the labels need not be distinct: this is the statement
+that the readout is a complete measurement, on every vector the labels span.
 -/
 
 set_option autoImplicit false

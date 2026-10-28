@@ -1,32 +1,26 @@
-/-
-  FormalRV.QParamSpecSys.Laws
-  ───────────────────────────
-  General laws for resolution, resource comparisons, sorting and timing windows.
-  Each theorem states the assumptions needed by its particular projection. Service durations are
-  positive; instantaneous release declarations are treated separately. Synthetic regressions live
-  in ControlTests, while actual artifact checks live in Examples/SystemDemos/ResourceControls.
-
-  ## The two halves
-
-  * **§1 — RESOLUTION.**  `resolved` is the object every column is taken on, so the first thing to
-    establish is that resolving is the right thing to do: that it is a no-op on a program with no
-    calls, and that resolution therefore reaches a fixed point rather than drifting with fuel.
-  * **§2 — THE OBLIGATION.**  `machineFits` is `demand ≤ supply` over a table of keys.  What a
-    reader needs from it is that it is MONOTONE — a listing that fits a machine fits a bigger one —
-    and that its failures are NAMED rather than merely counted.
-
-  House rule: definitions live in `Spec.lean`, proofs here (spec ⟂ proof).
--/
 import FormalRV.QParamSpecSys.Core.Spec
 import FormalRV.QParamSpecSys.Core.Schedule
 import FormalRV.QParamSpecSys.Core.Bounds
 import FormalRV.Verifier.ProofGate
 
+/-!
+# Laws for resolution, resource comparison, sorting and timing windows
+
+This module proves general laws for the system-program spec layer. Resolution is a no-op on a program
+with no calls (`resolve_id_of_noCall`), `machineFits` is `demand ≤ supply` over a key table
+(`machineFits_iff_no_oversupply`), and the sweep's peak bounds the load at every instant
+(`loadAt_le_peakSpec`), with `sortBy` a sorted permutation (`sortBy_perm`, `sortBy_sorted`). The timing
+model has positive durations and nondegenerate windows (`windows_nondegenerate`,
+`bank_windows_nondegenerate`), with degenerate windows treated as a side condition, and for the space
+dimension `occDisjoint_tail` shows that the disjointness check `occDisjoint` passes on every tail of a
+list it accepts.
+-/
+
 namespace FormalRV.QParamSpecSys.Laws
 
 open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSpecSys
 
-/-! ## §1. RESOLUTION.
+/-! ## §1. Resolution.
 
 THESE ARE THE THEOREMS THAT MAKE `resolved` THE RIGHT OBJECT TO PRICE.  `Spec.lean` argues in
 prose that a cost is only meaningful on a program with `hasCall = false`; these are that argument as
@@ -87,7 +81,7 @@ theorem resolve_id_of_noCall (G : List SysGadget) :
       rw [resolve_succ, resolveStep_id_of_noCall G (recursiveNames G) p h]
       exact ih p h
 
-/-! ## §2. THE OBLIGATION — `demand ≤ supply`.
+/-! ## §2. The obligation — `demand ≤ supply`.
 
 `machineFits` is a `Bool` and `overSupply` is the list of failures.  A checker that returns only
 the `Bool` reports THAT a listing does not fit; these say the failure list is the reason, and that
@@ -129,7 +123,7 @@ theorem overSupply_entries_really_fail (P : SysParams) (env : String → Nat) (p
         · simp only [hle, if_neg, not_false_iff] at hkv
           cases hkv; exact hle
 
-/-! ## §3. SOUNDNESS — WHAT `peak ≤ supply` ACTUALLY BUYS.
+/-! ## §3. Soundness — what `peak ≤ supply` actually buys.
 
 **EVERY COLUMN IN THIS LAYER IS A SWEEP LINE, AND A SWEEP LINE IS AN ALGORITHM, NOT A MEANING.**
 `machineFits` says `peakOf ≤ supply`.  What a reader needs that to mean is the PHYSICAL statement —
@@ -277,26 +271,22 @@ theorem loadAt_le_peakSpec (w : SysOp → Nat) (ws : List Window) (t : Nat) :
         le_foldl_max (ws.map (fun z : Window => loadAt w ws z.1)) 0 (loadAt w ws x.1) hmem
       exact Nat.le_trans hsum hle
 
-/-! ## §3b. WHAT IS *STILL* NOT PROVED, STATED PLAINLY.
+/-! ## §3b. What is not proved.
 
-`loadAt_le_peakSpec` is the soundness of the SPECIFICATION.  It does **not** yet say that the
-`peakOf` a listing's `spec { … }` block declares bounds the load, because that needs
+`loadAt_le_peakSpec` is the soundness of the specification.  It does not say that the `peakOf` a
+listing's `spec { … }` block declares bounds the load, because that needs
 
     peakOf w ws = peakSpec w ws
 
-— that the SWEEP computes the semantic maximum.  This section named three prerequisites for it:
-`sortBy` a permutation, `sortBy` sorted by the key, and the running-sum invariant that keeps `Nat`
-subtraction from truncating when an end is processed before its start.
+— that the sweep computes the semantic maximum.  Its prerequisites are `sortBy` a permutation,
+`sortBy` sorted by the key, and the running-sum invariant that keeps `Nat` subtraction from
+truncating when an end is processed before its start.
 
-**THE FIRST TWO ARE NOW PROVED (§3c), AND THE THIRD TURNS OUT TO BE A HYPOTHESIS RATHER THAN A
-LEMMA (§3d).**  The truncation is not an artefact to be argued away: it is REACHABLE, and where it
-is reached the sweep genuinely disagrees with the load.  §3d exhibits that, proves the exact
-hypothesis that excludes it, and proves the corpus satisfies the hypothesis.
-
-⇒ **SO THE CHAIN IS: `peakSpec` PROVED SOUND (§3); `sortBy` PROVED A SORTED PERMUTATION (§3c); the
-non-degeneracy side-condition PROVED TO HOLD ON EVERY LISTING AT `d ≥ 1` (§3d); and the final
-`peakOf = peakSpec` STILL CHECKED, NOT PROVED.**  What remains is the fold invariant alone.
-Nothing below claims otherwise. -/
+The first two are proved (§3c).  The third is a hypothesis rather than a lemma (§3d): the
+truncation is reachable, and where it is reached the sweep disagrees with the load
+(`peakOf_ne_peakSpec_on_degenerate`); §3d proves the hypothesis that excludes it and that every
+listing satisfies it at `d ≥ 1`.  The final `peakOf = peakSpec` is checked, not proved: what
+remains is the fold invariant alone. -/
 
 /-! ## §3c. `sortBy` IS A SORTED PERMUTATION — the two prerequisites §3b named.
 
@@ -404,7 +394,7 @@ theorem sortBy_sorted (le : α → α → Bool)
   rw [List.pairwise_reverse]
   exact foldl_insertDesc_pairwise le htot htrans l [] (by simp)
 
-/-! ## §3d. THE THIRD PREREQUISITE IS A SIDE-CONDITION, AND IT IS REACHABLE.
+/-! ## §3d. The third prerequisite is a side-condition, and it is reachable.
 
 **A ZERO-LENGTH WINDOW BREAKS THE SWEEP, AND `Nat` SUBTRACTION IS WHY.**  At equal time the sweep
 processes ENDS BEFORE STARTS — `peakOf`'s own comment calls that ordering load-bearing, and it is:
@@ -593,7 +583,7 @@ theorem bank_holds_are_atomic :
 of `Compile.route_hold_grows_with_arity`.  Routing two qubits and routing five cost the same. -/
 theorem route_is_constant (P : SysParams) : opHoldNs P .route = P.routeLatencyNs := rfl
 
-/-! ## §3f. THE SIDE-CONDITION, DISCHARGED BY THE ARTIFACT.
+/-! ## §3f. The side-condition, discharged by the artifact.
 
 §3d proved that positive atomic latencies exclude the degenerate window that makes the sweep
 disagree with the load.  §3e proved that the block the corpus carries parses to a specific
@@ -649,7 +639,7 @@ theorem occDisjoint_tail :
   simp only [occDisjoint, Bool.and_eq_true] at h
   exact h.2
 
-/-! ## §4. THE GATE. -/
+/-! ## §4. The gate. -/
 
 #verify_clean resolve_zero
 #verify_clean resolve_succ

@@ -1,30 +1,19 @@
-/-
-  FormalRV.Shor.WindowedLookupAdd — Phase D, the faithful lookup-ADDITION gate.
-
-  Gidney 1905.07682 l.276 defines `a += T[b]` as exactly three steps:
-    "compute a table lookup with classical data `T` and quantum address `b` into a
-     temporary register, then add the temporary register into `a`, then uncompute
-     the table lookup."
-
-  We realize this FAITHFULLY by reusing the two already-proven components verbatim:
-    * the table read  = `BQAlgo.unary_lookup_multi_iteration` (the babbush2018
-      unary-iteration QROM the paper cites at l.160-197; correctness
-      `BQAlgo.Lookup.unary_lookup_iteration_correct`),
-    * the addition    = `BQAlgo.cuccaro_n_bit_adder_full` (the Cuccaro ripple adder
-      the 8-hours paper specifies; correctness `cuccaro_n_bit_adder_full_correct`).
-
-  `lookupAddGate = read ; add ; read` — the second read UNCOMPUTES the temp (a
-  table read XORs `T_a`, so doing it twice clears the word register; l.190-197
-  "for nonzero output it XORs, making the op its own inverse").
-
-  This file defines the gate matching the paper and proves its resource
-  decomposition; the per-step value-correctness is the composition of the two cited
-  component theorems (see the `lookupAddGate` docstring), and the multi-window value
-  identity is the proven `WindowedArith.windowedLookupFold_modProductAdd`.
--/
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupDefinitions
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Arithmetic.Windowed.WindowedArith
+
+/-!
+# Lookup-addition gate for the windowed multiplier
+
+This module defines the lookup-addition `a += T[b]` of Gidney (arXiv:1905.07682, l.276) as read, add,
+read: `lookupRead` is the babbush2018 unary-iteration QROM `unary_lookup_multi_iteration` over the
+per-address data `lookupIters` (built from `addrFlips` and `wordCnots`), the add is the Cuccaro adder
+`cuccaro_n_bit_adder_full`, and the second read uncomputes the temporary word register, since a table read
+XORs `T_a`. `lookupAddGate` is the composed gate, and `lookupAddGate_tcount` proves its resource
+decomposition: two reads plus `14 · adderLen` T gates for the add. The gate's docstring argues its value
+correctness from `Lookup.unary_lookup_iteration_correct` and `cuccaro_n_bit_adder_full_correct`, and the
+multi-window value identity is `WindowedArith.windowedLookupFold_modProductAdd`.
+-/
 
 namespace FormalRV.Shor.WindowedLookupAdd
 

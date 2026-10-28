@@ -5,7 +5,6 @@ import FormalRV.Examples.Shor.GroundEndpoint
 import FormalRV.Examples.Shor.SourceContract
 import FormalRV.Examples.DJ.GroundEndpoint
 import FormalRV.Examples.CompilerExport.AllFixtures
-import FormalRV.Examples.SystemResources.All
 import FormalRV.Examples.FrameTraversal.Inputs
 import FormalRV.Examples.CompilerExport.InjectionBridgeControls
 import FormalRV.Examples.CompilerExport.QuarterCapsuleControls
@@ -200,7 +199,7 @@ import FormalRV.Examples.CodePhases.ReaderPrinter
 /-!
 # Build target `FormalRV.Targets.Examples`
 
-Regression examples and compiler fixtures: every example module that `FormalRV.lean` listed before the target split of 2026-10-02.
+Regression examples and compiler fixtures: the example modules under `FormalRV/Examples`.
 
 Build it with `lake build FormalRV.Targets.Examples`. It is part of `FormalRV.Targets.All`, not of the default target.
 -/

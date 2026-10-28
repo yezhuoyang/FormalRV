@@ -1,9 +1,17 @@
 import FormalRV.Compile.NativePlan.Resource.NativeResourceRegions
 
-/-! Finite native call graphs. Regions use declared body references; the file constructor
-must close every reference before the generic decoder induction supplies resource bounds.
-Positive recursive ranks are propagated from checked loop bounds, never supplied by callers.
+/-!
+# Finite native call graphs
+
+This module builds finite native call graphs. A `Contract` for a region uses declared body references (`lift`,
+`join`, `seams`, `guarded`, `optional`, `ranged`, `descending`), and `graph`, `call` and `generate` produce
+the call obligations from native summaries and the actual enclosing loops. The file constructor must close
+every reference (`ClosedGraph`, `close`) before the generic decoder induction supplies resource bounds
+(`Certificate`, `certify`, `Certificate.resources`). Positive recursive ranks are propagated from checked loop
+bounds (`Enabled`, `loop_enabled`), never supplied by callers. `FileCertificate` with `certifyFile`,
+`FileCertificate.resources` and `FileCertificate.physical_storage` is the file endpoint.
 -/
+
 namespace FormalRV.Compile.NativeResourceGraph
 open FormalRV.QParamQEC.Syntax TranslationValidation NativeLoweringPlan
 open NativePlanReservations NativePlanWindows

@@ -3,8 +3,17 @@ import FormalRV.Examples.LocalProtocols.Collision
 import FormalRV.Examples.LocalProtocols.LP2
 import FormalRV.Examples.EmittedExtraction.Nested
 
-/-! D2 checks actual native artifacts. Mutations are deliberate negative tests, except the
-merged-type collision, which reproduces the compiler output captured before the repair. -/
+/-!
+# D2 local protocol contracts of native artifacts
+
+This module checks D2 local protocol contracts on actual native artifacts: `collision_contract`,
+`lp2_contract` and `steane_contract`. Mutations are deliberate negative tests (changed signs and
+supports, wrong merged bases, wrong preparation species, basis and width), except the merged-type
+collision, which reproduces an earlier compiler output: `old_selection_missed_collision` shows that the
+old declarations (`oldDeclarations`) miss it, and `collision_refused` and `ambiguous_merged_type_refused`
+refuse it.
+-/
+
 namespace FormalRV.Examples.LocalProtocols.Audit
 open FormalRV.Compile FormalRV.QParamQEC.Syntax NativeLoweringPlan
 noncomputable section

@@ -6,8 +6,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.OnePrime
 
 /-!
-The parsed call `gOnePrime(i, cb)` lowers to the unit's body, call by call, and the framed row
-holds at that lowered command.
+# The parsed `gOnePrime` call lowers to the unit's body
+
+This module shows that the parsed call `gOnePrime(i, cb)` lowers to the unit's body `bodyR`, call by call
+(`op_call_lower`), and that the framed row holds at that lowered command (`op_row_R`).
 -/
 
 set_option autoImplicit false

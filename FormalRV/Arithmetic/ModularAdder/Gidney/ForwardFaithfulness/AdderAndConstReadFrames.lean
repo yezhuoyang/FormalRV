@@ -1,8 +1,21 @@
-/- ForwardFaithfulness — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.RippleCarryAdder
 import Mathlib.Data.Nat.Bitwise
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase
+
+/-!
+# Gidney adder frames and the dirty-flag modular adder's target
+
+This module proves frame lemmas for the patched Gidney adder and the constant-add gates and uses them for
+the target of the dirty-flag modular adder. The forward, reverse-patched and full patched adders preserve
+every position at or above `3 * w` (`gidney_adder_full_faithful_no_measurement_patched_preserves_above`),
+and `addConstGate` and `subConstGate` preserve positions above the block and the gap positions. The strong
+normal forms `addConstGate_modAdd_step1_state_eq` and `subConstGate_modAdd_step2_state_eq` give the full
+state after the first two pipeline steps as an `adder_input_F` form, and
+`modAddConstGate_dirtyFlag_target_decode` shows that `modAddConstGate_dirtyFlag`, which leaves its
+out-of-band flag dirty, decodes its target to `(x + c) % N`. It is the first part of
+`Gidney.ForwardFaithfulness`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -134,12 +147,12 @@ theorem subConstGate_preserves_gap_target
   apply subConstGate_preserves_above_actual
   unfold target_idx; omega
 
-/-! ### Strengthened state normalization (Tick 1 Deliverable C)
+/-! ### Strengthened state normalization
 
-With the gap-position frame closed, the per-position state assertions
-now extend to FULL extensional equality between the post-gate state
-and the canonical `adder_input_F` form of the new value.  This is the
-strong normal-form required to chain into the next gate. -/
+With the gap-position frame, the per-position state assertions extend
+to full extensional equality between the post-gate state and the
+canonical `adder_input_F` form of the new value.  This is the strong
+normal form required to chain into the next gate. -/
 
 /-- **Strong normal-form for step 1**: `addConstGate (bits + 1) c`
 applied to the clean input `adder_input_F (bits + 1) 0 x` produces a
@@ -221,7 +234,7 @@ theorem subConstGate_modAdd_step2_state_eq
       unfold adder_input_F
       rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
 
-/-! ## Tick 2 — Dirty-flag modular add-constant target theorem
+/-! ## Dirty-flag modular add-constant target theorem
 
 With the strong normal-forms `addConstGate_modAdd_step1_state_eq` and
 `subConstGate_modAdd_step2_state_eq` in hand, we can now chain the
@@ -287,7 +300,7 @@ theorem conditionalAddConstGate_target_bit
                               bits (if flag then N else 0) y hbits h_c_lt hy
   rw [h_target i hi, Nat.add_comm]
 
-/-- **Tick 2 HEADLINE**: the dirty-flag modular add-constant gate
+/-- **Dirty-flag target decode**: the dirty-flag modular add-constant gate
 decodes its target register (low `bits` bits) to `(x + c) mod N`. -/
 theorem modAddConstGate_dirtyFlag_target_decode
     (bits N c x flagIdx : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)

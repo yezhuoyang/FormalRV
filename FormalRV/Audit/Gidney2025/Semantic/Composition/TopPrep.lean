@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftBr
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCanon
 
 /-!
-The framed `gGradientPrep` row as the entry into the gradient frame. The row, polarized over its
-amplitude table, sends a pair of members with a clear gradient band to the pair dressed by the
-fixed gradient unitary `gU`; read in the frame, the stage moves no label.
+# Gradient preparation as the entry into the gradient frame
+
+This module reads the framed `gGradientPrep` row as the entry into the gradient frame. The row,
+polarized over its amplitude table, sends a pair of members with a clear gradient band to the pair
+dressed by the fixed gradient unitary `gU` (`gp_vec`, `gp_row`, `gp_pair`); read in the frame `frameP`,
+the stage moves no label (`prep_stage`).
 -/
 
 set_option autoImplicit false

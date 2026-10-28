@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundRow
 
 /-!
-The round row read by a caller. On the pair of any two of its members the lowered
-round acts, with its record band forgotten, as the pair of their `ensures` labels times their
-phases; read from the round's parsed row alone by polarization.
+# Round row on pairs of its members
+
+This module reads the round row from a caller. On the pair of any two of its members the lowered round acts,
+with its record band forgotten, as the pair of their `ensures` labels times their phases (`rdR_members`), read
+from the round's parsed row alone by polarization; `rdR_family` is the row on its whole family at one
+amplitude table.
 -/
 
 set_option autoImplicit false

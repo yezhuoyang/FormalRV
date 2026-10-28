@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalCorrect
 
-/-! Generated headers, declarations and whole-file scope for arbitrary sequence/guard nesting.
-This extends local file construction without assuming successful output scope validation. -/
+/-!
+# Generated QEC file of hierarchical lowering
+
+This module generates headers, declarations and whole-file scope for arbitrary sequence and guard nesting:
+`Result.file` builds the file, `generated_header` and `scope_checked` prove its header and scope, and
+`file_correct` returns a `FileReceipt`. It extends local file construction without assuming successful output
+scope validation.
+-/
+
 namespace FormalRV.Compile.HierarchicalLowering
 
 open FormalRV.QParamPPM

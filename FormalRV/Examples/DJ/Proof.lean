@@ -1,17 +1,3 @@
-/-
-  FormalRV.Examples.DJ.Proof — **DEUTSCH–JOZSA, BOUND TO THE CORPUS FILE.**
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
-  dependency. After editing `DJ.prog`, change THIS file (not just `touch` it: lake hashes
-  content) or the constants below silently keep the OLD parse.
-
-  WHAT THIS FILE IS FOR.  `FormalRV/QParamSpec/DJ.lean` proves the Deutsch–Jozsa lane end to end
-  (9 of 9 obligations, `dj_channel` at abstract `dim`/`env`).  This file's job is to bind that
-  result to `DJ.prog` — and §2 below is the measurement that says exactly what stands between
-  them, because it is NOT what the two files' text suggests.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 -- §7's Born column: `recWires` + `bandProj_recWires_support` — the record-band fold both lanes
@@ -21,6 +7,19 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
 -- for `djOracle_lower` — `DJ.prog` `use`s the primer, so its oracle IS the primer's.
 import FormalRV.Examples.Primer.Proof
+
+/-!
+# Deutsch–Jozsa bound to the corpus file `DJ.prog`
+
+This module binds the Deutsch–Jozsa result of `FormalRV/QParamSpec/DJ.lean` to `FormalRV/Examples/DJ/DJ.prog`: it
+reads the program, gadgets and spec from the file (`prog_env`, `prog_def`, `qparmspec_def`), measures where the
+parse differs from `DJLegacy.prog` (the record base, `recBase_agree`), and lowers it piece by piece by reusing the
+primer's oracle (`djGadgets_eq_primer`, `djProgC_lower`). It proves the channel `djC_channel`, the spec triple
+`djC_correct` with the satisfiability witness `djC_row_is_satisfiable`, and the `outcomes` column `djC_outcomes`
+(`Pr[c[0,n) = a] = 1`). Lake does not track `DJ.prog`, so after editing it this file must change for the constants
+to be re-parsed.
+-/
+
 open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.DJ
@@ -31,7 +30,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
+/-! ## §1 The program and spec halves, from the file -/
 
 prog_env djGadgets from "FormalRV/Examples/DJ/DJ.prog"
 prog_def djProgC from "FormalRV/Examples/DJ/DJ.prog"
@@ -97,7 +96,7 @@ theorem recBase_disagree_without_rec (env : VarEnv) (h : (GExpr.var "rec").eval 
   show 0 + (GExpr.var "n").eval env [] + 1 = (GExpr.var "n").eval env [] + 1
   omega
 
-/-! ## §3 THE SPEC HALF, PINNED
+/-! ## §3 The spec half, pinned
 
 **`dj`'s `ensures` IS A BARE WRITER**, so `Assertion.asWriter` returns `some` and `specTriple`
 takes the `satisfiesWriter` (band-STABILISATION) branch — **NOT** the state-equality arm the §14
@@ -182,7 +181,7 @@ theorem djC_oracle_lower0 (dim : Nat) (env : VarEnv) (f : Nat) :
   simp only [Nat.zero_add]
   rfl
 
-open FormalRV.Examples.DJ.Spec in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis in
 /-- **THE WHOLE CORPUS PROGRAM, LOWERED**, at abstract `dim` and `env` — six components,
     every one of them borrowed.  This is `FormalRV.Examples.DJ.Spec.djProg_lower_eq`'s shape with the record base at
     `n + 1` instead of `rec + n`, which §2 measured as the ONLY difference between the two
@@ -234,7 +233,7 @@ theorem djProgC_lower {dim : Nat} (env : VarEnv) :
           (FormalRV.QParamSpec.lower_seq_eq [] (djC_hBand_lower dim env 57)
             (djC_record_lower dim env 54)))))
 
-/-! ## §5 THE CHANNEL
+/-! ## §5 The channel
 
 `DJ.lean`'s `dj_channel` looked like it depended on `djGenv`/`djProg`; the dependency was ONE
 rewrite. `dj_channel_lowered` is the same theorem over the LOWERED form and an arbitrary record
@@ -244,7 +243,7 @@ The record base must sit STRICTLY above the data band. At `rb = n` the first rec
 `|−⟩` wire. Here `rb = n + 1`, which is the tightest value that works, and it is forced by the
 corpus header `program dj[q: n + 1, c: n]` rather than chosen. -/
 
-open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
 /-- **THE WHOLE CORPUS CHANNEL, AT ABSTRACT `dim`, `n`, `a`.**  On `|0…0⟩` the program
     leaves a `|−⟩` on the target with the SECRET written on the record band.
 
@@ -269,13 +268,13 @@ theorem djC_channel (dim : Nat) (env : VarEnv)
   subst hCe
   exact dj_channel_lowered dim env (djN env + 1) hn hnd (by omega) (by omega)
 
-/-! ## §6 `dj` MEETS ITS SPEC
+/-! ## §6 `dj` meets its spec
 
 This is the `satisfiesWriter` branch, NOT a §14 driver (§3).  The `ensures` writer names two
 bands and the output state must be STABILISED by both: `|0⟩_q[0,n)` because the correction loop
 resets every data wire, and `|−⟩_q[n]` because the target never left that eigenspace. -/
 
-open FormalRV.Examples.DJ.Spec Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis Matrix in
 /-- a projector that supports `minusAt` supports its density. -/
 private theorem minusAt_outer_support {dim : Nat} (cw : Nat)
     (P : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (f : Nat → Bool)
@@ -283,14 +282,14 @@ private theorem minusAt_outer_support {dim : Nat} (cw : Nat)
     P * (minusAt dim cw f * (minusAt dim cw f)ᴴ) = minusAt dim cw f * (minusAt dim cw f)ᴴ := by
   rw [← Matrix.mul_assoc, h]
 
-open FormalRV.Examples.DJ.Spec Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis Matrix in
 /-- the `|−⟩` factor: `pmMat true` padded at the target IS `minusProj`. -/
 private theorem pmMat_pad_eq_minusProj (dim cw : Nat) :
     pad_u dim cw (pmMat true) = minusProj cw dim := by
   rw [minusProj_eq_pad]
   simp [pmMat]
 
-open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
 /-- **THE DEUTSCH–JOZSA PROGRAM MEETS ITS CORPUS SPEC**, ∀ `dim`, ∀ `n`, ∀ secret `a`.
 
 Every ingredient is borrowed: `djC_channel` for the state, `minusProj_minusAt` for the `|−⟩`
@@ -370,7 +369,7 @@ theorem djC_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
   rw [Matrix.mul_assoc, hmin]
   exact hband
 
-open FormalRV.Examples.DJ.Spec in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis in
 /-- **THE ANTI-VACUITY WITNESS.**  `djC_correct` takes five hypotheses AND a lowering; all six
     are inhabited at `n = 1`, `a = 1`, `dim = 3` (the smallest `dim` its own `hfit` admits).  The
     lowering is not assumed — `djProgC_lower` supplies it, so the row is a theorem about a REAL
@@ -389,20 +388,16 @@ theorem djC_row_is_satisfiable (de : DefEnv) (F : Nat) :
     refine valN_var _ _ _ _ _ ?_
     simp [Ctx.lookupVar]
 
-/-! ## §7 THE `outcomes` COLUMN — `Pr[ c[0,n) = a ] = 1`
+/-! ## §7 The `outcomes` column — `Pr[ c[0,n) = a ] = 1`
 
-**WHY THIS IS A SEPARATE THEOREM AND NOT PART OF `djC_correct`.**  `specTriple` conjoins
+**Why this is a separate theorem and not part of `djC_correct`.**  `specTriple` conjoins
 `requires`/`assumes`/`ensures` and stops; `outcomes` has its own predicate, `Meaning.specOutcomes`.
-So `djC_correct` — which is a `specTriple` — proves the STATE half of this block and says nothing
-about the measurement statistics, even though the statistics are the POINT of Deutsch–Jozsa.  I
-closed that row on 2026-08-23 without flagging the gap and caught it two turns later by counting
-`outcomes` lines; `scripts/surveys/survey_basis_rows.py` now prints the offenders by name.
+So `djC_correct` — which is a `specTriple` — proves the state half of this block and says nothing
+about the measurement statistics, even though the statistics are the point of Deutsch–Jozsa.
 
-**THE FIX IS THIS THEOREM, NOT A WIDER `specTriple`.**  Folding `specOutcomes` into `specTriple`
-is the owner's stated preference and is a live task, but it is a change to a shared core file with
-two `useq` composition rules over it (`QParamCompose:518`, `:583`), each of which would need a new
-`B.outcomes = B2.outcomes` side condition.  This theorem is what such a fold would CITE, so it is
-worth having either way, and the row's Born line stops being unproved today.
+Folding `specOutcomes` into `specTriple` would change a shared core file with two `useq`
+composition rules over it, each of which would need a new `B.outcomes = B2.outcomes` side
+condition; this theorem is what such a fold would cite.
 
 **THE ROUTE IS DJParsed's, TRANSPLANTED — SIX STEPS, EVERY ONE BORROWED.**  `djC_channel` for
 the state; `recBandAssign_rec` for what the record band picked up; `proj_minusAt_eq` for the
@@ -419,7 +414,7 @@ theorem djC_outcomes_pin :
       = Outcomes.prCmp (Band.range Space.c (SExpr.lit 0) (SExpr.var "n")) (SExpr.var "a")
           CmpOp.eq (SExpr.lit 1) := rfl
 
-open FormalRV.Examples.DJ.Spec in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis in
 /-- The record band of `DJ.prog` is `[n+1, n+1+n)` — the corpus program's record base is `n+1`,
     NOT the shipped lane's `rec + n` (§2).  `hRec` is a HYPOTHESIS on the caller's `Ctx` because
     `Ctx.rbase` is a field, not a lookup of a variable called `rec` (`QParamAst:72`). -/
@@ -432,7 +427,7 @@ theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)
     if_pos, valN_toN hNc, valN_toN (valN_lit de F c 0)]
   simp
 
-open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
 /-- **THE DEUTSCH–JOZSA PROGRAM'S RECORD BAND READS THE SECRET WITH PROBABILITY 1**, ∀ `dim`,
     ∀ `n`, ∀ secret `a` — the corpus block's `outcomes` line, as the parsed obligation. -/
 theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
@@ -475,7 +470,7 @@ theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv
     bandReadsProb_of_support dim _ _ ρ hsupp, hρ, trace_minusAt dim n (by omega) g]
   simp [CmpOp.relR, SExpr.evalF]
 
-open FormalRV.Examples.DJ.Spec FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
 /-- **ANTI-VACUITY FOR THE BORN COLUMN**, at `n = 1`, `a = 1`, `dim = 3`, with the lowering
     supplied rather than assumed.  `a = 1` again, not `0`: at `a = 0` the record band reads all
     zeros and `Pr[…] = 1` would hold of a program that never ran the oracle. -/
@@ -498,5 +493,3 @@ theorem djC_outcomes_is_satisfiable (de : DefEnv) (F : Nat) :
     simp [toN, toI]
 
 end FormalRV.Examples.DJ
-
--- reparse-2026-09-01b

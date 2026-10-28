@@ -1,8 +1,16 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalQuarterDiscard
 import FormalRV.QParamPPM.T.TProjectionBridge
 
-/-! The corrected T-prefix channel for the complete canonical reset, including old-one
-storage. The Y carrier is a mathematical reference on the same wire, not an emitted service. -/
+/-!
+# Corrected T-prefix channel for the canonical reset
+
+This module proves the corrected T-prefix channel for the complete canonical T reset, including old-one
+storage. `yReference` is a Y carrier on the same wire used as a mathematical reference, not an emitted
+service; `t_factor` and `y_factor` factor the two reset Kraus terms, and `corrected_sum` sums the corrected
+branches. `branch_channel` and `branch_discard` give the channel with and without the helper, each with a
+version for compatible source axes (`branch_channel_compatible`, `branch_discard_compatible`).
+-/
+
 namespace FormalRV.Compile.CanonicalTResetChannel
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation

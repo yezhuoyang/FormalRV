@@ -11,7 +11,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.VentCorrect
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.TransplantedLeafSpecs
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TwoSemanticsBridge
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareComparePlacement
+import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Gradient
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometry
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Channel
@@ -19,17 +19,25 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Lo
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerHandoff
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerInvariant
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3ValueArithmetic
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2ParentIntended
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3TableMeaning
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2OuterInvariant
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Call
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Semantic
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2WorkAdmission
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2TargetDensity
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2InputExact
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Condition
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Callees
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2DefEnv
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Physical
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentCall
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3WriterAlgebra
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Frame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2Input
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StateCore
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4CompareCoherent
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4FiveCalleeRows
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Compare
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4AddBackRows
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4ConditionalRows
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutGraphRetain
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointEndToEnd
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.StochasticSuccess
@@ -46,18 +54,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointMaskedState
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftKernel
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopAssumption2Faithful
 import FormalRV.Audit.Gidney2025.Resource.Runtime.HierarchicalRuntime
+import FormalRV.Audit.Gidney2025.Semantic.Composition.FullSemanticCorrectness
 
 /-!
 # Build target `FormalRV.Targets.Gidney2025`
 
-The Gidney 2025 paper audit: the modules of `FormalRV/Audit/Gidney2025` that `FormalRV.lean` listed before the target split of 2026-10-02,
-plus the lane's compilation and validation tops, which no aggregator imported before.
+The Gidney 2025 paper audit: the modules of `FormalRV/Audit/Gidney2025`, plus the lane's compilation and validation tops,
+which no other aggregator imports.
 
-Since 2026-10-10 it also builds the compilation and validation modules that the paper's Compilation README lists as
-checked guarantees (`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its paper point, which no
-aggregator imported before (docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S5).
+It also builds the compilation and validation modules that the paper's Compilation README lists as checked guarantees
+(`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its paper point, which no other aggregator
+imports.
 
-Since 2026-10-11 it also builds the derivation of the S2 repair's stage 6 (docs/design/GIDNEY2025_S2_REPAIR.md, §4c): the general
+It also builds the derivation of the S2 repair's stage 6 (docs/design/GIDNEY2025_S2_REPAIR.md, §4c): the general
 residue arithmetic `FormalRV.Shor.Program.Gidney2025Residue{CRT,Distance,Deviation}` (theorems T2 and T3) and the window residues
 `Primes/HoareResidueWindowWord` (theorem T1, with `FormalRV.Shor.Witness.WindowProductWord`) and the accumulator word against the ideal word
 `Composition/AccumulatorDeviation` (theorem T4 modulo `Primes/HoareResidueReconstruction.CrtUnits`) with its paper point

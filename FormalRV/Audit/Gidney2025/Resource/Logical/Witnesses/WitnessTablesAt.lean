@@ -1,38 +1,45 @@
-/-
-  FormalRV.Audit.Gidney2025.WitnessTablesAt — honest lookup tables at the admissibility witness
-  point (`WitnessPoint.admCtx`), and the two table-law conjuncts of the parsed `spec gidney2025`
-  `requires` (leaves 57 and 58) proved there.
-
-  §1  the block functions: the value each table block must read back, spelled as the value lemmas
-      of the `.prog`'s defines return it (`lookup1`, `lookup3cVal`, `lookup3aVal`,
-      `lookup3aInvVal`, `lookup4Val`).
-  §2  `tanfW` / `tbarW`: every block at base `t` holds `anfTab a W f` for its function `f`, so the
-      `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`); `tbarW` is the
-      transposed table `tbarOf` over `tanfW`.  Regions inside prime `i`'s stride `i*8192`:
-        L1  `[0, 8)`        a = 2, W = 21   loop-1 windows `j < 2`
-        L3c `[1024, 1040)`  a = 4, W = 17   `gpAt(i)^addr % pAt(i)`
-        L3a `[1296, 2192)`  a = 4, W = 17   negated loop-3 windows `q = (u+2)*8 + k`
-        L3b `[3072, 6656)`  a = 4, W = 17   the coherent pair's blocks `2*idx + cube`
-        L4  `[7168, 7240)`  a = 2, W = 25   loop-4 contribution blocks `2*j + cube`
-      and `0` elsewhere.  Leaf 58's top table is prime `6`'s L1 region (the witness has `P = 6`).
-  §3  the fuel-free evaluator `ev` and the value lemmas at fuel `F + 400`.
-  §4  the parsed clauses, spelled out (`leaf57_eq`, `leaf58_eq` are `rfl`).
-  §5  one lemma per clause, symbolic in every bound variable; §6 the two leaves.
-
-  Every law is proved structurally for all indices at once.  No `sorry`, no `axiom`, no
-  `native_decide`; `decide` only discharges string-literal name disequalities inside `ev`.
-  `lookup3aInvVal` is evaluated over `gDefs` here (`lookup3aInv_gval`, the derivation of
-  `HoareUnloop3Coherent.lookup3aInv_app_value`), so this file does not import the loop-3 pair.
-
-  The defines read the instance from the context (`Pmod`, `Gpr`, `DLW`, `modN`, `shT`); here they
-  read the witness instance `WitnessPoint.admTables` (`Good.tab`), so the block functions are
-  stated at `admTables`, `modN = 765770679491`, `shT = 20`, `trunc = 730295`.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessPoint
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTables
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Lookup
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Values
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionValues
+
+/-!
+# Lookup tables at the Gidney 2025 witness point and the two table laws
+
+This module builds lookup tables at the admissibility witness point (`WitnessPoint.admCtx`) and proves there
+the two table-law conjuncts of the parsed `spec gidney2025` `requires` (leaves 57 and 58): `leaf57_holds`
+and `leaf58_holds`. Every law is proved structurally for all indices at once; `decide` only discharges
+string-literal name disequalities inside the evaluator.
+
+## Section map
+
+- §1 the block functions: the value each table block must read back, as the value lemmas of the `.prog`'s
+  defines return it (`lookup1`, `lookup3cVal`, `lookup3aVal`, `lookup3aInvVal`, `lookup4Val`).
+- §2 `tanfW` / `tbarW`: every block at base `t` holds `anfTab a W f` for its function `f`, so the `.prog`'s
+  `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`); `tbarW` is the transposed table `tbarOf`
+  over `tanfW`.
+- §3 the fuel-free evaluation tactic `ev` and the value lemmas at fuel `F + 400`.
+- §4 the parsed clauses, spelled out (`leaf57_eq` and `leaf58_eq` are `rfl`).
+- §5 one lemma per clause, symbolic in every bound variable (`cL1_holds`, `cL3c_holds`, ...); §6 the two
+  leaves.
+
+## Table regions
+
+Inside prime `i`'s stride `i*8192`:
+
+  L1   [0, 8)        a = 2, W = 21   loop-1 windows j < 2
+  L3c  [1024, 1040)  a = 4, W = 17   gpAt(i)^addr % pAt(i)
+  L3a  [1296, 2192)  a = 4, W = 17   negated loop-3 windows q = (u+2)*8 + k
+  L3b  [3072, 6656)  a = 4, W = 17   the coherent pair's blocks 2*idx + cube
+  L4   [7168, 7240)  a = 2, W = 25   loop-4 contribution blocks 2*j + cube
+
+and `0` elsewhere. Leaf 58's top table is prime `6`'s L1 region (the witness has `P = 6`). `lookup3aInvVal`
+is evaluated over `gDefs` here (`lookup3aInv_gval`), so this module does not import the loop-3 pair. The
+defines read the instance from the context (`Pmod`, `Gpr`, `DLW`, `modN`, `shT`); here they read the witness
+instance `WitnessPoint.admTables`, so the block functions are stated at `admTables`, `modN = 765770679491`,
+`shT = 20`, `trunc = 730295`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

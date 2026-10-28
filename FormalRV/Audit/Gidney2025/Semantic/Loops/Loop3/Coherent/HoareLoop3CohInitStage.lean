@@ -4,10 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3InitValue
 
 /-!
-The coherent `gLoop3` row's first three calls (copy, lookup, uncopy) read from their
-parsed rows on pairs of labels: the cascade's row moves a pair exactly by the cascade map; the
-lookup's row, with its release records forgotten, moves a pair of labels with clean products and
-records to the looked-up labels.
+# Copy, lookup and uncopy of the coherent gLoop3 row on label pairs
+
+This module reads the coherent `gLoop3` row's first three calls (copy, lookup, uncopy) from their parsed rows
+on pairs of labels: the cascade's row moves a pair exactly by the cascade map (`cx_pair_gen`); the lookup's
+row, with its release records forgotten, moves a pair of labels with clean products and records to the
+looked-up labels (`lk_rows`). `init_labels` shows that the three calls take the input label to `labR` with the
+residue lane holding `g^(dlog mod 2^(2w3)) mod p`.
 -/
 
 set_option autoImplicit false

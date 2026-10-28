@@ -1,24 +1,28 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Unloop2Row —
-  **`gUnloop2`'s STATE COLUMN — the loop over the INVERSE long-division step.**
-
-  The mirror of `Semantic/Loop2Row.lean`, and strictly SIMPLER in one respect: trip `u` runs
-  `gUnloop2Step` at `n = cl+u`, so the widths `2*(cl+u)-1` GROW and never `Nat`-truncate.  Where
-  `gLoop2`'s layout identity needed a sharp bound (`k+2 ≤ D`, false at `k = D-1`), this one holds
-  for EVERY `k`.
-
-  NUMERICALLY VALIDATED FIRST: `Σ_{j<k} (2*(cl+j)-1) = k*(2cl+k-2)` for every `cl ≥ 2` and every
-  `k`, the sum at `k = D-cl` is the block's declared `(D-cl)*(D+cl-2)`, and the offsets are
-  monotone — all swept before anything was stated.
-
-  THE `Frames` BOUND IS AGAIN AN ARBITRARY `B`, NOT THE TRIP'S `cb`.  `MxLC_gUnloop2Step` proved
-  its framing facts at its own record base; `Frames` is ANTITONE, so those do not transport to the
-  loop's smaller base.  `Unloop2StepRow.Frames_u2sMap1/2` are the extracted forms.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2FoldState
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.Unloop2StepRow
+
+/-!
+# State column of gUnloop2: the loop over the inverse long-division step
+
+This module proves `gUnloop2`'s state column, the loop over the inverse long-division step, as the mirror of
+`Loop2Row`. `gUnloop2Step_lower` lowers the step, `u2_bandOffset_is_the_prog_layout` and
+`u2_full_band_is_the_prog_record_width` fix the loop's record layout, `MxLC_gUnloop2` and `MxLC_gUnloop2_full`
+give the mixture ledger of the first `n` trips and of the block's own declared record band, and `u2Trip_lower`
+and `gUnloop2_lower` lower one trip and the whole call to the chain of trips.
+
+## Layout
+
+Trip `u` runs `gUnloop2Step` at `n = cl+u`, so the widths `2*(cl+u)-1` grow and never truncate in `Nat`. Where
+`gLoop2`'s layout identity needs a sharp bound (`k+2 ≤ D`, false at `k = D-1`), this one holds for every `k`:
+`Σ_{j<k} (2*(cl+j)-1) = k*(2cl+k-2)` for every `cl ≥ 2`, the sum at `k = D-cl` is the block's declared
+`(D-cl)*(D+cl-2)`, and the offsets are monotone.
+
+## Framing bound
+
+The `Frames` bound is an arbitrary `B`, not the trip's `cb`. `MxLC_gUnloop2Step` proves its framing facts at
+its own record base, and `Frames` is antitone, so those facts do not transport to the loop's smaller base;
+`Unloop2StepRow.Frames_u2sMap1` and `Unloop2StepRow.Frames_u2sMap2` are the extracted forms.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -42,7 +46,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 open FormalRV.Audit.Gidney2025.Unloop2StepRow
   (u2C u2sCom1 u2sCom2 u2sMap1 u2sMap2 MxLC_gUnloop2Step Frames_u2sMap1 Frames_u2sMap2)
 
-/-! ## §1 THE STEP, LOWERED
+/-! ## §1 The step, lowered
 
 `gLoop2Step` had this (`ConstAdders.gLoop2Step_lower`); `gUnloop2Step` did NOT, so the inverse
 lane could not reach the artifact at all.  Same two callees, in the other order, with the other
@@ -97,7 +101,7 @@ theorem gUnloop2Step_lower (dim m cl modulus dlogBase cb F : Nat)
                  GExpr.lit (cb + (m + 1))] MapExpr.idM)))).toBaseCom [] dim venv 0 = _
   exact toBaseCom_seq [] venv 0 _ _ _ _ h1 h2
 
-/-! ## §2 THE LOOP'S LAYOUT
+/-! ## §2 The loop's layout
 
 Trip `u` runs at `n = cl+u`, i.e. at `m = cl+u-2`, owning `2m+3 = 2*(cl+u)-1` slots.
 
@@ -138,7 +142,7 @@ theorem u2_full_band_is_the_prog_record_width (D cl : Nat) (hcl : 2 ≤ cl) (hcl
   congr 1
   omega
 
-/-! ## §3 THE LOOP'S MIXTURE LEDGER -/
+/-! ## §3 The loop's mixture ledger -/
 
 noncomputable def u2F (dlogBase cl modulus : Nat) : Nat → BasisFn → BasisFn :=
   fun u f => u2sMap2 dlogBase (u2M cl u) cl modulus (u2sMap1 dlogBase (u2M cl u) cl modulus f)
@@ -204,7 +208,7 @@ theorem MxLC_gUnloop2_full (dim D cl modulus dlogBase cb : Nat)
   have h := MxLC_gUnloop2 dim D cl modulus dlogBase cb hcl hclD hsep hdim (D - cl) (le_refl _)
   rwa [u2_full_band_is_the_prog_record_width D cl hcl hclD] at h
 
-/-! ## §4 THE LOOP, LOWERED -/
+/-! ## §4 The loop, lowered -/
 
 /-- **ONE TRIP OF `gUnloop2` LOWERS TO THE STEP'S OWN `Com`.** -/
 theorem u2Trip_lower (dim m cl modulus dlogBase cb F : Nat)

@@ -1,18 +1,21 @@
-/-
-  **GENERALISING `unaryQROMSegCoh` FROM `d = 2` TO A GENERIC DEPTH.**
-
-  `SegCohD2Run.unaryQROMSegCoh_row_at_d2` is pinned at `d = 2`, `dim = 10` by `ctx2`/`env2`.
-  This file lifts the CIRCUIT half of that proof off the point:
-
-  * §1  every per-level lemma at a GENERIC `dim` and generic wires — `vUg_basis`, `bodyMg_basis`,
-        `branch0g`/`branch1g`, `recC1g`–`recC5g`, and `block_run_g`.
-  * §2  the mask algebra the record band needs: `mixAppend` (`allMasks (a ++ b)` factorises).
-  * §3  `segChan`, the depth-`d` channel, and `segChan_run` — **THE INDUCTION ON THE RECURSION
-        DEPTH**, generic in `d`, `dim`, the control wire, the record base and the layout.
-  * §4  the control: at the `d = 2` point `segChan` IS `lkSegC` as a channel, and `segChan_run`
-        REPROVES `SegCohD2Run.seg_run`.
--/
 import FormalRV.Examples.Lookup.SegCohD2Run
+import FormalRV.QParamSpec.Basis.FlipCovariance
+
+/-!
+# The segment-coherent lookup circuit at a generic recursion depth
+
+This module lifts the circuit half of `SegCohD2Run.unaryQROMSegCoh_row_at_d2` off the `d = 2` point. It
+restates the per-level lemmas at a generic `dim` and generic wires (`vUg_basis`, `bodyMg_basis`,
+`branch0g`, `branch1g`, `recC1g` to `recC5g`, `block_run_g`), defines the depth-`d` channel `segChan`
+with its record band `recBand`, and proves `segChan_run` by induction on the recursion depth, generic in
+`d`, `dim`, the control wire, the record base and the layout. At `d = 2` it shows that `segChan` is the
+real lowering `lkSegC` as a channel (`segChan_c_eval_eq_lkSegC`) and reproves the row
+(`unaryQROMSegCoh_row_at_d2_via_segChan_run`). It states the remaining generic obligations as the `Prop`s
+`segChan_is_the_lowering` and `lkSeg_spec_side_generic`, both shown satisfiable at `d = 2`, and records
+that the single-`CX` leaf is specific to the constant table `T ≡ 1`
+(`lkSeg_leaves_differ_at_a_nonconstant_table`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -24,8 +27,9 @@ set_option maxRecDepth 800000
 namespace FormalRV.Examples.Lookup.SegCohGeneric
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
+open FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParam
@@ -36,7 +40,7 @@ open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
 open Matrix
 
-/-! ## §1 THE PER-LEVEL LEMMA, AT A GENERIC `dim` -/
+/-! ## §1 The per-level lemma, at a generic `dim` -/
 
 /-- the unitary prefix of one measure-uncompute block, at any `dim`. -/
 noncomputable def vUg (dim an ct ad tg : Nat) : Square dim :=
@@ -415,31 +419,7 @@ theorem block_run_g (dim an ct ad tg r : Nat)
 #print axioms bodyComg_pure
 #print axioms block_run_g
 
-/-! ## §1b commutation of a record-wire `X` with the data gates, generic -/
-
-theorem X_CNOTg (dim w a b : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
-    (hab : a ≠ b) (hwa : w ≠ a) (hwb : w ≠ b) :
-    uc_eval (BaseUCom.X w : BaseUCom dim) * uc_eval (BaseUCom.CNOT a b : BaseUCom dim)
-      = uc_eval (BaseUCom.CNOT a b : BaseUCom dim) * uc_eval (BaseUCom.X w : BaseUCom dim) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
-  simp only [Matrix.mul_assoc]
-  rw [f_to_vec_CNOT_proved dim a b f ha hb hab, f_to_vec_X_uc_eval dim w hw,
-    f_to_vec_X_uc_eval dim w hw f, f_to_vec_CNOT_proved dim a b _ ha hb hab,
-    update_neq _ _ _ _ hwb, update_neq _ _ _ _ (Ne.symm hwa), update_neq _ _ _ _ (Ne.symm hwb)]
-  exact congrArg _ (update_comm f b w _ _ (Ne.symm hwb))
-
-theorem X_CCXg (dim w a b c : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim) (hc : c < dim)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-    (hwa : w ≠ a) (hwb : w ≠ b) (hwc : w ≠ c) :
-    uc_eval (BaseUCom.X w : BaseUCom dim) * uc_eval (BaseUCom.CCX a b c : BaseUCom dim)
-      = uc_eval (BaseUCom.CCX a b c : BaseUCom dim) * uc_eval (BaseUCom.X w : BaseUCom dim) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
-  simp only [Matrix.mul_assoc]
-  rw [f_to_vec_CCX dim a b c f ha hb hc hab hac hbc, f_to_vec_X_uc_eval dim w hw,
-    f_to_vec_X_uc_eval dim w hw f, f_to_vec_CCX dim a b c _ ha hb hc hab hac hbc,
-    update_neq _ _ _ _ hwc, update_neq _ _ _ _ (Ne.symm hwa), update_neq _ _ _ _ (Ne.symm hwb),
-    update_neq _ _ _ _ (Ne.symm hwc)]
-  exact congrArg _ (update_comm f c w _ _ (Ne.symm hwc))
+/-! ## §1b a record wire's `|0⟩` projector commutes with the data gates, and the block is covariant -/
 
 theorem PR_CNOTg (dim w a b : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
     (hab : a ≠ b) (hwb : w ≠ b) :
@@ -475,168 +455,6 @@ theorem suppPushg (dim w : Nat) (M : Square dim) (v : Matrix (Fin (2 ^ dim)) (Fi
     BaseUCom.proj w dim false * (M * v) = M * v := by
   rw [← Matrix.mul_assoc, hc, Matrix.mul_assoc, hv]
 
-theorem xConj_pureVg (dim w : Nat) (y : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    xConj dim w (y * yᴴ)
-      = (uc_eval (BaseUCom.X w : BaseUCom dim) * y)
-        * (uc_eval (BaseUCom.X w : BaseUCom dim) * y)ᴴ := by
-  rw [uc_eval_X_eq,
-    outerOfMulg dim _ (by rw [pad_u_conjTranspose, σx_conjTranspose]) y]
-  rfl
-
-/-! ## §2 THE MASK ALGEBRA — `mix`, and covariance of a channel under a record-wire flip -/
-
-noncomputable def mix (dim : Nat) (ws : List Nat) (A : DensityMat dim) : DensityMat dim :=
-  branchSum dim (allMasks ws) A
-
-theorem mix_nil (dim : Nat) (A : DensityMat dim) : mix dim [] A = A :=
-  branchSum_allMasks_nil dim A
-
-theorem mix_cons (dim w : Nat) (t : List Nat) (A : DensityMat dim) :
-    mix dim (w :: t) A = mix dim t A + xConj dim w (mix dim t A) :=
-  branchSum_allMasks_cons dim w t A
-
-theorem mix_append (dim : Nat) : ∀ (a b : List Nat) (A : DensityMat dim),
-    mix dim (a ++ b) A = mix dim a (mix dim b A)
-  | [],     _, _ => by rw [List.nil_append, mix_nil]
-  | w :: t, b, A => by
-      rw [List.cons_append, mix_cons, mix_cons, mix_append dim t b]
-
-theorem branchSum_addg (dim : Nat) : ∀ (bs : List (List Nat)) (A B : DensityMat dim),
-    branchSum dim bs (A + B) = branchSum dim bs A + branchSum dim bs B
-  | [],     _, _ => by rw [branchSum_nil, branchSum_nil, branchSum_nil, add_zero]
-  | m :: t, A, B => by
-      rw [branchSum_cons, branchSum_cons, branchSum_cons, flipBy_add, branchSum_addg dim t]
-      abel
-
-theorem branchSum_smulg (dim : Nat) : ∀ (bs : List (List Nat)) (k : ℂ) (A : DensityMat dim),
-    branchSum dim bs (k • A) = k • branchSum dim bs A
-  | [],     _, _ => by rw [branchSum_nil, branchSum_nil, smul_zero]
-  | m :: t, k, A => by
-      rw [branchSum_cons, branchSum_cons, flipBy_smul, branchSum_smulg dim t, smul_add]
-
-theorem mix_add (dim : Nat) (ws : List Nat) (A B : DensityMat dim) :
-    mix dim ws (A + B) = mix dim ws A + mix dim ws B := branchSum_addg dim _ A B
-
-theorem mix_smul (dim : Nat) (ws : List Nat) (k : ℂ) (A : DensityMat dim) :
-    mix dim ws (k • A) = k • mix dim ws A := branchSum_smulg dim _ k A
-
-theorem xConj_comm (dim v w : Nat) (ρ : DensityMat dim) :
-    xConj dim v (xConj dim w ρ) = xConj dim w (xConj dim v ρ) := by
-  by_cases h : v = w
-  · subst h; rfl
-  · have hPQ : pad_u dim v σx * pad_u dim w σx = pad_u dim w σx * pad_u dim v σx :=
-      pad_u_disjoint_comm' dim v w σx σx h
-    show pad_u dim v σx * (pad_u dim w σx * ρ * pad_u dim w σx) * pad_u dim v σx
-        = pad_u dim w σx * (pad_u dim v σx * ρ * pad_u dim v σx) * pad_u dim w σx
-    have e1 : pad_u dim v σx * (pad_u dim w σx * ρ * pad_u dim w σx) * pad_u dim v σx
-        = (pad_u dim v σx * pad_u dim w σx) * ρ * (pad_u dim w σx * pad_u dim v σx) := by
-      simp only [Matrix.mul_assoc]
-    have e2 : pad_u dim w σx * (pad_u dim v σx * ρ * pad_u dim v σx) * pad_u dim w σx
-        = (pad_u dim w σx * pad_u dim v σx) * ρ * (pad_u dim v σx * pad_u dim w σx) := by
-      simp only [Matrix.mul_assoc]
-    rw [e1, e2, hPQ]
-
-theorem mix_xConj (dim w : Nat) : ∀ (ws : List Nat) (ρ : DensityMat dim),
-    mix dim ws (xConj dim w ρ) = xConj dim w (mix dim ws ρ)
-  | [],     _ => by rw [mix_nil, mix_nil]
-  | v :: t, ρ => by
-      rw [mix_cons, mix_cons, xConj_add, mix_xConj dim w t ρ, xConj_comm dim v w]
-
-/-- covariance: the channel `C` does not see an `X` on wire `w`. -/
-def XCov (dim w : Nat) (C : BaseCom dim) : Prop :=
-  ∀ ρ : DensityMat dim, c_eval C (xConj dim w ρ) = xConj dim w (c_eval C ρ)
-
-theorem sandwich_xConj (dim w : Nat) (M N : Square dim)
-    (hM : M * pad_u dim w σx = pad_u dim w σx * M)
-    (hN : N * pad_u dim w σx = pad_u dim w σx * N) (ρ : DensityMat dim) :
-    M * (xConj dim w ρ) * N = xConj dim w (M * ρ * N) := by
-  have e1 : M * (pad_u dim w σx * ρ * pad_u dim w σx) * N
-      = (M * pad_u dim w σx) * ρ * (pad_u dim w σx * N) := by simp only [Matrix.mul_assoc]
-  have e2 : pad_u dim w σx * (M * ρ * N) * pad_u dim w σx
-      = (pad_u dim w σx * M) * ρ * (N * pad_u dim w σx) := by simp only [Matrix.mul_assoc]
-  show M * (pad_u dim w σx * ρ * pad_u dim w σx) * N
-      = pad_u dim w σx * (M * ρ * N) * pad_u dim w σx
-  rw [e1, e2, hM, hN]
-
-theorem conj_xConj (dim w : Nat) (M : Square dim)
-    (hM : M * pad_u dim w σx = pad_u dim w σx * M) (ρ : DensityMat dim) :
-    M * (xConj dim w ρ) * M = xConj dim w (M * ρ * M) := by
-  have e1 : M * (pad_u dim w σx * ρ * pad_u dim w σx) * M
-      = (M * pad_u dim w σx) * ρ * (pad_u dim w σx * M) := by simp only [Matrix.mul_assoc]
-  have e2 : pad_u dim w σx * (M * ρ * M) * pad_u dim w σx
-      = (pad_u dim w σx * M) * ρ * (M * pad_u dim w σx) := by simp only [Matrix.mul_assoc]
-  show M * (pad_u dim w σx * ρ * pad_u dim w σx) * M
-      = pad_u dim w σx * (M * ρ * M) * pad_u dim w σx
-  rw [e1, e2, hM]
-
-theorem XCov_skip (dim w : Nat) : XCov dim w (Com.cskip : BaseCom dim) := fun ρ => by
-  rw [FormalRV.Framework.BaseCom.c_eval_skip, FormalRV.Framework.BaseCom.c_eval_skip]
-
-theorem XCov_useq (dim w : Nat) (C1 C2 : BaseCom dim) (h1 : XCov dim w C1) (h2 : XCov dim w C2) :
-    XCov dim w (Com.useq C1 C2) := fun ρ => by
-  rw [FormalRV.Framework.BaseCom.c_eval_useq, h1, h2,
-    FormalRV.Framework.BaseCom.c_eval_useq]
-
-theorem XCov_embedU (dim w : Nat) (U : BaseUCom dim)
-    (hU : uc_eval U * pad_u dim w σx = pad_u dim w σx * uc_eval U) :
-    XCov dim w (Com.embedU U) := fun ρ => by
-  have hU' : (uc_eval U)ᴴ * pad_u dim w σx = pad_u dim w σx * (uc_eval U)ᴴ := by
-    have h := congrArg (fun M : Square dim => Mᴴ) hU
-    simp only [Matrix.conjTranspose_mul, pad_u_conjTranspose, σx_conjTranspose] at h
-    exact h.symm
-  show uc_eval U * (xConj dim w ρ) * (uc_eval U)ᴴ = xConj dim w (uc_eval U * ρ * (uc_eval U)ᴴ)
-  exact sandwich_xConj dim w _ _ hU hU' ρ
-
-theorem XCov_meas (dim w m : Nat) (T E : BaseCom dim) (hwm : w ≠ m)
-    (hT : XCov dim w T) (hE : XCov dim w E) :
-    XCov dim w (Com.meas m T E) := fun ρ => by
-  have hcomm : ∀ b : Bool, BaseUCom.proj m dim b * pad_u dim w σx
-      = pad_u dim w σx * BaseUCom.proj m dim b := by
-    intro b
-    rw [proj_eq_pad]
-    exact pad_u_disjoint_comm' dim m w _ σx (Ne.symm hwm)
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Framework.BaseCom.c_eval_meas,
-    BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
-  rw [conj_xConj dim w _ (hcomm true), conj_xConj dim w _ (hcomm false), hT, hE, xConj_add]
-
-theorem cEval_mix (dim : Nat) (C : BaseCom dim) : ∀ (ws : List Nat) (A B : DensityMat dim),
-    (∀ w ∈ ws, XCov dim w C) → c_eval C A = B → c_eval C (mix dim ws A) = mix dim ws B
-  | [],     A, B, _, hA => by rw [mix_nil, mix_nil, hA]
-  | w :: t, A, B, h, hA => by
-      rw [mix_cons, mix_cons, FormalRV.Framework.BaseCom.c_eval_add,
-        h w (by simp) (mix dim t A),
-        cEval_mix dim C t A B (fun u hu => h u (by simp [hu])) hA]
-
-/-! ### the gate-level covariance facts -/
-
-theorem uc_eval_app1_comm (dim q w : Nat) (U : BaseUnitary 1) (hqw : q ≠ w)
-    (B : Matrix (Fin 2) (Fin 2) ℂ) :
-    uc_eval (UCom.app1 U q : BaseUCom dim) * pad_u dim w B
-      = pad_u dim w B * uc_eval (UCom.app1 U q : BaseUCom dim) := by
-  cases U with
-  | R θ φ lam => exact pad_u_disjoint_comm' dim q w (rotation θ φ lam) B hqw
-
-theorem XCov_H (dim w q : Nat) (h : w ≠ q) : XCov dim w (Com.embedU (BaseUCom.H q)) :=
-  XCov_embedU dim w _ (uc_eval_app1_comm dim q w BaseUCom.U_H (Ne.symm h) σx)
-
-theorem XCov_X (dim w q : Nat) (h : w ≠ q) : XCov dim w (Com.embedU (BaseUCom.X q)) :=
-  XCov_embedU dim w _ (uc_eval_app1_comm dim q w BaseUCom.U_X (Ne.symm h) σx)
-
-theorem XCov_CNOT (dim w a b : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
-    (hab : a ≠ b) (hwa : w ≠ a) (hwb : w ≠ b) :
-    XCov dim w (Com.embedU (BaseUCom.CNOT a b : BaseUCom dim)) := by
-  refine XCov_embedU dim w _ ?_
-  rw [← uc_eval_X_eq]
-  exact (X_CNOTg dim w a b hw ha hb hab hwa hwb).symm
-
-theorem XCov_CCX (dim w a b c : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim) (hc : c < dim)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-    (hwa : w ≠ a) (hwb : w ≠ b) (hwc : w ≠ c) :
-    XCov dim w (Com.embedU (BaseUCom.CCX a b c : BaseUCom dim)) := by
-  refine XCov_embedU dim w _ ?_
-  rw [← uc_eval_X_eq]
-  exact (X_CCXg dim w a b c hw ha hb hc hab hac hbc hwa hwb hwc).symm
-
 theorem XCov_blockComg (dim an ct ad r w : Nat)
     (hw : w < dim) (hct : ct < dim) (had : ad < dim)
     (hcd : ct ≠ ad)
@@ -649,19 +467,11 @@ theorem XCov_blockComg (dim an ct ad r w : Nat)
   refine XCov_useq dim w _ _ (XCov_CNOT dim w ct ad hw hct had hcd h2 h3) ?_
   exact XCov_useq dim w _ _ (XCov_H dim w ad h3) (XCov_X dim w an h1)
 
-#print axioms X_CNOTg
-#print axioms X_CCXg
 #print axioms PR_CNOTg
 #print axioms PR_CCXg
-#print axioms xConj_pureVg
-#print axioms mix_append
-#print axioms mix_add
-#print axioms mix_smul
-#print axioms mix_xConj
-#print axioms cEval_mix
 #print axioms XCov_blockComg
 
-/-! ## §3 THE DEPTH RECURSION -/
+/-! ## §3 The depth recursion -/
 
 /-- the record band of a depth-`d` instance based at `cb`: `2^d - 1` wires, `[cb, cb+2^d-2]`.
     Written RECURSIVELY, exactly as the two recursive calls and the level's own `measure`
@@ -765,7 +575,7 @@ theorem XCov_segChan (dim addrB ancB tg : Nat) (d : Nat) :
       exact XCov_blockComg dim (ancB + d) ct (addrB + d) (cb + 2 ^ (d + 1) - 2) w
         hw hct hadlt (by omega) (by omega) (by omega) (by omega) hnr2
 
-/-! ### THE INDUCTION ON THE RECURSION DEPTH -/
+/-! ### The induction on the recursion depth -/
 
 theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
     ∀ (ct cb : Nat) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ),
@@ -926,7 +736,7 @@ theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
         refine cEval_mix dim _ _ _ _ hcovB1 ?_
         refine cEval_mix dim _ _ _ _ hcovB2 ?_
         rw [FormalRV.Framework.BaseCom.c_eval_smul, hv5eq, hblock,
-          mix_cons, mix_nil, xConj_smul, xConj_pureVg, smul_add, smul_smul, smul_smul]
+          mix_cons, mix_nil, xConj_smul, xConj_pureV, smul_add, smul_smul, smul_smul]
       have hK : ((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * (2 : ℂ)⁻¹
           = ((2 : ℂ) ^ (2 ^ (d + 1) - 1))⁻¹ := by
         have hn : 2 ^ (d + 1) - 1 = (2 ^ d - 1) + (2 ^ d - 1) + 1 := by omega
@@ -951,7 +761,7 @@ theorem recBand_length : ∀ (cb d : Nat), (recBand cb d).length = 2 ^ d - 1
 #print axioms XCov_segChan
 #print axioms segChan_run
 
-/-! ## §4 THE CONTROL — AT THE `d = 2` POINT `segChan` **IS** THE REAL LOWERING
+/-! ## §4 The control — at the `d = 2` point `segChan` is the real lowering
 
 `segChan` would be worthless if it were a lookalike.  §4a shows the generic channel
 INSTANTIATES to `lkSegC` (`SegCohD2.lkSegC`, the `Option.get` of the actual
@@ -1130,7 +940,7 @@ theorem lkSeg_spec_side_generic_at_d2 (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2
   · rw [lkSeg_restWires_at_d2 jy ju g, recBand_7_2]
   · exact SegCohD2Run.outVec_is_cnot jy ju hjy hju g
 
-/-! ### §5c THE `T ≡ 1` RESTRICTION, PINNED ON THE REAL PARSE -/
+/-! ### §5c The `T ≡ 1` restriction, pinned on the real parse -/
 
 /-- every `CX`'s (control, target) pair that is already a literal, in source order. -/
 def cxLits : Circ → List (Nat × Nat)

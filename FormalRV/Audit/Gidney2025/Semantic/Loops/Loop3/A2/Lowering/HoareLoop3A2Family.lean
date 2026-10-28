@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Family
 
-/-! The proposed third-step assertion is a five-index spectator family.
-The writer is extracted from the actual parsed candidate; source_shape checks
-every binder and bound before the generic vector and density lemmas apply. -/
+/-!
+# Five-index spectator family of the A2 step assertion
+
+This module shows that the proposed third-step assertion is a five-index spectator family. The writer
+`input` is extracted from the actual parsed candidate, and `source_shape` checks every binder and bound
+(the family `family` over `Index` with amplitude index `ampIdx`) before the generic vector and density
+lemmas apply (`family_vector`, `family_density`, `prepared_input`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -1,5 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Readout.IQFT
 
+/-!
+# Cain–Xu `cxPhaseFixup`: the read sweep, corrections and parsed row
+
+This module proves the full-state row of `cxPhaseFixup`, the phase fixup of Cain–Xu's unlookup. It defines
+one read (`rdCell`: Hadamard on the position, then measure it into the record) and the read sweep (`reads`,
+`reads_pair`), the corrections (`crX`, `corrsX`, `corrsX_pair`) and the phase product `wprod`, and proves
+`pf_pair`, the body on a basis pair. It then reads the body as a measuring row from its calls' rows
+(`pf_margAction`), states the parsed spec with its values at GE2021's table, decodes the `requires`
+(`pf_geom`), gives the output word (`pfQ_eq`) and the lowering (`pf_lower`), and proves `pf_parsedCall`, the
+parsed call and its row. `Unlookup` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -167,7 +179,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (xConj_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf cif_pair_channel cifKappa cifSem
   embedU_X_pair)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_cons mix_append mix_add)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons mix_append mix_add)
 open Matrix
 
 variable {dim : Nat}
@@ -294,7 +306,7 @@ namespace FormalRV.Audit.CainXu2026.CxFixup
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (xConj_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_cons mix_append mix_add)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons mix_append mix_add)
 open Matrix
 
 variable {dim : Nat}

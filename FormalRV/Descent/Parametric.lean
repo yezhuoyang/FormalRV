@@ -2,16 +2,24 @@ import FormalRV.Descent.PPMCompile
 import FormalRV.Verifier.ProofGate
 
 /-!
-  THE PARAMETRIC PPM PROGRAM.
+# Parametric PPM programs and the parametric compiler
 
-  `Circ.rots?` evaluates every `GExpr` to a `Nat`, so its output is a GROUND program — one artifact
-  per parameter tuple.  That is backwards: `m` is a PARAMETER, not a constant.  The compiler must
-  map a PARAMETRIC AST to a PARAMETRIC AST, changing only the GATES and leaving every parameter and
-  every loop exactly where it was.
+`Circ.rots?` evaluates every `GExpr` to a `Nat`, so its output is a ground program, one artifact per
+parameter tuple. This module defines the parametric route instead: `Circ.toPPMSym` maps a parametric
+`Circ` to a parametric `PPMSym`, changing only the gates and leaving every parameter and every loop
+exactly where it was. The leaves are symbolic gates (`GateS`); ancillas and outcome slots are never
+named but allocated by the elaborator `PPMSym.elab`, exactly as `lowerFlat` threads them. So the
+parametric PPM program is the `Circ` skeleton with `X`/`CX`/`CCX` leaves reinterpreted as their PPM
+blocks.
 
-  Design: the leaves are SYMBOLIC GATES.  Ancillas and outcome slots are never named — they are
-  allocated by the elaborator, exactly as `lowerFlat` already threads them.  So the parametric PPM
-  program is the `Circ` skeleton with `X`/`CX`/`CCX` leaves reinterpreted as their PPM blocks.
+## The commuting square
+
+`paramPPM` and `groundPPM` compare the two routes on concrete parameter tuples. The per-rule obligation
+`SqAt` says that if the parametric compiler succeeds, its instantiation is the ground compilation; the
+rules `P_Skip` through `P_ForRangeH` prove it for each constructor, `sqAt` assembles them, and
+`toPPMSym_elab` shows that the parametric compilation instantiates to the ground one at every
+environment. Every semantic theorem proved about the ground route therefore transfers to the parametric
+route.
 -/
 
 namespace FormalRV.Descent
@@ -107,7 +115,7 @@ def groundPPM (bits N a ainv : Nat) : PPMProg :=
 #eval (paramPPM 2 3 2 2).length
 #eval (paramPPM 3 5 2 3).length
 
-/-! ## THE COMMUTING SQUARE, rule by rule.
+/-! ## The commuting square, rule by rule.
 
 **Soundness direction.**  `SqAt` says: *if* the parametric compiler produces a program, then
 instantiating it gives exactly what the ground compiler produces.  Failure to compile is not a

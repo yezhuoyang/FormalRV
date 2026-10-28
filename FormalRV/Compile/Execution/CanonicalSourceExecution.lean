@@ -2,11 +2,14 @@ import FormalRV.Compile.Execution.ExecutionObservation
 import FormalRV.Compile.Execution.CanonicalInput
 
 /-!
-Canonical source registers are fixed before an encoder is chosen: resolved `q[i]` is wire i,
-and `anc[i]` is wire dataCapacity+i. The capacity is explicit, allowing unused logical slots in
-the last high-rate data block. A finite check prevents an otherwise valid encoder and virtual
-layout from silently permuting the caller's logical input. It compares source indices, not
-physical block numbers, so gadget placement and embedding retain their source meaning.
+# Canonical source registers fixed before the encoder
+
+Canonical source registers are fixed before an encoder is chosen: resolved `q[i]` is wire `i`, and `anc[i]`
+is wire `dataCapacity + i`. The capacity is explicit, allowing unused logical slots in the last high-rate
+data block. A finite check (`checkLeaf`, `check`, `check_sound`) prevents an otherwise valid encoder and
+virtual layout from silently permuting the caller's logical input; it compares source indices, not physical
+block numbers, so gadget placement and embedding retain their source meaning. A `Certificate` gives
+`Certificate.declared_input` and `Certificate.correct`.
 -/
 
 namespace FormalRV.Compile.CanonicalSourceExecution

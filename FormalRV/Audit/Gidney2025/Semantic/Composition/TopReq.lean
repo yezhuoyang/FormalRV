@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxLower2
 
 /-!
-The parsed `gidney2025` row and its `requires`: the numeric layout it states, the value of its
-record base `cb` (the approximate modexp's records and the measured accumulator's), and the
-`gApproxModexp` requirement at the call context binding that callee's record base to `top`.
-Every callee clause but six is a clause of the caller verbatim; those six follow from it.
+# Parsed `gidney2025` row and its requirements
+
+This module reads the parsed `gidney2025` row `trow` and its `requires`, whose 65 conjuncts `nconj_t`
+counts: the numeric layout it states (`TopNum`, `top_num`), the value of its record base `cb`, the
+approximate modexp's records and the measured accumulator's (`c46`, `cbRhs_value`), and the
+`gApproxModexp` requirement at the call context `cA` binding that callee's record base to `top`
+(`top_req_approx`). Every callee clause but six is a clause of the caller verbatim (`aSrc`, `via_top`);
+those six follow from it.
 -/
 
 set_option autoImplicit false

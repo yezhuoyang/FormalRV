@@ -1,4 +1,5 @@
 import FormalRV.Resource.Runtime.WrittenSpec
+import FormalRV.Verifier.ProofGate
 
 /-!
 # Gidney2025Fixed: the written runtime specifications of the hierarchy

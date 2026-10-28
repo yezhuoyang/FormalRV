@@ -1,5 +1,16 @@
-/- IQFTCircuitCorrectness — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QFT.IQFTCircuitCorrectness.CountdownDecomposition
+
+/-!
+# Countdown output, dimension split and bit-reversal action
+
+This module, part 4 of `IQFTCircuitCorrectness`, proves that `countdown n k` maps `f_to_vec n f` to
+the recursively defined `countdown_output n k f` (`countdown_acts_on_f_to_vec`), and gets the
+one-qubit layer correctness `uc_eval_real_QFTinv_layer_eq_IQFT_matrix_one`. It matches countdown
+columns with `IQFT_matrix` columns for one and two qubits (`countdownColumn_eq_IQFT_column_one`,
+`countdownColumn_eq_IQFT_column_two`), splits an `(n+1)`-qubit countdown output into an `n`-qubit
+output with an extra bit (`countdown_output_dim_split`, `countdown_output_dim_split_full`), and
+gives the region formula for the bit-reversal swaps (`applySwapsFrom_apply_region`).
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

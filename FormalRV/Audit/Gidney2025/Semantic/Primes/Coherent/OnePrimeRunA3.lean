@@ -1,8 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunA
 
 /-!
-The framed `gOnePrime` body's third call on its master family: the loop branches on its given
-records, writing the residue `py3 y` and the reading, with the reading's sign.
+# Third call of the framed `gOnePrime` body on its master family
+
+This module runs the framed `gOnePrime` body's third call on its master family (`run3`): the loop branches
+on its given records, writing the residue `py3 y` and the reading, with the reading's sign.
 -/
 
 set_option autoImplicit false

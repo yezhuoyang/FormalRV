@@ -3,9 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Loop
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopWriters
 
 /-!
-The framed gLoop4 row from the framed gLoop4Step row. The parent family's spectator is
-the whole register with the parent's record region clear; each trip is the framed step row on the
-mixed loop state, and the row's rest is exactly the parent's record region.
+# Framed gLoop4 row from the framed gLoop4Step row
+
+This module proves the framed `gLoop4` row from the framed `gLoop4Step` row. The parent family's spectator is
+the whole register with the parent's record region clear; each trip is the framed step row on the mixed loop
+state (`tripsL`), and the row's rest is exactly the parent's record region. `in_vectorL` and `out_vectorL`
+read the parent families, and `loop_source_row` is the framed `gLoop4` source row at the lowered loop, from
+the framed step row at every trip with no callee premise.
 -/
 
 set_option autoImplicit false

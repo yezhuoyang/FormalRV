@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromWords
 
+/-!
+# Maps that neither read nor write a record band
+
+A later row runs while earlier records are still to be forgotten; its maps must leave the record band
+alone and must not read it, so that forgetting the band commutes with the row. This module defines that
+condition, `BandFrame`, and proves its closure rules (`BandFrame.setFrame`, `BandFrame.clr`,
+`BandFrame.comp`) and its instances for register writes, `CX` words and position XORs
+(`bandFrame_setRegN`, `bandFrame_cxN`, `bandFrame_posXor`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

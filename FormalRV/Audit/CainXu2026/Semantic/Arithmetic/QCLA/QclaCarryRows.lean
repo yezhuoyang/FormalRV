@@ -1,12 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaGCRoundsRow
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.ChainQcla
 
-/-! `qclaCarry` and `qclaCarryInv` FROM THEIR CALLEES.  The parsed carry rows are proved by
-sequencing the six parsed rounds rows
-(`qclaPRounds ⨾ qclaGRounds ⨾ qclaCRounds ⨾ qclaPRoundsInv`,
-and the inverse order) on the lowered gate, with the two-band propagate rounds framed inside the
-three-band carry cells by `CellStep.ofRow`.  Nothing about a level is re-derived here: every
-level fact enters through a rounds row, every rounds fact through a level row. -/
+/-!
+# QCLA carry rows from their rounds rows: seam words and layout
+
+This module serves the proof of the parsed `qclaCarry` and `qclaCarryInv` rows by sequencing the parsed
+rounds rows (`qclaPRounds ⨾ qclaGRounds ⨾ qclaCRounds ⨾ qclaPRoundsInv`, and the inverse order). It proves
+the words at the seams (`bitWord_ext`, `cTreeWordN_top`, `cTreeWordN_bottom`) and defines the carry rows'
+layout `CarryLayout` with `CarryLayout.rounds` and `RGCtx.rounds`. The cell-step reading of the rounds
+rows, the propagate rounds' locality and the two carry rows themselves are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -29,8 +32,6 @@ open FormalRV.Audit.CainXu2026.QclaGLevelRow (gTreeBitB_wire0 gTreeBitB_init)
 open FormalRV.Audit.CainXu2026.QclaCLevelRow (lowPowN_ge lowPowN_odd cTreeBitB_wire0
   cTreeBitB_tree cTreeBitB_final gTreeBitB_at lt_two_pow)
 open FormalRV.Audit.CainXu2026.QclaGCRoundsRow (RGCtx)
-
-/-! ## §1 A cell step read pointwise on a basis input -/
 
 /-! ## §2 The words at the seams -/
 
@@ -97,10 +98,6 @@ theorem cTreeWordN_bottom (n p g : Nat) : cTreeWordN 0 n p g = bitWord (cPG p g)
   · subst hj0; rw [cTreeBitB_wire0]; rfl
   · rw [cTreeBitB_final _ _ _ _ _ hj0 (by omega)]; rfl
 
-/-! ## §3 The propagate rounds ride the `qz` band -/
-
-/-! ## §4 The propagate rounds gates are pair channels local to their two bands -/
-
 /-! ## §5 The carry rows' context and layout -/
 
 structure CarryLayout (dim n lg st qb qz qx : Nat) : Prop where
@@ -121,14 +118,5 @@ theorem CarryLayout.rounds {dim n lg st qb qz qx : Nat} (L : CarryLayout dim n l
 theorem _root_.FormalRV.Audit.CainXu2026.QclaGCRoundsRow.RGCtx.rounds {c : Ctx}
     {dim n lg st qb qz qx : Nat} (h : RGCtx c dim n lg st qb qz qx) :
     RoundsCtx c dim n lg st qb qx := ⟨h.dim, h.n, h.lg, h.st, h.qb, h.qx⟩
-
-/-! ## §5b The rounds rows, read as cell steps at the carry's binder values.
-Each rounds step below is the parsed rounds row's `Block`, instantiated at the carry's `p`, `g`
-(and the propagate depth `lg - 1`), its guard discharged from the carry's layout, and read as a
-cell step through `cellStep_of_blockAt`. -/
-
-/-! ## §6 The two carry gates as sequences of the rounds rows' cell steps -/
-
-/-! ## §7 The two carry rows, from the rounds rows -/
 
 end FormalRV.Audit.CainXu2026.QclaCarryRows

@@ -1,70 +1,53 @@
-/-
-  FormalRV.QEC.Semantics.BatchSurgery
-  ───────────────────────────────────
-  **HIGH-RATE SURGERY: ONE SEAM, MANY LOGICAL OPERATORS.**
-
-  ## THE PAPER
-
-  Cain–Xu 2026's two headline architectures are FULLY SERIAL by construction — "low-rate surgery:
-  `dim ker H_X'ᵀ = 1` … we always measure one logical operator per gadget" (`main.tex:437`), and the
-  paper names sequential PPM execution as its own bottleneck (`:226`).  Its *time-efficient*
-  architecture rests on exactly one mechanism: **high-rate surgery**, where `dim ker H_X'ᵀ = t > 1`
-  and one gadget measures up to `t` logical operators of disjoint logical support in one `τ_s`
-  window, the ancilla being "a union of disjoint, graph-based ancilla systems" (`:439`, `:766`).
-
-  ## WHAT WAS ACTUALLY BLOCKING IT
-
-  Not the cost model.  `Resource.stmtCycles` charges time ONLY at `.extract`, and a surgery block
-  emits exactly one `.extract d` per seam — so a merge over `k` patches ALREADY costs `d`, not
-  `k·d`.  What was missing was a way to SAY that one seam carried several operators.  `QECStmt` now
-  has `mergeBatch`, and the reference monitor needed no change: `evalStmt` grounds it over a union
-  exactly as it already grounds `condMerge`, `touches` is an `any` over corridor cells, and
-  `canMerge` asks only for arity `≥ 2`.
-
-  §2 is the payoff, ∀ target list and ∀ distance:
-
-      k separate seams   →  progPPMs = k,  progCycles = k · d
-      one batched seam   →  progPPMs = k,  progCycles =     d
-
-  ## ✅ QUARANTINE LIFTED — SEE `QEC/Semantics/BatchWitness.lean`
-
-  §2's theorems are identities about the COST WALK.  `BatchWitness.witnessed_speedup` states the
-  speedup in the honest unit (`progPPMs = batchRank`) under a witness that a VERIFIED gadget backs
-  the batch, and `duplicate_falsifies_the_conclusion` proves that conclusion is FALSE without it.
-  Quote that theorem, not these.
-
-  ## THE HOLE THESE THEOREMS HAVE ON THEIR OWN (2026-08-01)
-
-  **MEASURED HOLE.**  `mergeBatch` accepts ANY target list.  Feeding the SAME operator five times
-  gives `progPPMs = 5` and `progCycles = d` — a fake five-fold speedup for measuring one thing five
-  times.  The `mergeBatch` docstring deferred disjointness to `PPMContract.batchDisjoint`; nothing
-  invokes it.  **A claim deferred to a checker that is never called is not a claim.**
-
-  Until a well-formedness predicate on `List LTarget` exists and gates them, §2's `high_rate_speedup`
-  and `speedup_is_strict` are theorems about a COST WALK, not about a physical gadget, and must not
-  be quoted as a speedup.  `duplicate_batch_is_a_fake_speedup` in §7 pins the hole so it cannot be
-  forgotten.
-
-  Logical disjointness would still be only a NECESSARY condition.  Cain–Xu's three gadget
-  obligations — merged-code distance `d̃ = Θ(d)`, qLDPC preservation, `τ_s = Θ(d)` — are instantiated
-  in the paper only at `t = 1`, and the paper states no construction is known for an arbitrary
-  non-overlapping set.  Nothing here discharges them.
-
-  ## THE HONESTY GATE
-
-  A batch is only physical if a gadget measuring `t` operators at once EXISTS.  That is the
-  provider's obligation, and the paper does not construct it.  §4 wires `progMaxBatch` to
-  `Syscall.PPMContract.SurgeryProvider.parallelism`, and the repository's only provider —
-  `lowRateSequential`, `parallelism = 1` — **provably refuses every batched program**.  So the
-  speedup below cannot be claimed by anyone who has not first exhibited a `t > 1` provider and
-  discharged `SurgeryProviderOK`.  That refusal is a feature.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QEC.Kernel.Compile
 import FormalRV.QEC.Kernel.Syscall
 import FormalRV.QEC.Syscall.PPMContract
 import FormalRV.Verifier.ProofGate
+
+/-!
+# High-rate surgery: one seam measuring several logical operators
+
+This module compares one batched seam measuring a list of logical targets (`surgeryBatchBlock`,
+built on `mergeBatch`) with one seam per target (`serialBlocks`): both count one PPM per target, but
+the batch costs `d` cycles where the serial form costs `d` per target, for every target list and
+distance (`batch_cycles`, `serial_cycles`, `high_rate_speedup`, `speedup_is_strict`). These are
+identities about the cost walk only: `columns_cannot_tell_real_from_fake` shows that the columns
+coincide for `[a, b]` and `[a, a]`, `duplicate_batch_is_a_fake_speedup` pins the resulting fake
+speedup, and Cain–Xu's gadget obligations are not discharged here. `progMaxBatch` and
+`providerCovers` require a surgery provider whose parallelism covers the widest batch, and the
+low-rate provider `lowRateSequential` refuses every batched program (`lowRate_refuses_batched`)
+while accepting serial ones (`lowRate_accepts_serial`). `batch_corridor_is_the_union` shows that the
+batch requests one corridor over the union of its targets' patches.
+
+## Source
+
+Cain–Xu (arXiv:2603.28627) build their headline architectures on low-rate surgery,
+`dim ker H_X'ᵀ = 1`, which measures one logical operator per gadget (main.tex:437), and name
+sequential PPM execution as their bottleneck (main.tex:226). Their time-efficient architecture rests
+on high-rate surgery, `dim ker H_X'ᵀ = t > 1`, where one gadget measures up to `t` logical operators
+of disjoint logical support in one `τ_s` window, the ancilla being a union of disjoint graph-based
+ancilla systems (main.tex:439, :766).
+
+## Cost model
+
+`Resource.stmtCycles` charges time only at `.extract`, and a surgery block emits one `.extract d`
+per seam, so a merge over `k` patches already costs `d`, not `k · d`. `QECStmt.mergeBatch` only adds
+a way to say that one seam carries several operators; `evalStmt` grounds it as one merge over the
+union of the targets' patches, as it does `condMerge`, so the reference monitor has no batch rule.
+
+## Why §2 is not a physical speedup
+
+`mergeBatch` accepts any target list: the same operator five times gives `progPPMs = 5` at
+`progCycles = d`. No well-formedness predicate on `List LTarget` gates §2's `high_rate_speedup` and
+`speedup_is_strict`, so they must not be quoted as a speedup; the rank column `progPPMRank`
+(`QEC/Semantics/BatchRank.lean`) is the count that a duplicated batch does not inflate. Logical
+disjointness would still only be necessary: Cain–Xu's gadget obligations (merged-code distance
+`Θ(d)`, qLDPC preservation, `τ_s = Θ(d)`) are instantiated in the paper only at `t = 1`, the paper
+gives no construction for an arbitrary non-overlapping set, and nothing here discharges them. A
+batched program can be claimed only after exhibiting a provider with `parallelism > 1` and
+discharging `SurgeryProviderOK` for it.
+
+No `sorry`, no `axiom`, no `native_decide`.
+-/
 
 namespace FormalRV.QEC.Semantics.BS
 
@@ -75,7 +58,7 @@ open FormalRV.QEC.Kernel.Resource
 open FormalRV.QEC.Kernel.Compile
 open FormalRV.QEC.Syscall
 
-/-! ## §1. THE TWO BLOCKS. -/
+/-! ## §1. The two blocks. -/
 
 /-- One seam measuring ONE logical operator — the low-rate gadget, in `LTarget` form. -/
 def surgeryOneBlock (L : Layout) (d : IdxExpr) (t : LTarget) : QECProg :=
@@ -100,7 +83,7 @@ def serialBlocks (L : Layout) (d : IdxExpr) : List LTarget → QECProg
   | [] => .skip
   | t :: ts => .seq (surgeryOneBlock L d t) (serialBlocks L d ts)
 
-/-! ## §2. THE SPEEDUP, ∀ TARGET LIST AND ∀ DISTANCE. -/
+/-! ## §2. The speedup, ∀ target list and ∀ distance. -/
 
 /-- The batched block costs ONE surgery window, whatever the batch width. -/
 theorem batch_cycles (L : Layout) (d : IdxExpr) (env : String → Nat) (ts : List LTarget) :
@@ -167,7 +150,7 @@ theorem speedup_is_strict (L : Layout) (d : IdxExpr) (env : String → Nat) (ts 
   have : 2 * d.eval env ≤ ts.length * d.eval env := Nat.mul_le_mul_right _ hk
   omega
 
-/-! ## §3. THE BATCH RUNS, AND THE LEDGER IS GENERAL. -/
+/-! ## §3. The batch runs, and the ledger is general. -/
 
 /-- **A BATCHED BLOCK PASSES THE KERNEL'S SYSCALL DISCIPLINE**, at every batch and every
 distance — the scan's new arm mirrors `mergeOp` exactly, because one batch is one seam. -/
@@ -208,7 +191,7 @@ should reject it outright — a seam that measures no operator is not a physical
 theorem empty_batch_is_degenerate :
     stmtMerges (.mergeBatch []) = 1 ∧ stmtPPMs (.mergeBatch []) = 0 := ⟨rfl, rfl⟩
 
-/-! ## §4. THE HONESTY GATE — A BATCH NEEDS A PROVIDER THAT CAN SERVE IT. -/
+/-! ## §4. The honesty gate — a batch needs a provider that can serve it. -/
 
 /-- Width of the widest batch a statement contains. -/
 def stmtBatchWidth : QECStmt → Nat
@@ -291,7 +274,7 @@ theorem batch_corridor_is_the_union (L : Layout) (d : IdxExpr) (ts : List LTarge
               (.seq (.stmt .split)
                 (.seq (.stmt .release) (.stmt (.decode d)))))) := rfl
 
-/-! ## §7. THE HOLE, PINNED.
+/-! ## §7. The hole, pinned.
 
 Written in the same increment as the defect, so it cannot be lost.  These are `#guard`-style facts
 about the cost walk, and each one is a reason §2 may not be quoted as a physical speedup. -/
@@ -323,7 +306,7 @@ theorem columns_cannot_tell_real_from_fake (L : Layout) (env : String → Nat) (
       = progCycles env (surgeryBatchBlock L (.lit 25) [a, a]) := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean batch_cycles
 #verify_clean batch_ppms

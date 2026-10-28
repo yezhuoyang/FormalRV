@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.FoldColumns
 
+/-!
+# Runway resource columns: inserting the runways and preparing a runway register
+
+This module proves the resource columns of `geInsertRunway`, `geInsertRunways` and `gePrepareRunways`
+(`geInsertRunway_R_count_parsed_holds`, `geInsertRunways_R_count_parsed_holds`,
+`gePrepareRunways_R_count_parsed_holds`). `geInsertRunway` shifts the upper pieces, puts the fresh runway in
+superposition and subtracts it (`insCost`); `geInsertRunways` repeats it for each runway, the shifted width
+shrinking with the runway's index (`insAllCost`); and `gePrepareRunways` is the existing coset preparation
+at width `bits + cm` followed by it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

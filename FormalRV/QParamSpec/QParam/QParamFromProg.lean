@@ -1,37 +1,28 @@
-/-
-  FormalRV.QParamSpec.QParamFromProg — **`qparmspec_def` — THE OBLIGATION, AS A LEAN CONSTANT.**
-
-  Layer 5, and the one that makes the other four load-bearing.
-
-  ## WHY THIS FILE DECIDES WHETHER ANY OF IT IS REAL
-
-  Owner, 2026-08-20: *"You cannot define any proof obligation in Lean.  All proof obligations are
-  parsed from `QParamSpec/*.prog`."*  Layers 1–4 can PARSE the corpus — 8/8 files, 110/110 spec
-  blocks — but until a lane can WRITE DOWN the parse and prove against it, that is a parser with
-  no consumer: green, and dead.  `a-green-module-can-be-dead-only-a-consumer-reveals-it` is the
-  shape, and this command is the consumer.
-
-  ## THE MECHANISM IS `FormalRV/QParamSpec/FromProg.lean`'s, DELIBERATELY
-
-  `prog_def` / `spec_def` already do exactly this for the shipped `Exercise/programs/*.prog`:
-  read the file at elaboration time, parse it, reflect the result with `ToExpr`, and
-  `addAndCompile` a constant.  This is the same three steps against the QParamSpec grammar, so the
-  trust boundary is the same one and is stated in the same place — what is trusted is the PARSER
-  and the `ToExpr` reflection, and nothing else.
-
-  `addAndCompile`, not `addDecl`, for the same reason `FromProg` gives.
-
-  ## WHAT IS STILL TWO THINGS, AND MUST NOT STAY THAT WAY
-
-  `FormalRV/QParamSpec/Parser.lean` reads the shipped corpus (`·`, ` mod `, `<=`) into `GExpr`/`SProp`;
-  this reads `QParamSpec` (`*`, `%`, `≤`) into `SExpr`/`SProp'`.  Two parsers and two spec types are
-  live at once, which is precisely the two-rail state the one-rail rule forbids.  It is tolerable
-  ONLY as a migration in progress: the end state is that `SProp` is deleted and every
-  `GadgetSpec` obligation field is a `qparmspec_def`.  Anyone reading this file mid-migration should
-  treat that as owed work, not as a design.
--/
 import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpec.Core.SourceLoad
+
+/-!
+# The `qparmspec_def` commands: spec obligations as parses of `.prog` files
+
+This module defines the commands `qparmspec_def` and `qparmspec_defs` (`elabQParamDef`,
+`elabQParamDefs`), which read a `.prog` file at elaboration time and declare a Lean constant equal to the
+parse of one of its spec blocks (`blockOf`) or of its `define` table (`defenvOf`). It follows the
+mechanism of `prog_def` in `FormalRV/QParamSpec/FromProg.lean`, so that a lane proves against the parsed
+obligation rather than a Lean restatement.
+
+This is layer 5 of the spec language, the consumer that makes the parser of layers 1 to 4 load-bearing:
+proof obligations are not written in Lean but parsed from `.prog` files. The mechanism is the same three
+steps as `prog_def` and `spec_def`: read the file at elaboration time, parse it, reflect the result with
+`ToExpr` and install a constant with `addAndCompile` (not `addDecl`, which installs it for the kernel
+only, without compiled code). The trust boundary is therefore the same: the parser and the `ToExpr`
+reflection, nothing else.
+
+## Known limitation
+
+Two parsers and two spec types are live at once: `FormalRV/QParamSpec/Parser.lean` reads the program
+dialect (`·`, ` mod `, `<=`) into `GExpr`/`SProp`, while this reads the spec grammar (`*`, `%`, `≤`)
+into `SExpr`/`SProp'`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -87,22 +78,19 @@ def elabQParamDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-! ## §2 `qparmspec_defs` — **THE `define` TABLE, AS A LEAN CONSTANT**
+/-! ## §2 `qparmspec_defs` — the `define` table, as A Lean constant
 
-**WITHOUT THIS COMMAND EVERY USER-DECLARED FUNCTION IN A `.prog` FILE EVALUATES TO `0`.**
+Without this command every user-declared function in a `.prog` file evaluates to `0`.
+`SExpr.evalF` takes a `DefEnv` and its `.app` arm is `| none => 0` (`QParamExpr.lean`);
+`parseAtom` emits `.app f ps` for any name, declared or not (`QParamParser.lean`).  So against
+`de := []` a `.prog` line reading `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` would parse
+cleanly and mean `Pr[…] = 0`, with no error and no warning.
 
-`SExpr.evalF` takes a `DefEnv` and its `.app` arm is `| none => 0` (`QParamExpr.lean:439`);
-`parseAtom` emits `.app f ps` for ANY name, declared or not (`QParamParser.lean:358`).  Until
-2026-08-21 `parseSpecFile` computed the `DefEnv` and DISCARDED it, `qparmspec_def` reflected the
-`SpecBlock` alone, and consequently all ~20 call sites passed `de := []`.  A `.prog` line reading
-`outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` therefore parsed cleanly and MEANT `Pr[…] = 0` —
-a false claim wearing the corpus's words, with no error and no warning.
-
-THE PAIRING IS THE RISK THIS COMMAND CREATES, so name it: a consumer that writes
-`specOutcomes groverReq lookupDefs …` is reading one file's line against another file's functions.
-Nothing here can prevent that. `FormalRV/QParamSpec/QParamBinding.lean` §0b carries a `rfl` control per
-lane pinning each `DefEnv` to a distinguishing member of its own file, which is what makes a
-mismatch go red rather than go unnoticed. -/
+The pairing is the risk this command creates: a consumer that writes
+`specOutcomes groverReq lookupDefs …` is reading one file's line against another file's functions,
+and nothing here can prevent that.  `FormalRV/QParamSpec/QParam/QParamBinding.lean` §0c pins each
+lane's `DefEnv` to a distinguishing member of its own file with a `rfl` control, so a mismatch
+fails the build. -/
 
 /-- `qparmspec_defs groverDefs from "FormalRV/Examples/Grover/GroverLegacy.prog"` — declare `groverDefs : DefEnv`
     as the folded `define` table of that file.  Same reader, same file, same trust boundary as

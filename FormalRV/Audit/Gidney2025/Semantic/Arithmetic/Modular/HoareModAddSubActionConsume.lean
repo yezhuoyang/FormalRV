@@ -1,9 +1,13 @@
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubConsume
 
-/-! Consume the placed subtraction row in the caller's existing label-action
-notation. Only its promised retained marginal is used; no scratch distribution
-is inferred and the lowered arithmetic channel is not invoked. -/
+/-!
+# Placed subtraction row in label-action notation
+
+This module consumes the placed subtraction row in the caller's label-action notation: `output_action`,
+`row_on_action`, `row_on_action_pair`, `row_on_supported` and `row_on_cells`. Only the promised retained
+marginal is used; no scratch distribution is inferred and the lowered arithmetic channel is not invoked.
+-/
 
 set_option autoImplicit false
 

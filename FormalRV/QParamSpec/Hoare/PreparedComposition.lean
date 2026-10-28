@@ -61,7 +61,7 @@ theorem CellStep.frameSep {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisF
     · rw [hloc.2 f p.1 (hRout p h)]
       exact hf p (List.mem_append.mpr (Or.inr h))
 
-/-! ### **THE LOOP RULE, DELIVERED AS A PARSED ROW.**
+/-! ### The loop rule, delivered as a parsed row.
 
 `CellStep.range` proves `{I 0} loop n {I n}` about a FOLD of cells.  A lane holds a `.prog` block
 whose `assumes`/`ensures` are basis writers, and owes `specTriple`.  This is the one step between
@@ -322,7 +322,7 @@ theorem loopInv_endpoints_are_load_bearing (dim : Nat) (C : BaseCom dim) :
     CellStep dim C [] [] :=
   fun ρ _ => satCells_nil dim (c_eval C ρ)
 
-/-! ### §V.3  THE MEASURING LOOP -/
+/-! ### §V.3  The measuring loop -/
 
 /-- `X 0` is blind at and above wire `1`: it neither reads nor writes there. -/
 private theorem framesX0 : Frames 1 (Gate.applyNat (Gate.X 0)) := by

@@ -1,6 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunways
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
 
+/-!
+# The parsed row of `gePrepareRunways`
+
+This module states the row of `gePrepareRunways` (`prPE`, `prE`, `prQk`, with its binders, assumes and
+ensures), decodes its `requires` (`pr_geom`, `pr_req`), and proves the parsed call from its two calls'
+rows (`pr_parsedCall`) with the output column `prOut` and the row's action `pr_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

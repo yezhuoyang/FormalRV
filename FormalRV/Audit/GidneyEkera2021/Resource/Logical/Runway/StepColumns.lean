@@ -1,6 +1,18 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.Basics
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Summary.ResourceProof
 
+/-!
+# Runway resource columns: subtraction, shift, fold and unfold of one runway
+
+This module proves the GE2021 runway resource columns for one runway's subtraction (`geSubRunway`), the
+shift (`geShiftUp`), and one fold and unfold (`geFoldOne`, `geUnfoldOne`). Each column is the pair the
+resource lane proves for its gadgets: the elaborated call prices to an explicit cost (`*_elab_cost`, for
+example `geSubRunway_elab_cost`), and the parsed `resource` line evaluates to that cost
+(`geSubRunway_R_count_parsed_holds`, `geShiftUp_R_count_parsed_holds`, `geFoldOne_R_count_parsed_holds`,
+`geUnfoldOne_R_count_parsed_holds`). The kept leaves (`cPrepConst`, `cxCascade`, `relocAdder`, `accYSwapG`)
+enter through their existing pricing lemmas, read against the source gadget table.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

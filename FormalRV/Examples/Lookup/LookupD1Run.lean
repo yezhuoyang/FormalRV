@@ -1,36 +1,21 @@
-/-
-  **`lookupResidual` IS DISCHARGED — the `lookup` PROGRAM ROW OF `Lookup.prog` HOLDS AT `d = 1`,
-  on the REAL lowering `lkupC`, with NO hypotheses.**
-
-  Structure copied from `Corpus/Lookup/SegCohD2Run.lean` (the worked example at THREE
-  measurements); this is the ONE-measurement case, so `allMasks [5]` is a two-branch split.
-
-  THE ONE STRUCTURAL DIFFERENCE FROM THE SIBLING: the two `CX(anc, pos)` writes of a `d = 1`
-  lookup go to **DIFFERENT** target wires (`T[1] = 2` sets wire 3, `T[0] = 1` sets wire 2), so the
-  net data unitary is NOT a `CNOT`: it is `t1 ^= ct∧ad , t2 ^= ct∧¬ad` (`wD`).  That is the whole
-  content of a lookup — an address-DEPENDENT write — and it is why `SegCohD2Run.vU_basis` cannot be
-  reused verbatim.  (`SegCohD2Run` runs at the CONSTANT table `T ≡ 1`, where both leaves are the
-  same circuit; `lkup_write_is_address_dependent` in §L is the control that this file is not that.)
-
-  ## WHAT IS PROVED (all `#print axioms`-clean; no `sorry`, no `axiom`, no `native_decide`)
-  * §A–§H  the block machinery, GENERIC in the width `n` and in the six wire indices
-           `an, ct, ad, t1, t2, r` — `block_run_at_another_layout` fires it at `dim = 12`.
-  * §I     `lkupCom_pin : lkupC = lkupCom` by `rfl` — the REAL lowering, not a lookalike — and
-           `lkup_run`, the whole program's channel as a two-branch `branchSum` over wire `5`.
-  * §J     the spec half off the parse (`preKetL_pin`/`postKetL_pin` are `rfl`), `xorValL`
-           (`xorLow(2, y, T[k]) = y ^^^ T[k]`), and `outVecL_is_wD`.
-  * §K     `lookupResidual_holds` and `lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6
-           lkupC` — a CLOSED `Prop`, no arguments, no side conditions.
-  * §L     two controls: the write is address-dependent, and the channel is not the identity.
-  * §M     what generalising costs, with the fuel and record band MEASURED at `d = 1,2,3`.
-
-  **DELIBERATELY NOT `lookup_correct`** — see the docstring on `lookup_row_at_d1`.
--/
 import FormalRV.Examples.Lookup.LookupD1
 import FormalRV.Core.GateDecompositions
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.MeasuredANDUncompute
 import FormalRV.QPE.ControlledGates
+
+/-!
+# The `lookup` program row of `Lookup.prog` at `d = 1`
+
+This module discharges `lookupResidual` and proves `lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6
+lkupC`, a closed statement about the real lowering `lkupC` with no hypotheses. It builds the block machinery
+generically in the width and the six wire indices, computes the net data unitary `wD` (an address-dependent
+write `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`), pins `lkupC = lkupCom` by `rfl`, and expresses the program's channel as a
+two-branch sum over the one measured wire (`lkup_run`). Controls show that the write is address-dependent
+(`lkup_write_is_address_dependent`) and that the channel flips the control (`lkup_flips_the_control`), and
+`lkup_fuel_and_band_grow_with_d` measures what generalising in `d` costs.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -42,7 +27,7 @@ set_option maxRecDepth 100000
 namespace FormalRV.Examples.Lookup.LookupD1Run
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.LookupD1
 open FormalRV.QParamSpec.QParamSpec
@@ -75,7 +60,7 @@ theorem hh_star : (starRingEnd ℂ) hh = hh := by
   rw [map_div₀, Complex.conj_ofReal, map_ofNat]
   rfl
 
-/-! ## §A THE NET DATA UNITARY — `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`
+/-! ## §A The net data unitary — `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`
 
 This is where `lookup` differs from `unaryQROMSegCoh` at a CONSTANT table: the two branches of
 the unary recursion write to two DIFFERENT position wires, so what survives the measure-uncompute
@@ -115,7 +100,7 @@ theorem wD_basis (n ct ad t1 t2 : Nat)
         Ne.symm hc1, Ne.symm hc2, Ne.symm ha1, Ne.symm ha2, Bool.xor_assoc]
     · simp [dataF, update, hi1, hi2]
 
-/-! ## §B THE UNITARY PREFIX OF THE BLOCK -/
+/-! ## §B The unitary prefix of the block -/
 
 /-- `CCX ct ad an ; CX an t1 ; CX ct an ; CX an t2 ; CX ct an` — measure-uncompute prefix. -/
 noncomputable def vU2 (n an ct ad t1 t2 : Nat) : Square n :=
@@ -158,7 +143,7 @@ theorem vU2_basis (n an ct ad t1 t2 : Nat)
           s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, Bool.xor_assoc]
       · simp [dataF, update, hin, hi1, hi2]
 
-/-! ## §C THE `when` BODY — `H ad ; CX ct ad ; H ad ; X an` = `X an ∘ CZ ct ad`
+/-! ## §C The `when` body — `H ad ; CX ct ad ; H ad ; X an` = `X an ∘ CZ ct ad`
 
 its `CZ` is a RELATIVE phase (it depends on the ADDRESS), not a global one; `recC5` is what
 cancels it.  Reading `H;CX;H` as invisible breaks the DATA marginal, not merely a phase. -/
@@ -173,7 +158,7 @@ theorem bodyM_basis (n an ct ad : Nat) (han : an < n) (hct : ct < n) (had : ad <
   simp only [bodyM, Matrix.mul_assoc]
   rw [f_to_vec_CZ n ct ad hct had h1 f, Matrix.mul_smul, f_to_vec_X_uc_eval n an han f]
 
-/-! ## §D THE TWO BRANCH IDENTITIES -/
+/-! ## §D The two branch identities -/
 
 theorem branch0 (n an ct ad t1 t2 : Nat)
     (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n)
@@ -241,7 +226,7 @@ theorem branch1 (n an ct ad t1 t2 : Nat)
       show _ = ((Real.sqrt 2 : ℂ) / 2) * _
       ring
 
-/-! ## §E THE RECORD-WIRE IDENTITIES -/
+/-! ## §E The record-wire identities -/
 
 section Rec
 variable (n an ct ad t1 t2 r : Nat)
@@ -346,7 +331,7 @@ theorem recC5 (han : an < n) (hct : ct < n) (had : ad < n) (hr : r < n)
 
 end Rec
 
-/-! ## §F DENSITY BOOKKEEPING -/
+/-! ## §F Density bookkeeping -/
 
 theorem cEval_embedU_pure (n : Nat) (U : BaseUCom n) (v : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
     c_eval (Com.embedU U) (v * vᴴ) = (uc_eval U * v) * (uc_eval U * v)ᴴ := by
@@ -391,7 +376,7 @@ theorem pushComm (n : Nat) {A M : Square n} {v : Matrix (Fin (2 ^ n)) (Fin 1) �
     (h : A * M = M * A) : A * (M * v) = M * (A * v) := by
   rw [← Matrix.mul_assoc, h, Matrix.mul_assoc]
 
-/-! ## §G THE BLOCK, AS A `BaseCom` -/
+/-! ## §G The block, as a `BaseCom` -/
 
 noncomputable def bodyCom (n an ct ad : Nat) : BaseCom n :=
   Com.useq (Com.embedU (BaseUCom.H ad))
@@ -496,7 +481,7 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
   rw [FormalRV.Framework.BaseCom.c_eval_skip, bodyCom_pure, Matrix.mul_smul, hbody]
   rw [outerSmul, outerSmul, hh_star, hh_sq, add_comm]
 
-/-! ## §I THE WHOLE CHANNEL — `lkupC` IS THIS TERM -/
+/-! ## §I The whole channel — `lkupC` is this term -/
 
 noncomputable def lkupCom : BaseCom 6 :=
   Com.useq (Com.embedU (BaseUCom.X 4))
@@ -720,7 +705,7 @@ theorem inVecL_supp (jy : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 6)
   rw [inVecL_nf]
   exact proj_false_map 6 w hw _ _ _ (fun j _ => preAtL_false jy g j w h0 h2 h3)
 
-/-! ## §K THE RESIDUAL IS DISCHARGED, AND THE ROW CLOSES -/
+/-! ## §K The residual is discharged, and the row closes -/
 
 theorem lookupResidual_holds : lookupResidual := by
   unfold lookupResidual
@@ -803,7 +788,7 @@ theorem lkup_flips_the_control (g : ℕ → ℂ) (hg : g 0 ≠ 0) : outVecL 0 g 
 theorem lkup_flips_the_control_witness : outVecL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   lkup_flips_the_control _ one_ne_zero
 
-/-! ## §M WHAT GENERALISING COSTS — MEASURED, NOT GUESSED
+/-! ## §M What generalising costs — measured, not guessed
 
 **THE LAYOUT HALF IS ALREADY GENERIC.**  Read the statements of §A–§H: `dataF`, `wD`, `wD_basis`,
 `vU2`, `vU2_basis`, `bodyM`, `bodyM_basis`, `branch0`, `branch1`, `recC1`–`recC5`, `bodyCom`,

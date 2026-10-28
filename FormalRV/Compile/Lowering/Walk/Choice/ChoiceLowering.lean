@@ -1,10 +1,17 @@
 import FormalRV.Compile.Lowering.Walk.Choice.ChoiceInvariant
 import FormalRV.Compile.Lowering.Walk.SparseLoweringHistory
 
-/-! Compile both parameter arms against the same entry bindings and distinct resource bands.
-Accepted lowering constructs the joined context, canonical sparse replay and its continuation.
-The selected action tree is the semantic view of the choice; retained-loop decoding is a
-separate syntax obligation, not an assumption of the context construction below. -/
+/-!
+# Lowering of parameter choices
+
+This module compiles both parameter arms against the same entry bindings and distinct resource bands: `lower`
+produces a `Result` and `lowerThen` adds a continuation. Accepted lowering constructs the joined context,
+canonical sparse replay and its continuation (`correct`, `correct_then`); neither arm's intermediate histories
+nor the joined invariant are theorem inputs. The selected action tree `Result.tree` is the semantic view of
+the choice; retained-loop decoding is a separate syntax obligation, not an assumption of the context
+construction.
+-/
+
 namespace FormalRV.Compile.ChoiceLowering
 
 open FormalRV.QParamPPM

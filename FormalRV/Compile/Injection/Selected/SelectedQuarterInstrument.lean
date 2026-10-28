@@ -1,8 +1,15 @@
 import FormalRV.Compile.Injection.Selected.SelectedDataAction
 import FormalRV.Compile.Injection.Canonical.CanonicalTComposition
 
-/-! Each actual quarter-correction output has the ideal selected-data channel and its exact
-record writes. Summing the four outcomes removes their common one-quarter coefficient. -/
+/-!
+# Selected-data channel of the quarter-correction outputs
+
+This module proves that each actual quarter-correction output has the ideal selected-data channel and its
+exact record writes (`output`, `output_compatible`), and that summing the four outcomes removes their common
+one-quarter coefficient (`sum`, `sum_compatible`). `bounds`, `fresh`, `distinct` and `compatible` transfer the
+source-axis conditions to the placed words.
+-/
+
 namespace FormalRV.Compile.SelectedQuarterInstrument
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation

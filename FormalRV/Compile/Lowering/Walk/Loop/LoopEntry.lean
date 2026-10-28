@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.PortPreparation
 import FormalRV.Compile.Lowering.Records.RecordComposition
 
-/-! A repeated loop cannot inherit a pre-loop writer when a preceding iteration may replace
-it. Invalidated exports describe no known writes, so they are sound for every incoming branch
-state. A new unconditional preparation/write can subsequently establish a usable binding. -/
+/-!
+# Invalidated exports at loop entry
+
+A repeated loop cannot inherit a pre-loop writer when a preceding iteration may replace it. `port` and
+`record` invalidate an export; invalidated exports describe no known writes, so they are sound for every
+incoming branch state (`empty_represents`, `ports`, `records`), and `old_port_refused` shows that lookup
+refuses them. A new unconditional preparation or write can subsequently establish a usable binding
+(`prepare`).
+-/
+
 namespace FormalRV.Compile.LoopEntry
 
 open FormalRV.QEC.Parametric (IdxExpr)

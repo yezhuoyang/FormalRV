@@ -4,15 +4,21 @@ import FormalRV.QParamSpecPPM.Regions.ApproximateRegionComposition
 import FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation
 
 /-!
-Structural compilation packets carry the source execution, actual target allocation, and local
-resource contract together. Sequence and parametric loop constructors derive all three columns
-and the error recurrence. Clients supply only child packets and syntax/layout checks, never a
-channel equality or a cleanliness/amplification proof for the enclosing sequence or loop.
+# Structural compilation packets
 
-The target index is the AST returned by the real scoping pass. The final endpoint checks this
-pass explicitly; it does not equate the old flat-call interpreter with scoped interpretation.
-This module handles coherent/private-control region contracts. Retained-record feed-forward
-requires a classical invariant and is deliberately outside this interface.
+This module defines `Packet`, a structural compilation packet that carries the source execution, the
+actual target allocation and the local resource contract together. The sequence and parametric loop
+constructors `Packet.seq` and `Packet.forRange` derive all three columns and the error recurrence, and
+`Packet.call_id` handles identity calls. Clients supply only child packets and syntax and layout checks,
+never a channel equality or a cleanliness or amplification proof for the enclosing sequence or loop.
+`Packet.correct` and `Packet.correct_resolved` are the endpoints.
+
+## Scope
+
+The target index is the AST returned by the real scoping pass. The final endpoint checks this pass
+explicitly; it does not equate the flat-call interpreter with scoped interpretation. This module handles
+coherent and private-control region contracts. Retained-record feed-forward requires a classical
+invariant and is outside this interface.
 -/
 
 set_option autoImplicit false

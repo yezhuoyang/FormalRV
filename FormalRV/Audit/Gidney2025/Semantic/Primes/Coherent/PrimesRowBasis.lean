@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLoop3
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBasis
 
 /-!
-The `gPrimes` row's writers at one member of its family, pointwise: the `assumes` writer writes
-the loop label before the first prime, the `ensures` writer the loop label after the last.
+# The `gPrimes` row's `assumes` writer at one member
+
+This module evaluates the `gPrimes` row's writers at one member of its family, pointwise: from a member's
+context `pctx` (the spectator word, the exponent and the input accumulator), `in_basis` shows that the
+`assumes` writer writes the loop label before the first prime. The `ensures` writer is handled in
+`PrimesRowBasis2`.
 -/
 
 set_option autoImplicit false

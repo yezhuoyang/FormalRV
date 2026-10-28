@@ -40,10 +40,6 @@ open scoped Kronecker
 
 variable {width lw : Nat}
 
-/-! ## §2. The pairing -/
-
-/-! ## §3. What the laid-out program writes and prepares -/
-
 /-! ## §4. A-Toffoli -/
 
 theorem vWord_asX {N : PLayout} {dc lw : Nat} {vctx : VContext} {t : LFactor} {w : Nat}

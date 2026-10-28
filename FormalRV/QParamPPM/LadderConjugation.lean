@@ -1,39 +1,38 @@
-/-
-  FormalRV.QParamPPM.LadderConjugation
-  ────────────────────────────────────
-  **THE CX LADDER CONJUGATES THE PARITY PROJECTOR INTO THE PAULI-PRODUCT PROJECTOR.**
-
-  This is the missing FOUNDATION under `measP`, and the tree has had nothing like it: a search for
-  a two-factor Pauli projector at general wires (`padZZ`, `projZZ`, …) returns NOTHING outside
-  `QuarterRotChannel`'s hand-built `Fin 4` matrices, which are one data qubit plus one ancilla and
-  do not lift.
-
-  ## WHY IT IS THE FOUNDATION
-
-  `ToCirc.measPCircAtWire` lowers `measure P -> m[k]` to
-
-      basis-change ; CX q₁→measAnc ; … ; measure measAnc ; … ; CX q₁→measAnc ; un-basis-change
-
-  so the compiled circuit measures `Z` on ONE ancilla.  Everything about the gadget being a
-  measurement OF `P` lives in what the ladder does to that projector — and that is the single
-  conjugation `CNOT · Z_t · CNOT = Z_c · Z_t`, iterated.
-
-  ## THE PROOF IS RING ALGEBRA, AND §1 KEEPS IT THAT WAY
-
-  `pad_ctrl` is DEFINITIONALLY `P₀ᶜ + P₁ᶜ·M_t`, so the conjugation expands into four terms of which
-  two die on `P₀P₁ = 0`.  §1 does that in an arbitrary ring, from the eight facts it actually uses;
-  §2 discharges those at `pad_u`.  Deliberate: at matrix level the same argument drowns in
-  `Matrix.mul_assoc` rewriting, and an abstract statement is also the honest one — nothing here is
-  about matrices.
-
-  ## WHAT THIS IS **NOT**
-
-  It is not the `measP` channel identity, and it is not the `quarterRot` leaf.  It is the operator
-  fact both of those are built on.  See `QParamSpecPPM/LoweringComposition.lean` for what the
-  remaining leaf has to say, and note that §§7–8 there already remove the JUNK half of the work.
--/
 import FormalRV.Core.UnitarySem.UnitarySemantics
 import FormalRV.Core.UComUnitary
+
+/-!
+# CX ladders conjugate the parity projector into a Pauli-product projector
+
+This module proves that the CX ladder of a compiled Pauli-product measurement turns the measured
+ancilla's `Z` projector into the projector of the Pauli product. The conjugation is first proved in an
+arbitrary ring (`ctrl_conj_target`), then at the real `CNOT` as `CNOT · Z_t · CNOT = Z_c · Z_t`
+(`cnot_conj_padZ`), then for the two-factor ladder (`ladder2_conj_padZ`). At the projector level,
+`ladder2_conj_proj` shows that the gadget measures `Z_Q · Z_A`, and `pauliProjZZZ_idem` and
+`pauliProjZZZ_complete` show that the result is a projector of a Pauli product.
+
+## Why this is the foundation under `measP`
+
+`ToCirc.measPCircAtWire` lowers `measure P -> m[k]` to
+`basis-change ; CX q₁→measAnc ; … ; measure measAnc ; … ; CX q₁→measAnc ; un-basis-change`, so the
+compiled circuit measures `Z` on one ancilla. Everything that makes the gadget a measurement of `P`
+lives in what the ladder does to that projector, which is the single conjugation
+`CNOT · Z_t · CNOT = Z_c · Z_t`, iterated.
+
+## Proof method
+
+`pad_ctrl` is definitionally `P₀ᶜ + P₁ᶜ·M_t`, so the conjugation expands into four terms, two of
+which vanish on `P₀P₁ = 0`. §1 does this in an arbitrary ring from the eight facts it uses, and §2
+discharges them at `pad_u`; at matrix level the same argument drowns in `Matrix.mul_assoc`
+rewriting. §3 builds the two-factor ladder, §4 lifts it to the outcome projector using that the
+unladder undoes the ladder, and §4b checks that the result is a Pauli-product projector.
+
+## Scope
+
+This is neither the `measP` channel identity nor the `quarterRot` leaf: it is the operator fact
+both are built on. What the remaining leaf has to say is in
+`QParamSpecPPM/Semantics/LoweringComposition.lean`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -43,7 +42,7 @@ namespace FormalRV.QParamPPM.LadderConjugation
 open FormalRV.Framework
 open Matrix
 
-/-! ## §1 THE CONJUGATION, IN AN ARBITRARY RING -/
+/-! ## §1 The conjugation, in an arbitrary ring -/
 
 /-- **`(P₀ + P₁·X)·Z·(P₀ + P₁·X) = (P₀ − P₁)·Z`.**
 
@@ -154,7 +153,7 @@ theorem padX_conjTranspose (dim A : Nat) :
   congr 1
   ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
 
-/-! ## §2 AT THE REAL `CNOT` — `CNOT(c,t) · Z_t · CNOT(c,t) = Z_c · Z_t`
+/-! ## §2 At the real `CNOT` — `CNOT(c,t) · Z_t · CNOT(c,t) = Z_c · Z_t`
 
 `ueval_cnot dim c t` is `pad_ctrl dim c t σx`, which is DEFINITIONALLY `P₀ᶜ + P₁ᶜ·X_t`, so §1
 applies with no unfolding lemma at all. -/
@@ -345,7 +344,7 @@ theorem ladder2_conj_proj (dim Q A M : Nat)
       Matrix.mul_smul, Matrix.smul_mul, unladder_ladder dim Q A M hQ hA hM hQM hAM,
       ladder2_conj_padZ dim Q A M hQ hA hM hQA hQM hAM]
 
-/-! ### §4b ANTI-VACUITY — it really is a PROJECTOR of a PAULI PRODUCT
+/-! ### §4b Anti-vacuity — it really is a projector of a Pauli product
 
 Without this, `pauliProjZZZ` is "some matrix I defined" and `ladder2_conj_proj` says only that the
 ladder produces it.  The content is that the thing produced is an EIGENPROJECTOR, which needs the

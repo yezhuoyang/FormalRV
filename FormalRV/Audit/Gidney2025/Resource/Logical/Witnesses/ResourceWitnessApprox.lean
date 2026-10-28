@@ -1,49 +1,24 @@
-/-
-  FormalRV.Audit.Gidney2025.ResourceWitnessApprox — **§32's NUMERIC CONTROLS, AND A MEASURED
-  LIMIT ON WHAT `decide` CAN CHECK IN THIS TREE.**
-
-  **`decide` ON A `P = 2` TOTAL DOES NOT FIT UNDER `-M 8000`.  THAT IS A MEASUREMENT, TAKEN
-  FIVE TIMES, AND THE FIVE ATTEMPTS ARE WORTH MORE THAN THE THEOREM THEY FAILED TO PROVE:**
-    (1) all five §31/§32 controls inside `ResourceProof.lean` → `(kernel) excessive memory
-        consumption detected` at three of them;
-    (2) all five in ONE separate module → the same words but at `'interpreter'`, i.e. `decide`'s
-        ELABORATION, not the kernel replay;
-    (3) split two ways, ONE KEY PER THEOREM → still red;
-    (4) with the outer `Σ k ∈ range 2` unfolded by `Finset.sum_range_succ` /
-        `Finset.sum_range_zero` before `decide` → still red;
-    (5) with `onePrimeAt`'s arguments reduced to LITERALS first (`onePrimeAt_witness_0/1` below,
-        which is a real improvement — `pAtN k` and `k*8192 + off…` were being re-reduced inside
-        every one of ~2300 table indices) and `onePrimeCost` unfolded → **still red.**
-
-    (6) and even the STRUCTURAL decompositions — "the `P = 2` total IS mask + prime 0 + prime 1 +
-        tail", `omega` after `Finset.sum_range_succ`, NO evaluation intended — went red too, at all
-        three keys, and stayed red after `generalize`-ing the two ground ledgers into opaque atoms.
-        `omega` NORMALISES GROUND `Nat` SUBTERMS, and a `Cost` projection of a closed ledger is
-        one; but making them opaque did not save it either, so the cost is in the `simp only`
-        rewrite chain the kernel must replay, not only in `omega`'s arithmetic.
-
-  SO THE `P = 2` TOTALS ARE NOT ASSERTED HERE AT ALL.  What IS here is only what needs no ledger
-  evaluation and no rewrite chain over one:
-    * `onePrimeAt_witness_0` / `_1` — the two primes' ledgers at LITERAL arguments;
-    * `gApproxModexp_witness_rot` — SYMBOLIC, over all widths and both tables, no `decide`.
-  `ResourceWitnessApproxSum.lean` holds the control that actually matters: the two per-prime
-  `clifford` numbers are DIFFERENT (182813 vs 183105), which is what says the prime-indexed `Σ` is
-  not `P` copies of one term.
-
-  THE `P = 2` TOTALS AT THE WITNESS WERE **MEASURED BY `#eval`, NOT PROVED**:
-  `toff 18363`, `t 128541 = 7·18363`, `meas 27391`, `rot 0`, `cliff 366326`, and the two per-prime
-  clifford ledgers `182813` / `183105` with `366326 = 1 + (182813 + 183105) + 407`.  Four of those
-  seven ARE proved — `rot` here, and the three clifford ones in `ResourceWitnessApproxSum.lean`.
-  **`toff`, `t` and `meas` are MEASUREMENTS, and are labelled as such.**  A number in a docstring
-  is not a theorem, and saying otherwise is the exact failure mode this file exists to prevent.
-
-  `lakefile.toml`'s `moreLeanArgs = ["-M", "8000"]` is a deliberate PER-PROCESS cap added after two
-  Lean OOM crashes on this machine.  NOTHING HERE IS LOAD-BEARING FOR A COLUMN: every
-  `*_column_is_satisfiable` is in `ResourceProof.lean` and does not depend on this file.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Summary.ResourceProof
+
+/-!
+# Gidney 2025 numeric controls for `gApproxModexp`
+
+This module holds the numeric controls of the `gApproxModexp` column (§32) that need no ledger evaluation
+and no rewrite chain over one: `onePrimeAt_witness_0` and `onePrimeAt_witness_1`, the two primes' ledgers at
+literal arguments, and `gApproxModexp_witness_rot`, symbolic over all widths and both tables.
+`ResourceWitnessApproxSum` holds the control that the per-prime `clifford` numbers differ. No column depends
+on this module.
+
+## What `decide` cannot check here
+
+The `P = 2` totals at the witness do not fit under the per-process memory cap (`-M 8000`): `decide` fails
+both in the kernel and in the interpreter, also with one key per theorem, with the outer sum unfolded, with
+the arguments reduced to literals first, and for the structural decompositions with the ground ledgers
+generalized. So the `P = 2` totals are not asserted. Measured by `#eval`, not proved, they are `toff 18363`,
+`t 128541 = 7·18363`, `meas 27391`, `rot 0`, `cliff 366326`, with per-prime clifford ledgers `182813` and
+`183105` and `366326 = 1 + (182813 + 183105) + 407`; of these, `rot` is proved here and the three clifford
+numbers in `ResourceWitnessApproxSum`, while `toff`, `t` and `meas` are measurements only.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

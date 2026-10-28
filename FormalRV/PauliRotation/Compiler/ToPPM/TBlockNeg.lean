@@ -1,21 +1,17 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.TBlockNeg
-  ──────────────────────────────────────
-  **THE NEGATIVE π/8 TELEPORT-BLOCK IDENTITIES** (the `|T†⟩` chirality).
-
-  Same measurement statements as the forward block, ancilla prepared as
-  `|T†⟩` (amplitudes `(1, e^{−iπ/4})`); the data ends in `e^{+iπ/8 P}ψ` =
-  `rotOf(−π/8)` on every branch.  THE NUMERICS-CAUGHT DIFFERENCE: the
-  Pauli correction fires on the XOR parity `c_a ^^ c_b` (not on `c_b`
-  alone) — hence `lowerRot`'s `correct (if r.neg then [c, c+1] else
-  [c+1])`.
-
-      (0,0): ½·e^{−iπ/8} • (e^{+iπ/8P}ψ)   ⊗ (1, 1)
-      (0,1): ½·e^{−iπ/8} • (P·e^{+iπ/8P}ψ) ⊗ (1, −1)
-      (1,0): −½·e^{+iπ/8} • (P·e^{+iπ/8P}ψ) ⊗ (1, i)
-      (1,1): ½·e^{+iπ/8} • (e^{+iπ/8P}ψ)   ⊗ (1, −i)
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.Embed
+
+/-!
+# Branch identities of the negative π/8 teleport block
+
+This module proves the four measurement-branch identities of the π/8 teleport block with the
+ancilla prepared as `|T†⟩`, amplitudes `(1, e^{−iπ/4})` (`tBlockNeg_branch_00`,
+`tBlockNeg_branch_01`, `tBlockNeg_branch_10`, `tBlockNeg_branch_11`). Each branch measures the
+joint axis `P ++ [Z_n]` and then the ancilla (`X_n` after outcome 0, `Y_n` after outcome 1), and
+the data ends in `rotOf (−π/8) (axisMat n P)` applied to `ψ`, that is `e^{+iπ/8 P}ψ`, with an
+explicit scalar. The leftover Pauli `P` appears exactly when the XOR parity `c_a ^^ c_b` of the two
+outcomes is 1, not on `c_b` alone, which is why `lowerRot` emits the correction on `[c, c + 1]` for
+a negated rotation and on `[c + 1]` otherwise.
+-/
 
 namespace FormalRV.PauliRotation
 

@@ -7,8 +7,7 @@ import FormalRV.Descent.Passes.CczLeaf.CliffordT
 /-!
 # A compiled gadget meets its printed located row
 
-Every gadget row of a `.qppm` artifact now states its own synthesis and logical error
-(owner decision 2026-10-03):
+Every gadget row of a `.qppm` artifact states its own synthesis and logical error:
 
     ensures  A  within ||Tr_anc(.)||_1 <= E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)
     outcomes Pr[ P ] ≥ q - E_g - (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)

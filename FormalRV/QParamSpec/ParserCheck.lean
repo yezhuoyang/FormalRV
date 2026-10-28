@@ -1,74 +1,47 @@
-/-
-  Exercise.ParserCheck — THE `.prog` ACCEPTANCE GATE.
-
-  `FormalRV/QParamSpec/Programs.lean` DEFINES each program as the parse of its file (`prog_def`), so "the file
-  and the Lean term agree" is now true by identity and is no longer a check worth writing.  What is
-  still real, and what this module gates:
-
-    (1) TEXT ROUND-TRIP        `parse (print (parse t)) = parse t` — the file says what it means,
-                               so a reader who trusts the text is not being misled by the printer.
-    (2) GADGET AGREEMENT       every `gadget` block equals the canonical library entry
-                               (`FormalRV/QParamSpec/ProgramsQ.lean` §2 states this as theorems; here it is
-                               re-run cache-proof, over the file text).
-    (3) THE DECLARATION CHECKS `q:` / `c:` / call-name / call-arity all pass — AND ARE
-                               NON-VACUOUS: the decided-vs-residual counts are printed and pinned.
-    (4) THE DELETIONS HOLD  no parsed program contains `Circ.prim`, and `Circ.embed` /
-                               `forRangeH` / `forRangeDown` occur ONLY where the grammar documents
-                               them (Shor, 5 sites).  This is what stops the legacy dialect
-                               creeping back in through a gadget body.
-    (5) THE RECORD DISCIPLINE  — REPLACES the old "measure-self-records" pin, which asserted
-                               `q = c` and was retired when the lowering started honouring the
-                               record index.  `checkFile` enforces, per unit: each slot written AT
-                               MOST ONCE; no `when c[k]:` on a slot no `measure` wrote; slots
-                               CONSECUTIVE IN TIME ORDER from the unit's own base; a record origin
-                               under a loop INDEXED BY that loop; no two origins that can both run
-                               at the same slot; and a unit that OWNS records declaring a `c:`.
-                               All are refusals, so they cannot pass silently.
-
-  WHAT (5) DOES **NOT** SAY — 2026-08-19, and stated here because the shorter sentence above
-  reads stronger than the code is.  Each of these is a MEASURED acceptance, not a suspicion:
-    · `c:` is OPTIONAL in the grammar and defaults to `0`.  What is enforced is narrower: a unit
-      with a record ORIGIN must declare one (§11 (iv)).  A unit with no records omits it legally.
-    · "written at most once" is a property of the SYNTAX TREE, not of an execution.  `recWrites`
-      has no `.call` arm, so two writes separated by a call are invisible to `slotWrittenTwice`
-      (`recOriginsCollide` now catches the case where they open at the SAME slot, and only that).
-      And a compile-time `if` writing the same slot in both arms is refused although only one arm
-      ever runs — clause (1b) is neither sound nor complete for the runtime property.
-    · "consecutive in time order" holds ACROSS CALLS only as an ANCHOR: origin #1 sits at the
-      unit's own base, and every other origin sits somewhere on that base's `+`/`-` spine.  Gaps
-      and overlaps between sibling callees are NOT detected; `Err.recOriginsCollide` records why.
-    · `slotOutOfOrder` FALSE-REFUSES three or more direct measurements at a symbolic base, because
-      `normE` does not reassociate.  Pinned as a control in §8 rather than left to be rediscovered.
-    · the `@map`-is-mandatory rule is a PARSER rule (§13).  `checkFile` has no `Err` for it, and
-      `Circ.call nm args MapExpr.idM` built in Lean bypasses it entirely.
-
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  THE STALENESS TRAP.  MEASURED, NOT ARGUED, AND STILL PRESENT UNDER `lake build`.
-  ══════════════════════════════════════════════════════════════════════════════════════════════
-  Lake's module trace is the source hash plus the imports' traces, with no input-file list.  So a
-  `.prog` edit does NOT invalidate this module's olean and `lake build` REPLAYS a stale verdict.
-  `include_str` was expected to fix this and DOES NOT — tested: edit `DJ.qprog` so its oracle
-  genuinely differs, `lake build Exercise.ParserCheck` stays green; change one character of THIS
-  file and it goes red.  `include_str` is kept because it makes the sources compile-time values,
-  but it must NOT be described as fixing the staleness.
-
-  THE GATE THAT CANNOT REPLAY — this is what CI runs:
-
-      lake env lean FormalRV/QParamSpec/ParserCheck.lean     # exit 1 on drift, 0 on agreement
-
-  Direct elaboration has no olean to replay.  (The permanent fix is `lakefile.lean` with the
-  `.prog` files as `inputFile` targets; TOML cannot express an extra file dependency.)
-
-  AND THE `#eval` THROWS.  An earlier version PRINTED its verdict and returned `()`, so a failure
-  left `lake build` at EXIT 0 with the only trace a line in a log nobody greps.  An `#eval` that
-  raises is an elaboration error; that is the difference between a gate and a decoration.
--/
 import FormalRV.QParamSpec.Show
 import FormalRV.QParamSpec.GadgetLibrary
--- ADDED 2026-08-21.  §15 now pins the HANDOFF between the two readers: what this one skips,
--- that one must read.  A control that only checked the skip would be a control for a hole.
+-- §15 pins the handoff between the two readers: what this one skips, that one must read.
 import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpec.Core.ProgramStr
+
+/-!
+# Acceptance checks for the `.prog` sources
+
+This module runs build-time checks over the `.prog` sources of the five exercise programs (`djSrc`,
+`groverSrc`, `measAdderSrc`, `lookupSrc`, `shorSrc`), so that a drifting file is a build error. It checks
+the text round trip `parse (print (parse t)) = parse t`, the agreement of every `gadget` block with the
+canonical library entry (`sameDef`), the declaration checks with their decided and residual counts, and
+the absence of the constructs the grammar deleted (`census`). Negative controls cover `uncompute`, the
+classical register, slot bounds and ordering, the record base across calls and the descending loop.
+
+Each program in `FormalRV/QParamSpec/Programs.lean` is defined by `prog_def` as the parse of its file, so
+file and term agree by construction; `ProgramsQ.lean` §2 states the gadget agreement as theorems, and
+this module re-runs it over the file text. Every `#eval` here throws on a mismatch, so a failure is an
+elaboration error rather than a printed line.
+
+## Record discipline
+
+The record clauses are refusals in `checkFile`, so a program reaching the checks here already satisfies
+them: each slot written at most once (`slotWrittenTwice`), no `when c[k]:` on a slot no `measure` wrote
+(`slotReadBeforeWrite`), slots consecutive in time order from the unit's own base (`slotOutOfOrder`,
+`recBaseDoesNotStartAtBase`), a record origin under a loop indexed by that loop
+(`recOriginLoopInvariant`), no two origins that can both run at the same slot (`recOriginsCollide`),
+and a unit that owns records declares `c:` (`undeclaredRecords`). "Written at most once" is a property
+of the syntax tree, not of an execution: `recWrites` has no `.call` arm, so two writes separated by a
+call are invisible to `slotWrittenTwice`, and a compile-time `if` writing the same slot in both arms is
+refused although only one arm runs. Across calls, time order is checked only at the anchor (the first
+origin sits at the unit's base); gaps and overlaps between sibling callees are not detected, and
+`recOriginsCollide` catches exact collisions only.
+
+## Staleness
+
+Lake's module trace is the source hash plus the imports' traces, with no input-file list, so editing a
+`.prog` file does not invalidate this module's olean and `lake build` can replay a stale verdict;
+`program_str` makes the sources compile-time values but does not change this. The gate that cannot
+replay, and the one CI runs, is direct elaboration: `lake env lean FormalRV/QParamSpec/ParserCheck.lean`.
+A permanent fix would declare the `.prog` files as input files in a `lakefile.lean`; `lakefile.toml`
+cannot express an extra file dependency.
+-/
 
 namespace Exercise.ParserCheck
 
@@ -78,7 +51,7 @@ open Exercise.Parser
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-! ## The five sources, as COMPILE-TIME DEPENDENCIES -/
+/-! ## The five sources, as compile-time dependencies -/
 
 def djSrc        : String := program_str "../../FormalRV/Examples/DJ/DJLegacy.prog"
 def groverSrc    : String := program_str "../../FormalRV/Examples/Grover/GroverLegacy.prog"
@@ -114,14 +87,9 @@ partial def census : Circ → LegacyCensus
 def fileCensus (f : ProgFile) : LegacyCensus :=
   (f.gadgets.map (fun d => census d.body)).foldl add (census f.prog)
 
-/-! ## §5 — THE ALIAS PIN IS GONE
+/-! ## §5 — the record discipline
 
-`measuresSelfRecord` lived here and asserted `measure q c ⇒ q == c`.  It was true of every program
-because the GRAMMAR had nowhere to write the second index, and it was necessary because
-`Circ.toBaseCom` discarded that index — an outcome survived only on the qubit it came from.
-
-Both facts changed on 2026-08-18.  The lowering records into the slot, so the alias is neither
-required nor desirable, and pinning it here would now FORBID the feature.  The replacement lives in
+A `measure q -> c[k]` records into slot `k`, which need not be `q`.  The record discipline lives in
 `Parser.checkFile` and is a refusal rather than a report: write-once, read-after-write, and slots
 consecutive in time order.  A program that violates any of the three does not parse-and-check, so
 this module sees only programs that already satisfy them. -/
@@ -200,7 +168,7 @@ the build red.  `prim` is zero EVERYWHERE and has no production at all. -/
         ++ "\nThe `.prog` files are the SOURCE; fix the file or the library, never both silently."
   IO.println "═══ ALL FIVE OK ═══"
 
-/-! ## §5b ONE TAG FUNCTION, SO EVERY CONTROL BELOW NAMES ITS CLAUSE
+/-! ## §5b One tag function, so every control below names its clause
 
 A control that asserts the bare string `"REFUSED"` survives the deletion of the clause it exists
 to test, as long as SOME other clause refuses the same fixture.  That was real here and not
@@ -300,7 +268,7 @@ private def revSrc (callee : String) (extra : String) : String :=
   expect "safe" "" "accepted"
   IO.println "═══ uncompute: 3 refusals + 1 accept ═══"
 
-/-! ## §7 NEGATIVE CONTROLS FOR THE CLASSICAL REGISTER
+/-! ## §7 Negative controls for the classical register
 
 All five programs SATISFY the record discipline, so every clause of it is exercised only where it
 passes.  A clause seen only at a passing input is not a tested clause.  These four put each clause
@@ -336,18 +304,15 @@ program[q: n + 4, c: 4]:
     "slotsDoNotStartAtZero"
   IO.println "═══ records: 4 refusals + 1 accept ═══"
 
-/-! ## §8 THE SLOT MUST BE INSIDE THE DECLARED CLASSICAL WIDTH
+/-! ## §8 The slot must be inside the declared classical width
 
-THIS IS THE HOLE THE OWNER FOUND ON 2026-08-18, AND IT WAS REAL.  `ShorLegacy.prog` declared
-`gadget measurePhase[q: rec + n, c: 1]` and wrote `c[rec+i]` for `i < n` — `n` slots, at indices
-nowhere near `1` — and it PASSED.  The only classical check was `Err.tooManyRecords`, which counts
-measurement SITES, and a loop is ONE site however many trips it runs.  So a wrong width could not
-be detected by construction.
-
-`c: K` now means what `q: W` means: the TOP of the index range.  Every slot expression is compared
-against it by the same machinery that compares wires — closed cases DECIDED, symbolic ones returned
-as OBLIGATIONS.  These controls put it at inputs where it must refuse, and one accept that differs
-by the declared number alone, so a refusal is attributable to the width and nothing else. -/
+`Err.tooManyRecords` counts measurement sites, and a loop is one site however many trips it runs,
+so it cannot see a gadget such as `gadget measurePhase[q: rec + n, c: 1]` writing `c[rec+i]` for
+`i < n`.  `c: K` means what `q: W` means: the top of the index range.  Every slot expression is
+compared against it by the same machinery that compares wires — closed cases decided, symbolic ones
+returned as obligations.  These controls put it at inputs where it must refuse, and one accept that
+differs by the declared number alone, so a refusal is attributable to the width and nothing
+else. -/
 
 #eval show IO Unit from do
   let expect (why body verdict : String) : IO Unit := do
@@ -359,25 +324,19 @@ by the declared number alone, so a refusal is attributable to the width and noth
   expect "c: 1 but the loop writes n slots" "params n\nmap id()(i) = i\n\ngadget g[q: n + 4, c: 1](n):\n  for 0 <= i < n:\n    measure i -> c[i]\n\nprogram[q: n + 4, c: n]:\n  g(n) @ id()\n" "slotOutOfWidth"
   -- ATTRIBUTABLE: the identical file with an honest width is ACCEPTED
   expect "same loop, honest c: n" "params n\nmap id()(i) = i\n\ngadget g[q: n + 4, c: n](n):\n  for 0 <= i < n:\n    measure i -> c[i]\n\nprogram[q: n + 4, c: n]:\n  g(n) @ id()\n" "accepted"
-  -- and a CLOSED slot past a closed width
-  -- and a CLOSED slot past a closed width.
-  -- THIS FIXTURE USED TO BE `measure 0 -> c[5]` UNDER `c: 4`, ASSERTING THE BARE STRING
-  -- "REFUSED".  MEASURED 2026-08-19: that input is refused by `slotsDoNotStartAtZero`, not by the
-  -- width clause this block exists to test — its first slot is `5`, and (1c) runs before (2b).  So
-  -- §8 had TWO fixtures for the width and only ONE of them ever reached it.  The replacement below
-  -- starts at `0` and is consecutive, so the ONLY thing wrong with it is that the third slot is
-  -- outside `c: 2`.
+  -- and a closed slot past a closed width.  The fixture starts at `0` and is consecutive, so the
+  -- only thing wrong with it is that the third slot is outside `c: 2` (a fixture whose first slot
+  -- is not `0` would be refused earlier, by `slotsDoNotStartAtZero`, since (1c) runs before (2b)).
   expect "slots 0,1,2 under c: 2" "params n\nmap id()(i) = i\n\nprogram[q: 4, c: 2]:\n  measure 0 -> c[0]\n  measure 1 -> c[1]\n  measure 2 -> c[2]\n" "slotOutOfWidth"
   -- ATTRIBUTABLE: the identical file, one digit wider.
   expect "slots 0,1,2 under c: 3" "params n\nmap id()(i) = i\n\nprogram[q: 4, c: 3]:\n  measure 0 -> c[0]\n  measure 1 -> c[1]\n  measure 2 -> c[2]\n" "accepted"
-  -- AND A NEWLY MEASURED INCOMPLETENESS IN A NEIGHBOURING CLAUSE, PINNED HERE RATHER THAN
-  -- LEFT TO BE REDISCOVERED.  The SAME file with a SYMBOLIC `q:` is refused as OUT OF ORDER:
-  -- `slotOutOfOrder` compares `normE (prev + 1)` with `normE next`, and `normE`
-  -- (`FormalRV/QParamSpec/Core/Normalise.lean`) does not REASSOCIATE — so `((n+4)+1)+1` and `(n+4)+2` are
-  -- different terms for the same number.  ⇒ THREE OR MORE DIRECT measurements at a symbolic base
-  -- cannot pass, whatever slots they use.  It has never bitten because every shipped program
-  -- measures inside a LOOP, and a loop is ONE entry in `slotsInOrder`.  Not fixed here: the repair
-  -- is in `normE`, which every wire bound in the suite also goes through.
+  -- A pinned incompleteness in a neighbouring clause.  The same file with a symbolic `q:` is
+  -- refused as out of order: `slotOutOfOrder` compares `normE (prev + 1)` with `normE next`, and
+  -- `normE` (`FormalRV/QParamSpec/Core/Normalise.lean`) does not reassociate — so `((n+4)+1)+1` and
+  -- `(n+4)+2` are different terms for the same number.  Three or more direct measurements at a
+  -- symbolic base cannot pass, whatever slots they use; programs that measure inside a loop are
+  -- unaffected, since a loop is one entry in `slotsInOrder`.  The repair would be in `normE`,
+  -- which every wire bound in the suite also goes through.
   expect "the same file at a SYMBOLIC base — false refusal, `normE` does not reassociate"
     "params n\nmap id()(i) = i\n\nprogram[q: n + 4, c: 3]:\n  measure 0 -> c[0]\n  measure 1 -> c[1]\n  measure 2 -> c[2]\n"
     "slotOutOfOrder"
@@ -385,15 +344,13 @@ by the declared number alone, so a refusal is attributable to the width and noth
 
 /-! ## §9 SLOTS START AT ZERO — the rule `slotOutOfOrder` alone did not give
 
-Consecutiveness made `c[8], c[9], c[10]` legal, and that is exactly what every program shipped
-until 2026-08-18: `measurePhase` wrote `c[rec+i]`, so slots `0 … rec-1` were dead.  MEASURED on the
-elaborated programs before the repair: Shor wrote `[8, 9, 10]` at `rec = 8`, DJ `[4, 5, 6]` at
-`rec = 4`.  First-come-first-serve has to say WHERE the serving starts. -/
+Consecutiveness alone makes `c[8], c[9], c[10]` legal, leaving slots `0 … 7` dead (as a
+`measurePhase` writing `c[rec+i]` at `rec = 8` would).  First-come-first-serve has to say where the
+serving starts. -/
 
 #eval show IO Unit from do
-  -- NAMES THE CLAUSE, not merely "REFUSED".  Since 2026-08-19 the record-base clause (1d)
-  -- can also fire on this fixture, so a bare "REFUSED" would stop attributing the refusal to
-  -- `slotsDoNotStartAtZero` -- the very thing this control exists to demonstrate.
+  -- Names the clause, not merely "REFUSED": the record-base clause (1d) can also fire on this
+  -- fixture, so a bare "REFUSED" would not attribute the refusal to `slotsDoNotStartAtZero`.
   let expect (why body verdict : String) : IO Unit := do
     let got :=
       match Exercise.Parser.parseFile body with
@@ -412,7 +369,7 @@ elaborated programs before the repair: Shor wrote `[8, 9, 10]` at `rec = 8`, DJ 
   expect "first slot is c[0]" "params n\nmap id()(i) = i\n\nprogram[q: n + 4, c: 8]:\n  measure 0 -> c[0]\n  when c[0]:\n    X(1)\n" "accepted"
   IO.println "═══ start at zero: 1 refusal + 1 accept ═══"
 
-/-! ## §10. THE RECORD BASE, ACROSS CALLS ══════════
+/-! ## §10. The record base, across calls ══════════
 
 §9 checks the first slot a unit writes DIRECTLY.  It is structurally blind to a program that
 measures NOTHING and delegates everything -- `slotsInOrder` has no `.call` arm -- and that is the
@@ -467,34 +424,30 @@ that happened for some other reason cannot be mistaken for this one. -/
 
   IO.println "═══ record base: 3 refusals + 2 accepts ═══"
 
-/-! ## §11. THE THREE HOLES CLAUSE (1d) SHIPPED WITH — 2026-08-19
+/-! ## §11. The four further cases clause (1d) refuses
 
-§10 anchors the FIRST record origin of a unit to that unit's own base.  Three things it did not do
-were documented as deliberate incompleteness on 2026-08-18, and a fourth was found while writing
-the controls for them.  All four are closed here, each with the fixture that used to be ACCEPTED.
+§10 anchors the first record origin of a unit to that unit's own base.  Clause (1d) also refuses
+four further cases, each pinned here with its fixture:
 
-  (i)   **A loop whose record origin does not mention the loop binder** (`recOriginLoopInvariant`).
-        `for 0 <= i < n: measure i -> c[0]` passed EVERY clause and wrote one record bit `n`
-        times.  `recWrites`' own docstring says a slot in a loop "is one write, not one per trip",
-        so `slotWrittenTwice` structurally could not see it.  NOT in the documented list of
-        three: it was found by trying to refute the claim that the DESCENDING arm was safe.  It is
-        direction-blind — `for 4 > k >= 0: measure 0 -> c[cb]` is the same defect — which is why
-        "the descending arm refuses" was not the same as "the descending arm is safe".
-  (ii)  **Sibling origins that collide** (`recOriginsCollide`) — documented hole (a).  Closed for
-        EXACT collisions only; overlaps and gaps remain open and `Err.recOriginsCollide`'s
-        docstring says why (a partition needs a per-callee slot COUNT, and `c: K` is a
-        base-relative TOP OF RANGE that three gadgets did not declare at all).
-  (iii) **A compile-time `if` whose ELSE arm opens the register elsewhere** — documented hole (c).
-        The old traversal flattened `.ite` into `.seq`, so the head origin was always the THEN
-        arm's and the else arm was seen only by the offset-blind `basedAt` sweep.
-  (iv)  **A delegating unit that declares no `c:` at all** (`undeclaredRecords`).  `c:` DEFAULTS
-        to `0` and `Err.undeclaredRecords` was reachable only through `measSites`, which has no
-        `.call` arm — so `gidneyMeasReverse[q: 3·n](n, cb)`, responsible for all `n` slots,
-        declared nothing and passed.  MeasAdderLegacy.prog and LookupLegacy.prog now declare `c:` on the three
-        gadgets that were silent.
+  (i)   A loop whose record origin does not mention the loop binder (`recOriginLoopInvariant`).
+        `for 0 <= i < n: measure i -> c[0]` writes one record bit `n` times.  `recWrites`' own
+        docstring says a slot in a loop "is one write, not one per trip", so `slotWrittenTwice`
+        structurally cannot see it.  It is direction-blind — `for 4 > k >= 0: measure 0 -> c[cb]`
+        is the same defect — so "the descending arm refuses" is not the same as "the descending
+        arm is safe".
+  (ii)  Sibling origins that collide (`recOriginsCollide`), for exact collisions only; overlaps and
+        gaps are not decided, and `Err.recOriginsCollide`'s docstring says why (a partition needs
+        a per-callee slot count, and `c: K` is a base-relative top of range that a gadget need not
+        declare).
+  (iii) A compile-time `if` whose else arm opens the register elsewhere.  The traversal does not
+        flatten `.ite` into `.seq`, so the else arm is judged as well as the then arm.
+  (iv)  A delegating unit that declares no `c:` at all (`undeclaredRecords`).  `c:` defaults to
+        `0`, and `measSites` has no `.call` arm, so a unit such as
+        `gidneyMeasReverse[q: 3·n](n, cb)`, responsible for all `n` slots, is caught through its
+        origins.
 
-Each refusal is paired with an ACCEPT that differs by one token, and every expected value names
-the CONSTRUCTOR, so a refusal produced by some other clause cannot be mistaken for this one. -/
+Each refusal is paired with an accept that differs by one token, and every expected value names
+the constructor, so a refusal produced by some other clause cannot be mistaken for this one. -/
 
 private def relSrc : String :=
   "gadget rel[q: 3, c: cb+1](cb):\n  measure 0 -> c[cb]\n  when c[cb]:\n    X(1)\n\n"
@@ -576,13 +529,13 @@ private def hd : String := "params n\nmap id()(i) = i\n\n"
 
   IO.println "═══ clause (1d): 11 refusals + 5 accepts ═══"
 
-/-! ## §11b. THE CLASSICAL **INPUT** BAND — CLAUSE (1b) ACROSS CALLS
+/-! ## §11b. The classical input band — clause (1b) across calls
 
-`recWrites` has no `.call` arm, so a slot written by a CALLEE was invisible to clause (1b) and
-every caller that read one was refused on its first `when`.  That forbade every cross-gadget
-measurement feed-forward — i.e. every semi-classical QFT.  §11 above is the SIBLING repair, applied
-to `recOriginsX` on 2026-08-19 under *"A CALL IS A RECORD ORIGIN"*; this is the same repair on the
-read side, and `Parser.lean` §7b states the two mechanisms and their cost.
+`recWrites` has no `.call` arm, so without a call arm in clause (1b) a slot written by a callee
+would be invisible, and every caller that read one would be refused on its first `when` — which
+would forbid every cross-gadget measurement feed-forward, i.e. every semi-classical QFT.  §11 above
+is the sibling rule on `recOriginsX` (*"a call is a record origin"*); this is the same rule on the
+read side, and `Parser.lean` §7b–§7c state the mechanisms and their cost.
 
 **THE POINT OF THIS BLOCK IS THAT THE CLAUSE STILL FIRES.**  A detector that stops firing is
 worse than no detector.  Each capability below is paired with the refusal that survives it, and the
@@ -707,7 +660,7 @@ private def prodSrc : String :=
 
   IO.println "═══ clause (1b) across calls: 9 refusals + 4 accepts ═══"
 
-/-! ## §12. THE DESCENDING-LOOP ARM — HOLE (b), AND WHAT IT IS AND IS NOT
+/-! ## §12. The descending-loop arm — hole (b), and what it is and is not
 
 `recOriginsB`'s `forRangeDown` arm binds the loop index to its FIRST-TRIP value `hi-1`, and no
 `.prog` file uses a descending loop with a record in it.  A control asserting "a descending record
@@ -752,7 +705,7 @@ an expressiveness limit, not an unsoundness, and it is why no `.prog` exercises 
     "recBaseDoesNotStartAtBase"
   IO.println "═══ descending loop: 2 refusals + 2 accepts (1 of them a known incompleteness) ═══"
 
-/-! ## §13. THE GRAMMAR'S OWN REFUSALS — THE CLAUSES WITH NO COVERAGE AT ALL
+/-! ## §13. The grammar's own refusals — the clauses with no coverage at all
 
 Three properties the surface is supposed to guarantee were enforced ONLY in `parseFile`, and not
 one of them had a fixture anywhere in this file: every unit declares `q:`, the old
@@ -784,10 +737,8 @@ declare a width (§11 (iv)).  Stating the claim "every unit declares both widths
   expect "old `records <expr>` header line"
     "params n\nrecords 4\nmap id()(i) = i\n\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n"
     "parse error"
-  -- `@ map` IS MANDATORY (owner ruling 2026-08-22).  A bare call is a PARSE ERROR: it says
-  --   nothing about which of the caller's wires the callee occupies, and there is no default.
-  --   This control was briefly REAIMED at "accepted" while §9.5 claimed the placement was
-  --   omissible; the grammar and the reader are both corrected and it demands the refusal again.
+  -- `@ map` is mandatory.  A bare call is a parse error: it says nothing about which of the
+  --   caller's wires the callee occupies, and there is no default.
   expect "bare call with no `@map`"
     (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4)\n") "parse error"
   expect "`uncompute` with no `@map`"
@@ -798,7 +749,7 @@ declare a width (§11 (iv)).  Stating the claim "every unit declares both widths
     (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4) @ id()\n") "accepted"
   IO.println "═══ grammar: 5 refusals + 1 accept ═══"
 
-/-! ## §14 NEGATIVE CONTROLS FOR THE `spec` COLUMN — PHASE 1 (`requires` only)
+/-! ## §14 Negative controls for the `spec` column — phase 1 (`requires` only)
 
 `DJLegacy.prog` is the only file with a `spec` block, it is well-formed, and so every clause of §7's
 spec check would otherwise be seen ONLY where it passes — the `checker-clause-never-instantiated`
@@ -913,7 +864,7 @@ private def specSrcArr (block : String) : String :=
   IO.println s!"  ✓ `params n, rec` → {ok}"
   IO.println "═══ reserved `dim`: 1 refusal + 1 accept ═══"
 
-/-! ### A `spec` BLOCK IN THE HEADER — THE BLOCK THAT VANISHED
+/-! ### A `spec` block in the header — the block that vanished
 
 `parseFile` pass 2 begins at `lines.drop nHdr`, i.e. at the first `gadget `/`program[` line, so a
 `spec <unit>:` written ABOVE that line can never be READ.  It was not refused either: pass 1's
@@ -949,44 +900,34 @@ its spec present** — a refusal that also killed the legal placement would be a
   IO.println s!"  ✓ the same block AFTER `program[` → accepted, {nLegal} spec read"
   IO.println "═══ header spec: 1 refusal + 1 attributable accept ═══"
 
-/-! ## §15 `define` — THE COLUMN THIS READER NO LONGER OWNS, AND THE SAFETY NET THAT MAKES
-    THAT SOUND
+/-! ## §15 `define` — the column this reader no longer owns, and the safety net that makes
+    that sound
 
-**REWRITTEN 2026-08-21.  THE PREVIOUS §15 TESTED CODE THAT IS NOW UNREACHABLE.**  It put seven
-`Err` clauses (`specDefineRecursive`, `…Duplicate`, `…ShadowsParam`, `…FreeName`, `…ForwardRef`,
-`…Arity`, `…Kind`) at inputs where they must refuse — and every one of them is raised from
-`parseDefineDecl` or `checkFile` (0a), which `parseFile` pass 1 no longer calls.  Keeping those
-fixtures would have been the worst kind of green: a control suite reporting on a code path that can
-no longer run.
+This reader does not parse `define` bodies; `FormalRV/QParamSpec/QParamParser.lean` reads them in
+full.  This reader's `GExpr` has ten constructors and none of them is `Σ`, `sqrt`, `min` or `⊕`;
+its only conditional is `ifLt`, whose test must be `<`; and §5's recursive `f(0,…)` / `f(k+1,…)`
+pair has no representation at all.  The corpus uses every one of those, so parsing a corpus
+`define` here could only refuse.
 
-WHY THE COLUMN MOVED.  This reader's `GExpr` has ten constructors and none of them is `Σ`,
-`sqrt`, `min` or `⊕`; its only conditional is `ifLt`, whose test must be `<`; and §5's recursive
-`f(0,…)` / `f(k+1,…)` pair has no representation at all.  The corpus uses every one of those, so
-parsing a corpus `define` here could only ever REFUSE — which would forbid the shipped `.prog`
-files from carrying a column `FormalRV/QParamSpec/QParamParser.lean` reads in full.
-
-WHAT IS CONTROLLED BELOW, and it is the pair that matters:
-  (S1) this reader ACCEPTS the corpus's `define` shapes — recursive, `Σ`, `>>`, `=`-tested `if`,
-       `sqrt`, and WRAPPED over several physical lines;
-  (S2) the OTHER reader actually reads them — same source, `defenv` with the right names/arities.
+What is controlled below:
+  (S1) this reader accepts the corpus's `define` shapes — recursive, `Σ`, `>>`, `=`-tested `if`,
+       `sqrt`, and wrapped over several physical lines;
+  (S2) the other reader actually reads them — same source, `defenv` with the right names/arities.
        Without (S2), (S1) is a control for a hole.
-  (S3) **THE SAFETY NET.**  `requires` is the ONE spec line this reader still parses, so it is
-       the one place a skipped `define` could be misread.  A `requires` calling one is REFUSED
+  (S3) the safety net.  `requires` is the one spec line this reader still parses, so it is the
+       one place a skipped `define` could be misread.  A `requires` calling one is refused
        (`specDefineNotRead`) rather than expanded to the `#define` placeholder — whose
-       `GExpr.eval` is `getD 0`, i.e. a silently-zero clause.  This is the discriminating control:
-       remove the `allNames` arm in `resolveCall` and it goes red.
-  (S4) a name NOTHING declares is still `specDefineUnknown`, so (S3) is attributable to the
-       DECLARED-but-unread case and not to "any unknown call".
-  (S5) §9.3 is untouched: a spec function in a PROGRAM body is still refused.
-  (S6) a WRAPPED `resource` line is accepted — the continuation bug that stopped
-       `FormalRV/Examples/DJ/DJ.prog:24-26` from being portable at all.
+       `GExpr.eval` is `getD 0`, i.e. a silently-zero clause.  Removing the `allNames` arm in
+       `resolveCall` turns this control red.
+  (S4) a name nothing declares is still `specDefineUnknown`, so (S3) is attributable to the
+       declared-but-unread case and not to "any unknown call".
+  (S5) §9.3 is untouched: a spec function in a program body is still refused.
+  (S6) a wrapped `resource` line is accepted.
 
-RECORDED FOR THE NEXT SESSION, NOT DONE HERE: `parseDefineDecl`, `expandCallE`/`expandCallP`,
-`checkFile` (0a) and `Show.renderDefine` are now unreachable from `parseFile`, and with them the
-`Err` constructors `specDefineDuplicate`, `specDefineRecursive`, `specDefineShadowsParam`,
-`specDefineFreeName`, `specDefineForwardRef`, `specDefineArity` and `specDefineKind`.  Deleting
-them is the correct follow-up (`DELETE SCAFFOLDING`); it is a separate commit because it is a
-deletion, not a fix. -/
+`parseDefineDecl`, `expandCallE`/`expandCallP`, `checkFile` (0a) and `Show.renderDefine` are
+unreachable from `parseFile`, and with them the `Err` constructors `specDefineDuplicate`,
+`specDefineRecursive`, `specDefineShadowsParam`, `specDefineFreeName`, `specDefineForwardRef`,
+`specDefineArity` and `specDefineKind`, so they have no fixtures here. -/
 
 private def defSrc (hdr block : String) : String :=
   "params  n, m\n" ++ hdr ++ "\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
@@ -1044,7 +985,7 @@ private def corpusDefines : String :=
   IO.println s!"  ✓ a spec function in a program body → {gotProg}"
   IO.println "═══ define: skipped here, and the call site refuses LOUDLY ═══"
 
-/-! ### (S2) …AND THE OTHER READER ACTUALLY READS THEM
+/-! ### (S2) …and the other reader actually reads them
 
 WITHOUT THIS, §15 ABOVE IS A CONTROL FOR A HOLE.  "This reader skips the column" is sound only
 because another reader owns it; asserting the skip without asserting the pickup would be exactly

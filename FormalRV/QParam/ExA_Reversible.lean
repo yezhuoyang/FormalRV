@@ -1,77 +1,44 @@
-/-
-  FormalRV.QParam.ExA_Reversible — **EXERCISE A: `skip`, `seq`, `X`, `CX`, `CCX`.**
-
-  The contract is `FormalRV/QParam/SPECS.md` §A1 (`skip`), §A2 (`seq`), §A3 (`X`/`CX`/`CCX`).
-  Everything below is stated on the canonical path and nowhere else:
-
-      Circ --[elabAt = Circ.instantiate]--> Circ --[Circ.toBaseCom]--> BaseCom --[c_eval]--> state
-
-  and the resource path (`Circ.cost?` / `Circ.costSymN` / `Layering.opSupports`) is entered from
-  `elab` and never from the correctness path. No legacy rail is used: `Circ.denote`,
-  `Circ.applyNat`, `dSem`, `Circ.runAt`, `toEGate`, `Circ.toGate`, `toGate?`, `toBaseCom!`,
-  `nd_eval`, `flatC`, `denoteU` appear in this file only inside prose (grep-checked). The one-call
-  entry points of `FormalRV/QParam/Unitary.lean` (`circUnitary?`, `circCostSym?`) are REUSED, not
-  re-derived.
-
-  One name deserves care, because it is one letter from a forbidden rail: `Gate.applyNat`
-  (`FormalRV.BQAlgo.Gate.applyNat`) IS used, and it is NOT `Circ.applyNat`. It is the TARGET's own
-  reversible-classical semantics — a function `Gate → (Nat → Bool) → (Nat → Bool)`, defined in
-  `Arithmetic/Correctness.lean`, with no `Circ` anywhere in its type. It is the Layer-2 vocabulary
-  `Ex2_AdderCorrect.lean` already composes through. The forbidden `Circ.applyNat` is the rival
-  ON-SYNTAX bit-value interpretation of the LANGUAGE; nothing in this file mentions it.
-
-  ---------------------------------------------------------------------------------------------
-  ## THREE DEFECTS IN THE SPEC AS WRITTEN — each one a theorem below, not an opinion
-
-  **D-A3-W. `A3`'s `W` line is INCOMPLETE.** It lists only distinctness (`CX a b` needs `a ≠ b`;
-  `CCX` pairwise distinct) and says nothing about the index BOUND. But the `S` line is a claim
-  about a `dim`-qubit state, and it is false without `wire < dim`: `Gate.WellTyped dim` — the
-  hypothesis of every basis-action lemma in the repo — is `q < dim` for `X`, and
-  `a < dim ∧ b < dim ∧ a ≠ b` for `CX`. `B2`'s `W` line does say "target wire `< dim`", so the
-  omission in `A3` is an inconsistency inside the spec file, not a convention. Carried below as an
-  explicit hypothesis (`hq`, `ha`, `hb`, `hc`), exactly as `B1`'s band condition is.
-
-  **D-A3-N. `A3`'s claim that `CX q q` "falsifies `Circ.reverseOk`" is FALSE.**
-  `Circ.reverseOk` (`GateLang.lean:592`) is a purely CONSTRUCTOR-LEVEL predicate: its arms name
-  `.measure`, `.Rz`, `.call`, `.prim` and fall through with `| _ => true`. It never evaluates an
-  index, so it cannot see that a `CX`'s two wires coincide — `reverseOk_CX_self` below proves
-  `Circ.reverseOk (Circ.CX q q) = true` at ∀ `q`. The *semantic* half of the spec's claim is
-  correct and is proved here (`CX_self_not_involutive`): `CX q q` resets its wire and is not
-  self-inverse. So the repo's own reversibility checker ACCEPTS a term that is not reversible —
-  the spec named the right defect and the wrong detector.
-
-  **D-A2-R. `A2`'s depth clause "equality iff supports meet" is FALSE** (the ⇐ direction).
-  `depth_meet_but_strictly_less` exhibits, at ∀ pair of distinct wires `u ≠ v`,
-
-      a := X u ⨾ X v ⨾ X u   (depth 2)      b := X v   (depth 1)
-      supports MEET (both touch `v`)  and yet  depth (a ⨾ b) = 2 < 3 = depth a + depth b.
-
-  The `≤` half is a theorem here (`circDepth?_seq_le`, ∀ abstract `a`, `b`). "Equality iff supports
-  meet" is not repairable by strengthening the proof: it is arithmetically wrong, because a shared
-  wire can be free at the join. The corrected clause is: `≤` always, with equality when the two
-  ends *serialise on a common wire*, and strict `<` available whenever the join is disjoint
-  (`circDepth?_seq_lt_of_disjoint`, `circDepth?_seq_eq_of_meet`).
-
-  ## ONE CORRECTION OF RECORD ABOUT THIS LANE'S OWN INFRASTRUCTURE
-
-  `FormalRV/QParam/Unitary.lean` §7 records "there is no `Circ → layers` function in the tree at
-  all". That is FALSE: `FormalRV/Shor/Program/Layering.lean` has been shipping `opSupports`,
-  `stepSched`, `layerWidths` and `toffoliDepth` — a full ASAP scheduler on `Circ` — since before
-  this suite existed. What is true is narrower and is why §4 below exists: `toffoliDepth` counts
-  **Toffoli layers only** (`stepSched`'s Clifford branch propagates ready-times but occupies no
-  layer, by design — the paper prices Toffolis), so it reports `0` for `X`, for `CX`, and for every
-  Clifford circuit. It therefore cannot state `A3`'s "depth: 1 each". §4 REUSES the shipped
-  support extractor `Layering.opSupports` — the part that is about wires — and adds only the
-  all-gates ASAP fold on top of it.
-
-  Kernel-clean: no `sorry`, no `admit`, no `decide` / `native_decide`, no new axiom;
-  `#verify_clean` on every deliverable.
--/
 import FormalRV.QParam.Unitary
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.Program.Layering
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Exercise A: `skip`, `seq` and the reversible leaves
+
+This module proves the specification of `skip`, `seq`, `X`, `CX` and `CCX` from
+`FormalRV/QParam/SPECS.md` on the canonical path `elabAt`, `Circ.toBaseCom`, `c_eval`. It shows that the
+unit laws of `seq` fail syntactically (`seq_skip_left_ne`) but hold after elaboration, proves the target
+action of each leaf (`X_target`, `CX_target`, `CCX_target`) and the composition laws, and states the
+correctness specs (`skip_S`, `X_S`, `CX_S`, `CCX_S`, `seq_S`) through `circUnitary?`. Non-vacuity facts
+such as `CX_self_resets` mark configurations where a leaf misbehaves, and the resource specs are read
+through the shipped cost walks.
+
+The resource path (`Circ.cost?`, `Layering.opSupports`) starts from the elaborated circuit and is
+never entered from the correctness path. `Gate.applyNat`, used by the target-side statements, is
+the target's Boolean-function semantics of a `Gate` (`FormalRV/Arithmetic/Correctness.lean`), not
+an interpretation of `Circ`.
+
+## Three defects in the specification
+
+Each is established by a theorem below.
+- `A3`'s well-formedness line lists only distinctness, but its semantic claim about a `dim`-qubit
+  state is false without `wire < dim` (`Gate.WellTyped`), so the bounds are explicit hypotheses
+  (`hq`, `ha`, `hb`, `hc`).
+- `A3` says `CX q q` falsifies `Circ.reverseOk`. It does not: `reverseOk` is a constructor-level
+  check that accepts `CX q q` for every `q` (`reverseOk_CX_self`), although `CX q q` resets its wire
+  and is not self-inverse (`CX_self_not_involutive`).
+- `A2`'s depth clause "equality iff supports meet" is false in the reverse direction, because a
+  shared wire can be free at the join (`depth_meet_but_strictly_less`). What holds is `≤` always
+  (`circDepth?_seq_le`), equality when the two ends serialise on a common wire
+  (`circDepth?_seq_eq_of_meet`), and strict `<` possible on disjoint supports
+  (`circDepth?_seq_lt_of_disjoint`).
+
+`Layering.toffoliDepth` charges a layer only to Toffolis and is `0` on Clifford circuits, so it
+cannot state `A3`'s "depth 1 each"; §4.2 reuses the extractor `Layering.opSupports` and adds an
+all-gate ASAP fold (`asapDepth`, `circDepth?`). §6 lists what is not closed.
+-/
 
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard (a mistyped identifier
 -- silently becomes a fresh universal variable). Off, exactly as in `Lang/Elab.lean`.
@@ -88,14 +55,11 @@ open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open Matrix
 
 /-! ############################################################################################
-    ## §1. LAYER 1 — PURE STRUCTURE.  `Circ = Circ`.
+    ## §1. Layer 1 — pure structure: `Circ = Circ`
 
-    No matrix, no state, no ket, no `dim` appears in this section. Every statement here is an
-    equation or a disequation between `Circ`s.
-
-    The five elaboration rules this exercise needs are ALREADY PROVED in `FormalRV/QParam/Elab.lean`
-    (`elab_skip`, `elab_X`, `elab_CX`, `elab_CCX`, `elab_seq`) and are used, not restated — §1 adds
-    only what those rules do not say.
+    No matrix, state, ket or `dim` appears in this section; every statement is an equation or a
+    disequation between `Circ`s. The elaboration rules `elab_skip`, `elab_X`, `elab_CX`,
+    `elab_CCX` and `elab_seq` (`FormalRV/QParam/Elab.lean`) are used, not restated.
     ############################################################################################ -/
 
 /-! ### §1.1 `A2.S`, first half: the unit laws are **syntactically FALSE**
@@ -186,11 +150,10 @@ theorem reverseOk_CX_self (q : GExpr) : Circ.reverseOk (Circ.CX q q) = true := r
 theorem reverseOk_CCX_self (q : GExpr) : Circ.reverseOk (Circ.CCX q q q) = true := rfl
 
 /-! ############################################################################################
-    ## §2. LAYER 2 — PURE TARGET.
+    ## §2. Layer 2 — pure target
 
-    **`Circ` does not appear anywhere in §2.** Every statement is about `BaseCom` / `BaseUCom` /
-    `Gate` and their own semantics; the section would still typecheck if the language did not
-    exist. That separation is the design under test.
+    `Circ` does not appear in this section: every statement is about `BaseCom` / `BaseUCom` /
+    `Gate` and their own semantics, so the section is independent of the language.
     ############################################################################################ -/
 
 /-! ### §2.1 The one leaf rule, at an abstract reversible gate -/
@@ -352,11 +315,11 @@ theorem pureOf_ne_of_flip {dim w : Nat} (hw : w < dim) (f : Nat → Bool) :
   exact zero_ne_one h1
 
 /-! ############################################################################################
-    ## §3. COMPOSITION — **THE C-SPEC.**
+    ## §3. Composition — the C-spec
 
-    One theorem per constructor, joining §1 and §2 through the shipped one-call entry point
-    `Lang.circUnitary?` (`elab → lower → extract`). Every statement is ∀ `dim`, ∀ index
-    EXPRESSION, ∀ environment, ∀ offset, ∀ gadget library, ∀ fuel above the floor.
+    One theorem per constructor, joining §1 and §2 through the one-call entry point
+    `circUnitary?` (`elab → lower → extract`). Every statement holds for all `dim`, index
+    expressions, environments, offsets, gadget libraries and fuel above the floor.
     ############################################################################################ -/
 
 /-! ### §3.1 The extraction values — what each constructor lowers to -/
@@ -418,7 +381,7 @@ theorem circUnitary?_seq {dim : Nat} (a b : Circ) (env : VarEnv) (off : Nat) (ge
       rw [hsplit, Option.bind_some]
       exact comUnitary_useq ha hb
 
-/-! ### §3.2 THE C-SPEC
+/-! ### §3.2 The C-spec
 
 Each theorem names the LOWERED COMMAND, not only the unitary: a conclusion mentioning only `u`
 would carry the `Circ` decoratively. -/
@@ -569,10 +532,10 @@ theorem seq_X_X_identity {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (
   rw [uc_eval_seq_target, Matrix.mul_assoc, h1, h2, hinv]
 
 /-! ############################################################################################
-    ## §4. RESOURCE — **THE R-SPEC.**
+    ## §4. Resource — the R-spec
 
-    Independent of §1-§3: nothing below mentions a state, a matrix or a `BaseCom`. Three
-    quantities, exactly as `SPEC_NORM.md` §4 requires: **count**, **depth**, **space**.
+    Independent of §1-§3: nothing below mentions a state, a matrix or a `BaseCom`. The three
+    quantities of `SPEC_NORM.md` §4: count, depth and space.
     ############################################################################################ -/
 
 /-! ### §4.1 COUNT — through the shipped walks
@@ -1031,39 +994,30 @@ theorem seq_call_cost_none (q : GExpr) (n : String) (args : List GExpr) (env : V
     Circ.cost? env aenv (Circ.X q ⨾ Circ.call n args MapExpr.idM) = none := rfl
 
 /-! ############################################################################################
-    ## §6. WHAT IS AND IS NOT CLOSED
+    ## §6. What is and is not closed
 
-    * **CLOSED — `A1`, `A2`, `A3`,** `W`/`S`/`A`/`R`/`N`, ∀-parametric, on the canonical path.
-      `A` is `none borrowed` for all three constructors: no theorem above introduces a workspace
-      wire, and `Circ.wires` of each leaf (§4.3) is exactly its declared operands, so there is no
-      wire to return to `|0⟩`. That is `none` in the spec's sense, stated rather than omitted.
+    * Closed: `A1`, `A2`, `A3` and `W`/`S`/`A`/`R`/`N`, parametric, on the canonical path. `A` is
+      `none borrowed` for all three constructors: no theorem above introduces a workspace wire,
+      and `Circ.wires` of each leaf (§4.3) is exactly its declared operands.
 
-    * **CLOSED — the depth entry point for the reversible fragment.** `circDepth?` is the ASAP
-      depth over `Layering.opSupports`, with the concatenation bound proved at abstract operation
-      lists (`asapDepth_append_le`), so it applies to every gadget, not to these five constructors.
+    * Closed: the depth entry point for the reversible fragment. `circDepth?` is the ASAP depth
+      over `Layering.opSupports`, with the concatenation bound proved at abstract operation lists
+      (`asapDepth_append_le`), so it applies to every gadget.
 
-    * **NOT CLOSED — `asapDepth` is not proved MINIMAL.** Every depth theorem above is an exact
-      statement about the ASAP number; that no wire-disjoint layering of the same gate list is
-      shorter is a standard greedy-scheduling fact and is not proved here. It would need a
-      `ValidLayering` predicate (a layer list whose concatenation is the gate list and whose layers
-      are pairwise wire-disjoint) plus a lower-bound induction. Nothing above depends on it: the
-      `≤` composition law, the `= 1` leaves and the D-A2-R refutation are all statements about the
-      same defined quantity on both sides.
+    * Not proved: that `asapDepth` is minimal. Every depth theorem above is about the ASAP number;
+      that no wire-disjoint layering of the same gate list is shorter would need a `ValidLayering`
+      predicate and a lower-bound induction. Nothing above depends on it.
 
-    * **NOT CLOSED — depth under REORDERING.** ASAP schedules a FIXED gate order. Two gates on
-      disjoint wires commute, so a compiler that reorders can beat these numbers; `circDepth?` is
-      the depth of the circuit AS WRITTEN, which is the object the R-spec prices. Proving the
-      reordering bound needs a commutation theorem on `BaseCom`, which is a Layer-2 fact and does
-      not exist in the tree.
+    * Not proved: depth under reordering. ASAP schedules a fixed gate order, so `circDepth?` is
+      the depth of the circuit as written, which is what the R-spec prices; a reordering bound
+      needs a commutation theorem on `BaseCom`.
 
-    * **NOT CLOSED — `space` as a NUMBER for composites.** §4.3 gives the union law for `seq` and
-      exact `Nodup`/`length` for the leaves. A cardinality for a composite needs
-      `(wires a ++ wires b).eraseDups.length`, i.e. an inclusion-exclusion rule the repo does not
-      have; `G1`'s ancilla-reuse claim is the same missing rule, and `SPECS.md` says so.
+    * Not proved: `space` as a number for composites. §4.3 gives the union law for `seq` and exact
+      `Nodup`/`length` for the leaves; a composite's cardinality needs an inclusion-exclusion rule
+      on `(wires a ++ wires b).eraseDups.length`, the same rule `G1`'s ancilla-reuse claim needs.
 
-    * **PATH GAP (unchanged by this exercise) — `Circ.ctrl` over a `CCX`.** `Gate.ctrlBy` has no
-      three-control gate, so `toBaseCom` refuses it. Nothing here needs it; recorded because a
-      reader may expect `A3` to compose with `D1`.
+    * Path gap: `Circ.ctrl` over a `CCX`. `Gate.ctrlBy` has no three-control gate, so
+      `toBaseCom` refuses it, and `A3` does not compose with `D1`.
     ############################################################################################ -/
 
 end FormalRV.QParam.ExA

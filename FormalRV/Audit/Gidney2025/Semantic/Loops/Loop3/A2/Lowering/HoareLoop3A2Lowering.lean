@@ -3,9 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2VentLowering
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CopyGeometry
 
-/-! The actual parsed eleven-statement A2 candidate and its maintained lowering.
-This binds the whole proposed body, without installing the transcription repair.
-The source row, resource column and callers must be migrated together. -/
+/-!
+# Parsed eleven-statement A2 candidate and its lowering
+
+This module lowers the actual parsed eleven-statement A2 candidate: it defines the commands of its
+statements (`copyC`, `productC`, `tableC`, `subtractC`, `readoutC`, `ventC`, `releaseC`, `backC`) and
+the whole `command`, lowers each statement (`copy_lower` through `back_lower`), and proves `body_lower`:
+the candidate's body lowers to `command`. This binds the whole proposed body without installing the
+transcription repair; the source row, resource column and callers must be migrated together.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

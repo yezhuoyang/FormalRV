@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LookupPrefix
 
-/-! The conditional comparison lookup consumes the existing coherent lookup row.
-Its guard and complete input follow from the parsed parent and the proved arithmetic prefix.
-The surrounding conditional and the subsequent comparison are separate obligations. -/
+/-!
+# Conditional comparison lookup of the fourth step
+
+The conditional comparison lookup consumes the existing coherent lookup row. Its guard and complete input
+follow from the parsed parent and the proved arithmetic prefix (`lookup_layout`, `lower`, `input_handoff`);
+`prefixCells` and `frame` are the prefix's cells and the lookup's frame, with `frame_disjoint` keeping them
+apart. The surrounding conditional and the subsequent comparison are separate obligations.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

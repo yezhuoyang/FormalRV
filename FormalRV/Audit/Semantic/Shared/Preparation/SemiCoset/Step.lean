@@ -28,8 +28,7 @@ open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
 open GEWordContract (word outer_label_word forgetRest_word_pair clrN testBit_clrN)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (writeCell_pair_clean XCov_writeCell)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_X
-  XCov_H XCov_meas)
+open FormalRV.QParamSpec.Basis (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_X XCov_H XCov_meas)
 open FormalRV.Audit.Shared.ConstCarry
 open Matrix
 

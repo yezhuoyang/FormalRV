@@ -2,10 +2,14 @@ import FormalRV.QParamSpecPPM.GateDictionary.GateDictionary
 import FormalRV.QParam.Elab
 
 /-!
-Reusable source execution certificates. Elaboration and interpretation use their existing
-implementations. A represented elaborated body has the same result in every reader environment;
-this is the invariant needed when a loop elaborates with a bound index and later interprets the
-result in the parent's environment. Every structural rule constructs the parent execution pin.
+# Reusable source execution certificates
+
+This module defines `At`, a reusable source execution certificate; elaboration and interpretation use
+their standard implementations. A represented elaborated body has the same result in every reader
+environment, which is the invariant needed when a loop elaborates with a bound index and later
+interprets the result in the parent's environment (`lower_foldl`, `lower_foldr`). Every structural rule
+constructs the parent execution pin: `At.seq`, `At.skip`, `At.h`, `At.embed`, `At.ite`, `At.forRange`,
+`At.forRangeH`, `At.forRangeDown`, `At.call_id` and `At.call_placed`.
 -/
 
 set_option autoImplicit false

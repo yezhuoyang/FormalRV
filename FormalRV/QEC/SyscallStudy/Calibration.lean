@@ -1,48 +1,35 @@
-/-
-  FormalRV.QEC.SyscallStudy.Calibration
-  ─────────────────────────────────────
-  **HOW FAR IS THE SYSCALL MODEL FROM A VERIFIED LATTICE SURGERY?**
-
-  The parametric compiler (`FormalRV/QEC/Parametric/`) prices a lattice-surgery merge from two
-  contracts — `RoutingSpec` (routing qubits, rounds) and `PhysSpec` (checks per round, CNOT fan) —
-  without ever choosing a layout.  The `SurgeryGadget` corpus
-  (`FormalRV/QEC/LatticeSurgery/`, `FormalRV/QEC/Gidney21/`) contains merges whose merged code is
-  written out explicitly and which pass `verify_surgery_gadget`.
-
-  This module puts the two side by side and proves the gap in closed form.
-
-  ## What is measured, and against what
-
-  For a gadget `g`, the RIGOROUS cost is read off its merged code — nothing is assumed:
-
-      physical qubits  = merged_n + (#merged_hx + #merged_hz)      (one syndrome ancilla per check)
-      CNOTs per round  = total support weight of the merged checks (`CheckBlock.ops` charges one CX
-                         per support element, PhysCircuit.lean:252-259)
-      meas per round   = #merged_hx + #merged_hz                   (one readout per check)
-      rounds           = g.tau_s
-
-  The MODEL's cost for the same merge, at arity `k` and distance `d`, is
-  `CycleModel.boardQubits k d + S.ancillaPerMerge k d`, `P.checksPerRound k d * P.cxPerCheck`,
-  `P.checksPerRound k d`, and `S.roundsPerMerge d`.
-
-  ## Three things this module does NOT claim
-
-  * `canonicalXSurgery` sets `ancilla_n := 1` (XSurgeryBuilder.lean:44).  EVERY seam in this repo is
-    ONE qubit; `d` enters the rigorous column only through `tau_s`.  So the rigorous column is not a
-    d-proportional fault-tolerant seam, and where the model charges MORE routing than the corpus
-    uses, the model may be the more physical of the two.  Nothing below decides that question.
-  * `verify_surgery_gadget` checks merged CSS commutation; its `targets_logical_correctly` clause is an
-    identity that `canonicalXSurgery` satisfies by construction for ANY `ℓ` — including `ℓ = 0`.
-    Genuineness of the measured operator is carried SEPARATELY, by `isXLogical` / `isZLogical`
-    (`RotatedLogical.lean:48-56`).  §7 records exactly this, so no theorem here is read as
-    certifying that the corpus measures a real logical operator.
-  * Nothing here proves the model is REALISABLE.  `Adversarial.lean` already exhibits four attacks
-    that survive the contract.
--/
 import FormalRV.QEC.Gidney21.RotatedMerge
 import FormalRV.QEC.LatticeSurgery.SurfaceShorResourceCount
 import FormalRV.QEC.Parametric.CycleModel
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Calibrating the parametric syscall cost model against verified lattice surgery
+
+This module compares the cost the parametric compiler assigns to a lattice-surgery merge (`mdlCost`,
+from `PhysSpec`, `RoutingSpec` and `CycleModel`) with the cost read off the merged code of a
+`SurgeryGadget` (`rigCost`: qubits, CNOTs and measurements per round, and rounds), using the closed
+form of the merged code of `canonicalXSurgery` (`canonicalX_matW`, `rigCost_canonicalX`). Under the
+calibration profile `PatchProfile` it bounds the gap (`T1_additive_gap`, `T1_multiplicative`,
+`T1_relative_error_vanishes`), shows that exact calibration is impossible
+(`T3_no_conformant_spec_matches_min_rounds`, `T3_qubits_cannot_match`), and shows that passing
+`verify_surgery_gadget` does not certify a genuine logical (`canonicalX_targets_is_vacuous`,
+`genuineness_is_extra`). The profile holds for the rotated surface code at d = 3, 5, 7
+(`profile_d3`, `profile_d5`, `profile_d7`), where `T2_realisable` exhibits verified merges that
+measure a genuine logical X in the minimum number of rounds.
+
+The gadgets compared are the `SurgeryGadget` merges of `FormalRV/QEC/LatticeSurgery` and
+`FormalRV/QEC/Gidney21`, whose merged codes are written out and pass `verify_surgery_gadget`;
+`rigCost` charges one CX per support element, as `CheckBlock.ops` does.
+
+## Scope
+
+`canonicalXSurgery` sets `ancilla_n := 1`, so a seam it builds is one qubit and `d` enters the
+rigorous column only through `tau_s`. That column is therefore not a `d`-proportional
+fault-tolerant seam: where the model charges more routing than such a gadget uses, the model may be
+the more physical of the two, and this module does not decide that question. Genuineness of the
+measured operator is carried separately, by `isXLogical`/`isZLogical`.
+-/
 
 namespace FormalRV.QEC.SyscallStudy
 
@@ -118,7 +105,7 @@ theorem hcat_replicate (m : BoolMat) (z : BoolVec) :
   | cons r rs ih =>
       rw [List.length_cons, List.replicate_succ, List.zipWith_cons_cons, List.map_cons, ih]
 
-/-! ## §1. THE MERGED CODE OF `canonicalXSurgery`, IN CLOSED FORM.
+/-! ## §1. The merged code of `canonicalXSurgery`, in closed form.
 
 Proved for EVERY data code and EVERY target vector, so nothing below is pinned to one instance.
 `canonicalXSurgery` is the builder every verified gadget in the corpus is made by
@@ -207,7 +194,7 @@ theorem rigCost_canonicalX (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
   refine ⟨?_, canonicalX_matW qec ℓ tau b, canonicalX_check_count qec ℓ tau b, rfl⟩
   rw [canonicalX_merged_n, canonicalX_check_count]
 
-/-! ## §3. THE CALIBRATION PROFILE.
+/-! ## §3. The calibration profile.
 
 The model's `rotatedPhys` assumes a rotated `[[d², 1, d]]` patch: `d²` data qubits and `d² − 1`
 stabilizers.  A comparison is only meaningful against a data code that IS one.  `PatchProfile`
@@ -255,7 +242,7 @@ theorem mdlCost_rotated (d : Nat) (hd : 1 ≤ d) :
   · show 1 * (d * d - 1) + 1 = _
     omega
 
-/-! ## §4. T1 — BOUNDED ERROR.
+/-! ## §4. T1 — bounded error.
 
 Three of the four components differ from the truth by an ADDITIVE `O(d)` against a `Θ(d²)` total.
 The fourth — rounds — does not, and §5 shows it cannot be fixed. -/
@@ -275,8 +262,8 @@ theorem T1_additive_gap (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
   exact ⟨by omega, by omega, by omega⟩
 
 /-- **T1(b) — THE MODEL IS AN UPPER BOUND ON SPACE AND GATES, AND A LOWER BOUND ON CHECKS.**
-The bias is MIXED — so "the model is a lower bound" (Adversarial.lean:129) is false, and so is
-"the model is an upper bound".  Each direction is separately exhibited. -/
+The bias is MIXED — so "the model is a lower bound" is false, and so is "the model is an upper
+bound".  Each direction is separately exhibited. -/
 theorem T1_mixed_direction (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
     (hp : PatchProfile qec ℓ d) (hd : 1 ≤ d) :
     (rigCost (canonicalXSurgery qec ℓ tau b)).qubits
@@ -370,15 +357,14 @@ theorem T3_qubits_cannot_match (S : RoutingSpec) (qec : QECCode) (ℓ : BoolVec)
     omega
   omega
 
-/-! ## §6. T5 — WHAT "PASSES THE VERIFIER" DOES NOT MEAN.
+/-! ## §6. T5 — what "passes the verifier" does not mean.
 
 Column ① is only as good as the predicate that admits its gadgets.  This section proves that
 `verify_surgery_gadget`'s fourth conjunct is a TAUTOLOGY on `canonicalXSurgery` — the builder every
 verified gadget in the tree is made by — and then exhibits two accepted gadgets that measure
 nothing of interest.
 
-This is a FIFTH attack, independent of `Adversarial.lean`'s four: those attack the routing
-contract, this one attacks the correctness predicate. -/
+It attacks the correctness predicate, not the routing contract. -/
 
 /-- Splitting a `vec_xor` whose right operand is zero on the prefix. -/
 theorem vec_xor_zero_prefix : ∀ (a x y : BoolVec),
@@ -464,7 +450,7 @@ theorem genuineness_is_extra :
   ⟨⟨logicalX3_valid, identity_target_is_not_logical⟩,
    rotatedXMerge3_verifies, verifier_accepts_identity_merge⟩
 
-/-! ## §7. THE BRIDGE TO THE REPO'S OWN COLUMN-① COUNTERS.
+/-! ## §7. The bridge to the repo's own column-① counters.
 
 `SurfaceShorResourceCount` already defines `surgeryPhysQubits` / `surgeryCNOTs` /
 `surgeryMeasPerRound` / `surgeryRounds`, and `ExtractionCount` proves the CNOT and measurement
@@ -489,7 +475,7 @@ theorem rigCost_cx_bridge (g : SurgeryGadget) :
 theorem rigCost_rounds_bridge (g : SurgeryGadget) :
     (rigCost g).rounds = FormalRV.LatticeSurgery.SurfaceShorResourceCount.surgeryRounds g := rfl
 
-/-! ## §8. THE PROFILE, DISCHARGED AT d = 3, 5, 7.
+/-! ## §8. The profile, discharged at d = 3, 5, 7.
 
 Each clause is a closed numeric fact about a concrete code, so `decide` is appropriate (the house
 rule forbids `decide` on a theorem that BINDS a parameter; these bind none).  These are the only
@@ -509,7 +495,7 @@ set_option maxRecDepth 40000 in
 theorem profile_d7 : PatchProfile ((rotatedSurface 7).toQECCode 1 7) (logicalX 7) 7 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §9. T2 — REALISABILITY, WITH GENUINENESS.
+/-! ## §9. T2 — realisability, with genuineness.
 
 A gadget that passes the verifier AND measures a genuine logical operator AND whose cost obeys the
 T1 bounds.  §6 showed the first conjunct alone is worthless, so the second is carried explicitly.
@@ -546,7 +532,7 @@ theorem T2_realisable :
    ⟨rotatedXMerge5_verifies_kernel, logicalX5_valid_kernel⟩,
    ⟨rotatedXMerge7_verifies_kernel, logicalX7_valid_kernel⟩⟩
 
-/-! ## §10. T4 — MONOTONICITY AND RATE. -/
+/-! ## §10. T4 — monotonicity and rate. -/
 
 /-- The model's check count is monotone in the distance. -/
 theorem T4_mdl_mono_d (k d₁ d₂ : Nat) (h : d₁ ≤ d₂) :
@@ -573,7 +559,7 @@ theorem T4_same_rate (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
   obtain ⟨_, _, mm, _⟩ := mdlCost_rotated d hd
   omega
 
-/-! ## §11. SEPARATING OBLIGATIONS.
+/-! ## §11. Separating obligations.
 
 `#verify_clean` checks axioms, not aboutness.  Each theorem below would FAIL if the subject were
 swapped, which is what makes §4's bounds claims about lattice surgery rather than arithmetic. -/
@@ -614,7 +600,7 @@ theorem round_ratio_varies :
     tauMin 3 = 2 ∧ tauMin 5 = 4 ∧ tauMin 7 = 5 ∧ tauMin 9 = 6 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §12. THE GATE. -/
+/-! ## §12. The gate. -/
 
 #verify_clean matW_append
 #verify_clean matW_pad_right

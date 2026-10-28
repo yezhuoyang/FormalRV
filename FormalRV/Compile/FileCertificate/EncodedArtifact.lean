@@ -2,10 +2,13 @@ import FormalRV.Compile.FileCertificate.CheckedArtifact
 import FormalRV.Compile.Execution.EncodedExecution
 
 /-!
-Rendered-artifact correctness with a checked encoding and code dimension. The exact surface
-association, metadata compatibility, code rank/signs, source/target execution relation and
-logical-to-physical isometry all belong to one certificate for the same files. Its theorem
-accepts an arbitrary logical density matrix; no initial physical codespace premise is supplied.
+# Rendered-artifact correctness with a checked encoding
+
+This module certifies rendered-artifact correctness with a checked encoding and code dimension (`check`,
+`certify`, `Certificate`). The exact surface association, metadata compatibility, code rank and signs,
+source/target execution relation and logical-to-physical isometry all belong to one certificate for the
+same files. Its theorem `Certificate.correct` accepts an arbitrary logical density matrix; no initial
+physical codespace premise is supplied.
 -/
 
 namespace FormalRV.Compile.EncodedArtifact

@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.ModExp.ModExp
 
+/-!
+# Cain–Xu `cxExpMeasure`: the measure-and-copy row
+
+This module proves the full-state row of `cxExpMeasure`, which measures the exponent and copies the
+outcomes. It states the row's words and geometry (`emP`, `emQ`, `emSep`, `emReq`), proves the row on the
+shared definitions from the leaf's own cells (`em_block`), shows that the shared and Cain–Xu tables give one
+row (`emx_block_congr`) and that the call elaborates to the shared loop (`emx_call`, `emx_lower`), and
+proves `emx_parsedCall` with its word action `emx_rowAction`. It then proves the authored row with records
+and `outcomes` included (`em_semantic`, `emx_semAt`, `emx_semantic`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

@@ -1,7 +1,16 @@
 import FormalRV.QParamSpecSys.Certificate.CanonicalFactoryContract
 
-/-! Read the actual authored and emitted contracts, including frozen pre-fix discrepancies.
-The ordinary specification parser is the input boundary; all field equalities are kernel checked. -/
+/-!
+# Authored and emitted factory contracts read and compared
+
+This module reads the actual authored and emitted factory contracts through the ordinary specification
+parser, including frozen copies of earlier discrepancies, and checks all field equalities in the kernel.
+`frozen_service_demand_changed` shows that the changed copy drops the authored gate demand (9 to 0) and
+`frozen_contract_omitted` that the omitted copy has no contract; `canonical_emission_matches` reads the
+canonical emissions back as the authored contract (`original`), up to the stated workspace and gate
+differences, and `full_injection_contract_present` gives the contract of the full injection path.
+-/
+
 namespace FormalRV.Examples.DeliveryPorts.CanonicalContractAudit
 
 open FormalRV.QParamSpecSys AuthoredResourceSpec

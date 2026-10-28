@@ -1,46 +1,27 @@
-/-
-  FormalRV.QParam.DepthOne — ONE DEPTH PATH, AND THE PROOF THAT IT IS ONE.
-  ══════════════════════════════════════════════════════════════════════════════
-
-  **THE DEFECT THIS MODULE CLOSES.**  The all-gate ASAP depth of a `Circ` was implemented FOUR
-  times, by THREE independent schedulers:
-
-    | function              | file:line                 | scheduler                | extractor          |
-    |-----------------------|---------------------------|--------------------------|--------------------|
-    | `ExA.circDepth?`      | `ExA_Reversible.lean:661` | `dep`/`sstep`/`tick`     | `Layering.opSupports` |
-    | `ExB.gateDepth`       | `ExB_HPhase.lean:362`     | `ExB.Sched.run` (accum.) | `Layering.opSupports` |
-    | `ExH.circDepth`       | `ExH_QFT.lean:965`        | `schedAll`/`stepAll`     | `Layering.supportsOf` |
-    | `ExE.circLayerDepth`  | `ExE_Loops.lean:1124`     | `ExE.Sched.layerDepth`   | `ExE.cellsOf` SECOND |
-
-  and the five `R_depth` spec fields in `FormalRV/QParamSpec/` then sat on three of these notions with NO
-  theorem relating any two of them.  A depth claim is only as good as the one model everybody means
-  by it; four unrelated models is the "same concept N times, no bridge" pattern.
-
-  **WHAT IS ESTABLISHED HERE.**  `FormalRV.Shor.Program.Layering` §5 now carries THE canonical
-  all-gate depth — one extractor (`opSupports`, which already tags each operation with whether it is
-  a Toffoli), one scheduler, and the metric as a PARAMETER: `Layering.toffoliDepth` counts only
-  tagged operations as occupying a layer, `Layering.circDepth?` counts every operation.  Two
-  READINGS OF ONE WALK, not two walks.  This module proves each duplicate EQUAL to the canonical
-  one, so the four names denote one function.
-
-  **THE ORDER MATTERS AND IS DELIBERATE**: the equalities are proved BEFORE anything is rewired.
-  Redefining first and checking later would silently change what five spec files claim.
-
-  **`ExE.circLayerDepth` CANNOT BE BRIDGED AT ALL — §5 PROVES IT DISAGREES.**  `ExE_Loops.lean`
-  does not import `Layering`, so its `cellsOf` is a genuinely SECOND EXTRACTOR — and it is not an
-  equivalent one: it emits a spurious extra operation for every `.cif`, and it never refuses where
-  `opSupports` does.  `exE_disagrees_on_cif` compiles the gap (`some 3` against `some 2` on one
-  `measure ⨾ cif`).  ⇒ **the merge for `ExE` is a DELETION, not a theorem.**  Since `Circ.mzRecord`
-  is `measure ⨾ cif …`, every record band in the suite is affected; this is not a corner case.
-
-  An earlier draft of this header said bridging `ExE` "requires proving `cellsOf` agrees with
-  `opSupports`".  That is refuted by §5 below: they do not agree, so no such proof exists.
--/
 import FormalRV.Core.FoldMax
 import FormalRV.QParam.ExA_Reversible
 import FormalRV.QParam.ExB_HPhase
 import FormalRV.QParam.ExE_Loops
 import FormalRV.QParam.ExH_QFT
+
+/-!
+# One all-gate depth for `Circ`, and the ripple rule
+
+This module proves that the all-gate ASAP depths computed by the exercise files are one function: the
+schedulers of `ExA`, `ExH` and `ExB` equal the canonical depth of `FormalRV.Shor.Program.Layering`
+(`exA_circDepth_eq`, `exH_circDepth_eq`, `exB_gateDepth_eq`), collected in `all_gate_depth_is_one`. It
+also proves that `ExE.circLayerDepth` disagrees with it on `cif` (`exE_disagrees_on_cif`,
+`exE_circLayerDepth_ne_circDepth`) while agreeing without `cif`. The second half proves a general ripple
+rule for the layering, `Ripple` with `layerWidthsOf_ripple` and `depth_and_width_of_ripple`, checked by
+positive and negative controls.
+
+The canonical depth is `Layering` §5: one support extractor (`opSupports`, which tags each operation
+with whether it is a Toffoli), one ASAP scheduler, and the metric as a parameter, so
+`Layering.toffoliDepth` (only tagged operations occupy a layer) and `Layering.circDepth?` (every
+operation does) are two readings of one walk. `ExE.circLayerDepth` cannot be bridged by a theorem:
+it folds a second extractor, `ExE.cellsOf`, which emits an extra operation for every `cif` and never
+refuses where `opSupports` does (§5); on one `measure ⨾ cif` the two depths are 3 and 2.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -172,7 +153,7 @@ theorem exB_gateDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
 
 /-- **THE MERGE, IN ONE STATEMENT.**  The three all-gate depth functions that fold this
     repository's canonical extractor are ONE function.  `ExE.circLayerDepth` is deliberately absent
-    — see this module's header; it folds a second extractor and is not yet bridged. -/
+    — see §5; it folds a second extractor and is not yet bridged. -/
 theorem all_gate_depth_is_one (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
     FormalRV.QParam.ExA.circDepth? env aenv c = circDepth? env aenv c
       ∧ FormalRV.QParam.ExB.gateDepth env aenv c = circDepth? env aenv c
@@ -191,7 +172,7 @@ theorem all_gate_depth_is_one (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
 #verify_clean FormalRV.QParam.DepthOne.all_gate_depth_is_one
 
 
-/-! ## §5. **`ExE.circLayerDepth` CANNOT BE BRIDGED — IT DISAGREES.**
+/-! ## §5. `ExE.circLayerDepth` cannot be bridged — it disagrees.
 
 The fourth all-gate depth is not a re-implementation of the same analysis; it is a DIFFERENT one,
 and on a program with a `cif` it returns a different number.  Two arms of `ExE.cellsOf`
@@ -371,7 +352,7 @@ theorem stepSched_cliff (st : SchedSt) (s : List Nat) :
       = { st with ready := s.foldl (fun a q => a.modify q
               (fun _ => s.foldl (fun m q => max m (st.ready.getD q 0)) 0)) st.ready } := rfl
 
-/-! ## §B. THE MOVING-FRONTIER INVARIANT
+/-! ## §B. The moving-frontier invariant
 
 `T` = Toffolis already scheduled, `p` = support of the last of them (`none` before the first).
 
@@ -453,7 +434,7 @@ theorem stepSched_ripple_cliff (bound T : Nat) (p : Option (List Nat)) (st : Sch
       _ ≤ _ := mem_le_foldl_max (fun q => st.ready.getD q 0) s 0 q hqs
     · exact (foldl_modify_notMem _ s st.ready q hqs).trans (hfront l hl q hq hqb)
 
-/-! ## §C. THE RIPPLE PREDICATE AND THE SERIALISATION RULE -/
+/-! ## §C. The ripple predicate and the serialisation rule -/
 
 /-- **THE RIPPLE CONDITION.**  Walk the supports list in program order carrying `p` = the support
     of the last Toffoli-tagged operation: every Toffoli-tagged operation must share an IN-RANGE
@@ -528,7 +509,7 @@ theorem layerWidthsOf_ripple (bound : Nat) (sups : List (Bool × List Nat))
   show (sups.foldl stepSched { ready := Array.replicate bound 0, counts := #[] }).counts.toList = _
   rw [hfin.cnt, Nat.zero_add]
 
-/-! ## §D. THE CIRCUIT-LEVEL READ-OFF -/
+/-! ## §D. The circuit-level read-off -/
 
 /-- **RIPPLE ⇒ FULLY SERIAL, AT THE CIRCUIT LEVEL.**
 
@@ -549,7 +530,7 @@ theorem depth_and_width_of_ripple (env : VarEnv) (aenv : ArrEnv) (c : Circ)
   · show (layerWidths env aenv c).foldl max 0 ≤ 1
     rw [h]; exact FormalRV.Core.foldl_max_replicate_one _ 0 (Nat.zero_le 1)
 
-/-! ### §D′. TWO COMPILED CONTROLS ON THE RULE ITSELF -/
+/-! ### §D′. Two compiled controls on the rule itself -/
 
 /-- POSITIVE: a rippling list WITH an interposed Clifford whose support (`[7]`) is disjoint from
     everything else — the miniature of Grover's `H` band — still serialises. -/
@@ -566,7 +547,7 @@ theorem ripple_positive_control :
 theorem ripple_negative_control :
     layerWidthsOf 10 [(true, [0,1,2]), (true, [3,4,5])] = [2] := rfl
 
-/-! ## §F. NEW (mine): THE COMPOSITIONAL RUNGS.
+/-! ## §F. New (mine): the compositional rungs.
 
 `opSupports` is `x ++ y` on `.seq` and a `foldl (· ++ ·)` on `forRange`/`forRangeDown`
 (`Layering.lean:115-132`), so `Ripple` splits along the SAME block decomposition §13 already uses
@@ -624,7 +605,7 @@ theorem Ripple_of_common_wire (bound w : Nat) (hwb : w < bound) :
         exact ih (some s) (fun op hop => hall op (List.mem_cons_of_mem _ hop))
           (fun l hl => by cases hl; exact hall (true, s) (List.mem_cons_self ..) rfl)
 
-/-! ## §G. NEW (mine): THE RUNG AT THE `Circ` LEVEL — `.seq`. -/
+/-! ## §G. New (mine): the rung at the `Circ` level — `.seq`. -/
 
 theorem opSupports_seq_eq (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat)
     (a b : Circ) (x y : List (Bool × List Nat))
@@ -655,4 +636,4 @@ theorem Ripple_seq (bound : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctr
 
 end FormalRV.Shor.Program.Layering.Serial
 
-/-! # §E. THE GROVER READ-OFF -/
+/-! # §E. The Grover read-off -/

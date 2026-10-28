@@ -1,74 +1,34 @@
-/-
-  FormalRV.Descent.AngleDepth
-  ───────────────────────────
-  **M3 — THE DEPTH-PARAMETRIC ANGLE IR.**
-
-  The Pauli-rotation IR's angle type (`PauliRotation/Syntax.lean:44`) is a FOUR-CONSTRUCTOR
-  ENUM
-
-      inductive RAngle where | pi | piHalf | piQuarter | piEighth
-
-  with floor `π/8`.  `Descent/Prims.lean:811` proves the exact consequence
-
-      RAngle_representable_iff (e) : (∃ α : RAngle, α.val = π / 2 ^ e) ↔ e ≤ 3
-
-  so the ideal inverse QFT — whose ladder rung at distance `d` needs `π / 2 ^ (d+2)`
-  (`Prims.lean:835-842`) — leaves the language from `d = 2` on.  That fixed enum is the one
-  NON-PARAMETRIC wart in the descent stack: every other tier (`Circ`, `Gate`, `PPMSym`,
-  `PPMProg`) is parametric in its widths and its programs, but the angle alphabet is frozen.
-
-  This module makes ANGLE DEPTH A PARAMETER, per the project's standing layered-parametric-syntax
-  directive, WITHOUT touching `RAngle`:
-
-    §1  `RAngleN` — the depth-parametric angle `π / 2 ^ exp`, `exp : Nat`, with `RAngleN.val`.
-    §2  The embedding `ofRAngle : RAngle → RAngleN` (value-preserving) and the partial inverse
-        `toRAngle? : RAngleN → Option RAngle`, together with
-        `RAngleN_representable_iff : (∃ a : RAngle, a.val = r.val) ↔ r.exp ≤ 3`
-        — i.e. **the existing IR is EXACTLY the depth-3 truncation of this one**.
-    §3  `RotN` — rotations over the extended alphabet, with the same `neg`/`axis` shape as `Rot`,
-        and the down-conversion `RotN.toRot?` / `toRots?` / `toRotProg?`.
-    §4  `magicDepth` — the maximum angle exponent of a list (resp. layer, program) of extended
-        rotations — and the theorem that **`magicDepth ≤ 3` iff the program is expressible in the
-        EXISTING `RAngle` IR**, constructively (the down-conversion succeeds), value-preservingly
-        (`Rot.theta` is preserved) and axis-preservingly.
-    §5  The QFT rungs: every rung IS expressible in `RAngleN` (trivially, by construction), while
-        `Prims`' obstruction says no `RAngle` denotes it for `d ≥ 2`.  That asymmetry — expressible
-        upstairs, provably not downstairs — is the whole point of the module.
-    §6  Non-vacuity: concrete `#guard`s and a `decide`-backed joint witness, with a NEGATIVE
-        CONTROL at the adjacent depth (depth 3 converts, depth 4 does not).
-
-  ## HONEST SCOPE — read before citing anything here
-
-  * **`RAngleN` with `exp > 3` is NOT directly fault-tolerantly realizable.**  Nothing in this
-    module lowers an extended rotation to a `PPMProg`.  The repo's lowering
-    (`PauliRotation/Compiler/ToPPM/Lowering.lean:91 lowerRot`) is a TOTAL function over the four
-    `RAngle` constructors and has no arm for depth ≥ 4 — by design, because `useT`/`useCCZ` is the
-    entire non-Clifford budget of `PPMStmt` (`PPM/Syntax/Program.lean:66`).  Realizing an
-    `exp > 3` rotation on a fault-tolerant substrate requires a Clifford+T SYNTHESIS obligation,
-    which this repo deliberately does NOT axiomatize; it must be carried as a NAMED CONTRACT in
-    the `CliffordTToPPMProgContract` style (`PPM/Gadgets/QFT/AQFTCliffordTBoundary.lean:60`).
-    That is milestone M4 and it is NOT delivered here.
-  * **No semantics.**  This module gives `RAngleN.val`/`RotN.theta` (real numbers) only.  It does
-    NOT give `RotN` a matrix denotation, does NOT prove any `uc_eval`/`seqDenote` identity, and
-    does NOT connect to `Descent/LayerWeld.lean`'s operator-norm bounds.  The rotation ALGEBRA
-    (`rotOf_mul_same` / `rotOf_cancel` / `rotOf_comm`, `Semantics/Core.lean:78,91,97`) is already
-    stated over an ARBITRARY real `θ`, so a future `RotN` denotation inherits it for free — but
-    that inheritance is asserted as a plan, not proved here.
-  * **`magicDepth` is a SYNTACTIC maximum, not a cost.**  It is deliberately NOT a T-count.
-    `Resource/RotationCount.lean:46 countPi8` IS the T-count precisely because `RAngle` is a
-    finite enum; that identity does not survive to `RAngleN` and this module does not claim it.
-  * **The negative half is about a SINGLE angle**, inherited verbatim from `Prims`' own honest
-    scope (`Prims.lean:33-38`): `rungAngle_not_RAngle` says no ONE `RAngle` denotes `π/2^(d+2)`
-    for `d ≥ 2`.  It does NOT rule out a SEQUENCE of `RAngle` rotations realizing that rung.  Do
-    not cite it as a full impossibility result.
-  * **This module is not in `FormalRV.lean`.**  It is a leaf that no other module imports yet; the
-    author of this file was scoped to exactly one file and must not edit the build root.
-
-  Everything in §2/§5's negative direction is REUSED from `Descent/Prims.lean` §3 — nothing about
-  the four-angle obstruction is reproved here.
--/
 import FormalRV.Descent.Prims
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Depth-parametric rotation angles `π / 2 ^ exp`
+
+This module adds the depth-parametric angle `RAngleN` with value `RAngleN.val = π / 2 ^ exp` and
+rotations `RotN` over it, without changing the four-angle `RAngle`. `RAngleN_representable_iff` shows
+that the existing alphabet is exactly the depth-3 truncation, with the embedding `ofRAngle` and the
+down-conversions `toRAngle?`, `RotN.toRot?` and `toRots?`. `magicDepth` is the largest angle exponent of
+a rotation list, and `magicDepth` at most 3 holds exactly when the down-conversion succeeds. For the
+inverse QFT, `exact_iqft_expressible_but_not_at_depth_three` shows that every rung angle is expressible
+in `RAngleN` but not all of them in `RAngle`.
+
+The Pauli-rotation IR's `RAngle` is the four-constructor enum `pi | piHalf | piQuarter | piEighth`
+with floor `π/8`, and `Prims.RAngle_representable_iff` says `π / 2^e` is an `RAngle` value iff
+`e ≤ 3`. The inverse-QFT rung at distance `d` needs `π / 2^(d+2)` (`rungAngle`), so it leaves that
+alphabet from `d = 2` on. The four-angle obstruction is reused from `Descent/Prims.lean`, not reproved.
+
+## Scope
+
+* Values only: this module gives `RAngleN.val` and `RotN.theta` as real numbers. The matrix
+  denotation of `RotN` is in `Descent/RotN.lean`, and the PPM lowering of depths above 3, which
+  assumes the deeper magic states, is `lowerRotN` in `Descent/LowerRotN.lean`; the base lowering
+  `lowerRot` covers exactly the four `RAngle` constructors.
+* `magicDepth` is a syntactic maximum, not a cost. `countPi8` is the T-count only because `RAngle`
+  is a finite enum; that identity does not carry over to `RAngleN` and is not claimed here.
+* The negative half concerns a single angle: `rungAngle_not_RAngle` says no one `RAngle` denotes
+  `π / 2^(d+2)` for `d ≥ 2`. It does not rule out a sequence of `RAngle` rotations realizing that
+  rung, so it is not a full impossibility result.
+-/
 
 namespace FormalRV.Descent.AngleDepth
 
@@ -263,7 +223,7 @@ theorem RotN.toRot?_width {r : RotN} {r' : Rot} (h : r.toRot? = some r') :
 
 `magicDepth` is the MAXIMUM angle exponent occurring in a list / layer / program of extended
 rotations.  It is a purely syntactic walk in the style of `Resource/RotationCount.lean`, and it is
-NOT a cost model — see the header's honest scope. -/
+NOT a cost model — see Scope in the module docstring. -/
 
 /-- The maximum exponent over a list of extended ANGLES. -/
 def magicDepthA : List RAngleN → Nat
@@ -496,7 +456,7 @@ theorem rungAngle_RAngle_representable_iff (d : Nat) :
   simpa [rungAngle_val] using FormalRV.Descent.Prims.QFTinv_rung_representable_iff d
 
 /-- The negative form, REUSED from `Prims.QFTinv_rung_not_representable` (`Prims.lean:860`).
-SINGLE-angle statement — see the header's honest scope. -/
+SINGLE-angle statement — see Scope in the module docstring. -/
 theorem rungAngle_not_RAngle (d : Nat) (hd : 2 ≤ d) (a : RAngle) : a.val ≠ (rungAngle d).val := by
   rw [rungAngle_val]
   exact FormalRV.Descent.Prims.QFTinv_rung_not_representable d hd a

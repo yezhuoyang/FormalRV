@@ -2,9 +2,16 @@ import FormalRV.Compile.Register.CanonicalPreparationChart
 import FormalRV.Compile.Injection.NamedInjectionPreparation
 import FormalRV.Core.PadAction.PadActionGateEntry.EntryFormulaAndBasisAction
 
-/-! The canonical source reset partition and the older padded circuit operators have the
-same numeric basis after reversing the wire index. The identities hold for arbitrary local
-matrices, so they also apply to every reset Kraus term and entangled spectator inputs. -/
+/-!
+# Canonical reset partition versus padded circuit operators
+
+This module proves that the canonical source reset partition and the padded circuit operators `pad_u` have the
+same numeric basis after reversing the wire index. `pad_index` and `pad_entries` compare indices and entries,
+`partition_operator` and `partition_operator_at` move a padded operator into the partition, and
+`reset_operator` does the same for a reset Kraus term `reset`. The identities hold for arbitrary local
+matrices, so they apply to every reset Kraus term and to entangled spectator inputs.
+-/
+
 namespace FormalRV.Compile.CanonicalPaddedOperator
 
 open FormalRV.Framework CanonicalPreparationChart

@@ -1,44 +1,35 @@
-/-
-  FormalRV.QParamQEC.ResourceModel
-  ──────────────────────────────────
-  **THE PHYSICAL RESOURCE MODEL THE `.qec` SURFACE'S `resource` LINES ARE READ FROM.**
-
-  Definitions only (house rule: spec ⟂ proof) plus the pins that make each number CHECKED rather
-  than asserted.  Design: `QEC_SURFACE_DESIGN.md`.
-
-  ## Why this module exists
-
-  The owner's rule for the QEC layer: *lattice surgery, physical qubits, syndrome extraction and
-  ancilla qubits must be EXPLICIT, and the resource must already be PHYSICAL.*  A `resource` line
-  that quotes `(n, k, d)` cannot satisfy it — §2 is the counterexample, in one `#guard`-able pair.
-
-  ## The cost of one syndrome-extraction round, and where it comes from
-
-  `Circuit/ExtractionCount.lean` proves, per stabilizer check `b`:
-
-      b.ops = 1 prep + |b.supp| CNOT + 1 meas          (`CheckBlock.ops_length`)
-      cxCountC b.ops = b.supp.length                   (`cxCountC_block`)
-      measCountC b.ops = 1                             (`measCountC_block`)
-
-  and, per round, `widthC (Round.ops (extractionBlocks n hx hz)) = n + |hx| + |hz|`
-  (`widthC_extractionBlocks`) — *"one syndrome ancilla per check, none hidden, none
-  double-counted"*.
-
-  ⇒ **CNOTs per round = the SUM OF STABILIZER WEIGHTS**, and ancillas per round = the CHECK COUNT.
-  Both are properties of the stabilizer group, not of `(n, k, d)`.  That is why `stabCx` below
-  folds over `hx`/`hz` rather than taking a parameter.
-
-  ## THE ONE CONVENTION THIS MODULE DOES NOT DECIDE
-
-  `extractionAnc` counts **both** bases — `|hx| + |hz|` — matching `widthC_extractionBlocks` and
-  hence the proved `patchPhysQubits surface27 = 1457`.  Cain–Xu (arXiv:2603.28627) count **one**:
-  *"we count the data qubits as well as one basis (X or Z) of ancilla qubits … assuming that the
-  X- and Z-stabilizers are measured sequentially."*  At `d = 27` that is **1457 vs 1093 per patch**,
-  ~25% of a total qubit count.  `extractionAncOneBasis` states the rival so the gap is visible and
-  citable; **the surface language must say which it uses.**  Nothing here silently picks one.
--/
 import FormalRV.QEC.CSSCode
 import FormalRV.QEC.LogicalFinder
+
+/-!
+# Physical resource model behind `.qec` resource lines
+
+This module defines the physical cost that the `resource` lines of a `.qec` file are read from, as a
+function of the stabilizer group rather than of the code parameters. Per syndrome-extraction round it
+gives the CNOT count `stabCx`, the extraction ancillas `extractionAnc`, the preparations and measurements
+`stabPrep` and `stabMeas`, the patch qubits `patchPhys` and the bundle `roundCost`, with parametric laws
+such as `stabCx_uniform`. It also defines the per-logical-qubit weights `xLogicalWt` and `zLogicalWt`, on
+which a gadget's surgery cost depends, and the chain ancilla counts `chainAncData` and `chainAncCheck`.
+The design is `docs/design/QEC_SURFACE_DESIGN.md`; the checks are in `ResourceModelPins.lean`.
+
+## Where the per-round cost comes from
+
+`QEC/Circuit/ExtractionCount.lean` and `QEC/Circuit/PhysCircuit.lean` prove, per stabilizer check `b`:
+`b.ops` is one preparation, `|b.supp|` CNOTs and one measurement (`CheckBlock.ops_length`,
+`cxCountC_block`, `measCountC_block`), and one round spans `n + |hx| + |hz|` qubits
+(`widthC_extractionBlocks`), one syndrome ancilla per check. Hence CNOTs per round are the sum of the
+stabilizer weights and ancillas per round are the check count. Both are properties of the stabilizer
+group, not of `(n, k, d)`, which is why `stabCx` folds over `hx` and `hz` instead of taking a parameter.
+
+## Ancilla convention
+
+`extractionAnc` counts both bases, `|hx| + |hz|`, matching `widthC_extractionBlocks` and the proved
+`patchPhysQubits` of a distance-27 surface patch (1457). Cain-Xu (arXiv:2603.28627) count one basis,
+assuming X and Z stabilizers are measured sequentially: at `d = 27` that is 1093 instead of 1457 per
+patch, about a quarter of a total qubit count. `extractionAncOneBasis` states the rival so the gap is
+computable (`convention_gap_surface5`, `convention_gap_surface7`); a surface program must say which
+convention it uses.
+-/
 
 namespace FormalRV.QParamQEC
 

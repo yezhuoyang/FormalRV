@@ -1,32 +1,3 @@
-/-
-  FormalRV.Examples.PauliLoop.PPMSpecSat
-  ──────────────────────────────────────
-  **`PauliLoop` — A PARAMETRIC LOOP SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
-
-  | program | the arm it forces |
-  |---|---|
-  | `for 0≤i<n: X(i)` | `forRange` — the first PARAMETRIC rung |
-
-  This is one rung of the five-rung Pauli ladder.  The ladder's shared reasoning — why these five
-  are provable at all, what they do NOT depend on, and the three things a reader should check — is
-  in `FormalRV/Examples/PauliLadder.lean`, which also conjoins all five in one statement.
-
-  THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
-  2026-10-03): the source's exact row read in the `.qppm`'s own definitions, beside the row the
-  `.qppm` prints (`…Spec_artifact`, its own `within ||Tr_anc(.)||_1` bound); §T proves in the kernel
-  that the printed row is the exact row transported.  Nothing is hand-written.
-
-  THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
-
-  THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
-  `ppmDenote … = src.toBaseCom …`, which is FALSE here for a structural reason: the compiled
-  program carries a seed `skip` and a placement offset the source does not.  `specTriple` reads the
-  command only through `c_eval C ρin`, so the honest hypothesis is `c_equiv`.
-
-  NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
-  unsatisfiable `requires` makes the obligation TRUE and empty.
--/
-
 import FormalRV.QParamSpecPPM.Semantics.Obligation
 import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
@@ -36,6 +7,18 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Semantics.FoldInduction
 import FormalRV.QParamSpecPPM.Capsules.FrameLeaf
 import FormalRV.Examples.PauliLoop.Proof
+
+/-!
+# `PauliLoop` satisfies its `.qppm` spec
+
+This module proves that the compiled artifact `FormalRV/Examples/PauliLoop/PauliLoop.qppm` satisfies its spec
+for the program `for 0≤i<n: X(i)`, the first parametric rung of the Pauli ladder, at every `n`. It reads the
+artifact and its source row (`loopQppm`, `loopSpec`), shows the `.qppm` spec is the `.prog` spec column by
+column (`loop_columns`), derives the band bound from the precondition (`loop_pre_gives_le`), computes the
+lowering (`loop_lowers`), and proves `loop_ppmSpecSat` with the satisfiability witness `loop_is_satisfiable`. It
+also proves `loop_artifact_is_the_compilation`, binds the wrong artifact `PauliLoopBadBound.qppm` that
+`PauliLadder` shows refused, and proves `loopSpec_transport`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -67,7 +50,7 @@ theorem loop_columns :
   ∧ loopSpec.assumes = loopReq.assumes ∧ loopSpec.ensures = loopReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §6 RUNG 3 — `PauliLoop`, A PARAMETRIC LOOP
+/-! ## §6 Rung 3 — `PauliLoop`, a parametric loop
 
 THE FIRST RUNG THAT IS NOT A FIXED CIRCUIT.  `n` is symbolic, so the lowering is a fold over
 `List.range n` and the theorem holds at every `n` at once — §3's two inductions are what carry it.
@@ -153,16 +136,16 @@ theorem loop_artifact_is_the_compilation :
 
 qppm_file_def badBoundQppm from "FormalRV/Examples/PauliLoop/PauliLoopBadBound.qppm"
 
-/-! ## §T THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows
 
-Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
+Each artifact row carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
 SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
 (`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
 kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
 logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
-pI * N_I` for the program) and no synthesis budget.  Everything proved above about the exact rows
-is unchanged. -/
+pI * N_I` for the program) and no synthesis budget.  Everything proved above is about the exact
+rows. -/
 
 open FormalRV.Descent.Passes in
 theorem loopSpec_transport :

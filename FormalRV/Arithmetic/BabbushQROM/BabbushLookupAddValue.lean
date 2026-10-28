@@ -1,51 +1,40 @@
-/-
-  FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
-  ─────────────────────────────────────────────────────
-  G2.1 — the REVERSIBLE Babbush lookup-add gate's GUARDED VALUE ROUND-TRIP.
-
-  This is the per-window value fact needed to weld the paper's Babbush QROM
-  (`2^w`-Toffoli/window) into the GE2021 correctness oracle, replacing the
-  costly non-Babbush unary lookup (`4w·2^w`/window).  The oracle's FOLD is
-  already lookup-agnostic (`WindowedCircuitCorrect.stepInv_stepT`); only the
-  per-window step's value round-trip must be re-established for the Babbush
-  gate — that is THIS file's deliverable.
-
-  ## The gate
-
-  `babbushLookupAdd nAddr nWord addr word anc root T addWidth q_start`
-      = read T[addr] into `word`     (`babbushQROMRead`, CX word-copies + CCX tree)
-      ; cuccaro `addWidth`-bit add    (`word` is the addend, augend at `q_start+2i+1`)
-      ; REVERSE the read              (`Gate.reverse`, cleans `word` AND the tree anc)
-
-  Placing the word register AT the cuccaro addend (`word j = q_start + 2j + 2`)
-  makes the read·add·unread compose exactly as `lookupAddAtOf` does — this is
-  the Babbush realization of the SAME `read; A.circuit; unread` skeleton the EH
-  window step (`expWindowStepOfAtMul`) consumes through `A.sumCorrect` /
-  `A.addendRestored`.
-
-  Contrast with `Shor/MeasUncomputeValue.lean` (the MEASURED `EGate` variant):
-  there the output word is HARD-CODED at stride-1 `outBase + j`, forcing `W = 1`
-  (a stride-1/stride-2 mismatch with the adder).  Here `word` is a free position
-  MAP, so we place it directly at the stride-2 addend — no `W = 1` restriction.
-  Also: the measured read is self-inverse (2nd read clears the addend by
-  `xor_self`), whereas the reversible read leaves the tree ancillas SET on the
-  selected path, so the uncompute genuinely needs `Gate.reverse`.
-
-  ## Deliverables
-    * `babbushLookupAdd_value_roundtrip` — the guarded crux: acc gains T[addr]
-      (mod 2^addWidth), `word` restored to 0, tree ancillas restored to 0.
-    * `WindowLookupAddSpec` + `babbushWindowLookupAddSpec` — the reusable
-      interface instance (value_step + clean + Toffoli count) so downstream
-      oracle proofs can be parametric in the lookup gadget.
-
-  Kernel-clean: no `sorry`/`admit`/`native_decide`/new axiom.
--/
 import FormalRV.Arithmetic.BabbushQROM.BabbushQROMLookupAdd
 import FormalRV.Arithmetic.BabbushQROM.BabbushQROMCorrect
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
 import FormalRV.Arithmetic.Adder.Cuccaro
 import FormalRV.Shor.CFS.CoherentControl
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Guarded value round-trip of the reversible Babbush lookup-add gate
+
+This module proves the per-window value fact for the reversible Babbush lookup-add gate
+`babbushLookupAdd`, which reads `T[addr]` into `word` with `babbushQROMRead`, runs a Cuccaro add with
+`word` placed at the addend positions `q_start + 2j + 2`, and undoes the read with `Gate.reverse`. The
+headline `babbushLookupAdd_value_roundtrip` shows that under the clean-input guard
+`CleanBabbushLookupInput` the accumulator gains `T[addr]` modulo `2^addWidth` while `word` and the tree
+ancillas return to 0; it rests on `babbushQROMRead_addend_decode`, the `Avoids` lemmas for the read tree
+and the bridge `applyNat_avoids_overwriteOn`. It also defines the lookup-gadget interface
+`WindowLookupAddSpec` (value step, clean word and ancillas, Toffoli count) with the Babbush instance
+`babbushWindowLookupAddSpec`, so that windowed-oracle proofs can be parametric in the lookup gadget.
+
+## Role in the windowed oracle
+
+The fact lets the Babbush QROM (`2^w` Toffolis per window) replace the unary lookup
+(`4w·2^w` per window) in the GE2021 correctness oracle. The oracle's fold is already
+lookup-agnostic (`WindowedCircuitCorrect.stepInv_stepT`); only the per-window value round-trip
+has to be re-established for the Babbush gate. The augend sits at `q_start + 2i + 1`, and placing
+`word` at the Cuccaro addend makes read, add and unread compose exactly as in `lookupAddAtOf`,
+the same `read; A.circuit; unread` skeleton consumed through `A.sumCorrect` and `A.addendRestored`.
+
+## Contrast with the measured variant
+
+In `Shor/MeasUncomputeValue.lean` (the measured `EGate` read) the output word is fixed at stride 1,
+`outBase + j`, which forces one-bit words against the stride-2 adder. Here `word` is a free position
+map placed directly at the stride-2 addend, so there is no word-width restriction. The measured read
+is self-inverse (a second read XORs the same word in again and clears it), whereas the reversible
+read leaves the tree ancillas set on the selected path, so the uncompute needs `Gate.reverse`.
+-/
 
 namespace FormalRV.Arithmetic.BabbushQROM
 

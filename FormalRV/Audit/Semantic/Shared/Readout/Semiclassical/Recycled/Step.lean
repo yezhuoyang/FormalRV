@@ -1,7 +1,7 @@
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Branch
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 import FormalRV.QParam.Ex1_ParallelH
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
 
 /-!
 # One window of a recycled-window phase estimation, on the branch family

@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Choice.ScopedChoiceContext
 
-/-! Both parameter-choice arms compile from the original active bindings and successive
-reservation bands. Accepted scoped arm lowering constructs the selected replay and common
-return invariant; the retained one-trip-loop syntax is a separate decoding obligation. -/
+/-!
+# Scoped lowering of parameter choices
+
+This module compiles both parameter-choice arms from the original active bindings into successive reservation
+bands: `lower` produces a `Result`, and `lowerThen` a `ThenResult` for a choice followed by a tail.
+`Result.correct` and `ThenResult.correct` show that accepted scoped arm lowering constructs the selected
+replay and the common return invariant (`Result.after`, `Result.Conditions`, `Result.allocated`,
+`Result.imports`); the retained one-trip-loop syntax is a separate decoding obligation.
+-/
+
 namespace FormalRV.Compile.ScopedChoiceLowering
 
 open FormalRV.QParamPPM

@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Records.CallSubstitution
 import FormalRV.System.SysProg
 
-/-! Opaque call declaration transport. The input is the callee's emitted declaration, with
-all private frames already explicit. Simultaneous substitution reuses the proved call-argument
-semantics; there is no positional convention for hidden arguments and no body expansion. -/
+/-!
+# Opaque call declaration transport
+
+This module transports an opaque call declaration: the input is the callee's emitted declaration, with all
+private frames already explicit, and `instantiate` substitutes the actual arguments into its totals
+(`applyBindings`, `extent`). `field_eval` and `instantiated_eval` reuse the proved call-argument semantics,
+`covers_local` shows that an index inside a declared extent under the argument bindings lies inside the
+instantiated extent, and `arity_and_uniqueness` gives the arity and uniqueness of accepted formals. There is
+no positional convention for hidden arguments and no body expansion.
+-/
 
 namespace FormalRV.Compile.DeclarationCall
 

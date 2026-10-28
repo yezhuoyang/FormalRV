@@ -1,8 +1,15 @@
 import FormalRV.Compile.Artifact.ArtifactSurface
 
-/-! Simultaneous call-argument substitution in exported indices. Arguments are evaluated in
-the caller, including table bounds, before the callee formals are installed. Normalization
-is justified by the existing index theorem; this is not a parser or OCaml refinement claim. -/
+/-!
+# Simultaneous call-argument substitution in exported indices
+
+This module defines simultaneous call-argument substitution in exported indices (`raw`, `index`) and the
+caller environment extended with the evaluated arguments (`bind`). Arguments, including table bounds, are
+evaluated in the caller before the callee formals are installed (`variable_eval`, `raw_eval`, `index_eval`).
+Normalization by `ArtifactSurface.foldIndex` is justified by its proved index theorem; this is not a parser or
+OCaml refinement claim.
+-/
+
 namespace FormalRV.Compile.CallSubstitution
 
 open FormalRV.QEC.Parametric (IdxExpr)

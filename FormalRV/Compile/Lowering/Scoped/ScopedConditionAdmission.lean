@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedConditionPlan
 
-/-! Uniform checks for an extracted condition plan. Equal axes, distinct families and proved
-index separation establish commutation; certified index comparison establishes rotation-band
-ordering. Required lexical ranges must match ranges already held by the caller. -/
+/-!
+# Uniform checks for an extracted condition plan
+
+This module checks an extracted condition plan uniformly (`check`, `admit`, with `check_sound` and `sound`).
+Equal axes, distinct families and proved index separation establish commutation (`separated`, `commutes`),
+certified index comparison establishes rotation-band ordering (`target`, `sameBound`, `normalized_eq`), and
+required lexical ranges must match ranges already held by the caller (`scope`). `recursive_conditions`
+discharges the conditions of a recursive lowering receipt.
+-/
+
 namespace FormalRV.Compile.ScopedConditionAdmission
 
 open FormalRV.QEC.Parametric (IdxExpr)

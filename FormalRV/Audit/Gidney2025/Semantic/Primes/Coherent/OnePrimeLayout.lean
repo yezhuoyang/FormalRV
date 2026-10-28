@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop2Stage
 
 /-!
-The framed `gOnePrime`'s layout: the record bands of its six calls, back to back from `cb`,
-the third loop's saved records at `recBase + i·rs`, and the ordering facts its `requires`
-states. Also its master label: the unit's bands holding the dlog, accumulator and residue
-words, the third loop's given records holding a reading, clean workspace, a spectator word
+# Layout and master label of the framed `gOnePrime`
+
+This module fixes the framed `gOnePrime`'s layout: the record bands of its six calls back to back from `cb`
+(`cb2` to `cb6`), the third loop's saved records at `recBase + i·rs`, and the ordering facts its `requires`
+states (`OPGeo`). It also defines the master label `oneLab`: the unit's bands holding the dlog, accumulator
+and residue words, the third loop's given records holding a reading, clean workspace, and a spectator word
 elsewhere.
 -/
 

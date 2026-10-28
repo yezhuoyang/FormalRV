@@ -1,34 +1,18 @@
-/-
-  FormalRV.Shor.ProgramAdapters.CircBornRail — **THE MISSING DEFINITION: AN OUTCOME PROBABILITY OVER
-  `Circ` DENOTATIONS.**
-
-  ## Why this file exists
-
-  The audit found that the gap between "the shipped circuit transports the state correctly" (proved,
-  `CircPairFragment`) and "an outcome is observed with probability p" was a MISSING DEFINITION, not a
-  missing proof: `c_eval` yields a `DensityMat`, and nothing in the repository maps that to a
-  probability.  `probability_of_outcome` (`QuantumLib`) is for state VECTORS; the GE2021
-  `bornWeightOn` column is likewise vector-side.
-
-  ## AND THE PAIR RAIL IS EXACTLY WHAT MAKES IT PROVABLE
-
-  `CircPairFragment.dFrag_superposition` gives, for the shipped gadgets,
-
-      c_eval C (∑∑ α x · conj(α y) • |F x⟩⟨F y|)
-        = ∑∑ (α x · conj(α y) · κ (F x) (F y)) • |dSem (F x)⟩⟨dSem (F y)|
-
-  and `κ f f = 1` is a FIELD of `IsPair`, not an accident.  So on the DIAGONAL the coefficient is
-  exactly `|α x|²` — which is the Born weight.  ⇒ Once `trace` is available on `outerOf`, the
-  outcome probability of the shipped circuit's final state is a sum of `|α x|²` over the branches
-  whose `dSem` label matches the reading, with no further assumption.
-
-  §1 defines the probability; §2 proves the keystone trace law that makes §1 computable.
-
-  This file deliberately stops at the keystone.  Wiring it to `EkeraDLPSuccess.successProb` is the
-  next step and is NOT done here — see §3.
--/
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Outcome probability of a density matrix and the trace laws behind it
+
+`c_eval` yields a `DensityMat`, and this module defines the map to a probability: `outcomeProb`, the
+probability `Tr(P_b ρ P_bᴴ)` of reading `b` on one wire, and `totalWeight`, the trace. It proves the
+trace laws that make it computable on the pair rail: `Tr |f⟩⟨g|` is the Kronecker delta on labels
+(`trace_outerOf`, `trace_outerOf_of_ne`, `trace_outerOf_delta`), a basis state has trace and total
+weight `1` (`trace_pureOf`, `totalWeight_pureOf`), and the trace of a superposition `superOf S α F`
+is `∑ |α x|²` (`trace_superOf`). Together with `CircPairRail`'s superposition transport, the outcome
+probability of a shipped circuit's final state is a sum of squared amplitudes over the branches
+whose label matches the reading; connecting it to `EkeraDLPSuccess.successProb` is not done here.
+-/
 
 set_option autoImplicit false
 
@@ -123,7 +107,7 @@ theorem trace_outerOf_delta (dim : Nat) (f g : Nat → Bool) :
     simp
   · rw [if_neg h, trace_outerOf_of_ne dim f g h]
 
-/-! ## §2b. STEP 2 — THE BORN WEIGHTS ARE THE AMPLITUDES SQUARED -/
+/-! ## §2b. Step 2 — the Born weights are the amplitudes squared -/
 
 /-- **`Tr (superOf S α F) = ∑ |α x|²`.**
 
@@ -152,37 +136,17 @@ theorem trace_superOf (dim : Nat) {ι : Type} [DecidableEq ι] (S : Finset ι) (
     simp
   · intro hx'; exact absurd hx hx'
 
-/-! ## §3. WHAT THIS OPENS, AND WHAT IS STILL OWED
+/-! ## §3. What this proves and what it does not
 
-**Opened.**  `outcomeProb` is now a definition over exactly the objects `c_eval` produces, and §2
-evaluates it on the pair rail's output terms.  So "the shipped circuit yields outcome `o` with
-probability `p`" is now a STATABLE proposition about the frozen program — which it was not before.
+`outcomeProb` is a definition over exactly the objects `c_eval` produces, and §2 evaluates it on the
+pair rail's output terms, so "the circuit yields outcome `o` with probability `p`" is a proposition
+about the frozen program.  By `trace_outerOf_delta` and `trace_superOf`, the total Born weight of a
+superposition with distinct branch labels is the sum of `|α x|²` over its branches.
 
-**STEPS 1 AND 2 ARE NOW PROVED.**
-
-  1. `trace_outerOf_of_ne` / `trace_outerOf_delta` — `Tr |f⟩⟨g|` is the Kronecker delta on labels.
-     Reuse note: the vector-side computation existed only INLINE, as a `have key` inside
-     `QuantumLib.probability_of_outcome_basis_orth` (`:718`) — not an exported lemma, so it could
-     not be applied and its argument had to be mirrored here.
-  2. `trace_superOf` — **`Tr (superOf S α F) = ∑ |α x|²`**, on a superposition with distinct branch
-     labels.  The off-diagonal terms vanish by (1); the diagonal ones survive by `trace_pureOf`.
-
-⇒ Composed with `CircPairFragment.dFrag_superposition`, whose `κ f f = 1` is a FIELD, the total Born
-weight of the shipped circuit's output is the sum of `|α x|²` over its own branches, with no
-assumption about the circuit.
-
-**STILL OWED — and only this:**
-
-  3. The identification of that sum with `EkeraDLPSuccess.successProb`.  THIS is where Ekerå-2023
-     Theorem 1 genuinely enters: the sum runs over LATTICE-GOOD outcomes, and bounding it IS the
-     paper's analysis.  It does NOT become provable here, and no amount of circuit work will make it
-     so — it is row A of `Capstone`'s ledger.
-
-**But the shape of the assumption has changed.**  `hQuantum` was "the circuit succeeds with
-probability p" — opaque.  After (1) and (2) it is "this sum, over the circuit's own branch labels,
-is ≥ p" — a bound on a defined object.  That is what makes it checkable, and it is the foundation
-the logical error-rate work needs: a per-shot error rate composes with `outcomeProb` because
-`outcomeProb` is a definition.  It cannot compose with an assumption. -/
+Not proved here: the identification of that sum with the success probability of Ekerå 2023,
+Theorem 1.  The sum runs over lattice-good outcomes, and bounding it is the paper's analysis, not
+circuit work.  A per-shot error rate composes with `outcomeProb` because `outcomeProb` is a
+definition. -/
 
 /-! ## §4. Verifier gate -/
 

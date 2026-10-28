@@ -1,18 +1,19 @@
-/-
-  FormalRV.Shor.Program.Gidney2025ResidueCRT: the Chinese remainder reconstruction behind the
-  residue arithmetic of `Gidney2025Residue` (Gidney 2025, main.tex l.262-288: `r_j = X mod p_j`,
-  `u_j = (L/p_j) * inv(L/p_j)`, `V = (Σ r_j u_j) mod L`).
-
-  `powMod_eq_pow_mod` gives `powMod` its specification (`b ^ e % m`, for exponents below the
-  fuel's `2 ^ 128`), and `contribOf_eq` that of `contribOf`.  `crt_sum_modEq` is the
-  reconstruction for abstract coefficients; `crt_sum_modEq_of_units` shows that for coefficients
-  of the shape `(L / p i) * v i` the single law "`1` modulo its own modulus" is enough (it makes
-  the moduli pairwise coprime, `coprime_of_units`); `crt_sum_coeff` and `crt_sum_contribOf` are
-  the statement for distinct primes, with the inverse by Fermat (`coeff_unit_of_distinct_primes`).
--/
 import Mathlib.Tactic
 import FormalRV.Shor.Program.Gidney2025Residue
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Chinese remainder reconstruction behind the Gidney 2025 residue arithmetic
+
+This module proves the reconstruction behind `Gidney2025Residue` (Gidney 2025, main.tex l.262–288:
+`r_j = X mod p_j`, `u_j = (L/p_j) · inv(L/p_j)`, `V = (Σ r_j u_j) mod L`). `powMod_eq_pow_mod` gives
+`powMod` its specification `b ^ e % m` for exponents below `2 ^ 128`, and `contribOf_eq` that of
+`contribOf`. `crt_sum_modEq` is the reconstruction for abstract coefficients, and
+`crt_sum_modEq_of_units` shows that for coefficients `(L / p i) * v i` the law "`1` modulo its own
+modulus" is enough, since it makes the moduli pairwise coprime (`coprime_of_units`). `crt_sum_coeff`
+and `crt_sum_contribOf` state it for distinct primes, with the inverse by Fermat
+(`coeff_unit_of_distinct_primes`).
+-/
 
 set_option autoImplicit false
 

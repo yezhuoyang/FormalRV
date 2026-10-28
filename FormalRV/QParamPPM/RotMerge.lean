@@ -1,56 +1,47 @@
-/-
-  FormalRV.QParamPPM.RotMerge — THE DEFERRED CLIFFORD FRAME, AS ONE LOCAL REWRITE.
-
-  THE WHOLE OPTIMISATION IS ONE ALGEBRAIC FACT.
-
-  Two rotations about the SAME axis at the SAME depth compose:
-
-      exp(∓i·(π/2^e)·P) · exp(∓i·(π/2^e)·P)  =  exp(∓i·(π/2^(e-1))·P)
-
-  so a matched pair at depth `e` becomes ONE rotation at depth `e-1`, and an OPPOSITE-signed pair
-  cancels outright.  At `e = 2` that turns two π/4 Cliffords into a single PAULI, which `rotToPPM`
-  already sends to a `frameP` — a frame update with no gadget, no ancilla and no measurement.
-
-  SO THE FRAME NEEDS NO NEW REPRESENTATION.  There is no tableau, no `frameC`, no accumulated
-  Clifford object: the deferral is expressed by rewriting the rotation stream in place, and the
-  "frame" is just the `frameP`s the merges leave behind.  Everything downstream is unchanged.
-
-  THIS IS WHY THE CORPUS IS WORTH REWRITING.  Measured over the 31 artifacts: 2182 π/4 rotations
-  across 165 gadget bodies over 1081 distinct axes — a mean multiplicity of exactly 2.0, with 109
-  of the 165 gadgets containing a repeat.
-
-  ## THE TWO SIDE CONDITIONS, AND WHY EACH IS CONSERVATIVE
-
-  1. **REORDERING.**  A pair can only be merged if it can be brought adjacent, and rotations
-     commute exactly when their AXES do — `exp(-iθP)` and `exp(-iφQ)` commute iff `[P,Q] = 0`.
-     `PauliAlgebra.commutesSExact` decides that, and it is THREE-VALUED underneath: a pair it
-     cannot decide stops the walk exactly as an anticommuting pair does.
-
-     THIS PARAGRAPH USED TO READ *"`PauliAlgebra.commutesS` decides that, and its wire
-     comparison is syntactic: a wrongly distinguished wire can only report `false`, refusing a legal
-     merge.  Never the reverse."*  **THAT IS BACKWARDS AND IT WAS THIS PASS'S ONE SOUNDNESS
-     ARGUMENT.**  `factorAnti` needs `a.qubit == b.qubit` before it counts an anticommuting
-     position, so splitting one wire into two REMOVES a position: `commutesS` says `true` where the
-     truth is `false`, and `findPartner` spends `true` on AUTHORISING a reorder.  `PauliAlgebra` §4
-     carries the withdrawal, the three-valued replacement and the witness.
-
-  2. **DEPTH.**  Only a CLOSED exponent with value ≥ 1 may merge.  A symbolic depth cannot be
-     decremented (`GExpr` subtraction is ℕ-truncated, so `e - 1` at `e = 0` silently stays `0`),
-     and at `e = 0` the rotation is already a global phase.  `closedE` is the guard.
-
-  A MERGE AT `e = 3` WOULD CHANGE THE T-COUNT, and the corpus's T-counts are pinned against
-  three published papers.  The rule is correct at every depth — two `T`s about one axis really are
-  an `S` — but this file does NOT decide whether to apply it there.  `mergeRotsAtDepth` takes the
-  depth it is allowed to touch, so the caller states it, and `#guard`s below pin both behaviours.
--/
 import FormalRV.QParamPPM.Pauli.PauliAlgebra
+
+/-!
+# Deferred Clifford frame as a rotation-merge rewrite
+
+This module implements the deferred Clifford frame as one local rewrite of the rotation stream: two
+rotations about the same axis at the same depth merge into one rotation a depth shallower, and an
+opposite-signed pair cancels, so two `π/4` rotations become a Pauli frame update. `findPartner` searches
+for a partner that can be reordered past the rotations in between, `mergeRotsAtDepth` rewrites at one
+depth, and `mergeCliffords` is the pass. Structural pins check the reordering and depth side conditions,
+and an operator harness checks that every pinned rewrite preserves the unitary and shortens the stream.
+
+The rewrite is the identity
+
+    exp(∓i·(π/2^e)·P) · exp(∓i·(π/2^e)·P) = exp(∓i·(π/2^(e-1))·P).
+
+At `e = 2` two `π/4` Cliffords become one Pauli, which `rotToPPM` already sends to `frameP`, a frame
+update with no gadget, ancilla or measurement. So the frame needs no new representation (no
+tableau, no accumulated Clifford): it is the `frameP`s the merges leave behind, and everything
+downstream is unchanged.
+
+## Side conditions
+
+1. Reordering. A pair merges only if it can be brought adjacent, and `exp(-iθP)` and `exp(-iφQ)`
+   commute iff `[P, Q] = 0`. `PauliAlgebra.commutesSExact` decides that and is three-valued
+   underneath: a pair it cannot decide stops the walk exactly as an anticommuting pair does.
+2. Depth. Only a closed exponent with value at least 1 merges (`closedE`, `mergeableAt`). A symbolic
+   depth cannot be decremented, since `GExpr` subtraction is truncated at 0, and at `e = 0` the
+   rotation is already a global phase.
+
+## Depth 3
+
+A merge at `e = 3` would change the T-count, and the corpus T-counts are pinned against three
+published papers. The rule is correct at every depth (two `T`s about one axis are an `S`), but this
+file does not decide whether to apply it there: `mergeRotsAtDepth` takes the depth it may touch,
+`mergeCliffords` uses only depths 2 and 1, and the `#guard`s in §3b pin both behaviours.
+-/
 
 namespace FormalRV.QParamPPM.RotMerge
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM.PauliAlgebra
 
-/-! ## §1. THE SEARCH.
+/-! ## §1. The search.
 
 Walk forward from a rotation, through anything whose axis COMMUTES with it, looking for a partner
 on the same axis at the same depth.  Stop at the first non-commuting axis: past that point the two
@@ -119,7 +110,7 @@ theorem findPartner_length (distinct : DistinctWires) (r : RotSym) :
             simp only [List.length_cons]; omega
         · rw [if_neg hc] at h; simp at h
 
-/-! ## §2. THE REWRITE. -/
+/-! ## §2. The rewrite. -/
 
 /-- **MERGE EVERY MATCHED PAIR AT DEPTH `d`, WITH FUEL.**
 
@@ -158,7 +149,7 @@ def mergeRotsAtDepth (distinct : DistinctWires) (d : Nat) (rs : List RotSym) : L
   mergeRotsAux distinct d rs.length rs
 
 /-- The Clifford pass: merge π/4 pairs into Paulis, then Pauli pairs into nothing.
-DEPTH 3 IS DELIBERATELY ABSENT — see the header.
+DEPTH 3 IS DELIBERATELY ABSENT — see the module docstring.
 
 `distinct` IS THE CALLER'S OBLIGATION, NOT A CONVENIENCE.  Every pair it names is an assertion
 that the two expressions denote different wires; passing `[]` is always sound and merges strictly
@@ -167,7 +158,7 @@ one source that owes nothing extra. -/
 def mergeCliffords (distinct : DistinctWires) (rs : List RotSym) : List RotSym :=
   mergeRotsAtDepth distinct 1 (mergeRotsAtDepth distinct 2 rs)
 
-/-! ## §3. STRUCTURAL PINS. -/
+/-! ## §3. Structural pins. -/
 
 private def zq (n : Nat) : List PFactorS := [⟨.lit n, .z, .q⟩]
 private def xq (n : Nat) : List PFactorS := [⟨.lit n, .x, .q⟩]
@@ -186,7 +177,7 @@ private def q4 (b : Bool) (n : Nat) : RotSym := ⟨b, .lit 2, zq n⟩
 -- DIFFERENT AXES DO NOT MERGE.
 #guard mergeRotsAtDepth [] 2 [q4 false 0, q4 false 1] == [q4 false 0, q4 false 1]
 
-/-! ### §3a. THE REORDERING SIDE CONDITION, in both directions. -/
+/-! ### §3a. The reordering side condition, in both directions. -/
 -- A COMMUTING rotation between the pair is stepped over: `Z q1` commutes with `Z q0`.
 #guard mergeRotsAtDepth [] 2 [q4 false 0, q4 false 1, q4 false 0]
         == [⟨false, .lit 1, zq 0⟩, q4 false 1]
@@ -196,7 +187,7 @@ private def q4 (b : Bool) (n : Nat) : RotSym := ⟨b, .lit 2, zq n⟩
 #guard mergeRotsAtDepth [] 2 [q4 false 0, ⟨false, .lit 2, xq 0⟩, q4 false 0]
         == [q4 false 0, ⟨false, .lit 2, xq 0⟩, q4 false 0]
 
-/-! ### §3a′. **AND AN UNDECIDABLE ONE BLOCKS IT TOO — THE SOUNDNESS FIX, PINNED.**
+/-! ### §3a′. And an undecidable one blocks it too — the soundness fix, pinned.
 
 `X q[i]` between two `Z q[j]` with `i` and `j` SYMBOLIC.  Syntactically the wires differ, so the old
 `Bool` rule reported "commutes", stepped over, and merged the pair — a reorder that is WRONG at the
@@ -214,7 +205,7 @@ private def xv (v : String) : List PFactorS := [⟨.var v, .x, .q⟩]
 --   observing a behaviour change rather than restating the fix.
 #guard commutesS (xv "i") (zv "j") == true && commutesSExact (xv "i") (zv "j") == false
 
-/-! ### §3a″. **AND THE WITNESS BUYS IT BACK — WITH THE ASSUMPTION SAID OUT LOUD.**
+/-! ### §3a″. And the witness buys it back — with the assumption said out loud.
 
 The refusal above is the honest answer to "is `q[i]` the wire `q[j]`?".  A caller that KNOWS they
 differ — because they are the two operands of one `CX`, which `DictBridge.bridge_CX` already
@@ -233,7 +224,7 @@ merge did not get weaker, it got a place to put its reason. -/
 #guard mergeRotsAtDepth [(.lit 0, .lit 0)] 2 [q4 false 0, ⟨false, .lit 2, xq 0⟩, q4 false 0]
         == [q4 false 0, ⟨false, .lit 2, xq 0⟩, q4 false 0]
 
-/-! ### §3b. THE DEPTH GUARD. -/
+/-! ### §3b. The depth guard. -/
 -- A SYMBOLIC DEPTH NEVER MERGES — `e - 1` is not computable on a `GExpr` (ℕ-truncated at 0).
 #guard mergeRotsAtDepth [] 2 [⟨false, .var "k", zq 0⟩, ⟨false, .var "k", zq 0⟩]
         == [⟨false, .var "k", zq 0⟩, ⟨false, .var "k", zq 0⟩]
@@ -296,7 +287,7 @@ private def sameOp (n : Nat) (a b : List RotSym) : Bool :=
         let k := (d / (2.0 * piR) + 0.5).floor
         ((d - k * 2.0 * piR).abs < 1e-9))
 
-/-! ### §4a. THE HARNESS FIRST. -/
+/-! ### §4a. The harness first. -/
 -- a list agrees with itself…
 #guard sameOp 2 [q4 false 0, q4 false 1] [q4 false 0, q4 false 1]
 -- …and DISAGREES with a different one, so `sameOp` is not simply true.
@@ -305,7 +296,7 @@ private def sameOp (n : Nat) (a b : List RotSym) : Bool :=
 -- …but IS blind to a global phase, as intended: a depth-0 term is `-I`.
 #guard sameOp 2 [⟨false, .lit 0, zq 0⟩] []
 
-/-! ### §4b. EVERY REWRITE §3 PINS, CHECKED AS AN OPERATOR. -/
+/-! ### §4b. Every rewrite §3 pins, checked as an operator. -/
 -- two π/4 ⇒ one Pauli
 #guard sameOp 2 [q4 false 0, q4 false 0] (mergeCliffords [] [q4 false 0, q4 false 0])
 -- opposite signs ⇒ identity

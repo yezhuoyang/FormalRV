@@ -7,6 +7,20 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning.InstallBridgeAndTargetDecode
 
+/-!
+# One-step modular-multiplier target decode and workspace preservation
+
+This module proves `modmult_step_target_decode_qstart`, the `q_start`-parametric port of the one-step
+target decode, from `cuccaro_target_val_through_install_mult_qstart`. It proves the one-step workspace
+bundle `modmult_step_workspace`: after `modmult_step_gate` the read register decodes to `0`, the top
+carry and flag are `false`, and the `j`-th multiplier control still holds `m.testBit j`; the install
+bridges behind it are `cuccaro_read_val_through_install_mult`,
+`applyNat_modmult_through_install_at_workspace` and `applyNat_modmult_through_install_at_j`. Their
+`_qstart` ports give `modmult_step_workspace_qstart`. The module ends with the `q_start` input helpers
+`mult_input_flag_0_false_qstart` and `mult_input_flag_1_false_qstart` and the unfolding lemmas
+`modmult_prefix_gate_qstart_zero_eq_I` and `modmult_prefix_gate_qstart_succ_eq`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -115,7 +129,7 @@ theorem modmult_step_target_decode_qstart
       h_workspace h_ctrl_lt_dim h_flag_lt_dim
   exact h_tgt
 
-/-! ## Tick 74 — Deliverable D: One-step workspace preservation. -/
+/-! ## One-step workspace preservation -/
 
 /-- **Read register invariant through install.** -/
 theorem cuccaro_read_val_through_install_mult
@@ -210,7 +224,7 @@ theorem applyNat_modmult_through_install_at_j
       rw [update_neq _ _ _ _ (Ne.symm h_ne_ctrl_j)]
       exact ih
 
-/-- **Deliverable D — One-step workspace preservation.**
+/-- **One-step workspace preservation.**
 
 After applying the step gate, the read register is 0, the top carry is
 false, the flag bit is false, and the multiplier control bit `j` is

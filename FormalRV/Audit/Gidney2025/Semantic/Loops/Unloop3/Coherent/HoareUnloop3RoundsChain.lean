@@ -2,10 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Arithmetic.BitReverseVal
 
 /-!
-A loop of retained-marginal stages. Each trip's command acts, on the pairs of labels
-its admission accepts, as its phases times its label map with its own record band forgotten; the
-bands forgotten so far ride through. Admission is any predicate blind to the forgotten bands, and
-a positive state whose marginal is a family of admitted labels is supported by it.
+# Loop of retained-marginal stages
+
+This module proves a loop of retained-marginal stages (`loop_chain`). Each trip's command acts, on the pairs
+of labels its admission accepts, as its phases times its label map with its own record band forgotten; the
+bands forgotten so far ride through (`preB`). Admission is any predicate blind to the forgotten bands, and a
+positive state whose marginal is a family of admitted labels is supported by it (`supported_of_family_off`).
 -/
 
 set_option autoImplicit false

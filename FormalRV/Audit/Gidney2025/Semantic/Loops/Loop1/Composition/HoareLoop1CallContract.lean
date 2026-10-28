@@ -1,14 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailRow
 
 /-!
-**Gidney2025's `gLoop1` ROW AT ITS PARSED CALL** — the coherent `∀ i . ∀α` row
-(`HoareLoop1Contract.parsed_contract`, bound to the parsed BODY) restated at a literal
-`.call "gLoop1" args .idM`, for any caller arguments evaluating to the unit's formals, in the
-shape the other Gidney rows carry (`HoareLoop4LoopCells.parsed_contract`,
-`HoareUnloop3TopCells.parsed_contract`).  The call inlines the body at the parameter
-substitution (`elab_call_idM`), and the substituted body lowers window by window to the same
-command the `Block` is proved for (`HoareTailRow.iteration_instantiated_lower_parent`, the tail
-row's own lowering of the first loop's call at its substituted body).
+# `gLoop1` call lowered at its parsed call site
+
+This module proves `call_lower`: the parsed call `.call "gLoop1" args .idM`, at any caller arguments
+evaluating to the unit's formals, lowers to `HoareLoop1Lowering.command`, the command the coherent
+`gLoop1` row is proved for. The call inlines the body at the parameter substitution (`elab_call_idM`),
+and the substituted body lowers window by window through the tail row's lowering of the first loop's
+call at its substituted body (`HoareTailRow.iteration_instantiated_lower_parent`).
 -/
 
 set_option autoImplicit false

@@ -1,8 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeReq
 
 /-!
-The framed `gOnePrime` row's `requires`, read as numbers: the unit's layout and the scalar
-bounds its calls use.
+# Scalar facts of the framed `gOnePrime` row's `requires`
+
+This module reads the framed `gOnePrime` row's `requires` as numbers: the unit's layout and the scalar
+bounds its calls use, collected in `OPNum` and derived by `op_num`.
 -/
 
 set_option autoImplicit false

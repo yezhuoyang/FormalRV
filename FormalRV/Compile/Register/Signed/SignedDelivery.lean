@@ -1,8 +1,17 @@
 import FormalRV.Compile.Preparation.CanonicalDelivery
 import FormalRV.Compile.CodeBlock.LogicalEncoderComplete
 
-/-! Ideal resource delivery from M1's general signed encoder producer. The one-port encoder
-retains complex amplitudes; CCZ occupies three separate blocks and keeps its entangled ket. -/
+/-!
+# Ideal signed resource delivery from the general encoder producer
+
+This module defines ideal resource delivery from the general signed encoder producer. The one-port
+encoder `onePort` retains complex amplitudes (`onePort_isometry`, `onePort_stabilizer`); CCZ occupies
+three separate blocks and keeps its entangled ket in `encoder` (`encoder_isometry`). `generate` builds a
+delivery `Certificate` for every valid declared code and emitted band with no supplied encoder or seed
+(`generate_complete`), and its `Certificate.carrier` satisfies `Certificate.isometry`,
+`Certificate.normalized`, `Certificate.trace` and `Certificate.port_bits`.
+-/
+
 namespace FormalRV.Compile.SignedDelivery
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

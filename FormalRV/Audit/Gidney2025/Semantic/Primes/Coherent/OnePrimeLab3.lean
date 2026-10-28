@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop3Pair
 
 /-!
-The third loop on labels: a label clean on the loop's zeroed bands is the loop's input label at
-its canonical member (its spectator word, its rail-1 dlog word).
+# The third loop on the unit's master label
+
+This module covers the third loop on labels: a label clean on the loop's zeroed bands (`Zero3`) is the
+loop's input label at its canonical member `canon3` (its spectator word, its rail-1 dlog word), so the loop
+admits it (`l3_cadm`). On the unit's master label, at reading `k`, the loop's output label is the master
+label holding the loop's residue and the reading (`l3_move`).
 -/
 
 set_option autoImplicit false

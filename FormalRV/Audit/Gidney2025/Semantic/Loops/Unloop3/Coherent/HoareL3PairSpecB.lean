@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpec
 
 /-!
-The coherent `gUnloop3HalfB` row (repair A: the forward saved bits are the record
-binder `ms`, named on both sides), parsed from the source, with its writers pinned to the
-parse by `rfl`.
+# Coherent gUnloop3HalfB row as writers
+
+This module parses the coherent `gUnloop3HalfB` row from the source, with the forward saved bits as the record
+binder `ms`, named on both sides, and pins its writers to the parse by `rfl` (`hb_binders`, `hb_given`,
+`hb_assumes`, `hb_ensures`, `hb_requires`). `savedBandB` is the half's saved band and `tBE` its table base.
 -/
 
 set_option autoImplicit false

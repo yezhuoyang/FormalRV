@@ -4,7 +4,7 @@ import FormalRV.QParamSys.Parser
 /-!
 # Machine times that grow with the code distance
 
-Owner rule (2026-10-26). A construction that runs a paper's program at a code distance `d` other
+A construction that runs a paper's program at a code distance `d` other
 than the paper's own `d₀` (the Fixed studies) prices every machine time that grows with the
 distance at `d`, from the paper's machine of record at `d₀`:
 

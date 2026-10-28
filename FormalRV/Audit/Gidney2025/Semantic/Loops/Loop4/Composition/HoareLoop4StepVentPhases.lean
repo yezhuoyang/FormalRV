@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepMarginal
 
 /-!
-Fourth-loop step: under the two table laws, each vent loop cancels its readout's table sign on
-every admitted pair; the weights that remain carry no table-dependent readout sign.
+# Fourth-loop step: vent loops cancelling the readout table signs
+
+This module shows that, under the two table laws, each vent loop of the fourth-loop step cancels its readout's
+table sign on every admitted pair, and that the weights that remain carry no table-dependent readout sign.
+`vent_readout_cancel` and `s15_vents` are the cancellations, and `s14Vented` and `s15Vented` the vented
+weights.
 -/
 
 

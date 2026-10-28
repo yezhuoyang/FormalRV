@@ -1,62 +1,37 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Loop2Row —
-  **`gLoop2`: THE PARSE, AND THE REPAIR THAT HAD TO COME FIRST.**
-
-  ## §0 WHAT THIS FILE IS FOR
-
-  `gLoop2` is `for 0 ≤ u < D - cl: gLoop2Step(D-1-u, …, cb + u*(2D-2-u))`.  Closing its row needs
-  three things, and this file starts with the one that had to be fixed before any proof could be
-  attempted.
-
-  ## §1 THE `requires` WAS MISSING THE RECORD/DATA SEPARATION — REPAIRED 2026-08-29
-
-  `gLoop2` and `gUnloop2` stated only
-
-      cb + (D-cl)*(D+cl-2) ≤ dim
-
-  which bounds where the record band ENDS and says nothing about where it STARTS.  So
-  `cb = dlogBase + 1` — TARGET BIT 0 of the very register the `ensures` describes — was admitted.
-
-  THIS IS A FALSE SPEC, NOT A MISSING HYPOTHESIS.  `ConstAdderMaps.overlap_refutes_the_ensures`
-  proves that a released slot is a HALF-AND-HALF mixture and that NO basis projector fixes it, so
-  under overlap the `ensures` cannot hold of any circuit.  Same defect as `gLoop2Step`'s, one level
-  up, found the same way — by asking what `MxLC_gLoop2Step` demands (`dlogBase + (3m+12) ≤ cb`)
-  and checking whether the block supplies it.
-
-  THE ADDED CLAUSE IS DERIVED, NOT GUESSED.  Trip `u` runs the step at `n = D-1-u`, needing
-  `dlogBase + 3*(n+2) ≤ cb + u*(2D-2-u)`.  The tightest case is the FIRST trip (`u = 0`, widest
-  `n`), so `dlogBase + 3*(D+2) ≤ cb` covers every trip — and it is exactly the gadget's declared
-  `q:` width, so the record band starts above the whole register.
-
-  §2 PINS the clause so the repair is machine-checked rather than trusted:
-  `gL2_requires_has_six_conjuncts` goes red if the `.prog` drifts back.  It is a COUNT, not a
-  transcription -- the first attempt spelled the `SProp'` tree out by hand and did not match the
-  parse at all.
-
-  ## §V WHAT IS **NOT** HERE YET
-
-  The row itself.  What remains is the loop lowering (an induction mirroring
-  `Ex1_ParallelH.toBaseCom_unrollAsc_H`) and the per-trip ledger instance; the two generic pieces
-  are already in place —
-
-    * `Corpus.MxLCFold.MxLC_foldl` — the n-fold mixture ledger (`MxLC_seq'` gives only two), whose
-      `Com` shape is definitionally `Elab.unrollAsc`'s;
-    * `Loop2StepRow.l2sBoth_state_at` — the step's data map at ANY register width, which is what
-      lets the loop compose at all: `gLoop2Step`'s own binder `∀ x < 2^(n+2)` is its OWN register's
-      width, and the loop feeds it values from a wider one, so the step's ROW cannot be cited
-      trip by trip.
-
-  and the value side needs no new work — `pyLoop2At(k+1) = loop2Step(cl, md, pyLoop2At(k), D-1-k)`
-  is already `MxLCFold.foldMap`'s recursion.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2StepRow
 import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 -- for `elab_call_lit_args`: a call's arguments may be replaced by their literalisation, which
 -- is what lets the loop body (args mentioning `u`) meet `gLoop2Step_lower` (stated at literals).
 -- The shared bridge avoids importing the resource derivation of `gOnePrime`.
 import FormalRV.Audit.Gidney2025.Semantic.Bindings.Elaboration
+
+/-!
+# `gLoop2`: parse, record/data separation and mixture ledger
+
+This module pins the parsed rows of `gLoop2` and `gUnloop2` (`gL2Row`, `gU2Row`), lowers the loop and
+proves its mixture ledger. `gLoop2` is `for 0 ≤ u < D - cl: gLoop2Step(D-1-u, …, cb + u*(2D-2-u))`:
+`l2Trip_lower` lowers one trip and `gLoop2_lower` the whole call, and `MxLC_gLoop2` and
+`MxLC_gLoop2_full` give the loop's mixture ledger, the latter on the block's own declared record band
+(`l2_full_band_is_the_prog_record_width`, `gLoop2_call_is_a_mixture_ledger`).
+
+## The record/data separation clause
+
+A `requires` stating only `cb + (D-cl)*(D+cl-2) ≤ dim` bounds where the record band ends and says
+nothing about where it starts, and so admits `cb = dlogBase + 1`, target bit 0 of the very register the
+`ensures` describes. That would be a false spec, not a missing hypothesis:
+`ConstAdderMaps.overlap_refutes_the_ensures` proves that a released slot is a half-and-half mixture that
+no basis projector fixes, so under overlap the `ensures` cannot hold of any circuit. The rows therefore
+carry the separation clause `dlogBase + 3*(D+2) ≤ cb`. It is derived, not guessed: trip `u` runs the
+step at `n = D-1-u`, and `MxLC_gLoop2Step` demands `dlogBase + 3*(n+2) ≤ cb + u*(2D-2-u)`; the tightest
+case is the first trip, so the clause covers every trip, and it is exactly the gadget's declared `q:`
+width. `gL2_requires_has_six_conjuncts` and `gU2_requires_has_five_conjuncts` pin the clause by counting
+the parsed conjuncts, so a drift of the `.prog` breaks the build.
+
+## Controls
+
+`layout_fails_past_the_bound`, `past_the_bound_the_band_overruns_the_record` and
+`gLoop2_hypotheses_are_satisfiable` check that the layout hypotheses are tight and satisfiable.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -75,7 +50,7 @@ open FormalRV.Examples.MeasAdder.Spec (Frames Frames_comp)
 open FormalRV.QParam.ExE (comAsc elab_forRange_at toBaseCom_unrollAsc_lt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 
-/-! ## §2 THE PARSE, PINNED
+/-! ## §2 The parse, pinned
 
 REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the listing is not a Lean
 dependency.  After editing `Gidney2025.prog`, change THIS file (not just `touch` it: lake hashes
@@ -119,7 +94,7 @@ theorem step_and_loop_counts_coincide :
     andLeaves FormalRV.Audit.Gidney2025.Loop2StepRow.gL2SReq.requires
       = andLeaves gL2Row.requires := by decide
 
-/-! ## §3 THE LOOP'S SHAPE, PINNED
+/-! ## §3 The loop's shape, pinned
 
 The value side and the trip layout, so the induction in the next step has fixed targets. -/
 
@@ -155,7 +130,7 @@ theorem bandOffset_is_the_prog_layout (D : Nat) :
       rw [e1, e2, e3]
       ring
 
-/-! ## §4 THE TRIP BODY, LOWERED
+/-! ## §4 The trip body, lowered
 
 `gLoop2`'s body is `gLoop2Step(D-1-u, cl, modulus, dlogBase, cb + u*(2D-2-u))`, whose arguments
 MENTION the loop variable.  `ConstAdders.gLoop2Step_lower` is stated at LITERAL arguments, and
@@ -189,7 +164,7 @@ theorem l2Trip_lower (dim m cl modulus dlogBase cb F : Nat)
   simp only [List.map_cons, List.map_nil, hnE, hclE, hmdE, hdbE, hcbE]
   exact gLoop2Step_lower dim (m + 2) cl modulus dlogBase cb F env venv
 
-/-! ## §5 THE LOOP'S MIXTURE LEDGER
+/-! ## §5 The loop's mixture ledger
 
 `MxLC_foldl` at `gLoop2`'s own layout.  Every ingredient is now shipped:
 
@@ -299,7 +274,7 @@ theorem MxLC_gLoop2 (dim D cl modulus dlogBase cb : Nat)
 
 
 
-/-! ## §5b THE LOOP, LOWERED
+/-! ## §5b The loop, lowered
 
 §4 lowers ONE trip.  This lowers the loop: `gLoop2`'s call inlines to its `for` body
 (`Elab.elab_call_idM`), the `for` elaborates to `unrollAsc` (`ExE.elab_forRange_at`), and the
@@ -371,7 +346,7 @@ theorem gLoop2_lower (dim D cl modulus dlogBase cb F : Nat)
     (("u", (GExpr.lit 0).eval env [] + k) :: env) venv _ _ _ _ _
     (by simp [nexpr_eval]; omega) rfl rfl rfl (by simp [nexpr_eval])
 
-/-! ## §6 THE LOOP'S BAND IS THE BLOCK'S OWN RECORD WIDTH
+/-! ## §6 The loop's band is the block's own record width
 
 §5 gives the ledger at `bandOffset (l2W D) n` for any `n ≤ D-cl`.  At the artifact's own trip count
 that offset IS the block's declared record extent — so the row's band is the `.prog`'s band. -/
@@ -430,7 +405,7 @@ theorem gLoop2_call_is_a_mixture_ledger (dim D cl modulus dlogBase cb F : Nat)
   rw [(Option.some.inj hC).symm, ← l2LoopCom_eq_comAsc]
   exact MxLC_gLoop2_full dim D cl modulus dlogBase cb hcl hclD hsep hdim
 
-/-! ## §7 CONTROLS -/
+/-! ## §7 Controls -/
 
 /-- CONTROL — **THE LAYOUT IDENTITY IS FALSE ONE STEP FURTHER OUT.**  At `D = 5`, `k = 4 = D-1`
 the truncated width gives `18`, not `16`.  So §3's `k + 2 ≤ D` is SHARP, and a proof that reached

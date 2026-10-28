@@ -1,9 +1,16 @@
 import FormalRV.QParamSpecPPM.SpecTransport.ScopedProducedSpec
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionBounds
 
-/-! Generated obligations and their checked structural assembly. A draft contains only
-syntax, scalar summaries and a proof that its generated conditions imply `Checked`.
-The frontend constructs drafts; program clients do not construct the proof tree. -/
+/-!
+# Production drafts: generated obligations and their assembly
+
+This module defines generated obligations and their checked structural assembly. A `Draft` contains only
+syntax, scalar summaries and a proof that its generated conditions imply `Checked`; the compilation
+`Context` fixes the placement. The leaf constructors are `skip`, `run`, `cliffordRun`, `boundedRun`,
+`rz` and `controlledRz`, and the combinators `normalize`, `seq`, `reassociate`, `targetAssociation`,
+`adapt` and `embed`; `produced` extracts the result. The frontend constructs drafts; program clients do
+not construct the proof tree.
+-/
 
 set_option autoImplicit false
 

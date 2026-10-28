@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseSource
 
-/-! Actual reverse-loop branch applications inside gidneyAddNoCarry.
-Each branch's placed row is stated at every placement of the step; the parent supplies numeric
-admission at its own placement. This is not the complete parent loop invariant. -/
+/-!
+# Reverse-loop branch applications inside the adder
+
+This module applies the actual reverse-loop branches inside `gidneyAddNoCarry`. `step_source` reads the
+loop body `reverseStep` from the source, `branch_geometry` shows that every executed branch receives an
+in-range, disjoint record from the parent's interval, and `step_contract` shows that both actual branches
+consume their placed source rows, the step lowering to the branch's placed command at every placement.
+The parent supplies numeric admission at its own placement; this is not the complete parent loop
+invariant.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

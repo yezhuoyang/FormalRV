@@ -1,10 +1,3 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Semantic.Readout — the two MEASURING rows, `readout` and
-  `gExpAllMeasure`.
-
-  Both were FALSE as written until `02893ce9`: neither `requires` mentioned `cb`.  The
-  separation conjuncts are what makes either provable.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 -- for `kb_measureBandAt` / `BitAt` — the BIT-GENERAL transport `readout` needs.
 import FormalRV.Examples.Grover.Readout
@@ -12,6 +5,25 @@ import FormalRV.Examples.Grover.Readout
 -- `CainXu2026.prog`'s `cxExpMeasure`, so the row is an INSTANTIATION of the shared
 -- driver, not a second proof.
 import FormalRV.QParamSpec.Basis.MeasBasis
+
+/-!
+# GE2021 measuring rows: the parsed `readout` body
+
+This module covers the two measuring rows of `GE2021.prog`, `readout` and `gExpAllMeasure`. It parses the
+`gExpAllMeasure` specification as `geEMReq`, defines the address expressions `roBEg` and `roNEg` and the
+verbatim loop `roLoop`, and pins `ro_is_the_parse`: the parsed `readout` body is `roLoop`. The parsed
+readout preserves a fixed data word and writes it into fresh physical record cells; `ReadoutOutcomes`
+builds on the pin, and the `regWidth` definitions the row reads live in `Semantic.Bindings`.
+
+## Requirements and shared drivers
+
+Neither row is provable without the separation conjuncts in its `requires` that mention the record base
+`cb`. `kb_measureBandAt` and `BitAt` give the bit-general transport `readout` needs. `gExpAllMeasure`
+coincides with `CainXu2026.prog`'s `cxExpMeasure` except that the latter also copies each bit to a
+register, so its row is an instantiation of the shared driver `specTriple_of_expMeasure`, not a second
+proof.
+-/
+
 open FormalRV.QParamSpec.BasisAncillaFreshness
 open FormalRV.QParamSpec.BasisZeroAt
 
@@ -58,16 +70,13 @@ def roLoop : Circ :=
 theorem ro_is_the_parse :
     (GadgetEnv.find geGadgets "readout").map (·.body) = some roLoop := rfl
 
-/-! ### §4b THE ROW — RELOCATED 2026-08-31
+/-! ### §4b The row
 
-`readout_correct` proved the OLD `ensures` (quantum band only) through a `BitAt` route whose
-hypothesis EXCLUDED the record slots (`hq : q ≠ cb + x`) — so it cannot be extended to the repaired
-column, by construction.  The row is now proved in
-`FormalRV/Audit/GidneyEkera2021/Semantic/ReadoutOutcomes.lean` from the loop's CHANNEL, which
-carries the record slots as ordinary wires; and the Born column falls out of the SAME support fact.
--/
+The row is proved in `Semantic/Readout/Outcomes/ReadoutOutcomes.lean` from the loop's channel,
+which carries the record slots as ordinary wires; the Born column follows from the same support
+fact. -/
 
-/-! ### §4c THE THREE `define`s `regWidth` STANDS ON
+/-! ### §4c The three `define`s `regWidth` stands on
 
 `regWidth`, `pieceCount` and `ceilDiv` — and their three `rfl` lookup pins — live in
 `Semantic.Bindings`.  They moved there when `gRunwayAdd` became the second row to read them, which
@@ -81,5 +90,3 @@ They are rewritten into the evaluations below exactly as before. -/
 CainXu2026's `cxExpMeasure` also copies it to a register. -/
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

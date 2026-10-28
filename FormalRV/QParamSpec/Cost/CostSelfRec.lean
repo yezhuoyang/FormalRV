@@ -1,94 +1,41 @@
-/-
-  FormalRV.QParamSpec.CostSelfRec —
-  **A GADGET THAT CALLS ITSELF TWICE COSTS `(2^d − 1)·p + 2^d·l`, AND THAT IS ONE INDUCTION.**
+import FormalRV.QParamSpec.Basis.CostAlgebra
 
-  ## The blocker this closes
+/-!
+# Cost of a gadget that calls itself twice
 
-  Every loop rule in this tree (`cost_unrollAsc_*`, `cost_call_forRange_*`, `CostCallLoop`) walks a
-  `forRange` constructor.  A whole family of corpus gadgets has **no loop constructor anywhere** —
-  they recurse by CALLING THEMSELVES, twice, on `d − 1`:
+This module proves the cost of gadgets that recurse by calling themselves twice on `d - 1`, such as
+`phPhaseWalkSkeleton` and `bqTree`, for which no loop rule applies: with node cost `p` and leaf cost `l`
+the cost is `(2^d - 1)·p + 2^d·l`. `scale` multiplies a `Cost` by a natural number, and
+`cost_selfrec_binary` is the rule, with skip, fuel-indexed and leaf-sum variants
+(`cost_selfrec_binary_fueled`, `cost_selfrec_binary_leafsum_fueled`). The controls show that the adequacy
+bound is needed and that the closed form is not the depth.
 
-  ```
-  gadget phPhaseWalkSkeleton(d, i, parent):        gadget bqTree(d, i, base, sel, v, …):
-    if d != 0:                                       if d != 0:
-      X; CCX; X                                        CCX; CX; CX
-      phPhaseWalkSkeleton(d-1, i+1, 2i+2)              bqTree(d-1, i-1, base+2,     …)
-      CX(parent, 2i+2)                                 bqTree(d-1, i-1, base+2^d,   …)
-      phPhaseWalkSkeleton(d-1, i+1, 2i+2)            else:
-      CCX                                              bqLeafCopy(…)
-  ```
+## §0 Why an induction, and why the fuel is an index
 
-  Up to the ORDER of the non-recursive gates — which cost cannot see — these are the same circuit
-  shape, and so is `ulGrayWalk`.  Writing `T d` for the depth-`d` cost, `p` for one node's
-  non-recursive part and `l` for a leaf:
+Every loop rule (`cost_unrollAsc_*`, `cost_call_forRange_*`, `CostCallLoop`) walks a `forRange`
+constructor; these gadgets (`phPhaseWalkSkeleton`, `bqTree`, `ulGrayWalk`) have none. Up to the order
+of the non-recursive gates, which cost cannot see, they share one shape: with `T d` the depth-`d`
+cost, `T 0 = l` and `T (d+1) = p + (T d + T d)`. One node of `phPhaseWalkSkeleton` is
+`2 CCX + 2 X + 1 CX`, so `p = {toff 2, t 14, cliff 3}`, and its `else` branch is empty, so `l = 0`;
+for `bqTree`, `p = {toff 1, t 7}`.
 
-      T 0 = l          T (d+1) = p + (T d + T d)          ⟹    T d = (2^d − 1)·p + 2^d·l
+`groundAfter`, which `CostCallLoop` uses for its side condition, returns `false` for a
+self-recursive gadget at every numeral fuel: it is substitution-blind, cannot see `d` decrease, and
+re-enters the same body until the fuel runs out. That is the conservative direction. What
+terminates the recursion is arithmetic, so it arrives as an induction, done once here.
 
-  The declared blocks say exactly this and they were written before any of it was proved:
-  `phPhaseWalkSkeleton` carries `toffoli: 2·(2^d − 1)`, `t: 14·(2^d − 1)`, `clifford: 3·(2^d − 1)`
-  — one node is `2 CCX + 2 X + 1 CX`, i.e. `p = {toff 2, t 14, cliff 3}`, and its `else` branch is
-  EMPTY so `l = 0`.  `bqTree` carries `toffoli: 2^d − 1`, `t: 7·(2^d − 1)` with `p = {toff 1, t 7}`.
-
-  ## WHY `groundAfter` CANNOT DO THIS, AND WHY THAT IS NOT A DEFECT
-
-  `CostCallLoop` discharges its side condition with `Elab.groundAfter`, which descends through a
-  call by `rfl`.  **It returns `false` for a self-recursive gadget at every numeral fuel**: it is
-  substitution-blind, so it cannot see `d` decrease, and it keeps re-entering the same body until
-  the fuel runs out and the `0` case demands `isGround` of a term that still contains the call.
-  That is the conservative direction and it is correct — the information that terminates this
-  recursion is arithmetic (`d` decreases), not syntactic, so it has to arrive as an INDUCTION.
-  This file is that induction, done once.
-
-  ## The division of labour
-
-  `cost_selfrec_binary` is stated over an ABSTRACT family `C : Nat → σ → Circ` — `σ` is the lane's
-  "site" (the `i`/`parent`/`base`/`v` that move with the recursion but do not move the cost).  The
-  lane supplies two facts and gets the closed form:
-
-  * `h0` — the leaf prices to `l`, at every site;
-  * `hs` — ONE unfolding: `elab_call_idM`, `elab_ite` on a predicate that is decided structurally
-    at `GExpr.lit (d+1)`, then `elab_seq` / `cost_seq` down the node.
-
-  **THE FUEL IS THE LANE'S CHOICE AND THAT IS DELIBERATE.** `C` is a family, so the lane
-  instantiates it as `C d x := elabAt genv aenv (fu d) env (call name (args d x) idM)` with its own
-  schedule `fu` (necessarily growing with `d` — a self-recursion of depth `d` cannot elaborate at
-  constant fuel). Keeping `fu` out of the rule is what lets one rule serve lanes whose nodes have
-  different call depths.
-
-  ## WHAT THIS RULE DOES NOT YET DO — MEASURED, NOT GUESSED
-
-  **No corpus row consumes it yet, and the obstruction is precise: the two children do not land at
-  the same fuel.**  Unfolding `phPhaseWalkSkeleton` one level (done, 2026-08-25, against the real
-  `prog_env`) gives the node
-
-      X ⨾ (CCX ⨾ (X ⨾ (REC₁ ⨾ (CX ⨾ (REC₂ ⨾ CCX)))))
-
-  and because `elab_seq` spends one fuel per nesting level of a RIGHT-NESTED chain, the two
-  recursive calls come out at **`f − 6` and `f − 8`** — two apart, not equal.  `cost_selfrec_binary`
-  asks for both children as `C d (kid_ d x)`, i.e. at ONE depth index and therefore one fuel, so it
-  cannot be instantiated as written.
-
-  Two ways out, both real work and neither guessed at here:
-  1. quantify the lane lemma over fuel with an adequacy bound (`∀ f, 6·d + 2 ≤ f → …`) and induct;
-  2. carry groundness alongside the cost in a JOINT induction, then close the gap with
-     `elab_ge_of_ground`.  Note this is exactly the "groundness chain mirroring the cost chain"
-     that `CostCallLoop` did NOT need — `groundAfter` cannot substitute for it here (§ above), so
-     the shape that was wrong for call-cell loops is the right one for self-recursion.
-
-  What IS established: the recurrence's closed form (`scale_step`), the rule modulo that fuel
-  mismatch, a satisfiable instance on a real circuit family, and arithmetic agreement with
-  `phPhaseWalkSkeleton`'s declared block.  What is owed is the fuel-indexed statement.
-
-  Would reach, once the fuel gap above is closed (measured 2026-08-25): `Phaseup` (4 rows), `MeasuredSqrtUnlookup` (3),
-  `ulGrayWalk`/`ulGrayRead` (2), `Windowed`'s three Gray rows, and five of `BabbushQROM`'s seven.
-  For `bqTree`'s `clifford` and `ulGrayWalk`'s the leaf is NOT constant — it is
-  `popc(nWord, T[tOff + v + k])`, a different table row per leaf — so those keys need the Σ-leaf
-  form `T d = (2^d − 1)·p + Σ_{k < 2^d} l k`, recorded as `selfrec_sum_leaf_is_the_next_step`
-  below rather than guessed at.
-
-  No `sorry`, no `axiom`, no `native_decide`.
+The rules are stated over an abstract family `C`, indexed by depth and a site `σ` (the arguments
+that move with the recursion but not the cost). The lane supplies `h0`, the leaf price at every
+site, and `hs`, one unfolding (`elab_call_idM`, `elab_ite` decided at `GExpr.lit (d+1)`, then
+`elab_seq`/`cost_seq` down the node), and instantiates `C` with its own fuel schedule, e.g.
+`C d x := elabAt genv aenv (fu d) env (call name (args d x) idM)`. A self-recursion of depth `d`
+cannot elaborate at constant fuel, and the two children of a node need not land at the same fuel:
+`elab_seq` spends one fuel per level of a right-nested chain, so `phPhaseWalkSkeleton`'s node
+`X ⨾ (CCX ⨾ (X ⨾ (REC₁ ⨾ (CX ⨾ (REC₂ ⨾ CCX)))))` puts its recursive calls at `f − 6` and `f − 8`.
+`cost_selfrec_binary` takes both children at one index; §2b makes the fuel an index of the family
+with an adequacy bound, so that mismatch is discharged by `omega`.
 -/
-import FormalRV.Examples.Grover.GadgetSpec
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CostSelfRec
@@ -97,7 +44,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_add_eq cost_seq)
 
-/-! ## §1 SCALING A `Cost` -/
+/-! ## §1 Scaling a `Cost` -/
 
 /-- `n • c`, componentwise.  Written out rather than reused from an `AddMonoid` instance so the
     five keys stay visible: a rule that hid them would let a key drift without a red build. -/
@@ -137,7 +84,7 @@ theorem scale_step (d : Nat) (p l : Cost) :
   simp only [cost_add_eq, scale, Cost.mk.injEq]
   refine ⟨by ring, by ring, by ring, by ring, by ring⟩
 
-/-! ## §2 THE RULE -/
+/-! ## §2 The rule -/
 
 /-- **A BINARY SELF-RECURSION PRICES AS `(2^d − 1)·p + 2^d·l`.**
 
@@ -176,7 +123,7 @@ theorem cost_selfrec_binary_skip {aenv : ArrEnv} {env : VarEnv} {σ : Type}
   simpa [scale] using this
 
 
-/-! ## §2b THE FUEL-INDEXED RULE — WHAT §0 SAID WAS OWED
+/-! ## §2b The fuel-indexed rule — what §0 said was owed
 
 **THE OBSTRUCTION RECORDED ABOVE IS REAL AND THIS IS THE FIX.**  `cost_selfrec_binary` asks for
 both children at ONE index, and a right-nested node lands them at `f − 6` and `f − 8`.  The way out
@@ -243,7 +190,7 @@ theorem selfrec_needs_the_adequacy_bound :
   decide
 
 
-/-! ## §2c THE Σ-LEAF VARIANT — WHAT THE OTHER FIFTEEN ROWS ACTUALLY NEED
+/-! ## §2c The Σ-leaf variant — what the other fifteen rows actually need
 
 **A CONSTANT LEAF IS THE EXCEPTION, NOT THE RULE.**  `phPhaseWalkSkeleton`'s recursion bottoms
 out in `skip`, so §2b sufficed.  Every OTHER self-recursive row in this tree bottoms out in a
@@ -302,7 +249,7 @@ theorem cost_selfrec_binary_leafsum_fueled {aenv : ArrEnv} {env : VarEnv} {σ : 
       rw [hs t f x _ _ hf (ih (f - dropL) (kidL t x) hL) (ih (f - dropR) (kidR t x) hR),
         scale_step_leaf t p (S t (kidL t x)) (S t (kidR t x)), ← hS t x]
 
-/-! ### §2c′ THE INDEX SPLIT THE LANES NEED FOR `hS`
+/-! ### §2c′ The index split the lanes need for `hS`
 
 A Gray walk's `2^(d+1)` leaves are its two children's `2^d` each, and the enumeration that
 matches is EVEN/ODD in the low bit: leaf `k = 2m` lies under the `kidL` subtree and `k = 2m+1`
@@ -331,7 +278,7 @@ theorem the_split_separates :
 #print axioms cost_selfrec_binary_leafsum_fueled
 #print axioms sum_range_two_mul_split
 
-/-! ## §3 THE ANTI-VACUITY CONTROLS
+/-! ## §3 The anti-vacuity controls
 
 A rule whose hypotheses cannot be met proves nothing, and `cost_selfrec_binary`'s `hs` is
 exactly the kind that can be unsatisfiable (it constrains `C` at `d+1` in terms of `C` at `d`).
@@ -373,21 +320,16 @@ theorem selfrec_matches_the_phaseup_block (d : Nat) :
           rot := 0, meas := 0 } := by
   simp [scale, Nat.mul_comm]
 
-/-! ## §4 WHAT IS STILL OWED, STATED PRECISELY
+/-! ## §4 The Σ-leaf case
 
-`bqTree`'s `clifford` and `ulGrayWalk`'s are **not** of the form above: their leaf is
-`popc(nWord, T[tOff + v + k])`, a DIFFERENT table row per leaf, so the block reads
-`(2·(2^d − 1)) + (Σ k < 2^d . popc(nWord, T[tOff + v + k]))`.  The generalisation is the same
-induction with the leaf indexed by its position in the frontier:
+`bqTree`'s `clifford` and `ulGrayWalk`'s are not of the constant-leaf form above: their leaf is
+a different table row per leaf, so the block reads
+`(2·(2^d − 1)) + (Σ k < 2^d . popc(nWord, T[tOff + v + k]))`.  §2c's
+`cost_selfrec_binary_leafsum_fueled` is that rule, with the index split `sum_range_two_mul_split`
+(§2c′); `CorpusArithResourceBabbushQROM.bqTree_cost` and
+`CorpusArithResourceGrayWalk.ulGrayWalk_cost` instantiate it. -/
 
-    T d j = (2^d − 1)·p + Σ_{k < 2^d} l (j + k)
-
-and the step needs `Finset.range` splitting at `2^d` (`Finset.sum_range_add`-shaped) rather than
-`scale_step`'s doubling.  Recorded in prose, NOT stubbed as a theorem: a `: True := trivial`
-placeholder is decoration, and this file's whole point is that a rule must be checked against
-something. -/
-
-/-! ## §5 THE AXIOM GATE -/
+/-! ## §5 The axiom gate -/
 
 #print axioms scale_step
 #print axioms cost_selfrec_binary

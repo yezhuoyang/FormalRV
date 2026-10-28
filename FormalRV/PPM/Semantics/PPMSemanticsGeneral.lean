@@ -1,40 +1,21 @@
-/-
-  FormalRV.PPM.Semantics.PPMSemanticsGeneral — GENERAL (parametric)
-  laws of the PPM operational semantics.
-
-  `PPMOperational` proves its soundness only on concrete
-  instances (`by decide`), and its own header notes that "the
-  general theorem (parametric in s and P) would require
-  induction".  For a *general verification framework* the
-  basic-operation semantics must hold for EVERY stabilizer
-  state and EVERY measured Pauli — so a user's arbitrary code +
-  PPM gets the laws for free.  This file proves the first such
-  parametric laws, sorry-free:
-
-  * `Pauli.commutes_comm` — single-qubit commutation is
-    symmetric.
-  * `Pauli.commutes_mul` — single-qubit bilinearity of
-    commutation over multiplication (the symplectic-form
-    bilinearity).
-  * `apply_PPM_pos_length` / `apply_PPM_neg_length` — a PPM
-    preserves the number of stabilizer generators (so the
-    logical dimension / code rank is preserved).
-  * `apply_PPM_pos_mem` / `apply_PPM_neg_mem` — projective
-    measurement: when `P` anticommutes with a generator, `±P`
-    becomes a generator of the post-measurement stabilizer
-    (the state is projected onto the corresponding eigenspace).
-
-  ## Honesty boundary
-
-  This is the *symbolic stabilizer* (Gottesman tableau) layer;
-  the Gottesman–Knill bridge to ℂ-amplitude state vectors is a
-  separate layer.  The remaining general laws — n-qubit `commutes` symmetry,
-  bilinearity of `commutes` over `PauliString.mul`, and full
-  commutativity preservation — build on `Pauli.commutes_mul`
-  (the latter two are gated by `PauliString.mul`'s `foldl`/`let`
-  definition, which resists clean parametric rewriting).
--/
 import FormalRV.PPM.Semantics.PPMOperational
+
+/-!
+# Parametric laws of the PPM stabilizer semantics
+
+This module proves laws of the Gottesman update of `PPMOperational` that hold for every stabilizer
+state and every measured Pauli. On one qubit, commutation is symmetric (`Pauli.commutes_comm`) and
+bilinear over multiplication (`Pauli.commutes_mul`). A measurement keeps the number of generators
+(`apply_PPM_pos_length`, `apply_PPM_neg_length`), makes `P` or `-P` a generator when `P`
+anticommutes with one (`apply_PPM_pos_mem`, `apply_PPM_neg_mem`), and its two outcome branches give
+the same Pauli operators with different signs only (`apply_PPM_outcome_independent_ops`), which is
+the deferred Pauli frame law. The bridge from the stabilizer layer to state vectors is not part of
+this module.
+
+`PPMOperational` checks its laws only on concrete instances by `decide`. The `n`-qubit laws built on
+`Pauli.commutes_mul` (symmetry and bilinearity of `commutes` over `PauliString.mul`, preservation of
+pairwise commutation) are proved in `PPMUpdateInvariants.lean`.
+-/
 
 namespace FormalRV.Framework.PPMOp
 

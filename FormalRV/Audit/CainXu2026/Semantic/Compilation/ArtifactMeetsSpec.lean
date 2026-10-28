@@ -21,7 +21,7 @@ Two hypotheses remain per parameter point, and both are computations:
 - the footprint check (`groundFit`: ancilla sites and records within the layout).
 
 Admission and the source's register discipline pass by evaluation at a point derived from GE2021's
-valid `TableContractRegression` point (`bits = 28`, `N = 437`, 5910 data wires; 2026-09-26).
+valid `TableContractRegression` point (`bits = 28`, `N = 437`, 5910 data wires).
 -/
 
 set_option autoImplicit false

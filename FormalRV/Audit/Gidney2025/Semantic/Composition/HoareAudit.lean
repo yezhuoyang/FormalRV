@@ -13,11 +13,18 @@ import FormalRV.Verifier.ProofGate
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBandFramed
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrepFramed
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Proof-gate audit of the retained source interfaces
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module checks with `#verify_clean` the retained source interfaces, lowering, geometry and label
+algebra of the Gidney2025 semantic proof: the parsed loop-2 step and loop (`HoareLoop2.step`,
+`HoareLoop2.loop`, `HoareLoop2.parsed_call`), the requirement facts of `HoareRequirements`, the
+preparation loops of `HoarePrepLoops`, the framed mask and gradient-preparation blocks
+(`ScatterBandFramed.block`, `GradientPrepFramed.block`), the vent phase and contracts
+(`SemanticProof.ventCorrectAt_phase`, `HoareVent.parsed_bound_call_correct`,
+`HoareVentCancellation.parsed_cancel`) and the vent regression counterexamples. Caller proofs that use a
+callee body or callee-body locality, and the semantic claims depending on them, are not part of this
+audit; the composition is to be rebuilt through parsed pre/postconditions (see the semantic gap map).
 -/
 
 #verify_clean FormalRV.Audit.Gidney2025.HoareLoop2.step

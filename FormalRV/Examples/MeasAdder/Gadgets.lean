@@ -1,57 +1,54 @@
-/-
-  FormalRV.Examples.MeasAdder.Gadgets — **ALL ELEVEN GADGETS' SPECS, AS PARSES — AND THE PROGRAM'S
-  `clifford` COLUMN DERIVED FROM THEM, THREE LEVELS DEEP.**
-
-  ## THE GAP THIS CLOSES
-
-  Owner, 2026-08-21: *"you need to prove the specs of all gadgets, not just the spec for program.
-  And using the specs proved for all gadgets to prove the final specs for the program."*
-
-  `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog` defines **eleven** gadgets and, until now, gave none of them an
-  obligation — so the program's `clifford: 14*n - 6` was an unexplained closed form.
-
-  ## THE COMPOSITION IS REAL HERE, AND DEEPER THAN GROVER'S
-
-  ```
-  gidneyAddMeasured  ←  gidneyForward  ←  gidneyForwardProp  ←  { gidneyFirst, gidneyInterior }
-                                       ←  gidneyLast
-                     ←  finalCxCascade
-                     ←  gidneyMeasReverse ← { gidneyMeasLastRev, gidneyMeasInteriorRev,
-                                              gidneyMeasFirstRev }
-  ```
-
-  and it closes arithmetically at every level (§5):
-
-  | level | sum | total |
-  |---|---|---|
-  | `gidneyForwardProp(m)` | `first + (m−1)·interior = 2 + 3(m−1)` | `3m − 1` |
-  | `gidneyForward(n)` | `forwardProp(n−1) + last = (3n−4) + 1` | `3n − 3` |
-  | `gidneyMeasReverse(n)` | `lastRev + (n−2)·intRev + firstRev = 8 + 10(n−2) + 9` | `10n − 3` |
-  | `gidneyAddMeasured(n)` | `forward + cascade + measReverse = (3n−3) + n + (10n−3)` | `14n − 6` |
-
-  And the program body is `gidneyAddMeasured(n, 3*n)`, so **the program's column IS the top
-  gadget's**, at `cb := 3n`.  That is the owner's sentence, literally.
-
-  ## EACH COLUMN IS TWO THEOREMS, NOT ONE
-
-  `Meaning.specCostOK` takes a **bare `Cost`** and never mentions a `Circ`.  So `<g>_R_count_parsed`
-  alone says *"the parsed block EVALUATES to these numbers"*, not *"the gadget COSTS them"*.
-  `<g>_R_count_parsed_holds` is the WELD — it carries the `∃ c, … = some c` witness from the
-  lane's own `#verify_clean` cost lemma.  `FormalRV.Examples.Grover.Gadgets.lean` §3's header shipped without this and
-  claimed otherwise; the mistake is recorded there rather than repeated here.
-
-  ## A GADGET'S `requires` IS LOAD-BEARING FOR ITS OWN `resource`
-
-  `-` in the spec tower is EXACT subtraction, not ℕ-monus, so `3*n - 3` is FALSE at `n = 0`.  And
-  `gidneyLast` / `gidneyMeasLastRev` genuinely cost one Clifford LESS at `i = 0`: their
-  incoming-carry `CX` sits behind an `i ≠ 0` compile-time guard.  Both conditions are in the
-  shipped `requires` lines, and both are consumed below.
--/
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.Examples.MeasAdder.Parsed
 import FormalRV.QParamSpec.QParam.QParamCompose
+
+/-!
+# Parsed per-gadget cost specs of the measured adder and their composition
+
+This module binds the `resource` blocks of the eleven gadgets of `MeasAdderLegacy.spec` as Lean constants
+(`addMeasuredReq`, `forwardReq`, ..., `firstRevReq`) and proves that each parsed block evaluates to its
+named cost (`first_R_count_parsed`, ..., `addMeasured_R_count_parsed`) and that the elaboration of each
+gadget below `gidneyAddMeasured` really costs it (the `*_R_count_parsed_holds` welds); the `requires` lines,
+such as `2 ≤ n` and
+`i ≠ 0`, are consumed there. It then shows the clifford column closes through the gadget tree at every
+level, up to `gidneyAddMeasured(n) = 14n − 6` (`addMeasured_is_forward_cascade_measReverse`,
+`program_cost_from_the_gadget_tree`), and derives `gidneyForward`'s column from its two callees by the
+generic sequence rule (`forward_via_the_sequence_rule`). The three-call composite of
+`addMeasured_via_the_calculus` is a hand-built term rather than the gadget's own elaboration, and no
+per-gadget depth or `assumes`/`ensures` column is stated.
+
+## The gadget tree and its Clifford column
+
+```
+gidneyAddMeasured ← gidneyForward ← gidneyForwardProp ← { gidneyFirst, gidneyInterior }
+                                  ← gidneyLast
+                  ← finalCxCascade
+                  ← gidneyMeasReverse ← { gidneyMeasLastRev, gidneyMeasInteriorRev,
+                                          gidneyMeasFirstRev }
+```
+
+| level | sum | total |
+|---|---|---|
+| `gidneyForwardProp(m)` | first + (m − 1)·interior = `2 + 3(m − 1)` | `3m − 1` |
+| `gidneyForward(n)` | forwardProp(n − 1) + last = `(3n − 4) + 1` | `3n − 3` |
+| `gidneyMeasReverse(n)` | lastRev + (n − 2)·interiorRev + firstRev = `8 + 10(n − 2) + 9` | `10n − 3` |
+| `gidneyAddMeasured(n)` | forward + cascade + measReverse = `(3n − 3) + n + (10n − 3)` | `14n − 6` |
+
+The program body is `gidneyAddMeasured(n, 3n)`, so the program's column is the top gadget's at
+`cb := 3n` (`program_cost_is_the_top_gadget`).
+
+## Reading the columns
+
+`specCostOK` takes a bare `Cost` and never mentions a `Circ`, so `<g>_R_count_parsed` alone says only
+that the parsed block evaluates to those numbers; the `_holds` weld adds the `∃ c` witness from the
+gadget's own cost lemma. `-` in the spec language is exact subtraction, not ℕ-monus, so `3*n - 3` is
+false at `n = 0`; and `gidneyLast` and `gidneyMeasLastRev` cost one Clifford less at `i = 0`, where
+their incoming-carry `CX` sits behind an `i ≠ 0` compile-time guard. The `requires` lines exclude
+both, which is why the welds take `2 ≤ n` and `i ≠ 0`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -66,7 +63,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder.Spec
 
-/-! ## §1 THE ELEVEN BLOCKS, AS LEAN CONSTANTS -/
+/-! ## §1 The eleven blocks, as Lean constants -/
 
 qparmspec_def addMeasuredReq  from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyAddMeasured"
 qparmspec_def forwardReq      from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyForward"
@@ -111,7 +108,7 @@ theorem look_m (dim n m i cb : Nat) :
     (gCtx dim n m i cb).lookupVar "m" = ((m : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtx_vars]
 
-/-! ## §2 THE COSTS THE BLOCKS NAME -/
+/-! ## §2 The costs the blocks name -/
 
 def firstCost       : Cost := { t := 7, toff := 1, cliff := 2 }
 def interiorCost    : Cost := { t := 7, toff := 1, cliff := 3 }
@@ -126,7 +123,7 @@ def measReverseCost (n : Nat) : Cost := { cliff := 10 * n - 3, meas := n }
 def addMeasuredCost (n : Nat) : Cost :=
   { t := 7 * n, toff := n, cliff := 14 * n - 6, rot := 0, meas := n }
 
-/-! ## §3 EACH BLOCK **IS** THE PARSE, AND EACH EVALUATES TO ITS COST
+/-! ## §3 Each block is the parse, and each evaluates to its cost
 
 The six CONSTANT-cost gadgets need no cast lemma at all; the five parametric ones need
 `Nat.cast_sub` under the gadget's own `requires`. -/
@@ -202,7 +199,7 @@ theorem firstRev_R_count_parsed (dim n m i cb : Nat) :
     specCostOK firstRevReq measDefs 64 (gCtx dim n m i cb) firstRevCost :=
   constCol _ dim n m i cb firstRevCost firstRev_resource_is_the_parse
 
-/-! ### §3b THE FIVE PARAMETRIC BLOCKS -/
+/-! ### §3b The five parametric blocks -/
 
 theorem cascade_resource_is_the_parse :
     cascadeReq.resource =
@@ -321,7 +318,7 @@ theorem gadget_resources_are_fully_meant :
       Prod.mk.injEq] at hk <;>
     rcases hk with ⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩ <;> rfl
 
-/-! ## §4 THE WELD — EACH GADGET REALLY COSTS WHAT ITS BLOCK SAYS
+/-! ## §4 The weld — each gadget really costs what its block says
 
 Each cites the lane's own `#verify_clean` lemma from `FormalRV/QParamSpec/MeasAdderResource.lean` §R2.
 WITHOUT THIS SECTION §3 WOULD SAY ONLY "the block evaluates to these numbers". -/
@@ -422,7 +419,7 @@ theorem measReverse_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hn
   simp only [measReverseCost, hj, Cost.mk.injEq]
   and_intros <;> first | rfl | omega
 
-/-! ## §5 **THE COMPOSITION — THREE LEVELS, AND IT CLOSES EXACTLY**
+/-! ## §5 The composition — three levels, and it closes exactly
 
 THESE ARE STATEMENTS ABOUT THE COSTS THE GADGET BLOCKS NAME, so a gadget number that drifts
 takes the level above it red.  Each is `omega` over §2's definitions — no circuit is re-walked. -/
@@ -492,7 +489,7 @@ theorem program_cost_from_the_gadget_tree (n : Nat) (hn : 2 ≤ n) :
     firstRevCost, Cost.mk.injEq]
   omega
 
-/-! ## §6 **THE CALCULUS, LIVE** — a column derived by the GENERIC SEQUENCE RULE
+/-! ## §6 The calculus, live — a column derived by the generic sequence rule
 
 §5's four `*_is_*` lemmas are arithmetic facts about `Cost`s; they do not, by themselves, say
 anything about a CIRCUIT.  This section is the difference: `gidneyForward`'s body is literally
@@ -534,33 +531,20 @@ theorem forward_resourceSum (dim n m i cb : Nat) (hn : 2 ≤ n) (hm : m = n - 1)
       by rw [last_resource_is_the_parse]; simp, by
       simp only [evalF_lit', toI_natCast]; norm_num⟩
 
-/-- **A `⨾`-PAIR'S COLUMN BY THE GENERIC RULE — *NOT* `gidneyForward`'s.  RETITLED 2026-08-21.**
+/-- **A `⨾`-pair's column by the generic rule, not `gidneyForward`'s.**
 
-**THIS DOCSTRING CLAIMED SOMETHING FALSE AND AN ADVERSARIAL AUDIT CAUGHT IT (2026-08-21).**
-It said the theorem was `gidneyForward`'s column, derived by the generic rule where §4 needed a
-lemma about the gadget.  **The subject below is a term this file BUILDS BY HAND** —
+The subject is a term this file builds by hand —
 `elabAt … (call "gidneyForwardProp" [.lit m]) ⨾ elabAt … (call "gidneyLast" [.lit i])` — and
-nothing anywhere equates it to `elabAt … (Circ.call "gidneyForward" …)`.  `elab_seq` is never
-applied; that sentence was PROSE doing a proof's job.  `gidneyForward_defines` is imported and in
-scope (`MeasAdderStructure.lean`) and is exactly what the missing step needs.
+nothing equates it to `elabAt … (Circ.call "gidneyForward" …)` (`elab_seq` is not applied;
+`gidneyForward_defines` in `Structure.lean` is what that step needs).  `forward_R_count_parsed_holds`
+(§4) is definitionally `SpecCost env [] (elabAt … (Circ.call "gidneyForward" …)) forwardReq …` —
+`Circ.cost? env aenv c` is `c.costN? 0 env aenv` by `rfl`, the defeq that lets §4's lemmas be fed to
+`SpecCost.seq` below — so §4 proves the gadget's column about the real call, and this theorem is
+weaker.  It exercises `SpecCost.seq` end to end on real elaborated circuits and real parsed blocks,
+with `forward_resourceSum` supplying only arithmetic.
 
-AND THE COMPARISON WAS BACKWARDS.  `forward_R_count_parsed_holds` (§4) is DEFINITIONALLY
-`SpecCost env [] (elabAt … (Circ.call "gidneyForward" …)) forwardReq …` — `Circ.cost? env aenv c`
-is `c.costN? 0 env aenv` by `rfl`, which is the very defeq that lets §4's lemmas be fed to
-`SpecCost.seq` below.  So §4 ALREADY proves the gadget's column about the REAL call, and this
-section proves something strictly weaker while advertising itself as the better one.
-
-WHAT IT IS STILL GOOD FOR, HONESTLY: it exercises `SpecCost.seq` end-to-end on real elaborated
-circuits and real parsed blocks, and `forward_resourceSum` is a genuine instance of *the lane
-supplies arithmetic, never a rule*.  That is a demonstration of the calculus, not a column.
-
-**`(hie : i = n - 1)` WAS HERE AND WAS DECORATIVE — REMOVED 2026-08-21 BY
-`lean_minimal_hypotheses`, WHICH REPORTED IT `removable`.**  That is the very defect the owner
-named ("a composition theorem whose hypotheses were unused"), reintroduced by the theorem written to
-answer it.  AND ITS ABSENCE IS INFORMATIVE, NOT MERELY TIDIER: `lastReq`'s parsed `resource` is
-CONSTANT (`toffoli: 1, t: 7, clifford: 1, rot: 0, meas: 0`), so the composed column holds for EVERY
-`i`, not only the one `gidneyForward` passes.  A hypothesis pinning `i` would have hidden that the
-rule never looks at it.  Do not re-add a binder here without checking it is consumed. -/
+There is no hypothesis `i = n - 1`: `lastReq`'s parsed `resource` is constant (`toffoli: 1, t: 7,
+clifford: 1, rot: 0, meas: 0`), so the composed column holds for every `i`. -/
 theorem forward_via_the_sequence_rule (env : VarEnv) (dim n m i cb : Nat)
     (hn : 2 ≤ n) (hm : m = n - 1) (hm1 : 1 ≤ m) (hi : i ≠ 0) :
     SpecCost env []
@@ -572,31 +556,17 @@ theorem forward_via_the_sequence_rule (env : VarEnv) (dim n m i cb : Nat)
     (last_R_count_parsed_holds dim n m i cb env hi)
     (forward_resourceSum dim n m i cb hn hm)
 
-/-! ## §7 **THE N-ARY RULE, ON A HAND-BUILT TRIPLE — IT DOES *NOT* CLOSE §V's GAP**
+/-! ## §7 The N-ary rule, on a hand-built triple — it does *not* close §V's gap
 
-**RETRACTED 2026-08-21.  THIS SECTION CLAIMED TO CLOSE §V's GAP.  IT DOES NOT.**  The claim
-was: *"`gidneyAddMeasured` NOW HAS ITS OWN PARSED COLUMN — and no lemma about it exists"*.  An
-adversarial audit refuted it, and the refutation is sharper than "not yet connected":
-
-**THE FUEL TRIPLE (10, 3, 16) CANNOT ARISE FROM ANY ELABORATION OF THE GADGET.**
-`FormalRV.QParam.elab_seq` gives BOTH branches of a `⨾` the SAME fuel
-(`elabAt g a (f+1) e (x ⨾ y) = elabAt g a f e x ⨾ elabAt g a f e y`).  `gidneyAddMeasured`'s body is
-`forward ⨾ (cascade ⨾ measReverse)`, so unfolding `elabAt F … (call "gidneyAddMeasured" …)` forces
-the triple `(F-2, F-3, F-3)` — first strictly one greater, **second and third EQUAL**.  Below they
-are `10`, `3`, `16`.  The lane's own `MeasAdderResource.measAdderProg_elab_cost` shows the true
-shape, calling `gidneyForward_elab_cost … (f+7)`, `finalCxCascade_elab_cost … (f+13)`,
-`gidneyMeasReverse_elab_cost … f` under a single `elab_call_idM` peel.
-
-⇒ **WHAT IS BELOW IS TRUE, AND IT IS NOT THE GADGET'S COLUMN.**  It is a genuine `SpecCost` for a
-hand-built three-call composite against `gidneyAddMeasured`'s PARSED block — the rules and the
-arithmetic are real, the SUBJECT is not the gadget.  §V's gap (the free-`cb` cost of
-`gidneyAddMeasured`'s own elaboration) is **still open**.
-
-THE REPAIR, FOR WHOEVER TAKES IT: restate §4's eleven welds at POLYMORPHIC fuel (their
-underlying `*_elab_cost` lemmas already are — that is how `measAdderProg_elab_cost` peels them),
-then rewrite with `elab_call_idM` + `gidneyAddMeasured_defines` (`MeasAdderStructure.lean:305`,
-already imported and in scope) so the subject becomes `elabAt … (Circ.call "gidneyAddMeasured" …)`.
-The calculus itself needs no change — `seqAdd` is fuel-agnostic. -/
+What is below is a `SpecCost` for a hand-built three-call composite against `gidneyAddMeasured`'s
+parsed block: the rules and the arithmetic are real, but the subject is not the gadget's
+elaboration.  The fuel triple `(10, 3, 16)` cannot arise from any elaboration of the gadget:
+`FormalRV.QParam.elab_seq` gives both branches of a `⨾` the same fuel
+(`elabAt g a (f+1) e (x ⨾ y) = elabAt g a f e x ⨾ elabAt g a f e y`), and `gidneyAddMeasured`'s body
+is `forward ⨾ (cascade ⨾ measReverse)`, so unfolding `elabAt F … (call "gidneyAddMeasured" …)`
+forces the triple `(F-2, F-3, F-3)`.  `measAdderProg_elab_cost` (`Resource.lean`) shows the true
+shape, calling `gidneyForward_elab_cost … (f+7)`, `finalCxCascade_elab_cost … (f+13)` and
+`gidneyMeasReverse_elab_cost … f` under a single `elab_call_idM` peel. -/
 
 /-- Every name `gCtx` binds is a ℕ, hence an integer. -/
 theorem gCtx_integral (dim n m i cb : Nat) : Meaning.CtxIntegral (gCtx dim n m i cb) := by
@@ -695,12 +665,12 @@ theorem addMeasured_resourceSame (dim n m i cb : Nat) (hn : 2 ≤ n) :
   · exact ⟨.add (.lit 0) (.add (.lit 0) (.var "n")), by rw [hres]; simp, by
       simp only [evalF_add', evalF_var', evalF_lit', look_n]; norm_num⟩
 
-/-- **A HAND-BUILT TRIPLE'S COLUMN — *NOT* `gidneyAddMeasured`'s.  RETITLED 2026-08-21.**
+/-- **A hand-built triple's column, not `gidneyAddMeasured`'s.**
 
 `seqAdd`, `seqAdd`, `conseq` — three generic rules and five lines of arithmetic, against the
-gadget's own PARSED block.  The subject is the hand-built `⨾`-triple, not
+gadget's own parsed block.  The subject is the hand-built `⨾`-triple, not
 `elabAt … (Circ.call "gidneyAddMeasured" …)`; see §7's header for the fuel argument that says the
-two CANNOT be the same term as written.  This does not replace `gidneyAddMeasured_elab_cost`. -/
+two cannot be the same term as written. -/
 theorem addMeasured_via_the_calculus (env : VarEnv) (dim n m i cb : Nat) (hn : 2 ≤ n) :
     Meaning.SpecCost env []
       (elabAt genv [] (0 + 10) env (Circ.call "gidneyForward" [.lit n] MapExpr.idM)
@@ -711,26 +681,23 @@ theorem addMeasured_via_the_calculus (env : VarEnv) (dim n m i cb : Nat) (hn : 2
   Meaning.SpecCost.conseq (addMeasured_via_the_sequence_rule env dim n m i cb hn)
     (addMeasured_resourceSame dim n m i cb hn)
 
-/-! ## §V WHAT THIS FILE DOES **NOT** CLAIM
+/-! ## §V What this file does not claim
 
-**`gidneyAddMeasured` HAS NO PER-GADGET COST LEMMA — STILL OPEN.  (A 2026-08-21 edit claimed
-this was RESOLVED by §7; that claim was FALSE and is withdrawn — see §7's header.)**
-`MeasAdderResource.measAdderProg_elab_cost` proves the cost only at the PROGRAM, i.e. at the pinned
-`cb = 3n`.  The free-`cb` version is a ~12-line generalisation (the callee lemma
-`gidneyMeasReverse_elab_cost` already takes `cbE` free) and is the one honest gap in this file.
-It costs nothing today, because the program's own column is proved directly
-(`FormalRV.Examples.MeasAdder.Parsed.ma_R_count_parsed_holds`) and `program_cost_is_the_top_gadget` is `rfl`.
-ALSO STILL TRUE: `addMeasured_is_forward_cascade_measReverse` (§5) is a bare `Cost` identity that
-says nothing about a circuit.
+`gidneyAddMeasured` has no per-gadget cost lemma at a free `cb`.  `measAdderProg_elab_cost`
+(`Resource.lean`) proves the cost at the program, i.e. at the pinned `cb = 3n`; the callee lemma
+`gidneyMeasReverse_elab_cost` already takes `cbE` free.  The program's own column is proved
+directly (`FormalRV.Examples.MeasAdder.Parsed.ma_R_count_parsed_holds`) and
+`program_cost_is_the_top_gadget` is `rfl`.  `addMeasured_is_forward_cascade_measReverse` (§5) is a
+bare `Cost` identity that says nothing about a circuit.
 
-**NO GADGET CARRIES `depth:` OR `toffdepth:`** — there is not one `circDepth`/`toffoliDepth`
-theorem about a single MeasAdder gadget.  And depth is NOT additive over `⨾` here, provably:
-`MeasAdderDepth.sched_dwCas` shows `finalCxCascade` adds ZERO layers — it slots into holes the
-forward pass leaves — while the reverse sweep is `8n − 2`.  A composed `depth:` would be false.
+No gadget carries `depth:` or `toffdepth:`: there is no `circDepth`/`toffoliDepth` theorem about a
+single MeasAdder gadget.  Depth is not additive over `⨾` here: `sched_dwCas` (`Depth.lean`) shows
+`finalCxCascade` adds zero layers — it slots into holes the forward pass leaves — while the reverse
+sweep is `8n − 2`, so a composed `depth:` would be false.
 
-**THE `assumes`/`ensures` COLUMNS ARE NOT PORTED** for any of the eleven.  `measAdder_S`'s RHS is
-a MIXTURE over measurement outcomes, and `specTriple`'s general-ket branch demands a RANK-ONE
-`v * vᴴ`.  That is a language gap, not a proof gap — see `HANDOFF_PARSED_OBLIGATIONS.md` §4. -/
+The `assumes`/`ensures` columns are not ported for any of the eleven gadgets.  `measAdder_S`'s
+right-hand side is a mixture over measurement outcomes, and `specTriple`'s general-ket branch
+demands a rank-one `v * vᴴ`; that is a language gap, not a proof gap. -/
 
 end FormalRV.Examples.MeasAdder.Gadgets
 

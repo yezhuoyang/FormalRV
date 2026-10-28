@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimePair
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStages
 
 /-!
-One prime as a stage of the branch invariant: its member labels are spectator-local on the prime's
-region (the exponent, dlog, accumulator and workspace bands, and this and every later prime's
-records), so its pair rows move every admitted label of the caller.
+# One prime as a branch-invariant stage
+
+This module makes one prime a stage of the branch invariant (`op_stage`): its member labels are
+spectator-local on the prime's region `RegP` (the exponent, dlog, accumulator and workspace bands, and this
+and every later prime's records; `oneLab_spect`, `oneLab_reg`), so its framed pair rows move every admitted
+label of the caller.
 -/
 
 set_option autoImplicit false

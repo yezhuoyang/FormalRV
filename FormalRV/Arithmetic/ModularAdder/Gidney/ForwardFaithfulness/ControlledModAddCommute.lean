@@ -1,11 +1,23 @@
-/- ForwardFaithfulness — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.ConditionalAddStateEq
+
+/-!
+# Commute lemmas and first steps of the controlled Gidney modular adder
+
+This module proves the commute lemmas that chain the eight sub-gates of `controlledModAddConstGate` on
+multi-update states, and the first part of its correctness. `prepareMaskedConstRead_commute_update_outer`
+and `conditionalAddConstGate_commute_update_outer` let a sub-gate commute past an `update` outside its
+read/write set, and `conditionalAddConstGate_state_eq_with_outer` lifts the conditional add's state
+equation past an outer update. With the identity lemmas for a false flag it proves
+`controlledModAddConstGate_correct_false` (with the control bit clear the whole pipeline is the identity)
+and the step lemmas `controlled_step1_true` to `controlled_step4_true` for a set control bit. It is the
+fourth part of `Gidney.ForwardFaithfulness`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ### Tick 6c — Commute lemmas for chaining `controlledModAddConstGate`
+/-! ### Commute lemmas for chaining `controlledModAddConstGate`
 
 To prove `controlledModAddConstGate_correct` we need to chain step-eq's
 across 8 sub-gates where each step's natural input is a *multi-update*
@@ -153,7 +165,7 @@ theorem conditionalAddConstGate_identity_when_flag_false_with_outer
   show (x + 0) % 2^bits = x
   rw [Nat.add_zero, Nat.mod_eq_of_lt hx]
 
-/-- **Tick 6g HEADLINE — `controlBit = false` branch of `controlledModAddConstGate_correct`**.
+/-- **`controlBit = false` branch of `controlledModAddConstGate_correct`.**
 When the control bit is `false`, the entire 8-step controlled
 modular-add pipeline is identity: target / read / carry / flag all
 unchanged.  Proved by chaining 8 identity rewrites. -/

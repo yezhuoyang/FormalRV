@@ -1,23 +1,3 @@
-/-
-  FormalRV.Examples
-  ─────────────────
-  **THE WORKED EXAMPLES, ONE FOLDER EACH.**
-
-  Every example owns `FormalRV/Examples/<Example>/`, holding its `.prog`, `.qppm`, `.qec`,
-  `.sysprog` and all of its proofs.  This file is the aggregator that makes them reachable.
-
-  IT MUST LIST EVERY MODULE.  `lakefile.toml` has ONE `lean_lib` rooted at `FormalRV.lean`
-  and NO glob, so a module no root reaches is NEVER COMPILED and can be false indefinitely
-  with no red signal.  Nine modules were orphaned for exactly one commit when the example
-  imports left `FormalRV/QParamSpec.lean` and only the moved 41 were re-registered here.
-
-  41 of these used to live in `FormalRV/QParamSpec/` and were imported by
-  `FormalRV/QParamSpec.lean`, which made the LANE ROOT depend on its own examples.  The
-  general rail they were tangled with -- the cost algebra (including `popcN`), the
-  ancilla-freshness calculus, `BasisAct`, the `ZeroAt` transport -- was extracted to
-  `FormalRV/QParamSpec/Basis/` first, so the language lane no longer imports any of this.
--/
-
 -- DJ
 import FormalRV.Examples.DJ.ArtifactIsTheCompilation
 import FormalRV.Examples.DJ.Demo
@@ -132,6 +112,7 @@ import FormalRV.Examples.Primer.ArtifactIsTheCompilation
 import FormalRV.Examples.Primer.MzPPMSpecSat
 import FormalRV.Examples.Primer.Proof
 import FormalRV.Examples.Primer.Resource
+import FormalRV.Examples.Primer.RzDropApproximation
 import FormalRV.Examples.Primer.SpecTargets
 import FormalRV.Examples.Primer.StabArm
 
@@ -144,5 +125,14 @@ import FormalRV.Examples.Shor.NF4
 import FormalRV.Examples.Shor.R
 import FormalRV.Examples.Shor.Slots
 import FormalRV.Examples.Shor.Structure
+
+/-!
+# Aggregator of the worked examples
+
+This module imports every worked example under `FormalRV/Examples/`, each of which owns a folder with its
+`.prog`, `.qppm`, `.qec` and `.sysprog` stages and its proofs (DJ, Grover, Lookup, MeasAdder, the Pauli
+examples, Primer, QECLanguage and Shor). It must list every example module, because the library is rooted
+at `FormalRV.lean` with no glob and a module that no root reaches is not compiled.
+-/
 
 -- SystemDemos

@@ -65,8 +65,8 @@ FormalRV.Shor.ProgramAdapters.DenoteU::denoteProbU          LEGACY  # Circ → O
 FormalRV.Descent.PPMCompile::Circ.toPPM?                    LEGACY  # base Circ → PPMProg.
 FormalRV.Descent.CallInv::Circ.toPPMI?                      LEGACY  # + `.call`/`.inv`.
 FormalRV.Descent.Prims::Circ.toPPMH?                        LEGACY  # + H/prims.
-FormalRV.Descent.CoherentPPM::lower                         LEGACY  # coherent-PPM route.
-FormalRV.Descent.CoherentPPM::lowerPooled                   LEGACY  # coherent-PPM route, pooled ancillas.
+FormalRV.Descent.CoherentPPM.Events::lower                         LEGACY  # coherent-PPM route.
+FormalRV.Descent.CoherentPPM.Events::lowerPooled                   LEGACY  # coherent-PPM route, pooled ancillas.
 FormalRV.Descent.PPMCompile::Circ.rots?                     LEGACY  # Circ → List Rot.
 FormalRV.Descent.CallInv::Circ.rotsI?                       LEGACY  # + `.call`/`.inv`.
 FormalRV.Descent.Prims::Circ.rotsH?                         LEGACY  # + H/prims.
@@ -77,8 +77,8 @@ FormalRV.Descent.Parametric::Circ.toPPMSym                  LEGACY  # symbolic P
 # nine are visible only since `QParamPPMAST` and `PSt` became result heads. Recording them
 # is what lets the check refuse the next one; it is NOT the decision this file's header asks
 # for. The owner decides, line by line: canonical helper, rail to retire, or not a semantics.
-FormalRV.Descent.CoherentPPM::Circ.toQParamPPMAST           UNREVIEWED  # Circ -> .qppm AST (the Lean-side lowering).
-FormalRV.Descent.CoherentPPM::Circ.toPPMPending             UNREVIEWED  # the same, with the pending run.
+FormalRV.Descent.CoherentPPM.Compiler::Circ.toQParamPPMAST           UNREVIEWED  # Circ -> .qppm AST (the Lean-side lowering).
+FormalRV.Descent.CoherentPPM.Compiler::Circ.toPPMPending             UNREVIEWED  # the same, with the pending run.
 FormalRV.Descent.Passes.AllocFunction::compile              UNREVIEWED  # Circ -> .qppm AST, pass chain. Open question: are `compile`, `compileK`, `compileKW` one compiler under three names, or three rails.
 FormalRV.Descent.Passes.Kernel::compileK                    UNREVIEWED  # Circ -> .qppm AST, pass chain.
 FormalRV.Descent.Passes.CczLeaf.Level::compileKW            UNREVIEWED  # Circ -> .qppm AST, pass chain with the window option.
@@ -86,7 +86,7 @@ FormalRV.QParamSpecPPM.Surface.PPMCompileNorm::compilePPM   UNREVIEWED  # Circ -
 FormalRV.QParamPPM.Denote::Circ.denoteP                     UNREVIEWED  # Circ -> PSt, the value state of the `.qppm` layer.
 FormalRV.QParamSpecPPM.Production.ProductionCompile::At.raw UNREVIEWED  # -> .qppm AST.
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::target        UNREVIEWED  # -> .qppm AST.
-FormalRV.Descent.CoherentPPM::lowerIn                       UNREVIEWED  # Circ -> PPMProg, beside `lower`.
+FormalRV.Descent.CoherentPPM.Events::lowerIn                       UNREVIEWED  # Circ -> PPMProg, beside `lower`.
 FormalRV.Descent.Passes.Ground.GroundParity::leafCom               UNREVIEWED  # -> BaseCom.
 FormalRV.Descent.Passes.Ground.GroundSource::cellCom               UNREVIEWED  # -> BaseCom.
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::command       UNREVIEWED  # -> BaseCom.

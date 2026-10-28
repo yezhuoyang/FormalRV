@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCallReq5
 
 /-!
-The unit's body at its own context: each call's context built from the unit's, each call's fuel
-aligned with the unit's, and every hypothesis of the call-by-call run discharged from the unit's
-`requires`.
+# The `gOnePrime` unit's body at its own context
+
+This module runs the unit's body at its own context: each call's context built from the unit's, each call's
+fuel aligned with the unit's fuel `unitFuel` (`fuel1` to `fuel6`), and every hypothesis of the call-by-call
+run discharged from the unit's `requires`. `one_prime_run` states that once every call's records are
+forgotten, each member of the master family holds the next prime's dlog word and its accumulator plus the
+prime's contributions, modulo `trunc`.
 -/
 
 set_option autoImplicit false

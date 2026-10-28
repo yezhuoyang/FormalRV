@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepMxTable
 
 /-!
-Fourth-loop step: the add-back sequence and the flag readout after the first readout, through
-their parsed rows, on the mixed readout output.
+# Fourth-loop step: add-back and flag readout after the first readout
+
+This module carries the fourth-loop step's add-back sequence and the flag readout after the first readout,
+through their parsed rows, on the mixed readout output. `addback_on_readout_matrix` admits every nonzero
+matrix entry of the first readout to the parsed add-back row, and `addback_after_lookup_readout` composes
+lookup, subtraction, readout and add-back through their parsed assertions.
 -/
 
 set_option autoImplicit false

@@ -1,9 +1,15 @@
 import FormalRV.Compile.Injection.Selected.SelectedTCorrectness
 import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 
-/-! Complete certified QEC injection instruments, with exact selected-data states and records.
-The receipt supplies the actual surgery, preparation and decoding equations; no component
-channel equality is assumed. Code-family and virtual placement choices stay in the receipt. -/
+/-!
+# Certified QEC injection instruments
+
+This module proves `correct`: a complete certified QEC injection instrument gives the exact selected-data
+states and records, listed by `outputs` and observed through `observed`. The receipt supplies the actual
+surgery, preparation and decoding equations, and no component channel equality is assumed. Code-family and
+virtual placement choices stay in the receipt.
+-/
+
 namespace FormalRV.Compile.CertifiedInjectionInstrument
 
 open FormalRV.Framework FormalRV.QParamPPM Instrument QuarterRotEncapsulation

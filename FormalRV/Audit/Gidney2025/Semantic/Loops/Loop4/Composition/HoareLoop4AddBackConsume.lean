@@ -3,8 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 
 /-!
-The fourth step's masked add-back uses its supplied placed coherent row at each first-readout
-branch. Its marginal conclusion keeps every spectator required by the later flag correction.
+# Fourth-step masked add-back consumed at each first-readout branch
+
+The fourth step's masked add-back uses its supplied placed coherent row at each first-readout branch. Its
+marginal conclusion keeps every spectator required by the later flag correction. `context` and
+`context_values` give the add-back's call context, and `addback_marginal` is the marginal result on a finite
+coherent family.
 -/
 
 set_option autoImplicit false

@@ -1,9 +1,17 @@
 import FormalRV.Compile.NativePlan.NativePlanRecords
 import FormalRV.Compile.Index.IndexSumBounds
 
-/-! Allocation intervals in actual native plans. Natural-index inequalities are checked
-without choosing a witness. Data containment uses an explicit source in-range assumption;
-it does not reprove QPPM well-formedness. Loop bounds reuse the certified native pitches. -/
+/-!
+# Allocation intervals in native plans
+
+This module checks allocation intervals in actual native plans: `leCheck`, `interval` and `monotone` with
+soundness `le_sound`, `interval_sound` and `monotone_sound`, and the plan checks `localCheck`, `check` and
+`checkFile`. Natural-index inequalities are checked without choosing a witness. Data containment
+(`data_contained`) uses an explicit source in-range assumption; it does not reprove QPPM well-formedness. Loop
+bounds reuse the certified native pitches (`loop_intervals`), and `old_new_separated` shows that previously
+allocated blocks cannot alias a newly rebased loop allocation.
+-/
+
 namespace FormalRV.Compile.NativePlanAllocation
 open NativeLoweringPlan NativePlanReservations TranslationValidation
 open FormalRV.QParamQEC.Syntax

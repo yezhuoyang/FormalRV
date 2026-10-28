@@ -174,8 +174,11 @@ interpretation; this does not assert that an external production synthesizer use
 
 `Examples/Primer/RzDropApproximation.lean` proves the local estimate from the actual `BaseUCom.Rz` matrix and
 the existing `Descent.ApproxError.rotationMat_sub_one_norm_le`, proves the necessary channel
-contraction, and composes it with the clean-loop theorem. The source command in the result is
-the existing `ExB.rzChainCom`, so `CorpusPrimer.rzLadder_correct` is used directly.
+contraction, and composes it with the clean-loop theorem. The full-register estimate and
+contraction (`dropRz_error_at`, `rz_channel_lipschitz_at`, from `rz_matrix_at`) are in
+`GateDictionary/RzDictionary.lean`, beside the Rz lowering rule that also uses them. The source
+command in the result is the existing `ExB.rzChainCom`, so `CorpusPrimer.rzLadder_correct` is used
+directly.
 
 For source angle `−π/2^j`, the density-channel budget is `n · 2|−π/2^j|`. The explicit binding
 `synthEps[k] = 2|−π/2^(k−1)|` makes the parsed `j+1` access give exactly that budget. The factor

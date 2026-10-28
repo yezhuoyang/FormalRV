@@ -1,9 +1,16 @@
 import FormalRV.Compile.Target.SparseReplayCoverage
 import FormalRV.Compile.Execution.Parametric.ParametricExpansion
 
-/-! Constructed cursor histories for preparation loops with a fixed allocation pitch.
-Every iteration may choose its own species, destination and offset inside the pitch. The
-proof includes empty loops and arbitrary trip counts, and derives producer acceptance. -/
+/-!
+# Cursor histories for preparation loops with a fixed pitch
+
+This module constructs cursor histories for preparation loops with a fixed allocation pitch: every iteration
+may choose its own species, destination and offset inside the pitch (`history`, `source`, `target`).
+`advance_to`, `preparation`, `history_family`, `history_bound` and `range` describe each iteration, and
+`constructed` and `continuation` give the complete construction, including empty loops and arbitrary trip
+counts, and derive producer acceptance.
+-/
+
 namespace FormalRV.Compile.SparsePreparationLoop
 
 open FormalRV.QParamPPM

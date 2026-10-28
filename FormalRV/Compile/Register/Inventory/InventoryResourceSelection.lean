@@ -1,8 +1,15 @@
 import FormalRV.Compile.Register.EmittedSignedDelivery
 import FormalRV.Compile.Register.Block.BlockFamilyPermutation
 
-/-! Select and order the resource blocks from the actual emitted band within the complete
-inventory. The generated block permutation is the one used to regroup the signed full encoder. -/
+/-!
+# Resource block selection from the emitted band
+
+This module selects and orders the resource blocks from the actual emitted band within the complete
+inventory. Under a passing `check`, `block` locates each resource block (`block_exact`,
+`block_injective`, `capacity`), `selected` lists them and `permutation` is the generated block
+permutation used to regroup the signed full encoder (`selected_block`).
+-/
+
 namespace FormalRV.Compile.InventoryResourceSelection
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

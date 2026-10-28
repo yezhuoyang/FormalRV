@@ -1,9 +1,12 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordFamily
 
 /-!
-A measurement whose branches avoid the measured record produces a classical record state.
-This is a property of the existing command semantics, for arbitrary input matrices. It lets
-conditional row proofs establish reconstruction without inspecting an earlier callee's internals.
+# Measurements produce classical record states
+
+This module proves that a measurement whose branches avoid the measured record produces a classical
+record state (`meas_as_branches`, `meas_classical`, `meas_selected`). This is a property of the command
+semantics for arbitrary input matrices. It lets conditional row proofs establish reconstruction without
+inspecting an earlier callee's internals.
 -/
 
 set_option autoImplicit false

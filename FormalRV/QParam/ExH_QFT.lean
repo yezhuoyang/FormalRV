@@ -1,66 +1,3 @@
-/-
-  FormalRV.QParam.ExH_QFT — **EXERCISE H1 of `FormalRV/QParam/SPECS.md`: `QFT_n` / `IQFT_n`.**
-
-  ## What is proved, and against which spec
-
-  `SPECS.md` §H1 fixes the contract in advance:
-
-      W.  band fits; n ≥ 1.
-      S.  QFT_n : |x⟩ ↦ 2^(−n/2) Σ_{y<2^n} e^(2πi·xy/2^n)|y⟩;  IQFT_n ∘ QFT_n = id.
-          STATE THE BIT REVERSAL EXPLICITLY — `Circ` has no swap constructor, so the gadget
-          realises the transform *up to bit reversal*; a spec omitting it is FALSE.
-      A.  none borrowed.
-      R.  count: n H + n(n−1)/2 controlled phase rotations | depth: O(n) under the standard
-          schedule | space: n, no reuse.
-      N.  moves: |0…0⟩ ↦ uniform | false at: omitting bit reversal, refutable at n = 2.
-
-  Everything below is on the canonical path and nothing else:
-
-      Circ  --elabAt (= Circ.instantiate)-->  Circ  --Circ.toBaseCom-->  BaseCom
-            --comUnitary-->  BaseUCom  --uc_eval-->  matrix
-
-  the first three arrows being exactly `FormalRV.QParam.circUnitary?` (`Lang/Unitary.lean`). No
-  legacy rail (`denote`, `applyNat`, `dSem`, `runAt`, `toEGate`, `toGate`, `toBaseCom!`, `nd_eval`,
-  `flatC`, `denoteU`) appears in any proof; `uc_eval` is the TARGET's own semantics, which `NORM.md`
-  §1 names as the endpoint of the one path.
-
-  ## THE THREE HEADLINE RESULTS
-
-  1. **C-spec (§5).** `qft_S_entry`: for every width `n ≥ 1`, every basis input `f` and every
-     output index `y`,
-
-         (uc_eval U_n * f_to_vec n f) y 0 = (1/√2ⁿ) · exp(−2πi · x' · y / 2ⁿ),
-         where  x' = funbool_to_nat n (bitRev n f)   is the BIT-REVERSED input index
-
-     with `U_n` the unitary the canonical path extracts from the gadget. The bit reversal is
-     `bitRev`, defined here and *in the statement*: it is not hidden in a helper.
-
-  2. **THE SPEC'S OWN FALSIFYING CONFIGURATION (§8), PROVED.** `qft_N_bitRev_required`: at `n = 2`
-     the same gadget does NOT satisfy the bit-reversal-free reading of `S`. So `S` without the
-     bit-reversal clause is not merely unproved here — it is FALSE, exactly as `SPECS.md` says.
-
-  3. **R-spec, and a SPEC DEFECT (§7, §9).** The count is proved as a closed form. The DEPTH clause of
-     `R` is **refuted**: `qft_R_depth_eq_gateCount` proves the gadget's ASAP depth equals its gate
-     count `n(n+1)/2` — the standard schedule extracts NO parallelism at all, because consecutive
-     operations always share a wire. `depth: O(n)` is true only for a *reordered* schedule, which
-     is a different circuit ORDER from the one the R-count is stated about.
-
-  ## WHAT IS **NOT** PROVED, STATED PLAINLY (see §8)
-
-  * `IQFT_n ∘ QFT_n = id`, the second half of `S`, is **not provable for two `Circ` gadgets**: the
-    language's only rotation is `Rz q k` with the fixed NEGATIVE angle `−π/2^k` (`GateLang.lean:150`,
-    `GateLangLower.lean:75`), and `Circ.reverse` is the IDENTITY on `Rz` (`GateLang.lean:854`) —
-    `Circ.reverseOk` correctly refuses `Rz` (`:593`), so `.inv` cannot conjugate a phase. §10
-    records this as a PATH GAP, proves the two syntactic obstructions
-    (`inv_does_not_conjugate_Rz`, `rz_angle_neg`) and supplies the ARITHMETIC half of the merge
-    that would close it (`rz_chain_angle_sum`). What is still missing is a target-side `2π`
-    periodicity lemma for `uc_eval (Rz …)`, which exists nowhere in the tree.
-  * The C-spec is proved at `dim = n`, `off = 0` (the band IS the register). The elaboration and
-    the lowering are proved at an ARBITRARY `off` (`toBaseCom_downFrom`), so only the Layer-2 step
-    is pinned: transporting `iqft_correct` to a band inside a larger register needs the framework's
-    `pad_u` theory, which this exercise does not develop. That is PATH GAP 2, recorded in §10.
-  * `SPECS.md` §H1's `R` says `depth: O(n)`. §9 REFUTES it. The spec is wrong, not the proof.
--/
 import FormalRV.Core.FoldMax
 import FormalRV.QParam.Unitary
 import FormalRV.QFT.IQFTCorrectness
@@ -69,6 +6,37 @@ import FormalRV.Shor.Program.Layering
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Verifier.ProofGate
 import FormalRV.Core.Symbolic.EvalSimpEnvSet
+
+/-!
+# Exercise H: the quantum Fourier transform
+
+This module proves the specification of the inverse QFT gadget `iqftLadder` from
+`FormalRV/QParam/SPECS.md` §H1 on the canonical path through `circUnitary?`. The correctness spec `qft_S`
+(with `qft_S_total` and `qft_S_density`) states the transform up to the explicit bit reversal `bitRev`,
+since `Circ` has no swap constructor. It also proves that no ancilla is borrowed (`qft_A`), the gate
+count in closed form, a state the gadget moves, the refutation of the spec without the bit reversal at
+`n = 2`, and the depth of the gadget, which refutes the spec's depth clause.
+
+Conventions: the path is `elabAt`, `Circ.toBaseCom`, `comUnitary`, `uc_eval`, the first three being
+`circUnitary?`. The only rotation of `Circ`, `Rz q k`, has the fixed negative angle `−π/2^k`, so the
+gadget is the inverse transform at the repo's sign convention (`IQFT_matrix`): `qft_S_entry` states
+`(U |x⟩)_y = 2^(−n/2) · exp(−2πi · x' · y / 2ⁿ)` with `x' = funbool_to_nat n (bitRev n x)`, and
+`qft_N_bitRev_required` shows the reading without `bitRev` is false at `n = 2`. The spec's
+`depth: O(n)` is refuted: the ASAP depth equals the gate count `n(n+1)/2`
+(`qft_R_depth_eq_gateCount`, `qft_R_depth_closed`) because consecutive operations always share a
+wire; `O(n)` holds only for a reordered circuit, not the one the count is stated about.
+
+## Not proved
+
+- `IQFT_n ∘ QFT_n = id`, the second half of the spec's `S`: `Circ` cannot write the forward
+  transform, since `Circ.reverse` is the identity on `Rz` and `Circ.reverseOk` refuses it, so `.inv`
+  reverses the ladder without conjugating its phases (`inv_does_not_conjugate_Rz`, `rz_angle_neg`).
+  §10 supplies the arithmetic half of a merge that would close this (`rz_chain_angle_sum`).
+- The correctness spec is proved at `dim = n` and offset `0`, where the band is the whole register.
+  Elaboration and lowering hold at any offset (`toBaseCom_downFrom`), but transporting
+  `iqft_correct` to a band inside a larger register needs `pad_u` reasoning that this module does
+  not develop.
+-/
 
 -- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
@@ -132,7 +100,7 @@ exercises. These are lemmas about `GExpr.eval`, not a spec, so `SPEC_NORM` rule 
 -- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
-/-! ## §2. LAYER 1 — ELABORATION
+/-! ## §2. Layer 1 — elaboration
 
 Every statement in this section is an equation between `Circ`s. `dim` does not appear and could
 not; no matrix, no state, no ket. -/
@@ -217,7 +185,7 @@ theorem elab_iqftLadder_capture (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (en
     rw [hlo, ht, show t - (t + 1) = 0 from by omega, unrollAsc_zero]
   · rw [elab_H, ht]
 
-/-! ## §3. THE SHIPPED LOWERING — `Circ` to the repo's `BaseCom`
+/-! ## §3. The shipped lowering — `Circ` to the repo's `BaseCom`
 
 Still structure: `Option (BaseCom dim)` equations. `Circ.toBaseCom` (`GateLangLower.lean:64`) is
 the repo's own single lowering; this file does not define a second one. The mirrors below are
@@ -296,7 +264,7 @@ theorem iqftLadder_lowers (genv : GadgetEnv) (aenv : ArrEnv) (f dim : Nat) (env 
   rw [elab_iqftLadder genv aenv f env nv tv jv htn hjt, hn, unrollDown]
   exact toBaseCom_downFrom aenv dim n env off n Circ.skip Com.cskip rfl
 
-/-! ## §4. LAYER 2 — THE TARGET
+/-! ## §4. Layer 2 — the target
 
 Ordinary linear algebra on the repo's `BaseCom` / `BaseUCom` / matrices. **NOTHING in this section
 mentions `Circ`, `elabAt`, `GExpr` or an environment**: delete §1-§3 and §4 still compiles. The
@@ -422,7 +390,7 @@ theorem downCom_acts (n : Nat) (hn : 0 < n) (f : Nat → Bool) :
   have hI : uc_eval (real_QFTinv_layer n : BaseUCom n) = IQFT_matrix n := iqft_correct n hn
   rw [← key, hI]
 
-/-! ## §5. COMPOSITION — THE C-SPEC
+/-! ## §5. Composition — the C-spec
 
 One theorem joining §1-§3 (structure) to §4 (state), through the canonical one-call entry point
 `Lang.circUnitary?` = `comUnitary ∘ toBaseCom ∘ elabAt`. -/
@@ -580,7 +548,7 @@ theorem qft_A_gadget (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   rw [elab_iqftLadder genv aenv f env nv tv jv htn hjt, hn]
   exact qft_A env aenv n
 
-/-! ## §7. THE R-SPEC, PART 1 — THE COUNT
+/-! ## §7. The R-spec, part 1 — the count
 
 The RESOURCE path. It shares only elaboration with §4-§5: nothing below mentions a matrix, a state
 or `uc_eval`, and nothing above mentions `Cost`. `Circ.cost?` (`GateLang.lean:1187`) is the repo's
@@ -853,7 +821,7 @@ theorem qft_N_not_identity (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : V
     exact ne_of_gt (Real.sqrt_pos.mpr this)
   exact (one_div_ne_zero (by exact_mod_cast hpos)) hval.symm
 
-/-! ### N, "false at": OMITTING THE BIT REVERSAL, REFUTED AT `n = 2`
+/-! ### N, "false at": omitting the bit reversal, refuted at `n = 2`
 
 The three `rfl`s below evaluate `funbool_to_nat` at a CLOSED assignment. That is deliberate and
 unavoidable: `SPECS.md` §H1's `N` demands a *named configuration where the spec is false*, and a
@@ -922,7 +890,7 @@ theorem qft_N_bitRev_required_total (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
   have hex := circUnitary_iqftLadder genv aenv f 2 [("n", 2)] "n" "t" "j" rfl rfl 2 rfl
   exact ⟨_, hex, qft_N_bitRev_required genv aenv f _ hex⟩
 
-/-! ## §9. THE R-SPEC, PART 2 — DEPTH, AND THE REFUTATION OF THE SPEC'S DEPTH CLAUSE
+/-! ## §9. The R-spec, part 2 — depth, and the refutation of the spec's depth clause
 
 **The shipped depth analysis cannot see this circuit.** `Layering.toffoliDepth` counts TOFFOLI
 layers (`Layering.lean:180`) and the QFT ladder contains no Toffoli, so it reports `0` for every
@@ -1306,8 +1274,8 @@ theorem rz_angle_neg (k : Nat) : -(Real.pi / (2 : ℝ) ^ k) < 0 := by
     because `Rz` is `diag(1, e^{iλ})` (`U_Rz λ = R 0 0 λ`, `QuantumGate.lean:106`) and therefore
     `2π`-periodic: chaining the phases `−π/2^j` for `j = 0 … k` gives total angle
     `−2π + π/2^k`, which is `+π/2^k` modulo `2π`. This is that arithmetic identity — the piece a
-    merge would rest on. What is still MISSING, and is not proved anywhere in this file or the
-    tree, is the target-side periodicity lemma `uc_eval (Rz (θ + 2π) q) = uc_eval (Rz θ q)`. -/
+    merge would rest on. The target-side periodicity is `FormalRV.Framework.Rz_periodic`
+    (`Core/UnitarySem/CircuitEquivalences.lean`): `Rz (θ + 2π) q ≡ Rz θ q`. -/
 theorem rz_chain_angle_sum (k : Nat) :
     ((List.range (k + 1)).foldl (fun acc j => acc + Real.pi / (2 : ℝ) ^ j) 0)
       = 2 * Real.pi - Real.pi / (2 : ℝ) ^ k := by
@@ -1320,7 +1288,7 @@ theorem rz_chain_angle_sum (k : Nat) :
       field_simp
       ring
 
-/-! ## §11. VERIFIER GATE
+/-! ## §11. Verifier gate
 
 Every public declaration of this module, through the repo's own proof gate: no `sorry`, no
 `native_decide`, no new axiom. (`#verify_clean` prints the axiom set it accepted; the build log is

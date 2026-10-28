@@ -1,31 +1,18 @@
-/-
-  FormalRV.Shor.RepeatedRuns
-
-  From the success of one run to the number of runs (shots).
-
-  The post-processing of one run of order finding returns nothing, or a value `d` that passes the
-  classical check `a^d ≡ 1`, so a multiple of the order.  The event of the specification row is
-  that it returns the order itself, and the row bounds the probability of that event for ONE run
-  from below by a number `p` (ideal success, minus approximation error, minus logical error).
-  Every checked value is a multiple of the order, so the smallest checked value seen so far IS the
-  order as soon as one run has succeeded; the algorithm cannot tell at which run that happened.
-  This file turns `p` into the two figures a resource estimate needs:
-
-  * `all_fail_le`: none of `k` runs returns the order with probability at most `(1 - p)^k`
-    (`one_sub_pow_le_exp`: at most `exp (-(p·k))`), which is how the number of runs is chosen;
-  * `expected_shots_le`: the expected number of runs up to the first one that returns the order
-    is at most `1/p`.
-
-  The model.  `f i` is the probability that run `i` fails given that runs `0, …, i-1` failed.
-  Nothing is assumed about independence: each run may depend on the earlier ones, as long as it
-  still fails with probability at most `1 - p`.  Then `∏ i < k, f i` is the probability that the
-  first `k` runs all fail, and the expected number of runs up to the first success is
-  `Σ_{k ≥ 0} P[the first k runs all fail]`.
--/
-
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+
+/-!
+# From the success probability of one run to the number of runs
+
+One run of order finding returns the order with probability at least `p`, and every value that
+passes the classical check `a^d ≡ 1` is a multiple of the order, so the smallest checked value is
+the order once one run has succeeded. This module turns `p` into the two figures a resource estimate
+needs: `all_fail_le` bounds the probability that `k` runs all fail by `(1 - p)^k`, at most
+`exp (-(p·k))` by `one_sub_pow_le_exp`, and `expected_shots_le` bounds the expected number of runs
+up to the first success by `1/p`. The model takes `f i` as the probability that run `i` fails given
+that the earlier runs failed, so no independence between runs is assumed, only `f i ≤ 1 - p`.
+-/
 
 namespace FormalRV.Shor.RepeatedRuns
 

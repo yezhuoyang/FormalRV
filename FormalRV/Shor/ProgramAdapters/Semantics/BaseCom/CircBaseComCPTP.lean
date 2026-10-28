@@ -1,50 +1,26 @@
-/-
-  FormalRV.Shor.ProgramAdapters.CircBaseComCPTP
-  ═════════════════════════════════════════════
-  **A LOWERED `Circ` IS A QUANTUM CHANNEL** — the bridge from wire conditions to `ComOK`.
-
-  `BaseComCPTP` proves every `ComOK` term is a channel.  `ComOK` is a `Prop` about a `BaseCom`, so a
-  caller holding a `Circ` cannot use it directly.  This module supplies the missing step:
-
-      wireOK dim off c env aenv   →   (c.toBaseCom aenv dim env off = some C)   →   ComOK C
-
-  `wireOK` is the ordinary "every wire this statement touches is on the device, and the multi-qubit
-  gates address distinct wires" condition, read off the syntax at the caller's environment and
-  offset — the same shape as `CircMzFragment.dSafe`, but for the WHOLE language rather than the
-  diagonal fragment.  (`dSafe` cannot be reused: it is `False` on a bare `.H`, since it only sees
-  `H` inside its `isMx`/`isMxRz` patterns.)
-
-  ⇒ Composed with `BaseComCPTP.c_eval_trace_preserving` and `c_eval_psd_preserving`, this says: **for
-  any program the lowering accepts, at any layout satisfying its wire conditions, the density image
-  is trace-preserving and positivity-preserving.**
-
-  **THREE SCOPE CORRECTIONS, from an adversarial audit of this module:**
-  * NOT "CPTP" — complete positivity is proved nowhere (see `BaseComCPTP`'s header).
-  * `toBaseCom_comOK` ranges over all 18 `Circ` constructors, but only **14 are proved
-    substantively**: `call`/`inv`/`prim` are closed by ABSURDITY from `lowerReady`, and `ctrl` is
-    covered only when its body is a literal `.Rz` (via `ctrlRz_inv`) — a controlled general body,
-    which is the point of the constructor, is out of scope.
-  * Because `lowerReady` rejects `.call`, this applies to **no whole frozen program** until
-    `instantiate`/`expand` has run.  The sole instantiation today is one release loop
-    (`Gidney2025.Release.mxDescendingBodyR`), not a program.
-  * The layout hypothesis is load-bearing for the TRACE half only: `c_eval_psd_preserving` needs no
-    `ComOK` and no wire condition at all.
-
-  ## SCOPE — this is CPTP-ness, not correctness
-
-  It says the image IS a channel.  It says nothing about WHICH channel, and in particular nothing
-  about what the program computes.  It is the hypothesis every downstream Born argument needs and
-  none of them had.
-
-  It also does not repair the feed-forward defect: `Circ.toBaseCom` remains unfaithful wherever a
-  `cif` reads a slot written under a nonzero `embed` (`CircBaseComFF` §3, proved on the frozen
-  `gLoop4Step`).  A channel can be the WRONG channel.  `wireOK` constrains wires, not slots.
-
-  Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
--/
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 import FormalRV.Shor.ProgramAdapters.BaseComCPTP
 import FormalRV.Verifier.ProofGate
+
+/-!
+# A lowered `Circ` is trace- and positivity-preserving
+
+`BaseComCPTP` proves every `ComOK` term is a channel, and this module supplies the step from a
+`Circ`: `wireOK dim off c env aenv` (every wire a statement touches is on the device and multi-qubit
+gates address distinct wires) and a successful lowering give `ComOK` (`toBaseCom_comOK`). Composed
+with `c_eval_trace_preserving` it gives `toBaseCom_trace_preserving`: for any program the lowering
+accepts, at any layout satisfying its wire conditions, the density image preserves trace, and
+positivity needs no wire condition at all. Complete positivity is not proved; of the 18
+constructors, `call` and `prim` are excluded by `lowerReady` and `ctrl` is covered only with
+a literal `.Rz` body, so the result applies to a whole program only after expansion. It says the
+image is a channel, not which channel.
+
+`wireOK` has the shape of `CircMzFragment.dSafe` but covers the whole language; `dSafe` cannot be
+reused because it is `False` on a bare `.H`, which it only accepts inside its `isMx`/`isMxRz`
+patterns. `toBaseCom_comOK` closes `call` and `prim` by absurdity from `lowerReady`, and covers `ctrl`
+only through `ctrlRz_inv`, so a controlled general body is out of scope. The layout hypothesis is
+needed only for the trace half. `wireOK` constrains wires, not record slots.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComCPTP
 
@@ -58,7 +34,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-/-! ## §1. THE WIRE CONDITIONS, FOR THE WHOLE LANGUAGE -/
+/-! ## §1. The wire conditions, for the whole language -/
 
 /-- Every wire the statement touches is on the device; multi-qubit gates address distinct wires. -/
 def wireOK (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
@@ -97,7 +73,7 @@ def wireOK (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
         c.eval ((v, k) :: env) aenv < dim ∧ wireOK dim off b ((v, k) :: env) aenv
   | _, _, _, _ => False
 
-/-! ## §2. THE BRIDGE -/
+/-! ## §2. The bridge -/
 
 /-- **A LOWERED `Circ` IS WELL-FORMED.**  Under `lowerReady` (which excludes `call`/`inv`/
     `prim` and non-`Rz` `ctrl`) and the wire conditions, the density image satisfies `ComOK` — hence

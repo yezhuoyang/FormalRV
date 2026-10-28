@@ -1,15 +1,19 @@
-/-
-The parsed masked-phase gadget applies a table-selected CZ grid. Its source contract
-quantifies over an arbitrary coherent family of both register values, so an incorrect
-relative sign changes the asserted density matrix.
-
-The existing grid action proves each vector's sign. Linearity then proves the parsed
-coherent row without introducing a new quantum semantics. Circuit and specification
-table bindings remain explicit and refer to the same Tbar array.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
+
+/-!
+# The `maskedPhaseFlips` grid: lowering, cell sign and witness
+
+The parsed masked-phase gadget `maskedPhaseFlips` applies a table-selected `CZ` grid. This module defines
+its lowering `mpfCom`: the source's two loops are the two ascending levels of `BasisCZ.czGridCom`, and
+the mask is evaluated at elaboration time, so the absent cells are `Com.cskip` and nothing is
+controlled. It proves the sign one cell contributes (`mpf_cell_count`) and gives a witness table and
+context (`mpfTbl`, `mpfCtx`) at which a component's sign is negative (`mpf_witness_sign_is_negative`).
+The source contract quantifies over an arbitrary coherent family of both register values, so a wrong
+relative sign would change the asserted density matrix; circuit and specification table bindings refer
+to the same `Tbar` array.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -29,9 +33,7 @@ open FormalRV.Framework.BaseCom
 open scoped BigOperators
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 
-/-! ## §1 THE ARTIFACT, AS PARSED -/
-
-/-! ## §2 THE LOWERING
+/-! ## §2 The lowering
 
 The `.prog`'s two `for`s ARE the two `BasisAsc.ascCom` levels of `BasisCZ.czGridCom`; the mask
 is the elaboration-time `GPred`, so the absent cells are `Com.cskip` and nothing is controlled. -/
@@ -40,7 +42,7 @@ noncomputable def mpfCom (dim : Nat) (msk : Nat → Nat → Bool) (ppLow ppHigh 
     BaseCom dim :=
   czGridCom dim msk (fun i => ppLow + i) (fun j => ppHigh + j) nL nH
 
-/-! ## §3 THE ENCODED INPUT
+/-! ## §3 The encoded input
 
 Two contiguous bands, and the ONLY thing the row needs of them is what each wire holds.  `hsep`
 is the block's own `ppLow + 2^kL ≤ ppHigh`; without it the high band's write would sit on top of
@@ -55,15 +57,7 @@ theorem mpf_cell_count (T u v i j : Nat) :
   simp only [bitN]
   cases Nat.testBit T j <;> cases Nat.testBit u i <;> cases Nat.testBit v j <;> rfl
 
-/-! ## §4 THE EXPONENT, AS THE ARTIFACT WRITES IT
-
-`harr` is the clause that makes this about `Tbar` AND NOT ABOUT AN EMPTY TABLE: `Ctx.lookupArr`
-returns the constant `0` family for a name it does not carry, so without it every `bit(Tbar[..])`
-would evaluate to `0` and the exponent would be `0` — green, and about nothing. -/
-
-/-! ## §5 THE ROW -/
-
-/-! ## §6 THE ANTI-VACUITY WITNESSES -/
+/-! ## §6 The anti-vacuity witnesses -/
 
 /-- the probe table: row `0` is `3 = 11₂`, every other row empty.  Chosen so that SOME `(u, v)`
     gives an ODD exponent — see `mpf_witness_sign_is_negative`. -/
@@ -86,5 +80,3 @@ theorem mpf_witness_sign_is_negative :
   norm_num
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

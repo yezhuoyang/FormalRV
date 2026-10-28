@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Verifier.ProofGate
 
-/-! The parsed prime-loop record width is a nonnegative linear function of the
-iteration count. This connects a loop's allocation to each callee interval. -/
+/-!
+# The parsed prime-loop record width
+
+This module shows that the parsed prime-loop record width is a nonnegative linear function of the iteration
+count, which connects a loop's allocation to each callee interval. `widthInt` is the integer form, which
+keeps honest subtraction while checking the source expression; `width_app_value` evaluates the source count
+and `widthInt_nonneg` proves it nonnegative.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

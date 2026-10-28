@@ -2,9 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Top
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop3Pair
 
 /-!
-The coherent reverse third loop's parsed row on pairs of its members at a bound reading,
-polarized over its amplitude table: its `ensures` carries the per-member sign `sgnS`, so the
-polarization is weighted.
+# The reverse third loop's row on pairs of members
+
+This module reads the coherent reverse third loop's parsed row on pairs of its members at a bound reading,
+polarized over its amplitude table (`u3_pair`). Its `ensures` carries the per-member sign `sgnS`, so the
+polarization is weighted (`family_pairK`).
 -/
 
 set_option autoImplicit false

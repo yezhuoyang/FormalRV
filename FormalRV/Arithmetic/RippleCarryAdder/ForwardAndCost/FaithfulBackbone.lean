@@ -1,12 +1,19 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FaithfulBackbone
-  BACKBONE (part 5/5): the faithful full forward/reverse cascade — costs
-  (`tcount_gidney_adder_full_faithful_no_measurement` = 14·(n+2)), basis-state
-  correctness (`gidney_adder_forward_faithful_full_correct`), cascade-level
-  reversibility (`..._fwd_rev_eq_one`), and the measurement-gap factor.
-  Builds on `LastBitAndSkeletonRev`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.LastBitAndSkeletonRev
+
+/-!
+# Faithful full forward cascade of the Gidney adder: correctness, inverse and cost
+
+This module proves the main results for the faithful `(n+2)`-bit Gidney adder. On basis states the forward
+cascade acts as `gidney_forward_faithful_full_post_state` (`gidney_adder_forward_faithful_full_correct`,
+built on `gidney_adder_forward_with_propagation_correct`), and the final CX cascade acts as
+`gidney_final_cx_cascade_post_state` (`gidney_final_cx_cascade_correct`).
+`gidney_adder_forward_faithful_full_fwd_rev_eq_one` shows that the forward cascade followed by its reverse
+is the identity matrix. On cost, the forward cascade has T-count `7 * (n + 2)`
+(`tcount_gidney_adder_forward_faithful_full`), the same as the skeleton (`gidney_cost_skeleton_eq_faithful`),
+and the full no-measurement adder has `14 * (n + 2)` (`tcount_gidney_adder_full_faithful_no_measurement`),
+twice the measurement-uncompute count (`gidney_adder_full_faithful_no_measurement_vs_measurement_factor`).
+It builds on `LastBitAndSkeletonRev`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

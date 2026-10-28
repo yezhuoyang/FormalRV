@@ -1,8 +1,13 @@
 import FormalRV.Compile.Lowering.Records.LoopRecordSummary
 
-/-! Latest-writer selection in iteration-major order. Earlier body positions have priority
-within one iteration, while later iterations have priority over every earlier body position.
-The lemmas deliberately permit older writes to the same key. -/
+/-!
+# Latest-writer selection in iteration-major order
+
+This module proves latest-writer selection in iteration-major order: earlier body positions have priority
+within one iteration, while later iterations have priority over every earlier body position (`absent_rows`,
+`site`, `iteration`). The lemmas deliberately permit older writes to the same key.
+-/
+
 namespace FormalRV.Compile.LoopLatestWriter
 
 open FormalRV.QParamPPM (CReg)

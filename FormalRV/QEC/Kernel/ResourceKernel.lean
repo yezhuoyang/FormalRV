@@ -1,52 +1,31 @@
-/-
-  FormalRV.QEC.Kernel.ResourceKernel
-  ──────────────────────────────────
-  **THE VERIFIED RESOURCE KERNEL — a reference monitor for lattice-surgery system calls.**
-
-  `LasProtocol` (Parametric/LasProtocol.lean) checks the request/merge/split/release DISCIPLINE
-  using three Booleans.  It carries no geometry, no device and no capacity, and that is precisely
-  why all four attacks in `Parametric/Adversarial.lean` succeed against it:
-
-    A1  `RoutingRealizable` is satisfied by an OS granting ONE qubit for any merge.
-    A2  Cost is DISTANCE-BLIND: merges on `[0,1]` and `[0,10^6]` are priced identically.
-    A3  `merge z []` — a merge over NO patches — is accepted.
-    A4  A request for 10^9 routing channels is accepted; nothing bounds demand by a device.
-
-  This module replaces the Boolean scanner with a state machine over REAL occupied regions on a
-  REAL finite device, and closes all four.  The design follows the classical resource-kernel
-  pattern (capability + admission control + reference monitor), not the best-effort-OS pattern:
-
-    * a `request` must present a WITNESS REGION, not merely a positive number      (closes A1)
-    * a merge must be TOUCHED by that region, so the grant depends on WHERE patches
-      are and a far-apart pair needs a bigger corridor than a neighbouring pair     (closes A2)
-    * a merge must span at least two patches                                        (closes A3)
-    * every transition is checked against a finite `Device`                          (closes A4)
-
-  ## WHY THIS IS THE SCALABILITY ARGUMENT
-
-  The question this layer exists to answer is whether a Shor-scale lattice-surgery program can be
-  verified without expanding its trace.  It can, and §7 is the reason:
-
-      KernOK M s → run M s ops = some s' → KernOK M s'          (`run_preserves`)
-      KernOK M s → runLoop M body s n = some s' → KernOK M s'   (`runLoop_preserves`)
-
-  The second is proved by induction on the TRIP COUNT `n`, at arbitrary `n`.  A loop body executed
-  10^10 times is covered by the same proof term as one executed twice.  Nothing in the proof grows
-  with the program's runtime.  That is the sense in which a compact parametric generator can be a
-  COMPLETE compilation result rather than an estimate.
-
-  ## WHAT THIS MODULE DOES **NOT** DO
-
-  * It does not prove the emitted syndrome circuit is fault-tolerant, nor that logical distance
-    survives concurrent operations.  It proves SPACE SAFETY (disjointness + capacity) and PROTOCOL
-    conformance, which is strictly less.
-  * It does not compute a route.  It CHECKS a route offered by the runtime.  A reference monitor
-    that verifies a witness is exactly what lets the routing heuristic stay unverified.
-  * `Region` is a list of floorplan TILES, not physical qubits.  The per-tile physical cost is
-    `CycleModel.patchQubits`; it is not re-derived here.
--/
 import FormalRV.QEC.Parametric.LasProtocol
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Verified resource kernel for lattice-surgery system calls
+
+This module defines a reference monitor for lattice-surgery system calls: a state machine `step`
+over `QECOp` that tracks occupied tile regions (`Region`) and the routing grant on a finite
+`Device`, checks each call (`canAlloc`, `canRequest`, `canMerge`, ...) and maintains the invariant
+`KernOK` (disjoint regions within capacity). A `request` must present a witness region, a merge must
+be touched by that region and span at least two patches, and every transition is checked against the
+device, which refutes the four attacks on the Boolean `LasProtocol` scanner
+(`attack1_disconnected_grant_refused` to `attack4_admission_rejects_billion`). The main theorems are
+`step_preserves`, `run_preserves` and `runLoop_preserves`, the last by induction on the trip count,
+so a loop body is covered at any number of iterations, together with the admission test `admits` and
+`admits_of_run`. The module proves space safety and protocol conformance, not fault tolerance, and
+it checks a route offered by the runtime rather than computing one.
+
+The four attacks on the Boolean scanner are: (1) `RoutingRealizable` is met by an OS granting one qubit
+for any merge; (2) cost is distance-blind, pricing merges on near and far patches alike; (3) a merge over
+no patches is accepted; (4) a request for any number of routing channels is accepted, since no device bounds
+demand. The design is the resource-kernel pattern (capability, admission control, reference monitor);
+checking a witness route is what lets the routing heuristic stay unverified. Because `runLoop_preserves`
+does not grow with the trip count, a compact parametric program can be a complete compilation result
+rather than an estimate. Not covered: that the emitted syndrome circuit is fault-tolerant, or that the
+logical distance survives concurrent operations. A `Region` is a list of floorplan tiles, not physical
+qubits; the per-tile cost is `CycleModel.patchQubits`.
+-/
 
 namespace FormalRV.QEC.Kernel
 
@@ -299,7 +278,7 @@ def step (M : Device) (s : Kern) : QECOp → Option Kern
   --   bookkeeping.  There is no guard because there is nothing it could violate.
   | .frame => some s
 
-/-! ## §6. ONE-STEP PRESERVATION.
+/-! ## §6. One-step preservation.
 
 The local guard plus the global invariant give the global invariant again.  `alloc` is the case
 with content: it needs `disjointR_symm`, because the guard checks the NEW patch against the grant
@@ -406,7 +385,7 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
         · intro h; exact absurd h (by rw [hr.2]; simp)
       · rw [if_neg hr] at hstep; simp at hstep
 
-/-! ## §7. THE SCALABILITY THEOREM.
+/-! ## §7. The scalability theorem.
 
 Safety for a trace of ANY length, and for a loop body run ANY number of times, from one induction.
 Nothing here grows with the program's runtime — the property that lets a compact parametric
@@ -497,7 +476,7 @@ theorem admits_of_run (M : Device) (ops : List QECOp) (s s' : Kern)
   simp only [admits, Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨⟨h.patches, h.area⟩, Nat.zero_le _⟩
 
-/-! ## §9. THE FOUR ATTACKS, REFUTED — and a POSITIVE control.
+/-! ## §9. The four attacks, refuted — and a positive control.
 
 Each attack below differs from `baseline_accepted` in exactly ONE way, so a refusal is
 ATTRIBUTABLE to the defect it targets.  A negative control that differs in two places proves
@@ -608,7 +587,7 @@ theorem baseline_run_preserves_invariant (s' : Kern)
        .extract 3, .split, .release] = some s') : KernOK tinyBoard s' :=
   run_preserves tinyBoard _ emptyKern s' (emptyKern_ok tinyBoard) h
 
-/-! ## §10. THE GATE. -/
+/-! ## §10. The gate. -/
 
 #verify_clean disjointR_symm
 #verify_clean pairwiseDisjoint_tail

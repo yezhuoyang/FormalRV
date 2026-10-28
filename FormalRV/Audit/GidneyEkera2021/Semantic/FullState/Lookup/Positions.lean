@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.PowerProductRelease
 
+/-!
+# Position-register defines of the GE2021 table
+
+This module pins the source defines of the position registers to their Lean bodies: `posWire`,
+`posXor` (recursive, one wire per level), `posGet` and `posSet` (`new_posWire_lookup`,
+`new_posXor_lookup`, `new_posGet_lookup`, `new_posSet_lookup`). It proves their values on machine
+words: `posWire_valueN`, `posXor_value`, `posGet_value` and `posSet_value`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

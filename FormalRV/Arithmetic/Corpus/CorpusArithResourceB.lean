@@ -1,45 +1,34 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceB —
-  **THE RESOURCE COLUMN FOR THE `gidney.prog` CASCADES — the PARAMETRIC rows.**
-
-  `CorpusArithResource` closed the ALL-LITERAL rows: a body that is a fixed list of primitives,
-  a cost that is `rfl`.  Every row here has a `clifford` that MOVES WITH `n` (`3*n - 1`,
-  `3*n - 3`, `4*n - 1`, `4*n - 3`, `8*n - 6`), so none of them is `rfl` and each needs a loop
-  rule or a `cost_seq`.
-
-  WHY A SEPARATE FILE, AGAIN.  `Corpus/CorpusArithGidney.lean` is owned by another lane and is
-  being edited concurrently; declaring this file's own `prog_env` / `qparmspec_def` is a re-read of
-  the same text, not a second source.  Same reason `CorpusArithResource` exists.
-
-  **NO NEW LOOP INDUCTION IS WRITTEN HERE.**  Three shapes appear and all three are handled by
-  rules that already exist:
-    * ASCENDING, head cell differs  → `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest`
-      (itself `Core.Ledger.unrollAsc_head_rest` at the `Cost` carrier);
-    * ASCENDING, constant cell      → `Grover.cost_unrollAsc_const`;
-    * DESCENDING                    → `ExE.unrollDown_eq_unrollAsc_rev` (the reflection),
-      `unrollAsc_succ` (peel the LAST cell, which after reflection is the `j = 0` cell) and
-      `unrollAsc_congr` (below the trip count the reflected index is `(m-1-k)+1`, i.e. NEVER
-      zero, so the reflected prefix has a CONSTANT cell and the constant rule applies).
-      The reflection is what makes this possible without a fourth rule: a descending loop has
-      no seed-independent peel, so its special cell cannot be reached from the `downFrom` side.
-
-  **THE `n` OF EVERY PARAMETRIC ROW IS WRITTEN `m+1` OR `m+2`, AND THAT IS THE ROW'S OWN
-  `requires`.**  `gidForwardProp` / `gidPropRevPatched` say `requires 0 < n`; `gidForwardFull` /
-  `gidForwardFullRevPatched` / `gidAdder` say `requires 2 ≤ n`.  Writing the width in that shape is
-  what lets `elabAt` decide the loop's head cell — and it also DISSOLVES the `SExpr.sub`: the
-  declared `3*n - 1` is TRUE subtraction over ℂ while `Cost.cliff` is ℕ, and at `n = m+1` the ℕ
-  side is already `3*m+2`, so the two meet by `ring` with no `Nat.cast_sub` side condition.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops` and `qubits`
-  dispatch to `True`.  The `trivial`s below are one per line so that stays visible: those keys are
-  DECORATION, not claims.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
-import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.Examples.MeasAdder.Resource
 import FormalRV.QParam.ExE_Loops
+
+/-!
+# Parametric resource columns of the `gidney.prog` cascades
+
+This module discharges `specCostOK` for seven rows of `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`
+(`gidLast`, `gidLastRev`, `gidForwardProp`, `gidForwardFull`, `gidPropRevPatched`,
+`gidForwardFullRevPatched` and `gidAdder`), bound through this file's own `prog_env gbG`, at an
+abstract width written `m+1` or `m+2` as each row's `requires` demands (`glast_cost`, `gfp_cost`,
+`gadder_cost`, `gadder_specCostOK`, ...). Their Clifford counts grow with `n`, so the costs use the
+existing loop rules: `cost_unrollAsc_head_rest` for an ascending loop with a distinct head cell,
+`cost_unrollAsc_const` for a constant cell, and `ExE.unrollDown_eq_unrollAsc_rev` to reflect a
+descending loop into an ascending one, with `evalF_lin` and `evalF_lin_sub` evaluating the declared
+`a * n` and `a * n - b` entries. Every declared toffoli, t and clifford number agrees with the priced
+parse, concrete-width `example`s check the closed forms, and `glast_cost_at_zero_is_one_less` shows
+that the `if i ≠ 0` guard drops a CX at `i = 0`. The `ops` and `qubits` keys stay unproved because
+`specCostOK` does not constrain them, and `gidFinalCxCascade` is priced here (`gfc_cost`) only as a
+part of `gidAdder`; its own row is in `CorpusArithGidney`.
+
+The width shape follows each row's `requires`: `m+1` for `gidForwardProp` and `gidPropRevPatched`
+(`requires 0 < n`), `m+2` for `gidForwardFull`, `gidForwardFullRevPatched` and `gidAdder`
+(`requires 2 ≤ n`). It lets `elabAt` decide each loop's head cell during elaboration, and it removes
+the subtraction mismatch: a declared `3*n - 1` is true subtraction over ℂ while `Cost.cliff` is ℕ,
+and at `n = m+1` the ℕ side is already `3*m+2`, so no `Nat.cast_sub` side condition arises. No new
+loop induction is written: the descending cascade is reflected, its `j = 0` cell is peeled with
+`unrollAsc_succ`, and `unrollAsc_congr` re-indexes the remaining cells as `(m-1-k)+1`, never zero, so
+the constant rule applies (§7). §11 lists what the file does not close.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceB
@@ -51,7 +40,7 @@ open FormalRV.QParam
 
 set_option maxHeartbeats 2000000
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env gbG from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
 qparmspec_defs gbGD from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
@@ -195,7 +184,7 @@ theorem glastrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k
   exact hk (by exact_mod_cast h2)
 
 
-/-! ## §4 THE CELLS OF THE TWO CASCADE LOOPS, PRICED
+/-! ## §4 The cells of the two cascade loops, priced
 
 Each is the `.prog`'s own `if i ≠ 0` body, and each is `rfl` because `elabAt` decides the guard
 at ELABORATION time — cell `0` is the `First` variant, cell `k+1` the `Interior` one. -/
@@ -231,9 +220,9 @@ theorem gbRevPCell_succ (F k : Nat) (env : List (String × Nat)) :
       = some { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := rfl
 
 
-/-! ## §5 `gidForwardProp` — the ASCENDING cascade whose HEAD CELL DIFFERS
+/-! ## §5 `gidForwardProp` — the ascending cascade whose head cell differs
 
-ONE rule: `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
+ONE rule: `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
 `Cost` carrier.  Nothing is inducted here. -/
 
 theorem gfp_resource_is_the_parse :
@@ -256,7 +245,7 @@ theorem gfp_cost (m F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) gbPropCell)
           (m+1)).costN? 0 env [] = _
-  refine Eq.trans (FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest env [] 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest env [] 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ m) ?_
   · exact gbPropCell_head F env
   · intro k; exact gbPropCell_rest F k env
@@ -374,7 +363,7 @@ theorem gff_refutes_four_at_two (F : Nat) (c : Ctx)
   gff_refutes_a_wrong_clifford F c 0 hn { cliff := 4 } (by decide)
 
 
-/-! ## §7 `gidPropRevPatched` — THE DESCENDING CASCADE
+/-! ## §7 `gidPropRevPatched` — the descending cascade
 
 **A DESCENDING LOOP HAS NO SEED-INDEPENDENT PEEL**, so its special cell (`j = 0`, the
 `FirstRevPatched` variant) cannot be reached from the `downFrom` side at all: `downFrom` peels the
@@ -548,7 +537,7 @@ theorem gffrp_refutes_six_at_two (F : Nat) (c : Ctx)
   gffrp_refutes_a_wrong_clifford F c 0 hn { cliff := 6 } (by decide)
 
 
-/-! ## §9 `gidAdder` — THE WHOLE ADDER'S COST COLUMN
+/-! ## §9 `gidAdder` — the whole adder's cost column
 
 Three statements, so TWO `cost_seq`s over §6, §8 and the final CX cascade.  The `.prog`'s own
 comment claims `full + cascade + fullRevPatched` sums to `toffoli 2n`, `clifford 8n-6`, checked by
@@ -639,7 +628,7 @@ theorem gadder_refutes_twelve_at_two (F : Nat) (c : Ctx)
   gadder_refutes_a_wrong_clifford F c 0 hn { cliff := 12 } (by decide)
 
 
-/-! ## §10 THE MEASUREMENTS, AT HELD-OUT WIDTHS
+/-! ## §10 The measurements, at held-out widths
 
 Every closed form above was FITTED from the parametric proof, not from a table — but a fit that
 is never checked against the machine is a guess.  These are the priced parse at four concrete `n`,
@@ -690,36 +679,27 @@ example : Circ.cost? [] [] (FormalRV.QParam.elabAt gbG [] 17 []
   = some { t := 56, toff := 8, cliff := 26, rot := 0, meas := 0 } := rfl
 
 
-/-! ## §11 WHAT THIS FILE DOES **NOT** CLOSE — read before quoting a row
+/-! ## §11 What this file does not close
 
-**NOTHING IN THIS CLUSTER IS REFUTED.**  All seven declared `toffoli` / `t` / `clifford` numbers
-agree with `Circ.cost?` at every width the row's own `requires` admits.  The `.prog`'s own comment
-— *"the four `resource` lines sum exactly to `gidAdder`'s shipped line, checked at every
-`2 ≤ n ≤ 8`"* — is now a THEOREM at all `n ≥ 2` (`gadder_cost`) rather than a spot check.  The
-three gaps below are about COVERAGE, not about a wrong number, and none of them is a defect in
-`gidney.prog`.
+No row in this cluster is refuted: all seven declared `toffoli` / `t` / `clifford` numbers agree
+with `Circ.cost?` at every width the row's `requires` admits, and the `.prog`'s comment that the
+four `resource` lines sum to `gidAdder`'s line is the theorem `gadder_cost` at all `n ≥ 2`.  The
+gaps below are about coverage, not a wrong number, and none is a defect in `gidney.prog`.
 
-**FIVE KEYS OF SEVEN — `ops` AND `qubits` ARE STILL UNPROVED CLAIMS.**  `specCostOK` matches
-`toffoli`/`t`/`clifford`/`rot`/`meas`; every row here also declares `ops` (`(4*n)-1`, `(4*n)-3`,
-`(5*n)-1`, `(5*n)-3`, `(10*n)-6`, `2`) and `qubits` (`(3*n)+2`, `4`), and both dispatch to `True`.
-DEFERRED, not refuted: `Circ.cost?` carries neither an op counter nor a width, so closing them
-needs a SECOND WALK over the elaborate, not a second proof over this one.
-
-**THE COLUMN IS NOT WELDED TO `specSat`.**  `specCostOK` takes a BARE `Cost`, so a green column
-is "there EXISTS a cost the block accepts, and here is one the parse really prices".  Each pair
-`<g>_cost` / `<g>_specCostOK` above is stated at the SAME `Cost` term precisely so that the weld is
-a plumbing step — but the `∃`-witness form `specSat` wants is not built here.
-
-**THE WIDTH IS WRITTEN `m+1` / `m+2`, NOT `n` UNDER A HYPOTHESIS.**  `∀ m, P (m+1)` and
-`∀ n, 1 ≤ n → P n` are the same claim, so no generality is lost — but a caller holding
-`hn : 1 ≤ n` must `obtain ⟨m, rfl⟩` first.  The shape is FORCED, not chosen: `elabAt` decides both
-the loop's head cell and `gidLast`'s `if i ≠ 0` guard STRUCTURALLY, and at a symbolic `n` there is
-no closed term to price at all.  `glast_cost_at_zero_is_one_less` is the measurement that shows
-the restriction is real and not tidiness.
-
-**`gidFinalCxCascade` IS NOT CLAIMED AS A ROW HERE.**  `gfc_cost` exists only because
-`gidAdder`'s middle statement needs it; the six pieces for that gadget are `CorpusArithGidney`
-§5b, over that file's own `prog_env`. -/
+* `ops` and `qubits` are unproved.  `specCostOK` matches `toffoli`/`t`/`clifford`/`rot`/`meas`;
+  every row here also declares `ops` (`(4*n)-1`, `(4*n)-3`, `(5*n)-1`, `(5*n)-3`, `(10*n)-6`, `2`)
+  and `qubits` (`(3*n)+2`, `4`), and both dispatch to `True`.  `Circ.cost?` carries neither an op
+  counter nor a width, so closing them needs a second walk over the elaborated circuit.
+* The column is not tied to `specSat`.  `specCostOK` takes a bare `Cost`, so a proved column says
+  that the block accepts a cost the parse really prices.  Each `<g>_cost` / `<g>_specCostOK` pair
+  is stated at the same `Cost` term so that connecting them is plumbing, but the `∃`-witness form
+  `specSat` wants is not built here.
+* The width is written `m+1` / `m+2`, not `n` under a hypothesis.  The two forms state the same
+  claim, but a caller holding `hn : 1 ≤ n` must `obtain ⟨m, rfl⟩` first.  `elabAt` decides the
+  loop's head cell and `gidLast`'s `if i ≠ 0` guard structurally, so at a symbolic `n` there is no
+  closed term to price; `glast_cost_at_zero_is_one_less` shows the restriction matters.
+* `gidFinalCxCascade` is not claimed as a row here.  `gfc_cost` exists because `gidAdder`'s middle
+  statement needs it; that gadget's row is `CorpusArithGidney` §5b. -/
 
 /-! ## §12 THE AXIOM CHECK — every column, `propext / Classical.choice / Quot.sound` only -/
 

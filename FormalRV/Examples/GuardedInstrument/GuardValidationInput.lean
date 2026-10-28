@@ -1,7 +1,11 @@
 import FormalRV.QParamQEC.Syntax
 
-/-! Exact QEC guard passed to Rules2.lower by guard_read.ml.
-The exporter and source/output association remain a trusted boundary. -/
+/-!
+# QEC guard input of the guard-validation test
+
+This module holds, as data, the exact QEC guard `source` passed to `Rules2.lower` by `guard_read.ml`.
+The exporter and the source/output association remain a trusted boundary.
+-/
 
 namespace FormalRV.Examples.GuardedInstrument.GuardValidationInput
 

@@ -1,32 +1,39 @@
-/-
-  FormalRV.Audit.Gidney2025.PaperPointTables — the RSA-2048 paper point of the generalized
-  `Gidney2025.prog`: its context, its instance tables and the constructed lookup tables
-  `Tanf`/`Tbar`.  The two table-law conjuncts (leaves 57 and 58) of the parsed top `requires` are
-  proved at this context in `PaperPointTableLaws` (same namespace).
-
-  §1  the point (`params`, the values of `Resource/Inputs/Instance/rsa2048.inputs` and of the
-      specialization `Resource/Inputs/PaperMachine_q1M/spec.args` at `maskBits = 28`) and the
-      instance tables `TR = ⟨primes, gens, dwT⟩` of the kernel-checked residue-system
-      certificates `FormalRV.Shor.Witness.RSA2048Residue` (`dwT`: the window logarithms).
-  §2  the block functions and the tables (the loop-3 block functions are `PointContext`'s at `TR`,
-      shared with the Gidney2025Fixed point): every block at base `t` holds `anfTab a W f` for its
-      function `f`, so the `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`);
-      `tbarR` is the transposed table `tbarOf` over `tanfR`.  Regions inside prime `i`'s stride
-      `i*32768`:
-        L1  `[0, 13696)`      a = 6, W = 32   loop-1 windows `j < 214`
-        L3c `[13696, 13760)`  a = 6, W = 22   `gpAt(i)^addr % pAt(i)`
-        L3a `[14656, 16896)`  a = 6, W = 22   negated loop-3 windows `q = (u+2)*7 + k`
-        L3b `[20544, 29504)`  a = 6, W = 22   the coherent pair's blocks `2*idx + cube`
-        L4  `[31424, 31744)`  a = 5, W = 34   loop-4 contribution blocks `2*j + cube`
-      and `0` elsewhere.  Leaf 58's top table is prime index `P = 21696`'s L1 region.  Then the
-      context `pctx` and its values.
-
-  Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem
-  `RSA2048Residue.primes_bounds` at the bound index `i < 21696`; nothing is enumerated.  No `sorry`,
-  no `axiom`, no `native_decide`; `decide +kernel` evaluates `N / 2^2015` once.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PointContext
 import FormalRV.Shor.Witness.RSA2048Residue.Logs
+
+/-!
+# Context and tables of the RSA-2048 paper point
+
+This module builds the RSA-2048 paper point of the generalized `Gidney2025.prog`: its context `pctx`, its
+instance tables `TR` and the constructed lookup tables `Tanf`/`Tbar` (`tanfR`, `tbarR`). `tables_at` shows
+that the context carries the instance tables. The two table-law conjuncts (leaves 57 and 58) of the parsed
+top `requires` are proved at this context in `PaperPointTableLaws` (same namespace).
+
+## Section map
+
+- §1 the point (`params`, the values of `Resource/Inputs/Instance/rsa2048.inputs` and of the specialization
+  `Resource/Inputs/PaperMachine_q1M/spec.args` at `maskBits = 28`) and the instance tables
+  `TR = ⟨primes, gens, dwT⟩` of the kernel-checked residue-system certificates
+  `FormalRV.Shor.Witness.RSA2048Residue` (`dwT`: the window logarithms).
+- §2 the block functions and the tables (the loop-3 block functions are `PointContext`'s at `TR`, shared
+  with the Gidney2025Fixed point): every block at base `t` holds `anfTab a W f` for its function `f`, so the
+  `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`); `tbarR` is the transposed table
+  `tbarOf` over `tanfR`. Then the context `pctx` and its values.
+
+## Table regions
+
+The regions inside prime `i`'s stride `i*32768` are, with `0` elsewhere:
+
+    L1  [0, 13696)       a = 6, W = 32   loop-1 windows j < 214
+    L3c [13696, 13760)   a = 6, W = 22   gpAt(i)^addr % pAt(i)
+    L3a [14656, 16896)   a = 6, W = 22   negated loop-3 windows q = (u+2)*7 + k
+    L3b [20544, 29504)   a = 6, W = 22   the coherent pair's blocks 2*idx + cube
+    L4  [31424, 31744)   a = 5, W = 34   loop-4 contribution blocks 2*j + cube
+
+Leaf 58's top table is prime index `P = 21696`'s L1 region. Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is
+the certificate theorem `RSA2048Residue.primes_bounds` at the bound index `i < 21696`; nothing is
+enumerated, and `decide +kernel` evaluates `N / 2^2015` once.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

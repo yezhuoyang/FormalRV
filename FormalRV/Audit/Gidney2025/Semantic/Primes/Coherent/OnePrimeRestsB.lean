@@ -3,7 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRel2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage1
 
 /-!
-Every call of the unit forgets wires of its own record band only.
+# Every unit call forgets only its own record band
+
+This module shows that every call of the unit forgets wires of its own record band only: `rest1`, `rest2`,
+`rest3`, `rest5` and `rest6` state it for the first loop, the second loop, the third loop (its record span),
+the reverse third loop and the reverse second loop, and `rest3_given` shows that the third loop's given
+records are never among its forgotten wires.
 -/
 
 set_option autoImplicit false

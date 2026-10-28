@@ -2,10 +2,16 @@ import FormalRV.QParamSpecPPM.ScopedPackets.MeasurementPacket
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedGuardedPacket
 import FormalRV.QParamSpecPPM.Capsules.GenericRotationAllocation
 
-/-! Resource-free Pauli frames, including retained classical controls. The source and target
-perform the same conditional channel on every input. Their resource map is identity: no extra
-dephasing is introduced into the junk map, and no classical-input invariant is needed for this
-fragment. The existing frame interpreter applies every software frame locally. -/
+/-!
+# Resource-free Pauli frames with retained classical controls
+
+This module handles resource-free Pauli frames, including retained classical controls. A `Recipe` pairs a
+source circuit with its target (`Recipe.source`, `Recipe.target`, `recognize`); the source and target
+perform the same conditional channel on every input (`Recipe.execution`, `Recipe.allocated`,
+`Recipe.fresh`, `packet`). Their resource map is the identity: no extra dephasing is introduced into the
+junk map, and no classical-input invariant is needed for this fragment. The frame interpreter applies
+every software frame locally.
+-/
 
 set_option autoImplicit false
 

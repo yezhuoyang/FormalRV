@@ -1,64 +1,42 @@
-/-
-  FormalRV.QEC.Kernel.DeviceContract
-  ──────────────────────────────────
-  **THE HARDWARE CONTRACT AND THE FEASIBILITY TEST — program-agnostic.**
-
-  Nothing in this module mentions Shor.  It takes an arbitrary compiled `QECProg` and a machine, and
-  says whether the machine can run it and for how long.  That is deliberate: a second program (a
-  Gidney-2021 lowering, say) plugs into `Feasible` and `wallClockNs` without touching either.
-
-  ## WHICH CONSTANTS ARE GIDNEY'S AND WHICH ARE OURS
-
-  From `Library/1905.09749` (`anc/estimate_costs.py`, read directly):
-
-      cycleTimeNs        1000 ns  (1 µs surface-code cycle)          — GE2021
-      reactionNs        10000 ns  (10 µs)                            — GE2021
-      patch footprint    2(d+1)² physical qubits per logical patch   — GE2021
-      d = 27 at n = 2048, p = 1e-3                                   — GE2021 (its search's choice)
-      CCZ factory        13 × 7 logical tiles, depth 5 (× d rounds)  — GE2021
-
-  NOT in the paper, and therefore OURS:
-
-      syndromeBandwidth  checks/cycle the readout link can carry
-      decoderService     checks/cycle the decoder can retire
-      routingBandwidth   corridors open at once
-
-  STRONGER THAN "the paper is silent": an exhaustive read of `main.tex` and `estimate_costs.py`
-  finds NO decoder-throughput model and NO syndrome-bandwidth model AT ALL.  The entire classical
-  decoding stack is compressed into the single `reaction_time = 10 µs` scalar, defined as "the time
-  it takes the classical control system to trigger a logical measurement, collect and error-correct
-  the result, and decide on which measurement basis to use for the next set of measurements".  There
-  is no per-round decoding latency, no throughput in syndrome-bits/s, no backlog bound, and no claim
-  that decoding keeps up with the 1 µs cycle.  `Parameters` has no measurement-time field either:
-  physical measurement is folded into the cycle, logical measurement into the reaction.
-
-  So these three fields are not a refinement of the paper's model — they are the ONLY place such a
-  model exists in either development, and any conclusion drawn from them is ours to defend.
-
-  Two further silent assumptions of the paper, recorded because they bound what our numbers can mean:
-  reaction time is held CONSTANT as the code distance varies (the paper calls this out as a
-  limitation), and the topological-error scaling `0.1·(100p)^((d+1)/2)` is an assumed law borrowed
-  from Fowler et al. — it presupposes a decoder good enough to realise that scaling without ever
-  specifying one.
-
-  ## THE CYCLE MODEL
-
-  `d` rounds per merge — the owner's choice.  GE2021 instead charges a 10 µs reaction per dependent
-  measurement layer and has NO rounds-per-merge constant at all; that model gives a ~20× shorter
-  runtime.  `reactionNs` is carried here so the alternative is expressible, and `reaction_model_is_faster`
-  records the discrepancy rather than hiding it.
-
-  ## WHAT THIS IS NOT
-
-  There is no error budget: `d` is an INPUT, not the output of an optimisation.  GE2021 brute-forces
-  six parameters against a total-error ceiling; fault tolerance is out of scope here by the owner's
-  ruling, so `d` arrives as a hypothesis and any distance-adequacy claim would be someone else's.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §5.
--/
 import FormalRV.QEC.Kernel.Audit
 import FormalRV.QEC.Kernel.Residency
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Hardware contract, wall-clock time and feasibility of a compiled QECProg
+
+This module defines the `Hardware` record (cycle time, reaction time, syndrome bandwidth, decoder
+service rate and routing bandwidth), its non-degeneracy conditions `HardwareOK` and the GE2021
+instance `ge2021HW`, and converts an audit report to runtime (`wallClockNs`, `wallClockHours`,
+`wallClock_reads_cycles`). The cycle and reaction times are GE2021's; the syndrome bandwidth,
+decoder service and routing bandwidth have no counterpart in the paper. `Feasible` tests whether a
+machine can run an arbitrary `QECProg` (board patches, tiles, factory tiles, syndrome load against
+link and decoder, and the time budget), and `feasible_rejects_empty_board`, `feasible_accepts_skip`
+and `decoder_gate_binds` show it is neither trivial nor vacuous. `ge2021Syscalls` calibrates the
+syscall spec; `Feasible` charges one factory, and `FactoryModel.FeasibleWithBank` charges the whole
+bank.
+
+## Sources of the constants
+
+From GE2021 (arXiv:1905.09749, its `anc/estimate_costs.py`): the 1 µs cycle, the 10 µs reaction
+time, the patch footprint `2(d+1)²` physical qubits, `d = 27` at `n = 2048` and `p = 1e-3`, and the
+CCZ factory of 13 × 7 logical tiles at depth 5 (× `d` rounds). Not in the paper, and therefore ours:
+`syndromeBandwidth`, `decoderService` and `routingBandwidth`. The paper has no decoder-throughput or
+syndrome-bandwidth model: its classical decoding stack is the single reaction-time scalar, with no
+per-round decoding latency, no throughput, no backlog bound and no claim that decoding keeps up with
+the cycle; physical measurement is folded into the cycle and logical measurement into the reaction.
+Conclusions drawn from those three fields are this development's to defend. The paper also holds the
+reaction time constant as `d` varies, and its error scaling `0.1·(100p)^((d+1)/2)` (from Fowler et
+al.) presupposes a decoder that realises it.
+
+## Cycle model and scope
+
+A merge costs `d` rounds (inside `SysReport.totalCycles`). GE2021 instead charges one reaction per
+dependent measurement layer and has no rounds-per-merge constant; `reactionNs` is carried so that
+alternative is expressible, and `reaction_model_is_faster` records the gap per merge. There is no
+error budget: `d` is an input, not the output of an optimisation, and no distance-adequacy claim is
+made. The module is program-agnostic: nothing in it names a particular program.
+-/
 
 namespace FormalRV.QEC.Kernel.DeviceContract
 
@@ -109,7 +87,7 @@ def ge2021HW : Hardware :=
 
 theorem ge2021HW_ok : HardwareOK ge2021HW := ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §2. WALL CLOCK. -/
+/-! ## §2. Wall clock. -/
 
 /-- **RUNTIME IN NANOSECONDS.**  `d` rounds per merge is already inside `SysReport.totalCycles`
 (extraction cycles plus syscall latency); this converts cycles to time. -/
@@ -196,7 +174,7 @@ theorem decoder_gate_binds (M : Device) (S : SyscallSpec) (env : String → Nat)
   rintro ⟨-, -, -, -, hsvc, -⟩
   exact absurd hsvc (by decide)
 
-/-! ## §4. THE SYSCALL SPEC, CALIBRATED.
+/-! ## §4. The syscall spec, calibrated.
 
 `demoSyscalls` has `decodeLatency := fun r => r + 10`, which GROWS with the number of rounds
 submitted.  Both papers' reaction time is a CONSTANT regardless of syndrome volume.  This spec fixes
@@ -234,7 +212,7 @@ theorem demo_decode_latency_grew : demoSyscalls.decodeLatency 0 ≠ demoSyscalls
 theorem factory_footprint_is_the_papers :
     ge2021Syscalls.magicTiles .cczState = 91 ∧ 13 * 7 = 91 := ⟨rfl, rfl⟩
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean ge2021HW_ok
 #verify_clean wallClock_reads_cycles

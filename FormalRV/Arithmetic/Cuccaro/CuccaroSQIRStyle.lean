@@ -1,46 +1,31 @@
-/-
-  FormalRV.BQAlgo.CuccaroSQIRStyle — SQIR-style compute-CNOT-uncompute
-  comparator candidate.
-
-  Tick 49 / Recovery of SQIR/RCIR exact-budget construction.
-
-  CRITICAL DISCOVERY (Tick 49 source inspection of
-  `SQIR/examples/shor/ModMult.v`):
-  - **SQIR's actual `modmult_rev_anc n = 3 * n + 11`** (line 72 of
-    `ModMult.v`), NOT `2 * n + 1` as the Lean placeholder in
-    `SQIRPort/Shor.lean:4563` claims.
-  - The Lean comment at line 4560-4562 incorrectly says "the specific
-    RCIR implementation in Coq uses a similar linear-in-n count" —
-    the actual SQIR value is `3n + 11`, with `3` non-overlapping
-    n-bit registers + 2 designated flag bits at positions 0 and 1
-    + additional scratch.
-
-  Consequence: the "exact-budget" framing in Ticks 41-48 was based on
-  a too-tight Lean placeholder. The real SQIR budget gives substantial
-  room for a designated flag qubit.
-
-  SQIR's comparator01 (ModMult.v line 121-124):
-  ```
-  comparator01 n := (bcx 0; negator0 n); highb01 n; bcinv (bcx 0; negator0 n).
-  highb01 n := MAJseq n; bccnot (1 + n) 1; bcinv (MAJseq n).
-  ```
-  - Position 1 is the designated FLAG bit.
-  - `bccnot (1 + n) 1`: CNOT from the top carry (at position `1 + n`)
-    to the flag (position 1).
-  - The compute-CNOT-uncompute pattern: MAJseq forward, copy carry to
-    flag, MAJseq reverse.
-
-  This file ports the compute-CNOT-uncompute structure to our Cuccaro
-  Gate IR.  We:
-  - Define `cuccaro_MAJ_inv` (the gate-level inverse of MAJ).
-  - Define `cuccaro_maj_chain_inv` (the chain-level inverse).
-  - Prove the local MAJ inverse identity: `MAJ ; MAJ_inv = id`.
-  - Define `sqir_style_compareConst_candidate` matching SQIR's pattern,
-    parameterized over an explicit flag qubit position `flagPos`.
-  - Prove WellTyped (assuming `flagPos < dim`).
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
 import FormalRV.Shor.MainAlgorithm
+
+/-!
+# SQIR-style compute-CNOT-uncompute comparator on the Cuccaro adder
+
+This module ports the structure of SQIR's `comparator01` (`ModMult.v`) to the `Gate` IR: prepare
+`2^bits - N`, run the MAJ chain, copy the top carry to an external flag with a `CX`, then undo the
+chain and the preparation. It defines the inverses `cuccaro_MAJ_inv` and `cuccaro_maj_chain_inv`
+with the identity `cuccaro_maj_chain_followed_by_inv_eq_id`, the SQIR ancilla count
+`sqir_modmult_rev_anc n = 3 * n + 11` (exceeding the placeholder `SQIRPort.modmult_rev_anc` by
+`n + 10`), and the comparator `sqir_style_compareConst_candidate`. It proves the flag theorem
+`sqir_style_compareConst_candidate_flag` (`decide (N ≤ x)`, flag above the workspace) and the bundle
+`sqir_style_compareConst_candidate_clean`: well-typed at `3*bits + 11` qubits with the target, read
+register, carry-in and top carry all restored.
+
+## Source
+
+SQIR, `examples/shor/ModMult.v`: `modmult_rev_anc n = 3 * n + 11` (line 72), three non-overlapping
+`n`-bit registers, flag bits at positions 0 and 1, and scratch. Its comparator (lines 121-124) is
+
+    comparator01 n := (bcx 0; negator0 n); highb01 n; bcinv (bcx 0; negator0 n)
+    highb01 n      := MAJseq n; bccnot (1 + n) 1; bcinv (MAJseq n)
+
+with position 1 the flag and `bccnot (1 + n) 1` the copy of the top carry into it. Here the flag is the
+explicit qubit `flagPos`, which must lie outside the workspace; well-typedness needs `flagPos < dim`
+and `flagPos ≠ q_start + 2 * bits`.
+-/
 
 namespace FormalRV.Arithmetic
 
@@ -95,7 +80,7 @@ theorem cuccaro_maj_chain_inv_wellTyped
     · apply cuccaro_MAJ_inv_wellTyped
       all_goals omega
 
-/-! ## Tick 50 — SQIR-faithful ancilla count. -/
+/-! ## SQIR-faithful ancilla count. -/
 
 /-- **SQIR-faithful ancilla count** (Coq `ModMult.v` line 72).
 SQIR uses `3 * n + 11` ancilla qubits for `modmult_rev`, NOT the
@@ -118,9 +103,9 @@ theorem sqir_modmult_anc_diff_from_lean_placeholder (n : Nat) :
   unfold sqir_modmult_rev_anc FormalRV.SQIRPort.modmult_rev_anc
   omega
 
-/-! ## Tick 50 — Local at-position semantics for `cuccaro_MAJ_inv`.
+/-! ## Local at-position semantics for `cuccaro_MAJ_inv`.
 
-Analogous to the Tick 41 `cuccaro_MAJ_at_*` lemmas for `cuccaro_MAJ`. -/
+Analogous to the `cuccaro_MAJ_at_*` lemmas for `cuccaro_MAJ` (`CuccaroCorrectness`). -/
 
 /-- **MAJ_inv at the `a` wire.**  Composes CCX, CX c a, CX c b
 left-to-right; at position a only the CX c a step writes a new value. -/
@@ -158,7 +143,7 @@ theorem cuccaro_MAJ_inv_at_other
   simp only [Gate.applyNat_seq, Gate.applyNat_CX, Gate.applyNat_CCX, update]
   simp [h_qa, h_qb, h_qc]
 
-/-! ## Tick 50 — Local inverse identity: MAJ ; MAJ_inv = identity. -/
+/-! ## Local inverse identity: MAJ ; MAJ_inv = identity. -/
 
 /-- **Local inverse identity** (per position).  Applying MAJ followed by
 MAJ_inv to a state restores the original at every position. -/
@@ -195,7 +180,7 @@ theorem cuccaro_MAJ_followed_by_MAJ_inv_eq_id
       · rw [cuccaro_MAJ_inv_at_other a b c q hqa hqb hqc]
         exact cuccaro_MAJ_at_other a b c q hqa hqb hqc f
 
-/-! ## Tick 50 — Chain-level inverse identity.
+/-! ## Chain-level inverse identity.
 
 By induction on n, applying the n-step MAJ chain followed by its
 inverse is the identity at every position. -/
@@ -282,7 +267,7 @@ theorem sqir_style_compareConst_candidate_wellTyped
   · exact cuccaro_maj_chain_inv_wellTyped bits q_start dim h_workspace
   · exact cuccaro_prepareConstRead_wellTyped bits q_start (2^bits - N) dim h_workspace
 
-/-! ## Tick 51 — Frame lemmas for `cuccaro_maj_chain_inv`. -/
+/-! ## Frame lemmas for `cuccaro_maj_chain_inv`. -/
 
 /-- The inverse MAJ chain doesn't touch positions strictly above its
 support (i.e., `q ≥ q_start + 2*n + 1`). -/
@@ -319,7 +304,7 @@ theorem cuccaro_maj_chain_inv_frame_below
     apply ih
     omega
 
-/-! ## Tick 51 — `cuccaro_input_F` outside b-register is false. -/
+/-! ## `cuccaro_input_F` outside b-register is false. -/
 
 /-- For an input `cuccaro_input_F q_start false 0 x` with `x < 2^bits`,
 all positions strictly above `q_start + 2*bits` evaluate to `false`. -/
@@ -342,7 +327,7 @@ theorem cuccaro_input_F_above_eq_false
   · rw [if_neg hi_odd]
     simp [Nat.zero_testBit]
 
-/-! ## Tick 51 — Flag theorem.
+/-! ## Flag theorem.
 
 The SQIR-style candidate's output at `flagPos` equals
 `decide (N ≤ x)`, when the input is `cuccaro_input_F q_start false 0 x`
@@ -392,7 +377,7 @@ theorem sqir_style_compareConst_candidate_flag
   simp only [Gate.applyNat_seq] at h_carry
   exact h_carry
 
-/-! ## Tick 51 — Underflow polarity corollary. -/
+/-! ## Underflow polarity corollary. -/
 
 /-- **Underflow polarity**: negation of the flag gives `decide (x < N)`. -/
 theorem sqir_style_compareConst_candidate_underflow_flag
@@ -409,7 +394,7 @@ theorem sqir_style_compareConst_candidate_underflow_flag
   · push_neg at h
     simp [h.le, h, Nat.not_le.mpr h]
 
-/-! ## Tick 51 — Packaged comparator primitive (flag + WellTyped). -/
+/-! ## Packaged comparator primitive (flag + WellTyped). -/
 
 /-- **HEADLINE — packaged SQIR-style comparator primitive (flag-only).**
 Combines WellTyped at the SQIR-faithful dimension with the flag-copy
@@ -435,7 +420,7 @@ theorem sqir_style_compareConst_candidate_clean_flag
   · exact sqir_style_compareConst_candidate_flag bits q_start N x flagPos
       hN_pos hN hx h_flag_above
 
-/-! ## Tick 52 — `cuccaro_prepareConstRead` self-inverse.
+/-! ## `cuccaro_prepareConstRead` self-inverse.
 
 Each step of the prepare gate is a conditional X (self-inverse). The
 whole composition `P ; P` therefore reduces to the identity. -/
@@ -469,7 +454,7 @@ theorem cuccaro_prepareConstRead_self_inverse
   funext q
   exact cuccaro_prepareConstRead_self_inverse_at bits q_start c f q
 
-/-! ## Tick 52 — Locality of `cuccaro_maj_chain_inv`.
+/-! ## Locality of `cuccaro_maj_chain_inv`.
 
 The inverse MAJ chain operates only on positions in `[q_start, q_start
 + 2*bits]`.  Modifying the input at any position outside this workspace
@@ -571,7 +556,7 @@ theorem cuccaro_maj_chain_inv_commute_update_outside_workspace
           -- Apply IH with sub_p = p.
           exact ih (q_start + 2) f hflag_sub p (by omega) (by omega)
 
-/-! ## Tick 52 — Workspace restoration. -/
+/-! ## Workspace restoration. -/
 
 /-- **HEADLINE — workspace restoration (at-position).**  At any
 workspace position `q ∈ [q_start, q_start + 2*bits]`, the
@@ -694,7 +679,7 @@ theorem sqir_style_compareConst_candidate_top_carry_restored
   rw [cuccaro_input_F_at_a q_start (bits - 1) false 0 x]
   simp [Nat.zero_testBit]
 
-/-! ## Tick 52 — Fully clean comparator bundle. -/
+/-! ## Fully clean comparator bundle. -/
 
 /-- **HEADLINE — FULLY CLEAN SQIR-style comparator primitive.**
 At the SQIR-faithful dimension `3*bits + 11`:
@@ -742,7 +727,7 @@ theorem sqir_style_compareConst_candidate_clean
   · exact sqir_style_compareConst_candidate_top_carry_restored bits q_start N x
       flagPos hbits hN_pos hN hx h_flag_above
 
-/-! ## Tick 52 — Decoded target restoration corollary. -/
+/-! ## Decoded target restoration corollary. -/
 
 /-- **Decoded target restoration**: the decoded target register after
 the comparator equals `x`. -/
@@ -765,7 +750,7 @@ theorem sqir_style_compareConst_candidate_target_decode_restored
   rw [h_eq]
   exact Nat.mod_eq_of_lt hx
 
-/-! ## Tick 51 — WellTyped at SQIR-faithful dimension. -/
+/-! ## WellTyped at SQIR-faithful dimension. -/
 
 /-- **WellTyped at the SQIR-faithful dimension `sqir_modmult_rev_anc bits
 = 3 * bits + 11`.**  The SQIR-style candidate fits comfortably: it uses
@@ -780,36 +765,5 @@ theorem sqir_style_compareConst_candidate_wellTyped_sqir_dim
         (sqir_style_compareConst_candidate bits q_start N flagPos) :=
   sqir_style_compareConst_candidate_wellTyped bits q_start N flagPos
     (sqir_modmult_rev_anc bits) h_workspace h_flag h_distinct
-
-/-! ## Status note (Tick 49).
-
-Landed:
-- Discovery: SQIR's actual `modmult_rev_anc = 3 * n + 11`, much
-  larger than the Lean placeholder `2 * n + 1`. This means the
-  "exact-budget" framing of Ticks 41-48 was based on a too-tight
-  Lean placeholder.
-- `cuccaro_MAJ_inv`, `cuccaro_maj_chain_inv` definitions.
-- WellTyped for both.
-- `sqir_style_compareConst_candidate`: gate matching SQIR's
-  `comparator01` structure, parameterized by external flag position.
-- `sqir_style_compareConst_candidate_wellTyped`: WellTyped.
-
-NOT YET landed (next-tick work):
-- Local MAJ inverse identity: `MAJ ; MAJ_inv = id` (per position).
-  The proof requires either (a) computing the six-gate composition
-  symbolically with case analysis over (q, a, b, c) and Boolean
-  cases on `f a, f b, f c`, or (b) building `cuccaro_MAJ_inv_at_*`
-  lemmas analogous to `cuccaro_MAJ_at_*` from Tick 41.
-- Chain inverse identity (by induction on n using the local).
-- Workspace-restoration theorem for the SQIR-style candidate.
-- Flag-copy theorem.
-- Connection to the actual SQIR axiom dimension (would require
-  changing `modmult_rev_anc` Lean def to `3 * n + 11`, propagating
-  the change through `f_modmult_circuit`'s type).
-
-The current Lean infrastructure is now compatible with the SQIR
-construction once the budget mismatch is resolved at a higher
-level (either fix the Lean placeholder, or build a tighter custom
-modular multiplier). -/
 
 end FormalRV.Arithmetic

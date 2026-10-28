@@ -4,11 +4,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphFamily
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
 
+/-!
+# Numeric family of the parsed graph assertions
+
+This module shows that the parsed graph assertions of the `mxDescending` readout row denote the numeric
+family of the readout channel: `full_vector` evaluates a full-band ket, and `input_vector` and
+`output_vector` write the parsed `assumes` and `ensures` kets as sums over the spectator word `z` of the
+numeric graph labels (`input`, `output`) with coefficient `coefficient` and, on output, the readout sign
+over `√2^W`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! The parsed graph assertions denote the numeric family of the readout channel. -/
 
 namespace FormalRV.Audit.Gidney2025
 

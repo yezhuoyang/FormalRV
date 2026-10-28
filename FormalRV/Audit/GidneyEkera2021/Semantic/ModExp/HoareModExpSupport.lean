@@ -1,10 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoarePassResidue
 
 /-!
-Support comparison across complete source arithmetic passes. All physical maps are
-folds of the maintained loaded action; endpoint references come from the actual
-modular table equations. Discrepancies accumulate as finite counts before any norm
-or probability estimate is applied.
+# Support comparison across complete source arithmetic passes
+
+This module compares supports across complete source arithmetic passes. The pass acts as a finite
+permutation derived from its proved action (`passPermutation`, `passPermutation_basis`), the endpoint
+references come from the modular table equations, and discrepancies accumulate as finite counts before
+any norm or probability estimate (`pass_image_discrepancy`). The two passes have at most four endpoint
+discrepancies per source window and spectator label (`two_pass_support_discrepancy`), so the first
+pass's error is carried through the second as a support count, not as a vector norm.
 -/
 
 set_option autoImplicit false

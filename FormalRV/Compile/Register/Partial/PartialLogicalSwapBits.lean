@@ -1,8 +1,15 @@
 import FormalRV.Compile.Register.Partial.PartialLogicalSwap
 import FormalRV.Compile.Register.Inventory.InventoryBlockChart
 
-/-! The explicit exchange chart swaps only bound source/storage bits. These formulas expose
-the source holes and hidden storage needed in the zero-shadow partial-trace calculation. -/
+/-!
+# Bit laws of the source/storage exchange chart
+
+This module shows that the explicit exchange chart swaps only bound source/storage bits. It defines the
+chart `index` and wire map `wire` and proves `bit`, `active_wire`, `hidden_wire`, `source_bit` and
+`storage_bit`. These formulas expose the source holes and hidden storage needed in the zero-shadow
+partial-trace calculation.
+-/
+
 namespace FormalRV.Compile.PartialLogicalSwapBits
 
 open PartialLogicalLayout PartialLogicalSwap SystemTensorEmbedding SystemTensorPermutation

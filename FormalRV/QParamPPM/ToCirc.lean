@@ -1,96 +1,57 @@
-/-
-  FormalRV/QParamPPM/ToCirc.lean — **THE PPM LEAVES, AS CIRCUITS.**
-
-  THIS IS THE INTERPRETATION `Circ.toBaseCom` LOWERS.  It is NOT a second lowering.
-
-  A PREVIOUS ATTEMPT (`toBaseComP`, deleted in `c33d42e5`) MIRRORED `Circ.toBaseCom` ARM FOR
-  ARM, and the owner's correction named why that was wrong twice over: it breaks the standing
-  one-canonical-path rule, and **a mirror agrees with its original BY CONSTRUCTION**, so its
-  agreement theorem carried almost no physics — its own audit had to record that it interpreted no
-  PPM-specific leaf at all.
-
-  SO THE ARROW GOES `QParamPPMAST → Circ`, AND `Circ.toBaseCom` IS REUSED VERBATIM.  There is exactly
-  one lowering into `BaseCom` in this repo and this file does not add another.  Every arm below is
-  either a LEAF INTERPRETATION — the physics — or a structure-preserving passthrough that says
-  nothing.
-
-  AND THE COMPOSITE IS NOT THE IDENTITY, which is what makes the eventual agreement theorem
-  worth stating.  `Circ.toQParamPPMAST` then `compileGates` then `injectT` turns an `H` into a
-  measurement gadget against a `|Y+>` ancilla; `toCirc` sends THAT to a circuit of measurements and
-  conditional Paulis, not back to `H`.  Proving the two agree on the data wires IS the
-  H-teleportation identity, not a rearrangement.
-
-  ## EVERY LEAF INTERPRETATION HERE IS VALIDATED NUMERICALLY BEFORE IT IS WRITTEN
-
-  `.recycle_design/validate_ppm_leaf_circuits.py`, against exact operators and state vectors,
-  sharing no code with this tree:
-
-  | leaf | interpretation | evidence |
-  |---|---|---|
-  | `measP P dst` | basis-change ; CNOT ladder onto a `\|0>` ancilla ; measure it ; undo | §G — 216/216 vs the exact projector `(I ± P)/2`, Born agreeing to 5.6e-16, ancilla returned to `\|0>` exactly |
-  | `prepMagic .tState a` | `H ; T` from `\|0>` | §H |
-  | `prepMagic .yState a` | `H ; S` from `\|0>` | §H |
-  | `frameP P` | the Pauli product itself | §I |
-  | `Z`, `Y`, `S`, `T` from `Circ` | `Circ` has no `Z`/`Y`/`S`/`T` gate; each is built from `Rz`, whose angle is always NEGATIVE | §I + the decomposition check |
-
-  FOUR NEGATIVE CONTROLS FIRE (§J): dropping the un-basis-change, dropping one ladder rung, and
-  starting the measurement ancilla in `\|1>` or `\|+>` all break the check.  **The `\|0>` ancilla is a
-  PRECONDITION of the interpretation, not a detail** — `MeasAncZero` below states it.
-
-  ## THE LEAVES THIS REFUSES — read this before believing any theorem stated over it
-
-  `.rot`, `.ppmRot`, `.frameC`, `.prepMagic .cczState`, `.call`.
-
-  THE AUDIT THAT MATTERS IS MEASURED, NOT ASSERTED.  `scripts/lean_checks/CheckPPMToCircCoverage.lean` walks
-  all fourteen artifacts — every gadget body and every program, 227 units — and counts them:
-
-      rot        0     every rotation was compiled; `injectT` ran everywhere
-      frameC     0     the π/4 repair holds corpus-wide
-      cczState   0
-      ppmRot    13     OCCURS
-      call     316     OCCURS
-
-      199/227 units translate, via `toCircFresh` (§5c) — and SOUNDLY, see below
-
-  **THE HISTORY OF THAT NUMBER IS THE POINT, SO IT IS KEPT.**  `toCirc` reached 199/227 while
-  only **14/227** were sound: `recOf` does not freshen the `m` slot, so a program writing `m[0]`
-  twice produced a circuit whose second `when m[0]` reads the XOR of both outcomes.  I headlined
-  199 as if reach were correctness; it was not.
-
-  §5c FIXED IT rather than only detecting it.  `toCircFresh` allocates a distinct slot per site
-  and a distinct BLOCK per loop trip — the slot index is an EXPRESSION IN THE BINDER — restoring
-  the sound reach to the full 199/227.
-
-  AND THE FRESHNESS IS MEASURED ON THE PRODUCED CIRCUIT, not argued from the allocator's shape:
-  `scripts/lean_checks/CheckFreshSlotsDisjoint.lean` unrolls every loop at `n = 3` and counts record writes —
-  **1118 writes, 1118 distinct slots**, against 1428-into-30 before.  Its self-test shows the
-  checker distinguishing a binder-free slot (3 writes, 1 slot) from a binder-indexed one (3, 3),
-  and the three LIBRARY files are labelled VACUOUS rather than counted as passes.
-
-  `toCirc`/`toCircChecked` are kept only so the census can measure the two against each other.
-  **New consumers should call `toCircFresh`.**
-
-  AN EARLIER DRAFT OF THIS HEADER CLAIMED "none of them occurs in the compiled corpus".  THAT
-  WAS FALSE and the census above is what refuted it — the exact reason the audit is a script and
-  not a sentence.  The two that occur are different in kind:
-
-  * `.call` is STRUCTURAL.  `Circ.toBaseCom` refuses an un-inlined call too, so this arrow is no
-    narrower than the rail it feeds, and `inlineCalls` (§4b) removes it wherever the gadget
-    resolves.  What remains is `Lookup`/`LookupLegacy`, whose `unaryQROMSegCoh` calls ITSELF —
-    a recurrence, bounded by fuel, and reported rather than hidden.
-  * `.ppmRot` is PHYSICAL and must stay refused.  A rotation at SYMBOLIC depth has no exact
-    Clifford+T form (`ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT`), so any circuit
-    written for it would be fabricated.  Those 13 units cannot reach `BaseCom`, and that is a fact
-    about the mathematics rather than a gap in this file.
-
-  `rot`/`frameC` reading zero are the REGRESSION DETECTORS: a nonzero `rot` would mean `injectT`
-  did not run, and a nonzero `frameC` would mean the π/4 repair regressed.  This walk is independent
-  of `frameRefusals` — a different traversal over the parsed artifact — so the two agreeing is
-  evidence rather than a tautology.
--/
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParam.ExprBounds
 import FormalRV.Shor.Program.GateLangLower
+
+/-!
+# PPM leaves as `Circ` circuits
+
+This module interprets the PPM leaves as `Circ` circuits, so that a `QParamPPMAST` program reaches
+`BaseCom` through the one lowering `Circ.toBaseCom`. It maps wires and records (`wireOf`, `recOf`),
+defines the gates `Circ` lacks, lowers frames, Pauli-product measurements (`measPCircAtWire`), gates and
+preparations, and assembles `toCirc`, with call inlining (`toCircInlined`) and `toBaseComVia`. It states
+the preconditions (`MeasAncZero`, `PrepFromZero`, `mSlotsSingleAssigned`), shows that `toCirc` alone does
+not meet slot freshness, and supplies the freshening `toCircFresh` that follows the allocator's
+discipline.
+
+## Design
+
+There is one lowering into `BaseCom`: this file builds the arrow `QParamPPMAST → Circ` and reuses
+`Circ.toBaseCom` verbatim. Every arm is either a leaf interpretation (the physics) or a
+structure-preserving passthrough. The round trip through `Circ.toQParamPPMAST`, gate compilation and
+T injection is not the identity: an `H` becomes a measurement gadget against a `|Y+>` ancilla, which
+this arrow sends to measurements and conditional Paulis. An agreement theorem on the data wires is
+therefore the H-teleportation identity, not a rearrangement.
+
+## Leaf interpretations
+
+- `measP P dst`: basis change to `Z`, a CNOT parity ladder onto a `|0>` ancilla, measure it, then undo
+  the ladder and the basis change; this is the projector `(I ± P)/2` and returns the ancilla to `|0>`.
+- `prepMagic .tState` / `.yState`: `H ; T` / `H ; S` from `|0>`; `.cczState` is `H, H, CCX, H` on three
+  sites, and `prepAutoCcz` prepares the nine-site resource.
+- `frameP P`: the Pauli product itself.
+- `Z`, `S`, `T`: `Circ` has only `Rz`, whose angle `Circ.toBaseCom` reads as negative, so the positive
+  gates are composites (§2).
+
+The `|0>` starting states are preconditions on the input (`MeasAncZero`, `PrepFromZero`), not
+details; `toCircFresh` discharges the preparation one by emitting a reset first.
+
+## Refused leaves
+
+`.rot`, `.ppmRot`, `.frameC`, `.parityC` and an un-inlined `.call` translate to `none`. `.call` is
+structural: `Circ.toBaseCom` refuses it too, and `inlineCalls` removes it wherever the gadget resolves,
+with fuel bounding the recursion (a lookup gadget calls itself). `.ppmRot` is physical: a rotation at
+symbolic depth has no exact Clifford+T form, so any circuit written for it would be fabricated. A
+surviving `.rot` or `.frameC` would mean T injection did not run or the π/4 frame repair regressed.
+
+## Audits
+
+`scripts/lean_checks/CheckPPMToCircCoverage.lean` walks every corpus gadget body and program and counts
+the refusals by leaf kind; the `rot` and `frameC` counts are regression detectors, and the walk is
+independent of `frameRefusals`. `scripts/lean_checks/CheckFreshSlotsDisjoint.lean` checks slot
+freshness on the produced circuit (loops unrolled, one distinct slot per record write). `toCirc` and
+`toCircChecked` are kept so the census can compare them with `toCircFresh`; new consumers should call
+`toCircFresh`.
+-/
 
 namespace FormalRV.QParamPPM.ToCirc
 
@@ -99,7 +60,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent (GateS)
 open FormalRV.PPM.Prog (PKind)
 
-/-! ## §1. THE WIRE AND RECORD MAPS.
+/-! ## §1. The wire and record maps.
 
 **`anc` MUST NOT MOVE UNDER A PLACEMENT, AND `Circ.embed` CANNOT EXPRESS THAT.**  `PReg.offset`
 discards the offset for `anc` — a resource site is not one of the program's own qubits, and an
@@ -127,7 +88,7 @@ def recOf (mBase : GExpr) (s : CSite) : GExpr :=
   | .c => s.idx
   | .m => .add mBase s.idx
 
-/-! ## §2. THE GATES `Circ` DOES NOT HAVE.
+/-! ## §2. The gates `Circ` does not have.
 
 `Circ`'s only phase gate is `Rz q k`, and `Circ.toBaseCom` reads it as `BaseUCom.Rz (-(π/2^k))` —
 **the angle is always NEGATIVE**.  So `Z`, `S` and `T` all have to be built, and each is only equal
@@ -138,12 +99,11 @@ identities up to phase. -/
 
 /-- `Z q` — `Rz q 0` carries angle `-π`.
 
-**CORRECTED 2026-08-25: THIS IS `σz` EXACTLY, NOT `i·Z`.**  The old note read "i.e. `i·Z`",
-which is right for the SYMMETRIC convention `Rz θ = diag(e^{−iθ/2}, e^{iθ/2})` — but this repo's
-`BaseUCom.Rz lam = UCom.app1 (U_Rz lam)` with `U_Rz lam = R 0 0 lam` gives
-`rotation 0 0 lam = diag(1, e^{i·lam})`, so at `lam = −π` it is `diag(1,−1) = σz` on the nose.
-Proved: `PPM.Proofs.QuarterRotGadget.rot_zGate`.  ⇒ **no phase is spent here and none needs
-chasing**; the §2 header's "up to GLOBAL phase" is a safe over-statement for these two gates. -/
+It is `σz` exactly, not `i·Z`.  `i·Z` would be right for the symmetric convention
+`Rz θ = diag(e^{−iθ/2}, e^{iθ/2})`, but this repo's `BaseUCom.Rz lam = UCom.app1 (U_Rz lam)` with
+`U_Rz lam = R 0 0 lam` gives `rotation 0 0 lam = diag(1, e^{i·lam})`, so at `lam = −π` it is
+`diag(1,−1) = σz`.  No phase is spent here; the §2 header's "up to global phase" is a safe
+over-statement for these two gates. -/
 def zGate (q : GExpr) : Circ := .Rz q (.lit 0)
 
 /-- `S† q` — `Rz q 1` carries angle `-π/2`, and by the same convention it is `S†` EXACTLY
@@ -167,7 +127,7 @@ def pauliGate (w : GExpr) : PKind → Circ
   | .z => zGate w
   | .y => .seq (zGate w) (.X w)
 
-/-! ## §3. THE LEAF INTERPRETATIONS. -/
+/-! ## §3. The leaf interpretations. -/
 
 /-- `frameP P` — **the frame IS applied.**  Deferring a Pauli frame instead of applying it is an
 implementation choice that does not change the channel, so the honest interpretation is the Pauli
@@ -241,8 +201,7 @@ clear a wire, so on their own this is a condition on the input state, exactly as
 
 **AND ON THE SECOND USE IN A GADGET THAT CONDITION IS FALSE.**  A `quarterRot` ENDS by measuring
 `anc[0]` in the X basis, leaving it in `|±>`; every `prepare` in a gadget targets the SAME wire
-`ancBase + a`.  Measured 2026-08-25
-(`.recycle_design/validate_quarterrot_ancilla_reuse.py`): one `quarterRot` from a clean ancilla
+`ancBase + a`.  Measured numerically: one `quarterRot` from a clean ancilla
 realises `S` to 1.1e-16 and `Z,X,Z` with the ancilla reset realises `H` to 1.7e-16, but `Z,X,Z`
 REUSING one wire leaves the data qubit **MAXIMALLY MIXED**.
 ⇒ `allocCircAt` now emits `Circ.mzInto` (measure-and-flip, i.e. a RESET) before these gates, so the
@@ -250,9 +209,8 @@ precondition is DISCHARGED BY THE EMITTER rather than assumed.  `PrepFromZero` i
 `toCircAt` — the non-allocating arrow, which has no slot counter and so cannot afford a reset — still
 needs it.  **Use `toCircFresh`.**
 
-`.cczState` IS REFUSED.  A `|CCZ>` resource is a THREE-qubit state and `prepMagic` names ONE
-wire, so there is nothing here to write that would be true.  Refusing is the correct semantics; the
-IR would have to name the other two wires first.  No corpus artifact prepares one. -/
+`.cczState` is the THREE-qubit `|CCZ>` state on the sites `a, a+1, a+2`: `H, H, CCX, H` from
+`|000>`, under the same precondition on each site. -/
 def prepCirc (ancBase a : GExpr) : MagicSpecies → Option Circ
   | .tState   => some (.seq (.H (.add ancBase a)) (tGate (.add ancBase a)))
   | .yState   => some (.seq (.H (.add ancBase a)) (sGate (.add ancBase a)))
@@ -294,7 +252,7 @@ def prepAutoCirc (ancBase a : GExpr) : Circ :=
   .seq (.seq (.H s0) (.seq (.H s1) (.seq (.CCX s0 s1 s2) (.H s2))))
     (.seq (autoPairCirc s3 s4 s1 s2) (.seq (autoPairCirc s5 s6 s0 s2) (autoPairCirc s7 s8 s0 s1)))
 
-/-! ## §4. THE ARROW. -/
+/-! ## §4. The arrow. -/
 
 /-- **`QParamPPMAST → Circ`, at an accumulated placement offset.**
 
@@ -308,7 +266,7 @@ THE FIVE REFUSALS ARE DELIBERATE AND EACH HAS A REASON:
   corpus artifact cannot contain one.
 * `.frameC` — an S-type Clifford frame.  Nothing emits one since the π/4 repair, `frameRefusals`
   forbids it, and giving it a circuit here would resurrect the constructor by the back door.
-* `.prepMagic .cczState` — see `prepCirc`.
+* `.parityC` — a record parity: `Circ` has no classical record write to interpret it by.
 * `.call` — `Circ.toBaseCom` refuses an un-inlined call too, so this is the rail's existing
   boundary rather than a new one.  Inline with `QParamPPMAST.substE` first. -/
 def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option Circ
@@ -341,7 +299,7 @@ def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option
       (toCircAt ancBase mBase measAnc off b).map (Circ.forRangeH v lo hi)
   | off, .forRangeDown v hi b =>
       (toCircAt ancBase mBase measAnc off b).map (Circ.forRangeDown v hi)
-  -- the five refusals
+  -- the other four refusals
   | _,   .rot _                 => none
   -- THE SIGN IS INERT HERE ONLY BECAUSE `.ppmRot` HAS NO CIRCUIT IMAGE AT ALL.  `Circ`'s one
   --   rotation gate is `Rz q k`, whose angle this repo fixes as NEGATIVE (`zGate = Rz q 0`,
@@ -356,7 +314,7 @@ def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option
 def toCirc (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Option Circ :=
   toCircAt ancBase mBase measAnc (.lit 0) p
 
-/-! ## §4b. INLINING, BECAUSE `.call` IS WHERE THE COVERAGE ACTUALLY STOPS.
+/-! ## §4b. Inlining, because `.call` is where the coverage actually stops.
 
 Measured before this existed (`scripts/lean_checks/CheckPPMToCircCoverage.lean`): **93 of 227 corpus units
 translated**, and the refusal census said `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`,
@@ -422,7 +380,7 @@ noncomputable def toBaseComVia (aenv : ArrEnv) (dim : Nat) (ancBase mBase measAn
     (env : VarEnv) (p : QParamPPMAST) : Option (FormalRV.Framework.BaseCom dim) :=
   (toCirc ancBase mBase measAnc p).bind (fun c => c.toBaseCom aenv dim env 0)
 
-/-! ## §5. THE PRECONDITIONS, STATED.
+/-! ## §5. The preconditions, stated.
 
 Neither can be enforced by a translation — both are conditions on the INPUT STATE — so they are
 written down as predicates a consumer must discharge, in the same spirit as `Circ.toBaseCom`'s
@@ -435,7 +393,7 @@ def MeasAncZero (measAnc : Nat) (f : Nat → Bool) : Prop := f measAnc = false
 /-- **A PREPARED RESOURCE WIRE STARTS IN `|0>`.**  `H ; T` is `|T>` only from `|0>`. -/
 def PrepFromZero (w : Nat) (f : Nat → Bool) : Prop := f w = false
 
-/-! ## §5b. **THE SLOT-FRESHNESS PRECONDITION — AND `toCirc` ALONE DOES NOT MEET IT.**
+/-! ## §5b. The slot-freshness precondition — and `toCirc` alone does not meet it.
 
 **THE DEFECT, IN ONE LINE.**  `recOf` sends `m[k]` to the FIXED wire `mBase + k`.
 `Circ.toBaseCom` implements a record write as an `X` on that wire — an XOR into a slot presumed to
@@ -515,7 +473,7 @@ def toCircInlinedChecked (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measA
     (p : QParamPPMAST) : Option Circ :=
   toCircChecked ancBase mBase measAnc (inlineCalls genv fuel p)
 
-/-! ## §5c. **THE FRESHENING — `alloc`'s DISCIPLINE, MADE SYMBOLIC.**
+/-! ## §5c. The freshening — `alloc`'s discipline, made symbolic.
 
 §5b said `alloc` freshens and this arrow does not.  This section closes that.
 
@@ -630,13 +588,13 @@ def allocCircAt (ancBase mBase measAnc : GExpr) :
               (.ite (q.subst [(v, .lit k)]) (.cif (s.idx.subst [(v, .lit k)]) (.X wire)) .skip)) .skip,
             .add base (.lit 1), (dst.idx, wire) :: cm)
       | _, _, _ => none
-  -- **THE RESET IS THE FIX OF 2026-08-25 — see §5c.**  `prepCirc` is only faithful from `|0>`,
-  --   and a `quarterRot` ENDS by measuring `anc[0]` in the X basis, so from the SECOND `prepare` in
-  --   a gadget the precondition was violated and the lowering computed something else.  Measured:
-  --   `nparH`'s data qubit came out MAXIMALLY MIXED.  The reset consumes ONE freshly allocated
-  --   record slot, exactly as a `.measP` site does — which is why `mWidth` counts this arm too.
-  -- The binding is deliberately NOT added to `cm`: this record is the emitter's, no source `when`
-  --   can name it, and binding it could SHADOW a real `m[k]`.
+  -- The reset (§5c): `prepCirc` is only faithful from `|0>`, and a `quarterRot` ends by measuring
+  --   `anc[0]` in the X basis, so without a reset the second `prepare` in a gadget would start
+  --   from a non-`|0>` ancilla (`nparH`'s data qubit would come out maximally mixed).  The reset
+  --   consumes one freshly allocated record slot, as a `.measP` site does, which is why `mWidth`
+  --   counts this arm too.
+  -- The binding is not added to `cm`: this record is the emitter's, no source `when` can name
+  --   it, and binding it could shadow a real `m[k]`.
   | _,   base, cm, .prepMagic sp a =>
       if sp == .cczState then
         -- three sites, three resets, three emitter records
@@ -872,15 +830,14 @@ example : toCircChecked (.lit 100) (.lit 200) (.lit 99) twoQuarters = none := by
 example : toCircFresh (.lit 100) (.lit 200) (.lit 99) twoQuarters
         ≠ toCirc (.lit 100) (.lit 200) (.lit 99) twoQuarters := by decide
 
-/-- **THE SLOT WIDTH IS COUNTED SYMBOLICALLY** — a loop body's width multiplies the trip count,
+/-- The slot width is counted symbolically — a loop body's width multiplies the trip count,
 which is what makes the per-trip block disjoint.
 
-**THESE THREE NUMBERS MOVED ON 2026-08-25 (2→3, 6→9, 10→15) AND THAT IS THE FIX LANDING.**  A
-`quarterRot` is `prepMagic ; measP ; measP ; cond ; cond`, and the `prepMagic` now carries an
-ancilla RESET (§5c), which is a measurement and therefore costs a slot.  `injectT` at `neg = true`
-is `prepMagic ; measP ; measP ; cond ; cond(quarterRot) ; quarterRot` = `1 + 2 + 3 + 3`.
-THESE PINS ARE WHY THE FIX IS SAFE: forgetting `mWidth`'s new arm would have left every loop
-stride too short, and `toBaseCom`'s XOR would have cancelled the trips in pairs — silently. -/
+A `quarterRot` is `prepMagic ; measP ; measP ; cond ; cond`, and the `prepMagic` carries an
+ancilla reset (§5c), which is a measurement and therefore costs a slot: width 3.  `injectT` at
+`neg = true` is `prepMagic ; measP ; measP ; cond ; cond(quarterRot) ; quarterRot` = `1 + 2 + 3 + 3`.
+Without `mWidth`'s `prepMagic` arm every loop stride would be too short, and `toBaseCom`'s XOR
+would cancel the trips in pairs. -/
 example : (mWidth (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)).eval [] [] = 3 := by decide
 example : (mWidth ((rotToPPM (.lit 0) ⟨true, .lit 3, dz⟩))).eval [] [] = 9 := by decide
 example : (mWidth (.forRange "i" (.lit 0) (.var "n")
@@ -899,7 +856,7 @@ private def loopBody : QParamPPMAST := quarterRot (.lit 0) 0 1 ⟨false, .lit 2,
 private def loopSlot (i : Nat) : Nat :=
   ((GExpr.add (.lit 200) (.add (.lit 0) (.mul (.sub (.var "i") (.lit 0)) (mWidth loopBody))))).eval
     [("i", i)] []
--- STRIDE 3, NOT 2, SINCE 2026-08-25 — the `prepMagic` reset takes a slot (§5c).
+-- Stride 3, not 2: the `prepMagic` reset takes a slot (§5c).
 example : loopSlot 0 = 200 := by decide
 example : loopSlot 1 = 203 := by decide
 example : loopSlot 2 = 206 := by decide

@@ -1,9 +1,12 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordPartition
 
 /-!
-The projector for a parsed classical band uses the maintained context's record base.
-Gadget-call contexts with absolute record slots and whole-block contexts are related only
-when their bases agree. These bridges preserve that premise explicitly.
+# Record base placement of parsed classical bands
+
+The projector for a parsed classical band uses the context's record base. Gadget-call contexts with
+absolute record slots and whole-block contexts are related only when their bases agree, and these
+bridges keep that premise explicit: `range_record_wires`, `range_record_projector`,
+`absolute_record_projector`, `block_record_base` and `positive_block_base_not_absolute`.
 -/
 
 set_option autoImplicit false

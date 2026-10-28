@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundParse
 
 /-!
-The round row's parsed kets as vectors (its `ensures` coefficient is the member's
-amplitude times `(-1)^(l3PhaseRound + Σ_k saved bits)`), and their rest wires (none for the
-`assumes`, the round's record band for the `ensures`).
+# Round row's parsed kets as vectors
+
+This module reads the round row's parsed kets as vectors (`rd_in_vector`, `rd_out_vector`; the `ensures`
+coefficient `sgnR` is the member's amplitude times `(-1)^(l3PhaseRound + Σ_k saved bits)`, `rd_sign_value`),
+and their rest wires: none for the `assumes` (`rd_in_rest`), the round's record band for the `ensures`
+(`rd_out_rest`).
 -/
 
 set_option autoImplicit false

@@ -1,44 +1,46 @@
-/-
-  FormalRV.QEC.Kernel.Residency
-  ─────────────────────────────
-  **THE BOARD.**  How many logical patches must be resident at once for a program to run.
-
-  ## WHY THIS MODULE EXISTS
-
-  `Resource.progPeakTiles` reports the routing corridor plus the factory bank, and nothing else,
-  because no arm of `Compile.compileStmt` emits `QECStmt.alloc`.  So the data register has never been
-  in the tile count, and `Audit.physQubits` has never been a board figure — it is a corridor figure
-  wearing a board's name.  §5 states that as a THEOREM (`noAlloc_ledger_id`) rather than as prose.
-
-  Resident-patch count is the quantity BOTH Gidney papers multiply to get their space figure
-  (`physical = logical_qubits · 2(d+1)²`) and it is the numerator of their topological error, so
-  without it no code distance is ever forced.  It is pure allocation arithmetic over the AST — it
-  imports no probability and no `Kern`, so it is neither fault-tolerance reasoning (out of scope) nor
-  a breach of the deliberate `Resource`/`Exec` firewall.
-
-  ## PATCHES, NEVER CELLS — AND WHY THAT IS NOT A LIMITATION
-
-  `QECStmt.free` is NULLARY: it retires "the most recently allocated patch" (`live.tail`).  So when a
-  `free`'s matching `alloc` lies in a different fragment, the retired patch's FOOTPRINT is not
-  recoverable from the syntax.  **No purely syntactic walk can report a cell figure**, and a design
-  that tries will either double-count or silently drop the footprint.
-
-  This costs nothing, because both papers work in logical qubits times a per-patch constant, which is
-  exactly a patch count.  Cells are `patchQubits d` away, applied ONCE, at the audit.
-
-  ## THE THREE-FIELD SUMMARY, AND WHY TWO FIELDS ARE NOT ENOUGH
-
-  A block is summarised by `⟨need, give, rise⟩`: patches it demands at entry, patches it leaves, and
-  its peak ABOVE the entry level.  A summary carrying only a rise is unsound, and the witness is
-  `drainRefill` (§4): three `free`s then three `alloc`s, which rises zero above its entry level and
-  is perfectly balanced, yet cannot run at all on an empty board.  A rise-only walk reports `0` and a
-  balanced-body law then PROVES the `0`.  `need` is exactly the quantity that is missing, and
-  `boardPatches = need + rise` is the figure an admission test must gate on.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §6.
--/
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Resident-patch ledger of a kernel program
+
+This module computes how many logical patches must be resident at once for a `QECProg` to run. A
+block is summarised by a `Ledger` `⟨need, give, rise⟩` (patches demanded at entry, patches left at
+exit, peak above the entry level), composed sequentially by `Ledger.comp`; `progLedger` walks the
+program and `progBoardPatches` (`need + rise`) is the board figure. It proves the ledger laws
+(`comp_assoc`, `comp_id_right`, `progLedger_wf`), the loop laws `ledgerOver_balanced` and
+`ledgerOver_drift`, and `noAlloc_ledger_id` and `noAlloc_board_zero`: a program with no `alloc` or
+`free` has the identity ledger and a board of zero patches. The control `drainRefill` (three `free`s
+then three `alloc`s, ledger `⟨3, 3, 0⟩`) shows why a summary carrying only the rise is unsound. The
+walk counts patches rather than cells because a nullary `free` does not determine the footprint it
+retires.
+
+## Why the board figure is needed
+
+No arm of `Compile.compileStmt` emits `QECStmt.alloc`, so `Resource.progPeakTiles` sees only the
+routing corridor (`request`) and, in the audit, the factory bank: the data register is not in the
+tile count and the audit's `physQubits` is a corridor figure, not a board figure. §5 states this as
+`noAlloc_ledger_id` and `noAlloc_board_zero`. The resident-patch count is what both Gidney papers
+multiply to get their space figure (`physical = logical qubits · 2(d+1)²`) and the numerator of
+their topological error, so without it no code distance is forced. It is pure allocation
+arithmetic over the AST, importing no probability and no `Kern`, so it is not fault-tolerance
+reasoning and does not cross the `Resource`/`Exec` separation.
+
+## Patches, not cells
+
+`QECStmt.free` retires the most recently allocated patch (`live.tail` in the reference monitor),
+so when its matching `alloc` lies in another fragment the retired footprint is not recoverable
+from the syntax, and a cell-level walk would double-count or drop it. This costs nothing: both
+papers work in logical qubits times a per-patch constant, so physical qubits are one
+multiplication by `patchQubits d` away.
+
+## Why three fields
+
+A rise-only summary is unsound: `drainRefill` rises zero above its entry level and is balanced,
+yet cannot run on an empty board. A rise-only walk reports `0` and a balanced-body loop law then
+proves that `0`. `need` is the missing quantity, and `progBoardPatches = need + rise` is the figure
+an admission test must gate on.
+-/
 
 namespace FormalRV.QEC.Kernel.Residency
 
@@ -80,7 +82,7 @@ level just large enough to satisfy the block's demand.  This — not `rise` — 
 must compare against `Device.maxPatches`. -/
 def Ledger.boardPatches (x : Ledger) : Nat := x.need + x.rise
 
-/-! ## §2. THE LAWS OF THE LEDGER. -/
+/-! ## §2. The laws of the ledger. -/
 
 /-- **WELL-FORMEDNESS.**  A block cannot END higher than it PEAKED: exit level `give - need` is at
 most the peak `rise`.
@@ -199,7 +201,7 @@ a rewrite rather than a `whnf` through the whole compiled program. -/
 @[simp] theorem progLedger_stmt (env : String → Nat) (s : QECStmt) :
     progLedger env (.stmt s) = stmtLedger s := rfl
 
-/-! ### EVERY LEDGER THE WALK BUILDS IS WELL-FORMED.
+/-! ### Every ledger the walk builds is well-formed.
 
 So the `Ledger.Wf` hypothesis on `comp_id_right` is always dischargeable at a real program, and the
 junk value `⟨0,5,0⟩` is unreachable rather than merely unwanted. -/
@@ -260,7 +262,7 @@ theorem ledgerOver_drift (start n g r : Nat) (f : Nat → Ledger) (hwf : g ≤ r
       simp only [Ledger.comp, Ledger.mk.injEq, Nat.succ_mul]
       refine ⟨by omega, by omega, by omega⟩
 
-/-! ## §5. THE DEFECT, AS A THEOREM. -/
+/-! ## §5. The defect, as a theorem. -/
 
 /-- Does this program ever touch the board? -/
 def touchesBoard : QECProg → Bool
@@ -356,7 +358,7 @@ theorem touchesBoard_separates :
     touchesBoard drainRefill = true
       ∧ touchesBoard (.stmt (.extract (.lit 25))) = false := ⟨rfl, rfl⟩
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean id_wf
 #verify_clean comp_wf

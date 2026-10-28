@@ -1,30 +1,20 @@
-/-
-  FormalRV.SQIRPort.TotientFactorialBound
-
-  A sharper totient lower bound than `phi_n_over_n_lowerbound_proved`, by the same elementary
-  argument carried one step further:
-
-      φ(r) / r  ≥  1 / invFact N        for 0 < r ≤ N,
-
-  where `invFact N` is the largest `k` with `k! ≤ N` (written as a count, the form the
-  specification row of `Shor.prog` prints).
-
-  1. `primeFactors_totient_product_ge` (`TotientLowerBound`): `φ(r)/r ≥ 1/(ω + 1)`, `ω` the number
-     of distinct prime factors of `r`.
-  2. New here: the product of `ω` distinct numbers `≥ 2` is at least `(ω + 1)!`, because the
-     largest of them is at least `ω + 1`.  The distinct prime factors of `r` divide `r`, so
-     `(ω + 1)! ≤ r ≤ N`.
-  3. Hence every `k ≤ ω + 1` has `k! ≤ N`, and `ω + 1 ≤ invFact N`.
-
-  `phi_n_over_n_lowerbound_proved` stops at `ω ≤ log₂ r` and then weakens `1/(log₂ N + 1)` to
-  `e⁻²/(log₂ N)⁴`.  At a 2048-bit `N` that is `7.7·10⁻¹⁵`; `1/(log₂ N + 1)` is `4.9·10⁻⁴`; and
-  `invFact N = 300`, so the bound here is `1/300 = 3.3·10⁻³` (`invFact_le_of_lt_factorial`).
--/
-
 import FormalRV.Shor.OrderFinding.TotientLowerBound
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Data.Finset.Max
 import Mathlib.Order.Interval.Finset.Nat
+
+/-!
+# Totient lower bound `φ(r)/r ≥ 1/invFact N`
+
+This module sharpens `phi_n_over_n_lowerbound_proved` to `φ(r)/r ≥ 1/invFact N` for `0 < r ≤ N`
+(`totient_div_ge_inv_invFact`), where `invFact N` is the largest `k` with `k! ≤ N`. Starting from
+`φ(r)/r ≥ 1/(ω + 1)` (`TotientLowerBound.primeFactors_totient_product_ge`, `ω` the number of
+distinct prime factors), it proves that a product of `ω` distinct numbers at least `2` is at least
+`(ω + 1)!` (`factorial_card_succ_le_prod`), so `(ω + 1)! ≤ r ≤ N` and `ω + 1 ≤ invFact N`
+(`card_primeFactors_succ_le_invFact`). For a 2048-bit `N`, `two_pow_2048_le_factorial_301` gives
+`invFact N ≤ 300` and hence the bound `1/300` (`totient_div_ge_of_lt_two_pow_2048`), against
+`e⁻²/(log₂ N)⁴` from the earlier bound.
+-/
 
 namespace FormalRV.SQIRPort
 

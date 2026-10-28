@@ -1,22 +1,18 @@
-/-
-  FormalRV.Arithmetic.ModularAdder.Cuccaro.Correctness
-  ────────────────────────────────────────────────────
-  THE semantic-correctness theorems for the Cuccaro/SQIR-style modular adder
-  `(x + c) mod N` (the LIVE one). Surfaced here as thin wrappers; the heavy
-  proofs live in `Cuccaro/CuccaroSQIRDirtyFlag/` (kept there — consumed by
-  `ModMult/`).
-
-  Headlines (at the SQIR layout `q_start = 2`, `flagPos = 1`):
-    • `cuccaroModAddConst_correct`           — uncontrolled `(x + c) mod N`.
-    • `cuccaroControlledModAddConst_correct`  — controlled version (THE gate the
-      verified modular multiplier uses).
-
-  Both decode the target register to `(x+c) mod N` and certify that the read
-  register, top carry, and flag are restored (the controlled one additionally
-  preserves the control bit and gates on it).
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroControlledModularAddCorrectness
+
+/-!
+# Correctness of the Cuccaro/SQIR-style modular adder
+
+This module states the semantic correctness of the Cuccaro/SQIR-style modular adder `(x + c) mod N` at the
+SQIR layout `q_start = 2`, `flagPos = 1`, as thin wrappers over the proofs in
+`Cuccaro.CuccaroSQIRDirtyFlag`. `cuccaroModAddConst_correct` covers the uncontrolled gate
+`sqir_style_modAddConst_clean_gate`, and `cuccaroControlledModAddConst_correct` covers the controlled gate
+`sqir_style_controlledModAddConst_gate` that the verified modular multiplier uses. Both show that the gate
+is `WellTyped` on `sqir_modmult_rev_anc bits` qubits, decodes the target register to `(x + c) mod N` (the
+controlled one only when the control bit is set, else it leaves `x`), and restores the read register, the
+top carry and the flag; the controlled one also preserves the control bit.
+-/
 
 namespace FormalRV.Arithmetic
 

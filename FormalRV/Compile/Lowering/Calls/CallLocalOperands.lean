@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Resources.ProgramRelocation
 import FormalRV.Compile.Lowering.Walk.ZeroFrame
 
-/-! A callee frame may shift a logical-ancilla operand exactly when lexical relocation marks
-it local. The admission check and correspondence retain the complete logical operand metadata. -/
+/-!
+# Call-local logical-ancilla operands
+
+This module defines `Local`, with the executable `check` and `check_iff`: a callee frame may shift a
+logical-ancilla operand exactly when lexical relocation marks it local. `factor`, `target`, `parents` and
+`logical` show that grounding a relocated operand under the call frame `frame` retains the complete logical
+operand metadata.
+-/
+
 namespace FormalRV.Compile.CallLocalOperands
 
 open FormalRV.QParamQEC.Syntax

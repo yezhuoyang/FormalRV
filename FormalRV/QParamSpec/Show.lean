@@ -1,24 +1,14 @@
-/-
-  FormalRV.QParamSpec.Show — THE PRINTER FOR THE ONE SURFACE SYNTAX.  `Circ` ⟶ `.prog` text.
-
-  The partner of `FormalRV/QParamSpec/Parser.lean`.  Together they define the grammar exactly once: the
-  contract `parse (print c) = c` (up to `seq` association, which no flat text can carry) is what
-  makes the `.prog` file "say what the AST means", and `FormalRV/QParamSpec/ParserCheck.lean` runs it on all
-  five files at build time.
-
-  THIS IS NOT `Circ.render`.  `FormalRV/Shor/Program/GateLang.lean`'s `Circ.render` is the frozen
-  DEBUG printer, and its output is the LEGACY dialect (`for i in 0 ..< n do`, `at offset m:`,
-  `measure(q) → c[k]`).  The old `.qprog` grammar was defined as "whatever `Circ.render` prints",
-  which is precisely why the surface never modernised.  `Circ.render` stays where it is, for the
-  `FormalRV/` column; `.prog` files are printed HERE and nowhere else.
-
-  TWO CONSTRUCTORS ARE PRINTED WITH A LOUD MARKER RATHER THAN A SPELLING, because the grammar
-  has deliberately no production for them: `Circ.prim` (deleted — the canonical lowering refuses
-  it) and a non-shift placement that the surface cannot express.  The marker does
-  NOT parse, so a term that needs one turns the round-trip red instead of printing something a
-  reader would mistake for legal syntax.
--/
 import FormalRV.QParamSpec.Parser
+
+/-!
+# Printer for the `.prog` surface syntax
+
+This module prints `Circ` back to `.prog` text, the partner of `FormalRV/QParamSpec/Parser.lean`; the
+contract `parse (print c) = c`, up to `seq` association, is checked on the exercise files by
+`FormalRV/QParamSpec/ParserCheck.lean`. It renders circuits (`render`), gadgets (`renderGadget`), wire
+maps (`renderMap`), spec propositions and blocks (`renderSProp`, `renderSpec`) and whole files
+(`renderFile`), and `roundTrips` tests the contract. It is distinct from the debug printer `Circ.render`.
+-/
 
 namespace FormalRV.QParamSpec.Show
 
@@ -93,8 +83,8 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
       else (ind k ++ "ctrl " ++ a.pretty ++ ":") :: render base (k + 1) (.Rz b e)
   | .ctrl c b          => (ind k ++ "ctrl " ++ c.pretty ++ ":") :: render base (k + 1) b
   -- A placed call `g(args) @ shift(o)` is parsed to `embed o (g(args) @ id())`, so that is the
-  -- one `embed` with a spelling.  The placed BLOCK `@ shift(o):` is not syntax (owner ruling
-  -- 2026-08-31, `Parser.lean`); any other `embed` gets the loud marker.
+  -- one `embed` with a spelling.  The placed block `@ shift(o):` is not syntax (`Parser.lean`);
+  -- any other `embed` gets the loud marker.
   | .embed o (.call n args m) =>
       if m.isId && !isRev n then
         [ind k ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ") @ shift("
@@ -190,7 +180,7 @@ partial def renderSProp (ctx : Nat) (p : SProp) : String :=
 def renderSpec (s : SpecDecl) : List String :=
   ["spec " ++ s.unit ++ ":", "  requires  " ++ renderSProp 6 s.requires]
 
-/-! ### `define` declarations — and WHAT THE ROUND-TRIP CAN AND CANNOT MEAN HERE
+/-! ### `define` declarations — and what the round-trip can and cannot mean here
 
 **THE HONEST STATEMENT, BECAUSE THE EASY ONE WOULD BE FALSE.**  `define` is implemented by
 PARSE-TIME EXPANSION (`FormalRV/QParamSpec/Parser.lean` §1c): by the time a `requires` reaches `SpecDecl`, the

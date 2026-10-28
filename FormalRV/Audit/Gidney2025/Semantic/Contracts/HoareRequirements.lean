@@ -34,7 +34,7 @@ theorem qft_has_quantum_pre_and_post :
   ⟨⟨_, rfl⟩, ⟨_, rfl⟩⟩
 
 /-- The parsed source explicitly initializes two work rails alongside the data factor — inside
-the coherent, spectator-scoped family (2026-09-16: `∀α .` over `Σ z . Σ x`; the spectator
+the coherent, spectator-scoped family (`∀α .` over `Σ z . Σ x`; the spectator
 slices, the record band and the top slice surround the three rails). -/
 theorem step_initializes_two_work_rails :
     ∃ (zb xb amp : SExpr) (operand helper data : Band) (spect mid recs top : Writer),

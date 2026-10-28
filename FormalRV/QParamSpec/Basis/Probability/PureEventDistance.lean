@@ -3,9 +3,16 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import FormalRV.Verifier.ProofGate
 
 /-!
-Dimension-independent perturbation bounds for the finite diagonal Born sums of existing
-pure state vectors. Normalization lets the event and its complement cancel before applying
-Cauchy--Schwarz. No trace-distance semantics or output distribution is introduced here.
+# Perturbation bounds for Born events of pure states
+
+This module proves dimension-independent perturbation bounds for the finite diagonal Born sums of
+existing pure state vectors. The squared change of any diagonal Born event is at most the squared vector
+distance (`born_event_sub_sq_le`), so the event probability is Lipschitz with constant one
+(`born_event_sub_le_sqrt`, `born_event_sub_le_twice_sqrt`); a shared isometry transports the bound
+(`sum_normSq_isometry`, `born_event_isometry_sub_sq_le`), and `probability_of_outcome_event_sub_le_sqrt`
+applies it to the existing Born probability meaning. Normalization lets the event and its complement
+cancel before applying Cauchy--Schwarz. No trace-distance semantics or output distribution is introduced
+here.
 -/
 
 set_option autoImplicit false

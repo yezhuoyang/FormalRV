@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeChain
 
 /-!
-The framed `gOnePrime` body after its first loop, on its master family: the five later calls'
-stages composed on the branch invariant, from the family the first loop leaves. A caller that
-runs the first loop elsewhere (the window-major prime lanes of `Gidney2025Fixed`, whose lanes run
-loop 1 one window at a time) composes this chain after its own first loop.
+# The framed `gOnePrime` body after its first loop
+
+This module runs the framed `gOnePrime` body after its first loop (`restBody`) on its master family: the
+five later calls' stages composed on the branch invariant, from the family the first loop leaves.
+`rest_chain` states that once every call's records (`restRecs`) are forgotten, each member holds its dlog
+word and its accumulator plus the prime's contributions, modulo `trunc`. A caller that runs the first loop
+elsewhere (the window-major prime lanes of `Gidney2025Fixed`, which run loop 1 one window at a time)
+composes this chain after its own first loop.
 -/
 
 set_option autoImplicit false

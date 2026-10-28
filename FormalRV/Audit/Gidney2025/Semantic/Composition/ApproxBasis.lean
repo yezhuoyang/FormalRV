@@ -2,8 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxLab
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBasis
 
 /-!
-The approximate modexp row's writers at one member of its family, pointwise: the `assumes` writer
-writes the clean master label, the `ensures` writer the master label with the accumulated residue.
+# Approximate modexp row writers at one input member
+
+This module evaluates the approximate modexp row's writers at one member of its family, pointwise. It
+defines the member context `actx` and values `aval`, computes where the approximate records end at an
+input and an output member (`ecwa_in`, `ecwa_out`), and proves `ain_basis`: the `assumes` writer at an
+input member writes the clean master label. The `ensures` writer, which writes the master label with the
+accumulated residue, is evaluated in `ApproxBasis2`.
 -/
 
 set_option autoImplicit false

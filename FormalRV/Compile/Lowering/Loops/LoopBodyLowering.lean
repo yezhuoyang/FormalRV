@@ -3,9 +3,16 @@ import FormalRV.Compile.Lowering.Walk.Recursive.RecursiveChoiceCorrect
 import FormalRV.Compile.Lowering.Records.RecordFamilies
 import FormalRV.Compile.Lowering.Resources.SymbolicBoundWalk
 
-/-! Construct a loop body's exports and four resource envelopes from accepted recursive
-lowering. The body entry uses the caller's chosen local coordinate system. Relocation into
-iteration slots and replay of the retained outer loop are separate obligations. -/
+/-!
+# Loop-body exports and resource envelopes from recursive lowering
+
+This module constructs a loop body's exports and four resource envelopes from accepted recursive lowering:
+`lower` produces a `Result`, whose `Result.family` is the returned record family. The body entry uses the
+caller's chosen local coordinate system. `Result.free`, `Result.bounds`, `Result.records_known` and
+`Result.correct` give binder freedom, the envelope bounds, the known records and the body's correctness.
+Relocation into iteration slots and replay of the retained outer loop are separate obligations.
+-/
+
 namespace FormalRV.Compile.LoopBodyLowering
 
 open FormalRV.QParamPPM

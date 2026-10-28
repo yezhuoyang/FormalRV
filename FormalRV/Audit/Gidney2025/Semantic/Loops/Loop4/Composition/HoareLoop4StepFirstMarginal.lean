@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepCondReadout
 
 /-!
-Fourth-loop step: the statement-14 index (first reading, flag reading, two basis indices), the
-add-back labels after the flag readout, and the admission cells of the rest of the step.
+# Fourth-loop step: statement-14 index, add-back labels and admission cells
+
+This module gives the fourth-loop step's statement-14 index (first reading, flag reading, two basis indices),
+the add-back labels after the flag readout, and the admission cells of the rest of the step. `S14I`,
+`s14Label` and `s14Weight` are the index, labels and weight, `postCells`, `laterCells` and `extCells` the
+cells, and `step4_cells` and `flag_meets` show that the actual labels meet them.
 -/
 
 set_option autoImplicit false

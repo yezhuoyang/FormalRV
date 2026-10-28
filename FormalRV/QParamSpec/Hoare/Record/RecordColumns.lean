@@ -1,9 +1,13 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordRows
 
 /-!
-The complete judgment must also route classical ensures conjuncts through the selected branch.
-Keeping the old unconditional classical column would reject a mixed recorded output whose
-individual branches satisfy their authored classical assertions. The absent case stays exact.
+# Classical ensures column through the selected branch
+
+This module defines `ClassicalColumn`, which routes classical ensures conjuncts through the selected
+branch. An unconditional classical column would reject a mixed recorded output whose individual
+branches satisfy their authored classical assertions. The absent case stays exact
+(`classicalColumn_none`); `prepared_classical`, `preparedColumn_classical` and
+`column_of_guarded_prepared` derive the column from prepared rows.
 -/
 
 set_option autoImplicit false

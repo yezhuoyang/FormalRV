@@ -34,8 +34,6 @@ open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.Passes.Layout
 open scoped Kronecker
 
-/-! ## §1. The branch indices -/
-
 /-! ## §2. The chain -/
 
 section chain

@@ -1,52 +1,26 @@
-/-
-  FormalRV.PPM.Semantics.PPMDenote — first concrete piece of a state-vector
-  denotation ⟦·⟧ for PPM (parallel Pauli-product measurement) programs.
-
-  ## What this delivers
-
-  A *compositional operator semantics* (a genuine denotation, not a stub) for
-  measurement-and-correct gadgets at the state-vector level:
-
-    * §1  Primitives.  `pauliProj P b` is the projector onto the `b`-eigenspace
-         of a single-qubit Pauli `P` (`b = false ↦ +1`, `b = true ↦ -1`):
-         `(I + (-1)^b P)/2`.  `corrOp Q` is the Pauli unitary correction `Q`.
-         Both are built from the repo's `FormalRV.BQCode.Pauli.toMatrix`.
-    * §2  Projector algebra (the four PVM laws).  `pauliProj` is proved
-         idempotent (`Π² = Π`), Hermitian (`Π† = Π`), the two outcome
-         projectors resolve the identity (`Π₊ + Π₋ = I`) and are orthogonal
-         (`Π₊ Π₋ = 0`) — the four defining laws of a projective measurement.
-    * §3  Compositional gadget denotation.  `gadgetDenote U proj corr ψ res`
-         = `corr · (proj · (U · (ψ ⊗ res)))`: apply interaction `U`, project the
-         ancilla, apply the data correction — operator semantics for the
-         measurement-and-correct pipeline, with `gadgetDenote_eq` exposing the
-         flattened single-factor form `(corr * proj * U) * (ψ ⊗ res)`
-         (compositionality).  Instantiated to the `T`-gadget, REUSING
-         `MagicStateTeleport.t_teleport_outcome_0/1` (whose Born amplitudes are
-         already proven there), to give the headline `⟦T-gadget⟧ = T|ψ⟩` up to a
-         tracked Pauli/Born frame.  `tGadget_outcome1_correction_bridge` makes
-         the deferred Pauli/Clifford frame explicit: the raw uncorrected
-         outcome-1 branch maps onto the corrected outcome-1 branch exactly by
-         left-multiplying the KNOWN correction `Shigh`.
-    * §4  Single-qubit Clifford gadget = unitary up to frame (Approach B):
-         the `X` correction intertwines the two `Z`-measurement outcomes,
-         `X·Π_{Z=-1} = Π_{Z=+1}·X`, the one-qubit deferred-frame principle,
-         built purely from the general `pauliProj` / `corrOp` primitives.
-
-  ## Honesty boundary
-
-  * State-vector correctness only (unnormalised post-measurement states).
-    Born-rule scalars (`1/√2`, `ω/√2`) are tracked as frame factors, inherited
-    from `MagicStateTeleport`; outcome *probabilities* are not re-derived here.
-  * `§3` gadgets act on the explicit 2-qubit (data ⊗ ancilla) `Fin 4` space
-    using the repo's concrete `projLow0/projLow1/Shigh`.  `§4` uses the GENERAL
-    `pauliProj`/`corrOp` 2×2 primitives.  Connecting the general `pauliProj` to
-    the concrete `projLow*` via `pad_u`/Kronecker is the natural next step (not
-    attempted here).
-  * sorry-free; the key theorems depend only on `propext`, `Classical.choice`,
-    `Quot.sound` (verified by `#print axioms`).
--/
 import FormalRV.PPM.Magic.MagicStateTeleport
 import FormalRV.PPM.Semantics.LogicalState
+
+/-!
+# State-vector denotation of measure-and-correct PPM gadgets
+
+This module defines state-vector primitives for PPM gadgets: `pauliProj P b`, the projector
+`(I + (-1)^b P)/2` onto an eigenspace of a one-qubit Pauli, and the correction `corrOp Q`, both from
+`Pauli.toMatrix`. It proves the laws of a projective measurement for `pauliProj` (`pauliProj_idem`,
+`pauliProj_herm`, `pauliProj_resolution`, `pauliProj_orthogonal`). `gadgetDenote U proj corr ψ res`
+applies an interaction, an ancilla projector and a data correction to `ψ ⊗ res`; for the T gadget
+both outcomes give `T|ψ⟩` up to their Born scalars (`tGadget_denote_outcome_0`,
+`tGadget_denote_outcome_1`, `tGadget_data_outcome_independent`), and
+`tGadget_outcome1_correction_bridge` maps the uncorrected outcome-1 branch to the corrected one by
+`Shigh`. `clifford_gadget_intertwine` proves the one-qubit deferred-frame law
+`X·Π_{Z=-1} = Π_{Z=+1}·X`; states are unnormalised and outcome probabilities are not derived.
+
+`gadgetDenote_eq` gives the flattened form `(corr * proj * U) * (ψ ⊗ res)`. The T-gadget results reuse
+`MagicStateTeleport.t_teleport_outcome_0` and `t_teleport_outcome_1`, whose Born scalars (`1/√2`,
+`ω/√2`) are carried as frame factors. §3 works on the explicit two-qubit `Fin 4` space with the concrete
+`projLow0`, `projLow1` and `Shigh`, while §4 uses the general 2×2 `pauliProj` and `corrOp`; this module
+does not connect the general projectors to the concrete ones (via `pad_u` and Kronecker products).
+-/
 
 open scoped Matrix
 open FormalRV.Framework

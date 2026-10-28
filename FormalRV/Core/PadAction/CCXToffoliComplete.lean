@@ -3,6 +3,18 @@ import FormalRV.Core.QuantumLib
 import FormalRV.Core.PadAction.PadActionDefinitions
 import FormalRV.Core.PadAction.PadActionComposite
 
+/-!
+# CCX action on basis states and gate-power identities
+
+This module completes the basis-state action of the Toffoli gate: `f_to_vec_CCX_left_proved` adds the final `H
+c` and the phase cancellation to the 15-gate left-associated chain, `uc_eval_CCX_eq_left_chain` bridges it to
+SQIR's right-associated `BaseUCom.CCX`, and `f_to_vec_CCX_proved` with its corollaries `f_to_vec_CCX_no_op`,
+`f_to_vec_CCX_flip` and `f_to_vec_CCX_involutive` states that CCX xors the target bit with the conjunction of
+the two control bits. It also proves `matrix_eq_of_basis_action` and basis-vector conversions for
+`nat_to_funbool`, gate-power identities such as `X_X_eq_one`, `H_H_H_H_eq_one` and `Y_Y_Y_Y_Y_eq_Y`, and control
+symmetry `CCX_control_symm`. `CCX_eq_toffoliMatrix_proved` itself lives in `GateDecompositions`.
+-/
+
 namespace FormalRV.Framework
 open Matrix Complex
 open scoped Kronecker

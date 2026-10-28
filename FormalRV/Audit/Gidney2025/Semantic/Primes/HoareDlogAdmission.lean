@@ -4,11 +4,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogBounds
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareMaskAdmission
 
-/-! Discharge the two discrete-log caller clauses from the parsed top guard.
-The table range and tail cleanup are conclusions, never extra premises.
-The tables are the instance's (`HoareDlogTables.Tables`); the table range and logarithm facts come
-from the parsed window-table clauses (`top_table_powers`), and `1 < modN` is derived from the
-instance relation `powMod(baseG, ehLogD, modN) * baseH % modN = 1` (`modN_gt_one_of_top`). -/
+/-!
+# Discharging the discrete-log caller clauses from the top guard
+
+This module discharges the two discrete-log caller clauses from the parsed top guard
+(`dlog_clauses_of_top`). The table range and tail cleanup are conclusions, never extra premises. The tables
+are the instance's (`HoareDlogTables.Tables`); the table range and logarithm facts come from the parsed
+window-table clauses (`top_table_powers`), and `1 < modN` is derived from the instance relation
+`powMod(baseG, ehLogD, modN) * baseH % modN = 1` (`modN_gt_one_of_top`). `resAt_product_of_top` shows that
+the parsed residue is the product, modulo the prime, of the window products the exponent word selects.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

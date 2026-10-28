@@ -1,24 +1,18 @@
-/-
-  FormalRV.Shor.ProgramAdapters.SpecTransplant — the AST program IS the specification.
-
-  `FormalRV/Shor/Program/Equiv.lean` proves the SYNTACTIC capstone
-
-      Circ.toGate [] (cModMulMCP bits N a ainv) = FormalRV.BQAlgo.modmult_MCP_gate bits N a ainv
-
-  (equality of `Gate` TERMS, kernel-clean).  This file cashes that in: it builds the per-iterate
-  oracle family DIRECTLY out of the AST program, shows that family is *literally the same function*
-  as the repo's `f_modmult_circuit_verified_bits`, and then restates the headline Shor
-  success-probability bound `≥ κ/(log₂ N)⁴` about the AST family — proved by `rw` with the
-  syntactic equality plus the EXISTING parametric theorem.  Nothing is re-proved.
-
-  The ancilla is pinned to `sqir_modmult_rev_anc bits` (= 3·bits+11): that is the dimension at
-  which `f_modmult_circuit_verified_bits_MMI` lives, and the parametric theorem will not type-unify
-  at any other.
-
-  Pattern mirrored from `FormalRV/Shor/Verification/OrderFindingCorrect.lean`.
--/
 import FormalRV.Shor.ProgramAdapters.Equiv
-import FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily
+import FormalRV.Shor.VerifiedShor.ModMul.CircuitImpl
+
+/-!
+# Shor's success bound transplanted onto the AST oracle family
+
+`Equiv.modMulMCP_toGate` shows that the AST gadget translates to the repository's `modmult_MCP_gate`
+as a `Gate` term. This module builds the per-iterate oracle family `astModMulFamily` directly from
+the AST program and proves it is the same function as the verified `f_modmult_circuit_verified_bits`
+(`astModMulFamily_eq`), so the Shor success bound `≥ κ/(log₂ N)⁴` holds for the AST family by
+rewriting with the existing parametric theorem (`astShorProgram_correct`).
+`astModMulFamily_uc_well_typed` discharges the well-typedness side condition, giving
+`astShorProgram_correct_wt`. The ancilla is `sqir_modmult_rev_anc bits`, the dimension at which the
+verified family lives.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.SpecTransplant
 

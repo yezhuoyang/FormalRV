@@ -2,8 +2,15 @@ import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.FoldAlgebra
 
-/-! Reorder operations around explicit physical measurement records using the existing
-wire-avoidance and fold rules. No measurement or circuit semantics is defined here. -/
+/-!
+# Reordering operations around measurement records
+
+This module reorders operations around explicit physical measurement records using the wire-avoidance
+and fold rules: `c_eval_app1_comm_of_avoids`, `c_eval_writeCell_comm_of_avoids` and
+`c_eval_xRead_comm_of_avoids` commute avoiding commands, `ComAvoids.ascCom` and `ComAvoids.czGridCom`
+give avoidance facts, and `two_sweeps_fuse` fuses two sweeps. No measurement or circuit semantics is
+defined here.
+-/
 
 set_option autoImplicit false
 

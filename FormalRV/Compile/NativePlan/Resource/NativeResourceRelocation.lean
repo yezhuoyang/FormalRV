@@ -1,8 +1,14 @@
 import FormalRV.Compile.NativePlan.Resource.NativeResourceComposition
 
-/-! R3: construct resource receipts for the actual relocated native instructions. The resource
-frame adds the four placement offsets; logical operands retain their scoped relocation rules.
-No equality of logical operands with an indiscriminately shifted frame is assumed. -/
+/-!
+# Resource receipts for relocated native instructions
+
+This module constructs R3 resource receipts for the actual relocated native instructions (`measurement`,
+`preparation`, `rotation`). The resource `frame` adds the four placement offsets (`band`,
+`measurement_bands`); logical operands retain their scoped relocation rules. No equality of logical operands
+with an indiscriminately shifted frame is assumed.
+-/
+
 namespace FormalRV.Compile.NativeResourceRelocation
 open FormalRV.QParamQEC.Syntax TranslationValidation NativeLoweringPlan
 open NativePlanWindows NativeResourceComposition ReservationTraversal

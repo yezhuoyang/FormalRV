@@ -1,7 +1,12 @@
 import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 
-/-! Normalized declared inputs give normalized, positive branch instruments for the same
-generated file execution. Every source-record event therefore has probability in [0, 1]. -/
+/-!
+# Normalized branch instruments for generated file execution
+
+This module proves `normalized`: normalized declared inputs give normalized, positive branch instruments for
+the same generated file execution, so every source-record event has probability in `[0, 1]`.
+-/
+
 namespace FormalRV.Compile.DynamicFileProbability
 
 open FormalRV.QParamPPM

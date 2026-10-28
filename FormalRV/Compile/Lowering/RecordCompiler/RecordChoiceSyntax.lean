@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveSyntax
 
-/-! Reusable decoding and branch selection for two complementary retained choice loops.
-Bodies are supplied uniformly in their actual target environments, so retained loops inside
-an arm use the same decoding interface as ordinary statements. -/
+/-!
+# Decoding of complementary retained choice loops
+
+This module gives reusable decoding and branch selection for two complementary retained choice loops:
+`instructions` and `tree` give the syntax, `loop_decoding` and `decoding` its decoding, and `selected_spine`
+selects the taken branch. Bodies are supplied uniformly in their actual target environments, so retained loops
+inside an arm use the same decoding interface as ordinary statements.
+-/
+
 namespace FormalRV.Compile.RecordChoiceSyntax
 
 open FormalRV.QParamQEC.Syntax (Prog)

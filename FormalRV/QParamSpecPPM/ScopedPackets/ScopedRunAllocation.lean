@@ -1,10 +1,14 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedPrimitiveRotation
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunAllocation
 
-/-! Actual scoping and allocation of an emitted rotation run. The raw compiler
-reservation counter is threaded independently of the scoper's preparation base.
-In particular, a positive T advances the first by three and the second by two.
-Neither the run nor its merged rotation list is split at source-gate boundaries.
+/-!
+# Scoping and allocation of an emitted rotation run
+
+This module gives the actual scoping and allocation of an emitted rotation run. It defines `items`,
+`blocks`, `finalBase`, `finalMap` and `preparationCount`, and proves `inline_blocks`, `inline_emitted`,
+`allocated_right` and `allocated`. The raw compiler reservation counter is threaded independently of the
+scoper's preparation base; a positive T advances the first by three and the second by two. Neither the
+run nor its merged rotation list is split at source-gate boundaries.
 -/
 
 set_option autoImplicit false

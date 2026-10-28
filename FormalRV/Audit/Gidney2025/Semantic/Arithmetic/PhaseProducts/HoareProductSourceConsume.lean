@@ -2,7 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareLeafContracts
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerProductRelease
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductSuperpositionConsume
 
-/-! Consume each actual parsed coherent product row at the caller's amplitude family. -/
+/-!
+# Parsed coherent product rows at the caller's amplitude family
+
+This module consumes each parsed coherent product row at the caller's amplitude family: the `requires` of
+the compute and release calls (`compute_requires`, `release_requires`), the compute row on a superposition
+(`compute_on_superposition`), and the release row on a marginal and on a superposition (`release_row`,
+`release_on_marginal`, `release_on_superposition`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecSys.Core.Spec
 import FormalRV.Verifier.ProofGate
 
-/-! Shared arithmetic for printing a counted span as inclusive endpoints. Natural subtraction
-requires shifting the lower endpoint for empty spans; otherwise base zero invents one element. -/
+/-!
+# Printing counted spans as inclusive ranges
+
+This module gives the shared arithmetic for printing a counted span as inclusive endpoints: `width` and
+`keys`. Natural subtraction requires shifting the lower endpoint for empty spans; otherwise base zero
+invents one element.
+-/
 
 namespace FormalRV.QParamSpecSys.RangeEncoding
 

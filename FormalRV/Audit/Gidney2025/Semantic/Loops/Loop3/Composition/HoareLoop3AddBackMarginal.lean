@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3AddBackFamily
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackBranches
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Third-loop add-back marginal hypotheses
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps the source interfaces for the third loop's add-back marginal: its section `Rows` fixes the
+add-back placement `Layout`, the record-base and footprint hypotheses and the parsed add-back row `row` as
+variables, and it declares no theorem over them. It contains no caller proof that uses a callee body or
+callee-body locality, and none of the semantic claims that depended on such proofs; the composition is to be
+rebuilt through parsed pre/postconditions.
 -/
 
 set_option autoImplicit false

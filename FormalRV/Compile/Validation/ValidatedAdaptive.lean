@@ -1,15 +1,23 @@
 import FormalRV.Compile.Validation.ValidatedSurgery
 
 /-!
-Translation validation and branch semantics for a complete adaptive unit:
-one source measurement followed by a frame conditioned on its outcome, compiled into the
-eight canonical surgery instructions followed by an actual conditional frame instruction.
-Only sequencing parentheses and explicit no-ops are flattened. Extra instructions are refused.
+# Translation validation of a complete adaptive unit
 
-The target's final syndrome pair is observed as the named source `c` or `m` record. This is an
-explicit record-renaming observation, not an assertion that the raw QEC record address equals
-the source address. Source and target frame operators are independently interpreted from their
-actual factor lists. Frames act by `F ρ Fᴴ`; no whole-program equality is assumed.
+This module gives translation validation and branch semantics for a complete adaptive unit: one source
+measurement followed by a frame conditioned on its outcome (`SourceUnit`, `readSource`), compiled into
+the eight canonical surgery instructions followed by an actual conditional frame instruction
+(`TargetUnit`, `readTarget`). Only sequencing parentheses and explicit no-ops are flattened, and extra
+instructions are refused. `checkAdaptive` (sound by `checkAdaptive_sound`) accepts a unit, and
+`checked_adaptive_correct` and `checked_adaptive_record` show that an accepted unit preserves every
+public outcome branch (`denoteSource`, `denoteTarget`), its source record, and entangled spectators.
+
+## Record observation and frames
+
+The target's final syndrome pair is observed as the named source `c` or `m` record (`sameRecord`,
+`selectedOutcome`). This is an explicit record-renaming observation, not an assertion that the raw QEC
+record address equals the source address. Source and target frame operators are independently
+interpreted from their actual factor lists. Frames act by `F ρ Fᴴ` (`frameIf`); no whole-program
+equality is assumed.
 -/
 
 namespace FormalRV.Compile.ValidatedAdaptive

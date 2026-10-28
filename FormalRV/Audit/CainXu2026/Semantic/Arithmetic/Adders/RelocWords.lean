@@ -2,13 +2,17 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaTreeWords
 import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 
-/-! The relocated Cuccaro adder's half-chain words, as the source `define`s state them.
-`spec relocMajChain` / `relocUmaChainRev` name the middle state by `x ⊕ y` (accumulator band),
-`geAdderMiddle(n, x, y)` (addend band: carry into `j+1` xor `y`'s bit `j+1`) and `bit(y, 0)`
-(the carry wire).  This module pins the parsed bodies of `geAdderCarry` / `geAdderMiddle`,
-evaluates them to Lean words, and bridges the arithmetic carry `((x%2^k)+(y%2^k))//2^k` to the
-majority recursion the maintained Cuccaro lemmas speak (`cuccaro_carry`).  Nothing here is about a
-channel. -/
+/-!
+# Words of the relocated Cuccaro adder's half chains
+
+This module evaluates the source `define`s that `spec relocMajChain` and `relocUmaChainRev` use to name the
+middle state: `x ⊕ y` on the accumulator band, `geAdderMiddle(n, x, y)` on the addend band (carry into `j+1`
+xor `y`'s bit `j+1`) and `bit(y, 0)` on the carry wire. It pins the parsed bodies `geAdderCarryBody` and
+`geAdderMiddleBody`, defines their Lean mirrors `carryB` and `middleN`, and bridges the arithmetic carry
+`((x%2^k)+(y%2^k))//2^k` to the majority recursion of the Cuccaro lemmas (`adder_carry_eq_carryB`,
+`cuccaro_carry_reloc`). It then reads the MAJ half on the relocated encoding at the three bands
+(`maj_reloc_acc`, `maj_reloc_add`, `maj_reloc_carry`, `maj_reloc_off`). Nothing here is about a channel.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -57,8 +61,6 @@ abbrev geAdderMiddleBody : SExpr :=
       (SExpr.xor (SExpr.app "geAdderCarry" [SExpr.add (.var "j") (.lit 1), .var "x", .var "y"])
         (SExpr.app "bit" [.var "y", SExpr.add (.var "j") (.lit 1)]))
       ((SExpr.lit 2).pow (.var "j")))
-
-/-! ## §3 Values -/
 
 /-! ## §4 The arithmetic carry IS the majority recursion -/
 

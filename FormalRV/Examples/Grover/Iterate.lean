@@ -1,72 +1,36 @@
-/-
-  FormalRV.Examples.Grover.Iterate — **`grover_S` LEVEL 1: CIRCUIT → STATE.**  REDUCED, NOT CLOSED.
-  ══════════════════════════════════════════════════════════════════════════════════════════
-  LANDED 2026-08-15.  `lake build FormalRV.Examples.Grover.Iterate`, EXIT=0.
-
-  ## WHERE THIS SITS, AND WHAT IT IS NOT
-
-  The owner's design for `grover_S` is L1 (circuit → state), L2 (state → amplitudes), L3 (closed
-  form), and the rule is **translate the mathematics into a concrete quantum STATE specification the
-  framework already carries** — no rank-2 projector, no `|ψ⟩⟨ψ|`, no `2|ψ⟩⟨ψ| − I` object.
-  `FormalRV/QParamSpec/GroverClosedForm.lean` is L3 and is closed.  **THIS FILE IS L1, AND IT IS A
-  REDUCTION, NOT A DISCHARGE.**  L2 is not landed.  `grover_S` IS NOT PROVED.
-
-  The design rule was FOLLOWED, and the audit below checked it: `superOf_eq_ket` re-associates
-  `superOf`'s OWN double sum, it does not build a projector; `mid_on_bandSpan` states `I − 2P₀` as an
-  ACTION on a sum, never as an object.  Nothing here is a new operator layer, and nothing here is a
-  second rail — it reuses `CircPairRail.superOf` and `Ex1.bandMat` / `bandAssign` / `uniformBand` /
-  `zeroKet` rather than restating them.
-
-  ## THE HEADLINE
-
-  `grover_iterate_on_superOf` — ONE Grover iterate maps `superOf S α F ↦ superOf S α' F`, SAME index
-  set, SAME label map, with
-
-      α₁ x = if mark (…) then -(α x) else α x          (oracle: a diagonal sign flip)
-      α' x = α₁ x − 2·(∑ α₁)/2^n                        (diffusion: inversion about the mean)
-
-  which is exactly L1's contract.  The `α − 2μ` orientation is the standard `2μ − α` up to an
-  overall sign, and the sign is global; `superOf_neg` is the lemma that cancels it.
-
-  ## THE RESIDUALS — TWO, NOT ONE.  READ BEFORE QUOTING.
-
-  1. **`BandSpan`** (§3) — `H^⊗n` maps a band basis state into the SPAN of the band's basis states.
-     Note how WEAK this is: the coefficients are EXISTENTIAL, so the Walsh–Hadamard SIGNS are not
-     needed and neither is character orthogonality.  The repo already has
-     `Ex1.bandMat_on_zeros_norm`, which is the `x = 0` instance.  It is TRUE, so §4 is
-     conditional-but-not-vacuous.
-  2. **`hDmid` AT ∀ `n`** — and the file's own first draft DENIED this one.  §4's header said
-     "Conditional on `BandSpan` ONLY"; that is FALSE, `hD` and `hDmid` are hypotheses too.  §6
-     repairs it by INHABITING both from real language gates **at band width ≤ 2**, which is
-     instantiation, not a proof (`SPEC_NORM.md` rule 3).  The ∀-`n` inhabitant needs a
-     multi-controlled Z, and **`mcz` HAS NO MATRIX SEMANTICS IN THIS REPO** — it is syntax in
-     `FormalRV/QParamSpec/Grover.lean` and `GateLang.lean` and nothing else.  ⇒ a SECOND gap, of the same
-     size as `BandSpan`, and it is the same missing `mcz` semantic contract that blocks `grover_A`.
-
-  3. A THIRD gap this file does not close and does not claim to: nothing here says the PROGRAM's
-     lowering IS these matrices.  The statements are about `bandMat … * Dmid * bandMat …` with
-     `Dmid` characterised by its action on basis vectors; connecting that to
-     `FormalRV.QParamSpec.Programs.grover`'s `toBaseCom` is still owed.
-
-  ## ONE TRAP FOR ANYONE RESTATING `hDmid`
-
-  The `±1` in `hDmid` elaborates at type **ℤ** (zsmul), not ℂ — the literal is unconstrained by `•`.
-  Harmless (`(-1:ℤ) • v = -v`) and §2 consumes it consistently, but a restatement that uses a ℂ
-  scalar WILL NOT UNIFY.
-
-  ## PROVENANCE
-
-  Produced by a workflow lane, then adversarially re-audited; the audit is preserved verbatim below
-  and it is the reason residual 2 is stated at all.  Verified here by a real `lake env lean` run with
-  a deliberately failing sentinel in the same compilation unit (the sentinel errored, so the run was
-  not a false green).  No `sorry`, no `decide`, no `native_decide`.
--/
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 import FormalRV.QPE.ControlledGates
 import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.Core.UComUnitary
 import FormalRV.Verifier.ProofGate
 import FormalRV.QParamSpec.Basis.BasisAct
+
+/-!
+# Grover level 1: one Grover iterate on `superOf` states
+
+This module is the circuit-to-state level of the Grover success proof, in namespace
+`FormalRV.Examples.Grover.Spec.L1`. Its headline `grover_iterate_on_superOf` shows that one iterate maps
+`superOf S α F` to `superOf S α' F` with the same index set and labels, where the oracle half (`oracle_half`,
+`oracle_half_masked`, built from `signFlip` and the X-mask `maskMat`) flips the sign of the marked amplitude
+and the diffusion half (`diffusion_on_superOf`, `diffusion_half_of_bandSpan`) inverts about the mean; both are
+stated as actions on `CircPairRail.superOf` with the Hadamard band `Ex1.bandMat`, not as projector objects.
+The result is conditional on `BandSpan`, the statement that the Hadamard band maps a band basis state into the
+band's span, and on the diffusion's middle matrix satisfying `MidSpec`, which `midSpec_zero`, `midSpec_one`
+and `midSpec_two` inhabit from language gates at band width at most 2 (`grover_iterate_language_n2`).
+
+The success proof has three levels: L1 (circuit to state, this module), L2 (state to amplitudes) and L3 (the
+closed form). The design rule is to state everything as a concrete state specification the framework already
+carries, with no rank-2 projector, `|ψ⟩⟨ψ|` or `2|ψ⟩⟨ψ| − I` object: `superOf_eq_ket` re-associates
+`superOf`'s own double sum, and `mid_on_bandSpan` states `I − 2P₀` as an action on a sum.
+
+The new amplitudes are `α₁ x = if mark (…) then -(α x) else α x` (oracle) and `α' x = α₁ x − 2·(∑ α₁)/2^n`
+(diffusion). The circuit gives `α − 2μ` rather than the textbook `2μ − α`; the two differ by a global sign,
+which `superOf_neg` cancels. The `±1` in `hDmid` and `MidSpec` elaborates at type ℤ (zsmul), not ℂ, so a
+restatement with a ℂ scalar will not unify. `BandSpan` is discharged by `bandSpan_holds`, and `Diffusion`
+inhabits the diffusion hypothesis at every band width with the restricted `MidSpecOffBandZero`, because the
+`mcz` gadget does not satisfy the full `MidSpec` on labels with dirty ancillas.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisTransport
 
@@ -80,14 +44,14 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)
 open Matrix
 
-/-! ## §0. THE TRANSPORT ALGEBRA MOVED OUT — `Basis/BasisAct.lean`
+/-! ## §0. The transport algebra is in `Basis/BasisAct.lean`
 
 `BasisAct` and its algebra are not about Grover: a matrix acting on basis states by a
-permutation with a phase is the shape of every exact basis-permuting gate.  Opened below, so
-every use in §1 onward reads exactly as it did. -/
+permutation with a phase is the shape of every exact basis-permuting gate.  Its namespace
+`FormalRV.QParamSpec.BasisTransport` is opened above. -/
 
 
-/-! ## §1. THE ORACLE HALF -/
+/-! ## §1. The oracle half -/
 
 /-- The amplitude function of a sign-flip oracle: `-1` exactly at the marked labels. -/
 def signFlip (mark : (Nat → Bool) → Bool) : (Nat → Bool) → ℂ :=
@@ -287,7 +251,7 @@ theorem oracle_half_masked (dim base : Nat) (p : Nat → Bool) (n : Nat) (hfit :
           (fun x => if mark (maskPerm base p n (F x)) then -(α x) else α x) F :=
   oracle_half (BasisAct.maskedOracle dim base p n hfit hD) S α F
 
-/-! ### §1.4 NON-VACUITY CONTROLS -/
+/-! ### §1.4 Non-vacuity controls -/
 
 /-- The oracle half is INHABITED at a real gate — the language's own `CZ`, at abstract `dim`. -/
 theorem oracle_half_is_inhabited (dim base q t : Nat) (p : Nat → Bool) (n : Nat)
@@ -310,7 +274,7 @@ theorem oracle_half_degenerates_at_empty_mark {dim : Nat}
   oracle_half (dim := dim) (M := 1) (mark := fun _ => false)
     ((BasisAct.one dim).congr (fun _ => by simp [signFlip]) (fun _ => rfl)) S α F
 
-/-! ## §2. THE DIFFUSION HALF
+/-! ## §2. The diffusion half
 
 `H^⊗n` is NOT a `BasisAct`: it sends one basis vector to a `2^n`-term sum, so §0 does not reach it.
 Everything below is what the diffusion needs BESIDES that one fact, and all of it is PROVED. -/
@@ -537,7 +501,7 @@ theorem diffusion_from_bandSpan (dim base n : Nat) (hfit : base + n ≤ dim)
   congr 1
   module
 
-/-! ### §2.5 THE DIFFUSION AT `superOf` LEVEL — INVERSION ABOUT THE MEAN
+/-! ### §2.5 The diffusion at `superOf` level — inversion about the mean
 
 **THE INDEX SET IS FORCED.**  It is `Finset.range (2^n)`, NOT an arbitrary `S`.  On a proper
 subset the diffusion's output is supported OUTSIDE `S` (every absent label picks up `2μ`), so
@@ -582,7 +546,7 @@ theorem diffusion_on_superOf (dim base n : Nat) (Ddiff : Square dim) (α : Nat �
     ring
   rw [superOf_eq_ket, conj_outer, hket, superOf_eq_ket]
 
-/-! ## §3. THE RESIDUAL — ONE NAMED LEMMA -/
+/-! ## §3. The residual — one named lemma -/
 
 /-- **THE REMAINING MATHEMATICAL FACT IN L1.**
 
@@ -600,7 +564,7 @@ def BandSpan : Prop :=
         = ∑ y ∈ Finset.range (2 ^ n), c y • f_to_vec dim (bandAssign base n y)
 
 /-- **L1(b) — THE DIFFUSION HALF, CONDITIONAL ON `BandSpan` AND ON `hDmid`.**
-    The original header said "AND NOTHING ELSE"; `hDmid` is a second hypothesis.  §6 inhabits
+    `BandSpan` is not the only hypothesis; `hDmid` is a second one.  §6 inhabits
     it from language gates at band width ≤ 2. -/
 theorem diffusion_half_of_bandSpan (hBS : BandSpan)
     (dim base n : Nat) (hfit : base + n ≤ dim) (Dmid : Square dim)
@@ -617,7 +581,7 @@ theorem diffusion_half_of_bandSpan (hBS : BandSpan)
   obtain ⟨c, hc⟩ := hBS dim base n x hfit (Finset.mem_range.mp hx)
   exact diffusion_from_bandSpan dim base n hfit Dmid hDmid x (Finset.mem_range.mp hx) c hc
 
-/-! ## §4. THE ITERATE — §1 ∘ §2 -/
+/-! ## §4. The iterate — §1 ∘ §2 -/
 
 /-- **ONE GROVER ITERATE MAPS `superOf` TO `superOf`, SAME INDEX SET, SAME LABEL MAP.**
 
@@ -628,7 +592,7 @@ theorem diffusion_half_of_bandSpan (hBS : BandSpan)
       `α₁ x = if mark (maskPerm base p n (bandAssign base n x)) then -(α x) else α x`
       `α' x = α₁ x − 2·(∑ α₁)/2^n`.
 
-    The original header read "Conditional on `BandSpan` (§3) ONLY".  That is FALSE: `hD` and
+    The result is not conditional on `BandSpan` (§3) only: `hD` and
     `hDmid` are hypotheses too.  `hD` is inhabited by `oracle_half_is_inhabited`; `hDmid` is
     inhabited in §6 at band width ≤ 2.  See `grover_iterate_language_n2` for the version whose
     only remaining hypothesis really is `BandSpan`. -/
@@ -667,7 +631,7 @@ theorem grover_iterate_on_superOf (hBS : BandSpan)
 #print axioms diffusion_half_of_bandSpan
 #print axioms grover_iterate_on_superOf
 
-/-! ## §6. AUDIT ADDITIONS -/
+/-! ## §6. Audit additions -/
 
 /-! ### §6.1 The §2.5 sign claim, discharged.
 
@@ -718,7 +682,7 @@ theorem masked_marks_exactly_one (base n s x : Nat) (hs : s < 2 ^ n) (hx : x < 2
   · intro h i hi
     exact (masked_bit base n s x i hi).mpr (by rw [h])
 
-/-! ### §6.3 THE SECOND GAP — `hDmid`.
+/-! ### §6.3 The second gap — `hDmid`.
 
 `MidSpec dim base n Dmid` is LITERALLY the `hDmid` hypothesis of `diffusion_half_of_bandSpan` and
 `grover_iterate_on_superOf`.  Note the `±1` is at type **ℤ** (zsmul): the literal in the original
@@ -809,7 +773,7 @@ theorem midSpec_two (dim base : Nat) (hfit : base + 2 ≤ dim) :
     rw [h0, h1]
     simp
 
-/-! ### §6.4 THE ITERATE WHOSE ONLY HYPOTHESIS IS `BandSpan`.
+/-! ### §6.4 The iterate whose only hypothesis is `BandSpan`.
 
 Both the oracle kernel `D` and the diffusion middle `Dmid` are discharged by REAL language gates
 (`CZ` at wires `base`, `base+1`, X-masked).  What remains is `BandSpan` and nothing else — which is
@@ -845,7 +809,7 @@ theorem grover_iterate_language_n2 (hBS : BandSpan) (dim base : Nat) (hfit : bas
 
 end FormalRV.Examples.Grover.Spec.L1
 
-/-! ## §7.  THE VERIFIER GATE -/
+/-! ## §7.  The verifier gate -/
 
 #verify_clean FormalRV.Examples.Grover.Spec.L1.grover_iterate_on_superOf
 #verify_clean FormalRV.Examples.Grover.Spec.L1.diffusion_half_of_bandSpan

@@ -1,7 +1,15 @@
 import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 
-/-! An explicit involution exchanges each bound source shadow with its storage wire. Its
-source selection is the totalized partial cursor map, with no swap on an unbound source hole. -/
+/-!
+# Involution exchanging bound source shadows with storage wires
+
+This module defines an explicit involution that exchanges each bound source shadow with its storage
+wire: `reverse` inverts the partial map (`reverse_sound`, `reverse_complete`), `swap` is involutive
+(`involutive`), and `exchange` and `permutation` are the resulting permutations. Its source selection
+`selected` is the totalized partial cursor map (`placed`, `hidden_placed`, `layout`), with no swap on an
+unbound source hole.
+-/
+
 namespace FormalRV.Compile.PartialLogicalSwap
 
 open PartialLogicalLayout

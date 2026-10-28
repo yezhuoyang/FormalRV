@@ -2,14 +2,19 @@ import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.Passes.CodeModel
 import FormalRV.Verifier.ProofGate
 
-/-! Check phases on a code declaration (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1), in the
-Lean readers and printer.
+/-!
+# Code phase declarations in the Lean readers and printer
+
+This module checks phases on a code declaration (`docs/design/YOKED_COLD_STORAGE_PROPOSAL.md`, P1) in the
+Lean readers and printer, on the test files `phased`, `unphased` and `phasedExtract`.
 
 * A code declaration with `phase NAME every E checks [lo,hi)` rows is read by the target reader
-  and by the source `codes:` reader, and the printer writes the same lines back.
-* A code without phase rows reads with `phases = []` and prints as before.
-* `phase=NAME` on an extraction has no Lean form (`ExtractSite` has no phase field, since no
-  verified pass emits a standalone extraction): the target reader rejects the file. -/
+  (`targetPhases`) and by the source `codes:` reader (`sourcePhases`), and the printer writes the same
+  lines back (`roundTrips`).
+* A code without phase rows reads with `phases = []` and prints unchanged.
+* `phase=NAME` on an extraction has no Lean form (`ExtractSite` has no phase field, since no verified
+  pass emits a standalone extraction): the target reader rejects the file.
+-/
 
 namespace FormalRV.Examples.CodePhases
 open FormalRV.Compile FormalRV.QParamQEC.Syntax

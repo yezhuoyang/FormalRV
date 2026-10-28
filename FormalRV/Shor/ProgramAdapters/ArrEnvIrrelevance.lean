@@ -1,48 +1,21 @@
-/-
-  FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance
-  ═══════════════════════════════════════════════
-  CERTIFICATE tier.  **A program that reads no table has an `ArrEnv`-independent semantics.**
-
-  (Not TRANSLATION, despite being a rail bridge: it consumes `Contract.Instances.CircIR`, which is
-  SEMANTICS, and TRANSLATION sits below SEMANTICS.  The default `*` → CERTIFICATE is correct.)
-
-  ## The problem this solves
-
-  `CircIR.denote_eq_applyNat` (`Contract/Instances/CircIR.lean:245`) — the only bridge between the
-  two reversible rails — is stated at `aenv = []`, and its docstring explains why: `Circ.applyNat`
-  evaluates index expressions at the EMPTY `ArrEnv`, so for a table-reading gadget the two
-  semantics genuinely differ and no such lemma should exist.
-
-  That is correct as far as it goes, but it makes the bridge unusable exactly where it is needed.
-  GE2021's composites run under `aenv = arrs` (the QROM's table is in there).  The runway ADDER
-  inside them reads no table at all — yet `denote_eq_applyNat` cannot be applied to it, because
-  the ambient `aenv` is not `[]`.  Every `applyNat`-rail value theorem about `rwAdder` is therefore
-  stranded one rewrite away from the composite that needs it.
-
-  ## The decomposition
-
-  The blocking condition is not "the ambient environment is empty" but "THIS SUBPROGRAM does not
-  read it".  The language already has that predicate: `Circ.arrSyms` (`GateLang.lean:615`), and
-  `Circ.applyNatDefined = basisDefined && classicalFree && arrSyms.isEmpty` (`:795`) already
-  demands it.  So rather than redo `denote_eq_applyNat`'s eighteen-arm induction at a general
-  `aenv`, this module proves the orthogonal fact
-
-      `arrSyms c = []  →  denote env aenv c s = denote env [] c s`
-
-  and gets the generalised bridge as a two-line corollary.  The congruence lemmas for `GExpr` and
-  `GPred` are separately useful — nothing in the tree said an array-free expression evaluates
-  independently of the array environment.
-
-  ## Obligation purity
-
-  No obligation is discharged here: no `Interp` is instantiated, no `FunctionalCorrect` is proved.
-  It is a congruence about the language's own semantics, which is why it sits beside the other rail
-  bridges rather than in a gadget folder.
--/
 import FormalRV.QParam.GateLang
 import FormalRV.Contract.Instances.CircIR
 import FormalRV.Verifier.ProofGate
 import FormalRV.Core.FoldMax
+
+/-!
+# A program that reads no table has an `ArrEnv`-independent semantics
+
+`CircIR.denote_eq_applyNat`, the bridge between the two reversible rails, is stated at the empty
+array environment, because `Circ.applyNat` evaluates index expressions there; so it could not be
+applied to a table-free subprogram, such as GE2021's runway adder, running inside a composite whose
+environment holds the QROM table. This module proves that what matters is that the subprogram reads
+no array: an array-free expression or predicate evaluates independently of the array environment
+(`gexpr_eval_congr`, `gpred_eval_congr`), and a program with `arrSyms c = []` denotes the same under
+every `ArrEnv` (`denote_congr`). The generalised bridge `denote_eq_applyNat_of_applyNatDefined`
+follows as a corollary, and `gexpr_eval_not_congr_without_hypothesis` shows the hypothesis is
+needed. It is a congruence about the language's own semantics and discharges no obligation.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance
 
@@ -131,7 +104,7 @@ theorem gpred_eval_congr : ∀ (p : GPred), p.arrSyms = [] →
       show (e.eval env x != 0) = (e.eval env y != 0)
       rw [gexpr_eval_congr e h env x y]
 
-/-! ## §2. THE PROGRAM CONGRUENCE -/
+/-! ## §2. The program congruence -/
 
 /-- **A program that names no array denotes the same under every `ArrEnv`.**
 
@@ -241,7 +214,7 @@ theorem denote_congr : ∀ (c : Circ), c.arrSyms = [] →
         simp only [gpred_eval_congr q h.1.2 ((v, k) :: env) x y,
           gexpr_eval_congr c h.1.1.2 ((v, k) :: env) x y, ih h.2 ((v, k) :: env) x y acc]) _ s
 
-/-! ## §3. THE GENERALISED BRIDGE -/
+/-! ## §3. The generalised bridge -/
 
 /-- **`denote` refines `applyNat` under ANY array environment**, provided the subprogram reads
 no array.

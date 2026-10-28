@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.CopyWindow
 
+/-!
+# Full-state row of `gRunwayAdd` from its `relocAdder` rows
+
+This module parses the `gRunwayAdd` gadget of `GE2021.prog` and proves its row from `relocAdder` rows
+only. Piece `k` adds the addend slot `[outBase + k*(pieceLen+1), +pieceLen)` of the shared lookup-output
+area into its accumulator band through one `relocAdder` call; the row clears every slot's carry and ends
+with the runway prefix holding every piece's sum (`rw_loop`). The size defines are pinned to the
+canonical table's text, and the row is `rwa_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

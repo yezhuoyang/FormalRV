@@ -3,10 +3,17 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
 import FormalRV.QParamSpec.Hoare.Physical
 import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 
-/-! Universal parsed measurement contracts. Fresh physical records are now part of the
-source assumes column. The existing measured-loop and support proofs supply the semantics.
-The row-level `mz_semantic` and `mz_parsed_contract` (this namespace) are in `HoareMzFramedRow`,
-next to the spectator-framed row they read. -/
+/-!
+# Shared parsed measurement contracts for the Z and X readouts
+
+This module provides the shared parsed measurement contracts. Fresh physical records are part of the source
+`assumes` column, and the existing measured-loop and support proofs supply the semantics. It defines the row
+context `RowCtx` and the `Geometry` a row's guard states (`geometry_of_requires`, `requires_of_geometry`),
+proves the Z-readout's well-formedness and support (`mz_comOK`, `mz_support`), and defines the X-readout
+command `mxChain` with its lowering, well-formedness and support (`mx_lower`, `mx_comOK`, `mx_support`). The
+row-level `mz_semantic` and `mz_parsed_contract` of this namespace are in `HoareMzFramedRow`, next to the
+spectator-framed row they read.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

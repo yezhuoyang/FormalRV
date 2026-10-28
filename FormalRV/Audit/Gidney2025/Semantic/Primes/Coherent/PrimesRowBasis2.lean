@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBasis
 
 /-!
-The `gPrimes` row's `ensures` writer at one member writes the loop label after the last prime:
-the last dlog word, the input accumulator plus every prime's contributions, and every record
-unnamed.
+# The `gPrimes` row's `ensures` writer at one member
+
+This module shows that the `gPrimes` row's `ensures` writer at one member writes the loop label after the
+last prime (`out_basis`): the last dlog word, the input accumulator plus every prime's contributions, and
+every record unnamed.
 -/
 
 set_option autoImplicit false

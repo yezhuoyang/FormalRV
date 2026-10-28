@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddChain
 
+/-!
+# The parsed row of `gLaRunwayAt`
+
+This module parses the `gLaRunwayAt` gadget of `GE2021.prog` (`newLA`) and states its row. It reads the
+lookup-add's record count through the source's own evaluation lemma (`measLookupAdd_new`), pins the
+`runwayLookupAdd` define (`new_rla_lookup`) and the defines the words read (`laBuild`, `la_ev`), and
+defines the cleared, input and output words (`laClrE`, `laPreE`, `laQE`) with the row's binders, assumes
+and ensures (`la_binders`, `la_assumes`, `la_ensures`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

@@ -1,5 +1,18 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwBound
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverEvent
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
+
+/-!
+# `ge2021Ideal` with oblivious carry runways from its eight statements' rows
+
+This module proves `rw_top_semantic`, the authored row of `ge2021Ideal` with runways. For every context
+meeting the top `requires`, the program lowers to the eight commands its calls export; each command
+meets its callee's row and nothing else about it is used, besides the two measuring leaves'
+well-formedness, and every callee `requires` is derived from the top `requires`. The retained state is
+the parsed inverse QFT applied to the actual runway family, which reads an outcome recoverable by Ekerå's
+lattice step with probability at least `1 − ehTail − 2^{−ehB}`; `rw_event_eqRec` shows the recoverable
+event reads the same records under the program's and the audit's tables.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

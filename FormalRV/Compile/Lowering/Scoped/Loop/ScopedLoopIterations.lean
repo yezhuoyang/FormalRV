@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopBinderContext
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveCorrect
 
-/-! Accepted recursive scoped bodies construct their iteration cursors. This reentry path
-handles bodies that preserve imported ports and record exports; writes requiring an effect-based
-return context use a separate obligation. Runtime guards may still branch the actual cursors. -/
+/-!
+# Iteration cursors of recursive scoped loop bodies
+
+This module proves that accepted recursive scoped bodies construct their iteration cursors (`environment`,
+`context`, `step`, `histories`). This reentry path handles bodies that preserve imported ports and record
+exports; writes that need an effect-based return context use a separate obligation. Runtime guards may branch
+the actual cursors.
+-/
+
 namespace FormalRV.Compile.ScopedLoopIterations
 
 open TranslationValidation (Environment)

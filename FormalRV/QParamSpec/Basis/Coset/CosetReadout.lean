@@ -2,9 +2,14 @@ import FormalRV.QParamSpec.Basis.EncodingValidity
 import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 
 /-!
-Physical basis collisions of two finite coset registers. The words are written with the
-existing band writer over an arbitrary fixed background. Capacity is explicit, and both
-coset representative indices are retained; neither coset is replaced by a residue ket.
+# Physical basis collisions of two finite coset registers
+
+This module characterizes physical basis collisions of two finite coset registers. The words are written
+with the existing band writer over an arbitrary fixed background (`write_bands_commute`,
+`write_band_index_iff`, `write_band_pattern_iff`). Capacity is explicit, and both coset representative
+indices are retained; neither coset is replaced by a residue ket: `coset_word_eq_iff`,
+`two_words_index_iff`, `two_cosets_index_iff`, `active_coset_index_iff` and
+`exponent_active_coset_index_iff` state when two basis indices collide.
 -/
 
 set_option autoImplicit false

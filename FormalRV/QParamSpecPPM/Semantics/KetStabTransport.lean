@@ -41,7 +41,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix
 
-/-! ## §1 `satisfiesKetStab` ONLY LOOKS THROUGH `forgetRest` -/
+/-! ## §1 `satisfiesKetStab` only looks through `forgetRest` -/
 
 /-- **TWO STATES THAT AGREE AFTER FORGETTING THE UNNAMED WIRES SATISFY THE SAME KET.**
 `satisfiesKetStab` is an equation whose left side is `forgetRest rs ρ`; replacing `ρ` by any `ρ'`
@@ -63,7 +63,7 @@ theorem satisfiesKetStab_of_forgetRest_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (
   rw [heq]
   exact h'
 
-/-! ## §2 THE TRANSPORT -/
+/-! ## §2 The transport -/
 
 /-- **A JUNK-LOWERING OF A PROVED `.prog` CIRCUIT SATISFIES THE SAME Σ-BLOCK.**
 

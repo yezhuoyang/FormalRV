@@ -43,8 +43,6 @@ variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : P
 variable (E : Encoding M N dc lw k) (qcall : CallAlgebra (Fin (2 ^ width)))
   (qcallOK : Env → String → List IdxExpr → Prop)
 
-/-! ## §1. Chains of kernels, by the outcomes -/
-
 /-! ## §2. A fused block's branches -/
 
 /-- The records a fused block writes: its surgeries' and its readout's. -/

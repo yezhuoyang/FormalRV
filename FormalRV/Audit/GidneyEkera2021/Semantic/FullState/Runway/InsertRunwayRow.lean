@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunway
 
+/-!
+# The parsed row of `geInsertRunway`
+
+This module states the row of `geInsertRunway` (`insP`, `insE`, `insQk`, with its binders, assumes and
+ensures), decodes its `requires` (`ins_geom`, `ins_req`), and proves the parsed call from its three
+calls' rows (`ins_parsedCall`) with the row's action read from the row alone (`ins_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

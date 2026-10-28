@@ -1,5 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecWords
 
+/-!
+# Decoded lookup: `decQROMLevel` and its parsed row
+
+This module proves the parsed row of `decQROMLevel`, one level of Cain–Xu's decoded lookup, which moves the
+flags up by `2^j` places when the copied address bit is set. It defines the level's input and output words
+(`lvPreN`, `lvQN`), its two gate loops `lvGate` and their word `lvWN`, and the geometry `LVGeom` read from
+the parsed `requires`. It proves the loops' word and pair action (`lv_word`, `lv_bits`, `lv_pairAction`),
+the lowering `lv_lower`, the parsed row's binders, assertions and values, the `requires` in both directions
+(`lv_geom`, `lv_req`), and the row: `lv_blockG` at GE2021's table and `lv_parsedCall`, the parsed call and
+its row.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

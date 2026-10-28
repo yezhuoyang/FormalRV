@@ -2,8 +2,14 @@ import FormalRV.Compile.Register.Inventory.InventoryServiceReset
 import FormalRV.Compile.Register.Cursor.CursorResourceObservation
 import FormalRV.Compile.Register.Disjoint.DisjointRebindingQuantum
 
-/-! Canonical source preparation from the actual signed inventory delivery and generated
-cursor rebinding. The equation holds for every operator in the declared global codespace. -/
+/-!
+# Canonical source preparation from signed inventory delivery
+
+This module derives canonical source preparation from the actual signed inventory delivery and generated
+cursor rebinding (`after_chart`, `logical`). The equation holds for every operator in the declared global
+codespace (`supported`).
+-/
+
 namespace FormalRV.Compile.CursorPreparationQuantum
 
 set_option maxHeartbeats 400000

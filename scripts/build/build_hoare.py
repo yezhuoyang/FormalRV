@@ -2,7 +2,7 @@
 """Freshly elaborate source bindings before building the migrated Hoare proofs.
 
 Lake does not track the elaborators' IO reads. Remove only the generated module trace
-of each source-binding module reachable from Audit.Hoare; Lake then rebuilds those
+of each source-binding module reachable from Targets.HoareContracts; Lake then rebuilds those
 modules and their affected consumers normally. No source or compiled artifact is deleted.
 Run without other Lake builds against the same cache.
 """
@@ -19,7 +19,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/, home of program_sources
 from program_sources import is_stage_folder, read_program_bytes
 
-TARGET = "FormalRV.Audit.Semantic.Shared.Composition.Hoare"
+TARGET = "FormalRV.Targets.HoareContracts"
 BINDING = re.compile(
     r"^\s*(?:prog_def|prog_env|spec_def|qparmspec_def|qparmspec_defs|lib_rows_def|"
     r"qppm_def|qppm_file_def|qppm_spec_def|qppm_compilation_def|qppm_resource_def|"

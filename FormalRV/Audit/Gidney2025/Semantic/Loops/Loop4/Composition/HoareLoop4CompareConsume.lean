@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 
-/-! The fourth step consumes the placed comparison row on its actual flag-one caller family. -/
+/-!
+# Placed comparison row on the fourth step's flag-one caller family
+
+The fourth step consumes the placed comparison row on its actual flag-one caller family. `context`,
+`context_values` and `compare_layout` give the comparator's call context and layout, `input_label` and
+`phase_value` its input labels and phase, and `compare_marginal` is the marginal result.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

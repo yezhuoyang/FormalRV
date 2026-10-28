@@ -2,10 +2,18 @@ import FormalRV.Compile.Lowering.Walk.CompilerContext
 import FormalRV.Compile.Target.TargetComposition
 import FormalRV.Compile.Lowering.Walk.ZeroFrame
 
-/-! Executable local R1 lowering with a threaded symbolic allocation and binding context.
-This reference walk constructs its exports and instructions; it does not take a target file,
-execution derivation, or write history as input. Calls, loops, general guards and rotations
-are explicit unsupported cases here, pending their integration into this same walk. -/
+/-!
+# Executable local R1 lowering
+
+This module defines executable local R1 lowering with a threaded symbolic allocation and binding context: the
+`Config`, the `State` of bindings and resource positions, the operations `Op`, their instructions and actions,
+the leaf translator `leaf` and the sequence walk `lower`. `leaf` lowers magic preparations, measurements,
+frames, symbolic rotations and conditional frames; calls, loops and general guards are refused here. This
+reference walk constructs its exports and instructions; it does not take a target file, execution derivation,
+or write history as input. `LocalConditions` and `Result.Conditions` state the local operand conditions of a
+result.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM

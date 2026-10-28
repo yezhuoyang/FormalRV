@@ -1,50 +1,37 @@
-/-
-  FormalRV.QParamSpecPPM.Spec
-  ───────────────────────────
-  **QParamSpecPPM — THE SPEC LANGUAGE FOR QParamPPM.**
-
-  Sibling of `FormalRV/QParamSpec/` exactly as `QParamPPM/` is of `QParam/`.
-
-      spec program:
-        requires  0 < n
-        resource  { meas: n, correct: n, magicT: 0, magicCCZ: 0 }
-
-  ## THE RESOURCE LINE IS CHECKED, NOT DECLARED
-
-  `specPPMCostOK` elaborates the program at an environment, lowers it to a ground `PPMProg`, counts
-  it with `FormalRV/Resource/PPMCount.lean`'s shipped counters, and compares — key by key.  A file
-  whose numbers are wrong FAILS; a file that omits a key says nothing about it.
-
-  | key | counted by | meaning |
-  |---|---|---|
-  | `meas` | `countMeas` | Pauli-product measurements — the dominant PPM cost unit |
-  | `correct` | `countCorrect` | outcome-conditioned frame corrections |
-  | `magicT` | `countMagicT` | `\|T⟩` states consumed |
-  | `magicCCZ` | `countMagicCCZ` | `\|CCZ⟩` states consumed |
-  | `stmts` | `List.length` | statement count |
-
-  ## TWO KEYS ARRIVE COMPROMISED, AND THIS FILE DOES NOT PRETEND OTHERWISE
-
-  * `magicT` **under-counts**: a depth-≥4 rotation consumes further magic with no `.useT`.
-  * `magicCCZ` has **no source anchor** — nothing in the `Circ → PPM` arrow emits `.useCCZ`, so
-    `magicCCZ: 0` is satisfied by every compiled program and the key is refusal-satisfiable.
-
-  Both are recorded in `REFACTOR_PLAN_LOWER_LAYERS.md` §3.6 D5.  They are accepted here because a
-  key that is checked-but-weak is still better than a number in a comment — but a `magicCCZ: 0`
-  line in a corpus file is **evidence of nothing**, and a reader must know that.
-
-  ## WHAT IS NOT HERE
-
-  `requires` is captured and carried but NOT evaluated: a precondition needs the `SProp` interpreter
-  from `QParamSpec/Core/SpecAst.lean`, and wiring it is a separate step.  Nothing here claims a
-  precondition holds.
--/
--- EXPLICIT SINCE 2026-08-29.  `alloc`, `refusals` and `callRefusals` are COMPILER functions.
--- They used to arrive for free because `QParamPPM/Ast.lean` imported `Descent.CoherentPPM` to get
--- its own syntax; with the language no longer depending on the compiler, the spec layer must ask.
+-- `alloc`, `refusals` and `callRefusals` are compiler functions; the language does not depend on
+-- the compiler, so the spec layer imports them explicitly.
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamPPM.File
 import FormalRV.Resource.PPMCount
+
+/-!
+# Resource claims of `.qppm` programs and their check
+
+This module is the spec language for QParamPPM programs. `specPPMCostOK` elaborates a program at an
+environment, lowers it to a ground `PPMProg` (`lowerAt`), counts it with the counters of
+`FormalRV/Resource/PPMCount.lean` (`costOf`, `PPMCost`) and compares key by key with the file's declared
+`resource` line (`declared`, `declaredAt`); `specPPMCostLE` is the upper-bound form. `refusalsAt` and
+`frameRefusals` count what the lowering dropped, and `resourceKeysPresent` lists the keys a file writes.
+It is the sibling of `FormalRV/QParamSpec/` as `QParamPPM/` is of `QParam/`:
+
+    spec program:
+      requires  0 < n
+      resource  { meas: n, correct: n, magicT: 0, magicCCZ: 0 }
+
+The resource line is checked, not declared: a file whose numbers are wrong fails, and a file that omits
+a key says nothing about it. The keys are counted by `countMeas` (`meas`, Pauli-product measurements,
+the dominant PPM cost), `countCorrect` (`correct`, outcome-conditioned frame corrections),
+`countMagicT` (`magicT`, `|T⟩` states consumed), `countMagicCCZ` (`magicCCZ`, `|CCZ⟩` states consumed)
+and `List.length` (`stmts`).
+
+## Limitations
+
+- `magicT` under-counts: a depth-`e ≥ 4` rotation emits one `useT` and consumes `e − 3` deeper states
+  with no `useT` statement.
+- `magicCCZ` has no source anchor: nothing in the lowering to the ground `PPMProg` emits `.useCCZ`, so
+  `magicCCZ: 0` holds of every compiled program and such a line in a corpus file is evidence of nothing.
+- `requires` is carried but not evaluated here; nothing in this module claims a precondition holds.
+-/
 
 namespace FormalRV.QParamSpecPPM
 
@@ -128,9 +115,9 @@ partial def frameRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
 def refusalsAt (f : QppmFile) (env : VarEnv) : Nat :=
   refusals (QParamPPMAST.eventsIn f.gadgets env [] 0 f.prog)
     + QParamPPMAST.callRefusals f.gadgets env [] f.prog
-    -- THE THIRD MEMBER, ADDED 2026-08-23.  Without it a Clifford-bearing program lowered to a
-    --   measurement skeleton reported ZERO refusals and its resource line was checked against the
-    --   remains.  See `frameRefusals`.
+    -- The third member: without it a Clifford-bearing program lowered to a measurement skeleton
+    --   would report zero refusals and its resource line would be checked against the remains.
+    --   See `frameRefusals`.
     + frameRefusals f.gadgets env [] f.prog
 
 /-- Look up a declared key. -/

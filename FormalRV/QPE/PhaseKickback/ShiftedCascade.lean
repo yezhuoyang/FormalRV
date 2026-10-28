@@ -1,6 +1,17 @@
-/- PhaseKickback — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QPE.ControlledGates
 import FormalRV.Shor.MainAlgorithm
+
+/-!
+# Shifted data-register circuits and the QPE controlled-powers cascade
+
+This module, part 1 of `PhaseKickback`, proves that lifting a circuit to the data register by
+`map_qubits (fun x => m + x)` leaves every control qubit fresh (`is_fresh_map_qubits_shift`), keeps
+it well typed (`wellTyped_map_qubits_shift`) and makes it commute with control-register `pad_u`
+(`uc_eval_map_qubits_shift_commutes_pad_u`). These discharge the hypotheses of the abstract cascade
+theorem of `ControlledGates`, giving `uc_eval_controlled_powers_shifted_on_common_eigenstate`. It
+also states the pre-QFT QPE composition under the explicit hypotheses `KronVecShiftHyp` and
+`NparHKronZerosUniformHyp` (`QPE_pre_QFT_on_eigenstate_conditional`).
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

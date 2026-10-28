@@ -2,9 +2,16 @@ import FormalRV.Compile.Lowering.Scoped.ScopedAllocationContext
 import FormalRV.Compile.Lowering.Loops.CompiledLoopContext
 import FormalRV.Compile.Lowering.Loops.LoopBodySlots
 
-/-! A loop returns its caller's known ports and one barrier summary. Its complete logical
-reservation is retained at the caller's depth, so a sibling loop can reuse the body's depth.
-The returned bindings are exactly those of `CompiledLoopContext.close`. -/
+/-!
+# Ports and reservations returned by a scoped loop
+
+This module returns a loop's caller-known ports and one barrier summary (`ports`, `close`). Its complete
+logical reservation is retained at the caller's depth, so a sibling loop can reuse the body's depth
+(`allocated`, `depths`, `envelope`, `body_reservation`, `reenter`), and `bindings` shows that the returned
+bindings are exactly those of `CompiledLoopContext.close`. `context` shows the returned state
+satisfies the scoped allocation context invariant.
+-/
+
 namespace FormalRV.Compile.ScopedLoopReturn
 
 open FormalRV.QParamPPM

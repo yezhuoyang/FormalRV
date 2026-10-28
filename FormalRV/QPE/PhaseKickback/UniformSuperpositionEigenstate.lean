@@ -1,5 +1,15 @@
-/- PhaseKickback — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QPE.PhaseKickback.ControlSideLinearity
+
+/-!
+# Uniform superposition from Hadamards and the unconditional pre-QFT QPE theorem
+
+This module, part 4 of `PhaseKickback`, proves that a data-register gate acts on `kron_vec χ ψ`
+through `ψ` alone for any control state (`pad_u_shifted_kron_vec_factors`) and that the Hadamard
+column on `|0^m⟩ ⊗ ψ` gives the uniform superposition `(1/√2^m) · ∑_x |x⟩ ⊗ ψ`
+(`npar_H_kron_zeros_eq_uniform_sum`). It shows that this state is an eigenstate of each shifted
+oracle (`shifted_oracle_eigen_on_uniform_control_sum`) and concludes the unconditional pre-QFT QPE
+eigenstate theorem `QPE_pre_QFT_on_eigenstate`, stated with `phase_projector_product`.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

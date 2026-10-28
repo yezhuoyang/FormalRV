@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Call.CallRangeFraming
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveSyntax
 
-/-! Framing follows the actual recursive compiler receipt, including parameter choices and
-record-family guards. Choice-loop binders must leave the captured resource bases unchanged. -/
+/-!
+# Framed decoding of recursive scoped lowering
+
+Framing follows the actual recursive compiler receipt, including parameter choices and record-family guards.
+The finite `check` requires that choice-loop binders leave the captured resource bases unchanged;
+`Certificate` is the framing evidence and `construct` builds it from an accepted lowering.
+-/
+
 namespace FormalRV.Compile.ScopedRecursiveFraming
 
 open FormalRV.QParamQEC.Syntax

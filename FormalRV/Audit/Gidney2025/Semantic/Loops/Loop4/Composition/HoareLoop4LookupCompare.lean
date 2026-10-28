@@ -1,11 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Compare
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupInput
 
-/-! Lookup output labels, comparator input and actual call lowering.
+/-!
+# Lookup output, comparator input and call lowering of the fourth step
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module gives the lookup's output labels, the comparator's input and the actual call lowering.
+`comparator_input` shows that the lookup's coherent post-state establishes every comparator rail and freshness
+premise, `lookup_released_bounds` that the lookup marginal omits only its own fresh record interval, and
+`lower` that both extracted calls lower at a common fuel in their execution order. It contains no proof that
+uses callee-body locality, and none of the claims that depended on such proofs; it does not prove the
+whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

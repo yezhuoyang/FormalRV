@@ -1,41 +1,19 @@
-/-
-  FormalRV.Examples.Pauli.Resource —
-  **THE RESOURCE COLUMN FOR THE `Small/9x_Pauli*` LADDER — AND RUNG 4 WAS REFUTED.**
-
-  The five `90..94` files are the corpus's deliberately-minimal ladder: one gate, then sequencing,
-  then a parametric loop, then a loop with a COMPILE-TIME conditional, then a gadget call.  Three
-  columns are discharged here (`Pauli`, `PauliLoop`, `PauliCond`).
-
-  **`PauliCond` DECLARED `clifford: n` FOR A BITMASK LOOP.**  Its `if` is decided at
-  ELABORATION — the file's own margin says so — so cell `i` is an `X` when bit `i` of `cst` is set
-  and `skip` otherwise, and the gate count is `popc(n, cst)`, never the register width.  Measured:
-
-      n=3 cst=5  → clifford 2   (declared 3)
-      n=5 cst=21 → clifford 3   (declared 5)
-      n=4 cst=0  → clifford 0   (declared 4)
-      n=4 cst=15 → clifford 4   (declared 4)   AGREES — and ONLY here
-
-  **THE COINCIDENCE IS THE FINDING.**  `n` is right exactly at `cst = 2^n - 1`, the all-bits-set
-  point — which is the first point anyone asking *"does the loop run n times?"* would pick.  The
-  file already anticipates that trap for the STATE column (*"proving only the `then` branch would be
-  sound exactly when `cst` has every bit set"*) and the RESOURCE column fell into it anyway.
-  `r93_old_n_is_right_at_all_bits_set` states the agreement explicitly so the defect cannot be
-  re-derived from it, and `r93_refutes_the_old_n` re-runs the predicate against the rejected number.
-
-  `PauliCall` IS NOT CLOSED HERE.  Its whole point is that the two rails inline through
-  different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says which
-  door it is about, and guessing that is how a row becomes decoration.
-
-  `depth` / `width` / `qubits` are NOT `specCostOK` keys and are left exactly as declared — they
-  are a different, still-unproved claim, and repairing them by eye would be this same defect in a
-  new place.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Cost.CostEnvCongr
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
+
+/-!
+# Resource column of `PauliSeq.prog`
+
+This module reads the program, spec and defines of `FormalRV/Examples/PauliSeq/PauliSeq.prog` as parses (`p91`,
+`r91`, `d91`), checks that the program is `X(0); X(1)` (`p91_is_the_parse`), computes its cost (`p91_cost`), and
+proves that the declared resource line holds (`r91_specCostOK`). The negative controls
+`r91_refutes_a_wrong_clifford` and `r91_refutes_one` show that any other Clifford count is rejected.
+The `depth`, `width`, `ops` and `qubits` entries are not `specCostOK` keys: they are a separate claim,
+left exactly as declared and not proved here.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.Examples.PauliSeq
@@ -106,9 +84,9 @@ theorem r91_refutes_one (F : Nat) (c : Ctx) : ¬ specCostOK r91 d91 F c { cliff 
   r91_refutes_a_wrong_clifford F c { cliff := 1 } (by decide)
 
 
-/-! ## §8 RUNG 5 — `PauliCall`, BOTH ROWS, AND THE DOOR IS NAMED
+/-! ## §8 Rung 5 — `PauliCall`, both rows, and the door is named
 
-THE HEADER OF THIS FILE DEFERRED THIS RUNG WITH: *"its whole point is that the two rails inline
+THIS RUNG WAS DEFERRED WITH: *"its whole point is that the two rails inline
 through different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says
 which door it is about, and guessing that is how a row becomes decoration."*  That is a real
 requirement and it is met here rather than dodged:
@@ -118,7 +96,7 @@ requirement and it is met here rather than dodged:
 `Circ.cost? … (elabAt genv aenv f env …)`.  `loadConst_cost_G` and `p94_cost` name that door in
 their statements, so there is nothing to guess.  The PPM door (`toCircFreshInlined`) is a different
 lowering with its own obligation (`ppmSpecSat`), and a row that quietly mixed them would be exactly
-the decoration the header warns about.
+the decoration the quoted note warns about.
 
 THE CONSOLIDATION §3 RECORDS AS *"recorded here rather than done"* IS DONE — in
 `CorpusArithResourceCuccaro.popc_value_gen`, which is `popc_row`'s statement at an arbitrary `DefEnv`

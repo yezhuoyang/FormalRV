@@ -1,23 +1,20 @@
-/-
-  FormalRV.QEC.LogicalLayout.GlobalIndex
-  ──────────────────────────────────────
-  **THE CONSECUTIVE LOGICAL-QUBIT NUMBERING of declared code blocks.**
-
-  The user declares an ORDERED list of code blocks (each hosting `k`
-  indexed logical qubits, grounded by a user-provided `LogicalBasis` —
-  the per-slot logical-Z̄/X̄ operators in one fixed basis).  PPM wires are
-  labeled CONSECUTIVELY in declaration order:
-
-      blocks = [LP (k=14), BB (k=6)]
-      wires 0‥13  ↦  LP slots 0‥13
-      wires 14‥19 ↦  BB slots 0‥5      (wire 14 = BB's first logical qubit)
-
-  `addrOf` is the labeler, `globalIndex` its exact inverse; the round-trip
-  theorems make the labeling a bijection `[0, capacity) ≃ valid addresses`
-  — every PPM wire IS exactly one logical qubit of exactly one block.
--/
 import FormalRV.QEC.BlockAddressing
 import Mathlib.Data.List.Nodup
+
+/-!
+# Consecutive logical-qubit numbering of declared code blocks
+
+For an ordered list of code blocks, each hosting `k` logical qubits, this module numbers PPM wires
+consecutively in declaration order: `capacityOf` is the total `Σ kᵢ`, `offsetOf` the first wire of
+each block, `addrOf` maps a wire to its block-local `LogicalAddr`, and `globalIndex` is its inverse.
+The round-trip theorems `addrOf_globalIndex`, `validAddr_addrOf`, `globalIndex_addrOf` and
+`globalIndex_lt_capacity`, with `addrOf_inj` and `addrOf_unique`, make the labeling a bijection
+between `[0, capacityOf blocks)` and the addresses accepted by `validAddr`. `consecutive` packages
+the labeling as a `BlockLayout` that is always structurally well-formed
+(`consecutive_wfStructural`), and the segment lemmas `capacityOf_append`, `addrOf_append_left`,
+`addrOf_append_right` and `addrOf_replicate` cover concatenated and replicated block lists, where in
+a uniform farm wire `g` is labeled `⟨g / k, g % k⟩`.
+-/
 
 namespace FormalRV.QEC.LogicalLayout
 

@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepCondLookup
 
 /-!
-Fourth-loop step: the comparator on the conditional branch, through its parsed row, as the carry
-phase of the two helper rails on every admitted cross term of a retained pair-sum marginal.
+# Fourth-loop step: comparator on the conditional branch
+
+This module carries the fourth-loop step's comparator on the conditional branch, through its parsed row, as
+the carry phase of the two helper rails on every admitted cross term of a retained pair-sum marginal.
+`HoareCompareConsume.carry_row_on_pair` gives the carry phase `carryPhase` on every admitted cross term, and
+`cond_compare_stage` passes the marginal through the comparator, forgetting its record band `cmpRecs`.
 -/
 
 set_option autoImplicit false

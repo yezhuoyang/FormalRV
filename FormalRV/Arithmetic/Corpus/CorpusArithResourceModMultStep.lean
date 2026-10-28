@@ -1,47 +1,43 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultStep —
-  **`mmStep`, THE ONE WINDOW OF `FormalRV/Arithmetic/ModMult/modmult.prog`.**
-
-  `mmStep` IS `ccCtrlModAddConst` AT THIS FILE'S FIXED WIRE LAYOUT — `base = 2`, `flag = 1`,
-  control on multiplier bit `j` at wire `2·bits + 3 + j`, constant `(a·2^j) % N`.  So its whole
-  column is a CITATION of `CorpusArithResourceCuccaroChain`, which closed `ccCtrlModAddConst`
-  earlier this session.  Nothing arithmetic is proved here.
-
-  MEASURED FIRST.  At `(bits, N, a, j) = (4, 5, 3, 0)` the constant is `(3·1) % 5 = 3` and
-  `Circ.cost?` reports `(t, toff, cliff) = (224, 32, 89)`; `modmult.prog` declares
-  `56·bits = 224`, `8·bits = 32`, and
-  `16·4 + 3 + 2·popc(4,3) + 4·popc(4,11) + 2·popc(4,13) = 64+3+4+12+6 = 89`.  AGREES.
-
-  ## WHAT THIS FILE HAD TO ADD, AND WHY IT IS NOT A SECOND RAIL
-
-  `ccCtrlModAddConst_cost` was stated with LITERAL arguments and, for the constant, in the shape
-  `GExpr.lit (CC+1)` — because at a literal successor the guard reduces STRUCTURALLY, so its
-  `show` went through by plain whnf.
-
-  AND WRITING THIS FILE EXPOSED WHAT THAT `show` WAS HIDING.  `if not cst = 0` does **NOT**
-  parse to `GPred.nonzero`: the parser emits `GPred.isZero` with the two BRANCHES SWAPPED —
-  `Circ.ite (isZero cst) Circ.skip <body>` — exactly as it does for `ulAddrFlips`'s `% 2 = 0`.
-  `CorpusArithResourceCuccaroChain.ccCtrlModAddConst_cost` names `GPred.nonzero` in its `show`
-  and is nevertheless SOUND, because both forms whnf to the same branch at a literal argument and
-  the theorem it states is about the real `Circ.call`.  But the intermediate it names is not the
-  parse, and here — where `rfl` must prove a SYNTACTIC `substE` equality rather than reduce
-  through `elabAt` — the difference is fatal.  READ THE PARSE, NEVER THE SOURCE TEXT.
-
-  `mmStep` passes `(a·2^j) % N`, an **EXPRESSION**, and `substE` substitutes without evaluating —
-  so no `GExpr.lit` appears at that position at all.  §1 therefore restates the row at an
-  arbitrary constant expression, with the guard discharged from `hnz : cstE.eval ≠ 0` instead of
-  by reduction.  THE LITERAL FORM IS THEN A ONE-LINE COROLLARY of the general one, so there is
-  exactly one proof of the five-call composite in the tree and this file does not fork it.
-
-  `specCostOK` CONSTRAINS FIVE KEYS.  `ops` and `qubits` dispatch to `True`.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaroChain
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 import FormalRV.QParamSpec.Cost.CostCallLoop
+
+/-!
+# Resource rows for `modmult.prog`: `mmStep`, `mmConstGate` and `mmInPlace`
+
+This module prices three resource rows of `ModMult/modmult.prog` over its `prog_env mmG` (28 gadgets,
+pinned by `mmG_is_the_file`). `ccCtrlModAddConst_cost_G` restates the controlled modular adder of
+`CorpusArithResourceCuccaroChain` at an arbitrary constant expression, discharging its
+`if not cst = 0` guard (parsed as `GPred.isZero` with swapped branches) from a hypothesis `hnz`, and
+`mmStep_cost` is that row at the file's wire layout with constant `(a·2^j) % N`. `mmConstGate_cost`
+sums the windows with `CostCallLoop.cost_call_forRange_sum_env`, and its spec side evaluates the `nz`
+define through `BasisRail.valN_iteCmp_eq`. §5 proves the repaired `mmInPlace` column, two sums at the
+constants `a` and `(N − ainv) % N` (`mmInPlace_specCostOK`), while `old_clifford_is_blind` and
+`old_clifford_is_wrong_everywhere` refute the old single-sum `clifford` line; `ops` and `qubits` are
+not checked.
+
+## `mmStep` and the constant argument
+
+`mmStep` is `ccCtrlModAddConst` at a fixed wire layout: `base = 2`, `flag = 1`, control on
+multiplier bit `j` at wire `2·bits + 3 + j`, constant `(a·2^j) % N`. Its column is therefore a
+citation of `CorpusArithResourceCuccaroChain`, and nothing arithmetic is proved here. That chain's
+`ccCtrlModAddConst_cost` is stated at a literal constant, where the guard reduces structurally. Here
+the constant is an expression and `Circ.substE` substitutes without evaluating, so no `GExpr.lit`
+reaches that position and `rfl` must prove a syntactic substitution equality. §1 therefore restates the
+row at an arbitrary constant expression with the guard discharged from `hnz : cstE.eval ≠ 0`; the
+literal form is a corollary, so the five-call composite has exactly one proof. Read the parse, not
+the source text: `if not cst = 0` is `Circ.ite (isZero cst) Circ.skip body`, not `GPred.nonzero`.
+
+At `(bits, N, a, j) = (4, 5, 3, 0)` the constant is 3 and `Circ.cost?` reports
+`(t, toff, cliff) = (224, 32, 89)`, matching the declared `56·bits`, `8·bits` and
+`16·4 + 3 + 2·popc(4,3) + 4·popc(4,11) + 2·popc(4,13)`.
+
+## Rebuilding
+
+`modmult.prog` is not a Lean dependency: editing it does not invalidate this module's olean. After
+editing the `.prog`, change this file, or the pinned parses keep the old text.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
@@ -59,7 +55,7 @@ open FormalRV.QParamSpec.CorpusArithResourceCuccaroChain
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 
-/-! ## §1 `ccCtrlModAddConst` AT AN ARBITRARY CONSTANT **EXPRESSION**
+/-! ## §1 `ccCtrlModAddConst` at an arbitrary constant expression
 
 THE GUARD IS THE WHOLE DIFFICULTY.  `ccCtrlModAddConst`'s body is `if not cst = 0`, and the
 literal-argument row discharged that by `rfl` — at `GExpr.lit (CC+1)` the elaborator's `GPred.eval`
@@ -131,7 +127,7 @@ theorem ccCtrlModAddConst_cost_G (F B BA NN FL : Nat) (cstE ctlE : GExpr) (env :
   and_intros <;> first | trivial | omega
 
 
-/-! ## §2 THE FILE, AS A PARSE -/
+/-! ## §2 The file, as a parse -/
 
 prog_env mmG from "FormalRV/Arithmetic/ModMult/modmult.prog"
 qparmspec_defs mmD from "FormalRV/Arithmetic/ModMult/modmult.prog"
@@ -339,7 +335,7 @@ theorem the_measured_mmStep_clifford :
 
 
 
-/-! ## §4 `mmConstGate` — THE Σ OVER WINDOWS, AND THE `nz` GUARD AS A VALUE
+/-! ## §4 `mmConstGate` — the Σ over windows, and the `nz` guard as a value
 
 `for 0 ≤ j < bits: mmStep(bits, N, a, j)`.  The cell's cost VARIES with `j` (through the window
 constant `(a·2^j) % N`), so this is `CostCallLoop.cost_call_forRange_sum_env` — the same shape
@@ -481,7 +477,7 @@ theorem mmConstGate_cost (F B NN A : Nat) (env : VarEnv)
   refine Eq.trans hstep ?_
   simp [nexpr_eval]
 
-/-! ### §4a THE SPEC SIDE -/
+/-! ### §4a The spec side -/
 
 /-- `(a·2^j) % N` at the loop binder, as a value. -/
 theorem v_cstJ (F : Nat) (c : Ctx) (A NN j : Nat)
@@ -641,7 +637,7 @@ theorem the_four_windows_differ :
 
 
 
-/-! ## §5 `mmInPlace` — A REFUTED ROW, REPAIRED AND THEN PROVED
+/-! ## §5 `mmInPlace` — a refuted row, repaired and then proved
 
 **THE `.prog` LINE WAS WRONG AND IT IS EDITED.**  `clifford`/`ops` read
 `Σ j < bits . ((nz(a…) + nz(b…)) * ((16 * bits) + 3))` — ONE sum over a COMBINED `nz`, with the
@@ -745,7 +741,7 @@ theorem v_cstB (F : Nat) (c : Ctx) (NN AI j : Nat)
       (valN_pow mmD F _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hj')))
     (valN_var _ _ _ _ _ hn') hpos
 
-/-! ### §5.3 THE COLUMN -/
+/-! ### §5.3 The column -/
 
 qparmspec_def rMIP from "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmInPlace"
 
@@ -853,7 +849,7 @@ theorem mmInPlace_specCostOK (F : Nat) (c : Ctx) (B A NN AI : Nat)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- `ops` is NOT a `specCostOK` key
 
-/-! ### §5.4 THE REGRESSION CONTROL — THE OLD NUMBER IS RE-REFUSED, AND STRUCTURALLY
+/-! ### §5.4 The regression control — the old number is re-refused, and structurally
 
 A repair without a control is a different guess.  This one does not merely exhibit a point
 where the old expression is wrong: it shows the old expression **cannot** be right, because it is
@@ -921,26 +917,5 @@ theorem mmInPlace_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN AI : Nat)
 #print axioms old_clifford_is_blind
 #print axioms old_clifford_is_wrong_everywhere
 #print axioms mmInPlace_refutes_a_wrong_clifford
-
-
-/-! ## §6 WHAT THIS FILE DOES **NOT** CLOSE
-
-* ✅ ~~`mmConstGate`~~ — CLOSED in §4.  The handoff note that said it needed a `valN_*` rule that
-  did not exist was WRONG: `BasisRail.valN_iteCmp_eq` is that rule.
-  Its body is `for 0 ≤ j < bits: mmStep(bits, N, a, j)`, so the cost side is
-  `CostCallLoop.cost_call_forRange_sum_env` at §3's lemma — the same shape as `ulMultiIteration`.
-  What it still needs is the SPEC side: the declared block multiplies each window by
-  `nz((a·2^j) % N)`, where `nz(x) = if x = 0 then 0 else 1` is a `.prog` `define` carrying a
-  CONDITIONAL.  No `valN_*` rule for that arm exists yet, and writing one is the row's whole cost.
-  Under the row's own `requires (∀ w < bits . 0 < (a·2^w) % N)` every factor is `1`, so the
-  answer is the plain Σ — the `nz` is there to keep the line true when a window vanishes.
-  MEASURED: at `(bits, N, a) = (4, 5, 3)` the four windows carry constants `3, 1, 2, 4` and cost
-  `89 + 89 + 87 + 85 = 350`; `Circ.cost?` reports `(896, 128, 350)`. It AGREES.
-
-* **`mmInPlace`** — REFUTED, and re-confirmed: `toffoli`/`t` match but `clifford` is short by
-  `90/134/232/330` at `bits = 3/4/5/6`. The gap is localised —
-  `cliff = cliff(mmConstGate(bits,N,a)) + cliff(mmConstGate(bits,N,(N−ainv)%N)) + 3·bits` — and the
-  two halves use DIFFERENT constants, so one shared popcount term cannot serve both. Repairing it
-  is a `.prog` edit and must carry a control that re-refuses the old number. -/
 
 end FormalRV.QParamSpec.CorpusArithResourceModMultStep

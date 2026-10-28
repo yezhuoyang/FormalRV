@@ -1,21 +1,3 @@
-/-
-  FormalRV.QParam — THE CANONICAL CIRCUIT-LANGUAGE SUITE, aggregated.
-
-  WHY THIS FILE EXISTS (gap M10).  Every module below was written, certified and reported
-  green — and NONE of them was in the build closure of `FormalRV.lean`, the sole
-  `defaultTarget`.  Nothing outside `FormalRV/QParam/` imported a `Lang` module, so `lake build`
-  never compiled the suite and CI never ran one of its 915 `#verify_clean` gates.  A
-  certification that CI cannot rebuild licenses nothing: if someone later breaks the canonical
-  path (`Circ --instantiate--> Circ --toBaseCom--> BaseCom --c_eval--> state`, see
-  `FormalRV/QParam/CANONICAL.md`), no build would fail.  That is the same defect recorded for
-  `Arithmetic/ControlledModAdd.lean` and for the Gidney welds; this aggregator closes it for the
-  language suite.  Imported from `FormalRV.lean`.
-
-  Contents: the elaborator, the unitary extractor, and the 16 worked exercises that between
-  them cover 16 of the 18 `Circ` constructors on the canonical path (`ctrl` PARTIAL, `prim` a
-  GAP — `CANONICAL.md` is authoritative).
--/
-
 -- The canonical elaboration `Circ → Circ` (`instantiate`, aliased `elabAt`).  NOT a semantics:
 -- that is exactly why elaboration lives here rather than in a rail.
 import FormalRV.QParam.Elab
@@ -39,3 +21,13 @@ import FormalRV.QParam.ExJK_ModExp
 -- The depth merge: `ExA.circDepth?`, `ExB.gateDepth` and `ExH.circDepth` are ONE function,
 -- proved equal to `Layering.circDepth?`.  Must be in the build, or the merge is a claim.
 import FormalRV.QParam.DepthOne
+
+/-!
+# Aggregator of the canonical circuit-language suite
+
+This module imports the circuit-language suite under `FormalRV/QParam/` so that it is in the build
+closure of `FormalRV.lean`: the elaborator `Elab`, the unitary extractor `Unitary`, `EmbedIsAMap`,
+`DepthOne` and the worked exercises (`Ex1_ParallelH`, `ExA_Reversible`, `ExB_HPhase`, `ExE_Loops`,
+`ExG_NestedShape`, `ExH_QFT`, `ExJK_ModExp`). The canonical path they cover is described in
+`FormalRV/QParam/CANONICAL.md`.
+-/

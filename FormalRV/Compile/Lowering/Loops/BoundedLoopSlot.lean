@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Loops.IndexIncrement
 import FormalRV.Compile.Lowering.Loops.LoopBodySlots
 
-/-! Extract a body's resource demand, bound it with the certified symbolic walk, and check
-that its emitted cursor uses exactly that pitch. Successful generation supplies iteration
-ordering for every environment and every in-range iteration. -/
+/-!
+# Bounded resource slots for ascending loop bodies
+
+This module extracts a loop body's resource demand, bounds it with the certified symbolic walk, and checks
+that the emitted cursor uses exactly that pitch: `generate` produces a `Certificate`. A successful generation
+supplies iteration ordering for every environment and every in-range iteration (`Certificate.position`,
+`Certificate.step`, `Certificate.initial`), with translated forms `Certificate.moved_step` and
+`Certificate.moved_initial`.
+-/
+
 namespace FormalRV.Compile.BoundedLoopSlot
 
 open FormalRV.QEC.Parametric (IdxExpr)

@@ -1,10 +1,18 @@
-/-
-  FormalRV.Arithmetic.ModExp.ModExpCorrectness
-  Semantic correctness of the modexp oracle family: it is a `ModMulImpl` (every
-  iterate multiplies by a^(2^i) mod N), and the resulting Shor success-probability
-  bound. HEADLINE: `our_modmult_family_ModMulImpl`, `Shor_correct_with_verified_modexp`.
--/
 import FormalRV.Arithmetic.ModExp.ModExpDef
+
+/-!
+# Semantic correctness of the modular-exponentiation oracle family
+
+This module proves that the squared-power family `our_modmult_family` is a `ModMulImpl`: every iterate
+`i` satisfies `MultiplyCircuitProperty` for `a^(2^i) mod N` (`our_modmult_family_ModMulImpl`), so
+Shor's success-probability bound `κ / (log2 N)^4` holds for it (`Shor_correct_with_our_family`, and
+in minimal-assumption form `Shor_correct_with_verified_modexp`, which needs `1 < N`, odd `N`,
+`a * ainv % N = 1`, `BasicSetting` and sizing bounds). It also proves that the family's ancilla
+budget `3n + 6` exceeds SQIR's `modmult_rev_anc n = 2n + 1`, so the family cannot inhabit SQIR's
+oracle type (`sqir_axiom_closure_obstruction`). The generic `modexpOracleFamily_ModMulImpl` turns any
+per-constant modmult satisfying `MultiplyCircuitProperty` into a modexp oracle at any ancilla count;
+`modexpFamilyMCP_ModMulImpl` and `Shor_correct_with_mcp_family` instantiate it on `modmult_MCP_gate`.
+-/
 
 namespace FormalRV.Arithmetic
 
@@ -28,7 +36,7 @@ theorem MultiplyCircuitProperty_mod_invariance
 
 
 /-- **`our_modmult_family` satisfies `MultiplyCircuitProperty` at every
-iterate.**  Combined with the WellTyped from Tick 26, this is the
+iterate.**  Combined with `our_modmult_family_uc_well_typed`, this is the
 `ModMulImpl` evidence required by `Shor_correct_var`. -/
 theorem our_modmult_family_mcp_per_iterate
     (bits N a ainv multBits : Nat)
@@ -83,11 +91,12 @@ theorem our_modmult_family_ModMulImpl
 /-- **HEADLINE: Shor's success-probability bound for our concrete
 in-place modular multiplier family.**  Direct application of
 `Shor_correct_var` with `u := our_modmult_family bits N a ainv
-multBits`, using Tick 26's WellTyped and Tick 27's `ModMulImpl`.
+multBits`, using `our_modmult_family_uc_well_typed` and
+`our_modmult_family_ModMulImpl`.
 
 The user must supply `BasicSetting a r N m multBits` — the
 order-and-bounds hypothesis on `(a, r, N, m, multBits)` — plus the
-modular-arithmetic conditions required by Tick 27. -/
+modular-arithmetic conditions required by `our_modmult_family_ModMulImpl`. -/
 theorem Shor_correct_with_our_family
     (bits N a ainv multBits m r : Nat)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits)
@@ -193,7 +202,7 @@ theorem mul_pow_mod_one (a ainv N k : Nat) (hN : 1 < N) (h_inv : a * ainv % N = 
 
 
 /-- **HEADLINE: Shor success-probability bound from minimal
-coprimality hypotheses.**  Bundles Tick 28's `Shor_correct_with_our_family`
+coprimality hypotheses.**  Bundles `Shor_correct_with_our_family`
 with the derivations from `1 < N`, `Nat.Coprime a N`, `Nat.Coprime 2 N`
 (N odd), and `a * ainv % N = 1`.
 
@@ -332,8 +341,8 @@ theorem Shor_correct_with_our_family_at_canonical_dim
 
 A thin wrapper around:
 - `Shor_correct_parametric_modmult` (the parametric Shor theorem).
-- `our_modmult_family_ModMulImpl` (Tick 27 — ModMulImpl evidence).
-- `our_modmult_family_uc_well_typed` (Tick 26 — WellTyped evidence).
+- `our_modmult_family_ModMulImpl` (ModMulImpl evidence).
+- `our_modmult_family_uc_well_typed` (WellTyped evidence).
 
 The user supplies the standard Shor hypotheses plus the per-iterate
 coprimality conditions; this theorem packages everything for our
@@ -367,7 +376,7 @@ theorem Shor_correct_with_our_family_from_parametric
       hbits h_multBits_le h_multBits_pos i)
 
 
-/-- **Deliverable A: bundled per-iterate hypothesis generator.**
+/-- **Bundled per-iterate hypothesis generator.**
 
 Given `1 < N`, `a * ainv % N = 1`, and `Nat.Coprime 2 N`, derives all
 5 of the per-iterate hypotheses required by
@@ -409,7 +418,7 @@ theorem our_modmult_family_hypotheses_from_inverse
     · exact h_cop_two.pow_left _
 
 
-/-- **HEADLINE Deliverable B: Clean final theorem for the verified
+/-- **Final theorem for the verified
 modular-exponentiation family.**
 
 The minimal-assumption form of the end-to-end Shor success-probability
@@ -452,7 +461,7 @@ theorem Shor_correct_with_verified_modexp
     h_basic h1 h2 h3 h4 h5
 
 
-/-- **Deliverable A: explicit ancilla count mismatch.**
+/-- **Explicit ancilla count mismatch.**
 
 For all `n ≥ 0`, our family's ancilla budget `adder_n_qubits (n + 1) +
 1 = 3n + 6` is strictly greater than SQIR's `modmult_rev_anc n = 2n +
@@ -487,7 +496,7 @@ theorem sqir_anc_ne_our_anc (n : Nat) (h_n_pos : 0 < n) :
   omega
 
 
-/-- **Closure obstruction theorem (Deliverable C as a Lean statement).**
+/-- **Closure obstruction theorem.**
 
 Composite documentation theorem stating three facts about the closure
 of the original SQIR axioms:
@@ -501,7 +510,7 @@ of the original SQIR axioms:
 
 Combined effect: any further closure of `f_modmult_circuit`,
 `f_modmult_circuit_MMI`, `f_modmult_circuit_uc_well_typed` must construct
-a new oracle family at the EXACT SQIR type, not embed our family. -/
+a new oracle family at the exact SQIR type, not embed our family. -/
 theorem sqir_axiom_closure_obstruction
     (a ainv N n : Nat) (_h_a_lt : a < N) (_h_ainv_lt : ainv < N)
     (_h_inv : a * ainv % N = 1) (h_n_pos : 0 < n) :

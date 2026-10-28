@@ -1,41 +1,26 @@
-/-
-  FormalRV.QParamSpec.RenameCongr — TWO PAPERS NAME THE SAME WIRE DIFFERENTLY.
-
-  WHY THIS EXISTS.  `DefEnvCongr` closed "two artifacts, two `DefEnv`s, one proof".  It does
-  NOT close "two artifacts, one gadget, two SPELLINGS of a parameter", and that is the shape the
-  GE2021 ⇄ Lookup transport actually has: `Lookup.prog` calls the control wire `ctlW`, and
-  `GE2021.prog` calls it `ctrl`.  The two `assumes`/`ensures` are otherwise IDENTICAL —
-  character for character — but they are different `SExpr` ASTs, so no CONTEXT congruence can
-  relate them.
-
-  THE PARAMETER CANNOT SIMPLY BE RENAMED IN THE ARTIFACT.
-  `Resource/Loops.lean:unaryQROMSegCoh_defines` pins that gadget's `params` and `body` VERBATIM, so
-  editing `ctrl` to `ctlW` breaks the resource lane's proof.  The rename has to happen in the
-  PROOF, which is what this file provides.
-
-  THE SHAPE OF THE STATEMENT.  `e.rename a b` rewrites every occurrence of the name `a` — binders
-  INCLUDED, so it is an α-rename and not a capture — to `b`.  Then
-
-      evalF de fuel c₁ (e.rename a b)  =  evalF de fuel c₂ e
-
-  whenever `c₁` reads `b` where `c₂` reads `a` and the two agree on everything else.  The side
-  condition is `b ∉ e.varsOf`: `b` must not ALREADY occur, or the rename would merge two distinct
-  names into one.
-
-  THE `.app` ARM IS WHERE THE HAZARD LIVES, AND IT IS REAL.  `evalF`'s call arm evaluates the
-  body in `{c with vars := params.zip argVals ++ c.vars}` — it EXTENDS the caller's context rather
-  than replacing it, so a `define` body mentioning a free `a` would read the CALLER's binding and
-  the two sides would differ.  The hypothesis that excludes it is `DefEnvFresh de [a, b]`, which
-  already exists in `QParamCtxCongr` and is `decide`-able; with it the body is handled by the
-  existing `evalF_congr_off` and needs no induction of its own.
-
-  REUSE, NOT A NEW WHEEL: `CtxAgreeOff`, `CtxAgreeOff.withVar`, `CtxAgreeOff.prependVars`,
-  `DefEnvFresh`, `FreshOff` and `evalF_congr_off` are all `QParamCtxCongr`'s.  This file adds the
-  rename itself; the lift through `Band`/`Writer`/`Ket`/`Assertion` mirrors `DefEnvCongr` §4.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Congr.DefEnvCongr
+
+/-!
+# Spec-triple congruence under a parameter rename
+
+This module proves that a spec obligation transports between two artifacts that spell a parameter
+differently, as `Lookup.prog` names the control wire `ctlW` where `GE2021.prog` names it `ctrl`.
+`SExpr.rename` renames a variable, `evalF_rename` shows that evaluation commutes with renaming under a
+freshness condition, and the rename lifts through bands, writers, kets and assertions to
+`specTriple_rename`. The controls show that the rename moves a value and that the freshness condition is
+needed (`evalF_rename_needs_freshness`).
+
+`DefEnvCongr` relates two artifacts with different `DefEnv`s; it does not relate two spellings of one
+parameter, because the two `assumes`/`ensures` are then different `SExpr` trees even when the text is
+otherwise identical. Renaming in the artifact is not an option either: `unaryQROMSegCoh_defines` pins
+that gadget's parameters and body verbatim, so the rename is done in the proof.
+
+`evalF_rename` has two side conditions. `b ∉ SExpr.varsOf e` keeps the rename from merging two
+distinct names. `DefEnvFresh de [a, b]` is needed because `evalF`'s call arm evaluates a body in the
+caller's context extended by the parameters, not replaced, so a `define` body with a free `a` would
+read the caller's binding. The context machinery (`CtxAgreeOff`, `DefEnvFresh`, `FreshOff`,
+`evalF_congr_off`) is reused from `QParamCtxCongr`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -51,7 +36,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Framework
 open Matrix
 
-/-! ## §1 THE RENAME -/
+/-! ## §1 The rename -/
 
 /-- `e` with every occurrence of the name `a` — **binders included** — rewritten to `b`.
 
@@ -138,7 +123,7 @@ theorem Renamed.bind {a b : String} {c1 c2 : Ctx} (h : Renamed a b c1 c2) (v : S
       · simp only [if_neg hvs]
         exact h.off.vars s hs
 
-/-! ## §2 THE CONGRUENCE ON `SExpr` -/
+/-! ## §2 The congruence on `SExpr` -/
 
 set_option maxHeartbeats 1000000 in
 /-- **A RENAMED EXPRESSION IN A RENAMED CONTEXT DENOTES THE SAME VALUE.**
@@ -259,7 +244,7 @@ theorem evalF_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) 
               exact evalF_congr_off de [a, b] hde f d.2.body
                 (hde d (List.mem_of_find?_eq_some hfd)) _ _ (h.off.prependVars _)
 
-/-! ## §3 THE LIFT — `Band` → `Writer` → `Ket` → `Assertion`
+/-! ## §3 The lift — `Band` → `Writer` → `Ket` → `Assertion`
 
 Mirrors `DefEnvCongr` §4 exactly, and for the same reason: a `specTriple` obligation never mentions
 `SExpr.evalF`, it mentions `Assertion.toVec`.
@@ -520,7 +505,7 @@ theorem evalF_rename_needs_the_crossing :
   rw [hl, hr]
   norm_num
 
-/-! ## §6 THE WHOLE OBLIGATION TRANSPORTS — `specTriple` under a rename
+/-! ## §6 The whole obligation transports — `specTriple` under a rename
 
 Structurally identical to `QParamCtxCongr` §4d–§4e, which is the point: a rename is a THIRD way two
 artifacts can state the same thing, alongside a different context and a different `DefEnv`, and it
@@ -719,7 +704,7 @@ end RenameCongr
 end FormalRV.QParamSpec.QParamSpec
 
 
-/-! ## §5 AXIOM AUDIT -/
+/-! ## §5 Axiom audit -/
 
 section AxiomAudit
 open FormalRV.QParamSpec.QParamSpec.RenameCongr
@@ -744,5 +729,3 @@ open FormalRV.QParamSpec.QParamSpec.RenameCongr
 #print axioms specTriple_rename
 
 end AxiomAudit
-
--- reparse-2026-08-29

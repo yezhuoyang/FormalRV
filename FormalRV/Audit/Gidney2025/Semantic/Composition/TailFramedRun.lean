@@ -3,9 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohPair
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 
 /-!
-The framed `tailAfterPrimes` run on its family: the first loop moves the family by the parsed
-`gLoop1` row (its binder `i` at `P`), the readout chain reads clean rails into clean records,
-and every window returns the family's labels while its releases' records are forgotten.
+# Run of the framed `tailAfterPrimes` on its family
+
+This module proves `tail_run`, the framed `tailAfterPrimes` run on its family. The first loop moves the
+family by the parsed `gLoop1` row, its binder `i` at `P` (`loop_pairs`, `loop_stage`); the readout chain
+reads clean rails into clean records (`mz_stage`); and every window returns the family's labels while its
+releases' records are forgotten (`window_step`, `windows_run`). The tail's label after `n` first-loop
+windows is `tl`, over the index set `TS` of spectator and exponent words.
 -/
 
 set_option autoImplicit false

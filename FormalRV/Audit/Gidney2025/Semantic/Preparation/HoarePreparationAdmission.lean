@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrep
 
-/-! Caller admission for the two state-preparation rows in the canonical program.
-All bounds come from the parsed top guard. State handoffs and outcomes are separate obligations. -/
+/-!
+# Caller admission for the two state-preparation rows
+
+This module discharges caller admission for the two state-preparation rows in the canonical program. All
+bounds come from the parsed top guard: `scatter_pre_of_top` derives the mask preparation's guard and
+`gradient_pre_of_top` derives the gradient preparation's guard, with `g` bound to `gradBits`. State handoffs
+and outcomes are separate obligations.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 12000
 set_option maxHeartbeats 1500000

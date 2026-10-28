@@ -1,8 +1,15 @@
 import FormalRV.Compile.Artifact.ArtifactTextChunks
 import FormalRV.Compile.Artifact.ArtifactIndexChars
 
-/-! Independently kernel-check each rendered line, then compose complete list equality.
-The command proposes proof terms only: `Lean.addDecl` checks every term in the kernel. -/
+/-!
+# Line-by-line kernel checks of artifact rendering
+
+This module checks each rendered line independently in the kernel, then composes complete list equality:
+`cons_checked` and `target_checked` (rendered lines equal to the significant lines give `checkTarget`)
+are the composition rules, and the command `artifact_render_checked` (`elabArtifactRenderChecked`) proposes
+the proof terms. `Lean.addDecl` checks every term in the kernel.
+-/
+
 namespace FormalRV.Compile.ArtifactRenderChunks
 open Lean Lean.Elab Lean.Elab.Command
 

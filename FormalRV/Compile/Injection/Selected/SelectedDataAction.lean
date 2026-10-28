@@ -1,8 +1,16 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalDataDiscard
 import FormalRV.Compile.Register.WireObservationOperators
 
-/-! Ordered source Pauli products and their rotations act on the selected data observation.
-The product transport retains phases and permits repeated factors; no normalization is assumed. -/
+/-!
+# Source Pauli products acting on the selected data observation
+
+This module transports ordered source Pauli products and their rotations to the selected data observation:
+`words` places a source axis on the circuit wires, and `product`, `rotation` and `rotation_quantum` show the
+actual product and rotation act on the observed data as the source operators. The transport retains phases and
+permits repeated factors; no normalization is assumed. `reduce_mul` and `conjugate` reduce block conjugations,
+and `initial` and `canonical_initial` show the observation of an encoded input is the input itself.
+-/
+
 namespace FormalRV.Compile.SelectedDataAction
 
 open FormalRV.Framework FormalRV.PauliRotation FormalRV.QParamSpecPPM.Junk

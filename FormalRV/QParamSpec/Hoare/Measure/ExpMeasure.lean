@@ -3,10 +3,14 @@ import FormalRV.QParamSpec.Basis.MeasBasis
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 
 /-!
-Coherent measurement transfer for the existing record-writing and exponent-measurement
-commands. These results retain off-diagonal entries until the actual measured source
-bits disagree. Record initialization is explicit; basis-state correctness alone does
-not justify this extension.
+# Coherent transfer for record writing and exponent measurement
+
+This module proves coherent measurement transfer for the record-writing and exponent-measurement
+commands: pair-channel lemmas for `writeCell`, `mzInto`, CNOT, CCX and the measurement cell
+(`writeCell_pair_channel`, `mzInto_pair_channel`, `emCell_pair`), and the loop results `emLoop_pair` and
+`emLoop_superposition`. These results retain off-diagonal entries until the actual measured source bits
+disagree. Record initialization is explicit; basis-state correctness alone does not justify this
+extension. The file ends with `cif_deterministic` in `FormalRV.Audit.Gidney2025.HoareLoop4StepChannel`.
 -/
 
 set_option autoImplicit false

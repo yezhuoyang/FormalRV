@@ -1,27 +1,21 @@
-/-
-  FormalRV.QEC.LogicalFinder — DETERMINE the logical operators of a CSS code from its
-  check matrices, DEFINING its logical qubits.
-
-  John (2026-06-03): "the first thing we must solve is to determine all Logical Z of
-  these codes, otherwise the logical qubits/index is not even defined and there is no
-  way to compile [a PPM]."  Right — `LogicalBasis` was hand-filled; there was no
-  algorithm to FIND the logicals.  This module adds the missing GF(2) NULLSPACE
-  (`GF2Rank` had only rank / rowspace-membership) and the logical-operator finder:
-
-      logical Z of a CSS code = ker(H_X) / rowspace(H_Z)   (k = n − rank H_X − rank H_Z)
-      logical X of a CSS code = ker(H_Z) / rowspace(H_X)
-
-  Each computed logical Z commutes with every X-check (in ker H_X) and is NOT a
-  Z-stabilizer (outside rowspace H_Z) — a genuine element of N(S)\S.  The k logical Z
-  operators ARE the k logical-qubit names: logical qubit `i` is the one measured by
-  `logicalZ c |>.get i`.  General (any CSS code), `decide`-verified on a real
-  bivariate-bicycle code (qianxu's LP family) at 18 qubits + Steane + [[4,2,2]].
-
-  No Mathlib.  No `sorry`, no `axiom`.
--/
-
 import FormalRV.QEC.GF2Rank
 import FormalRV.QEC.Instances
+
+/-!
+# Logical operators of a CSS code computed from its check matrices
+
+This module adds GF(2) reduced row echelon form and kernel bases (`rref`, `kernelBasis`) and uses
+them to compute the logical operators of any CSS code: `logicalZ` is a basis of ker(H_X) modulo
+rowspace(H_Z) and `logicalX` a basis of ker(H_Z) modulo rowspace(H_X), and logical qubit `i` is the
+one measured by `(logicalZ c).get i`, so `numLogicals` is derived from the matrices.
+`logicalZ_genuine` and `logicalX_genuine` check that every computed operator commutes with the
+opposite-type checks and is not a stabilizer, and `pairedLogicalX` relabels the X basis by the GF(2)
+inverse of the pairing matrix (`gf2Inverse`, `pairingMatrix`) so that it pairs symplectically with
+the Z basis. By `decide` it shows that the 18-qubit bivariate-bicycle code `bbSmall` has two genuine
+logical qubits (`bbSmall_2_logical_qubits`, `bbSmall_logicalZ_genuine`) and a valid computed
+`LogicalBasis` (`bbSmallLogicalBasis_valid`), and it cross-checks the Steane and [[4,2,2]] codes
+(`steane_1_logical`, `code422_2_logical`).
+-/
 
 namespace FormalRV.QEC.LogicalFinder
 

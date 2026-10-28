@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedWordsRw
 
+/-!
+# The five rows of `gLaRwAtLoaded` with a folded source in sequence
+
+This module composes the five rows of `gLaRwAtLoaded` reading a folded source register: copy, virtual
+copy, lookup-add, virtual uncopy, uncopy, each read from its own action on inputs precomposed with a word
+map `v` (`lr_chainV`). `lr_chain` is the instance at GE2021's own lookup-add row, and `bandFrame_cf` shows
+that the virtual-window copy acts outside a band it neither reads nor writes.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

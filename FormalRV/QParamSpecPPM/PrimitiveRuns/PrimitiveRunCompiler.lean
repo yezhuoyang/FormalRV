@@ -1,5 +1,14 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunFrame
 
+/-!
+# Primitive run compiler: closure, allocation and frame
+
+This module assembles the facts about flushing a pending rotation run after Clifford merging
+(`RotMerge.mergeCliffords`). Over the stage list `stageList`, `closed` gives the closed run certificate,
+`allocated` shows that `PendingRun.flush` is allocated as the stage command, and `frame_closed` shows
+that the run is frame-closed on its data wires.
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PrimitiveRunCompiler

@@ -2,7 +2,14 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.QParamSpec.Hoare.Record.RecordMixtureConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceCells
 
-/-! A coherent parent applies the canonical conditional row at its fiber amplitude. -/
+/-!
+# Canonical add-back row on a coherent parent
+
+This module applies the canonical conditional add-back row to a coherent parent at its fiber amplitude: the
+labels `inputLabel` and `outputLabel`, the fiber amplitude `fiberAmp` (`fiber_encode`, `amplitude_fiber`),
+the prepared input and output, and the row on a superposition, on pairs and on a mixture
+(`row_on_superposition`, `row_on_pairs`, `row_on_mixture`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

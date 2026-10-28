@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Coset
 
+/-!
+# Full-state row of the `copyWindowTo` leaf
+
+This module parses the `copyWindowTo` gadget of `GE2021.prog` and proves its full-state row from its own
+gates: the leaf's `CX` trips copy window `j` of the exponent register onto the address register
+(`cw_fold_eq`, `cw_pairAction`). The row keeps the source's recursive `copyWindow` define, whose value is
+the canonical table's (`cw_transfer`). The results are `cw_block`, `cw_parsedCall` and `cw_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

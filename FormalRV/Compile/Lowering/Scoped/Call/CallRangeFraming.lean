@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlFraming
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopExitState
 
-/-! Lift body framing through a retained range. The frame is captured before binding the loop
-variable; the compiler's offset-freedom check proves it agrees with each iteration's offsets. -/
+/-!
+# Body framing through a retained range
+
+This module lifts body framing through a retained range: `construct` builds a `Certificate` for the retained
+loop `tree` from per-iteration framing (`sequence_related`). The frame is captured before the loop variable is
+bound, and `bound_context` uses the compiler's offset-freedom check to prove it agrees with each iteration's
+offsets.
+-/
+
 namespace FormalRV.Compile.CallRangeFraming
 
 open FormalRV.QParamQEC.Syntax

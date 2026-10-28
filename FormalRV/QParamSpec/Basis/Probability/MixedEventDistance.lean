@@ -1,12 +1,19 @@
 import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
-import FormalRV.Examples.Lookup.SegCohGeneric
+import FormalRV.QParamSpec.Basis.RecordMixture
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.QParamSpec.Basis.ForgetMix
 
 /-!
-Convex transport for the existing density-matrix event meaning and the exact record mixture
-used by coherent measured release. All branches use the same event and the same weights.
-The record mixture remains a density matrix; no pure superposition replaces its branches.
+# Convex event-error transport for density-matrix mixtures
+
+This module transports event-probability error bounds through convex mixtures, for the existing
+density-matrix event meaning and the exact record mixture used by coherent measured release. All
+branches use the same event and the same weights (`diagonal_mixture_error`, `pure_mixture_error`), and the
+parsed `Pr[predicate]` meaning is linear (`eventProb_add`, `eventProb_smul`) and obeys the same transport
+(`eventProb_mixture_error`). For the release mixture, `normalized_mix_eq_sum`,
+`record_mix_eventProb_error`, `forgetRest_normalized_mix`, `flipBy_born_error`, `record_mix_born_error`
+and `record_mix_isometry_error` give the bounds. The record mixture remains a density matrix; no pure
+superposition replaces its branches.
 -/
 
 set_option autoImplicit false
@@ -17,8 +24,7 @@ open scoped BigOperators
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Examples.Lookup.ListDriver
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.BasisPureEventDistance
 
 private theorem weighted_error {ι : Type*} (s : Finset ι) (w p q : ι → ℝ)
@@ -209,7 +215,7 @@ private theorem flipBy_pure_isometry (dim : Nat) (mask : List Nat)
           simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
         _ = 1 := by rw [hX, Matrix.mul_one, hU]
     · intro ψ
-      rw [flipBy_cons, hp, xConj_pureVg]
+      rw [flipBy_cons, hp, xConj_pureV]
       simp only [X, Matrix.mul_assoc]
 
 /-- Every existing record-mask branch is a shared isometry, so the same diagonal event

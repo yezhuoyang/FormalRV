@@ -1,10 +1,14 @@
 import FormalRV.QParamSpecPPM.Source.SourceExecution
 import FormalRV.Contract.Instances.CircSyntax
 
-/-! Reuse the existing scalar substitution theorem at a source call boundary.
-The executable shape check admits straight-line bodies, including classical guards and
-parameter branches. It rejects loops and nested calls: those require a binder-aware bridge.
-No equation about quantum channels is an input to this substitution proof. -/
+/-!
+# Scalar substitution at a source call boundary
+
+This module reuses the scalar substitution theorem at a source call boundary. The executable shape check
+`binderFree` admits straight-line bodies, including classical guards and parameter branches, and rejects
+loops and nested calls, which require a binder-aware bridge. `literalize` with `elab_literalize` and
+`call_id` are the substitution results. No equation about quantum channels is an input to this proof.
+-/
 
 set_option autoImplicit false
 

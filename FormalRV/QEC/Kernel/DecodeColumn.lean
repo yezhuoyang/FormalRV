@@ -1,39 +1,25 @@
-/-
-  FormalRV.QEC.Kernel.DecodeColumn
-  ────────────────────────────────
-  **THE DECODER, AS A SYSTEM CALL — its resource column and its protocol discipline.**
-
-  `Kernel/Syntax.lean` now carries `QECStmt.decode (rounds : IdxExpr)`, and `QECOp.decode` grounds
-  it, so the decoder is a node of the program rather than a background service.  That matters
-  for three reasons, and this module supplies one column per reason:
-
-  1. **IT IS COUNTABLE.**  `progDecodes` walks the program text.  Before the node existed the
-     4.2 million syndrome measurements of `VanillaShorLP15Corrected` were produced and nothing
-     consumed them; there was no syntactic object to count.
-  2. **IT HAS LATENCY.**  A feed-forward cannot proceed until the decode returns.  `§2`'s
-     `progReaction` charges that, and it is the quantity that makes a schedule
-     reaction-limited rather than cycle-limited.
-  3. **IT HAS A DISCIPLINE.**  A conditional operation may not run on undecoded syndrome.
-     `§3`'s `ffScan` is the decidable check, and it is the decoder's analogue of "no merge
-     without a grant" — the property `LasProtocol` enforces for routing and nothing enforced
-     for decoding.
-
-  ## WHAT IS AND IS NOT MODELLED
-
-  No decoder ALGORITHM, accuracy, or failure probability appears here.  Those are numerics and
-  sit outside what this layer verifies (resource, and local compilation correctness).  What is
-  modelled is the decoder as a RESOURCE with a bandwidth obligation and an ordering obligation
-  — which is exactly what `Device.decoderChecksPerRound` was declared for and, until now, never
-  read by anything on the program side.
-
-  This module imports `Syntax` only: it is a resource/protocol column, not a semantics, and it
-  must not be able to lean on `Exec`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QEC.Kernel.Syntax
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The decoder as a system call: resource columns and feed-forward discipline
+
+This module treats `QECStmt.decode` as a program node and gives it resource columns:
+`progDecodes`, `progExtracts` and `progDecodeRounds`, summed exactly over loop trips, and
+`progReaction`, the cycles spent waiting on the decoder, which the cycle count does not see
+(`reaction_invisible_to_cycles`). It defines `ffScan` and `ffSafe`, a decidable check that no
+conditional merge runs on undecoded syndrome, with refused and accepted examples (`badFF_refused`,
+`goodFF_accepted`, `staleFF_refused`, `loopFF_refused`). Decoder algorithms, accuracy and failure
+probability are not modelled, and the module does not depend on `Exec`.
+
+The decoder is modelled as a resource with a bandwidth obligation (the decode load, which a device's
+decoder budget such as `decoderChecksPerRound` must absorb) and an ordering obligation. Reaction time is
+a lower bound on runtime separate from surgery cycles: a feed-forward cannot proceed until its decode
+returns, which is what makes a schedule reaction-limited rather than cycle-limited. `ffSafe` is the
+decoder's analogue of the grant discipline `LasProtocol` enforces for routing; `ffScan`'s `forRange` arm
+checks the body from the undecoded state, so a loop cannot rely on a previous trip's decode.
+-/
 
 namespace FormalRV.QEC.Kernel.Decode
 
@@ -125,7 +111,7 @@ theorem reaction_invisible_to_cycles (reaction : Nat) (env : String → Nat) :
   show reaction * 1 = reaction
   omega
 
-/-! ## §3. THE DISCIPLINE: NO FEED-FORWARD ON UNDECODED SYNDROME.
+/-! ## §3. The discipline: no feed-forward on undecoded syndrome.
 
 `condMerge` chooses its measured operator from earlier outcome slots — it is the adaptive
 primitive.  Running it before the syndrome that produced those outcomes has been decoded is the
@@ -210,7 +196,7 @@ def loopFFgood : QECProg :=
 
 theorem loopFFgood_accepted : ffSafe loopFFgood = true := by decide
 
-/-! ## §4. THE COLUMN IS NOT CONSTANT. -/
+/-! ## §4. The column is not constant. -/
 
 /-- The decode count reads the program. -/
 theorem decodes_read_the_program (env : String → Nat) :
@@ -236,7 +222,7 @@ theorem loop_decode_load (k : Nat) :
   rw [Resource.sumOver_uniform _ 1 huni]
   simp [nexpr_eval, upd]
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean progReaction_eq
 #verify_clean reaction_invisible_to_cycles

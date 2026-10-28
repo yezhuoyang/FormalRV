@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Scoped.Call.ScopedCallReturnState
 import FormalRV.Compile.Lowering.RecordCompiler.Call.CallBodyReturn
 
-/-! Construct the caller state after an accepted callee body. The returned state has local
-symbolic resource counters, origin-tagged ports, a full reservation envelope, and the returned
-recursive record summary. The environment-indexed body adapter remains explicit. -/
+/-!
+# Caller state after an accepted callee body
+
+This module constructs the caller state after an accepted callee body (`core`, `returned`): it has local
+symbolic resource counters, origin-tagged ports, a full reservation envelope and the returned recursive record
+summary. `windows`, `boundary`, `floors`, `ports`, `ready` and `histories` prove these components, and
+`generate` with `Checked.certifies` packages them as a checked return. The environment-indexed body adapter
+remains explicit.
+-/
+
 namespace FormalRV.Compile.CallBodyStateReturn
 
 open FormalRV.QParamPPM

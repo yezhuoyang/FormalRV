@@ -28,8 +28,6 @@ open FormalRV.Compile.Passes.Allocate (Interp bandOf blockOf bandSubst toEntry t
   toTarget toSel liveFV ASum AState exportBandOK)
 open FormalRV.Compile.Passes.Bridge
 
-/-! ## §1. The merge -/
-
 /-! ## §2. Lookups commute with interpretation -/
 
 theorem portTarget_map (I : Interp) (fams : List String) (ports : List DPEntry) :
@@ -54,10 +52,6 @@ theorem portTarget_map (I : Interp) (fams : List String) (ports : List DPEntry) 
 
 variable {sums : String → Option GSum} {rsums : String → Option RSum}
   {asums : String → Option ASum}
-
-/-! ## §4. State operations commute with the merge -/
-
-/-! ## §5. Exports -/
 
 /-! ## §6. The theorem -/
 

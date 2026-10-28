@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedPreparationHistory
 
-/-! Active ports, producer-tagged records and the reservation cursor advance together in
-the scoped compiler. Placement is interpreted before preparation binds any source ancilla. -/
+/-!
+# Scoped cursor context of ports, records and reservations
+
+This module defines the scoped cursor `Invariant`, under which active ports, producer-tagged records and the
+reservation cursor advance together (`newPorts`, `written`, `update`, `update_records`, `result_ports`).
+Placement is interpreted before preparation binds any source ancilla, and `leaf`, `leaf_scope` and
+`leaf_reserved` preserve the invariant through a leaf.
+-/
+
 namespace FormalRV.Compile.ScopedCursorContext
 
 open FormalRV.QParamPPM

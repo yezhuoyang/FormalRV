@@ -1,7 +1,3 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Semantic.PowerProductRelease — `powerProductRelease`'s row,
-  and its resource column, both against the artifact's OWN parsed `spec` block.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPValue
@@ -10,10 +6,19 @@ import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.Verifier.ProofGate
 
-/-! # `powerProductRelease` — THE MEASURING ROW OF `GE2021.prog`
+/-!
+# The `powerProductRelease` block: lowering, word and parse
 
-THE BLOCK, as the artifact states it (`GE2021.prog:908`), over the gadget declared at
-`GE2021.prog:808` with the record band `c: cb + 2^k - k - 1`:
+The block `powerProductRelease` of `GE2021.prog`, over the gadget with record band
+`c: cb + 2^k - k - 1`, uncomputes `powerProduct`: the `2^k`-wide power-product tree is measured away and
+the address band comes back untouched, at the cost of `2^k - k - 1` uniform record bits. Its `assumes` is
+not a state the caller prepares from `|0⟩` but the tree `powerProduct` left behind. This module proves
+that GE2021's parse of the body is definitionally Gidney2025's (`pprBody_eq_ppRelBody`), lowers the body
+at an arbitrary gadget environment (`ppr_cell_lower`, `ppr_inner_lower`, `ppr_outer_lower`,
+`ppr_undo_lower`, `ppr_body_lower`), defines the power-product word `ppWordN` with its bits
+(`testBit_ppWordN`), and shows that the parsed `assumes` expression evaluates to it (`ppr_word_value`).
+
+## The block
 
     spec powerProductRelease:
       ∀ a < 2^k .
@@ -27,46 +32,18 @@ THE BLOCK, as the artifact states it (`GE2021.prog:908`), over the gadget declar
         resource  { toffoli: 0, t: 0, clifford: cliffPPRelease(k),
                     rot: 0, meas: measPPRelease(k) }
 
-It is the UNCOMPUTATION of `powerProduct` (§6): the whole `2^k`-wide power-product tree is
-measured away and the address band comes back untouched, at the cost of `2^k - k - 1` UNIFORM
-record bits.  It is the only MEASURING row in this paper's `powerProduct` spine, so the `assumes`
-is not a state the caller prepares out of `|0⟩` — it is the tree `powerProduct` left behind.
+## No `0 < k` in the `requires`
 
-HOW IT IS PROVED, in the order the sections come:
+The `requires` carries no `0 < k` on purpose: the circuit is correct at `k = 0` (both loops are empty and
+the trailing `X` clears the single wire holding the empty product), and the caller `ge2021Unlookup`
+cannot discharge `0 < halfLo(w)` at `w = 1`. So the release's action on the product band is
+`relAct_clears_pp_at_every_k` rather than Gidney2025's `relAct_clears_pp`, which assumes `0 < a`.
 
-* §R0  the two papers transcribe the SAME `Circ`: `pprBody` (GE2021's parse, pinned in
-       `Resource/Chain.lean`) is *definitionally* `ppRelBody` (Gidney-25's).  So Gidney-25's
-       lowering work is usable here without re-doing it — `two-papers-share-gadgets`.
-* §R1  the LOWERING, at an ARBITRARY gadget environment.  `Gidney2025.Semantic.PPReleaseLowering`
-       proves this at `gGadgets`; the body is a LEAF (no `Circ.call`), so the environment is
-       inert, but the shipped statements PIN it — hence the five theorems are re-run here with
-       `genv` abstract and instantiated at `geGadgets`.
-* §R2  the power-product WORD.  The `.prog` `define`s the BIT (`ppSpec(k, a, S)`), and a band
-       writer needs the WORD; the block spells it inline as `Σ S < 2^k . ppSpec(k,a,S)*2^S`.
-       `ppWordN` is that fold as a `Nat`, `testBit_ppWordN` says what its bits are.
-* §R3  the PARSE, pinned — `binders`/`assumes`/`ensures`/`qWidth`/`unit` by `rfl` against
-       `gePPRelReq`, plus `ppr_word_value`: the `assumes` expression EVALUATES to `ppWordN`.
-* §R4  THE ROW.  `specTriple_of_basis_mixture` feeds the block's basis writer to
-       `MxLC_ppRelease`'s ledger; the `ensures` support is discharged band by band from
-       `relAct_clears_pp_at_every_k` (the pp band goes to `false`) and `FixesOn_relAct` (the
-       address band rides).
-* §R5  the row over the ARTIFACT'S OWN BODY (`ppr_row_from_the_parse`), plus the two anti-vacuity
-       halves: a witness point at `k = 2` and the block's own parsed `requires` HOLDING there.
-       The row needs ONE condition the `requires` text does not state — that the gadget's
-       declared record band `c: cb + 2^k - k - 1` ends inside `dim` — so that hypothesis is
-       named, pinned as absent (`ppr_requires_is_the_parse`) and discharged at the witness
-       (`ppr_record_band_fits_at_the_witness`) rather than quietly carried.
-* §R6  the RESOURCE column, from the SAME block: `powerProductRelease_elab_cost` already prices
-       the artifact's `Circ.call`; `ppr_specCostOK` supplies the missing half — that the block's
-       `resource` LINE denotes those numbers — with a negative control beside it.
+## Scope
 
-THE `requires` CARRIES NO `0 < k`, DELIBERATELY.  The circuit is correct at `k = 0` (both loops
-are empty and the trailing `X` clears the single wire holding the empty product), and the caller
-`ge2021Unlookup` cannot discharge `0 < halfLo(w)` at `w = 1`.  That is why §R4 needs
-`relAct_clears_pp_at_every_k` rather than Gidney-25's `relAct_clears_pp`, which assumes `0 < a`.
-
-No `sorry`, no `axiom`, no `native_decide`, no hand-built `SpecBlock`: `gePPRelReq` below is the
-elaborator reading `FormalRV/Audit/GidneyEkera2021/GE2021.prog` off disk.
+The sections for the row itself (§R4), its anti-vacuity witness (§R5) and the `resource` line (§R6) hold
+no declarations in this module. §R6 records that `powerProductRelease_elab_cost` prices the artifact's
+own call at `ppReleaseCost k`.
 -/
 
 set_option autoImplicit false
@@ -104,7 +81,7 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 lets §R1 reuse `Gidney2025.Semantic.PPReleaseLowering` instead of re-deriving it. -/
 theorem pprBody_eq_ppRelBody (K A P CB : GExpr) : pprBody K A P CB = ppRelBody K A P CB := rfl
 
-/-! ## §R1 THE LOWERING, AT AN ARBITRARY GADGET ENVIRONMENT
+/-! ## §R1 The lowering, at an arbitrary gadget environment
 
 `FormalRV.Audit.Gidney2025.Semantic.PPReleaseLowering` proves exactly this at `gGadgets`.  The body
 is a LEAF (no `Circ.call`), so the gadget environment is inert -- but the shipped statements pin it,
@@ -324,7 +301,7 @@ theorem testBit_ppWordN (a k w : Nat) (hw : w < 2 ^ k) :
   rw [ppWordN, testBit_bitsFold _ hc (2 ^ k) w hw, ppProd_eq]
   cases ppUpto a w k <;> simp
 
-/-! ## §R3 THE PARSE, PINNED -/
+/-! ## §R3 The parse, pinned -/
 
 def pprAddrW : Writer :=
   Writer.ketE (SExpr.var "a")
@@ -398,10 +375,6 @@ theorem relAct_clears_pp_at_every_k (a addrBase ppBase addr w : Nat)
     rw [Nat.add_zero, hunf, update_read_eq, hptrue]
     rfl
   · exact relAct_clears_pp a addrBase ppBase addr w hpos hsep p hw hpp haddrp
-
-/-! ## §R4 THE ROW -/
-
-/-! ## §R5 THE ROW IS ABOUT THE ARTIFACT'S OWN PARSE, AND IT IS NOT VACUOUS -/
 
 /-! ## §R6 THE RESOURCE COLUMN — from the SAME parsed block
 

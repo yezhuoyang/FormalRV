@@ -1,50 +1,34 @@
-/-
-  FormalRV.Examples.Grover.Parsed — **GROVER'S `R_count` COLUMN, STATED AND PROVED AS THE PARSE.**
-
-  ## THE LAW THIS FILE EXISTS TO OBEY
-
-  *"You cannot define any proof obligation in Lean.  All proof obligations are parsed from the
-  `.prog` files."*
-
-  `FormalRV/QParamSpec/FormalRV.Examples.DJ.Parsed.lean` did this for DJ's `A` column — the first of the tree's 35.  This is
-  the second, and it is the first on the RESOURCE rail: until now `FormalRV/QParamSpec/QParamMeaning.
-  specCostOK` had **no consumer at all**, because no shipped `.prog` file carried a `resource` line.
-  A meaning function with no consumer is green and dead.
-
-  ## AND THE COLUMN IT REPLACES WAS **VACUOUSLY TRUE**, NOT MERELY UNPARSED
-
-  `specCostOK` is `∀ (k, v) ∈ b.resource, …`.  With no `resource` line the list is `[]` and the
-  quantifier is empty, so `specCostOK groverReq …` held of **every** cost — including a cost that
-  disagreed with the program at every parameter point.  `grover_resource_is_not_empty` below is the
-  pin that this is no longer so; it is the whole reason the line had to be written before anything
-  could be proved about it.
-
-  ## WHAT IS DIFFERENT FROM `FormalRV/QParamSpec/Grover.lean`'s `groverRcount`
-
-  `groverRcount` (`Grover.lean:455`) is a Lean `def` quantified over a `CostExpr`.  `grover_R_count`
-  (`:775`) is a Lean `def` naming `groverCost` (`:449`), a Lean `def`.  Nothing in that chain reads
-  the shipped file, so all of it could drift from `FormalRV/Examples/Grover/GroverLegacy.prog` without a single
-  build going red.  The content of `grover_R_count_parsed` below is instead
-  `FormalRV/Examples/Grover/GroverLegacy.prog`'s own `resource` line, read by `FormalRV/QParamSpec/QParamParser.lean`,
-  reflected by `qparmspec_def`, and given meaning by `specCostOK`.  Delete the line from the file and
-  `grover_resource_is_the_parse` goes RED.  That is the whole point.
-
-  ## AND THE EXISTING PROOF IS REUSED, NOT REDONE
-
-  `grover_R_count_holds` (`Grover.lean:2310`, `#verify_clean`) already prices the elaborated
-  program at every parameter point with `2 ≤ n`.  Everything below it is arithmetic: the parsed
-  expressions are evaluated in ℂ and shown equal to `groverCost`'s ℕ fields.  The one real step is
-  `evalF_popcount` (§2), because the shipped file inlines `zeroBits` as a `Σ`.
--/
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.Examples.Grover.Depth
 import FormalRV.QParamSpec.QParam.QParamLayering
--- 2026-08-22: the per-wire release facts for the WHOLE `ensures` band `[0, rec+n)`.  This
--- import is what lets the `A` column be discharged HERE rather than described here.
+-- the per-wire release facts for the whole `ensures` band `[0, rec+n)`, which discharge the
+-- `A` column here.
 import FormalRV.Examples.Grover.Readout
+
+/-!
+# Grover obligations parsed from `GroverLegacy.spec`
+
+This module states Grover's resource, ancilla and outcome columns as the obligations parsed from
+`FormalRV/Examples/Grover/GroverLegacy.spec` (`groverReq`, read in the context `groverCtx`) and proves the
+resource and ancilla columns from the Lean results. `rfl` pins such as `grover_resource_is_the_parse` fix the
+parsed `resource` line, `grover_R_count_parsed_holds` proves `grover_R_count_parsed` (`specCostOK` at
+`groverCost`) from `grover_R_count_holds`, the one arithmetic step being the inlined `zeroBits`
+(`zeroBits_eq_sub`), and `grover_resource_refutes_a_wrong_clifford` shows that `specCostOK` can fail.
+`grover_R_depth_parsed_holds` discharges the `toffdepth` key through `specLayeringOK`, and
+`grover_A_parsed_holds` proves the parsed zero-band `assumes`/`ensures` triple from
+`Readout.grover_zeroAt_below_records`. The outcome column `grover_S_parsed` is stated at a quantified fuel and
+not proved here: it needs the identity between the file's signed binomial sum `grvAmp` and Lean's
+`sin((2k+1)θ)`.
+
+Every obligation here is the parse of the shipped file, not a Lean `def`: `groverRcount` and
+`grover_R_count` in `GadgetSpec` read nothing from the file and could drift from it, whereas deleting
+the `resource` line breaks `grover_resource_is_the_parse`. `specCostOK` is `∀ (k, v) ∈ b.resource, …`,
+so an empty `resource` list would hold of every cost; `grover_resource_is_not_empty` rules that out.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
@@ -91,15 +75,14 @@ theorem lookup_s (dim n k s anc rec : Nat) :
     (groverCtx dim n k s anc rec).lookupVar "s" = ((s : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, groverCtx_vars]
 
-/-! ### §1b THE EVALUATOR ARMS AND THE POPCOUNT LIVE IN THE CORE
+/-! ### §1b The evaluator arms and the popcount live in the core
 
-THEY USED TO LIVE HERE, AND DJ'S `resource` LINE NEEDED THE IDENTICAL SET.  A second copy is how
-a tree ends up with two evaluators, so they moved to `FormalRV/QParamSpec/QParamEval.lean` — `evalF_add'`
-… `evalF_sum'`, `foldl_cast_list`, `toI_intCast`, `toI_of_natCast_eq`, `popCount`, `evalF_bit` and
-`evalF_popcount`, all generalised over the `DefEnv` and over the variable NAMES.  What stays below
-is the part that is genuinely Grover's: `zeroBits`, which is `Grover.lean`'s own function. -/
+DJ's `resource` line needs the same set, so they are in `FormalRV/QParamSpec/QParam/QParamEval.lean`
+— `evalF_add'` … `evalF_sum'`, `foldl_cast_list`, `toI_intCast`, `toI_of_natCast_eq`, `popCount`,
+`evalF_bit` and `evalF_popcount`, generalised over the `DefEnv` and over the variable names.  What
+is below is Grover's own: `zeroBits`. -/
 
-/-! ## §2 THE ONE REAL ARITHMETIC STEP — the inlined `zeroBits`
+/-! ## §2 The one real arithmetic step — the inlined `zeroBits`
 
 `FormalRV/Examples/Grover/GroverLegacy.prog` writes `n - (Σ i < n . (s >> i) % 2)` where the design corpus
 writes `zeroBits(n, s)`, because `FormalRV/QParamSpec/Parser.lean` refuses a recursive `define` twice over.
@@ -173,7 +156,7 @@ theorem grover_rbase_is_the_declared_width (dim n k s anc rec : Nat) :
   simp [natEnv, toN, toI, Ctx.lookupVar, SExpr.evalF]
   omega
 
-/-! ## §4 THE OBLIGATION — **THIS IS THE PARSE, NOT A `def`**
+/-! ## §4 The obligation — this is the parse, not a `def`
 
 Note what is NOT here: no `groverCost`, no `groverRcount`.  Those are `Grover.lean`'s words.
 This statement's content is one line of a `.prog` file.
@@ -256,7 +239,7 @@ theorem grover_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
   ⟨groverCost n k s, grover_R_count_holds n k s anc rec hn,
    grover_specCostOK_at_groverCost dim n k s anc rec hn⟩
 
-/-! ## §4b THE NEGATIVE CONTROL — **`specCostOK` CAN FAIL, AND HERE IS A COST THAT MAKES IT**
+/-! ## §4b The negative control — `specCostOK` can fail, and here is a cost that makes it
 
 A CONTROL THAT CANNOT DISCRIMINATE PROVES NOTHING.  Everything above shows the parsed column is
 SATISFIED by the shipped cost; none of it shows the column is capable of REFUSING one.  With an
@@ -291,8 +274,8 @@ theorem grover_resource_refutes_a_wrong_clifford
 — the `4*k` gap from pricing each `CZ` at one Clifford instead of `crzCost`'s three.
 
 THIS IS WHY THE SHIPPED LINE READS `+ 6` AND NOT THE CORPUS'S `+ 2`.  A verbatim port would have
-produced an obligation this very theorem refutes, and the deviation is recorded in
-`FormalRV/Examples/Grover/GroverLegacy.prog`'s own header rather than made silently. -/
+produced an obligation this very theorem refutes, and the deviation is recorded by this
+theorem rather than made silently. -/
 theorem grover_corpus_clifford_is_refuted :
     ¬ specCostOK groverReq groverDefs 64 (groverCtx 20 4 1 9 4 8)
         { groverCost 4 1 9 with cliff := 30 } := by
@@ -301,7 +284,7 @@ theorem grover_corpus_clifford_is_refuted :
   have hzb : zeroBits 9 4 = 2 := rfl
   rw [hzb]; norm_num
 
-/-! ## §4c THE `R_depth` COLUMN, AS THE PARSE
+/-! ## §4c The `R_depth` column, as the parse
 
 `FormalRV/Examples/Grover/GroverLegacy.prog`'s `resource` line now also carries
 
@@ -351,7 +334,7 @@ theorem grover_R_depth_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
       push_cast; ring
     · rw [(FormalRV.Examples.Grover.Spec.grover_R_depth_holds n k s anc rec hn).1]
 
-/-! ## §5 THE `A` COLUMN, ALSO AS THE PARSE — **STATED, NOT PROVED**
+/-! ## §5 The `A` column, also as the parse — stated, not proved
 
 `FormalRV/Examples/Grover/GroverLegacy.prog` now carries
 
@@ -492,50 +475,29 @@ theorem grover_A_parsed_holds (dim n k s anc rec : Nat)
     exact FormalRV.Examples.Grover.Readout.grover_zeroAt_below_records
       dim n k s anc rec hW q (grover_assumes_band_wires_lt dim n k s anc rec q hq) C hC
 
-/-! ## §6 THE `S` COLUMN, AS THE PARSE — and the FUEL BOUND it inherits
+/-! ## §6 The `S` column, as the parse — and the fuel bound it inherits
 
-`FormalRV/Examples/Grover/GroverLegacy.prog` now carries, verbatim from `FormalRV/QParamSpec/QParam/Grover.prog:43`,
+`FormalRV/Examples/Grover/GroverLegacy.spec` carries, verbatim from
+`FormalRV/QParamSpec/QParam/Grover.prog`,
 
     outcomes  Pr[ c[0, n) = s ]  =  groverProb(n, k)
 
-and — as of 2026-08-21 — the five `define`s it is written in.  Until then a `.prog` file's
-`define`s never reached Lean, so this line would have MEANT `Pr[…] = 0`.
+together with the five `define`s it is written in.  The spec lines are in `GroverLegacy.spec`, not
+in `GroverLegacy.prog`: the `.spec` file opens with `use GroverLegacy.prog` to import that file's
+`params`, `define` table and `program[q: …]` line (the last fixes `Ctx.recBase`), and
+`QParamBinding.lean` reads `groverReq`/`groverDefs` from it.  A reference in this file to
+`GroverLegacy.prog`'s `requires`/`assumes`/`ensures`/`outcomes`/`resource` means those lines of
+`GroverLegacy.spec`; references to its `program[q: …]` and `params` mean `GroverLegacy.prog`.
 
-**PROVENANCE CORRECTION (2026-08-22): THE SPEC LINES ARE IN `GroverLegacy.spec`, NOT `GroverLegacy.prog`.**
-`FormalRV/Examples/Grover/GroverLegacy.prog` now carries **ZERO** spec lines (verified by grep); the 24 spec lines
-live in `FormalRV/Examples/Grover/GroverLegacy.spec`, which opens with `use GroverLegacy.prog` to import that file's
-`params`, `define` table and `program[q: …]` line — the last of which is what fixes `Ctx.recBase`.
-`QParamBinding.lean:45,66` read `groverReq`/`groverDefs` from **`GroverLegacy.spec`**.
-SO EVERY "`GroverLegacy.prog`'s `requires`/`assumes`/`ensures`/`outcomes`/`resource`" IN THIS FILE NAMES
-THE WRONG FILE.  The CONTENT is unchanged and every theorem here still holds — the split happened
-under a concurrent session and the parses re-pinned cleanly — but a reader following a citation will
-open a file that no longer contains the line.  References to `GroverLegacy.prog`'s `program[q: …]` and
-`params` remain CORRECT; only the five spec lines moved.
-
-**AND THE FUEL IS PART OF THE MEANING, NOT AN IMPLEMENTATION DETAIL.**  `SExpr.evalF`'s `.app`
-arm is the ONLY fuel-consuming arm (`QParamExpr.lean:441`), and `binom` is recursive in its first
-argument, which `grvAmp` calls at `2*k + 1`.  So `groverProb(n, k)` evaluates to the intended
-number only while the fuel exceeds `2*k + 1`; below that the recursion bottoms out at `| 0, _ => 0`
-and the whole line silently reads `Pr[…] = 0` again.  Every consumer in this tree passes `64`, so
-the shipped reading is sound exactly for `k ≤ 31`.
-
-**THE `k ≤ 31` ABOVE IS DISPUTED AND NEITHER FIGURE IS COMPILED — DO NOT CITE IT (2026-08-22).**
-A scouting pass argued the bound is off by two: `.app` is the only fuel-consuming arm, and the chain
-`groverProb → grvAmp → binom` burns ONE unit at `groverProb` and a SECOND at `grvAmp` *before*
-`binom(2k+1, ·)` — which itself needs `2k+2` — is reached.  On that reading the requirement is
-`2*k + 4 ≤ fuel`, i.e. **`k ≤ 30`** at the shipped `64`, and the paragraph above overstates the
-sound range by one.
-I DID NOT VERIFY EITHER NUMBER.  `SExpr.evalF` lands in `ℂ` and is `noncomputable`, so `#eval`
-cannot settle it; it needs a PROVED evaluation (an `evalF_binom` fuel induction) or a `#guard` on a
-computable projection.  Until one exists, treat this whole paragraph as an ARGUMENT — the same
-status the tree already assigns an argued `#guard`.
-Whichever figure is right, the FAILURE MODE is silent: one unit short reads `Pr[…] = 0`, which is
-a well-typed, green, false claim.  That is why `grover_S_parsed` quantifies the fuel instead of
-hard-coding `64`.
-
-THAT IS WHY THE OBLIGATION BELOW QUANTIFIES THE FUEL AND CONSTRAINS IT, rather than being stated
-at the literal `64`: the bound belongs to the SEMANTICS, and hiding it inside a numeral would make
-a false statement at large `k` look like a true one. -/
+The fuel is part of the meaning.  `SExpr.evalF`'s `.app` arm is the only fuel-consuming arm, and
+`binom` is recursive in its first argument, which `grvAmp` calls at `2*k + 1`; the chain
+`groverProb → grvAmp → binom` also spends fuel at each call.  So `groverProb(n, k)` evaluates to
+the intended number only above a fuel threshold linear in `k`; below it the recursion bottoms out
+at `| 0, _ => 0` and the line silently reads `Pr[…] = 0`, a well-typed, false claim.  The exact
+threshold at the fuel `64` that consumers pass is not established here (`SExpr.evalF` lands in `ℂ`
+and is `noncomputable`, so it needs a proved `evalF_binom` fuel induction).  That is why the
+obligation below quantifies the fuel instead of being stated at the literal `64`: the bound
+belongs to the semantics. -/
 
 /-- The `outcomes` line exists and is the record-band read.  `rfl`, so it IS the parse. -/
 theorem grover_outcomes_is_the_band_read :
@@ -547,7 +509,7 @@ theorem grover_outcomes_is_the_band_read :
 **STATED, NOT PROVED — and deliberately NOT `sorry`ed.**  What is missing is ONE mathematical
 identity, and it is named rather than hand-waved:
 
-  * the LEFT-HAND SIDE is already bridged.  `QParamBridge.grover_readsProb_eq` says
+  * the LEFT-HAND SIDE is already bridged.  `Grover.Spec.grover_readsProb_eq` says
     `FormalRV.Examples.Grover.Spec.readsProb dim rec n s ρ = bandReadsProb dim (recWires rec n) s ρ`, and `bandReadsProb`
     at the `c`-band wires is exactly what `outcomesHolds`'s `.prCmp` arm evaluates.  With
     `grover_rbase_is_the_declared_width` the two name the same wires `[rec+n, rec+2n)`.
@@ -566,27 +528,19 @@ noncomputable def grover_S_parsed (fuel dim n k s anc rec : Nat) : Prop :=
         (FormalRV.Framework.BaseCom.c_eval C
           (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (fun _ => false)))
 
-/-! ## §V WHAT THIS FILE DOES **NOT** CLAIM
+/-! ## §V What this file does not claim
 
-**THE LEAN `def`s ARE NOT DELETED, AND COULD NOT BE.**  `groverRcount` (`Grover.lean:455`) is the
-TYPE of `GadgetSpec.R_count`, consumed by `groverSpec` (`:875`) and `groverSpecFull`
-(`FormalRV.Examples.Grover.SClose.lean`).  Removing it means changing `GadgetSpec` itself — a five-lane, frozen-record
-change, not a Grover edit.  Step 4 of the order of work ("delete the Lean-defined obligation it
-replaces") is therefore OWED, not done, and saying so is the point of this paragraph.
+The Lean `def`s remain.  `groverRcount` (`Grover/GadgetSpec.lean`) is the type of
+`GadgetSpec.R_count`, consumed by `groverSpec` and `groverSpecFull` (`Grover/SClose.lean`);
+removing it means changing the `GadgetSpec` record itself, not a Grover edit.
 
-**`outcomes` IS NOW IN THE FILE AND IS *STATED*, NOT PROVED** (§6).  It was absent until
-2026-08-21 for a reason that has since been fixed at the root: a `.prog` file's `define`s never
-reached Lean, so the corpus line would have MEANT `Pr[…] = 0`.  What remains is one identity —
-de Moivre's expansion binding the file's signed binomial sum to Lean's `sin((2k+1)θ)` — plus the
-fuel bound §6 makes explicit.  `grover_S_holds` (`FormalRV.Examples.Grover.SClose.lean:253`) is proved and has nowhere to
-land; the missing link is a `DefEnv` carried out of `parseSpecFile`, not a proof.
+`outcomes` is stated, not proved (§6).  What remains is one identity — de Moivre's expansion
+binding the file's signed binomial sum to Lean's `sin((2k+1)θ)` — plus the fuel bound §6 makes
+explicit.  `grover_S_holds` (`Grover/SClose.lean`) proves the value.
 
-**FIVE OF THE TEN `resource` KEYS ARE STRUCTURALLY UNFALSIFIABLE.**  `specCostOK`'s
-`| _ => True` (`QParamMeaning.lean:458`) covers `depth`, `toffdepth`, `width`, `ops` and `qubits`.
-Writing them into the `.prog` file would manufacture green obligations that no program could fail,
-so the shipped line carries the five `Cost` keys and nothing else.  `grover_R_depth_holds`
-(`GroverDepth.lean`) is proved and, like `grover_S_holds`, has nowhere to land: `R_depth` needs a
-`Layering`-valued meaning function beside `specCostOK`. -/
+`specCostOK` checks only the five `Cost` keys; its catch-all arm is `True`.  The `toffdepth` key
+is checked by `specLayeringOK` (`grover_R_depth_parsed_holds`), and the shipped line carries the
+five `Cost` keys and `toffdepth`. -/
 
 end FormalRV.Examples.Grover.Parsed
 
@@ -597,7 +551,7 @@ end FormalRV.Examples.Grover.Parsed
 #print axioms FormalRV.Examples.Grover.Parsed.grover_corpus_clifford_is_refuted
 #print axioms FormalRV.Examples.Grover.Parsed.grover_R_depth_parsed_holds
 #print axioms FormalRV.Examples.Grover.Parsed.grover_resource_is_fully_meant
--- 2026-08-22 — the `A` column, no longer a `def` with a `STATED, NOT PROVED` header.
+-- the `A` column.
 #print axioms FormalRV.Examples.Grover.Parsed.grover_assumes_band_wires_lt
 #print axioms FormalRV.Examples.Grover.Parsed.grover_A_parsed_holds
 #verify_clean FormalRV.Examples.Grover.Parsed.grover_A_parsed_holds

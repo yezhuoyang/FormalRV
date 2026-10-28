@@ -3,12 +3,20 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.Audit.Gidney2025.Semantic.Bindings.HoareSourceFields
 
-/-! Admission for the actual fourth-loop calls. The accumulator is a word modulo
-`trunc`, at least the truncated modulus (`Mtrunc(modN, shT) ≤ trunc`, the parent row's own
-conjunct), and each iteration owns a fresh record interval. These guard proofs do not assume
-circuit correctness.
-The truncation modulus is the source's `Mtrunc(modN, shT) = modN // 2^shT` at the row's own
-`modN`, `shT` (no instance constant). -/
+/-!
+# Admission for the fourth-loop calls
+
+This module proves admission for the actual fourth-loop calls. The accumulator is a word modulo `trunc`, at
+least the truncated modulus (`Mtrunc(modN, shT) ≤ trunc`, the parent row's own conjunct), and each iteration
+owns a fresh record interval. These guard proofs do not assume circuit correctness. The truncation modulus is
+the source's `Mtrunc(modN, shT) = modN // 2^shT` at the row's own `modN`, `shT` (no instance constant).
+
+The two rows' `requires` split into a table law and an arithmetic guard (`step_requires_split`,
+`loop_requires_split`); `step_requires_of_loop`, `loop_requires_of_one_prime` and `step_requires_of_primes`
+transfer the guards from the prime loop down to each step, `prefixAccumulator` is the modular prefix of the
+loop's lookup sum, and `step_accumulator_at_prefix` and `loop_accumulator_value` show that the step output
+advances it to the accumulator in the parsed ensures.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -25,9 +33,9 @@ open ResourceProof (gDefs gGadgets gL4Req gL4StepReq gOnePrimeReq)
 open HoareUnloop3RecordSource (forwardBase loopWidth fourthWidth parentEnv)
 open HoarePrimeStepAdmission (recordWidth scratchWidth)
 
-/-! ## The two rows' `requires`: a table law, then the arithmetic guard (2026-09-15)
+/-! ## The two rows' `requires`: a table law, then the arithmetic guard
 
-Both rows ensure the LOGICAL contribution `lookup4Val`; the word the circuit adds is the ANF
+Both rows ensure the logical contribution `lookup4Val`; the word the circuit adds is the ANF
 table's, so each row's `requires` opens with the law binding the two (as `gLoop3`'s does). The
 arithmetic conjuncts are what the guards below read; the laws are read numerically by the rows'
 own proofs, at their own fuel. -/

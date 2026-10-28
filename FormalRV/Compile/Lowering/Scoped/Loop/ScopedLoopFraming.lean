@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveFraming
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopLowering
 
-/-! The checked second lowering of a loop supplies its framed body, without an assumed
-iteration correspondence. Relative retained syntax relocates to the compiler's exact output. -/
+/-!
+# Framed body of a checked loop lowering
+
+This module shows that the checked second lowering of a loop supplies its framed body without an assumed
+iteration correspondence: `construct` builds the framing, and `relative` and `relocated` show that the
+relative retained syntax relocates to the compiler's exact output.
+-/
+
 namespace FormalRV.Compile.ScopedLoopFraming
 
 open FormalRV.QParamQEC.Syntax

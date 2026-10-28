@@ -1,23 +1,26 @@
-/-
-A concrete admissible context for the actual parsed Gidney2025 top specification.
-The parsed check is authoritative; the former hand-transcribed arithmetic mirror
-was removed because it did not change when the source requirements changed.
-Run scripts/build/build_hoare.py after changing .prog files to refresh source bindings.
-
-2026-09-30: the witness moved to `cl = 18` (`W3a*w3 ≤ cl` is now required), disjoint table
-regions (`offL3c = 1024`, `offL4 = 7168`), and constructed tables (`WitnessTablesAt`), because
-the `requires` now carries the table laws, the Fermat/window/compatibility clauses and the
-`dlogAfter` bounds. The point and the fuel (`F + 400`) are in `WitnessPoint`.
-
-2026-10-10 (finding S2, 64 conjuncts): the instance is data of the context, the 40-bit fixture
-with all six of its primes. 2026-10-11 (finding S12, 65 conjuncts): the last conjunct says the
-primes are a residue system; the six fixture primes are distinct (`adm_crtUnits`). The conjuncts
-other than the two table laws are proved in
-`ResourceWitnessConjuncts` (`adm_of_tables`, same namespace); this module states how many
-conjuncts the parse has and what they name (§2), the witness with its constructed tables (§3),
-the resource column at the same point (§4) and the control (§5).
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessConjuncts
+
+/-!
+# Admissible context for the parsed Gidney 2025 top specification
+
+This module gives a concrete admissible context for the parsed `spec gidney2025`. It re-reads the spec from
+the file and welds it to the one the column is priced against (§1), counts the conjuncts of the parsed
+`requires` and shows they name the prime arrays (`gidney2025_requires_conjunct_count`,
+`gidney2025_requires_names_the_prime_arrays`, §2), and builds the witness context `gAdmCtx` with constructed
+tables (`WitnessTablesAt`) at which the parsed `requires` holds
+(`gidney2025_admissible_point_satisfies_its_parsed_requires`, §3). It proves the resource column at the same
+point (`gidney2025_column_is_satisfiable_at_the_admissible_point`, §4) and the control that the cost-only
+context does not meet the semantic precondition (`gidney2025_parsed_requires_is_false_at_the_cost_context`,
+§5). The parsed check is authoritative; there is no hand-transcribed arithmetic mirror.
+
+## The witness
+
+The point and the fuel (`F + 400`) are in `WitnessPoint`: `cl = 18` (the `requires` asks `W3a*w3 ≤ cl`),
+disjoint table regions (`offL3c = 1024`, `offL4 = 7168`), and the 40-bit fixture with all six of its primes
+as instance data of the context. The conjuncts other than the two table laws are proved in
+`ResourceWitnessConjuncts` (`adm_of_tables`); the last conjunct, that the primes are a residue system, holds
+because the six fixture primes are distinct (`adm_crtUnits`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -40,22 +43,18 @@ open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables EntryCtx entryBound entry
   entryBound_iff entryLaw_iff)
 open FormalRV.Shor.Witness (winProd)
 
-/-! ## §1 THE SPEC, RE-READ FROM THE FILE, WELDED TO THE ONE THE COLUMN IS PRICED AGAINST
+/-! ## §1 The spec, re-read from the file, welded to the one the column is priced against
 
 `WitnessPoint` re-parses `Gidney2025.prog` (`gAdmDefs`, `gAdmTopReq`) and welds the fresh parse to
 `ResourceProof`'s constants by `rfl` (`WitnessPoint.gAdmTopReq_is_gTopReq`,
 `WitnessPoint.gAdmDefs_is_gDefs`), so a stale olean fails there. -/
 
-/-! ## §2 HOW MANY CONJUNCTS THERE ARE, AND WHAT IS NOT AMONG THEM
+/-! ## §2 How many conjuncts there are, and what is not among them
 
-THE COUNT IS A GUARD, NOT DECORATION.  The number also appears in `ResourceProof.lean` §33f's
-docstring and in the prober's verdict line, and in both places it is PROSE.  Here it is the parse
--- which is why THIS line, and only this line, went red when the `.prog` gained four clauses
-(55 on 2026-09-20; 59 after the 2026-09-30 table-law and requires-propagation edits; 60 after the
-2026-10-01 generalization appended `1 ≤ Mtrunc(modN, shT)`; 64 after the 2026-10-10 repair of
-finding S2 appended `trunc = Mtrunc(modN, shT)`, the two conditions on `resProd(P)` and the
-relation of the two bases; 65 after the 2026-10-11 decision on finding S12 appended the
-residue-system clause `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`). -/
+The count is a guard: it is computed from the parse, so `gidney2025_requires_conjunct_count` fails
+when the `.prog` gains or loses a clause. Among the 65 conjuncts are `1 ≤ Mtrunc(modN, shT)`,
+`trunc = Mtrunc(modN, shT)`, the two conditions on `resProd(P)`, the relation of the two bases,
+and the residue-system clause `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`. -/
 
 /-- leaves of the `∧` spine of a parsed proposition. -/
 def andLeaves : SProp' → Nat
@@ -139,7 +138,7 @@ theorem gidney2025_mentions_detector_has_teeth :
       ∧ pMentions "notAName" gAdmTopReq.requires = false :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-! ## §3 THE WITNESS, WITH ITS TABLES
+/-! ## §3 The witness, with its tables
 
 `WitnessTablesAt.tanfW` holds, block by block, the algebraic-normal-form coefficients of the
 functions the table laws name, and `tbarW` its bit transposition, so the two table conjuncts hold
@@ -154,7 +153,7 @@ theorem gidney2025_admissible_point_satisfies_its_parsed_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 400) gAdmCtx gAdmTopReq.requires :=
   adm_of_tables tanfW tbarW F (leaf57_holds F) (leaf58_holds F)
 
-/-! ## §4 THE RESOURCE COLUMN AT THE SAME POINT -/
+/-! ## §4 The resource column at the same point -/
 
 /-- the witness environment the column is elaborated in -/
 def gAdmEnv : VarEnv :=
@@ -212,7 +211,7 @@ theorem gidney2025_three_absent_callee_preconditions_hold_at_the_witness :
       ∧ (∀ k, k < 6 → (GExpr.idx "Pmod" (GExpr.lit k)).eval gAdmEnv gAdmArr = pAtN k) :=
   ⟨by norm_num, fun _ _ => rfl, fun _ _ => rfl⟩
 
-/-! ## §5 THE CONTROL: THE COST-ONLY CONTEXT DOES NOT MEET THE SEMANTIC PRECONDITION -/
+/-! ## §5 The control: the cost-only context does not meet the semantic precondition -/
 
 /-- the toy context `ResourceProof.gidney2025_column_is_satisfiable` is stated against -/
 noncomputable def gCostCtx : Ctx :=

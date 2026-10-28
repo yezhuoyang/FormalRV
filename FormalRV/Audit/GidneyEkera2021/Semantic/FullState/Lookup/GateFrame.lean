@@ -1,6 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromFrame
 import FormalRV.QParamSpec.GateLocality
 
+/-!
+# A leaf's gate tree as a word map among measuring rows
+
+This module reads a leaf's own gate tree as a word map on every word (`gateWordN`, `gate_pairActionW`)
+and proves that it neither reads nor writes a record band it does not touch (`bandFrame_gateWord`). So
+the gate tree can follow rows whose records were already forgotten: `gate_afterS` is
+`MargAction.afterS` for a gate tree, with the superposition before and after named by their words and
+the gates checked bit by bit on the words before.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

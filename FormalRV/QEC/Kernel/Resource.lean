@@ -1,29 +1,20 @@
-/-
-  FormalRV.QEC.Kernel.Resource
-  ────────────────────────────
-  **WHAT THE PROGRAM COSTS — and NOTHING about what it does.**
-
-  This module is one of the two consumers of `Kernel/Syntax.lean`.  It imports the AST and computes
-  resource.  It does not mention `Kern`, `step`, `KernOK`, `run`, or any notion of correctness, and
-  it does not import `Kernel/Exec.lean`.  The independence the owner requires is therefore a
-  property of the import graph, not a convention that could erode.
-
-  Concretely: every theorem below would still hold if the execution semantics were deleted from the
-  repository, and none of them may be used to discharge a correctness obligation.
-
-  ## THE LOOP-TALLY TRAP, NOT REPEATED
-
-  `Parametric/RoutingContract.progMerges` prices a loop as `trips × (body at loop-var := 0)`.
-  `Parametric/LoopSound.loop_tally_unsound_on_triangular` proves that WRONG when an inner bound
-  depends on an outer index — and Shor's IQFT ladder has exactly that shape.
-
-  `progCycles` below is therefore defined as the EXACT sum over the trip values.  The `trips × body`
-  shortcut is provided separately, as `progCycles_forRange_uniform`, GUARDED by the side condition
-  that makes it valid; §4 exhibits a triangular nest where the two disagree, so the guard is not
-  decoration.
--/
 import FormalRV.QEC.Kernel.Syntax
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Resource cost of a kernel program
+
+This module computes what a `QECProg` costs and nothing about what it does: it imports the AST from
+`Kernel/Syntax.lean` but not `Kernel/Exec.lean`, so none of its theorems depend on the execution
+semantics. It defines the per-statement costs (`stmtCycles`, `stmtTiles`, `stmtSyscalls`,
+`stmtMerges`, `stmtMagic`), the syscall cost contract `SyscallSpec` (latencies in syndrome cycles,
+factory qubits in tiles), and the whole-program walks `progCycles`, `progSyscalls`, `progMerges`,
+`progMagic`, `progSyscallLatency`, `progFactoryTiles` and `progPeakTiles`. A loop is priced as the
+exact sum over its trip values (`sumOver`); the `trips × body` shortcut is the guarded lemma
+`progCycles_forRange_uniform`, and `triangular_exact_vs_naive` exhibits a triangular nest where the
+two disagree. The controls show that every column reads the program (`cycles_read_the_program`,
+`request_costs_latency`, `magic_costs_latency_and_tiles`).
+-/
 
 namespace FormalRV.QEC.Kernel.Resource
 
@@ -57,7 +48,7 @@ def stmtSyscalls : QECStmt → Nat
   | .magic _ _ _ => 1
   | _ => 0
 
-/-! ### THE SYSCALL COST CONTRACT.
+/-! ### The syscall cost contract.
 
 A system call is not free.  Routing takes cycles to establish, decoding has a reaction latency, and
 a magic state costs both time and factory qubits.  Charging zero for all of it — which is what this
@@ -273,7 +264,7 @@ def progPeakTiles (env : String → Nat) : QECProg → Nat
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
-/-! ## §3. THE LAWS. -/
+/-! ## §3. The laws. -/
 
 /-- A uniform body's peak is the loop's peak, at every positive trip count. -/
 theorem maxOver_uniform (start n c : Nat) (f : Nat → Nat) (h : ∀ i, f i = c) :
@@ -390,7 +381,7 @@ theorem triangular_body_is_not_uniform :
     progCycles (upd (fun _ => 0) "i" 1) triInner
       ≠ progCycles (upd (fun _ => 0) "i" 2) triInner := by decide
 
-/-! ## §5. ANTI-SPREADSHEET CONTROLS.
+/-! ## §5. Anti-spreadsheet controls.
 
 A tally that survives replacing the program is a ledger, not a count.  Each control below fails for
 a constant. -/
@@ -450,7 +441,7 @@ theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
 @[simp] theorem progSyscallLatency_stmt (S : SyscallSpec) (env : String → Nat) (s : QECStmt) :
     progSyscallLatency S env (.stmt s) = stmtSyscallLatency S env s := rfl
 
-/-! ## §7. THE SYSCALL COLUMN IS NOT ZERO.
+/-! ## §7. The syscall column is not zero.
 
 A contract charging nothing would make §6's totals meaningless; these pin that the costs are read. -/
 
@@ -506,7 +497,7 @@ theorem magic_count_grows_with_trips (n : Nat) :
   rw [progMagic, sumOver_uniform _ 1 huni]
   simp [upd, nexpr_eval]
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean maxOver_uniform
 #verify_clean peak_is_loop_invariant_of_uniform

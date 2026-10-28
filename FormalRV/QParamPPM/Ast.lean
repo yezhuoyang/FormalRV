@@ -1,44 +1,25 @@
-/-
-  FormalRV.QParamPPM.Ast
-  ──────────────────────
-  **QParamPPM — THE PARAMETRIC PPM PROGRAM LANGUAGE.  One layer below QParam.**
-
-  Sibling of `FormalRV/QParam/` exactly as `QParamSpecPPM/` is of `QParamSpec/`.
-
-  ## What "one layer below QParam" means, precisely
-
-  QParam's AST is `Circ`: gates over wires.  QParamPPM's AST is **`QParamPPMAST`**
-  (`Descent/QParamPPM.lean:152`), whose docstring says it best — *"The `Circ` skeleton — loops
-  stay loops, `m` stays `m`."*  Same structure, different leaves:
-
-  | | QParam (`Circ`) | QParamPPM (`QParamPPMAST`) |
-  |---|---|---|
-  | leaves | `X H Z CX CZ CCX Rz` | Pauli-product **measurements**, **rotations**, **frames** |
-  | structure | `seq` `ite` `forRange*` `embed` | the SAME |
-  | placement | `@ map` on a `call` | `@ shift(e)` (`embed`) |
-
-  ⇒ A reader who knows a `.prog` can read a `.qppm`: only the leaf alphabet changed.  That is the
-  whole point of keeping one grammar family.
-
-  ## NO NEW PROGRAM IR
-
-  `check_one_syntax_per_layer.py` records 20 program IRs under PPM already.  QParamPPM adds **none**:
-  it is a SURFACE — parser, printer, binding — over the `QParamPPMAST` that already exists.  A 21st
-  inductive would have been the duplication the one-home rule forbids, and the owner's standing
-  directive with it.
-
-  ## WHAT THIS LANGUAGE CANNOT SAY YET, AND WHY IT MATTERS
-
-  **Phase L0 IS DONE**: `QParamPPMAST` has `call`, so QParamPPM has gadgets and a program keeps its
-  loop and gadget structure all the way down.
-
-  Placement is bounded: `id()` and `shift(e)` are realised; any other `MapExpr` yields no events
-  at elaboration and is counted by `refusals`.  A general `QParamPPMAST.place` (mirroring `Circ.place`'s
-  12 arms) does not exist.
--/
 import FormalRV.QParam.GateLang
 import FormalRV.PPM.Syntax.Program
 import FormalRV.Descent.Parametric
+
+/-!
+# Abstract syntax of the parametric PPM language
+
+This module is the home of the abstract syntax of QParamPPM, the parametric PPM program language one
+layer below QParam. `QParamPPMAST` keeps the structure of `Circ` (sequence, branches, loops, embedding,
+calls) and replaces its gate leaves by Pauli-product measurements, rotations (`RotSym` over factors
+`PFactorS`), frames and magic-state preparations (`MagicSpecies`). It also defines the registers and
+classical sites (`PReg`, `CReg`, `CSite`), capture-avoiding substitution (`QParamPPMAST.substE`), gadgets
+and their environment (`PPMGadget`, `PPMGadgetEnv`), and the parsed file `QppmFile`.
+
+Only the leaf alphabet differs from `Circ`: QParam's leaves are gates over wires, QParamPPM's are
+chiefly Pauli-product measurements, rotations and frames, under the same structure (sequence, `ite`,
+the `forRange` loops, `embed`, `call`), so a reader of a `.prog` can read a `.qppm`. Placement
+differs in reach: a call carries a `MapExpr` as in `Circ`, but elaboration realises only `id()` and
+`shift(e)` (which composes with the `embed` offset). Any other placement yields no events and is
+counted by `QParamPPMAST.callRefusals`; there is no general placement function on `QParamPPMAST`
+mirroring `Circ.place`.
+-/
 
 namespace FormalRV.QParamPPM
 
@@ -46,7 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.Descent (GateS)
 
-/-! # THE QParamPPM ABSTRACT SYNTAX — ITS ONE AND ONLY HOME
+/-! # The QParamPPM abstract syntax — its one and only home
 
 THIS BLOCK USED TO LIVE IN `Descent/QParamPPM.lean`, AND THAT WAS THE STRUCTURAL DEFECT.
 `QParamPPM/Ast.lean` imported `Descent.CoherentPPM` to obtain its OWN syntax, so the language
@@ -88,19 +69,18 @@ inductive PReg where
 def PReg.pretty : PReg → String
   | .q => "q" | .anc => "anc"
 
-/-- THE OFFSET A PLACEMENT MAP CONTRIBUTES TO A SITE IN THIS REGISTER.
+/-- The offset a placement map contributes to a site in this register.
 
-**`anc` DISCARDING THE PLACEMENT IS CORRECT; `anc` LANDING AT 0 WAS NOT.**  A resource site is
-not placed by the caller's `@ shift` — that part was always right.  But the ground factor type
-`PFactor` has no register field, so whatever this returns IS the physical wire, and returning `0`
-put every magic-state site on top of the program's own qubit 0.  Measured 2026-08-31: 0 of 64
-outcome branches of a compiled `CX` carried `CX`.  The resource register needs its own BASE, above
-the data — that is `ancBase`.
+A resource (`anc`) site is not placed by the caller's `@ shift`.  The ground factor type `PFactor`
+has no register field, so the value returned here is the physical wire; with base `0` every
+magic-state site would sit on the program's own qubit 0, and none of the 64 outcome branches of a
+compiled `CX` would carry `CX`.  The resource register therefore has its own base above the data,
+`ancBase`.
 
-THE DEFAULT IS `0` ONLY so that call sites which cannot see a base (`RotSym.eval`, and the
-`DictBridge` simp sets that unfold this) keep their old meaning.  Every path that reaches a
-`quarterRot`/`injectTRot` site passes a real base; a `.rot` node carrying an `anc` factor still
-does not, and that is a remaining gap rather than a fixed one. -/
+The default is `0` only so that call sites which cannot see a base (`RotSym.eval`, and the
+`DictBridge` simp sets that unfold this) keep their meaning.  Every path that reaches a
+`quarterRot`/`injectTRot` site passes a real base; a `.rot` node carrying an `anc` factor does
+not, which is a remaining gap. -/
 def PReg.offset (r : PReg) (off : Nat) (ancBase : Nat := 0) : Nat :=
   match r with | .q => off | .anc => ancBase
 
@@ -233,77 +213,68 @@ inductive QParamPPMAST where
   | forRange     (loopVar : String) (lo hi : GExpr) (body : QParamPPMAST)
   | forRangeH    (loopVar : String) (lo hi : GExpr) (body : QParamPPMAST)
   | forRangeDown (loopVar : String) (hi : GExpr) (body : QParamPPMAST)
-  /-- **A PAULI-PRODUCT MEASUREMENT** — `measure Z[a]Z[b] -> c[e]`.  ADDED 2026-08-22 for
-  QParamPPM.  `meas` above measures ONE wire in Z, which is what `Circ.measure` compiles to; a
-  product is what lattice surgery actually performs and what `PPMStmt.measure` has always taken.
-  Without it the parametric layer could not express its own ground layer's principal leaf. -/
+  /-- A Pauli-product measurement — `measure Z[a]Z[b] -> c[e]`.  `meas` above measures one wire
+  in Z, which is what `Circ.measure` compiles to; a product is what lattice surgery performs and
+  what `PPMStmt.measure` takes, so this is the parametric form of the ground layer's principal
+  leaf. -/
   | measP (P : List PFactorS) (dst : CSite)
-  /-- **A PAULI-FRAME UPDATE** — `frame X[q]`.  ADDED 2026-08-22.  Classical bookkeeping, ZERO
-  physical operations, and `PPMStmt.frame`'s parametric counterpart. -/
+  /-- A Pauli-frame update — `frame X[q]`.  Classical bookkeeping, zero physical operations, and
+  `PPMStmt.frame`'s parametric counterpart. -/
   | frameP (P : List PFactorS)
-  /-- **A GADGET CALL** — PHASE L0 (`REFACTOR_PLAN_LOWER_LAYERS.md` §4).  ADDED 2026-08-22.
+  /-- A gadget call.
 
-  Without this the parametric PPM layer could not express a gadget at all, so every `.prog` had to
-  be INLINED before it could descend — which is fuel-bounded and destroys the loop and gadget
-  structure the layer exists to keep.  `Circ` carries `.call nm args (m : MapExpr)`; this mirrors it
-  so `Circ.toQParamPPMAST` can map `.call → .call` structure-preservingly.
+  It lets a `.prog` descend without being inlined first, which would be fuel-bounded and would
+  destroy the loop and gadget structure the layer keeps.  `Circ` carries
+  `.call nm args (m : MapExpr)`; this mirrors it so `Circ.toQParamPPMAST` maps `.call → .call`
+  structure-preservingly.
 
-  The placement `m` is realised at ELABORATION, not here — see `events`. -/
+  The placement `m` is realised at elaboration, not here — see `events`. -/
   | call (nm : String) (args : List GExpr) (m : MapExpr)
-  /-- **PREPARE A DISTILLED MAGIC STATE** on wire `dst`.  ADDED 2026-08-23.
+  /-- Prepare a distilled magic state on wire `dst`.
 
-  THIS IS WHAT MAKES THE LAYER UNIVERSAL AND HONEST AT THE SAME TIME.  PPM over Clifford
-  operations is efficiently simulable; the non-Clifford power enters ONLY by consuming a distilled
-  state, and until now nothing in this IR said where one came from.  A `T` that appears without a
-  `prepMagic` before it is a `T` nobody paid for.
+  PPM over Clifford operations is efficiently simulable; the non-Clifford power enters only by
+  consuming a distilled state, and this node says where one comes from.  A `T` that appears
+  without a `prepMagic` before it is a `T` nobody paid for.
 
-  APPENDED AT THE END OF THE INDUCTIVE, NEVER IN THE MIDDLE.  Inserting a constructor shifts the
-  indices of everything after it, and a module compiled against the older inductive then MISREADS
-  one constructor as its neighbour — this repo has been bitten by exactly that twice, most recently
-  when `.record` was read as `.useT` and invented three magic states out of nothing. -/
+  Constructors are appended at the end of the inductive, never in the middle: inserting one shifts
+  the indices of everything after it, and a module compiled against the older inductive then reads
+  one constructor as its neighbour (for example `.record` as `.useT`). -/
   | prepMagic (sp : MagicSpecies) (dst : GExpr)
-  /-- **A ROTATION WHOSE ANGLE IS A PARAMETER, WITH ITS COST DECLARED.**  ADDED 2026-08-23.
+  /-- A rotation whose angle is a parameter, with its cost declared.
 
-  THE PROBLEM THIS SOLVES.  A rotation by `pi/2^k` with SYMBOLIC `k` has no fixed Clifford+T
-  decomposition: the T-count depends on `k`, so no fixed gadget can stand for it and emitting one
-  would be a fabricated circuit.  A FIXED angle is different — that compiles to a definite
-  Clifford+T sequence with a known error — so only the parametric case needs this node.
+  A rotation by `pi/2^k` with symbolic `k` has no fixed Clifford+T decomposition: the T-count
+  depends on `k`, so no fixed gadget can stand for it.  A fixed angle compiles to a definite
+  Clifford+T sequence with a known error, so only the parametric case needs this node.
 
-  SO THE INSTRUCTION NAMES ITS RESOURCE INSTEAD OF CARRYING ITS CIRCUIT — AND IT NAMES RANGES,
-  NOT COUNTS.  `anc[lo,hi)` and `c[lo,hi)` say WHICH ancilla qubits and WHICH classical bits this
+  The instruction names its resource instead of carrying its circuit, and it names ranges, not
+  counts.  `anc[lo,hi)` and `c[lo,hi)` say which ancilla qubits and which classical bits this
   rotation uses, in the same half-open form `.qec` writes for `alloc anc[0,5)` and `-> c[0,48)`.
+  A count cannot tell whether two rotations in the same loop body land on the same ancillas; the
+  collision a schedule avoids is a statement about ranges.  The gate count is left out because it
+  follows from the angle and the magic count; the sites do not.
 
-  A COUNT IS NOT ENOUGH, and that is the whole reason this changed.  "4 ancillas" cannot tell
-  you whether two rotations in the same loop body land on the SAME four ancillas — the collision a
-  schedule has to avoid is a statement about ranges, and a number cannot express it.  The gate count
-  is left OUT because it can be inferred from the angle and the magic count; the SITES cannot.
-
-  THE FIELDS ARE THE PROGRAM'S CLAIM, NOT THIS FILE'S DERIVATION.  Nothing here computes a
+  The fields are the program's claim, not this file's derivation.  Nothing here computes a
   synthesis cost; a synthesis policy (Ross-Selinger, an exact ladder, a truncation) belongs to
-  whatever produces the program, and the spec layer's job is to hold the listing to what it wrote.
-  A number invented here would be a resource estimate with no source.
+  whatever produces the program, and the spec layer holds the listing to what it wrote.
 
-  **`neg` IS THE ROTATION'S DIRECTION, AND IT IS THE SAME BIT `RotSym.neg` CARRIES.**
-  `neg = true` is the ADJOINT of the `neg = false` rotation — read it exactly as `RotSym.neg` is
-  read, because `ppmRotSynth` copies it across verbatim.  It was ABSENT until 2026-08-29 (defect
-  R1): `rzRotSym` always sets `neg := true`, so every parametric `Rz` in the corpus compiled to
-  its adjoint and nothing downstream could recover the sign.  It carries NO index and must
-  never be substituted — `substE` below re-emits it unchanged.
+  `neg` is the rotation's direction, the same bit `RotSym.neg` carries: `neg = true` is the
+  adjoint of the `neg = false` rotation, and `ppmRotSynth` copies it across verbatim.  `rzRotSym`
+  sets `neg := true`, so without this field a parametric `Rz` would compile to its adjoint.  It
+  carries no index and is never substituted — `substE` below re-emits it unchanged.
 
-  IT IS DELIBERATELY NOT `(neg : Bool := false)`.  Lean accepts a default on an inductive
-  constructor, and one here would let both producers keep elaborating while only the match arms
-  errored — the build would look fully policed and the sign would still be dropped.  Arity is
-  the only thing that forces a producer to state it. -/
+  It has no default (`(neg : Bool := false)`): with one, both producers would keep elaborating
+  while only the match arms errored, and the sign could still be dropped.  Arity forces a producer
+  to state it. -/
   | ppmRot (neg : Bool) (axis : List PFactorS) (exp : GExpr) (magic : GExpr)
            (ancLo ancHi : GExpr) (cLo cHi : GExpr)
-  /-- **A CLIFFORD FRAME UPDATE** — `frame(pi/2^2) Z q[0]`.  ADDED 2026-08-23, AT THE END.
+  /-- A Clifford frame update — `frame(pi/2^2) Z q[0]`.
 
-  PPM HAS NO ROTATION INSTRUCTION.  The only physical operation is a joint Pauli
-  measurement; a Clifford is never EXECUTED, it is commuted into the frame, which is exactly why
-  Litinski calls Clifford gates free.  Leaving `rot Z q[i] by pi/2^2` in the artifact wrote an
-  S-type Clifford as though the hardware had an instruction for it.  It does not.
+  PPM has no rotation instruction.  The only physical operation is a joint Pauli measurement; a
+  Clifford is never executed, it is commuted into the frame, which is why Litinski calls Clifford
+  gates free.  Writing `rot Z q[i] by pi/2^2` would present an S-type Clifford as though the
+  hardware had an instruction for it.
 
-  `frameP` carries a PAULI frame update; this carries a CLIFFORD one, and they are different
+  `frameP` carries a Pauli frame update; this carries a Clifford one, and they are different
   groups, so they are different instructions rather than one with a flag.  Zero physical
   operations either way.
 
@@ -466,9 +437,8 @@ def QParamPPMAST.seqAll : List QParamPPMAST → QParamPPMAST
   | p :: ps => .app p (QParamPPMAST.seqAll ps)
 
 
-/-- The AST of a QParamPPM program IS `QParamPPMAST`, defined immediately above. `Body` is the name
-the parser, the renderer and the spec layer use. This was a RE-EXPORT from `Descent` until
-2026-08-29; it is now a same-file alias, which is the point. -/
+/-- The AST of a QParamPPM program is `QParamPPMAST`, defined above. `Body` is the name the
+parser, the renderer and the spec layer use. -/
 abbrev Body := QParamPPMAST
 
 /-- A parsed `.qppm` file.

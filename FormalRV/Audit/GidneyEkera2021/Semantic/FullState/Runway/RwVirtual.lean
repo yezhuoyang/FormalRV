@@ -1,6 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunways
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedWords
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwCount
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwCount
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The virtual word of a folded register decodes it
+
+Folding adds each runway into the next piece's low wires and keeps its carry apart. This module defines
+the virtual weights (`vwWeightN`: a carry at its piece's runway weight) and proves what the folds leave
+in each piece (`fold_low`, `fold_carry`, `fold_keep`). Its main result `vw_decode` shows that the
+virtual word's bits at the virtual weights sum to the register's decoded integer `decN`, through the
+per-piece identity `piece_key`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -31,11 +42,6 @@ theorem sum_bits (z b n : Nat) :
   rw [← h]
   refine Finset.sum_congr rfl (fun i _ ↦ ?_)
   rw [bitN_eq, Nat.shiftRight_add]
-
-/-- the virtual word of the pattern `y` -/
-def vwWordN (P G L y : Nat) : Nat :=
-  ∑ v ∈ Finset.range (vwWidthN P G L),
-    bitN (rwFoldN G L 0 P (P - 1) y) (vwPosN P G L 0 v) * 2 ^ v
 
 /-- at one piece the virtual word is the register's word -/
 theorem vwWordN_one (G L y : Nat) : vwWordN 1 G L y = y % 2 ^ L := by

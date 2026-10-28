@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveLowering
 
-/-! Exact decoding of the recursive scoped output. Every parameter choice retains its own
-complementary loops, and their bodies decode in the actual binder-extended environment. -/
+/-!
+# Exact decoding of the recursive scoped output
+
+This module defines the exact decoding `Lowered.decoding` of the recursive scoped output, with `loop_decoding`
+for parameter choices, and proves that it expands to the lowering tree (`Lowered.expands`, `selected_spine`).
+Every parameter choice retains its own complementary loops, and their bodies decode in the actual
+binder-extended environment.
+-/
+
 namespace FormalRV.Compile.ScopedRecursiveLowering
 
 open FormalRV.QParamQEC.Syntax (Prog Gadget)

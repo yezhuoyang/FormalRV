@@ -3,8 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Look
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepCells
 
 /-!
-Fourth-loop step: the first lookup, the subtraction and the first readout through their parsed
-rows, on the mixed output of the lookup (the readout records are classical).
+# Fourth-loop step: first lookup, subtraction and first readout
+
+This module carries the fourth-loop step's first lookup, subtraction and first readout through their parsed
+rows, on the mixed output of the lookup (the readout records are classical). `mxSubInput` is the input support
+required by the subtraction and readout assertions, and `mx_readout_after_lookup` composes the three calls
+using their parsed assertions and retained postconditions.
 -/
 
 set_option autoImplicit false

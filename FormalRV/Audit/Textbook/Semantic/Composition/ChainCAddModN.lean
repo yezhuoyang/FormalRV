@@ -1,41 +1,34 @@
-/-
-  FormalRV.Audit.Vanilla.ChainCAddModN —
-  **THE THIRD LINK: `condAdd ⨾ compareConst ⨾ condSub ⨾ ctrlCompare ⨾ CX(ctrl,flag)`
-  IS THE `cAddModN` ROW — BY THE FOUR CALLEE ROWS, NOT BY `cAddModN_chain`.**
-
-  ── WHAT THIS IS ─────────────────────────────────────────────────────────────
-  `cAddModN_correct` (`Audit/Textbook/Proof.lean`) proves the `cAddModN` block for the circuit
-  `cmCondAdd ⨾ cmCompare ⨾ cmCondAdd(2^bits−N) ⨾ cmCtrlCompare ⨾ CX` by re-running the basis
-  arithmetic of every stage inside one relabel (`cAddModN_chain`).  It cites NONE of the four
-  callee rows: change the `ensures` of `compareConst` and it still compiles.
-
-  This file proves the SAME `(block, circuit)` obligation — `cAddModN_from_chain` — from
-    • `condAdd_from_chain`   (the `condAdd` row, itself chained from `prepMasked`/`adder`),
-    • `compareConst_correct` (the `compareConst` row),
-    • `condSub_from_chain`   (the `condSub` row — ONE call to `condAdd(bits, base, 2^bits−N, flag)`,
-                              so it is itself a one-link chain, proved here in §5),
-    • `ctrlCompare_correct`  (the `ctrlCompare` row),
-  through the cell-level call rule with a WINDOW (`CellStep.ofCallCells`,
-  `QParamSpec/SpecTripleCallFrame.lean` §8).  The only facts cited about the callee CIRCUITS are
-  their locality (`*_within`) and well-typedness (`*_wellTyped`) — typing facts, not arithmetic.
-  The mod-N arithmetic that makes the five stages compose (`(u + d·C) mod N` and flag back to 0)
-  is `cAddModN_arith`, a lemma about NUMBERS.
-
-  ── THE SHAPE ────────────────────────────────────────────────────────────────
-  The caller's window is `cnCells B bits FL CT odd even fl ct` = the `condAdd` window plus the
-  `ctrl` wire.  Each callee sees a SUB-window (`caWin B bits X`: the adder block plus ONE flag
-  wire `X`) and the rest rides as frame:
-    condAdd(bits,base,cst,ctrl)      — X = ctrl; `flag` rides
-    compareConst(bits,base,N,flag)   — X = flag; `ctrl` rides
-    condSub(bits,base,N,flag)        — X = flag; `ctrl` rides
-    ctrlCompare(bits,base,cst,ctrl,flag) — the full window
-    CX(ctrl, flag)                   — two wires; the block rides
-  So: change any `ensures` text in `condAdd`, `compareConst`, `condSub`, `ctrlCompare` (or
-  anything beneath them), and this file breaks.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainCAddModN`
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainCondAdd
+
+/-!
+# Textbook Shor: the `cAddModN` row from its four callee rows
+
+`cAddModN_correct` (`Proof`) proves the `cAddModN` block for the circuit
+`cmCondAdd ⨾ cmCompare ⨾ cmCondAdd(2^bits−N) ⨾ cmCtrlCompare ⨾ CX` by re-running the basis arithmetic of
+every stage inside one relabel (`cAddModN_chain`), citing none of the callee rows. This module proves the
+same `(block, circuit)` obligation, `cAddModN_from_chain`, from the callee rows `condAdd_from_chain`,
+`compareConst_correct`, `condSub_from_chain` (the `condSub` row, one call to
+`condAdd(bits, base, 2^bits−N, flag)`, proved here as a one-link chain) and `ctrlCompare_correct`, through
+the cell-level call rule with a window (`CellStep.ofCallCells`). The only facts cited about the callee
+circuits are their locality (`*_within`) and well-typedness (`*_wellTyped`); the mod-`N` arithmetic that
+makes the five stages compose (`(u + d·C) mod N`, flag back to 0) is `cAddModN_arith`, a lemma about
+numbers. Changing any `ensures` text in `condAdd`, `compareConst`, `condSub`, `ctrlCompare` or anything
+beneath them breaks this module.
+
+## The shape
+
+The caller's window is `cnCells B bits FL CT odd even fl ct`: the `condAdd` window plus the `ctrl` wire.
+Each callee sees a sub-window (`caWin B bits X`: the adder block plus one flag wire `X`) and the rest rides
+as frame:
+
+- `condAdd(bits,base,cst,ctrl)`: `X = ctrl`; `flag` rides;
+- `compareConst(bits,base,N,flag)`: `X = flag`; `ctrl` rides;
+- `condSub(bits,base,N,flag)`: `X = flag`; `ctrl` rides;
+- `ctrlCompare(bits,base,cst,ctrl,flag)`: the full window;
+- `CX(ctrl, flag)`: two wires; the block rides.
+
+The links are `condAdd_link`, `compareConst_link`, `condSub_link`, `ctrlCompare_link` and `cx_cellStep`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

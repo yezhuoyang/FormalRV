@@ -1,47 +1,25 @@
-/-
-  FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.Def
-  ─────────────────────────────────────────────────────────
-  THE definition of the FAITHFUL Gidney-2025 (arXiv:2505.15917, main.tex L972–975)
-  `2.5n`-Toffoli modular adder — the **subtract-with-underflow + lookup-fixup**
-  construction the paper actually uses for `X += c (mod p)`.
-
-  ## The paper's construction (main.tex L972–975, verbatim)
-
-  To do `X += c (mod p)` with `x < p`, `c < p` (X held in `bits = len(p)` value bits
-  plus ONE extra top qubit `Q`, total width `W = bits + 1`):
-
-    1. Flip the addition into a SUBTRACTION of `T2 = p − c`: compute `X -= T2`.
-       The extra qubit `Q` (target bit `bits`) catches the underflow — `Q = 1`
-       iff `x − T2 < 0`, i.e. iff `x < p − c`, i.e. iff `x + c < p`.
-    2. Complete the modular addition with `X += [0, p][Q]` — a conditional add of
-       the constant `p` controlled by `Q` (add `p` iff `Q = 1`).
-    3. Uncompute `Q` by measurement-based uncomputation (Toffoli-free).
-
-  Correctness: `X -= (p−c)` gives `x + c − p` (2's complement). If `x+c ≥ p` there
-  is no underflow (`Q=0`) and the result is `x+c−p = (x+c) mod p`; if `x+c < p`
-  there is underflow (`Q=1`) and `+= p` gives `x+c−p+p = x+c = (x+c) mod p`. Either
-  way the low `bits` register holds `(x+c) mod p`, and the conditional add-back
-  clears `Q` back to `0` automatically (both `x+c−p` and `x+c` are `< 2^bits`).
-
-  ## How it is built here (composition, maximal reuse)
-
-  The two additions are the MEASURED Gidney ripple-carry adder
-  `FormalRV.Arithmetic.MeasuredAdder.gidneyAdderMeasured` (`n` Toffoli per add, the
-  carry ancillas released by Gidney's measurement-based AND-uncompute). The
-  conditional `+p` is realised WITHOUT any CCCX by the masked-constant-read idiom:
-  a CX cascade copies `Q ∧ p.testBit i` into the adder's read register, the ordinary
-  measured adder runs, and the cascade is un-applied (CX is involutive). The `Q`
-  uncompute is FREE: after the fixup, `Q` is already `0`.
-
-  Where to look next:
-    • Correctness : `GidneySubtractFixup/Correctness.lean`  (value = `(x+c) % p`)
-    • Resource    : `GidneySubtractFixup/Resource.lean`      (Toffoli count + paper link)
-
-  Refs: Gidney 2025 arXiv:2505.15917 main.tex L972–975 (construction), L977 (`2.5n`
-  vs Berry `3.5n`); the controlled additions of dlogs feeding this adder are bridged
-  to the verified residue by `FormalRV.CFS.dlog_reduction_eq_residueAccumulate`.
--/
 import FormalRV.Arithmetic.MeasuredAdder
+
+/-!
+# Gidney 2025 subtract-with-underflow and fixup modular adder
+
+This module defines `gidneyModAddFixup bits p c`, the `2.5n`-Toffoli modular adder `X += c (mod p)` of
+Gidney 2025 (arXiv:2505.15917, main.tex L972–975), as an `EGate` built on the measured Gidney adder
+`gidneyAdderMeasured`. At width `W = bits + 1` it subtracts `p - c` by adding `2^W - (p - c)` with
+`addConstMeasured`, so the top target bit catches the underflow `x + c < p`; copies that bit to an
+out-of-band flag at `adder_n_qubits W`; adds `p` back under the flag with `conditionalAddP`, which also
+clears the top bit; and releases the flag by measurement. Constants are loaded into the read register by
+the X cascade `loadConst`, and the conditional add uses the masked read `prepareMaskedP` instead of a CCCX.
+The specification is `gidneyModAddFixupSpec p c x = (x + c) % p`.
+
+The construction assumes `x < p` and `c < p`. Subtracting `p - c` leaves `x + c - p` in two's
+complement. If `x + c ≥ p` there is no underflow, the flag is 0 and the result is already
+`(x + c) % p`; if `x + c < p` the flag is 1 and adding `p` gives `x + c`. In both cases the low `bits`
+bits hold `(x + c) % p`, and since both `x + c - p` and `x + c` are below `2^bits` the add-back also
+returns the top bit to 0. Main.tex L977 compares this `2.5n` Toffoli cost with Berry's `3.5n`. This
+module gives only the definition and the specification; it proves neither correctness nor a Toffoli
+count.
+-/
 
 namespace FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup
 

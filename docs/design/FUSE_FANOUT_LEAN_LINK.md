@@ -53,7 +53,7 @@ commute, so this equals one frame on the product. Proof: a fold lemma over `forR
   `forRange e 0 (1 - G) skip`, where `G = [c/2^lo % 2^(hi-lo) ≠ 0]`.
 - `LayoutMainM`: the case for `fan`. It uses:
   - `simK_fan` for the guarded branch: `hsel` comes from the guard via `exists_testBit_window`,
-    proved in `compiler/_scratch/fanout-guard-20261007/GuardBits.lean`;
+    proved in `FormalRV/Compile/Passes/Fuse/FanGuard.lean`;
   - the skip rule for the other branch: an empty selection makes the source loop the identity.
 - A lemma that `fusedBlockM` on the expanded list and the printed block with `fan` have the same
   `runBody`. This is the actual "printed-form link".

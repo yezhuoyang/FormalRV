@@ -2,11 +2,17 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Verifier.ProofGate
 
-/-! Prime-array admission from the canonical program's repaired source clause.
-Values are read through the shared expression interpreter and existing pAt bridge.
-2026-10-01 generalization: the primes are the instance's table `Pmod` (`HoareDlogTables.Tables`).
-`all_prime_widths_of_top` (`16 ≤ cl ∧ 65171 ≤ 2^cl`) was a fact of the six-prime fixture only and
-is retired: the generalized `requires` bounds each prime by `pAt(i) - 1 < 2^cl` instead. -/
+/-!
+# Prime-array admission from the top guard
+
+This module derives the prime-array admission from the canonical program's source clause. Values are read
+through the shared expression interpreter and the existing `pAt` bridge; the primes are the instance's table
+`Pmod` (`HoareDlogTables.Tables`). `prime_values_of_top` derives the widths and array values each prime
+iteration uses from the program guard, with each prime bounded by `pAt(i) - 1 < 2^cl`; `prime_fermat_of_top`
+reads Fermat at every prime index off the parsed top `requires`; and `zero_prime_entry_rejected` checks that
+a nonempty program cannot admit a zero first prime-array entry.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

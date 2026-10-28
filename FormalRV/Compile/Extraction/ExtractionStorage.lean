@@ -1,10 +1,15 @@
 import FormalRV.Compile.Extraction.DirectExtraction
 import FormalRV.Compile.System.Protocol.SystemSurgery
 
-/-! Linear source-band validation replaces pairwise duplicate searches for extraction output.
-The entire operation list, including its decoder, is checked against the source's exact bands.
-These theorems quantify over all code sizes, round counts, bases and instruction lists.
+/-!
+# Linear source-band validation of extraction output
+
+This module validates extraction output against the source's exact bands with a linear check (`check`) that
+replaces pairwise duplicate searches. The entire operation list, including its decoder, is checked:
+`range_unique`, `allocation_ssa`, `record_ssa` and `exact_counts` follow. These theorems quantify over all
+code sizes, round counts, bases and instruction lists.
 -/
+
 namespace FormalRV.Compile.ExtractionStorage
 open FormalRV.System.SysProg FormalRV.QEC.Parametric FormalRV.QParamSpecSys
 open FormalRV.QParamQEC.Syntax (CodeBlock)

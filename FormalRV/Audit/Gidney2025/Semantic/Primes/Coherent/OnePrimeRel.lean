@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeReq2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunA
 
 /-!
-The third loop's call on the unit: its layout, its given records' positions and its relation to
-the unit's master label, all from the unit's own `requires`.
+# The third loop's call on the `gOnePrime` unit
+
+This module describes the third loop's call on the unit from the unit's own `requires`: the call's values at
+the unit's names (`w3v_dim`, `w3v_cb`, `w3v_recBase` and the other `w3v_*` lemmas), its layout
+(`w3_layout`), the positions of its given records (`w3_given`), and its geometry on the unit (`w3_geo`),
+which relates it to the unit's master label.
 -/
 
 set_option autoImplicit false

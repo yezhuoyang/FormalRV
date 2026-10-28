@@ -1,18 +1,18 @@
-/-
-  Window products of a two-base exponentiation `g^x * h^y mod N`.
-
-  The exponent word `x + 2^mx * y` (`m` bits) is cut into windows of `w` bits.  Window `j` at
-  address `a` selects the bits `j*w + b` with `bit(a, b) = 1`: those below `mx` contribute
-  `2^(j*w + b)` to the exponent of `g`, those from `mx` up to `m` contribute `2^(j*w + b - mx)` to
-  the exponent of `h`.  The window product is `g^.. * h^.. mod N`, a number below `N`; a table of
-  its discrete logarithms modulo small primes is what a windowed residue-number exponentiation
-  looks up (Gidney 2025, loop 1: `winBitG`, `winBitH`, `winProd` of `Gidney2025.prog`).
-
-  The closed forms below are for a window that does not straddle `mx`: its product is a power of
-  the single base `g^(2^(j*w)) mod N` or `h^(2^(j*w - mx)) mod N`.
--/
 import Mathlib.Tactic
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Window products of a two-base exponentiation `g^x * h^y mod N`
+
+The exponent word `x + 2^mx * y` of `m` bits is cut into windows of `w` bits, and window `j` at
+address `a` selects the bits `j*w + b` with `bit(a, b) = 1`. This module defines the exponents of
+`g` and `h` that an address selects (`winExpG`, `winExpH`) and the window product
+`winProd = g^.. * h^.. mod N`, whose discrete-logarithm table modulo small primes a windowed
+residue-number exponentiation looks up (Gidney 2025, loop 1: `winBitG`, `winBitH`, `winProd` of
+`Gidney2025.prog`). For a window that does not straddle `mx` it proves closed forms: the product is
+a power of `g^(2^(j*w)) mod N` or of `h^(2^(j*w - mx)) mod N` (`winExpG_eq`, `winExpH_of_le`,
+`winExpH_of_ge`, `winProd_of_le`, `winProd_of_ge`).
+-/
 
 namespace FormalRV.Shor.Witness
 

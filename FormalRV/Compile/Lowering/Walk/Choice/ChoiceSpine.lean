@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.Choice.ChoiceSyntax
 
-/-! Source-directed composition of retained choices with surrounding program spines. The
-existing hierarchical compiler supplies each arm, including runtime guards and embeddings.
-Choices nested inside an arm, a runtime guard or an embedding still require recursive arm
-integration; unsupported arms are refused. Existing lowering APIs are unchanged. -/
+/-!
+# Retained choices composed with program spines
+
+This module composes retained choices with surrounding program spines, directed by the source. The existing
+hierarchical compiler supplies each arm, including runtime guards and embeddings. `lower` and the derivation
+`Lowered` produce an `Output` whose choice loops use the generated names `yesName` and `noName` (`Fresh`
+assumes both are unset in the environment); `Output.decoding` decodes it and `Lowered.correct` and `correct`
+prove the composition. Choices nested inside an arm, a runtime guard or an embedding are not integrated
+here: such arms are refused.
+-/
+
 namespace FormalRV.Compile.ChoiceSpine
 
 open FormalRV.QParamPPM

@@ -2,8 +2,16 @@ import FormalRV.Compile.Register.Inventory.InventoryResourceBits
 import FormalRV.Compile.Register.Cursor.CursorResourceSelection
 import FormalRV.Compile.Register.Signed.SignedResourcePortChart
 
-/-! The actual inventory logical resource partition is a wire chart for every selected
-resource slot. All other inventory blocks and ambient logical wires are spectators. -/
+/-!
+# Wire chart for the inventory's logical resource partition
+
+This module shows that the actual inventory logical resource partition is a wire chart for every
+selected resource slot. It defines the hidden coordinates `Hidden`, the chart index `index` (with
+`index_apply` and the bit law `selected_bit`) and the resulting `WireObservationChart.Certificate`
+`certificate`. All other inventory blocks and ambient logical wires are spectators; `unselected_block`
+handles the blocks outside the selection.
+-/
+
 namespace FormalRV.Compile.InventoryLogicalResourceChart
 
 open AddressedPauliMatrix TranslationValidation BlockEncoding PreparationExecution

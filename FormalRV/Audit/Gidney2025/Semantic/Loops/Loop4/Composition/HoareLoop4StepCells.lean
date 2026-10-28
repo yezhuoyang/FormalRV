@@ -1,6 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepContract
 
-/-! # The fourth-loop step source-row wrapper -/
+/-! # The fourth-loop step's command split and parsed cells
+
+This module splits the lowered fourth-loop step `command` into the prefix the fourth-loop modules
+speak about (`prefixCmd`: the copy, the first lookup and the arithmetic frame) and the eight
+statements after it (`suffix`); `regroup` shows the two readings have the same channel. It states
+the parsed `ensures` writer `output` and the cells of the parsed `assumes` and `ensures`
+(`input_cells`, `output_cells`, `state_mem`, `addr_zero_mem`), and the context at the three
+binders' values (`withIAR`, `iar_values`, `fuel_iar`). -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

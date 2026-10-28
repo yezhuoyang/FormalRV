@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow2
 
 /-!
-The top row `gidney2025` at its lowered program (see `TopRow`).
+# Top row of `gidney2025` at its lowered program
+
+This module prepares the top row `gidney2025` at its lowered program (see `TopRow`). It defines the top's
+fuel `topFuel`, the program's good-pair mass `progMass` under its record distribution and the ideal
+Ekerå–Håstad good-pair mass `idealMass`, and proves the callees' rows at their contexts under the top
+requirement (`approx_at`, `mz_block`, `q1_row`, `q2_row`), the analytic parameter facts of the
+requirement (`analytic_top`) and the top's output state from the clean register (`top_output`).
 -/
 
 set_option autoImplicit false

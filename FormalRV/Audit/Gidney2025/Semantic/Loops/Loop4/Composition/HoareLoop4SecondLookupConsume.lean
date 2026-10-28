@@ -2,8 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 
 /-!
-The conditional second lookup consumes the same source row at its actual comparison cube
-and later record band. The live flag-readout and first-readout records remain spectators.
+# Conditional second lookup of the fourth step
+
+The conditional second lookup consumes the same source row at its actual comparison cube and later record
+band. The live flag-readout and first-readout records remain spectators. `input_label` and `output_label` are
+the lookup's labels, and `second_lookup_marginal` is the marginal result.
 -/
 
 set_option autoImplicit false

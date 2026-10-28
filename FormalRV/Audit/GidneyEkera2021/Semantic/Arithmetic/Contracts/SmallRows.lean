@@ -1,8 +1,14 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Semantic.SmallRows — the two rows that are one gate or one
-  driver instantiation: `holdCtrl` and `hadamards`.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
+
+/-!
+# `holdCtrl` notes and the `hadamards` lowering
+
+This module concerns the two GE2021 rows that are one gate or one driver instantiation, `holdCtrl` and
+`hadamards`. It proves `hadamards_lower`: the parsed `hadamards` call lowers to the contiguous Hadamard band
+`Ex1.hBandCom`. The canonical coherent `hadamards` contract is proved in `HoareCoherentPrepRows`, which
+reuses this lowering. The `holdCtrl` sections record the parsed block, the fuel at which a one-gate gadget
+lowers (`F+2`) and the row's basis action, and contain no theorem.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -20,7 +26,7 @@ open FormalRV.QParam (elabAt)
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 
-/-! ## §2 `holdCtrl` — ONE `X`, NO BINDER
+/-! ## §2 `holdCtrl` — one `X`, no binder
 
 The whole block, as parsed:
 
@@ -36,19 +42,17 @@ It is the smallest genuine triple in the three papers: no binder, one wire, one 
 here FIRST because everything above it in the difficulty order reuses this exact skeleton —
 `_lower` by `rfl` at a stated fuel, then §4's driver fed one basis action. -/
 
-/-! ### §2a THE CIRCUIT — the parsed CALL, lowered
+/-! ### §2a The circuit: the parsed call, lowered
 
-THE FUEL IS PART OF THE STATEMENT, AND `F+1` IS NOT ENOUGH — measured, not guessed.  A `.call`
-consumes one level and the LEAF consumes another (`Elab.elab_X` fires at `f+1`), so a one-gate
-gadget lowers at `F+2`.  At `F+1` the body sits UN-ELABORATED at symbolic fuel and the `rfl` fails
-with a metavariable mismatch that points at the call, not at the gate.  `CorpusArithCuccaro`'s
-`ccMajCell_lower` is the same arithmetic at `F+4` (call + two `seq` + leaf). -/
+The fuel is part of the statement.  A `.call` consumes one level and the leaf consumes another
+(`Elab.elab_X` fires at `f+1`), so a one-gate gadget lowers at `F+2`; at `F+1` the body stays
+unelaborated at symbolic fuel and the `rfl` fails with a metavariable mismatch at the call. -/
 
-/-! ### §2b THE ROW — §4's driver, fed one basis action
+/-! ### §2b The row: one basis action
 
 The action is `update _ cw true`: the `assumes` writes `false` on wire `cw`, `X` flips it, and
-the `ensures` reads `true` there.  That is the ENTIRE content of the row; the driver discharges
-the matrix algebra and the projector support. -/
+the `ensures` reads `true` there; the basis driver discharges the matrix algebra and the
+projector support. -/
 
 /-! ## Hadamard source lowering
 
@@ -78,5 +82,3 @@ theorem hadamards_lower {aenv : ArrEnv} (dim regBase cm F : Nat) (env venv : Lis
   rw [show 0 + (regBase + (0 + k)) = regBase + k from by omega]
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

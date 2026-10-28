@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Records.SymbolicFamilySelector
 
-/-! An offset independent of a family's binder may move from its body bands to its base.
-This preserves every write, including duplicate sites and arbitrary skipped outcomes. It is
-the semantic rebasing law needed when a body-depth family escapes to its caller's depth. -/
+/-!
+# Rebasing record families to the caller's depth
+
+This module proves that an offset independent of a family's binder may move from its body bands (`body`) to
+its base (`base`), preserving every write, including duplicate sites and arbitrary skipped outcomes (`sites`,
+`entry`, `known`, `cell`, `writes`, `represents`, `tracks_head`, `tracks`). This is the semantic rebasing law
+needed when a body-depth family escapes to its caller's depth.
+-/
+
 namespace FormalRV.Compile.RecordFamilyRebase
 
 open FormalRV.QEC.Parametric (IdxExpr)

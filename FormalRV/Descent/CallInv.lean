@@ -1,84 +1,52 @@
-/-
-  FormalRV.Descent.CallInv
-  ────────────────────────
-  **CLOSING TWO OF `Circ.rots?`'s `none` CASES: `call` (by inlining) and `inv` (by rotation
-  reversal).**
-
-  `FormalRV/Descent/PPMCompile.lean` compiles the `Circ` AST to Pauli rotations and refuses
-  `H`, `Rz`, `measure`, `cif`, `prim`, `call`, `inv`, `ctrl`.  Two of those refusals are
-  *bookkeeping*, not mathematics, and this module removes them.
-
-    §1   **`call`, the fuel question.**  The inliner `Circ.expand` ALREADY EXISTS
-         (GateLang.lean:434); what did not exist is a statement of when the fuel is enough.
-         §1  `expand1_id` / `expand_add` / `expand_stable` — "enough fuel" is the decidable
-             predicate `(expand genv fuel c).hasCall = false`, and above the threshold the
-             inlined program is LITERALLY the same term, so it is a function of the source alone.
-         §1b the frozen program: threshold **9**, `#guard`-located (8 is not enough), then
-             kernel-checked (`decide`) at 9 and lifted to every larger fuel by `expand_stable`.
-         §1c the structural criterion for an ARBITRARY environment: a **stratified** environment
-             (a rank on gadget names strictly decreasing along calls) needs fuel bounded by that
-             rank.  Proved, then instantiated: `shorGadgets` is stratified by library position,
-             giving the honest but LOOSE bound 22 against §1b's measured 9.
-    §2   **`call`, the semantic question — the β-rule.**  One rule per constructor, assembled
-         twice: once under `GroundSub` (§2d) and once under the hereditary capture-freedom
-         condition that actually composes through nested gadget inlining (§2h).
-    §4   **`inv` at the rotation level.**  `revRots` = reverse + flip every `Rot.neg`, proved to
-         denote the exact inverse and to be T-count neutral.
-    §5   **`inv` in the compiler.**  `Circ.rotsI?` = `Circ.rots?` plus one arm; proved to be a
-         conservative extension, with `R_Inv` and its semantic/resource halves.
-    §6   `#verify_clean` for every theorem, including both proved obstructions.
-
-  ## What is REUSED rather than restated
-
-    * `Circ.expand` / `Circ.expand1` / `Circ.substE` / `Circ.hasCall` / `Circ.noCall`
-      — GateLang.lean.  No re-implementation of inlining.
-    * `FormalRV.Contract.CircIR.eval_subst`, `eval_subst_pred`, `eval_var_here`, `eval_var_skip`
-      (Contract/Instances/CircSyntax.lean) — **substitute-then-evaluate = evaluate-in-the-
-      extended-environment**, at the `GExpr` level.  §2 lifts exactly this to `Circ`; none of the
-      index arithmetic is redone.
-    * `Rot.inv`, `Rot.inv_theta`, `Rot.denote_mul_inv`, `rotOf_cancel`
-      — PauliRotation/Semantics/Core.lean.  §4 lifts them from ONE rotation to a SEQUENCE and
-      proves nothing new about rotations.
-    * `seqDenote`, `seqDenote_append` — Scheduler.lean / Correctness/CCXRow.lean.
-    * `countPi8L`, `lowerFlat`, `lowerFlat_magicT` — ToPPM/Lowering.lean.
-    * `Circ.rots?`, `rots?_eq_toGate?` — Descent/PPMCompile.lean.  §5's compiler DELEGATES every
-      leaf and every out-of-fragment refusal to it, and transports its soundness theorem.
-
-  ## The honest boundaries, stated up front
-
-  1. **No universal fuel exists.**  `Circ.expand`'s own docstring records that `unaryQROM` is
-     self-recursive and expands forever.  §1's criterion is therefore decidable-and-stable rather
-     than a closed formula; §1c's stratification is SUFFICIENT, not necessary (an `ite`-guarded
-     recursion can terminate without being stratified — that is what `Circ.pevalAt` exploits and
-     `Circ.expand` does not).
-
-  2. **`applyNat` of an un-inlined `call` is the IDENTITY** (GateLang.lean:249), by design.  So
-     `applyNat (expand genv fuel c) = applyNat c` is FALSE and no theorem here claims it — the
-     meaning of a program with calls IS `applyNat ∘ expand`.  What §2 proves instead is the
-     β-rule: an inlined call means the gadget BODY in the extended environment.
-
-  3. **Capture is real, and it is proved.**  `Circ.substE` drops a substitution entry whose NAME
-     is a loop binder, but nothing protects a free occurrence of that binder INSIDE a substituted
-     argument.  `substE_capture` exhibits a two-line witness and proves `SubstAt` false there.
-     The loop rules therefore carry a side condition — and they carry the MINIMAL one (the
-     substitution's values are stable under the binder), with two sufficient conditions supplied:
-     `GroundSub` (§2b, simple, does not compose) and `AvoidsB` (§2h, hereditary, and validated to
-     hold at every call site of `shorGadgets` by `calleeSafe`).
-
-  4. **`SoundAt` cannot be stated for `inv`.**  `Circ.toGate? (.inv b) = none`
-     (GateLang.lean:995) while `rotsI?` now returns `some`, so the `SoundAt` equation is FALSE
-     there — `soundAt_fails_on_inv` proves it.  §5's reference for `inv` is consequently the
-     matrix inverse (`seqDenote`), not `toGate?`.  Giving `toGate?` an `inv` arm belongs to the
-     module that owns `toGate?`, not here.
-
-  5. **`ctrl` is untouched.**  It remains the one `none` case of `rots?`/`rotsI?` with no rule;
-     `PPMCompile` §5's `ctrlAnc` supplies the missing ingredient but wiring it in means threading
-     a control context through the compiler, which is that module's business.
--/
 import FormalRV.Descent.PPMCompile
 import FormalRV.Contract.Instances.CircSyntax
 import FormalRV.Shor.Program.ShorFull
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Compiling `call` by inlining and `inv` by rotation reversal
+
+This module removes the `call` and `inv` refusals of `Circ.rots?`. For `call`, `expand_stable` shows that
+enough inlining fuel yields the same term at every larger fuel, `shorProgram_expand9_noCall` fixes the
+threshold 9 for `shorProgram`, and `expand_hasCall_false_of_rank` bounds the fuel of a `Stratified`
+environment. The beta rule for an inlined call is proved constructor by constructor (`R_X` through
+`R_ForRangeDown`) and assembled as `beta_call` under ground substitutions and `beta_call_avoids` under
+capture-freedom. For `inv`, `revRots` reverses a rotation list and flips each sign, and `revRots_denote`
+proves it denotes the inverse. `Circ.rotsI?` re-gives the recursive arms of `Circ.rots?` and agrees with it
+on call-free programs (`rotsI?_eq_rots?`); the `Circ` AST no longer has an `inv` node (a reversed gadget
+is a `Circ.callRev` call), so `rotsI?` adds no arm of its own.
+
+## Structure
+
+* §1: `expand1_id`, `expand_add`, `expand_stable`: "enough fuel" is the decidable predicate
+  `(expand genv fuel c).hasCall = false`, and above it the inlined term is fixed;
+* §1b: the threshold 9 for `shorProgram`, located by `#guard` (8 is not enough) and checked by `decide`;
+* §1c: a `Stratified` environment (a rank on gadget names that decreases along calls) needs fuel bounded
+  by the rank; `shorGadgets` is stratified by library position, giving the loose bound 22
+  (`shorProgram_expand22`) against the measured 9;
+* §2: the beta rule, one rule per constructor, assembled under `GroundSub` (§2d) and under the
+  hereditary capture-freedom condition `AvoidsB` (§2h), which composes through nested inlining;
+* §4: `revRots` at the rotation level; §5: the compiler `Circ.rotsI?`; §6: `#verify_clean` gates.
+
+Inlining reuses `Circ.expand`, `Circ.expand1`, `Circ.substE` and `Circ.hasCall` from `QParam/GateLang`,
+the substitution lemmas `eval_subst`/`eval_subst_pred` of `Contract/Instances/CircSyntax`, and the
+single-rotation facts `Rot.inv`, `Rot.denote_mul_inv` of `PauliRotation/Semantics/Core`.
+
+## Scope
+
+1. No universal fuel exists: `unaryQROM` is self-recursive and `Circ.expand` does not fold `ite`, so it
+   expands forever. Stratification is sufficient, not necessary: an `ite`-guarded recursion can terminate
+   without being stratified (which `Circ.pevalAt` exploits and `Circ.expand` does not).
+2. `applyNat` of an un-inlined `call` is the identity, so `applyNat (expand genv fuel c) = applyNat c` is
+   false (`expand1_not_applyNat_preserving`); the meaning of a program with calls is `applyNat ∘ expand`,
+   and the beta rule says what an inlined call means: the gadget body in the extended environment.
+3. Capture is real: `Circ.substE` drops a substitution entry named by a loop binder but does not protect
+   a free occurrence of that binder inside a substituted argument (`substE_capture`). The loop rules
+   therefore assume the substitution's values are stable under the binder, with the sufficient
+   conditions `GroundSub` (simple, does not compose) and `AvoidsB` (hereditary, checked at every call
+   site of `shorGadgets` by `calleeSafe`).
+4. `ctrl` is not handled here; it stays a refusal of `Circ.rots?` and `Circ.rotsI?`.
+-/
 
 namespace FormalRV.Descent.CallInv
 
@@ -165,8 +133,8 @@ theorem expand_hasCall_mono (genv : GadgetEnv) {fuel f : Nat} (c : Circ) (hle : 
     (Circ.expand genv f c).hasCall = false := by
   rw [expand_ge genv c hle h]; exact h
 
-/-- `noCall` is the STRONGER predicate: it also refuses an unresolved `inv`.  So it implies the
-call-free criterion that drives §1, and one `decide` on `noCall` buys both. -/
+/-- `noCall` is the negation of `hasCall`, written as its own recursion, so it implies the
+call-free criterion that drives §1. -/
 theorem hasCall_false_of_noCall : ∀ (c : Circ), c.noCall = true → c.hasCall = false := by
   intro c
   induction c with
@@ -187,7 +155,7 @@ theorem hasCall_false_of_noCall : ∀ (c : Circ), c.noCall = true → c.hasCall 
   | forRangeDown v hi b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
 
 
-/-! ## §1b. THE CONCRETE INSTANCE — `shorGadgets` / `shorProgram`, threshold 9.
+/-! ## §1b. The concrete instance — `shorGadgets` / `shorProgram`, threshold 9.
 
 Numeric validation FIRST (the repo's standing rule): `#guard` locates the threshold and shows it
 is TIGHT.  Only then the kernel-checked theorem, and only at the minimal fuel — every larger
@@ -199,12 +167,12 @@ fuel comes free from `expand_stable`, at zero further kernel cost. -/
 #guard (Circ.expand shorGadgets 9 shorProgram).noCall = true
 -- and it really is a fixpoint: more fuel changes nothing.
 #guard Circ.expand shorGadgets 16 shorProgram = Circ.expand shorGadgets 9 shorProgram
--- the frozen program's gadget library bottoms out: no `inv` either, which is what `noCall` adds.
+-- and `noCall`, the predicate `rotsI?_eq_rots?` takes, holds there too.
 #guard (Circ.expand shorGadgets 16 shorProgram).noCall = true
 
 /-- **`expand_noCall` at the frozen program — the kernel-checked threshold.**
-Nine `expand1` passes fully inline `shorProgram` against `shorGadgets`: no `call` and no
-unresolved `inv` remains.  Checked by the KERNEL (`decide`), not by `#eval`. -/
+Nine `expand1` passes fully inline `shorProgram` against `shorGadgets`: no `call`
+remains.  Checked by the KERNEL (`decide`), not by `#eval`. -/
 theorem shorProgram_expand9_noCall :
     (Circ.expand shorGadgets 9 shorProgram).noCall = true := by decide
 
@@ -228,7 +196,7 @@ theorem shorProgramExpanded_eq_min :
   expand_ge shorGadgets shorProgram (by omega)
     (hasCall_false_of_noCall _ shorProgram_expand9_noCall)
 
-/-! ## §1c. A SUFFICIENT FUEL BOUND FOR AN ARBITRARY ENVIRONMENT — proved, not guessed.
+/-! ## §1c. A sufficient fuel bound for an arbitrary environment — proved, not guessed.
 
 §1b's threshold is a fact about one environment, found by evaluation.  Here is the structural
 criterion behind it, for ANY environment.
@@ -406,10 +374,10 @@ theorem callsIdM_expand1 {genv : GadgetEnv} (hid : ∀ d ∈ genv, callsIdM d.bo
 /-- **THE DESCENT STEP.**  One `expand1` pass strictly lowers the rank ceiling of the calls that
 remain — and preserves definedness, so the argument can be iterated.
 
-RESTATED 2026-10-03: two hypotheses added, `callsIdM c` (identity placements) and `hnr`
-(no reversed gadget NAMES), because `Circ.expand1` gained placement and direction and the step is
-FALSE without them (§1c-0).  The conclusion is unchanged.  (The gadget-body guard `hid` is needed
-only to ITERATE the step, so it appears in `expand_hasCall_false_of_rank`, not here.) -/
+The hypotheses `callsIdM c` (identity placements) and `hnr` (no reversed gadget names) are needed
+because `Circ.expand1` handles placement and direction, and the step is false without them
+(§1c-0).  The gadget-body guard `hid` is needed only to iterate the step, so it appears in
+`expand_hasCall_false_of_rank`, not here. -/
 theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
     (hs : Stratified genv rank) (hcl : GenvClosed genv)
     (hnr : ∀ d ∈ genv, isRev d.name = false) :
@@ -480,7 +448,7 @@ theorem expand1_rank {genv : GadgetEnv} {rank : String → Nat}
 rank is below `m`.  In particular: `m = 1 + max rank` always suffices, and the bound is a
 statement about the ENVIRONMENT's shape, not about any particular program's size.
 
-RESTATED 2026-10-03 with the same two guards as `expand1_rank` (§1c-0); conclusion unchanged. -/
+It carries the same two guards as `expand1_rank` (§1c-0). -/
 theorem expand_hasCall_false_of_rank {genv : GadgetEnv} {rank : String → Nat}
     (hs : Stratified genv rank) (hcl : GenvClosed genv)
     (hid : ∀ d ∈ genv, callsIdM d.body = true) (hnr : ∀ d ∈ genv, isRev d.name = false) :
@@ -550,14 +518,14 @@ theorem shorProgram_expand22 : (Circ.expand shorGadgets 22 shorProgram).hasCall 
     (by show ∀ n ∈ callNames shorProgram, libRank shorGadgets n < 22
         decide)
 
-/-! ### §1c-bis.  Why this is a SUFFICIENT criterion only.
+/-! ### §1c-bis.  Why this is a sufficient criterion only.
 
 The converse is false and must not be claimed: an environment can be non-stratified (even
 self-recursive) and still terminate on a particular program, because `ite` guards can cut the
 recursion — which is exactly what `Circ.pevalAt` exploits and `Circ.expand` does not.  §1b's
 decidable criterion remains the complete answer; §1c is the structural sufficient condition. -/
 
-/-! ## §2. WHAT AN INLINED CALL MEANS — the β-rule, RULE BY RULE.
+/-! ## §2. What an inlined call means — the β-rule, rule by rule.
 
 `Circ.applyNat env (.call n args) = f` (GateLang.lean:249): an un-inlined call is the IDENTITY,
 deliberately, because "a call has no meaning until inlined".  So there is no theorem
@@ -902,8 +870,8 @@ theorem R_CCX (σ env) (a b c : GExpr) : SubstAt σ env (.CCX a b c) := by
 
 /-! #### Rules for the constructors `applyNat` does not interpret.
 
-`H`, `Rz`, `measure`, `cif`, `prim`, `call` and `inv` all denote the identity in this semantics
-(GateLang.lean:243-249), so substitution is trivially sound on them — BOTH SIDES ARE `f`.  That
+`H`, `Rz`, `measure`, `cif`, `cifPar`, `prim` and `call` all denote the identity in this semantics
+(`Circ.applyNat` in `QParam/GateLang.lean`), so substitution is trivially sound on them — BOTH SIDES ARE `f`.  That
 is not a gap being papered over: it is the reason `applyNat ∘ expand` (and not `applyNat`) is the
 meaning of a program with calls, which §1 states and §2e uses. -/
 
@@ -1062,9 +1030,9 @@ This is the compositional statement `applyNat` alone cannot make (an un-inlined 
 identity by design), and it is what lets a gadget be verified ONCE, at its own parameters, and
 then used.
 
-RESTATED 2026-10-03: `hn : isRev n = false` added.  `Circ.expand1` now looks up `dropRev n`
-(and reverses the body) when `n` carries the reversal marker, so for a gadget literally NAMED
-`!rev!g` the old statement is false.  `!` is not a surface identifier character, so every parsed
+The hypothesis `hn : isRev n = false` is needed because `Circ.expand1` looks up `dropRev n` (and
+reverses the body) when `n` carries the reversal marker, so for a gadget literally named `!rev!g`
+the statement without it is false.  `!` is not a surface identifier character, so every parsed
 call discharges `hn` by `decide`.  A reversed call (`Circ.callRev`) is not covered here. -/
 theorem beta_call {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
     (hn : isRev n = false)
@@ -1100,13 +1068,7 @@ substituted argument may be a loop binder of the program being substituted into.
 impossible exactly then, and `q + 2·k` is fine as long as the callee does not itself bind `k`.
 §2h proves that this suffices, so §2c's rules fire all the way down. -/
 
--- Every loop binder a program introduces.
--- DE-DUPLICATED 2026-08-17 — canonical definition is `Circ.loopBinders` (`GateLang.lean` §8b).
--- 2026-08-23: the de-duplication deleted the `def` but LEFT ITS `/-- … -/` BEHIND, which is a
---   PARSE ERROR ("unexpected token '/--'; expected 'lemma'").  Demoted to a line comment;
---   `scripts/checks/check_orphan_docstring.py` now catches this class repo-wide.
--- ✓ 2026-10-03: the remaining API-drift breakage (the `expand1` call arm, `ifLt`'s left-nested
---   `freeVars`, the unbound `pm`, the deleted `Rot_denote_inv_mul` / `demoInvC`) is repaired.
+-- Every loop binder a program introduces is `Circ.loopBinders` (`GateLang.lean` §8b).
 
 /-- **CAPTURE-FREEDOM**: no argument mentions any of `vs`. -/
 def AvoidsB (σ : List (String × GExpr)) (vs : List String) : Prop :=
@@ -1252,7 +1214,7 @@ theorem substAtA : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
 /-- **THE β-RULE, COMPOSABLE FORM.**  The side condition is now decidable, hereditary, and
 satisfied by real gadget inlining: no argument may mention a loop binder of the CALLEE.
 
-RESTATED 2026-10-03 with `hn : isRev n = false`, for the reason given at `beta_call`. -/
+It carries `hn : isRev n = false`, for the reason given at `beta_call`. -/
 theorem beta_call_avoids {genv : GadgetEnv} {n : String} {args : List GExpr} {d : GadgetDef}
     (hn : isRev n = false)
     (hd : genv.find n = some d)
@@ -1336,7 +1298,7 @@ def demoGenv : GadgetEnv := [{ name := "flip2", params := ["q"], body := demoBod
 
 /-- **THE OBSTRUCTION TO "`expand` PRESERVES `applyNat`", PROVED.**  `applyNat` sends an
 un-inlined `call` to the identity (GateLang.lean:249), so inlining CHANGES the denotation — by
-design.  Header point 2 is therefore a theorem, not an excuse: the meaning of a program with
+design.  Scope point 2 of the module docstring is therefore a theorem, not an excuse: the meaning of a program with
 calls is `applyNat ∘ expand`, and `beta_call` / `beta_call_avoids` say what that meaning is. -/
 theorem expand1_not_applyNat_preserving :
     Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM))
@@ -1397,8 +1359,7 @@ def demoRs : List Rot :=
 @[simp] theorem Rot_inv_angle (r : Rot) : r.inv.angle = r.angle := rfl
 
 /-- One rotation, the other way round: `r⁻¹ · r = 1`.  (`Rot.denote_mul_inv` gives `r · r⁻¹ = 1`;
-this is the same fact at `r.inv`, using the involution.)  Restored 2026-10-03: the `Circ.inv`
-deletion removed it although nothing about it mentions `Circ.inv`, and `revRots_denote` uses it. -/
+this is the same fact at `r.inv`, using the involution.)  `revRots_denote` uses it. -/
 theorem Rot_denote_inv_mul (n : Nat) (r : Rot) : Rot.denote n r.inv * Rot.denote n r = 1 := by
   have h := Rot.denote_mul_inv n r.inv
   rwa [Rot_inv_inv] at h
@@ -1436,8 +1397,8 @@ theorem lowerFlat_magicT_revRots (rs : List Rot) (a c : Nat) :
 original is the identity — EXACTLY, with no global phase and no approximation, because each
 cancellation is `rotOf θ · rotOf (−θ) = 1` (`rotOf_cancel`, already proved).
 
-This is the semantic content of `Circ.inv` at the rotation level, and it is the reason `inv`
-needs no new compiler machinery: reversal is a list operation. -/
+This is the semantic content of an uncompute at the rotation level: reversal is a list
+operation and needs no new compiler machinery. -/
 theorem revRots_denote (n : Nat) : ∀ (rs : List Rot),
     seqDenote n (revRots rs) * seqDenote n rs = 1 := by
   intro rs
@@ -1457,16 +1418,16 @@ theorem revRots_denote' (n : Nat) (rs : List Rot) :
   have h := revRots_denote n (revRots rs)
   rwa [revRots_revRots] at h
 
-/-! ## §5. THE COMPILER RULE — `rots?` extended by ONE arm.
+/-! ## §5. The compiler `Circ.rotsI?`
 
 `FormalRV/Descent/PPMCompile.lean` owns `Circ.rots?` and this module must not edit it, so the
-`inv` arm is added here as `Circ.rotsI?`.  It is NOT a re-implementation: every LEAF and every
-out-of-fragment decision is `Circ.rots?` verbatim (the catch-all arm), and only the constructors
-that must recurse — `inv`, `seq`, `embed`, `ite`, and the three loops — are re-given, because a
-structural recursion has to call *itself*.  `rotsI?_eq_rots?` proves the two agree wherever
-`rots?` was already total.
-
-`inv` is then one line: **the compiled inverse of a body is `revRots` of the body's compilation.** -/
+recursive compiler is re-given here as `Circ.rotsI?`.  It is NOT a re-implementation: every LEAF
+and every out-of-fragment decision is `Circ.rots?` verbatim (the catch-all arm), and only the
+constructors that must recurse — `seq`, `embed`, `ite`, and the three loops — are re-given,
+because a structural recursion has to call *itself*.  `rotsI?_eq_rots?` proves the two agree on
+call-free programs.  `Circ` has no `inv` node (a reversed gadget is a `Circ.callRev` call), so
+`rotsI?` has no arm of its own; the inverse of a compiled body is `revRots` of its compilation
+(§4). -/
 
 def Circ.rotsI? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (List Rot)
   | .embed o b   => Circ.rotsI? env aenv (off + o.eval env aenv) b
@@ -1500,17 +1461,14 @@ def Circ.rotsI? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
   -- every LEAF, and every out-of-fragment refusal, is `Circ.rots?` verbatim
   | c            => Circ.rots? env aenv off c
 
-/-- The PPM program of an `inv`-containing `Circ`, reusing `lowerFlat` unchanged. -/
+/-- The PPM program of a `Circ` compiled by `rotsI?`, reusing `lowerFlat` unchanged. -/
 def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Option PPMProg :=
   (Circ.rotsI? env aenv off c).map (lowerFlat a s)
 
 /-! ### §5a. NUMERIC VALIDATION of the extended compiler, before any proof. -/
 
--- 2026-10-03: `Circ.inv` was DELETED on 2026-08-17 (reversal now rides on the callee's NAME,
---   `Circ.callRev`), and with it `rotsI?`'s `inv` arm and the `demoInvC` witness these guards used.
---   A reversed call is a CALL, so BOTH compilers refuse it — the gap §5 closed is open again for
---   reversed calls.  The rotation-level content of an uncompute (`revRots`, §4) is validated
---   directly instead.
+-- A reversed gadget is a `Circ.callRev` call, and both compilers refuse a call.  The
+--   rotation-level content of an uncompute (`revRots`, §4) is validated directly.
 #guard (Circ.rots? [] [] 0 (Circ.callRev "g" [] MapExpr.idM)).isNone = true
 #guard (Circ.rotsI? [] [] 0 (Circ.callRev "g" [] MapExpr.idM)).isNone = true
 -- a compute-uncompute block (forward sequence followed by its reversal) doubles the magic-state
@@ -1518,7 +1476,7 @@ def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Opt
 #guard ((Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))).map
           (fun rs => countPi8L (rs ++ revRots rs))) = some 14
 #guard ((Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))).map countPi8L) = some 7
--- … and on inv-FREE programs the two compilers agree, arm for arm.
+-- … and on call-free programs the two compilers agree, arm for arm.
 #guard Circ.rotsI? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))
         = Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))
 #guard Circ.rotsI? [] [] 0 (shorArith 2 3 2 2) = Circ.rots? [] [] 0 (shorArith 2 3 2 2)
@@ -1526,8 +1484,8 @@ def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Opt
 /-! ### §5b. `rotsI?` is a CONSERVATIVE extension. -/
 
 /-- **`rotsI?` changes nothing where `rots?` already worked.**  `Circ.noCall` is the repo's own
-predicate for "no `call` and no unresolved `inv`"; only the `inv` half is used here (the `call`
-half is slack — both compilers refuse a `call` identically). -/
+predicate for "no `call`"; the hypothesis is slack, since both compilers refuse a `call`
+identically. -/
 theorem rotsI?_eq_rots? : ∀ (c : Circ), c.noCall = true →
     ∀ (env : VarEnv) (aenv : ArrEnv) (off : Nat),
       Circ.rotsI? env aenv off c = Circ.rots? env aenv off c := by
@@ -1571,8 +1529,8 @@ theorem rotsI?_eq_rots? : ∀ (c : Circ), c.noCall = true →
       simp only [hb]
       rfl
 
-/-- Therefore §3 of `PPMCompile` transports verbatim: on the inv-free fragment, `rotsI?` is
-`toGate?`-sound, with no new proof. -/
+/-- Therefore §3 of `PPMCompile` transports verbatim: on the call-free, control-free fragment,
+`rotsI?` is `toGate?`-sound, with no new proof. -/
 theorem rotsI?_eq_toGate? (c : Circ) (hn : c.noCall = true) (hf : c.ctrlFree = true)
     (env : VarEnv) (aenv : ArrEnv) (off : Nat) :
     Circ.rotsI? env aenv off c
@@ -1580,36 +1538,12 @@ theorem rotsI?_eq_toGate? (c : Circ) (hn : c.noCall = true) (hf : c.ctrlFree = t
   rw [rotsI?_eq_rots? c hn env aenv off]
   exact FormalRV.Descent.rots?_eq_toGate? c hf env aenv off
 
-/-! ### §5c. `[R-Inv]` — the rule.
-
-The LOCAL obligation is the body's: *assume the body compiles to `rs`*.  The rule then delivers
-both halves at once — the compiled form, and the fact that it is the EXACT inverse operator.
-That pairing is the point: a compiler arm that produced the right list but the wrong operator
-would pass the first half and fail the second. -/
-
--- `[R-Inv]`  **Assume the body compiles to `rs`; then `inv body` compiles to `revRots rs`.**
--- 2026-08-23: likewise orphaned — the rule this described is gone and the docstring stayed,
---   giving "unexpected token '/-!'; expected 'lemma'".  Demoted to a line comment.
--- WARNING (audit 2026-07-28): this rule DEFINES the compiler's treatment of `.inv` as `revRots`
--- (reverse the list, flip each `Rot.neg`), and `R_Inv_denote` shows the two rotation sequences are
--- exact mutual inverses.  It does NOT connect that to the LANGUAGE's own meaning of `.inv`:
--- `GateLang.lean:1205` interprets `.inv b` as `Circ.reverse (instantiate .. b)` guarded by
--- `Circ.reverseOk`, and this file mentions none of `Circ.reverse`, `instantiate`, `reverseOk`.
-/-! ### §5d. THE BOUNDARY, named.
-
-`SoundAt` (PPMCompile §2) compares `rots?` with `Circ.toGate?`.  It **cannot be stated for
-`inv`**: `Circ.toGate? (.inv b) = none` (GateLang.lean:995), and `rotsI?` now returns `some`, so
-the equation is FALSE, not unproved.  The honest reference for `inv` is the one §5c uses — the
-matrix inverse — and that is why `R_Inv_denote` is stated against `seqDenote` rather than against
-`toGate?`.  Closing the gap properly means giving `toGate?` an `inv` arm (i.e. a `Gate`-level
-`reverse`), which lives in the module that owns `toGate?`, not here. -/
-
-/-! ## §6. AXIOM-CLEANLINESS GATES.
+/-! ## §6. Axiom-cleanliness gates.
 
 `#verify_clean` is a build-FAILING check (not `#print axioms`, which a `sorry` walks past).
-EVERY theorem in this module is gated — including the three proved OBSTRUCTIONS
-(`substE_capture`, `expand1_not_applyNat_preserving`, `soundAt_fails_on_inv`), because a negative
-result deserves the same scrutiny as a positive one. -/
+EVERY theorem in this module is gated — including the two proved OBSTRUCTIONS
+(`substE_capture`, `expand1_not_applyNat_preserving`), because a negative result deserves the
+same scrutiny as a positive one. -/
 
 #verify_clean FormalRV.Descent.CallInv.expand1_id
 #verify_clean FormalRV.Descent.CallInv.expand_id

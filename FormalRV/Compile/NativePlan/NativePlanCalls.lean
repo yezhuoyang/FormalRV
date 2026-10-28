@@ -1,12 +1,18 @@
 import FormalRV.Compile.NativePlan.NativePlanMeasurements
 import FormalRV.Compile.Admission.QecRecursiveScope
 
-/-! Resource checks for the actual native call arm. Numeric hidden arguments must be the
-caller's entry cursors, and cursor advances use simultaneous substitution of the selected
-callee's widths. Ordinary summaries are linked to their checked root body. Self-call widths
-are linked to the checked recursive layout report carried by that finite self-call summary.
-This gate does not prove recursive source admission, port/record export resolution, or global
-allocation freshness. -/
+/-!
+# Resource checks for the native call arm
+
+This module checks resources for the actual native call arm. Numeric hidden arguments must be the caller's
+entry cursors (`hiddenCheck`, `hidden_values`), and cursor advances use simultaneous substitution of the
+selected callee's widths (`finish`, `demand`, `cursor_values`, `widthsCheck`). Ordinary summaries are linked
+to their checked root body, and self-call widths to the checked recursive layout report carried by that finite
+self-call summary (`summaryCheck`, `summary_recursive_scope`); `reached_demand` gives the full instantiated
+reservation at every reached recursive call. `localCheck`, `check` and `checkFile` are the gate. It does not
+prove recursive source admission, port and record export resolution, or global allocation freshness.
+-/
+
 namespace FormalRV.Compile.NativePlanCalls
 
 open FormalRV.QParamQEC.Syntax

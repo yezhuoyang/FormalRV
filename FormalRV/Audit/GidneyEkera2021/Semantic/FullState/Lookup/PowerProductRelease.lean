@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.PowerProduct
 
+/-!
+# Measuring full-state row of the `powerProductRelease` leaf
+
+This module parses the `powerProductRelease` gadget of `GE2021.prog` and proves its measuring row. Each
+release cell measures a power-product wire in the `X` basis and corrects the phase with a `CZ`; the tail
+undoes the seed `CX`s and the `X`, and with the records forgotten the band is cleared on every admitted
+word pair (`ppr_margAction`). The row is `ppr_block`, with the parsed call `ppr_parsedCall` and the
+marginal action `ppr_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

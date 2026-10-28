@@ -1,11 +1,17 @@
 import FormalRV.Compile.Lowering.Records.CallSubstitution
 import FormalRV.Compile.Index.IndexScope
 
-/-! Check the emitted control flow protecting a zero-cost recursive reservation.
-The check works on QEC syntax, without expanding calls or choosing parameter values.
-Runtime guards cannot establish a positive scalar rank: their bodies are reserved on
-both outcomes. A parameter loop can establish it when its upper bound vanishes at zero.
+/-!
+# Control flow protecting a zero-cost recursive reservation
+
+This module checks, on QEC syntax and without expanding calls or choosing parameter values, that every
+recursive self-call is reached only with a positive scalar rank. `zeroAtZero` recognises a loop bound that
+vanishes when the rank is zero (`zeroAtZero_sound`); `check` walks the emitted body, and `positive` and
+`recursive_call_active` show that every call site it reaches (`Reaches`) has a nonzero rank. Runtime guards
+cannot establish a positive rank, because their bodies are reserved on both outcomes; a parameter loop can
+establish it when its upper bound vanishes at zero.
 -/
+
 namespace FormalRV.Compile.QecRecursiveScope
 open FormalRV.QParamQEC.Syntax TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)

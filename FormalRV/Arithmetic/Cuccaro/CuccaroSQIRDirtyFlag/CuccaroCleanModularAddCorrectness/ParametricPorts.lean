@@ -1,5 +1,17 @@
-/- CuccaroCleanModularAddCorrectness — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.StageHelpersAndControlFalse
+
+/-!
+# Start-parametric control-false lemmas for the controlled modular add-constant
+
+This module ports the `q_start = 2`, `flagPos = 1` control-false lemmas for
+`sqir_style_controlledModAddConst_candidate` to an arbitrary register start `q_start` and any flag
+position outside the workspace, for use at shifted layouts. It proves
+`sqir_style_controlledModAddConst_candidate_control_false_state_eq_qstart`,
+`sqir_style_controlledModAddConst_candidate_target_decode_control_false_qstart` and the bundle
+`sqir_style_controlledModAddConst_candidate_clean_control_false_qstart`, and at the fixed layout the
+workspace bundle `sqir_style_controlledModAddConst_candidate_workspace_control_false` (read register
+0, top carry, flag and control `false`).
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

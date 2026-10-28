@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveRecordCorrect
 
-/-! Accepted recursive scoped lowering constructs canonical sparse replay and all returned
-contexts through nested choices, guards and embeddings. Intermediate histories are conclusions. -/
+/-!
+# Correctness of recursive scoped lowering
+
+This module proves `Lowered.correct`: accepted recursive scoped lowering constructs canonical sparse replay
+and all returned contexts through nested choices, guards and embeddings. Intermediate histories are
+conclusions. `Lowered.certifies` packages the result as replay acceptance.
+-/
+
 namespace FormalRV.Compile.ScopedRecursiveLowering
 
 open FormalRV.QParamPPM

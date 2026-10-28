@@ -1,18 +1,23 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopLower2
 
 /-!
-The top row `gidney2025`, from its callees' parsed rows.
+# Top row of `gidney2025`: the callees' contexts
+
+This module starts the top row `gidney2025` from its callees' parsed rows. It defines the callees'
+contexts `cM` (the measured accumulator), `cP` (the gradient preparation) and `cQ1`, `cQ2` (the two
+readouts) and checks their values (`cM_values`, `cP_vals`, `cQ1_row`, `cQ2_row`).
+
+## Results of the top row
 
 * `top_lowering`: the parsed program lowers to `topCmd`.
 * `top_row`: the framed `gidney2025` row (`assumes |0⟩`, `ensures` both rails zero) holds at it.
 * `top_outcomes_iff`: its parsed `outcomes` event, on the actual output, is the bound
   `1/8 ≤ Σ_M [goodM M] · topDist M` on the explicit record distribution `topDist`.
-* `top_outcomes_of_assumption2` (`TopRow4`): that bound, hence the `outcomes` column, under the
-  paper's Assumption 2 on the instance's ideal masked state (`TopAssumption2.Assumption2`; the
-  paper does not prove it, and this audit carries it as an explicit hypothesis: it is not a clause
-  of the program) and the instance's numeric margin `SuccessMargin`. The readout gap of theorem T7
-  of the S2 repair is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
-  `requires`.
+* `top_outcomes_of_assumption2` (`TopRow4`): that bound, hence the `outcomes` column, under the paper's
+  Assumption 2 on the instance's ideal masked state (`TopAssumption2.Assumption2`; the paper does not
+  prove it, and this audit carries it as an explicit hypothesis: it is not a clause of the program) and
+  the instance's numeric margin `SuccessMargin`. The readout gap of theorem T7 of finding S2 is no
+  hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed `requires`.
 -/
 
 set_option autoImplicit false

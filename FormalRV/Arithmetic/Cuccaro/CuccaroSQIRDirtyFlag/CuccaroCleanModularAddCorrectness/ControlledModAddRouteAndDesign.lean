@@ -1,105 +1,43 @@
-/- CuccaroCleanModularAddCorrectness — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness.CleanIdentityAndTotalTheorem
+
+/-!
+# Design and stage lemmas for the controlled SQIR-style modular add-constant gate
+
+This module records the design of the controlled modular add-constant gate: controlling every gate
+of the clean adder is blocked because the `Gate` IR has no controlled `CCX`, so the chosen
+construction masks the constants with the control in five stages (conditional add of `c`, comparison
+against `N`, conditional subtraction, masked cleanup comparison, `CX controlIdx flagPos`). It proves
+the stage lemmas: `sqir_controlledAddConstPow2_target_decode`, the reductions of
+`sqir_controlledCompareConst` for a true or false control
+(`sqir_controlledCompareConst_at_control_true_eq_unmasked_fun`,
+`sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun`), the `c = 0` bundle
+`sqir_style_controlledModAddConst_gate_zero_clean`, and
+`sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 64 — Deliverable E: controlled-modadd route analysis.
+/-! ## Route for controlled modular addition
 
-The clean modular add-constant gate (Deliverables A–D) is now total
-over `c ∈ [0, N)` at the SQIR-faithful layout.  Phase 3 of the
-modarith-to-modexp plan is **controlled modular addition** — needed
-by the modular multiplier, which iterates over bits of the
-multiplicand.
+The modular multiplier iterates over the bits of the multiplicand, so it
+needs a controlled modular add-constant.  Controlling every gate of the
+clean modular adder, as SQIR's `bygatectrl` does, maps `X` to `CX` and
+`CX` to `CCX`, but each `CCX` inside `cuccaro_MAJ` would need a 4-input
+gate, which the `Gate` IR (`I`, `X`, `CX`, `CCX`, `seq`) does not have,
+or an extra ancilla.  The construction here masks the constants with the
+control bit instead.  Masking only the first stage is not enough: at
+`control = false` the unconditional cleanup `compareConst(c) ; X(1)`
+computes `decide(c ≤ x)` and leaves a spurious flag. -/
 
-**Important warning (per Tick 64 directive):** do not assume
-"control the whole clean modadd gate" works mechanically.  Two
-routes to consider:
-
-**Route 1 — Port SQIR's `bygatectrl` infrastructure.**
-
-In Coq SQIR, `bygatectrl 1 g` builds a controlled version of `g`
-gate-by-gate.  Each CX becomes CCX, each X becomes CX, etc.  Our
-`Gate` IR (`I`, `X`, `CX`, `CCX`, `seq`) does not have a 4-qubit
-gate, so any `CCX` inside the inner gate cannot be controlled
-directly.  Inside the clean candidate, `CCX` appears (e.g., inside
-`cuccaro_MAJ`).  Naive `bygatectrl` would require a 4-input gate
-or an additional ancilla qubit.
-
-**Route 2 — Build controlled mod-add-constant by masking the
-constant.**
-
-The clean candidate's first stage is `addConstGate(c)`, which adds
-the constant `c` to the target.  If we replace this with a *masked*
-add-constant — where the prepared `c` is XORed with the control bit
-— then:
-  - control = false ⇒ the masked-prepared read register is `0`, so
-    addConstGate has no effect on the target (just runs the
-    cuccaro adder with `a = 0`, which is identity at the target).
-  - control = true ⇒ the masked-prepared read register is `c`, so
-    addConstGate adds `c`.
-
-The subsequent compareConst, conditionalSub, and flag-uncomputation
-stages must also be control-aware.  Naively running them
-unconditionally would give:
-  - control = false: target unchanged = `x`.  Then compareConst
-    computes `decide(N ≤ x) = false` (since `x < N`), so the flag
-    XOR is no-op.  conditionalSub with flag = false is identity.
-    Then the cleanup compareConst(c) computes `decide(c ≤ x)`,
-    which is `false` iff `x < c`.  The `X(1)` flip then negates a
-    bit that may or may not have been changed.  This DOES NOT
-    cleanly handle the `control = false` case.
-
-The cleanest path is therefore:
-
-**Route 3 (selected for Tick 65) — Wrap the entire clean modadd
-gate with a `bygatectrl`-style construction that controls every
-gate operation by `control`.**  Since our IR has `CCX` but no
-4-input gate, the strategy is:
-  - `I` controlled by `ctrl` → `I`.
-  - `X(q)` controlled by `ctrl` → `CX(ctrl, q)`.
-  - `CX(c, t)` controlled by `ctrl` → `CCX(ctrl, c, t)`.
-  - `CCX(a, b, c)` controlled by `ctrl` → would need 4-input; this
-    is the structural problem.
-
-The CCX gates inside the cuccaro_MAJ chain are the blocker.  Two
-sub-options:
-  (a) Use one ancilla `aux` qubit to decompose `controlled-CCX`:
-      `CCX(ctrl, c, t)` becomes a Toffoli cascade through `aux`.
-  (b) Replace the entire clean modular adder with a structurally
-      different design (e.g., port SQIR's `modadder21` directly
-      with control wired in at the masked-prepare level).
-
-We will pursue option (b) for Tick 65 — masking the constant
-via CX from `control` is structurally simpler and avoids the
-auxiliary qubit.  The `compareConst` and conditional sub stages
-must then be examined for whether their CCX content survives the
-masking.
-
-**Pending Tick 65 questions** (will be added to QUESTIONS.md):
-  - Does masking `c` to `0` when `control = false` make the
-    cleanup XOR + `X(1)` correctly identity?
-  - Or must we ALSO mask `N` (in the comparator) by `control`?
-    The cleanup uses `compareConst(c) ; X(1)`; if `c` is masked,
-    `c = 0` would fire the broken `compareConst(0)` case (the
-    `K = 2^bits` overflow).  We may need an additional guard. -/
-
-/-! ## Tick 65 — Controlled SQIR modular add-constant: design + Task 3 + definitions.
-
-**Route selected (per Python simulation, `scripts/check_sqir_controlled_modadd.py`):**
-Route B — control-aware masked constants.  Candidate B (full-control)
-passes all `bits ∈ {1..4}, 0 < N ≤ 2^bits / 2, 0 < c < N, x < N,
-control ∈ {false, true}` test cases.  Candidate A (naive — control only
-stage 1) FAILS for `control = false, c > 0` because the unconditional
-cleanup `compareConst(c) ; X(1)` dirties the flag.  Candidate C
-(Candidate B with `c = 0` wrapper) also passes, extending to `c = 0`.
+/-! ## Controlled SQIR modular add-constant: construction
 
 **Controlled construction** (5 stages):
   1. `sqir_conditionalAddConstGate(bits, q_start, c, controlIdx)` — adds
      `c` to target iff `controlIdx`.
   2. `sqir_style_compareConst_candidate(bits, q_start, N, flagPos)` —
-     UNCONDITIONAL: flag XOR `decide(N ≤ target)`.
+     unconditional: flag XOR `decide(N ≤ target)`.
   3. `sqir_conditionalSubConstGate(bits, q_start, N, flagPos)` —
      conditional on flag.
   4. `sqir_controlledCompareConst(bits, q_start, c, controlIdx, flagPos)` —
@@ -121,16 +59,15 @@ When `control = true`:
 - Stages 2-3 = unconditional dirtyFlag's compareConst(N) and conditionalSub(N).
 - Stage 4 = `compareConst(c)` (masked prepare with control=true = unmasked).
 - Stage 5 (CX with control=true) = `X(flagPos)`.
-- Net = Tick 63 `clean_candidate`'s chain: target = (x+c) % N, flag = false. ✓
+- Net = `sqir_style_modAddConst_clean_candidate`'s chain: target = (x+c) % N, flag = false. ✓
 -/
 
-/-! ## Tick 65 Task 3 — controlled add-mod-2^bits theorem (alias).
+/-! ## Controlled add-mod-2^bits theorem (alias)
 
-The existing `sqir_conditionalAddConstGate_target_decode` already
-provides this; we re-expose it under the controlled-add semantic
-name. -/
+`sqir_conditionalAddConstGate_target_decode` provides this; it is
+restated under the controlled-add name. -/
 
-/-- **HEADLINE Task 3 — controlled add-mod-2^bits target decode.** -/
+/-- **Controlled add-mod-2^bits target decode.** -/
 theorem sqir_controlledAddConstPow2_target_decode
     (bits q_start c x controlIdx : Nat) (control : Bool)
     (hbits : 1 ≤ bits) (hc : c < 2^bits) (hx : x < 2^bits)
@@ -143,49 +80,14 @@ theorem sqir_controlledAddConstPow2_target_decode
   sqir_conditionalAddConstGate_target_decode bits q_start c x controlIdx control
     hbits hc hx h_control_distinct h_control_out
 
-/-! ## Status note (Tick 65 part 1).
+/-! ## Controlled comparator at a true control
 
-Landed (kernel-clean):
-- Definition of `sqir_controlledCompareConst`.
-- Definition of `sqir_style_controlledModAddConst_candidate`.
-- Definition of `sqir_style_controlledModAddConst_gate` (total wrapper).
-- Task 3 alias `sqir_controlledAddConstPow2_target_decode`.
-
-**Not landed this tick** (Tick 66 work — explicitly deferred):
-- `sqir_style_controlledModAddConst_*_target_decode` for the candidate
-  (the per-control target value theorem).
-- Full clean bundle (WellTyped + target + workspace + flag + control).
-- BasicSetting-derived specialization.
-
-Reason for deferral: the semantic theorems require chain-reduction
-through 5 controlled stages with case-split on `control`.  Tick 65's
-deliverable focus per directive is "first semantic theorem" — and
-Task 3 provides one (the controlled add-mod-2^bits target decode),
-empirically validating the controlled add primitive that drives
-stage 1.  Simulation (Task 2) provides empirical validation of the
-full controlled candidate; Tick 66 will land the formal semantic
-theorems following the design now confirmed.
-
-**Simulation result** (`scripts/check_sqir_controlled_modadd.py`):
-- Candidate B (controlled stages 1, 4, 5): PASSES 380/380 for
-  `bits ∈ {1..4}, 0 < N ≤ 2^bits/2, 0 < c < N, x < N`.
-- Candidate C (B + c=0 wrapper): PASSES 480/480 over the same range
-  with `c ∈ [0, N)`.
-- Candidate A (naive — control only stage 1): FAILS (95 fails for
-  `control = false` due to spurious flag from the unconditional
-  cleanup). -/
-
-/-! ## Tick 66 — Controlled SQIR mod-N add semantic correctness.
-
-This tick proves the target_decode theorem (Deliverable C) for the
-controlled mod-N add candidate by case-splitting on `control`, plus
-the total wrapper target_decode (Deliverable F) and a BasicSetting-
-derived specialization (Deliverable G).
-
-The full clean bundle (Deliverables A, B, D, E with workspace/flag
-conjuncts) is deferred to Tick 67 — the position-level chain
-analysis through all 5 controlled stages for read/carry/flag
-positions is substantial enough to merit its own tick. -/
+The semantic theorems of the controlled candidate case-split on
+`control`: its target decode
+`sqir_style_controlledModAddConst_candidate_target_decode` and clean
+bundle `sqir_style_controlledModAddConst_candidate_clean` are in
+`CuccaroControlledModularAddCorrectness`.  This section reduces the
+controlled comparator to the unmasked one when the control is true. -/
 
 /-- **Helper — `ctrlCompare` reduces to `compareConst(c)` when
 `state[controlIdx] = true`.**  Function-level equality. -/
@@ -238,7 +140,7 @@ theorem sqir_controlledCompareConst_at_control_true_eq_unmasked_fun
   rw [sqir_prepareMaskedConstRead_eq_unmasked_fun bits q_start (2^bits - c) controlIdx _
         h_control_distinct h_inner_ctrl_preserved]
 
-/-! ## Tick 66 — Total wrapper c = 0 case (partial Deliverable F). -/
+/-! ## Total wrapper c = 0 case -/
 
 /-- **Total wrapper at c = 0 reduces to `Gate.I`.** -/
 theorem sqir_style_controlledModAddConst_gate_zero_eq
@@ -246,7 +148,7 @@ theorem sqir_style_controlledModAddConst_gate_zero_eq
     sqir_style_controlledModAddConst_gate bits 2 N 0 controlIdx 1 = Gate.I := by
   unfold sqir_style_controlledModAddConst_gate; simp
 
-/-- **HEADLINE partial Deliverable F — c = 0 bundle for the controlled
+/-- **c = 0 bundle for the controlled
 modular add-constant wrapper.** -/
 theorem sqir_style_controlledModAddConst_gate_zero_clean
     (bits N x controlIdx : Nat) (control : Bool)
@@ -333,12 +235,12 @@ theorem sqir_style_controlledModAddConst_gate_zero_clean
     rw [Gate.applyNat_I]
     exact update_eq _ _ _
 
-/-! ## Tick 67 — Closing the controlled mod-N add chain.
+/-! ## Closing the controlled mod-N add chain.
 
 Stage helpers to compose into the full controlled candidate's
 semantic theorem. -/
 
-/-- **Deliverable B — CX with control = false is identity.** -/
+/-- **CX with control = false is identity.** -/
 theorem Gate.applyNat_CX_at_control_false_eq_id_fun
     (control target : Nat) (f : Nat → Bool) (h : f control = false) :
     Gate.applyNat (Gate.CX control target) f = f := by
@@ -348,7 +250,7 @@ theorem Gate.applyNat_CX_at_control_false_eq_id_fun
   · rw [hq, update_eq]
   · rw [update_neq _ _ _ _ hq]
 
-/-- **Deliverable B — CX with control = true equals X(target).** -/
+/-- **CX with control = true equals X(target).** -/
 theorem Gate.applyNat_CX_at_control_true_eq_X_fun
     (control target : Nat) (f : Nat → Bool) (h : f control = true) :
     Gate.applyNat (Gate.CX control target) f = Gate.applyNat (Gate.X target) f := by
@@ -374,7 +276,7 @@ theorem cuccaro_maj_chain_top_carry_on_input_F_zero_a
   simp [Nat.not_le.mpr hx] at h
   exact h
 
-/-- **Deliverable A — controlled comparator at control = false is identity
+/-- **Controlled comparator at control = false is identity
 on `cuccaro_input_F`-shaped input.** -/
 theorem sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun
     (bits q_start c controlIdx flagPos x : Nat)
@@ -419,9 +321,9 @@ theorem sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun
   rw [sqir_prepareMaskedConstRead_eq_id_fun bits q_start (2^bits - c) controlIdx
         (update F controlIdx false) h_control_distinct h_input_ctrl]
 
-/-! ## Tick 68 — Compose controlled mod-N add chain. -/
+/-! ## Compose controlled mod-N add chain. -/
 
-/-- **Deliverable A — uncontrolled comparator identity on `cuccaro_input_F`
+/-- **Uncontrolled comparator identity on `cuccaro_input_F`
 when `x < N`.**  Since `decide(N ≤ x) = false`, the comparator XORs false
 into flagPos (no change), and workspace + outside positions are preserved. -/
 theorem sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun

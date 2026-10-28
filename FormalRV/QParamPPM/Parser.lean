@@ -1,50 +1,32 @@
-/-
-  FormalRV.QParamPPM.Parser
-  ─────────────────────────
-  **THE QParamPPM READER — `.qppm` text in, `QParamPPMAST` out.**
-
-  ## WHAT IS REUSED, AND WHY THAT IS THE POINT
-
-  QParam and QParamPPM are ONE GRAMMAR WITH DIFFERENT LEAVES, so this reader shares QParam's
-  machinery outright rather than restating it:
-
-  | shared, imported from `QParamSpec.Parser` | |
-  |---|---|
-  | `parseExpr` | the `GExpr` arithmetic inside every index — ONE arithmetic for both layers |
-  | `parsePred` | `if p:` means the same thing at both layers |
-  | `indentOf` | the block-structure layout rule |
-  | `Core.SourceLoad` | path → text, the same one-home loader the `.prog` rail uses |
-
-  Those four were `private` in `QParamSpec/Parser.lean` and are now not.  That is a 4-keyword
-  diff to a CONTENDED file, with no signature or behaviour change — the alternative was a second
-  `GExpr` reader, which is precisely the duplication the one-home rule forbids.  I had in fact
-  written one before catching it.
-
-  ## What is NOT shared: the leaves
-
-      measure <P> -> c[e]      a Pauli-product measurement into slot `e`   (QParamPPMAST.measP)
-      frame <P>                a Pauli-frame update                        (QParamPPMAST.frameP)
-      gate X[q] | CX[a,b] | CCX[a,b,c]     a reversible leaf               (QParamPPMAST.gate)
-      rot <P> by [-]pi/2^e     a rotation leaf                             (QParamPPMAST.rot)
-      when c[e]: <stmt>        the outcome-conditioned form                (QParamPPMAST.cond)
-      @ shift(e): <stmt>       placement                                   (QParamPPMAST.embed)
-      for lo <= v < hi:        the loop                                    (QParamPPMAST.forRange)
-      name(args) @ map         a GADGET CALL                               (QParamPPMAST.call)
-
-  A Pauli product is juxtaposed factors: `Z[0]Z[1]`, `X[i]`.
-
-  **ONE LANGUAGE AT THIS LAYER, AND THE GRAMMAR IS NOW TOTAL OVER IT.**  `Body = QParamPPMAST`, so
-  the `.qppm` surface and the descent AST are the SAME object — that is why the syntax ratchet did
-  not grow when this layer was added.  But the grammar was not total over it: `.gate` and `.rot` had
-  NO production, so a program `Circ.toQParamPPMAST` produced could be built and not written down.  That
-  is what forced the corpus through `eventsIn` (the INLINER) instead, which flattened every gadget
-  and every loop — `Grover.prog`'s 7 gadgets and 11 loops became 0 and 0.
-
-  A grammar that cannot express its own AST's leaves is not a smaller language, it is a language
-  with a hole that something else has to route around.
--/
 import FormalRV.QParamPPM.Ast
 import FormalRV.QParamSpec.Parser
+
+/-!
+# Statement reader for QParamPPM
+
+This module reads the leaves of `.qppm` statements into `QParamPPMAST`, reusing QParam's machinery
+from `QParamSpec.Parser` rather than restating it: the arithmetic reader `parseExpr` (one index
+arithmetic for both layers) and the layout rule `indentOf`. What it adds are the leaves: Pauli
+products (`splitFactors`, `parseFactor`, `parsePauli`) and the measurement, gate, rotation and frame
+statements (`measStmt`, `gateStmt`, `rotStmt`, `frameStmt`). The block structure, `when`, `for`,
+`@ shift` and gadget calls are read by `FormalRV/QParamPPM/File.lean`, which also reuses QParam's
+predicate reader `parsePred`.
+
+Leaf syntax, as `File.lean` dispatches to these builders:
+
+    measure <P> -> c[e]                  a Pauli-product measurement (or -> m[e])
+    frame <P>                            a Pauli-frame update
+    gate X q[i]                          a reversible leaf
+    gate CX q[a], q[b]
+    gate CCX q[a], q[b], q[c]
+    rot <P> by [-]pi/2^e                 a rotation leaf
+
+A Pauli product juxtaposes factors that name their register, as in `Z q[0] Z q[1]` or `X anc[i]`;
+the bare `Z[0]` form is refused. An `anc` site is a separate register, not a convention on `q`, and
+survives a call's `@ shift` unmoved. The surface body type `Body` is `QParamPPMAST` itself, and the
+`gate` and `rot` productions are what let the gate and rotation leaves that `Circ.toQParamPPMAST`
+emits be written down.
+-/
 
 namespace FormalRV.QParamPPM.Parser
 
@@ -112,10 +94,9 @@ def parsePauli (s : String) : Except String (List PFactorS) :=
 
 /-! ## §2. Statements.
 
-Every leaf is a `RotSym`-free measurement/frame form.  `QParamPPMAST.rot` exists and this grammar does
-NOT expose it: a rotation at symbolic depth is what the `Circ → PPM` compiler EMITS, not something a
-human writes at this layer, and a surface production for it would invite hand-written rotations that
-no `Circ` ever produced. -/
+The leaves are a Pauli-product measurement (`measStmt`), a reversible gate (`gateStmt`), a rotation
+(`rotStmt`) and a frame update (`frameStmt`).  The `gate` and `rot` productions exist so that the
+leaves `Circ.toQParamPPMAST` emits can be printed and read back; `File.lean` parses them. -/
 
 /-- **`measure <P> -> c[e]`** — a Pauli-PRODUCT measurement.
 This used to be REFUSED.  `QParamPPMAST` had only single-wire `meas`, so the parametric layer could

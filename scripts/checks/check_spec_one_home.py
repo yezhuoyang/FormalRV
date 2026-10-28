@@ -77,14 +77,14 @@ PIECES = [
     piece("resource parser", r"def\s+(parseResource[\w']*)", "def parseResource (src : String) : X := y\n", {
         "FormalRV.QParamSpec.QParam.QParamParser::parseResource": HOME,
         "FormalRV.QParamSpecQEC.Spec::parseResource": "the `.qec` layer's own `resource` parser",
-        "FormalRV.QParamSpecSys.Core.Spec::parseResource": "the `.sysprog` layer's own `resource` parser",
+        "FormalRV.QParamSpecSys.Core.Spec.ResourceLine::parseResource": "the `.sysprog` layer's own `resource` parser",
         "FormalRV.QParamSpecSys.Core.NamedResourceSpec::parseResourceClause": "named `resource` clauses of a `.sysprog`",
     }),
     piece("spec printer", r"def\s+(render(?:SProp|Spec)[\w']*)", "def renderSProp (p : SProp) : String := s\n", {
         "FormalRV.QParamSpec.Show::renderSProp": "printer of the older AST (the current AST has none)",
         "FormalRV.QParamSpec.Show::renderSpec": "printer of the older AST",
-        "FormalRV.QParamSpecSys.Core.Spec::renderSpec": "prints a `spec { … }` line for a `.sysprog` from its counted cost",
-        "FormalRV.QParamSpecSys.Core.Spec::renderSpecFloor": "prints the derived magic-supply floor of a `.sysprog`",
+        "FormalRV.QParamSpecSys.Core.Spec.ResourceLine::renderSpec": "prints a `spec { … }` line for a `.sysprog` from its counted cost",
+        "FormalRV.QParamSpecSys.Core.Spec.ResourceLine::renderSpecFloor": "prints the derived magic-supply floor of a `.sysprog`",
     }),
     piece("reflection command", r"syntax\s*\(\s*name\s*:=\s*(\w*[sS]pec\w*)\s*\)",
           'syntax (name := specDef) "spec_def " ident : command\n', {
@@ -99,7 +99,7 @@ PIECES = [
         "FormalRV.QParamSpec.QParam.QParamMeaning::specCostOK": HOME,
         "FormalRV.QParamSpecPPM.Surface.Spec::specPPMCostOK": "the `.qppm` layer's check against its counted cost",
         "FormalRV.QParamSpecQEC.Spec::specQECCostOK": "the `.qec` layer's check against its counted cost",
-        "FormalRV.QParamSpecSys.Core.Spec::specSysCostOK": "the `.sysprog` layer's check against its counted cost",
+        "FormalRV.QParamSpecSys.Core.Spec.ResourceLine::specSysCostOK": "the `.sysprog` layer's check against its counted cost",
     }),
 ]
 

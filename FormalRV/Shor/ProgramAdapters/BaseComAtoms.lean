@@ -1,16 +1,15 @@
-/-
-  FormalRV.Shor.ProgramAdapters.BaseComAtoms
-  ═══════════════════════════════════════════
-  **A COMMAND'S CHANNEL IS THE FOLD OF ITS ATOMS.**
-
-  `atoms C` lists the parts of `C` that are not sequences, left to right, with `cskip` contributing
-  none.  `c_eval C` is the left-to-right composition of their channels (`c_eval_atoms`), so two
-  commands with the same atoms have the same channel however their sequences are associated or
-  padded with `cskip` (`c_eval_eq_of_atoms`).  Like `BaseComFold`, this is a re-association fact:
-  it mentions only `BaseCom`, `Com.useq`, `Com.cskip` and `c_eval`.
--/
 import FormalRV.Core.DensitySem
 import FormalRV.Verifier.ProofGate
+
+/-!
+# A command's channel is the fold of its atoms
+
+`atoms C` lists the parts of a `BaseCom` command that are not sequences, left to right, with `cskip`
+contributing none. This module proves that `c_eval C` is the left-to-right composition of their
+channels (`c_eval_atoms`), so two commands with the same atoms have the same channel however their
+sequences are associated or padded with `cskip` (`c_eval_eq_of_atoms`). Like `BaseComFold`, it is a
+re-association fact that mentions only `BaseCom`, `Com.useq`, `Com.cskip` and `c_eval`.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.BaseComAtoms
 

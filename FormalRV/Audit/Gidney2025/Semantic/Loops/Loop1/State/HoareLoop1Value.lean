@@ -1,6 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Lookup
 
-/-! The parsed first loop accumulates the lookup values across exponent windows. -/
+/-!
+# Accumulated value of the parsed first loop
+
+This module shows that the parsed first loop accumulates the lookup values across exponent windows.
+`pyLoop1At_app_value` evaluates the source's window loop `pyLoop1At`, including arbitrary cleanly bounded
+input, to the input plus the window sum `windowSum` modulo `2^d`, and `pyLoop1_app_value` gives the same
+checked accumulator value for the canonical `pyLoop1` wrapper.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

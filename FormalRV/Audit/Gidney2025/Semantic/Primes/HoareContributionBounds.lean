@@ -1,7 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareMaskAdmission
 
-/-! Bound the actual whole-window lookup, including fuel exhaustion: every table contribution is
-a residue of `Mtrunc(modN, shT)`. The proof consumes the parsed table definition. -/
+/-!
+# Bounds on the whole-window lookup contributions
+
+This module bounds the actual whole-window lookup, including fuel exhaustion: every table contribution is a
+residue of `Mtrunc(modN, shT)`. The proof consumes the parsed table definition. `lookup_value_bounded` shows
+that every parsed lookup value is a natural number at most `Mtrunc(modN, shT) - 1`, with no table
+correctness, argument bound or fuel hypothesis; `contribution_value_bounded` bounds the inner sum by its
+number of lookup windows, and `residue_value_bounded` the outer sum by the number of primes times the window
+budget.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

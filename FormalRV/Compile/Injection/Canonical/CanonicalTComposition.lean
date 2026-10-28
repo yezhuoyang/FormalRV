@@ -1,7 +1,14 @@
 import FormalRV.Compile.Injection.Canonical.CanonicalQuarterCorrect
 
-/-! Composition of the actual T/Tdag prefix with both proved quarter capsules.
-Skipped corrections retain their records; all executed capsule branches remain explicit. -/
+/-!
+# Composition of the canonical T prefix with the quarter capsules
+
+This module composes the actual T/Tdag prefix with both proved quarter capsules. `tail_correct` gives the
+correction tail (`tail`, `tailOutputs`) and `correct` the complete composition, and `tail_correct_compatible`
+and `correct_compatible` take compatible source axes; skipped corrections retain their records
+(`skipped_tail`), and all executed capsule branches remain explicit (`quarterOutputs`, `output_count`).
+-/
+
 namespace FormalRV.Compile.CanonicalTComposition
 
 open FormalRV.Framework FormalRV.QParamPPM Instrument

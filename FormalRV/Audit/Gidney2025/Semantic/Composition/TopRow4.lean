@@ -2,19 +2,25 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow3
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopReadoutGap
 
 /-!
-The top row `gidney2025` at its lowered program: lowering, the framed row (`ensures`: both
-rails zero), the `outcomes` column as a bound on the explicit record distribution, and that
-column under the paper's Assumption 2 (`top_outcomes_of_assumption2`).
+# Top row of `gidney2025`: lowering, framed row and outcomes
+
+This module proves the top row `gidney2025` at its lowered program: the lowering (`top_lowering`), the
+framed row whose `ensures` has both rails zero (`top_row`), the `outcomes` column as a bound on the
+explicit record distribution (`top_outcomes_iff`), and that column under the paper's Assumption 2
+(`top_outcomes_of_assumption2`). The `_of` forms (`top_state_of`, `top_ensures_of`) state the same for
+any approximate modexp with the start invariant.
+
+## Hypotheses
 
 The hypotheses of `top_outcomes_of_assumption2` besides the parsed `requires`, each by name:
-* `Assumption2 u`: the paper's Assumption 2 (main.tex l.785-792) on the instance's ideal masked
-  state read by the exact Fourier transform; the paper does not prove it, and neither does this
-  audit;
+
+* `Assumption2 u`: the paper's Assumption 2 (main.tex l.785-792) on the instance's ideal masked state
+  read by the exact Fourier transform; the paper does not prove it, and neither does this audit;
 * `SuccessMargin u`: a numeric inequality on the instance's parameters (the three losses fit under
   `√((1 − S)/6) − √(1/8)`), proved at the RSA-2048 point (`PaperPointEndToEnd`).
 
-The readout gap of theorem T7 of the S2 repair (`ReadoutGap u`, the program's banded readout against
-the exact transform) is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
+The readout gap of theorem T7 of finding S2 (`ReadoutGap u`, the program's banded readout against the
+exact transform) is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
 `requires`.
 -/
 

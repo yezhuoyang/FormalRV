@@ -1,30 +1,18 @@
-/-
-  FormalRV.SQIRPort.TotientLowerBound
-
-  Elementary proof of the Euler totient lower bound used by Shor:
-
-      ((Nat.totient r : ℝ) / r) ≥ Real.exp (-2) / (Nat.log2 N)^4
-
-  whenever `0 < r ≤ N`.
-
-  The proof avoids Mertens' theorem entirely; the target bound is weak
-  enough that an elementary distinct-prime-factor argument suffices:
-
-  1. The number of distinct prime factors of `r` is at most `log₂ r`
-     (each prime is ≥ 2 and their product divides `r`).
-  2. The totient ratio admits the product representation
-     `φ(r)/r = ∏_{p | r} (1 - 1/p)`.
-  3. Sorting the distinct primes `p_0 < p_1 < ... < p_{k-1}`, we have
-     `p_i ≥ i + 2`, so `1 - 1/p_i ≥ (i+1)/(i+2)`, and the product
-     telescopes to `1/(k+1)`.
-  4. Hence `φ(r)/r ≥ 1/(card+1) ≥ 1/(log₂ r + 1) ≥ 1/(log₂ N + 1)`.
-  5. Real-arithmetic: `1/(L+1) ≥ exp(-2)/L^4` for all `L : ℕ`.
--/
-
 import Mathlib.Data.Nat.Totient
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Finset.Sort
 import Mathlib.Analysis.SpecialFunctions.Exp
+
+/-!
+# Elementary Euler-totient lower bound for Shor's algorithm
+
+This module proves `phi_n_over_n_lowerbound_proved`: `φ(r)/r ≥ exp(-2)/(log₂ N)^4` whenever
+`0 < r ≤ N`, without Mertens' theorem. The totient ratio is the product `∏_{p ∣ r} (1 - 1/p)` of
+`totFactor p`; with the distinct primes sorted, the `i`-th is at least `i + 2`, so the product
+telescopes to at least `1/(ω + 1)` (`primeFactors_totient_product_ge`). The number of distinct prime
+factors is at most `log₂ r` (`card_primeFactors_le_log2`), and the real-arithmetic tail
+`exp(-2)/L^4 ≤ 1/(L + 1)` (`exp_neg_two_div_pow_four_le_one_div_succ`) finishes the bound.
+-/
 
 namespace FormalRV.SQIRPort
 

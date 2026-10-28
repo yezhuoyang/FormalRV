@@ -1,7 +1,14 @@
 import FormalRV.Compile.System.Protocol.SystemTensorPermutation
 
-/-! Constant-size wire placement for local two-wire certificates. Two swaps extend distinct
-selected addresses to a permutation; no factorial layout search or matrix enumeration is used. -/
+/-!
+# Constant-size wire placement for two-wire certificates
+
+This module places local two-wire certificates at distinct selected addresses. `permutation` uses two
+swaps to extend the two addresses to a permutation (`first`, `second`), and `extend` and `row_reindex`
+transport Pauli rows along it; no factorial layout search or matrix enumeration is used.
+`reversed_pair` and `distant_pair` are concrete checks.
+-/
+
 namespace FormalRV.Compile.EncoderWirePlacement
 
 open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation

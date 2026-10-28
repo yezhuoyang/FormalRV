@@ -3,8 +3,17 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPR
 import FormalRV.Shor.GidneyInPlace.Gate.Def.GateReversible
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircGateBridge
 
-/-! Coherent measured inversion of the comparator's actual forward carry cells.
-The channel semantics and AND-release rule are reused from the shared proof interfaces. -/
+/-!
+# Coherent measured inversion of the comparator's forward carry cells
+
+This module proves the coherent measured inversion of the comparator's forward carry cells, reusing the
+channel semantics and the AND-release rule of the shared proof interfaces. It places the forward gates at a
+caller's offset (`propAt`, `forwardAt`), defines the corrected source loop's cells (`compareCell`,
+`cellTail`, `cellForward`) and proves that one measured inverse restores both coherent labels, leaving a
+fair independent record (`cell_inverse_pair`). Over the forward prefixes (`forwardPrefix`, `releasePrefix`)
+it proves `prefix_inverse_pair` and `forward_inverse_pair`: the complete measured inverse restores the data
+at every admitted width.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -20,8 +29,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.GidneyInPlace.GateReversible
 open HoareForwardSource
 open PPRelease (lamCZ)
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 
 /-- The maintained forward gates at a caller's quantum offset. -/

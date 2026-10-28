@@ -1,11 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 
+/-!
+# Comparison readout of the fourth step with its retained address
+
+The fourth step's comparison readout consumes the row with its retained address. `values` are the readout's
+call values (placed by `geometry`), `address` and `beta` the retained address and rail word,
+`retained_address` and `measured_word` read them off the caller's labels, and `second_readout` is the
+readout's result.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 2500000
-
-/-! The fourth step's comparison readout consumes the row with its retained address. -/
 
 namespace FormalRV.Audit.Gidney2025
 

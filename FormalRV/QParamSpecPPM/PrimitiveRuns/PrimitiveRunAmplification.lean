@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.Amplification.TResourceAmplification
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunAllocation
 
-/-! Explicit continuity summaries for the resource maps of an actual emitted
-primitive run. T injection's conditional branch and both signs are included. -/
+/-!
+# Continuity summaries for emitted primitive runs
+
+This module gives explicit continuity summaries for the resource maps of an actual emitted primitive run;
+T injection's conditional branch and both signs are included. `leafFactor` with `leaf_lipschitz` bounds
+one leaf, and `itemsFactor` with `fold_lipschitz` and `junk_lipschitz` the whole run.
+-/
 
 set_option autoImplicit false
 

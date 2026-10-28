@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Descending.RecordCompilerDescending
 
-/-! Exact source replay in descending order, derived from a positioned recursive body receipt.
-The last body is executed without fictitious reentry at the clamped zero binder. -/
+/-!
+# Descending source replay from a positioned body receipt
+
+This module derives exact source replay in descending order from a positioned recursive body receipt (`tree`,
+`source_descending`, `histories`). The last body is executed without fictitious reentry at the clamped zero
+binder, with `ExitBounds` and `last_bounds` bounding the exit position, and `certifies` gives the sparse-replay
+certificate of the whole descending loop.
+-/
+
 namespace FormalRV.Compile.RecordCompilerDescendingExecution
 
 open FormalRV.QParamPPM

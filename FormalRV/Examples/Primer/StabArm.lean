@@ -1,62 +1,40 @@
-/-
-  **`gadgetPaper` CLOSED AT GENERIC `n`**, and the corrected `| none =>` arm LANDED IN
-  `QParamMeaning.specTriple` itself (owner decision, 2026-08-25).
-
-  ## WHAT IS PROVED (100 `#print axioms` lines, §L, all ⊆ {propext, Classical.choice, Quot.sound})
-
-  §A–§D  the CX cascade and the Rz cascade at generic `n`, as matrices and as `BaseCom`s,
-         with their basis action (`cxU_basis`, `rzU_basis`) and the pure-state bridge.
-  §F     SEVEN operator identities, each read off `matrix_eq_of_f_to_vec_action` — so no
-         commutation lemma, no partial-trace theory, no n-fold conjugation bookkeeping.
-  §H     `gp_runN` — THE ROW'S CIRCUIT HALF, ∀ n d a cb dim:
-             c_eval (gpChanN dim d a n cb) (v vᴴ) = ½•(v vᴴ) + X_cb·(½•(v vᴴ))·X_cb
-         on every `v` whose ancilla and record wires read |0⟩.
-  §I     the general blindness rule `forgetRest_blind_mem`
-         (the record wire ANYWHERE in the rest-set, not just at its head), the two-branch driver,
-         and BOTH controls (it changes something; it still refuses something).
-  §I-c   the MEASURED blast radius: the two `none`-arm Rail drivers, corrected, each by ONE
-         post-composition with the bridge and NO re-proof.
-  §J     `gadgetPaper_correct` — THE ROW, at generic `n`, `d`, `a`, `cb`, `dim`, through the
-         PARSE (`gadgetPaperReq`, `qparmspec_def`) and against the channel `gp_lower_pin1`/`pin2`
-         pin to the corpus lowering by `rfl`.
-  §K     `gp_strict_arm_is_false` — THE NEGATIVE CONTROL, now a THEOREM and not a numerical
-         measurement: `specTriple`'s CURRENT `| none =>` line is FALSE of this channel on every
-         non-zero input, at every `n`.  So the corrected arm is the only arm the block can meet.
-
-  ## ✅ THE ARM HAS BEEN FLIPPED — WHAT ACTUALLY LANDED (owner decision, 2026-08-25)
-
-  1. `FormalRV/QParamSpec/QParamMeaning.lean` — §I's `resetAt` … `satisfiesKetStab_of_eq` now live
-     there (§1c′, after `restWires`), and `specTriple`'s last arm reads
-         | none   => satisfiesKetStab de fuel c dim post.ket (c_eval C ρin)
-     The old shape is kept under its honest existing name, `specTripleTooStrong`.
-  2. `FormalRV/QParamSpec/Basis/Rail.lean` — `specTriple_of_phase_eigen` and
-     `specTriple_of_conjugation` each gained ONE `refine satisfiesKetStab_of_eq …` line.
-     `specTriple_of_state_map`, `_of_phase_eigen_com` and `_of_hband` are corollaries and needed
-     NOTHING (verified, not assumed).
-
-  **AND ITEM 3 USED TO READ "Nothing else."  THAT WAS WRONG, TWICE — BOTH MISSES COST HOURS.**
-  A census of *callers* and of *producers* finds neither of these:
-  3. `FormalRV/PPM/Proofs/TransportDriver.lean:59 tripleBody` is a SECOND, HAND-WRITTEN COPY of
-     `specTriple`'s body, pinned by `:73 specTriple_eq … := rfl`.  Flipping without changing it
-     breaks that `rfl` and takes down the whole `.prog → .qppm` transport lane and every paper
-     artifact's semantic column.  ⇒ **GREP FOR `:= rfl` TWINS BEFORE CHANGING ANY DEFINITION.**
-     (The other twin, `Corpus/Grover/Proof.lean:3318`, SURVIVES: both its sides go through the same
-     arm and `binders`/`assumes`/`ensures` are `rfl`-equal, which is all `specTriple` reads.)
-  4. `FormalRV/QParamSpec/QParamCompose.lean:919 SpecTriple.seq` becomes UNPROVABLE as written, and
-     at a `C₂` that reads a forgotten wire it is FALSE.  Not a `simp` problem: `h1` ITSELF weakens,
-     because the middle assertion now pins its state only up to the wires it NAMES.  It is replaced
-     by `SpecTriple.seqBlind` (+ `hblind`) with `SpecTriple.seqFull` recovering the old rule
-     verbatim when `restWires = []` — which is precisely what the old rule silently assumed.
-
-  Every OTHER `specTriple` producer is on the WRITER arm and is untouched
-  (`specTriple_of_basis_relabel`, `_of_range_row`, `_of_gate_transplant`, MeasAdder's
-  `_basis_support`/`_writer_support`/`_basis_mixture`, and the inline rows Primer
-  probe/qubitSwap/MAJ/mz, DJ:323, Shor:383 shMAJ);
-  `PPM/Proofs/TransportDriver.specTriple_of_agree_on_assumes` is arm-agnostic by construction.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Primer.Proof
+
+/-!
+# The `gadgetPaper` row at generic `n` and the stabiliser arm of `specTriple`
+
+This module proves the `primer` block `gadgetPaper`, a measurement-based kickback cancellation, at generic
+`n`, `d`, `a`, `cb` and `dim`, through its parsed `gadgetPaperReq` (`gadgetPaper_correct`). It builds the CX
+and Rz cascades as matrices and commands with their basis action (`cxU_basis`, `rzU_basis`), derives seven
+operator identities `O1`, ..., `O7` from that basis action, and computes the channel `gpChanN` on every input
+whose ancilla and record wires read `|0⟩` as an equal mixture of the input and its record flip (`gp_runN`),
+pinned to the corpus lowering (`gp_lower_pin1`, `gp_lower_pin2`). The blindness lemmas (`forgetRest_blind_mem`)
+and the two-branch driver `satisfiesKetStab_of_two_branches` serve the stabiliser arm `satisfiesKetStab` that
+`specTriple` uses for a non-writer `ensures`, with controls on both sides; `gp_strict_arm_is_false` shows the
+strict full-density equality fails for this channel on every non-zero input.
+
+## The stabiliser arm
+
+`specTriple`'s `| none =>` arm (in `QParamMeaning`) is `satisfiesKetStab`: the output must equal the target
+only after `forgetRest` resets every wire the `ensures` does not name, which is the partial trace built from
+`Com.meas` without partial-trace theory. The strict full-density form is kept as `specTripleTooStrong`; §K
+shows this block cannot meet it. Under this arm sequential composition needs a
+blindness hypothesis (`SpecTriple.seqBlind`), which `SpecTriple.seqFull` discharges when the middle assertion
+names every wire. The Rail drivers producing this arm are `specTriple_of_phase_eigen` and
+`specTriple_of_conjugation`.
+
+## Sections
+
+§A–§D the parity of the data band and the CX and Rz cascades as matrices and commands, with their basis
+action and the pure-state bridge; §E the scalar; §F the seven operator identities, each read off the basis
+action by `matrix_eq_of_f_to_vec_action`, so no commutation or n-fold conjugation bookkeeping is needed; §G
+the density bookkeeping; §H the channel (`gp_runN`), on every `v` whose ancilla and record wires read `|0⟩`:
+
+    c_eval (gpChanN dim d a n cb) (v vᴴ) = ½•(v vᴴ) + X_cb·(½•(v vᴴ))·X_cb
+
+§I the blindness lemmas, the two-branch driver and the two controls; §J the row; §K the negative control;
+§L the `#print axioms` gates.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -72,7 +50,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 open FormalRV.Shor.Program.GateLang (Circ)
 
-/-! ## §A THE PARITY OF THE DATA BAND -/
+/-! ## §A The parity of the data band -/
 
 /-- `⊕_{i<m} f (d+i)` — the parity the CX cascade computes into the ancilla. -/
 def parAt (d : Nat) : Nat → (Nat → Bool) → Bool
@@ -91,7 +69,7 @@ theorem parAt_update_of_ne (d w : Nat) :
       rw [update_neq _ _ _ _ hne]
       rfl
 
-/-! ## §B THE TWO CASCADES, AS MATRICES -/
+/-! ## §B The two cascades, as matrices -/
 
 noncomputable def cxU (dim d a : Nat) (n : Nat) : Square dim :=
   (List.range n).foldl (fun acc i => uc_eval (BaseUCom.CNOT (d + i) a) * acc) 1
@@ -113,7 +91,7 @@ theorem rzU_succ (dim d n : Nat) :
       = uc_eval (BaseUCom.Rz (-(Real.pi / (2:ℝ) ^ (0:Nat))) (d + n)) * rzU dim d n := by
   simp only [rzU, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
-/-! ## §C THEIR BASIS ACTION -/
+/-! ## §C Their basis action -/
 
 /-- **THE CX CASCADE WRITES THE DATA BAND'S PARITY ONTO THE ANCILLA.** -/
 theorem cxU_basis (dim d a : Nat) (ha : a < dim) :
@@ -154,7 +132,7 @@ theorem rzU_basis (dim d : Nat) :
           = (if xor (parAt d n f) (f (d + n)) then (-1 : ℂ) else 1) • _
       cases hp : parAt d n f <;> cases hq : f (d + n) <;> norm_num
 
-/-! ## §D THE CASCADES AS COMMANDS, AND THE BRIDGE -/
+/-! ## §D The cascades as commands, and the bridge -/
 
 noncomputable def cxCom (dim d a : Nat) (n : Nat) : BaseCom dim :=
   (List.range n).foldl
@@ -195,7 +173,7 @@ theorem rzCom_pure (dim d : Nat) :
       simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 
-/-! ## §E THE SCALAR -/
+/-! ## §E The scalar -/
 
 /-- `√2/2`, EXACTLY as `f_to_vec_H_uc_eval` produces it. -/
 noncomputable def h2 : ℂ := (Real.sqrt 2 : ℂ) / 2
@@ -216,7 +194,7 @@ theorem h2_star : (starRingEnd ℂ) h2 = h2 := by
   rw [map_div₀, Complex.conj_ofReal, map_ofNat]
   rfl
 
-/-! ## §F THE SEVEN OPERATOR IDENTITIES, EACH READ OFF THE BASIS ACTION
+/-! ## §F The seven operator identities, each read off the basis action
 
 Every one is an equality of `2^dim × 2^dim` matrices proved by `matrix_eq_of_f_to_vec_action` —
 so no commutation lemma, no partial-trace theory, and no `n`-fold conjugation bookkeeping. -/
@@ -360,7 +338,7 @@ theorem O7 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
 end Ops
 
 
-/-! ## §G THE DENSITY BOOKKEEPING -/
+/-! ## §G The density bookkeeping -/
 
 theorem σx_conjTranspose : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
@@ -411,7 +389,7 @@ theorem c_eval_meas_pure2 (dim m : Nat) (T E : BaseCom dim)
     ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim true),
     ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim false)]
 
-/-! ## §H THE CHANNEL, AT GENERIC `n` -/
+/-! ## §H The channel, at generic `n` -/
 
 /-- **`gadgetPaper`'s LOWERED CHANNEL, AS A FAMILY IN `n`.**  Pinned to the corpus's own
     lowering by `gp_lower_pin` (`rfl`) at two independent points. -/
@@ -504,7 +482,7 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
   rw [Matrix.mul_smul, Matrix.smul_mul, add_comm]
 
 
-/-! ## §I THE BLINDNESS LEMMAS THE CORRECTED `| none =>` ARM NEEDS
+/-! ## §I The blindness lemmas the corrected `| none =>` arm needs
 
 ✅ The arm itself is no longer here: `resetAt` / `resetChain` / `forgetRest` / `satisfiesKetStab`
 and its two congruences now live in `QParamMeaning.lean` §1c′, and `specTriple`'s `| none =>` line
@@ -564,7 +542,7 @@ theorem forgetRest_blind_mem (dim w : Nat) :
           · exact h1
         rw [resetAt_comm_X dim u w hu, forgetRest_blind_mem dim w t hmem]
 
-/-! ### §I-b THE OBLIGATION -/
+/-! ### §I-b The obligation -/
 
 theorem underBinders_mono (de : DefEnv) (fuel : Nat) :
     ∀ (bs : List (String × Option SExpr)) (c : Ctx) (P Q : Ctx → Prop),
@@ -575,22 +553,7 @@ theorem underBinders_mono (de : DefEnv) (fuel : Nat) :
   | (_, none) :: bs,    _, P, Q, h, hp =>
       fun g => underBinders_mono de fuel bs _ P Q h (hp g)
 
-/-! ### §I-c ✅ THE ARM IS FLIPPED — THIS SECTION'S CONTENT MOVED INTO THE TREE
-
-`specTripleStabilises`, the bridge `specTripleStabilises_of_specTriple`, the two corrected Rail
-wrappers and the `nparH` carry-across all lived here while the corrected arm was a PROPOSAL.  The
-arm is now `QParamMeaning.specTriple`'s own `| none =>` line, so every one of them had become a
-synonym for something the tree already proves, and they are deleted rather than kept as a second
-vocabulary for one notion.  The repaired drivers are `BasisRail.specTriple_of_phase_eigen` and
-`BasisRail.specTriple_of_conjugation`; `resetAt` / `resetChain` / `forgetRest` /
-`satisfiesKetStab` / `satisfiesKetStab_eq_full` / `satisfiesKetStab_of_eq` are in
-`QParamMeaning.lean` §1c′.  What REMAINS here is what the tree does not have elsewhere: the
-blindness lemmas above and the two-branch driver below.
-
-The blast-radius note this section used to carry said "EXACTLY TWO producers, nothing else."
-That was wrong twice over — see the file header for the two sites a producer census cannot find. -/
-
-/-! ### §I-d THE DRIVER A ONE-BIT-RECORD MEASURING LANE OWES -/
+/-! ### §I-d The driver a one-bit-record measuring lane owes -/
 
 /-- **TWO BRANCHES DIFFERING BY AN `X` ON A FORGOTTEN WIRE.**  Needs NO fact about the
     record wire's own state, and works at ANY position of that wire inside the rest-set — which is
@@ -657,7 +620,7 @@ theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < di
   exact pure_flip_ne dim u hu
 
 
-/-! ## §J `gadgetPaper` — THE ROW, AT GENERIC `n`
+/-! ## §J `gadgetPaper` — the row, at generic `n`
 
 ONE `qparmspec_def` LINE IS MISSING FROM `FormalRV/QParamSpec/Basis/Primer/Proof.lean` — the
 lane is bound but this block is not.  It is the first line below, verbatim. -/
@@ -688,7 +651,7 @@ theorem gadgetPaper_ensures_shape : gadgetPaperReq.ensures = some { ket := gpKet
 theorem gadgetPaper_ensures_is_not_a_writer :
     (gadgetPaperReq.ensures.bind Assertion.asWriter).isSome = false := rfl
 
-/-! ### §J-a THE LOWERING, PINNED -/
+/-! ### §J-a The lowering, pinned -/
 
 /-- **`gpChanN` IS THE CORPUS'S OWN LOWERING** — `rfl`, at TWO independent points, so the
     family is not fitted to one instance. -/
@@ -739,7 +702,7 @@ theorem setAt_self (g : BasisFn) (u : Nat) (b : Bool) : setAt g u b u = b := by 
 -- `Core/GateDecompositions.lean`): every leg of the parsed state reads `|0⟩` on a wire no leg
 -- writes — which is exactly what `gp_runN` demands.
 
-/-! ### §J-c THE ROW -/
+/-! ### §J-c The row -/
 
 section Row
 variable (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Nat)
@@ -953,7 +916,7 @@ theorem gadgetPaper_row_is_about_the_corpus_circuit :
   ⟨gp_lower_pin1, gadgetPaper_row_is_satisfiable⟩
 
 
-/-! ## §K THE NEGATIVE CONTROL — THE **STRICT** ARM IS FALSE OF THIS VERY CHANNEL
+/-! ## §K The negative control — the strict arm is false of this very channel
 
 A row that passed BOTH arms would prove the change bought nothing.  This is not a numerical
 measurement: it is a theorem that `gadgetPaper`'s channel CANNOT satisfy `specTriple`'s current

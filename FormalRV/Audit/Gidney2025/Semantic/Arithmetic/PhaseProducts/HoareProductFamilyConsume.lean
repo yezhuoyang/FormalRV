@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductF
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 
 /-!
-Consume supplied local product rows on finite coherent families, preserving repeated-label
-interference. Parsed field equalities and guard/binder instantiation remain with source callers.
+# Local product rows on finite coherent families
+
+This module consumes supplied local product rows on finite coherent families, preserving repeated-label
+interference: the fiber amplitude `fiberAmp` and the prepared family, then `compute_on_family`,
+`release_on_marginal` and `release_on_family`. Parsed field equalities and guard and binder instantiation
+remain with the source callers.
 -/
 
 set_option autoImplicit false

@@ -1,13 +1,16 @@
 import FormalRV.QParamSpecSys.CallLeases.LifetimeInputOrder
 import FormalRV.QParamSpecSys.CallMemory.WholeAllocationRelease
 
-/-! Local ownership replacement for the canonical lifetime interpreter.
+/-!
+# Local ownership selection for the lifetime interpreter
 
-A selection accounts for every incoming and outgoing lease. Omitted leases keep their complete
-readiness information and must be disjoint from every touched identity, including fresh factory
-workspace. Only the selected leases enter the local transition. Joining selections permits a
-balanced, shared representation without replaying unchanged allocations at each instruction.
-The conclusion is execution of `Lifetimes.run`, with exact peak and chronological clock.
+This module gives local ownership replacement for the canonical lifetime interpreter. A `Selection`
+accounts for every incoming and outgoing lease. Omitted leases keep their complete readiness information
+and must be disjoint from every touched identity, including fresh factory workspace; only the selected
+leases enter the local transition. Joining selections (`join`) permits a balanced, shared representation
+without replaying unchanged allocations at each instruction. A `Derivation` is built with `nil`,
+`single`, `block`, `append`, `transport` and `rebase`, and its conclusion is execution of
+`Lifetimes.run` with exact peak and chronological clock (`exists_run`, `closed_run`).
 -/
 namespace FormalRV.QParamSpecSys.LifetimeSelection
 open FormalRV.System.SysProg Lifetimes LifetimeFrame LifetimeLeaseRefinement

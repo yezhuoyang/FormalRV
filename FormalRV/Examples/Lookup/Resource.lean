@@ -1,85 +1,56 @@
-/-
-  FormalRV.Examples.Lookup.Resource — **THE `R` COUNT COLUMN OF `FormalRV/QParamSpec/Lookup.lean`, ∀ `d`.**
-
-  ## What lands here
-
-  `lookup_R_count_holds : ∀ d tbl, lookup_R_count d tbl` — the `R_holds` field of
-  `LookupObligations`, at EVERY address width, EVERY table, EVERY word width and EVERY layout.
-  With it, `lookupSpec_fourSlotsFilled` becomes `lookupSpec_fiveSlotsFilled` (§6).
-
-  ## WHY THIS COULD NOT BE `rfl`, AND WHY THAT IS THE WHOLE DIFFICULTY
-
-  DJ's, Grover's and MeasAdder's `R_holds` all open with a `rfl`:
-  `Circ.costSym (Circ.pevalAt …) = some ce` for ONE literal `ce`, because those three programs call
-  NON-RECURSIVE gadgets, so `Circ.pevalAt` reaches its fixpoint in a bounded number of passes
-  whatever the parameters are.  **Lookup is the one lane where that is false.**
-  `unaryQROMSegCoh` recurses on `d`, and `FormalRV/QParamSpec/Lookup.lean` §6 puts `d` in `rknown`
-  precisely so `Circ.peval1` can FOLD the recursion guard — which means the partially evaluated
-  term is a TREE OF DEPTH `d` whose `CostExpr` has `2^d` leaves.  At symbolic `d` there is no
-  literal `ce` to write down and the kernel cannot reduce anything.
-
-  ⇒ `Lookup.lean` §11 residual (a) records the consequence as *"`lookupSpec` is a FAMILY indexed by
-  `(d, tbl)`; ∀-parametricity in `d` is recovered by quantifying over the family"*, and §10 states
-  that quantified reading as `lookup_R_count_at_every_d`.  **This file proves it**
-  (`lookup_R_count_at_every_d_holds`), so the family reading is no longer a hypothesis.
-
-  ## The three pieces, and why each exists
-
-  1. **`Reach` / `ConvC` (§2) — a convergence algebra for `Circ.pevalAt`.**
-     `Circ.pevalAt` is a WHOLE-TREE fixpoint loop (`GateLang.lean:958`), not a per-call fuel: it
-     runs `Circ.peval1` over the entire term and STOPS EARLY the moment no `.call` remains.  So it
-     does NOT distribute over `⨾`: `pevalAt f (A ⨾ B) = pevalAt f A ⨾ pevalAt f B` is FALSE in
-     general, because the early stop freezes a call-free side while the other side keeps folding.
-     `Reach n c z` carries exactly the missing hypothesis — *`z` is a `peval1` FIXPOINT and every
-     fuel `≥ n` takes `c` to `z`* — and `Reach.seq` is then true and provable.  `ConvC` puts the
-     `CostExpr` on top, existentially quantified over `z`, so the induction never has to NAME the
-     expanded circuit.
-     `Reach.pred` is the load-bearing lemma; its `hasCall c = false` branch is where the fixpoint
-     hypothesis is actually spent.
-
-  2. **`seg_ConvC` (§3) — the induction on the `unaryQROMSegCoh` recursion, on the `R` rail.**
-     The sibling of `FormalRV/QParamSpec/LookupStructure.lean`'s `segCall_OKb`, which runs the same
-     induction on the `elabAt` rail for the SYNTACTIC guards.  Same `∀ e` extra-fuel
-     generalisation, and the same 12 argument EXPRESSIONS — not literals.  `Circ.peval1`
-     substitutes expressions, which is exactly why the shipped `CostExpr` still contains
-     `.var "d"` inside its table indices (`Lookup.lean` §6's `rknown_must_carry_d`).
-     `segBodyE` is pinned to the frozen gadget by `segCohE_defines` (`rfl`), exactly as
-     `segCoh_defines` pins `segBody`: a drift in `GidneyPrograms.unaryQROMSegCoh` is a build error,
-     not a silent lookalike.
-
-  3. **`segCE_eval` (§4) — the value.**  ONE `CostExpr`, evaluated at an ABSTRACT word width and an
-     ABSTRACT layout.  Two fold lemmas are IMPORTED, not re-derived: `FormalRV.Examples.DJ.Spec.foldl_guard_cost` (the
-     leaf's masked fold — the lemma Grover's `xMaskCE_eval` uses) and `FormalRV.Examples.DJ.Spec.cost_add_eq`.
-     `filter_rev_len` is the one new arithmetic fact, and it is about the PROGRAM rather than the
-     counter: the leaf loop reads bit `W-1-j`, so its `filter` runs over the REVERSED window, and
-     the count is unchanged only because `(List.range n).map (n-1-·) = (List.range n).reverse`
-     (`range_map_rev`).
-
-  **NOTHING HERE MENTIONS `BaseCom`, `c_eval`, `pureOf` OR A MATRIX.**  `R` stays the independent
-  column `SPEC_NORM.md` §5 requires and `Lookup.lean` §6's header claims.
-
-  ## WHAT IS *NOT* HERE, AND WHY
-
-  `lookupRdepth` (`R_depth_holds`) is NOT discharged, and it is a different kind of problem.
-  `Lookup.lean` §6 already records that this field goes through `elabAt`, not `pevalAt`; the
-  consequence is that its object is a GROUND circuit whose leaf loop has been unrolled `W` times,
-  and `Layering.layerWidths` runs an ASAP scheduler over an `Array Nat` of size
-  `Circ.wireBound + 1`, writing at wire indices that are ∀-quantified here (`addrBase`, `ancBase`,
-  `posBase`, `posStride`, `ctrl`).  A proof must therefore simulate `Array.modify` at SYMBOLIC
-  indices through a `2^d`-node tree — a state-machine induction, not a fold, and nothing in this
-  file's algebra reaches it.  Stated as the blocker rather than attempted.
-
-  And discharging `R` does not make Lookup close: `hS` is UNPROVED at every point.
-  This paragraph read *"`hS` is PROVED uninhabited at `(d, tbl) = (1, demoTbl)`
-  (`LookupStructure.lookupS_holds_is_refuted_at_demoTbl`)"* until 2026-08-20, and it was correct of
-  the `lookupS`-shaped hypothesis this file used to take.  The `S` obligation is now
-  `lookupS_recorded` (`Lookup.lean` §4-bis) — CORRECT AND OPEN, where it was FALSE — so that
-  refutation no longer bites here.  §6 below says so at the slot-pin.
-
-  No `sorry`, no `axiom`, no `decide`, no `native_decide`.
--/
 import FormalRV.Examples.Lookup.Structure
 import FormalRV.Examples.DJ.GadgetSpec
+
+/-!
+# Lookup's `R` count column at every depth
+
+This module proves `lookup_R_count_holds : ∀ d tbl, lookup_R_count d tbl`, the resource field of
+`LookupObligations` at every address width, table, word width and layout, and the quantified reading
+`lookup_R_count_at_every_d_holds`. Since `unaryQROMSegCoh` recurses on `d`, the partially evaluated program is a
+tree of depth `d` and the count cannot be computed by `rfl`; the file introduces the convergence algebra `Reach`
+and `ConvC` for `Circ.pevalAt` (with `Reach.seq` and `ConvC.seq`), proves `seg_ConvC` by induction on the
+recursion, and evaluates the resulting `CostExpr` with `segCE_eval`. It then fills the record as
+`lookupSpec_fiveSlotsFilled` (`hR_discharged`) and notes the degenerate `d = 0` case
+(`lookup_S_at_d_zero_is_vacuous`).
+
+## Why the count is not `rfl`
+
+DJ's, Grover's and MeasAdder's `R_holds` open with `rfl` on one literal `CostExpr`, because those
+programs call non-recursive gadgets and `Circ.pevalAt` reaches its fixpoint in a bounded number of
+passes. Lookup's `GadgetSpec.lean` §6 puts `d` in `rknown` so that `Circ.peval1` folds the recursion
+guard of `unaryQROMSegCoh`; the partially evaluated term is then a tree of depth `d` whose
+`CostExpr` has `2^d` leaves, and at symbolic `d` there is no literal to write down.
+
+## Proof structure
+
+1. §2, `Reach` / `ConvC`. `Circ.pevalAt` is a whole-tree fixpoint loop that stops as soon as no
+   `.call` remains, so it does not distribute over `⨾` (the early stop freezes a call-free side).
+   `Reach n c z` says `z` is a `peval1` fixpoint and every fuel `≥ n` takes `c` to `z`; with it
+   `Reach.seq` holds. `ConvC` puts the `CostExpr` on top, existential over `z`, so the induction
+   never names the expanded circuit. `Reach.pred` is the load-bearing lemma.
+2. §3, `seg_ConvC`. The induction on the recursion, on the `R` rail: the sibling of `segCall_OKb`
+   (`Structure.lean`, on the `elabAt` rail), with the same `∀ e` extra-fuel generalisation and the
+   same 12 argument expressions, not literals. Because `Circ.peval1` substitutes expressions, the
+   resulting `CostExpr` still contains `.var "d"` in its table indices (`rknown_must_carry_d`).
+   `segBodyE` is pinned to the frozen gadget by `segCohE_defines` (`rfl`), so a drift in the gadget
+   is a build error.
+3. §4, `segCE_eval`. One `CostExpr` evaluated at an abstract word width and layout, reusing
+   `FormalRV.Examples.DJ.Spec.foldl_guard_cost` and `FormalRV.Examples.DJ.Spec.cost_add_eq`. The
+   leaf loop reads bit `W-1-j`, so its `filter` runs over the reversed window; `filter_rev_len`
+   (via `range_map_rev`) shows the count is unchanged.
+
+Nothing here mentions `BaseCom`, `c_eval`, `pureOf` or a matrix: `R` stays the independent column
+required by `FormalRV/QParam/SPEC_NORM.md`.
+
+## Scope
+
+`lookupRdepth` (`R_depth_holds`) is not discharged. It goes through `elabAt`: its object is a ground
+circuit with the leaf loop unrolled `W` times, and `Layering.layerWidths` runs an ASAP scheduler
+over an `Array Nat` written at wire indices that are ∀-quantified here, which needs a state-machine
+induction through a `2^d`-node tree rather than a fold. Discharging `R` does not close Lookup: the
+`hS` slot (`lookupS_recorded`) is unproved at every point.
+-/
+
 namespace FormalRV.Examples.Lookup.Spec
 open FormalRV.QParamSpec
 open FormalRV.Shor.Program.GateLang
@@ -128,7 +99,7 @@ theorem segCohE_defines (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) :
   ⟨_, rfl, rfl⟩
 
 
-/-! ## §2. THE CONVERGENCE ALGEBRA FOR `Circ.pevalAt` -/
+/-! ## §2. The convergence algebra for `Circ.pevalAt` -/
 
 section Conv
 variable (aenv : ArrEnv) (known : VarEnv)
@@ -260,7 +231,7 @@ theorem ConvC.seq {n : Nat} {A B : Circ} {ca cb : CostExpr}
 end Conv
 
 
-/-! ## §3a. THE `peval1` STEP LEMMAS -/
+/-! ## §3a. The `peval1` step lemmas -/
 
 section Step
 variable (aenv : ArrEnv) (known : VarEnv)
@@ -328,7 +299,7 @@ theorem peval1_segBodyE_succ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) (d 
 end Step
 
 
-/-! ## §3b. THE SYMBOLIC COST OF THE TREE, AND THE INDUCTION ON THE RECURSION -/
+/-! ## §3b. The symbolic cost of the tree, and the induction on the recursion -/
 
 def segCE : Nat → GExpr → GExpr → GExpr → GExpr → CostExpr
   | 0, _, a1, a9, a10 =>
@@ -397,7 +368,7 @@ theorem seg_ConvC (hj : (known.map (·.1)).contains "j" = false) :
 end Induction
 
 
-/-! ## §3c. THE WHOLE PROGRAM -/
+/-! ## §3c. The whole program -/
 
 section Whole
 variable (aenv : ArrEnv) (known : VarEnv)
@@ -436,7 +407,7 @@ theorem lookup_ConvC (hj : (known.map (·.1)).contains "j" = false) (d e : Nat)
 end Whole
 
 
-/-! ## §4. THE VALUE OF THE SYMBOLIC COST -/
+/-! ## §4. The value of the symbolic cost -/
 
 /-- `∑_{k < n} g k`, on lists — the shape the tree's leaf-order fold produces. -/
 def rangeSum (n : Nat) (g : Nat → Nat) : Nat := ((List.range n).map g).sum
@@ -578,7 +549,7 @@ theorem segCE_eval
 end Eval
 
 
-/-! ## §5. `R_holds`, DISCHARGED -/
+/-! ## §5. `R_holds`, discharged -/
 
 theorem foldl_add_eq_sum : ∀ (l : List Nat) (a : Nat), l.foldl (· + ·) a = a + l.sum := by
   intro l
@@ -626,19 +597,13 @@ theorem lookup_R_count_at_every_d_holds : lookup_R_count_at_every_d :=
   fun d tbl _ _ => lookup_R_count_holds d tbl
 
 
-/-! ## §6. THE SLOT-PIN — FIVE OF SEVEN FIELDS SUPPLIED
+/-! ## §6. The slot-pin — five of seven fields supplied
 
-**THIS DOES NOT MAKE LOOKUP CLOSE, AND SAYING SO IS THE POINT OF THE NOTE.**  `hS` here
-is the SAME hypothesis `lookupSpec_fourSlotsFilled` takes, and it is UNPROVED at every point.  It
-is exactly one slot better than its predecessor and no better than that.
-
-**AND UNTIL 2026-08-20 IT WAS WORSE THAN UNPROVED — IT WAS REFUTED.**  This note read:
-*"`LookupStructure.lookupS_holds_is_refuted_at_demoTbl` PROVES it uninhabited at
-`(d, tbl) = (1, demoTbl)`.  So this is still a function that cannot be applied at that index."*
-That was true and it made the whole slot-pin — and `lookup_A_holds_of_S`'s discharge of `A_holds`
-inside it — VACUOUS.  `hS` now carries `lookupS_recorded` (`Lookup.lean` §4-bis), the record-sliced
-reading Gidney's X-basis release can actually meet, and the refutation no longer applies to it.
-The `S` line is still OPEN; it is now open rather than false. -/
+This does not make Lookup close.  `hS` here is the same hypothesis `lookupSpec_fourSlotsFilled`
+takes, and it is unproved at every point; this is one slot better than that and no better.  `hS`
+carries `lookupS_recorded` (`Examples/Lookup/GadgetSpec.lean` §4-bis), the record-sliced reading
+Gidney's X-basis release can meet, so the refutation `LookupStructure.lookupS_holds_is_refuted_at_demoTbl`
+(of the rank-one `lookupS`) does not apply to it.  The `S` line is open, not false. -/
 noncomputable def lookupSpec_fiveSlotsFilled (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
@@ -661,34 +626,26 @@ theorem hR_discharged (d : Nat) (tbl : List Nat) :
         lookupProg) = some ce ∧ lookupRcount d tbl ce :=
   lookup_R_count_holds d tbl
 
-/-! ## §6-bis. THE ONE INDEX AT WHICH `hS` *IS* INHABITED — AND WHY TAKING IT WOULD BE
-FRAUD
+/-! ## §6-bis. The one index at which `hS` *is* inhabited, and why it is worthless
 
-A reader looking for an index where the record DOES close will find exactly one, and it
-is the degeneracy `LookupW.hd` exists to exclude: at `d = 0` the premise `lookupW 0 tbl dim env`
-is FALSE at every `dim` and every `env`, so `hS` is inhabited VACUOUSLY and asserts nothing.
+The only index where the record closes is the degeneracy `LookupW.hd` exists to exclude: at
+`d = 0` the premise `lookupW 0 tbl dim env` is false at every `dim` and every `env`, so `hS` is
+inhabited vacuously and asserts nothing.
 
-**THIS SECTION OPENED WITH `lookupS_holds_is_refuted_at_demoTbl` UNTIL 2026-08-20, AND
-THAT SENTENCE IS RETIRED WITH THE CLAUSE IT WAS ABOUT.**  It read: *"`lookupS_holds_is_refuted_at_demoTbl`
-shows `hS` is UNINHABITED at `(d, tbl) = (1, demoTbl)`."*  True of the OLD `hS` (`lookupS`); the
-`hS` above is `lookupS_recorded` and no refutation of it exists at the shipped lowering.
-**THE `d = 0` TRAP BELOW IS UNCHANGED AND IS THE REASON THIS SECTION SURVIVES.**  The `S` field
-moved, the vacuity at `d = 0` did not: `lookupW_at_d_zero_is_empty` is a statement about the
-PREMISE and is blind to which postcondition sits under it.  ⇒ an inhabited Lookup `GadgetSpec`
-obtained at `d = 0` is still worth nothing, whichever `S` it carries.  That the CORRECTED `S`
-line has content at `d ≥ 1` is a separate fact and it is proved separately, by the negative control
-`Lookup.lean`'s `lookupS_recorded_fails_at_the_old_lowering` at `(d, tbl) = (1, demoTbl)`, an index
-`lookupW_is_inhabited` admits.
+No refutation of `lookupS_recorded` exists at the shipped lowering.  The `d = 0` trap below
+concerns the premise: `lookupW_at_d_zero_is_empty` is blind to which postcondition sits under it,
+so an inhabited Lookup `GadgetSpec` obtained at `d = 0` is worth nothing, whichever `S` it carries.
+That `lookupS_recorded` has content at `d ≥ 1` is a separate fact, proved separately by the
+negative control `lookupS_recorded_fails_at_the_old_lowering` (`Examples/Lookup/GadgetSpec.lean`)
+at `(d, tbl) = (1, demoTbl)`, an index `lookupW_is_inhabited` admits.
 
-It is proved here rather than left implicit for one reason: `lookupSpec_fiveSlotsFilled 0 tbl`
-now needs only `lookupRdepth 0 tbl`, and `lookupRdepth 0 tbl` is the EASY case of the depth
-obligation — at `d = 0` the elaborate contains no `CCX` at all, so `layerWidths` is `[]`,
-`toffoliDepth = 0 = 2^0 - 1` and `maxLayerWidth = 0 ≤ 1` hold for a completely uninformative
-reason (`Lookup.lean` §11 item 7 is the same trap, on the other side).  ⇒ **an inhabited
-`GadgetSpec` for Lookup is reachable at `d = 0` and would be worth nothing.**  Anyone assembling
-one must state that; this section is the statement.  `d_zero_is_a_real_degeneracy`
-(`Lookup.lean` §8) is the independent evidence that `d = 0` is a degeneracy of the PROGRAM and not
-merely of the precondition. -/
+It is proved here rather than left implicit because `lookupSpec_fiveSlotsFilled 0 tbl` needs only
+`lookupRdepth 0 tbl`, the easy case of the depth obligation — at `d = 0` the elaborate contains no
+`CCX` at all, so `layerWidths` is `[]`, and `toffoliDepth = 0 = 2^0 - 1` and
+`maxLayerWidth = 0 ≤ 1` hold for an uninformative reason.  So an inhabited `GadgetSpec` for Lookup
+is reachable at `d = 0` and would be worth nothing; this section states that.
+`d_zero_is_a_real_degeneracy` (`Examples/Lookup/GadgetSpec.lean` §8) is the independent evidence
+that `d = 0` is a degeneracy of the program and not merely of the precondition. -/
 theorem lookup_S_at_d_zero_is_vacuous (tbl : List Nat) : lookup_S 0 tbl := by
   intro dim env hw
   obtain ⟨W, addrBase, ancBase, posBase, posStride, ctrl, _, hW⟩ := hw
@@ -702,7 +659,7 @@ theorem lookupW_at_d_zero_is_empty (tbl : List Nat) (dim : Nat) (env : VarEnv) :
   obtain ⟨W, addrBase, ancBase, posBase, posStride, ctrl, _, hW⟩ := hw
   exact absurd hW.hd (by omega)
 
-/-! ## §7. VERIFIER GATE -/
+/-! ## §7. Verifier gate -/
 
 #print axioms segCohE_defines
 #print axioms seg_ConvC

@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepFirstMarginal
 
 /-!
-Fourth-loop step: the second lookup's output of an admitted label meets the comparator cells and
-the second readout's admission; admission of the actual mixed state follows from its marginal.
+# Fourth-loop step: second lookup output and readout admission
+
+This module shows that the fourth-loop step's second lookup output of an admitted label meets the comparator
+cells and the second readout's admission (`lookup2_output_meets`, with `out2` the output label), and that
+admission of the actual mixed state follows from its marginal (`supported_readout`).
 -/
 
 set_option autoImplicit false

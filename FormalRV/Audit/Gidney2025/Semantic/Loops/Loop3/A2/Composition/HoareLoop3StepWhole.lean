@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepBack
 
 /-!
-The whole forward third-loop step on a coherent input family, from its callees' parsed rows:
-the output's saved record is classical, and each reading of it, with the local record band
-forgotten, is half of the pure family carrying the saved-sign phase and the step's output labels.
-The readout readings sum out: each carries the uniform weight `(1/2)^(ell+1)`.
+# Whole forward third-loop step on a coherent family
+
+This module proves `step_channel`: the whole forward third-loop step on a coherent input family, from its
+callees' parsed rows. The output's saved record is classical, and each reading of it, with the local
+record band forgotten, is half of the pure family carrying the saved-sign phase and the step's output
+labels `outL`. The readout readings sum out, each carrying the uniform weight `(1/2)^(ell+1)`.
+`StepIn` names the clean input cells the channel reads, and `mid_supported` shows that a positive state
+whose subtraction marginal is an admitted family is supported on admitted labels.
 -/
 
 set_option autoImplicit false

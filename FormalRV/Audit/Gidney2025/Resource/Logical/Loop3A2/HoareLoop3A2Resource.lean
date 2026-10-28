@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Loop3
 import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2Cost
 
-/-! Bind the repaired body's cost directly to all five canonical source claims. -/
+/-!
+# Third-loop A2 repair: the body's cost against the source claims
+
+This module binds the repaired body's cost directly to all five canonical source claims of the third-loop
+step: it pins the source row and its `resource` shape (`definitions`, `source_row`, `resource_shape`),
+defines the claimed vector `count` with `count_eq` and `count_parsed`, and proves `column`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

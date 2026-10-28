@@ -1,11 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.SemanticCorrectness
-  Part 1/4: the reverse-cascade semantic-correctness assembly — the K-inductive
-  read/target reductions, the j=0/j=1/j>=2 cases, the headline
-  `gidney_classical_action_with_reverse`, `Gidney.post_full_reverse_invariant_holds`,
-  and the RSA-2048 T-count examples. (One of the two headlines; the patched
-  carry-clearance backbone is `CarryClearanceBackbone`.)
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -15,6 +7,20 @@ import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDecideWitnesses
 
+/-!
+# Semantic correctness of the Gidney adder with its reverse cascade
+
+This module proves that forward, final-CX and reverse cascades together compute the classical sum. The
+headline `gidney_classical_action_with_reverse` states that for `1 < n` and `a b < 2^n` every target bit
+`i < n` of the resulting state equals `adder_sum_bit_classical a b i`; it is assembled from the cases
+`j = 0`, `j = 1` and `gidney_classical_action_with_reverse_target_geq_2`. The read-side cases
+`gidney_classical_action_with_reverse_read_0`, `_read_1` and `_read_geq_2`, built on
+`gidney_propagation_reverse_at_read_eq_interior_reverse`, show that each read bit returns to `a.testBit j`,
+and `Gidney.post_full_reverse_invariant_holds` combines both sides into the full post-reverse invariant.
+Examples instantiate the faithful adder's T-count at the RSA-2048 size `q_A = 33` (462). The patched
+carry-clearance results are in `CarryClearanceBackbone`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -22,7 +28,7 @@ open FormalRV.PaperClaims
 open FormalRV.BQCode
 
 /-- **Propagation reverse at read_j reduces to interior_reverse(j-1)**
-    (2026-05-14 tick, read-side analog of line ~5488 target version).
+    (read-side analog of `gidney_propagation_reverse_at_target_eq_interior_reverse`).
     For j ∈ [2, K], propagation_reverse(K) g (read_idx j) equals
     interior_reverse(j-1) g (read_idx j). Same induction-on-K +
     case-split structure as target version, with read_idx in place
@@ -116,8 +122,8 @@ theorem gidney_classical_action_with_reverse_target_geq_2
     (hjeq ▸ (h_inv j (by omega)).2.2 :
       f (target_idx ((j - 1) + 1)) = xor (a.testBit ((j - 1) + 1)) (b.testBit ((j - 1) + 1)))
 
-/-- **First-bit reverse preserves read_0** (2026-05-14 tick). Mirror of
-    `_preserves_target_0` at line 4933. first_bit_reverse modifies
+/-- **First-bit reverse preserves read_0**. Mirror of
+    `gidney_first_bit_reverse_preserves_target_0`. first_bit_reverse modifies
     {target_1, read_1, carry_0} = {4, 3, 2}; read_idx 0 = 0 ≠ any. -/
 theorem gidney_first_bit_reverse_preserves_read_0 (f : Nat → Bool) :
     gidney_first_bit_reverse_post_state f (read_idx 0) = f (read_idx 0) := by
@@ -127,11 +133,11 @@ theorem gidney_first_bit_reverse_preserves_read_0 (f : Nat → Bool) :
   unfold gidney_first_bit_reverse_post_state
   rw [update_neq _ _ _ _ h3, update_neq _ _ _ _ h2, update_neq _ _ _ _ h1]
 
-/-- **Headline j=0 read case PROVEN parametrically over n** (2026-05-14
-    tick, read-side analog of `_with_reverse_target_0` at line 5296).
+/-- **Headline j=0 read case, parametric over n** (read-side analog of
+    `gidney_classical_action_with_reverse_target_0`).
     Uses `gidney_full_reverse_eq_first_rev_low` (since read_idx 0 = 0 < 5)
-    to reduce to first_bit_reverse, then the just-proven
-    `_first_bit_reverse_preserves_read_0` frame, then the
+    to reduce to first_bit_reverse, then the
+    `gidney_first_bit_reverse_preserves_read_0` frame, then the
     `post_forward_final_cx_invariant` at j=0 simplification
     `xor a_0 (Adder.carry false 0 a b) = xor a_0 false = a_0`. -/
 theorem gidney_classical_action_with_reverse_read_0
@@ -148,10 +154,11 @@ theorem gidney_classical_action_with_reverse_read_0
         (by omega)).2.1]
   simp [Adder.carry]
 
-/-- **Headline j=1 read case PROVEN parametrically over n** (2026-05-14 tick,
-    read-side analog of `_with_reverse_target_1` at line 5317). Uses
+/-- **Headline j=1 read case, parametric over n** (read-side analog of
+    `gidney_classical_action_with_reverse_target_1`). Uses
     `gidney_full_reverse_eq_first_rev_low` (read_idx 1 = 3 < 5) to reduce
-    to first_bit_reverse, then Iter 194's `.2.1` directly gives
+    to first_bit_reverse, then the `.2.1` component of
+    `gidney_first_bit_reverse_preserves` directly gives
     `first_bit_reverse f (read_idx 1) = a.testBit 1`. -/
 theorem gidney_classical_action_with_reverse_read_1
     (n a b : Nat) (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n) :
@@ -171,11 +178,11 @@ theorem gidney_classical_action_with_reverse_read_1
     (h_inv 0 (by omega)).2.2 (h_inv 0 (by omega)).1
     (h_inv 1 (by omega)).2.1 (h_inv 1 (by omega)).2.2).2.1
 
-/-- **Read-side analog of `_with_reverse_target_geq_2`** (2026-05-14 tick).
+/-- **Read-side analog of `_with_reverse_target_geq_2`**.
     For j ∈ [2, n-1], the read_j position after the full forward+CX+reverse
     cascade equals `a.testBit j`. Same proof structure as the target version,
     using the read-side parametric `_at_read_eq_interior_reverse` and the
-    read component (`.2.1`) of Iter 195's `_post_state_in_bits`, with XOR
+    read component (`.2.1`) of `gidney_interior_bit_reverse_post_state_in_bits`, with XOR
     cancellation `xor (xor a_j c_j) c_j = a_j`. -/
 theorem gidney_classical_action_with_reverse_read_geq_2
     (n a b : Nat) (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n)
@@ -233,14 +240,11 @@ theorem gidney_classical_action_with_reverse_assembled
       exact gidney_classical_action_with_reverse_target_geq_2 n a b
               hn ha hb (j + 2) (by omega) hi'
 
-/-- **HEADLINE — Iter 191's restated headline, NOW PROVEN (Iter 213,
-    2026-05-13)**. The parametric semantic-correctness theorem with
-    the REVERSE cascade. The Gidney ripple-carry adder is now Verified
-    per CLAUDE.md taxonomy.
-
-    Note: this theorem statement was originally drafted at line ~4605
-    as `TODO_gidney_classical_action_with_reverse` (sorried, Iter 191).
-    Iter 213 derives it via `gidney_classical_action_with_reverse_assembled`. -/
+/-- **Headline: semantic correctness of the Gidney adder**. The
+    parametric semantic-correctness theorem with the reverse cascade:
+    for `1 < n` and `a b < 2^n`, every target bit `i < n` after
+    forward + final-CX + reverse equals `adder_sum_bit_classical a b i`.
+    Derived from `gidney_classical_action_with_reverse_assembled`. -/
 theorem gidney_classical_action_with_reverse (n a b : Nat)
     (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n) :
     ∀ i, i < n →
@@ -251,14 +255,14 @@ theorem gidney_classical_action_with_reverse (n a b : Nat)
       = adder_sum_bit_classical a b i :=
   gidney_classical_action_with_reverse_assembled n a b hn ha hb
 
-/-! ### Direct cascade target (relocated 2026-05-14 to clear forward refs)
+/-! ### Direct cascade target
 
-    Moved here from earlier in the file. This theorem uses both
-    `gidney_propagation_reverse_eq_first_rev_low` (above, line ~5248)
-    and `gidney_propagation_reverse_at_target_eq_interior_reverse`
-    (above, line ~5481), so it must live after both. -/
+    The cascade target at K = n - 1, by a case split on `j` with
+    `gidney_propagation_reverse_eq_first_rev_low` (j = 1) and
+    `gidney_propagation_reverse_at_target_eq_interior_reverse` /
+    `gidney_propagation_reverse_at_read_eq_interior_reverse` (j > 1). -/
 
-/-- **Direct (non-K-inductive) cascade target** (2026-05-14 tick).
+/-- **Direct (non-K-inductive) cascade target**.
     For register width `n ≥ 2`, the parametric `propagation_reverse(n-1)`
     applied to the post-final-CX state produces a state satisfying
     `Gidney.reverse_step_invariant (n - 1) n a b _`.
@@ -266,12 +270,14 @@ theorem gidney_classical_action_with_reverse (n a b : Nat)
     **Proof structure**: case-split on `j` in the predicate quantifier:
     - `j = 1`: use `gidney_propagation_reverse_eq_first_rev_low` to
       reduce propagation_reverse(n-1) at target_idx 1 / read_idx 1
-      to first_bit_reverse, then Iter 194's
+      to first_bit_reverse, then
       `gidney_first_bit_reverse_preserves` closes both, with the
       target side using `sumfb_eq_testBit_add` for the XOR identity.
-    - `1 < j ≤ n - 1`: TODO_case_j_gt_1 — use
-      `gidney_propagation_reverse_at_target_eq_interior_reverse` to
-      reduce to interior_reverse(j-1), then Iter 201. -/
+    - `1 < j ≤ n - 1`: use
+      `gidney_propagation_reverse_at_target_eq_interior_reverse` (and
+      its read-side analog) to reduce to interior_reverse(j-1), then
+      `gidney_interior_bit_reverse_computes_sum` for the target and
+      `gidney_interior_bit_reverse_post_state_in_bits` for the read. -/
 theorem Gidney.reverse_step_invariant_n_minus_1_after_propagation_reverse
     (n a b : Nat) (hn : 1 < n) (_ha : a < 2^n) (_hb : b < 2^n)
     (input : Nat → Bool)
@@ -325,29 +331,23 @@ theorem Gidney.reverse_step_invariant_n_minus_1_after_propagation_reverse
             (n - 1) h_K_pos input (read_idx 1) (by unfold read_idx; omega),
           iter194.2.1]
 
-/-! ### Closing composition discharging TODO_post_full_reverse_invariant_holds
+/-! ### Closing composition: the full post-reverse invariant
 
-    Composes the parametric cascade work (target side via existing Iter 213
-    `gidney_classical_action_with_reverse`; read side via the new direct
-    theorem + last_reverse bridging) into the original load-bearing review
-    deliverable. -/
+    Composes the target side (`gidney_classical_action_with_reverse`)
+    and the read side (`gidney_classical_action_with_reverse_read_0`,
+    `_read_1`, `_read_geq_2`) into
+    `Gidney.post_full_reverse_invariant_holds`. -/
 
-/-- **Closing composition** (2026-05-14 tick). For every n ≥ 2 and
-    valid a, b inputs, the full forward + final-CX + reverse cascade
-    state satisfies `Gidney.post_full_reverse_invariant`: every
-    target_j equals sum_j AND every read_j equals a.testBit j.
+/-- **Closing composition**. For every n ≥ 2 and valid a, b inputs,
+    the full forward + final-CX + reverse cascade state satisfies
+    `Gidney.post_full_reverse_invariant`: every target_j equals sum_j
+    and every read_j equals a.testBit j.
 
-    Target side: closed via the existing `gidney_classical_action_with_reverse`
-    (Iter 213 assembly).
+    Target side: `gidney_classical_action_with_reverse`.
 
-    Read side: TODO_read_via_direct — bridge from the new
-    `_n_minus_1_after_propagation_reverse` (which proves the read side
-    for the SIMPLER input `propagation_reverse(n-1) f` without the
-    outer last_reverse layer) to the actual cascade
-    `propagation_reverse(n-1) (last_reverse(n-1) f)`. The bridge
-    requires showing that propagation_reverse is c_{n-1}-independent
-    on read positions (since last_reverse modifies only c_{n-1}).
-    ~30 lines of frame argument, deferred to next tick. -/
+    Read side: a case split on j over
+    `gidney_classical_action_with_reverse_read_0`, `_read_1` and
+    `_read_geq_2`. -/
 theorem Gidney.post_full_reverse_invariant_holds
     (n a b : Nat) (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n) :
     Gidney.post_full_reverse_invariant n a b
@@ -356,12 +356,9 @@ theorem Gidney.post_full_reverse_invariant_holds
           (gidney_forward_faithful_full_post_state n (adder_input_F n a b)))) := by
   intro j hj
   refine ⟨?_, ?_⟩
-  · -- Target side: existing Iter 213 lemma covers all j ∈ [0, n-1].
+  · -- Target side: `gidney_classical_action_with_reverse` covers all j ∈ [0, n-1].
     exact gidney_classical_action_with_reverse n a b hn ha hb j hj
-  · -- Read side: needs the c_{n-1}-independence bridge from the
-    -- direct theorem `_n_minus_1_after_propagation_reverse` to the
-    -- actual `propagation_reverse(n-1) (last_reverse(n-1) f)` form.
-    -- Read side: split on j and apply the three proven cases.
+  · -- Read side: split on j and apply the three proven cases.
     match j, hj with
     | 0,     hj => exact gidney_classical_action_with_reverse_read_0 n a b hn ha hb
     | 1,     hj => exact gidney_classical_action_with_reverse_read_1 n a b hn ha hb
@@ -369,16 +366,10 @@ theorem Gidney.post_full_reverse_invariant_holds
         exact gidney_classical_action_with_reverse_read_geq_2
                 n a b hn ha hb (k + 2) (by omega) hj
 
-/-- **Milestone validation** (2026-05-14 tick): the proven theorem fires
-    correctly on the Iter 182 counterexample case (n=2, a=1, b=1) — the
-    same instance where the original `TODO_gidney_classical_action`
-    was found to be UNPROVABLE as stated. Confirms semantic-correctness
-    closure at the smallest non-trivial input.
-
-    Review hygiene (via `mcp__lean-lsp__lean_verify`, 2026-05-14):
-    `Gidney.post_full_reverse_invariant_holds` depends only on
-    `propext` and `Quot.sound` — Lean's standard foundational axioms.
-    No custom axioms. See `notes/axiom-hygiene.md`. -/
+/-- **Validation at (n=2, a=1, b=1)**: the theorem applies at the
+    instance where forward + final-CX alone does not compute the sum
+    (`gidney_classical_action_unprovable_at_1_plus_1`), the smallest
+    non-trivial input. -/
 example :
     Gidney.post_full_reverse_invariant 2 1 1
       (gidney_full_reverse_post_state 2
@@ -387,13 +378,12 @@ example :
   Gidney.post_full_reverse_invariant_holds 2 1 1
     (by omega) (by omega) (by omega)
 
-/-! ## RSA-2048-scale instantiation: q_A=33 → 462 T-gates (Iter 262, 2026-05-14)
+/-! ## RSA-2048-scale instantiation: q_A=33 → 462 T-gates
 
-    With the adder semantically Verified (Iter 213's
-    `gidney_classical_action_with_reverse`), the parametric T-count
+    With the adder's semantic correctness proved
+    (`gidney_classical_action_with_reverse`), the parametric T-count
     theorem `tcount_gidney_adder_full_faithful_no_measurement` (= 14n)
-    can now be instantiated at the RSA-2048 max adder size q_A = 33
-    to give a verified-correctness cost claim. -/
+    is instantiated at the RSA-2048 max adder size q_A = 33. -/
 
 /-- **RSA-2048 adder T-count = 462** (Iter 262). For the maximum adder
     size in the RSA-2048 Shor's circuit (q_A = 33, qianxu p. 22),

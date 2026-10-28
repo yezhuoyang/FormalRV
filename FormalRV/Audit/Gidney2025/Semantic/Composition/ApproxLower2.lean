@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxLower
 
 /-!
-The parsed call `gApproxModexp(cb)` lowers to its body's lowering, at which the framed
-`gApproxModexp` row holds.
+# Approximate modexp call lowered to the framed row
+
+This module shows that the parsed call `gApproxModexp(cb)` lowers to its body's lowering
+(`approx_call_lower`), at which the framed `gApproxModexp` row holds (`approx_call_row`). `tail_arg`
+evaluates the tail's record base to the base after the primes.
 -/
 
 set_option autoImplicit false

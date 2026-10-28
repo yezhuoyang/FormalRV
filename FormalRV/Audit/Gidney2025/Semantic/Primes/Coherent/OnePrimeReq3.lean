@@ -5,8 +5,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Power
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 
 /-!
-The framed `gOnePrime` row's value clauses, read as numbers at the row's fuel: the second loop's
-window bound, the third loop's power law, and the next prime's dlog bound.
+# Value clauses of the framed `gOnePrime` row
+
+This module reads the framed `gOnePrime` row's value clauses as numbers at the row's fuel `opFuel`: the
+second loop's window bound, the third loop's power law, and the next prime's dlog bound (`op_val`).
 -/
 
 set_option autoImplicit false

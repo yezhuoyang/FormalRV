@@ -3,10 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StepValue
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3ModularValue
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Values
 
-/-! The source table law determines the arithmetic contribution independently
-of the old forward-step semantic binding. Existing declarations retain their names.
-The prime and generator are the context's tables (`T.At c`): `contribution` takes the tables `T`,
-and `modulus_facts` reads `modulus = pAt(i)` as `modulus = T.pr i`. -/
+/-!
+# Arithmetic contribution from the third-loop source table law
+
+The source table law determines the arithmetic contribution. The prime and generator are the context's tables
+(`T.At c`): `contribution` takes the tables `T`, and `modulus_facts` reads `modulus = pAt(i)` as
+`modulus = T.pr i`. `table_agreement` extracts the table premise from the parsed outer row, including every
+executed index and address, and `intended_result` shows that the proved step adds exactly the logical modular
+contribution selected by the outer-loop call.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

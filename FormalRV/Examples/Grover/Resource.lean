@@ -1,57 +1,34 @@
-/-
-  FormalRV.Examples.Grover.Resource —
-  **`Grover.prog` COUNTED ITS `CZ` AS ONE GATE, AND THE ERROR PROPAGATED SIX ROWS.**
-
-  ## The defect
-
-  `mcz`'s body executes exactly ONE controlled-Z in either arm of its compile-time `if n - 2 ≠ 0`.
-  The block declared `clifford: 1`.  The canonical pricer charges `crzCost 0 = 3`
-  (`QParam/GateLang.lean:1726`), so the row was short by `2` at every width — and **every caller
-  carried the same `+1`**:
-
-  | row | declared | measured (`Circ.cost?`, this file, by `rfl`) |
-  |---|---|---|
-  | `mcz`             | `1`                        | `3` — CONSTANT, both arms |
-  | `groverDiffusion` | `4n + 1`                   | `4n + 3` |
-  | `groverOracle`    | `2·zeroBits(n,s) + 1`      | `2·zeroBits(n,s) + 3` |
-  | `groverStep`      | `4n + 2·zeroBits(n,s) + 2` | `… + 6`  (TWO `mcz`s) |
-  | `groverIterate`   | `4n + 2·zeroBits(n,s) + 2` | `… + 6` |
-  | `groverProgram`   | `2n + k·(… + 2)`           | `2n + k·(… + 6)` |
-
-  ## WHY THE REPAIR IS FORCED, THREE WAYS — none of them "the proof would not close"
-
-  1. **MEASURED.**  §2 prices every row against `Circ.cost?` on the REAL parse at four points each,
-     by `rfl`, and §3 re-runs the OLD numbers against those measurements.  `toffoli`/`t` AGREE at
-     every one of those points and are untouched.
-  2. **A PROVED LEMMA IN THE TREE ALREADY SAID SO.**  `FormalRV.Examples.Grover.Spec.mcz_cost` (`Grover.lean:2181`) is a
-     parametric, axiom-clean proof of `cliff := 3` covering both arms, and it prices the phase kick
-     as `crzCost 0 = 3` explicitly.  The `.prog` had been contradicted by a shipped theorem.
-  3. **A SIBLING CORPUS HAD ALREADY BEEN CORRECTED AND PROVED.**
-     `FormalRV/Examples/Grover/GroverLegacy.spec` lines 39–41 record the corrections verbatim
-     (*"mcz corpus `clifford: 1` → 3 (one CZ)"*), its `groverProgram` already reads `+ 6`, and
-     `FormalRV.Examples.Grover.Gadgets.mcz_R_count_parsed` / `oracle_R_count_parsed` discharge those columns.
-     `Grover.prog` simply never got the edit.
-
-  `depth` / `toffdepth` / `width` / `ops` / `qubits` are NOT `specCostOK` keys and are left
-  EXACTLY as declared.  Repairing them by eye would be this same defect in a new place.
-
-  **THE PRICER ITSELF HAS A FILED DEFECT** (`crzCost-undercounts-by-one-rotation`, 2026-08-20,
-  NOT FIXED): the emission is 3 S-class rotations + 2 CNOT, so the honest charge is **5**, not 3.
-  These rows track the SHIPPED pricer.  When it is repaired they move again — to
-  `5 / 4n+5 / 2·zeroBits+5 / +10 / +10` — and §3's guards will catch it, because they are stated
-  against the measurement and not against the numeral.
-
-  ## What is and is not proved here
-
-  §4's columns are PARAMETRIC in `n`: the block is satisfied by the stated `Cost` at every
-  `n = m + 2`.  The link from that `Cost` to the CIRCUIT is pinned at four concrete widths (§2),
-  not parametrically — `FormalRV.Examples.Grover.Spec.mcz_cost` is stated over the HAND-BUILT `groverGenv` and does NOT
-  transport to the corpus parse `grGadgets` by `rfl` (measured: it does not).  A parametric
-  `mcz_cost` over `grGadgets` is the one thing this row still owes, and saying so is the point.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Grover.Proof
+
+/-!
+# Clifford counts of the `Grover.prog` corpus rows
+
+This module checks the `resource` lines of `FormalRV/Examples/Grover/Grover.prog` against the canonical pricer
+`Circ.cost?`, which charges the single controlled-Z of `mcz` as `crzCost 0 = 3` Cliffords, so the rows read
+`mcz` `3`, `groverDiffusion` `4n + 3`, `groverOracle` `2 · zeroBits(n, s) + 3` and `+ 6` per step for the step,
+iterate and program rows. `rfl` pins fix the parsed lines (`mcz_resource_is_the_parse`,
+`diffusion_resource_is_the_parse`); `mcz_is_priced`, `diffusion_is_priced`, `oracle_is_priced` and
+`step_and_iterate_are_priced` price each row with `Circ.cost?` on the parse at four concrete widths, and
+regression guards such as `program_refutes_the_old_form` show that counts charging `mcz` one Clifford
+disagree with that measurement. `mcz_specCostOK` and `diffusion_specCostOK` prove the two columns at every
+width `n = m + 2`, and `mcz_refutes_a_wrong_clifford` and `diffusion_refutes_a_wrong_clifford` show the
+columns can reject; the link from the stated `Cost` to the circuit is pinned only at the concrete widths, not
+parametrically over `grGadgets`.
+
+## Scope
+
+Only the five `specCostOK` keys (`t`, `toff`, `cliff`, `rot`, `meas`) are checked; `depth`, `toffdepth`,
+`width`, `ops` and `qubits` stay as the `.prog` declares them. The parametric
+`FormalRV.Examples.Grover.Spec.mcz_cost` (`cliff := 3` in both arms of `mcz`) is stated over the hand-built
+`groverGenv` and does not transport to the corpus parse `grGadgets` by `rfl`; a parametric `mcz_cost` over
+`grGadgets` is still owed.
+
+The rows track the shipped pricer, which has a known undercount (filed as crzCost-undercounts-by-one-rotation
+at `crzCost` in `FormalRV/QParam/GateLang.lean`): the emitted controlled-Z is three S-class rotations and two
+CNOTs, so the faithful charge is `5`, not `3`. A repaired pricer would move the rows to `5`, `4n + 5`,
+`2 · zeroBits(n, s) + 5` and `+ 10`; the regression guards compare against the measurement, not a numeral.
+-/
+
 open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.Grover.Resource
@@ -64,7 +41,7 @@ open FormalRV.Examples.Grover (grGadgets grDefs)
 
 set_option maxHeartbeats 4000000
 
-/-! ## §1 THE PARSES — THE ANTI-DRIFT PINS
+/-! ## §1 The parses — the anti-drift pins
 
 These are what stop the repair from being silently reverted: if anyone puts `1` back, these
 `rfl`s go RED. -/
@@ -103,7 +80,7 @@ theorem mcz_resource_is_not_empty : czMczR.resource ≠ [] := by
 theorem diffusion_resource_is_not_empty : czDifR.resource ≠ [] := by
   rw [diffusion_resource_is_the_parse]; simp
 
-/-! ## §2 THE MEASUREMENT, IN THE BUILD
+/-! ## §2 The measurement, in the build
 
 Every one of these is `Circ.cost?` on the PARSED corpus env, closed by `rfl` — the kernel does the
 pricing.  They are stated at FOUR points per row and at BOTH `mcz` arms (`n = 2` takes the bare
@@ -232,7 +209,7 @@ theorem program_refutes_the_old_form :
   ∧ 2*5 + 2*(4*5 + 2*2 + 6) = 70 := by
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-/-! ## §4 THE COLUMNS
+/-! ## §4 The columns
 
 These are the SPEC side: the block is satisfied by the stated `Cost`.  The link to the circuit
 is §2, at four widths.  `SExpr.sub` is TRUE subtraction over ℂ; writing the rows at `n = m + 2`
@@ -293,7 +270,7 @@ theorem diffusion_specCostOK (F : Nat) (c : Ctx) (m : Nat)
   · trivial
   · trivial
 
-/-! ### §4a THE COLUMNS CAN REJECT -/
+/-! ### §4a The columns can reject -/
 
 theorem mcz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m + 2) : ℕ) : ℂ))
@@ -305,8 +282,8 @@ theorem mcz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
   rw [← toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- **THE GUARD THAT RE-REFUSES THE NUMBER THAT WAS THERE.**  The block carried
-    `clifford: 1` until 2026-08-25. -/
+/-- **The column rejects `clifford: 1`.**  The `mcz` block's Clifford count is `3`, so the value `1`
+    is refused. -/
 theorem mcz_refutes_the_old_one_as_a_column (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m + 2) : ℕ) : ℂ)) :
     ¬ specCostOK czMczR grDefs F c { cliff := 1 } :=
@@ -330,7 +307,7 @@ theorem diffusion_refutes_the_old_twentyone (F : Nat) (c : Ctx)
     ¬ specCostOK czDifR grDefs F c { cliff := 21 } :=
   diffusion_refutes_a_wrong_clifford F c 3 hn { cliff := 21 } (by decide)
 
-/-! ## §5 THE AXIOM GATE -/
+/-! ## §5 The axiom gate -/
 
 #print axioms mcz_is_priced
 #print axioms diffusion_is_priced

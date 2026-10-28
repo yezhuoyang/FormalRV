@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.Records.ScopedRecordOrigins
 import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceLowering
 
-/-! Accepted scoped lowering constructs record-origin contexts. The erasure equation ties
-every origin tag to the actual returned record family, so parallel lists cannot drift. -/
+/-!
+# Record-origin contexts from scoped lowering
+
+Accepted scoped lowering constructs record-origin contexts. A `Context` lists origin tags together with an
+erasure equation that ties every tag to the actual returned record family, so parallel lists cannot drift. The
+module builds contexts for leaves and generated sequences (`leaf`, `generated`), places them at an offset
+(`placed`), and proves that `Tracks` gives the selected record (`selected`), together with the export and
+suffix facts `leaf_exports`, `generated_suffix` and `placed_prepend`.
+-/
+
 namespace FormalRV.Compile.ScopedRecordContext
 
 open FormalRV.QParamPPM

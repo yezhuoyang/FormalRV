@@ -1,10 +1,15 @@
 import FormalRV.QParamSpecPPM.Resources.ResourceIndexSoundness
 import FormalRV.QParamSpecPPM.Resources.ReservedCostFold
 
-/-! One structural proof for the existing resource-expression emitter on resolved, scoped
-PPM. Every loop uses its actual binder values; branches reserve both alternatives. Unresolved
-calls and synthesis requests are refused, so a pending synthesis profile cannot acquire a
-zero-error resource certificate through this theorem. -/
+/-!
+# Soundness of the resource-expression emitter
+
+This module gives one structural proof for the resource-expression emitter on resolved, scoped PPM:
+`derive_value_local` and `derive_value` show that derived counts satisfy `Counts.Value` under
+`ResourceInputs`. Every loop uses its actual binder values (`Counts.Value.interval`), and branches
+reserve both alternatives. Unresolved calls and synthesis requests are refused, so a pending synthesis
+profile cannot acquire a zero-error resource certificate through this theorem.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

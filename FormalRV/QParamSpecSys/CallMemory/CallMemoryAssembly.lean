@@ -4,10 +4,15 @@ import FormalRV.QParamSpecSys.CallMemory.CallEventOrder
 import FormalRV.QParamSpecSys.CallMemory.WholeAllocationRelease
 import FormalRV.QParamSpecSys.CallMemory.ClosedCallMemoryOne
 
-/-! Assemble the canonical opaque-memory execution from kernel-checked bounded segments.
-Reflected events and states are only candidate data: each segment's interpreter equation and
-the exact connection to the original sorted events must be proved before a certificate exists.
-No service, source, lifetime-contract, or quantum-correctness obligation is discharged here. -/
+/-!
+# Assembly of opaque-memory execution from checked segments
+
+This module defines the tactics `call_memory_by_parts` and `call_memory_cached`, which assemble the
+canonical opaque-memory execution from kernel-checked bounded segments (`executed_append`, `executed_exact`,
+`certify_eq`, `reindex`). Reflected events and states are only candidate data: each segment's interpreter
+equation and the exact connection to the original sorted events must be proved before a certificate exists.
+No service, source, lifetime-contract or quantum-correctness obligation is discharged here.
+-/
 namespace FormalRV.QParamSpecSys.CallMemoryAssembly
 open FormalRV.System.SysProg CallMemory
 set_option autoImplicit false

@@ -6,8 +6,15 @@ import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
 import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 
 /-!
-Address copies preserve arbitrary input coherences at every window width. The proofs
-reuse the maintained cascade action, canonical loop rule, and record covariance.
+# Address copies preserve input coherences
+
+This module proves that address copies preserve arbitrary input coherences at every window width, reusing
+the cascade action, the canonical loop rule and record covariance. The cascade carries every off-diagonal
+pair and finite superposition (`cascade_pair`, `cascade_superposition`), copying twice restores the
+original address (`cascade_twice`), updates of other registers commute with copying
+(`cascade_update_disjoint`, `cascade_update_sandwich`), earlier measured records pass through
+(`cascade_record_cov`, `cascade_superposition_mix`), and the parsed copy-window call lowers to the same
+stride-one cascade (`parsed_window_lower`).
 -/
 
 set_option autoImplicit false
@@ -22,7 +29,7 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame (satCells)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open Matrix
 open FormalRV.QParamSpec.BasisMulConst

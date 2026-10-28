@@ -1,54 +1,32 @@
-/-
-  FormalRV.QEC.GF2Witness
-  ───────────────────────
-  **THE GF(2) LAYER STOPS BEING UNINTERPRETED.**
-
-  ## THE DEFECT THIS CLOSES
-
-  `GF2Rank.lean` contains FIVE definitions (`leadIdx`, `reduceVec`, `rowReduce`, `rank`,
-  `inRowspace`) and **ZERO theorems**.  Its own header concedes that correctness is
-  "`decide`-verified at the instance level … not proven parametrically".  Every clause of
-  `SympGadget.verify` — and therefore every one of the parallel-PPM stack's gates — rests on
-  `rank` and `inRowspace` meaning what their names suggest.  Nothing proved that.  So
-  "the gadget measures these logicals" was a Boolean computation with no theorem behind it.
-
-  ## THE FIX IS NOT TO VERIFY THE ALGORITHM
-
-  Proving `rank = dim span` and `inRowspace ↔ membership` for a hand-rolled Gaussian elimination
-  over `List Bool` is a large, brittle development.  It is also the wrong shape: it verifies a
-  SEARCH where all we need is a CHECK.
-
-  Instead we take the note's own stance (`notes/ParallelPPM/`, §1: certificate-producing compiler,
-  small trusted checker) and apply it one level down.  Membership and non-membership both become
-  **witnessed**:
-
-  * `memWitness mat v sel` — the caller supplies the combination `sel`; the checker recomputes
-    `row_combination sel mat` and compares.  Soundness is then DEFINITIONAL: the witness *is* the
-    proof.
-  * `sepWitness mat v w` — the caller supplies a **separating functional** `w`, orthogonal to every
-    row of `mat` but not to `v`.  §3 proves this refutes membership.  Non-membership, which is the
-    genuinely hard direction for a rank computation, becomes a one-line check.
-
-  Neither primitive calls `rank`, `rowReduce` or `inRowspace`.  The uninterpreted layer is routed
-  around rather than trusted.
-
-  ## WHAT IS PROVED HERE
-
-  * `memWitness_sound`   — a membership witness exhibits the combination.                 (§2)
-  * `dotBit_row_combination_of_orthogonal` — the workhorse: a functional annihilating every row
-    annihilates every combination of rows.  ∀ selection, ∀ rectangular matrix.             (§3)
-  * `sepWitness_sound`   — a separating witness REFUTES membership, for every selection.  (§3)
-  * `witness_exclusion`  — the two witnesses cannot both exist, so a certificate carrying one
-    cannot be contradicted by a certificate carrying the other.                            (§4)
-
-  No `sorry`, no `axiom`, no `native_decide`, no `decide` in a parametric theorem.
--/
 import FormalRV.QEC.GF2Linearity
 import FormalRV.Verifier.ProofGate
 
+/-!
+# Witnessed GF(2) row-space membership and non-membership
+
+This module replaces trust in `rank` and `inRowspace` with checkable certificates.
+`memWitness mat v sel` accepts when the selected combination of rows equals `v`, and
+`memWitness_sound` turns that into `InRowspace`; `sepWitness mat v w` accepts a functional `w`
+orthogonal to every row of `mat` but not to `v`, and `sepWitness_sound` proves this refutes
+membership, through
+`dotBit_row_combination_of_orthogonal`. `witness_exclusion` shows the two witnesses cannot both
+hold, and the Steane matrix `steaneH` exercises both (`steane_mem_sound`, `steane_sep_sound`).
+Neither primitive calls `rank`, `rowReduce` or `inRowspace`.
+
+## Why witnesses
+
+`GF2Rank.lean` defines `leadIdx`, `reduceVec`, `rowReduce`, `rank` and `inRowspace` with no
+parametric correctness theorem, yet the clauses of `SympGadget.verify` rest on `rank` and
+`inRowspace`. Proving `rank = dim span` for a Gaussian elimination over `List Bool` would verify a
+search where only a check is needed. Following the certificate-producing compiler with a small
+trusted checker, both directions are witnessed instead: the soundness of `memWitness` is
+definitional (the selection is the proof), and non-membership, the hard direction for a rank
+computation, becomes a one-line orthogonality check.
+-/
+
 namespace FormalRV.Framework.LDPC
 
-/-! ## §1. RECTANGULARITY, AND THE LENGTH OF A COMBINATION.
+/-! ## §1. Rectangularity, and the length of a combination.
 
 `vec_xor` and `dotBit` both truncate to the shorter argument, so the bilinearity lemma
 `dotBit_vec_xor` carries length hypotheses.  To discharge them we need to know how long a
@@ -112,7 +90,7 @@ theorem row_combination_length (n : Nat) :
                   show (vec_xor r (a :: as)).length = n
                   rw [vec_xor_length, hr, hlen, Nat.min_self]
 
-/-! ## §2. MEMBERSHIP, WITNESSED. -/
+/-! ## §2. Membership, witnessed. -/
 
 /-- `v` lies in the GF(2) rowspace of `mat`: there is a selection of rows whose sum is `v`.
 This is the MATHEMATICAL statement; `GF2Rank.inRowspace` is a decision procedure for it that
@@ -134,7 +112,7 @@ theorem memWitness_complete {mat : BoolMat} {v sel : BoolVec}
     (h : row_combination sel mat = v) : memWitness mat v sel = true := by
   simp [memWitness, h]
 
-/-! ## §3. NON-MEMBERSHIP, WITNESSED BY A SEPARATING FUNCTIONAL.
+/-! ## §3. Non-membership, witnessed by a separating functional.
 
 This is the direction a rank computation makes expensive and a witness makes free.  `v` is NOT in
 the rowspace of `mat` exactly when some functional kills every row of `mat` but not `v`; over
@@ -204,7 +182,7 @@ theorem sepWitness_sound (n : Nat) {mat : BoolMat} {v w : BoolVec}
   rw [hzero] at hone
   exact Bool.false_ne_true hone
 
-/-! ## §4. THE TWO WITNESSES ARE EXCLUSIVE.
+/-! ## §4. The two witnesses are exclusive.
 
 A certificate format that admits both would be worthless: an implementer could satisfy whichever
 clause was convenient.  They cannot both hold. -/
@@ -216,7 +194,7 @@ theorem witness_exclusion (n : Nat) {mat : BoolMat} {v w sel : BoolVec}
   | false => rfl
   | true => exact absurd (memWitness_sound hmem) (sepWitness_sound n hrect hw hs)
 
-/-! ## §5. NON-VACUITY.
+/-! ## §5. Non-vacuity.
 
 Every lemma above is `∀`-quantified, so it could in principle be about an empty class.  These
 closed instances show both witnesses fire on a real matrix. -/
@@ -252,7 +230,7 @@ theorem steane_exclusion :
       [true,true,true,true,true,true,true] = false :=
   witness_exclusion 7 steaneH_rect (by decide) steane_mem
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean rectAtB_sound
 #verify_clean vec_xor_length

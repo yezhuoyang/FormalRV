@@ -1,9 +1,17 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Call.CallEntryState
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopEnvironment
 
-/-! Decidable call-entry obligations extracted from source syntax. The check covers all gadget
-bodies, including callees reached recursively; checking only the immediate call is insufficient.
-The argument compiler carries its elementwise lowering proof with the generated target actuals. -/
+/-!
+# Decidable call-entry obligations from source syntax
+
+This module extracts decidable call-entry obligations from source syntax: `Fresh` with `freshCheck` and
+`freshCheck_correct`, and `admit`, which produces a `Result`. The check covers all gadget bodies, including
+callees reached recursively, because checking only the immediate call is insufficient
+(`Result.arguments_free`, `Result.call_free`, `Result.bodies_free`, `Result.base_free`, `Result.names`). The
+argument compiler `arguments` carries its elementwise lowering proof with the generated target actuals
+(`Arguments`).
+-/
+
 namespace FormalRV.Compile.CallEntryAdmission
 
 open FormalRV.QParamPPM

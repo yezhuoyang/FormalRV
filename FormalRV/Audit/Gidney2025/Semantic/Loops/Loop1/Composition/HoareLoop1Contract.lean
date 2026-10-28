@@ -9,15 +9,18 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
-/-! # THE `gLoop1` ROW (coherent, 2026-09-15)
+/-! # The coherent `gLoop1` row: parsed family and cells
 
-The parsed first-loop spec — `∀ i < P + 1 . ∀α .` over the family
-`Σ y < 2^m . Σ x0 < 2^D . α(y + 2^m·x0) · |…⟩` — as a `Block` bound to the parsed body.  The
-channel is `HoareLoop1Coherent.command_eval`: the window words enter rail 1 (their sum is the
-source's `pyLoop1`, through the parsed table law `HoareLoop1LookupAgreement.table_agreement`),
-every record leaves as a uniform mixture, and the `ensures` forgets exactly those records
-(`forgetRest_normalized_mix`).  The same channel at a single label gives the basis cells
-triple the tail row consumes (`command_cells`). -/
+The parsed first-loop spec is `∀ i < P + 1 . ∀α .` over the family
+`Σ y < 2^m . Σ x0 < 2^D . α(y + 2^m·x0) · |…⟩`.  This module states its parts: the source's
+window lookups and accumulated value (`increment`, `accumulator`, `dl_eq_accumulator`, §1; their
+sum is the source's `pyLoop1` through the parsed table law
+`HoareLoop1LookupAgreement.table_agreement`), the parsed writers and family (`input`, `output`,
+`family`, §2), the writers' cells, wires and basis functions (§3, §4), the family as a density
+(`family_density`, §5), the lowered body's locality (`command_avoids_outside`, §6), and the
+basis cells triple the tail row consumes, read off the parsed row at one label
+(`cells_of_block`, §7, §8).  The row itself, a `Block` bound to the parsed body, is
+`HoareLoop1Coherent.l1_block` (`Coherent/HoareLoop1CohRow`). -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -34,8 +37,8 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf outerOf_self superOf_singleton)
 open FormalRV.QParamSpec.BasisForget (forgetRest_pure clearOn mem_restWires restWires_lt)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_cons mix_nil)
-open FormalRV.Examples.Lookup.ListDriver (xConj σx_conjTranspose uc_eval_X_eq)
+open FormalRV.QParamSpec.Basis (mix mix_cons mix_nil)
+open FormalRV.QParamSpec.Basis (xConj σx_conjTranspose uc_eval_X_eq)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParamSpec.BasisMixedEventDistance (forgetRest_normalized_mix)
@@ -48,7 +51,7 @@ open HoareLoop1Lowering (command iterationCommand)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareDlogTables (Tables)
 
-/-! ## §1 THE ARITHMETIC: THE WINDOW WORDS ARE THE SOURCE'S LOOKUPS -/
+/-! ## §1 The arithmetic: the window words are the source's lookups -/
 
 /-- the source's lookup for window `j` -/
 def increment (T : Tables) (v : String → Nat) (j y : Nat) : Nat :=
@@ -126,7 +129,7 @@ theorem dl_eq_accumulator (F : Nat) (c : Ctx) (v : String → Nat)
     rw [ih (by omega), tv_eq_increment F c v hv hr aenv ht T hT n y (by omega) hy, Nat.add_mod_mod,
       Nat.add_comm, accumulator_succ]
 
-/-! ## §2 THE PARSED WRITERS AND THE FAMILY -/
+/-! ## §2 The parsed writers and the family -/
 
 def addressBand : Band := .range .q (.var "addrBase") (.add (.var "addrBase") (.var "w1"))
 def productBand : Band := .range .q (.var "ppBase")
@@ -286,7 +289,7 @@ theorem records_cells (F : Nat) (c : Ctx) (v : String → Nat)
   simpa only [Nat.add_sub_cancel_left, futureRecords, recordStart, Nat.zero_mul,
     Nat.add_zero, Nat.sub_zero] using hh
 
-/-! ## §4 THE WRITERS' WIRES AND BASIS FUNCTIONS -/
+/-! ## §4 The WRITERS' wires and basis functions -/
 
 theorem mem_strideWires (a st n q : Nat) :
     q ∈ strideWires a st n ↔ ∃ j, j < n ∧ q = a + st * j := by
@@ -608,7 +611,7 @@ theorem output_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) 
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE FAMILY AS A DENSITY -/
+/-! ## §5 The family as a density -/
 
 abbrev Index := Nat × Nat × Nat
 
@@ -755,7 +758,7 @@ theorem rest_is_record (F : Nat) (c : Ctx) (v : String → Nat)
   rw [family_mem F c v hv output _ (fun a b d ↦ output_wires F _ v (valuesC c v hv a b d) G.D2)]
   exact output_covers v G w hlt hc
 
-/-! ## §6 THE CHANNEL ON THE PARSED FAMILY, THE PREPARED ROW, THE BLOCK -/
+/-! ## §6 The channel on the parsed family, the prepared row, the block -/
 
 theorem winRecs_length (v : String → Nat) (G : Geo v) (j : Nat) :
     (winRecs v j).length = recordStride v := by
@@ -846,7 +849,7 @@ theorem withI_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
   · simpa [Ctx.withVar, Ctx.lookupVar, withI, hi, Ne.symm hi] using hv s
 
 
-/-! ## §7 THE SAME CHANNEL AT ONE LABEL: THE CELLS TRIPLE THE TAIL ROW CONSUMES -/
+/-! ## §7 The same channel at one label: the cells triple the tail row consumes -/
 
 /-- the row's `assumes`, as a cell list (the writer's own tensor order) -/
 def inCells (v : String → Nat) (y x0 : Nat) : List (Nat × Bool) :=
@@ -968,7 +971,7 @@ theorem satCells_mix {dim : Nat} (L : List (Nat × Bool)) :
     simpa only [c_eval_embedU, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, xConj]
       using hx
 
-/-! ## §8 THE PARSED ROW CONSUMED AT ONE LABEL — THE CELLS TRIPLE FROM THE `Block` ALONE
+/-! ## §8 The parsed row consumed at one label — the cells triple from the `Block` alone
 
 A consumer that must go through the parsed row takes the `Block` — proved above, or
 hypothesised — instantiates the prime binder at the caller's index and the amplitude binder at

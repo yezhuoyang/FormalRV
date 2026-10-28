@@ -1,34 +1,21 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasSqrt —
-
-  **`measuredsqrt.prog`'s THREE ROWS — the measured unlookup, priced.**
-
-  These were the last three rows in `FormalRV/Arithmetic/` recorded as blocked on self-recursion.
-  They are not: the recursion is `phPhaseupSkeleton`'s and it was closed one lane over. What stood
-  between was TWO SPECIALISATIONS, and both are removed rather than worked around.
-
-  **A. THE CALLEE'S `_cost` WAS PINNED TO ONE `prog_env`.** `phPhaseupSkeleton_cost` was stated
-  at `phG`; this file elaborates at `msG` (40 gadgets against 37). `rfl` transport DOES NOT WORK —
-  `elabAt` matches FUEL first, so at a symbolic fuel both sides are stuck before `GadgetEnv.find` is
-  ever consulted. What transports is the LOOKUP: four names, four `rfl`s, below.
-
-  **B. A LOOP OVER A SELF-RECURSION.** `msuMeasWordUncompute` is a `for` whose cell reaches
-  `ulGrayWalk`, and `cost_call_forRange_sum_env` needs `groundAfter genv fc cell = true` at a
-  NUMERAL `fc` — which can never hold above a recursion (`groundAfter` bottoms out at `isGround`,
-  and `isGround (.call _) = false` unconditionally). But `groundAfter` is used ONLY to move the
-  cell's price from the cell's env to the caller's, and the raw `Grover.cost_call_forRange_sum`
-  asks for it at the caller's env directly. Every `_cost` lemma on the path now carries a `lenv`
-  DECOUPLED from its elaboration env, so the raw rule applies with no transport at all.
-
-  THE ONE GENUINELY NEW SHAPE HERE IS `Circ.cif`. `costN? n (.cif _ b)` is `b.costN? 0` when
-  `n = 0` — i.e. the WORST-CASE branch, which is what a `resource` line means (see
-  [[resource-lines-are-worst-case-bounds-not-expectations]]). `msuMeasBitUncompute` is the first row
-  in this tree whose price comes through a measurement-conditioned branch.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourcePhaseup
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+
+/-!
+# Resource rows for `measuredsqrt.prog`: the measured unlookup
+
+This module prices the three resource rows `msuMeasBitUncompute`, `msuMeasWordUncompute` and
+`msuAddThenUnlookup` of `MeasuredSqrtUnlookup/measuredsqrt.prog` over the file's own `prog_env msG`
+(40 gadgets). The callee `phPhaseupSkeleton_cost` from `CorpusArithResourcePhaseup` is reused through
+four gadget-lookup `rfl`s (`msG_has_gw`, `msG_has_oh`, `msG_has_pw`, `msG_has_ps`), and each `_cost`
+lemma carries a pricing env `lenv` separate from its elaboration env, so the loop of
+`msuMeasWordUncompute`, whose cell reaches the self-recursive `ulGrayWalk`, is priced by the raw
+`cost_call_forRange_sum` with no `groundAfter` side condition. `msuMeasBitUncompute_cost` prices the
+measurement-conditioned `Circ.cif` at its worst-case branch, and the skeleton's counts are named `skT`
+and `skC` (the `.prog` defines `skTof` and `skCliff`). Each row has a `_specCostOK` and a
+`_refutes_a_wrong_clifford` negative control, and `the_measured_addThenUnlookup` checks one instance.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
@@ -44,7 +31,7 @@ open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas)
 open FormalRV.QParamSpec.CorpusArithResourcePhaseup
   (ohHas pwHas psHas ohSum ps1 ps2 v_ohSum_gen v_oh1_gen v_ps2_gen phPhaseupSkeleton_cost)
 
-/-! ## §1 THE FILE, AND THE FOUR CROSSINGS -/
+/-! ## §1 The file, and the four crossings -/
 
 prog_env msG from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
 qparmspec_defs msD from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
@@ -73,7 +60,7 @@ theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } :=
   FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv aenv
 
-/-! ## §2 THE SKELETON'S TWO NUMBERS, NAMED — they are `skTof` and `skCliff` -/
+/-! ## §2 The skeleton's two numbers, named — they are `skTof` and `skCliff` -/
 
 /-- the skeleton's toffoli count — `skTof(w1, w2)`. -/
 abbrev skT (W1 W2 : Nat) : Nat := 4*(2^W1 - 1) + 2*(2^W2 - 1)
@@ -83,7 +70,7 @@ abbrev skC (W1 W2 : Nat) (TVa : Nat → Nat) (TO : Nat) : Nat :=
   6*(2^W1 - 1) + 3*(2^W2 - 1)
     + 2 * (∑ k ∈ Finset.range (2^W1), popcN (TVa (TO + k * 2^W2)) (2^W1))
 
-/-! ## §3 `msuMeasBitUncompute` — H, MEASURE, and a CONDITIONED skeleton -/
+/-! ## §3 `msuMeasBitUncompute` — H, measure, and a conditioned skeleton -/
 
 qparmspec_def rMB from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
   for "msuMeasBitUncompute"
@@ -171,7 +158,7 @@ theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE cbE : GExpr) (TVa
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, skT, skC]
   and_intros <;> first | trivial | omega
 
-/-! ### §3b THE `define`s AS VALUES — `skTof` and `skCliff` -/
+/-! ### §3b The `define`s as values — `skTof` and `skCliff` -/
 
 abbrev skTofBody : SExpr := SExpr.add (SExpr.mul (SExpr.lit 4) ps1) (SExpr.mul (SExpr.lit 2) ps2)
 
@@ -230,7 +217,7 @@ theorem v_skCliff (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
       (v_ohSum_gen msD ms_popc_lookup ms_bit_lookup F _ W1 W2 TO TVa rfl rfl rfl
         (fun n => by simpa using hTc n)))
 
-/-! ### §3c THE COLUMN -/
+/-! ### §3c The column -/
 
 theorem msuMeasBitUncompute_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
     (hw1 : c.lookupVar "w1" = ((W1 : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2 : ℕ) : ℂ))
@@ -274,7 +261,7 @@ theorem msuMeasBitUncompute_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2 
 #print axioms msuMeasBitUncompute_refutes_a_wrong_clifford
 
 
-/-! ## §4 `msuMeasWordUncompute` — THE LOOP OVER THE SELF-RECURSION
+/-! ## §4 `msuMeasWordUncompute` — the loop over the self-recursion
 
 This is the row the campaign called "⛔ self-recursion" for three passes.  It is a `for` whose
 CELL reaches `ulGrayWalk`, and `cost_call_forRange_sum_env` cannot price it: that rule needs

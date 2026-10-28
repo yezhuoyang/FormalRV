@@ -3,9 +3,16 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Logic.Encodable.Pi
 import Mathlib.Data.Finset.Sort
 
-/-! Automatic finite rank witnesses. Coverage is stated using the dimension of the actual
-declared row span, independently of any supplied witness. Classical basis selection is used
-only in the existence proof; the producer itself searches finite binary data. -/
+/-!
+# Automatic finite rank witnesses for code declarations
+
+This module produces rank witnesses for a code's stabilizer span by searching finite binary data
+(`pick`, `select`, `search`). Coverage is stated using the dimension of the actual declared row span,
+independently of any supplied witness: `search_complete` shows the search succeeds exactly at the true binary
+rank, for every code declaration, even invalid quantum codes. Classical basis selection is used only in the
+existence proof (`witness_exists`). Sign consistency and logical validity remain separate checks.
+-/
+
 namespace FormalRV.Compile.CodeRankSearch
 
 open FormalRV.QParamQEC.Syntax CodeRankCertificate Module

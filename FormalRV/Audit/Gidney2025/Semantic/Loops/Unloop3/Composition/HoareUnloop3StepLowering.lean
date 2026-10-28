@@ -28,7 +28,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom
   toBaseCom_CX toBaseCom_measure toBaseCom_cif)
 open ResourceProof (gGadgets u3StepBody gUnloop3Step_defines)
 
-/-! ## §1 THE PARSED BODY, STATEMENT BY STATEMENT -/
+/-! ## §1 The parsed body, statement by statement -/
 
 def wE : GExpr := .var "w3"
 def eE : GExpr := .var "ell"
@@ -109,7 +109,7 @@ theorem params_shape : ∃ d : GadgetDef, GadgetEnv.find gGadgets "gUnloop3Step"
 def substitution (v : String → Nat) : List (String × GExpr) :=
   params.zip (params.map (fun s ↦ .lit (v s)))
 
-/-! ## §2 THE LOWERED COMMAND -/
+/-! ## §2 The lowered command -/
 
 /-- the release band start: the lookup's own records end here -/
 def release (v : String → Nat) : Nat := v "cb" + 2 ^ (2 * v "w3") - 2 * v "w3" - 1
@@ -204,7 +204,7 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
     (.useq (phaseACmd v tb) (.useq (phaseBCmd v tb) (.useq (relLCmd v) (.useq (relHCmd v)
     (.useq (copyCmd v false) (copyCmd v true))))))))))))))))))))))
 
-/-! ## §3 EVALUATION OF THE SUBSTITUTED EXPRESSIONS -/
+/-! ## §3 Evaluation of the substituted expressions -/
 
 section eval
 variable (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
@@ -225,7 +225,7 @@ theorem ev_width : (widthE.subst (substitution v)).eval env aenv = v "ell" + 1 :
 
 end eval
 
-/-! ## §4 THE LOWERING -/
+/-! ## §4 The lowering -/
 
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCcxLevel in
 /-- One parsed flip loop at a literal helper base lowers to the X level on that rail. -/

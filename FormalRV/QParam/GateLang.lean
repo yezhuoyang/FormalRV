@@ -1,28 +1,19 @@
-/-
-  FormalRV.Shor.Program.GateLang — THE general parametric quantum-circuit language.
-
-  This is the definitional substrate (ARCHITECTURE.md §3): Shor's algorithm and its gadgets are
-  DEFINED as programs in this language — the frozen spec — and the correctness proof operates on
-  them through the `applyNat` semantics below. Nothing is defined twice; there is no "old circuit
-  + prove-equal" — the program here IS the definition.
-
-  General / reusable by design — it must express not only vanilla Shor but the (more complex, but
-  clearly defined) gadgets of Gidney–Ekerå 2021 and Gidney 2025:
-    * elementary reversible gates  X / CX(=CNOT) / CCX(=Toffoli)
-    * measurement-and-reset        `mz`   (for the measured / uncompute circuits)
-    * named primitives             `prim` (e.g. "QFTinv" — a defined unitary kept abstract, NOT an
-                                    arbitrary-unitary escape hatch)
-    * controlled blocks            `ctrl`
-    * first-class loops + seq + skip, all over symbolic index expressions `GExpr`.
-
-  Semantics: `applyNat` is the basis-state (reversible + measure-reset) denotation — enough to
-  DEFINE and prove the arithmetic gadgets. The full superposition/QFT semantics (for the QPE success
-  bound) is a separate matrix-level denotation over the same syntax (future layer).
--/
 import FormalRV.Core.Gate
 
 import FormalRV.Core.Symbolic.NExpr
 import FormalRV.Core.Symbolic.EvalSimpCore
+
+/-!
+# The parametric circuit language `Circ`
+
+This module defines the general parametric circuit language in namespace
+`FormalRV.Shor.Program.GateLang`, in which Shor's algorithm and its gadgets are written as programs. It
+defines the parameter expressions `GExpr` and predicates `GPred` with their evaluators and scope checks,
+the wire maps `MapExpr` that place a callee's wires in the caller's space, the circuit syntax `Circ` with
+elementary reversible gates, measurement, named primitives, controlled blocks, calls and loops, and named
+gadget definitions with reversal as a gadget name. It also gives the decidable guards and the basis-state
+semantics `Circ.applyNat`.
+-/
 
 namespace FormalRV.Shor.Program.GateLang
 
@@ -147,15 +138,11 @@ def _root_.FormalRV.Symbolic.NExpr.isAddSub : FormalRV.Symbolic.NExpr → Bool
 
 /-- Render, parenthesizing `+`/`-` under a tighter operator — the PROGRAM dialect (`·`, `^(…)`).
 
-THE RIGHT OPERAND OF `+`/`-` MUST BE PARENTHESIZED WHEN IT IS ITSELF `+`/`-`.
-`+`/`-` read LEFT-associatively, so without this `add a (sub b c)` and `sub (add a b) c` BOTH
-printed `a+b-c` — two different trees, one string.  That is not cosmetic: `Nat` subtraction
-TRUNCATES, so at `b = 0` the readings are `a` and `a-1`.  A wire index silently off by one, and
-invisible in the printed circuit.
-
-Found 2026-08-14 by the `FormalRV/QParamSpec/` round-trip harness, which could not read the shipped library
-back.  The sibling index language already did this correctly — see
-`FormalRV/QEC/Parametric/RenderCheck.lean:185-186`, pinning `A - (t + 1)` against `A - t + 1`. -/
+The right operand of `+`/`-` is parenthesized when it is itself `+`/`-`. `+`/`-` read
+left-associatively, so without this `add a (sub b c)` and `sub (add a b) c` would both print
+`a+b-c` — two different trees, one string.  `Nat` subtraction truncates, so at `b = 0` the readings
+are `a` and `a-1`: a wire index off by one, invisible in the printed circuit.  The
+`FormalRV/QParamSpec/` round-trip harness relies on this to read the library back. -/
 def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NExpr → String
   | .var s   => s
   | .lit n   => toString n
@@ -314,24 +301,17 @@ composition of two maps with no traversal of `args` at all. -/
     `#` cannot occur in a surface identifier, so `#i` is unforgeable from program text. -/
 def idxVar : String := "#i"
 
-/-- **THE UNIT'S RECORD BASE** — the absolute wire where its classical band `c[0]` lives.
+/-- The unit's record base — the absolute wire where its classical band `c[0]` lives.
 
-**WHY THIS EXISTS (2026-08-31).**  `Circ` has NO width field: the `[q: …]` header reaches Lean
-only on the SPEC side, as `SpecBlock.qWidth`, and `blockCtx` turns it into `Ctx.rbase`.  So the
-lowering had no way to know where `c[j]` lives and wrote it at the RAW index `j` — while
-`eventProb` reads it at `rbase + j`.  Two conventions for the same band.
+`Circ` has no width field: the `[q: …]` header reaches Lean only on the spec side, as
+`SpecBlock.qWidth`, and `blockCtx` turns it into `Ctx.rbase`.  This key lets the lowering write
+`c[j]` at `rbase + j`, the wire `eventProb` reads, instead of the raw index `j`; otherwise a
+measurement with `cb = 0` (as in `Shor.prog`'s `measurePhase(m, 0, rec, 0)`) writes its outcome
+onto wire `0` and a later reset erases it.
 
-`Shor.prog` is where that became a live defect: `measurePhase(m, 0, rec, 0)` passes `cb = 0`,
-so the lowered cell was `Com.meas 0 (X 0) cskip ⨾ Com.meas 0 (X 0) cskip` — it measured wire `0`,
-reset it, then measured the now-zero wire.  **The outcome was written onto the wire being reset and
-then erased.**  `specTriple` could not see it (the `ensures` is `|0⟩`, which the broken circuit DOES
-satisfy); only the `outcomes` column says the record holds the answer, and that column is never
-proved anywhere.
-
-A FREE NAME EVALUATES TO `0` (`GExpr.eval`'s `.var` arm is `getD 0`), so a program that does not
-set this key lowers EXACTLY as before — `Grover`, which hand-compensates by writing the absolute
-`(rec+n)+i` itself, is unaffected.  That hand-compensation is now redundant and should migrate to
-the 0-based form in its own step; until it does, the two conventions coexist by design.
+A free name evaluates to `0` (`GExpr.eval`'s `.var` arm is `getD 0`), so a program that does not
+set this key lowers with record base `0`; `Grover` writes the absolute `(rec+n)+i` itself, and
+both conventions are accepted.
 
 `#` cannot occur in a surface identifier, so `#rbase` is unforgeable from program text — the same
 guarantee `idxVar` relies on. -/
@@ -395,18 +375,15 @@ theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
       obtain ⟨⟨⟨hx, hy⟩, ha⟩, hb⟩ := h
       simp only [nexpr_eval, ihx hx env aenv, ihy hy env aenv, iha ha env aenv, ihb hb env aenv]
 
-/-- A map BODY, in the bound local index `#i`.
+/-- A map body, in the bound local index `#i`.
 
-    TWO shapes, not three: an affine map like `shift(a)` or `stride(s,a)` is a `gen` whose shape a
-    checker RECOGNISES rather than a constructor of its own.
+    Two shapes, not three: an affine map like `shift(a)` or `stride(s,a)` is a `gen` whose shape a
+    checker recognises rather than a constructor of its own.
 
-    DOCSTRING CORRECTED 2026-08-17.  This used to say `table` exists "because
-    `pair(x,y)(i) = if i = 0 then x else y` is NOT a `GExpr` — `GExpr` has no conditional".  `GExpr`
-    NOW HAS ONE (`ifLt`), so `pair` is expressible as `gen (ifLt #i 1 x y)`.  `table` is kept
-    because it is the shape the affine checker RECOGNISES and because `apply` on it REFUSES a
-    symbolic index loudly, which a `gen` cannot do.  A `table` map
-    may only be applied to a CLOSED index expression; `apply` returns `none` otherwise rather than
-    silently selecting entry 0. -/
+    `pair(x,y)` is expressible as `gen (ifLt #i 1 x y)`.  `table` exists because it is the shape
+    the affine checker recognises and because `apply` on it refuses a symbolic index, which a `gen`
+    cannot do.  A `table` map may only be applied to a closed index expression; `apply` returns
+    `none` otherwise rather than selecting entry 0. -/
 inductive MapExpr where
   | gen (e : GExpr)
   | table (es : List GExpr)
@@ -806,10 +783,9 @@ def Circ.render (ind : String) : Circ → List String
   | .ite p a b   => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a)
                       ++ ((ind ++ "else:") :: Circ.render (ind ++ "  ") b)
   | .seq a b     => Circ.render ind a ++ Circ.render ind b
-  -- `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
-  -- `seq`) and printed identically before 2026-08-14, so a printed circuit could not be read back.
-  -- They are semantically equal (same unitary, same cost — proved in `FormalRV/QParamSpec/`), but a PRINTER
-  -- must still distinguish them or the text is not a faithful record of the term.
+  -- `forH`, not `for`: `forRangeH` and `forRange` are different terms (head- vs tail-nested
+  -- `seq`). They are semantically equal (same unitary, same cost — proved in
+  -- `FormalRV/QParamSpec/`), but the printer distinguishes them so the text can be read back.
   | .forRangeH v lo hi b =>
       (ind ++ "forH " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
         :: Circ.render (ind ++ "  ") b
@@ -900,23 +876,18 @@ def Circ.place : MapExpr → Circ → Option Circ
   -- `k` IS NOT A WIRE.  The rotation index is a parameter slot; mapping it is the
   -- `Rz 5 8`-instead-of-`Rz 5 3` corruption a slot-blind traversal produces.
   | m, .Rz q k      => (m.apply q).map (fun q' => .Rz q' k)
-  -- **A RECORD SLOT IS NOT A WIRE EITHER, AND MAPPING IT IS THE SAME CORRUPTION THE `Rz`
-  -- ARM ABOVE REFUSES.  FIXED 2026-08-31; BOTH ARMS USED TO CARRY `m.apply c`.**
+  -- A record slot is not a wire either, so `measure` and `cif` leave `c` unmapped, as the `Rz`
+  -- arm leaves `k`.
   --
-  -- A placement addresses QUBITS.  The record namespace is GLOBAL, and a gadget's record base is
-  -- SUPPLIED BY THE CALLER as an ordinary parameter (`Gidney2025.prog` §9.6), so it already
-  -- arrives in the caller's absolute frame and must not be shifted again.
+  -- A placement addresses qubits.  The record namespace is global, and a gadget's record base is
+  -- supplied by the caller as an ordinary parameter (`Gidney2025.prog` §9.6), so it already
+  -- arrives in the caller's absolute frame and is not shifted again.  For example,
+  --   `gidneyModAddBackRec(ell, modulus, …)`, which measures and reads `when c[…]`, is placed
+  --   under `@ shift(helpBase)`, and its records stay at the `cb + …` its unit's `c:` band declares.
   --
-  -- THE CONSEQUENCE WAS LIVE, NOT HYPOTHETICAL.  `Gidney2025.prog:732` places
-  --   `gidneyModAddBackRec(ell, modulus, …)` — which measures and reads `when c[…]` — under
-  --   `@ shift(helpBase)`.  Its records landed at `helpBase + cb + …` while the unit's own `c:`
-  --   band declares `cb + …`.
-  --
-  -- AND IT MAKES THE FOUR RAILS AGREE.  `Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` all
-  --   leave the record unshifted (`EmbedIsAMap.lean`'s table); `Circ.place` was the only one that
-  --   moved it, which is exactly why `embed o b ≡ place (shift o) b` needed a `RecordFree b` side
-  --   condition.  That file's §5 negative control is stated against the OLD arm and must be
-  --   re-read as a record of the defect, not as a current fact.
+  -- This makes the four rails agree: `Circ.toBaseCom`, `Circ.runAt`, `Circ.denote` and
+  --   `Circ.place` all leave the record unshifted (`EmbedIsAMap.lean`), so
+  --   `embed o b ≡ place (shift o) b` needs no `RecordFree b` side condition.
   | m, .measure q c => (m.apply q).map (fun q' => .measure q' c)
   | m, .cif c b     => (Circ.place m b).map (fun b' => .cif c b')
   | m, .cifPar v n c q b => (Circ.place m b).map (Circ.cifPar v n c q)
@@ -1008,17 +979,12 @@ def Circ.callRev (n : String) (args : List GExpr) (m : MapExpr) : Circ :=
 /-- **STRUCTURAL REVERSE — AND THERE IS EXACTLY ONE OF THESE.**  `X`/`CX`/`CCX`/`H` are
     self-inverse; `seq` reverses; a loop runs its cells in the opposite order.
 
-    THE `.call` ARM FLIPS THE CALLEE'S DIRECTION, and that one arm is the whole of what used
-    to be a SECOND function.  Until 2026-08-17 this file carried `Circ.reverse` (whose `.call` arm
-    returned the call UNCHANGED — i.e. silently the FORWARD circuit) and `Circ.reverse` (which
-    flipped it), identical on the other 16 arms.  Two functions differing only by a documented
-    DEFECT is not a design, it is a second rail: every consumer had to know which one it had, and
-    `lowerReadyUC` had grown one lemma for each.  The defective arm is deleted, not the function.
+    The `.call` arm flips the callee's direction (`callRev`) rather than returning the call
+    unchanged, which would silently be the forward circuit.
 
-    `Rz`, `measure` and `prim` are STILL returned unchanged, and that is still not their adjoint
-    — `Rz q k` denotes `diag(1, e^{−iπ/2^k})` with a fixed sign.  `Circ.reverseOk` /
-    `Circ.reverseOk` are the guards that say a term is genuinely reversible; they are NOT
-    duplicates of each other (see their docstrings) and neither is merged here.
+    `Rz`, `measure` and `prim` are returned unchanged, and that is not their adjoint — `Rz q k`
+    denotes `diag(1, e^{−iπ/2^k})` with a fixed sign.  `Circ.reverseOk` is the guard that says a
+    term is genuinely reversible.
 
     The three loop forms mirror `toGate` exactly. An ASCENDING loop needs the index mirrored
     (`v ↦ lo+hi-1-v`); a `forRangeDown` does NOT — its reverse is literally
@@ -1161,11 +1127,10 @@ def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → C
   | .call n args m =>
       match genv.find (if isRev n then dropRev n else n) with
       | some d =>
-          -- REVERSE FIRST, THEN PLACE — the order `Circ.expand1` uses, and the order this arm
-          -- got WRONG until 2026-08-17.  Placing first meant that on a REFUSED placement the
-          -- fallback `.call n args m` still carried `!rev!n`, and the reversal below then flipped
-          -- it back to the FORWARD gadget: a silently un-reversed uncompute.  Reversing the
-          -- substituted body first leaves nothing for the fallback to cancel.
+          -- Reverse first, then place — the order `Circ.expand1` uses.  Placing first would, on
+          -- a refused placement, leave the fallback `.call n args m` carrying `!rev!n`, and the
+          -- reversal would flip it back to the forward gadget: an un-reversed uncompute.
+          -- Reversing the substituted body first leaves nothing for the fallback to cancel.
           let body0 := d.body.substE (d.params.zip args)
           let body := if isRev n then body0.reverse else body0
           if m.isId then body else (Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m)
@@ -1225,10 +1190,9 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .ite p a b     => ((ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a)
                         ++ ((ind ++ "else:") :: Circ.renderG genv (ind ++ "  ") b)
   | .seq a b       => Circ.renderG genv ind a ++ Circ.renderG genv ind b
-  -- `forH`, not `for`: `forRangeH` and `forRange` are DIFFERENT terms (head- vs tail-nested
-  -- `seq`) and printed identically before 2026-08-14, so a printed circuit could not be read back.
-  -- They are semantically equal (same unitary, same cost — proved in `FormalRV/QParamSpec/`), but a PRINTER
-  -- must still distinguish them or the text is not a faithful record of the term.
+  -- `forH`, not `for`: `forRangeH` and `forRange` are different terms (head- vs tail-nested
+  -- `seq`). They are semantically equal (same unitary, same cost — proved in
+  -- `FormalRV/QParamSpec/`), but the printer distinguishes them so the text can be read back.
   | .forRangeH v lo hi b =>
       (ind ++ "forH " ++ v ++ " in " ++ lo.pretty ++ " ..< " ++ hi.pretty ++ " do")
         :: Circ.renderG genv (ind ++ "  ") b
@@ -1373,43 +1337,39 @@ def Circ.arrSyms : Circ → List String
   | .forRangeDown _ hi b => hi.arrSyms ++ b.arrSyms
   | .cifPar _ n c q b => n.arrSyms ++ c.arrSyms ++ q.arrSyms ++ b.arrSyms
 
-/-! ### GROUNDNESS — and why `hasCall = false` IS NOT IT
+/-! ### Groundness — and why `hasCall = false` is not it
 
-**`Circ.hasCall = false` IS AN INSUFFICIENT GROUNDNESS GUARD, AND THE TREE RELIED ON IT.**
-Measured 2026-08-25 on `elabAt cxGadgets [] f [] (Circ.call "qclaCtrlInPlace" [4,2,0,1,5,1,9,14,18,22])`
+`Circ.hasCall = false` is not a sufficient groundness guard.  On
+`elabAt cxGadgets [] f [] (Circ.call "qclaCtrlInPlace" [4,2,0,1,5,1,9,14,18,22])`
 (`CainXu2026.prog`), sweeping the fuel:
 
     fuel 21   hasCall = true    freeVars = ["r", "s"]
-    fuel 22   hasCall = FALSE   freeVars = ["r"]      ← the window
-    fuel 23   hasCall = FALSE   freeVars = ["r"]
-    fuel 24   hasCall = FALSE   freeVars = ["r"]
+    fuel 22   hasCall = false   freeVars = ["r"]      ← the window
+    fuel 23   hasCall = false   freeVars = ["r"]
+    fuel 24   hasCall = false   freeVars = ["r"]
     fuel 25+  hasCall = false   freeVars = []         ← actually ground
 
-**THE TWO FLOORS ARE NOT THE SAME NUMBER — 22 versus 25 — so there is a three-fuel window in
-which every `hasCall` guard in this tree passes on a term that is not ground.**  `hasCall` peels
-`.call` nodes; it says nothing about a loop variable left behind by a partially-peeled
-`forRange`, and neither `Circ.cost?` nor `Circ.wires` refuses one.
+The two floors differ (22 versus 25), so there is a three-fuel window in which a `hasCall` guard
+passes on a term that is not ground.  `hasCall` peels `.call` nodes; it says nothing about a loop
+variable left behind by a partially-peeled `forRange`, and neither `Circ.cost?` nor `Circ.wires`
+refuses one.
 
-**WHAT A FREE VARIABLE COSTS, MEASURED — the two failure modes are different:**
+A free variable fails in two different ways:
 
-  * IN A LOOP BOUND it silently prices as **ZERO TRIPS**.
+  * In a loop bound it prices as zero trips.
     `forRange "i" 0 (var "nope") (X 0)` has `hasCall = false` and
     `cost? [] [] = some { cliff := 0 }`; supply `nope ↦ 7` and it is `{ cliff := 7 }`.
-    A confident wrong number from a term that passes every `hasCall` guard.
-  * IN A WIRE INDEX the cost is RIGHT and the WIRES are wrong: `X (var "nope")` costs
-    `{ cliff := 1 }` (correct) but `wires [] [] = [0]` — the free name resolves to wire `0`.
+  * In a wire index the cost is right and the wires are wrong: `X (var "nope")` costs
+    `{ cliff := 1 }` but `wires [] [] = [0]` — the free name resolves to wire `0`.
 
-**RETRACTION, so the window is not oversold.**  The `qclaCtrlInPlace` term above is the SECOND
-mode, not the first: its `cost?` at fuel 22/23/24 is `{ t := 126, toff := 18, cliff := 25 }` —
-**identical to fuel 48.**  That term's free `r` sits in a wire index, so its COST is not corrupted
-and only a wire claim would be.  The cost-corruption witness is the synthetic loop-bound one
-above, which is why both are shipped below.  A guard is still wrong to accept either.
+The `qclaCtrlInPlace` term above is the second mode: its `cost?` at fuel 22/23/24 is
+`{ t := 126, toff := 18, cliff := 25 }`, identical to fuel 48, because its free `r` sits in a wire
+index.  The cost-corruption witness is the synthetic loop-bound one, so both are shipped below.
 
-**THE FIX IS `groundIn`, NOT `freeVars` ALONE.**  Demanding `freeVars [] = []` outright is TOO
-STRONG: an unexpanded program legitimately carries its own PARAMETERS free (`shorProgram` mentions
-`m`, `bits`, `N`, …), to be supplied by the `VarEnv` the cost walk is run under.  The honest
-predicate is therefore *call-free, and every remaining free name is one the environment
-supplies* — which is what `known` is. -/
+The guard is `groundIn`, not `freeVars` alone.  Demanding `freeVars [] = []` is too strong: an
+unexpanded program carries its own parameters free (`shorProgram` mentions `m`, `bits`, `N`, …),
+to be supplied by the `VarEnv` the cost walk runs under.  The predicate is therefore *call-free,
+and every remaining free name is one the environment supplies* — which is what `known` is. -/
 
 /-- **THE GROUNDNESS GUARD.**  Call-free AND carrying no free name outside `known`.
 
@@ -1832,19 +1792,6 @@ def Circ.denote (env : VarEnv) (aenv : ArrEnv) :
   | .prim _ _,  s => s
   | .call _ _ _,  s => s
 
-/-! LANE REAP 2026-08-13 — `Circ.denote?` DELETED (was here).  It read
-
-      def Circ.denote? env aenv c s := if c.basisDefined then some (c.denote env aenv s) else none
-
-and advertised itself as "the entry point a proof should use".  Nothing used it: measured
-0 occurrences of the token `denote?` anywhere in the repo outside its own definition and two
-docstrings, against 613 bare `.denote` call sites.  Worse, the guard did not guard what it
-claimed — `basisDefined` ACCEPTS `Rz` (see `basisDefined`, §7 above), so `denote?` returned
-`some` on rotation-carrying circuits whose `denote` erases the rotation.  A guard that admits
-the erased constructor is not a guard; it is a false receipt.  If you need a guarded
-denotation, FIX `basisDefined` first and put the guard at the call site — do not re-add a
-second `denote`-shaped function.  Original in `.autoresearch/ge2021/salvage/lane-reap/`. -/
-
 /-! ## §8. Sound lowering into the repo's `Gate` IR -/
 
 /-- Adding one control raises `X → CX → CCX`; a `CCX` would need a 3-control gate, which
@@ -1907,14 +1854,6 @@ def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Frame
           | _, _ => none)
         (some .I)
 
--- DELETED 2026-08-13 — `Circ.toGate! (env) (aenv) (c) := (c.toGate? env aenv).getD .I`.
--- A `.getD .I` wrapper is a SILENT-IDENTITY rail: every program `toGate?` refuses (every `H`,
--- `Rz`, `measure`, `cif`, `prim`, un-expanded `call`, unresolved `inv`, unlowerable control)
--- came back as `Gate.I`, so a theorem stated on it could not tell "lowers to the identity" from
--- "does not lower". It had ZERO consumers repo-wide (census 2026-08-13: one hit, its own
--- definition), and was on the one-semantics allowlist as LEGACY. Use `Circ.toGate?` and match
--- on the `Option`; that is the CANONICAL-HELPER `Circ.toBaseCom` itself calls.
-
 /-! ## §9. Resource cost, tallied over the program's own AST -/
 
 /-- Cost by gate class. -/
@@ -1949,41 +1888,37 @@ theorem cost_zero_add (a : Cost) : ({} : Cost) + a = a := by
   simp only [Cost.add, Cost.mk.injEq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
-/-! ### §9a. PRICING WHAT THE LOWERING ACTUALLY EMITS (2026-08-20)
+/-! ### §9a. Pricing what the lowering actually emits
 
-**THE DEFECT THIS SECTION FIXES.**  `xCtrlCost`'s docstring used to read *"Exactly
-`Gate.ctrlBy`'s domain: `Gate` has `X`, `CX` and `CCX` and no ancilla, so three or more controls
-is not expressible"*.  **That stopped being true on 2026-08-13.**  `Circ.toBaseCom`'s `.ctrl` arm
-no longer routes the body through `Circ.toGate?`/`Gate.ctrlBy`; it lowers the body to a `BaseCom`
-and calls `Com.control?` (`Core/ControlCompile.lean` §4), which controls **each `embedU` leaf**
-with `BaseUCom.control` (`Core/UnitaryOps.lean:991`).  `{R, CNOT}` **is** closed under one
-control, so there is no depth limit at all — the compiler ACCEPTS `ctrl c (CCX x y z)` while the
-cost walk REFUSED it.  `toGate?` survives only on the PPM / contract-IR rail, which is why
-`FormalRV/QParamSpec/FormalRV.Examples.Shor.R.lean` §2.1 can exhibit, on one term and ∀ wires ∀ dim,
-`toGate? = none` (DEAD rail) beside `toBaseCom = isSome` (LIVE rail).
+`Circ.toBaseCom`'s `.ctrl` arm does not route the body through `Circ.toGate?`/`Gate.ctrlBy`; it
+lowers the body to a `BaseCom` and calls `Com.control?` (`Core/ControlCompile.lean` §4), which
+controls each `embedU` leaf with `BaseUCom.control` (`Core/UnitaryOps.lean`).  `{R, CNOT}` is
+closed under one control, so there is no depth limit, and the cost walk below prices every control
+depth the compiler accepts, `ctrl c (CCX x y z)` included.  `toGate?` survives only on the PPM /
+contract-IR rail; `FormalRV/Examples/Shor/R.lean` §2.1 exhibits, on one term for all wires and
+`dim`, `toGate? = none` beside `toBaseCom = isSome`.
 
-**WHAT `BaseUCom.control` EMITS, per leaf** (this is the whole cost model):
+What `BaseUCom.control` emits, per leaf (this is the whole cost model):
 
 | leaf | image under one control | leaf census of the image |
 |---|---|---|
-| `app1 (R θ φ λ) t` | `controlled_R q t θ φ λ` (`UnitaryOps.lean:968`) | **4 `app1` + 2 `app2`** |
-| `app2 CNOT m n`    | `CCX q m n` (`QuantumGate.lean:189`)            | **9 `app1` + 6 `app2`** |
-| `app3 _ _ _ _`     | vacuous — `BaseUnitary 3` is uninhabited        | — |
+| `app1 (R θ φ λ) t` | `controlled_R q t θ φ λ` (`UnitaryOps.lean`) | 4 `app1` + 2 `app2` |
+| `app2 CNOT m n`    | `CCX q m n` (`QuantumGate.lean`)             | 9 `app1` + 6 `app2` |
+| `app3 _ _ _ _`     | vacuous — `BaseUnitary 3` is uninhabited     | — |
 
 So one control is the linear map `(a₁, a₂) ↦ (4a₁ + 9a₂, 2a₁ + 6a₂)` on the leaf census, i.e.
-`M = [[4,9],[2,6]]`, eigenvalues `5 ± √19` — **≈ 9.36× per control**.  `cskip ↦ cskip` costs
-nothing and `meas ↦ none` is refused, which is why the two `none`s that remain are real.
+`M = [[4,9],[2,6]]`, eigenvalues `5 ± √19` — about 9.36× per control.  `cskip ↦ cskip` costs
+nothing and `meas ↦ none` is refused, so the two `none`s that remain are real.
 
-**DO NOT PRICE `Descent/CtrlElim.lean`.**  `Circ.ctrlOne` / `R_CtrlCCX` decompose a controlled
-Toffoli into **3** Toffolis with a **borrowed ancilla**.  `toBaseCom` never calls them.  Costing
-one decomposition while lowering through another puts a NUMBER on one circuit and a MEANING on
-another — the two-rail failure re-created inside the cost model.
+`Descent/CtrlElim.lean` is not priced here.  `Circ.ctrlOne` / `R_CtrlCCX` decompose a controlled
+Toffoli into 3 Toffolis with a borrowed ancilla, and `toBaseCom` never calls them; costing that
+decomposition would price a different circuit from the one lowered.
 
-**THE TARGET IS AN INCLUSION, NOT AN EQUALITY**, and it cannot be made an equality:
-`Com.control?` additionally refuses when the control wire lies in a leaf's `support`, and
-`Circ.costSymN` takes no `VarEnv`/`ArrEnv` so it cannot evaluate a wire to test that.  The
-freshness side condition is a `W`-level obligation and stays there.  What IS closed is
-`FormalRV.QParamSpec.Norm.cost_is_total_on_lowerable`: **if the program lowers, the cost is defined.** -/
+The cost domain contains the lowering domain but is not equal to it: `Com.control?` also refuses
+when the control wire lies in a leaf's `support`, and `Circ.costSymN` takes no `VarEnv`/`ArrEnv`,
+so it cannot evaluate a wire to test that.  The freshness side condition is a `W`-level
+obligation.  `FormalRV.QParamSpec.cost_is_total_on_lowerable` proves the inclusion: if the program
+lowers, the cost is defined. -/
 
 /-- **The blocks the control compiler emits**, as a pair `(r, x)`: `r` `controlled_R` blocks and
     `x` `CCX` trees.  `ctrlBlocks k p` applies `k` further controls to a term whose current block
@@ -2021,19 +1956,17 @@ def blocksCost : Nat × Nat → Cost
     controls and a `.CCX` under `n−2` controls are the *same term*, and the recursion below is
     exact for both at every `n`.
 
-    **NAMED, DATED DEFECT — `xCtrlCost-undercounts-the-X-lineage`, 2026-08-20.**  The `.X`
-    lineage does NOT coincide.  `.X` lowers to a single `app1` leaf, so under `n` controls it emits
+    Known undercount (`xCtrlCost-undercounts-the-X-lineage`): the `.X` lineage does not
+    coincide.  `.X` lowers to a single `app1` leaf, so under `n` controls it emits
     `ctrlBlocks (n−1) (1, 0)` blocks, not `ctrlBlocks (n−2) (0, 1)`: at `n = 3` the real emission is
-    `(316, 188)` leaves against the `(90, 54)` charged here — a **≈3.5× UNDERCOUNT, the bad
-    direction.**  This is PRE-EXISTING: the single number already diverged at `n = 1` (`{cliff := 1}`
-    charged for a `controlled_R` block that is really `{cliff := 2, rot := 4}`) and at `n = 2`.
-    Making it lineage-exact would MOVE `xCtrlCost 1` and `xCtrlCost 2`, which is forbidden — every
-    existing cost theorem in the tree is pinned to those two values.  Recorded, not fixed.
-    Fixing it means splitting the three call sites into three functions, and that is its own task.
+    `(316, 188)` leaves against the `(90, 54)` charged here, about a 3.5× undercount.  The number
+    also diverges at `n = 1` (`{cliff := 1}` charged for a `controlled_R` block that is really
+    `{cliff := 2, rot := 4}`) and at `n = 2`.  A lineage-exact price would change `xCtrlCost 1` and
+    `xCtrlCost 2`, to which the existing cost theorems are pinned, and needs the three call sites
+    split into three functions.
 
-    `xCtrlCost 2` is the `k = 0` instance of the recursion, not a special case — the new formula
-    REPRODUCES the frozen value rather than replacing it (`xCtrlCost_two`, below, is `rfl`).
-    `xCtrlCost` is now TOTAL; the `Option` is kept so no signature moves. -/
+    `xCtrlCost 2` is the `k = 0` instance of the recursion, not a special case (`xCtrlCost_two`,
+    below, is `rfl`).  `xCtrlCost` is total; it returns `Option` to keep its callers' signature. -/
 def xCtrlCost : Nat → Option Cost
   | 0     => some { cliff := 1 }                       -- X
   | 1     => some { cliff := 1 }                       -- CX
@@ -2043,9 +1976,7 @@ def xCtrlCost : Nat → Option Cost
     (`GateLangLower.lean:76`), so `n ≥ 1` controls emit `ctrlBlocks (n−1) (1, 0)` blocks.
     `n = 0` is the frozen `{ cliff := 1 }`.
 
-    This arm used to be `none` for every `n ≥ 1`, and `ctrl 0 (H 1)` was the shipped witness of
-    `FormalRV.QParamSpec.Norm.cost_is_not_total_on_lowerable` — a term `toBaseCom` accepts and the cost
-    walk refused. -/
+    So `ctrl 0 (H 1)`, which `toBaseCom` accepts, has a cost. -/
 def hCtrlCost : Nat → Option Cost
   | 0     => some { cliff := 1 }                       -- H
   | n + 1 => some (blocksCost (ctrlBlocks n (1, 0)))   -- controlled_R block under `n` further ctls
@@ -2053,9 +1984,9 @@ def hCtrlCost : Nat → Option Cost
 /-- **An `Rz q k`** — phase `-π/2^k` on `|1⟩` — costed BY ITS INDEX.
 
     `k = 0` is `Z` and `k = 1` is `S`: both Clifford, neither a rotation. `k = 2` is `T`: one T
-    gate. Only `k ≥ 3` needs synthesis and is a genuine `rot`. Discarding `k` — which `cost?` did
-    until now — files every `Z`, every `S` and every `T` under `rot`, so in a program containing
-    rotations neither `t` nor `cliff` means anything. -/
+    gate. Only `k ≥ 3` needs synthesis and is a genuine `rot`. Discarding `k` would file every
+    `Z`, every `S` and every `T` under `rot`, so in a program containing rotations neither `t` nor
+    `cliff` would mean anything. -/
 def rzCost (k : Nat) : Cost :=
   match k with
   | 0 => { cliff := 1 }        -- Z
@@ -2083,23 +2014,17 @@ theorem crzCost_one : crzCost 1 = { t := 2, cliff := 2 } := rfl
     price is a constant in `n` is what lets `costSymN` charge it as a `CostExpr.lit` — no new
     `CostExpr` constructor, hence no spec-syntax change.
 
-    **SEPARATE PRE-EXISTING DEFECT, `crzCost-undercounts-by-one-rotation`, 2026-08-20, NOT FIXED
-    HERE.**  The `n = 1` arm above (`crzCost`) charges `rzCost (k+1) + rzCost (k+1) + {cliff := 2}`
-    — **two** rotations — for a term that emits **three** (`Rz(λ/2)` twice on the target and once
-    on the control).  At `k = 0` the emission is 3 index-1 (S-class) + 2 CNOT = `{cliff := 5}`
-    while `crzCost 0 = { cliff := 3 }`.  Fixing it MOVES published numbers — every `Circ.CZ`, every
-    `cphase`, every QFT ladder in GE2021/Gidney/Shor — so it is filed, not repaired, by a task
-    whose invariant is that no currently-`some` value moves. -/
+    Known undercount (`crzCost-undercounts-by-one-rotation`): the `n = 1` arm above (`crzCost`)
+    charges `rzCost (k+1) + rzCost (k+1) + {cliff := 2}` — two rotations — for a term that emits
+    three (`Rz(λ/2)` twice on the target and once on the control).  At `k = 0` the emission is
+    3 index-1 (S-class) + 2 CNOT = `{cliff := 5}` while `crzCost 0 = { cliff := 3 }`.  Correcting it
+    changes the published counts of every `Circ.CZ`, `cphase` and QFT ladder in GE2021/Gidney/Shor. -/
 def rzCtrlCost (k : Nat) : Cost := blocksCost (ctrlBlocks k (3, 2))
 
-/-! ### §8b. LOOP BINDERS AND REVERSAL-SAFETY — the canonical copies
+/-! ### §8b. Loop binders and reversal-safety
 
-**BOTH OF THESE WERE DEFINED DOWNSTREAM, IN DUPLICATE, AND `Circ.costN?` COULD NOT SEE EITHER.**
-`loopBinders` existed character-for-character twice (`FormalRV/Descent/CallInv.lean` and
-`FormalRV/QParam/EmbedIsAMap.lean`); `revCostOk` existed once, in `FormalRV/QParam/ExF_CallInvPrim.lean`,
-under a note saying the canonical copy "now lives in `GateLang.lean` §8b" — which it did not, so
-`FormalRV/QParam/ExC_MeasCif.lean` consumed a `Circ.revCostOk` that was never declared and was RED.
-Landed here, once, 2026-08-17. -/
+`Circ.loopBinders` and `Circ.revCostOk` are defined here, once; `FormalRV/Descent/CallInv.lean`,
+`FormalRV/QParam/EmbedIsAMap.lean` and the spec modules use these definitions. -/
 
 /-- Every loop binder a term introduces. -/
 def Circ.loopBinders : Circ → List String
@@ -2173,8 +2098,8 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
   | cif c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      -- NO `m.apply c0` SPLIT.  A placement does not touch a record slot (2026-08-31); the
-      --   guard rides through unchanged and only the body is placed.
+      -- No `m.apply c0` split: a placement does not touch a record slot, so the guard rides
+      --   through unchanged and only the body is placed.
       cases hb : Circ.place m b with
       | none => rw [hb] at h; simp at h
       | some b' =>
@@ -2282,7 +2207,7 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
   | cif c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      -- NO `m.apply c0` SPLIT — see the `loopBinders` twin above.
+      -- No `m.apply c0` split — see the `loopBinders` twin above.
       cases hb : Circ.place m b with
       | none => rw [hb] at h; simp at h
       | some b' =>
@@ -2449,21 +2374,19 @@ def Circ.costDefined (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Bool :=
     `#guard c.costDefined env aenv`; `cost?` is the honest form. -/
 def Circ.cost (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Cost := (c.cost? env aenv).getD {}
 
-/-! ### §9c. THE AGREEMENT PINS — NOTHING THAT WAS `some` MOVED.
+/-! ### §9c. The agreement pins
 
-The 2026-08-20 widening (§9a) is a pure `none → some` extension at THREE leaf arms — `xCtrlCost`
-at `n ≥ 3`, `.H` at `n ≥ 1`, `.Rz` at `n ≥ 2`.  Every arm that already returned a value returns
-the SAME value, and these are the `rfl` pins that say so.  They are load-bearing: every existing
-cost theorem in the tree is a consequence of these numbers, so if one moved the build goes red
-HERE rather than in review.
+The §9a block recursion prices three leaf arms beyond the fixed values — `xCtrlCost` at `n ≥ 3`,
+`.H` at `n ≥ 1`, `.Rz` at `n ≥ 2` — and returns the fixed values on the others.  These `rfl` pins
+state those values; the existing cost theorems are consequences of them, so if one changed the
+build fails here.
 
-The three `xCtrlCost` pins are the strongest evidence that the new formula EXTENDS the old
-rather than replacing it — `xCtrlCost 2` is now the `k = 0` instance of the general recursion, so
-the frozen Toffoli price falls OUT of the block arithmetic instead of being a hand-written case.
+`xCtrlCost 2` is the `k = 0` instance of the general recursion, so the Toffoli price follows from
+the block arithmetic instead of being a hand-written case.
 
-Not pinned here because they are textually unchanged and pinned by their own consumers:
-`rzCost`, `crzCost`, `Cost.add`, and every structural arm (`.skip`, `.seq`, `.ite`, `.embed`,
-`.ctrl`, `.cif`-at-0, `.measure`-at-0, `.inv`, the three loop arms). -/
+Not pinned here, because their own consumers pin them: `rzCost`, `crzCost`, `Cost.add`, and every
+structural arm (`.skip`, `.seq`, `.ite`, `.embed`, `.ctrl`, `.cif`-at-0, `.measure`-at-0, `.inv`,
+the three loop arms). -/
 
 /-- `X` at zero controls — FROZEN. -/
 theorem xCtrlCost_zero : xCtrlCost 0 = some { cliff := 1 } := rfl
@@ -2658,17 +2581,13 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
               (if m.isId then body else
                 (Circ.place (m.freeze env aenv) body).getD
                   (.call (if isRev n then dropRev n else n) args m))
-            -- INSTANTIATE FULLY, *THEN* `Circ.reverse` — byte-for-byte what the deleted `.inv`
-            -- node's arm did.  Reversing the INSTANTIATED body rather than the source body is what
-            -- makes the migration TERM-PRESERVING; the other order gives the same circuit with the
-            -- loop's `skip` seed at the opposite end, and with ~1900 `rfl`s downstream "same
-            -- circuit" is not good enough.
-            -- CORRECTION 2026-08-17: this comment used to read "no calls remain in `inst`: it is
-            -- fully instantiated".  THAT IS FALSE — `instantiate`'s `| 0, _, c => c` arm returns
-            -- the argument untouched, so at low fuel the raw body reaches `Circ.reverse` with its
-            -- calls intact.  It is no longer a defect only because `reverse`'s `.call` arm now
-            -- FLIPS rather than silently forwarding; before the merge, shipped code was correct by
-            -- luck of the fuel constant (400) against a measured requirement of 13.
+            -- Instantiate fully, then `Circ.reverse`.  Reversing the instantiated body rather
+            -- than the source body fixes the term, not only the circuit: the other order gives the
+            -- same circuit with the loop's `skip` seed at the opposite end, and the downstream
+            -- `rfl`s need the same term.
+            -- Calls can remain in `inst`: `instantiate`'s `| 0, _, c => c` arm returns the argument
+            -- untouched, so at low fuel the raw body reaches `Circ.reverse` with its calls intact.
+            -- That is correct because `reverse`'s `.call` arm flips the callee's direction.
             if isRev n then Circ.reverse inst else inst
         | none   => .call n args m
     | .prim n args => .prim n (args.map (fun e => GExpr.lit (e.eval env aenv)))
@@ -2722,6 +2641,3 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     -- silently yields the forward circuit, because `reverse` cannot enter a `call`.
 
 end FormalRV.Shor.Program.GateLang
-
--- reparse-2026-08-29
-

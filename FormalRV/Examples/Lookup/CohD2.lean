@@ -1,58 +1,36 @@
-/-
-  FormalRV.Examples.Lookup.CohD2 — **THE `unaryQROMCoh` ROW OF `Lookup.prog`,
-  AT `d = 2`, AGAINST THE REAL LOWERING.**
-
-  NOTHING HERE IS NAMED `*_correct`: `scripts/surveys/survey_basis_rows.py` keys a row on that stem and
-  never inspects hypotheses.  Every theorem below that concludes `specTriple lkCohReq …` carries an
-  explicit hypothesis and says so in its name (`_of_lkSeg_row`, `_of_run_bounded`, `_of_residual`).
-
-  **THE FINDING.**  `unaryQROMCoh`'s body is ONE call to `unaryQROMSegCoh`, and at the
-  `d = 2` separated point the two ELABORATE TO THE SAME TERM — `lkCoh_elab_is_lkSeg_elab`, by `rfl`.
-  So the `unaryQROMCoh` row is not a second circuit obligation: it is the `u = 1` slice of the
-  sibling row, and §4 proves that as an implication valid for EVERY channel `C`
-  (`lkCoh_row_at_d2_of_lkSeg_row`).  Whatever closes `unaryQROMSegCoh` at `d = 2` closes this row
-  with no new circuit content.
-
-  **MEASURED, NOT ARGUED** (this session, against the lowering dumped from Lean — the op list of
-  `elabAt lkGadgets aenvT 20 env2 lkCohBody`, `dim = 10`, `c_eval` per `Core/DensitySem.lean:46`,
-  `.measure q c ↦ Com.meas q (X c) cskip` and `.cif c b ↦ Com.meas c b' cskip` per
-  `GateLangLower.lean:108/112`):
-
-    exact branch-sum residual  (the §5 `lkCohResidual`)   1.804e-16   over y<4 × 5 α
-                                                          2.443e-15   over y<4 × 60 random complex α
-    marginal (`satisfiesKetStab`, the arm actually owed)   8.882e-16 / 1.243e-14
-    record-band diagonal of the run                       [0.125]×8   — MAXIMALLY MIXED
-    OLD full-`dim` density equality (the arm before the fix)          8.750e-01   ⇒ FALSE
-
-  ⇒ **THIS ROW IS TRUE, AND IT IS TRUE ONLY BECAUSE THE `| none =>` ARM WAS CORRECTED.**  The
-  8.75e-01 gap is exactly the record band the corrected arm forgets.
-
-  CONTROLS (each must BREAK the marginal, and each does):
-    drop the whole `when` block            7.500e-01
-    drop only its CZ (`H;CX;H`)            6.896e-01
-    drop only its `X(ancBase+(d-1))`       7.500e-01
-    drop the `CCX`                         6.896e-01
-    swap the table (target at `T ≡ 2`)     1.000e+00
-    `assumes` at `|0⟩_q[ctlW]` not `|1⟩`   1.000e+00
-    drop ONE table `CX`                    1.000e+00
-    top record slot 9 → data wire 0        1.000e+00
-    ── and the one that must NOT break ──
-    relabel record slots 7 ↔ 9             8.882e-16   (the band is forgotten, so a permutation of
-                                                        it is invisible — the driver is not blind
-                                                        to everything, see the eight lines above)
-
-  **WHAT IS *NOT* PROVED, STATED PLAINLY.**  Every theorem concluding `specTriple lkCohReq …`
-  below is CONDITIONAL, and the residual is a statement about the CONCRETE channel `lkSegC`, never
-  `∀ C`.  So it cannot be vacuous — it is true or it is false — but the evidence that it is true is
-  NUMERICAL (the table above), not a proof.  The one hypothesis of `lkCoh_row_at_d2_of_lkSeg_row`
-  is the sibling row itself, and that is satisfiable at the real channel: sweeping
-  `elabAt lkGadgets aenvT 19 env2 lkSegBody` (which §1 proves is THE SAME TERM) over BOTH values of
-  the sibling's `u` binder gives `exact branchSum = 1.804e-16, marginal = 8.882e-16` at `u = 0` and
-  at `u = 1` alike.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Lookup.SegCohD2
+
+/-!
+# The `unaryQROMCoh` row of `Lookup.prog` at `d = 2`
+
+This module states the `unaryQROMCoh` row at `d = 2` against the real lowering. The gadget's body is one call to
+`unaryQROMSegCoh`, and at this point the two elaborate to the same term (`lkCoh_elab_is_lkSeg_elab`,
+`lkCohC_is_lkSegC`), with the same wires and the sibling's assertions at `u = 1` (`cohInVec_eq`,
+`cohOutVec_eq`). So the row follows from the sibling row for every channel (`lkCoh_row_at_d2_of_lkSeg_row`),
+from a bounded run (`lkCoh_row_at_d2_of_run_bounded`) or from a residual (`lkCoh_row_at_d2_of_residual`,
+`lkCoh_row_at_d2_of_shared_residual`); each theorem names its hypothesis. It also proves that the point
+satisfies the gadget's `requires` and that the binder fits its band (`lkCoh_requires_holds_at_d2`,
+`lkCoh_binder_fits_its_band`).
+
+## Scope
+
+Every theorem concluding `specTriple lkCohReq …` is conditional; none is named `*_correct`. The
+residual `lkCohResidual` is about the concrete channel `lkSegC`, not `∀ C`, so it cannot be vacuous,
+but the evidence that it holds is numerical, not a proof. Against the lowering
+`elabAt lkGadgets aenvT 20 env2 lkCohBody` (`dim = 10`), the exact branch-sum residual is 1.804e-16
+over `y < 4` and five `α` (2.443e-15 over 60 random complex `α`), and the marginal owed by
+`satisfiesKetStab` is 8.882e-16 (1.243e-14). The record band `[7, 8, 9]` ends maximally mixed
+(diagonal 0.125), so a full-`dim` density equality fails by 0.875: the row holds only because the
+ensures is checked on the marginal, with the record band forgotten. The hypothesis of
+`lkCoh_row_at_d2_of_lkSeg_row` is satisfiable at the real channel: the sibling's residual gives the
+same figures at `u = 0` and `u = 1`.
+
+Controls: each mutation that must break the marginal does (dropping the `when` block, its CZ or its
+`X`, the `CCX` or one table `CX`; swapping the table; `assumes` at `|0⟩` on `ctlW`; moving the top
+record slot to a data wire: residual 0.69 to 1.0), while relabelling record slots 7 and 9, invisible
+once the band is forgotten, stays at 8.882e-16.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -65,7 +43,7 @@ namespace FormalRV.Examples.Lookup.CohD2
 
 open FormalRV.Examples.Lookup
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.SegCohD2
 open FormalRV.QParamSpec.QParamSpec
@@ -125,7 +103,7 @@ theorem lkCoh_recLits_at_d2 : recLits (elabAt lkGadgets aenvT 20 env2 lkCohBody)
 theorem lkCoh_cifLits_at_d2 : cifLits (elabAt lkGadgets aenvT 20 env2 lkCohBody) = [7, 8, 9] := by
   decide
 
-/-! ## §2 THE TWO ASSERTIONS, OFF THE PARSE
+/-! ## §2 The two assertions, off the parse
 
 `unaryQROMCoh`'s kets are NOT `lkSegKet` at `u = 1` syntactically: the `ctlW` wire is a
 `Writer.ketConst true` (a CONSTANT), and the `ensures` reads `T[tOff+base+k]` with no `u *` factor.
@@ -184,7 +162,7 @@ noncomputable def cohInVec (jy : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) 
 noncomputable def cohOutVec (jy : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ :=
   Ket.toVec lkDefs 64 (cohCtxAt jy g) 10 lkCohKet
 
-/-! ## §3 THE BAND, FROM BOTH SIDES, AT THE SAME POINT
+/-! ## §3 The band, from both sides, at the same point
 
 §1 computed the record slots the ELABORATED CIRCUIT writes (`[7,8,9]`); here is the set of wires
 the `ensures` does NOT name, and it is the same list. -/
@@ -209,7 +187,7 @@ theorem lkCoh_wires_eq_lkSeg_wires (jy : Nat) (g : ℕ → ℂ) :
       = Ket.wires lkDefs 64 (ctxAt jy 1 g) lkSegKet := by
   rw [lkCoh_wires_at_d2, lkSeg_wires_at_d2]
 
-/-! ## §4 THE TWO ASSERTIONS DENOTE THE SIBLING'S, AT `u = 1`
+/-! ## §4 The two assertions denote the sibling's, at `u = 1`
 
 `Writer.ketConst true` on the ONE-wire band `q[ctlW]` and `Writer.ketE (.var "u")` at `u = 1` write
 the same bit (`writeBits [6] 1 = setAt · 6 (Nat.testBit 1 0)`); and `xorLow(W, y, u * T[…])` at
@@ -323,7 +301,7 @@ theorem lkCoh_row_at_d2_of_shared_residual (h : lkCohResidualShared) :
     specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC :=
   lkCoh_row_at_d2_of_residual (lkCohResidual_iff_shared.mpr h)
 
-/-! ## §6 THE POINT IS ADMITTED, AND THE BINDER CANNOT OVERFLOW ITS BAND
+/-! ## §6 The point is admitted, and the binder cannot overflow its band
 
 **THE FIRST HALF IS THE ANTI-VACUITY CHECK THE SIBLING LANE LEARNED THE HARD WAY.**  A reduction
 stated at a parameter point the block's own `requires` REFUSES is worth nothing; `lkCollideCtx` and

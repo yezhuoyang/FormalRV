@@ -1,39 +1,3 @@
-/-
-  FormalRV.QParamSpec.CorpusArithGidney — **`FormalRV/Arithmetic/Adder/gidney.prog`,
-  BOUND TO LEAN.**
-
-  The Gidney ripple-carry family sits on the STRIDE-3 layout (`read_idx`/`target_idx`/`carry_idx`,
-  `RippleCarryAdderDef.lean:40,43,46`), not Cuccaro's stride-2.  `CorpusArithCuccaro` is the
-  companion file; between them they are the whole `Adder/` directory.
-
-  SAME ONE PROOF PATH, NO SECOND RAIL.  Every row here is `BasisRail` §12c
-  `specTriple_of_gate_transplant` over §10 `toBaseCom_unrollAsc`, and quotes
-  `FormalRV/Arithmetic/`'s theorems rather than re-deriving them:
-
-      gidFinalCxCascade   `gidney_final_cx_cascade_applyNat`     (PropagationReverse/ApplyNatBridge.lean:91)
-                          `_target_action` / `_preserves_read`   (DecideWitnesses/FinalCXLayer.lean:75,45)
-                          `_wellTyped`                           (UncomputeCascade/WellTypedBackbone.lean:128)
-
-  **A FINDING, RECORDED BECAUSE IT SHAPES EVERY REMAINING GIDNEY ROW.**  `gidney_final_cx_cascade`
-  has the UNIFORM recursion `| 0 => I | n+1 => seq (cascade n) (cell n)`, which is exactly the fold
-  §10's `toBaseCom_unrollAsc` produces — so the shape bridge below is an induction whose step is
-  `rfl`.  The three CASCADES of `RippleCarryAdderDef.lean` do **not**: `forward_with_propagation` is
-  `| 0 => I | 1 => first | n+2 => seq (prop (n+1)) (interior (n+1))`, and that special case at `1`
-  costs exactly one `Gate.I` against the uniform fold.  `gateCom dim Gate.I = Com.cskip` and
-  `Com.useq Com.cskip x` is NOT `x` as a term, so those cascades need an `applyNat`-level bridge
-  (where the `I` vanishes) and cannot be pinned by a `gateCom` equality alone.  That is why this
-  file closes the cascade with the uniform recursion FIRST and leaves the other three to the row
-  that needs them.
-
-  REBUILD MARKER TOUCHED 2026-08-23b — `gidney.prog`'s `gidLast`/`gidLastRev` GAINED A GUARD
-  and two cascades were re-shaped to the `ascGate` form.  See `Arithmetic/PROGS.md`.
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean, and `touch` does not either
-  (lake hashes content).  After editing `gidney.prog`, change THIS file or the constants below
-  silently keep the OLD parse.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithCuccaro
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge
@@ -42,6 +6,45 @@ import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
 -- `gidney_adder_correct_full`'s target conjunct is a VALUE (`gidney_target_val … = (a+b)%2^n`);
 --   a row reads CELLS, so the value theorem alone is not enough.
 import FormalRV.Arithmetic.Adder.Gidney
+
+/-!
+# Gidney ripple-carry adder gadgets of `gidney.prog` bound to Lean
+
+This module binds `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`, 15 gadgets on the stride-3
+`read_idx`/`target_idx`/`carry_idx` layout (pinned by `gidGadgets_count`), through `gidGadgets`,
+`gidDefs` and `qparmspec_def` constants such as `gidFinalCxReq` and `gidAdderReq`. The rows
+`gidFinalCxCascade` and `gidAdder` are proved through `BasisRail`'s `specTriple_of_gate_transplant`,
+quoting `gidney_final_cx_cascade_applyNat` and `gidney_adder_correct_full` rather than re-deriving
+them, and `gidFinalCx_meets_its_spec` and `gidAdder_meets_its_spec` apply them to the parsed circuit.
+It bridges the `.prog` define `gCarry` to the legacy `Adder.carry` (`gCarry_value_gen`,
+`carryAtN_eq_adder_carry`) and lowers the forward and patched reverse cascades to `ascGate`/`downGate`
+terms (`gidForwardFull_lower_G`, `gidForwardFullRevPatched_lower_G`); the legacy cascades with a
+special case at width 1 differ from that uniform fold by one `Gate.I`, so they are bridged at the
+`applyNat` level. It also discharges the resource column of `gidFinalCxCascade` and of seven leaf
+gadgets (`gidFinalCx_specCostOK`, `gfirst_specCostOK`, ...), with `gidLastRevPatched` stated at
+`i = m+1` because its `if i ≠ 0` guard drops a CX at `i = 0`.
+
+The companion `CorpusArithCuccaro` binds the stride-2 Cuccaro family. Both use the single proof
+path `specTriple_of_gate_transplant` over `toBaseCom_unrollAsc`; there is no second rail.
+
+## Cascade shapes
+
+`gidney_final_cx_cascade` has the uniform recursion `| 0 => I | n+1 => seq (cascade n) (cell n)`,
+which is exactly the fold `toBaseCom_unrollAsc` produces, so its shape bridge is an induction whose
+step is `rfl`. The cascades of `RippleCarryAdderDef.lean` are not uniform:
+`gidney_adder_forward_with_propagation` is `| 0 => I | 1 => first | n+2 => seq (prop _) (interior _)`,
+and the special case at `1` costs one `Gate.I` against the fold. Since
+`gateCom dim Gate.I = Com.cskip` and `Com.useq Com.cskip x` is not `x` as a term, those cascades
+cannot be pinned by a `gateCom` equality and are bridged at the `applyNat` level, where the `I`
+vanishes.
+
+## Rebuilding
+
+`gidney.prog` is not a Lean dependency: editing it does not invalidate this module's olean, and
+`touch` does not help because lake hashes content. After editing the `.prog`, change this file, or
+the constants keep the old parse.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithGidney
@@ -54,7 +57,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.Arithmetic
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env gidGadgets from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
 qparmspec_defs gidDefs from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
@@ -62,16 +65,15 @@ qparmspec_defs gidDefs from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
 qparmspec_def gidFinalCxReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidFinalCxCascade"
 qparmspec_def gidAdderReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidAdder"
 
-/-! ### §1b THE FOUR CASCADE ROWS, BOUND (2026-08-24)
+/-! ### §1b The four cascade rows, bound
 
-These four gadgets carried a `spec` but no binding, so their obligations could not be STATED —
-the survey counts a spec, the ledger counts a `qparmspec_def`, and only the second is an
-obligation.  Binding them first turns "text that parses" into "a `Prop` a proof can target".
+Binding these four gadgets' specs with `qparmspec_def` turns each spec into a `Prop` a proof can
+target; the ledger counts a `qparmspec_def`, not a parsed spec, as an obligation.
 
-THE LOWERINGS FOR ALL FOUR ALREADY EXIST in §6–§9 (`gidForwardProp_lower_G`,
-`gidForwardFull_lower_G`, `gidPropRevPatched_lower_G`, `gidForwardFullRevPatched_lower_G`), as do
-their `applyNat` bridges to the legacy cascades and their `WellTyped` facts.  So the CIRCUIT half
-of every one of these rows is already discharged; what each still owes is the SPEC half. -/
+The lowerings for all four are in §6–§9 (`gidForwardProp_lower_G`, `gidForwardFull_lower_G`,
+`gidPropRevPatched_lower_G`, `gidForwardFullRevPatched_lower_G`), with their `applyNat` bridges to
+the legacy cascades and their `WellTyped` facts, so the circuit half of each row is discharged
+there; the spec half of these four rows is not proved in this file. -/
 
 qparmspec_def gidFwdPropReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardProp"
 qparmspec_def gidFwdFullReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardFull"
@@ -96,8 +98,7 @@ theorem gid_defs_carry_the_carry_chain :
 
 /-- the file declares the SAME `define bit` / `define xorN` as `Shor.prog`, so the generalised
     value chain serves it unchanged — no `gidDefs` copy is written.
-    MOVED ABOVE §1c on 2026-08-24: `gCarry_value_is_satisfiable` instantiates the `bit` lookup,
-    so it has to be in scope before the carry chain, not after it. -/
+    It sits above §1c because `gCarry_value_is_satisfiable` instantiates the `bit` lookup. -/
 theorem gid_bit_lookup : gidDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
@@ -105,7 +106,7 @@ theorem gid_bit_lookup : gidDefs.find? (fun p => p.1 == "bit")
 theorem gid_xorN_lookup : gidDefs.find? (fun p => p.1 == "xorN")
     = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
 
-/-! ## §1c THE CARRY CHAIN AS A VALUE — `gCarry` ⟶ the legacy `Adder.carry`
+/-! ## §1c The carry chain as a value — `gCarry` ⟶ the legacy `Adder.carry`
 
 **THIS IS THE ONE PIECE THE FOUR CASCADE ROWS COULD NOT PROCEED WITHOUT.**  Their `ensures`
 name `gCarry`/`gAWord`/`gBWord`/`gCWord`, which are `.prog` `define`s; every legacy invariant
@@ -118,7 +119,7 @@ rather than on the Rail because `gCarry`/`maj3` are declared by `gidney.prog` al
 SECOND corpus row wants them, move this section to `Corpus/Rail.lean` unchanged — the hypotheses
 are already the two `find?` lookups, so nothing about it is gidney-specific. -/
 
-/-! ### NO NEW NAT MODEL IS DEFINED HERE, AND THE FIRST DRAFT OF THIS SECTION DEFINED THREE.
+/-! ### No new nat model is defined here, and the first draft of this section defined three.
 
 I wrote `maj3N`, a Bool-case lemma and a `carryN` before checking, and all three already existed
 in `Audit/Vanilla/Proof.lean` §N.5:
@@ -322,7 +323,7 @@ theorem gidGadgets_count : gidGadgets.length = 15 := rfl
 theorem gidFinalCxReq_present :
     (gidFinalCxReq.assumes.isSome && gidFinalCxReq.ensures.isSome) = true := rfl
 
-/-! ## §2 THE STRIDE-3 BANDS
+/-! ## §2 The stride-3 bands
 
 `wires_strided_q` is the one band reader; these are its three instances at the Gidney layout.
 They take the `DefEnv` and the fuel as ARGUMENTS, so every later row quotes them rather than
@@ -371,7 +372,7 @@ theorem fcCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
   show _ = some (gateCom dim (Gate.CX (3*k) (3*k+1)))
   rfl
 
-/-! ## §2b **`seq` ASSOCIATION — THE SYSTEMATIC MISMATCH BETWEEN THE LEGACY IR AND A PARSE**
+/-! ## §2b `seq` association — the systematic mismatch between the legacy IR and a parse
 
 A `.prog` body parses RIGHT-nested (`s₁ ⨾ (s₂ ⨾ s₃)`), and the two legacy families disagree
 about which way they associate:
@@ -427,7 +428,7 @@ theorem gidFinalCx_lower (dim N : Nat) :
       = some (gateCom dim (gidney_final_cx_cascade N)) :=
   gidFinalCx_lower_G dim N 0 _ _
 
-/-! ## §4 THE OBLIGATION, pinned by `rfl` -/
+/-! ## §4 The obligation, pinned by `rfl` -/
 
 theorem gidFinalCx_binders : gidFinalCxReq.binders
     = [("a", some (SExpr.pow (.lit 2) (.var "n"))), ("b", some (SExpr.pow (.lit 2) (.var "n")))] :=
@@ -930,7 +931,7 @@ theorem glastrevp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : 
   exact hk (by exact_mod_cast h2)
 
 
-/-! ## §6 THE PER-BIT CELLS, AS `Gate`s THAT MATCH THE PARSE
+/-! ## §6 The per-bit cells, as `Gate`s that match the parse
 
 Each cell below is the RIGHT-nested gate the `.prog` body parses to.  The legacy
 `gidney_adder_bit_step_faithful_*` are the same gates LEFT-nested (§2b), so the two are
@@ -1035,7 +1036,7 @@ theorem ascGate_prop_applyNat : ∀ (n : Nat) (f : BasisFn),
           exact gidIntG_applyNat J _
 
 
-/-! ## §7 THE LAST CELL AND THE FULL FORWARD CASCADE
+/-! ## §7 The last cell and the full forward cascade
 
 `gidLast` is the cell that carried the `CX(q,q)` defect until its `if i ≠ 0` guard was added.
 The guard is why `gidLastG` is defined BY CASES: at trip `0` the body is the bare `CCX`, and only
@@ -1107,7 +1108,7 @@ theorem gidFullG_applyNat (m : Nat) (f : BasisFn) :
   rfl
 
 
-/-! ## §8 THE PATCHED REVERSE CASCADE — a DESCENDING loop, so `downGate`
+/-! ## §8 The patched reverse cascade — a descending loop, so `downGate`
 
 `gidPropRevPatched` writes `for n > j ≥ 0`, which parses to `unrollDown`/`downFrom` and lowers by
 §12b's `toBaseCom_downFrom_gate` to a `downGate` — the THIRD loop shape, and the one that changes
@@ -1324,7 +1325,7 @@ theorem gidAdderG_applyNat (m : Nat) (f : BasisFn) :
   rfl
 
 
-/-! ## §10 THE CARRY BAND, AND `gidAdder`'s `Gate.WellTyped`
+/-! ## §10 The carry band, and `gidAdder`'s `Gate.WellTyped`
 
 The carry band completes the stride-3 triple; `wires_gid_read`/`_target` are §2's other two.
 `WellTyped` comes from §12b″'s three loop lemmas plus one `omega` per cell — no induction is

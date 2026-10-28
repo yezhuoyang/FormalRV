@@ -1,28 +1,27 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Loop2FoldState —
-  **THE TWO COLUMNS OF `gLoop2` MEET.**
-
-  `Semantic/Loop2Row.lean` is the STATE column: `gLoop2`'s lowered call is a mixture ledger whose
-  bit-action is `foldMap (l2F …) (D-cl)`.  `Semantic/Loop2LoopValue.lean` is the VALUE column: the
-  `pyLoop2` its `ensures` cites is the `D-cl`-trip fold of `loop2StepNat` at index `D-1-t`.
-
-  This file is the join: the state column's bit-action, applied to the data band, IS the value
-  column's fold.  One induction over the trip count, whose step is `Loop2StepRow.l2sBoth_state_at`
-  — the WIDTH-GENERIC step lemma, which is why no re-indexing is needed.
-
-  THE WIDTH-GENERIC FORM IS THE POINT.  A loop cannot cite its step's ROW: `gLoop2Step`'s binder
-  is `∀ x < 2^(n+2)`, its OWN register's width, and `gLoop2` feeds it values from a register `2^k`
-  times larger.  `l2sBoth_state_at` sidesteps that by being about the MAP at an arbitrary band
-  width `W`, not about the row.
-
-  EVERY TRIP'S SIDE CONDITIONS COME FROM THE LOOP BOUND, and both are tight at the last trip:
-  `l2sBoth_state_at`'s `m + 3 ≤ W` becomes `D - u ≤ W`, and `thr_lt_of_modulus_lt`'s `cl ≤ n`
-  becomes `cl ≤ D - 1 - u`, which at `u = D-cl-1` reads `cl ≤ cl`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Row
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
+
+/-!
+# Join of `gLoop2`'s state and value columns
+
+This module joins the two columns of `gLoop2`. `Loop2Row` is the state column: `gLoop2`'s lowered call is
+a mixture ledger whose bit action is `foldMap (l2F …) (D-cl)`. `Loop2LoopValue` is the value column: the
+`pyLoop2` its `ensures` cites is the `D-cl`-trip fold of `loop2StepNat` at index `D-1-t`. This module
+shows that the state column's bit action, applied to the data band, is the value column's fold
+(`l2Fold_target`), and that the carry and helper bands stay clean (`l2Fold_target_carry`,
+`l2Fold_target_helper`), by one induction over the trip count (`l2Base_fold_is_loop2StepNat_fold`,
+`foldMap_l2F_is_shift`) whose step is `Loop2StepRow.l2sBoth_state_at`.
+
+## Why the width-generic step
+
+A loop cannot cite its step's row: `gLoop2Step`'s binder is `∀ x < 2^(n+2)`, its own register's width,
+and `gLoop2` feeds it values from a register `2^k` times larger. `l2sBoth_state_at` sidesteps that by
+being about the map at an arbitrary band width `W`, not about the row, so no re-indexing is needed.
+Every trip's side conditions come from the loop bound, and both are tight at the last trip:
+`l2sBoth_state_at`'s `m + 3 ≤ W` becomes `D - u ≤ W`, and `thr_lt_of_modulus_lt`'s `cl ≤ n` becomes
+`cl ≤ D - 1 - u`, which at `u = D-cl-1` reads `cl ≤ cl` (`width_condition_is_the_first_trip`,
+`threshold_condition_is_tight`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -96,7 +95,7 @@ theorem l2Base_fold_is_loop2StepNat_fold (D cl modulus W x0 : Nat)
       rw [l2sBoth_state_at (D - 3 - n) cl modulus _ W (by omega) hthr, hidx]
 
 
-/-! ## §2 THE WHOLE FOLD IS ONE SHIFT
+/-! ## §2 The whole fold is one shift
 
 Trip by trip the maps are shifts; `shiftMap_comp` collapses the composite into a single shift of the
 composed base-zero action.  So the loop's bit-action lives entirely at base zero, and §1 applies to
@@ -126,7 +125,7 @@ theorem foldMap_l2F_is_shift (dlogBase D cl modulus : Nat) :
       funext f
       rw [foldMap_succ, ih, l2F_is_shift]
 
-/-! ## §3 THE JOIN -/
+/-! ## §3 The join -/
 
 /-- **`gLoop2`'s LEDGER ACTION, ON THE DATA BAND, IS `pyLoop2`.**
 
@@ -157,7 +156,7 @@ theorem l2Fold_target (dlogBase D cl modulus W x0 j : Nat)
 
 
 
-/-! ## §3b THE OTHER TWO BANDS — CLEANLINESS COMES FOR FREE
+/-! ## §3b The other two bands — cleanliness comes for free
 
 `gLoop2`'s `ensures` IS A THREE-FACTOR TENSOR: the carry band `q[dlogBase, …, :3)` and the helper
 band `q[dlogBase+2, …, :3)` must both come back to `|0⟩`, alongside the data band's `pyLoop2`.
@@ -197,7 +196,7 @@ theorem l2Fold_target_helper (dlogBase D cl modulus W x0 j : Nat)
     l2Base_fold_is_loop2StepNat_fold D cl modulus W x0 hcl hclD hW hmd (D - cl) (le_refl _),
     adder_input_apply, show (2 + 3 * j) % 3 = 2 from by omega]
 
-/-! ## §4 CONTROLS -/
+/-! ## §4 Controls -/
 
 /-- CONTROL — **`D ≤ W` IS THE WIDEST TRIP'S CONDITION, AND IT IS TIGHT.**  `l2sBoth_state_at`
 asks `m + 3 ≤ W`; trip `u` has `m = D-3-u`, so the demand is `D - u ≤ W`, maximal at the FIRST trip.

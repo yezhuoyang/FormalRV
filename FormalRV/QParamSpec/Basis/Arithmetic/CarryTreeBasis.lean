@@ -1,45 +1,43 @@
-/-
-  FormalRV.QParamSpec.Basis.CarryTreeBasis — **THE (PROPAGATE, GENERATE) MONOID.**
-
-  A carry-lookahead adder is one algebraic law applied `log n` times.  For a block of bit positions
-  `[a, a+m)` there are two summary bits,
-
-      pSpan p a m    the block PROPAGATES — every `p` bit in it is set;
-      gSpan p g a m  the block GENERATES — the carry OUT of the block, with carry IN `0`,
-
-  and the law is that blocks COMPOSE:
-
-      pSpan p a (m + k)   = pSpan p a m        &&  pSpan p (a+m) k
-      gSpan p g a (m + k) = gSpan p g (a+m) k  ⊕  (pSpan p (a+m) k  &&  gSpan p g a m)
-
-  ⭐⭐ **`gSpan_split` IS THE WHOLE BRENT–KUNG TREE.**  In `CainXu2026.prog`'s `qclaCarry` the
-  G-round step and the C-round step look like different circuits at different indices, and they are
-  the SAME instance of this one lemma:
-
-    - a G level merges `[j−2^s, j−2^(s−1))` with `[j−2^(s−1), j)`  — `m = k = 2^(s−1)`;
-    - a C level merges `[0, 2^(s+1)r)` with `[2^(s+1)r, 2^s(2r+1))` — `m = 2^(s+1)r`, `k = 2^s`.
-
-  §3 states both at the indices the artifact actually writes, so a round induction cites them
-  instead of re-deriving `2^s(r+1) − 2^(s−1) = 2^(s−1)(2r+1)` inline.  Recognising that the two
-  levels are one lemma is what keeps the row from needing two separate inductions.
-
-  **`⊕`, NOT `∨`.**  `gSpan`'s step is `g ⊕ (p && c)`, transcribed from the artifact's
-  `define cFromPG(k+1, p, g) = bit(g, k) ⊕ (bit(p, k) * cFromPG(k, p, g))`.  A textbook writes
-  `g ∨ (p ∧ c)`, and the two agree only when `p·g = 0` — the representability side condition an
-  adder's caller supplies.  Transcribing the textbook here would have made the model disagree with
-  the CIRCUIT, which is a `CCX` and therefore an `⊕`, on exactly the inputs that side condition
-  excludes.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# The propagate-generate monoid of carry-lookahead addition
+
+This module defines the block summaries `pSpan` (the block propagates) and `gSpan` (the block generates a
+carry out) and proves that blocks compose (`pSpan_split`, `gSpan_split`), the one law behind every level
+of a Brent-Kung carry tree. `pSpan_P_step`, `gSpan_G_step` and `gSpan_C_step` are the three steps the
+circuit takes, `cPG` is the carry word, and `cPG_eq_carryAtB` shows that it is the ripple carry
+`carryAtB`. The last section shows that the carry is unchanged by complementing the sum
+(`carryAtB_congr_of_compl_sum`), the arithmetic of Draper's in-place trick.
+
+## Notation
+
+For the block of bit positions `[a, a+m)`, `pSpan p a m` says every `p` bit in it is set and
+`gSpan p g a m` is the carry out of the block with carry in `0`. The composition law is
+
+    pSpan p a (m + k)   = pSpan p a m        &&  pSpan p (a+m) k
+    gSpan p g a (m + k) = gSpan p g (a+m) k  ⊕  (pSpan p (a+m) k  &&  gSpan p g a m)
+
+In the `qclaCarry` gadget of `CainXu2026.prog` the G-round and C-round steps are both instances of
+`gSpan_split`: a G level merges `[j−2^s, j−2^(s−1))` with `[j−2^(s−1), j)` (`m = k = 2^(s−1)`), and
+a C level merges `[0, 2^(s+1)r)` with `[2^(s+1)r, 2^s(2r+1))` (`m = 2^(s+1)r`, `k = 2^s`). §3 states
+both at the indices the artifact writes, so a round induction cites them instead of re-deriving the
+index arithmetic.
+
+The step of `gSpan` is `g ⊕ (p && c)`, transcribed from the artifact's
+`define cFromPG(k+1, p, g) = bit(g, k) ⊕ (bit(p, k) * cFromPG(k, p, g))`, not the textbook
+`g ∨ (p ∧ c)`. The two agree only when `p·g = 0`, the representability side condition an adder's
+caller supplies; the circuit is a `CCX`, hence `⊕`.
+
+No `sorry`, no `axiom`, no `native_decide`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisCarryTree
 
-/-! ## §1 THE TWO BLOCK SUMMARIES -/
+/-! ## §1 The two block summaries -/
 
 /-- `p[a, a+m)` — the block PROPAGATE.  The empty block propagates (`true`): it is the unit of
 `&&`, and that is what makes `pSpan_split` hold at `k = 0`. -/
@@ -76,7 +74,7 @@ of the round invariant.  The circuit needs no gate to establish it. -/
 theorem gSpan_one (p g a : Nat) : gSpan p g a 1 = Nat.testBit g a := by
   rw [gSpan_succ, gSpan_zero, Nat.add_zero, Bool.and_false, Bool.xor_false]
 
-/-! ## §2 THE COMPOSITION LAW -/
+/-! ## §2 The composition law -/
 
 /-- blocks compose under `&&`. -/
 theorem pSpan_split (p a m : Nat) :
@@ -178,7 +176,7 @@ theorem gSpan_split_is_satisfiable :
   refine ⟨?_, by decide⟩
   exact gSpan_split 7 1 0 1 2
 
-/-! ## §6 THE (p,g) CARRY **IS** THE RIPPLE CARRY
+/-! ## §6 The (p,g) carry is the ripple carry
 
 ⭐ `CainXu2026.prog`'s `qclaCompute` builds `g = u AND v` and `p = u XOR v` and then runs the
 tree, but its `ensures` is written with `carryWord` — the MAJ3 ripple carry — not with `cWordPG`.
@@ -315,5 +313,3 @@ theorem carryAtB_congr_of_compl_sum_is_not_vacuous :
   refine ⟨by decide, by decide, by decide⟩
 
 end FormalRV.QParamSpec.BasisCarryTree
-
--- reparse-2026-08-29

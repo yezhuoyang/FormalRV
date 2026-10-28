@@ -122,8 +122,6 @@ theorem widthE_le_reserveE (π : ProtocolM) (ck : String → Nat) (t : LTarget) 
     rw [List.map_map] at h
     exact h
 
-/-! ## §2. R1's bracket of a predicate -/
-
 /-! ## §3. The layout function -/
 
 variable (fams : List String) (π : ProtocolM) (ck : String → Nat) (sums : String → Option GSum)

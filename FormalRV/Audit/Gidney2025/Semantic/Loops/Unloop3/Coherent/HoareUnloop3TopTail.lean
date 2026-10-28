@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Top
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzFramedRow
 
 /-!
-The reverse third loop's closing tail (Z readout of the helper rail, X readout of the
-residue, copy, products, vent, releases, uncopy) on a pair of data labels, from the callees'
-parsed rows and the inline readout gates: the readout's sign and the vent's sign cancel on every
-branch, and with the tail's records forgotten the pair's residue is cleared.
+# Reverse third loop's closing tail on a pair of data labels
+
+This module carries the reverse third loop's closing tail (Z readout of the helper rail, X readout of the
+residue, copy, products, vent, releases, uncopy) on a pair of data labels, from the callees' parsed rows and
+the inline readout gates: the readout's sign and the vent's sign cancel on every branch, and with the tail's
+records forgotten the pair's residue is cleared (`tail_pair`). `mz_pair` shows that the Z readout leaves a
+pair with a zero rail and zero records unchanged.
 -/
 
 set_option autoImplicit false

@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLower
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimePair
 
 /-!
-The framed `gPrimes` row on a pair of its members: polarized over its amplitude table, the prime
-loop moves the pair of input loop labels to the pair of output loop labels once every prime's
-records are forgotten.
+# The framed `gPrimes` row on a pair of members
+
+This module states the framed `gPrimes` row on a pair of its members (`p_pair`): polarized over its
+amplitude table, the prime loop moves the pair of input loop labels to the pair of output loop labels once
+every prime's records are forgotten. It first shows that the row's requirement reads no amplitude table
+(`prow_amp_free`) and that the member encoding `pEnc` is injective (`pEnc_inj`).
 -/
 
 set_option autoImplicit false

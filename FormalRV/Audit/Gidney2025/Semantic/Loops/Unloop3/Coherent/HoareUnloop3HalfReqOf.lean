@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Hal
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpecB
 
 /-!
-The converse of `HoareUnloop3HalfCells.block_req` — a half's parsed per-trip block
-`blockBody high (.var "cb")` holds at a context whose values are the half's, given the step's
-numeric layout at that trip. With the table laws this rebuilds a half's parsed `requires` at a
-caller's call context (the caller supplies only numeric facts read from its own `requires`).
+# A half's parsed requires rebuilt from numeric facts
+
+This module proves the converse of `HoareUnloop3HalfCells.block_req`: a half's parsed per-trip block
+`blockBody high (.var "cb")` holds at a context whose values are the half's, given the step's numeric layout
+at that trip (`blockBody_of_stepReq`). With the table laws (`TabsAt`, `tripTables_of`) this rebuilds a half's
+parsed `requires` at a caller's call context (`halfReq_of`); the caller supplies only numeric facts read from
+its own `requires`.
 -/
 
 set_option autoImplicit false

@@ -4,9 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage3b
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab4
 
 /-!
-The framed `gOnePrime` body's first three calls on its master family: the first loop moves the
-dlog word to `D1 y`, the second to `E2 y`, and the third branches on its records, writing the
-residue `py y` and the reading.
+# First call of the framed `gOnePrime` body on its master family
+
+This module sets up the framed `gOnePrime` body's first three calls on its master family `L0`: the first
+loop moves the dlog word to `D1 y`, the second to `E2 y`, and the third branches on its records, writing the
+residue `py3 y` and the reading. It defines the call values `w1v` and `w3v` and proves the first loop's step
+on the master family (`run1`); `OnePrimeRunA2` and `OnePrimeRunA3` give the second and third calls.
 -/
 
 set_option autoImplicit false

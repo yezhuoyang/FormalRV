@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunAllocation
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotationSupport
 
-/-! The actual merged run is certified from finite parameter/address obligations. All
-single-rotation quantum facts are supplied internally by PrimitiveRotation.certificate. -/
+/-!
+# Certificate of a merged primitive run
+
+This module certifies the actual merged run from finite parameter and address obligations, collected in
+`Ready`. All single-rotation quantum facts are supplied internally by `PrimitiveRotation.certificate`.
+The main results are `certificate` and `compiled`.
+-/
 
 set_option autoImplicit false
 

@@ -1,7 +1,14 @@
 import FormalRV.Compile.Execution.Dynamic.DynamicPreparationSimulation
 
-/-! Executable replay retains each source destination beside its independently checked target
-atom. Cursor updates are generated, while physical erasure is exactly the target interpreter. -/
+/-!
+# Executable replay plans with source destinations
+
+This module defines executable replay plans (`Plan`) that retain each source destination beside its
+independently checked target atom. Cursor updates are generated (`updateMatching`, `update`, with
+correctness theorems), while physical erasure is exactly the target interpreter (`tracked_erases`,
+`Plan.erases`); `related_output`, `Plan.cursors` and `Plan.reservations` state the plan's laws.
+-/
+
 namespace FormalRV.Compile.DynamicReplay
 
 open FormalRV.QParamPPM

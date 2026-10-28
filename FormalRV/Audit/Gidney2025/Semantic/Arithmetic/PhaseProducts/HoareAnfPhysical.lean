@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPRow
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPhysical
 
-/-! Physical validity of the maintained ANF product, table and release commands.
-Every bound is a wire-layout premise, separately discharged from the caller's source guard. -/
+/-!
+# Physical validity of the ANF product, table and release commands
+
+This module proves the physical validity of the ANF product, table and release commands: `product_comOK`,
+`table_comOK`, `release_cell_comOK`, `release_inner_comOK` and `release_comOK`, with `double_power`. Every
+bound is a wire-layout premise, discharged separately from the caller's source guard.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

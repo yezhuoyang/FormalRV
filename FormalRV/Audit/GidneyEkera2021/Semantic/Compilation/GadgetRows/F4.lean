@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Defs
 
+/-!
+# GE2021 gadget rows: coverage, budgets and record-conditioned rows
+
+This module proves three kernel facts about the row list `geRows`. `ge_names` shows that the list has a
+row for every gadget of the stored library, in order, except the gadgets with no source spec (`geBare`);
+`ge_budgeted` shows that the rows printed with a synthesis budget are `gIdealIQFT` and `gIdealIQFTRead`;
+and `ge_givenRows` shows that the record-conditioned rows are exactly `geGivenNames`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

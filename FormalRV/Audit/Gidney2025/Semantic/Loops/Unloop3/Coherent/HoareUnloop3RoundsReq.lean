@@ -3,9 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpec
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundsCells
 
 /-!
-The coherent `gUnloop3Rounds` row's parsed `requires` read trip by trip as the
-round's numbers (`RoundNum`, `RdGeo` at the trip's values), from which `roundReq_of` rebuilds
-the round's own parsed `requires` at any context reading the trip's values.
+# Coherent gUnloop3Rounds requires read trip by trip
+
+This module reads the coherent `gUnloop3Rounds` row's parsed `requires` trip by trip as the round's numbers
+(`RoundNum`, `RdGeo` at the trip's values, collected in `RdsTrip`; `rounds_trips`), from which `roundReq_of`
+rebuilds the round's own parsed `requires` at any context reading the trip's values.
 -/
 
 set_option autoImplicit false

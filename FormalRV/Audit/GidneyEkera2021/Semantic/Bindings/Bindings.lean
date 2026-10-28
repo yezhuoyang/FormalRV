@@ -1,17 +1,23 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Semantic.Bindings — THE ARTIFACT, BOUND, AND NOTHING ELSE.
-
-  Every constant here is the elaborator reading `GE2021.prog` off disk.  Each ROW's own
-  `qparmspec_def` lives with the row, in its own file — `scripts/surveys/survey_basis_rows.py` scans only
-  Lean files that THEMSELVES bind the `.prog`, so a row in a file with no binding would be PROVED
-  AND UNCOUNTED (the defect that file's §0 note records).
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamBinding
+
+/-!
+# The GE2021 source bound: gadget and define tables
+
+This module binds `GE2021.prog` through the elaborator reading it off disk: `geGadgets` is its gadget
+table and `geDefs` its `define` table. It pins `bit`, the one define more than one row reads
+(`ge_bit_lookup`), and states the bodies of the runway-layout defines that `readout` and `gRunwayAdd`
+both read (`geRegWidthBody`, `geSlotWidthBody`, `gePieceCountBody`, `geCeilDivBody`). Each row's own
+`qparmspec_def` lives with that row, in its own module.
+
+## Why the layout defines are pinned
+
+`SExpr.evalF` resolves a `define` through `geDefs.find?`, and a `define` that does not resolve evaluates
+to `0`. A renamed or deleted `pieceCount` would not make a row false; it would collapse every band to
+width `0` and make the row vacuous, so the rows pin these bodies by `rfl`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -64,5 +70,3 @@ def gePieceCountBody : SExpr := SExpr.app "ceilDiv" [.var "bits", .var "gSep"]
 def geCeilDivBody : SExpr := (((SExpr.var "x").add (.var "y")).sub (.lit 1)).fdiv (.var "y")
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

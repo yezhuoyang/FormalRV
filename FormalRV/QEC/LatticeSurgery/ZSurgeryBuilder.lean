@@ -1,18 +1,14 @@
-/-
-  FormalRV.QEC.LatticeSurgery.ZSurgeryBuilder
-  ───────────────────────────────────────────
-  **The canonical logical-Z̄ surgery builder — pure-Z measurements made
-  first-class (completeness step 1).**
-
-  A Z-type joint logical measurement is an X-type measurement on the CSS DUAL
-  code (`hx ↔ hz`).  So `canonicalZSurgery qec ℓ` is literally
-  `canonicalXSurgery (cssDual qec) ℓ`, and EVERY X-surgery theorem
-  (`verify_surgery_gadget`, `surgery_implements_logical_measurement`) applies
-  verbatim — the dual's X-logical IS the original code's Z-logical.  This
-  lifts the previously hand-rolled per-instance dual swap
-  (`surface3x2_dual`, …) into a parametric builder.
--/
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder
+
+/-!
+# Canonical logical-Z̄ surgery gadget via the CSS dual
+
+This module defines the CSS dual `cssDual` of a code (X- and Z-check matrices swapped) and
+`canonicalZSurgery qec ℓ`, the single-ancilla gadget measuring the Z-type logical with support `ℓ`,
+which is by definition `canonicalXSurgery (cssDual qec) ℓ` (`canonicalZSurgery_eq`). Because the
+dual's X-logical is the original code's Z-logical, every X-surgery result (`verify_surgery_gadget`,
+`surgery_implements_logical_measurement`) applies to it unchanged. It also proves `cssDual_cssDual`.
+-/
 
 namespace FormalRV.QEC
 

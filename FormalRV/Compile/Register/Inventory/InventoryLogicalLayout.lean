@@ -3,9 +3,17 @@ import FormalRV.Compile.Register.Logical.LogicalSubsystem
 import FormalRV.Compile.Register.Block.BlockRegister
 import FormalRV.Compile.CodeBlock.CertifiedCodeBlock
 
-/-! Resolve logical subsystem coordinates from the actual physical block inventory and
-current source bindings. Missing blocks, out-of-range logical slots and aliases are failures.
-The generated quantum observation uses exactly these coordinates. -/
+/-!
+# Logical layout resolved from the block inventory
+
+This module resolves logical subsystem coordinates from the actual physical block inventory and the
+current source bindings. `coordinate` locates one port (`coordinate_available`, `coordinate_exact`,
+`coordinate_injective`), `resolve` and `generate` build a `Certificate` (complete by
+`generate_complete`), and missing blocks, out-of-range logical slots and aliases are failures. The
+certificate's `observation` and `initial` state use exactly these coordinates; `initial_isometry`,
+`initial_recovers` and `trace` give their quantum laws.
+-/
+
 namespace FormalRV.Compile.InventoryLogicalLayout
 
 open AddressedPauliMatrix TranslationValidation PreparationOutput

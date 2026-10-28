@@ -54,8 +54,6 @@ theorem parsed_call (dim D cl modulus dlogBase cb F : Nat)
         some (comAsc (l2Cell dim D cl modulus dlogBase cb) (D - cl)) :=
   gLoop2_lower dim D cl modulus dlogBase cb F hcl hclD env venv
 
-/-! RETIRED (2026-09-16): `parsed_prepared_contract` (the old row as a `PreparedAt` through
-`Loop2RowCorrect.gLoop2_correct`) is gone with the spec; the coherent row's contract is
-`HoareLoop2Coherent.parsed_contract`. -/
+/-! The coherent row's contract is `HoareLoop2Coherent.parsed_contract`. -/
 
 end FormalRV.Audit.Gidney2025.HoareLoop2

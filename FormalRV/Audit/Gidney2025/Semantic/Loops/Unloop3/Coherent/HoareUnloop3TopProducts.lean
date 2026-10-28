@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Top
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictSuffix
 
 /-!
-The reverse third loop's closing products, vent and releases, through the parsed
-`powerProduct` and `powerProductRelease` rows and the closing phaseup grid, at the top's own placement:
-the reverse step's family lemmas restated on the few layout facts they read, with the release
-records at any base.
+# Reverse third loop's closing products, vent and releases
+
+This module carries the reverse third loop's closing products, vent and releases, through the parsed
+`powerProduct` and `powerProductRelease` rows and the closing phaseup grid, at the top's own placement: the
+reverse step's family lemmas restated on the few layout facts they read (`PLay`), with the release records at
+any base (`relRecsAt`). `pp_family` and `pp_pair` give the products, and `rel_products_family` and `rel_pair`
+show that both releases undo both products with the release records forgotten.
 -/
 
 set_option autoImplicit false

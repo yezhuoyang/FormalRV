@@ -5,10 +5,13 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 /-!
-The `gUnloop2` source row from the parsed row of its reverse step. The step row is polarized
-on clean step labels; each trip then acts on the mixed state of the loop through those pair
-rows, carried by the retained marginal after forgetting the records of the earlier trips. No
-callee body is read.
+# gUnloop2 source row from its reverse step's parsed row
+
+This module proves the `gUnloop2` source row from the parsed row of its reverse step. The step row is
+polarized on clean step labels (`step_on_members`, `step_on_clean`); each trip then acts on the mixed state of
+the loop through those pair rows, carried by the retained marginal after forgetting the records of the earlier
+trips (`trips`). No callee body is read. `block`, `source_row` and `parsed_contract` give the `gUnloop2` row
+on the lowered chain of trips, bound to the literal parsed call.
 -/
 
 set_option autoImplicit false

@@ -1,9 +1,18 @@
 import FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.EuclideanIterationBoundsAndGcd
 
+/-!
+# Order recovery `OF_post = r` in the exact-rational case
+
+This module proves the exact-rational branch of the order-recovery claim,
+`TODO_r_found_1_core_exact_rational`: in the Shor setting with `gcd(k, r) = 1` and
+`s_closest m k r · r = k · 2^m` (so `r` divides `2^m` and the continued fraction terminates exactly
+at `k/r`), the post-processor `OF_post a N (s_closest m k r) m` returns `r`. The helper
+`eucl_iter_first_pos_under_min` gives positivity of the first Euclidean component under minimality.
+-/
 
 namespace FormalRV.SQIRPort
 
-/-- **Positivity of `.1` under minimality** (added 2026-05-24): if `o > 0`
+/-- **Positivity of `.1` under minimality**: if `o > 0`
 and the Euclidean iteration's second component is non-zero at every
 depth `d' < d`, then the first component at depth `d` is positive.
 Used to invoke `cf_aux_full_q_bound` at intermediate depths inside the

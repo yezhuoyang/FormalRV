@@ -2,8 +2,14 @@ import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 import FormalRV.Compile.Source.SourceFuel
 import FormalRV.Compile.Target.TargetFuel
 
-/-! Fuel independence at the common whole-file quantum certificate boundary. Sufficient
-budgets are supplied by the accepted receipt itself, including all retained runtime branches. -/
+/-!
+# Fuel independence at the whole-file quantum certificate
+
+This module proves fuel independence at the common whole-file quantum certificate boundary: sufficient
+budgets are supplied by the accepted receipt itself, including all retained runtime branches
+(`checked_ready`, `source_stable`, `target_stable`, `correct`).
+-/
+
 namespace FormalRV.Compile.CertifiedFuel
 
 open FormalRV.QParamPPM AddressedPauliMatrix TranslationValidation

@@ -1,40 +1,34 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.ConstAdders — **`addConstNoCarry` AND `conditionalAddPNC`,
-  LOWERED.**
-
-  These are the two gadgets `gLoop2Step` is built from, and each is a three-line conjugation:
-
-      addConstNoCarry(W, d, cb)      = prepConst(W,d)      ; gidneyAddNoCarry(W,cb) ; prepConst(W,d)
-      conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f)  ; gidneyAddNoCarry(W,cb) ; prepMaskedP(W,p,f)
-
-  Every part is already lowered — `Semantic/PrepGadgets.lean` for the two preps (landing on
-  `Arithmetic/ModularAdder/`'s own `prepareConstRead` / `prepareMaskedConstRead`) and
-  `Semantic/MeasAdderShared.lean` for the adder (built from `MeasAdderLegacy.prog`'s `fpCell` and
-  `relCom`).  So this file is assembly: three rewrites each, no new circuit reasoning.
-
-  **OFFSET `0`, AND THAT IS NOT A RESTRICTION HERE.**  `PrepGadgets`' lowerings are stated at
-  offset `0` because the `Gate` they land on carries ABSOLUTE wire indices, and `gateCom` has no
-  shifted form.  That is the right frame for these gadgets: `gLoop2Step` supplies the offset
-  OUTSIDE them, with `@ shift(dlogBase)`, which is a `Circ.embed` and is applied by `toBaseCom`'s
-  own `off` accumulator.
-
-  **FUEL IS MEASURED, NOT GUESSED.**  The body is `seq A (seq B C)`, so at top `F+23` the three
-  parts land at `F+21`, `F+20`, `F+20` — pinned by `rfl` before anything was built on it.  The
-  offsets are what they are because `gidneyAddNoCarry` itself needs `F+20` (its `Meas*Rev` cells
-  are seven `Circ` levels deep, and a symbolic fuel stalls where a numeral would reduce to `0`).
-
-  These are LOWERINGS, not rows.  `Gidney2025.prog` declares no `spec` for either gadget; the
-  row they feed is `gLoop2Step`.  What is still owed for that row is the SEMANTIC step — that this
-  conjugation computes `(x + d) mod 2^W` — for which `gidney_modadd.prog`'s `maAddConst`/`maCondAdd`
-  are a template over the UNMEASURED adder, not a source.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.PrepGadgets
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 import FormalRV.Examples.MeasAdder.ShiftedLedger
 import FormalRV.Arithmetic.GateShift
 import FormalRV.Arithmetic.ModularAdder.Gidney.CondAddTightFlag
+
+/-!
+# `addConstNoCarry` and `conditionalAddPNC`, lowered, with their mixture ledgers
+
+This module lowers the two gadgets `gLoop2Step` is built from, each a three-line conjugation:
+
+  addConstNoCarry(W, d, cb)      = prepConst(W,d)     ; gidneyAddNoCarry(W,cb) ; prepConst(W,d)
+  conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f) ; gidneyAddNoCarry(W,cb) ; prepMaskedP(W,p,f)
+
+The preparations are lowered in `PrepGadgets` and the adder in `MeasAdderShared`, so
+`g_addConstNoCarry_lower` and `g_conditionalAddPNC_lower` are assembly. The module then builds the mixture
+ledgers: the carry-free adder as one ledger entry (`MxLC_addNoCarry`), its data map against the
+carry-computing one off the carries (`ncAll_eq_vAll_off_carry`, `ncAll_eq_vAll_off_band`), the rule for a
+pure gate after a mixture (`MxLC_seq_pure`), the framing of the record band by the preparations
+(`Frames_prepareConstRead`, `Frames_prepareMaskedConstRead`), and the two composed ledgers
+`MxLC_addConstNoCarry` and `MxLC_condAddPNC`, also at an arbitrary base (`MxLC_addConstNoCarryAt`,
+`MxLC_condAddPNCAt`).
+
+## Offset and fuel
+
+The lowerings are stated at offset `0`: the `Gate` they land on carries absolute wire indices, and
+`gLoop2Step` supplies the offset outside them with `@ shift(dlogBase)`, a `Circ.embed` applied by
+`toBaseCom`'s offset accumulator. The body is `seq A (seq B C)`, so at top fuel `F+23` the three parts land
+at `F+21`, `F+20`, `F+20`; `gidneyAddNoCarry` itself needs `F+20`. These are lowerings, not rows: the
+arithmetic step (`(x + d) mod 2^W`) is in `AddConstIsAddition` and the rows in `HoareConstAddCoherent`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -145,7 +139,7 @@ theorem g_conditionalAddPNC_lower (dim W FL P CB F : Nat) (env venv : List (Stri
       g_prepMaskedP_lower dim W P FL (F + 12) env venv]
   rfl
 
-/-! ## §7 `gidneyAddNoCarry`'s FULL MIXTURE LEDGER
+/-! ## §7 `gidneyAddNoCarry`'s full mixture ledger
 
 The three parts of `ConstAdders.addNoCarryCom` line up EXACTLY with `Corpus/MeasAdder`'s, at
 `W = J+2`:
@@ -216,7 +210,7 @@ theorem MxLC_addNoCarry (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J
     (fun f => ncFwd_chan dim J hdim f) hinner (Frames_vFwd CB J (by omega))
 
 
-/-! ## §8 THE CARRY-FREE ADDER'S DATA MAP **IS** THE CARRY-COMPUTING ONE'S, OFF THE CARRIES
+/-! ## §8 The carry-free adder's data map is the carry-computing one's, off the carries
 
 §7 gives `gidneyAddNoCarry`'s data map as `vMFirst ∘ vRevSeg J J ∘ vCas (J+2) ∘ vFwd J`.  This
 identifies it with `vAll J` — the map `MeasAdderLegacy.prog`'s row is about, and the one whose
@@ -325,7 +319,7 @@ theorem MxLC_seq_pure {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
   exact cEval_bandMix_pure B Fb Bw base hBw hb hFb m (Fa f)
 
 
-/-! ## §10 `prepareConstRead` FRAMES THE RECORD BAND
+/-! ## §10 `prepareConstRead` frames the record band
 
 The conjugation's two outer gates write only READ wires `3k`, `k < W`, so they leave every wire
 `≥ 3W` alone — in particular the whole record band, which starts at `CB ≥ 3W`.  That is the
@@ -410,7 +404,7 @@ theorem MxLC_addConstNoCarry (dim J D CB : Nat) (hdim : 3 * J + 6 ≤ dim)
     (Gate.applyNat (prepareConstRead (J + 2) D)) _ (le_refl CB) hprepCh hinner hprepFr
 
 
-/-! ## §12 `prepareMaskedConstRead` FRAMES THE RECORD BAND TOO — but needs ONE MORE THING
+/-! ## §12 `prepareMaskedConstRead` frames the record band too — but needs one more thing
 
 §10's argument for `prepConst` was "it writes only read wires".  The masked prep writes only read
 wires as well, but it also READS the flag, and `Frames` is about what a map does to an update at a
@@ -449,7 +443,7 @@ theorem Frames_prepareMaskedConstRead (B FL : Nat) (hfl : FL < B) :
         (Gate.applyNat (if P.testBit p then Gate.CX FL (read_idx p) else Gate.I))
         (ih P (by omega)) hstep
 
-/-! ## §13 `conditionalAddPNC`'s MIXTURE LEDGER — §11's mirror
+/-! ## §13 `conditionalAddPNC`'s mixture ledger — §11's mirror
 
 Same two rules, same order; only the prep changes.  The band bound is `3*J + 9`, not §11's
 `3*J + 6`: `gidneyModAddBack` puts the flag at `3*(J+2)+2 = 3*J+8`, the top carry slot of the
@@ -481,7 +475,7 @@ theorem MxLC_condAddPNC (dim J P FL CB : Nat) (hdim : 3 * J + 6 ≤ dim)
   exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
     (Gate.applyNat (prepareMaskedConstRead (J + 2) P FL)) _ (le_refl CB) hprepCh hinner hprepFr
 
-/-! ## §14 THE WHOLE CARRY-FREE ADDER, AT A BASE
+/-! ## §14 The whole carry-free adder, at a base
 
 `Gidney2025.prog` calls `addConstNoCarry` under `@ shift(dlogBase)`, so `gLoop2Step` needs the
 ledger at an offset.  With `Corpus/MeasAdder/ShiftedLedger` supplying the reverse sweep (§3-§4),
@@ -568,7 +562,7 @@ theorem MxLC_addNoCarryAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim
     (Frames_mono (Frames_shiftMap off (3 * J + 5) (vFwd J)
       (Frames_vFwd (3 * J + 5) J (by omega))) (by omega))
 
-/-! ## §15 THE CONJUGATION, AT A BASE
+/-! ## §15 The conjugation, at a base
 
 The last piece `gLoop2Step`'s first statement needs.  Two observations make it short.
 
@@ -619,7 +613,7 @@ theorem MxLC_addConstNoCarryAt (dim off J D CB : Nat) (hdim : off + (3 * J + 6) 
     (Gate.applyNat (shiftGate off (prepareConstRead (J + 2) D))) _ (le_refl CB)
     hprepCh hinner hprepFr
 
-/-! ## §16 THE MASKED CONJUGATION, AT A BASE
+/-! ## §16 The masked conjugation, at a base
 
 `gLoop2Step`'s SECOND statement.  §15 with the masked prep, and — as in §13 — the prep's
 `WellTyped` arrives as a HYPOTHESIS at its own band `B`, so the caller picks the bound.  That is
@@ -664,7 +658,7 @@ theorem gLoop2Step_flag_not_read (n : Nat) :
     ∀ j, j < n → 3 * n + 1 ≠ FormalRV.Arithmetic.read_idx j := by
   intro j _; unfold FormalRV.Arithmetic.read_idx; omega
 
-/-! ## §17 THE TWO GADGETS, LOWERED AT A BASE
+/-! ## §17 The two gadgets, lowered at a base
 
 §2's two lowerings with `venv off` in place of `venv 0`.  The fuel accounting is unchanged — the
 offset rides in `toBaseCom`'s accumulator and never touches `elabAt` — so these are the same
@@ -717,7 +711,7 @@ theorem g_conditionalAddPNC_lowerAt (dim off W FL P CB F : Nat)
       (g_addNoCarry_lower dim off W CB F env venv aenv)
       (g_prepMaskedP_lowerAt dim off W P FL (F + 12) env venv aenv))
 
-/-! ## §18 `gLoop2Step`, LOWERED
+/-! ## §18 `gLoop2Step`, lowered
 
 **FUEL: THE CALLS SIT THREE LEVELS DOWN, NOT TWO.**  `Circ.instantiate`'s `.embed` arm recurses
 at `fuel` (one less), exactly like `.seq`, so the spine is
@@ -799,7 +793,7 @@ theorem gLoop2Step_lower (dim n cl modulus dlogBase cb F : Nat)
                  GExpr.lit (cb + n)] MapExpr.idM)))).toBaseCom [] dim venv 0 = _
   exact toBaseCom_seq [] venv 0 _ _ _ _ h1 h2
 
-/-! ## §19 `gLoop2Step`'s WHOLE LEDGER
+/-! ## §19 `gLoop2Step`'s whole ledger
 
 The two statements own DISJOINT record bands — `n` slots from `cb` for the width-`n+1` constant
 subtract, then `n-1` from `cb+n` for the width-`n` conditional add, totalling `2n-1`, which is
@@ -845,7 +839,7 @@ noncomputable def l2sMap2 (dlogBase m cl modulus : Nat) : BasisFn → BasisFn :=
       (Gate.applyNat (shiftGate dlogBase
         (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1))) g))
 
-/-! ## §18b THE STEP'S TWO MAPS FRAME AT ANY SEPARATED BOUND
+/-! ## §18b The step's two maps frame at any separated bound
 
 **WHY THIS EXISTS: ONE VARIABLE WAS PLAYING TWO ROLES.**  `MxLC_gLoop2Step` uses its record base
 `cb` for BOTH the mixture ledger's band AND the `Frames` bound of its two maps.  For a single step
@@ -995,7 +989,7 @@ theorem MxLC_gLoop2Step (dim m cl modulus dlogBase cb : Nat)
     (l2sMap1 dlogBase m cl modulus) (l2sMap2 dlogBase m cl modulus)
     (le_refl cb) (by omega) hA hB hFrA hFrB
 
-/-! ## §V ANTI-VACUITY
+/-! ## §V Anti-vacuity
 
 The conjugation is `prep ; adder ; prep` with the SAME prep on both sides, so a lowering that
 collapsed the preps to `Circ.skip` would still typecheck and would say nothing about the addend.

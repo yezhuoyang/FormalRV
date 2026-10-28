@@ -1,8 +1,15 @@
 import FormalRV.QParamSpecPPM.Allocator.ContextualAllocation
 
-/-! Exact symbolic allocation of the production T injection. These pins expose the existing
-`Circ` tree, including the conditional quarter gadget, the negative sign's final quarter gadget,
-and every reset/measurement record. They do not assert a quantum channel theorem. -/
+/-!
+# Exact symbolic allocation of the production T injection
+
+This module pins the exact symbolic allocation of the production T injection. The pins expose the
+existing `Circ` tree (`quarterCirc`, `injectionCirc`), including the conditional quarter gadget, the
+negative sign's final quarter gadget, and every reset/measurement record (`record`, `quarterCursor`,
+`injectionCursor`): `quarter_alloc` and `injection_alloc` give the allocation at arbitrary symbolic sites
+and input cursor, and `positive_records` and `negative_records` the reserved record slots. They do not
+assert a quantum channel theorem.
+-/
 
 set_option autoImplicit false
 

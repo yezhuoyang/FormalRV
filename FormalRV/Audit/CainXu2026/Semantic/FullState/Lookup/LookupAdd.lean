@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecodedQromRow
 
+/-!
+# Cain–Xu `cxLaRunwayAt`: lookup, runway add, unlookup
+
+This module proves the full-state row of `cxLaRunwayAt` from the rows of its three calls only: the decoded
+lookup, the runway adder and the unlookup. It places Cain–Xu's lookup output right after the target
+register's pieces (`LAGeom`, `cx_laBuild`), states the spec (`anzE`, `laObE` and their values), decodes the
+`requires` (`RunFacts`, `DecFit`, `lax_geom`, `lax_req`), carries the clear band through the chain
+(`lax_fix`, `lax_decPre`, `lax_decOut`) and lowers the call (`lax_lower`). The row is `lax_parsedCall`, and
+`lax_rowAction` is its marginal action read from the row alone.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -11,8 +22,8 @@ ancilla band `anzBase` clear. Its spec is that text with the control named `ctrl
 read with that band clear. The row is checked on CainXu's own define table, whose `regWidth` is
 `pieceCount·(2·pieceLen + 1)`; the words' defines are GE2021's.
 
-**The lookup is the decoded one (`decodedQROMSegCoh`, owner decision 2026-10-11).** The row is
-proved from the rows of its three calls, as it was over the unary lookup: the lookup's row gives
+The lookup is the decoded one (`decodedQROMSegCoh`). The row is proved from the rows of its
+three calls: the lookup's row gives
 the step from the row's input to the word with the entry in the output area (`lax_decPre`,
 `lax_decOut`: the lookup's flag and copy band lies in the adder's clear ancilla band), and
 GE2021's chain `la_chainS` composes that step with the runway adder and `cxUnlookup`. The

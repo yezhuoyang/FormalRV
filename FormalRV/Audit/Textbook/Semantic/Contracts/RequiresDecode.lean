@@ -1,40 +1,41 @@
-/-
-  **THE ROW'S HYPOTHESIS IS THE PARSED `requires` — DECODED, NOT RESTATED.**
-
-  `RowClose.shor_correct` concludes `specTriple shShorReq …`, which is the right SUBJECT (the
-  parsed block), but it takes its precondition as SEVEN HAND-WRITTEN ℕ HYPOTHESES —
-  `1 ≤ bits`, `m + 4·bits + 3 ≤ rec`, `rec + m + m ≤ dim`, `1 < N`, `2·N ≤ 2^bits`,
-  `(a·ainv) % N = 1` — and NOTHING derived them from `shShorReq.pre`.
-
-  THAT IS THE `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one` HAZARD, at the top
-  block of the lane: `SProp'.holds` compares at **ℤ**, so a ℕ restatement is a DIFFERENT
-  proposition that happens to read the same.  A reviewer had to check seven of them by eye against
-  the artifact.  This file removes that obligation: §4 derives all of them FROM the parse.
-
-  ## WHAT THE PARSE ACTUALLY IS (pinned, §2)
-  `shShorReq.requires` is `SProp'.imp shAnt shCons` — the `define`s are MACRO-EXPANDED by the
-  reader, so `BasicSetting` / `Order` / `CircuitSizing` are NOT in `shDefs`; they are inline
-  `SProp'` trees.  §2 spells both halves and pins each to the artifact by `rfl`, the same
-  discipline `RowClose.shModLoop_eq` uses for the loop body.  Change the `.prog` text and the
-  `rfl` fails — the spelling cannot drift away from the artifact silently.
-
-  ## `1 < N` IS **NOT** IMPLIED BY THE CONSEQUENT — IT NEEDS THE ANTECEDENT
-  The consequent gives `1 ≤ bits`, `2·N ≤ 2^bits`, `(a·ainv)%N = 1`, the two width bounds, `0 < m`
-  and `a % N ≠ 1`.  NONE of those force `1 < N` (`N = 0` and `N = 1` satisfy every one of them:
-  `a % 0 = a ≠ 1` and `a % 1 = 0 ≠ 1` are both consistent).  `1 < N` comes from the ANTECEDENT's
-  `0 < a ∧ a < N`.  So the honest row must be given an `r` at which `BasicSetting` HOLDS — i.e. the
-  order really exists — which is exactly Shor's own premise and exactly what the artifact's
-  `∀ r < N . BasicSetting(…) → …` says.  §4 takes that `r` and nothing more.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 -- the ANALYTIC core of the `outcomes` line: `Shor_correct_var_relaxed_invFact` proves
 --   `probability_of_success ≥ 4 / (π² · invFact N)` UNCONDITIONALLY, over `BasicSettingRelaxed`,
 --   which is byte-identical to this artifact's own `BasicSetting`.  (`invFact N` is the largest `k`
---   with `k! ≤ N`.  Until 2026-10-13 the row carried the textbook `κ / (log₂ N)⁴`, which the
+--   with `k! ≤ N`.  The row uses this bound rather than the textbook `κ / (log₂ N)⁴`, which the
 --   rotation synthesis error of the compiled program exceeds at RSA-2048.)
 import FormalRV.Shor.VerifiedShor.RelaxedQPEInvFact
+
+/-!
+# Textbook Shor: the `shor` row's hypotheses decoded from the parsed `requires`
+
+`RowClose.shor_correct` concludes `specTriple shShorReq …` but takes its precondition as hand-written ℕ
+hypotheses (`1 ≤ bits`, `m + 4·bits + 3 ≤ rec`, `rec + m + m ≤ dim`, `1 < N`, `2·N ≤ 2^bits`,
+`(a·ainv) % N = 1`). Since `SProp'.holds` compares at ℤ, a ℕ restatement is a different proposition that
+happens to read the same. This module derives all of them from the parse: `shCons_decode` decodes the
+consequent, `shAnt_decode` the antecedent, `shor_pre_gives` the row's hypotheses, and
+`shor_correct_from_the_parsed_requires` states the row from the parsed `requires`. It also pins the
+continued-fraction `define`s and the `outcomes` column to the parse (§10: `sh_outcomes_pin`, `rFound_decode`,
+`rFound_is_r_found`), shows the record base is forced by the parse (§9: `shor_blockCtx_recBase`,
+`shorGrounding_at_blockCtx`), and proves the outcomes row `vanillaShor_outcomes_row` on top of the
+analytic core `Shor_correct_var_relaxed_invFact` (success at least `4 / (π² · invFact N)`, over
+`BasicSettingRelaxed`). `Parse` builds on `shCons_decode`.
+
+## The parse (§2)
+
+`shShorReq.requires` is `SProp'.imp shAnt shCons` (`shor_requires_split`). The `define`s are macro-expanded
+by the reader, so `BasicSetting`, `Order` and `CircuitSizing` are not in `shDefs`; they are inline `SProp'`
+trees, spelled here and pinned to the artifact by `rfl`, so a change to the `.prog` text breaks the pin.
+
+## `1 < N` needs the antecedent
+
+The consequent gives `1 ≤ bits`, `2·N ≤ 2^bits`, `(a·ainv) % N = 1`, the two width bounds, `0 < m` and
+`a % N ≠ 1`; none of them forces `1 < N` (`N = 0` and `N = 1` satisfy all of them). `1 < N` comes from the
+antecedent's `0 < a ∧ a < N`, so the row must be given an `r` at which `BasicSetting` holds, which is
+Shor's own premise and what the artifact's `∀ r < N . BasicSetting(…) → …` says. `shor_pre_is_load_bearing`,
+`shor_guard_excludes_a_non_order` and `shor_guard_excludes_something_at_the_smallest_legal_setting` are the
+controls.
+-/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ReqDecode
 
@@ -48,14 +49,14 @@ open FormalRV.QParam (elabAt)
 open Matrix   -- `ᴴ` (conjugate transpose), as `Corpus/Rail.lean` opens it
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! # §1  THE ELIMINATORS LIVE ON THE RAIL
+/-! # §1  The eliminators live on the rail
 
 `le_of_holds` / `lt_of_holds` / `eq_of_holds` / `ne_of_holds` were written here first and then
 HOISTED to `Corpus/Rail.lean` §6d, beside the `valN_*` family and beside the four `holds_*`
 constructors — which had been proved in FOUR files, ten copies, byte for byte.  This file uses the
 rail's copy through the `open FormalRV.QParamSpec.BasisRail` above; there is no second spelling. -/
 
-/-! # §2  THE PARSE, SPELLED AND PINNED
+/-! # §2  The parse, spelled and pinned
 
 These two `def`s are a SPELLING of the artifact, never a second source of truth:
 `shor_requires_split` proves by `rfl` that `shShorReq.requires` IS `imp shAnt shCons`. -/
@@ -114,7 +115,7 @@ structure ShorGrounding (de : DefEnv) (F : Nat) (c : Ctx)
   gNS   : ∀ z w : ℂ, SExpr.evalF de F ((c.withVar "r" z).withVar "s" w) (SExpr.var "N") = (N : ℂ)
   gsS   : ∀ z w : ℂ, SExpr.evalF de F ((c.withVar "r" z).withVar "s" w) (SExpr.var "s") = w
 
-/-! # §4  THE DECODE -/
+/-! # §4  The decode -/
 
 /-- **THE CONSEQUENT, READ BACK AS ℕ FACTS.** -/
 theorem shCons_decode (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim : Nat)
@@ -240,7 +241,7 @@ theorem shor_pre_gives (de : DefEnv) (F : Nat) (c : Ctx)
   exact ⟨hN1, h1, h2, h3, h4, h5, h6, h7⟩
 
 
-/-! # §5  ANTI-VACUITY — IS `hpre` ACTUALLY CARRYING ANYTHING?
+/-! # §5  Anti-vacuity — is `hpre` actually carrying anything?
 
 The self-test this repository owes every "reads the parse" theorem is:
 **delete the `.prog` hypothesis and try to reprove the conclusion.**  Four of `shor_pre_gives`'s
@@ -296,7 +297,7 @@ theorem shor_pre_not_needed_for_these (m bits N aa : Nat)
 #print axioms shor_pre_is_load_bearing
 
 
-/-! # §6  THE ROW, WITH THE ARTIFACT'S OWN `requires` AS ITS HYPOTHESIS
+/-! # §6  The row, with the artifact's own `requires` as its hypothesis
 
 `RowClose.shor_correct` is unchanged and still does all the work; this is the same conclusion
 reached from `shShorReq.pre` instead of from six ℕ restatements of it.  What a reviewer must now
@@ -339,26 +340,26 @@ theorem shor_correct_from_the_parsed_requires
 #print axioms shor_correct_from_the_parsed_requires
 
 
-/-! # §7  THE `outcomes` GUARD — AND THE CONTROL THAT IT HAS TEETH
+/-! # §7  The `outcomes` guard, and a control that shows it removes a `j`
 
-**THE DEFECT (found 2026-08-31).**  `specOutcomesOf` applies `underBinders` to the block's
-`∀ r < N` **independently of the one `SpecBlock.pre` applies**, and `pre`'s consequent never
-mentions `r`.  So the parsed obligation was
+`specOutcomesOf` applies `underBinders` to the block's `∀ r < N` independently of the one
+`SpecBlock.pre` applies, and `pre`'s consequent never mentions `r`.  Unguarded, the parsed
+obligation would be
 
     ∀ j < N .  Pr[ ofPost(a, N, rev(m, ·), m) = j ]  ≥  4/(π²·invFact N)
 
-— the Born bound at EVERY `j`, not just at the order.  `ofPost` returns `0` or a genuine order, so
+— the Born bound at every `j`, not just at the order.  `ofPost` returns `0` or a genuine order, so
 at any `j` it never returns the probability is exactly `0` while the bound is strictly positive:
-**the column was FALSE, not merely strong.**  This is the same binder-distribution defect §11 found
-and repaired for `requires`, still present in `outcomes`.
+that column would be false, not merely strong.  This is the binder-distribution issue `ProgramRow`
+§11 addresses for `requires`.
 
-**THE REPAIR.**  `specOutcomesOf` now reads `SProp'.holds … b.requires.guard → …`.  The guard is
-the requires' ANTECEDENT, not the requires: §11 moved `BasicSetting` INTO the antecedent, so at a
-non-order `j` the implication `BasicSetting → …` is vacuously TRUE and guarding on it would admit
-every `j` and fix nothing.  `SProp'.guard` takes `.imp l _ ↦ l`.
+So `specOutcomesOf` reads `SProp'.holds … b.requires.guard → …`.  The guard is the requires'
+antecedent, not the requires: `BasicSetting` is the antecedent (`ProgramRow` §11), so at a
+non-order `j` the implication `BasicSetting → …` is vacuously true and guarding on it would admit
+every `j`.
+`SProp'.guard` takes `.imp l _ ↦ l`.
 
-**THE CONTROL.**  A repair that changed nothing would be worse than none, so §7b exhibits a `j` the
-guard actually removes. -/
+§7b exhibits a `j` the guard removes. -/
 
 /-- **THE GUARD IS THE ARTIFACT'S OWN `BasicSetting`** — by `rfl`, against the parse. -/
 theorem shor_guard_is_shAnt : shShorReq.requires.guard = shAnt := rfl
@@ -391,7 +392,7 @@ theorem shor_guard_excludes_something_at_the_smallest_legal_setting :
 #print axioms shor_guard_excludes_something_at_the_smallest_legal_setting
 
 
-/-! # §8  THE `outcomes` ROW, REDUCED TO ONE HYPOTHESIS
+/-! # §8  The `outcomes` row, reduced to one hypothesis
 
 §7's guard is `shAnt`, and `shAnt` decoded IS `BasicSettingRelaxed` — the exact predicate the
 tree's unconditional Shor bound is stated over.  So the artifact's `outcomes` line follows from
@@ -447,7 +448,7 @@ theorem shAnt_decode (de : DefEnv) (F : Nat) (c : Ctx)
 theorem ilog2_is_log2 (N : Nat) : (Nat.log 2 N : ℝ) = (Nat.log2 N : ℝ) := by
   rw [Nat.log2_eq_log_two]
 
-/-! ## §10  THE CONTINUED-FRACTION DEFINES, PINNED TO THE PARSE
+/-! ## §10  The continued-fraction defines, pinned to the parse
 
 The `outcomes` predicate is `rFound(o,m,r,a,N) = (ofPost(a,N,rev(m,o),m) = r)`, and `ofPost`
 unfolds through `ofIter` / `cfStep` / `cfDen` / `modexpF` — five recursive `define`s that NO Lean
@@ -822,7 +823,7 @@ theorem sh_ofPost_value (F : Nat) (c : Ctx) (Ae Ne Oe Me : SExpr) (aa N o m : Na
   exact sh_ofIter_value (2 * m + 2) F aa N o m c' _ _ _ _ _
     hdepth hva hvN hvo hvm hNpos
 
-/-! ### §10b  THE BAND READ `c[0,m)` AS A ℕ VALUE
+/-! ### §10b  The band read `c[0,m)` as A ℕ value
 
 NEW SHAPE.  DJ's and Grover's closed `outcomes` rows use `Outcomes.prCmp` — "this band equals
 this value" — so their Born read never had to evaluate a `SExpr.bandRead` sitting INSIDE an
@@ -863,7 +864,7 @@ theorem bandRead_of_testBit (de : DefEnv) (F : Nat) (c : Ctx) (m v : Nat) (Me : 
   norm_num
   exact_mod_cast foldl_testBit_eq_mod v m
 
-/-! ### §10c  THE `outcomes` COLUMN ITSELF, PINNED
+/-! ### §10c  The `outcomes` column itself, pinned
 
 Every theorem about the row so far takes `pr` and `bound` as HYPOTHESES
 (`hout : shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge bound`), so nothing yet says WHAT is
@@ -895,7 +896,7 @@ def shBound : SExpr :=
 theorem sh_outcomes_pin :
     shShorReq.outcomes = Outcomes.prPred shPred CmpOp.ge shBound := rfl
 
-/-! ### §10d  THE PREDICATE, DECODED — `rFound` AT THE PARSE *IS* SQIR's `r_found` -/
+/-! ### §10d  The predicate, decoded — `rFound` at the parse *is* SQIR's `r_found` -/
 
 /-- **THE ARTIFACT'S `outcomes` PREDICATE, READ BACK AS AN SQIR FACT.**
 
@@ -954,7 +955,7 @@ theorem rFound_is_r_found (F : Nat) (c : Ctx) (m N aa r v : Nat)
     rw [if_neg hne] at h
     exact absurd h (by norm_num)
 
-/-! ## §9  THE RECORD BASE IS FORCED BY THE PARSE, NOT ASSUMED
+/-! ## §9  The record base is forced by the parse, not assumed
 
 `eventProb` reads the wire list `(range w).map (c.recBase + ·)`.  Nothing tied that to the
 program's actual record wires `rec + m + i`, and `ShorGrounding` has no field for it.

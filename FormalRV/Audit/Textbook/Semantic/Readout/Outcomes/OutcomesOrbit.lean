@@ -1,54 +1,3 @@
-/-
-  # THE ORBIT ROUTE TO `Shor.prog`'s `outcomes` COLUMN
-
-  `vanillaShor_outcomes_row_of_bound` (`RequiresDecode.lean`) reduces the parsed `outcomes` column
-  to ONE obligation: a lower bound on the record-band Born read of `c_eval C`.  There are two ways
-  to supply it.
-
-  * **Route (b) — the eigenbasis route.**  Identify the lowered program with
-    `uc_eval (QPE_var_lsb …)` and quote the shipped orbit chain
-    (`QPE_var_lsb_on_Shor_initial_raw`, `Shor/PostQFT/PostQFTCompletion.lean:58`).  That chain is
-    fully proved and axiom-clean; reaching it needs a `c_eval`-level circuit identity.
-
-    **CORRECTION (2026-09-01).**  An earlier version of this docstring said route (b) was
-    BLOCKED on **(G2-1)** — "`Com.control?` has no semantics", citing
-    `Core/ControlCompile.lean:246-249` and `ProgramRow.lean:1183`.  **That is false and the
-    citation is stale.**  `channelDecomp_control?` / `c_eval_control?_eq`
-    (`Audit/Textbook/ControlMatrixLift.lean:300`, `:310`, over `comMat_control?` `:263`) PROVE
-    `Com.control? q C = some C' → ∀ ρ, c_eval C' ρ = M ρ Mᴴ` with
-    `M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C` — exactly the `useq` matrix lift that
-    `ProgramRow.lean:1183` names as the missing step, with freshness and measurement-freeness
-    DERIVED from the compile and only `Com.LeafWT C` extra.  `Core/ControlCompile.lean:250-266`
-    was amended 2026-08-29 and now says so itself.  Route (b) is therefore NOT blocked.
-
-    Route (c) is still the route taken here — it is shorter and never needs the circuit identity —
-    but it is a choice, not a forced move, and this file must not be read as evidence that (G2-1)
-    is open.
-
-  * **Route (c) — the coefficient route, and the one this file takes.**  `RowClose` already gives
-    the post-IQFT state of the REAL lowered program in closed form
-    (`qftInv_on_the_loop_output`, `RowClose.lean:557`).  Resolve the equal-`modexpAcc` indicator
-    into `ℤ/r` characters ON THE SCALAR COEFFICIENTS.  This never mentions `QPE_var_lsb`, so it
-    does not touch (G2-1) at all.
-
-  Route (c) supplies a BOUND, not an equality with `probability_of_success` — which is exactly
-  why `vanillaShor_outcomes_row_of_bound` exists and why the older equality-shaped
-  `vanillaShor_outcomes_row` is now DERIVED from it rather than the other way round.
-
-  ## §1 — the carried value IS a power
-
-  The first step of every route, and it was recorded nowhere in the tree: the modexp loop's carried
-  value is `a` raised to the BIT-REVERSED control word.
-
-  Trip `k` multiplies by `mcpCst m N a k = a ^ 2^(m-1-k)` exactly when `Nat.testBit x k`, so the
-  accumulated exponent is `∑_{k : bit k of x set} 2^(m-1-k)` — and that sum IS `revBitsN k m x`,
-  by the very recursion `revBitsN` is defined on.
-
-  The consequence that matters downstream: the SAME `revN` appears in the exponent and in the
-  IQFT kernel, so the two bit-reversals CANCEL.  That is also why the artifact's predicate
-  `rFound(o,m,r,a,N)` applies `rev` while SQIR's `r_found` does not — `x_SQIR = revN m o_prog`.
-  The endianness is a `revN_revN` rewrite, not a gap.
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 import FormalRV.Shor.OrderFinding.Eigenstate
 -- NOT reachable from `RowClose`'s chain; acyclic (`QPEAmplitude` imports Mathlib only).
@@ -57,6 +6,47 @@ import FormalRV.QPE.QPEAmplitude
 -- compatibility wrappers, so this owner no longer imports the audit hierarchy for them.
 import FormalRV.QParamSpec.Basis.Readout.FourierReadout
 import FormalRV.QParamSpec.QParam.QParamBridge
+
+/-!
+# Textbook Shor: the orbit route to the `outcomes` column
+
+`vanillaShor_outcomes_row_of_bound` (`RequiresDecode`) reduces the parsed `outcomes` column to one
+obligation, a lower bound on the record-band Born read of `c_eval C`. This module supplies that read in
+closed form by the coefficient route: `RowClose` gives the post-IQFT state of the lowered program in closed
+form (`qftInv_on_the_loop_output`), and the equal-`modexpAcc` indicator is resolved into `ℤ/r` characters
+on the scalar coefficients, without mentioning `QPE_var_lsb`. The headline is
+`shorBandRead_eq_avg_qpe_prob`: the record-band read is the average QPE probability, packaged as `qpeAvg`
+with its Dirichlet peak `qpeAvg_peak`. The route gives a bound, not an equality with
+`probability_of_success`, which is why `vanillaShor_outcomes_row_of_bound` exists; `OutcomesClose` builds on
+this module.
+
+## The other route
+
+The eigenbasis route identifies the lowered program with `uc_eval (QPE_var_lsb …)` and quotes the orbit
+chain `QPE_var_lsb_on_Shor_initial_raw`; it needs a `c_eval`-level circuit identity. It is not blocked by
+(G2-1): `channelDecomp_control?` and `c_eval_control?_eq` (`ControlMatrixLift`) prove the matrix lift of
+`Com.control?`. The coefficient route is taken here because it is shorter, not because the other is
+unavailable.
+
+## Section map
+
+- §1 The carried value is a power: trip `k` multiplies by `mcpCst m N a k = a ^ 2^(m-1-k)` exactly when
+  `Nat.testBit x k`, so the accumulated exponent is `revBitsN k m x` (`modexpAcc_eq_pow_revBitsN`,
+  `modexpAcc_eq_pow_revN`). The same `revN` appears in the exponent and in the IQFT kernel, so the two
+  bit-reversals cancel; that is why the artifact's `rFound(o,m,r,a,N)` applies `rev` while SQIR's
+  `r_found` does not (`x_SQIR = revN m o_prog`).
+- §2 The fibre of the carried value is a residue class mod `r` (`modexpAcc_fibre_eq_residue_class`).
+- §3 The loop's basis labels are distinct (`mcpState_inj`).
+- §4 The orbit indicator is a `ℤ/r` character sum (`character_sum_eq_indicator`,
+  `modexpAcc_fibre_indicator_eq_character_sum`).
+- §5 The two bit-reversals cancel (`sum_range_revN`, `shorAmp_eq_qpe_amp_combination`).
+- §6 Parseval, the `1/r` in `4/(π²r)` (`character_parseval`, `shorMarginal_eq_avg_qpe_prob`).
+- §7–§8 The record-band Born read of a superposition (`bandReadsProb_of_sum_outer`,
+  `readsProb_recLoop_pairs`, `shorRecordRead_eq_fibre_sum`, `shorRecordRead_eq_avg_qpe_prob`,
+  `shorBandRead_eq_avg_qpe_prob`).
+- §9 The per-outcome probability `qpeAvg` and its peak.
+-/
+
 open FormalRV.QParamSpec.BasisTransport
 
 namespace FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit
@@ -647,7 +637,7 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
 #print axioms bandProj_mul_outerOf
 #print axioms trace_outerOf_indicator
 
-/-!  ## §8 — STEP A/STEP B: THE RECORD-BAND BORN READ OF THE COHERENT POST-IQFT STATE
+/-!  ## §8 — step A/step B: the record-band Born read of the coherent post-IQFT state
 
 INSERTION POINT: append this block to `FormalRV/Audit/Textbook/OutcomesOrbit.lean` **immediately
 before** its closing `end FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit`.  It continues §7 and
@@ -686,7 +676,7 @@ open FormalRV.Examples.Grover.Spec.Read
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState_work)
 
-/-! ### §8a  THE PER-PAIR RECORD READ -/
+/-! ### §8a  The per-pair record read -/
 
 /-- **THE PER-PAIR RECORD READ.**  §7's two lemmas fused: the band projector keeps or kills by
 its LEFT label alone, and the surviving trace is the diagonal indicator on the basis INDEX.
@@ -703,7 +693,7 @@ theorem readsProb_outerOf (dim rec m v : Nat) (hfit : rec + m ≤ dim) (f g : Na
   show _ * Matrix.trace (outerOf dim f g) = _
   rw [trace_outerOf_indicator]
 
-/-! ### §8b  STEP A — THE READ OF A COHERENT SUPERPOSITION OVER AN ARBITRARY FAMILY -/
+/-! ### §8b  Step A — the read of a coherent superposition over an arbitrary family -/
 
 /-- **STEP A.**  The record band's Born read of `|ψ⟩⟨ψ|` for
 `ψ = ∑_{a∈S} cf a · |F a⟩`, with `F` ARBITRARY — no injectivity, no normalisation.
@@ -777,7 +767,7 @@ theorem readsProb_recLoop_pairs {ι κ : Type} (dim rec m v : Nat)
   refine Finset.sum_congr rfl (fun a _ => Finset.sum_congr rfl (fun e _ => ?_))
   rw [Finset.sum_product]
 
-/-! ### §8c  THE SHOR LABELS — WHAT EACH INDICATOR SAYS
+/-! ### §8c  The Shor labels — what each indicator says
 
 Three `iff`s, one per indicator of Step A.  `abbrev`, not `def`: the label and the coefficient
 must unfold in unification, because the indicators are compared against `mcpState`-level lemmas. -/
@@ -864,7 +854,7 @@ theorem modexpAcc_lt_two_pow (m N aa bits x : Nat) (hN : 1 < N) (hNb : N ≤ 2 ^
   rw [modexpAcc_eq_pow_revN m N aa hN x]
   exact lt_of_lt_of_le (Nat.mod_lt _ (by omega)) hNb
 
-/-! ### §8d  THE FIBRE-GROUPING GRAM IDENTITY
+/-! ### §8d  The fibre-grouping Gram identity
 
 Pure algebra, no circuit content: a Gram matrix whose entries are the "same value" indicator is
 the sum over the value set of the squared moduli of the FIBRE sums. -/
@@ -886,7 +876,7 @@ theorem gram_eq_fibre_normSq {ι : Type} (S : Finset ι) (cf : ι → ℂ) (val 
               (∑ a ∈ S, (if val a = g w.val then (1 : ℂ) else 0) * cf a) : ℝ) : ℂ) :=
   FormalRV.QParamSpec.BasisFourierReadout.gram_eq_fibre_normSq S cf val r g hrep hinj
 
-/-! ### §8e  STEP B — THE SHOR INSTANCE -/
+/-! ### §8e  Step B — the Shor instance -/
 
 /-- **THE STATE OF `qftInv_on_the_loop_output` IS THE PAIR-INDEXED KET.**  Nothing but
 re-association: `Finset.sum_product` + `smul_smul` + `sqrt2_half_pow_mul`. -/
@@ -1074,7 +1064,7 @@ theorem shorBandRead_eq_avg_qpe_prob (dim rec m bits N aa r v : Nat)
                   • f_to_vec dim (mcpState m bits (revN m y) (modexpAcc m N aa m x)))ᴴ))
       = (((1 / (r : ℝ)) * ∑ s : Fin r,
             qpe_prob m (revN m v) ((s.val : ℝ) / (r : ℝ)) : ℝ) : ℂ) := by
-  rw [← FormalRV.QParamSpec.QParamSpec.Bridge.grover_readsProb_eq]
+  rw [← FormalRV.Examples.Grover.Spec.grover_readsProb_eq]
   exact shorRecordRead_eq_avg_qpe_prob dim rec m bits N aa r v hord hN hNb hbr hdim hv
 
 #print axioms readsProb_outerOf

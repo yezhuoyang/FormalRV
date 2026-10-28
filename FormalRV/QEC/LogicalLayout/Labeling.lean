@@ -1,28 +1,18 @@
-/-
-  FormalRV.QEC.LogicalLayout.Labeling
-  ───────────────────────────────────
-  **HONEST LABELING of PPM programs over declared code blocks.**
-
-  Under the consecutive numbering (`GlobalIndex`), labeling a PPM program
-  CHANGES NOTHING: the program's wires already are the global logical
-  indices, so every existing PPM theorem (semantics, counts, lowering)
-  applies verbatim.  This file supplies the VIEW and its obligations:
-
-    • `PPMStmt.qubits` / `PPMProg.qubits` — the wires a program touches,
-      with `qubits ⊆ [0, width)`;
-    • `supports blocks p` — the decidable fitting check
-      `width p ≤ capacity` (every touched wire has a label);
-    • **`labeled_exactly_one`** — under `supports`, every touched wire is
-      EXACTLY ONE logical qubit of exactly one block (valid, round-trips,
-      injective across wires);
-    • the labeled views the QEC lowering will consume: `labeledProduct`
-      (per-factor addresses), `slotsInBlock` (a joint operator's footprint
-      inside one block), `blocksTouched` (which blocks a joint measurement
-      spans — the surgery planning datum);
-    • a renderer: `Measure X[C422₀.1]·Z[BB₁.0]`.
--/
 import FormalRV.QEC.LogicalLayout.GlobalIndex
 import FormalRV.PPM.Syntax.Program
+
+/-!
+# Labeling the wires of a PPM program by logical qubits of code blocks
+
+Under the consecutive numbering of `GlobalIndex`, the wires of a PPM program already are the global
+logical indices, so labeling changes no program and every PPM theorem applies unchanged; this module
+supplies the labeled view. It defines the wires a statement or program touches (`stmtQubits`,
+`progQubits`), all below the program's width (`progQubits_lt_width`), and the decidable fitting
+check `supports blocks p`, under which `labeled_exactly_one` and `labeling_inj` show that every
+touched wire is exactly one valid logical qubit of exactly one block, injectively. It also defines
+the views the QEC lowering consumes, `labeledProduct`, `slotsInBlock` and `blocksTouched`, and a
+renderer (`renderProg`) that prints statements such as `Measure X[C422₀.1]·Z[BB₁.0]`.
+-/
 
 namespace FormalRV.QEC.LogicalLayout
 

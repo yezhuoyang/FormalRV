@@ -2,9 +2,14 @@ import FormalRV.QParamSpec.Hoare.MarginalComposition
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 
-/-! Lift prepared coherent rows through the existing reset frame. All states and
-assertions retain their maintained meanings; no positivity or spectator preparation
-assumption is needed. -/
+/-!
+# Prepared coherent rows through the reset frame
+
+This module lifts prepared coherent rows through the reset frame. All states and assertions keep their
+shared meanings, and no positivity or spectator preparation assumption is needed. The reset lemmas
+`resetAt_idempotent`, `forgetRest_resetAt_mem` and `forgetRest_absorb_subset` feed
+`PreparedAt.block_of_forget_comm` and `PreparedAt.block_of_avoids`.
+-/
 
 set_option autoImplicit false
 

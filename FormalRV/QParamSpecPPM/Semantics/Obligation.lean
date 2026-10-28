@@ -1,57 +1,38 @@
-/-
-  FormalRV.QParamSpecPPM.Obligation
-  ─────────────────────────────────
-  **`PPM PROGRAM ⊨ SPEC` — the proposition a `.qppm`'s `assumes`/`ensures` names.**
-
-  `SpecParse.lean` turns the artifact's clause TEXT into the `SpecBlock` that
-  `QParamMeaning.specTriple` consumes.  This file says what that block is a claim ABOUT: the PPM
-  program's own denotation.
-
-  ## THERE IS EXACTLY ONE LOWERING INTO `BaseCom`, AND THIS ROUTES INTO IT
-
-  ```
-   .prog ──parse──▸ Circ ─────────────────Circ.toBaseCom──────────────▸ BaseCom
-     │               │                                                     ▲
-     │               └─toQParamPPMAST;compileGates;synthesise;injectT─▸ QParamPPMAST ─┘
-     │                                                            toCircFresh
-     └── SpecBlock ──specTriple──▸ the .prog obligation ──TRANSPORT──▸ the .qppm one
-  ```
-
-  NOT A SECOND SEMANTICS.  A previous `toBaseComP` mirrored `toBaseCom` arm for arm and was
-  deleted (`c33d42e5`) because a mirror agrees with its original by construction.  `toCircFresh`'s
-  arms are each either a LEAF INTERPRETATION — the physics, every one validated numerically before
-  the Lean was written — or a structure-preserving passthrough.
-
-  AND THE COMPOSITE IS NOT THE IDENTITY, WHICH IS WHAT GIVES THE OBLIGATION CONTENT.
-  `toQParamPPMAST;compileGates;injectT` turns an `H` into a measurement gadget against a `|Y+⟩` ancilla;
-  `toCircFresh` sends THAT to measurements and conditional Paulis, not back to `H`.
-
-  ## `toCircFresh`, NEVER PLAIN `toCirc`
-
-  `toCircFresh` allocates the `m` slots — a distinct slot per site, a distinct block per loop trip.
-  `Circ.toBaseCom` writes a record as an **XOR into a slot presumed `|0⟩`**, so under plain
-  `toCirc` a program writing `m[0]` twice yields a circuit whose second `when m[0]` reads the XOR of
-  both outcomes.  Measured before the fix: 1428 `m` writes into 30 slots; after, 1118 into 1118.
-
-  ## WHAT THIS OBLIGATION DOES **NOT** COVER — say it here, not in a summary
-
-  * **RESOURCE.**  `SpecBlock.resource` is EMPTY on this rail by construction (`SpecParse` §1: the
-    `.qppm` resource vocabulary is `meas`/`frame`/`magicT`/`synthEps`/`bound`, which `ResKey` does
-    not have), so `QParamMeaning.specCostOK` over one of these blocks is VACUOUSLY TRUE and is
-    deliberately not conjoined below.  The resource column is `Spec.specPPMCostOK`'s job.
-    And `specPPMCostOK` has its own two known defects — it compares a CEILING with `==`, and
-    ground `magicT` is structurally `0`.  Neither is repaired here.
-  * **`outcomes`.**  `specTriple` reads `assumes`/`ensures` only; the Born read-off is a separate
-    column that exists (`FormalRV.Examples.DJ.djC_outcomes`) but is not folded into `specTriple` on either rail.
-    So DJ's `Pr[ c[0,n) = a ] = 1` is PARSED and CARRIED here, and it is not CLAIMED.
-  * **GLOBAL PHASE.**  `specTriple` cannot see one — that is why the phase drivers demand an
-    eigenvector equation instead.
-  * **THE `within` BOUND.**  Cut and kept by `SpecParse.semanticLines`, and presently denoting `0`
-    because `GExpr` is ℕ-valued.  The approximate units are therefore not targets.
--/
 import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.QParamPPM.ToCirc
+
+/-!
+# The PPM program obligation against its spec block
+
+This module states what a `.qppm` spec block claims: `ppmDenote` is the PPM program's denotation, reached
+through `toCircFresh` and the one lowering `Circ.toBaseCom`, and `ppmSpecSat` is `specTriple` on it. It
+proves the transport from the `.prog` obligation when the two denotations are equal
+(`ppmSpecSat_of_denote_eq`) or equal as channels (`ppmSpecSat_of_denote_cEquiv`), with the field and
+channel congruences of `specTriple`, and controls such as `ppmSpecSat_false_of_denote_none`.
+
+There is one lowering into `BaseCom`, `Circ.toBaseCom`. A `.prog` reaches it from its parsed `Circ`; the
+PPM program compiled from that `Circ` (`Circ.toQParamPPMAST`) reaches it through `toCircFresh`. Each arm of
+`toCircFresh` is either a leaf interpretation of a PPM instruction or a structure-preserving passthrough,
+so this is not a second semantics. The composite is not the identity, which is what gives the transport
+content: compilation turns an `H` into a measurement gadget against a `|Y+⟩` ancilla, and `toCircFresh`
+sends that to measurements and conditional Paulis, not back to `H`.
+
+`toCircFresh` is used, never plain `toCirc`: it allocates a distinct `m` slot per measurement site and a
+distinct block per loop trip. `Circ.toBaseCom` writes a record as an XOR into a slot presumed `|0⟩`, so
+under `toCirc` a program writing `m[0]` twice would have its second `when m[0]` read the XOR of both
+outcomes.
+
+## Scope
+
+* Resource: `SpecBlock.resource` is empty on this rail (`SpecParse` §1), so `specCostOK` over these
+  blocks is vacuously true and is not conjoined here; the resource column is `specPPMCostOK`'s job.
+* `outcomes`: `specTriple` reads `assumes` and `ensures` only, and the Born read-off `specOutcomes` is a
+  separate column, so an `outcomes` line is parsed and carried here but not claimed.
+* Global phase: `specTriple` compares density matrices and cannot see one, which is why the phase
+  driver `specTriple_of_phase_eigen` demands an eigenvector equation instead.
+* The `within` error bound is parsed and carried (`SpecParse` §1), but `specTriple` does not read it.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -65,7 +46,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 
-/-! ## §1 THE DENOTATION OF A PPM PROGRAM -/
+/-! ## §1 The denotation of A PPM program -/
 
 /-- **THE ONE ARROW FROM A PPM PROGRAM TO `BaseCom`.**  Inline the gadget calls, translate the
 leaves with slot allocation, then the repo's single lowering.
@@ -82,7 +63,7 @@ noncomputable def ppmDenote (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv) 
   (toCircFreshInlined genv ifuel ancBase mBase measAnc p).bind
     (fun c => c.toBaseCom aenv dim env 0)
 
-/-! ## §2 THE OBLIGATION -/
+/-! ## §2 The obligation -/
 
 /-- **THE PARAMETER POINT — ONE, DERIVED FROM THE CIRCUIT'S OWN ENVIRONMENT.**
 
@@ -167,7 +148,7 @@ Read: there is at least one `dim` and one environment the precondition admits. -
 def ppmSpecSat_nonvacuous (b : SpecBlock) (de : DefEnv) (fuel : Nat) : Prop :=
   ∃ (dim : Nat) (env : VarEnv), b.pre de fuel (ctxOfEnv dim env)
 
-/-! ## §3 THE TRANSPORT, STATED
+/-! ## §3 The transport, stated
 
 The `.prog` obligation and the `.qppm` obligation differ in ONE place — the arrow into `Circ`.
 So the whole transport is the agreement of two circuits under `Circ.toBaseCom`, and it factors:
@@ -284,7 +265,7 @@ theorem ppmSpecSat_of_denote_cEquiv
   obtain ⟨Cp, Cs, hCp, hEq, hspec⟩ := h dim env hpre
   exact ⟨Cp, hCp, specTriple_congr_cEquiv (BaseCom.c_equiv_sym hEq) hspec⟩
 
-/-! ## §4 THE ANTI-VACUITY CONTROLS
+/-! ## §4 The anti-vacuity controls
 
 A transport theorem that held of ANY two programs would be worthless.  These pin that `ppmSpecSat`
 is a real constraint: it is FALSE when the lowering fails, and it does not follow from nothing. -/

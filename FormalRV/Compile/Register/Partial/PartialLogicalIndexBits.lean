@@ -1,8 +1,16 @@
 import FormalRV.Compile.Register.Logical.LogicalSubsystemObservation
 import FormalRV.Compile.Register.Inventory.InventoryBlockChart
 
-/-! Exact selected and unselected bits of the partial source/storage charts. The same active
-basis labels appear on both sides; changing them cannot alter an unselected wire. -/
+/-!
+# Bit laws of the partial source and storage charts
+
+This module gives the exact selected and unselected bits of the partial source/storage charts:
+`physical_bit` and `source_bit` read the selected bits, `bound` relates them for a bound port, and
+`physical_unused` and `source_unbound` cover unused storage wires and unbound source slots (`cast_read`
+handles width casts). The same active basis labels appear on both sides; changing them cannot alter an
+unselected wire.
+-/
+
 namespace FormalRV.Compile.PartialLogicalIndexBits
 
 open PartialLogicalLayout PartialLogicalReduction

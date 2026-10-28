@@ -1,9 +1,15 @@
 import FormalRV.QParamSpecPPM.Allocator.AllocatedLoops
 import FormalRV.QParamSpecPPM.Certificates.StructuralApproximation
 
-/-! Runtime loop bodies need execution evidence only at indices that execute. The allocator's
-body syntax pin remains unconditional, including a zero-trip loop. This avoids imposing quantum
-address bounds at every natural number just to represent a finite parametric loop. -/
+/-!
+# Allocated loops with evidence only at executed indices
+
+This module represents runtime loop bodies with execution evidence only at the indices that execute;
+the allocator's body syntax pin stays unconditional, including for a zero-trip loop. This avoids
+imposing quantum address bounds at every natural number just to represent a finite parametric loop. The
+results are `AllocatedAs.forRange_bounded`, `AllocatedAs.forRangeDown_bounded` and
+`AllocatedAs.forRangeH_bounded`.
+-/
 
 set_option autoImplicit false
 

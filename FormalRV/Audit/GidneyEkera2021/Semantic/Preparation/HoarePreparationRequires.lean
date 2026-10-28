@@ -2,9 +2,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparatio
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceLayoutValue
 
 /-!
-Read the actual program precondition back into the preparation proof. The caller
-binding supplies scalar values only; every arithmetic and layout condition below
-is obtained from the parsed source row through the existing expression evaluator.
+# The numeric conditions of the preparation proof
+
+This module states `Conditions`, the numeric input conditions the exact preparation theorem consumes:
+the padding, modulus and inverse bounds and the disjointness of the registers. The caller binding
+supplies scalar values only; these conditions are to be read back from the parsed source row through the
+expression evaluator.
 -/
 
 set_option autoImplicit false

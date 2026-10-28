@@ -4,9 +4,14 @@ import Mathlib.Data.Nat.Bitwise
 import Mathlib.Tactic
 
 /-!
-The source phase table packs algebraic-normal-form coefficients into natural-number words.
-These lemmas connect that representation to the existing finite-set inversion theorem. They
-introduce no circuit or probability semantics.
+# Packed algebraic-normal-form coefficients of the phase table
+
+The source phase table packs algebraic-normal-form coefficients into natural-number words. This module
+connects that representation to the existing finite-set inversion theorem: `mem_bitIndices_iff_testBit`,
+`bitIndices_subset_range_iff`, `sum_range_bitsets` and `bitIndices_subset_iff` relate bit indices to
+subsets, `range_coefficient_eq_anf` and `range_anf_evaluation` recover the truth bits from the subset
+coefficients, and `packed_testBit_iff` shows that packing bit coefficients introduces no carries. It
+introduces no circuit or probability semantics.
 -/
 
 set_option autoImplicit false

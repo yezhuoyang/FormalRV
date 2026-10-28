@@ -1,8 +1,15 @@
 import FormalRV.Compile.Admission.RecursiveResourceCheck
 
-/-! Data exported from the actual OCaml lowering walk. It keeps private record/port metadata,
-entry/exit snapshots, loop pitches and the selected finite call summaries. The root-link check
-only associates this evidence with source and emitted bodies; it is not semantic validation. -/
+/-!
+# Native lowering plan exported by the OCaml walk
+
+This module defines the data exported from the actual OCaml lowering walk: `Resources`, the private record and
+port metadata `RecordExport` and `PortExport`, entry and exit `State` snapshots, `Losses`, callee summaries
+`Callee`, and the `Plan` tree of `Step`s with loop pitches and the selected finite call summaries. The
+root-link check `checkRoots` (with `linked`) only associates this evidence with source and emitted bodies; it
+is not semantic validation.
+-/
+
 namespace FormalRV.Compile.NativeLoweringPlan
 
 open FormalRV.QParamQEC.Syntax

@@ -1,51 +1,36 @@
-/-
-  FormalRV.QParamSpec.QParamExpr — **`FormalRV/QParamSpec/QParam/GRAMMAR.md` §1's NUMERIC TOWER AND §2's LOGIC, AS DATA.**
-
-  ## WHY THIS TYPE EXISTS, AND WHY IT IS NOT A SECOND RAIL
-
-  Owner, 2026-08-20: *"You cannot define any proof obligation in Lean.  All proof obligations are
-  parsed from `QParamSpec/*.prog`."*  Every obligation in `FormalRV/QParamSpec/*.lean` is currently a Lean
-  `def` because the language that would carry it does not exist.  This file is the first layer of
-  that language.
-
-  **`GExpr` COULD NOT BE EXTENDED TO DO THIS — IT IS WRONG-SORTED, AND WRONGLY IN THE EXACT WAY
-  §1 EXISTS TO PREVENT.**  `GExpr.eval` returns `Nat`, so `.sub` is ℕ-monus and `.div` is floor.
-  §1 says:
-
-  > **ℕ ⊆ ℤ ⊆ ℝ ⊆ ℂ.**  Every operator below is **exact**.  There is no truncated subtraction
-  > and no silent floor division anywhere in this language.  That decision kills an entire defect
-  > class: the previous grammar reused `-` for Nat-monus and `/` for floor division, which silently
-  > turned `ω(0−n, N)` into `ω(0,N) = 1` (six false phase claims) and collapsed `1 − 3/2^τ` to the
-  > constant `1`.
-
-  So `-` and `/` in `GExpr` already MEAN the two things the grammar forbids, and `//` — the floor
-  operator the grammar does define — has no constructor at all.  Adding constructors cannot fix
-  that; the existing two would have to change meaning.  Hence a new type.
-
-  **THIS IS A REPLACEMENT IN PROGRESS, NOT A SIBLING.**  `GExpr` remains the PROGRAM
-  sublanguage's wire arithmetic (§9.3: a spec function *"may not appear in a program body"*), where
-  ℕ is the right sort and indices are what is being computed.  `SExpr` is the SPEC sublanguage.
-  The two are different languages in the grammar itself, which is why this is not the fork the
-  one-rail rule forbids — but `FormalRV/QParamSpec/Core/SpecAst.lean`'s `SProp`, which is a spec type built on
-  `GExpr`, IS superseded by `SProp'` below and must be retired once the parser reaches it.  Until
-  then nothing in the spec column consumes this file, and that is deliberate: a half-migrated spec
-  language with two live interpreters would be exactly the two-rail failure.
-
-  ## THE ONE SEMANTICS
-
-  `SExpr.eval : Ctx → SExpr → ℂ`.  ℂ because §1's tower tops out there (`ω(k,N)`, `ι`), and
-  because a single result sort is what keeps this ONE interpreter rather than four.  Integer- and
-  real-valued fragments are recovered by `.re`; the grammar's own comparisons are on
-  integer-valued expressions, and `SProp'.holds` reads `.re` for exactly that reason.
-
-  `Π` and `Σ` bind a variable, so the context grows under them — the same shape
-  `SProp.holds` already uses for `allLt`/`exLt`.
--/
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Lean.Elab.Command
+
+/-!
+# Numeric expressions and logic of the spec language
+
+This module is layer 1 of the spec language: the numeric tower of `GRAMMAR.md` §1 and the logic of §2 as
+data. It defines contexts `Ctx`, comparisons `CmpOp`, expressions `SExpr` and propositions `SProp'`, with
+`define` tables `DefEnv` and the one interpreter `SExpr.evalF` (and `SProp'.holds`), valued in `ℂ` so
+that every operator is exact. It also defines the guard a `requires` puts on the other columns
+(`SProp'.guard`) and the classical bands a predicate reads (`SExpr.cBands`). Its checks wire each real
+leaf to Mathlib (`sqrt_is_real_sqrt`, `exp_is_real_exp`) and show that exact division differs from floor
+division (`div_ne_fdiv`).
+
+## Why a new type rather than extending `GExpr`
+
+`GExpr.eval` returns `Nat`, so its `sub` is truncated subtraction and its `div` is floor division:
+the two meanings `GRAMMAR.md` §1 forbids. There every operator is exact, and floor division is the
+separate operator `//` (`SExpr.fdiv`). Adding constructors to `GExpr` cannot fix that without
+changing what its existing two mean. `GExpr` remains the program sublanguage's wire arithmetic,
+where ℕ is the right sort (spec functions may not appear in a program body, `GRAMMAR.md` §9.3);
+`SExpr` is the spec sublanguage.
+
+## The one semantics
+
+Values are in `ℂ` because §1's tower tops out there (`ω(k, N)`, `ι`), and a single result sort is
+what keeps one interpreter. Integer- and real-valued fragments are recovered through the real part,
+and the grammar's comparisons, which are on integer-valued expressions, read `.re` in
+`SProp'.holds`. `Σ` and `Π` bind a variable, so the context grows under them (`Ctx.withVar`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -54,7 +39,7 @@ namespace FormalRV.QParamSpec.QParamSpec
 
 open Complex
 
-/-! ## §0 CONTEXTS
+/-! ## §0 Contexts
 
 Three binder classes reach an expression, and they are kept apart because the grammar keeps them
 apart (§4 "THE FIVE BINDERS"):
@@ -346,9 +331,9 @@ def SProp'.subst (fuel : Nat) (v : String) (r : SExpr) : SProp' → SProp'
                       else .exLt w (SExpr.subst fuel v r bd) (bo.subst fuel v r)
   | .allAmp a bo   => .allAmp a (bo.subst fuel v r)
 
-/-! ## §4 THE ONE INTERPRETER
+/-! ## §4 The one interpreter
 
-`SExpr.eval` and `SProp'.holds` are the ONLY functions out of these types.  There is no
+`SExpr.evalF` and `SProp'.holds` are the ONLY functions out of these types.  There is no
 `evalNat`, no `holdsAt`, no per-lane unfolding set — the mistake `SpecAst.lean` §0.1's rule 0
 already forbids for `SProp`, restated here because this type is new and the rule must arrive with
 it rather than after it. -/
@@ -360,12 +345,10 @@ it rather than after it. -/
     `zeroBits(k+1,s)` — so evaluation is FUEL-BOUNDED rather than structural.  Fuel exhaustion
     yields `0`, never a stuck term.
 
-    **`Lean.ToExpr` IS LOAD-BEARING, NOT CONVENIENCE.**  Without it a `DefEnv` cannot be
-    REFLECTED into a Lean constant, and a `DefEnv` that cannot be reflected is a `DefEnv` that never
-    leaves the parser.  That was the state of this tree until 2026-08-21: `parseSpecFile` computed
-    the value-level environment and then DISCARDED it, every consumer passed `de := []`, and
-    `SExpr.evalF`'s `.app` arm returned `0` for every user-declared function — silently.  A parsed
-    `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` therefore MEANT `Pr[…] = 0`. -/
+    `Lean.ToExpr` is load-bearing: without it a `DefEnv` cannot be reflected into a Lean
+    constant, so consumers would pass `de := []`, and `SExpr.evalF`'s `.app` arm would return `0`
+    for every user-declared function — a parsed `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)`
+    would mean `Pr[…] = 0`. -/
 structure Defn where
   params : List String
   second : List String := []
@@ -504,16 +487,15 @@ noncomputable def SProp'.holds (de : DefEnv) (fuel : ℕ) : Ctx → SProp' → P
   | c, .allAmp a bo   =>
       ∀ f : ℕ → ℂ, SProp'.holds de fuel { c with amps := (a, f) :: c.amps } bo
 
-/-! ## §4a THE GUARD A `requires` PUTS ON THE BLOCK'S OTHER COLUMNS
+/-! ## §4a The guard a `requires` puts on the block's other columns
 
-**WHY THE ANTECEDENT AND NOT THE WHOLE `requires`.**  `Shor.prog`'s `spec shor` opens
-`∀ r < N .` and its `requires` is `BasicSetting(a,r,N,m,bits) → …` — an IMPLICATION, because the
-2026-08-25 repair (`ProgramRow` §11) moved `BasicSetting` into the antecedent to stop `pre` being
-unsatisfiable.  That repair is correct for `pre`, and it makes `requires` USELESS as a guard: at a
-`j` that is NOT the order, the antecedent is false, so `holds (imp ant cons)` is TRUE.  Guarding a
-column on `requires` itself therefore admits every `j` and constrains nothing.
+Why the antecedent and not the whole `requires`.  `Shor.prog`'s `spec shor` opens `∀ r < N .` and
+its `requires` is `BasicSetting(a,r,N,m,bits) → …` — an implication, so that `pre` is satisfiable
+(`ProgramRow` §11).  That makes `requires` useless as a guard: at a `j` that is not the order, the
+antecedent is false, so `holds (imp ant cons)` is true, and guarding a column on `requires` itself
+would admit every `j` and constrain nothing.
 
-THE ANTECEDENT IS THE GUARD.  `∀ r < N . P(r) → Q` means "for every `r` that satisfies `P`", and
+The antecedent is the guard.  `∀ r < N . P(r) → Q` means "for every `r` that satisfies `P`", and
 `P` is exactly what the other columns may assume about `r`.  A block whose `requires` is not an
 implication guards on `.tt`, so nothing already stated changes shape. -/
 
@@ -527,7 +509,7 @@ def SProp'.guard : SProp' → SProp'
 theorem SProp'.guard_of_not_imp (p : SProp') (h : ∀ l r, p ≠ .imp l r) : p.guard = .tt := by
   cases p <;> simp [SProp'.guard] at * <;> exact absurd rfl (h _ _)
 
-/-! ## §4b THE `c`-BANDS A PREDICATE READS
+/-! ## §4b The `c`-bands a predicate reads
 
 `Pr[ rFound(c[0,m), m, r, a, N) ]` is an EVENT, not a band read: the band is an ARGUMENT.  To give
 it a characteristic projector we must know which record bits the event depends on, so we collect
@@ -558,7 +540,7 @@ def SProp'.cBands : SProp' → List (SExpr × SExpr)
   | .allAmp _ p => p.cBands
   | _ => []
 
-/-! ## §V ANTI-VACUITY — COMPILED EVIDENCE THAT THE LEAVES MEAN WHAT §1 SAYS
+/-! ## §V Anti-vacuity — compiled evidence that the leaves mean what §1 says
 
 `SExpr.evalF` is NONCOMPUTABLE (it goes through `Real.sqrt`/`Real.exp`/`Real.pi`), so this
 column cannot be a `#guard` — it has to be PROVED.  That is the honest trade: the language is

@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryAvoid
 import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering
 
-/-! # THE MEASURED NO-CARRY ADDER, COHERENTLY
+/-! # The measured no-carry adder, coherently
 
 `gidneyAddNoCarry`'s lowered command (`ConstAdders.addNoCarryComAt`) on a PAIR of labels
 `|f⟩⟨g|`, hence on every superposition of its data rails: the forward sweep and the cascade are
@@ -25,8 +25,8 @@ open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver (xConj σx_conjTranspose)
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
+open FormalRV.QParamSpec.Basis (xConj σx_conjTranspose)
 open FormalRV.Examples.MeasAdder (relCom fixCom fpCell maIntRevComAt maFirstRevComAt)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell ncCell_eq_maCells)
@@ -36,7 +36,7 @@ open FormalRV.Audit.Gidney2025.HoareAddNoCarryAvoids (ncCell_avoids)
 open HoareAddNoCarryLabels
 open FormalRV.Arithmetic (gate_ccx_acts_on_basis)
 
-/-! ## §1 THE UNITARY CELLS ON A PAIR -/
+/-! ## §1 The unitary cells on a pair -/
 
 theorem cnot_pair (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b)
     (f g : Nat → Bool) :
@@ -61,7 +61,7 @@ theorem XCov_of_avoids {dim w : Nat} {C : BaseCom dim} (h : ComAvoids w C) : XCo
   have := c_eval_pad_conj_of_avoids h σx ρ
   simpa only [xConj, pad_u_conjTranspose, σx_conjTranspose] using this
 
-/-! ## §2 THE FORWARD SWEEP AND THE CASCADE -/
+/-! ## §2 The forward sweep and the cascade -/
 
 theorem fpCell_pair (dim off k : Nat) (hd : off + 3 * (k + 1) + 2 ≤ dim) (f g : Nat → Bool) :
     c_eval (fpCell dim off k) (outerOf dim f g) =
@@ -100,7 +100,7 @@ theorem cas_pair (dim off n : Nat) (hd : off + 3 * n ≤ dim) (f g : Nat → Boo
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, c_eval_useq,
       ih (by omega), cnot_pair dim _ _ (by omega) (by omega) (by omega), casFold_succ, casFold_succ]
 
-/-! ## §3 THE MEASURED RELEASE ON A PAIR -/
+/-! ## §3 The measured release on a pair -/
 
 /-- the release's phase fix `X Q1 ; CZ Q0 Q1 ; X Q1` is the diagonal phase `(-1)^(Q0 ∧ ¬Q1)` -/
 theorem fix_phase (dim Q0 Q1 : Nat) (h0 : Q0 < dim) (h1 : Q1 < dim) (h01 : Q0 ≠ Q1)
@@ -197,7 +197,7 @@ theorem first_pair (dim off CB : Nat) (hd : off + 5 ≤ dim) (hC : CB < dim) (hs
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     (revPre0 off f) (revPre0 off g) hfr' hgr' hf hg
 
-/-! ## §4 THE REVERSE FOLD, WITH ITS RECORD MIXTURE -/
+/-! ## §4 The reverse fold, with its record mixture -/
 
 /-- the record wires of the first `n` reverse cells -/
 def recs (CB n : Nat) : List Nat := (List.range n).map (fun k ↦ CB + k)
@@ -267,7 +267,7 @@ theorem rev_pair (dim off J CB : Nat) (hcb : off + 3 * (J + 2) ≤ CB) (hcd : CB
         exact ncCell_xcov dim off J CB n (CB + k) hcb (by omega) (by omega) (by omega)) hcell,
       mix_smul, smul_smul, recs_succ, mix_append, pow_succ]
 
-/-! ## §5 THE WHOLE ADDER ON A PAIR, AND ON A SUPERPOSITION -/
+/-! ## §5 The whole adder on a pair, and on a superposition -/
 
 theorem addNoCarryComAt_eq (dim off J CB : Nat) :
     addNoCarryComAt dim off (J + 2) CB =

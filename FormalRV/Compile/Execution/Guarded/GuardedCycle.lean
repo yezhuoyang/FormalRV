@@ -1,8 +1,14 @@
 import FormalRV.Compile.Execution.Parametric.ParametricReplay
 
-/-! A uniform preparation/measurement/conditional-overwrite cycle. Incoming active ancilla
-ports may differ on every branch. The unconditional preparation restores the port used by
-measurement; only reservation and record freshness are carried between iterations. -/
+/-!
+# A uniform preparation, measurement and conditional-overwrite cycle
+
+This module describes a uniform preparation/measurement/conditional-overwrite cycle (`prepared`, `measured`,
+`body`, `targetBody`, `plan`). Incoming active ancilla ports may differ on every branch. The unconditional
+preparation restores the port used by measurement (`prepared_port`); only reservation and record freshness
+are carried between iterations (`Ready`, `outputs_ready`).
+-/
+
 namespace FormalRV.Compile.GuardedCycle
 
 open FormalRV.QParamPPM

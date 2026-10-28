@@ -1,5 +1,14 @@
-/- UnitarySem — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.UnitarySem.MatrixFoundations
+
+/-!
+# Phase, CNOT and Hadamard matrices and padding into `dim` qubits
+
+This module defines the gate matrices `tMatrix`, `sMatrix` and `cnotMatrix` and proves `rotation_T`,
+`rotation_H` and power identities such as `cnotMatrix_mul_cnotMatrix`, `σx_pow_four` and `hMatrix_pow_four`. It
+defines `pad_u`, which embeds a one-qubit matrix at qubit `n` of a `dim`-qubit system and is zero when the qubit is
+out of range (`pad_u_ill_typed`), with its linearity lemmas (`pad_u_add`, `pad_u_smul`, ...), the controlled
+embedding `pad_ctrl`, and `pad_u_mul_pad_u`, which composes two padded gates on the same qubit.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex

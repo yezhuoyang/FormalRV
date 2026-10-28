@@ -1,8 +1,16 @@
 import FormalRV.Compile.Register.Encoded.EncodedActiveReset
 
-/-! Resetting an encoded resource commutes with the complete encoder of the other blocks.
-The input is an arbitrary joint matrix, so spectator/resource entanglement is retained up
-to precisely the correlations discarded by the source reset. -/
+/-!
+# Encoded resource reset commutes with the encoder of the other blocks
+
+This module proves that resetting an encoded resource commutes with the complete encoder of the other
+blocks. The input is an arbitrary joint matrix, so spectator/resource entanglement is retained up to
+precisely the correlations discarded by the source reset. The main results are `reset_left`,
+`reset_pair` (through `encode_pair`) and the checked form `checked_reset`; the `Reindex` section
+transports them along physical and logical reindexings (`encode_reindex`, `resetAlong`,
+`reset_transport`).
+-/
+
 namespace FormalRV.Compile.EncodedBlockReset
 
 open PreparationExecution PreparationObservation EncodingIsometry

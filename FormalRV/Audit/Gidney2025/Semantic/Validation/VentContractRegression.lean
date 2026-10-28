@@ -1,9 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVent
 import FormalRV.QParamSpec.Basis.RecordStateValidity
 
-/-! A normalized coherent source input distinguishes vent correction from identity.
-The record is one; the full-register amplitudes are 3/5 at `z = 0`, 4/5 at `z = 1` and 0
-elsewhere, so the relative minus sign changes a nonzero off-diagonal density entry. -/
+/-!
+# A coherent input that distinguishes vent correction from identity
+
+This module shows that a normalized coherent source input distinguishes vent correction from identity. The
+record is one; the full-register amplitudes are 3/5 at `z = 0`, 4/5 at `z = 1` and 0 elsewhere, so the
+relative minus sign changes a nonzero off-diagonal density entry. `physical_counterexample` shows that the
+guard and quantum input are jointly satisfiable by this normalized `witness`, and `identity_fails_at` and
+`identity_fails_block` show that the identity command does not meet the parsed vent row, the latter at the
+actual bounded record and amplitude binders.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

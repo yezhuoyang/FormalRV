@@ -1,6 +1,14 @@
 import FormalRV.QParamSpecSys.CallExecution.CallBorrowedLocks
 
-/-! Preserve the existing physical/caller snapshot through a callee's internal instruction. -/
+/-!
+# Physical and caller snapshots through a callee instruction
+
+This module preserves the physical and caller snapshot through a callee's internal instruction.
+`refresh` and `update` rebuild a lease and a snapshot after one operation; `borrowed_not_opened`,
+`borrowed_step`, `agrees_after`, `foreign_outside_unchanged`, `reassemble`, `other_agrees`,
+`all_agree_after`, `step_covered` and `source_step_obligations` are the step lemmas, and `step_preserves`
+is the main result.
+-/
 namespace FormalRV.QParamSpecSys.CallInternalSnapshot
 open FormalRV.System.SysProg Lifetimes CallMemoryRefinement CallMemoryReturn
 open CallMemorySeparation CallBorrowedView CallBorrowedLocks

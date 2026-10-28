@@ -1,11 +1,16 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.PropagationInvariantBackbone
-  BACKBONE (part 4/4): per-step frame conditions + first/interior/last
-  preservation theorems, the k→k+1 cascade step `gidney_propagation_step_invariant_step`,
-  and the headline parametric invariant `Gidney.propagation_step_invariant_holds`.
-  Builds on `InputEval`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
+
+/-!
+# Propagation invariant of the Gidney ripple-carry cascade
+
+This module proves that the forward propagation cascade maintains its per-step classical invariant on the
+adder input. It gives the frame conditions of the first, interior and last bit steps (for example
+`gidney_first_bit_post_state_preserves_outside`), their preservation theorems `gidney_first_bit_preserves`,
+`gidney_interior_bit_preserves` and `gidney_last_bit_preserves`, the `k = 1` case
+`Gidney.propagation_step_invariant_k1` and the step `gidney_propagation_step_invariant_step`. The headline
+`Gidney.propagation_step_invariant_holds` states that `gidney_propagation_post_state k (adder_input_F n a b)`
+satisfies the step-`k` invariant for every `k < n`. It builds on `InputEval`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

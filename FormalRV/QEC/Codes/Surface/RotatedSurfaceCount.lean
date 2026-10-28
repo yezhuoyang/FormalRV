@@ -1,51 +1,27 @@
-/-
-  FormalRV.QEC.Codes.Surface.RotatedSurfaceCount
-  ──────────────────────────────────────────────
-  **THE STABILIZER COUNT OF THE ROTATED PATCH, AT EVERY DISTANCE.**
-
-  `RotatedSurface.lean` pins `|hx| + |hz|` by `decide` at `d = 3` and `d = 27`.  That is enough to
-  justify ONE number (728, the value the VM ships as `checks_per_block`) and nothing else — a
-  distance SWEEP built on it is extrapolating a decided instance.  This file proves the closed form
-
-      |hx d| + |hz d|  =  d² − 1                                   for every `d`
-
-  so `checks_per_round` becomes a quantity DERIVED FROM THE CODE rather than a declared constant
-  that happens to have been checked at one distance.
-
-  ## Why this is parity-free
-
-  The obvious argument splits on `d % 2` — every edge row of the face lattice keeps the faces of one
-  parity, and which parity that is flips with `d`.  That argument needs `Odd d` and duplicates every
-  case.  It is not the argument used here.
-
-  Counting rows of the `(d+1) × (d+1)` face lattice `a ∈ [0, d]`:
-
-    * `a = 0`      keeps `b ∈ [1, d−1]` with `b` even              — the corners `b ∈ {0, d}` die
-    * `a = d`      keeps `b ∈ [1, d−1]` with `b + d` even          — likewise
-    * `1 ≤ a < d`  keeps ALL `d−1` interior `b`, plus `b = 0` iff `a` odd, plus `b = d` iff `a + d`
-                   odd
-
-  Summing the middle rows contributes `(d−1)² + #{a odd} + #{a + d odd}`.  Now pair the leftovers
-  ACROSS the decomposition rather than evaluating them:
-
-      #{b ∈ [1,d−1] : b even}      + #{a ∈ [1,d−1] : a odd}       = d − 1
-      #{b ∈ [1,d−1] : b + d even}  + #{a ∈ [1,d−1] : a + d odd}   = d − 1
-
-  Each pair is a predicate and its negation over the SAME list, so each sums to that list's length by
-  `countP_parity_split` — no case on `d % 2` ever appears.  Total
-  `= (d−1)² + 2(d−1) = (d−1)(d+1) = d² − 1`.
-
-  ## Scope
-
-  This is the COUNT, which is what the syndrome-bandwidth argument consumes.  It is not a proof that
-  `rotatedSurface d` is a valid CSS code at every `d` — that is `rotatedSurface{3,5,7,27}_valid`,
-  still instance-wise, and is a separate (geometric even-overlap) obligation.  A reader pricing a
-  decoder needs the count; a reader trusting the code needs both.
-
-  No `sorry`, no `axiom`, no `native_decide`, no `decide` on a bound parameter.
--/
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Stabilizer count d² − 1 of the rotated surface code at every distance
+
+This module proves `rotatedSyndromeQubits_eq`: `rotatedSurface d` has `|hx| + |hz| = d² − 1`
+checks for every `d`, so the per-round syndrome count is derived from the code. The proof splits
+the `(d+1) × (d+1)` face lattice into its top, bottom and middle rows (`rowCount_top`,
+`rowCount_bottom`, `rowCount_mid`), evaluates `faceActive` on each region, and pairs the leftover
+boundary faces through `countP_parity_split`, so no case on `d % 2` is needed.
+`rotatedSyndromeQubits_27` (728) follows as a corollary. The result is the count only; CSS validity
+remains instance-wise in `RotatedSurface`.
+
+Rows `a ∈ [0, d]` of the face lattice keep: for `a = 0`, the `b ∈ [1, d−1]` with `b` even; for `a = d`, those
+with `b + d` even; for `1 ≤ a < d`, all `d − 1` interior faces, plus `b = 0` iff `a` is odd and `b = d` iff
+`a + d` is odd (the four corners are dead). The middle rows give `(d−1)² + #{a odd} + #{a + d odd}`, and each
+leftover pairs with an edge row as a predicate and its negation over the same list `[1, d−1]`:
+
+    #{b even} + #{a odd} = d − 1        #{b + d even} + #{a + d odd} = d − 1
+
+so the total is `(d−1)² + 2(d−1) = d² − 1`. Validity of `rotatedSurface d` (the even-overlap condition) is
+proved only at `d ∈ {3, 5, 7, 27}` (`rotatedSurface3_valid`, ..., `rotatedSurface27_valid`).
+-/
 
 namespace FormalRV.QEC.Codes.Surface
 

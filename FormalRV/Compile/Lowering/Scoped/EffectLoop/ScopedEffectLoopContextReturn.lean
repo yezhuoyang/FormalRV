@@ -2,9 +2,15 @@ import FormalRV.Compile.Lowering.Scoped.EffectLoop.ScopedEffectLoopContextHistor
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopRecordReturn
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopPortReturn
 
-/-! Both escaping contexts come from the same accepted body and canonical loop iterations.
-The record family and fixed-size port summary are derived from exact histories, with caller
-record/port tracking required only at the initial cursor list. -/
+/-!
+# Escaping contexts of an effect loop
+
+This module derives both escaping contexts from the same accepted body and canonical loop iterations
+(`context_exports`, `context_exports_placed`, `context_exports_placed_context`). The record family and the
+fixed-size port summary come from exact histories, with caller record and port tracking required only at the
+initial cursor list.
+-/
+
 namespace FormalRV.Compile.ScopedEffectLoopIterations
 
 open TranslationValidation (Environment)

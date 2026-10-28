@@ -1,19 +1,21 @@
-/-
-  FormalRV.Audit.Gidney2025.PointContext — what every concrete parameter point of the generalized
-  `Gidney2025.prog` shares: its context from the point's variables, constructed tables and
-  instance tables (`pointCtx`, with the array lookups and `Tables.At`), the loop-3 block functions
-  of the coherent pair over any instance tables (`v3a`, `v3inv`, `f3c`, `f3a`, `f3b1`, `f3b` and
-  their identities), the predicate that a context carries a point's tables (`GoodAt`), and the
-  `lookup3aInvVal` evaluation over any instance tables.
-
-  The paper point (`PaperPointTables`, `PaperPointTableLaws`) and the Gidney2025Fixed point
-  (`Gidney2025Fixed/Semantic/Validation/PointTables`, `PointTableLaws`) are instances: each defines
-  its variables, its instance tables and its constructed `Tanf`/`Tbar`, and proves the per-point
-  laws that read its literal widths, offsets and fuel.  The block functions here read only `w3 = 3`,
-  `W3b = 7` and the loop-3 word width `ell + 1 = 22`, which both points share.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeSubst
+
+/-!
+# What every concrete parameter point of `Gidney2025.prog` shares
+
+This module collects what every concrete parameter point of the generalized `Gidney2025.prog` shares: its
+context from the point's variables, constructed tables and instance tables (`pointCtx`, with the array
+lookups and `Tables.At`), the loop-3 block functions of the coherent pair over any instance tables (`v3a`,
+`v3inv`, `f3c`, `f3a`, `f3b1`, `f3b` and their identities), the predicate that a context carries a point's
+tables (`GoodAt`), and the `lookup3aInvVal` evaluation over any instance tables (`lookup3aInv_gval`).
+
+The paper point (`PaperPointTables`, `PaperPointTableLaws`) and the Gidney2025Fixed point
+(`Gidney2025Fixed/Semantic/Validation/PointTables`, `PointTableLaws`) are instances: each defines its
+variables, its instance tables and its constructed `Tanf`/`Tbar`, and proves the per-point laws that read
+its literal widths, offsets and fuel. The block functions here read only `w3 = 3`, `W3b = 7` and the loop-3
+word width `ell + 1 = 22`, which both points share.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

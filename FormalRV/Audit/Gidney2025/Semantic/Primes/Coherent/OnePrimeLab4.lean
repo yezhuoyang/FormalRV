@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab3
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeUnloop3Pair
 
 /-!
-The reverse third loop on labels: a label clean on the loop's zeroed bands, holding the loop's
-records and its residue word, is the loop's input label at its canonical member; on the unit's
-master label the loop clears the residue band and keeps the records.
+# The reverse third loop on the unit's master label
+
+This module covers the reverse third loop on labels: a label clean on the loop's zeroed bands (`ZeroU3`),
+holding the loop's records and its residue word, is the loop's input label at its canonical member and is
+admitted (`u3_cadm`, `u3_adm`). On the unit's master label the loop clears the residue band and keeps the
+records (`u3_move`).
 -/
 
 set_option autoImplicit false

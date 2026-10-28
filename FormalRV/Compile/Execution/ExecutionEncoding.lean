@@ -2,10 +2,14 @@ import FormalRV.Compile.Code.ExactCodeEncoder
 import FormalRV.Compile.Execution.EncodingSimulation
 
 /-!
-Exact encoding checks for an entire addressed execution. The producer supplies only a finite
-orbit table and a virtual logical placement. Gaussian-integer equations check all parent ranges
-and the two sides of each source observable. These equations imply codespace membership and
-logical-to-physical execution transport; no intermediate quantum state is assumed.
+# Exact encoding checks for an addressed execution
+
+This module checks the encoding of an entire addressed execution exactly. The producer supplies only a finite
+orbit table and a virtual logical placement (`Witness`). Gaussian-integer equations check all parent ranges
+and the two sides of each source observable (`checkProduct`, `checkLeaf`, `checkSource`, `checkParents`,
+each with a soundness theorem). These equations imply codespace membership and logical-to-physical execution
+transport (`Certificate.isometry`, `Certificate.compatible`, `Certificate.codespace`); no intermediate
+quantum state is assumed.
 -/
 
 namespace FormalRV.Compile.ExecutionEncoding

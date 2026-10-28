@@ -2,8 +2,16 @@ import FormalRV.Compile.Register.Inventory.InventoryResourceBits
 import FormalRV.Compile.Register.Inventory.InventoryRegisterChecks
 import FormalRV.Compile.Register.Signed.SignedResourceChart
 
-/-! Inventory-aware signed delivery. The same physical chart fixes both the emitted resource
-band and the complete encoder factorization; all other blocks and ambient bits are spectators. -/
+/-!
+# Inventory-aware signed resource delivery
+
+This module defines inventory-aware signed delivery. The same physical chart (`partition`,
+`logicalPartition`) fixes both the emitted resource band and the complete encoder factorization into
+`resource` and `rest`; all other blocks and ambient bits are `Spectators`. It builds the delivery
+`carrier` and proves `selected_bit`, `matrix`, `encoded`, `globalSpace`, `trace` and `positive` for the
+delivered state.
+-/
+
 namespace FormalRV.Compile.InventorySignedDelivery
 
 open AddressedPauliMatrix TranslationValidation BlockEncoding

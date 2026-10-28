@@ -8,6 +8,20 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StateEq
 
+/-!
+# Clean bundle for the constant modular multiplier and arbitrary-start state equalities
+
+This module proves `modmult_const_gate_clean`: the full multiplier `modmult_const_gate bits N a` is
+well typed at `sqir_modmult_rev_anc bits` (from `modmult_step_gate_wellTyped` and
+`modmult_prefix_gate_wellTyped`), decodes its target to `(a * m) % N`, clears the read register, flags
+and top carry, and keeps every multiplier control bit; `modmult_const_gate_clean_from_BasicSetting`
+specializes it to `BasicSetting` parameters at `bits = n + 1`, and `modmult_const_gate_workspace_qstart`
+gives the workspace conjuncts for `modmult_const_gate_qstart`. For an arbitrary starting accumulator,
+the closed form `modmult_acc_spec_from_eq_add_mul_mod` yields `modmult_const_gate_state_eq_from` and its port
+`modmult_const_gate_state_eq_from_qstart`. The module ends with `q_start` swap-register helpers such as
+`modmult_swap_acc_mult_aux_qstart_succ_eq` and `modmult_swap_acc_mult_at_mult_out_range_qstart`.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -114,7 +128,7 @@ theorem modmult_const_gate_workspace_qstart
   · intro k hk
     exact mult_input_control_bit_qstart bits q_start m ((a * m) % N) k hk
 
-/-- **Deliverable G corollary — Full multiplier state equality.**
+/-- **Full multiplier state equality.**
 
 After the full multiplier, the state is `modmult_input_F bits m ((a*m)%N)`. -/
 theorem modmult_const_gate_state_eq
@@ -127,7 +141,7 @@ theorem modmult_const_gate_state_eq
   rw [modmult_prefix_state_eq bits N a m bits hbits hN_pos hN hN2 (le_refl _)]
   rw [modmult_acc_spec_eq_mul_mod bits N a m hN_pos hm]
 
-/-! ## Tick 76 — Deliverable H: Clean multiplier bundle. -/
+/-! ## Clean multiplier bundle -/
 
 /-- **Step gate is WellTyped at `sqir_modmult_rev_anc bits`.** -/
 theorem modmult_step_gate_wellTyped
@@ -161,7 +175,7 @@ theorem modmult_prefix_gate_wellTyped
     · exact ih (by omega)
     · exact modmult_step_gate_wellTyped bits N a n hbits hN_pos hN hN2 (by omega)
 
-/-- **Deliverable H — Clean modular-multiplier bundle.**
+/-- **Clean modular-multiplier bundle.**
 
 For the full multiplier gate `modmult_const_gate bits N a`:
 - WellTyped at `sqir_modmult_rev_anc bits`.
@@ -204,9 +218,9 @@ theorem modmult_const_gate_clean
     rw [h_state]
     exact mult_input_control_bit bits m ((a * m) % N) k hk
 
-/-! ## Tick 76 — Deliverable I: BasicSetting specialization. -/
+/-! ## BasicSetting specialization -/
 
-/-- **Deliverable I — BasicSetting specialization of the full
+/-- **BasicSetting specialization of the full
 multiplier clean bundle.**
 
 For BasicSetting parameters (which give `N ≤ 2^(n+1)` and `2*N ≤ 2^(n+1)`),

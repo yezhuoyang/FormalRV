@@ -1,8 +1,13 @@
 import FormalRV.Compile.Register.Cursor.CursorSourceActions
 
-/-! Canonical source execution commutes with the generated cursor observation for every
-matched measurement, Pauli frame and conditional frame. Only finite source bounds and
-independent factor matching are supplied; the quantum product equations are derived. -/
+/-!
+# Source execution commuting with the cursor observation
+
+Canonical source execution commutes with the generated cursor observation for every matched measurement, Pauli
+frame and conditional frame (`leaf_natural`, `run_natural`, `atom_correct`). Only finite source bounds and
+independent factor matching are supplied; the quantum product equations are derived.
+-/
+
 namespace FormalRV.Compile.CursorOrdinarySemantics
 
 open FormalRV.QParamPPM

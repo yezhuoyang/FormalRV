@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Resources.ScopedParentCount
 import FormalRV.Compile.Lowering.Records.SymbolicLoopAffine
 
-/-! The native distinct-parent arithmetic order, including common-offset cancellation.
-Each optimization is justified over natural indices; no numerical witness is selected. -/
+/-!
+# Native distinct-parent arithmetic
+
+This module models the native distinct-parent arithmetic order, including common-offset cancellation
+(`cancel`), the symbolic equality indicator `equal`, and the counters `first`, `countFrom` and `count`. Each
+optimization is justified over natural indices (`cancel_eval`, `equal_eval`, `first_eval`, `countFrom_eval`,
+`count_eval`); no numerical witness is selected.
+-/
+
 namespace FormalRV.Compile.NativeParentCount
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.QParamQEC.Syntax (LFactor LTarget)

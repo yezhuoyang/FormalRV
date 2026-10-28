@@ -1,9 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ForwardInvariant
-  Part 1/4: forward-cascade decide smoke-witnesses and the parametric
-  `Gidney.post_last_bit_invariant_holds`. Supporting lemmas; the reverse
-  headline backbone is `ReverseFramesAndHeadline`.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -12,6 +6,17 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderClassicalBridge
+
+/-!
+# Post-forward invariant of the Gidney adder cascade with decide witnesses
+
+This module proves `Gidney.post_last_bit_invariant_holds`: for `1 < n` and `a b < 2^n`, the full forward
+cascade `gidney_forward_faithful_full_post_state n` applied to `adder_input_F n a b` satisfies
+`Gidney.post_last_bit_invariant`. It derives this from the propagation invariant and the last-bit
+preservation lemma. `decide` examples check that invariant and `Gidney.post_forward_final_cx_invariant` on
+small instances such as `(n, a, b) = (2, 1, 0)` and `(3, 3, 1)`. The reverse-direction headline is in
+`ReverseFramesAndHeadline`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -41,19 +46,19 @@ example :
   | 2, _ => refine ⟨?_, ?_, ?_⟩ <;> decide
   | _ + 3, h => omega
 
-/-- **Parametric `post_last_bit_invariant_holds`** (Iter 188,
-    2026-05-13). For any n ≥ 2 with valid bounds, applying the full
+/-- **Parametric `post_last_bit_invariant_holds`**. For any n ≥ 2
+    with valid bounds, applying the full
     forward cascade to `adder_input_F n a b` produces a state
     satisfying `Gidney.post_last_bit_invariant`.
 
     Proof strategy: destructure n = m+2, unfold via the recursive
     def's third clause to `gidney_last_bit_post_state (m+1) ∘
-    gidney_propagation_post_state (m+1)`. Apply Iter 179's
-    `propagation_step_invariant_holds (m+1)` for the inner state,
+    gidney_propagation_post_state (m+1)`. Apply
+    `Gidney.propagation_step_invariant_holds (m+1)` for the inner state,
     extract the 4 facts at positions {c_m, c_{m+1}, r_{m+1}, t_{m+1}}.
-    Apply Iter 171's `gidney_last_bit_preserves` to get post(c_{m+1})
+    Apply `gidney_last_bit_preserves` to get post(c_{m+1})
     = c_{m+2}. For each j and each conjunct: split on j = m+1 carry
-    case (use preserves) vs frame case (use Iter 173's last-bit frame
+    case (use preserves) vs frame case (use the last-bit frame
     + the propagation invariant clause, which always reduces to the
     propagated branch since j ≤ m+1 for all j < m+2). -/
 theorem Gidney.post_last_bit_invariant_holds (n a b : Nat)

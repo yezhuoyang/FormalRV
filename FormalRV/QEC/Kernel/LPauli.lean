@@ -1,42 +1,31 @@
-/-
-  FormalRV.QEC.Kernel.LPauli
-  ──────────────────────────
-  **SEMANTIC LAYER, STEP 1 — WHEN DO TWO MERGES COMMUTE?**
-
-  This is the first semantic property of the system-level language, and deliberately the smallest
-  one that is worth anything.  It answers a question the resource layer cannot even ask:
-
-      given two merges, may they be performed together, or must they be ordered?
-
-  Everything else a PPM schedule needs — parallel scheduling, the correctness of a gate built from
-  a sequence of merges, the Pauli-frame update rule — rests on this.  So it comes first, on its own,
-  with the paper instances worked out (§4) rather than a general theory asserted.
-
-  ## Why a new commutation predicate, and what is REUSED
-
-  `PPM/Syntax/PauliSemantics.lean` already defines `Pauli.commutes` and `PauliString.commutes`.  The
-  latter is over a DENSE, positional `PauliString` — one entry per qubit.  `LTarget` is SPARSE: a
-  list of `(patch, logical, kind)` factors, because the board has millions of patches and a merge
-  touches two or three.  A dense encoding is not available at this layer.
-
-  So the sparse product law is built here, and the SINGLE-SITE atom is reused: §3 proves the
-  site-level rule agrees with `Pauli.commutes` under the evident embedding `PKind ↪ Pauli`.  The two
-  definitions are therefore one definition, not two.
-
-  ## SCOPE — what this does and does not say
-
-  * It is a statement about the LOGICAL Pauli algebra: which operators commute.  It says nothing
-    about whether a merge correctly MEASURES its operator — that is the next step, and it needs the
-    code, which this layer deliberately does not mention.
-  * `commutes` presumes each target names a site at most once (a Pauli PRODUCT, not a word).
-    `wellFormed` states that; §2 keeps it separate rather than baking it in, so a caller can see
-    when it is required.
-  * Phases are not tracked.  Commutation is a `±1` question and needs none; the frame update, which
-    does, is not attempted here.
--/
 import FormalRV.QEC.Kernel.Syntax
 import FormalRV.PPM.Syntax.PauliSemantics
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Commutation of logical Pauli merge targets
+
+This module decides when two merges commute. It grounds symbolic targets to `GTarget` lists of
+`GFactor`s (patch, logical qubit, Pauli kind) and defines `commutes` by the parity of anticommuting
+same-site factor pairs (`antiComm`, `antiCount`), with `wellFormed` requiring each site at most
+once. `antiComm_agrees_with_Pauli` shows the site rule agrees with `Pauli.commutes` of
+`PPM/Syntax/PauliSemantics` under `kindToPauli`. Paper instances follow: disjoint merges commute,
+the two merges of Litinski's lattice-surgery CNOT anticommute (`cnot_merges_anticommute`),
+Cain–Xu's `Z̄_i ⊗ P̄` instructions commute on distinct memory qubits and anticommute on the same
+one, and the two branches of a `condMerge` anticommute. Phases are not tracked.
+
+`PauliString.commutes` is over a dense, positional string, one entry per qubit; merge targets are
+sparse factor lists, because the board has millions of patches and a merge touches two or three, so
+the sparse product law is built here and only the single-site atom is reused.
+
+## Scope
+
+This is a statement about the logical Pauli algebra only: it says nothing about whether a merge
+correctly measures its operator, which needs the code that this layer does not mention.
+`commutes` presumes each target names a site at most once (a Pauli product, not a word); `wellFormed`
+states this as a separate hypothesis so a caller can see when it is required. Commutation is a `±1`
+question and needs no phases; the Pauli-frame update, which does, is not attempted here.
+-/
 
 namespace FormalRV.QEC.Kernel.LPauli
 
@@ -95,7 +84,7 @@ def commutes (s t : GTarget) : Bool := antiCount s t % 2 == 0
 def wellFormed (t : GTarget) : Bool :=
   t.all (fun a => (t.countP (fun b => sameSite a b)) == 1)
 
-/-! ## §3. THE SITE RULE IS THE REPO'S, NOT A SECOND OPINION.
+/-! ## §3. The site rule is the repo's, not a second opinion.
 
 `PKind` embeds into `Pauli` as the three non-identity elements.  Under that embedding the site rule
 above IS `PauliSemantics.Pauli.commutes`, so this module refines the existing definition rather than
@@ -121,7 +110,7 @@ theorem antiComm_agrees_with_Pauli (a b : GFactor) (h : sameSite a b = true) :
   cases ha : a.kind <;> cases hb : b.kind <;>
     simp only [antiComm, h, Bool.true_and, kindToPauli, ha, hb] <;> decide
 
-/-! ## §4. PAPER INSTANCES.
+/-! ## §4. Paper instances.
 
 Worked examples rather than an asserted general theory.  Each is a merge pattern that appears in a
 specific construction, and each is decided by evaluation. -/
@@ -244,7 +233,7 @@ theorem zz_and_xx_commute :
       ∧ antiCount [Z tgt, Z magic] [X tgt, X magic] = 2 := by
   refine ⟨by decide, by decide⟩
 
-/-! ## §5. SELF-COMMUTATION AND THE WELL-FORMEDNESS SIDE CONDITION. -/
+/-! ## §5. Self-commutation and the well-formedness side condition. -/
 
 /-- **EVERY PRODUCT COMMUTES WITH ITSELF** — on the instances above.  (Stated as examples rather
 than in general: for a target naming a site twice the sparse count can double-count, which is what
@@ -282,7 +271,7 @@ theorem disjoint_schedule_is_parallel :
 theorem cnot_schedule_is_not_parallel :
     pairwiseCommuting [[Z c, Z anc], [X anc, X tgt]] = false := by decide
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean syntax_differs_semantics_agrees
 #verify_clean kindToPauli_injective

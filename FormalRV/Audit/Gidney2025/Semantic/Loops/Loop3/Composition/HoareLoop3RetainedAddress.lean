@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentCopies
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2LoadedHandoff
 
-/-! The corrected middle preserves the copied address and its controls.
-The two final cascades therefore restore the original address, while all other
-retained spectator wires are framed through the actual basis actions. -/
+/-!
+# Copied address preserved through the corrected middle
+
+The corrected middle preserves the copied address and its controls. The two final cascades therefore restore
+the original address (`restores`), while all other retained spectator wires are framed through the actual
+basis actions; `retained` names the retained wires, and `retained_off`, `final_off` and `uncopied_at` are the
+frame facts.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

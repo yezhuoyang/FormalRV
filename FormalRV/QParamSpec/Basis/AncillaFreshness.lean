@@ -1,35 +1,19 @@
-/-
-  FormalRV.QParamSpec.BasisAncillaFreshness
-  ─────────────────────────────────────────
-  **THE PER-WIRE TRANSPORT CALCULUS — is wire `q` still `|0>`, and does this circuit keep it so?**
-
-  Eight predicates and their leaf, sequencing and loop rules:
-
-  | predicate | on | says |
-  |---|---|---|
-  | `PZ` | `BaseCom` | preserves `ZeroAt q` |
-  | `KZ` | `Circ`    | lowers, and the lowering preserves `ZeroAt q` |
-  | `BitAt` / `PB` / `KB` | any bit | the BIT-INDEXED transport — `ZeroAt` is its `b = false` instance |
-  | `EZ` | `Circ` | the loop RELEASE rule — one cell ESTABLISHES, the others PRESERVE |
-  | `FreshC` / `KF` | `BaseCom` / `Circ` | LEAF FRESHNESS — the strengthening `.ctrl` needs, and why `PZ` could not do it |
-
-  NOT ABOUT GROVER.  All of it lived in `QParamSpec/FormalRV.Examples.Grover.Ancilla.lean` §1-§2.3 because
-  `grover_A` was the first ancilla-cleanliness obligation to need it.  SEVENTEEN `Audit/` sites and
-  twelve `QParamSpec/` sites already reached these names through that file — a general rail whose
-  only door was an example.
-
-  The Grover-specific consumers (`kz_mcz_call`, `kz_hBand`, ..., `grover_A_holds`) stay with Grover.
-
-  THE RELEASE RULE IS THE NON-UNIFORM ONE.  A freshness claim is uniform across trips, so a
-  `Ledger Unit` walk proves it.  A RELEASE is ASYMMETRIC — trip `i` is the one that clears wire
-  `i`, and the other trips merely have to not disturb it — which is why `ez_unrollAsc_release`
-  exists separately from `kz_unrollAsc`.
--/
-
 import FormalRV.QParamSpec.Basis.ZeroAtCalculus
 import FormalRV.QParamSpec.Basis.BasisAct
 import FormalRV.QParamSpec.Core.Ledger
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Per-wire transport calculus for ancilla freshness
+
+This module proves when a circuit keeps a wire in `|0⟩`. `PZ` says a `BaseCom` preserves `ZeroAt q` and
+`KZ` says a `Circ` lowers to one that does, with leaf, sequencing and loop rules (`pz_useq`, `kz_seq`,
+`kz_unrollAsc`, `kz_X`, `kz_measure`). `BitAt`, `PB` and `KB` generalize the transport to any bit, with
+`ZeroAt` as the case `false`, `EZ` is the loop release rule in which one cell establishes the property
+and the others preserve it (`ez_unrollAsc_release`), and `FreshC` is the leaf freshness that `.ctrl`
+needs (`pz_of_freshC`).
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisTransport
 
@@ -47,7 +31,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary c_eval_of_comUnitary)
 open Matrix
 
-/-! ## §1. A DIAGONAL `BasisAct` COMMUTES WITH EVERY COMPUTATIONAL-BASIS PROJECTOR. -/
+/-! ## §1. A diagonal `BasisAct` commutes with every computational-basis projector. -/
 
 theorem proj_comm_of_basisAct_id (dim q : Nat) (hq : q < dim) (M : Square dim)
     (φ : (Nat → Bool) → ℂ) (h : BasisAct dim M φ id) :
@@ -68,7 +52,7 @@ theorem zeroAt_of_basisAct_id (dim q : Nat) (hq : q < dim) (hd : 0 < dim) (C : B
   rw [c_eval_of_comUnitary hd C u hu ρ]
   exact zeroAt_conj dim q (uc_eval u) ρ (proj_comm_of_basisAct_id dim q hq _ φ h) hρ
 
-/-! ## §2. THE PER-WIRE TRANSPORT PREDICATE -/
+/-! ## §2. The per-wire transport predicate -/
 
 def PZ (dim q : Nat) (C : BaseCom dim) : Prop :=
   ∀ ρ : DensityMat dim, ZeroAt dim q ρ → ZeroAt dim q (c_eval C ρ)
@@ -152,7 +136,7 @@ theorem kz_unrollAsc {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {
       KZ dim q aenv envL off (FormalRV.QParam.unrollAsc g m) :=
   (kzLedger dim q aenv envL off).unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl)
 
-/-! ## §2c THE **BIT-INDEXED** TRANSPORT — `ZeroAt` IS ITS `b = false` INSTANCE
+/-! ## §2c The bit-indexed transport — `ZeroAt` is its `b = false` instance
 
 **WHY THIS EXISTS AND WHY IT IS NOT A SECOND RAIL.**  The whole `ZeroAt`/`OneAt`/`PZ`/`KZ`
 vocabulary is about ZERO-ness, and `OneAt` (`MeasAdderAncilla`) is already a hand-written parallel
@@ -325,7 +309,7 @@ theorem kb_measure {dim q : Nat} {b : Bool} (aenv : ArrEnv) (envL : VarEnv) (off
     exact bitAt_meas_self dim _ b _ _ hbr hsk rho hrho
   · exact bitAt_meas_off dim q _ b _ _ hq hbr hsk rho hrho
 
-/-! ### §2.2b **THE LOOP RELEASE RULE — one cell ESTABLISHES, the others PRESERVE**
+/-! ### §2.2b The loop release rule — one cell establishes, the others preserve
 
 **`kz_unrollAsc` CANNOT DO THIS, AND THE REASON IS STRUCTURAL, NOT A GAP.**  `kzLedger` is a
 `Ledger Unit`, so its loop rule transports a **uniform** property: every cell must satisfy the same
@@ -449,7 +433,7 @@ theorem kz_cif {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {e : GE
   obtain ⟨Cb, hCb, rfl⟩ := lower_cif_inv aenv hC
   exact pz_meas h (hb Cb hCb) (pz_cskip dim q)
 
-/-! ### §2.3 **LEAF FRESHNESS — THE STRENGTHENING `.ctrl` NEEDS, AND WHY `PZ` COULD NOT DO IT**
+/-! ### §2.3 Leaf freshness — the strengthening `.ctrl` needs, and why `PZ` could not do it
 
 **THIS IS NOT A SECOND RAIL AND NOT A NEW SEMANTICS.**  `FreshC` is a SYNTACTIC predicate on the
 SAME `BaseCom` that the SAME `c_eval` runs; it sits one notch above `PZ` in the SAME calculus and

@@ -2,9 +2,15 @@ import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 import FormalRV.Compile.Lowering.Loops.LoopBodyReentry
 import FormalRV.Compile.Lowering.Loops.SparsePreparationLoop
 
-/-! Construct the actual branch cursor sequence for a repeatedly compiled parametric body.
-The body is compiled once with symbolic slot positions. Binder hygiene and arithmetic room
-checks yield each next entry; no intermediate cursors, replay or histories are theorem inputs. -/
+/-!
+# Branch cursor sequence of a repeatedly compiled loop body
+
+This module constructs the actual branch cursor sequence for a parametric loop body compiled once with
+symbolic slot positions: `environment` and `context` bind the iteration, and `entry` gives each iteration's
+entry state. Binder hygiene and arithmetic room checks yield each next entry (`step`), and `histories` builds
+the histories of all iterations; no intermediate cursors, replay or histories are theorem inputs.
+-/
+
 namespace FormalRV.Compile.CompiledLoopIterations
 
 open FormalRV.QParamPPM

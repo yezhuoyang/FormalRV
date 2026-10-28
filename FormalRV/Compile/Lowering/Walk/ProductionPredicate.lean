@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.PredicateLowering
 
-/-! Predicate shapes used by OCaml gexpr.ml: equality is the product of complementary
-strict comparisons, and a bit test is its zero/one remainder. Folding preserves exact semantics.
-This is a Lean model of those rules, not a proof about execution of the OCaml implementation. -/
+/-!
+# Lean model of the production predicate shapes
+
+This module models the predicate shapes used by the OCaml `gexpr.ml`: equality is the product of complementary
+strict comparisons, and a bit test is its zero/one remainder. `raw` builds the index expression and `lower`
+folds it; `raw_sound`, `sound` and `scope_sound` show that folding preserves exact semantics. This is a Lean
+model of those rules, not a proof about execution of the OCaml implementation.
+-/
+
 namespace FormalRV.Compile.ProductionPredicate
 
 open FormalRV.Shor.Program.GateLang (GExpr GPred VarEnv ArrEnv)

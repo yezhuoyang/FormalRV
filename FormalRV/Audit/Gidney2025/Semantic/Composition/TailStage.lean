@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TailPair
 
 /-!
-The tail as a stage of the branch invariant: its member labels are spectator-local on the tail's
-region (the exponent, dlog, address and product bands, and its records), so its framed pair rows
-move every admitted label of the caller.
+# The tail as a stage of the branch invariant
+
+This module proves `t_stage`: the tail is a stage of the branch invariant. Its member labels are
+spectator-local on the tail's region `RegT` (the exponent, dlog, address and product bands, and its
+records; `tl_spect`, `tl_reg`), so its framed pair rows move every admitted label of the caller.
 -/
 
 set_option autoImplicit false

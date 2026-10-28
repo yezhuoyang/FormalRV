@@ -1,9 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.SkeletonCost
-  Cost lemmas (part 1/5): T and gate counts of the cost-only skeleton cascades, the
-  PaperClaims Toffoli-count bridge, and the no-measurement-vs-measurement
-  factor-of-2 gap. Supporting lemmas; the faithful backbone is `FaithfulBackbone`.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -12,6 +6,19 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPostStates
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCostSkeleton
+
+/-!
+# T and gate counts of the Gidney adder skeleton cascades
+
+This module counts the gates of the cost-only skeleton cascades: each bit step costs 7 T
+(`tcount_gidney_adder_bit_step`), the forward and uncompute passes cost `7 * n`
+(`tcount_gidney_adder_forward`, `tcount_gidney_adder_uncompute`), the final CX cascade costs none, and the
+full adder costs `14 * n` (`tcount_gidney_adder_full`). It bridges the forward count to the PaperClaims
+Toffoli count (`gidney_adder_forward_tcount_matches_PaperClaims`) and states the factor-of-2 gap between the
+gate-explicit reverse and measurement-based uncomputation (`gidney_no_measurement_vs_measurement_gap`,
+`gidney_full_vs_measurement_uncompute_factor`), the latter costing `7 * n`. The faithful forward backbone is
+`FaithfulBackbone`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
@@ -111,14 +118,14 @@ theorem tcount_gidney_adder_full (n : Nat) :
 /-- Concrete: 4-bit full Gidney adder = 56 T (= 8 Toffolis × 7T). -/
 example : tcount (gidney_adder_full 4) = 56 := by decide
 
-/-! ## Bridge to PaperClaims (Iter 22, 2026-05-12)
+/-! ## Bridge to PaperClaims
 
-    `gidney_total_toffolis_n_bit_adder n := n` in PaperClaims was a
+    `gidney_total_toffolis_n_bit_adder n := n` in PaperClaims is a
     paper-stated number (qianxu p. 22 "q_A Toffoli gates"). The
-    forward-cascade T-count theorem above now lets us **derive it from
-    the gate sequence**: each Toffoli contributes 7 T-gates, so
+    forward-cascade T-count theorem above derives it from the gate
+    sequence: each Toffoli contributes 7 T-gates, so
     `tcount (gidney_adder_forward n) = 7 · n` implies the Toffoli count
-    is exactly `n`. Below makes this connection formal. -/
+    is exactly `n`. The theorem below states this connection. -/
 
 /-- **Bridge theorem**: the T-count of the Lean-encoded Gidney forward
     cascade equals `7 ·` the paper-claim Toffoli count. This connects
@@ -137,31 +144,26 @@ example :
     tcount (gidney_adder_forward 33) = 7 * gidney_total_toffolis_n_bit_adder 33 :=
   gidney_adder_forward_tcount_matches_PaperClaims 33
 
-/-! ## Review finding: no-measurement vs measurement gap (Iter 25)
+/-! ## No-measurement vs measurement gap
 
-    **Structural review finding**: qianxu Eq. E3 claims `q_A Toffoli
-    gates per q_A-bit adder` (T-count = 7 q_A). Our gate-faithful
-    Lean encoding `gidney_adder_full n` produces **14 n T-gates** —
-    a factor of 2 more.
+    qianxu Eq. E3 claims `q_A Toffoli gates per q_A-bit adder`
+    (T-count = 7 q_A). The gate-faithful Lean encoding
+    `gidney_adder_full n` produces 14 n T-gates, a factor of 2 more.
 
-    The factor-of-2 gap is **the Gidney measurement-based AND-
-    uncomputation trick** (Gidney 2018, arXiv:1709.06648), which
-    qianxu cites but does not formalize. Under this trick:
+    The factor of 2 is the Gidney measurement-based AND-uncomputation
+    (Gidney 2018, arXiv:1709.06648), which qianxu cites but does not
+    formalize. Under this construction:
     - Forward Gidney-AND: 1 Toffoli (~4 T after T-decomposition,
-      or 7 T under textbook 7-T decomposition we use).
-    - Reverse Gidney-AND: **0 Toffolis** — measurement + CX + classical
-      conditional gives the inverse for free.
+      or 7 T under the textbook 7-T decomposition used here).
+    - Reverse Gidney-AND: 0 Toffolis — measurement + CX + classical
+      conditional gives the inverse.
 
-    Our `gidney_adder_full` includes the explicit reverse cascade
+    `gidney_adder_full` includes the explicit reverse cascade
     (uncomputation as a Toffoli), so its `tcount` is 14n. The paper's
-    7n claim implicitly requires the measurement-based optimization,
-    which we have NOT yet formalized in Lean (that lives in the QEC
-    layer, Phase B of CLAUDE.md roadmap).
-
-    **This means**: the 7n claim is **load-bearing on an unformalized
-    optimization**. The Lean review certifies the 14n upper bound, NOT
-    the 7n paper claim. The gap is reproducible (constant factor of 2)
-    and structural (not arithmetic error). -/
+    7n claim requires the measurement-based optimization, which this
+    file does not formalize. The theorem below certifies the 14n upper
+    bound, not the 7n paper claim; the gap is a constant factor of 2
+    and structural, not an arithmetic error. -/
 
 /-- **Review finding theorem**: the no-measurement gate-level T-count of
     the n-bit Gidney adder is exactly `2 ·` the paper's measurement-

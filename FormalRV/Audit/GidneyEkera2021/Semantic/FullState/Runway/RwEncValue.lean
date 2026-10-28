@@ -1,10 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunway
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwEnc
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwEnc
+
+/-!
+# The source's runway-encoding defines as values
+
+This module pins the runway-encoding defines of the source as the parser reads them (`rwDigit`,
+`rwUpper`, `rwPiece`, `rwEnc`; `new_rwDigit_lookup`, `new_rwUpper_lookup`, `new_rwPiece_lookup`,
+`new_rwEnc_lookup`) and proves their values on machine words, with the fold lemmas `foldl_dsum` and
+`foldl_pieces`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-
-/-! The runway-encoding defines of the source, as values. -/
 
 namespace GERunway
 

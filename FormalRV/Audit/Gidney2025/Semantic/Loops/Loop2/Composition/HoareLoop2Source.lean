@@ -5,9 +5,13 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 /-!
-The `gLoop2` source row from the parsed row of its step. The step row is polarized on clean step
-labels; each trip then acts on the mixed state of the loop through those pair rows, carried by
-the retained marginal after forgetting the records of the earlier trips. No callee body is read.
+# `gLoop2` source row from its step's parsed row
+
+This module proves the `gLoop2` source row from the parsed row of its step (`block`, `source_row`) and
+binds it to the literal parsed call (`parsed_contract`). The step row is polarized on clean step labels
+(`step_on_members`, `step_on_clean`); each trip then acts on the mixed state of the loop through those
+pair rows, carried by the retained marginal after forgetting the records of the earlier trips (`trips`).
+No callee body is read.
 -/
 
 set_option autoImplicit false

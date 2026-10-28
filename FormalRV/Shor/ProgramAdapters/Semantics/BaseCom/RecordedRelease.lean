@@ -1,67 +1,37 @@
-/-
-  FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordedRelease
-  ═══════════════════════════════════════════════════════════════
-  **THE RECORDED X-BASIS RELEASE IS NOT "UNREPRESENTABLE".**
-
-  ## What this file exists to correct
-
-  The frozen `gLoop3Step`'s limb 6 (`gidneyModAddBackRec`) ends with
-
-      H q ⨾ Circ.measure q s ⨾ Circ.cif s (Circ.X q)          with the SLOT `s` ≠ the WIRE `q`.
-
-  An earlier round declared that cell unrepresentable on the density rail and RETRACTED the whole
-  channel column for the step.  **That conclusion was wrong, and this file is its refutation.**
-
-  Two separate things went wrong there:
-
-  * The slot/wire divergence is an artefact of `Circ.toBaseCom`, which DISCARDS the classical slot
-    (`GateLangLower.lean:78`).  `CircBaseComFF.toBaseComFF` does not — it copies the outcome onto a
-    record wire `recBase + s` and branches on THAT.  On that rail the cell is an ordinary two-stage
-    measurement whose second stage reads the first stage's own record.
-  * Marginalising over the classical record turns each branch into "mixture".  But the program never
-    discards the record: `gUnloop3Step` READS slot `s` to form the paper's pass-2 XOR guard.  The
-    state is CLASSICAL-QUANTUM: subnormalised, PURE on each record branch.
-
-  ## What is proved here, in one line each
-
-  * §2 `h_branch_vector` / `mxAt_named_sign` — **THE SIGN IS NAMED, NOT EXISTENTIAL.**  At the
-    VECTOR level the two post-measurement branches are `(√2/2)|f[q:=0]⟩` and
-    `(−1)^{f q}·(√2/2)|f[q:=1]⟩`, and the conditional `X` carries the second onto the first's basis
-    label.  So the branch-1 amplitude is exactly `(−1)^{f q}` times the branch-0 amplitude —
-    written down, not quantified over.
-  * §3 `h_branch_density` — each projected branch is `½ • pureOf …`: SUBNORMALISED and PURE.
-  * §4 `ff_mxAtCell_records_and_releases` — the main theorem.  The FF-lowered cell maps
-    `pureOf f` to `½ • pureOf g + ½ • pureOf (update g rec true)` where `g = update f (off+q) false`.
-    **The data label `g` is THE SAME in both summands** — the two branches differ ONLY in the record
-    wire.  That is the cq statement, and it is an equation, not a bound.
-  * §5 `ff_mxAtCell_branchOnRecord` — the same fact in `CircBaseComFF.BranchOnRecord` form, after
-    slicing by the record projector.  The slice is NOT decoration: `c_eval` returns the SUM of the
-    branches, so `BranchOnRecord … m (c_eval C ρ)` would be FALSE.  See §5's warning.
-  * §6 non-vacuity: hypotheses jointly satisfied at a concrete point (together with
-    `RecBandDisjoint`/`RecBandClear`); the postcondition genuinely record-dependent; and the cell
-    genuinely not the identity on its wire.
-  * §7 `dFragR` — what a record-aware fragment predicate has to look like, plus the proof that the
-    record-blind `CircMzFragment.isMx` REJECTS this cell while `dFragR` accepts it.
-
-  ## WHAT IS NOT CLAIMED
-
-  * Nothing here is about the frozen `gLoop3Step` TERM.  This is the CELL, quantified over
-    `dim, recBase, off, q, s, f`.  Instantiating at the frozen term needs the limb expanded and a
-    prefix/suffix-tolerant statement — neither is done here.
-  * The sign is named at the VECTOR level only.  On a BASIS input it is a global phase within each
-    branch and therefore invisible in `pureOf`; §4 cannot and does not see it.  Making it visible on
-    the density rail needs a SUPERPOSITION input, which is not done here.
-  * No partial trace.  "The data marginal is record-independent" is stated as the syntactic fact
-    that the two summands carry the same label off the record wire — that is what §4's shared `g`
-    says — not as a `ptrace` equation.
-
-  Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` each deliverable.
--/
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF
 -- §7 compares the record-aware recogniser with `CircMzFragment.isMx`, the record-BLIND one that
 -- `dFrag` actually uses.  Import only; nothing in that file is edited.
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The recorded X-basis release on the feed-forward rail
+
+The frozen `gLoop3Step` ends its limb `gidneyModAddBackRec` with `H q ⨾ measure q s ⨾ cif s (X q)`,
+where the slot `s` differs from the wire `q`; this module gives that cell, `mxAtCell`, its
+classical-quantum semantics on the feed-forward rail `toBaseComFF`, which copies the outcome onto a
+record wire (`toBaseComFF_mxAtCell`). At the vector level the two post-measurement branches are
+`(√2/2)|f[q:=0]⟩` and `(−1)^{f q}·(√2/2)|f[q:=1]⟩`, with the sign named (`h_branch_vector`,
+`mxAt_named_sign`), and each projected branch is pure with weight `½` (`h_branch_density`). The main
+theorem `ff_mxAtCell_records_and_releases` maps `pureOf f` to
+`½ • pureOf g + ½ • pureOf (update g rec true)` with `g = update f (off+q) false`, so the branches
+differ only in the record wire; `ff_mxAtCell_branchOnRecord` states it after slicing by the record
+(`recSlice`). The non-vacuity checks show the hypotheses are jointly satisfiable, the postcondition
+depends on the record, and the cell releases the wire (`mxAtCell_hypotheses_inhabited`,
+`mxAtCell_postcondition_is_record_dependent`, `ff_mxAtCell_is_not_identity`), and `isMxAt` is a
+record-aware recogniser for the shape.
+
+The output is a classical-quantum state, not a mixture: the program keeps the record (the paper's
+pass-2 XOR guard reads slot `s`), so each record branch is subnormalised and pure, and the data label
+`g` is the same in both summands. The theorem is an equation, not a bound.
+
+Scope: the statements are about the cell, quantified over `dim`, `recBase`, `off`, `q`, `s` and `f`,
+not about the frozen `gLoop3Step` term, which would need the limb expanded and a prefix- and
+suffix-tolerant statement. The sign is named at the vector level only; on a basis input it is a
+global phase within each branch and invisible in `pureOf`, so §4 does not see it, and showing it on
+the density rail would need a superposition input. There is no partial trace: that the data marginal
+is record-independent is stated only as the shared label off the record wire.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.RecordedRelease
 
@@ -79,7 +49,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-/-! ## §1. THE CELL, AND ITS FF IMAGE
+/-! ## §1. The cell, and its ff image
 
 `mxAtCell q s` is the frozen limb's release shape with the slot named separately from the wire.  The
 anchor below is `rfl`, so if `toBaseComFF` ever drifts every theorem in this file fails with it. -/
@@ -165,7 +135,7 @@ theorem mxAt_named_sign (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAt_named_sign
 
-/-! ## §3. EACH BRANCH IS PURE AND CARRIES WEIGHT ½
+/-! ## §3. Each branch is pure and carries weight ½
 
 The density-level consequence of §2.  The sign is GONE here: `(k • v)(k • v)ᴴ = |k|² (v vᴴ)` and
 `|±√2/2|² = ½` either way.  That is why §2 is stated at the vector level and why item 3 of this file
@@ -512,7 +482,7 @@ theorem ff_mxAtCell_is_not_identity (dim recBase off : Nat) (aenv : ArrEnv) (env
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_releases_the_wire
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.ff_mxAtCell_is_not_identity
 
-/-! ## §7. WHAT A RECORD-AWARE FRAGMENT PREDICATE HAS TO LOOK LIKE
+/-! ## §7. What a record-aware fragment predicate has to look like
 
 `CircMzFragment.dFrag` admits a `.seq` only when it is recognised by `isMz`, `isMx` or `isMxRz`.
 All three recognisers require the measurement's SLOT to be the same expression as its WIRE, because

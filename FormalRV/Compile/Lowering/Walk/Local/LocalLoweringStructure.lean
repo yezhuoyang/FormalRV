@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringScope
 
-/-! Feed constructed local lowering into the existing structural certificate. The remaining
-premises concern the declared code and its physical interpretation; source/target matching,
-replay histories, emitted decoding and global resource checks are constructed. -/
+/-!
+# Structural certificate from local lowering
+
+This module feeds constructed local lowering into the existing structural certificate: `FileReceipt.replay`,
+`FileReceipt.expanded` and `FileReceipt.structural_complete`, which succeeds without a supplied header, replay
+or scope check. The remaining premises concern the declared code and its physical interpretation;
+source/target matching, replay histories, emitted decoding and global resource checks are constructed.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open TranslationValidation

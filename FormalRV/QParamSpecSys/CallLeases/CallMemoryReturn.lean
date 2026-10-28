@@ -1,6 +1,14 @@
 import FormalRV.QParamSpecSys.CallLeases.CallMemoryRefinement
 
-/-! Return transfers physical output leases into the caller without releasing or duplicating them. -/
+/-!
+# Return of physical output leases to the caller
+
+This module proves that return transfers physical output leases into the caller without releasing or
+duplicating them. A `ReadySnapshot` (with `ReadySnapshot.toSnapshot` and `ReadySnapshot.leave`) tracks
+active calls and their `privateLeases`; `Finished`, `of_local_finish` and `of_contract_finish` describe
+a finished callee. The main results are `run_ids_unique`, `returned_outputs_owned`, `return_demand_le`,
+`return_peak_eq`, `returned_outputs_available` and `ReadySnapshot.outside_available`.
+-/
 namespace FormalRV.QParamSpecSys.CallMemoryReturn
 open FormalRV.System.SysProg Lifetimes CallLifetimeContract SourceServices CallMemoryRefinement
 set_option autoImplicit false

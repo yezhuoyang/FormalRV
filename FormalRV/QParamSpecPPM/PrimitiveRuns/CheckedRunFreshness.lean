@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.CheckedRunCompilation
 
-/-! The checked source operands, rather than a client assertion about a whole
-represented command, establish freshness of every private resource wire. -/
+/-!
+# Freshness of private resource wires from checked operands
+
+This module proves that the checked source operands, rather than a client assertion about a whole
+represented command, establish freshness of every private resource wire: `check_mono`, `leaf_fresh`,
+`admitted_fresh` and `source_fresh`.
+-/
 
 set_option autoImplicit false
 

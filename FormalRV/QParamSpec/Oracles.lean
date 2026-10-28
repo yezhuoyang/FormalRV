@@ -1,23 +1,13 @@
-/-
-  FormalRV.QParamSpec.Oracles — EVERY ORACLE, EXPLICITLY DEFINED AS A PARAMETRIC CIRCUIT.
-  ═══════════════════════════════════════════════════════════════════════════
-  NO `prim` ANYWHERE IN THE EXERCISE SUITE.  Every name a program calls is defined here, in the
-  language itself, as a `Circ` parametric in its inputs.  This is not tidiness: `Circ.toBaseCom`
-  REFUSES `.prim` (GateLangLower.lean:151) and `Circ.toGate` sends it to the identity, so a program
-  containing an uninterpreted primitive cannot travel the canonical proof path at all.  Defining the
-  oracles ELIMINATES that gap rather than working around it.
-
-  CONSEQUENCE FOR §5: the repo's frozen `shorProgram` (ShorFull.lean:33) uses THREE prims —
-  `npar_H`, `QFTinv`, `measure_phase` — whose meaning lives in a name→definition dictionary, not in
-  a circuit.  `FormalRV.QParamSpec.Programs.shor` is therefore NOT that term: it is the same algorithm with the
-  three primitives REPLACED BY THEIR DEFINITIONS.  A sibling, deliberately, and the exercise says so
-  rather than pretending to prove things about the frozen object.
-
-  The secret data (DJ's `a`, Grover's `s`) are PARAMETERS, resolved at elaboration by `GPred.testBit`
-  — the compile-time branch.  So one gadget covers the whole family of oracles, and the spec's `W`
-  quantifies over the parameter instead of over an opaque environment.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# The exercise gadget library
+
+This module defines `exerciseGadgets`, the gadget environment holding every oracle and helper the five
+exercise programs call, each written as a parametric `Circ` rather than an uninterpreted `prim`, because
+`Circ.toBaseCom` refuses `prim`. The `shor` exercise program is therefore Shor's algorithm with its three
+primitives replaced by their definitions, not the `shorProgram` term with `prim` stages.
+-/
 
 namespace FormalRV.QParamSpec.Oracles
 

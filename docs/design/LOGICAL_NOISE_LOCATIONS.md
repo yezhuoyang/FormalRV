@@ -120,7 +120,7 @@ is charged once per round and never per instruction.
   - A trace-preserving run whose steps are each followed by a location failing with probability `ε_t`
     moves any event's probability by at most `Σ ε_t`.
   - The printed `L` is exactly that sum over the schedule's locations.
-- **The scheduled layer prints `L`.** `compiler/_scratch/noise_loc/location_bound.py` reads:
+- **The scheduled layer prints `L`.** A scratch script, `location_bound.py`, reads:
   - the VM's `location` report (counts over the compiled schedule);
   - a noise spec (JSON, each rate with its source; for example `cainxu_paper_rates.json`);
   - the proved exact part and `E`.
@@ -135,8 +135,8 @@ is charged once per round and never per instruction.
 
 - **The VM counters are merged into the canonical VM** `ftq_vm/ocaml/resource_vm.ml` (formalrv-d5,
   2026-09-29): all three patches replayed byte-identically. Counting-only runs report status
-  `LOCATION_COUNT_ONLY`. The development fork `compiler/_scratch/vm_bigint/v44loc` keeps the patch
-  scripts and tests. They report:
+  `LOCATION_COUNT_ONLY`. The patches were developed in a scratch fork of the VM. The counters
+  report:
   - the time integral of the frame's own allocations, all of them and those of at least
     `FORMALRV_VM_LOC_BLOCK` qubits, plus the data register for the whole run;
   - the maintained-block integral, for `spec maintenance` listings;
@@ -150,7 +150,7 @@ is charged once per round and never per instruction.
   - hand-computed patch, call, loop and overlapping-loop tests all match.
 - **`FORMALRV_VM_LOC_COUNT_ONLY=1`** skips capacity and budget refusals, which do not affect the
   counts. This reads listings whose contracts are too tight; the output is marked `count_only`.
-- **`compiler/_scratch/noise_loc/location_bound.py`** turns a VM report into `V`, `M`, `Q`, `L` at
+- **`location_bound.py`** (the scratch script above) turns a VM report into `V`, `M`, `Q`, `L` at
   given rates, and the break-even rates. `V` is the qubit-time of block allocations divided by
   (data qubits per block × the listing's round duration): an upper bound on carrier-rounds.
 - **First real listing:** the GE2021 readout component at RSA-2048 width

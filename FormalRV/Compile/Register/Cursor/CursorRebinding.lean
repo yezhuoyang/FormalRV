@@ -2,8 +2,17 @@ import FormalRV.Compile.Register.Cursor.CursorResourceSelection
 import FormalRV.Compile.Register.Partial.PartialLogicalRebind
 import FormalRV.Compile.Register.Cursor.CursorObservationFamily
 
-/-! Generate the post-preparation cursor from the accepted old cursor and the actual fresh
-delivery band. The coordinate update is proved from `Ports.bind`, including sparse source holes. -/
+/-!
+# Post-preparation cursor rebinding
+
+This module generates the post-preparation cursor from the accepted old cursor and the actual fresh delivery
+band: `resource` names the fresh resource ports, `mapping` the rebound source mapping and `certificate` its
+layout certificate (`generate_complete`). The coordinate update is proved from `Ports.bind`, including sparse
+source holes (`resolve_outside`, `resolved`, `lifted_mapping`), and `shadow_outside`, `shadow_inside`,
+`shadow_inside_master` and `shadow_outside_master` give the zero-shadow coordinates inside and outside the
+destination.
+-/
+
 namespace FormalRV.Compile.CursorRebinding
 
 open AddressedPauliMatrix TranslationValidation PreparationExecution

@@ -1,13 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubPlacement
 
-/-! # `gidneyModAddSub` as a coherent leaf row at its placement (2026-09-16)
+/-! # `gidneyModAddSub` as a coherent leaf row at its placement
 
 The measured no-carry adder on two rails of the register placed at `base`: `spec gidneyModAddSub`
 is `∀ base < dim . ∀α .` over `Σ z < 2^dim . Σ a < 2^(bits+1) . Σ b < 2^(bits+1) .
-α(z + 2^dim*(a + 2^(bits+1)*b))` in ABSOLUTE coordinates — every wire named (the spectator word
+α(z + 2^dim*(a + 2^(bits+1)*b))` in absolute coordinates — every wire named (the spectator word
 `z` on the slices around the register and the record band), the `ensures` forgetting the record
-band only.  The row is proved from the LOWERED BODY (`addNoCarry_superposition`, the same channel
+band only.  The row is proved from the lowered body (`addNoCarry_superposition`, the same channel
 the constant adders and `gLoop2` rest on): this unit is an arithmetic primitive and its own
 callee's row (`gidneyAddNoCarry`, a per-basis row) is the boundary of the coherent chain.
 
@@ -30,7 +30,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf outerOf_self)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParamSpec.BasisMixedEventDistance (forgetRest_normalized_mix)
 open FormalRV.QParamSpec.BasisForget (mem_restWires restWires_lt)
@@ -134,7 +134,7 @@ theorem requires_of_layout (F : Nat) (c : Ctx) (dim off bits cb : Nat)
   exact ⟨holds_le _ _ _ _ _ 1 bits (valN_lit _ _ _ _) vb h.width,
     holds_le _ _ _ _ _ _ _ vend vc h.records_after, holds_le _ _ _ _ _ _ _ vrec vd h.records_fit⟩
 
-/-! ## §2 THE LABELS AND THE ADDER'S ACTION ON THEM -/
+/-! ## §2 The labels and the adder's action on them -/
 
 /-- the family's label before the call: rails `a`/`b`/`0` at the placement, clean records, the
 spectator word everywhere else -/
@@ -196,7 +196,7 @@ theorem channel_label (off n cb z a b : Nat) (hn : 2 ≤ n) :
     unfold labIn
     simp only [if_neg (show ¬ (off ≤ q ∧ q < off + 3 * n) by omega)]
 
-/-! ## §3 THE CHANNEL -/
+/-! ## §3 The channel -/
 
 /-- the placed body: the measured adder of width `bits + 1` at `off` -/
 noncomputable abbrev commandAt (dim off bits cb : Nat) : BaseCom dim :=
@@ -227,7 +227,7 @@ theorem channel {ι : Type} (dim off bits cb : Nat) (h : LayoutAt dim off bits c
   have := channel_label off (J + 1 + 1) cb (z i) (a i) (b i) (by omega)
   simpa only [show J + 1 + 1 - 2 = J by omega] using this
 
-/-! ## §4 THE FAMILY AS A DENSITY -/
+/-! ## §4 The family as a density -/
 
 abbrev Index := Nat × Nat × Nat
 
@@ -524,7 +524,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c 
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE ROW AT ITS PLACEMENT -/
+/-! ## §5 The row at its placement -/
 
 /-- the member context at complex binder values (the family's sums iterate `↑j`) -/
 def ctxC (c : Ctx) (x y w : ℂ) : Ctx := ((c.withVar "z" x).withVar "a" y).withVar "b" w
@@ -706,7 +706,7 @@ theorem parsed_at (F G : Nat) (c : Ctx) (dim off bits cb : Nat) (env : VarEnv)
   ⟨commandAt dim off bits cb, HoareModAddSubPlacement.call_lower dim off bits cb G env aenv args he,
     placed F c dim off bits cb hv, rfl⟩
 
-/-! ## §6 THE PLACED ROW CONSUMED AT ONE LABEL — THE CELLS TRIPLE FROM THE ROW ALONE -/
+/-! ## §6 The placed row consumed at one label — the cells triple from the row alone -/
 
 def ampCtx (c : Ctx) (g : ℕ → ℂ) : Ctx := { c with amps := ("α", g) :: c.amps }
 

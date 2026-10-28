@@ -1,24 +1,17 @@
-/-
-  FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderResource
-  ────────────────────────────────────────────────────────
-  COUNT theorems for the measured Gidney adder family: the uncontrolled adder is
-  `n` Toffoli (HALF the reversible adder) and the controlled adder is `2n` Toffoli
-  (DOUBLE the uncontrolled).  Imports only the shared base `MeasuredAdderDef`;
-  every proof here is byte-for-byte the one that used to live in
-  `GidneyMeasured.lean` / `GidneyMeasuredControlled.lean`.
-
-  The measurement-uncompute trick makes the reverse sweep Toffoli-free
-  (`tcount_gidneyMeasFullReverse = 0`), so the uncontrolled adder's cost collapses
-  to the forward sweep's `n` (`toffoli_gidneyAdderMeasured`), realising Cain–Xu's
-  `n`-Toffoli-per-add adder and closing the factor-2 of the reversible version
-  (`gidneyAdderMeasured_halves`).  A *controlled* add cannot measure away its addend
-  gating, so the controlled core (`ctrlMaskRead`, `n` CCX) adds a genuine `n`
-  Toffoli on top, giving `2n` (`toffoli_gidneyAdderMeasuredControlled`,
-  `gidneyAdderMeasuredControlled_doubles`) — Cain–Xu's E3 → E4 jump.
-
-  Refs: Gidney arXiv:1709.06648 (temporary AND); Cain–Xu 2026 (E3 n / E4 2n).
--/
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
+
+/-!
+# Toffoli counts of the measured Gidney adder family
+
+This module proves the Toffoli counts of the measured Gidney adders at width `n+2`. The
+measurement-based uncompute makes the reverse sweep Toffoli-free, so the uncontrolled adder costs
+exactly the forward sweep's `n+2` Toffoli (`toffoli_gidneyAdderMeasured`), half the reversible
+faithful adder (`gidneyAdderMeasured_halves`), the `n`-Toffoli-per-add adder that Cain–Xu 2026
+charge. The controlled adder adds the `n+2` CCX of its control mask `ctrlMaskRead`, giving
+`2·(n+2)` (`toffoli_gidneyAdderMeasuredControlled`), twice the uncontrolled count
+(`gidneyAdderMeasuredControlled_doubles`): Cain–Xu's E3 to E4 jump. The definitions come from
+`MeasuredAdderDef`.
+-/
 
 namespace FormalRV.Arithmetic.MeasuredAdder
 

@@ -1,9 +1,15 @@
 import FormalRV.Compile.Register.Cursor.CursorRegister
 import FormalRV.Compile.Register.Partial.PartialLogicalActions
 
-/-! Canonical source Pauli actions for the generated cursor observation, at the actual resolved
-address. No observation-action equation is supplied by the caller. All three Pauli kinds and
-every valid logical slot of a declared block are covered. -/
+/-!
+# Source Pauli actions on the cursor observation
+
+This module derives canonical source Pauli actions for the generated cursor observation, at the actual
+resolved address (`action`, `action_right`, `measurement`, `conjugation`, with `physical_hermitian`). No
+observation-action equation is supplied by the caller. All three Pauli kinds and every valid logical slot of a
+declared block are covered.
+-/
+
 namespace FormalRV.Compile.CursorRegisterActions
 
 open CursorRegister AddressedPauliMatrix TranslationValidation

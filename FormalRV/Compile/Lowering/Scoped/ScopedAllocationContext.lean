@@ -1,9 +1,17 @@
 import FormalRV.Compile.Lowering.Scoped.OriginAllocationLedger
 import FormalRV.Compile.Lowering.Walk.FamilyCompilerContext
 
-/-! A compiler context that keeps allocation origins and individual reservations alongside
-retained record families. Preparation updates all of them together, even on a skipped guard.
-Erasure connects its operations to the existing checked family-context semantics. -/
+/-!
+# Scoped compiler context with allocation origins
+
+This module defines the scoped compiler `State`, which keeps allocation origins and individual reservations
+alongside retained record families, with the allocation invariant `Allocated` and the combined `Invariant`.
+Preparation updates all of them together, even on a skipped guard (`State.prepare`, `lowerPrepare`,
+`State.write`, `State.writeFamily`, `State.enter`, `State.place`, with matching `Allocated` and `Invariant`
+lemmas). Erasure (`State.toFamily`, `State.prepare_toFamily`, `State.write_toFamily`,
+`State.writeFamily_toFamily`) connects its operations to the checked family-context semantics.
+-/
+
 namespace FormalRV.Compile.ScopedAllocationContext
 
 open FormalRV.QParamPPM

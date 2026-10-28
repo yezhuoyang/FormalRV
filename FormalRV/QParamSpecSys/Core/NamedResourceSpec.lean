@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecSys.Core.MachineUnits
 
-/-! Named resource clauses normalize into the existing resource certificate's field vocabulary.
-This is syntax and scope binding, not a second resource interpreter. -/
+/-!
+# Named resource clauses
+
+This module normalizes named resource clauses into the resource certificate's field vocabulary:
+`resourceField`, `parseResourceClause` and `parseNamedResourceSpecs`. This is syntax and scope binding,
+not a second resource interpreter.
+-/
 namespace FormalRV.QParamSpecSys
 
 private def trimSpec (s : String) : String := s.trimAscii.toString

@@ -282,10 +282,6 @@ theorem agrees_callee (vg : VGadget) (args : List IdxExpr) (δ : IdxExpr) (c : C
 
 end callee
 
-/-! ## §4. The caller's state after a call -/
-
-/-! ## §4b. Port bindings after a call -/
-
 /-! ## §4c. The model obligations of a converted program -/
 
 section qok

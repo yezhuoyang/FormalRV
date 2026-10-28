@@ -1,19 +1,14 @@
-/-
-  FormalRV.QParamSpecPPM.FrameLeaf
-  ────────────────────────────────
-  **THE LEAF SHAPE THE COMPILER EMITS FOR AN `X`, AND ITS CHANNEL EQUALITY.**
-
-  A source `X(i)` does NOT come back as `X i`.  `frameCirc`'s `foldl` seeds with `Circ.skip` and
-  `wireOf` adds the placement offset, so it returns as `skip ; X(0 + i)` and `toBaseCom` reads the
-  index at `off + (0 + i)`.  Every frame-only lowering proof lands on that shape, and every one
-  then has to discharge the seed `skip`, which is not a channel.
-
-  NOT ABOUT ANY EXAMPLE.  These four were written for the Pauli ladder and lived in that sweep
-  file; they are facts about what the compiler emits, so they belong here.
--/
-
 import FormalRV.QParamSpecPPM.Semantics.Obligation
 import FormalRV.QParamSpecPPM.Surface.FromQppm
+
+/-!
+# Channel of the compiled frame leaf for `X`
+
+This module proves the channel equalities for the leaf shape the compiler emits for a source `X(i)`,
+which comes back as `skip ; X(0 + i)` read at the placement offset. `leaf_frameX` and `leaf_frameX_ite`
+discharge that shape, and `cskip_leaf` and `cskip_leaf_ite` discharge the seed `skip`, so that frame-only
+lowering proofs need not repeat them.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

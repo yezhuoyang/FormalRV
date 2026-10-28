@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlContext
 
-/-! Exact record-store extensions for scoped lowering. Unlike an absolute lookup invariant,
-these histories fix the incoming store, retain producer origins, and describe only new writes.
-A skipped guard contributes empty histories while retaining its uncertain export barriers. -/
+/-!
+# Exact record-store histories for scoped lowering
+
+This module defines exact record-store extensions for scoped lowering: a `History` pairs each export with its
+record writes, and `Valid` and `Delta` relate an incoming store to its extension. Unlike an absolute lookup
+invariant, these histories fix the incoming store, retain producer origins, and describe only new writes. A
+skipped guard contributes empty histories while retaining its uncertain export barriers (`skipped`). `leaf`,
+`sequence`, `sequence_cursor` and `control` construct the histories from accepted leaf, sequence and control
+lowering.
+-/
+
 namespace FormalRV.Compile.ScopedRecordHistory
 
 open TranslationValidation (Environment)

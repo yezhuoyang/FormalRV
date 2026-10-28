@@ -1,9 +1,12 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordAssertion
 
 /-!
-An explicitly relative source band can denote an absolute gadget record band. Its endpoints
-subtract the declared record base, and the lower endpoint must be at or above that base.
-This bridge neither changes the meaning of classical bands nor identifies distinct contexts.
+# Relative source bands for absolute gadget records
+
+This module shows that an explicitly relative source band can denote an absolute gadget record band.
+Its endpoints subtract the declared record base, and the lower endpoint must be at or above that base
+(`relative_range_wires`, `relative_selected`, `relative_conditionalPost`). This bridge neither changes
+the meaning of classical bands nor identifies distinct contexts.
 -/
 
 set_option autoImplicit false

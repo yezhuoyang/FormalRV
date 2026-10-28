@@ -1,9 +1,15 @@
 import FormalRV.Compile.NativePlan.Resource.NativeResourceComposition
 import FormalRV.Examples.ResourceComposition.Uniform
 
-/-! Build both decoder and allocation evidence for the actual native loop body using only
-its admitted leaf checks and recorded cursor seams. No decoded tree or band proof is authored
-here. Parameters, synthesis arrays, enclosing frames and the call environment remain arbitrary. -/
+/-!
+# Constructed resource evidence for the native loop body
+
+This module builds both decoder and allocation evidence for the actual native loop body (`body`,
+`actual_body`) using only its admitted leaf checks and recorded cursor seams. No decoded tree or band
+proof is authored here. Parameters, synthesis arrays, enclosing frames and the call environment remain
+arbitrary.
+-/
+
 namespace FormalRV.Examples.ResourceComposition.Constructed
 open FormalRV.Compile NativePlanWindows TranslationValidation
 open FormalRV.QParamQEC.Syntax

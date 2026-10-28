@@ -4,9 +4,14 @@ import FormalRV.Compile.Lowering.Resources.ReservationTraversal
 import FormalRV.Compile.Register.InitialLogicalLayout
 import FormalRV.Compile.Register.VirtualLayout
 
-/-! Coverage with global source and resource checks discharged by syntax inductions.
-Local source bounds and allocation windows remain explicit well-formedness obligations.
-Physical action validity and the source/target compilation derivations are separate inputs. -/
+/-!
+# Coverage with global source and resource checks discharged
+
+This module proves coverage with the global source and resource checks discharged by syntax inductions
+(`scope`, `complete`). Local source bounds and allocation windows remain explicit well-formedness obligations.
+Physical action validity and the source/target compilation derivations are separate inputs.
+-/
+
 namespace FormalRV.Compile.TraversalCoverage
 
 open FormalRV.QParamPPM

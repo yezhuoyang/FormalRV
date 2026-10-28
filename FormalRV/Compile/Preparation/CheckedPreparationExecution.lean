@@ -4,11 +4,14 @@ import FormalRV.Compile.Execution.ExecutionEncoding
 import FormalRV.Compile.Execution.RankedExecution
 
 /-!
-File-level quantum certificates with dynamic preparation. The executable stage checks the
-original source/target trees, all resource bands, code rank/signs and the changing port/record
-derivation. The semantic stage uses finite operator diagrams for delivery and observation.
-An initial encoder and finite observation equations yield a theorem for arbitrary logical input,
-without an assumed initial physical codespace or an assumed source/target channel equality.
+# File-level quantum certificates with dynamic preparation
+
+This module gives file-level quantum certificates with dynamic preparation. The executable stage (`certify`,
+`check`, `check_sound`) produces a `Certificate` after checking the original source and target trees, all
+resource bands, code rank and signs, and the changing port and record derivation from the `initialCursor`. The
+semantic stage uses finite operator diagrams for delivery and observation (`Certificate.observed_correct`). An
+initial encoder and finite observation equations yield `Certificate.encoded_correct` for arbitrary logical
+input, without an assumed initial physical codespace or an assumed source/target channel equality.
 -/
 
 namespace FormalRV.Compile.CheckedPreparationExecution

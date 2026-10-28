@@ -4,6 +4,17 @@ import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInputLayout
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTAdmission
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReqExact
 
+/-!
+# Cain–Xu top `requires`, encoded from its numbers
+
+This module reads the production decoders of Cain–Xu's top `requires` backwards. `CxTopReq` gives the parsed
+`requires` as numbers, one field per conjunct in source order, and `cx_requires_of_req` proves every parsed
+conjunct at a context whose variables and arrays carry numbers satisfying it. The generic clauses
+(`clause_of_tboundD`, `clause_of_primeD`, `fields_of_factorizationD`) hold in any define table with the
+right defines, and the table and phase clauses (`clause_of_table`, `clause_of_phase`, with `table_value`)
+are proved for every index at once, so a point of any size needs no enumeration.
+-/
+
 /-! ## CainXu's top `requires`, encoded
 
 The production decoders read CainXu's parsed top `requires` into the numbers its row uses

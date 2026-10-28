@@ -1,60 +1,43 @@
-/-
-  FormalRV.Shor.WindowedCostModel — verifying Gidney–Ekerå's reported resource numbers
-  (1905.09749, "Abstract circuit model cost estimate", main.tex:685–731).
-
-  AUDIT / SCOPE (read this).  Everything in THIS file is the PAPER'S cost-accounting
-  FORMULA arithmetic — `ℚ`-valued functions reproducing the paper's §"cost estimate"
-  equations and proving they reduce to `0.3 n³ + …`.  These are NOT derived from a circuit;
-  they verify that the paper's accounting is internally consistent.
-
-  The resource counts that ARE derived from the formally-verified `Gate` circuit (by
-  `tcount`/`maxIdx` recursion on the actual term) live in `FormalRV.Shor.WindowedCircuit`:
-    * Toffoli count — `windowedMulCircuit_toffoli` (one multiply-add) and
-      `composedModExp_toffoli` (the full `numMults`-multiplication exponentiation skeleton);
-      `windowedMulCircuit_toffoli_padded` shows the `lg n` term IS the adder over the
-      `g_pad ≈ 3 lg n` coset-padding qubits.
-    * Qubit count — `width` (= `maxIdx + 1`, computed from the `Gate`); `width_…_padding`
-      proves (kernel `decide`) that padding the register by `pad` widens the circuit by
-      `2·pad` qubits — the `lg n` qubit term is the padding qubits the circuit acts on.
-    * Magic-state demand — `WindowedPPM.windowedMulCircuit_magicDemand` (= the structural
-      Toffoli count, via the proven `shorMagicDemand_eq_ccxCount`).
-  HONEST GAP: that structural circuit is the *unoptimized* construction (`≈ 6 n³` at
-  `w = lg n`); the paper's `0.3 n³` additionally needs Gray-code + measurement-uncompute
-  (the `4·w·2^w → 2^w` lookup optimization) and oblivious runways.  Those gates ARE built
-  and verified — Gray-code lookup (`UnaryLookup.UnaryLookupGrayCode`), measurement-uncompute
-  (`Shor.MeasUncomputeAt`), and the oblivious-carry-runway adder/multiplier
-  (`ObliviousRunwayAdder.runwayAddK`, `Shor.RunwayWindowed.runwayWindowedMul`), with the runway
-  deviation circuit-tied (`Audit.GidneyEkera2021.CosetDeviationCircuitTied`).  What remains
-  UNWELDED is that this paper-cost *formula* (and the stacked `modExpAt` `2.58e9`/`2.7e9` figure)
-  is not proven to be the `tcount` of the SAME verified SEMANTIC circuit.  This file checks the
-  paper's *optimized* formula reduces correctly; it does NOT claim that formula is the `tcount`
-  of a verified oracle.  (The EH short-DLP layer is separate again — see the audit ledger.)
-
-  We formalize the paper's EXACT cost formulas (the products, parameters plugged in) over
-  ℚ and verify, exactly and honestly, that the abstract's reported leading-order figures
-  `0.3 n³ + 0.0005 n³ lg n` Toffolis and `500 n² + n² lg n` measurement depth are valid
-  (rounded-up) upper bounds on those formulas.
-
-  Honesty note: the paper itself calls these "approximate upper bounds" (l.731).  The
-  EXACT leading Toffoli coefficient is `123/512 ≈ 0.2402` (not `0.3`); the paper reports
-  `0.3` because it rounds the intermediate `LookupAdditionCount ≈ 0.08·n·n_e` up to
-  `0.1·n·n_e` (l.704–705).  We prove BOTH the exact coefficients and that they sit below
-  the paper's reported numbers.
-
-  Paper parameters (main.tex:690): `g_exp = g_mul = 5`, `g_sep = 1024`,
-  `g_pad = 2 lg n + lg n_e + 10 ≈ 3 lg n + 10`, and (Ekerå–Håstad) `n_e = 1.5 n`.
-
-  Typo flag (main.tex:712): the printed per-lookup Toffoli term `2^{g_exp+g_pad}` must be
-  `2^{g_exp+g_mul}` (= 2^10): the lookup table is addressed by the `g_exp+g_mul` window
-  bits (l.594, "Toffoli count … 2^{g_mul+g_exp}"), and only `g_mul` reproduces the
-  reported `0.2 n_e n²`.  We use the correct `2^{g_exp+g_mul}`.
--/
 import Mathlib.Data.Rat.Defs
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
+
+/-!
+# Gidney–Ekerå abstract-circuit cost formulas
+
+This module formalizes over `ℚ` the cost formulas of Gidney–Ekerå's abstract circuit model
+(arXiv:1905.09749, main.tex:685–731) with the paper's parameters `g_exp = g_mul = 5`, `g_sep = 1024`,
+`g_pad ≈ 3 lg n + 10` and `n_e = 1.5 n`; these are the paper's accounting formulas, not counts derived
+from a circuit, which live in `WindowedCircuit` (`windowedMulCircuit_toffoli`, `composedModExp_toffoli`,
+`width`). It defines `lookupAdditionCount`, `perLookupToffoli` and `toffoliCount`, proves the exact closed
+form `toffoliCount_closed` (leading coefficient `123/512 ≈ 0.2402`, which the paper rounds up to `0.3`),
+and proves `toffoliCount_le_paper`, `toffoliCount_rsa2048` and `measurementDepth_le_paper` against the
+reported `0.3 n³ + 0.0005 n³ lg n` Toffolis and `500 n² + n² lg n` measurement depth. It also covers the
+`3n` work-register qubits (`workRegisterQubits_eq`), the constant approximation deviation
+(`totalDeviation_eq_const`, `totalDeviation_le`) and the same formulas with the windows, runway separation
+and padding as arguments (`toffoliCountAt`, `toffoliCount_eq_at`). The per-lookup Toffoli term uses
+`2^{g_exp+g_mul}` in place of the printed `2^{g_exp+g_pad}` (main.tex:712), since only `g_mul` reproduces
+the reported `0.2 n_e n²`.
+
+## Scope
+
+The formulas check that the paper's accounting is internally consistent; this module does not claim
+that they are the T-count of a verified circuit. The paper calls its figures approximate upper bounds
+(l.731), and its `0.3` comes from rounding `LookupAdditionCount ≈ 0.08·n·n_e` up to `0.1·n·n_e`
+(l.704–705); the module proves both the exact coefficients and that they lie below the reported ones.
+The circuit-derived counts in `WindowedCircuit` are for the unoptimized construction:
+`windowedMulCircuit_toffoli_padded` and `width_windowedMulCircuit_padding` show that the `lg n` terms
+are the adder over, and the qubits of, the coset padding. The paper's `0.3 n³` additionally relies on
+Gray-code lookup with measurement-based uncomputation (the `4·w·2^w` to `2^w` lookup saving) and on
+oblivious carry runways.
+
+Parameters (main.tex:690): `g_pad = 2 lg n + lg n_e + 10 ≈ 3 lg n + 10`, with `n_e = 1.5 n` the
+Ekerå–Håstad exponent length. The `g_mul` correction follows l.594, where the lookup table is
+addressed by the `g_exp + g_mul` window bits.
+-/
 
 namespace FormalRV.Shor.WindowedCostModel
 

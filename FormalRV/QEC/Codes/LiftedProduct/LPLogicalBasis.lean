@@ -1,48 +1,43 @@
-/-
-  FormalRV.QEC.Codes.LiftedProduct.LPLogicalBasis
-  ───────────────────────────────────────────────
-  **A VERIFIED LOGICAL BASIS FOR AN LP CODE — BY CERTIFICATE, NOT BY ELIMINATION.**
-
-  ## The method: search in Python, prove in Lean, check by dot products
-
-  Deciding "`v` is NOT a product of X-stabilizers" the direct way means a GF(2) Gaussian
-  elimination inside the kernel.  At `n = 15` that is affordable; at the paper's
-  `[[4350, 1224, 20]]` it is not, and `#eval`/`decide` at that scale is exactly what
-  `QEC/Instances.lean` already records as out of reach.
-
-  §1 replaces the elimination with a **certificate**.  The observation is elementary and it is
-  what makes the whole thing scale:
-
-      if  H_X · w = 0  (every X-check pairs to 0 with `w`)  and  ⟨v, w⟩ = 1,
-      then `v` is not any GF(2) combination of the rows of `H_X`.
-
-  because every row pairs to 0 with `w`, so every combination does, while `v` does not.  Checking
-  that is `|S_X| + 1` inner products — **linear**, no elimination, no search.
-
-  ## The certificate is free
-
-  For a CSS code the witness `w` for `X̄_i` can be taken to be the **paired** `Z̄_i`: the
-  symplectic condition `⟨X̄_i, Z̄_j⟩ = δ_ij` already supplies `⟨X̄_i, Z̄_i⟩ = 1`, and `Z̄_i ∈ ker H_X`
-  is one of the conditions a Z-logical must satisfy anyway.  So a symplectically-paired basis
-  certifies its own genuineness in BOTH sectors at once, and no extra data is needed.
-
-  The basis itself was found by `scripts`-style Python (GF(2) bitmask elimination, weight-reduced
-  against the stabilizers) and is imported below as literals.  **Nothing about that search is
-  trusted**: §3 re-checks every condition in Lean, and §1's soundness lemma turns those checks into
-  the genuineness statement.  A bug in the search cannot produce a false theorem — only a basis
-  that fails to verify.
-
-  ## Scope
-
-  Resource and logical-operator correctness only.  No distance claim appears here: whether this
-  code's distance is what a construction formula predicts is a numerics question, on the same
-  footing as merged-code distance, and is not verified.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QEC.Codes.LiftedProduct.LPFamily
 import FormalRV.QEC.LogicalFinder
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Certified logical basis for a lifted-product code
+
+This module certifies logical operators by a separating witness instead of Gaussian elimination:
+if every row of `H_X` pairs to zero with `w` and `⟨v, w⟩ = 1`, then `v` is not a GF(2) combination
+of the rows (`not_row_combination_of_witness`), a check linear in the number of rows. A
+`LogicalPair` bundles X- and Z-logicals whose symplectic pairing supplies each other's witness, so
+`LogicalPair.lx_not_stabilizer` and `LogicalPair.lz_not_stabilizer` follow from the pair's
+commutation and pairing checks. The instance `lp15 = code 3 [[[0],[1]]] 1 2` gets a three-pair
+basis, given as literals and re-checked in Lean (`lp15_commutation`, `lp15_pairing`,
+`lp15_basis_complete`), with separating controls (`stabilizer_has_no_certificate`,
+`zero_has_no_certificate`, `pairing_separates`). No distance claim is made.
+
+## Why a certificate
+
+Deciding "`v` is not a product of X-stabilizers" directly needs a GF(2) elimination in the
+kernel. That is affordable at `n = 15` but not at the paper's `[[4350, 1224, 20]]`, where
+`QEC/Instances.lean` discharges only the `n`-check. The certificate needs `|S_X| + 1` inner
+products: no elimination and no search. For a CSS code the witness for `X̄_i` is its paired `Z̄_i`:
+`⟨X̄_i, Z̄_i⟩ = 1` comes from the δ_ij pairing, and `Z̄_i ∈ ker H_X` is already required of a
+Z-logical. A symplectically paired basis therefore certifies itself in both sectors with no
+extra data.
+
+## What is trusted
+
+The basis was found outside Lean (Python GF(2) bitmask elimination, weight-reduced against the
+stabilizers) and enters as literals. Nothing about that search is trusted: §3 re-checks every
+condition and §1's soundness lemma turns the checks into genuineness, so a search bug can only
+produce a basis that fails to verify. All checks are kernel `decide`, with no `native_decide`.
+
+## Scope
+
+Resource and logical-operator correctness only. Whether the code's distance matches what a
+construction formula predicts is a numerics question, like merged-code distance, and is not
+verified here.
+-/
 
 namespace FormalRV.QEC.Codes.LP.Basis
 
@@ -227,7 +222,7 @@ theorem LogicalPair.lz_not_stabilizer {c : CSSCode} (P : LogicalPair c) (n : Nat
         | cons b bs => rw [gf2dot_cons, gf2dot_cons, ih bs]; cases a <;> cases b <;> simp
   rw [hsym]; exact h
 
-/-! ## §3. THE INSTANCE: `lp15 = LP(A, A†)`, `ℓ = 3`, `A = (1  x)` — `[[15, 3, ·]]`.
+/-! ## §3. The instance: `lp15 = LP(A, A†)`, `ℓ = 3`, `A = (1  x)` — `[[15, 3, ·]]`.
 
 The basis below was found in Python and is re-checked here.  Every check is a dot product; the
 whole section is linear in the parity matrices. -/
@@ -298,7 +293,7 @@ theorem lp15_basis_complete :
     ∧ lp15Logical2.lx = lp15LX.getD 2 [] :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ## §4. SEPARATING CONTROLS.
+/-! ## §4. Separating controls.
 
 The certificate must reject things it should reject, or §3 certifies nothing. -/
 
@@ -323,7 +318,7 @@ theorem pairing_separates :
     ∧ gf2dot (lp15LX.getD 0 []) (lp15LZ.getD 1 []) = false := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean gf2dot_cons
 #verify_clean gf2dot_nil_left

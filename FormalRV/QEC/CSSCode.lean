@@ -1,44 +1,25 @@
-/-
-  FormalRV.QEC.CSSCode — the unified CSS-code pivot type, and the
-  level's SEMANTIC-CORRECTNESS theorem:
-  **the stabilizer-measurement circuit implements the specified code.**
-
-  Design: `notes/topic-qec-code-framework.md`.  The pivot representation
-  is the GF(2) check-matrix pair `(hx, hz)` (`BoolMat`), reusing the
-  `FormalRV.Framework.LDPC` toolbox + `GF2Linear`.  A code can be built
-  in three "languages" (algebraic / check-matrix / stabilizer); they all
-  lower to this `(hx, hz)` pair.
-
-  ## The semantic-correctness goal of this level
-
-  A CSS code is *specified* by its check matrices.  Its stabilizer-
-  measurement circuit measures, for each row, the Pauli operator obtained
-  by lowering that row (X-rows ↦ X/I strings via `xStab`, Z-rows ↦ Z/I
-  strings via `zStab`).  "This circuit implements the specified code"
-  means exactly: those measured operators form a *valid stabilizer code*
-  (a pairwise-commuting generating set) and they ARE the code's
-  stabilizers.  The headline theorem `syndrome_circuit_implements_code`
-  proves this holds IFF the CSS commutation condition `H_X H_Z^T = 0`:
-
-      valid (toStabilizers c) c.n  ↔  c.css_condition
-
-  i.e. the construction yields a genuine stabilizer code precisely when
-  the CSS condition holds — the circuit implements the code.
-
-  Note (layering / future unification): `xStab`/`zStab` here are the
-  canonical check-matrix→Pauli lowering; the surgery layer's
-  `SurgeryReadout.xRow` / `SurgeryCorrect.zRow` are definitionally the
-  same and should later be re-pointed to import these (kept separate now
-  to avoid a QEC→LatticeSurgery import inversion / touching committed
-  files).
-
-  No Mathlib.  Pure Bool / Nat / List.
--/
-
 import FormalRV.QEC.GF2Linear
 import FormalRV.PPM.Semantics.PPMOperational
 import FormalRV.PPM.Rules.PPMUpdateInvariants
 import FormalRV.Framework.L4_QECCode
+
+/-!
+# CSS codes as check-matrix pairs and the syndrome-circuit correctness theorem
+
+This module defines `CSSCode`, a CSS code as its GF(2) check-matrix pair `(hx, hz)`, with
+`css_condition` (`H_X H_Z^T = 0`), `valid`, the check-matrix to Pauli lowering `xStab` and `zStab`,
+`toStabilizers`, and the adapters `toQECCode` and `ofQECCodeChecked` to `Framework.QECCode`. The
+headline theorem `syndrome_circuit_implements_code` states that for a well-shaped code
+`valid (toStabilizers c) c.n ↔ c.css_condition`: the operators the stabilizer-measurement circuit
+measures form a valid, pairwise-commuting stabilizer set exactly when the CSS condition holds. The
+commutation lemmas `xStab_commutes`, `zStab_commutes` and `xStab_zStab_commutes` support it, and
+the module uses no Mathlib.
+
+The stabilizer-measurement circuit measures, for each check row, the lowered Pauli: `xStab` sends an X-check
+row to an X/I string and `zStab` a Z-check row to a Z/I string. "Valid" is `StabilizerState.valid`: right
+length and pairwise commuting, not independence of the rows. The surgery layer's `xRow` (`SurgeryReadout`)
+and `zRow` (`SurgeryCorrect`) are the same lowering, defined separately from `xStab` and `zStab`.
+-/
 
 namespace FormalRV.QEC
 

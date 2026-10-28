@@ -1,22 +1,25 @@
-/-
-  FormalRV.Audit.Gidney2025Fixed.LanePointTables — the context of the prime-lane program
-  `Gidney2025FixedLanes` (`K = 16` lanes of `Lp = 3129` primes) at Gidney2025Fixed's instance
-  (`PointTables`: the residue system `RSA2048ResidueL16`, `P = 50064`, and the tables `Tanf`/`Tbar`,
-  whose blocks past `P` are the lanes'), and the lanes' three table laws there.
-
-  §1  the lane layout (`paramsL`: `top = 8164`, `K`, `bufBase`, `dlogStride`, `restStride` and their
-      record bases) and the context `pctxL`.  It differs from Gidney2025Fixed's `pctx` only in the
-      names of `layoutNames` (`ag_pctxL`), so every clause that reads none of them holds at `pctxL`
-      exactly when it holds at `pctx` (`PrimesFramed.holds_agree`): the table laws of
-      `PointTableLaws` and the instance clauses of `PointRequires` carry over unchanged.
-  §2  the lanes' table laws, conjuncts 69-71 of the lane program's top `requires` (`Lanes.trowL`):
-      the first-trip tables (`cLF_holds`), the tail tables (`cLT_holds`) and the last lane's `0`
-      table (`cLZ_holds`).
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointTableLaws
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneTopReq
+
+/-!
+# Context and table laws of the prime-lane program at the `s = 1` point
+
+This module builds the context `pctxL` of the prime-lane program `Gidney2025FixedLanes` (`K = 16` lanes of
+`Lp = 3129` primes) at Gidney2025Fixed's instance (`PointTables`: the residue system `RSA2048ResidueL16`,
+`P = 50064`, and the tables `Tanf`/`Tbar`, whose blocks past `P` are the lanes'), and proves the lanes'
+three table laws there (`cLF_holds`, `cLT_holds`, `cLZ_holds`).
+
+## Section map
+
+- §1 the lane layout (`paramsL`: `top = 8164`, `K`, `bufBase`, `dlogStride`, `restStride` and their record
+  bases) and the context `pctxL`. It differs from Gidney2025Fixed's `pctx` only in the names of
+  `layoutNames` (`ag_pctxL`), so every clause that reads none of them holds at `pctxL` exactly when it holds
+  at `pctx` (`PrimesFramed.holds_agree`): the table laws of `PointTableLaws` and the instance clauses of
+  `PointRequires` carry over unchanged.
+- §2 the lanes' table laws, conjuncts 69-71 of the lane program's top `requires` (`Lanes.trowL`): the
+  first-trip tables (`cLF_holds`), the tail tables (`cLT_holds`) and the last lane's `0` table
+  (`cLZ_holds`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

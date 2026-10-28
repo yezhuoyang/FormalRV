@@ -2,8 +2,14 @@ import FormalRV.Compile.Lowering.Scoped.Placed.PlacedControlReplay
 import FormalRV.Compile.Lowering.Scoped.Record.ScopedRecordHistoryChoices
 import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortHistoryChoices
 
-/-! Sparse refinement changes reservation counters without changing active maps or record
-stores. Accepted control lowering supplies both exact histories for every canonical exit. -/
+/-!
+# Exact histories for placed control lowering
+
+Sparse refinement changes reservation counters without changing active maps or record stores. This module
+proves `correct_histories`: accepted control lowering (`ScopedControlLowering.Lowered`) supplies both the
+exact record history and the exact active-port history for every canonical exit.
+-/
+
 namespace FormalRV.Compile.PlacedControlHistories
 
 open FormalRV.QParamPPM

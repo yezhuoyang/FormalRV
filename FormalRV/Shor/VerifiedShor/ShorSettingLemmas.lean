@@ -2,6 +2,15 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ShorSettingCircuitSizing
 import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
 
+/-!
+# Projection lemmas of `ShorSetting`
+
+This module proves `ShorSetting.ofBasicSetting` (dropping the upper-bound conjunct of
+`BasicSetting`) and the projections of `ShorSetting`: `a_pos`, `a_lt`, the order witness `order`,
+the QPE precision bounds `Nsq_lt` (`N² < 2^m`) and `pow_le_two_Nsq` (`2^m ≤ 2N²`), and the register
+bounds `N_lt_pow_n`, `N_le_pow_n` and `N_pos`.
+-/
+
 namespace FormalRV.Shor.VerifiedShor
 namespace ShorSetting
 open FormalRV.SQIRPort

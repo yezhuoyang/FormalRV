@@ -2,8 +2,12 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 import FormalRV.QParamSpec.Hoare.Readout.Readout
 
 /-!
-The existing record-only readout preserves a Born event on disjoint wires. The identity
-holds for arbitrary density matrices and retained record mixtures, with no purity premise.
+# Record-only readout preserves Born events on disjoint wires
+
+This module proves that the existing record-only readout preserves a Born event on disjoint wires: one
+measured record write (`writeCell_band_probability`), the full sweep (`roChain_band_probability`) and any
+selection of readings (`roChain_selected_probability`). The identity holds for arbitrary density matrices
+and retained record mixtures, with no purity premise.
 -/
 
 set_option autoImplicit false
@@ -19,7 +23,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisReadout
 open FormalRV.QParamSpec.BasisReadoutRecordFrame
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.QParamSpec.Basis
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 
 private theorem band_projected_probability (dim : Nat) (ws : List Nat) (v q : Nat)

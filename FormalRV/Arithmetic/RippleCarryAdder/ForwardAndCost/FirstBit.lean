@@ -1,10 +1,16 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FirstBit
-  Faithful FIRST bit-step (part 3/5): its correctness, T and gate counts, matrix
-  level reversibility, and the first-bit disjointness derivation.
-  Builds on `InteriorBit`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.InteriorBit
+
+/-!
+# Faithful first bit step of the Gidney adder
+
+This module proves the facts about the faithful first bit step `gidney_adder_bit_step_faithful_first` (one
+CCX into `carry_idx 0` and two propagation CXs). `gidney_adder_bit_step_faithful_first_correct` shows that
+it maps the basis state of `f` to that of `gidney_first_bit_post_state f`, and
+`first_bit_disjointness_of_dim_bound` discharges its index side conditions when `5 ≤ dim`. It counts 7 T
+and 3 gates for the step and its reverse (`tcount_gidney_adder_bit_step_faithful_first` and its reverse
+and gate-count variants), and `gidney_adder_bit_step_faithful_first_fwd_rev_eq_one` proves that forward
+followed by reverse is the identity matrix. It builds on `InteriorBit`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

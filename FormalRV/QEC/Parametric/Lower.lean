@@ -1,53 +1,38 @@
-/-
-  FormalRV.QEC.Parametric.Lower
-  ─────────────────────────────
-  **THE PPM → SURFACE-CODE LOWERING THAT DEPENDS ON THE STATEMENT.**
-
-  `QEC/LogicalLayout/StimDriver.lean:60` (`compilePPM`) reads each statement ONLY through the
-  Bool `isPhysicalStmt` (:44) and then appends the identical `boardExtraction blocks 0 rounds`.
-  So `useT q` and `measure c P` compile to LITERALLY the same `PhysCircuit`: the Pauli product,
-  the qubit indices, the basis and the useT/measure distinction are all discarded.  Every
-  resource theorem proved against it is true and about nothing.
-
-  This module replaces that map with one that dispatches on ALL EIGHT `PPMStmt` constructors and
-  whose output varies with the Pauli support.  **Definitions only** — every theorem lives in the
-  sibling `Separation.lean` / `Resource.lean` (house rule: spec ⟂ proof).
-
-  ## The physical content is REAL, not a token
-
-  Each measured logical operator becomes ONE lattice-surgery merge on the WHOLE-BOARD composite
-  code, and the merge's circuit is `d` rounds of the merged-code syndrome extraction:
-
-      mergeCircuit blocks supp d bound
-        = (mergeGadget blocks supp d bound).extractionCircuit          MagicMerge.lean:68-70
-        = (List.replicate tau_s (extractionBlocks merged_n hx hz)).flatMap Round.ops
-                                                                SyndromeExtraction.lean:96-98
-
-  bottoming out in genuine `prep`/`cx`/`meas` over virtual qubits (`CheckBlock.ops`,
-  PhysCircuit.lean:252-259), with `tau_s = d` by `rfl` (`mergeGadget_rounds`, MagicMerge.lean:80).
-
-  ## Why the WHOLE board, and not per-statement two-patch merges
-
-  `boardExtraction` (PhysicalCompile.lean:153-156) shifts each patch by
-  `patchPhysQubits = n + |hx| + |hz|`, INTERLEAVING each patch's data with its own ancillas, while
-  `compositeOf` (MagicMerge.lean:44-46) lays all data consecutively.  The two layouts cannot
-  coexist on one index space, so a `physShift`-ed per-statement merge would name qubits that the
-  rest of the program does not.  Every statement therefore merges over the same composite.
-
-  CONSEQUENCE, STATED NOT HIDDEN: `MagicMerge.useTCircuit` (:118) / `useCCZCircuit` (:139) build
-  their own TWO-patch and six-patch composites.  Those are a DIFFERENT index space from the
-  whole-board one, so this module does NOT call them and does NOT claim to equal them.  They
-  remain unwired.  See `Separation.lean` for what is proved instead.
-
-  ## Unlimited virtual ancillas
-
-  Everything here is virtual, so magic states are supplied on their own reserved patches appended
-  to the board — one fresh patch per `useT`, three per `useCCZ`.  Reserving them IN THE BOARD (as
-  opposed to allocating them past `compositeOf`'s end) is what keeps the magic data qubits from
-  landing on top of the merge's syndrome ancillas.
--/
 import FormalRV.QEC.LogicalLayout.MagicMerge
 import FormalRV.QEC.LogicalLayout.Labeling
+
+/-!
+# Statement-dependent lowering of PPM programs to surface-code surgery
+
+This module lowers a PPM program over declared code blocks to a surface-code program that dispatches
+on every `PPMStmt` constructor and depends on the Pauli support of each statement. `lowerStmt` and
+`lowerProg` map each statement to one `QecStmt`, threading a magic-patch counter, and a statement
+that cannot be lowered records its `LowerFail` (an off-board wire, a `Y` factor, or a block on which
+the product acts with both `X` and `Z`), found by `firstOffBoard`, `firstY` and `firstMixedBlock`.
+`expandProg` and `compileToPhysical` turn each measured support (`boardSupp`) into one
+lattice-surgery merge on the whole-board composite code (`mergeCircuit`), `d` rounds of merged-code
+syndrome extraction, so that all statements share one qubit index space. Magic states sit on
+reserved patches appended to the board (`magicWire`), one per `useT` and three per `useCCZ`; the
+module holds definitions only.
+
+## Physical content
+
+`mergeCircuit blocks supp d bound` is the extraction circuit of `mergeGadget`, `tau_s = d` rounds
+(`mergeGadget_rounds`) of merged-code syndrome extraction, which bottoms out in `prep`/`cx`/`meas`
+over virtual qubits.
+
+## Why the whole board
+
+`boardExtraction` gives each patch its own range of `patchPhysQubits` qubits, its data followed by
+its own syndrome ancillas, while `compositeOf` lays all data qubits out consecutively. The two
+layouts cannot share one index space, so a shifted per-statement merge would name qubits the rest
+of the program does not; every statement therefore merges over the same composite. For the same
+reason this module does not call `useTCircuit` or `useCCZCircuit` of `MagicMerge`, which build
+their own two-patch and six-patch composites in a different index space, and claims no equality
+with them.
+Reserving the magic patches inside the board, rather than allocating them past the end of
+`compositeOf`, keeps their data qubits off the merge's syndrome ancillas.
+-/
 
 namespace FormalRV.QEC.Parametric
 

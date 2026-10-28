@@ -1,26 +1,17 @@
-/-
-  FormalRV.Audit.Gidney2025.Resource.Approx — §32: **`gPrimes` AND `gApproxModexp`, THE
-  TWENTY-FOURTH COLUMN.**
-
-  §32a the parse off the `repr` dump; §32b the ledger; §32c the circuit half; §32e the three
-  `Approx` lines off the parse; §32g the five keys of `approxCost` and the block; §32h the weld;
-  §32i the controls.
-
-  §32's two expensive numeric controls are in
-  `FormalRV/Audit/Gidney2025/ResourceWitnessApprox.lean` and `...ApproxSum.lean`, for the measured
-  memory reason recorded in `ResourceWitness.lean`'s header.  `...ApproxSum.lean` carries
-  `gApproxModexp_sum_is_not_a_product`, the control that the prime-indexed sum really varies with
-  `i` — the single most likely way to get this column wrong.
-
-  Split out of `Gidney2025/ResourceProof.lean` on 2026-08-26; content byte-identical.
-
-  THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
-  ELSE.  Seventeen of them are spent across what are now module boundaries (`qft_*` by §33,
-  `l2_*`/`u2_*`/`l3Total_*` by §31, `evalF_sum_fin` by §30/§31/§32/§33), and a `private` cannot
-  cross one.  THE SPLIT IS WHAT MADE THOSE CROSSINGS VISIBLE — inside one 17,101-line file they
-  were invisible.  Every statement and every proof is unchanged.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.OnePrime
+
+/-!
+# Gidney 2025 resource column for `gPrimes` and `gApproxModexp`
+
+This module proves the welded resource column of `gApproxModexp` (§32). It pins the parsed bodies of
+`gPrimes` and `gApproxModexp` (`gPrimes_defines`, `gApproxModexp_defines`), builds the ledger (`onePrimeAt`,
+`primesCost`, `approxCost`) and the circuit half (`gPrimes_elab_cost`, `gApproxModexp_elab_cost`), reads the
+three `Approx` lines off the parse, proves the five keys of `approxCost` and the block, and welds the column
+`gApproxModexp_R_count_parsed_holds`, with the controls `gApproxModexp_column_is_satisfiable` and
+`gApproxModexp_unelaborated_call_refuses_to_price`. The two expensive numeric controls are in
+`ResourceWitnessApprox` and `ResourceWitnessApproxSum`, for memory reasons; the latter holds
+`gApproxModexp_sum_is_not_a_product`, the control that the prime-indexed sum varies with `i`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -404,7 +395,7 @@ theorem gApproxModexp_defines :
 theorem approxBody_substE (x : GExpr) :
     (approxBody (.var "cb")).substE [("cb", x)] = approxBody x := rfl
 
-/-! ### §32b THE LEDGER
+/-! ### §32b The ledger
 
 `pAt` IS BOUNDED, AND THAT IS WHAT MAKES THE PER-PRIME PRECONDITIONS UNIFORM.  `pAt(i)` is one
 of six literals, the largest `65171`, so `pAt(i) - 1 < 2^cl` for EVERY `i` as soon as
@@ -451,7 +442,7 @@ def approxCost (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
          psv o1v o3bv o3cv o4v tanf tbar
       + tailCost W1v w1v mv Dv (Pv * psv) tanf tbar)
 
-/-! ### §32c THE CIRCUIT HALF
+/-! ### §32c The circuit half
 
 **THE FUEL FLOORS, COMPUTED FROM THE PARSE.**  `gPrimes` is one `for` over one `.call`, and
 `cost_call_forRange_sum_bdd` concludes at `F + 2` with the cell at `F` — the call peel and the
@@ -928,7 +919,7 @@ theorem cliffApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4
       (pAtN_ge_two j) rfl rfl hD2 hm2 hcl2 hclD
       (lt_of_lt_of_le (by have := pAtN_le j; omega) hclbig) hWa hWb
 
-/-! ### §32g THE FIVE KEYS OF `approxCost`, AND THE BLOCK
+/-! ### §32g The five keys of `approxCost`, and the block
 
 `scatterBandCost mbv` is `{ cliff := mbv }` — every other key defaults to `0`, so the mask
 cascade moves the `clifford` column and nothing else.  That is the artifact's own line: `cliffApprox`
@@ -1031,7 +1022,7 @@ theorem gApproxModexp_R_count_parsed (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv
     exact cliffApprox_evalF dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hclbig hWa hWb
 
-/-! ### §32h **`gApproxModexp` — THE TWENTY-FOURTH COLUMN, WELDED** -/
+/-! ### §32h `gApproxModexp` — the twenty-fourth column, welded -/
 
 set_option maxHeartbeats 1000000 in
 /-- **`gApproxModexp`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
@@ -1083,7 +1074,7 @@ theorem gApproxModexp_R_count_parsed_holds
     (gApproxModexp_R_count_parsed dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hclbig hWa hWb)
 
-/-! ### §32i THE CONTROLS -/
+/-! ### §32i The controls -/
 
 /-- THE WITNESS ENVIRONMENT.  `P = 2`, NOT `1`, AND NOT BY ACCIDENT: `cliffOnePrime(i)` reads
     `pAt(i)`, and `pAt(0) = 35597 ≠ 44071 = pAt(1)`, so at `P = 2` the `clifford` Σ is a sum of TWO

@@ -1,14 +1,19 @@
 import FormalRV.Compile.SyntaxComparison.TargetShapeInversion
 import FormalRV.Compile.Lowering.Resources.ReservationTraversal
 
-/-! Finite body contracts for a graph of retained QEC calls. A call uses its declared
-entry/exit contract, not a proof for its expanded child. Closing the finite graph discharges
-all calls by induction on the actual decoder budget, including recursive calls. This is
-partial correctness: failed or exhausted decoding is never certified.
+/-!
+# Finite body contracts for retained QEC calls
 
-Native admission still has to construct these contracts from its checked plans. The graph
-closure premise below is a local body obligation, not by itself an accepted-plan theorem.
+This module defines finite body contracts for a graph of retained QEC calls. A call uses its declared
+entry/exit contract (`Calls`), not a proof for its expanded child, and `Body` and `Closed` state the
+local body obligations. `sound` shows that closing the finite graph discharges all calls by induction
+on the actual decoder budget, including recursive calls; `optional` handles parameter branches over an
+empty loop. This is partial correctness: failed or exhausted decoding is never certified.
+
+Native admission has to construct these contracts from its checked plans. The graph closure premise
+`Closed` is a local body obligation, not by itself an accepted-plan theorem.
 -/
+
 namespace FormalRV.Compile.ResourceContract
 
 open FormalRV.QParamQEC.Syntax TranslationValidation

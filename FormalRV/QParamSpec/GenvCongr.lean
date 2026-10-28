@@ -1,14 +1,18 @@
-/-
-  FormalRV.QParamSpec.GenvCongr — transport of a parsed row between two sources that declare the
-  same gadget bodies, spec text and defines: the gadget-table half (`instantiate_genv_congr`), the
-  define-table half (`block_defEnv_congr`) and the two together (`parsedCall_transport`).
--/
 import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.QParamSpec.Hoare.Parsed
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParam.Elab
+
+/-!
+# Transport of a parsed row between sources with the same gadgets
+
+This module transports a parsed spec row between two sources that declare the same gadget bodies, spec
+text and `define`s. `instantiate_genv_congr` is the gadget-table half, for gadget tables that agree
+(`GenvAgree`) on the names a circuit calls (`callNames`), `block_defEnv_congr` is the `define`-table
+half, and `parsedCall_transport` combines them.
+-/
 
 set_option autoImplicit false
 namespace CxGenvCongr

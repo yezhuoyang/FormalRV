@@ -2,9 +2,16 @@ import FormalRV.Compile.Lowering.RecordCompiler.ScopedCounterBudget
 import FormalRV.Compile.Lowering.RecordCompiler.PlacedPairAdmission
 import FormalRV.Compile.Lowering.RecordCompiler.Counter.RecordCompilerCounterExecution
 
-/-! Construct both body passes, two-binder admission, resource bounds and the returned record
-summary for an emitted descending counter loop. The body callback is the common recursive
-compiler; no per-trip semantic conditions or histories are supplied to this constructor. -/
+/-!
+# Lowering of an emitted descending counter loop
+
+This module constructs both body passes, two-binder admission, resource bounds and the returned record summary
+for an emitted descending counter loop: `lower` produces a `Result`, with `Result.entry`,
+`Result.initial_context`, `Result.initial_ready`, `Result.iteration_ready` and `Result.lexical`. The body
+callback is the common recursive compiler, and no per-trip semantic conditions or histories are supplied to
+this constructor.
+-/
+
 namespace FormalRV.Compile.RecordCompilerCounterLowering
 
 open FormalRV.QParamPPM

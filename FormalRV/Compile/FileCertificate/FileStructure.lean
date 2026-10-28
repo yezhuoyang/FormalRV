@@ -1,8 +1,15 @@
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 import FormalRV.Compile.Target.SparseReplayProducer
 
-/-! Whole-file structural evidence for sparse allocation replay. Code declarations, source and
-resource bounds, preparation layouts and target syntax use the existing independent checks. -/
+/-!
+# Whole-file structural evidence for sparse allocation replay
+
+This module produces whole-file structural evidence for sparse allocation replay (`certify`, `Certificate`,
+`ofDense`, `certify_complete`). Code declarations, source and resource bounds, preparation layouts and target
+syntax use the existing independent checks (`Certificate.rank`, `Certificate.delivery_checked`,
+`Certificate.executed`).
+-/
+
 namespace FormalRV.Compile.FileStructure
 
 open FormalRV.QParamPPM

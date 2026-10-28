@@ -3,8 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepRow
 
 /-!
-The framed gLoop4Step families: the entry and exit kets as amplitude-weighted sums of the loop-4
-basis label `lab0` over the whole register, and the wires they name.
+# Framed gLoop4Step entry and exit families
+
+This module reads the framed `gLoop4Step` families: the entry and exit kets as amplitude-weighted sums of the
+loop-4 basis label `lab0` over the whole register (`in_vector`, `out_vector`), and the wires they name. The
+entry family names every wire (`in_rest`), and the exit family leaves exactly the step's record band unnamed
+(`out_rest`). `rowIdx`, `rowEnc` and `rowAmp` index the family.
 -/
 
 set_option autoImplicit false

@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringResources
 
-/-! Build a standalone QEC file from the local reference walk, including explicit code,
-merged declarations, family declarations and generated allocation capacities. -/
+/-!
+# Standalone QEC file from the local walk
+
+This module builds a standalone QEC file from the local reference walk (`Result.file`), including explicit
+code, merged declarations (`Result.declarations`), family declarations and generated allocation capacities
+(`classicalCapacity`). `InputHeader` states the source header conditions, and `generated_header` proves that
+the generated header agrees with them.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM

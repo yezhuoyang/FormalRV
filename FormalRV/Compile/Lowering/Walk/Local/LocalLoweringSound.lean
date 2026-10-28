@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringContext
 import FormalRV.Compile.Lowering.Walk.Local.LocalRotationMatch
 
-/-! Accepted local lowering constructs source composition and the final compiler invariant.
-Only code/operand conditions and the entry invariant are assumptions; the write histories,
-intermediate cursors, output instructions and final invariant are derived by the source walk. -/
+/-!
+# Soundness of local leaf lowering
+
+Accepted local lowering constructs source composition and the final compiler invariant. This module proves the
+leaf matching theorems `prepare_match`, `measP_match`, `meas_match` and `leaf_match`, with the protocol facts
+`protocol_checked`, `framed_checked` and `pair_fresh`, and builds `leaf_derivation`. Only code and operand
+conditions and the entry invariant are assumptions; the write histories, intermediate cursors, output
+instructions and final invariant are derived by the source walk.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM

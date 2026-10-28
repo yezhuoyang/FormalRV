@@ -7,6 +7,7 @@ import FormalRV.QParamSpec.Basis.BandProjBasis
 import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.QParam.QParamLayering
+import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
 
 /-!
 # `ge2021UnlookPhaseup`'s parsed body, and the masked-phase helpers other papers share
@@ -69,7 +70,7 @@ theorem mpf_fixes_smul_pureOf (dim : Nat) (msk : Nat → Nat → Bool) (ppLow pp
     norm_num
   rw [hs, one_smul]
 
-/-! ## §2 ONE TRIP, AS AN `MxLC`. -/
+/-! ## §2 One trip, as an `MxLC`. -/
 
 noncomputable def phCell (dim : Nat) (msk : Nat → Nat → Bool)
     (q ppLow ppHigh nL nH r : Nat) : BaseCom dim :=
@@ -103,10 +104,6 @@ noncomputable def phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos :
     (fun acc i => Com.useq acc (phCell dim (msk i) (pos i) ppLow ppHigh nL nH (cb + i)))
     Com.cskip
 
-/-- the basis action: every position wire the loop touches is returned to `|0⟩`. -/
-noncomputable def phAct (pos : Nat → Nat) (W : Nat) : BasisFn → BasisFn :=
-  actFold (fun i f => update f (pos i) false) W
-
 theorem MxLC_phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat → Nat)
     (ppLow ppHigh nL nH cb W : Nat)
     (hpos : ∀ i, i < W → pos i < cb) (hposd : ∀ i, i < W → pos i < dim)
@@ -119,7 +116,7 @@ theorem MxLC_phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat 
       (hposd i hi) (by omega) (by have := hpos i hi; omega) hlo hhi hne
   · exact Frames_update_false cb (pos i) (hpos i hi)
 
-/-! ## §4 THE LOWERING -/
+/-! ## §4 The lowering -/
 
 open FormalRV.Examples.Lookup.SegCohLowering
   (toBaseCom_seq_some toBaseCom_H toBaseCom_X toBaseCom_measure toBaseCom_cif)
@@ -207,7 +204,7 @@ theorem mpf_arg_lower (genv : GadgetEnv) (hdef : MpfDefines genv) (dim f : Nat) 
   rw [hcell]
   exact toBaseCom_czCell dim _ (ppLow + i) (ppHigh + j) aenv venv
 
-/-! ## §5 THE PHASEUP BODY, AS PARSED -/
+/-! ## §5 The phaseup body, as parsed -/
 
 /-- the measured position wire, transcribed from the artifact. -/
 abbrev uppPos (PB SS SL PS : GExpr) : GExpr :=
@@ -240,44 +237,11 @@ def posOf (pb ps sl ss : Nat) (i : Nat) : Nat := pb + ss * (i / sl) + ps * (i % 
 /-- the mask offset of trip `i` — the call's third argument, verbatim. -/
 def tripOff (Wv kL tv : Nat) (i : Nat) : Nat := tv * (Wv * 2 ^ kL) + i * 2 ^ kL
 
-/-! ## §8 THE BASIS ACTION OF THE LOOP -/
-
-theorem phAct_at (pos : Nat → Nat) : ∀ (W : Nat) (f : BasisFn) (i : Nat), i < W →
-    phAct pos W f (pos i) = false := by
-  intro W
-  induction W with
-  | zero => intro _ _ h; omega
-  | succ m ih =>
-      intro f i hi
-      show update (phAct pos m f) (pos m) false (pos i) = false
-      by_cases he : pos i = pos m
-      · rw [he]; exact update_eq _ _ _
-      · rw [update_neq _ _ _ _ he]
-        refine ih f i ?_
-        rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
-        · exact h
-        · exact absurd (by rw [h]) he
-
-theorem phAct_off (pos : Nat → Nat) : ∀ (W : Nat) (f : BasisFn) (w : Nat),
-    (∀ m, m < W → w ≠ pos m) → phAct pos W f w = f w := by
-  intro W
-  induction W with
-  | zero => intro _ _ _; rfl
-  | succ m ih =>
-      intro f w h
-      show update (phAct pos m f) (pos m) false w = f w
-      rw [update_neq _ _ _ _ (h m (by omega)), ih f w (fun k hk => h k (by omega))]
-
-/-! ## §15 THE AXIOM AUDIT — EVERY theorem in this file, checked for `sorry`, `axiom` and
-`native_decide`. -/
-
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.mpf_fixes_smul_pureOf
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.MxLC_phCell
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.MxLC_phLoop
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.mpf_arg_lower
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.upp_defines
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.phAct_at
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.phAct_off
 #verify_clean FormalRV.QParamSpec.MeasFrame.trace_bandMix
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof

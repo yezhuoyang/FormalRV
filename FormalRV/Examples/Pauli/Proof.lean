@@ -1,45 +1,3 @@
-/-
-  FormalRV.Examples.Pauli.Proof
-  ──────────────────────────────────────
-  **THE `Corpus/Small/` LANE'S `.prog` SPECS, PROVED — the `hSrc` the meta theorem assumes.**
-
-  **RESTORED HERE 2026-08-26.**  This is where the file was born.  On 2026-08-24 another session
-  moved it to `FormalRV/PPM/Proofs/SmallProgSpecs.lean` — in a commit whose subject was about
-  GE2021 and mentioned neither file — and `survey_basis_rows.py`'s own docstring records the cost:
-  its six `_correct` theorems went UNSCANNED (`TOTAL proved 57 -> 51`, `basis 35/35 -> 34/35`) and
-  the script still exited 0.  It binds all five of `Corpus/Small/Pauli.prog`, `PauliSeq`,
-  `PauliLoop`, `PauliCond` and `PauliCall`, its namespace never stopped being
-  `FormalRV.QParamSpec.Basis.Small`, and it imports NOTHING from PPM.
-
-  **AND WHILE IT WAS DISPLACED IT SILENTLY STOPPED COMPILING.**  `1a71a7de` added
-  `err : Option SExpr := none` to `Assertion`; this file has FOURTEEN positional `⟨…⟩` Assertion
-  literals, every one of which then had too few fields.  That commit's own census reported
-  *"zero positional `Assertion.mk`"* — a grep cannot see a TYPE-DIRECTED `⟨…⟩`, and no aggregator
-  imports this file, so nothing ever went red.  The `, none` on each is the repair; the `rfl`s
-  still hold, which is the proof that `none` (an EXACT claim) is the right reading for these five
-  blocks.  ⇒ **A LANE IS WHATEVER BINDS IT, NOT WHATEVER DIRECTORY IT SITS IN** — and a file no
-  aggregator builds can be false for days without a red signal.
-
-  WHY THIS FILE EXISTS.  `CompilerCorrect.ppmSpecSat_of_resourceLocal` takes the `.prog` triple
-  as a HYPOTHESIS, on the owner's framing that *"you can directly assume the `.prog`'s specs are
-  already proven"*.  For the small ladder that assumption is not needed and should not be made: the
-  program is one `X`, so the source triple can simply be PROVED, and then the `.qppm` obligation
-  rests on nothing at all.
-
-  ⇒ with this, `Pauli` has every link discharged:
-
-  | link | where |
-  |---|---|
-  | the artifact IS the compilation | `SmallPauli.pauli_artifact_is_the_compilation` |
-  | the compiled channel IS the source channel | `SmallPauli.pauli_channels_agree` |
-  | **the source triple** | **here** |
-  | ⇒ the `.qppm` obligation | `SmallPauli.pauli_qppm_spec_holds` |
-
-  THE PROOF IS `Corpus/Primer/Proof.lean`'s `probe_correct`, ARM FOR ARM, with `CNOT` replaced by
-  `X` and one binder instead of two.  That is deliberate: a second idiom for the same obligation is
-  the duplication this repo forbids, and reusing the shipped one is also the evidence that the
-  small ladder is on the SAME rail as the corpus rather than beside it.
--/
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
@@ -54,6 +12,21 @@ import FormalRV.Examples.Grover.Mcz
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Correctness
 
+/-!
+# Source spec of `Pauli.prog` proved
+
+This module reads the `program` spec row of `FormalRV/Examples/Pauli/Pauli.prog` (`pauliReq`), pins its binders,
+`requires`, `assumes` and `ensures` against the parse by `rfl`, and proves the source triple `pauli_correct` for
+the one-gate program `X(0)`, following the primer's `probe_correct` arm for arm. `pauli_pre_gives_dim_pos`
+derives the `0 < dim` that the triple needs from the precondition, and `pauli_pre_is_satisfiable` exhibits a
+witness. `FormalRV.Examples.Pauli.PPMSpecSat` uses the triple to discharge the `.qppm` obligation.
+
+The `.qppm` obligation takes the source triple as a hypothesis at each admitted point
+(`ppmSpecSat_of_denote_cEquiv`, `ppmSpecSat_of_resourceLocal`); proving it here means the obligation rests on
+no assumed `.prog` spec. The `none` in each pinned `Assertion` is its `err` field: every block is an exact
+claim, with no `within` bound.
+-/
+
 namespace FormalRV.Examples.Pauli
 
 open FormalRV.QParamSpec.QParamSpec
@@ -65,7 +38,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 
-/-! ## §1 THE SPEC, BOUND AS THE PARSE OF THE FILE -/
+/-! ## §1 The spec, bound as the parse of the file -/
 
 qparmspec_def pauliReq from "FormalRV/Examples/Pauli/Pauli.prog" for "program"
 
@@ -91,7 +64,7 @@ theorem pauli_ensures :
       = some ⟨.w (.ketE ((SExpr.lit 1).xor (SExpr.var "v"))
                         (Band.one Space.q (SExpr.lit 0))), none, []⟩ := rfl
 
-/-! ## §3 THE TRIPLE -/
+/-! ## §3 The triple -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`Pauli`'s PROGRAM SATISFIES THE SPEC ITS OWN FILE WRITES.**
@@ -158,7 +131,7 @@ theorem pauli_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h0 : 0 <
       show pad_u dim 0 (BaseUCom.bool_to_matrix (G 0)) = BaseUCom.proj 0 dim (G 0) from rfl,
       f_to_vec_proj_eq dim 0 h0 _ G rfl]
 
-/-! ## §4 THE PRECONDITION GIVES `0 < dim`, AND `pauli_correct` NEEDS IT
+/-! ## §4 The precondition gives `0 < dim`, and `pauli_correct` needs it
 
 `specTriple` is stated at every `dim`, but the `X` action needs wire `0` to EXIST.  The file's own
 `requires` supplies it — `0 < n ∧ n ≤ dim` — so this is not an extra assumption, it is the block's
@@ -178,7 +151,7 @@ theorem pauli_pre_gives_dim_pos (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
 
-/-! ## §5 RUNG 2 — `PauliSeq`, THE SPEC OF A **SEQUENCE**
+/-! ## §5 Rung 2 — `PauliSeq`, the spec of a sequence
 
 The obligation is now a TENSOR of two band writers, and the channel is a `Com.useq`.  `c_eval` is
 functorial over `useq`, so the two gate actions compose by rewriting twice — the spec-level image of

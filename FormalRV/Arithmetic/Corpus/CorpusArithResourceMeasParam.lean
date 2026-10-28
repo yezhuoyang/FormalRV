@@ -1,111 +1,50 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasParam —
-  **THE PARAMETRIC RESOURCE COLUMNS FOR `MeasuredAdder/MeasAdder.prog` — SEVEN ROWS
-  DISCHARGED, AND THE TWO AGGREGATE ROWS THAT `c9448205` LEFT BEHIND.**
-
-  ## §0a WHY THIS FILE IS **NOT** `CorpusArithResourceMeas.lean`
-
-  `FormalRV/Arithmetic/Corpus/CorpusArithResourceMeas.lean` **ALREADY EXISTS AND IS COMMITTED**
-  (`f802e3e2`, 176 lines).  It discharges three of the four repaired leaves —
-  `gidneyMeasFirstRev`, `gidneyMeasInteriorRev`, `measANDNRelease` — under the names
-  `gidneyMeasFirstRev_specCostOK` &c., over its own `prog_env mzG`, and it DEFERS
-  `gidneyMeasLastRev` on the `if i ≠ 0` guard.
-
-  Writing this file to that path would DESTROY that committed work.  It goes to a NEW path
-  instead.  This file is a strict superset in content: it re-derives those three rows and it
-  CLOSES the row that file deferred (§5d `gml_cost`, stated at `i = j+1`, plus
-  `gml_cost_at_zero_drops_a_CX` showing the guard is load-bearing).  Whoever lands this should
-  either merge the two or delete the older one by consumer count — NEITHER FILE IS IMPORTED BY
-  ANYTHING, so neither is built by `lake build`; both need an import line to enter the build graph.
-
-  ## §0b THE `CZ` DIAGNOSIS IS **NOT** NEW HERE — IT IS ALREADY IN THE `.prog`
-
-  `c9448205` (2026-08-24 19:46) repaired the four leaf rows 7→9, 6→8, 8→10, 5→7 and wrote the
-  diagnosis into `MeasAdder.prog` itself as a comment block: that the blocks counted `CZ` as ONE
-  gate, that the pricer charges THREE via `crzCost 0`, and that `crzCost` has its own filed defect
-  `crzCost-undercounts-by-one-rotation`.  §4 below does not DISCOVER that; it MACHINE-CHECKS what
-  that comment only asserts in prose, and it does so in a form that rules the alternatives OUT:
-
-    * `the_model_prices_a_CZ_at_three` — a BARE `Circ.CZ`, no `measure`, no `cif`, no gadget, no
-      `elabAt`, already prices `{ cliff := 3 }`.  `Circ.CZ a b` is *by definition*
-      `.ctrl a (.Rz b (.lit 0))` (`QParam/GateLang.lean:484`), so `costN? 0` takes
-      `.ctrl _ b => b.costN? (n+1)` into the `.Rz _ k` arm at `n = 1`, i.e.
-      `crzCost 0 = { cliff := 3 }`.
-    * `cif_is_a_pass_through` — `.cif _ b => if n == 0 then b.costN? 0 env aenv else none` charges
-      the conditioned body EXACTLY ONCE and multiplies nothing.  The measurement branch is
-      INNOCENT; `cif_over_three_X_costs_three` is the inhabited instance.
-    * `measure_charges_no_clifford` — the `measure` arm contributes `{ meas := 1 }` and no Clifford.
-    * `the_declared_clifford_basis_costs_one` — `X` / `CX` / `H` each cost 1, which is exactly the
-      basis `Cost.cliff`'s docstring declares (`-- X / CX / H`).  A `CZ` is not in that basis and
-      must be expressed in it.
-
-  ## §0c THE REPAIR WAS INCOMPLETE — **TWO AGGREGATE ROWS STILL CARRY THE OLD ARITHMETIC**
-
-  `c9448205`'s note reads *"These are the only four gadgets in `FormalRV/Arithmetic/` carrying a
-  `CZ`, which is why nothing else moved."*  The premise is true of DIRECT `CZ` occurrences; the
-  conclusion does not follow.  Three rows AGGREGATE those `CZ`s and were not updated:
-
-  | row | declared (still) | priced (§6) | gap |
-  |---|---|---|---|
-  | `gidneyMeasReverse` | `8*n − 3` | `10*n − 3` | `2n` |
-  | `gidneyAddMeasured` | `12*n − 6` | `14*n − 6` | `2n` |
-  | `measAdder` (program) | `12*n − 6` | inherits the above | `2n` |
-
-  §6 proves the two priceable ones AT ABSTRACT `n = N + 2` (the rows' own `requires 2 ≤ n`) and
-  refutes both parametrically — not at a sampled point.  The gap SCALES AS `2n`, one per `CZ`,
-  which is the prediction of the `CZ` diagnosis and of no story about `cif`.
-
-  THE ARITHMETIC IS EXHIBITED, NOT ASSERTED: the still-declared number is EXACTLY the sum of the
-  four leaves' PRE-repair values (`6 + 8*(n−2) + 7 = 8n − 3`) and the priced number is exactly the
-  sum of their REPAIRED values (`8 + 10*(n−2) + 9 = 10n − 3`).  The file is currently INTERNALLY
-  INCONSISTENT: its leaves say a measurement gadget costs 8/10/9 Cliffords, its wrapper still sums
-  them as 6/8/7.
-
-  AND ONLY ONE KEY IS WRONG IN EACH.  `*_specCostOK_at_the_priced_cost_less_two_per_CZ` proves
-  the parsed block IS satisfied once `clifford` drops by `2n`: `toffoli`, `t`, `rot` and `meas`
-  already agree with the pricer.  The repair is two numbers, stated as a theorem so it cannot be
-  mistaken for a rewrite of the row.  NOTHING HERE EDITS THE `.prog`.
-
-  `measAdder` carries the identical shortfall (its body is `gidneyAddMeasured(n, 0) @ id()` and
-  it copies the block verbatim) but is NOT statable as a row: it is a `program` block, and
-  `prog_env` binds GADGETS only — `#eval` over the bound env returns the twelve gadgets and no
-  `measAdder`.  A STATEMENT-SHAPE deferral on top of a refuted number.  (Separately: `measAdder`
-  passes `cb = 0` while `gidneyAddMeasured` requires `3*n ≤ cb`, unsatisfiable for `n ≥ 1` — a
-  `requires` problem for whoever owns that text, not a resource one.)
-
-  ## §0d WHAT IS DISCHARGED — 7 rows, all six pieces each
-  `finalCxCascade` (PARAMETRIC, `cost_unrollAsc_const`), `gidneyForwardProp` (PARAMETRIC,
-  `cost_unrollAsc_head_rest`), `gidneyForward` (PARAMETRIC, `cost_seq`), and the four repaired
-  leaves.  Plus §6's two priced-but-refuted aggregate rows.
-
-  NO NEW LOOP INDUCTION.  Every loop goes through `Grover.cost_unrollAsc_const` or
-  `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest` — both instances of `Core.Ledger.unrollAsc` /
-  `unrollAsc_head_rest`, the ONE rail — and every `⨾` through `Grover.cost_seq`.  There is no
-  `induction` and no `Nat.rec` anywhere in this file.
-
-  `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas
-  (`QParamSpec/QParamMeaning.lean:728`).  `ops`, `qubits`, `depth`, `toffdepth`, `width` dispatch
-  to `True`.  The `trivial`s below are one per line so that stays visible: those keys are
-  DECORATION, not claims.  In particular `depth` was NOT moved by `c9448205` and NO theorem here
-  constrains it.
-
-  FUEL MUST BE A NUMERAL wherever a call is inlined; `env` is quantified instead, which is the
-  stronger claim.  `finalCxCascade`'s cell is a bare primitive, so §3a survives symbolic fuel
-  (`F+8`).  And a `some` from `Circ.cost?` PROVES full descent: `costN?`'s `.call` arm is `none`
-  (`GateLang.lean`), so an un-inlined call cannot read as a silent zero.
-
-  THE `@ id()` ON A GADGET CALL PARSES TO `MapExpr.gen (GExpr.var "#i")`, **not** `MapExpr.idM`.
-  Inside a loop cell you must transcribe `gen`; at the outer call site both elaborate to the same
-  circuit.  Getting this wrong yields a term mismatch that reads like a wrong cost.
-
-  `Nat.add 0 k` does NOT reduce at symbolic `k`, so every cell pin is stated at `0 + k` — the
-  shape `FormalRV.QParam.unrollAsc` actually emits.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
-import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.Examples.MeasAdder.Resource
+
+/-!
+# Parametric resource columns of `MeasAdder.prog`, with two refuted aggregate rows
+
+This module prices the gadgets of `FormalRV/Examples/MeasAdder/MeasAdder.prog`, bound through its own
+`prog_env mmG`, and discharges `specCostOK` for seven rows: the parametric `finalCxCascade`,
+`gidneyForwardProp` and `gidneyForward` (`fcc_specCostOK`, `gfp_specCostOK`, `gfwd_specCostOK`),
+through `cost_unrollAsc_const`, `cost_unrollAsc_head_rest` and `cost_seq` with no new loop
+induction, and the four measurement leaves `measANDNRelease`, `gidneyMeasFirstRev`,
+`gidneyMeasInteriorRev` and `gidneyMeasLastRev` at their repaired Clifford counts 7, 9, 10 and 8,
+the last stated at `i = j+1` because its `if i ≠ 0` guard drops a CX at `i = 0`
+(`gml_cost_at_zero_drops_a_CX`). §4 isolates the cause of the repair: the pricer charges a bare
+`CZ` three Cliffords (`the_model_prices_a_CZ_at_three`), while `cif` passes its body through once
+(`cif_is_a_pass_through`) and `measure` charges no Clifford. Two aggregate rows are refuted at
+abstract `n`: `gidneyMeasReverse` declares `8*n − 3` Cliffords but prices at `10*n − 3`, and
+`gidneyAddMeasured` declares `12*n − 6` but prices at `14*n − 6` (`gmr_refutes_the_priced_cost`,
+`gam_refutes_the_priced_cost`, with the price in `gam_cost`); the declared numbers are the sums of
+the leaves' pre-repair values, and `gmr_specCostOK_at_the_priced_cost_less_two_per_CZ` shows that
+`clifford` is the only wrong key. The keys `ops`, `qubits`, `depth`, `toffdepth` and `width` are not
+constrained by `specCostOK`.
+
+## The `CZ` price
+
+`Circ.CZ a b` is by definition `.ctrl a (.Rz b (.lit 0))`, so `costN?` reaches the `.Rz` arm under
+one control and charges `crzCost 0 = { cliff := 3 }`. The Clifford basis of `Cost.cliff` is
+`X`/`CX`/`H`, each costing one (`the_declared_clifford_basis_costs_one`); a `CZ` is charged its
+expansion into that basis. The refuted gaps scale as `2n`, one per `CZ`: the declared numbers are
+the sums of the pre-repair leaf values (`6 + 8*(n−2) + 7 = 8n − 3`), the priced ones the sums of
+the repaired values (`8 + 10*(n−2) + 9 = 10n − 3`).
+
+The `measAdder` program block (`gidneyAddMeasured(n, 0) @ id()`, copying that block's resource line)
+carries the same shortfall but cannot be stated as a row here, because `prog_env` binds gadgets only.
+Separately, it passes `cb = 0` while `gidneyAddMeasured` requires `3*n ≤ cb`, which no `n ≥ 1`
+satisfies. No theorem here edits the `.prog`.
+
+## Proof conventions
+
+* Fuel is a numeral wherever a call is inlined; `env` is quantified instead. A `some` from
+  `Circ.cost?` proves full descent, since `costN?`'s `.call` arm is `none`.
+* `@ id()` on a gadget call parses to `MapExpr.gen (GExpr.var "#i")`, not `MapExpr.idM`; inside a
+  loop cell the `gen` form must be transcribed, or the term mismatch reads like a wrong cost.
+* `Nat.add 0 k` does not reduce at symbolic `k`, so every cell pin is stated at `0 + k`, the shape
+  `FormalRV.QParam.unrollAsc` emits.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceMeasParam
@@ -120,7 +59,7 @@ open FormalRV.QParam
 prog_env mmG from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 qparmspec_defs mmGD from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
-/-! ## §2 THE LOOP CELLS -/
+/-! ## §2 The loop cells -/
 
 /-- `finalCxCascade`'s cell: a bare `CX` at two index expressions. -/
 abbrev fccCell : Circ :=
@@ -164,7 +103,7 @@ theorem gfp_rest_cell17 (k : Nat) (env : List (String × Nat)) :
 
 /-! ## §3 THE THREE STRUCTURAL ROWS — all six pieces each -/
 
-/-! ### §3a `finalCxCascade` — PARAMETRIC, `clifford = n`, one `cost_unrollAsc_const` -/
+/-! ### §3a `finalCxCascade` — parametric, `clifford = n`, one `cost_unrollAsc_const` -/
 
 qparmspec_def fccR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "finalCxCascade"
 
@@ -251,7 +190,7 @@ theorem gfp_resource_is_the_parse :
 theorem gfp_resource_is_not_empty : gfpR.resource ≠ [] := by
   rw [gfp_resource_is_the_parse]; simp
 
-/-- THE PRICED PARSE.  `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest` at §2's two cells — itself an
+/-- THE PRICED PARSE.  `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest` at §2's two cells — itself an
     instance of `Core.Ledger.unrollAsc_head_rest`, so this is the ONE traversal. -/
 theorem gfp_cost (M : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mmG [] 16 env
@@ -260,7 +199,7 @@ theorem gfp_cost (M : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] 14 (("i", 0+k) :: env) gfpCell)
           (M+1)).costN? 0 env [] = _
-  rw [FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest env [] 0
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest env [] 0
         { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 }
         { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 }
         (g := fun k => FormalRV.QParam.elabAt mmG [] 14 (("i", 0+k) :: env) gfpCell)
@@ -666,7 +605,7 @@ theorem gml_refutes_the_pre_repair_six (F : Nat) (c : Ctx) :
   gml_refutes_a_wrong_clifford F c _ (by decide)
 
 
-/-! ## §6 THE TWO ROWS THE REPAIR MISSED — refuted AT ABSTRACT `n`, not at a sample -/
+/-! ## §6 The two rows the repair missed — refuted at abstract `n`, not at a sample -/
 
 /-! ### §6a `gidneyMeasReverse` — declared `8*n − 3`, priced `10*n − 3` -/
 
@@ -840,7 +779,7 @@ theorem gfp_cost19 (M : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] 17 (("i", 0+k) :: env) gfpCell)
           (M+1)).costN? 0 env [] = _
-  rw [FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest env [] 0
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest env [] 0
         { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 }
         { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 }
         (g := fun k => FormalRV.QParam.elabAt mmG [] 17 (("i", 0+k) :: env) gfpCell)
@@ -973,7 +912,7 @@ theorem gam_declared_is_forward_plus_cascade_plus_the_OLD_reversal (n : Nat) (hn
     (3*n - 3) + n + (8*n - 3) = 12*n - 6 := by omega
 
 
-/-! ## §7 EVERY NEGATIVE CONTROL, INHABITED AT A CONCRETE `Ctx`.
+/-! ## §7 Every negative control, inhabited at a concrete `Ctx`.
 
 A control whose hypothesis no context satisfies refuses NOTHING.  Each pair below is stated at the
 SAME `c`: the priced cost is PROVABLE and the wrong cost is REFUTABLE, so the column genuinely
@@ -1017,7 +956,7 @@ example : specCostOK gmlR mmGD 64 (cN 0) { t := 0, toff := 0, cliff := 8, rot :=
 example : ¬ specCostOK gmlR mmGD 64 (cN 0) { t := 0, toff := 0, cliff := 6, rot := 0, meas := 1 } :=
   gml_refutes_the_pre_repair_six 64 (cN 0)
 
-/-! ### §7b THE TWO REFUTATIONS AT A CONCRETE `n = 5`, AND THE `False` MADE EXPLICIT. -/
+/-! ### §7b The two refutations at a concrete `n = 5`, and the `False` made explicit. -/
 
 example : ¬ specCostOK gmrR mmGD 64 (cN 5)
     { t := 0, toff := 0, cliff := 47, rot := 0, meas := 5 } :=

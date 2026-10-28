@@ -1,10 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopLowering
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveRecordSummary
 
-/-! Recursive record summaries for the actual accepted retained-loop producer. Initial
-readiness, iteration conditions, resource ordering and exact histories are derived from the
-same checked lowering result. The summary records execution relative to an actual input
-cursor, so it composes without inventing or supplying a measurement history. -/
+/-!
+# Recursive record summaries of retained loops
+
+This module gives recursive record summaries for the actual accepted retained-loop producer (`summary`,
+`execution`, `execution_context`). Initial readiness, iteration conditions, resource ordering and exact
+histories are derived from the same checked lowering result. The summary records execution relative to an
+actual input cursor, so it composes without inventing or supplying a measurement history.
+-/
+
 namespace FormalRV.Compile.ScopedLoopRecursiveRecords
 
 open TranslationValidation (Environment)

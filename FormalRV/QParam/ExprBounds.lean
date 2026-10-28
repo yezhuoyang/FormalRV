@@ -2,10 +2,14 @@ import FormalRV.QParam.EmbedIsAMap
 import FormalRV.Verifier.ProofGate
 
 /-!
-Conservative bounds for the existing natural-valued parameter expressions.
-Successful bounds eliminate one loop binder while preserving every independent
-expression verbatim. The evaluation theorem uses the existing `GExpr.eval`.
-It does not define circuit semantics or certify a resource allocator.
+# Conservative loop-binder bounds for parameter expressions
+
+This module gives conservative bounds for the existing natural-valued parameter expressions.
+`upperBound` eliminates one loop binder by a ceiling over the iterations `k < hi`, preserving every
+independent expression verbatim (`upperBound_of_not_free`); a successful bound no longer mentions the
+binder (`upperBound_not_free`) and bounds every iteration (`upperBound_spec`, `upperBound_eval_le`). The
+evaluation theorem uses the existing `GExpr.eval`. The module does not define circuit semantics or
+certify a resource allocator.
 -/
 
 set_option autoImplicit false

@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.Basics
 
+/-!
+# Full-state row of `geSubRunway` from its callees' rows
+
+This module parses the `geSubRunway` gadget of `GE2021.prog` (`rwSub`) and proves its row from its five
+callees' rows only: complement the upper part, copy the runway into the work band, add, uncopy and
+complement again, so the upper part loses the runway value modulo `2^n` (`ones_add_ones`, `sub_word`,
+`sub_action`). `valN_modSub` reads the parser's `(a - b) % m` with a signed difference; the results are
+`sub_parsedCall` and `sub_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

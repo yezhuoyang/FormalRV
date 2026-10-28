@@ -1,22 +1,18 @@
-/-
-  FormalRV.PauliRotation.Correctness.Assembly
-  ───────────────────────────────
-  D5, THE ASSEMBLY — the dictionary leg CLOSED:
-
-      `seqDenote n (gateRots g) = gphase g • applyMat n g`
-
-  for EVERY Gate-IR program `g` (distinct operands, within width): the
-  compiled rotation sequence denotes the gate's Boolean semantics
-  (`Gate.applyNat`) as a matrix, with the explicit global phase `gphase g`
-  (a product of the per-gate constants `−i`, `e^{iπ/4}`, `−e^{−iπ/8}`).
-
-  Composing with the verified scheduler (`gateRotSchedule_denote`) gives the
-  capstone `gateRotSchedule_applyNat`: the PARALLELIZED rotation program of
-  any arithmetic gadget means exactly the gadget's semantics — the
-  compile → schedule → denote → applyNat chain with no specification seam.
--/
 import FormalRV.PauliRotation.Correctness.CCXRow
 import FormalRV.PauliRotation.Gadgets.CuccaroAdder
+
+/-!
+# Assembly of the gate dictionary: compiled rotations denote the Gate semantics
+
+This module proves `gateRots_denote_applyNat`: for every Gate-IR program `g` with distinct operands
+(`opsOK g = true`) within width `n`, `seqDenote n (gateRots g) = gphase g • applyMat n g`, so the
+compiled rotation sequence denotes the gate's Boolean semantics `Gate.applyNat` as a matrix, up to
+the explicit global phase `gphase g` (a product of the per-gate constants `−i`, `e^{iπ/4}` and
+`−e^{−iπ/8}`). The supporting lemmas are `applyMat_I`, `applyNat_realized` and `applyMat_seq`.
+Composing with the scheduler theorem `gateRotSchedule_denote` gives `gateRotSchedule_applyNat`: the
+parallelized rotation program of a gadget denotes the gadget's Boolean semantics, and
+`cuccaroRot_applyNat_4` instantiates it at the 4-bit Cuccaro adder.
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -171,7 +167,7 @@ theorem applyMat_seq (n : Nat) (g₁ g₂ : FormalRV.Framework.Gate)
   · intro hmem
     exact absurd (Finset.mem_univ _) hmem
 
-/-! ## §4. THE ASSEMBLY. -/
+/-! ## §4. The assembly. -/
 
 /-- **THE DICTIONARY LEG, CLOSED**: every Gate-IR program's compiled
 rotation sequence denotes the gate's Boolean semantics, with the explicit

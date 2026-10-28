@@ -3,10 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLower2
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBand
 
 /-!
-The parsed call `gApproxModexp(cb)` lowers to its body's lowering — the mask, the prime loop,
-the tail — at any environment agreeing with the caller's values off the record base.
-The tail's own lowering is read at the environment binding its record base; its closure reads
-only its parameters, so the environments elaborate it alike, and its elaboration is ground.
+# Lowering the mask and the tail of the approximate modexp
+
+This module lowers the pieces of the parsed call `gApproxModexp(cb)`, whose body is the mask, the prime
+loop and the tail, at any environment agreeing with the caller's values off the record base.
+`scatter_lower` lowers the parsed call `scatterBand()` to its band of Hadamards at any environment. The
+tail's own lowering (`tail_lower'`) is read at the environment binding its record base; its callee
+closure `RT` reads only its parameters (`RT_closed`), so the environments elaborate it alike, and its
+elaboration is ground (`tail_ground`).
 -/
 
 set_option autoImplicit false

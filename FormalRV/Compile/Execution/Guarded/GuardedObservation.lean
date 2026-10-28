@@ -2,10 +2,13 @@ import FormalRV.Compile.Execution.Guarded.GuardedPreparationCursor
 import FormalRV.Compile.Execution.ObservedPreparationExecution
 
 /-!
-Branch-dependent observation for retained guards. Quantum decoding depends on the active
-source-to-physical addresses, not the compiler's reservation counter. A skipped guard can
-therefore reserve all its syntactic allocations while preserving the source-visible state.
-The composition lemmas retain each branch's own cursor and newest-writer record map.
+# Branch-dependent observation for retained guards
+
+This module defines branch-dependent observation for retained guards. Quantum decoding depends on the active
+source-to-physical addresses, not the compiler's reservation counter (`observe`, `observe_reserve`,
+`reserve_physical`), so a skipped guard can reserve all its syntactic allocations while preserving the
+source-visible state. The composition lemmas (`simulates_skip`, `simulates_seq`, `simulates_guard`) retain
+each branch's own cursor and newest-writer record map.
 -/
 
 namespace FormalRV.Compile.GuardedObservation

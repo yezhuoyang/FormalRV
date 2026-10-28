@@ -1,19 +1,21 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Unloop2LoopValue —
-  **`Gidney2025.prog`'s RECURSIVE `pyUnloop2At` EVALUATES TO THE `unloop2StepNat` FOLD.**
-
-  The mirror of `Semantic/Loop2LoopValue.lean`, and simpler in one respect: the forward lane needed
-  `clv + kv ≤ Dv` to keep `gLoop2Step_value`'s own `cl ≤ n` alive at every level, because its index
-  DESCENDS towards `cl`.  Here the index ASCENDS from `cl`, so `cl ≤ cl + t` is trivial and the
-  statements below carry NO side condition at all.
-
-  THE FUEL IS THE SAME `2*k + F + 5`: `pyUnloop2At` is a recursive `define`, costing two per level
-  on top of `unloop2Step`'s four.  Past the fuel `evalF`'s `.app` arm returns `0` and the clause is
-  a different, silently satisfiable claim.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
+
+/-!
+# Recursive pyUnloop2At as the unloop2StepNat fold
+
+This module shows that the program's recursive `pyUnloop2At` evaluates to the `unloop2StepNat` fold, as the
+mirror of `Loop2LoopValue`. `gPyUnloop2At_lookup` and `gPyUnloop2_lookup` pin the parsed defines,
+`gPyUnloop2At_value` shows that `pyUnloop2At(k, D, cl, md, x0)` is the `k`-prefix of the fold, and
+`gPyUnloop2_value` that `pyUnloop2(D, cl, md, x0)` is the full `D-cl`-trip fold, at index `cl+t` on trip `t`.
+
+## Side conditions and fuel
+
+The forward lane needs `clv + kv ≤ Dv` to keep `gLoop2Step_value`'s own `cl ≤ n` alive at every level, because
+its index descends towards `cl`. Here the index ascends from `cl`, so `cl ≤ cl + t` is trivial and the
+statements carry no side condition. The fuel is the same `2*k + F + 5`: `pyUnloop2At` is a recursive `define`,
+costing two per level on top of `unloop2Step`'s four. Past the fuel `evalF`'s `.app` arm returns `0` and the
+clause is a different, silently satisfiable claim.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -26,7 +28,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.Loop2Arith (unloop2StepNat gUnloop2Step_value)
 
-/-! ## §1 THE PARSE, PINNED
+/-! ## §1 The parse, pinned
 
 READ OFF THE PARSE.  The source writes TWO equations; the parser folds them into ONE body guarded
 by `iteCmp .eq k 0`, with the recursive argument spelled `k - 1` and the index `clW + (k - 1)`. -/
@@ -51,7 +53,7 @@ theorem gPyUnloop2_lookup :
            SExpr.var "md", SExpr.var "x0"] :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ## §2 THE RECURSION, EVALUATED -/
+/-! ## §2 The recursion, evaluated -/
 
 /-- **`pyUnloop2At(k, D, cl, md, x0)` IS THE `k`-PREFIX OF THE `unloop2StepNat` FOLD.**
 
@@ -130,7 +132,7 @@ theorem gPyUnloop2At_value :
         ((List.range k).foldl (fun y t => unloop2StepNat clv mdv y (clv + t)) x0v)
         (clv + k) (vcl _) (vmd _) hrec (vN _) (by omega)
 
-/-! ## §3 `pyUnloop2` — WHAT `gUnloop2`'s `assumes`/`ensures` PAIR RESTS ON -/
+/-! ## §3 `pyUnloop2` — what `gUnloop2`'s `assumes`/`ensures` pair rests on -/
 
 /-- **`pyUnloop2(D, cl, md, x0)` IS THE FULL `D-cl`-TRIP FOLD**, at index `cl+t` on trip
 `t` — exactly the order and index `Unloop2Row`'s state column runs. -/

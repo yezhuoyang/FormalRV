@@ -5,10 +5,24 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.RelaxedBasicSetting
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
+/-!
+# QPE success and the parametric Shor theorem at the relaxed setting
+
+This module re-proves the QPE chain under `BasicSettingRelaxed`, which uses only `N ≤ 2^n` from the
+setting: the extraction lemmas `BasicSettingRelaxed_a_pos` … `BasicSettingRelaxed_N_pos`, then
+`qpe_semantics_measurement_eq_from_lsb_relaxed`, `QPE_MMI_correct_from_Shor_orbit_state_relaxed`,
+`QPE_MMI_correct_assuming_orbit_factorization_relaxed`,
+`QPE_MMI_correct_modulo_qpe_semantics_relaxed` and `QPE_MMI_correct_relaxed`. `shor_bound_of_peak`
+states the success-probability assembly once over an abstract per-outcome probability `P` (the
+`s_closest` injectivity step, the totient count and the Euler bound do not depend on the object),
+and `Shor_correct_var_relaxed` is its instance: `probability_of_success ≥ κ/(log₂ N)⁴` for any
+well-typed `ModMulImpl` family.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 83 — Relaxed QPE_MMI chain. -/
+/-! ## Relaxed QPE_MMI chain. -/
 
 /-! ### Task 2 — Lower-sizing extraction lemmas from BasicSettingRelaxed. -/
 
@@ -206,11 +220,6 @@ theorem QPE_MMI_correct_relaxed
   apply QPE_MMI_correct_modulo_qpe_semantics_relaxed a r N m n anc k f
     h_basic_r h_mmi h_wt h_k_lt
   exact qpe_semantics_measurement_eq_from_lsb_relaxed a r N m n anc k f h_basic_r h_mmi h_wt
-
-/-! ### Task 7 — Fully relaxed parametric Shor theorem.
-
-Re-proves the body of `Shor_correct_var_conditional` with sub-lemma
-calls replaced by their `_relaxed` variants. -/
 
 /-! ### Task 7a — the SAME assembly, OBJECT-GENERIC.
 

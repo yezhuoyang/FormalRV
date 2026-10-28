@@ -1,9 +1,13 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordPartition
 
 /-!
-Conditional branches of finite coherent families, with arbitrary amplitudes and repeated
-basis labels. The branch vectors keep their original scale. This is an algebraic adapter;
-the source parser and conditional row judgment are separate obligations.
+# Conditional branches of finite coherent families
+
+This module computes the conditional branches of finite coherent families with arbitrary amplitudes and
+repeated basis labels; the branch vectors keep their original scale. The results are
+`projector_family`, `branch_vector`, `branch_family`, `branch_sum`, `weighted_branches_classical` and
+`select_weighted_branches`. This is an algebraic adapter; the source parser and the conditional row
+judgment are separate obligations.
 -/
 
 set_option autoImplicit false

@@ -1,12 +1,17 @@
-/-
-  FormalRV.Arithmetic.ModMult.Internal.QStart
-  ─────────────────────────────────────────────────
-  q_start-PARAMETRIC infrastructure: ports of the gate chain
-  (`SQIRModMultDef.lean`) and the input encoding to a free workspace offset
-  `q_start`, plus the multiplier-bit install helpers. Consumed only by the
-  prefix-invariant correctness proofs. No proofs.
--/
 import FormalRV.Arithmetic.ModMult.ModMultDef
+
+/-!
+# Workspace-offset (`q_start`) ports of the modular multiplier
+
+This module ports the modular multiplier's gate chain and input encoding to a free workspace offset
+`q_start`: the multiplier-bit position `mult_control_idx_qstart`, the input state
+`mult_input_F_qstart`, the step, prefix and constant-multiplier gates `modmult_step_gate_qstart`,
+`modmult_prefix_gate_qstart` and `modmult_const_gate_qstart`, the accumulator-multiplier swap
+`modmult_swap_acc_mult_qstart`, and the in-place multiplier `modmult_inplace_candidate_qstart`. It
+also defines the multiplier-bit install helpers `install_mult_bits_skip_j` and
+`install_mult_bits_skip_j_qstart`. These are consumed by the prefix-invariant correctness proofs;
+the module contains definitions only.
+-/
 
 namespace FormalRV.Arithmetic
 

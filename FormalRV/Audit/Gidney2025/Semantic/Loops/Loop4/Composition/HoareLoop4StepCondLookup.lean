@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictPairs
 
 /-!
-Fourth-loop step: the conditional second lookup on the flag record, after the add-back and the
-flag readout, through the parsed lookup row on the retained pair-sum marginal.
+# Fourth-loop step: conditional second lookup on the flag record
+
+This module carries the fourth-loop step's conditional second lookup on the flag record, after the add-back
+and the flag readout, through the parsed lookup row on the retained pair-sum marginal. `cond_lookup_branch`
+and `lookup2_after_addback` are the main results; `addback_readout_off` shows that the add-back and readout
+keep the incoming label away from the accumulator and the step's add-back records.
 -/
 
 set_option autoImplicit false

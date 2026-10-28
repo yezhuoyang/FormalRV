@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2CallCost
 import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2Resource
 
-/-! Bind all five parsed resource claims to the actual substituted step call. -/
+/-!
+# Third-loop A2 repair: the resource claims at the substituted call
+
+This module proves `column`: all five parsed resource claims of the third-loop step hold of the actual
+substituted step call, combining the call price of `HoareLoop3A2CallCost` with the source binding of
+`HoareLoop3A2Resource`.
+-/
 
 set_option autoImplicit false
 

@@ -2,8 +2,13 @@ import FormalRV.Compile.Register.Cursor.CursorOrdinarySemantics
 import FormalRV.Compile.Register.Cursor.CursorObservationFamily
 import FormalRV.Compile.Execution.Dynamic.DynamicReplaySimulation
 
-/-! Generate the ordinary local replay law with the canonical source algebra and the generated
-address-indexed quantum observation. The postcondition uses the actual newest record binding. -/
+/-!
+# Ordinary local replay with the cursor observation
+
+This module proves `correct`, the ordinary local replay law with the canonical source algebra and the
+generated address-indexed quantum observation. The postcondition uses the actual newest record binding.
+-/
+
 namespace FormalRV.Compile.CursorOrdinaryReplay
 
 open FormalRV.QParamPPM

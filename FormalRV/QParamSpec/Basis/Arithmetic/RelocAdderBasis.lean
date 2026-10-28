@@ -1,27 +1,19 @@
-/-
-  FormalRV.QParamSpec.Basis.RelocAdderBasis — **THE SEPARATED-BAND ADDER, SHARED.**
-
-  `relocAdder`, `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ` and `cuccaroUMA` are
-  **BYTE-IDENTICAL** in `CainXu2026.prog` and `GE2021.prog`.  This module holds everything
-  about them that does not mention a gadget table, so the second paper costs seven `rfl`s rather
-  than a second copy of 530 lines.  A paper lane must never import another paper lane; a SHARED
-  rail module is how two papers reuse one proof.
-
-  WHAT IS HERE: the transport from the prior design's INTERLEAVED Cuccaro to the corpus's
-  SEPARATED bands (§12–§12b), the two `Gate` families the `.prog` cells denote (§12c), the action
-  bridge (§12d), and the encoding facts the row reads (§12e).
-
-  THE LOWERINGS ARE NOT HERE and cannot be: they are `rfl` about a PARTICULAR gadget table.
-  §12c′ below states them over an arbitrary `genv` with those `rfl`s as hypotheses, which is the
-  honest split — everything a lane must supply is a fact about its own parse.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 -- the SEPARATED-band adder and the register-decode bridge.  Both are `#verify_clean` where they
 --   live; re-proving either here would be a second rail.
 import FormalRV.Arithmetic.Adder.RelocatedTransport
 import FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
+
+/-!
+# Shared separated-band ripple adder
+
+This module proves the parts of `relocAdder`, `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ` and
+`cuccaroUMA`, which `CainXu2026.prog` and `GE2021.prog` share, that mention no gadget table. It
+transports the interleaved Cuccaro adder to separated bands (`relocate_cuccaro_trip`,
+`relabel_majChain_eq_headGate`), defines the `Gate` families the cells denote (`relocMajGt`,
+`relocUmaGt`) with the action bridge `relocAdder_applyNat`, and gives the encoding facts a row reads
+(`encReloc_decodes`). The lowerings are stated over an arbitrary gadget table (`relocAdder_lower_gen`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -36,7 +28,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §12 `relocAdder` — THE PRIOR DESIGN ALREADY PROVES ITS ARITHMETIC
+/-! ## §12 `relocAdder` — the prior design already proves its arithmetic
 
 **A CORRECTION TO THIS LANE'S OWN RECORD.**  It was written down that `relocAdder` needed the
 Cuccaro correctness RE-DERIVED, because `FormalRV/Arithmetic/Cuccaro/` proves the INTERLEAVED
@@ -424,7 +416,7 @@ theorem encReloc_setAt (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBa
     exact (encReloc_carry n accBase addBase x y hv).symm
   · simp only [beq_iff_eq, if_neg hw]
 
-/-! ### §12c′ THE LOWERING, OVER AN ARBITRARY GADGET TABLE
+/-! ### §12c′ The lowering, over an arbitrary gadget table
 
 **THE SEVEN HYPOTHESES BELOW ARE EACH `rfl` AT A CONCRETE `genv`, AND THAT IS THE WHOLE POINT.**
 A lowering is a fact about a PARTICULAR gadget table — `elabAt genv … (Circ.call "cuccaroMAJ" …)`
@@ -603,6 +595,3 @@ theorem relocAdder_lower_gen {aenv : ArrEnv}
 
 
 end FormalRV.QParamSpec.BasisRelocAdder
-
--- reparse-2026-08-29
-

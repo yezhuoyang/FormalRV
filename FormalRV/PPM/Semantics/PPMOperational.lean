@@ -1,57 +1,24 @@
-/-
-  FormalRV.Framework.PPMOperational — operational
-  semantics of Pauli-Product Measurement on stabilizer
-  states via the Gottesman update algorithm.
-
-  ## Stabilizer states
-
-  An n-qubit stabilizer state is specified (up to global
-  phase) by a list of n commuting `PauliString` generators
-  whose group does not contain `-I`.  The state itself is
-  the unique simultaneous +1 eigenvector of all generators.
-
-  Examples:
-    * |+⟩  ↔ stabilizer { +X }       (1 qubit, 1 generator)
-    * |0⟩  ↔ stabilizer { +Z }
-    * |Bell⟩ ↔ stabilizer { +XX, +ZZ } (2 qubits, 2 generators)
-    * |H⟩  ↔ stabilizer { +XZ, +ZX } (the H-magic state)
-
-  ## Gottesman PPM update
-
-  When we measure the Pauli string `P` on a stabilizer state
-  with generators `g_1, …, g_n`:
-
-  **Case A** — `P` commutes with every `g_i`.  Then `±P` is
-  already in the stabilizer group; the measurement outcome
-  is deterministic.  The post-measurement state has the same
-  stabilizer.
-
-  **Case B** — there is some `g_i` with `{P, g_i} = 0`.
-  Choose the first such `g_i`.  For every OTHER generator
-  `g_j` (j ≠ i) that also anticommutes with `P`, replace
-  `g_j` with `g_j · g_i` (which now commutes with `P`).
-  Then replace `g_i` itself with `P` (for +1 outcome) or
-  `-P` (for -1 outcome).
-
-  This is the standard Gottesman algorithm, decidable in
-  pure Bool / Nat / List.
-
-  ## Post-condition theorems
-
-  After `apply_PPM_pos`:
-    1. `P` (with phase +) is in the new stabilizer.
-    2. All generators in the new state pairwise commute.
-
-  After `apply_PPM_neg`:
-    1. `-P` is in the new stabilizer.
-    2. All generators pairwise commute.
-
-  Theorems closed on concrete instances by `decide`.
-
-  No Mathlib.  Pure Bool / Nat / List.  Decidable.
--/
-
 import FormalRV.PPM.Syntax.PauliSemantics
+
+/-!
+# Gottesman update semantics of Pauli-product measurement
+
+This module represents a stabilizer state as a list of `PauliString` generators (`StabilizerState`,
+with the checks `valid_length`, `valid_commuting` and `valid`) and defines the Gottesman update for
+measuring a Pauli `P`. If `P` commutes with every generator the state is unchanged; otherwise
+`find_anticommuting` picks the first anticommuting generator, every other anticommuting generator is
+multiplied by it, and it is replaced by `P` (`apply_PPM_pos`) or `-P` (`apply_PPM_neg`). On concrete
+one-qubit and Bell-state examples, `decide` proves the post-measurement stabilizers and that
+validity is preserved (`PPM_preserves_validity_plus_Z`, `PPM_preserves_validity_bell_Z1`); no
+parametric theorem is proved here.
+
+A state on `n` qubits is read, up to global phase, as the joint `+1` eigenvector of `n` commuting generators
+whose group excludes `-I`, for example `|0⟩ ↔ {+Z}`, `|+⟩ ↔ {+X}` and the Bell state `↔ {+XX, +ZZ}`. `valid`
+checks only generator length and pairwise commutation, not independence or the `-I` condition. When `P`
+commutes with every generator, `±P` is already in the stabilizer group and the outcome is determined; both
+`apply_PPM_pos` and `apply_PPM_neg` then return the state unchanged without checking that the requested
+outcome is the possible one.
+-/
 
 namespace FormalRV.Framework.PPMOp
 

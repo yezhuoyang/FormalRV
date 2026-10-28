@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Layout
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3StepParams
 
-/-! The actual third-loop call syntax and evaluated arguments, independent of
-which semantic row its caller consumes. -/
+/-!
+# Third-loop call syntax and evaluated arguments
+
+This module gives the actual third-loop call syntax and evaluated arguments, independent of which semantic row
+its caller consumes. `statement` and `args` are the parsed call and its arguments (`source_shape`),
+`parentEnv` and `callEnv` the environments, and `argument_values` and `context_values` evaluate the arguments
+and the call context.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

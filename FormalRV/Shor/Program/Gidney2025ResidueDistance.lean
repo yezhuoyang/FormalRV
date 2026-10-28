@@ -1,16 +1,17 @@
-/-
-  FormalRV.Shor.Program.Gidney2025ResidueDistance: the cyclic distance `devNum T a b` of
-  `Gidney2025Residue` (the numerator of the paper's modular deviation `Δ_T(a - b)`), as a
-  distance on the circle of `T` points.
-
-  `devNum_cast` reads it as the smaller of the two integer residues of `a - b`; it depends on its
-  arguments modulo `T` only (`devNum_mod_left`, `devNum_mod_right`), is invariant under a common
-  shift (`devNum_add_left`), and is at most `|D|` whenever `a = b + D` up to a multiple of `T`
-  (`devNum_le_natAbs`).
--/
 import Mathlib.Tactic
 import FormalRV.Shor.Program.Gidney2025Residue
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Cyclic distance `devNum` on the residues modulo `T`
+
+This module studies the cyclic distance `devNum T a b` of `Gidney2025Residue`, the numerator of the
+paper's modular deviation `Δ_T(a - b)`, as a distance on the circle of `T` points. `devNum_cast`
+reads it as the smaller of the two integer residues of `a - b`; it is symmetric (`devNum_comm`),
+depends on its arguments modulo `T` only (`devNum_mod_left`, `devNum_mod_right`), is invariant under
+a common shift (`devNum_add_left`), and is at most `|D|` whenever `a = b + D` up to a multiple of
+`T` (`devNum_le_natAbs`).
+-/
 
 set_option autoImplicit false
 

@@ -130,7 +130,7 @@ one decision or one port:
   byte-identical to `FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec`, and two fresh generations of each paper
   (`prepare_qppm`) are identical.
 - `scripts/noise/noise_counts.py`: evaluates the `N_L`, `N_T` of a `noise` block; the Gidney2025 faithfulness ledger and
-  Cain-Xu notes name it. An evaluator: to be ported (`compiler/lib/noise_count.ml` prints the block).
+  Cain-Xu notes name it. An evaluator: to be ported (`compiler/lib/prog_to_qppm/noise_count.ml` prints the block).
 - `scripts/artifact_checks/check_artifact_canonical.py` with `scripts/emitters/CanonExprLines.lean`: is every printed
   expression its own normal form. The compiler lane decides whether `compiler/test/{canon_service_test,canon_sharing,qec_canonical_text}.ml`
   already carry the rule.

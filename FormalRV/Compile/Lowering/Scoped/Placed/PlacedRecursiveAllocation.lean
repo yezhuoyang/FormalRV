@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveLowering
 import FormalRV.Compile.Lowering.Scoped.Placed.PlacedControlReplay
 
-/-! Actual placed bands remain separated through both statically reserved choice arms.
-Environment transport changes administrative names without changing any reservation endpoint. -/
+/-!
+# Placed allocation readiness through recursive choices
+
+Actual placed bands remain separated through both statically reserved parameter-choice arms. This module
+proves readiness after the second arm (`second_ready`), at the join (`join_ready`) and for the whole recursive
+lowering (`ready`); `transport` shows that environment transport changes administrative names without changing
+any reservation endpoint.
+-/
+
 namespace FormalRV.Compile.PlacedRecursiveAllocation
 
 open ScopedSequenceRecords (State)

@@ -1,39 +1,36 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.ScatterBand — `scatterBand`, and the FIRST Σ row in this lane.
-
-  The whole block, as parsed:
-
-      gadget scatterBand[q: accBase + 3*maskBits + 2]():
-        for 0 ≤ b < maskBits:
-          H(accBase + 3*b + 1)
-
-      spec scatterBand:
-        requires   0 < maskBits ∧ (∀ k < maskBits . accBase + 3*k + 1 < dim)
-        assumes    {{ |0⟩_q[accBase+1, accBase + 3*maskBits + 1 : 3) }}
-        ensures    {{ Σ s < 2^maskBits . (1/sqrt(2^maskBits)) * |s⟩_q[…same band…] }}
-
-  **WHY THIS ROW NEEDED A RAIL CHANGE AND NOT A PROOF.**  `BasisRail` §14d's
-  `specTriple_of_hband` closes exactly this shape — but only for a CONTIGUOUS band, because
-  `Ex1_ParallelH`'s `bandAssign` reads membership as `base ≤ j ∧ j < base + n` and recovers the bit
-  index as `j - base`.  `Gidney2025.prog` lays every register out at STRIDE THREE, so no block
-  in this lane is contiguous and the whole file was unreachable from that rail.
-
-  `QParam.Ex1_HBandWires` now proves the band's linear algebra over an ARBITRARY distinct-wire
-  family and `Ex1_ParallelH` §4a DERIVES the contiguous case from it — one rail, not two — and
-  `BasisRail` §14d′ is the strided driver.  This file is the instantiation: a lowering and a row.
-
-  THE GADGET TAKES NO PARAMETERS.  `accBase` and `maskBits` are free in its body and come from
-  the CALLER's environment, so the lowering below is stated at an explicit `env`
-  (`gadget-body-free-names-are-silently-wrong-circuits` is about a free name with NO binding
-  anywhere; here the binding is the caller's, which is what `hA`/`hM` pin).
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticProof
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.HoarePrepLoops
 import FormalRV.QParamSpec.Hoare.SourceRows
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
 import FormalRV.QParamSpec.Hoare.Parsed
+
+/-!
+# Parsed `scatterBand` gadget and its lowering
+
+This module binds the mask gadget `scatterBand` to the program (`gScatterReq`), names its strided band
+`sbBand` as parsed, and proves `scatterBand_lower`: the parsed call lowers to the band of Hadamards
+`hBandComW` on the wires `accBase + 1 + 3*i`. The parsed row is the spectator-framed coherent family
+(`∀α`, `sb_binders`); the row itself is proved in `ScatterBandFramed.block`, which shares this band and
+lowering.
+
+## The parsed gadget
+
+    gadget scatterBand[q: accBase + 3*maskBits + 2]():
+      for 0 ≤ b < maskBits:
+        H(accBase + 3*b + 1)
+
+## The strided band
+
+`Gidney2025.prog` lays every register out at stride three, so no band in this lane is contiguous.
+`QParam.Ex1_HBandWires` proves the band's linear algebra over an arbitrary distinct-wire family,
+`Ex1_ParallelH` derives the contiguous case from it, and `BasisRail` §14d′ is the strided driver; this
+module instantiates it with a lowering.
+
+## Free names
+
+The gadget takes no parameters: `accBase` and `maskBits` are free in its body and come from the caller's
+environment, so the lowering is stated at an explicit `env` that binds them.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -55,19 +52,19 @@ qparmspec_def gScatterReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "
 theorem gScatterReq_is_a_full_triple :
     (gScatterReq.assumes.isSome && gScatterReq.ensures.isSome) = true := rfl
 
-/-! ## §1 THE BAND, AS PARSED -/
+/-! ## §1 The band, as parsed -/
 
 def sbLo : SExpr := (SExpr.var "accBase").add (.lit 1)
 def sbHi : SExpr :=
   ((SExpr.var "accBase").add ((SExpr.lit 3).mul (.var "maskBits"))).add (.lit 1)
 def sbBand : Band := .strided .q sbLo sbHi (.lit 3)
 
-/-- 2026-09-30: the parsed row is now the spectator-framed coherent family (`∀α`); its row is
-proved in `ScatterBandFramed.block`. The earlier basis-level pins and row theorems were
-removed; the band, the lowering and the basis-level action below are shared with it. -/
+/-- The parsed row is the spectator-framed coherent family (`∀α`); its row is proved in
+`ScatterBandFramed.block`. The band, the lowering and the basis-level action below are shared
+with it. -/
 theorem sb_binders : gScatterReq.binders = [("α", none)] := rfl
 
-/-! ## §2 THE LOWERING
+/-! ## §2 The lowering
 
 The cell is a bare `H` at a computed wire, so its lowering names the family and §14d′'s bridge
 does the rest.  The family is written `accBase + 1 + 3*i` (what the driver's `a + st*i` shape

@@ -1,108 +1,51 @@
-/-
-  FormalRV.QParam.Unitary — **THE MISSING ARROW: `BaseCom → BaseUCom`, MERGED INTO THE ONE PATH.**
-
-  ## The gap this closes, and the correction of record it forces
-
-  `FormalRV/QParam/NORM.md` §3 records the one gap that pushes people off the canonical path:
-
-    > **The known gap that pushes people off-path:** there is no `Com → BaseUCom` extractor, so a
-    > purely unitary circuit can currently only be spoken about through the density semantics. That
-    > single missing arrow is why unitary statements went elsewhere (`denoteU`, `toEGate`,
-    > `Circ.toGate`). Building it is a **merge** — it absorbs what those rails provided.
-
-  **CORRECTION OF RECORD — the premise is FALSE, and it is false in a way that made things
-  worse, not better.** The tree does not have zero `Com → BaseUCom` extractors. It has **TWO**,
-  in two different columns, and neither is reachable from `FormalRV/QParam/`:
-
-    1. `SignedBasis.comUnitary` (`Shor/ProgramAdapters/SignedCircBridge.lean:46`) — PARTIAL and
-       SOUND: `Option (BaseUCom dim)`, `none` exactly at `Com.meas`. Used by the GE2021 capstone.
-    2. `CircBaseComMeasFragment.flattenU` (`Semantics/BaseCom/CircBaseComMeasFragment.lean:57`) —
-       TOTAL and, on `Com.meas`, WRONG: it returns `BaseUCom.ID 0`, i.e. it silently asserts that
-       measurement is the identity channel. Its own module says so
-       (`without_measFree_the_target_is_the_identity`) and guards every use with `measFree`.
-
-  So the actual defect was never "no arrow" — it was "two arrows, no theorem between them, neither
-  one in the canonical location". That is the same shape as the sixteen-semantics problem one level
-  down, and it is why this module's FIRST theorem (§1.3, `comUnitary_eq_some_iff`) is the MERGE:
-
-      comUnitary C = some u   ↔   measFreeB C = true  ∧  u = flattenU C
-
-  ⇒ the partial extractor and the total-but-guarded one are the SAME FUNCTION wherever both are
-  defined, and `comUnitary`'s `Option` is exactly `flattenU`'s side condition. There is no
-  seventeenth semantics here, and now there provably cannot be a third extractor that differs.
-
-  ## WE DO NOT DEFINE A SECOND `comUnitary`
-
-  §1 `export`s the shipped one. It is NOT re-defined and NOT aliased: `NORM.md` §4 says in terms
-  that *"a new **name** for an existing rail is itself a violation"*, so the lane's proposed name
-  `comUnitary?` is deliberately NOT introduced — `FormalRV.QParam.comUnitary` IS
-  `FormalRV.Shor.ProgramAdapters.SignedBasis.comUnitary`, the same constant, and its four arms are
-  already exactly the four the lane specifies (`cskip ↦ SKIP`, `embedU u ↦ u`,
-  `useq a b ↦ seq <$> _ <*> _`, `meas ↦ none`).
-
-  ## THE POINT (§2): "this program is unitary" becomes a MATRIX statement
-
-  `c_eval` is a superoperator, so on the density rail the strongest thing sayable is
-  `c_eval C ρ = U ρ U†`. `Ex1_ParallelH.lean` records the cost of that as defect **D6**: a purely
-  unitary gadget had to re-derive `M ρ M†` by hand (`c_eval_hBandCom`, a bespoke induction) and
-  then needed a private `conj_pure` to get back to a vector. §2 removes both:
-
-      c_eval C (v * vᴴ) = (uc_eval u * v) * (uc_eval u * v)ᴴ
-
-  at ∀ vector `v` — the density channel of a measurement-free program IS the unitary acting on the
-  ket. `uc_eval u * v` is a matrix product; nothing about it mentions a density operator. D6's
-  "bespoke induction per gadget" is now one `comUnitary` computation.
-
-  ## THE ONE-CALL ENTRY POINT (§3) — and what was done to make it pleasant
-
-  `circUnitary? dim c` — TWO arguments in the common case. The other five are Lean default
-  arguments, overridden by name (`circUnitary? dim c (env := [("n", n)])`):
-
-    * `env := []`, `off := 0`, `genv := []`, `aenv := []` — the values every exercise uses;
-    * `fuel := depth c` — the default is PROVABLY ENOUGH, in both senses. It reaches GROUND
-      (`circUnitary?_default_fuel_grounds`, from `Elab.ground_of_elab`), and raising it past the
-      default changes NOTHING (`circUnitary?_fuel_saturates`, from `Elab.elab_saturates`). Fuel was
-      the single knob a caller could get silently wrong (`Ex1`'s defect **D9**: at fuel `0`
-      elaboration is the IDENTITY and returns the un-elaborated loop with no error). Defaulting it
-      to a value that is proved sufficient is the difference between a convenience and a trap.
-
-  Not `noncomputable`-free: `Circ.toBaseCom` is noncomputable (the gate set carries real angles),
-  so `circUnitary?` is too. That is a property of the repo's quantum IR, not of this entry point;
-  it is why §6's non-vacuity is theorems, not `#eval`.
-
-  ## SYNTAX ⇒ UNITARY (§4)
-
-  The entry point is only pleasant if "is it unitary?" is answerable from the SOURCE. `unitaryFrag`
-  is that read-off, and `circUnitary?_isSome_of_source` says it suffices: a `Circ` with no
-  `.measure` and no `.cif`, over a gadget library with none either, that lowers at all, lowers to a
-  unitary. §4.1 (`unitaryFrag_elabAt`) is what makes the check apply to the SOURCE rather than to
-  the elaborate — an elaborated loop at an abstract trip count is a fold that does not compute, so
-  a side condition stated there is one nobody can discharge.
-
-  `unitaryFrag` is NOT `GE2021.IdealQFT.Cost.measFree`, and the difference is a live trap:
-  that predicate ACCEPTS `.cif` (`Cost.lean:239`), because for COSTING a `cif` tallies no
-  measurement. But `Circ.toBaseCom` lowers `.cif c b` to `Com.meas` (`GateLangLower.lean:80-83`),
-  so a `measFree`-passing program can lower to a non-unitary. Reusing it here would have been a
-  silent unsoundness; `unitaryFrag_stricter_than_cost_measFree` (§6) exhibits the separating term.
-
-  ## THE RESOURCE ENTRY POINT (§5)
-
-  `circCostSym? c` — one call, parametric `Circ` to symbolic cost, reusing `Circ.costSymN` and
-  `costSymN_sound`. Default `fuel := 0`, which is the RIGHT default here and the opposite of §3's:
-  `costSymN` already walks loops symbolically (`CostExpr.sum` binds the index), so elaborating first
-  would unroll the loop and destroy the parametricity the R-spec is stated in. Fuel is raised only
-  to inline a `.call`, which `costSymN` refuses. `circCostSym?_sound` delivers agreement with the
-  concrete walk at EVERY environment, which is what makes an R-spec ∀-parametric.
-
-  Kernel-clean: no `sorry` / `decide` / `native_decide` / new axiom; `#verify_clean` on every
-  deliverable.
--/
 import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Shor.Program.CostSym
 import FormalRV.Shor.ProgramAdapters.SignedCircBridge
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComMeasFragment
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The unitary extractor and one-call entry points for `Circ`
+
+This module puts the extractor `comUnitary` from `BaseCom` to `BaseUCom` on the canonical path, with its
+structural rules (`comUnitary_useq`, `comUnitary_of_measFreeB`) and adequacy on pure states
+(`c_eval_pure_of_comUnitary`). It defines the one-call entry point `circUnitary?`, which elaborates,
+lowers and extracts, proved sound by `circUnitary?_sound`, and the source-level fragment `unitaryFrag`,
+which guarantees extraction (`circUnitary?_isSome_of_source`). For resources it defines `circCostSym?`
+and `circCost?`, with `circCostSym?_sound`, and it records the negative controls, such as
+`circUnitary?_measure_eq_none`.
+
+## One extractor, not two
+
+The tree already had two `BaseCom → BaseUCom` maps outside `FormalRV/QParam/`: the partial and
+sound `SignedBasis.comUnitary` (`Shor/ProgramAdapters/SignedCircBridge.lean`, `none` exactly at
+`Com.meas`), and the total `CircBaseComMeasFragment.flattenU`, which returns `BaseUCom.ID 0` on
+`Com.meas` (i.e. treats measurement as the identity) and is guarded by `measFree`. §1 re-exports
+the first under the same constant, not a copy or a new name (`NORM.md` §4), and its first theorem
+is the merge `comUnitary C = some u ↔ measFreeB C = true ∧ u = flattenU C`
+(`comUnitary_eq_some_iff`), so no third extractor can disagree with either.
+
+## Conventions
+
+- §2 makes "this program is unitary" a matrix statement:
+  `c_eval C (v * vᴴ) = (uc_eval u * v) * (uc_eval u * v)ᴴ` for every vector `v`.
+- `circUnitary? dim c` takes `env := []`, `off := 0`, `genv := []`, `aenv := []` and
+  `fuel := depth c` as named defaults; the fuel default reaches ground and is saturated for
+  call-free programs (`circUnitary?_default_fuel_grounds`, `circUnitary?_fuel_saturates`).
+  `circCostSym?` defaults to `fuel := 0`, because `Circ.costSymN` already walks loops
+  symbolically and elaborating first would destroy the parametricity.
+- `circUnitary?` is noncomputable because `Circ.toBaseCom` is (the gate set carries real angles),
+  so the non-vacuity results of §6 are theorems, not `#eval`.
+- `unitaryFrag` excludes `.cif` because `Circ.toBaseCom` lowers it to `Com.meas`; a costing
+  predicate that recurses through `.cif` (`cifBlindMeasFree`) would accept a program that lowers
+  to a non-unitary (`unitaryFrag_stricter_than_cost_measFree`). `unitaryFrag_elabAt` lets the
+  check run on the source rather than on the elaborate.
+
+Sections: §1 extractor, §2 adequacy on pure states, §3 one-call entry point, §4 syntax to
+unitary, §5 resource entry point, §6 non-vacuity and negative controls, §7 what is and is not
+closed.
+-/
 
 -- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
@@ -160,7 +103,7 @@ theorem comUnitary_useq_inv {dim : Nat} {a b : BaseCom dim} {u : BaseUCom dim}
       rw [ha, hb] at h'
       exact ⟨ua, ub, rfl, rfl, (Option.some.inj h').symm⟩
 
-/-! ### §1.2 …AND THE MERGE WITH THE OTHER EXTRACTOR
+/-! ### §1.2 …and the merge with the other extractor
 
 The tree already had a SECOND `BaseCom → BaseUCom` map, `flattenU`, total and guarded by a separate
 `measFreeB`. Two extractors with no theorem between them is exactly the shape the norm exists to
@@ -573,7 +516,7 @@ theorem circUnitary?_isSome_of_unitaryFrag {dim : Nat} (c : Circ) (env : VarEnv)
   rw [circUnitary?_eq, hC, Option.bind_some]
   exact comUnitary_of_measFreeB C (measFreeB_toBaseCom aenv _ hf env off C hC)
 
-/-! ### §4.1 ELABORATION PRESERVES THE FRAGMENT — so the check is on the SOURCE
+/-! ### §4.1 Elaboration preserves the fragment — so the check is on the source
 
 Without §4.1 the theorem above asks a caller to inspect `elabAt genv aenv fuel env c`, which at an
 abstract trip count is a fold that does not compute. That is not a check anyone can perform, and an
@@ -777,10 +720,9 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
       | cif _ _ => exact absurd h (by simp [unitaryFrag])
       | cifPar _ _ _ _ _ => exact absurd h (by simp [unitaryFrag])
       | call n args m =>
-          -- THE DIRECTION SPLITS THIS ARM since 2026-08-17.  A call whose name `isRev` inlines
-          -- the FORWARD gadget and reverses the elaborated result, so the fragment must survive
-          -- reversal — which is exactly `unitaryFrag_reverse`, already in this file for the `.inv`
-          -- arm it was written for.
+          -- The direction splits this arm.  A call whose name `isRev` inlines the forward gadget
+          -- and reverses the elaborated result, so the fragment must survive reversal, which is
+          -- `unitaryFrag_reverse`.
           by_cases hrv : isRev n
           · show unitaryFrag (Circ.instantiate genv aenv _ env (Circ.call n args m)) = true
             simp only [Circ.instantiate, hrv, if_true]
@@ -904,7 +846,7 @@ theorem circCost?_eq_cost? (c : Circ) (env : VarEnv) (genv : GadgetEnv) (aenv : 
   obtain ⟨ce, hce, rfl⟩ := h
   exact circCostSym?_sound c env genv aenv fuel ce hce env aenv
 
-/-! ## §6. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROLS
+/-! ## §6. Non-vacuity and the attributable negative controls
 
 Every hypothesis above could in principle be unsatisfiable. §6 exhibits them met at ABSTRACT
 parameters, and exhibits configurations where each claim is FALSE. -/
@@ -1013,46 +955,36 @@ theorem circCostSym?_call_eq_none (n : String) (args : List GExpr) (env : VarEnv
     (genv : GadgetEnv) (aenv : ArrEnv) :
     circCostSym? (Circ.call n args MapExpr.idM) env genv aenv 0 = none := rfl
 
-/-! ## §7. WHAT IS AND IS NOT CLOSED
+/-! ## §7. What is and is not closed
 
-* **CLOSED.** `Ex1_ParallelH`'s defect **D6** ("the shipped lowering has no unitary-fragment
-  target", so every unitary gadget's Layer 2 is forced through density matrices and a bespoke
-  induction). `c_eval_hBandCom`'s hand induction and the private `conj_pure` are now instances of
-  `comUnitary` + `c_eval_pure_of_comUnitary`; the `n`-ary fusion D6 says Core lacks is
+* Closed: `Ex1_ParallelH`'s defect D6 (no unitary-fragment target for the lowering).
+  `comUnitary` + `c_eval_pure_of_comUnitary` give, for every unitary gadget, what
+  `c_eval_hBandCom` and `conj_pure` prove by hand for one; the `n`-ary fusion is
   `c_eval_of_comUnitary`.
 
-* **CLOSED.** The two-extractor split (§1.2). `comUnitary` and `flattenU` are proved to be one
+* Closed: the two-extractor split (§1.2). `comUnitary` and `flattenU` are proved to be one
   function on one fragment.
 
-* **NOT CLOSED — depth.** The R-spec of `SPECS.md` asks for gate counts **and DEPTH**, and depth is
-  where all the parallelism lives ("parallel H: `n` gates, DEPTH 1"). §5 delivers counts only:
-  `Cost` is a five-field tally (`t`, `toff`, `cliff`, `rot`, `meas`) with no layering, and there is
-  no `Circ → layers` function in the tree at all. A depth entry point cannot be a wrapper over
-  `costSymN`; it needs a schedule, and a schedule needs `Circ.wires` per node plus a
-  disjointness/`Nodup` rule. `WiresFootprint.lean` supplies the wire side; the layering does not
-  exist. ⇒ **PATH GAP, named, not worked around.**
+* Not covered here: depth. §5 delivers counts only — `Cost` is a five-field tally (`t`, `toff`,
+  `cliff`, `rot`, `meas`) with no layering. The ASAP depth is `circDepth?` in
+  `FormalRV/Shor/Program/Layering.lean`.
 
-* **NOT CLOSED — measured programs.** `comUnitary` is `none` at `Com.meas` by design, so §3 says
-  nothing about any gadget containing `.measure` or `.cif`. That is the correct split (the refusal
-  is what makes the `Option` mean something), but it means the measured column still has no
-  one-call entry point. `Ex3_MeasUncompute` routes through `nd_eval` for that reason and this
-  module does not change that.
+* Not covered: measured programs. `comUnitary` is `none` at `Com.meas` by design, so §3 says
+  nothing about a gadget containing `.measure` or `.cif`; the measured column goes through
+  `nd_eval`.
 
-* **NOT CLOSED — `.prim` and recursive gadget environments.** `toBaseCom` refuses `.prim`, and
-  `depth` cannot bound the fuel a recursive `GadgetEnv` needs (`Elab.elab_saturates`' own scope
-  note), so `circUnitary?`'s default fuel is sufficient only for the call-free fragment. Both are
-  pre-existing and both are visible as `none`, never as a wrong answer.
+* Not covered: `.prim` and recursive gadget environments. `toBaseCom` refuses `.prim`, and
+  `depth` cannot bound the fuel a recursive `GadgetEnv` needs (`Elab.elab_saturates`' scope note),
+  so `circUnitary?`'s default fuel suffices only for the call-free fragment. Both show as `none`,
+  never as a wrong answer.
 
-* **NOT CLOSED — the lowering's own totality.** Every §4 theorem still takes `hC`, i.e. the caller
-  must prove `toBaseCom … = some C`. `unitaryFrag` does NOT imply the lowering succeeds: the
-  general `.ctrl` arm (rewired 2026-08-13 through `Com.control?`, so `CCX`/`H`/`Rz`/loop bodies
-  are now IN range) still refuses a body that does not itself lower, a body whose lowering
-  carries a measurement, and a control wire inside one of the body's own leaves' supports —
-  and `.prim` fails outright. A `Circ → Bool` predicate implying totality of
-  `toBaseCom` would be the natural companion to `unitaryFrag`; it does not exist here. Because it
-  is missing, `circUnitary?_isSome_of_source`'s conclusion is `some (flattenU C)` rather than
-  `(circUnitary? …).isSome` — the caller names the lowered command, which is honest but is one
-  obligation more than "check the syntax". -/
+* Not proved: the lowering's totality. Every §4 theorem takes `hC`, i.e. the caller proves
+  `toBaseCom … = some C`. `unitaryFrag` does not imply the lowering succeeds: the general `.ctrl`
+  arm (through `Com.control?`, so `CCX`/`H`/`Rz`/loop bodies are in range) refuses a body that does
+  not itself lower, a body whose lowering carries a measurement, and a control wire inside one of
+  the body's own leaves' supports, and `.prim` fails outright. There is no `Circ → Bool` predicate
+  implying totality of `toBaseCom`, so `circUnitary?_isSome_of_source` concludes
+  `some (flattenU C)` and the caller names the lowered command. -/
 
 end FormalRV.QParam
 

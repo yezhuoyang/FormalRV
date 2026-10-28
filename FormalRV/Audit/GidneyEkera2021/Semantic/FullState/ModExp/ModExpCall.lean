@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRow
 
+/-!
+# The `requires` and layout of `gModExpIdealLoaded`
+
+This module states the `requires` of the `gModExpIdealLoaded` gadget of `GE2021.prog` over values
+(`MEGeom`), derives the `requires` of multiplication `m` at its record base (`me_mulGeom`), and the
+layout the multiplication loop uses (`me_lay`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

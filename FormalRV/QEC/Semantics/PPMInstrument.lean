@@ -1,58 +1,48 @@
-/-
-  FormalRV.QEC.Semantics.PPMInstrument
-  ────────────────────────────────────
-  **THE STATE LAYER: WHAT A PAULI-PRODUCT MEASUREMENT ACTUALLY DOES.**
-
-  ## THE GAP THIS CLOSES
-
-  Every clause of the gadget checker, and every theorem built on it, is a statement about `GF(2)`
-  matrices.  `SympGadgetLocality.checker_is_not_a_measurement_claim` ships the embarrassment as a
-  theorem: a genuine and a fake gadget name the SAME target, the checker separates them, and
-  neither statement is about a quantum state.  An audit put it flatly — `runGadget` does not exist,
-  there is no codespace projector, and `projHalf` appears 129 times in the repository and NEVER in
-  a `Π ρ Π` conjugation.
-
-  This module builds the missing object and proves the missing theorem.
-
-  ## THE OBJECT
-
-  For commuting Hermitian involutions `M₁ … M_k` and an outcome string `m`, the ideal PPM
-  instrument is
-  ```
-      Π_m = ∏ᵢ ½(1 + (−1)^{mᵢ} Mᵢ) ,        I_m(ρ) = Π_m ρ Π_m .
-  ```
-  §2 proves `Π_m` is an idempotent, that distinct outcomes are orthogonal, and that the branches
-  sum to `1` — so `I` really is an instrument and Born probabilities really are probabilities.
-
-  ## THE THEOREM THAT MAKES `recipeOK` MEAN SOMETHING
-
-  §3 proves the **decode theorem**: if `M = M₁ ⋯ M_k`, then
-
-  ```
-      M · Π_m  =  (−1)^{m₁ ⊕ ⋯ ⊕ m_k} · Π_m .
-  ```
-
-  In words: *on the branch selected by outcomes `m`, the product observable is deterministic with
-  eigenvalue the XOR of the outcomes.*  That is exactly the decode recipe of `BatchDecode`, lifted
-  from a `GF(2)` identity to a statement about operators on a Hilbert space — and it is the first
-  statement in this development that connects a surgery gadget to a state at all.
-
-  Combined with `SympGadgetLocality.recipe_gives_membership`, the shipped `t = 2` parallel gadget
-  now has a semantic reading: the checked recipe is not merely a `GF(2)` combination, it is the
-  instruction "XOR these measured checks", and this module proves that instruction reads the
-  declared logical.
-
-  ## WHAT IS STILL NOT CLOSED — read §6 before quoting anything
-
-  The commutation hypothesis is *discharged by computation* only at small width (§4).  At
-  `lp15`'s width the merged generators are `2^15 × 2^15` matrices; the general discharge needs a
-  symplectic-form-to-matrix-commutation bridge, which §6 names as an explicit obligation rather
-  than assuming.  Nothing here claims fault tolerance, a decoder, or a code distance.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.TBlock
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The ideal Pauli-product measurement instrument and its decode theorem
+
+For involutions `M₁ … M_k` and an outcome string `m`, this module defines the branch projector `Π_m`
+as the product of the `projHalf Mᵢ mᵢ = ½(1 + (−1)^{mᵢ} Mᵢ)` (`bigProj`) and the instrument
+`ρ ↦ Π_m ρ Π_m` (`instrument`), with each `projHalf` idempotent and its two branches orthogonal and
+summing to one (`projHalf_idem`, `projHalf_orth`, `projHalf_add`). Its decode theorem `prod_eigen`
+shows that if the `Mᵢ` pairwise commute and square to one, then on the branch selected by `m` the
+product `M₁ ⋯ M_k` acts as the sign of the XOR of the outcomes (`prod_deterministic_on_branch`,
+`decode_reads_product`), the operator reading of the recipe that `BatchDecode.recipeOK` checks. One-
+and two-qubit instances (`instrument_collapses`, `ZZ_read_by_xor`, `three_operator_decode`) show
+that the hypotheses are satisfiable and needed (`involution_is_load_bearing`,
+`commutation_is_load_bearing`). The bridge from a vanishing symplectic form to matrix commutation at
+arbitrary width is stated as `SymplecticCommutationBridge` and not proved here, and the module
+claims no fault tolerance, decoder or code distance.
+
+## Formulas and context
+
+The gadget checker and the theorems built on it are statements about GF(2) matrices:
+`SympGadgetLocality.checker_is_not_a_measurement_claim` exhibits a genuine and a fake gadget that
+name the same target, which the checker separates, and neither statement is about a quantum state.
+This module supplies the state-level object,
+
+    Π_m = ∏ᵢ ½(1 + (−1)^{mᵢ} Mᵢ),        I_m(ρ) = Π_m ρ Π_m,
+
+sub-normalised so that `tr (I_m ρ)` is the outcome probability, and the decode theorem, for
+`M = M₁ ⋯ M_k`,
+
+    M · Π_m = (−1)^{m₁ ⊕ ⋯ ⊕ m_k} · Π_m.
+
+With `SympGadgetLocality.recipe_gives_membership`, the checked recipe of the `t = 2` parallel
+gadget is the instruction "XOR these measured checks", and the decode theorem says that instruction
+reads the declared logical once the generators are known to commute as matrices.
+
+## Scope
+
+The commutation hypothesis is discharged by computation only at width 1 and 2 (§4). For a gadget
+on `lp15` the observables are `2^15 × 2^15` matrices, so the general discharge needs
+`SymplecticCommutationBridge` (§6), which no theorem in this file assumes.
+
+No `sorry`, no `axiom`, no `native_decide`.
+-/
 
 namespace FormalRV.QEC.Semantics.Instr
 
@@ -61,7 +51,7 @@ open FormalRV.PauliRotation
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
-/-! ## §1. THE BRANCH PROJECTOR OF AN INVOLUTION. -/
+/-! ## §1. The branch projector of an involution. -/
 
 /-- The `±1` sign an outcome bit selects. -/
 def sgn (b : Bool) : ℂ := if b then (-1 : ℂ) else 1
@@ -112,7 +102,7 @@ theorem projHalf_orth {M : Matrix d d ℂ} (hM : M * M = 1) :
              smul_add, smul_smul]
   module
 
-/-! ## §2. THE INSTRUMENT FOR A LIST OF OBSERVABLES. -/
+/-! ## §2. The instrument for a list of observables. -/
 
 /-- `Π_m = ∏ᵢ projHalf Mᵢ mᵢ`, truncating at the shorter list. -/
 noncomputable def bigProj : List (Matrix d d ℂ) → List Bool → Matrix d d ℂ
@@ -184,7 +174,7 @@ theorem bigProj_append : ∀ (A : List (Matrix d d ℂ)) (a : List Bool), A.leng
       show _ = (projHalf M x * bigProj As as) * bigProj B b
       rw [Matrix.mul_assoc]
 
-/-! ## §3. THE DECODE THEOREM. -/
+/-! ## §3. The decode theorem. -/
 
 /-- The `±1` an outcome string names: `(−1)^{m₁ ⊕ ⋯ ⊕ m_k}`. -/
 def parity : List Bool → ℂ
@@ -251,7 +241,7 @@ theorem prod_deterministic_on_branch (Ms : List (Matrix d d ℂ)) (m : List Bool
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, prod_eigen Ms m hlen hinv hcomm,
       Matrix.smul_mul, Matrix.smul_mul]
 
-/-! ### §3b. "PARITY" REALLY IS THE XOR. -/
+/-! ### §3b. "parity" really is the xor. -/
 
 theorem sgn_xor (b c : Bool) : sgn (xor b c) = sgn b * sgn c := by
   cases b <;> cases c <;> simp [sgn]
@@ -275,7 +265,7 @@ theorem decode_reads_product (Ms : List (Matrix d d ℂ)) (m : List Bool)
   rw [← parity_eq_sgn_xor]
   exact prod_eigen Ms m hlen hinv hcomm
 
-/-! ## §4. NON-VACUITY: THE HYPOTHESES ARE SATISFIABLE, AND THE CONCLUSIONS BITE.
+/-! ## §4. Non-vacuity: the hypotheses are satisfiable, and the conclusions bite.
 
 Every theorem above is `∀`-quantified over a class that a reader must be shown is inhabited.  These
 are concrete `2 × 2` and `4 × 4` complex matrices, with the involution and commutation hypotheses
@@ -441,7 +431,7 @@ theorem two_bits_are_distinguished :
 makes Born weights probabilities. -/
 theorem branches_complete_Z1 : projHalf Z1 false + projHalf Z1 true = 1 := projHalf_add Z1
 
-/-! ## §5. NEGATIVE CONTROLS: EVERY HYPOTHESIS IS LOAD-BEARING.
+/-! ## §5. Negative controls: every hypothesis is load-bearing.
 
 A theorem whose hypotheses could be dropped is a theorem about nothing.  These exhibit failure the
 moment either hypothesis goes. -/
@@ -478,7 +468,7 @@ theorem X1_Z1_not_comm : X1 * Z1 ≠ Z1 * X1 := by
   simp [X1, Z1, Matrix.mul_apply, Fin.sum_univ_succ] at this
   norm_num at this
 
-/-! ## §6. THE REMAINING OBLIGATION, AS A DEFINITION.
+/-! ## §6. The remaining obligation, as a definition.
 
 The decode theorem takes pairwise commutation as a hypothesis.  For a gadget on `lp15` the
 observables are `2^15 × 2^15` matrices, so §4's computational discharge does not scale.  The
@@ -501,7 +491,7 @@ theorem bridge_is_stated_not_proved :
   intro p q _
   simp
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean sgn_false
 #verify_clean sgn_true

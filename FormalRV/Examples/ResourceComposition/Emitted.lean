@@ -1,9 +1,16 @@
 import FormalRV.Examples.ResourceComposition.Uniform
 import FormalRV.Compile.NativePlan.Resource.NativeResourceAudit
 
-/-! The independently decoded, emitted ReservationLoop program has disjoint, bounded
-allocations for every natural parameter value. This includes its initialProtocol, rebased loop body,
-variable rotation workspace and zero-trip case. No sampled environment is an assumption. -/
+/-!
+# Whole-file resource admission of the emitted ReservationLoop program
+
+This module proves that the independently decoded, emitted ReservationLoop program has disjoint, bounded
+allocations for every natural parameter value. This includes its `initialProtocol`, rebased loop body
+(`loopBody`, `body_spine`, `decoded`), variable rotation workspace and zero-trip case; `capacity`,
+`checked`, `allocation_admitted`, `header_checked` and `accepted` give the admission, and `certificate`
+the resulting certificate. No sampled environment is an assumption.
+-/
+
 namespace FormalRV.Examples.ResourceComposition.Emitted
 open FormalRV.Compile TranslationValidation FormalRV.QParamQEC.Syntax
 open ReservationTraversal (Bases Ordered Window Windows Derivation)

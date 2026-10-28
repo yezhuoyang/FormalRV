@@ -1,21 +1,20 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopChain3
 
 /-!
-The top's readout chain on any admitted family (finding S2, stage 6, towards theorem T6).
+# Top readout chain on any admitted family
 
-`TopChain3.chain_inv` composes the top's statements on the branch invariant for the program's own
-state, the family of `start_inv` with the word `eA`. Nothing after the approximate modexp reads
-that word: the measured accumulator, the gradient preparation and the two readouts act label by
-label, and all they need of a label is that its discrete-log band and its records are clear
-(`Clean`). `fam_chain_inv` is the same composition for any state whose marginal is a family
-`(S, a, L)` of such labels: branch `M` of the two readout words is the family with member `x`
-weighted by `ampK u a L M x` (its amplitude times its two readout phases) and labelled
-`labK u L M x`. `amp6` and `lab6` are `ampK` and `labK` at the program's family
-(`amp6_eq_ampK`, `lab6_eq_labK`), and a label `L2 u y e` is `Clean` whatever its word
-(`L2_clean`).
+This module runs the top's readout chain on any admitted family (finding S2, stage 6, towards theorem
+T6). `TopChain3.chain_inv` composes the top's statements on the branch invariant for the program's own
+state, the family of `start_inv` with the word `eA`. Nothing after the approximate modexp reads that
+word: the measured accumulator, the gradient preparation and the two readouts act label by label, and
+all they need of a label is that its discrete-log band and its records are clear (`Clean`).
+`fam_chain_inv` is the same composition for any state whose marginal is a family `(S, a, L)` of such
+labels: branch `M` of the two readout words is the family with member `x` weighted by `ampK u a L M x`
+(its amplitude times its two readout phases) and labelled `labK u L M x`.
 
-This is what lets the readout be applied to the ideal word family and to the difference of two
-families (`TopFamComplete`, `TopWordMass`).
+`amp6` and `lab6` are `ampK` and `labK` at the program's family (`amp6_eq_ampK`, `lab6_eq_labK`), and a
+label `L2 u y e` is `Clean` whatever its word (`L2_clean`). This is what lets the readout be applied to
+the ideal word family and to the difference of two families (`TopFamComplete`, `TopWordMass`).
 -/
 
 set_option autoImplicit false

@@ -1,9 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Parameters
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentCopies
 
-/-! Coherent evaluation of the actual eleven-statement candidate. The source
-cascade, product, subtraction, release and conditional add-back rows are consumed.
-Readout source-row consumption and the candidate assertion writers remain open. -/
+/-!
+# A2 candidate channel: callee values and output label
+
+This module sets up the coherent evaluation of the actual eleven-statement candidate: the release and
+add-back callee values (`releaseValues`, `backValues`) and the channel's output label `output`, the
+uncopied add-back label of the loaded core carrying the result word. The source cascade, product,
+subtraction, release and conditional add-back rows are the ones the evaluation consumes; readout
+source-row consumption and the candidate assertion writers remain open.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

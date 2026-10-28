@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfAddBackConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfLoadedCore
 
-/-! The live lookup through conditional add-back, from clean original work bands.
-Product preparation, subtraction, product release and add-back consume source rows.
-The inline ANF table and vent retain their lowered semantics. The X-readout source
-contract and the parsed third-step wrapper remain explicit open dependencies. -/
+/-!
+# Live ANF lookup through conditional add-back: definitions
+
+This module defines the loaded state `load` of the live ANF lookup and the word `word` it leaves (the fold
+`AnfFold.anfFoldN` of the table added to the target, modulo `2^D`). The chain from clean original work bands
+through product preparation, subtraction, product release and add-back is not proved in this module; the
+X-readout source contract and the parsed third-step wrapper remain open dependencies.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

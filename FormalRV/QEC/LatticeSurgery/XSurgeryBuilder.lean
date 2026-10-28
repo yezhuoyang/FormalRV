@@ -1,34 +1,17 @@
-/-
-  FormalRV.QEC.LatticeSurgery.XSurgeryBuilder — the GENERIC single-ancilla
-  logical-X̄ surgery gadget, for ANY CSS code and any X-type logical support.
-
-  ## The recipe (what the demos hand-rolled, made a function)
-
-  `SurgeryDemoSteane.steane_x_surgery` and `SurgeryDemoSurface.surface3_x_surgery`
-  both use the same construction: ONE surgery ancilla, TWO ancilla X-checks on
-  it, the connection row carrying the logical support, everything else zero:
-
-      merged_hx = [ H_X | 0 ]      ancilla X-checks: (ℓ | 1), (0 | 1)
-                  [ ℓ   | 1 ]
-                  [ 0   | 1 ]      merged_hz = [ H_Z | 0 ]   (no ancilla Z-checks)
-
-  The span witness selects the two new checks: (ℓ|1) ⊕ (0|1) = (ℓ|0) — the
-  logical X̄ padded onto the ancilla — so `targets_logical_correctly` is the
-  GF(2) identity `row_combination witness merged_hx = ℓ ++ [false]`, decidable
-  per instance.  CSS-ness of the merged code needs `ℓ ∈ ker(H_Z)`, i.e. that
-  `ℓ` really is an X-type logical — exactly what `LogicalFinder.logicalX`
-  computes and `logicalX_genuine` certifies.
-
-  Used by the per-family test-case folders `FormalRV/QEC/Codes/*` to build a
-  verified logical operation on EVERY code family from its computed logicals.
-
-  No Mathlib.  No `sorry`, no `axiom` (the builder is a pure definition;
-  verification stays per-instance `decide`/`native_decide`, the design point
-  of `verify_surgery_gadget`).
--/
-
 import FormalRV.QEC.LatticeSurgery.LDPCSurgery
 import FormalRV.QEC.LatticeSurgery.SurgeryDemoSteane
+
+/-!
+# Canonical single-ancilla logical-X̄ surgery gadget for any code
+
+This module defines `canonicalXSurgery qec ℓ tau bound`, the single-ancilla surgery gadget that
+measures the X-type logical with support `ℓ` on any code: one ancilla qubit with two ancilla
+X-checks, a connection row carrying `ℓ`, and a span witness selecting the two new checks, whose
+GF(2) sum is `ℓ ++ [false]`. Verification stays a per-instance `decide`, and CSS-ness of the merged
+code needs `ℓ` to be a genuine X-type logical. `steane_x_surgery_hx_canonical` shows that the
+builder reproduces the merged `H_X` of the hand-built Steane gadget; `ZSurgeryBuilder` and the
+code-family modules under `FormalRV/QEC/Codes` build on it.
+-/
 
 namespace FormalRV.QEC
 

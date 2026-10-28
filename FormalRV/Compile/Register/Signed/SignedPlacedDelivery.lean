@@ -1,9 +1,16 @@
 import FormalRV.Compile.Register.Signed.SignedDelivery
 import FormalRV.Compile.Register.Logical.LogicalSubsystem
 
-/-! Signed resource delivery at arbitrary virtual wire selections. The complete finite layout
-producer fixes each selected physical bit and fills the spectator permutation automatically.
-No surface-code, contiguous-address, or unsigned-encoder assumption is used. -/
+/-!
+# Signed resource delivery at arbitrary virtual wire selections
+
+This module defines signed resource delivery at arbitrary virtual wire selections. The complete finite
+layout producer `generate` (complete by `generate_complete`) fixes each selected physical bit and fills
+the spectator permutation automatically. The resulting `Certificate.carrier` satisfies
+`Certificate.isometry`, `Certificate.normalized`, `Certificate.selected_bit` and `Certificate.trace`.
+No surface-code, contiguous-address, or unsigned-encoder assumption is used.
+-/
+
 namespace FormalRV.Compile.SignedPlacedDelivery
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

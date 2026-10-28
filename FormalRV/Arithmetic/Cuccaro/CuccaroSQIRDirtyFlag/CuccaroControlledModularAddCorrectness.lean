@@ -2,13 +2,28 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness
 
+/-!
+# Correctness of the controlled SQIR-style modular add-constant gate
+
+This module proves the controlled modular add-constant gate `sqir_style_controlledModAddConst_gate`
+correct. It shows every stage preserves the control qubit outside the workspace
+(`sqir_style_controlledModAddConst_candidate_preserves_control`), builds a locality stack of
+commutation lemmas with updates outside the workspace, and reduces the control-true branch to the
+clean modular adder (`sqir_style_controlledModAddConst_candidate_control_true_state_eq`). Combining
+both branches gives `sqir_style_controlledModAddConst_candidate_target_decode` (target
+`if control then (x + c) % N else x`) and the total theorem
+`sqir_style_controlledModAddConst_gate_clean`: well-typed on `sqir_modmult_rev_anc bits` qubits,
+read register 0, top carry and flag `false`, control preserved, with `q_start`-parametric and
+`BasicSetting` (`bits := n + 1`) variants.
+-/
+
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 69 — Control preservation helpers + control=true work. -/
+/-! ## Control preservation helpers + control=true work. -/
 
-/-- **Deliverable A — addConstGate preserves any outside-workspace position.** -/
+/-- **addConstGate preserves any outside-workspace position.** -/
 theorem cuccaro_addConstGate_preserves_outside_workspace_at
     (bits q_start c controlIdx : Nat) (g : Nat → Bool)
     (h_control_out : controlIdx < q_start ∨ q_start + 2 * bits + 1 ≤ controlIdx) :
@@ -18,7 +33,7 @@ theorem cuccaro_addConstGate_preserves_outside_workspace_at
   exact cuccaro_addConstGate_preserves_outside_workspace bits q_start c controlIdx
     (g controlIdx) g h_control_out
 
-/-- **Deliverable C — conditionalAddConstGate preserves outside-workspace
+/-- **conditionalAddConstGate preserves outside-workspace
 position (when distinct from read positions and flag position).** -/
 theorem sqir_conditionalAddConstGate_preserves_outside
     (bits q_start c flagPos controlIdx : Nat) (g : Nat → Bool)
@@ -83,7 +98,7 @@ theorem sqir_controlledCompareConst_preserves_control_outside
     exact sqir_prepareMaskedConstRead_at_other bits q_start (2^bits - c) controlIdx
       controlIdx h_control_distinct g
 
-/-- **Partial Deliverable D — control bit is preserved through the controlled
+/-- **Control bit is preserved through the controlled
 mod-N add candidate.** -/
 theorem sqir_style_controlledModAddConst_candidate_preserves_control
     (bits N c x controlIdx : Nat) (control : Bool)
@@ -121,13 +136,12 @@ theorem sqir_style_controlledModAddConst_candidate_preserves_control
   exact sqir_conditionalAddConstGate_flag_preserved bits 2 c x controlIdx control
     h_control_distinct hcontrol_out
 
-/-! ## Tick 70 — X/CX commute helpers for locality (Deliverable A precursors).
+/-! ## X/CX commute helpers for locality
 
-The full clean_candidate locality requires per-stage commute lemmas
-(addConst, compareConst, condSub, compareConst, X).  This tick lands
-the easy two (X, CX); the compareConst and conditionalAdd commutes
-plus the full clean_candidate locality + state_eq for control=true
-are deferred to Tick 71. -/
+The locality of the clean candidate needs per-stage commute lemmas
+(addConst, compareConst, condSub, compareConst, X).  This section
+proves the X and CX ones; the sections below prove the others, the
+clean-candidate locality and the control=true state equality. -/
 
 /-- **X commute with update at outside position.** -/
 theorem Gate.applyNat_X_commute_update_outside_fun
@@ -149,9 +163,9 @@ theorem Gate.applyNat_CX_commute_update_outside_fun
   rw [update_neq _ _ _ _ (fun heq => h_ne_control heq.symm)]
   exact (update_comm f target controlIdx _ v (fun heq => h_ne_target heq.symm)).symm
 
-/-! ## Tick 71 — Locality stack for controlled mod-N add. -/
+/-! ## Locality stack for controlled mod-N add. -/
 
-/-- **Deliverable A — masked prepare commutes with `update` at outside position.** -/
+/-- **Masked prepare commutes with `update` at outside position.** -/
 theorem sqir_prepareMaskedConstRead_commute_update_outside_workspace
     (bits q_start N flagPos controlIdx : Nat) (v : Bool) (f : Nat → Bool)
     (hcontrol_out : controlIdx < q_start ∨ q_start + 2 * bits + 1 ≤ controlIdx)
@@ -222,7 +236,7 @@ theorem cuccaro_maj_chain_inv_commute_update_outside_workspace_fun
       · rw [update_neq _ _ _ _ hp_flag, update_neq _ _ _ _ hp_flag]
         exact (cuccaro_maj_chain_inv_frame_above bits q_start f p hp_above).symm
 
-/-- **Deliverable B — comparator commutes with `update` at outside position.** -/
+/-- **Comparator commutes with `update` at outside position.** -/
 theorem sqir_style_compareConst_candidate_commute_update_outside_fun
     (bits q_start N flagPos controlIdx : Nat) (v : Bool) (f : Nat → Bool)
     (hcontrol_out : controlIdx < q_start ∨ q_start + 2 * bits + 1 ≤ controlIdx)
@@ -247,7 +261,7 @@ theorem sqir_style_compareConst_candidate_commute_update_outside_fun
   rw [cuccaro_prepareConstRead_commute_update_outside_workspace bits q_start (2^bits - N)
         controlIdx v _ hcontrol_out]
 
-/-- **Deliverable C — conditionalAdd commutes with `update` at outside position.** -/
+/-- **conditionalAdd commutes with `update` at outside position.** -/
 theorem sqir_conditionalAddConstGate_commute_update_outside_fun
     (bits q_start N flagPos controlIdx : Nat) (v : Bool) (f : Nat → Bool)
     (hcontrol_out : controlIdx < q_start ∨ q_start + 2 * bits + 1 ≤ controlIdx)
@@ -264,7 +278,7 @@ theorem sqir_conditionalAddConstGate_commute_update_outside_fun
   rw [sqir_prepareMaskedConstRead_commute_update_outside_workspace bits q_start N flagPos
         controlIdx v _ hcontrol_out hcontrol_ne_flag]
 
-/-- **Deliverable C — conditionalSub commutes with `update` at outside position.** -/
+/-- **conditionalSub commutes with `update` at outside position.** -/
 theorem sqir_conditionalSubConstGate_commute_update_outside_fun
     (bits q_start N flagPos controlIdx : Nat) (v : Bool) (f : Nat → Bool)
     (hcontrol_out : controlIdx < q_start ∨ q_start + 2 * bits + 1 ≤ controlIdx)
@@ -396,7 +410,7 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
     exact h_state3_ctrl
   rw [Gate.applyNat_CX_at_control_true_eq_X_fun controlIdx flagPos _ h_state4_ctrl]
 
-/-- **HEADLINE Deliverable D — clean modadd candidate commutes with `update` at
+/-- **Clean modadd candidate commutes with `update` at
 controlIdx outside workspace ∪ {flagPos = 1}.** -/
 theorem sqir_style_modAddConst_clean_candidate_commute_update_control_outside
     (bits N c controlIdx : Nat) (v : Bool) (f : Nat → Bool)
@@ -417,7 +431,7 @@ theorem sqir_style_modAddConst_clean_candidate_commute_update_control_outside
         hcontrol_out hcontrol_ne_flag]
   rw [Gate.applyNat_X_commute_update_outside_fun 1 controlIdx v _ hcontrol_ne_flag]
 
-/-! ## Tick 72 — Control=true branch + combined theorems. -/
+/-! ## Control=true branch + combined theorems. -/
 
 /-- **Helper — `cuccaro_target_val` is invariant under `update` at outside controlIdx.** -/
 theorem cuccaro_target_val_update_outside_workspace
@@ -461,7 +475,7 @@ theorem cuccaro_read_val_update_outside_workspace
       · right; omega
     rw [ih h_ih]
 
-/-- **HEADLINE Deliverable A — control=true state equality for the controlled
+/-- **control=true state equality for the controlled
 mod-N add candidate.** -/
 theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq
     (bits N c x controlIdx : Nat) (hbits : 1 ≤ bits)
@@ -554,7 +568,7 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode_control_true_qs
   exact sqir_style_modAddConst_clean_candidate_target_decode_qstart
     bits q_start N c x flagPos hbits hN_pos hN hN2 hc_pos hc hx hflag_out
 
-/-- **Deliverable B — control=true target decode.** -/
+/-- **control=true target decode.** -/
 theorem sqir_style_controlledModAddConst_candidate_target_decode_control_true
     (bits N c x controlIdx : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -718,7 +732,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
   · -- controlIdx = true.
     exact update_eq _ _ _
 
-/-- **Deliverable C — control=true workspace bundle (4-conjunct).** -/
+/-- **control=true workspace bundle (4-conjunct).** -/
 theorem sqir_style_controlledModAddConst_candidate_workspace_control_true
     (bits N c x controlIdx : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -755,9 +769,9 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true
     exact h_fl
   · exact update_eq _ _ _
 
-/-! ## Tick 72 — Combined theorems (case-split on control). -/
+/-! ## Combined theorems (case-split on control). -/
 
-/-- **HEADLINE Deliverable D — combined controlled target decode.** -/
+/-- **Combined controlled target decode.** -/
 theorem sqir_style_controlledModAddConst_candidate_target_decode
     (bits N c x controlIdx : Nat) (control : Bool) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -776,7 +790,7 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode
     exact sqir_style_controlledModAddConst_candidate_target_decode_control_true bits N c x
       controlIdx hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
-/-- **Deliverable E — combined workspace bundle.** -/
+/-- **Combined workspace bundle.** -/
 theorem sqir_style_controlledModAddConst_candidate_workspace
     (bits N c x controlIdx : Nat) (control : Bool) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -802,7 +816,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace
   · exact sqir_style_controlledModAddConst_candidate_workspace_control_true bits N c x
       controlIdx hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
-/-! ## Tick 72 — Candidate clean bundle and total wrapper. -/
+/-! ## Candidate clean bundle and total wrapper. -/
 
 /-- **R7d^xxix-L-3.13′ DELIVERABLE: q_start-parametric controlled
 candidate clean bundle (combined over both control branches).**
@@ -884,7 +898,7 @@ theorem sqir_style_controlledModAddConst_candidate_clean_qstart
     show _ = (x + c) % N
     exact h_tgt
 
-/-- **Deliverable F — controlled candidate clean bundle for c > 0.** -/
+/-- **Controlled candidate clean bundle for c > 0.** -/
 theorem sqir_style_controlledModAddConst_candidate_clean
     (bits N c x controlIdx : Nat) (control : Bool) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -1129,7 +1143,7 @@ theorem sqir_style_controlledModAddConst_gate_clean_qstart
       controlIdx flagPos control hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hflag_out
       hcontrol_ne_flag h_workspace h_control_lt_dim h_flag_lt_dim
 
-/-- **HEADLINE Deliverable G — total wrapper clean theorem.** -/
+/-- **Total wrapper clean theorem.** -/
 theorem sqir_style_controlledModAddConst_gate_clean
     (bits N c x controlIdx : Nat) (control : Bool) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -1171,7 +1185,7 @@ theorem sqir_style_controlledModAddConst_gate_clean
     exact sqir_style_controlledModAddConst_candidate_clean bits N c x controlIdx control hbits
       hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag h_control_workspace_lt
 
-/-- **HEADLINE Deliverable H — BasicSetting-derived total wrapper clean theorem.** -/
+/-- **BasicSetting-derived total wrapper clean theorem.** -/
 theorem sqir_style_controlledModAddConst_gate_clean_from_BasicSetting
     (a r N m n c x controlIdx : Nat) (control : Bool)
     (h_basic : FormalRV.SQIRPort.BasicSetting a r N m n)

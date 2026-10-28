@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepPrefix
 
 /-!
-Forward third-loop step, statements 6-8: the X-readout of the looked-up word through its parsed
-row, the inline record-controlled `Z` vent on the product band, and the product release through
-its parsed row, on a retained pair-sum marginal. The vent cancels the readout's table sign on
-every admitted pair, so each reading keeps the uniform weight `(1/2)^(ell+1)`.
+# Forward third-loop step, statements 6-8: readout, vent and release
+
+This module covers statements 6-8 of the forward third-loop step on a retained pair-sum marginal: the
+X-readout of the looked-up word through its parsed row (`mx_pair`), the inline record-controlled `Z` vent
+on the product band (`vent_pair`), and the product release through its parsed row (`release_pair`),
+composed in `mid_stage` under the admission `MidAdm`. The vent cancels the readout's table sign on every
+admitted pair, so each reading keeps the uniform weight `(1/2)^(ell+1)`; `mx_classical` shows that the
+readout's records are classical.
 -/
 
 set_option autoImplicit false

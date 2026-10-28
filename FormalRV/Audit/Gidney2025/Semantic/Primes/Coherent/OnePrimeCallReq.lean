@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeChain
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeSubst
 
 /-!
-The unit's calls' `requires`, from the unit's own `requires`: each call's layout clauses as
-numbers, and each call's table law as the unit's law at the call's arguments.
+# Call `requires` of the framed `gOnePrime` unit: shared tools and the first loop
+
+This module derives the `requires` of the unit's calls from the unit's own `requires`: each call's layout
+clauses as numbers, and each call's table law as the unit's law at the call's arguments. It provides the
+shared conjunction and lookup tools (`conj`, `holds_conj`, `lookup_some`), the unit table offset `offE`, the
+first loop's call context `ctx1`, and the first loop's `requires` at that context (`req1`).
 -/
 
 set_option autoImplicit false

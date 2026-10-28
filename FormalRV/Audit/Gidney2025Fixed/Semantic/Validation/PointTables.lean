@@ -1,40 +1,50 @@
-/-
-  FormalRV.Audit.Gidney2025Fixed.PointTables — the Ekerå–Håstad `s = 1` RSA-2048 instance of
-  Gidney2025Fixed, its instance tables and the constructed lookup tables `Tanf`/`Tbar`, shared by
-  the two programs run at it: the generalized `Gidney2025.prog` (this module's context `pctx`) and
-  the prime-lane program `Gidney2025FixedLanes` (`LanePointTables.pctxL`, `K = 16` lanes of
-  `Lp = 3129` primes). The table-law conjuncts of the parsed top `requires` are proved at `pctx` in
-  `PointTableLaws` (same namespace). The module instantiates, at this instance, the construction
-  `Gidney2025/Semantic/Validation/PaperPointTables` makes at the paper's.
-
-  §1  the instance (`params`, the values of `Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs`
-      and of its specialization `spec.args`) and the instance tables `TR = ⟨primes, gens, dwT⟩` of
-      the kernel-checked residue-system certificates `FormalRV.Shor.Witness.RSA2048ResidueL16`
-      (`P = 50064` primes, a multiple of `K`).
-  §2  the block functions and the tables: every block at base `t` holds `anfTab a W f` for its
-      function `f`, so the `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`);
-      `tbarR` is the transposed table `tbarOf` over `tanfR`.  Regions inside block `i ≤ P`'s stride
-      `i*65536`:
-        L1  `[0, 32384)`      a = 6, W = 33   loop-1 windows `j < 506`
-        L3c `[32384, 32448)`  a = 6, W = 22   `gpAt(i)^addr % pAt(i)`
-        L3a `[33344, 35584)`  a = 6, W = 22   negated loop-3 windows `q = (u+2)*7 + k`
-        L3b `[39232, 48192)`  a = 6, W = 22   the coherent pair's blocks `2*idx + cube`
-        L4  `[50112, 50432)`  a = 5, W = 36   loop-4 contribution blocks `2*j + cube`
-      and `0` elsewhere; leaf 58's top table is block `P`'s L1 region.  Past `P`, the lane
-      program's tables, in the L1 region of
-        block `P + 1 + k`, `k < K - 1`  lane `k`'s tail table `lookup1(P', mx, D, w1, P', j, ·)`,
-                                        `P' = (k+1)·Lp`: the last word of lane `k` cleared,
-        block `P + K`                   lane `K - 1`'s tail table: `0`,
-        block `P + K + 1 + k`, `k < K`  lane `k`'s first-trip table `dwAtP(P, w1, k·Lp, j, ·) mod 2^D`,
-      and `0` elsewhere. `Gidney2025.prog` reads no block past `P` (its `Tanf` input is the prefix
-      `bound[P·65536 + 32384]`). Then the context `pctx` and its values.
-
-  Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem
-  `RSA2048ResidueL16.primes_bounds` at the bound index `i < 50064`; nothing is enumerated.  No
-  `sorry`, no `axiom`, no `native_decide`; `decide +kernel` evaluates `N / 2^2013` once.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PointContext
 import FormalRV.Shor.Witness.RSA2048ResidueL16.Logs
+
+/-!
+# Instance, context and tables of the Gidney2025Fixed `s = 1` point
+
+This module builds the Ekerå–Håstad `s = 1` RSA-2048 instance of Gidney2025Fixed, its instance tables `TR`
+and the constructed lookup tables `Tanf`/`Tbar` (`tanfR`, `tbarR`), shared by the two programs run at it:
+the generalized `Gidney2025.prog` (this module's context `pctx`) and the prime-lane program
+`Gidney2025FixedLanes` (`LanePointTables.pctxL`, `K = 16` lanes of `Lp = 3129` primes). The table-law
+conjuncts of the parsed top `requires` are proved at `pctx` in `PointTableLaws` (same namespace). The module
+instantiates, at this instance, the construction `Gidney2025/Semantic/Validation/PaperPointTables` makes at
+the paper's.
+
+## Section map
+
+- §1 the instance (`params`, the values of `Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs` and of
+  its specialization `spec.args`) and the instance tables `TR = ⟨primes, gens, dwT⟩` of the kernel-checked
+  residue-system certificates `FormalRV.Shor.Witness.RSA2048ResidueL16` (`P = 50064` primes, a multiple of
+  `K`).
+- §2 the block functions and the tables: every block at base `t` holds `anfTab a W f` for its function `f`,
+  so the `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`); `tbarR` is the transposed
+  table `tbarOf` over `tanfR`. Then the context `pctx` and its values.
+
+## Table regions
+
+The regions inside block `i ≤ P`'s stride `i*65536` are, with `0` elsewhere:
+
+    L1  [0, 32384)       a = 6, W = 33   loop-1 windows j < 506
+    L3c [32384, 32448)   a = 6, W = 22   gpAt(i)^addr % pAt(i)
+    L3a [33344, 35584)   a = 6, W = 22   negated loop-3 windows q = (u+2)*7 + k
+    L3b [39232, 48192)   a = 6, W = 22   the coherent pair's blocks 2*idx + cube
+    L4  [50112, 50432)   a = 5, W = 36   loop-4 contribution blocks 2*j + cube
+
+Leaf 58's top table is block `P`'s L1 region. Past `P` are the lane program's tables, in the L1 region of
+
+    block P + 1 + k, k < K - 1    lane k's tail table lookup1(P', mx, D, w1, P', j, ·),
+                                  P' = (k+1)·Lp: the last word of lane k cleared
+    block P + K                   lane K - 1's tail table: 0
+    block P + K + 1 + k, k < K    lane k's first-trip table dwAtP(P, w1, k·Lp, j, ·) mod 2^D
+
+and `0` elsewhere. `Gidney2025.prog` reads no block past `P` (its `Tanf` input is the prefix
+`bound[P·65536 + 32384]`).
+
+Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem `RSA2048ResidueL16.primes_bounds` at
+the bound index `i < 50064`; nothing is enumerated, and `decide +kernel` evaluates `N / 2^2013` once.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

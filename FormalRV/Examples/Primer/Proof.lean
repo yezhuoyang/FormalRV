@@ -1,31 +1,10 @@
-/-
-  FormalRV.QParamSpec.CorpusPrimer — **THE DESIGN CORPUS, BOUND TO LEAN.**
-
-  **NOTHING HAD EVER READ `FormalRV/QParamSpec/QParam/*.prog`.**  Measured 2026-08-22:
-  `grep qparmspec_def … QParam/` returned one docstring and no call site.  The corpus was 8 files,
-  110 spec blocks and 141 gadget headers that no proof and no `#guard` had ever opened — the
-  `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape, at corpus scale.
-
-  It could not be read, either: the PROGRAM half was refused by `Parser.lean` in all six exercise
-  files, because that reader implemented a dialect older than `GRAMMAR.md`.  Fourteen fixes on
-  2026-08-22 closed the gap — `≤`/`≥` (`:540`), named `program <name>[…]` (`:518`), a bare call as
-  the identity placement (`:623-625`), `↦` (`:540`), `≠` (`:540`), wrapped `requires` continuations,
-  paren-aware comma splitting, `//` floor division (§1), `use` header merging, accumulating
-  `params`, and library files with no `program` section.
-
-  THIS FILE IS THE CONSUMER.  Each binding below is a constant DEFINED BY PARSING the corpus, so
-  a theorem about it is a theorem about what the file says.  `primer.prog` is the shared-cell
-  library `GRAMMAR.md` names — `DJ` `use`s it, and `MAJ`/`qubitSwap`/`nparH` recur verbatim in
-  `Shor` — so it is where binding starts.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
 -- THE ONE PROOF PATH.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
 -- NOT here — a row that re-derives them is building a second rail.
 import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.QParamSpec.Basis.AscProductBasis
 -- §15's RELEASE row.  MEASURED BEFORE ADDING, because this tree counts builds in 40-minute
 -- units: `ZeroAt` is ALREADY in scope through `Grover.lean` (which `Rail` pulls transitively), so
 -- this import costs `MeasAdderClassical`, not the 4,700-line module.  The release calculus is
@@ -35,6 +14,21 @@ import FormalRV.Examples.MeasAdder.Ancilla
 -- for `controlled_Rz_acts_on_basis_correct` — `rungCell` (§14) is a CONTROLLED phase, and the
 -- lowering emits `BaseUCom.controlled_Rz` definitionally (`GateLangLower.lean:133`).
 import FormalRV.QPE.ControlledGates
+
+/-!
+# The `primer.prog` shared-cell library bound to Lean
+
+This module parses the `primer.prog` library into the gadget environment `primerGadgets`, its spec blocks
+(such as `probeReq`) and its `define` table `primerDefs`, pins the parsed bodies and the `binders`, `assumes`
+and `ensures` shapes by `rfl`, and proves a `specTriple` row for each gadget it covers. The rows are `probe`
+(`probe_meets_its_spec`), the basis rows `deferMz_correct`, `qubitSwap_correct` and `maj_correct`, the phase
+rows `kickbackCX_correct` and `djOracle_correct` (with the parsed `djF` equal to `maskParity`, given enough
+fuel), the sum and relative-phase rows `nparH_correct`, `hLayer_correct`, `rzLadder_correct` and
+`rungCell_correct`, and the measuring release row `mz_correct`, which uses the release calculus of
+`MeasAdder.Ancilla`. The block `gadgetPaper` is bound and pinned but not proved: its superposition `ensures`
+has no writer form, so `specTriple` falls on the full-density arm (`gadgetPaper_is_on_the_none_arm`).
+-/
+
 open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.QParamSpec.CorpusPrimer
@@ -73,7 +67,7 @@ theorem probe_body :
     (primerGadgets.find? (fun d => d.name == "probe")).map GadgetDef.body
       = some (Circ.CX (.lit 0) (.lit 1)) := rfl
 
-/-! ### §3b THE SPEC SIDE, PINNED THE SAME WAY
+/-! ### §3b The spec side, pinned the same way
 
 Each of these is `rfl` against the `qparmspec_def` constant, so it states what the FILE says.  They
 are the shape the proof of `probe` has to hit, fixed before the proof is attempted — a proof written
@@ -81,8 +75,8 @@ against a remembered shape is a proof of the wrong thing. -/
 
 /-- `probe` opens with `∀ u < 2 . ∀ v < 2 .`, and BOTH binders are carried.
 
-This is the fact that was silently false until 2026-08-22: `specTriple` ignored `binders`, so the
-block MEANT only its `u = v = 0` instance.  60 of the corpus's 75 blocks open with a binder. -/
+`specTriple` reads `binders`, so the block means every `u, v < 2`, not only its `u = v = 0`
+instance.  60 of the corpus's 75 blocks open with a binder. -/
 theorem probe_binders :
     probeReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
 
@@ -111,7 +105,7 @@ theorem probe_ensures_is_a_writer :
     (probeReq.ensures.bind FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome = true :=
   rfl
 
-/-! ## §4 THE JOIN TO THE OLD DESIGN — corpus `Circ` ⟶ `elabAt` ⟶ `BaseCom`
+/-! ## §4 The join to the old design — corpus `Circ` ⟶ `elabAt` ⟶ `BaseCom`
 
 **`specTriple` TAKES A `BaseCom dim`, AND THE CORPUS GIVES A `Circ`.**  Every corpus proof has to
 cross that join, and it is the SAME join the shipped lanes cross (`FormalRV.Examples.DJ.Spec.djOracle_lower_eq` is the
@@ -137,7 +131,7 @@ theorem probe_lower (dim : Nat) (env : VarEnv) (off : Nat) :
         (Circ.call "probe" [] MapExpr.idM)).toBaseCom [] dim env off
       = some (Com.embedU (BaseUCom.CNOT (off + 0) (off + 1))) := rfl
 
-/-! ## §5 THE FIRST CORPUS OBLIGATION, **PROVED**
+/-! ## §5 The first corpus obligation, proved
 
 Everything above this line is a PIN — `rfl` facts about what the file SAYS.  A corpus of pins is
 still the `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape one level up: it proves the
@@ -237,7 +231,7 @@ theorem probe_meets_its_spec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h
   cases hC
   exact probe_correct de fuel c dim h1
 
-/-! ## §6 THE SECOND ROW — the first CHAIN
+/-! ## §6 The second row — the first chain
 
 `probe` was one gate.  `deferMz` is a CHAIN, and chains are where a per-gadget proof would start
 duplicating.  The rule it needs — `c_eval_cx_basis` — does NOT live here: it lives in
@@ -637,7 +631,7 @@ theorem maj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p2, p1, p0]
 
-/-! ## §9 THE FIRST **PHASE** ROW — `kickbackCX`, through Rail §14
+/-! ## §9 The first phase row — `kickbackCX`, through Rail §14
 
 Every row above is a BASIS row: `assumes` and `ensures` are both computational-basis writers and
 `specTriple_of_basis_relabel` carries them.  `kickbackCX` is the corpus's smallest row that is NOT —
@@ -769,7 +763,7 @@ theorem kickbackCX_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
     (by omega) (by omega) (by omega)
 
 
-/-! ## §10 `djOracle` — THE CIRCUIT HALF, AND THE PARSE **IS** DJ's HAND-WRITTEN ORACLE
+/-! ## §10 `djOracle` — the circuit half, and the parse is DJ's hand-written oracle
 
 **MEASURED, NOT ASSUMED.**  `primer.prog`'s `djOracle` body is written
 
@@ -852,7 +846,7 @@ theorem djOracle_ensures : djOracleReq.ensures
                (.w (.tensor (.ketE (.var "x") (.range .q (.lit 0) (.var "n")))
                             (.ketMinus (.one .q (.var "n"))))) } := rfl
 
-/-! ### §10b THE VALUE STEP — the parsed `djF` IS `maskParity`, **WHILE THE FUEL LASTS**
+/-! ### §10b The value step — the parsed `djF` is `maskParity`, while the fuel lasts
 
 **`djF` IS A RECURSIVE `define`, AND `.app` IS THE ONLY FUEL-CONSUMING ARM OF `SExpr.evalF`.**
 `collectDefines` folds the corpus's two equations
@@ -1039,7 +1033,7 @@ theorem djOracle_correct (F : Nat) (c : Ctx) (dim N A : Nat)
   have hpre : Ket.toVec primerDefs (F0+1) c' dim
         (.w (.tensor (.ketE (.var "x") (.range .q (.lit 0) (.var "n")))
                      (.ketMinus (.one .q (.var "n")))))
-      = FormalRV.Examples.DJ.Spec.minusAt dim N
+      = FormalRV.QParamSpec.Basis.minusAt dim N
           (basisOf primerDefs (F0+1) c'
             (Writer.ketE (.var "x") (.range .q (.lit 0) (.var "n"))) (fun _ => false)) := by
     rw [BasisRail.toVec_tensor_minus primerDefs (F0+1) c' dim _ rfl (SExpr.var "n"), hnN]
@@ -1100,7 +1094,7 @@ theorem djOracle_row_is_satisfiable :
     (fun _ _ => by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
     (fun _ _ => by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
 
-/-! ## §11 `nparH` — THE FIRST **Σ** ROW -/
+/-! ## §11 `nparH` — the first Σ row -/
 
 qparmspec_def nparHReq from "FormalRV/Examples/Primer/primer.prog" for "nparH"
 
@@ -1197,7 +1191,7 @@ theorem nparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
         hp]
     norm_num
 
-/-! ## §12 `hLayerCollapsed` — a Σ with a RELATIVE PHASE
+/-! ## §12 `hLayerCollapsed` — a Σ with a relative phase
 
 This is NOT `nparH` again.  `nparH`'s Σ is a UNIFORM superposition over a band and §14d maps it
 onto `Ex1.uniformBand`.  This one is `n` `H`s on ONE wire, and its `ensures` carries `hIter`, whose
@@ -1410,13 +1404,14 @@ theorem hIter_value (F : Nat) (c : Ctx) (N v b : Nat) :
           * (((-1 : ℂ) ^ ((v * b : Nat) : ℤ)) / (Real.sqrt 2 : ℂ)) :=
   hIter_value_gen F c _ _ _ N v b (valN_lit _ _ _ _) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
 
-/-! ### §12c `hLayerCollapsed` MEETS ITS SPEC -/
+/-! ### §12c `hLayerCollapsed` meets its spec -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
 /-- **`n` `H`s ON ONE WIRE MEET THE CORPUS SPEC**, ∀ `dim`, ∀ `n`, ∀ `v < 2`.
 
-The whole content is `H² = I`: Rail §14e `c_eval_hRepeat` gives the channel as `I` at even `n` and
-`H` at odd `n`, and §12b's `hIter_value` says the parsed coefficients are exactly that case split.
+The whole content is `H² = I`: `BasisAsc.c_eval_hRepeat` (`Basis/AscProductBasis`) gives the
+channel as `I` at even `n` and `H` at odd `n`, and §12b's `hIter_value` says the parsed
+coefficients are exactly that case split.
 The row matches them.
 
 Not a Σ like `nparH`'s: this one carries a RELATIVE phase, `(-1)^(v*b)/√2`, which the density
@@ -1439,7 +1434,7 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
         (fun acc _ => Com.useq acc (Com.embedU (BaseUCom.H B))) Com.cskip) := by
   refine BasisRail.specTriple_of_conjugation hLayerReq primerDefs (F + 2) c dim _
     (if N % 2 = 0 then 1 else uc_eval (BaseUCom.H B : BaseUCom dim))
-    (BasisRail.c_eval_hRepeat dim B hB N) _ _ hLayer_assumes hLayer_ensures rfl ?_
+    (FormalRV.QParamSpec.BasisAsc.c_eval_hRepeat dim B hB N) _ _ hLayer_assumes hLayer_ensures rfl ?_
   rw [hLayer_binders]
   intro jv hjv
   rw [show toN (SExpr.evalF primerDefs (F + 2) c (SExpr.lit 2)) = 2 from by
@@ -1871,7 +1866,7 @@ theorem rungCell_row_is_satisfiable (F : Nat) :
   refine rungCell_correct F _ 2 0 0 (by omega) ?_ ?_ <;>
     (intro z w; refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
 
-/-! ## §15 `mz` — THE CORPUS'S FIRST **RELEASE** ROW, AND ITS FIRST MEASURING ONE
+/-! ## §15 `mz` — the corpus's first release row, and its first measuring one
 
 Every row above this one is a UNITARY conjugation.  `mz` measures, and the point of the gadget is
 that the measured wire comes back to `|0⟩` *whatever amplitudes it carried* — which is why the
@@ -1884,39 +1879,24 @@ guessed), which is `Circ.mzInto` unfolded, and `zeroAt_mzInto_cell` is stated at
 of `Com.meas`es.  So the whole mathematical content is borrowed and the row is the
 `satisfiesWriter` bookkeeping around it.
 
-**THE RECORD BASE `cb` IS A GADGET PARAMETER (2026-08-24), AND THAT CHANGED WHAT THIS ROW
-NEEDS.**  The block used to declare `[q: q0 + 1, c: 1](q0)` and write a bare `c[0]`.  Under the
-owner's convention — classical bits are 0-based PER UNIT, consecutive, and NEVER REUSED — a bare
-`c[0]` is reuse by construction: every instantiation targets slot `0`, so two uses in one program
-collide, and no `requires` conjunct can rescue an unplaceable slot.  The header is now
-`[q: q0 + 1, c: cb + 1](q0, cb)`, matching `gadgetPaper` (`e52e4aba`) and the ten corpus gadgets
-that already took a base.  The PROOF BODY below is unchanged apart from `0 ↦ CB`: it never
-evaluates an amplitude, so nothing about the superposition had to move.
+**The record base `cb` is a gadget parameter.**  Classical bits are 0-based per unit, consecutive,
+and never reused, so the header is `[q: q0 + 1, c: cb + 1](q0, cb)`, as in `gadgetPaper` and the
+other corpus gadgets that take a base: a bare `c[0]` would target slot `0` at every instantiation.
+The proof body never evaluates an amplitude.
 
-**THIS ROW PROVES THE `ensures` AND *NOT* THE `outcomes`.**  ONE of the two reasons recorded on
-2026-08-23 survives, and it is a READER defect rather than a defective spec:
+**This row proves the `ensures` and not the `outcomes`, because of a reader defect.**  `parseSlot`
+builds `c[cb]` as `#rec + cb`; `parseFile` substitutes the declared `q:` width for a program but
+`dropRecBase` deletes it for a gadget (`Parser.lean`), so the body's slot is the bare wire `cb` —
+which is what the `#eval` above shows.  The spec half has no counterpart: `ctxOf` sets
+`rbase :=` the declared width for every block, and `mzReq.qWidth` is `some (q0 + 1)`.  So
+`Pr[ c[cb] = … ]` reads wire `q0 + 1 + cb`, which this circuit never touches.  `c[cb]` is what
+`GRAMMAR.md` §9.6 prescribes for a gadget, so the defect is in the reader, not the spec.
 
-  **The spec reader adds a base the circuit half already removed.**  `parseSlot` builds `c[cb]` as
-  `#rec + cb`; `parseFile` substitutes the declared `q:` width for a PROGRAM but `dropRecBase`
-  DELETES it for a GADGET (`Parser.lean:956`/`:1701`), so the body's slot is the bare wire `cb` —
-  which is what the `#eval` above shows.  The spec half has no counterpart: `ctxOf` sets
-  `rbase :=` the declared width for EVERY block, and `mzReq.qWidth` is still `some (q0 + 1)`.  So
-  `Pr[ c[cb] = … ]` reads wire `q0 + 1 + cb`, which this circuit never touches.  That is a READER
-  defect — `c[cb]` is exactly what `GRAMMAR.md` §9.6 prescribes for a gadget — so "fix the spec,
-  never widen the language" does NOT apply to it.  It is §0′(A) of the handoff and is still open.
-
-**THE SECOND REASON IS GONE — IT IS WHAT THE `cb` EDIT BOUGHT.**  The old `requires` said only
-`q0 < dim ∧ 0 < phaseDen`, so `q0 = 0` was admitted; there the slot WAS the measured qubit, the
-lowering was `Com.meas 0 (X 0) cskip ⨾ Com.meas 0 (X 0) cskip` (measure-and-RESET), the `cif` never
-fired, and `Pr[c[0]=1] = 0 ≠ sin²θ`.  `requires` now carries `cb + 1 ≤ dim ∧ q0 + 1 ≤ cb`, which
-separates the record slot from the measured wire for EVERY instantiation, not just for the one the
-witness samples.
-
-Neither reason touches the `ensures`: it names `Space.q` only, so no `recBase` hypothesis appears
-below.  **AND `hQ0 : Q ≠ 0` IS GONE RATHER THAN REPLACED.**  It existed only because the slot was
-pinned to wire `0`, so "measured wire ≠ slot" had to be stated by hand; `q0 + 1 ≤ cb` now *implies*
-it.  `hQd : Q < dim` went with it, for the same reason — `Q + 1 ≤ CB` and `CB + 1 ≤ dim` give it —
-so the row's two arithmetic hypotheses are literally the two conjuncts the block gained. -/
+`requires` carries `cb + 1 ≤ dim ∧ q0 + 1 ≤ cb`, which separates the record slot from the measured
+wire for every instantiation (at `q0 = cb` the lowering would be a measure-and-reset whose `cif`
+never fires).  The `ensures` names `Space.q` only, so no `recBase` hypothesis appears below, and the
+row's two arithmetic hypotheses `Q + 1 ≤ CB` and `CB + 1 ≤ dim` are the two conjuncts of
+`requires`; they give `Q ≠ CB` and `Q < dim`. -/
 
 qparmspec_def mzReq from "FormalRV/Examples/Primer/primer.prog" for "mz"
 
@@ -1939,8 +1919,7 @@ theorem mz_assumes : mzReq.assumes
     Note the asymmetry, which is `toBaseCom`'s and not a typo: the QUBIT index carries `off`, the
     RECORD index does not (`GateLangLower.lean:108`).  It is the arm-for-arm image of `Circ.runAt`
     and is pinned by `EmbedIsAMap`'s `RecordFree`; it holds for programs and gadgets alike.
-    Since 2026-08-24 the record index is the caller-supplied `CB`, not the literal `0` — so the
-    asymmetry is now visible in the statement instead of being hidden by a coincidence. -/
+    The record index is the caller-supplied `CB`, so the asymmetry is visible in the statement. -/
 theorem mz_lower (dim Q CB off : Nat) :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("q0",Q),("cb",CB)]
         (Circ.call "mz" [GExpr.var "q0", GExpr.var "cb"] MapExpr.idM)).toBaseCom
@@ -2024,9 +2003,8 @@ theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
 
     **NOT SAMPLED AT A DEGENERATE POINT.**  `q0 = 1` rather than `0`, so the measured wire is not
     the ambient `0`; `cb = 2 ≠ q0`, so the record slot is a genuinely different wire and the `cif`
-    can fire; and `dim = 4 > cb + 1`, so the projector is not at the last wire.  Before
-    2026-08-24 the second of these had to be argued in prose because the slot was pinned to `0`;
-    it is now a conjunct of `requires` and `mz_correct` demands it. -/
+    can fire; and `dim = 4 > cb + 1`, so the projector is not at the last wire.  The second of
+    these is a conjunct of `requires`, and `mz_correct` demands it. -/
 theorem mz_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
     ∃ C : BaseCom 4,
       (FormalRV.QParam.elabAt primerGadgets [] 8 [("q0",1),("cb",2)]
@@ -2039,7 +2017,7 @@ theorem mz_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
   simp [toN, toI]
 
 
-/-! ## §Z  `gadgetPaper` — THE LAST CORPUS BLOCK THAT COULD NOT BE *STATED*.
+/-! ## §Z  `gadgetPaper` — the last corpus block that could not be *stated*.
 
 `specTriple <Req> …` needs a `Req`, and this block had no `qparmspec_def`.  It does now, so the
 row is STATABLE.  It is not yet PROVABLE: `gp_none_arm` records that its `ensures` is a genuine

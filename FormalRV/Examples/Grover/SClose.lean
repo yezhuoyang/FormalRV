@@ -1,60 +1,3 @@
-/-
-  FormalRV.Examples.Grover.SClose — **`grover_S` IS DISCHARGED.  GROVER IS 5 OF 6.**
-
-  `grover_S_holds : FormalRV.Examples.Grover.Spec.grover_S` — the SHIPPED `def`, unedited: from `|0…0⟩`,
-  after `k` iterations, the probability the record band reads `s` is EXACTLY `sin²((2k+1)θ)`,
-  ∀ `dim`, ∀ `n k s anc rec`, on the program's OWN lowering.
-
-  THE CHAIN, all landed this session:
-    L1  circuit ⟶ state       `GroverIterate`, unconditional via `GroverBandSpan.bandSpan_holds`
-    L2  state ⟶ amplitudes    `GroverL2`   (the `rawStep` recurrence — its cited source file
-                               `L2_recurrence.lean` never existed, so it had to be PROVED)
-    L3  amplitudes ⟶ closed   `GroverClosedForm.groverProb_eq_sq`
-    READ the Born read-off    `GroverRead`
-    INIT initial state+k-loop `FormalRV.Examples.Grover.Init.grover_S_of_tripBody` (reduces `grover_S` to ONE hypothesis)
-    BRIDGE lowering = matrix  `GroverBridge` (via the shipped `comUnitary`/`c_eval_of_comUnitary`)
-  and this file composes BRIDGE with L1 to discharge that last hypothesis.
-
-  THE MISMATCH §1–§3 EXIST FOR IS **GONE AS OF 2026-08-18** — AND THIS BLOCK USED TO SAY THE
-  OPPOSITE.  It read: *"`GroverBridge` required the STRICT `base + anc + n < dim`; `GroverW`
-  supplies only `anc + (n−2) + n ≤ dim`, which degenerates at `n = 2`
-  (`control_the_strict_dim_bound_is_not_supplied_by_W` exhibits `GroverW 4 2 1 3 2 2` holding while
-  `0+2+2 < 4` is false)."*  That was true, and is now false: when the record band moved to
-  `[rec+n, rec+2n)`, `GroverW.hdim` became `rec + n + n ≤ dim`, which with `hrec` and `hn` gives
-  `anc + n + 2 ≤ dim` — the strict bound, beaten by two.  `groverW_supplies_the_strict_dim_bound`
-  proves it and `groverW_beats_the_strict_bound_by_two` measures the slack; the degenerate corner
-  is not merely unwitnessed but IMPOSSIBLE (§7 CONTROL 3 carries the argument).
-  `grover_S` itself is untouched — `control_S_is_the_shipped_def` pins the type, and
-  `control_S_at_the_sharp_two_qubit_point` exhibits `S` at the `n = 2` point `W` admits.
-
-  FOLLOW-UP THE OWNER SHOULD TAKE, NOW CHEAPER: §1–§3 are duplicates existing only to relax `<`
-  to `≤`, and nothing needs that relaxation any more — the SHIPPED strict-bound theorems in
-  `GroverDiffusion.lean` (`mcz_gadget_basisAct`, `midSpecOffBandZero_mcz`,
-  `midSpecOffBandZero_forall_n`, `grover_iterate_mcz_forall_n`) and `GroverBridge.lean` (both
-  `grover_iterate_lowering_is_the_L1_*`) apply directly, feeding them
-  `groverW_supplies_the_strict_dim_bound`.  So §1–§3 can be DELETED without touching either file,
-  where the old plan needed a bound change in both.  Not done here: this commit is the record
-  convention, and re-plumbing the main chain is a separate, reviewable change.
--/
-/-
-  FormalRV.Examples.Grover.SClose — `grover_S` IS A THEOREM.
-
-  `FormalRV.Examples.Grover.Init.grover_S_of_tripBody` reduces the SHIPPED `grover_S` to ONE hypothesis,
-  `GroverTripBody`.  `GroverBridge.grover_iterate_lowering_is_the_L1_matrix_product` proves, about
-  the SAME term, that the trip body's lowering IS L1's matrix product, and
-  `GroverBandSpan.bandSpan_holds` makes L1's amplitude law unconditional.  This file composes them.
-
-  THE `dim` HYPOTHESIS — HISTORY, NOT A LIVE GAP.  The bridge is stated at
-  `base + anc + n < dim` (STRICT), inherited from `FormalRV.Examples.Grover.Mcz.mcz_gadget_basisAct`.  `GroverW` used
-  to give only `anc + (n−2) + n ≤ dim`, and at `n = 2` those differed (`anc + 2 ≤ dim` vs
-  `anc + 2 < dim`) — the gap `GroverAssembly.lean` §4 records.  §1 below re-derives
-  `mcz_gadget_basisAct` at `base + anc + n ≤ dim`; the proof is the shipped one, unchanged — only
-  the `omega` side conditions are re-discharged, and each of them (`off + 1 < dim` on the `CZ`
-  arm, `off + anc + (n−3) < dim` on the AND-chain arm) is strictly weaker than what was assumed.
-  SINCE 2026-08-18 `GroverW.hdim` IS `rec + n + n ≤ dim` AND IT IMPLIES THE STRICT BOUND
-  (`groverW_supplies_the_strict_dim_bound`), so §1–§3 no longer close a gap — see the block above.
-  NOTHING IS WEAKENED: `grover_S` is the shipped `def`, unedited.
--/
 import FormalRV.Examples.Grover.Init
 import FormalRV.Examples.Grover.Bridge
 import FormalRV.Examples.Grover.BandSpan
@@ -65,6 +8,42 @@ import FormalRV.Examples.Grover.Depth
 -- consumes the same pair for the same purpose.  ONE cost calculus, three lanes.
 import FormalRV.Examples.DJ.GadgetSpec
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Grover success probability `grover_S` and the fully inhabited `groverSpecFull`
+
+This module proves `grover_S_holds : FormalRV.Examples.Grover.Spec.grover_S`: on the program's own lowering,
+from `|0…0⟩` and after `k` iterations, the record band reads `s` with probability exactly
+`sin²((2k+1)θ)`. It discharges `GroverTripBody`, the one hypothesis left by `Init.grover_S_of_tripBody`, as
+`grover_tripBody_holds` by composing the circuit-to-matrix bridge of `Bridge` with L1's amplitude law, which
+`bandSpan_holds` makes unconditional. It restates `mcz_gadget_basisAct` and the bridge at the non-strict bound
+`base + anc + n ≤ dim` (`mcz_gadget_basisAct_le`, `iterate_lowering_is_the_L1_matrix_product_le`), and
+`groverW_supplies_the_strict_dim_bound` shows that `GroverW` also gives the strict one. It proves
+`grover_R_holds : grover_R_count_symbolic` from the symbolic cost walk (`grover_costSym_eq`) and the fold
+lemmas of `FormalRV.Examples.DJ.GadgetSpec`, and assembles `groverSpecFull`, the Grover `GadgetSpec` with
+every field discharged.
+
+## The chain
+
+* L1, circuit to state: `Grover/Iterate.lean`, unconditional by `bandSpan_holds` (`Grover/BandSpan.lean`);
+* L2, state to amplitudes: `Grover/L2.lean`, the `rawStep` recurrence;
+* L3, amplitudes to closed form: `Grover/ClosedForm.lean`, `groverProb_eq_sq`;
+* the Born read-off: `Grover/Read.lean`; the initial state and the `k`-loop: `Init.grover_S_of_tripBody`;
+* the lowering as a matrix product: `Grover/Bridge.lean`, through `comUnitary`/`c_eval_of_comUnitary`.
+
+`grover_S` is the shipped `def`, unedited (`control_S_is_the_shipped_def`).
+
+## The `dim` bound
+
+`mcz_gadget_basisAct` and the bridge are stated at the strict `base + anc + n < dim`. §1-§3 re-derive them
+at `base + anc + n ≤ dim`: the proofs are the shipped ones with only the `omega` side conditions
+re-discharged (`off + 1 < dim` on the `CZ` arm, `off + anc + (n−3) < dim` on the AND-chain arm). With the
+record band at `[rec+n, rec+2n)`, `GroverW.hdim` is `rec + n + n ≤ dim`, which gives the strict bound with
+two wires to spare (`groverW_supplies_the_strict_dim_bound`, `groverW_beats_the_strict_bound_by_two`).
+So §1-§3 are redundant: the strict-bound theorems of `Grover/Diffusion.lean` and `Grover/Bridge.lean` apply
+directly at every `GroverW`-admitted point.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisTransport
 
@@ -91,7 +70,7 @@ open FormalRV.Examples.Grover.Init
 open FormalRV.Examples.Grover.Bridge (LowersTo lowersTo_seq lowersTo_groverOracle lowersTo_groverDiffusion)
 open Matrix
 
-/-! ## §1. `mcz_gadget_basisAct` AT THE NON-STRICT `dim` BOUND
+/-! ## §1. `mcz_gadget_basisAct` at the non-strict `dim` bound
 
 The shipped proof, verbatim; only the `omega` obligations are re-discharged.  On the `CZ` arm
 (`n = 2`) all that is needed is `off + 1 < dim`, and `n ≤ anc` with `2 ≤ n` already gives
@@ -125,7 +104,7 @@ theorem mcz_gadget_basisAct_le {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (
             (fun j hj => hzero j (by omega)),
         show nE.eval env aenv - 2 - 1 + 1 = nE.eval env aenv - 2 by omega]
 
-/-! ## §2. THE BRIDGE AT THE NON-STRICT `dim` BOUND
+/-! ## §2. The bridge at the non-strict `dim` bound
 
 `GroverBridge.grover_iterate_lowering_is_the_L1_matrix_product`, verbatim, on §1. -/
 
@@ -190,7 +169,7 @@ theorem iterate_lowering_is_the_L1_matrix_product_le
     mcz_masked_marks_exactly_one (base := base) (anc := anc) (n := n) h2 hna
       (fun g hg => hmarko g hg) s x hsn hx⟩, hspec, hUval⟩
 
-/-! ## §3. …AND THE AMPLITUDE LAW, UNCONDITIONAL (`BandSpan` is `bandSpan_holds`) -/
+/-! ## §3. …and the amplitude law, unconditional (`BandSpan` is `bandSpan_holds`) -/
 
 theorem iterate_lowering_obeys_l1Update
     {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL : VarEnv)
@@ -231,7 +210,7 @@ theorem iterate_lowering_obeys_l1Update
   simp only [Finset.sum_congr rfl hsum, hsum x hx]
   rfl
 
-/-! ## §4. `GroverTripBody` — `GroverInit`'s ONE RESIDUAL, DISCHARGED
+/-! ## §4. `GroverTripBody` — `GroverInit`'s one residual, discharged
 
 The fuel matches exactly: `GroverTripBody` states the body at `elabAt … 29 …`, §2/§3 at
 `fu + 14`, so `fu := 15`.  Nothing is unrolled and no parameter is instantiated. -/
@@ -250,12 +229,12 @@ theorem grover_tripBody_holds : GroverTripBody := by
   subst hCC
   exact hval
 
-/-! ## §5. `grover_S` — THE SHIPPED `def`, UNEDITED -/
+/-! ## §5. `grover_S` — the shipped `def`, unedited -/
 
 theorem grover_S_holds : FormalRV.Examples.Grover.Spec.grover_S :=
   grover_S_of_tripBody grover_tripBody_holds
 
-/-! ## §6. THE SLOT PIN — FIVE OF SIX SUPPLIED BY NAME, AS A TYPE
+/-! ## §6. The slot pin — five of six supplied by name, as a type
 
 `groverSpec` applied with `hW`, `hS`, `hA`, `hRd`, `hN` ALL SUPPLIED BY NAME.  If any of the five
 were a weakened restatement this would be a type error.
@@ -288,7 +267,7 @@ theorem groverSpec_modulo_R_symbolic_S_is_holds
     (hRsym : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic) :
     (groverSpec_modulo_R_symbolic hRsym).S_holds = grover_S_holds := rfl
 
-/-! ## §7. CONTROLS -/
+/-! ## §7. Controls -/
 
 /-- CONTROL 1 — `grover_S_holds` IS the shipped `def`, not a restatement. -/
 theorem control_S_is_the_shipped_def : FormalRV.Examples.Grover.Spec.grover_S := grover_S_holds
@@ -303,25 +282,17 @@ theorem control_trip_body_premise_is_met (dim n k s anc rec i : Nat) :
         = some Cb :=
   FormalRV.Examples.Grover.Init.control_trip_body_lowers n k s anc rec i
 
-/-- CONTROL 3 — **THIS CONTROL USED TO ASSERT THE OPPOSITE, AND IT WAS RIGHT AT THE TIME.**
+/-- CONTROL 3 — **`GroverW` supplies the strict bound `anc + n < dim`.**
 
-    It read: *"`GroverW` supplies the non-strict bound while NOT supplying the strict one — at
-    `GroverW 4 2 1 3 2 2` the strict `anc + n < dim` FAILS.  That is why §1 exists."*  That point
-    is no longer `W`-admitted.  When the record band moved to `[rec+n, rec+2n)` (2026-08-18),
-    `GroverW.hdim` became `rec + n + n ≤ dim`, and together with `hrec : anc + (n−2) ≤ rec` and
-    `hn : 2 ≤ n` it now forces `anc + 3n − 2 ≤ dim`, hence `anc + n + 2 ≤ dim` — the strict bound,
-    with two wires to spare.  There is NO `W`-admitted corner where the two bounds differ: the
-    search is closed, not merely unlucky, because `dim = anc + n` with `rec + 2n ≤ dim` and
-    `anc + (n−2) ≤ rec` gives `n ≤ 1`, contradicting `hn`.
+    The record band is `[rec+n, rec+2n)`, so `GroverW.hdim` is `rec + n + n ≤ dim`; together with
+    `hrec : anc + (n−2) ≤ rec` and `hn : 2 ≤ n` it forces `anc + 3n − 2 ≤ dim`, hence
+    `anc + n + 2 ≤ dim` — the strict bound, with two wires to spare.  There is no `W`-admitted
+    corner where the strict and non-strict bounds differ: `dim = anc + n` with `rec + 2n ≤ dim`
+    and `anc + (n−2) ≤ rec` gives `n ≤ 1`, contradicting `hn`.
 
-    ⇒ It is REPLACED by its own negation, proved, rather than deleted: what the file needs on
-    record is the relationship between `W` and the bridge's hypothesis, and the relationship
-    changed.  CONSEQUENCE: §1–§3 — which exist ONLY to re-prove the shipped theorems with `<`
-    relaxed to `≤` — are now redundant scaffolding.  The shipped strict-bound versions in
-    `GroverDiffusion.lean` / `GroverBridge.lean` apply directly at every `W`-admitted point, via
-    this theorem.  Collapsing them is the header's FOLLOW-UP, now with a one-line justification
-    instead of a bound change in two frozen files; it is deliberately NOT done in this commit,
-    which is about the record convention. -/
+    So §1–§3, which re-prove the strict-bound theorems of `Grover/Diffusion.lean` /
+    `Grover/Bridge.lean` with `<` relaxed to `≤`, are redundant: those theorems apply directly at
+    every `W`-admitted point, via this theorem.  This file still keeps §1–§3. -/
 theorem groverW_supplies_the_strict_dim_bound (dim n k s anc rec : Nat)
     (hW : GroverW dim n k s anc rec) : anc + n < dim := by
   have hn := hW.hn
@@ -359,10 +330,8 @@ theorem control_S_at_the_sharp_two_qubit_point (k s : Nat) (hs : s < 4) (C : Bas
     program's OWN lowering EXISTS (from `grover_W_holds`, not assumed) and the record band reads
     the marked string `3` with probability EXACTLY `1`.  No hypothesis, no `∀ C … → …` escape.
 
-    `rec` MOVED 4 → 2 (2026-08-18) to stay on `grover_W_is_inhabited`'s own configuration under
-    the new `hdim`; the READ base is unchanged at `4` because it is now `rec + n = 2 + 2`, where
-    it used to be `rec = 4`.  The band read, the value and the certainty are identical — only the
-    parameter that names the band moved. -/
+    `rec = 2` is `grover_W_is_inhabited`'s own configuration; the read base `4` is
+    `rec + n = 2 + 2`. -/
 theorem control_grover_finds_the_marked_string_with_certainty :
     ∃ C : BaseCom 6,
       (elabAt groverGenv [] (groverFuel (groverEnv 2 1 3 2 2)) (groverEnv 2 1 3 2 2)
@@ -379,21 +348,15 @@ theorem control_grover_finds_the_marked_string_with_certainty :
   rw [grover_S_holds 6 (groverEnv 2 1 3 2 2) ⟨2, 1, 3, 2, 2, rfl, hW⟩ C hC 2 1 3 2 2 rfl hW, h1]
   norm_num
 
-/-! ## §8. `grover_R_count_symbolic` — DISCHARGED.  **GROVER IS 6 OF 6.**
+/-! ## §8. `grover_R_count_symbolic` — discharged.
 
-**THE THREE PROSE LINES IN `Grover.lean` THAT CALL THIS OBLIGATION "FALSE" ARE STALE AND ARE
-REFUTED BY `grover_R_holds` BELOW** (`Grover.lean:1748`, `Grover.lean:2294`, and §6 of this file as
-it read before this commit).  They date from BEFORE the `.inv` widening of 2026-08-17, when
-`Circ.costSym` REFUSED Grover's uncompute and there was no `ce` at all — `Grover.lean` §7's own
-`grover_symbolic_cost_is_available` already recorded the reversal and §8's docstring already said
-"it is now REACHABLE there"; only the three downstream sentences were never updated.  Nothing is
-weakened here: `grover_R_count_symbolic` is the SHIPPED `def`, unedited, at `rknown := []`, and
-`groverRcount`'s `∀ n k s anc rec, 2 ≤ n` is intact — which is exactly the quantifier
-`Grover.lean` §8 names as "the only thing standing between this record and" a green-but-content-free
-`R_holds`.  `rknown` is NOT moved: this proof is at `rknown := []`, the honest point.
+`grover_R_holds` below proves `grover_R_count_symbolic`, the record's `def`, at `rknown := []`,
+with `groverRcount`'s `∀ n k s anc rec, 2 ≤ n` intact — the quantifier `Grover/GadgetSpec.lean` §8
+names as what stands between this record and a content-free `R_holds`.  `Circ.costSym` accepts
+Grover's `.inv` uncompute (`grover_symbolic_cost_is_available`).
 
-**THE PROOF SHAPE IS `MeasAdderResource`'s, NOT A NEW COST CALCULUS.**  Same four steps, same two
-imported fold lemmas:
+The proof shape is `MeasAdderResource`'s, not a new cost calculus: the same four steps and the
+same two imported fold lemmas.
 
   1. `grover_costSym_eq` — the shipped walk `Circ.costSym` on the shipped object
      `Circ.pevalAt groverGenv [] [] 64 groverProg`, written out and pinned by `rfl`.  It is the
@@ -401,7 +364,7 @@ imported fold lemmas:
      `sum` over `k`, two `iteE (nonzero (n−2))` (the oracle's `mcz` and the diffusion's), two
      `iteE (testBit s i)` X-masks, four `sum "j" 1 (n−2)` AND-chain legs and two `crzAt 0`.
      Delete `Circ.costSym` and the term below means nothing — it is an OUTPUT, not a model.
-  2. `mczCE_eval` — **ONE closed form covers BOTH branches of the compile-time `ite`.**  At
+  2. `mczCE_eval` — one closed form covers both branches of the compile-time `ite`.  At
      `n ≥ 3` the chain, the phase kick and the reversed uncompute are all live and cost
      `14(n−2)` T / `2(n−2)` Toffoli / `3` Clifford; at `n = 2` the `iteE` takes the chain-free
      `CZ` branch and `14·0 = 0` by the SAME ℕ-truncation.  That the two meet is the theorem —
@@ -415,8 +378,8 @@ imported fold lemmas:
      handles, and here it is discharged by `rfl` because the binder `"t"` is not `"n"`, `"k"` or
      `"s"`.
 
-**NOTHING BELOW MENTIONS `BaseCom`, `c_eval`, `pureOf` OR A MATRIX.**  `R` stays an independent
-column, exactly as `SPEC_NORM.md` §5 requires. -/
+Nothing below mentions `BaseCom`, `c_eval`, `pureOf` or a matrix, so `R` stays an independent
+column, as `SPEC_NORM.md` §5 requires. -/
 
 /-- The `mcz` sub-expression, shared verbatim by the oracle and the diffusion. -/
 private def mczCE : CostExpr :=
@@ -575,7 +538,7 @@ theorem grover_R_holds : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic :
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | ring
 
-/-! ## §9. **THE RECORD IS INHABITED — `groverSpec` WITH ZERO HYPOTHESES.**
+/-! ## §9. The record is inhabited — `groverSpec` with zero hypotheses.
 
 Six of six.  `groverSpecFull` is a `GadgetSpec` `def`, not a function: every field is a discharged
 theorem, and if any one of the six were a weakened restatement this would be a TYPE ERROR. -/

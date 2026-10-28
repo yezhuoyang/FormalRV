@@ -1,7 +1,14 @@
 import FormalRV.Compile.Register.Inventory.InventoryResourceChart
 
-/-! The regrouped physical resource is exactly the emitted band, bit for bit. This also
-checks the ordering within a joint resource independently of inventory declaration order. -/
+/-!
+# Regrouped physical resource matches the emitted band bit for bit
+
+This module proves that the regrouped physical resource is exactly the emitted band, bit for bit. It
+defines the resource wire map `wire` (located by `wire_exact`) and proves the bit law `selected_bit`
+from `blockAt_coordinates`, `coordinates_cast` and `selected_block`. This also checks the ordering
+within a joint resource independently of the inventory declaration order.
+-/
+
 namespace FormalRV.Compile.InventoryResourceBits
 
 open AddressedPauliMatrix TranslationValidation BlockEncoding InventoryResourceChart

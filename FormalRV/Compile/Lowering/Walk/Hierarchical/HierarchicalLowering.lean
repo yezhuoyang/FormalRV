@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.GuardLowering
 import FormalRV.Compile.Lowering.Walk.EmbeddedContext
 
-/-! Recursive source-directed lowering through sequences and retained runtime guards.
-Local fragments keep their existing conditional-frame specialization. Calls, loops and other
-unsupported local forms are refused; this walk does not unroll or erase control flow. -/
+/-!
+# Hierarchical lowering through sequences and runtime guards
+
+This module defines recursive source-directed lowering through sequences, embeddings and retained runtime
+guards: the `Output` tree with its program, action tree and budget, the executable `lower`, the derivation
+`Lowered`, and `derive`, by which the compiler constructs its own derivation. Local fragments keep their
+existing conditional-frame specialization. Calls, loops and other unsupported local forms are refused; this
+walk does not unroll or erase control flow.
+-/
+
 namespace FormalRV.Compile.HierarchicalLowering
 
 open FormalRV.QParamPPM

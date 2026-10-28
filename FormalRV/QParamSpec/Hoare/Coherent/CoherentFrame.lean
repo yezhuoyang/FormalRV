@@ -1,9 +1,15 @@
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.KrausForm
 
-/-! Keep spectator correlations when using a coherent source row. Resetting already fixed
-spectators can be removed from its marginal equation. The existing two-sided locality rule
-then transports independent bra and ket spectator operators through the actual command. -/
+/-!
+# Spectator correlations in coherent source rows
+
+This module keeps spectator correlations when a coherent source row is used. Resetting already fixed
+spectators can be removed from its marginal equation (`resetAt_comm`, `forgetRest_filter_fixed`,
+`marginal_pair_retain_spectators`). The two-sided locality rule then transports independent bra and
+ket spectator operators through the actual command (`c_eval_pad_product_left`,
+`c_eval_pad_product_right`, `marginal_pair_frame_products`).
+-/
 
 set_option autoImplicit false
 

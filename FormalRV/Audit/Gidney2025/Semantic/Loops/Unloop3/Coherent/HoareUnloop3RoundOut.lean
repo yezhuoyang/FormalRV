@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFamily
 
 /-!
-The round's output on its members. The output label is the input label with the
-residue slots holding `old`; the phase is the vent's record sign on `old` times HalfB's wrap
-signs. `round_family` is the round's four callee pair actions composed on a family of members.
+# Round's output on its members
+
+This module gives the round's output on its members (`Member`). The output label is the input label with the
+residue slots holding `old` (`lab4_eq`); the phase is the vent's record sign on `old` times HalfB's wrap signs
+(`phV_lab1`, `phB_lab3`). `round_family` is the round's four callee pair actions composed on a family of
+members.
 -/
 
 set_option autoImplicit false

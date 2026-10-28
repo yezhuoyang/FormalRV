@@ -1,46 +1,42 @@
-/-
-  FormalRV.LatticeSurgery.SurfaceShorResourceCount — RESOURCE COUNT of the surface-code
-  lattice-surgery realisation of Shor, derived AFTER semantic verification.
-
-  This file is governed by the project's hard rule "semantic correctness BEFORE
-  resource counts" (CLAUDE.md, 2026-05-13).  The per-operation primitive counted
-  here is `surface3_x_surgery` — the [[13,1,3]] surface code's logical X̄ measured
-  by lattice surgery — which is PROVEN:
-    * structurally valid           (`surface3_x_surgery_verifies`),
-    * to MEASURE the logical X̄    (`surface3_x_surgery_measures_logicalX`,
-                                    the readout of the axiom-free, code-general
-                                    `surgery_implements_logical_measurement`),
-    * realised by an explicit physical CSS syndrome circuit
-                                   (`surface3_merged_syndrome_circuit_implements`,
-                                    emitted gate-by-gate by `StimEmit.surgeryToStim`,
-                                    Stim-flow cross-validated in PyCircuits/).
-  ONLY THEN do we count its physical resources.
-
-  ## Three parts
-  * Part A  resource functions on ANY surgery gadget's emitted circuit
-            (`StimEmit.surgeryToStim`): physical qubits, CNOTs, measurements,
-            rounds.  Parametric — reusable for any verified gadget / any code.
-  * Part B  the EXACT counts of the verified surface3 X̄ surgery (`by decide`).
-  * Part C  the Shor-scale figure: plug the verified surface3 code into the
-            reusable, rfl-verified `surfaceModel` cost model with a paper-cited
-            Toffoli count.
-
-  ## Honesty boundary
-  Part A/B are exact counts of the VERIFIED primitive.  Part C is a PARAMETRIC
-  estimate: it composes the verified primitive's per-patch area and the code
-  distance with a Toffoli count through the verified cost-model derivation
-  (`estimateWith_qubits/time`, proven `∀ model` by `rfl`).  It is NOT a claim
-  that the whole Shor program is enumerated into one schedule — that enumeration
-  is the deferred contract delimited in `SurfaceShorPPMEndToEnd`.  It IS a
-  resource model whose every per-operation input is a verified quantity.
-
-  No `sorry`, no new `axiom`.
--/
-
 import FormalRV.QEC.LatticeSurgery.SurgeryDemoSurface
 import FormalRV.QEC.LatticeSurgery.StimEmit
 import FormalRV.Framework.CostModel
 import FormalRV.Framework.PaperClaims
+
+/-!
+# Resources of the verified surface-code surgery and a Shor-scale estimate
+
+This module counts the physical resources of a surgery gadget's emitted circuit
+(`surgeryPhysQubits`, `surgeryCNOTs`, `surgeryMeasPerRound`, `surgeryRounds`, `surgeryTotalMeas`)
+and gives the exact counts for the verified surface-code logical-X̄ surgery `surface3_x_surgery`: 28
+physical qubits, 45 CNOTs and 14 measurements per round over 2 rounds (`surface3_phys_qubits` to
+`surface3_total_meas`, gated by `counted_surgery_is_verified`). It then composes the primitive's
+per-patch qubit count and distance with a Toffoli count through the `surfaceModel` cost model
+(`shor_surface_qubits`, `shor_surface_time`, `ctl_adder4_surface_qubits`,
+`ctl_adder4_surface_time`). That composition is a parametric estimate, not an enumeration of the
+whole Shor program into one schedule.
+
+## Semantics before resources
+
+The counted primitive is counted only after it is verified: `surface3_x_surgery` is structurally
+valid (`surface3_x_surgery_verifies`), measures the logical X̄
+(`surface3_x_surgery_measures_logicalX`, the readout of the code-general
+`surgery_implements_logical_measurement`), and is realised by an explicit CSS syndrome circuit
+(`surface3_merged_syndrome_circuit_implements`, emitted gate by gate by `StimEmit.surgeryToStim`).
+
+## Three parts
+
+- Part A: resource functions on any surgery gadget's emitted circuit; parametric, reusable for any
+  verified gadget and any code.
+- Part B: the exact counts of the verified surface3 X̄ surgery, by `decide`.
+- Part C: the Shor-scale figure, plugging the verified surface3 code into the `surfaceModel` cost
+  model with a paper-cited Toffoli count.
+
+Parts A and B are exact counts of the verified primitive. Part C composes its per-patch area and
+code distance with a Toffoli count through the cost-model derivation (`estimateWith_qubits`,
+`estimateWith_time`, proved for every model by `rfl`), so every per-operation input is a verified
+quantity even though the whole program is not scheduled.
+-/
 
 namespace FormalRV.LatticeSurgery.SurfaceShorResourceCount
 

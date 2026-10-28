@@ -1,22 +1,20 @@
-/-
-  **TARGET A — THE STRIDED LEAF.**
-
-  `SegCohAssemble.leafMatG_basis` and `SegCohAssemble.XCov_leafComG` are the ONLY two things in
-  the whole `Lookup` circuit half that assume a CONTIGUOUS target band, via
-
-      htgt : ∀ m < W . leafTgt posB posS segL segS m = posB + m          -- posStride = 1 baked in
-
-  Everything here restates and re-proves both over the STRIDED target set
-  `{ posB + posS * m | m < W }`, in the form the block's own `requires` supplies:
-
-      htgt : ∀ m < W . posSeg(posBase, segStride, posStride, segLen, m) = posAt(posBase, posStride, m)
-
-  AND `1 ≤ posStride` TURNS OUT TO BE A REAL HYPOTHESIS, NOT A CONVENIENCE — §7 refutes the
-  strided basis law at `posStride = 0`.  That is conjunct 3 of the block's `requires`
-  (`FormalRV/Examples/Lookup/Lookup.prog:31`).
--/
 import FormalRV.Examples.Lookup.SegCohGenLayout
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# The table-loop leaf over a strided target band
+
+This module restates and proves `SegCohAssemble.leafMatG_basis` and `SegCohAssemble.XCov_leafComG`, the two
+leaf facts that assume a contiguous target band, over the strided target set `{ posB + posS * m | m < W }`
+(`leafMatG_basis_stride`, `XCov_leafComG_stride`), using the strided support predicate `hitFromS`. From them
+it builds the strided data map `xorStride`, the realiser family `QopS` (`hQopS_holds`; it equals `QopG` at
+stride one, `QopS_one_is_QopG`) and the depth-`d` run at a strided separated layout
+(`segChanG_run_at_a_strided_layout`). It shows that `1 ≤ posStride` is a real hypothesis by refuting the
+strided basis law at `posStride = 0` (`strideBasisClaim_fails_at_posStride_zero`), and checks at
+`posStride = 2` against a non-constant table that the leaf elaborates to the strided fold and that the run's
+hypotheses have a model (`segChanG_run_at_a_strided_layout_is_satisfiable`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -30,7 +28,7 @@ namespace FormalRV.Examples.Lookup.StridedLeaf
 open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.ListDriver
 open FormalRV.Examples.Lookup.ListDriverLane
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.SegCohNonConst
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide
@@ -44,7 +42,7 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
 open Matrix
 
-/-! ## §0 THE STRIDED SUPPORT SET
+/-! ## §0 The strided support set
 
 `Corpus/Rail.lean:1867` already ships `strideWires a st n = (List.range n).map (a + st * ·)`
 and its two reads.  `hitFromS` is the *predicate* form of a SUFFIX of that list — "wire `w` is
@@ -123,7 +121,7 @@ theorem hitS_one (posB W z w : Nat) :
   · rintro ⟨⟨h1, h2⟩, hb⟩
     exact ⟨w - posB, by omega, Nat.zero_le _, by omega, hb⟩
 
-/-! ## §1 **`leafMatG_basis` AT AN ARBITRARY `posStride`**
+/-! ## §1 `leafMatG_basis` at an arbitrary `posStride`
 
 WHAT CHANGED, HYPOTHESIS BY HYPOTHESIS, against `SegCohAssemble.leafMatG_basis`:
 * `hpos : posB + W ≤ dim`                 ⟶  `hdim : ∀ m < W . posB + posS*m < dim`
@@ -184,7 +182,7 @@ theorem leafMatG_basis_stride (dim W posB posS segL segS ctl z : Nat)
         refine f_to_vec_congr dim _ _ (fun i _ => ?_)
         rw [hitFromS_step posB posS W (W - 1 - n) z i hLW, hbf, Bool.and_false, Bool.or_false]
 
-/-! ## §2 **`XCov_leafComG` AT AN ARBITRARY `posStride`**
+/-! ## §2 `XCov_leafComG` at an arbitrary `posStride`
 
 NO `0 < posS` here.  `XCov` only ever needs "wire `w` is none of the wires the fold touches",
 and that is the STRIDED-SET-COMPLEMENT hypothesis `hS`; it never has to distinguish the cells
@@ -215,7 +213,7 @@ theorem XCov_leafComG_stride (dim W posB posS segL segS : Nat)
 #print axioms leafMatG_basis_stride
 #print axioms XCov_leafComG_stride
 
-/-! ## §3 THE STRIDED DATA MAP — `xorBand`'s twin
+/-! ## §3 The strided data map — `xorBand`'s twin
 
 `RealiserGeneric.xorBand posB W z` is the CONTIGUOUS QROM write.  `xorStride` is the same write
 onto the strided cells.  `hitS` does not mention `f` at all, so `LocalMap` and `Blind` are as
@@ -270,7 +268,7 @@ theorem tableWordS_one_is_tableWord (posB W : Nat) (T : Nat → Nat) :
     tableWordS posB 1 W T = tableWord posB W T := by
   funext wb; exact xorStride_one_is_xorBand posB W (T wb)
 
-/-! ## §4 THE STRIDED LEAF **IS** THE GENERIC REALISER AT THE TABLE ROW -/
+/-! ## §4 The strided leaf is the generic realiser at the table row -/
 
 theorem leafMatG_is_ctlMat_stride (dim W posB posS segL segS ctl z : Nat)
     (hctl : ctl < dim) (hposS : 0 < posS)
@@ -298,7 +296,7 @@ theorem leafMatG_is_ctlMat_stride (dim W posB posS segL segS ctl z : Nat)
     show xor (f i) (hitS posB posS W z i && false) = f i
     simp
 
-/-! ## §5 THE REALISER FAMILY AT AN ARBITRARY STRIDE — `QopG`'s twin -/
+/-! ## §5 The realiser family at an arbitrary stride — `QopG`'s twin -/
 
 noncomputable def QopS (dim W posB posS segL segS addrB : Nat) (T : Nat → Nat) :
     Nat → Nat → Nat → Square dim
@@ -340,7 +338,7 @@ theorem QopS_one_is_QopG (dim W posB segL segS addrB : Nat) (T : Nat → Nat) :
               rw [tableWordS_one_is_tableWord]
               rfl
 
-/-! ## §6 THE DEPTH-`d` RUN AT A **STRIDED** SEPARATED LAYOUT
+/-! ## §6 The depth-`d` run at a strided separated layout
 
 THE HYPOTHESES ARE THE BLOCK'S OWN `requires`, VERBATIM
 (`FormalRV/Examples/Lookup/Lookup.prog:29-38`):
@@ -405,7 +403,7 @@ theorem segChanG_run_at_a_strided_layout
 #print axioms QopS_one_is_QopG
 #print axioms segChanG_run_at_a_strided_layout
 
-/-! ## §7 **`1 ≤ posStride` IS A REAL HYPOTHESIS, NOT A CONVENIENCE**
+/-! ## §7 `1 ≤ posStride` is a real hypothesis, not a convenience
 
 The question the task asked: is `hposS` needed, or is it an artefact of the proof?  It is NEEDED.
 At `posStride = 0` every trip of the table loop targets the SAME wire `posBase`, so a row with
@@ -489,7 +487,7 @@ theorem strideBasisClaim_fails_at_posStride_zero : ¬ StrideBasisClaim 2 2 0 0 1
   rw [leafMatG_at_stride_zero_fixes_fZ] at hcl
   exact (f_to_vec_ne_of_code_ne 2 fZ _ (by decide)) hcl
 
-/-! ## §8 THE CONTROLS — `posStride = 2`, A NON-CONSTANT TABLE, AGAINST THE REAL PARSE
+/-! ## §8 The controls — `posStride = 2`, a non-constant table, against the real parse
 
 Everything below runs against `lkGadgets`, the `prog_env` read out of
 `FormalRV/Examples/Lookup/Lookup.prog` — not against a hand-built circuit. -/
@@ -551,7 +549,7 @@ theorem xorStride_two_is_not_xorBand :
     rfl
   · decide
 
-/-! ### §8a ANTI-VACUITY — THE **WHOLE** HYPOTHESIS BUNDLE OF §6 HAS A MODEL AT STRIDE 2 -/
+/-! ### §8a Anti-vacuity — the whole hypothesis bundle of §6 has a model at stride 2 -/
 
 /-- the model: `d = 1`, `W = 3`, addr `[0,1)`, anc `[1,2)`, pos `{4,6,8}`, `ctlW = 10`,
     `cb = 11`, `dim = 12` — every conjunct of the block's `requires` that §6 uses. -/

@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringResources
 
-/-! Accepted local lowering constructs export prefixes and an exact reservation increment.
-These facts allow a retained guard to weaken only new exports and reserve its skipped body. -/
+/-!
+# Export growth and reservation increment of local lowering
+
+Accepted local lowering constructs export prefixes and an exact reservation increment, as `Growth` states
+(`step_growth`, `Growth.append`, `singleton_growth`, `growth`, `emitted_reservations`). These facts allow a
+retained guard to weaken only new exports and reserve its skipped body.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM

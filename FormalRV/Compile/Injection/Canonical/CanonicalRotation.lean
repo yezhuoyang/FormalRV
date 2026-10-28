@@ -1,7 +1,12 @@
 import FormalRV.Compile.Preparation.CanonicalPreparation
 
-/-! The source primitive is the exact signed rotation of its resolved ordered axis.
-The statement is uniform in parameters, arrays, source placement, and interpreter fuel. -/
+/-!
+# Exact signed rotation of the canonical source primitive
+
+This module proves `correct`: the source rotation primitive is the exact signed rotation of its resolved
+ordered axis. The statement is uniform in parameters, arrays, source placement and interpreter fuel.
+-/
+
 namespace FormalRV.Compile.CanonicalRotation
 
 open FormalRV.QParamPPM Instrument CanonicalSourceExecution

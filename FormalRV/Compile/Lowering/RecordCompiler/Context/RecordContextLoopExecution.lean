@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextLoopReentry
 
-/-! Retained iterations of an accepted record-context body construct their own cursor paths.
-The exact suffix of each body summary is composed along actual predecessor branches. This
-includes recursive ranges and optional histories, without treating reservations as writes. -/
+/-!
+# Cursor paths of retained record-context loop iterations
+
+This module proves that retained iterations of an accepted record-context body construct their own cursor
+paths (`histories`): the exact suffix of each body summary is composed along actual predecessor branches,
+including recursive ranges and optional histories, without treating reservations as writes. `tree`, `program`
+and `decoding` give the retained loop syntax and its decoding, and `source_range` and `range_records` give the
+source replay and the returned range records.
+-/
+
 namespace FormalRV.Compile.RecordContextLoopExecution
 
 open FormalRV.QParamPPM

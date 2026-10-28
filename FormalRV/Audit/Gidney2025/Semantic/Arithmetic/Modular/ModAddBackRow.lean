@@ -1,46 +1,35 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.ModAddBackRow — **`gidneyModAddBack`, LOWERED.**
-
-  `Gidney2025.prog`'s `gidneyModAddBack` is the leaf-most of the eleven STRIDED rows, and the
-  only one whose flag placement does NOT hit the off-by-one recorded in `AddConstIsAddition` §8:
-  it puts the flag at `3*(bits+1)+2`, which is `adder_n_qubits (bits+1)` EXACTLY, so
-  `conditionalAddConstGate_state_eq` applies as shipped.
-
-      CX(3*bits+1, F)                       copy bit `bits` of the target register onto the flag
-      conditionalAddPNC(bits+1, F, p, cb)   add `p` if the flag is set
-      H(F) ; measure F ↦ c[cb+bits] ; when: X(F)      release the flag
-
-  with `F = 3*(bits+1)+2`.  That is `modAddBackVal(bits, p, b) = (b + bit(b,bits)*p) % 2^(bits+1)`.
-
-  **THE SHAPE WAS MEASURED, NOT GUESSED.**  `#eval` of the elaborated `Circ` at
-  `bits=2, p=3, cb=20` gives the flag at wire `11 = 3*(2+1)+2`, the copy from wire `7 = 3*2+1`,
-  and the release writing record slot `22 = cb + bits` — and it shows the outer `when` body is a
-  BARE `X(11)`, where the adder's own three releases carry the full `X;CZ;X;X` fixup.  That bare
-  case is `mxInto_chan_mixture` at `Pc = Com.cskip`, so the release needs no new channel lemma.
-
-  **THE RECORD SLOT IS AN ABSOLUTE WIRE.**  `c[cb+bits]` lowers to wire `cb+bits` in the same
-  index space as the qubits — `Com.meas F (X (cb+bits)) cskip` then `Com.meas (cb+bits) … cskip`.
-  That is the convention `MxLC dim CB m` already assumes (`CB` is a wire), and it is why the
-  ledger's band bound and the gadget's `q: 3*(bits+2)` have to be compared directly.
-
-  **FUEL IS COUNTED, NOT GUESSED.**  A five-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ (s₄ ⨾ s₅)))`,
-  so from an outer `G` the call costs 1 and each `.seq` one more down the spine: `s₁` at `G-2`,
-  `s₂` at `G-3`, `s₃` at `G-4`, `s₄` and `s₅` at `G-5`.  `conditionalAddPNC` needs `F+23` at
-  position 2, which forces `G = F+26`.
-
-  CORRECTION (2026-08-29): the commit that landed this row called it "the FIRST row on a
-  STRIDED band".  THAT IS FALSE — `mzDescending`'s row is on a strided band and was proved on
-  2026-08-26 (`122f1665`), using `Corpus/Rail.lean`'s strided section, which has existed since
-  2026-08-23.  What `Corpus/StridedBand.lean` adds is the WRITER-CELL layer, not the rail.
-  The row itself stands; only the claim about its novelty was wrong.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.FlagRelease
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.AddConstIsAddition
 import FormalRV.QParamSpec.Basis.StridedBand
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Adders
+
+/-!
+# `gidneyModAddBack`, lowered, with its row
+
+This module lowers `gidneyModAddBack` and proves its row. The gadget is
+
+  CX(3*bits+1, F)                         copy bit `bits` of the target register onto the flag
+  conditionalAddPNC(bits+1, F, p, cb)     add `p` if the flag is set
+  H(F) ; measure F ↦ c[cb+bits] ; when: X(F)        release the flag
+
+with `F = 3*(bits+1)+2`, which computes `modAddBackVal(bits, p, b) = (b + bit(b,bits)*p) % 2^(bits+1)`. The
+module proves the lowering `gModAddBack_lower` (§2), the channel as a `J+2`-slot mixture `MxLC_modAddBack`
+(§3), that the data map is `modAddBackValNat` (§4: `dataMap_target`, `cx_makes_the_flag`; §5:
+`gModAddBackVal_value`), that the assumed state is the adder's input shape (`input_is_adder_input_F`, §6),
+the row `gidneyModAddBack_correct` (§7) and its binding to the resource lane's parse
+(`gBackReqRow_is_gBackReq`, §8).
+
+## Flag, records and fuel
+
+The flag sits at `3*(bits+1)+2`, which is `adder_n_qubits (bits+1)` exactly, so
+`conditionalAddConstGate_state_eq` applies as stated. The outer `when` body is a bare `X(F)`, which is
+`mxInto_chan_mixture` at `Pc = Com.cskip`, so the release needs no new channel lemma. The record slot
+`c[cb+bits]` lowers to wire `cb+bits` in the same index space as the qubits, the convention `MxLC dim CB m`
+assumes. A five-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ (s₄ ⨾ s₅)))`, so from an outer `G` the call costs 1
+and each `.seq` one more down the spine; `conditionalAddPNC` needs `F+23` at position 2, which forces
+`G = F+26`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -87,7 +76,7 @@ noncomputable def modAddBackCom (dim BITS P CB : Nat) : BaseCom dim :=
           (gateCom dim (prepareMaskedConstRead (BITS + 1) P (flagW BITS)))))
       (releaseCell dim (flagW BITS) (CB + BITS)))
 
-/-! ## §2 THE LOWERING -/
+/-! ## §2 The lowering -/
 
 theorem gModAddBack_lower (dim BITS P CB F : Nat) (env venv : List (String × Nat)) :
     (elabAt gGadgets [] (F + 26) env
@@ -110,7 +99,7 @@ theorem gModAddBack_lower (dim BITS P CB F : Nat) (env venv : List (String × Na
       (g_conditionalAddPNC_lower dim (BITS + 1) (flagW BITS) P CB F env venv)
       (release_lower dim (flagW BITS) (CB + BITS) venv))
 
-/-! ## §3 THE CHANNEL — a `J+2`-slot MIXTURE
+/-! ## §3 The channel — a `J+2`-slot mixture
 
 `gidneyModAddBack` writes `bits+1` record slots: `bits` of them inside `conditionalAddPNC`'s own
 adder, and ONE more for its own release.  So the ledger composes as
@@ -263,7 +252,7 @@ theorem dataMap_target (J P b j : Nat) (hP : P < 2 ^ (J + 2)) (hb : b < 2 ^ (J +
       update_neq _ _ _ _ htf]
   exact adder_input_F_target (J + 2) _ j hj
 
-/-! ## §5 THE `.prog`'s `modAddBackVal` EVALUATES TO `modAddBackValNat`
+/-! ## §5 The `.prog`'s `modAddBackVal` evaluates to `modAddBackValNat`
 
 The row's `ensures` names `modAddBackVal(bits, p, b)`, an `SExpr` in `Gidney2025.prog`'s own
 `DefEnv`.  §4 computed a `Nat`.  This is the bridge, and it is the standard `evalF_app_any` +
@@ -321,7 +310,7 @@ theorem gModAddBackVal_value (F : Nat) (c : Ctx) (BE PE VE : SExpr) (J P b : Nat
   unfold modAddBackValNat
   by_cases h : b.testBit (J + 1) <;> simp [h]
 
-/-! ## §6 THE ASSUMED STATE **IS** THE ADDER'S INPUT SHAPE
+/-! ## §6 The assumed state is the adder's input shape
 
 `assumes` prepares `|b⟩` on the stride-3 target band and `|0⟩` on the flag.  `Corpus/Rail`'s
 `strideWires a st n` is LITERALLY what `StridedBand` §1 computes, so `writeBits_stride_at` /
@@ -496,7 +485,7 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
     rw [hbasis]
     exact hchan
 
-/-! ## §8 THE LEDGER BINDING
+/-! ## §8 The ledger binding
 
 A PROVED ROW IS UNCOUNTED UNLESS ITS OWN FILE BINDS THE BLOCK.  The survey's corpus is one
 directory plus every file containing a `qparmspec_def`; `gBackReq` lives in `Resource/Adders.lean`,

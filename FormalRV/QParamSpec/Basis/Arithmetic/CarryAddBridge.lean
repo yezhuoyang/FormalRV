@@ -1,25 +1,15 @@
-/-
-  FormalRV.QParamSpec.Basis.CarryAddBridge — `CarryTreeBasis`'s carry IS the ripple-carry adder's — and therefore IS addition
-
-**THIS FILE PROVES NO ARITHMETIC.**  `Adder.carry` / `Adder.sumfb` and the bridge
-`Adder.sumfb_eq_testBit_add` have been on the `FormalRV/Arithmetic/` rail for a long time, and
-`Audit/Vanilla/Proof.lean`'s `carryAtN_eq_adder_carry` is the same reconciliation for the **Nat**
-spelling of the same recursion.  All that is missing is the `Bool` spelling — which is the one a
-`BasisFn` row speaks, because a wire holds a `Bool` — so this file is TWO inductions and an
-eight-case `decide`, and then `Nat.testBit (u + v)`.
-
-WHY A SEPARATE FILE.  The bridge is the only thing in the `Corpus` carry lane that needs
-`FormalRV.Arithmetic`, and `CarryTreeBasis` is imported by every QCLA row.  Keeping the dependency
-here means a row that only needs the (p,g) monoid does not pull the adder in.
-
-THE DUPLICATION IS REAL AND IS NAMED: `BasisCarryTree.carryAtB` (Bool) and
-`Audit/Vanilla/Proof.lean`'s `carryAtN` (Nat) are the same recursion twice, and `Boolean.majority` is a third
-spelling of its step.  AFTER THIS FILE THEY ALL MEET AT `Adder.carry` — `carryAtN` through
-`CorpusArithGidney.carryAtN_eq_adder_carry`, `carryAtB` through `carryAtB_eq_adder_carry` below.
-A FOURTH SPELLING SHOULD BE A BRIDGE TO `Adder.carry`, NOT A NEW DEFINITION.
--/
 import FormalRV.QParamSpec.Basis.Arithmetic.CarryTreeBasis
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit
+
+/-!
+# The (p, g) carry is the ripple-carry adder's carry
+
+This module connects the `Bool` carry `carryAtB` of `CarryTreeBasis` to the ripple-carry adder of
+`FormalRV/Arithmetic/`: `maj3B_is_the_adder_carry_step` and `carryAtB_eq_adder_carry` identify the two
+recursions, and `testBit_add_eq_carry_xor` reads bit `i` of `u + v` as the XOR of the operand bits and
+the carry. It proves no new arithmetic, and keeps the dependency on `FormalRV.Arithmetic` out of
+`CarryTreeBasis`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

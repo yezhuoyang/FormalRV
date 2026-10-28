@@ -2,10 +2,15 @@ import FormalRV.QParamSpec.Basis.Coset.CosetReadout
 import FormalRV.QParamSpec.Basis.Probability.BandFibreProbability
 
 /-!
-The actual Born marginal of an exponent word entangled with two physical finite cosets.
-Both representative indices remain in the fibre label. This theorem concerns the explicit
-existing basis writes below; it assumes neither a modular output distribution nor purity
-of a retained classical record mixture.
+# Born marginal of an exponent word entangled with two finite cosets
+
+This module computes the actual Born marginal of an exponent word entangled with two physical finite
+cosets. `two_coset_band_probability` writes the physical band probabilities as residue and two-index
+fibre sums, `uniform_two_index_fibres` sums out both uniform representative indices, and
+`uniform_two_coset_band_probability` gives the exponent marginal as the residue fibre probability. Both
+representative indices remain in the fibre label. The theorems concern the explicit existing basis
+writes; they assume neither a modular output distribution nor purity of a retained classical record
+mixture.
 -/
 
 set_option autoImplicit false

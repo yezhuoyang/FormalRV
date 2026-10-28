@@ -3,11 +3,17 @@ import FormalRV.Compile.Target.TargetDerivationProducer
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 import FormalRV.Compile.Lowering.Resources.ReservationProducer
 
-/-! One construction recovers both composition derivations from the source and emitted file.
-The target is decoded first. The source walk then computes call-return cursors, loop paths and
-guard joins against exactly that decoded tree. No intermediate history or derivation is an
-argument. This checks structural correspondence; code, physical layout and resource validation
-remain the responsibilities of the existing whole-file quantum certificate. -/
+/-!
+# One construction recovering source and target derivations
+
+One construction (`certify`, `Certificate`, `certifyAllocated`) recovers both composition derivations from
+the source and emitted file. The target is decoded first; the source walk then computes call-return
+cursors, loop paths and guard joins against exactly that decoded tree (`Certificate.replay`,
+`Certificate.executed`, `Certificate.reservations`, `Certificate.replayAccepted`). No intermediate history or
+derivation is an argument. This checks structural correspondence; code, physical layout and resource
+validation remain the responsibilities of the existing whole-file quantum certificate.
+-/
+
 namespace FormalRV.Compile.ConstructedTraversal
 
 open FormalRV.QParamPPM

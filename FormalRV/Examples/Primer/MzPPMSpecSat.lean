@@ -83,7 +83,7 @@ share the proof). -/
 theorem mz_body_in_dj :
     djQppm.gadgets.find? (·.name == "mz") = some ⟨"mz", ["q0", "cb"], mzBodyP⟩ := rfl
 
-/-! ## §2 THE SPEC BLOCK, PINNED -/
+/-! ## §2 The spec block, pinned -/
 
 /-- The `assumes` ket: `cos θ |0⟩_q[q0] + ω(phaseNum/phaseDen)·sin θ |1⟩_q[q0]`. -/
 def mzKet : Ket :=
@@ -104,7 +104,7 @@ theorem mz_requires_pin :
           (SProp'.and (.cmp .le ((SExpr.var "cb").add (.lit 2)) (.var "dim"))
             (.cmp .le ((SExpr.var "q0").add (.lit 1)) (.var "cb")))) := rfl
 
-/-! ## §3 THE LOWERING, PINNED — `mzBodyP` compiles to `mzComC` -/
+/-! ## §3 The lowering, pinned — `mzBodyP` compiles to `mzComC` -/
 
 /-- The `Circ` that `toCircFreshInlined` produces from `mzBodyP` (fuel `8`, as every template
 uses — `inlineCalls` recurses on the fuel, so it must be a literal). -/
@@ -130,7 +130,7 @@ theorem mz_lowers (genv : PPMGadgetEnv) (aenv : ArrEnv) (dim : Nat) (env : VarEn
   simp only [mzCirc, Circ.toBaseCom, nexpr_eval, Nat.zero_add]
   rfl
 
-/-! ## §4 READING THE PARSED `requires` -/
+/-! ## §4 Reading the parsed `requires` -/
 
 /-- What the `requires` says at a point of `ctxOfEnv`, in ℕ.  Read off the PARSE
 (`mz_requires_pin`), not restated. -/
@@ -268,7 +268,7 @@ theorem mz_ppmSpecSat_at_cb_succ (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv
         from rfl]
   omega
 
-/-! ## §7 NON-VACUITY -/
+/-! ## §7 Non-vacuity -/
 
 /-- The `requires` is inhabited: `dim = 3`, `q0 = 0`, `cb = 1`, `phaseDen = 1`. -/
 theorem mz_is_satisfiable (de : DefEnv) (fuel : Nat) : ppmSpecSat_nonvacuous mz de fuel := by

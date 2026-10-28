@@ -1,64 +1,33 @@
-/-
-  FormalRV.Framework.CliffordConj — the GATE-LEVEL rung of the
-  QEC verification stack.
-
-  ## What this file is
-
-  The physical realization of a single stabilizer measurement
-  (a Pauli-Product Measurement, PPM) is a *gate* circuit:
-
-      prepare ancilla `a` in |0⟩  (stabilized by Z_a)
-      apply CNOT(data_i → a) for each i in the stabilizer support
-      measure Z_a
-
-  This file proves — from the single-qubit CNOT conjugation
-  rules, by `decide` on the symplectic (x,z)-bit table — that
-  this gate circuit measures exactly the intended stabilizer.
-
-  ## The Heisenberg (Gottesman) picture
-
-  A Clifford gate `C` conjugates a Pauli `P ↦ C P C†`.  Measuring
-  an observable `M` *after* `C` is the same as measuring `C† M C`
-  *before* `C`.  So to find what the final `measure Z_a` measures
-  on the input data, we conjugate the ancilla observable `Z_a`
-  back through the gadget's CNOTs.
-
-  For a Z-type stabilizer `S = ∏_{i∈supp} Z_i`, conjugating `Z_a`
-  back through `CNOT(data_i → a)` for each `i∈supp` yields
-  `(∏_{i∈supp} Z_i) · Z_a = S · Z_a`.  Hence measuring `Z_a`
-  measures `S` on the data register.  Everything is Z-type, so no
-  `Y` arises and the global phase stays `+1` throughout.
-
-  ## The CNOT symplectic rule
-
-  On per-qubit (x,z) bits, `CNOT(control=c, target=t)` acts by
-
-      x_t ↦ x_t ⊕ x_c        (control X spreads to target)
-      z_c ↦ z_c ⊕ z_t        (target Z spreads to control)
-
-  with `x_c`, `z_t` unchanged.  Equivalently the transfer table:
-  `X_c ↦ X_c X_t`, `Z_t ↦ Z_c Z_t`, `X_t` and `Z_c` fixed.
-
-  ## Where this fits in the stack
-
-  This is the GATE-LEVEL rung: the physical ancilla+CNOT+measure
-  circuit realizes one stabilizer measurement (PPM).  The full
-  Hilbert-space faithfulness of the Heisenberg/Pauli-conjugation
-  picture is the once-proven Gottesman–Knill bridge (cited
-  residue — we work in the symplectic Pauli algebra, which that
-  bridge certifies is faithful to the state action).
-
-  Rungs above this one:
-    * `QEC.CSSCode.syndrome_circuit_implements_code`
-        — the code (many stabilizers measured together)
-    * `SurgeryCorrect.surgery_implements_logical_measurement`
-        — logical PPM via lattice surgery
-    * `Corpus.ShorPPMEndToEnd`
-        — Shor's algorithm end-to-end
-
-  No Mathlib.  Pure Bool / Nat / List.  Decidable everywhere.
--/
 import FormalRV.PPM.Syntax.PauliSemantics
+
+/-!
+# Gate-level stabilizer measurement by CNOT conjugation
+
+This module proves that the ancilla circuit for one stabilizer measurement (prepare the ancilla,
+apply a CNOT between it and each support qubit, measure the ancilla) measures exactly that
+stabilizer, by conjugating the ancilla observable back through the CNOTs in the symplectic Pauli
+picture. `cnotConj` is CNOT conjugation on a `PauliString` (`X_c ↦ X_c X_t`, `Z_t ↦ Z_c Z_t`),
+checked by `decide` on the two-qubit table and stated per qubit by `cnot_ctrl`, `cnot_anc` and
+`cnot_other`. For a Z-type stabilizer, `measGadgetConj` conjugates `Z_a` back through
+`CNOT(data_i → a)`, and `measGadget_characterization` shows that the result reads `Z` on the ancilla
+and the support and is unchanged elsewhere, that is `(∏ Z_i) · Z_a`. `xMeasGadgetConj` and
+`xMeasGadget_characterization` prove the dual statement for X-type stabilizers with the ancilla as
+CNOT control, and `measGadget_measures_Z0Z1` and `xMeasGadget_measures_X0X1` are concrete instances
+closed by `decide`.
+
+## Conventions and scope
+
+On per-qubit `(x, z)` bits, `CNOT(c → t)` acts by `x_t ↦ x_t ⊕ x_c` and `z_c ↦ z_c ⊕ z_t`, leaving
+`x_c` and `z_t` unchanged; equivalently `X_c ↦ X_c X_t` and `Z_t ↦ Z_c Z_t`, with `X_t` and `Z_c`
+fixed. Measuring `M` after a Clifford `C` is measuring `C† M C` before it, which is why the ancilla
+observable is conjugated backwards. In the Z-type case no `Y` arises and the phase stays `+1`.
+
+The proofs live in the symplectic Pauli algebra (pure `Bool`/`Nat`/`List`, no Mathlib). That this
+picture is faithful to the action on states is the Gottesman–Knill correspondence, cited and not
+proved here. The rungs above this one are the code
+(`FormalRV.QEC.CSSCode.syndrome_circuit_implements_code`) and logical measurement by lattice surgery
+(`FormalRV.Framework.SurgeryCorrect.surgery_implements_logical_measurement`).
+-/
 
 namespace FormalRV.Framework.CliffordConj
 

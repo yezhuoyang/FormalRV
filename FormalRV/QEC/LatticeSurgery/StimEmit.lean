@@ -1,23 +1,17 @@
-/-
-  FormalRV.LatticeSurgery.StimEmit — emit a verified surgery gadget's merged-code
-  stabilizer-measurement circuit as a Stim program (the framework producing the
-  actual compiled surface-code circuit), for cross-validation against Stim
-  (the reference Gottesman–Knill simulator) and downstream TQEC tooling.
+import FormalRV.QEC.LatticeSurgery.LDPCSurgery
 
-  Path A tooling (John 2026-06-02): debug/validate the surgery construction with
-  Stim, and make the framework emit Stim/TQEC code.  The emitted circuit is the
-  DETAILED physical syndrome extraction of the merged code: for each merged
-  X-check (support S) an ancilla in |+⟩, `CX anc→s` for s∈S, measure X; for each
-  merged Z-check an ancilla in |0⟩, `CX s→anc`, measure Z.  Measurement records
-  appear in order: X-checks first (rec 0..|hx|−1), then Z-checks.  A Stim FLOW
-  check (in `PyCircuits/`) then confirms the span_witness-selected X-check records
-  read the logical X̄ — independently reproducing `surface3_x_surgery_measures_logicalX`.
+/-!
+# Stim emission of a surgery gadget's merged-code syndrome circuit
 
-  No Mathlib.  Pure String emission.  (No theorems here — this is the codegen
-  bridge; the SEMANTICS are proven in `SurgeryDemoSurface` / `SurgeryCorrect`.)
+This module emits the merged-code stabilizer-measurement circuit of a `SurgeryGadget` as a Stim
+program (`surgeryToStim`) for cross-validation against Stim. Each merged X-check becomes an
+`xCheckBlock` (an ancilla prepared in |+⟩, `CX` from the ancilla to each qubit of the check's
+support `rowSupport`, and an X measurement) and each merged Z-check a `zCheckBlock` (an ancilla in
+|0⟩, `CX` from each support qubit into it, and a Z measurement), with the X-check records first. It
+is pure string emission and proves no theorems; the semantics are proved in `SurgeryDemoSurface` and
+`SurgeryCorrect`, and `SurfaceShorResourceCount` counts the resources of the emitted circuit.
 -/
 
-import FormalRV.QEC.LatticeSurgery.LDPCSurgery
 namespace FormalRV.LatticeSurgery.StimEmit
 
 open FormalRV.Framework FormalRV.Framework.LDPC

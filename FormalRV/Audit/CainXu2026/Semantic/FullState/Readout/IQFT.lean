@@ -1,6 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Preparation.Coset
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTBitSpec
 
+/-!
+# Cain–Xu `cxIQFTRead` and `cxIQFT` rows
+
+This module proves Cain–Xu's readout rows. `cxIQR_parsedCall` gives `cxIQFTRead` under its full-state row as
+an instance of the generic read row (`cx_iqr_lk`, `cxIQRDef`). `cxIQFT_parsedCall` proves `cxIQFT` from its
+`cxIQFTRead` rows, one per exponent bit, with the parsed spec's fields (`sIQFT_binders`, `sIQFT_assumes`,
+`sIQFT_ensures`, `sIQFT_facts`) and the lowering `cxIQFT_lower` to the per-bit inverse-QFT command.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

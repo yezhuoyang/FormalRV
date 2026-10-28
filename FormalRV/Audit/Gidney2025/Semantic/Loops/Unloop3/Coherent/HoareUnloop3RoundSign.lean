@@ -2,9 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundDefVals
 
 /-!
-The round's phase in the parsed row's terms. The vent's record sign on `old` times
-HalfB's wrap signs is `(-1)^(l3PhaseRound + Σ_k saved bits)`: each HalfB trip's wrap bit is the
-complement of the forward step's, so `m·(1-w) ≡ m + m·w (mod 2)`.
+# Round's phase in the parsed row's terms
+
+This module gives the round's phase in the parsed row's terms. The vent's record sign on `old` times HalfB's
+wrap signs is `(-1)^(l3PhaseRound + Σ_k saved bits)` (`sign_total`): each HalfB trip's wrap bit is the
+complement of the forward step's (`sgnB_eq`), so `m·(1-w) ≡ m + m·w (mod 2)`.
 -/
 
 set_option autoImplicit false

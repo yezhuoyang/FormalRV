@@ -1,83 +1,42 @@
-/-
-  FormalRV.Examples.Grover.Diffusion — **`grover_S` L1: `hDmid` INHABITED AT ∀ `n`… ON A CORRECTED SPEC.**
-  ══════════════════════════════════════════════════════════════════════════════════════════
-  LANDED 2026-08-15.  `lake build FormalRV.Examples.Grover.Diffusion`, EXIT=0.
-
-  ## THE HEADLINE IS A SPEC DEFECT, NOT A PROOF
-
-  `GroverIterate.lean`'s `diffusion_half_of_bandSpan` and `grover_iterate_on_superOf` take
-
-      hDmid : ∀ g, Dmid * f_to_vec dim g
-                = (if (∀ i, i < n → g (base + i) = false) then -1 else 1) • f_to_vec dim g
-
-  and L1 could only inhabit it at band width ≤ 2.  Trying to inhabit it at ∀ `n` found out why:
-
-  **`hDmid` AS STATED IS UNSATISFIABLE BY ANY ANCILLA-USING GADGET, AND THAT IS NOW PROVED.**
-  `mcz_masked_body_is_not_a_MidSpec` exhibits a DIRTY-ancilla label (`gDirty`) at `n = 3` on which
-  the masked `mcz` body carries the wrong sign.  `MidSpec`'s `∀ g` ranges over labels whose ancilla
-  wires are dirty, and a gadget that borrows ancillas cannot control what it does there.  The
-  width ≤ 2 inhabitants existed precisely because at `n ≤ 2` `mcz` uses NO ancillas
-  (`control_n2_recovers_full_midSpec`).
-
-  ⇒ the `n ≤ 2` cap was not a proof gap.  It was the spec being false above it.
-
-  ## THE REPAIR — `MidSpecOffBandZero`, AND WHY IT IS NOT A WEAKENING-TO-GET-GREEN
-
-  Restrict the `∀ g` to labels that VANISH OFF THE BAND — which `bandAssign_off_band_zero` proves is
-  EXACTLY the set `diffusion_half_of_bandSpan` ever feeds `Dmid`.  Nothing is lost at the point of
-  use.  Three controls keep that honest:
-  * `midSpecOffBandZero_of_midSpec` — the restricted form is genuinely WEAKER (type-level check, and
-    the `±1` is copied verbatim so it stays at **ℤ**/zsmul — see the trap note in `GroverIterate`);
-  * `control_restriction_is_strict` — the masked `mcz` body at `n = 3` satisfies the restricted spec
-    and **provably not** the full one, so the restriction is load-bearing, not decoration;
-  * `control_n2_recovers_full_midSpec` — at `n = 2` the FULL spec comes back.
-
-  **NO SHIPPED THEOREM WAS EDITED.**  `diffusion_half_of_bandSpan_clean`,
-  `grover_iterate_on_superOf_clean` and `mid_on_bandSpan_clean` sit BESIDE the originals in
-  `GroverIterate.lean`, which are untouched.  That is `SPEC_NORM.md` rule 8's permitted shape: an
-  additional theorem beside an unweakened obligation.
-
-  ## WHAT IS ACTUALLY DELIVERED
-
-  * `midSpecOffBandZero_forall_n` — ∀ `n ≥ 2` (with `n ≤ anc`, `base + anc + n < dim`), a `Dmid`
-    satisfying the corrected spec EXISTS, and it is `mcz`'s.
-  * `grover_iterate_mcz_forall_n` — ONE Grover iterate at ∀ `n ≥ 2`, with the oracle the
-    X-masked `mcz` at the marked string `s` and the diffusion `H-band ⨾ masked mcz ⨾ H-band`,
-    mapping `superOf … α (bandAssign base n)` to `superOf` with the L1 amplitude law.
-  * `mcz_gadget_basisAct` — `mcz`'s `BasisAct`, covering BOTH branches of its compile-time `ite`
-    (the bare `CZ` at `n = 2` and the chain at `n ≥ 3`), with `mark` proved to be the band
-    conjunction on clean-ancilla labels.
-
-  ## NO DUPLICATE SEMANTICS — CHECK THIS FIRST IF YOU CHECK ONE THING
-
-  `andChainU`, `andHeadU`, `andStepU`, `kickU`, `mczBodyU`, `mczBodyCom` are `BaseUCom`/`BaseCom`
-  terms, and they are NOT an alternative denotation of `mcz`.  Every theorem that uses them is
-  anchored to the real lowering: `mcz_gadget_basisAct` and `grover_iterate_mcz_forall_n` both carry
-
-      (elabAt groverGenv aenv (fu + 9) env (Circ.call "mcz" [nE, ancE] MapExpr.idM)).toBaseCom
-        aenv dim envL base = some M   ∧   comUnitary M = some U
-
-  so the unitary is EXTRACTED from `Circ.toBaseCom`'s own output by the shipped `comUnitary`, never
-  built as a rival.  The `*U` terms are intermediate shapes proved equal to it.  `mczMark`,
-  `andChainRev`, `gDirty` are `(Nat → Bool)`-level label functions — right-hand sides, the same
-  species as `GroverMcz`'s `andChainRun`.  Test: delete the `elabAt`/`toBaseCom`/`comUnitary`
-  anchor and nothing here means anything.
-
-  ## STILL OPEN
-
-  Everything remains conditional on **`BandSpan`** — L1's residual #1, that `H^⊗n` maps a band basis
-  state into the band's span.  It is TRUE (`Ex1.bandMat_on_zeros_norm` is its `x = 0` instance) and
-  it is not proved here.  And L2 (state → amplitudes) is still not landed, so **`grover_S` is NOT
-  discharged.**
-
-  NAMESPACE: this module declares into `FormalRV.Examples.Grover.Mcz`, continuing the namespace
-  `FormalRV/QParamSpec/FormalRV.Examples.Grover.Mcz.lean` opens rather than forking a second one — it IS the `mcz` semantic
-  column, split across two files only because a module cannot import itself.
-
-  Verified by the orchestrator: built with a deliberately failing sentinel (it errored); no `sorry`,
-  `decide`, `native_decide` or `axiom` anywhere in the block.
--/
 import FormalRV.Examples.Grover.Mcz
+
+/-!
+# The `mcz` diffusion half of the Grover iterate at every band width
+
+This module continues the `mcz` semantic column in `FormalRV.Examples.Grover.Mcz` and inhabits L1's diffusion
+hypothesis at every `n ≥ 2`. It derives `mcz`'s `BasisAct` from the gadget's own lowering through `comUnitary`
+(`mcz_body_basisAct`, `mcz_gadget_basisAct`, covering the bare `CZ` at `n = 2` and the AND chain at `n ≥ 3`),
+and `mcz_masked_body_is_not_a_MidSpec` shows that the unrestricted `MidSpec` fails on a dirty-ancilla label
+(`gDirty`) at `n = 3`. It therefore states `MidSpecOffBandZero`, `MidSpec` restricted to labels that vanish
+off the band (the labels `bandAssign` produces, `bandAssign_off_band_zero`), replays the diffusion half
+against it (`diffusion_half_of_bandSpan_clean`, `grover_iterate_on_superOf_clean`), and proves
+`midSpecOffBandZero_forall_n` and `grover_iterate_mcz_forall_n`, one Grover iterate built from `mcz` at
+every `n ≥ 2`, conditional on `BandSpan`. Controls such as `control_restriction_is_strict` and
+`control_n2_recovers_full_midSpec` show that the restriction is strict and that the full spec holds at `n = 2`.
+
+## Why the spec is restricted
+
+L1's hypothesis `MidSpec` (`Iterate.lean`) asks
+`Dmid * f_to_vec dim g = (if (∀ i, i < n → g (base + i) = false) then -1 else 1) • f_to_vec dim g` for every
+label `g`, including labels whose ancilla wires are dirty, and a gadget that borrows ancillas cannot control its
+action there; the width-2 inhabitants exist only because `mcz` uses no ancilla at `n ≤ 2`. `MidSpecOffBandZero`
+quantifies only over labels vanishing off the band, which by `bandAssign_off_band_zero` are exactly the labels
+`diffusion_half_of_bandSpan` feeds `Dmid`, so nothing is lost at the point of use. The `±1` is copied verbatim
+from `MidSpec` and stays at ℤ (`midSpecOffBandZero_of_midSpec`). The `_clean` theorems sit beside the originals
+in `Iterate.lean`, which are unchanged. `BandSpan` itself is proved in `BandSpan.lean` (`bandSpan_holds`).
+
+## One semantics
+
+`andChainU`, `andHeadU`, `andStepU`, `kickU`, `mczBodyU` and `mczBodyCom` are intermediate `BaseUCom`/`BaseCom`
+shapes, not a second denotation of `mcz`: `mcz_gadget_basisAct` and `grover_iterate_mcz_forall_n` both state
+that `(elabAt groverGenv aenv (fu + 9) env (Circ.call "mcz" [nE, ancE] MapExpr.idM)).toBaseCom …` is `some M`
+with `comUnitary M = some U`, so the unitary is extracted from the lowering and the shapes are proved equal to
+it. `mczMark`, `andChainRev` and `gDirty` are label functions on `Nat → Bool`.
+
+This module declares into the namespace `FormalRV.Examples.Grover.Mcz` that `Mcz.lean` opens; it is the same
+semantic column, split only because a module cannot import itself.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisTransport
 
@@ -508,9 +467,7 @@ theorem mcz_masked_body_is_not_a_MidSpec (dim : Nat) (hdim : 4 < dim) :
   · exact absurd h (by norm_num)
   · exact f_to_vec_ne_zero dim _ h
 
-/-! ############ NEW MATERIAL — LANE 3 ############ -/
-
-/-! ## §M1. `conjUpto` IS THE BAND CONJUNCTION -/
+/-! ## §M1. `conjUpto` is the band conjunction -/
 
 /-- `conjUpto off h j` is exactly `⋀_{i ≤ j+1} h (off+i)`.  ∀ `j`, by induction. -/
 theorem conjUpto_eq_true_iff (off : Nat) (h : Nat → Bool) :
@@ -573,7 +530,7 @@ theorem conjUpto_maskPerm_all_zero (base n : Nat) (h2 : 2 ≤ n) (g : Nat → Bo
     rw [if_pos ⟨by omega, by omega, trivial⟩, hc i hi]
     rfl
 
-/-! ## §M2. `MidSpec`, RESTRICTED TO THE LABELS THE DIFFUSION ACTUALLY FEEDS IT -/
+/-! ## §M2. `MidSpec`, restricted to the labels the diffusion actually feeds it -/
 
 /-- `MidSpec`'s `∀ g` ranges over labels whose ANCILLA wires are DIRTY, and
     `mcz_masked_body_is_not_a_MidSpec` proves NO ancilla-using gadget can meet it.  THIS is the
@@ -613,7 +570,7 @@ theorem midSpecOffBandZero_of_basisAct {dim base n : Nat} {M : Square dim}
       if_neg (fun hc => hmk ((hm g hg).mpr hc))]
     simp
 
-/-! ## §M3. THE DIFFUSION HALF, REPLAYED AGAINST THE RESTRICTED SPEC
+/-! ## §M3. The diffusion half, replayed against the restricted spec
 
 NOTHING in `GroverIterate.lean` is edited or weakened.  These are NEW theorems standing beside
 the originals; each proof is the original's, with `hDmid` applied at a `bandAssign` label together
@@ -697,7 +654,7 @@ theorem grover_iterate_on_superOf_clean (hBS : BandSpan)
   rw [oracle_half_masked dim base p n hfit hD (Finset.range (2 ^ n)) α (bandAssign base n)]
   exact diffusion_half_of_bandSpan_clean hBS dim base n hfit Dmid hDmid _
 
-/-! ## §M4. THE `mcz` GADGET AS AN UNCONDITIONAL `BasisAct`, BOTH ARMS -/
+/-! ## §M4. The `mcz` gadget as an unconditional `BasisAct`, both arms -/
 
 /-- **THE GADGET'S OWN LOWERING IS A DIAGONAL SIGN FLIP, ∀ LABEL, ∀ WIDTH `n ≥ 2`.**
     `mark` is the HONEST mark (no ancilla assumption inside the `BasisAct`), and the last conjunct
@@ -732,7 +689,7 @@ theorem mcz_gadget_basisAct {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu 
             (fun j hj => hzero j (by omega)),
         show nE.eval env aenv - 2 - 1 + 1 = nE.eval env aenv - 2 by omega]
 
-/-! ## §M5. `hDmid` INHABITED AT ABSTRACT `n`, ON THE RESTRICTED SPEC -/
+/-! ## §M5. `hDmid` inhabited at abstract `n`, on the restricted spec -/
 
 /-- **THE MASK CONJUGATION, ∀ `n ≥ 2`.**  Given ONLY that some matrix is a sign flip at a
     mark that agrees with the band conjunction on the clean-ancilla labels, the X-masked
@@ -785,7 +742,7 @@ theorem midSpecOffBandZero_forall_n {dim : Nat} (base anc n : Nat)
     (GExpr.lit n) (GExpr.lit anc) h2 hna hdim
   exact ⟨_, hspec⟩
 
-/-! ## §M6. THE ∀-`n` GROVER ITERATE -/
+/-! ## §M6. The ∀-`n` Grover iterate -/
 
 theorem superOf_congr {dim : Nat} {ι : Type} (S : Finset ι) (α β : ι → ℂ) (F : ι → (Nat → Bool))
     (h : ∀ x ∈ S, α x = β x) :
@@ -870,7 +827,7 @@ theorem grover_iterate_mcz_forall_n (hBS : BandSpan) {dim : Nat} (aenv : ArrEnv)
   refine superOf_congr _ _ _ _ (fun x hx => ?_)
   simp only [Finset.sum_congr rfl hsum, hsum x hx]
 
-/-! ## §M7. NON-VACUITY CONTROLS -/
+/-! ## §M7. Non-vacuity controls -/
 
 /-- CONTROL A: §M5 is inhabited at a REAL chain setting — `n = 6`, `anc = 7`, `m = 3` genuine loop
     trips.  No hypotheses beyond `dim`. -/
@@ -958,7 +915,7 @@ theorem control_capstone_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
     (by show (0 : Nat) + 7 + 6 < 20; omega) (by show (5 : Nat) < 2 ^ 6; norm_num) α
   exact ⟨M, U, hM, hU⟩
 
-/-! ## §M8. THE GATE -/
+/-! ## §M8. The gate -/
 
 #print axioms conjUpto_eq_true_iff
 #print axioms conjUpto_band_iff
@@ -1010,7 +967,7 @@ end FormalRV.Examples.Grover.Mcz
 #verify_clean FormalRV.Examples.Grover.Mcz.control_midSpecOffBandZero_not_identity
 #verify_clean FormalRV.Examples.Grover.Mcz.control_capstone_chain_setting
 
-/-! ## §M8.  THE VERIFIER GATE -/
+/-! ## §M8.  The verifier gate -/
 
 #verify_clean FormalRV.Examples.Grover.Mcz.mcz_gadget_basisAct
 #verify_clean FormalRV.Examples.Grover.Mcz.midSpecOffBandZero_forall_n

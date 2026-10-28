@@ -18,7 +18,7 @@ PPM-first design below: some can be compiled from existing operations.
 
 This conclusion concerns `qec_sys` -> `Qec_text_input` -> `Rules2` -> `.sysprog`.
 The authoritative ASTs are
-[`compiler/lib/qec_ast.ml`](../../compiler/lib/syntax/qec_ast.ml) and its Lean mirror
+[`compiler/lib/syntax/qec_ast.ml`](../../compiler/lib/syntax/qec_ast.ml) and its Lean mirror
 [`FormalRV/QParamQEC/Syntax.lean`](../../FormalRV/QParamQEC/Syntax.lean).
 Older QEC resource readers and standalone Lean circuit constructors have
 different capabilities; their acceptance is not acceptance by this pipeline.
@@ -274,8 +274,7 @@ paper artifacts. These tests document current boundaries; an implementation
 that expands the language should replace the relevant refusal with positive
 semantic and resource controls and update this report.
 
-The original direct-QEC refusal report in
-`compiler/_scratch/qec_protocol_capabilities/results.json` is historical: its
+The original direct-QEC refusal report, a scratch file, is historical: its
 blanket multiple-family refusal has been superseded. The first two boundary
 controls now reject inconsistent combined family bounds, while positive mapped
 PPM tests cover the implemented path. Current executable test commands and

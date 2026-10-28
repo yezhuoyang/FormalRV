@@ -1,20 +1,20 @@
-/-
-  **`block_run` AND `segChan_run` AT `L0 ≠ L1` — THE NON-CONSTANT-TABLE CORE.**
-
-  `SegCohGeneric.block_run_g` hardcodes its conclusion to `uc_eval (BaseUCom.CNOT ct tg)`: the net
-  data unitary of one measure-uncompute block AT A CONSTANT TABLE, where the two recursive
-  sub-calls of a level differ only in their `base` argument and hence elaborate to the SAME gate
-  sequence.  This file removes that restriction.
-
-  §1  `CtlOp` / `Blind` / `Fixes` — the abstract interface a sub-block's net operator satisfies.
-  §2  `vUgen` / `vUgen_basis` — the measure-uncompute prefix at TWO DIFFERENT sub-operators.
-  §3  `branch0gen` / `branch1gen` / `recC1gen`–`recC4gen` and `block_run_gen`.
-  §4  `wordMap`, `segChanG`, `XCov_segChanG`, `segChan_run_gen` — the depth induction.
-  §5  the CONTROL: a non-constant table, where the net operator is provably NOT any `CNOT ct tg`.
-  §6  `SegCohGeneric.block_run_g` and `SegCohGeneric.segChan_run` RE-DERIVED from the general form.
--/
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.Examples.Lookup.LookupD1Run
+
+/-!
+# The segment-coherent lookup run at a non-constant table
+
+This module generalises `SegCohGeneric.block_run_g` and `SegCohGeneric.segChan_run`, whose conclusion is a
+single `CNOT ct tg` valid only at a constant table, to two different sub-block operators. It introduces the
+interface `CtlOp`, `Blind` and `Fixes` for a sub-block's net operator, the measure-uncompute prefix `vUgen`
+whose net data map is the address-selected write `qFun` (`vUgen_basis`, `block_run_gen`), and the depth-`d`
+channel `segChanG` with an abstract leaf and word base, whose run is the address-selected word write
+`wordMap` (`segChan_run_gen`, given a realiser family `RealiserFamily`). It shows that at a non-constant
+table the net map is no `CNOT` (`qFun_nonconstant_is_not_a_cnot`), rederives the constant-table theorems
+(`block_run_g_of_gen`, `segChan_run_of_gen`), and instantiates the run at the table `T = [1, 2]` of the
+`d = 1` lookup (`segChanG_run_at_nonconstant_table`, `lkupC_is_X_then_segChanG`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -26,9 +26,9 @@ set_option maxRecDepth 800000
 namespace FormalRV.Examples.Lookup.SegCohNonConst
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParam
@@ -39,7 +39,7 @@ open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
 open Matrix
 
-/-! ## §1 THE INTERFACE -/
+/-! ## §1 The interface -/
 
 /-- `L` is an `an`-CONTROLLED data operator with body `δ`: on a basis state it does nothing when
     wire `an` is clear and applies `δ` when it is set.  This is exactly the shape a depth-`d`
@@ -62,7 +62,7 @@ theorem Blind.toFixes {δ : BasisFn → BasisFn} {w : Nat} (h : Blind δ w) : Fi
   rw [update_self] at h1
   rw [h1, update_eq]
 
-/-! ## §2 THE MEASURE-UNCOMPUTE PREFIX AT TWO DIFFERENT SUB-OPERATORS -/
+/-! ## §2 The measure-uncompute prefix at two different sub-operators -/
 
 /-- `CCX ct ad an ; L0 ; CX ct an ; L1 ; CX ct an`.
     `SegCohGeneric.vUg dim an ct ad tg = vUgen dim an ct ad (CX an tg) (CX an tg)` (§6). -/
@@ -143,7 +143,7 @@ theorem vUgen_basis (dim an ct ad : Nat) (L0 L1 : Square dim) (δ0 δ1 : BasisFn
     f_to_vec_CNOT_proved dim ct an _ hct han h2,
     update_eq, update_neq _ _ _ _ h2, hg1ct, update_idem, hfin]
 
-/-! ## §3 THE BLOCK, GENERALISED -/
+/-! ## §3 The block, generalised -/
 
 /-- `Q` realises the basis map `q`. -/
 def BasisOp (dim : Nat) (Q : Square dim) (q : BasisFn → BasisFn) : Prop :=
@@ -382,7 +382,7 @@ end Block
 #print axioms recC4gen
 #print axioms block_run_gen
 
-/-! ## §4 THE DEPTH RECURSION AT AN ARBITRARY TABLE -/
+/-! ## §4 The depth recursion at an arbitrary table -/
 
 /-- **THE DEPTH-`d` UNCONTROLLED DATA MAP.**  The address wires `addrB + (d-1) … addrB`
     select one word out of `2^d`, starting at word base `wb`; `word wb` is the leaf's write.
@@ -728,7 +728,7 @@ theorem segChan_run_gen
         refine cEval_mix dim _ _ _ _ hcovB1 ?_
         refine cEval_mix dim _ _ _ _ hcovB2 ?_
         rw [FormalRV.Framework.BaseCom.c_eval_smul, hv5eq, hblock,
-          mix_cons, mix_nil, xConj_smul, xConj_pureVg, smul_add, smul_smul, smul_smul]
+          mix_cons, mix_nil, xConj_smul, xConj_pureV, smul_add, smul_smul, smul_smul]
       have hK : ((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * (2 : ℂ)⁻¹
           = ((2 : ℂ) ^ (2 ^ (d + 1) - 1))⁻¹ := by
         have hn : 2 ^ (d + 1) - 1 = (2 ^ d - 1) + (2 ^ d - 1) + 1 := by omega
@@ -745,7 +745,7 @@ end Depth
 #print axioms XCov_segChanG
 #print axioms segChan_run_gen
 
-/-! ## §5 THE CONSTANT-TABLE DICTIONARY, AND THE CONTROL THAT THE GENERALISATION IS REAL -/
+/-! ## §5 The constant-table dictionary, and the control that the generalisation is real -/
 
 /-- the basis body of `CX(c, tg)`: flip `tg`.  A CONSTANT table's leaf. -/
 def flipAt (tg : Nat) (f : BasisFn) : BasisFn := update f tg (!f tg)
@@ -843,7 +843,7 @@ theorem wordMap_nonconstant_level_is_not_a_cnot (ct addrB p0 p1 : Nat)
       ≠ qFun ct addrB (flipAt tg) (flipAt tg) :=
   qFun_nonconstant_is_not_a_cnot ct addrB p1 p0 h01 hca h1c h1a h0c h0a
 
-/-! ## §6 NOTHING IS TRADED AWAY — BOTH ORIGINAL THEOREMS RE-DERIVED
+/-! ## §6 Nothing is traded away — both original theorems re-derived
 
 `SegCohGeneric.vUg dim an ct ad tg` is *definitionally* `vUgen dim an ct ad (CX an tg) (CX an tg)`
 and `SegCohGeneric.segChan … tg d ct cb` is `segChanG` at the constant leaf, so the two headline
@@ -963,7 +963,7 @@ At the constant table `δ0 = δ1 = flipAt tg` and `qFun` degenerates to `CX(ct,t
 #print axioms block_run_g_of_gen
 #print axioms segChan_run_of_gen
 
-/-! ## §7 THE ANTI-VACUITY WITNESS AT A **NON-CONSTANT** TABLE
+/-! ## §7 The anti-vacuity witness at a non-constant table
 
 §6 satisfies the whole bundle at `T ≡ 1`, where `δ0 = δ1`.  That alone would leave open the
 possibility that the generalisation is vacuous exactly where it is supposed to bite.  This section
@@ -1151,7 +1151,7 @@ theorem lkupC_is_X_then_segChanG (ρ : DensityMat 6) :
   -- the ONLY residual difference is `Gate.toUCom 6 (Gate.CCX a b c)` vs `BaseUCom.CCX a b c`
   rfl
 
-/-! ### THE ONE RESIDUAL, AS A SELF-CONTAINED `def` -/
+/-! ### The one residual, as a self-contained `def` -/
 
 /-- **THE ONLY DEMAND `segChan_run_gen` MAKES THAT THIS FILE DOES NOT CONSTRUCT.**  For each
     depth `e ≤ d` it needs a MATRIX whose basis action is the depth-`e` address-selected write.

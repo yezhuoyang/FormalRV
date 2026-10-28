@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade
 
+/-!
+# Full-state row of `mulFromLowConst` from its callees' rows
+
+This module parses the `mulFromLowConst` gadget of `GE2021.prog` and proves its row from its three
+callees' rows only. With `x = getReg(z, regBase, low)`, the low multiply-accumulate writes `cst*x` into
+the cleared accumulator, the swap exchanges the two registers, and a second multiply-accumulate by
+`-cstInv` clears the accumulator again. The composite is register arithmetic (`mfl_word`,
+`mul_inplace_tail`) plus the modular fact `inv_cancel`; the row is `mfl_parsedCall` and `mfl_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

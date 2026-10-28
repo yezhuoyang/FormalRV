@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupContract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Lookup
 
-/-! Connect the executed ANF table to the arithmetic lookup required by the actual
-first-loop source row. Both sides are interpreted by their maintained value proofs. -/
+/-!
+# Executed ANF table against the first loop's arithmetic lookup
+
+This module connects the executed ANF table to the arithmetic lookup required by the actual first-loop
+source row. `table_agreement` shows that every executed ANF lookup (`actual`, the source's `lookupVal` at
+the window's table offset) equals the arithmetic source lookup (`intended`, `lookup1`) under the parsed
+table law. Both sides are interpreted by their maintained value proofs.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

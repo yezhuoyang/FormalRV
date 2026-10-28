@@ -1,10 +1,19 @@
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.MathlibDenominators
 
+/-!
+# Matching the `cf_aux_full` state with Mathlib's continuants
+
+This module proves the state-tracking invariant between the ported continued-fraction iteration
+`cf_aux_full` and Mathlib's `GenContFract.of`. `cf_aux_full_matches_mathlib_zero` is the base case:
+for `m > 0` and a fraction not terminated at step 0, the depth-2 state equals Mathlib's `nums 0`,
+`nums 1`, `dens 0`, `dens 1` of `o/m`. `cf_aux_full_general_match` is the general form: from any
+initial state matching Mathlib's `contsAux` at `(K, K+1)`, and with the Euclidean iteration
+producing the right partial denominators, `n` further steps match `contsAux` at `(K+n, K+n+1)`.
+-/
 
 namespace FormalRV.SQIRPort
 
-/-- **n=0 base case of the joint state-tracking invariant** (Phase 3
-r_found_1, added 2026-05-24 tick 73): when `m > 0` and the CF isn't
+/-- **n=0 base case of the joint state-tracking invariant**: when `m > 0` and the CF isn't
 terminated at step 0, cf_aux_full's depth-2 state matches mathlib's
 (nums 0, nums 1, dens 0, dens 1). Combines `cf_aux_full_2_nondiv` (LHS
 explicit value) with the four mathlib step-0/step-1 helpers. -/
@@ -23,9 +32,7 @@ theorem cf_aux_full_matches_mathlib_zero (o m : Nat) (h_m_pos : 0 < m)
   · rw [h_cast, mathlib_dens_zero_eq]; simp
   · rw [h_cast]; exact mathlib_dens_one_eq_nondiv o m h_m_pos h_mod
 
-/-- **Parametric general bridge invariant** (Phase 3 r_found_1, added
-2026-05-24 by direction "focus on Legendre_ContinuedFraction sorries"):
-The CRUX of the cf_aux ↔ mathlib bridge.
+/-- **Parametric general bridge invariant**: the crux of the cf_aux ↔ mathlib bridge.
 
 For any `n`, any current cf_aux Euclidean state `(o, m)` (with `m > 0`),
 and any initial cf_aux_full state `(p_prev, p_curr, q_prev, q_curr)`

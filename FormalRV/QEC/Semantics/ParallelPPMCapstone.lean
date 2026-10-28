@@ -1,44 +1,29 @@
-/-
-  FormalRV.QEC.Semantics.ParallelPPMCapstone
-  ──────────────────────────────────────────
-  **PARALLEL PPM ON A LIFTED-PRODUCT CODE, PROVED AT THE OPERATOR LEVEL.**
-
-  Everything the development has built lands here.  For the verified `t = 2` gadget on the
-  `[[15,3]]` lifted-product code `lp15`:
-
-  * its merged generators pairwise **commute as `2¹⁷ × 2¹⁷` complex matrices**, and that is derived
-    from the `GF(2)` clause the checker already runs (`mergedIsotropicOK`) via the symplectic
-    bridge — not from any matrix computation;
-  * the decode recipe's selected generators have **matrix product equal to the target's matrix**,
-    via the homomorphism of §2;
-  * therefore, by the instrument's decode theorem, **XOR-ing the two selected outcomes reads that
-    logical operator's eigenvalue on the post-measurement branch** — and this holds independently
-    for BOTH targets, from ONE merge.
-
-  That last sentence is what "parallel PPM" means, and §4 is it, as a theorem about operators on a
-  Hilbert space.
-
-  ## THE LINK THAT WAS MISSING
-
-  `recipeOK` gives a `GF(2)` identity: the target is the sum of selected merged generators.  Turning
-  that into a statement about operators needs `rowMat` to be multiplicative — a *projective*
-  homomorphism in general, because `X^aZ^b · X^cZ^d = (−1)^{b·c} X^{a+c}Z^{b+d}`.  On the X-type
-  sector the phase vanishes identically, and §2 proves the exact homomorphism there by induction on
-  the Kronecker recursion.  `lpBatch2`'s recipe selects rows 6,7 and 8,9, all X-type, so that is
-  exactly the case needed.
-
-  ## WHAT IS STILL NOT CLAIMED
-
-  This is the **algebraic/operator** layer: which operator is measured and how its outcome is
-  decoded.  It says nothing about outcome *probabilities* (no Born model here), code distance,
-  syndrome scheduling, or decoding under noise.  The honest name for the result is
-  `algebraicPPMCorrect`, and §5 states that limit as a theorem rather than a caveat.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.SympCommBridge
 import FormalRV.QEC.Semantics.SympGadgetLocality
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Parallel PPM on the lp15 code at the operator level
+
+For the verified two-target gadget `lpBatch2` on the [[15,3]] lifted-product code `lp15`, this
+module proves that the merged generators pairwise commute as `2¹⁷ × 2¹⁷` complex matrices, derived
+from the checker's GF(2) isotropy clause through the symplectic bridge
+(`lpBatch2_generators_commute`). It proves that the matrix map `rowMat` is multiplicative on the
+X-type sector (`rowMat_xType_mul`), so that the decode recipe's selected generators multiply to each
+target's matrix (`target0_is_product`, `target1_is_product`). By the instrument's decode theorem,
+XOR-ing the two selected outcomes then reads each logical operator's eigenvalue on the
+post-measurement branch, for both targets from one merge (`lpBatch2_parallel_ppm`), and
+`ancilla_cancels` and `surgery_not_direct_measurement` show that the ancilla does the work. The
+result concerns which operator is measured and how its outcome is decoded, not outcome
+probabilities, distance or noise, as `outcome_is_not_a_probability` states.
+
+`recipeOK` gives a GF(2) identity: the target is the sum of the selected merged generators. Turning
+it into an operator identity needs `rowMat` to be multiplicative, which in general holds only up to
+a phase, since `X^a Z^b · X^c Z^d = (−1)^{b·c} X^{a+c} Z^{b+d}`. On the X-type sector the phase
+vanishes, and §2 proves the exact homomorphism there by induction on the Kronecker recursion. That
+is the case needed: `lpBatch2`'s recipe selects merged rows 6, 7 (first target) and 8, 9 (second),
+all X-type.
+-/
 
 namespace FormalRV.QEC.Semantics.Capstone
 
@@ -52,7 +37,7 @@ open FormalRV.QEC.Semantics.SympBridge
 open FormalRV.QEC.Semantics.LPSuite
 open FormalRV.QEC.Semantics.BD (lpBatch2Recipe lpBatch2Recipe_ok)
 
-/-! ## §1. `vec_xor` PASSES THROUGH THE SECTOR PROJECTIONS. -/
+/-! ## §1. `vec_xor` passes through the sector projections. -/
 
 theorem vec_xor_nil_right : ∀ (u : BoolVec), vec_xor u [] = []
   | [] => rfl
@@ -95,7 +80,7 @@ theorem xs_vec_xor (m : Nat) (p q : SPauli) : xs m (vec_xor p q) = vec_xor (xs m
 theorem zs_vec_xor (m : Nat) (p q : SPauli) : zs m (vec_xor p q) = vec_xor (zs m p) (zs m q) :=
   drop_vec_xor p q m
 
-/-! ## §2. THE X-TYPE HOMOMORPHISM.
+/-! ## §2. The X-type homomorphism.
 
 `X^a · X^b = X^{a ⊕ b}` with no phase, so on the X-type sector `opsMat` is an exact homomorphism
 from `(BoolVec, vec_xor)` to matrices.  One induction over the Kronecker recursion; the base case is
@@ -183,7 +168,7 @@ theorem rowMat_xType_mul (m : Nat) (p q : SPauli)
       pauliFn_zero_z (xs m q) (zs m q) (fun i => by rw [hqz]; exact zero_vec_getD m i),
       xs_vec_xor, opsMat_xType_mul m (xs m p) (xs m q) hp hq]
 
-/-! ## §3. THE `lp15` GADGET'S GENERATORS. -/
+/-! ## §3. The `lp15` gadget's generators. -/
 
 /-- The merged generators the decode recipe selects for target `0`. -/
 def r6 : SPauli := lpBatch2.mergedS.getD 6 []
@@ -213,7 +198,7 @@ theorem sel_len :
     ∧ (xs 17 r8).length = 17 ∧ (xs 17 r9).length = 17 := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §3b. THE ANCILLA IS DOING THE WORK.
+/-! ## §3b. The ancilla is doing the work.
 
 The theorems of §4 would be worthless if the "gadget" measured its targets directly: that is the
 fake of `SympGadgetLocality.directWrite`, and it is not surgery.  What makes this surgery is that
@@ -272,7 +257,7 @@ theorem surgery_not_direct_measurement :
     ∧ ancBit r6 0 = true := by
   refine ⟨fun j _ => by decide, by decide⟩
 
-/-! ## §4. THE CAPSTONE. -/
+/-! ## §4. The capstone. -/
 
 /-- **THE TARGET'S OPERATOR IS THE PRODUCT OF THE SELECTED GENERATORS' OPERATORS.**
 
@@ -339,7 +324,7 @@ theorem lpBatch2_parallel_ppm (m₀ m₁ : List Bool) (h₀ : m₀.length = 2) (
     rw [target1_is_product]
     simpa [List.prod_cons, mul_one] using h
 
-/-! ## §5. THE LIMIT, AS A THEOREM. -/
+/-! ## §5. The limit, as a theorem. -/
 
 /-- **WHAT IS PROVED IS ALGEBRAIC, NOT PROBABILISTIC.**  `bigProj` is a projector onto a branch;
 nothing above assigns that branch a probability, and the development contains no Born model for the
@@ -351,7 +336,7 @@ theorem outcome_is_not_a_probability :
     ∧ sgn (([true, true] : List Bool).foldr xor false) = 1 := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean vec_xor_nil_right
 #verify_clean zero_vec_getD

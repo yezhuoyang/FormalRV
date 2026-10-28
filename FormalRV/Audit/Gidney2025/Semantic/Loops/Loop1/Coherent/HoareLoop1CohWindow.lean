@@ -1,13 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohStages
 
 /-!
-One window of `gLoop1` on a retained family. The window's eight statements are chained as
-branch-invariant stages: the copy, the power product, the table and the placed adder
-(`stage_frames`); the X-readout, which writes the readout records and branches on them
-(`HoareLoop3Coherent.stage_branch`, from `mxDescending`'s parsed row); the vent, a stage keyed on
-those records (`stage_keyed`); the release and the uncopy. On every branch the vent cancels the
-readout's sign (`phase_cancel`), so the branches differ only on their records, at weight
-`√(1/2)^D`, and merge into the retained family of the next window (`merge_records`).
+# One `gLoop1` window on a retained family
+
+This module proves `window_step`: one window of `gLoop1` carries a retained family of window-`j` labels
+to the retained family of window-`(j+1)` labels. The window's eight statements are chained as
+branch-invariant stages: the copy, the power product, the table and the placed adder (`stage_frames`);
+the X-readout, which writes the readout records and branches on them (`HoareLoop3Coherent.stage_branch`,
+from `mxDescending`'s parsed row); the vent, a stage keyed on those records (`stage_keyed`); the release
+and the uncopy. On every branch the vent cancels the readout's sign (`phase_cancel`), so the branches
+differ only on their records, at weight `√(1/2)^D`, and merge into the retained family of the next window
+(`merge_records`); `window_perm` orders the forgotten records.
 -/
 
 set_option autoImplicit false

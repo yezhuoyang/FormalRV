@@ -1,115 +1,65 @@
-/-
-  FormalRV.Audit.Vanilla.SystemBounds.IqftLadder
-  ──────────────────────────────────────────────
-  **§2 — THE IQFT LADDER IN CLOSED FORM: the one sub-expression of the parsed cost that
-  `evalCeil`'s `Cost.scale` collapse CANNOT reach.**
-
-  ## WHY THIS FILE EXISTS
-  `SystemBounds/CostBounds.lean` brackets `CostExpr.eval` by `evalFloor ≤ eval ≤ evalCeil`, and the
-  reason the ceiling is reachable at the papers' parameters at all is that it replaces an
-  index-FREE loop body by `Cost.scale (hi − lo) body` instead of folding it `hi − lo` times.
-  Exactly one loop in the parsed Vanilla-Shor cost expression defeats that collapse: the inverse
-  QFT ladder of `gadget qftInv` (`Shor.prog:431-437`),
-
-  ```
-  for 0 ≤ i < n:          -- printed by the ceiling probe as  Σi∈[0,m)·(Σs∈[0,i)·crz(i-s) + lit)
-    for 0 ≤ s < i:
-      ctrl base+s: Rz(base+i, i-s)
-    H(base+i)
-  for 0 ≤ i < n // 2:
-    swapW(base+i, base+n-1-i) @ id()
-  ```
-
-  whose inner bound AND whose rotation index both read the outer binder `i`.  Folding it is
-  quadratic in `m`, and `m = 4096` at RSA-2048: the measured kernel cost of a monolithic `decide`
-  on the ceiling is ≈ 9 h (1.32 s at m = 4, 55.6 s at m = 256 —
-  `scratchpad/design/probes/judge-feas-evalceil-kernel{,-256}.out`, design §H R8).  This file
-  replaces that fold by a closed form proved `∀ m` **by induction**, so a papers'-point pin costs a
-  handful of multiplications instead of 4096²/2 leaf evaluations.
-
-  ## WHAT IS PROVED
-  * `iqft_ladder (m) : iqftFold m = iqftForm m` — the headline, ∀ m, kernel-checked.
-    `iqftFold m` is the double fold `Σ i<m Σ s<i crzCost (i−s)` **written exactly as
-    `CostExpr.eval` writes it** (inner fold seeded at `{}`, `Cost.add` accumulated on the left);
-    `iqftForm m = { t := 2(m−1), rot := (m−1)(m−2), cliff := m(m−1) }`.
-  * `iqftLadderExpr_eval` / `iqftLadderExpr_closed` — THE BRIDGE.  `iqftLadderExpr nE` is the
-    `CostExpr` node the parse builds for that double loop, and its `CostExpr.eval` at ANY
-    environment is `iqftFold` (hence `iqftForm`) of the loop bound.  This is the lemma a
-    papers'-point pin (W3-T13) splices through `CostExpr.eval_congr`; without it `iqftFold` would
-    be a hand-written twin rather than the parse's own sub-term.
-  * `iqftGadgetExpr_eval` — the WHOLE `qftInv` cost node (ladder + the `n` Hadamards + the `n // 2`
-    `swapW`s) equals the `.prog`'s OWN resource line
-    `{ t := iqftT(n), rot := iqftRot(n), clifford := iqftCliff(n) }` (`Shor.prog:89-92`
-    and `:444-451`), with `iqftTDef/iqftRotDef/iqftCliffDef/iqftCellsDef` transcribed from those
-    four `define` lines.  That is the statement that ties the closed form to the artifact's text.
-
-  ## WHICH NODE OF `shCE` THIS MIRRORS (read this before consuming the file — W3-T13)
-  `shCE = (Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)).getD (.lit {})`.  The `qftInv`
-  call is inlined by `pevalAt` at `n := m`, so the node is `iqftGadgetExpr (.var "m")`, i.e.
-
-  ```
-  .add (.sum "i" (.lit 0) (.var "m")
-          (.add (.sum "s" (.lit 0) (.var "i") (.crzAt (.sub (.var "i") (.var "s"))))
-                (.lit { cliff := 1 })))                                  -- the H of each row
-       (.sum "i" (.lit 0) (.div (.var "m") (.lit 2)) (.lit { cliff := 3 }))  -- the swapW tail
-  ```
-
-  up to the wire expressions `base+i` / `base+s`, which the cost walk discards (`Circ.costSymN`
-  never reads a wire) — and up to ONE further inlining artefact, stated exactly in §4c: the swap
-  tail's body is written above as the single literal `{ cliff := 3 }`, which is its VALUE, while
-  `pevalAt` actually leaves the `add`-TREE of three `{ cliff := 1 }` literals that `gadget swapW`'s
-  three `CX`s produce (`costSymN` refuses a `.call`, so the node exists only after inlining).
-  §4c names that shape `swapCallExpr`, ships the whole node under it as `iqftGadgetExprInlined`,
-  and proves it carries the SAME closed form — so a syntactic match in T13 may use either shape.
-  This file does NOT import `SystemBounds/Parse.lean`: that module imports
-  `CostBounds` (task W2-T11) and is being written in parallel, so the SYNTACTIC identification of
-  this node inside `shCE` is stated here as a docstring and is discharged by T13, which owns both
-  sides.  Everything below is proved `∀ nE : GExpr, ∀ env, ∀ aenv`, so no re-proof is needed once
-  the node is located.
-
-  ## THE LEAF PRICES ARE `crzCost`'s, INCLUDING ITS FILED DEFECT
-  `crzCost` (`QParam/GateLang.lean:1826`) charges TWO rotations for a term the lowering emits with
-  THREE (`crzCost-undercounts-by-one-rotation`, filed 2026-08-20, deliberately NOT repaired).
-  `Shor.prog:76-83` prices `iqftRot`/`iqftT` against `Circ.cost?`, not against the emission, for
-  exactly that reason.  The closed form here inherits the same convention, and
-  `iqftGadgetExpr_eval` is what makes that inheritance a theorem rather than a hope: if `crzCost`
-  is ever repaired, THIS FILE GOES RED, and so must the three `.prog`s that moved together.
-
-  ## WHAT IT READS
-  * `FormalRV/Audit/Textbook/SystemBounds/CostBounds.lean` — the ambient §0 idiom (per-field
-    reasoning, never `Cost.add` in a `simp` set with `crzCost`).
-  * `FormalRV/Shor/Program/CostSym.lean` — `CostExpr`, `CostExpr.eval` (:87), `Cost.scale` (:339).
-  * `FormalRV/QParam/GateLang.lean` — `Cost` (:1691), `rzCost` (:1817), `crzCost` (:1826), `GExpr`.
-  * `FormalRV/Examples/Shor/Shor.prog:89-92, 431-451` — the gadget and its four `define`s.
-
-  ## HOW TO VERIFY IT
-  ```
-  LEAN_NUM_THREADS=1 lake build FormalRV.Audit.Vanilla.SystemBounds.IqftLadder
-  ```
-  Every headline is followed by `#verify_clean` (only `propext`, `Classical.choice`, `Quot.sound`).
-  No `sorry`, no `axiom`, no `native_decide`; no `#eval`/`#guard` is load-bearing.
-
-  `ring` is NOT available at this import depth (measured: `unknown tactic`), nor is
-  `Nat.even_mul_succ_self`.  The quadratic algebra is done by `simp [Nat.add_mul, Nat.mul_add]`
-  followed by `omega` (products of variables survive as atoms), and the parity of `n(n−1)` needed
-  by `define iqftCells`'s `//` is proved here by induction (`two_dvd_mul_succ`).
-
-  ## ANTI-VACUITY — A MIS-STATED LADDER WOULD STILL BE A THEOREM
-  `iqft_ladder` is an equation between two definitions written in this file; it would be equally
-  provable of a WRONG closed form paired with a matching wrong fold.  What pins it to reality is
-  that the fold is the parse's own (`iqftLadderExpr_eval`) and that the form reproduces the numbers
-  an independent `#eval` probe printed.  §5 carries, KERNEL-CHECKED (not `#eval`):
-  * `iqft_ladder_at_four` — `iqftFold 4 = { t := 6, cliff := 12, rot := 6 }`, the exact vector the
-    bridge probe printed (`scratchpad/design/probes/artifact-first_bridge.out:20`);
-  * `iqft_ladder_is_not_constant` — the ladder GROWS, so the form is not the trivial `{}`;
-  * `iqft_ladder_grows_superlinearly` — and it grows QUADRATICALLY on `rot`, so a linear
-    mis-statement would be red;
-  * `crzCost_refuses_uniform_price` — the three `crzCost` arms are pairwise different, so the case
-    split the induction performs is a real trichotomy and not one price widened over all indices;
-  * `iqftLadderExpr_at_four` — the BRIDGE is inhabited at that same point.
-  The two `#guard`s the task register names are under §6 and are COMPUTED, not verified.
--/
 import FormalRV.Audit.Textbook.Resource.Logical.SystemBounds.CostBounds
+
+/-!
+# The IQFT ladder's cost in closed form
+
+`CostBounds` makes the ceiling reachable at the papers' parameters by replacing an index-free loop body by
+`Cost.scale (hi − lo) body`. Exactly one loop in the parsed Vanilla-Shor cost expression defeats that
+collapse: the inverse QFT ladder of `gadget qftInv` in `Shor.prog`, whose inner bound and rotation index
+both read the outer binder `i`, so folding it is quadratic in `m` (`m = 4096` at RSA-2048). This module
+replaces that fold by a closed form proved for all `m` by induction. `iqft_ladder : iqftFold m = iqftForm m`
+is the headline, with `iqftFold m` the double fold `Σ i<m Σ s<i crzCost (i−s)` written exactly as
+`CostExpr.eval` writes it and `iqftForm m = { t := 2(m−1), rot := (m−1)(m−2), cliff := m(m−1) }`.
+`iqftLadderExpr_eval` / `iqftLadderExpr_closed` are the bridge: the `CostExpr` node the parse builds for
+the double loop evaluates to `iqftFold` of the loop bound at any environment. `iqftGadgetExpr_eval` shows
+that the whole `qftInv` cost node (ladder, `n` Hadamards and `n // 2` `swapW`s) equals the `.prog`'s own
+resource line `{ t := iqftT(n), rot := iqftRot(n), clifford := iqftCliff(n) }`, with the four `define`
+lines transcribed in §4b.
+
+## The loop
+
+```
+for 0 ≤ i < n:
+  for 0 ≤ s < i:
+    ctrl base+s: Rz(base+i, i-s)
+  H(base+i)
+for 0 ≤ i < n // 2:
+  swapW(base+i, base+n-1-i) @ id()
+```
+
+## Which node of `shCE` this mirrors
+
+`shCE = (Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)).getD (.lit {})`. The `qftInv` call is
+inlined by `pevalAt` at `n := m`, so the node is `iqftGadgetExpr (.var "m")`, up to the wire expressions
+`base+i` / `base+s`, which the cost walk discards (`Circ.costSymN` never reads a wire), and up to one
+inlining artefact: `pevalAt` leaves the swap tail's body as the `add`-tree of three `{ cliff := 1 }`
+literals that `gadget swapW`'s three `CX`s produce, not the single literal `{ cliff := 3 }`. §4c names that
+shape `swapCallExpr`, gives the whole node as `iqftGadgetExprInlined` and proves it carries the same closed
+form. This module does not import `Parse`; the syntactic identification of the node inside `shCE` is
+stated here in prose, and everything below is proved for all `nE : GExpr`, `env` and `aenv`.
+
+## Leaf prices
+
+The leaf prices are `crzCost`'s, including its documented undercount: `crzCost` charges two rotations for
+a term the lowering emits with three, and `Shor.prog` prices `iqftRot`/`iqftT` against `Circ.cost?` for
+that reason. `iqftGadgetExpr_eval` makes the inheritance a theorem: if `crzCost` changes, this module
+fails to build.
+
+## Proof technique
+
+`ring` is not available at this import depth, so the quadratic algebra is done by
+`simp [Nat.add_mul, Nat.mul_add]` followed by `omega`, and the parity of `n(n−1)` needed by
+`define iqftCells`'s `//` is proved by induction (`two_dvd_mul_succ`).
+
+## Anti-vacuity (§5)
+
+`iqft_ladder` would be equally provable of a wrong closed form paired with a matching wrong fold; what
+pins it is that the fold is the parse's own (`iqftLadderExpr_eval`). §5 carries kernel-checked controls:
+`iqft_ladder_at_four` (`iqftFold 4 = { t := 6, cliff := 12, rot := 6 }`), `iqft_ladder_is_not_constant`,
+`iqft_ladder_grows_superlinearly` (quadratic growth on `rot`), `crzCost_refuses_uniform_price` (the three
+`crzCost` arms differ pairwise) and `iqftLadderExpr_at_four`. The `#guard`s under §6 are computed, not
+verified.
+-/
 
 namespace FormalRV.Audit.Vanilla.SystemBounds
 
@@ -451,7 +401,7 @@ theorem iqftGadgetExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExpr_eval
 
-/-! ## §4c. WHAT `pevalAt` ACTUALLY LEAVES WHERE THE `swapW` CALL WAS
+/-! ## §4c. What `pevalAt` actually leaves where the `swapW` call was
 
 `iqftGadgetExpr` writes the bit-reversal tail's body as the single literal `{ cliff := 3 }`.  That
 is the tail's VALUE, not its SYNTAX: `Circ.costSymN` refuses a `.call` outright
@@ -559,7 +509,7 @@ theorem iqftFold_agrees_with_probe_shape_at_four :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftFold_agrees_with_probe_shape_at_four
 
-/-! ### COMPUTED, NOT VERIFIED
+/-! ### Computed, not verified
 
 The two `#guard`s the task register names, plus three cross-checks.  A `#guard` is a build-time
 evaluation, NOT a kernel-checked theorem — the verified statements are `iqft_ladder` (§3),

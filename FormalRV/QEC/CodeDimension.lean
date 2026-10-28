@@ -1,13 +1,14 @@
-/-
-  FormalRV.QEC.CodeDimension — the logical-qubit count of a CSS code, DERIVED from its
-  constructed parity matrices over GF(2):  k = n − rank(H_X) − rank(H_Z).
-
-  GENERAL / reusable: every qLDPC-code paper uses this to DERIVE `k` from the matrices
-  (rather than asserting it).  It lives in the framework `QEC/` layer — not in any one
-  paper's folder — so each `Audit/<Paper>/` imports it as general machinery.
--/
 import FormalRV.QEC.CSSCode
 import FormalRV.QEC.GF2Rank
+
+/-!
+# Logical-qubit count of a CSS code from its check matrices
+
+This module defines `derivedK`, the number of logical qubits of a CSS code computed from its
+parity-check matrices over GF(2) as `k = n − rank(H_X) − rank(H_Z)`, with `rank` from `GF2Rank`. It
+belongs to the shared `QEC` layer so that a code construction derives `k` from its matrices instead
+of asserting it.
+-/
 
 namespace FormalRV.QEC
 

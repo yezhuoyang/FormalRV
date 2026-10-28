@@ -1,7 +1,15 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedGuardReturn
 
-/-! The record-aware compiler recurses through sequences and retained runtime guards.
-Guard selectors carry their producer's origin and guard exits weaken only new exports. -/
+/-!
+# Record-aware lowering through sequences and runtime guards
+
+This module defines the record-aware compiler that recurses through sequences and retained runtime guards:
+`lower` builds the derivation `Lowered`, with `pack` and `guarded` forming the emitted syntax and
+`Lowered.tree`, `Lowered.budget` and `Lowered.execute` its target. Guard selectors carry their producer's
+origin, and guard exits weaken only new exports (`sequence_ports`, `Lowered.ports`, `Lowered.records`,
+`Lowered.allocated`, `Lowered.imports`).
+-/
+
 namespace FormalRV.Compile.ScopedControlLowering
 
 open FormalRV.QParamPPM

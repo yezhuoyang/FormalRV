@@ -1,25 +1,15 @@
-/-
-  FormalRV.QParamSpecPPM.Pins
-  ───────────────────────────
-  **THE SOURCE-BOUND QParamPPM CORPUS — and the controls that make the binding mean something.**
-
-  Each constant below IS the parse of its `.qppm` file, not a Lean term resembling it.
-
-  ## What the controls establish, and why each is needed
-
-  * §1 pins each program's SHAPE by `rfl` — a `qppm_def` that silently produced `.nop` would
-    satisfy any theorem that never pinned it.
-  * §2 pins that the RESOURCE line is checked: `specPPMCostOK` is `true` on the corpus, and the
-    negative controls below were RUN (not asserted) — perturbing `meas: 1 → 2` and
-    `stmts: 2 → 5` in `ZZmerge.qppm` each made it `false`, and restoring made it `true`.
-  * §3 pins `refusals = 0` — a resource claim about a silently-truncated program is worthless, and
-    `refusals` is the counter that exists to make truncation visible.
-
-  **STALENESS.**  Editing a `.qppm` changes nothing Lake tracks.  The controls above were run
-  with a CONTENT change to this file each time, which is the only sound way to know the binding is
-  live rather than replayed.
--/
 import FormalRV.QParamSpecPPM.Surface.FromQppm
+
+/-!
+# Checks for the source-bound QParamPPM corpus
+
+This module binds `.qppm` files by `qppm_def` and `qppm_file_def` (such as `zzMerge`, the parse of
+`FormalRV/Examples/QParamPPM/ZZmerge.qppm`) and checks them. The parse has exactly the shape the file
+spells (`zzMerge_shape`, `zzMerge_is_not_nop`), the `resource` line is checked against the lowered
+program by `specPPMCostOK`, and no statement was dropped. Further checks cover the gadget path, the
+descending loop, the three PPM passes, T-injection at a named site and the parametric resource count with
+the holes it must report.
+-/
 
 namespace FormalRV.QParamSpecPPM
 
@@ -84,7 +74,7 @@ program is worthless, so this is the companion every count needs. -/
 
 #guard refusalsAt zzBare [("a", 0), ("b", 1)] == 0
 
-/-! ## §4. THE GADGET PATH — WHICH NOTHING ABOVE TOUCHES.
+/-! ## §4. The gadget path — which nothing above touches.
 
 `zzMerge` is a call-free program, so §§1–3 exercise `QParamPPMAST.events` and never once elaborate a
 `.call`.  Phase L0's entire point is the `.call`, and it was checked by nothing.  Measured before
@@ -133,7 +123,7 @@ def gadgetLoopNoEnv : QppmFile := { gadgetLoop with gadgets := [] }
 #guard refusalsAt gadgetLoopNoEnv [("n", 3), ("base", 0)] == 3
 #guard specPPMCostOK gadgetLoopNoEnv [("n", 3), ("base", 0)] 16 == false
 
-/-! ## §5. `forRangeDown` — `eventsIn` DISAGREED WITH `events`, WITH NO `.call` INVOLVED.
+/-! ## §5. `forRangeDown` — `eventsIn` disagreed with `events`, with no `.call` involved.
 
 `events` reverses the trip list (`for n > k >= 0:` runs `k = n-1` first); `eventsIn` did not.
 Measured on a three-trip descending loop of `measure Z[k]`: `events` gave wires `[2,1,0]` and
@@ -149,7 +139,7 @@ def descendPin : FormalRV.QParamPPM.QParamPPMAST :=
                    | _ => none) == [2, 1, 0]
 
 
-/-! ## THE THREE PPM PASSES, PINNED.
+/-! ## The three PPM passes, pinned.
 
 `compileGates` turns a gate leaf into the Pauli rotations it IS; `synthesise` separates closed
 angles (already Clifford+T) from parametric ones (which become `ppmRot`); `magicCount` prices the
@@ -210,7 +200,7 @@ that is a recurrence rather than a lookup. -/
 end PPMPasses
 
 
-/-! ## T-INJECTION: THE π/8 ROTATION CONSUMES A PREPARED STATE AT A NAMED SITE. -/
+/-! ## T-injection: the π/8 rotation consumes a prepared state at a named site. -/
 
 section TInjection
 open FormalRV.Shor.Program.GateLang FormalRV.Descent
@@ -222,20 +212,16 @@ private def dZ : List PFactorS := [⟨.var "d", PKind.z, .q⟩]
 /-! THE GADGET, WRITTEN OUT.  Pinning the SHAPE (not just a count) is what stops the pass from
 being "some block that mentions a magic state".
 
-THIS PIN CHANGED WHEN THE π/4 ARM WAS REPAIRED, and the OLD shape is the defect: it read
-`.cond m[0] (.frameC ⟨false, 2, …⟩)`, and `events`/`eventsIn` map `.frameC _ => []`, so **half of
-every T-injection lost its S-correction on the way to the ground layer**.  The correction is now
-the measurement gadget `quarterRot`, every piece of which survives lowering.
+The S-correction is the measurement gadget `quarterRot`, every piece of which survives lowering;
+a `.cond m[0] (.frameC ⟨false, 2, …⟩)` correction would be dropped, since `events`/`eventsIn` map
+`.frameC _ => []`.
 
-AND THE `measure X anc` MOVED AHEAD OF THE CORRECTION.  That measurement is what FREES the
-ancilla site.  Legal because the two commute on disjoint support -- validated, not asserted
-(`validate_ppm_quarter_arm.py` §C 360/360, §E worst entanglement defect 8.9e-16).
+The `measure X anc` comes ahead of the correction.  That measurement frees the ancilla site; the
+two commute on disjoint support.
 
-**THE "SO THE S-CORRECTION REUSES THE SITE" HALF OF THAT CLAIM IS WITHDRAWN (2026-08-31).**
-Freeing a site makes reuse legal ONLY if the site is RE-PREPARED before its next use -- and
-`events` maps `.prepMagic _ _ => []`, so on the ground rail it never is.  Reusing was therefore
-not an economy, it was a wrong program: measured in `Descent/NumericPPMCheck.lean`, a compiled
-`CX` carried `CX` on 0 of its 64 outcome branches.  Each injection now takes THREE distinct sites
+Freeing a site makes reuse legal only if the site is re-prepared before its next use, and `events`
+maps `.prepMagic _ _ => []`, so on the ground rail it never is (reusing it, a compiled `CX` carries
+`CX` on 0 of its 64 outcome branches).  Each injection therefore takes three distinct sites
 (`rotAncSlots`): the `|T>` and one `|Y+>` per S-correction. -/
 #guard (rotToPPM (.lit 0) t8) ==
   .app (.prepMagic .tState (.lit 0))
@@ -366,7 +352,7 @@ top of the records. -/
 end TInjection
 
 
-/-! ## THE PARAMETRIC RESOURCE COUNT, AND THE TWO HOLES IT MUST REPORT. -/
+/-! ## The parametric resource count, and the two holes it must report. -/
 
 section Counts
 open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang FormalRV.Descent

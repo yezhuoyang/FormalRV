@@ -1,9 +1,17 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.KhinchinConvergentRecovery
 
+/-!
+# Integer-valued, coprime numerators and denominators of `GenContFract.of`
+
+This module proves that the numerators and denominators of Mathlib's `GenContFract.of v` are
+integer-valued (`dens_int_valued_pair`, `dens_int_valued`, `nums_int_valued_pair`,
+`nums_int_valued`), the determinant identity `of_v_determinant`, and from it that the integer
+numerator and denominator at each step are coprime (`of_v_nums_dens_coprime`).
+-/
+
 namespace FormalRV.SQIRPort
 
-/-- **Denominators of `GenContFract.of v` are integer-valued** (paired
-form, Phase 3 r_found_1 slice 4b sub-step 1, added 2026-05-23): joint
+/-- **Denominators of `GenContFract.of v` are integer-valued** (paired form): joint
 induction giving `∃ d : ℤ, dens n = d ∧ ∃ d', dens (n+1) = d'` for all
 `n`. The base cases use `zeroth_den_eq_one` and either
 `first_den_eq` (if not terminated at 0) or `dens_stable_of_terminated`
@@ -60,8 +68,7 @@ theorem dens_int_valued (v : ℝ) (n : Nat) :
     ∃ d : ℤ, (GenContFract.of v).dens n = (d : ℝ) :=
   (dens_int_valued_pair v n).1
 
-/-- **Numerators of `GenContFract.of v` are integer-valued** (paired
-form, Phase 3 r_found_1 slice 4b sub-step 2, added 2026-05-23): analogous
+/-- **Numerators of `GenContFract.of v` are integer-valued** (paired form): analogous
 to `dens_int_valued_pair`. The base case n=0 uses
 `zeroth_num_eq_h` + `of_h_eq_floor` (so `nums 0 = ⌊v⌋`); the n=1
 non-terminated case uses `first_num_eq` (giving `nums 1 = b·h + 1`); the
@@ -117,8 +124,7 @@ theorem nums_int_valued (v : ℝ) (n : Nat) :
     ∃ d : ℤ, (GenContFract.of v).nums n = (d : ℝ) :=
   (nums_int_valued_pair v n).1
 
-/-- **Determinant identity for `GenContFract.of v`** (Phase 3, r_found_1
-slice 4b prep, added 2026-05-23): the standard Bezout-like determinant
+/-- **Determinant identity for `GenContFract.of v`**: the standard Bezout-like determinant
 identity `p_n q_{n+1} - q_n p_{n+1} = (-1)^(n+1)` for the convergents of
 `GenContFract.of v`. Re-stated from mathlib's `SimpContFract.determinant`
 via the `SimpContFract.of` packaging — `(SimpContFract.of v : GenContFract)
@@ -136,8 +142,7 @@ theorem of_v_determinant (v : ℝ) (n : Nat)
   rw [h_eq] at h_det
   exact h_det
 
-/-- **Coprimality of integer-valued numerators and denominators** (Phase 3
-r_found_1 slice 4b sub-step 2b, added 2026-05-23): for `GenContFract.of v`
+/-- **Coprimality of integer-valued numerators and denominators**: for `GenContFract.of v`
 at any non-terminated step `n`, if `nums n = (a : ℝ)` and `dens n = (b : ℝ)`
 with `a b : ℤ`, then `Int.gcd a b = 1`. Proof: extract integer-valued
 `a' = nums (n+1)`, `b' = dens (n+1)` (via `nums_int_valued` /

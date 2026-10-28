@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackLabe
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-!
-The placed add-back command's selected coherent branches, consuming its conditional-adder row.
-This uses the existing command and its sign-copy gate. An authored source family still has to
-establish the input facts and identify its conditional postcondition with these branches.
+# Add-back command's selected coherent branches
+
+This module gives the placed add-back command's selected coherent branches, consuming its conditional-adder
+row through the existing command and its sign-copy gate: `copy_family` and `command_selected`. An authored
+source family has to establish the input facts and identify its conditional postcondition with these
+branches.
 -/
 
 set_option autoImplicit false

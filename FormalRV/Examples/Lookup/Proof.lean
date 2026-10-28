@@ -1,22 +1,22 @@
-/-
-  FormalRV.Examples.Lookup.Proof — **THE `Lookup.prog` LANE BINDER.**
-
-  REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
-  dependency.  After editing `Lookup.prog`, change THIS file (not just `touch` it: lake hashes
-  content) or the constants below silently keep the OLD parse.
-
-  WHAT THIS FILE IS FOR.  Until it existed the three blocks of `Lookup.prog` — `lookup`,
-  `unaryQROMCoh`, `unaryQROMSegCoh` — could not even be STATED: `specTriple <Req> …` needs a `Req`
-  and no `qparmspec_def` named one.  §1 binds all three.  §3–§5 then MEASURE what stands between
-  the parse and a proof, because it is not effort.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
+
+/-!
+# The `Lookup.prog` lane binder
+
+This module binds the three blocks of `FormalRV/Examples/Lookup/Lookup.prog`, the program `lookup` and the
+gadgets `unaryQROMCoh` and `unaryQROMSegCoh`, as parsed program and spec halves, so that their `specTriple` rows
+can be stated. It pins the parse (`lkGadgets_names`, `lkDefs_names`, `lkProgC_pin`), the record slots each block
+measures into (`lkSeg_recSlots`, `lkCoh_recSlots`) and the spec halves, and measures what stands between the
+parse and a proof: a record wire that collides with the address band (`lkSeg_record_wire_collides_with_addr`), a
+caller `requires` weaker than the callee's (`lkLookup_last_requires`, `lkCoh_last_requires`), a separated point
+that satisfies both (`lkCoh_requires_holds_at_the_separated_point`), and the lower bounds on `d`. Lake does not
+track `Lookup.prog`, so after editing it this file must change for the constants to be re-parsed.
+-/
+
 open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.Lookup
@@ -27,7 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
+/-! ## §1 The program and spec halves, from the file -/
 
 prog_env lkGadgets from "FormalRV/Examples/Lookup/Lookup.prog"
 prog_def lkProgC from "FormalRV/Examples/Lookup/Lookup.prog"
@@ -37,7 +37,7 @@ qparmspec_def lkCohReq from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQRO
 qparmspec_def lkSegReq from "FormalRV/Examples/Lookup/Lookup.prog"
   for "unaryQROMSegCoh"
 
-/-! ## §2 THE PARSE, PINNED
+/-! ## §2 The parse, pinned
 
 `rfl`, so a drifting `.prog` moves these lines. -/
 
@@ -82,7 +82,7 @@ theorem lkProgC_pin :
            .var "ctlW", .lit 0, .lit 0, (GExpr.var "ctlW").add (.lit 1)]
           (MapExpr.gen (.var "#i"))) := rfl
 
-/-! ### §2b THE RECORD SLOTS THE FILE MEASURES INTO
+/-! ### §2b The record slots the file measures into
 
 A record slot is an INDEX EXPRESSION, and `Circ.toBaseCom` does NOT shift it by the caller's
 offset (`CircBaseComBridge.measure_toBaseCom`: `Com.meas (off + q) (X (c.eval env aenv)) cskip`).
@@ -125,7 +125,7 @@ theorem lkCoh_recSlots :
 /-- the record index of `Lookup.prog`, as a standalone expression. -/
 abbrev lkRecSlot : GExpr := ((GExpr.var "cb").add ((GExpr.lit 2).pow (GExpr.var "d"))).sub (.lit 2)
 
-/-! ## §3 THE SPEC HALF — AND ALL THREE BLOCKS LAND ON `specTriple`'s `none` ARM
+/-! ## §3 The spec half — and all three blocks land on `specTriple`'s `none` arm
 
 **THIS IS THE STRUCTURAL FACT THE WHOLE LANE TURNS ON.**  `specTriple` dispatches on
 `Assertion.asWriter ensures`: `some w` is band STABILISATION (`satisfiesWriter`, five drivers in
@@ -163,7 +163,7 @@ theorem lk_outcomes_none :
     (lkLookupReq.outcomes, lkCohReq.outcomes, lkSegReq.outcomes)
       = (Outcomes.none, Outcomes.none, Outcomes.none) := rfl
 
-/-! ## §4 TWO PARAMETER POINTS THE `requires` ADMITS AND THE ROW IS FALSE AT
+/-! ## §4 Two parameter points the `requires` admits and the row is false at
 
 Both are the shape `measuring-specs-omit-their-wire-separation-precondition` names: a record slot
 lives on a WIRE, and no clause of these `requires` compares the record band against the `q:` band.
@@ -205,17 +205,13 @@ theorem lkLookup_record_wire_is_dim :
   · rfl
   · rfl
 
-/-- ✅ **REPAIRED 2026-08-25 — AND THIS IS THE PROOF THE REPAIR BITES.**
+/-- **`lookup`'s `requires` excludes the overflow point.**
 
-This theorem used to be `lkLookup_requires_admits_the_overflow`: it PROVED that `lookup`'s own
-`requires` admitted the point above, where the record wire IS `dim`.  The missing clause was
-`ctlW + 2^d ≤ dim`; the file wrote `ctlW < dim ∧ 2^d - 1 ≤ dim`, and `4 < 5 ∧ 1 ≤ 5` both hold —
-the `cb` that both CALLEES carry had been dropped by the CALLER.
-
-The `.prog` now reads `∧ ctlW + 2^d ≤ dim`, and at the overflow point that conjunct evaluates to
-`4 + 2 = 6 ≤ 5`, which is FALSE — so the point is no longer admitted and the row is no longer
-false there.  Keep this as the pin: if the clause is ever weakened again, `6 = 6` stops holding
-and this line goes RED. -/
+The record band needs the clause `ctlW + 2^d ≤ dim`; the weaker `ctlW < dim ∧ 2^d - 1 ≤ dim`
+(`4 < 5 ∧ 1 ≤ 5`) would admit the point above, where the record wire is `dim`.  The `.prog` reads
+`∧ ctlW + 2^d ≤ dim`, and at the overflow point that conjunct evaluates to `4 + 2 = 6 ≤ 5`, which
+is false — so the point is not admitted.  This is the pin: if the clause is weakened, `6 = 6`
+stops holding and this line fails. -/
 theorem lkLookup_repair_excludes_the_overflow :
     ((GExpr.var "ctlW").add ((GExpr.lit 2).pow (GExpr.var "d"))).eval lkOverflowEnv [] = 6
       ∧ lkRecSlot.eval lkOverflowEnv [] = 5 := ⟨rfl, rfl⟩
@@ -239,7 +235,7 @@ abbrev lkCollideEnv : VarEnv :=
 theorem lkSeg_record_wire_collides_with_addr :
     lkRecSlot.eval lkCollideEnv [] = (GExpr.var "addrBase").eval lkCollideEnv [] := rfl
 
-/-! ### §4b THE DEFECT, AS ONE LINE: THE CALLER'S `requires` IS WEAKER THAN THE CALLEE'S
+/-! ### §4b The defect, as one line: the caller's `requires` is weaker than the callee's
 
 `lookup` calls `unaryQROMCoh` at `cb = ctlW + 1` (§2, `lkProgC_pin`).  `unaryQROMCoh`'s last
 `requires` conjunct bounds the record band by `cb + 2^d - 1 ≤ dim`.  `lookup`'s last conjunct
@@ -342,7 +338,7 @@ theorem lkCoh_requires_holds_at_the_separated_point :
         (valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) hd)) (valN_lit _ _ _ _) (by omega))
       hdim (by omega)
 
-/-! ## §5 WHAT REMAINS, MEASURED — and it is NOT effort
+/-! ## §5 What remains, measured — and it is not effort
 
 **THE CIRCUIT IS RIGHT.**  Density-matrix simulation of all three blocks exactly as
 `Circ.toBaseCom` lowers them (record wire = `cb + 2^d - 2`, NOT shifted by `off`; `c_eval` per

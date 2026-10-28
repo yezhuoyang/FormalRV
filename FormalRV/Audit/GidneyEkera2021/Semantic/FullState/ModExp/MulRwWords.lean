@@ -1,4 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwCall2
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The words of the two passes of a runway multiplication
+
+This module defines the words of `gMultiplicationRwLoaded`'s two passes. Pass `0` adds into the register
+that `(m + 1) % 2` selects and pass `1` into the other one, reading the register pass `0` wrote; the
+source defines `rwMulP` and `rwMulW` name the two results by the parity of `m` (layout `RMLay`). It
+proves that each pass admits the word it receives (`rm_adm0`, `rm_adm1`), that after both passes the two
+registers hold `rwMulP` and `rwMulW` (`rm_final`), and composes the passes (`rm_chain`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -19,17 +30,6 @@ open Matrix
 open scoped ComplexOrder
 
 section RMWords
-
-/-- the multiplication's `pBase` result (the source define `rwMulP`) -/
-def rmPN (T : Nat → Nat) (P g L wE wM x y e m nW tSize : Nat) : Nat :=
-  if m % 2 = 0 then
-    mrAccN T P g L m 1 nW tSize wE wM x (mrAccN T P g L m 0 nW tSize wE wM y x e nW) e nW
-  else mrAccN T P g L m 0 nW tSize wE wM x y e nW
-
-/-- the multiplication's `wBase` result (the source define `rwMulW`) -/
-def rmWN (T : Nat → Nat) (P g L wE wM x y e m nW tSize : Nat) : Nat :=
-  if m % 2 = 0 then mrAccN T P g L m 0 nW tSize wE wM y x e nW
-  else mrAccN T P g L m 1 nW tSize wE wM y (mrAccN T P g L m 0 nW tSize wE wM x y e nW) e nW
 
 def rmQN (T : Nat → Nat) (P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z : Nat) : Nat :=
   setRegN (setRegN (mrClrN P L pb wb ob az nZ ctrl z) pb (P * L)

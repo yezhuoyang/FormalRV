@@ -1,52 +1,28 @@
-/-
-  FormalRV.System.Schedule
-  ────────────────────────
-  **DOES THE PROGRAM HAVE TO DECLARE TIME? YES — and here is the proof.**
-
-  The open design question: should the input program say WHEN each operation runs, or should the VM
-  derive times itself?  Declaring time makes the verifier's job easy and looks like a burden on the
-  compiler.  Deriving it looks kinder to the compiler.
-
-  ## THE ANSWER IS FORCED, AND IT IS NOT A MATTER OF TASTE
-
-  If the VM derives times by laying operations back to back, then **no two operations ever overlap**,
-  so `conflict` is false for every pair, so `traceOK` is true for EVERY program — including one that
-  uses the same qubit in every operation.  `derived_sequential_time_is_vacuous` proves exactly that.
-
-  A VM that assigns its own sequential times is not checking ownership.  It is checking nothing.
-
-  So the program must declare time.  Not because it is convenient — because the alternative makes the
-  core property vacuous, which is the failure mode this project keeps finding.
-
-  ## AND IT IS NOT A NIGHTMARE FOR THE COMPILER
-
-  The schedule a loop needs is AFFINE: trip `i` starts at `base + i · period`.  That is one `IdxExpr`,
-  and it is exactly the `shift` that `VM.traceOK_shift` already proves sound.  The compiler's whole
-  obligation is two local facts:
-
-      1. the body is conflict-free                      — one check, no trip count
-      2. the body fits inside the period                — `bodyDuration ≤ period`
-
-  `affine_schedule_is_safe` lifts those two to every trip.  Nothing about `10¹¹` appears.
-
-  ## WHERE PARALLELISM WOULD LIVE
-
-  `period < bodyDuration` means trips overlap.  That is not forbidden — it is how a compiler would
-  express pipelining — but then the lifting no longer applies and the overlap must be checked
-  directly.  `short_period_overlaps` is the negative control.  The design does not silently permit
-  it; it makes the obligation visible.
-
-  ## THE PRINCIPLE, STATED ONCE
-
-      The PROGRAM declares WHEN.  The MACHINE declares HOW LONG.  The VM checks OWNERSHIP.
-
-  No layer may do another's job: a compiler that could choose durations could hide any conflict, and
-  a VM that could choose start times could hide all of them.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §5.
--/
 import FormalRV.System.VM
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Why a system program must declare time
+
+This module proves that the program, not the VM, must say when each operation runs. If the VM laid
+operations back to back, no two would overlap and every trace would pass the ownership check
+(`derived_sequential_time_is_vacuous`). It defines the parametric schedule (`SchedOp`, `tripTrace`) and
+the compiler's obligation `bodyFitsPeriod`, under which a loop has no cross-trip conflict
+(`body_fits_no_cross_trip_conflict`, `affine_schedule_is_safe`), while a period that is too short
+overlaps (`short_period_overlaps`). `vm_must_not_choose_time` and `compiler_must_not_choose_duration`
+state the separation between program, machine and VM.
+
+A loop's schedule is affine: trip `i` starts at `base + i · period`, one `IdxExpr`, which is the shift
+`VM.traceOK_shift` proves sound. The compiler's obligation is two local facts, that the body is
+conflict-free and that every op ends within the period (`bodyFitsPeriod`), and `affine_schedule_is_safe`
+lifts them to every trip without mentioning the trip count. A period shorter than the body means trips
+overlap; that is how pipelining would be expressed and is not forbidden, but the lifting no longer
+applies and the overlap must be checked directly (`short_period_overlaps`).
+
+The principle: the program declares when, the machine declares how long, and the VM checks ownership.
+A compiler that could choose durations could hide any conflict, and a VM that could choose start times
+could hide all of them.
+-/
 
 namespace FormalRV.System.Schedule
 
@@ -79,7 +55,7 @@ theorem shift_starts_late (Δ : Nat) : ∀ (t : Trace) (o : Occ), o ∈ shift Δ
       · exact Nat.le_add_left Δ x.start
       · exact shift_starts_late Δ xs o h
 
-/-! ## §1. WHY DERIVED TIME IS VACUOUS. -/
+/-! ## §1. Why derived time is vacuous. -/
 
 /-- Lay operations back to back from `t₀`: the schedule a VM would derive if it chose times itself. -/
 def sequential (t₀ : Nat) : List (List Nat × Nat) → Trace
@@ -139,7 +115,7 @@ def evalOp (env : String → Nat) (s : SchedOp) : Occ :=
 def tripTrace (env : String → Nat) (v : String) (body : List SchedOp) (i Δ : Nat) : Trace :=
   shift (i * Δ) (body.map (fun s => evalOp (upd env v i) s))
 
-/-! ## §3. THE COMPILER'S TWO OBLIGATIONS, AND THE LIFTING. -/
+/-! ## §3. The compiler's two obligations, and the lifting. -/
 
 /-- Total time a body occupies, as the last end minus the first start — bounded here by the simpler
 sufficient condition that every op ends before `Δ`. -/
@@ -178,7 +154,7 @@ theorem short_period_overlaps :
       ∧ traceOK ([⟨[0], 0, 5⟩] ++ shift 3 [⟨[0], 0, 5⟩]) = false := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-! ## §4. THE PRINCIPLE, AS SEPARATION OF POWERS.
+/-! ## §4. The principle, as separation of powers.
 
 Three theorems, one per way the layers could cheat if the boundary moved. -/
 
@@ -198,7 +174,7 @@ what the qubits are for. -/
 theorem schedule_adds_no_semantics :
     traceOK [⟨[0], 0, 5⟩, ⟨[1], 6, 5⟩] = traceOK [⟨[7], 0, 5⟩, ⟨[9], 6, 5⟩] := by decide
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean no_conflict_of_late
 #verify_clean conflictsAny_of_all_late

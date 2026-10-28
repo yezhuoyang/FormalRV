@@ -2,7 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareSweep
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Gradient
 import FormalRV.QParamSpec.Hoare.LoweringEnv
 
-/-! The coherent comparator proof bound to the actual parsed .prog call. -/
+/-!
+# Coherent comparator proof bound to the parsed call
+
+This module binds the coherent comparator proof to the parsed `.prog` call. It reuses the adder cells at the
+comparator's child fuel and environment (`forward_lower`, `release_cell_lower`, `release_loop_lower`),
+identifies the source's sequence nesting `sourceCommand` with the proof's command (`source_command_agrees`),
+lowers the parsed body at any caller offset, environment and sufficient fuel (`lower`, `call_lower`,
+`parsed_lower`; quantum operands move by `off`, records stay absolute), and proves `parsed_family`: the
+parsed call implements the coherent family theorem at every admitted width.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -17,7 +26,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 open FormalRV.Examples.MeasAdder FormalRV.Examples.Lookup.SegCohLowering
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open ResourceProof (gGadgets gDefs gCmpReq compareReleaseCirc)
 open HoareForwardSource HoareCompareSweep
 

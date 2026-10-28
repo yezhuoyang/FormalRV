@@ -2,7 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductR
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 
-/-! Exact named-wire sets of the proposed coherent product and release families. -/
+/-!
+# Named-wire sets of the coherent product and release families
+
+This module gives the exact named-wire sets of the coherent product and release families: `writer_wires`,
+`family_mem`, `family_mem_bounded`, `release_input_mem`, `release_avoids_unnamed`, `spectator_wires`,
+`spectator_input_mem` and `spectator_output_mem`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

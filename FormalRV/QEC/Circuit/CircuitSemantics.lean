@@ -1,76 +1,41 @@
-/-
-  FormalRV.QEC.Circuit.CircuitSemantics — the SEMANTICS of the compiled
-  syndrome-extraction circuit: the syntactic gate circuit MEASURES exactly the
-  code's stabilizers, parametrically over any CSS code / surgery gadget.
-
-  ## The theorem this provides
-
-  Until this file, "the compiled gate circuit measures the code's
-  stabilizers" existed only as the hardcoded [[4,2,2]] `decide` demo
-  (`GateSyndromeWorkedExample`) and validity-only instances
-  (`surface3_merged_syndrome_circuit_implements`).  Here it is parametric
-  over every well-shaped CSS code, riding on `PPM/CliffordConj.lean`'s
-  Heisenberg-conjugation characterizations.  (The separately recorded open
-  obligations `specMatch` (`CircuitToPPMInterface` §22–24) and
-  `MagicInjectionObligations.CCX_ok` are NOT discharged here — they concern
-  the SysCall-lowering interface and magic injection respectively.)
-
-    * `conjOps` interprets a `PhysCircuit` as backward Heisenberg conjugation
-      (CNOTs conjugate via `cnotConj`; prep/meas are conjugation-neutral);
-      for one check block this is DEFINITIONALLY `measGadgetConj` /
-      `xMeasGadgetConj` (`conjOps_zBlock` / `conjOps_xBlock`).
-    * `CheckBlock.measuredObs` — what the block's final ancilla measurement
-      reads on the whole register, in the Heisenberg picture.
-    * `measuredObs_zBlock` / `measuredObs_xBlock` — the data-register part of
-      the measured observable is EXACTLY the check's Pauli lowering
-      (`CSSCode.zStab` / `xStab`), parametric in the row, ancilla, width.
-    * `extractionRound_measures_code` — **headline**: the compiled extraction
-      round of any well-shaped CSS code measures exactly `c.toStabilizers`,
-      generalizing `QEC/GateSyndromeWorkedExample.lean`'s [[4,2,2]] `decide`
-      demo to every code at once.
-    * `extractionRound_measures_merged` + `extraction_implements_merge` — the
-      surgery-gadget instance: the compiled circuit of the MERGED code
-      measures `merged_stabilizers_X ++ merged_stabilizers_Z`, so running its
-      measured observables through the Gottesman update IS the lattice-surgery
-      merge `measureChecks` fold of `SurgeryCorrect`.
-
-  ## The full chain to "implements the PPM on logical qubits"
-
-      PhysCircuit (this file: measures the merged checks)
-        → `SurgeryCorrect.measureChecks`               (definitional fold)
-        → `surgery_implements_logical_measurement(_Z)` (eigenvalue (R) +
-           non-disturbance (N), code-general, axiom-free)
-        → `LogicalMeasurementGeneral.full_modexp_preserves_code_general`
-           (sequences of logical PPMs preserve any CSS code).
-
-  Faithfulness of the symplectic Heisenberg picture to full Hilbert-space
-  state action is the cited Gottesman–Knill bridge (same residue as
-  `CliffordConj` / `GateSyndromeWorkedExample`).
-
-  ## Per-block segmentation (honest accounting)
-
-  `CheckBlock.measuredObs` conjugates the ancilla observable through the
-  BLOCK'S OWN ops, not through the other blocks of the round — the same
-  per-check segmentation `GateSyndromeWorkedExample` and the
-  `toStabilizers → measureChecks` layering use.  Composing the per-block
-  observables into a single full-round Heisenberg pass is NOT mere ancilla
-  freshness: pushing a Z-block's data observable back through an earlier
-  X-block's CNOT fan multiplies in that X-row iff their GF(2) overlap is
-  odd — so full-round invariance of the measured list holds exactly when
-  every X-row/Z-row pair overlaps evenly, i.e. the (merged) CSS condition.
-  That is the physical reason the CSS condition is load-bearing; the
-  full-round interchange theorem (under `css_condition`) is an open
-  strengthening, tracked in `QEC/README.md`.
-
-  No Mathlib.  No `sorry`; no project axioms (the corpus instance at the
-  bottom uses kernel `decide` for its hypotheses; the cited theorems are
-  axiom-clean).
--/
-
 import FormalRV.QEC.Circuit.SyndromeExtraction
 import FormalRV.PPM.Rules.CliffordConj
 import FormalRV.QEC.LatticeSurgery.SurgeryCorrect
 import FormalRV.QEC.LatticeSurgery.SurgeryDemoSurface
+
+/-!
+# Semantics of the compiled syndrome-extraction circuit
+
+This module proves that the syntactic syndrome-extraction circuit measures exactly the code's
+stabilizers, parametrically over every well-shaped CSS code and surgery gadget, using the
+Heisenberg-conjugation characterizations of `CliffordConj`. `conjOps` interprets a `PhysCircuit`
+as backward Heisenberg conjugation, `CheckBlock.measuredObs` is what a block's final ancilla
+measurement reads, and `measuredObs_zBlock` and `measuredObs_xBlock` show that its data part is
+exactly the check's lowering `CSSCode.zStab` or `xStab`. The headline
+`extractionRound_measures_code` states that the compiled round of any well-shaped CSS code
+measures `c.toStabilizers`, and `extractionRound_measures_merged`, `extraction_implements_merge`
+and `extraction_measures_readout` give the surgery-gadget instance, whose measured observables run
+through the Gottesman update are the lattice-surgery merge `measureChecks`, instantiated for the
+surface3 X̄ surgery by `surface3_circuit_measures_merged_and_verifies`. Each block's observable is
+conjugated through that block's own operations only, and faithfulness of the symplectic Heisenberg
+picture to Hilbert-space state action is the cited Gottesman–Knill bridge.
+
+## The chain to a logical measurement
+
+This circuit measures the merged checks; running them is the definitional fold
+`SurgeryCorrect.measureChecks`; `surgery_implements_logical_measurement` (and its `_Z` form) gives
+the eigenvalue and non-disturbance properties for any code; and
+`LogicalMeasurementGeneral.full_modexp_preserves_code_general` shows sequences of logical PPMs
+preserve any CSS code.
+
+## Per-block segmentation
+
+Composing the per-block observables into one full-round Heisenberg pass is not mere ancilla
+freshness: pushing a Z-block's data observable back through an earlier X-block's CNOT fan
+multiplies in that X row iff their GF(2) overlap is odd. So the measured list is invariant over the
+full round exactly when every X-row/Z-row pair overlaps evenly, the (merged) CSS condition; that
+full-round interchange theorem under `css_condition` is not proved here.
+-/
 
 namespace FormalRV.QEC.Circuit
 

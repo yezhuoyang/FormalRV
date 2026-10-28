@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxReq
 
 /-!
-The approximate modexp's callees' `requires` from its own: the prime loop's at the caller's
-context (its record-width clause read through the approximate width), and the tail's at its call
-context (the record base after the primes).
+# Approximate modexp callees' requirements from its own
+
+This module derives the approximate modexp's callees' `requires` from its own. `a_prow` gives the prime
+loop's `requires` at the caller's context, its record-width clause read through the approximate width,
+and `a_trow` gives the tail's at its call context, the record base after the primes. `a_facts` collects
+the caller's facts the transports use, and `via_free` and `via_app` transport tail clauses that are
+call-free clauses of the caller or read no record base.
 -/
 
 set_option autoImplicit false

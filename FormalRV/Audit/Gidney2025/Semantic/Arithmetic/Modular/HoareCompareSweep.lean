@@ -1,5 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareInverse
 
+/-!
+# The comparator's coherent pair channel and overflow phase
+
+This module proves the comparator's channel. `compareCommand` is the source's forward computation, carry
+phase and descending measured inverse; `compare_pair` is its full coherent pair channel; the forward gates
+reach the classical post-state (`prop_classical`, `forward_classical`) and the final carry is the adder's
+carry, also for arbitrary spectator wires (`final_carry_classical`, `carry_overflow`). The main result
+`compare_family` shows that an arbitrary coherent family acquires exactly the source's overflow phase
+(`comparisonPhase`), with a record mixture independent of both operands and the amplitudes.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 16000
@@ -14,7 +25,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.GidneyInPlace.GateReversible
 open HoareForwardSource
 open PPRelease (lamCZ)
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriver
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 

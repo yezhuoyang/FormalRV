@@ -2,11 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundLowering
 
 /-!
-The coherent `gUnloop3Round` row at the lowered round, from its callees' parsed rows:
+# Coherent gUnloop3Round row from its callees' parsed rows
+
+This module proves the coherent `gUnloop3Round` row at the lowered round, from its callees' parsed rows:
 HalfA's and HalfB's coherent rows (`rowA_members`, `rowB_members`), the vent's full-register row
-(`rowV_members`) and the swap's full-register row (its pair action and bit facts, `hS`/`hT`,
-supplied by the installed `HoareSwapFullRow` at install time).  The prime and generator are the
-context's tables (`T.At c`); `2 ≤ pAt(i)` and Fermat come from the row's `requires` (`round_num`).
+(`rowV_members`) and the swap's full-register row (its pair action and bit facts, `hS`/`hT`, supplied by the
+installed `HoareSwapFullRow`). The prime and generator are the context's tables (`T.At c`); `2 ≤ pAt(i)` and
+Fermat come from the row's `requires` (`round_num`). `rd_blockAt`, `rd_block` and `rd_source_row` are the row
+at one binder context, over its parsed binders, and at the lowered round.
 -/
 
 set_option autoImplicit false

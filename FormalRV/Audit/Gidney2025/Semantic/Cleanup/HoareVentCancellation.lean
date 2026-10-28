@@ -1,8 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVent
 
-/-! Applying the parsed coherent vent contract cancels an incoming deferred phase.
-This is a caller interface obtained by amplitude instantiation and Hoare consequence;
-it does not assume another circuit-correctness theorem. -/
+/-!
+# Deferred-phase cancellation through the vent contract
+
+This module shows that applying the parsed coherent vent contract cancels an incoming deferred phase.
+`family_vector_flip` instantiates the source amplitude with its deferred sign, which toggles the phase
+column; `cancel` shows that the source postcondition is a valid precondition for removing the same phase,
+consuming the source block explicitly with a footprint that preserves arbitrary spectators; and
+`parsed_cancel` applies the interface to the parsed gadget with the caller's arrays. The interface is
+obtained by amplitude instantiation and Hoare consequence; it does not assume another circuit-correctness
+theorem.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Records.SymbolicSelectorRange
 import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 
-/-! Lexical reader scopes are constructed from retained loop bounds. Rebinding a name drops
-older constraints whose meaning would change. Self-dependent bounds are conservatively refused;
-their pre-entry values cannot be reused as body expressions after shadowing. -/
+/-!
+# Lexical reader scopes from retained loop bounds
+
+This module constructs lexical reader scopes from retained loop bounds (`bodyScope`, `enter`, `Receipt`).
+Rebinding a name drops older constraints whose meaning would change (`keep`, `retained`), and self-dependent
+bounds are conservatively refused, since their pre-entry values cannot be reused as body expressions after
+shadowing. `Receipt.holds` and `Receipt.empty` give the scope's validity.
+-/
+
 namespace FormalRV.Compile.ScopedLoopScope
 
 open FormalRV.QEC.Parametric (IdxExpr)

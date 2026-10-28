@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTrip
 import FormalRV.QParamSpec.Hoare.Record.RecordOrderSelection
 
 /-!
-The coherent `gLoop3` row's `given` band against the stage order. The given band lists
-record `t` at `l3RecPos(t)`: all saved slots first, then every trip's readout records. The trips
-write them interleaved (trip `u`'s slots, then its readout records). Both lists are the same
-records without repetition, and stage record `s` is given record `gidx s`.
+# Given band of the coherent gLoop3 row against the stage order
+
+This module relates the coherent `gLoop3` row's `given` band to the stage order. The given band lists record
+`t` at `l3RecPos(t)`: all saved slots first, then every trip's readout records. The trips write them
+interleaved (trip `u`'s slots, then its readout records). Both lists are the same records without repetition,
+and stage record `s` is given record `gidx s`. `givenW` and `stagePos` define the two wire lists, and
+`givenW_nodup`, `stageW_perm` and `reorder_bit` relate them.
 -/
 
 set_option autoImplicit false

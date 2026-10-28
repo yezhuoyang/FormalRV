@@ -1,28 +1,18 @@
-/-
-  FormalRV.LatticeSurgery.SurgeryDemoCNOT — a VERIFIED lattice-surgery CNOT and a VERIFIED CCX
-  (Toffoli) magic injection, both built in the SAME framework (`verify_surgery_gadget` /
-  `verify_surgery_schedule`).
-
-  Z-type surgery via CSS duality.  The framework's verifier checks the X-side row-span
-  (`row_combination span_witness merged_hx = target_pauli`).  Measuring Z̄ is the CSS
-  DUAL of measuring X̄: on the dual code `c' = {hx := c.hz, hz := c.hx}`, the logical X̄ of
-  `c'` IS the logical Z̄ of `c`.  So a `ZZ`-merge is just an X-surgery gadget on the dual
-  code — the SAME `verify_surgery_gadget`, no new machinery.
-
-  Results (all by `decide` / `native_decide`, no `sorry`, no `axiom`):
-    * surface3_zz_merge  — joint Z̄₁Z̄₂ measurement (the CNOT's Z-merge).
-    * surface3_cnot      — the full CNOT schedule [ZZ-merge, XX-merge]; both merges verified.
-    * surface3_zzz_merge — joint Z̄₁Z̄₂Z̄₃ measurement.
-    * surface3_ccx_injection — CCX/Toffoli magic injection: assuming a logical |C̄CZ̄⟩ at a
-      PORT patch, the injection is the verified joint Z̄Z̄Z̄ measurement coupling the data to
-      the port (the `measure ZZZ` step of the PPM-level CCX = [useMagicT, measure ZZZ,
-      X-frame]) plus the outcome-controlled Pauli correction.  The magic state at the port
-      is an ASSUMED input (not verified-prepared); the teleportation identity it realises is
-      `PPM.CCZGadgetTeleport.ccz_teleport_outcome_000`.
--/
 import FormalRV.QEC.LatticeSurgery.SurgeryDemoMerge
 import FormalRV.QEC.LatticeSurgery.SurgeryCorrect
 import FormalRV.QEC.LogicalFinder
+
+/-!
+# Verified surface-code lattice-surgery CNOT and CCX magic injection
+
+This module builds Z-type surgery gadgets on the surface code as X-type gadgets on the CSS dual code
+(`surface3x2_dual`, `surface3x3_dual`), so the same `verify_surgery_gadget` checks them. It verifies
+the joint Z̄₁Z̄₂ merge `surface3_zz_merge`, the CNOT schedule `surface3_cnot` (the ZZ-merge followed
+by the XX-merge of `SurgeryDemoMerge`), and the joint Z̄₁Z̄₂Z̄₃ merge `surface3_zzz_merge`, which is
+the measurement step of the CCX magic injection `surface3_ccx_injection`;
+`cnot_and_ccx_injection_verified` combines them. The logical CCZ magic state at the injection port
+is an assumed input, not a verified preparation.
+-/
 
 namespace FormalRV.LatticeSurgery.SurgeryDemoCNOT
 

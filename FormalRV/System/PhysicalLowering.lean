@@ -1,50 +1,34 @@
-/-
-  FormalRV.System.PhysicalLowering
-  ────────────────────────────────
-  **SYNDROME EXTRACTION AS PHYSICAL SYSTEM CALLS, INSIDE A PARAMETRIC LOOP.**
-
-  ## What this is for
-
-  The six shipped `.sysprog` listings are a LOGICAL schedule: a line reading
-  `measure basis=0 [q[0], q[13]]` is a lattice-surgery merge of two code patches, and no physical
-  operation measures two qubits.  Their resource lines say so — `gate1q: 0, gate2q: 0`, on artifacts
-  that claim to be system-level.  This module emits the other thing: real physical instructions over
-  real physical qubits, at the level where a CNOT is a CNOT.
-
-  ## The model, as specified
-
-  * **EVERY SYNDROME ANCILLA IS ALLOCATED BY A SYSTEM CALL.**  `alloc_ancilla` names its site.  There
-    is no ambient pool and nothing is fungible.
-  * **QUBITS MUST BE ROUTED TOGETHER BEFORE A TWO-QUBIT GATE MAY ACT ON THEM.**  Each check emits one
-    `route` over `{ancilla} ∪ support`, and only then its CNOTs.  This is `SysOpKind.route`'s own
-    contract — *"a route licenses EVERY pair inside its group"* — and it is mechanism-free: transport
-    on neutral atoms, a SWAP network on superconducting hardware.
-  * The circuit is the standard one, matching `QEC/Circuit/SyndromeExtraction.lean`:
-    per **X-check** prepare `|+⟩` (`alloc_ancilla` then `H`), `CX anc→s`, measure in X;
-    per **Z-check** prepare `|0⟩` (`alloc_ancilla`), `CX s→anc`, measure in Z.
-
-  ## THE LOOP IS THE POINT, AND ITS BOUND IS A PARAMETER
-
-  One logical measurement at `d = 27` is `27 rounds × 728 checks × ~4 CNOTs ≈ 78 000` two-qubit
-  gates; `GE2021`'s 4 675 of them are of order `5 × 10⁸`.  **A flat physical listing cannot be
-  written down.**  So the rounds are emitted as `for r in 0 ..< R every P`, with `R` a *variable* —
-  the listing is the same size at `R = 3` and `R = 4096`, which is exactly `nodes_independent_of_bounds`.
-
-  A COMPRESSOR COULD NOT HAVE PRODUCED THIS.  `PPMListing.lean` §8 records why: `rots?` unrolls
-  `forRange` before a `PPMStmt` exists, so searching the output recovers at best a LITERAL period and
-  never `hi` as an expression.  A parametric bound has to be BUILT by the lowering, and it is here.
-
-  ## WHAT IS AND IS NOT PARAMETRIC HERE, exactly
-
-  The ROUND loop is parametric: `R` is symbolic.  The CHECK enumeration is NOT — the body lists the
-  code's checks concretely, so the body's size grows with `d` even though the round count does not.
-  Making it parametric too needs the checks addressed AFFINELY in a grid coordinate (a bulk check at
-  `(i,j)` supports `{i·d+j, i·d+j+1, (i+1)·d+j, (i+1)·d+j+1}`, which IS an `IdxExpr`), with the
-  weight-2 boundary checks as a separate band.  That is the next step and it is not done here; this
-  file does not pretend the body is size-independent.
--/
 import FormalRV.System.Compile
 import FormalRV.QEC.Codes.Surface.RotatedSurface
+
+/-!
+# Syndrome extraction as physical system calls in a parametric loop
+
+This module emits syndrome extraction as physical instructions over physical qubits. Each check
+(`checkOps`) allocates its ancilla by a system call, routes the ancilla together with its support before
+any two-qubit gate, and only then applies its CNOTs; `roundOps` gives one round and `extractionLoop`
+repeats it in a parametric loop with period `roundPeriodOf`. The pins check the construction on the
+distance-3 surface code `surf3`.
+
+This is the physical level, where a CNOT is a CNOT, unlike a logical `.sysprog` listing, in which one
+`measure` over two qubits is a lattice-surgery merge of two code patches. The model:
+
+* every syndrome ancilla is allocated by a system call (`SysOpKind.requestAncilla`) that names its
+  site; there is no ambient pool;
+* qubits must be routed together before a two-qubit gate acts on them: each check emits one `route`
+  over the ancilla and its support, then its CNOTs. A `SysOpKind.route` licenses every pair inside its
+  group and is mechanism-free (transport on neutral atoms, a SWAP network on superconducting hardware);
+* the circuit is the standard one of `QEC/Circuit/SyndromeExtraction.lean`: an X-check prepares `|+⟩`
+  (allocate, then `H`), applies `CX anc→s` and measures in X; a Z-check prepares `|0⟩`, applies
+  `CX s→anc` and measures in Z.
+
+The round count is a parameter: the rounds are emitted as a `forRange` whose bound `R` is an
+`IdxExpr`, so the listing has the same size at every `R` (`nodes_independent_of_bounds`). One logical
+measurement at `d = 27` is 27 rounds of 728 checks with up to 4 CNOTs each, about 78,000 two-qubit
+gates, so a flat physical listing of a whole algorithm cannot be written down. The check enumeration
+is not parametric: the loop body lists the code's checks concretely, so its size grows with `d` even
+though it does not grow with the round count.
+-/
 
 namespace FormalRV.System.PhysicalLowering
 
@@ -65,7 +49,7 @@ def gCX : Nat := 0
 def bZ : Nat := 0
 def bX : Nat := 1
 
-/-! ## §2. ONE CHECK, AS PHYSICAL SYSTEM CALLS.
+/-! ## §2. One check, as physical system calls.
 
 Emitted in dependency order: allocate, (rotate to `|+⟩` for an X-check), ROUTE, then the CNOTs, then
 measure.  The route sits before the first CNOT because in this model a two-qubit gate is only

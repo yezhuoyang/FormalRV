@@ -19,7 +19,7 @@ namespace FormalRV.Audit.Jacinto2026.Driver
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.QParamSpec.Hoare (MixAct loopAct loopAct_inv XCov_comAsc)
-open FormalRV.Examples.Lookup.SegCohGeneric (XCov XCov_useq)
+open FormalRV.QParamSpec.Basis (XCov XCov_useq)
 open FormalRV.QParam.ExE (comAsc)
 
 variable {dim eB E src yB cB tB W jL wM nF cbP S rb nR : Nat}

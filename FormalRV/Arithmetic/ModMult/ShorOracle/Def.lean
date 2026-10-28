@@ -1,12 +1,15 @@
-/-
-  FormalRV.Arithmetic.ModMult.ShorOracle.Def
-  The Shor-layout in-place modular multiplier `modMultInPlaceShor` — a SECOND
-  modmult variant (distinct from modmult_MCP_gate): it wraps the faithfully-verified
-  Gidney ripple-carry in-place multiplier (ModularAdder/Gidney) with register-swap
-  adapters, living at the Shor order-finding dimension multBits + adder_n_qubits(bits+1)+1
-  = 4*bits+6. This is the modmult that Shor's order-finding oracle consumes.
--/
 import FormalRV.Arithmetic.ModularAdder
+
+/-!
+# Shor-layout in-place modular multiplier
+
+This module defines `modMultInPlaceShor`, a second in-place modular multiplier distinct from
+`modmult_MCP_gate`: it wraps the verified Gidney ripple-carry in-place multiplier `modMultInPlace`
+from `ModularAdder` between two `reverse_register_swap` adapters, so that it takes and returns the
+`encodeDataZeroAnc` layout at the Shor order-finding dimension
+`multBits + (adder_n_qubits (bits + 1) + 1)`. This is the modular multiplier that Shor's
+order-finding oracle consumes; the module contains definitions only.
+-/
 
 namespace FormalRV.Arithmetic
 

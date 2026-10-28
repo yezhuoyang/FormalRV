@@ -3,10 +3,15 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 
-/-! Fixed-register consequences of the coherent cascade source row.  The row names every wire
-(spectator scope), so a per-basis consumer reads its cells off the row ONE BASIS INPUT AT A TIME:
-each basis state is a member of the family at a Dirac amplitude, whose spectator word is the
-input's own bits (`bitWord`).  No circuit action is reproved. -/
+/-!
+# Cascade row: fixed-register cells, one basis input at a time
+
+This module reads fixed-register consequences off the coherent `cxCascade` source row. The row names every
+wire (spectator scope), so a per-basis consumer reads its cells one basis input at a time: each basis state
+is the family member at a Dirac amplitude (`dirac`, `dirac_sum`) whose spectator word is the input's own
+bits (`label_of_cells`, `cells_of_label`). `source_cells` consumes the source contract at that amplitude,
+retaining both operand registers. No circuit action is reproved.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

@@ -1,58 +1,32 @@
-/-
-  FormalRV.QParamSpec.Basis.MeasChainBasis —
-  **THE MEASURING-CALLEE COMPOSITION PRIMITIVES, ON THE RAIL.**
-
-  ## §0 WHY THIS FILE EXISTS
-
-  Every canonical composition rule of `QParamSpec/SpecTripleCallFrame.lean` takes
-
-      hpair : IsPairChannel dim C π  :=  ∀ f g, c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)
-
-  — `CellStep.ofCall` (:232), `.seq` (:287), `.ofCallLocal` (:544), `.ofCallCells` (:559),
-  `CellStep.ofRow` / `.ofFrame` (`GateLocality.lean` §4/§5), and `SpecTriple.seqBasisWriter`
-  through `ChainFrame`.  **A pair channel maps a coherence to a coherence; a MEASUREMENT maps it
-  to a MIXTURE.**  So that rule table composes UNITARY callees only, and measurement-based
-  uncomputation — the GE2021 unlookup, the Gidney carry-free adder — is out of its reach.
-
-  The corpus already has the calculus a measuring callee DOES satisfy: the mixture ledger
-  `MxLC dim base k C F`, "`C` sends `pureOf f` to the `2^k`-fold record band `bandMix dim base k
-  (F f)` whenever the band starts clean".  It was written inside `FormalRV/Examples/MeasAdder/`,
-  which is ABOVE the rail — `Examples/MeasAdder` imports `QParamSpec` three times, so no rail file
-  may import it back.  ⇒ the primitives were unreachable from any rail module, and the two rail
-  files that needed them (`Basis/MxLCFold.lean`, `Basis/ForgetMix.lean`) had to reach UP with
-  `import FormalRV.Examples.MeasAdder.Proof`, an inverted edge.
-
-  **This file is the ONE home of those primitives.**  Everything here was MOVED, not copied:
-
-  | name | old home |
-  |---|---|
-  | `bandMix`, `bandMix_zero`, `bandMix_succ_low` | `Examples/MeasAdder/GadgetSpec.lean` |
-  | `Frames`, `Frames_fixes`, `Frames_mono`, `Frames_id`, `Frames_comp` | `Examples/MeasAdder/State.lean` |
-  | `MxL_push`, `MxL_push'` | `Examples/MeasAdder/State.lean` |
-  | `bandMix_conjT`, `bandMix_support` | `Examples/MeasAdder/Proof.lean` §18 P1 |
-  | `MxLC`, `MxLC_seq'`, `MxLC_pure_seq` | `Examples/MeasAdder/Proof.lean` §18 P4 |
-  | `specTriple_of_writer_support` | `Examples/MeasAdder/Proof.lean` §13a |
-
-  The old modules keep the names reachable at their old addresses by `export` (an ALIAS of this
-  file's constant — `grep` for the definition finds exactly ONE site), so no lane file grows a
-  second proof path and none has to be re-elaborated to keep working.
-
-  WHAT DID **NOT** MOVE, on purpose: `MxL` / `StL` / `MxL_seq` / `MxL_seq'` (the `Circ`-level
-  ledger — those mention `Circ.toBaseCom`, i.e. the elaborator, and are used only inside the
-  MeasAdder lane), and every `bandMix`/`MxLC` fact that names a MeasAdder gadget (`vMInt`,
-  `vRevSeg`, `bandMix_one_is_the_release`, `mxInto_chan_mixture`, `MxLC_revLoop`).
-
-  TWO `pureOf`s LIVE IN THIS TREE (`CircTwoRailBridge.pureOf` and `BasisRail.pureOf`, DEFEQ,
-  both `f_to_vec dim f * (f_to_vec dim f)ᴴ`).  Each statement below keeps the SPELLING it had in
-  its old home, so every existing `rw` against it still matches syntactically: `bandMix` and the
-  two pushes speak `CircTwoRailBridge.pureOf`, `MxLC` and the row driver speak `BasisRail.pureOf`.
-  Changing that is not a cleanup, it is a break.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Composition primitives for measuring callees
+
+This module provides the rail for composing callees that measure, which the pair-channel rules of
+`SpecTripleCallFrame` cannot handle because a measurement maps a coherence to a mixture. It defines the
+record-band mixture `bandMix`, the bit actions `Frames` that are blind at and above a wire, and the
+`BaseCom`-level mixture ledger `MxLC` with its composition `MxLC_seq'`. `MxL_push` pushes a channel
+through a band, and `specTriple_of_writer_support` drives a non-relabelling row.
+
+Every composition rule of `SpecTripleCallFrame` takes an `IsPairChannel dim C π` hypothesis,
+`c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)` for all `f`, `g`. A pair channel maps a
+coherence to a coherence, so those rules compose unitary callees only, and measurement-based
+uncomputation (the GE2021 unlookup, the Gidney carry-free adder) is out of their reach. A measuring
+callee satisfies instead `MxLC dim base k C F`: `C` sends `pureOf f` to the `2^k`-fold record band
+`bandMix dim base k (F f)` whenever the band starts clean.
+
+This module holds the gadget-free primitives on the rail, since `FormalRV/Examples/MeasAdder/`
+imports the rail and cannot be imported back. The `Circ`-level ledger `MxL` and every fact that
+names a MeasAdder gadget stay in that example.
+
+Two `pureOf`s are in use, `CircTwoRailBridge.pureOf` and `BasisRail.pureOf`, both
+`f_to_vec dim f * (f_to_vec dim f)ᴴ` and definitionally equal. Each statement keeps its spelling so
+that existing rewrites match syntactically: `bandMix` and the two pushes use
+`CircTwoRailBridge.pureOf`, while `MxLC` and the row driver use `BasisRail.pureOf`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -66,7 +40,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail (pureOf)
 open Matrix
 
-/-! ## §1 `bandMix` — THE RECORD BAND
+/-! ## §1 `bandMix` — the record band
 
 `bandMix dim cb m g` is the `2^m`-fold, PROPERLY NORMALISED mixture over the outcomes of the `m`
 record slots `[cb, cb+m)`, on top of the core assignment `g`.  It depends on the program through
@@ -122,7 +96,7 @@ theorem bandMix_succ_low (dim cb : Nat) :
       simp only [smul_add]
       abel
 
-/-! ## §2 `bandMix` IS HERMITIAN AND LIVES UNDER ANY PROJECTOR THAT ONLY READS BELOW THE BAND -/
+/-! ## §2 `bandMix` is Hermitian and lives under any projector that only reads below the band -/
 
 theorem bandMix_conjT (dim cb : Nat) : ∀ (m : Nat) (g : BasisFn),
     (bandMix dim cb m g)ᴴ = bandMix dim cb m g := by
@@ -151,7 +125,7 @@ theorem bandMix_support (dim cb : Nat) (P : DensityMat dim) : ∀ (m : Nat) (g :
           rw [hh k hk, update_neq g (cb+m) k true (by omega)]))]
       rfl
 
-/-! ## §3 `Frames` — A BIT-ACTION THAT IS BLIND AT AND ABOVE A WIRE
+/-! ## §3 `Frames` — a bit-action that is blind at and above a wire
 
 THE WIRE ARGUMENTS OF `Frames_comp` ARE EXPLICIT ON PURPOSE.  `fun f => ?G (?F f)` is not a
 higher-order pattern, so with them implicit Lean solves `?G := the whole thing`, `?F := id` and
@@ -181,7 +155,7 @@ theorem Frames_comp (B : Nat) (F G : (Nat → Bool) → (Nat → Bool))
   show G (F (update g s b)) = _
   rw [hF g s b hs, hG (F g) s b hs]
 
-/-! ## §4 PUSHING A CHANNEL THROUGH A BAND — BOTH DIRECTIONS -/
+/-! ## §4 Pushing a channel through a band — both directions -/
 
 /-- **THE STEP THAT MAKES THE LEDGER COMPOSE (DESCENDING).**  Push a channel that writes
 the BOTTOM `m` slots through a mixture already spread over the TOP `k` slots.  The whole proof
@@ -254,7 +228,7 @@ theorem MxL_push' {dim : Nat} (Bw T k : Nat) (Bc : BaseCom dim)
         show m + 1 + k = (m + k) + 1 from by omega,
         bandMix_succ_low dim base (m + k) (Fb g)]
 
-/-! ## §5 `MxLC` — THE `BaseCom`-LEVEL MIXTURE LEDGER, AND R2
+/-! ## §5 `MxLC` — the `BaseCom`-level mixture ledger, and R2
 
 THIS IS THE RULE THE `hpair` TABLE CANNOT STATE.  `MxLC dim base k C F` is what a MEASURING
 callee satisfies: on a clean record band it maps a pure basis state to the band mixture over the
@@ -304,7 +278,7 @@ theorem MxLC_pure_seq {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
   exact hb (Fa f) (fun i hi => by
     rw [Frames_fixes hFa f (base+i) (by omega)]; exact hf i hi)
 
-/-! ## §6 THE DRIVER FOR A NON-RELABELLING ROW
+/-! ## §6 The driver for a non-relabelling row
 
 `BasisRail.specTriple_of_basis_relabel` bakes in `c_eval C (pureOf …) = pureOf (act …)`, which a
 MIXTURE can never meet.  This is the same theorem with that conjunct REMOVED: it does the
@@ -329,7 +303,7 @@ theorem specTriple_of_writer_support
   rw [toVec_of_isBasis _ _ _ _ _ hpre]
   exact hc'
 
-/-! ## §7 THE GATE -/
+/-! ## §7 The gate -/
 
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.bandMix_zero
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.bandMix_succ_low

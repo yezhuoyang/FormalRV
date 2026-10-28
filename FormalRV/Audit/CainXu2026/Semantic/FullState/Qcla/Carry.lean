@@ -1,5 +1,18 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Rounds
 
+/-!
+# Cain–Xu QCLA carry rows and `qclaComputeInv`, from their callees' rows
+
+This module composes the Cain–Xu carry-lookahead rows. It reads the rounds rows' actions
+(`pRounds_rowAction`, `gRounds_rowAction`, `cRounds_rowAction` and their inverses) and proves `qclaCarry`
+and `qclaCarryInv` from their four rounds rows each (`carry_parsedCall`, `carryInv_parsedCall`), with the
+carry word transferred from the canonical table (`cWordPG_val`) and the joins between rows (`join_P_in`,
+`join_P_out`, ...). It gives the band leaves called inside a gadget and their actions (`initP_parsedCallG`,
+`initP_rowAction`, ...) and proves `computeInv_parsedCall`, `qclaComputeInv` from its three callees' rows.
+It ends with band shapes (`Shape`, `Shape.eq`, `Shape.initG`, `Shape.initP`, ...), which read a machine word
+band by band. `InPlace` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

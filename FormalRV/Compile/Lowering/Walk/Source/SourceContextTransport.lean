@@ -2,9 +2,16 @@ import FormalRV.Compile.Source.SourceScope
 import FormalRV.Compile.Execution.SourceExecution
 import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 
-/-! Source contexts agree extensionally even when administrative target binders change the
-stored association list. Agreement survives loops, embeddings, and simultaneous gadget calls;
-the source's partial placement map is preserved, including invalid-placement errors. -/
+/-!
+# Extensional agreement of source contexts
+
+Source contexts agree extensionally even when administrative target binders change the stored association
+list; `Equivalent` states this agreement. It survives loops, embeddings and simultaneous gadget calls
+(`Equivalent.binder`, `Equivalent.embedded`, `Equivalent.called`), and the source's partial placement map is
+preserved, including invalid-placement errors (`Equivalent.mapAt`, `Equivalent.site`); `Equivalent.index` and
+`Equivalent.predicate` give agreement of index and predicate evaluation.
+-/
+
 namespace FormalRV.Compile.SourceContextTransport
 
 open FormalRV.QParamPPM

@@ -3,17 +3,22 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import Mathlib.Data.Finset.Dedup
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 
-/-! `gidneyAddNoCarry`'s placed coherent spectator-framed row (placed form approved 2026-09-29)
+/-!
+# `gidneyAddNoCarry`'s placed coherent row, from its callees' rows
 
-    ∀ base < dim . Σ z < 2^dim . Σ a < 2^n . Σ b < 2^n . α(z + 2^dim*(a + 2^n*b)) *
-      (|z⟩_q[0, base) ⊗ |a⟩ lane base+0 ⊗ |b⟩ lane base+1 ⊗ |0⟩ lane base+2
-      ⊗ |z >> (base+3n)⟩_q[base+3n, cb) ⊗ |0⟩_q[cb, cb+(n-1)) ⊗ |z >> (cb+(n-1))⟩_q[cb+(n-1), dim))
-    ↦ the same with `|(a+b) % 2^n⟩` on lane `base+1` and the record band unnamed,
+This module proves `gidneyAddNoCarry`'s placed coherent spectator-framed row,
 
-proved at the lowered body placed at `base` from the placed rows of its callees alone
-(`gidneyForwardProp`, `finalCxCascade`, `gidneyMeasInteriorRev`, `gidneyMeasFirstRev`) through
-`HoareAddNoCarryChain.chainP`. The body's own structure (its three calls and its loop, lowered by
-`MeasAdderShared.g_addNoCarry_lower` at the placement) is the only body read. -/
+  ∀ base < dim . Σ z < 2^dim . Σ a < 2^n . Σ b < 2^n . α(z + 2^dim*(a + 2^n*b)) *
+    (|z⟩_q[0, base) ⊗ |a⟩ lane base+0 ⊗ |b⟩ lane base+1 ⊗ |0⟩ lane base+2
+    ⊗ |z >> (base+3n)⟩_q[base+3n, cb) ⊗ |0⟩_q[cb, cb+(n-1)) ⊗ |z >> (cb+(n-1))⟩_q[cb+(n-1), dim))
+  ↦ the same with |(a+b) % 2^n⟩ on lane base+1 and the record band unnamed,
+
+at the lowered body placed at `base`, from the placed rows of its callees alone (`gidneyForwardProp`,
+`finalCxCascade`, `gidneyMeasInteriorRev`, `gidneyMeasFirstRev`) through `HoareAddNoCarryChain.chainP`:
+`placed_block` and `block`. The body's own structure, lowered by `MeasAdderShared.g_addNoCarry_lower` at the
+placement, is the only body read. `cells_of_row` reads the basis cells off the row: the data lanes go from
+`(a, x, 0)` to `(a, (a+x) % 2^W, 0)`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalFile
 
-/-! Construct whole-file structural certificates from accepted hierarchical lowering.
-Code, sign/rank and physical placement remain explicit local interpretation premises. -/
+/-!
+# Structural certificates from hierarchical lowering
+
+This module constructs whole-file structural certificates from accepted hierarchical lowering:
+`FileReceipt.replay`, `FileReceipt.expanded` and `FileReceipt.structural_complete`. Code, sign and rank, and
+physical placement remain explicit local interpretation premises.
+-/
+
 namespace FormalRV.Compile.HierarchicalLowering
 
 open TranslationValidation

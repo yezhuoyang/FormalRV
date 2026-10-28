@@ -1,71 +1,44 @@
-/-
-  FormalRV.Descent.RealDictionary — the dictionary leg, redone against the REPO'S REAL
-  inverse-QFT objects.
-
-  `Descent/DictionaryLeg.lean` proved a block-level headline about a FILE-LOCAL `bandedIQFT`
-  it defined itself.  This file discharges the same programme for
-
-      FormalRV.SQIRPort.bit_reversal_swaps
-      FormalRV.SQIRPort.inverse_qft_phase_ladder
-      FormalRV.SQIRPort.real_QFTinv_layer            (and its `.countdown`)
-
-  — the actual definitions in `FormalRV/QFT/IQFTDefinitions.lean`.  Nothing here defines a
-  circuit; the only new definitions are two PLAIN MATRIX EXPRESSIONS (`ladderFoldLSB`,
-  `countdownLSB`) used as the LSB-convention right-hand sides, built out of the repo's real
-  `FormalRV.PauliRotation.hadSum` and `Descent.Dictionary.cphaseLSB`.
-
-  ## The measured facts (§1) — all `by decide` / `#guard`, at n = 1..5
-
-  1. `bit_reversal_swaps n` and `revPerm n` induce THE SAME index permutation for n = 0..5.
-     A SWAP cascade reverses the ORDER OF WIRES; `revPerm` reverses the BIT ORDER OF THE INDEX.
-     They DO coincide, and the reason is measured, not assumed: `uc_eval` reads wire `q` as
-     bit `n-1-q` (MSB-first), so reversing wires is reversing bits.
-  2. The gates the real ladder emits are exactly `(control j, target t, exponent j-t)` for
-     `t < j < n` — measured as an explicit triple list at n = 3, 4.
-  3. At every one of those real `(j,t)` pairs, `bitReverseVal n` carries the MSB support
-     `{v : v.testBit (n-1-j) ∧ v.testBit (n-1-t)}` ONTO the LSB support
-     `{w : w.testBit j ∧ w.testBit t}` — i.e. the per-gate dictionary entry is the right shape
-     at the REAL angles, not just at the `−π/2` of the banded circuit.
-  4. The Hadamard entry's two index facts (bit-flip intertwining and the Z-sign) hold at the
-     real ladder's target wires for n = 1, 2, 3.
-  5. `bitReverseVal n 1 = 2^(n−1) ≠ 1` at n = 2..5 — the input to the non-triviality proof
-     `revPerm_ne_one` (§5.1).
-
-  ## What closes (all `#verify_clean`)
-
-  * §2  `bit_reversal_swaps_eq_revPerm` — **`uc_eval (bit_reversal_swaps n) = revPerm n`, on the
-    nose, no conjugation and no scalar.**  This is the load-bearing new fact: the repo's real
-    SWAP cascade IS the bit-reversal permutation matrix that `DictionaryLeg`'s whole dictionary
-    conjugates by.
-  * §3  `ladder_gate_dictionary` — the per-gate entry at the REAL angles `−π/2^(j−t)`.
-  * §4  `inverse_qft_phase_ladder_dictionary` — the REAL ladder, via
-    `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold`, as one bit-reversal conjugate
-    with ONE explicit scalar `√2/2` (the single Hadamard).
-  * §5  `countdown_dictionary` and **`real_QFTinv_layer_dictionary`**:
-        `uc_eval (real_QFTinv_layer n) = (√2/2)^n • (revPerm n * countdownLSB n n)`
-    — the trailing `revPerm` of the conjugation is CANCELLED by the circuit's own
-    `bit_reversal_swaps`, leaving a single left `revPerm`.  That cancellation is a consequence
-    of §2 and is the structurally interesting output of this file.
-  * §5.1 `revPerm_ne_one` — for `n ≥ 2` the surviving `revPerm n` is NOT the identity, so the
-    headline is not "the layer equals its LSB twin up to a scalar".
-
-  ## What does NOT close (named)
-
-  * `countdownLSB` is a matrix-level recursion, NOT a rotation-IR circuit.  Identifying it with
-    `FormalRV.PauliRotation.iqftMat` / `aqft2Rots` is NOT done here: `iqftMat` is the BANDED
-    (cut-off) ladder while `inverse_qft_phase_ladder` is the EXACT (uncut) one, so the two
-    differ by the dropped rotations — an approximation obligation (`Descent/LadderProd.lean`'s
-    `compileLadder_drop_error_le` is the tool), not an equality.
-  * Nothing here claims `uc_eval (real_QFTinv_layer n) = IQFT_matrix n`.  This file is a
-    CONVENTION bridge, not a correctness proof of the inverse QFT.
-
-  No `sorry`, no `native_decide`, no new axioms.
--/
 import FormalRV.Descent.DictionaryLeg
 import FormalRV.Descent.LadderProd
 import FormalRV.QFT.ControlledRzCommute
 import FormalRV.QFT.IQFTRecursiveArbitrary
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Dictionary leg for the real inverse-QFT circuit
+
+This module relates the inverse-QFT definitions of `FormalRV/QFT/IQFTDefinitions.lean`
+(`bit_reversal_swaps`, `inverse_qft_phase_ladder` and `real_QFTinv_layer`) to the rotation IR's
+LSB-convention matrices. `bit_reversal_swaps_eq_revPerm` proves that the SWAP cascade evaluates to
+`revPerm`, `inverse_qft_phase_ladder_dictionary` and `countdown_dictionary` relate the ladder and the
+countdown to the matrix expressions `ladderFoldLSB` and `countdownLSB`, and
+`real_QFTinv_layer_dictionary` gives
+`uc_eval (real_QFTinv_layer n) = (√2/2)^n • (revPerm n * countdownLSB n n)`, one `revPerm` being absorbed
+by the SWAP cascade. `revPerm_ne_one` shows that the remaining conjugation is not trivial, and the module
+checks the gates and index facts at small `n` by `decide` and `#guard`.
+
+The module defines no circuit; `ladderFoldLSB` and `countdownLSB` are plain matrix expressions built
+from `hadSum` and `cphaseLSB`. A SWAP cascade reverses the order of wires and `revPerm` the bit order of
+the index; they coincide because `uc_eval` reads wire `q` as bit `n-1-q` (MSB-first).
+
+## Structure
+
+* §1: measurements at small `n`: the cascade and `revPerm` induce the same index permutation; the ladder
+  emits exactly `(control j, target t, exponent j-t)` for `t < j < n`; at those pairs `bitReverseVal n`
+  carries the MSB support `{v : v.testBit (n-1-j) ∧ v.testBit (n-1-t)}` onto the LSB support
+  `{w : w.testBit j ∧ w.testBit t}`; the Hadamard entry's index facts hold at the ladder's targets;
+* §2: `bit_reversal_swaps_eq_revPerm`, with no conjugation and no scalar;
+* §3: `ladder_gate_dictionary`, the per-gate entry at the angles `−π/2^(j−t)`;
+* §4: the ladder via `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold`, with one scalar `√2/2`;
+* §5: `countdown_dictionary` and `real_QFTinv_layer_dictionary`; §5.1: `revPerm_ne_one` for `n ≥ 2`.
+
+## Scope
+
+`countdownLSB` is a matrix-level recursion, not a rotation-IR circuit, and it is not identified here
+with the banded rotation ladder `aqft2Rots`, which drops rotations and so differs by an approximation
+error. Nothing here claims `uc_eval (real_QFTinv_layer n) = IQFT_matrix n`: the file is a convention
+bridge, not a correctness proof of the inverse QFT. It uses no `sorry`, `native_decide` or new axioms.
+-/
 
 namespace FormalRV.Descent.RealDictionary
 
@@ -76,7 +49,7 @@ open FormalRV.Descent.Dictionary (revPerm cphaseLSB revFin revPerm_mul_self revP
 
 set_option maxHeartbeats 1000000
 
-/-! ## §1. THE NUMERIC MEASUREMENTS.
+/-! ## §1. The numeric measurements.
 
 `uc_eval` is `noncomputable`, so the matrices cannot be `#eval`ed.  What determines every
 statement below is the INDEX arithmetic, and that is fully computable — so it is measured here
@@ -220,7 +193,7 @@ def hadSignOK (n q : Nat) : Bool :=
 #guard hadSignOK 3 1
 #guard hadSignOK 3 2
 
-/-! ## §2. TARGET 1 — THE REAL BIT-REVERSAL CASCADE **IS** `revPerm`.
+/-! ## §2. Target 1 — the real bit-reversal cascade is `revPerm`.
 
 The measurement (§1.2) said the two permutations coincide.  Here it is proved, for the REAL
 `FormalRV.SQIRPort.bit_reversal_swaps n`, using the repo's own proven basis action
@@ -250,7 +223,7 @@ theorem bit_reversal_swaps_eq_revPerm (n : Nat) (hn : 0 < n) :
       = revPerm n * basis_vector (2 ^ n) (funbool_to_nat n f)
   rw [revPerm_mul_basis n _ (funbool_to_nat_lt n f), funbool_to_nat_applySwapsFrom]
 
-/-! ## §3. TARGET 2 — THE PER-GATE DICTIONARY AT THE REAL LADDER'S ANGLES.
+/-! ## §3. Target 2 — the per-gate dictionary at the real ladder's angles.
 
 `DictionaryLeg.controlled_Rz_dictionary` is stated for an arbitrary real `lam`.  Instantiating it
 at the angle the REAL ladder uses, `lam = −(π / 2^(j−t))`, is the per-gate dictionary entry for
@@ -267,7 +240,7 @@ theorem ladder_gate_dictionary (n j t : Nat) (ht : t < n) (hj : j < n) (hjt : t 
       : BaseUCom n) : Square n) = _
   exact controlled_Rz_dictionary n j t hj ht (by omega) _
 
-/-! ## §4. TARGET 3 — THE REAL LADDER.
+/-! ## §4. Target 3 — the real ladder.
 
 `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold` (the repo's own, already gated)
 unfolds the REAL ladder to `uc_eval (H t)` times an identity-seeded left-multiplying `foldl` of
@@ -332,7 +305,7 @@ theorem inverse_qft_phase_ladder_dictionary (n t : Nat) (ht : t < n) :
   rw [FormalRV.QFT.ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold n t, hfold,
       hadamard_dictionary n t ht, Matrix.smul_mul, revPerm_conj_mul]
 
-/-! ## §5. TARGET 4 — `real_QFTinv_layer`, AND THE CANCELLATION.
+/-! ## §5. Target 4 — `real_QFTinv_layer`, and the cancellation.
 
 `real_QFTinv_layer n = bit_reversal_swaps n ; countdown n n`.  §4 transports every ladder in the
 countdown; §2 says the leading SWAP cascade IS `revPerm n`, so the conjugation's RIGHT `revPerm`
@@ -380,7 +353,7 @@ theorem real_QFTinv_layer_dictionary (n : Nat) (hn : 0 < n) :
       countdown_dictionary n hn n le_rfl, bit_reversal_swaps_eq_revPerm n hn,
       Matrix.smul_mul, Matrix.mul_assoc, revPerm_mul_self, Matrix.mul_one]
 
-/-! ## §5.1 THE HEADLINE IS NOT SECRETLY TRIVIAL.
+/-! ## §5.1 The headline is not secretly trivial.
 
 `real_QFTinv_layer_dictionary` would be vacuous content if `revPerm n` were the identity (it
 would then just say "the layer equals its LSB twin up to a scalar").  It is not: measured first,

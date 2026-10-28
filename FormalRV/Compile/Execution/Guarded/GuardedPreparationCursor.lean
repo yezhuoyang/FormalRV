@@ -1,10 +1,14 @@
 import FormalRV.Compile.Execution.Preparation.PreparationMatch
 
 /-!
-Standalone bookkeeping for a retained runtime guard. The compiler reserves an emitted
-logical band regardless of the branch, while active source ports and records change only
-on the taken branch. This does not add guarded quantum execution to the existing simulator.
-In particular, a final observation must use active bindings, not infer them from reservation.
+# Bookkeeping cursor for a retained runtime guard
+
+This module defines the standalone bookkeeping `Cursor` for a retained runtime guard. The compiler reserves
+an emitted logical band regardless of the branch (`reservation_exact`, `reservation_monotone`,
+`next_band_independent`), while active source ports and records change only on the taken branch
+(`false_preserves_active`, `true_port`, `other_port`, `conditional_record_observation`). This does not add
+guarded quantum execution to the existing simulator; a final observation must use active bindings, not infer
+them from reservation.
 -/
 
 namespace FormalRV.Compile.GuardedPreparationCursor

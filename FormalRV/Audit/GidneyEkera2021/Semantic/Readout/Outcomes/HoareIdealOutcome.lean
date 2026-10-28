@@ -7,9 +7,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
 import FormalRV.Shor.EkeraHastad.NonzeroSuccess
 
 /-!
-The actual ideal IQFT and exponent measurement satisfy the source's selected nonzero
-good-pair event. The arithmetic comparison must establish closeness to the maintained
-`idealCosetKet`; no probability or output-distribution premise is introduced here.
+# GE2021 ideal IQFT outcome: the nonzero good-pair event has probability ≥ 1/8
+
+This module proves that the actual ideal IQFT and exponent measurement of GE2021 satisfy the source's
+selected nonzero good-pair event. `bitWord_testBit_mod` and `bitWord_testBit_high` identify the source
+word decoder with the low residue and the high quotient of a packed reading;
+`packed_nonzero_good_event_ge_eighth` keeps the analytic one-eighth bound when the two readout words are
+packed into one physical band; and `ideal_iqft_selected_ge_eighth` bounds the selected exponent-band
+probability of the parsed IQFT command (`giqftCom`) below by `1/8` on the maintained `idealCosetKet`
+input. The arithmetic comparison must establish closeness to `idealCosetKet`; no probability or
+output-distribution premise is introduced here.
 -/
 
 set_option autoImplicit false

@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBasis2
 
 /-!
-The `gPrimes` row's family columns member by member, and the wires they name: the `assumes`
-names every wire, the `ensures` every wire but the records.
+# The `gPrimes` row's family columns and the wires they name
+
+This module reads the `gPrimes` row's family columns member by member (`pamp`, `pfam_vector`) and the wires
+they name: the `assumes` names every wire (`pIn_covers`) and the `ensures` every wire but the records
+(`pOut_mem`).
 -/
 
 set_option autoImplicit false

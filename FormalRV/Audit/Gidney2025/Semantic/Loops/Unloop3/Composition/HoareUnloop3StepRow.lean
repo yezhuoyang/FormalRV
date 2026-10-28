@@ -5,11 +5,15 @@ import FormalRV.QParamSpec.Hoare.SourceRows
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupRow
 
 /-!
-The coherent gUnloop3Step source row: the parsed writers, the entry and exit labels, the row at
-the lowered parsed body from the parsed callee rows, and the row with every callee row discharged
-by its proved parsed row.
--/
+# Coherent `gUnloop3Step` source row from the parsed callee rows
 
+This module gives the coherent source row of the third loop's reverse step `gUnloop3Step`: the parsed writer
+families (`inWriter`, `outWriter`, `inKet`, `outKet`), their entry and exit basis labels (`inLabel`,
+`outLabel`), and the row at the lowered parsed body. `source_row` derives the row from the parsed callee
+rows at each binding of the saved reading, `callees_at` supplies the fourteen callee rows (lookups,
+subtraction, add-back, comparison, readout and copies) from their proved parsed rows, and
+`source_row_closed` states the row with no callee premise.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

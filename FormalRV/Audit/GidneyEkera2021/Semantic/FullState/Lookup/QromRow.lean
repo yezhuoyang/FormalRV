@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromStep
 
+/-!
+# The parsed row of `unaryQROMSegCoh` at every depth
+
+This module parses the `unaryQROMSegCoh` gadget of `GE2021.prog` (`newUQ`) and proves its row at every
+depth by recursion on `d`. The parsed call at depth `d + 1` lowers to one level around the two parsed
+calls at depth `d` (`uqCom`, `uq_lower`), so its row follows from theirs by `uq_step`; the `d = 0` call
+lowers to the table leaf (`uqLeaf_lower`). The row's words read the control through its parameter name,
+and the main results are `uq_blockB`, `uq_rowAction` and `uq_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

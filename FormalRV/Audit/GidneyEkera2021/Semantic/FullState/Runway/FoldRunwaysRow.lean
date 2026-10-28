@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunways
 
+/-!
+# The defines and loops of `geFoldRunways` and `geUnfoldRunways`
+
+This module parses `geFoldRunways` and `geUnfoldRunways` (`rwFoldAll`, `rwUnfoldAll`), pins the source's
+`rwFoldSum`, `rwFold` and `rwFolded` defines as the parser reads them (`new_rwFold_lookup` and its
+companions), and proves each loop's action from its per-runway rows: `fold_loop` over the fold rows and
+`unfold_loop`, descending, over the unfold rows.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

@@ -1,9 +1,16 @@
 import FormalRV.Compile.Admission.QecFamilyScope
 
-/-! Scalar scope on the original QEC syntax, before arithmetic simplification or erasure.
-Every statement payload and every syntactic body is checked. Table availability, numeric
-operand bounds and historical allocation uniqueness are separate obligations.
+/-!
+# Scalar scope on the original QEC syntax
+
+This module checks scalar scope on the original QEC syntax, before arithmetic simplification or erasure.
+Every statement payload and every syntactic body is checked: `check` is sound and complete for the
+predicate `Scoped` (`check_sound`, `check_complete`), a scoped statement evaluates the same under agreeing
+environments (`eval_congr`, `statement_eval_congr`), and `checkFile` gives `Scoped` for the program and
+every declared gadget body (`checked_program`, `checked_gadget`, `every_declared_body`). Table
+availability, numeric operand bounds and historical allocation uniqueness are separate obligations.
 -/
+
 namespace FormalRV.Compile.QecScalarScope
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)

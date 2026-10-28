@@ -1,31 +1,19 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.CarryClean —
-  **THE CARRY-FREE CHAIN LEAVES THE CARRY BAND CLEAN.**
-
-  `gLoop2Step` runs TWO measured adders in sequence, and the second one's arithmetic
-  (`condAddGate_state_eq_tight`) takes an input of the shape `update (adder_input_F bits 0 y) FL b`
-  — carries ZERO.  So composing them needs the FIRST one's output carries pinned, and
-  `ConstAdders` §8's off-carry agreement is silent there by construction.
-
-  The mechanism, read off the definitions:
-
-      vFwd J        writes carries `0 … J` and the read/target of cells `1 … J+1`
-      vCas W        writes TARGET wires only
-      vRevSeg J J   runs `vMInt J, vMInt (J-1), …, vMInt 1`, and `vMInt i` CLEARS carry `i`
-                    (its `relA (3i+2)`) while touching only cell `i+1`'s read/target besides
-      vMFirst       clears carry `0` and touches only wires `3`, `4`
-
-  so carries `0 … J` come out FALSE, and carry `J+1` — the one the carry-free adder never
-  computes — is never touched by anything and keeps its input value.
-
-  **THE ZERO-CARRY INPUT HYPOTHESIS IS LOAD-BEARING, MEASURED.**  With arbitrary input carries,
-  32 of the 64 width-2 states come out with a DIRTY carry band (`#eval`, and §V records it).  The
-  claim is only about inputs whose carry band is already clean — which is what `basisOf` prepares,
-  since a row's `assumes` names only the target band.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
+
+/-!
+# The carry-free adder chain leaves the carry band clean
+
+This module proves that the carry-free measured adder chain of Gidney 2025 returns a clean carry band
+(`ncChain_carry_clean`): a clean carry band in, a clean carry band out. `gLoop2Step` runs two measured
+adders in sequence, and the second one's arithmetic (`condAddGate_state_eq_tight`) needs an input whose
+carries are zero, so the first one's output carries must be pinned. The proof reads the definitions:
+`vFwd J` writes carries `0 … J` (`vFwd_carry_above`), `vCas W` writes target wires only (`vCas_carry`),
+`vRevSeg J J` clears its own carries (`vRevSeg_carry_cleared`, via `vMInt_carry_self`), and `vMFirst` clears
+carry `0` (`vMFirst_carry_zero`); carry `J+1`, never computed, keeps its input value (`ncChain_carry_top`).
+The zero-carry input hypothesis is required: with arbitrary input carries, 32 of the 64 width-2 states come
+out with a dirty carry band (§V). It is what `basisOf` prepares, since a row's `assumes` names only the
+target band.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -38,7 +26,7 @@ open FormalRV.Arithmetic (carry_idx)
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
 open FormalRV.Examples.MeasAdder.Spec
 
-/-! ## §1 THE TWO MEASURED CELLS, AT THE CARRY BAND -/
+/-! ## §1 The two measured cells, at the carry band -/
 
 theorem vMInt_carry_self (i : Nat) (g : BasisFn) : vMInt i g (carry_idx i) = false := by
   show relA (3 * i + 2) _ (carry_idx i) = false
@@ -79,7 +67,7 @@ theorem vMFirst_carry_other (j : Nat) (g : BasisFn) (h : j ≠ 0) :
   show update _ 4 _ (3 * j + 2) = _
   rw [update_neq _ _ _ _ (by omega : 3 * j + 2 ≠ 4)]
 
-/-! ## §2 THE FORWARD HALF NEVER TOUCHES THE TOP CARRY
+/-! ## §2 The forward half never touches the top carry
 
 `vFwd J`'s last cell is `vInt J`, which writes carry `J` and cell `J+1`'s read/target — never
 carry `J+1`.  `vCas` writes target wires only. -/
@@ -135,7 +123,7 @@ theorem vCas_carry (W : Nat) : ∀ (j : Nat) (g : BasisFn),
       rw [update_neq _ _ _ _ (by omega : 3 * j + 2 ≠ 3 * M + 1)]
       exact ih j g
 
-/-! ## §3 THE REVERSE SWEEP CLEARS ITS OWN CARRIES
+/-! ## §3 The reverse sweep clears its own carries
 
 After `vRevSeg J m` the carries `J-m+1 … J` are false, and nothing above `J` is touched.  Both
 halves are one induction each. -/
@@ -163,7 +151,7 @@ theorem vRevSeg_carry_above (J : Nat) : ∀ (m : Nat), ∀ (g : BasisFn) (i : Na
       show vMInt (J - M) (vRevSeg J M g) (carry_idx i) = _
       rw [vMInt_carry_other (J - M) i _ (by omega), ih g i hi]
 
-/-! ## §4 THE CHAIN IS CARRY-CLEAN
+/-! ## §4 The chain is carry-clean
 
 `ConstAdders`' data map, at the carry band.  Carries `0 … J` come out false unconditionally; carry
 `J+1` — the one a CARRY-FREE adder never computes — is untouched, so it inherits the input's. -/

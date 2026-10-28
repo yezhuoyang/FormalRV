@@ -2,8 +2,13 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops
 import FormalRV.QParamSpecPPM.ScopedPackets.RzLadderPacket
 
-/-! Scalar summaries for clients of structural production. These reuse the existing fold
-recurrences: exact regions stay exact and unit-amplification approximation errors add. -/
+/-!
+# Scalar summaries for structural production clients
+
+This module gives scalar summaries for clients of structural production, reusing the fold recurrences:
+exact regions stay exact (`Bounds.seq_error_zero`, `Bounds.loop_error_zero`) and unit-amplification
+approximation errors add (`Bounds.loop_unit`, `Bounds.loop_constant`).
+-/
 
 set_option autoImplicit false
 

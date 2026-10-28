@@ -1,8 +1,16 @@
 import FormalRV.Compile.Register.Partial.PartialLogicalLayout
 
-/-! Decode the bound source ports and explicitly insert zero-state source slots elsewhere.
-This is the observation for a source input whose unbound scratch slots are initialized to zero;
-it does not claim recovery of arbitrary independent inputs in those unallocated slots. -/
+/-!
+# Partial logical observation with zero-inserted source holes
+
+This module decodes the bound source ports and explicitly inserts zero-state source slots elsewhere.
+It defines the zero insertion `inclusion` (an isometry by `inclusion_isometry`) and `insert`, the
+physical decoding `physicalBlock` and `physicalObservation`, and the composite `observation` and
+`initial` state, with `observation_run`, `initial_recovers`, `trace` and `initial_codespace`. This is
+the observation for a source input whose unbound scratch slots are initialized to zero; it does not
+claim recovery of arbitrary independent inputs in those unallocated slots.
+-/
+
 namespace FormalRV.Compile.PartialLogicalObservation
 
 open PartialLogicalLayout ObservedPreparationExecution EncodingIsometry

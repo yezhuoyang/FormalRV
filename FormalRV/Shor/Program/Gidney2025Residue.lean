@@ -1,52 +1,29 @@
-/-
-  FormalRV.Shor.Program.Gidney2025Residue — the APPROXIMATE RESIDUE ARITHMETIC of Gidney 2025,
-  transcribed from the paper's own reference implementation and validated numerically against a
-  worked instance.
-
-  ## Why this file exists
-
-  Everything else in this layer checks the CIRCUIT: its gate counts, its wiring, its footprint.
-  None of it checks the MATHEMATICS the circuit is supposed to implement. `Gidney2025Full`'s
-  lookup tables are fixtures (`Tf`, `Pf`); nothing anywhere states that a table IS the CRT
-  decomposition of anything, and `PAPER_MAP.md` records the residue system as absent.
-
-  That matters more than it sounds. The whole paper rests on one claim:
-
-      a modular exponentiation `g^e mod N` can be replaced by a SUM of `|P|·ℓ` truncated
-      constants selected by the bits of per-prime residues, and the total modular deviation
-      stays below `O(|P| · ℓ · 2^{-f})`
-
-  which is what lets an `n`-bit modular arithmetic problem run in `f = O(log log N)` bits of
-  accumulator. If that is false, no gate count matters. This file transcribes it from
-  `Library/2505.15917/source/assets/gen/simple_example_code.py` — the paper's own tested reference —
-  and checks it on an instance where the deviation bound is NON-VACUOUS.
-
-  ## The instance
-
-  Found by the search the paper describes (main.tex:334-348, Assumption 1): random sets of small
-  primes until `Δ_N(∏P) < 2^{-f}`.
-
-      N = 765770679491        (40 bits, a product of two 20-bit primes)
-      f = 20,  t = len N − f = 20
-      P = [35597, 44071, 46103, 53719, 55819, 65171]      |P| = 6,  ℓ = 16
-      e = 3   (so m = len e = 2, and the requirement is L ≥ N²)
-
-  `L = ∏P` is 94 bits, `L ≥ N² = 79 bits` ✓, `L mod N = 27501 < N ≫ f = 730295` ✓.
-  The deviation bound `3|P|ℓ/2^f = 2.75e−4` is well below 1, so passing it means something.
-
-  ## The negative control is the interesting part
-
-  Swapping ONE prime out of the six (35597 → 35603, the next prime up) makes `L mod N` jump from
-  27,501 to 393,114,430,321 — the `Δ_N(L) < 2^{-f}` precondition fails — and the observed deviation
-  degrades from 4.1e−6 to 0.30. A factor of 10^5, from a 0.02% change in one prime.
-
-  That is Assumption 1 doing real work: the residue system is not "any set of primes large enough",
-  it is a set found by SEARCH, and the search criterion is exactly what keeps the approximation
-  usable. Both halves are guarded below.
-
-  No `sorry`, no `native_decide`, no new `axiom`.
--/
 import FormalRV.Shor.Program.Gidney2025Layout
+
+/-!
+# Approximate residue arithmetic of Gidney 2025, transcribed and checked on an instance
+
+This module transcribes the paper's reference implementation (`assets/gen/simple_example_code.py` of
+arXiv:2505.15917) of the approximate modular exponentiation `approxModexp`: CRT decomposition of the
+exponentiation into per-prime residues (`residueOf`, `contribOf`), bit-decomposition of each
+residue, and a sum of truncated precomputed constants accumulated modulo `N >> t`, with the helpers
+`powMod`, `modInv` and `bitLen`. Its `#guard`s check on a 40-bit instance (`N`, `f = 20`, six primes
+`P`, found by the search of the paper's Assumption 1) that the result is within the stated modular
+deviation `3|P|ℓ/2^f` of `g^e mod N` (`withinBound`). The negative control `Pbad` swaps one prime,
+which breaks the precondition `Δ_N(L) < 2^{-f}` and degrades the deviation by about a factor of
+10^5, so the search criterion is what keeps the approximation usable. `cosetOf` and `cosetSum` give
+each prime's term `coset_i` of the truncated accumulator, the abstract per-prime contribution a fold
+over the primes takes. This is the classical specification, not the circuit.
+
+The paper's central claim checked here: `g^e mod N` can be replaced by a sum of `|P|·ℓ` truncated
+constants selected by the bits of per-prime residues, with total modular deviation
+`O(|P| · ℓ · 2^{-f})`, which lets an `n`-bit modular problem run with an accumulator of
+`f = O(log log N)` bits. The prime set is found by the search of main.tex:334-348 (Assumption 1):
+random sets of small primes until `Δ_N(∏P) < 2^{-f}`. The instance (§3) is `N = 765770679491` (40 bits,
+a product of two 20-bit primes), `f = t = 20`, `|P| = 6`, `ℓ = 16`, `e = 3` (so `L = ∏P ≥ N²` is
+required); its bound `3|P|ℓ/2^f ≈ 2.7e−4` is well below 1, so passing it is non-vacuous. The control
+(§5) replaces 35597 by the next prime 35603, keeping every structural condition.
+-/
 
 namespace FormalRV.Shor.Program.Gidney2025Residue
 
@@ -55,10 +32,8 @@ private def rep (name : String) (ok : Bool) : Bool :=
 
 /-! ## §1. Modular arithmetic helpers -/
 
--- 2026-08-03: `private` REMOVED.  It blocked the only thing that could give `powMod` a
--- specification: proving `powMod b e m = b^e % m` is an induction on THIS function's fuel, and a
--- private constant cannot be named from another module.  Making it visible changes no semantics and
--- nothing outside referenced it.  See `ProgramAdapters/Gidney2025/Program/PowModBridge.lean`.
+-- Public, because the specification `powMod b e m = b^e % m` is an induction on this function's
+-- fuel in another module (`powModAux_eq` in `Gidney2025ResidueCRT.lean`).
 def powModAux : Nat → Nat → Nat → Nat → Nat → Nat
   | 0,      _, _, _, acc => acc
   | fuel+1, b, e, m, acc =>
@@ -149,7 +124,7 @@ def t    : Nat := bitLen N - f
   rep s!"modInv correct on every L/p: {P.map (fun p => (L / p) * modInv (L / p) p % p)}"
     (P.all (fun p => (L / p) * modInv (L / p) p % p == 1))
 
-/-! ## §4. THE ALGORITHM REPRODUCES `g^e mod N` WITHIN THE PAPER'S BOUND
+/-! ## §4. The algorithm reproduces `g^e mod N` within the paper's bound
 
 `Δ_N(V − Ṽ≪t) ≤ 3 · |P| · ℓ · 2^{-f}` is the bound `simple_example_code.py:84` asserts. Compared
 by cross-multiplication so nothing leaves `Nat`. -/
@@ -231,7 +206,7 @@ def Lbad : Nat := Pbad.foldl (· * ·) 1
   rep s!"NEGATIVE CONTROL: perturbed deviations {bad} vs good {good}; all exceed the bound = {allBust}"
     (allBust && allWorse)
 
-/-! ## §5b. `coset` — WHERE THIS ARITHMETIC MEETS THE PROGRAM'S FOLD THEOREM
+/-! ## §5b. `coset` — where this arithmetic meets the program's fold theorem
 
 `Gidney2025Full.program_fold_result_value` says the masked accumulator folds, over `|P|` primes, to
 
@@ -305,14 +280,11 @@ def cosetSum (g e N f : Nat) (P : List Nat) : Nat :=
 **Does.** The paper's approximate residue arithmetic — CRT decomposition into `|P|` per-prime
 residues, bit-decomposition of each residue, replacement of the product by a sum of precomputed
 truncated constants `C_{j,k}`, accumulation modulo `N ≫ t` — computes `g^e mod N` to within the
-stated modular deviation, on a non-degenerate instance, and does so BECAUSE of the `Δ_N(L) < 2^{-f}`
+stated modular deviation, on a non-degenerate instance, and does so because of the `Δ_N(L) < 2^{-f}`
 search criterion rather than incidentally.
 
-**Does not.** This is the CLASSICAL specification, not the circuit. `Gidney2025Full` implements the
-circuit's control flow and register discipline against fixture tables; nothing yet connects
-`approxModexp`'s `C_{j,k}` to that program's `ArrEnv`. That connection is the remaining half, and
-it is the reason `PAPER_MAP.md`'s residue-system row is still open. What has changed is that the
-target is now a checked object rather than a description.
+**Does not.** This is the classical specification, not the circuit. Nothing in this file connects
+`approxModexp`'s `C_{j,k}` to a program's `ArrEnv`.
 -/
 
 end FormalRV.Shor.Program.Gidney2025Residue

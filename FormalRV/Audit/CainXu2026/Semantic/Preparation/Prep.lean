@@ -1,9 +1,16 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.Prep — the two `if`-celled rows: `cPrepConst` and `cPrepMasked`.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaBands
 -- the two constant-mask preps, shared with `GE2021.prog`.
 import FormalRV.QParamSpec.Basis.Arithmetic.ConstPrepBasis
+
+/-!
+# Cain–Xu `if`-celled rows: `cPrepConst` and `cPrepMasked` lowerings
+
+This module binds the parsed `cPrepConst` and `cPrepMasked` blocks of `CainXu2026.prog` as `cxPrepConstReq`
+and `cxPrepMaskedReq`, the rows whose cell is an `if` (with a control wire in `cPrepMasked`), and proves
+their lowerings at `cxGadgets`: `cPrepConst_lower` and `cPrepMasked_lower`, each the shared theorem plus an
+`rfl` that checks the gadget's body. The `if` must be split before `elab_ite`. The rows themselves (§6b,
+§7b) are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,7 +30,7 @@ open FormalRV.Framework.BaseCom
 qparmspec_def cxPrepConstReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cPrepConst"
 qparmspec_def cxPrepMaskedReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cPrepMasked"
 
-/-! ## §6 `cPrepConst` — THE FIRST ROW WHOSE CELL IS AN `if`
+/-! ## §6 `cPrepConst` — the first row whose cell is an `if`
 
     gadget cPrepConst[q: addBase + n](addBase, cst, n):
       for 0 ≤ i < n:
@@ -52,9 +59,8 @@ because a `cuccaro_prepareConstRead` GATE exists to transplant from.  Cain–Xu'
 `Gate`-level twin (`FormalRV/Shor/Program/QCLA.lean` validates by `#guard`, not by theorem), so this
 row goes through §4 + §5 directly.  The `if` handling transfers; the transplant does not. -/
 
--- `constFlip_fold_eq` MOVED TO `Corpus.ConstPrepBasis` (2026-08-26): `cPrepConst` is
---   BYTE-IDENTICAL in `GE2021.prog`, and both papers' `mulInPlaceConst` reaches this
---   family.  Resolved below through this file's `open ... BasisConstPrep`.
+-- `constFlip_fold_eq` is in `ConstPrepBasis` (opened above as `BasisConstPrep`): `cPrepConst` is
+--   byte-identical in `GE2021.prog`, and both papers' `mulInPlaceConst` reaches this family.
 
 /-! ### §6a THE CIRCUIT — the `if` must be split BEFORE `elab_ite`
 
@@ -74,9 +80,7 @@ theorem cPrepConst_lower (dim addBase cst n F : Nat) (env venv : List (String ×
                    else Com.cskip)) Com.cskip) :=
   cPrepConst_lower_gen cxGadgets dim addBase cst n F env venv rfl
 
-/-! ### §6b THE ROW -/
-
-/-! ## §7 `cPrepMasked` — the `if` CELL, NOW WITH A CONTROL WIRE
+/-! ## §7 `cPrepMasked` — the `if` cell, now with a control wire
 
     gadget cPrepMasked[q: addBase + n](ctrlIdx, addBase, cst, n):
       for 0 ≤ i < n:
@@ -98,10 +102,9 @@ is exactly the shape Rail §9e's `update_writeBits_stride` docstring records
 THE CONTROL IS READ ON EVERY TRIP, THROUGH THE BAND WRITE.  `ctrlIdx ≠ addBase + i` is what makes
 that read stable; without it the `k`-th trip could read a wire an earlier trip had flipped. -/
 
--- `ctrlFlip_fold_eq` MOVED TO `Corpus.ConstPrepBasis` (2026-08-26), with
---   `constFlip_fold_eq` and for the same reason.
+-- `ctrlFlip_fold_eq` is in `ConstPrepBasis` as well, for the same reason.
 
-/-! ### §7a THE CIRCUIT -/
+/-! ### §7a The circuit -/
 
 /-- `cPrepMasked`'s lowering AT `cxGadgets`. -/
 theorem cPrepMasked_lower (dim ctrlIdx addBase cst n F : Nat) (env venv : List (String × Nat)) :
@@ -114,8 +117,4 @@ theorem cPrepMasked_lower (dim ctrlIdx addBase cst n F : Nat) (env venv : List (
                    else Com.cskip)) Com.cskip) :=
   cPrepMasked_lower_gen cxGadgets dim ctrlIdx addBase cst n F env venv rfl
 
-/-! ### §7b THE ROW -/
-
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

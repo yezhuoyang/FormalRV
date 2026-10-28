@@ -3,17 +3,19 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointRequires
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous
 
 /-!
-The Ekerå–Håstad `s = 1` RSA-2048 point of the prime-lane program `Gidney2025FixedLanes`, at which
-its parsed top `requires` (`Lanes.trowL`, 78 conjuncts) holds: Gidney2025Fixed's instance
-(`PointTables`, `P = 50064` primes, a multiple of `K = 16`) with the lanes' layout (`top = 8164`).
+# The lane program's top `requires` holds at the `s = 1` RSA-2048 point
 
-* The conjuncts the lane program takes verbatim from Gidney2025's top `requires` and that read no
-  name of the lanes' layout (the instance tables, the residue system, the table leaves, the
-  Ekerå–Håstad instance) hold at Gidney2025Fixed's point (`PointRequires`) and carry over to the
-  lane context, which agrees with it off those names (`serial_at`).
-* The layout conjuncts are arithmetic at the lane point's values; the lanes' record top
-  (`recTopL`) and the lanes' tables (`LanePointTables.cLF_holds`, `cLT_holds`, `cLZ_holds`) are
-  proved here.
+This module proves `lane_point_satisfies_requires`: at the Ekerå–Håstad `s = 1` RSA-2048 point of the
+prime-lane program `Gidney2025FixedLanes`, its parsed top `requires` (`Lanes.trowL`, 78 conjuncts) holds.
+The point is Gidney2025Fixed's instance (`PointTables`, `P = 50064` primes, a multiple of `K = 16`) with the
+lanes' layout (`top = 8164`).
+
+- The conjuncts the lane program takes verbatim from Gidney2025's top `requires` and that read no name of
+  the lanes' layout (the instance tables, the residue system, the table leaves, the Ekerå–Håstad instance)
+  hold at Gidney2025Fixed's point (`PointRequires`) and carry over to the lane context, which agrees with it
+  off those names (`serial_at`).
+- The layout conjuncts are arithmetic at the lane point's values; the lanes' record top (`recTopL`) and the
+  lanes' tables (`LanePointTables.cLF_holds`, `cLT_holds`, `cLZ_holds`) are proved here.
 
 The statement is at every fuel `F + 101028`: `dlogAfter(P+1, y)` unfolds `P + 1 = 50065` times.
 -/

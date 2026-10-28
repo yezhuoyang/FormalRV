@@ -1,70 +1,51 @@
-/-
-  FormalRV.Descent.PPMCompile
-  ───────────────────────────
-  **COMPILING THE `Circ` PROGRAM AST DOWN TO A PPM PROGRAM, BY INDUCTIVE RULES, WITH THE
-  SEMANTICS INHERITED RATHER THAN RE-PROVED.**
-
-  ## What this adds, and what it reuses
-
-  The repo already proves `Gate → PPM` compilation correct:
-
-    * `gateRots`            (PauliRotation/Compiler/GateBridge.lean:52) — the Clifford+T
-      dictionary.  `CCX ↦ H · CCZ · H` with `CCZ` = SEVEN `π/8` rotations, so the non-Clifford
-      reduction happens HERE and nowhere else.
-    * `lowerFlat`           (…/ToPPM/Lowering.lean:107) — rotations ↦ PPM teleport blocks.
-    * `lowerGate_denote`    (…/ToPPM/GadgetLowering.lean:108) — **the compilation-correctness
-      theorem**: on EVERY measurement branch the lowered PPM program realises `applyMat m g`,
-      up to an explicit branch scalar and global phase.
-
-  What did not exist is the same statement one level up, for the PROGRAM language `Circ` — which
-  is where loops, parameter-level branching and register embedding live.  This module supplies it
-  WITHOUT re-proving any semantics:
-
-    §1  `Circ.rots?` — the compiler, as inductive rules on the `Circ` AST.  Structure is
-        preserved arm for arm (`seq ↦ ++`, `embed ↦ offset`, `ite ↦ ite`, all three loop forms
-        ↦ the matching fold); only the three reversible leaves translate.
-    §2  **RULE-BY-RULE SOUNDNESS** — one lemma per translation rule, each with a LOCAL
-        obligation, in the standard PL discipline.  `S_Seq` assumes its two subprograms are
-        already correctly compiled and establishes the composite; `S_CX` mentions `CX` and
-        nothing else.  `soundAt` is then ONE RULE APPLICATION PER CONSTRUCTOR — all the
-        mathematics is in the rules, which is what makes each obligation separately checkable.
-        Every rule carries its own `#verify_clean`.
-
-        This is the discipline the tiers below ALREADY follow; §2 reuses their rules verbatim
-        rather than restating any semantics:
-
-          | tier               | leaf rules                                    | composition        |
-          |--------------------|-----------------------------------------------|--------------------|
-          | rotation           | `xGate_rots_applyNat` `cnot_rots_applyNat`    | `seqDenote_append` |
-          |                    | `ccx_rots_applyNat`                           | + `applyMat_seq`   |
-          | PPM                | the four `lowerRot` branch rules              | `progDenote_append'`|
-          | **program (here)** | `S_X` `S_CX` `S_CCX`                          | **`S_Seq`**        |
-    §3  `toPPM?_denote` — compilation correctness, obtained by transporting `lowerGate_denote`
-        along §2.  No new semantics.
-    §3b `toPPM?_magicT` — **the source anchor**: the magic-`T` budget of the compiled program
-        equals the source's own `Gate.tcount`.  An erasing compiler passes every structural and
-        count-composition law; it cannot pass this.
-    §4  the vanilla-Shor modular multiplier, compiled, with its size visible.
-    §5  TOTALITY: `ctrlAnc` makes quantum control TOTAL (one fresh ancilla per Toffoli,
-        where `Gate.ctrlBy` returns `none`), proved correct by `applyNat_ctrlAnc`.
-
-  ## The fragment boundary is in the theorem, not in a docstring
-
-  `rots?` returns `none` on `H`, `Rz`, `measure`, `cif`, `prim`, an un-inlined `call`, an
-  unresolved `inv`, and `ctrl`; §2 carries `c.ctrlFree = true` as a hypothesis, following the
-  repo's own `applyNat_eq_toGate` (ProgramAdapters/CircGateBridge.lean:116).
-
-  **`shorProgram` itself is NOT in this fragment** — it is three `prim`s wrapped around
-  `ctrl (var "j") (…)`, and `Gate.ctrlBy .CCX = none` (GateLang.lean:966), so `Circ.cost?` is
-  ALREADY `none` on it before any descent exists.  §4 compiles the modular multiplier, which is
-  the QPE loop body with the control wrapper removed.  That is a strictly smaller object than
-  the frozen program and is labelled as such.
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.GadgetLowering
 import FormalRV.QParam.GateLang
 import FormalRV.Shor.Program.Gadgets
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Compiling `Circ` programs to PPM by inductive rules
+
+This module compiles the `Circ` program AST to Pauli rotations (`Circ.rots?`) and to a PPM program
+(`Circ.toPPM?`) by one rule per constructor, keeping `seq`, `embed`, `ite` and the loops structural. It
+proves soundness rule by rule (`S_X` through `S_ForRangeDown`) and assembles it in `soundAt`, then
+derives compilation correctness `toPPM?_denote` from the existing `lowerGate_denote` and the T-count
+anchor `toPPM?_magicT`. A final section makes quantum control total by ancilla mediation, with
+`applyNat_ctrlAnc`.
+
+## What is reused
+
+The `Gate → PPM` tier is already proved: `gateRots` is the Clifford+T dictionary (`CCX ↦ H·CCZ·H`
+with `CCZ` as seven `π/8` rotations, the only place the non-Clifford reduction happens),
+`lowerFlat` lowers rotations to PPM teleport blocks, and `lowerGate_denote` shows that on every
+measurement branch the lowered program realises `applyMat m g` up to an explicit branch scalar and
+global phase. This module adds the same statement for the program language `Circ`, where loops,
+parameter-level branching and register embedding live, without re-proving any semantics.
+
+## Map
+
+* §1 `Circ.rots?`: structure is preserved arm for arm (`seq ↦ ++`, `embed ↦` offset, `ite ↦ ite`,
+  each loop form to the matching fold); only the three reversible leaves translate.
+* §2 one soundness lemma per rule, each with a local obligation (`S_Seq` assumes its two
+  subprograms are already correctly compiled; `S_CX` mentions only `CX`), so `soundAt` is one
+  rule application per constructor. The leaf rules reuse `xGate_rots_applyNat`,
+  `cnot_rots_applyNat` and `ccx_rots_applyNat`, composed by `seqDenote_append` and `applyMat_seq`.
+* §3 `toPPM?_denote`, by transport of `lowerGate_denote` along §2; §3b `toPPM?_magicT`, the magic-`T`
+  budget of the compiled program equals the source's `Gate.tcount`, which an erasing compiler
+  cannot satisfy.
+* §4 the vanilla-Shor modular multiplier `shorArith`, compiled, with its size shown.
+* §5 `ctrlAnc` makes quantum control total (one fresh ancilla per Toffoli), proved by
+  `applyNat_ctrlAnc`.
+
+## Fragment boundary
+
+`rots?` returns `none` on `H`, `Rz`, `measure`, `cif`, `cifPar`, `prim`, an un-inlined `call` and
+`ctrl`, and §2 carries `c.ctrlFree = true` as a hypothesis, as `applyNat_eq_toGate` does; §5's
+`ctrlAnc` is not yet threaded into `rots?`. The QPE program itself is therefore outside the
+fragment, since its body is under a `ctrl`: §4 compiles the modular multiplier, the QPE loop body
+with the control wrapper removed, a strictly smaller object.
+-/
 
 namespace FormalRV.PauliRotation
 open FormalRV.PPM.Prog
@@ -243,7 +224,7 @@ theorem foldr_bridge (off : Nat) (F : Nat → Option (List Rot)) (G : Nat → Op
           | none => simp [h k, hg, hf]
           | some g' => simp [h k, hg, hf, gateRots_shift_seq]
 
-/-! ## §2. RULE-BY-RULE SOUNDNESS.
+/-! ## §2. Rule-by-rule soundness.
 
 Standard PL discipline: **one lemma per translation rule, each with a LOCAL obligation.**  The
 rule for `seq` assumes its two subprograms are already correctly compiled and establishes the
@@ -401,7 +382,7 @@ theorem rots?_eq_toGate? (c : Circ) (hf : c.ctrlFree = true)
   soundAt c hf env aenv off
 
 
-/-! ## §3. COMPILATION CORRECTNESS — inherited from `lowerGate_denote`. -/
+/-! ## §3. Compilation correctness — inherited from `lowerGate_denote`. -/
 
 /-- The compiled PPM program, in closed form. -/
 theorem toPPM?_eq (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : ArrEnv)
@@ -459,7 +440,7 @@ theorem toPPM?_magicT (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv :
   show (gateRots (gateShift off g)).countP _ = _
   rw [gateRots_countPi8 (gateShift off g), tcount_gateShift]
 
-/-! ## §4. THE VANILLA SHOR ARITHMETIC, COMPILED. -/
+/-! ## §4. The vanilla Shor arithmetic, compiled. -/
 
 open FormalRV.Shor.Program.Gadgets (shorGadgets)
 

@@ -1,10 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 
+/-!
+# The source outcome column on a caller's graph family
+
+This module consumes the source outcome column of the readout row on a caller's graph family: it evaluates
+the prepared input at each reading (`reading_input`), proves the uniform outcome weight (`uniform`), and
+shows that on a caller's graph family every reading `m` has probability `1 / 2^W` (`graph`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Consume the source outcome column on a caller's graph family. -/
 
 namespace FormalRV.Audit.Gidney2025
 

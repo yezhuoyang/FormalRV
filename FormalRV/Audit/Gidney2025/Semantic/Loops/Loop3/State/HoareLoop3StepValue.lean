@@ -3,8 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Addr
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddBackRow
 import FormalRV.Examples.Lookup.LookupGeneric
 
-/-! Interpret the actual nested lookup/add-back expression at sufficient symbolic fuel.
-The maintained ANF and add-back evaluators supply its arithmetic meaning. -/
+/-!
+# Nested lookup and add-back expression of the third step
+
+This module interprets the actual nested lookup/add-back expression at sufficient symbolic fuel. The
+maintained ANF and add-back evaluators supply its arithmetic meaning. `addressExpr`, `lookupExpr`, `sumExpr`
+and `resultExpr` spell the expression and `fuel` its fuel; `lookup_value` and `result_value` evaluate it,
+without assuming a zero-fuel equation.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -3,9 +3,14 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 import FormalRV.Verifier.ProofGate
 
 /-!
-Shared band-readout and Fourier-normalization algebra extracted from
-`Audit.Vanilla.OutcomesOrbit`. The old names are compatibility wrappers around this owner.
-No new state, probability, or Fourier semantics are introduced.
+# Band-readout and Fourier-normalization algebra
+
+This module holds the shared band-readout and Fourier-normalization algebra: band projectors act on outer
+products through the left label (`bandProj_mul_outerOf`, `trace_outerOf_indicator`), the band probability
+of a coherent sum keeps all interference between equal physical labels (`bandReadsProb_of_sum_outer`), the
+Gram sum groups into squared fibre amplitudes (`gram_eq_fibre_normSq`), and `sqrt2_half_pow_mul` combines
+the uniform-input and Fourier normalization factors. The readout proof `OutcomesOrbit` keeps its own names
+as wrappers around these lemmas. No new state, probability, or Fourier semantics are introduced.
 -/
 
 set_option autoImplicit false

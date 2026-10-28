@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRun3
 
 /-!
-The framed `gApproxModexp` row holds at its body's lowering: the `assumes` family is the
-clean input family, the mask, the prime loop and the tail carry it through their own framed rows,
-and once every record is forgotten the state is the `ensures` family.
+# Framed approximate modexp row at its body's lowering
+
+This module proves the framed `gApproxModexp` row at its body's lowering `aCmd` (the mask, the prime
+loop and the tail, in the parsed order). The `assumes` family is the clean input family
+(`a_in_density`); the mask, the prime loop and the tail carry it through their own framed rows; and once
+every record is forgotten the state is the `ensures` family (`a_out_density`, `a_rest`). `a_blockAt`
+proves the row at one context from its callees' rows, and `a_block` and `a_row` give the block and the row
+at the body's lowering from the callees' parsed rows.
 -/
 
 set_option autoImplicit false

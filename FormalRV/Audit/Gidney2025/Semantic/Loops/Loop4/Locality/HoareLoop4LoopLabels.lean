@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepRecordConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopAdmission
 
-/-! The coherent family invariant for the fourth loop, before binding its source writer. -/
+/-!
+# Coherent family labels of the fourth loop
+
+This module gives the coherent family invariant for the fourth loop, before binding its source writer.
+`accumulator` and `label` are a member's accumulator and label and `canon` its canonical reading
+(`canon_mem`); `inputLabel_canon` and `outputLabel_canon` read the step's labels canonically, and
+`lab0_meets_output` and `lab0_off_output` relate the label to the output cells.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -56,7 +56,7 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. THE AMPLITUDE OF A RELEASE BRANCH -/
+/-! ## §1. The amplitude of a release branch -/
 
 /-- The per-branch scale of an X-basis measurement: `|±⟩` overlap. -/
 noncomputable def relAmp : ℂ := (Real.sqrt 2 / 2 : ℂ)
@@ -172,7 +172,7 @@ theorem release_kickback_cancelled_iff {ι : Type} (q : Nat) (b : Bool)
     rw [h i hi]
     cases (b && x i q) <;> rfl
 
-/-! ## §5. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROL -/
+/-! ## §5. Non-vacuity and the attributable negative control -/
 
 /-- NON-VACUITY: the `hvent` obligation is satisfiable — take `τ` to be the flag read back off the
 released wire's SOURCE.  (This witness is a function of the branch, which is why the real discharge

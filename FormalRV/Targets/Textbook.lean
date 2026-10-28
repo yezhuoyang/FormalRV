@@ -20,7 +20,7 @@ import FormalRV.Audit.Textbook.Resource.Runtime.HierarchicalRuntime
 /-!
 # Build target `FormalRV.Targets.Textbook`
 
-The textbook Shor audit: the modules of `FormalRV/Audit/Textbook` that `FormalRV.lean` listed before the target split of 2026-10-02.
+The textbook Shor audit: the modules of `FormalRV/Audit/Textbook`.
 
 Build it with `lake build FormalRV.Targets.Textbook`. It is part of `FormalRV.Targets.All`, not of the default target.
 -/

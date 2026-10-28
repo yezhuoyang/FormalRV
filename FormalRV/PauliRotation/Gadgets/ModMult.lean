@@ -1,16 +1,17 @@
-/-
-  FormalRV.PauliRotation.Gadgets.ModMult
-  ──────────────────────────────────────
-  THE MODULAR MULTIPLIER — the shift-and-accumulate constant multiplier and
-  THE in-place MCP multiplier (`modmult_MCP_gate`, the verified Shor oracle
-  building block) — compiled to Pauli rotations (`GateBridge.lean`).
-
-  The T-count theorems inherit the family's number-theoretic hypotheses
-  (`Coprime`, `Odd N`, `1 < N`, …): exactly the hypotheses under which the
-  source `tcount` theorems hold (no step constant degenerates to 0).
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
 import FormalRV.Arithmetic.ModMult.ModMultResource
+
+/-!
+# Modular multipliers compiled to Pauli rotations
+
+This module compiles to Pauli rotations, through `GateBridge`, the shift-and-accumulate constant
+multiplier `acc += (a·m) mod N` (`modMultConstRot`) and the in-place MCP multiplier
+`modmult_MCP_gate`, the building block of the verified Shor oracle (`modMultMCPRot`). The T-count
+theorems `modMultConstRot_countPi8` and `modMultMCPRot_countPi8` carry the family's
+number-theoretic hypotheses (`Coprime`, `Odd N`, `1 < N`, …), exactly those under which the source
+`tcount` theorems hold. `modMultConstRot_denote_2_15_7` and `modMultMCPRot_denote_2_15` are
+correctness instances at small sizes.
+-/
 
 namespace FormalRV.PauliRotation
 

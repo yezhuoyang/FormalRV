@@ -1,50 +1,32 @@
-/-
-  FormalRV.Examples.DJ.Parsed — **DJ's `A` AND `S` COLUMNS, PROVED AS THE PARSE.**
-
-  HEADER UPDATED 2026-08-21: `S` was STATED-not-proved (`dj_S_parsed`, a `def`) when this file
-  was written.  It is now DISCHARGED (`dj_S_parsed_holds`, §6b), and the thing that unblocked it
-  was not a DJ fact but a MISSING SHAPE in the core: an `outcomes` read is `trace (P * ρ)` and
-  therefore needs the ONE-SIDED `P * ρ = ρ`, where an `ensures` needs the conjugation
-  `P * ρ * Pᴴ = ρ`.  The tree had `prod_stabilises` for the second and NOTHING for the first.
-  `Meaning.prod_support` / `Meaning.bandReadsProb_of_support` /
-  `Bridge.bandProj_recWires_support` are that shape, and they are why `S` closed in twenty lines.
-
-  ## THE LAW THIS FILE EXISTS TO OBEY
-
-  *"You cannot define any proof obligation in Lean.  All proof obligations are parsed from the
-  `.prog` files."*
-
-  **AND UNTIL THIS FILE, NO LANE OBEYED IT FOR ANY COLUMN BUT `W`.**  `scripts/checks/check_specs_parsed.py`
-  prints one row per obligation column and every one of the 35 read `LEAN <file> := <name>`:
-  `dj_A` is a `def` at `FormalRV/QParamSpec/DJ.lean:499`, `shor_A` at `Shor.lean:667`, `lookupRdepth` at
-  `Lookup.lean:921`, and so on.  Proving a hand-written `def` proves nothing about the shipped
-  program's actual specification — it is a faithful proof of an unfaithful OBLIGATION.
-
-  ## WHAT IS DIFFERENT HERE
-
-  `dj_A_parsed` below is not a restatement of `dj_A`.  Its content comes from
-  `FormalRV/Examples/DJ/DJLegacy.prog` lines 57-58 —
-
-      assumes   {{ |0⟩_q[0, n+1) }}
-      ensures   {{ |0⟩_q[0,n) ⊗ |−⟩_q[n] }}
-
-  — read by `FormalRV/QParamSpec/QParamParser.lean`, reflected into the constant `djReq` by
-  `qparmspec_def`, and given meaning by `FormalRV/QParamSpec/QParamMeaning.specTriple`.  Delete either
-  line from the `.prog` file and this file goes RED.  That is the whole point.
-
-  ## AND THE EXISTING PROOF IS REUSED, NOT REDONE
-
-  `dj_A_holds` (`DJ.lean:2720`) is already proved.  It states a CONJUNCTION of per-band
-  stabilisations; the parse denotes ONE projector (`⊗` is `*`).  `Meaning.prod_stabilises` bridges
-  those two shapes, so the lane's proof is carried across unchanged rather than rewritten — which
-  is the only way a migration of this size is affordable.
--/
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.QParamSpec.ExprLemmas
+import FormalRV.Examples.DJ.GadgetSpec
+
+/-!
+# Deutsch–Jozsa `A` and `S` obligations proved as the parse
+
+This module states Deutsch–Jozsa's `A` and `S` obligations from the `assumes`, `ensures` and `outcomes` lines of
+`FormalRV/Examples/DJ/DJLegacy.prog`, read by the spec parser, instead of from hand-written definitions: `dj_A_parsed`
+is the parsed triple, with `dj_assumes_is_the_zero_band` and `dj_ensures_is_the_tensor_writer` pinning its two
+lines by `rfl`. `dj_A_parsed_holds` reuses the existing per-band proof `dj_A_holds` through `Meaning.prod_stabilises`,
+and the `S` column is discharged as `dj_S_parsed_holds` with the one-sided support lemmas `Meaning.prod_support` and
+`Meaning.bandReadsProb_of_support`. It also proves the `djOracle` frame obligation of `DJLegacy.spec`
+(`djOracle_preserves_minus`) and builds `djSpecParsed`, whose `A` field is the parse (`djSpecParsed_A_is_the_parse`).
+
+The rule followed here is that proof obligations are parsed from the `.prog` files and never defined in Lean:
+proving a hand-written `def` says nothing about the shipped specification. The lines
+`assumes {{ |0⟩_q[0, n+1) }}` and `ensures {{ |0⟩_q[0,n) ⊗ |−⟩_q[n] }}` are read by `QParamParser`, reflected
+into the constant `djReq` by `qparmspec_def` and given meaning by `specTriple`, so deleting either line breaks
+this module. `dj_A_holds` states a conjunction of per-band stabilisations, while the parse denotes one projector
+(`⊗` is `*`); `Meaning.prod_stabilises` bridges the two shapes. An `ensures` needs the conjugation
+`P * ρ * Pᴴ = ρ`, but an `outcomes` read is `trace (P * ρ)` and needs the one-sided `P * ρ = ρ`, which is the
+shape the two support lemmas provide.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -112,7 +94,7 @@ theorem djCtx_lookup (dim : Nat) (env : VarEnv) (s : String) (hs : s ≠ "dim") 
   rw [djCtx_lookupC dim env s hs]
   simp [toN, toI_natCast]
 
-/-! ## §2 THE `assumes` LINE DENOTES `|0…0⟩`
+/-! ## §2 The `assumes` line denotes `|0…0⟩`
 
 `{{ |0⟩_q[0, n+1) }}` writes `false` across a band of an ambient that is already all-`false`, so
 the state it denotes is the all-zeros basis vector — which is exactly the input `dj_A` uses
@@ -130,7 +112,7 @@ theorem assumes_toVec (dim : Nat) (env : VarEnv) (a : Assertion)
     funext (fun k => foldl_setAt_false_forall _ _ (fun _ => rfl) k)
   simp [Assertion.toVec, Ket.toVec, Ket.denote, Writer.denote, hfun]
 
-/-! ## §3 THE OBLIGATION — **THIS IS THE PARSE, NOT A `def`**
+/-! ## §3 The obligation — this is the parse, not a `def`
 
 Note what is NOT here: no `∀ i < n, proj i …`, no `minusProj`.  Those are `dj_A`'s words.  This
 statement's content is `djReq.assumes` and `djReq.ensures`, i.e. two lines of a `.prog` file. -/
@@ -161,7 +143,7 @@ theorem dj_ensures_is_the_tensor_writer :
       (.ketConst false (.range .q (.lit 0) (.var "n")))
       (.ketMinus (.one .q (.var "n")))) } := rfl
 
-/-! ## §4 …AND IT IS PROVED, BY REUSING THE LANE'S EXISTING PROOF -/
+/-! ## §4 …and it is proved, by reusing the lane's existing proof -/
 
 /-- A two-factor stabilisation, which is what `⊗` denotes. -/
 theorem stabilises_mul {dim : Nat} (P Q : Square dim) (ρ : DensityMat dim)
@@ -216,7 +198,7 @@ theorem dj_A_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
     subst this
     simpa [← pmProj_eq_pad] using hA2
 
-/-! ## §6 THE `S` COLUMN, ALSO AS THE PARSE
+/-! ## §6 The `S` column, also as the parse
 
 `FormalRV/Examples/DJ/DJLegacy.prog` now carries
 
@@ -254,7 +236,7 @@ noncomputable def dj_S_parsed (dim : Nat) (env : VarEnv) : Prop :=
       FormalRV.Examples.DJ.Spec.djProg).toBaseCom [] dim env 0 = some C →
         specOutcomes djReq [] 64 (djCtx dim env) dim (c_eval C (pureOf dim (fun _ => false)))
 
-/-! ## §6b …AND THE `S` COLUMN IS DISCHARGED
+/-! ## §6b …and the `S` column is discharged
 
 The route is the one §6 names, and every step is a lemma that already existed or is one line:
 
@@ -304,7 +286,7 @@ theorem dj_S_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
   obtain ⟨hn, hnd, hrd, hnr, _ha⟩ := (FormalRV.Examples.DJ.Spec.dj_W_eq dim env).mp hw
   set n := FormalRV.Examples.DJ.Spec.djN env with hnDef
   set f := FormalRV.Examples.DJ.Spec.djFinal env with hfDef
-  set ρ := FormalRV.Examples.DJ.Spec.minusAt dim n f * (FormalRV.Examples.DJ.Spec.minusAt dim n f)ᴴ with hρDef
+  set ρ := FormalRV.QParamSpec.Basis.minusAt dim n f * (FormalRV.QParamSpec.Basis.minusAt dim n f)ᴴ with hρDef
   have hchan : c_eval C (pureOf dim (fun _ => false)) = ρ :=
     FormalRV.Examples.DJ.Spec.dj_channel dim env hw C hC
   have hrb : FormalRV.Examples.DJ.Spec.djRecBase env
@@ -336,7 +318,7 @@ theorem dj_S_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
     FormalRV.Examples.DJ.Spec.trace_minusAt dim n (by omega) f]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-! ## §7 THE `resource` COLUMN — **AND DJ IS THE FIRST 5/5 LANE**
+/-! ## §7 The `resource` column — and DJ is the first 5/5 lane
 
 `FormalRV/Examples/DJ/DJLegacy.prog` now carries all five surface lines.  Its `resource` block is SIX keys:
 the five `Cost` ones (`specCostOK`) and `depth` (`specLayeringOK`, against
@@ -488,18 +470,16 @@ theorem dj_R_depth_parsed_holds (dim : Nat) (env : VarEnv)
               (FormalRV.Examples.DJ.Spec.djA env) + 5 : ℕ) : ℂ)) by push_cast; ring,
         toI_natCast]
 
-/-! ## §V WHAT THIS BINDING DOES **NOT** CLAIM
+/-! ## §V What this binding does not claim
 
-`dj_A` (`DJ.lean:499`) has THREE clauses; the parsed `ensures` expresses TWO.  The third — `A3`,
-the honesty clause that the target is *not* `|0⟩` — is a NEGATIVE claim, and no `ensures` writer can
-state one.  So `dj_A_parsed` is strictly weaker than `dj_A`, and this file BINDS the two rather
-than renaming one to the other.
+`dj_A` (`Examples/DJ/GadgetSpec.lean`) has three clauses; the parsed `ensures` expresses two.  The
+third — `A3`, the clause that the target is *not* `|0⟩` — is a negative claim, and no `ensures`
+writer can state one.  So `dj_A_parsed` is strictly weaker than `dj_A`, and this file binds the two
+rather than renaming one to the other.  `A3` would need a `.prog` line of its own to be an
+obligation, and `GRAMMAR.md` has no negative-assertion form (new spec syntax needs the owner's
+approval, rule R3). -/
 
-THE HONEST CONSEQUENCE: under the law, `A3` needs a `.prog` line of its own before it can be an
-obligation at all.  `GRAMMAR.md` has no negative-assertion form, so that is a question for the
-owner (rule R3: no new spec syntax without approval) — not something to invent here. -/
-
-/-! ## §F THE GADGET FRAME OBLIGATION — `spec djOracle:` OF `FormalRV/Examples/DJ/DJLegacy.spec`
+/-! ## §F The gadget frame obligation — `spec djOracle:` of `FormalRV/Examples/DJ/DJLegacy.spec`
 
 `djOracle` is `for 0 <= i < n: if (a >> i) % 2 = 1: CX(i, n)`.  Its `.spec` block claims the FRAME
 property — the oracle leaves wire `n` in `|−⟩` — and NOT the full phase kickback, because the
@@ -575,7 +555,7 @@ theorem djOracle_preserves_minus (dim off n a : Nat) (hd : off + n < dim)
     simp only [hb, if_false]
     simpa using hsig
 
-/-! ### §Fw THE WELD — the PARSED writer IS `minusProj`
+/-! ### §Fw The weld — the parsed writer is `minusProj`
 
 Without this the frame theorem above is a fact about a HAND-WRITTEN projector sitting BESIDE the
 spec, not a discharge OF the spec.  `the-obligation-must-BE-the-parse` is exactly this distinction. -/

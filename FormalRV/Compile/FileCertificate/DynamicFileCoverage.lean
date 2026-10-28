@@ -1,8 +1,13 @@
 import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 
-/-! Declaration-to-file coverage of the common dynamic quantum producer. The hypotheses are
-independent structural matching, signed rank validity, and finite bounds/address checks.
-No encoder, accepted structural certificate, or quantum compatibility equation is supplied. -/
+/-!
+# Declaration-to-file coverage of the dynamic quantum producer
+
+This module proves `complete`: declaration-to-file coverage of the common dynamic quantum producer. The
+hypotheses are independent structural matching, signed rank validity, and finite bounds/address checks; no
+encoder, accepted structural certificate or quantum compatibility equation is supplied.
+-/
+
 namespace FormalRV.Compile.DynamicFileCoverage
 
 open FormalRV.QParamPPM

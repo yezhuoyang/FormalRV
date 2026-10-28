@@ -1,10 +1,14 @@
 import FormalRV.QParamSpec.GateLocality
 
-/-! **A BASIS ROW'S CELL STEP DETERMINES THE GATE'S CLASSICAL ACTION.**  A `CellStep` on a
-gate command says every state supported on the `L` cells lands on the `M` cells; read at the
-pure basis state the `L` cells name, with the gate local to those cells and `M` naming the same
-wires, that is the equation `Gate.applyNat g (cells L) = cells M`.  This is what lets a BASIS row
-feed the reverse bridge (`BasisToCoherent`) for a COHERENT row about the same gate. -/
+/-!
+# Classical gate action from a basis row's cell step
+
+A `CellStep` on a gate command says every state supported on the `L` cells lands on the `M` cells. This
+module reads that fact at the pure basis state the `L` cells name: with the gate local to those cells and
+`M` naming the same wires, `applyNat_eq_of_cellStep` gives the equation `Gate.applyNat g (cells L) =
+cells M`. The helpers `cellsFn`, `cellsFn_meets` and `cellStep_meets'` build that basis state. This lets
+a basis row feed the reverse bridge in `BasisToCoherent` for a coherent row about the same gate.
+-/
 
 set_option autoImplicit false
 

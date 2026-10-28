@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.RecordCompiler.Call.CallEntryContext
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerCertificate
 
-/-! Callee entry derives fresh compiler bookkeeping from a caller cursor. The actual active
-ports and record history are retained. Resource offsets are evaluated in the caller, so a
-callee parameter cannot capture the expressions used to compute the four reservation bases. -/
+/-!
+# Callee entry state from a caller cursor
+
+This module derives fresh compiler bookkeeping for callee entry from a caller cursor (`empty`, `state`,
+`config`, `bases`, `frozen`); the actual active ports and record history are retained. Resource offsets are
+evaluated in the caller, so a callee parameter cannot capture the expressions used to compute the four
+reservation bases. `windows`, `invariant`, `floors`, `ready` and `tracked` establish the entry invariants.
+-/
+
 namespace FormalRV.Compile.CallEntryState
 
 open FormalRV.QParamPPM

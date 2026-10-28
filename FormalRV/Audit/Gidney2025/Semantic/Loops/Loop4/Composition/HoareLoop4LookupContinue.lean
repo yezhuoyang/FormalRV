@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LookupConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 
-/-! Actual lookup continuation and its record-band bounds.
+/-!
+# Lookup continuation and its record bounds
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module defines the actual lookup continuation `continuation` and its records `lookupRecords`;
+`lookup_records_bounds` shows that they lie in the step's records and below `dim`. It contains no proof that
+uses callee-body locality, and none of the claims that depended on such proofs; it does not prove the
+whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

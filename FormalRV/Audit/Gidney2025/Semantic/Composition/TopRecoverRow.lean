@@ -3,15 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRecover
 import FormalRV.Shor.EkeraHastad.RecoverEvent
 
 /-!
-`gidney2025` judged by single-shot recovery: the row `trowRec`, the parsed `gidney2025` row
-with its `outcomes` column replaced by the Ekerå–Håstad recoverable test on the same two record
-words (`recPred`, the shape `RecoverEvent.recoverableTest` of a source's `ehRecoverable` define).
+# `gidney2025` judged by single-shot recovery
 
-The record words are the ones the parsed event reads (`tBand1`, `tBand2`: the two measured
-frequencies as recorded, finding S14). On a basis index the test is `Recoverable` of the index's
-key (`rec_event_key`), so the outcome column is a bound on the program's mass of the recoverable
-event (`rec_top_outcomes_iff`), and under the paper's Assumption 2 for that event and a margin it
-holds (`rec_top_outcomes`). Everything else of the row is `trow`'s.
+This module states and proves the row `trowRec`: the parsed `gidney2025` row with its `outcomes` column
+replaced by the Ekerå–Håstad recoverable test `recPred` on the same two record words (the shape
+`RecoverEvent.recoverableTest` of a source's `ehRecoverable` define). The record words are the ones the
+parsed event reads (`tBand1`, `tBand2`: the two measured frequencies as recorded, finding S14). On a
+basis index the test is `Recoverable` of the index's key (`rec_event_key`), so the outcome column is a
+bound on the program's mass of the recoverable event (`rec_top_outcomes_iff`), and under the paper's
+Assumption 2 for that event and a margin it holds (`rec_top_outcomes`). Everything else of the row is
+`trow`'s.
 -/
 
 set_option autoImplicit false

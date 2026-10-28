@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwRow
 
+/-!
+# Parsed call and row action of `gModExpIdealLoaded` with runways
+
+This module states the `requires` of the runway `gModExpIdealLoaded` over values (`REGeom`), converts
+between the parsed `requires` and the geometry, entry bounds and packed table laws (`re_reqGeom`,
+`re_req`), and proves the parsed call and its row from the multiplications' rows (`re_parsedCall`). The
+row's marginal action is read from the row alone (`re_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

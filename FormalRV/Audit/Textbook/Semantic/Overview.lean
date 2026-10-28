@@ -1,35 +1,3 @@
-/-
-================================================================================
-  AUDIT — VANILLA SHOR (textbook order-finding, `Shor.prog`)
-================================================================================
-  MOVED HERE 2026-08-31 from `FormalRV/QParamSpec/Basis/Shor/`.  This is the
-  reference lane: the plain textbook Shor circuit, carried end to end so that the
-  layer stack (QParam → QParamPPM → QParamQEC → QParamSys) has ONE example whose
-  semantics AND resource columns are both closed, against which the paper lanes
-  (`Gidney2025`, `GidneyEkera2021`, `CainXu2026`) can be read.
-
-  THE NAMESPACES WERE **NOT** RENAMED BY THE MOVE.  Every declaration in this
-  folder still lives under `FormalRV.QParamSpec.CorpusShor` (`Proof.lean`) or
-  `FormalRV.QParamSpec.CorpusShorRow.*` (the row files) — ~17 files outside this
-  folder cite those names.  Only `CtrlDescend.lean`, whose namespace tracked its
-  path, became `FormalRV.Audit.Vanilla.CtrlDescend`.  So the MODULE path and the
-  NAMESPACE disagree here on purpose; grep the namespace, not the folder.
-
-  Contents:
-    `Shor.prog`          the artifact — 25 gadgets, 26 spec blocks, program half
-    `Proof.lean`            parse bindings (`prog_env` / `qparmspec_def` ×25) and the
-                            gadget-level `toGate?` tower
-    `WorkBandLinearity`     the work-band split every row above is stated over
-    `ControlLift`           control lifting; `ControlMatrixLift` its matrix twin
-    `EmbedOuterRelabel`     the `@ shift(off)` outer-relabel transport
-    `SlEmbedClosure`        straight-line embed closure over the above
-    `ModexpInduction`       the modular-exponentiation induction
-    `ProgramRow`            the `shor` program row, reduced to one goal
-    `RowClose`              CLOSES that row (`shor_correct`)
-    `CtrlDescend`           `Circ`-level control-removal pre-pass toward the PPM lane
-
-  Verify:  `lake build FormalRV.Audit.Vanilla`
--/
 -- Direct imports of all ten modules (detachment-proof): `RowClose` alone would
 -- already pull in eight of them, but naming each one keeps a future edit to
 -- `RowClose`'s import list from silently dropping a module out of the build.
@@ -65,6 +33,39 @@ import FormalRV.Audit.Textbook.Semantic.Composition.ChainModMulMCP
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainShor
 -- THE EIGHTH LINK: the parsed `outcomes` column (`specOutcomesOf shShorReq`) with EVERY hypothesis discharged — `hbound`/`hw`/`hterm` of `vanillaShor_outcomes_closed` were never closed before — and the modexp underneath is the CHAINED `modMulMCP` row (carries `N ≠ 2^j`; fuel `bits+2 ≤ Fs`, `2m+7 ≤ Fs`)
 import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.ChainOutcomes
+
+/-!
+# Textbook Shor semantic audit: module overview
+
+This module is the entry point of the textbook Shor reference lane: the plain order-finding circuit of
+`Shor.prog`, carried end to end so that the layer stack (QParam → QParamPPM → QParamQEC → QParamSys) has one
+example against which the paper lanes (`Gidney2025`, `GidneyEkera2021`, `CainXu2026`) can be read. It
+declares nothing; it imports every module of the lane directly, so that an edit to one module's import
+list cannot silently drop another from the build. `FormalRV.Targets.Textbook` imports it.
+
+## Contents
+
+- `Proof`: parse bindings (`prog_env`, `qparmspec_def`) of `Shor.prog` (25 gadgets, 26 spec blocks) and the
+  gadget-level rows and `toGate?` tower.
+- `WorkBandLinearity`: the work-band split the `shor` row is stated over.
+- `ControlLift` and `ControlMatrixLift`: control lifting, and its matrix twin.
+- `EmbedOuterRelabel` and `SlEmbedClosure`: the `@ shift(off)` outer-relabel transport and the
+  straight-line fragment closed under `.embed`.
+- `ModexpInduction`: the modular-exponentiation induction.
+- `ProgramRow` and `RowClose`: the `shor` program row, reduced to one goal and closed (`shor_correct`).
+- `RequiresDecode`: the row's precondition decoded from the parsed `requires`.
+- `OutcomesOrbit`, `OutcomesClose` and `ChainOutcomes`: the `outcomes` column.
+- `CtrlDescend`: the `Circ`-level control-removal pre-pass toward the PPM lane.
+- `ChainAdder` through `ChainShor`: the chained rows, each proved from its callees' parsed rows.
+
+## Namespaces
+
+The declarations live under `FormalRV.QParamSpec.CorpusShor` (`Proof` and the chained rows) or
+`FormalRV.QParamSpec.CorpusShorRow.*` (the row modules); `CtrlDescend` uses
+`FormalRV.Audit.Vanilla.CtrlDescend`. The module path and the namespace therefore differ; search by
+namespace, not by folder.
+-/
+
 -- THE CHAIN GATE: `#chain_gate` on both top theorems — build FAILS if either stops citing a parsed block / a link, or starts citing a legacy bypass (`shor_correct`, `modmult_MCP_gate_apply_encode`, …)
 -- THE LINK GATES: `#chain_gate` on all EIGHT intermediate links (adder → condAdd → condSub →
 --   cAddModN → modMulConst → modMulInPlace → modMulMCP → the `mcpGateAction` bridge), so a

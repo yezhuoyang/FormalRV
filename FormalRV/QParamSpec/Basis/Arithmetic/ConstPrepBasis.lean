@@ -1,23 +1,14 @@
-/-
-  FormalRV.QParamSpec.Basis.ConstPrepBasis — **THE CONSTANT-MASK PREP, SHARED.**
-
-  `cPrepConst` and `cPrepMasked` are BYTE-IDENTICAL in `CainXu2026.prog` and
-  `GE2021.prog`, and BOTH papers' `mulInPlaceConst` / `mulFromLowConst` reach `cPrepMasked`
-  through `ctrlAddConst`.  A paper lane must never import another paper lane, so the part that does
-  not mention a gadget table lives here.
-
-  WHAT IS HERE: the two FOLD identities (`m` trips of a masked flip xor in the mask's low `m`
-  bits — unconditional, and control-gated), the CELL lowering (which mentions no gadget table at
-  all: the cell is an `ite` over two leaves), and the LOOP lowering over an arbitrary `genv` with
-  the one call-unfolding `rfl` as a hypothesis.
-
-  THE `if` MUST BE SPLIT BEFORE `elab_ite`.  `(if p then a else b).toBaseCom` is NOT `rfl`-equal
-  to `if p then a.toBaseCom else b.toBaseCom` at a symbolic `p`; do the `by_cases` FIRST.  That is
-  quoted from the row that discovered it, not rediscovered.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# Shared constant-mask preparation
+
+This module proves the parts of `cPrepConst` and `cPrepMasked`, which `CainXu2026.prog` and `GE2021.prog`
+share, that mention no gadget table. `constFlip_fold_eq` and `ctrlFlip_fold_eq` show that `m` trips of a
+masked flip XOR in the low `m` bits of the mask, unconditionally or gated by a control. The cell and loop
+lowerings are stated over an arbitrary gadget environment, with the call unfolding as a hypothesis
+(`cPrepConst_lower_gen`, `cPrepMasked_lower_gen`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -31,7 +22,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE TWO FOLD IDENTITIES -/
+/-! ## §1 The two fold identities -/
 
 /-- **`m` TRIPS OF A CONSTANT-MASKED FLIP XOR IN THE MASK'S LOW `m` BITS.**
 
@@ -156,7 +147,7 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
           cases d <;> simp [(by simpa using hc : Nat.testBit cst M = false)]
         · rw [hb j hjM]
 
-/-! ## §2 THE LOWERINGS
+/-! ## §2 The lowerings
 
 The CELL lowering mentions no gadget table — the cell is an `ite` over two leaves — so it is
 stated once, unconditionally.  The LOOP lowering does need one `rfl` about a particular table (that
@@ -247,5 +238,3 @@ theorem cPrepMasked_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlIdx ad
     (fun k => cPrepMasked_cell_lower_gen genv dim ctrlIdx addBase cst k F env venv) n
 
 end FormalRV.QParamSpec.BasisConstPrep
-
--- reparse-2026-08-29

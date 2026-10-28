@@ -1,5 +1,18 @@
-/- PhaseKickback — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QPE.PhaseKickback.ShiftedCascade
+
+/-!
+# Data-side `pad_u` factorization through `kron_vec`
+
+This module, part 2 of `PhaseKickback`, proves the index identity
+`padEquiv_combined_eq_kron_combine` and from it that a single-qubit gate on the shifted data
+register acts on a basis Kronecker state through the data factor alone
+(`pad_u_shifted_kron_basis_factors`). With the basis decomposition `vec_eq_sum_basis` and linearity
+it extends this to a basis control vector and any data state, for `pad_u`, for `pad_ctrl` and for
+whole shifted circuits (`pad_u_shifted_kron_basis_control_vec`,
+`pad_ctrl_shifted_kron_basis_control_vec`, `uc_eval_map_qubits_shift_kron_basis_control_vec`). It
+concludes that a data-register eigenstate of `f` gives an eigenstate of the shifted oracle with the
+same eigenvalue (`lifted_oracle_eigen_on_kron_basis_control_vec`).
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

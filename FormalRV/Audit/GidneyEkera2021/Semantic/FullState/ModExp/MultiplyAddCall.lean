@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddRow
 
+/-!
+# The `requires` and layout of `gMultiplyAddRwLoaded`
+
+This module states the `requires` of the multiply-add pass `gMultiplyAddRwLoaded` over values (`MAGeom`,
+with the body's inline record stride `maStrN`), derives the pass's layout with the target in the other
+register (`ma_lay`) and window `k`'s `requires` (`ma_lwGeom`), and defines the pass's table offset for
+window `k` (`maOE`, `maO_reads`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

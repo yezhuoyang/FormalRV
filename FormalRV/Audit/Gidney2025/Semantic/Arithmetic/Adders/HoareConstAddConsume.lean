@@ -1,10 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Constant-adder row on a parent's superposition
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module reads the placed constant-adder rows on a parent's superposition. It re-indexes a superposition
+so that the amplitudes of a fiber add (`superOf_reindex`, `superOf_congr_amp`), defines the fiber amplitude
+`fiberAmp`, shows that the leaf's family at that amplitude is the parent's superposition (`amplitude_fiber`,
+`prepared_input`, `prepared_output`), applies the placed row to it (`row_on_superposition`), and states the
+clauses on the row constants and what the placed body avoids (`placed_const`, `placed_masked`). The caller
+proofs that used a callee body or callee-body locality are not in this module; their composition is to be
+rebuilt through the parsed pre/postconditions.
 -/
 
 set_option autoImplicit false
@@ -24,7 +29,7 @@ open ResourceProof (gDefs)
 open HoarePrepCallCells (prepGate)
 open HoareConstAddCoherent
 
-/-! ## §1 RE-INDEXING A SUPERPOSITION: THE AMPLITUDES OF A FIBER ADD -/
+/-! ## §1 Re-indexing a superposition: the amplitudes of a fiber add -/
 
 theorem superOf_reindex {ι κ : Type} [DecidableEq κ] (dim : Nat) (S : Finset ι) (T : Finset κ)
     (α : ι → ℂ) (F : ι → Nat → Bool) (G : κ → Nat → Bool) (canon : ι → κ)
@@ -46,7 +51,7 @@ theorem superOf_congr_amp {ι : Type} (dim : Nat) (S : Finset ι) (α β : ι �
   refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
   rw [h x hx, h y hy]
 
-/-! ## §2 THE FIBER AMPLITUDE -/
+/-! ## §2 The fiber amplitude -/
 
 /-- the parent's amplitudes summed over the members carried to one leaf index -/
 noncomputable def fiberAmp (masked : Bool) (dim : Nat) {ι : Type} (S : Finset ι) (α : ι → ℂ)
@@ -76,7 +81,7 @@ theorem amplitude_fiber (masked : Bool) (c : Ctx) (dim W : Nat) {ι : Type} (S :
     simp [amplitude, ampCtx, Ctx.lookupAmp]
   rw [this, fiberAmp_encode masked dim W S α canon hcan p hp]
 
-/-! ## §3 THE LEAF'S FAMILY AT THE FIBER AMPLITUDE IS THE PARENT'S SUPERPOSITION -/
+/-! ## §3 The leaf's family at the fiber amplitude is the parent's superposition -/
 
 theorem prepared_input (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
     (hv : Values c dim off W cb d flag) (h : LayoutAt masked dim off W cb flag)
@@ -126,7 +131,7 @@ theorem prepared_output (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag
       (contextI_values masked (ampCtx c g) dim off W cb d flag hvc (canon i)) h _ _ _
       (contextI_z _ _ _) (contextI_x _ _ _) (fun hm ↦ by subst hm; exact contextI_s _ _) hp.1]
 
-/-! ## §4 THE PLACED ROW ON A PARENT'S SUPERPOSITION -/
+/-! ## §4 The placed row on a parent's superposition -/
 
 /-- the row's clause at the fiber amplitude reads the parent's state after the call off the
 row's `ensures`; the conclusion forgets any list `rs` containing the leaf's record band -/
@@ -172,7 +177,7 @@ theorem row_on_superposition (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d
   rw [← forgetRest_absorb_subset dim rsRow rs hsub hfit, hE,
     forgetRest_absorb_subset dim rsRow rs hsub hfit]
 
-/-! ## §5 THE CLAUSES ON THE ROW CONSTANTS, AND WHAT THE PLACED BODY AVOIDS -/
+/-! ## §5 The clauses on the row constants, and what the placed body avoids -/
 
 /-- the constant adder's clause at its placement, on the bound row constant -/
 theorem placed_const (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)

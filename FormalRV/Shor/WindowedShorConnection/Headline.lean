@@ -1,6 +1,14 @@
-/- WindowedShorConnection — Â§9 windowed multiplier family + HEADLINE Shor bound.
-   Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.Multiplier
+
+/-!
+# The windowed multiplier family and the Shor success bound
+
+This module proves that the full windowed in-place gate is well-typed at `bits + anc`
+(`windowedInplaceModMulGate_wellTyped`), defines the QPE family `windowedModMulFamily`, whose
+iterate `i` multiplies by `a^(2^i)` modulo `N`, and proves `windowed_shor_correct`: with this family
+Shor's algorithm succeeds with probability at least `κ/(log₂ N)⁴`, with no further hypothesis on the
+multiplier.
+-/
 
 namespace FormalRV.Arithmetic.WindowedShorConnection
 

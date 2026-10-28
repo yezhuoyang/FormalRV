@@ -1,11 +1,19 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.CarryClearanceBackbone
-  BACKBONE (part 4/4): the arbitrary-n cascade carry-clearance inductions and the
-  headline `gidney_adder_full_faithful_no_measurement_patched_clears_carries`,
-  plus the trailing patched=unpatched / unpatched-frame / update-commute helpers.
-  Builds on `PatchedCarryLemmas`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.PatchedCarryLemmas
+
+/-!
+# Carry clearance of the patched Gidney adder for arbitrary width
+
+This module proves by induction that the patched reverse cascades clear the carry register:
+`patched_propagation_reverse_cascade_clears_carries` for the propagation cascade and
+`patched_full_reverse_cascade_clears_carries` for the full reverse cascade. The headline
+`gidney_adder_full_faithful_no_measurement_patched_clears_carries` states that the patched full adder on
+`adder_input_F (n + 2) a b` leaves every `carry_idx i` with `i ≤ n + 1` false. It also proves that each
+patched step agrees with its unpatched step off the patched carry
+(`patched_interior_reverse_eq_unpatched_at_non_ci` and its first and last variants), frame lemmas for the
+unpatched steps, and commutation lemmas such as
+`unpatched_propagation_reverse_commute_update_at_c_above` showing that the unpatched cascade commutes with
+an update at a carry above its range. It builds on `PatchedCarryLemmas`.
+-/
 
 namespace FormalRV.Arithmetic
 open FormalRV.Framework

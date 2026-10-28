@@ -1,9 +1,18 @@
 import FormalRV.Compile.Lowering.Walk.Choice.ChoiceSpine
 
-/-! Recursive parameter-choice arms. Both arms compile against the incoming bindings and
-successive allocation bands; nested choices receive successive names and retain their loops.
-Embeddings recurse through choices; runtime guards without choices use the hierarchical compiler.
-General loops, retained calls and recursive choices under runtime guards remain unsupported. -/
+/-!
+# Recursive parameter-choice lowering
+
+This module defines lowering of recursive parameter-choice arms: the `Output` tree with its program, action
+tree, budget and conditions, the executable `lower`, the derivation `Lowered` and its constructor `derive`.
+Both arms compile against the incoming bindings and successive allocation bands; nested choices receive
+successive names and retain their loops. Embeddings recurse through choices; runtime guards without choices
+use the hierarchical compiler. General loops, retained calls and recursive choices under runtime guards are
+unsupported. `Output.decoding` with `loop_decoding` decodes the output, and `Lowered.ordered`,
+`Output.conditions_transport`, `fresh_transport`, `Output.tree_embedded` and `selected_spine` give its
+structural and transport facts.
+-/
+
 namespace FormalRV.Compile.RecursiveChoice
 
 open FormalRV.QParamPPM

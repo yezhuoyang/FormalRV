@@ -4,11 +4,17 @@ import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Codes.LiftedProduct.LP20BasisImport
 import FormalRV.QEC.Codes.LiftedProduct.LPProcBasisImport
 
-/-! Source-to-code association, including every signed check and logical representative.
-Registry names denote the existing code constructions/data, not merely their [[n,k,d]].
+/-!
+# Source-to-code association
+
+This module associates a source with its QEC code, including every signed check and logical representative.
+Registry names (`registry`: surface, hex and lifted-product codes) denote the existing code constructions
+and data, not merely their `[[n,k,d]]`. Source declarations override registry entries, and headerless CLI
+input selects Surface `d = 3` (`resolve`). `check` is sound (`check_sound`: the target declares exactly the
+resolved code), with `merged_unique`, `declared_exact`, `declared_preserved` and `checked_declared_unique`.
 This is identity certification; code validity, distance and basis validity are separate claims.
-Source declarations override registry entries. Headerless CLI input selects Surface d=3.
 -/
+
 namespace FormalRV.Compile.CodeSelection
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Codes.Surface

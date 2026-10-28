@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordCollection
 import Mathlib.Data.List.Perm.Basic
 
-/-! Relate the executed interleaved record order to the source's packed record order. -/
+/-!
+# Executed and packed saved-record orders of the third loop
+
+This module relates the executed interleaved record order to the source's packed record order. `chronological`
+is the executed order, and `chronological_perm` shows that it is a permutation of the packed order, with
+`chronological_length`, `chronological_nodup` and `chronological_fit`.
+-/
 
 set_option autoImplicit false
 

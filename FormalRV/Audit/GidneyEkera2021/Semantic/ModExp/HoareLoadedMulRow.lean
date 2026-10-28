@@ -9,16 +9,15 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 
-/-! **GE2021's `gMultiplicationRwLoaded` ROW (both windowed passes of one multiplication step)
-AS A `Block`.**  Port of `HoareLoadedPassRow` with the two-pass channel
-(`HoareLoadedComposition.parsed_multiplication_channel`) and the source's `geMulP`/`geMulW`
-    values.  The row is a full-register coherent family (`Σ z e x y`, every wire named) with a
-measured record band.  Its `Block` is the density statement on the exact prepared input
-(`PreparedAt.block_of_full_input`): the parsed pass command's channel is the maintained
-`HoareLoadedPass.parsed_pass_channel` (the fold of the loaded cells), the per-term action is
-`HoareLoadedLoop.loaded_fold_values`, and the `ensures` family is reached after forgetting the
-fresh record band (`forgetRest_normalized_mix`).  The writer normal form follows
-`HoareLoadedModExpWriters` with the pass row's own band endpoints. -/
+/-!
+# Layout of GE2021's `gMultiplicationRwLoaded` row
+
+This module states the band endpoints of GE2021's `gMultiplicationRwLoaded` row (both windowed passes of
+one multiplication step) — `zoneStop`, `exponentStop`, `recordStop` — and `Layout`, the geometry its
+`requires` states. `Layout.family` shows that every member of the row's full-register family
+(`Σ z e x y`, every wire named) meets that layout. The sections for the row's superposition, normal
+form, pass action and `Block` hold no declarations in this module.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -47,12 +46,6 @@ open HoareLoadedStateValue (passSumN updateN mulPN mulWN)
 open HoareLookupAddWriters (rangeValue_at rangeZero_at)
 open HoareSourceLayoutValue (registerWidth windowWidth zone_stride_value)
 
-/-! ## §0 The parsed row -/
-
-/-! ## §1 The family as a superposition -/
-
-/-! ## §2 The tensor's pointwise normal form -/
-
 /-! ## §3 The supported layout and the writers' values -/
 
 def zoneStop (v : String → Nat) : Nat :=
@@ -77,10 +70,6 @@ structure Layout (v : String → Nat) : Prop where
   records_fit : recordStop v ≤ v "dim"
   word_fit : v "W" ≤ v "bits"
 
-/-! ## §4 The input family is ready for the pass channel -/
-
-/-! ## §5 The pass acts on the exact input tensor -/
-
 /-! ## §6 Records are excluded from the output; every wire is named by the input -/
 
 open HoareLoadedModExpWriters (familyValues family_lookup)
@@ -102,9 +91,5 @@ theorem Layout.family (v : String → Nat) (h : Layout v) (z e x y : Nat) :
   · simpa [familyValues] using hcr
   · simpa [familyValues, recordStop] using hdim
   · simpa [familyValues] using hW
-
-/-! ## §7 The parsed `requires` -/
-
-/-! ## §8 The row, its `Block`, and the parsed call -/
 
 end FormalRV.Audit.GidneyEkera2021.HoareLoadedMulRow

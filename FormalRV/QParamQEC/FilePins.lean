@@ -1,27 +1,20 @@
-/-
-  FormalRV.QParamQEC.FilePins
-  ───────────────────────────
-  **THE DERIVED CONTROL FLOW, CHECKED — because everything else rests on it.**
-
-  `File.lean` claims two things that are not obvious and, if wrong, would be wrong *quietly*:
-
-  1. `ltI`/`leI`/`eqI`/`notI` are Iverson brackets over TRUNCATED subtraction — they return `1` or
-     `0` and nothing else, at every argument.  A bracket that returned `2` somewhere would make
-     `if g: A` run the body twice and charge twice, with no error anywhere.
-  2. `iteProg` and `callProg` cost what they are supposed to: `cost (if g: A) = g * cost A`, and a
-     call costs its body with the formals bound.
-
-  **A GUARD THAT IS NEVER SEEN TO REFUSE CHECKS NOTHING.**  Every positive here is paired with
-  the negative that would fire if the definition drifted.
--/
 import FormalRV.QParamQEC.File
 import FormalRV.QEC.Kernel.Resource
+
+/-!
+# Checks for the derived control flow of `.qec` files
+
+This module checks the desugaring in `File.lean` on which `.qec` costs rest. The Iverson brackets `ltI`,
+`leI`, `eqI` and `notI` return only `0` or `1` over an exhaustive window, the cost laws give
+`cost (if g: A) = g * cost A`, and a call costs its body with the formals bound. Every positive check is
+paired with a negative one that fires if the definition drifts.
+-/
 
 namespace FormalRV.QParamQEC.File
 
 open FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.PPM.Prog
 
-/-! ## §1. THE TRUTH TABLES, EXHAUSTIVELY OVER A WINDOW.
+/-! ## §1. The truth tables, exhaustively over a window.
 
 `decide` over `0 ≤ x, y < 8` is 64 cases per bracket — enough to catch a sign slip, an off-by-one
 and a monus mistake, which is every way these can be wrong. -/
@@ -87,7 +80,7 @@ what stops it. -/
 #guard Resource.progMerges (E 0) (.forRange "#k" (.lit 0) (.sub (.lit 7) (.lit 3)) oneMerge) == 4
 #guard Resource.progMerges (E 0) (iteProg 3 (ltI (.lit 3) (.lit 7)) oneMerge .skip) == 1
 
-/-! ## §3. A CALL COSTS ITS BODY, WITH THE FORMALS BOUND.
+/-! ## §3. A call costs its body, with the formals bound.
 
 `sumOver s 1 f = f s`, so a one-trip loop is a binder and nothing else. -/
 

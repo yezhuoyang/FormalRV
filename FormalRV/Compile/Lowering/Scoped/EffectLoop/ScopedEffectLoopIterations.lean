@@ -2,9 +2,16 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopBodyReentry
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopBinderContext
 import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopIterations
 
-/-! Writing and preparing scoped loop bodies reenter through their inferred effect mask.
-The accepted body constructs every exit branch; idempotent masking restores the next body's
-imports, and resource ordering advances the iteration without losing active cursor history. -/
+/-!
+# Iterations of writing and preparing scoped loop bodies
+
+This module lets writing and preparing scoped loop bodies reenter through their inferred effect mask: the
+accepted body constructs every exit branch (`step`, `histories`), idempotent masking restores the next body's
+imports (`start`, `ports_restored`, `records_restored`), and resource ordering advances the iteration without
+losing active cursor history. `step_placed`, `step_placed_context`, `histories_placed` and
+`histories_placed_context` are the placed variants.
+-/
+
 namespace FormalRV.Compile.ScopedEffectLoopIterations
 
 open TranslationValidation (Environment)

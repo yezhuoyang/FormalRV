@@ -2,8 +2,15 @@ import FormalRV.Compile.Register.Inventory.InventoryLogicalResourceChart
 import FormalRV.Compile.Register.Cursor.CursorShadowDelivery
 import FormalRV.Compile.Register.Logical.LogicalSubsystemReset
 
-/-! The inventory-aware signed service resets the exact full logical resource wires. Its
-source-facing state uses the canonical slot-zero order, including the joint CCZ state. -/
+/-!
+# Inventory-aware signed service reset
+
+This module proves that the inventory-aware signed service resets the exact full logical resource
+wires. Its source-facing state uses the canonical slot-zero order (`originalIndex`), including the
+joint CCZ state. `logical_partition` and `extended_partition` relate the partitions, and `reset` and
+`reset_chart` state the reset law.
+-/
+
 namespace FormalRV.Compile.InventoryServiceReset
 
 open AddressedPauliMatrix TranslationValidation PreparationExecution SystemTensorEmbedding

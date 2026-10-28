@@ -1,43 +1,39 @@
-/-
-  FormalRV.QParamSpec.QParamAst — **`FormalRV/QParamSpec/QParam/GRAMMAR.md` §6 (STATE ASSERTIONS) AND §7 (THE SURFACE),
-  AS DATA, WITH ONE INTERPRETER EACH.**
-
-  Layer 2 of the spec language.  Layer 1 is `FormalRV/QParamSpec/QParamExpr.lean` (§1's numeric tower
-  and §2's logic); this file adds the two things that had NOTHING behind them: the 408 kets / 270
-  `⊗`s / 220 `{{ … }}` assertions of §6, and the five surface lines of §7.
-
-  ## §6 IS LAYERED, AND THE LAYERING IS LOAD-BEARING
-
-  The grammar does not define `⊗` on states.  It defines it on WRITERS:
-
-  > `⊗` is legal **between writers only**, on **disjoint** bands.  A writer denotes a band-writing
-  > function, so `⊗` is composition — no Kronecker product exists in this repo for arbitrary bands.
-  > Two superpositions cannot be `⊗`-ed; write the double sum.
-
-  So the three levels are DIFFERENT TYPES here, exactly as they are in the grammar — `Band`,
-  `Writer`, `Ket` — and `⊗` lives on `Writer` alone.  Collapsing them into one type would make
-  `superposition ⊗ superposition` writable, which is the thing the grammar forbids and which no
-  Kronecker product in this repo could interpret.
-
-  ## THE DENOTATION
-
-  A writer denotes `BasisFn → Superposition`: given the ambient basis assignment it returns a
-  formal superposition, because `|+⟩` and `|−⟩` are PRIMITIVE writers (§6) that return two terms,
-  not one.  They were previously called "sugar" for a `ket`, which made `writer ⊗ |−⟩`
-  ungrammatical and ruled out the phase-kickback idiom at 7 sites; they are primitive here.
-
-  **BIT ORDER IS LSB-FIRST, FOR EVERY BAND FORM** (§6): `|x⟩_q[a,b)` gives bit 0 to wire `a`,
-  and `|x⟩_q[lo,hi : s)` gives bit `j` to wire `lo + s*j`.  The strided case was previously
-  undefined, which left every strided ket in `MeasAdder` and `Gidney2025` ambiguous.
--/
 import FormalRV.QParamSpec.QParam.QParamExpr
+
+/-!
+# State assertions and spec blocks of the spec language
+
+This module is layer 2 of the spec language: the state assertions of `GRAMMAR.md` §6 and the five surface
+lines of §7, as data with one interpreter each. Basis states are `BasisFn` and bands `Band` (with
+`Band.wires`); writers `Writer` denote band-writing functions (`Writer.denote`), and `⊗` exists only
+between writers; kets `Ket` (with `Ket.denote`) build sums and scalings, and an `Assertion` is a ket with
+an optional error bound and classical conjuncts. The surface is the spec block `SpecBlock` with its
+`resource` keys (`ResKey`, `Resource`) and `Outcomes`, read by `SpecBlock.pre` under `underBinders`, and
+`Writer.wires`, `Ket.wires` and `Assertion.wires` give the wires an assertion names. Layer 1 is
+`QParamSpec/QParam/QParamExpr.lean` (the numeric tower and logic of `GRAMMAR.md` §1 and §2).
+
+## The layering of §6
+
+The grammar defines `⊗` on writers, not on states: it is legal between writers only, on disjoint
+bands, and denotes composition, since no Kronecker product exists in this repo for arbitrary bands.
+`Band`, `Writer` and `Ket` are therefore different types and binary `⊗` (`Writer.tensor`) is a writer
+constructor, so two superpositions cannot be tensored (write the double sum instead). The indexed
+`Ket.tensorIx` is the iterated `Writer.tensor` and adds no new notion of state.
+
+## Denotation and bit order
+
+A writer denotes `BasisFn → Superposition`, because `|+⟩` and `|−⟩` are primitive writers
+(`Writer.ketPlus`, `Writer.ketMinus`) returning two terms per wire, which keeps `writer ⊗ |−⟩` (the
+phase-kickback idiom) grammatical. Bit order is LSB-first for every band form: `|x⟩_q[a,b)` gives
+bit 0 to wire `a`, and `|x⟩_q[lo,hi : s)` gives bit `j` to wire `lo + s*j`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.QParamSpec
 
-/-! ## §0 CARRIERS -/
+/-! ## §0 Carriers -/
 
 /-- A computational-basis assignment.  Wires and record slots share ONE index space, which is the
     repo's own convention (`records-are-zero-based-and-private-per-gadget`). -/
@@ -98,7 +94,7 @@ noncomputable def Band.wires (de : DefEnv) (fuel : Nat) (c : Ctx) : Band → Lis
       (List.range (toN (SExpr.evalF de fuel c count))).map (fun k : Nat ↦
         origin + toN (SExpr.evalF de fuel (c.withVar index (k : ℂ)) position))
 
-/-! ## §2 WRITERS — `GRAMMAR.md` §6.  `⊗` LIVES HERE AND NOWHERE ELSE. -/
+/-! ## §2 Writers — `GRAMMAR.md` §6.  `⊗` lives here and nowhere else. -/
 
 inductive Writer where
   /-- `|e⟩_band` — the LSB-first binary expansion of `e` across the band's wires -/
@@ -199,31 +195,24 @@ noncomputable def Ket.denote (de : DefEnv) (fuel : Nat) : Ctx → Ket → BasisF
 
 /-- `assert ::= {{ ket }}`, optionally `within ||.|| <= e`.
 
-## WHY `err` EXISTS — THE OBLIGATION USED TO BE STRONGER THAN THE TEXT IT CAME FROM
+## Why `err` exists
 
-Until 2026-08-25 this structure had ONE field, and `SpecParse.semanticLines` CUT the
-`within ||.|| <= e` suffix off a `.qppm` `ensures` line before `parseSpecBlock` ever saw it (it is an
-appended suffix, and `parseAssertion` requires the line to close on `}}`).  So an artifact that said
+`err` carries the `within ||.|| <= e` suffix of a `.qppm` `ensures` line, such as
 
     ensures {{ … }}  within ||.|| <= (n·synthEps[j+1])
 
-became a block asserting the EXACT ket, and `Obligation.ppmSpecSat` over it demanded an exact
-triple.  ⇒ every approximate unit carried an obligation STRICTLY STRONGER than its own source, and
-`¬ ppmSpecSat` for `rzLadder`/`rungCell` refuted the exact READING rather than the artifact's claim.
-There was nowhere to put the bound: `assertion_has_no_error_term` proved two assertions agreeing on
-their ket were EQUAL.
+Without it the block would assert the exact ket, and `Obligation.ppmSpecSat` over it would demand
+an exact triple — an obligation strictly stronger than the unit's own source, so that, for
+example, `¬ ppmSpecSat` for `rzLadder`/`rungCell` would refute the exact reading rather than the
+artifact's claim.  `none` is "exact", and the field defaults to it, so every `{ ket := … }`
+construction site means an exact claim.
 
-`none` is "exact", and the field DEFAULTS to it — so all 178 existing `{ ket := … }` construction
-sites (measured; zero positional `Assertion.mk`) are unchanged, and no already-proved row moves.
-
-**CARRYING THE BOUND IS NOT THE SAME AS CHECKING IT.**  `Meaning.specTriple`'s two arms are
-EQUALITIES; an approximate claim needs a NORM on `DensityMat`, which this layer does not have.  So
-this field is presently PARSED AND CARRIED and **not yet consumed** — exactly the split
-`Obligation.lean` already draws for `outcomes`.  Nothing may read a green row as evidence that an
-error bound was verified.
-And the bound must end up REAL-valued: `SynthError.nat_bound_unsound_or_trivial` proves an ℕ
-reading is either unsound (`0`, below the true error) or trivial (`≥ 1`, above the operator-norm
-diameter), with nothing in between. -/
+Carrying the bound is not the same as checking it.  `Meaning.specTriple`'s two arms are
+equalities; an approximate claim needs a norm on `DensityMat`, which this layer does not have, so
+a green `specTriple` row is not evidence that an error bound was verified.  The bound must be
+real-valued: `SynthError.nat_bound_unsound_or_trivial` proves an ℕ reading is either unsound (`0`,
+below the true error) or trivial (`≥ 1`, above the operator-norm diameter), with nothing in
+between. -/
 structure Assertion where
   ket : Ket
   /-- the `within ||.|| <= e` bound, if the source line carried one.  `none` = an EXACT claim. -/
@@ -241,7 +230,7 @@ structure Assertion where
   creg : List (Band × SExpr) := []
   deriving Repr, Inhabited, Lean.ToExpr
 
-/-! ## §4 THE SURFACE — `GRAMMAR.md` §7, EXACTLY FIVE LINES -/
+/-! ## §4 The surface — `GRAMMAR.md` §7, exactly five lines -/
 
 /-- The ten `resource` keys.  ONE KEY, ONE METRIC (§7): `depth:` is total-operation ASAP depth,
     `toffdepth:` is Toffoli-layer depth, `width:` is max layer width, `qubits:` is a COUNT of
@@ -290,7 +279,7 @@ structure SpecBlock where
   given    : Option (Band × SExpr) := none
   deriving Inhabited, Lean.ToExpr
 
-/-! ## §5 THE ONE INTERPRETER FOR A SPEC BLOCK
+/-! ## §5 The one interpreter for a spec block
 
 There is exactly one function from `SpecBlock` to `Prop`, and it is this one.  Every column of
 `GadgetSpec` must be a projection of it, never a Lean restatement — that is the law this whole
@@ -310,22 +299,16 @@ noncomputable def underBinders (de : DefEnv) (fuel : Nat) :
 noncomputable def SpecBlock.pre (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) : Prop :=
   underBinders de fuel b.binders c (fun c' => SProp'.holds de fuel c' b.requires)
 
-/-! ## §5 THE WIRES AN ASSERTION **NAMES** — the primitive the `none` arm was missing
+/-! ## §5 The wires an assertion names — the primitive the `none` arm needs
 
-**WHY THIS EXISTS.**  `specTriple`'s `| none =>` arm is a FULL `dim`-wide density equality, and
-`Assertion.toVec` pads every UNNAMED wire with `|0⟩`.  A MEASURING block leaves a MIXTURE on its
-record band, so that equality is FALSE of it — not hard, false.  Confirmed numerically on
-`primer`'s `gadgetPaper` (2026-08-24): the DATA marginal matches the target exactly at
-`n = 1,2,3` for real and complex `α`, while the record wire comes back maximally mixed
-(`diag = [0.5, 0.5]`); a control reading `Rz(d+i,0)` as the identity instead of `Z` breaks the
-data marginal too, so the block's kickback cancellation is sound and it is the OBLIGATION that is
-wrong.  `QParamMeaning.lean` says the same in terms — it keeps `specTripleTooStrong` as a negative
-example, gives DJ as the identical evidence, and states the intent: *"A KET NAMES A BAND, AND A KET
-ASSERTION CONSTRAINS ONLY THAT BAND."*  The fix it points at, `specTripleStabilises`, was never
-written.
+`specTriple`'s `| none =>` arm is a full `dim`-wide density equality, and `Assertion.toVec` pads
+every unnamed wire with `|0⟩`.  A measuring block leaves a mixture on its record band, so that
+equality is false of it — not hard, false.  On `primer`'s `gadgetPaper` the data marginal matches
+the target exactly at `n = 1,2,3` for real and complex `α`, while the record wire comes back
+maximally mixed (`diag = [0.5, 0.5]`); `QParamMeaning.lean` keeps `specTripleTooStrong` as the
+negative example.  A ket names a band, and a ket assertion constrains only that band.
 
-**THE FIRST THING THE FIX NEEDS IS THIS FUNCTION**, under every candidate design: to say
-"stabilised on the wires the assertion names, free elsewhere" you must be able to COMPUTE that set.
+To say "stabilised on the wires the assertion names, free elsewhere" one must compute that set.
 `Band.wires` (§1) gives it for a band; these lift it to a writer and to a general ket.  Nothing
 here changes any existing meaning — it is additive, and `specTriple` is untouched. -/
 

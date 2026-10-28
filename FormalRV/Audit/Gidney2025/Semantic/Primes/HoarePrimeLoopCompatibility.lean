@@ -2,8 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Power
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeReduction
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeAdmission
 
-/-! Discharge the prime loop's parsed reduction/exponentiation compatibility law.
-The recurrence meanings are proved independently and joined at the source boundary. -/
+/-!
+# The prime loop's reduction/exponentiation compatibility law
+
+This module discharges the prime loop's parsed reduction/exponentiation compatibility law. The recurrence
+meanings are proved independently and joined at the source boundary: `source_compatibility` shows that the
+nested source expressions agree at every admitted input exponent, and `compatibility_of_top` discharges the
+caller clause `compatibilityClause` from the canonical top guard, which states the clause itself in its
+per-prime conjunct.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000
@@ -99,9 +107,9 @@ theorem compatibility_clause_of_callees (de : DefEnv) (F : Nat) (c : Ctx) :
          exact hp.2.2.2.2.2.2.2)
       | obtain ⟨hfield, hreq⟩ := hreq
 
-/-- Discharge the actual caller clause from the canonical top guard. Since 2026-09-30 the top
-guard states the clause itself (propagated verbatim from `spec gApproxModexp`, together with
-`W3a*w3 ≤ cl` in place of `cl ≤ W3a*w3`), so it is read off the per-prime conjunct. -/
+/-- Discharge the actual caller clause from the canonical top guard. The top guard states the
+clause itself (propagated verbatim from `spec gApproxModexp`, together with `W3a*w3 ≤ cl`), so it
+is read off the per-prime conjunct. -/
 theorem compatibility_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (_hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (htop : SProp'.holds gDefs

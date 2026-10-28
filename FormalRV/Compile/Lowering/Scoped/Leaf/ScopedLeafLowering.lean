@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveContext
 import FormalRV.Compile.Lowering.Scoped.RelocatedSurgerySyntax
 
-/-! Origin-preserving local leaf lowering. Erasure recovers the existing accepted leaf,
-including its refusals. Resource emission uses scoped parent demand; record-family selector
-synthesis is a separate integration step and is not supplied by this operand refinement. -/
+/-!
+# Origin-preserving local leaf lowering
+
+This module defines origin-preserving local leaf lowering (`leaf`, with `factors`, `measurement` and
+`rotation`). Erasure (`eraseTarget`, `eraseOp`) recovers the accepted unscoped leaf, including its refusals
+(`factors_erase`, `measurement_erase`, `rotation_erase`, `leaf_erase`, `acceptance`), and `upgrade` lifts an
+accepted unscoped leaf to its origin-tagged form. Resource emission uses scoped parent demand; record-family
+selector synthesis is a separate integration step and is not supplied by this operand refinement.
+-/
+
 namespace FormalRV.Compile.ScopedLeafLowering
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

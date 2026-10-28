@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackDelta
 
 /-!
-The conditional family supplies the old fixed-cell contract through both selected readings.
-The Kraus support theorem extends the result to arbitrary supported matrices and spectators.
-This consumes a conditional-row hypothesis; canonical parsed-row installation is separate.
+# Add-back fixed-cell contract from the conditional family
+
+This module derives the old fixed-cell contract of the add-back from the conditional family through both
+selected readings (`Rows`, `cells_of_rows`), and extends it with the Kraus support theorem to arbitrary
+supported matrices and spectators (`target_support`). It consumes a conditional-row hypothesis; installing
+the canonical parsed row is separate.
 -/
 
 set_option autoImplicit false

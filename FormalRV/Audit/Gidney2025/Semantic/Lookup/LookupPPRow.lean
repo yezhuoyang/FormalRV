@@ -1,14 +1,18 @@
-/-
-# Lookup circuit lowering and record footprint
-
-The actual parsed `lookupPP` call expands into power-product compute, ANF XOR,
-and measured release. Argument values are substituted by the maintained QParam
-elaborator. Compute and release lowering reuse the existing gadget proofs; their
-basis actions and live footprint facts remain shared arithmetic support. The coherent
-source contract is proved in `HoareLookupContract`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableCircuit
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
+
+/-!
+# Lookup circuit lowering and record footprint
+
+This module lowers the actual parsed `lookupPP` call, which expands into power-product compute, ANF XOR
+and measured release; argument values are substituted by the QParam elaborator. It pins `powerProduct`'s
+body expression-parametrically and lowers it (`g25_pp_is_the_parse`, `g25_pp_lower`), pins `lookupPP`'s
+own body and its two inlined calls (`lookupPPBody`, `lookupPP_is_the_parse`), and proves that the whole
+body lowers to `lookupPPCom` (`lookupPP_call_lower`). Compute and release lowering reuse the existing
+gadget proofs; the compute stage's record footprint (`Frames_ppPrefixAct`) and basis actions are shared
+arithmetic support. The coherent source contract is proved in `HoareLookupContract`.
+-/
+
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
 set_option autoImplicit false
@@ -30,7 +34,7 @@ open FormalRV.Framework (update update_comm)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppInnerCom ppOuterCom ppFold ppPrefixAct)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §1.  `powerProduct`'s BODY, EXPRESSION-PARAMETRIC. -/
+/-! ## §1.  `powerProduct`'s body, expression-parametric. -/
 
 /-- `powerProduct`'s body with its three parameters abstract. -/
 def ppLoopE (kE abE pbE : GExpr) : Circ :=
@@ -165,7 +169,7 @@ theorem g25_pp_lower (dim addrBase ppBase k gf : Nat) (kE abE pbE : GExpr) (aenv
     · exact g25_pp_outer_lower dim addrBase ppBase k gf kE abE pbE aenv env hk hab hpb habi hpbi
 
 
-/-! ## §2.  `lookupPP`'s OWN BODY, AND THE TWO INLINED CALLS. -/
+/-! ## §2.  `lookupPP`'s own body, and the two inlined calls. -/
 
 /-- the parsed body of `lookupPP`, verbatim. -/
 def lookupPPBody : Circ :=
@@ -206,7 +210,7 @@ theorem pprel_substE (A AB PB CB : Nat) :
           (.lit A) (.lit AB) (.lit PB) (.lit CB) := rfl
 
 
-/-! ## §3.  `lookupPP`'s WHOLE BODY LOWERS.
+/-! ## §3.  `lookupPP`'s whole body lowers.
 
 Fuel: the body is `seq call₁ (seq tbl call₂)`, so at `gf + 12` the first call's inlined body meets
 `g25_pp_lower` at `(gf+4) + 6`, the table loop meets `tbl_loop_lower` at `(gf+6) + 4`, and the

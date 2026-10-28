@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSyntax
 
-/-! The recursive lowering walk constructs export growth and allocation windows together.
-Nested guards preserve the original outer suffix and reserve every syntactic preparation. -/
+/-!
+# Export growth and allocation windows of hierarchical lowering
+
+The recursive lowering walk constructs export growth and allocation windows together, as the structure
+`Safety` states. `Lowered.safety`, `safety` and `resource_windows` prove it for accepted lowering; nested
+guards preserve the original outer suffix and reserve every syntactic preparation.
+-/
+
 namespace FormalRV.Compile.HierarchicalLowering
 
 open TranslationValidation (Environment)

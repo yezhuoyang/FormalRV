@@ -2,6 +2,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwVec
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Final
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwCall
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunwaysRow
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# Statements 1-5 of `ge2021Ideal` with runways: prepared cosets and exponentiation
+
+This module proves `rw_prefix`: the two runway preparations, the exponent Hadamards and `X(ctrl)` give
+`Σ x ∈ ixSet(P·cm, n)  hadS(P·cm)²·hadS(n) |rtw(x.2, cosetEnc 1 x.1.1, cosetEnc 0 x.1.2)⟩` (`rwU4`,
+`rwV4`). The mod-exp row admits these words and writes the actual register pair of `physT` with its
+records clear; each call enters only through its row's pair action.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -20,16 +30,6 @@ open GEFullStatePilot GEWordContract
 open Matrix
 
 /-! ### Bits of the register-triple words -/
-
-theorem rtw_bit (pb wb xw n ctrl PL : Nat) (t : Nat × Nat × Nat) (q : Nat) :
-    (rtwN pb wb xw n ctrl PL t).testBit q =
-      if ctrl ≤ q ∧ q < ctrl + 1 then true
-      else if xw ≤ q ∧ q < xw + n then t.1.testBit (q - xw)
-      else if wb ≤ q ∧ q < wb + PL then t.2.2.testBit (q - wb)
-      else if pb ≤ q ∧ q < pb + PL then t.2.1.testBit (q - pb) else false := by
-  unfold rtwN
-  simp only [testBit_setRegN, Nat.zero_testBit]
-  split_ifs <;> first | rfl | (simp; omega) | simp_all
 
 /-- the prepared word: coset `x.1.1` of `1`, coset `x.1.2` of `0`, exponent `x.2` -/
 def rwU4 (G cm P N pb wb xw n ctrl : Nat) (x : (Nat × Nat) × Nat) : Nat :=

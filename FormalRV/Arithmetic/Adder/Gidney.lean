@@ -1,30 +1,19 @@
-/-
-  FormalRV.Arithmetic.Adder.Gidney
-  ────────────────────────────────
-  The Gidney patched ripple-carry adder, packaged as an instance of the
-  layout-parametric `Adder` interface (`FormalRV/Arithmetic/Adder.lean`).
-
-  Layout (width `n`, base offset `q`, span `3n+2`):
-  - `q + 3i`     : addend / read bit `i` (`a`, restored).
-  - `q + 3i + 1` : augend / target / running-sum bit `i` (becomes `(a+b) mod 2^n`).
-  - `q + 3i + 2` : carry bit `i` (`ancClean := f (q+3i+2) = false`; restored clean).
-
-  THE CRUX: the underlying circuit
-  `gidney_adder_full_faithful_no_measurement_patched` is hard-wired at base 0
-  (`read_idx i = 3i`, `target_idx i = 3i+1`, `carry_idx i = 3i+2`), unlike the
-  base-parametric Cuccaro adder.  We therefore introduce a generic
-  qubit-relabelling `Gate.shiftBy k` (add `k` to every qubit index) and prove its
-  `applyNat` / `WellTyped` transfer lemmas, then place the base-0 adder at base
-  `q` as `Gate.shiftBy q (...)`.
-
-  Small widths: for `n ≤ 1` the base adder degenerates to `Gate.I`, which is *not*
-  a correct 1-bit adder (a 1-bit add needs `target ← target ⊕ read`).  Since the
-  interface lets us choose `circuit n q` per width, we use a bespoke correct
-  circuit for `n = 0` (identity) and `n = 1` (`CX (q) (q+1)`), and the shifted
-  Gidney adder for `n ≥ 2`.
--/
 import FormalRV.Arithmetic.Adder
 import FormalRV.Arithmetic.RippleCarryAdder
+
+/-!
+# The Gidney patched ripple-carry adder as an `Adder` instance
+
+This module packages the Gidney patched ripple-carry adder as `gidneyAdder`, an instance of the
+layout-parametric `Adder` interface with span `3n+2`: addend (read) bit `i` at `q + 3i`, restored, augend
+(target) bit `i` at `q + 3i + 1`, which becomes the sum, and carry bit `i` at `q + 3i + 2`, required clean
+and restored. Because `gidney_adder_full_faithful_no_measurement_patched` is fixed at base 0, the module
+defines the index shift `Gate.shiftBy` with transfer lemmas `Gate.shiftBy_applyNat` and
+`Gate.shiftBy_wellTyped`, proves tight well-typedness in `3*bits` qubits (`gidney_patched_wt_tight`), and
+lifts correctness to arbitrary clean-carry inputs (`gidney_target_arbitrary`, `gidney_read_arbitrary`,
+`gidney_carry_arbitrary`). The circuit `gidneyCircuit` is the identity for `n = 0`, a single `CX` for
+`n = 1`, and the shifted patched adder for `n ≥ 2`.
+-/
 
 namespace FormalRV.Arithmetic
 

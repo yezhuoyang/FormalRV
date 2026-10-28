@@ -2,7 +2,12 @@ import FormalRV.QParamSpec.Hoare.Record.RecordFrame
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 
-/-! Consume a conditional callee row with old scratch retained in the actual state. -/
+/-!
+# Conditional callee rows with retained old scratch
+
+This module consumes a conditional callee row while old scratch stays in the actual state. The reset
+lemmas `reset_forget` and `forget_comm` support `conditional_scaled` and `conditional_marginal`.
+-/
 
 set_option autoImplicit false
 

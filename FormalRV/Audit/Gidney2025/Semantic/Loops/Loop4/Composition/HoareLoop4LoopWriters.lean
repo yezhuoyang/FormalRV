@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopCoherent
 
-/-! Identify the fourth-loop invariant with the literal parsed input and output writers. -/
+/-!
+# Fourth-loop invariant as the parsed input and output writers
+
+This module identifies the fourth-loop invariant with the literal parsed input and output writers.
+`input_basis` and `output_basis` read the writers' labels, `accumulator_eq_prefix` relates the output
+accumulator to the prefix sum, and `source_input_mem` and `source_output_mem` give the named wires.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

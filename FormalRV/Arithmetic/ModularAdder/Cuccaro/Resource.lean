@@ -1,25 +1,17 @@
-/-
-  FormalRV.Arithmetic.ModularAdder.Cuccaro.Resource
-  ─────────────────────────────────────────────────
-  THE resource theorem for the Cuccaro/SQIR-style modular adder. As with the
-  Gidney spine the natural resource is the **qubit budget**: the modular adder is
-  `WellTyped` on `sqir_modmult_rev_anc bits` qubits (the SQIR `ModMult.v` reverse
-  workspace — the `2·bits`-wide Cuccaro block at `q_start = 2`, the flag at
-  position 1, plus the reverse ancillas). Surfaced as thin wrappers extracting
-  the WellTyped conjunct of the clean correctness bundles.
-
-  T-count note: each modular-add block is a constant number of Cuccaro adders
-  (add `c`, compare `N`, conditional subtract `N`, cleanup); the verified
-  multiplier applies one controlled block per multiplier bit, giving the
-  `modmult_tcount = 112·bits²` figure proved in `ModMult/`. No separate
-  closed-form T-count is restated here.
-
-  Where to look next:
-    • Definition  : `Cuccaro/Def.lean`
-    • Correctness : `Cuccaro/Correctness.lean`
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCorrectness
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroControlledModularAddCorrectness
+
+/-!
+# Qubit budget of the Cuccaro/SQIR-style modular adder
+
+This module states the resource theorems of the Cuccaro/SQIR-style modular adder as its qubit budget:
+`cuccaroModAddConst_wellTyped` and `cuccaroControlledModAddConst_wellTyped` show that the uncontrolled and
+the controlled gate are `WellTyped` on `sqir_modmult_rev_anc bits` qubits, the SQIR `ModMult.v` reverse
+workspace (the `2 * bits`-wide Cuccaro block at `q_start = 2`, the flag at position 1 and the reverse
+ancillas). Both extract the `WellTyped` conjunct of the clean correctness bundles. No closed-form T-count is
+stated here: each modular-add block is a constant number of Cuccaro adders, and the verified multiplier's
+`modmult_tcount = 112 * bits^2` is proved in `ModMult/`.
+-/
 
 namespace FormalRV.Arithmetic
 

@@ -2,11 +2,17 @@ import FormalRV.Compile.System.Protocol.SystemSites
 import FormalRV.Compile.Artifact.ArtifactSurface
 
 /-!
-A physical allocation is a bounded source capability. A live physical address alone cannot
-justify translating a use of a different QEC band. These rules check each local band once and
-reuse the resulting containment for every operand, independently of clocks and machine limits.
-The small comparison is deliberately incomplete: unproved symbolic inequalities are refused.
+# Physical allocations as bounded source capabilities
+
+This module treats a physical allocation as a bounded source capability: a live physical address alone
+cannot justify translating a use of a different QEC band. `permits` (sound by `permits_sound`) checks
+that a requested band is a prefix of an allocation with the same source base and a proved bounded
+`width`, using the comparisons `countFits` and `normalizedFits`. These rules check each local band once
+and reuse the resulting containment for every operand (`keys_contained`, `excludes_other`,
+`spill_refused`, `resolve_sound`), independently of clocks and machine limits. The small comparison is
+deliberately incomplete: unproved symbolic inequalities are refused.
 -/
+
 namespace FormalRV.Compile.AllocationExtent
 
 open FormalRV.QEC.Parametric FormalRV.System.SysProg FormalRV.QParamSpecSys

@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlContext
 
-/-! Exact active-port extensions for scoped lowering. Reservations remain independent of
-these histories: a skipped delivery writes no ports, while a taken multi-port delivery records
-every placed patch. The incoming active map and all producer origins are fixed. -/
+/-!
+# Exact active-port histories for scoped lowering
+
+This module defines exact active-port extensions for scoped lowering: a `History` pairs each export with its
+port writes, `Valid` and `Delta` relate an incoming active map to its extension, and `Relates` and `Branches`
+lift this to cursors. Reservations remain independent of these histories: a skipped delivery writes no ports
+(`skipped`), while a taken multi-port delivery records every placed patch (`taken`, `preparation`). The
+incoming active map and all producer origins are fixed. `leaf`, `sequence` and `control` construct the
+histories from accepted leaf, sequence and control lowering.
+-/
+
 namespace FormalRV.Compile.ScopedPortHistory
 
 open TranslationValidation (Environment)

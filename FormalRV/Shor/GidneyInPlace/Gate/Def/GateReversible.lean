@@ -1,25 +1,16 @@
-/-
-  FormalRV.Shor.GidneyInPlace.GateReversible — reversibility of the gate IR.
-  ════════════════════════════════════════════════════════════════════════════
-
-  Every gate in the `Gate` IR (`I/X/CX/CCX/seq`) is built from reversible
-  generators, so its Boolean action `Gate.applyNat g` is a BIJECTION on states.
-  The three generators are self-inverse INVOLUTIONS (under well-typedness, which
-  supplies the control≠target distinctness `CX`/`CCX` need), and `seq` reverses by
-  composition.  This gives:
-
-    * `Gate.reverse` — the inverse circuit (reverse the sequence; generators fixed).
-    * `applyNat_reverse_cancel` — `applyNat (reverse g) ∘ applyNat g = id`.
-    * `applyNat_injective` — `applyNat g` is injective.
-
-  This is the infrastructure the coset-eigenstate work needs: the windowed coset
-  multiplier `runwayWindowedMul`, being a real reversible circuit, permutes basis
-  states — so its restriction to a coset's encodings is injective, the foundation
-  for the orbit-shift `C_j → C_{j+1}`.
-
-  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
--/
 import FormalRV.Arithmetic.Correctness
+
+/-!
+# Reversibility of the `Gate` IR
+
+Every gate of the `Gate` IR (`I`, `X`, `CX`, `CCX`, `seq`) is built from self-inverse generators, so
+its Boolean action is a bijection on states. This module defines the inverse circuit `Gate.reverse`
+(reverse the sequence, keep the generators; `tcount_reverse`), proves the generators are involutions
+under the distinctness that well-typedness supplies (`applyNat_X_involution`,
+`applyNat_CX_involution`, `applyNat_CCX_involution`), and derives `applyNat_reverse_cancel` and
+`applyNat_injective`. A reversible circuit therefore permutes basis states, so its restriction to
+any set of encodings is injective.
+-/
 
 namespace FormalRV.Shor.GidneyInPlace.GateReversible
 

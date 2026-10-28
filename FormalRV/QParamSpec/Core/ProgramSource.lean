@@ -1,17 +1,12 @@
-/-
-  FormalRV.QParamSpec.Core.ProgramSource — a program stage given as a FILE or as a source FOLDER.
+/-!
+# Program stages given as a file or a source folder
 
-  Owner decision 2026-10-01: a stage `NAME.<ext>` (`.prog`, `.qppm`, `.qec`, `.sysprog`) may be a folder
-  holding the stage's top-level blocks in several files and a build list `sources`:
-    * `NAME.<ext>` the header (shared declarations), `main.<ext>` the main program,
-    * `<gadget>.<ext>` one gadget's implementation, `<gadget>.spec.<ext>` its specification.
-  The stage's text is the listed files joined in order; `scripts/program_sources.py` splits a stage so that
-  the join is byte-identical to the single-file text, so every reader below sees exactly the same string.
-
-  Every Lean reader of program text goes through `readText` / `readBytes`, and every writer of a stage that
-  may be a folder through `writeText`.  Depends on nothing but `IO`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
+This module reads and writes program stages (`.prog`, `.qppm`, `.qec`, `.sysprog`) that may be a single
+file or a folder holding a header, the main program, one file per gadget and per gadget spec, and a build
+list `sources`; the stage's text is the listed files joined in order. `members` reads and checks the
+build list, `readText` and `readBytes` return a stage's text, and `writeText` writes a stage in its
+existing form, re-splitting a folder. Every Lean reader of program text goes through this module, which
+depends only on `IO`.
 -/
 
 namespace FormalRV.ProgramSource

@@ -1,44 +1,28 @@
-/-
-  FormalRV.QEC.Semantics.LogicalPPMCompile
-  ────────────────────────────────────────
-  **COMPILING A LOGICAL PPM PROGRAM ONTO AN LP CODE.**
-
-  Shor's algorithm compiles to a `PPMProg` — a sequence of Pauli-product measurements on the
-  ALGORITHM's qubits (`Descent/FactoringBridge.lean`, hypothesis-free at `N = 15` and `N = 16385`).
-  Running it on a qLDPC code means: each algorithm qubit is a LOGICAL qubit of the code, and each
-  `measure P` is realised by a surgery gadget.  This module is that realisation layer.
-
-  ## WHY IT IS PARAMETRIC AND NOT COMPUTATIONAL
-
-  Two facts force the design, and both were checked rather than assumed:
-
-  * `Descent/FactoringBridge.lean` imports `FormalRV.Shor.*`, which `QEC/` may not
-    (`scripts/checks/check_layering.py` R1/R2).
-  * The gadget library is data, so a larger code is a different input rather than a different proof.
-
-  So the compiler is stated `∀ program, ∀ realisation`, and the Shor program is one input.  This is
-  also the better design: a larger code, a different algorithm, or a wider batch is a different
-  input, not a different proof.
-
-  ## THE INTERFACE
-
-  A `Realization g` is a certificate that ONE logical Pauli is measured by the gadget `g`: the
-  selected merged generators, plus the facts that they lie in the generator set, are single-sector,
-  and sum to the lifted target.  `Realization.decodes` turns it into the operator statement.
-
-  A `Layer g` is a LIST of realisations **on the same gadget** — that is exactly parallel PPM: one
-  merge, several logical measurements.  §3 exhibits a genuine two-target layer on `lp15`.
-
-  ## WHAT REMAINS TO HOOK UP SHOR
-
-  §4 states it precisely, as a definition rather than prose: one needs a map from the program's
-  `PauliProduct` targets to encoded symplectic vectors (the `BatchEncoding` bridge), and a
-  `Realization` per measurement.  Neither is provided here, and neither is assumed.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.ParallelPPMGeneral
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Realizing logical PPM measurements by surgery gadgets on an LP code
+
+This module realizes the measurements of a logical PPM program by surgery gadgets, stated for every
+program and every realization. A `Realization g` certifies that one logical Pauli is measured by the
+gadget `g` (selected merged generators that lie in the generator set, are single-sector and sum to
+the lifted target), and `Realization.decodes` turns it into an operator statement; a `Layer g` is a
+list of realizations on the same gadget, several measurements in one merge (`Layer.all_decode`,
+`joint_decode_fst`, `joint_decode_snd`). It exhibits a two-target layer on `lp15` (`lp15Layer`,
+`lp15Layer_correct`) and a cross-block layer on `lpCross2` (`crossLayer`,
+`crossLayer_joint_decode`). `TargetIsLogical` names the obligation, not carried by the certificate,
+that a target is not in the merged stabilizer group, and `RealizesProgram` states what running a
+program still needs: a realization of every measured target.
+
+Each algorithm qubit is a logical qubit of the code and each `measure P` of the program is realized
+by a surgery gadget. The statements are parametric rather than about a fixed program because
+`FormalRV/QEC/` may not import `FormalRV.Shor.*` (rule R2 of `scripts/checks/check_layering.py`)
+and because the gadget library is data: a Shor program, a larger code or a wider batch is a
+different input, not a different proof. Hooking up an actual program needs two pieces of data that
+this module neither provides nor assumes: the encoding of the program's Pauli-product targets as
+symplectic vectors, and a `Realization` for each of its measurements.
+-/
 
 namespace FormalRV.QEC.Semantics.Compile
 
@@ -54,7 +38,7 @@ open FormalRV.QEC.Semantics.General
 open FormalRV.QEC.Semantics.Capstone
 open FormalRV.QEC.Semantics.LPSuite
 
-/-! ## §1. THE REALISATION CERTIFICATE. -/
+/-! ## §1. The realisation certificate. -/
 
 /-- **A CERTIFICATE THAT ONE LOGICAL PAULI IS MEASURED BY THE GADGET `g`.**
 
@@ -124,7 +108,7 @@ added: `Layer.width` previously counted certificates that decoded nothing. -/
 theorem Realization.width_pos {g : SympGadget} (R : Realization g) : 0 < R.rows.length :=
   List.length_pos_of_ne_nil R.hne
 
-/-! ## §1b. THE OBLIGATION THE CERTIFICATE STILL DOES NOT CARRY.
+/-! ## §1b. The obligation the certificate still does not carry.
 
 `hnontrivial` excludes the identity target.  It does NOT exclude a target that lies in the merged
 STABILIZER group — such an operator is measured deterministically and carries no logical
@@ -137,7 +121,7 @@ linear functional vanishing on every generator but not on the target. -/
 def TargetIsLogical (g : SympGadget) (R : Realization g) : Prop :=
   ¬ InRowspace g.mergedS R.target
 
-/-! ## §2. A LAYER: SEVERAL MEASUREMENTS, ONE MERGE.
+/-! ## §2. A layer: several measurements, one merge.
 
 This is the definition of parallel PPM at the compiler's level.  A layer is a list of realisations
 sharing a gadget; the gadget is entered once, and every realisation in the list is decoded from that
@@ -162,7 +146,7 @@ theorem Layer.all_decode {g : SympGadget} (L : Layer g)
 /-- The number of logical bits a layer extracts from its single merge. -/
 def Layer.width {g : SympGadget} (L : Layer g) : Nat := L.length
 
-/-! ## §2b. ONE MERGE, NOT SEVERAL.
+/-! ## §2b. One merge, not several.
 
 `Layer.all_decode` gives each realisation its OWN projector over its OWN generators.  That is a
 statement about several small merges, not about one — and "parallel" means one.  The gap was real
@@ -222,7 +206,7 @@ theorem joint_decode_snd {g : SympGadget} (R S : Realization g)
       Instr.comm_bigProj (R.rows.map (rowMat g.mergedN)) outR hcomm,
       Matrix.mul_assoc, S.decodes hiso hwid outS hS, Matrix.mul_smul]
 
-/-! ## §3. THE `lp15` INSTANCE — A GENUINE TWO-TARGET LAYER. -/
+/-! ## §3. The `lp15` instance — a genuine two-target layer. -/
 
 /-- `X̄₀`, realised by generators `r6 = X₂X_{a₀}` and `r7 = X₃X_{a₀}`. -/
 def realX0 : Realization lpBatch2 where
@@ -300,7 +284,7 @@ theorem lp15Layer_targets_differ : realX0.target ≠ realX1.target := by decide
 theorem lp15Layer_rows_disjoint :
     ∀ r ∈ realX0.rows, r ∉ realX1.rows := by decide
 
-/-! ## §3b. THE CROSS-BLOCK LAYER — THE LAYOUT THAT IS ACTUALLY LOWERABLE.
+/-! ## §3b. The cross-block layer — the layout that is actually lowerable.
 
 `lp15Layer` measures `X̄₀` and `X̄₁` of the SAME block.  That is the 3-per-block layout which
 `SimSquare`'s `cx_not_homogeneous_at_three` rules out as unlowerable — so as a demonstration of a
@@ -364,15 +348,15 @@ set_option maxRecDepth 400000 in
 /-- **THE TWO TARGETS ARE DIFFERENT OPERATORS** — two bits, not one bit twice. -/
 theorem crossLayer_targets_differ : crossX0.target ≠ crossX1.target := by decide
 
-/-! ## §4. THE SHOR HOOK-UP, STATED AS AN OBLIGATION.
+/-! ## §4. The Shor hook-up, stated as an obligation.
 
 What is missing is not a proof but two pieces of DATA, and naming them is more useful than prose. -/
 
 /-- **THE REMAINING OBLIGATION.**  To run a logical program `p` on the code, one must supply, for
 every measurement of `p`, a `Realization` of its encoded target on the gadget of its layer.
 
-`BatchEncoding.encodeBatch` already provides the encoding half (logical address → symplectic vector
-via the `EncBasis`); what is absent is the gadget library covering the targets a given program
+Both halves are absent: the encoding of the program's Pauli-product targets as symplectic vectors
+(logical address → symplectic vector), and the gadget library covering the targets a given program
 actually names, plus the scheduler that groups them into logically disjoint layers.
 
 Neither is assumed anywhere above: `Layer.all_decode` is stated about a layer that has been
@@ -399,7 +383,7 @@ theorem RealizesProgram_empty (g : SympGadget) : RealizesProgram g [] := by
   intro T hT
   exact absurd hT (List.not_mem_nil)
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean Realization.decodes
 #verify_clean Realization.prod_rows

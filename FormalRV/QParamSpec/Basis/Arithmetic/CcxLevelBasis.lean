@@ -1,33 +1,14 @@
-/-
-  FormalRV.QParamSpec.Basis.CcxLevelBasis — **ONE `for` LOOP OF `CCX`s, AT AN ARBITRARY
-  STATE.**
-
-      for lo ≤ r < hi:  CCX(ca + cs*r, da + ds*r, ta + ts*r)
-
-  **WHY THIS IS NOT `QclaBands.ccxBand_fold_eq`.**  That lemma computes the loop's result as a
-  `writeBits`-VALUE, and to do so it must assume the state is exactly three freshly written,
-  pairwise disjoint bands.  That is true of `qclaInitG`, which runs once on a clean register.  It
-  is FALSE of a tree: `qclaCarry`'s levels read each other's outputs, so by level two the state is
-  no longer any triple of fresh bands and the value form cannot even be stated.
-
-  So this module says less and applies everywhere: at an ARBITRARY `f`, a level
-
-    - writes `f t ⊕ (f c₁ && f c₂)` at each of its own targets  (`ccxLevel_at`), and
-    - changes nothing else                                     (`ccxLevel_off`).
-
-  Composing levels is then just composing these two facts, and the ARITHMETIC of what gets computed
-  lives entirely in `Corpus.CarryTreeBasis`, where it belongs.
-
-  THE DISJOINTNESS IS BOUNDED BY THE TRIP COUNT (`i < m`, `j < m`) and not global.  A level's
-  controls may sit in the SAME band as its targets — in `qclaPLevel` they do, one block lower — so
-  an unbounded hypothesis would be unmeetable by the very circuit this is for.
-
-  HOME: the `Gate`/`ascGate` rail (`Rail` §12b), so a `.prog` loop reaches it through
-  `toBaseCom_unrollAsc_gate` and nothing here re-derives a lowering.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
+
+/-!
+# One loop of `CCX`, `CX` or `X` gates at an arbitrary state
+
+This module proves the action of one `for` loop of `CCX` cells with affine wires at an arbitrary basis
+assignment: each target receives `f t ⊕ (f c₁ && f c₂)` (`ccxLevel_at`) and every other wire is unchanged
+(`ccxLevel_off`), so levels of a carry tree compose without a value form. It also proves that a level is
+an involution (`ccxLevel_involutive`), its frame, well-typedness and lowering (`toBaseCom_ccxLevel`), and
+the same facts for loops of `CX` (`cxLevel_at`) and `X` (`xLevel_at`) gates.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -40,7 +21,7 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open Matrix FormalRV.Arithmetic
 
-/-! ## §1 THE CELL -/
+/-! ## §1 The cell -/
 
 /-- the level's `r`-th gate: one `CCX` whose three wires are AFFINE in `r`.
 
@@ -61,7 +42,7 @@ theorem ccxLevel_succ (ca cs da ds ta ts m : Nat) :
     ccxLevel ca cs da ds ta ts (m + 1)
       = Gate.seq (ccxLevel ca cs da ds ta ts m) (ccxCell ca cs da ds ta ts m) := rfl
 
-/-! ## §2 WHAT A LEVEL LEAVES ALONE -/
+/-! ## §2 What a level leaves alone -/
 
 /-- **OFF THE TARGET BAND, NOTHING MOVES.**  No disjointness is needed here at all: the
 only wires a `CCX` writes are its targets, so a wire that is not one of THEM survives whatever the
@@ -78,7 +59,7 @@ theorem ccxLevel_off (ca cs da ds ta ts : Nat) (f : BasisFn) (w : Nat) :
       show update (Gate.applyNat (ccxLevel ca cs da ds ta ts M) f) (ta + ts * M) _ w = _
       rw [update_neq _ _ _ _ (hw M (by omega)), ih (fun k hk => hw k (by omega))]
 
-/-! ## §3 WHAT A LEVEL WRITES -/
+/-! ## §3 What a level writes -/
 
 /-- **AT ITS OWN TARGET, A LEVEL WRITES `t ⊕ (c₁ && c₂)` — READ FROM THE INPUT STATE.**
 
@@ -120,7 +101,7 @@ theorem ccxLevel_at (ca cs da ds ta ts : Nat) (hts : 0 < ts) (f : BasisFn) :
           ih (fun a ha b hb => hct a (by omega) b (by omega))
              (fun a ha b hb => hdt a (by omega) b (by omega)) i (by omega)]
 
-/-! ## §3b A LEVEL IS AN INVOLUTION -/
+/-! ## §3b A level is an involution -/
 
 /-- **RUNNING A LEVEL TWICE IS RUNNING IT NOT AT ALL.**  Each `CCX` is self-inverse, and
 the two control hypotheses are what make the SECOND run read the SAME controls as the first — a
@@ -178,7 +159,7 @@ theorem ccxLevel_frame (ca cs da ds ta ts : Nat) (hts : 0 < ts) (m : Nat)
     rw [ccxLevel_off ca cs da ds ta ts f w m (fun k hk => hcase k hk),
       ccxLevel_off ca cs da ds ta ts g w m (fun k hk => hcase k hk), hw]
 
-/-! ## §4 WELL-TYPEDNESS -/
+/-! ## §4 Well-typedness -/
 
 /-- `Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has
 to supply all six.  The `ca ≠ da` clause is the one a layout argument forgets: two CONTROLS may
@@ -190,7 +171,7 @@ theorem ccxLevel_wellTyped (dim ca cs da ds ta ts : Nat) (h0 : 0 < dim) :
       Gate.WellTyped dim (ccxLevel ca cs da ds ta ts m) :=
   ascGate_wellTyped (ccxCell ca cs da ds ta ts) h0
 
-/-! ## §5 THE LOWERING -/
+/-! ## §5 The lowering -/
 
 /-- **A `.prog` `for` LOOP OF `CCX`s LOWERS TO `ccxLevel`** — the cell's own lowering is the
 only thing that names the three affine wire maps. -/
@@ -202,7 +183,7 @@ theorem toBaseCom_ccxLevel {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat
         = some (gateCom dim (ccxLevel ca cs da ds ta ts n)) :=
   toBaseCom_unrollAsc_gate aenv env off g (ccxCell ca cs da ds ta ts) hg
 
-/-! ## §6 ANTI-VACUITY -/
+/-! ## §6 Anti-vacuity -/
 
 /-- §3 COMPUTES, AND IT IS NOT THE IDENTITY.  Three cells at stride one over the all-ones
 state flip every target.  All nine wires sit in ONE contiguous band `[0, 9)` — controls `0..2`
@@ -409,5 +390,3 @@ theorem xLevel_is_not_the_identity :
   · rw [xLevel_off 0 2 _ 6 3 (fun k hk => by omega)]
 
 end FormalRV.QParamSpec.BasisCcxLevel
-
--- reparse-2026-08-29

@@ -1,33 +1,33 @@
-/-
-  FormalRV.Audit.SpecLinesThatBindNothing —
-  **THE HOLE THIS FILE WAS OPENED FOR IS CLOSED.  THIS IS THE RECORD AND THE GUARD.**
-
-  THE RULE.  Nothing may be proved that is not read from the `.prog`; and equally, nothing may be
-  WRITTEN in the `.prog` that is not proved.  A line a reviewer checks against the paper, that binds
-  nothing, is the same defect as a hidden Lean obligation — it just points the other way.
-
-  WHAT WAS WRONG (2026-08-30).  `specCostOK` prices five `ResKey`s and ends `| _ => True`, and
-  `specSat` — the whole obligation — could not conjoin the other two checkers, because it lived in
-  `QParamMeaning` while BOTH of them (`specLayeringOK`, `resourceIsFullyMeant`) live in
-  `QParamLayering`, which imports it.  FILE ORDER, not oversight.  The consequence, measured over
-  the shipped artifacts, was 321 written lines that no obligation read:
-
-        depth 78 · ops 122 · qubits 74 · toffdepth 25 · width 22
-
-  WHAT FIXED IT.  `specSat` moved DOWNSTREAM of every column checker
-  (`QParamSpec/ProgramSatisfiesItsSpec.lean`) and now conjoins all three resource checkers.  The
-  column is closed in BOTH directions:
-    * a backed key must MATCH (`specCostOK`, `specLayeringOK`);
-    * an UNBACKED key may not be written at all (`resourceIsFullyMeant`), so a `.prog` carrying
-      `qubits:` cannot satisfy its spec — a build failure, not an audit finding.
-
-  §1 KEEPS THE HISTORICAL FACT, ACCURATELY RENAMED.  `specCostOK` *alone* still ignores those
-  keys, and saying so is true and useful — it is exactly why the other two checkers must be
-  conjoined and must never be dropped.  §2 is the guard: the WHOLE obligation does read them.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.ProgramSatisfiesItsSpec
+
+/-!
+# Every written resource line is read by `specSat`
+
+The rule: nothing may be proved that is not read from the `.prog`, and nothing may be written in the
+`.prog` that is not proved. This module records which resource keys `specCostOK` alone ignores and proves
+that the whole obligation `specSat` reads them. `specCostOK_alone_is_blind_to` and its instances
+`specCostOK_alone_is_blind_to_depth`, `specCostOK_alone_is_blind_to_toffdepth` and
+`specCostOK_alone_is_blind_to_qubits` show that `specCostOK` by itself ignores a key whose arm is the
+catch-all. The guard is `depth_line_constrains_the_program` (from `specSat` alone, the elaborated
+circuit's scheduled depth equals the written `depth:` value) and `unbacked_key_cannot_be_written` (a
+`qubits`/`ops`/`width` line makes the block unsatisfiable). If either stops compiling, a resource
+checker has been dropped from `specSat`.
+
+## How the column is closed
+
+`specSat` (`QParamSpec/ProgramSatisfiesItsSpec.lean`) lies downstream of every column checker and
+conjoins all three resource checkers: a backed key must match (`specCostOK`, `specLayeringOK`), and an
+unbacked key may not be written at all (`resourceIsFullyMeant`).
+
+## Open keys (§3)
+
+`ops` has a determinate meaning measured over the literal `resource` blocks: a Toffoli counts once and its
+`t`s are not added again, so `ops` is redundant given the other four keys and backing it is a consistency
+check that needs only `Cost`. It is not yet backed: about 64 proof sites carry the bullet that `ops` is not
+a `specCostOK` key, and `SpecCost.unrollAscSum` needs one extra branch. `width` and `qubits` disagree on
+most blocks that write both, so they are distinct quantities; backing them needs a semantics decision
+first, then a wire-footprint function.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -38,7 +38,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1 WHAT `specCostOK` ALONE DOES NOT SEE
+/-! ## §1 What `specCostOK` alone does not see
 
 These do NOT say the artifact's lines are decorative — §2 shows they are not.  They say that
 `specCostOK` BY ITSELF is blind to these keys, which is precisely why `specSat` must conjoin the
@@ -86,7 +86,7 @@ theorem specCostOK_alone_is_blind_to_qubits (b : SpecBlock) (de : DefEnv) (fuel 
       ↔ specCostOK b de fuel c cost :=
   specCostOK_alone_is_blind_to ResKey.qubits (fun _ _ => trivial) b de fuel c cost v
 
-/-! ## §2 THE GUARD — THE WHOLE OBLIGATION DOES READ THEM
+/-! ## §2 The guard — the whole obligation does read them
 
 IF EITHER THEOREM BELOW STOPS COMPILING, A RESOURCE CHECKER HAS BEEN DROPPED FROM `specSat` AND
 THE 321 LINES ARE DECORATIVE AGAIN.  That is why they are kept: the build reports the regression,
@@ -124,38 +124,30 @@ theorem unbacked_key_cannot_be_written
     ResKey.qubits v rfl dim env hpre
 
 
-/-! ## §3 `ops` HAS A DETERMINATE MEANING, MEASURED — AND CLOSING IT COSTS 64 SITES
+/-! ## §3 `ops` has a determinate meaning; `width` and `qubits` do not yet
 
-THE SEMANTICS IS NOT A CHOICE, IT IS A MEASUREMENT.  Over every `resource` block in the corpus
-whose six values are integer literals (38 of 250):
+Over every `resource` block in the corpus whose six values are integer literals (38 of 250):
 
       ops = toffoli + clifford + rot + meas      38 / 38
       ops = toffoli + t + clifford + rot + meas  16 / 38
       ops = t + clifford + rot + meas            16 / 38
 
-So a Toffoli counts ONCE and its seven `t`s are not added again, and the test DISCRIMINATES (the
-three hypotheses disagree on 22 blocks).  `ops` is therefore REDUNDANT given the other four — which
-is exactly why backing it is worth doing: it is a consistency check on the artifact's own numbers,
-and it needs no new circuit analysis, only `Cost`.
-
-THE ARM THAT CLOSES IT (tried, measured, then REVERTED — see below):
+So a Toffoli counts once and its seven `t`s are not added again; the three hypotheses disagree on 22
+blocks, so the test discriminates. `ops` is redundant given the other four keys, and backing it is a
+consistency check on the artifact's own numbers that needs only `Cost`. The arm that backs it is
 
       | .ops => ((cost.toff + cost.cliff + cost.rot + cost.meas : Nat) : ℤ)
                   = toI (SExpr.evalF de fuel c v)
 
-  plus `.ops` moved to `true` in `resKeyHasMeaning`.
+with `.ops` set to `true` in `resKeyHasMeaning`. It is not installed: 64 proof sites across about 15
+files carry the bullet `· trivial` for `ops` as a non-`specCostOK` key. In the literal lanes each becomes
+a one-line `exact`; in the `Arithmetic/Corpus/*` lanes the cost values are symbolic and each needs its
+own arithmetic identity. `SpecCost.unrollAscSum` also needs one extra branch, since the composed cost is
+`∑toff + ∑cliff + ∑rot + ∑meas` where the cell gives `∑(toff+cliff+rot+meas)`; three
+`← Finset.sum_add_distrib` close it.
 
-WHY IT IS NOT IN YET: **64 proof sites** carry the bullet `· trivial  -- `ops` is NOT a
-`specCostOK` key`, across ~15 files.  In the literal lanes (`Primer/Resource`, `Gidney2025/
-Resource/Leaves`) each becomes a one-line `exact`.  In the `Arithmetic/Corpus/*` lanes the cost
-values are SYMBOLIC, so each needs its own arithmetic identity on the parsed expression — a focused
-pass, not a sweep.  `SpecCost.unrollAscSum` also needs one extra branch, because the `ops` arm is a
-SUM OF FOUR FIELDS and the composed cost gives `∑toff + ∑cliff + ∑rot + ∑meas` where the cell gives
-`∑(toff+cliff+rot+meas)`; three `← Finset.sum_add_distrib` close it (verified).
-
-`width` AND `qubits` ARE A DIFFERENT PROBLEM AND MUST NOT BE GUESSED.  Of the 17 blocks writing
-both as literals they AGREE in only 7 — so they are two distinct quantities, and no measurement here
-
-determines either.  Backing them needs a semantics decision first, then a wire-footprint function. -/
+`width` and `qubits` agree in only 7 of the 17 blocks that write both as literals, so they are distinct
+quantities and no measurement here determines either. Backing them needs a semantics decision first,
+then a wire-footprint function. -/
 
 end FormalRV.Audit.SpecLinesThatBindNothing

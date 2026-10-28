@@ -1,7 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepChannel
 
-/-! Read the two repaired table laws from the actual parsed fourth-step row.
-These lemmas discharge the channel's hypotheses; they do not assume table correctness. -/
+/-!
+# Table laws read from the parsed fourth-step row
+
+This module reads the two table laws `ventLaw` and `comparisonLaw` from the actual parsed fourth-step row
+(`laws_split`, `vent_shape`, `comparison_shape`) and gives their numeric forms (`vent_numeric`,
+`comparison_numeric`). These lemmas discharge the channel's hypotheses; they do not assume table correctness.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

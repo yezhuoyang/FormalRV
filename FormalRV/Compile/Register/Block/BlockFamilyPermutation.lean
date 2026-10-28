@@ -1,8 +1,15 @@
 import FormalRV.Compile.CodeBlock.BlockEncodingFamily
 
-/-! Reordering whole virtual blocks transports the physical and logical sides of the same
-complete encoder. This supplies the coordinate change needed to isolate a freshly prepared
-resource from the other blocks without imposing a geometric or surface-code layout. -/
+/-!
+# Whole-block reordering of a block encoder
+
+Reordering whole virtual blocks transports the physical and logical sides of the same complete encoder. This
+module defines the block `coordinates`, the permutation `relabel`, the split `split` and the isolation
+`isolate`, and proves `matrix_entries`, `matrix_relabel`, `matrix_split`, `matrix_split_reindex` and
+`matrix_isolate`. This supplies the coordinate change needed to isolate a freshly prepared resource from the
+other blocks without imposing a geometric or surface-code layout.
+-/
+
 namespace FormalRV.Compile.BlockFamilyPermutation
 
 open BlockEncoding

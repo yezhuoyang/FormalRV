@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Init
 
-/-! Preserve the actual outer input's unused residue rails, complete helper,
-future local records and persistent records across initialization. -/
+/-!
+# Frame of the third-loop initialization
+
+This module preserves the actual outer input's unused residue rails, complete helper, future local records and
+persistent records across initialization. `zeros`, `inputCells`, `padding`, `frame` and `ready` name the cell
+lists, and `core_input` and `frame_input` show that the cells of the initialization's core and of its frame
+are input cells.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
