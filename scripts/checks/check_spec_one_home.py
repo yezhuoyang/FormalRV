@@ -71,8 +71,8 @@ PIECES = [
     piece("spec parser", r"def\s+(parse(?:SProp|SpecBlock|SpecFile)[\w']*)", "partial def parseSProp (s : String) : X := y\n", {
         "FormalRV.QParamSpec.QParam.QParamParser::parseSpecBlock": HOME,
         "FormalRV.QParamSpec.QParam.QParamParser::parseSpecFile": HOME + ": the file reader over `parseSpecBlock`",
-        "FormalRV.QParamSpec.Parser::parseSProp": "parser of the older AST",
-        "FormalRV.QParamSpec.Parser::parseSpecBlock": "parser of the older AST",
+        "FormalRV.QParamSpec.Parser.Expressions::parseSProp": "parser of the older AST",
+        "FormalRV.QParamSpec.Parser.StatementsAndSpecs::parseSpecBlock": "parser of the older AST",
     }),
     piece("resource parser", r"def\s+(parseResource[\w']*)", "def parseResource (src : String) : X := y\n", {
         "FormalRV.QParamSpec.QParam.QParamParser::parseResource": HOME,

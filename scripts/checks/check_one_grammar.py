@@ -81,7 +81,7 @@ CANONICAL = "CANONICAL"
 # register: one CANONICAL file per language and kind is the target; every other line is a second
 # grammar to retire.  Deleting one MUST delete its line.
 READERS = {
-    ".prog FormalRV/QParamSpec/Parser.lean": CANONICAL + ": `parseFile` (and `parseChecked`, which calls it)",
+    ".prog FormalRV/QParamSpec/Parser/FileAndChecks.lean": CANONICAL + ": `parseFile` (and `parseChecked`, which calls it)",
     ".qppm FormalRV/QParamPPM/File.lean": CANONICAL + ": `parseFile`",
     ".qppm FormalRV/Compile/Artifact/ArtifactRead.lean": "`source`: a second reader, into `SourceFile`",
     ".qppm FormalRV/QParamSpecPPM/Resources/BoundContract.lean": "`readSurface`: calls the canonical `parseFile`",
@@ -94,7 +94,7 @@ READERS = {
 }
 PRINTERS = {
     ".prog FormalRV/QParamSpec/Show.lean": CANONICAL + ": `renderFile`",
-    ".prog FormalRV/QParam/GateLang.lean": "`Circ.render`, `Circ.pretty`: the frozen debug printer of the old grammar",
+    ".prog FormalRV/QParam/GateLang/CircAndGadgets.lean": "`Circ.render`, `Circ.pretty`: the frozen debug printer of the old grammar",
     ".qppm FormalRV/QParamPPM/Render.lean": CANONICAL + ": `renderFile`",
     ".qec FormalRV/QParamQEC/Render.lean": CANONICAL + ": `renderFile`",
     ".qec FormalRV/QEC/Kernel/Syntax.lean": "`QECProg.pretty`: a second printer",

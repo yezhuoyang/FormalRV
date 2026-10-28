@@ -35,7 +35,7 @@
 # `instantiate` is NOT listed here: it is `Circ → Circ`, so it is not a semantics at
 # all — that is exactly why elaboration was put there. See FormalRV/QParam/Elab.lean.
 FormalRV.Shor.Program.GateLangLower::Circ.toBaseCom         CANONICAL         # THE lowering. Only one that covers H/Rz/measure/cif.
-FormalRV.QParam.GateLang::Circ.toGate?                CANONICAL-HELPER  # toBaseCom calls it for the `.ctrl` arm (GateLangLower.lean:112-118).
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.toGate?                CANONICAL-HELPER  # toBaseCom calls it for the `.ctrl` arm (GateLangLower.lean:112-118).
 FormalRV.QParam.Unitary::circUnitary?                         CANONICAL         # elab ⨟ toBaseCom ⨟ comUnitary, in one call. NOT a new meaning: `circUnitary?_eq` is `rfl` and it is DEFINITIONALLY the composition of the two lines above with `SignedBasis.comUnitary`. Listed only because rule A cannot see through a composition. ⇒ Retires `denoteU` (below): it exists solely because this arrow was missing.
 
 # ── LEGACY: rival lowerings to the same target IR ───────────────────────────
@@ -43,16 +43,16 @@ FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::toBaseComFF  LEGA
 FormalRV.Shor.ProgramAdapters.DenoteU::denoteU              LEGACY  # Circ → BaseUCom. Existed because there was NO `Com → BaseUCom` extractor. ⇒ THAT GAP IS NOW CLOSED (`FormalRV/QParam/Unitary.lean`); this line is RETIRABLE — delete `DenoteU.lean` and this entry together.
 
 # ── LEGACY: basis-state (bit-function) rails ────────────────────────────────
-FormalRV.QParam.GateLang::Circ.applyNat               LEGACY  # reversible-only; predates H/Rz/measure.
-FormalRV.QParam.GateLang::Circ.denote                 LEGACY  # (qubits, classical slots) pair. ERASES five constructors.
-FormalRV.QParam.GateLang::Circ.runAt                  LEGACY  # `St`-threaded run with an explicit offset.
-FormalRV.QParam.GateLang::Circ.runOn                  LEGACY  # runAt wrapper: read back nq wires.
-FormalRV.QParam.GateLang::Circ.runOn?                 LEGACY  # runAt wrapper, partial.
-FormalRV.QParam.GateLang::Circ.runOnC                 LEGACY  # runAt wrapper, qubits+classical.
-FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment::dSem  LEGACY  # ⚠ PROVED to disagree with Circ.denote at feed-forward `cif`.
+FormalRV.QParam.GateLang.CircAndGadgets::Circ.applyNat               LEGACY  # reversible-only; predates H/Rz/measure.
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.denote                 LEGACY  # (qubits, classical slots) pair. ERASES five constructors.
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runAt                  LEGACY  # `St`-threaded run with an explicit offset.
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runOn                  LEGACY  # runAt wrapper: read back nq wires.
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runOn?                 LEGACY  # runAt wrapper, partial.
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runOnC                 LEGACY  # runAt wrapper, qubits+classical.
+FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment.FragmentAndCarrier::dSem  LEGACY  # ⚠ PROVED to disagree with Circ.denote at feed-forward `cif`.
 
 # ── LEGACY: gate-IR rails ───────────────────────────────────────────────────
-FormalRV.QParam.GateLang::Circ.toGate                 LEGACY  # total version: maps `.H` to `.I` — a silent erasure. ⚠ NOT RETIRABLE: census 2026-08-13 found 174 CODE uses in 19 live files (`CircGateBridge.applyNat_eq_toGate`, `Descent/CtrlElim`, `ProgramAdapters/Equiv`, the GE2021 Coset/Runway/QROM anchors, `LibraryAnchor`, `SpecTransplant`). Retiring it is a migration, not a deletion.
+FormalRV.QParam.GateLang.CircAndGadgets::Circ.toGate                 LEGACY  # total version: maps `.H` to `.I` — a silent erasure. ⚠ NOT RETIRABLE: census 2026-08-13 found 174 CODE uses in 19 live files (`CircGateBridge.applyNat_eq_toGate`, `Descent/CtrlElim`, `ProgramAdapters/Equiv`, the GE2021 Coset/Runway/QROM anchors, `LibraryAnchor`, `SpecTransplant`). Retiring it is a migration, not a deletion.
 FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircEGateBridge::toEGate  LEGACY  # Gate + measurement. Exists because dSem did not fit.
 
 # ── LEGACY: probability / value rails ───────────────────────────────────────

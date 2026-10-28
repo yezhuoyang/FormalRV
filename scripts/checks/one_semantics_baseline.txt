@@ -62,23 +62,23 @@ FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleRec      t
 
 # ── COST FUNCTIONS, PER IR ──────────────────────────────────────────────────
 # cost of Circ
-FormalRV.QParam.GateLang::Circ.cost?                            cost:Circ         HOME candidate (79 user files)
+FormalRV.QParam.GateLang.CostAndInstantiation::Circ.cost?                            cost:Circ         HOME candidate (79 user files)
 FormalRV.Descent.Passes.LibRows::countsBy                       cost:Circ
 FormalRV.QParam.Elab::depth                                     cost:Circ         one of two `depth`; they differ only at the leaves
 FormalRV.QParam.ExA_Reversible::circDepth?                      cost:Circ
 FormalRV.QParam.ExB_HPhase::gateDepth                           cost:Circ
 FormalRV.QParam.ExE_Loops::circLayerDepth                       cost:Circ
 FormalRV.QParam.ExH_QFT::circDepth                              cost:Circ
-FormalRV.QParam.GateLang::Circ.cost                             cost:Circ         total form of `cost?`
-FormalRV.QParam.GateLang::Circ.costN?                           cost:Circ         the fuelled form `cost?` calls
-FormalRV.QParam.GateLang::Circ.ctrlCost?                        cost:Circ
+FormalRV.QParam.GateLang.CostAndInstantiation::Circ.cost                             cost:Circ         total form of `cost?`
+FormalRV.QParam.GateLang.CostAndInstantiation::Circ.costN?                           cost:Circ         the fuelled form `cost?` calls
+FormalRV.QParam.GateLang.CostAndInstantiation::Circ.ctrlCost?                        cost:Circ
 FormalRV.QParam.Unitary::circCost?                              cost:Circ         tied by `circCost?_eq_cost?`
 FormalRV.QParam.Unitary::circCostSym?                           cost:Circ
 FormalRV.Shor.Program.CostSym::Circ.costSym                     cost:Circ         symbolic cost; tied by `costSym_sound`
 FormalRV.Shor.Program.CostSym::Circ.costSymN                    cost:Circ
-FormalRV.Shor.Program.GidneyPrograms::costOf                    cost:Circ
-FormalRV.Shor.Program.GidneyPrograms::czCount                   cost:Circ
-FormalRV.Shor.Program.GidneyPrograms::mzCellCount               cost:Circ
+FormalRV.Shor.Program.GidneyPrograms.Tests::costOf                    cost:Circ
+FormalRV.Shor.Program.GidneyPrograms.Tests::czCount                   cost:Circ
+FormalRV.Shor.Program.GidneyPrograms.Tests::mzCellCount               cost:Circ
 FormalRV.Shor.Program.Layering::circDepth?                      cost:Circ
 FormalRV.Shor.Program.Layering::toffoliDepth                    cost:Circ
 

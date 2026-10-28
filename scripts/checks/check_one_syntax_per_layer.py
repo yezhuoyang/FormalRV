@@ -92,9 +92,9 @@ CANONICAL = "CANONICAL"
 # MUST delete its line here (tooth 2).
 BASELINE: dict[str, dict[str, str]] = {
     ".prog": {
-        "FormalRV.QParam.GateLang::Circ": CANONICAL + ": the `.prog` syntax",
-        "FormalRV.QParamSpec.Parser::ProgramDecl": "record of the reader (one `program` block); not a program syntax",
-        "FormalRV.QParamSpec.Parser::ProgFile": "record of the reader (a whole `.prog` file); not a program syntax",
+        "FormalRV.QParam.GateLang.CircAndGadgets::Circ": CANONICAL + ": the `.prog` syntax",
+        "FormalRV.QParamSpec.Parser.Declarations::ProgramDecl": "record of the reader (one `program` block); not a program syntax",
+        "FormalRV.QParamSpec.Parser.Declarations::ProgFile": "record of the reader (a whole `.prog` file); not a program syntax",
     },
     ".qppm": {
         "FormalRV.QParamPPM.Ast::QParamPPMAST": CANONICAL + ": the `.qppm` syntax",
