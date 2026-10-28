@@ -27,7 +27,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open GERunway (ixSet)
 open GEFullStatePilot (hadS)
 open GEWordContract (word Vec)
-open FormalRV.QParamSpec.CorpusShor.QftInv (tb_band)
+open FormalRV.QParamSpec.QftInv (tb_band)
 open Matrix
 
 /-! ## The amplitudes -/

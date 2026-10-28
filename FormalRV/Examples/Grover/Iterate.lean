@@ -41,7 +41,7 @@ namespace FormalRV.Examples.Grover.Spec.L1
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
-open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)
+open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet bandAssign_band_bit)
 open Matrix
 
 /-! ## §0. The transport algebra is in `Basis/BasisAct.lean`
@@ -373,11 +373,6 @@ theorem uniform_overlap (dim base n x : Nat) (hfit : base + n ≤ dim) (hx : x <
   · intro hx'; exact absurd (Finset.mem_range.mpr hx) hx'
 
 /-! ### §2.3 The diagonal middle `X-band ⨾ mcz ⨾ X-band` -/
-
-theorem bandAssign_band_bit (base n y i : Nat) (hi : i < n) :
-    bandAssign base n y (base + i) = Nat.testBit y i := by
-  simp only [bandAssign]
-  rw [if_pos (by omega), show base + i - base = i by omega]
 
 theorem bandZero_iff (base n y : Nat) (hy : y < 2 ^ n) :
     ((∀ i, i < n → bandAssign base n y (base + i) = false)) ↔ y = 0 := by

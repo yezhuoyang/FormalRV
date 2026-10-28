@@ -41,7 +41,7 @@ open FormalRV.Audit.GidneyEkera2021.HoareArithmeticReference (packedInputEquiv
   packedInputEquiv_val)
 open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (straddled_register_product_signed)
 open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.QParamSpec.CorpusShor.QftInv (revN_lt revN_revN)
+open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 
 theorem eWin_window (wE e j : Nat) : eWin wE e j = FormalRV.Shor.WindowedArith.window wE e j := by

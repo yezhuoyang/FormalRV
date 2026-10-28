@@ -24,7 +24,7 @@ namespace CxIQFT
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqft_toI_sub)
 open GEWordContract
 open Matrix

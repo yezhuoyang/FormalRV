@@ -1,19 +1,18 @@
 import FormalRV.Arithmetic.BitReverseVal
-import FormalRV.Examples.Grover.Readout
+import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.QPE.QPE
 
 /-!
 # Inverse-QFT phases and bit reversal
 
-The phase `ph a m = e^{-2πi·a/2^m}` with its laws (`ph_add`, `ph_turn`, `ph_shift`, `ph_double`,
-`ph_half`), one controlled-rotation rung of the inverse QFT (`rungCell`), the bit calculus of a
-band value `y + 2^i * W` (`tb_lo`, `tb_hi`, `tb_band`), the bit reversal `revN` (`revBitsN_eq_fb`,
-`revN_succ`) and the low-bit xor `xorLow`. The semiclassical readout kernel and the full-state
-inverse-QFT amplitudes are stated with them; Textbook's `Composition/Proof` proves its `qftInv` row
-from them.
+The bit reversal `revN` (`revBitsN_eq_fb`, `testBit_revN`) and the low-bit xor `xorLow`, in namespace
+`FormalRV.QParamSpec.CorpusShor`; and, in namespace `FormalRV.QParamSpec.QftInv`, the phase
+`ph a m = e^{-2πi·a/2^m}` with its laws (`ph_add`, `ph_turn`, `ph_shift`, `ph_double`, `ph_half`),
+one controlled-rotation rung of the inverse QFT (`rungCell`), the bit calculus of a band value
+`y + 2^i * W` (`tb_lo`, `tb_hi`, `tb_band`) and the recursion `revN_succ`. The inverse-QFT ladder
+(`IQFTLadder`), the semiclassical readout kernel and the full-state inverse-QFT amplitudes are stated
+with them.
 -/
-
-open FormalRV.QParamSpec.BasisZeroAt
-open FormalRV.QParamSpec.BasisAncillaFreshness
 
 namespace FormalRV.QParamSpec.CorpusShor
 
@@ -60,9 +59,28 @@ theorem revBitsN_eq_fb (n x : Nat) : ∀ k, k ≤ n →
       · rw [if_pos hb]; ring
       · rw [if_neg hb]; ring
 
-open Matrix FormalRV.Arithmetic
+theorem revN_eq_bitReverseVal (n x : Nat) : revN n x = bitReverseVal n x := by
+  unfold revN bitReverseVal
+  rw [revBitsN_eq_fb n x n (le_refl n)]
+  simp
 
-namespace QftInv
+theorem testBit_revN (n x j : Nat) (hj : j < n) :
+    Nat.testBit (revN n x) j = Nat.testBit x (n - 1 - j) := by
+  rw [revN_eq_bitReverseVal]
+  exact bitReverseVal_testBit n x j hj
+
+end FormalRV.QParamSpec.CorpusShor
+
+namespace FormalRV.QParamSpec.QftInv
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.CorpusShor (revN revBitsN revBitsN_eq_fb)
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ### One rung of the inverse QFT -/
 
@@ -173,6 +191,4 @@ theorem revN_succ (i v : Nat) : revN (i + 1) v = 2 * revN i v + bnat (Nat.testBi
   rw [h1, h2, h3, hbit, e1, e2, e3]
   ring
 
-end QftInv
-
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.QParamSpec.QftInv

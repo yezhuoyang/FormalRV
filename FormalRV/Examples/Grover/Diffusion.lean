@@ -49,7 +49,7 @@ open FormalRV.QParam (elabAt comUnitary_useq)
 open FormalRV.Examples.Grover.Spec (groverGenv andChain_defines mcz_defines)
 open FormalRV.Examples.Grover.Spec.L1
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
-open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)
+open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet bandAssign_off_band_zero bandAssign_band_bit)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary comUnitary_embedU comUnitary_cskip)
 open Matrix
 
@@ -547,13 +547,6 @@ theorem midSpecOffBandZero_of_midSpec {dim base n : Nat} {D : Square dim}
     (h : MidSpec dim base n D) : MidSpecOffBandZero dim base n D :=
   fun g _ => h g
 
-/-- Every label the diffusion feeds `Dmid` vanishes off the band. -/
-theorem bandAssign_off_band_zero (base n y : Nat) :
-    ∀ w, ¬ (base ≤ w ∧ w < base + n) → bandAssign base n y w = false := by
-  intro w hw
-  simp only [bandAssign]
-  rw [if_neg hw]
-
 /-- The restricted analogue of `midSpec_of_basisAct`. -/
 theorem midSpecOffBandZero_of_basisAct {dim base n : Nat} {M : Square dim}
     {mark : (Nat → Bool) → Bool} (h : BasisAct dim M (signFlip mark) id)
@@ -914,7 +907,6 @@ theorem control_capstone_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
 #print axioms conjUpto_band_iff
 #print axioms conjUpto_maskPerm_all_zero
 #print axioms midSpecOffBandZero_of_midSpec
-#print axioms bandAssign_off_band_zero
 #print axioms midSpecOffBandZero_of_basisAct
 #print axioms mid_on_bandSpan_clean
 #print axioms diffusion_from_bandSpan_clean
@@ -939,7 +931,6 @@ end FormalRV.Examples.Grover.Mcz
 #verify_clean FormalRV.Examples.Grover.Mcz.conjUpto_band_iff
 #verify_clean FormalRV.Examples.Grover.Mcz.conjUpto_maskPerm_all_zero
 #verify_clean FormalRV.Examples.Grover.Mcz.midSpecOffBandZero_of_midSpec
-#verify_clean FormalRV.Examples.Grover.Mcz.bandAssign_off_band_zero
 #verify_clean FormalRV.Examples.Grover.Mcz.midSpecOffBandZero_of_basisAct
 #verify_clean FormalRV.Examples.Grover.Mcz.mid_on_bandSpan_clean
 #verify_clean FormalRV.Examples.Grover.Mcz.diffusion_from_bandSpan_clean

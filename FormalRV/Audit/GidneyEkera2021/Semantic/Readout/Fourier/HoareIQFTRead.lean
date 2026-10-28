@@ -32,7 +32,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)

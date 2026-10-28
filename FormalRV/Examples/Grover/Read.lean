@@ -346,14 +346,14 @@ theorem mvAll_bandAssign (rec n x : Nat) (hnr : n ≤ rec) :
   funext j
   rw [mvAll_apply rec n hnr (bandAssign 0 n x) j]
   by_cases h1 : j < n
-  · rw [if_pos h1, (FormalRV.Examples.Grover.Mcz.bandAssign_off_band_zero rec n x j (by omega)).symm]
+  · rw [if_pos h1, (FormalRV.QParam.Ex1.bandAssign_off_band_zero rec n x j (by omega)).symm]
   · rw [if_neg h1]
     by_cases h2 : rec ≤ j ∧ j < rec + n
     · rw [if_pos h2, bandAssign_low n x (j - rec) (by omega)]
       simp only [bandAssign]
       rw [if_pos (by omega)]
-    · rw [if_neg h2, FormalRV.Examples.Grover.Mcz.bandAssign_off_band_zero 0 n x j (by omega),
-        FormalRV.Examples.Grover.Mcz.bandAssign_off_band_zero rec n x j (by omega)]
+    · rw [if_neg h2, FormalRV.QParam.Ex1.bandAssign_off_band_zero 0 n x j (by omega),
+        FormalRV.QParam.Ex1.bandAssign_off_band_zero rec n x j (by omega)]
 
 /-! ## §5. The lane's headline -/
 
@@ -364,8 +364,8 @@ theorem pair_read (dim n rec s x y : Nat) (hnr : n ≤ rec) (hfit : rec + n ≤ 
         (c_eval (recLoop dim rec n) (outerOf dim (bandAssign 0 n x) (bandAssign 0 n y)))
       = if x = y then (if x = s then (1 : ℂ) else 0) else 0 := by
   rw [recLoop_outerOf dim rec n hnr hfit _ _
-      (fun i hi => FormalRV.Examples.Grover.Mcz.bandAssign_off_band_zero 0 n x (rec + i) (by omega))
-      (fun i hi => FormalRV.Examples.Grover.Mcz.bandAssign_off_band_zero 0 n y (rec + i) (by omega))]
+      (fun i hi => FormalRV.QParam.Ex1.bandAssign_off_band_zero 0 n x (rec + i) (by omega))
+      (fun i hi => FormalRV.QParam.Ex1.bandAssign_off_band_zero 0 n y (rec + i) (by omega))]
   by_cases hxy : x = y
   · subst hxy
     rw [if_pos (fun _ _ => rfl), if_pos rfl, mvAll_bandAssign rec n x hnr, readsProb_pure _ _ _ _ hfit]
@@ -373,11 +373,11 @@ theorem pair_read (dim n rec s x y : Nat) (hnr : n ≤ rec) (hfit : rec + n ≤ 
     · subst hxs
       rw [if_pos rfl, if_pos]
       intro i hi
-      exact FormalRV.Examples.Grover.Spec.L1.bandAssign_band_bit rec n x i hi
+      exact FormalRV.QParam.Ex1.bandAssign_band_bit rec n x i hi
     · rw [if_neg hxs, if_neg]
       intro hc
       exact hxs (testBit_ext n x s hx hs
-        (fun i hi => by rw [← FormalRV.Examples.Grover.Spec.L1.bandAssign_band_bit rec n x i hi]; exact hc i hi))
+        (fun i hi => by rw [← FormalRV.QParam.Ex1.bandAssign_band_bit rec n x i hi]; exact hc i hi))
   · rw [if_neg hxy, if_neg]
     · exact readsProb_zero
     · intro hc

@@ -4,7 +4,7 @@ import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwPass
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
 import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
-import FormalRV.Audit.Semantic.Shared.Readout.Fourier.QftPhases
+import FormalRV.QParamSpec.Basis.Readout.QftPhases
 import FormalRV.QParamSpec.Basis.Probability.BandFibreProbability
 import Mathlib.Data.Int.Star
 
@@ -30,7 +30,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.QParamSpec.CorpusShor.QftInv (ph)
+open FormalRV.QParamSpec.QftInv (ph)
 open GEFullStatePilot (hadS topB4 iqftK)
 open GERunway (ixSet rtwN rtw_bit physT rsStateN rsStepN rmPN rmWN rm_bounds cosetEnc cosetEnc_lt)
 open GEWordContract (word setRegN getRegN testBit_setRegN)
@@ -119,7 +119,7 @@ theorem qpeRegs_succ (m : Nat) (x : (Nat × Nat) × Nat) (a : Nat) (hx : x.2 < 2
           (qpeRegs T P G L cm N wE wM nW tSize m x).2 a m nW tSize) := by
   have hlow := rsStateN_low T P G L wE wM nW tSize (cosetEnc G cm P N 1 x.1.1)
     (cosetEnc G cm P N 0 x.1.2) m (x.2 + 2 ^ (m * wE) * a) x.2 (fun j hj ↦ by
-      rw [FormalRV.QParamSpec.CorpusShor.QftInv.tb_band x.2 a (m * wE) j hx, if_pos hj])
+      rw [FormalRV.QParamSpec.QftInv.tb_band x.2 a (m * wE) j hx, if_pos hj])
   have hwin : ((x.2 + 2 ^ (m * wE) * a) >>> (m * wE)) % 2 ^ wE = a := by
     rw [Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
       Nat.div_eq_of_lt hx, zero_add, Nat.mod_eq_of_lt ha]

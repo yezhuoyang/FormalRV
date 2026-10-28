@@ -1,4 +1,11 @@
-import FormalRV.Audit.Textbook.Semantic.Composition.Proof
+import FormalRV.Arithmetic.Corpus.CorpusArithCuccaroRail
+import FormalRV.QParamSpec.QParam.QParamFromProg
+import FormalRV.QParamSpec.FromProg
+import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
+import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
+import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
+import FormalRV.Arithmetic.Cuccaro.CuccaroModReduce
+import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 
 /-!
 # Cuccaro adder gadgets of `cuccaro.prog` bound to Lean
@@ -10,8 +17,8 @@ the parsed gadget and define environments (23 gadgets, pinned by `ccGadgets_coun
 through the `BasisRail` transplant driver `specTriple_of_gate_transplant`, quoting
 `cuccaro_adder_correct_full` and `cuccaro_prepareConstRead_at_read` instead of re-deriving the
 arithmetic, and `ccAdder_meets_its_spec` and `ccPrep_meets_its_spec` apply them to the parsed
-circuit. The `DefEnv`-general `CorpusShor` lemmas (`adder_basisOf`, `wires_carry` and the
-chain-shape lemmas) are reused at this file's environments. The other gadgets, up to the guarded
+circuit. The `DefEnv`-general `CorpusShor` lemmas of `CorpusArithCuccaroRail` (`adder_basisOf`,
+`wires_carry` and the chain-shape lemmas) are reused at this file's environments. The other gadgets, up to the guarded
 `ccCtrlModAddConst`, get lowering lemmas such as `ccCtrlModAddConst_lower` that identify each parse
 with a `Gate` term.
 

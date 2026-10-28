@@ -20,7 +20,7 @@ namespace FormalRV.Audit.GidneyEkera2021.HoareExponentTableValue
 
 open Finset
 open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.Shor.WindowedArith
 open FormalRV.Audit.GidneyEkera2021.HoareWindowValue
 open FormalRV.Audit.GidneyEkera2021.HoareModularTableValue

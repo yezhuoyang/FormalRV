@@ -22,7 +22,7 @@ band (`forget_comm_bandSup`). -/
 namespace GEFullStatePilot
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
 open CxIQFT (iqftState)
 open GEWordContract
 

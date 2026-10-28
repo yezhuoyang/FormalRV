@@ -59,7 +59,7 @@ open FormalRV.SQIRPort (Order a_pow_mod_periodic_in_n modmult_orbit_injective
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState mcpState_below mcpState_above)
 open FormalRV.Arithmetic (encodeDataZeroAnc encodeDataZeroAnc_ext sqir_modmult_rev_anc)
 open FormalRV.Examples.Grover.Spec.Read (testBit_ext)
-open FormalRV.QParamSpec.CorpusShor.QftInv (ph revN_lt revN_revN)
+open FormalRV.QParamSpec.QftInv (ph revN_lt revN_revN)
 open FormalRV.Framework (qpe_amp qpe_prob)
 open FormalRV.SQIRPort (character_vector character_vector_diagonal_norm_sum
   character_vector_orthogonality)

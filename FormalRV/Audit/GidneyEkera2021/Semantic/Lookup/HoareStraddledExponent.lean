@@ -19,7 +19,7 @@ namespace FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent
 
 open Finset
 open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.Shor.WindowedArith
 open FormalRV.QParamSpec.BasisRail (bitN)
 open FormalRV.Audit.GidneyEkera2021.HoareWindowValue

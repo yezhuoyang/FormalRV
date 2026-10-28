@@ -514,7 +514,7 @@ theorem nparH_then_loop (dim m bits N aa ainv R : Nat)
 open Matrix in
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState bandOver_eq_mcpState) in
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (bandOver bandOver_eq_bandOverW) in
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
   (bketOver qftInvMat qftInvMat_acts_over ph revN_revN revN_lt) in
 open FormalRV.QParamSpec.CorpusShor (revN) in
 /-- the loop's output state, in the form the parametric IQFT theorem reads. -/
@@ -526,7 +526,7 @@ theorem mcpState_is_a_bketOver (dim m bits R u v : Nat) (hR : R = revN bits u) :
 
 open Matrix in
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState) in
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
   (bketOver qftInvMat qftInvMat_acts_over ph revN_revN revN_lt) in
 open FormalRV.QParamSpec.CorpusShor (revN) in
 /-- **`qftInv(m,0)` ON ONE BRANCH OF THE LOOP'S OUTPUT — AT THE REAL TEMPORARY STATE.**
@@ -554,7 +554,7 @@ theorem qftInv_on_one_loop_branch (dim m bits R u x : Nat)
 
 open Matrix in
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState modexpAcc) in
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
   (qftInvCom qftInvMat c_eval_qftInvCom ph revN_lt) in
 open FormalRV.QParamSpec.CorpusShor (revN) in
 /-- **`qftInv(m,0)` ON THE WHOLE LOOP OUTPUT.**  The state is ENTANGLED — control branch

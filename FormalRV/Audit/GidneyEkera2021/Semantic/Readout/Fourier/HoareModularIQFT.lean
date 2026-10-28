@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 
 /-- The matrix lowered from the parsed `gIdealIQFT` has the same background-preserving

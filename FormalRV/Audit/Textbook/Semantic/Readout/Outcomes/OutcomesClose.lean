@@ -32,7 +32,7 @@ open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
 open FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit
-open FormalRV.QParamSpec.CorpusShor.QftInv (revN_lt revN_revN)
+open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
 open FormalRV.SQIRPort (r_found invFact)
 open FormalRV.Framework (DensityMat BaseCom)
 open FormalRV.Framework.BaseCom (c_eval)

@@ -43,7 +43,7 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_useq)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShor.QftInv (qftInvCom stageCom swp rung_lower rungCell ascCom ph)
+open FormalRV.QParamSpec.QftInv (qftInvCom stageCom swp rung_lower rungCell ascCom ph)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 open FormalRV.QParamSpec.BasisAncillaFreshness (lower_seq_inv)
 open FormalRV.QParamSpec.CorpusShorRow.ReqDecode

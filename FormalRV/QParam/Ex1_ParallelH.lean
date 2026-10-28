@@ -229,6 +229,19 @@ theorem f_to_vec_bandAssign_inj (dim base n x y : Nat) (hfit : base + n ≤ dim)
 theorem bandAssign_zero (base x : Nat) : bandAssign base 0 x = (fun _ => false) := by
   funext j; simp only [bandAssign]; rw [if_neg]; omega
 
+/-- A band assignment is `false` off the band. -/
+theorem bandAssign_off_band_zero (base n y : Nat) :
+    ∀ w, ¬ (base ≤ w ∧ w < base + n) → bandAssign base n y w = false := by
+  intro w hw
+  simp only [bandAssign]
+  rw [if_neg hw]
+
+/-- On the band, wire `base + i` of a band assignment holds bit `i` of its value. -/
+theorem bandAssign_band_bit (base n y i : Nat) (hi : i < n) :
+    bandAssign base n y (base + i) = Nat.testBit y i := by
+  simp only [bandAssign]
+  rw [if_pos (by omega), show base + i - base = i by omega]
+
 /-- The wire just above the band is untouched — this is what makes the Hadamard sign `+1`. -/
 theorem bandAssign_at_top (base n x : Nat) : bandAssign base n x (base + n) = false := by
   simp only [bandAssign]; rw [if_neg]; omega

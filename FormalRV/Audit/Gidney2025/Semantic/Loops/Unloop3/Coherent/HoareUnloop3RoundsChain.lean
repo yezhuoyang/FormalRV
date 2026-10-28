@@ -144,7 +144,7 @@ include hB hAdm hkeep hpi hφ rows hlab
 /-- The loop's first `u` trips, with their bands forgotten: the family moved by the trips' label
 maps and weighted by their phases. -/
 theorem loop_chain : ∀ u, u ≤ n →
-    forgetRest dim (preB B u) (c_eval (FormalRV.QParamSpec.CorpusShor.QftInv.ascCom C u) (superOf dim S a lab)) =
+    forgetRest dim (preB B u) (c_eval (FormalRV.QParamSpec.QftInv.ascCom C u) (superOf dim S a lab)) =
       forgetRest dim (preB B u) (superOf dim S (ampAt φ π a lab u) (labAt π lab u)) := by
   intro u
   induction u with
@@ -155,7 +155,7 @@ theorem loop_chain : ∀ u, u ≤ n →
   | succ m ih =>
     intro hm
     have IH := ih (by omega)
-    set sigma := c_eval (FormalRV.QParamSpec.CorpusShor.QftInv.ascCom C m) (superOf dim S a lab) with hsig
+    set sigma := c_eval (FormalRV.QParamSpec.QftInv.ascCom C m) (superOf dim S a lab) with hsig
     have hpos : sigma.PosSemidef := c_eval_psd_preserving _ _ (superOf_psd S a lab)
     have hpre := preB_lt n B hB m (by omega)
     have hsup := supported_of_family_off (preB B m) hpre (Adm m) (hAdm m (by omega)) sigma hpos
@@ -164,7 +164,7 @@ theorem loop_chain : ∀ u, u ≤ n →
       (C m) (φ m) (π m) (hkeep m (by omega)) (hpi m (by omega)) (hφ m (by omega))
       (rows m (by omega)) sigma hsup S (ampAt φ π a lab m) (labAt π lab m) (hlab m (by omega))
       IH
-    rw [FormalRV.QParamSpec.CorpusShor.QftInv.ascCom_succ]
+    rw [FormalRV.QParamSpec.QftInv.ascCom_succ]
     exact st
 
 end loop

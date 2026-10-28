@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTIsometry
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.Examples.Lookup.SegCohGeneric
 

@@ -30,7 +30,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets iqrLE iqrHIA iqrHIB iqrHIC iqrLAD geRevBody geLadderBody iqrFloor iqrDepth iqrFloor_le iqrCom iqrMat c_eval_iqrCom iqr_acts iqr_lower IQRParamsAt ge_revBitsN_foldl)
 open GEWordContract
 open Matrix

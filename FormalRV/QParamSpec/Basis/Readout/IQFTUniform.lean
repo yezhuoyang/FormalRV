@@ -1,4 +1,4 @@
-import FormalRV.Audit.Textbook.Semantic.Composition.Proof
+import FormalRV.QParamSpec.Basis.Readout.IQFTLadder
 import FormalRV.Verifier.ProofGate
 
 /-!
@@ -15,7 +15,7 @@ namespace FormalRV.QParamSpec.BasisIQFTUniform
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open Matrix
 
 private theorem sum_pairs {α : Type*} [AddCommMonoid α] (f : Nat → α) (n : Nat) :

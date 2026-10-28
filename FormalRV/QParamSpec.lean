@@ -47,6 +47,7 @@ import FormalRV.QParamSpec.Triple.SpecTripleConseq
 -- rule (`c_eval_pure_of_basis_action`) with a two-line corollary per gate, plus the one way to
 -- read a `define` (a `rfl` lookup pin, because `simp` cannot reduce a `String` `==`).
 import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.QParamSpec.Basis.AncillaFreshness
 -- The sequence rule for a basis-writer middle, which `weakenPost`+`seqBlind` cannot chain (every
 -- arithmetic middle is a writer), and the call-frame rules.
 import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter

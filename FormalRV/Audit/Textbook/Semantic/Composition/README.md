@@ -22,7 +22,7 @@ The linked modules supply the program-specific assertions and side conditions.
 - [EmbedOuterRelabel](EmbedOuterRelabel.lean)
 - [ModexpInduction](ModexpInduction.lean)
 - [ProgramRow](ProgramRow.lean)
-- [Proof](Proof.lean)
+- [Proof](Proof.lean), the index of its parts in [Proof/](Proof/)
 - [RowClose](RowClose.lean)
 - [SlEmbedClosure](SlEmbedClosure.lean)
 - [WorkBandLinearity](WorkBandLinearity.lean)

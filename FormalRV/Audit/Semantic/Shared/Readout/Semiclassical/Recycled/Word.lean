@@ -1,6 +1,6 @@
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Window
 import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
-import FormalRV.Audit.Semantic.Shared.Readout.Fourier.QftPhases
+import FormalRV.QParamSpec.Basis.Readout.QftPhases
 
 /-!
 # The words of a recycled-window phase estimation
@@ -92,7 +92,7 @@ theorem qpeWord_readOut (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat)
   have hab : ∀ j, n ≤ j → a.testBit j = false := fun j hj ↦
     Nat.testBit_eq_false_of_lt (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num) hj))
   funext q
-  rw [qpeWord_bit, qpeWord_bit, FormalRV.QParamSpec.CorpusShor.QftInv.tb_band r b p _ hr]
+  rw [qpeWord_bit, qpeWord_bit, FormalRV.QParamSpec.QftInv.tb_band r b p _ hr]
   by_cases h1 : xw ≤ q ∧ q < xw + n
   · have hR : ¬ (R0 ≤ q ∧ q < R0 + nE) := by omega
     have hx : xw ≤ q ∧ q < xw + wE := ⟨h1.1, by omega⟩
@@ -137,7 +137,7 @@ theorem qpe_read_guard (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) 
       (qpeWord K p1 p2 PL xw wE R0 nE regs a r).testBit (R0 + j) = (r + 2 ^ p * b).testBit j := by
   have := L.dxR
   rw [windowOut_contig xw (R0 + p) b _ i (by omega),
-    FormalRV.QParamSpec.CorpusShor.QftInv.tb_band r b p j hr]
+    FormalRV.QParamSpec.QftInv.tb_band r b p j hr]
   have c1 : ¬ (xw ≤ R0 + j ∧ R0 + j < xw + i) := by omega
   by_cases hjp : p ≤ j
   · have c2 : R0 + p ≤ R0 + j ∧ R0 + j < R0 + p + i := ⟨by omega, by omega⟩

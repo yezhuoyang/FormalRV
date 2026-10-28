@@ -30,7 +30,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.HoareLayout
 open FormalRV.Audit.CainXu2026.SemanticProof

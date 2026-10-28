@@ -1,4 +1,4 @@
-import FormalRV.Audit.Semantic.Shared.Readout.Fourier.QftPhases
+import FormalRV.QParamSpec.Basis.Readout.QftPhases
 import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
@@ -40,7 +40,7 @@ theorem hadS_mul_star (n : Nat) : hadS n * star (hadS n) = (1 / 2 : ℂ) ^ n := 
 /-- the prepared amplitude -/
 noncomputable def topB4 (cm n : Nat) : ℂ := hadS cm * hadS cm * hadS n
 
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
 
 /-- the inverse QFT's coefficient, read from the exponent band's word `x` -/
 noncomputable def iqftK (w nA M x v : Nat) : ℂ :=

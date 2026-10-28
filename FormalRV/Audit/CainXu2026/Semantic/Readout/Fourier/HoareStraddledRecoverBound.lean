@@ -30,7 +30,7 @@ open FormalRV.QParamSpec.BasisCosetReadout
 open FormalRV.QParamSpec.BasisPureEventDistance
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.QParamSpec.CorpusShor.QftInv (revN_lt revN_revN)
+open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail two_sqrt_error_le_pow)
 open FormalRV.Audit.GidneyEkera2021
 open HoareLoadedNormalization HoarePassResidue HoareLoadedModExp HoareWindowValue

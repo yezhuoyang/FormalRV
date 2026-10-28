@@ -1,4 +1,4 @@
-import FormalRV.Audit.Semantic.Shared.Readout.Fourier.QftPhases
+import FormalRV.QParamSpec.Basis.Readout.QftPhases
 
 /-!
 # The semiclassical inverse QFT: stage amplitudes and the ladder kernel
@@ -15,7 +15,7 @@ and the Hadamard's sign is `(−1)^{y_j} = ph (2^j·y_j) (j+1)`.
 
 `ladderAmp_eq`: the product of the stages over a data word `z` is the coherent ladder's matrix
 entry, `(√2/2)^w · ph (y · rev_w z) w` (the form of `giqft_ladder_acts`, the swap-free inverse QFT
-of `Composition/Proof.lean`'s `stageMat`).  So measuring each bit right after its stage, and
+of `IQFTLadder`'s `stageMat`).  So measuring each bit right after its stage, and
 conditioning the later rotations on the records instead of on the qubits, reads the same
 distribution as the coherent ladder followed by a measurement (Griffiths–Niu).
 -/
@@ -25,7 +25,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Shared.Semiclassical
 
 open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.QParamSpec.CorpusShor.QftInv (ph ph_add ph_zero ph_turn ph_shift ph_double ph_half
+open FormalRV.QParamSpec.QftInv (ph ph_add ph_zero ph_turn ph_shift ph_double ph_half
   revN_succ bnat)
 
 /-- The phase the rotations of stage `j` give a set data bit: one factor `e^{−iπ/2^(j−t)}` for

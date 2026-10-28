@@ -22,7 +22,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.QParamSpec.CorpusShor.QftInv (ph)
+open FormalRV.QParamSpec.QftInv (ph)
 open GEFullStatePilot (hadS topB4 iqftK)
 open GERunway (ixSet rtwN rtw_bit physT rsStateN rsStepN rmPN rmWN rm_bounds cosetEnc cosetEnc_lt)
 open GEWordContract (word setRegN getRegN testBit_setRegN)

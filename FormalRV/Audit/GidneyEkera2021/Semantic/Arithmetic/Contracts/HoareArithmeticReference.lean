@@ -22,7 +22,7 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetReadout
 open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.QParamSpec.CorpusShor.QftInv (revN_lt revN_revN)
+open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
 open HoareLoadedNormalization HoarePassResidue HoareModExpError HoareLoadedModExp
 open HoareCosetIQFT HoareExponentTableValue SemanticProof
 

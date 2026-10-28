@@ -1,4 +1,5 @@
 import FormalRV.Arithmetic.Corpus.CorpusArithCuccaro
+import FormalRV.Arithmetic.ModMult.ModMultCorrectness
 
 /-!
 # Modular multiplier gadgets of `modmult.prog` bound to Lean
