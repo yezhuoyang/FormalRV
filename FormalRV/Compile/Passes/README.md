@@ -72,7 +72,7 @@ Files here: [Hygiene](Hygiene.lean) (L2 binder hygiene),
 [Locality](Locality.lean) (locality law of a code model),
 [ExtractBlocks](ExtractBlocks.lean) (extraction over blocks beyond the merge),
 [ClonePass](ClonePass.lean) (clone pass, `eval_rename`),
-[StreamZ](StreamZ.lean) (`stream-z`, `stream_sound`),
+[StreamZ](StreamZ.lean) (`stream-z`, `stream_sound`; parts in [StreamZ/](StreamZ/)),
 [MoveSound](MoveSound.lean) (general-basis move of `stream-z`),
 [MagicDelivery](MagicDelivery.lean) (deliveries commute off their wires, `prefetch-magic`).
 
