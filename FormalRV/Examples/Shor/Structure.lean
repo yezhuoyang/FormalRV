@@ -82,24 +82,12 @@ map has been through `MapExpr.subst`, and `(MapExpr.subst σ MapExpr.idM).isId =
 at a symbolic `σ` — `MapExpr.subst` rewrites `.gen (.var "#i")` through `σ` with `#i` filtered out,
 and the filter is what has to be reasoned about.  Both prior runs sidestepped this by pinning the
 argument lists so `σ` computed; at Shor's twenty-five gadgets that is not affordable, so the fact
-is proved once, ∀ `σ`. -/
+is proved once, ∀ `σ` (`MapExpr.subst_idM` in `GateLang`). -/
 
-theorem find?_filter_idx : ∀ σ : List (String × GExpr),
-    ((σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar)) = none := by
-  intro σ
-  induction σ with
-  | nil => rfl
-  | cons p ps ih =>
-      by_cases h : p.1 = idxVar
-      · simp [h, ih]
-      · simp [h, ih]
-
-/-- **THE IDENTITY MAP IS A FIXED POINT OF PARAMETER SUBSTITUTION**, ∀ `σ`. -/
-theorem subst_idM (σ : List (String × GExpr)) : MapExpr.subst σ MapExpr.idM = MapExpr.idM := by
-  simp only [MapExpr.subst, MapExpr.idM, FormalRV.Symbolic.NExpr.subst, find?_filter_idx σ]
-
+/-- The identity map is a fixed point of parameter substitution (`MapExpr.subst_idM`), so it
+    stays syntactically the identity. -/
 theorem subst_idM_isId (σ : List (String × GExpr)) :
-    (MapExpr.subst σ MapExpr.idM).isId = true := by rw [subst_idM]; rfl
+    (MapExpr.subst σ MapExpr.idM).isId = true := by rw [MapExpr.subst_idM]; rfl
 
 /-! ### §0.2 The bounded unrolling rule — see the module doc -/
 
@@ -1021,7 +1009,6 @@ theorem shorSpec_structuralSlotsFilled_carries_the_circuit
 #print axioms shor_lowers_holds
 #print axioms shor_loopsLive_holds
 
-#verify_clean FormalRV.Examples.Shor.Structure.subst_idM
 #verify_clean FormalRV.Examples.Shor.Structure.lower_unrollAsc_lt
 #verify_clean FormalRV.Examples.Shor.Structure.lower_unrollAsc_ops
 #verify_clean FormalRV.Examples.Shor.Structure.GA_lowers

@@ -239,7 +239,7 @@ theorem Shor_correct_var
   Shor_correct_var_conditional a r N m n anc u h_basic h_modmul h_wt
     (fun a' r' N' m' n' anc' k' f' h_b h_m h_w h_k =>
       QPE_MMI_correct a' r' N' m' n' anc' k' f' h_b h_m h_w h_k)
-    (fun r' N' h_pos h_le => phi_n_over_n_lowerbound r' N' h_pos h_le)
+    (fun r' N' h_pos h_le => phi_n_over_n_lowerbound_proved r' N' h_pos h_le)
 
 -- The verified, axiom-free headline is
 -- `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms` (SQIR-faithful

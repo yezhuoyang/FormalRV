@@ -10,7 +10,7 @@ This module defines, polymorphic in the register width and after SQIR's `QPEGene
 inverse-QFT circuit pieces `controlled_Rz`, `inverse_qft_phase_ladder`, `bit_reversal_swaps` and
 `real_QFTinv_layer`, with `QFTinv n := real_QFTinv_layer n`; `controlled_powers f n`, which applies
 `f i` controlled on qubit `i`; and `QPE k n c`, Hadamards on the measurement register, the
-controlled powers, then `QFTinv k`. The forward `QFT` is a stub equal to `npar_H` (`QFT_eq_npar_H`).
+controlled powers, then `QFTinv k`.
 The module proves only unfolding, well-typedness and base-case lemmas (`uc_eval_QPE`,
 `uc_eval_controlled_powers_succ`, `uc_eval_QFTinv_zero_eq_one`); the matrix correctness of
 `real_QFTinv_layer` is `SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix`.
@@ -23,16 +23,8 @@ open BaseUCom
 
 /-! ## Inverse QFT — needed by QPE's measurement basis
 
-    Quantum Fourier Transform: applies a sequence of Hadamards and
-    controlled-rotations. The inverse QFT (QFT†) decodes the phase. -/
-
-/-- Quantum Fourier Transform on `n` qubits. SQIR's `QFT n` is a
-    well-known circuit; this is a stub. -/
-noncomputable def QFT {dim : Nat} (n : Nat) : BaseUCom dim :=
-  -- Placeholder: real QFT is a recursive H + controlled-Rz pattern.
-  -- See SQIR/examples/QFT.v for the full Coq definition (~50 lines).
-  -- Stub: applies Hadamards on first n qubits.
-  npar n (fun k => H k)
+    The inverse QFT (QFT†) decodes the phase.  The forward column of Hadamards is
+    `npar_H` (`Core/UnitaryOps`). -/
 
 /-! ### Real inverse-QFT circuit pieces (syntactic, polymorphic in dim)
 
@@ -92,64 +84,15 @@ noncomputable def real_QFTinv_layer {dim : Nat} (n : Nat) : BaseUCom dim :=
 
 /-- **Inverse QFT (QFT†)**: the real recursive inverse-QFT layer
 `real_QFTinv_layer n`, whose matrix correctness is established by
-`FormalRV.SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix`.  `QFT` is the `npar_H` stub (below),
-so no `QFT`/`QFTinv` cancellation theorem holds. -/
+`FormalRV.SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix`. -/
 noncomputable def QFTinv {dim : Nat} (n : Nat) : BaseUCom dim :=
   real_QFTinv_layer n
 
-/-- The current QFT stub equals npar_H — useful as a bridge to the
-    UnitaryOps lemmas about npar_H. When the real QFT is implemented,
-    this lemma will go away. -/
-theorem QFT_eq_npar_H {dim : Nat} (n : Nat) :
-    (QFT n : BaseUCom dim) = npar_H n := rfl
+/-! ### No QFT/QFTinv cancellation
 
-/-- `QFT 0 ≡ SKIP` — empty QFT is a no-op. -/
-@[simp] theorem QFT_zero {dim : Nat} : (QFT 0 : BaseUCom dim) = SKIP := rfl
-
-/-- `QFT (n+1) = QFT n ; H n` — the recursive structure of the stub. -/
-@[simp] theorem QFT_succ {dim : Nat} (n : Nat) :
-    (QFT (n + 1) : BaseUCom dim) = UCom.seq (QFT n) (H n) := rfl
-
-/-- Matrix form of QFT's succ: `uc_eval (QFT (n+1)) = pad_u dim n hMatrix
-    * uc_eval (QFT n)`. Direct lift of `uc_eval_npar_H_succ` via QFT = npar_H. -/
-theorem uc_eval_QFT_succ {dim : Nat} (n : Nat) :
-    uc_eval (QFT (n + 1) : BaseUCom dim)
-      = pad_u dim n hMatrix * uc_eval (QFT n) :=
-  uc_eval_npar_H_succ n
-
-/-- Matrix form of QFT's zero base case: `uc_eval (QFT 0) = 1` when 0 < dim. -/
-theorem uc_eval_QFT_zero_eq_one {dim : Nat} (h : 0 < dim) :
-    uc_eval (QFT 0 : BaseUCom dim) = (1 : Square dim) :=
-  uc_eval_npar_H_zero_eq_one h
-
-/-- The QFT stub is WellTyped on `dim` qubits when `n ≤ dim` (so all the
-    H gates fit) and `0 < dim` (so the SKIP base case is valid).
-    1-line corollary of `npar_H_well_typed` since QFT = npar_H definitionally. -/
-theorem QFT_well_typed {dim : Nat} (n : Nat) (h : n ≤ dim) (hd : 0 < dim) :
-    UCom.WellTyped dim (QFT n : BaseUCom dim) :=
-  npar_H_well_typed n h hd
-
-/-! ### Removed QFT/QFTinv stub-cancellation theorems
-
-The following theorems were artifacts of the prior QFTinv stub
-(`invert (QFT n) = invert (npar_H n)`) and are no longer true after
-the replacement `QFTinv n := real_QFTinv_layer n`:
-
-- `QFTinv_zero`, `QFTinv_succ`, `uc_eval_QFTinv_succ`
-- `QFT_QFTinv_zero_id`, `QFT_QFTinv_id`, `QFTinv_QFT_id`
-- `nd_equiv_embedU_QFT_QFTinv_eq_ID`, `nd_equiv_embedU_QFTinv_QFT_eq_ID`
-- `c_equiv_embedU_QFT_QFTinv_eq_ID`, `c_equiv_embedU_QFTinv_QFT_eq_ID`
-- `useq_QFT_QFTinv_cancel`, `useq_QFTinv_QFT_cancel`
-- `useq_QFT_QFTinv_cancel_l`, `useq_QFTinv_QFT_cancel_l`
-
-They only held because both QFT and QFTinv were `npar_H` stubs, so
-their "cancellation" was really `H ∘ H = id`. With the real
-`real_QFTinv_layer` plugged in, these would assert that the real IQFT
-undoes a stub `npar_H`, which is false. They are removed.
-
-`QFTinv_zero` and `uc_eval_QFTinv_zero_eq_one` remain valid (both
-the stub and the new layer collapse to identity at n=0) and are
-preserved with new proofs. -/
+`QFTinv n` is the real layer `real_QFTinv_layer n` and no forward QFT circuit is defined here (the
+Hadamard column is `npar_H`), so no cancellation theorem is stated. `QFTinv 0` still collapses to
+the identity (`uc_eval_QFTinv_zero_eq_one`). -/
 
 /-- `QFTinv 0 = real_QFTinv_layer 0 = bit_reversal_swaps 0 ; SKIP =
     SKIP ; SKIP` (a definitional simplification). Distinct from the

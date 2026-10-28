@@ -348,7 +348,8 @@ seven: `seq s1 (seq s2 (seq s3 (seq s4 s5)))` gives `s4` and `s5` the same fuel.
 reverses the order and its children land at `f − 3` and `f − 4` — different offsets for the same
 recursion, which is why the rule takes two. -/
 
-open FormalRV.QParamSpec.CostSelfRec (scale cost_selfrec_binary_leafsum_fueled)
+open FormalRV.QParamSpec.CostSelfRec (cost_selfrec_binary_leafsum_fueled)
+open FormalRV.Shor.Program.GateLang.Cost (scale)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 

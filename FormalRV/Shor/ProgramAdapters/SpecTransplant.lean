@@ -51,7 +51,7 @@ theorem astModMulFamily_eq (a ainv N bits : Nat) :
     family is built out of the frozen AST circuit language and nothing else.
 
     Proof: rewrite with `astModMulFamily_eq` (i.e. with the syntactic AST ≡ repo-gate equality),
-    then apply the EXISTING `Shor_correct_parametric_modmult` at the existing
+    then apply the EXISTING `Shor_correct_var` at the existing
     `f_modmult_circuit_verified_bits_MMI`.  No part of the Shor analysis is re-derived. -/
 theorem astShorProgram_correct
     (a ainv r N m bits : Nat)
@@ -63,7 +63,7 @@ theorem astShorProgram_correct
         (astModMulFamily a ainv N bits)
       ≥ κ / (Nat.log2 N : ℝ) ^ 4 := by
   rw [astModMulFamily_eq]
-  refine Shor_correct_parametric_modmult a r N m bits (sqir_modmult_rev_anc bits)
+  refine Shor_correct_var a r N m bits (sqir_modmult_rev_anc bits)
     (f_modmult_circuit_verified_bits a ainv N bits) h_basic
     (f_modmult_circuit_verified_bits_MMI a ainv N bits hbits hN2 hNb hN2b h_inv) ?_
   intro i hi

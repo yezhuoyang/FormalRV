@@ -583,7 +583,7 @@ def shor_A (dim : Nat) (env : VarEnv) : Prop :=
 
 The modexp cell is a `.ctrl` over a body full of `CCX`, and the lowering controls each `embedU`
 leaf, so the controlled cell has a symbolic cost (`controlled_toffoli_has_a_symbolic_cost`,
-`three_controls_cost`, at abstract indices by `rfl`).  The closed forms below are derived from the
+`xCtrlCost_three` in `GateLang`, at abstract indices by `rfl`).  The closed forms below are derived from the
 gadget tree of `ShorLegacy.prog`, and each is checked against `Circ.cost?` of the real elaborate
 across a grid in §11. -/
 
@@ -594,12 +594,10 @@ theorem controlled_toffoli_has_a_symbolic_cost (c a b d : GExpr) :
     Circ.costSym (Circ.ctrl c (Circ.CCX a b d))
       = some (CostExpr.lit { t := 42, toff := 6, cliff := 18, rot := 36 }) := rfl
 
-/-- **Three controls cost.**  `Gate` (`{X, CX, CCX}`, no ancilla) is `Circ.toGate?`'s target —
-    the PPM / contract-IR rail — and `Circ.toBaseCom` does not route `.ctrl` through it: the
-    lowering controls each `embedU` leaf over `{R, CNOT}`, which is closed under one control, so a
-    3-controlled X is emitted with no ancilla and `xCtrlCost` is total. -/
-theorem three_controls_cost :
-    xCtrlCost 3 = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
+/- Three controls cost (`xCtrlCost_three` in `GateLang`).  `Gate` (`{X, CX, CCX}`, no ancilla) is
+    `Circ.toGate?`'s target — the PPM / contract-IR rail — and `Circ.toBaseCom` does not route
+    `.ctrl` through it: the lowering controls each `embedU` leaf over `{R, CNOT}`, which is closed
+    under one control, so a 3-controlled X is emitted with no ancilla and `xCtrlCost` is total. -/
 
 /-- …and `.embed` does not change anything: the accumulated control count passes straight
     through, so placing the multiplier at an offset gives the same cost — `embed` is
@@ -1378,7 +1376,6 @@ private def flagAt (m bits N a ainv j : Nat) : Bool :=
 end Census
 
 #verify_clean FormalRV.Examples.Shor.Spec.controlled_toffoli_has_a_symbolic_cost
-#verify_clean FormalRV.Examples.Shor.Spec.three_controls_cost
 #verify_clean FormalRV.Examples.Shor.Spec.embed_does_not_shield_the_control
 #verify_clean FormalRV.Examples.Shor.Spec.shorSpec_carries_the_circuit
 #verify_clean FormalRV.Examples.Shor.Spec.shorModexp_is_the_body

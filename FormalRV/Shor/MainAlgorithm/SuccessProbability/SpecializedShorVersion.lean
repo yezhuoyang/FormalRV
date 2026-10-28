@@ -46,7 +46,7 @@ correctness theorem). It separates the quantum + post-processing chain
 proved here from the two deep results (the QPE 4/π² distribution and
 the totient density bound). `Shor_correct_var` in
 `Shor/PostQFT/PostQFTCompletion.lean` discharges both hypotheses with
-the theorems `QPE_MMI_correct` and `phi_n_over_n_lowerbound`. -/
+the theorems `QPE_MMI_correct` and `phi_n_over_n_lowerbound_proved`. -/
 theorem Shor_correct_var_conditional
     (a r N m n anc : Nat) (u : Nat → BaseUCom (n + anc))
     (h_basic : BasicSetting a r N m n)

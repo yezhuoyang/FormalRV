@@ -12,7 +12,7 @@ import FormalRV.Arithmetic.ModMult.ModMultDef
 
 This module shows that the `Circ` gadgets of `shorGadgets` are the repository's proven `Gate`
 objects, so existing correctness proofs (`modmult_correct`, `ModMulImpl`,
-`Shor_correct_parametric_modmult`) transfer to the AST program without re-proving. The main notion
+`Shor_correct_var`) transfer to the AST program without re-proving. The main notion
 is syntactic, `Circ.toGate env c = g`: with the three loop rules `toGate_forRange`,
 `toGate_forRangeH` and `toGate_forRangeDown` covering the three association shapes the repository
 uses, it proves term equality bottom-up for the constant reads, the Cuccaro chains and adder, the

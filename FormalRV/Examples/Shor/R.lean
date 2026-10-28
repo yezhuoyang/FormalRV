@@ -9,7 +9,7 @@ import FormalRV.QParam.ExJK_ModExp
 This module studies the `R` column of the vanilla Shor spec on the parsed program
 `FormalRV.QParamSpec.Programs.shor` and on cost expressions, with no hand-written circuit. It shows that the
 cost walk prices a Toffoli under one quantum control (`ccx_under_one_control_costs`,
-`cost_prices_the_controlled_toffoli`, `costSym_prices_the_controlled_toffoli`) while `Circ.toGate?` refuses it
+`cost_prices_the_controlled_toffoli`, `Spec.controlled_toffoli_has_a_symbolic_cost`) while `Circ.toGate?` refuses it
 (`toGate_refuses_the_controlled_toffoli`), that the modular-exponentiation cell both lowers and costs
 (`shor_modexp_cell_lowers_and_costs`), and that a symbolic cost of the whole program exists, so the `R` line
 is decided by its count clauses (`an_R_count_can_now_be_reached`). It proves the depth line
@@ -162,7 +162,7 @@ term, three of them below and the fourth cited, all ∀-parametric in the wires:
 | `Circ.toGate?` → `Gate.ctrlBy` | `.CCX ↦ none` (`GateLang.lean`) | refuses — `toGate_refuses_the_controlled_toffoli` |
 | `Circ.toBaseCom` → `Com.control?` | per-`embedU`-leaf `BaseUCom.control` over `{R, CNOT}` | accepts — `FormalRV.Examples.Shor.Slots.controlled_toffoli_lowers`, ∀ `dim` |
 | `Circ.cost?` → `xCtrlCost 3` | the block recursion (`GateLang` §9a) | prices — `cost_prices_the_controlled_toffoli` |
-| `Circ.costSym` → `xCtrlSym 3` | same | prices — `costSym_prices_the_controlled_toffoli` |
+| `Circ.costSym` → `xCtrlSym 3` | same | prices — `Spec.controlled_toffoli_has_a_symbolic_cost` |
 
 Rows 1 and 2 are two lowerings of the same term with opposite verdicts, which is possible because
 they are on different rails; only row 2 is the correctness rail, and rows 3 and 4 price what
@@ -183,13 +183,6 @@ theorem cost_prices_the_controlled_toffoli
     (env : VarEnv) (aenv : ArrEnv) (c x y z : GExpr) :
     Circ.cost? env aenv (Circ.ctrl c (Circ.CCX x y z))
       = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
-
-/-- **And so does its symbolic twin**, ∀ wires — the two walks are arm-for-arm identical,
-    which is what keeps `costSymN_sound` a theorem.  (`costSym` takes no
-    environment at all, so this is the whole of what the `R` column can see.) -/
-theorem costSym_prices_the_controlled_toffoli (c x y z : GExpr) :
-    Circ.costSym (Circ.ctrl c (Circ.CCX x y z))
-      = some (CostExpr.lit { t := 42, toff := 6, cliff := 18, rot := 36 }) := rfl
 
 /-- **The agreement as one theorem: the compiler accepts and the cost model prices, at four
     abstract wires and every `dim`.**
@@ -409,15 +402,8 @@ is `0 mod N`.  The modulus bound comes from `W3` AND `W6` — not from `W2` — 
 `modulus_ge_two` is stated separately: at `N = 0` the congruence forces `a = 1`, which is precisely
 the degenerate base `W6` excludes, and at `N = 1` it is `0 = 1`. -/
 
-/-- `W3` alone gives coprimality: `gcd a N` divides `a·ainv` and `N`, hence `a·ainv mod N = 1`. -/
-theorem coprime_of_mul_mod_one {a b N : Nat} (h : a * b % N = 1) : Nat.Coprime a N := by
-  have h1 : Nat.gcd a N ∣ a * b := Dvd.dvd.mul_right (Nat.gcd_dvd_left a N) b
-  have h2 : Nat.gcd a N ∣ N := Nat.gcd_dvd_right a N
-  have hmod : Nat.gcd a N ∣ a * b % N := (Nat.dvd_mod_iff h2).mpr h1
-  rw [h] at hmod
-  exact Nat.eq_one_of_dvd_one hmod
-
-/-- …and coprimality is exactly what stops `cAddModN`'s zero-constant guard from firing. -/
+/-- `W3` alone gives coprimality (`FormalRV.Arithmetic.coprime_of_mul_mod_one`), and coprimality is
+exactly what stops `cAddModN`'s zero-constant guard from firing. -/
 theorem pow_mod_ne_zero {a N : Nat} (hN : 2 ≤ N) (hcop : Nat.Coprime a N) (k : Nat) :
     a ^ k % N ≠ 0 := by
   intro h
@@ -512,7 +498,8 @@ theorem flag_in_every_trip (dim : Nat) (env : VarEnv) (hw : shor_W dim env) (j :
     show (cE.eval (("w", 0) :: ("j", j) :: env) shorAenv == 0) = false
     rw [hcE]
     have hne : (look env "a" ^ (2 ^ (look env "m" - 1 - j)) % look env "N") ≠ 0 :=
-      pow_mod_ne_zero (modulus_ge_two hw) (coprime_of_mul_mod_one (shor_W_ainv hw)) _
+      pow_mod_ne_zero (modulus_ge_two hw)
+        (FormalRV.Arithmetic.coprime_of_mul_mod_one _ _ _ (shor_W_ainv hw)) _
     have hlt : (look env "a" ^ (2 ^ (look env "m" - 1 - j)) % look env "N") < look env "N" :=
       Nat.mod_lt _ (by have := modulus_ge_two hw; omega)
     have e_a : look (("w", 0) :: ("j", j) :: env) "a" = look env "a" := rfl
@@ -638,7 +625,6 @@ theorem shorSpec_rdFilled_carries_the_circuit
 #verify_clean FormalRV.Examples.Shor.R.an_R_count_can_now_be_reached
 #verify_clean FormalRV.Examples.Shor.R.toGate_refuses_the_controlled_toffoli
 #verify_clean FormalRV.Examples.Shor.R.cost_prices_the_controlled_toffoli
-#verify_clean FormalRV.Examples.Shor.R.costSym_prices_the_controlled_toffoli
 #verify_clean FormalRV.Examples.Shor.R.controlled_toffoli_satisfies_CostTotalOnLowerable
 #verify_clean FormalRV.Examples.Shor.R.shor_modexp_cell_lowers_and_costs
 #verify_clean FormalRV.Examples.Shor.R.measure_band_costExpr_R1
@@ -646,7 +632,6 @@ theorem shorSpec_rdFilled_carries_the_circuit
 #verify_clean FormalRV.Examples.Shor.R.pevalAt_modexp_peels
 #verify_clean FormalRV.Examples.Shor.R.shor_R_depth_of_flag_in_multiplier
 -- §4b — `hRd` DISCHARGED
-#verify_clean FormalRV.Examples.Shor.R.coprime_of_mul_mod_one
 #verify_clean FormalRV.Examples.Shor.R.pow_mod_ne_zero
 #verify_clean FormalRV.Examples.Shor.R.modulus_ge_two
 #verify_clean FormalRV.Examples.Shor.R.modexp_peels_to_the_flag_cx

@@ -315,7 +315,7 @@ theorem shor_bound_of_peak
         ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 := by
     have h_phi : ((Nat.totient r : ℝ) / (r : ℝ))
                   ≥ Real.exp (-2) / (Nat.log2 N : ℝ)^4 :=
-      FormalRV.SQIRPort.phi_n_over_n_lowerbound r N h_r_pos h_r_le_N
+      FormalRV.SQIRPort.phi_n_over_n_lowerbound_proved r N h_r_pos h_r_le_N
     have h_pi_sq : (0 : ℝ) < Real.pi^2 := pow_pos Real.pi_pos 2
     have h_rewrite :
         (4 / (Real.pi^2 * (r : ℝ))) * (Nat.totient r : ℝ)

@@ -50,7 +50,8 @@ open FormalRV.QParamSpec.CorpusArithResourceUnaryLookup (ulG ulD)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter
   (v_mi_gen ul_popc_lookup ul_bit_lookup list_range_map_sum)
 open FormalRV.QParamSpec.CostSelfRec
-  (scale cost_selfrec_binary_leafsum_fueled sum_range_two_mul_split)
+  (cost_selfrec_binary_leafsum_fueled sum_range_two_mul_split)
+open FormalRV.Shor.Program.GateLang.Cost (scale)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
 
 /-! ## §1 THE FAMILY — depth, FUEL, and a THREE-part site

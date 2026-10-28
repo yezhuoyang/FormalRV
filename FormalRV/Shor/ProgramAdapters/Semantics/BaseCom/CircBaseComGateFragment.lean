@@ -30,7 +30,7 @@ from `cuccaroMajChain` (a `forRangeH`) and `cuccaroUmaChainRev` (a `forRangeDown
 
 - `H`, `Rz`, `measure`, `cif`, `prim`, `call`: `toGate?` is `none` on them, so the hypothesis
   `toGate? = some g` excludes them by the statement, not by the fragment.
-- `embed`: not done, though cheap, since `gateShift_gateShift` (`Descent/PPMCompile.lean`) supplies
+- `embed`: not done, though cheap, since `gateShift_gateShift` (`QParam/GateLang.lean`) supplies
   the composition of shifts.
 - `ctrl`: `toBaseCom`'s `.ctrl _ (.Rz _ _)` arm fires before its general one while `toGate?` is `none`
   there, so the two disagree on that body. The only `ctrl` in the GE2021 closure is

@@ -340,7 +340,7 @@ theorem Shor_correct_with_our_family_at_canonical_dim
 /-- **Our family instantiated via the parametric Shor theorem.**
 
 A thin wrapper around:
-- `Shor_correct_parametric_modmult` (the parametric Shor theorem).
+- `FormalRV.SQIRPort.Shor_correct_var` (the parametric Shor theorem).
 - `our_modmult_family_ModMulImpl` (ModMulImpl evidence).
 - `our_modmult_family_uc_well_typed` (WellTyped evidence).
 
@@ -364,7 +364,7 @@ theorem Shor_correct_with_our_family_from_parametric
         (adder_n_qubits (bits + 1) + 1)
         (our_modmult_family bits N a ainv multBits)
       ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
-  Shor_correct_parametric_modmult a r N m multBits
+  FormalRV.SQIRPort.Shor_correct_var a r N m multBits
     (adder_n_qubits (bits + 1) + 1)
     (our_modmult_family bits N a ainv multBits)
     h_basic
