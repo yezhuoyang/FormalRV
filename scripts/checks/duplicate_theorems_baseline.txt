@@ -12,7 +12,7 @@
 #  chunks FormalRV/Shor/Witness/RSA2048Residue/Chunk*.lean (see the script's docstring).
 #
 #  This is a debt register, not a list of accepted duplicates: the copies to remove and their
-#  homes are in docs/codemap/duplicates.json and docs/maintenance/DUPLICATES_2026-10-04.md.
+#  homes are in docs/maintenance/REORGANIZATION_2026-10-28.md.
 #
 #  Format: <theorem name>  <number of files>
 # ============================================================================
