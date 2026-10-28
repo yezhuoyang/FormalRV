@@ -121,7 +121,7 @@ ge2021Unlookup_elab_cost carries hw2, while ge2021Unlookup_R_count_parsed does n
     `maskedPhaseParity` at `f + 10`;
   * `ge2021Unlookup_elab_cost` at `f + 16`, the five sub-calls at `f + 7`, `f + 6`, `f`, `f + 1`,
     `f + 1`.
-`16` clears the measured floor of `14` (`GE2021FuelLadder.lean`, constant in `w`) with margin 2.
+`16` clears the measured floor of `14` (constant in `w`) with margin 2.
 And the floor matters only for MEASURING: these lemmas PROVE the cost, so an under-fuelled
 plausible-wrong-number cannot survive them.
 
@@ -148,7 +148,7 @@ theorem lookU_w (dim Wv wv tOffv : Nat) :
     (geCtxU dim Wv wv tOffv).lookupVar "w" = ((wv : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, geCtxU_vars]
 
-/-! ### §19b THE `Ctx`-GENERAL VALUE LEMMAS — §12's two, and the four the halves reach -/
+/-! ### §19b The `Ctx`-general value lemmas — §12's two, and the four the halves reach -/
 
 theorem halfLo_lookup :
     geDefs.find? (fun p => p.1 == "halfLo")
@@ -583,7 +583,7 @@ theorem ge2021UnlookPhaseup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
       FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
     all_goals (and_intros <;> first | trivial | ring)
 
-/-! ### §19d THE COMPOSITION — five calls, right-nested -/
+/-! ### §19d The composition — five calls, right-nested -/
 
 abbrev unlookBody (W PB PS SL SS WW AB PL PH TO CB : GExpr) : Circ :=
   Circ.seq
@@ -1181,7 +1181,7 @@ theorem measLookupAdd_value (F : Nat) (c : Ctx) (WE WWE : SExpr) (wv Wv : Nat)
     (measQROM_value_gen (F + 2) c1 _ wv (lw (F + 2)))
     (measUnlookup_value F c1 _ _ Wv wv lWW lw)
 
-/-! ### §20c THE CIRCUIT — three calls, right-nested -/
+/-! ### §20c The circuit — three calls, right-nested -/
 
 abbrev laRunwayBody (WE WWE BITS GS PL AB NB PLo PHi RB OB CT TO CB : GExpr) : Circ :=
   Circ.seq
@@ -1581,10 +1581,10 @@ theorem gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
 /-! ## §23 `gModExpIdealLoaded` — the modular-exponentiation chain, and the first
     three-level `Σ` in this lane
 
-PRE-FLIGHT FIRST (owner's standing instruction).  `scripts/lean_checks/ProbeSpecPreflight.lean
-FormalRV/Audit/GidneyEkera2021/GE2021.prog --only gModExpIdealLoaded --points 400` reports
+The spec pre-flight, `scripts/lean_checks/ProbeSpecPreflight.lean
+FormalRV/Audit/GidneyEkera2021/GE2021.prog --only gModExpIdealLoaded --points 400`, reports
 **AGREES** — six admissible points (0 discarded for failing `requires`), all five constrained keys
-equal at each, widths `wExp ∈ {1,…,6}`.  Only then was anything proved.
+equal at each, widths `wExp ∈ {1,…,6}`.
 
 ## THE SHAPE
 
@@ -1593,19 +1593,19 @@ equal at each, widths `wExp ∈ {1,…,6}`.  Only then was anything proved.
 half is **`cost_call_forRange_sum` over `Grover.cost_seq` of two §22 instances** — no new induction,
 no new loop rule.
 
-`gMultiplicationRwLoaded` now has a source `spec` block. It is a two-pass intermediate,
+`gMultiplicationRwLoaded` has a source `spec` block. It is a two-pass intermediate,
 and the resource proof below gives a pricing lemma and a
 `*_defines` pin but no column — and that is why §23's fuel has to account for its `.seq` level
 explicitly rather than inheriting a proved one.
 
-## THE FUEL, AND HOW ITS FLOOR WAS ESTABLISHED
+## THE FUEL, AND WHERE ITS FLOOR COMES FROM
 
 `f + 6·(wExp+wMul) + 28` for `gMultiplicationRwLoaded` — §22's `+26`, plus ONE `elab_call_idM` peel
 (`+1`) and ONE `elab_seq` level (`+1`) — and `f + 6·(wExp+wMul) + 30` for `gModExpIdealLoaded`,
 which is that plus `cost_call_forRange_sum`'s `+2`.  **NOT fitted by raising a numeral until the
 answer stopped moving** (rule 2: trustworthy fuel is not an up-set): every summand is the arity of a
 rule that is applied by name in the proof below, and the whole thing is a FUNCTION of the width, as
-`unaryQROMSegCoh`'s `off + 6·d + 14` is.  The handoff predicted `+29`; it is `+30`, because the
+`unaryQROMSegCoh`'s `off + 6·d + 14` is.  It is `+30`, not `+29`, because the
 `gMultiplicationRwLoaded` CALL PEEL is a level of its own on top of the `seq`.
 
 ## WHICH KEYS
@@ -1768,7 +1768,7 @@ theorem modExpCliffN_as_two_passes (weV wmV Wv b g p nm nwm tsz : Nat) (tT : Nat
   refine Finset.sum_congr rfl (fun m _ => ?_)
   simp [mulRwCliffN, mulAddCliffN, Finset.sum_range_succ]
 
-/-! ### §23e THE SPEC HALF — three `define`s, and the three-level `Σ` -/
+/-! ### §23e The spec half — three `define`s, and the three-level `Σ` -/
 
 theorem measLaChain_lookup :
     geDefs.find? (fun q => q.1 == "measLaChain")

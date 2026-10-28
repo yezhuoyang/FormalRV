@@ -29,7 +29,7 @@ def productWires (P : PauliProduct) : List IdxExpr := P.map (fun f => wireOf f.q
 
 /-- The seam boundary type a product is measured along.  A product must be single-kind to be one
 CSS surgery; `PKind.z` is the default for the empty product.  (Mixed products are rejected upstream
-by `Lower.suppOrFail`; see `CssAxis.lean` §5 for why one orientation per merge is a real limit.) -/
+by `Lower.suppOrFail`; one orientation per merge is a real limit.) -/
 def productAxis : PauliProduct → PKind
   | [] => PKind.z
   | f :: _ => f.kind
@@ -117,7 +117,7 @@ def intendedMergesProg (magicBase : Nat) (p : PPMProg) : List (PKind × List Idx
 /-- The seam count of a whole flat program. -/
 def progMergesP (p : PPMProg) : Nat := (p.map stmtMergesP).sum
 
-/-! ## §3. CORRECTNESS, BY INDUCTION — no evaluation anywhere. -/
+/-! ## §3. Correctness, by induction — no evaluation anywhere. -/
 
 /-- Per-statement attribution: the surgery emitted opens exactly the seams the statement names. -/
 theorem attributionP (S : RoutingSpec) (d magicBase : Nat) (st : PPMStmt) :
@@ -205,7 +205,7 @@ theorem attributionP_refutes_constant (c : List LSPhase)
   rw [h1] at h2
   simp [intendedMergesP] at h2
 
-/-! ## §5. MAGIC-STATE ACCURACY — T and CCZ counted separately, and correctly.
+/-! ## §5. Magic-state accuracy — T and CCZ counted separately, and correctly.
 
 The compiled object's magic demand must equal the source program's, per species.  These are the
 theorems that would have caught the defect this design started with, where a `useCCZ` emitted three

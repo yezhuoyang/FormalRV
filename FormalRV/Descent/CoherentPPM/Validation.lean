@@ -25,7 +25,7 @@ open FormalRV.Framework (Gate)
 
 set_option autoImplicit false
 
-/-! ## §7. NUMERIC VALIDATION — before any claim.
+/-! ## §7. Numeric validation — before any claim.
 
 ### §7a. The two angle conventions, against `Float`.
 
@@ -55,7 +55,7 @@ guard above would pass for a compiler that emitted any fixed offset. -/
 #guard ([1,2,3,4].all (fun k => !(close (rotDiag k) (rzTarget k))
                               && !(close (rotDiag (k+2)) (rzTarget k))))
 
-/-! ### §7b. The symbolic rung IS `cpRungRots`.
+/-! ### §7b. The symbolic rung is `cpRungRots`.
 
 `cpRungSym` must instantiate to the object `denoteSeq_cpRungRots` is proved about; otherwise this
 module would be delegating to a theorem about a different rung. -/
@@ -83,7 +83,7 @@ denotation (the factors commute), different representative — and only one of t
          (fun r => FormalRV.PPM.Prog.sortedStrict r.axis)
 #guard !((cpRungRots 1 3 1).all (fun r => FormalRV.PPM.Prog.sortedStrict r.axis))
 
-/-! ### §7d. THE NEW LEAVES EMIT, and the refused arms refuse. -/
+/-! ### §7d. The new leaves emit, and the refused arms refuse. -/
 
 /-! `H` is three π/4 rotations — Clifford, no magic. -/
 #guard (circCensus (Circ.H (.lit 0)))
@@ -181,7 +181,7 @@ the emitter stops gathering runs. -/
 #guard tallyOf (.seq (.CX wA wB) (.CX wA wB)) == (0, 0, 3)
 
 /-! **AND A BARRIER BETWEEN THEM PREVENTS IT** — exactly twice one `CX`, for each barrier kind.
-A `measure` because the run is no longer straight-line, a `call` because the callee is not visible
+A `measure` because the run is not straight-line across it, a `call` because the callee is not visible
 here, an `embed` because it MOVES WIRES and the axes on either side are not in one frame. -/
 #guard tallyOf (.seq (.CX wA wB) (.seq (.measure wA (.lit 0)) (.CX wA wB))) == (0, 12, 16)
 #guard tallyOf (.seq (.CX wA wB) (.seq (.call "f" [] MapExpr.idM) (.CX wA wB))) == (0, 12, 16)
@@ -208,7 +208,7 @@ two different leaves. -/
 #guard Circ.runDistinct (.H wA) == []
 #guard Circ.runDistinct (.Rz wA (.lit 3)) == []
 
-/-! ### §7e. THE CONDITIONAL LOWERING IS REAL — and its skip branch is inert. -/
+/-! ### §7e. The conditional lowering is real — and its skip branch is inert. -/
 
 /-! `mz q` lowers to: measure `Z[q]` into PPM slot `p0`, EXPORT it as the program's record `c0`,
 then a frame-`X[q]` gated on `p0`.  No magic, no surgery for the correction — the free kind of
@@ -226,11 +226,9 @@ program's answer, and before `PPMStmt.record` existed the two were the same numb
 /-! **A CONDITIONAL CLIFFORD IS NOT FREE.**  `cif c (CZ a b)` after an `mz` lowers to a real
 gated block: the `CZ`'s three π/4 rotations each become a `measureSel` pair against the flag wire
 plus a `correctQ` — surgery that runs, not a frame update. -/
--- 14 → 23 WHEN THE ROTATION RULE WAS CONSOLIDATED.  `lower` used to receive `.rot` events and
---   expand them with `lowerRotN`, the GROUND rail's rotation lowering — while the `.qppm`
---   artifacts were built by `injectT`'s gadgets.  Two lowerings of one rotation, and which you
---   got depended on the entry point you called.  `lower` now sees the same gadgets the artifacts
---   do, so this figure counts the gadget expansion instead of `lowerRotN`'s.
+-- 23 STATEMENTS.  `lower` sees the same `injectT` gadgets the `.qppm` artifacts are built by, so
+--   this figure counts the gadget expansion, not `lowerRotN`'s (the GROUND rail's rotation
+--   lowering): one rotation has one lowering whichever entry point is called.
 #guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3)) (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map
           List.length) == some 23
 
@@ -267,7 +265,7 @@ one depth-2 rung (3 `|T⟩` + 3 unpriced deep states), nine Clifford rotations f
 `rot := 1` for the one rung it cannot synthesise (`k = 2` under a control) — the same rotation this
 module's census reports as `deepRots = 3` (three Pauli rotations per rung).  Two independent walks
 over the same program, agreeing on WHICH rung is the expensive one. -/
-/-! ### §7g. THE POOL REALLY BOUNDS THE FOOTPRINT — and the monotone lowering really does not.
+/-! ### §7g. The pool really bounds the footprint — and the monotone lowering really does not.
 
 `demoIQFT3` has 21 rotations.  Monotone allocation walks the ancilla counter up past every one of
 them; pooled allocation stays inside its window.  Checked as an inequality on the MAXIMUM WIRE INDEX
@@ -290,35 +288,25 @@ private def stmtTop : PPMStmt → Nat
 private def wireTop (p : PPMProg) : Nat := p.foldl (fun m s => max m (stmtTop s)) 0
 
 /-! Monotone: the footprint GROWS past the data region. -/
--- **THIS PIN READ `= 4` AND NOW READS `= 31`, AND THE RISE IS THE FIX, NOT A REGRESSION.**
---   It once read `> 3 + 8`: `alloc`'s `.rot` arm took a FRESH ancilla per rotation, so the
---   unpooled footprint grew with the program.  The consolidated rule then emitted
---   `quarterRot`/`injectTRot` gadgets that ALL named `anc[0]`, and `PReg.offset .anc _ = 0` sent
---   that to PHYSICAL WIRE 0 — on top of the program's own qubit 0.  The footprint "dropped" to 4
---   because every rotation was scribbling on the data.
---   MEASURED (`Descent/NumericPPMCheck.lean`): 0 of 64 outcome branches of a compiled `CX`
---   carried `CX` on the data register, while the proved `lowerFlat` route carried it on 64 of 64.
---   Sites are now allocated fresh per rotation and based at `dataW + 1`, so the footprint grows
---   with the rotation count again — which is what a program that teleports through magic states
---   actually costs.
+-- Rotation sites are allocated fresh per rotation and based at `dataW + 1`, so the footprint grows
+--   with the rotation count — which is what a program that teleports through magic states
+--   actually costs.  A footprint that stays at the data width means the rotation gadgets write on
+--   the program's own qubits (`PReg.offset .anc _ = 0` would send every `anc[0]` to wire 0).
 #guard ((lower [] [] 3 demoIQFT3).map wireTop).getD 0 == 31
 
-/-! **AND POOLING NO LONGER BOUNDS THIS PATH — IT NEVER REALLY DID.**  This pin asserted
-`≤ 3 + 1 + 8` and passed, but only because every resource site was at wire 0; the bound was met by
-the defect, not by the pool.  `allocPool` draws from its pool in the `.rot` arm ONLY, and the
-consolidated rule emits `.measP`/`.frameP` gadgets whose sites come from the AST — so the pooled and
-unpooled footprints are now identical.  Recorded as the truth rather than repaired: bounding this
-path means teaching `allocPool` to renumber `anc` sites, which is a separate change. -/
+/-! **AND POOLING DOES NOT BOUND THIS PATH.**  `allocPool` draws from its pool in the `.rot` arm
+ONLY, and the rotation rule emits `.measP`/`.frameP` gadgets whose sites come from the AST — so the
+pooled and unpooled footprints are identical.  A bound like `≤ 3 + 1 + 8` would hold only if every
+resource site sat at wire 0.  Bounding this path means teaching `allocPool` to renumber `anc`
+sites, which this module does not do. -/
 #guard ((lowerPooled [] [] 3 8 demoIQFT3).map wireTop).getD 999 == 31
 
 /-! THE DISCRIMINATING CONTROL — the pooled program is NOT a shorter program.  Same statement count
 as the monotone one, so the bound comes from reusing wires and not from dropping work. -/
--- **AND THIS PIN EARNED ITS KEEP — IT CAUGHT A DEFECT THE DAY IT GOT REAL INPUT.**  It read
---   148 vs 98: `allocPool` emitted `measure` where `alloc` emits `measure` AND `record`, so every
---   answer bit of a pooled program was anonymous.  The two allocators had only ever been compared
---   on ROTATION events, which neither records — so a control that looked discriminating was
---   comparing two programs with no measurement in them.  Fixed at `allocPool`'s two measurement
---   arms; the 50-statement gap was exactly the 50 missing records.
+-- **THIS PIN COMPARES MEASUREMENTS, NOT ONLY ROTATIONS.**  `allocPool` emits `measure` AND
+--   `record` at its two measurement arms, as `alloc` does, so every answer bit of a pooled program
+--   is named; a pooled lowering that emitted `measure` alone would be 50 statements short here.
+--   ROTATION events, which neither allocator records, cannot discriminate the two.
 #guard (lower [] [] 3 demoIQFT3).map List.length == (lowerPooled [] [] 3 8 demoIQFT3).map List.length
 
 /-! AND ITS MAGIC BUDGET IS UNCHANGED — pooling wires must not pool magic states. -/

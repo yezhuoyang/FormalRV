@@ -20,7 +20,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xviii — case-3 no-ops via reusable helpers
+/-! ## Case-3 no-ops via reusable helpers
 
 Case 3 fires only on `(b0=true, b1=true)`. Its gate has the form
 `CCX-M-CCX` (no X-normalization), so each no-op proof reduces to
@@ -220,11 +220,13 @@ theorem toyWindow2Case3Gate_state_eq_unified
       hbits hN_pos hN hN2 hacc h_flag_lo h_flag_ne_1 h_flag_lt_dim
       h_b0_hi h_b1_hi h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag
 
-/-! ## Phase R7d^xix — composed selected-add correctness
+/-! ## Composed selected-add correctness
 
 Assembles the composed `toyWindow2SelectedAddGate` correctness theorem
-via the three unified case state_eq theorems landed in R7d^xi^d,
-R7d^xvii, and R7d^xviii. -/
+via the three unified case state_eq theorems
+(`toyWindow2Case1Gate_state_eq_unified`,
+`toyWindow2Case2Gate_state_eq_unified`,
+`toyWindow2Case3Gate_state_eq_unified`). -/
 
 /-- **Bridge: target_val on a `Case3Input` reduces to the accumulator**
 when the window-bit indices are outside the Cuccaro workspace and the
@@ -240,7 +242,7 @@ theorem cuccaro_target_val_Case3Input
   rw [cuccaro_target_val_update_outside_workspace bits 2 b0Idx _ _ h_b0_out]
   exact cuccaro_target_val_input bits 2 0 acc false hacc_lt
 
-/-- **R7d^xix — composed selected-add correctness.**
+/-- **Composed selected-add correctness.**
 
 The windowSize=2 selected-add gate `case1 ; case2 ; case3` correctly
 implements piecewise modular addition based on the window bits
@@ -312,11 +314,11 @@ theorem toyWindow2SelectedAddGate_correct
   rw [h_acc3_def, h_acc2_def, h_acc1_def]
   cases b0 <;> cases b1 <;> simp
 
-/-! ## Phase R7d^xx — spec-layer wrapper
+/-! ## Spec-layer wrapper
 
 Lifts the selected-add composition correctness theorem
 (`toyWindow2SelectedAddGate_correct`) into the windowed arithmetic
-spec layer. The wrapper expresses the RHS using the existing
+spec layer. The wrapper expresses the RHS using the
 `windowedStepSpec` definition (rather than a piecewise if-then-else),
 making the toy gate compatible with downstream `WindowedLookupModMulSpec`
 infrastructure. -/
@@ -349,7 +351,7 @@ theorem windowedStepSpec_window2_bool
   · exact windowedStepSpec_window2_v1 a N k acc hN_pos
   · exact windowedStepSpec_window2_v3 a N k acc hN_pos
 
-/-- **R7d^xx — spec-form selected-add correctness.**
+/-- **Spec-form selected-add correctness.**
 
 The composed selected-add gate's target-decode matches `windowedStepSpec`
 evaluated at the encoded window value `windowBits2_to_v b0 b1`. This is
@@ -383,7 +385,7 @@ implements the piecewise modular addition matching `windowedStepSpec`
 on all four `(b0, b1)` inputs.
 
 This is the composed analog of `Window2LookupCase3Spec` (which only
-covers the v=3 firing case). Once an instance exists, composing across
+covers the v=3 firing case). Given an instance, composing across
 windows `k = 0 .. numWindows N 2` yields a full windowSize=2 lookup
 modular multiplier. -/
 structure Window2SelectedAddSpec (a N : Nat) where
@@ -407,7 +409,8 @@ structure Window2SelectedAddSpec (a N : Nat) where
 /-- **Toy windowSize=2 selected-add spec implementation.**
 
 Wraps the CCX-based `toyWindow2SelectedAddGate` as a
-`Window2SelectedAddSpec a N` instance via the R7d^xx wrapper theorem. -/
+`Window2SelectedAddSpec a N` instance via the spec-form wrapper theorem
+(`toyWindow2SelectedAddGate_correct_spec`). -/
 noncomputable def toyWindow2SelectedAddSpecImpl (a N : Nat) :
     Window2SelectedAddSpec a N where
   gate := fun bits k flagIdx b0Idx b1Idx =>

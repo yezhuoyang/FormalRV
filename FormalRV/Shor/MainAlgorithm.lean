@@ -18,6 +18,4 @@ order:
    analytic-QPE chain.
 4. `SuccessProbability` — the headline `Shor_correct_var*` success-probability theorems, the
    remaining Tier-3 number-theory / circuit obligations, and the modular-multiplier interface.
-
-(Formerly the non-descriptive `FormalRV/Shor/Shor/Part1..4.lean`.)
 -/

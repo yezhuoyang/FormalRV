@@ -90,11 +90,10 @@ theorem zeroAt_add :
     This is what carries `A` through the record loop: `Circ.mzInto q rec` is
     `.seq (.measure q rec) (.cif rec (.X q))` (`GateLang.lean`, `Circ.mzInto`) and BOTH lower to
     `Com.meas` (`GateLangLower.lean`'s `.measure` / `.cif` arms).
-    **THE TWO MEASURED WIRES ARE NO LONGER THE SAME WIRE.**  Under `Circ.mzRecord` both were the
-    INPUT wire `q < n ≤ anc`; the migrated cell measures `q` and then the RECORD wire `rec`, and it
-    is `W`'s `anc + (n−2) ≤ rec` that keeps the second one off the ancilla band too.  Both
-    instantiations of `m` therefore still satisfy `q ≠ m` for `q` in `A`'s band — but that now takes
-    two clauses of `W`, not one, and the honest statement of the reason is this one. -/
+    **The two measured wires are different wires.**  The cell measures the INPUT wire `q < n ≤ anc`
+    and then the RECORD wire `rec`, and it is `W`'s `anc + (n−2) ≤ rec` that keeps the second one
+    off the ancilla band too.  Both instantiations of `m` therefore satisfy `q ≠ m` for `q` in `A`'s
+    band, which takes two clauses of `W`. -/
 theorem zeroAt_meas :
     ∀ (d q m : Nat) (c1 c2 : BaseCom d), q ≠ m →
       (∀ ρ : DensityMat d, ZeroAt d q ρ → ZeroAt d q (c_eval c1 ρ)) →

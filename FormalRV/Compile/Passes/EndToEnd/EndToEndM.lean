@@ -5,8 +5,6 @@ import FormalRV.Compile.Passes.Layout.LayoutDeriveM
 /-!
 # `.qppm` → `.qec` over a family table, end to end 
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §4 (Stage E).
-
 `compile_soundM` composes
 
 * L3 desugar (`Desugar.eval_sound`);

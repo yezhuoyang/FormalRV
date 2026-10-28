@@ -4,8 +4,6 @@ import FormalRV.Compile.Passes.Encoding.EncodingInstancePadM
 /-!
 # `.qppm` → `.qec` over several certified codes: the end-to-end theorem at `multiFamilyPad`
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §4 (Stage E).
-
 `compile_soundM_multiPad` is `compile_soundM` at the encoding `multiFamilyPad` of
 `EncodingInstancePadM` (the padded form: unused logical qubits of a family in `|0⟩`): the model is the stabilizer formalism of one certified code per family
 (`codeModelM`), its laws and its per-family check counts are discharged, and what is left are

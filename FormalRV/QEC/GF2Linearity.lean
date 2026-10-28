@@ -55,7 +55,7 @@ theorem parity_add (m n : Nat) :
   rcases Nat.mod_two_eq_zero_or_one m with hm | hm <;>
   rcases Nat.mod_two_eq_zero_or_one n with hn | hn <;> simp [Nat.add_mod, hm, hn]
 
-/-! ## §4. THE CORNERSTONE: linearity of the GF(2) inner product -/
+/-! ## §4. The cornerstone: linearity of the GF(2) inner product -/
 
 /-- **`dotBit` is GF(2)-LINEAR in its left argument:**
     `dotBit (a ⊕ c) b = dotBit a b ⊕ dotBit c b`  (for equal-length vectors).

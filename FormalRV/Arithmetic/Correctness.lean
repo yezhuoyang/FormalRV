@@ -67,10 +67,9 @@ theorem gate_cx_acts_on_basis (dim c t : Nat)
 
 /-! ## X (bit-flip) classical-state action
 
-    Listed in the status block as a planned primitive; added here as
-    a 2-line lift of `f_to_vec_X_uc_eval` via `Gate.toUCom_X`. Useful
-    for Iter 55's faithful Gidney bit-step proofs where X gates
-    pre-XOR carry bits into next-bit operands. -/
+    A 2-line lift of `f_to_vec_X_uc_eval` via `Gate.toUCom_X`. Useful
+    for bit-step proofs where X gates pre-XOR carry bits into next-bit
+    operands. -/
 
 /-- A `Gate.X n` applied to a classical basis state flips bit `n`.
     Derived from `Framework.PadAction.f_to_vec_X_uc_eval`. -/
@@ -89,7 +88,8 @@ theorem gate_x_acts_on_basis (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 /-- Applying `Gate.CX c t` twice to a classical basis state restores
     the original state. SQIR/SQIR/Equivalences.v line 109 analog
     (CNOT involution) lifted to the Gate IR / basis-action level.
-    Direct lift of `f_to_vec_CNOT_CNOT` from `Framework/PadAction.lean`. -/
+    Direct lift of `f_to_vec_CNOT_CNOT` from
+    `FormalRV/Core/PadAction/PadActionGateEntry/CompositionalInverseIdentities.lean`. -/
 theorem gate_cx_cx_id_on_basis (dim c t : Nat)
     (hc : c < dim) (ht : t < dim) (hct : c ≠ t) (f : Nat → Bool) :
     uc_eval (Gate.toUCom dim (Gate.seq (Gate.CX c t) (Gate.CX c t)))
@@ -122,7 +122,8 @@ theorem gate_ccx_ccx_id_on_basis (dim a b c : Nat)
 /-- Applying `Gate.X n` twice to a classical basis state restores the
     original state. SQIR/SQIR/Equivalences.v line 68 analog (X_X_id)
     lifted to the Gate IR / basis-action level. Direct lift of
-    `f_to_vec_X_X` from `Framework/PadAction.lean`. Completes the
+    `f_to_vec_X_X` from
+    `FormalRV/Core/PadAction/PadActionGateEntry/CompositionalInverseIdentities.lean`. Completes the
     three-gate involution family (X, CX, CCX). -/
 theorem gate_x_x_id_on_basis (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     uc_eval (Gate.toUCom dim (Gate.seq (Gate.X n) (Gate.X n)))
@@ -157,8 +158,8 @@ theorem gate_seq_acts_on_basis (dim : Nat) (g₁ g₂ : Gate)
 The single reusable bridge from the Gate IR's Boolean-function
 semantics (a transformation `Nat → Bool → Nat → Bool`) to the
 matrix-level `uc_eval (Gate.toUCom dim g) * f_to_vec dim f` form
-required by `MultiplyCircuitProperty` and the modular-multiplier
-axioms (`f_modmult_circuit_MMI`).
+required by `MultiplyCircuitProperty` (SQIR's modular-multiplier
+axiom `f_modmult_circuit_MMI`).
 
 Without this adapter, every arithmetic-circuit correctness proof must
 hand-roll the structural induction (X, CX, CCX, seq) when lifting from
@@ -200,14 +201,14 @@ def Gate.applyNat : Gate → (Nat → Bool) → (Nat → Bool)
 `Gate` IR term `g`, the matrix action of `uc_eval (Gate.toUCom dim g)`
 on the classical basis state `f_to_vec dim f` equals the basis state
 of `Gate.applyNat g f`. Proved by structural induction on `g`, using
-the existing per-gate basis action lemmas plus
+the per-gate basis action lemmas plus
 `gate_seq_acts_on_basis` for composition.
 
-**Usage path to `f_modmult_circuit_MMI`**: given a future modular
+**Usage path to `f_modmult_circuit_MMI`**: given a modular
 multiplier `g_modmult : Gate` with a Boolean-function correctness
 theorem `Gate.applyNat g_modmult (encode_pair x 0) = encode_pair (a*x%N) 0`,
 combine with this adapter and `f_to_vec_eq_basis_padEquiv` (in
-`Framework/PadAction.lean`) to obtain the
+`FormalRV/Core/PadAction/PadActionGateEntry/EntryFormulaAndBasisAction.lean`) to obtain the
 `uc_eval ... * basis_vector ... = basis_vector ...` shape that
 `MultiplyCircuitProperty` requires. -/
 theorem uc_eval_toUCom_acts_on_basis (dim : Nat) (g : Gate)

@@ -89,7 +89,7 @@ def demoCliffPair : List Rot :=
 #guard magicDepth (demoHigh ++ demoCliffPair.map ofRot) == 4
 #guard magicDepth (demoLow ++ demoCliffPair.map ofRot) == 3
 
-/-! ## §2. The denotation — `rotOf` and `axisMat` REUSED VERBATIM. -/
+/-! ## §2. The denotation — `rotOf` and `axisMat` reused verbatim. -/
 
 noncomputable def denote (n : Nat) (r : RotN) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   rotOf r.theta (axisMat n r.axis)
@@ -198,7 +198,7 @@ theorem seqDenote_toRots? {rs : List RotN} {out : List Rot} (h : toRots? rs = so
           show seqDenote n t' * Rot.denote n r' = denoteSeq n t * denote n r
           rw [ih ht, denote_toRot? hr]
 
-/-! ## §5. The image characterisation — depth ≤ 3 in BOTH directions. -/
+/-! ## §5. The image characterisation — depth ≤ 3 in both directions. -/
 
 theorem ofRAngle_toRAngle? {r : RAngleN} {a : RAngle} (h : toRAngle? r = some a) :
     ofRAngle a = r := by
@@ -351,7 +351,7 @@ theorem rungRot_exact_but_not_in_Rot_image (n d : Nat) (axis : PauliProduct) (hd
     have h2 := ofRAngle_exp_le_three s.angle
     omega
 
-/-! ## §8. Adjacent-band witnesses at the DENOTATION level. -/
+/-! ## §8. Adjacent-band witnesses at the denotation level. -/
 
 theorem denoteSeq_demoLow (n : Nat) :
     denoteSeq n demoLow = seqDenote n [(⟨false, RAngle.piEighth, [⟨0, PKind.z⟩]⟩ : Rot)] := by

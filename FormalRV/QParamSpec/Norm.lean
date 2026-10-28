@@ -121,7 +121,7 @@ structure GadgetSpec where
   N_false_at : Prop
   N_refuted : ¬ N_false_at
 
-/-! ## §3. THE RECORD IS LOAD-BEARING — what any `GadgetSpec` yields, with no extra hypothesis -/
+/-! ## §3. The record is load-bearing — what any `GadgetSpec` yields, with no extra hypothesis -/
 
 /-- **`S` HOLDS ON THE PROGRAM'S OWN LOWERING, AND THAT LOWERING DOES SOMETHING.**
 
@@ -154,7 +154,7 @@ theorem GadgetSpec.R_holds_at_every_env (G : GadgetSpec) :
   exact ⟨ce, hR, fun env' aenv' =>
     costSymN_sound aenv' (Circ.pevalAt G.genv G.aenv G.rknown G.rfuel G.prog) 0 ce env' hsym⟩
 
-/-! ## §4. NON-VACUITY — the bar admits a real gadget
+/-! ## §4. Non-vacuity — the bar admits a real gadget
 
 `LoweringCert`'s lesson: a structure nothing can satisfy blocks defects by blocking everything.
 The witness below is deliberately the SMALLEST honest one — one `CNOT`, at ABSTRACT `dim`, mirroring

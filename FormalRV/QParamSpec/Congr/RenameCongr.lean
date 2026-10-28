@@ -426,7 +426,7 @@ theorem assertion_toVec_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh d
   simp only [Assertion.toVec, Assertion.rename, Ket.toVec,
     ket_denote_rename de a b hde as.ket has fuel c1 c2 h (fun _ => false)]
 
-/-! ## §4 ANTI-VACUITY — the rename MOVES a value, and the freshness side condition is LOAD-BEARING
+/-! ## §4 Anti-vacuity — the rename moves a value, and the freshness side condition is load-bearing
 
 **A RENAME THEOREM IS EASY TO STATE VACUOUSLY.**  If both sides evaluated to `0` — an unbound
 name reads `0`, silently — every arm of §2 and §3 would hold and none of them would mean anything.

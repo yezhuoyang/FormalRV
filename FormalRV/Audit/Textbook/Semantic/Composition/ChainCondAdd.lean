@@ -141,7 +141,7 @@ theorem adCells_consistent (B bits u v : Nat) : Consistent (adCells B bits u v) 
   subst h2 <;> subst g2 <;>
   first | rfl | (exfalso; omega) | (rw [show i = j by omega])
 
-/-! ## §2  the parsed writers, NAMED, and their cells -/
+/-! ## §2  the parsed writers, named, and their cells -/
 
 /-- `prepMasked`'s `assumes` writer — as `prepMasked_assumes` states it. -/
 def pmAssumesW : Writer :=
@@ -324,7 +324,7 @@ theorem caPM_pair (dim B C FL bits : Nat) (hfd : FL < dim) (hdim : B + 2*bits + 
   · simp only [if_neg hb]
     exact IsPairChannel.cskip dim
 
-/-! ## §4  THE LINKS — each a `CellStep.ofCall` on the CALLEE's row -/
+/-! ## §4  The links — each a `CellStep.ofCall` on the CALLEE's row -/
 
 /-- `prepMasked` as a step on the caller's cells.  `Lpre` is `prepMasked`'s OWN `assumes`
     cells at the instantiated context; `hpostW` is `prepMasked_correct` read through
@@ -578,7 +578,7 @@ theorem adder_link (F : Nat) (cc : Ctx) (dim bits B FL : Nat) (u v : Nat) (fl : 
       omega
     · exact Or.inr (Or.inr (Or.inr hp))
 
-/-! ## §5  THE ROW — `condAdd` from its three callees -/
+/-! ## §5  The row — `condAdd` from its three callees -/
 
 /-- **`condAdd` FROM THE CHAIN.**  Same block, same circuit as `condAdd_correct`; the proof
     cites `prepMasked_correct` (twice) and `adder_correct_via_chain` (which cites

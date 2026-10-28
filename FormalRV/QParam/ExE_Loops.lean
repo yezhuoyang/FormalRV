@@ -40,7 +40,7 @@ the findings E-1 to E-8; §8 the verifier gate. The only `Circ`-consuming functi
 `unrollDown`, `downFrom` and their peel rules are reused from `QParam/Elab.lean`.
 -/
 
--- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -363,7 +363,7 @@ theorem comHead_preserves {dim : Nat} (Clean : DensityMat dim → Prop)
   rw [← c_eval_comAsc_eq_comHead]
   exact comAsc_preserves Clean cell hstep n ρ h
 
-/-! ## §2.3 THE UNITARY FORM — "the SAME unitary", literally
+/-! ## §2.3 The unitary form — "the same unitary", literally
 
 `c_eval` equality is a statement about CHANNELS and does not by itself pin the unitary (a channel
 determines it only up to a global phase).  §2.3 proves the matrix equality directly. -/
@@ -640,7 +640,7 @@ theorem forRange_preserves {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (f : N
 
 Independent of §1–§4: nothing below mentions a state, a matrix or a `BaseCom`. -/
 
-/-! ## §5.1 THE COUNT — through the SHIPPED symbolic walk
+/-! ## §5.1 The count — through the shipped symbolic walk
 
 **THE RESOURCE PATH ALREADY TREATS THE TWO ASCENDING LOOPS AS ONE.**  `Circ.costSymN`'s
 `forRange` and `forRangeH` arms emit the SAME `CostExpr.sum` (`CostSym.lean:131-132`), and
@@ -724,7 +724,7 @@ theorem eval_sumDown_const (v : String) (hi : GExpr) (ce : CostExpr) (env : VarE
 
 /-! ## §5.2 The depth — a layering, because the tree has none
 
-`Lang/Unitary.lean` §7 records the gap in terms:
+`FormalRV/QParam/Unitary.lean` §7 records the gap in terms:
 
   > **NOT CLOSED — depth.** … `Cost` is a five-field tally with no layering, and there is no
   > `Circ → layers` function in the tree at all.  A depth entry point … needs a schedule, and a
@@ -1028,7 +1028,7 @@ theorem maxUpto_const (d : Nat) : ∀ n, maxUpto (fun _ => d) (n + 1) = d := by
 
 end Sched
 
-/-! ### §5.2.3 THE BRIDGE — a `Circ`'s gate sequence
+/-! ### §5.2.3 The bridge — a `Circ`'s gate sequence
 
 `cellsOf` is a STATIC ANALYSIS of the syntax: `Circ → Option (List (List Nat))`.  It is in exactly
 the class `NORM.md` §2 exempts (`cost?`, `wires`, `footprint`, `wireBound`) — its result is a list
@@ -1421,14 +1421,14 @@ theorem circLayerDepth_forRange_call_none (v : String) (lo hi : GExpr) (nm : Str
   rw [List.range_succ, hnone]
   simp
 
-/-! # §7. FINDINGS — what this exercise EXPOSED
+/-! # §7. Findings — what this exercise exposed
 
 Each entry names the theorem in this file that witnesses it, or says explicitly that it is a reading
 of the source rather than a proof.
 
 * **E-1 — THE TREE HAD NO LAYERING, SO THE R-SPEC'S DEPTH COLUMN WAS UNSTATABLE.**  `Cost` is a
   five-field TALLY (`t`, `toff`, `cliff`, `rot`, `meas`); `Circ.costSymN` sums it; nothing anywhere
-  schedules.  `Lang/Unitary.lean` §7 names this as an open PATH GAP.  §5.2 closes it for the loop
+  schedules.  `FormalRV/QParam/Unitary.lean` §7 names this as an open PATH GAP.  §5.2 closes it for the loop
   fragment: `Sched.layerDepth` is an ASAP scheduler over gate footprints, `cellsOf` is the `Circ`
   side, and `Sched.layerDepth_append_of_disjoint` is the parallelism theorem everything rests on.
   **What is NOT closed**, three things, none of them worked around:

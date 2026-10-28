@@ -85,7 +85,7 @@ theorem bandProj_recWires_support {dim : Nat} (ρ : Square dim) (base n : Nat)
 
 An earlier revision of this file carried its own `prod_conjTranspose`, `prod_idem`,
 `bandFactors`, `bandFactors_pairwise` and a bespoke `trace_sandwich_eq`.  All of that has moved
-into `FormalRV/QParamSpec/QParamMeaning.lean` §1c and been generalised from `bandProj` to `padBand`, so
+into `FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c and been generalised from `bandProj` to `padBand`, so
 it now serves EVERY `Writer` flavour — `|0⟩`/`|e⟩` bands and `|+⟩`/`|−⟩` bands alike — instead of
 only the computational-basis one.  A bridge should ALIAS, not own theory. -/
 

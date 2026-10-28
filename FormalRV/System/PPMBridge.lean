@@ -180,10 +180,9 @@ theorem same_layer_timeOverlap (start dur : Nat) (hd : 0 < dur) (s t : PPMStmt) 
 /-- A pair `ppmCompat` rejects is a `System.VM.conflict`.
 
 The verdict lands on `System.VM` — an AUDITED root (`scripts/checks/check_system_ledger.py`) — not on a
-reconstruction of it.  BUT `System.VM` IS THE LEAN MODEL OF THE VM, NOT `ftq_vm/backend/`.  Those
-are two implementations across a language boundary, the same boundary C2 seam 2 records for the
-duration model.  Nothing here proves they agree; what exists is agreement MEASURED on §5's
-instances, pinned on both Python engines in `ftq_vm/backend/tests/test_parametric_faults.py`. -/
+reconstruction of it.  BUT `System.VM` IS THE LEAN MODEL OF THE VM, NOT the OCaml resource VM in
+`ftq_vm/ocaml/`.  Those are two implementations across a language boundary, and nothing here proves
+they agree. -/
 theorem vm_conflict_of_incompatible {s t : PPMStmt} (h : ppmCompat s t = false)
     (start dur : Nat) (hd : 0 < dur) :
     conflict (occOf start dur s) (occOf start dur t) = true := by

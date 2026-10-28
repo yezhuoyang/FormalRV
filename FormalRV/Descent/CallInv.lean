@@ -13,7 +13,7 @@ environment. The beta rule for an inlined call is proved constructor by construc
 `R_ForRangeDown`) and assembled as `beta_call` under ground substitutions and `beta_call_avoids` under
 capture-freedom. For `inv`, `revRots` reverses a rotation list and flips each sign, and `revRots_denote`
 proves it denotes the inverse. `Circ.rotsI?` re-gives the recursive arms of `Circ.rots?` and agrees with it
-on call-free programs (`rotsI?_eq_rots?`); the `Circ` AST no longer has an `inv` node (a reversed gadget
+on call-free programs (`rotsI?_eq_rots?`); the `Circ` AST has no `inv` node (a reversed gadget
 is a `Circ.callRev` call), so `rotsI?` adds no arm of its own.
 
 ## Structure
@@ -56,7 +56,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.Program.Gadgets (shorGadgets)
 open FormalRV.Shor.Program (shorProgram)
 
-/-! ## §1. FUEL — what "enough" means, and why it is stable.
+/-! ## §1. Fuel — what "enough" means, and why it is stable.
 
 `Circ.expand genv fuel` is `expand1` iterated `fuel` times.  Three facts pin down the fuel
 story completely, and none of them needs to know anything about the environment:
@@ -269,15 +269,15 @@ theorem find_spec {genv : GadgetEnv} {n : String} {d : GadgetDef} (h : genv.find
   have := List.find?_some h
   simpa using this
 
-/-! ### §1c-0.  The two guards the DESCENT needs since `expand1` gained placement and direction.
+/-! ### §1c-0.  The two guards the descent needs, given `expand1`'s placement and direction.
 
-`Circ.expand1`'s call arm (`GateLang.lean` `Circ.expand1`) is no longer "find `n`, substitute":
+`Circ.expand1`'s call arm (`GateLang.lean` `Circ.expand1`) is not just "find `n`, substitute":
   * it looks up `dropRev n` when `n` carries the reversal marker (`isRev n`), and reverses the body;
   * at a NON-identity placement it returns `(Circ.place m body).getD (.call …)` — and when `place`
     REFUSES (e.g. a body containing a `prim`) the call comes back UNCHANGED, so `callNames` is still
     `[n]` and the rank ceiling does NOT drop.
 Both make the descent step FALSE without a hypothesis (a gadget literally named `!rev!g` with no
-`g`; a `shift`-placed call to a `prim` body).  The repair is therefore two STATED guards:
+`g`; a `shift`-placed call to a `prim` body).  So the descent takes two STATED guards:
 `callsIdM` (every call carries the identity placement — on the program and on every gadget body)
 and "no gadget NAME carries the reversal marker" (`!` is not a surface identifier character, so
 every parsed library satisfies it).  Every real use discharges both by `decide`. -/
@@ -470,7 +470,7 @@ theorem expand_hasCall_false_of_rank {genv : GadgetEnv} {rank : String → Nat}
       show (Circ.expand genv m (c.expand1 genv)).hasCall = false
       exact ih (c.expand1 genv) hd' (callsIdM_expand1 hid c hc) hr'
 
-/-! ### §1c-ter.  `shorGadgets` IS stratified — and the general bound is LOOSE.
+/-! ### §1c-ter.  `shorGadgets` is stratified — and the general bound is loose.
 
 The library is written in dependency order, so its own position in the list is a stratification.
 Proving that gives an environment-level fuel bound with no reference to `shorProgram`; comparing
@@ -543,7 +543,7 @@ lifts it to `Circ`, **one rule per constructor**, and then §2e assembles it. -/
 
 open FormalRV.Contract.CircIR (eval_subst eval_subst_pred eval_var_here eval_var_skip)
 
-/-! ### §2a. Environments up to LOOKUP.
+/-! ### §2a. Environments up to lookup.
 
 `Circ.applyNat` reads its environment only through `GExpr.eval`, which reads it only through
 `List.find?`.  Two environments that answer every lookup alike are therefore interchangeable —
@@ -680,7 +680,7 @@ theorem EnvEq.swap {a b : String} (hab : (a == b) = false) (x y : Nat) (env : Va
       rw [eval_var_skip s a x _ [] ha', eval_var_skip s b y env [] hb',
           eval_var_skip s b y _ [] hb', eval_var_skip s a x env [] ha']
 
-/-! ### §2b. GROUND substitutions — the condition that rules out capture.
+/-! ### §2b. Ground substitutions — the condition that rules out capture.
 
 `Circ.substE` removes a substitution entry whose NAME is a loop binder, but it does not rename to
 protect a free occurrence of that binder *inside a substituted argument*.  §2f exhibits the
@@ -834,7 +834,7 @@ theorem envEq_bind (v : String) (k : Nat) (env : VarEnv) : ∀ (σ : List (Strin
         rw [sigmaEval_cons, hp]
         exact EnvEq.shadow v k (p.2.eval env []) _
 
-/-! ### §2c. THE OBLIGATION, and the rules.
+/-! ### §2c. The obligation, and the rules.
 
 `SubstAt σ env c` — **substituting `σ` into `c` and running in `env` is running `c` in `env`
 extended by `σ`'s values.**  One rule per constructor, each with a LOCAL obligation: `R_Seq`
@@ -854,7 +854,7 @@ theorem eval_subst_pred0 (σ : List (String × GExpr)) (env : VarEnv) (p : GPred
 def SubstAt (σ : List (String × GExpr)) (env : VarEnv) (c : Circ) : Prop :=
   Circ.applyNat env (c.substE σ) = Circ.applyNat (sigmaEval σ env ++ env) c
 
-/-! #### Leaf rules — each mentions ONE constructor. -/
+/-! #### Leaf rules — each mentions one constructor. -/
 
 theorem R_Skip (σ env) : SubstAt σ env .skip := rfl
 
@@ -883,7 +883,7 @@ theorem R_CifPar (σ env) (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
     SubstAt σ env (.cifPar v n c q b) := rfl
 theorem R_Prim (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.prim n args) := rfl
 theorem R_Call (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.call n args MapExpr.idM) := rfl
-/-! #### Structural rules — the hypothesis IS the sub-obligation. -/
+/-! #### Structural rules — the hypothesis is the sub-obligation. -/
 
 /-- `[R-Seq]`  Assume both subprograms; conclude the composite. -/
 theorem R_Seq {σ env} {a b : Circ} (ha : SubstAt σ env a) (hb : SubstAt σ env b) :
@@ -988,7 +988,7 @@ theorem R_ForRangeDown {σ env} {v : String} {hi : GExpr} {b : Circ}
     rw [hb k, hstab k, applyNat_congr b (envEq_bind v k env σ)]
   rw [hstep]
 
-/-! ### §2d. ASSEMBLY — one rule application per constructor. -/
+/-! ### §2d. Assembly — one rule application per constructor. -/
 
 /-- **SUBSTITUTION IS SOUND.**  Bookkeeping only: every constructor discharges by its own rule.
 All the mathematics lives in §2c, which is what makes each obligation separately checkable. -/
@@ -1021,7 +1021,7 @@ theorem substAt : ∀ (c : Circ) (σ : List (String × GExpr)) (env : VarEnv),
       exact fun σ env hg => R_ForRangeDown (stable_of_ground σ hg v env)
         (fun k => ih _ _ (GroundSub_filter _ σ hg))
 
-/-! ### §2e. THE β-RULE — what an inlined call means. -/
+/-! ### §2e. The β-rule — what an inlined call means. -/
 
 /-- **THE β-RULE FOR GADGET CALLS.**  Inlining `call n args` and running the result is running
 the gadget's BODY in the environment that binds its formal parameters to the arguments' values.
@@ -1056,7 +1056,7 @@ theorem GroundSub_of_lits (params : List String) : ∀ (ns : List Nat),
       | nil => rfl
       | cons k ks => simpa [GroundSub, GroundE, FormalRV.Symbolic.NExpr.freeVars] using ih ks
 
-/-! ### §2h. THE CONDITION THAT COMPOSES — capture-freedom, not groundness.
+/-! ### §2h. The condition that composes — capture-freedom, not groundness.
 
 `GroundSub` is honest but it does not COMPOSE.  Inlining `modMulMCP` at literal arguments is a
 ground substitution; but the calls that appear one level down carry arguments built from the
@@ -1250,7 +1250,7 @@ def calleeSafe (genv : GadgetEnv) : Circ → Bool
             body := .forRange "j" (.lit 0) (.lit 2) (.X (GExpr.var "x")) }]
          (.call "g" [GExpr.var "j"] MapExpr.idM) = false
 
-/-! ### §2f. THE OBSTRUCTION, PROVED — the side condition is not decoration.
+/-! ### §2f. The obstruction, proved — the side condition is not decoration.
 
 `Circ.substE` filters a substitution entry whose NAME is the binder, but nothing protects a free
 occurrence of that binder INSIDE a substituted argument.  Here is the witness, and here is the
@@ -1280,7 +1280,7 @@ theorem substE_capture : ¬ SubstAt capσ [] capC := by
   rw [h] at h1
   exact absurd (h1.symm.trans h2) (by decide)
 
-/-! ### §2g. NUMERIC VALIDATION of the β-rule (the repo's standing rule: exercise first). -/
+/-! ### §2g. Numeric validation of the β-rule (the repo's standing rule: exercise first). -/
 
 /-- A two-gate demo gadget, small enough that `applyNat` can be `#eval`'d. -/
 def demoBody : Circ :=
@@ -1310,7 +1310,7 @@ theorem expand1_not_applyNat_preserving :
   rw [h] at h1
   exact absurd (h1.symm.trans h2) (by decide)
 
-/-! ## §4. `inv` AT THE ROTATION LEVEL — exact, finite, and already half-proved upstream.
+/-! ## §4. `inv` at the rotation level — exact, finite, and already half-proved upstream.
 
 A rotation sequence `r₁ … rₙ` executes left to right, so its inverse is `rₙ⁻¹ … r₁⁻¹`: reverse
 the list and invert each rotation.  `Rot` carries a `neg` field and the inverse of `e^{-iθP}` is
@@ -1329,7 +1329,7 @@ theorem revRots_cons (r : Rot) (rs : List Rot) :
     revRots (r :: rs) = revRots rs ++ [r.inv] := by
   simp [revRots]
 
-/-! ### §4a. NUMERIC VALIDATION FIRST (the repo's standing rule). -/
+/-! ### §4a. Numeric validation first (the repo's standing rule). -/
 
 /-- Three concrete rotations: a `T` (π/8, `neg = false`), a `T†` (π/8, `neg = true`),
 and an `S` (π/2), on distinct axes. -/
@@ -1391,7 +1391,7 @@ theorem lowerFlat_magicT_revRots (rs : List Rot) (a c : Nat) :
       = FormalRV.Resource.countMagicT (lowerFlat a c rs) := by
   rw [lowerFlat_magicT (revRots rs) a c, lowerFlat_magicT rs a c, countPi8L_revRots]
 
-/-! ### §4c. The DENOTATION — `revRots` really is the inverse operator. -/
+/-! ### §4c. The denotation — `revRots` really is the inverse operator. -/
 
 /-- **`revRots` DENOTES THE INVERSE.**  Running the reversed, sign-flipped sequence after the
 original is the identity — EXACTLY, with no global phase and no approximation, because each
@@ -1465,7 +1465,7 @@ def Circ.rotsI? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
 def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Option PPMProg :=
   (Circ.rotsI? env aenv off c).map (lowerFlat a s)
 
-/-! ### §5a. NUMERIC VALIDATION of the extended compiler, before any proof. -/
+/-! ### §5a. Numeric validation of the extended compiler, before any proof. -/
 
 -- A reversed gadget is a `Circ.callRev` call, and both compilers refuse a call.  The
 --   rotation-level content of an uncompute (`revRots`, §4) is validated directly.
@@ -1481,7 +1481,7 @@ def Circ.toPPMI? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Opt
         = Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2))
 #guard Circ.rotsI? [] [] 0 (shorArith 2 3 2 2) = Circ.rots? [] [] 0 (shorArith 2 3 2 2)
 #guard (Circ.toPPMI? [] [] 0 40 0 (.CCX (.lit 0) (.lit 1) (.lit 2))).isSome = true
-/-! ### §5b. `rotsI?` is a CONSERVATIVE extension. -/
+/-! ### §5b. `rotsI?` is a conservative extension. -/
 
 /-- **`rotsI?` changes nothing where `rots?` already worked.**  `Circ.noCall` is the repo's own
 predicate for "no `call`"; the hypothesis is slack, since both compilers refuse a `call`

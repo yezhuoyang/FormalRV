@@ -51,7 +51,7 @@ def setAt (f : BasisFn) (w : Nat) (b : Bool) : BasisFn :=
 theorem setAt_ne (g : BasisFn) (u w : Nat) (b : Bool) (h : w ≠ u) : setAt g u b w = g w := by
   simp [setAt, h]
 
-/-! ## §1 BANDS — `GRAMMAR.md` §6, three forms, on `q` and on `c` -/
+/-! ## §1 Bands — `GRAMMAR.md` §6, three forms, on `q` and on `c` -/
 
 -- `Space` is LAYER 1's (`QParamExpr.lean`): a band is read as a VALUE there
 -- (`SExpr.bandRead`) and written as a WRITER target here, and one notion must serve both.
@@ -137,7 +137,7 @@ noncomputable def Writer.denote (de : DefEnv) (fuel : Nat) (c : Ctx) :
       (Writer.denote de fuel c l f).flatMap (fun p =>
         (Writer.denote de fuel c r p.2).map (fun q => (p.1 * q.1, q.2)))
 
-/-! ## §3 KETS — `ket ::= writer | e * ket | Σ v < e . ket | ket + ket | α(e)` -/
+/-! ## §3 Kets — `ket ::= writer | e * ket | Σ v < e . ket | ket + ket | α(e)` -/
 
 inductive Ket where
   | w      (x : Writer)

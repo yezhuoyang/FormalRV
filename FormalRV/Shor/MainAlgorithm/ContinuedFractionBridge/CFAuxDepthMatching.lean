@@ -43,9 +43,7 @@ denominators `b_K, b_{K+1}, ...` of `v0`'s continued fraction, then after
 
 This is the GENERAL form that subsumes the specific-initial-state versions.
 The succ case proof uses `contsAux_recurrence` (mathlib) and `cf_aux_succ_pos`
-(local) — they have STRUCTURALLY identical recurrences modulo a Nat ↔ ℝ cast.
-
-Succ case is the SINGLE remaining cf_aux ↔ mathlib structural sorry. -/
+(local) — they have STRUCTURALLY identical recurrences modulo a Nat ↔ ℝ cast. -/
 theorem cf_aux_full_general_match
     (n : Nat) (o m : Nat) (h_m_pos : 0 < m)
     (v0 : ℝ) (K : Nat)
@@ -81,10 +79,8 @@ theorem cf_aux_full_general_match
             else cf_aux_full k m (o%m) p_curr ((o/m)*p_curr + p_prev)
                                        q_curr ((o/m)*q_curr + q_prev)) = _
       rw [if_neg h_m_pos.ne']]
-    -- Step 2: Case split on o%m. If 0, mathlib terminates at K+1 contradicting
-    -- h_not_term at K+k+1 ≥ K+1 (assuming k can be anything; but we still need
-    -- to prove this rigorously, hence the sub-sorry). If > 0, apply IH at k
-    -- with shifted parameters.
+    -- Step 2: Case split on o%m. If 0, mathlib terminates at K+1, contradicting
+    -- h_not_term at K+k+1 ≥ K+1. If > 0, apply IH at k with shifted parameters.
     by_cases h_om : o % m = 0
     · -- o%m = 0: derive contradiction.
       -- Strategy: case split on Terminated at (K+1).

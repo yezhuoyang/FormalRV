@@ -45,7 +45,7 @@ open FormalRV.System.SysProg
 
 /-- Cycles ONE magic-state teleportation holds its data wires: `d` rounds of merge plus the syscall
 round trip.  NOT the distillation latency — with a warm bank the state already exists, and
-charging the consumer for it is the double-count `ShorSchedule.blockCyclesF` used to make. -/
+charging the consumer for it would count the distillation twice. -/
 def holdCycles (d : Nat) : Nat := d + 2
 
 /-! ### The system-call cost model.
@@ -534,7 +534,7 @@ def schedIn (d react F : Nat) (ctx : List (String × IdxExpr)) : QecProgS → Sy
       .forRange v lo hi ⟨spanCapAll ((v, hi) :: ctx) (spanE d react F body), .us⟩
         (schedIn d react F ((v, hi) :: ctx) body)
 
-/-! ## §5b. THE SPAN IS ABOUT THE EMITTED OPS — closing the "spanE has no consumer" seam.
+/-! ## §5b. The span is about the emitted ops — closing the "spanE has no consumer" seam.
 
 THE COMPLAINT THIS ANSWERS.  Both review documents record it as the load-bearing open seam:
 `spanE` / `spanCapCore` / `spanCapAll` had **zero references anywhere outside this file**, so
@@ -739,7 +739,7 @@ theorem sched_forRange_stmt_trip_fits (d react F : Nat) (env : String → Nat)
   rw [hlit]
   exact trip_fits _ _ _ _ hilt (schedStmt_ops_fit_span d react F (upd env v i) s)
 
-/-! ## §5c. THE COMPILED BODY, AS A `Trace` — closing the denotation half of the seam.
+/-! ## §5c. The compiled body, as a `Trace` — closing the denotation half of the seam.
 
 THE OTHER HALF OF THE COMPLAINT.  `body_fits_no_cross_trip_conflict` (`Schedule.lean`) proves that
 a body fitting its period cannot conflict with the next trip — but it consumes a `Trace`, a list of
@@ -1090,7 +1090,7 @@ theorem sched_draws (d react F : Nat) :
       SysProg.progSyscalls env (sched d react F p) = srcDraws env p :=
   fun p env => schedIn_draws d react F p [] env
 
-/-! ## §4. THE BRIDGE — the schedule and the COMPILED program agree. -/
+/-! ## §4. The bridge — the schedule and the compiled program agree. -/
 
 /-- One statement draws what its lattice-surgery lowering draws.  This is where `stmtDraws`'s
 `8` is EARNED rather than asserted: `compileStmt` emits eight `tBlock`s for a `magicCCZ`, each

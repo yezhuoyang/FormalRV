@@ -82,11 +82,9 @@ drop the hypothesis and carry the bound in the result instead, which is what a p
 yet established `j < n` needs — and what the measured modular adder's correctness proof uses at
 every one of its five register-class rewrites.
 
-PROMOTED HERE (R7: "a lemma found in two adapters is promoted downward").  These were duplicated
-in `FormalRV/Shor/GidneyRunwayMul.lean`, a 346-module closure that transitively imports
-`VerifiedShorTheorem` — so `GidneyModAddReg` was importing the whole modular-multiplier stack for
-three facts about `adder_input_F`.  Their home is here, beside the conditional forms, in a
-59-module closure that reaches no correctness capstone. -/
+Their home is here, beside the conditional forms, in a small import closure that reaches no
+correctness capstone, so a consumer need not import the modular-multiplier stack for three facts
+about `adder_input_F`. -/
 
 theorem adder_input_F_at_read (m a b i : Nat) :
     adder_input_F m a b (read_idx i) = (decide (i < m) && a.testBit i) := by
@@ -98,8 +96,8 @@ theorem adder_input_F_at_target (m a b i : Nat) :
   simp only [adder_input_F, target_idx, show (3 * i + 1) % 3 = 1 from by omega,
     show (3 * i + 1) / 3 = i from by omega]
 
-/-- **`adder_input_F` evaluation at the 5 first-bit-step positions**
-    (Iter 165). Closes the gap between `adder_input_F n a b` (which
+/-- **`adder_input_F` evaluation at the 5 first-bit-step positions**.
+    Closes the gap between `adder_input_F n a b` (which
     is parameterized by Nat `n a b`) and `(a.testBit 0, b.testBit 0,
     false, a.testBit 1, b.testBit 1)` (which is pure Bool).
 
@@ -107,8 +105,8 @@ theorem adder_input_F_at_target (m a b i : Nat) :
     (where `k / 3 = 1`, so `decide (1 < n) = true` is required to
     reduce the `decide` guard).
 
-    Together with `gidney_first_bit_post_state_in_bits` (Iter 164),
-    this unblocks the proof of `TODO_gidney_first_bit_preserves`. -/
+    Together with `gidney_first_bit_post_state_in_bits`, this proves
+    `gidney_first_bit_preserves` (`PropagationInvariantBackbone.lean`). -/
 theorem adder_input_F_at_first_bit_positions
     (n a b : Nat) (hn : 1 < n) :
     adder_input_F n a b 0 = a.testBit 0
@@ -128,7 +126,7 @@ theorem adder_input_F_at_first_bit_positions
   · show (decide (1 < n) && b.testBit 1) = b.testBit 1
     simp [hn]
 
-/-- **Base case k=0 of the cascade induction** (Iter 176, PROVEN).
+/-- **Base case k=0 of the cascade induction**.
     The invariant `Gidney.propagation_step_invariant 0 n a b`
     holds for the input `adder_input_F n a b`.
 
@@ -157,23 +155,24 @@ theorem Gidney.propagation_step_invariant_base_k0
       simp [Adder.carry]
     · simp [hj0]
 
--- Gidney.propagation_step_invariant_k1 moved to after
--- gidney_first_bit_preserves below (forward-reference fix).
+-- `Gidney.propagation_step_invariant_k1` is in `PropagationInvariantBackbone.lean`,
+-- after `gidney_first_bit_preserves`, which it uses.
 
-/-- **Last-bit smoke-test** (Iter 169): apply `gidney_last_bit_post_state` at
+/-- **Last-bit smoke-test**: apply `gidney_last_bit_post_state` at
     i=1 to the post-first-bit state of `inputF_1_plus_1` (2-bit adder).
     Expected: carry_1 = MAJ(0, 0, 1) = 0 (chain CX cancels CCX write).
 
-    Note: `gidney_last_bit_post_state` was originally defined at
-    line 1081 (Iter 67). This tick adds the bit-extraction lemma. -/
+    `gidney_last_bit_post_state` is defined in
+    `RippleCarryAdderPostStates.lean`; its bit-extraction lemma follows. -/
 example :
     let pre := gidney_first_bit_post_state inputF_1_plus_1
     let post := gidney_last_bit_post_state 1 pre
     post (carry_idx 1) = false
     := by decide
 
-/-- **Bit-extraction helper for last-bit step** (Iter 169).
-    Mirrors Iter 164 (first-bit) and Iter 167 (interior). Last
+/-- **Bit-extraction helper for last-bit step**.
+    Mirrors `gidney_first_bit_post_state_in_bits` (first-bit) and
+    `gidney_interior_bit_post_state_in_bits` (interior). Last
     step has only 2 gates; single conjunct (only carry_i is
     touched). -/
 theorem gidney_last_bit_post_state_in_bits

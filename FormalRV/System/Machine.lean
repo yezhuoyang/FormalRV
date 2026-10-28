@@ -127,7 +127,7 @@ structure MachineOK (M : Machine) : Prop where
   gates_pos   : 0 < M.maxParallelGates
   factory_pos : 0 < M.factoryTilesEach
 
-/-! ## §2. THE PROJECTIONS — consistent by construction. -/
+/-! ## §2. The projections — consistent by construction. -/
 
 /-- Physical qubits per LOGICAL QUBIT — asked of the code, not computed from `d`.
 
@@ -219,7 +219,7 @@ def Machine.deviceQubits (M : Machine) (patches : Nat) : Nat :=
 theorem deviceQubits_is_itemised (M : Machine) (patches : Nat) :
     M.deviceQubits patches = M.dataQubits patches + M.factoryQubits := rfl
 
-/-! ## §4. THE PRESET — GE2021 at d = 27, sized for its own workload. -/
+/-! ## §4. The preset — GE2021 at d = 27, sized for its own workload. -/
 
 /-- **GE2021's MACHINE**, every field sourced.
 

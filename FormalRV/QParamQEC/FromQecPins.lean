@@ -48,7 +48,7 @@ theorem cnotQec_shape :
 /-- It is NOT the empty program — the failure mode a silent parser would produce. -/
 theorem cnotQec_is_not_empty : cnotQec ≠ [] := by simp [cnotQec_shape]
 
-/-! ## §2. THE REFUSALS — each with an accepted sibling, so it is attributable. -/
+/-! ## §2. The refusals — each with an accepted sibling, so it is attributable. -/
 
 /-- The accepted baseline these controls are measured against. -/
 def okSrc : String :=
@@ -175,7 +175,7 @@ program[q: 2, c: 24, anc: 7] (Surface[2] P):
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 
-/-! ## §5. SYNDROME STORAGE — width checked, decode reads what extract wrote. -/
+/-! ## §5. Syndrome storage — width checked, decode reads what extract wrote. -/
 
 /-! TOO NARROW: c[0,9) holds 9 bits; 3 rounds x 8 checks needs 24. -/
 #guard (Parser.parseProgram "codes:

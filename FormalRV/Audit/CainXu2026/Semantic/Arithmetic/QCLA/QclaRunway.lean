@@ -45,7 +45,7 @@ abbrev rwW (L : Nat) : Nat := 2 * L + 1
 
 abbrev rwCount (bits gSep : Nat) : Nat := (bits + gSep - 1) / gSep
 
-/-! ## §3 **THE `qclaRunwayAdd` ROW** -/
+/-! ## §3 The `qclaRunwayAdd` row -/
 
 qparmspec_def cxRunwayAddReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaRunwayAdd"

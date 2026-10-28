@@ -106,7 +106,7 @@ theorem wires_shiftQ_c (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr) :
       = (Band.range Space.c lo hi).wires de F c := by
   rw [shiftQ_fixes_c_range]
 
-/-! ## §3  THE ENFORCEMENT PAIR — the spec side matches the circuit side, theorem for theorem.
+/-! ## §3  The enforcement pair — the spec side matches the circuit side, theorem for theorem.
 
 `Audit/PlacementFixesRecords.place_cif_fixes_slot` says the CIRCUIT's record slot survives a
 placement.  `shiftQ_fixes_every_classical_band` says the SPEC's does.  If the two ever disagree
@@ -125,7 +125,7 @@ theorem writer_shiftQ_fixes_a_classical_ketE (off e lo hi : SExpr) :
     Writer.shiftQ off (.ketE e (.range Space.c lo hi))
       = .ketE e (.range Space.c lo hi) := rfl
 
-/-! ## §V  ANTI-VACUITY — the shift is not the identity on QUBIT bands. -/
+/-! ## §V  Anti-vacuity — the shift is not the identity on qubit bands. -/
 
 /-- **A QUBIT BAND REALLY MOVES.**  Without this the rule above would be satisfied by the
 identity function and would enforce nothing. -/

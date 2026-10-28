@@ -46,7 +46,7 @@ def cuccaro_uma_chain_reverse : Nat → Nat → Gate
       seq (cuccaro_uma_chain_reverse n (q_start + 2))
           (cuccaro_UMA q_start (q_start + 1) (q_start + 2))
 
-/-! ## THE adder -/
+/-! ## The adder -/
 
 /-- **THE n-bit Cuccaro adder** (boundary-corrected): forward MAJ chain
 then REVERSE UMA chain, on `2*n + 1` qubits from `q_start`, computing

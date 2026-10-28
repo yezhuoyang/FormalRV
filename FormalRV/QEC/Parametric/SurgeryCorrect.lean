@@ -47,7 +47,7 @@ open FormalRV.PPM.Prog
   | nil => simp [emittedMerges]
   | cons p ps ih => cases p <;> simp [emittedMerges, ih]
 
-/-! ## §1. ATTRIBUTION — the compiler emits the merges the statement names. -/
+/-! ## §1. Attribution — the compiler emits the merges the statement names. -/
 
 /-- **THE CORRECTNESS THEOREM.**  For EVERY statement, every routing contract and every distance,
 the lattice surgery the compiler emits opens exactly the seams the PPM statement intends — same
@@ -85,7 +85,7 @@ theorem frame_emits_no_merge (S : RoutingSpec) (d : Nat) (op : LogicalOp) :
 theorem frame_emits_no_rounds (S : RoutingSpec) (d : Nat) (op : LogicalOp) :
     emittedRounds (compileStmt S d (.frameUpd op)) = 0 := rfl
 
-/-! ## §2. STRUCTURE — merge/split balanced, extraction present. -/
+/-! ## §2. Structure — merge/split balanced, extraction present. -/
 
 /-- **EVERY SEAM OPENED IS CLOSED.**  At every statement, contract and distance. -/
 theorem merge_split_balanced (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
@@ -115,7 +115,7 @@ theorem helpers_balanced (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
       = (compileStmt S d s).countP (fun p => match p with | .release _ => true | _ => false) := by
   cases s <;> rfl
 
-/-! ## §3. PARAMETRICITY — the compiler does not touch the loop. -/
+/-! ## §3. Parametricity — the compiler does not touch the loop. -/
 
 /-- **LOOPS PASS THROUGH UNCHANGED**: same loop variable, same symbolic bounds, body compiled once.
 The compiler never unrolls, never evaluates a bound, and never needs to know the trip count. -/
@@ -131,7 +131,7 @@ theorem compile_seq (S : RoutingSpec) (d : Nat) (a b : QecProgS) :
 theorem compile_stmt (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
     compile S d (.stmt s) = .phases (compileStmt S d s) := rfl
 
-/-! ## §4. RESOURCE — read off the COMPILED object, O(syntax). -/
+/-! ## §4. Resource — read off the compiled object, O(syntax). -/
 
 /-- The loop rule for rounds: `trips × body`, cost independent of the trip count. -/
 theorem lsRounds_forRange (env : String → Nat) (v : String) (lo hi : IdxExpr) (p : LSProg) :
@@ -160,7 +160,7 @@ theorem lsRounds_eq_d_mul_merges (S : RoutingSpec) (d : Nat) (env : String → N
       simp only [compile, lsRounds, lsMerges, ih]
       rw [Nat.mul_left_comm]
 
-/-! ## §5. NEGATIVE CONTROLS — the theorems are ABOUT the compiler.
+/-! ## §5. Negative controls — the theorems are about the compiler.
 
 Each of these fails for a compiler that ignores its input, which is the failure mode `#verify_clean`
 cannot see. -/
@@ -172,7 +172,7 @@ theorem compile_separates_arity (S : RoutingSpec) (d : Nat) :
   simp [attribution, intendedMerges]
 
 /-- A `Z` measurement and an `X` measurement compile to different seam boundary types — the
-distinction that decides whether the merge is a CSS surgery at all (`CssAxis.lean`). -/
+distinction that decides whether the merge is a CSS surgery at all. -/
 theorem compile_separates_axis (S : RoutingSpec) (d : Nat) :
     emittedMerges (compileStmt S d (.meas (.lit 0) ⟨PKind.z, [.lit 0]⟩))
       ≠ emittedMerges (compileStmt S d (.meas (.lit 0) ⟨PKind.x, [.lit 0]⟩)) := by

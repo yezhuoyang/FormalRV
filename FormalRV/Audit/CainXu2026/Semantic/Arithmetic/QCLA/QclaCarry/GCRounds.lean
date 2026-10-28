@@ -257,9 +257,9 @@ theorem qclaGRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
 
 /-! ## §11 What the G rounds compute
 
-⭐⭐ **THE INVARIANT IS SIMPLER THAN THE MEASUREMENT SUGGESTED.**  `qcla_levels.py` reports the
-state after level `s` as `Z[j] = gSpan p g (j − 2^e) (2^e)` with `e = min(ν j, s)` — indexed by the
-2-ADIC VALUATION of the wire.  But the only clause the NEXT level ever reads is the one at
+**THE INVARIANT IS SIMPLER THAN THE FULL STATE.**  The state after level `s` is
+`Z[j] = gSpan p g (j − 2^e) (2^e)` with `e = min(ν j, s)` — indexed by the 2-ADIC VALUATION of the
+wire.  But the only clause the NEXT level ever reads is the one at
 `ν j ≥ s`, so the inductive statement can be just
 
     after `m` levels, EVERY MULTIPLE OF `2^m` holds its width-`2^m` generate.

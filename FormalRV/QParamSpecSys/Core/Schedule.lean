@@ -35,7 +35,7 @@ namespace FormalRV.QParamSpecSys
 open FormalRV.QEC.Parametric
 open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 
-/-! ## §1. THE RESOURCE AXES — a list, never an index. -/
+/-! ## §1. The resource axes — a list, never an index. -/
 
 /-- The constrained axes a schedule must fit inside.
 
@@ -89,7 +89,7 @@ ways this schedule could have been blocked are not being checked at all. -/
 def unboundedAxes (ms : List (String × Nat)) : Nat :=
   (Res.all.filter (fun r => (capOf ms r).isNone)).length
 
-/-! ## §2. THE TASK — one scheduling node, read off one line. -/
+/-! ## §2. The task — one scheduling node, read off one line. -/
 
 /-- A site key: the register AND the evaluated index.
 
@@ -124,7 +124,7 @@ structure Task where
 def Task.fin     (a : Task) : Nat := a.start + a.dur
 def Task.siteFin (a : Task) : Nat := a.start + a.siteHold
 
-/-! ## §3. THE DEPENDENCE MODEL — the crux, and the only place ordering comes from. -/
+/-! ## §3. The dependence model — the crux, and the only place ordering comes from. -/
 
 /-- Why `a` precedes `b`.  THREE REASONS, AND NO OPCODE APPEARS IN ANY OF THEM. -/
 inductive DepKind where
@@ -182,7 +182,7 @@ def wawEdges (ts : List Task) : Nat :=
     a.idx < b.idx && (b.writes.any (fun w => a.writes.any (bandsOverlap w))
                       || b.writes.any (fun w => a.reads.any (bandsOverlap w)))))).length
 
-/-! ## §4. THE BACKGROUND — `idle_extract` is SEEDED, never scheduled. -/
+/-! ## §4. The background — `idle_extract` is seeded, never scheduled. -/
 
 /-- **IDLE EXTRACTION IS A CONSTANT LOAD ON THE DECODER, IN EVERY REGION.**
 
@@ -218,7 +218,7 @@ separately.  USING THIS WHERE A BACKGROUND EXISTS IS THE UNSOUNDNESS; it is name
 can see which it is. -/
 def noBackground : Res → Nat := fun _ => 0
 
-/-! ## §5. FEASIBILITY — whole-window, against all OTHER tasks. -/
+/-! ## §5. Feasibility — whole-window, against all other tasks. -/
 
 /-- **`b` IS EXCLUDED FROM ITS OWN LOAD.**  Without this line the site conjunct compares `b`
 against itself and `scheduleFeasible` is identically FALSE on every op that names a qubit; the
@@ -242,8 +242,8 @@ halfway through.  Finite because the load only jumps at `breaks`.
 
 `bks` IS THE REGION'S BREAKPOINTS, COMPUTED ONCE AND PASSED IN.
 
-IT USED TO BE `breaks (others ts b)`, RECOMPUTED INSIDE EVERY CALL — an O(n log n) sort per
-candidate per task, i.e. O(n³ log n) per region, which is why the whole-corpus probe never returned.
+Recomputing `breaks (others ts b)` inside every call would be an O(n log n) sort per candidate per
+task, i.e. O(n³ log n) per region, and the whole-corpus probe would not return.
 USING THE FULL REGION'S BREAKPOINTS INSTEAD OF `others`' IS NOT AN APPROXIMATION: the load being
 swept is over `others`, and it does not jump at `b`'s own boundaries, so the extra instants are
 REDUNDANT — same answer, one sort instead of n. -/
@@ -338,7 +338,7 @@ def unfitOps (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (fun b => (b.idx, releaseOf P ts b, b.start))
 
 
-/-! ## §7. BUILDING THE TASKS — one region at a time. -/
+/-! ## §7. Building the tasks — one region at a time. -/
 
 namespace Sched
 
@@ -715,28 +715,17 @@ def scheduleTightFile (P : SysParams) (f : SysFile) (ms : List (String × Nat)) 
     scheduleTight P bg cap (rebaseTasks (tasksOfRegion P f.env f.gadgets r.2)))
 
 /-- THE ANTI-VACUITY REPORT, all four companions at once: regions checked, tasks checked, axes the
-/-! [!] `badSchedule` AND `scheduleFeasibleFile` WERE DELETED WITH THE `schedule { … }` BLOCK.
-
-They were its two adjudicators - the file-level wrappers `#sys_resource`'s (1g) gate called to
-turn a listing's `tight: 1` / `feasible: 1` claim into a verdict.  With the block gone they had
-no caller, and an unreachable checker is the shape this layer keeps warning about: it cannot be
-told apart from one that passes.  THE THEORY IS UNTOUCHED - `scheduleTight`, `slackOps`,
-`unfitOps`, `scheduleFeasible`, `tasksOfRegion` and `regionsOf` all survive and are still
-exercised by `Laws.lean` and `Bounds.lean` against hand-built task lists.  What went is the
-artifact-level DECLARATION by which a listing opted in. -/
-
 machine block leaves UNBOUNDED, and record WAW/WAR edges that should not exist. -/
 def scheduleWitness (P : SysParams) (f : SysFile) (ms : List (String × Nat)) :
     Nat × Nat × Nat × Nat :=
   let rs := regionsOf f
   let per := rs.map (fun r => tasksOfRegion P f.env f.gadgets r.2)
-  -- **`wawEdges` PER REGION, THEN SUMMED.**  It used to run over ONE FLAT LIST across every
-  --   region, but `idx` is REGION-LOCAL (`tasksOfRegion` zips from 0 in each), so `a.idx < b.idx`
-  --   compared instructions from different gadget bodies.  Compounding it, a gadget's formals are
-  --   free in its body and `bandIvs env` sends them to 0, collapsing every gadget's record space
-  --   onto one origin.  The 216/269/115 "write-after-write edges on a single-assignment record
-  --   space" this reported were an ARTIFACT OF THE FLATTENING, not an emitter defect — and were
-  --   reported as a finding twice before anyone checked.
+  -- **`wawEdges` PER REGION, THEN SUMMED**, not over ONE FLAT LIST across every region: `idx` is
+  --   REGION-LOCAL (`tasksOfRegion` zips from 0 in each), so a flat `a.idx < b.idx` would compare
+  --   instructions from different gadget bodies.  Compounding it, a gadget's formals are free in
+  --   its body and `bandIvs env` sends them to 0, collapsing every gadget's record space onto one
+  --   origin.  The 216/269/115 "write-after-write edges on a single-assignment record space" a
+  --   flat count reports are an ARTIFACT OF THE FLATTENING, not an emitter defect.
   (rs.length, (per.map List.length).foldl (· + ·) 0, unboundedAxes ms,
    (per.map wawEdges).foldl (· + ·) 0)
 

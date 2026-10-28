@@ -5,8 +5,6 @@ import FormalRV.Compile.Passes.Select.SelectLayoutGlobal
 /-!
 # `Passes.compile_sound`, from the family-table theorem: the single family, fusions included
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §6.
-
 `compile_sound_single` has the statement of `Passes.compile_sound` (`EndToEnd.lean`), hypothesis
 for hypothesis and conclusion for conclusion, and is proved from `LayoutM.compile_soundMP` at the
 one-family table: `fams = [fam]`, `N = Select.singlePoint fam k dc`, `ProtocolM.single π`,

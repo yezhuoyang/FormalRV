@@ -3,8 +3,8 @@ import FormalRV.Compile.Passes.Layout.LayoutRules
 /-!
 # S6 — resolution, VQEC → VQECᴿ, as inference rules
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.3–§8.4.  OCaml twin: `compiler/lib/lower_ssa.ml`
-(VQECᴿ) and `compiler/lib/lower_resolve.ml`.
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.3–§8.4.  OCaml twin: `compiler/lib/qppm_to_qec/lower_ssa.ml`
+(VQECᴿ) and `compiler/lib/qppm_to_qec/lower_resolve.ml`.
 
 Resolution is L5's def-use half.  It decides which definition every record read and every port
 operand names, and nothing else: no cursor, band or block exists here.  A definition (`Def`) is

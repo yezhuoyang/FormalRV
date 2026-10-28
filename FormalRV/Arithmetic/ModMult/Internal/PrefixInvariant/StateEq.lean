@@ -126,8 +126,7 @@ theorem modmult_step_state_eq
         rw [cuccaro_input_F_at_a 2 ((q - 4) / 2) false 0 acc']
         exact (Nat.zero_testBit _).symm
 
-/-! ## R7d^xxix-L-3.15e.4 — q_start-parametric one-step state
-       equality.
+/-! ## q_start-parametric one-step state equality.
 
 `funext q` case split mirrors the hard-coded `modmult_step_state_eq`
 (line 2182) but generalised to free `q_start`, `flagPos`, and `dim`.
@@ -322,18 +321,18 @@ theorem modmult_const_gate_target_decode
   rw [modmult_prefix_target_decode bits N a m bits hbits hN_pos hN hN2 (le_refl _)]
   exact modmult_acc_spec_eq_mul_mod bits N a m hN_pos hm
 
-/-! ## R7d^xxix-L-3.15e.5 — q_start-parametric multi-step
-       constant-multiplier target decode (headline).
+/-! ## q_start-parametric multi-step constant-multiplier target
+       decode.
 
-Final sub-tick of L-3.15e.  Composes:
+Composes:
 - a one-line q_start port of `mult_input_target_decode` (line
   115) to read the initial accumulator from the encoded input state;
 - a prefix state-equality (`_prefix_state_eq_qstart`) by induction on
-  `k`, consuming the L-3.15e.4 `_step_state_eq_qstart` + the existing
+  `k`, consuming `_step_state_eq_qstart` (above) + the
   q_start-INDEPENDENT `modmult_acc_spec` recurrence;
 - a prefix target-decode corollary (`_prefix_target_decode_qstart`);
-- the headline `_const_gate_target_decode_qstart`, closed via the
-  pre-existing q_start-independent `_acc_spec_eq_mul_mod`. -/
+- the main theorem `_const_gate_target_decode_qstart`, closed via the
+  q_start-independent `_acc_spec_eq_mul_mod`. -/
 
 /-- q_start-parametric: decoded target of the initial input state
 equals the accumulator value (assuming `acc < 2^bits`).  Port of
@@ -400,8 +399,7 @@ theorem modmult_prefix_target_decode_qstart
   exact mult_input_target_decode_qstart bits q_start m
     (modmult_acc_spec N a m k) h_lt
 
-/-- **R7d^xxix-L-3.15e.5 HEADLINE: q_start-parametric full modular
-multiplier target decode.**
+/-- **q_start-parametric full modular multiplier target decode.**
 
 After applying `modmult_const_gate_qstart bits q_start N a
 flagPos` to `mult_input_F_qstart bits q_start m 0`, the target

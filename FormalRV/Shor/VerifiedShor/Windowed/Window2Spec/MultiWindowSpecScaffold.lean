@@ -22,13 +22,13 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xxi — multi-window spec scaffold
+/-! ## Multi-window spec scaffold
 
 Pure spec-level layer for iterating `windowedStepSpec` over multiple
 windows. Defines a windowed-bit accessor, an iterated step function,
-and the basic unfold/boundedness lemmas needed by the future
+and the basic unfold/boundedness lemmas needed by the
 multi-window circuit correctness theorem. No circuit-level reasoning
-yet — this layer is purely arithmetic. -/
+— this layer is purely arithmetic. -/
 
 /-- Per-window bit accessor: extracts the window value at window
 index `k` from a pair of bit functions `b0 : Nat → Bool` (LSB) and
@@ -94,9 +94,10 @@ applications of its `gate` constructor over windows `k = 0, …,
 numWin - 1`, with `b0Idx k` / `b1Idx k` supplying the per-window
 bit positions. Recursion on `numWin` mirrors `windowedStepSpecIter2`.
 
-This is the gate-level analog of `windowedStepSpecIter2`; proving its
-correctness theorem (gate output's `cuccaro_target_val` matches
-`windowedStepSpecIter2`) is the next major milestone (deferred). -/
+This is the gate-level analog of `windowedStepSpecIter2`; its
+correctness theorem for the toy implementation (the output's
+accumulator matches `windowedStepSpecIter2`) is
+`toyWindowed2SelectedAddGate_correct` in `MultiWindowFoldCorrect`. -/
 noncomputable def windowed2SelectedAddGate
     {a N : Nat} (impl : Window2SelectedAddSpec a N)
     (bits flagIdx : Nat) (b0Idx b1Idx : Nat → Nat) : Nat → Gate
@@ -121,9 +122,10 @@ as `numWin` windows followed by the `numWin`-th selected-add. -/
                  (impl.gate bits numWin flagIdx (b0Idx numWin) (b1Idx numWin)) :=
   rfl
 
-/-! ## Phase R7d^xxii — full-state selected-add spec
+/-! ## Full-state selected-add spec
 
-Strengthens the selected-add spec from target-decode (R7d^xx) to
+Strengthens the selected-add spec from target-decode
+(`toyWindow2SelectedAddGate_correct_spec`) to
 full-state correctness. The composed gate maps a `Case3Input`
 state to a `Case3Input` state with the accumulator updated
 according to `windowedStepSpec` — preserving the input shape so
@@ -139,7 +141,7 @@ the accumulator advanced by `windowedStepSpec a N 2 k acc
 (windowBits2_to_v b0 b1)`, leaving all other bit positions intact
 in the `Case3Input` shape.
 
-Proof mirrors `toyWindow2SelectedAddGate_correct` (R7d^xix) but
+Proof mirrors `toyWindow2SelectedAddGate_correct` but
 stops at the state level — no `cuccaro_target_val` extraction. -/
 theorem toyWindow2SelectedAddGate_state_eq_spec
     (bits N a k acc flagIdx b0Idx b1Idx : Nat) (b0 b1 : Bool)
@@ -261,7 +263,7 @@ noncomputable def toyWindow2SelectedAddStateSpecImpl (a N : Nat) :
       b0 b1 hbits hN_pos hN hN2 hacc h_flag_lo h_flag_ne_1 h_flag_lt_dim
       h_b0_hi h_b1_hi h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag
 
-/-! ## Phase R7d^xxiii — multi-window input encoding
+/-! ## Multi-window input encoding
 
 All-windows-at-once input encoding for the windowSize=2 selected-add
 pipeline. Installs every window's b0/b1 bits simultaneously over the
@@ -404,27 +406,29 @@ theorem windowed2Input_at_low
     rw [FormalRV.Framework.update_neq _ _ _ _ h_q_ne_b0]
     exact ih
 
-/-! ## Phase R7d^xxix-L-1 — q_start-parametric windowed input layout
+/-! ## q_start-parametric windowed input layout
 
-R7d^xxix-L-DESIGN-LOCK selected Option C2: shift the Cuccaro
-workspace above the official data register so that the official data
-register `q < bits` is disjoint from the arithmetic accumulator /
-workspace.
+This layout shifts the Cuccaro workspace above the official data
+register so that the official data register `q < bits` is disjoint
+from the arithmetic accumulator / workspace (a naive Cuccaro→Data SWAP
+cascade does not work: see the overlap diagnostics in
+`SwapLoaderApply`).
 
 This section introduces the q_start-parametric counterpart of
-`windowed2Input`, bridges it to the old `q_start = 2` layout, and
+`windowed2Input`, bridges it to the `q_start = 2` layout, and
 proves the readback / zero-base / shifted-layout disjointness lemmas
-needed by the (forthcoming L-2 / L-3) parametric K-stage.
+needed by the parametric K-stage (`ParametricSelectedAddFrame`,
+`StateBuilderReconstruction`).
 
 **Exact accumulator-bit formula (from `cuccaro_input_F`):** the
 accumulator's `k`-th bit lives at position `q_start + 2*k + 1`.
-(With `q_start = 2`, this gives the old positions `2*k + 3 = 3, 5,
+(With `q_start = 2`, this gives the positions `2*k + 3 = 3, 5,
 7, ...`; with `q_start = bits`, this gives the shifted positions
 `bits + 1, bits + 3, ...`.) -/
 
 /-- **q_start-parametric multi-window input encoding.** Same recursive
 structure as `windowed2Input`, but the underlying Cuccaro base allows
-an arbitrary `q_start`. The old `windowed2Input` is the
+an arbitrary `q_start`. `windowed2Input` is the
 `q_start = 2` specialization (see `windowed2Input_eq_qstart_2`). -/
 def windowed2Input_qstart
     (q_start acc : Nat) (b0Idx b1Idx : Nat → Nat)
@@ -455,8 +459,7 @@ def windowed2Input_qstart
             (b0Idx n) (b0 n))
           (b1Idx n) (b1 n) := rfl
 
-/-- **Bridge to the old q_start = 2 layout.** The original
-`windowed2Input` is the `q_start = 2` specialization of
+/-- **Bridge to the q_start = 2 layout.** `windowed2Input` is the `q_start = 2` specialization of
 `windowed2Input_qstart`. Proven by induction on `numWin`, with both
 recursive defs unfolding identically. -/
 theorem windowed2Input_eq_qstart_2

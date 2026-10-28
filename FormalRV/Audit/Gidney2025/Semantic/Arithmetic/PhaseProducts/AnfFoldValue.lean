@@ -62,7 +62,7 @@ theorem g_anfFold_lookup : gDefs.find? (fun p => p.1 == "anfFold")
     = some ("anfFold", { params := ["s","a","W","tOff","addr"], body := anfFoldBody }) := rfl
 
 
-/-! ## §1.  `bitXor` AS A VALUE — `xorNN`, at fuel `F + (n+1)`.
+/-! ## §1.  `bitXor` as a value — `xorNN`, at fuel `F + (n+1)`.
 
 A MIRROR OF `BasisRail.xorN_value_at`, NOT A REUSE OF IT.  The two bodies are identical up to
 renaming `k` to `n`, but `xorN_value_at`'s hypothesis pins `("xorN", {params := ["k","x","y"],

@@ -44,7 +44,7 @@ The semantic route is the canonical one: `elabAt` (`Circ.instantiate`) to a grou
 -/
 
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard (a mistyped identifier
--- silently becomes a fresh universal variable). Off, as in `Lang/Elab.lean`.
+-- silently becomes a fresh universal variable). Off, as in `FormalRV/QParam/Elab.lean`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -583,7 +583,7 @@ theorem nested_A_program {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env : VarEn
   exact ⟨C, hC, c_eval_pureOf_label hd C u hu fb _ (hact fb),
     nested_A off xb yb acc anc K wf.accanc fb h0 m j⟩
 
-/-! ## §4. RESOURCE — the independent path
+/-! ## §4. Resource — the independent path
 
 Nothing in this section mentions a state, a matrix or `dim`. It shares exactly one thing with
 §3: the Layer-1 elaboration. -/
@@ -1054,7 +1054,7 @@ theorem nested_R_depth (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb a
     rw [hlw]
     exact FormalRV.Core.foldl_max_replicate_one _ 0 (Nat.zero_le 1)
 
-/-! ## §5. NON-VACUITY — a state it moves, and a configuration where the spec is FALSE -/
+/-! ## §5. Non-vacuity — a state it moves, and a configuration where the spec is false -/
 
 /-! ### §5.1 It moves a state -/
 
@@ -1198,7 +1198,7 @@ theorem nested_N_false_at_alias {dim : Nat} (x y a : Nat) (hx : x < dim) (hy : y
     cellAct_ancilla x y x a (Ne.symm hxa) (twoHot x y), hfa] at hcontra
   exact Bool.noConfusion hcontra
 
-/-! ### §5.4 THE HYPOTHESES ARE SATISFIABLE — the control against a vacuous spec
+/-! ### §5.4 The hypotheses are satisfiable — the control against a vacuous spec
 
 Every theorem in §3 and §4 carries seven environment equations and (for `S`) a `NestedWF`. If no
 environment satisfied them SIMULTANEOUSLY, all of it would be true and empty. Here is the

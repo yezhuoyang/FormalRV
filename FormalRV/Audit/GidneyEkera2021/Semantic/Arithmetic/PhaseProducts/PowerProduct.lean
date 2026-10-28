@@ -365,7 +365,7 @@ theorem ppOuter_step (addrBase ppBase k a t : Nat) (hik : 1 + t < k)
               (fun h s => ppInnerAct addrBase ppBase i s h) g1 (addrBase + j) from rfl,
         hoff _ (fun s hs => by omega), hg1off _ (by omega), haddr j hj]
 
-/-! ### §6d THE WHOLE ACT — the prefix, then the outer fold -/
+/-! ### §6d The whole act — the prefix, then the outer fold -/
 
 noncomputable def ppFold (addrBase ppBase : Nat) (m : Nat) (g : BasisFn) : BasisFn :=
   (List.range m).foldl (fun h t => ppOuterAct addrBase ppBase t h) g
@@ -452,7 +452,7 @@ theorem ppPrefix_bands (addrBase ppBase k a : Nat) (hk : 0 < k)
     rw [update, if_neg (by omega), update, if_neg (by omega)]
     exact haddr j hj
 
-/-! ### §6f THE LOWERING — two nested `toBaseCom_unrollAsc`, and the re-indexing made explicit -/
+/-! ### §6f The lowering — two nested `toBaseCom_unrollAsc`, and the re-indexing made explicit -/
 
 noncomputable def ppInnerCom (dim addrBase ppBase i s : Nat) : BaseCom dim :=
   Com.embedU (BaseUCom.CCX (ppBase + (1 + s)) (addrBase + i) (ppBase + (1 + s) + 2 ^ i))
@@ -591,7 +591,7 @@ theorem pp_lower {aenv : ArrEnv} (dim addrBase ppBase k gf : Nat) (env : VarEnv)
       rw [hab0, hpb0, h1]; simp only [Nat.zero_add]
     · exact pp_outer_lower (aenv := aenv) dim addrBase ppBase k gf env hab hpb hk venv
 
-/-! ### §6g THE ACT MEETS THE CIRCUIT — `BasisRail` §5, at each of the two levels
+/-! ### §6g The act meets the circuit — `BasisRail` §5, at each of the two levels
 
 Nothing new here: `c_eval_loop_basis` is the corpus's ordinary basis loop rule and it is used
 twice, once per level.  The only work is the well-typedness side conditions, and every one of them

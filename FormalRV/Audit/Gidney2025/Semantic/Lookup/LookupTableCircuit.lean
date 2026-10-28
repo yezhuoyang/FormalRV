@@ -117,7 +117,7 @@ theorem tblAllCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase pos
   rfl
 
 
-/-! ## §4.  THE LOWERING — the table loop as `Gidney2025.prog` writes it. -/
+/-! ## §4.  The lowering — the table loop as `Gidney2025.prog` writes it. -/
 
 /-- **THE CELL LOWERS** — and the compile-time branch is DECIDED here, by `elab_ite`, from
 the array environment.  `tblBit` is exactly that decision. -/

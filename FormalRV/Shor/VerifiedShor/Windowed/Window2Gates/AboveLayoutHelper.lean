@@ -17,7 +17,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### R7d^ix: above-layout helper for case-3 gate
+/-! ### Above-layout helper for case-3 gate
 
 For positions `q ≥ 2 + 2*bits + 1` distinct from `b0Idx`, `b1Idx`,
 `flagIdx`, the case-3 gate leaves `q` at `false` (its input value).

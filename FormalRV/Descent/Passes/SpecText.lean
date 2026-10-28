@@ -7,7 +7,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The spec rows of an artifact are the spec rows of its source (P8)
 
-`Progc.assemble` (`compiler/lib/progc.ml`) writes one `spec <unit>:` block per gadget of the
+`Progc.assemble` (`compiler/lib/prog_to_qppm/progc.ml`) writes one `spec <unit>:` block per gadget of the
 artifact, in gadget order, then `spec program:`.  Each block is the source's block of the same
 name (the program's is the source's `spec <program name>:`, else `spec program:`) with
 

@@ -40,14 +40,14 @@ open FormalRV.QParamSpecPPM.FoldInduction
 open FormalRV.QParamSpecPPM.FrameLeaf
 open FormalRV.Examples.Pauli
 
-/-! ## §1 THE BINDINGS — every one a parse of a file on disk -/
+/-! ## §1 The bindings — every one a parse of a file on disk -/
 
 qppm_file_def pauliQppm from "FormalRV/Examples/Pauli/Pauli.qppm"
 
 qppm_source_row_def pauliSpec from "FormalRV/Examples/Pauli/Pauli.qppm"
   source_prog "FormalRV/Examples/Pauli/Pauli.prog" for "program"
 
-/-! ## §2 THE `.qppm` SPEC **IS** THE `.prog` SPEC — mechanised, per column
+/-! ## §2 The `.qppm` spec is the `.prog` spec — mechanised, per column
 
 `scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as TEXT, over all 394 corpus units.  Text
 agreement is necessary and is not sufficient: two texts can parse to different terms.  These are

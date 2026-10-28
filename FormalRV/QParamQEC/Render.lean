@@ -62,7 +62,7 @@ def atomOf (e : IdxExpr) : String :=
   | .var _ => e.pretty
   | _      => "(" ++ e.pretty ++ ")"
 
-/-! ## §2. Addresses — `family[block][logical]`, recovered from the FLAT patch index.
+/-! ## §2. Addresses — `family[block][logical]`, recovered from the flat patch index.
 
 `LFactor` carries `patch`, which `flatPatch` built as `famPatchOffset + block`.  The family NAME is
 therefore not in the factor and has to come from the `codes:` declaration, which is why every
@@ -163,7 +163,7 @@ def routeRegionOf : RegionE → String
   | .rect r c0 w => "route[" ++ r.pretty ++ "," ++ c0.pretty ++ "," ++ w.pretty ++ ")"
   | .cells cs => cellsOf cs
 
-/-! ## §4. THE ITEM STREAM — how a block gets its indentation.
+/-! ## §4. The item stream — how a block gets its indentation.
 
 A scoped form's closer (`free` for an `alloc`, `split` for a merge) is a SIBLING an arbitrary
 distance later in the `seq` spine, never a subterm, so a walk over the TREE cannot see it without
@@ -237,17 +237,13 @@ def findClose (k : Scope) : Nat → List Item → Option Nat
 
 /-- **THE INDENTER.**  Two spaces per open block.
 
-**THIS USED TO BE QUADRATIC, AND IT COST EIGHT MINUTES A RUN.**  Every opener called
-`findClose`, which RESCANS the rest of the item list — O(n²) in the file's length, and `modmult` is
-27,000 lines.  The search existed because `alloc`'s `free` and a merge's `split` were SIBLINGS an
-arbitrary distance down the spine, so an opener could not know whether its closer was ever coming.
+**The walk is O(n).**  `alloc`, `free`, `merge` and `split` are LEAF statements, so the only openers
+are `blk` — loops, `if` arms and call blocks — and `blockOf` emits those in MATCHED PAIRS by
+construction.  A depth counter is therefore exact, and no opener needs `findClose`, which RESCANS
+the rest of the item list — O(n²) in the file's length, and `modmult` is 27,000 lines.
 
-The owner's flattening removed that: `alloc`, `free`, `merge` and `split` are LEAF statements now,
-so the only openers left are `blk` — loops, `if` arms and call blocks — and `blockOf` emits those in
-MATCHED PAIRS by construction.  A depth counter is therefore exact, and the walk is O(n).
-
-`alc`/`mrg` openers can no longer be produced by `stmtItems`.  They are printed FLAT rather than
-dropped, so a future arm that revived one would show up in the text instead of vanishing. -/
+`alc`/`mrg` openers cannot be produced by `stmtItems`.  They are printed FLAT rather than
+dropped, so a future arm that produced one would show up in the text instead of vanishing. -/
 def emit (ind : Nat) : List Item → List String
   | [] => []
   | .leaf s :: rest => (pad ind ++ s) :: emit ind rest
@@ -620,8 +616,8 @@ def stabBlockLines (d : File.StabDecl) : List String :=
   ++ d.logX.map (fun p => "    logX[" ++ toString p.1 ++ "] " ++ pauliStr p.2)
   ++ d.logZ.map (fun p => "    logZ[" ++ toString p.1 ++ "] " ++ pauliStr p.2)
 
-/-- A TYPE PRINTS ITS GROUP.  `resolveRegs` now REQUIRES one of every register-backing type, so
-a `codes:` line on its own is no longer a complete declaration — an emitter that printed only the
+/-- A TYPE PRINTS ITS GROUP.  `resolveRegs` REQUIRES one of every register-backing type, so
+a `codes:` line on its own is not a complete declaration — an emitter that printed only the
 `[[n,k,d]]` header would produce files its own reader refuses. -/
 def codeTypeLines (f : QecFile) : List String :=
   f.types.flatMap (fun t =>
@@ -651,7 +647,7 @@ def witnessLine (pt : List (String × Nat)) : String :=
 def resourceLine (kvs : List (String × IdxExpr)) : String :=
   "resource { " ++ String.intercalate ", " (kvs.map (fun kv => kv.1 ++ ": " ++ kv.2.pretty)) ++ " }"
 
-/-! ## §9. GADGET BLOCKS — what a LIBRARY is made of.
+/-! ## §9. Gadget blocks — what a library is made of.
 
 Four of the fourteen `.qppm` artifacts have no `program` block at all: `primer`, `cuccaro`,
 `gidney`, `modmult`.  They are libraries, they exist to be called, and `QParamPPM/File.lean:404`
@@ -715,9 +711,8 @@ section, because there is no program.
 
 **THE BODIES STILL INLINE THEIR OWN CALLS.**  `QECProg` has no `call` constructor, so a gadget
 that calls another gadget has the callee's body spliced in under one-trip binders (`callProg`).
-The NAMED blocks are real and the file is a library; what is not yet true is that a call INSIDE one
-survives as a call.  That is owner ruling 1b and it is open — see `.refactor/PROMPT_QEC_LANGUAGE.md`
-§2.  Recorded here rather than left for a reader to discover from the line count. -/
+The NAMED blocks are real and the file is a library, but a call INSIDE one does not survive as a
+call. -/
 def renderLibrary (f : QecFile)
     (gs : List (String × List String × QECProg × List File.RegDecl)) : String :=
   let hdr :=

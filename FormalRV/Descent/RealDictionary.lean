@@ -134,7 +134,7 @@ example : ladderTriples 3 2 = [] := by decide
 example : ladderTriples 4 0 = [(1, 0, 1), (2, 0, 2), (3, 0, 3)] := by decide
 example : ladderTriples 4 1 = [(2, 1, 1), (3, 1, 2)] := by decide
 
-/-! ### §1.4 The per-gate dictionary's support transport, at the REAL `(j,t)` pairs. -/
+/-! ### §1.4 The per-gate dictionary's support transport, at the real `(j,t)` pairs. -/
 
 /-- MSB-convention support of `controlled_Rz j t λ` at width `n`: wire `q` is bit `n−1−q`. -/
 def msbSupport (n j t : Nat) : List Nat :=

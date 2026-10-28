@@ -63,7 +63,7 @@ theorem rowMat_zero (m : Nat) : rowMat m (zero_vec (2 * m)) = 1 := by
   unfold rowMat
   rw [xs_zero_vec, zs_zero_vec, pauliFn_all_zero, FormalRV.PauliRotation.opsMat_one]
 
-/-! ## §2. THE Z-SECTOR HOMOMORPHISM (the dual of the capstone's X-sector one). -/
+/-! ## §2. The Z-sector homomorphism (the dual of the capstone's X-sector one). -/
 
 theorem pauliFn_zero_x (x z : BoolVec) (hx : ∀ i, x.getD i false = false) :
     pauliFn x z = pauliFn [] z := by

@@ -6,7 +6,7 @@ import FormalRV.Descent.Passes.Interval
 
 `Allocation.lean` states the rules of P6 (`Alloc`) and proves the allocation theorem
 (`Alloc.fits`).  A theorem about a relation says nothing until real output is shown to satisfy the
-relation.  This module gives the allocator itself — the Lean twin of `compiler/lib/pass_alloc.ml`,
+relation.  This module gives the allocator itself — the Lean twin of `compiler/lib/prog_to_qppm/pass_alloc.ml`,
 with the loop pitch from the verified interval analysis `boundOver` (`Interval.lean`), exactly as the
 production compiler computes it — and proves
 

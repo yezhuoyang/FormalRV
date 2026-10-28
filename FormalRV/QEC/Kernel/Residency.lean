@@ -223,7 +223,7 @@ theorem progLedger_wf (env : String → Nat) : ∀ p : QECProg, Ledger.Wf (progL
   | .forRange v lo hi b => ledgerOver_wf _ _ _ (fun i => progLedger_wf (upd env v i) b)
   | .call _ _ => id_wf
 
-/-! ## §4. THE LOOP ARM — where the trip count either does or does not reach the board. -/
+/-! ## §4. The loop arm — where the trip count either does or does not reach the board. -/
 
 /-- A loop over the empty ledger stays empty, at every trip count.  This is what makes §5's
 statement of the defect provable at SYMBOLIC bounds rather than only at numerals. -/
@@ -303,7 +303,7 @@ theorem noAlloc_board_zero (env : String → Nat) (p : QECProg) (h : touchesBoar
     progBoardPatches env p = 0 := by
   rw [progBoardPatches, noAlloc_ledger_id env p h]; rfl
 
-/-! ## §6. NEGATIVE CONTROLS — the walk is not vacuous, and `rise` alone is not enough.
+/-! ## §6. Negative controls — the walk is not vacuous, and `rise` alone is not enough.
 
 Written in the SAME increment as the definitions, per the repository's own rule: a control added
 later tends to be a control that was made to pass. -/

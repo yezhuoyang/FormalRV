@@ -36,7 +36,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1 THE CONTEXT — and it is the FIRST lane to need `arrs`
+/-! ## §1 The context — and it is the first lane to need `arrs`
 
 `Binding.ctxOf` builds `vars` only.  Lookup's `resource` READS THE TABLE, so its context must
 carry `arrs`, and it must carry the SAME padding function `LookupResource` proves its cost against
@@ -322,7 +322,7 @@ rank-one `v * vᴴ`.  That is a language gap, not a proof gap; the `define`s the
 (`xorLow`, `posAt`, `posSeg`) are parsed above, so the port is blocked only on the meaning function.
 
 The two gadgets carry no spec block.  `unaryQROMCoh` and `unaryQROMSegCoh` have `resource` lines in
-`FormalRV/QParamSpec/QParam/Lookup.prog`; they are not ported, because neither has a per-gadget cost
+`FormalRV/Examples/Lookup/Lookup.prog`; they are not ported, because neither has a per-gadget cost
 lemma in `Examples/Lookup/Resource.lean` to tie to — that file proves the cost of the whole tree by
 induction (`seg_ConvC`) on the symbolic rail, never a standalone `unaryQROMSegCoh` `Cost`. -/
 

@@ -412,7 +412,7 @@ theorem gidneyCompare_four_of_five_keys_hold (dim maskBits W width : Nat) :
 /-! ## §10 The adder-chain ledger, against `gGadgets`
 
 `gLoop2Step`, `gUnloop2Step`, `gidneyCompare` and `gidneyModAddBack` need no new rule, only
-`MeasAdderResource.lean`'s chain re-stated against `gGadgets` instead of `genv` — and that is a
+`FormalRV/Examples/MeasAdder/Resource.lean`'s chain re-stated against `gGadgets` instead of `genv` — and that is a
 re-derivation, not a copy.  Three differences, each of which would have failed a copied `rfl`:
 
  1. **`gidneyForwardProp`'s parameter is `nSeg` here and `m` there.**
@@ -420,9 +420,8 @@ re-derivation, not a copy.  Three differences, each of which would have failed a
     `GExpr.ifLt 0 (n−2) (n−2) 0` — a node MeasAdder's pin does not contain.
  3. **THE `⨾` ASSOCIATIVITY IS THE OTHER WAY.**  `Gidney2025.prog` parses `a; b; c` as
     `a ⨾ (b ⨾ c)`; `MeasAdderLegacy.prog`'s pins are `(a ⨾ b) ⨾ c`.  Cost is blind to it
-    (`Grover.cost_seq` composes either), but every `*_defines` pin below had to be transcribed
-    from THIS parse — which is why they were `#eval`'d off `gGadgets` first
-    (`scripts/ProbeG25Adder.lean`) rather than copied from the sibling lane.
+    (`Grover.cost_seq` composes either), but every `*_defines` pin below is transcribed from
+    this parse (`#eval`'d off `gGadgets`), not copied from the sibling lane.
 
 Every rule used is IMPORTED: `Grover.cost_seq`, `cost_unrollAsc_const`,
 `Core.Ledger.elab_ite_pos`.  No new induction, no new loop walk.
@@ -541,8 +540,8 @@ theorem gFinalCxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 `{ cliff := 7, meas := 1 }` — `H` 1, `measure` 1 `meas`, and the `cif` body `X`+`CZ`+`X`+`X`
 = 1+3+1+1.  **THE `3` IS §9's WHOLE SUBJECT** (`crzCost 0 = { cliff := 3 }`, `CZ = H·CX·H`): the
-artifact's `cliff*` lines used to be written as though it were `1`, and this lemma is the reason
-the corrected `14n−15` / `13n−3` family is the right one. -/
+artifact's `cliff*` lines charge the `CZ` as `3`, not `1`, and this lemma is the reason the
+`14n−15` / `13n−3` family is the right one. -/
 
 theorem gRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s : GExpr) :
     (elabAt gGadgets aenv (f + 8) eenv

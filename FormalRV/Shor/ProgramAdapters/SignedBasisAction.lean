@@ -43,13 +43,10 @@ an X-basis measurement, and the honest statement about it is per-outcome-branch;
 increment and it is deliberately absent here rather than faked.  Nothing below mentions `Circ`, so
 nothing below can be mistaken for a claim about the frozen program.
 
-## Numerical provenance
+## The fact accounted for
 
-The claim that these signs all cancel in `approx_modexp` is not a guess: it is measured, exactly and
-over the whole superposition, at four configurations in
-`.recycle_design/validate_g25_vent_phase.py` (relative phase `0.00e+00` turns, every one of up to
-200 measurements independently attributed).  This module is the beginning of the Lean account of
-that fact.
+That these signs all cancel in `approx_modexp`, over the whole superposition, is the fact this
+module begins to account for in Lean.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.SignedBasis
@@ -135,7 +132,7 @@ theorem signed_seq {dim : Nat} {u₁ u₂ : BaseUCom dim} {σ₁ σ₂ π₁ π�
   show uc_eval u₂ * uc_eval u₁ * f_to_vec dim f = _
   rw [Matrix.mul_assoc, h₁ f, Matrix.mul_smul, h₂ (π₁ f), smul_smul, sgn_xor]
 
-/-! ## §4. TRANSPORT TO A SUPERPOSITION — the load-bearing section
+/-! ## §4. Transport to a superposition — the load-bearing section
 
 §2 and §3 are still one-branch statements, and a sign on one branch is a global phase.  Here the
 sign becomes a RELATIVE phase: each branch of the superposition picks up its own `σ`. -/
@@ -148,7 +145,7 @@ theorem signed_superposition {dim : Nat} {ι : Type} {u : BaseUCom dim} {σ π}
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [Matrix.mul_smul, h (x i), smul_smul, mul_comm]
 
-/-! ## §5. PHASE CLEANLINESS — the formal analogue of `qpu.verify_clean_finish()` -/
+/-! ## §5. Phase cleanliness — the formal analogue of `qpu.verify_clean_finish()` -/
 
 /-- The sign is trivial on every branch actually present in the state.
 
@@ -160,9 +157,8 @@ def PhaseCleanOn {ι : Type} (σ : (Nat → Bool) → Bool) (S : Finset ι)
   ∀ i ∈ S, σ (x i) = false
 
 /-- **THE PAYOFF.**  A phase-clean unitary transports a superposition with its amplitudes
-INTACT — no relative phase is introduced.  This is what
-`.recycle_design/validate_g25_vent_phase.py` measures as `relative phase = 0.00e+00 turns`, and it
-is the statement `pureOf`-level theorems provably cannot make. -/
+INTACT — no relative phase is introduced.  This is the statement `pureOf`-level theorems provably
+cannot make. -/
 theorem signed_superposition_of_phaseClean {dim : Nat} {ι : Type} {u : BaseUCom dim} {σ π}
     (h : SignedBasisAction u σ π) (S : Finset ι) (x : ι → (Nat → Bool)) (α : ι → ℂ)
     (hclean : PhaseCleanOn σ S x) :

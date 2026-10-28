@@ -46,7 +46,7 @@ open FormalRV.QParamPPM.LadderConjugation
 open FormalRV.QParamSpecPPM.Junk
 open Matrix
 
-/-! ## §1 THE 2×2 FACTS — every gate matrix, stated once
+/-! ## §1 The 2×2 facts — every gate matrix, stated once
 
 `Core` states `rotation_Z` at `+π` and `rotation_S` at `+π/2`; the lowering carries `−π/2^k`
 (`GateLangLower.lean`, the `.Rz` arm), so the two literal angles are re-proved here at the sign the
@@ -206,7 +206,7 @@ the evaluated wires — lives in `FormalRV.QParamPPM.QuarterRotPin`, so that THI
 semantics, at abstract wires) does not depend on any one paper's artifact. -/
 
 
-/-! ## §4 OPERATOR CALCULUS — `conjBy`, `halfProj`, support transport
+/-! ## §4 Operator calculus — `conjBy`, `halfProj`, support transport
 
 Every stage below is stated as a sum of `conjBy K ρ` terms.  THE WHOLE BRANCH COLLAPSE IS THEN
 EQUALITIES BETWEEN THE `K`s — operators, never the three-part `K * ρ * Kᴴ` — which is what makes
@@ -360,7 +360,7 @@ theorem mzInto_lands_clean (dim A rr : Nat) (hA : A < dim) (hrr : rr < dim) (hAr
   · rw [c_eval_skip, Matrix.mul_add, Matrix.add_mul, suppAt_kill_tf h1rr, zero_add]
     exact suppAt_proj_other (Ne.symm hArr) false h0A
 
-/-! ### §5b  The `|Y+⟩` preparation on a clean ancilla is ONE operator `W_A = pad_u A (S·H·P₀)` -/
+/-! ### §5b  The `|Y+⟩` preparation on a clean ancilla is one operator `W_A = pad_u a (S·H·P₀)` -/
 
 theorem prepY_channel (dim A : Nat) (ρ₁ : DensityMat dim) (hρ₁ : SuppAt dim A false ρ₁) :
     c_eval (prepYComC dim A) ρ₁ = conjBy (pad_u dim A prepY) ρ₁ := by
@@ -402,7 +402,7 @@ theorem measP2_channel (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) (hM : 
     simpa only [Matrix.mul_assoc] using h
   simp only [hXQ, hXA, hlad, conjBy_mul]
 
-/-! ### §5d  On an `M`-clean state the `Z_A Z_Q Z_M` projector IS the `Z_A Z_Q` projector -/
+/-! ### §5d  On an `M`-clean state the `Z_A Z_Q Z_M` projector is the `Z_A Z_Q` projector -/
 
 /-- `Π^{ZZ}_b := (1 + s_b · Z_A Z_Q)/2`. -/
 noncomputable def projZZ (dim Q A : Nat) (b : Bool) : Square dim :=
@@ -536,7 +536,7 @@ theorem corrZ_channel (dim Q r : Nat) (σ : DensityMat dim) :
         + conjBy (BaseUCom.proj r dim false) σ := by
   rw [corrZComC, c_eval_meas_skipseq, c_eval_meas_embedU_conj, uc_eval_Rz_lit0]
 
-/-! ## §6 BOOKKEEPING — supports of the four branches, commutations, the junk command -/
+/-! ## §6 Bookkeeping — supports of the four branches, commutations, the junk command -/
 
 theorem conjBy_one {dim : Nat} (σ : DensityMat dim) : conjBy (1 : Square dim) σ = σ := by
   simp [conjBy]
@@ -660,7 +660,7 @@ theorem qrJunkCom_fresh {dim A rr r1 w : Nat} (hwA : w ≠ A) (hwrr : w ≠ rr) 
     ∧ ComFresh w (prepYComC dim A) ∧ ComFresh w (measXrecComC dim A r1)
   exact ⟨mzInto_fresh hwA hwrr, prepY_fresh hwA, measXrec_fresh hwA hwr1⟩
 
-/-! ## §7 THE BRANCH COLLAPSE — four operator identities, one scalar each
+/-! ## §7 The branch collapse — four operator identities, one scalar each
 
 `branch_00/01/10/11` (QuarterRotGeneral) at `A := Z_A Z_Q`, `B := X_A`, `C := Z_Q`, `v := W_A`.
 The `|Y+⟩` invariant `hY` is `X_A W_A = i · Z_A W_A` (`σx_mul_prepY`, padded) — an OPERATOR
@@ -779,7 +779,7 @@ theorem branch_conjBy (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠
   simp only [← conjBy_mul]
   rw [h, conjBy_smul, hc]
 
-/-! ## §8 THE ASSEMBLY — `quarterRot` on clean ancillas IS `S_Q` up to junk
+/-! ## §8 The assembly — `quarterRot` on clean ancillas is `S_Q` up to junk
 
 The four branch instances (`branch_tt/ft/tf/ff`) are the ONLY place the four branches are
 mentioned; everything after is bookkeeping about WHICH record wire is set. -/

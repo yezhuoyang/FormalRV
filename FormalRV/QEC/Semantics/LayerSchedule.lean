@@ -314,9 +314,7 @@ def pairable (r : α → α → Bool) (s t : α) : Bool := decide (s ≠ t) && r
 /-- **THE GREEDY WIDTH-2 SCHEDULER.**  Walk the program left to right; emit a pair when the next two
 statements pass, otherwise emit the head alone and retry from the next one.
 
-Greedy and ADJACENT — the weakest useful strategy, chosen because it is the one the retraction in
-`Audit/CainXu2026/VanillaShorOnLP15Parallel.lean` refutes for the teleport blocks.  It therefore
-cannot flatter itself: on a program of forced-sequential pairs it degenerates to the serial layering
+Greedy and ADJACENT — the weakest useful strategy, so it cannot flatter itself: on a program of forced-sequential pairs it degenerates to the serial layering
 (`greedyLayers_never_is_serial`), and every layer it does merge is one the relation licensed. -/
 def greedyLayers (r : α → α → Bool) : List α → List (List α)
   | [] => []

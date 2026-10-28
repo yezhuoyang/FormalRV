@@ -43,7 +43,7 @@ open Matrix
 /-! ## §0 Plumbing -/
 
 -- `restWires_congr` (same members, same rest-set) lives beside `restWires` in
--- `QParamSpec/QParamMeaning.lean`.
+-- `FormalRV/QParamSpec/QParam/QParamMeaning.lean`.
 
 /-! ## §1 The four bands of `wrapW`, at a general `Ctx`
 
@@ -434,7 +434,7 @@ theorem lkSeg_row_at_a_general_layout_of_residual
     have hc : ((2 ^ (2 ^ d - 1) : ℕ) : ℂ) = (2:ℂ) ^ (2 ^ d - 1) := by push_cast; ring
     rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul, hc, mul_inv_cancel₀ hne, one_smul]
 
-/-! ## §8 CONTROLS ON §7 — it is the SAME residual and it reproves the SHIPPED row -/
+/-! ## §8 Controls on §7 — it is the same residual and it reproves the shipped row -/
 
 /-- the general residual IS the shipped one at the packed parameters, by `rfl`. -/
 theorem lkSegResidualGen_is_lkSegResidualG (d W sl ss : Nat) (tf : ℕ → ℂ)

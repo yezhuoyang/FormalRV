@@ -81,7 +81,7 @@ def splitMeasure : Circ → Option (Circ × String)
 /-- The split of the FROZEN program is exactly `progNoMeasure` plus a `measure_phase` on `m`. -/
 theorem splitMeasure_shorProgram : splitMeasure shorProgram = some (progNoMeasure, "m") := rfl
 
-/-! ## 2. The compositional UNITARY denotation. -/
+/-! ## 2. The compositional unitary denotation. -/
 
 /-- Total register width the denotation runs at: precision register `m`, data register `bits`,
     SQIR-faithful ancillas `3·bits+11`. -/
@@ -177,7 +177,7 @@ theorem bornPhaseSum_QPE_var_lsb (a r N m bits anc : Nat)
     bornPhaseSum a r N m bits anc (QPE_var_lsb m (bits + anc) f)
       = probability_of_success a r N m bits anc f := rfl
 
-/-! ## 4. The top-level denotation of a PROGRAM. -/
+/-! ## 4. The top-level denotation of a program. -/
 
 /-- **THE TOP-LEVEL DENOTATION.** `denoteProbU cfg p`:
 
@@ -237,7 +237,7 @@ theorem denoteProbU_shorProgram (cfg : ShorCfg) :
 theorem denoteProbU_eq_denoteShorProgram (cfg : ShorCfg) :
     denoteProbU cfg shorProgram = denoteShorProgram cfg shorProgram := rfl
 
-/-! ## 5. THE CAPSTONE — about the frozen program. -/
+/-! ## 5. the capstone — about the frozen program. -/
 
 /-- **CAPSTONE — vanilla Shor's success bound, stated about the FROZEN PROGRAM `shorProgram`,
     under the compositional denotation.**
@@ -300,7 +300,7 @@ informative, since they exhibit the DIFFERENT term a mangled program denotes. -/
 #guard (matchShorProgram progUncontrolled).isNone
 #guard (matchShorProgram progNoEmbed).isNone
 
-/-! ### Mangled programs denote NOTHING. -/
+/-! ### Mangled programs denote nothing. -/
 
 theorem denoteProbU_progNoLoop (cfg : ShorCfg) : denoteProbU cfg progNoLoop = none := rfl
 theorem denoteProbU_progNoMeasure (cfg : ShorCfg) : denoteProbU cfg progNoMeasure = none := rfl
@@ -312,7 +312,7 @@ theorem denoteProbU_progUncontrolled (cfg : ShorCfg) :
     denoteProbU cfg progUncontrolled = none := rfl
 theorem denoteProbU_progNoEmbed (cfg : ShorCfg) : denoteProbU cfg progNoEmbed = none := rfl
 
-/-! ### Programs that DO match denote a DIFFERENT number when their arguments differ. -/
+/-! ### Programs that do match denote a different number when their arguments differ. -/
 
 /-- `a` and `ainv` exchanged in the program text: the oracle family swaps with them. -/
 theorem denoteProbU_progSwapped (cfg : ShorCfg) :
@@ -329,7 +329,7 @@ theorem denoteProbU_progWidthM (cfg : ShorCfg) :
                 (FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.m)
                 (astModMulFamily cfg.a cfg.ainv cfg.N cfg.m)) := rfl
 
-/-! ### Sensitivity of the UNITARY stage itself (these are the checks only a compositional
+/-! ### Sensitivity of the unitary stage itself (these are the checks only a compositional
 denotation can make — `Denote.matchShorProgram` could not see any of them). -/
 
 /-- An unknown primitive name denotes nothing — `prim` is not an escape hatch. -/

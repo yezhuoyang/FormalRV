@@ -7,7 +7,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.InstFacts
 `ge2021_gadget_rows` applied to the gadget whose source row has a full-strength proof
 (`GEFullStatePilot.upp_parsedCall`): the conditional premise `hsrc` is discharged by the paper's
 proof, the contract precondition by `Admission.prePhaseup`, the data window, the count-table
-agreement and the zero budget as in `UppRow.lean`.  What remains are the model's hypotheses: the
+agreement and the zero budget as in `InstFacts`.  What remains are the model's hypotheses: the
 binder instance and the row's `requires`, the context and tables, the contract's wire/record layout
 `prePhaseup Q D …`, the machine layout, and a fuel at which the call instantiates.
 -/

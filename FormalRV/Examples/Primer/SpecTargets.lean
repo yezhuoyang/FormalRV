@@ -32,7 +32,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpecPPM.SpecParse
 open FormalRV.QParamSpecPPM.Obligation
 
-/-! ## §1 THE THREE UNITS (b2) ALREADY COVERS — single-qubit rotation axis
+/-! ## §1 The three units (b2) already covers — single-qubit rotation axis
 
 `primer` and `DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
 text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
@@ -49,7 +49,7 @@ qppm_source_row_def hLayerCollapsed from "FormalRV/Examples/Primer/primer.qppm"
 qppm_source_row_def mz from "FormalRV/Examples/Primer/primer.qppm"
   source_prog "FormalRV/Examples/Primer/primer.prog" for "mz"
 
-/-! ## §2 THE MULTI-FACTOR TARGETS — stated, and blocked on (b2)'s open case
+/-! ## §2 The multi-factor targets — stated, and blocked on (b2)'s open case
 
 STATED ANYWAY, AND THAT IS NOT PADDING: a proposition that exists can be measured, pinned and
 attacked; a comment cannot.  Each one is `∃`-free, resolves every name, and its program lowers. -/

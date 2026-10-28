@@ -35,7 +35,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §1 THE PIN -/
+/-! ## §1 The pin -/
 
 /-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
 theorem gL2Row_is_a_full_triple :

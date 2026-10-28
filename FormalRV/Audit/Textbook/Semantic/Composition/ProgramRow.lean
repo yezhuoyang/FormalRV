@@ -54,9 +54,9 @@ open FormalRV.Examples.Grover.Ancilla
 open FormalRV.Examples.MeasAdder.Ancilla (CZc cz_seq_right)
 open Matrix
 
-/-! # §1 THE PARSE — the program half of `Shor.prog`, bound
+/-! # §1 The parse — the program half of `Shor.prog`, bound
 
-`FormalRV/Audit/Textbook/Proof.lean` has `prog_env shGadgets` at :72 but NO `prog_def`,
+`FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` has `prog_env shGadgets` but NO `prog_def`,
 and `GadgetEnv.find shGadgets "shor" = none` — `shor` is a `program` block, not a gadget.  This is
 the missing line. -/
 
@@ -94,12 +94,12 @@ theorem shProgC_eq : shProgC = shProgTerm := rfl
 def shorEnv (m bits N a ainv rec : Nat) : VarEnv :=
   [("m", m), ("bits", bits), ("N", N), ("a", a), ("ainv", ainv), ("rec", rec)]
 
-/-! # §2 THE TWO WRITERS, verbatim from the parse
+/-! # §2 The two writers, verbatim from the parse
 
-The `ensures` was repaired in `3d286303`: its third factor used to run to `dim` and therefore
-SWALLOWED the record band `[rec+m, rec+2m)`, asserting the measured phase bits are `|0⟩`.  It is
-capped at the program's own `q:` width `rec + m` now — `dim` occurs ZERO times in it, while the
-`assumes` deliberately still names `dim` (records start clean). -/
+The `ensures`'s third factor is capped at the program's own `q:` width `rec + m`, so it does not
+swallow the record band `[rec+m, rec+2m)` (a factor running to `dim` would assert the measured
+phase bits are `|0⟩`).  `dim` occurs ZERO times in it, while the `assumes` deliberately names
+`dim` (records start clean). -/
 
 def shAssW : Writer :=
   Writer.tensor
@@ -130,7 +130,7 @@ theorem sh_ensures_is_a_writer :
     shShorReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some true := rfl
 theorem sh_assumes_isBasis : isBasisWriter shAssW = true := rfl
 
-/-! # §3 THE OBLIGATION, REDUCED — a top-level `rfl` (an inline `show` measurably fails). -/
+/-! # §3 The obligation, reduced — a top-level `rfl` (an inline `show` measurably fails). -/
 
 theorem sh_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim) :
     specTriple shShorReq de F c dim C
@@ -185,7 +185,7 @@ theorem shEnsW_support (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (σ : Densi
   rw [Matrix.mul_assoc, band_support_of_zeroAt de F c dim _ σ h2,
       band_support_of_zeroAt de F c dim _ σ h1]
 
-/-! # §5 THE INPUT STATE — **NOT** the all-zero one
+/-! # §5 The input state — not the all-zero one
 
 Grover's row feeds `pureOf dim (fun _ => false)`; `shor` cannot.  Its `assumes` puts
 `|rev(bits, 1)⟩` on the data band `q[m, m+bits)`, so the prepared state is the basis state
@@ -276,7 +276,7 @@ theorem shor_row_given_all_bands (de : DefEnv) (F : Nat) (c : Ctx) (dim m bits r
     obtain ⟨i, hi, rfl⟩ := hq
     exact hzero (m + 4 * bits + 3 + 1 * i) (Or.inr (Or.inr ⟨by omega, by omega⟩))
 
-/-! # §7 THE RELEASE CALCULUS OVER `shGadgets` — the four blocks, at the CALL
+/-! # §7 The release calculus over `shGadgets` — the four blocks, at the call
 
 Nothing below mentions a `dim` or a setting; each is `∀`-parametric in the argument expressions,
 exactly as Grover's §2–§6 are. -/
@@ -481,7 +481,7 @@ theorem ez_measurePhase_call {dim : Nat} (env envL : VarEnv) (fu : Nat)
     (fun a b ha hb => hband a b (by simpa [nexpr_eval] using ha) (by simpa [nexpr_eval] using hb))
     i (by simpa [nexpr_eval] using hi)
 
-/-! # §8 BANDS 1 AND 3 OF THE `ensures`, PROVED (modulo the loop)
+/-! # §8 Bands 1 and 3 of the `ensures`, proved (modulo the loop)
 
 The ONE thing not discharged here is `hloop`: the controlled-modmult loop keeps a wire at or above
 `m + 4·bits + 3` clean.  It is true for a SYNTACTIC reason — `@shift(m): modMulMCP(bits, …)`
@@ -562,10 +562,9 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
 
 /-- **GOAL 1 — ✅ DISCHARGED IN §12g (`shorLoopClean`), at `G = F + 20`.**  The modmult loop
     preserves cleanliness at every wire at or above `m+4·bits+3`.  A FRESHNESS fact: nothing in the
-    loop touches those wires.  The sentence that used to end this docstring — "it needs a
-    `KF`/`FreshC` walk through `modMulMCP` at offset `m`, which the tree cannot yet spell" — was
-    HALF right: the walk was indeed the missing thing, but the tree spells it in ONE induction
-    (`kf_of_straightLine`), because an `off` is a number in a side condition, not a transport. -/
+    loop touches those wires.  The `KF`/`FreshC` walk through `modMulMCP` at offset `m` is ONE
+    induction (`kf_of_straightLine`), because an `off` is a number in a side condition, not a
+    transport. -/
 def ShorLoopClean (dim m bits N aa ainv rec G : Nat) : Prop :=
   ∀ q : Nat, m + 4 * bits + 3 ≤ q →
     KZ dim q [] (shorEnv m bits N aa ainv rec) 0
@@ -1026,7 +1025,7 @@ theorem kf_modMulMCP_call {dim q : Nat} (env envL : VarEnv) (F bits N a ainv off
       (encode_to_mult_adapter bits) (encodeAdapter_toGate bits (F + 13) env envL)
       (encode_to_mult_adapter_wellTyped_tight bits (4 * bits + 3) hb1 (le_refl _)) hq
 
-/-! ## §12f  THE CALL SITE — the program writes `@ id()` and SYMBOLIC arguments
+/-! ## §12f  The call site — the program writes `@ id()` and symbolic arguments
 
 `MapExpr.idM` IS `MapExpr.gen (GExpr.var "#i")` (`GateLang.lean:328`, `idxVar = "#i"`), and `elabAt`
 literalises a call's arguments in the CALLER's environment before substituting.  So the program's
@@ -1055,7 +1054,7 @@ theorem kf_modMulMCP_gen {dim q : Nat} (env envL : VarEnv) (F : Nat) (e1 e2 e3 e
 
 The fuel is `F + 20` and that is FORCED, not chosen: `elabAt` spends one unit at the `forRange`, one
 at the `ctrl` and one at the `embed`, so the `modMulMCP` call sits at `(F+20+10) - 3 = F+27`, which
-is the fuel every `Gate`-arrow lemma in `Audit/Textbook/Proof.lean` is stated at.
+is the fuel every `Gate`-arrow lemma in `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` is stated at.
 
 The two side conditions are the whole content, and both are about `m` alone:
   * the CONTROL is wire `j < m`, and `q ≥ m + 4·bits + 3 > m > j`;
@@ -1175,9 +1174,7 @@ as a `KZ`.
 **(G2-1) `Com.control?` HAS NO SEMANTICS.**  This is the load-bearing one and it is a REPO-WIDE
 open obligation, already named twice: `Core/ControlCompile.lean:246-249` ("no theorem anywhere says
 the term `Com.control? c C` MEANS the controlled channel of `C`.  Do not cite this compile as
-adequate"), and `QParamSpec/FormalRV.Examples.Shor.R.lean:828` lists it as open item 3.  `GateLangLower.lean:162-177`
-records that the two files this used to cite (`FormalRV/QParam/CtrlRewire.lean`,
-`FormalRV.QParam.ExD.ctrl_rewire_regression`) HAVE NEVER EXISTED.
+adequate"), and `FormalRV/Examples/Shor/R.lean` lists it as an open item.
 The LEAF half is done: `SQIRPort.control_compile_adequate` (`QPE/ControlCompileAdequacy.lean:73`)
 gives `uc_eval (control q u) = pad_u q proj0 + pad_u q proj1 * uc_eval u` under `q < dim`,
 `q ∉ u.support`, `UCom.WellTyped dim u`.  The missing step is the `useq` LIFT — that

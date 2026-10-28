@@ -4,8 +4,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The reader on a printed `fuse-fanout` merge
 
-One merge line of `compiler/_scratch/fuse-fanout-chain-20261005/cold/Gidney2025.guard.qec`
-(line 32258) and its extraction: the `PROD` part is read into `MergedBlock.fan`, the extraction
+One merge line of a `fuse-fanout` compilation of the Gidney2025 program, and its extraction: the `PROD` part is read into `MergedBlock.fan`, the extraction
 copies it into `ExtractSite.efan`, and a malformed `PROD` refuses the line.
 -/
 

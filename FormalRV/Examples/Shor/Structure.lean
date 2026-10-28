@@ -326,7 +326,7 @@ theorem swapW_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExp
   simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX]
   exact GA_seq (GA_CX _ _) (GA_seq (GA_CX _ _) (GA_CX _ _))
 
-/-! ### §2.2 THE THREE RIPPLE CHAINS — one per loop constructor -/
+/-! ### §2.2 The three ripple chains — one per loop constructor -/
 
 theorem majChain_defines :
     ∃ d : GadgetDef, shorGenv.find "majChain" = some d
@@ -402,7 +402,7 @@ theorem adder_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExp
   exact GA_seq (majChain_elab_GA aenv env f _ _ (subst_idM_isId _))
     (umaChainRev_elab_GA aenv env f _ _ (subst_idM_isId _))
 
-/-! ### §2.3 THE CONSTANT READS — a compile-time branch on the bits of the constant -/
+/-! ### §2.3 The constant reads — a compile-time branch on the bits of the constant -/
 
 theorem prepConst_defines :
     ∃ d : GadgetDef, shorGenv.find "prepConst" = some d
@@ -532,8 +532,8 @@ theorem ctrlCompare_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Lis
 
 /-! ### §2.5 The mod-reduction core
 
-`cAddModN` opens with `ite (isZero c) skip …` — the ZERO-CONSTANT GUARD that `Shor.lean` §6
-records as the reason `R_depth` was FALSE without `W3`.  It is a compile-time branch, so `GA_ite`
+`cAddModN` opens with `ite (isZero c) skip …` — the ZERO-CONSTANT GUARD that `FormalRV/Examples/Shor/GadgetSpec.lean`
+records as the reason `R_depth` is FALSE without `W3`.  It is a compile-time branch, so `GA_ite`
 takes BOTH arms and this proof never learns whether `c = 0`; the guard is a fact about the
 program's WIRES, not about whether it lowers. -/
 
@@ -858,8 +858,8 @@ theorem shorElabIsGround_holds : ShorElabIsGround :=
 
 /-- **DISCHARGED — `shorSpec`'s SLOT 2, `shor_loopsLive`.**  One line, from groundness.
 
-    AND THAT IS EXACTLY WHY THE FIELD IS VACUOUS — `Shor.lean` §8 says so in prose and
-    `ShorSlots` §4.2 in code: the proof never mentions `m`, never uses `hw`, and goes through
+    AND THAT IS EXACTLY WHY THE FIELD IS VACUOUS — `FormalRV/Examples/Shor/GadgetSpec.lean` §8 says so
+    in prose and `FormalRV/Examples/Shor/Slots.lean` §4.2 in code: the proof never mentions `m`, never uses `hw`, and goes through
     verbatim at `m = 0` where the elaborate is gate-free.  The obligation that does the work is
     `FormalRV.Examples.Shor.Slots.shor_loopsLiveSource_holds`, on the SOURCE, where the `forRange`s still exist. -/
 theorem shor_loopsLive_holds : shor_loopsLive :=
@@ -988,11 +988,9 @@ theorem hLoops_discharged :
 
 /-- **`shorSpec` WITH SLOTS 1, 2 AND 8 SUPPLIED AND SLOT 3 REDUCED TO THE RAIL BRIDGE.**
 
-    It is still a FUNCTION and not a `GadgetSpec`: `hR` is in the argument list and
-    `Shor.lean` §9a's `shor_R_holds_is_false` refutes that argument outright (`ShorSlots` §3
-    corrects WHY — the guilty object is `xCtrlCost`'s DOMAIN — not WHETHER).  What the pin records
-    is that FOUR of the eight are no longer a lane's problem: the eighth is a theorem, the first
-    and second are theorems, and the third has become the rail bridge. -/
+    It is still a FUNCTION and not a `GadgetSpec`: `hR` is in the argument list.  What the pin
+    records is that FOUR of the eight are discharged: the eighth is a theorem, the first and second
+    are theorems, and the third is the rail bridge. -/
 noncomputable def shorSpec_structuralSlotsFilled
     (hBridge : ShorRailBridge) (hA : shor_A_holds) (hR : shor_R_holds)
     (hRd : shor_R_depth_holds) (hN : shor_N_moves_holds) : GadgetSpec :=

@@ -68,9 +68,8 @@ run `t < T` and `a < A`, and at RSA-2048 `A = 4095` against `N = 2048` — so th
 `a = N` IS the magic site `k = 0`, and the compiled program faulted with `AliasedSites` at exactly
 `a = 2050`.
 
-The same defect was found and fixed in `System/ShorSchedule.lean`, and the fix was never ported
-here — which is why the theorems below carried `a < N` while the program could only supply `a < A`:
-true statements whose premise the program cannot meet.  They now take the LOOP BOUNDS. -/
+So the theorems below take the LOOP BOUNDS: stated at `a < N` they would be true statements whose
+premise the program, which can only supply `a < A`, cannot meet. -/
 def mBase : IdxExpr := .add (.add Rreg Treg) Areg
 def mw (k : Nat) : IdxExpr := .add mBase (.lit k)
 
@@ -240,14 +239,15 @@ theorem rotWeight_slack : ∀ e : Nat, rotWeightN e ≤ rotMergesRef e + 1
   | 3 => by decide
   | k + 4 => by simp only [rotMergesRef, rotWeightN]; omega
 
-/-- **AND THE ROTATION IS NO LONGER DEPTH-BLIND.**  A deeper rotation costs strictly more seams —
-the property the quadratic version lacked, and the reason the ladder is now cubic. -/
+/-- **AND THE ROTATION IS NOT DEPTH-BLIND.**  A deeper rotation costs strictly more seams — the
+reason the ladder is cubic rather than quadratic. -/
 theorem rotation_reads_its_depth (e : Nat) (he : 2 ≤ e) : rotWeightN e < rotWeightN (e + 1) := by
   simp only [rotWeightN]; omega
 
-/-! ## §4. The old object really was degenerate.
+/-! ## §4. `ShorD25`'s unindexed program is degenerate.
 
-Stated here so the improvement is attributable, and so the defect cannot quietly return. -/
+Stated here so the indexed program's difference is attributable, and so the defect cannot quietly
+appear in it. -/
 
 /-- **`ShorD25`'s TOFFOLI TOUCHES THE SAME WIRES AT EVERY `j`.**  Its three data wires are
 `t`, `t+1`, `a` and its magic patches are `M, M+1, M+2`; none mentions the modexp index, so

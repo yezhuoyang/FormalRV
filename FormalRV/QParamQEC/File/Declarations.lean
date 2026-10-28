@@ -57,7 +57,7 @@ def splitTop (sep : Char) (s : String) : List String :=
   DelimitedText.splitTop sep s
 
 /-- Top-level whitespace tokens: `splitTop ' '` with the empty pieces a run of spaces leaves
-dropped.  This is what every `splitOn " "` in this file used to be. -/
+dropped. -/
 def wsTop (s : String) : List String :=
   (splitTop ' ' s.trim).filter (fun x => !x.trim.isEmpty)
 
@@ -101,9 +101,8 @@ build; the count is checked, the independence is not. -/
 /-- One Pauli factor on a PHYSICAL qubit — `X[1]`. -/
 abbrev PFac := PKind × Nat
 
-/-- A Pauli operator as written: `X[1]Z[2]`.  NO SIGN.  `LTarget` has no sign either
-(`PPM_TO_SURGERY.md` §4), so admitting one here would let a file state a phase nothing downstream
-can carry. -/
+/-- A Pauli operator as written: `X[1]Z[2]`.  NO SIGN.  `LTarget` has no sign either, so
+admitting one here would let a file state a phase nothing downstream can carry. -/
 abbrev PauliW := List PFac
 
 /-- `X[1]Z[2]` → `[(x,1), (z,2)]`.  TOTAL: a trailing or malformed factor is `none`, never a
@@ -299,7 +298,7 @@ def gf2Rank (rows : List Nat) : Nat :=
     if w == 0 then basis
     else (w :: basis).mergeSort (fun a b => Nat.log2 b ≤ Nat.log2 a)) []).length
 
-/-! ### §0c′.  **DERIVING a declaration from a construction.**
+/-! ### §0c′.  Deriving a declaration from a construction.
 
 `declMatchesCode` checks a written block against the registry.  This is the other direction: given a
 `CSSCode`, produce the block a file would have to write.  The COMPILER needs it — a `.qec` it emits
@@ -459,7 +458,7 @@ does not depend on a global its signature does not mention:
 A register formal is a patch base.  A gadget body is compiled once and called from several sites,
 so `P[a][0]` cannot denote a fixed patch: the caller's argument supplies P's offset and the
 gadget's addresses are relative to it.  That is structurally identical to `abase` for the ancilla
-band (`AncBand.lean`), which is why the two sit side by side.  A register argument is passed by
+band, which is why the two sit side by side.  A register argument is passed by
 name; the callee selects within it with ordinary index formals.
 
 `q:` is redundant with the program's own register declaration and is kept as a cross-check — it
@@ -518,8 +517,6 @@ the unit that owns them, as `Surface[count] Name` in its signature."
                     --   of its logical basis.  WEAKER, and said so in `Parser.parseCode`'s
                     --   docstring and in `CodeRegistry.nk?`: it is the range of logical indices
                     --   the file may address, not `n − rank Hx − rank Hz`.
-                    --   `scripts/probes/ProbeRegistryK.lean` is what keeps the two tied, OFF PATH, and
-                    --   it must be re-run whenever a `BasisImport` is regenerated.
                     -- Both arms check the SAME TWO CLAIMS.  Neither is a skip.
                     match Parser.registryNK nm with
                     | some (rn, rk) =>

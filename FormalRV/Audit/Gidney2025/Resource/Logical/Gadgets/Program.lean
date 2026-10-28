@@ -48,7 +48,7 @@ theorem gidney2025_is_not_a_gadget : GadgetEnv.find gGadgets "gidney2025" = none
 /-- …and the program circuit is not already inlined: it still carries calls before elaboration. -/
 theorem gProgC_has_calls : Circ.hasCall gProgC = true := rfl
 
-/-- THE PARSE, `rfl`, off the `repr` dump (`scripts/ProbeG25ProgBody.lean`). -/
+/-- THE PARSE, `rfl`, off the `repr` dump. -/
 def topBody : Circ :=
   Circ.seq
     (Circ.forRange
@@ -1131,7 +1131,7 @@ theorem gidney2025_elab_cost {aenv : ArrEnv} (env lenv : VarEnv) (f : Nat)
 /-- PINNED OFF THE PARSE, `rfl`.  The `t:` arm is the ONLY one in this file with an `iteCmp`
     at the TOP of an `add`, and the `clifford:` arm is a SEVEN-summand left-associated chain —
     neither shape survives a guessed transcription, which is why this was dumped from
-    `qparmspec_def` (`scripts/ProbeG25TopResource.lean`) before it was written. -/
+    `qparmspec_def` before it was written. -/
 theorem gidney2025_resource_is_the_parse :
     gTopReq.resource =
       [ (ResKey.toffoli,

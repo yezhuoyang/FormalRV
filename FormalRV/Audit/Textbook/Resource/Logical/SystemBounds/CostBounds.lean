@@ -186,11 +186,10 @@ theorem scale_le_foldl_add (f : Nat → Cost) (c : Cost) (hf : ∀ k, Cost.le c 
       refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp only [cost_add_t, cost_add_toff, cost_add_cliff,
         cost_add_rot, cost_add_meas] <;> omega
 
-/-! ## §1. Environment agreement on the variables an expression READS
+/-! ## §1. Environment agreement on the variables an expression reads
 
 `GExpr.eval` looks a variable up by `List.find?`; `envLook` is that lookup named, so a congruence
-hypothesis can talk about it.  Re-proved here because `CostSymFast.lean` does not compile in this
-tree (see the banner). -/
+hypothesis can talk about it. -/
 
 /-- The lookup `GExpr.eval` performs for a `var`. -/
 def envLook (env : VarEnv) (s : String) : Option Nat :=
@@ -634,7 +633,7 @@ theorem evalFloor_le_eval (e : CostExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 end FormalRV.Shor.Program.GateLang
 
-/-! ## §4. ANTI-VACUITY CONTROLS — kernel-checked, not `#eval`
+/-! ## §4. Anti-vacuity controls — kernel-checked, not `#eval`
 
 `#verify_clean` cannot see vacuity.  Three ways the section above could be green and empty, each
 refuted by a `decide` on a concrete expression:
@@ -645,10 +644,9 @@ refuted by a `decide` on a concrete expression:
    `3` arm and `evalCeil` still reports `10`;
 3. the bracket could be degenerate (floor = ceiling) — refuted by `bracketProbe_floor_lt_ceil`.
 
-The corresponding control ON THE PARSED ARTIFACT is stated in `scratchpad/verify/T2_guard.lean`
-(`shCE.evalCeil witnessPt.env [] ≠ shCE.eval witnessPt.env []`, 36546 ≠ 35370): it cannot live
-here, because `SystemBounds/Parse.lean` imports THIS module and the reverse import would be a
-cycle. -/
+The corresponding control on the parsed artifact (`shCE.evalCeil witnessPt.env [] ≠ shCE.eval
+witnessPt.env []`, 36546 ≠ 35370) cannot live here, because `SystemBounds/Parse.lean` imports this
+module and the reverse import would be a cycle. -/
 
 namespace FormalRV.Audit.Vanilla.SystemBounds
 

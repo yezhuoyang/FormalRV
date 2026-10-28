@@ -566,7 +566,7 @@ theorem probability_of_outcome_self {n : Nat}
   unfold Pure_State_Vector at h
   rw [key, h, Complex.ofReal_one, Complex.normSq_one]
 
-/-! ## Shor-specific helpers (still axiomatized — pending circuit translation) -/
+/-! ## Shor-specific helpers -/
 
 /-- Multiplicative order of `a` mod `N`: smallest positive `r` with
     `a^r ≡ 1 mod N`, or `0` if no such `r` exists (i.e., `a` is not a

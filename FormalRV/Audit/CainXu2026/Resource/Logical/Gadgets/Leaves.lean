@@ -25,14 +25,14 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 
-/-! ## §4 THE COLUMNS — the parsed `resource` block HOLDS of the cost
+/-! ## §4 The columns — the parsed `resource` block holds of the cost
 
 Each is `specCostOK <the parsed block> cxDefs 64 <ctx> <cost>`: the obligation is the artifact's
 own line, read off disk by `qparmspec_def`, never restated here. -/
@@ -107,11 +107,10 @@ worked example); the other three have no checker. -/
 
 /-! ## §6 The weld — the subject is the elaborated call, not a look-alike
 
-**READ `FormalRV.Examples.MeasAdder.Gadgets.lean` §7 BEFORE TOUCHING THIS SECTION.**  That section is a
-RETRACTION: a genuine `SpecCost` was proved for a HAND-BUILT `⨾`-composite against a parsed block
-and advertised as the gadget's column.  It was not — *"the rules and the arithmetic are real, the
-SUBJECT is not the gadget"* — and the refutation turned on FUEL: the fuel triple the hand-built
-term used cannot arise from any elaboration of the gadget.
+**READ `FormalRV/Examples/MeasAdder/Gadgets.lean` §7 BEFORE TOUCHING THIS SECTION.**  A genuine
+`SpecCost` proved for a HAND-BUILT `⨾`-composite against a parsed block is not the gadget's column:
+the rules and the arithmetic are real, but the subject is not the gadget, because the fuel triple
+the hand-built term uses cannot arise from any elaboration of the gadget.
 
 So the subject of every `SpecCost` below is literally
 
@@ -128,8 +127,8 @@ loop moves these lines instead of leaving them true about a stale circuit.
 `call` (1) → `forRange` (1) → leaf `CCX`/`CX`/`H` (1).  ⇒ **three**, the budget at which the
 elaborate is fully GROUND, and `off` is free — which is what lets these lemmas be fed to
 `SpecCost.seq` at whatever a caller's own peels leave.  That is the shape
-`MeasAdderResource.lean`'s `*_elab_cost` lemmas have, and the reason §7's `(10, 3, 16)` was
-diagnosable as impossible in the first place.
+`FormalRV/Examples/MeasAdder/Resource.lean`'s `*_elab_cost` lemmas have, and the reason a fuel
+triple such as `(10, 3, 16)` is diagnosable as impossible.
 
 **`3` IS NOT THE MINIMUM AT WHICH THE COST WALK SUCCEEDS — AND THE MINIMUM IS `1`, NOT `2`.**
 An audit measured the sweep on this file's own subject term and an earlier draft of this paragraph
@@ -158,8 +157,7 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §6a The `*_defines` pins — `rfl` against `cxGadgets`
 
-Each body below was `#eval`'d off the parse (`scripts/probes/ProbeCainXuBodies.lean`) before it was
-written down.  `qz + k + 1` really does parse LEFT-associated as `(qz + k) + 1`, and a
+Each body below was `#eval`'d off the parse before it was written down.  `qz + k + 1` really does parse LEFT-associated as `(qz + k) + 1`, and a
 hand-written `qz + (k + 1)` would not close by `rfl` — which is the point of measuring first. -/
 
 theorem qclaInitG_defines :
@@ -192,7 +190,7 @@ theorem hadamards_defines :
 /-! ### §6b The pricing lemmas — `hprice`, on the elaborated call
 
 `eenv` is the ELABORATION environment and `lenv` the one the cost walk reads; they are kept
-independent for the same reason `MeasAdderResource.lean` §R2 keeps them so — a caller's loop
+independent for the same reason `FormalRV/Examples/MeasAdder/Resource.lean` §R2 keeps them so — a caller's loop
 elaborates a cell under an extended environment and prices it under its own.
 
 The ARGUMENTS are universally quantified `GExpr`s and only the FIRST is constrained
@@ -409,7 +407,7 @@ theorem qclaInitG_prices_at_two_peels_with_symbolic_wires (env : VarEnv) :
         (Circ.call "qclaInitG" [.lit 5, .var "qa", .var "qb", .var "st", .var "qz"] MapExpr.idM))
       = some (initGCost 5) := rfl
 
-/-! ## §7 FOUR MORE WELDED COLUMNS — the leaves the QCLA composites are built from
+/-! ## §7 Four more welded columns — the leaves the QCLA composites are built from
 
 **THESE ARE NOT DRAPER COLUMNS, AND SAYING SO IS THE POINT.**  `log-adder.tex` states a
 per-stage Toffoli count for exactly three things — the P-rounds (`:370`), the G-rounds (`:379`) and
@@ -427,7 +425,7 @@ NOTHING NEW IS DERIVED.  Each is `Grover.cost_unrollAsc_const` at a different fr
 `xCtrlCost 1 = { cliff := 1 }` (CX, `GateLang.lean:1678`), `xCtrlCost 0 = { cliff := 1 }` (X,
 `:1677`) and `xCtrlCost 2 = { t := 7, toff := 1 }` (CCX, `:1679`). -/
 
-/-! ### §7a THE PARSE PINS — `#eval`'d off the artifact (`scripts/probes/ProbeCainXuResource.lean`) -/
+/-! ### §7a The parse pins — `#eval`'d off the artifact -/
 
 theorem qclaSumOut_resource_is_the_parse :
     cxSumOutReq.resource =
@@ -508,9 +506,8 @@ theorem qclaNotB_R_count_parsed (dim n : Nat) :
   · trivial
   · trivial
 
-/-! ### §7d THE `*_defines` PINS — `rfl` against `cxGadgets`
-(`scripts/probes/ProbeCainXuBodies.lean`; `qclaSumIn` reverses `qclaSumOut`'s two wire arguments — measured,
-not guessed). -/
+/-! ### §7d The `*_defines` pins — `rfl` against `cxGadgets`
+(`qclaSumIn` reverses `qclaSumOut`'s two wire arguments — measured, not guessed). -/
 
 theorem qclaSumOut_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaSumOut" = some d
@@ -538,7 +535,7 @@ theorem qclaNotB_defines :
             (Circ.X (GExpr.add (.var "qb") (GExpr.mul (.var "st") (.var "k")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §7e THE PRICING LEMMAS — on the ELABORATED CALL, at polymorphic fuel `f + 3` -/
+/-! ### §7e The pricing lemmas — on the elaborated call, at polymorphic fuel `f + 3` -/
 
 theorem qclaSumOut_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE qbE stE qzE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
@@ -643,7 +640,7 @@ theorem qclaNotB_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
     (qclaNotB_elab_cost env env off nE qbE stE m hm n hnE)
     (qclaNotB_R_count_parsed dim n)
 
-/-! ### §7g ANTI-VACUITY, at a NONZERO point with registers the `requires` admits -/
+/-! ### §7g Anti-vacuity, at a nonzero point with registers the `requires` admits -/
 
 theorem qclaSumOut_column_is_satisfiable :
     SpecCost [("n", 5)] []
@@ -690,7 +687,7 @@ WHY THEY ARE WORTH PROVING ANYWAY.  `cuccaroMAJ`/`cuccaroUMA` are the first STRA
 this file (`CX ⨾ CX ⨾ CCX`), so they exercise `elab_seq` rather than `elab_forRange`, and they are the
 leaves of `relocAdder` → `mulInPlaceConst` → `cosetPrepFromZero` → the PROGRAM column. -/
 
-/-! ### §9a THE PARSE PINS — `#eval`'d off the artifact (`scripts/probes/ProbeCainXuNewCols.lean`)
+/-! ### §9a The parse pins — `#eval`'d off the artifact
 
 `cuccaroMAJ`/`cuccaroUMA` write **TEN** keys, not nine: they are the only blocks in the file
 carrying `toffdepth`.  A nine-long `rcases` chain would not close, and pinning the list is what makes
@@ -752,7 +749,7 @@ theorem cuccaroUMA_R_count_parsed (dim n : Nat) :
   · trivial
   · trivial
 
-/-! ### §9d THE `*_defines` PINS — `rfl` against `cxGadgets` -/
+/-! ### §9d The `*_defines` pins — `rfl` against `cxGadgets` -/
 
 theorem cuccaroMAJ_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cuccaroMAJ" = some d
@@ -822,7 +819,7 @@ theorem cuccaroUMA_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
     (cuccaroUMA_elab_cost env env off aE bE cinE m hm)
     (cuccaroUMA_R_count_parsed dim n)
 
-/-! ### §9g ANTI-VACUITY, at a NONZERO point with wires the `requires` admits -/
+/-! ### §9g Anti-vacuity, at a nonzero point with wires the `requires` admits -/
 
 theorem cuccaroMAJ_column_is_satisfiable :
     SpecCost [("n", 5)] []

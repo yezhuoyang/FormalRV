@@ -57,7 +57,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail (pureOf c_eval_x_pure)
 
-/-! ## §1 THE CHAIN LEMMA — a fold of cells carries a chain of states
+/-! ## §1 The chain lemma — a fold of cells carries a chain of states
 
 Nothing here mentions a `SpecBlock`, a `Ctx`, a `DefEnv` or a band: it is the density semantics and
 one induction.  That is what stops it becoming a per-lane theorem.
@@ -159,7 +159,7 @@ theorem SpecTriple.loopChain {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx
   | none   => simp only [hpw] at hr ⊢; rw [hkey]; exact hr
   | some w => simp only [hpw] at hr ⊢; rw [hkey]; exact hr
 
-/-! ## §3 THE ENDPOINT-EXACT COROLLARY — the case every lane actually meets
+/-! ## §3 The endpoint-exact corollary — the case every lane actually meets
 
 `hfin` in §2 is general because the `ensures` may be a bare WRITER (a band) or a general KET (a
 state).  When the invariant's last state is EXACTLY the state the `ensures` names — which is the
@@ -190,7 +190,7 @@ theorem SpecTriple.loopChainKet {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
   simp only [hket]
   exact satisfiesKetStab_of_eq de fuel c' dim post.ket _ h
 
-/-! ## §4 THE **BLIND** CHAIN — the one a CALLER can actually feed
+/-! ## §4 The blind chain — the one a caller can actually feed
 
 **§1 IS NOT ENOUGH TO LET A CALLER CITE A CALLEE, AND THE REASON IS STRUCTURAL.**  §1's `hstep`
 is an EXACT density equation.  What a lane HAS about a cell is the callee's own row — a
@@ -294,7 +294,7 @@ theorem SpecTriple.loopChainBlind {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
   rfl
 
 
-/-! ## §6 ASSEMBLED — from the `for` in the artifact to the block
+/-! ## §6 Assembled — from the `for` in the artifact to the block
 
 §2, §3 and §5 speak about the FOLD.  A lane holds a `Circ` (what `elabAt` produced from the `for`) and
 an `Option (BaseCom dim)` (what `toBaseCom` lowered it to).  `Rail.toBaseCom_unrollAsc` §10 already
@@ -324,7 +324,7 @@ theorem SpecTriple.unrollAscKet {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
   cases hC
   exact SpecTriple.loopChainKet m hA hE hket hstart hstep hend
 
-/-! ## §V ANTI-VACUITY — the rule is true of SOMETHING, and not of EVERYTHING
+/-! ## §V Anti-vacuity — the rule is true of something, and not of everything
 
 Standing discipline (`unsatisfiable-hypothesis-passes-every-gate`,
 `a-proved-spec-can-assert-nothing-about-the-computation`): a rule whose hypotheses no lane can meet

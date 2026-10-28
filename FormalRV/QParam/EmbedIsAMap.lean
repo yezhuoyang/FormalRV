@@ -196,7 +196,7 @@ theorem subst_subst_single : ∀ (e : GExpr) (s : String) (A q : GExpr),
 
   | tableMax n i ih => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, ih]
 
-/-! ## §2. What it means for a map to BE a placement at an offset
+/-! ## §2. What it means for a map to be a placement at an offset
 
 `Circ.embed` can only express a TRANSLATION, so the class of maps for which an equivalence with
 `embed` is even statable is the translations.  This is a SEMANTIC class (`o.eval`), not a syntactic
@@ -399,7 +399,7 @@ theorem embed_place_cost (aenv : ArrEnv) (o : GExpr) (b c : Circ)
     c.costN? n env aenv = (Circ.embed o b).costN? n env aenv :=
   place_costN aenv b (MapExpr.shift o) c h n env
 
-/-! ## §4. The CORRECTNESS half — through the canonical `toBaseCom` rail
+/-! ## §4. The correctness half — through the canonical `toBaseCom` rail
 
 ### The THREE side conditions, and why each is REAL rather than proof plumbing
 
@@ -596,7 +596,7 @@ theorem translation_fixes_a_record_only_if_zero {aenv : ArrEnv} {m : MapExpr} {d
   have := translate_eval h hc env
   omega
 
-/-! ## WIRE RENAMING — the operation `BaseCom` was missing, and why the transport needed it
+/-! ## Wire renaming — the operation `BaseCom` was missing, and why the transport needed it
 
 `place_toBaseCom` below is stated for `MapTranslatesBy` — a map that is a TRANSLATION by
 `d : VarEnv → Nat` — and `translates_gen` PROVES a `table` map can never satisfy it (it refuses a
@@ -1104,7 +1104,7 @@ theorem migration_covers_a_record_writing_body :
     above a genuine widening rather than a restatement. -/
 theorem recordFree_still_rejects_rdBody : ¬ RecordFree rdBody := by intro h; exact h.elim
 
-/-! ### ANTI-VACUITY 4 — the LOOP case, which is the only one that is not `rfl`-shaped
+/-! ### Anti-vacuity 4 — the loop case, which is the only one that is not `rfl`-shaped
 
 Every leaf case of §4 is a definitional unfolding; the three loop cases go through
 `foldl_congr_fn` / `foldr_congr_fn` and are the only place a real induction happens.  So the
@@ -1156,7 +1156,7 @@ theorem runAt_rail_agrees_without_a_classical_read :
       = Circ.runOn [] [] 8 8
           ((Circ.place (MapExpr.shift (GExpr.lit 5)) (Circ.X (GExpr.lit 1))).getD Circ.skip) := rfl
 
-/-! ### THE CONTROLLED-PHASE ARM — the one syntactic shape §4 must refuse -/
+/-! ### The controlled-phase arm — the one syntactic shape §4 must refuse -/
 
 /-- `ctrl q (embed o (Rz t k))` is REJECTED by `CtrlArmStable`.  This is not conservatism: the
     unplaced body is an `embed`, so `toBaseCom` takes the GENERAL `ctrl` arm and emits
@@ -1211,7 +1211,7 @@ three side conditions hold (§5 shows all three are syntactic).  A term containi
   the semantic half is `none = none`.  The resource half (§3) is unconditional and covers it. -/
 
 
-/-! ## §7. THE GATE — every theorem above, axiom-checked -/
+/-! ## §7. The gate — every theorem above, axiom-checked -/
 
 #verify_clean FormalRV.QParam.EmbedMap.subst_notFree
 #verify_clean FormalRV.QParam.EmbedMap.eval_cons_notFree

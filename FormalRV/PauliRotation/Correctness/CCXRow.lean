@@ -238,7 +238,7 @@ theorem had_conj_core (n a b t : Nat) (hat : a ≠ t) (hbt : b ≠ t)
               | omega
               | norm_num
 
-/-! ## §5. THE CCX ROW, end-to-end. -/
+/-! ## §5. The CCX row, end-to-end. -/
 
 /-- **THE CCX ROW, END-TO-END vs `Gate.applyNat`**: at any pairwise-distinct
 wires `a, b, t < n`, the dictionary's thirteen rotations (`H_t ; CCZ ; H_t`)

@@ -51,7 +51,7 @@ def parseResource (src : String) : List (String × Nat) := parseBlockKV "resourc
 def declared (rs : List (String × Nat)) (k : String) : Option Nat :=
   (rs.find? (fun p => p.1 == k)).map Prod.snd
 
-/-! ## §5b. THE THREE BLOCKS — three questions, one declaration mechanism.
+/-! ## §5b. The three blocks — three questions, one declaration mechanism.
 
     resource { ops: 2049, gate2q: 912, … }        HOW MUCH WORK?      counted, extensive
     spec     { peak_qubits: 44, runtime_us: … }   HOW BIG A MACHINE?  computed, PEAKS
@@ -154,12 +154,9 @@ THERE IS EXACTLY ONE SUCH QUANTITY AT THIS LAYER: **THE MAGIC-SUPPLY FLOOR.**  T
 `factories` states every `magic_state_latency_ns`; a program drawing `magic` of them cannot finish
 before they have been produced, in ANY order, at ANY width.
 
-MIRRORS A PROVED THEOREM.  `FormalRV/Audit/Vanilla/SystemBounds/Codes.lean`'s
-`surface_runtime_lower` is `magicSupplyUs surface27.factory (magicFloor rsaFloor) ≤ E.makespanUs`
-for EVERY execution `E`, and it is routed through `Nat.le_max_right` precisely because that arm of
-`runtimeLowerUs` mentions no schedule and no width.  `magicSupplyFloorNs` below is that same
-`ceil(n / count) * period` (`QEC/Parametric/ResourceLayers.lean:294`), in nanoseconds, read off a
-`.sysprog`.  THE ANALOGY IS AN ANALOGY: nothing here is proved about `SysProg` executions — this
+`magicSupplyFloorNs` below is `ceil(n / count) * period` (`magicSupplyUs` in
+`FormalRV/QEC/Parametric/ResourceLayers.lean`), in nanoseconds, read off a `.sysprog`.  Nothing
+here is proved about `SysProg` executions — this
 layer has no `Exec`, so a `k_min` verdict is a `#guard`-grade computation over the parse, not a
 theorem.  Said here so a green build line cannot be quoted as one.
 
@@ -427,7 +424,7 @@ def renderMachine (M : FormalRV.System.Machine.Machine) : String :=
       (fun kv => kv.1 ++ ": " ++ toString kv.2 ++ " " ++
         (machineUnit kv.1).getD "UNSUPPORTED")) ++ " }"
 
-/-! ### EVERY TUNABLE IS READ FROM THE FILE — the accessors, and the refusal.
+/-! ### Every tunable is read from the file — the accessors, and the refusal.
 
 **A TUNABLE THE LISTING DECLARES AND THE CHECKER IGNORES IS WORSE THAN ONE IT NEVER DECLARED.**
 It reads as a knob and it is a decoration.  This layer shipped four of them:

@@ -242,7 +242,7 @@ theorem ncAll_eq_vAll_off_carry (J : Nat) (f : BasisFn) (q : Nat)
       ← vAll_eq_unitary_off_carry J f q hq]
 
 
-/-! ## §8b …AND OFF THE **IN-BAND** CARRIES ONLY — which is what a real flag needs
+/-! ## §8b …and off the in-band carries only — which is what a real flag needs
 
 §8's hypothesis excludes EVERY carry index, and that is stronger than the truth.  The two maps
 agree at every wire ABOVE the band as well, because both fix it: `Frm_vAll` for one and
@@ -275,7 +275,7 @@ theorem ncAll_eq_vAll_off_band (J : Nat) (f : BasisFn) (q : Nat)
     · exact hq m h
     · unfold carry_idx; omega
 
-/-! ## §9 A PURE GATE **AFTER** A MIXTURE — the one composition rule `MxLC` lacked
+/-! ## §9 A pure gate after a mixture — the one composition rule `MxLC` lacked
 
 `Corpus/MeasAdder` has `MxLC_pure_seq` (pure BEFORE a mixture) and `MxLC_seq'` (mixture before
 mixture).  A conjugation `prep ; adder ; prep` needs the third case: PURE AFTER.
@@ -286,7 +286,7 @@ LITERALLY the commutation the peel step needs —
 `∀ g s b, Bw ≤ s → F (update g s b) = update (F g) s b`.
 
 GENERAL, not Gidney-specific: nothing below mentions an adder.  It belongs beside `MxLC` in
-`Corpus/MeasAdder/Proof.lean` and should move there if a second lane needs it; it is here to keep
+`FormalRV/Examples/MeasAdder/Proof.lean` and should move there if a second lane needs it; it is here to keep
 a 5,500-line shared file out of this session's diff. -/
 
 theorem cEval_bandMix_pure {dim : Nat} (B : BaseCom dim) (Fb : BasisFn → BasisFn)
@@ -362,7 +362,7 @@ theorem Frames_prepareConstRead (B : Nat) :
       exact Frames_comp B _ _ (ih c (by omega)) hstep
 
 
-/-! ## §11 `addConstNoCarry`'s MIXTURE LEDGER — the conjugation, composed
+/-! ## §11 `addConstNoCarry`'s mixture ledger — the conjugation, composed
 
 `g_addConstNoCarry_lower` (§2) puts the gadget at `prep ; (adder ; prep)`.  §7 gives the adder's
 ledger, §9 the pure-AFTER rule and §10 the `Frames` side condition, so the two conjugates go on
@@ -373,9 +373,7 @@ with one rule each:
 
 THE DATA MAP IS THE CONJUGATE, NOT YET "ADDITION".  §8 says the middle factor is `vAll J` off
 the carries, and `Corpus/CorpusArithModularAdder.maAddConstG_applyNat` is the same conjugation
-identified with `addConstGate` for the UNMEASURED adder — that identification is the next step,
-and it is the one `.recycle_design/validate_gLoop2Step_spec.py` has already checked numerically
-(40,096 states, and the mutation test rejects four wrong readings of it). -/
+identified with `addConstGate` for the UNMEASURED adder — that identification is the next step. -/
 
 theorem MxLC_addConstNoCarry (dim J D CB : Nat) (hdim : 3 * J + 6 ≤ dim)
     (hcb : 3 * J + 6 ≤ CB) (hcbd : CB + (J + 1) ≤ dim) :

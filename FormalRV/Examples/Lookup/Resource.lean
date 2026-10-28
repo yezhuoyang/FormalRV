@@ -57,7 +57,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §1. THE GADGET BODY AT SYMBOLIC ARGUMENTS — pinned to the frozen gadget -/
+/-! ## §1. The gadget body at symbolic arguments — pinned to the frozen gadget -/
 
 def segLeafE (a1 a4 a5 a6 a7 a8 a9 a10 : GExpr) : Circ :=
   Circ.forRange "j" (.lit 0) a1

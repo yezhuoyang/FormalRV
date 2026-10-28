@@ -84,7 +84,7 @@ theorem zeroAt_outer (dim q : Nat) (hq : q < dim) (u v : Nat → Bool) (hu : u q
   rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim q hq u, hu]
   simp only [Bool.false_eq_true, if_false]
 
-/-! # §2  **THE LIFT** — the lemma the gap asked for
+/-! # §2  The lift — the lemma the gap asked for
 
 If a channel `C` sends every basis PAIR drawn from a finite support to a `ZeroAt q` operator, then
 it sends the WHOLE pure superposition over that support to a `ZeroAt q` operator.  Superoperator
@@ -265,7 +265,7 @@ theorem zeroAt_useq3_of_prefix_super_perm {dim q : Nat} {ι : Type*} (hq : q < d
   show ZeroAt dim q (c_eval C3 (c_eval C2 (c_eval C1 ρ0)))
   exact htail _ (zeroAt_of_prefix_super_perm hq C1 C2 ρ0 s α F g hpre hrel hg)
 
-/-! # §6  ANTI-VACUITY — the rule fires at a GENUINE two-element support
+/-! # §6  Anti-vacuity — the rule fires at a genuine two-element support
 
 `dim = 2`, `q = 1`, support `{F 0, F 1}` with `F 0 ≠ F 1` (they differ at wire `0`), amplitudes
 `α` LEFT UNIVERSALLY QUANTIFIED (so the instance is not secretly the `α = 0` one), and a body that
@@ -675,7 +675,7 @@ end FormalRV.QParamSpec.CorpusShorRow.WorkBand
 #print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.hLayer_lit_lowers
 
 
-/-! # §B THE `nparH` CALL, PINNED — not the body; `elab_call_idM` makes those different terms -/
+/-! # §B The `nparH` call, pinned — not the body; `elab_call_idM` makes those different terms -/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.NparHPin
 
@@ -686,9 +686,6 @@ open FormalRV.QParam.Ex1
 open FormalRV.QParamSpec.CorpusShor
 
 /- the corpus's `nparH` gadget, at the parse, is `CorpusShorRow.nparH_defines`. -/
-
--- `MapExpr.idm_isId` MOVED to `Audit/Textbook/Proof.lean` (the common ancestor of this
---   file and `ProgramRow.lean`, which each had a byte-identical `rfl` copy).
 
 /-- `Ex1.hLayer_lowers` does NOT apply to a CALL: `elab_call_idM` substitutes the arguments as
     `GExpr.lit`s, so the body reaching `elabAt` has LITERALS where `hLayer` has variables.  This is
@@ -708,7 +705,7 @@ theorem elab_hLayer_lit (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarE
   simp [nexpr_eval]
 
 /-- **THE CORPUS'S `nparH` CALL LOWERS TO `hBandCom`.**  ∀ `dim`, ∀ fuel `≥ 3`,
-    ∀ argument expressions, ∀ environments.  ⇒ `shorwork_linearity.lean` §9's `hBandCom dim 0 m`
+    ∀ argument expressions, ∀ environments.  ⇒ `hBandCom dim 0 m` (`FormalRV/QParam/Ex1_ParallelH.lean`)
     is the `shor` program's first statement, not a stand-in for it. -/
 theorem nparH_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
     Circ.toBaseCom [] dim

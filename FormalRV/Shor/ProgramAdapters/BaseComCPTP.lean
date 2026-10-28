@@ -35,11 +35,9 @@ open scoped ComplexOrder
 
 /-! ## §1. The projectors are self-adjoint
 
-THIS FILE USED TO PROVE IT LOCALLY, saying "the repo had this only as a `have` inside two
-unrelated proofs; it is named here so neither has to be re-derived".  That was right about the
-duplication and wrong about the remedy: naming it HERE made an eighth copy.  The one copy is
-`BaseUCom.proj_conjTranspose` (`Core/UComUnitary.lean` §2b), beside `pad_u_conjTranspose`, which is
-the only lemma its proof uses. -/
+THIS FILE DOES NOT PROVE IT LOCALLY: a local copy here would be one more duplicate.  The one
+copy is `BaseUCom.proj_conjTranspose` (`Core/UComUnitary.lean` §2b), beside `pad_u_conjTranspose`,
+which is the only lemma its proof uses. -/
 
 #verify_clean FormalRV.Framework.BaseUCom.proj_conjTranspose
 
@@ -156,7 +154,7 @@ theorem comOK_foldr {dim : Nat} (cells : Nat → BaseCom dim) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.comOK_foldr
 
-/-! ## §5. CONTROLS — the well-formedness premise is load-bearing -/
+/-! ## §5. Controls — the well-formedness premise is load-bearing -/
 
 /-- **THE DEVICE BOUND IS LOAD-BEARING FOR TRACE.**  At `dim = 1` measuring wire `1` — one
     past the device — the projectors do not sum to the identity: `proj 1 1 true + proj 1 1 false`

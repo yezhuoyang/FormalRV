@@ -97,7 +97,7 @@ theorem Round.measuredDataObs_append (w n : Nat) (r s : Round) :
       = Round.measuredDataObs w n r ++ Round.measuredDataObs w n s := by
   simp [Round.measuredDataObs]
 
-/-! ## A block's interpretation IS the CliffordConj gadget -/
+/-! ## A block's interpretation is the CliffordConj gadget -/
 
 /-- The Z-check block conjugates exactly as `measGadgetConj` (the
     ancilla-in-`|0⟩`, `CX data→anc` gadget of `CliffordConj`). -/

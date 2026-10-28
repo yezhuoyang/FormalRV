@@ -68,7 +68,7 @@ theorem windowed_shor_verified_both_axes
   ⟨windowed_shor_correct a r N m bits anc ainv0 hbits h_even hN_pos hN1 hN hN2 h_anc h_inv0 h_setting,
    toffoli_modExp w W bits T numMults numWin⟩
 
-/-! ## The single remaining unification fact (named, NOT faked).
+/-! ## The single remaining unification fact (named, not faked).
 
 `babbushLookupAdd` is `unaryQROM` (babbush read) · Cuccaro add · measure-clear.  The audit found
 NO general `applyNat` correctness for it (only `native_decide` smoke-tests at `w = 2`).  The exact

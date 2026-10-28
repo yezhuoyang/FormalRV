@@ -4,8 +4,8 @@ import FormalRV.QParam.Elab
 /-!
 # Shared elaboration bridge for the parsed Gidney2025 environment
 
-This lemma is shared by semantic and resource proofs. It retains its original namespace and
-signature, but no longer requires importing the resource derivation of `gOnePrime`.
+This lemma is shared by semantic and resource proofs. It lives in the `ResourceProof` namespace
+and does not require importing the resource derivation of `gOnePrime`.
 -/
 
 set_option autoImplicit false

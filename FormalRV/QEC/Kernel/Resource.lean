@@ -24,10 +24,9 @@ open FormalRV.QEC.Kernel
 
 /-! ## §1. Per-statement cost.
 
-**TILE DEMAND USED TO BE ENVIRONMENT-FREE, AND THAT WAS THE BUG.**  It held only because
-`RegionE` was a concrete `List CellE`, so no footprint could depend on a parameter.  A register of
-width `W` was not writable, and therefore never counted.  `RegionE.rect` makes size symbolic, so
-tile demand now reads the environment — as it must, if a board is to scale with the modulus. -/
+**Tile demand reads the environment.**  `RegionE.rect` makes size symbolic, so a register of
+width `W` is writable and counted — as it must be, if a board is to scale with the modulus.  A
+concrete `List CellE` footprint could not depend on a parameter. -/
 
 /-- Syndrome-extraction cycles one statement runs. -/
 def stmtCycles (env : String → Nat) : QECStmt → Nat
@@ -353,7 +352,7 @@ RSA scale the audit must therefore be discharged through the uniformity shortcut
 theorem sumOver_costs_one_step_per_trip (start n : Nat) (f : Nat → Nat) :
     sumOver start (n + 1) f = f start + sumOver (start + 1) n f := rfl
 
-/-! ## §4. THE TRIANGULAR CONTROL — why the exact sum was necessary.
+/-! ## §4. The triangular control — why the exact sum was necessary.
 
 A nest whose inner bound is the outer index.  The exact walk and the `trips × body@0` shortcut give
 DIFFERENT answers, so the shortcut's side condition is load-bearing.  This is the defect
@@ -432,7 +431,7 @@ theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
   refine peak_is_loop_invariant_of_uniform _ _ _ _ _ 1 ?_ (fun _ => rfl)
   simpa [nexpr_eval, upd] using hn
 
-/-! ### EQUATION LEMMAS for the latency column, for the same reason as `Gadgets.progChecks_*`. -/
+/-! ### Equation lemmas for the latency column, for the same reason as `Gadgets.progChecks_*`. -/
 
 @[simp] theorem progSyscallLatency_seq (S : SyscallSpec) (env : String → Nat) (a b : QECProg) :
     progSyscallLatency S env (.seq a b)

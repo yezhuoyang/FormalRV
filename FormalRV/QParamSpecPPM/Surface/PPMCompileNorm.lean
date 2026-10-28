@@ -21,9 +21,8 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 
 /-- The emitter's pipeline, named once so §1 cannot drift from what actually ran. -/
 def compilePPM (c : Circ) : Option QParamPPMAST :=
-  -- WAS `.map (fun p => p.compileGates.synthesise.injectT)`.  Those three passes redeemed the
-  --   `.gate`/`.rot` IOUs the emitter used to leave behind; the emitter now applies the rule at
-  --   the leaf, so the pipeline IS the emitter and there is nothing left to redeem.
+  -- The emitter applies the rule at the leaf, so the pipeline IS the emitter: it leaves no
+  --   `.gate`/`.rot` IOUs for `compileGates`/`synthesise`/`injectT` passes to redeem.
   Circ.toQParamPPMAST c
 
 /-- **NORMALISATION 1 — the single-wire measurement, as the reader spells it.**

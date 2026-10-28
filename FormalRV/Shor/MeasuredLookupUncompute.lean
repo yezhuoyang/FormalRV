@@ -198,7 +198,7 @@ theorem measBitUncompute_perfect {dim : Nat} {ι : Type*} (q : Nat) (hq : q < di
     (measAND_branch0 q hq s α g)
     (measBit_branch1 q hq P φj hP hφ s α g hbit)
 
-/-! ## HEADLINE: the W-fold word uncompute -/
+/-! ## Headline: the W-fold word uncompute -/
 
 /-- **HEADLINE (density level)**: Gidney's measurement-based LOOKUP-uncompute
     is the PERFECT uncompute on the lookup-computed family.  For every finite

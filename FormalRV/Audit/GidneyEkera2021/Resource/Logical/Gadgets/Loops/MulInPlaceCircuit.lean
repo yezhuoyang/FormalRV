@@ -209,25 +209,7 @@ theorem mulInPlaceConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem cosetPrepFromZero_defines :
---     ∃ d : GadgetDef, GadgetEnv.find geGadgets "cosetPrepFromZero" = some d
---       ∧ d.params = ["bits", "cm", "N", "Ninv", "k", "regBase", "accBase", "addBase"]
---       ∧ d.body =
---           Circ.seq
---             (Circ.call "hadamards" [.var "regBase", .var "cm"] (MapExpr.gen (.var "#i")))
---             (Circ.seq
---               (Circ.call "mulInPlaceConst"
---                 [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase",
---                  .var "addBase"]
---                 (MapExpr.gen (.var "#i")))
---               (Circ.call "addConstInto"
---                 [.var "bits", .var "k", .var "regBase", .var "addBase"]
---                 (MapExpr.gen (.var "#i")))) :=
---   ⟨_, rfl, rfl, rfl⟩
-
-/-! ### §14c THE COST WITNESSES — read off the FROZEN leaf costs, and SPELLED to match the spec
+/-! ### §14c The cost witnesses — read off the frozen leaf costs, and spelled to match the spec
 
 THE SPELLING IS LOAD-BEARING, and §11f already paid for learning it: `toff` is written
 `2 * (bits * (2 * bits))` and NOT `4 * bits^2` because that is the ORDER the `define` chain
@@ -664,59 +646,5 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, mulInPlaceCost, mulInPlaceCliffN, mulAccConstCost, accYSwapCost,
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega | ring | simp
-
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
---     (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
---     (bits cm nn ninv kv : Nat)
---     (hbits : bitsE.eval eenv aenv = bits) (hcm : cmE.eval eenv aenv = cm)
---     (hnn : nnE.eval eenv aenv = nn) (hni : ninvE.eval eenv aenv = ninv)
---     (hk : kE.eval eenv aenv = kv) :
---     (elabAt geGadgets aenv (f + 20) eenv
---         (Circ.call "cosetPrepFromZero"
---           [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] m)).costN? 0 lenv aenv
---       = some (cosetPrepCost bits cm nn ninv kv) := by
---   subst hbits; subst hcm; subst hnn; subst hni; subst hk
---   obtain ⟨d, hfind, hparams, hbody⟩ := cosetPrepFromZero_defines
---   have hsub : d.body.substE (d.params.zip
---       ([bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE].map
---         (fun e => GExpr.lit (e.eval eenv aenv))))
---       = Circ.seq
---           (Circ.call "hadamards"
---             [.lit (regBaseE.eval eenv aenv), .lit (cmE.eval eenv aenv)]
---             (MapExpr.gen (.var "#i")))
---           (Circ.seq
---             (Circ.call "mulInPlaceConst"
---               [.lit (bitsE.eval eenv aenv), .lit (nnE.eval eenv aenv),
---                .lit (ninvE.eval eenv aenv), .lit (regBaseE.eval eenv aenv),
---                .lit (accBaseE.eval eenv aenv), .lit (addBaseE.eval eenv aenv)]
---               (MapExpr.gen (.var "#i")))
---             (Circ.call "addConstInto"
---               [.lit (bitsE.eval eenv aenv), .lit (kE.eval eenv aenv),
---                .lit (regBaseE.eval eenv aenv), .lit (addBaseE.eval eenv aenv)]
---               (MapExpr.gen (.var "#i")))) := by
---     rw [hparams, hbody]; rfl
---   show (elabAt geGadgets aenv (f + 19 + 1) eenv
---     (Circ.call "cosetPrepFromZero"
---       [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] m)).costN? 0 lenv aenv = _
---   rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 19) eenv hfind
---         [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] hm, hsub,
---       show f + 19 = f + 18 + 1 from rfl, FormalRV.QParam.elab_seq,
---       show f + 18 = f + 17 + 1 from rfl, FormalRV.QParam.elab_seq]
---   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
---     (hadamards_elab_cost eenv lenv (f + 15) _ _ (MapExpr.gen (.var "#i")) rfl
---       (cmE.eval eenv aenv) (by first | rfl | simp [nexpr_eval]))
---     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
---       (mulInPlaceConst_elab_cost eenv lenv f _ _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
---         (bitsE.eval eenv aenv) (nnE.eval eenv aenv) (ninvE.eval eenv aenv)
---         (by first | rfl | simp [nexpr_eval]) (by first | rfl | simp [nexpr_eval])
---         (by first | rfl | simp [nexpr_eval]))
---       (addConstInto_elab_cost eenv lenv (f + 5) _ _ _ _ (MapExpr.gen (.var "#i")) rfl
---         (bitsE.eval eenv aenv) (kE.eval eenv aenv)
---         (by first | rfl | simp [nexpr_eval]) (by first | rfl | simp [nexpr_eval])))) ?_
---   simp only [Option.some_inj, cosetPrepCost, hadamardsCost, mulInPlaceCost, mulInPlaceCliffN,
---     addConstIntoCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
---   and_intros <;> first | trivial | omega | ring | simp
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof

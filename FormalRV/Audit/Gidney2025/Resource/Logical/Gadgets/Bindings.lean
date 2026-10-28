@@ -97,9 +97,8 @@ theorem look_width (dim n maskBits W width : Nat) :
 
 /-! ## §3 The parse pins
 
-`rfl` against the PARSE.  Every list here was `#eval`'d off the artifact
-(`scripts/probes/ProbeGidneyResource.lean`) before it was written down — an obligation's shape is the
-parse, and a hand-written list that merely looks right will not close by `rfl`.
+`rfl` against the PARSE.  Every list here was `#eval`'d off the artifact before it was written
+down — an obligation's shape is the parse, and a hand-written list that merely looks right will not close by `rfl`.
 
 NOTE THE RAGGED KEY COUNTS.  `cxCascade` ships SIX keys, `scatterBand` NINE, the other three
 SEVEN.  A single nine-long `rcases` chain copied from the Cain–Xu lane would not have matched any
@@ -135,7 +134,7 @@ theorem ventCorrectAt_resource_is_the_parse :
       , (ResKey.meas, .lit 0), (ResKey.clifford, .var "width"), (ResKey.ops, .var "width")
       , (ResKey.qubits, .var "width") ] := rfl
 
-/-! ## §4 THE COST WITNESSES — read off the FROZEN leaf costs, not invented
+/-! ## §4 The cost witnesses — read off the frozen leaf costs, not invented
 
 `xCtrlCost 0 = xCtrlCost 1 = hCtrlCost 0 = some { cliff := 1 }` and `rzCost 0 = { cliff := 1 }`
 (`FormalRV/QParam/GateLang.lean` §8a, FROZEN).  `Circ.measure` charges `{ meas := 1 }` and

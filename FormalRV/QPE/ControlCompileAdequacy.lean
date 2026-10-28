@@ -81,7 +81,7 @@ example :
     (by simp [BaseUCom.CNOT])
     (UCom.WellTyped.app2 (by norm_num) (by norm_num) (by norm_num))
 
-/-! ## §2 — The hand-written controlled-phase arm is SUBSUMED -/
+/-! ## §2 — The hand-written controlled-phase arm is subsumed -/
 
 /-- **One convention, not two.**  The hand-written 5-gate controlled-phase
     route (`Framework.BaseUCom.controlled_Rz` — definitionally the term the

@@ -74,10 +74,10 @@ open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.QParamSpec.BasisCZ (toBaseCom_cz)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 
-/-! ## §R0 THE BLOCK, BOUND — the artifact, never a draft and never a hand-built `SpecBlock` -/
+/-! ## §R0 The block, bound — the artifact, never a draft and never a hand-built `SpecBlock` -/
 
 /-- THE TWO PAPERS' TRANSCRIPTIONS ARE THE SAME `Circ`.  `pprBody` is GE2021's pinned parse
-(`Resource/Chain.lean`), `ppRelBody` is Gidney-25's; they are DEFINITIONALLY equal, which is what
+(`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`), `ppRelBody` is Gidney-25's; they are DEFINITIONALLY equal, which is what
 lets §R1 reuse `Gidney2025.Semantic.PPReleaseLowering` instead of re-deriving it. -/
 theorem pprBody_eq_ppRelBody (K A P CB : GExpr) : pprBody K A P CB = ppRelBody K A P CB := rfl
 
@@ -239,7 +239,7 @@ theorem ppr_body_lower (genv : GadgetEnv) (dim k addrBase ppBase cb gf : Nat)
       hk0 hki hk hab hpb hcbv)
     (ppr_undo_lower genv dim k addrBase ppBase gf kE abE pbE aenv env venv hk0 hpb0 habi hpbi)
 
-/-! ## §R2 THE POWER-PRODUCT WORD — the value the `assumes` band carries
+/-! ## §R2 The power-product word — the value the `assumes` band carries
 
 The `.prog` names the BIT (`ppSpec(k, a, S)`, `GE2021.prog:55`).  A band writer needs the WORD,
 and the block spells it inline as `Σ S < 2^k . ppSpec(k, a, S)*2^S`.  This section says what that
@@ -373,9 +373,9 @@ theorem relAct_clears_pp_at_every_k (a addrBase ppBase addr w : Nat)
     rfl
   · exact relAct_clears_pp a addrBase ppBase addr w hpos hsep p hw hpp haddrp
 
-/-! ## §R6 THE RESOURCE COLUMN — from the SAME parsed block
+/-! ## §R6 The resource column — from the same parsed block
 
-`powerProductRelease_elab_cost` (`Resource/Chain.lean`) already prices the artifact's own
+`powerProductRelease_elab_cost` (`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`) prices the artifact's own
 `Circ.call` at `ppReleaseCost k = { cliff := 5*(2^k - k - 1) + k + 1, meas := 2^k - k - 1 }` with
 NO hypothesis on `k`.  What was missing was the other half: that the block's `resource` line
 DENOTES those numbers. -/
@@ -385,7 +385,7 @@ open FormalRV.Audit.GidneyEkera2021.ResourceProof
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-/-! ## THE GATE — every theorem in this file, axiom-checked -/
+/-! ## The gate — every theorem in this file, axiom-checked -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.pprBody_eq_ppRelBody
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppr_cell_lower

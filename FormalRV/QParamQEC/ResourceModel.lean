@@ -35,7 +35,7 @@ namespace FormalRV.QParamQEC
 
 open FormalRV.QEC
 
-/-! ## §1. The per-round cost of syndrome extraction, as a function of the STABILIZER GROUP. -/
+/-! ## §1. The per-round cost of syndrome extraction, as a function of the stabilizer group. -/
 
 /-- Weight of one stabilizer, i.e. how many data qubits the check touches. -/
 def rowWt (r : List Bool) : Nat := (r.filter id).length
@@ -69,7 +69,7 @@ def patchPhys (c : CSSCode) : Nat := c.n + extractionAnc c
 def stabPrep (c : CSSCode) : Nat := checkCount c
 def stabMeas (c : CSSCode) : Nat := checkCount c
 
-/-! ## §1a. THE PARAMETRIC LAWS — never instantiate a large check matrix in Lean.
+/-! ## §1a. The parametric laws — never instantiate a large check matrix in Lean.
 
 **Standing rule: PROVE PARAMETRICALLY.**  A `rfl` over `bb18`'s 248×248 matrices CRASHED the Lean
 kernel (exit `3221226505`, stack overrun, 647 s, at `maxRecDepth 40000`).  That is not a limit to
@@ -110,7 +110,7 @@ theorem patchPhys_when_checks_eq_n (c : CSSCode) (h : checkCount c = c.n) :
     patchPhys c = 2 * c.n := by
   unfold patchPhys extractionAnc; omega
 
-/-! ## §2. THE COST IS NOT A FUNCTION OF `(n, k, d)` — the discriminating pair.
+/-! ## §2. The cost is not a function of `(n, k, d)` — the discriminating pair.
 
 `bb18` and a rotated surface patch are both CSS codes; their extraction costs differ by a factor
 the code parameters do not predict, because BB checks are uniformly weight 6 while surface checks
@@ -136,7 +136,7 @@ This is why program DURATION is a QEC-layer quantity: with `B` blocks and `T` ro
 term is `B × T`, which dominates whenever few blocks are in surgery. -/
 def idleCx (c : CSSCode) (blocks rounds : Nat) : Nat := blocks * rounds * stabCx c
 
-/-! ## §3. Per-LOGICAL-QUBIT weight — the quantity a gadget's resource depends on.
+/-! ## §3. Per-logical-qubit weight — the quantity a gadget's resource depends on.
 
 `logicalX c` returns a BASIS, one vector per logical qubit.  Their weights need not agree, so
 surgery cost depends on WHICH logical qubit is addressed — not on the code alone.  This is the
@@ -153,7 +153,7 @@ def zLogicalWt (c : CSSCode) (i : Nat) : Nat := rowWt ((LogicalFinder.logicalZ c
 def xLogicalWts (c : CSSCode) : List Nat := (LogicalFinder.logicalX c).map rowWt
 
 /-- **Ancilla DATA qubits of the chain construction** for a weight-`w` operator: one per gap
-(`Codes/LiftedProduct/LPSurgeryAncilla.lean`, *"ancillas `a₁ … a_{w-1}`, one per gap"*).
+(ancillas `a₁ … a_{w-1}`).
 
 **A BOUND FOR ONE CONSTRUCTION, NOT A LAW.**  `surface3_x_surgery` measures a weight-3 target
 with ONE ancilla, where this gives 2 — a different, also-correct construction trading ancilla count

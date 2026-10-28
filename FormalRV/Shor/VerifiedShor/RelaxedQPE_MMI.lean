@@ -221,7 +221,7 @@ theorem QPE_MMI_correct_relaxed
     h_basic_r h_mmi h_wt h_k_lt
   exact qpe_semantics_measurement_eq_from_lsb_relaxed a r N m n anc k f h_basic_r h_mmi h_wt
 
-/-! ### Task 7a — the SAME assembly, OBJECT-GENERIC.
+/-! ### Task 7a — the same assembly, object-generic.
 
 `Shor_correct_var_relaxed` below concludes about `probability_of_success`, which is hard-wired to
 `prob_partial_meas … (Shor_final_state …)`.  Its ~90-line body touches that concrete object in only

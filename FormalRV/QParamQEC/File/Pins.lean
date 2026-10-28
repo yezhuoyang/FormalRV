@@ -49,7 +49,7 @@ be satisfied, and that satisfying it is exactly a matter of writing the group do
 /-! a type nothing constructs and nothing declares -/
 #guard (resolveRegs [⟨"NotACode", 9, 1, "3", none, none⟩] [⟨"NotACode", .lit 1, "P"⟩]).toOption.isNone
 /-! AND A CONSTRUCTIBLE TYPE IS REFUSED TOO WHEN THE FILE STAYS SILENT.  `Surface [[9,1,3]]`
-is in the registry and used to pass here; the artifact must still say what its group IS. -/
+is in the registry, and the artifact must still say what its group IS. -/
 #guard (resolveRegs ((parseCodeType "Surface [[9,1,3]]").toOption.toList)
           [⟨"Surface", .lit 1, "P"⟩]).toOption.isNone
 /-! DECLARING IT IS SUFFICIENT — the [[3,1,1]] repetition code, group written out, no registry
@@ -63,11 +63,11 @@ private def repDecl : StabDecl :=
 
 /-! ### §16d′.  §0d — the registry may supply the basis, and the scope is pinned.
 
-The file-level controls are `scripts/probes/ProbeRegistryBasis.lean` (15/15, message-asserted, with the
-DISCRIMINATING pair and the DECLARED-WINS oracle).  These are the unit-level pins, and they exist
-mainly to hold the SCOPE: which names the relaxation reaches, and which it must not. -/
+These are the unit-level pins, and they exist mainly to hold the SCOPE: which names the
+relaxation reaches, and which it must not. -/
 /-! THE ACCEPT.  `LPTiny` is `Algebraic.lpTiny [[15,3,·]]`, whose basis is the one entry with a
-KERNEL-CHECKED certificate (`LPTinyBasisFullCert.lean`).  No `stab` block, and yet a register. -/
+KERNEL-CHECKED certificate (`LogicalBasis.valid` in `FormalRV/QEC/Codes/LiftedProduct/LPTinyBasisImport.lean`).
+No `stab` block, and yet a register. -/
 #guard (resolveRegs ((parseCodeType "LPTiny [[15,3,?]]").toOption.toList)
           [⟨"LPTiny", .lit 1, "P"⟩]).toOption.isSome
 /-! …AND THE BASIS THAT ARRIVES IS THE IMPORTED ONE, NOT AN EMPTY PLACEHOLDER.  A relaxation
@@ -337,9 +337,9 @@ total; do NOT claim a file pin for it. -/
 /-! REFUSE — a register this unit does not declare. -/
 #guard (bt [[(.z, ⟨"Q", .lit 0, .lit 0⟩)]]).isSome
 
-/-! ### C12 — independence, and WHY IT IS NOT REDUNDANT.
-THE PAIR THAT SEPARATES THE TWO OBLIGATIONS.  A target whose factors CANCEL still reports the
-union `{1,3}` as its support, so C11 ACCEPTS it — and the seam then claims a bit it never measures,
+/-! ### C12 — independence, and why it is not redundant.
+the pair that separates the two obligations.  a target whose factors cancel still reports the
+union `{1,3}` as its support, so C11 accepts it — and the seam then claims a bit it never measures,
 which is exactly the case for which `obMergedK`'s `Σ k − t` would be false.  Without the first
 `#guard` the second could be passing for the wrong reason. -/
 #guard (bt [[(.z, AA 0 0), (.z, AA 0 0)], [(.z, AA 1 0)]]).isNone
@@ -356,8 +356,8 @@ does not.  This is the pin that shows de-duplication would have been the wrong f
 #guard gf2Rank [2, 4] == 2
 #guard gf2Rank [0, 4] == 1
 
-/-! ### END TO END — the obligations must be WIRED, not merely defined.
-`intra` holds EVERYTHING fixed but the two operators. -/
+/-! ### End to end — the obligations must be wired, not merely defined.
+`intra` holds everything fixed but the two operators. -/
 private def intra (t0 t1 : String) : String :=
   "codes:\n  FourTwoTwo [[4,2,2]]:\n" ++
   "    stab    X[0]X[1]X[2]X[3]\n    stab    Z[0]Z[1]Z[2]Z[3]\n" ++

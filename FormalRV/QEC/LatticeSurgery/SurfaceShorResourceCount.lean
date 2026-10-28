@@ -76,7 +76,7 @@ def surgeryRounds (g : SurgeryGadget) : Nat := g.tau_s
 def surgeryTotalMeas (g : SurgeryGadget) : Nat :=
   surgeryMeasPerRound g * surgeryRounds g
 
-/-! ## Part B — the VERIFIED surface3 X̄ surgery, counted exactly -/
+/-! ## Part B — the verified surface3 X̄ surgery, counted exactly -/
 
 /-- The [[13,1,3]] logical-X̄ lattice surgery uses **28 physical qubits**
     (14 data+ancilla + 8 X-syndrome + 6 Z-syndrome ancillas). -/
@@ -91,8 +91,7 @@ theorem surface3_meas_per_round : surgeryMeasPerRound surface3_x_surgery = 14 :=
 /-- …over **2 syndrome rounds** (the verified `tau_s`). -/
 theorem surface3_rounds : surgeryRounds surface3_x_surgery = 2 := by decide
 
-/-- …for **28 measurements** total — matching the Stim-flow cross-validation in
-    `PyCircuits/validate_surface3_stim.py` (28 qubits, 14 measurements/round). -/
+/-- …for **28 measurements** total (28 qubits, 14 measurements per round). -/
 theorem surface3_total_meas : surgeryTotalMeas surface3_x_surgery = 28 := by decide
 
 /-! ## Part C — Shor-scale composition through the verified `surfaceModel`

@@ -196,7 +196,7 @@ theorem ensures_shape : gL1Req.ensures = some { ket := family output } := rfl
 theorem binders_shape : gL1Req.binders = [("i", some (.add (.var "P") (.lit 1))),
   ("α", none)] := rfl
 
-/-! ## §3 THE WRITERS' CELLS (the tail row reads these) -/
+/-! ## §3 The WRITERS' cells (the tail row reads these) -/
 
 theorem range_zero (F : Nat) (c : Ctx) (L H : SExpr) (lo hi : Nat)
     (hL : SExpr.evalF gDefs F c L = (lo : ℂ)) (hH : SExpr.evalF gDefs F c H = (hi : ℂ)) :

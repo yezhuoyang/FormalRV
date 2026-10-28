@@ -56,7 +56,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open Matrix
 
-/-! ## §2 GIDNEY 2025 — `Gidney2025.prog`, block `gidney2025` -/
+/-! ## §2 Gidney 2025 — `Gidney2025.prog`, block `gidney2025` -/
 
 open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq) in
 /-- The parse shape of Gidney 2025's top-level block: no `∀`, an `assumes`, and a `Pr[…] ≥ …`. -/
@@ -101,7 +101,7 @@ theorem ge2021_row_is_a_born_bound
   specOutcomesOf_born_bound_nil geTopReq de fuel c dim C pre pr bound hbind hass hout
     trivial hrow
 
-/-! ## §4 CAIN–XU 2026 — `CainXu2026.prog`, block `cainxu2026` -/
+/-! ## §4 Cain–Xu 2026 — `CainXu2026.prog`, block `cainxu2026` -/
 
 open FormalRV.Audit.CainXu2026.ProgramProof (cxTopReq) in
 theorem cainxu2026_parse_shape :
@@ -123,7 +123,7 @@ theorem cainxu2026_row_is_a_born_bound
   specOutcomesOf_born_bound_nil cxTopReq de fuel c dim C pre pr bound hbind hass hout
     trivial hrow
 
-/-! ## §5 VANILLA SHOR — `Shor.prog`, block `shor` (the `∀ r < N` one) -/
+/-! ## §5 Vanilla Shor — `Shor.prog`, block `shor` (the `∀ r < N` one) -/
 
 open FormalRV.QParamSpec.CorpusShor (shShorReq) in
 /-- **Vanilla Shor's row is a Born bound at every `r` the block's own `requires` admits.**

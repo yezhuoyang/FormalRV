@@ -318,7 +318,7 @@ theorem command_comOK (dim base w gradBase g cb : Nat) (h : Geometry dim base w 
   rw [List.mem_range] at hk
   exact trip_comOK dim base w gradBase g cb (1 + k) h (by omega) (by omega)
 
-/-! ## §5 AVOIDANCE: the command touches only the gradient, the data word and the record band -/
+/-! ## §5 Avoidance: the command touches only the gradient, the data word and the record band -/
 
 /-- a wire outside everything the row names -/
 structure Outside (base w gradBase g cb q : Nat) : Prop where

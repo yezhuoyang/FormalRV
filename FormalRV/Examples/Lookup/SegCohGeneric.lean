@@ -853,7 +853,7 @@ theorem segChan_run_hypotheses_are_satisfiable :
         simp
   · exact FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero 10 (fun _ => false)
 
-/-! ## §5 WHAT IS AND IS NOT GENERIC — the residual, stated as `Prop`s
+/-! ## §5 What is and is not generic — the residual, stated as `Prop`s
 
 `segChan_run` is generic in `d`, `dim`, `addrB`, `ancB`, `tg`, `ct` and `cb`.  **It is not the
 row.**  Two things stand between it and a `unaryQROMSegCoh_correct`, and a THIRD is not a gap but

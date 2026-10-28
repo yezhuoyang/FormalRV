@@ -47,7 +47,7 @@ open Loop2Arith (l2thrNat loop2StepNat unloop2StepNat thr_lt_of_modulus_lt)
 open Loop2LoopValue (gPyLoop2_value)
 open Loop2Inverse (pyUnloop2_inverts_pyLoop2)
 
-/-! ## §1 THE ROW -/
+/-! ## §1 The row -/
 
 def railEnd : SExpr := .add (.var "dlogBase") (.mul (.lit 3) (.add (.var "D") (.lit 2)))
 def recStart : SExpr := .var "cb"

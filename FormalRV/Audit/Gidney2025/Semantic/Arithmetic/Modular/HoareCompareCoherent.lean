@@ -42,7 +42,7 @@ open HoareCompareSource (sourceCommand source_command_agrees)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareConstAddCoherent (PlacedRow writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 
-/-! ## §1 THE ROW -/
+/-! ## §1 The row -/
 
 def baseE : SExpr := .var "base"
 def railEnd : SExpr := .add baseE (.mul (.lit 3) (.var "n"))

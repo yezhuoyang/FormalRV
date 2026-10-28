@@ -72,7 +72,7 @@ theorem bb_phys_from_law (c : CSSCode) (h : checkCount c = c.n) (hn : c.n = 248)
     patchPhys c = 496 := by
   rw [patchPhys_when_checks_eq_n c h, hn]
 
-/-! ## §3. CONTROL ONE — extraction cost is NOT determined by the code parameters.
+/-! ## §3. Control one — extraction cost is not determined by the code parameters.
 
 Steane spends `24/7` CNOTs per data qubit, `rotatedSurface 5` spends `80/25`.  Cross-multiplying
 (`24·25 = 600` vs `80·7 = 560`) avoids division and keeps this a `Nat` fact. -/
@@ -84,7 +84,7 @@ theorem cx_is_not_parameter_determined :
 theorem steane_costs_more_cx_per_qubit :
     stabCx (rotatedSurface 5) * steaneCSS.n < stabCx steaneCSS * (rotatedSurface 5).n := by decide
 
-/-! ## §4. CONTROL TWO — the cost depends on WHICH LOGICAL QUBIT, inside one block.
+/-! ## §4. Control two — the cost depends on which logical qubit, inside one block.
 
 Proved by REUSING `T5d_lp39_weight_spread` rather than recomputing: `lp39`'s logical basis needs
 Gaussian elimination, and the existing proof already paid for it at `maxRecDepth 16384`. -/

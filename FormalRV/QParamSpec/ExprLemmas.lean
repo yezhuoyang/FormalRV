@@ -69,7 +69,7 @@ theorem foldl_setAt_false_eq : ∀ (ws : List Nat) (g : BasisFn), (∀ j, g j = 
   funext j
   rw [foldl_setAt_false ws g j (hg j), hg j]
 
-/-! ## ANTI-VACUITY — the hypotheses are load-bearing. -/
+/-! ## Anti-vacuity — the hypotheses are load-bearing. -/
 
 /-- WITHOUT the zero at `w` the conclusion is FALSE: a fold that never touches `w` returns what
 was there, and what was there can be `true`. -/
@@ -81,7 +81,7 @@ theorem lookupVar_withVar_shadows (c : Ctx) (s : String) (z : ℂ) :
     (c.withVar s z).lookupVar s = z := by
   simp [Ctx.withVar, Ctx.lookupVar, List.find?_cons]
 
-/-! ## The CI gates the four deleted copies used to carry, now carried once. -/
+/-! ## The CI gates for the shared lemmas. -/
 
 #verify_clean FormalRV.QParamSpec.QParamSpec.lookupVar_withVar_ne
 #verify_clean FormalRV.QParamSpec.QParamSpec.toN_natCast

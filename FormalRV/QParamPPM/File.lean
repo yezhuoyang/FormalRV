@@ -91,10 +91,10 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
           else return (.frameC ⟨neg, e, P⟩, rest)
   else if l.startsWith "frame " then
     return (← frameStmt (← parsePauli (l.drop 6).toString), rest)
-  -- THE TWO LEAVES THE GRAMMAR USED TO LACK.  Both are tested BEFORE the gadget-call branch,
-  --   which matches anything ending in `)`.
+  -- The two leaves below are tested BEFORE the gadget-call branch, which matches anything
+  --   ending in `)`.
   else if l.startsWith "gate " then
-    -- OPERANDS NAME THEIR REGISTER: `gate CX q[a], q[b]`.  The bare `gate CX[a,b]` form is gone.
+    -- OPERANDS NAME THEIR REGISTER: `gate CX q[a], q[b]`.  The bare `gate CX[a,b]` form is refused.
     match (l.drop 5).toString.trim.splitOn " " with
     | nm :: opParts@(_ :: _) =>
         let ops := ((String.intercalate " " opParts).splitOn ",").map String.trim
@@ -114,7 +114,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   --   The gate count is deliberately absent: it follows from the angle and the magic count.
   --     The SITES do not follow from anything, which is why they must be written.
   else if l.startsWith "ppmrot(" then
-    -- THE ANGLE'S OWN PARENTHESES MUST BE MATCHED, not split on.  `splitOn ")"` cut
+    -- THE ANGLE'S OWN PARENTHESES MUST BE MATCHED, not split on.  `splitOn ")"` would cut
     --   `ppmrot(pi/2^(0+2))` at the INNER `)`, leaving the angle as `pi/2^(0+2` and the reader
     --   failing on "unparseable index expression: (0".  Same defect class as `parseCall` splitting
     --   on every `(` and `parseFor` on every `<`.

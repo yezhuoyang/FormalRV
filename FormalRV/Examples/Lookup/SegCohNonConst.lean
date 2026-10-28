@@ -872,7 +872,7 @@ theorem segChanG_eq_segChan (dim addrB ancB tg : Nat) :
 /-- THE PIN: same statement as `SegCohGeneric.segChan_run`, argument for argument. -/
 example : @SegCohGeneric.segChan_run = @segChan_run := rfl
 
-/-! ### WHAT THE COLLAPSE ACTUALLY NEEDS — the answer to the involutivity question
+/-! ### What the collapse actually needs — the answer to the involutivity question
 
 **NEITHER involutivity of each `Lᵢ` NOR `L0 * L1 = L1 * L0` is required.**  The five-gate
 "cancellation" of `SegCohGeneric.vUg` is NOT a cancellation of the two data operators at all; it

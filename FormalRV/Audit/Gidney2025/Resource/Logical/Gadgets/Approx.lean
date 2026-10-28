@@ -26,7 +26,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ### §32a THE PARSE — `gPrimes` and `gApproxModexp`, off the `repr` dump
+/-! ### §32a The parse — `gPrimes` and `gApproxModexp`, off the `repr` dump
 
 `gPrimes` HAS NO `spec` BLOCK.  It is one of the 52 gadgets and NOT one of the 25 `resource`
 blocks; it exists because `firstOriginsX` refuses a `for` loop as a `surelyOrigin`, so the loop had
@@ -600,7 +600,7 @@ theorem gApproxModexp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         W1v w1v mv Dv (Pv * psv) tanf tbar hanf hbar hW1 hw1 hmv hDv htv
         (by omega) (by omega) hD2))
 
-/-! ### §32e THE SPEC HALF — the three `Approx` lines, off the parse
+/-! ### §32e The spec half — the three `Approx` lines, off the parse
 
 **THE Σ IS THE WHOLE POINT.**  `toffApprox(nP) = (Σ i < nP . toffOnePrime(i)) + toffTail(…)`,
 and the CIRCUIT side is `cost_call_forRange_sum_bdd`'s field-wise `Σ` over the same range.  The two

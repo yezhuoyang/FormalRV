@@ -28,12 +28,12 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §12 `relocAdder` — the prior design already proves its arithmetic
+/-! ## §12 `relocAdder` — the existing Cuccaro development proves its arithmetic
 
-**A CORRECTION TO THIS LANE'S OWN RECORD.**  It was written down that `relocAdder` needed the
-Cuccaro correctness RE-DERIVED, because `FormalRV/Arithmetic/Cuccaro/` proves the INTERLEAVED
-layout (`cuccaro_input_F`, wires `base + 2i`) while `relocAdder` uses SEPARATED bands.  **That is
-wrong.**  `FormalRV/Arithmetic/Adder/RelocatedTransport.lean` proves exactly the separated layout:
+`relocAdder` does not need the Cuccaro correctness re-derived.  `FormalRV/Arithmetic/Cuccaro/`
+proves the INTERLEAVED layout (`cuccaro_input_F`, wires `base + 2i`) while `relocAdder` uses
+SEPARATED bands, and `FormalRV/Arithmetic/Adder/RelocatedTransport.lean` proves exactly the
+separated layout:
 
     relocatedAdderCircuit accBase addBase n
       = relabelGate (relocate accBase addBase n) (cuccaro_n_bit_adder_full n accBase)
@@ -94,7 +94,7 @@ theorem relocate_cuccaro_trip (accBase addBase n k : Nat)
   · unfold FormalRV.Arithmetic.relocate
     split_ifs <;> omega
 
-/-! ### §12a THE CELL TIDY — `relabelGate σ` of Cuccaro's trip `k` IS the `.prog`'s cell
+/-! ### §12a The cell tidy — `relabelGate σ` of Cuccaro's trip `k` is the `.prog`'s cell
 
 §12b‴ says the per-family work in a transplant is exactly ONE fact about ONE CELL, stated in a
 hypothesis rather than inside an induction.  This is that fact, for both halves.
@@ -141,7 +141,7 @@ theorem relocMajCell_matches_the_prog_text :
      FormalRV.Arithmetic.relocate 0 4 3 6) = (4 + 1, 0 + 2, 4 + 2) := by
   refine ⟨?_, ?_, ?_⟩ <;> (unfold FormalRV.Arithmetic.relocate; norm_num)
 
-/-! ### §12b THE TWO CHAIN FOLDS — and they need DIFFERENT nestings, which is the point
+/-! ### §12b The two chain folds — and they need different nestings, which is the point
 
 MEASURED OFF THE LEGACY DEFINITIONS, not assumed:
 
@@ -230,7 +230,7 @@ theorem relabel_chain_hyps_are_satisfiable (q : Nat) :
   ⟨relabel_majChain_eq_headGate id 2 q _ (fun _ _ => rfl),
    relabel_umaChainRev_eq_ascGate id 2 q _ (fun _ _ => rfl)⟩
 
-/-! ### §12c THE CIRCUIT — the parse IS the two ascending folds
+/-! ### §12c The circuit — the parse is the two ascending folds
 
 `gateCom` distributes over `seq` DEFINITIONALLY, so all of `relocAdder` lowers to ONE `Gate`:
 `Gate.seq (ascGate majGt n) (ascGate umaGt n)` — the term §12d's transplant is handed.
@@ -256,7 +256,7 @@ def relocUmaGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Framework.Gate :=
   else FormalRV.Arithmetic.cuccaro_UMA (addBase + n - 2 - k) (accBase + n - 1 - k)
          (addBase + n - 1 - k)
 
-/-! ### §12d THE ACTION BRIDGE — the parse's `Gate` and the legacy `Gate` are the SAME MAP
+/-! ### §12d The action bridge — the parse's `Gate` and the legacy `Gate` are the same map
 
 THEY ARE **NOT** THE SAME TERM, and this is the whole reason §12b⁷ exists.  The parse gives
 `Gate.seq (ascGate majGt n) (ascGate umaGt n)`; the legacy is
@@ -327,7 +327,7 @@ theorem relocAdder_gate_ne_legacy_as_terms :
     FormalRV.Framework.Gate.seq (ascGate (relocMajGt 2 0 4) 2) (ascGate (relocUmaGt 2 0 4) 2)
       ≠ FormalRV.Arithmetic.relocatedAdderCircuit 0 4 2 := by decide
 
-/-! ### §12e THE ROW — §12c's transplant, with the arithmetic quoted and none re-proved
+/-! ### §12e The row — §12c's transplant, with the arithmetic quoted and none re-proved
 
 The `assumes` assignment: two contiguous bands and a clean carry.  `RelocatedTransport`'s
 theorems take an ARBITRARY `f` with `f (addBase+n) = false`, so — unlike `Shor.prog`'s adder row,

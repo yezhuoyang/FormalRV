@@ -106,10 +106,9 @@ It is `σz` exactly, not `i·Z`.  `i·Z` would be right for the symmetric conven
 over-statement for these two gates. -/
 def zGate (q : GExpr) : Circ := .Rz q (.lit 0)
 
-/-- `S† q` — `Rz q 1` carries angle `-π/2`, and by the same convention it is `S†` EXACTLY
-(`QuarterRotGadget.rot_sdgGate`).  Hence `sGate = zGate ; sdgGate` is `S†·σz = diag(1,i) = S`
-exactly, and `prepCirc .yState` composes to `S·H` — `QuarterRotGadget.prep_gates_are_prepY`, which
-is what stops the `|Y+⟩` preparation theorems being about a look-alike matrix. -/
+/-- `S† q` — `Rz q 1` carries angle `-π/2`, and by the same convention it is `S†` EXACTLY.  Hence
+`sGate = zGate ; sdgGate` is `S†·σz = diag(1,i) = S` exactly, and `prepCirc .yState` composes to
+`S·H`. -/
 def sdgGate (q : GExpr) : Circ := .Rz q (.lit 1)
 
 /-- `T† q` — `Rz q 2` carries angle `-π/4`. -/
@@ -702,7 +701,7 @@ def toCircFreshInlined (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measAnc
     (p : QParamPPMAST) : Option Circ :=
   toCircFresh ancBase mBase measAnc (inlineCalls genv fuel p)
 
-/-! ## §6. PINS — the leaf shapes, and the refusals.
+/-! ## §6. Pins — the leaf shapes, and the refusals.
 
 These pin the SHAPE, not a count.  A translation that produced "some circuit mentioning the right
 wires" would pass a count. -/
@@ -788,11 +787,11 @@ example : toCircInlined gEnv 0 cfg.1 cfg.2.1 cfg.2.2 (.call "g" [.lit 3] MapExpr
   decide
 /-- AN UNKNOWN GADGET IS **KEPT**, so the arrow REFUSES rather than dropping the callee.  Dropping
 it is precisely the failure mode (`| .frameC _ => []`, `eventsIn`'s silent `[]` for an unresolved
-call) that this lane exists to have fixed. -/
+call) that this check rules out. -/
 example : toCircInlined gEnv 4 cfg.1 cfg.2.1 cfg.2.2 (.call "nope" [] MapExpr.idM) = none := by
   decide
 
-/-! **THE SLOT-FRESHNESS CHECK, AND IT FIRES ON THE VERY GADGET THIS LANE BUILT.**
+/-! **The slot-freshness check, firing on `quarterRot` itself.**
 
 One `quarterRot` writes `m[0]` and `m[1]` once each — fine.  TWO of them in sequence write each
 slot twice, and `toCirc` would hand back a circuit whose second `when m[0]` reads the XOR of both
@@ -814,7 +813,7 @@ example : mSlotsSingleAssigned
             (.forRange "i" (.lit 0) (.var "n") (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))
           = false := by decide
 
-/-! ## §6b. THE FRESHENING, PINNED — and pinned to be DIFFERENT from the unfreshened route.
+/-! ## §6b. The freshening, pinned — and pinned to be different from the unfreshened route.
 
 A freshening that produced the same term as `toCirc` would be freshening nothing.  Every pin
 below is a CONTRAST. -/

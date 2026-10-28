@@ -115,7 +115,7 @@ theorem gidneyAddMeasured_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
 /-! ## §2 The transport — `Gidney2025.prog` inherits the lowerings
 
 §1 says the two artifacts emit the same `Circ`.  This turns that into USABLE FACTS: every lowering
-`Corpus/MeasAdder/Proof.lean` proves — the elaborated gadget as an explicit `BaseCom` — now holds in
+`FormalRV/Examples/MeasAdder/Proof.lean` proves — the elaborated gadget as an explicit `BaseCom` — now holds in
 `gGadgets` too, by ONE rewrite each.  Not a single circuit is re-lowered.
 
 The `VarEnv`s here are MeasAdder's, because the arguments are passed as `GExpr.var` and read from
@@ -220,7 +220,7 @@ theorem g_maAdd_lower (dim off J CB : Nat) :
   exact maAdd_lower dim off J CB
 
 
-/-! ## §3 `gidneyAddNoCarry`, LOWERED — the first gadget MeasAdder does NOT have
+/-! ## §3 `gidneyAddNoCarry`, lowered — the first gadget MeasAdder does not have
 
 `Gidney2025.prog`'s carry-free adder is `gidneyForwardProp(n-1)`, `finalCxCascade(n)`, and a
 measured-uncompute loop whose cell is an `if`.  All four callees are SHARED with
@@ -378,7 +378,7 @@ theorem g_addNoCarry_lower (dim off N CB F : Nat) (env venv : List (String × Na
 /-! ## §4 The semantics — `Gidney2025.prog`'s measured adder adds
 
 Everything above is circuits.  This is the first SEMANTIC fact to cross into the Gidney lane, and
-it costs two lines, because `Corpus/MeasAdder/Proof.lean`'s rows are stated over the very
+it costs two lines, because `FormalRV/Examples/MeasAdder/Proof.lean`'s rows are stated over the very
 `BaseCom` §2's `g_maAdd_lower` produces:
 
     measAdder_correct … : specTriple maMeasAdderReq maDefs F c dim
@@ -429,7 +429,7 @@ theorem g_addMeasured_adds (F : Nat) (c : Ctx) (dim J : Nat)
 
 §3's `ncCell` was written out by hand from `mIntRev_lower` / `gidneyMeasFirstRev_lower`'s
 right-hand sides, which is how a lane quietly acquires a private copy of a shared definition.  It
-did not: the two branches ARE `Corpus/MeasAdder/Proof.lean`'s `maIntRevComAt` and
+did not: the two branches ARE `FormalRV/Examples/MeasAdder/Proof.lean`'s `maIntRevComAt` and
 `maFirstRevComAt`, and this is the `rfl` that says so.
 
 **AND THAT IS WHAT UNLOCKS THE MIXTURE LEDGER.**  `MxLC dim base k C F` says a channel `C` acts

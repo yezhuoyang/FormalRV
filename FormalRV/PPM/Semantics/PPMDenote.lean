@@ -104,7 +104,7 @@ theorem pauliProj_orthogonal (P : Pauli) :
   rw [show (1 : Matrix (Fin 2) (Fin 2) ℂ) + -P.toMatrix + (P.toMatrix + -1) = 0 by abel]
   simp
 
-/-! ## §3. Compositional gadget denotation + T-gadget KEY theorem. -/
+/-! ## §3. Compositional gadget denotation + T-gadget key theorem. -/
 
 /-- **Compositional denotation of a measurement-and-correct gadget.**
     Given a 2-qubit (data ⊗ ancilla) interaction unitary `U`, an ancilla

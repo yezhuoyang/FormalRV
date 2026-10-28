@@ -1,14 +1,9 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
--- `GroverMcz` FOR `c_eval_embedU_pure`, and **NOT** `Corpus.Rail`.  `Corpus.Rail` pulls in
---   `QParamCompose`, which another session had open and broken (uncommitted) while this was
---   written — importing it would make this file hostage to someone else's half-finished edit.
---   Same reasoning `DJTransport.lean` records for not importing `Corpus/DJ/Proof.lean`.
+-- `GroverMcz` for `c_eval_embedU_pure`.
 import FormalRV.Examples.Grover.Mcz
--- `Corpus.Rail` FOR §9d's DRIVER (`specTriple_of_range_row`) and the `valN_*` evaluators.
---   Earlier this session it was avoided because it pulls `QParamCompose`, which another session
---   had broken; that is resolved and the dependency is now safe.
+-- `Corpus.Rail` for §9d's driver (`specTriple_of_range_row`) and the `valN_*` evaluators.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Examples.PauliCond.Proof
@@ -54,7 +49,7 @@ qparmspec_def callProgReq from "FormalRV/Examples/PauliCall/PauliCall.prog" for 
 --   `define` any more, so both had zero consumers.  Deleted by consumer count, per the repo rule;
 --   they are in git if the `xorN` route is ever revived.
 
-/-! ### the GADGET row -/
+/-! ### the gadget row -/
 
 theorem lc_binders : loadConstReq.binders = [("v", some ((SExpr.lit 2).pow (.var "w")))] := rfl
 
@@ -85,7 +80,7 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hWc))
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hKc)) hdim
 
-/-! ### the PROGRAM row — same circuit, the file's own outer names -/
+/-! ### the program row — same circuit, the file's own outer names -/
 
 theorem cp_binders : callProgReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
 

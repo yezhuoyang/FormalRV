@@ -79,11 +79,10 @@ def indentOf (s : String) : Nat := ((s.takeWhile (fun c => c == ' ')).toString).
 
 /-! ## §1. `IdxExpr` is read by `QParamQEC/IdxRead.lean`.
 
-MOVED, NOT COPIED.  The reader used to live here because the System surface was the first to
-need one.  It belongs to the LANGUAGE that reads `.qec` text, not to the module that happened to
-need it first, so it lives in `QParamQEC` -- the owner's rule is that the `.qec` language is
-defined in `QParamQEC/` and `QParamSpecQEC/`, nowhere else.  This module imports DOWN to it:
-System surface -> QEC surface. -/
+One reader, not a copy.  It belongs to the LANGUAGE that reads `.qec` text, not to the module
+that happened to need it first, so it lives in `QParamQEC` -- the owner's rule is that the `.qec`
+language is defined in `QParamQEC/` and `QParamSpecQEC/`, nowhere else.  This module imports
+DOWN to it: System surface -> QEC surface. -/
 open FormalRV.QParamQEC
 
 /-! ## §2. Times, sites, bands. -/
@@ -91,9 +90,9 @@ open FormalRV.QParamQEC
 /-- `<expr>cy` or `<expr>ns`.  A bare number is NOT a time; the unit is part of the grammar. -/
 def parseTime (s : String) : Option Time := do
   let t := tr s
-  -- REAL TIME, STANDARD NOTATION: `1000 ns`, `252 µs`, `4 ms`, `7 s`.  The retired `cycles`
-  --   unit is REFUSED — a surface-code cycle is a unit of the CODE, not of the machine, and it
-  --   said nothing until a reader was also told the cycle duration, which no listing carried.
+  -- REAL TIME, STANDARD NOTATION: `1000 ns`, `252 µs`, `4 ms`, `7 s`.  A `cycles` unit is
+  --   REFUSED — a surface-code cycle is a unit of the CODE, not of the machine, and it says
+  --   nothing until a reader is also told the cycle duration, which no listing carries.
   -- `µs`/`ms` are tested BEFORE the bare `s` so a `µs` suffix is not read as seconds.
   if t.endsWith " ns" then
     (parseIdx (tr (dpe 3 t))).map (fun v => (⟨v, .ns⟩ : Time))
@@ -152,12 +151,12 @@ def parseSites (s : String) : Option (List Site) :=
 
 /-- **ONE RECORD BAND** — `syndrome[lo:hi]`, `c[lo:hi]`, or the one-bit `syndrome[i]`.
 
-THE BAND NAMES ITS REGISTER.  It was always printed `s[..]`, so a syndrome bit and an
-algorithm outcome shared one index space and only a cursor kept them apart.
+THE BAND NAMES ITS REGISTER.  A single `s[..]` spelling would put a syndrome bit and an
+algorithm outcome in one index space, kept apart only by a cursor.
 
-THE SECOND ENDPOINT IS THE LAST INDEX, exactly as a site run's is.  It used to be a LENGTH,
-which is why the note on `parseSite` above warned that reading either as the other was a silent
-off-by-a-whole-band; there is now nothing to confuse, because `[a:b]` means `a .. b` on both.
+THE SECOND ENDPOINT IS THE LAST INDEX, exactly as a site run's is, so there is nothing to
+confuse: `[a:b]` means `a .. b` on both.  Reading a LENGTH as a last index, or the reverse, would
+be a silent off-by-a-whole-band.
 A BAND WITH NO COLON IS ONE BIT, not a parse error.  `syndrome[7]` is `⟨7, 7⟩` — the compiler
   collapses a one-bit band to that spelling, and refusing it would reject 375 lines of `DJ`
   alone. -/
@@ -212,9 +211,8 @@ def parseKind : List String → Option (SysOpKind × List String)
   | "measure" :: a :: rest            =>
       if a.startsWith "basis=" then (basisId (drp 6 a)).map (fun b => (.measure b, rest))
       else none
-  -- ONE FIELD, AND IT IS THE STATE.  It used to be `factory=`, carrying the state code under
-  -- a label that said factory — all 862 shipped lines printed `0`, so the two readings agreed by
-  -- coincidence.  There is no factory index at this layer at all: a factory is a virtual supply,
+  -- ONE FIELD, AND IT IS THE STATE (`state=`), not a `factory=` label carrying the state code.
+  -- There is no factory index at this layer at all: a factory is a virtual supply,
   -- counted by `machine { factories: N }`, not a position an instruction names.
   | "request_magic" :: a :: rest =>
       match kvStr "state" a with
@@ -266,21 +264,21 @@ def parseKind : List String → Option (SysOpKind × List String)
 ```
 @1375 ns  measure  basis=X  ancilla[abase]  -> syndrome[0:1]
 @8100 ns  syndrome[0:24] -> decode_syndrome  rounds=3
-@0 ns  request_magic  factory=0
+@0 ns  request_magic  state=|T>
 ```
 
-**THE ARROW ALWAYS POINTS RIGHT, SO A READ`S SOURCE IS ON THE LEFT OF THE OPCODE.**  The
-older dialect wrote `<- bands` on the right, which leaves the arrow pointing at nothing.  With
-the source on the left, *left is the source, right is the destination* is true of every line in
-the listing — a measurement`s `data[0]  -> c[0:1]` and a decoder`s alike.
+**THE ARROW ALWAYS POINTS RIGHT, SO A READ`S SOURCE IS ON THE LEFT OF THE OPCODE.**  Writing
+`<- bands` on the right would leave the arrow pointing at nothing.  With the source on the left,
+*left is the source, right is the destination* is true of every line in the listing — a
+measurement`s `data[0]  -> c[0:1]` and a decoder`s alike.
 
-AN INSTRUCTION MAY NAME NO SITES AT ALL.  `request_magic  factory=0` draws from a supply and
-touches no qubit; refusing it (the older reader did, with *"instruction names no sites"*) makes
-every listing that schedules magic unreadable.
+AN INSTRUCTION MAY NAME NO SITES AT ALL.  `request_magic  state=|T>` draws from a supply and
+touches no qubit; refusing it (with *"instruction names no sites"*) would make every listing that
+schedules magic unreadable.
 
-`consumes` AND `adaptive=1` ARE GONE FROM THE GRAMMAR.  The owner`s ruling: *"There is no need
-to add `consumes data[0]` … anywhere for any resource."*  They said nothing the operand list did
-not.  The FIELDS survive on `SysOp` because the request and declaration checks count a consumed
+`consumes` and `adaptive=1` are not in the grammar.  The owner`s ruling: *"There is no need
+to add `consumes data[0]` … anywhere for any resource."*  They say nothing the operand list does
+not.  The FIELDS stay on `SysOp` because the request and declaration checks count a consumed
 site as a USE. -/
 def parseOp (line : String) : Except String SysOp := do
   match fields (tr line) with
@@ -307,8 +305,8 @@ def parseOp (line : String) : Except String SysOp := do
       --   so a prefixed destination arrives fused to the opcode in one field, separated by one.
       -- SPLIT AT THE LAST SPACE, NOT THE FIRST: a site list may contain spaces (`a[0], a[1]`)
       --   and an opcode may not, so the last token is the opcode and everything before it is the
-      --   destination.  Tried ONLY when the whole field is not itself an opcode, so no existing
-      --   line changes meaning.
+      --   destination.  Tried ONLY when the whole field is not itself an opcode, so a line whose
+      --   field is an opcode keeps its meaning.
       let (preSites, rest) : List Site × List String :=
         match rest with
         | f :: tl =>
@@ -351,17 +349,16 @@ def parseOp (line : String) : Except String SysOp := do
           | some wk =>
             -- **AN ALLOCATION AND A RELEASE MUST NAME THE SET THEY MOVE.**
             --
-            -- `count=` LIVES IN THE OPCODE FIELD AND THE SET LIVES IN THE OPERAND LIST, and
-            --   nothing required the operand list to be non-empty.  So `release_ancilla count=60`
-            --   with no site PARSED, and `peakLive` closed `qubits.map …` over an EMPTY list —
-            --   a release of sixty qubits that silently released none.  `request_ancilla` had the
-            --   same hole in the opening direction.
-            -- THE TWO ARE SYMMETRIC BY CONSTRUCTION NOW: `request_ancilla count=N ancilla[b]`
+            -- `count=` LIVES IN THE OPCODE FIELD AND THE SET LIVES IN THE OPERAND LIST.  Without
+            --   this check nothing requires the operand list to be non-empty, so
+            --   `release_ancilla count=60` with no site would parse and `peakLive` would close
+            --   `qubits.map …` over an EMPTY list — a release of sixty qubits that silently
+            --   releases none.  `request_ancilla` has the same hole in the opening direction.
+            -- THE TWO ARE SYMMETRIC BY CONSTRUCTION: `request_ancilla count=N ancilla[b]`
             --   opens `b … b+N-1` and `release_ancilla count=N ancilla[b]` closes the same range,
             --   and NEITHER can be written without saying which range it is.
-            -- MEASURED BEFORE ADDING IT: zero listings in the corpus carry a siteless
-            --   allocation, so this refuses nothing that exists — it closes the door before
-            --   something walks through it, which is the only time a gate like this is cheap.
+            -- No listing in the corpus carries a siteless allocation, so this refuses nothing
+            --   that exists.
             match kind, qs with
             | .requestAncilla _, [] =>
                 .error s!"`request_ancilla` names no ancilla — an allocation must say WHICH                           qubits it takes: `request_ancilla  count=N  ancilla[b]`.  In `{line}`"
@@ -440,14 +437,13 @@ def parseTotals (inner : String) : Option Totals := do
 
 /-- `gadget NAME[data: E, …](f₁, …, f_k) spans <time>:` — the block header.
 
-THE WIDTH BRACKET COMES BEFORE THE FORMALS, as `.prog` and `.qec` write it.  It was once a
-SUFFIX at this layer (`gadget f(x) uses c: 8, …:`) — a different language, and the shape every
-reader that inspected the END of a header line tripped over.
+THE WIDTH BRACKET COMES BEFORE THE FORMALS, as `.prog` and `.qec` write it.  A SUFFIX
+(`gadget f(x) uses c: 8, …:`) would be a different language, and the shape every reader that
+inspects the END of a header line trips over.
 
 SPLIT ON THE FIRST `(` ONLY, exactly as `parseCall` does.  A formal cannot contain a
-parenthesis today, but a grammar whose correctness depends on that is one the next change breaks
-silently — and this is the third time on this rail that `splitOn "("` cutting at EVERY paren has
-cost a refusal. -/
+parenthesis, but a grammar whose correctness depends on that is one the next change breaks
+silently — `splitOn "("` cutting at EVERY paren costs a refusal. -/
 def parseGadgetHeader (l : String) : Option (String × List String × Time × Option Totals) := do
   let t := tr l
   if !(t.startsWith "gadget " && t.endsWith ":") then none else
@@ -620,11 +616,10 @@ structure SysHeader where
   holds     : List (String × Nat) := []
   /-- **THE CYCLE DURATION, IN NANOSECONDS** — from `# cycle = 1000 ns`.
 
-  IT WAS WRITTEN IN EVERY LISTING AND PARSED BY NOTHING.  `makespanTime` hard-coded `.us` and
-  every µs figure in this layer rested on an assumption the artifact stated and no reader checked —
-  which is precisely the failure `SysProg.lean` §1b spends a page on ("a bare number is not a time";
-  two definitions of the magic bank differing by 89× because one was cycles and one was µs).
-  A TUNABLE PARAMETER THE FILE DECLARES MUST BE THE ONE THE CHECK USES. -/
+  It is written in every listing, and it is parsed so that the check uses it.  A hard-coded
+  `.us` in `makespanTime` would rest every µs figure in this layer on an assumption the artifact
+  states and no reader checks — precisely the failure `SysProg.lean` §1b is about ("a bare number
+  is not a time").  A TUNABLE PARAMETER THE FILE DECLARES MUST BE THE ONE THE CHECK USES. -/
   cycleNs   : Option Nat := none
   /-- **WHAT THE EMITTER SAID THE SOURCE NEEDED**, off the `# Logical measurements: X.  T/CCZ
   magic: Y.` line.  These are NOT counts of this listing — they are claims about the PPM program it
@@ -636,16 +631,16 @@ structure SysHeader where
 
 /-- A parsed listing: its machine parameters, its symbolic parameters, its gadgets and its program.
 
-**`params`/`witness` ARE IN THE FILE NOW, AND THAT RETIRES A SECOND RAIL.**  A parametric listing
-cannot be priced without a parameter point, and the only way to supply one used to be the
-`#sys_resource … with R = 3` clause — which binds exactly ONE variable.  The `.qec` sources this
-corpus compiles from carry up to five (`params  n, k, s, anc, rec`), so the command form could not
-express their parameter point at all.  The listing now states it the way every layer above states
-it, and the command clause survives only as an OVERRIDE.
+**`params`/`witness` are in the file, so no second rail supplies the parameter point.**  A
+parametric listing cannot be priced without a parameter point.  The `#sys_resource … with R = 3`
+clause binds exactly ONE variable, and the `.qec` sources this corpus compiles from carry up to
+five (`params  n, k, s, anc, rec`), so the command form cannot express their parameter point at
+all.  The listing states it the way every layer above states it, and the command clause serves
+only as an OVERRIDE.
 
 THE TWO ARE CHECKED AGAINST EACH OTHER: a `witness` binding a name no `params` line declares is
-refused, which is the control that stopped `rec=1` being read as a parameter of `DJ` when it is
-not one. -/
+refused, which is the control that keeps `rec=1` from being read as a parameter of `DJ` when it
+is not one. -/
 structure SysFile where
   header : SysHeader
   /-- The symbolic parameter names — `params  n, a`. -/
@@ -726,12 +721,12 @@ def isBodyLine (l : String) : Bool :=
   --   demand exceeds the machine it names.
   !t.isEmpty && !t.startsWith "#" && !t.startsWith "resource"
     && !t.startsWith "spec" && !t.startsWith "machine"
-    -- [!] `schedule` IS NOT ON THIS LIST, AND THAT IS DELIBERATE.  The `schedule { … }` block
-    --   was removed from the language on the owner`s decision; a line that opens one is
-    --   therefore not a declaration to skip but a statement that does not parse, and the
-    --   reader says so rather than ignoring it.
+    -- [!] `schedule` IS NOT ON THIS LIST, AND THAT IS DELIBERATE.  The language has no
+    --   `schedule { … }` block (the owner`s decision); a line that opens one is therefore not a
+    --   declaration to skip but a statement that does not parse, and the reader says so rather
+    --   than ignoring it.
 
-/-! ## §5b. THE TOP LEVEL — `params`, `witness`, the gadget blocks, then the program.
+/-! ## §5b. The top level — `params`, `witness`, the gadget blocks, then the program.
 
 THE ORDER IS FIXED AND IT IS THE ORDER `.qec` USES.  A file free to write its sections in any
 order is a file whose re-print cannot be compared against it character-for-character — and
@@ -806,26 +801,23 @@ private def readSections : Nat → List (Nat × String) → TopState →
           .error s!"gadget `{nm}` is declared twice" else
         -- THE BODY IS READ AGAINST THE GADGETS ALREADY DECLARED **PLUS THIS ONE**.
         --
-        -- IT USED TO BE READ AGAINST `st.gadgets` ALONE, and the comment here said why: "a
-        --   gadget cannot call itself and expansion terminates structurally".  The termination
-        --   argument was real; the CONCLUSION was that two of the three papers in this repo could
-        --   not be read at all.  `unaryQROMSegCoh` — the address-decode tree of a unary QROM — calls
+        -- Reading it against `st.gadgets` ALONE ("a gadget cannot call itself and expansion
+        --   terminates structurally") would keep two of the three papers in this repo from being
+        --   read at all.  `unaryQROMSegCoh` — the address-decode tree of a unary QROM — calls
         --   itself twice per level, in `GE2021.sysprog` (declared :2580, self-calls :3414 and
-        --   :3530) and in `CainXu2026.sysprog`.  Both files were REFUSED outright, which means
-        --   every obligation anyone believed they had discharged against those artifacts was
-        --   discharged against something this reader cannot parse.
+        --   :3530) and in `CainXu2026.sysprog`; both files would be REFUSED outright.
         --
         -- SELF-REFERENCE ONLY.  The stub carries this gadget's own name, formals and span, so a
         --   self-call is arity-checked exactly like any other; a call to a gadget declared LATER is
-        --   still refused, so the call graph is still a DAG **plus self-loops**, and declaration
-        --   order still bounds every chain that does not close on itself.
+        --   refused, so the call graph is a DAG **plus self-loops**, and declaration order bounds
+        --   every chain that does not close on itself.
         -- THE STUB'S BODY IS `.skip` AND IS NEVER READ: `parseBlockAcc` consults the table only
         --   for the NAME and the ARITY.  It is `.skip` rather than the real body because the real
         --   body is the thing being parsed.
         -- WHAT THIS MOVES DOWNSTREAM, RECORDED HERE BECAUSE THIS LINE IS WHAT CAUSES IT:
-        --   `QParamSpecSys.resolveStep` may no longer inline every call — inlining a self-call does
+        --   `QParamSpecSys.resolveStep` cannot inline every call — inlining a self-call does
         --   not terminate.  `Spec.recursiveNames` is what stops it, and a residual call is priced
-        --   from the callee's DECLARED `spans`, which the emitter now solves as a closed form.
+        --   from the callee's DECLARED `spans`, which the emitter solves as a closed form.
         let selfStub : SysGadget := ⟨nm, formals, span, .skip, tt⟩
         match parseBlockAcc (st.gadgets ++ [selfStub]) f 2 rest [] with
         | .error e => .error e
@@ -1031,11 +1023,11 @@ where
   termination_by (stack.map eventWorkSize).sum
   decreasing_by all_goals (simp [eventWorkSize, SysProg.nodes]; try omega)
 
-/-! ## §5b. The stack-safe printer — now shared, not a second copy.
+/-! ## §5b. The stack-safe printer — shared, not a second copy.
 
-`SysProg.prettyAt` descends once per `seq` node and dies on `GE2021` (9,728 instructions).  This
-module briefly carried its own worklist printer, which made TWO printers for one listing format —
-exactly the shape that drifts.  The stack-safe one now lives beside the original in
+`SysProg.prettyAt` descends once per `seq` node and dies on `GE2021` (9,728 instructions).  A
+worklist printer of this module's own would make TWO printers for one listing format — exactly
+the shape that drifts.  The stack-safe one lives beside the original in
 `System/SysProg.lean`, and this is an alias so there is one definition and one place to fix.
 
 `prettyAt` itself is NOT rewritten: `SurfacePPMListing.surfaceListing_demoParallel` pins its
@@ -1047,11 +1039,10 @@ def prettySafe (p : SysProg) : String := p.prettySafe
 
 /-- **THE WHOLE ARTIFACT, RE-PRINTED** — `params`, `witness`, every gadget block, then the program.
 
-**THIS EXISTS BECAUSE THE ROUND-TRIP USED TO COVER ONLY THE PROGRAM.**  `#sys_roundtrip` compared
-`prettySafe f.body` against the file's body lines, so a reader that dropped a gadget block entirely
-would still have passed: the gadget lines were simply not in either side of the comparison.  That is
-the same shape as the PPM finding where *"every line after a gadget call vanished, all fourteen
-artifacts silently lost lines, and the emitter's gate could not see it"*.  The fidelity check has to
+**This exists so the round-trip covers more than the program.**  A `#sys_roundtrip` that compared
+only `prettySafe f.body` against the file's body lines would pass a reader that dropped a gadget
+block entirely: the gadget lines would not be in either side of the comparison — the same shape as
+a PPM emitter's gate that cannot see lines vanishing after a gadget call.  The fidelity check has to
 see every line the file has, so it prints every line the file has.
 
 The section order here IS the order `readSections` accepts, and that is not a coincidence — one

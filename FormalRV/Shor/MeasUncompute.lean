@@ -166,7 +166,7 @@ theorem toffoli_optLookupAdd (w W : Nat) (T : Nat → Nat) (bits q_start : Nat) 
   rw [show 7 * w * 2 ^ w + 14 * bits + 0 = (w * 2 ^ w + 2 * bits) * 7 by ring,
       Nat.mul_div_cancel _ (by norm_num)]
 
-/-! ## The babbush2018 unary-iteration QROM — `2^w − 1` Toffolis, NO black box.
+/-! ## The babbush2018 unary-iteration QROM — `2^w − 1` Toffolis, no black box.
 
 Babbush et al. (arXiv:1805.03662, §III.A "Unary Iteration", §III.C "QROM"): build the
 one-hot index indicators by MERGING adjacent ANDs (representative-reuse), giving exactly

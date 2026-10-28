@@ -137,7 +137,7 @@ def gidney_adder_forward_faithful_full_reverse : Nat → Gate
   | n + 2   => Gate.seq (gidney_adder_bit_step_faithful_last_reverse (n + 1))
                         (gidney_adder_forward_with_propagation_reverse (n + 1))
 
-/-! ## THE adder -/
+/-! ## The adder -/
 
 /-- **Full no-measurement faithful Gidney adder** (`n+2` bits): forward faithful
 cascade ; final-CX cascade ; faithful reverse cascade. Total T-count `14·(n+2)`.
@@ -152,7 +152,7 @@ def gidney_adder_full_faithful_no_measurement : Nat → Gate
 
 /-- **THE canonical, semantically-correct Gidney ripple-carry adder.** Alias for
 `gidney_adder_full_faithful_no_measurement`. This is the adder the Shor cost
-model binds to (`adderToff_eq`) and the canonical name downstream code uses. -/
+model binds to and the canonical name downstream code uses. -/
 def gidney_adder (n : Nat) : Gate := gidney_adder_full_faithful_no_measurement n
 
 /-! ## Patched (carry-clearing) variant

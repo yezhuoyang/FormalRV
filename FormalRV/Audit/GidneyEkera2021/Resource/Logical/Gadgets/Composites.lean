@@ -6,7 +6,7 @@ import FormalRV.QParamSpec.Cost.CostEnvCongr
 
 This module proves the first composite resource columns of the GE2021 lane (§8-§13):
 
-- §8 the `gRunwayAdd` deviation and the retraction of how it was earlier stated, including the point that a
+- §8 the `gRunwayAdd` deviation, including the point that a
   pin on a call cannot witness its callee, which is why the `define` pins of §11a exist
   (`gRunwayAdd_circuit_costs_two_pieceLen_per_piece`);
 - §9 `readout`, with `regWidth` read as `⌈bits/gSep⌉·(pieceLen + 1)` (`regWidth_value`) and its column
@@ -35,27 +35,21 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §8 The `gRunwayAdd` deviation — and the retraction of how it was previously stated
+/-! ## §8 The `gRunwayAdd` deviation
 
-**THIS SECTION USED TO ASSERT A REFUTATION THAT THE ARTIFACT DOES NOT SUPPORT, AND IS
-RETRACTED.**  It read: *"`GE2021.prog` §R now carries the PAPER'S OWN ESTIMATOR as the runway
-adder's `resource` line — `estimate_costs.py:291`'s `adder_depth = piece_len*2 - 1` … The parsed
-line now reads `toffRunwayAdd = pieceCount · (2·pieceLen − 1)` = 10"*, and concluded that the two
-halves differ.  **`GE2021.prog` has never said that.**  `define toffRelocAdder(n) = 2*n` is
-byte-identical in every commit that has ever contained the file (checked `0de05736`, `cfd8a11d`,
-`f8fc96b8`, `2b611376`, `1b2f78bd`, HEAD), so
+**THE TWO HALVES AGREE.**  `GE2021.prog`'s runway-adder `resource` line is not the paper's own
+estimator (`estimate_costs.py:291`'s `adder_depth = piece_len*2 - 1`, which would read
+`toffRunwayAdd = pieceCount · (2·pieceLen − 1)` = 10): `define toffRelocAdder(n) = 2*n`, so
 
     toffRunwayAdd(8, 4, 3) = pieceCount(8, 4) · toffRelocAdder(3) = 2 · 6 = 12
 
-— which is exactly what `gRunwayAdd_circuit_costs_two_pieceLen_per_piece` pins the CIRCUIT at.  The
-two halves AGREE, and §11 below proves the column parametrically.
+— which is exactly what `gRunwayAdd_circuit_costs_two_pieceLen_per_piece` pins the CIRCUIT at.
+§11 below proves the column parametrically.
 
-**AND THE TRIPWIRE THAT WAS SUPPOSED TO CATCH THIS COULD NOT.**  The retracted text said *"if a
-later edit quietly restores `2*pieceLen`, this line breaks"* about
-`gRunwayAdd_resource_toffoli_is_the_parse` — but that theorem pins only the
-`.app "toffRunwayAdd" […]` HEAD, which no edit to the `define` it names can move.  **A PIN ON A CALL
-CANNOT WITNESS ITS CALLEE.**  §11a's `toffRelocAdder_lookup` / `cliffRelocAdder_lookup` are the pins
-that can, and they are `rfl` against `geDefs`.
+**A PIN ON A CALL CANNOT WITNESS ITS CALLEE.**  `gRunwayAdd_resource_toffoli_is_the_parse` pins only
+the `.app "toffRunwayAdd" […]` HEAD, which no edit to the `define` it names can move.  §11a's
+`toffRelocAdder_lookup` / `cliffRelocAdder_lookup` are the pins that can, and they are `rfl` against
+`geDefs`.
 
 ## §8a THE MEASUREMENT, ON THE CIRCUIT RAIL
 
@@ -66,12 +60,11 @@ At `bits = 8, gSep = 4, pieceLen = 3, runBase = 0` (so `pieceCount = 2`):
 
 `12 = pieceCount · 2 · pieceLen`, and the parsed line reads the SAME 12.
 
-## §8b THE FAITHFULNESS GAP IS STILL REAL — IT IS JUST NOT AN INTERNAL CONTRADICTION
+## §8b THE FAITHFULNESS GAP IS REAL — IT IS NOT AN INTERNAL CONTRADICTION
 
-WHAT SURVIVES THE RETRACTION IS THE ATTRIBUTION LADDER, WHICH WAS NEVER ABOUT OUR TWO HALVES: it
-is about ours versus the SCRIPT's.  `estimate_costs.py:291` writes `adder_depth = piece_len*2 - 1`
-and `:301` uses it as a per-piece Toffoli count; our adder emits `2·pieceLen`.  **Ours is bigger by
-one per piece.**  The rungs:
+THE ATTRIBUTION LADDER IS NOT ABOUT OUR TWO HALVES: it is about ours versus the SCRIPT's.
+`estimate_costs.py:291` writes `adder_depth = piece_len*2 - 1` and `:301` uses it as a per-piece
+Toffoli count; our adder emits `2·pieceLen`.  **Ours is bigger by one per piece.**  The rungs:
 
 * **wrong section?** No — the formula is cited by SCRIPT LINE NUMBER (`estimate_costs.py:291`,
   `:301`), which cannot be renumbered by a published-vs-arXiv difference.
@@ -94,7 +87,7 @@ RSA-2048 point.  The lookup-addition COUNT gap recorded at `toffLaChain` in the 
 drifting one (1.0181 at `pieceCount = 2`, 1.0540 at `pieceCount = 4`) and has a completely different
 cause.  A single percentage at a single width would have merged them.
 
-## §8c WHY THE LINE IS **NOT** REWRITTEN TO `2*pieceLen − 1` IN THIS PASS — SAID, NOT HIDDEN
+## §8c WHY THE LINE IS **NOT** `2*pieceLen − 1` — SAID, NOT HIDDEN
 
 The `.prog`'s line transcribes OUR circuit, so §11's column proves SELF-CONSISTENCY and carries no
 faithfulness information; that is stated here rather than left for a reader to infer from a green
@@ -106,7 +99,7 @@ build.  Making the line faithful is the one-line edit `toffRelocAdder(n) = 2*n -
   columns are not yet proved and so cannot be re-measured against the change.
 
 A resource pass that silently made that edit would be changing four unproved lines under cover of
-one proved one.  **REPORTED, NOT BODGED.** -/
+one proved one. -/
 
 /-- **WHAT THE CIRCUIT COSTS** — the elaboration of the real parse, by the frozen leaf costs. -/
 theorem gRunwayAdd_circuit_costs_two_pieceLen_per_piece :
@@ -122,28 +115,26 @@ theorem relocAdder_circuit_costs_two_n :
       (elabAt geGadgets [] 20 [] (Circ.call "relocAdder" [.lit 3, .lit 0, .lit 20] MapExpr.idM))
       = some { t := 42, toff := 6, cliff := 12 } := rfl
 
-/-- **AND THE PARSED LINE NOW DEMANDS 10, NOT 12.**  The `resource` block's `toffoli` entry is
-the `.app "toffRunwayAdd" […]` call, so it did not move when §R rewrote the `define`; what moved is
-what that call MEANS.  This pin is what makes the refutation reproducible: if a later edit quietly
-restores `2*pieceLen`, this line breaks. -/
+/-- **THE PARSED LINE'S HEAD.**  The `resource` block's `toffoli` entry is the
+`.app "toffRunwayAdd" […]` call.  This pins only that HEAD, not the `define` it names, which reads
+`12` here (§8); §11a's `toffRelocAdder_lookup` pins the `define`. -/
 theorem gRunwayAdd_resource_toffoli_is_the_parse :
     geRunwayAddReq.resource.lookup ResKey.toffoli =
       some (.app "toffRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen"]) := rfl
 
-/-! ## §9 `readout` — the column the missing division bridge used to block
+/-! ## §9 `readout` — the column through the integer-division bridge
 
-The previous pass recorded `readout` as *"blocked on a missing rail lemma, not on effort"*: its
-`meas` entry is `.app "regWidth" [bits, gSep, pieceLen]`, which unfolds through `pieceCount` to
-`ceilDiv`, i.e. to `//` inside `SExpr.evalF` — and `QParamEval.lean` had no ℂ→ℕ bridge for integer
-division, only `evalF_shr_nat`'s `2^i` special case.  It has one now (`evalF_fdiv_nat`), and this
-is the first column through it.
+`readout`'s `meas` entry is `.app "regWidth" [bits, gSep, pieceLen]`, which unfolds through
+`pieceCount` to `ceilDiv`, i.e. to `//` inside `SExpr.evalF`.  `QParamEval.lean`'s ℂ→ℕ bridge for
+integer division is `evalF_fdiv_nat` (beyond `evalF_shr_nat`'s `2^i` special case), and this is
+the first column through it.
 
 THE TWO SIDES MEET ON A DIVISION THEY COMPUTE DIFFERENTLY, WHICH IS THE POINT.  The CIRCUIT's
 loop bound is a `GExpr` and divides in ℕ outright; the SPEC's `meas` entry is an `SExpr` and
-divides through `Int.fdiv` in ℂ.  The column is exactly the claim that the two agree, and before
-`evalF_fdiv_nat` there was no term in the tree that could say so. -/
+divides through `Int.fdiv` in ℂ.  The column is exactly the claim that the two agree, and
+`evalF_fdiv_nat` is the term in the tree that says so. -/
 
-/-! ### §9a THE `define` LOOKUPS — `rfl` against `geDefs`, and the unfold rules -/
+/-! ### §9a The `define` lookups — `rfl` against `geDefs`, and the unfold rules -/
 
 theorem ceilDiv_lookup :
     geDefs.find? (fun p => p.1 == "ceilDiv")
@@ -165,7 +156,7 @@ theorem regWidth_lookup :
                                   (.add (.var "pieceLen") (.lit 1)) }) := rfl
 
 /-- The `.app` arm at a TWO-parameter `define`.  `conv_lhs`: a bare `rw` matches the RIGHT-hand
-side first (`Corpus/Rail.lean` §3, trap 3). -/
+side first (`FormalRV/QParamSpec/Basis/Rail.lean` §3, trap 3). -/
 theorem evalF_app2_unfold (nm p1 p2 : String) (bd : SExpr)
     (hlk : geDefs.find? (fun q => q.1 == nm) = some (nm, { params := [p1, p2], body := bd }))
     (F : Nat) (c : Ctx) (A B : SExpr) :
@@ -387,7 +378,7 @@ FOUR LEVELS OF CALL, AND NOT ONE NEW RULE.  `gRunwayAdd` → `relocAdder` → `r
 `relocUmaChainRev` → `cuccaroMAJ` / `cuccaroUMA`.  The whole descent is
 `Grover.cost_call_forRange_const` (three times), `Core.Ledger.elab_ite_any` (twice, for the `k = 0`
 head branch), `Grover.cost_seq` (once) and `elab_call_idM` — every one of them already in the tree,
-and every one of them already used in exactly this shape by `Audit/CainXu2026/ResourceProof.lean`
+and every one of them already used in exactly this shape by `FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean`
 §12, whose `.prog` carries the SAME five gadget bodies.  The bodies were MEASURED equal, not
 assumed: §11b's `*_defines` are `rfl` against `geGadgets`, and had `GE2021.prog` drifted from
 `Arithmetic/` by so much as an argument order they would not close.
@@ -523,7 +514,7 @@ theorem gRunwayAdd_defines :
               (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §11c THE COST WITNESSES — read off the FROZEN leaf costs
+/-! ### §11c The cost witnesses — read off the frozen leaf costs
 
 `xCtrlCost 1 = some { cliff := 1 }` (a `CX`) and `Circ.costN? 0 … (.CCX _ _ _) = some { t := 7,
 toff := 1 }`, so a Cuccaro block (`CX ; CX ; CCX`) is `{ t := 7, toff := 1, cliff := 2 }` and an
@@ -541,7 +532,7 @@ nonlinear `omega` that would not go through. -/
 def runwayAddCost (pc pl : Nat) : Cost :=
   { t := pc * (14 * pl), toff := pc * (2 * pl), cliff := pc * (4 * pl) }
 
-/-! ### §11d THE PRICING LEMMAS — on the ELABORATED CALL, four levels down -/
+/-! ### §11d The pricing lemmas — on the elaborated call, four levels down -/
 
 theorem cuccaroMAJ_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (aE bE cinE : GExpr) (m : MapExpr) (hm : m.isId = true) :
@@ -721,7 +712,7 @@ theorem gRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, runwayAddCost, relocAdderCost, Cost.mk.injEq]
   and_intros <;> trivial
 
-/-! ### §11e THE SPEC HALF — a `.app` INSIDE a `.app`, over the division bridge
+/-! ### §11e The spec half — a `.app` inside a `.app`, over the division bridge
 
 ONE PROOF, TWO KEYS.  `toffRunwayAdd` and `cliffRunwayAdd` have the SAME body up to the name of
 the inner `define` and its coefficient, so the value lemma is parametric in both and the `toffoli`
@@ -729,7 +720,7 @@ and `clifford` entries are two instantiations.  Writing it twice would have been
 the fuel bookkeeping wrong. -/
 
 /-- The `.app` arm at a ONE-parameter `define`.  `conv_lhs`: a bare `rw` matches the RIGHT-hand
-side first (`Corpus/Rail.lean` §3, trap 3). -/
+side first (`FormalRV/QParamSpec/Basis/Rail.lean` §3, trap 3). -/
 theorem evalF_app1_unfold (nm p1 : String) (bd : SExpr)
     (hlk : geDefs.find? (fun q => q.1 == nm) = some (nm, { params := [p1], body := bd }))
     (F : Nat) (c : Ctx) (A : SExpr) :

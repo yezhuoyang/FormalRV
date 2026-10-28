@@ -17,9 +17,10 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xvi — case-2 TT no-op via reusable helpers
+/-! ## Case-2 TT no-op via reusable helpers
 
-Validation of the R7d^xv abstraction toolkit. The case-2 gate
+Validation of the reusable abstraction toolkit
+(`ReusableGuardAndCase1Unified`). The case-2 gate
 X-conjugates on b0Idx (rather than b1Idx like case 1). For TT
 input, after the b0 X-normalization makes b0 internally false,
 the CCX guard is `false ∧ true = false`, so the inner C1-M-C2
@@ -29,7 +30,7 @@ uses ALL FOUR reusable helpers (`ccx_guard_false_noop`,
 needing per-position dispatch. -/
 
 /-- **Case-2 no-op state_eq on (T, T) input** — validation theorem
-for the R7d^xv reusable abstraction toolkit. -/
+for the reusable abstraction toolkit. -/
 theorem toyWindow2Case2Gate_state_eq_TT_noop
     (bits N a k acc flagIdx b0Idx b1Idx : Nat)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N)

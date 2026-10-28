@@ -105,7 +105,7 @@ def HBandUniform : Prop :=
       c_eval CH (pureOf dim (fun _ => false))
         = superOf dim (Finset.range (2 ^ n)) (L2.uniformAmp n) (bandAssign 0 n)
 
-/-! ### ✅ PIECE 1 IS **NOT** OWED — it is `Ex1_ParallelH` plus a three-lemma bridge.
+/-! ### ✅ piece 1 is not owed — it is `Ex1_ParallelH` plus a three-lemma bridge.
 
 `FormalRV/QParam/Ex1_ParallelH.lean` already proves the H-band's lowering (`toBaseCom_unrollAsc_H`)
 and its action on `|0…0⟩⟨0…0|` (`hBandCom_makes_uniform`), ∀-parametrically.  What was missing is
@@ -194,10 +194,8 @@ Everything else is LANDED and used directly:
 The band-layout side conditions are DISCHARGED from `GroverW`, not assumed: `rec + n + n ≤ dim`
 is `GroverW.hdim` verbatim, and `s < 2^n` is `GroverW.hs`.
 
-The separation `n ≤ rec` used to be derived here from `hanc`/`hrec` and handed to the read
-lemma.  It is gone: the record band now sits at `rec + n`, so the separation the lemma actually
-needs is `n ≤ rec + n`, which holds for every `rec`.  Deriving it would have been ceremony around
-a hypothesis no instantiation could fail. -/
+The record band sits at `rec + n`, so the separation the read lemma needs is `n ≤ rec + n`,
+which holds for every `rec`; no separation is derived from `hanc`/`hrec`. -/
 theorem grover_S_of_pieces (h1 : HBandUniform) (h2 : LoopIsIterate) : grover_S := by
   intro dim env _hW C hC n k s anc rec henv hw
   subst henv
@@ -231,7 +229,7 @@ theorem grover_S_of_loop (h2 : LoopIsIterate) : grover_S :=
 
 #print axioms grover_S_of_loop
 
-/-! ## §4.  THE OWED PIECES ARE NOT VACUOUS — piece 2's `∃ G` interface IS met by the real gadget
+/-! ## §4.  The owed pieces are not vacuous — piece 2's `∃ G` interface is met by the real gadget
 
 `L2.mcz_l1Step` produces exactly an `L1Step G 0 n s` from the `mcz` gadget's OWN lowering, at every
 `n ≥ 2`.  So the only thing `LoopIsIterate` adds beyond what is already proved is

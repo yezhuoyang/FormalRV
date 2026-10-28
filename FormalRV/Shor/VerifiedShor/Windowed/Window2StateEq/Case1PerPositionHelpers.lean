@@ -17,9 +17,10 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### R7d^xi: case-1 per-position helpers (continued)
+/-! ### Case-1 per-position helpers (continued)
 
-Following the case-3 skeleton (R7d^v–R7d^ix), case 1 needs analogous
+Following the case-3 skeleton (the case-3 per-position helpers in
+`Window2Gates`), case 1 needs analogous
 per-position helpers.  Most adaptations require only that we add an
 outer `Gate.applyNat_X` peel layer (for the X2 = `Gate.X b1Idx` applied
 last) and handle the X1 = `Gate.X b1Idx` applied first.  For positions
@@ -157,7 +158,7 @@ theorem toyWindow2Case1Gate_readBit
   have h_bit := cuccaro_read_val_eq_implies_bits_match bits 2 0 _ h_zero_lt h_rd i hi
   rw [h_bit, Nat.zero_testBit]
 
-/-! ### R7d^xi^b — case-1 b1Idx preservation
+/-! ### Case-1 b1Idx preservation
 
 The case-1 gate's outer X-flip layers (X b1Idx applied first AND last)
 make the b1Idx-preservation proof more subtle than the case-3 analog.
@@ -174,7 +175,7 @@ We use a layered peel-and-prove pattern:
 
 The key trick is `set state := (CCX ∘ X) input`-style abstraction
 before invoking the commute lemma — this avoids the unification
-failures from R7d^xi. -/
+failures a direct invocation runs into. -/
 
 /-- Case-1 preserves the value `false` at the window-1 bit position
 `b1Idx`. The X-flips give net !(!false) = false. -/

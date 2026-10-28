@@ -87,7 +87,7 @@ theorem control_X_ne_X : (control 0 (X 1) : BaseUCom 2) ≠ X 1 := by
 theorem control_CNOT_eq_CCX (q m n : Nat) :
     (control q (CNOT m n) : BaseUCom 8) = CCX q m n := control_CNOT q m n
 
-/-! ## §3 — the falsification witness: control ON a support wire
+/-! ## §3 — the falsification witness: control on a support wire
 
 The adequacy formula
 `uc_eval (control q u) = pad_u q proj0 + pad_u q proj1 * uc_eval u`

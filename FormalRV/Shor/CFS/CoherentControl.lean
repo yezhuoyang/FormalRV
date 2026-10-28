@@ -165,7 +165,7 @@ theorem controlGate_tcount (flag anc : Nat) :
       simp only [controlGate, Gate.tcount, controlTcount,
         controlGate_tcount flag anc g₁, controlGate_tcount flag anc g₂]
 
-/-! ## The coherent-control primitive passes the VERIFIER gate (axiom-clean). -/
+/-! ## The coherent-control primitive passes the verifier gate (axiom-clean). -/
 
 #verify_clean wellTyped_avoids
 #verify_clean applyNat_avoids

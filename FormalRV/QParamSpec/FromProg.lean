@@ -19,7 +19,7 @@ open Lean Lean.Elab
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl)
 
-/-! ## §1. REFLECTION — the parsed AST, back into a Lean term.
+/-! ## §1. Reflection — the parsed AST, back into a Lean term.
 
 These four instances are the trusted core.  Each is one line per constructor, matching
 `GateLang.lean`'s inductives exactly; a constructor added there without a line here is a
@@ -83,7 +83,7 @@ instance : ToExpr GadgetDef where
   toExpr := gadgetDefToExpr
   toTypeExpr := mkConst ``GadgetDef
 
-/-! ### The SPEC side — same discipline, one line per constructor.
+/-! ### The spec side — same discipline, one line per constructor.
 
 `GExpr` IS REUSED AS THE ARITHMETIC LEAF, so `SProp.cmp` goes through the `ToExpr GExpr` instance
 above rather than through a second expression reflector.  That reuse is why adding the spec column
@@ -140,7 +140,7 @@ def elabProgDef : CommandElab := fun stx => do
             -- `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
             --   then fail with "Failed to find LCNF signature", and every consumer gets dragged
-            --   into `noncomputable`.  `FormalRV/QParamSpec/Core/WireCensus.lean` is where that surfaced.
+            --   into `noncomputable`.
             Lean.addAndCompile (.defnDecl {
               name        := (← getCurrNamespace) ++ nm.getId
               levelParams := []
@@ -174,7 +174,7 @@ def elabProgEnv : CommandElab := fun stx => do
             -- `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
             --   then fail with "Failed to find LCNF signature", and every consumer gets dragged
-            --   into `noncomputable`.  `FormalRV/QParamSpec/Core/WireCensus.lean` is where that surfaced.
+            --   into `noncomputable`.
             Lean.addAndCompile (.defnDecl {
               name        := (← getCurrNamespace) ++ nm.getId
               levelParams := []

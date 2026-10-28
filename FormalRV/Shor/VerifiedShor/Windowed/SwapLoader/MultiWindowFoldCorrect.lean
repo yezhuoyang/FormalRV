@@ -22,7 +22,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xxvi — multi-window selected-add fold correctness
+/-! ## Multi-window selected-add fold correctness
 
 Closes the multi-window correctness theorem: the sequence of
 `windowed2SelectedAddGate` applications implements the iterated
@@ -105,7 +105,7 @@ theorem toyWindowed2SelectedAddGate_correct_prefix
           h_distinct_b0_b0 h_distinct_b0_b1 h_distinct_b1_b0 h_distinct_b1_b1]
     rw [windowedStepSpecIter2_succ]
 
-/-- **R7d^xxvi — toy multi-window selected-add correctness.**
+/-- **Toy multi-window selected-add correctness.**
 
 The full `numWin`-window selected-add fold (applying the toy
 implementation's selected-add gate at each window index `0, …, numWin
@@ -149,7 +149,7 @@ theorem toyWindowed2SelectedAddGate_correct
     h_hi0 h_hi1 h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag
     h_distinct_b0_b0 h_distinct_b0_b1 h_distinct_b1_b0 h_distinct_b1_b1
 
-/-! ## Phase R7d^xxvii — arithmetic aggregation
+/-! ## Arithmetic aggregation
 
 Pure arithmetic stack connecting `windowedStepSpecIter2` to modular
 multiplication semantics:
@@ -286,8 +286,9 @@ theorem cuccaro_target_val_windowed2Input_bounded
 
 /-- **Circuit-facing corollary.** The full multi-window selected-add
 target accumulator implements `(acc + a * x) % N` where `x` is the
-window-encoded multiplier. Composes the per-tick R7d^xxvi correctness
-with the arithmetic aggregation. -/
+window-encoded multiplier. Composes the multi-window selected-add
+correctness (`toyWindowed2SelectedAddGate_correct`) with the arithmetic
+aggregation. -/
 theorem toyWindowed2SelectedAddGate_target_mul_correct
     (bits N a flagIdx numWin acc : Nat)
     (b0Idx b1Idx : Nat → Nat) (b0 b1 : Nat → Bool)

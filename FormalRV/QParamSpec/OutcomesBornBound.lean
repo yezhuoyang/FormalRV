@@ -103,7 +103,7 @@ theorem none_outcomes_carries_no_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (dim
 
 /-! ## §3  The missing composition rule — the `Pr[P] ≥ β` shape
 
-`Audit/DeterministicOutcomes.lean` supplies the `= 1` shape and says, in its own header, that the
+`FormalRV/Audit/Semantic/Shared/Readout/Outcomes/DeterministicOutcomes.lean` supplies the `= 1` shape and says, in its own header, that the
 `≥` shape has nothing.  This is the `≥` shape, derived from `eventProb`'s definition and nothing
 else: `eventProb` is a sum of Born reads filtered by the predicate, so ANY finite set of record
 values the predicate accepts lower-bounds it by its own mass.

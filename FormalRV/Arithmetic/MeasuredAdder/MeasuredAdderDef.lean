@@ -337,7 +337,7 @@ theorem gidneyMeasFullReverse_carry_clear
     rw [(gidneyMeasPropReverse_carry (n + 1) _ (n + 1)).2 (le_refl _),
         gidneyMeasLastReverse_eq, update_eq]
 
-/-! ## §6. THE measured adder. -/
+/-! ## §6. The measured adder. -/
 
 /-- **The measured Gidney ripple-carry adder** (`n`-bit, `n` Toffoli): the faithful
 forward carry sweep, the sum-stamping final-CX cascade, then the MEASURED reverse
@@ -792,7 +792,7 @@ theorem ctrlMaskRead_eq_adder_input
     unfold adder_input_F carry_idx
     rw [show (3 * j + 2) % 3 = 2 by omega]
 
-/-! ## §12. THE controlled measured Gidney adder. -/
+/-! ## §12. The controlled measured Gidney adder. -/
 
 /-- **The faithful controlled measured Gidney adder** (`2n` Toffoli).  The control
 qubit lives at index `ctrl` (placed above the adder block) and the addend `a`

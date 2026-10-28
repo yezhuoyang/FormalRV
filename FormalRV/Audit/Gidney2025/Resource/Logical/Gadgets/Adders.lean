@@ -747,7 +747,7 @@ theorem gCliffU2Step_lookup :
                  (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW")))]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §14c THE CONTEXT — `n`, `cl` and `modulus`, the three names both lines mention -/
+/-! ### §14c The context — `n`, `cl` and `modulus`, the three names both lines mention -/
 
 noncomputable def gCtxL2 (dim n cl md : Nat) : Ctx :=
   ctxOf gTopReq dim [("n", n), ("cl", cl), ("modulus", md)]

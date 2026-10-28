@@ -37,7 +37,7 @@ open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder
 
-/-! ## §8 THE ROW -/
+/-! ## §8 The row -/
 
 /-- the eight statements after the prefix -/
 noncomputable def suffix (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) :

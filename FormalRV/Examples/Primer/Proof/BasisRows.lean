@@ -1,0 +1,618 @@
+import FormalRV.QParamSpec.QParam.QParamFromProg
+import FormalRV.QParamSpec.FromProg
+import FormalRV.QParamSpec.QParam.QParamMeaning
+-- THE ONE PROOF PATH.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
+-- NOT here — a row that re-derives them is building a second rail.
+import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.QParamSpec.Basis.AscProductBasis
+-- §15's RELEASE row.  The release calculus (`ZeroAt`) is BUILT and must not be re-derived;
+-- `zeroAt_mzInto_cell` is its surface-syntax arm, and `mz` is the corpus's first consumer of it.
+import FormalRV.Examples.MeasAdder.Ancilla
+-- for `controlled_Rz_acts_on_basis_correct` — `rungCell` (§14) is a CONTROLLED phase, and the
+-- lowering emits `BaseUCom.controlled_Rz` definitionally (`GateLangLower.lean:133`).
+import FormalRV.QPE.ControlledGates
+
+/-!
+# Primer rows: the bindings and the basis rows
+
+This part parses `primer.prog` into the gadget environment `primerGadgets`, its spec blocks and its
+`define` table `primerDefs`, pins the parsed shapes by `rfl`, and joins the corpus `Circ` to the
+lowering through `elabAt` (`probe_elab`, `probe_lower`). It proves the first corpus row
+`probe_meets_its_spec` and the basis rows `deferMz_correct`, `qubitSwap_correct` and `maj_correct`, the
+last of which reads a `define` (`maj3_value`).
+-/
+
+open FormalRV.QParamSpec.BasisZeroAt
+
+namespace FormalRV.QParamSpec.CorpusPrimer
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParamSpec.BasisRail
+
+/-! ## §1 The program half — the corpus's gadgets, as `GadgetDef`s
+
+`prog_env`, not `prog_def`: `primer.prog` is a LIBRARY — it declares twelve gadgets and no
+`program` section, which `GRAMMAR.md` explicitly sanctions ("Shared cells belong in
+`primer.prog`, which every other file `use`s"). `prog_def` would have nothing to name. -/
+
+prog_env primerGadgets from "FormalRV/Examples/Primer/primer.prog"
+
+/-! ## §2 The spec half — the corpus's blocks, as `SpecBlock`s
+
+Read by `qparmspec_def` through `QParamParser`, which resolves the `define` table (`bit`, `delta`,
+`popCountBelow`, `maj3`, `hIter`, `djF`) that the program reader deliberately does not read. -/
+
+qparmspec_def probeReq  from "FormalRV/Examples/Primer/primer.prog" for "probe"
+qparmspec_defs primerDefs from "FormalRV/Examples/Primer/primer.prog"
+
+/-! ## §3 The first pins — the corpus is really what these constants say
+
+`rfl`, so a drifting `.prog` moves these and not merely a comment. -/
+
+/-- **`probe`'s BODY IS `CX(0,1)` — from the FILE, not from a Lean `def`.**
+
+`GRAMMAR.md`'s primer writes `gadget probe[q: 2](): CX(0, 1)`, and `primerGadgets` is the
+`prog_env` PARSE of that file, so this `rfl` says the corpus term and the Lean term are one object.
+Edit the `.prog` and this line moves. -/
+theorem probe_body :
+    (primerGadgets.find? (fun d => d.name == "probe")).map GadgetDef.body
+      = some (Circ.CX (.lit 0) (.lit 1)) := rfl
+
+/-! ### §3b The spec side, pinned the same way
+
+Each of these is `rfl` against the `qparmspec_def` constant, so it states what the FILE says.  They
+are the shape the proof of `probe` has to hit, fixed before the proof is attempted — a proof written
+against a remembered shape is a proof of the wrong thing. -/
+
+/-- `probe` opens with `∀ u < 2 . ∀ v < 2 .`, and BOTH binders are carried.
+
+`specTriple` reads `binders`, so the block means every `u, v < 2`, not only its `u = v = 0`
+instance.  60 of the corpus's 75 blocks open with a binder. -/
+theorem probe_binders :
+    probeReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
+
+/-- The precondition is `1 < dim` — the only thing the cell needs. -/
+theorem probe_requires :
+    probeReq.requires = SProp'.cmp .lt (.lit 1) (.var "dim") := rfl
+
+/-- **`assumes` IS `|u⟩_q[0] ⊗ |v⟩_q[1]`** — a TENSOR of two single-wire `ketE` writers. -/
+theorem probe_assumes :
+    probeReq.assumes
+      = some { ket := .w (.tensor (.ketE (.var "u") (.one .q (.lit 0)))
+                                  (.ketE (.var "v") (.one .q (.lit 1)))) } := rfl
+
+/-- **`ensures` IS `|u⟩_q[0] ⊗ |u ⊕ v⟩_q[1]`** — the CNOT's basis action, as the file writes it.
+
+It is a bare WRITER, so `specTriple` takes the `satisfiesWriter` branch: the obligation is that
+the output state is STABILISED by this band's projector, and `satisfiesWriter_of_support` reduces
+that to one-sided support plus Hermiticity. -/
+theorem probe_ensures :
+    probeReq.ensures
+      = some { ket := .w (.tensor (.ketE (.var "u") (.one .q (.lit 0)))
+                                  (.ketE (.xor (.var "u") (.var "v")) (.one .q (.lit 1)))) } := rfl
+
+/-- …and therefore the `ensures` really is a writer, so the branch above is the one that fires. -/
+theorem probe_ensures_is_a_writer :
+    (probeReq.ensures.bind FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome = true :=
+  rfl
+
+/-! ## §4 The join to the old design — corpus `Circ` ⟶ `elabAt` ⟶ `BaseCom`
+
+**`specTriple` TAKES A `BaseCom dim`, AND THE CORPUS GIVES A `Circ`.**  Every corpus proof has to
+cross that join, and it is the SAME join the shipped lanes cross (`FormalRV.Examples.DJ.Spec.djOracle_lower_eq` is the
+model): elaborate the parametric term against its `GadgetEnv`, then lower the ground result.
+
+Pinned here rather than assumed, because both halves can fail silently: `elabAt` returns a `Circ`
+whatever happens (a stuck `.call` is still a `Circ`), and `toBaseCom` returns an `Option` whose
+`none` a lane could carry unnoticed — `tobaseCom-refuses-call-transport-vacuous` is that shape.
+
+MEASURED (`#eval`, before writing this): `elabAt primerGadgets [] 8 [] (call "probe" [] id)`
+reduces to `Circ.CX (.lit 0) (.lit 1)` and `isGround` is `true`. -/
+
+/-- **THE CORPUS'S `probe`, ELABORATED, IS `CX(0,1)` — GROUND.**  `rfl`: the gadget environment
+    is the `prog_env` parse, so this says the FILE's cell inlines to that term. -/
+theorem probe_elab (env : VarEnv) :
+    FormalRV.QParam.elabAt primerGadgets [] 8 env (Circ.call "probe" [] MapExpr.idM)
+      = Circ.CX (.lit 0) (.lit 1) := rfl
+
+/-- **…AND IT LOWERS.**  The `Option` is `some`, so the obligation is about a REAL circuit —
+    the anti-vacuity `LoweringCert` D1 exists to force. -/
+theorem probe_lower (dim : Nat) (env : VarEnv) (off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] 8 env
+        (Circ.call "probe" [] MapExpr.idM)).toBaseCom [] dim env off
+      = some (Com.embedU (BaseUCom.CNOT (off + 0) (off + 1))) := rfl
+
+/-! ## §5 The first corpus obligation, proved
+
+Everything above this line is a PIN — `rfl` facts about what the file SAYS.  A corpus of pins is
+still the `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape one level up: it proves the
+parse, not the program.  This section is the first place a corpus block is DISCHARGED.
+
+The obligation is `probeReq`'s, verbatim: both binders (`∀ u < 2 . ∀ v < 2 .`), the parsed
+`assumes`, and the parsed `ensures`.  Nothing is restated — `probe_binders`/`probe_assumes`/
+`probe_ensures` are rewritten INTO the goal, so if the `.prog` moves, this proof breaks. -/
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+/-- **`probe` SATISFIES THE SPEC THE FILE WRITES FOR IT.**
+
+The `ensures` is a bare writer, so the branch is `satisfiesWriter`: the output must be STABILISED by
+the band projector of `|u⟩_q[0] ⊗ |u ⊕ v⟩_q[1]`.  `satisfiesWriter_of_support` reduces the two-sided
+statement to one-sided support (the state is a pure outer product, hence Hermitian), and then the
+two cells are discharged independently by `f_to_vec_proj_eq`.
+
+`u ⊕ v` is the file's spelling and `gate_cx_acts_on_basis` produces `xor (f target) (f control)` —
+the OPPOSITE order.  `Nat.testBit_xor` plus `Bool.xor_comm` is the whole reconciliation; `rw` cannot
+do it because the goal holds `Nat.xor` where the lemma holds `^^^`, so it goes through `exact`. -/
+theorem probe_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim) :
+    specTriple probeReq de fuel c dim (Com.embedU (BaseUCom.CNOT 0 1)) := by
+  have h0 : 0 < dim := by omega
+  unfold specTriple
+  rw [probe_binders]
+  intro ju hju jv hjv
+  show (match probeReq.assumes, probeReq.ensures with
+        | some pre, some post => _
+        | _, _ => False)
+  rw [probe_assumes, probe_ensures]
+  simp only [Assertion.asWriter, underBinders, Assertion.toVec]
+  rw [toVec_of_isBasis _ _ _ _ _ (by rfl)]
+  -- name the input assignment
+  set cc := (c.withVar "u" (ju : ℂ)).withVar "v" (jv : ℂ) with hcc
+  set g := basisOf de fuel cc
+      ((Writer.ketE (SExpr.var "u") (Band.one Space.q (SExpr.lit 0))).tensor
+        (Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.lit 1)))) (fun _ => false) with hg
+  -- the channel, on a pure basis state
+  rw [c_eval_embedU_pure]
+  have hact : uc_eval (BaseUCom.CNOT 0 1 : BaseUCom dim) * f_to_vec dim g
+      = f_to_vec dim (update g 1 (xor (g 1) (g 0))) := by
+    rw [← Gate.toUCom_CX dim 0 1]
+    exact gate_cx_acts_on_basis dim 0 1 h0 h1 (by omega) g
+  rw [hact]
+  -- the two wire values of the EVOLVED assignment
+  have hg0 : (update g 1 (xor (g 1) (g 0))) 0 = g 0 := by simp [update]
+  have hg1 : (update g 1 (xor (g 1) (g 0))) 1 = xor (g 1) (g 0) := by simp [update]
+  -- one-sided support, then `satisfiesWriter_of_support` lifts it to the two-sided form
+  refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
+  show Writer.proj de fuel cc dim _ * _ = _
+  rw [writer_tensor_is_mul, writer_ketE_is_padBand, writer_ketE_is_padBand]
+  have hw0 : Band.wires de fuel cc (Band.one Space.q (SExpr.lit 0)) = [0] := by
+    simp [Band.wires, toN, toI, SExpr.evalF]
+  have hw1 : Band.wires de fuel cc (Band.one Space.q (SExpr.lit 1)) = [1] := by
+    simp [Band.wires, toN, toI, SExpr.evalF]
+  rw [hw0, hw1]
+  simp only [padBand, List.zipIdx, List.foldl, one_mul]
+  -- the evolved assignment's two wire values
+  have hgv : g 0 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0
+           ∧ g 1 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "v"))) 0 := by
+    constructor <;> simp [hg, basisOf, writeBits, Band.wires, toN, toI, SExpr.evalF, List.zipIdx, setAt]
+  obtain ⟨hgu, hgvv⟩ := hgv
+  set G := update g 1 (xor (g 1) (g 0)) with hG
+  have e0 : G 0 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0 := by
+    rw [hg0, hgu]
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have e1 : G 1 = Nat.testBit (toN (SExpr.evalF de fuel cc ((SExpr.var "u").xor (SExpr.var "v")))) 0 := by
+    rw [hg1, hgu, hgvv]
+    simp only [SExpr.evalF]
+    rw [rt]
+    exact (Bool.xor_comm _ _).trans (Nat.testBit_xor _ _ _).symm
+  -- each cell's projector fixes the state; then the two compose
+  have p0 : BaseUCom.proj 0 dim (G 0) * f_to_vec dim G = f_to_vec dim G :=
+    f_to_vec_proj_eq dim 0 h0 _ G rfl
+  have p1 : BaseUCom.proj 1 dim (G 1) * f_to_vec dim G = f_to_vec dim G :=
+    f_to_vec_proj_eq dim 1 h1 _ G rfl
+  rw [← e0, ← e1]
+  calc (BaseUCom.proj 0 dim (G 0) * BaseUCom.proj 1 dim (G 1)) * (f_to_vec dim G * (f_to_vec dim G)ᴴ)
+      = BaseUCom.proj 0 dim (G 0) * (BaseUCom.proj 1 dim (G 1) * f_to_vec dim G) * (f_to_vec dim G)ᴴ := by
+        simp [Matrix.mul_assoc]
+    _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
+
+open FormalRV.QParamSpec.QParamSpec.Meaning in
+/-- **THE TWO HALVES MEET.**  The circuit is not named here — it is whatever the CORPUS
+lowers to, and the spec is whatever the CORPUS parses.  This is the shape every remaining row has to
+land in, and it is the join the user named: parametric `Circ` ⟶ `elabAt` ⟶ `BaseCom` ⟶ semantics.
+
+Stated with the lowering as a HYPOTHESIS rather than `probe_lower` inlined, so the `Option` cannot
+be discharged by a `none` slipping through — `tobaseCom-refuses-call-transport-vacuous` is that
+failure, and `probe_lower` is what supplies the `some`. -/
+theorem probe_meets_its_spec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim)
+    (env : VarEnv) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt primerGadgets [] 8 env
+            (Circ.call "probe" [] MapExpr.idM)).toBaseCom [] dim env 0 = some C) :
+    specTriple probeReq de fuel c dim C := by
+  rw [probe_lower] at hC
+  cases hC
+  exact probe_correct de fuel c dim h1
+
+/-! ## §6 The second row — the first chain
+
+`probe` was one gate.  `deferMz` is a CHAIN, and chains are where a per-gadget proof would start
+duplicating.  The rule it needs — `c_eval_cx_basis` — does NOT live here: it lives in
+`FormalRV.QParamSpec.BasisRail` as a two-line corollary of `c_eval_pure_of_basis_action`, so that
+`MAJ`'s Toffoli and every adder cell downstream reuse the same theorem rather than a sibling of it.
+
+`deferMz` is also the first row whose wires are PARAMETRIC — `q[a]`, `q[w]`, not `q[0]`, `q[1]`.
+The hypotheses below are exactly the block's own `requires` (`a ≠ w ∧ a < dim ∧ w < dim`); nothing
+stronger is assumed, and `hA`/`hW` merely NAME what the context reads those two variables as. -/
+
+qparmspec_def deferMzReq from "FormalRV/Examples/Primer/primer.prog" for "deferMz"
+
+/-- **`deferMz` LOWERS TO TWO CNOTs** — `Com.useq`, from the corpus's `CX(a,w); CX(w,a)`. -/
+theorem deferMz_lower (dim A W off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] 8 [("a",A),("w",W)]
+        (Circ.call "deferMz" [GExpr.var "a", GExpr.var "w"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("w",W)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (off+A) (off+W)))
+                       (Com.embedU (BaseUCom.CNOT (off+W) (off+A)))) := rfl
+
+/-! ### §6b the parsed spec, pinned -/
+
+theorem deferMz_binders : deferMzReq.binders = [("v", some (.lit 2))] := rfl
+theorem deferMz_assumes : deferMzReq.assumes
+    = some { ket := .w (.tensor (.ketE (.var "v") (.one .q (.var "a")))
+                                (.ketConst false (.one .q (.var "w")))) } := rfl
+theorem deferMz_ensures : deferMzReq.ensures
+    = some { ket := .w (.tensor (.ketConst false (.one .q (.var "a")))
+                                (.ketE (.var "v") (.one .q (.var "w")))) } := rfl
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+/-- **`deferMz` MOVES THE BIT AND CLEARS THE SOURCE** — `|v⟩_q[a] ⊗ |0⟩_q[w]` becomes
+`|0⟩_q[a] ⊗ |v⟩_q[w]`, which is the corpus's own `ensures`, rewritten into the goal.
+
+The two CNOTs are applied in order through `c_eval_cx_basis`; the middle assignment `f1` has BOTH
+wires holding `v`, and the second CNOT is what clears `a`.  That `xor v v = false` step is the whole
+content of the gadget, and it is where a wrong gate order would be caught. -/
+theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
+    (hA : ∀ z : ℂ, toN (SExpr.evalF de fuel (c.withVar "v" z) (SExpr.var "a")) = A)
+    (hW : ∀ z : ℂ, toN (SExpr.evalF de fuel (c.withVar "v" z) (SExpr.var "w")) = W)
+    (hAd : A < dim) (hWd : W < dim) (hne : A ≠ W) :
+    specTriple deferMzReq de fuel c dim
+      (Com.useq (Com.embedU (BaseUCom.CNOT A W)) (Com.embedU (BaseUCom.CNOT W A))) := by
+  refine specTriple_of_basis_relabel deferMzReq de fuel c dim _ _ _
+    (fun c' => setAt (setAt (fun _ => false) A false)
+                 W (Nat.testBit (toN (SExpr.evalF de fuel c' (SExpr.var "v"))) 0))
+    deferMz_assumes deferMz_ensures rfl rfl ?_
+  rw [deferMz_binders]
+  intro jv hjv
+  set cc := c.withVar "v" (jv : ℂ) with hcc
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have hv : toN (SExpr.evalF de fuel cc (SExpr.var "v")) = jv := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar, rt]
+  have hwa : Band.wires de fuel cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hww : Band.wires de fuel cc (Band.one Space.q (SExpr.var "w")) = [W] := by
+    simp [Band.wires, hcc, hW]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwa, hww, hv, List.zipIdx, List.map, List.cons_append,
+               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl
+    · exact ⟨hAd, by simp [setAt, hne, hv]⟩
+    · exact ⟨hWd, by simp [setAt, hv]⟩
+  · have hin : basisOf de fuel cc (.tensor (.ketE (.var "v") (.one .q (.var "a")))
+                    (.ketConst false (.one .q (.var "w")))) (fun _ => false)
+        = setAt (setAt (fun _ => false) A (Nat.testBit jv 0)) W false := by
+      simp [basisOf, writeBits, hwa, hww, hv, List.zipIdx]
+    rw [hin]
+    simp only [hv]
+    show c_eval (Com.embedU (BaseUCom.CNOT W A))
+           (c_eval (Com.embedU (BaseUCom.CNOT A W))
+             (f_to_vec dim _ * (f_to_vec dim _)ᴴ)) = _
+    set g := setAt (setAt (fun _ => false) A (Nat.testBit jv 0)) W false with hgd
+    rw [c_eval_cx_basis dim A W hAd hWd hne g]
+    set f1 := update g W (xor (g W) (g A)) with hf1
+    rw [c_eval_cx_basis dim W A hWd hAd (Ne.symm hne) f1]
+    have hfin : update f1 A (xor (f1 A) (f1 W))
+        = setAt (setAt (fun _ => false) A false) W (Nat.testBit jv 0) := by
+      funext k
+      simp only [hf1, hgd, update, setAt]
+      by_cases h0 : k = A <;> by_cases h1 : k = W <;>
+        simp [h0, h1, hne, Ne.symm hne]
+    rw [hfin]
+    rfl
+
+/-! ## §7 The third row — the core lemma pays for itself
+
+`qubitSwap` is `CX(a,b); CX(b,a); CX(a,b)`.  It needed NO new semantics: three applications of
+`c_eval_cx_basis` and one Bool identity.  That is the point of having factored it.
+
+The corpus nests `;` to the RIGHT — `seq A (seq B C)`, not `seq (seq A B) C`.  The left-nested
+pin was refused by `rfl`, which is the parser telling the truth about its own output. -/
+
+qparmspec_def qubitSwapReq from "FormalRV/Examples/Primer/primer.prog" for "qubitSwap"
+
+theorem qubitSwap_binders :
+    qubitSwapReq.binders = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
+theorem qubitSwap_assumes : qubitSwapReq.assumes
+    = some { ket := .w (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                                (.ketE (.var "v") (.one .q (.var "b")))) } := rfl
+theorem qubitSwap_ensures : qubitSwapReq.ensures
+    = some { ket := .w (.tensor (.ketE (.var "v") (.one .q (.var "a")))
+                                (.ketE (.var "u") (.one .q (.var "b")))) } := rfl
+
+theorem qubitSwap_lower (dim A B off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] 8 [("a",A),("b",B)]
+        (Circ.call "qubitSwap" [GExpr.var "a", GExpr.var "b"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (off+A) (off+B)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+B) (off+A)))
+                          (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+/-- **`qubitSwap` REALLY SWAPS** — `|u⟩_q[a] ⊗ |v⟩_q[b]` becomes `|v⟩_q[a] ⊗ |u⟩_q[b]`.
+
+Three CNOTs, three applications of `c_eval_cx_basis` — the core lemma written for `deferMz` pays
+for itself here with no new matrix algebra at all.  What is left after the three rewrites is one
+BOOLEAN identity, `a ⊕ (b ⊕ a) = b`: the middle wire's contribution cancels.  `simp` does not
+normalise it, so it is closed by a two-way case split, which is total on `Bool`. -/
+theorem qubitSwap_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
+    (hA : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
+            ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
+            ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "b")) = B)
+    (hAd : A < dim) (hBd : B < dim) (hne : A ≠ B) :
+    specTriple qubitSwapReq de fuel c dim
+      (Com.useq (Com.embedU (BaseUCom.CNOT A B))
+        (Com.useq (Com.embedU (BaseUCom.CNOT B A))
+                  (Com.embedU (BaseUCom.CNOT A B)))) := by
+  unfold specTriple
+  rw [qubitSwap_binders]
+  intro ju hju jv hjv
+  show (match qubitSwapReq.assumes, qubitSwapReq.ensures with
+        | some pre, some post => _
+        | _, _ => False)
+  rw [qubitSwap_assumes, qubitSwap_ensures]
+  simp only [Assertion.asWriter, underBinders, Assertion.toVec]
+  rw [toVec_of_isBasis _ _ _ _ _ (by rfl)]
+  set cc := (c.withVar "u" (ju : ℂ)).withVar "v" (jv : ℂ) with hcc
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have hu : toN (SExpr.evalF de fuel cc (SExpr.var "u")) = ju := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar, rt]
+  have hv : toN (SExpr.evalF de fuel cc (SExpr.var "v")) = jv := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar, rt]
+  have hwa : Band.wires de fuel cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires de fuel cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  have hgdef : basisOf de fuel cc
+      ((Writer.ketE (SExpr.var "u") (Band.one Space.q (SExpr.var "a"))).tensor
+        (Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.var "b")))) (fun _ => false)
+      = setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) := by
+    simp [basisOf, writeBits, hwa, hwb, hu, hv, List.zipIdx]
+  rw [hgdef]
+  set g := setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) with hg
+  have hgA : g A = Nat.testBit ju 0 := by simp [hg, setAt, hne]
+  have hgB : g B = Nat.testBit jv 0 := by simp [hg, setAt]
+  show satisfiesWriter de fuel cc dim _
+      (c_eval (Com.embedU (BaseUCom.CNOT A B))
+        (c_eval (Com.embedU (BaseUCom.CNOT B A))
+          (c_eval (Com.embedU (BaseUCom.CNOT A B)) _)))
+  rw [c_eval_cx_basis dim A B hAd hBd hne g]
+  set f1 := update g B (xor (g B) (g A)) with hf1
+  rw [c_eval_cx_basis dim B A hBd hAd (Ne.symm hne) f1]
+  set f2 := update f1 A (xor (f1 A) (f1 B)) with hf2
+  rw [c_eval_cx_basis dim A B hAd hBd hne f2]
+  set f3 := update f2 B (xor (f2 B) (f2 A)) with hf3
+  have hf3A : f3 A = Nat.testBit jv 0 := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hne, Ne.symm hne, hgA, hgB]
+    -- `a ⊕ (b ⊕ a) = b`: the swap's middle wire cancels.  Bool, so case-split and `rfl`.
+    generalize decide (ju % 2 = 1) = x
+    generalize decide (jv % 2 = 1) = y
+    cases x <;> cases y <;> rfl
+  have hf3B : f3 B = Nat.testBit ju 0 := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hne, Ne.symm hne, hgA, hgB]
+  refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
+  show Writer.proj de fuel cc dim _ * _ = _
+  rw [writer_tensor_is_mul, writer_ketE_is_padBand, writer_ketE_is_padBand, hwa, hwb]
+  simp only [padBand, List.zipIdx, List.foldl, one_mul]
+  rw [show Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "v"))) 0 = f3 A from by rw [hv, hf3A],
+      show Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0 = f3 B from by rw [hu, hf3B]]
+  have p0 : BaseUCom.proj A dim (f3 A) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim A hAd _ f3 rfl
+  have p1 : BaseUCom.proj B dim (f3 B) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim B hBd _ f3 rfl
+  calc (BaseUCom.proj A dim (f3 A) * BaseUCom.proj B dim (f3 B)) * (f_to_vec dim f3 * (f_to_vec dim f3)ᴴ)
+      = BaseUCom.proj A dim (f3 A) * (BaseUCom.proj B dim (f3 B) * f_to_vec dim f3) * (f_to_vec dim f3)ᴴ := by
+        simp [Matrix.mul_assoc]
+    _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p1, p0]
+
+/-! ## §8 `MAJ` — the last basis row in the primer, and the first that reads a `define`
+
+This row is the one that pays for `BasisRail`.  It needs a TOFFOLI, which cost two lines
+(`c_eval_ccx_basis`) instead of a second copy of the CNOT proof, and it needs `maj3` — the first
+corpus `define` any proof has ever evaluated.
+
+**`maj3` IS `SExpr.app`, AND AN UNRESOLVED `app` EVALUATES TO `0` SILENTLY.**  So this theorem is
+stated with `primerDefs` — the `qparmspec_defs` PARSE of the same file — and NOT with an arbitrary
+`DefEnv`.  Against `de = []` the `ensures` would read `|0⟩_q[cin]`, the row would be a different
+claim, and it would still be green.  `maj3_lookup` is the `rfl` that rules that out.
+
+The gadget is `CX(cin,b); CX(cin,a); CCX(a,b,cin)`, and the middle state is the content: after the
+two CNOTs both `a` and `b` hold their operand XOR the carry-in, and the Toffoli then ANDs exactly
+those two differences into `cin` — which is `w ⊕ ((u⊕w)·(v⊕w))`, the file's own `maj3`.
+
+The `define` is read through the recipe in `BasisRail` §3, not by `simp`: `SExpr.evalF` is
+well-founded (so the unfold needs its equation lemma), the `find?` is `rfl` but `simp` cannot reduce
+a `String` `==`, and a bare `rw [SExpr.evalF]` hits the RIGHT-hand side first. -/
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+
+qparmspec_def majReq from "FormalRV/Examples/Primer/primer.prog" for "MAJ"
+
+theorem maj_binders : majReq.binders
+    = [("u", some (.lit 2)), ("v", some (.lit 2)), ("w", some (.lit 2))] := rfl
+
+theorem maj_assumes : majReq.assumes
+    = some { ket := .w (.tensor (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                                         (.ketE (.var "v") (.one .q (.var "b"))))
+                                (.ketE (.var "w") (.one .q (.var "cin")))) } := rfl
+
+theorem maj_ensures : majReq.ensures
+    = some { ket := .w (.tensor (.tensor (.ketE (.xor (.var "u") (.var "w")) (.one .q (.var "a")))
+                                         (.ketE (.xor (.var "v") (.var "w")) (.one .q (.var "b"))))
+                                (.ketE (.app "maj3" [.var "u", .var "v", .var "w"])
+                                       (.one .q (.var "cin")))) } := rfl
+
+theorem maj_lower (dim A B CIN off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] 8 [("a",A),("b",B),("cin",CIN)]
+        (Circ.call "MAJ" [GExpr.var "a", GExpr.var "b", GExpr.var "cin"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B),("cin",CIN)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (off+CIN) (off+B)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+CIN) (off+A)))
+                          (Com.embedU (BaseUCom.CCX (off+A) (off+B) (off+CIN))))) := rfl
+
+
+theorem maj3_lookup : primerDefs.find? (fun p => p.1 == "maj3")
+    = some ("maj3", { params := ["u","v","w"],
+                      body := (SExpr.var "w").xor
+                                (SExpr.mul ((SExpr.var "u").xor (SExpr.var "w"))
+                                           ((SExpr.var "v").xor (SExpr.var "w"))) }) := rfl
+
+set_option maxHeartbeats 1000000 in
+theorem maj3_unfold (fuel : Nat) (c : Ctx) (a b d : SExpr) :
+    SExpr.evalF primerDefs (fuel+1) c (SExpr.app "maj3" [a, b, d])
+      = SExpr.evalF primerDefs fuel
+          { c with vars := [("u", SExpr.evalF primerDefs fuel c a),
+                            ("v", SExpr.evalF primerDefs fuel c b),
+                            ("w", SExpr.evalF primerDefs fuel c d)] ++ c.vars }
+          ((SExpr.var "w").xor
+            (SExpr.mul ((SExpr.var "u").xor (SExpr.var "w"))
+                       ((SExpr.var "v").xor (SExpr.var "w")))) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [maj3_lookup]
+  rfl
+
+-- what does the maj3 VALUE reduce to?
+set_option maxHeartbeats 1000000 in
+theorem maj3_value (F : Nat) (c : Ctx) (ju jv jw : Nat)
+    (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ)) (hw : c.lookupVar "w" = (jw:ℂ)) :
+    toN (SExpr.evalF primerDefs (F+1) c (SExpr.app "maj3" [.var "u", .var "v", .var "w"]))
+      = Nat.xor jw ((Nat.xor ju jw) * (Nat.xor jv jw)) := by
+  rw [maj3_unfold]
+  simp only [SExpr.evalF, majctx_u, majctx_v, majctx_w, hu, hv, hw]
+  norm_num [toN, toI]
+  congr 1
+  rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
+
+
+set_option maxHeartbeats 2000000 in
+theorem maj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
+    (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF primerDefs (F+1)
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF primerDefs (F+1)
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "b")) = B)
+    (hC : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF primerDefs (F+1)
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "cin")) = CIN)
+    (hAd : A < dim) (hBd : B < dim) (hCd : CIN < dim)
+    (hAB : A ≠ B) (hAC : A ≠ CIN) (hBC : B ≠ CIN) :
+    specTriple majReq primerDefs (F+1) c dim
+      (Com.useq (Com.embedU (BaseUCom.CNOT CIN B))
+        (Com.useq (Com.embedU (BaseUCom.CNOT CIN A))
+                  (Com.embedU (BaseUCom.CCX A B CIN)))) := by
+  unfold specTriple
+  rw [maj_binders]
+  intro ju hju jv hjv jw hjw
+  show (match majReq.assumes, majReq.ensures with
+        | some pre, some post => _
+        | _, _ => False)
+  rw [maj_assumes, maj_ensures]
+  simp only [Assertion.asWriter, underBinders, Assertion.toVec]
+  rw [toVec_of_isBasis _ _ _ _ _ (by rfl)]
+  set cc := ((c.withVar "u" (ju:ℂ)).withVar "v" (jv:ℂ)).withVar "w" (jw:ℂ) with hcc
+  -- the three binder bounds, as plain numerals
+  have h2 : ∀ (cx : Ctx), toN (SExpr.evalF primerDefs (F+1) cx (SExpr.lit 2)) = 2 := by
+    intro cx; simp [SExpr.evalF, toN, toI]
+  rw [h2] at hju hjv hjw
+  -- the three binder values, read back out of the context
+  have hlu : cc.lookupVar "u" = (ju:ℂ) := by rw [hcc]; rfl
+  have hlv : cc.lookupVar "v" = (jv:ℂ) := by rw [hcc]; rfl
+  have hlw : cc.lookupVar "w" = (jw:ℂ) := by rw [hcc]; rfl
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have hu : toN (SExpr.evalF primerDefs (F+1) cc (SExpr.var "u")) = ju := by
+    simp only [SExpr.evalF, hlu]; exact rt ju
+  have hv : toN (SExpr.evalF primerDefs (F+1) cc (SExpr.var "v")) = jv := by
+    simp only [SExpr.evalF, hlv]; exact rt jv
+  have hw : toN (SExpr.evalF primerDefs (F+1) cc (SExpr.var "w")) = jw := by
+    simp only [SExpr.evalF, hlw]; exact rt jw
+  -- the three bands
+  have hwa : Band.wires primerDefs (F+1) cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires primerDefs (F+1) cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  have hwc : Band.wires primerDefs (F+1) cc (Band.one Space.q (SExpr.var "cin")) = [CIN] := by
+    simp [Band.wires, hcc, hC]
+  have hgdef : basisOf primerDefs (F+1) cc
+      ((Writer.tensor (Writer.ketE (SExpr.var "u") (Band.one Space.q (SExpr.var "a")))
+                      (Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.var "b")))).tensor
+        (Writer.ketE (SExpr.var "w") (Band.one Space.q (SExpr.var "cin")))) (fun _ => false)
+      = setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+              CIN (Nat.testBit jw 0) := by
+    simp [basisOf, writeBits, hwa, hwb, hwc, hu, hv, hw, List.zipIdx]
+  rw [hgdef]
+  set g := setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+             CIN (Nat.testBit jw 0) with hg
+  have hgA : g A = Nat.testBit ju 0 := by simp [hg, setAt, hAB, hAC]
+  have hgB : g B = Nat.testBit jv 0 := by simp [hg, setAt, hBC]
+  have hgC : g CIN = Nat.testBit jw 0 := by simp [hg, setAt]
+  show satisfiesWriter primerDefs (F+1) cc dim _
+      (c_eval (Com.embedU (BaseUCom.CCX A B CIN))
+        (c_eval (Com.embedU (BaseUCom.CNOT CIN A))
+          (c_eval (Com.embedU (BaseUCom.CNOT CIN B)) _)))
+  rw [c_eval_cx_basis dim CIN B hCd hBd (Ne.symm hBC) g]
+  set f1 := update g B (xor (g B) (g CIN)) with hf1
+  rw [c_eval_cx_basis dim CIN A hCd hAd (Ne.symm hAC) f1]
+  set f2 := update f1 A (xor (f1 A) (f1 CIN)) with hf2
+  rw [c_eval_ccx_basis dim A B CIN hAd hBd hCd hAB hAC hBC f2]
+  set f3 := update f2 CIN (xor (f2 CIN) (f2 A && f2 B)) with hf3
+  have hf3A : f3 A = xor (Nat.testBit ju 0) (Nat.testBit jw 0) := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+  have hf3B : f3 B = xor (Nat.testBit jv 0) (Nat.testBit jw 0) := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+  have hf3C : f3 CIN = xor (Nat.testBit jw 0)
+      ((xor (Nat.testBit ju 0) (Nat.testBit jw 0)) && (xor (Nat.testBit jv 0) (Nat.testBit jw 0))) := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+  refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
+  show Writer.proj primerDefs (F+1) cc dim _ * _ = _
+  rw [writer_tensor_is_mul, writer_tensor_is_mul,
+      writer_ketE_is_padBand, writer_ketE_is_padBand, writer_ketE_is_padBand, hwa, hwb, hwc]
+  simp only [padBand, List.zipIdx, List.foldl, one_mul]
+  -- the three ensures bits ARE the three evolved wires
+  have ea : Nat.testBit (toN (SExpr.evalF primerDefs (F+1) cc
+      ((SExpr.var "u").xor (SExpr.var "w")))) 0 = f3 A := by
+    rw [hf3A]
+    simp only [SExpr.evalF, hlu, hlw]
+    rw [rt, rt, rt]
+    exact Nat.testBit_xor _ _ _
+  have eb : Nat.testBit (toN (SExpr.evalF primerDefs (F+1) cc
+      ((SExpr.var "v").xor (SExpr.var "w")))) 0 = f3 B := by
+    rw [hf3B]
+    simp only [SExpr.evalF, hlv, hlw]
+    rw [rt, rt, rt]
+    exact Nat.testBit_xor _ _ _
+  have ec : Nat.testBit (toN (SExpr.evalF primerDefs (F+1) cc
+      (SExpr.app "maj3" [.var "u", .var "v", .var "w"]))) 0 = f3 CIN := by
+    rw [hf3C, maj3_value F cc ju jv jw hlu hlv hlw]
+    have cu : ju = 0 ∨ ju = 1 := by omega
+    have cv : jv = 0 ∨ jv = 1 := by omega
+    have cw : jw = 0 ∨ jw = 1 := by omega
+    rcases cu with rfl|rfl <;> rcases cv with rfl|rfl <;> rcases cw with rfl|rfl <;> decide
+  rw [ea, eb, ec]
+  have p0 : BaseUCom.proj A dim (f3 A) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim A hAd _ f3 rfl
+  have p1 : BaseUCom.proj B dim (f3 B) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim B hBd _ f3 rfl
+  have p2 : BaseUCom.proj CIN dim (f3 CIN) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim CIN hCd _ f3 rfl
+  calc (BaseUCom.proj A dim (f3 A) * BaseUCom.proj B dim (f3 B) * BaseUCom.proj CIN dim (f3 CIN))
+        * (f_to_vec dim f3 * (f_to_vec dim f3)ᴴ)
+      = BaseUCom.proj A dim (f3 A) * (BaseUCom.proj B dim (f3 B)
+          * (BaseUCom.proj CIN dim (f3 CIN) * f_to_vec dim f3)) * (f_to_vec dim f3)ᴴ := by
+        simp [Matrix.mul_assoc]
+    _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p2, p1, p0]
+
+end FormalRV.QParamSpec.CorpusPrimer

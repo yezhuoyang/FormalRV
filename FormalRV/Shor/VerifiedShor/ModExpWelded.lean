@@ -105,7 +105,7 @@ theorem shor_resource_welded (a r N m ainv : Nat)
   · exact tcount_verified_modexp_chain a ainv N (Nat.log2 (2 * N) + 1) m
       hcop_a hcop_ainv hodd h1
 
-/-! ## WS1a' — success AND count on ONE SYNTACTIC GATE (the bridge made load-bearing).
+/-! ## WS1a' — success and count on one syntactic gate (the bridge made load-bearing).
 
 The `shor_resource_welded` above states both facts but names two terms of two types (the count on
 the raw `Gate`, the success on the `BaseUCom` family); `family_iterate_gate` related them but was
@@ -155,7 +155,7 @@ theorem shor_resource_welded_one_object (a r N m ainv : Nat)
     exact tcount_verified_modexp_chain a ainv N (Nat.log2 (2 * N) + 1) m
       hcop_a hcop_ainv hodd h1
 
-/-! ## Anti-cheat gate: the build FAILS if these stop being axiom-clean. -/
+/-! ## Anti-cheat gate: the build fails if these stop being axiom-clean. -/
 
 #verify_clean shor_modexp_welded
 #verify_clean tcount_verified_modexp_chain

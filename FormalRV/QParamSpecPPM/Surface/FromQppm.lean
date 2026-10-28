@@ -18,7 +18,7 @@ namespace FormalRV.QParamSpecPPM
 open Lean Lean.Elab FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang FormalRV.PPM.Prog
 
-/-! ## Reflection instances — derived HERE, not by editing the shared types. -/
+/-! ## Reflection instances — derived here, not by editing the shared types. -/
 deriving instance Lean.ToExpr for FormalRV.QParamPPM.MagicSpecies
 deriving instance Lean.ToExpr for PKind
 -- the register now rides on the SITE, so it must reflect too

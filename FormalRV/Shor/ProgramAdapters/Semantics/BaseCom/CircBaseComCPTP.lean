@@ -220,7 +220,7 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComCPTP.toBaseCom_comOK
 
-/-! ## §3. THE CONSEQUENCE — a lowered program is a channel -/
+/-! ## §3. The consequence — a lowered program is a channel -/
 
 /-- **A LOWERED `Circ` PRESERVES TRACE.**  Total probability is conserved by the whole
     program, measurements included. -/

@@ -28,7 +28,7 @@ theorem uc_eval_Rz_eq (dim q : Nat) (θ : ℝ) :
 open Matrix Complex
 open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 
-/-! ## SKIP and ID equivalences -/
+/-! ## Skip and ID equivalences -/
 
 /-- σi (the explicit `!![1,0;0,1]` matrix) equals `Iₙ 2` (mathlib's identity). -/
 theorem σi_eq_Iₙ_two : σi = Iₙ 2 := by
@@ -74,9 +74,9 @@ theorem pad_u_one {dim n : Nat} (h : n < dim) :
     equals `1 · M b b' · 1 = M b b'`. The reindex `e` from
     `(Fin 1 × Fin 2) × Fin 1 ≃ Fin 2` then identifies `i ↔ ((0, i), 0)`.
 
-    Proof currently sorried: requires unwinding the explicit `Fin`
-    arithmetic of `finProdFinEquiv` and `Fin.castOrderIso` at the
-    concrete `dim=1, n=0` instance. Sorry name: `TODO_pad_u_dim_eq_one`. -/
+    The proof unwinds the explicit `Fin` arithmetic of
+    `finProdFinEquiv` and `Fin.castOrderIso` at the concrete
+    `dim=1, n=0` instance. -/
 theorem pad_u_dim_eq_one (M : Matrix (Fin 2) (Fin 2) ℂ) :
     pad_u 1 0 M = M := by
   unfold pad_u

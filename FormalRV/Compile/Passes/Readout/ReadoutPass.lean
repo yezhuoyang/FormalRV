@@ -4,7 +4,7 @@ import FormalRV.Core.Symbolic.Poly
 /-!
 # The optional pass `dead-port-read` on VQEC
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.10.  OCaml: `compiler/lib/rules1.ml`
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.10.  OCaml: `compiler/lib/qppm_to_qec/rules1.ml`
 (`dead_port_readout`), selected by `--opt dead-port-read`.
 
 The pass rewrites a measurement of one port factor, `measure [port e kind] -> dst`, into the leaf
@@ -78,7 +78,7 @@ def readoutLeaves : List IdxExpr → List VLeaf → List VLeaf
 
 /-- The program a fused `CCX` is laid out as (`Select.toffV`), with its negative quarters'
 ports read out destructively where the code reads their kind out: the pass on its leaves.  R1
-and the OCaml chain (`compiler/lib/lower_readout.ml`) read those quarters' ports out as they read
+and the OCaml chain (`compiler/lib/qppm_to_qec/lower_readout.ml`) read those quarters' ports out as they read
 out any other port measured once in its trip. -/
 def toffVR (a b t : FormalRV.QParamQEC.Syntax.LFactor) (pre : Option Quart) (x₁ : Quart)
     (us : List TUnit) (ns : List Quart) (x₂ : Quart) (post : Option Quart) : VProg :=

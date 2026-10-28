@@ -19,18 +19,18 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xxviii — multi-window multiply-add spec interface
+/-! ## Multi-window multiply-add spec interface
 
 Packages the verified window-size-2 multi-window multiply-add
 primitive into a reusable spec record. Defines a stronger state-level
-correctness theorem (combining R7d^xxvi's
-`toyWindowed2SelectedAddGate_correct` with R7d^xxvii's
-`windowedStepSpecIter2_eq_mul_mod`) and provides a concrete toy
-implementation.
+correctness theorem (combining
+`toyWindowed2SelectedAddGate_correct` with
+`windowedStepSpecIter2_eq_mul_mod`, both in `MultiWindowFoldCorrect`)
+and provides a concrete toy implementation.
 
-**Interface inspection summary** (for next-tick wiring):
+**Interface comparison**:
 
-| Existing interface | Level | Suitable here? |
+| Interface | Level | Suitable here? |
 | --- | --- | --- |
 | `Window2SelectedAddSpec` | per-window gate spec | too narrow (single window) |
 | `Window2SelectedAddStateSpec` | per-window gate state-eq spec | too narrow (single window) |
@@ -39,15 +39,15 @@ implementation.
 | `ModMulImpl` (SQIRPort) | full QState/BaseUCom | too high-level — Shor oracle, not Gate IR |
 | `VerifiedModMulFamily` | full oracle family + QPE wiring | far too high-level |
 
-None of the existing records cleanly captures the **Gate-level
-multi-window multiply-add** primitive we've verified. The new
+None of the other records cleanly captures the **Gate-level
+multi-window multiply-add** primitive verified here.
 `Window2MulAddSpec` (below) sits between `Window2SelectedAddStateSpec`
 (per-window) and `WindowedLookupModMulSpec` (pure arithmetic), and is
 the natural composition target for both. -/
 
 /-- **Full-state multiply-add correctness.** Composes
-`toyWindowed2SelectedAddGate_correct` (R7d^xxvi) with
-`windowedStepSpecIter2_eq_mul_mod` (R7d^xxvii) to give the gate's
+`toyWindowed2SelectedAddGate_correct` with
+`windowedStepSpecIter2_eq_mul_mod` to give the gate's
 output as a `windowed2Input` with the accumulator advanced by
 `(acc + a * x) % N`, where `x` is the window-encoded multiplier.
 
@@ -191,11 +191,11 @@ noncomputable def toyWindow2MulAddSpecImpl (a N : Nat) :
       h_flag_lt_dim h_hi0 h_hi1 h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag
       h_distinct_b0_b0 h_distinct_b0_b1 h_distinct_b1_b0 h_distinct_b1_b1
 
-/-! ## Phase R7d^xxix-B — windowed loader adapter (bit extraction + gate)
+/-! ## Windowed loader adapter (bit extraction + gate)
 
-First sub-step toward bridging the windowed multiply-add primitive
-to the `encodeDataZeroAnc` shape consumed by the existing
-`gateMCP_apply_encode` seam (R7d^xxix-A map).
+A step toward bridging the windowed multiply-add primitive
+to the `encodeDataZeroAnc` shape consumed by the
+`gateMCP_apply_encode` seam.
 
 Adds:
 - Per-window bit-extraction functions `windowed2_b0_of_x`,
@@ -206,9 +206,9 @@ Adds:
 - The frame property `windowedLoadAdapter_preserves_disjoint` (loader
   preserves any position disjoint from all `b0Idx(k)`, `b1Idx(k)`).
 
-The full apply-to-`encodeDataZeroAnc` theorem (which reads x out of
-the data register and writes window bits) is deferred to R7d^xxix-C
-because it requires careful big-endian / little-endian bit-position
+The full apply-to-`encodeDataZeroAnc` theorem for this loader (which
+reads x out of the data register and writes window bits) is not proved
+here; it requires careful big-endian / little-endian bit-position
 bookkeeping. -/
 
 /-- The `k`-th LSB-first window-bit decoder for `b0`: returns bit

@@ -40,8 +40,7 @@ qec_def merge_batch2    from "FormalRV/Examples/QECLanguage/merge_batch.qec"
 /-! ## §1. Every memory example has no merge at all.
 
 Two statements: `extract` then `decode`.  A memory joins nothing to anything, so there is no seam
-to open — and the parser now REFUSES a one-operand `merge`, which is what an earlier draft of
-these files wrongly used to satisfy a parser that needed a preceding merge. -/
+to open — and the parser REFUSES a one-operand `merge`. -/
 
 theorem mem_d3_is_two_statements : mem_surface_d3.length = 2 := rfl
 theorem mem_d5_is_two_statements : mem_surface_d5.length = 2 := rfl
@@ -73,7 +72,7 @@ theorem costly_and_cheap_differ : merge_costly ≠ merge_cheap := by
   rw [costly_merge_names_logicals_1_and_6, cheap_merge_names_logicals_1_and_2] at h0
   simp at h0
 
-/-! ## §3. The cross-code example declares TWO families; the rest declare one. -/
+/-! ## §3. The cross-code example declares two families; the rest declare one. -/
 
 theorem crosscode_merge_spans_two_patches :
     merge_crosscode[0]?

@@ -54,7 +54,7 @@ def symAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) (g : GateS) : List RN :=
 def gndAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) (g : GateS) : List RN :=
   (gateRots (GateS.eval env aenv off g)).map toN
 
-/-! ## §0. `mergeSort` ON A PAIR — the one computation both canonicalisations turn on.
+/-! ## §0. `mergeSort` on a pair — the one computation both canonicalisations turn on.
 
 Isolated as lemmas because inlining them lets the surrounding `simp` consume the ordering
 hypothesis before the comparison is reached, leaving `omega` with a goal it cannot see the
@@ -108,7 +108,7 @@ theorem bridge_CX (env : VarEnv) (aenv : ArrEnv) (off : Nat) (c t : GExpr)
           mergeSort_pair_swap ⟨off + c.eval env aenv, FormalRV.PPM.Prog.PKind.z⟩
             ⟨off + t.eval env aenv, FormalRV.PPM.Prog.PKind.x⟩ (Nat.not_le.mpr hlt)]
 
-/-! ## §2. THE SIDE CONDITION IS NECESSARY — exhibited, not assumed.
+/-! ## §2. The side condition is necessary — exhibited, not assumed.
 
 A hypothesis nobody can violate is decoration, and this repo has been bitten by exactly that.  So
 the `c ≠ t` on `bridge_CX` is shown DOING WORK: at `c = t` the two dictionaries really do differ,

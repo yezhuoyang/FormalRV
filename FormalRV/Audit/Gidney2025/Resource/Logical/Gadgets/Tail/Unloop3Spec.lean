@@ -544,11 +544,10 @@ theorem gUnloop3_column_reads_Tanf_not_Tbar :
         lookupPPCost, cxTableN, cliffPPTotalN, ppCost, ppRelCost]
       decide
 
-/-- **A RETRACTION, AND THE FINDING THAT REPLACED IT.**
+/-- **Summing `HalfB` over `HalfA`'s block of cubes gives the SAME clifford total at period-8
+tables, so the `+ WB` is not load-bearing numerically there.**
 
-I wrote this control as a `≠` — "summing `HalfB` over `HalfA`'s block of cubes gives a DIFFERENT
-clifford total, so the `+ WB` is load-bearing numerically" — and **`decide` proved it FALSE.**  The
-two blocks give the SAME total, and the cause is not the ledger:
+The cause is not the ledger:
 
   * `ProbeSpecPreflight.arrFn` is `fun j => (7*j + 3 + 5*k) % 8` — **PERIODIC WITH PERIOD 8**;
   * every table window this column sums is `2^(2*w3) = 16` consecutive rows — **TWO WHOLE PERIODS**;
@@ -558,8 +557,7 @@ two blocks give the SAME total, and the cause is not the ledger:
 column wrong — `u3_double_reflect_B` carries the `+ WB` symbolically and `cliffU3_evalF` does not
 close without it — but it does mean the pre-flight's `AGREES` and
 `gUnloop3_column_reads_Tanf_not_Tbar` above are **not evidence** for that part of the cube.  A
-`HalfB` mis-summed over `HalfA`'s block would have passed both.  Recorded as an equality, with the
-cause named, rather than deleted. -/
+`HalfB` mis-summed over `HalfA`'s block would pass both. -/
 theorem gUnloop3_halfB_block_is_invisible_at_period_8_tables :
     (∑ u ∈ Finset.range 1, ∑ k ∈ Finset.range 2,
        (u3StepCost 2 1 3 (4096 + 2 * ((u + 2) * (2 * 2) + k) * 2 ^ (2 * 2))

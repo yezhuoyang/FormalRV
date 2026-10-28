@@ -41,7 +41,7 @@ open HoareAddNoCarryLabels (addAct final_read final_target_sum final_carry final
 open ConstAdders (addNoCarryComAt)
 open HoareConstAddCoherent (PlacedRow placedRow_iff_block writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 
-/-! ## §1 THE ROW -/
+/-! ## §1 The row -/
 
 qparmspec_def row from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gidneyModAddSub"
 

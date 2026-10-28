@@ -110,7 +110,7 @@ theorem gateRots_shift_seq (off : Nat) (g h : Gate) :
 
 @[simp] theorem gateRots_shift_I (off : Nat) : gateRots (gateShift off .I) = [] := rfl
 
-/-! ## §1. THE COMPILER — inductive rules on the `Circ` AST.
+/-! ## §1. The compiler — inductive rules on the `Circ` AST.
 
 `rots?` walks the program AST and emits the **Clifford+T rotation sequence**: this is where
 non-Clifford gates are reduced, by the existing dictionary (`gateRots`), which sends
@@ -246,7 +246,7 @@ theorem S_X (env aenv off) (q : GExpr) : SoundAt env aenv off (.X q) := rfl
 theorem S_CX (env aenv off) (a b : GExpr) : SoundAt env aenv off (.CX a b) := rfl
 theorem S_CCX (env aenv off) (a b c : GExpr) : SoundAt env aenv off (.CCX a b c) := rfl
 
-/-! ### Out-of-fragment rules.  Both sides are `none`; the boundary is IN the theorem. -/
+/-! ### Out-of-fragment rules.  Both sides are `none`; the boundary is in the theorem. -/
 
 theorem S_H (env aenv off) (q : GExpr) : SoundAt env aenv off (.H q) := rfl
 theorem S_Rz (env aenv off) (q k : GExpr) : SoundAt env aenv off (.Rz q k) := rfl
@@ -258,7 +258,7 @@ theorem S_Prim (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.prim n args) := rfl
 theorem S_Call (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.call n args MapExpr.idM) := rfl
-/-! ### Structural rules.  **Each hypothesis is the sub-obligation** — that is the point. -/
+/-! ### Structural rules.  Each hypothesis is the sub-obligation — that is the point. -/
 
 /-- `[S-Seq]`  Assume both subprograms compile correctly; then so does their composition. -/
 theorem S_Seq {env aenv off} {a b : Circ}
@@ -322,7 +322,7 @@ theorem S_ForRangeDown {env aenv off} {v : String} {hi : GExpr} {b : Circ}
   show _ = (((List.range _).reverse).foldl _ (some Gate.I)).map _
   exact foldl_bridge off _ _ (fun k => hb k) _ (some []) (some Gate.I) rfl
 
-/-! ### `ctrl` — the ONE rule with no local proof.
+/-! ### `ctrl` — the one rule with no local proof.
 
 `Circ.rots?` refuses `ctrl` and `Circ.toGate?` does not, so `SoundAt` is FALSE there in general
 and no rule can be stated.  §5 supplies the missing ingredient (`applyNat_ctrlAnc`: quantum
@@ -404,7 +404,7 @@ theorem toPPM?_denote (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv :
   cases hP
   exact lowerGate_denote m (gateShift off g) hops hw ω outs ψ
 
-/-! ## §3b. THE SOURCE ANCHOR — the magic budget on the compiled object IS the source's T-count. -/
+/-! ## §3b. The source anchor — the magic budget on the compiled object is the source's T-count. -/
 
 theorem tcount_gateShift (off : Nat) : ∀ g : Gate,
     FormalRV.Framework.Gate.tcount (gateShift off g) = FormalRV.Framework.Gate.tcount g := by
@@ -461,7 +461,7 @@ def shorArithPPM (bits N a ainv W : Nat) : Option PPMProg :=
 #guard ((shorArith 2 3 2 2).cost? [] []).map Cost.t = some 448
 
 
-/-! ## §5. TOTALITY: quantum control, made total by ancilla mediation. -/
+/-! ## §5. Totality: quantum control, made total by ancilla mediation. -/
 
 
 /-- **TOTAL quantum control.**  `Gate.ctrlBy` (GateLang.lean:962) returns `none` on `CCX`
@@ -481,7 +481,7 @@ def ctrlAnc (c : Nat) : Nat → Gate → Gate × Nat
       let s := ctrlAnc c r.2 h
       (.seq r.1 s.1, s.2)
 
-/-! ### Numeric validation BEFORE any proof (the repo's own standing rule). -/
+/-! ### Numeric validation before any proof (the repo's own standing rule). -/
 
 def bitsOf (n : Nat) : Nat → Bool := fun i => n.testBit i
 def cToff : Gate := (ctrlAnc 3 4 (.CCX 0 1 2)).1
@@ -616,8 +616,8 @@ theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Boo
       · simp [hfc]
 
 
-/-! ## §6. Axiom-cleanliness gates.  These are `#verify_clean` (build-FAILING), not
-`#print axioms` (an info message a `sorry` walks straight past).  These are the FIRST such
+/-! ## §6. Axiom-cleanliness gates.  These are `#verify_clean` (build-failing), not
+`#print axioms` (an info message a `sorry` walks straight past).  These are the first such
 gates below the logic level: `PauliRotation/` and `PPM/` carry zero. -/
 
 #verify_clean FormalRV.PauliRotation.lowerFlat_append

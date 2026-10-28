@@ -40,7 +40,7 @@ theorem modMultConstRot_denote_2_15_7 :
       = seqDenote _ (gateRots (modmult_const_gate 2 15 7)) :=
   gateRotSchedule_denote _ _ (by decide) (Nat.le_refl _)
 
-/-! ## §2. THE in-place MCP multiplier (the verified Shor oracle). -/
+/-! ## §2. The in-place MCP multiplier (the verified Shor oracle). -/
 
 /-- The in-place MCP modular multiplier as a rotation program. -/
 def modMultMCPRot (bits N a ainv : Nat) : RotProg :=

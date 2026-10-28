@@ -401,8 +401,7 @@ theorem getRegN_setRegN_same (z b n v : Nat) : getRegN (setRegN z b n v) b n = v
 
 /-! ### Strided registers
 
-`maskN` and its lemmas are CainXu2026's (`cainxu-fullstate-20260924/LevelWords.part.lean`), moved
-here verbatim so both papers share one copy. -/
+`maskN` and its lemmas live here so both papers share one copy. -/
 
 theorem lk_ne {c : Ctx} {v s : String} {y : ℂ} (x : ℂ) (hne : v ≠ s) (h : c.lookupVar s = y) :
     (c.withVar v x).lookupVar s = y := by

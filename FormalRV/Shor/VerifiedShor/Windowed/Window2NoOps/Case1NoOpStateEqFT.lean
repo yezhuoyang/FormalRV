@@ -15,7 +15,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xiv^b — case-1 no-op state_eq on (F, T) input
+/-! ## Case-1 no-op state_eq on (F, T) input
 
 For non-firing input `b0 = false`, `b1 = true`, the case-1 gate
 acts as the identity. The CCX guard is `false AND ¬true = false`,

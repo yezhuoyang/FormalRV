@@ -5,8 +5,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The family table of a multi-code layout
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §3.1 and §3.5, for
-`docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §3 P2 (staging step 6).
+It serves `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §3 P2.
 
 * `cksum`: the number of checks of a list of parent blocks, each counted by its family.
   `flatMap_checks_length` replaces the single-code `LayoutSound.flatMap_checks_length`.

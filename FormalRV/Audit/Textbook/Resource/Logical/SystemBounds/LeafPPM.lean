@@ -92,7 +92,7 @@ def measOf (a : QParamPPMAST) : Nat := ((a.countsWith []).meas).eval [] []
 NOT counted (`MagicSpecies.isMagic`; `CoherentPPM.prepY_costs_no_magic`). -/
 def magicOf (a : QParamPPMAST) : Nat := ((a.countsWith []).magicT).eval [] []
 
-/-! ### §0a. THE STRUCTURAL RAIL — one `rfl` per constructor, each on a term of size O(1)
+/-! ### §0a. The structural rail — one `rfl` per constructor, each on a term of size O(1)
 
 This is what replaces the `rfl` that times out: `simp` rewrites the gadget tree DOWNWARD with
 these, so no single kernel reduction ever sees the whole term. -/
@@ -225,11 +225,9 @@ theorem measOf_rotToPPM_synth (site : GExpr) (r : RotSym)
     measOf (rotToPPM site r) = 0 := by
   simp [rotToPPM, hclosed, hexp, ppmRotSynth]
 
-/-! ### §1b. The probe's `Rz` tallies were false — all four index classes, stated
+/-! ### §1b. The `Rz` tallies — all four index classes, stated
 
-`SCR/design/probes/artifact-first_leaf_factor.lean` asserted 2 PPMs at `k = 2` and 6 at `k = 3`,
-and its own `rfl` failures (whnf timeout at 4 000 000 heartbeats) hid that both are wrong.  The
-reason is a SHIFT: `rzRotSym q k` builds `exp = k + 1`, so the gate index and the rotation depth
+The leaf costs 6 PPMs at `k = 2` and 0 at `k = 3`, not 2 and 6.  The reason is a shift: `rzRotSym q k` builds `exp = k + 1`, so the gate index and the rotation depth
 are off by one, and `rzRotSym` sets `neg := true` unconditionally, which costs two more PPMs at
 the T class.  The corrected row is stated here for every class the shift produces. -/
 
@@ -269,8 +267,8 @@ theorem rz_leaf_at_index_two_refuses_the_probes_two (q : GExpr) :
 /-- **THE SYNTHESIS STUB HIDES ITS MAGIC DEMAND TOO.**  At `k = 2` the leaf consumes one `|T⟩`;
 at `k = 3` the emitter writes `.ppmRot … (.idx "tSynth" exp) …`, whose magic column is an ARRAY
 LOOKUP — and in the empty environment that array is absent, so it evaluates to 0.  This is the
-same under-count `CONTEXT.md` records for `costOf (lowerAt shQppm env 23)` (`magicT = 0`), now
-localised to the leaf that causes it.  A factory bound may not read this column at depth ≥ 4. -/
+under-count of `costOf (lowerAt shQppm env 23)` (`magicT = 0`), localised to the leaf that
+causes it.  A factory bound may not read this column at depth ≥ 4. -/
 theorem rz_leaf_synthesis_stub_hides_its_magic (q : GExpr) :
     magicOf (rotToPPM q (rzRotSym q (.lit 2))) = 1
       ∧ magicOf (rotToPPM q (rzRotSym q (.lit 3))) = 0 := by
@@ -560,13 +558,11 @@ it would make all of them, and every tally in this file, worthless.  This theore
 tally's own `simp` set from scratch against the WRONG numbers, in the refutation direction: the
 rail must reduce `measOf (ccxToPPM …)` to a numeral and find it different, or nothing here closes.
 
-MEASURED, NOT ARGUED.  The complementary should-FAIL experiment was run outside the tree
-(`SCR/verify/T19R_shouldfail.lean`, output `SCR/build/T19R_shouldfail.out`, EXIT = 1): stating
-`measOf (ccxToPPM …) = 41`, `magicOf (ccxToPPM …) = 6` and `measOf twoCCXppm = 84` and attacking
-each with the EXACT simp set of `ccx_ppm_tally` / `ppmFloor6_fails_at_two_toffolis` leaves
-`⊢ False` in all three cases — the rail computes the count to a numeral and then refutes.  It does
-not close goals it was not given.  A failing `example` cannot live in a file another task imports,
-so the passing half is stated here and the failing half is cited. -/
+The complementary should-fail direction is not in the tree: a failing `example` cannot live in a
+file another module imports.  Stating `measOf (ccxToPPM …) = 41`, `magicOf (ccxToPPM …) = 6` or
+`measOf twoCCXppm = 84` and attacking each with the exact simp set of `ccx_ppm_tally` /
+`ppmFloor6_fails_at_two_toffolis` leaves `⊢ False`: the rail computes the count to a numeral and
+then refutes, and does not close goals it was not given. -/
 theorem ccx_tally_route_recomputes_and_refuses_the_wrong_numbers :
     ¬ (measOf (ccxToPPM wireA wireB wireT) = 41)
       ∧ ¬ (magicOf (ccxToPPM wireA wireB wireT) = 6) := by
@@ -973,7 +969,7 @@ This file may not import `Parse.lean` or `Bridge.lean` (it must build alone), so
 below are TRANSCRIBED, and their provenance is COMPUTED, not verified — and NOTHING in this
 module binds them to their sources, so an edit to the `.prog`, to the emitter or to `witnessPt`
 leaves the two theorems below GREEN and describing a machine that no longer exists.  A consumer
-that imports `Parse.lean` and `Bridge.lean` anyway (W5-T20) should add the two binding guards
+that imports `Parse.lean` and `Bridge.lean` anyway should add the two binding guards
 `#guard witnessCostTranscribed = shCEfree.eval witnessPt.env []` and
 `#guard artifactMeasTranscribed = Bridge.measC` in ITS file.  Because §5c needs no transcription,
 these two are decorative, not load-bearing:

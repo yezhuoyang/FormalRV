@@ -540,10 +540,9 @@ theorem ventCell_pair (dim mw tw : Nat) (hm : mw < dim) (ht : tw < dim) (f g : N
 /-- **CONTROL 1 — THE CELL IS NOT THE IDENTITY CHANNEL.**  Guard set on both labels,
     labels disagreeing on the target: the coefficient is `−1`, not `1`.
 
-    This is the pair-strength form of the check §6/P1 of `Gidney2025Direct.lean` had to make
-    structurally.  `ventCorrectAt` shipped as an EXACT IDENTITY once, and no diagonal statement
-    could see it — a phase theorem whose coefficient could not differ from `1` would be that same
-    defect wearing a proof. -/
+    This is the pair-strength check that the cell is not an identity: no diagonal statement can
+    see an identity cell, and a phase theorem whose coefficient could not differ from `1` would be
+    that defect wearing a proof. -/
 theorem ventCellKappa_is_not_one (mw tw : Nat) (f g : Nat → Bool)
     (hf : f mw = true) (hg : g mw = true) (ht : f tw ≠ g tw) :
     ventCellKappa mw tw f g = -1 := by
@@ -561,7 +560,7 @@ theorem ventCellKappa_trivial_off (mw tw : Nat) (f g : Nat → Bool)
     (hf : f mw = false) (hg : g mw = false) : ventCellKappa mw tw f g = 1 := by
   unfold ventCellKappa; simp [hf, hg]
 
-/-! ### THE FOLD — `ventCorrectAt`'s whole band, as a PRODUCT of named coefficients -/
+/-! ### The fold — `ventCorrectAt`'s whole band, as a product of named coefficients -/
 
 /-- The `BaseCom` one `ventCorrectAt` cell lowers to: guard wire `p.1`, `Z` target `p.2`. -/
 noncomputable def ventCellCom (dim : Nat) (p : Nat × Nat) : BaseCom dim :=
@@ -649,7 +648,7 @@ theorem ventChain_squares_to_one (mw tw : Nat) (f g : Nat → Bool)
     ([(mw, tw), (mw, tw)].map (fun p => ventCellKappa p.1 p.2 f g)).prod = 1 := by
   simp [ventCellKappa_is_not_one mw tw f g hf hg ht]
 
-/-! ### THE LOWERING — from `ventCorrectAt`'s OWN SYNTAX to the chain
+/-! ### The lowering — from `ventCorrectAt`'s own syntax to the chain
 
 The three rungs above are about `BaseCom` terms.  This one connects them to the `Circ` the gadget is
 actually written in (`Gidney2025Vocab.lean:293-295`:
@@ -1017,27 +1016,25 @@ theorem embedU_H_then_pair (dim j : Nat) (hj : j < dim) (S : BaseCom dim)
 
 /-! ## §6f. The `mx_rz` cell's phase fixup is dead at the alias
 
-`mxRzCell_pair` stood here.  It said the cell acts on a pair `|f⟩⟨g|` with a coefficient carrying
-`ω (update f j true) * star (ω (update g j true))` — i.e. THE PHASE FIXUP CONTRIBUTES.  That is no
-longer true of `mxRzCell q P`, and the reason is structural rather than a gap in the proof.
+A pair theorem saying the cell acts on `|f⟩⟨g|` with a coefficient carrying
+`ω (update f j true) * star (ω (update g j true))` — i.e. THE PHASE FIXUP CONTRIBUTES — is false of
+`mxRzCell q P`, and the reason is structural rather than a gap in the proof.
 
-`mxRzCell q P = H q ⨾ measure q q ⨾ cif q (P ⨾ X q)` records into ITS OWN WIRE.  The lowering now
+`mxRzCell q P = H q ⨾ measure q q ⨾ cif q (P ⨾ X q)` records into ITS OWN WIRE.  The lowering
 honours `measure`'s record index, so the first `meas` writes wire `q` — that is, it RESETS it —
 and the following `cif q` reads a wire already driven to `0`.  The guarded branch, which is where
 `P` lives, therefore never runs.
 
-⇒ THE CELL STILL CLEARS ITS WIRE (`CircMzFragment.mxRzCell_channel_pureOf` is green and says so),
-BUT IT NO LONGER APPLIES ITS PHASE.  The label rail cannot see the difference — `P` is `dPhase`, so
+⇒ THE CELL CLEARS ITS WIRE (the first `meas` resets it), BUT IT DOES NOT APPLY ITS PHASE.  The label rail cannot see the difference — `P` is `dPhase`, so
 it is diagonal and changes no basis label — and THIS rail is exactly the one that can, because
-`cifKappa` is the phase coefficient.  That is what §6 is for, and it is the reason this is recorded
-here rather than quietly dropped.
+`cifKappa` is the phase coefficient.  That is what §6 is for, and it is why this is stated here.
 
-THE FIX IS THE SAME ONE `measStep` TOOK (`GE2021/Unlookup/MeasuredRelease.lean` §2): give the
-cell a RECORD SLOT distinct from the released wire, so the reset and the read are different wires
-and the fixup survives.  `Circ.mzInto` is that shape for the fixup-free case and its channel holds
-at ∀ offset.  The slot-parametric `mx_rz` cell and its pair theorem are NOT proved here — stating
-them needs pair lemmas for a guard on a wire OTHER than the measured one, which this file does not
-have.  Recorded as open rather than asserted. -/
+THE FIX IS THE ONE `measStep` USES (`GE2021/Unlookup/MeasuredRelease.lean` §2): give the cell a
+RECORD SLOT distinct from the released wire, so the reset and the read are different wires and the
+fixup survives.  `Circ.mzInto` is that shape for the fixup-free case and its channel holds at
+∀ offset.  The slot-parametric `mx_rz` cell and its pair theorem are NOT proved here — stating them
+needs pair lemmas for a guard on a wire OTHER than the measured one, which this file does not
+have.  They are open. -/
 
 /-- **THE DEAD BRANCH, ON THE LOWERED TERM.**  The cell's `cif` guard is the wire its own
     `measure` just reset, so the branch carrying `P` is unreachable.  Stated as the lowering

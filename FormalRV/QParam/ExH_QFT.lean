@@ -38,7 +38,7 @@ wire; `O(n)` holds only for a reordered circuit, not the one the count is stated
   not develop.
 -/
 
--- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -61,7 +61,7 @@ open FormalRV.SQIRPort (IQFT_matrix IQFT applySwapsFrom applySwapsFrom_apply_reg
   bit_reversal_swaps_acts_on_f_to_vec countdown_zero countdown_succ iqft_correct
   IQFT_matrix_mul_basis_apply)
 
-/-! ## §1. THE GADGET — syntax only
+/-! ## §1. The gadget — syntax only
 
 The textbook inverse-QFT phase ladder, written once, parametrically, in `Circ`:
 
@@ -93,7 +93,7 @@ theorem iqftLadder_unfold :
 
 /-! ### Environment lookup — the two facts the binder discipline needs.
 
-Restated locally (two lines each) rather than imported: `Lang/Ex1_ParallelH.lean` proves the same
+Restated locally (two lines each) rather than imported: `FormalRV/QParam/Ex1_ParallelH.lean` proves the same
 two facts for its own gadget, and importing a whole exercise for them would couple two independent
 exercises. These are lemmas about `GExpr.eval`, not a spec, so `SPEC_NORM` rule 4 does not apply. -/
 
@@ -114,7 +114,7 @@ def ladderCell (n t : Nat) : Circ := unrollAsc (rungCell t) (n - (t + 1)) ⨾ Ci
 /-- **THE LAYER-1 THEOREM.** Elaborating the gadget gives the DESCENDING composition of the
     ladders, each of which is the ACCUMULATE composition of its rungs. Proved at an ABSTRACT
     `env`, `aenv`, `genv`, ABSTRACT fuel and ABSTRACT identifiers, by the Layer-1 rules of
-    `Lang/Elab.lean` (`elab_forRangeDown`, `elab_seq`, `elab_forRange`, `elab_ctrl`, `elab_Rz`,
+    `FormalRV/QParam/Elab.lean` (`elab_forRangeDown`, `elab_seq`, `elab_forRange`, `elab_ctrl`, `elab_Rz`,
     `elab_H`) — no loop is unrolled at a number and no `GExpr` is evaluated at a constant.
 
     The two binder hypotheses are load-bearing, not decoration: §7 refutes the theorem at
@@ -503,7 +503,7 @@ theorem qft_S_density (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv
   refine ⟨C, hC, ?_⟩
   rw [hpure (f_to_vec n g), qft_S genv aenv f env nv tv jv htn hjt n hn0 hn U hU g]
 
-/-! ## §6. THE A-SPEC — `none borrowed`, and the `space` half of `R`
+/-! ## §6. The A-spec — `none borrowed`, and the `space` half of `R`
 
 `SPEC_NORM` makes this its own category because no value proof detects its failure. Here it is a
 CONFINEMENT statement on the resource path: every wire the elaborated gadget touches is `< n`, so
@@ -776,7 +776,7 @@ theorem qft_R_count_reading (n : Nat) :
         obtain ⟨r, hr⟩ := Nat.even_mul_succ_self m
         rw [hr]; omega
 
-/-! ## §8. NON-VACUITY — a state it MOVES, and the configuration where the spec is FALSE -/
+/-! ## §8. Non-vacuity — a state it moves, and the configuration where the spec is false -/
 
 /-- **N, "moves": `|0…0⟩ ↦` UNIFORM.** At the all-zero input every output amplitude is
     `1/√2ⁿ` — so the gadget contains `SPECS.md` §B1's parallel-Hadamard claim as the `x = 0` case,
@@ -1063,7 +1063,7 @@ theorem opWires_iqftLadder (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : V
   show ((tagged ([] ++ downWires n n))).map Prod.snd = _
   rw [List.nil_append, map_snd_tagged]
 
-/-! ### The schedule — and why it has NO parallelism -/
+/-! ### The schedule — and why it has no parallelism -/
 
 /-- **ONE RUNG CHAIN COSTS ITS LENGTH IN LAYERS.** Every rung touches the target `t`, so no two of
     them can share a layer: `m` rungs, `m` layers. The entry condition is the chain hypothesis —
@@ -1242,7 +1242,7 @@ theorem qft_R_depth_closed (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : V
   have hr : 2 * n * n + n = n * (n + 1) + n * n := by ring
   omega
 
-/-! ## §10. THE PATH GAPS — what the canonical path cannot express, stated precisely
+/-! ## §10. The path gaps — what the canonical path cannot express, stated precisely
 
 `NORM.md` §3: anything the path cannot reach is a **merge to be made**, never a second rail. Two
 gaps are open after this exercise, and neither is worked around anywhere above. -/

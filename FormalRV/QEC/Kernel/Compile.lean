@@ -96,7 +96,7 @@ def compileK (L : Layout) (d : IdxExpr) : QecProgS → QECProg
   | .seq a b => .seq (compileK L d a) (compileK L d b)
   | .forRange v lo hi b => .forRange v lo hi (compileK L d b)
 
-/-! ## §3. NO GAPS.
+/-! ## §3. No gaps.
 
 A compiler with a hole emits `skip` for the case it does not handle.  These theorems pin that no
 quantum statement does, and that the two classical constructors do — deliberately. -/
@@ -231,7 +231,7 @@ theorem compiled_nodes_bounded (L : Layout) (d : IdxExpr) : ∀ (p : QecProgS),
       simp only [compileK, QECProg.nodes, QecProgS.nodes]
       omega
 
-/-! ## §5. NO BLOCKS — the compiled program RUNS.
+/-! ## §5. No blocks — the compiled program runs.
 
 `SurgeryReady` is the adequacy condition on what the OS returns.  It is exactly the conjunction of
 the kernel's own guards, stated once so a caller can discharge it, and it is the formal content of
@@ -361,7 +361,7 @@ theorem compiled_tally_corrects_the_source :
       ∧ Parametric.progMerges (fun _ => 0) triSource = 0 := by
   refine ⟨by decide, by decide⟩
 
-/-! ## §7. COVERAGE — every constructor, exhibited.
+/-! ## §7. Coverage — every constructor, exhibited.
 
 The dispatch is exhaustive by construction; this makes the six cases visible so a reader can check
 the mapping by inspection rather than trusting the pattern match. -/

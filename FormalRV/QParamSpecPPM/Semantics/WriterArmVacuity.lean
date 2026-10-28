@@ -141,7 +141,7 @@ theorem satisfiesKetStab_zero_false_of_trace_ne_zero (de : DefEnv) (fuel : Nat) 
   rw [FormalRV.QParamSpec.BasisForget.trace_forgetRest_restWires, Matrix.trace_zero] at ht
   exact hρ ht
 
-/-! ## §3 THE PUNCHLINE — a green writer-arm row over an annihilating program
+/-! ## §3 The punchline — a green writer-arm row over an annihilating program
 
 READ THE HYPOTHESES.  This says nothing about any particular program being wrong.  It says the
 OBLIGATION cannot tell the difference: given only that the channel is zero and the `ensures` is a

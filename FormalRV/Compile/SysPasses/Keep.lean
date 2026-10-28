@@ -3,7 +3,7 @@ import Mathlib.Data.List.Perm.Basic
 /-!
 # A pass that keeps a unit's operations (checkers K4, K5, K6)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `compiler/lib/sysc_keep.ml`.
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `compiler/lib/qec_to_sys/sysc_keep.ml`.
 
 K6 compares a unit before P6 (the allocated program) with the unit P6 emits (the listing),
 scope by scope: the operations of a scope as a multiset, and its loops and guards in order,

@@ -56,8 +56,7 @@ theorem sqir_style_modAddConst_clean_candidate_flag_restored
   -- Goal: ! (xor (decide (N ≤ x+c)) (! decide (N ≤ x+c))) = false.
   cases decide (N ≤ x + c) <;> rfl
 
-/-- **R7d^xxix-L-3.9′ DELIVERABLE: q_start-parametric clean candidate
-target preservation.**
+/-- **q_start-parametric clean candidate target preservation.**
 
 q_start-parametric port of
 `sqir_style_modAddConst_clean_candidate_target_decode`.  Replaces the
@@ -67,7 +66,7 @@ and the standard outside-workspace hypotheses.
 The decoded target after the clean candidate equals `(x + c) % N`,
 regardless of where the workspace and flag sit.
 
-Dependencies (all already q_start-parametric):
+Dependencies (all q_start-parametric):
 - `sqir_style_modAddConst_dirtyFlag_state_eq` (CuccaroSQIRDirtyFlag.lean:1378);
 - `cuccaro_target_val_eq_sum_when_bits_match` (CuccaroDecoded.lean:102);
 - `sqir_style_compareConst_candidate_workspace_restored_at_general`

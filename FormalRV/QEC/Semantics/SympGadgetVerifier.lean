@@ -662,10 +662,10 @@ exists to preserve, and the graph shape preserves it — unlike the canonical "o
 to the whole logical" shape, whose weight grows with `|P̄|`. -/
 theorem lp15GraphGadget_stays_qldpc : lp15GraphGadget.qldpcOK = true := by decide
 
-/-! ## §10. The control suite is no longer all-undeformed.
+/-! ## §10. The control suite spans deformed and undeformed gadgets.
 
-The defect that survived two rounds of review did so because every positive control had `f_Z = 0`.
-This theorem pins that the suite now spans both cases, so the blind spot cannot silently return. -/
+A suite whose every positive control had `f_Z = 0` would be blind to the deformed case.  This
+theorem pins that the suite spans both cases, so that blind spot cannot silently appear. -/
 
 /-- **THE SUITE SPANS BOTH REGIMES.**  `goodX` is undeformed; `cohenSymp` and
 `lp15GraphGadget` are deformed — and all three verify. -/

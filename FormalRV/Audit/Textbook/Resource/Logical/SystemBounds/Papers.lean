@@ -177,7 +177,7 @@ def rsaEnv : VarEnv := rsaPoint.env
 theorem rsaEnv_eq :
     rsaEnv = shorEnv 4096 2049 (2 ^ 2047 + 1) 2 (2 ^ 2046 + 1) 12295 := rfl
 
-/-! ## §2.  THE SPLICE — replacing ONE node by an equal-valued index-free one
+/-! ## §2.  The splice — replacing one node by an equal-valued index-free one
 
 `substND` descends through `add` and `iteE` only; it never enters a loop body, so the
 `readsVarNP` test inside `evalB`'s `sum` arm is never disturbed and the substitution lemmas below
@@ -591,7 +591,7 @@ theorem shCEfree_floorR_rsa :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_floorR_rsa
 
-/-! ### §5b.  What makes the two numbers a BRACKET on the parse's exact cost
+/-! ### §5b.  What makes the two numbers a bracket on the parse's exact cost
 
 `eval_le_evalCeil` is unconditional.  The floor side is NOT: it needs `zeroTestsFalse` at this
 environment, which `FloorR.floorR_le_eval_at_rsa_shaped_points` discharges from `N` odd, `N > 1`
@@ -786,7 +786,7 @@ def supplyUs (count periodUs n : Nat) : Nat := ((n + count - 1) / count) * perio
 #eval ((shCE.evalFloorR rsaEnv []).t * 100) / (shCE.evalCeil rsaEnv []).t        -- 91
 #eval ((shCEfree.evalFloorR rsaEnv []).t * 100) / (shCEfree.evalCeil rsaEnv []).t -- 86
 
-/-! ### §7b.  SENSITIVITY ROWS (design §D.2 and §H R10) — one `#eval` per constant swap
+/-! ### §7b.  Sensitivity rows (design §D.2 and §H R10) — one `#eval` per constant swap
 
 The magic-supply time at the RSA point under each factory reading.  DEMAND is the control-free
 ceiling's `t + rot` (design §D.3, headline row).  Each row differs from the one above it by ONE

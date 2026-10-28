@@ -46,7 +46,7 @@ namespace FormalRV.Audit.RecursiveFuel
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §0.  `xorNN` AS A FOLD — the shape a `Σ` denotes. -/
+/-! ## §0.  `xorNN` as a fold — the shape a `Σ` denotes. -/
 
 theorem xorNN_eq_foldl (x y : Nat) : ∀ k : Nat,
     xorNN k x y
@@ -59,7 +59,7 @@ theorem xorNN_eq_foldl (x y : Nat) : ∀ k : Nat,
       rw [ih, List.range_succ, List.foldl_append]
       rfl
 
-/-! ## §1.  THE MIGRATION — the `Σ` spelling, and its fuel bound has no `k`.
+/-! ## §1.  The migration — the `Σ` spelling, and its fuel bound has no `k`.
 
 `Σ j < k . (bit(x,j) ⊕ bit(y,j)) * 2^j` is the fuel-free respelling of
 
@@ -115,10 +115,9 @@ theorem xorNSigma_value (de : DefEnv)
       (bit_value_gen de hlkB F _ _ _ y j hyj hjj)
   · exact valN_pow de (F + 1) _ _ _ 2 j (evalF_lit_any de (F + 1) _ 2) hjj'
 
-/-! ## §2.  THE VACUITY IS REAL — the under-fuelled recursive spelling reads `0`.
+/-! ## §2.  The vacuity is real — the under-fuelled recursive spelling reads `0`.
 
-This is the defect `QParamSpec/Corpus/Small/Proof.lean` §7 recorded for `PauliLoop` /
-`PauliCond` (since respelled there, but `xorN` remains live in `cuccaro`, `powerproduct`,
+This is the defect of every recursive define (`xorN` is live in `cuccaro`, `powerproduct`,
 `gidney`, `CainXu2026` and `Shor`).  A row whose `ensures` cites a recursive define and whose
 consumers pass `fuel := 64` is TRUE ONLY FOR `k < 64` — a hidden bound inside a numeral. -/
 
@@ -149,7 +148,7 @@ theorem sigma_spelling_has_no_k_in_its_fuel_bound (de : DefEnv)
       SExpr.evalF de (F + 1) c xorNSigma = ((xorNN k x y : Nat) : ℂ) :=
   fun k hk => xorNSigma_value de hlkB F c k x y hk hx hy
 
-/-! ## §3.  THE MIGRATION LIST — the 16 live defines this applies to.
+/-! ## §3.  The migration list — the 16 live defines this applies to.
 
 Σ class (14 live): `xorN` (`cuccaro`, `powerproduct`, `gidney`, `CainXu2026`, `Shor`),
 `xorLow` (`GE2021`, `Lookup`), `andN` (`gidney`, `CainXu2026`), `bitAnd` and `bitXor`
@@ -165,9 +164,8 @@ restructuring as `(Σ …) % 2`, not a `+`→`Σ` swap), `anyRowBit` folds with 
 My first pass called those three respellable by inspection; the machine classification says
 otherwise, and the machine is right.
 
-**A `.prog` EDIT OBLIGES RE-EMITTING ITS `.qppm`**, and `Corpus/Small/Proof.lean` §7 records the
-emitter segfaulting against a half-refactored `QParamPPM/File.lean`.  Check that before touching
-any artifact; the equivalence theorems here are safe regardless, because they touch nothing. -/
+A `.prog` edit obliges re-emitting its `.qppm`; the equivalence theorems here are safe
+regardless, because they touch no artifact. -/
 
 #verify_clean FormalRV.Audit.RecursiveFuel.xorNN_eq_foldl
 #verify_clean FormalRV.Audit.RecursiveFuel.xorNSigma_value

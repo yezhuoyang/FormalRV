@@ -31,7 +31,7 @@ theorem gcount_gidney_adder_bit_step_faithful_first :
   unfold gidney_adder_bit_step_faithful_first
   rfl
 
-/-- **First-bit correctness on classical basis states** (Iter 65).
+/-- **First-bit correctness on classical basis states**.
     Proves `gidney_adder_bit_step_faithful_first` acts on `f_to_vec
     dim f` to produce `f_to_vec dim (gidney_first_bit_post_state f)`.
     Proof via two applications of `gate_seq_acts_on_basis` + the
@@ -89,7 +89,7 @@ theorem gcount_gidney_adder_bit_step_faithful_first_reverse :
     The two propagation CXs cancel pairwise (CNOT involution), and
     the CCX-pair cancels (CCX involution).
 
-    Mirrors Iter 69's `..._faithful_last_fwd_rev_id` pattern but for
+    Mirrors the `..._faithful_last_fwd_rev_id` pattern but for
     the first-bit step (3 gates instead of 2). -/
 theorem gidney_adder_bit_step_faithful_first_fwd_rev_eq_one
     (dim : Nat)

@@ -68,7 +68,7 @@ wire, so a stream of phase rotations is fully decidable however symbolic its ind
 mixed `Z`/`X` pair — `cxRotsSym` and `hRotsSym` — can reach `none`.
 
 AND `distinct` IS WHAT PAYS FOR THE REST, AT NO NEW COST TO THE COMPILER.  Measured over the
-9 corpus `.prog` files (`scripts/probes/MeasureRotMergeSoundness.lean`): the syntax-only rule removes 56 of
+9 corpus `.prog` files: the syntax-only rule removes 56 of
 624 π/4 rotations where the old unsound one removed 86, and **every one of the 30 lost merges is
 recovered by the operand-distinctness of a SINGLE GATE** — the very pairs `DictBridge.bridge_CX`
 already takes as a hypothesis and `bridge_CX_needs_distinct` shows the gate rule is false without.
@@ -236,13 +236,13 @@ merge did not get weaker, it got a place to put its reason. -/
 -- …though the rule itself is available at depth 3 when a caller asks for it.
 #guard mergeRotsAtDepth [] 3 [⟨false, .lit 3, zq 0⟩, ⟨false, .lit 3, zq 0⟩] == [⟨false, .lit 2, zq 0⟩]
 
-/-! ### §3c. ANTI-VACUITY — the pass is not the identity, and not a shredder. -/
+/-! ### §3c. Anti-vacuity — the pass is not the identity, and not a shredder. -/
 #guard (mergeCliffords [] [q4 false 0, q4 false 0]).length < 2
 #guard (mergeCliffords [] [q4 false 0, q4 false 1]).length == 2
 #guard mergeCliffords [] [] == []
 
 
-/-! ## §4. THE MERGE PRESERVES THE UNITARY — checked, not asserted.
+/-! ## §4. The merge preserves the unitary — checked, not asserted.
 
 §3 pins the rewrite's SHAPE.  This section checks its MEANING, which is the part that can be
 silently wrong: a merge that dropped a term, doubled an angle, or reordered past something that
@@ -316,7 +316,7 @@ private def sameOp (n : Nat) (a b : List RotSym) : Bool :=
 #guard sameOp 3 [q4 false 0, q4 true 1, q4 false 0, q4 false 1, q4 false 2]
                 (mergeCliffords [] [q4 false 0, q4 true 1, q4 false 0, q4 false 1, q4 false 2])
 
-/-! ### §4c. AND THE MERGE ACTUALLY SHORTENS THESE — otherwise §4b is checking the identity. -/
+/-! ### §4c. And the merge actually shortens these — otherwise §4b is checking the identity. -/
 #guard (mergeCliffords [] [q4 false 0, q4 false 1, q4 false 0]).length
         < [q4 false 0, q4 false 1, q4 false 0].length
 #guard (mergeCliffords [] [q4 false 0, q4 true 1, q4 false 0, q4 false 1, q4 false 2]).length

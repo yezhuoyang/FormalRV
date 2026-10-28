@@ -146,7 +146,7 @@ def SProp.holdsIn : VarEnv → ArrEnv → SProp → Prop
     * consing at the FRONT means `dim` SHADOWS any homonym, and — because `"dim"` is a literal —
       `GExpr.eval`'s lookup of any OTHER name steps past it definitionally.  So
       `(GExpr.var "n").eval (("dim", d) :: env) []` is DEFEQ to `(GExpr.var "n").eval env []`
-      at a symbolic `env`, which is what keeps `FormalRV/QParamSpec/DJ.lean`'s `djN env` visible.
+      at a symbolic `env`, which is what keeps `FormalRV/Examples/DJ/GadgetSpec.lean`'s `djN env` visible.
 
     WITHOUT this binding, `dim` would parse as `GExpr.var "dim"` and `GExpr.eval` returns `0`
     for an unbound name — so `n + 1 ≤ dim` would silently become `n + 1 ≤ 0`, i.e. a precondition

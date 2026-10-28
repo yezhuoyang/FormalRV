@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §5 THE SPEC HALF — the parsed `resource` block HOLDS of the cost -/
+/-! ## §5 The spec half — the parsed `resource` block holds of the cost -/
 
 /-- **`cxCascade`'s `resource` COLUMN HOLDS.**  Six keys; `ops` is `specCostOK`-`True`. -/
 theorem cxCascade_R_count_parsed (dim n maskBits W width : Nat) :
@@ -117,8 +117,8 @@ theorem ventCorrectAt_R_count_parsed (dim n maskBits W width : Nat) :
 
 /-! ## §6 The weld — the subject is the elaborated call, not a look-alike
 
-`FormalRV.Examples.MeasAdder.Gadgets.lean` §7 is a RETRACTION of a weld whose subject was a HAND-BUILT `⨾`
-composite; the refutation turned on FUEL.  So the subject of every `SpecCost` below is literally
+A weld whose subject is a hand-built `⨾` composite does not hold, and the reason is fuel
+(`FormalRV/Examples/MeasAdder/Gadgets.lean` §7).  So the subject of every `SpecCost` below is literally
 
     `elabAt gGadgets [] (off + k) env (Circ.call "<name>" [args] m)`
 
@@ -136,8 +136,7 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §6a The `*_defines` pins — `rfl` against `gGadgets`
 
-Each body was `#eval`'d off the parse (`scripts/probes/ProbeGidneyResource.lean`) before it was written
-down.  **`scatterBand` TAKES NO PARAMETERS** — `maskBits` and `accBase` are FILE-LEVEL params,
+Each body was `#eval`'d off the parse before it was written down.  **`scatterBand` TAKES NO PARAMETERS** — `maskBits` and `accBase` are FILE-LEVEL params,
 free in the body, so they are resolved against the ELABORATION environment, not by substitution.
 That is why its pricing lemma below is hypothesised on `(GExpr.var "maskBits").eval eenv aenv` and
 not on an argument.  `gadget-body-free-names-are-silently-wrong-circuits` is the memory that says
@@ -206,7 +205,7 @@ theorem ventCorrectAt_defines :
 /-! ### §6b The pricing lemmas — on the elaborated call
 
 `eenv` is the ELABORATION environment and `lenv` the one the cost walk reads; they are kept
-independent for the same reason `MeasAdderResource.lean` §R2 keeps them so.
+independent for the same reason `FormalRV/Examples/MeasAdder/Resource.lean` §R2 keeps them so.
 
 Only the TRIP-COUNT argument is constrained.  That is measured content, not laxity:
 `Circ.costN?` prices by CONSTRUCTOR and never by wire or slot index, so the placement arguments

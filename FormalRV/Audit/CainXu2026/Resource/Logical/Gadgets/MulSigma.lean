@@ -28,7 +28,7 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -66,7 +66,7 @@ lemmas and NO column; do not invent specs for them.
 the comparison is against `(mulAccConstCost …).t` AS AN ATOM, never against an expanded product.
 That is why `mulInPlaceCost` is spelled in terms of `mulAccConstCost` rather than in `b`. -/
 
-/-! ### §19a The `*_defines` pins — `rfl` against `cxGadgets` (`scripts/probes/ProbeCainXuMul.lean`) -/
+/-! ### §19a The `*_defines` pins — `rfl` against `cxGadgets` -/
 
 theorem ctrlAddConst_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "ctrlAddConst" = some d
@@ -157,7 +157,7 @@ theorem mulInPlaceConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! #### §19a′ **THE `low`-WIDE FAMILY** (`00143407`, the coset-prep overcharge fix)
+/-! #### §19a′ The `low`-wide family (`00143407`, the coset-prep overcharge fix)
 
 `mulAccConstLow` / `mulFromLowConst` are a SECOND family, not an edit to the first: `mulAccConst`
 and `mulInPlaceConst` keep their full-width loops and every `mulInPlaceConst_*` theorem below is
@@ -1512,7 +1512,7 @@ theorem mulFromLowConst_requires_holds_at_the_witness :
 
 /-- AND THE NUMBER IS NOT `0`, and it is SMALLER than `mulInPlaceConst`'s at the same width —
     `30` Toffoli against `36`, which is the whole content of the narrowing.  Byte-for-byte the
-    same vector `Audit/GidneyEkera2021/ResourceProof.lean` §16 measures for its twin. -/
+    same vector `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §16 measures for its twin. -/
 theorem mulFromLowConst_circuit_costs_thirty_toffoli :
     Circ.cost? [] []
       (elabAt cxGadgets [] 17 []

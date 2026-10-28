@@ -33,7 +33,7 @@ theorem cost_add_comm (a b : Cost) : a + b = b + a := by
   simp only [cost_add_eq, Cost.mk.injEq]
   omega
 
-/-! #### §13.2 COST IS INVARIANT UNDER `Circ.reverse`, on the fragment the uncompute lives in
+/-! #### §13.2 Cost is invariant under `Circ.reverse`, on the fragment the uncompute lives in
 
 `elab_inv` is elaborate-THEN-reverse, so the `mcz` uncompute reaches `Circ.cost?` as a REVERSED
 term.  `reverse` swaps `seq` operands, so cost invariance is exactly commutativity of `Cost` `+` —
@@ -75,7 +75,7 @@ theorem cRev_unrollAsc {g : Nat → Circ} (hg : ∀ k, cRev (g k) = true) :
   fun n => cRevLedger.unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl) n
     (fun k _ => hg k)
 
-/-! #### §13.3 The AND chain's cost: `n − 2` Toffoli, at abstract `n` -/
+/-! #### §13.3 The and chain's cost: `n − 2` Toffoli, at abstract `n` -/
 
 /-- Cost is additive along `seq` — the composition step every band below uses.
 
@@ -106,12 +106,11 @@ def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Co
 SECOND RAIL.**  `cost_unrollAsc_const` demands `∀ k, (g k).costN? … = some c`: ONE cost for every
 trip.  A Draper carry-tree round (`⌊n/2ⁱ⌋` Toffolis at round `i`) and `Gidney2025`'s
 `gLoop2`/`gUnloop2` (whose step runs at `n = D−1−u`) both have a cell whose cost DEPENDS ON THE
-INDEX, and the constant rule cannot see them.  A per-paper agent proving Cain–Xu's QCLA columns
-named the absence of this rule as one of exactly two blockers.
+INDEX, and the constant rule cannot see them.
 
 NOT A NEW INDUCTION.  It is `FormalRV.QParamSpec.Core.Ledger.unrollAsc` at `F := x` and the
-componentwise partial sum for `G` — exactly what the constant rule already was, with `F` no longer
-forced to ignore its argument.  The `skip`/`⨾`/`unrollAsc` walk is derived ONCE, in `Core/Ledger`. -/
+componentwise partial sum for `G` — exactly the constant rule's shape, with `F` not forced to
+ignore its argument.  The `skip`/`⨾`/`unrollAsc` walk is derived ONCE, in `Core/Ledger`. -/
 theorem cost_unrollAsc_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → Cost)
     {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some (x k)) :
     ∀ m, (FormalRV.QParam.unrollAsc g m).costN? n env aenv
@@ -202,7 +201,7 @@ SO THE INDUCTION BELOW GENERALISES THE SEED, which is the one thing `Elab.lean`'
 says any descending induction must do.  It is stated over `downFrom` at an ARBITRARY seed — that is
 what makes it provable — and `unrollDown` is the `seed := skip` instance, not a second walk.
 
-WHY IT WAS WORTH BUILDING.  `Audit/CainXu2026/ResourceProof.lean` §10 names the absence of this
+WHY IT WAS WORTH BUILDING.  `FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean` §10 names the absence of this
 rule as one of exactly two blockers on `qclaFanoutInv`'s column (the other, a varying cell, is
 `cost_unrollAsc_sum`'s business and was already discharged).  `FormalRV/Arithmetic/` has descending
 uncompute loops in the same shape.  Nothing about `Cost` is re-derived: the step is `cost_seq`
@@ -323,13 +322,13 @@ example (w : Nat) (hw : w ≠ 0) :
 
 /-! #### §13.3a The `call → forRange → leaf` descent, once
 
-**THE EVIDENCE.**  `FormalRV/Audit/CainXu2026/ResourceProof.lean` carries SEVEN pricing lemmas
+**THE EVIDENCE.**  `FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean` carries SEVEN pricing lemmas
 (`qclaInitG_elab_cost`, `qclaInitP_`, `hadamards_`, `qclaSumOut_`, `qclaSumIn_`, `qclaNotB_`,
 `qclaMask_`) whose proof scripts are IDENTICAL modulo the gadget name, the argument list and the
 leaf: `obtain … := *_defines` → `show` at `f + 2 + 1` → `rw [elab_call_idM, hparams, hbody]` →
 `simp only [Circ.substE, …, elab_forRange]` → a second `show` transcribing the substituted cell →
 `rw [Nat.sub_zero, hnE]` → `cost_unrollAsc_const … (fun k => rfl)` → `and_intros <;> omega`.
-About twenty lines, seven times, for one descent.  `MeasAdderResource.lean`'s `*_elab_cost` family
+About twenty lines, seven times, for one descent.  `FormalRV/Examples/MeasAdder/Resource.lean`'s `*_elab_cost` family
 walks the same path.
 
 THE RULE BELOW IS THAT DESCENT.  The only lane-specific input left is `hbody` — the SUBSTITUTED

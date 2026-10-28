@@ -437,7 +437,7 @@ def overlapWitness (ws : List Window) : Nat :=
 
 /-- **AN `idle_extract` OCCUPIES ONE DECODER LANE PER PATCH, CONCURRENTLY.**  That is the whole
 reason the instruction exists: `Grover` holds ~76 patches live, so its real decoder demand is ~76
-continuous lanes, and the corpus reported `peak_decoders: 1` because only EXPLICIT decodes counted.
+continuous lanes, while counting only EXPLICIT decodes would report `peak_decoders: 1`.
 Needs the parameter point to evaluate `patches`, which is why this weight takes `env`. -/
 def wDecodeAt (env : String → Nat) (o : SysOp) : Nat :=
   match o.kind with
@@ -510,7 +510,7 @@ the first under-counts by the whole idle population.
 The program states both the opening and the retiring instruction, so both are computable here. -/
 
 /-! ### `count=` and the run bound `hi` were both ignored, and `peak_qubits` was 41.7x too
-SMALL.**
+small.
 
 `request_ancilla count=9 ancilla[b]` claims NINE qubits, `b..b+8`.  The previous sweep bound `count`
 as `_` and mapped `o.qubits` — ONE site — so it opened ONE qubit.  `SysOpKind.requestAncilla`'s own
@@ -536,7 +536,7 @@ the old walk saw 3,588.
 filtered `!acc.1.contains s` on every open — O(n²), and at 49,696 live sites it does not return.  It
 was also a NO-OP: ancillas at this layer are SSA (`SysProg.lean`: *"every ancilla the listing
 touches gets a FRESH index and none is ever reallocated"*), enforced upstream by
-`compiler/lib/ssa_check.ml`, so no index is ever opened twice and the filter never removed anything.
+`compiler/lib/legacy_r2/ssa_check.ml`, so no index is ever opened twice and the filter never removed anything.
 Counting intervals instead is exact under that invariant and linear.
 IF SSA IS EVER VIOLATED this over-counts rather than under-counts — the safe direction for a
 demand figure, and the violation is a defect the SSA checker exists to catch upstream. -/
@@ -595,7 +595,7 @@ def peakLiveTagged (env : String → Nat) (ws : List (Window × Bool)) : Nat :=
     --   true peak that is far smaller, because an ancilla is live only between its request and
     --   its measurement.
     -- THE CLOSING EVENT IS DERIVABLE AND NEEDS NO ANNOTATION, which is exactly why the owner
-    --   removed the annotation.  `compiler/lib/sys_ast.ml` states the rule: *"`measure` consumes
+    --   removed the annotation.  `compiler/lib/syntax/sys_ast.ml` states the rule: *"`measure` consumes
     --   what it measures, and every virtual resource is single-assignment, so nothing is ever
     --   handed back."*  So a `measure` retires the sites it names, and the sweep closes there.
     -- `o.consumes` IS STILL ADDED, not dropped: it is empty on every parsed listing, but a
@@ -635,7 +635,7 @@ def makespanTime (P : SysParams) (env : String → Nat) (p : SysProg) : Time :=
   --   1000.  It was invisible while `windows` discarded units; wiring `Time.toNs` in made it live.
   ⟨.lit (makespan P env p), .ns⟩
 
-/-! ### THE SIX COLUMNS, over a program. -/
+/-! ### The six columns, over a program. -/
 
 structure SysSpec where
   /-- Peak bits/µs into the decoder. -/

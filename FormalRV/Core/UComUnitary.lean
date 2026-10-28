@@ -113,8 +113,7 @@ theorem bool_to_matrix_conjTranspose (b : Bool) :
 
 /-- **THE COMPUTATIONAL-BASIS MEASUREMENT PROJECTOR IS SELF-ADJOINT.**  With
 `proj_mul_proj` (idempotent), `proj_mul_proj_ne` (orthogonal) and `proj_true_add_proj_false`
-(complete), this is the fourth and last fact a Born law needs from a wire measurement — see
-`FormalRV/Core/BornCore.lean`. -/
+(complete), this is the fourth and last fact a Born law needs from a wire measurement. -/
 theorem proj_conjTranspose (q dim : Nat) (b : Bool) :
     (proj q dim b)ᴴ = proj q dim b := by
   show (pad_u dim q (bool_to_matrix b))ᴴ = pad_u dim q (bool_to_matrix b)

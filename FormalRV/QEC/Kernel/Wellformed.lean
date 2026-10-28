@@ -105,7 +105,7 @@ theorem bus_disjoint_from_regFile (busRow row width : Nat) (h : busRow ≠ row) 
       exact ⟨rowCells_disjoint_of_row busRow row a m (k * width) width h,
              bus_disjoint_from_regFile busRow row width h k a m⟩
 
-/-! ## §5. NON-VACUITY — the slots are not all empty.
+/-! ## §5. Non-vacuity — the slots are not all empty.
 
 At `width = 0` every slot is `[]`, `pairwiseDisjoint` holds for the empty reason, and §3 would be a
 theorem about nothing.  These pin that it is not. -/
@@ -139,7 +139,7 @@ discriminates the LAYOUT and not the predicate. -/
 theorem separated_slots_are_accepted :
     pairwiseDisjoint [rowCells 1 0 3, rowCells 1 3 3] = true := by decide
 
-/-! ## §6. THE SYNTAX SIDE — the floorplan a compiler can emit. -/
+/-! ## §6. The syntax side — the floorplan a compiler can emit. -/
 
 /-- Slot `i` of a register of width `w`, as SYNTAX: row `row`, columns `[i·w, i·w + w)`. -/
 def slotE (row w : IdxExpr) (i : IdxExpr) : RegionE := .rect row (.mul i w) w

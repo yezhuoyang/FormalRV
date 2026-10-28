@@ -118,7 +118,8 @@ semantics, taking the *idealized* `adder_input_F` form as input.
 Composition of these into a single gate-level theorem requires
 intermediate-state preservation (the gate output of step `k` must be
 extensionally equal to the `adder_input_F` form for step `k+1`),
-which is the next tick's task and is NOT claimed here. -/
+which is not claimed here (the state-equality forms such as
+`addConstGate_modAdd_step1_state_eq` in `ForwardFaithfulness` give it). -/
 
 /-- **Step 1 — first add**.  Applied to a clean `adder_input_F (bits+1)
 0 x`, `addConstGate (bits+1) c` decodes its target register to

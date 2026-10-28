@@ -56,13 +56,12 @@ same family.
 
 WHAT IS **NOT** REUSABLE: `ccPrepareConstRead`'s row goes through §12c's `gateCom` TRANSPLANT
 because a `cuccaro_prepareConstRead` GATE exists to transplant from.  Cain–Xu's `cPrepConst` has no
-`Gate`-level twin (`FormalRV/Shor/Program/QCLA.lean` validates by `#guard`, not by theorem), so this
-row goes through §4 + §5 directly.  The `if` handling transfers; the transplant does not. -/
+`Gate`-level twin, so this row goes through §4 + §5 directly.  The `if` handling transfers; the transplant does not. -/
 
 -- `constFlip_fold_eq` is in `ConstPrepBasis` (opened above as `BasisConstPrep`): `cPrepConst` is
 --   byte-identical in `GE2021.prog`, and both papers' `mulInPlaceConst` reaches this family.
 
-/-! ### §6a THE CIRCUIT — the `if` must be split BEFORE `elab_ite`
+/-! ### §6a The circuit — the `if` must be split before `elab_ite`
 
 FUEL `F+4`: `.call` (1) + `elab_forRange` (1) + the `ite` (1) + the leaf (1).  One more level
 than `qclaNotB` and for exactly one reason — the conditional is a term the elaborator must step

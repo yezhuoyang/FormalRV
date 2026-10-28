@@ -98,7 +98,7 @@ theorem c_eval_of_comUnitary {dim : Nat} (hd : 0 < dim) :
       intro u h
       simp at h
 
-/-! ## §2. THE PAYOFF — a signed action IS a statement about the lowered program
+/-! ## §2. The payoff — a signed action is a statement about the lowered program
 
 This is the first consumer the signed rail has had. -/
 

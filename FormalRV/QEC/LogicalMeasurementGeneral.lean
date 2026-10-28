@@ -94,7 +94,7 @@ theorem logicalZ_preserves_other_logicals (c : CSSCode) (k : Nat) (L : LogicalBa
   · exact List.mem_append_right _ (List.mem_map_of_mem (List.mem_finRange j))
   · exact xbar_commutes_zbar c k L hpd i j hij
 
-/-! ## §5. The FULL modexp (any-length logical-Z sequence) preserves the code — ∀ CSS code -/
+/-! ## §5. The full modexp (any-length logical-Z sequence) preserves the code — ∀ CSS code -/
 
 /-- **THE FULL MODEXP, SCALE-FREE.**  For ANY CSS code `c` with a logical basis whose
     `z_in_ker_hx` holds, and ANY sequence `ps` of logical-Z measurements (the full
@@ -114,7 +114,7 @@ theorem full_modexp_preserves_code_general (c : CSSCode) (k : Nat) (L : LogicalB
   obtain ⟨i, rfl⟩ := hps P hP
   exact stab_commutes_zbar c k L hzk i g hg
 
-/-! ## §6. Instantiation: the SAME theorem at every scale
+/-! ## §6. Instantiation: the same theorem at every scale
 
     For any concrete LP code, supplying its (cheap) `z_in_ker_hx` discharges the full-modexp
     code-preservation — at 18 qubits, 2610, or 4350 — from the ONE generic theorem above. -/

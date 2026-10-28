@@ -51,7 +51,7 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
-/-! ## §0a The strided position band — vocabulary, off `Corpus/Rail.lean` §11 -/
+/-! ## §0a The strided position band — vocabulary, off `FormalRV/QParamSpec/Basis/Rail.lean` §11 -/
 
 /-- at a POSITIVE stride every named position wire is below `posB + posS*W`.  FALSE at
     `posS = 0`, where the band is the single wire `posB` and `posB + 0*W = posB`. -/
@@ -270,7 +270,7 @@ move — and only the first four of those need `0 < posS`.
 
 `0 < posS` IS LOAD-BEARING AND CANNOT BE DROPPED.  At `posS = 0` the band `strideWires posB 0 W`
 is the SINGLE wire `posB` (repeated `W` times), so the ordered bound `posB + posS * W = posB ≤ ct`
-no longer separates `ct` from it — and the leaf still emits one `CX` per set bit, all onto `posB`,
+does not separate `ct` from it — and the leaf still emits one `CX` per set bit, all onto `posB`,
 while the `ensures` names NO position wire at all.  §9e exhibits both halves of that collapse. -/
 
 theorem segChanS_run (d W addrB ancB posB posS sl ss ct cb wb dim : Nat) (tv : ℕ → ℕ)
@@ -376,7 +376,7 @@ theorem s_anc_wires :
       = bandOf ancB d := by
   rw [gen_range_wires _ "ancBase" ancB d (s_ancBase ..) (s_d ..)]
 
-/-- **THE POSITION BAND IS `strideWires posB posS W`** — `Corpus/Rail.lean`'s own notion,
+/-- **THE POSITION BAND IS `strideWires posB posS W`** — `FormalRV/QParamSpec/Basis/Rail.lean`'s own notion,
     which at `posS = 1` is `bandOf posB W`.  `0 < posS` is needed for the CELL COUNT. -/
 theorem s_pos_wires (hps : 0 < posS) :
     Band.wires lkDefs 64 (sCK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g j)

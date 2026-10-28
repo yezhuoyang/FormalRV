@@ -24,7 +24,7 @@ open FormalRV.Framework (Gate)
 
 set_option autoImplicit false
 
-/-! ## §3. THE INTERMEDIATE FORM — a flat list of PPM *events*.
+/-! ## §3. The intermediate form — a flat list of PPM *events*.
 
 Elaboration is two-stage, and the split is what keeps the parametric layer symbolic: stage one
 instantiates the parameters into a flat `List Event` (rotations, measurements, conditional blocks);
@@ -162,7 +162,7 @@ different budget states it rather than editing this. -/
 def callFuelDefault : Nat := 256
 
 /-- **STAGE ONE.**  SIGNATURE AND BEHAVIOUR UNCHANGED — this is `eventsInAt` at the default call
-budget, and every existing consumer (`QParamSpecPPM/Spec.lean`, the `Pins.lean` `#guard`s) reads it
+budget, and every existing consumer (`FormalRV/QParamSpecPPM/Surface/Spec.lean`, the `Pins.lean` `#guard`s) reads it
 exactly as before. -/
 def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (t : QParamPPMAST) : List Event :=
@@ -520,7 +520,7 @@ the SAME object the lowering does. -/
 def eventsOf (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option (List Event) :=
   (Circ.toQParamPPMAST c).map (QParamPPMAST.events env aenv 0 ancBaseDefault)
 
-/-! ## §6. THE RESOURCE CENSUS — read off the EVENTS, not off the lowering.
+/-! ## §6. The resource census — read off the events, not off the lowering.
 
 Counting the lowered `PPMProg` would count `useT` statements, which is only the depth-3 magic.
 A depth-`e ≥ 4` rotation emits ONE `useT` and `e − 3` deeper states that `lowerRotN`'s cascade

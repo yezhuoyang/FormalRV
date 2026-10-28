@@ -168,7 +168,7 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
               = ((1 : ℂ) / 2) ^ m from this, smul_eq_mul]
           ring
 
-/-! ## §V  ANTI-VACUITY — the law is about a MIXTURE, not a basis state. -/
+/-! ## §V  Anti-vacuity — the law is about a mixture, not a basis state. -/
 
 /-- **A PURE STATE DOES NOT READ UNIFORMLY.**  At `m = 1` the mixture reads `1/2`; the pure
 state `bandMix … 0` (which IS `pureOf`) reads its own value with probability `1`.  So the law is

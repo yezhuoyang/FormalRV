@@ -55,9 +55,10 @@ and no case split on which summands coincide. -/
 
 /-- `Tr (bandMix dim cb m g) = 1` — the band mixture is normalised at every width.
 
-MOVED from `Audit/GidneyEkera2021/Semantic/UnlookPhaseup.lean:707` (namespace
-`…GidneyEkera2021.SemanticProof`), which is a LANE file above the rail; its one consumer,
-`slot_reads_half`, now reads it from here.  `grep` for the definition finds exactly one site. -/
+It lives here on the rail, not in a LANE file above it: its consumers
+(`Audit/GidneyEkera2021/Semantic/Lookup/UnlookPhaseup.lean`,
+`Audit/Semantic/Shared/Lookup/PhaseAction.lean`) read it from here.  `grep` for the definition
+finds exactly one site. -/
 theorem trace_bandMix (dim cb : Nat) : ∀ (m : Nat) (g : BasisFn),
     Matrix.trace (bandMix dim cb m g) = 1 := by
   intro m
@@ -255,7 +256,7 @@ theorem MxStep.ofMxLC {dim base k : Nat} {C : BaseCom dim} {F : BasisFn → Basi
     (L : List (Nat × Bool)) (h : MxLC dim base k C F) : MxStep dim base k C F L [] :=
   ⟨h, fun _ _ _p hp => absurd hp (List.not_mem_nil)⟩
 
-/-! ## §5 THE ROW, FROM AN `MxStep` — the measuring twin of `specTriple_of_cellStep` -/
+/-! ## §5 The row, from an `MxStep` — the measuring twin of `specTriple_of_cellStep` -/
 
 /-- **A CALLER'S ROW FROM A MEASURING CHAIN.**  The input is the parsed `assumes`
 (consistent), the output the parsed `ensures`; the step is whatever §4 produced.

@@ -8,7 +8,7 @@ A QParamSpecPPM row compiled through the pass chain reads
     ensures   A  within ||Tr_anc(.)||_1 <= E
     outcomes  Pr[ P ] ≥ q - E
 
-(`QParamSpecPPM/TraceNormSurface.lean` reads it).  `TraceNormRow` is its meaning for a channel `C`
+(`FormalRV/QParamSpecPPM/Surface/TraceNormSurface.lean` reads it).  `TraceNormRow` is its meaning for a channel `C`
 on a machine whose data wires lie below `D` and whose fresh resources are `pool`.  From every valid
 input `ρ` meeting `assumes`, with the fresh resources clean:
 

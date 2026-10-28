@@ -34,7 +34,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 
-/-! ## §1 THE ACTUAL LOWERING — total, and pinned without a `.getD` default -/
+/-! ## §1 The actual lowering — total, and pinned without a `.getD` default -/
 
 /-- **THE LOWERING IS TOTAL AT THE GROUND FUEL.**  `Circ.toBaseCom` returns `none` on an
     un-inlined `.call`, an `.inv` or a `.prim`; at `d = 2` and fuel 19 (`lkSeg_ground_fuel`) it

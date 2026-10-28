@@ -34,7 +34,7 @@ open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 
 namespace BoundsProofs
 
-/-! ## §1. THE FOLD LEMMAS — reusable, and the only induction the critical-path proof needs.
+/-! ## §1. The fold lemmas — reusable, and the only induction the critical-path proof needs.
 
 EVERY COLUMN IN `Bounds.lean` IS A `List.foldl`, so a bound on one is a comparison of two folds.
 `foldl_mono` is that comparison, stated once: if each element's contribution is dominated pointwise
@@ -78,7 +78,7 @@ theorem foldl_max_ge_mem {α : Type} (f : α → Nat) :
 
 -- foldl_max_le: the ONE copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
 
-/-! ### §1b. The same four, for a bare `List Nat` max-fold.  §7 picks a SWEEP INSTANT as the
+/-! ### §1b. The same four, for a bare `List Nat` max-fold.  §7 picks a sweep instant as the
 largest start below `u`, and `natMax_eq_or_mem` is what says that instant is one of the starts —
 i.e. one of the breakpoints `fitsAtB` actually tested, not an invented time. -/
 
@@ -195,7 +195,7 @@ theorem criticalPath_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res �
   have h := chainStart_le_start P bg cap ts hf ts.length b hb
   exact max_le_max hxy (by simp only [Task.fin]; omega)
 
-/-! ## §5. THE SUM ALGEBRA — `foldl (+)` is `List.sum`, and `loadAt` is a filtered sum.
+/-! ## §5. The sum algebra — `foldl (+)` is `List.sum`, and `loadAt` is a filtered sum.
 
 NOTHING HERE IS ABOUT SCHEDULING.  It is the arithmetic §6 needs, kept separate so that the
 counting argument reads as a counting argument. -/
@@ -702,7 +702,7 @@ private def mkT (i s d q dem : Nat) : Task :=
 a control resting on one would pass for free. -/
 private def capC : Res → Option Nat := fun _ => some 4
 
-/-! ### §11a. **THE NEGATIVE CONTROL — the conclusion is FALSE without the hypothesis.**
+/-! ### §11a. The negative control — the conclusion is false without the hypothesis.
 
 `badPair` runs two instructions on the SAME qubit AT THE SAME INSTANT.  `depBetween` draws a site
 edge, so the chain is 200 ns long, but the listing claims to finish in 100.  This is not a bound
@@ -766,7 +766,7 @@ private def optPair : List Task := [mkT 0 0 100 0 4, mkT 1 100 100 1 4]
 /-! THE CRITICAL PATH ALONE WOULD HAVE MISSED IT. -/
 #guard criticalPath Pc optPair < achievedMakespan optPair
 
-/-! ## §12. THE VERIFIER GATE — every theorem above, checked for `sorryAx` and stray axioms. -/
+/-! ## §12. The verifier gate — every theorem above, checked for `sorryAx` and stray axioms. -/
 
 #verify_clean foldl_mono
 #verify_clean foldl_max_ge_init

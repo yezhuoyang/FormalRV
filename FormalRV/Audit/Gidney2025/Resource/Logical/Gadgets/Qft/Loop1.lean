@@ -699,9 +699,8 @@ theorem gLoop1_column_is_satisfiable :
     (.lit 2) (.lit 2) (.lit 4) (.lit 3) (.lit 0) (.lit 4) (.lit 13) (.lit 15) (.lit 0) (.lit 0)
     MapExpr.idM rfl rfl rfl rfl rfl rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-/-- …and the witness prices to the number MEASURED on the elaborate
-    (`scripts/ProbeG25Loop1Body.lean`, before repair A: `t 42, toff 6, cliff 108, meas 12`; the
-    vent adds one `Z` per table `CX`, `4 + 8 = 12`): `t 42, toff 6, cliff 120, meas 12`.  The
+/-- …and the witness prices to the number MEASURED on the elaborate: `t 42, toff 6, cliff 120,
+    meas 12` (the vent adds one `Z` per table `CX`, `4 + 8 = 12`, to `cliff 108`).  The
     `120` is `56 + 64` — the two trips DIFFER, because trip `1` reads table rows `4..7` where
     trip `0` reads `0..3`.  A table-blind column would have made them equal. -/
 theorem gLoop1_witness_cost_is_nonzero :

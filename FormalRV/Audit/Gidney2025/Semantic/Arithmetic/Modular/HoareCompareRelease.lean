@@ -141,8 +141,7 @@ noncomputable def legacyCommand : BaseCom 11 :=
       (.useq (.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) 8))
         (.useq (.embedU (BaseUCom.CNOT 5 8)) (maRevCom 11 0 9))))
 
-/-- The old parsed body, retained only as a regression witness. The pre-repair source
-hash and checked binding are recorded in `tmp/comparator-before-repair.json`. -/
+/-- The comparator's parsed body before its repair, kept as a regression witness. -/
 def legacyBody : Circ :=
   Circ.seq
             (Circ.call "gidneyForward" [.var "n"] MapExpr.idM)

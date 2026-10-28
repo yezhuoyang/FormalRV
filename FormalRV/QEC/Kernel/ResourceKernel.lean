@@ -102,7 +102,7 @@ theorem length_tail_le (rs : List Region) : rs.tail.length ≤ rs.length := by
   | nil => exact Nat.le_refl 0
   | cons x xs => simp
 
-/-! ## §2. The device — a FINITE machine.
+/-! ## §2. The device — a finite machine.
 
 Attack 4 succeeds because no predicate anywhere relates demand to a machine.  This supplies the
 missing half: the machine. -/
@@ -128,7 +128,7 @@ def ge2021Board : Device :=
     factoryCount := 14
     decoderChecksPerRound := 4000000 }
 
-/-! ## §3. Kernel state and the INVARIANT.
+/-! ## §3. Kernel state and the invariant.
 
 The invariant is deliberately GLOBAL (pairwise disjointness over the whole live set, total area
 against the device) while §5's transition guards are LOCAL (one new region against the live set).
@@ -173,7 +173,7 @@ theorem emptyKern_ok (M : Device) : KernOK M emptyKern where
   area := by simp [emptyKern, used, cellsOf, grantCells]
   seam := by intro h; exact absurd h (by simp [emptyKern])
 
-/-! ## §4. Adjacency — what makes a grant a ROUTE rather than a number.
+/-! ## §4. Adjacency — what makes a grant a route rather than a number.
 
 Attack 1 succeeds because `RoutingRealizable` asks only that the routing COST be positive.  A route
 is not a number; it is a region that actually reaches the patches it joins. -/
@@ -447,7 +447,7 @@ theorem runLoop_no_overlap (M : Device) (body : List QECOp) (n : Nat) (s s' : Ke
     pairwiseDisjoint s'.live = true :=
   (runLoop_preserves M body n s s' hinv hrun).disj
 
-/-! ## §8. ADMISSION CONTROL — the predicate whose absence is attack 4.
+/-! ## §8. Admission control — the predicate whose absence is attack 4.
 
 Safety says the machine is never over-committed *during* a run.  Admission says *before* the run
 whether it can be accepted at all.  Both are needed: safety alone is satisfied by a kernel that

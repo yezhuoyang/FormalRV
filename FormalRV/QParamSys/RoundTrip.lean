@@ -121,7 +121,7 @@ def pFramePauli : SysProg :=
 -- AN UNKNOWN AXIS IS REFUSED, not read as an unlabelled site.
 #guard refuses "@0 µs  pauli_frame_update  Q data[0]"
 
-/-! ## §3. `IdxExpr` PRECEDENCE — the cases that need parentheses. -/
+/-! ## §3. `IdxExpr` precedence — the cases that need parentheses. -/
 
 private def e1 : IdxExpr := .mul (.add (.var "a") (.var "b")) (.var "c")      -- (a + b)*c
 private def e2 : IdxExpr := .sub (.var "a") (.add (.var "b") (.lit 1))        -- a - (b + 1)
@@ -160,7 +160,7 @@ def pExprs : SysProg :=
 #guard rt pExprs
 #guard rtText pExprs
 
-/-! ## §4. LOOPS, NESTED — indentation is the delimiter. -/
+/-! ## §4. Loops, nested — indentation is the delimiter. -/
 
 def pLoops : SysProg :=
   Parser.spine [
@@ -193,7 +193,7 @@ opcodes, the clause grammar, compound index expressions, and nested loops. -/
 #guard prettySafe pLoops   == pLoops.pretty
 #guard prettySafe .skip == (SysProg.skip).pretty
 
-/-! ## §5. THE NEGATIVE CONTROLS — the reader is SEEN to refuse.
+/-! ## §5. The negative controls — the reader is seen to refuse.
 
 Without these, a `parseProg` that answered `.ok .skip` to everything would satisfy every check
 above except the tree comparisons, and a `parseProg` returning its input unexamined would satisfy
@@ -202,16 +202,15 @@ those too. -/
 #guard refuses "@0 µs  frobnicate  data[0]"            -- unknown opcode
 #guard refuses "0 µs  measure  basis=X  data[0]"       -- no `@`
 #guard refuses "@0  measure  basis=X  data[0]"        -- a bare number is NOT a time
--- [!] "NAMES NO SITES" IS NO LONGER A REFUSAL, and that is the grammar changing, not the
---   check weakening: `request_magic  factory=0` draws from a supply and touches no qubit,
---   and every listing that schedules magic contains one.  The reader that refused them
---   could not read those listings at all.  The control it is replaced by is sharper - an
---   opcode whose ARGUMENT is malformed, which no listing may contain.
+-- [!] "NAMES NO SITES" IS NOT A REFUSAL, and that is the grammar, not a weak check:
+--   `request_magic  state=|T>` draws from a supply and touches no qubit, and every listing
+--   that schedules magic contains one.  A reader that refused them could not read those
+--   listings at all.  The sharper control is an opcode whose ARGUMENT is malformed, which no
+--   listing may contain.
 #guard !refuses "@0 µs  request_magic  state=|T>"     -- an op MAY name no sites
--- THE STATE IS NOT OPTIONAL, and this control is why the change was noticed rather than
---   discovered later: `factory=0` alone USED to parse, because the field carried the state code
---   under a label that said factory.  A reader that still accepted the old form would silently
---   read a `|CCZ>` listing as a `|T>` one.
+-- THE STATE IS NOT OPTIONAL: `factory=0` alone does not parse.  A reader that accepted a
+--   `factory=` label carrying the state code would silently read a `|CCZ>` listing as a `|T>`
+--   one.
 #guard refuses "@0 µs  request_magic  factory=0"
 -- AND A FACTORY INDEX IS NOT A FIELD OF THIS INSTRUCTION.  A factory is a virtual supply,
 --   counted by `machine { factories: N }`; naming a bank position was a placement claim.

@@ -15,7 +15,7 @@ contract on every valid state meeting the `assumes` (`SemanticAt`), of the progr
 which is the control-eliminated one.  This module closes both gaps:
 
 * `shAssW_pins`: the row's `assumes` names every wire, so a valid state meeting it is the
-  prepared basis state (`QParamSpec/Hoare/BasisCover.lean`);
+  prepared basis state (`FormalRV/QParamSpec/Hoare/Basis/BasisCover.lean`);
 * that state is zero on the four wires control elimination adds, so the control-eliminated
   program's channel on it is the source's (`vanilla_ctrlElim_sound`);
 * the output is a valid state: the control-eliminated program is admitted, hence trace

@@ -172,7 +172,7 @@ def PPMProg.wfFrom : Nat → PPMProg → Bool
   | _,     []     => true
   | bound, s :: p => s.wfAt bound && PPMProg.wfFrom (bound + s.binds) p
 
-/-! ### The SECOND register's sequencing — `c`, the higher program's records.
+/-! ### The second register's sequencing — `c`, the higher program's records.
 
 Kept as its own counter rather than threaded into `wfFrom`.  `wfFrom`'s recursion, `cwidth`, and
 `wfFrom_append` / `cwidth_append` below are load-bearing for the whole PPM layer; widening them to
@@ -205,7 +205,7 @@ def PPMProg.wf (p : PPMProg) : Bool := PPMProg.wfFrom 0 p
 def PPMProg.rwf (p : PPMProg) : Bool := PPMProg.rwfFrom 0 p
 
 /-- **BOTH REGISTERS.**  Use this for any program that EXPORTS records — anything out of
-`Descent/QParamPPM.lean`'s `alloc`, which emits a `record` per source measurement.
+`FormalRV/Descent/CoherentPPM/Events.lean`'s `alloc`, which emits a `record` per source measurement.
 
 `wf` is deliberately left alone rather than strengthened in place.  It is asserted by `#guard`s
 and consumed by theorems throughout the PPM and QEC layers (`lowerRotN_wf`, the surgery lowerings,
@@ -214,7 +214,7 @@ they were.  Widening the name they already use would have forced every one of th
 re-establish a property of a register they never mention — cost with no evidence gained. -/
 def PPMProg.wfAll (p : PPMProg) : Bool := PPMProg.wf p && PPMProg.rwf p
 
-/-! ## §4. Space dimensions of a program (the honest SPACE readouts). -/
+/-! ## §4. Space dimensions of a program (the honest space readouts). -/
 
 /-- Quantum width of a statement. -/
 def PPMStmt.width : PPMStmt → Nat

@@ -50,7 +50,7 @@ open FormalRV.Resource
 open FormalRV.Descent.AngleDepth
 open Matrix
 
-/-! ## §1. NUMERIC VALIDATION FIRST — a Float statevector simulator.
+/-! ## §1. Numeric validation first — a Float statevector simulator.
 
 Per the repo's standing rule (a phase/adaptive gadget is invisible to value guards, and a guard
 that restates its own input certifies nothing), the cascade is validated BEFORE any proof by an
@@ -222,7 +222,7 @@ BESIDES its one T state, deepest first: `e, e−1, …, 4`.  A NAMED OBLIGATION 
 does not produce, price, or bound the cost of these states. -/
 def deepMagicDepths (e : Nat) : List Nat := ((List.range' 4 (e - 3)).reverse)
 
-/-! ## §4. `#guard` VALIDATION — structure, then physics, each with negative controls. -/
+/-! ## §4. `#guard` validation — structure, then physics, each with negative controls. -/
 
 /-- A `Z[0]` rotation at depth `e`, with data wire `0`, flag wire `1`, magic wires `2 …`. -/
 private def demoProg (e : Nat) : PPMProg := lowerRotN 1 0 ⟨false, ⟨e⟩, [⟨0, PKind.z⟩]⟩
@@ -452,7 +452,7 @@ theorem lowerRotN_magicT (a c : Nat) (r : RotN) :
       rw [countMagicT_append, cascTail_magicT neg axis a (k + 1) (a + 2) c (c + 2) (by omega)]
       rfl
 
-/-! ### Well-formedness, PARAMETRIC in the depth (no `decide` on `e`). -/
+/-! ### Well-formedness, parametric in the depth (no `decide` on `e`). -/
 
 theorem headBlock_wf (P : PauliProduct) (q c : Nat) (hs : sortedStrict P = true)
     (hne : P.isEmpty = false) (hw : PauliProduct.width P ≤ q) :
@@ -526,7 +526,7 @@ theorem lowerRotN_wf_zero (a : Nat) (r : RotN) (hs : sortedStrict r.axis = true)
     PPMProg.wf (lowerRotN a 0 r) = true :=
   lowerRotN_wf a 0 r hs hne hw
 
-/-! ## §6. The `X`-destruction block identities AT AN ARBITRARY ANGLE.
+/-! ## §6. The `X`-destruction block identities at an arbitrary angle.
 
 `TBlock.lean` proves the four branches of the teleport block only at `θ = π/8`, and only with
 the `π/4` repair already absorbed into the `Y` axis.  The cascade needs the **`X`-destruction**
@@ -660,7 +660,7 @@ theorem xBlock_branch_11 (n : Nat) (θ : ℝ) (P : PauliProduct)
     simp only [h, if_true] <;> push_cast <;> ring_nf <;>
     simp only [Complex.I_sq, hpy] <;> ring
 
-/-! ## §7. The block STEP theorems. -/
+/-! ## §7. The block step theorems. -/
 
 /-- The branch scalar of one `X`-destruction block at angle `θ`. -/
 noncomputable def xScal (θ : ℝ) (a b : Bool) : ℂ :=
@@ -1217,7 +1217,7 @@ theorem lowerRotN_denote_deep (neg : Bool) (P : PauliProduct)
     rw [show tTheta neg (k + 1) + -tTheta neg (k + 2) = tTheta neg (k + 2) from by
           rw [← tTheta_double neg k]; ring]
 
-/-! ## §10. Non-vacuity: the depth-4 instance is a REAL, NEW object.
+/-! ## §10. Non-vacuity: the depth-4 instance is a real, new object.
 
 A joint witness that the deepest band actually exercised above is (a) genuinely outside the
 existing four-angle IR, so this is not a re-derivation of `lowerRot`, and (b) a well-formed

@@ -49,7 +49,7 @@ theorem windowedModNMulRot_countPi8 (w bits a N numWin : Nat) :
   rw [windowedModNMulRot, gateRotSchedule_countPi8,
       tcount_windowedModNMulCircuit]
 
-/-! ## §3. The IN-PLACE mod-N multiplier (the Shor-weld entry point). -/
+/-! ## §3. The in-place mod-N multiplier (the Shor-weld entry point). -/
 
 /-- The in-place mod-N windowed multiplier (Shor-weld wrapper) as a
 rotation program. -/

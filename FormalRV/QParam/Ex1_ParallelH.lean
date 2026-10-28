@@ -32,7 +32,7 @@ both sides rather than omitted. A misspelled width parameter also gives zero tri
 `elab_hLayer_unbound_width`), so a vacuous success is one typo away.
 -/
 
--- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -50,7 +50,7 @@ open FormalRV.QParam.Ex1W
 --   that cite it fully qualified.
 export FormalRV.QParam.Ex1W (sqrt_two_pow sqrt2_half_eq_inv sqrt2_half_pow)
 
-/-! ## §1. THE GADGET — syntax only
+/-! ## §1. The gadget — syntax only
 
 The owner's gadget, with the three IDENTIFIERS left abstract. Writing
 `hLayer "base" "n" "i"` recovers the specified program exactly (`hLayer_owner`); keeping the names
@@ -188,7 +188,7 @@ theorem bandAssign_inj (base n x y : Nat) (hx : x < 2 ^ n) (hy : y < 2 ^ n)
       Nat.testBit_lt_two_pow
         (Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
-/-! ### The summands are distinct BASIS STATES, not merely distinct assignments
+/-! ### The summands are distinct basis states, not merely distinct assignments
 
 `bandAssign_inj` says the wire ASSIGNMENTS differ. That is not yet enough: `f_to_vec` reads only
 wires `[0, dim)`, so two different assignments could still name the same basis vector if they
@@ -349,14 +349,14 @@ theorem uniformBand_zero (dim base : Nat) : uniformBand dim base 0 = zeroKet dim
 
 /-! ### Normalisation -/
 
--- the three normalisation lemmas moved to `Ex1W` §4 and are `export`ed above.
+-- the three normalisation lemmas are in `Ex1W` §4 and are `export`ed above.
 
 /-! ### §4a The contiguous band is the family at `wire i = base + i`
 
-**THE INDUCTIONS BELOW USED TO LIVE HERE, ONCE PER SHAPE.**  `Ex1_HBandWires` proves them for an
-arbitrary DISTINCT-wire family; the three bridges identify this file's contiguous objects with that
-family's, and the two headline theorems become quotations.  `Gidney2025.prog` lays its registers
-out at STRIDE THREE, so a `base + i` rail could never have reached its `scatterBand`. -/
+**The inductions are proved once, for an arbitrary wire family.**  `Ex1_HBandWires` proves them
+for an arbitrary DISTINCT-wire family; the three bridges identify this file's contiguous objects
+with that family's, and the two headline theorems are quotations.  `Gidney2025.prog` lays its
+registers out at STRIDE THREE, so a `base + i` rail could not reach its `scatterBand`. -/
 
 theorem bandAssign_eq_bandAssignW (base : Nat) :
     ∀ n x, bandAssign base n x = Ex1W.bandAssignW (fun i => base + i) n x := by
@@ -466,7 +466,7 @@ theorem hBandCom_makes_uniform_over (dim base : Nat) (bg : Nat → Bool) (n : Na
               f_to_vec dim (Ex1W.bandOverW bg (fun i => base + i) n y)).conjTranspose := by
   rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_on_band_zero dim base bg n hfit hbg]
 
-/-! ## §5. THE GADGET THEOREM — the composition
+/-! ## §5. The gadget theorem — the composition
 
 Layer 1 (§2) says which circuit the parametric term denotes. Layer 3 (§3) sends it through the
 shipped lowering. Layer 2 (§4) says what that circuit does to |0…0⟩. Here they meet — and NOWHERE
@@ -518,7 +518,7 @@ theorem hLayer_zero_trip
   refine ⟨hLayer_lowers genv aenv f dim env bv nv iv hne base 0 hb h0, ?_⟩
   rw [c_eval_hBandCom dim base 0, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_zero, Matrix.one_mul]
 
-/-! ## §6. THE DEFECT REGISTER — what this exercise EXPOSED
+/-! ## §6. The defect register — what this exercise exposed
 
 Each entry names the theorem in this file that witnesses it, or says explicitly that it is a
 reading of the source rather than a proof.
@@ -575,7 +575,7 @@ reading of the source rather than a proof.
   matrices, or through a hand-written second lowering — which is how seventeen semantics happen.
 
 * **D7 — ELABORATION DOES NOT FLATTEN `embed`, SO THE LOWERING'S `off` IS LOAD-BEARING.**
-  Already recorded in `Lang/Elab.lean` (`elab_embed_is_not_flattened`); this file shows the
+  Already recorded in `FormalRV/QParam/Elab.lean` (`elab_embed_is_not_flattened`); this file shows the
   downstream cost. `toBaseCom_unrollAsc_H` has to be stated at an ARBITRARY `off` and lands on
   `hBandCom dim (off + b) n`, so the "ground" circuit's wire numbers are not the wires it acts on.
   The `Nat.zero_add` at the end of `hLayer_lowers` is that seam.

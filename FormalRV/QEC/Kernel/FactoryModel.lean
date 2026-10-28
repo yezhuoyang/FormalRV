@@ -257,7 +257,7 @@ theorem bank_feasible_instance :
   · decide
   · decide
 
-/-! ### THE OLD TEST IS STRICTLY WEAKER — the defect, as a theorem. -/
+/-! ### The old test is strictly weaker — the defect, as a theorem. -/
 
 /-- **`DeviceContract.Feasible` CAN PASS WHERE `FeasibleWithBank` FAILS.**
 

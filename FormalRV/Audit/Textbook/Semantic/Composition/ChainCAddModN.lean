@@ -903,7 +903,7 @@ theorem ctrlCompare_link (F : Nat) (cc : Ctx) (dim bits B C CT FL : Nat) (u jf j
   exact basisOf_meets shDefs (F+1) cc3 tcAssumesW rfl
     (by rw [hAc]; exact cnCells_consistent B bits FL CT u 0 _ _ hFLout hCTout hne) (fun _ => false)
 
-/-! ## §6  THE ROW — `cAddModN` from its four callees -/
+/-! ## §6  The row — `cAddModN` from its four callees -/
 
 theorem cmpGEN_eq_ite (x N : Nat) : cmpGEN x N = if decide (N ≤ x) then 1 else 0 := by
   unfold cmpGEN

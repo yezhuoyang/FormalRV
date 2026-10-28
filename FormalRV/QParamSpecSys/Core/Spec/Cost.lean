@@ -339,7 +339,7 @@ identity; `Pins` checks it so the three cannot drift. -/
 def siteless (p : SysProg) : Nat :=
   ((Parser.opsOf p).filter (fun o => o.qubits.isEmpty)).length
 
-/-! ## §2. CLASSICAL VOLUME — the quantity that must be STATED, not reconstructed.
+/-! ## §2. Classical volume — the quantity that must be stated, not reconstructed.
 
 `SysOp.writes`/`reads` exist because a decoder's input size reconstructed from `rounds × patches ×
 checks_per_round` reports the MODEL's number whatever the program does.  These walks read the

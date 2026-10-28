@@ -19,11 +19,11 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xv — first reusable abstraction: CCX guard-false no-op
+/-! ## Reusable abstraction: CCX guard-false no-op
 
 The "non-firing case-1 gate is identity" insight reduces to: when the
 CCX's AND guard is false, the CCX update at flagIdx is a no-op. This
-helper captures that fact in one line and will let case-2/case-3
+helper captures that fact in one line and lets the case-2/case-3
 non-firing proofs reuse it. -/
 
 /-- **CCX guard-false no-op**: If the AND of the two control reads
@@ -218,7 +218,7 @@ theorem mod_add_state_eq_when_control_false_on_Case3Input
     rw [cuccaro_input_F_at_a 2 ((q - 4) / 2) false 0 acc]
     exact (Nat.zero_testBit _).symm
 
-/-! ## Phase R7d^xiv^d — case-1 unified state equality
+/-! ## Case-1 unified state equality
 
 Wrapper theorem covering all 4 (b0, b1) inputs via `match` dispatch:
 - (true, false) → firing state_eq.

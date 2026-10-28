@@ -76,15 +76,15 @@ theorem strict_hyps_exclude_odd (a r N m bits : Nat)
     omega
   omega
 
-/-! ## §2. The repair — the AST capstone at the RELAXED setting
+/-! ## §2. The repair — the AST capstone at the relaxed setting
 
-Same statement shape, same oracle family, same ancilla; the only change is that the
+Same statement shape, same oracle family, same ancilla; the only difference is that the
 hypotheses are the ones the repo's own headline uses. -/
 
 /-- **The AST program's success bound, at the relaxed setting.**
 
 `BasicSettingRelaxed` drops the unused `2^bits ≤ 2N` bound, so `VerifiedCircuitSizing`'s
-`2N ≤ 2^bits` no longer collapses the regime.  Proof: one `rw` with the syntactic
+`2N ≤ 2^bits` does not collapse the regime.  Proof: one `rw` with the syntactic
 AST-≡-repo-gate equality, then the EXISTING relaxed theorem.  Nothing is re-derived. -/
 theorem astShorProgram_correct_relaxed
     (a ainv r N m bits : Nat)
@@ -113,7 +113,7 @@ theorem shorProgram_succeedsU_relaxed (cfg : ShorCfg)
     astShorProgram_correct_relaxed cfg.a cfg.ainv cfg.r cfg.N cfg.m cfg.bits
       h_basic_r h_sizing h_inv⟩
 
-/-! ## §3. Non-vacuity at an ODD modulus (plan B1.3, item 3)
+/-! ## §3. Non-vacuity at an odd modulus (plan B1.3, item 3)
 
 The plan asks for a *compiling* non-vacuity canary, in the discharging form — not
 `example : … := by decide`, which does not elaborate for the ∀-order-minimality clause.

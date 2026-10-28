@@ -46,7 +46,7 @@ noncomputable def Assertion.toVec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
     (a : Assertion) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   Ket.toVec de fuel c dim a.ket
 
-/-! ## §1a THE `toVec` NORMALISATION — one lemma, and every basis writer collapses
+/-! ## §1a The `toVec` normalisation — one lemma, and every basis writer collapses
 
 **THIS IS THE STEP THAT BLOCKS EVERY `assumes`/`ensures` IN THE CORPUS.**  `Ket.toVec` is a
 `List.map` folded by `List.sum` over whatever `Ket.denote` returns, so a proof about a state has to
@@ -152,7 +152,7 @@ theorem c_eval_embedU_pure {dim : Nat} (U : BaseUCom dim)
   show uc_eval U * (v * vᴴ) * (uc_eval U)ᴴ = _
   simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
-/-! ## §1b A WRITER DENOTES A **PROJECTOR** — the shape every existing proof already has
+/-! ## §1b A writer denotes a projector — the shape every existing proof already has
 
 **THIS IS THE DESIGN DECISION THE WHOLE REFACTOR RESTS ON, SO IT IS ARGUED AND NOT ASSERTED.**
 
@@ -180,7 +180,7 @@ WHY THIS AND NOT THREE FOLDS.  An earlier revision had `ketConst`/`ketE` folding
 `BaseUCom.proj` through `bandProj` while `ketPlus`/`ketMinus` folded `pmProj` through a *different*
 `foldl` (no `zipIdx`) written out inline — three spellings of one idea, so every property had to be
 proved three times.  But `BaseUCom.proj q dim b` IS `pad_u dim q (bool_to_matrix b)` **by
-definition**, and `pmProj` is a single-wire pad too (`FormalRV/QParamSpec/DJ.lean`'s `minusProj_eq_pad`).
+definition**, and `pmProj` is a single-wire pad too (`FormalRV/Examples/DJ/GadgetSpec.lean`'s `minusProj_eq_pad`).
 So ONE fold over `pad_u` covers the whole `Writer` grammar, and §1c proves Hermiticity,
 idempotence and cross-wire commutation ONCE for all of it. -/
 noncomputable def padBand (dim : Nat) (ws : List Nat)
@@ -213,7 +213,7 @@ noncomputable def pmProj (dim q : Nat) (minus : Bool) : Square dim :=
     * uc_eval (BaseUCom.H q : BaseUCom dim)
 
 /-- The 2×2 behind `|±⟩`: `H · P_b · H`.  `rotation (π/2) 0 π` is the tree's `H`, as
-    `FormalRV/QParamSpec/DJ.lean`'s `minusProj_eq_pad` uses it. -/
+    `FormalRV/Examples/DJ/GadgetSpec.lean`'s `minusProj_eq_pad` uses it. -/
 noncomputable def pmMat (minus : Bool) : Matrix (Fin 2) (Fin 2) ℂ :=
   rotation (Real.pi / 2) 0 Real.pi * BaseUCom.bool_to_matrix minus
     * rotation (Real.pi / 2) 0 Real.pi
@@ -226,7 +226,7 @@ theorem pmProj_eq_pad (dim q : Nat) (minus : Bool) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u]
   rfl
 
-/-! ### §1c THE BAND TOOLBOX — proved ONCE, for every `Writer` flavour
+/-! ### §1c The band toolbox — proved once, for every `Writer` flavour
 
 Assembled from Mathlib and FormalRV; no matrix algebra is re-proved here:
     `Matrix.conjTranspose_list_prod`, `List.Perm.prod_eq'`, `Commute.list_prod_right`,
@@ -390,7 +390,7 @@ theorem pmBand_idem (dim : Nat) (ws : List Nat) (h : ws.Nodup) (minus : Bool) :
   padBand_idem dim ws h _ (fun _ => pmMat_idem minus)
 
 /-- A gate on ANOTHER wire commutes past a `|±⟩` projector — the same `pad_u_disjoint_comm'`
-    that powers the band toolbox.  `FormalRV/QParamSpec/DJ.lean`'s `pad_comm_minusProj` is now
+    that powers the band toolbox.  `FormalRV/Examples/DJ/GadgetSpec.lean`'s `pad_comm_minusProj` is now
     LITERALLY the `minus := true` instance of this (its `minusProj` is this file's `pmProj` by
     `rfl` — see `FormalRV.Examples.DJ.Spec.minusProj_is_pmProj`). -/
 theorem pad_comm_pmProj (dim q c : Nat) (minus : Bool) (hqc : q ≠ c)
@@ -409,7 +409,7 @@ noncomputable def Writer.proj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
   | .ketMinus band   => padBand dim (band.wires de fuel c) (fun _ => pmMat true)
   | .tensor l r      => Writer.proj de fuel c dim l * Writer.proj de fuel c dim r
 
-/-! ### §1d CONSOLIDATION PINS — the claims of this refactor, MACHINE-CHECKED
+/-! ### §1d Consolidation pins — the claims of this refactor, machine-checked
 
 Prose about "one construction" is worth nothing.  These theorems go RED if it stops being true.
 `scripts/checks/check_one_semantics.py` is the companion guard: it catches a SECOND definition appearing
@@ -608,14 +608,12 @@ theorem satisfiesWriter_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : N
 
 /-- **THE ARROW: per-wire one-sided support ⟹ `satisfiesWriter`.**
 
-**THIS COMPOSITION WAS THE ACTUAL GAP, AND A DOCSTRING CLAIMED IT WAS ALREADY CLOSED.**
-`c_eval_conjTranspose` and `padBand_stabilises_of_support` both existed, and `GroverParsed`'s `A`
-bullet read "✅ … `padBand_stabilises_of_support` consume[s] it".  It did not: that lemma takes
-`ρᴴ = ρ` as a HYPOTHESIS, and nothing in the tree discharged it from `c_eval_conjTranspose`.
-`padBand_stabilises_of_support` had **zero consumers outside this file** — green and dead.  An
-adversarial audit found it; the compiler could not, because a lemma nobody calls is still correct.
+**This composition is the step the two lemmas do not give on their own.**
+`padBand_stabilises_of_support` takes `ρᴴ = ρ` as a HYPOTHESIS; this theorem discharges it from
+`c_eval_conjTranspose`.  A lemma nobody calls is still correct, so the compiler alone cannot show
+that the two are connected; this theorem is the connection.
 
-WHAT A LANE NOW OWES for an `ensures {{ |b⟩_q[lo,hi) }}` column is exactly ONE fact per wire —
+WHAT A LANE OWES for an `ensures {{ |b⟩_q[lo,hi) }}` column is exactly ONE fact per wire —
 `proj q dim b * c_eval C ρ = c_eval C ρ`, i.e. the ONE-SIDED `ZeroAt` its `kz`/`ez` calculus already
 produces — plus Hermiticity of the INPUT, which `outer_conjTranspose` supplies for any pure state.
 The conjugation form, the band product and the `ᴴ` bookkeeping are discharged here, once, for every
@@ -638,10 +636,10 @@ theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx)
 **`satisfiesWriter_ketConst_of_support` CANNOT SERVE HERE AND THE DIFFERENCE IS NOT COSMETIC.**
 Its per-wire obligation is at ONE bit `b`, the same for every wire of the band.  A `ketE` band asks
 for `Nat.testBit V i` at wire `i` — a bit that VARIES along the band and, at a symbolic `V`, is
-never known to be either.  That is why `GE2021.prog`'s `readout` (`assumes |u⟩`, `ensures |u⟩`)
-had no route to `satisfiesWriter` at all.
+never known to be either.  So `satisfiesWriter_ketConst_of_support` gives `GE2021.prog`'s
+`readout` (`assumes |u⟩`, `ensures |u⟩`) no route to `satisfiesWriter`; this theorem does.
 
-THE ARGUMENT IS UNCHANGED — `padBand_stabilises_of_support` is already stated at an ARBITRARY
+The argument is the same — `padBand_stabilises_of_support` is stated at an ARBITRARY
 `M : Nat → Matrix`, and `bool_to_matrix` is Hermitian at every bit.  So this is the `ketConst`
 proof with `fun _ => b` replaced by `fun j => Nat.testBit V j`, and nothing else moves.
 
@@ -703,7 +701,7 @@ theorem restWires_congr {dim : Nat} {ws ws' : List Nat} (h : ∀ w, w ∈ ws ↔
   intro w _
   simp only [h w]
 
-/-! ### §1c′ FORGETTING THE UNNAMED WIRES — the machinery the `| none =>` arm actually needs.
+/-! ### §1c′ Forgetting the unnamed wires — the machinery the `| none =>` arm actually needs.
 
 **THIS IS THE FIX `specTripleTooStrong`'s DOCSTRING HAS NAMED FOR MONTHS.**  It pointed at a
 `specTripleStabilises` "below" that did not exist; `grep` found no such definition anywhere in the
@@ -714,7 +712,7 @@ tree.  The corrected notion is built here and the `| none =>` arm of `specTriple
 and is already in the measurement semantics.  So the whole construction is four `Com`s deep and
 needs no new import, no matrix helper, and no reordering of this file.
 
-**WHY THIS LIVES HERE AND NOT IN `Corpus/Primer/StabArm.lean`.**  StabArm is DOWNSTREAM of
+**WHY THIS LIVES HERE AND NOT IN `FormalRV/Examples/Primer/StabArm.lean`.**  StabArm is DOWNSTREAM of
 `Rail.lean`, and Rail contains two `| none =>`-arm producers that must be repaired IN PLACE.  The
 earlier bridge route (`specTripleStabilises_of_specTriple`, which takes the OLD `specTriple` as a
 hypothesis) cannot survive the flip: after it there is no old `specTriple` to bridge FROM. -/
@@ -1322,7 +1320,7 @@ theorem eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases (de : DefEnv) (fuel
 
 /-- **THE NO-OP, AT THE PROBABILITY.**  The repaired `eventProb` IS the old `eventProb` —
 term for term, at every state and every predicate — whenever every band of the predicate starts at
-`0`.  `Shor.prog:161` writes `c[0, m)`, so `Audit/Vanilla/ChainOutcomes.lean`'s proved
+`0`.  `Shor.prog:161` writes `c[0, m)`, so `FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/ChainOutcomes.lean`'s proved
 `outcomes` row reads exactly the number it read before. -/
 theorem eventProb_is_unchanged_when_every_band_starts_at_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (ρ : DensityMat dim) (pr : SProp')
@@ -1389,17 +1387,17 @@ noncomputable def outcomesHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
       CmpOp.relR op (eventProb de fuel c dim ρ pr).re (SExpr.evalF de fuel c bound).re
   | .and l r => outcomesHolds de fuel c dim ρ l ∧ outcomesHolds de fuel c dim ρ r
 
-/-- **THE CONTROL FOR A VACUITY I SHIPPED AND THEN CAUGHT.**
+/-- **The control for the floored reading's vacuity.**
 
-An earlier `outcomesHolds` compared `toI (bandReadsProb …)` with `toI (…)`.  This theorem is the
-proof that the reading was worthless: at a probability of `1/2` against a bound of `0`, the FLOORED
+An `outcomesHolds` that compared `toI (bandReadsProb …)` with `toI (…)` would be worthless, and
+this theorem is the proof: at a probability of `1/2` against a bound of `0`, the FLOORED
 comparison SUCCEEDS (`⌊½⌋ = 0 = ⌊0⌋`) and the REAL one FAILS.  Grover's `outcomes` line is exactly
 of that shape — `Pr[c[0,n) = s] = groverProb(n,k)` with `groverProb` strictly between `0` and `1` —
-so under the old reading Grover's headline claim was `0 = 0`: true of a program that never touches
-the record band.
+so under the floored reading Grover's headline claim would be `0 = 0`: true of a program that
+never touches the record band.
 
 A CONTROL MUST DISCRIMINATE.  This one exhibits ONE value at which the two readings DISAGREE,
-which is the only thing that shows the fix changed something. -/
+which is what shows that reading through `relR` instead of `rel` changes the meaning. -/
 theorem outcomes_floored_was_vacuous :
     CmpOp.rel .eq (toI ((1 : ℂ)/2)) (toI ((0 : ℂ))) ∧ ¬ CmpOp.relR .eq ((1 : ℝ)/2) 0 := by
   constructor
@@ -1472,16 +1470,14 @@ noncomputable def specCregOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
     | _, _ => True)
 
 /-- **THE CONTEXT A BLOCK'S COLUMNS ARE EVALUATED AT.**  Its `vars`, and its RECORD BASE fed
-    from the unit's own declared `q:` width — which is what `Ctx.rbase` is FOR ("It is now a FIELD,
-    fed from the `q:` expression of the unit's own declaration line, which `SpecBlock.qWidth`
-    parses"), and what `FormalRV.Examples.DJ.Parsed.djCtx` already does.
+    from the unit's own declared `q:` width — which is what `Ctx.rbase` is FOR (a field fed from
+    the `q:` expression of the unit's own declaration line, which `SpecBlock.qWidth` parses), and
+    what `FormalRV.Examples.DJ.Parsed.djCtx` does as well.
 
-    **`specSat` USED TO BUILD A BARE `{ vars := … }` AND NEVER SET THIS**, so every `c`-space
-    band it read was offset by `0` instead of by the declared width.  `Ctx.rbase`'s own docstring
-    names the consequence for the first lane that has records: DJ's `c[0,n)` then denotes the
-    PADDING band, not the records.  Nothing caught it because `specSat` had ZERO USES repo-wide —
-    the columns were proved at `djCtx` (which sets it) and never welded to `specSat` (which did
-    not).  Counterexample: `Audit.SpecSatWeld.c_band_wires_move_with_the_record_base`. -/
+    **Setting `rbase` is load-bearing.**  A bare `{ vars := … }` would offset every `c`-space band
+    by `0` instead of by the declared width.  `Ctx.rbase`'s own docstring names the consequence for
+    the first lane that has records: DJ's `c[0,n)` would denote the PADDING band, not the
+    records. -/
 noncomputable def blockCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (dim : Nat) (env : VarEnv) : Ctx :=
   { vars := ("dim", ((dim : Nat) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))),
@@ -1490,13 +1486,12 @@ noncomputable def blockCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
           { vars := ("dim", ((dim : Nat) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))) } w)
       | none   => 0 }
 
-/-! **`specSat` LIVES DOWNSTREAM NOW** — `FormalRV/QParamSpec/ProgramSatisfiesItsSpec.lean`.
+/-! **`specSat` LIVES DOWNSTREAM** — `FormalRV/QParamSpec/ProgramSatisfiesItsSpec.lean`.
 
-IT WAS HERE, AND THAT PLACEMENT IS *WHY* TWO WHOLE COLUMNS WENT UNENFORCED.  A meaning file
-cannot conjoin a checker it cannot see: `specLayeringOK` (which prices `depth`/`toffdepth`) and
-`resourceIsFullyMeant` (which FORBIDS writing a key nothing checks) both live in `QParamLayering`,
-which imports THIS file.  So `specSat` could not mention them — and 321 written `.prog` lines bound
-nothing as the direct consequence.
+It cannot live here.  A meaning file cannot conjoin a checker it cannot see: `specLayeringOK`
+(which prices `depth`/`toffdepth`) and `resourceIsFullyMeant` (which FORBIDS writing a key nothing
+checks) both live in `QParamLayering`, which imports THIS file.  A `specSat` defined here could not
+mention them, and the columns they check would bind nothing.
 
 THE RULE THIS ENCODES: **the whole obligation must sit downstream of EVERY column checker**, so
 that adding a column can never be silently optional.  `blockCtx` stays here, because the columns
@@ -1505,11 +1500,9 @@ themselves evaluate at it. -/
 
 /-! ## §V Anti-vacuity -/
 
-/-- **THE DEFAULT IS NOW `False`, AND THIS IS THE COMPILED PROOF OF IT.**  The previous version
-    of this theorem said the opposite — that a missing `assumes` made the triple `True` — and it
-    was correct of the definition at the time.  That default meant every shipped `requires`-only
-    lane "satisfied" its spec while promising nothing, which is the vacuity class this file exists
-    to prevent.  Inverted in place so the record of the fix survives. -/
+/-- **THE DEFAULT IS `False`, AND THIS IS THE COMPILED PROOF OF IT.**  A missing `assumes` does
+    not make the triple `True`.  A `True` default would let every `requires`-only lane "satisfy"
+    its spec while promising nothing, which is the vacuity class this file exists to prevent. -/
 theorem triple_fails_without_assumes
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (hb : b.binders = []) (h : b.assumes = none) : ¬ specTriple b de fuel c dim C := by
@@ -1517,19 +1510,18 @@ theorem triple_fails_without_assumes
   rw [hb, h]
   cases b.ensures.bind Assertion.asWriter <;> exact id
 
-/-! **WHY `hb : b.binders = []` HAD TO BE ADDED, STATED RATHER THAN HIDDEN.**
+/-! **Why `hb : b.binders = []` is a hypothesis, stated rather than hidden.**
 
-`specTriple` now applies the block’s `∀` prefix (`underBinders`), which is what makes a corpus
+`specTriple` applies the block’s `∀` prefix (`underBinders`), which is what makes a corpus
 block like `spec probe: ∀ u < 2 . ∀ v < 2 . …` mean its universal claim instead of only its
 `u = v = 0` instance.  But a `∀` over an EMPTY range is vacuously true, so a block written
-`∀ u < 0 .` with no `assumes` is now SATISFIED — correct ∀-semantics, and a genuine weakening of
-the guarantee this control used to give unconditionally.
+`∀ u < 0 .` with no `assumes` is SATISFIED — correct ∀-semantics, and the reason this control
+does not hold without `hb`.
 
-⇒ The control still holds exactly where the suite lives: every shipped block (DJ, Grover,
-MeasAdder, Shor) has `binders = []`, so nothing regressed.  For a BINDER-BEARING block the
-anti-vacuity obligation is different in kind — it is the range being inhabited — and that belongs
-with the non-vacuity column (`N_false_at`), not here.  Recorded so the next reader does not
-mistake the narrowed hypothesis for an oversight. -/
+⇒ The control holds exactly where the suite lives: every shipped block (DJ, Grover, MeasAdder,
+Shor) has `binders = []`.  For a BINDER-BEARING block the anti-vacuity obligation is different in
+kind — it is the range being inhabited — and that belongs with the non-vacuity column
+(`N_false_at`), not here.  The narrowed hypothesis is deliberate, not an oversight. -/
 
 
 /-! ## §5 The indexed tensor `⊗ v < e . ket` — its soundness, machine-checked

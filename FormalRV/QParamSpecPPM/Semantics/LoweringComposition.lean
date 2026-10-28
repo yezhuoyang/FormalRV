@@ -452,15 +452,15 @@ theorem dephaseOn_ne_id {dim A : Nat} (hA : A < dim) :
 
 /-! ### §6c The `∀ w` form of `hJ` is unsatisfiable for a non-trivial `J`
 
-`ppmSpecSat_of_resourceLocal` used to ask for `ResourceLocal (Writer.proj … w) (J dim)` at **every**
-writer `w`, while its proof uses it at exactly one — the block's own.  That is not merely
-over-general.  A writer naming the JUNK wire demands that `J` commute with a projector ON the wire
-`J` exists to forget, and §6c refutes that for `mixOn`.
+`ppmSpecSat_of_resourceLocal` takes `ResourceLocal (Writer.proj … w) (J dim)` at exactly one
+writer — the block's own, the one its proof uses.  Asking for it at **every** writer `w` would not
+be merely over-general.  A writer naming the JUNK wire demands that `J` commute with a projector
+ON the wire `J` exists to forget, and §6c refutes that for `mixOn`.
 
-SO THE INTERFACE WAS VACUOUS FOR PRECISELY THE CASES IT WAS BUILT FOR: only `J = id` could meet
-it, and `J = id` is the "the compiler changes nothing" reading `ResourceLocal.lean` §2 exists to
-forbid.  `hJ` is now taken at the block's own writer; this theorem is why, and it is a theorem
-rather than a comment because a comment cannot go red if someone widens the quantifier again. -/
+So a `∀ w` interface would be vacuous for precisely the cases it is built for: only `J = id` could
+meet it, and `J = id` is the "the compiler changes nothing" reading `ResourceLocal.lean` §2 exists
+to forbid.  This theorem is why `hJ` is taken at the block's own writer, and it is a theorem
+rather than a comment because a comment cannot go red if someone widens the quantifier. -/
 
 /-- `(1 : Square dim) ≠ 0` — the register is non-empty, so the identity has a `1` on it. -/
 theorem one_ne_zero_sq {dim : Nat} : (1 : Square dim) ≠ 0 := by
@@ -772,7 +772,7 @@ circuit, and the proof is the `.prog` proof.
 
     per gadget   :  4 branches, collapsed by the leaf lemma          ← the only place branches appear
     per program  :  a unitary circuit                                ← §9's fold rule
-    per spec     :  whatever `Corpus/DJ/Proof.lean` already proves   ← unchanged
+    per spec     :  whatever `FormalRV/Examples/DJ/Proof.lean` already proves   ← unchanged
 
 THIS IS WHY §2's SEQUENCE RULE AND §§7–8's WIRE COUNTS ARE THE WHOLE INFRASTRUCTURE.  A leaf that
 collapses its own branches, plus a rule that composes leaves, is a complete method; enumerating the
@@ -812,7 +812,7 @@ theorem encapsulatesGate_seq {dim : Nat} {Cp₁ Cp₂ : BaseCom dim} {U₁ U₂ 
   rw [c_eval_embedU_seq U₁ U₂ ρ]
   exact lowersUpToJunk_useq h₁ h₂ hcomm ρ
 
-/-! ### §9b THE LOOP — a `for` is a `List.foldl`, and the junk folds with it -/
+/-! ### §9b The loop — a `for` is a `List.foldl`, and the junk folds with it -/
 
 /-- The junk accumulated along a list of steps, seeded by the accumulator's own junk. -/
 noncomputable def junkFoldL {dim : Nat} (Jf : Nat → DensityMat dim → DensityMat dim) :

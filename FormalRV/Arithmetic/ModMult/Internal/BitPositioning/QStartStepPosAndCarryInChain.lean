@@ -25,10 +25,10 @@ The headline `modmult_step_carry_in_restored_qstart` states that the step gate l
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## R7d^xxix-L-3.15e.2 — q_start-parametric step-gate position
-       helpers (above-layout / flag0 / carry-in restored).
+/-! ## q_start-parametric step-gate position helpers
+       (above-layout / flag0 / carry-in restored).
 
-Three position-level helpers needed by the eventual
+Three position-level helpers used by the
 `modmult_step_state_eq_qstart` proof.  The above-layout and
 flag0 cases route through a shared `_step_at_untouched_pos_qstart`
 helper; the carry-in case routes through the

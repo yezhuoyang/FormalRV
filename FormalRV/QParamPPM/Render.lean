@@ -19,17 +19,16 @@ open FormalRV.Descent
 def kindLetter : PKind → String
   | .x => "X" | .y => "Y" | .z => "Z"
 
-/-- `Z q[0] Z anc[1]` — each factor NAMES ITS REGISTER.  `Z[0]` said nothing about what `0` is.
+/-- `Z q[0] Z anc[1]` — each factor NAMES ITS REGISTER.  `Z[0]` would say nothing about what `0` is.
 
-ONE PRINTER, NOT TWO.  `measP`/`frameP` used to carry `List (PKind × GExpr)` while `RotSym.axis`
-carried `List PFactorS` — the same object, spelled two ways, needing two printers whose field order
-was reversed.  Both are `List PFactorS` now, which is what lets a joint measurement mix registers. -/
+ONE PRINTER, NOT TWO.  `measP`/`frameP` and `RotSym.axis` all carry `List PFactorS`, so one printer
+serves them, and a joint measurement can mix registers. -/
 def axisOf (P : List PFactorS) : String :=
   String.intercalate " "
     (P.map (fun f => kindLetter f.kind ++ " " ++ f.reg.pretty ++ "[" ++ f.qubit.pretty ++ "]"))
 
-/-- EVERY OPERAND NAMES ITS REGISTER, exactly as a Pauli factor does.  `gate CX[a, b]` did not
-say that `a` and `b` were qubits; `gate CX q[a], q[b]` does. -/
+/-- EVERY OPERAND NAMES ITS REGISTER, exactly as a Pauli factor does.  `gate CX[a, b]` would not
+say that `a` and `b` are qubits; `gate CX q[a], q[b]` does. -/
 def gateOf : GateS → String
   -- `GateS.I` HAS NO SURFACE FORM and `toQParamPPMAST` never produces one; printed as the identity
   --   `X` twice would be a lie, so it prints a comment-free no-op the reader rejects loudly.
@@ -189,13 +188,12 @@ def renderFile (f : QppmFile) : String :=
   let body := renderBody 2 f.prog
   let prog := if body.isEmpty then [] else
     ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cwidth.pretty ++ "]:") :: body
-  -- THE QParamSpecPPM BLOCK.  The printer emitted NO spec at all, so every `.qppm` written
-  --   so far claimed nothing — and `specPPMCostOK` passes VACUOUSLY on a file with no `resource`
-  --   line.  All fourteen artifacts were silently unspecified while appearing to be checked.
+  -- THE QParamSpecPPM BLOCK.  A `.qppm` with no spec claims nothing — and `specPPMCostOK`
+  --   passes VACUOUSLY on a file with no `resource` line — so the printer emits the spec.
   -- ONE SPEC PER UNIT — the gadgets AND the program, exactly as `.prog` has.  `f.specs` carries
   --   each block's lines verbatim; the program reader does not interpret them and neither does the
-  --   printer.  The `requires?`/`resource?` fallback is kept for a file that was built with only
-  --   those fields set, so nothing that used to print stops printing.
+  --   printer.  The `requires?`/`resource?` fallback prints a file that was built with only
+  --   those fields set.
   let spec :=
     if !f.specs.isEmpty then
       f.specs.flatMap (fun (unit, lines) => ("" :: ("spec " ++ unit ++ ":") :: lines))

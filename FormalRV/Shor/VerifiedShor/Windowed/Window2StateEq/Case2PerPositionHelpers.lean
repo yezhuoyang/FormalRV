@@ -18,7 +18,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xii: case-2 per-position helpers + state equality
+/-! ## Case-2 per-position helpers + state equality
 
 Case 2 (v=2, b0=false, b1=true) has X-flip normalization on **b0Idx**
 (symmetric to case 1, which uses X-flip on b1Idx). The proofs mirror

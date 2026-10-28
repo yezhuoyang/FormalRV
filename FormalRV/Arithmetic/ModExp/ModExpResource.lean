@@ -54,7 +54,7 @@ theorem tcount_shorModExp (bits N a : Nat)
   unfold shorModExp
   rw [tcount_shorModExpChain (2 * bits) bits N a hcop hodd h1]; ring
 
-/-! ## Smoke check: the formula matches the ACTUAL circuit's count at a concrete base.
+/-! ## Smoke check: the formula matches the actual circuit's count at a concrete base.
 
     `N = 15, a = 7` is a valid base (coprime, odd, > 1).  The formula gives `112·4³ = 7168`;
     `#eval` traverses the actual `Gate` term and counts the same — i.e. "compile the
@@ -66,7 +66,7 @@ example : tcount (shorModExp 4 15 7) = 112 * 4 ^ 3 :=
 #eval tcount (shorModExp 4 15 7)     -- 7168  (actual circuit traversal)
 #eval (112 * 4 ^ 3 : Nat)            -- 7168  (the formula)
 
-/-! ## The mod-exp on the ACTUAL VERIFIED ORACLE term (in-place MCP multiplier).
+/-! ## The mod-exp on the actual verified oracle term (in-place MCP multiplier).
 
     `shorModExp` above chains the out-of-place `const_gate`.  The verified Shor algorithm
     instead uses the in-place `modmult_MCP_gate` (forward + uncompute = 2 const_gates).

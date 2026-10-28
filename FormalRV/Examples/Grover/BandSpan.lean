@@ -159,7 +159,7 @@ theorem bandSpan_holds : FormalRV.Examples.Grover.Spec.L1.BandSpan := by
   rw [hc]
   exact Finset.sum_congr rfl (fun y _ => by rw [bandUpd_bandAssign])
 
-/-! ## §5. THE PAYOFF — the unconditional forms -/
+/-! ## §5. The payoff — the unconditional forms -/
 
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Shor.Program.GateLang

@@ -34,7 +34,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! ## §1 THE PROGRAM'S OWN `VarEnv` — the SEVEN `params` of `Lookup.prog`, and no more. -/
+/-! ## §1 The program's own `VarEnv` — the seven `params` of `Lookup.prog`, and no more. -/
 
 /-- exactly the file's `params  d, W, addrBase, ancBase, posBase, posStride, ctlW` line, at the
     packed layout.  It does NOT bind `segLen`/`segStride`/`base`/`tOff`/`cb` — those are supplied
@@ -50,7 +50,7 @@ theorem lkProgEnvP_is_not_segEnvP : lkProgEnvP [] 1 2 ≠ segEnvP [] 1 2 := by d
 /-- …and it IS the environment the shipped `d = 1` point uses. -/
 theorem lkProgEnvP_is_envL : lkProgEnvP [] 1 2 = LookupD1.envL := rfl
 
-/-! ## §2 THE PEEL — `lookup`'s body, two `call` levels down, at a SYMBOLIC depth
+/-! ## §2 The peel — `lookup`'s body, two `call` levels down, at a symbolic depth
 
 `lkProgC` is `X(ctlW) ; unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, cb)`
 with `cb = ctlW + 1` INJECTED BY THE READER (`Proof.lkProgC_pin`); `unaryQROMCoh`'s body is one

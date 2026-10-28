@@ -177,7 +177,7 @@ paper's unary-iteration lookup Toffoli count. -/
 
 qparmspec_def gLkReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "lookupPP"
 
-/-! ### §20a THE ARITHMETIC — two geometric sums, both with a ℕ-monus side condition -/
+/-! ### §20a The arithmetic — two geometric sums, both with a ℕ-monus side condition -/
 
 theorem ppGeomFwd : ∀ m : Nat, ∑ u ∈ Finset.range m, (2 ^ (u + 1) - 1) = 2 ^ (m + 1) - 2 - m := by
   intro m
@@ -863,7 +863,7 @@ theorem gLookupPP_R_count_parsed_holds (dim av Wv tv : Nat) (tb : Nat → Nat)
       haenv haE hWE htE ha)
     (gLookupPP_R_count_parsed dim av Wv tv tb)
 
-/-! ### §20j THE CONTROLS — the two channels, the table's weight, and the refusal -/
+/-! ### §20j The controls — the two channels, the table's weight, and the refusal -/
 
 /-- **ONE TABLE, TWO CHANNELS.**  `Ctx.arrs` is ℂ-valued and read by `SExpr.evalF`; `ArrEnv` is
     ℕ-valued and read by `GExpr.eval`.  This says the column's two obligations are about the SAME

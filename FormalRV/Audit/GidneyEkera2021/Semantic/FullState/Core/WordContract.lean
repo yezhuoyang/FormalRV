@@ -59,8 +59,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open Matrix
 
-/-- two rows in sequence, the first's output map being the second's input map
-(CainXu2026 `Carry1.part.lean`, moved here) -/
+/-- two rows in sequence, the first's output map being the second's input map -/
 theorem PairAction.then {dim : Nat} {C₁ C₂ : BaseCom dim} {i m : Nat → Nat} {out : Nat → Vec dim}
     (h₁ : PairAction C₁ i (fun z ↦ word dim (m z))) (h₂ : PairAction C₂ m out) :
     PairAction (Com.useq C₁ C₂) i out :=
@@ -186,8 +185,7 @@ theorem PairAction.rangeOn {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat 
     rw [hstep z z' hz hz']
     simp only [foldWord_succ, hfc]
 
-/-- A fold of cells over any index list acts as the fold of the cells' word maps
-(CainXu2026 `Rounds1.part.lean`, moved here). -/
+/-- A fold of cells over any index list acts as the fold of the cells' word maps. -/
 theorem PairAction.foldList {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat → Nat → Nat) :
     ∀ (ks : List Nat) (C0 : BaseCom dim) (w0 : Nat → Nat),
       PairAction C0 id (fun z ↦ word dim (w0 z)) → (∀ z, z < 2 ^ dim → w0 z < 2 ^ dim) →
@@ -583,8 +581,7 @@ theorem const_add_word {bits acc add : Nat} (hsep : acc + bits ≤ add) (P m : N
 
 /-! ### Strided registers
 
-`maskN` and its lemmas are CainXu2026's (`cainxu-fullstate-20260924/LevelWords.part.lean`), moved
-here verbatim so both papers share one copy. -/
+`maskN` and its lemmas live here so both papers share one copy. -/
 
 theorem bitN_mul_lt (x p q : Nat) : bitN x p * bitN x q < 2 := by
   unfold bitN; split <;> split <;> decide

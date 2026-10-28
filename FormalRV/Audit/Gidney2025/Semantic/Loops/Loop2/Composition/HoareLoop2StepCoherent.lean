@@ -42,7 +42,7 @@ open ConstAdderMaps (wideAdd wideCond wideAdd_lowbit wideAdd_highbit wideCond_lo
 open Loop2Arith (gLoop2Step_value)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 
-/-! ## §1 THE ROW -/
+/-! ## §1 The row -/
 
 def railEnd : SExpr := .add (.var "dlogBase") (.mul (.lit 3) (.add (.var "n") (.lit 2)))
 def recStart : SExpr := .var "cb"

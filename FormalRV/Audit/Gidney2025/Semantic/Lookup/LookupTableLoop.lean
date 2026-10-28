@@ -65,7 +65,7 @@ noncomputable def tblAll (tanf : Nat → Nat) (tOff ppBase posBase posStride W A
   (List.range A).foldl
     (fun g S => tblOuter tanf tOff ppBase posBase posStride W S g) g
 
-/-! ## §2.  THE INNER FOLD — both halves at once, exactly as `PowerProduct.ppInner_fold`. -/
+/-! ## §2.  The inner fold — both halves at once, exactly as `PowerProduct.ppInner_fold`. -/
 
 theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S : Nat)
     (hstride : 0 < posStride)
@@ -214,7 +214,7 @@ theorem tbl_outer_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W : N
           cases tblAcc tanf tOff (fun S => g (ppBase + S)) j n <;>
           cases (tblBit tanf tOff n j && g (ppBase + n)) <;> rfl
 
-/-! ## §4.  THE CLOSED FORM — the accumulator IS the ANF fold's `j`-th bit.
+/-! ## §4.  The closed form — the accumulator is the ANF fold's `j`-th bit.
 
 This is where the circuit meets `AnfFoldValue.anfFoldN`, i.e. where the `ensures`' `lookupVal`
 becomes what the loop computes.  `sel` is the power-product register, which

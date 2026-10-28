@@ -47,7 +47,7 @@ namespace FormalRV.QParamSpecSys
 open FormalRV.QEC.Parametric
 open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 
-/-! ## §3. THE CRITICAL PATH — longest path in the dependence DAG. -/
+/-! ## §3. The critical path — longest path in the dependence DAG. -/
 
 /-- **THE LONGEST CHAIN THAT MUST COMPLETE BEFORE `b` MAY START.**
 
@@ -120,7 +120,7 @@ def criticalPathFast (P : SysParams) (ts : List Task) : Nat :=
   ts.foldl (fun acc b =>
     max acc (((cs.find? (fun q => q.1 == b.idx)).map Prod.snd).getD 0 + b.dur)) 0
 
-/-! ## §4. THE AREA BOUND — total work over capacity. -/
+/-! ## §4. The area bound — total work over capacity. -/
 
 /-- Total axis-nanoseconds of demand on `r`. -/
 def workOn (ts : List Task) (r : Res) : Nat :=

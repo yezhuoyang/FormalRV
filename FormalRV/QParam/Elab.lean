@@ -156,7 +156,7 @@ theorem elab_ite_false {p : GPred} (hp : p.eval env aenv = false) (a b : Circ) :
     elabAt genv aenv (f + 1) env (.ite p a b) = elabAt genv aenv f env b := by
   rw [elab_ite, hp]; rfl
 
-/-! ## §4. Calls — inline, substitute, THEN PLACE
+/-! ## §4. Calls — inline, substitute, then place
 
 Call ARGUMENTS are literalised BEFORE substitution, which is what makes elaboration capture-safe:
 no free variable can cross into a callee that rebinds the same name.
@@ -258,7 +258,7 @@ theorem elab_call_idM {n : String} {d : GadgetDef}
 
 /-- **A PLACED CALL INLINES ITS PLACED BODY.** When the map is non-trivial and `Circ.place`
     succeeds, elaboration continues on the placed term — the placement has been REALISED as wire
-    indices and no longer exists as a field. -/
+    indices and does not exist as a field. -/
 theorem elab_call_placed {n : String} {d : GadgetDef}
     (h : genv.find n = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = false) {b : Circ}
@@ -451,7 +451,7 @@ theorem unrollAsc_ne_unrollHead :
   injection h' with h1 _
   exact Circ.noConfusion h1
 
-/-! ## §6. Groundness — what "elaborated" MEANS -/
+/-! ## §6. Groundness — what "elaborated" means -/
 
 /-- An index expression is already a literal. -/
 def isLitE : GExpr → Bool
@@ -811,7 +811,7 @@ theorem map_lit_eval_of_all {args : List GExpr} (h : args.all isLitE = true) :
       simp only [List.all_cons, Bool.and_eq_true] at h
       simp only [List.map_cons, lit_eval_of_isLitE aenv env h.1, ih h.2]
 
-/-! ### Ground circuits are FIXED POINTS of elaboration -/
+/-! ### Ground circuits are fixed points of elaboration -/
 
 /-- **THE FIXED-POINT THEOREM.** A ground circuit elaborates to itself, at EVERY fuel — including
     fuel `0`. This is one half of fuel saturation. -/
@@ -893,7 +893,7 @@ theorem elab_id_of_ground :
         simp only [hce, hqe]
         rw [← hc, ← hq]
 
-/-! ### Elaboration REACHES the ground form -/
+/-! ### Elaboration reaches the ground form -/
 
 /-- Groundness is preserved by the ascending unrolling. -/
 theorem isGround_unrollAsc {g : Nat → Circ} (hg : ∀ k, isGround (g k) = true) (n : Nat) :
@@ -1214,7 +1214,7 @@ theorem isGround_reverse_eq : ∀ (c : Circ), isGround c.reverse = isGround c :=
         simp [parKeeps, hpb, this]
       · rw [parLeaf_reverse b hpb]
 
-/-! ### The loop arms need cell congruence, and the CONVERSE of §6's `isGround_unroll*`
+/-! ### The loop arms need cell congruence, and the converse of §6's `isGround_unroll*`
 
 An unrolling is a fold over a FUNCTION, so raising the fuel changes the function — but only at the
 cells the fold actually visits. Hence `∀ k, k < n → …`: cells at or above the trip count are
@@ -1746,7 +1746,7 @@ theorem elab_oneStep_stability_is_not_stability :
   injection h2 with h3
   exact GExpr.noConfusion h3
 
-/-! ### §7b‴. ANTI-VACUITY — the hypothesis is satisfiable on a program WITH a call -/
+/-! ### §7b‴. Anti-vacuity — the hypothesis is satisfiable on a program with a call -/
 
 private def demoGenv : GadgetEnv :=
   [{ name := "g", params := ["i"], body := Circ.X (GExpr.var "i") }]

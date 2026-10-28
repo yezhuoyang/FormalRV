@@ -5,8 +5,6 @@ import FormalRV.Compile.Passes.FamilyTable
 /-!
 # The encoding interface over a family table: one certified code per family
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §3.6.
-
 `multiFamily data anc ancCert ca` builds an `Encoding` (the interface of `LayoutSimM`) for the data
 families `data` (`Seg`: a name, a certified code and a block count) followed by `ca` logical-ancilla
 blocks of the code `anc`:

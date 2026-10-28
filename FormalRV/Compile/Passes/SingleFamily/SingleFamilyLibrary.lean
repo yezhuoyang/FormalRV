@@ -4,8 +4,6 @@ import FormalRV.Compile.Passes.Validate.ValidateM
 /-!
 # The call algebras of the single family, fusions included
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §6 (Stage F).
-
 `Select.vLeafL_single` and `veval_single` relate the leaf semantics over the one-family layout to
 the single-family one for programs without fused or readout leaves.  This module extends them to
 every leaf the family contains (`progInFam`): the fused leaves run lists of base leaves, whose

@@ -6,8 +6,6 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Registers of blocks of different codes: concatenation
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §3.6.
-
 `BlockRegister` lays out `count` blocks of ONE code, block `i` on bits `[n·i, n·(i+1))`.  A
 layout with several families needs the blocks of several codes next to each other.  Two
 registers concatenate by `paddingIndex` (the first one on the low bits): `opCat A B` is

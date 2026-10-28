@@ -91,7 +91,7 @@ moves any pin between them. §5 needs `set_option maxRecDepth 100000`: its `deci
 output through the kernel.
 -/
 
-/-! ## §1. THE ARITHMETIC — why the artifact's two `isZero` guards are false
+/-! ## §1. The arithmetic — why the artifact's two `isZero` guards are false
 
 Every lemma here is about ℕ alone.  Together they say: a unit mod `N` times a power of two is
 never `≡ 0 (mod N)` when `N` is odd and `N > 1` — which is exactly the shape of both `isZero`
@@ -673,7 +673,7 @@ theorem evalFloorR_sandwich (e : CostExpr) (env : VarEnv) (aenv : ArrEnv)
 
 #verify_clean FormalRV.Shor.Program.GateLang.evalFloorR_sandwich
 
-/-! ### §4b. THE SYNTACTIC HALF — which `isZero` guards an expression is ALLOWED to contain
+/-! ### §4b. The syntactic half — which `isZero` guards an expression is allowed to contain
 
 `evalFloorR_le_eval` above is the SEMANTIC half of the refinement: GIVEN that every `isZero` guard
 the evaluation reaches is false, the refined floor is a floor.  Discharging that hypothesis at a
@@ -690,9 +690,8 @@ soundness proof is §5b″, because that is where §1's lemmas are. -/
 
     It is compared with `==` (`GExpr` derives `DecidableEq`), so the check on the parse is one
     `decide` and no pattern-match subtlety can widen it by accident.  The tree was EXTRACTED from
-    `shCEparse`, not copied from the paper: `scratchpad/verify/T10R_binders.lean` collects the
-    parse's `isZero` predicates and reports that they are exactly this tree and the next one, in
-    that order. -/
+    `shCEparse`, not copied from the paper: the parse's `isZero` predicates are exactly this tree
+    and the next one, in that order. -/
 def unitWindowGuard : GExpr :=
   .mod (.mul (.mod (.pow (.var "a") (.pow (.lit 2) (.sub (.sub (.var "m") (.lit 1)) (.var "j"))))
                    (.var "N"))
@@ -738,7 +737,7 @@ def CostExpr.guardsAreUnitWindows : CostExpr → Bool
 
 end FormalRV.Shor.Program.GateLang
 
-/-! ## §5. THE CONTROLS — on the PARSE, and on the statement itself -/
+/-! ## §5. The controls — on the parse, and on the statement itself -/
 
 namespace FormalRV.Audit.Vanilla.SystemBounds
 
@@ -766,7 +765,7 @@ def shCEparse : CostExpr :=
     `modexp_zero_test_false` hold here, which is why the side condition is inhabited below. -/
 def floorRWitnessEnv : VarEnv := shorEnv 4 3 3 2 2 19
 
-/-! ### §5a. CTRL-9 — the bracket is NON-DEGENERATE on the parse -/
+/-! ### §5a. Ctrl-9 — the bracket is non-degenerate on the parse -/
 
 /-- **CTRL-9.**  The refined floor is strictly below the ceiling at the parse's own witness point:
     `33522 < 36546` on the `t` column.  Had `evalFloorR` collapsed onto `evalCeil` — the way a
@@ -805,7 +804,7 @@ theorem floorR_t_at_witness : (shCEparse.evalFloorR floorRWitnessEnv []).t = 335
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_t_at_witness
 
-/-! ### §5b. The side condition is INHABITED at the parse's witness
+/-! ### §5b. The side condition is inhabited at the parse's witness
 
 `evalFloorR_le_eval` would be an empty theorem if `zeroTestsFalse` were unsatisfiable on the
 artifact's cost expression.  It is not: the checker says so, by `decide`, at the artifact's own
@@ -839,7 +838,7 @@ theorem floorR_sandwich_at_witness :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_sandwich_at_witness
 
-/-! ### §5b′. THE SAME AT A SECOND PARAMETER POINT — a one-point control is a coincidence
+/-! ### §5b′. The same at a second parameter point — a one-point control is a coincidence
 
 `m = 3, bits = 3, N = 15, a = 2, ainv = 8` (design §G.4): a different modulus, a different pair of
 units, a different `m`, hence a different fold length in every `sum`.  Both the side condition and
@@ -1135,7 +1134,7 @@ theorem shadowingSumProbe_passes_the_shape_half :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shadowingSumProbe_passes_the_shape_half
 
-/-! ### §5c. NEGATIVE CONTROLS — the hypotheses are doing work -/
+/-! ### §5c. Negative controls — the hypotheses are doing work -/
 
 /-- **THE SIDE CONDITION IS NECESSARY.**  Design §A.5 states `evalFloorR_le_eval` with only
     `ShorPt` hypotheses and no side condition.  This two-node expression refutes that statement:

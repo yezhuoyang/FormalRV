@@ -21,8 +21,7 @@ namespace FormalRV.Framework
                     (the only gate with nonzero T-count in this base IR)
     - `seq g₁ g₂` — sequential composition (`g₁` first, then `g₂`)
 
-    Future quantum-only gates (`H`, `T`, `Rz`, ...) will go in
-    `Framework/QuantumGate.lean` when we need QPE-level reasoning. -/
+    Quantum-only gates (`H`, `T`, `Rz`, ...) live in `FormalRV/Core/QuantumGate.lean`. -/
 inductive Gate where
   | I    : Gate
   | X    : Nat → Gate
@@ -41,7 +40,7 @@ small instances; usable as the right-hand side of `paper_claim_*` proofs. -/
 /-- T-gate count under the textbook 7-T Toffoli decomposition.
     Cliffords (X, CX) and identity are free. Optimizations like
     Gidney 2018's logical-AND (4-T per Toffoli) appear as separate
-    Gate variants in `BQAlgo/Gidney2018.lean`, NOT by mutating tcount. -/
+    Gate variants, NOT by mutating tcount. -/
 def tcount : Gate → Nat
   | I            => 0
   | X _          => 0

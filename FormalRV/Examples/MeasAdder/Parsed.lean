@@ -34,7 +34,7 @@ open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.MeasAdder.Spec
 
-/-! ## §1 THE CONTEXT — MeasAdder has ONE `params` entry -/
+/-! ## §1 The context — MeasAdder has one `params` entry -/
 
 noncomputable def maCtx (dim n : Nat) : Ctx := ctxOf measReq dim [("n", n)]
 

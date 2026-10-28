@@ -153,7 +153,7 @@ def perShot (r : Row) : Nat :=
 /-- Expected Toffolis per factoring: per-shot × E(shots). -/
 def expectedTotal (r : Row) : Nat := perShot r * r.shots10 / 10
 
-/-! ## §4. VALIDATION: the model reproduces ALL SEVEN rows of the paper's cost table
+/-! ## §4. Validation: the model reproduces all seven rows of the paper's cost table
 
 The parameters vary independently between rows — `ℓ` takes 18/21/24, `w₄` takes 5/6, `f` takes
 28..40, `m` takes 640..5120, E(shots) takes 9.1..9.4 — so a point-fit cannot survive this. -/
@@ -238,7 +238,7 @@ def deletedProgramPerShot : Nat := 69697938880
 
 #guard rep "sanity: the paper's own number passes its own criterion" (withinFactor 2 paperPerShotToffoli)
 
-/-! ## §6. What our GADGETS cost, and therefore what our AST must come out at
+/-! ## §6. What our gadgets cost, and therefore what our AST must come out at
 
 Our gadgets are honest circuits, and they do not implement two of the optimizations the paper
 charges for. Recording the difference here, per gadget, means the AST total can be *predicted*
@@ -251,15 +251,15 @@ def ourLookupCost (a : Nat) : Nat := 2 ^ a - 1
 /-- Our `gidneyAddMeasured n`: `n` Toffoli. The paper's `n − 1` drops the final carry. -/
 def ourAddCost (r : Nat) : Nat := r
 
-/-- SUPERSEDED — the OLD `splitPhaseLookupSkeleton` cost, kept only so the improvement can be
-    stated as a number rather than asserted. The program no longer calls that gadget; see
+/-- The `splitPhaseLookupSkeleton` cost, kept only so the saving of `ourPhaseupCost` can be
+    stated as a number rather than asserted. The program does not call that gadget; see
     `ourPhaseupCost` below.
 
     Our `splitPhaseLookupSkeleton`: an explicit select-swap, `4(2^⌈a/2⌉ − 1) + 2(2^⌊a/2⌋ − 1)`. -/
 def oldSplitPhaseupCost (a : Nat) : Nat :=
   4 * (2 ^ ((a + 1) / 2) - 1) + 2 * (2 ^ (a / 2) - 1)
 
-/-- **Our phaseup, as the program now builds it** — `phaseupPP` (GidneyPrograms.lean:306), which
+/-- **Our phaseup, as the program builds it** — `phaseupPP` (GidneyPrograms.lean:306), which
     is the paper's own construction (main.tex:1455-1462): split the address in half, expand each
     half into its POWER PRODUCT with AND gates, apply the masked phase flips as CZs, release both
     products by measurement. The two power products are the entire Toffoli cost.

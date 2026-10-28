@@ -57,7 +57,7 @@ empty.  At `x = 0, y = 3` the difference is 3 where the bracket is 1. -/
 #guard ev (ltI (.var "y") (.var "x")) 3 0 == 1
 #guard ev (ltI (.var "x") (.var "y")) 3 0 == 0
 
-/-! ## §2. THE COST LAWS — what the desugaring is FOR.
+/-! ## §2. The cost laws — what the desugaring is for.
 
 `Resource.progMerges` is used as the witness column: it is a `sumOver` walk, so whatever it does on
 these shapes, every other exact column does too. -/
@@ -106,10 +106,10 @@ private def mergePatches (env : String → Nat) : QECProg → List (List Nat)
   | .forRange v lo hi b =>
       (List.range (hi.eval env - lo.eval env)).flatMap
         (fun k => mergePatches (upd env v (lo.eval env + k)) b)
-  -- THE CAPTURE CONTROL READS A **RESOLVED** PROGRAM.  `callProg` is still what it grounds, so
-  --   an unresolved `.call` contributes no patches — and the `#guard`s below are unaffected,
-  --   because they build their programs with `callProg` directly, which is the point: `callProg`
-  --   remains the COST identity even though it is no longer the REPRESENTATION.
+  -- THE CAPTURE CONTROL READS A **RESOLVED** PROGRAM.  `callProg` is what it grounds, so an
+  --   unresolved `.call` contributes no patches — and the `#guard`s below build their programs
+  --   with `callProg` directly, which is the point: `callProg` is the COST identity even though
+  --   it is not the REPRESENTATION.
   | .call _ _ => []
 
 /-! A call binds each formal to its argument — read back out of the grounded merge. -/

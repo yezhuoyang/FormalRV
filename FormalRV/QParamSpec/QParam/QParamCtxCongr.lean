@@ -195,7 +195,7 @@ theorem CtxAgreeOff.prependVars {S : List String} {c1 c2 : Ctx} (h : CtxAgreeOff
   regs := h.regs
   rbase := h.rbase
 
-/-! ## §3 THE INDUCTION — one fuel level, with the two fuel-consuming arms supplied -/
+/-! ## §3 The induction — one fuel level, with the two fuel-consuming arms supplied -/
 
 theorem evalF_congr_step (de : DefEnv) (S : List String) (fuel : Nat)
     (happ : ∀ (nm : String) (as : List SExpr), FreshOff S (SExpr.app nm as).varsOf →
@@ -309,7 +309,7 @@ theorem evalF_congr_off (de : DefEnv) (S : List String) (hde : DefEnvFresh de S)
             exact ihf d.body (hde _ (List.mem_of_find?_eq_some hfind)) _ _
               (by rw [hvals, hx]; exact h.prependVars _)
 
-/-! ## §3b THE FULL-AGREEMENT SPECIALISATION — `S = []`, no syntactic side condition -/
+/-! ## §3b The full-agreement specialisation — `S = []`, no syntactic side condition -/
 
 /-- the two contexts agree on EVERY name. -/
 abbrev CtxAgree (c1 c2 : Ctx) : Prop := CtxAgreeOff [] c1 c2
@@ -514,7 +514,7 @@ theorem writer_proj_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de 
       simp only [Writer.varsOf] at hw
       simp only [Writer.proj, ihl hw.appL c1 c2 h, ihr hw.appR c1 c2 h]
 
-/-! ### §4b KETS -/
+/-! ### §4b Kets -/
 
 theorem ket_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (k : Ket), FreshOff S k.varsOf → ∀ c1 c2 : Ctx,
     CtxAgreeOff S c1 c2 → Ket.wires de fuel c1 k = Ket.wires de fuel c2 k := by
@@ -613,7 +613,7 @@ theorem satisfiesWriter_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh
     satisfiesWriter de fuel c1 dim w ρ ↔ satisfiesWriter de fuel c2 dim w ρ := by
   simp only [satisfiesWriter, writer_proj_congr de S hde fuel dim w hw c1 c2 h]
 
-/-! ### §4d `SProp'.holds` AND `underBinders` -/
+/-! ### §4d `SProp'.holds` and `underBinders` -/
 
 theorem holds_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (p : SProp'), FreshOff S (SProp'.varsOf p) → ∀ c1 c2 : Ctx,
     CtxAgreeOff S c1 c2 → (SProp'.holds de fuel c1 p ↔ SProp'.holds de fuel c2 p) := by
@@ -763,7 +763,7 @@ with no relation whatever assumed off it.
 The bridge is `lookupVar_off_keys` — a name that is a key of NEITHER context reads as `0` in
 both — which lets `S := (keys c1 ++ keys c2).filter (· ∉ V)` discharge `CtxAgreeOff`.
 
-Promoted here from `Corpus/Lookup/SegCohArbCtx.lean` §1, where it was first proved; it mentions no
+Promoted here from `FormalRV/Examples/Lookup/SegCohArbCtx.lean` §1, where it was first proved; it mentions no
 corpus block. -/
 
 /-- a name that is not a key of `c.vars` reads as `0`.  This is what makes §5's `S` finite. -/

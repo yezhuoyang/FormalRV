@@ -6,8 +6,6 @@ import FormalRV.Compile.Passes.Layout.LayoutCallS
 /-!
 # `.qppm` → `.qec` over a family table, with the optional front passes
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §4 (Stage D, the front passes).
-
 `EndToEndM` runs L3 then L4 over a layout.  The optional passes of `FrontPasses` follow L4: the
 fusions `fusePass` (`fuse-cx`, `fuse-cz`, `fuse-hcxh`, `fuse-h`, `fuse-pair`, `fuse-ccz`,
 `fuse-toffoli`) and then the readout pass `readoutPass` (`dead-port-read`), both on the body and on

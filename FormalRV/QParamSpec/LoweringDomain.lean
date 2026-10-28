@@ -26,7 +26,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParam (elabAt comUnitary c_eval_of_comUnitary)
 open Matrix
 
-/-! ## §1. THE TWO ANTI-VACUITY MEASURES — copied, with provenance -/
+/-! ## §1. The two anti-vacuity measures — copied, with provenance -/
 
 /-- Operations in a lowered program: `embedU` and `meas` LEAVES.  **VERBATIM from
 `SignedLoweringCert.lean:58`** (see the header for why it is copied and not imported).
@@ -68,7 +68,7 @@ constructors and otherwise recurses or returns `true`; `FormalRV.QParam.isGround
 outright.  ∀ circuit, ∀ `aenv`, ∀ `env`.
 
 This is what makes `GadgetSpec.loopsLive` DISCHARGEABLE — and, read the other way, it is the
-proof that the field is VACUOUS as the record states it (`FormalRV/QParamSpec/DJ.lean` §9 FINDING 1):
+proof that the field is VACUOUS as the record states it (`FormalRV/Examples/DJ/GadgetSpec.lean` §9 FINDING 1):
 `loopsLive`'s subject is `elabAt … prog`, elaboration unrolls every `forRange` into a `.seq`
 chain, and this lemma then hands back `true` with no reference to any trip count. A lane must
 ALSO carry the guard on the SOURCE (`DJObligations.loopsLiveSource`) for it to mean anything. -/
@@ -130,10 +130,9 @@ is a completion of an existing guard, not a tenth one. -/
     **THE CONTROLLED-PHASE ARM IS NOT AN EXCEPTION — IT IS THE FRAGMENT'S ACTUAL BOUNDARY.**
     `Circ.toBaseCom` has a DEDICATED arm for `.ctrl q (.Rz t k)` (`GateLangLower.lean:105`, the
     ABC-decomposed `CRz`) which emits a single `Com.embedU` and never consults `Com.control?` —
-    so it can never refuse.  An earlier version of this definition returned `false` on EVERY
-    `.ctrl`, which made `toBaseCom_isSome_of_comReady_ctrlFree` inapplicable to every program
-    containing a controlled phase — i.e. to `mcz`, and therefore to §2 Grover, since
-    `Circ.Z q = Rz q 0`.  That was the GUARD being wrong, not the programs. -/
+    so it can never refuse.  Returning `false` on EVERY `.ctrl` would make
+    `toBaseCom_isSome_of_comReady_ctrlFree` inapplicable to every program containing a controlled
+    phase — i.e. to `mcz`, and therefore to §2 Grover, since `Circ.Z q = Rz q 0`. -/
 def ctrlFree : Circ → Bool
   | .ctrl _ (.Rz _ _) => true
   | .ctrl _ _ => false
@@ -290,7 +289,7 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
         rw [hU]; rfl
       · rfl
 
-/-! ### §1b.2 THE DOMAIN, PRESENTED COMPOSITIONALLY — introduction rules, not a predicate
+/-! ### §1b.2 The domain, presented compositionally — introduction rules, not a predicate
 
 **THE SIMPLIFICATION.**  `ctrlFree` above is a patch: it buys totality by EXCLUDING the one
 constructor whose side condition is semantic, so the three programs that actually use quantum
@@ -623,9 +622,8 @@ theorem control?_isSome_of_fresh :
     compiles, and the ONLY side condition is that the control wire is not among the body wires — a
     decidable check on the SOURCE.
 
-    This is what `lower_ctrl` should have been.  The caller no longer proves anything about the
-    target; well-formedness of the source is the whole obligation, which is where the spec norm
-    already puts preconditions. -/
+    The caller proves nothing about the target; well-formedness of the source is the whole
+    obligation, which is where the spec norm puts preconditions. -/
 theorem lower_ctrl_of_fresh {q : GExpr} {b : Circ} {env : VarEnv} {off : Nat}
     (hnotRz : ∀ t k : GExpr, b ≠ Circ.Rz t k)
     (hg : FormalRV.QParam.isGround b = true) (hu : FormalRV.QParam.unitaryFrag b = true) (hcf : ctrlFree b = true)
@@ -1088,9 +1086,9 @@ theorem cost_is_total_on_lowerable :
   obtain ⟨C, hC⟩ := Option.isSome_iff_exists.mp hlow
   exact costN?_isSome_of_lowers aenv c 0 env off C hC (Or.inl rfl)
 
-/-- **THE OLD WITNESS, PRICED.**  Kept as an anti-vacuity pin: the term that used to refute the
-    obligation is exhibited with the number the repaired model gives it, so a future narrowing of
-    the cost walk fails HERE rather than silently reinstating the refutation. -/
+/-- **A CONTROLLED `H`, PRICED.**  An anti-vacuity pin: the term is exhibited with the number
+    the cost model gives it, so a future narrowing of the cost walk fails HERE rather than silently
+    making the obligation refutable. -/
 theorem controlled_H_now_costs :
     Circ.cost? [] [] (Circ.ctrl (.lit 0) (Circ.H (.lit 1))) = some { cliff := 2, rot := 4 } := rfl
 

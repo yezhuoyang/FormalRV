@@ -23,7 +23,7 @@ namespace FormalRV.SQIRPort
 
 open FormalRV.Framework
 
-/-! ## THE inverse-QFT circuit and its ideal target.
+/-! ## The inverse-QFT circuit and its ideal target.
 
 Both names below are the canonical, already-defined objects (re-surfaced here
 so the spine has a single "Definition" entry point); `IQFT n` is a reducible

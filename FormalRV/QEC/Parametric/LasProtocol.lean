@@ -120,7 +120,7 @@ theorem stripRouting_realizable : RoutingRealizable stripRouting := by
   intro k d hk hd
   exact Nat.mul_pos hk hd
 
-/-! ## §4. NEGATIVE CONTROLS — the bugs a count-based check waves through.
+/-! ## §4. Negative controls — the bugs a count-based check waves through.
 
 Each program below has *balanced counts* and is *rejected* by the protocol verifier. -/
 

@@ -98,7 +98,7 @@ theorem prod_dist_le_of_bound (hone : ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ ≤
     ‖Us.prod - Vs.prod‖ ≤ B :=
   le_trans (prod_dist_le hone Us Vs hlen hU hV) hsum
 
-/-! ## The per-gate drop bound, AT THE MATRIX LEVEL.
+/-! ## The per-gate drop bound, at the matrix level.
 
 `ApproxQFT.dropRotationError_le` bounds the SCALAR `‖e^{iθ} − 1‖`.  What the telescoping lemma
 consumes is the MATRIX norm `‖R_z(θ) − I‖`.  Since `R_z(θ) − I` is diagonal, `l2_opNorm_diagonal`
@@ -128,7 +128,7 @@ theorem rotationMat_sub_one_norm_le (θ : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ)
   -- and the scalar bound is the repo's OWN derived per-rotation error: reuse it verbatim
   exact FormalRV.Framework.ApproxQFT.dropRotationError_le θ
 
-/-! ## CLAIM C, assembled. -/
+/-! ## Claim C, assembled. -/
 
 /-- **CLAIM C — THE CIRCUIT-LEVEL AQFT ERROR BOUND.**
 

@@ -254,14 +254,16 @@ theorem windowedSwapLoadAdapter_apply_encodeDataZeroAnc
         rw [encodeDataZeroAnc_above bits anc x q hx hq_lt h_anc_pos]
         rw [h_rhs]
 
-/-! ## Phase R7d^xxix-K — SWAP loader + selected-add composition
+/-! ## SWAP loader + selected-add composition
 
-Composes the SWAP loader's full apply theorem (R7d^xxix-J) with the
+Composes the SWAP loader's full apply theorem
+(`windowedSwapLoadAdapter_apply_encodeDataZeroAnc`) with the
 verified multi-window selected-add full-state correctness
 (`toyWindowed2SelectedAddGate_state_mul_correct`).
 
-The intermediate output is still in `windowed2Input` layout (the
-reverse/output adapter is R7d^xxix-L's scope). -/
+The intermediate output is in `windowed2Input` layout; a
+reverse/output adapter back to `encodeDataZeroAnc` is not proved
+here. -/
 
 /-- **SWAP loader + selected-add composition (raw form).** Applying
 the SWAP loader followed by the multi-window selected-add to
@@ -368,7 +370,7 @@ theorem windowedSwapLoadAdapter_then_selectedAdd_apply_clean
         h_distinct_b0_b0 h_distinct_b0_b1 h_distinct_b1_b0 h_distinct_b1_b1]
   rw [windowed2Value_of_x_mod, h_numWin_exact, Nat.zero_add]
 
-/-! ## Phase R7d^xxix-L-REVIEW — diagnostic on the reverse-SWAP unloader
+/-! ## Diagnostic on the reverse-SWAP unloader
 
 The K-state (post selected-add) is:
 
@@ -401,7 +403,7 @@ Cuccaro accumulator (when `bits - 1 = q_start + 1 = 3`, i.e.
 position" `bits - 1 - 2*k` is below `q_start = 2` for the highest
 windows.
 
-This review proves that a literal inverse-SWAP unloader (applying the
+This section proves that a literal inverse-SWAP unloader (applying the
 same swaps as the loader in reverse order) restores the **original `x`
 window bits** into the data positions and moves the accumulator bits
 into the ancilla `b0Idx/b1Idx` positions. That is the wrong direction
@@ -411,9 +413,8 @@ and `false` at ancilla positions.
 The diagnostic theorem below proves this for the simplest non-trivial
 case (`numWin = 1`, position `bits - 1`): the inverse-SWAP unloader
 produces `windowed2_b0_of_x x 0` at position `bits - 1`, regardless of
-the accumulator value `y`. This is sufficient evidence to redesign the
-R7d^xxix-L reverse adapter as reversible cleanup rather than reverse
-SWAP. -/
+the accumulator value `y`. So a reverse adapter has to be a
+reversible cleanup, not a reverse SWAP. -/
 
 /-- **Candidate reverse-SWAP unloader (diagnostic only).** Same swap
 operations as `windowedSwapLoadAdapter`, but applied in reverse order:
@@ -579,15 +580,14 @@ theorem unloadDiag_ancilla_receives_acc_at_numWin_1_bits_4
     exact cuccaro_input_F_at_b 2 0 false 0 y
   exact h_b
 
-/-! ## Phase R7d^xxix-L-DESIGN-LOCK — overlap diagnostics for the
-naive cuccaroBitsToDataSwap proposal
+/-! ## Overlap diagnostics for the naive cuccaroBitsToDataSwap cascade
 
-After R7d^xxix-L-REVIEW showed the reverse-SWAP unloader is invalid,
-the proposed next architecture was Option C: K-stage + a separate
-"Cuccaro→Data SWAP" cascade swapping accumulator bits at Cuccaro
-b-bit positions `2*n + 3` into official data positions `bits - 1 - n`.
+Since the reverse-SWAP unloader is invalid (previous section), the
+alternative is the K-stage plus a separate "Cuccaro→Data SWAP" cascade
+swapping accumulator bits at Cuccaro b-bit positions `2*n + 3` into
+official data positions `bits - 1 - n`.
 
-This section proves the proposed independent SWAP cascade is ALSO
+This section proves that an independent SWAP cascade is ALSO
 invalid in its naive form — the source-position set
 `{2*n + 3 : n < bits}` and destination-position set
 `{bits - 1 - n : n < bits}` are NOT disjoint, so a sequential
@@ -650,7 +650,7 @@ The "Cuccaro→Data SWAP" cascade therefore cannot be specified as a
 naive sequence of independent SWAPs. The fix requires either:
 - a permutation network (multiple non-independent swap chains), or
 - shifting the Cuccaro workspace ABOVE the official data register
-  (Option C2 in the design note). -/
+  (the q_start-parametric layout of `MultiWindowSpecScaffold`). -/
 theorem cuccaroBPos_in_data_range (n bits : Nat)
     (h : 2 * n + 3 < bits) :
     cuccaroBPos n < bits := by

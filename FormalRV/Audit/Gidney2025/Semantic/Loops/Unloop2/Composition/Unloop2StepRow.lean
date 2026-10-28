@@ -343,7 +343,7 @@ theorem u2Map_target (dlogBase m cl modulus xv j : Nat)
     show (1 + 3 * j) / 3 = j from by omega]
   simp [hj]
 
-/-! ## §5 THE ROW -/
+/-! ## §5 The row -/
 
 qparmspec_def gU2SReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop2Step"
 

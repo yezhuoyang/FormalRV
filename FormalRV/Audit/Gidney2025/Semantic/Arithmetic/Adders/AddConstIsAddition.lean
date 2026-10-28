@@ -94,7 +94,7 @@ theorem vAll_eq_gidAdderG_off_carry (J : Nat) (f : BasisFn) (q : Nat)
         gidney_adder_forward_faithful_full_applyNat, gidney_final_cx_cascade_applyNat,
         gidney_adder_forward_faithful_full_reverse_applyNat]
 
-/-! ## §3 `prepareConstRead` IS POINTWISE — the companion of `ConstAdders` §10
+/-! ## §3 `prepareConstRead` is pointwise — the companion of `ConstAdders` §10
 
 §2 is an equation AT ONE WIRE, and the conjugation applies a further gate on top of it.  To push a
 one-wire equation through that gate, the gate must not READ any other wire — which is true of a
@@ -275,7 +275,7 @@ flag value the masked preparation is the unmasked one (`masked_is_const_flag_tru
 `_state_eq_general` carries no flag hypothesis; the tight `WellTyped (3*bits)` for the final commute
 comes from `RippleCarryAdder/UncomputeCascade/WellTypedTight.lean`. -/
 
-/-! ## §9 OFF THE **IN-BAND** CARRIES — the form a real flag placement needs
+/-! ## §9 Off the in-band carries — the form a real flag placement needs
 
 §2 and §7 exclude EVERY carry index.  That is stronger than the truth and, where it matters,
 UNUSABLE: `gidneyModAddBack` puts its flag at `3*(J+2)+2`, which IS `carry_idx (J+2)` — one slot
@@ -357,7 +357,7 @@ theorem modAddBack_flag_off_band (J : Nat) :
     ∀ m, m < J + 2 → 3 * (J + 2) + 2 ≠ carry_idx m := by
   intro m hm; unfold carry_idx; omega
 
-/-! ## §V ANTI-VACUITY — the two hypotheses, each refuted when dropped
+/-! ## §V Anti-vacuity — the two hypotheses, each refuted when dropped
 
 **CONTROL 1 — "OFF THE CARRIES" IS LOAD-BEARING ON HALF OF ALL STATES.**  `vAll` is the MEASURED
 adder and `gidAdderG` the PATCHED unitary one; at width 2 they disagree at carry wire `2` on 32 of

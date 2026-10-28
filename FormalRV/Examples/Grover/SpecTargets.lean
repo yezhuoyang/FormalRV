@@ -33,7 +33,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpecPPM.SpecParse
 open FormalRV.QParamSpecPPM.Obligation
 
-/-! ## §1 THE THREE UNITS (b2) ALREADY COVERS — single-qubit rotation axis
+/-! ## §1 The three units (b2) already covers — single-qubit rotation axis
 
 `primer` and `DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
 text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
@@ -46,7 +46,7 @@ qppm_source_row_def groverIterate from "FormalRV/Examples/Grover/Grover.qppm"
 qppm_source_row_def groverProgram from "FormalRV/Examples/Grover/Grover.qppm"
   source_prog "FormalRV/Examples/Grover/Grover.prog" for "program"
 
-/-! ## §3 PINS — the parse is what this file says it is
+/-! ## §3 Pins — the parse is what this file says it is
 
 A `qppm_spec_def` that silently produced an EMPTY block would elaborate fine and every theorem
 below would still typecheck.  These are `rfl`/`decide` facts about the parsed data, so they go red

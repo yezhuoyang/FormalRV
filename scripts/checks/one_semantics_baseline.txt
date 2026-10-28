@@ -24,12 +24,12 @@ FormalRV.QParamSpec.QParam.QParamMeaning::bandProj  band-projector    copy; pinn
 # |+>/|-> projector
 FormalRV.QParamSpec.QParam.QParamMeaning::pmMat    pm-projector      HOME
 FormalRV.QParamSpec.QParam.QParamMeaning::pmProj   pm-projector      HOME
-FormalRV.Examples.DJ.GadgetSpec::minusProj  pm-projector      copy; pinned by `minusProj_is_pmProj`
+FormalRV.Examples.DJ.GadgetSpec.SpecFields::minusProj  pm-projector      copy; pinned by `minusProj_is_pmProj`
 
 # Born read-off (trace of a projector against rho)
 FormalRV.QParamSpec.QParam.QParamMeaning::bandReadsProb                            born-readoff      HOME
-FormalRV.Examples.DJ.GadgetSpec::probAllRecordsZero                         born-readoff      copy; pinned by `dj_probAllRecordsZero_is_bandReadsProb`
-FormalRV.Examples.Grover.GadgetSpec::readsProb                              born-readoff      copy; pinned by `grover_readsProb_eq`
+FormalRV.Examples.DJ.GadgetSpec.SpecFields::probAllRecordsZero                         born-readoff      copy; pinned by `dj_probAllRecordsZero_is_bandReadsProb`
+FormalRV.Examples.Grover.GadgetSpec.SpecFields::readsProb                              born-readoff      copy; pinned by `grover_readsProb_eq`
 FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail::outcomeProb  born-readoff      copy outside the folders the gate scanned before 2026-10-10; no pin
 
 # band -> wire list  (Band -> List Nat)

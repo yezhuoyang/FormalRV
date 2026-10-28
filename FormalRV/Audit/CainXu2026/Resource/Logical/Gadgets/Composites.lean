@@ -27,7 +27,7 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -75,7 +75,7 @@ theorem look_wExp (dim numMults wExp : Nat) :
     (cxCtxEM dim numMults wExp).lookupVar "wExp" = ((wExp : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, cxCtxEM_vars]
 
-/-! ### §11a THE PARSE PIN — SEVEN keys (no `depth`, no `toffdepth`, no `width`) -/
+/-! ### §11a The parse pin — seven keys (no `depth`, no `toffdepth`, no `width`) -/
 
 theorem cxExpMeasure_resource_is_the_parse :
     cxExpMeasureReq.resource =
@@ -112,9 +112,9 @@ theorem cxExpMeasure_R_count_parsed (dim numMults wExp : Nat) :
   · trivial   -- ops    : not constrained by `specCostOK`
   · trivial   -- qubits : ditto
 
-/-! ### §11c THE `*_defines` PIN — `rfl` against `cxGadgets`
-(`scripts/probes/ProbeCainXuLeaves.lean`; the `when c[cb + g]:` block parses to `Circ.cif`, and the
-loop bound `numMults*wExp` keeps that ORDER — `wExp*numMults` would not close by `rfl`.) -/
+/-! ### §11c The `*_defines` pin — `rfl` against `cxGadgets`
+(the `when c[cb + g]:` block parses to `Circ.cif`, and the loop bound `numMults*wExp` keeps that
+order — `wExp*numMults` would not close by `rfl`.) -/
 
 theorem cxExpMeasure_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cxExpMeasure" = some d
@@ -131,7 +131,7 @@ theorem cxExpMeasure_defines :
                   (Circ.X (GExpr.add (.var "expWire") (.var "g")))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §11d THE PRICING LEMMA — fuel `f + 6`, because the CELL is four constructors deep -/
+/-! ### §11d The pricing lemma — fuel `f + 6`, because the cell is four constructors deep -/
 
 /-- **`cxExpMeasure`'s ELABORATED CALL COSTS `{ cliff := 2·numMults·wExp,
     meas := numMults·wExp }`.**  TWO argument evaluations are constrained, not one: the trip
@@ -189,7 +189,7 @@ theorem cxExpMeasure_R_count_parsed_holds (dim numMults wExp : Nat) (env : VarEn
       hwE hnE)
     (cxExpMeasure_R_count_parsed dim numMults wExp)
 
-/-! ### §11f ANTI-VACUITY — at a point `cxExpMeasure`'s OWN `requires` admits
+/-! ### §11f Anti-vacuity — at a point `cxExpMeasure`'s own `requires` admits
 
 `requires 0 < numMults*wExp ∧ expWire + numMults*wExp ≤ recBase ∧ recBase + numMults*wExp ≤ dim`.
 At `wExp = 2`, `numMults = 3`, `expWire = 0`, `recBase = 8`, `dim = 64`: `0 < 6` ✓,
@@ -222,7 +222,7 @@ Three firsts, and each is the reason this column was worth doing before the QCLA
    `SExpr.evalF`'s `.app` arm, which is the ONLY fuel-consuming arm and the one that returns `0`
    BOTH when the name is missing and when the fuel runs out (`QParamExpr.lean:443`).  A column
    proved against `de := []` would be a true statement about the constant `0` — that is
-   `prog-defines-never-reach-lean`, already paid for once — so the recipe is `Corpus/Rail.lean`
+   `prog-defines-never-reach-lean`, already paid for once — so the recipe is `FormalRV/QParamSpec/Basis/Rail.lean`
    §3's: a `rfl` lookup pin, then `conv_lhs => rw [SExpr.evalF]`.  `rfl` reduces the `find?`;
    `simp`/`decide` do NOT, because `"a" == "b"` is `Bool`-valued.
 2. **THE CELL IS AN `ite` WHOSE TWO ARMS ARE DIFFERENT CIRCUITS WITH THE SAME COST.**
@@ -314,7 +314,7 @@ def umaChainCost (n : Nat) : Cost := { t := 7 * n, toff := n, cliff := 2 * n }
 /-- The two chains in sequence. -/
 def relocAdderCost (n : Nat) : Cost := { t := 14 * n, toff := 2 * n, cliff := 4 * n }
 
-/-! ### §12c THE SPEC HALF — the first one that spends §12a -/
+/-! ### §12c The spec half — the first one that spends §12a -/
 
 theorem relocAdder_R_count_parsed (dim n : Nat) :
     specCostOK cxRelocAdderReq cxDefs 64 (cxCtx dim n) (relocAdderCost n) := by
@@ -332,11 +332,11 @@ theorem relocAdder_R_count_parsed (dim n : Nat) :
   · trivial   -- ops    : not constrained by `specCostOK`
   · trivial   -- qubits : ditto
 
-/-! ### §12d THE `*_defines` PINS — `rfl` against `cxGadgets`
+/-! ### §12d The `*_defines` pins — `rfl` against `cxGadgets`
 
 THE PLACEMENT IS `MapExpr.gen (.var "#i")`, NOT `MapExpr.idM`.  `@ id()` in a `.prog` body
 parses to the GENERATOR form; the two are different terms with the same `isId`, and writing
-`MapExpr.idM` here would not close by `rfl`.  Measured (`scripts/probes/ProbeCainXuLeaves.lean`).
+`MapExpr.idM` here would not close by `rfl`.  Measured.
 
 AND THE `k = 0` ARM IS A DIFFERENT CIRCUIT: it carries in from `addBase + n`, the relocated
 carry wire, while every other trip carries in from `addBase + k − 1`.  That is the whole point of
@@ -385,7 +385,7 @@ theorem relocAdder_defines :
               (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §12e THE PRICING LEMMAS — `Ledger.elab_ite_any` over §9e's Cuccaro pair
+/-! ### §12e The pricing lemmas — `Ledger.elab_ite_any` over §9e's Cuccaro pair
 
 NOTHING NEW.  `Grover.cost_call_forRange_const` supplies the loop, `Core.Ledger.elab_ite_any`
 supplies the branch (it is the `Q := fun c => c.costN? 0 lenv aenv = some majCost` instance) and
@@ -513,7 +513,7 @@ theorem relocAdder_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
     (relocAdder_elab_cost env env off nE accE addE m hm n hnE)
     (relocAdder_R_count_parsed dim n)
 
-/-! ### §12g ANTI-VACUITY — at a point `relocAdder`'s OWN `requires` admits
+/-! ### §12g Anti-vacuity — at a point `relocAdder`'s own `requires` admits
 
 `requires 0 < n ∧ accBase + n ≤ addBase ∧ addBase + n + 1 ≤ dim`.  At `n = 5`, `accBase = 0`,
 `addBase = 8`, `dim = 64`: `0 < 5` ✓, `0 + 5 = 5 ≤ 8` ✓, `8 + 5 + 1 = 14 ≤ 64` ✓. -/
@@ -547,7 +547,7 @@ theorem toffRelocAdder_at_empty_defenv_reads_zero (dim n : Nat) :
 **THE CELL'S COST IS NOT CONSTANT, AND NO `requires` CAN MAKE IT SO.**  Both bodies are
 `for 0 ≤ i < n: if (cst >> i) % 2 = 1: <one gate>`, so trip `i` costs one Clifford or nothing
 depending on a BIT OF A COMPILE-TIME CONSTANT.  `Grover.cost_unrollAsc_const`'s hypothesis
-`∀ k, … = some c` is unsatisfiable here (`Grover.lean` §13.2b ships the counterexample at `C = 5`),
+`∀ k, … = some c` is unsatisfiable here (`FormalRV/QParamSpec/Basis/CostAlgebra.lean` §13.2b ships the counterexample at `C = 5`),
 so this is the file's first consumer of **`Grover.cost_call_forRange_sum`** — the VARYING-cell rule.
 
 AND THE PARSED LINE AGREES BY CONSTRUCTION, NOT BY LUCK: it is `popCount(cst, n)`, a `define`
@@ -623,7 +623,7 @@ theorem popCount_app_value (F : Nat) (c : Ctx) (X N : SExpr) (cstv nv : Nat)
           (by rw [evalF_var_any]; simp [Ctx.withVar, Ctx.lookupVar])),
       FormalRV.QParamSpec.BasisRail.list_sum_testBit_eq_popCount]
 
-/-! ### §13b THE CONTEXT — bound to `cst` and `n`, the two names the line mentions -/
+/-! ### §13b The context — bound to `cst` and `n`, the two names the line mentions -/
 
 noncomputable def cxCtxC (dim cst n : Nat) : Ctx :=
   ctxOf cxTopReq dim [("cst", cst), ("n", n)]
@@ -698,8 +698,8 @@ theorem cPrepMasked_R_count_parsed (dim cst n : Nat) :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
 
-/-! ### §13e THE `*_defines` PINS — the `else` arm is `Circ.skip`, so the loop really does have a
-FREE trip; that is what makes the cell varying rather than absent. -/
+/-! ### §13e The `*_defines` pins — the `else` arm is `Circ.skip`, so the loop really does have a
+free trip; that is what makes the cell varying rather than absent. -/
 
 theorem cPrepConst_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cPrepConst" = some d

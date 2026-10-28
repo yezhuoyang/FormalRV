@@ -57,7 +57,7 @@ the ladder. `ladderLen` itself is the same on both rails (`ladderLen_was_never_t
 `clifford` column does not read the table: `cxPhaseFixup` applies its phase grid once, as
 `maskedPhaseParity`, whose cell is charged whatever `Tbar` holds. -/
 
-/-! ### §20a THE MACHINE-CHECKED HALF — the program's own circuit, priced -/
+/-! ### §20a The machine-checked half — the program's own circuit, priced -/
 
 /-- The point every number in §20 is measured at.  It binds `dim` and `recSlots` as well: the
     program's own `for … measure` tail reads `recSlots`-many record slots. -/
@@ -143,9 +143,9 @@ theorem evalF_pow_two_at (F : Nat) (c : Ctx) (A : SExpr) (e : Nat)
     two sides genuinely disagree at `A = 0` (ℂ gives `−1`, ℕ gives `0`), so `evalF_sub_nat` is the
     WRONG bridge for `rotIdealRead` and would need a `1 ≤ L` side condition the block's `requires`
     does not supply.  With the `max` they agree at EVERY `A` and nothing is assumed.
-    A restatement at `cxDefs` of `Audit/GidneyEkera2021/ResourceProof.lean` §18a's
+    A restatement at `cxDefs` of `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §18a's
     `evalF_max_sub_one`, which is `private` there and stated at `geDefs`.  Both belong in
-    `QParamSpec/QParamEval.lean`; promoting them is owed. -/
+    `FormalRV/QParamSpec/QParam/QParamEval.lean`; promoting them is owed. -/
 theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
     (hA : SExpr.evalF cxDefs F c A = ((av : ℕ) : ℂ)) :
     SExpr.evalF cxDefs F c (.max (.sub A (.lit 1)) (.lit 0)) = ((av - 1 : ℕ) : ℂ) := by
@@ -464,7 +464,7 @@ theorem cliffIdealRead_lookup :
                 (.app "ladderLen" [.var "we", .var "na", .var "m", .var "i"])))⟩) := rfl
 
 
-/-! ### §21d THE `define` VALUES — one lemma per `define`, at ARBITRARY arguments
+/-! ### §21d The `define` values — one lemma per `define`, at arbitrary arguments
 
 THE FUEL OFFSET IS THE `define`'s CALL DEPTH, and it is not decoration: `evalF`'s `.app` arm
 spends exactly one unit, so a lemma stated one short is FALSE, not merely weaker. -/

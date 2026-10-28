@@ -293,7 +293,7 @@ theorem hY_X (ψ : StateVec 1) :
           kron_vec_high, kron_vec_low, Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/-! ### §4.3 THE LOOP CLOSED — the shipped `Z`-axis theorem, RE-DERIVED FROM §2
+/-! ### §4.3 The loop closed — the shipped `Z`-axis theorem, re-derived from §2
 
 WITHOUT THIS, §2 AND `QuarterRotChannel` §2 WOULD BE TWO STATEMENTS THAT MERELY LOOK ALIKE.
 `quarterRot_00` is proved by `fin_cases` over a `4×4` matrix; `branch_00` is proved from five

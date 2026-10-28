@@ -22,10 +22,9 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xxix-L-2′ — q_start-parametric selected-add frame
+/-! ## q_start-parametric selected-add frame
 
-For Architecture D (Gidney style, see
-`GIDNEY_WINDOWED_ARITHMETIC_REVIEW.md`), the selected-add gate must
+For Architecture D (Gidney style), the selected-add gate must
 admit window control bits at positions **below** the Cuccaro
 workspace — specifically at data positions `[0, bits)` when the
 workspace starts at `q_start = bits`.
@@ -200,7 +199,7 @@ theorem toyWindow2Case2Gate_qstart_commute_update_disjoint
         · intro i
           exact Gate.applyNat_X_commute_update_outside_fun b0Idx p v i hp_ne_b0
 
-/-- **PRIMARY L-2′ THEOREM: q_start-parametric selected-add frame.**
+/-- **Primary theorem: q_start-parametric selected-add frame.**
 
 The composed `toyWindow2SelectedAddGate_qstart` commutes with any
 `update _ p v` where `p` is disjoint from:
@@ -271,7 +270,7 @@ theorem toyWindow2SelectedAddGate_qstart_commute_update_data_disjoint
     bits bits N a k flagIdx flagPos b0Idx b1Idx p v s
     (Or.inl hp_data) hp_ne_flag hp_ne_flagPos hp_ne_b0 hp_ne_b1
 
-/-! ## Phase R7d^xxix-L-3′ — Architecture D state-builder + data preservation
+/-! ## Architecture D state-builder + data preservation
 
 For Gidney-style Architecture D, the input state has:
 - official data register at positions `[0, bits)` holding bits of `x`
@@ -286,19 +285,19 @@ Window control positions are slice-aliases into the data register:
   big-endian).
 - `gidneyB1Idx bits k := bits - 1 - (2*k + 1)` (bit `2*k + 1` of `x`).
 
-This phase introduces the Architecture D state-builder
+This section introduces the Architecture D state-builder
 `gidneyComputeInput`, basic readback / disjointness lemmas, and the
 **data-preservation theorem** showing the q_start-parametric
 selected-add gate preserves all data positions other than the active
 window controls.
 
 Full single-window arithmetic correctness on `gidneyComputeInput`
-(an actual `acc → (acc + a * windowValue) % N` advance) is deferred
-to follow-up sub-ticks; it requires q_start-parametric versions of
+(an actual `acc → (acc + a * windowValue) % N` advance) is not
+proved in this section; it requires q_start-parametric versions of
 the Cuccaro internal helpers (`mod_add_state_eq_when_control_false`,
-`mod_add_above_layout_noop_on_F`, etc.) that the existing
+`mod_add_above_layout_noop_on_F`, etc.) that the
 `toyWindow2CaseN_state_eq_*` proofs depend on. Those helpers
-unfold the Cuccaro adder internals and require careful porting. -/
+unfold the Cuccaro adder internals. -/
 
 /-- **Architecture D window-0 control position.** Bit `2*k` of `x`
 lives at this position in the big-endian data register. -/

@@ -63,7 +63,7 @@ open FormalRV.Examples.DJ.Spec
 -- `valN_var` — the `SExpr` value calculus `djC_correct`'s `hNc` is stated in.
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 THE TWO PARSES — the artifact's block, and the source's -/
+/-! ## §1 The two parses — the artifact's block, and the source's -/
 
 -- NOT `djF`: `DJ.prog` DECLARES `define djF(k, a, x)` and the constant would be shadowed
 --   by the spec function of the same name.  A binding that silently resolves to something else is

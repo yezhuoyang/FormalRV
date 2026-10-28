@@ -32,7 +32,7 @@ open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppFactor ppProd ppUpto)
 open FormalRV.QParamSpec.BasisRail
   (bitN bit_value_gen valN_var valN_sub valN_iteCmp_eq)
 
-/-! ## §1.  THE PARSE PIN — what the parser made of the recursive `define`.
+/-! ## §1.  The parse pin — what the parser made of the recursive `define`.
 
 A recursive `define` is compiled into ONE body guarded by `iteCmp .eq <recvar> 0`
 (the shape `Loop2LoopValue.gPyLoop2At_lookup` records for `pyLoop2At`).  Pinning it here means a
@@ -50,7 +50,7 @@ theorem g_isSubmask_lookup :
                   (SExpr.app "bit" [SExpr.var "a", (SExpr.var "n").sub (SExpr.lit 1)])))))
       := ⟨_, rfl, rfl, rfl⟩
 
-/-! ## §2.  THE ARITHMETIC BRIDGE — the two papers' factors are one function.
+/-! ## §2.  The arithmetic bridge — the two papers' factors are one function.
 
 This is where ℕ-subtraction is spent.  `1 - b*(1-c)` (Gidney) and `1 - b + b*c` (GE2021) are
 equal **on bits and nowhere else**: at `b = 2, c = 0` the first is `0` (monus) and the second is
@@ -100,7 +100,7 @@ would have held for any operands.  This is the witness. -/
 theorem the_two_factors_differ_off_bits :
     (1 - 2 * (1 - 1)) ≠ (1 - 2 + 2 * 1) := by decide
 
-/-! ## §4.  `isSubmask` AS A VALUE — the `evalF` half of the bridge.
+/-! ## §4.  `isSubmask` as a value — the `evalF` half of the bridge.
 
 §1/§2 pinned the parse and proved the ARITHMETIC identical.  This is the step that makes it usable
 in a row: the recursive `define`, evaluated through `SExpr.evalF`, IS `subProd` — and therefore
@@ -230,7 +230,7 @@ theorem isSubmask_is_the_power_product (mask addr n F : Nat) (c : Ctx) (Ne Se Ae
       = ((ppProd addr mask n : Nat) : ℂ) := by
   rw [isSubmask_value_at mask addr n F c Ne Se Ae hN hS hA, subProd_eq_ppProd]
 
-/-! ## §3.  WHAT `lookupPP` STILL NEEDS — the list, so the next session does not re-derive it.
+/-! ## §3.  What `lookupPP` still needs — the list, so the next session does not re-derive it.
 
 Done here: the `define` bridge (§1, §2).  Available already, in the OTHER paper's lane:
   * `SemanticProof.ppWhole_basis`  — `powerProduct`'s whole basis action

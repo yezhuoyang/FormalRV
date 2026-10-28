@@ -45,8 +45,8 @@ open FormalRV.QParam (elabAt)
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 
-/-! ## §1b THE `Nat` MODEL OF `xorBitAt` AND `copyWindow` — the arithmetic half of
-`copyWindowTo`, with NO parse in it
+/-! ## §1b The `Nat` model of `xorBitAt` and `copyWindow` — the arithmetic half of
+`copyWindowTo`, with no parse in it
 
 Written first and kept separate on purpose: these are statements about `Nat`, so they can be read
 and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake in the value chain
@@ -160,7 +160,7 @@ theorem testBit_copyWindowN_at (f w yBase j addrBase : Nat) :
         rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two f _) hne]
         exact ih i (by omega)
 
-/-! ## §1c THE VALUE CHAIN — four `define`s, three of them NESTED
+/-! ## §1c The value chain — four `define`s, three of them nested
 
 **THE FUEL IS THE HARD PART AND IT IS ARITHMETIC, NOT TASTE.**  `.app` is the only
 fuel-consuming arm, and `copyWindow`'s body nests four calls:

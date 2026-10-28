@@ -24,7 +24,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix
 
-/-! ## §1 `forgetRest` IS LINEAR — it is a `c_eval`, and `c_eval` is -/
+/-! ## §1 `forgetRest` is linear — it is a `c_eval`, and `c_eval` is -/
 
 /-! ## §2 The collapse -/
 

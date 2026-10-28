@@ -45,7 +45,7 @@ open FormalRV.QEC FormalRV.QEC.Algebraic FormalRV.QEC.LogicalFinder
 open FormalRV.Framework.LDPC
 open FormalRV.QEC.Codes.LP
 
-/-! ## §1. THE CERTIFICATE CRITERION — parametric, and the reason this scales. -/
+/-! ## §1. The certificate criterion — parametric, and the reason this scales. -/
 
 /-- `gf2dot` on a cons pair: the head contributes, the tail recurses.  Everything in §1 is an
 induction on this. -/

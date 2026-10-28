@@ -61,7 +61,7 @@ theorem exA_circDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
   | none => rfl
   | some sups => exact congrArg some (exA_asapDepth_eq _)
 
-/-! ## §2. `ExH` — the accumulator scheduler `FormalRV/QParamSpec/DJ.lean` depends on -/
+/-! ## §2. `ExH` — the accumulator scheduler `FormalRV/Examples/DJ/GadgetSpec.lean` depends on -/
 
 /-- One `ExH` step is one canonical step: the `ready` update differs only in spelling
     (`List.contains` versus `∈`), and the `depth` field is the running maximum. -/
@@ -96,7 +96,7 @@ theorem schedAll_eq : ∀ (l : List (List Nat)) (ready : Nat → Nat) (d : Nat),
 
     The `getD 0` is not incidental: `ExH.circDepth` goes through `Layering.supportsOf`, which is
     `(opSupports …).getD []`, so it reports `0` on a program the walk REFUSED.  That is exactly the
-    vacuity `FormalRV/QParamSpec/DJ.lean`'s `circDepth_is_vacuous_on_an_uninlined_call` compiles, and it is
+    vacuity `FormalRV/Examples/DJ/GadgetSpec.lean`'s `circDepth_is_vacuous_on_an_uninlined_call` compiles, and it is
     why `circDepth?` — which refuses — is the canonical one and this is the derived reading. -/
 theorem exH_circDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
     FormalRV.QParam.ExH.circDepth env aenv c = (circDepth? env aenv c).getD 0 := by
@@ -187,9 +187,7 @@ and on a program with a `cif` it returns a different number.  Two arms of `ExE.c
 
 ⇒ **the merge for `ExE` is a DELETION, not a bridge theorem.**  `Circ.mzRecord` is
 `measure ⨾ cif …` (`GateLang.lean:450`), so every record band in the suite hits arm 1 — this is not
-an exotic corner.  The disagreement used to be an `#eval` in an audit scratch file that printed it
-into the build log where nothing asserted it; the two theorems below are those `#eval`s turned into
-claims, which is why that scratch file has been deleted.
+an exotic corner.  The two theorems below assert the disagreement.
 
 The first is a NEGATIVE CONTROL and it is what makes the second ATTRIBUTABLE: on three disjoint
 `H`s the two models agree, so the gap at `probeCif` is the `cif` arm and not a constant offset. -/
@@ -220,7 +218,7 @@ theorem exE_circLayerDepth_ne_circDepth :
 
 end FormalRV.QParam.DepthOne
 
-/-! ## §6. **THE RIPPLE RULE** — a strict generalisation of `ExG.layerWidthsOf_serial`.
+/-! ## §6. The ripple rule — a strict generalisation of `ExG.layerWidthsOf_serial`.
 
 `ExG.layerWidthsOf_serial` requires ONE wire present in EVERY operation.  Real programs are not
 shaped like that: Grover's elaborate opens with an `H` band contributing pairwise-disjoint
@@ -231,7 +229,7 @@ then `CCX (j+1) (anc+j−1) (anc+j)`), a RIPPLE rather than a common wire.
 Lives here, not in an `Exercise` spec file: nothing below mentions Grover, and a general
 scheduling rule parked in a spec file is how the depth models fragmented in the first place. -/
 
-/-! # §A-§D. THE GENERAL RULE.  Nothing here mentions Grover. -/
+/-! # §A-§D. The general rule.  Nothing here mentions Grover. -/
 
 namespace FormalRV.Shor.Program.Layering.Serial
 
@@ -241,7 +239,7 @@ open FormalRV.Shor.Program.GateLang
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-! ## §A. Scheduler helpers — DUPLICATES of `FormalRV.QParam.ExG`; delete on integration. -/
+/-! ## §A. Scheduler helpers — duplicates of `FormalRV.QParam.ExG`; delete on integration. -/
 
 theorem getD_modify_cases (arr : Array Nat) (i q v : Nat) :
     (arr.modify i (fun _ => v)).getD q 0 = v

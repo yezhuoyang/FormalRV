@@ -233,16 +233,16 @@ theorem foldl_agree {aenv : ArrEnv} (b : Circ) (pb : QParamPPMAST) (v : String) 
   | nil => simp
   -- `IH` BEFORE `ih`, AND `rw` NOT `simp only`.  Rewriting with `ih` first fires INSIDE the
   --   fold's lambda, turning the accumulator function into an `ofCirc` of a `Circ.denote` — after
-  --   which `IH`, which is stated about `QParamPPMAST.denote`, no longer matches anything.
+  --   which `IH`, which is stated about `QParamPPMAST.denote`, does not match anything.
   | cons k ks IH => rw [List.foldl_cons, List.foldl_cons, IH, ih]; simp
 
-/-! ## §3b. **THE CLIFFORD MERGE PRESERVES THIS COLUMN — the first semantic statement
-about `RotMerge`, and the one `toQParamPPMAST_denote` now needs.**
+/-! ## §3b. The Clifford merge preserves this column — the first semantic statement
+about `RotMerge`, and the one `toQParamPPMAST_denote` needs.
 
-THE EMITTER NO LONGER COMPILES A LEAF IN ISOLATION.  `Circ.toPPMPending` gathers a maximal
+The emitter does not compile a leaf in isolation.  `Circ.toPPMPending` gathers a maximal
 straight-line run and hands it to `RotMerge.mergeCliffords` before `rotToPPM` sees it, so `X q ;
-X q` no longer emits two frame updates — the pair merges to a global phase and emits NOTHING.  The
-value column can SEE that difference, so §4's agreement theorem is no longer a leaf-by-leaf `rfl`:
+X q` does not emit two frame updates — the pair merges to a global phase and emits NOTHING.  The
+value column can SEE that difference, so §4's agreement theorem is not a leaf-by-leaf `rfl`:
 it needs the merge to be meaning-preserving, and this section proves it.
 
 ON THIS FRAGMENT THE REORDERING SIDE CONDITION IS NOT NEEDED AT ALL, AND THAT IS WHY THE PROOF
@@ -399,7 +399,7 @@ theorem rotsAct_pull (env : VarEnv) (aenv : ArrEnv) (x : RotSym) (hx : x.isPauli
       simp only [List.cons_append, rotsAct_cons]
       rw [rotAct_comm env aenv x p hx hp]
 
-/-! ### §3b-iii. WHAT `findPartner` RETURNED — the list with exactly ONE term deleted. -/
+/-! ### §3b-iii. what `findPartner` returned — the list with exactly one term deleted. -/
 
 theorem findPartner_split (distinct : DistinctWires) (r : RotSym) :
     ∀ (l : List RotSym) (n : Bool) (t' : List RotSym),
@@ -784,7 +784,7 @@ theorem toPPMPending_isPauli :
         · rw [hb] at h; cases h
           exact IHb hg.2 p1 (IHa hg.1 pend hp a' p1 ha) _ _ hb
 
-/-! ### §4c. **THE TRANSPORT.**  Wherever `Circ.toQParamPPMAST` accepts a `basisSafe` circuit,
+/-! ### §4c. The transport.  Wherever `Circ.toQParamPPMAST` accepts a `basisSafe` circuit,
 the compiled program's value semantics is the source circuit's — on `q` and `c` — and it touches
 neither `anc` nor `m`. -/
 
@@ -958,9 +958,8 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
           rw [show (QParamPPMAST.nop.denote e aenv w) = w from rfl] at this
           simpa [Circ.denoteP] using this) _ u
 
-/-- **THE TRANSPORT, AT THE TOP LEVEL.**  The statement is UNCHANGED from before the emitter
-gathered runs; only its proof moved, because the compiled program is no longer a leaf-for-leaf image
-of the circuit. -/
+/-- **THE TRANSPORT, AT THE TOP LEVEL.**  The compiled program is not a leaf-for-leaf image of
+the circuit (the emitter gathers runs), so the proof goes through `toPPMPending_denote`. -/
 theorem toQParamPPMAST_denote {aenv : ArrEnv} :
     ∀ (c : Circ), Circ.basisSafe c = true → ∀ (p : QParamPPMAST), Circ.toQParamPPMAST c = some p →
       ∀ (env : VarEnv) (s : PSt),
@@ -974,7 +973,7 @@ theorem toQParamPPMAST_denote {aenv : ArrEnv} :
   simpa [Circ.denoteP] using this
 
 
-/-! ## §5. ANTI-VACUITY — the theorem above is about something, and it says something.
+/-! ## §5. Anti-vacuity — the theorem above is about something, and it says something.
 
 An agreement theorem is worthless in two ways at once, and both are checked here:
 
@@ -1061,11 +1060,9 @@ theorem gateToPPM_erases_the_value_column :
   ⟨rfl, rfl⟩
 
 /-- **AND THE CONTROL — AT `wire0` THE TWO AGREE, WHICH IS WHY ONE SAMPLED STATE IS NOT
-EVIDENCE.**  This theorem's own witness used to be `wire0`, and it read `compiled … = false`
-against `gate … = true`.  Compiling at the leaf moved the compiled value to `true` and the
-conjunct became unprovable — not because the erasure went away, but because `wire0` is one of the
-two basis states of `{q0, q1}` where the compiled form's unconditional flip HAPPENS to land on the
-gate's answer.  It agrees at `(⊤,⊥)` and `(⊥,⊤)`, and differs at `(⊥,⊥)` and `(⊤,⊤)`. -/
+EVIDENCE.**  `wire0` is one of the two basis states of `{q0, q1}` where the compiled form's
+unconditional flip HAPPENS to land on the gate's answer, so a witness there cannot show the
+erasure.  It agrees at `(⊤,⊥)` and `(⊥,⊤)`, and differs at `(⊥,⊥)` and `(⊤,⊤)`. -/
 theorem gateToPPM_agrees_at_wire0 :
     (QParamPPMAST.denote [] [] (.gate (.CX (.lit 0) (.lit 1))) PSt.wire0).q 1 = true
   ∧ (QParamPPMAST.denote [] [] (gateToPPM (.CX (.lit 0) (.lit 1))) PSt.wire0).q 1 = true :=

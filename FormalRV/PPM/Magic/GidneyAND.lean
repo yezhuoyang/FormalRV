@@ -71,8 +71,7 @@ def GidneyAND_reverse.ppm (r : GidneyAND_reverse) : PPM where
 /-- **Toffoli count of the reverse Gidney-AND is 0**. The reverse path
     is just a PPM + a classical-controlled CX — neither contributes
     a CCX. This is **the formal expression of the Gidney 2018
-    measurement trick**, and the closure of Iter 25's review-gap
-    finding at the structural level. -/
+    measurement trick**. -/
 def GidneyAND_reverse_tcount (_r : GidneyAND_reverse) : Nat := 0
 
 theorem GidneyAND_reverse_tcount_eq_zero (r : GidneyAND_reverse) :
@@ -90,8 +89,7 @@ def GidneyAND_cycle_tcount (ctrl tgt anc : Nat) (r : GidneyAND_reverse) : Nat :=
 
 /-- **Cycle T-count = 7**: a complete Gidney-AND uses exactly 7 T-gates,
     matching qianxu Eq. E3's per-Toffoli figure. Compare to the gate-
-    explicit 14 T-gates (2 CCX per bit) the review's Iter 25 finding
-    flagged. -/
+    explicit 14 T-gates (2 CCX per bit). -/
 theorem GidneyAND_cycle_tcount_eq_seven
     (ctrl tgt anc : Nat) (r : GidneyAND_reverse) :
     GidneyAND_cycle_tcount ctrl tgt anc r = 7 := by

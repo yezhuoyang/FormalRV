@@ -59,12 +59,10 @@ namespace FormalRV.QParamSpec.CorpusShorRow.WireA
 
 /-! ## §0 The block this file closes, bound here
 
-`scripts/surveys/survey_basis_rows.py` only scans lean files that THEMSELVES bind a `Corpus/` `.prog`
-(`_CORPUS_LEAN_BYDIR` / `_lean_binding_a_corpus_prog`). This file inherits `shShorReq` through an
-import, so without the line below its `shor_correct` is invisible to the ledger — the row would be
-proved and uncounted, which is the mirror image of the false greens this corpus keeps producing.
-The `rfl` pin is the point: it proves the locally bound `Req` IS the one `Audit/Textbook/Proof.lean`
-binds, so the binding is documentation, not a second source of truth. -/
+This file inherits `shShorReq` through an import; the line below binds the block here as well.
+The `rfl` pin is the point: it proves the locally bound `Req` IS the one
+`FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` binds, so the binding is documentation,
+not a second source of truth. -/
 
 qparmspec_def shShorReqRow from "FormalRV/Examples/Shor/Shor.prog" for "shor"
 
@@ -335,7 +333,7 @@ theorem envJ_cstinv (m bits N aa ainv rec k : Nat) :
 /-- the ground cell, at trip `k`: `ctrl k (embed m (modMulMCP(bits, N, cst_k, cstinv_k) @ id()))`.
     the fuel arithmetic is FORCED — `elabAt` spends one unit at the `forRange`, one at the
     `ctrl` and one at the `embed`, so the call sits at `F + 27`, which is the fuel every
-    `Gate`-arrow lemma in `Audit/Textbook/Proof.lean` is stated at. -/
+    `Gate`-arrow lemma in `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` is stated at. -/
 theorem elab_shModCell (m bits N aa ainv rec F k : Nat) :
     elabAt shGadgets [] (F + 29) (envJ m bits N aa ainv rec k) shModCell
       = Circ.ctrl (GExpr.lit k) (Circ.embed (GExpr.lit m)
@@ -834,7 +832,7 @@ theorem shorWorkClean_proved (dim m bits N aa ainv rec R F : Nat) (C : BaseCom d
     (shModLoop_outerRelabel dim m bits N aa ainv rec F _ hbits (by omega) C2 hC2)
     (kz_tail dim q m bits N aa ainv rec (F + 20) (by omega) (fun w hw => by omega) C3 hC3)
 
-/-! # §9  **THE ROW** -/
+/-! # §9  The row -/
 
 /-- **`shor`, THE PROGRAM ROW OF `Shor.prog`.**
 
@@ -918,7 +916,7 @@ theorem sh_loop_is_not_the_identity :
   modexpLoop_moves_the_state.2.2.2
 
 /-- (d) **`hRv` IS THE ROW'S OWN BINDER, NOT AN EXTRA ASSUMPTION.**  At the corpus's own
-    `shDefs` and the fuel `Audit/Textbook/Proof.lean` states its `rev` value at, `shor_correct`'s
+    `shDefs` and the fuel `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` states its `rev` value at, `shor_correct`'s
     `hRv` is DERIVED from `hR` — the same hypothesis `shor_row_one_goal` already carried. -/
 theorem shor_hRv_from_the_rows_own_binder (F : Nat) (c : Ctx) (bits R : Nat)
     (hn : ∀ z : ℂ, SExpr.evalF shDefs (F + (bits + 1)) (c.withVar "r" z)

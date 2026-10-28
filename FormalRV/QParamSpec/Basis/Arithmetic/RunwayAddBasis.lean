@@ -62,7 +62,7 @@ theorem raValid (runBase P pieceLen p : Nat) (hp : p < P) :
     raAcc runBase pieceLen p + pieceLen ≤ raAdd runBase P pieceLen p :=
   raAcc_le_raAdd runBase P pieceLen p p hp
 
-/-! ## §2 THE FRAME — a trip at piece `j` leaves every OTHER piece's wires alone
+/-! ## §2 The frame — a trip at piece `j` leaves every other piece's wires alone
 
 The two existing frame theorems of `RelocatedTransport` already cover every case, and between
 them they need no new mathematics:
@@ -119,7 +119,7 @@ theorem raGt_frame (runBase P pieceLen j : Nat) (hj : j < P) (f : BasisFn) (w : 
       (by unfold FormalRV.Arithmetic.inBlock; omega)
 
 
-/-! ## §3 THE FOLD — `P` trips, and piece `p` sees exactly one of them
+/-! ## §3 The fold — `P` trips, and piece `p` sees exactly one of them
 
 **THE INVARIANT IS THE ROW.**  `gRunwayAdd`'s `ensures` is a statement about the state
 after ALL `P` trips, and the only reason it is true is that trips `≠ p` are framed away.  The

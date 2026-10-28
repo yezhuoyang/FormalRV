@@ -209,7 +209,7 @@ def emittedCczStates : List LSPhase → Nat
       (match h.magic with | some .cczState => 1 | _ => 0) + emittedCczStates rest
   | _ :: rest => emittedCczStates rest
 
-/-! ## §5. Whole-program resource, O(syntax), read off the COMPILED object. -/
+/-! ## §5. Whole-program resource, O(syntax), read off the compiled object. -/
 
 /-- Total rounds: `trips × body`, loop never expanded. -/
 def lsRounds (env : String → Nat) : LSProg → Nat

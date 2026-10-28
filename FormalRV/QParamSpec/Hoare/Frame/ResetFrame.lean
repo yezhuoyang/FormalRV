@@ -116,7 +116,7 @@ theorem cellsProj (L : List (Nat × Bool)) (hdis : ∀ p ∈ L, p.1 ≠ w) :
       (ih (fun q hq => hdis q (List.mem_cons_of_mem _ hq)))
 
 /-- The band projector of a band avoiding `w` commutes (generalises the private
-`bandProj_comm_x` of `Basis/ReadoutRecordFrame.lean` to any 2×2 `N`). -/
+`bandProj_comm_x` of `FormalRV/QParamSpec/Basis/Readout/ReadoutRecordFrame.lean` to any 2×2 `N`). -/
 theorem bandProj (ws : List Nat) (bitAt : Nat → Bool) (hdis : ∀ q ∈ ws, q ≠ w) :
     PadComm dim w (bandProj dim ws bitAt) := fun N => by
   rw [bandProj_eq_padBand, padBand_eq_prod]

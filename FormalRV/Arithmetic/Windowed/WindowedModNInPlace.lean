@@ -181,7 +181,7 @@ theorem modNMulReady_mulInputOf (w bits numWin y : Nat) :
   obtain ⟨hF, hD, hC, hG, hV⟩ := modNStepInv_init w bits numWin y
   exact ⟨hF, hD, hC, hG, fun i hi => by rw [hV i hi, Nat.zero_testBit]⟩
 
-/-! ## §4. Stage 3 — HEADLINE: the in-place mod-N windowed multiplier.
+/-! ## §4. Stage 3 — headline: the in-place mod-N windowed multiplier.
 
     modNpass(a) ; acc↔y swap ; modNpass(N − ainv)
 

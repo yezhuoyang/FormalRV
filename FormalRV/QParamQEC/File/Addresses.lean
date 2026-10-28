@@ -91,18 +91,18 @@ def regAliases (tag : String) : List String :=
   else [tag]
 
 /-- Parse `tag[lo,hi)`, accepting the mandated spelling or its legacy alias.
-`IdxExpr` contains no comma, so splitting on `,` is exact.
+A `tablemax` bound inside an `IdxExpr` contains commas, so the range is split at a TOP-LEVEL `,`
+only.
 
 LONGEST FIRST.  `"ancilla["` also starts with `"anc"`, so a shortest-first list would strip three
-  characters off the long spelling and hand `"illa[0,5)"` to the index parser — which is precisely
-  how `ParserProgram.parseAncRange` failed. -/
+  characters off the long spelling and hand `"illa[0,5)"` to the index parser. -/
 def parseRangeE (tag : String) (s : String) : Option RangeE :=
   let t := s.trim
   if !t.endsWith ")" then none else
   match (regAliases tag).find? (fun a => t.startsWith (a ++ "[")) with
   | none => none
   | some a =>
-    -- The historical no-comma premise above no longer applies to tablemax bounds.
+    -- A `tablemax` bound contains commas: split at bracket depth zero only.
     match splitTop ',' ((t.drop (a.length + 1)).dropRight 1).toString with
     | [lo', hi'] => do
         let lo ← parseIdx lo'
@@ -113,7 +113,7 @@ def parseRangeE (tag : String) (s : String) : Option RangeE :=
 /-- Width of a range at a parameter point. -/
 def RangeE.widthAt (env : String → Nat) (r : RangeE) : Nat := r.hi.eval env - r.lo.eval env
 
-/-! ## §3. THE DERIVED CONTROL FLOW — Iverson brackets over `IdxExpr`.
+/-! ## §3. The derived control flow — Iverson brackets over `IdxExpr`.
 
 Only `lit`, `add` and `sub` are used, and `sub` is `Nat` monus.  Truth tables:
 `ltI x y = 1 - (1 - (y - x))` is `1` exactly when `x < y`, `0` otherwise. -/
@@ -199,7 +199,7 @@ structure QecFile where
   /-- THE GADGET TABLE — the file's `gadget nm(formals):` blocks, in DECLARATION ORDER.
 
   Without this field a `QECProg.call` could not be given a meaning by anything holding a `QecFile`,
-  and the printer had nowhere to put a gadget block — which is precisely why the emitter used to
+  and the printer would have nowhere to put a gadget block, so the emitter would have to
   inline. Order is load-bearing: `resolveEnv` resolves each body against its PREDECESSORS, which
   is what makes resolution terminate without a fuel. -/
   gadgets : List Gadget := []
@@ -329,10 +329,10 @@ structure FamilyE where
   of `P[b][j]` is visible to an obligation.  `BlockFamily`/`QecDecl` (`Layout.lean`) deliberately
   do NOT gain a field: they are the resource layer's, which has no business with a logical basis.
 
-  IT USED TO BE `Option StabDecl`.  The whole `StabDecl` is still the DECLARED, `stabOK`-checked
-  object and still hangs off `CodeType`; what a register needs is only the masks, and carrying only
-  those is what lets a §0d registry basis (stored as bitsets) reach here without a 16.7 s decode.
-  `BasisMasks`'s docstring has the measurements. -/
+  The whole `StabDecl` is the DECLARED, `stabOK`-checked object and hangs off `CodeType`; what a
+  register needs is only the masks, and carrying only those is what lets a §0d registry basis
+  (stored as bitsets) reach here without a 16.7 s decode.  `BasisMasks`'s docstring has the
+  measurements. -/
   masks : Option BasisMasks := none
 
 def FamilyE.at (env : String → Nat) (aenv : IdxExpr.IdxArrEnv) (f : FamilyE) : BlockFamily :=
@@ -442,8 +442,7 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
               --   to this.  A MERGE RESULT (`mergedSurface`, `bridged`) is named by a `merge` and
               --   never declared as a register, and NOTHING in this repository constructs its
               --   group — writing one down would be invention, not documentation.  So merge
-              --   results stay exempt, and `.refactor/PPM_TO_SURGERY.md` §2 is where that gap
-              --   is recorded rather than papered over.
+              --   results stay exempt.
               --
               --   §0d.  THREE-WAY, AND THE ORDER IS THE RULE: **DECLARED WINS.**  A written
               --   block has already been through `stabOK` and `declMatchesCode`; the registry is

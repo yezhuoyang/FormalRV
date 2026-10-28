@@ -180,7 +180,7 @@ theorem applyNat_eq_toGate :
         exact congrFun (ih hb hc hf ((v, k) :: env)) acc
       rw [hstep]; rfl
 
-/-! ## §2b. Loop rules for a FIXED body — what a gadget library actually needs
+/-! ## §2b. Loop rules for a fixed body — what a gadget library actually needs
 
 `ProgramAdapters.Equiv`'s loop rules take the body as `bodyOf : Nat → Circ` and demand the body
 equation for EVERY base `q`.  A gadget library cannot supply that: its loop body is ONE fixed term

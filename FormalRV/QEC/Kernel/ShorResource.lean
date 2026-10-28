@@ -224,7 +224,7 @@ theorem iqft_is_no_longer_negligible :
   refine ⟨by decide, iqft_seams_4096, ?_⟩
   rw [iqft_seams_4096]; decide
 
-/-! ## §3b. THE ONE-CCZ COLUMN — GE2021's magic UNIT, our seam count.
+/-! ## §3b. The one-CCZ column — GE2021's magic unit, our seam count.
 
 The same program with one CCZ per Toffoli, the unit GE2021 is explicit about.  The three-seams-per-CCZ
 figure is ours; the paper counts no seams.  §4 compares on this column because the MAGIC UNIT is the

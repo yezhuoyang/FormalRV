@@ -92,7 +92,7 @@ def windowedMulOf (A : Adder) (w W a : Nat) (bits q_start yBase numWin : Nat) : 
 def windowedMulCircuitOf (A : Adder) (w bits a numWin : Nat) : Gate :=
   windowedMulOf A w bits a bits (1 + 2 * w) (1 + 2 * w + A.span bits) numWin
 
-/-! ### Table-generic surface: the windowed multiplier over an ARBITRARY lookup table.
+/-! ### Table-generic surface: the windowed multiplier over an arbitrary lookup table.
 
 The defs above hard-wire the table `fun v => a·(2^w)^j·v` (giving `a·y mod 2^bits`).
 The `…TOf` variants below take the per-window table as a free parameter, so the SAME
@@ -325,7 +325,7 @@ theorem width_windowedMulCircuit_padding :
     width (windowedMulCircuit 2 (4 + 3) 3 2) = width (windowedMulCircuit 2 4 3 2) + 2 * 3 := by
   decide
 
-/-! ### Structural FULL count: composing verified building blocks.
+/-! ### Structural full count: composing verified building blocks.
 
 The full modular exponentiation is `numMults` controlled multiplications, each a
 sequence of `windowedMulCircuit` building blocks.  Composing them and counting the

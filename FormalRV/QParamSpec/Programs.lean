@@ -30,7 +30,7 @@ set_option relaxedAutoImplicit false
 
 -- NOT `private`.  These four are the surface the SPEC files reason about, so a proof that has to
 -- name a program's shape must be able to put them in a `simp` set — and a `private def` in another
--- module cannot be named at all.  `FormalRV/QParamSpec/DJ.lean`'s `dj_loopsLiveSource_holds` is the first
+-- module cannot be named at all.  `FormalRV/Examples/DJ/GadgetSpec.lean`'s `dj_loopsLiveSource_holds` is the first
 -- proof that needs it and it is not the last.  These are SYNTAX HELPERS, not programs.
 def v (s : String) : GExpr := var s
 /-- A gadget call AT THE IDENTITY PLACEMENT (construction-only; never a pattern). -/

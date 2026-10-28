@@ -105,7 +105,7 @@ theorem straightLine_c_eval_pureOf (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c
   exact c_eval_embedU_pureOf dim _ f _
     (uc_eval_toUCom_acts_on_basis dim (gateShift off g') hwt f)
 
-/-! ## §3. THE OFFSET-FREE FORM, and the join to `Circ.denote`
+/-! ## §3. The offset-free form, and the join to `Circ.denote`
 
 At `off = 0` the gate is unshifted, so the bridge reads directly against the `Circ`-level value
 theorems the repo already has — and `denote_eq_applyNat` (`Contract/Instances/CircIR.lean:848`)
@@ -344,7 +344,7 @@ theorem slFwd_channel_is_applyNat (dim : Nat) (hd : 0 < dim) (c : Circ)
   exact straightLine_channel_is_applyNat dim hd c (slFwd_straightLine c hfrag) env g hg
     (hwt g hg) C hC f (toGate?_applyNat c hfrag env g hg f)
 
-/-! ## §7. THE `WellTyped` KIT — discharging the bridge's one layout hypothesis
+/-! ## §7. The `WellTyped` kit — discharging the bridge's one layout hypothesis
 
 Every consumer of §6 carries `hwt : ∀ g, c.toGate? env [] = some g → Gate.WellTyped dim g`, and
 until it is discharged the consumer cannot be instantiated.  The repo proves `WellTyped` for specific

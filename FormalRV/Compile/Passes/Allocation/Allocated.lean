@@ -3,7 +3,7 @@ import FormalRV.Compile.Passes.Allocation.Resolved
 /-!
 # S7 — allocation, VQECᴿ → QEC, as inference rules
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4.  OCaml twin: `compiler/lib/lower_alloc.ml`.
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4.  OCaml twin: `compiler/lib/qppm_to_qec/lower_alloc.ml`.
 
 Allocation is L5's storage half.  It lays every template instance out at the cursors, advances
 them, lays a loop's trips at a pitch, reserves a callee's summary, and prints each read as the

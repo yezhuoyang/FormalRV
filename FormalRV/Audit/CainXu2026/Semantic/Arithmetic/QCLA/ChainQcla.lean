@@ -53,7 +53,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §4  BIT ARITHMETIC — the three facts that join the rows
+/-! ## §4  Bit arithmetic — the three facts that join the rows
 
 Each is one line, and each is the reason a stage's `ensures` is the next stage's `assumes`.
 (2) and (3) are also where the OFF-BY-ONE lives: `qclaInitP` starts at index 1 and `qclaInitG`

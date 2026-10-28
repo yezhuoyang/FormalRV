@@ -146,7 +146,7 @@ theorem mzFragment_seq_of {a b : Circ} (ha : mzFragment a = true) (hb : mzFragme
   · show (Circ.ctrlFree a && Circ.ctrlFree b) = true
     rw [ha3, hb3]; rfl
 
-/-! ### The REFUTATION side of `seq`
+/-! ### The refutation side of `seq`
 
 `mzFragment_seq_of` composes membership; the lemma below is what a NEGATIVE fragment claim needs,
 and it is not the contrapositive of that one.  `mzOnly (.seq a b)` is
@@ -227,7 +227,7 @@ theorem toEGate_seq (env : VarEnv) (aenv : ArrEnv) (a b : Circ)
         | none => EGate.seq _ _) = _
   rw [h]
 
-/-! ### `seq` REASSOCIATION, on the flattened rail
+/-! ### `seq` reassociation, on the flattened rail
 
 A shipped three-stage gadget is right-nested, `a ⨾ (b ⨾ c)`, so its two-stage PREFIX `a ⨾ b` is not
 a subterm of it, and a theorem about that prefix is, on the face of it, a theorem about a different
@@ -254,7 +254,7 @@ theorem eflat_toEGate_seq_assoc (env : VarEnv) (aenv : ArrEnv) (a b c : Circ)
   show eflat _ ++ (eflat _ ++ eflat _) = (eflat _ ++ eflat _) ++ eflat _
   rw [List.append_assoc]
 
-/-! ## §4. The mz arm — NOT `rfl`
+/-! ## §4. The mz arm — not `rfl`
 
 Under `Circ.denote` the peephole's `true` branch flips the wire to `false` and its `false` branch is
 literally the identity, while `EGate.mz` is `Function.update _ q false` in both.  The `false` branch
@@ -322,7 +322,7 @@ theorem applyNat_foldr_eseq (h : Nat → EGate) :
   | nil => intro f; rfl
   | cons k ks ih => intro f; simpa using ih (EGate.applyNat (h k) f)
 
-/-! ## §5b. The TERM-level loop rule — the `EGate` analogue of `toGate_forRange_fixed`
+/-! ## §5b. The term-level loop rule — the `EGate` analogue of `toGate_forRange_fixed`
 
 `CircGateBridge.toGate_forRange_fixed` (`:284`) is the rule that lets a caller replace a whole
 `Circ.forRange` by a recursively-defined `Gate` accumulator, from a per-`k` body equation alone.
@@ -546,7 +546,7 @@ theorem denote_eq_of_toEGate_eq {env : VarEnv} {aenv : ArrEnv} {c : Circ} {g : E
   intro s
   rw [denote_eq_toEGate_of_mzFragment c h env aenv s, hg]
 
-/-! ## §8. Anti-vacuity — the fragment is NOT empty, and the hypotheses are NOT bookkeeping
+/-! ## §8. Anti-vacuity — the fragment is not empty, and the hypotheses are not bookkeeping
 
 Everything above would be true of the empty fragment.  These are the witnesses that it is not, and
 the refutations that pin each side condition down. -/
@@ -648,7 +648,7 @@ theorem basisDefined_is_load_bearing :
         (Circ.denote [] [] c s).1 = s.1 ∧ EGate.applyNat (toEGate [] [] c) s.1 = s.1 := by
   refine ⟨Circ.call "unaryQROMSeg" [] MapExpr.idM, (fun _ => false, fun _ => false), rfl, rfl, rfl⟩
 
-/-! ### The peephole is EXACT — near-misses are refused
+/-! ### The peephole is exact — near-misses are refused
 
 `mzOnly` accepts `measure q → c ; if c then X q` and nothing else.  Two near-misses that a looser
 recogniser would have swallowed: -/
@@ -668,7 +668,7 @@ theorem mzOnly_rejects_mzRecord :
 theorem mzOnly_accepts_general_record_bit :
     mzOnly (mzPeepOf (.lit 0) (.lit 1)) = true := mzOnly_mzPeepOf _ _
 
-/-! ## §9. The fragment REACHES the shipped GE2021 QROM reader
+/-! ## §9. The fragment reaches the shipped GE2021 QROM reader
 
 The witnesses in §8 are hand-built.  This section binds the predicate to the program the GE2021
 chain actually runs: `ge2021FullShor → gModExpRwLoaded → … → gLaRunwayAt → unaryQROMSeg`, named

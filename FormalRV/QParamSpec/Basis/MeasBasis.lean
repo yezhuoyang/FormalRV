@@ -131,7 +131,7 @@ theorem emAct_off (q c t : Nat) (f : BasisFn) (w : Nat)
   unfold emAct
   split_ifs <;> simp_all [update, hwq, hwc, hwt]
 
-/-! ## §4 THE LOOP — `N` cells over three unit-stride bands
+/-! ## §4 The loop — `N` cells over three unit-stride bands
 
 The whole `cxExpMeasure` / `gExpAllMeasure` circuit, classically.  Stated over THREE ABSTRACT
 bases so it is a fact about the shape, not about either paper: `EW` the measured band, `CB` the

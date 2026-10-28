@@ -50,12 +50,10 @@ structure CodeSpec where
 
 /-- THE ANTI-DEGENERACY OBLIGATION MUST BOUND THE FIELD THE COST FUNCTION READS.
 
-When `physicalQubits` multiplied `qubitsPerLogical`, `qubits_pos` guarded the cost function itself.
-Splitting the block out moved the cost onto `qubitsPerBlock` and left `qubits_pos` guarding a field
-that is now only reported — so a code with `qubitsPerBlock := 0` satisfied `CodeSpecOK` and made
+`physicalQubits` charges `qubitsPerBlock`; `qubitsPerLogical` is only reported.  With
+`qubits_pos` alone, a code with `qubitsPerBlock := 0` would satisfy `CodeSpecOK` and make
 `physicalQubits C L = 0` for every `L`: a free board of any size, passing the very structure that
-exists to forbid one.  Found by an adversarial pass that constructed the witness and elaborated it.
-`block_qubits_pos` closes it. -/
+exists to forbid one.  `block_qubits_pos` closes it. -/
 structure CodeSpecOK (C : CodeSpec) : Prop where
   block_pos : 0 < C.logicalPerBlock
   block_qubits_pos : 0 < C.qubitsPerBlock
@@ -65,22 +63,21 @@ structure CodeSpecOK (C : CodeSpec) : Prop where
 
 /-! ## §1b. Time carries its unit.
 
-THIS REPOSITORY HAS ALREADY SHIPPED THE BUG THIS PREVENTS.  Two definitions of the GE2021 magic
-bank coexisted, one quoting a period of `12000` and the other `135`, both bare `Nat`s.  They were not
-in disagreement by 89× — they were in DIFFERENT UNITS, µs and surface-code cycles, and nothing in
-either type said so.
+The bug this prevents: two definitions of the GE2021 magic bank, one quoting a period of `12000`
+and the other `135`, both bare `Nat`s, look 89× apart — but they are in DIFFERENT UNITS, µs and
+surface-code cycles, and nothing in either type says so.
 
 A bare number is not a time.  Every time in this syntax carries its unit, and the printed form shows
 it. -/
 
 /-- **THE UNITS A SYSTEM PROGRAM MAY QUOTE TIME IN — ALL OF THEM REAL TIME.**
 
-THE UNIT USED TO BE THE SURFACE-CODE CYCLE, AND THAT WAS THE WRONG KIND OF QUANTITY.  A cycle is
-a unit of the CODE, not of the machine: it says nothing until a reader also knows the cycle
-duration, and the listing did not carry one.  Worse, it is not even the right granularity at the
-physical level, where a CNOT is tens of nanoseconds and a code cycle is a thousand.
+The surface-code cycle is the wrong kind of quantity for a unit.  A cycle is a unit of the CODE,
+not of the machine: it says nothing until a reader also knows the cycle duration, which a time in
+cycles does not carry.  Worse, it is not even the right granularity at the physical level, where a
+CNOT is tens of nanoseconds and a code cycle is a thousand.
 
-SO A TIME IN A LISTING IS NOW A TIME.  `1000 ns`, `252 µs`, `4 ms`, `7 s` — standard notation,
+SO A TIME IN A LISTING IS A TIME.  `1000 ns`, `252 µs`, `4 ms`, `7 s` — standard notation,
 and the reader needs nothing else to know how long it is.
 
 The conversion from the schedule's cycle counts happens ONCE, in the emitter, at the machine's
@@ -93,10 +90,10 @@ inductive TimeUnit where
   | sec
   deriving DecidableEq, Repr
 
-/-- THE UNIT IS A WORD, AND IT IS SEPARATED FROM THE MAGNITUDE.  It used to print `252cy`, which
-is two problems at once: `cy` is an opaque abbreviation for a surface-code cycle (one round of
-stabiliser measurement), and running it onto the number made `r*252 + 4cy` read as if `4cy` were a
-term.  A listing exists to be read. -/
+/-- THE UNIT IS A WORD, AND IT IS SEPARATED FROM THE MAGNITUDE.  A spelling like `252cy` would be
+two problems at once: `cy` is an opaque abbreviation for a surface-code cycle (one round of
+stabiliser measurement), and running a unit onto the number makes `r*252 + 4cy` read as if `4cy`
+were a term.  A listing exists to be read. -/
 def TimeUnit.pretty : TimeUnit → String
   | .ns => "ns"
   | .us => "µs"
@@ -114,8 +111,8 @@ def Time.pretty (t : Time) : String := t.value.pretty ++ " " ++ t.unit.pretty
 /-- Two times are comparable only in the same unit. -/
 def sameUnit (a b : Time) : Bool := a.unit == b.unit
 
-/-- **EVERY UNIT IN NANOSECONDS.**  No longer takes a cycle duration: every unit here is real
-time, so the conversion is exact and machine-independent.  That is the point of the change. -/
+/-- **EVERY UNIT IN NANOSECONDS.**  Takes no cycle duration: every unit here is real time, so the
+conversion is exact and machine-independent. -/
 def Time.toNs (env : String → Nat) (t : Time) : Nat :=
   match t.unit with
   | .ns => t.value.eval env
@@ -150,7 +147,7 @@ inductive SysOpKind where
   `GE2021` that retires 27,422 of 95,756 allocated qubits — **71% of allocations were never
   closed**, so `peak_qubits` was the TOTAL EVER ALLOCATED wearing the name of a peak.
 
-  A DECLARATION IS NEEDED BECAUSE THIS IR IS SSA BY DECISION: `compiler/lib/rules2.ml` —
+  A DECLARATION IS NEEDED BECAUSE THIS IR IS SSA BY DECISION: `compiler/lib/legacy_r2/rules2.ml` —
   *"every ancilla the listing touches gets a FRESH index and none is ever reallocated: this layer
   emits UNLIMITED VIRTUAL ANCILLAS … mapping them onto a finite pool is a later allocation pass with
   its own liveness analysis."*  Liveness is therefore NOT derivable from the opcode stream, and an
@@ -219,7 +216,7 @@ inductive SysOpKind where
 TWO REGISTERS, NOT ONE, and the artifact says which on every line.  `syndrome[i]` holds what the
 DECODER consumes; `c[i]` holds an ALGORITHM outcome — the thing the program was run to learn.  They
 were one register printed `s[..]`, so a syndrome bit and an answer bit shared an index space and
-only a cursor kept them apart.  The compiler's own note (`compiler/lib/sys_ast.ml`, `creg`) records
+only a cursor kept them apart.  The compiler's own note (`compiler/lib/syntax/sys_ast.ml`, `creg`) records
 that `c` also follows the layer above: the `.qppm` already writes `-> c[0]`. -/
 inductive CReg where
   | syndrome
@@ -324,20 +321,19 @@ def pauliCode : String → Option Nat
 
 /-- `data[3]`, `ancilla[0]`, `data[lo:hi]` — the register is SPELLED OUT on every line.
 
-`q`/`d`/`a` WERE THREE ABBREVIATIONS A READER HAD TO DECODE.  The compiler's own note
-(`compiler/lib/sys_ast.ml`, `reg_pretty`) records the owner's ruling — *"ONE NAME PER REGISTER,
+No abbreviations: `q`/`d`/`a` would be three a reader has to decode.  The compiler's own note
+(`compiler/lib/syntax/sys_ast.ml`, `reg_pretty`) records the owner's ruling — *"ONE NAME PER REGISTER,
 SPELLED OUT"* — and that the abbreviation `anc` is banned outright.
 
 A SITE MAY BE A RUN.  `site_list_pretty` collapses a maximal consecutive run into
 `reg[first:last]`, and the second endpoint is the LAST INDEX.
-THIS USED TO BE HALF THE STORY.  A `RecordBand`'s second component was a COUNT, so the same
-  three characters meant two different things one field apart and this docstring recorded it as
-  the compiler's grammar rather than a choice.  It was a choice, and the owner made it: a band
-  now stores its LAST INDEX too (`RecordBand.hi`), so `[a:b]` is `a .. b` everywhere.
+A `RecordBand` stores its LAST INDEX too (`RecordBand.hi`), by the owner's choice, so `[a:b]` is
+  `a .. b` everywhere and the same three characters never mean two different things one field
+  apart.
 
-`.patch` PRINTS AS `data` because the compiler has no logical-patch register left
+`.patch` PRINTS AS `data` because the compiler has no logical-patch register
 (`sys_ast.ml`: *"`RPatch` HAS NO CONSTRUCTION SITE LEFT … it prints as `data`"*).  Nothing
-parsed from a `.sysprog` is ever `.patch`, so `Site.isPhysical` is now trivially true on
+parsed from a `.sysprog` is ever `.patch`, so `Site.isPhysical` is trivially true on
 every parsed listing — the `logical_ops`/`physical_ops` split is VACUOUS, not absent. -/
 def Site.pretty (s : Site) : String :=
   -- AXIS THEN OPERAND, one space — the spelling `.qppm` (`frame X q[1]`) and `.qec`
@@ -431,12 +427,10 @@ inductive SysProg where
   and nothing about the program can be stated once and for all.  `modmult`'s twenty-eight gadgets
   expand to a megabyte at ONE parameter point.
 
-  That failure is not hypothetical at THIS layer — it is the corpus this constructor exists to
-  retire.  `QParamSys/ExampleCorpus.lean` recorded it: *"THE LISTINGS ARE FULLY UNROLLED.
-  `GE2021.sysprog` is 9,361 lines"*, which is exactly what `SysProg.pretty` was built to prevent,
-  and `sys_def` could not bind the two largest listings at all because an 18,699-node `seq` spine
-  overflows the elaborator's stack.  A listing that keeps its calls is a few hundred nodes at every
-  scale.
+  That failure is not hypothetical at this layer: a fully unrolled listing runs to thousands of
+  lines, which is what `SysProg.pretty` prevents, and `sys_def` cannot bind an 18,699-node `seq`
+  spine because it overflows the elaborator's stack.  A listing that keeps its calls is a few
+  hundred nodes at every scale.
 
   **A CALL CARRIES ITS OWN START TIME, AND THE CALLEE'S TIMES ARE RELATIVE TO IT.**  `forRange`
   already made that distinction — a body's `startAt` inside a loop is time RELATIVE TO A TRIP, which
@@ -499,7 +493,7 @@ structure SysGadget where
   totals  : Option Totals := none
   deriving Repr
 
-/-! ## §3. THE PRINTED FORM — what is audited is what is printed. -/
+/-! ## §3. The printed form — what is audited is what is printed. -/
 
 /-- **THE CLIFFORD GATE TABLE.**  Still a TABLE, not constructors — adding `S` or `CZ` changes
 this function and not the IR, which is why `gate1q`/`gate2q` take an id.  What changed is the
@@ -633,19 +627,9 @@ SAME depth as its header, so where a body ended was unrecoverable and a nested l
 the listing could not be parsed back.  A printed form that cannot be read is not an audit artifact.
 Depth is the delimiter.
 
-**THIS USED TO SAY THE ROUND-TRIP WAS CHECKED OUTSIDE LEAN BY `ftq_vm/backend/parse_listing.py`.
-THAT CLAIM IS FALSE AND WAS FALSE FOR SOME TIME.**  MEASURED: **0 of the 11** shipped
-`FormalRV/System/Exercises/*.sysprog` parse in `ftq_vm`, and **0 of the 26** listings under
-`ftq_vm/listings/` contain a single current-language construct (`≤`, `µs`, `call`, `gadget`,
-`resource {`, `spec {`, `machine {`, `idle_extract`, `d[`, `a[`).  They are two disjoint dialects
-sharing one file extension: `ftq_vm`'s grammar is the pre-migration one and its cost model is
-still in CYCLES, disagreeing with `opHoldNs` by up to **60×** per opcode.
-
-THE ROUND-TRIP IS CHECKED IN LEAN NOW, and has been all along without this comment noticing:
-`#sys_roundtrip` in `FormalRV/QParamSys/ExampleCorpus.lean` parses each listing and re-prints it
-CHARACTER-FOR-CHARACTER, on all eleven, in CI in the cache-proof spelling.  An external checker
-would still be worth having — an independent parser is better evidence than a self-check — but
-citing one that cannot read the language is worse than citing none. -/
+The round-trip is checked in Lean: `#sys_roundtrip` (`FormalRV/QParamSys/FromSys.lean`) parses a
+listing and re-prints it character for character.  An independent parser would be better evidence
+than this self-check. -/
 def SysProg.prettyAt (ind : Nat) : SysProg → String
   | .skip => indent ind ++ "skip"
   | .op o => indent ind ++ o.pretty
@@ -928,15 +912,15 @@ theorem unresolved_call_costs_zero (env : String → Nat) (nm : String) (args : 
 
 /-- Physical qubits `logical` logical qubits cost, IN WHOLE BLOCKS.
 
-THIS USED TO BE `logical * C.qubitsPerLogical`, which is right only when a block hosts one logical
-qubit.  A block code is allocated whole: you cannot buy 5/12 of a `[[144,12,12]]` block.  The
-rounding is UP, so the board is never under-charged — and for every surface code (`k = 1`) the two
-agree exactly, which is why no shipped figure moves. -/
+Not `logical * C.qubitsPerLogical`, which is right only when a block hosts one logical qubit.  A
+block code is allocated whole: you cannot buy 5/12 of a `[[144,12,12]]` block.  The rounding is
+UP, so the board is never under-charged — and for every surface code (`k = 1`) the two agree
+exactly. -/
 def physicalQubits (C : CodeSpec) (logical : Nat) : Nat :=
   ((logical + C.logicalPerBlock - 1) / C.logicalPerBlock) * C.qubitsPerBlock
 def syndromeLoad (C : CodeSpec) (logical : Nat) : Nat := logical * C.checksPerRound
 
-/-! ## §5. TWO CODES — genericity exercised. -/
+/-! ## §5. Two codes — genericity exercised. -/
 
 def surfaceRotated (d : Nat) : CodeSpec :=
   { name := "rotated surface d=" ++ toString d
@@ -948,8 +932,8 @@ def surfaceRotated (d : Nat) : CodeSpec :=
 
 /-- A block code `[[n, k, ·]]` with `m` checks and a surgery gadget of `r` rounds.
 
-`qubitsPerLogical` ROUNDS UP.  It was `n / k`, which truncates: `[[90, 8, ·]]` read 11 where the
-amortised cost is 11.25, so the reporting figure under-stated the code it named.  The BOARD charge
+`qubitsPerLogical` ROUNDS UP.  `n / k` would truncate: `[[90, 8, ·]]` would read 11 where the
+amortised cost is 11.25, so the reporting figure would under-state the code it names.  The BOARD charge
 never goes through it — `physicalQubits` counts whole blocks — but a reporting number that rounds
 the wrong way is still a number that flatters. -/
 def ldpcBlock (n k m r : Nat) : CodeSpec :=
@@ -973,17 +957,17 @@ theorem surface27_matches_ge2021 :
 
 /-- **A BLOCK CODE GIVES DIFFERENT ANSWERS IN THE SAME WALK** — 1 296 physical for 100 logical
 qubits against the surface board's 156 800, with no change to the program or the IR.
-This docstring used to say "12 qubits per logical"; since `physicalQubits` counts whole blocks the
-quantity it computes is 1 296 for 100 logical qubits, i.e. 12.96 amortised, not 12. -/
+Since `physicalQubits` counts whole blocks, the quantity it computes is 1 296 for 100 logical
+qubits, i.e. 12.96 amortised, not 12 per logical. -/
 theorem ldpc_differs_from_surface :
     physicalQubits (ldpcBlock 144 12 144 12) 100 < physicalQubits (surfaceRotated 27) 100 := by
   simp only [physicalQubits, ldpcBlock, surfaceRotated]
   decide
 
-/-- **AND A BLOCK IS ALLOCATED WHOLE** — the fix, stated as the thing it fixes.
+/-- **AND A BLOCK IS ALLOCATED WHOLE.**
 
 100 logical qubits in `[[144, 12, 12]]` occupy `⌈100/12⌉ = 9` blocks = 1 296 physical, NOT the
-1 200 a per-logical multiplication gives.  The old model under-charged by 96 here and by 38% on
+1 200 a per-logical multiplication gives.  A per-logical model under-charges by 96 here and by 38% on
 Cain–Xu 2026's processor code `[[1122, 148, ≤20]]` (700 against 1 122). -/
 theorem block_allocation_is_not_linear :
     physicalQubits (ldpcBlock 144 12 144 12) 100 = 1296
@@ -992,20 +976,18 @@ theorem block_allocation_is_not_linear :
 
 /-- **ONE LOGICAL QUBIT PER BLOCK ⇒ THE CHARGE IS LINEAR IN THE BLOCK COST.**
 
-THE GENERAL STATEMENT IS ABOUT `qubitsPerBlock`, NOT `qubitsPerLogical`, and the earlier version
-of this theorem hid the difference.  It was stated only for `surfaceRotated d`, a constructor that
-happens to write the SAME expression into both fields, and its docstring generalised from that to
-"a code whose block hosts one logical qubit is charged exactly as before".  That generalisation is
-FALSE — nothing in `CodeSpec` ties the two fields together, and an adversarial pass elaborated the
-counterexample (`logicalPerBlock = 1, qubitsPerBlock = 1568, qubitsPerLogical = 12` satisfies
+THE GENERAL STATEMENT IS ABOUT `qubitsPerBlock`, NOT `qubitsPerLogical`.  `surfaceRotated d`
+happens to write the SAME expression into both fields, but "a code whose block hosts one logical
+qubit is charged `logical * qubitsPerLogical`" is FALSE in general — nothing in `CodeSpec` ties the
+two fields together (`logicalPerBlock = 1, qubitsPerBlock = 1568, qubitsPerLogical = 12` satisfies
 `CodeSpecOK` and gives `physicalQubits C 100 = 156800` against `100 * qubitsPerLogical = 1200`).
 Stated over the right field it is a genuine theorem about block allocation, for every code. -/
 theorem physicalQubits_linear_when_one_per_block (C : CodeSpec) (h : C.logicalPerBlock = 1)
     (logical : Nat) : physicalQubits C logical = logical * C.qubitsPerBlock := by
   simp [physicalQubits, h]
 
-/-- **AND THE SURFACE PRESETS ARE THE CASE WHERE THE TWO FIELDS AGREE**, which is why no shipped
-figure moves — every shipped preset is a surface code. -/
+/-- **AND THE SURFACE PRESETS ARE THE CASE WHERE THE TWO FIELDS AGREE** — every shipped preset is
+a surface code. -/
 theorem surface_charge_is_unchanged (d logical : Nat) :
     physicalQubits (surfaceRotated d) logical = logical * (surfaceRotated d).qubitsPerLogical := by
   simp [physicalQubits, surfaceRotated]
@@ -1033,26 +1015,11 @@ theorem billion_trip_loop_is_cheap (env : String → Nat) (n : Nat) (hn : env "n
         (fun _ => by simp [progSyscalls, opSyscalls])]
   simp [nexpr_eval, hn]
 
-/-! ## §6b. Units are checked, and the historical bug is the test. -/
+/-! ## §6b. Units are checked. -/
 
-/-- **THE BUG THIS REPOSITORY SHIPPED, CAUGHT.**
-
-`Timing`'s magic bank quoted a period of `12000` and `FactoryModel`'s quoted `135`.  As bare `Nat`s
-they look like an 89× disagreement about one quantity.  They are not: `Timing.lean` declares the
-field `periodUs`, so the two are **`12000 µs` and `135 cycles`** — different quantities, and
-`sameUnit` says so.
-
-THIS DOCSTRING ITSELF SAID `12000 ns` UNTIL AN AUDIT CAUGHT IT, contradicting §1b twenty lines
-above, which had the unit right.  A file arguing that a bare number is not a time, and misnaming the
-unit in its own worked example by a factor of 1000, is the sharpest possible evidence for the
-argument — and the weakest possible advertisement for it.
-
-AND `TimeUnit` CANNOT SPELL `µs`.  It offers `cycles` and `ns` only, so the historical magnitude
-has to be converted at the boundary before it can enter the syntax at all (`12000 µs = 12000000
-ns`).  That is a real limitation, not a hidden one: the IR normalises to the two units a schedule
-and a clock are stated in, and anything else converts explicitly on the way in.  The pair below is
-therefore the MECHANISM, on the two units the IR has — not a transcription of the historical
-values.
+/-- **Two magnitudes in different units are not compared as one quantity.**  As bare `Nat`s, a
+period of `135` and one of `12000000` look like a disagreement about one quantity; with their units
+attached (`135 µs`, `12000000 ns`) `sameUnit` tells them apart, and it accepts two `µs` times.
 
 This is why a time is not a number. -/
 theorem unit_mismatch_is_caught :
@@ -1061,8 +1028,8 @@ theorem unit_mismatch_is_caught :
   refine ⟨rfl, rfl⟩
 
 /-- **CONVERSION IS EXACT AND NEEDS NO CLOCK.**  Every unit is real time, so `135 µs` IS
-`135000 ns` as arithmetic — where the old `135 cycles` meant nothing until a reader was ALSO told the
-cycle duration, which the listing never carried. -/
+`135000 ns` as arithmetic; a cycle count would mean nothing without the cycle duration, which a
+listing does not carry. -/
 theorem conversion_is_exact (env : String → Nat) :
     Time.toNs env ⟨.lit 135, .us⟩ = 135000
       ∧ Time.toNs env ⟨.lit 135, .ns⟩ = 135

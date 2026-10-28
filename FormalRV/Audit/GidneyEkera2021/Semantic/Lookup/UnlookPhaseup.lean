@@ -41,12 +41,12 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture Frames)
 open FormalRV.Audit.Gidney2025.PPRelease (actFold MxLC_loop Frames_update_false)
--- `trace_bandMix` MOVED to the rail (`QParamSpec/SpecTripleMeasFrame.lean` §1), where the
+-- `trace_bandMix` MOVED to the rail (`FormalRV/QParamSpec/Triple/SpecTripleMeasFrame.lean` §1), where the
 --   converse of `bandMix_support` needs it; it was a general `bandMix` fact stranded here.
 open FormalRV.QParamSpec.MeasFrame (trace_bandMix)
 open Matrix
 
-/-! ## §1 THE FIXUP IS DIAGONAL — it fixes every scaled basis state. -/
+/-! ## §1 The fixup is diagonal — it fixes every scaled basis state. -/
 
 theorem mpf_fixes_smul_pureOf (dim : Nat) (msk : Nat → Nat → Bool) (ppLow ppHigh nL nH : Nat)
     (hlo : ∀ i, i < nL → ppLow + i < dim) (hhi : ∀ j, j < nH → ppHigh + j < dim)
@@ -97,7 +97,7 @@ theorem MxLC_phCell (dim : Nat) (msk : Nat → Nat → Bool) (q ppLow ppHigh nL 
   rw [Nat.add_zero, smul_add]
   exact add_comm _ _
 
-/-! ## §3 THE LOOP — one record bit per trip, the position wire cleared. -/
+/-! ## §3 The loop — one record bit per trip, the position wire cleared. -/
 
 noncomputable def phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat → Nat)
     (ppLow ppHigh nL nH cb W : Nat) : BaseCom dim :=

@@ -52,7 +52,7 @@ qparmspec_def geEMReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gEx
 record cells. Its quantum, classical and probability columns are proved together in
 `HoareReadoutDischarge`; the older prepared-state adapters remain in `ReadoutOutcomes`. -/
 
-/-! ### §4a THE PARSE PINS — the gadget body -/
+/-! ### §4a The parse pins — the gadget body -/
 
 def roBEg : GExpr :=
   (GExpr.var "pBase").add

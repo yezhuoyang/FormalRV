@@ -30,7 +30,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §18 The runway adders — `qclaRunwayAdd` and `qclaRunwayAddC`, the substitution
-ITSELF**
+itself
 
 `qclaRunwayAddC` IS THE ONE `GadgetDef` App. F REPLACES.  GE2021's `gRunwayAdd` is a `for` over
 `pieceCount(bits, gSep)` trips of the RIPPLE-CARRY `relocAdder`; Cain–Xu's is the same loop over
@@ -55,8 +55,8 @@ and ℕ truncates, so the ℕ subtraction has to be exact.  Both gadgets' own `r
 `0 < bits ∧ 0 < gSep`, strictly stronger, so this is the precondition CARRIED — not a new one. -/
 
 /-! ### §18a The `*_defines` pins — `rfl` against `cxGadgets`
-(`scripts/probes/ProbeCxRunway.lean`; `qclaRunwayAddC`'s addend argument repeats the whole `ceilDiv`
-sub-tree inline, because the runway's addend block starts at `pieceCount·pieceLen`.) -/
+(`qclaRunwayAddC`'s addend argument repeats the whole `ceilDiv` sub-tree inline, because the
+runway's addend block starts at `pieceCount·pieceLen`.) -/
 
 theorem qclaRunwayAdd_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaRunwayAdd" = some d
@@ -106,7 +106,7 @@ the other way the goal would be a NONLINEAR ℕ identity in two unknowns and `om
 def runwayQCost (pc pl lg : Nat) : Cost :=
   { t := pc * (7 * ipToffN pl lg), toff := pc * ipToffN pl lg, cliff := pc * (6 * pl - 7) }
 
-/-! ### §18c THE PRICING LEMMAS — the loop rule at a CALL cell -/
+/-! ### §18c The pricing lemmas — the loop rule at a call cell -/
 
 /-- **`qclaRunwayAdd`'s ELABORATED CALL COSTS `pieceCount · qclaInPlace(pieceLen)`.**
     `hpc` is the CIRCUIT's own ℕ division, handed in by the caller; nothing here assumes
@@ -484,7 +484,7 @@ theorem qclaRunwayAddC_unelaborated_call_refuses_to_price (env : VarEnv) :
           [.lit 8, .lit 4, .lit 5, .lit 2, .lit 0, .lit 22] MapExpr.idM))
       = none := rfl
 
-/-- …AND THE FUEL IS REAL.  MEASURED, not guessed (`scripts/probes/ProbeCxRunwayPeels.lean`): at 20
+/-- …AND THE FUEL IS REAL.  MEASURED, not guessed: at 20
     peels the inner `qclaPieceAdd → qclaInPlace` chain is still un-inlined and the walk REFUSES; at
     21 it reads TWO pieces of `qclaInPlace(5, 2)` — `2 · {t := 140, toff := 20, cliff := 23}`.
     `f + 24` in §18c is therefore a SUFFICIENT fuel, three peels of slack over the threshold at

@@ -42,7 +42,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 
-/-! ## §1 THE CONTEXT — DJ's `VarEnv`, in the spec language's ℂ-valued form -/
+/-! ## §1 The context — DJ's `VarEnv`, in the spec language's ℂ-valued form -/
 
 noncomputable def djCtx (dim : Nat) (env : VarEnv) : Ctx :=
   { FormalRV.QParamSpecPPM.Obligation.ctxOfEnv dim env with rbase := match djReq.qWidth with
@@ -117,7 +117,7 @@ noncomputable def dj_A_parsed (dim : Nat) (env : VarEnv) : Prop :=
       FormalRV.Examples.DJ.Spec.djProg).toBaseCom [] dim env 0 = some C →
         specTriple djReq [] 64 (djCtx dim env) dim C
 
-/-! ### §3b THE TWO LINES, AS CONSTANTS — and they are `rfl`, so they ARE the parse
+/-! ### §3b The two lines, as constants — and they are `rfl`, so they are the parse
 
 These are load-bearing for the proof below, not decoration: `specTriple` MATCHES on
 `djReq.assumes` and `djReq.ensures`, and `djReq` is an opaque `qparmspec_def` constant with no
@@ -193,11 +193,11 @@ theorem dj_A_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
 
 /-! ## §6 The `S` column, also as the parse
 
-`FormalRV/Examples/DJ/DJLegacy.prog` now carries
+`FormalRV/Examples/DJ/DJLegacy.prog` carries
 
     outcomes  Pr[ c[0,n) = a ] = 1
 
-taken from the design corpus `FormalRV/QParamSpec/QParam/DJ.prog:24`.  Its meaning is `Meaning.specOutcomes`, whose
+Its meaning is `Meaning.specOutcomes`, whose
 Born read-off `bandReadsProb` is built from the SAME `bandProj` the `ensures` writer denotes
 (`born_reads_exactly_what_the_ket_denotes`). -/
 
@@ -207,7 +207,7 @@ theorem dj_outcomes_is_the_band_read :
 
 /-- **DJ's `S` COLUMN, AS THE PARSED OBLIGATION.**
 
-**THIS IS STRICTLY STRONGER THAN `FormalRV/QParamSpec/DJ.lean`'s `dj_S`**, and that is the point of
+**THIS IS STRICTLY STRONGER THAN `FormalRV/Examples/DJ/GadgetSpec.lean`'s `dj_S`**, and that is the point of
 sourcing obligations from the file rather than from Lean.  `dj_S` (DJ.lean:469) reports only the
 ALL-ZEROS outcome — `probAllRecordsZero … = if a = 0 then 1 else 0` — whereas the shipped line says
 the record reads `a` itself, with certainty, for EVERY `a`.  A lane that had only ever proved `dj_S`
@@ -324,7 +324,7 @@ the five `Cost` ones (`specCostOK`) and `depth` (`specLayeringOK`, against
 `dj_R_depth_holds` (`:3623`) are both `#verify_clean`.
 
 **BUT `popCountBelow` AND `djDepth` ARE INLINED, AND THE REASON IS A LIVE CORPUS DEFECT.**
-`FormalRV/QParamSpec/QParam/DJ.prog` opens `use primer.prog` and takes `popCountBelow` from there — and **`use`
+`FormalRV/Examples/DJ/DJ.prog` opens `use ../Primer/primer.prog` and takes `popCountBelow` from there — and **`use`
 IS NOT FILE INCLUSION**.  The only `"use"` in the reader is a line-head marker in `logicalLines`
 (`QParamParser.lean:932`); nothing reads the named file.  So the corpus's own DJ block, read by the
 shipped reader, means `clifford: 3*n + 2 + 0` and `depth: 4` — an undeclared name parses to `.app`
@@ -570,7 +570,7 @@ theorem writer_minus_one_is_minusProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim 
   rw [padBand_singleton]
   simp [pmMat]
 
-/-! ### §Fv THE `assumes` SIDE — the parsed `|−⟩` ket IS DJ's `minusAt` -/
+/-! ### §Fv The `assumes` side — the parsed `|−⟩` ket is DJ's `minusAt` -/
 
 -- **OWED, NOT PROVED: `toVec (.w (.ketMinus (.one .q e))) = minusAt dim … (fun _ => false)`.**
 -- `branchOver` over a one-wire band emits exactly `minusAt`'s two branches and the coefficients
@@ -579,15 +579,15 @@ theorem writer_minus_one_is_minusProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim 
 -- budgeted.  It is a COMPUTATION, not a mathematical gap.  Deliberately NOT left as a `sorry`:
 -- an unproved theorem in the file would be counted by the ledger as an obligation that exists.
 
-/-! ## §T THE TRANSPLANT — the record's `A` field IS the parse
+/-! ## §T The transplant — the record's `A` field is the parse
 
 **THIS IS THE STEP THE WHOLE REFACTOR IS FOR, AND IT HAD NEVER BEEN TAKEN.**  Forty-three
 obligations were "proved as a parse" while every one of the 42 `GadgetSpec` obligation FIELDS still
 pointed at a hand-written Lean `def`.  A `*_parsed_holds` theorem sitting BESIDE the record is not a
 migrated column — `the-obligation-must-BE-the-parse-not-a-lean-def` is exactly that distinction.
 
-**WHY IT COULD NOT BE DONE IN `DJ.lean`.**  `djSpec` lives there; `dj_A_parsed` lives here, in a
-module that IMPORTS `DJ.lean`.  Re-pointing the field in place would be an import cycle.  A record
+**WHY IT IS NOT DONE IN `FormalRV/Examples/DJ/GadgetSpec.lean`.**  `djSpec` lives there;
+`dj_A_parsed` lives here, in a module that IMPORTS it.  Re-pointing the field in place would be an import cycle.  A record
 UPDATE from this side has neither problem and duplicates nothing: every other field, including the
 program, the environment and the fuel, is inherited from `djSpecProved` unchanged.
 

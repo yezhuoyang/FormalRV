@@ -282,7 +282,7 @@ theorem iqr_writeBits_splice (b D wd x z : Nat) (g : BasisFn) (hx : x < 2 ^ D) :
           omega
       rw [hA, hB, hC]
 
-/-! ## §3 THE PARTIAL LADDER — stages `D … D+j-1`, over the already-transformed low band -/
+/-! ## §3 The partial ladder — stages `D … D+j-1`, over the already-transformed low band -/
 
 noncomputable def iqrPsi (bg : Nat → Bool) (dim base' n' D j x z : Nat) :
     Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
@@ -463,12 +463,12 @@ structure IQRParamsAt (cc : Ctx) (wExp expWire mv nA : Nat) : Prop where
   lm : cc.lookupVar "m" = ((mv : Nat) : ℂ)
   ln : cc.lookupVar "nA" = ((nA : Nat) : ℂ)
 
-/-! ## §10 THE ROW -/
+/-! ## §10 The row -/
 
 /-! ## §12 The `resource` column
 
 The three cost `define`s (`tIdealRead`, `cliffIdealRead`, `rotIdealRead`) and the elaborated
-call's `Circ.cost?` are `Resource/Loops.lean`'s work; all that happens here is that the SAME parsed
+call's `Circ.cost?` are the work of `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops/IdealIQFT.lean`; all that happens here is that the SAME parsed
 block whose `ensures` §10 proved is the one whose `resource` line is checked. -/
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
@@ -476,7 +476,7 @@ open FormalRV.Audit.GidneyEkera2021.ResourceProof
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-/-! ## THE GATE — every theorem in this file, axiom-checked. -/
+/-! ## The gate — every theorem in this file, axiom-checked. -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqrFloor_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_body_subst

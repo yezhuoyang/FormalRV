@@ -73,7 +73,7 @@ RULE — the address band is READ (every `CX`/`CCX` control) and never written, 
 callee's own `ensures`, which is silent about it. -/
 def ppOut (ppBase k : Nat) : Nat → Prop := fun q => ∃ S, S < 2 ^ k ∧ q = ppBase + S
 
-/-! ### §3b the FRAME half at the SMALLER window — the address band rides -/
+/-! ### §3b the frame half at the smaller window — the address band rides -/
 
 theorem Frames_relAct (k addrBase ppBase : Nat) (haddr : addrBase + k ≤ ppBase) :
     Frames (ppBase + 2 ^ k) (relAct k addrBase ppBase) := by
@@ -137,7 +137,7 @@ theorem meets_ofRW (π : BasisFn → BasisFn) (W V : Nat → Prop)
   · rw [hcongr f g0 hagree p.1 hv]; exact hpostV p hp hv
   · rw [hframe f p.1 hv]; exact hf p (hpostF p hp hv)
 
-/-! ### §4a THE ANTI-DUPLICATION PIN — the shipped rule IS this one plus the density argument -/
+/-! ### §4a The anti-duplication pin — the shipped rule is this one plus the density argument -/
 
 /-- **THE SHIPPED TWO-WINDOW CALL RULE IS THIS FILE'S `meets_ofRW` PLUS `CellStep.ofMeet`** —
 the same proposition, so no second path was introduced. -/

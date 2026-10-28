@@ -59,7 +59,7 @@ open FormalRV.QParamSpec.CorpusShorRow.WorkBand
    bandOver OuterRelabel outerRelabel_cskip outerRelabel_useq shorWorkClean_wire_of_R2
    bandOver_shor_input_band bandOver_shor_input_data bandOver_shor_input_work)
 
-/-! # §1  `Gate.shift` TRANSPORT — the two halves of `@ shift(m)` at the basis level -/
+/-! # §1  `Gate.shift` transport — the two halves of `@ shift(m)` at the basis level -/
 
 theorem applyNat_shift_above (m : Nat) : ∀ (G : Gate) (f : Nat → Bool) (i : Nat),
     Gate.applyNat (Gate.shift m G) f (m + i) = Gate.applyNat G (fun j => f (m + j)) i := by
@@ -95,7 +95,7 @@ theorem applyNat_shift_above (m : Nat) : ∀ (G : Gate) (f : Nat → Bool) (i : 
       funext j
       exact ih1 f j
 
-/-! # §2  THE STATE — exponent band on `[0, m)`, MCP register on `[m, …)` -/
+/-! # §2  The state — exponent band on `[0, m)`, MCP register on `[m, …)` -/
 
 /-- the `shor` state at exponent index `x` and accumulator value `u`: the exponent register on
     `[0, m)` and the `modMulMCP` register (data big-endian on `[m, m+bits)`, everything above it
@@ -128,7 +128,7 @@ theorem mcpState_work (m bits x u q : Nat) (hq : m + bits ≤ q) :
   exact mcpEnc_off bits (sqir_modmult_rev_anc bits) u (q - m) (by omega)
     (by show 0 < 3 * bits + 11; omega)
 
-/-! # §3  ONE TRIP — the `< N` guard is consumed HERE and nowhere else -/
+/-! # §3  One trip — the `< N` guard is consumed here and nowhere else -/
 
 /-- **ONE `@ shift(m): modMulMCP(bits, N, cst, cstinv)` MOVES THE ACCUMULATOR AND
     RESTORES THE ANCILLAS.**  `hu : u < N` is `modmult_MCP_gate_apply_encode`'s own guard; at

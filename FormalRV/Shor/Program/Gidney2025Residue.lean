@@ -169,7 +169,7 @@ def withinBound (g : Nat) : Bool :=
   rep s!"near-exact at small bases: g=2 deviates by {d2}/{N}, g=3 by {d3}/{N}"
     (d2 ≤ 8 && d3 ≤ 27)
 
-/-! ## §5. NEGATIVE CONTROL — Assumption 1's search is LOAD-BEARING
+/-! ## §5. Negative control — Assumption 1's search is load-bearing
 
 Replace one prime with the next prime up (35597 → 35603, a 0.02% change). `L` is still squarefree,
 still ≥ N², still a product of 16-bit primes — every structural condition still holds. Only

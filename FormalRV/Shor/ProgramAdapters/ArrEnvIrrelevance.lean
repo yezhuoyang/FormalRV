@@ -230,7 +230,7 @@ theorem denote_eq_applyNat_of_applyNatDefined (c : Circ) (h : c.applyNatDefined 
   rw [denote_congr c h.2 env aenv [] s]
   exact FormalRV.Contract.CircIR.denote_eq_applyNat c h.1.2 env s
 
-/-! ## §2. ANTI-VACUITY — the hypothesis is doing work
+/-! ## §2. Anti-vacuity — the hypothesis is doing work
 
 `arrSyms = []` is not automatic, and §1 is false without it. -/
 

@@ -208,7 +208,7 @@ theorem head_child_values (sel ai c1 c0 : Nat) (f : Nat → Bool)
     simp only [Gate.applyNat_CX, Gate.applyNat_CCX,
       update_neq _ _ _ _ h_ai_c0, update_neq _ _ _ _ h_ai_c1]
 
-/-! ## MAIN: shared-selection-tree word action
+/-! ## Main: shared-selection-tree word action
 
 For a subtree `qromTree d i base sel v` on a clean input where address value `a`
 is present on the low `d` address wires (`f (addr t) = a.testBit t` for `t < d`)
@@ -437,7 +437,7 @@ theorem qromTree_word_action (addr word anc : Nat → Nat) (nWord : Nat) (T : Na
     cases hb : a.testBit i <;> cases hs : f sel <;>
       simp [hb, hs, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
 
-/-! ## HEADLINE: the Babbush QROM read XORs `T[address]` into the word register
+/-! ## Headline: the Babbush QROM read XORs `T[address]` into the word register
 
 Instantiating `qromTree_word_action` at the read's entry point (`d = nAddr`,
 `base = 0`, `sel = root`, `v = 0`).  With the root control held `true` and the

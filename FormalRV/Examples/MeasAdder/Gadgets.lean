@@ -320,7 +320,7 @@ theorem gadget_resources_are_fully_meant :
 
 /-! ## §4 The weld — each gadget really costs what its block says
 
-Each cites the lane's own `#verify_clean` lemma from `FormalRV/QParamSpec/MeasAdderResource.lean` §R2.
+Each cites the lane's own `#verify_clean` lemma from `FormalRV/Examples/MeasAdder/Resource.lean` §R2.
 WITHOUT THIS SECTION §3 WOULD SAY ONLY "the block evaluates to these numbers". -/
 
 private theorem hid : (MapExpr.idM).isId = true := rfl
@@ -497,8 +497,8 @@ anything about a CIRCUIT.  This section is the difference: `gidneyForward`'s bod
 `Meaning.SpecCost.seq` — **the same rule that would compose any other two circuits, in any lane.**
 
 THE LANE SUPPLIES ONLY `ResourceSum`: an arithmetic relation between three parsed `resource`
-lines, mentioning no circuit and no `Cost`.  That is the whole point of the owner's request — the
-prover states arithmetic, never a new composition theorem. -/
+lines, mentioning no circuit and no `Cost`.  The prover states arithmetic, never a new
+composition theorem. -/
 
 /-- The side condition, and it is ALL the lane provides: `forward`'s line reads as
     `forwardProp`'s plus `last`'s, key by key. -/

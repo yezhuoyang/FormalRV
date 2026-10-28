@@ -411,7 +411,7 @@ theorem fpCell_succ_basisAt (dim off J : Nat) (h : off + (3 * (J + 1) + 4) < dim
       show fpAct (J + 1) = vIntAct (J + 1) from rfl, vIntAct_shift off (J + 1)]
   rfl
 
-/-! ## §V ANTI-VACUITY — the shifted cell is NOT the unshifted one
+/-! ## §V Anti-vacuity — the shifted cell is not the unshifted one
 
 At `off = 0` the two coincide (`maFirstRevComAt_zero`), which is exactly why a control is needed:
 without one, a reader cannot tell whether §2 says anything beyond the base case. -/

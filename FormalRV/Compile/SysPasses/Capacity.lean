@@ -5,7 +5,7 @@ import Mathlib.Data.List.Sublists
 /-!
 # Machine capacities are respected at every instant (P6, obligation 5)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.6.  OCaml: `compiler/lib/sysc_schedule.ml`
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.6.  OCaml: `compiler/lib/qec_to_sys/sysc_schedule.ml`
 (`fits`, `commit`: the scheduler places an operation only where every service stays within the
 machine over its whole interval).
 

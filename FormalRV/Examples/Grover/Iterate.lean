@@ -223,7 +223,7 @@ theorem BasisAct.maskBand (dim base : Nat) (p : Nat → Bool) :
         exact hstep.congr (fun _ => by simp)
           (fun g => by rw [maskPerm_succ, if_neg (by simp [hp])])
 
-/-! ### §1.3 THE ORACLE, ASSEMBLED — mask · (sign flip) · mask -/
+/-! ### §1.3 The oracle, assembled — mask · (sign flip) · mask -/
 
 /-- **THE GROVER ORACLE'S BASIS ACTION, ∀-PARAMETRICALLY.**  Given ONLY that the kernel `D` between
     the masks is a sign flip at `mark`, the whole `X-mask ⨾ D ⨾ X-mask` is a sign flip at
@@ -606,7 +606,7 @@ theorem grover_iterate_on_superOf (hBS : BandSpan)
   rw [oracle_half_masked dim base p n hfit hD (Finset.range (2 ^ n)) α (bandAssign base n)]
   exact diffusion_half_of_bandSpan hBS dim base n hfit Dmid hDmid _
 
-/-! ## §5. THE GATE (original ten). -/
+/-! ## §5. The gate (original ten). -/
 
 #print axioms oracle_half_masked
 #print axioms oracle_half_is_inhabited
@@ -679,7 +679,7 @@ match it.
 
 `hDmid` is a diagonal ±1 unitary whose `-1` locus is "the whole band is zero" — i.e. an
 `n`-controlled Z conjugated by X's.  The repo has NO matrix semantics for a multi-controlled Z
-(`grep` finds `mcz` only as SYNTAX in `FormalRV/QParamSpec/Grover.lean` and `GateLang.lean`; no
+(`grep` finds `mcz` only as SYNTAX in `FormalRV/Examples/Grover/GadgetSpec.lean` and `GateLang.lean`; no
 `multi_controlled` / `mcz_eval` under `FormalRV/`).  So `hDmid` is inhabited from real language
 gates only up to band width 2, and closing it ∀ n is a SECOND residual of comparable size to
 `BandSpan`.  It is NOT unsatisfiable, so §4 is conditional-but-not-vacuous. -/

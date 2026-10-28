@@ -65,7 +65,7 @@ open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
 open FormalRV.Examples.Grover.Readout (ez_recordBandAtWires ez_recordBandAtWiresH)
 open Matrix
 
-/-! ## §0 THE BINDING — the `.prog` file, read by the elaborator -/
+/-! ## §0 The binding — the `.prog` file, read by the elaborator -/
 
 -- Share the canonical parse owner with the arithmetic contracts. Separate IO readers can
 -- otherwise retain different source revisions in the incremental build cache.
@@ -84,7 +84,7 @@ real test under `lake env lean` — a stale olean will replay the OLD number wit
 theorem gGadgets_count : gGadgets.length = 52 := rfl
 
 
-/-! ## §1 THE PARSE PINS — `mzDescending`'s body, binders and the two assertions -/
+/-! ## §1 The parse pins — `mzDescending`'s body, binders and the two assertions -/
 
 /-- the parsed body of `mzDescending`, verbatim — pinned by `mz_is_the_parse`.
 NOTE THE LOOP VARIABLE IS `k`, NOT `i`.  Shor's `measurePhase` loops on `i`; that difference is
@@ -125,9 +125,9 @@ theorem measureInput_toVec (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) :
   rw [basisOf_ketConst_of_agrees de F c false
     measureRecordBand _ (fun _ _ ↦ rfl)]
 
-/-! ## §2 THE ROW — the measure-and-release band, AT A STRIDE
+/-! ## §2 The row — the measure-and-release band, at a stride
 
-THE ROUTE, ALL BORROWED FROM `Shor/Proof.lean` §17 EXCEPT THE STRIDE:
+THE ROUTE, ALL BORROWED FROM `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` §17 EXCEPT THE STRIDE:
   * `FormalRV.Examples.Grover.Readout.ez_recordBandAtWires` releases wire `base + stride*k` from slot `cb + k`;
   * the input is clean at every `cb + k` because that slot lies OFF the `assumes` band
     (`writeBits_stride_off`, fed by the `requires`' own separation conjunct);
@@ -158,8 +158,7 @@ theorem mzEnc_offBand (base stride W x cb i : Nat) (hi : i < W)
 Born column. -/
 
 /-! The parsed X-readout body and columns. Its universal reset proof lives in
-`HoareReadoutContracts`; the outcome-complete contract lives in `HoareXReadoutOutcomes`.
-The old prepared-input-only correctness wrapper was removed when the Born row was added. -/
+`HoareReadoutContracts`; the outcome-complete contract lives in `HoareXReadoutOutcomes`. -/
 
 theorem mx_is_the_parse :
     (GadgetEnv.find gGadgets "mxDescending").map (·.body)

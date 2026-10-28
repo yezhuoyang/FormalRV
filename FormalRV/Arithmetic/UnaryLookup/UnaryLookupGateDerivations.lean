@@ -70,7 +70,7 @@ example : gcount (prefix_and_cascade 3) = 3 := by decide
 
 /-- General Toffoli count: an `n`-bit prefix-AND cascade has exactly `n`
     Toffolis. **Gate-derived** from the recursive definition — no paper
-    claim involved. Matches Iter 5 Python's predicted `n_addr` Toffolis. -/
+    claim involved. Matches the Python model's predicted `n_addr` Toffolis. -/
 theorem gcount_prefix_and_cascade (n : Nat) :
     gcount (prefix_and_cascade n) = n := by
   induction n with
@@ -174,7 +174,7 @@ theorem tcount_unary_lookup_iteration (n_addr : Nat)
     `2·n_addr`; word CNOTs contribute `|word_cnots|`. Derived purely from
     the gate sequence of `unary_lookup_iteration` — no paper-claim
     constant. This is the **leaf gate-count review claim** for one
-    iteration body, mirroring `tcount_unary_lookup_iteration` (Iter 14)
+    iteration body, mirroring `tcount_unary_lookup_iteration`
     but at the structural (all-gate) level. -/
 theorem gcount_unary_lookup_iteration (n_addr : Nat)
     (addr_flip_idxs word_cnot_idxs : List Nat) :
@@ -211,16 +211,17 @@ example :
                ([], []), ([], []), ([], []), ([], [])])
       = 336 := by decide
 
-/-- **Gate-count of the multi-iteration cascade** (Iter 77): each
+/-- **Gate-count of the multi-iteration cascade**: each
     iteration contributes its data-dependent gcount
-    `2·|flips_i| + 2·n_addr + |cnots_i|` (Iter 76 leaf), and the
+    `2·|flips_i| + 2·n_addr + |cnots_i|` (the leaf
+    `gcount_unary_lookup_iteration`), and the
     multi-iteration gcount is the sum of those.
 
     Expressed as a sum: total gates =
     `2·n_addr · |iters| + 2 · (Σᵢ |flipsᵢ|) + (Σᵢ |cnotsᵢ|)`.
 
     Derived purely from the gate sequence via induction on the
-    iter-list, using `gcount_unary_lookup_iteration` (Iter 76) at
+    iter-list, using `gcount_unary_lookup_iteration` at
     each step. Mirrors `tcount_unary_lookup_multi_iteration` but
     aggregates data-dependent gate counts (vs T-count's uniform
     `14 · n_addr` per iteration). -/
@@ -297,11 +298,11 @@ example :
 /-- The 12× gap at q_a=6 is exactly `2 · n_addr` — formally captured. -/
 example : 5376 = 12 * 448 := by decide
 
-/-- **Review factor decomposition** (Iter 119): the `2 · n_addr`
+/-- **Review factor decomposition**: the `2 · n_addr`
     multiplier of `unary_lookup_two_factor_gap` factors into:
     - **2**: no-measurement factor (matches the adder's
       `gidney_adder_full_faithful_no_measurement_vs_measurement_factor`
-      from Iter 88 — uses explicit-reverse instead of Gidney's
+      — uses explicit-reverse instead of Gidney's
       measurement-AND trick).
     - **n_addr**: no-Gray-code factor (lookup-specific — qianxu's
       Gray-code amortization reduces n_addr Toffolis per cascade
@@ -342,7 +343,7 @@ theorem unary_lookup_factor_decomposition_n_addr_times_2
 
 /-- **`prefix_and_step 0` correctness**: on a classical basis state,
     the i=0 step XORs `(ctrl ∧ address[0])` into `and[0]`. The
-    standard unary-cascade base case. Proven via the Iter 52 reusable
+    standard unary-cascade base case. Proven via the reusable
     `gate_ccx_acts_on_basis` framework. -/
 theorem prefix_and_step_zero_correct (dim : Nat) (f : Nat → Bool)
     (h0 : ulookup_ctrl_idx < dim)
@@ -442,10 +443,11 @@ theorem prefix_and_step_correct (dim i : Nat) (f : Nat → Bool)
 /-- **Lookup `prefix_and_step` is involutive at the gate-IR level.**
     For any `i`, applying `prefix_and_step i` twice acts as identity
     on classical basis states. Direct lift of
-    `gate_ccx_ccx_id_on_basis` via case-splitting on `i = 0`. **First
-    Verified-tier lookup-side involution** — building block for
-    Iter 71's `prefix_and_cascade · prefix_and_uncompute = identity`
-    proof (the lookup analog of Iter 69's adder-side closure). -/
+    `gate_ccx_ccx_id_on_basis` via case-splitting on `i = 0`. **A
+    Verified-tier lookup-side involution** — building block for the
+    `prefix_and_cascade · prefix_and_uncompute = identity` proof
+    `prefix_and_cascade_uncompute_eq_one` (the lookup analog of the
+    adder-side closure). -/
 theorem prefix_and_step_involutive (dim i : Nat) (f : Nat → Bool)
     (h_ctrl : ulookup_ctrl_idx < dim)
     (h_and_pred : ulookup_and_idx (i - 1) < dim)
@@ -478,7 +480,7 @@ theorem prefix_and_step_involutive (dim i : Nat) (f : Nat → Bool)
       unfold ulookup_address_idx ulookup_and_idx
       omega
 
-/-- **Matrix-level form of `prefix_and_step_involutive`** (Iter 71):
+/-- **Matrix-level form of `prefix_and_step_involutive`**:
     `uc_eval (seq (step i) (step i)) = 1`, independent of any basis
     vector. Useful for cascade-level proofs where we re-associate
     matrix products and need to collapse pairs to 1 in the middle.
@@ -521,10 +523,10 @@ theorem prefix_and_step_step_eq_one (dim i : Nat)
     disjointness on each bit 0..n-1, the cascade acts on `f_to_vec
     dim f` to produce `f_to_vec dim (prefix_and_cascade_post_state n f)`.
     Proof by structural recursion on n, using `gate_seq_acts_on_basis`
-    + IH + per-step correctness (Iter 63).
+    + IH + per-step correctness (`prefix_and_step_correct`).
 
-    **Second Verified-tier review chain (lookup side, mirroring
-    Iter 58 for the adder).** -/
+    **Verified-tier review chain (lookup side, mirroring the adder's
+    chain).** -/
 theorem prefix_and_cascade_correct
     (dim : Nat) (hdim : 0 < dim) (f : Nat → Bool) :
     ∀ n, (∀ i, i < n → ULookupBitDisjointness dim i) →
@@ -569,10 +571,10 @@ theorem prefix_and_cascade_correct
     the identity matrix. Proof by structural induction on n,
     re-associating the matrix products to expose the per-step
     `prefix_and_step · prefix_and_step` involution
-    (`prefix_and_step_step_eq_one` from Iter 71).
+    (`prefix_and_step_step_eq_one`).
 
-    **Third Verified-tier review chain (lookup side)** — composition
-    of the n-step forward cascade (Iter 64) with its uncomputation
+    **Verified-tier review chain (lookup side)** — composition
+    of the n-step forward cascade (`prefix_and_cascade_correct`) with its uncomputation
     is the identity matrix. Confirms that without measurement-based
     uncomputation, the lookup ancillas ARE faithfully reset to zero
     on the basis-state image. -/
@@ -630,7 +632,7 @@ theorem prefix_and_cascade_uncompute_eq_one
     no-measurement no-Gray-code T-count is `2 · q_a · 7 ·
     qianxu_E9_lookup_gate_derived_count q_a`. This formally connects
     the gate-derived count to the PaperClaims data def, parallel to
-    Iter 22's `gidney_adder_forward_tcount_matches_PaperClaims`. -/
+    `gidney_adder_forward_tcount_matches_PaperClaims`. -/
 theorem unary_lookup_tcount_matches_PaperClaims (q_a : Nat)
     (iters : List (List Nat × List Nat))
     (hlen : iters.length = qianxu_E9_lookup_gate_derived_count q_a) :
@@ -696,9 +698,9 @@ example :
 
 /-- **Lookup-side review closure**: the Lean count exceeds the paper
     count by EXACTLY `n_addr - 1` Toffolis (the initial-cascade setup).
-    Combined with Iter 44's Gidney closure, the original 12× gap at
-    q_a=6 is **fully attributed**: 6× from Gray-code (now formalized,
-    residual `n_addr - 1 = 5`), 2× from Gidney (Iter 44, closed). -/
+    Combined with the Gidney closure, the 12× gap at
+    q_a=6 is **fully attributed**: 6× from Gray-code (formalized,
+    residual `n_addr - 1 = 5`), 2× from Gidney (closed). -/
 theorem lookup_review_gap_closure (n_addr q_a : Nat) (h : 0 < n_addr) (hq : 0 < q_a) :
     gray_code_unary_lookup_toffoli_count n_addr q_a
       - qianxu_E9_lookup_gate_derived_count q_a
@@ -725,9 +727,9 @@ theorem prefix_and_cascade_post_state_on_zero : ∀ n,
       exact prefix_and_step_post_state_on_zero n
 
 /-- **Cascade and its uncompute compose to identity on the zero
-    state vector**. Direct corollary of Iter 74's matrix-level
+    state vector**. Direct corollary of the matrix-level
     `prefix_and_cascade_uncompute_eq_one`, applied to `f_to_vec
-    dim zeroFLook`. This is the lookup analog of Iter 89's adder
+    dim zeroFLook`. This is the lookup analog of the adder's
     zero-input smoke test (modulo the absence of the final-CX
     cascade analog on the lookup side). -/
 theorem prefix_and_cascade_uncompute_on_zero
@@ -817,7 +819,7 @@ example :
     tcount (unary_lookup_multi_iteration 3
               (List.replicate 8 ([], []))) = 336 := by decide
 
-/-- **Decide-witness on (n=3, k=0, ctrl=true, addr=3=0b011)** (Iter 219).
+/-- **Decide-witness on (n=3, k=0, ctrl=true, addr=3=0b011)**.
     No cascade steps applied: all and qubits are false. -/
 example :
     Lookup.cascade_step_invariant 0 3 true 3
@@ -833,7 +835,7 @@ example :
   | 2, _ => decide
   | _ + 3, h => omega
 
-/-- **Decide-witness on (n=3, k=2, ctrl=true, addr=3)** (Iter 219).
+/-- **Decide-witness on (n=3, k=2, ctrl=true, addr=3)**.
     After 2 steps: and_0 = and_1 = true (chain of ANDs), and_2 = false. -/
 example :
     Lookup.cascade_step_invariant 2 3 true 3
@@ -852,7 +854,7 @@ example :
   | 2, _ => decide
   | _ + 3, h => omega
 
-/-- **Decide-witness on (n=3, k=3, ctrl=true, addr=3)** (Iter 219).
+/-- **Decide-witness on (n=3, k=3, ctrl=true, addr=3)**.
     Full cascade: and_2 = (1 ∧ 1) ∧ 0 = 0 (the top bit kills it). -/
 example :
     Lookup.cascade_step_invariant 3 3 true 3
@@ -880,7 +882,7 @@ example :
     `ctrl` and `address` register contents (which are unchanged by
     the prefix-AND-step CCX, since it only writes to `and_idx k`). -/
 
-/-- **Per-step cascade invariant preservation** (Iter 220). Given an
+/-- **Per-step cascade invariant preservation**. Given an
     initial state `f` satisfying the step-`k` cascade invariant
     (with `ctrl` and `address` contents fixed in `f`), applying
     `prefix_and_step_post_state k` yields a state satisfying the
@@ -1023,8 +1025,9 @@ theorem prefix_and_cascade_post_state_frame_addr
     * `k = 0`: the cascade post-state is `f`, which has all `and_idx`
       qubits clean by hypothesis. Matches `if i < 0 then ... else false = false`.
     * `k+1` step: by IH, the k-step cascade satisfies the step-`k`
-      invariant. The cascade frame lemmas (Iter 221) ensure ctrl and
-      address are preserved, so `Lookup.cascade_step_preserves` (Iter 220)
+      invariant. The cascade frame lemmas (`prefix_and_cascade_post_state_frame_ctrl`,
+      `prefix_and_cascade_post_state_frame_addr`) ensure ctrl and
+      address are preserved, so `Lookup.cascade_step_preserves`
       lifts the step-`k` invariant on `cascade_post k f` to the step-`k+1`
       invariant on `cascade_post (k+1) f = step_post k (cascade_post k f)`. -/
 theorem Lookup.cascade_step_invariant_holds
@@ -1088,7 +1091,7 @@ theorem prefix_and_cascade_top_bit_eq_address_and
   rw [show n - 1 + 1 = n by omega] at h
   exact h
 
-/-- **Decide-witness on (n=3, ctrl=true, addr=7=0b111)** (Iter 223).
+/-- **Decide-witness on (n=3, ctrl=true, addr=7=0b111)**.
     Full address all-ones: top and-bit = ctrl ∧ 1 ∧ 1 ∧ 1 = true. -/
 example :
     let f : Nat → Bool := fun i =>
@@ -1100,7 +1103,7 @@ example :
     prefix_and_cascade_post_state 3 f (ulookup_and_idx 2)
       = Lookup.address_and true 7 3 := by decide
 
-/-- **Decide-witness on (n=3, ctrl=true, addr=3=0b011)** (Iter 223).
+/-- **Decide-witness on (n=3, ctrl=true, addr=3=0b011)**.
     Top address bit (addr_2) is 0, killing the chain: top and-bit = false. -/
 example :
     let f : Nat → Bool := fun i =>
@@ -1141,7 +1144,7 @@ theorem Lookup.cnot_layer_post_state_frame
     rw [Function.update_of_ne h_ne]
     exact ih h_tail
 
-/-- **CNOT-layer preserves the control qubit** (Iter 224). The control
+/-- **CNOT-layer preserves the control qubit**. The control
     `ctrl` is never the target of any CX in this layer. (For this lemma
     we additionally need `ctrl ∉ xs`, since CX(ctrl, ctrl) is malformed
     in our gate IR but the post-state def doesn't enforce that.) -/
@@ -1261,8 +1264,9 @@ example :
 
 /-- **X-flip layer involution**: with `xs.Nodup`, applying the X-flip
     layer twice returns to the identity. By funext + case-split on
-    `j ∈ xs` vs `j ∉ xs`, using value-at-element (Iter 225) for the
-    in-list case and the frame lemma (Iter 224) for the not-in-list case. -/
+    `j ∈ xs` vs `j ∉ xs`, using value-at-element (`Lookup.x_flip_post_state_at`)
+    for the in-list case and the frame lemma (`Lookup.x_flip_post_state_frame`)
+    for the not-in-list case. -/
 theorem Lookup.x_flip_post_state_involution
     (xs : List Nat) (h_nodup : xs.Nodup) (f : Nat → Bool) :
     Lookup.x_flip_post_state xs (Lookup.x_flip_post_state xs f) = f := by
@@ -1392,10 +1396,10 @@ example :
 
 /-- **Boolean-level cascade · uncompute = identity**. Applying the
     forward n-step cascade post-state then the n-step uncompute post-state
-    returns to the input `f`. Proof by induction on n + Iter 227's
-    step involution.
+    returns to the input `f`. Proof by induction on n + the step
+    involution `prefix_and_step_post_state_involution`.
 
-    Lookup analog of Iter 76's matrix-level `prefix_and_cascade_uncompute_eq_one`. -/
+    Lookup analog of the matrix-level `prefix_and_cascade_uncompute_eq_one`. -/
 theorem prefix_and_cascade_uncompute_post_state_eq_id
     (n : Nat) (f : Nat → Bool) :
     prefix_and_uncompute_post_state n (prefix_and_cascade_post_state n f) = f := by

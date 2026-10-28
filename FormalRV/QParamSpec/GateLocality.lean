@@ -211,13 +211,13 @@ theorem gateCom_xLevel_eq_foldl (dim ta ts m : Nat) :
 /-! ## §4  `CellStep.ofRow` — the call rule with the window fixed to the callee's own cells
 
 `CellStep.ofCallCells` takes a window `W` and then demands `hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`.
-Every link so far chose `W` to be exactly the wires of `Lpre` — of course it did: `Lpre` IS the
+Every link chooses `W` to be exactly the wires of `Lpre` — of course it does: `Lpre` IS the
 callee's parsed `assumes`, read as cells, and a callee cannot touch a wire its `assumes` does not
 name.  Fixing `W` to that makes `hW` the identity and leaves ONE locality obligation.
 
-`hloc` is now stated at `fun q => ∃ p ∈ Lpre, p.1 = q`.  Prove locality at the natural BAND
+`hloc` is stated at `fun q => ∃ p ∈ Lpre, p.1 = q`.  Prove locality at the natural BAND
 predicate and widen with `WindowLocal.mono` — the widening obligation "every band wire is a cell of
-`Lpre`" is the same fact `hW` used to be. -/
+`Lpre`" is the same fact as `CellStep.ofCallCells`'s `hW`. -/
 
 theorem CellStep.ofRow {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π)
@@ -288,7 +288,7 @@ theorem CellStep.ofFrameGate {dim : Nat} (g : Gate) (hwt : Gate.WellTyped dim g)
   CellStep.ofFrame (gateCom dim g) (Gate.applyNat g) (IsPairChannel.gateCom dim g hwt) W
     (WindowLocal.ofGIn W g hin) L hLdim hout
 
-/-! ## §6  ANTI-VACUITY — each rule is refutable if its hypothesis is dropped
+/-! ## §6  Anti-vacuity — each rule is refutable if its hypothesis is dropped
 
 `gIn` is not vacuously true (a gate outside the window fails it), the fold bridge is not `rfl` at
 a non-trivial trip count, and `ofRow`'s window really does exclude a wire no `Lpre` cell names. -/

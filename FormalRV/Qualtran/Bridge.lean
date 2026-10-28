@@ -41,8 +41,7 @@ def gidney_fowler_realistic : QualtranPhysicalParameters :=
 
 /-- Lean mirror of a Qualtran bloq signature: the name + the
 T-count Qualtran's compiler attributes to the bloq.  Used to
-cross-check Lean-derived counts against Qualtran's numbers in
-Phase C. -/
+cross-check Lean-derived counts against Qualtran's numbers. -/
 structure QualtranBloqSignature where
   name : String
   t_count : Nat

@@ -298,7 +298,7 @@ theorem mxInto_chan_mixture (dim j s : Nat) (hj : j < dim) (hs : s < dim) (hjs :
 
 /-! ## §X4. And therefore no `pureOf` describes the release — `StL_release` is refuted
 
-The old `StL_release` claimed the cell's channel is `pureOf dim f ↦ pureOf dim (relA (3i+2) f)`.
+`StL_release` would claim the cell's channel is `pureOf dim f ↦ pureOf dim (relA (3i+2) f)`.
 `mxInto_chan_mixture` computes the channel and it is a two-term mixture; the theorem below turns
 that into a refutation rather than a "we could not prove it": conjugating by the record projector
 splits the mixture, one of the two halves must be `0` on the pure side, and `Tr |g⟩⟨g| = 1` says a
@@ -457,20 +457,15 @@ theorem StL_CCX {dim : Nat} {lenv : VarEnv} {aenv : ArrEnv} (a b c : GExpr) (x y
     (FormalRV.Arithmetic.uc_eval_toUCom_acts_on_basis dim (Gate.CCX x y z)
       ⟨hxd, hyd, hzd, hxy, hxz, hyz⟩ f)
 
-/-! ### §S2b. The release cell — restated, because the old entry is false
+/-! ### §S2b. The release cell
 
-`StL_release` used to read
+`GidneyPrograms.measANDNRelease` has FOUR arguments and the cell is `measure c s ⨾ cif s …` with
+`s = cb + i` (`GidneyPrograms.lean:145/241-268`).  A cell measuring the carry INTO ITSELF
+(`measure c c ⨾ cif c …`) would clear the record with the reset, the two outcome branches would
+coincide, and the channel would be `pureOf → pureOf`; the record slot `s` is what changes that:
 
-    StL dim lenv aenv (elabAt genv aenv (f+8) eenv
-      (H c ⨾ (measure c c ⨾ cif c ((X t ⨾ (ctrl r (Rz t 0) ⨾ X t)) ⨾ X c)))) (relA (3i+2))
-
-— the carry was measured INTO ITSELF, so the reset cleared the record too, the two outcome branches
-coincided, and the channel really was `pureOf → pureOf`.  `GidneyPrograms.measANDNRelease` has FOUR
-arguments now and the cell is `measure c s ⨾ cif s …` with `s = cb + i`
-(`GidneyPrograms.lean:145/241-268`).  TWO things moved, and both are recorded rather than absorbed:
-
-* the **TERM**: `measure c c` / `cif c` became `measure c s` / `cif s` — `release_elab_eq` below is
-  re-derived on the new shape, and it takes a fifth argument;
+* the **TERM**: `release_elab_eq` below is stated on `measure c s` / `cif s`, and it takes a fifth
+  argument;
 * the **CLAIM**: §X3 computes the channel and it is a two-term MIXTURE; §X4 proves no `pureOf`
   equals it.  ⇒ `StL_release` is not "unproved", it is REFUTED — `StL_release_refuted`.
 
@@ -519,8 +514,8 @@ theorem release_channel {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : N
   exact mxInto_chan_mixture dim (3*i+2) sl hd hsd (Ne.symm hsc) _ hfix g hg
 
 /-- **`StL_release` IS REFUTED.**  ∀ `F`: the release cell has NO entry in the
-`pureOf → pureOf` ledger.  ⇒ every `StL` theorem the reverse sweep used to be built from is gone,
-and it is gone for a REASON that is proved here, not for want of a proof. -/
+`pureOf → pureOf` ledger.  ⇒ the reverse sweep cannot be built from `StL` theorems, for a
+REASON that is proved here, not for want of a proof. -/
 theorem StL_release_refuted {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : Nat)
     (r t c s : GExpr) (i sl : Nat)
     (hr : r.eval eenv aenv = 3*i) (ht : t.eval eenv aenv = 3*i+1)
@@ -573,7 +568,7 @@ def vRevSeg (j : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
 def vAll (j : Nat) (f : Nat → Bool) : Nat → Bool :=
   vMFirst (vRevSeg j j (vMLast (j+1) (vCas (j+2) (vLast (j+1) (vFwd j f)))))
 
-/-! ## §S4. THE PER-GADGET LEDGER — one entry per `MeasAdderSpace` §W3 entry -/
+/-! ## §S4. The per-gadget ledger — one entry per `MeasAdderSpace` §W3 entry -/
 
 theorem StL_gidneyFirst {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (args : List GExpr) (mp : MapExpr) (hm : mp.isId = true) (hd : 4 < dim) :
@@ -710,7 +705,7 @@ theorem StL_gidneyForward {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
 
 /-! ### §S5b. `StL_gidneyMeasReverse` and `StL_measAdderProg` go with them
 
-Both were built out of §S4b's three cells, so both inherit the refutation.  What survives is the
+Both would be built out of §S4b's three cells, so both inherit the refutation.  What survives is the
 PURE PREFIX — the forward sweep and the final CX cascade contain no measurement at all — and it is
 stated below on the composite the program actually runs before its reverse sweep
 (`gidneyAddMeasured = gidneyForward ⨾ (finalCxCascade ⨾ gidneyMeasReverse)`,
@@ -735,10 +730,10 @@ theorem StL_measAdder_prefix {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
 
 /-! ## §S6. The lowering's channel — the pure form is refuted, and what replaces it
 
-`measAdder_lowering_channel` claimed `c_eval C (pureOf dim f) = pureOf dim (vAll j f)`.  It cannot
+A `measAdder_lowering_channel` claiming `c_eval C (pureOf dim f) = pureOf dim (vAll j f)` cannot
 hold: the program contains `n` X-basis releases, each of which (§X3/§X4) turns a basis state into a
 two-term MIXTURE that no `pureOf` equals, and no later gate reads the record slots back.  So the
-claim is REFUTED at the cell, and it is replaced here by the shape that IS true — a uniform mixture
+claim is REFUTED at the cell, and this section states the shape that IS true — a uniform mixture
 over the record band, with the qubit content still `vAll j f`. -/
 
 /-- **THE ONE-RELEASE CASE IS EXACTLY §X3.**  So `bandMix` is not a guess about the shape:
@@ -1153,14 +1148,11 @@ and the tail trip is the one that writes the HIGHEST slot, so the induction runs
 `MxL_seq'`'s "a on the bottom, b on top" shape — with the loop's band base `cb + 1` FIXED across
 the whole induction.
 
-**THIS THEOREM WAS GREEN AND DEAD.**  It used to demand `hcell k : MxL … (cb + (j − k)) 1 …` —
-a DESCENDING slot tiling with a base that moves with `k`, and a conclusion over the band
-`[cb + 1 + (j − m), …)`.  It compiled, `#verify_clean` accepted it, and every statement in it was
-true; but the shipped loop writes slot `cb + 1 + k`, so `cb + (j − k) = cb + 1 + k` holds at ONE
-value of `k` and `hcell` was UNSATISFIABLE at the real program for `j ≥ 2`.  The lane proved
-nothing, and nothing failed — it surfaced only because `MxL_gidneyMeasReverse`, its consumer, would
-not typecheck.  ⇒ the `m ≤ j` hypothesis and the Nat-subtraction gymnastics it guarded are GONE
-with the descending tiling; `m ≤ j` survives only where `hcell` needs `k < j`. -/
+**The slot tiling ascends with the trip.**  `hcell k` is stated at slot `cb + 1 + k`, the slot the
+shipped loop writes.  A DESCENDING tiling `hcell k : MxL … (cb + (j − k)) 1 …` would compile and
+pass `#verify_clean`, but `cb + (j − k) = cb + 1 + k` holds at ONE value of `k`, so such an `hcell`
+is UNSATISFIABLE at the real program for `j ≥ 2`; `MxL_gidneyMeasReverse`, the consumer, typechecks
+only against the ascending tiling.  `m ≤ j` is needed only where `hcell` needs `k < j`. -/
 theorem MxL_revLoop {dim : Nat} {lenv : VarEnv} {aenv : ArrEnv} {g : Nat → Circ}
     (cb j : Nat) (hcbn : 3*j+4 < cb)
     (hcell : ∀ k, k < j → MxL dim lenv aenv (cb + 1 + k) 1 (g k) (vMInt (j - k))) :
@@ -1381,8 +1373,8 @@ theorem measAdder_entry_state (j : Nat) (f : Nat → Bool) :
   rw [vCas_eq, vFwd_eq, vLast_eq]
   rfl
 
-/-- **THE HANDOFF.**  `vAll` IS the measured reverse sweep applied to exactly the state
-`Gidney.post_forward_final_cx_invariant_holds` characterises. -/
+/-- **The reverse sweep starts at the invariant state.**  `vAll` IS the measured reverse sweep
+applied to exactly the state `Gidney.post_forward_final_cx_invariant_holds` characterises. -/
 theorem vAll_is_measured_reverse_of_the_invariant_state (j : Nat) (f : Nat → Bool) :
     vAll j f
       = vMFirst (vRevSeg j j (vMLast (j+1)
@@ -1393,10 +1385,11 @@ theorem vAll_is_measured_reverse_of_the_invariant_state (j : Nat) (f : Nat → B
 
 /-! ## §V. The verifier gate
 
-`StL_release`, `StL_measAdderProg`, `measAdder_lowering_channel` and `measAdder_hS_of_classical`
-are NO LONGER GATED because they no longer exist: §X4/§S2b refute the first and the other three were
-built from it.  Replacing a gated theorem by a gated `def : Prop` would pass VACUOUSLY, so the gate
-below lists only what is PROVED. -/
+The gate lists only what is PROVED.  The `pureOf → pureOf` forms `StL_release`,
+`StL_measAdderProg` and `measAdder_lowering_channel` are not declarations here: §X4/§S2b refute the
+first (`StL_release_refuted`), and the `S` line goes through the mixture ledger instead
+(`measAdder_lowering_channel_mixture`, `measAdder_hS_of_classical`).  Gating a `def : Prop` in
+their place would pass VACUOUSLY. -/
 
 #print axioms mxInto_chan_mixture
 #print axioms mxInto_output_not_pureOf

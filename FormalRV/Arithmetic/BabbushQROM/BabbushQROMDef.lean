@@ -129,7 +129,7 @@ def qromTree (addr word anc : Nat → Nat) (nWord : Nat) (T : Nat → Nat)
       (seq (qromTree addr word anc nWord T e (i - 1) (base + 2) c1 (v + 2 ^ i))
            (qromTree addr word anc nWord T e (i - 1) (base + 2 + ancCount e) c0 v))))
 
-/-! ## THE Babbush QROM read
+/-! ## The Babbush QROM read
 
 Reads the classical table `T` at the address held on wires `addr 0 … addr
 (nAddr−1)` (LSB-first), XORing `T[address]` into the word register `word 0 …

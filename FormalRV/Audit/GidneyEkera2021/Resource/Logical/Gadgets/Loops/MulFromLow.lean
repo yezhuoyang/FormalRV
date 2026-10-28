@@ -261,7 +261,7 @@ theorem mulFromLowConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     mulAccConstCost, accYSwapCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega | ring | simp
 
-/-! ### §16e THE SPEC HALF — four `define`s, and the Σ that narrows -/
+/-! ### §16e The spec half — four `define`s, and the Σ that narrows -/
 
 theorem toffMulAccConstLow_lookup :
     geDefs.find? (fun p => p.1 == "toffMulAccConstLow")
@@ -683,7 +683,7 @@ theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
     addConstIntoCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega | ring | simp
 
-/-! ### §17b THE SPEC HALF — the two `define`s that MOVED -/
+/-! ### §17b The spec half — the two `define`s that moved -/
 
 theorem toffCosetPrep_lookup :
     geDefs.find? (fun p => p.1 == "toffCosetPrep")

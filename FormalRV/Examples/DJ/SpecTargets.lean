@@ -34,7 +34,7 @@ open FormalRV.QParamSpecPPM.Obligation
 --   blocks byte-identically); the import alone does not bring the names into scope.
 open FormalRV.Examples.Primer.SpecTargets
 
-/-! ## §1 THE THREE UNITS (b2) ALREADY COVERS — single-qubit rotation axis
+/-! ## §1 The three units (b2) already covers — single-qubit rotation axis
 
 `primer` and `DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
 text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
@@ -62,7 +62,7 @@ example : djNparH_artifact = nparH_artifact := by rfl
 
 example : djProbe_artifact = probe_artifact := by rfl
 
-/-! ## §4 NON-VACUITY — a witness for each target's precondition
+/-! ## §4 Non-vacuity — a witness for each target's precondition
 
 Without these, `ppmSpecSat` for the unit is a theorem about the empty set. -/
 
@@ -73,8 +73,7 @@ the right shape — a satisfiability claim discharged by `decide` would be check
 obligation does not mention. -/
 
 -- THE `nparH` SATISFIABILITY WITNESS LIVES IN `Examples/Primer/SpecTargets.lean`, with the
---   block it is about.  The docstring that used to sit here was left behind by the split and
---   documented nothing — an orphaned `/-- … -/` is a parse error, not a stale comment.
+--   block it is about.
 
 /-! ## §T The printed rows are the transport of these exact rows
 

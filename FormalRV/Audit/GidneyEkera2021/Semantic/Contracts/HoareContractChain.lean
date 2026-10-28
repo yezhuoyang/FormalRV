@@ -37,10 +37,8 @@ This module owns the conversion from the parsed modexp output to the arithmetic
 reference state, the coherent IQFT consumer, record-frame facts, and the final
 lifting into the canonical source semantic row.
 
-The sole maintained conditional program endpoint is in HoareContractChainMeasured.
-The older endpoint that discharged preparation internally and bypassed the exponent
-measurement row was removed. Keeping its duplicate 280-line whole-program proof
-made it easy to select a weaker contract dependency path by accident.
+The only conditional program endpoint is in HoareContractChainMeasured; it goes
+through the exponent measurement row rather than discharging preparation internally.
 -/
 
 set_option autoImplicit false

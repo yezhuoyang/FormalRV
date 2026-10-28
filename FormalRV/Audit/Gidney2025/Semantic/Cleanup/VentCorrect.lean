@@ -114,7 +114,7 @@ theorem ventCorrectAt_lower (dim mB st width tB tS F : Nat) (env venv : List (St
         (Circ.Rz (GExpr.lit (tB + tS * (0 + k))) (GExpr.lit 0))) venv 0 = _
   simp only [Circ.toBaseCom, nexpr_eval, Nat.zero_add, vcCell, vcAngle]
 
-/-! ## §3 THE CHANNEL — a classically-controlled DIAGONAL gate fixes a basis state
+/-! ## §3 The channel — a classically-controlled diagonal gate fixes a basis state
 
 Both branches of the `Com.meas` land on the same state: the `1` branch applies an `Rz`, which is
 diagonal (`BasisForget.c_eval_rz_pure`), and the `0` branch is `cskip`. -/
@@ -153,7 +153,7 @@ noncomputable def vcIn (mB st tB tS width mr y : Nat) : BasisFn :=
 noncomputable def vcOut (tB tS width y : Nat) : BasisFn :=
   writeBits (strideWires tB tS width) y (fun _ => false)
 
-/-! ## §6 THE PHASE ITSELF — the half `specTriple` cannot see
+/-! ## §6 The phase itself — the half `specTriple` cannot see
 
 STATED ON THE VECTOR, because that is where a phase lives.  `vcU` is the vent's action once the
 record bits are DEFINITE: cell `b` contributes its `Rz` exactly when `c[mBase + stride*b]` reads
@@ -283,7 +283,7 @@ theorem vcSign_value (mB st tB tS width mr y : Nat) (hst : 0 < st) (htS : 0 < tS
 /-- **`ventCorrectAt`'s PHASE, PROVED.**  The vent multiplies its input basis state by
 `(-1)^popCount(mr &&& y)` — the coefficient the `ensures` names.
 
-`Semantic/BitAndValue.lean` connects this coefficient to the parsed
+`FormalRV/Audit/Gidney2025/Semantic/Composition/BitAndValue.lean` connects this coefficient to the parsed
 `(-1)^popCountBelow(width, bitAnd(width, mr, y))`, using the same `andNN` bitwise model and
 the existing `popCountBelow` evaluator. Its source-expression fuel is `F + width + 2`. -/
 theorem ventCorrectAt_phase (dim mB st tB tS width mr y : Nat) (hst : 0 < st) (htS : 0 < tS)

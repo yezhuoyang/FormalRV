@@ -280,7 +280,7 @@ theorem no_leak (M : Device) (env : String → Nat) (p : QECProg) (s t : Kern)
 /-- The empty board satisfies the starting condition. -/
 theorem emptyKern_flags : flagsOf emptyKern = ⟨false, false⟩ := rfl
 
-/-! ## §5. THE UNBALANCED LOOP — what the check is FOR.
+/-! ## §5. The unbalanced loop — what the check is for.
 
 A body that requests without releasing is accepted by the kernel on its first trip and refused on
 its second.  The static check rejects it outright, without knowing the trip count. -/

@@ -182,7 +182,7 @@ theorem decoded_seam_accepted :
           (.seq (.stmt .split) (.stmt (.decode (.lit 25)))))) = true := by
   simp [extractionOK, scanE, stmtScanE, quiet]
 
-/-! ## §4. THE IDLE HALF — a charge, not an insertion.
+/-! ## §4. The idle half — a charge, not an insertion.
 
 `QECStmt.extract` carries a round count and NO patch list, so per-patch extraction is not writable and
 idle extraction cannot be a scan.  It is a charge: every resident patch is measured every cycle. -/

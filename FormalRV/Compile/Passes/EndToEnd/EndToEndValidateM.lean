@@ -5,8 +5,6 @@ import FormalRV.Compile.Passes.EndToEnd.EndToEnd
 /-!
 # Translation validation of one program body, over a family table
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §4 (Stage F).
-
 `EndToEnd.validateBody` and `compile_sound_validate` for a layout `L` (the chooser `sel`, the modes
 `μ`), the families `fams`, per-family check counts `ck` and one protocol per target (`π : ProtocolM`):
 select (`frontBodyPL`, the optional passes included), lay out with `derive`, convert to the printed

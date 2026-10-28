@@ -249,7 +249,7 @@ theorem iqft_ladder : ∀ m : Nat, iqftFold m = iqftForm m := by
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqft_ladder
 
-/-! ## §4. THE BRIDGE — the fold is the PARSE's sub-expression, not a hand-written twin
+/-! ## §4. The bridge — the fold is the PARSE's sub-expression, not a hand-written twin
 
 `iqftLadderExpr nE` is the `CostExpr` node `Circ.costSym` builds for
 `for 0 ≤ i < n: for 0 ≤ s < i: ctrl base+s: Rz(base+i, i-s)` (`Shor.prog:432-435`); the wire
@@ -446,7 +446,7 @@ theorem iqftGadgetExprInlined_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExprInlined_eval
 
-/-! ## §5. ANTI-VACUITY CONTROLS — kernel-checked theorems, not `#eval` -/
+/-! ## §5. Anti-vacuity controls — kernel-checked theorems, not `#eval` -/
 
 /-- [CTRL] The ladder reproduces the vector an INDEPENDENT `#eval` probe printed at `m = 4`
     (`scratchpad/design/probes/artifact-first_bridge.out:20`:
@@ -497,9 +497,8 @@ theorem iqftGadgetExpr_at_four :
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExpr_at_four
 
 /-- [CTRL] The BRIDGE PROBE'S OWN TEXT and `iqftFold` are the same cost, kernel-checked at the one
-    point the probe printed.  The two differ in where the INNER fold is seeded: the probe
-    (`scratchpad/design/probes/artifact-first_bridge.lean` §4) threads the outer accumulator into
-    it, while `CostExpr.eval` seeds every `sum` at `{}` and adds the result — so `iqftFold` is
+    point the probe printed.  The two differ in where the INNER fold is seeded: the probe threads
+    the outer accumulator into it, while `CostExpr.eval` seeds every `sum` at `{}` and adds the result — so `iqftFold` is
     written the SECOND way, which is the shape the parse produces (`CostSym.lean:87-92`), and this
     control is what says the choice did not move the number. -/
 theorem iqftFold_agrees_with_probe_shape_at_four :

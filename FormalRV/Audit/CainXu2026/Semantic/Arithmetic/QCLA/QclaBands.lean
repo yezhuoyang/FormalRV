@@ -54,7 +54,7 @@ these rows go through §4's `specTriple_of_basis_relabel` directly, with §9e re
 -- Both are in `BasisRail` §9e, shared with the other papers' band rows: the band-write
 --   congruence `writeBits_stride_congr` and the strided cell count `stride_cells`.
 
-/-! ### §4c THE LOOP'S BASIS FOLD — `m` trips flip the low `m` bits
+/-! ### §4c The loop's basis fold — `m` trips flip the low `m` bits
 
 Stated at a GENERAL `m ≤ n`, exactly as `FormalRV.Examples.MeasAdder.vCas_fold_eq` is: the induction cannot
 run at `m = n` alone, and `m ≤ n` is load-bearing — trip `k` writes wire `qb + st*k`, which is a
@@ -74,7 +74,7 @@ theorem cx_bit_lookup : cxDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
-/-! ## §5 THE **TWO-BAND** LOOP — one lemma for `qclaInitP`, `qclaSumOut` and `qclaSumIn`
+/-! ## §5 The two-band loop — one lemma for `qclaInitP`, `qclaSumOut` and `qclaSumIn`
 
 WRITTEN ONCE, ON PURPOSE.  All three blocks are `for 0 ≤ k < n: CX(<src cell k>, <tgt cell k>)`
 over two strided bands; they differ only in which band carries which stride:

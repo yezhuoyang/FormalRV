@@ -62,7 +62,7 @@ def lp2S (m : Nat) : BoolMat :=
   , zType m (ind m [15,19,27]), zType m (ind m [16,20,28]), zType m (ind m [17,18,29])
   , zType m (ind m [21,25,29]), zType m (ind m [22,26,27]), zType m (ind m [23,24,28]) ]
 
-/-! ## §2. SINGLE-TARGET, X-TYPE — the low-rate gadget on the real code. -/
+/-! ## §2. Single-target, X-type — the low-rate gadget on the real code. -/
 
 /-- Measure `X̄₀ = X₂X₃` with a one-qubit ancilla graph.  The Z-check `{2,3,14}` meets `{2,3}` twice,
 so it deforms consistently. -/
@@ -85,7 +85,7 @@ theorem lpX0_verifies : lpX0.verify = true := by decide
 theorem lpX0_ledger : (2 : Nat) + lpX0.targets.length = 3 :=
   lpX0.k_ledger_verified 3 2 (by decide) (by decide) lpX0_verifies
 
-/-! ## §3. SAME-BLOCK `t = 2` — the high-rate gadget, on disjoint logical supports. -/
+/-! ## §3. Same-block `t = 2` — the high-rate gadget, on disjoint logical supports. -/
 
 /-- Measure `X̄₀ = X₂X₃` and `X̄₁ = X₀X₄` together, through two independent ancilla graphs.
 Their supports `{2,3}` and `{0,4}` are disjoint, and the Z-checks they deform are different
@@ -112,7 +112,7 @@ theorem lpBatch2_verifies : lpBatch2.verify = true := by decide
 theorem lpBatch2_ledger : (1 : Nat) + lpBatch2.targets.length = 3 :=
   lpBatch2.k_ledger_verified 3 1 (by decide) (by decide) lpBatch2_verifies
 
-/-! ## §4. Z-TYPE AND MIXED — the sectors the retired X-only checker could not express. -/
+/-! ## §4. Z-type and mixed — the sectors the retired X-only checker could not express. -/
 
 /-- Measure `Z̄₀ = Z₂Z₆`.  Dual construction: new Z-checks, and the X-check `{2,6,14}` deforms. -/
 def lpZ0 : SympGadget :=
@@ -152,7 +152,7 @@ theorem lpMixed_verifies : lpMixed.verify = true := by decide
 theorem lpMixed_ledger : (1 : Nat) + lpMixed.targets.length = 3 :=
   lpMixed.k_ledger_verified 3 1 (by decide) (by decide) lpMixed_verifies
 
-/-! ## §5. CROSS-BLOCK — the two-block register. -/
+/-! ## §5. Cross-block — the two-block register. -/
 
 /-- Measure `X̄₀` in block 0 and `X̄₀'` in block 1 of `lpShorCode 2`, through two ancillas. -/
 def lpCross2 : SympGadget :=
@@ -204,8 +204,8 @@ theorem lp_product_is_stabilizer_rejected :
 theorem lp_non_logical_rejected :
     ({ lpX0 with targets := [ xType 15 (ind 15 [2]) ] } : SympGadget).verify = false := by decide
 
-/-- **DROPPING THE DEFORMED Z-CHECK IS REJECTED** — the data code no longer survives detachment.
-This is the clause the retired zero-padding tests got backwards. -/
+/-- **DROPPING THE DEFORMED Z-CHECK IS REJECTED** — without it the data code does not survive
+detachment. -/
 theorem lp_dropped_check_rejected :
     ({ lpX0 with mergedS := lpX0.mergedS.eraseIdx 10 } : SympGadget).verify = false := by decide
 
@@ -237,14 +237,14 @@ theorem suite_stays_qldpc :
     ∧ lpMixed.qldpcOK = true := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-! ## §7b. QLDPC is a property of the presentation, not of the group.
+/-! ## §7b. Qldpc is a property of the presentation, not of the group.
 
 Cain–Xu's criterion (ii) is that the merged code stays qLDPC — bounded check weight.  That is a
 statement about the check matrix an implementation actually MEASURES, not about the stabilizer group
 it generates.  Two gadgets can generate the identical group and differ on it.
 
 This pair differs in exactly one row: `lpX0Heavy` adds the PRODUCT of two existing X-checks.  The
-group is unchanged, so every rank-based clause is unchanged — and the merged code is no longer
+group is unchanged, so every rank-based clause is unchanged — and the merged code is not
 qLDPC at `lp15`'s own weight. -/
 
 /-- `lpX0` with one redundant row: `{0,7,12} ⊕ {1,8,13} = {0,1,7,8,12,13}`, weight 6.  A product of

@@ -5,7 +5,7 @@ import FormalRV.Compile.Preparation.CanonicalPreparation
 /-!
 # L3 — desugaring `.qppm` to its core, as inference rules
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §3.1.  OCaml twin: `compiler/lib/lower_desugar.ml`.
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §3.1.  OCaml twin: `compiler/lib/qppm_to_qec/lower_desugar.ml`.
 
 ```
 meas q c                 ⟶  measP [Z q[q]] → c[c]                          [D-Meas]

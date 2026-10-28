@@ -24,7 +24,7 @@ open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-- **Decide-witness on (n=2, a=1, b=0)** (Iter 187). No-carry case. -/
+/-- **Decide-witness on (n=2, a=1, b=0)**. No-carry case. -/
 example :
     Gidney.post_last_bit_invariant 2 1 0
       (gidney_forward_faithful_full_post_state 2 (adder_input_F 2 1 0)) := by
@@ -34,7 +34,7 @@ example :
   | 1, _ => refine ⟨?_, ?_, ?_⟩ <;> decide
   | _ + 2, h => omega
 
-/-- **Decide-witness on (n=3, a=3, b=1)** (Iter 187). Multi-bit
+/-- **Decide-witness on (n=3, a=3, b=1)**. Multi-bit
     carry. -/
 example :
     Gidney.post_last_bit_invariant 3 3 1
@@ -94,7 +94,7 @@ theorem Gidney.post_last_bit_invariant_holds (n a b : Nat)
               = xor (b.testBit (m + 1)) (Adder.carry false (m + 1) a.testBit b.testBit) := by
     rw [(h_prop (m + 1) hkn).2.2]
     simp
-  -- Apply Iter 171's gidney_last_bit_preserves at i = m + 1.
+  -- Apply gidney_last_bit_preserves at i = m + 1.
   have hi : 0 < m + 1 := by omega
   have h_lb_carry : (gidney_last_bit_post_state (m + 1) f_prev) (carry_idx (m + 1))
                     = Adder.carry false (m + 2) a.testBit b.testBit := by
@@ -132,10 +132,10 @@ theorem Gidney.post_last_bit_invariant_holds (n a b : Nat)
     simp [h_le]
 
 /-- **Decide-witness for the post-forward-final-CX invariant on
-    (n=2, a=1, b=1)** (Iter 183). Validates the invariant on the
-    instance where the original `TODO_gidney_classical_action` fails
-    (per Iter 182 counterexample) — confirming the invariant matches
-    the actual classical action. -/
+    (n=2, a=1, b=1)**. Validates the invariant on the instance where
+    forward + final-CX alone does not give the sum
+    (`gidney_classical_action_without_reverse_is_false`, `FinalCXLayer`)
+    — confirming the invariant matches the actual classical action. -/
 example :
     Gidney.post_forward_final_cx_invariant 2 1 1
       (gidney_final_cx_cascade_post_state 2
@@ -146,7 +146,7 @@ example :
   | 1, _ => refine ⟨?_, ?_, ?_⟩ <;> decide
   | _ + 2, h => omega
 
-/-- **Decide-witness on (n=2, a=1, b=0)** (Iter 183). The case where
+/-- **Decide-witness on (n=2, a=1, b=0)**. The case where
     no carry is generated (c_1 = 0), so target_1 = a_1 ⊕ b_1 = 0
     happens to equal sum_1 = 0. -/
 example :
@@ -159,7 +159,7 @@ example :
   | 1, _ => refine ⟨?_, ?_, ?_⟩ <;> decide
   | _ + 2, h => omega
 
-/-- **Decide-witness on (n=3, a=3, b=1)** (Iter 183). Multi-bit
+/-- **Decide-witness on (n=3, a=3, b=1)**. Multi-bit
     carry propagation. 3+1 = 4 = 100. Invariant predicts:
     target_0 = a_0 ⊕ b_0 = 0, target_1 = a_1 ⊕ b_1 = 1,
     target_2 = a_2 ⊕ b_2 = 0. Sum bits: 0, 0, 1. So target_1 differs

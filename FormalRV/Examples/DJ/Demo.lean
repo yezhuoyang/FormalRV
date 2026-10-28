@@ -33,7 +33,7 @@ def constantEnv : VarEnv := [("n", 3), ("a", 0), ("rec", 4)]
 def djBalancedInst : Circ := Circ.instantiate exerciseGadgets [] 64 balancedEnv dj
 def djConstantInst : Circ := Circ.instantiate exerciseGadgets [] 64 constantEnv dj
 
-/-! ## Regression guards — untrusted evaluator, NOT proofs -/
+/-! ## Regression guards — untrusted evaluator, not proofs -/
 
 #guard rep "DJ: calls well-formed" (dj.callsWellFormed exerciseGadgets)
 #guard rep "DJ: well-scoped" (dj.wellScoped ["n", "a", "rec"] [])

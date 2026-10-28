@@ -89,7 +89,7 @@ theorem rsa2048_head_to_head :
   · unfold toffoliCount structToffoliCount structPerLookup lookupAdditionCount perLookupToffoli
     norm_num
 
-/-! ## The structural `ℚ` total IS the actual `EGate.toffoli` (cast), at RSA-2048.
+/-! ## The structural `ℚ` total is the actual `EGate.toffoli` (cast), at RSA-2048.
 
 The composed `EGate` `WindowedComposed.modExp` with `numMults·2·numWin = 503808` lookup-additions,
 window `w = 10`, adder width `bits = 2048`, has Toffoli count exactly `2 578 993 152` — i.e. the

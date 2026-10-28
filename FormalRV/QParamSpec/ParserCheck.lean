@@ -298,7 +298,7 @@ program[q: n + 4, c: 4]:
   expect "when c[0] with no measure" "  when c[0]:\n    X(1)\n" "slotReadBeforeWrite"
   -- FIRST COME, FIRST SERVE: slots must be consecutive in time order.  The second fixture does
   -- NOT reach `slotOutOfOrder` — its head slot is the closed `1`, so `slotsDoNotStartAtZero` (an
-  -- earlier clause) fires.  The comment here used to claim otherwise; the tag is measured.
+  -- earlier clause) fires.  The tag is measured.
   expect "slots skip (0 then 2)" "  measure 0 -> c[0]\n  measure 1 -> c[2]\n" "slotOutOfOrder"
   expect "slots descend (1 then 0)" "  measure 0 -> c[1]\n  measure 1 -> c[0]\n"
     "slotsDoNotStartAtZero"
@@ -543,12 +543,12 @@ WIDTH is what makes both possible: a call opens `[base, base + width)` where `wi
 own `c:` with its record-base parameter set to `0`, so a read is tested against a REGION and not
 merely against a shared `+` spine.
 
-  (A) A CALL OPENS A BAND.  (A1) is the feed-forward that used to be impossible; (A2) shows a read
-      outside every opened band is still refused; (A3) shows the walk is still in EXECUTION ORDER —
-      the band test did not become order-blind; (A4) is a read PAST THE END of a band it shares a
+  (A) A CALL OPENS A BAND.  (A1) is the feed-forward a call enables; (A2) shows a read outside
+      every opened band is refused; (A3) shows the walk is in EXECUTION ORDER — the band test is
+      not order-blind; (A4) is a read PAST THE END of a band it shares a
       base with, which a spine-only test could not refuse and a WIDTH can; (A5)/(A6) are the
       off-by-one pair INSIDE and just outside a four-slot band; (A7) is a callee based at a
-      DIFFERENT formal; (A8) pins that a doubly-written slot is still `slotWrittenTwice`.
+      DIFFERENT formal; (A8) pins that a doubly-written slot is `slotWrittenTwice`.
   (B) A CONSUMER.  A gadget whose record band is based at a formal it never writes is handed that
       band by its CALLER.  (B1) is `ventCorrectAt`'s exact shape; (B2)/(B3) are the two ways the
       seed is withheld — no caller (a `program`), and no formal to inherit (a literal base).
@@ -900,7 +900,7 @@ its spec present** — a refusal that also killed the legal placement would be a
   IO.println s!"  ✓ the same block AFTER `program[` → accepted, {nLegal} spec read"
   IO.println "═══ header spec: 1 refusal + 1 attributable accept ═══"
 
-/-! ## §15 `define` — the column this reader no longer owns, and the safety net that makes
+/-! ## §15 `define` — the column this reader does not parse, and the safety net that makes
     that sound
 
 This reader does not parse `define` bodies; `FormalRV/QParamSpec/QParamParser.lean` reads them in
@@ -914,13 +914,12 @@ What is controlled below:
        `sqrt`, and wrapped over several physical lines;
   (S2) the other reader actually reads them — same source, `defenv` with the right names/arities.
        Without (S2), (S1) is a control for a hole.
-  (S3) the safety net.  `requires` is the one spec line this reader still parses, so it is the
-       one place a skipped `define` could be misread.  A `requires` calling one is refused
-       (`specDefineNotRead`) rather than expanded to the `#define` placeholder — whose
-       `GExpr.eval` is `getD 0`, i.e. a silently-zero clause.  Removing the `allNames` arm in
-       `resolveCall` turns this control red.
-  (S4) a name nothing declares is still `specDefineUnknown`, so (S3) is attributable to the
-       declared-but-unread case and not to "any unknown call".
+  (S3) the safety net.  `requires` is the one spec line this reader parses, so it is the one
+       place a `define` call could be misread.  A `requires` calling a DECLARED `define` is
+       accepted and the call is EXPANDED, not read as the `#define` placeholder — whose
+       `GExpr.eval` is `getD 0`, i.e. a silently-zero clause; (S3b) shows the expansion is real.
+  (S4) a name nothing declares is `specDefineUnknown`, so (S3) is attributable to the
+       declaration and not to "any unknown call".
   (S5) §9.3 is untouched: a spec function in a program body is still refused.
   (S6) a wrapped `resource` line is accepted.
 
@@ -957,12 +956,9 @@ private def corpusDefines : String :=
   -- (S1b) `amps` too — it gates §5's function-valued `define f(…)(x)`
   expect "an `amps` header"
     "amps α" "spec program:\n  requires  0 < n\n" "accepted"
-  -- (S3) THE SAFETY NET, REAIMED.  It used to demand `specDefineNotRead` — a refusal for
-  --   "declared here, NOT read here".  This reader NOW READS the `define` column and EXPANDS
-  --   the call, so that clause can no longer fire and its constructor no longer exists; the
-  --   control was asserting a guarantee the design had deliberately replaced.  The guarantee
-  --   that matters is unchanged in spirit: the call must not be silently read as 0.  So the
-  --   expectation is ACCEPTANCE, and (S3b) below shows the expansion is REAL.
+  -- (S3) THE SAFETY NET.  This reader EXPANDS a call to a declared `define`, so the call is
+  --   not silently read as 0: the expectation is ACCEPTANCE, and (S3b) below shows the expansion
+  --   is REAL.
   expect "a `requires` calling a DECLARED `define`"
     corpusDefines "spec program:\n  requires  0 < popCountBelow(n, m)\n" "accepted"
   -- (S4) …and a name nothing declares is still the OTHER refusal, so (S3) is attributable

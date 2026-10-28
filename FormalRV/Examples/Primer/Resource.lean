@@ -107,7 +107,7 @@ theorem popCountBelow_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
   popCountBelow_app_eval_gen pGD rfl rfl F c A B nv xv hA hB
 
 
-/-! ## §1 `probe` — the leaf with NO parameters
+/-! ## §1 `probe` — the leaf with no parameters
 
 A LEAF's cost is `rfl`: the body is one `CX`, so `elabAt` yields a closed term and `Circ.cost?`
 folds it to a numeral at ANY fuel `F + 2`.  THE FUEL IS `F + 2`, NOT THE NUMERAL `2` — a caller
@@ -167,7 +167,7 @@ theorem probe_refutes_two (F : Nat) (c : Ctx) :
   probe_refutes_a_wrong_clifford F c { cliff := 2 } (by decide)
 
 
-/-! ## §2 `kickbackCX` — the leaf, PARAMETRIC in both wires
+/-! ## §2 `kickbackCX` — the leaf, parametric in both wires
 
 `ctl` and `tgt` are universally quantified in the cost statement: they are WIRE INDICES and the
 cost walk never reads them.  That is the whole content of "a CNOT costs one Clifford wherever it
@@ -418,7 +418,7 @@ theorem MAJ_refutes_toffoli_zero (F : Nat) (c : Ctx) :
   MAJ_refutes_a_wrong_toffoli F c { t := 7, toff := 0, cliff := 2 } (by decide)
 
 
-/-! ## §6 `mz` — the MEASURING row
+/-! ## §6 `mz` — the measuring row
 
 THE `meas` KEY IS REAL HERE.  The body is `measure q0 ↦ c[cb]` then `when c[cb]: X(q0)`, and
 `Circ.costN?`'s `.cif` arm at `n = 0` prices the BODY UNCONDITIONALLY (`GateLang.lean:2017`) — so
@@ -563,7 +563,7 @@ theorem nparH_refutes_one_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK nparHR pGD F c { cliff := 1 } :=
   nparH_refutes_a_wrong_clifford F c 4 hn { cliff := 1 } (by decide)
 
-/-! ### §7b `hLayerCollapsed` — the SAME cost at a COLLAPSED wire
+/-! ### §7b `hLayerCollapsed` — the same cost at a collapsed wire
 
 The leaf is `H(base)` — the loop index is NOT in the wire, so all `n` gates hit the same qubit.
 The cost is still `n`, and `nparH_cost`/`hLayerCollapsed_cost` differing in nothing but the leaf's
@@ -1086,26 +1086,26 @@ theorem rungCell_refutes_a_wrong_t_at_zero (F : Nat) (c : Ctx)
   rw [← toI_of_natCast_eq (m := 2) h2] at h1
   exact hne (by exact_mod_cast h1)
 
-/-- INHABITED, AND `3` IS THE INTERESTING WRONG NUMBER — it is the OLD `.prog` line, and what
-    `rzCtrlCost`'s three-rotation census charges.  The corrected row REFUSES it. -/
+/-- INHABITED, AND `3` IS THE INTERESTING WRONG NUMBER — it is what `rzCtrlCost`'s
+    three-rotation census charges, and the row REFUSES it. -/
 theorem rungCell_refutes_the_old_three_rotation_row (F : Nat) (c : Ctx) (K : Nat)
     (hk : c.lookupVar "k" = (((K + 1) : ℕ) : ℂ)) :
     ¬ specCostOK rungCellR pGD F c { t := 0, toff := 0, cliff := 2, rot := 3, meas := 0 } :=
   rungCell_refutes_a_wrong_rot F c K hk _ (by decide)
 
-/-- INHABITED AT `k = 0` — the old line's `t: 3` is refused too. -/
+/-- INHABITED AT `k = 0` — `t: 3` is refused too. -/
 theorem rungCell_refutes_the_old_three_t_row (F : Nat) (c : Ctx)
     (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) :
     ¬ specCostOK rungCellR pGD F c { t := 3, toff := 0, cliff := 2, rot := 0, meas := 0 } :=
   rungCell_refutes_a_wrong_t_at_zero F c hk _ (by decide)
 
-/-! ### §9b Why the old line was wrong under its own defence -/
+/-! ### §9b Why `t: 3, rot: 3` is wrong under its own defence -/
 
-/-- **THE RETRACTION, AS ARITHMETIC.**  The three ABC `app1`s carry the HALVED angle, index
+/-- **The double count, as arithmetic.**  The three ABC `app1`s carry the HALVED angle, index
     `(k+1)+1 = k+2`; at `k = 0` that is index `2`, which `rzCost` classifies as `T`.  So even the
-    THREE-rotation emission model puts `t = 3` and `rot = 0` at `k = 0`.  The old line declared
-    `t: 3` AND `rot: 3` there — `3 + 3 = 6` rotation-class leaves charged for a term whose census
-    is `3`.  **No model in this tree produces `6`.** -/
+    THREE-rotation emission model puts `t = 3` and `rot = 0` at `k = 0`.  A row declaring `t: 3` AND
+    `rot: 3` there charges `3 + 3 = 6` rotation-class leaves for a term whose census is `3`.  **No
+    model in this tree produces `6`.** -/
 theorem the_old_line_double_counted_at_k_zero :
     3 * (rzCost 2).t = 3 ∧ 3 * (rzCost 2).rot = 0
       ∧ 3 * (rzCost 5).rot = 3 ∧ 3 * (rzCost 5).t = 0

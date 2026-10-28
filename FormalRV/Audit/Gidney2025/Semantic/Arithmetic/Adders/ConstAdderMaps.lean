@@ -220,7 +220,7 @@ theorem cB2_state (m P y : Nat) (flag : Bool) (hy : y < 2 ^ (m + 2)) :
             simp only [if_pos]
             conv_lhs => rw [Nat.add_mod, Nat.mod_mod_of_dvd _ (dvd_refl _), ← Nat.add_mod]]
 
-/-! ## §5 LOCALITY — the two maps have DIFFERENT widths, so each is read on its own band
+/-! ## §5 Locality — the two maps have different widths, so each is read on its own band
 
 `cB2`'s band must reach the FLAG (`3*m+8`, not `3*(m+2)`), because the masked prep READS wire
 `3*(m+2)+1`.  That is the whole difference from `cB1`, and the reason `Ptw` is the wrong notion
@@ -329,7 +329,7 @@ theorem Frm_cB2 (m P : Nat) : Frm (3 * m + 8) (cB2 m P) := by
     (Frm_comp (3 * m + 8) (Gate.applyNat (cP2 m P)) (cV2 m) (Frm_prep2 m P) (Frm_cV2 m))
     (Frm_prep2 m P)
 
-/-! ## §6 THE BIT SPLIT — the one piece of `Nat` arithmetic the join needs
+/-! ## §6 The bit split — the one piece of `Nat` arithmetic the join needs
 
 Both `l2sub`/`l2fix` and `u2borrow`/`u2add` have the shape `(high part) + (low part mod 2^k)`, so
 reading a bit of any of them is a case split at `k`. -/

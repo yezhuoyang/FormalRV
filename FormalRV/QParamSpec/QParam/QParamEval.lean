@@ -16,7 +16,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.QParamSpec
 
-/-! ## §1 THE ARMS, NAMED — a `simp` set that stops at `Σ` -/
+/-! ## §1 The arms, named — a `simp` set that stops at `Σ` -/
 
 theorem evalF_add' (de : DefEnv) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de 64 c (.add a b) = SExpr.evalF de 64 c a + SExpr.evalF de 64 c b := by
@@ -208,17 +208,17 @@ theorem toI_intCast (z : ℤ) : toI ((z : ℂ)) = z := by
 theorem toI_of_natCast_eq {z : ℂ} {m : ℕ} (h : z = ((m : ℕ) : ℂ)) : (m : ℤ) = toI z := by
   rw [h, toI_natCast]
 
-/-! ## §3 THE POPCOUNT — the one spec function every lane inlines
+/-! ## §3 The popcount — the one spec function every lane inlines
 
 BOTH DJ AND GROVER NEED IT, AND BOTH DESIGN-CORPUS FILES DECLARE IT AS A `define`
-(`popCountBelow` in `FormalRV/QParamSpec/QParam/primer.prog`, `zeroBits` in `FormalRV/QParamSpec/QParam/Grover.prog`).  Neither can
+(`popCountBelow` in `FormalRV/Examples/Primer/primer.prog`, `zeroBits` in `FormalRV/Examples/Grover/Grover.prog`).  Neither can
 be used as declared: `zeroBits` is RECURSIVE, hence fuel-bounded, and `popCountBelow` reaches DJ
 only through `use primer.prog`, which is NOT file inclusion — the reader has no such mechanism,
 so the name would resolve to nothing and evaluate to `0`.  Both lanes therefore inline
 `Σ i < n . (x >> i) % 2`, and this section is the proof that the inlining is the same function. -/
 
 /-- The popcount of the low `n` bits, as the tree's own `List.filter` count.
-    `FormalRV/QParamSpec/DJ.lean`'s `popCountBelow n a` is this with the arguments SWAPPED. -/
+    `FormalRV/Examples/DJ/GadgetSpec.lean`'s `popCountBelow n a` is this with the arguments SWAPPED. -/
 def popCount (s n : Nat) : Nat := ((List.range n).filter (fun i => s.testBit i)).length
 
 theorem popCount_succ (s m : Nat) :
@@ -346,13 +346,12 @@ theorem evalF_pow_two_var (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (e : Na
 
 /-! ## §5 The ℕ bridges for `+`, `−`, `·` and `//`
 
-**`//` WAS THE ONE MISSING ARM, AND IT GATED A WHOLE LANE.**  `SExpr.evalF` is ℂ-valued and
-`.fdiv` lands in `Int.fdiv`, so until now every `resource` entry that reached an integer division
-had no route back to the ℕ a `Cost` field lives in.  `evalF_shr_nat` covered the `2^i` special case
-only.  `FormalRV/Audit/GidneyEkera2021/ResourceProof.lean` §9 named this as *"the single rail hole
-that gates this lane"*: `pieceCount(bits, gSep) = ceilDiv(bits, gSep) = (bits + gSep − 1)//gSep`
-sits inside `regWidth`, and `regWidth` sits inside `readout`, `gLaRunwayAt`, `gModExpIdealLoaded`
-and `ge2021Ideal` alike.
+**`//` needs its own arm, and a whole lane depends on it.**  `SExpr.evalF` is ℂ-valued and
+`.fdiv` lands in `Int.fdiv`, so without `evalF_fdiv_nat` a `resource` entry that reaches an integer
+division has no route back to the ℕ a `Cost` field lives in.  `evalF_shr_nat` covers the `2^i`
+special case only.  In `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean`
+`pieceCount(bits, gSep) = ceilDiv(bits, gSep) = (bits + gSep − 1)//gSep` sits inside `regWidth`,
+and `regWidth` sits inside `readout`, `gLaRunwayAt`, `gModExpIdealLoaded` and `ge2021Ideal` alike.
 
 These are stated at ARBITRARY sub-expressions with their ℕ values as hypotheses, not at `.var`s,
 so they COMPOSE: the value of a nested `define` call is fed in as `ha`/`hb` and the same four

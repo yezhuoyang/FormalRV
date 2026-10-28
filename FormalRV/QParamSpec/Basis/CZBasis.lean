@@ -87,7 +87,7 @@ theorem f_to_vec_cz (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hne : a ≠ b
   cases hfa' : f a <;> cases hfb' : f b <;>
     simp [Complex.I_mul_I, Complex.ext_iff]
 
-/-! ## §2 THE MASKED CELL — a `CZ` that is PRESENT ONLY IF a classical table bit is set
+/-! ## §2 The masked cell — a `CZ` that is present only if a classical table bit is set
 
 The mask is resolved at ELABORATION time (`Circ.ite` on a `GPred`, `Elab.elab_ite`), so the
 absent case is a genuinely empty `Com.cskip` and not a controlled anything.  That is what keeps the

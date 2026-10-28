@@ -79,7 +79,7 @@ theorem lowersTo_band {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (envL : VarEnv)
       rw [FormalRV.QParam.unrollAsc_succ]
       exact lowersTo_seq ih (hcell k)
 
-/-! ## §2. `bandMat` and `maskMat` ARE `UBand`s of gate matrices -/
+/-! ## §2. `bandMat` and `maskMat` are `UBand`s of gate matrices -/
 
 theorem bandMat_eq_UBand (dim base : Nat) :
     ∀ n, bandMat dim base n
@@ -257,9 +257,8 @@ theorem lowersTo_groverDiffusion {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env
 every matrix in the product is extracted from `Circ.toBaseCom`'s own output by the shipped
 `comUnitary`.  §6.2 is the L1 CONSEQUENCE and inherits L1's one residual, `BandSpan`. -/
 
-/-- **§6.1 — THE THIRD, UNCLAIMED GAP OF `GroverIterate.lean`, CLOSED.**
-    `GroverIterate.lean` §6 residual 3: "nothing here says the PROGRAM's lowering IS these
-    matrices."  This says exactly that, with NO hypothesis about the matrices:
+/-- **§6.1 — the program's lowering is these matrices.**  This says exactly that, with NO
+    hypothesis about the matrices:
 
     * the program's OWN loop body `groverOracle ⨾ groverDiffusion` lowers to a measurement-free
       `BaseCom C`, and the shipped `comUnitary` extracts `U` from it;

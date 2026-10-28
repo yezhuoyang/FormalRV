@@ -201,11 +201,11 @@ theorem gidney_classical_action_unprovable_at_1_plus_1 :
   revert h1
   decide
 
-/-- **Decide-witness for full reverse on (n=2, a=1, b=1)** (Iter 191).
+/-- **Decide-witness for full reverse on (n=2, a=1, b=1)**.
     Confirms that applying the reverse cascade to the post-final-CX
-    state of (1+1) restores `target_1 = 1 = sum_1`, fixing the
-    Iter 182 counterexample. The reverse cascade DOES compute the
-    sum bits — Iter 106's older comment was wrong. -/
+    state of (1+1) restores `target_1 = 1 = sum_1`, resolving the
+    counterexample above. The reverse cascade does compute the
+    sum bits. -/
 example :
     let post := gidney_full_reverse_post_state 2
                   (gidney_final_cx_cascade_post_state 2
@@ -213,7 +213,7 @@ example :
     post (target_idx 0) = adder_sum_bit_classical 1 1 0
     ∧ post (target_idx 1) = adder_sum_bit_classical 1 1 1 := by decide
 
-/-- **Decide-witness on (n=3, a=3, b=1)** (Iter 191). Multi-bit. -/
+/-- **Decide-witness on (n=3, a=3, b=1)**. Multi-bit. -/
 example :
     let post := gidney_full_reverse_post_state 3
                   (gidney_final_cx_cascade_post_state 3
@@ -388,7 +388,7 @@ theorem gidney_first_bit_reverse_preserves
         h_t1, h_c0]
 
 /-- **Decide-witness for `gidney_first_bit_reverse_preserves` on
-    (a=1, b=1)** (Iter 193). Validates the lemma statement holds
+    (a=1, b=1)**. Validates the lemma statement holds
     for the post-forward+final-CX state of the (1+1) instance. -/
 example :
     let f := gidney_final_cx_cascade_post_state 2
@@ -401,7 +401,7 @@ example :
               (Adder.carry false 1 (1 : Nat).testBit (1 : Nat).testBit) := by
   decide
 
-/-- **Decide-witness on (a=3, b=1) at n=3** (Iter 193). Multi-bit. -/
+/-- **Decide-witness on (a=3, b=1) at n=3**. Multi-bit. -/
 example :
     let f := gidney_final_cx_cascade_post_state 3
               (gidney_forward_faithful_full_post_state 3 (adder_input_F 3 3 1))
@@ -413,8 +413,8 @@ example :
               (Adder.carry false 1 (3 : Nat).testBit (1 : Nat).testBit) := by
   decide
 
-/-- **Decide-witness on (n=2, a=1, b=1)** (Iter 197). Validates the
-    richer Iter 197 invariant on the Iter 182 counterexample case. -/
+/-- **Decide-witness on (n=2, a=1, b=1)**. Validates the
+    `post_full_reverse_invariant` on the counterexample case above. -/
 example :
     Gidney.post_full_reverse_invariant 2 1 1
       (gidney_full_reverse_post_state 2
@@ -426,7 +426,7 @@ example :
   | 1, _ => refine ⟨?_, ?_⟩ <;> decide
   | _ + 2, h => omega
 
-/-- **Decide-witness on (n=3, a=3, b=1)** (Iter 197). Multi-bit. -/
+/-- **Decide-witness on (n=3, a=3, b=1)**. Multi-bit. -/
 example :
     Gidney.post_full_reverse_invariant 3 3 1
       (gidney_full_reverse_post_state 3
@@ -440,9 +440,9 @@ example :
   | _ + 3, h => omega
 
 /-- **Smoke decide-witness at k=n=2, (a,b) = (1,1)** (the
-    Iter 182 counterexample case). When the step index equals
+    counterexample case above). When the step index equals
     the register width, the predicate covers every j and matches
-    the witnessed `post_full_reverse_invariant` at line 4615. -/
+    the witnessed `post_full_reverse_invariant` above. -/
 example :
     Gidney.reverse_step_invariant 2 2 1 1
       (gidney_full_reverse_post_state 2

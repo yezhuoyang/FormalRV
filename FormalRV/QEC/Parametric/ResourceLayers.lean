@@ -81,7 +81,7 @@ def ppmRes : PPMProg → PPMRes
   | []     => PPMRes.zero
   | s :: p => PPMRes.add (stmtRes s) (ppmRes p)
 
-/-! ## §2. L1 CROSS-CHECKS — the independent walk agrees with the repo's counters.
+/-! ## §2. L1 cross-checks — the independent walk agrees with the repo's counters.
 
 Each is a separate induction. If either walk were wrong these would fail. -/
 
@@ -152,7 +152,7 @@ theorem compiled_cczStates_matches (S : RoutingSpec) (d mb : Nat) (p : PPMProg) 
              = (stmtRes st).cczStates + (ppmRes t).cczStates
       rw [ih, stmtCczStates_eq]
 
-/-! ## §3. L1 → COMPILER: the seam count is the measurement + magic count.
+/-! ## §3. L1 → compiler: the seam count is the measurement + magic count.
 
 This is the bridge between the PPM-layer tally and `SurgeryFlat`'s seam tally: every measurement
 opens one seam, every `useT` one, every `useCCZ` three.  Proving it links two independently written
@@ -186,7 +186,7 @@ theorem T_not_counted_as_ccz :
       ∧ (ppmRes [PPMStmt.useT 0]).cczStates = 0 :=
   ⟨rfl, rfl⟩
 
-/-! ## §5. L2 — the PHYSICAL layer: virtual gate counts.
+/-! ## §5. L2 — the physical layer: virtual gate counts.
 
 The compiled program's physical cost is `rounds × (per-round cost of the merged code)`.  The
 per-round structure is a MODELLING INPUT (the repo has no d-proportional seam, so the true merged

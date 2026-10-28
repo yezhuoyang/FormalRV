@@ -127,7 +127,7 @@ theorem vAll_eq_unitary_off_carry (j : Nat) (f : Nat → Bool) (q : Nat)
   rw [vAll_is_measured_reverse_of_the_invariant_state j f, measured_reverse_eq_applyNat]
   exact gidneyMeasFullReverse_rt j _ q hq
 
-/-! ## §L. LOCALITY — the band `[0, 3(j+2))` is the whole footprint
+/-! ## §L. Locality — the band `[0, 3(j+2))` is the whole footprint
 
 Two properties, both needed and neither implying the other:
 * `Frm B F` — `F` fixes every index `≥ B`.  This IS `measAdder_S`'s frame clause.

@@ -354,7 +354,7 @@ theorem bodyCom_pure (an ct ad : Nat) (x : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ) :
           (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
   rw [cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, hb]
 
-/-! ## THE BLOCK RUN — two equal-weight branches differing by an `X` on the record -/
+/-! ## The block run — two equal-weight branches differing by an `X` on the record -/
 
 theorem block_run (an ct ad tg r : Nat)
     (han : an < 10) (hct : ct < 10) (had : ad < 10) (htg : tg < 10) (hr : r < 10)

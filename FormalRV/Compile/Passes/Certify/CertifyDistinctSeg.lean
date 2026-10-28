@@ -3,8 +3,6 @@ import FormalRV.Compile.Passes.Certify.CertifyDistinctM
 /-!
 # The syntactic model test for a register of segments
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §4 (Stage F).
-
 `SegLay` is the placement of homogeneous segments (a family, one code, `count` blocks, a physical
 offset) and one ancilla register past them, abstractly: only the offsets, the bounds and the
 separation of distinct families are used.  `distinctBS` reads the target and the segment table

@@ -39,10 +39,7 @@ others are not, so the state is genuinely changed whenever the outcome is `b = t
    §3 is pure linearity.  But it is what makes `f ↦ f[q := b]` injective on the support, hence what
    rules out two branches colliding and interfering.  It is a property of the circuit at that point
    (concretely: "the wraparound qubit really is the borrow bit"), and it must be proved for each
-   release site.  `.recycle_design/validate_g25_vent_phase.py` checks the consequence exactly — the
-   outcome distribution of every measurement is uniform to machine precision at four
-   configurations, which holds iff the measured register is such a function — but numerics are
-   evidence, not proof.
+   release site.
 3. Anything about `Circ`.  Nothing below mentions it.
 -/
 
@@ -78,7 +75,7 @@ theorem release_branch_basis (dim q : Nat) (hq : q < dim) (b : Bool) (f : Nat �
   · rw [h0, h1]
     cases f q <;> simp [sgn, relAmp]
 
-/-! ## §2. THE SIGN IS REAL — two statements, and the difference between them matters
+/-! ## §2. The sign is real — two statements, and the difference between them matters
 
 A first attempt here took the two branches to be `f[q:=0]` and `f[q:=1]` — the same state apart
 from the released wire — and claimed the release "maps their sum to their difference".  It does
@@ -119,7 +116,7 @@ theorem release_sign_is_a_relative_phase (dim q : Nat) (hq : q < dim) (y0 y1 : N
     release_branch_basis dim q hq true, h0, h1]
   simp [sgn, sub_eq_add_neg]
 
-/-! ## §3. TRANSPORT TO A SUPERPOSITION — pure linearity, no hypothesis
+/-! ## §3. Transport to a superposition — pure linearity, no hypothesis
 
 This is the statement the vent has to cancel.  Each branch picks up its OWN `(-1)^(b ∧ x i q)`, so
 on outcome `b = true` the release introduces a genuine RELATIVE phase between the branches whose
@@ -134,7 +131,7 @@ theorem release_branch_superposition {ι : Type} (dim q : Nat) (hq : q < dim) (b
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [Matrix.mul_smul, Matrix.mul_smul, release_branch_basis dim q hq b, smul_smul, mul_comm]
 
-/-! ## §4. THE CANCELLATION SHAPE — and the obligation it isolates
+/-! ## §4. The cancellation shape — and the obligation it isolates
 
 The paper's vent discharge is a phase lookup, `qpu.z(V[Q_addr])`, applied at some later point.  By
 `SignedBasisAction.signed_seq` a later diagonal correction with sign `τ` composes by XOR.  So the

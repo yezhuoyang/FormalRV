@@ -62,7 +62,7 @@ noncomputable def ctxAtL (jy : Nat) (g : ℕ → ℂ) : Ctx :=
   { (ctxL.withVar "y" ((jy : Nat) : ℂ)) with
       amps := ("α", g) :: (ctxL.withVar "y" ((jy : Nat) : ℂ)).amps }
 
-/-! ## §2 THE LOWERING — total, pinned, and with NO `.getD` default -/
+/-! ## §2 The lowering — total, pinned, and with no `.getD` default -/
 
 /-- the fuel floor, both sides. -/
 theorem lkup_ground_fuel :
@@ -207,7 +207,7 @@ theorem lookup_row_of_residual (h : lookupResidual) :
     specTriple lkLookupReq lkDefs 64 ctxL 6 lkupC :=
   lookup_row_of_run_bounded lkupC h
 
-/-! ## §6 THE POINT IS LEGAL — every conjunct of `lookup`'s OWN `requires` holds at it
+/-! ## §6 The point is legal — every conjunct of `lookup`'s own `requires` holds at it
 
 `specTriple` does NOT carry the `requires` (it is `SpecBlock.pre`, a separate column), so without
 this section §5 would be a theorem about a point the block may never be run at. -/
@@ -310,7 +310,7 @@ theorem lkup_inVec_separates (g : ℕ → ℂ) (hg : g 0 ≠ 0) : inVecL 0 g ≠
 theorem lkup_inVec_separates_witness : inVecL 0 (fun _ => 1) ≠ inVecL 1 (fun _ => 1) :=
   lkup_inVec_separates _ one_ne_zero
 
-/-! ## §8 THE `define` TABLE, OFF THE PARSE — so `xorLow` can be evaluated in the TARGET:
+/-! ## §8 The `define` table, off the parse — so `xorLow` can be evaluated in the target:
 `find_bit` and `find_xorLow` live beside `lkDefs_names` in `Lookup/Proof.lean`. -/
 
 /-! **A CROSS-CHECK THAT DOES NOT COMPILE, AND WHY** — the analogue of `SegCohD2.outVec_u0_entry`

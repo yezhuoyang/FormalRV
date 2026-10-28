@@ -2,8 +2,8 @@ import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 import FormalRV.Shor.OrderFinding.Eigenstate
 -- NOT reachable from `RowClose`'s chain; acyclic (`QPEAmplitude` imports Mathlib only).
 import FormalRV.QPE.QPEAmplitude
--- Shared band projection and coherent readout algebra; the old theorem names below are
--- compatibility wrappers, so this owner no longer imports the audit hierarchy for them.
+-- Shared band projection and coherent readout algebra; several theorems below are wrappers over
+-- it, so this module does not import the audit hierarchy for them.
 import FormalRV.QParamSpec.Basis.Readout.FourierReadout
 import FormalRV.QParamSpec.QParam.QParamBridge
 
@@ -96,7 +96,7 @@ theorem modexpAcc_eq_pow_revN (m N a : Nat) (hN : 1 < N) (x : Nat) :
 #print axioms modexpAcc_eq_pow_revBitsN
 #print axioms modexpAcc_eq_pow_revN
 
-/-! ## §2 — the fibre of the carried value IS a residue class mod `r`
+/-! ## §2 — the fibre of the carried value is a residue class mod `r`
 
 `modexpAcc_eq_pow_revN` turns the loop's fibre `{x : modexpAcc m N a m x = u}` into
 `{w : a ^ w % N = u}`.  §2 turns THAT into a residue class mod `r`, which is the only shape the
@@ -134,7 +134,7 @@ theorem modexpAcc_fibre_eq_residue_class (m N a r : Nat) (hord : Order a r N) (h
 #print axioms pow_mod_eq_iff_mod_order
 #print axioms modexpAcc_fibre_eq_residue_class
 
-/-! ## §3 — the loop's basis labels are DISTINCT
+/-! ## §3 — the loop's basis labels are distinct
 
 `qftInv_on_the_loop_output` (`RowClose.lean:557`) is an equation between matrices built as a double
 sum of `f_to_vec dim (mcpState m bits · ·)`.  To speak of "the coefficient at control value `z` and
@@ -173,7 +173,7 @@ theorem mcpState_inj (m bits z z' u u' : Nat)
 #print axioms mcpState_agree_inj
 #print axioms mcpState_inj
 
-/-! ## §4 — the orbit indicator IS a `ℤ/r` character sum
+/-! ## §4 — the orbit indicator is a `ℤ/r` character sum
 
 This is the only place `qpe_amp` can enter.  The filtered orbit sum is NOT a `qpe_amp` at any
 parameters — re-indexing it by the orbit gives a PARTIAL geometric sum whose length depends on the
@@ -563,7 +563,7 @@ theorem shorMarginal_eq_avg_qpe_prob
 
 #print axioms shorMarginal_eq_avg_qpe_prob
 
-/-! ## §7 — the record-band Born read of a SUPERPOSITION
+/-! ## §7 — the record-band Born read of a superposition
 
 `bandProj_mul_f_to_vec` (`Audit/TrivialCircuitFailsTheOutcomesColumn.lean:129`) is a
 per-BASIS-STATE keep-or-kill, and the tree has no companion for a coherent sum — `bandReadsProb`
@@ -627,9 +627,8 @@ fibre condition `modexpAcc m N aa m x = modexpAcc m N aa m x₀`.
 
 /-!  ## §8 — step A/step B: the record-band Born read of the coherent post-IQFT state
 
-INSERTION POINT: append this block to `FormalRV/Audit/Textbook/OutcomesOrbit.lean` **immediately
-before** its closing `end FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit`.  It continues §7 and
-uses only names already opened there plus the four `open` lines below.
+This section continues §7 and uses only names already opened there plus the four `open` lines
+below.
 
 §7 gave the two per-pair facts (`bandProj_mul_outerOf`, `trace_outerOf_delta`).  §8 is the
 composition: the Born read of the record band `[rec+m, rec+2m)`, taken AFTER `recLoop` has

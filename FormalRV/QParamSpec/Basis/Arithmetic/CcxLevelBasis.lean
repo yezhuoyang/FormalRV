@@ -201,7 +201,7 @@ theorem ccxLevel_off_is_satisfiable :
     Gate.applyNat (ccxLevel 0 1 3 1 6 1 3) (fun _ => true) 0 = true :=
   ccxLevel_off 0 1 3 1 6 1 (fun _ => true) 0 3 (fun k hk => by omega)
 
-/-! ## §7 THE **CX** LEVEL — the same five facts, one control fewer
+/-! ## §7 The CX level — the same five facts, one control fewer
 
       for lo ≤ r < hi:  CX(ca + cs*r, ta + ts*r)
 
@@ -305,7 +305,7 @@ theorem cxLevel_at_is_satisfiable :
   decide
 
 
-/-! ## §8 THE **X** LEVEL — the same facts with NO control at all
+/-! ## §8 The X level — the same facts with no control at all
 
       for lo ≤ r < hi:  X(ta + ts*r)
 

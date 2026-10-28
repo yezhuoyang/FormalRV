@@ -430,13 +430,11 @@ def emit (pending replaceContracts : Bool) (nm : String) : IO Unit := do
       | .ok back =>
         -- **THE GATE IS THE FIXPOINT `render (parse t) = t`, NOT A TALLY.**
         --
-        -- IT USED TO COMPARE `back.gadgets.length != gs.length` — a GADGET COUNT.  That is
-        --   blind to everything that goes wrong INSIDE a gadget, and something did: `parseCall`
-        --   returned an empty remainder, so a gadget call TRUNCATED its block and every statement
-        --   after it was dropped.  The gadget count stayed exactly right while all FOURTEEN
-        --   artifacts lost lines — `Gidney2025` 1158 → 1000, `Lookup` 138 → 110.  The spec
-        --   column is derived from the PARSED program, so those numbers described a program that
-        --   was not the one on disk.
+        -- A gadget count (`back.gadgets.length != gs.length`) is blind to everything that goes
+        --   wrong INSIDE a gadget: a `parseCall` that returns an empty remainder TRUNCATES the
+        --   block at a gadget call and drops every statement after it, while the gadget count
+        --   stays exactly right.  The spec column is derived from the PARSED program, so its
+        --   numbers would describe a program that is not the one on disk.
         --
         -- The fixpoint needs no second printer and no notion of what a difference MEANS: if the
         --   reader drops it or the printer respells it, the text moves, and the text is checked.
@@ -484,9 +482,9 @@ def selfTest : IO Bool := do
   let nested := QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ sType)
   let sees   := pauli.strayRots.length == 1 && sType.strayRots.length == 1
                 && fine.strayRots.length == 1 && nested.strayRots.length == 1
-  -- `clears` USED TO APPLY `injectT`, A SWEEP OVER AN ALREADY-BUILT TREE.  There is no such
-  --   sweep now: `rotToPPM` is applied at the leaf as the program is emitted, so the check is
-  --   that the RULE clears each angle class, and that it still does so under a loop and a cond.
+  -- `clears` applies the leaf rule, not a sweep over an already-built tree: `rotToPPM` is
+  --   applied at the leaf as the program is emitted, so the check is that the RULE clears each
+  --   angle class, and that it does so under a loop and a cond as well.
   let clears := (rotToPPM (.lit 0) pauliR).strayRots.isEmpty && (rotToPPM (.lit 0) sTypeR).strayRots.isEmpty
                 && (rotToPPM (.lit 0) fineR).strayRots.isEmpty
                 && (QParamPPMAST.forRange "i" (.lit 0) (.var "n")
@@ -509,19 +507,18 @@ def main (args : List String) : IO UInt32 := do
   unless ← selfTest do
     IO.println "⚠ detector self-test FAILED — refusing to emit"
     return 1
-  -- EVERY `.prog` IN THE TREE, not the six this script was originally handed.  A hand-written
-  --   list cannot answer "do all the Examples compile?" -- the ones it omits are the ones that fail.
-  -- ONE LIST, IN `SourceSpecs` BESIDE `srcOf`/`dstOf`.  It used to be written out here AND
-  --   retyped in seven `scripts/Check*.lean`, and every one of those copies had drifted to 14 —
-  --   so `Shor`, `ShorLegacy`, `CainXu2026` and the `9x` ladder were emitted here and checked
-  --   by no gate at all.  Adding a program to `srcOf`/`dstOf` now adds it everywhere.
+  -- EVERY `.prog` IN THE TREE.  A hand-written list cannot answer "do all the Examples
+  --   compile?" -- the ones it omits are the ones that fail.
+  -- ONE LIST, IN `SourceSpecs` BESIDE `srcOf`/`dstOf`, not a copy here and in each checker: a
+  --   retyped copy drifts, and a program missing from a checker's copy is emitted and checked by
+  --   no gate.  Adding a program to `srcOf`/`dstOf` adds it everywhere.
   let allUnits : List String := corpusUnits
   let pending := args.contains "--pending"
   let replaceContracts := args.contains "--replace-contracts"
   let selected := args.filter (fun a => a != "--pending" && a != "--replace-contracts")
   let targets := if selected.isEmpty then allUnits else selected
   -- an unknown name is REFUSED rather than silently emitting nothing — a no-op run that prints
-  --   success is how this corpus went stale twice before.
+  --   success leaves the corpus stale.
   match targets.find? (fun a => !allUnits.contains a) with
   | some bad =>
       IO.eprintln s!"UNKNOWN UNIT `{bad}` — refusing to emit. Known: {allUnits}"

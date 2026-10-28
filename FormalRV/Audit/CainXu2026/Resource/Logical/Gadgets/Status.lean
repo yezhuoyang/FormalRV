@@ -17,7 +17,7 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -49,45 +49,35 @@ artifact's own five-key `resource` block reads to it.  THREE THINGS MUST BE READ
    `Circ.cost?` is `none` until every `.call` is peeled and peeling them SYMBOLICALLY is exactly
    §20's fourteen missing pricing lemmas.  Those fourteen are still missing.
 2. **The SPEC half IS general** — `cainxu2026_R_count_at` holds at any `Ctx` binding the fourteen
-   names, at an ARBITRARY lookup table `T` (no key reads `Tbar` since S2), under five side
+   names, at an ARBITRARY lookup table `T` (no key reads `Tbar`), under five side
    conditions all implied by the
    program's own `requires`.  §20's warning that the numbers were taken at a DEGENERATE `aenv = []`
    is therefore discharged on the spec side and only on the spec side;
-   `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`345` at
-   `T ≡ 0`, `353` at `T ≡ 1`).
-3. **THE POINT IS NOT ADMISSIBLE — §21j SHOWED THE COLUMN WAS *REFUTED* WHERE IT IS, AND §21k
-   RE-WELDS IT WHERE IT IS NOT.**
+   `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`361` at
+   `T ≡ 0`, `369` at `T ≡ 1`).
+3. **The point is not admissible; §21k welds the column at an admissible point.**
    `cainxu2026_point_violates_its_own_requires` proves three conjuncts FALSE there; §21j finds
    **two more** (`1 < ehFactorLow(ehD, N)`, which forces `N` to be an odd COMPOSITE, and
    `cxLayout`'s `addrZone + numWinMul·zoneStride ≤ accBase`, which reads `208 ≤ 100`).  At the
    first ADMISSIBLE point — `bits=4, N=Ninv=9, gSep=pieceLen=4, wExp=1, wMul=2, numMults=3,
-   numWinMul=2, nA=3` — the whole program STILL PRICES by `rfl` (so the old "out of reach"
-   verdict is retracted) and the line and the circuit **DISAGREED**, when §21j was written, on
-   three of the five constrained keys: `t` `2302` vs `2300`, `clifford` `1365` vs `1389`, `rot`
-   `9` vs `2`.  A one-parameter sweep separated that into TWO orthogonal defects — the readout
-   ladder on the `nA` axis (zero at `nA = 1`, `+7` rot at `nA = 3`) and the lookup-addition chain
-   on the `wMul` axis (zero at `wMul = 1`, `−8` clifford per window at `wMul = 2`).  §21h's
-   agreement was therefore an ARTIFACT of a point where BOTH defects vanish.
+   numWinMul=2, nA=3` — the whole program prices by `rfl`; making a point admissible does not
+   need `wMul ≥ 5` or a `2^6`-address QROM.  A one-parameter sweep checks the line against the
+   circuit on two orthogonal axes — the readout ladder on the `nA` axis and the lookup-addition
+   chain on the `wMul` axis — and §21h's point (`nA = 1`, `wMul = 1`) exercises neither.
 
-   ✅ **BOTH DEFECTS WERE ON THE LINE, AND BOTH ARE NOW FIXED IN `CainXu2026.prog`.**  The
-   readout half was a per-trip PRICE error (`3` where `crzCost` charges `2`, plus the `d = 1` site
-   billed under `rot` as well as `t`); the chain half was **the CZ, for the third time in this
-   campaign** — `crzCost 0 = { cliff := 3 }` charged as one in `cliffPPRelease` and in
-   `cliffUnlookup`'s `czUnlookup` term.  The second of those was LATENT at `Tbar ≡ 0` and had to
-   be exercised on purpose (`cliffUnlookup_charges_three_per_CZ`); since S2 the grid is table-free
-   and the term is charged at every point.  The column now HOLDS on all five
-   keys at the admissible point, and §21k ships
-   `cainxu2026_column_is_satisfiable` — the anti-vacuity certificate this row never had, with every
+   `CainXu2026.prog` prices both as the circuit does.  The readout ladder is charged `2` per trip
+   (what `crzCost` charges), with the `d = 1` site billed under `t` only; the chain charges
+   `crzCost 0 = { cliff := 3 }` per CZ in `cliffPPRelease` and in `cliffUnlookup`'s `czUnlookup`
+   term.  That term is invisible at `Tbar ≡ 0` and is exercised on purpose
+   (`cliffUnlookup_charges_three_per_CZ`); the grid is table-free and the term is charged at
+   every point.  The column HOLDS on all five keys at the admissible point, and §21k ships
+   `cainxu2026_column_is_satisfiable` — the anti-vacuity certificate, with every
    `requires` conjunct evaluated numerically and a NONZERO cost including `rot = 2`.
-   ⇒ **the whole-program row is REACHED and CLOSED AT AN ADMISSIBLE POINT**; the residue is again
+   ⇒ **the whole-program row is REACHED and CLOSED AT AN ADMISSIBLE POINT**; the residue is
    exactly §20's fourteen symbolic pricing lemmas.
-   §20's diagnosis that `ladderLen`'s `//`-valued trip count was the hazard is RETRACTED — see
-   `ladderLen_was_never_the_hazard`.  The stale text below is kept only so the older retraction is
-   legible:
-   "Making the point admissible forces `wMul ≥ 5`, hence a `2^6`-address QROM, hence out of reach
-   of `rfl`.  ⇒ **The honest verdict is that the whole-program row is REACHED, not FINISHED.**
+   `ladderLen`'s `//`-valued trip count is not the hazard — see `ladderLen_was_never_the_hazard`.
 
-THE THREE NEW SHAPES, so the next agent knows what is already walked:
+Three shapes these columns introduce:
 * §11 `cxExpMeasure` — a MEASURING cell (`measure ⨾ cif (CX ⨾ X)`), and the first context bound to
   the gadget's own parameters (`numMults`, `wExp`) rather than to `n`.
 * §12 `relocAdder` — the first `⨾` of two gadget CALLS (`Grover.cost_seq`), the first `ite` cell
@@ -129,28 +119,25 @@ THE THREE NEW SHAPES, so the next agent knows what is already walked:
    separately**, so `hcell` instantiates verbatim.  A consolidation that collapses `eenv`/`lenv`
    into one would BREAK §18; that asymmetry is load-bearing and must not be "simplified".
 
-2f. ✅ `mulInPlaceConst` / `cosetPrepFromZero` — **CLOSED, §19**, and item 3's diagnosis below was
-   right about the shape and wrong about the rule.  It said they were "blocked on `ResourceSumOver`
-   at a per-trip context" and named `SpecCost.unrollAscSum` / `resourceSumOver_of_sum_line` as what
-   to consume.  **NEITHER WAS NEEDED.**  `Grover.cost_call_forRange_sum` prices the loop and
-   `QParamEval.evalF_sum_nat` evaluates the line's `Σ`; what was actually missing was that the two
-   sums be shown to have the SAME SUMMAND, which is `evalF_mod_nat` applied pointwise at
-   `(cst·2^i) mod 2^bits` (§19d).  RETRACTED: the "blocked on a per-trip `ResourceSumOver`"
-   reading in item 3.
+2f. ✅ `mulInPlaceConst` / `cosetPrepFromZero` — **CLOSED, §19**, without `ResourceSumOver` at a
+   per-trip context: `SpecCost.unrollAscSum` and `resourceSumOver_of_sum_line` are not needed.
+   `Grover.cost_call_forRange_sum` prices the loop and `QParamEval.evalF_sum_nat` evaluates the
+   line's `Σ`; the two sums have the SAME SUMMAND, which is `evalF_mod_nat` applied pointwise at
+   `(cst·2^i) mod 2^bits` (§19d).
 
-2e. ON THE COLUMNS A PREVIOUS LANE FLAGGED AS DIVERGENT (`qclaInPlace`'s Toffoli column,
-   `qclaOutOfPlace`'s and `qclaInPlace`'s flat Clifford gaps): the `.prog` records that THE CIRCUIT
-   MOVED and the lines did not — `qclaInPlace` is now `mod-2n-sec`'s own ten steps and
-   `qclaOutOfPlace`'s two `qclaInitP` calls now run `1 ≤ i < n`.  Those gaps are recorded as CLOSED
-   on the circuit rail at every `n = 3..64`; this file has not yet re-measured them symbolically.
-3. `mulInPlaceConst`, `cosetPrepFromZero` and the PROGRAM column `cainxu2026` — composites over
+2e. `qclaInPlace`'s Toffoli column and `qclaOutOfPlace`'s and `qclaInPlace`'s flat Clifford
+   columns: the circuit matches the lines — `qclaInPlace` is `mod-2n-sec`'s own ten steps
+   and `qclaOutOfPlace`'s two `qclaInitP` calls run `1 ≤ i < n`.  The `.prog` records them as
+   agreeing on the circuit rail at every `n = 3..64`; this file does not re-measure them
+   symbolically.
+3. `mulInPlaceConst`, `cosetPrepFromZero` and the PROGRAM column `cainxu2026` are composites over
    `Σ`-shaped lines (`cliffMulAccConst`, `cliffLaChain`, `czUnlookup`, …) whose SUMMAND is itself a
-   `define` call over a constant that CHANGES with the index (`(cst*2^i)%2^b`).  These are NOT
-   blocked on the loop rule any more — §13 spends `Grover.cost_call_forRange_sum` and
-   `QParamEval.evalF_sum_nat` on exactly that shape — they are blocked on `relocAdder` being
-   reachable at a MOVING constant, i.e. on `ResourceSumOver` at a per-trip context.
-   `SpecCost.unrollAscSum` (`QParamCompose.lean` §3) is the rule; `Corpus/Rail.lean`'s
-   `resourceSumOver_of_sum_line` is the side condition.  Both exist; consuming them is a lane.
+   `define` call over a constant that CHANGES with the index (`(cst*2^i)%2^b`).  §13 spends
+   `Grover.cost_call_forRange_sum` and `QParamEval.evalF_sum_nat` on exactly that shape; the first
+   two are closed in §19 (item 2f) and `cainxu2026` at one point in §21.
+   `SpecCost.unrollAscSum` (`QParamCompose.lean` §3) and `FormalRV/QParamSpec/Basis/Rail.lean`'s
+   `resourceSumOver_of_sum_line` (`ResourceSumOver` at a per-trip context) exist and are not
+   used by these columns.
 4. The nine carry-tree internals (`qclaPLevel`/`GLevel`/`CLevel` and the six round families) ship with
    **NO `spec` by design** (`ProgramProof.lean` header) — they have no column to prove and are OUT OF
    SCOPE rather than blocked.  Do not invent specs for them.

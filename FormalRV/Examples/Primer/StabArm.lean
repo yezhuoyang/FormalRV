@@ -461,11 +461,11 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
   rw [Matrix.mul_smul, Matrix.smul_mul, add_comm]
 
 
-/-! ## §I The blindness lemmas the corrected `| none =>` arm needs
+/-! ## §I The blindness lemmas the `| none =>` arm needs
 
-✅ The arm itself is no longer here: `resetAt` / `resetChain` / `forgetRest` / `satisfiesKetStab`
-and its two congruences now live in `QParamMeaning.lean` §1c′, and `specTriple`'s `| none =>` line
-IS `satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
+✅ The arm itself is in `QParamMeaning.lean` §1c′: `resetAt` / `resetChain` / `forgetRest` /
+`satisfiesKetStab` and its two congruences live there, and `specTriple`'s `| none =>` line IS
+`satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
 to STATE the obligation but a measuring lane needs in order to DISCHARGE it: that `forgetRest` is
 blind to an `X` on a wire it forgets, wherever that wire sits in the rest-set.
 
@@ -535,7 +535,7 @@ theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (d
   rw [forgetRest_blind_mem dim w _ hmem]
   exact (FormalRV.Framework.BaseCom.c_eval_add _ _ _).symm
 
-/-! ### §I-e THE TWO CONTROLS — the arm must CHANGE something, and must still REFUSE something -/
+/-! ### §I-e the two controls — the arm must change something, and must still refuse something -/
 
 /-- **CONTROL 1 — THE FIX ACTUALLY CHANGES SOMETHING**, at a wire in the MIDDLE of the
     rest-set (`rs = [0,1,2]`, `w = 1`) — the case a head-only rule cannot reach. -/
@@ -581,8 +581,7 @@ theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < di
 
 /-! ## §J `gadgetPaper` — the row, at generic `n`
 
-ONE `qparmspec_def` LINE IS MISSING FROM `FormalRV/QParamSpec/Basis/Primer/Proof.lean` — the
-lane is bound but this block is not.  It is the first line below, verbatim. -/
+The block is bound by the first line below. -/
 
 qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/primer.prog"
   for "gadgetPaper"
@@ -636,7 +635,7 @@ theorem gp_lower_pin2 :
           [] 4 [("d",0),("a",2),("n",2),("cb",3)] 0
       = some (gpChanN 4 0 2 2 3) := rfl
 
-/-! ### §J-b THE PARSE — the basis functions the `assumes` prepares -/
+/-! ### §J-b the parse — the basis functions the `assumes` prepares -/
 
 theorem foldl_setAt_pairs (v : Nat) :
     ∀ (L : List (Nat × Nat)) (f : BasisFn) (w : Nat), (∀ p ∈ L, p.1 ≠ w) →
@@ -800,11 +799,8 @@ came entirely from `Assertion.toVec` PADDING the unnamed record wire with `|0⟩
 demanded full-`dim` equality.  A `Writer` cannot express this block's superposition, so the sound
 writer arm was unreachable by construction too.  Correcting the semantics was forced, not chosen.
 
-**THE NAME MATTERS.**  This was `gadgetPaper_correct` while it was stated against the
-stop-gap `specTripleStabilises`; `survey_basis_rows.py` keys rows on the stem `<block>_correct` and
-does NOT check that the conclusion is a `specTriple`, so carrying the `_correct` name against a
-synonym is exactly how `c8f7ddb1`'s false green happened.  It is `_correct` now because the
-conclusion below really is `specTriple gadgetPaperReq …`.
+**THE NAME MATTERS.**  A `<block>_correct` theorem concludes a `specTriple`, and this one's
+conclusion really is `specTriple gadgetPaperReq …`, not a synonym such as `specTripleStabilises`.
 
 NOTHING HERE EVALUATES AN AMPLITUDE.  `gp_runN` is stated at an arbitrary vector in the ancilla-
 and-record-zero subspace, and the parsed `Σ x < 2^n . α(x) · …` lands in it whatever `α` is —
@@ -953,7 +949,7 @@ theorem gp_strict_arm_is_false (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < d
 
 end FormalRV.QParamSpec.StabArm
 
-/-! ## §L KERNEL GATES — every declaration this file ships, by `#print axioms`. -/
+/-! ## §L Kernel gates — every declaration this file ships, by `#print axioms`. -/
 #print axioms FormalRV.QParamSpec.StabArm.parAt
 #print axioms FormalRV.QParamSpec.StabArm.parAt_update_of_ne
 #print axioms FormalRV.QParamSpec.StabArm.cxU

@@ -66,7 +66,7 @@ theorem mmAcc_zero (N a v u : Nat) (hv : v < N) : (v + a * (u % 2^0)) % N = v :=
 theorem mmAcc_last (N a v u bits : Nat) (hu : u < 2^bits) :
     (v + a * (u % 2^bits)) % N = (v + a * u) % N := by rw [Nat.mod_eq_of_lt hu]
 
-/-! ## §1  the `cAddModN` circuit as ONE label channel on the full window -/
+/-! ## §1  the `cAddModN` circuit as one label channel on the full window -/
 
 /-- the five-statement body of `cAddModN`, as one circuit. -/
 noncomputable def cnCom (dim bits B N C CT FL : Nat) : BaseCom dim :=
@@ -275,7 +275,7 @@ theorem step_cnWin_frame (dim : Nat) (C : BaseCom dim) (π : BasisFn → BasisFn
   · exact ⟨(FL, fl), (mem_cnCells B bits FL CT v 0 fl ct _).2
       (Or.inr (Or.inr (Or.inr (Or.inl rfl)))), hq.symm⟩
 
-/-! ## §6  THE LINK — iteration `k` from the `cAddModN` row -/
+/-! ## §6  The link — iteration `k` from the `cAddModN` row -/
 
 /-- iteration `k` of the loop, on the caller's cells, BY THE `cAddModN` ROW (`cAddModN_from_chain`)
     read through the window `cnWin 2 bits CT_k 1`.  `jd` is the control bit as a number
@@ -365,7 +365,7 @@ theorem cAddModN_link (F : Nat) (cc : Ctx) (dim bits N a k acc u jd : Nat)
     (by rw [hAc]; exact cnCells_consistent 2 bits 1 CT acc 0 false _ hFLout hCTout hne)
     (fun _ => false)
 
-/-! ## §7  THE ROW — `modMulConst` from the `cAddModN` row and the loop rule -/
+/-! ## §7  The row — `modMulConst` from the `cAddModN` row and the loop rule -/
 
 /-- **`modMulConst` FROM THE CHAIN.**  Same block as `modMulConst_correct`, the circuit
     written as the lowered `for` (`mcLoop`); the proof cites `cAddModN_from_chain` once per

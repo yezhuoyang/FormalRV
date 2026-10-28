@@ -57,7 +57,7 @@ theorem modNStepInv_fold (w bits a N numWin y : Nat) (hw : 0 < w)
     exact modNStepInv_step w bits a N numWin y hw hN_pos hN2 n (by omega) _
       hfold_lt _ (ih (by omega))
 
-/-! ## §11. HEADLINE — the per-window mod-N windowed multiplier is correct. -/
+/-! ## §11. Headline — the per-window mod-N windowed multiplier is correct. -/
 
 /-- **HEADLINE — per-window mod-N windowed-multiplier VALUE theorem.**
     The full per-window mod-N circuit (each window doing

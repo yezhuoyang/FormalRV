@@ -48,7 +48,7 @@ abbrev extractionStim (l : Nat) (A : List (List Circ)) (rA nA : Nat) : String :=
 theorem code_n (l : Nat) (A : List (List Circ)) (rA nA : Nat) :
     (code l A rA nA).n = (rA * rA + nA * nA) * l := rfl
 
-/-! ## Semantics for EVERY parameter choice -/
+/-! ## Semantics for every parameter choice -/
 
 theorem family_extraction_measures (l : Nat) (A : List (List Circ)) (rA nA : Nat)
     (h : (code l A rA nA).well_shaped = true) :

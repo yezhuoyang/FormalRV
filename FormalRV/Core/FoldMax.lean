@@ -65,7 +65,7 @@ theorem foldl_congr_fn {α β : Type} (f g : α → β → α) (h : ∀ a b, f a
   | nil => intro a; rfl
   | cons x xs ih => intro a; simp only [List.foldl_cons, h, ih]
 
-/-! ## ANTI-VACUITY — the bound is real, and the hypotheses are load-bearing. -/
+/-! ## Anti-vacuity — the bound is real, and the hypotheses are load-bearing. -/
 
 /-- THE FOLD ACTUALLY REACHES THE BOUND, so the `≤` is not slack in disguise. -/
 theorem foldl_max_le_is_tight :

@@ -168,7 +168,7 @@ def grayWalk (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) :
 def grayLookupReadAt (w : Nat) (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) : Gate :=
   grayWalk pos W T w 0 ulookup_ctrl_idx 0
 
-/-! ## §3. The ENTER conjugation, collapsed.
+/-! ## §3. The enter conjugation, collapsed.
 
 `X a_i ; CCX parent a_i and_i ; X a_i` is a single update on the ladder wire:
 it XORs `parent ∧ ¬a_i` into `and_i` and restores `a_i` (X is an involution).

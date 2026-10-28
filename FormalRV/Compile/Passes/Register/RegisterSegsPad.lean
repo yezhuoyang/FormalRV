@@ -4,8 +4,6 @@ import FormalRV.Compile.Passes.Register.RegisterSegs
 /-!
 # A register of segments with unused logical qubits
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §3.6 (the padded form).
-
 `RegisterSegs` for a family whose `k·c` logical slots are only partly used: segment `s` has
 `count` blocks and `used ≤ k·count` logical qubits, the others in `|0⟩` (`PK`).  The register is
 `opCat` of the segments' `V·PK` (`segMat`), the first segment on the low bits, on `Σ used` logical

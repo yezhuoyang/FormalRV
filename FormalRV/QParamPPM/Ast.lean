@@ -29,19 +29,13 @@ open FormalRV.Descent (GateS)
 
 /-! # The QParamPPM abstract syntax — its one and only home
 
-THIS BLOCK USED TO LIVE IN `Descent/QParamPPM.lean`, AND THAT WAS THE STRUCTURAL DEFECT.
-`QParamPPM/Ast.lean` imported `Descent.CoherentPPM` to obtain its OWN syntax, so the language
-depended on a compiler lane -- which in turn imported `Descent.LowerRotN` (the rival `PPMProgN`
-model) and `Descent.Parametric` (the rival `PPMSym` model), and re-declared a byte-identical copy
-of `ExactShorPPM.lowerFlatN`.  A `.qppm` program could not be spoken about without dragging in two
-other PPM encodings.
+QParamPPM owns the language; a compiler IMPORTS it and TARGETS it, so a `.qppm` program can be
+spoken about without importing a compiler lane or another PPM encoding.  Nothing here mentions a
+compiler, a lowering, or a semantics.
 
-THE ARROW NOW POINTS THE RIGHT WAY: QParamPPM owns the language; a compiler IMPORTS it and
-TARGETS it.  Nothing here mentions a compiler, a lowering, or a semantics.
-
-`RotSym.eval : RotSym → RotN` DELIBERATELY DID NOT MOVE.  It converts a symbolic rotation into
-`LowerRotN`'s ground `RotN` -- a BRIDGE to another model, not syntax of this one.  It stays in
-`Descent/QParamPPM.lean` with the compiler that needs it. -/
+`RotSym.eval : RotSym → RotN` is not here.  It converts a symbolic rotation into `LowerRotN`'s
+ground `RotN` -- a BRIDGE to another model, not syntax of this one -- and lives in
+`FormalRV/Descent/CoherentPPM/Compiler.lean` with the compiler that needs it. -/
 /-! ## §1. The parametric IR.
 
 `QParamPPMAST` is `PPMSym` (`Parametric.lean:40`) with four leaves added.  Its qubit indices are `GExpr`,
@@ -171,11 +165,10 @@ inductive MagicSpecies where
   THE MIDDLE: inserting a constructor shifts the indices of everything after it and a module
   compiled against the older inductive then MISREADS one constructor as its neighbour.
 
-  WHY IT HAD TO EXIST.  `injectT`'s π/4 arm used to emit a `frameC`, which the ground lowering
-  DELETES; the replacement is a measurement gadget, and that gadget consumes a `|Y+>` ancilla.
-  Validated `.recycle_design/validate_ppm_quarter_arm.py` §A: with `|0>` the block is right on
-  4/28 branches, with `|+>` 8/32, with `|Y->` 8/32, with `|Y+>` **32/32**.  The state is not a
-  free choice; it is what makes the gadget the rotation it claims to be.
+  WHY IT EXISTS.  `injectT`'s π/4 arm is a measurement gadget (the ground lowering deletes a
+  `frameC`), and that gadget consumes a `|Y+>` ancilla.  With `|0>` the block is right on 4/28
+  branches, with `|+>` 8/32, with `|Y->` 8/32, with `|Y+>` **32/32**.  The state is not a free
+  choice; it is what makes the gadget the rotation it claims to be.
 
   NOT COUNTED BY `magicCount` -- see `isMagic`. -/
   | yState

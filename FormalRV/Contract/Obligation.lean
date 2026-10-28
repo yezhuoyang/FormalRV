@@ -354,17 +354,15 @@ IR-specific data: `Gate.seq`, `Circ.seq`, `Com.useq` are different
 constructors obeying the same law.  `SeqOp` names the CONSTRUCTOR; `Sequential`
 adds the law relating it to an interpretation.
 
-**Why the split.**  `Additive` used to be stated over `Sequential φ`, so cost
-additivity — a property of the emitted TERM and of nothing else — could not be
-mentioned without first fixing an `Interp`, and therefore a `Cfg` and a state
-space `S`.  The consequence was visible in both instance modules: every
-`…Additive` theorem carried an `inState : Cfg → (Nat → Bool)` parameter that its
-proof (`⟨fun _ _ => rfl⟩`) never used, and `costBound_seq` inherited it.  That is
-the same asymmetry §4/§5 already record — `CostBound`, `LayoutSafe` and
-`SpaceBound` are term properties, not action properties — appearing here as an
-incidental coupling rather than as a design choice.  Splitting `SeqOp` out lets
-the resource column be composed for a whole program with no semantics
-instantiated at all. -/
+**Why the split.**  Cost additivity is a property of the emitted TERM and of
+nothing else.  Stated over `Sequential φ`, it could not be mentioned without first
+fixing an `Interp`, and therefore a `Cfg` and a state space `S`: every
+`…Additive` theorem would carry an `inState : Cfg → (Nat → Bool)` parameter that
+its proof (`⟨fun _ _ => rfl⟩`) never uses, and `costBound_seq` would inherit it.
+That is the same asymmetry §4/§5 record — `CostBound`, `LayoutSafe` and
+`SpaceBound` are term properties, not action properties.  `Additive` is stated
+over `SeqOp`, which lets the resource column be composed for a whole program with
+no semantics instantiated at all. -/
 
 /-- **`SeqOp C`** — the IR's sequencing constructor, as data, with NO
 interpretation attached.  Note the absence of `Cfg`, `S` and `φ`: this is the

@@ -58,7 +58,7 @@ theorem SpecCost.intro {env : VarEnv} {aenv : ArrEnv} {circ : Circ} {b : SpecBlo
     SpecCost env aenv circ b de fuel c :=
   ⟨cost, hprice, hblock⟩
 
-/-! ## §2 THE SIDE CONDITIONS — relations on the parsed BLOCKS
+/-! ## §2 The side conditions — relations on the parsed blocks
 
 These are the only thing a lane supplies.  They mention no circuit and no `Cost`: they are pure
 statements about what three (or two) `resource` lines READ to, so they are discharged by `omega` /
@@ -139,7 +139,7 @@ hypotheses in it. -/
 noncomputable def calleeCtx (de : DefEnv) (f : Nat) (c : Ctx) (d : Defn) (args : List SExpr) : Ctx :=
   { c with vars := (d.params.zip (args.map (fun a => SExpr.evalF de f c a))) ++ c.vars }
 
-/-- the `List`→`Finset` bridge for the answer shape `evalF_sum_nat` hands back.  `Corpus/Rail.lean`'s
+/-- the `List`→`Finset` bridge for the answer shape `evalF_sum_nat` hands back.  `FormalRV/QParamSpec/Basis/Rail.lean`'s
     `foldl_range_add_eq_sum` is the FOLD form of the same bridge and lives DOWNSTREAM of this file,
     so it cannot be reused here; this is the `map`/`sum` form, four lines, not a second rail. -/
 theorem sum_map_range_eq_finset_sum (g : Nat → Nat) : ∀ n : Nat,
@@ -264,7 +264,7 @@ Three inputs, and only the third is the lane's:
 * `h1` — the CELL's parsed block holds of `x k`, read in the trip's own context `cc k`.
 * `hB` — `ResourceSumOver`: the loop's parsed line reads as `∑_{k<m}` the cell's line.  Pure
   `SExpr` arithmetic; for a Draper carry tree this is where the binary-weight identity is spent
-  (`Corpus/Rail.lean` §8b′). -/
+  (`FormalRV/QParamSpec/Basis/Rail.lean` §8b′). -/
 theorem SpecCost.unrollAscSum {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} {B1 B : SpecBlock}
     {de : DefEnv} {fuel : Nat} {c : Ctx} {cc : Nat → Ctx} {x : Nat → Cost} (m : Nat)
     (hcell : ∀ k, Circ.cost? env aenv (g k) = some (x k))
@@ -550,7 +550,7 @@ theorem SpecCost.det {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {x y :
   exact ⟨by exact_mod_cast a2, by exact_mod_cast a1, by exact_mod_cast a3,
          by exact_mod_cast a4, by exact_mod_cast a5⟩
 
-/-! ## §V ANTI-VACUITY — the rules can FAIL
+/-! ## §V Anti-vacuity — the rules can fail
 
 A calculus whose rules hold of everything proves nothing.  `ResourceSum` is a real constraint:
 these exhibit a triple it REJECTS, and one it accepts, so the rejection is attributable to the
@@ -731,7 +731,7 @@ theorem toffL2_value_at_three_widths (F : Nat) (c : Ctx) :
   · rw [toffL2_value F c 7 3 (by norm_num) (by norm_num)]; norm_num [Finset.sum_range_succ]
   · rw [toffL2_value F c 9 4 (by norm_num) (by norm_num)]; norm_num [Finset.sum_range_succ]
 
-/-! ### §Vb′ **THE NEGATIVE CONTROLS** — three, each asserting WHICH detector fires
+/-! ### §Vb′ The negative controls — three, each asserting which detector fires
 
 `a-control-can-be-refused-for-the-wrong-reason-and-look-perfect`: two controls written on this
 campaign were refused for a SYNTAX error and never reached the clause they tested.  Each refusal
@@ -813,7 +813,7 @@ theorem unelaborated_call_satisfies_no_block (env : VarEnv) (aenv : ArrEnv)
   rw [unelaborated_call_refuses_to_price] at hprice
   simp at hprice
 
-/-! ## §S THE **SEMANTIC** SEQUENCE RULE — the one this file did not have
+/-! ## §S The semantic sequence rule — the one this file did not have
 
 **EVERY COMPOSITION RULE ABOVE IS `SpecCost.*`, i.e. the RESOURCE judgment.**  Until now there
 was NO rule for `specTriple` at all, which meant the semantic column could not be composed: a lane
@@ -882,18 +882,15 @@ therefore cannot serve as the PREcondition of the second triple — `h2` is a st
 specific input density matrix, and a writer does not determine one.  Requiring `B1.ensures` to be a
 ket is what makes the chain sound, and it is a real restriction on which gadget specs compose.
 
-**AND `hket` IS NO LONGER ENOUGH — THIS RULE USED TO BE STATED WITHOUT `hblind` AND IS
-UNPROVABLE THAT WAY.**  When `specTriple`'s `| none =>` arm was a full `dim`-wide density equality,
-`h1` PINNED the middle state outright and the chain closed by rewriting with it.  The arm is now
-`satisfiesKetStab` — correct, because the old arm was false of every measuring block — so `h1`
-pins the middle state ONLY UP TO the wires the middle assertion never names.  **`h1` itself
-weakened**, and no congruence recovers what a hypothesis no longer says: at a `C₂` that READS a
-forgotten wire the old rule is not merely unprovable but FALSE.
+**And `hket` is not enough: the rule needs `hblind`.**  `specTriple`'s `| none =>` arm is
+`satisfiesKetStab` (a full `dim`-wide density equality would be false of every measuring block), so
+`h1` pins the middle state ONLY UP TO the wires the middle assertion never names, and no
+congruence recovers what the hypothesis does not say: at a `C₂` that READS a forgotten wire the
+rule without `hblind` is not merely unprovable but FALSE.
 
-So the rule gains an honest hypothesis about `C₂`: it cannot see what the middle assertion
-forgets.  That is `hblind`, and `seqFull` below discharges it for free exactly when the middle
-assertion names every wire — which is precisely what the old rule silently assumed.  The flip
-therefore costs this rule exactly one hypothesis, and makes a hidden assumption visible.
+So the rule has an honest hypothesis about `C₂`: it cannot see what the middle assertion forgets.
+That is `hblind`, and `seqFull` below discharges it for free exactly when the middle assertion
+names every wire.
 
 NOTHING HERE IS LANE-SPECIFIC: `C₁`, `C₂`, the blocks, the environment and the context are all
 arbitrary. The lane supplies the two gadget triples and the three block equations, never a rule. -/
@@ -958,11 +955,9 @@ theorem SpecTriple.seqBlind {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
         | none   => simp only [hpw] at h2 ⊢; rw [hseq]; exact h2
         | some w => simp only [hpw] at h2 ⊢; rw [hseq]; exact h2
 
-/-- **`hblind` IS FREE WHEN THE MIDDLE ASSERTION NAMES EVERY WIRE** — which is precisely what
-    the OLD `SpecTriple.seq` silently assumed.  So the old rule survives verbatim under this side
-    condition, and the correction to the `| none =>` arm costs composition exactly one hypothesis.
-
-    This is the theorem to cite when porting a proof that used to cite `SpecTriple.seq`. -/
+/-- **`hblind` IS FREE WHEN THE MIDDLE ASSERTION NAMES EVERY WIRE.**  Under that side
+    condition (`hfull`) the sequence rule needs no `hblind`, so the `| none =>` arm costs
+    composition exactly one hypothesis. -/
 theorem SpecTriple.seqFull {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {C1 C2 : BaseCom dim}
     (hbnd1 : B.binders = B1.binders)
@@ -971,7 +966,7 @@ theorem SpecTriple.seqFull {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c :
     (hE   : B.ensures = B2.ensures)
     (hmid : B1.ensures = B2.assumes)
     (hket : ∀ m, B1.ensures = some m → Assertion.asWriter m = none)
-    -- the OLD rule's hidden assumption, made visible.
+    -- the middle assertion names every wire.
     (hfull : ∀ m, B1.ensures = some m →
         ∀ c' : Ctx, restWires dim (Ket.wires de fuel c' m.ket) = [])
     (h1 : specTriple B1 de fuel c dim C1)

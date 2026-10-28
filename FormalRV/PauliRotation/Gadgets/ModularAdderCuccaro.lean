@@ -39,7 +39,7 @@ theorem cuccaroModAddRot_denote_3 :
       = seqDenote _ (gateRots (sqir_style_modAddConst_clean_gate 3 5 2)) :=
   gateRotSchedule_denote _ _ (by decide) (Nat.le_refl _)
 
-/-! ## §2. The CONTROLLED modular add-constant (ModMult's per-bit primitive). -/
+/-! ## §2. The controlled modular add-constant (ModMult's per-bit primitive). -/
 
 /-- The controlled Cuccaro-style modular adder as a rotation program. -/
 def cuccaroCtrlModAddRot (bits q_start N c controlIdx flagPos : Nat) : RotProg :=

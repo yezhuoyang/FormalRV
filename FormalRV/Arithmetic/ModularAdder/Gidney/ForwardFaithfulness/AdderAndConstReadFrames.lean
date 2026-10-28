@@ -237,14 +237,15 @@ theorem subConstGate_modAdd_step2_state_eq
 /-! ## Dirty-flag modular add-constant target theorem
 
 With the strong normal-forms `addConstGate_modAdd_step1_state_eq` and
-`subConstGate_modAdd_step2_state_eq` in hand, we can now chain the
+`subConstGate_modAdd_step2_state_eq` in hand, we can chain the
 four-step pipeline and prove decoded target correctness.
 
 Pipeline: `addConstGate (bits+1) c  ;  subConstGate (bits+1) N  ;
 copyTargetHighBitToFlag bits flagIdx  ;  conditionalAddConstGate (bits+1) N flagIdx`.
 
 The OUT-OF-BAND flag bit at `flagIdx` is left DIRTY at the value
-`decide ((x + c) < N)` — flag uncomputation is the next tick's task. -/
+`decide ((x + c) < N)`; flag uncomputation is `flagUncomputeGate_correct`
+(`DirtyFlagWorkspaceAndUncompute.lean`). -/
 
 /-- Bit-level conditional add-back: applied to an
 `update (adder_input_F bits 0 y) flagIdx flag` input (target holds `y`,

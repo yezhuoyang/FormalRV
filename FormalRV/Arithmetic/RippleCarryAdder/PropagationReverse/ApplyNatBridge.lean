@@ -24,7 +24,7 @@ open FormalRV.BQCode
 
 /-! ## `Gate.applyNat` bridge for the Gidney faithful bit-step family
 
-The three existing `gidney_*_correct` theorems (interior, first, last)
+The three `gidney_*_correct` theorems (interior, first, last)
 are stated in the `uc_eval (Gate.toUCom dim _) * f_to_vec dim f
 = f_to_vec dim (post_state f)` form.  The matching `Gate.applyNat`
 identities follow by definitional unfolding alone — they are `rfl`
@@ -32,10 +32,10 @@ proofs.  Their value lies in giving downstream modular-multiplier
 correctness proofs a *Boolean-level* description of the adder that
 needs no matrix/`f_to_vec` machinery.
 
-Together with `Gate.applyNat_oob` (in `BQAlgo/Correctness.lean`) and
+Together with `Gate.applyNat_oob` (in `FormalRV/Arithmetic/Correctness.lean`) and
 `Gate.applyNat_eq_encodeDataZeroAnc_of_data_anc` (in
-`BQAlgo/MCPBridge.lean`), these wrappers complete the route from the
-existing Gidney bit-step corpus to the `MultiplyCircuitProperty`
+`FormalRV/Arithmetic/MCPBridge.lean`), these wrappers complete the route from the
+Gidney bit-step corpus to the `MultiplyCircuitProperty`
 obligation of `f_modmult_circuit_MMI`. -/
 
 /-- `Gate.applyNat` form of `gidney_adder_bit_step_0_correct`.  The
@@ -87,10 +87,14 @@ of the Gidney faithful adder: propagation cascade (`n` faithful interior
 bit-steps), full forward pass (propagation + last-bit step), and final
 CX cascade (`read[i] → target[i]` XOR for `i = 0..n-1`).  The reverse
 half (needed for the full no-measurement adder) follows the same
-pattern; the arithmetic-semantics theorem that connects the chained
+pattern (below).  The arithmetic semantics that connects the chained
 `post_state` to `(read, target, carry) ↦ (read, read+target mod 2^n, 0)`
-is a separate, still-open obligation (Iter 88-89 in the existing
-review). -/
+is separate: for this adder the read and target parts hold
+(`gidney_adder_full_faithful_no_measurement_read_correct`,
+`gidney_adder_full_faithful_no_measurement_target_correct`) and the
+carry part fails (`gidney_adder_full_does_not_clear_carries_in_general`);
+the carry-clearing patched adder satisfies all three
+(`gidney_adder_full_faithful_no_measurement_patched_correct`). -/
 
 /-- `Gate.applyNat` form of the final CX cascade.  The cascade is a
 sequence of `CX(read[i], target[i])` for `i = 0..n-1`; its `applyNat`
@@ -112,7 +116,7 @@ theorem gidney_final_cx_cascade_applyNat :
       rfl
 
 /-- `Gate.applyNat` form of the n-bit Gidney forward propagation
-cascade.  Composes per-bit-step `Gate.applyNat` identities (Tick B)
+cascade.  Composes the per-bit-step `Gate.applyNat` identities (above)
 via the seq case.  Base cases (`n = 0, 1`) and the inductive case all
 reduce to a single rewrite through the recursive identity + the
 per-step wrapper. -/
@@ -189,8 +193,9 @@ example :
         inputF_1_plus_1_tickD) = 1 := by decide
 
 /-- **Carry register is NOT cleared**: after the full faithful
-no-measurement adder, carry = 3 (binary `11`), not 0.  This is the
-open gap that blocks a verified modular adder built on this circuit. -/
+no-measurement adder, carry = 3 (binary `11`), not 0.  This blocks a
+verified modular adder built on this circuit; the modular adder uses the
+carry-clearing patched adder instead. -/
 example :
     gidney_carry_val 2
       (Gate.applyNat (gidney_adder_full_faithful_no_measurement 2)
@@ -198,19 +203,19 @@ example :
 
 /-! ## `Gate.applyNat` wrappers for the Gidney reverse cascade
 
-Mirror of the forward-direction Tick B/C wrappers, lifting the per-bit
+Mirror of the forward-direction wrappers above, lifting the per-bit
 reverse steps and the full reverse cascade into `Gate.applyNat`
 identities.  Each per-step wrapper is `rfl` (the `*_reverse_post_state`
-definitions at Iter 191 are written as exactly the update chains that
+definitions are written as exactly the update chains that
 `Gate.applyNat` produces); the cascade wrappers chain those rfls via
 structural recursion using `rw`.
 
 Combined with `gidney_adder_full_faithful_no_measurement_applyNat`
-below, these connect the existing Iter 191 reverse-cascade analysis
-(which proves target-bit correctness via `decide`-witnesses) to the
-`Gate.applyNat` framework.  This is the missing infrastructure that
-lets future modmult-correctness work reason about the full adder's
-classical action without descending into the matrix layer. -/
+below, these connect the reverse-cascade analysis (which proves
+target-bit correctness, with `decide`-witnesses on small instances) to
+the `Gate.applyNat` framework.  This is the infrastructure that lets
+modmult-correctness proofs reason about the full adder's classical
+action without descending into the matrix layer. -/
 
 /-- `Gate.applyNat` form of the first-bit reverse step. -/
 theorem gidney_adder_bit_step_faithful_first_reverse_applyNat
@@ -262,8 +267,8 @@ theorem gidney_adder_forward_faithful_full_reverse_applyNat :
 
 /-- `Gate.applyNat` form of the full faithful no-measurement Gidney
 adder for `n ≥ 2` (the only width at which the adder does non-trivial
-work; `n = 0` and `n = 1` are `Gate.I`).  Composes the three Tick C
-forward wrappers + the new reverse wrapper. -/
+work; `n = 0` and `n = 1` are `Gate.I`).  Composes the three forward
+wrappers + the reverse wrapper. -/
 theorem gidney_adder_full_faithful_no_measurement_applyNat
     (n : Nat) (f : Nat → Bool) :
     Gate.applyNat (gidney_adder_full_faithful_no_measurement (n + 2)) f
@@ -301,7 +306,7 @@ adder does not return its carry register to zero. -/
 /-- **`Gate.applyNat`-form arithmetic correctness, target register.**
 For `n ≥ 2`, the full faithful Gidney adder applied to the standard
 2-operand input encoding writes the correct sum bits into the target
-register.  Lift of `gidney_classical_action_with_reverse` (Iter 207)
+register.  Lift of `gidney_classical_action_with_reverse`
 through `gidney_adder_full_faithful_no_measurement_applyNat`. -/
 theorem gidney_adder_full_faithful_no_measurement_target_correct
     (n a b : Nat) (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n) :
@@ -368,18 +373,18 @@ theorem gidney_adder_full_faithful_no_measurement_read_correct
       exact gidney_adder_full_faithful_no_measurement_read_correct_geq_2 n a b
               hn ha hb (j + 2) (by omega) hi'
 
-/-- **Formalized Tick D finding**: the full faithful no-measurement
+/-- **Carry register not cleared**: the full faithful no-measurement
 Gidney adder does NOT clear the carry register in general.
 
 Proof: machine-checked counterexample at `(n=2, a=1, b=1, i=0)`.  The
-existing Iter 191 work proves target-bit correctness and read-register
-preservation, but does NOT — and CANNOT, as this theorem shows —
-also establish carry-zeroing.
+reverse-cascade analysis proves target-bit correctness and read-register
+preservation, but cannot — as this theorem shows — also establish
+carry-zeroing.
 
 This is the precise structural defect that blocks a verified
 modular adder built on this circuit: modular reduction requires
-clean ancillas to compare and conditionally subtract, but the
-existing adder leaves carries dirty whenever the carry chain is
+clean ancillas to compare and conditionally subtract, but this
+adder leaves carries dirty whenever the carry chain is
 non-trivial. -/
 theorem gidney_adder_full_does_not_clear_carries_in_general :
     ¬ (∀ n a b, 1 < n → a < 2^n → b < 2^n → ∀ i, i < n →

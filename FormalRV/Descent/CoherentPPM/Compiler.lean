@@ -71,10 +71,9 @@ Structure-preserving, no evaluation.  `.ctrl` is matched at the `Rz` body ONLY: 
 over anything else is refused, because `Gate.ctrlBy` cannot express it and silently costing the body
 unchanged is the exact under-count `costN?`'s docstring warns about. -/
 
-/-! **THE EMITTER MOVED DOWN, AND THAT WAS THE WHOLE FIX.**  It used to stand here — ABOVE
-`gateRotsSym`, `quarterRot` and `injectTRot` — so it could not call them.  It emitted `.gate` and
-`.rot` IOUs instead, and three later passes redeemed them.  It now lives after the rules, in §2f′,
-and compiles a `Circ` to PPM in ONE pass. -/
+/-! **THE EMITTER LIVES AFTER THE RULES**, in §2f′, below `gateRotsSym`, `quarterRot` and
+`injectTRot`, so it can call them: it compiles a `Circ` to PPM in ONE pass and leaves no `.gate` or
+`.rot` IOUs for later passes to redeem. -/
 
 /-! ## §2c. Compiling the gate leaves to PPM.
 
@@ -127,7 +126,7 @@ def gateRotsSym : GateS → List RotSym
   | .CX c t    => cxRotsSym c t
   | .CCX a b t => hRotsSym t ++ cczRotsSym a b t ++ hRotsSym t
 
-/-! ## §2d. THE SYNTHESIS SPLIT: which rotations are already Clifford+T, and which are not.
+/-! ## §2d. The synthesis split: which rotations are already Clifford+T, and which are not.
 
 With `RotSym.exp` the `e` in `pi/2^e`:
 
@@ -294,9 +293,7 @@ TWO INDEPENDENT `when`s ARE THE XOR PARITY.  `lowerRotN` corrects this rotation 
 takes ONE site and nesting gives AND, not XOR.  But a Pauli applied twice is the identity, so
 applying `P` once per set outcome applies `P^(m0+m1) = P^(m0 XOR m1)`.  No new constructor.
 
-THE ANCILLA MUST BE `|Y+>`, AND NOTHING IN THE IR USED TO PREPARE ONE.  Validated in
-`.recycle_design/validate_ppm_quarter_arm.py` §A over a general Pauli-product axis on 1, 2 and 3
-data qubits: `|0>` 4/28 branches, `|+>` 8/32, `|Y->` 8/32, **`|Y+>` 32/32** — and 340/340 across
+THE ANCILLA MUST BE `|Y+>`.  Over a general Pauli-product axis on 1, 2 and 3 data qubits: `|0>` 4/28 branches, `|+>` 8/32, `|Y->` 8/32, **`|Y+>` 32/32** — and 340/340 across
 the multi-qubit sweep.  `|Y+>` is a STABILISER state, so it is NOT charged as magic
 (`MagicSpecies.isMagic`).
 
@@ -391,32 +388,28 @@ PPM HAS NO ROTATION INSTRUCTION — the only physical operation is a joint Pauli
 a Clifford is never executed at all; it is commuted into the frame.  That is why Litinski calls
 Clifford gates free, and it makes the artifact CHEAPER, not dearer.
 
-**THIS DOCSTRING USED TO REFUSE TO COMMUTE CLIFFORDS, AND THE REASON IT GAVE WAS WRONG.**  The
-withdrawn text: *"WHY NOT COMMUTE THE CLIFFORDS TO THE END, as Litinski does?  BECAUSE THAT IS AN
-OPTIMISATION, AND THIS COMPILER DOES NOT OPTIMISE — IT ENFORCES CORRECTNESS.  Reordering would be a
-transformation this layer would then owe a proof of, bought for a speed-up nothing asked for."*
-
-IT IS NOT A SPEED-UP AND NOTHING IS TRADED AGAINST CORRECTNESS.  Two π/4 rotations about ONE axis
+**COMMUTING THE CLIFFORDS IS NOT A SPEED-UP AND NOTHING IS TRADED AGAINST CORRECTNESS.**  Two π/4
+rotations about ONE axis
 ARE a π/2 rotation, i.e. a PAULI — which this very function sends to `.frameP`, an instruction with
 no gadget, no ancilla and no measurement.  Leaving them apart emits two `|Y+⟩` gadgets to perform
 something that is free.  The deferral is not an optimisation bolted onto a PPM compiler; it is what
 makes the output a PPM program at all.
 
-AND THE PROOF THE OLD TEXT DIDN'T WANT TO OWE IS OWED AND PAID.  `QParamPPM/RotMerge.lean` states
+AND THE PROOF THE REORDERING OWES IS PAID.  `QParamPPM/RotMerge.lean` states
 the rewrite, `#guard`s it as an OPERATOR (not just as a term shape), routes its one side condition
 through the three-valued `commutesDExact`, and `QParamPPM/Denote.lean` §3b proves
 `mergeCliffords_denote` — the merge preserves the value column — with no side condition at all,
 because bit flips commute unconditionally.  See §2f″ for where the emitter applies it.
 
-`e = 0` USED TO FALL THROUGH AS A SURVIVING `.rot`, and that is the only reason the constructor
-could not be deleted.  `exp(∓iπP) = −I` is a GLOBAL phase.  Dropping it is sound here ONLY because
-`.cond` is a CLASSICAL condition — a classically-conditioned global phase stays global.  A QUANTUM
-control would make it RELATIVE, and quantum controls are decomposed to Clifford+T before they ever
-reach this function; they never arrive as `.cond`.
+`e = 0` IS DROPPED (`.nop`), not kept as a surviving `.rot`.  `exp(∓iπP) = −I` is a GLOBAL
+phase.  Dropping it is sound here ONLY because `.cond` is a CLASSICAL condition — a
+classically-conditioned global phase stays global.  A QUANTUM control would make it RELATIVE, and
+quantum controls are decomposed to Clifford+T before they ever reach this function; they never
+arrive as `.cond`.
 
 THE EXPONENT IS TESTED BY VALUE, NOT BY CONSTRUCTOR.  `rzRotSym` builds `exp = k+1`, so a
 Clifford rotation arrives as `.add (.lit 0) (.lit 2)` — a CONSTANT that is not a `.lit`.  Matching
-the constructor misclassified 495 of the corpus's rotations as parametric. -/
+the constructor would misclassify 495 of the corpus's rotations as parametric. -/
 def rotToPPM (site : GExpr) (r : RotSym) : QParamPPMAST :=
   if closedE r.exp then
     match r.exp.eval [] [] with
@@ -428,9 +421,9 @@ def rotToPPM (site : GExpr) (r : RotSym) : QParamPPMAST :=
   else ppmRotSynth r
 
 /-- **HOW MANY RESOURCE SITES ONE ROTATION CONSUMES.**  A π/8 injection consumes THREE: the `|T⟩`
-it teleports through, and one `|Y+⟩` for each of the two S-corrections `injectTRot` may run.  They
-were all written on the SAME site, which is only legitimate if the site is re-prepared between uses
-— and `prepMagic` emits no ground event, so on the ground rail it never is. -/
+it teleports through, and one `|Y+⟩` for each of the two S-corrections `injectTRot` may run.
+Writing them all on the SAME site would be legitimate only if the site were re-prepared between
+uses — and `prepMagic` emits no ground event, so on the ground rail it never is. -/
 def rotAncSlots (r : RotSym) : Nat :=
   if closedE r.exp then
     match r.exp.eval [] [] with
@@ -451,23 +444,21 @@ def rotsToPPMFrom (base : GExpr) (rs : List RotSym) : QParamPPMAST × Nat :=
 /-- **EVERY GATE, THROUGH THE ONE VERIFIED DICTIONARY.**  `gateRotsSym` is what `DictBridge.lean`
 proves equal to the ground `GateDictionary`; composing it with `rotToPPM` is the whole gate rule.
 
-THIS IS THE LEAF-LOCAL RULE, AND THE EMITTER NO LONGER CALLS IT DIRECTLY — see §2f″.  A gate is
-now compiled as part of the straight-line RUN it sits in, so that a Clifford can cancel against its
+THIS IS THE LEAF-LOCAL RULE, AND THE EMITTER DOES NOT CALL IT DIRECTLY — see §2f″.  A gate is
+compiled as part of the straight-line RUN it sits in, so that a Clifford can cancel against its
 neighbour.  On a run of one gate the two agree, which is what `#guard`s in §7d pin. -/
 def gateToPPM (g : GateS) : QParamPPMAST :=
   (rotsToPPMFrom (.lit 0) (gateRotsSym g)).1
 
 /-! ## §2f″. The straight-line run — where the deferred Clifford frame is flushed.
 
-THIS FILE USED TO SAY *"THIS COMPILER DOES NOT OPTIMISE — IT ENFORCES CORRECTNESS"*, and gave
-that as the reason not to commute Cliffords.  **THE SENTENCE IS WITHDRAWN, AND THE REASON IT GAVE
-WAS THE WRONG ONE.**  Deferring a Clifford is not a speed-up bought against correctness: it is what
-makes a PPM program a PPM program.  Litinski's whole point is that a Clifford is never executed —
+**DEFERRING A CLIFFORD IS NOT A SPEED-UP BOUGHT AGAINST CORRECTNESS**: it is what makes a PPM
+program a PPM program.  Litinski's whole point is that a Clifford is never executed —
 `rotToPPM` already sends a π/2 rotation to `.frameP`, an instruction with no gadget, no ancilla and
 no measurement.  Two π/4 rotations about one axis ARE a π/2 rotation, so leaving them apart emits
-two `|Y+⟩` gadgets to perform something that costs nothing at all.  What the old sentence protected
-was not correctness — it was the absence of a proof obligation, and `QParamPPM/RotMerge.lean`
-discharges that obligation with `#guard`s over the operator itself.
+two `|Y+⟩` gadgets to perform something that costs nothing at all.  Not deferring would avoid a
+proof obligation, not protect correctness, and `QParamPPM/RotMerge.lean` discharges that obligation
+with `#guard`s over the operator itself.
 
 WHAT IS AND IS NOT CROSSED.  A run is a maximal chain of UNITARY LEAVES in a `.seq` spine.
 Everything else is a BARRIER and closes the run: a `measure`, a `cif`, an `ite`, a loop header, an
@@ -480,7 +471,7 @@ symbolic wire expressions are the same wire.  It cannot in general — so it is 
 gate leaves: a `CX c t` asserts `c ≠ t` and a `CCX a b t` asserts its three operands pairwise
 distinct.  THAT ADDS NOTHING TO WHAT THIS COMPILER ALREADY ASSUMES: `DictBridge.bridge_CX` takes
 exactly that hypothesis, and `bridge_CX_needs_distinct` proves the gate rule is FALSE without it.
-Measured (`scripts/probes/MeasureRotMergeSoundness.lean`): the witness is worth 30 of the 86 π/4 rotations
+Measured: the witness is worth 30 of the 86 π/4 rotations
 the pass removes, and without it those 30 would be merges nothing could justify. -/
 
 /-- The rotation stream of ONE leaf — `none` for every constructor that BREAKS a run. -/

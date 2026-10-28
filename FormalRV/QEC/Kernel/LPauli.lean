@@ -135,7 +135,7 @@ theorem disjoint_merges_commute :
 theorem overlapping_merges_may_not_commute :
     commutes [Z c, Z anc] [X anc, X tgt] = false := by decide
 
-/-! ### (b) Litinski's lattice-surgery CNOT — why it is a SEQUENCE.
+/-! ### (b) Litinski's lattice-surgery CNOT — why it is a sequence.
 
 `SurgeryDemoCNOT.surface3_cnot` is `[ZZ-merge, XX-merge]`.  The two measured operators are
 `Z̄_c Z̄_anc` and `X̄_anc X̄_tgt`, which overlap at the ancilla with different kinds. -/
@@ -152,7 +152,7 @@ theorem cnot_merges_anticommute :
 theorem cnot_merges_anticommute_symm :
     commutes [X anc, X tgt] [Z c, Z anc] = false := by decide
 
-/-! ### (c) The two-site cancellation — an even overlap COMMUTES.
+/-! ### (c) The two-site cancellation — an even overlap commutes.
 
 The instructive non-example: anticommuting at two sites is commuting overall.  A rule that checked
 "do they overlap with different kinds anywhere?" would get this wrong. -/
@@ -194,7 +194,7 @@ theorem logical_field_is_load_bearing :
       ∧ commutes [mem 0, proc PKind.z] [mem 1, proc PKind.z] = true := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-! ### (e) A mixed product — the `mergeOp` generalisation, exercised.
+/-! ### (e) a mixed product — the `mergeOp` generalisation, exercised.
 
 A single merge measuring `Z̄` on one patch and `X̄` on another was inexpressible before `mergeOp`. -/
 
@@ -255,7 +255,7 @@ theorem paper_instances_wellFormed :
 case the sparse representation admits syntactically and the Pauli algebra does not. -/
 theorem repeated_site_is_not_wellFormed : wellFormed [Z 0, X 0] = false := by decide
 
-/-! ## §6. SCHEDULING — pairwise commuting merges may share a cycle. -/
+/-! ## §6. Scheduling — pairwise commuting merges may share a cycle. -/
 
 /-- Every pair in the list commutes. -/
 def pairwiseCommuting : List GTarget → Bool

@@ -164,7 +164,7 @@ theorem xStab_zStab_commutes (a b : BoolVec) :
   generalize (a.zip b).countP (fun p => p.1 && p.2) = m
   rcases Nat.mod_two_eq_zero_or_one m with h | h <;> rw [h] <;> decide
 
-/-! ## SEMANTIC CORRECTNESS: the circuit implements the code -/
+/-! ## Semantic correctness: the circuit implements the code -/
 
 /-- **The stabilizer-measurement circuit implements the specified code.**
     For a well-shaped CSS code, the lowered measured operators

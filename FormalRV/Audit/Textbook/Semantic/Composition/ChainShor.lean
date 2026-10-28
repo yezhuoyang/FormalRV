@@ -40,7 +40,7 @@ open FormalRV.QParamSpec.CorpusShorRow.SlEmbed (modmult_MCP_gate_wellTyped_at_co
 open FormalRV.Framework
 open FormalRV.Arithmetic
 
-/-! ## §1  THE BRIDGE — the chained row as the gate's basis action
+/-! ## §1  The bridge — the chained row as the gate's basis action
 
 `modMulMCP_from_chain_gate` is `specTriple shModMulMCPReq … (gateCom dim (modmult_MCP_gate …))`
 under the binder `u < N`.  `specTriple_meets` reads it as cells: on every wire of the block's

@@ -21,7 +21,7 @@ namespace FormalRV.QEC.Parametric.CycleModel
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Parametric.ResourceLayers
 
-/-! ## §1. ONE QUBIT MODEL — data AND syndrome ancillas. -/
+/-! ## §1. One qubit model — data and syndrome ancillas. -/
 
 /-- Data qubits of a distance-`d` rotated patch. -/
 def dataQubits (d : Nat) : Nat := d * d
@@ -54,7 +54,7 @@ theorem patchQubits_exceeds_data_only (d : Nat) : dataQubits d < patchQubits d :
 /-- Total board qubits: every patch pays the full footprint. -/
 def boardQubits (patches d : Nat) : Nat := patches * patchQubits d
 
-/-! ## §2. IDLE EXTRACTION — the whole board, every cycle. -/
+/-! ## §2. Idle extraction — the whole board, every cycle. -/
 
 /-- Stabilizer checks measured per ROUND across the whole board: every live patch, not just the
 ones in the current merge. -/
