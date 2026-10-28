@@ -54,7 +54,7 @@ open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (v_mi_gen)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq cost_unrollAsc_const)
 
-/-! ## §1 THE FILE, AS A PARSE — and the two transports it rests on -/
+/-! ## §1 The file, as a parse — and the two transports it rests on -/
 
 prog_env wdG from "FormalRV/Arithmetic/Windowed/windowed.prog"
 qparmspec_defs wdD from "FormalRV/Arithmetic/Windowed/windowed.prog"
@@ -94,7 +94,7 @@ theorem wd_bit_lookup : wdD.find? (fun p => p.1 == "bit")
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
 
-/-! ## §2 `readCliff` AS A VALUE — the `define` peel, then a rail that already exists -/
+/-! ## §2 `readCliff` as a value — the `define` peel, then a rail that already exists -/
 
 /-- the `readCliff` body, read out of the parse.  It is `ulMultiIteration`'s `clifford` tree,
     character for character — which is why §2.3 is a citation and not a proof. -/
@@ -535,7 +535,7 @@ theorem the_measured_windowStep_clifford :
 #print axioms wdWindowStep_refutes_a_wrong_clifford
 
 
-/-! ## §6 `wdWindowedMul` — THE OUTER Σ, over windows
+/-! ## §6 `wdWindowedMul` — the outer Σ, over windows
 
 `for 0 ≤ j < numWin: wdWindowStep(…, tOff + j·2^w)`.  The cell's cost VARIES with `j` — through
 the table offset, and only through it — so this is `cost_call_forRange_sum_env` again.
@@ -754,7 +754,7 @@ theorem the_measured_windowedMul_clifford :
 #print axioms wdWindowedMul_refutes_a_wrong_clifford
 
 
-/-! ## §7 `wdWindowedMulCircuit` — the same loop at a FIXED wire layout, and `W := bits`
+/-! ## §7 `wdWindowedMulCircuit` — the same loop at a fixed wire layout, and `W := bits`
 
 THE WIDTH ARGUMENT CHANGES.  The body calls `wdWindowedMul(w, bits, bits, …)`, so the table's
 word width is `bits`, not a free `W` — and the `resource` line says `readCliff(w, bits, …)`
@@ -1076,7 +1076,7 @@ theorem the_measured_composedModExp_clifford :
 #print axioms wdComposedModExp_refutes_a_wrong_clifford
 
 
-/-! ## §9 THE GRAY ROWS — the SAME contract at a DIFFERENT cost
+/-! ## §9 The Gray rows — the same contract at a different cost
 
 `grayLookupReadAt` is the paper's "position-compatible replacement" for the unary read: same
 wires, same XOR, `2·(2^w − 1)` Toffolis instead of `2·w·2^w`.  `windowed.prog` states BOTH, so the

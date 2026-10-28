@@ -236,7 +236,7 @@ theorem sh_carryAt_value (u v cin : Nat) :
         rw [e]
         exact sh_maj3_value (F + (2*K+1)) c' _ _ _ _ _ _ hrec hbv hbu
 
-/-! ## THE CARRY BRIDGE — the corpus's `carryAt` IS Cuccaro's `cuccaro_carry` -/
+/-! ## The carry bridge — the corpus's `carryAt` is Cuccaro's `cuccaro_carry` -/
 
 theorem carryAtN_eq_cuccaro_carry (B u v : Nat) :
     ∀ k, carryAtN k u v 0
@@ -348,7 +348,7 @@ theorem sh_majWord_value (u v cin : Nat) (n F : Nat) (c : Ctx) (Ne Ue Ve Ce : SE
   exact evalF_mul_nat _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hca hbu)
     (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (hvi _))
 
-/-! ## the BIT form -/
+/-! ## the bit form -/
 
 /-- one cell of `majWord`, as a 0/1 literal of a Bool. -/
 theorem majWord_cell_eq (B u v m : Nat) :
@@ -398,7 +398,7 @@ theorem testBit_majWordN (B u v : Nat) :
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
 
-/-! ## §N.7 **THE `majChain` ROW** — every part off the shelf
+/-! ## §N.7 The `majChain` row — every part off the shelf
 
     ✅ CIRCUIT    majChain_lower                       the parse IS `cuccaro_maj_chain`
     ✅ SEMANTICS  c_eval_gateCom (§12)
@@ -466,7 +466,7 @@ theorem majChain_ensures : shMajChainReq.ensures
         (Writer.ketE (SExpr.app "carryAt" [.var "n", .var "u", .var "v", .lit 0])
           (Band.one Space.q (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n")))))) } := rfl
 
-/-! ## THE ROW -/
+/-! ## The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
@@ -584,7 +584,7 @@ theorem majChain_row_is_satisfiable (F : Nat) (c : Ctx)
     specTriple shMajChainReq shDefs (F + (2*1+1)) c 3 (gateCom 3 (cuccaro_maj_chain 1 0)) :=
   majChain_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChain_lower 3 1 0)
 
-/-! ## §N.8 **THE `umaChainRev` ROW** — three `rfl` pins do most of the work
+/-! ## §N.8 The `umaChainRev` row — three `rfl` pins do most of the work
 
 THE CORPUS LINES ITS OWN BLOCKS UP, and three `rfl`s say so:
     `shUmaChainRevReq.assumes = shMajChainReq.ensures`   — the unzip starts where the zip ended
@@ -699,7 +699,7 @@ theorem majChain_post_basisOf (F : Nat) (cc : Ctx) (B N ju jv : Nat)
               testBit_majWordN B ju jv N ((w - B)/2) hj,
               cuccaro_maj_chain_at_carry_a N B f0 ((w - B)/2) hj, hf0, cuccaro_input_F_at_a]
 
-/-! ## THE ROW -/
+/-! ## The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem umaChainRev_correct (F : Nat) (c : Ctx) (dim N B : Nat)
@@ -817,7 +817,7 @@ theorem umaChainRev_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 3 (cuccaro_uma_chain_reverse 1 0)) :=
   umaChainRev_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (umaChainRev_lower 3 1 0)
 
-/-! ## §N.9 **THE `majChainInv` ROW** — the channel is the IDENTITY, and that is a theorem
+/-! ## §N.9 The `majChainInv` row — the channel is the identity, and that is a theorem
 
 Three more `rfl` pins:
     `shMajChainInvReq.assumes = shMajChainReq.ensures`   — it starts where `majChain` ended
@@ -911,7 +911,7 @@ theorem majChainInv_lower (dim N B : Nat) :
           [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_maj_chain_inv N B)) := majChainInv_lower_F dim N B 0
 
-/-! ## THE ROW -/
+/-! ## The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem majChainInv_correct (F : Nat) (c : Ctx) (dim N B : Nat)

@@ -390,7 +390,7 @@ theorem not_dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : VarEnv} {aenv : Ar
   rw [(dSafeB_iff dim c off env aenv).mpr hs] at h
   exact absurd h (by simp)
 
-/-! ### §7d. THE `dSafe` INTRODUCTION CALCULUS — one rule per constructor
+/-! ### §7d. The `dSafe` introduction calculus — one rule per constructor
 
 `dSafeB`/`rfl` (§7b) discharges the wire conditions at ONE layout by evaluation.  That is the right
 tool for a control and the wrong tool for a theorem that should hold at every layout: `rfl` pins an
@@ -522,7 +522,7 @@ theorem dSafe_seq_elim {a b : Circ}
   rw [h0, h1, h2] at h'
   exact h'
 
-/-! #### Loops — BOUNDED by construction -/
+/-! #### Loops — bounded by construction -/
 
 /-- `forRange v lo hi b` visits exactly `k < hi − lo`, binding `v ↦ lo + k`. -/
 theorem dSafe_forRange_of {v : String} {lo hi : GExpr} {b : Circ} (hd : 0 < dim)
@@ -544,7 +544,7 @@ The introduction rules for the three release cells are `dSafe_mz`, `dSafe_mx` an
 
 end Introduction
 
-/-! ### §7f. THE `dFrag` INTRODUCTION CALCULUS — the syntactic half, symbolically
+/-! ### §7f. The `dFrag` introduction calculus — the syntactic half, symbolically
 
 `dFrag` is `Bool`-valued, so at CONCRETE arguments `rfl` decides it and no calculus is needed.
 At SYMBOLIC arguments it does not: `isMxRz` decides a `Circ` EQUALITY, and `DecidableEq GExpr`
@@ -593,7 +593,7 @@ theorem dFrag_seq_of
 
 end FragIntro
 
-/-! ### §7e. NON-CAPTURE — the side condition a NAME-GENERIC gadget lemma needs
+/-! ### §7e. Non-capture — the side condition a name-generic gadget lemma needs
 
 **WHY THIS IS A BLOCKER AND NOT A CONVENIENCE.**  `Circ.expand` inlines by TEXTUAL SUBSTITUTION
 (`Circ.expand1` → `substE`).  So the SAME shipped gadget body appears under DIFFERENT variable
@@ -713,7 +713,7 @@ theorem avoids_is_a_real_condition :
   show (7 : Nat) ≠ 0
   omega
 
-/-! ### §7c. THE CARRIER — a FUNCTION, because `EGate` cannot express the conditional
+/-! ### §7c. The carrier — a function, because `EGate` cannot express the conditional
 
 `CircEGateBridge.toEGate` lands in `EGate = base : Gate | mz : Nat | seq`
 (`MeasUncompute.lean:42`).  That type has **no conditional constructor**, and the frozen program has

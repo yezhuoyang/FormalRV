@@ -68,7 +68,7 @@ theorem ccGadgets_count : ccGadgets.length = 23 := rfl
 theorem ccAdderReq_present : (ccAdderReq.assumes.isSome && ccAdderReq.ensures.isSome) = true := rfl
 theorem ccPrepReq_present : (ccPrepReq.assumes.isSome && ccPrepReq.ensures.isSome) = true := rfl
 
-/-! ## §2 THE CIRCUIT — obligation 1 of `TRANSPLANT.md`, over `ccGadgets`
+/-! ## §2 The circuit — obligation 1 of `TRANSPLANT.md`, over `ccGadgets`
 
 The two chain-SHAPE lemmas (`cuccaro_maj_chain_eq_headGate`,
 `cuccaro_uma_chain_reverse_eq_downGate`) are pure `Gate` facts with no env in them at all, so they
@@ -167,7 +167,7 @@ theorem ccAdder_lower (dim N B : Nat) :
       = some (gateCom dim (cuccaro_n_bit_adder_full N B)) :=
   ccAdder_lower_G dim N B 0 _ _
 
-/-! ## §3 THE OBLIGATION — pinned by `rfl`, so a `.prog` drift breaks the build
+/-! ## §3 The obligation — pinned by `rfl`, so a `.prog` drift breaks the build
 
 `TRANSPLANT.md` condition 2: `assumes`/`ensures`/`binders` come from the `qparmspec_def`
 constant and are NEVER restated inline.  These three `rfl`s are what make that true — edit a band
@@ -199,7 +199,7 @@ theorem ccAdder_ensures : ccAdderReq.ensures
             (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 1))
             (.lit 2)))) } := rfl
 
-/-! ## §4 THE ROW — through §12c, and it proves NO arithmetic
+/-! ## §4 The row — through §12c, and it proves no arithmetic
 
 Compare `CorpusShor.adder_correct`, which is the SAME row hand-rolled through §4's
 `specTriple_of_basis_relabel`: that version carries the CHANNEL as a second obligation and closes
@@ -327,7 +327,7 @@ theorem ccAdder_two_bit_meets_its_spec (F : Nat) (c : Ctx)
 #print axioms ccAdder_two_bit_meets_its_spec
 
 
-/-! ## §5 THE SECOND ROW — `ccPrepareConstRead`, and what it cost
+/-! ## §5 The second row — `ccPrepareConstRead`, and what it cost
 
 The body is `Shor.prog`'s `prepConst` verbatim (a loop whose CELL is a compile-time branch on
 a PARAMETER), so `pcCell` and `pcFold_eq_gateCom` are quoted from `CorpusShor` unchanged — both are
@@ -389,7 +389,7 @@ theorem ccPrep_lower (dim bits B C : Nat) :
       = some (gateCom dim (cuccaro_prepareConstRead bits B C)) :=
   ccPrep_lower_G dim bits B C 0 _ _
 
-/-! ## the OBLIGATION, pinned -/
+/-! ## the obligation, pinned -/
 
 theorem ccPrep_binders : ccPrepReq.binders
     = [("u", some (SExpr.pow (.lit 2) (.var "bits")))] := rfl
@@ -470,7 +470,7 @@ theorem ccPrep_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 5 (cuccaro_prepareConstRead 2 0 3)) :=
   ccPrep_meets_its_spec F c 5 2 0 3 hnc hbc hcc (by omega) _ (ccPrep_lower 5 2 0 3)
 
-/-! ## §M `ccPrepareMaskedConstRead` — the MASKED wall, and it is `ascGate` too
+/-! ## §M `ccPrepareMaskedConstRead` — the masked wall, and it is `ascGate` too
 
 THE FIRST STEP OF THE `ModMult` CHAIN.  `mmStep`/`mmConstGate`/`mmInPlace` all sit on
 `ccCtrlModAddConst`, which sits on `ccCondAdd`, which opens and closes with this gadget.  Nothing
@@ -541,7 +541,7 @@ theorem ccPmCellG_is_not_trivial (B ctl : Nat) :
   unfold ccPmCellG
   rw [if_pos (by decide)]
 
-/-! ## §M2 `ccCondAdd` / `ccCondSub` — and the legacy spine matches EXACTLY
+/-! ## §M2 `ccCondAdd` / `ccCondSub` — and the legacy spine matches exactly
 
 `sqir_conditionalAddConstGate` (`CuccaroSQIRCondAdd.lean:190`) is
 `seq prep (seq adder prep)` — right-nested, the SAME shape a three-statement body parses to — so
@@ -611,7 +611,7 @@ theorem ccSubConstReverseOnly_lower (dim bits B N F : Nat) (env venv : List (Str
     (ccUmaChainRev_lower_G dim bits B F env venv)
     (ccPrep_lower_G dim bits B (2^bits - N) F env venv)
 
-/-! ## §M4 `ccMajChainInv` — the DESCENDING loop, joined to the legacy by §12b‴
+/-! ## §M4 `ccMajChainInv` — the descending loop, joined to the legacy by §12b‴
 
 **THE LEGACY RECURSES ON THE SUFFIX, THE FOLD ON THE SEED.**
 `cuccaro_maj_chain_inv (n+1) q = seq (cuccaro_maj_chain_inv n (q+2)) (MAJ_inv q …)` shifts the
@@ -675,7 +675,7 @@ theorem ccMajChainInv_lower_G (dim N B F : Nat) (env venv : List (String × Nat)
       = some (gateCom dim (cuccaro_maj_chain_inv N B)) :=
   ccMajChainInv_unroll_lower dim N B (F+2) env venv
 
-/-! ## §M5 `ccCompareConst` — four statements, and NO legacy composite to pin to
+/-! ## §M5 `ccCompareConst` — four statements, and no legacy composite to pin to
 
 THERE IS NO `cuccaro_compareConstGate` IN THE PRIOR DESIGN — only the FORWARD half
 (`cuccaro_compareConstForwardGate`, `:102`) and its top-carry theorem.  The full comparator
@@ -711,7 +711,7 @@ theorem ccCompareConst_lower (dim bits B N flag F : Nat) (env venv : List (Strin
         (ccMajChainInv_lower_G dim bits B F env venv)
         (ccPrep_lower_G dim bits B (2^bits - N) F env venv)))
 
-/-! ## §M6 `ccCtrlCompareConst` — five statements, the MASKED comparator
+/-! ## §M6 `ccCtrlCompareConst` — five statements, the masked comparator
 
 Same skeleton as `ccCompareConst` with the const wall replaced by the MASKED one, so the whole
 comparison is conditioned on `ctl`; the parse is the legacy `sqir_controlledCompareConst` as a term.

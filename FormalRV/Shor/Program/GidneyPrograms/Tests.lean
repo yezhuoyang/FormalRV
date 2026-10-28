@@ -685,7 +685,7 @@ private def loopEnv : VarEnv := [("q", 0)]
     (List.range 50).all (fun i => rd s1.q i == rd s0.q i))
   chk! s!"reverse ∘ compute = id (FUZZ 200 inputs, n=16, 50 wires); reverseOk={g.reverseOk}" ok
 
-/-! ## §5b. THE COSET PREP: a real circuit, and what it costs
+/-! ## §5b. The coset prep: a real circuit, and what it costs
 
 The repo's `cosetStatePrep` routes `npar_H cm` through `permGate`, i.e. Mathlib's generic
 `Equiv.Perm.swapFactors` decomposition of a permutation of `Fin (2^(cm+rest))`.  That is up to
@@ -744,7 +744,7 @@ Written as an actual circuit the same state costs a polynomial number of gates. 
 
 
 
-/-! ### THE PAPER-FAITHFUL POWER-PRODUCT RELEASE — the two properties that matter
+/-! ### The paper-faithful power-product release — the two properties that matter
 
 The previous release Z-measured all `2^k` wires, including the CX COPIES of the live address bits,
 which projectively measured the address register.  These checks pin the repair over EVERY address
@@ -777,7 +777,7 @@ private def ppRoundTrip (n : Nat) : (Nat → Bool) × (Nat → Bool) :=
 
 
 
-/-! ### THE EXOR TRANSFORM ROUND-TRIPS — `Tbar` really is the paper's table
+/-! ### The EXOR transform round-trips — `Tbar` really is the paper's table
 
 The phaseup applies `CZ(H*_h, L*_l)^Tbar[h][l]`, and `H*_h` reads 1 exactly when `h` is a submask of
 the address's high half, so the phase accumulated at address `(h,l)` is `XOR_{h'<=h, l'<=l}
@@ -806,7 +806,7 @@ private def phaseAcc (kL kH j h l : Nat) : Bool :=
      && ((List.range 8).any (fun r => tbarGE tSrc 1 2 r != tSrc r)))
 
 
-/-! ### THE GE2021 MEASURED UNLOOKUP — the property the old path violated
+/-! ### The GE2021 measured unlookup — the property the old path violated
 
 Gidney2019 (1905.07682:200): "start by measuring all of the output qubits in the X basis".  The
 previous path used `mzDescending`, i.e. `Circ.mz`, a Z-BASIS measure-and-reset.  After a lookup the

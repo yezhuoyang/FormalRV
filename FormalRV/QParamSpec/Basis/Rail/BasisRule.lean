@@ -61,7 +61,7 @@ theorem c_eval_pure_of_basis_action {dim : Nat} (U : BaseUCom dim) (f f' : Basis
       = f_to_vec dim f' * (f_to_vec dim f')ᴴ := by
   rw [c_eval_embedU_pure, h]
 
-/-! ## §2 THE GATES — each a two-line instance of §1
+/-! ## §2 The gates — each a two-line instance of §1
 
 These are the ONLY place `Gate.toUCom_*` is unfolded on the corpus rail.  A row that reaches for
 `gate_cx_acts_on_basis` directly is building a second rail. -/
@@ -300,7 +300,7 @@ theorem satisfiesWriter_wire_collision_forces_zero (de : DefEnv) (fuel : Nat) (c
   rw [hz] at h'
   simpa using h'.symm
 
-/-! ## §5 THE LOOP RULE — a `for` is a FOLD, and it relabels
+/-! ## §5 The loop rule — a `for` is a fold, and it relabels
 
 Every remaining chain row in the corpus (`majChain`, `umaChainRev`, `majChainInv`, `revRegSwap`,
 `prepConst`, `finalCxCascade`, the Gidney cascades) is a `for` over a cell.  Without this they

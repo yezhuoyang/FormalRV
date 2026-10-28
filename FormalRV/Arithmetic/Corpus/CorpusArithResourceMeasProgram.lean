@@ -56,7 +56,7 @@ theorem measAdder_resource_is_the_parse :
 theorem measAdder_resource_is_not_empty : maR.resource ≠ [] := by
   rw [measAdder_resource_is_the_parse]; simp
 
-/-! ## §2 THE PRICE — the program IS its one call, so this is `gam_cost` at `cb = 3*n` -/
+/-! ## §2 The price — the program is its one call, so this is `gam_cost` at `cb = 3*n` -/
 
 /-- `GExpr.var "n"` is resolved from the ENV, so the program's circuit is only priceable at an
     environment that binds `n`.  A row stated at `[]` would price a circuit whose width is `0`. -/

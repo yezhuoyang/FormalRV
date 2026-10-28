@@ -23,7 +23,7 @@ open FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §N.34 **THE `Gate` ARROW** — `modMulMCP`'s offset, solved by what already exists
+/-! ## §N.34 The `Gate` arrow — `modMulMCP`'s offset, solved by what already exists
 
 **THE OFFSET PROBLEM IS ALREADY SOLVED IN THE TREE, TWICE OVER.**
 `straightLine_c_eval_pureOf` (`CircTwoRailBridge.lean:88`) takes an `off` DIRECTLY and concludes
@@ -143,7 +143,7 @@ theorem swapAccMult_toGate_gate (bits F : Nat) (env1 env2 : VarEnv) :
   rw [swapAccMult_toGate, swapGateFold]
   rfl
 
-/-! ### the `Gate`-arrow tower, rungs 2–3: the HEAD/DOWN loops and the whole CUCCARO chain
+/-! ### the `Gate`-arrow tower, rungs 2–3: the head/down loops and the whole Cuccaro chain
 
 `toGate?_unrollHead` / `toGate?_downFrom` and their `straightLine` twins complete the three loop
 shapes on this arrow (§N.34 did `unrollAsc`).  With them, `majChain`, `umaChainRev` and their cells
@@ -272,7 +272,7 @@ theorem umaChainRev_straightLine (N B F : Nat) (env : VarEnv) :
             (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N) = true
   exact straightLine_downFrom _ (fun k => umaCell_straightLine _ (F+2) _) N Circ.skip rfl
 
-/-! ### the `Gate`-arrow tower, rungs 4–5: the PREP folds and `majChainInv`
+/-! ### the `Gate`-arrow tower, rungs 4–5: the prep folds and `majChainInv`
 
 `pcGate` / `pmGate` are the Gate-arrow cells, and their folds are `cuccaro_prepareConstRead` and
 `sqir_prepareMaskedConstRead` on the nose — the same `List.range_succ` + `List.foldl_append`
@@ -610,7 +610,7 @@ theorem ctrlCompare_straightLine (bits B C CT FL F : Nat) (env : VarEnv) :
         (straightLine_seq _ _ (majChainInv_straightLine bits B F env)
           (prepMasked_straightLine bits B (2^bits - C) CT F env))))
 
-/-! ### the `Gate`-arrow tower, TOP: `cAddModN` → `modMulConst` → `modMulInPlace`
+/-! ### the `Gate`-arrow tower, top: `cAddModN` → `modMulConst` → `modMulInPlace`
 
 The tower is complete: `modMulInPlace`'s parse, on the `Gate` arrow, IS
 `modmult_inplace_candidate` — and it is straight-line, which is the pair
@@ -774,7 +774,7 @@ theorem modMulInPlace_straightLine (bits N a ainv F : Nat) (env1 : VarEnv) :
     (straightLine_seq _ _ (swapAccMult_straightLine bits (F+11) env1)
       (modMulConst_straightLine bits N ((N - ainv) % N) F env1))
 
-/-! ### the `Gate`-arrow tower, CAPSTONE: `modMulMCP`'s parse IS `modmult_MCP_gate`
+/-! ### the `Gate`-arrow tower, capstone: `modMulMCP`'s parse is `modmult_MCP_gate`
 
 `Circ.toGate?` applies `gateShift` at its OWN `.embed` arm, so the `@ shift(bits)` block costs
 nothing here — `toGate?_embed` is three lines and the offset comes out of the arrow itself.  This is
@@ -877,7 +877,7 @@ theorem modMulMCP_toGate (bits N a ainv F : Nat) (env1 env2 : VarEnv) :
   rw [FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift]
   rfl
 
-/-! ### **THE `modMulMCP` CHANNEL** — the `@ shift(bits)` statement, discharged
+/-! ### The `modMulMCP` channel — the `@ shift(bits)` statement, discharged
 
 `straightLine` and `slFwd` both EXCLUDE `.embed`, so the body cannot go to
 `straightLine_c_eval_pureOf` whole.  Split the three statements with §13's `c_eval_useq_basis` and
@@ -974,7 +974,7 @@ theorem modMulMCP_channel (dim bits N a ainv F : Nat) (env venv : List (String �
   simp only [Gate.applyNat_seq, FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift, Nat.zero_add]
   rfl
 
-/-! ## **THE `modMulMCP` ROW, CLOSED** — the LAST basis row of the corpus
+/-! ## The `modMulMCP` row, closed — the last basis row of the corpus
 
 `encodeDataZeroAnc n anc x = nat_to_funbool (n+anc) (x * 2^anc)` is BIG-ENDIAN, so at wire `q < n`
 it reads `Nat.testBit x (n-1-q)` — which is exactly `testBit_revN`, i.e. the corpus's

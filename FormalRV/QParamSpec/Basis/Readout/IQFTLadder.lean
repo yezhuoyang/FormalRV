@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §Q.1 THE LOWERED CIRCUIT — an ASCENDING fold, the shape `toBaseCom_unrollAsc` emits -/
+/-! ## §Q.1 The lowered circuit — an ascending fold, the shape `toBaseCom_unrollAsc` emits -/
 
 /-- The ascending `useq`-fold over `List.range n`, i.e. what a `for` lowers to. -/
 noncomputable def ascCom {dim : Nat} (cell : Nat → BaseCom dim) (n : Nat) : BaseCom dim :=
@@ -264,7 +264,7 @@ theorem rung_acts (dim base n i : Nat) (hbn : base + n ≤ dim) (hin : i < n) (V
   rw [← bketOver_false dim base n V]
   exact rung_acts_over dim base n i (fun _ => false) hbn hin V m hm
 
-/-! ## §Q.6 ONE STAGE — the rung phase, then the Hadamard split -/
+/-! ## §Q.6 One stage — the rung phase, then the Hadamard split -/
 
 theorem tb_div_two (W u : Nat) : Nat.testBit (W / 2) u = Nat.testBit W (u + 1) := by
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq,
@@ -376,7 +376,7 @@ theorem stage_step (dim base n i : Nat) (hbn : base + n ≤ dim) (hin : i < n)
       ← bketOver_false dim base n ((2 ^ i + y) + 2 ^ (i + 1) * (W / 2))]
   exact stage_step_over dim base n i (fun _ => false) hbn hin y W hy
 
-/-! ## §Q.7 THE LADDER — the invariant, and its induction -/
+/-! ## §Q.7 The ladder — the invariant, and its induction -/
 
 /-- the state after `i` stages: a uniform superposition over the low `i` wires, each branch
     carrying the phase `e^{-2πi·y·rev(i,v₀)/2^i}`, with the high wires still holding `v₀`. -/

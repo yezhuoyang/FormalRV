@@ -149,7 +149,7 @@ the supplier `recRegsEnv` below, at the one place that knows the base; the node 
 0-based and private, exactly as a `c[k]` slot in a circuit is (`Parser.lean`'s `parseSlot`).
 ★ AN UNSUPPLIED KEY DECODES TO `0`, the same honest neutral `Ctx.regs` already declares for
 itself.  ⚠ `#` cannot occur in a surface identifier, so `#regs` is unforgeable from program
-text — the same guarantee `idxVar` and `recBaseVar` rely on. -/
+text — the same guarantee `idxVar` relies on. -/
 def recRegsArr : String := "#regs"
 
 /-- The `ArrEnv` entry a consumer supplies for `c[band]`, built from a wire-indexed register

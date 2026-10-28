@@ -38,7 +38,7 @@ open FormalRV.QParamSpec.CostCallLoop (cost_call_forRange_const_env)
 
 set_option maxHeartbeats 4000000
 
-/-! ## §1 THE FILE, AS A PARSE — the first binding of `unarylookup.prog` in Lean -/
+/-! ## §1 The file, as a parse — the first binding of `unarylookup.prog` in Lean -/
 
 prog_env ulG from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog"
 qparmspec_defs ulD from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog"

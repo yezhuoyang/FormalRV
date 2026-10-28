@@ -183,7 +183,7 @@ theorem downGate_succ_outer (gt : Nat → Gate) :
   | zero => intro seed; rfl
   | succ m ih => intro seed; exact ih (Gate.seq seed (gt (m+1)))
 
-/-! ### §12b′ THE **ASCENDING** ARM — the shape §12b was missing, and it is the common one
+/-! ### §12b′ The ascending arm — the shape §12b was missing, and it is the common one
 
 **§12b SHIPPED `headGate` AND `downGate` AND NO ASCENDING ANALOGUE**, although `unrollAsc` (§10)
 is by far the most frequent loop shape in the corpus.  The consequence was three hand-written
@@ -505,7 +505,7 @@ theorem ascGate_downGate_cancel (L : Nat → Gate)
         rfl
       rw [hd, applyNat_ascGate_succ, ih (Gate.applyNat (L M) f), hinv M]
 
-/-! ### §12b″ `Gate.WellTyped` FOR THE THREE LOOP TREES — the fact §12c asks for, and the
+/-! ### §12b″ `Gate.WellTyped` for the three loop trees — the fact §12c asks for, and the
 one none of the three shapes shipped
 
 §12b gave every loop shape its LOWERING and none of them its `WellTyped`, yet §12c takes
@@ -591,7 +591,7 @@ theorem c_eval_gateCom_is_satisfiable (dim : Nat) (h : 1 < dim) (f : BasisFn) :
       = pureOf dim (update f 1 (xor (f 1) (f 0))) :=
   c_eval_gateCom (Gate.CX 0 1) ⟨by omega, h, by omega⟩ f
 
-/-! ### §12c **THE TRANSPLANT DRIVER** — a reused row owes exactly TWO facts
+/-! ### §12c The transplant driver — a reused row owes exactly two facts
 
 §4 removed the MATRIX boilerplate, §9d the BINDER+BAND boilerplate for one shape, §12 the
 SEMANTICS of a `Gate`-level reuse.  This packages what is left: give the `Gate`, the two writer
@@ -637,7 +637,7 @@ theorem specTriple_of_gate_transplant
   exact ⟨h.2, by rw [h.1]; exact c_eval_gateCom G hwt (enc c')⟩
 
 
-/-! ### §12d **THE LOCALITY OF A `Gate`** — what lets a COMPOSITE row exist
+/-! ### §12d The locality of a `Gate` — what lets a composite row exist
 
 The prior design's theorems are stated at ONE encoding (`cuccaro_input_F q_start false a b`),
 which is `false` on every wire outside the block.  A composite gadget's `assumes` is NOT: `condAdd`

@@ -43,7 +43,7 @@ theorem mmGadgets_count : mmGadgets.length = 28 := rfl
 theorem mmQubitSwapReq_present :
     (mmQubitSwapReq.assumes.isSome && mmQubitSwapReq.ensures.isSome) = true := rfl
 
-/-! ## §2 `mmQubitSwap` — THE THREE-CNOT SWAP, and its action is §S's `swapAct`
+/-! ## §2 `mmQubitSwap` — the three-CNOT SWAP, and its action is §S's `swapAct`
 
 The `.prog` writes `CX(x,y) ; CX(y,x) ; CX(x,y)`, which is the textbook swap.  §S already has
 `swapAct` (the assignment) and `swapCell_basis` (the `c_eval` fact) — this section supplies the
@@ -84,7 +84,7 @@ theorem mmSwapG_applyNat_is_satisfiable :
     ∧ Gate.applyNat (mmSwapG 0 1) (fun k => k == 0) 1 = true := by
   constructor <;> rw [mmSwapG_applyNat 0 1 (by decide)] <;> rfl
 
-/-! ## §3 `mmSwapAccMult` — THE SWAP FOLD, which is §S's whole reason for existing
+/-! ## §3 `mmSwapAccMult` — the SWAP fold, which is §S's whole reason for existing
 
 The loop is `for 0 ≤ k < bits: mmQubitSwap(2*k + 3, 2*bits + 3 + k)` — a STRIDED map paired
 with a CONTIGUOUS one, exactly the case §S's banner names.  So the shape is §12b′'s `ascGate` and
@@ -175,7 +175,7 @@ theorem mmSwapAccMultG_applyNat_is_satisfiable :
     (fun i j hi hj => by show 2*i + 3 ≠ 2*2 + 3 + j; omega) 2 (le_refl _) 0 (by omega)).1
   simpa using h
 
-/-! ## §4 `mmStep` — and the ENVIRONMENT question again
+/-! ## §4 `mmStep` — and the environment question again
 
 `mmGadgets` IS NOT `ccGadgets`.  Every Cuccaro lowering is stated over `ccGadgets`; this file
 parses `mmGadgets` (5 own + the 23 read through `use ../Cuccaro/cuccaro.prog`), and `elabAt` recurses

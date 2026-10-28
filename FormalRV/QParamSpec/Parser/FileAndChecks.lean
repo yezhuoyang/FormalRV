@@ -81,8 +81,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
     -- **SKIPPED, NOT PARSED.**  This reader's `GExpr` has no `Σ`, no `sqrt`, no `⊕`, and its
     --   only conditional tests `<` — the corpus `define`s use every one of them, so PARSING them
     --   could only ever REFUSE (`define binom`, `define bit` did exactly that).  The column is
-    --   read by `QParamParser`/`qparmspec_defs`; the call site is still refused loudly by
-    --   `Err.specDefineNotRead`, so nothing is dropped silently.
+    --   read by `QParamParser`/`qparmspec_defs`.
     else if t.startsWith "define " then
       inSkipped := true
     -- `amps` IS STILL SKIPPED AS A `Circ` DECLARATION, BUT ITS NAMES ARE NOW KEPT — see
@@ -224,7 +223,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
   | some d => return { f with prog := d.body, qubits := d.qubits, records := d.records
                             , progName := d.name }
 
-/-! ## §7 THE DECLARATION CHECKS — what makes `q:` / `c:` / call names more than decoration -/
+/-! ## §7 The declaration checks — what makes `q:` / `c:` / call names more than decoration -/
 
 /-- Placed-BLOCK sites (`Circ.embed`, written `@ shift(e):`). -/
 partial def embedSites : Circ → Nat
@@ -444,7 +443,7 @@ structure CheckReport where
 /-- Is this expression closed (no variables, no array reads)? -/
 private def closedE (e : GExpr) : Bool := (e.freeVars []).isEmpty && e.arrSyms.isEmpty
 
-/-! ### The AFFINE DISCHARGE — what makes `q:` decide rather than defer
+/-! ### The affine discharge — what makes `q:` decide rather than defer
 
 A wire obligation is `wire < W` under the loop binders in scope.  The overwhelmingly common shape
 in real programs is *affine in one binder*: `base + i` under `i < n` against `q: base + n`, or

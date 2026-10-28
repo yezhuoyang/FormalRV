@@ -144,7 +144,7 @@ The state plumbing — each of the five statements' basis action at the shared s
 `update (update (cuccaro_input_F B false 0 v) flag bf) ctrl bd`, needed because a `specTriple` is
 not composable (§13) — is §N.22–§N.24. -/
 
-/-! ## the BEAUREGARD arithmetic — `cAddModN`'s only real mathematics -/
+/-! ## the beauregard arithmetic — `cAddModN`'s only real mathematics -/
 
 /-- **THE MODULAR ADDER'S CORRECTNESS, AS PURE ARITHMETIC.**
 
@@ -310,7 +310,7 @@ theorem adder_normalises (bits B a b : Nat) (ha : a < 2^bits) (hb : b < 2^bits) 
         input_F_out B bits a b q ha hb (Or.inr h),
         input_F_out B bits a ((a+b) % 2^bits) q ha hmod (Or.inr h)]
 
-/-! ## the `condAdd` STEP -/
+/-! ## the `condAdd` step -/
 
 /-- **`condAdd` AS A STATE MAP** — the template every `cAddModN` statement follows.
 
@@ -360,7 +360,7 @@ theorem condAdd_step (bits B C W1 W2 v : Nat) (b1 b2 : Bool)
       applyNat_update_out B (B + 2*bits + 1) _ hPw _ W1 b1 hW1,
       prep_normalises bits B _ _ _ hKb hKb hmod, Nat.xor_self]
 
-/-! ## §N.23 **THE OTHER FOUR STEPS** — `cAddModN`'s five statements, all as STATE MAPS
+/-! ## §N.23 The other four steps — `cAddModN`'s five statements, all as state maps
 
 With §N.22's `condAdd_step` these are the five, and every one has the same shape: the block is
 restored and only the FLAG moves.  `compare_mid` is the part `compareConst` and `ctrlCompare`
@@ -496,7 +496,7 @@ theorem cx_step (B FL CT v : Nat) (bf bd : Bool) (hne : CT ≠ FL) :
   rw [update_neq _ _ _ _ hne.symm, update_eq, update_eq,
       FormalRV.Framework.update_comm _ CT FL _ _ hne, update_update]
 
-/-! ## §N.24 **`cAddModN`'s BODY, COMPOSED** — five steps, one state map
+/-! ## §N.24 `cAddModN`'s body, composed — five steps, one state map
 
 §N.22 and §N.23 turned each statement into a state map; this chains them and discharges the
 result with §N.21's arithmetic.  The accumulator lands on `(u + d*cst) % N` **and the flag returns
@@ -610,7 +610,7 @@ as well as the input, and the cells then read the two off-block wires in the wro
 beta-reduced first (`simp only [] at hchain`): `simp only [hs0]` beta-reduces the goal, after which
 the chain's `(fun g => …) x` head no longer matches. -/
 
-/-! ## the PINS -/
+/-! ## the pins -/
 
 abbrev cnW (val : SExpr) : Writer :=
   ((((Writer.ketConst false (Band.one Space.q (.var "base"))).tensor
@@ -696,7 +696,7 @@ theorem cn_basisOf (F : Nat) (c : Ctx) (B bits FL CT w jd : Nat) (val : SExpr)
           writeBits_stride_off (B+1) 2 w bits _ q (fun i hi => by omega),
           input_F_out B bits 0 w q (Nat.two_pow_pos bits) hw (Or.inr h)]
 
-/-! ## THE ROW -/
+/-! ## The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
@@ -973,7 +973,7 @@ theorem cAddModN_com_eq_gateCom (dim bits B N C CT FL : Nat) :
   rw [cmCondAdd_eq, cmCompare_eq, cmCondAdd_eq, cmCtrlCompare_eq]
   rfl
 
-/-! ## §N.27 **THE GUARD AND THE LOOP** — `cAddModN` and the ascending fold, as GATES
+/-! ## §N.27 The guard and the loop — `cAddModN` and the ascending fold, as gates
 
 §N.26 pinned the five-statement BODY; these two pin the wrappers around it.  The corpus emits
 `Com.cskip` for `cst = 0` and `sqir_style_controlledModAddConst_gate` is `if c = 0 then Gate.I`, and

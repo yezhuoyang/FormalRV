@@ -57,7 +57,7 @@ theorem toBaseCom_seq {dim : Nat} (aenv : ArrEnv) (venv : List (String × Nat)) 
         | _, _ => none) = _
   rw [ha, hb]
 
-/-! ### reading a `ketConst` BAND
+/-! ### reading a `ketConst` band
 
 §6's `foldl_setAt_*` are about `List (Nat × Bool)` — the shape `writerCells` produces.  `basisOf`'s
 `.ketConst` arm folds over a bare `List Nat` instead, and no lemma covered it, which is why the
@@ -133,7 +133,7 @@ theorem basisOf_ketConst_witness_band_is_one_wire :
     Band.wires [] 0 (default : Ctx) (Band.one Space.q (SExpr.lit 0)) = [0] := by
   simp [Band.wires, toN, toI, SExpr.evalF]
 
-/-! ### §11c **`setAt` IS `update`** — the corpus's write and the prior design's, identified
+/-! ### §11c `setAt` is `update` — the corpus's write and the prior design's, identified
 
 THEY ARE NOT THE SAME FUNCTION.  `setAt f w b = fun k => if k == w then b else f k`
 (`QParamAst.lean:52`, a **`Bool` `==`**) and `update f c v = fun i => if i = c then v else f i`
@@ -253,7 +253,7 @@ theorem swapCell_basis (dim A B : Nat) (hAd : A < dim) (hBd : B < dim) (hne : A 
   by_cases h0 : k = A <;> by_cases h1 : k = B <;>
     simp [h0, h1, hne, Ne.symm hne] <;> cases f A <;> cases f B <;> simp
 
-/-! ### the FOLD, over arbitrary wire maps -/
+/-! ### the fold, over arbitrary wire maps -/
 
 def swapFold (wa wb : Nat → Nat) (k : Nat) (g : BasisFn) : BasisFn :=
   (List.range k).foldl (fun h r => swapAct (wa r) (wb r) h) g
@@ -307,7 +307,7 @@ theorem swapFold_at (wa wb : Nat → Nat) (g : BasisFn) (n : Nat)
                by rw [hstep, swapAct_off _ _ _ _ h3 h4, ihb]⟩
 
 
-/-! ## §14 **THE PHASE DRIVER** — a phase row is an EIGENVALUE claim, nothing more
+/-! ## §14 The phase driver — a phase row is an eigenvalue claim, nothing more
 
 §4 named this gap and left it open: a `.smul` row "lands in `specTriple`'s state-EQUALITY arm and
 needs `toVec_smul`".  §11 then built `toVec_smul` — and NOTHING consumed it
@@ -483,7 +483,7 @@ theorem specTriple_of_phase_eigen_is_satisfiable
   rw [toVec_of_isBasis _ _ _ _ _ rfl, hb, f_to_vec_Z_uc_eval dim 0 hd]
   simp [setAt]
 
-/-! ### §14b THE `|−⟩` ARM OF `toVec` — the normalisation every phase row needs
+/-! ### §14b The `|−⟩` arm of `toVec` — the normalisation every phase row needs
 
 `FormalRV.Examples.DJ.Parsed.lean:619` recorded this as **OWED, NOT PROVED**: "`branchOver` over a one-wire band
 emits exactly `minusAt`'s two branches and the coefficients agree (`1/√2 = √2/2`) … but the
@@ -639,7 +639,7 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
             simp [hb]
         rw [hcell, smul_smul, maskParity, sign_xor, mul_comm]
 
-/-! ### §14d THE **Σ** ARM — a uniform-superposition row
+/-! ### §14d The Σ arm — a uniform-superposition row
 
 §14/§14b/§14c are the PHASE half of the phase/Σ/measurement layer.  This is the Σ half, and it has
 the same shape: §11 built `toVec_sum` and, like `toVec_smul` before it, nothing consumed it.

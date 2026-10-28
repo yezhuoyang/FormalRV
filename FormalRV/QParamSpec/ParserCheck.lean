@@ -94,7 +94,7 @@ A `measure q -> c[k]` records into slot `k`, which need not be `q`.  The record 
 consecutive in time order.  A program that violates any of the three does not parse-and-check, so
 this module sees only programs that already satisfy them. -/
 
-/-! ## The checks, as a PURE function -/
+/-! ## The checks, as a pure function -/
 
 /-- Compare two gadget definitions up to `seq`-association (and ignoring `doc`, which the surface
     does not carry — a docstring edit must not break the correspondence). -/
@@ -138,7 +138,7 @@ private def checkSrc (file src : String) (expected : LegacyCensus)
           ++ (if okPlace then "" else
                 s!" PLACEMENT LEDGER MOVED — expected {expPlaced}/{expBlocks}/{expId}, got                    {rep.placed}/{rep.blocks}/{rep.atIdentity};")
 
-/-! ## THE GATE.  Throws on any mismatch, so a drifting `.prog` is a BUILD ERROR.
+/-! ## The gate.  Throws on any mismatch, so a drifting `.prog` is a build error.
 
 THE EXPECTED CENSUS IS THE POINT OF THIS BLOCK, and it is deliberately written out rather than
 computed: four files must be at ZERO on every legacy constructor, and Shor's sites are enumerated.
@@ -226,7 +226,7 @@ def verdictOf (src : String) : String :=
                 | .error e => errTag e
                 | .ok _    => "accepted"
 
-/-! ## §6 NEGATIVE CONTROLS FOR `uncompute` — the check that `Circ.inv` could not have
+/-! ## §6 Negative controls for `uncompute` — the check that `Circ.inv` could not have
 
 Grover's `uncompute andChain(n, anc) @ id()` is the only reversed call in the suite, and
 `andChain` is CCX-only, so `checkFile`'s reversibility clause is exercised only where it PASSES.
@@ -342,7 +342,7 @@ else. -/
     "slotOutOfOrder"
   IO.println "═══ slot width: 2 refusals + 1 accept + 1 pinned incompleteness ═══"
 
-/-! ## §9 SLOTS START AT ZERO — the rule `slotOutOfOrder` alone did not give
+/-! ## §9 Slots start at zero — the rule `slotOutOfOrder` alone did not give
 
 Consecutiveness alone makes `c[8], c[9], c[10]` legal, leaving slots `0 … 7` dead (as a
 `measurePhase` writing `c[rec+i]` at `rec = 8` would).  First-come-first-serve has to say where the

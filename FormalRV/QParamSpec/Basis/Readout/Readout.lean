@@ -19,7 +19,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell writeCell_pureOf)
 
-/-! ## §1  ONE CELL — the flip IS an assignment when the slot is clean. -/
+/-! ## §1  One cell — the flip is an assignment when the slot is clean. -/
 
 /-- **A SINGLE `writeCell` ASSIGNS**, given the slot starts at `|0⟩`. -/
 theorem writeCell_assign (dim j r : Nat) (hj : j < dim) (hr : r < dim) (f : BasisFn)
@@ -128,7 +128,7 @@ theorem roChan (dim B cb N : Nat)
       exact writeCell_assign dim (B + M) (cb + M) (hwd M (by omega)) (by omega) _ hclean
 
 
-/-! ## §4  THE LOWERING — the parsed body IS `roChain`. -/
+/-! ## §4  The lowering — the parsed body is `roChain`. -/
 
 theorem roChain_eq_foldl (dim B cb : Nat) : ∀ n : Nat,
     roChain dim B cb n

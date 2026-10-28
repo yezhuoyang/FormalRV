@@ -19,7 +19,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ### §8b the Σ ARM
+/-! ### §8b the Σ arm
 
 **THE `.sum` ARM FOLDS OVER A `List ℂ`, NOT A `List Nat` — AND THE `.prog` GRAMMAR NEVER SAYS
 SO.**  `QParamExpr.lean:409` reads
@@ -84,7 +84,7 @@ theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
         (fun k _ => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))]
   congr 1
 
-/-! ### §8b′ THE **Π** ARM — the twin `SExpr.prod` never had
+/-! ### §8b′ The Π arm — the twin `SExpr.prod` never had
 
 **`SExpr.prod` HAS EXISTED SINCE THE GRAMMAR WAS WRITTEN AND HAD NO VALUE LEMMA.**
 `QParamExpr.lean:202` declares it, `evalF` folds it at `:412` — and §8b shipped `valN_sum` alone,
@@ -550,7 +550,7 @@ theorem valN_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
   valN_iteCmp_eq de fuel c _ _ _ _ 1 1 7 (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
     (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _)
 
-/-! ### §8c **THE ARRAY-Σ BRIDGE** — a `Σ` whose cell reads a TABLE, over ANY `DefEnv`
+/-! ### §8c The array-Σ bridge — a `Σ` whose cell reads a table, over any `DefEnv`
 
 **THE PREMISE THIS SECTION WAS BUILT ON WAS ALREADY FALSE, AND THAT IS THE FINDING.**  Three
 separate handoffs carried *"`ge2021Unlookup`, `maskedPhaseFlips` and `cliffQROM`'s entries evaluate a

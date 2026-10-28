@@ -369,7 +369,7 @@ def parseMapDef (t : String) : Except String MapDef := do
       | _ => throw s!"malformed map header: {lhs}"
   | _ => throw s!"malformed map definition (expected one `=`): {t}"
 
-/-! ### A `spec` BLOCK
+/-! ### A `spec` block
 
 `parseBlock` is `Circ`-valued and cannot be reused: a spec block's lines are not statements.
 Rather than widen its return type — which would put a spec-shaped hole in every circuit arm — the

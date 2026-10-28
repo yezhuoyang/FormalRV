@@ -61,7 +61,7 @@ theorem gadder_cost_maG (m F : Nat) (env : List (String × Nat)) :
       = some { t := 14*(m+2), toff := 2*(m+2), cliff := 8*m+10, rot := 0, meas := 0 } :=
   gadder_cost m F env
 
-/-! ## §0a the `a * v` shape at an ARBITRARY variable name -/
+/-! ## §0a the `a * v` shape at an arbitrary variable name -/
 
 theorem evalF_linv (de : DefEnv) (F : Nat) (c : Ctx) (v : String) (a N r : Nat)
     (hn : c.lookupVar v = ((N : ℕ) : ℂ)) (h : a * N = r) :
@@ -180,7 +180,7 @@ theorem maAddConst_cost (F m cst : Nat) (a b : GExpr) (env : List (String × Nat
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq, and_true]
   omega
 
-/-! ## §2 `maCondAdd` — the same shape through the FLAG -/
+/-! ## §2 `maCondAdd` — the same shape through the flag -/
 
 theorem maCondAdd_cost (F m Nv flv : Nat) (a b d : GExpr) (env : List (String × Nat))
     (ha : a.eval env [] = m + 2) (hb : b.eval env [] = Nv) (hd : d.eval env [] = flv) :
@@ -225,7 +225,7 @@ theorem maSubConst_cost (F m Nv : Nat) (a b : GExpr) (env : List (String × Nat)
     (GExpr.lit (m+2))
     (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.lit (m+2))) (GExpr.lit Nv)) env rfl rfl
 
-/-! ## §4 `maModAddDirty` — four components, THREE adders -/
+/-! ## §4 `maModAddDirty` — four components, three adders -/
 
 theorem maModAddDirty_cost (F m Nv cstv flv : Nat) (a b cc d : GExpr)
     (env : List (String × Nat))
@@ -268,7 +268,7 @@ theorem maModAddDirty_cost (F m Nv cstv flv : Nat) (a b cc d : GExpr)
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq, and_true]
   omega
 
-/-! ## §5 `maFlagUncompute` — the mirror of the flag, TWO adders -/
+/-! ## §5 `maFlagUncompute` — the mirror of the flag, two adders -/
 
 theorem maFlagUncompute_cost (F m cstv flv : Nat) (a b d : GExpr)
     (env : List (String × Nat))
@@ -345,7 +345,7 @@ theorem maModAddConst_cost (F m Nv cstv : Nat) (a b cc : GExpr) (env : List (Str
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq, and_true]
   omega
 
-/-! ## §7 `maCtrlModAddConst` — FIVE `maCondAdd`s and the two `CCX`s -/
+/-! ## §7 `maCtrlModAddConst` — five `maCondAdd`s and the two `CCX`s -/
 
 theorem maCtrlModAddConst_cost (F m Nv cstv ctlv flv : Nat) (a b cc d e : GExpr)
     (env : List (String × Nat))
@@ -441,7 +441,7 @@ theorem maCtrlModAddConst_cost (F m Nv cstv ctlv flv : Nat) (a b cc d e : GExpr)
   exact ⟨by omega, by omega, by omega, trivial, trivial⟩
 
 
-/-! ## §8 THE SPEC SIDE — the shapes the `resource` cells of these rows are written in -/
+/-! ## §8 The spec side — the shapes the `resource` cells of these rows are written in -/
 
 theorem evalF_var_add_one (F : Nat) (c : Ctx) (v : String) (nv : Nat)
     (hv : c.lookupVar v = ((nv : ℕ) : ℂ)) :
@@ -552,7 +552,7 @@ theorem maAddConst_refutes_twentyone_at_three (F : Nat) (c : Ctx)
     ¬ specCostOK maAddConstR maGD (F + 3) c { cliff := 21 } :=
   maAddConst_refutes_a_wrong_clifford F c 1 3 hb hc { cliff := 21 } (by decide)
 
-/-! ## §8b `maCondAdd` — the same six, through the FLAG -/
+/-! ## §8b `maCondAdd` — the same six, through the flag -/
 
 qparmspec_def maCondAddR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCondAdd"
@@ -678,7 +678,7 @@ theorem maSubConst_refutes_twentyone_at_three (F : Nat) (c : Ctx)
     ¬ specCostOK maSubConstR maGD (F + 3) c { cliff := 21 } :=
   maSubConst_refutes_a_wrong_clifford F c 1 5 hb hN (by decide) { cliff := 21 } (by decide)
 
-/-! ## §8d `maModAddDirty` — THREE adders and the flag `CX` -/
+/-! ## §8d `maModAddDirty` — three adders and the flag `CX` -/
 
 qparmspec_def maModAddDirtyR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maModAddDirty"
@@ -778,7 +778,7 @@ theorem maModAddDirty_refutes_sixtyfour_at_two (F : Nat) (c : Ctx)
   maModAddDirty_refutes_a_wrong_clifford F c 1 3 1 hb hN hc (by decide)
     { cliff := 64 } (by decide)
 
-/-! ## §8e `maFlagUncompute` — TWO adders and `CX ; X` -/
+/-! ## §8e `maFlagUncompute` — two adders and `CX ; X` -/
 
 qparmspec_def maFlagUncomputeR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maFlagUncompute"
@@ -857,7 +857,7 @@ theorem maFlagUncompute_refutes_fortyfive_at_two (F : Nat) (c : Ctx)
     ¬ specCostOK maFlagUncomputeR maGD (F + 3) c { cliff := 45 } :=
   maFlagUncompute_refutes_a_wrong_clifford F c 1 1 hb hc (by decide) { cliff := 45 } (by decide)
 
-/-! ## §8f `maModAddConst` — the two of them, FIVE adders -/
+/-! ## §8f `maModAddConst` — the two of them, five adders -/
 
 qparmspec_def maModAddConstR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maModAddConst"
@@ -961,7 +961,7 @@ theorem maModAddConst_refutes_the_old_ninetynine (F : Nat) (c : Ctx)
   maModAddConst_refutes_a_wrong_clifford F c 1 3 1 hb hN hc (by decide) (by decide)
     { cliff := 99 } (by decide)
 
-/-! ## §8g `maCtrlModAddConst` — the row the two aliases COPY -/
+/-! ## §8g `maCtrlModAddConst` — the row the two aliases copy -/
 
 qparmspec_def maCtrlModAddConstR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCtrlModAddConst"
@@ -1229,7 +1229,7 @@ theorem cma_refutes_the_old_clifford_at_six_B (F : Nat) (c : Ctx)
   cma_refutes_a_wrong_clifford F c 5 32 1 hb hN hc (by decide) (by decide)
     { cliff := 283 } (by decide)
 
-/-! ### §9b `mrGidneyBackend` — a DISTINCT `.prog` row, so it owes its own six -/
+/-! ### §9b `mrGidneyBackend` — a distinct `.prog` row, so it owes its own six -/
 
 theorem mr_resource_is_the_parse :
     mrR.resource

@@ -585,7 +585,7 @@ theorem costN?_Rz_zero (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 theorem costN?_Rz_one (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (Circ.Rz q k).costN? 1 env aenv = some (crzCost (k.eval env aenv)) := rfl
 
-/-! ### §9d. THE NEW VALUES, pinned so a later edit to `ctrlBlocks` cannot move them silently. -/
+/-! ### §9d. The new values, pinned so a later edit to `ctrlBlocks` cannot move them silently. -/
 
 /-- **A CONTROLLED TOFFOLI COSTS 6 TOFFOLIS AND 9 CONTROLLED ROTATIONS — NO ANCILLA.**
     (Contrast `Descent/CtrlElim.lean`'s `R_CtrlCCX`: 3 Toffolis with a BORROWED ANCILLA.  That is

@@ -53,7 +53,7 @@ namespace FormalRV.QParamSpec.CorpusArithResourceCuccaro
 open FormalRV.QParamSpec.CorpusArithResource
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum cost_unrollAsc_const)
 
-/-! ## §1 `popc` AS A VALUE — the `.prog` define, over an arbitrary `DefEnv`
+/-! ## §1 `popc` as a value — the `.prog` define, over an arbitrary `DefEnv`
 
 Four of this file's five rows have a `clifford` line written in `popc(bits, cst)`.  `popc` is a
 `.prog` `define` (`popc(n, x) = Σ b < n . bit(x, b)`) over a SECOND define (`bit`), so a row that
@@ -145,7 +145,7 @@ example : popcN 5 4 = 2 := by decide
 #print axioms popc_value_is_satisfiable
 
 
-/-! ## §2 `ccUmaChainRev` — a DESCENDING loop of calls, priced on the ASCENDING rail
+/-! ## §2 `ccUmaChainRev` — a descending loop of calls, priced on the ascending rail
 
 The cell is a whole gadget call (`ccUMA`), not a primitive: `elabAt` inlines it at the loop
 binder and `Circ.cost?` folds the three primitives to `{t := 7, toff := 1, cliff := 2}` — the

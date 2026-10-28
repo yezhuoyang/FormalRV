@@ -189,7 +189,7 @@ theorem revRegSwap_lower_G (dim n oA oB F : Nat) (env venv : List (String × Nat
   exact toBaseCom_unrollAsc [] dim venv 0 _ _
     (fun r => by simpa using qubitSwap_lower_G dim (oA + (0+r)) (oB + (n-1-(0+r))) F _ venv) n
 
-/-! ## the PINS -/
+/-! ## the pins -/
 
 abbrev rrA : Band := Band.range Space.q (.var "oA") (SExpr.add (.var "oA") (.var "n"))
 abbrev rrB : Band := Band.range Space.q (.var "oB") (SExpr.add (.var "oB") (.var "n"))
@@ -214,7 +214,7 @@ theorem revRegSwap_ensures : shRevRegSwapReq.ensures
     = some { ket := Ket.w (rsEnsuresW (.var "oA") (SExpr.add (.var "oA") (.var "n"))
         (.var "oB") (SExpr.add (.var "oB") (.var "n")) (.var "n")) } := rfl
 
-/-! ### THE REVERSING-SWAP SHAPE, stated once for every block that has it
+/-! ### The reversing-SWAP shape, stated once for every block that has it
 
 `encodeAdapter` is `revRegSwap` at CONCRETE offsets: same two `Band.range` writers holding
 `u`/`v` and then `rev(w,v)`/`rev(w,u)`, but with `q[0,bits)` and `q[3*bits+3, 4*bits+3)` in place of
@@ -369,7 +369,7 @@ theorem revRegSwap_row_is_satisfiable (F : Nat) (c : Ctx)
   revRegSwap_meets_its_spec F c 4 2 0 2 hnc hac hbc (by omega) (Or.inl (by omega))
     (by omega) (by omega) 0 [] [] _ (revRegSwap_lower_G 4 2 0 2 0 [] [])
 
-/-! ## §N.18 **`encodeAdapter`** — the SECOND instance of the reversing-swap shape
+/-! ## §N.18 `encodeAdapter` — the second instance of the reversing-swap shape
 
 ```
 gadget encodeAdapter[q: 4*bits + 3](bits):
@@ -451,7 +451,7 @@ theorem encodeAdapter_row_is_satisfiable (F : Nat) (c : Ctx)
   encodeAdapter_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
     (encodeAdapter_lower_G 11 2 0 [] [])
 
-/-! ## §N.19 **`swapAccMult`** — §S's fold at a STRIDED/CONTIGUOUS wire pair
+/-! ## §N.19 `swapAccMult` — §S's fold at a strided/contiguous wire pair
 
 ```
 gadget swapAccMult[q: 4*bits + 3](bits):

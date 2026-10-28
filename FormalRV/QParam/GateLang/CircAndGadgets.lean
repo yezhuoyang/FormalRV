@@ -446,7 +446,7 @@ abbrev GadgetEnv := List GadgetDef
 def GadgetEnv.find (genv : GadgetEnv) (n : String) : Option GadgetDef :=
   genv.find? (fun d => d.name == n)
 
-/-! ### §7c. REVERSAL AS A GADGET NAME — the mechanism that lets `Circ.inv` be DELETED
+/-! ### §7c. Reversal as a gadget name — the mechanism that lets `Circ.inv` be deleted
 
 **THE ORDERING PROBLEM, AND WHY A CONSTRUCTOR WAS THE WRONG ANSWER TO IT.**
 `Circ.reverse` cannot descend into an un-expanded `.call` — its `.call` arm returns the call
@@ -539,7 +539,7 @@ def Circ.reverse : Circ → Circ
           [(v, GExpr.sub (GExpr.sub (GExpr.add lo hi) (GExpr.lit 1)) (GExpr.var v))])
   | .forRangeDown v hi b => .forRange v (.lit 0) hi b.reverse
 
-/-! ### `Circ.parBody` survives the structural maps — it reads the HEAD only -/
+/-! ### `Circ.parBody` survives the structural maps — it reads the head only -/
 
 theorem Circ.parBody_substE (b : Circ) (σ : List (String × GExpr)) :
     Circ.parBody (b.substE σ) = Circ.parBody b := by

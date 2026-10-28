@@ -210,7 +210,7 @@ theorem mmStep_cost (F B NN A J : Nat) (env : VarEnv) (hnz : (A * 2^J) % NN ≠ 
     env (by simpa [nexpr_eval] using hnz)
   simpa [nexpr_eval] using h
 
-/-! ### §3a the `clifford` line as a VALUE -/
+/-! ### §3a the `clifford` line as a value -/
 
 /-- `(a·2^j) % N` as a value.  `valN_mod` needs `0 < N`, which is the row's own `requires`. -/
 theorem v_cst (F : Nat) (c : Ctx) (A J NN : Nat)

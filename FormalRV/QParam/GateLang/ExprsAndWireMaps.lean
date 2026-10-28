@@ -71,7 +71,7 @@ like the receiver. -/
 @[match_pattern] abbrev arr (name : String) (i : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.idx name i
 end GExpr
 
-/-! ### The reserved supplier of RECORD CONTENTS — `FormalRV.Symbolic`'s, re-exported -/
+/-! ### The reserved supplier of record contents — `FormalRV.Symbolic`'s, re-exported -/
 export FormalRV.Symbolic (recRegsArr recRegsEnv recRegsOf decodeRecBand)
 
 /-- Evaluate an index expression under a variable environment (and, if the expression mentions
@@ -280,7 +280,7 @@ def GPred.arrSyms : GPred → List String
   | .testBit c n => c.arrSyms ++ n.arrSyms
   | .isZero e | .nonzero e => e.arrSyms
 
-/-! ## §1b. WIRE MAPS — where a callee's local wires land in the caller's wire space
+/-! ## §1b. Wire maps — where a callee's local wires land in the caller's wire space
 
 A PLACEMENT IS A MAP, NOT AN OFFSET.  `Circ.embed` places a circuit at a CONTIGUOUS offset;
 that is ONE map (`MapExpr.shift`) and it cannot express `pair(x,y)` — the bit-reversal swap of the
@@ -299,25 +299,6 @@ composition of two maps with no traversal of `args` at all. -/
     an ordinary `GExpr`, so map application is `GExpr.subst` and no new expression language exists.
     `#` cannot occur in a surface identifier, so `#i` is unforgeable from program text. -/
 def idxVar : String := "#i"
-
-/-- The unit's record base — the absolute wire where its classical band `c[0]` lives.
-
-`Circ` has no width field: the `[q: …]` header reaches Lean only on the spec side, as
-`SpecBlock.qWidth`, and `blockCtx` turns it into `Ctx.rbase`.  This key lets the lowering write
-`c[j]` at `rbase + j`, the wire `eventProb` reads, instead of the raw index `j`; otherwise a
-measurement with `cb = 0` (as in `Shor.prog`'s `measurePhase(m, 0, rec, 0)`) writes its outcome
-onto wire `0` and a later reset erases it.
-
-A free name evaluates to `0` (`GExpr.eval`'s `.var` arm is `getD 0`), so a program that does not
-set this key lowers with record base `0`; `Grover` writes the absolute `(rec+n)+i` itself, and
-both conventions are accepted.
-
-`#` cannot occur in a surface identifier, so `#rbase` is unforgeable from program text — the same
-guarantee `idxVar` relies on. -/
-def recBaseVar : String := "#rbase"
-
-/-- the record base in force, `0` when the caller sets none. -/
-def recBaseOf (env : VarEnv) (aenv : ArrEnv := []) : Nat := (GExpr.var recBaseVar).eval env aenv
 
 /-- **Structurally closed**: no variables, no array parameters.  Conservative on purpose (an `idx`
     node is rejected outright), and structural so `closedE_eval` is a four-line induction.  A
@@ -480,7 +461,7 @@ def comp (o : MapExpr) : MapExpr → Option MapExpr
   | .gen e    => (o.apply e).map MapExpr.gen
   | .table es => (compTable o es).map MapExpr.table
 
-/-! ### `comp` through a `gen` outer map is TOTAL
+/-! ### `comp` through a `gen` outer map is total
 
 `comp` returns `Option` because a `table` OUTER map has no entry at a symbolic index.  A `gen`
 outer map — and `shift o` is one — never fails, so a normaliser that post-composes a shift needs no

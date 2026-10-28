@@ -565,7 +565,7 @@ theorem ccSubConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccSubConst_refutes_a_wrong_clifford
 
 
-/-! ## §8 `ccCompareConstForward` — `prep ⨾ ccMajChain`, the UNSCALED popcount row -/
+/-! ## §8 `ccCompareConstForward` — `prep ⨾ ccMajChain`, the unscaled popcount row -/
 
 qparmspec_def rCmpFwd from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccCompareConstForward"
 
@@ -635,7 +635,7 @@ theorem ccCompareConstForward_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccCompareConstForward_refutes_a_wrong_clifford
 
 
-/-! ## §9 `ccCompareConst` — FOUR statements, and the `+1` is the bare `CX`
+/-! ## §9 `ccCompareConst` — four statements, and the `+1` is the bare `CX`
 
 The `+ 1` in `(4 * bits) + 1 + (2 * popc(…))` is not slack: it is the single `CX(base+2*bits,
 flag)` that copies the comparison bit out before the chain is uncomputed.  The proof spends it as
@@ -727,7 +727,7 @@ theorem ccCompareConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccCompareConst_refutes_a_wrong_clifford
 
 
-/-! ## §10 `ccCondAdd` — `ccAddConst` with the constant read through a CONTROL
+/-! ## §10 `ccCondAdd` — `ccAddConst` with the constant read through a control
 
 THE `clifford` LINE IS THE SAME AS `ccAddConst`'S AND THAT IS CORRECT, NOT A COPY-PASTE.  The
 masked read replaces each `X` by a `CX`; both are one Clifford, so the popcount term is unchanged
@@ -886,7 +886,7 @@ theorem ccCondSub_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccCondSub_refutes_a_wrong_clifford
 
 
-/-! ## §12 `ccCtrlCompareConst` — FIVE statements, the deepest ordinary composite
+/-! ## §12 `ccCtrlCompareConst` — five statements, the deepest ordinary composite
 
 THE `popc` IS AT `2^bits − cst`, NOT AT `cst`.  This row and `ccCompareConst` have the SAME
 clifford SHAPE at DIFFERENT arguments, which is why §2.8 is parameterised by the variable name
@@ -985,7 +985,7 @@ theorem ccCtrlCompareConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
 #print axioms ccCtrlCompareConst_refutes_a_wrong_clifford
 
 
-/-! ## §13 `ccBoundedReduce` — compare, conditionally subtract, compare AGAIN
+/-! ## §13 `ccBoundedReduce` — compare, conditionally subtract, compare again
 
 THE THIRD LEG IS NOT A FLAG UNCOMPUTE and the `.prog` margin proves it in the legacy layer.  For
 the RESOURCE column that distinction is invisible — three legs cost three legs — but it is the
@@ -1232,7 +1232,7 @@ theorem ccModAddDirty_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
 #print axioms ccModAddDirty_refutes_a_wrong_clifford
 
 
-/-! ## §16 `ccModAddClean` — the dirty add, a SECOND comparison, and an `X`
+/-! ## §16 `ccModAddClean` — the dirty add, a second comparison, and an `X`
 
 THE `+3` IS THREE NAMED GATES: one `CX` inside each of the two `ccCompareConst` legs, plus the
 final `X(flag)` that completes the complement argument.  Reading it as "three units of slack"
@@ -1329,7 +1329,7 @@ theorem ccModAddClean_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
 #print axioms ccModAddClean_refutes_a_wrong_clifford
 
 
-/-! ## §17 `ccModAddCleanGate` — THE GUARDED ROW, and why `cst = CC+1` is the honest statement
+/-! ## §17 `ccModAddCleanGate` — the guarded row, and why `cst = CC+1` is the honest statement
 
 THE BODY IS `if not cst = 0:`, SO AN UNCONDITIONAL COST LINE WOULD BE FALSE AT `cst = 0` — an
 unfired body costs NOTHING.  The `.prog`'s own margin says exactly this and the `requires` carries

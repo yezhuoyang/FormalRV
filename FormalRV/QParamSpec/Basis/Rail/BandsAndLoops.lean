@@ -81,7 +81,7 @@ theorem basisOf_range_is_satisfiable (de : DefEnv) (F : Nat) (c : Ctx) :
         (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)]
   decide
 
-/-! ### §9b the ensures CELLS of a contiguous band — the parametric counterpart of a `rcases` -/
+/-! ### §9b the ensures cells of a contiguous band — the parametric counterpart of a `rcases` -/
 
 /-- `gidneyFirst` could `rcases` its five ensures cells.  A band of width `3*i+5` has no
     finite case list, so the cells are characterised by MEMBERSHIP instead: every cell of
@@ -99,7 +99,7 @@ theorem writerCells_range_mem (de : DefEnv) (F : Nat) (c : Ctx) (E e : SExpr) (n
   simp only [List.getElem_range, Nat.sub_zero] at hget
   exact ⟨by omega, by simp [hget]⟩
 
-/-! ### §9c WRITING ONE WIRE OF A CONTIGUOUS BAND — what a straight-line row open-coded
+/-! ### §9c Writing one wire of a contiguous band — what a straight-line row open-coded
 
 `gidneyFirst`, `gidneyInterior` and `gidneyLast` each end with a `funext k` and a case split
 proving "the update chain equals the band write of the arithmetic value".  All three are instances
@@ -213,7 +213,7 @@ theorem specTriple_of_range_row_is_satisfiable
     (fun j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
     hd (fun _ => rfl)
 
-/-! ### §9e THE **STRIDED** BAND — `q[lo, hi : s)`, which §9 could not read
+/-! ### §9e The strided band — `q[lo, hi : s)`, which §9 could not read
 
 §9's `writeBits_range` reads a CONTIGUOUS band at base 0.  That is `MeasAdder`'s shape and
 essentially nothing else's: `Shor`'s adder writes `|v⟩_q[base+1, base + 2*n : 2)` — a band at a
@@ -426,7 +426,7 @@ theorem writeBits_stride_is_satisfiable :
   have h := writeBits_stride_at 1 2 5 (by omega) 3 (fun _ => false) 2 (by omega)
   simpa using h
 
-/-! ## §10 THE LOOP, **LOWERED** — the last gap between `elabAt` and `c_eval_loop_basis`
+/-! ## §10 The loop, lowered — the last gap between `elabAt` and `c_eval_loop_basis`
 
 §5 already proves that a fold of RELABELLING CELLS relabels by the corresponding fold
 (`c_eval_loop_basis`), and `Elab.elab_forRange` already proves — by `rfl` — that elaborating a
@@ -569,7 +569,7 @@ theorem toBaseCom_unrollDown_is_descending (aenv : ArrEnv) (dim : Nat) (env : Va
                 (Com.embedU (BaseUCom.X (0 + 0)))) :=
   toBaseCom_unrollDown aenv env 0 _ (fun k => Com.embedU (BaseUCom.X (0 + k))) (fun _ => rfl) 2
 
-/-! ## §11 PHASE and Σ — the two arms `specTriple`'s state-equality branch needs -/
+/-! ## §11 Phase and Σ — the two arms `specTriple`'s state-equality branch needs -/
 
 /-- **A SCALAR KET IS THAT SCALAR TIMES THE KET.**  `e * ket` multiplies every amplitude in
     `Ket.denote`'s list, and `toVec` is a `•`-weighted sum over that list, so the scalar factors

@@ -54,7 +54,7 @@ qparmspec_def rPropRevP from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" 
 qparmspec_def rFullRevP from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardFullRevPatched"
 qparmspec_def rAdder    from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidAdder"
 
-/-! ## §2 TWO `SExpr` VALUE ARMS — the only arithmetic the five parametric columns need
+/-! ## §2 Two `SExpr` value arms — the only arithmetic the five parametric columns need
 
 Every `resource` entry in this lane is `a * n` or `a * n - b`.  Naming the two shapes once means
 each column below is five one-liners and the `Nat`-to-`ℂ` step is stated in ONE place instead of
@@ -83,7 +83,7 @@ theorem evalF_n (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
   rw [evalF_var_any]; exact hn
 
 
-/-! ## §3 `gidLast` AND `gidLastRev` — the two rows `CorpusArithResource` DEFERRED
+/-! ## §3 `gidLast` and `gidLastRev` — the two rows `CorpusArithResource` deferred
 
 **THE DEFERRAL WAS BEATABLE, AND THE REASON IS THE ARGUMENT SHAPE, NOT A TACTIC.**  Both bodies
 are guarded by `if i ≠ 0`, and `f8626f62` recorded them as needing `elab_ite_true` applied by hand.
@@ -689,7 +689,7 @@ gaps below are about coverage, not a wrong number, and none is a defect in `gidn
 * `gidFinalCxCascade` is not claimed as a row here.  `gfc_cost` exists because `gidAdder`'s middle
   statement needs it; that gadget's row is `CorpusArithGidney` §5b. -/
 
-/-! ## §12 THE AXIOM CHECK — every column, `propext / Classical.choice / Quot.sound` only -/
+/-! ## §12 The axiom check — every column, `propext / Classical.choice / Quot.sound` only -/
 
 #print axioms glast_specCostOK
 #print axioms glastrev_specCostOK

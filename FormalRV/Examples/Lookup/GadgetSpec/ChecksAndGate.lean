@@ -28,7 +28,7 @@ open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 open Matrix
 
-/-! ### §10b. `#guard` — small scale, untrusted evaluator, NEVER the claim -/
+/-! ### §10b. `#guard` — small scale, untrusted evaluator, never the claim -/
 
 -- The record base is not a parameter: `FormalRV/Examples/Lookup/LookupLegacy.prog` passes the
 -- literal `ctrl+1` (the program's own declared qubit width, since slot `c[j]` is wire
@@ -236,7 +236,7 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 #guard (loadAt demoTbl 1 1 0 2 1 3 1 (demoIn 1)) 0 = true
 #guard (loadAt demoTbl 1 1 0 2 1 3 1 (demoIn 1)) 1 = false
 
-/-! ### §10c. VERIFIER GATE — every theorem this file STATES AS PROVED -/
+/-! ### §10c. Verifier gate — every theorem this file states as proved -/
 
 #verify_clean FormalRV.Examples.Lookup.Spec.lookupProg_is_lookupProgOLD_with_the_coherent_release
 #verify_clean FormalRV.Examples.Lookup.Spec.demoComOLD_is_the_lowering

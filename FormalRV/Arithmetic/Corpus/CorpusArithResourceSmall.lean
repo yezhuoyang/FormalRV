@@ -44,11 +44,11 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 
-/-! ## §0 `popc` AS A VALUE — the one piece the two `PowerProductLookup` rows needed
+/-! ## §0 `popc` as a value — the one piece the two `PowerProductLookup` rows needed
 
 `popc(n, x) = Σ b < n . bit(x, b)` is declared by `cuccaro.prog`, `powerproduct.prog` and
 `gidney_modadd.prog` alike, and NO `DefEnv`-general value chain for it existed: `Rail.lean` §8a
-carries `bit`, §8b carries the Σ arm, and §13.2b of `Grover.lean` carries `popcN` on the ℕ side,
+carries `bit`, §8b carries the Σ arm, and `FormalRV/QParamSpec/Basis/CostAlgebra.lean` carries `popcN` on the ℕ side,
 but nothing joined them.  This section is that join, stated over an ARBITRARY `DefEnv` that
 declares the two `define`s, in the shape §8a′ uses for `xorN`.
 
@@ -102,7 +102,7 @@ theorem popc_value_is_satisfiable (de : DefEnv)
       show popcN 5 3 = 2 from by decide]
 
 
-/-! ## §1 `ModMult/modmult.prog` — the swap leaf and the swap LOOP -/
+/-! ## §1 `ModMult/modmult.prog` — the swap leaf and the swap loop -/
 
 prog_env mmG from "FormalRV/Arithmetic/ModMult/modmult.prog"
 qparmspec_defs mmGD from "FormalRV/Arithmetic/ModMult/modmult.prog"
@@ -110,7 +110,7 @@ qparmspec_defs mmGD from "FormalRV/Arithmetic/ModMult/modmult.prog"
 qparmspec_def mmSwapR from "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmQubitSwap"
 qparmspec_def mmAccR from "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmSwapAccMult"
 
-/-! ### §1a `mmQubitSwap` — the `max(…)`-headed leaf the handoff carried as DEFERRED -/
+/-! ### §1a `mmQubitSwap` — the `max(…)`-headed leaf the handoff carried as deferred -/
 
 /-- §1a.1 the parsed block, pinned.  ANTI-DRIFT: edit the `.prog` and this `rfl` breaks. -/
 theorem mmSwap_resource_is_the_parse :
@@ -242,7 +242,7 @@ theorem mmAcc_refutes_eleven_at_four (F : Nat) (c : Ctx)
   mmAcc_refutes_a_wrong_clifford F c 4 hb { cliff := 11 } (by decide)
 
 
-/-! ## §2 `PowerProductLookup/powerproduct.prog` — the two POPCOUNT rows
+/-! ## §2 `PowerProductLookup/powerproduct.prog` — the two popcount rows
 
 THESE ARE THE `sum_bitmask` FAMILY, AND THEY NEEDED ONE ARITHMETIC STEP MORE.  The `.prog`
 writes the loop `for 0 ≤ j < W: if (T[…] >> ((W-1)-j)) % 2 = 1: …`, i.e. the cell tests bit
@@ -869,7 +869,7 @@ theorem orwLow_refutes_nine_at_two (F : Nat) (c : Ctx)
     ¬ specCostOK orwLowR orwGD F c { cliff := 9 } :=
   orwLow_refutes_a_wrong_clifford F c 2 hgs { cliff := 9 } (by decide)
 
-/-! #### §3b.3 `orwHighAdd` — the HIGH segment is `gSep` wide, not `gSep + 1` -/
+/-! #### §3b.3 `orwHighAdd` — the high segment is `gSep` wide, not `gSep + 1` -/
 
 theorem orwHigh_resource_is_the_parse :
     orwHighR.resource
@@ -927,7 +927,7 @@ theorem orwHigh_refutes_the_low_cost (F : Nat) (c : Ctx)
         { t := 14*(2+1), toff := 2*(2+1), cliff := 4*(2+1), rot := 0, meas := 0 } :=
   orwHigh_refutes_a_wrong_clifford F c 2 hgs _ (by decide)
 
-/-! #### §3b.4 `orwRunwayAdd2` — the BINARY composite -/
+/-! #### §3b.4 `orwRunwayAdd2` — the binary composite -/
 
 theorem orwAdd2_resource_is_the_parse :
     orwAdd2R.resource
@@ -1004,7 +1004,7 @@ theorem orwAdd2_refutes_twenty_at_two (F : Nat) (c : Ctx)
     ¬ specCostOK orwAdd2R orwGD F c { cliff := 21 } :=
   orwAdd2_refutes_a_wrong_clifford F c 2 hgs { cliff := 21 } (by decide)
 
-/-! #### §3b.5 `orwRunwayAddK` — `k` SEGMENTS, the row the indexed tensor was added for
+/-! #### §3b.5 `orwRunwayAddK` — `k` segments, the row the indexed tensor was added for
 
 THE OUTER LOOP IS ASCENDING, so it is `Grover.cost_unrollAsc_const` — the ONE loop rule — over a
 cell that is `orwSegAdd` at trip `j`.  The cell's cost does not move with `j`: `j` only shifts

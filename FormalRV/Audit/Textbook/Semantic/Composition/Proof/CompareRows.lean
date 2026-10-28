@@ -135,7 +135,7 @@ and involutivity collapses 1 and 5, leaving `update (input) flag (f ⊕ decide (
 The obligation's flag value is `f ⊕ cmpGE(u, N)`, and `Nat.testBit (cmpGEN u N) 0` is
 `decide (N ≤ u)`: the `define` and the existing theorem meet at the bit, not at the number. -/
 
-/-! ## the three BRIDGES to `CuccaroCompare` -/
+/-! ## the three bridges to `CuccaroCompare` -/
 
 theorem prepareConstRead_involutive (bits B C : Nat) (f : BasisFn) :
     Gate.applyNat (cuccaro_prepareConstRead bits B C)
@@ -267,7 +267,7 @@ theorem compareConst_lower_G (dim bits B N FL F : Nat) (env venv : List (String 
         (toBaseCom_seq [] venv 0 _ _ _ _ (majChainInv_lower_G dim bits B F env venv)
           (hpc F))))
 
-/-! ## the PINS -/
+/-! ## the pins -/
 
 theorem compareConst_binders : shCompareConstReq.binders
     = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("f", some (SExpr.lit 2))] := rfl
@@ -285,7 +285,7 @@ abbrev ccEnsuresW : Writer :=
 theorem compareConst_ensures : shCompareConstReq.ensures
     = some { ket := Ket.w ccEnsuresW } := rfl
 
-/-! ## THE ROW -/
+/-! ## The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem compareConst_correct (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
@@ -483,7 +483,7 @@ Two off-block wires ride through the block (`ctrl` and `flag`), so §12d's `appl
 applied eight times, twice per within-block gate.  `update_comm` lets the two updates be reordered
 so `update_update` can collapse the flag write. -/
 
-/-! ## `prepMasked`'s fold IS `prepareConstRead` at a CONTROL-DEPENDENT constant -/
+/-! ## `prepMasked`'s fold is `prepareConstRead` at a control-dependent constant -/
 
 theorem pmF_eq_prep (B C CT bits : Nat) (g : BasisFn)
     (hCT : ∀ i, i < bits → CT ≠ B + 2*i + 2) :
@@ -503,7 +503,7 @@ theorem pmF_eq_prep (B C CT bits : Nat) (g : BasisFn)
     rw [pmF_off B C CT bits g q (fun i hi => hq i hi),
         cuccaro_prepareConstRead_at_other bits B _ q (fun i hi => (hq i hi).symm ∘ Eq.symm)]
 
-/-! ## the EFFECTIVE comparison constant — the control turns the comparison on or off -/
+/-! ## the effective comparison constant — the control turns the comparison on or off -/
 
 /-- `d = 1` compares against `cst`; `d = 0` compares against `2^bits`, which every `u` in
     range fails.  ONE expression covers both, so the row needs no case split until the very end. -/
@@ -538,7 +538,7 @@ theorem tcNeff_bit (C bits jd ju : Nat) (hjd : jd < 2) (hju : ju < 2^bits) :
     omega
   · rw [show Nat.testBit 1 0 = true from rfl, if_pos (by simp), Nat.one_mul, testBit_cmpGEN]
 
-/-! ## the PINS -/
+/-! ## the pins -/
 
 abbrev tcCtrl : Writer := Writer.ketE (.var "d") (Band.one Space.q (.var "ctrl"))
 
@@ -598,7 +598,7 @@ theorem ctrlCompare_lower_G (dim bits B C CT FL F : Nat) (env venv : List (Strin
         (toBaseCom_seq [] venv 0 _ _ _ _ (majChainInv_lower_G dim bits B F env venv)
           (prepMasked_lower_G dim bits B (2^bits - C) CT F env venv))))
 
-/-! ## THE ROW -/
+/-! ## The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem ctrlCompare_correct (F : Nat) (c : Ctx) (dim bits B C CT FL : Nat)

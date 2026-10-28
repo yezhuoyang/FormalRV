@@ -198,7 +198,7 @@ theorem maRegSwap_refutes_eleven_at_four (F : Nat) (c : Ctx)
   maRegSwap_refutes_a_wrong_clifford F c 4 hn { cliff := 11 } (by decide)
 
 
-/-! ## §3 `maRevRegSwap` — the same loop, the REVERSED pairing
+/-! ## §3 `maRevRegSwap` — the same loop, the reversed pairing
 
 The cell is `CX(offA + k, offB + (n-1-k))`, so the CIRCUIT differs from `maRegSwap`'s at every
 `n ≥ 2` — but the COST does not: three `CX`s either way.  That is why the two rows are separate
@@ -337,7 +337,7 @@ theorem maMultTargetSwap_refutes_ten_at_three (F : Nat) (c : Ctx)
   maMultTargetSwap_refutes_a_wrong_clifford F c 3 hm { cliff := 10 } (by decide)
 
 
-/-! ## §5 `maPrepConst` — the BITMASK loop, and `popc` on both sides
+/-! ## §5 `maPrepConst` — the bitmask loop, and `popc` on both sides
 
 THIS IS THE ROW THE `popc` MACHINERY EXISTS FOR.  `elabAt` decides `if (cst >> k) % 2 = 1` at
 ELABORATION time (`elab_ite`), so cell `k` is EITHER an `X` OR `skip` — a VARYING cell, which
@@ -434,7 +434,7 @@ theorem maPrepConst_refutes_three_at_four_five (F : Nat) (c : Ctx)
   maPrepConst_refutes_a_wrong_clifford F c 4 5 hb hc { cliff := 3 } (by decide)
 
 
-/-! ## §6 `maPrepMasked` — the same bitmask loop, through the FLAG
+/-! ## §6 `maPrepMasked` — the same bitmask loop, through the flag
 
 The cell is `CX(flag, 3*k)` where `maPrepConst`'s is `X(3*k)`, and the mask is `N` not `cst` —
 same rule, different `popc` argument.  `flag` is universally quantified in the cost statement:
@@ -582,7 +582,7 @@ a `max(…)` in their `[q: …]` header.  That does not block a cost row — `Ci
 the header, as §1–§4/§6 show — but it blocks a `toBaseCom` / state row, which is a different
 obligation and a different file. -/
 
-/-! ### §7b THE REFUSAL, PINNED — so it is a MACHINE-CHECKED claim, not a prose one
+/-! ### §7b The refusal, pinned — so it is a machine-checked claim, not a prose one
 
 A refusals section that only ASSERTS its blocker cannot be falsified when the blocker is fixed.
 These four `rfl`s make it falsifiable: rewrite `gidPropRevPatched` as an ascending sweep, or give

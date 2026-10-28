@@ -19,7 +19,7 @@ open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-! ## §1c `define`, AS A MACRO — the expansion machinery
+/-! ## §1c `define`, as a macro — the expansion machinery
 
 `SpecTem/GRAMMAR.md` §5 gives `define f(x, …) = e`, a small TOTAL functional language.  THE
 DESIGN RULING, and everything below is a consequence of it: **a NON-RECURSIVE `define` is expanded

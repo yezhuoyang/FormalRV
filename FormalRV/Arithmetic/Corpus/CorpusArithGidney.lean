@@ -352,7 +352,7 @@ theorem wires_gid_target (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
   congr 1
   omega
 
-/-! ## §3 THE CIRCUIT — obligation 1, over `gidGadgets`
+/-! ## §3 The circuit — obligation 1, over `gidGadgets`
 
 The cell is a BARE `CX` at two index expressions, so its lowering is `rfl` once the `0 + k` the
 unroller emits is normalised.  `Nat.add 0 k` does not reduce at symbolic `k`; the pin must be
@@ -450,7 +450,7 @@ theorem gidFinalCx_ensures : gidFinalCxReq.ensures
           (Band.strided Space.q (.lit 1)
             (SExpr.add (SExpr.mul (.lit 3) (.var "n")) (.lit 1)) (.lit 3)))) } := rfl
 
-/-! ## §5 THE ROW — the cascade stamps the sum bit, and NO arithmetic is proved here
+/-! ## §5 The row — the cascade stamps the sum bit, and no arithmetic is proved here
 
 Obligation (B) is three quotes and nothing else:
     `gidney_final_cx_cascade_applyNat`   turns the `Gate` into the legacy post-state;
@@ -551,7 +551,7 @@ theorem gidFinalCx_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 8 (gidney_final_cx_cascade 2)) :=
   gidFinalCx_meets_its_spec F c 8 2 hnc (by omega) _ (gidFinalCx_lower 8 2)
 
-/-! ## §5b **THE RESOURCE COLUMN** — the corpus's FIRST, and the template for the rest
+/-! ## §5b The resource column — the corpus's first, and the template for the rest
 
 **EVERY PROVED ROW IN `FormalRV/Arithmetic/` UNTIL NOW DISCHARGED `specTriple` ONLY.**  That is
 the STATE half.  The `resource` block sitting three lines below the `ensures` in every one of the
@@ -636,7 +636,7 @@ theorem gidFinalCx_refutes_five_at_two (F : Nat) (c : Ctx)
 
 
 
-/-! ## §5c **THE LEAF RESOURCE COLUMNS** — seven rows, the same six pieces
+/-! ## §5c The leaf resource columns — seven rows, the same six pieces
 
 A LEAF's cost is `rfl`.  Its body is a fixed list of primitives, so `elabAt` produces a closed
 term and `Circ.cost?` folds it to a numeral — no loop rule, no `cost_seq`, nothing to compose.
@@ -967,7 +967,7 @@ theorem gidIntG_applyNat (J : Nat) (f : BasisFn) :
   rw [h]
   rfl
 
-/-! ### the CELL of `gidForwardProp`, by cases on the trip
+/-! ### the cell of `gidForwardProp`, by cases on the trip
 
 `if i ≠ 0` cannot be resolved at a symbolic `i`, but inside `unrollAsc` the index is a bound `k`,
 so a single `cases k` makes both branches `rfl` — the `gidneyForwardProp_lower` recipe from
@@ -1180,7 +1180,7 @@ theorem downGate_propRev_applyNat : ∀ (n : Nat) (f : BasisFn),
           rfl
 
 
-/-! ## §9 THE REVERSE LOWERINGS, AND `gidAdder` — the parse, end to end -/
+/-! ## §9 The reverse lowerings, and `gidAdder` — the parse, end to end -/
 
 abbrev fprBody : Circ :=
   Circ.ite (GPred.nonzero (GExpr.var "j"))
@@ -1401,7 +1401,7 @@ theorem gidAdderG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
   ⟨gidFullG_wt dim N hdim hN, gidFinalCx_wt dim N hdim, gidFullRevPG_wt dim N hdim hN⟩
 
 
-/-! ## §11 THE ENCODING BRIDGE — `TRANSPLANT.md`'s obligation (A), the only new work
+/-! ## §11 The encoding bridge — `TRANSPLANT.md`'s obligation (A), the only new work
 
 The corpus writes three bands; the prior design writes one function `adder_input_F`.  This says
 they are THE SAME ASSIGNMENT — a FUNCTION equality, not an agreement on the cells we care about.
@@ -1489,7 +1489,7 @@ theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
         rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h <;> rw [h] <;> rfl
 
 
-/-! ## §12 **THE `gidAdder` ROW** — every §12c input assembled
+/-! ## §12 The `gidAdder` row — every §12c input assembled
 
 The three `ensures` cell families come straight off `gidney_adder_correct_full`:
     READ band   its third conjunct, per index, directly;

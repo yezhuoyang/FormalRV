@@ -190,7 +190,7 @@ theorem gidAdder_env_agrees_at17 (N : Nat) (env : List (String × Nat)) :
         (Circ.call "gidAdder" [GExpr.lit N] MapExpr.idM) := by
   rfl
 
-/-! ## §4 `maAddConst` — three statements, two `toBaseCom_seq`s, ONE environment bridge
+/-! ## §4 `maAddConst` — three statements, two `toBaseCom_seq`s, one environment bridge
 
 `addConstGate` (`ModularAdder/Gidney/Def.lean:251`) is itself written RIGHT-nested,
 `seq prep (seq adder prep)` — the SAME shape the three-statement body parses to.  So unlike the
@@ -240,7 +240,7 @@ theorem maAddConstG_applyNat (m cst : Nat) (f : BasisFn) :
   rw [gidAdderG_applyNat m _]
   rfl
 
-/-! ## §5 `maSubConst` — ONE statement, and the legacy is a DEFINITION not a construction
+/-! ## §5 `maSubConst` — one statement, and the legacy is a definition not a construction
 
 `subConstGate bits N = addConstGate bits (2^bits - N)` (`Def.lean:259`) — literally a `def` in
 terms of the previous one, so the row is `maAddConst_lower` at a shifted argument and nothing
@@ -403,7 +403,7 @@ theorem maFlagUncomputeG_applyNat (m cst flag : Nat) (f : BasisFn) :
   rw [maSubConstG_applyNat m cst f, maAddConstG_applyNat m cst _]
   rfl
 
-/-! ## §8 `maModAddConst` — THE ROW
+/-! ## §8 `maModAddConst` — the row
 
 Two statements, so `s₁` and `s₂` both sit at `G-2`; `G = 26` serves the 24 each needs.  The flag
 index the `.prog` writes is `3*bits + 5`, and the legacy picks `adder_n_qubits (bits + 1)` — the
@@ -440,7 +440,7 @@ theorem maModAddConstG_applyNat (m N cst : Nat) (f : BasisFn) :
   rw [maModAddDirtyG_applyNat m N cst _ f, maFlagUncomputeG_applyNat m cst _ _]
   rfl
 
-/-! ## §9 `Gate.WellTyped` FOR THE WHOLE CHAIN — §12b″ does the two preparations for free
+/-! ## §9 `Gate.WellTyped` for the whole chain — §12b″ does the two preparations for free
 
 THE LEGACY `WellTyped` LEMMAS DO **NOT** TRANSFER.  `Correctness.lean:41` proves
 `Gate.WellTyped (adder_n_qubits (bits+1) + 1) (modAddConstGate bits N c)` — but that is about the
@@ -502,7 +502,7 @@ theorem maModAddConstG_wt (dim bits N cst : Nat) (hdim : 3*bits + 6 ≤ dim) (hb
           by show 3*bits + 5 < dim; omega,
           maAddConstG_wt dim (bits+1) cst (by omega) (by omega)⟩⟩
 
-/-! ## §10 THE ROW'S BANDS — and the pins that say the parse is what I think it is
+/-! ## §10 The row's bands — and the pins that say the parse is what I think it is
 
 THE THREE STRIDED BANDS ARE THE GIDNEY BANDS AT `n = bits + 1`, spelled with `bits`:
 `3*(bits+1) = 3*bits + 3`, `3*(bits+1)+1 = 3*bits + 4`, `3*(bits+1)+2 = 3*bits + 5`.  So this row
@@ -576,7 +576,7 @@ theorem wires_ma_flag (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (evalF_add_nat _ _ _ _ _ (3*bits) 5
       (evalF_mul_nat _ _ _ _ _ 3 bits (evalF_lit_any _ _ _ _) hb) (evalF_lit_any _ _ _ _))
 
-/-! ## §11 THE ENCODING BRIDGE — obligation (A), and §11b earns its keep
+/-! ## §11 The encoding bridge — obligation (A), and §11b earns its keep
 
 The corpus writes FOUR factors; `adder_input_F` is one function.  §11b peels the flag first —
 the three register bands top out at wire `3*bits + 2`, so nothing they write can reach `3*bits + 5`
@@ -812,7 +812,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
       show (match (3*bits + 5) % 3 with | 0 => _ | 1 => _ | _ => false) = false
       rw [show (3*bits + 5) % 3 = 2 by omega]
 
-/-! ### the capstone — the PARSE, not a hand-written `Circ`, meets the spec -/
+/-! ### the capstone — the parse, not a hand-written `Circ`, meets the spec -/
 
 /-- **THE ROW, BOUND TO THE FILE.**  `C` is whatever
 `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` elaborates to; the hypothesis `hC` is the
@@ -842,7 +842,7 @@ theorem maModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
   maModAddConst_meets_its_spec F c 9 1 2 1 hbc hNc hcc (by omega) (by omega) (by norm_num)
     (by omega) (by omega) (by omega) _ (maModAddConst_lower 9 1 2 1 _ _)
 
-/-! ## §13 `maCtrlModAddConst` — EIGHT statements, and the legacy spine matches one for one
+/-! ## §13 `maCtrlModAddConst` — eight statements, and the legacy spine matches one for one
 
 `controlledModAddConstGate` (`Def.lean:343`) is right-nested through all eight, exactly as an
 eight-statement body parses, and its `target_idx bits` is this file's `3*bits + 1`.  So the whole
@@ -939,7 +939,7 @@ theorem wires_ma_ctlflag (de : DefEnv) (F : Nat) (c : Ctx) (flag : Nat)
     (h : SExpr.evalF de F c (SExpr.var "flag") = (flag : ℂ)) :
     Band.wires de F c maCtlFlagBand = [flag] := wires_one_q de F c _ flag h
 
-/-! ## §15 THE FIVE-BAND BRIDGE — the register, a CONTROL, and a clean flag
+/-! ## §15 The five-band bridge — the register, a control, and a clean flag
 
 THIS IS WHERE §11c PAYS.  The control factor is a `ketE` over a ONE-WIRE band, so it writes with
 `writeBits`/`setAt`; the prior design states `controlledModAddConstGate_correct` over `update`.
@@ -1171,7 +1171,7 @@ theorem maCtrlModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by norm_num) (by omega) (by omega) (by omega) (by omega) (by omega)
     _ (maCtrlModAddConst_lower 10 1 2 1 8 9 _ _)
 
-/-! ## §12 `maModMultConst` — THE MULTIPLIER, and the first row written AFTER §7b
+/-! ## §12 `maModMultConst` — the multiplier, and the first row written after §7b
 
 `modMultConstGate` (`Gidney/Def.lean:386`) is `modMultConstGateAux … multBits`, an ascending fold
 of `controlledModAddConstGate` over the multiplier register: constant `(a * 2^k) % N`, control
@@ -1284,7 +1284,7 @@ theorem maModMultConstG_is_not_trivial (bits N a : Nat) :
         (maCtrlModAddConstG bits N ((a * 2^1) % N) (3*bits + 5 + 1) (3*bits + 5 + 2)) = _
   norm_num
 
-/-! ## §13 `maMultTargetSwap` — stage 2 of the in-place multiplier, and a **REAL TERM PIN**
+/-! ## §13 `maMultTargetSwap` — stage 2 of the in-place multiplier, and a real term pin
 
 `mult_target_swap` (`Gidney/Def.lean:513`) exchanges each multiplier qubit
 `adder_n_qubits (bits+1) + k` with the adder TARGET qubit `target_idx k = 3*k + 1`.  Its own

@@ -213,7 +213,7 @@ theorem valN_iteCmp_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
   · rw [if_neg (by simp [h])]; exact helse h
   · rw [if_pos (by simp [h])]; exact hthen h
 
-/-! ### §8a `bit` — the corpus's ONE bit-extraction `define`, as a value
+/-! ### §8a `bit` — the corpus's one bit-extraction `define`, as a value
 
 Stated over any `DefEnv` that declares it, using only §7's `div_mod_two_eq_bit` and §8's
 `valN_*`.  `primer`, `Grover`, `MeasAdder` and `Shor` all declare the same
@@ -258,7 +258,7 @@ theorem bit_value_gen (de : DefEnv)
   rw [div_mod_two_eq_bit]
   rfl
 
-/-! ### §8a′ `xorN` — the corpus's low-`k` bitwise XOR, over ANY `DefEnv`
+/-! ### §8a′ `xorN` — the corpus's low-`k` bitwise XOR, over any `DefEnv`
 
 It lives on the shared rail for the reason §8a gives for `bit_value_gen`: a `DefEnv`-general value
 chain kept in one corpus's proof file is unreachable from the others.  `primer` / `Grover` /
@@ -411,7 +411,7 @@ theorem xorN_value_gen (de : DefEnv)
   fun k F c Ke Xe Ye hK hX hY =>
     xorN_value_at de hlkX hlkB x y k F c Ke Xe Ye (hK _) (hX _) (hY _)
 
-/-! ## the BIT characterisation — what a row actually reads -/
+/-! ## the bit characterisation — what a row actually reads -/
 
 theorem xorNN_lt (k x y : Nat) : xorNN k x y < 2^k := by
   induction k with
@@ -518,7 +518,7 @@ theorem bitWord_is_satisfiable :
       ∧ Nat.testBit (bitWord (fun j => decide (j = 1)) 3) 5 = false := by
   refine ⟨by decide, by decide, testBit_bitWord_high _ 3 5 (by omega)⟩
 
-/-! ### §8a″ `andN` — the corpus's low-`k` bitwise AND, over any `DefEnv`
+/-! ### §8a″ `andN` — the corpus's low-`k` bitwise and, over any `DefEnv`
 
 It lives here for the reason §8a′ gives for `xorN`: more than one `.prog` declares `andN` (the
 Gidney ripple-carry adder and `CainXu2026.prog`).  Their bodies are the same term: one writes

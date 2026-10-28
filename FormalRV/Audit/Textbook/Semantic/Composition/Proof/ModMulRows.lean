@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §N.28 **`modMulConst`'s PARSE IS `modmult_const_gate`** — the CIRCUIT obligation
+/-! ## §N.28 `modMulConst`'s parse is `modmult_const_gate` — the circuit obligation
 
 §N.26 gave the cell as a gate, §N.27 gave the fold; this joins them.  `toBaseCom_unrollAsc` turns
 the `for` into a `List.foldl` of cells, `mcCell_lower_G` says each cell IS `modmult_step_gate`, and
@@ -82,7 +82,7 @@ theorem modMulConst_lower_G (dim bits N a F : Nat) (env venv : List (String × N
       prefixFold_eq_gateCom]
   rfl
 
-/-! ## §N.29 **`modMulConst`'s `assumes` IS `modmult_input_F`** — the ASSUMES obligation
+/-! ## §N.29 `modMulConst`'s `assumes` is `modmult_input_F` — the assumes obligation
 
 Six tensor factors, and they tile `[0, 3*bits+3)` EXACTLY: wires 0/1/2, the stride-2 odd band at
 3 carrying `v`, the stride-2 even band at 4 carrying zero, and the CONTIGUOUS band at `2*bits+3`
@@ -250,7 +250,7 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
           writeBits_stride_off 3 2 jv bits _ q (by intro i hi; omega),
           hmmOut q (by omega)]
 
-/-! ## §N.31 **THE TIGHT `WellTyped`** — closing §N.30's dimension gap
+/-! ## §N.31 The tight `WellTyped` — closing §N.30's dimension gap
 
 §N.30 was proved under `hwide : sqir_modmult_rev_anc bits ≤ dim`, i.e. `3*bits+11 ≤ dim`, which
 the block's `requires` (`(4*bits)+3 ≤ dim`) does NOT imply for `bits < 8`.  This proves the gate
@@ -315,7 +315,7 @@ theorem modmult_prefix_gate_wellTyped_tight (bits N a dim : Nat)
       intro hk
       exact ⟨ih (by omega), modmult_step_gate_wellTyped_tight bits N a n dim hb1 (by omega) hdim⟩
 
-/-! ## §N.30 **`modMulConst_correct`** — proved, but NOT YET THE ROW
+/-! ## §N.30 `modMulConst_correct` — proved, but not yet the row
 
 §12c's transplant driver, `modMulConst_basisOf` for the encoding bridge, and `mcCells` for the
 per-cell obligation.  The mathematics is entirely the previous design's:
@@ -492,7 +492,7 @@ theorem modMulConst_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by norm_num) (by omega)
     0 [] [] _ (modMulConst_lower_G 15 3 3 1 0 [] [])
 
-/-! ## §N.33 **THE `modMulInPlace` ROW, CLOSED** — three statements, all off the shelf
+/-! ## §N.33 The `modMulInPlace` row, closed — three statements, all off the shelf
 
 `modmult_inplace_candidate bits N a ainv` IS the corpus's three statements
 (`ModMultDef.lean:72`): `seq (const_gate a) (seq swap_acc_mult (const_gate ((N-ainv)%N)))`.  And

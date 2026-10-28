@@ -54,7 +54,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 
-/-! ## §1 THE SOURCE — its own `prog_env`, a re-read of the same text, not a second source. -/
+/-! ## §1 The source — its own `prog_env`, a re-read of the same text, not a second source. -/
 
 prog_env mmG from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 qparmspec_defs mmGD from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
@@ -96,7 +96,7 @@ theorem gfp_rest_cell17 (k : Nat) (env : List (String × Nat)) :
       = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
 
-/-! ## §3 THE THREE STRUCTURAL ROWS — all six pieces each -/
+/-! ## §3 The three structural rows — all six pieces each -/
 
 /-! ### §3a `finalCxCascade` — parametric, `clifford = n`, one `cost_unrollAsc_const` -/
 
@@ -167,7 +167,7 @@ theorem fcc_refutes_eight_at_three (F : Nat) (c : Ctx)
     ¬ specCostOK fccR mmGD F c { cliff := 8 } :=
   fcc_refutes_a_wrong_clifford F c 3 hn { cliff := 8 } (by decide)
 
-/-! ### §3b `gidneyForwardProp` — PARAMETRIC, the HEAD/REST loop, stated at `m = M+1`
+/-! ### §3b `gidneyForwardProp` — parametric, the head/rest loop, stated at `m = M+1`
      (the row's own `requires 1 ≤ m`, in the only form `elabAt` can act on). -/
 
 qparmspec_def gfpR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyForwardProp"
@@ -248,7 +248,7 @@ theorem gfp_refutes_nine_at_three (F : Nat) (c : Ctx)
     ¬ specCostOK gfpR mmGD F c { cliff := 9 } :=
   gfp_refutes_a_wrong_clifford F c 2 (by exact_mod_cast hm) { cliff := 9 } (by decide)
 
-/-! ### §3c `gidneyForward` — PARAMETRIC, `cost_seq` over §3b and one leaf, stated at `n = M+2`
+/-! ### §3c `gidneyForward` — parametric, `cost_seq` over §3b and one leaf, stated at `n = M+2`
      (the row's own `requires 2 ≤ n`). -/
 
 qparmspec_def gfwdR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyForward"
@@ -339,8 +339,8 @@ theorem gfwd_refutes_twelve_at_four (F : Nat) (c : Ctx)
   gfwd_refutes_a_wrong_clifford F c 2 (by exact_mod_cast hn) { cliff := 12 } (by decide)
 
 
-/-! ## §4 THE DIAGNOSIS, ISOLATED — five facts that name the responsible arm.
-    (The verdict itself is already written in the `.prog` by `c9448205`; these MACHINE-CHECK it.) -/
+/-! ## §4 The diagnosis, isolated — five facts that name the responsible arm.
+    (The verdict itself is already written in the `.prog` by `c9448205`; these machine-check it.) -/
 
 /-- FACT 1 — `Circ.CZ` IS A CONTROLLED `Rz`, AND THE MODEL PRICES IT AT THREE.
     No `measure`, no `cif`, no gadget, no `elabAt`.  That is what makes the `cif` hypothesis
@@ -374,8 +374,8 @@ theorem measure_charges_no_clifford (q s : GExpr) (env : List (String × Nat)) :
     Circ.cost? env [] (Circ.measure q s) = some { meas := 1 } := rfl
 
 
-/-! ## §5 THE FOUR REPAIRED LEAVES — all six pieces each, plus a regression pin naming the
-    PRE-`c9448205` value so a revert cannot pass silently. -/
+/-! ## §5 The four repaired leaves — all six pieces each, plus a regression pin naming the
+    pre-`c9448205` value so a revert cannot pass silently. -/
 
 /-! ### §5a `measANDNRelease` — `clifford 7`, and the 7 is itemised -/
 
@@ -745,7 +745,7 @@ theorem gmr_priced_is_the_sum_of_the_REPAIRED_leaves (n : Nat) (hn : 2 ≤ n) :
     8 + 10 * (n - 2) + 9 = 10 * n - 3 := by omega
 
 /-! ### §6b `gidneyAddMeasured` — declared `12*n − 6`, priced `14*n − 6`.
-    This is `measAdder`'s ENTIRE BODY, so the same `2n` shortfall stands on the program row too —
+    This is `measAdder`'s entire body, so the same `2n` shortfall stands on the program row too —
     which cannot be stated here, because a `program` block is not bound by `prog_env`. -/
 
 qparmspec_def gamR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyAddMeasured"
@@ -988,7 +988,7 @@ theorem gam_64_is_the_priced_cost (env : List (String × Nat)) :
       = some { t := 35, toff := 5, cliff := 64, rot := 0, meas := 5 } := gam_cost 3 60 env
 
 
-/-! ## §8 THE AXIOM GATE — every headline.  `[propext, Classical.choice, Quot.sound]`, or the
+/-! ## §8 The axiom gate — every headline.  `[propext, Classical.choice, Quot.sound]`, or the
     strict subset `[propext]` for the pure-`rfl` facts of §4.  No `sorry`, no `native_decide`. -/
 
 #print axioms fcc_specCostOK

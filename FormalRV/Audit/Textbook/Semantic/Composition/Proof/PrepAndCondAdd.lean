@@ -286,7 +286,7 @@ theorem pmCell_basis (dim B C FL k : Nat) (ht : B + 2*k + 2 < dim) (hf : FL < di
   · rw [if_neg hb, if_neg hb]
     exact c_eval_cskip_pure f
 
-/-! ### the fold, POINTWISE — the form a COMPOSITE needs
+/-! ### the fold, pointwise — the form a composite needs
 
 The band form below says what the loop does to a state that IS a band write.  A composite's
 mid-state is not: after `condAdd`'s adder runs, the `a` register holds `f * cst` but the whole
@@ -452,7 +452,7 @@ theorem prepMasked_lower (dim bits B C FL : Nat) :
           (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip) :=
   prepMasked_lower_F dim bits B C FL 0
 
-/-! ## the three PINS -/
+/-! ## the three pins -/
 
 theorem prepMasked_binders : shPrepMaskedReq.binders
     = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("f", some (SExpr.lit 2))] := rfl
@@ -470,7 +470,7 @@ theorem prepMasked_ensures : shPrepMaskedReq.ensures
         (Writer.ketE (SExpr.app "xorN" [.var "bits", .var "u", SExpr.mul (.var "f") (.var "cst")])
           pmBand)) } := rfl
 
-/-! ## the ROW -/
+/-! ## the row -/
 
 set_option maxHeartbeats 4000000 in
 theorem prepMasked_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
@@ -581,7 +581,7 @@ theorem prepMasked_row_is_satisfiable (F : Nat) (c : Ctx)
     (fun i hi => by interval_cases i <;> omega) (by omega) (by omega) _
     (prepMasked_lower 6 2 0 3 5)
 
-/-! ### the Cuccaro chains are LOCAL to their block — §12d's hypothesis, DISCHARGED
+/-! ### the Cuccaro chains are local to their block — §12d's hypothesis, discharged
 
 `[base, base + 2n + 1)` is exactly the window the gadget headers declare, so this is the
 `q: base + 2*n + 1` of the `.prog` read as a THEOREM about the prior design's gate. -/
@@ -682,7 +682,7 @@ theorem condAdd_lower_G (dim bits B C FL F : Nat) (env venv : List (String × Na
       (adder_lower_G dim bits B F env venv)
       (prepMasked_lower_G dim bits B C FL F env venv))
 
-/-! ## §N.13 **THE `condAdd` ROW** — the corpus's FIRST COMPOSITE, and what it cost
+/-! ## §N.13 The `condAdd` row — the corpus's first composite, and what it cost
 
 The whole row is: the parse (§N.12), §13's `c_eval_useq_basis` applied twice, and THREE state
 facts.  No new mathematics about addition — `cuccaro_adder_correct_full` is quoted verbatim.

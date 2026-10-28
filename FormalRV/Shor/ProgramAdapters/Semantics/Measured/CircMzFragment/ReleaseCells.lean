@@ -33,7 +33,7 @@ open scoped Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. THE RECOGNISERS — the three shipped release cells, and nothing else -/
+/-! ## §1. The recognisers — the three shipped release cells, and nothing else -/
 
 /-- Recognise exactly `Circ.mz q = .seq (.measure q q) (.cif q (.X q))`.  Deliberately NARROWER
 than `CircEGateBridge.mzPeep?`, which accepts `mzPeepOf q c` for any classical slot `c`; see the
@@ -124,7 +124,7 @@ theorem isMxRz_eq_some {c : Circ} {q : GExpr} {P : Circ} (h : isMxRz c = some (q
       · exact absurd h (by simp)
   · exact absurd h (by simp)
 
-/-! ### The three recognisers are pairwise DISJOINT on the cells they accept
+/-! ### The three recognisers are pairwise disjoint on the cells they accept
 
 Needed because `dFrag`/`dSafe`/`dSem` consult them in a fixed order: if two could fire on the same
 term the later arms would be unreachable and the fragment's meaning would depend on that order. -/
@@ -185,7 +185,7 @@ def pSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
         pSafe dim off b ((v, lo.eval env aenv + k) :: env) aenv
   | _, _, _, _ => False
 
-/-! ## §3. `EGate` PLUMBING — the shift and the fold -/
+/-! ## §3. `EGate` plumbing — the shift and the fold -/
 
 theorem shiftEGate_seq (m : Nat) (a b : EGate) :
     shiftEGate m (EGate.seq a b) = EGate.seq (shiftEGate m a) (shiftEGate m b) := rfl
@@ -349,7 +349,7 @@ theorem cphase_channel_pureOf (dim : Nat) (cq ct : Nat) (hq : cq < dim) (ht : ct
     simp
   · rw [if_neg h]; simp
 
-/-! ## §4c. THE PHASE LAYER'S CHANNEL — proved on its own
+/-! ## §4c. The phase layer's channel — proved on its own
 
 A circuit built only from `Rz` and controlled phases is DIAGONAL, so its density channel fixes every
 `|f⟩⟨f|`.  §4c is that statement for a whole sub-circuit rather than one gate.

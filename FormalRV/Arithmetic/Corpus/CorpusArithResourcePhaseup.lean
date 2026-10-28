@@ -54,7 +54,7 @@ qparmspec_defs phD from "FormalRV/Arithmetic/Phaseup/phaseup.prog"
 
 theorem phG_is_the_file : phG.length = 37 := rfl
 
-/-! ## §1b THE ENVIRONMENT CROSSING — three names, three `rfl`s
+/-! ## §1b The environment crossing — three names, three `rfl`s
 
 A cost lemma pinned to `phG` cannot be cited by `measuredsqrt.prog`, which `use`s this file and
 elaborates at its OWN env.  AND `rfl` TRANSPORT DOES NOT WORK: `elabAt` matches FUEL first, so at
@@ -80,7 +80,7 @@ theorem phG_has_oh : ohHas phG := rfl
 theorem phG_has_ps : psHas phG := rfl
 theorem phG_has_pf : pfHas phG := rfl
 
-/-! ## §2 THE FAMILY — depth, FUEL, and a site
+/-! ## §2 The family — depth, fuel, and a site
 
 `σ = Nat × Nat` is `(i, parent)`: the two formals that move with the recursion and do NOT move
 the cost.  The DEPTH and the FUEL are both indices, which is the whole point of §2b. -/
@@ -204,7 +204,7 @@ theorem scale_walkP (n : Nat) :
     scale n walkP = { t := 14*n, toff := 2*n, cliff := 3*n, rot := 0, meas := 0 } := by
   simp [scale, walkP, Nat.mul_comm]
 
-/-! ## §4 THE CLOSED FORM — the first row in this tree priced through `CostSelfRec` -/
+/-! ## §4 The closed form — the first row in this tree priced through `CostSelfRec` -/
 
 theorem phPhaseWalkSkeleton_cost (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv)
     (env lenv : VarEnv) (d f i pa : Nat) (hf : 8 * d + 3 ≤ f) :

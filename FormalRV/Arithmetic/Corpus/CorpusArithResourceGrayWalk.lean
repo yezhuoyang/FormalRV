@@ -54,7 +54,7 @@ open FormalRV.QParamSpec.CostSelfRec
 open FormalRV.Shor.Program.GateLang.Cost (scale)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
 
-/-! ## §1 THE FAMILY — depth, FUEL, and a THREE-part site
+/-! ## §1 The family — depth, fuel, and a three-part site
 
 `σ = Nat × Nat × Nat` is `(i, parent, vPrefix)`.  `W`, `posBase`, `posStride`, `tOff` are fixed
 across the whole recursion, so they are parameters of the lane rather than of the site. -/
@@ -443,7 +443,7 @@ theorem the_measured_grayWalk :
 
 
 
-/-! ## §6 `ulGrayRead` — the walk at the ROOT, and `unarylookup.prog` CLOSES
+/-! ## §6 `ulGrayRead` — the walk at the root, and `unarylookup.prog` closes
 
 `unarylookup.prog:156` is `ulGrayWalk(w, 0, 0, 0, W, posBase, posStride, tOff)` and nothing else,
 so this row is §4/§5 at `i = 0`, `parent = 0`, `vPrefix = 0`.

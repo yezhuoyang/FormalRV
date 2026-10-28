@@ -107,12 +107,12 @@ theorem outerRelabel_control?_gate_via_matrix {dim q : Nat} (hq : q < dim) (G : 
   outerRelabel_control?_via_matrix hq _ C' (Gate.applyNat G) h
     (leafWT_gateCom G hwt) (relabels_gateCom G hwt)
 
-/-! # §7  **THE TWO BODIES `Relabels` CANNOT REACH** — now with channels in closed form
+/-! # §7  The two bodies `Relabels` cannot reach — now with channels in closed form
 
 `ControlLift.lean` §Z proves both are inside `Com.control?`'s domain and outside `Relabels`'.
 Below they get their channels. -/
 
-/-! ## §7a  `negI` — the controlled global `-I` IS a `Z` on the CONTROL wire -/
+/-! ## §7a  `negI` — the controlled global `-I` is a `Z` on the control wire -/
 
 theorem uc_eval_Z0 : uc_eval (BaseUCom.Z 0 : BaseUCom 2) = pad_u 2 0 σz := by
   show pad_u 2 0 (rotation 0 0 Real.pi) = _
@@ -160,7 +160,7 @@ theorem witness_negI_channel :
     (Com.embedU (control 1 negI)) negI_control? negI_leafWT ρ
   rw [h, cnegI_matrix]
 
-/-! ### §7a.1  ANTI-VACUITY for witness 1 — the channel is NOT the identity channel -/
+/-! ### §7a.1  Anti-vacuity for witness 1 — the channel is not the identity channel -/
 
 theorem σz_eq_p0_sub_p1 : σz = proj0 - proj1 := by
   unfold σz proj0 proj1
@@ -217,7 +217,7 @@ theorem witness_negI_nonvacuous :
   simp only [Matrix.neg_apply, hprod] at hentry
   norm_num at hentry
 
-/-! ## §7b  A HADAMARD BODY — the compiled term IS the textbook controlled-Hadamard -/
+/-! ## §7b  A Hadamard body — the compiled term is the textbook controlled-Hadamard -/
 
 theorem h_leafWT : Com.LeafWT (Com.embedU (BaseUCom.H 0 : BaseUCom 2)) :=
   UCom.WellTyped.app1 (by norm_num)

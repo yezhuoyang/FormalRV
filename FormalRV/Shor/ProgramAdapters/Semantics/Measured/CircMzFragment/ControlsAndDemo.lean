@@ -186,7 +186,7 @@ theorem dPhase_channel_id (dim : Nat) (hd : 0 < dim) (c : Circ) (hp : dPhase c =
     (pSafe_dSafe dim c hp aenv env off hs)
   exact ⟨C, hC, fun f => by rw [hv f, dPhase_dSem_id c hp env aenv off f]⟩
 
-/-! ## §10. CONTROLS — the guard is satisfiable, and each refusal is ATTRIBUTABLE -/
+/-! ## §10. Controls — the guard is satisfiable, and each refusal is attributable -/
 
 /-- POSITIVE: the shipped Z-basis release cell is in the fragment, at ∀ wire expression. -/
 theorem dFrag_mz (q : GExpr) : dFrag (Circ.mz q) = true := by

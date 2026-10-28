@@ -445,7 +445,7 @@ theorem lookupS_recorded_fails_at_the_old_lowering :
     demoRec_indices.2.2.1, demoRec_indices.2.2.2] at hentry
   norm_num at hentry
 
-/-! #### AND IT IS NOT THE TABLE'S FAULT — the same refutation at a CONSTANT table -/
+/-! #### And it is not the table's fault — the same refutation at a constant table -/
 
 /-- `T[0] = T[1] = 1`: the loaded WORD does not depend on the address at all. -/
 def constTbl : List Nat := [1, 1]

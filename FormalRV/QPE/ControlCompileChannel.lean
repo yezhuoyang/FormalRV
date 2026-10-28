@@ -149,7 +149,7 @@ theorem measFree_tgt_of_control? {dim q : Nat} :
       exact ⟨iha a' ha, ihb b' hb⟩
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 
-/-! # §3  **THE LOAD-BEARING COMMUTATION** — a body fresh at `q` commutes with `pad_u q _`
+/-! # §3  The load-bearing commutation — a body fresh at `q` commutes with `pad_u q _`
 
 This is `SQIRPort.pad_u_comm_uc_eval_of_fresh` lifted from a `BaseUCom` to a whole
 measurement-free `BaseCom`, along `Com.leafWires`.  It is exactly where `comMat cskip = 1`

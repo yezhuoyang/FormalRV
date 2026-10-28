@@ -115,7 +115,7 @@ noncomputable def lookupLower (tbl : List Nat)
   (lookupElab tbl d W addrBase ancBase posBase posStride ctrl).toBaseCom
     (lookupAenv tbl) dim (lookupEnv d W addrBase ancBase posBase posStride ctrl) 0
 
-/-! ## §2. `W` — WELL-FORMEDNESS.  Highest priority: without these the claim is about another
+/-! ## §2. `W` — well-formedness.  Highest priority: without these the claim is about another
 operator (`SPEC_NORM.md` §1).
 
 Eight of the nine clauses are the parse of the `.prog` file.  `FormalRV/Examples/Lookup/LookupLegacy.prog`
@@ -279,7 +279,7 @@ def lookupW (d : Nat) (tbl : List Nat) (dim : Nat) (env : VarEnv) : Prop :=
     env = lookupEnv d W addrBase ancBase posBase posStride ctrl
       ∧ LookupW tbl dim d W addrBase ancBase posBase posStride ctrl
 
-/-! ## §3. THE CIRCUIT-FREE OBJECT — the ideal coherent load
+/-! ## §3. The circuit-free object — the ideal coherent load
 
 `SPEC_NORM.md` rule 2: no spec names a reference CIRCUIT.  Everything below is built from `Nat`
 bit operations and the shipped `f_to_vec`; not one line mentions a second circuit. -/
@@ -467,7 +467,7 @@ def lookup_S_classical (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → Ba
         c_eval C (pureOf dim (writeAddr addrBase d k f))
           = pureOf dim (loadAt tbl d W addrBase posBase posStride ctrl k f)
 
-/-! ## §5. `A` — ANCILLA CLEANLINESS.  Its own line, never folded into `S` (`SPEC_NORM.md` §3).
+/-! ## §5. `A` — ancilla cleanliness.  Its own line, never folded into `S` (`SPEC_NORM.md` §3).
 
 A Z-basis release (`Circ.mz`) would make `A` TRUE precisely BECAUSE of the measurement that makes
 `S` FALSE: a Z-basis reset forces the ancilla to `|0⟩` deterministically.  A gadget can be perfectly
@@ -531,7 +531,7 @@ def lookupA (d : Nat) (tbl : List Nat) (dim : Nat) (env : VarEnv) : Prop :=
           ∧ ((∃ k, k < 2 ^ d ∧ α k ≠ 0) →
               ¬ SupportedAt dim ctrl false (c_eval C (pureVec dim (inVec dim d addrBase α f)))))
 
-/-! ## §6. `R` — RESOURCE.  An INDEPENDENT path: nothing in this section mentions `BaseCom`,
+/-! ## §6. `R` — resource.  An independent path: nothing in this section mentions `BaseCom`,
 `c_eval` or a matrix, and nothing in §3–§5 mentions `Cost`.  They share `lookupProg` and nothing
 else.
 
@@ -630,7 +630,7 @@ def lookupRdepth (d : Nat) (tbl : List Nat) : Prop :=
       ∧ maxLayerWidth (lookupEnv d W addrBase ancBase posBase posStride ctrl) (lookupAenv tbl)
           (lookupElab tbl d W addrBase ancBase posBase posStride ctrl) ≤ 1
 
-/-! ## §7. `N` — NON-VACUITY.  Guards everything above. -/
+/-! ## §7. `N` — non-vacuity.  Guards everything above. -/
 
 /-- The demo table: `d = 1`, `W = 1`, `T[0] = 0`, `T[1] = 1`.  The smallest table on which the read
 is address-DEPENDENT — the two rows differ, so a loader that ignored the address cannot pass. -/

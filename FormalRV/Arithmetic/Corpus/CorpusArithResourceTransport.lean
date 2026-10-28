@@ -93,7 +93,7 @@ theorem adGidneyAt_cost_at_one (F base : Nat) (env : VarEnv) :
         (Circ.call "adGidneyAt" [GExpr.lit 1, GExpr.lit base] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := 1, rot := 0, meas := 0 } := rfl
 
-/-! ## §3 THE PLACED ARM, AT THREE WIDTHS — still parametric in `base`
+/-! ## §3 The placed arm, at three widths — still parametric in `base`
 
 These are the `bits ≥ 2` arm, i.e. `gidAdder(bits) @ shift(base)` — the PLACED call.  They are
 proved, and they are proved at a SYMBOLIC `base`, so what is missing is only the width parameter.
@@ -148,7 +148,7 @@ theorem dropping_isOne_is_wrong_only_at_one :
 #print axioms adGidneyAt_cost_at_four
 
 
-/-! ## §5 `ge` AND `isOne` AS VALUES — the `≤` compare the rail was missing
+/-! ## §5 `ge` and `isOne` as values — the `≤` compare the rail was missing
 
 `BasisRail` ships `valN_iteCmp_eq` and NOTHING for `≤`, which is why this row's keys had no
 value side.  `cmpHolds .le x y` is `decide (x.re ≤ y.re)` (`QParamExpr.lean:471`), so on `Nat` casts

@@ -38,7 +38,7 @@ namespace FormalRV.QParamSpec.CorpusArithResourceBabbushQROM
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN sum_bitmask cost_unrollAsc_sum)
 
-/-! ## §1 THE FILE, AS A PARSE — the FIRST binding of `babbushqrom.prog` in Lean -/
+/-! ## §1 The file, as a parse — the first binding of `babbushqrom.prog` in Lean -/
 
 prog_env bqG from "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog"
 qparmspec_defs bqD from "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog"
@@ -57,7 +57,7 @@ theorem bq_bit_lookup : bqD.find? (fun p => p.1 == "bit")
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
 
-/-! ## §2 THE TWO CELLS — a `CX` gated on a bit of an ARRAY entry
+/-! ## §2 The two cells — a `CX` gated on a bit of an array entry
 
 THE MASK IS AN ARRAY READ (`T[tOff + v]`), so it stays a `GExpr`: `GExpr.idx` and `GExpr.lit`
 are different constructors and only their VALUES agree.  The value arrives as a hypothesis, and
@@ -144,7 +144,7 @@ theorem v_leaf (F : Nat) (c : Ctx) (NW TO V TV : Nat)
   exact hTc
 
 
-/-! ## §3 `bqLeafCopy` — the FORWARD leaf, priced by `sum_bitmask` directly -/
+/-! ## §3 `bqLeafCopy` — the forward leaf, priced by `sum_bitmask` directly -/
 
 qparmspec_def rLC from "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog" for "bqLeafCopy"
 
@@ -645,7 +645,7 @@ theorem bqTreeRev_cost (hTa : ∀ (a b : Nat) (e : VarEnv),
 #print axioms bqTreeRev_cost
 
 
-/-! ## §6 THE FIVE COLUMNS — two trees, two reads, one lookup-add -/
+/-! ## §6 The five columns — two trees, two reads, one lookup-add -/
 
 /-- `scale n btP` with the five keys exposed. -/
 theorem scale_btP (n : Nat) :
@@ -871,7 +871,7 @@ theorem the_measured_bqTree :
     2*(2^2 - 1) + (∑ k ∈ Finset.range (2^2), popcN ([5,3,9,14].getD (0 + 0 + k) 0) 4) = 15 := by
   decide
 
-/-! ### §6b `bqRead` / `bqReadRev` — the tree at the ROOT -/
+/-! ### §6b `bqRead` / `bqReadRev` — the tree at the root -/
 
 qparmspec_def rBR from "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog" for "bqRead"
 

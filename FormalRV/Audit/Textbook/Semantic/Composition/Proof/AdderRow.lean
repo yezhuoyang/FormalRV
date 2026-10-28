@@ -69,7 +69,7 @@ theorem cuccaro_meets_the_corpus_rail (bits q_start a b dim : Nat)
    cuccaro_adder_correct bits q_start a b ha hb,
    (cuccaro_adder_correct_full bits q_start a b ha hb).2.2.1⟩
 
-/-! ### the SHAPE half, for the forward chain
+/-! ### the shape half, for the forward chain
 
 §12 gave the semantics; this gives the shape.  `majChain`'s body is `for 0 ≤ k < n headfirst`,
 which `elab_forRangeH` makes `unrollHead` by `rfl`, and `unrollHead_succ` peels the FRONT with a
@@ -120,7 +120,7 @@ theorem umaCell_lower_G (dim a F : Nat) (env venv : List (String × Nat)) :
   simp only [Nat.zero_add]
   rfl
 
-/-! ## the CHAIN pins -/
+/-! ## the chain pins -/
 
 theorem majChain_unroll_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.unrollHead
@@ -192,7 +192,7 @@ theorem umaCell_lower (dim N B k F : Nat) :
       = some (gateCom dim (cuccaro_UMA (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))) :=
   umaCell_lower_G dim (B + 2*k) F _ _
 
-/-! ### the chain lowerings, FUEL-GENERALISED so both callers can use them -/
+/-! ### the chain lowerings, fuel-generalised so both callers can use them -/
 
 theorem majChain_unroll_lower (dim N B F : Nat) :
     (FormalRV.QParam.unrollHead
@@ -314,7 +314,7 @@ theorem adder_ensures : shAdderReq.ensures
             (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 1))
             (.lit 2)))) } := rfl
 
-/-! ## THE ROW -/
+/-! ## The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)

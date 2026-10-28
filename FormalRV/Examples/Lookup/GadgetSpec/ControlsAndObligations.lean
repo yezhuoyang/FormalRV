@@ -30,7 +30,7 @@ open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 open Matrix
 
-/-! ## §8. THE COMPILED CONTROLS — the only proofs in this file.
+/-! ## §8. The compiled controls — the only proofs in this file.
 
 Every one is a fact the statements above depend on, compiled so that the resource closed form, the
 fuel law, the three truncation traps, the two degeneracies and the two residuals cannot drift into
