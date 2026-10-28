@@ -190,8 +190,8 @@ theorem qft_stage {ι : Type} (W B : List Nat)
     show Uᴴ * forgetRest (v "dim") B (forgetRest (v "dim") (Bn Q (v "w" - 1))
         ((qφ Q k f * star (qφ Q k g)) •
           (U * outerOf (v "dim") (qπ Q k f) (qπ Q k g) * Uᴴ))) * U = _
-    rw [← forgetRest_append, GEWordContract.forgetRest_smul',
-      gU_forget _ _ _ _ (hK _ hRB3), GEWordContract.forgetRest_smul', Matrix.mul_smul,
+    rw [← forgetRest_append, forgetRest_smul,
+      gU_forget _ _ _ _ (hK _ hRB3), forgetRest_smul, Matrix.mul_smul,
       Matrix.smul_mul]
     congr 1
     simp only [← Matrix.mul_assoc]

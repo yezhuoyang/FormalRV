@@ -356,7 +356,7 @@ open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_c
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareAddNoCarryLabels (addAct final_carry final_rest)
 open ReadoutGraphSupport (Meets)
@@ -514,7 +514,7 @@ theorem lsLabel_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (table
   intro p hp'
   simp only [extCells, List.mem_append] at hp'
   rcases hp' with ((((hcz | hfl) | hab) | hfx) | (hlt | hpz))
-  · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     simp only [Nat.zero_testBit]
     unfold lsLabel
     rw [show v "accBase" + 2 + 3 * k = v "accBase" + 3 * k + 2 by omega]

@@ -31,8 +31,7 @@ open HoareAddNoCarryCoherent (cnot_pair)
 open HoareAddNoCarryLabels (addAct)
 open HoareAddNoCarryChain (recsD mem_recsD)
 open HoareLoop3Coherent (BrInv keyL keyBranch keyL_congr stage_plain stage_branch)
-open HoareLoop1Coherent (trunc trunc_lt trunc_of_high outerOf_trunc keep_of_framesIn
-  pi_of_framesIn stage_keyed agree_of_key brInv_congr AdderAdm FramesIn)
+open HoareLoop1Coherent (trunc trunc_lt trunc_of_high outerOf_trunc keep_of_framesIn pi_of_framesIn stage_keyed agree_of_key AdderAdm FramesIn)
 open FormalRV.Examples.MeasAdder.Spec (cxA)
 
 /-! ### The readout slots -/
@@ -288,7 +287,7 @@ theorem kick_step (u : Nat) (hu : u < Q.w) (B : List Nat)
         rw [keyL_congr _ _ f (fun q hq ↦ trunc_lt f (hW q hq)),
           keyL_congr _ _ g (fun q hq ↦ trunc_lt g (hW q hq)), hf, hg])]
       simp only [mul_one, star_one, one_smul])
-  exact brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
 
 /-! ### The adder -/
 
@@ -347,7 +346,7 @@ theorem adder_step (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
     (fun f g hf hg ↦ by
       rw [forgetRest_append, forgetRest_append, R.rows f g hf hg]
       simp only [mul_one, star_one, one_smul])
-  exact brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
 
 /-! ### The trip -/
 

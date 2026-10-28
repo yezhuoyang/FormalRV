@@ -182,7 +182,7 @@ theorem prep_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
     (fun w hw ↦ absurd hw List.not_mem_nil) S amp lab rho I Adm hAdm hlab
     (frameP dim A M C) (frameP_psd dim A M C) (fun _ ↦ 1) id (fun _ _ _ _ ↦ rfl)
     (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ hag w hw hwB ↦ hag w hw hwB) (fun _ _ _ _ _ ↦ rfl) rows
-  exact HoareLoop1Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
 
 end prep
 

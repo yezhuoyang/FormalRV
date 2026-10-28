@@ -72,10 +72,6 @@ free of is **fuel that grows with `k`**, and that is the property a row needs: t
 
 /-! ### context helpers — a bound loop variable does not disturb the other names. -/
 
-theorem lookupVar_withVar_self (c : Ctx) (v : String) (z : ℂ) :
-    (c.withVar v z).lookupVar v = z := by
-  simp [Ctx.withVar, Ctx.lookupVar]
-
 /-- the `Σ` spelling, as an `SExpr`. -/
 def xorNSigma : SExpr :=
   SExpr.sum "j" (SExpr.var "k")
@@ -110,9 +106,9 @@ theorem xorNSigma_value (de : DefEnv)
   have hyj : SExpr.evalF de F (c.withVar "j" ((j : Nat) : ℂ)) (SExpr.var "y") = (y : ℂ) :=
     valN_var de F _ "y" y (by rw [lookupVar_withVar_ne' c "j" "y" _ (by decide)]; exact hy)
   have hjj : SExpr.evalF de F (c.withVar "j" ((j : Nat) : ℂ)) (SExpr.var "j") = (j : ℂ) :=
-    valN_var de F _ "j" j (lookupVar_withVar_self c "j" _)
+    valN_var de F _ "j" j (lookupVar_withVar_shadows c "j" _)
   have hjj' : SExpr.evalF de (F + 1) (c.withVar "j" ((j : Nat) : ℂ)) (SExpr.var "j") = (j : ℂ) :=
-    valN_var de (F + 1) _ "j" j (lookupVar_withVar_self c "j" _)
+    valN_var de (F + 1) _ "j" j (lookupVar_withVar_shadows c "j" _)
   refine valN_mul de (F + 1) _ _ _ (Nat.xor (bitN x j) (bitN y j)) (2 ^ j) ?_ ?_
   · exact valN_xor de (F + 1) _ _ _ (bitN x j) (bitN y j)
       (bit_value_gen de hlkB F _ _ _ x j hxj hjj)

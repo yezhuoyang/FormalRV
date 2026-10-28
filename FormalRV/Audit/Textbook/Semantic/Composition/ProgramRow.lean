@@ -326,7 +326,7 @@ theorem kz_nparH_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (nE bE : GExp
         (Circ.call "nparH" [nE, bE] (MapExpr.gen (GExpr.var "#i")))) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := nparH_defines
   show KZ dim q [] envL 0 (elabAt shGadgets [] (fu + 2 + 1) env _)
-  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 2) env hfind [nE, bE] idm_isId,
+  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 2) env hfind [nE, bE] MapExpr.idm_isId,
       hparams, hbody]
   show KZ dim q [] envL 0 (elabAt shGadgets [] (fu + 1 + 1) env
     (Circ.forRange "i" (.lit 0) (.lit (nE.eval env []))
@@ -347,7 +347,7 @@ theorem kz_swapW_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (aE bE : GExp
         (Circ.call "swapW" [aE, bE] (MapExpr.gen (GExpr.var "#i")))) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := swapW_defines
   show KZ dim q [] envL 0 (elabAt shGadgets [] (fu + 3 + 1) env _)
-  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 3) env hfind [aE, bE] idm_isId,
+  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 3) env hfind [aE, bE] MapExpr.idm_isId,
       hparams, hbody]
   show KZ dim q [] envL 0 (elabAt shGadgets [] (fu + 2 + 1) env
     (Circ.CX (.lit (aE.eval env [])) (.lit (bE.eval env []))
@@ -367,7 +367,7 @@ theorem kz_qftInv_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (nE bE : GEx
         (Circ.call "qftInv" [nE, bE] (MapExpr.gen (GExpr.var "#i")))) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := qftInv_defines
   show KZ dim q [] envL 0 (elabAt shGadgets [] (fu + 7 + 1) env _)
-  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 7) env hfind [nE, bE] idm_isId,
+  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 7) env hfind [nE, bE] MapExpr.idm_isId,
       hparams, hbody]
   show KZ dim q [] envL 0 (elabAt shGadgets [] (fu + 6 + 1) env
     (Circ.seq
@@ -431,7 +431,7 @@ theorem kz_measurePhase_call {dim q : Nat} (env envL : VarEnv) (fu : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := measurePhase_defines
   show KZ dim q [] envL 0 (elabAt shGadgets [] (fu + 6 + 1) env _)
   rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 6) env hfind [nE, bE, recE, cbE]
-        idm_isId, hparams, hbody]
+        MapExpr.idm_isId, hparams, hbody]
   show KZ dim q [] envL 0 (elabAt shGadgets [] (fu + 5 + 1) env
     (Circ.forRange "i" (.lit 0) (.lit (nE.eval env []))
       (Circ.mzInto ((GExpr.lit (bE.eval env [])).add (.var "i"))
@@ -465,7 +465,7 @@ theorem ez_measurePhase_call {dim : Nat} (env envL : VarEnv) (fu : Nat)
   obtain ⟨d, hfind, hparams, hbody⟩ := measurePhase_defines
   show EZ dim _ _ [] envL 0 (elabAt shGadgets [] (fu + 5 + 1) env _)
   rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 5) env hfind [nE, bE, recE, cbE]
-        idm_isId, hparams, hbody]
+        MapExpr.idm_isId, hparams, hbody]
   show EZ dim _ _ [] envL 0
     (elabAt shGadgets [] (fu + 5) env
       (Circ.forRange "i" (.lit 0) (.lit (nE.eval env []))

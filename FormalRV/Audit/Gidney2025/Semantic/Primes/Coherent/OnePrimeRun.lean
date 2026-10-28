@@ -94,7 +94,7 @@ theorem fuel5 (m : Nat) :
   have e3 : bindValues (w5v TB v) "rec" m "w3" = v "w3" := rfl
   have e4 : bindValues (w5v TB v) "rec" m "ell" = v "ell" := rfl
   unfold HoareUnloop3Coherent.tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
-    HoareUnloop3Coherent.tabFuel
+    FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
   rw [e1, e2, e3, e4]
   unfold unitFuel opFuel ovh o5
   omega

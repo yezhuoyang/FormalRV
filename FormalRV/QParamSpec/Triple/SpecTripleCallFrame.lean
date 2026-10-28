@@ -57,6 +57,11 @@ open Matrix
 def satCells (dim : Nat) (L : List (Nat × Bool)) (ρ : DensityMat dim) : Prop :=
   cellsProj dim L * ρ * (cellsProj dim L)ᴴ = ρ
 
+theorem satCells_add {dim : Nat} {L : List (Nat × Bool)} {ρ σ : DensityMat dim}
+    (hρ : satCells dim L ρ) (hσ : satCells dim L σ) : satCells dim L (ρ + σ) := by
+  unfold satCells at hρ hσ ⊢
+  rw [Matrix.mul_add, Matrix.add_mul, hρ, hσ]
+
 /-- a basis writer's `satisfiesWriter` IS `satCells` of its cells. -/
 theorem satisfiesWriter_iff_satCells (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (hw : isBasisWriter w = true) (ρ : DensityMat dim) :

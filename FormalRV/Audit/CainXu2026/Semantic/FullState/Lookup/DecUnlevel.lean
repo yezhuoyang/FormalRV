@@ -250,7 +250,7 @@ theorem ul_step (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv : Nat → Nat)
     (fun z ↦ dqSt W pb ps sl ss fB cb d (fvU d ab ctl j 0 z) (cvR (d - 1) z ab d) (pv z) z)
     (fun z hz ↦ dqSt_lt G _ _ _ hz) (fun z hz ↦ dqSt_lt G _ _ _ hz)
     (fun z _ ↦ ul_state G _ _ z hj) hret
-  have hρ1 := c_eval_posSemidef (gateCom dim (ulGate j fB)) hρ
+  have hρ1 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (gateCom dim (ulGate j fB)) _ hρ
   -- the measured cells
   have s2 := margLoopFrom (c0 := cb) (fun k ↦ r0 + k)
     (fun k ↦ blockComg dim (fB + 2 ^ j + k) (fB + k) (fB + 2 ^ d + 2 ^ j - 1 + k) (r0 + k))
@@ -339,8 +339,8 @@ theorem ulAll_step (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv : Nat → N
         cb + (2 ^ d - 2 ^ (d - (n + 1))) := by
       rw [show d - (n + 1) = d - 1 - n by omega]
       omega
-    have hρn := c_eval_posSemidef ((List.range n).foldl (fun acc t ↦ Com.useq acc
-      (ulCom dim (d - 1 - t) fB (fB + 2 ^ d) (cb + (2 ^ t - 1) * 2 ^ (d - t)))) Com.cskip) hρ
+    have hρn := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving ((List.range n).foldl (fun acc t ↦ Com.useq acc
+      (ulCom dim (d - 1 - t) fB (fB + 2 ^ d) (cb + (2 ^ t - 1) * 2 ^ (d - t)))) Com.cskip) _ hρ
     have IH' : forgetRest dim (restWires dim (gapWires dim cb (cb + (2 ^ n - 1) * 2 ^ (d - n))))
         (c_eval ((List.range n).foldl (fun acc t ↦ Com.useq acc
           (ulCom dim (d - 1 - t) fB (fB + 2 ^ d) (cb + (2 ^ t - 1) * 2 ^ (d - t)))) Com.cskip)

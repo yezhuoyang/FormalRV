@@ -1,6 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTools
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsChain
 import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFamily
 
 /-!
 # Record branches through a chain of callee rows
@@ -190,6 +191,21 @@ structure BrInv {dim : Nat} {ι : Type} (W B : List Nat) (S : Finset ι) (amp : 
   br : ∀ m < 2 ^ W.length,
     forgetRest dim B (keyBranch dim W m rho) = forgetRest dim B (superOf dim S (amp m) (lab m))
   key : ∀ m < 2 ^ W.length, ∀ x ∈ S, keyL W (lab m x) = m
+
+/-- a branch invariant is kept when labels and amplitudes agree on its readings and members -/
+theorem brInv_congr {dim : Nat} {ι : Type} {W B : List Nat} {S : Finset ι}
+    {amp amp' : Nat → ι → ℂ} {lab lab' : Nat → ι → Nat → Bool} {rho : DensityMat dim}
+    (I : BrInv W B S amp lab rho) (hW : ∀ w ∈ W, w < dim)
+    (ha : ∀ m < 2 ^ W.length, ∀ x ∈ S, amp m x = amp' m x)
+    (hl : ∀ m < 2 ^ W.length, ∀ x ∈ S, ∀ q, q < dim → lab m x q = lab' m x q) :
+    BrInv W B S amp' lab' rho := by
+  refine ⟨I.pos, I.cl, fun m hm ↦ ?_, fun m hm x hx ↦ ?_⟩
+  · rw [I.br m hm]
+    congr 1
+    exact HoareUnloop3Coherent.superOf_congr2 _ _ _ _ _ _ (fun x hx ↦ ha m hm x hx)
+      (fun x hx q hq ↦ hl m hm x hx q hq)
+  · rw [← keyL_congr W _ _ (fun q hq ↦ hl m hm x hx q (hW q hq))]
+    exact I.key m hm x hx
 
 section stages
 variable {dim : Nat} {ι : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)

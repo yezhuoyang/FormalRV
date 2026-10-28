@@ -51,7 +51,7 @@ theorem source_family {ι : Type} (F : Nat) (c : Ctx) (off n cb dim : Nat)
   have hv0 : Values c0 dim off n cb := values_of_three c off n cb dim hv
   let key : ι → Index := fun x ↦ (bitWord (f x) dim, a x + 2 ^ n * b x)
   have hkey : ∀ x ∈ S, key x ∈ indices dim n := fun x hx ↦
-    (mem_indices dim n _).mpr ⟨bitWord_lt _ _, pack_lt n _ _ (hin x hx).1 (hin x hx).2.1⟩
+    (mem_indices dim n _).mpr ⟨bitWord_lt _ _, FormalRV.Audit.Gidney2025.HoareCascadeCells.packed_lt n _ _ (hin x hx).1 (hin x hx).2.1⟩
   let ca : Ctx := ampCtx c0 (collectAmplitude S α key (encode dim))
   have hv' : Values ca dim off n cb := values_amps c0 dim off n cb hv0 _
   have hB : BlockAt gCmpReq gDefs (F + 1) ca dim (sourceCommand dim off n cb) :=

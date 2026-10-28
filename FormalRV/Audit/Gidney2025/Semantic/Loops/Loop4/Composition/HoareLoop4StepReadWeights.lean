@@ -26,7 +26,6 @@ open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4Admission (stepSize)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
-open HoareTailRow (mem_wordCells)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 

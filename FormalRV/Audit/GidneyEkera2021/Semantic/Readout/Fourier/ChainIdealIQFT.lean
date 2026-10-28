@@ -333,10 +333,10 @@ theorem GIQFTParamsAt.withVar (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h1 : (v == "wExp") = false) (h2 : (v == "expWire") = false)
     (h3 : (v == "numMults") = false) (h4 : (v == "nA") = false) :
     GIQFTParamsAt (cc.withVar v zz) wExp expWire numMults nA :=
-  ⟨by rw [iqr_lookupVar_withVar_ne _ _ _ _ h1]; exact h.lw,
-   by rw [iqr_lookupVar_withVar_ne _ _ _ _ h2]; exact h.le,
-   by rw [iqr_lookupVar_withVar_ne _ _ _ _ h3]; exact h.lm,
-   by rw [iqr_lookupVar_withVar_ne _ _ _ _ h4]; exact h.ln⟩
+  ⟨by rw [lookupVar_withVar_ne _ _ _ _ h1]; exact h.lw,
+   by rw [lookupVar_withVar_ne _ _ _ _ h2]; exact h.le,
+   by rw [lookupVar_withVar_ne _ _ _ _ h3]; exact h.lm,
+   by rw [lookupVar_withVar_ne _ _ _ _ h4]; exact h.ln⟩
 
 theorem giqft_eval_NT (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
@@ -665,7 +665,7 @@ theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
     GIQFTParamsAt.withVar c wExp expWire numMults nA h "z" _
       (by decide) (by decide) (by decide) (by decide)
   have hd1 : (c.withVar "z" ((z : Nat) : ℂ)).lookupVar "dim" = ((dimv : Nat) : ℂ) := by
-    rw [iqr_lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
+    rw [lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
   rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
         (valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
           (giqft_eval_NT (F + 2) _ wExp expWire numMults nA hP1))]
@@ -677,13 +677,13 @@ theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
       (by decide) (by decide) (by decide) (by decide)
   have hd2 : ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)).lookupVar "dim"
       = ((dimv : Nat) : ℂ) := by
-    rw [iqr_lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
+    rw [lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
   have hz2 : ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)).lookupVar "z"
       = ((z : Nat) : ℂ) := by
-    rw [iqr_lookupVar_withVar_ne _ "e" "z" _ (by decide)]
-    exact iqr_lookupVar_withVar_self _ _ _
+    rw [lookupVar_withVar_ne _ "e" "z" _ (by decide)]
+    exact lookupVar_withVar_shadows _ _ _
   have he2 : ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)).lookupVar "e"
-      = ((e : Nat) : ℂ) := iqr_lookupVar_withVar_self _ _ _
+      = ((e : Nat) : ℂ) := lookupVar_withVar_shadows _ _ _
   rw [toVec_smul, toVec_of_isBasis geDefs (F + 2) _ dimv _ rfl,
       giqft_pre_basis (F + 2) _ wExp expWire numMults nA dimv z e hP2 hd2 hz2 he2]
   have hidx : SExpr.evalF geDefs (F + 2)
@@ -726,7 +726,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
     GIQFTParamsAt.withVar c wExp expWire numMults nA h "z" _
       (by decide) (by decide) (by decide) (by decide)
   have hd1 : (c.withVar "z" ((z : Nat) : ℂ)).lookupVar "dim" = ((dimv : Nat) : ℂ) := by
-    rw [iqr_lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
+    rw [lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
   rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
         (valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
           (giqft_eval_NT (F + 2) _ wExp expWire numMults nA hP1))]
@@ -737,7 +737,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
     GIQFTParamsAt.withVar _ wExp expWire numMults nA hP1 "e" _
       (by decide) (by decide) (by decide) (by decide)
   have hd2 : c2.lookupVar "dim" = ((dimv : Nat) : ℂ) := by
-    rw [hc2, iqr_lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
+    rw [hc2, lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
   rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ nA)
         (valN_pow _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hP2.ln)),
       Finset.smul_sum]
@@ -758,22 +758,22 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
   have hP4 : GIQFTParamsAt c4 wExp expWire numMults nA :=
     GIQFTParamsAt.withVar _ wExp expWire numMults nA hP3 "b" _
       (by decide) (by decide) (by decide) (by decide)
-  have hb4 : c4.lookupVar "b" = ((b : Nat) : ℂ) := iqr_lookupVar_withVar_self _ _ _
+  have hb4 : c4.lookupVar "b" = ((b : Nat) : ℂ) := lookupVar_withVar_shadows _ _ _
   have ha4 : c4.lookupVar "a" = ((a : Nat) : ℂ) := by
-    rw [hc4, iqr_lookupVar_withVar_ne _ "b" "a" _ (by decide)]
-    exact iqr_lookupVar_withVar_self _ _ _
+    rw [hc4, lookupVar_withVar_ne _ "b" "a" _ (by decide)]
+    exact lookupVar_withVar_shadows _ _ _
   have he4 : c4.lookupVar "e" = ((e : Nat) : ℂ) := by
-    rw [hc4, iqr_lookupVar_withVar_ne _ "b" "e" _ (by decide), hc3,
-        iqr_lookupVar_withVar_ne _ "a" "e" _ (by decide)]
-    exact iqr_lookupVar_withVar_self _ _ _
+    rw [hc4, lookupVar_withVar_ne _ "b" "e" _ (by decide), hc3,
+        lookupVar_withVar_ne _ "a" "e" _ (by decide)]
+    exact lookupVar_withVar_shadows _ _ _
   have hz4 : c4.lookupVar "z" = ((z : Nat) : ℂ) := by
-    rw [hc4, iqr_lookupVar_withVar_ne _ "b" "z" _ (by decide), hc3,
-        iqr_lookupVar_withVar_ne _ "a" "z" _ (by decide), hc2,
-        iqr_lookupVar_withVar_ne _ "e" "z" _ (by decide)]
-    exact iqr_lookupVar_withVar_self _ _ _
+    rw [hc4, lookupVar_withVar_ne _ "b" "z" _ (by decide), hc3,
+        lookupVar_withVar_ne _ "a" "z" _ (by decide), hc2,
+        lookupVar_withVar_ne _ "e" "z" _ (by decide)]
+    exact lookupVar_withVar_shadows _ _ _
   have hd4 : c4.lookupVar "dim" = ((dimv : Nat) : ℂ) := by
-    rw [hc4, iqr_lookupVar_withVar_ne _ "b" "dim" _ (by decide), hc3,
-        iqr_lookupVar_withVar_ne _ "a" "dim" _ (by decide)]
+    rw [hc4, lookupVar_withVar_ne _ "b" "dim" _ (by decide), hc3,
+        lookupVar_withVar_ne _ "a" "dim" _ (by decide)]
     exact hd2
   have hamp : c4.lookupAmp "α" = c.lookupAmp "α" := rfl
   rw [toVec_smul, toVec_of_isBasis geDefs (F + 2) _ dimv _ rfl,

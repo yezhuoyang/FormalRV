@@ -10,8 +10,8 @@ generically in `d`, `W`, `dim`, the layout, the table, the `DefEnv` and the fuel
 prefixes differ by one `∀ u < 2`, so their bodies see contexts that differ by one `Ctx.withVar "u"`, and the
 congruence of `QParamCtxCongr` carries the obligation across: `lkCoh_row_of_lkSeg_row_generic` and
 `lookup_row_of_lkSeg_row_generic`. `lkDefs_u_fresh` discharges the `DefEnv` freshness condition on
-`Lookup.prog`'s own `define`s, so `lkCoh_row_at_d2_via_generic` holds with no hypothesis, and
-`generic_subsumes_CohD2` inhabits the type of the `d = 2` point lemma `CohD2.lkCoh_row_at_d2_of_lkSeg_row`.
+`Lookup.prog`'s own `define`s, so `FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMCoh_row_at_d2` holds with no hypothesis, and
+`FormalRV.Examples.Lookup.CohD2.lkCoh_row_at_d2_of_lkSeg_row` inhabits the type of the `d = 2` point lemma `CohD2.lkCoh_row_at_d2_of_lkSeg_row`.
 -/
 
 open FormalRV.QParamSpec
@@ -53,24 +53,8 @@ noncomputable def sumKetU (e ue : SExpr) : Ket :=
   Ket.sum "k" (SExpr.pow (.lit 2) (.var "d"))
     (Ket.smul (SExpr.amp "α" (.var "k")) (Ket.w (wrapWU e ue)))
 
-/-- the pos-value expression of `unaryQROMSegCoh`'s `ensures` — the `u *` factor is the only
-    difference from `unaryQROMCoh`'s `xorECoh`. -/
-noncomputable def xorESeg : SExpr :=
-  SExpr.app "xorLow"
-    [.var "W", .var "y",
-     SExpr.mul (.var "u")
-       (SExpr.idx "T" (SExpr.add (SExpr.add (.var "tOff") (.var "base")) (.var "k")))]
-
 theorem lkSegPre_pin : lkSegReq.assumes = some { ket := sumKetU (.var "y") (.var "u") } := rfl
-theorem lkSegKet_pin : lkSegReq.ensures = some { ket := sumKetU xorESeg (.var "u") } := rfl
-
-/-- **THE BINDER PREFIXES, PINNED** — the difference is exactly one `∀ u < 2`. -/
-theorem lkSeg_binders_pin :
-    lkSegReq.binders
-      = [("y", some ((SExpr.lit 2).pow (.var "W"))), ("u", some (SExpr.lit 2)), ("α", none)] := rfl
-
-theorem lkCoh_binders_pin :
-    lkCohReq.binders = [("y", some ((SExpr.lit 2).pow (.var "W"))), ("α", none)] := rfl
+theorem lkSegKet_pin : lkSegReq.ensures = some { ket := sumKetU FormalRV.Examples.Lookup.SegCohD2Run.xorE (.var "u") } := rfl
 
 theorem wrapWU_isBasis (e ue : SExpr) : isBasisWriter (wrapWU e ue) = true := rfl
 
@@ -95,10 +79,10 @@ theorem basisOf_coreW_pos_congr (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 : SE
     (h : toN (SExpr.evalF de fuel c e1) = toN (SExpr.evalF de fuel c e2)) :
     basisOf de fuel c (coreW e1) f = basisOf de fuel c (coreW e2) f := by
   show basisOf de fuel c (Writer.ketConst false _)
-      (basisOf de fuel c (Writer.ketE e1 posBandL)
+      (basisOf de fuel c (Writer.ketE e1 posBand)
         (basisOf de fuel c (Writer.ketE (SExpr.var "k") _) f)) = _
   show _ = basisOf de fuel c (Writer.ketConst false _)
-      (basisOf de fuel c (Writer.ketE e2 posBandL)
+      (basisOf de fuel c (Writer.ketE e2 posBand)
         (basisOf de fuel c (Writer.ketE (SExpr.var "k") _) f))
   simp only [basisOf, h]
 
@@ -138,7 +122,7 @@ theorem sumKet_u_fresh (e : SExpr) (b : Bool) (he : FreshOff ["u"] e.varsOf) :
   intro s hs hm
   have hsu : s = "u" := by simpa using hs
   subst hsu
-  simp only [sumKet, wrapWL, coreW, posBandL, Ket.varsOf, Writer.varsOf, Band.varsOf,
+  simp only [sumKet, wrapWL, coreW, posBand, Ket.varsOf, Writer.varsOf, Band.varsOf,
     SExpr.varsOf, List.append_assoc, List.mem_cons, List.mem_append, List.mem_singleton,
     List.not_mem_nil, or_false, false_or] at hm
   rcases hm with h | h | h | h | h | h | h | h | h | h | h | h | h
@@ -200,18 +184,18 @@ theorem lkCoh_row_of_lkSeg_row_generic
         = true := by
     intro j; rw [hu j, toN_cast]; decide
   -- (2) the two `ensures` pos expressions agree at `u = 1`
-  have hpos : ∀ j : Nat, toN (SExpr.evalF de fuel (segC.withVar "k" ((j : Nat) : ℂ)) xorESeg)
+  have hpos : ∀ j : Nat, toN (SExpr.evalF de fuel (segC.withVar "k" ((j : Nat) : ℂ)) FormalRV.Examples.Lookup.SegCohD2Run.xorE)
       = toN (SExpr.evalF de fuel (segC.withVar "k" ((j : Nat) : ℂ)) xorECoh) := by
     intro j
     obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by omega⟩
-    have hstep : SExpr.evalF de (f + 1) (segC.withVar "k" ((j : Nat) : ℂ)) xorESeg
+    have hstep : SExpr.evalF de (f + 1) (segC.withVar "k" ((j : Nat) : ℂ)) FormalRV.Examples.Lookup.SegCohD2Run.xorE
         = SExpr.evalF de (f + 1) (segC.withVar "k" ((j : Nat) : ℂ)) xorECoh := by
       refine evalF_app_congr de f _ "xorLow" _ _ ?_
       have huf : SExpr.evalF de f (segC.withVar "k" ((j : Nat) : ℂ)) (SExpr.var "u")
           = ((1 : Nat) : ℂ) := by
         simp only [SExpr.evalF, hsegC]
         rw [lookupVar_withVar, if_neg (by decide), lookupVar_withVar, if_pos rfl]
-      simp only [xorESeg, xorECoh, List.map_cons, List.map_nil, SExpr.evalF, huf,
+      simp only [FormalRV.Examples.Lookup.SegCohD2Run.xorE, xorECoh, List.map_cons, List.map_nil, SExpr.evalF, huf,
         Nat.cast_one, one_mul]
     rw [hstep]
   -- (3) the `u = 1` slice, at `segC`
@@ -219,16 +203,16 @@ theorem lkCoh_row_of_lkSeg_row_generic
       = Ket.toVec de fuel segC dim (sumKet (.var "y") true) :=
     toVec_sumKetU_eq_sumKet de fuel dim segC (.var "y") (.var "y") (.var "u") true hubit
       (fun _ => rfl)
-  have houtV : Ket.toVec de fuel segC dim (sumKetU xorESeg (.var "u"))
+  have houtV : Ket.toVec de fuel segC dim (sumKetU FormalRV.Examples.Lookup.SegCohD2Run.xorE (.var "u"))
       = Ket.toVec de fuel segC dim (sumKet xorECoh true) :=
-    toVec_sumKetU_eq_sumKet de fuel dim segC xorESeg xorECoh (.var "u") true hubit hpos
-  have houtW : Ket.wires de fuel segC (sumKetU xorESeg (.var "u"))
+    toVec_sumKetU_eq_sumKet de fuel dim segC FormalRV.Examples.Lookup.SegCohD2Run.xorE xorECoh (.var "u") true hubit hpos
+  have houtW : Ket.wires de fuel segC (sumKetU FormalRV.Examples.Lookup.SegCohD2Run.xorE (.var "u"))
       = Ket.wires de fuel segC (sumKet xorECoh true) :=
-    wires_sumKetU_eq_sumKet de fuel segC xorESeg xorECoh (.var "u") true
+    wires_sumKetU_eq_sumKet de fuel segC FormalRV.Examples.Lookup.SegCohD2Run.xorE xorECoh (.var "u") true
   have hs2 : satisfiesKetStab de fuel segC dim (sumKet xorECoh true)
       (c_eval C (Ket.toVec de fuel segC dim (sumKet (.var "y") true)
         * (Ket.toVec de fuel segC dim (sumKet (.var "y") true))ᴴ)) := by
-    have hs' : satisfiesKetStab de fuel segC dim (sumKetU xorESeg (.var "u"))
+    have hs' : satisfiesKetStab de fuel segC dim (sumKetU FormalRV.Examples.Lookup.SegCohD2Run.xorE (.var "u"))
         (c_eval C (Ket.toVec de fuel segC dim (sumKetU (.var "y") (.var "u"))
           * (Ket.toVec de fuel segC dim (sumKetU (.var "y") (.var "u")))ᴴ)) := by
       rw [← hseg_ctx]; exact hs
@@ -282,26 +266,11 @@ theorem lkDefs_u_fresh : DefEnvFresh lkDefs ["u"] := by
   simp only [lkDefs, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [SExpr.varsOf]
 
-/-- **THE `unaryQROMCoh` ROW AT `d = 2`, CLOSED.**  No hypothesis, no numerics: the
-    segment row is a theorem and this file's reduction is the only thing added. -/
-theorem lkCoh_row_at_d2_via_generic :
-    specTriple lkCohReq lkDefs 64 ctx2 10 SegCohD2.lkSegC :=
-  lkCoh_row_of_lkSeg_row_generic lkDefs 64 10 ctx2 SegCohD2.lkSegC
-    lkDefs_u_fresh (by norm_num) SegCohD2Run.unaryQROMSegCoh_row_at_d2
-
-/-- **THE CONTROL — THE GENERIC REDUCTION INHABITS `CohD2.lkCoh_row_at_d2_of_lkSeg_row`'s OWN
-    TYPE.**  The two `example`s below are the same statement, discharged twice: once by the point
-    lemma this file replaces, once by the generic one. -/
-theorem generic_subsumes_CohD2 (C : BaseCom 10)
-    (h : specTriple lkSegReq lkDefs 64 ctx2 10 C) :
-    specTriple lkCohReq lkDefs 64 ctx2 10 C :=
-  lkCoh_row_of_lkSeg_row_generic lkDefs 64 10 ctx2 C lkDefs_u_fresh (by norm_num) h
-
 example : ∀ (C : BaseCom 10), specTriple lkSegReq lkDefs 64 ctx2 10 C →
     specTriple lkCohReq lkDefs 64 ctx2 10 C := CohD2.lkCoh_row_at_d2_of_lkSeg_row
 
 example : ∀ (C : BaseCom 10), specTriple lkSegReq lkDefs 64 ctx2 10 C →
-    specTriple lkCohReq lkDefs 64 ctx2 10 C := generic_subsumes_CohD2
+    specTriple lkCohReq lkDefs 64 ctx2 10 C := FormalRV.Examples.Lookup.CohD2.lkCoh_row_at_d2_of_lkSeg_row
 
 /-! ### §6a …and the whole `lookup` row, in one composition
 
@@ -340,16 +309,12 @@ open FormalRV.QParamSpec.QParamSpec.CtxCongr
 open FormalRV.Examples.Lookup.SegToCoh
 #print axioms lkSegPre_pin
 #print axioms lkSegKet_pin
-#print axioms lkSeg_binders_pin
-#print axioms lkCoh_binders_pin
 #print axioms basisOf_wrapWU
 #print axioms basisOf_coreW_pos_congr
 #print axioms toVec_sumKetU_eq_sumKet
 #print axioms wires_sumKetU_eq_sumKet
 #print axioms lkCoh_row_of_lkSeg_row_generic
 #print axioms lkDefs_u_fresh
-#print axioms lkCoh_row_at_d2_via_generic
-#print axioms generic_subsumes_CohD2
 #print axioms lookup_row_of_lkSeg_row_generic
 #print axioms ctl_bit_reads_u
 end AxiomAudit

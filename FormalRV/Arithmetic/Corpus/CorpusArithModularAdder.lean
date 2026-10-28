@@ -606,14 +606,14 @@ theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
              wires_ma_carry de F c bits hb, valN_toN hx]
   funext w
   by_cases hc : w ∈ strideWires 2 3 (bits + 1)
-  · rw [foldl_setAtC_mem false _ _ w hc]
-    obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 2 3 (bits+1) w).mp hc
+  · rw [foldl_setAtBit_mem false _ _ w hc]
+    obtain ⟨j, hj, rfl⟩ := (mem_strideWires 2 3 (bits+1) w).mp hc
     show false = adder_input_F (bits+1) 0 x (2 + 3 * j)
     show false = (match (2 + 3*j) % 3 with | 0 => _ | 1 => _ | _ => false)
     rw [show (2 + 3 * j) % 3 = 2 by omega]
   · rw [foldl_setAtC_notMem false _ _ w (fun q hq hqw => hc (hqw ▸ hq))]
     by_cases ht : w ∈ strideWires 1 3 (bits + 1)
-    · obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 1 3 (bits+1) w).mp ht
+    · obtain ⟨j, hj, rfl⟩ := (mem_strideWires 1 3 (bits+1) w).mp ht
       rw [writeBits_stride_at 1 3 x (by omega) (bits+1) _ j hj]
       show Nat.testBit x j = adder_input_F (bits+1) 0 x (1 + 3 * j)
       show _ = (match (1 + 3*j) % 3 with
@@ -624,10 +624,10 @@ theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
           decide_eq_true hj]
       rfl
     · rw [writeBits_stride_off 1 3 x (bits+1) _ w
-          (fun i hi hiw => ht ((mem_strideWires_iff 1 3 (bits+1) w).mpr ⟨i, hi, hiw⟩))]
+          (fun i hi hiw => ht ((mem_strideWires 1 3 (bits+1) w).mpr ⟨i, hi, hiw⟩))]
       by_cases hr : w ∈ strideWires 0 3 (bits + 1)
-      · rw [foldl_setAtC_mem false _ _ w hr]
-        obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 0 3 (bits+1) w).mp hr
+      · rw [foldl_setAtBit_mem false _ _ w hr]
+        obtain ⟨j, hj, rfl⟩ := (mem_strideWires 0 3 (bits+1) w).mp hr
         show false = adder_input_F (bits+1) 0 x (0 + 3 * j)
         show _ = (match (0 + 3*j) % 3 with
                   | 0 => decide ((0+3*j)/3 < bits+1) && Nat.testBit 0 ((0+3*j)/3)
@@ -644,9 +644,9 @@ theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
           intro hlt
           have h3 : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2 := by omega
           rcases h3 with h | h | h
-          · exact hr ((mem_strideWires_iff 0 3 (bits+1) w).mpr ⟨w / 3, hlt, by omega⟩)
-          · exact ht ((mem_strideWires_iff 1 3 (bits+1) w).mpr ⟨w / 3, hlt, by omega⟩)
-          · exact hc ((mem_strideWires_iff 2 3 (bits+1) w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact hr ((mem_strideWires 0 3 (bits+1) w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact ht ((mem_strideWires 1 3 (bits+1) w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact hc ((mem_strideWires 2 3 (bits+1) w).mpr ⟨w / 3, hlt, by omega⟩)
         show _ = (match w % 3 with
                   | 0 => decide (w/3 < bits+1) && Nat.testBit 0 (w/3)
                   | 1 => decide (w/3 < bits+1) && Nat.testBit x (w/3)
@@ -764,7 +764,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
                wires_ma_target maDefs F cx bits hbx, wires_ma_carry maDefs F cx bits hbx,
                wires_ma_flag maDefs F cx bits hbx, hV, List.mem_append, List.mem_map] at hp
     -- EVERY band goes through `zipIdx` — `writerCells`' `ketConst` arm is
-    --   `(wires).zipIdx.map (fun p => (p.1, bit))`, NOT a plain `map`.  `mem_strideWires_iff`
+    --   `(wires).zipIdx.map (fun p => (p.1, bit))`, NOT a plain `map`.  `mem_strideWires`
     --   does not apply to any of the four; `stride_zipIdx_mem` applies to all of them.
     rcases hp with ((hp | hp) | hp) | hp
     · -- READ — cleared, and it started at 0

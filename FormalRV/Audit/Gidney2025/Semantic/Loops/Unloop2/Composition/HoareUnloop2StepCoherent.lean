@@ -34,11 +34,8 @@ open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs gGadgets)
 open HoarePrepCallCells (amount)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (labIn labOut LayoutAt labIn_of_facts labOut_flag labOut_rail0
-  labOut_rail1 labOut_rail2 commandAt context context_values writeBits_ite1 writeBits_ite3
-  clear_ite1 clear_ite3 testBit_div_pow mem_stride1 mem_stride3)
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp row_on_superposition placed_const
-  placed_masked)
+open HoareConstAddCoherent (labIn labOut LayoutAt labIn_of_facts labOut_flag labOut_rail0 labOut_rail1 labOut_rail2 commandAt context context_values writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
+open HoareConstAddConsume (superOf_reindex row_on_superposition placed_const placed_masked)
 open ConstAdders (l2P)
 open Loop2Arith (l2thrNat unloop2StepNat unloop2Step_is_composite thr_lt_of_modulus_lt
   gUnloop2Step_value)
@@ -540,21 +537,21 @@ theorem output_wires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
 theorem input_covers (dim n cl modulus dlogBase cb : Nat) (h : Layout dim n cl modulus dlogBase cb)
     (q : Nat) (hq : q < dim) : q ∈ inputList dim n dlogBase cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [inputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [inputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 theorem output_covers (dim n cl modulus dlogBase cb : Nat)
     (h : Layout dim n cl modulus dlogBase cb) (q : Nat) (hq : q < dim)
     (hrec : ¬ (cb ≤ q ∧ q < cb + 2 * n - 1)) : q ∈ outputList dim n dlogBase cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 theorem output_no_record (dim n cl modulus dlogBase cb : Nat)
     (h : Layout dim n cl modulus dlogBase cb) (q : Nat) (hq : q ∈ outputList dim n dlogBase cb) :
     ¬ (cb ≤ q ∧ q < cb + 2 * n - 1) := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3] at hq
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3] at hq
   omega
 
 theorem family_mem (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)

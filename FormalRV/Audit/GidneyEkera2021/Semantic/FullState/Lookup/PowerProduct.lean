@@ -132,8 +132,8 @@ theorem pp_pairAction {dim ab pp k : Nat} (hk : 0 < k) (hsep : ab + k ≤ pp)
   intro z z' _ _
   rw [word_outer, whole_pair dim ab pp k hk hsep hdim]
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z),
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z')]
+  rw [f_to_vec_congr dim _ _ (hbits z),
+    f_to_vec_congr dim _ _ (hbits z')]
 
 /-! ### The define values -/
 
@@ -178,7 +178,7 @@ theorem ppWord_value (F : Nat) (c : Ctx) (Ke Ae : SExpr) (k a : Nat)
     (by rw [valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)];
         exact toN_cast _)
     (fun S _ ↦ ?_)).trans ?_
-  · have hS : (c'.withVar "S" (S : ℂ)).lookupVar "S" = (S : ℂ) := lk_top _ _ _
+  · have hS : (c'.withVar "S" (S : ℂ)).lookupVar "S" = (S : ℂ) := lookupVar_withVar_shadows _ _ _
     have hk : (c'.withVar "S" (S : ℂ)).lookupVar "k" = (k : ℂ) := lk_ne _ (by decide) rfl
     have ha : (c'.withVar "S" (S : ℂ)).lookupVar "a" = (a : ℂ) := lk_ne _ (by decide) rfl
     have happ : SExpr.evalF newDefs (F + 2) (c'.withVar "S" (S : ℂ))

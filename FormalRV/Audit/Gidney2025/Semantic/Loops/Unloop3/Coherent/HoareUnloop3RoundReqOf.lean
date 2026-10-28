@@ -414,7 +414,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
       (vv "recBase") hbr
   -- the prime
   have hfl2 : fl = (fl - 3) + 3 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hpv : SExpr.evalF l3Defs fl ck (.app "pAt" [.var "i"]) = ((T.pr (w "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), show fl = (fl - 2) + 2 by omega]
     exact pAt_app_value _ ck (.var "i") (w "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hT.1
@@ -444,7 +444,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
         AnfFold.anfFuel (2 * bindValues (bindValues w "k" k) "addr" addr "w3")
           (bindValues (bindValues w "k" k) "addr" addr "ell" + 1)
           (2 ^ (2 * bindValues (bindValues w "k" k) "addr" addr "w3")) + 9 := by
-      simp only [hfl, roundFuel, tabFuel, bindValues]; simp; omega
+      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, bindValues]; simp; omega
     rw [hf]
     have eA := hN.valA k hk addr ha
     have eB := hN.valB k hk addr ha
@@ -460,7 +460,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hvk := k2_values ck w hv k2
     refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed fl
       _ tripTables_calls _).mp ?_
-    have hf : fl = tabFuel (F + 2 * w "W3b" + 9) (withK2 w k2) := rfl
+    have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * w "W3b" + 9) (withK2 w k2) := rfl
     rw [hf]
     exact tripTables_of _ _ (withK2 w k2) tanf tb hvk
       (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)

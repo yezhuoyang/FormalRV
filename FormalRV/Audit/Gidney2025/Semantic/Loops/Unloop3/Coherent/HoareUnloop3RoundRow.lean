@@ -93,9 +93,9 @@ theorem rd_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
   have hhv := L.vent_hi
   set G := rdFuel F w - 1 with hGdef
   have hG : rdFuel F w = G + 1 := by
-    rw [hGdef]; unfold rdFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rdFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold rdFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rdFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   -- the callees' pair actions, from their parsed rows
   have rA := rowA_members F cc w aenv tb hv ht hb (fun g' ↦
     halfReq_of false (F + 2 * w "W3b" + 7) (ampCtxA cc g') w tanf tb

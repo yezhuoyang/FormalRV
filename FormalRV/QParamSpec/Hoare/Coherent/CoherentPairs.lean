@@ -57,13 +57,13 @@ theorem marginal_pair_of_pure_family {A : Type*} [AddCommMonoid A] [Module ℂ A
       forgetRest dim rs (output a * (output b)ᴴ) := by
   let L : DensityMat dim →ₗ[ℂ] DensityMat dim :=
     { toFun := fun rho ↦ forgetRest dim rs (c_eval C rho)
-      map_add' := fun x y ↦ by simp only [c_eval_add, BasisForget.forgetRest_add]
+      map_add' := fun x y ↦ by simp only [c_eval_add, forgetRest_add]
       map_smul' := fun k x ↦ by
-        simp only [c_eval_smul, BasisForget.forgetRest_smul, RingHom.id_apply] }
+        simp only [c_eval_smul, forgetRest_smul, RingHom.id_apply] }
   let R : DensityMat dim →ₗ[ℂ] DensityMat dim :=
     { toFun := forgetRest dim rs
-      map_add' := BasisForget.forgetRest_add dim rs
-      map_smul' := BasisForget.forgetRest_smul dim rs }
+      map_add' := forgetRest_add dim rs
+      map_smul' := forgetRest_smul dim rs }
   exact linear_pair_of_pure_family L R input output hrow a b
 
 /-- Consume the actual parsed assumes/ensures at four amplitude instances. The fixed

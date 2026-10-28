@@ -266,7 +266,7 @@ theorem em_action {dim wE xw rb nM cb : Nat} (G : EMGeom dim wE xw rb nM cb) (z 
   unfold emCom
   rw [h]
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _
+  rw [f_to_vec_congr dim _
     (Nat.testBit (emQN xw rb cb n z))]
   intro q hq
   rw [emQN_bit her hrc]
@@ -335,7 +335,7 @@ theorem er_P (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
     SExpr.evalF newDefs (F + 2) (c.withVar "z" (z : ℂ)) erP = (erPN cb (nM * wE) z : ℂ) := by
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact setReg_value newDefs new_setReg_lookup (F + 1) _ _ _ _ _ z cb (nM * wE) 0
-    (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
+    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
     (emN_value _ _ (h.get "wExp" wE) (h.get "numMults" nM)) (valN_lit _ _ _ _)
 
 theorem er_E (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
@@ -343,7 +343,7 @@ theorem er_E (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
     SExpr.evalF newDefs (F + 1) (c.withVar "z" (z : ℂ)) emE = (getRegN z xw (nM * wE) : ℂ) := by
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact getReg_value newDefs new_getReg_lookup F _ _ _ _ z xw (nM * wE)
-    (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
+    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
     (emN_value _ _ (h.get "wExp" wE) (h.get "numMults" nM))
 
 theorem er_Q (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
@@ -353,7 +353,7 @@ theorem er_Q (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
   have hn := fun G ↦ emN_value G _ (h.get "wExp" wE) (h.get "numMults" nM)
   exact setReg_value newDefs new_setReg_lookup (F + 1) _ _ _ _ _ _ cb (nM * wE) _
     (setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z xw (nM * wE) 0
-      (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
       (hn F) (valN_lit _ _ _ _))
     (valN_var _ _ _ _ _ (h.get "cb" cb)) (hn (F + 1)) (er_E F c hc z)
 
@@ -383,9 +383,9 @@ theorem er_sep (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
   have hcj := hci.bind "j" (by simp) (j : ℂ)
   exact holds_ne _ _ _ _ _ _ _
     (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "expWire" xw))
-      (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_top _ _ _))))
+      (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))))
     (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))) (hsep i j hi hj)
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (hsep i j hi hj)
 
 theorem er_req (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
     (hc : Binds c (erBinds dim wE xw nM cb)) (G : ERGeom dim wE xw nM cb) :
@@ -520,7 +520,7 @@ theorem er_action {dim wE xw nM cb : Nat} (G : ERGeom dim wE xw nM cb) (z : Nat)
   unfold erCom
   rw [h]
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _
+  rw [f_to_vec_congr dim _
     (Nat.testBit (erQN xw cb n z))]
   intro q hq
   rw [erQN_bit]

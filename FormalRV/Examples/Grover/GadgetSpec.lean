@@ -1469,16 +1469,6 @@ open Matrix
 
 /-! #### §12.1 A computational-basis projector is HERMITIAN and IDEMPOTENT -/
 
-theorem proj_herm (q dim : Nat) (b : Bool) : (proj q dim b)ᴴ = proj q dim b := by
-  show (pad_u dim q (BaseUCom.bool_to_matrix b))ᴴ = _
-  rw [pad_u_conjTranspose]
-  congr 1
-  cases b
-  · show (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0
-    ext i j; fin_cases i <;> fin_cases j <;> simp [proj0]
-  · show (proj1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj1
-    ext i j; fin_cases i <;> fin_cases j <;> simp [proj1]
-
 /-! #### §12.2 Grover's `recProj` really IS a projector — the docstring's claim, compiled
 
 `Grover.lean` §3 says of `recProj`: *"A product of computational-basis projectors at DISTINCT
@@ -1513,7 +1503,7 @@ theorem recProj_herm (dim rec s : Nat) : ∀ n, (recProj dim rec n s)ᴴ = recPr
   induction n with
   | zero => show (1 : Square dim)ᴴ = 1; rw [Matrix.conjTranspose_one]
   | succ k ih =>
-      rw [recProj_succ, Matrix.conjTranspose_mul, ih, proj_herm]
+      rw [recProj_succ, Matrix.conjTranspose_mul, ih, BaseUCom.proj_conjTranspose]
       exact (recProj_comm dim rec s (rec + k) (s.testBit k) k (fun i hi => by omega)).symm
 
 theorem recProj_idem (dim rec s : Nat) : ∀ n,
@@ -1564,7 +1554,6 @@ theorem readsProb_one (dim r : Nat) (s : Nat) (ρ : DensityMat dim) :
     rw [recProj_succ]; show (1 : Square dim) * _ = _; rw [Matrix.one_mul]]
   simp [FormalRV.Shor.ProgramAdapters.CircBornRail.outcomeProb]
 
-#verify_clean FormalRV.Examples.Grover.Spec.proj_herm
 #verify_clean FormalRV.Examples.Grover.Spec.recProj_succ
 #verify_clean FormalRV.Examples.Grover.Spec.recProj_comm
 #verify_clean FormalRV.Examples.Grover.Spec.recProj_herm
@@ -2220,10 +2209,6 @@ TWO obligations remain, not one: `hk0` (the `k = 0` marginal is `1/4`) is NOT pr
 `hk1` (the `k = 1` marginal is `1`) is not either.  `grover_N_of_k0_and_k1` takes both as
 hypotheses on purpose. -/
 
-theorem gN_conj_pure {dim : Nat} (M : Square dim) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    M * (v * vᴴ) * Mᴴ = (M * v) * (M * v)ᴴ := by
-  rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-
 theorem gN_pure_zero {dim : Nat} :
     (0 : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) * (0 : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)ᴴ
       = (0 : DensityMat dim) := by simp
@@ -2233,11 +2218,11 @@ theorem gN_meas_pure {dim : Nat} (q : Nat) (c₁ c₂ : BaseCom dim)
     c_eval (Com.meas q c₁ c₂) (v * vᴴ)
       = c_eval c₁ ((proj q dim true * v) * (proj q dim true * v)ᴴ)
         + c_eval c₂ ((proj q dim false * v) * (proj q dim false * v)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, gN_conj_pure, gN_conj_pure]
+  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product]
 
 theorem gN_embedU_pure {dim : Nat} (u : BaseUCom dim) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     c_eval (Com.embedU u) (v * vᴴ) = (uc_eval u * v) * (uc_eval u * v)ᴴ := by
-  rw [FormalRV.Framework.BaseCom.c_eval_embedU]; exact gN_conj_pure _ _
+  rw [FormalRV.Framework.BaseCom.c_eval_embedU]; exact FormalRV.Shor.MeasuredANDUncompute.conj_outer_product _ _
 
 -- `proj_X_swap` (`P_q(b) X_q = X_q P_q(¬b)`) lives in `Core/UComUnitary.lean`.
 
@@ -2378,7 +2363,6 @@ theorem grover_N_of_k0_and_k1
       norm_num at hx
 
 
-#verify_clean FormalRV.Examples.Grover.Spec.gN_conj_pure
 #verify_clean FormalRV.Examples.Grover.Spec.gN_pure_zero
 #verify_clean FormalRV.Examples.Grover.Spec.gN_meas_pure
 #verify_clean FormalRV.Examples.Grover.Spec.gN_embedU_pure
@@ -2896,10 +2880,6 @@ Read against `gN_k1_lower`: `H0 H1` (opening band), `CZ` (the oracle — its two
 at `s = 3`), then the diffusion `H0 H1 X0 X1 CZ X0 X1 H0 H1`.  Twelve unitaries, no ancilla, no
 Toffoli — which is exactly what `n = 2` compiles to. -/
 
-theorem gk1_sqrt2 : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
-  norm_cast
-  exact Real.mul_self_sqrt (by norm_num)
-
 theorem gk1_v1 : uc_eval (BaseUCom.H 0 : BaseUCom 6) * gk1_st 1 0 0 0
     = gk1_st (Real.sqrt 2 / 2 : ℂ) 0 (Real.sqrt 2 / 2 : ℂ) 0 := by
   rw [gk1_stH0]; exact gk1_st_congr (by ring) (by ring) (by ring) (by ring)
@@ -2908,10 +2888,10 @@ theorem gk1_v2 : uc_eval (BaseUCom.H 1 : BaseUCom 6)
       * gk1_st (Real.sqrt 2 / 2 : ℂ) 0 (Real.sqrt 2 / 2 : ℂ) 0
     = gk1_st (1 / 2) (1 / 2) (1 / 2) (1 / 2) := by
   rw [gk1_stH1]
-  exact gk1_st_congr (by linear_combination (1 / 4 : ℂ) * gk1_sqrt2)
-    (by linear_combination (1 / 4 : ℂ) * gk1_sqrt2)
-    (by linear_combination (1 / 4 : ℂ) * gk1_sqrt2)
-    (by linear_combination (1 / 4 : ℂ) * gk1_sqrt2)
+  exact gk1_st_congr (by linear_combination (1 / 4 : ℂ) * sqrt2_mul_sqrt2)
+    (by linear_combination (1 / 4 : ℂ) * sqrt2_mul_sqrt2)
+    (by linear_combination (1 / 4 : ℂ) * sqrt2_mul_sqrt2)
+    (by linear_combination (1 / 4 : ℂ) * sqrt2_mul_sqrt2)
 
 theorem gk1_v3 : uc_eval (BaseUCom.controlled_Rz 0 1 (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))
       : BaseUCom 6) * gk1_st (1 / 2) (1 / 2) (1 / 2) (1 / 2)
@@ -2927,10 +2907,10 @@ theorem gk1_v5 : uc_eval (BaseUCom.H 1 : BaseUCom 6)
       * gk1_st (Real.sqrt 2 / 2 : ℂ) 0 0 (Real.sqrt 2 / 2 : ℂ)
     = gk1_st (1 / 2) (1 / 2) (1 / 2) (-(1 / 2)) := by
   rw [gk1_stH1]
-  exact gk1_st_congr (by linear_combination (1 / 4 : ℂ) * gk1_sqrt2)
-    (by linear_combination (1 / 4 : ℂ) * gk1_sqrt2)
-    (by linear_combination (1 / 4 : ℂ) * gk1_sqrt2)
-    (by linear_combination (-1 / 4 : ℂ) * gk1_sqrt2)
+  exact gk1_st_congr (by linear_combination (1 / 4 : ℂ) * sqrt2_mul_sqrt2)
+    (by linear_combination (1 / 4 : ℂ) * sqrt2_mul_sqrt2)
+    (by linear_combination (1 / 4 : ℂ) * sqrt2_mul_sqrt2)
+    (by linear_combination (-1 / 4 : ℂ) * sqrt2_mul_sqrt2)
 
 theorem gk1_v6 : uc_eval (BaseUCom.X 0 : BaseUCom 6)
       * gk1_st (1 / 2) (1 / 2) (1 / 2) (-(1 / 2))
@@ -2967,7 +2947,7 @@ theorem gk1_v12 : uc_eval (BaseUCom.H 1 : BaseUCom 6)
     = gk1_st 0 0 0 (-1) := by
   rw [gk1_stH1]
   exact gk1_st_congr (by ring) (by ring) (by ring)
-    (by linear_combination (-1 / 2 : ℂ) * gk1_sqrt2)
+    (by linear_combination (-1 / 2 : ℂ) * sqrt2_mul_sqrt2)
 
 /-! #### §17.5 The endpoints: `|0…0⟩` in, and the global `−1` that `v * vᴴ` cancels -/
 
@@ -3159,7 +3139,6 @@ theorem gN_k1_grover_N_now_needs_only_k0
 #verify_clean FormalRV.Examples.Grover.Spec.gk1_stX1
 #verify_clean FormalRV.Examples.Grover.Spec.gk1_CZ_gen
 #verify_clean FormalRV.Examples.Grover.Spec.gk1_stCZ
-#verify_clean FormalRV.Examples.Grover.Spec.gk1_sqrt2
 #verify_clean FormalRV.Examples.Grover.Spec.gk1_v1
 #verify_clean FormalRV.Examples.Grover.Spec.gk1_v2
 #verify_clean FormalRV.Examples.Grover.Spec.gk1_v3
@@ -3783,22 +3762,6 @@ The submission states this in prose and never compiles it.  Here it is.  `maxLay
 bounds every width above by `1`, §20 bounds every width below by `1`, so every width IS `1`, so
 the SUM (§19, = the tagged-op count) equals the LENGTH (= `toffoliDepth`). -/
 
-theorem foldMaxMono : ∀ (ws : List Nat) (acc : Nat), acc ≤ ws.foldl max acc := by
-  intro ws
-  induction ws with
-  | nil => intro acc; exact Nat.le_refl acc
-  | cons a r ih => intro acc; exact Nat.le_trans (Nat.le_max_left acc a) (ih (max acc a))
-
-theorem memLeFoldMax : ∀ (ws : List Nat) (acc w : Nat), w ∈ ws → w ≤ ws.foldl max acc := by
-  intro ws
-  induction ws with
-  | nil => intro acc w hw; cases hw
-  | cons a r ih =>
-      intro acc w hw
-      rcases List.mem_cons.mp hw with rfl | hr
-      · exact Nat.le_trans (Nat.le_max_right acc w) (foldMaxMono r (max acc w))
-      · exact ih (max acc a) w hr
-
 theorem sumEqLen : ∀ (ws : List Nat), (∀ w ∈ ws, w = 1) → ws.foldl (· + ·) 0 = ws.length := by
   intro ws hall
   rw [← List.sum_eq_foldl]
@@ -3835,7 +3798,7 @@ theorem depth_of_width : ∀ (env : VarEnv) (aenv : ArrEnv) (c : Circ),
       exact layerWidthsOf_pos _ _ w hwm
     have h2 : w ≤ 1 :=
       Nat.le_trans
-        (memLeFoldMax (FormalRV.Shor.Program.Layering.layerWidths env aenv c) 0 w hwm) hw
+        (FormalRV.Core.le_foldl_max (FormalRV.Shor.Program.Layering.layerWidths env aenv c) 0 w hwm) hw
     omega
   have hsum : (FormalRV.Shor.Program.Layering.layerWidths env aenv c).foldl (· + ·) 0
       = (FormalRV.Shor.Program.Layering.supportsOf env aenv c).countP
@@ -3934,8 +3897,6 @@ theorem grover_R_depth_at_n4_k1 :
 #verify_clean FormalRV.Examples.Grover.Spec.stepPos
 #verify_clean FormalRV.Examples.Grover.Spec.foldPos
 #verify_clean FormalRV.Examples.Grover.Spec.layerWidthsOf_pos
-#verify_clean FormalRV.Examples.Grover.Spec.foldMaxMono
-#verify_clean FormalRV.Examples.Grover.Spec.memLeFoldMax
 #verify_clean FormalRV.Examples.Grover.Spec.sumEqLen
 #verify_clean FormalRV.Examples.Grover.Spec.depth_of_width
 #verify_clean FormalRV.Examples.Grover.Spec.grover_depth_of_width

@@ -38,7 +38,7 @@ theorem target_density (Q : Nat) (c : Ctx) (v : String → Nat)
           (HoareLoop3Address.copied v p.2.2.1 p.2.2.2.1 p.2.1) p.2.2.2.2 (v "m")) := by
   rw [HoareLoop3A2PostFamily.prepared_output gDefs (fuel Q v) c v hv]
   congr 1
-  rw [HoareConstAddConsume.superOf_congr_amp (v "dim") (indices v) _
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp (v "dim") (indices v) _
     (fun p ↦ SExpr.evalF gDefs (fuel Q v) (context c p) (.amp "α" ampIdx) *
       (-1 : ℂ) ^ (v "m" * HoareModAddBackChain.wrap (v "ell")
         (HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values v) 0 aenv

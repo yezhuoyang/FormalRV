@@ -5,6 +5,7 @@ import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Core.DensitySem
 import FormalRV.Core.Symbolic.EvalSimpEnvSet
+import FormalRV.Shor.MeasuredANDUncompute
 
 /-!
 # Worked exercise: the parallel Hadamard layer
@@ -194,25 +195,6 @@ wires `[0, dim)`, so two different assignments could still name the same basis v
 differed only outside the register. The three lemmas below close that gap, so "uniform
 superposition over `2^n` states" is a claim about `2^n` DISTINCT computational basis states. -/
 
-/-- `funbool_to_nat n` is injective on the wires it reads. (The converse of Core's
-    `funbool_to_nat_congr`, which the repo has but the injective direction of which it does not.) -/
-theorem funbool_to_nat_inj_lt : ∀ (n : Nat) (f g : Nat → Bool),
-    funbool_to_nat n f = funbool_to_nat n g → ∀ i, i < n → f i = g i := by
-  intro n
-  induction n with
-  | zero => intro f g _ i hi; omega
-  | succ k ih =>
-      intro f g h i hi
-      rw [funbool_to_nat_succ, funbool_to_nat_succ] at h
-      have hfk : f k = g k := by
-        cases hf : f k <;> cases hg : g k <;> rw [hf, hg] at h <;>
-          simp only [if_true, if_false, Bool.false_eq_true] at h <;> first | rfl | (exfalso; omega)
-      have hrest : funbool_to_nat k f = funbool_to_nat k g := by
-        rw [hfk] at h; omega
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi' | hi'
-      · exact ih f g hrest i hi'
-      · subst hi'; exact hfk
-
 /-- Distinct indices below the dimension name distinct basis vectors. -/
 theorem basis_vector_inj (n j k : Nat) (hj : j < n) (h : basis_vector n j = basis_vector n k) :
     j = k := by
@@ -231,7 +213,7 @@ theorem f_to_vec_bandAssign_inj (dim base n x y : Nat) (hfit : base + n ≤ dim)
             = funbool_to_nat dim (bandAssign base n y) := by
     unfold f_to_vec at h
     exact basis_vector_inj (2 ^ dim) _ _ (funbool_to_nat_lt dim _) h
-  have hbits := funbool_to_nat_inj_lt dim _ _ hnat
+  have hbits := funbool_to_nat_agree dim _ _ hnat
   apply Nat.eq_of_testBit_eq
   intro i
   by_cases hi : i < n
@@ -299,10 +281,6 @@ theorem bandMat_zero (dim base : Nat) : bandMat dim base 0 = 1 := rfl
 theorem bandMat_succ (dim base k : Nat) :
     bandMat dim base (k + 1) = pad_u dim (base + k) hMatrix * bandMat dim base k := rfl
 
-theorem uc_eval_H_eq_pad (dim q : Nat) :
-    uc_eval (BaseUCom.H q : BaseUCom dim) = pad_u dim q hMatrix :=
-  Ex1W.uc_eval_H_eq_padW dim q
-
 /-- **REUSE LINK.** `bandMat` is the repo's existing `npar` column, not a fork of it. -/
 theorem bandMat_eq_npar (dim base : Nat) (hd : 0 < dim) :
     ∀ n, bandMat dim base n
@@ -313,7 +291,7 @@ theorem bandMat_eq_npar (dim base : Nat) (hd : 0 < dim) :
       show (1 : Square dim) = uc_eval (BaseUCom.SKIP : BaseUCom dim)
       exact (BaseUCom.uc_eval_npar_H_zero_eq_one hd).symm
   | succ n ih =>
-      rw [bandMat_succ, ih, BaseUCom.uc_eval_npar_succ, uc_eval_H_eq_pad]
+      rw [bandMat_succ, ih, BaseUCom.uc_eval_npar_succ, uc_eval_H_eq]
 
 /-- At `base = 0` the band IS the repo's `npar_H`. -/
 theorem bandMat_zero_base_eq_npar_H (dim : Nat) (hd : 0 < dim) (n : Nat) :
@@ -456,17 +434,11 @@ theorem c_eval_hBandCom (dim base : Nat) :
   intro n ρ
   rw [hBandCom_eq_hBandComW, bandMat_eq_bandMatW, Ex1W.c_eval_hBandComW]
 
-/-- A pure state stays pure under conjugation. -/
-theorem conj_pure (dim : Nat) (M : Square dim) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    M * (v * v.conjTranspose) * M.conjTranspose = (M * v) * (M * v).conjTranspose := by
-  rw [Matrix.conjTranspose_mul]
-  simp only [Matrix.mul_assoc]
-
 /-- **THE LAYER-2 STATEMENT ABOUT THE LOWERED OBJECT.** -/
 theorem hBandCom_makes_uniform (dim base n : Nat) (hfit : base + n ≤ dim) :
     c_eval (hBandCom dim base n) (zeroKet dim * (zeroKet dim).conjTranspose)
       = uniformBand dim base n * (uniformBand dim base n).conjTranspose := by
-  rw [c_eval_hBandCom dim base n, conj_pure, bandMat_on_zeros_norm dim base n hfit]
+  rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_on_zeros_norm dim base n hfit]
 
 /-- **THE LOWERED LAYER, ON AN ARBITRARY BACKGROUND.**  This is the `nparH` prefix of a
     program whose other bands are already loaded — the shape `Shor.prog` actually presents. -/
@@ -479,7 +451,7 @@ theorem hBandCom_makes_uniform_over (dim base : Nat) (bg : Nat → Bool) (n : Na
         * (((Real.sqrt 2 / 2 : ℂ)) ^ n •
             ∑ y ∈ Finset.range (2 ^ n),
               f_to_vec dim (Ex1W.bandOverW bg (fun i => base + i) n y)).conjTranspose := by
-  rw [c_eval_hBandCom dim base n, conj_pure, bandMat_on_band_zero dim base bg n hfit hbg]
+  rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_on_band_zero dim base bg n hfit hbg]
 
 /-! ## §5. THE GADGET THEOREM — the composition
 
@@ -531,7 +503,7 @@ theorem hLayer_zero_trip
       ∧ c_eval (hBandCom dim base 0) (zeroKet dim * (zeroKet dim).conjTranspose)
         = zeroKet dim * (zeroKet dim).conjTranspose := by
   refine ⟨hLayer_lowers genv aenv f dim env bv nv iv hne base 0 hb h0, ?_⟩
-  rw [c_eval_hBandCom dim base 0, conj_pure, bandMat_zero, Matrix.one_mul]
+  rw [c_eval_hBandCom dim base 0, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_zero, Matrix.one_mul]
 
 /-! ## §6. THE DEFECT REGISTER — what this exercise EXPOSED
 
@@ -583,7 +555,7 @@ reading of the source rather than a proof.
   This gadget is purely unitary, but `Circ.toBaseCom` emits `Com.useq` of `Com.embedU`, i.e. a
   `BaseCom`, so the only semantics reachable from the shipped path is the DENSITY semantics
   `c_eval`. A `uc_eval` statement about the band is not directly reachable: `c_eval_hBandCom` had
-  to re-derive the conjugation `M ρ M†` by hand, and the pure-state form needed `conj_pure`.
+  to re-derive the conjugation `M ρ M†` by hand, and the pure-state form needed `FormalRV.Shor.MeasuredANDUncompute.conj_outer_product`.
   Core does have a two-at-a-time fusion (`DensitySem.lean:171`), but no `n`-ary one, so a
   unitary gadget of `n` gates cannot be handed to the unitary layer without a bespoke induction.
   Consequence for the layer discipline: Layer 2 for ANY unitary gadget is forced through density
@@ -652,7 +624,6 @@ end FormalRV.QParam.Ex1
 #verify_clean FormalRV.QParam.Ex1.toBaseCom_unrollAsc_H
 #verify_clean FormalRV.QParam.Ex1.hLayer_lowers
 #verify_clean FormalRV.QParam.Ex1.bandAssign_inj
-#verify_clean FormalRV.QParam.Ex1.funbool_to_nat_inj_lt
 #verify_clean FormalRV.QParam.Ex1.basis_vector_inj
 #verify_clean FormalRV.QParam.Ex1.f_to_vec_bandAssign_inj
 #verify_clean FormalRV.QParam.Ex1.bandAssign_zero
@@ -661,7 +632,6 @@ end FormalRV.QParam.Ex1
 #verify_clean FormalRV.QParam.Ex1.bandAssign_snoc_true
 #verify_clean FormalRV.QParam.Ex1.bandMat_zero
 #verify_clean FormalRV.QParam.Ex1.bandMat_succ
-#verify_clean FormalRV.QParam.Ex1.uc_eval_H_eq_pad
 #verify_clean FormalRV.QParam.Ex1.bandMat_eq_npar
 #verify_clean FormalRV.QParam.Ex1.bandMat_zero_base_eq_npar_H
 #verify_clean FormalRV.QParam.Ex1.bandMat_out_of_range
@@ -673,7 +643,6 @@ end FormalRV.QParam.Ex1
 #verify_clean FormalRV.QParam.Ex1.bandMat_on_zeros
 #verify_clean FormalRV.QParam.Ex1.bandMat_on_zeros_norm
 #verify_clean FormalRV.QParam.Ex1.c_eval_hBandCom
-#verify_clean FormalRV.QParam.Ex1.conj_pure
 #verify_clean FormalRV.QParam.Ex1.hBandCom_makes_uniform
 #verify_clean FormalRV.QParam.Ex1.hLayer_uniform_superposition
 #verify_clean FormalRV.QParam.Ex1.hLayer_uniform_superposition_owner

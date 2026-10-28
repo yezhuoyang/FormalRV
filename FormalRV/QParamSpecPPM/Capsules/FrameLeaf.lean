@@ -6,7 +6,7 @@ import FormalRV.QParamSpecPPM.Surface.FromQppm
 
 This module proves the channel equalities for the leaf shape the compiler emits for a source `X(i)`,
 which comes back as `skip ; X(0 + i)` read at the placement offset. `leaf_frameX` and `leaf_frameX_ite`
-discharge that shape, and `cskip_leaf` and `cskip_leaf_ite` discharge the seed `skip`, so that frame-only
+discharge that shape, and `BaseCom.c_cskip_useq` and `cskip_leaf_ite` discharge the seed `skip`, so that frame-only
 lowering proofs need not repeat them.
 -/
 
@@ -49,10 +49,6 @@ theorem leaf_frameX_ite (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (k : Nat) :
   --   sides to the same test.
   simp [Circ.toBaseCom, nexpr_eval, GPred.eval, apply_ite]
 
-/-- `c_equiv` for the leaf the compiler emits: the seed `skip` is not a channel. -/
-theorem cskip_leaf {dim : Nat} (C : BaseCom dim) : c_equiv (Com.useq Com.cskip C) C :=
-  c_cskip_useq C
-
 /-- THE PER-TRIP CHANNEL EQUALITY UNDER THE CONDITIONAL — the `else` arm is already `cskip`, so
 only the `then` arm has a seed to drop.  BOTH ARMS ARE DISCHARGED: a proof of one asserted for
 both would be sound on half the constants, and the two halves are not symmetric. -/
@@ -61,7 +57,7 @@ theorem cskip_leaf_ite {dim : Nat} (cst k : Nat) :
              else (Com.cskip : BaseCom dim))
             (if Nat.testBit cst k then Com.embedU (BaseUCom.X k) else Com.cskip) := by
   by_cases hb : Nat.testBit cst k
-  · simp only [hb, if_true]; exact cskip_leaf _
+  · simp only [hb, if_true]; exact BaseCom.c_cskip_useq _
   · simp only [hb, Bool.false_eq_true, if_false]; exact c_equiv_refl _
 
 end FormalRV.QParamSpecPPM.FrameLeaf

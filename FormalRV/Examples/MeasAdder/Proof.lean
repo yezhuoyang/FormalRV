@@ -5230,12 +5230,6 @@ theorem foldl_setAt_not_mem (bit : Bool) : ∀ (L : List Nat) (h : BasisFn) (w :
       show setAt h x bit w = h w
       rw [setAt_eq_update, update_neq _ _ _ _ hne]
 
-theorem mem_strideWires (a st n w : Nat) : w ∈ strideWires a st n ↔ ∃ j, j < n ∧ w = a + st * j := by
-  simp only [strideWires, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-
 end FormalRV.Examples.MeasAdder
 
 /-! ## P13 ROW (c) — the writer half, and the row -/

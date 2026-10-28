@@ -122,7 +122,7 @@ theorem op_stage (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : 
         ((mem_OS v _).mpr ⟨hz, Finset.mem_range.mp hx1.1, Finset.mem_range.mp hx1.2⟩)
         ((mem_OS v _).mpr ⟨hz', Finset.mem_range.mp hx2.1, Finset.mem_range.mp hx2.2⟩))
     T amp lb rho I hlab
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
     (fun _ _ _ _ _ _ ↦ rfl)
 
 end FormalRV.Audit.Gidney2025.OnePrimeFramed

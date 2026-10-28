@@ -461,9 +461,9 @@ theorem row_clean (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
       forgetRest (w "dim") rs ((ph w aenv m (canonOf w f) * star (ph w aenv m (canonOf w g))) •
         outerOf (w "dim") (outL w aenv m (canonOf w f)) (outL w aenv m (canonOf w g))) := by
   have ef : f_to_vec (w "dim") f = f_to_vec (w "dim") (inL w m (canonOf w f)) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun q hq ↦ (inL_canon w hL m f hf q hq).symm)
+    f_to_vec_congr _ _ _ (fun q hq ↦ (inL_canon w hL m f hf q hq).symm)
   have eg : f_to_vec (w "dim") g = f_to_vec (w "dim") (inL w m (canonOf w g)) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun q hq ↦ (inL_canon w hL m g hg q hq).symm)
+    f_to_vec_congr _ _ _ (fun q hq ↦ (inL_canon w hL m g hg q hq).symm)
   have hm := row_members Fs c w aenv hv ht hL hpos m C hBA rs hrs hrsd _ _
     (canon_mem w f haf) (canon_mem w g hag)
   unfold outerOf at hm ⊢

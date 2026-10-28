@@ -49,7 +49,6 @@ open FormalRV.Framework.BaseUCom
 open FormalRV.Arithmetic
 open FormalRV.QParamSpec.CorpusShorRow.ControlLift
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel)
-open FormalRV.Shor.MeasuredStageCoherence (conj_outer_product₂)
 open Matrix
 
 /-! # §1  The composite matrix, the measurement-free fragment, and `ChannelDecomp` -/
@@ -337,7 +336,7 @@ theorem outerRelabel_control?_via_matrix {dim q : Nat} (hq : q < dim)
     OuterRelabel dim C' (ctrlRelabel q g) := by
   intro f f'
   rw [channelDecomp_control? hq C C' h hwt (f_to_vec dim f * (f_to_vec dim f')ᴴ),
-      conj_outer_product₂ (pad_u dim q proj0 + pad_u dim q proj1 * comMat C)
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (pad_u dim q proj0 + pad_u dim q proj1 * comMat C)
         (f_to_vec dim f) (f_to_vec dim f'),
       matrix_acts_ctrlRelabel hq C C' g h hrel f,
       matrix_acts_ctrlRelabel hq C C' g h hrel f']
@@ -451,7 +450,7 @@ theorem witness_negI_nonvacuous :
   have hact : c_eval (Com.embedU (control 1 negI)) (f_to_vec 2 wOn * (f_to_vec 2 wOff)ᴴ)
       = -(f_to_vec 2 wOn * (f_to_vec 2 wOff)ᴴ) := by
     rw [witness_negI_channel,
-        conj_outer_product₂ (pad_u 2 1 σz) (f_to_vec 2 wOn) (f_to_vec 2 wOff),
+        FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (pad_u 2 1 σz) (f_to_vec 2 wOn) (f_to_vec 2 wOff),
         padZ_on_f_to_vec (by norm_num : (1:Nat) < 2) wOn,
         padZ_on_f_to_vec (by norm_num : (1:Nat) < 2) wOff, wOn1, wOff1]
     simp

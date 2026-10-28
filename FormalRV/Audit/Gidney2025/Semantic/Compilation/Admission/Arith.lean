@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.Admission.Contracts
+import FormalRV.Compile.SysPasses.ProverFacts
 
 /-!
 # Gidney2025 admission: arithmetic helpers
@@ -40,36 +41,22 @@ scoped macro "obl'" : tactic => `(tactic| (
     | intro)
   all_goals (try (pow_pos; pow_self; (try split_ifs at *) <;> omega))))
 
-/-- A block below the last is followed by a whole block. -/
-theorem mul_step {k n : Nat} (s : Nat) (h : k < n) : k * s + s ≤ n * s := by
-  have := Nat.mul_le_mul_right s (show k + 1 ≤ n by omega)
-  rw [Nat.succ_mul] at this
-  exact this
-
 theorem mul_le_of_le {k n : Nat} (s : Nat) (h : k ≤ n) : k * s ≤ n * s :=
   Nat.mul_le_mul_right s h
-
-theorem two_pow_succ_le {i k : Nat} (h : i + 1 ≤ k) : 2 * 2 ^ i ≤ 2 ^ k := by
-  have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) h
-  rw [pow_succ] at this
-  linarith
-
-theorem two_pow_le {i k : Nat} (h : i ≤ k) : 2 ^ i ≤ 2 ^ k :=
-  Nat.pow_le_pow_right (by norm_num) h
 
 /-- The two halves of a `w`-bit address fit in the whole's phase products. -/
 theorem pow_halves {w : Nat} (h : 2 ≤ w) : 2 ^ (w / 2) + 2 ^ (w - w / 2) ≤ 2 ^ w := by
   have ha : 2 ≤ 2 ^ (w / 2) := by
-    have := two_pow_le (show 1 ≤ w / 2 by omega); simpa using this
+    have := FormalRV.Compile.SysPasses.ProverFacts.pow_mono _ _ (show 1 ≤ w / 2 by omega); simpa using this
   have hb : 2 ≤ 2 ^ (w - w / 2) := by
-    have := two_pow_le (show 1 ≤ w - w / 2 by omega); simpa using this
+    have := FormalRV.Compile.SysPasses.ProverFacts.pow_mono _ _ (show 1 ≤ w - w / 2 by omega); simpa using this
   have e : 2 ^ w = 2 ^ (w / 2) * 2 ^ (w - w / 2) := by rw [← pow_add]; congr 1; omega
   rw [e]
   nlinarith
 
 /-- Two `w3`-bit halves fit in a `2·w3`-bit address's phase products. -/
 theorem pow_double {w : Nat} (h : 1 ≤ w) : 2 ^ w + 2 ^ w ≤ 2 ^ (2 * w) := by
-  have := two_pow_succ_le (show w + 1 ≤ 2 * w by omega)
+  have := FormalRV.Compile.SysPasses.ProverFacts.pow_double _ _ (show w + 1 ≤ 2 * w by omega)
   omega
 
 /-- The second loop's records through step `u`. -/
@@ -99,10 +86,7 @@ theorem unloop2_rec {u Dn cl : Nat} (hu : u < Dn - cl) (hcl : 2 ≤ cl) :
     nlinarith
   omega
 
-#verify_clean mul_step
 #verify_clean mul_le_of_le
-#verify_clean two_pow_succ_le
-#verify_clean two_pow_le
 #verify_clean pow_halves
 #verify_clean pow_double
 #verify_clean loop2_rec

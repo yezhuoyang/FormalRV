@@ -169,7 +169,7 @@ theorem cw_geom (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
       (by rw [valN_toN (valN_var _ _ _ _ _ (hci.get "w" w))]; exact hi2)
     have hcj := hci.bind "i2" (by simp) (i2 : ℂ)
     have hcji : ((c.withVar "i" (i : ℂ)).withVar "i2" (i2 : ℂ)).lookupVar "i" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     refine ne_of_holds _ _ _ _ _ (yBase + j * w + i) (addrBase + i2) ?_ ?_ e
     · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
@@ -179,7 +179,7 @@ theorem cw_geom (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
       exact ge_copyTgt_value F _ _ _ addrBase i2 (valN_var _ _ _ _ _ (hcj.get "addrBase" addrBase))
-        (valN_var _ _ _ _ _ (lk_top _ _ _))
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · refine le_of_holds _ _ _ _ _ (yBase + j * w + w) dim ?_
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) hsrc
     rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
@@ -204,7 +204,7 @@ theorem cw_req (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     rw [valN_toN (valN_var _ _ _ _ _ (hci.get "w" w))] at hi2
     have hcj := hci.bind "i2" (by simp) (i2 : ℂ)
     have hcji : ((c.withVar "i" (i : ℂ)).withVar "i2" (i2 : ℂ)).lookupVar "i" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     refine holds_ne _ _ _ _ _ (yBase + j * w + i) (addrBase + i2) ?_ ?_ (G.hdisj i hi i2 hi2)
     · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
@@ -214,7 +214,7 @@ theorem cw_req (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
       exact ge_copyTgt_value F _ _ _ addrBase i2 (valN_var _ _ _ _ _ (hcj.get "addrBase" addrBase))
-        (valN_var _ _ _ _ _ (lk_top _ _ _))
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · refine holds_le _ _ _ _ _ (yBase + j * w + w) dim ?_
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) G.hsrc
     rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,

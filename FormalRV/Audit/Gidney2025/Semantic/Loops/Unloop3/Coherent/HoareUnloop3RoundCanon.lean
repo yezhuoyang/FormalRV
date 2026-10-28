@@ -20,7 +20,6 @@ namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
-open HoareConstAddCoherent (mem_strideWires)
 open ReadoutGraphSupport (Meets)
 
 /-! ### Words read off a label -/

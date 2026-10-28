@@ -326,10 +326,6 @@ def tIdealReadN (we na m : Nat) : Nat := 2 * ∑ i ∈ Finset.range we, min (lad
 def rotIdealReadN (we na m : Nat) : Nat := 2 * ∑ i ∈ Finset.range we, (ladderLenN we na m i - 1)
 def cliffIdealReadN (we na m : Nat) : Nat := we + 2 * ∑ i ∈ Finset.range we, ladderLenN we na m i
 
-/-- `k + 1 ≤ 2^k` — the ONE arithmetic fact `toffPP`'s two ℕ subtractions need, at every `k`.
-    Without it `2^k − k − 1` in ℕ and in ℂ are different functions. -/
-theorem toffPP_guard (k : Nat) : k + 1 ≤ 2 ^ k := Nat.lt_two_pow_self
-
 /-! ### §21c The `*_lookup` pins — `rfl` against `cxDefs`
 
 One per `define` this section depends on.  `a-pin-on-a-call-cannot-witness-its-callee`: an
@@ -519,7 +515,7 @@ theorem halfHi_value_at (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
     (evalF_fdiv_nat cxDefs F c1 _ _ wv 2 (by rw [evalF_var_any]; exact l1)
       (evalF_lit_any cxDefs F c1 2))
 
-/-- BOTH ℕ subtractions in `2^k − k − 1` are guarded by `toffPP_guard`; in ℂ they are not
+/-- BOTH ℕ subtractions in `2^k − k − 1` are guarded by `Nat.lt_two_pow_self` (`k + 1 ≤ 2^k`); in ℂ they are not
     subtractions of the same thing at all. -/
 theorem toffPP_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
     (hA : SExpr.evalF cxDefs F c A = ((kv : ℕ) : ℂ)) :
@@ -528,7 +524,7 @@ theorem toffPP_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
   rw [evalF_app1_unfold "toffPP" "k" _ toffPP_lookup F c A, hA]
   set c1 : Ctx := { c with vars := ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
   have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
-  have hg := toffPP_guard kv
+  have hg : kv + 1 ≤ 2 ^ kv := Nat.lt_two_pow_self
   exact evalF_sub_nat cxDefs F c1 _ _ (2 ^ kv - kv) 1 (by omega)
     (evalF_sub_nat cxDefs F c1 _ _ (2 ^ kv) kv (by omega)
       (evalF_pow_two_at F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1))

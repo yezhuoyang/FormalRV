@@ -86,7 +86,7 @@ theorem ro_semantic (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
   have hval : toN (SExpr.evalF newDefs (F + 5) (c.withVar "z" (z : ℂ)) roU) =
       getRegN z (roA pb wb nM) (roWS bits g L) :=
     valN_toN (getReg_value newDefs new_getReg_lookup (F + 4) _ _ _ _ z _ _
-      (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (roAB_value _ _ hcz (by omega))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (roAB_value _ _ hcz (by omega))
       (roRW_value (F + 1) _ hcz))
   have hbits : ∀ i, i < roWS bits g L →
       (roQN (roA pb wb nM) cb (roWS bits g L) z).testBit (cb + i) =

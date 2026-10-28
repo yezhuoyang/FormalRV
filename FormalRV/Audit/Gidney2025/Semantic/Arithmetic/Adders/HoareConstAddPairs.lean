@@ -202,10 +202,10 @@ theorem row_on_clean (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
         (labOut masked off W cb flag d pg.1 pg.2.1 pg.2.2)) := by
   intro pf pg
   have ef : f_to_vec dim f = f_to_vec dim (labIn masked off W cb flag pf.1 pf.2.1 pf.2.2) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦
+    f_to_vec_congr _ _ _ (fun w hw ↦
       (labIn_canonical masked dim off W cb flag h f hf w hw).symm)
   have eg : f_to_vec dim g = f_to_vec dim (labIn masked off W cb flag pg.1 pg.2.1 pg.2.2) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦
+    f_to_vec_congr _ _ _ (fun w hw ↦
       (labIn_canonical masked dim off W cb flag h g hg w hw).symm)
   have hm := row_on_members masked F c dim off W cb d flag hv h pf pg
     (canonical_mem masked dim off W flag f) (canonical_mem masked dim off W flag g) rs hrs C hB

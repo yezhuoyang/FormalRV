@@ -36,8 +36,7 @@ open HoareUnloop3HalfCells (StepReq bandWidth_trip)
 open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC ppLoZ ppHiZ ppRestZ ppLoP
   ppHiP addrLo addrHi relW widthE relE geo mem_zeroBand_add fit_of_zeroBand addrBand ppBand
   carryBand flagBand exists_word addr_orig triple_conj xorNN_cancel)
-open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_wordCells
-  mem_map_range)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_map_range)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
@@ -268,7 +267,7 @@ theorem dlog_cell_copy (w : String → Nat) (h : Layout w) (hD : ∀ p ∈ dlogW
             HoareLoop3CopyContract.values w true "tStride" * i)) := by
   have := h.help_addr; have := h.dlog_res; have := h.res_help
   simp only [HoareLoop3CopyContract.values, if_true]
-  obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
   dsimp only
   by_cases hin : w "j" * w "w3" ≤ k ∧ k < w "j" * w "w3" + w "w3"
   · left
@@ -365,7 +364,7 @@ theorem band_split (p : Nat × Bool) :
 theorem dlogW_split (dlog : Nat) (p : Nat × Bool) :
     p ∈ dlogW v dlog ↔ p ∈ dlogWin v dlog ∨ p ∈ dlogRest v dlog := by
   have h4 := (tgeo v h).2.2.2.1
-  simp only [dlogW, dlogWin, dlogRest, mem_wordCells]
+  simp only [dlogW, dlogWin, dlogRest, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells]
   constructor
   · rintro ⟨k, hk, rfl⟩
     by_cases hlt : k < 2 * v "w3"
@@ -406,7 +405,7 @@ theorem fits (res dlog x lo hi : Nat) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     intro p hp <;>
     (try simp only [addrC, carryZ, flagC, resW, dlogW, helpW, dlogWin, dlogRest, addrLo, addrHi,
-      ppZ, ppLoZ, ppHiZ, ppRestZ, ppLoP, ppHiP, List.mem_singleton, mem_wordCells,
+      ppZ, ppLoZ, ppHiZ, ppRestZ, ppLoP, ppHiP, List.mem_singleton, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, mem_map_range, HoareUnloop3StepLowering.flag] at hp) <;>
     (try obtain ⟨k, hk, rfl⟩ := hp) <;> (try dsimp only) <;>
     (first
@@ -502,7 +501,7 @@ theorem t2 (v : String → Nat) (h : TopLayout v) (L : List (Nat × Bool))
       rcases hp with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩ <;> dsimp only
       · exact fMz (base v + k, false) ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
       · exact fH (v "helpBase" + 1 + 3 * k, Nat.testBit 0 k)
-          ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
+          ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
     all_goals
       intro p hp
       simp only [List.mem_append, HoareReadoutContracts.dataCells, mem_zeroBandCells,
@@ -521,11 +520,11 @@ theorem t2 (v : String → Nat) (h : TopLayout v) (L : List (Nat × Bool))
       mem_map_range, mzV] at hp
     rcases hp with (⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | hp
     · exact fH (v "helpBase" + 1 + 3 * k, Nat.testBit 0 k)
-        ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
     · exact fMz (base v + k, false) ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
     · exact hL p hp
   · intro p hp
-    simp only [List.mem_append, helpW, mem_wordCells, HoareReadoutContracts.dataCells,
+    simp only [List.mem_append, helpW, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, HoareReadoutContracts.dataCells,
       mem_map_range, mzV] at hp ⊢
     rcases hp with ⟨k, hk, rfl⟩ | hp
     · exact Or.inl (Or.inl ⟨k, hk, rfl⟩)
@@ -658,13 +657,13 @@ theorem t4 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : Li
       change i < 2 * v "w3" at hi
       show p.1 ≠ v "dlogBase" + 1 + 3 * i
       rcases List.mem_append.mp hp with hp | hp
-      · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
+      · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
       · exact (hoff p hp).1 i hi
     · intro i hi
       change i < 2 * v "w3" at hi
       show p.1 ≠ v "addrBase" + 1 * i
       rcases List.mem_append.mp hp with hp | hp
-      · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+      · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
         have := h.dlog_res; have := h.res_help; have := h.help_addr
         dsimp only; omega
       · exact (hoff p hp).2 i hi
@@ -699,13 +698,13 @@ theorem t10 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : L
       change i < 2 * v "w3" at hi
       show p.1 ≠ v "dlogBase" + 1 + 3 * i
       rcases List.mem_append.mp hp with hp | hp
-      · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
+      · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
       · exact (hoff p hp).1 i hi
     · intro i hi
       change i < 2 * v "w3" at hi
       show p.1 ≠ v "addrBase" + 1 * i
       rcases List.mem_append.mp hp with hp | hp
-      · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+      · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
         have := h.dlog_res; have := h.res_help; have := h.help_addr
         dsimp only; omega
       · exact (hoff p hp).2 i hi
@@ -870,7 +869,7 @@ end writers
 
 theorem addr_zero_mem (v : String → Nat) (p : Nat × Bool) :
     p ∈ addrC v 0 ↔ p ∈ zeroBandCells (v "addrBase") (2 * v "w3") := by
-  simp only [addrC, mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+  simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
 
 
 /-- the two binders' values -/

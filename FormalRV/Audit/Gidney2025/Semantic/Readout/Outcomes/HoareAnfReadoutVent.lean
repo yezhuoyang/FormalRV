@@ -22,7 +22,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppProd_eq)
 open HoareLoop1Lowering (zRow ventCommand mxBase mxCommand)
-open HoareLoop1Coherent (zph prod_sign fold_phase_pair cif_phase_superOf superOf_congr_amp)
+open HoareLoop1Coherent (zph prod_sign fold_phase_pair cif_phase_superOf)
 open HoareXReadoutInstrument (branch phase chain_family branch_record branch_off)
 open TableLoop (tblAcc tblAcc_eq_anfFold_bit)
 open SubmaskPP (subProd_eq_ppProd)

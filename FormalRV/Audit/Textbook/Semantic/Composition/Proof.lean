@@ -72,11 +72,6 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 
-/-- the `@ id()` map IS the identity map.  ONE COPY: `ProgramRow.lean` and
-    `WorkBandLinearity.lean` each carried a byte-identical `rfl` of this, and they are siblings —
-    neither imports the other — so it belongs in their common ancestor, which is this file. -/
-theorem idm_isId : (MapExpr.gen (GExpr.var "#i")).isId = true := rfl
-
 /-! ## §1 The program and spec halves, from the file
 
 REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
@@ -361,20 +356,13 @@ theorem shMaj3_unfold (fuel : Nat) (c : Ctx) (a b d : SExpr) :
   rw [shMaj3_lookup]
   rfl
 
-theorem shMajctx_u (c : Ctx) (x y z : ℂ) :
-    ({ c with vars := [("u",x),("v",y),("w",z)] ++ c.vars } : Ctx).lookupVar "u" = x := rfl
-theorem shMajctx_v (c : Ctx) (x y z : ℂ) :
-    ({ c with vars := [("u",x),("v",y),("w",z)] ++ c.vars } : Ctx).lookupVar "v" = y := rfl
-theorem shMajctx_w (c : Ctx) (x y z : ℂ) :
-    ({ c with vars := [("u",x),("v",y),("w",z)] ++ c.vars } : Ctx).lookupVar "w" = z := rfl
-
 set_option maxHeartbeats 1000000 in
 theorem shMaj3_value (F : Nat) (c : Ctx) (ju jv jw : Nat)
     (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ)) (hw : c.lookupVar "w" = (jw:ℂ)) :
     toN (SExpr.evalF shDefs (F+1) c (SExpr.app "maj3" [.var "u", .var "v", .var "w"]))
       = Nat.xor jw ((Nat.xor ju jw) * (Nat.xor jv jw)) := by
   rw [shMaj3_unfold]
-  simp only [SExpr.evalF, shMajctx_u, shMajctx_v, shMajctx_w, hu, hv, hw]
+  simp only [SExpr.evalF, majctx_u, majctx_v, majctx_w, hu, hv, hw]
   norm_num [toN, toI]
   congr 1
   rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
@@ -1199,7 +1187,7 @@ theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     (hdim : B + 2*N + 1 ≤ dim) :
     specTriple shAdderReq shDefs F c dim (gateCom dim (cuccaro_n_bit_adder_full N B)) := by
   have hwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full N B) :=
-    gate_wellTyped_mono
+    Gate.WellTyped.mono
       (cuccaro_adder_correct_full N B 0 0 (Nat.two_pow_pos N)
         (Nat.two_pow_pos N)).1 (by omega)
   refine specTriple_of_basis_relabel shAdderReq shDefs F c dim _ _ _
@@ -1767,7 +1755,7 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     specTriple shMajChainReq shDefs (F + (2*N+1)) c dim
       (gateCom dim (cuccaro_maj_chain N B)) := by
   have hwt : Gate.WellTyped dim (cuccaro_maj_chain N B) :=
-    gate_wellTyped_mono
+    Gate.WellTyped.mono
       ((cuccaro_adder_correct_full N B 0 0 (Nat.two_pow_pos N) (Nat.two_pow_pos N)).1).1 (by omega)
   refine specTriple_of_basis_relabel shMajChainReq shDefs (F + (2*N+1)) c dim _ _ _
     (fun c' => Gate.applyNat (cuccaro_maj_chain N B)
@@ -2000,7 +1988,7 @@ theorem umaChainRev_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     specTriple shUmaChainRevReq shDefs (F + (2*N+1)) c dim
       (gateCom dim (cuccaro_uma_chain_reverse N B)) := by
   have hwt : Gate.WellTyped dim (cuccaro_uma_chain_reverse N B) :=
-    gate_wellTyped_mono
+    Gate.WellTyped.mono
       ((cuccaro_adder_correct_full N B 0 0 (Nat.two_pow_pos N) (Nat.two_pow_pos N)).1).2 (by omega)
   refine specTriple_of_basis_relabel shUmaChainRevReq shDefs (F + (2*N+1)) c dim _ _ _
     (fun c' => Gate.applyNat (cuccaro_uma_chain_reverse N B)
@@ -3164,7 +3152,7 @@ theorem condAdd_basisOf (F : Nat) (c : Ctx) (B bits FL ju jf : Nat)
   · rw [update_neq _ _ _ _ hwFL, update_neq _ _ _ _ hwFL]
     by_cases hev : ∃ i, i < bits ∧ w = B + 2*i + 2
     · obtain ⟨i, hi, rfl⟩ := hev
-      rw [foldl_setAtC_mem false _ _ _
+      rw [foldl_setAtBit_mem false _ _ _
             (by have : B + 2*i + 2 = (B+2) + 2*i := by omega
                 rw [this]
                 exact List.mem_map.mpr ⟨i, List.mem_range.mpr hi, rfl⟩),
@@ -3277,7 +3265,7 @@ theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
   -- the PRIOR theorem, and the LOCALITY that lets the flag ride through it
   have hfull := cuccaro_adder_correct_full bits B (jf*C) ju hfCb hjuN
   have hwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full bits B) :=
-    gate_wellTyped_mono hfull.1 (by omega)
+    Gate.WellTyped.mono hfull.1 (by omega)
   have hs2 : Gate.applyNat (cuccaro_n_bit_adder_full bits B)
         (update (cuccaro_input_F B false (jf*C) ju) FL (Nat.testBit jf 0))
       = update (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
@@ -4839,7 +4827,7 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
   have hzE : ∀ j, j < bits → z (4 + 2*j) = false := by
     intro j hj
     rw [hzd, writeBits_stride_off (2*bits+3) 1 ju bits _ (4 + 2*j) (fun i hi => by omega),
-        foldl_setAtC_mem false (strideWires 4 2 bits) _ (4 + 2*j)
+        foldl_setAtBit_mem false (strideWires 4 2 bits) _ (4 + 2*j)
           (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩)]
   have hzL : ∀ w, w < 3 → z w = false := by
     intro w hw
@@ -4852,10 +4840,10 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
     interval_cases w
     · rw [foldl_setAtC_notMem false [2] _ _ (by intro q hq; simp at hq; omega),
           foldl_setAtC_notMem false [1] _ _ (by intro q hq; simp at hq; omega),
-          foldl_setAtC_mem false [0] _ _ (by simp)]
+          foldl_setAtBit_mem false [0] _ _ (by simp)]
     · rw [foldl_setAtC_notMem false [2] _ _ (by intro q hq; simp at hq; omega),
-          foldl_setAtC_mem false [1] _ _ (by simp)]
-    · rw [foldl_setAtC_mem false [2] _ _ (by simp)]
+          foldl_setAtBit_mem false [1] _ _ (by simp)]
+    · rw [foldl_setAtBit_mem false [2] _ _ (by simp)]
   refine ⟨?_, ?_⟩
   · intro p hp
     simp only [writerCells, hw1, hw2, hw3, hwO, hwE, hwA, valN_toN (hu _), valN_toN (hv _),
@@ -5568,7 +5556,7 @@ theorem cn_basisOf (F : Nat) (c : Ctx) (B bits FL CT w jd : Nat) (val : SExpr)
   congr 1
   funext q
   by_cases hqf : q = FL
-  · rw [hqf, foldl_setAtC_mem false [FL] _ FL (by simp), update_eq]
+  · rw [hqf, foldl_setAtBit_mem false [FL] _ FL (by simp), update_eq]
   · rw [foldl_setAtC_notMem false [FL] _ q (by intro x hx; simp at hx; omega),
         update_neq _ _ _ _ hqf]
     rcases input_F_cases B bits q with h | h | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | h
@@ -5592,7 +5580,7 @@ theorem cn_basisOf (F : Nat) (c : Ctx) (B bits FL CT w jd : Nat) (val : SExpr)
           writeBits_stride_at (B+1) 2 w (by omega) bits _ j hj,
           show (B+1) + 2*j = B + 2*j + 1 from by omega,
           cuccaro_input_F_at_b]
-    · rw [foldl_setAtC_mem false _ _ (B + 2*j + 2) (by
+    · rw [foldl_setAtBit_mem false _ _ (B + 2*j + 2) (by
             refine List.mem_map.mpr ⟨j, List.mem_range.mpr hj, ?_⟩
             omega),
           cuccaro_input_F_at_a]
@@ -5630,7 +5618,7 @@ theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
   have hMIwt : Gate.WellTyped dim (cuccaro_maj_chain_inv bits B) :=
     cuccaro_maj_chain_inv_wellTyped bits B dim (by omega)
   have hAwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full bits B) :=
-    gate_wellTyped_mono
+    Gate.WellTyped.mono
       (cuccaro_adder_correct_full bits B 0 0 (Nat.two_pow_pos bits)
         (Nat.two_pow_pos bits)).1 (by omega)
   have hpm : ∀ (K W : Nat), W < dim → (∀ i, i < bits → W ≠ B + 2*i + 2) →
@@ -6130,7 +6118,7 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
     rw [he, hUoff _ (4 + 2*j) (by omega)]
     rw [show ((strideWires 4 2 bits).foldl (fun g q => setAt g q false)
           (writeBits (strideWires 3 2 bits) jv (fun _ => false)) (4 + 2*j)) = false from by
-      exact foldl_setAtC_mem false _ _ (4 + 2*j) (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩)]
+      exact foldl_setAtBit_mem false _ _ (4 + 2*j) (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩)]
     rw [hmmIn (4 + 2*j) (by omega)]
     show false = cuccaro_input_F 2 false 0 jv (4 + 2*j)
     have h1 : 4 + 2*j - 2 = 2*j + 2 := by omega
@@ -6165,7 +6153,7 @@ Nothing here is new mathematics: every sub-gate ALREADY has a dim-parametric `_w
 five conjuncts of lemmas that exist.
 
 **THE SHIPPED `modmult_prefix_gate_wellTyped` IS NOT WRONG, IT IS STATED AT A ROOMIER DIMENSION**
-(`sqir_modmult_rev_anc bits = 3*bits + 11`, `CuccaroSQIRStyle.lean:105`).  `gate_wellTyped_mono`
+(`sqir_modmult_rev_anc bits = 3*bits + 11`, `CuccaroSQIRStyle.lean:105`).  `Gate.WellTyped.mono`
 only ever RAISES a dimension, so it cannot recover the tight bound — the lemma has to be re-derived
 from the sub-gates.  Check what dimension a borrowed `WellTyped` concludes at BEFORE building a row
 on it; `3*bits+11 ≤ 4*bits+3` silently demands `bits ≥ 8`. -/
@@ -6571,14 +6559,14 @@ theorem modMulInPlace_basisOf (F : Nat) (c : Ctx) (bits ju : Nat)
   · have he : 2 + 2*j + 1 = 3 + 2*j := by omega
     rw [he, writeBits_stride_off (2*bits+3) 1 ju bits _ (3+2*j) (by intro i hi; omega),
         hEoff _ (3+2*j) (by intro i hi; omega),
-        foldl_setAtC_mem false (strideWires 3 2 bits) _ (3+2*j)
+        foldl_setAtBit_mem false (strideWires 3 2 bits) _ (3+2*j)
           (show (3 + 2*j) ∈ strideWires 3 2 bits from
             List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩),
         mmI_odd bits ju 0 j hj]
     simp
   · have he : 2 + 2*j + 2 = 4 + 2*j := by omega
     rw [he, writeBits_stride_off (2*bits+3) 1 ju bits _ (4+2*j) (by intro i hi; omega),
-        foldl_setAtC_mem false (strideWires 4 2 bits) _ (4+2*j)
+        foldl_setAtBit_mem false (strideWires 4 2 bits) _ (4+2*j)
           (show (4 + 2*j) ∈ strideWires 4 2 bits from
             List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩),
         mmI_even bits ju 0 j hj]
@@ -7571,7 +7559,7 @@ theorem modMulMCP_channel (dim bits N a ainv F : Nat) (env venv : List (String �
   have hwtI : Gate.WellTyped dim (gateShift (0 + bits)
       (modmult_inplace_candidate bits N a ainv)) := by
     rw [gateShift_eq_shift, Nat.zero_add]
-    refine gate_wellTyped_mono (dim := bits + (3*bits+3)) ?_ (by omega)
+    refine Gate.WellTyped.mono (dim := bits + (3*bits+3)) ?_ (by omega)
     exact Gate.shift_wellTyped
       (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
   obtain ⟨e', he'⟩ : ∃ e', (FormalRV.QParam.elabAt shGadgets [] (F+24) env
@@ -7634,15 +7622,11 @@ for its arguments, so the row's `specTriple` runs at the higher one.
 beta-redex `(fun c' => …) cc`, and `simp only` will not rewrite under it.  Splitting the conjunction
 first forces the reduction. -/
 
-theorem testBit_dm (x i : Nat) : Nat.testBit x i = decide (x / 2^i % 2 = 1) := by
-  simp only [Nat.testBit, Nat.shiftRight_eq_div_pow, Nat.one_and_eq_mod_two]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2^i) with hb | hb <;> simp [hb]
-
 theorem mcpEnc_at (bits anc x q : Nat) (hq : q < bits) :
     encodeDataZeroAnc bits anc x q = Nat.testBit x (bits - 1 - q) := by
   show decide ((x * 2^anc) / 2^(bits + anc - 1 - q) % 2 = 1) = _
   rw [show bits + anc - 1 - q = (bits - 1 - q) + anc from by omega, pow_add,
-      Nat.mul_div_mul_right _ _ (Nat.two_pow_pos anc), testBit_dm]
+      Nat.mul_div_mul_right _ _ (Nat.two_pow_pos anc), Nat.testBit_eq_decide_div_mod_eq]
 
 theorem mcpEnc_off (bits anc x q : Nat) (hq : bits ≤ q) (h0 : 0 < anc) :
     encodeDataZeroAnc bits anc x q = false := by
@@ -7720,7 +7704,7 @@ theorem modMulMCP_basisOf (F : Nat) (c : Ctx) (bits jx : Nat) (val : SExpr)
   · rw [Nat.not_lt] at hlo
     rw [mcpEnc_off bits _ jx q hlo hanc]
     by_cases hhi : q < 4*bits+3
-    · exact foldl_setAtC_mem false _ _ q
+    · exact foldl_setAtBit_mem false _ _ q
         (show q ∈ strideWires bits 1 (3*bits+3) from
           List.mem_map.mpr ⟨q - bits, List.mem_range.mpr (by omega), by omega⟩)
     · rw [foldl_setAtC_notMem false _ _ q (by
@@ -8309,10 +8293,6 @@ theorem c_eval_ascCom {dim : Nat} (com : Nat → BaseCom dim) (mat : Nat → Squ
       rw [h, ih, ascMat_succ, Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-- the matrix of a `Com.embedU` cell. -/
-theorem c_eval_embedU_conj {dim : Nat} (U : BaseUCom dim) (ρ : DensityMat dim) :
-    c_eval (Com.embedU U) ρ = uc_eval U * ρ * (uc_eval U)ᴴ := c_eval_embedU U ρ
-
 noncomputable def rungMat (dim base i : Nat) (s : Nat) : Square dim :=
   uc_eval (BaseUCom.controlled_Rz (base + s) (base + i) (-(Real.pi / (2 : ℝ) ^ (i - s))))
 
@@ -8331,9 +8311,9 @@ theorem c_eval_stageCom (dim base i : Nat) (ρ : DensityMat dim) :
     c_eval (stageCom dim base i) ρ = stageMat dim base i * ρ * (stageMat dim base i)ᴴ := by
   show c_eval (Com.embedU (BaseUCom.H (base + i)))
       (c_eval (ascCom (rungCell dim base i) i) ρ) = _
-  rw [c_eval_embedU_conj,
+  rw [BaseCom.c_eval_embedU,
       c_eval_ascCom (rungCell dim base i) (rungMat dim base i)
-        (fun k σ => c_eval_embedU_conj _ σ) i ρ,
+        (fun k σ => BaseCom.c_eval_embedU _ σ) i ρ,
       stageMat, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
@@ -8344,7 +8324,7 @@ theorem c_eval_swp (dim A B : Nat) (ρ : DensityMat dim) :
   show c_eval (Com.embedU (BaseUCom.CNOT A B))
       (c_eval (Com.embedU (BaseUCom.CNOT B A))
         (c_eval (Com.embedU (BaseUCom.CNOT A B)) ρ)) = _
-  rw [c_eval_embedU_conj, c_eval_embedU_conj, c_eval_embedU_conj, swpMat,
+  rw [BaseCom.c_eval_embedU, BaseCom.c_eval_embedU, BaseCom.c_eval_embedU, swpMat,
       Matrix.conjTranspose_mul, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
@@ -8362,39 +8342,6 @@ theorem c_eval_qftInvCom (dim base n : Nat) (ρ : DensityMat dim) :
 
 /-! ## §Q.4 The bit calculus of a band value `y + 2^i * W` -/
 
-theorem mod_two_pow_succ (V m : Nat) :
-    V % 2 ^ (m + 1) = V % 2 ^ m + (if Nat.testBit V m then 2 ^ m else 0) := by
-  have hp : 0 < 2 ^ m := by positivity
-  have hrlt : V % 2 ^ m < 2 ^ m := Nat.mod_lt _ hp
-  have hq2 : V / 2 ^ m = 2 * (V / 2 ^ m / 2) + V / 2 ^ m % 2 :=
-    (Nat.div_add_mod (V / 2 ^ m) 2).symm
-  have hbit : Nat.testBit V m = decide (V / 2 ^ m % 2 = 1) :=
-    Nat.testBit_eq_decide_div_mod_eq
-  have hmm : V / 2 ^ m % 2 = 0 ∨ V / 2 ^ m % 2 = 1 := by omega
-  have hA : 2 ^ m * (V / 2 ^ m % 2) + V % 2 ^ m < 2 ^ (m + 1) := by
-    have h2 : (2 : Nat) ^ (m + 1) = 2 ^ m * 2 := by ring
-    rcases hmm with h | h <;> rw [h, h2] <;> omega
-  have hsplit : V = (2 ^ m * (V / 2 ^ m % 2) + V % 2 ^ m) + 2 ^ (m + 1) * (V / 2 ^ m / 2) := by
-    conv_lhs => rw [← Nat.div_add_mod V (2 ^ m)]
-    conv_lhs => rw [hq2]
-    ring
-  conv_lhs => rw [hsplit]
-  rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hA, hbit]
-  rcases hmm with h | h
-  · rw [h]; simp
-  · rw [h]; simp; omega
-
-/-- the band assignment reads bit `j` of its value on wire `base + j`. -/
-theorem bandAssign_at (base n v j : Nat) (hj : j < n) :
-    FormalRV.QParam.Ex1.bandAssign base n v (base + j) = Nat.testBit v j := by
-  simp only [FormalRV.QParam.Ex1.bandAssign]
-  rw [if_pos (by omega), show base + j - base = j from by omega]
-
-theorem bandAssign_off (base n v w : Nat) (hw : ¬ (base ≤ w ∧ w < base + n)) :
-    FormalRV.QParam.Ex1.bandAssign base n v w = false := by
-  simp only [FormalRV.QParam.Ex1.bandAssign]
-  rw [if_neg hw]
-
 /-- writing one wire of a band IS writing one bit of its value. -/
 theorem update_bandAssign (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
     (h : ∀ t, t < n → Nat.testBit v t = if t = i then b else Nat.testBit u t) :
@@ -8405,12 +8352,12 @@ theorem update_bandAssign (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
   · obtain ⟨h1, h2⟩ := hw
     have hj : w = base + (w - base) := by omega
     have hjn : w - base < n := by omega
-    rw [hj, bandAssign_at base n v _ hjn, h _ hjn]
+    rw [hj, FormalRV.Examples.Grover.Spec.L1.bandAssign_band_bit base n v _ hjn, h _ hjn]
     by_cases he : w - base = i
     · rw [if_pos he, he, update_eq]
-    · rw [if_neg he, update_neq _ _ _ _ (by omega), bandAssign_at base n u _ hjn]
-  · rw [update_neq _ _ _ _ (by omega), bandAssign_off base n u w hw,
-        bandAssign_off base n v w hw]
+    · rw [if_neg he, update_neq _ _ _ _ (by omega), FormalRV.Examples.Grover.Spec.L1.bandAssign_band_bit base n u _ hjn]
+  · rw [update_neq _ _ _ _ (by omega), FormalRV.Examples.Grover.Mcz.bandAssign_off_band_zero base n u w hw,
+        FormalRV.Examples.Grover.Mcz.bandAssign_off_band_zero base n v w hw]
 
 /-! ## §Q.5 The rung chain is one phase -/
 
@@ -8497,7 +8444,7 @@ theorem rung_acts_over (dim base n i : Nat) (bg : Nat → Bool)
               (base + i) hmd hid hne _ _, exp_rung i k (by omega)]
       rw [hcell, smul_smul,
           bandOverW_band_at bg base n V k (by omega), bandOverW_band_at bg base n V i (by omega),
-          mod_two_pow_succ V k]
+          nat_mod_two_pow_succ_eq V k]
       congr 1
       cases hbi : Nat.testBit V i <;> cases hbk : Nat.testBit V k <;>
         simp [bnat, ph_zero, ph_add]
@@ -8596,7 +8543,7 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
       = (Real.sqrt 2 / 2 : ℂ) • bketOver bg dim base n (y + 2 ^ (i + 1) * (W / 2))
         + (ph (bnat (Nat.testBit W 0) * 2 ^ i) (i + 1) * (Real.sqrt 2 / 2 : ℂ))
             • bketOver bg dim base n ((2 ^ i + y) + 2 ^ (i + 1) * (W / 2)) := by
-    rw [FormalRV.QParam.Ex1.uc_eval_H_eq_pad, bketOver,
+    rw [uc_eval_H_eq, bketOver,
         f_to_vec_H_proved dim (base + i) (by omega), hfalse, htrue,
         bandOverW_band_at bg base n (y + 2 ^ i * W) i (by omega), hbi, sign_ph]
     rfl

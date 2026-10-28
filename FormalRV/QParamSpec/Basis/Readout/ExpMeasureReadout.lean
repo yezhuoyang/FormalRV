@@ -60,7 +60,7 @@ theorem emFold_index_iff (dim EW CB RB n : Nat)
   have hgb := emFold_read_bits EW CB RB n hEC hRC hER g hgR hgC
   constructor
   · intro h
-    have he := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ h
+    have he := funbool_to_nat_agree dim _ _ h
     apply funbool_to_nat_congr
     intro w hw
     by_cases hEW : ∃ i < n, w = EW + i
@@ -79,7 +79,7 @@ theorem emFold_index_iff (dim EW CB RB n : Nat)
     simpa only [emFold_off EW CB RB n f w hoff n le_rfl,
       emFold_off EW CB RB n g w hoff n le_rfl] using he w hw
   · intro h
-    have he := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ h
+    have he := funbool_to_nat_agree dim _ _ h
     apply funbool_to_nat_congr
     intro w hw
     by_cases hEW : ∃ i < n, w = EW + i
@@ -159,7 +159,7 @@ theorem emLoop_bandReadsProb_pair (dim EW CB RB n v : Nat)
   by_cases heq : funbool_to_nat dim f = funbool_to_nat dim g
   · have hsame : ∀ i < n, f (EW + i) = g (EW + i) := by
       intro i hi
-      exact FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim f g heq _ (by omega)
+      exact funbool_to_nat_agree dim f g heq _ (by omega)
     rw [if_pos hsame, one_mul]
     congr 1
     exact propext (and_congr hpattern hindex)

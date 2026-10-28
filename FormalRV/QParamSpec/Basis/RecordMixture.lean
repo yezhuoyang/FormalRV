@@ -34,27 +34,6 @@ open Matrix
 
 /-! ## §0 Basis facts, and `forgetRest` on sums -/
 
-/-- `σx` is Hermitian. -/
-theorem σx_conjTranspose : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
-
-/-- The `X` gate on wire `w` is the pad of `σx` there. -/
-theorem uc_eval_X_eq (dim w : Nat) :
-    uc_eval (BaseUCom.X w : BaseUCom dim) = pad_u dim w σx := by
-  show ueval_r dim w BaseUCom.U_X = _
-  simp only [BaseUCom.U_X, ueval_r]
-  rw [rotation_X]
-
-/-- Forgetting wires is additive. -/
-theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
-    forgetRest dim rs (ρ + σ) = forgetRest dim rs ρ + forgetRest dim rs σ :=
-  FormalRV.Framework.BaseCom.c_eval_add _ _ _
-
-/-- Forgetting wires sends `0` to `0`. -/
-theorem forgetRest_zero (dim : Nat) (rs : List Nat) :
-    forgetRest dim rs (0 : DensityMat dim) = 0 :=
-  FormalRV.Framework.BaseCom.c_eval_zero _
-
 /-- Forgetting a band that starts at `w` does not see an `X` conjugation on `w`. -/
 theorem forgetRest_head_blind (dim w : Nat) (t : List Nat) (ρ : DensityMat dim) :
     forgetRest dim (w :: t) (pad_u dim w σx * ρ * pad_u dim w σx) = forgetRest dim (w :: t) ρ := by

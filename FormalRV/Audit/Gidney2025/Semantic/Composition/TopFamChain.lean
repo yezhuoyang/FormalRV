@@ -250,7 +250,7 @@ theorem fam_chain_inv {ι : Type} (S : Finset ι) (a : ι → ℂ) (L : ι → N
     · have := hW5 w h; omega
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢; omega
-  have key := HoareLoop1Coherent.brInv_congr (amp' := ampK u a L) (lab' := labK u L) I6
+  have key := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (amp' := ampK u a L) (lab' := labK u L) I6
     (by simpa [W6, Q1, Q2] using hWlt)
     (fun M _ x _ ↦ by
       rw [hlen]

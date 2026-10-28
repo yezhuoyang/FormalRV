@@ -163,7 +163,7 @@ theorem ge_middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
     (valN_var _ _ _ _ _ rfl) (fun j _ => ?_)) ?_
   · refine valN_mul _ _ _ _ _ _ _ ?_
       (valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
-    rw [← boolN_xor, ← bitN_eq_boolN]
+    rw [← FormalRV.Audit.CainXu2026.SemanticProof.boolN_xor, ← bitN_eq_boolN]
     refine valN_xor _ _ _ _ _ _ _ ?_ ?_
     · exact ge_carry_value (F + 1) _ _ _ _ (j + 1) x y
         (valN_add _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _))

@@ -66,7 +66,7 @@ theorem family_pair (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (ctx : (Nat �
 /-! ### Merging branches of one weight modulus -/
 
 open HoareLoop3Coherent (BrInv keyL keyBranch sum_branches)
-open GEWordContract (forgetRest_sum' forgetRest_smul' forgetRest_comm forgetRest_perm)
+open GEWordContract (forgetRest_sum' forgetRest_perm)
 
 /-- Branches that differ only on their records `W`, with a per-branch weight `κ m` of one
 modulus (`2^|W| |κ m|² = 1`), merge into one retained family once `W` is forgotten. -/
@@ -84,7 +84,7 @@ theorem merge_records_signed {dim : Nat} {ι : Type} (W B : List Nat)
   have hbranch (m : Nat) (hm : m < 2 ^ W.length) :
       forgetRest dim W (superOf dim S (fun x ↦ κ m * a x) (lab m)) =
         (κ m * star (κ m)) • superOf dim S a L := by
-    rw [HoareLoop1Coherent.superOf_smul_amp, forgetRest_smul']
+    rw [HoareLoop1Coherent.superOf_smul_amp, forgetRest_smul]
     congr 1
     refine HoareLoop1Coherent.superOf_forget W S a (lab m) L (fun x hx y hy ↦ ?_)
     rw [HoareUnloop3StepCells.forgetRest_outerOf_congr W hW (lab m x) (lab m y) (L x) (L y)
@@ -96,7 +96,7 @@ theorem merge_records_signed {dim : Nat} {ι : Type} (W B : List Nat)
   rw [forgetRest_perm dim (List.perm_append_comm : (W ++ B).Perm (B ++ W)),
     forgetRest_perm dim (List.perm_append_comm : (W ++ B).Perm (B ++ W)),
     FormalRV.QParamSpec.Hoare.forgetRest_append, FormalRV.QParamSpec.Hoare.forgetRest_append,
-    forgetRest_comm dim W B (superOf dim S a L), hclean]
+    forget_comm dim W B (superOf dim S a L), hclean]
   conv_lhs => rw [sum_branches W rho I.cl]
   rw [forgetRest_sum', forgetRest_sum']
   have hterm : ∀ m : Fin (2 ^ W.length),
@@ -107,7 +107,7 @@ theorem merge_records_signed {dim : Nat} {ι : Type} (W B : List Nat)
     have hne : (2 ^ W.length : ℂ) ≠ 0 := pow_ne_zero _ two_ne_zero
     have e : κ m.val * star (κ m.val) = 1 / (2 ^ W.length : ℂ) := by
       field_simp; linear_combination hk
-    rw [I.br m.val m.isLt, forgetRest_comm, hbranch m.val m.isLt, forgetRest_smul', e]
+    rw [I.br m.val m.isLt, forget_comm, hbranch m.val m.isLt, forgetRest_smul, e]
   rw [Finset.sum_congr rfl (fun m _ ↦ hterm m), Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   have hne : (2 ^ W.length : ℂ) ≠ 0 := pow_ne_zero _ two_ne_zero

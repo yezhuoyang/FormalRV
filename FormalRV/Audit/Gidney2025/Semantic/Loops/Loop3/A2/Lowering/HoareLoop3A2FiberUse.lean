@@ -25,7 +25,7 @@ open HoareLoop3A2Family (row Index indices context input ampIdx)
 open HoareLoop3A2PostFamily (target output phase)
 open HoareLoop3A2Delta (encode encode_injective amplitude_value)
 open HoareModAddBackDelta (reading values reading_values)
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 open ResourceProof (gDefs)
 
 noncomputable def fiberAmp (v : String → Nat) {I : Type} (S : Finset I) (a : I → ℂ)
@@ -73,7 +73,7 @@ theorem prepared_input (F : Nat) (c : Ctx) (v : String → Nat)
   rw [superOf_reindex (v "dim") S (indices v) a _
     (fun p ↦ basisOf gDefs F (context (reading c (fiberAmp v S a canon) m) p)
       input (fun _ ↦ false)) canon hcan (fun _ _ ↦ rfl)]
-  exact superOf_congr_amp _ _ _ _ _ (amplitude_fiber F c v hv S a canon hcan m)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (amplitude_fiber F c v hv S a canon hcan m)
 
 theorem prepared_output (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) {I : Type} (S : Finset I) (a : I → ℂ)
@@ -95,7 +95,7 @@ theorem prepared_output (F : Nat) (c : Ctx) (v : String → Nat)
   rw [superOf_reindex (v "dim") S (indices v) _ _
     (fun p ↦ basisOf gDefs F (context (reading c (fiberAmp v S a canon) m) p)
       output (fun _ ↦ false)) canon hcan (fun _ _ ↦ rfl)]
-  apply superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
   rw [amplitude_fiber F c v hv S a canon hcan m p hp, Finset.sum_mul]
   apply Finset.sum_congr rfl

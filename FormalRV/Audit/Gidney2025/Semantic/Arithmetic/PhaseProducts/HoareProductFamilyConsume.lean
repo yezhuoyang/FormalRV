@@ -24,7 +24,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open TransplantedLeafSpecs.Row (gDefsHere)
 open HoareProductFamily
 open HoareProductFamilyFootprint (family_mem_bounded)
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 
 def ampCtx (c : Ctx) (g : Nat → ℂ) : Ctx := { c with amps := ("α", g) :: c.amps }
 
@@ -60,7 +60,7 @@ theorem prepared_family (F : Nat) (c : Ctx) (v : String → Nat)
   rw [superOf_reindex (v "dim") S (indices v scope) α lab
     (fun p ↦ basisOf gDefsHere F (context (ampCtx c (fiberAmp v scope S α canon)) p)
       w (fun _ ↦ false)) canon hcan hlab]
-  apply superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
   change (ampCtx c (fiberAmp v scope S α canon)).lookupAmp "α" (encode v scope p) = _
   simp only [ampCtx, Ctx.lookupAmp, List.find?_cons, beq_self_eq_true]

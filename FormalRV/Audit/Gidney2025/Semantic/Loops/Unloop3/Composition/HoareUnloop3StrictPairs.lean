@@ -179,7 +179,7 @@ theorem strict_row_on_pair (F : Nat) (c : Ctx) (dim off n cb : Nat)
   have hal (u : Nat → Bool) : a u < 2 ^ n := bitWord_lt _ _
   have hp (u : Nat → Bool) : p u ∈ indices dim n :=
     (mem_indices dim n _).mpr ⟨bitWord_lt _ _,
-      pack_lt n _ _ (hal u) (by have := hbl u; omega)⟩
+      FormalRV.Audit.Gidney2025.HoareCascadeCells.packed_lt n _ _ (hal u) (by have := hbl u; omega)⟩
   have hoff (u : Nat → Bool) (q : Nat) (hq : ∀ k < n, q ≠ off + 1 + 3 * k) : act u q = u q :=
     xLevel_off (off + 1) 3 u q n hq
   have hlab (u : Nat → Bool) (hu : StrictCells off n cb u) :
@@ -237,7 +237,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf proj_outerOf)
 open ResourceProof (gDefs)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported marginal_stage satCells_of_marginal evalLin
   supported_of_satCells meets_invariant)
 open scoped BigOperators ComplexOrder
@@ -442,7 +442,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets)
@@ -561,7 +561,7 @@ theorem lookup2_after_flag (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
     by_cases hag : lf x q0 = lg x q0
     · simp only [w, hag, if_true]
     · have hz : c_eval (resetChain (v "dim") rs) (0 : DensityMat (v "dim")) = 0 := by
-        simpa using FormalRV.QParamSpec.BasisForget.forgetRest_smul (v "dim") rs 0
+        simpa using forgetRest_smul (v "dim") rs 0
           (0 : DensityMat (v "dim"))
       simp only [w, hag, if_false, zero_smul, hz, smul_zero]
   have hpos : sigma.PosSemidef := c_eval_psd_preserving _ _ (by
@@ -656,7 +656,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets marginal_stage satCells_of_marginal evalLin
   supported_of_satCells meets_invariant)
 open scoped BigOperators ComplexOrder
@@ -707,7 +707,7 @@ theorem cond_compare_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
   have hLK : ∀ p ∈ L, ∀ q ∈ K, p.1 ≠ q := by
     intro p hp q hq
     have := hK q hq
-    simp only [L, carryZ, flagC, recCmp, flag, List.mem_append, mem_wordCells,
+    simp only [L, carryZ, flagC, recCmp, flag, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩ <;> dsimp only <;> omega
   have cells (u : Nat → Bool) (hu : Meets L u) :
@@ -715,7 +715,7 @@ theorem cond_compare_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
         (records v + 3 * v "ell" + 3) u := by
     refine ⟨fun i hi ↦ ?_, ?_, fun k hk ↦ ?_⟩
     · have := hu _ (List.mem_append_left _ (List.mem_append_left _
-        ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
       simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using this
     · rw [← hflag]
       exact hu _ (List.mem_append_left _ (List.mem_append_right _ List.mem_cons_self))

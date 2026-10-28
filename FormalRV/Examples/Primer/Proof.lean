@@ -491,15 +491,6 @@ theorem maj3_unfold (fuel : Nat) (c : Ctx) (a b d : SExpr) :
   rw [maj3_lookup]
   rfl
 
-/-- the three parameter lookups in the callee's context — `rfl`, because `simp` cannot
-    reduce a `String` `==` (Bool-valued, not a Decidable prop). -/
-theorem majctx_u (c : Ctx) (x y z : ℂ) :
-    ({ c with vars := [("u",x),("v",y),("w",z)] ++ c.vars } : Ctx).lookupVar "u" = x := rfl
-theorem majctx_v (c : Ctx) (x y z : ℂ) :
-    ({ c with vars := [("u",x),("v",y),("w",z)] ++ c.vars } : Ctx).lookupVar "v" = y := rfl
-theorem majctx_w (c : Ctx) (x y z : ℂ) :
-    ({ c with vars := [("u",x),("v",y),("w",z)] ++ c.vars } : Ctx).lookupVar "w" = z := rfl
-
 -- what does the maj3 VALUE reduce to?
 set_option maxHeartbeats 1000000 in
 theorem maj3_value (F : Nat) (c : Ctx) (ju jv jw : Nat)

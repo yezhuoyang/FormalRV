@@ -454,7 +454,7 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     simp only [nexpr_eval, hwE]
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
     simpa using hwE
-  · have hlk : w4v < 2 ^ w4v := pp_lt_two_pow w4v
+  · have hlk : w4v < 2 ^ w4v := (Nat.lt_two_pow_self (n := w4v))
     -- The chain names the conditional adder's own vector, so `condAddCost` is unfolded here too;
     --   otherwise `omega` sees an atom.
     simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l4StepCost, cxCascadeCost,

@@ -29,7 +29,6 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareReadoutContracts (Geometry mxChain)
 open HoareXReadoutInstrument (branch phase)
 open ReadoutGraphSupport (Meets)
-open HoareConstAddCoherent (mem_stride1)
 
 /-! ### Record branches of a family with one reading -/
 

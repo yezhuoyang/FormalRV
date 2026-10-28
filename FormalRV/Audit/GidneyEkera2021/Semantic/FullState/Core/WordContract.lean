@@ -226,7 +226,7 @@ theorem gate_pairAction (dim : Nat) (g : Gate) (hwt : Gate.WellTyped dim g) (e :
   have hvec : ∀ z, uc_eval (Gate.toUCom dim g) * word dim z = word dim (e z) := by
     intro z
     rw [word, uc_eval_toUCom_acts_on_basis dim _ hwt]
-    apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+    apply f_to_vec_congr
     intro q hq
     exact he z q hq
   intro z z' _ _
@@ -536,7 +536,7 @@ theorem getRegN_zero (z b : Nat) : getRegN z b 0 = 0 := by
 theorem getRegN_succ (z b k : Nat) :
     getRegN z b (k + 1) = getRegN z b k + bitN z (b + k) * 2 ^ k := by
   unfold getRegN
-  rw [mod_two_pow_succ, Nat.testBit_shiftRight]
+  rw [nat_mod_two_pow_succ_eq, Nat.testBit_shiftRight]
   unfold bitN
   split_ifs <;> simp
 
@@ -880,7 +880,7 @@ theorem runwaySumBody_value (de : DefEnv)
       (fun k _ ↦ ?_)).trans rfl
     have vp := fun (s : String) (x : Nat) (hs : (c.withVar "p" (k : ℂ)).lookupVar s = (x : ℂ))
       (fu : Nat) ↦ valN_var de fu _ s x hs
-    have hk : (c.withVar "p" (k : ℂ)).lookupVar "p" = (k : ℂ) := lk_top _ _ _
+    have hk : (c.withVar "p" (k : ℂ)).lookupVar "p" = (k : ℂ) := lookupVar_withVar_shadows _ _ _
     have hb' := lk_ne (k : ℂ) (show "p" ≠ "bits" by decide) hb
     have hg' := lk_ne (k : ℂ) (show "p" ≠ "gSep" by decide) hg
     have hl' := lk_ne (k : ℂ) (show "p" ≠ "pieceLen" by decide) hl
@@ -992,7 +992,7 @@ theorem runwaySumO_value (de : DefEnv)
       (rwTermO L rb ob z) (by rw [pc]; exact toN_cast _) (fun k _ ↦ ?_)).trans rfl
     have vp := fun (s : String) (x : Nat) (hs : (c'.withVar "p" (k : ℂ)).lookupVar s = (x : ℂ))
       (fu : Nat) ↦ valN_var de fu _ s x hs
-    have hk : (c'.withVar "p" (k : ℂ)).lookupVar "p" = (k : ℂ) := lk_top _ _ _
+    have hk : (c'.withVar "p" (k : ℂ)).lookupVar "p" = (k : ℂ) := lookupVar_withVar_shadows _ _ _
     have hl' := lk_ne (k : ℂ) (show "p" ≠ "pieceLen" by decide) hl
     have hr' := lk_ne (k : ℂ) (show "p" ≠ "runBase" by decide) hr
     have ho' := lk_ne (k : ℂ) (show "p" ≠ "outBase" by decide) ho
@@ -1155,15 +1155,6 @@ open scoped ComplexOrder
 
 /-! ### Forgetting, on basis pairs -/
 
-theorem forgetRest_zero (dim : Nat) (rs : List Nat) :
-    forgetRest dim rs (0 : DensityMat dim) = 0 := by
-  have h := forgetRest_smul' dim rs 0 0
-  rwa [zero_smul, zero_smul] at h
-
-theorem c_eval_zero' {dim : Nat} (C : BaseCom dim) : c_eval C (0 : DensityMat dim) = 0 := by
-  have h := c_eval_smul C 0 (0 : DensityMat dim)
-  rwa [zero_smul, zero_smul] at h
-
 /-- the word pair as the framework's basis pair -/
 theorem word_outer (dim x x' : Nat) :
     word dim x * (word dim x')ᴴ = outerOf dim (Nat.testBit x) (Nat.testBit x') := rfl
@@ -1220,7 +1211,7 @@ theorem MargAction.on_wordKet {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat
       (∑ z ∈ Finset.range (2 ^ dim), β z • word dim (g (u z)))ᴴ
   simp only [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Matrix.sum_mul,
     Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, c_eval_finset_sum, c_eval_smul,
-    forgetRest_sum', forgetRest_smul']
+    forgetRest_sum', forgetRest_smul]
   refine Finset.sum_congr rfl (fun z hz ↦ ?_)
   congr 1
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
@@ -1332,7 +1323,7 @@ theorem gapKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (LO HI E : SExpr) 
   apply Finset.sum_congr rfl
   intro z _
   congr 1
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   have hd' : (c.withVar "z" (z : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
@@ -1360,7 +1351,7 @@ theorem forgetRest_wordKet_clean {dim : Nat} (rs : List Nat) (hrs : ∀ w ∈ rs
     (∑ z ∈ Finset.range (2 ^ dim), a z • word dim (u z)) *
       (∑ z ∈ Finset.range (2 ^ dim), a z • word dim (u z))ᴴ
   simp only [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Matrix.sum_mul,
-    Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, forgetRest_sum', forgetRest_smul']
+    Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, forgetRest_sum', forgetRest_smul]
   refine Finset.sum_congr rfl (fun z hz ↦ ?_)
   congr 1
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
@@ -1505,7 +1496,7 @@ theorem phaseKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (S E : SExpr) (s
     lookupAmp_withVar, valN_toN (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))),
     hS z]
   congr 2
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
     E (.lit 0) (.var "dim") (e z) 0 dim q _ (hE z) (valN_lit _ _ _ _)
@@ -1531,7 +1522,7 @@ theorem MargAction.on_input {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat} 
       (∑ z ∈ Finset.range (2 ^ dim), a z • word dim (g z))ᴴ
   simp only [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Matrix.sum_mul,
     Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, c_eval_finset_sum, c_eval_smul,
-    forgetRest_sum', forgetRest_smul']
+    forgetRest_sum', forgetRest_smul]
   refine Finset.sum_congr rfl (fun z hz ↦ ?_)
   congr 1
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
@@ -1702,10 +1693,6 @@ theorem gapRest_split3 {dim a b c d : Nat} (hab : a ≤ b) (hbc : b ≤ c) (hcd 
   rw [List.mem_append, List.mem_append, mem_gapRest hd, mem_gapRest hd, mem_gapRest hc,
     mem_gapRest hb]
   omega
-
-theorem getRegN_setRegN_out {x base n v b k : Nat} (h : b + k ≤ base ∨ base + n ≤ b) :
-    getRegN (setRegN x base n v) b k = getRegN x b k :=
-  getRegN_congr (fun j hj ↦ testBit_setRegN_out (by omega))
 
 #verify_clean setFrame_fix
 #verify_clean gapRest_split3

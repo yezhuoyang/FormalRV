@@ -18,28 +18,6 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail (strideWires)
 open RecordPartition
 
-theorem reset_forget (dim q : Nat) (rs : List Nat) (rho : DensityMat dim) :
-    c_eval (resetAt dim q) (forgetRest dim rs rho) =
-      forgetRest dim rs (c_eval (resetAt dim q) rho) := by
-  induction rs generalizing rho with
-  | nil => rfl
-  | cons r rs ih =>
-    change c_eval (resetAt dim q) (forgetRest dim rs (c_eval (resetAt dim r) rho)) =
-      forgetRest dim rs (c_eval (resetAt dim r) (c_eval (resetAt dim q) rho))
-    exact (ih (c_eval (resetAt dim r) rho)).trans
-      (congrArg (forgetRest dim rs) (resetAt_comm dim q r rho))
-
-theorem forget_comm (dim : Nat) (xs ys : List Nat) (rho : DensityMat dim) :
-    forgetRest dim xs (forgetRest dim ys rho) =
-      forgetRest dim ys (forgetRest dim xs rho) := by
-  induction xs generalizing rho with
-  | nil => rfl
-  | cons x xs ih =>
-    change forgetRest dim xs (c_eval (resetAt dim x) (forgetRest dim ys rho)) =
-      forgetRest dim ys (forgetRest dim xs (c_eval (resetAt dim x) rho))
-    exact (congrArg (forgetRest dim xs) (reset_forget dim x ys rho)).trans
-      (ih (c_eval (resetAt dim x) rho))
-
 /-- A previous reading's density weight multiplies every new selected branch unchanged. -/
 theorem conditional_scaled {dim base width : Nat} (C : BaseCom dim)
     (after : List Nat) (input : DensityMat dim)

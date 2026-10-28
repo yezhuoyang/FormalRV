@@ -45,7 +45,7 @@ theorem in_density :
   have G := p_geo (pFuel F u) h1 c u hu hr
   obtain ⟨p2, p8, p11, -⟩ := p_layout (pFuel F u) h1 c u hu hr
   rw [pfam_vector (pFuel F u) c u hu pIn pIn_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   obtain ⟨hz, -, hs⟩ := (mem_PT u x).mp hx
   exact in_basis (pFuel F u) h1 c TB u hu G p2 p8 p11 x hz hs
 
@@ -59,7 +59,7 @@ theorem out_density :
   have G := p_geo (pFuel F u) h1 c u hu hr
   obtain ⟨p2, p8, p11, -⟩ := p_layout (pFuel F u) h1 c u hu hr
   rw [pfam_vector (pFuel F u) c u hu pOut pOut_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   obtain ⟨hz, -, -⟩ := (mem_PT u x).mp hx
   exact out_basis (pFuel F u) h1 c TB u hu hT G p2 p8 p11 x
     (by unfold pFuel OnePrimeFramed.ovh; omega) hz

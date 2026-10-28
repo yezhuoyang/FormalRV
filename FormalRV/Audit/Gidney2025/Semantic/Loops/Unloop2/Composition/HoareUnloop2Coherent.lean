@@ -36,9 +36,8 @@ open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParam.ExE (comAsc)
 open ResourceProof (gDefs gGadgets)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (ampCtx superOf_congr writeBits_ite1 writeBits_ite3 clear_ite1
-  clear_ite3 testBit_div_pow mem_stride1 mem_stride3)
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddCoherent (ampCtx writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
+open HoareConstAddConsume (superOf_reindex)
 open HoareUnloop2StepCoherent (stepRow labS labSOut borrow borrow_testBit x2
   unloop2StepNat_testBit)
 open Unloop2Row (u2Cell u2W u2M gUnloop2_lower u2_bandOffset_is_the_prog_layout)
@@ -505,7 +504,7 @@ theorem output_wires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
 theorem input_covers (dim D cl modulus dlogBase cb : Nat) (h : Layout dim D cl modulus dlogBase cb)
     (q : Nat) (hq : q < dim) : q ∈ inputList dim D cl dlogBase cb := by
   have := h.records_after; have := h.records_fit
-  simp only [inputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [inputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 theorem output_covers (dim D cl modulus dlogBase cb : Nat)
@@ -513,14 +512,14 @@ theorem output_covers (dim D cl modulus dlogBase cb : Nat)
     (hrec : ¬ (cb ≤ q ∧ q < cb + (D - cl) * (D + cl - 2))) :
     q ∈ outputList dim D cl dlogBase cb := by
   have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 theorem output_no_record (dim D cl modulus dlogBase cb : Nat)
     (h : Layout dim D cl modulus dlogBase cb) (q : Nat) (hq : q ∈ outputList dim D cl dlogBase cb) :
     ¬ (cb ≤ q ∧ q < cb + (D - cl) * (D + cl - 2)) := by
   have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3] at hq
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3] at hq
   omega
 
 theorem family_mem (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
@@ -729,7 +728,7 @@ theorem step_prepared_input (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : 
     (fun p ↦ basisOf gDefs (F + 4) (HoareUnloop2StepCoherent.contextI (ampCtx c g) p)
       HoareUnloop2StepCoherent.input (fun _ ↦ false))
     canon hcan (fun i hi ↦ ?_)]
-  · exact superOf_congr_amp dim _ _ _ _
+  · exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp dim _ _ _ _
       (fun p hp ↦ step_amplitude_fiber c dim n S α canon hcan p hp)
   · have hp := hcan i hi
     rw [HoareUnloop2StepCoherent.mem_indices] at hp
@@ -755,7 +754,7 @@ theorem step_prepared_output (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb :
     (fun p ↦ basisOf gDefs (F + 4) (HoareUnloop2StepCoherent.contextI (ampCtx c g) p)
       HoareUnloop2StepCoherent.output (fun _ ↦ false))
     canon hcan (fun i hi ↦ ?_)]
-  · exact superOf_congr_amp dim _ _ _ _
+  · exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp dim _ _ _ _
       (fun p hp ↦ step_amplitude_fiber c dim n S α canon hcan p hp)
   · have hp := hcan i hi
     rw [HoareUnloop2StepCoherent.mem_indices] at hp

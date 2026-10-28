@@ -66,7 +66,7 @@ data-side basis.
 Proof outline:
 1. Rewrite `kron_vec (basis_vector x) (basis_vector y)` as
    `basis_vector (kron_vec_combine x y)` via
-   `kron_vec_basis_eq_basis_combine`.
+   `kron_vec_of_basis_combine`.
 2. After `ext r`, extract column entries using `mul_basis_vector_apply`.
 3. Decompose `y` and `kron_vec_low r` via `padEquiv anc n`.
 4. Apply the bridge `padEquiv_combined_eq_kron_combine` to express
@@ -87,7 +87,7 @@ theorem pad_u_shifted_kron_basis_factors
                    FormalRV.Framework.basis_vector (2^anc) y.val) := by
   have h_combined : m + n < m + anc := by omega
   have h_size : m + anc - (m + n) - 1 = anc - n - 1 := by omega
-  rw [kron_vec_basis_eq_basis_combine]
+  rw [kron_vec_of_basis_combine]
   ext r col
   have hcol : col = (0 : Fin 1) := Subsingleton.elim _ _
   subst hcol

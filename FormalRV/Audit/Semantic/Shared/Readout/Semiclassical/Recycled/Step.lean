@@ -29,8 +29,7 @@ open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm)
 open FormalRV.QParam.Ex1 (hBandCom)
 open GERunway (ixSet)
 open GEFullStatePilot (hadS)
-open GEWordContract (Vec word PairAction MargAction Cells SetFrame setProj setProj_word clrN
-  setRegN forgetRest_sum' c_eval_posSemidef)
+open GEWordContract (Vec word PairAction MargAction Cells SetFrame setProj setProj_word clrN setRegN forgetRest_sum')
 open GEWordContract (PairAction.on_sum MargAction.on_sum)
 open Matrix
 open scoped ComplexOrder
@@ -88,7 +87,7 @@ theorem step_HM {dim : Nat} (H M : BaseCom dim) (inH : Nat → Nat) (outH : Nat 
     refine Finset.sum_congr rfl (fun r hr ↦ ?_)
     rw [hHact.on_sum S (β r) (u r) (hu r hr), hsum r hr]
   -- the multiplication, after the earlier records are forgotten
-  have hσ := c_eval_posSemidef H hρ
+  have hσ := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving H _ hρ
   have hsat : setProj dim (Cells L) * forgetRest dim B (c_eval H ρ) *
       (setProj dim (Cells L))ᴴ = forgetRest dim B (c_eval H ρ) := by
     rw [hH, Matrix.mul_sum, Matrix.sum_mul]

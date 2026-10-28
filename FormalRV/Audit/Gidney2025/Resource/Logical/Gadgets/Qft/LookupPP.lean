@@ -163,7 +163,7 @@ against `28` at `a = 3, W = 5, tOff = 0`).
 four literal widths §19 pins — each is a NESTED loop whose INNER bound is `2^i`, priced by §15a's
 BOUNDED rule twice over with the geometric sums `ppGeomFwd` / `ppGeomRev` in between.  **No new
 induction**: `cost_unrollAsc_sum_bdd` carries both levels, and §12b's `gMaskCell` /
-`gSum_testBit_eq_popCount` are the table loop's cell and sum unchanged.
+`FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount` are the table loop's cell and sum unchanged.
 
 `specCostOK` constrains FIVE keys and **all five are proved here** (`toffoli` / `t` / `clifford` /
 `rot` / `meas`).  `depth` / `width` / `ops` / `qubits` are not constrained by `specCostOK` at all.
@@ -179,14 +179,12 @@ qparmspec_def gLkReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "looku
 
 /-! ### §20a THE ARITHMETIC — two geometric sums, both with a ℕ-monus side condition -/
 
-theorem pp_lt_two_pow (m : Nat) : m < 2 ^ m := Nat.lt_two_pow_self
-
 theorem ppGeomFwd : ∀ m : Nat, ∑ u ∈ Finset.range m, (2 ^ (u + 1) - 1) = 2 ^ (m + 1) - 2 - m := by
   intro m
   induction m with
   | zero => simp
   | succ p ih =>
-      have h1 : p + 1 < 2 ^ (p + 1) := pp_lt_two_pow (p + 1)
+      have h1 : p + 1 < 2 ^ (p + 1) := (Nat.lt_two_pow_self (n := (p + 1)))
       have h2 : 2 ^ (p + 1 + 1) = 2 ^ (p + 1) + 2 ^ (p + 1) := by ring
       rw [Finset.sum_range_succ, ih]
       omega
@@ -196,7 +194,7 @@ theorem ppGeomRev : ∀ n : Nat, ∑ j ∈ Finset.range n, (2 ^ j - 1) = 2 ^ n -
   induction n with
   | zero => simp
   | succ p ih =>
-      have h1 : p < 2 ^ p := pp_lt_two_pow p
+      have h1 : p < 2 ^ p := (Nat.lt_two_pow_self (n := p))
       have h2 : 2 ^ (p + 1) = 2 ^ p + 2 ^ p := by ring
       rw [Finset.sum_range_succ, ih]
       omega
@@ -354,7 +352,7 @@ theorem gPowerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (cost_elab_CX lenv eenv (f + 3) _ _) houter)) ?_
   have hsum : ∑ u ∈ Finset.range (kv - 1), (2 ^ (u + 1) - 1) = 2 ^ kv - kv - 1 := by
     have h := ppGeomFwd (kv - 1)
-    have h1 : kv < 2 ^ kv := pp_lt_two_pow kv
+    have h1 : kv < 2 ^ kv := (Nat.lt_two_pow_self (n := kv))
     rw [show kv - 1 + 1 = kv from by omega] at h
     omega
   congr 1
@@ -518,7 +516,7 @@ theorem gPowerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f :
   congr 1
   simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, ppRelCost, ppRelTrip, Cost.mk.injEq,
     ← Finset.sum_mul, ppRelSum kv]
-  have h1 : kv < 2 ^ kv := pp_lt_two_pow kv
+  have h1 : kv < 2 ^ kv := (Nat.lt_two_pow_self (n := kv))
   refine ⟨by simp, by simp, by omega, by simp, by omega⟩
 
 /-! ### §20g `lookupPP` — the circuit half, with the table on the `ArrEnv` channel -/
@@ -544,7 +542,7 @@ theorem gLookupPP_defines :
 
 /-- **THE TABLE `for`, AT ABSTRACT WIDTH AND AT A REAL TABLE.**  Trip `S` fires one `CX` per set
     bit of `Tanf[tOff+S]` below `W`; §12b's `gMaskCell` is exactly that cell and
-    `gSum_testBit_eq_popCount` exactly that sum. -/
+    `FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount` exactly that sum. -/
 theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (av Wv tv pbv posbv possv : Nat) (tb : Nat → Nat)
     (haenv : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tb)) :
@@ -590,7 +588,7 @@ theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       simp only [gMaskCell, Cost.mk.injEq, apply_ite Cost.t, apply_ite Cost.toff,
         apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
       refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-      simpa using gSum_testBit_eq_popCount (tb (tv + s)) Wv
+      simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv
   · congr 1
     simp [cxTableN]
 
@@ -630,7 +628,7 @@ theorem gLookupPP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hpp
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq htab hrel)) ?_
   congr 1
-  have h1 : av < 2 ^ av := pp_lt_two_pow av
+  have h1 : av < 2 ^ av := (Nat.lt_two_pow_self (n := av))
   simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, ppCost, ppRelCost, lookupPPCost,
     Cost.mk.injEq]
   refine ⟨by omega, by omega, by omega, trivial, by omega⟩
@@ -749,7 +747,7 @@ theorem toffLk_evalF (dim a W tOff : Nat) (tb : Nat → Nat) :
     SExpr.evalF gDefs 64 (gCtxPP dim a W tOff tb) (.app "toffLk" [.var "a"])
       = ((2 ^ a - a - 1 : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gToffLk_lookup
-  have h1 : a < 2 ^ a := pp_lt_two_pow a
+  have h1 : a < 2 ^ a := (Nat.lt_two_pow_self (n := a))
   rw [show (64 : Nat) = 63 + 1 from rfl,
       evalF_app_any gDefs 63 (gCtxPP dim a W tOff tb) "toffLk" "toffLk" [SExpr.var "a"] d hfind,
       hparams, hbody]
@@ -772,7 +770,7 @@ theorem cliffLk_evalF (dim a W tOff : Nat) (tb : Nat → Nat) :
       = (((lookupPPCost a W tOff tb).cliff : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gCliffLk_lookup
   obtain ⟨dp, hfindp, hparamsp, hbodyp⟩ := gCliffPPTotal_lookup
-  have h1 : a < 2 ^ a := pp_lt_two_pow a
+  have h1 : a < 2 ^ a := (Nat.lt_two_pow_self (n := a))
   rw [show (64 : Nat) = 63 + 1 from rfl,
       evalF_app_any gDefs 63 (gCtxPP dim a W tOff tb) "cliffLk" "cliffLk"
         [SExpr.var "a", SExpr.var "W", SExpr.var "tOff"] d hfind, hparams, hbody]

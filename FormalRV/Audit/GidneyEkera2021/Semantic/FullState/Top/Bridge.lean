@@ -130,7 +130,7 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
   have hfold := HoareLoadedStateAction.modexp_fold_words wE wM bits pb wb xw nM nW tSize e
     (1 + j * N) (j' * N) T f0 hcover (by omega) (by omega) hx hy hpb hwb hexp
   unfold word
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   rw [HoareModExpError.actualFamily, HoareModExpError.initial_family bits cm N g gInv wE nA nM
     pb wb xw n bg hN (by omega)]

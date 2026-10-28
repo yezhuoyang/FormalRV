@@ -57,13 +57,6 @@ def measANDUncompute (dim a b c : Nat) : BaseCom dim :=
 
 /-! ## Scalar helpers: the Hadamard weight `√2/2` -/
 
-/-- `(√2/2)·(√2/2) = 1/2` — the Hadamard weight squares to the branch probability. -/
-theorem sqrt2_half_mul_self :
-    (Real.sqrt 2 / 2 : ℂ) * (Real.sqrt 2 / 2 : ℂ) = 1 / 2 := by
-  rw [div_mul_div_comm, ← Complex.ofReal_mul,
-      Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-  norm_num
-
 /-- `√2/2` is real, hence self-conjugate. -/
 theorem star_sqrt2_half :
     star (Real.sqrt 2 / 2 : ℂ) = (Real.sqrt 2 / 2 : ℂ) := by
@@ -73,7 +66,7 @@ theorem star_sqrt2_half :
 /-- `(√2/2)·conj(√2/2) = 1/2` — the squared norm of the Hadamard weight. -/
 theorem sqrt2_half_mul_star :
     (Real.sqrt 2 / 2 : ℂ) * star (Real.sqrt 2 / 2 : ℂ) = 1 / 2 := by
-  rw [star_sqrt2_half, sqrt2_half_mul_self]
+  rw [star_sqrt2_half, sqrt2_div2_sq]
 
 /-! ## CZ on a computational basis state
 
@@ -106,13 +99,13 @@ theorem f_to_vec_CZ (dim m n : Nat) (hm : m < dim) (hn : n < dim) (hmn : m ≠ n
     rw [← h]; exact update_self f n
   cases hfm : f m <;> cases hfn : f n
   · rw [hupd0 hfn]; norm_num
-    simp only [smul_smul]; rw [sqrt2_half_mul_self]; module
+    simp only [smul_smul]; rw [sqrt2_div2_sq]; module
   · rw [hupd1 hfn]; norm_num
-    simp only [smul_smul]; rw [sqrt2_half_mul_self]; module
+    simp only [smul_smul]; rw [sqrt2_div2_sq]; module
   · rw [hupd0 hfn]; norm_num
-    simp only [smul_smul]; rw [sqrt2_half_mul_self]; module
+    simp only [smul_smul]; rw [sqrt2_div2_sq]; module
   · rw [hupd1 hfn]; norm_num
-    simp only [smul_smul]; rw [sqrt2_half_mul_self]; module
+    simp only [smul_smul]; rw [sqrt2_div2_sq]; module
 
 /-! ## The two measurement branches on a single computed basis state -/
 
@@ -190,6 +183,14 @@ theorem measAND_branch1 {dim : Nat} {ι : Type*} (a b c : Nat)
 theorem conj_outer_product {dim : Nat} (M : Square dim)
     (ψ : Matrix (Fin (2^dim)) (Fin 1) ℂ) :
     M * (ψ * ψᴴ) * Mᴴ = (M * ψ) * (M * ψ)ᴴ := by
+  rw [Matrix.conjTranspose_mul]
+  simp only [Matrix.mul_assoc]
+
+/-- **Two-vector unitary conjugation.**  `M (ψ₁ψ₂ᴴ) Mᴴ = (Mψ₁)(Mψ₂)ᴴ` — the off-diagonal analogue of
+    `conj_outer_product`. -/
+theorem conj_outer_product₂ {dim : Nat} (M : Square dim)
+    (ψ₁ ψ₂ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+    M * (ψ₁ * ψ₂ᴴ) * Mᴴ = (M * ψ₁) * (M * ψ₂)ᴴ := by
   rw [Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 

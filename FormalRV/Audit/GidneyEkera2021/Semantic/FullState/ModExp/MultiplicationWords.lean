@@ -131,7 +131,7 @@ theorem mul_x1_get (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl c
     exact getRegN_congr (fun j hj ↦ by
       simp (disch := omega) only [mulX1, maQN, maClrN, testBit_setRegN_out])
   · unfold mulX1 maQN maAccN
-    rw [getRegN_setRegN_out (by omega), getRegN_setRegN_same, Nat.mod_mod, hsr, htg, heW]
+    rw [getRegN_setRegN_off (by omega), getRegN_setRegN_same, Nat.mod_mod, hsr, htg, heW]
 
 theorem mul_adm1 (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb) (z : Nat) :
     maPreN bits pb wb az (nW * lwS wE wM) ctrl (cb + nW * laM (wE + wM) W) (nW * laM (wE + wM) W)
@@ -290,7 +290,7 @@ theorem mul_chainV (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl c
   rw [show (fun z ↦ g0 (maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (2 * nW * laM (wE + wM) W)
       (v z))) = (fun z ↦ mulX1 T bits pb wb tg sr az (nW * lwS wE wM) ctrl cb (laM (wE + wM) W)
         (eb + ew * wE) m nW tSize wE wM (v z)) from funext hout0] at s0
-  have hρ0 := c_eval_posSemidef C0 (wordKet_posSemidef dim
+  have hρ0 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C0 _ (wordKet_posSemidef dim
     (fun z ↦ maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (2 * nW * laM (wE + wM) W) (v z)) α)
   have s1 := h1.afterS (fun x ↦ inp1 x = x) (gapRest_lt (by omega)) (gapRest_lt (by omega))
     (fun q hq ↦ hI1.setFrame (hR0 q hq).1 (hR0 q hq).2) (fun _ _ hx ↦ hx)

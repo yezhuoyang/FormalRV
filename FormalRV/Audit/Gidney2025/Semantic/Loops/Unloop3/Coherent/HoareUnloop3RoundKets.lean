@@ -26,7 +26,6 @@ open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
 open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (mem_strideWires mem_stride1)
 
 /-- The `ensures` phase of member `p`. -/
 noncomputable def sgnR (T : Tables) (w : String → Nat) (p : Nat × Nat) : ℂ :=

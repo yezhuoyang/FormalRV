@@ -651,7 +651,7 @@ theorem in_names (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupV
       (valN_var _ _ _ _ _ (hw "dim"))
   simp only [Ket.wires, inWriter, Writer.wires, List.mem_append]
   iterate 10 left
-  rw [hs, HoareLookupWriters.mem_stride1]
+  rw [hs, FormalRV.QParamSpec.BasisRail.mem_stride1]
   omega
 
 /-- Every exit band's wires at a family member, in the row's own values. -/
@@ -727,16 +727,16 @@ theorem out_rest (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupV
     obtain ⟨hl, hh, -⟩ := member_bands F c v hv (0, 0, 0, 0)
     by_cases hq' : q < v "cb"
     · iterate 10 left
-      rw [hl, HoareLookupWriters.mem_stride1]
+      rw [hl, FormalRV.QParamSpec.BasisRail.mem_stride1]
       omega
     · iterate 9 left
       right
-      rw [hh, HoareLookupWriters.mem_stride1]
+      rw [hh, FormalRV.QParamSpec.BasisRail.mem_stride1]
       omega
   · rintro ⟨hlo, hhi⟩ ⟨p, _, hmem⟩
     obtain ⟨hl, hh, hd, hrs, ha, hp, h0, h1, h2, hf, hs⟩ := member_bands F c v hv p
     rw [hl, hh, hd, hrs, ha, hp, h0, h1, h2, hf, hs] at hmem
-    simp only [HoareLookupWriters.mem_stride1, HoareConstAddCoherent.mem_strideWires,
+    simp only [FormalRV.QParamSpec.BasisRail.mem_stride1, mem_strideWires,
       List.mem_singleton] at hmem
     have := h.help_addr; have := h.addr_pp; have := h.pp_top; have := h.top_cb
     have := h.slot_above
@@ -774,7 +774,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open scoped BigOperators ComplexOrder
 
 /-! ### Reading a family label one write at a time -/
@@ -782,13 +782,13 @@ open scoped BigOperators ComplexOrder
 theorem cb_off (a st n q : Nat) (f : Nat → Bool) (h : ∀ i < n, q ≠ a + st * i) :
     clearBand (strideWires a st n) f q = f q :=
   clearBand_notMem _ _ _ (by
-    rw [HoareConstAddCoherent.mem_strideWires]
+    rw [mem_strideWires]
     rintro ⟨i, hi, rfl⟩
     exact h i hi rfl)
 
 theorem cb_on (a st n i : Nat) (f : Nat → Bool) (hi : i < n) :
     clearBand (strideWires a st n) f (a + st * i) = false :=
-  clearBand_mem _ _ _ ((HoareConstAddCoherent.mem_strideWires _ _ _ _).mpr ⟨i, hi, rfl⟩)
+  clearBand_mem _ _ _ ((mem_strideWires _ _ _ _).mpr ⟨i, hi, rfl⟩)
 
 theorem wb1_off (w m q : Nat) (f : Nat → Bool) (h : q ≠ w) : writeBits [w] m f q = f q := by
   rw [writeBits_one]
@@ -923,7 +923,7 @@ theorem family_premises (v : String → Nat) (h : Layout v) (p : Member)
     simp only [carryZ, flagC, recAB, recFix, laterCells, recFix2, recL2, recCmp, recMx2, recRelL,
       recRelH, recSub, List.mem_append, List.mem_singleton] at hq
     rcases hq with (((((hc | hf) | hab) | hx) | (((((hx2 | hl2) | hcm) | hm2) | hrl) | hrh)) | hs)
-    · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hc
+    · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hc
       rw [off _ (by omega)]
       simpa using inLabel_rail2 v h _ _ _ _ _ k hk
     · subst hf
@@ -1083,7 +1083,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets)
@@ -1452,7 +1452,7 @@ theorem out_label (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (tb : Nat 
     · rw [outLabel_rail2 v h _ _ _ _ _ k hk]
       exact hpost (v "helpBase" + 2 + 3 * k, false) (by
         have hm : (v "helpBase" + 2 + 3 * k, false) ∈ carryZ v :=
-          (mem_wordCells _ _ _ _ _).mpr ⟨k, hk, by simp⟩
+          (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, by simp⟩
         simp only [postCells, List.mem_append]; tauto)
   by_cases hF : w = flag v
   · subst hF
@@ -1496,7 +1496,7 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open ReadoutGraphSupport (Meets)
 open HoareLoop4LawNumeric (bindValues bind_values)
@@ -1623,7 +1623,7 @@ theorem draft_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEn
         ∑ t ∈ Tn, forgetRest (v "dim") (stepBand v) (X t) :=
     c_eval_finset_sum _ _ _
   unfold superOf
-  simp only [lin, FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+  simp only [lin, forgetRest_smul]
   refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun x' hx' ↦ ?_))
   simp only [famLab_saved v hL x, famLab_saved v hL x', famLab_wIn v hL aenv tb T x hx,
     famLab_wIn v hL aenv tb T x' hx', eq_self_iff_true, ↓reduceIte, one_mul]

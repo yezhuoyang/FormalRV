@@ -87,8 +87,8 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     rw [valN_toN (v _ _ _ (hcm.get "W" W) _)] at hj
     have hcn := hb _ "v" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "u" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
-    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) := lk_top _ _ _
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
+    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" i hcn hm) (pw _ "v" j hcn hn)
       (hinj i j hi hj (ne_of_holds _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij))
   · intro m hm S hS
@@ -97,9 +97,9 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     rw [valN_toN (pL _ hcm)] at hS
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lk_top _ _ _) _))
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (hlo m hm S hS)
   · intro m hm S hS
     rw [hW'] at hm
@@ -107,9 +107,9 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     rw [valN_toN (pH _ hcm)] at hS
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lk_top _ _ _) _))
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (hhi m hm S hS)
   · intro m hm j hj
     rw [hW'] at hm
@@ -117,19 +117,19 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     rw [valN_toN (v _ _ _ (hcm.get "w" w) _)] at hj
     have hcj := hb _ "j" hcm (by decide) (j : ℂ)
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "u" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" m hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lk_top _ _ _) _))
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (hadr m hm j hj)
   · intro m hm
     rw [hW'] at hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
-    exact holds_lt _ _ _ _ _ _ _ (pw _ "u" m hcm (lk_top _ _ _))
+    exact holds_lt _ _ _ _ _ _ _ (pw _ "u" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "dim" dim) _) (hdim m hm)
   · intro m hm
     rw [hW'] at hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
-    exact holds_lt _ _ _ _ _ _ _ (pw _ "u" m hcm (lk_top _ _ _))
+    exact holds_lt _ _ _ _ _ _ _ (pw _ "u" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "cb" cb) _) (hcb m hm)
 
 /-- the `cxPhaseFixup` row's marginal action, read from the row alone -/
@@ -234,8 +234,8 @@ theorem unlx_pfOut (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat)
   have hk := G.hk
   have := Nat.two_pow_pos kL
   simp only [unlU3, unlU2, unlU1, ppPostN, uppQN, pfQN]
-  rw [getRegN_setRegN_out (x := unlPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z)
-    (base := pl) (n := 2 ^ kL) (b := ab + kL) (k := kH) (by omega)]
+  rw [getRegN_setRegN_off (z := unlPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z)
+    (b := pl) (n := 2 ^ kL) (b' := ab + kL) (n' := kH) (by omega)]
 
 /-- **The three rows compose**: the retained state of the command on every admitted
 superposition. Each call enters only through its row's action. -/
@@ -271,7 +271,7 @@ theorem unlx_chain (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (C3 C4 C5
       (unlPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z)) cb (cb + W - cb) 0) =
       unlU3 W pb ps sl ss w kL kH ab pl ph tOff cb T := funext (unlx_pfOut G)
   rw [e] at s3
-  have hρ := c_eval_posSemidef C3 (wordKet_posSemidef dim
+  have hρ := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C3 _ (wordKet_posSemidef dim
     (unlPreN W pb ps sl ss w kL kH ab pl ph tOff cb T) α)
   rw [c_eval_useq, c_eval_useq]
   exact unl_release_tail G C4 C5 h4 h5 _ hρ α s3

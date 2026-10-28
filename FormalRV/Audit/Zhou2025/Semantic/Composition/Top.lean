@@ -166,8 +166,8 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
       simp only [mulOut]
       rw [zhWord_mult T rfl hpw hwo hoz hzx hxc (by omega) (by omega) _ b1 b2 a r ha', hp,
         qpeRegs_succ T P G (G + cm) cm N wE wM nW tSize k x a hx2 ha'])
-    _ (GEWordContract.c_eval_posSemidef _ (GEWordContract.c_eval_posSemidef _
-      (GEWordContract.c_eval_posSemidef _ (Matrix.posSemidef_self_mul_conjTranspose _))))
+    _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
+      (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _))))
     (by rw [forgetRest_nil]; exact h0) nM le_rfl
   rw [show qpePos wE nE nM = nE by unfold qpePos; omega, List.append_nil] at hloop
   rw [c_eval_qpeLoop]
@@ -489,7 +489,7 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     rw [hρf, hBeval]
     exact hfam
   have hpsd : ρf.PosSemidef :=
-    GEWordContract.c_eval_posSemidef _ (Matrix.posSemidef_self_mul_conjTranspose _)
+    FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)
   have hrecs := qpeRecs_mem (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults")
     (by omega)
   have hBf : ∀ w ∈ qpeRecs (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults"),

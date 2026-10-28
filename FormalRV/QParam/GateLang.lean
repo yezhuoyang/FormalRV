@@ -455,6 +455,8 @@ def isId : MapExpr → Bool
   | .gen (.var s) => s == idxVar
   | _             => false
 
+theorem idm_isId : (MapExpr.gen (GExpr.var "#i")).isId = true := rfl
+
 /-- Compose a table entrywise through an outer map. -/
 private def compTable (o : MapExpr) : List GExpr → Option (List GExpr)
   | []      => some []

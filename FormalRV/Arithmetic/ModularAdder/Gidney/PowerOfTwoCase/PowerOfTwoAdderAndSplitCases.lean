@@ -327,7 +327,7 @@ theorem applyNat_commute_update_above_dim
       have h_q_p : q ≠ p := by omega
       simp only [Gate.applyNat_X]
       rw [update_neq _ _ _ _ h_q_p]
-      exact update_update_comm f p q v _ h_q_p.symm
+      exact update_comm f p q v _ h_q_p.symm
   | CX c t =>
       obtain ⟨hc, ht, _⟩ := h_wt
       have h_p_c : p ≠ c := by omega
@@ -344,15 +344,6 @@ theorem applyNat_commute_update_above_dim
       apply applyNat_seq_commute_update _ _ _ _ _ (ih₁ hwt₁) (ih₂ hwt₂)
 
 /-! ### `adder_input_F` evaluation helpers -/
-
-theorem adder_input_F_at_read_idx_eq
-    (n a b j : Nat) (hj : j < n) :
-    adder_input_F n a b (read_idx j) = a.testBit j := by
-  unfold adder_input_F
-  have h_mod : (read_idx j) % 3 = 0 := by unfold read_idx; omega
-  have h_div : (read_idx j) / 3 = j := by unfold read_idx; omega
-  rw [h_mod, h_div]
-  simp [hj]
 
 theorem adder_input_F_eq_outside_read_in_range
     (n a b k : Nat) (h : ∀ j, j < n → k ≠ read_idx j) :
@@ -389,9 +380,9 @@ theorem prepareMaskedConstRead_yields_input_F
       have h_rj_ne_flag : read_idx j ≠ flagIdx := h_k_flag
       rw [prepareMaskedConstRead_at_read_idx bits N flagIdx _ j hj h_disj]
       rw [update_neq _ _ _ _ h_rj_ne_flag, update_eq, update_neq _ _ _ _ h_rj_ne_flag]
-      rw [adder_input_F_at_read_idx_eq bits 0 x j hj]
+      rw [adder_input_F_at_read_idx bits 0 x j hj]
       rw [Nat.zero_testBit, Bool.false_xor]
-      rw [adder_input_F_at_read_idx_eq bits _ x j hj]
+      rw [adder_input_F_at_read_idx bits _ x j hj]
       cases flag with
       | true => simp
       | false => simp [Nat.zero_testBit]

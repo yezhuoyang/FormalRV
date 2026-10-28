@@ -52,7 +52,7 @@ theorem index_mem (v : String → Nat) (tanf : Nat → Nat) (sp : Nat → Bool)
     (acc res m1 : Nat) :
     index v tanf sp acc res m1 ∈ HoareCompareCoherent.indices (v "dim") (v "f" + 1) := by
   rw [HoareCompareCoherent.mem_indices]
-  exact ⟨bitWord_lt _ _, HoareCompareCoherent.pack_lt _ _ _
+  exact ⟨bitWord_lt _ _, FormalRV.Audit.Gidney2025.HoareCascadeCells.packed_lt _ _ _
     (t2_lt v tanf res) (accOut_lt v tanf acc res)⟩
 
 theorem input_label (v : String → Nat) (h : Layout v) (tanf : Nat → Nat)

@@ -149,7 +149,7 @@ theorem run6 (B5 : List Nat) (hB5 : ∀ x ∈ B5, v "cb" ≤ x ∧ x < cb6 v)
           (Nat.pow_le_pow_right (by norm_num) (by omega))
       exact u2_adm v h [] (cb6 v) hc1 hc2 hWnil x.1 x.2.1 _ (A4 x) 0 0 md hE
         (D1 v aenv dA x.2.1) hD1 (HoareLoop2Coherent.valT_eq_foldl _ _ _ _ _))
-  refine HoareLoop1Coherent.brInv_congr I6 (by simp) (fun _ _ _ _ ↦ rfl)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I6 (by simp) (fun _ _ _ _ ↦ rfl)
     (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, hd, hD⟩ := hS x hx
   have hD1 : D1 v aenv dA x.2.1 < 2 ^ v "D" := lt_of_lt_of_le hD hmd

@@ -153,7 +153,7 @@ theorem uc_eval_real_QFTinv_eq_IQFT_matrix_one :
   ext i j
   fin_cases i <;> fin_cases j <;>
   · unfold IQFT_matrix
-    rw [pad_u_one_zero_eq hMatrix]
+    rw [pad_u_dim_eq_one hMatrix]
     simp [hMatrix]
     try exact sqrt_two_div_two_eq_inv
     try
@@ -207,7 +207,7 @@ theorem H_one_eq_minus :
   show pad_u 1 0 (FormalRV.Framework.rotation (Real.pi / 2) 0 Real.pi) *
         FormalRV.Framework.basis_vector 2 1 = _
   rw [FormalRV.Framework.rotation_H]
-  rw [pad_u_one_zero_eq]
+  rw [pad_u_dim_eq_one]
   ext r jj
   have hj : jj = 0 := Subsingleton.elim _ _
   subst hj

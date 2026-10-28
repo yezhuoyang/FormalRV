@@ -237,7 +237,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported pairSum pairKernel)
 open scoped BigOperators ComplexOrder
 
@@ -452,7 +452,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 
@@ -756,7 +756,7 @@ theorem step_pure (htable : ∀ n, table n = 0) (sTab : Nat → Nat)
     · exact fun w hw ↦ band_agree v h aenv q0 (lab x) (lab x') (hpp x hx) (hrec x hx)
         (hin x hx) (hcl x hx) (hpp x' hx') (hrec x' hx') (hin x' hx') (hcl x' hx') hsx w hw
   rw [lin, lin]
-  simp only [lin, FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+  simp only [lin, forgetRest_smul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [Finset.sum_comm]
@@ -793,7 +793,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 

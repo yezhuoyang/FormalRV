@@ -55,8 +55,8 @@ theorem piece_rowAction {F dim n lg accBase addBase qanc : Nat} {cc : Ctx} {C : 
     PairAction C (fun z ↦ setRegN z qanc (2 * n + 1) 0)
       (fun z ↦ word dim (addN n accBase addBase (setRegN z qanc (2 * n + 1) 0))) := by
   refine pairAction_of_block sPiece cxNewDefs (F + 3) dim cc C pieceInE pieceOutE _ _ rfl rfl rfl
-    h.dim (fun a z ↦ fuel_cast (pieceInE_value (F + 2) (h.word a z) z (lk_top _ _ _)) rfl)
-    (fun a z ↦ pieceOutE_value F (h.word a z) z (lk_top _ _ _)) (fun a ↦ ?_) hrow
+    h.dim (fun a z ↦ fuel_cast (pieceInE_value (F + 2) (h.word a z) z (lookupVar_withVar_shadows _ _ _)) rfl)
+    (fun a z ↦ pieceOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)) (fun a ↦ ?_) hrow
   have ha := h.amp a
   have vn := valN_var cxNewDefs (F + 3) (ampCtx cc a) "n" n ha.n
   have vp := valN_pow cxNewDefs (F + 3) (ampCtx cc a) _ _ 2 lg (valN_lit _ _ _ _)
@@ -209,11 +209,11 @@ theorem runway_parsedCall (F G dim bits gSep L lg runBase ancBase : Nat) (c : Ct
       (fun z ↦ word dim (rwSumN P L runBase (p z))) rfl rfl rfl h.dim ?_ ?_ ?_ ?_
     · intro a hr z
       exact fuel_cast (runInE_value (F + 1) (h.word a z) (runReq (fu := F + 2) (h.amp a) hr).1 z
-        (lk_top _ _ _)) rfl
+        (lookupVar_withVar_shadows _ _ _)) rfl
     · intro a hr
       exact fullKet_out1 cxNewDefs (F + 5) dim c runOutE _ h.dim a
         (fun z ↦ runOutE_value F (h.word a z) (runReq (fu := F + 2) (h.amp a) hr).1 z
-          (lk_top _ _ _))
+          (lookupVar_withVar_shadows _ _ _))
     · intro a _
       exact fullKet_wires cxNewDefs (F + 5) dim _ runOutE h.dim
     · intro a hr
@@ -310,9 +310,9 @@ theorem runway_rowAction (F dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
       (fun z ↦ word dim (rwSumN ((bits + gSep - 1) / gSep) L runBase
         (setRegN z ancBase ((bits + gSep - 1) / gSep * (2 * L + 1)) 0))) :=
   pairAction_of_blockR sRunway cxNewDefs (F + 5) dim c C runInE _ _ _ rfl rfl rfl h.dim
-    (fun a _ z ↦ fuel_cast (runInE_value (F + 1) (h.word a z) hg z (lk_top _ _ _)) rfl)
+    (fun a _ z ↦ fuel_cast (runInE_value (F + 1) (h.word a z) hg z (lookupVar_withVar_shadows _ _ _)) rfl)
     (fun a _ ↦ fullKet_out1 cxNewDefs (F + 5) dim c runOutE _ h.dim a
-      (fun z ↦ runOutE_value F (h.word a z) hg z (lk_top _ _ _)))
+      (fun z ↦ runOutE_value F (h.word a z) hg z (lookupVar_withVar_shadows _ _ _)))
     (fun a _ ↦ fullKet_wires cxNewDefs (F + 5) dim _ runOutE h.dim)
     (fun a ↦ run_req (fu := F + 2) (h.amp a) hb hg h2L hlo hhi hrb hdim) hrow
 

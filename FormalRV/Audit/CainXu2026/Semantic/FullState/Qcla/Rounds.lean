@@ -131,10 +131,10 @@ theorem bx_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
   holds_disj _ _ c _ _ _ _ n n (fun i ↦ qb + st * i) (fun j ↦ qx + j) (valN_var _ _ _ _ _ hn)
     (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
     (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _)))
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
     (fun i j ↦ valN_add _ _ _ _ _ qx j
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))) h
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h
 
 theorem bx_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
     (hn : c.lookupVar "n" = (n : ℂ)) (hqb : c.lookupVar "qb" = (qb : ℂ))
@@ -146,10 +146,10 @@ theorem bx_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
   disj_of_holds _ _ c _ _ _ _ n n (fun i ↦ qb + st * i) (fun j ↦ qx + j) (valN_var _ _ _ _ _ hn)
     (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
     (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _)))
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
     (fun i j ↦ valN_add _ _ _ _ _ qx j
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))) h
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h
 
 /-! ### Consuming the P-level row -/
 
@@ -164,7 +164,7 @@ theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 :
     (hrow : Block sPLevel cxNewDefs (F + 3) cc dim C) :
     PairAction C id (fun z ↦ word dim (pLevelWN n qb st qx (s - 1) z)) := by
   refine pairAction_of_block sPLevel cxNewDefs (F + 3) dim cc C (.var "z") pLevelE id _
-    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
+    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
   · have hn := lk_amp a hn
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
@@ -173,7 +173,7 @@ theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 :
     exact pLevelWord_value F _ _ _ _ _ _ _ n qb st qx s z h1
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqx))
-      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs)) (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · have hd := lk_amp a hd
     have hn := lk_amp a hn
     have hqb := lk_amp a hqb
@@ -385,9 +385,9 @@ theorem pRounds_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
       (fun z ↦ setRegN z qx n (pTreeWordN (lg - 1) n (getRegSN z qb st n)))
       rfl rfl rfl h.dim
     · intro a z
-      exact zeroXE_value (F + n + lg + 3) (h.word a z) z (lk_top _ _ _)
+      exact zeroXE_value (F + n + lg + 3) (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a z
-      exact treeXE_value F (h.word a z) z (lk_top _ _ _)
+      exact treeXE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       obtain ⟨hn0, hst0, hbx, hfb, hfx⟩ := pRoundsReq (h.amp a) hreq
       have hbf := stride_fit hst0 hfb
@@ -449,9 +449,9 @@ theorem pRoundsInv_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
       (fun z ↦ setRegN z qx n (pTreeWordN (lg - 1) n (getRegSN z qb st n)))
       (fun z ↦ setRegN z qx n 0) rfl rfl rfl h.dim
     · intro a z
-      exact treeXE_value F (h.word a z) z (lk_top _ _ _)
+      exact treeXE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a z
-      exact zeroXE_value (F + n + lg + 3) (h.word a z) z (lk_top _ _ _)
+      exact zeroXE_value (F + n + lg + 3) (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       rw [sPRoundsInv_requires] at hreq
       obtain ⟨hn0, hst0, hbx, hfb, hfx⟩ := pRoundsReq (h.amp a) hreq
@@ -769,12 +769,12 @@ theorem tree_holds (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
       ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar s = (v : ℂ) :=
     fun s v i j hi hj h ↦ lk_ne _ hj (lk_ne _ hi h)
   have li : ∀ i j : Nat, ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "i" = (i : ℂ) :=
-    fun i j ↦ lk_ne _ (by decide) (lk_top _ _ _)
+    fun i j ↦ lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
   have pj : ∀ (s : String) (v : Nat), "i" ≠ s → "j" ≠ s → c.lookupVar s = (v : ℂ) →
       ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         ((V s).add (V "j")) = ((v + j : Nat) : ℂ) :=
     fun s v hsi hsj h i j ↦ valN_add _ _ _ _ _ v j (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   have bi : ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V "qb").add ((V "st").mul (V "i"))) = ((qb + st * i : Nat) : ℂ) :=
     fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lkij "qb" qb i j (by decide) (by decide) hqb)
@@ -897,13 +897,13 @@ theorem gLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h
     (hrow : Block sGLevel cxNewDefs (F + 3) cc dim C) :
     PairAction C id (fun z ↦ word dim (gLevelWN n qb st qz qx (s - 1) z)) := by
   refine pairAction_of_block sGLevel cxNewDefs (F + 3) dim cc C (.var "z") gLevelE id _
-    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
+    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
     hrow
   · have hw := h.word a z
     exact gLevelWord_value F _ _ _ _ _ _ _ _ n qb st qz qx s z h1
       (valN_var _ _ _ _ _ hw.n) (valN_var _ _ _ _ _ hw.qb) (valN_var _ _ _ _ _ hw.st)
       (valN_var _ _ _ _ _ hw.qz) (valN_var _ _ _ _ _ hw.qx) (valN_var _ _ _ _ _ hw.s)
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · have ha := h.amp a
     exact ⟨holds_le _ _ _ _ _ 1 s (valN_lit _ _ _ _) (valN_var _ _ _ _ _ ha.s) h1,
       T.stateHolds ha.dim ha.n ha.qb ha.st ha.qz ha.qx⟩
@@ -914,13 +914,13 @@ theorem cLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim}
     (hrow : Block sCLevel cxNewDefs (F + 3) cc dim C) :
     PairAction C id (fun z ↦ word dim (cLevelWN n qb st qz qx s z)) := by
   refine pairAction_of_block sCLevel cxNewDefs (F + 3) dim cc C (.var "z") cLevelE id _
-    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
+    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
     hrow
   · have hw := h.word a z
     exact cLevelWord_value F _ _ _ _ _ _ _ _ n qb st qz qx s z
       (valN_var _ _ _ _ _ hw.n) (valN_var _ _ _ _ _ hw.qb) (valN_var _ _ _ _ _ hw.st)
       (valN_var _ _ _ _ _ hw.qz) (valN_var _ _ _ _ _ hw.qx) (valN_var _ _ _ _ _ hw.s)
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · have ha := h.amp a
     exact T.stateHolds ha.dim ha.n ha.qb ha.st ha.qz ha.qx
 
@@ -1071,8 +1071,8 @@ theorem gRounds_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       (fun z ↦ setRegN (Xn n lg qb st qx z) qz 1 0)
       (fun z ↦ Zn n lg qb st qz qx z (gTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)))
       rfl rfl rfl h.r.dim
-    · intro a z; exact gInE_value F (h.word a z) z (lk_top _ _ _)
-    · intro a z; exact gOutE_value F (h.word a z) z (lk_top _ _ _)
+    · intro a z; exact gInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
+    · intro a z; exact gOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       have T := treeReq (h.amp a) sGRounds rfl hreq
       obtain ⟨hbf, hzf, hxf⟩ := T.bounds
@@ -1132,8 +1132,8 @@ theorem gRoundsInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
   · apply block_of_pairAction sGRoundsInv cxNewDefs (F + 2 * n + lg + 6) dim c _ gOutE gInE
       (fun z ↦ Zn n lg qb st qz qx z (gTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)))
       (fun z ↦ setRegN (Xn n lg qb st qx z) qz 1 0) rfl rfl rfl h.r.dim
-    · intro a z; exact gOutE_value F (h.word a z) z (lk_top _ _ _)
-    · intro a z; exact gInE_value F (h.word a z) z (lk_top _ _ _)
+    · intro a z; exact gOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
+    · intro a z; exact gInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       have T := treeReq (h.amp a) sGRoundsInv rfl hreq
       obtain ⟨hbf, hzf, hxf⟩ := T.bounds
@@ -1199,10 +1199,10 @@ theorem cRounds_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       (fun z ↦ Zn n lg qb st qz qx z (cTreeWordN 0 n (getRegSN z qb st n) (getRegN z (qz + 1) n)))
       rfl rfl rfl h.r.dim
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lk_top _ _ _) _ lg
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
         (valN_var _ _ _ _ _ (h.word a z).r.lg)
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lk_top _ _ _) _ 0 (valN_lit _ _ _ _)
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (valN_lit _ _ _ _)
     · intro a hreq
       have T := treeReq (h.amp a) sCRounds rfl hreq
       obtain ⟨hbf, hzf, hxf⟩ := T.bounds
@@ -1247,9 +1247,9 @@ theorem cRoundsInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       (fun z ↦ Zn n lg qb st qz qx z (cTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)))
       rfl rfl rfl h.r.dim
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lk_top _ _ _) _ 0 (valN_lit _ _ _ _)
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (valN_lit _ _ _ _)
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lk_top _ _ _) _ lg
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
         (valN_var _ _ _ _ _ (h.word a z).r.lg)
     · intro a hreq
       have T := treeReq (h.amp a) sCRoundsInv rfl hreq

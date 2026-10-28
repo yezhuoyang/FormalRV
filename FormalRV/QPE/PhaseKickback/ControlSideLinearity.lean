@@ -68,7 +68,7 @@ theorem pad_u_control_kron_basis_factors
                  (FormalRV.Framework.basis_vector (2^anc) y.val) := by
   have h_combined : n < m + anc := by omega
   have h_size : m + anc - n - 1 = (m - n - 1) + anc := by omega
-  rw [kron_vec_basis_eq_basis_combine]
+  rw [kron_vec_of_basis_combine]
   ext r col
   have hcol : col = (0 : Fin 1) := Subsingleton.elim _ _
   subst hcol
@@ -277,33 +277,6 @@ theorem uc_eval_npar_H_kron_vec (m anc : Nat) (hm : 0 < m)
 
 /-! ## H-on-zero base case + lower-level helpers -/
 
-/-- For `dim = 1`, `pad_u 1 0 M = M`. The reindex layer collapses
-because the high and low padding factors are `Iₙ(1)`. -/
-theorem pad_u_one_zero_eq (M : Matrix (Fin 2) (Fin 2) ℂ) : pad_u 1 0 M = M := by
-  ext i j
-  obtain ⟨⟨⟨iH, iM⟩, iL⟩, hi⟩ : ∃ p, padEquiv 1 0 (by omega) p = i :=
-    ⟨(padEquiv 1 0 (by omega)).symm i, (padEquiv 1 0 (by omega)).apply_symm_apply i⟩
-  obtain ⟨⟨⟨jH, jM⟩, jL⟩, hj⟩ : ∃ p, padEquiv 1 0 (by omega) p = j :=
-    ⟨(padEquiv 1 0 (by omega)).symm j, (padEquiv 1 0 (by omega)).apply_symm_apply j⟩
-  rw [← hi, ← hj]
-  rw [pad_u_apply_reindex (by omega : 0 < 1) M iH jH iM jM iL jL]
-  have h_iH_zero : iH.val = 0 := by have := iH.isLt; omega
-  have h_iL_zero : iL.val = 0 := by have := iL.isLt; omega
-  have h_jH_zero : jH.val = 0 := by have := jH.isLt; omega
-  have h_jL_zero : jL.val = 0 := by have := jL.isLt; omega
-  have hiH : iH = jH := by apply Fin.ext; omega
-  have hiL : iL = jL := by apply Fin.ext; omega
-  rw [if_pos hiH, if_pos hiL, one_mul, mul_one]
-  have h_padEq_i : (padEquiv 1 0 (by omega) ((iH, iM), iL)).val = iM.val := by
-    unfold padEquiv finProdFinEquiv; simp
-  have h_padEq_j : (padEquiv 1 0 (by omega) ((jH, jM), jL)).val = jM.val := by
-    unfold padEquiv finProdFinEquiv; simp
-  have h_eq_iM : (padEquiv 1 0 (by omega) ((iH, iM), iL) : Fin 2) = iM := by
-    apply Fin.ext; rw [h_padEq_i]
-  have h_eq_jM : (padEquiv 1 0 (by omega) ((jH, jM), jL) : Fin 2) = jM := by
-    apply Fin.ext; rw [h_padEq_j]
-  rw [h_eq_iM, h_eq_jM]
-
 /-- `hMatrix * |0⟩ = (√2/2) · (|0⟩ + |1⟩)`. The fundamental Hadamard
 identity on the standard zero state. Proved by 2-entry extensionality. -/
 theorem hMatrix_mul_basis_zero :
@@ -333,7 +306,7 @@ theorem H_zero_eq_plus :
   show pad_u 1 0 (FormalRV.Framework.rotation (Real.pi / 2) 0 Real.pi) *
         FormalRV.Framework.kron_zeros 1 = _
   rw [FormalRV.Framework.rotation_H]
-  rw [pad_u_one_zero_eq]
+  rw [pad_u_dim_eq_one]
   show hMatrix * FormalRV.Framework.basis_vector 2 0 = _
   exact hMatrix_mul_basis_zero
 

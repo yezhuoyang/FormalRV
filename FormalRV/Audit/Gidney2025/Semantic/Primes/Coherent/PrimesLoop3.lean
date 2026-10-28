@@ -92,7 +92,7 @@ theorem loop_inv (a : Nat × Nat × Nat → ℂ) : ∀ n, n ≤ u "P" →
           exact ⟨(words_mem TB u G n x hy).2,
             fun q hq ↦ stage_in TB u G n hk N hp x hy q hq⟩)
       rw [loopC_succ]
-      exact HoareLoop1Coherent.brInv_congr S (fun _ h ↦ absurd h List.not_mem_nil)
+      exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr S (fun _ h ↦ absurd h List.not_mem_nil)
         (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q hq ↦ by
           obtain ⟨-, hy, -⟩ := (mem_PT u x).mp hx
           exact stage_out TB u G n hk hp1 x hy q hq)

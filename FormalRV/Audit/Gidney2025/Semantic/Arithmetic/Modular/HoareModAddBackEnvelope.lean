@@ -122,7 +122,7 @@ theorem family_density (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
           (if post then v "m" else 0)) := by
   change Ket.toVec _ _ _ _ _ * (Ket.toVec _ _ _ _ _)ᴴ = _
   rw [family_vector post F c v hv, ← superOf_eq_ket]
-  apply HoareConstAddCoherent.superOf_congr
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
   intro i hi
   exact HoareModAddBackWriter.writer_basis post F (context c i) (values v i)
     (context_values c v i hv) h ((HoareModAddBackFamily.mem_indices _ _ i).mp hi).1

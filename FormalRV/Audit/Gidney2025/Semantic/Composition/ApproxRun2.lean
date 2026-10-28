@@ -95,7 +95,7 @@ omit L in
 theorem wordsT_labA (z y d e : Nat) (hy : y < 2 ^ u "m") :
     wordsT (tv u) (labA u z y d e) = y := by
   unfold wordsT
-  simp (disch := decide) only [tv_ne']
+  simp (disch := decide) only [tv_ne]
   rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ (fun j ↦ y.testBit j) _
       (fun j hj ↦ ?_), HoareLoop4StepCells.bitWord_testBit_mod, Nat.mod_eq_of_lt hy]
   unfold labA

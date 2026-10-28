@@ -1,4 +1,5 @@
 import FormalRV.Compile.Passes.Layout.LayoutConv
+import FormalRV.Compile.SysPasses.Monotone
 
 /-!
 # The pitch of a loop whose trip width varies with its binder
@@ -130,14 +131,6 @@ theorem le_tableMaximum (t : ℕ → ℕ) {i : ℕ} : ∀ {n : ℕ}, i < n → t
       rcases Nat.lt_succ_iff_lt_or_eq.mp h with h | rfl
       · exact le_max_of_le_left (le_tableMaximum t h)
       · exact le_max_right _ _
-
-theorem tableMaximum_mono (t : ℕ → ℕ) {m : ℕ} : ∀ {n : ℕ}, m ≤ n → tableMaximum t m ≤ tableMaximum t n
-  | 0, h => by rw [Nat.le_zero.mp h]
-  | n + 1, h => by
-      rcases Nat.lt_succ_iff_lt_or_eq.mp (Nat.lt_succ_of_le h) with h | rfl
-      · simp only [tableMaximum]
-        exact le_max_of_le_left (tableMaximum_mono t (Nat.lt_succ_iff.mp h))
-      · exact le_refl _
 
 section
 variable {E : Type} [ScalarEnv E] (σ : E) (aenv : ArrEnv)
@@ -319,7 +312,7 @@ theorem extremes_sound {v : String} {lo hi : IdxExpr} (hlo : lo.eval σ aenv ≤
         obtain ⟨rfl, rfl⟩ := hr
         obtain ⟨_, h2⟩ := ih _ _ hB
         simp only [NExpr.eval]
-        exact ⟨Nat.zero_le _, tableMaximum_mono _ h2⟩
+        exact ⟨Nat.zero_le _, FormalRV.Compile.SysPasses.Monotone.tableMaximum_mono _ h2⟩
       · simp only [Option.some.injEq, Prod.mk.injEq] at hx
         obtain ⟨rfl, rfl⟩ := hx
         exact ⟨le_refl _, le_refl _⟩

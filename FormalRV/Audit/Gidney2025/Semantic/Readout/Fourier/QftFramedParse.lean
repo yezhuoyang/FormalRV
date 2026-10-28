@@ -23,11 +23,9 @@ open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
-open HoareReadoutContracts (evalF_div_any)
 open HoareQftMeasureState (Inst Geo lab P P_top ω)
 open HoareQftMeasureSteps (amp nrm)
-open HoareQftMeasureValues (rail0B rail1B rail2B dataB recB slotB revE qftReadPhase_lookup
-  phase_body_value outAmp_value two_pow_cast_ne evalF_omega evalF_sqrt)
+open HoareQftMeasureValues (rail0B rail1B rail2B dataB recB slotB revE qftReadPhase_lookup phase_body_value outAmp_value two_pow_cast_ne evalF_omega)
 
 qparmspec_def mrow from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gQftMeasure"
@@ -112,7 +110,7 @@ theorem ampIn_value (Q : Inst) (F : Nat) (c : Ctx) (z s x k : Nat)
   unfold amp nrm ω
   rw [ampIn, evalF_div_any, evalF_mul_any, evalF_amp, idx_value Q _ c "s" z s hd hz hs,
     evalF_omega, evalF_sub_any, evalF_neg_any, phase_valueS Q F c s x hw hg hs hx hg1,
-    evalF_var_any, hk, evalF_mul_any, evalF_sqrt, evalF_sqrt,
+    evalF_var_any, hk, evalF_mul_any, evalF_sqrt_any, evalF_sqrt_any,
     valN_pow gDefs (F + 2) c _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg),
     valN_pow gDefs (F + 2) c _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw),
     if_neg (two_pow_cast_ne Q.g)]
@@ -136,15 +134,15 @@ theorem ampOut_value (Q : Inst) (F : Nat) (c : Ctx) (z r k : Nat)
 
 theorem cst_at (b : Bool) (a st n : Nat) (f : BasisFn) (q j : Nat) (hj : j < n)
     (hq : q = a + st * j) : (strideWires a st n).foldl (fun g w ↦ setAt g w b) f q = b := by
-  apply foldl_setAtC_mem b _ f q
+  apply foldl_setAtBit_mem b _ f q
   rw [hq]
-  exact (HoareQftMeasureValues.mem_strideWires _ _ _ _).mpr ⟨j, hj, rfl⟩
+  exact (mem_strideWires _ _ _ _).mpr ⟨j, hj, rfl⟩
 
 theorem cst_off (b : Bool) (a st n : Nat) (f : BasisFn) (q : Nat)
     (hq : ∀ t, t < n → q ≠ a + st * t) :
     (strideWires a st n).foldl (fun g w ↦ setAt g w b) f q = f q :=
   foldl_setAtC_notMem b _ f q (fun w hw he ↦ by
-    obtain ⟨t, ht, rfl⟩ := (HoareQftMeasureValues.mem_strideWires _ _ _ _).mp hw
+    obtain ⟨t, ht, rfl⟩ := (mem_strideWires _ _ _ _).mp hw
     exact hq t ht he.symm)
 
 /-- the label the `assumes` writer writes -/
@@ -483,15 +481,11 @@ theorem vec_out (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (r : Nat
 
 /-! ### The named wires -/
 
-theorem mem_restWires_iff (dim : Nat) (ws : List Nat) (q : Nat) :
-    q ∈ restWires dim ws ↔ q < dim ∧ q ∉ ws := by
-  simp [restWires, List.mem_filter, List.mem_range]
-
 theorem wires_in (Q : Inst) (F : Nat) (c : Ctx) (h : QV Q c) :
     restWires Q.dim (Ket.wires gDefs (F + 2) c inKet) = [] := by
   apply List.eq_nil_iff_forall_not_mem.mpr
   intro q hq
-  obtain ⟨hqd, hqn⟩ := (mem_restWires_iff _ _ _).mp hq
+  obtain ⟨hqd, hqn⟩ := (mem_restWires _ _ _).mp hq
   apply hqn
   rw [inKet, HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.dim)
     (valN_toN (valN_pow _ _ _ _ _ 2 Q.dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.dim))) q]
@@ -512,7 +506,7 @@ theorem wires_in (Q : Inst) (F : Nat) (c : Ctx) (h : QV Q c) :
   rw [HoareQftMeasureValues.wires_smul, HoareQftMeasureValues.wires_w]
   simp only [inW, Writer.wires, List.mem_append]
   left; left; left; left; left
-  rw [spectB_wires _ h4, HoareQftMeasureValues.mem_strideWires]
+  rw [spectB_wires _ h4, mem_strideWires]
   exact ⟨q, hqd, by ring⟩
 
 theorem outW_wires (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) :
@@ -543,7 +537,7 @@ theorem mem_out_iff (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (q :
     have h2 := h1.bind "k" (by decide) ((k : ℕ) : ℂ)
     rw [HoareQftMeasureValues.wires_smul, HoareQftMeasureValues.wires_w,
       outW_wires Q G F _ h2] at hq
-    simp only [List.mem_append, HoareQftMeasureValues.mem_strideWires] at hq
+    simp only [List.mem_append, mem_strideWires] at hq
     rcases hq with ((((((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) |
       ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) <;> omega
   · intro hq
@@ -554,7 +548,7 @@ theorem mem_out_iff (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (q :
     refine ⟨0, Nat.two_pow_pos _, ?_⟩
     have h2 := h1.bind "k" (by decide) ((0 : ℕ) : ℂ)
     rw [HoareQftMeasureValues.wires_smul, HoareQftMeasureValues.wires_w, outW_wires Q G F _ h2]
-    simp only [List.mem_append, HoareQftMeasureValues.mem_strideWires]
+    simp only [List.mem_append, mem_strideWires]
     rcases hq with hq | hq | hq
     · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl ⟨q, hq, by ring⟩)))))
     · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr ⟨q - topW Q, by omega, by omega⟩)))))
@@ -563,7 +557,7 @@ theorem mem_out_iff (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (q :
 theorem rest_out_iff (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (q : Nat) :
     q ∈ restWires Q.dim (Ket.wires gDefs (F + 2) c outKet) ↔
       Q.cb + Q.w ≤ q ∧ q < topW Q := by
-  rw [mem_restWires_iff, mem_out_iff Q G F c h q]
+  rw [mem_restWires, mem_out_iff Q G F c h q]
   have hcd := G.cb_dim
   have ht : topW Q = Q.cb + Q.w + (Q.w - 1) * (Q.g - 1) := rfl
   omega

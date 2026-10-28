@@ -31,7 +31,6 @@ open HoareLoop4Admission (stepSize)
 open HoareLoop4StepCoherent (lab0 g1 copyBase addr)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
-open HoareTailRow (mem_wordCells)
 open ReadoutGraphSupport (Meets)
 
 /-- A member's entry label after the copy. -/
@@ -79,7 +78,7 @@ theorem family_premises (v : String → Nat) (h : Layout v) (p : HoareLoop4Famil
     rw [hreg _ (by omega), HoareLoop4StepCoherent.lab0_rail0 v _ _ _ k hk, Nat.zero_testBit]
   · intro q hq
     simp only [carryZ, flagC, recAB, recFix, laterCells, recL2, recCmp, recMx2, recRelL,
-      recRelH, recSub, List.mem_append, mem_wordCells, mem_zeroBandCells,
+      recRelH, recSub, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
       List.mem_singleton] at hq
     rcases hq with (((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) |
       ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩)) |
@@ -264,7 +263,7 @@ theorem out_label (T : Tables) (v : String → Nat) (h : Layout v) (aenv : ArrEn
           HoareLoop4StepCoherent.lab0_rail2 v _ _ _ k (by omega)]
         exact hpost (v "accBase" + (3 * k + 2), false) (by
           have hm : (v "accBase" + (3 * k + 2), false) ∈ carryZ v :=
-            (mem_wordCells _ _ _ _ _).mpr ⟨k, hkf, by
+            (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hkf, by
               simp only [Nat.zero_testBit, Prod.mk.injEq, and_true]; omega⟩
           simp only [postCells, List.mem_append]; tauto)
     have hk1 : k = v "f" + 1 := by omega

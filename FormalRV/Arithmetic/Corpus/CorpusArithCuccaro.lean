@@ -211,7 +211,7 @@ theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     (hdim : B + 2*N + 1 ≤ dim) :
     specTriple ccAdderReq ccDefs F c dim (gateCom dim (cuccaro_n_bit_adder_full N B)) := by
   have hwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full N B) :=
-    gate_wellTyped_mono
+    Gate.WellTyped.mono
       (cuccaro_adder_correct_full N B 0 0 (Nat.two_pow_pos N) (Nat.two_pow_pos N)).1 (by omega)
   refine specTriple_of_gate_transplant ccAdderReq ccDefs F c dim
     (cuccaro_n_bit_adder_full N B) _ _
@@ -496,13 +496,6 @@ theorem sqir_prepareMaskedConstRead_eq_ascGate (B C ctl : Nat) : ∀ n : Nat,
     cases hb : Nat.testBit C k <;>
       simp [sqir_prepareMaskedConstRead, ccPmCellG, hb])
 
-abbrev pmBodyL (B C ctl : Nat) : Circ :=
-  Circ.ite (GPred.testBit (GExpr.lit C) (GExpr.var "b"))
-    (Circ.CX (GExpr.lit ctl)
-      (GExpr.add (GExpr.add (GExpr.lit B) (GExpr.mul (GExpr.lit 2) (GExpr.var "b")))
-        (GExpr.lit 2)))
-    Circ.skip
-
 theorem ccPmCell_lower (dim B C ctl k F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt ccGadgets [] (F+6) (("b", 0+k) :: env)
         (pmBodyL B C ctl)).toBaseCom [] dim venv 0
@@ -545,19 +538,10 @@ theorem ccPmCellG_is_not_trivial (B ctl : Nat) :
 
 `sqir_conditionalAddConstGate` (`CuccaroSQIRCondAdd.lean:190`) is
 `seq prep (seq adder prep)` — right-nested, the SAME shape a three-statement body parses to — so
-the parse IS the legacy gate as a TERM, not merely as an action.  `ccCondAddG_eq` is an `rfl`.
+the parse IS the legacy gate as a TERM, not merely as an action: `ccCondAdd_lower` lands on it.
 
 FUEL: outer `12`, call 1 + outer seq 1 ⇒ s₁ at `10`; inner seq 1 ⇒ s₂, s₃ at `9`.
 `ccPrepareMaskedConstRead` needs `F+8` (10 = 2+8, 9 = 1+8) and `ccAdder` needs `F+8` (9 = 1+8). -/
-
-def ccCondAddG (bits B C ctl : Nat) : Gate :=
-  Gate.seq (sqir_prepareMaskedConstRead bits B C ctl)
-    (Gate.seq (cuccaro_n_bit_adder_full bits B) (sqir_prepareMaskedConstRead bits B C ctl))
-
-/-- **THE PARSE IS THE LEGACY GATE, AS A TERM.**  Unlike the Gidney side — where `gidAdderG`
-re-associates and the two only agree on `applyNat` — here nothing had to be re-associated. -/
-theorem ccCondAddG_eq (bits B C ctl : Nat) :
-    ccCondAddG bits B C ctl = sqir_conditionalAddConstGate bits B C ctl := rfl
 
 theorem ccCondAdd_lower (dim bits B C ctl F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt ccGadgets [] (F+12) env
@@ -606,18 +590,13 @@ theorem ccCompareConstForward_lower (dim bits B N F : Nat) (env venv : List (Str
     (ccPrep_lower_G dim bits B (2^bits - N) F env venv)
     (ccMajChain_lower_G dim bits B F env venv)
 
-/-- `ccSubConstReverseOnly` — the mirror half: `ccUmaChainRev` then the same const wall.
-There is NO single legacy `def` for this one, so the pin is to the COMPOSITE gate written here.
-That is honest — the corpus block exists to be composed into `ccSubConst`, and the prior design
-never gave the half a name. -/
-def ccSubConstReverseOnlyG (bits B N : Nat) : Gate :=
-  Gate.seq (cuccaro_uma_chain_reverse bits B) (cuccaro_prepareConstRead bits B (2^bits - N))
-
+/- `ccSubConstReverseOnly` — the mirror half: `ccUmaChainRev` then the same const wall, the
+legacy `cuccaro_subConstReverseOnlyGate` as a term. -/
 theorem ccSubConstReverseOnly_lower (dim bits B N F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt ccGadgets [] (F+10) env
         (Circ.call "ccSubConstReverseOnly" [GExpr.lit bits, GExpr.lit B, GExpr.lit N]
           MapExpr.idM)).toBaseCom [] dim venv 0
-      = some (gateCom dim (ccSubConstReverseOnlyG bits B N)) := by
+      = some (gateCom dim (cuccaro_subConstReverseOnlyGate bits B N)) := by
   rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := F+9) (env := env)
         (n := "ccSubConstReverseOnly") rfl
         [GExpr.lit bits, GExpr.lit B, GExpr.lit N] rfl]
@@ -728,17 +707,10 @@ theorem ccCompareConst_lower (dim bits B N flag F : Nat) (env venv : List (Strin
 /-! ## §M6 `ccCtrlCompareConst` — five statements, the MASKED comparator
 
 Same skeleton as `ccCompareConst` with the const wall replaced by the MASKED one, so the whole
-comparison is conditioned on `ctl`.  Again no legacy composite exists; the pin is to the gate below.
+comparison is conditioned on `ctl`; the parse is the legacy `sqir_controlledCompareConst` as a term.
 
 FUEL: outer 13 ⇒ s₁ at 11, s₂ at 10, s₃ at 9, s₄ and s₅ at 8 — and every callee wants `F+8`
 (11 = 3+8, 10 = 2+8, 8 = 0+8). -/
-
-def ccCtrlCompareConstG (bits B C ctl flag : Nat) : Gate :=
-  Gate.seq (sqir_prepareMaskedConstRead bits B (2^bits - C) ctl)
-    (Gate.seq (cuccaro_maj_chain bits B)
-      (Gate.seq (Gate.CX (B + 2*bits) flag)
-        (Gate.seq (cuccaro_maj_chain_inv bits B)
-          (sqir_prepareMaskedConstRead bits B (2^bits - C) ctl))))
 
 theorem ccCtrlCompareConst_lower (dim bits B C ctl flag F : Nat)
     (env venv : List (String × Nat)) :
@@ -746,7 +718,7 @@ theorem ccCtrlCompareConst_lower (dim bits B C ctl flag F : Nat)
         (Circ.call "ccCtrlCompareConst"
           [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl, GExpr.lit flag]
           MapExpr.idM)).toBaseCom [] dim venv 0
-      = some (gateCom dim (ccCtrlCompareConstG bits B C ctl flag)) := by
+      = some (gateCom dim (sqir_controlledCompareConst bits B C ctl flag)) := by
   rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := F+12) (env := env)
         (n := "ccCtrlCompareConst") rfl
         [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl, GExpr.lit flag] rfl]
@@ -776,10 +748,10 @@ position pick its own `F` — the same reason `ccAdder_lower_G` was written that
 def ccCtrlModAddConstG (bits B N C ctl flag : Nat) : Gate :=
   if C = 0 then Gate.I
   else
-    Gate.seq (ccCondAddG bits B C ctl)
+    Gate.seq (sqir_conditionalAddConstGate bits B C ctl)
       (Gate.seq (ccCompareConstG bits B N flag)
         (Gate.seq (sqir_conditionalSubConstGate bits B N flag)
-          (Gate.seq (ccCtrlCompareConstG bits B C ctl flag) (Gate.CX ctl flag))))
+          (Gate.seq (sqir_controlledCompareConst bits B C ctl flag) (Gate.CX ctl flag))))
 
 /-- **THE PARSE OF `ccCtrlModAddConst`, GUARD AND ALL.**
 

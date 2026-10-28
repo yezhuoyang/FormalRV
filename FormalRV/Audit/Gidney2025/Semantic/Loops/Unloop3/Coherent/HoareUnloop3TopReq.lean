@@ -93,9 +93,9 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
   have G' := geometry_of_top v lay
   -- the prime
   have hfl2 : fl = (fl - 2) + 2 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hfl3 : fl = (fl - 3) + 3 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
@@ -153,7 +153,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
           AnfFold.anfFuel (2 * bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "w3")
             (bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "ell" + 1)
             (2 ^ (2 * bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "w3")) + 9 := by
-        simp only [hfl, roundFuel, tabFuel, bindValues, withU2]; simp; omega
+        simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, bindValues, withU2]; simp; omega
       rw [hf] at h2
       have r := roundVal_read _ _ (bindValues (bindValues (withU2 v u2) "k" k) "addr" addr) tanf
         hk2 (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hTa
@@ -167,7 +167,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       · have hvk := k2_values _ (withU2 v u2) hvu k2
         have h := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed fl
           _ tripTables_calls _).mpr (eht k2 hk2)
-        have hf : fl = tabFuel (F + 2 * v "W3b" + 9) (withK2 (withU2 v u2) k2) := rfl
+        have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) (withK2 (withU2 v u2) k2) := rfl
         rw [hf] at h
         have r := (tabsAt_of_tripTables _ _ (withK2 (withU2 v u2) k2) tanf tb hvk
           (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
@@ -205,7 +205,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     have va (f : Nat) (s : String) := valN_var l3Defs f ca s _ (hva s)
     set K := AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) with hK
     have hfK : fl = (F + 2 * v "W3b" + 3 + 7) + K + 2 := by
-      simp only [hfl, roundFuel, tabFuel]; omega
+      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel]; omega
     have hLV : SExpr.evalF l3Defs fl ca (.app "lookupVal" (lvArgs (.var "ventC"))) =
         ((AnfFold.anfFoldN tanf (2 * v "w3") (v "ell" + 1) (v "ventC") addr
           (2 ^ (2 * v "w3")) : Nat) : ℂ) := by

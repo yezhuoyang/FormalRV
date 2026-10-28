@@ -139,7 +139,7 @@ theorem corrected_prepared_branch (dim A : Nat) (hA : A < dim) (C : Square dim)
           (rotOf (Real.pi / 8) C * (projHalf (pad_u dim A σx) o₁ * pad_u dim A prepT)) := by
   have hAA : (pad_u dim A σz * C) * (pad_u dim A σz * C) = 1 := by
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc C, hCZ, Matrix.mul_assoc,
-      hC, Matrix.mul_one, padZ_mul_padZ dim A hA]
+      hC, Matrix.mul_one, pad_u_σz_sq hA]
   have hAB : (pad_u dim A σz * C) * pad_u dim A σx =
       -(pad_u dim A σx * (pad_u dim A σz * C)) := by
     rw [Matrix.mul_assoc, hCX, ← Matrix.mul_assoc, pad_u_mul_pad_u]

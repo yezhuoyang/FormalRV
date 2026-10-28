@@ -82,10 +82,10 @@ theorem strided_geom (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
   · obtain ⟨e1, e2⟩ := hfit i (by rw [valN_toN vn]; exact hin)
     have hci := hc.bind "i" hi (i : ℂ)
     exact ⟨lt_of_holds _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lk_top _ _ _))
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lookupVar_withVar_shadows _ _ _))
         (valN_var _ _ _ _ _ (hci.get "dim" dim)) e1,
       lt_of_holds _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lk_top _ _ _))
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lookupVar_withVar_shadows _ _ _))
         (valN_var _ _ _ _ _ (hci.get "dim" dim)) e2⟩
   · have hci := hc.bind "i" hi (i : ℂ)
     have e := hsep i (by rw [valN_toN vn]; exact hin) j
@@ -93,8 +93,8 @@ theorem strided_geom (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     have hcj := hci.bind "j" hj (j : ℂ)
     exact ne_of_holds _ _ _ _ _ _ _
       (aff_value _ _ _ _ _ _ _ _ _ (hcj.get cBN cB) (hcj.get cSN cS)
-        (lk_ne _ (by decide) (lk_top _ _ _)))
-      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lk_top _ _ _)) e
+        (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lookupVar_withVar_shadows _ _ _)) e
 
 theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     {dim n cS cB tS tB : Nat} (hc : Binds c (stridedBinds nN cSN cBN tSN tBN dim n cS cB tS tB))
@@ -109,10 +109,10 @@ theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
   · rw [valN_toN vn] at hin
     have hci := hc.bind "i" hi (i : ℂ)
     exact ⟨holds_lt _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lk_top _ _ _))
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lookupVar_withVar_shadows _ _ _))
         (valN_var _ _ _ _ _ (hci.get "dim" dim)) (G.fit i hin).1,
       holds_lt _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lk_top _ _ _))
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lookupVar_withVar_shadows _ _ _))
         (valN_var _ _ _ _ _ (hci.get "dim" dim)) (G.fit i hin).2⟩
   · rw [valN_toN vn] at hin
     have hci := hc.bind "i" hi (i : ℂ)
@@ -120,8 +120,8 @@ theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     have hcj := hci.bind "j" hj (j : ℂ)
     exact holds_ne _ _ _ _ _ _ _
       (aff_value _ _ _ _ _ _ _ _ _ (hcj.get cBN cB) (hcj.get cSN cS)
-        (lk_ne _ (by decide) (lk_top _ _ _)))
-      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lk_top _ _ _))
+        (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lookupVar_withVar_shadows _ _ _))
       (G.sep i j hin hjn)
 
 /-! ### The cascade's word arithmetic -/

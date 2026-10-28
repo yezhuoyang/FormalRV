@@ -205,26 +205,6 @@ theorem tcount_foldl_seq_sum {α : Type} (step : α → Gate) (L : List α) (ini
     simp only [tcount, List.map_cons, List.sum_cons]
     ring
 
-/-- One unary-lookup iteration: `2·w` Toffolis (`14·w` T) — forward + reverse cascade,
-    no measurement optimization.  (X/CX layers are T-free.) -/
-theorem tcount_unary_lookup_iteration (w : Nat) (flips cnots : List Nat) :
-    tcount (unary_lookup_iteration w flips cnots) = 14 * w := by
-  simp only [unary_lookup_iteration, tcount, tcount_x_gates_zero, tcount_cx_gates_zero,
-             tcount_prefix_and_cascade, tcount_prefix_and_uncompute]
-  ring
-
-/-- The multi-iteration read: `14·w` T per iteration. -/
-theorem tcount_unary_lookup_multi_iteration (w : Nat) (iters : List (List Nat × List Nat)) :
-    tcount (unary_lookup_multi_iteration w iters) = 14 * w * iters.length := by
-  induction iters with
-  | nil => simp [unary_lookup_multi_iteration, tcount]
-  | cons hd rest ih =>
-    obtain ⟨flips, cnots⟩ := hd
-    show tcount (Gate.seq (unary_lookup_multi_iteration w rest)
-                          (unary_lookup_iteration w flips cnots)) = _
-    rw [tcount, ih, tcount_unary_lookup_iteration, List.length_cons]
-    ring
-
 /-- A full table read over a `2^w`-entry table: `14·w·2^w` T (= `2·w·2^w` Toffolis). -/
 theorem tcount_lookupReadAt (w : Nat) (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) :
     tcount (lookupReadAt w pos W T) = 14 * w * 2 ^ w := by

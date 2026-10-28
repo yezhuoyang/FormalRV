@@ -29,7 +29,6 @@ open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4Admission (stepSize)
 open HoareXReadoutInstrument (phase)
-open HoareLoop1Coherent (superOf_congr_amp)
 open ResourceProof (gDefs gCmpReq)
 
 open HoareLoop4ConditionalRows (marginal_transport)

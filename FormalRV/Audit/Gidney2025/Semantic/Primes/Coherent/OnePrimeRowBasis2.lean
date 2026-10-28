@@ -18,7 +18,6 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bindValues bind_values)
-open HoareLoop1Contract (writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 
 section member
 variable (FL : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))

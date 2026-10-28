@@ -25,7 +25,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells triple_of_blockAt)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
@@ -281,7 +281,7 @@ theorem step10 (v : String → Nat) (h : Layout v) (c : Ctx) (aenv : ArrEnv) (x 
       · exact fit_app (fit_app (flagC_fit v h) (helper_fit v h 0 _)) hRfit
       · intro p hp; simp only [List.mem_append, s2X] at hp ⊢; tauto
   · intro p hp
-    simp only [List.mem_append, winD, winR, addrC, ppZ, mem_wordCells, mem_zeroBandCells] at hp
+    simp only [List.mem_append, winD, winR, addrC, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp
     rcases hp with (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | hp <;>
       (try dsimp only)
     · left; omega
@@ -290,7 +290,7 @@ theorem step10 (v : String → Nat) (h : Layout v) (c : Ctx) (aenv : ArrEnv) (x 
     · right; omega
     · right; have := recsAfterAB_positions v h p hp; unfold fixup release at *; omega
   · intro p hp i hi
-    simp only [List.mem_append, winD, winR, addrC, ppZ, mem_wordCells, mem_zeroBandCells] at hp
+    simp only [List.mem_append, winD, winR, addrC, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | hp <;>
       (try dsimp only)
     · omega
@@ -299,7 +299,7 @@ theorem step10 (v : String → Nat) (h : Layout v) (c : Ctx) (aenv : ArrEnv) (x 
     · omega
     · have := recsAfterAB_positions v h p hp; unfold fixup release at *; omega
   · intro p hp
-    simp only [List.mem_append, winD, winR, addrC, ppZ, mem_wordCells, mem_zeroBandCells] at hp
+    simp only [List.mem_append, winD, winR, addrC, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | hp <;>
       (try dsimp only)
     · unfold fixup release; omega
@@ -341,7 +341,7 @@ theorem step14 (v : String → Nat) (h : Layout v) (x y a s : Nat) :
   have hwires : ∀ p ∈ winD v x ++ winR v y ++ addrC v a ++ ppZ v ++ helper v 0 s ++ recsAfterFix v,
       p.1 ≠ flag v ∧ p.1 ≠ fixup v + 1 := by
     intro p hp
-    simp only [List.mem_append, winD, winR, addrC, ppZ, mem_wordCells, mem_zeroBandCells,
+    simp only [List.mem_append, winD, winR, addrC, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
       helper_split, rail0, rail1, carryZ] at hp
     rcases hp with ((((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) |
       (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩)) | hp <;> (try dsimp only)

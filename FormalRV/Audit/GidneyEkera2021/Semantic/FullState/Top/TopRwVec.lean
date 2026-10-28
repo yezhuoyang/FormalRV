@@ -90,7 +90,7 @@ theorem rtw_ideal_word {dim pb wb xw ctrl PL na nb : Nat} (hpw : pb + PL ≤ wb)
           (writeBits (strideWires wb 1 PL) w
             (writeBits (strideWires pb 1 PL) u (update (fun _ ↦ false) ctrl true))))) := by
   unfold word
-  apply HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q _
   simp only [writeBits_one_apply, rtwN, testBit_setRegN, Nat.zero_testBit]
   rw [Nat.add_comm a, Nat.testBit_two_pow_mul_add b ha]

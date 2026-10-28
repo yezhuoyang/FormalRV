@@ -39,9 +39,7 @@ open ResourceProof (gDefs gGadgets)
 open HoareAddNoCarryCoherent (recs mem_recs addNoCarry_superposition)
 open HoareAddNoCarryLabels (addAct final_read final_target_sum final_carry final_rest)
 open ConstAdders (addNoCarryComAt)
-open HoareConstAddCoherent (PlacedRow placedRow_iff_block superOf_congr writeBits_ite1
-  writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow mem_strideWires mem_stride1 mem_stride3
-  recs_length)
+open HoareConstAddCoherent (PlacedRow placedRow_iff_block writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 
 /-! ## §1 THE ROW -/
 
@@ -222,7 +220,7 @@ theorem channel {ι : Type} (dim off bits cb : Nat) (h : LayoutAt dim off bits c
   change c_eval (addNoCarryComAt dim off (J + 2) cb) _ = _
   rw [hadd]
   congr 2
-  apply superOf_congr
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
   intro i _
   have := channel_label off (J + 1 + 1) cb (z i) (a i) (b i) (by omega)
   simpa only [show J + 1 + 1 - 2 = J by omega] using this
@@ -423,21 +421,21 @@ theorem output_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat)
 theorem input_covers (dim off bits cb : Nat) (h : LayoutAt dim off bits cb) (q : Nat)
     (hq : q < dim) : q ∈ inputList dim off bits cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [inputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [inputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 /-- the `ensures` names every wire but the record band … -/
 theorem output_covers (dim off bits cb : Nat) (h : LayoutAt dim off bits cb) (q : Nat)
     (hq : q < dim) (hrec : ¬ (cb ≤ q ∧ q < cb + bits)) : q ∈ outputList dim off bits cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 /-- … and no record wire -/
 theorem output_no_record (dim off bits cb : Nat) (h : LayoutAt dim off bits cb) (q : Nat)
     (hq : q ∈ outputList dim off bits cb) : ¬ (cb ≤ q ∧ q < cb + bits) := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3] at hq
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3] at hq
   omega
 
 /-! ### the writers, pointwise -/
@@ -626,7 +624,7 @@ theorem source_channel (F : Nat) (c : Ctx) (dim off bits cb : Nat)
     rw [mem_indices] at hp
     exact output_basis F (contextI c p) dim off bits cb (contextI_values c dim off bits cb hv p)
       h p.1 p.2.1 p.2.2 (contextI_z c p) (contextI_a c p) (contextI_b c p) hp.1
-  rw [superOf_congr dim _ _ _ _ hin, superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   exact channel dim off bits cb h (indices dim bits) (amplitude c dim bits)
     (fun p ↦ p.1) (fun p ↦ p.2.1) (fun p ↦ p.2.2)
 
@@ -643,7 +641,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim 
   rw [source_channel F c dim off bits cb hv h]
   have key := forgetRest_normalized_mix dim (recs cb bits) _
     (records_rest F c dim off bits cb hv h) (PreparedState gDefs F c dim { ket := family output })
-  rw [recs_length] at key
+  rw [FormalRV.Audit.Gidney2025.HoareAddNoCarryCoherent.recs_length] at key
   exact key
 
 /-- the amplitude binder does not touch the numeric values -/

@@ -48,7 +48,7 @@ theorem outcomes (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   unfold specOutcomes
   rw [ReadoutGraphSourceCheck.outcome]
   change (bandReadsProb _ _ _ _).re = (SExpr.evalF _ _ _ _).re
-  rw [hw, vm, hp, HoareReadoutContracts.evalF_div_any, evalF_lit_any, vp]
+  rw [hw, vm, hp, evalF_div_any, evalF_lit_any, vp]
   norm_cast
 
 theorem at_row (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)

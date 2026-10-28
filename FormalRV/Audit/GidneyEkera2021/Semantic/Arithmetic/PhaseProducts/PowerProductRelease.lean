@@ -327,8 +327,7 @@ open FormalRV.QParamSpec.BasisRail (pureOf)
 open FormalRV.QParamSpec.BasisRail (valN_var valN_lit valN_add valN_mul valN_pow valN_sub valN_toN
   valN_sum writer_proj_support writerCells strideWires wires_range_q
   writeBits_stride_at writeBits_stride_off)
-open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct relAct_clears_pp update_read_eq
-  writerCells_rangeAt_mem writerCells_rangeConst_mem notMem_strideWires mem_strideWires)
+open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct relAct_clears_pp update_read_eq writerCells_rangeAt_mem writerCells_rangeConst_mem notMem_strideWires)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support bandMix_conjT)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 

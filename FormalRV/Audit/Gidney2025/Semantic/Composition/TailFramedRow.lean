@@ -30,10 +30,7 @@ open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)
 open HoareTailRow (Layout relBase mzBase relStride kL kH tailWidth calleeValues widthE)
 open HoareLoop1LookupContract (recordStride)
-open HoareLoop1Contract (spect0 spect1 spect2 spect3 spect4 spectW exponentW operandW carryW
-  addressW productW dataBand middle head expEnd dlogEnd addrEnd ppEnd Values band_wires
-  spect_wires ends_value data_wires writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3
-  testBit_div_pow mem_stride1 mem_stride3)
+open HoareLoop1Contract (spect0 spect1 spect2 spect3 spect4 spectW exponentW operandW carryW addressW productW dataBand middle head expEnd dlogEnd addrEnd ppEnd Values band_wires spect_wires ends_value data_wires)
 open HoareDlogTables (Tables)
 
 qparmspec_def trow from
@@ -149,7 +146,7 @@ theorem tIn_covers (q : Nat) (hq : q < v "dim") : q ∈ Writer.wires gDefs F c t
   obtain ⟨hR, hS⟩ := tail_bands F c v hv h
   simp only [tIn, middle, head, spect0, spect1, spect2, spect3, spect4, spectW, Writer.wires,
     addressW, productW, exponentW, operandW, carryW, hA, hP, hE, s0, s1, s2, s3, s4, hR, hS,
-    data_wires F c v hv, List.mem_append, mem_stride1, mem_stride3]
+    data_wires F c v hv, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 /-- the `ensures` names every wire but the record band -/
@@ -163,7 +160,7 @@ theorem tOut_mem (q : Nat) :
   obtain ⟨-, hS⟩ := tail_bands F c v hv h
   simp only [tOut, spect0, spect1, spect2, spect3, spect4, spectW, Writer.wires,
     addressW, productW, exponentW, operandW, carryW, hA, hP, hE, s0, s1, s2, s3, s4, hS,
-    data_wires F c v hv, List.mem_append, mem_stride1, mem_stride3]
+    data_wires F c v hv, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   constructor
   · intro hq; omega
   · intro hq; omega
@@ -255,8 +252,8 @@ theorem tin_basis (hd : SExpr.evalF gDefs F c dlogE = (dA TT v y : ℂ)) :
     exponentW, operandW, carryW, addressW, productW, basisOf]
   simp only [hA, hP, hE, s0, s1, s2, s3, s4, hR, hS, hD0, hD1, hD2, vz, vy, vd, vs _ _ e1,
     vs _ _ e2, vs _ _ e3, vs _ _ e4, vs _ _ hw]
-  simp (config := { maxSteps := 4000000 }) only [writeBits_ite1, writeBits_ite3, clear_ite1,
-    clear_ite3, testBit_div_pow]
+  simp (config := { maxSteps := 4000000 }) only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
   simp (config := { maxSteps := 4000000 }) only [tl, HoareLoop1Coherent.lab,
     HoareLoop1Coherent.dl, spT, rs_cv]
   simp (config := { maxSteps := 4000000 }) (disch := decide) only
@@ -308,8 +305,8 @@ theorem tout_basis
     exponentW, operandW, carryW, addressW, productW, basisOf]
   simp only [hA, hP, hE, s0, s1, s2, s3, s4, hS, hD0, hD1, hD2, vz, vy, vs _ _ e1,
     vs _ _ e2, vs _ _ e3, vs _ _ e4, vs _ _ hw]
-  simp (config := { maxSteps := 4000000 }) only [writeBits_ite1, clear_ite1, clear_ite3,
-    testBit_div_pow]
+  simp (config := { maxSteps := 4000000 }) only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
   simp (config := { maxSteps := 4000000 }) only [tl, HoareLoop1Coherent.lab, hdl,
     Nat.zero_testBit, spT, rs_cv]
   simp (config := { maxSteps := 4000000 }) (disch := decide) only
@@ -379,7 +376,7 @@ theorem in_density :
         (Ket.toVec gDefs (rowFuel F v) c (v "dim") (tfam tIn))ᴴ =
       superOf (v "dim") (TS v) (tamp c v) (tl TT v (arrAt aenv "Tanf") 0) := by
   rw [tfam_vector _ c v hv tIn rfl, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   have hx' := (mem_TS v x).mp hx
   have vals := valuesZY c v hv (x.1 : ℂ) (x.2 : ℂ)
   refine tin_basis _ (mctx c x) v TT vals h _ x.1 x.2 (mctx_z c x) (mctx_y c x) hx'.1 ?_
@@ -404,7 +401,7 @@ theorem out_density (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : �
         (Ket.toVec gDefs (rowFuel F v) c (v "dim") (tfam tOut))ᴴ =
       superOf (v "dim") (TS v) (tamp c v) (tl TT v (arrAt aenv "Tanf") (v "W1")) := by
   rw [tfam_vector _ c v hv tOut rfl, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   have hx' := (mem_TS v x).mp hx
   exact tout_basis _ (mctx c x) v TT (valuesZY c v hv (x.1 : ℂ) (x.2 : ℂ)) h _ x.1 x.2
     (mctx_z c x) (mctx_y c x) hx'.1 (dl_zero c v TT aenv h hv ht hT htab 0 x.2 hx'.2)

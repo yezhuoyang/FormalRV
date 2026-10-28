@@ -16,7 +16,6 @@ namespace FormalRV.QParamSpec.Hoare.RecordPackedMarginal
 open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open RecordPackedSequence (branch)
-open RecordMarginalRow (forget_comm)
 
 theorem branch_smul (dim : Nat) (ws : List Nat) (m : Nat) (p : ℂ)
     (rho : DensityMat dim) : branch dim ws m (p • rho) = p • branch dim ws m rho := by

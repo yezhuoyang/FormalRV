@@ -214,7 +214,7 @@ theorem chain_inv_of :
     · have := hW5 w h; omega
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢; omega
-  have key := HoareLoop1Coherent.brInv_congr (amp' := amp6 T u) (lab' := lab6 T u) I6
+  have key := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (amp' := amp6 T u) (lab' := lab6 T u) I6
     (by simpa [W6, Q1, Q2] using hWlt)
     (fun M _ x _ ↦ by
       rw [hlen]

@@ -80,6 +80,12 @@ def boolN (b : Bool) : Nat := if b then 1 else 0
 
 theorem bitN_eq_boolN (x k : Nat) : bitN x k = boolN (Nat.testBit x k) := rfl
 
+theorem boolN_xor (a b : Bool) : Nat.xor (boolN a) (boolN b) = boolN (xor a b) := by
+  cases a <;> cases b <;> rfl
+
+theorem boolN_mul (a b : Bool) : boolN a * boolN b = boolN (a && b) := by
+  cases a <;> cases b <;> rfl
+
 /-- the one `Bool`↔`Nat` step the recursion takes: `⊕` on bits is `Nat.xor` on their codes, and
 `&&` is multiplication.  `*` is only `&&` because both factors are `0` or `1`. -/
 theorem boolN_xor_mul (a b c : Bool) :

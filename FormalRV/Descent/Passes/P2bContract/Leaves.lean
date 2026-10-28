@@ -23,10 +23,6 @@ open Matrix
 
 variable {dim : Nat}
 
-theorem uc_eval_X (t : Nat) : uc_eval (BaseUCom.X t : BaseUCom dim) = pad_u dim t σx := by
-  show pad_u dim t (rotation Real.pi 0 Real.pi) = _
-  rw [rotation_X]
-
 theorem uc_eval_CNOT (c t : Nat) :
     uc_eval (BaseUCom.CNOT c t : BaseUCom dim) = pad_u dim c proj0 + pad_u dim c proj1 * pad_u dim t σx :=
   rfl
@@ -37,7 +33,7 @@ theorem uc_eval_Rz (lam : ℝ) (t : Nat) :
 /-- `X t` under control `c` is `CX c t`, exactly. -/
 theorem cnot_frame (c t : Nat) :
     uc_eval (BaseUCom.CNOT c t : BaseUCom dim) = frameM dim c (uc_eval (BaseUCom.X t : BaseUCom dim)) := by
-  rw [uc_eval_CNOT, uc_eval_X]; rfl
+  rw [uc_eval_CNOT, uc_eval_X_eq]; rfl
 
 /-- `CX a t` under control `c` is `CCX c a t`, exactly. -/
 theorem ccx_frame {c a t : Nat} (hc : c < dim) (ha : a < dim) (ht : t < dim) (hca : c ≠ a)

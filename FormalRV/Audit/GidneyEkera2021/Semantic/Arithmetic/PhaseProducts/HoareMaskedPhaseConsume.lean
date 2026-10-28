@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open SemanticProof HoareMaskedPhaseFamily
 open HoareMaskedPhaseFlips (Values)
-open FormalRV.Audit.Gidney2025.HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open FormalRV.Audit.Gidney2025.HoareConstAddConsume (superOf_reindex)
 open FormalRV.Audit.Gidney2025.HoareCascadeConsume (superOf_congr_on)
 
 def canonical (v : String → Nat) (f : Nat → Bool) : Index :=

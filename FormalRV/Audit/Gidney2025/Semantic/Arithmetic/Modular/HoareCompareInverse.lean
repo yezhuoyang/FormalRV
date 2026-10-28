@@ -163,7 +163,7 @@ theorem cell_inverse_pair (dim off n cb k : Nat) (hn : 2 ≤ n) (hk : k < n)
   have clear (u : Nat → Bool) (hu : u q = false) :
       update (Gate.applyNat (.CCX a b q) u) q false = u := by
     simp only [Gate.applyNat, update_idem]
-    simpa only [hu] using FormalRV.Examples.MeasAdder.Spec.update_self u q
+    simpa only [hu] using update_self u q
   have carry (u : Nat → Bool) (hu : u q = false) :
       Gate.applyNat (.CCX a b q) u q =
         (Gate.applyNat (.CCX a b q) u a && Gate.applyNat (.CCX a b q) u b) := by
@@ -304,9 +304,9 @@ theorem prefix_inverse_pair (dim off n cb m : Nat) (hn : 2 ≤ n) (hm : m ≤ n)
       rw [forward_prefix_succ off n m hn hmn, forward_prefix_succ off n m hn hmn,
         hcell, c_eval_add, c_eval_smul, c_eval_smul, ih' false, ih' true]
       have hf0 : update f r false = f := by
-        simpa only [hrf] using FormalRV.Examples.MeasAdder.Spec.update_self f r
+        simpa only [hrf] using update_self f r
       have hg0 : update g r false = g := by
-        simpa only [hrg] using FormalRV.Examples.MeasAdder.Spec.update_self g r
+        simpa only [hrg] using update_self g r
       have hx : outerOf dim (update f r true) (update g r true) =
           xConj dim r (outerOf dim f g) := by
         rw [xConj_outerOf dim r hr, hrf, hrg, Bool.not_false]

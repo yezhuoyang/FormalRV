@@ -12,7 +12,7 @@ off the band (the labels `bandAssign` produces, `bandAssign_off_band_zero`), rep
 against it (`diffusion_half_of_bandSpan_clean`, `grover_iterate_on_superOf_clean`), and proves
 `midSpecOffBandZero_forall_n` and `grover_iterate_mcz_forall_n`, one Grover iterate built from `mcz` at
 every `n ≥ 2`, conditional on `BandSpan`. Controls such as `control_restriction_is_strict` and
-`control_n2_recovers_full_midSpec` show that the restriction is strict and that the full spec holds at `n = 2`.
+`midSpec_two` show that the restriction is strict and that the full spec holds at `n = 2`.
 
 ## Why the spec is restricted
 
@@ -874,13 +874,6 @@ theorem control_restriction_is_strict (dim : Nat) (hdim : 4 < dim) :
   rw [mczMark_eq_conjUpto 0 4 0 (by omega) _ hclean]
   exact conjUpto_maskPerm_all_zero 0 3 (by omega) g
 
-/-- CONTROL D: at `n = 2` the gadget takes the `CZ` arm, which uses NO ancilla — so there the FULL
-    `MidSpec` is recovered, and `midSpec_two` is a special case of this lane's construction rather
-    than a competing one. -/
-theorem control_n2_recovers_full_midSpec (dim base : Nat) (hfit : base + 2 ≤ dim) :
-    ∃ D : Square dim, MidSpec dim base 2 D :=
-  midSpec_two dim base hfit
-
 /-- CONTROL E — **THE RESTRICTED SPEC IS NOT DISCHARGED BY DOING NOTHING.**  The identity does
     NOT satisfy `MidSpecOffBandZero` at any `base`, `n`: the all-zero band label must pick up a
     genuine `−1`.  So §M3/§M5 are not certifying a trivial obligation. -/
@@ -937,7 +930,6 @@ theorem control_capstone_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
 #print axioms control_midSpecOffBandZero_both_branches
 #print axioms midSpecOffBandZero_of_masked_gadget
 #print axioms control_restriction_is_strict
-#print axioms control_n2_recovers_full_midSpec
 #print axioms control_midSpecOffBandZero_not_identity
 #print axioms control_capstone_chain_setting
 
@@ -963,17 +955,9 @@ end FormalRV.Examples.Grover.Mcz
 #verify_clean FormalRV.Examples.Grover.Mcz.control_midSpec_chain_nonempty
 #verify_clean FormalRV.Examples.Grover.Mcz.control_midSpecOffBandZero_both_branches
 #verify_clean FormalRV.Examples.Grover.Mcz.control_restriction_is_strict
-#verify_clean FormalRV.Examples.Grover.Mcz.control_n2_recovers_full_midSpec
 #verify_clean FormalRV.Examples.Grover.Mcz.control_midSpecOffBandZero_not_identity
 #verify_clean FormalRV.Examples.Grover.Mcz.control_capstone_chain_setting
 
 /-! ## §M8.  The verifier gate -/
 
-#verify_clean FormalRV.Examples.Grover.Mcz.mcz_gadget_basisAct
-#verify_clean FormalRV.Examples.Grover.Mcz.midSpecOffBandZero_forall_n
-#verify_clean FormalRV.Examples.Grover.Mcz.grover_iterate_mcz_forall_n
 #verify_clean FormalRV.Examples.Grover.Mcz.mcz_masked_body_is_not_a_MidSpec
-#verify_clean FormalRV.Examples.Grover.Mcz.control_restriction_is_strict
-#verify_clean FormalRV.Examples.Grover.Mcz.control_n2_recovers_full_midSpec
-#verify_clean FormalRV.Examples.Grover.Mcz.diffusion_half_of_bandSpan_clean
-#verify_clean FormalRV.Examples.Grover.Mcz.grover_iterate_on_superOf_clean

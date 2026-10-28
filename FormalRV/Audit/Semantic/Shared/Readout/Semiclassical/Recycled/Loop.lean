@@ -25,8 +25,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParam.Ex1 (hBandCom)
 open GERunway (ixSet)
 open GEFullStatePilot (hadS)
-open GEWordContract (Vec word setRegN PairAction MargAction Cells clrN mem_gapRest gapRest_lt
-  gapWires c_eval_posSemidef)
+open GEWordContract (Vec word setRegN PairAction MargAction Cells clrN mem_gapRest gapRest_lt gapWires)
 open Matrix
 open scoped ComplexOrder
 
@@ -98,7 +97,7 @@ theorem c_eval_qpeLoop (dim xw R0 nA wE nE : Nat) (Mf : Nat → BaseCom dim)
 theorem qpeRun_psd (dim xw R0 nA wE nE : Nat) (Mf : Nat → BaseCom dim) (ρ0 : DensityMat dim)
     (hρ0 : ρ0.PosSemidef) : ∀ m, (qpeRun dim xw R0 nA wE nE Mf ρ0 m).PosSemidef
   | 0 => hρ0
-  | m + 1 => c_eval_posSemidef _ (c_eval_posSemidef _ (c_eval_posSemidef _
+  | m + 1 => FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
       (qpeRun_psd dim xw R0 nA wE nE Mf ρ0 hρ0 m)))
 
 section Loop

@@ -30,7 +30,6 @@ open HoareDlogTables (Tables)
 open HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
 open HoareUnloop3StepCells (bandWidth)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (mem_strideWires mem_stride1)
 open HoareUnloop3RoundsLowering (trip)
 
 /-! ### The rest wires of the rounds' `ensures` -/
@@ -126,9 +125,9 @@ theorem rs_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl c s (v s) (hv s)
   have hfl2 : fl = (fl - 2) + 2 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hfl3 : fl = (fl - 3) + 3 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact ResourceProof.pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr
@@ -192,9 +191,9 @@ theorem rsR_family (g : Nat → ℂ) :
       rw [show w "W3a" - 2 = (w "W3a" - 3) + 1 by omega, Nat.add_mul, one_mul]
     omega
   set G := rsFuel F w - 1 with hGdef
-  have hG : rsFuel F w = G + 1 := by rw [hGdef]; unfold rsFuel roundFuel tabFuel; omega
+  have hG : rsFuel F w = G + 1 := by rw [hGdef]; unfold rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hin : Ket.toVec l3Defs (G + 1) cc (w "dim") rsInKet = vInS T w g := by
     rw [rs_in_vector G cc w hvc hW2 htop0 T hTa hp1 hcap hGF, vInS_apply]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)

@@ -349,7 +349,7 @@ theorem rounds_family (hn : 0 < v "W3a" - 2) (a : Nat × Nat → ℂ) :
       intro hm x hx
       show ampAt (rPhi T v) (rPi T v) a lab m x * rPhi T v m (labAt (rPi T v) lab m x) = _
       rw [ih (by omega) x hx, Finset.prod_range_succ, rPhi, hdof m (by omega) x hx, mul_assoc]
-  have hcmd : foldC (fun u ↦ HoareUnloop3RoundsLowering.roundCmd v aenv tb u) (v "W3a" - 2) =
+  have hcmd : FormalRV.QParamSpec.CorpusShor.QftInv.ascCom (fun u ↦ HoareUnloop3RoundsLowering.roundCmd v aenv tb u) (v "W3a" - 2) =
       HoareUnloop3RoundsLowering.command v aenv tb := rfl
   rw [← hcmd, hch]
   congr 1

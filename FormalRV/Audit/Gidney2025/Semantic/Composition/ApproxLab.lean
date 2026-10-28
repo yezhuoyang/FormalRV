@@ -70,17 +70,15 @@ theorem labU_labA (u : String → Nat) (L : ALay u) (z y d e q : Nat)
   unfold labU labA
   split_ifs <;> first | rfl | (exfalso; omega)
 
-theorem tv_ne' (u : String → Nat) (s : String) (h : s ≠ "cb") : tv u s = u s := tv_ne u s h
-
 theorem rs_tv (u : String → Nat) : recordStride (tv u) = recordStride u := by
-  unfold recordStride; simp (disch := decide) only [tv_ne']
+  unfold recordStride; simp (disch := decide) only [tv_ne]
 
 theorem tw_tv (u : String → Nat) : tailWidth (tv u) = tailWidth u := by
-  unfold tailWidth HoareTailRow.relStride; simp (disch := decide) only [tv_ne', rs_tv]
+  unfold tailWidth HoareTailRow.relStride; simp (disch := decide) only [tv_ne, rs_tv]
 
 theorem dA_tv (TB : Tables) (u : String → Nat) (y : Nat) :
     dA TB (tv u) y = dAf TB (vk u (u "P")) y := by
-  rw [dAf_vk]; unfold dA; simp (disch := decide) only [tv_ne']
+  rw [dAf_vk]; unfold dA; simp (disch := decide) only [tv_ne]
 
 /-- on the tail's region, the tail's label is the master label, whatever its accumulator word -/
 theorem tl_labA (TB : Tables) (u : String → Nat) (L : ALay u) (tanf : Nat → Nat) (n z z' y e q : Nat)
@@ -94,14 +92,14 @@ theorem tl_labA (TB : Tables) (u : String → Nat) (L : ALay u) (tanf : Nat → 
   have := TailFramed.tw_ge u
   unfold RegT at hq
   unfold tl HoareLoop1Coherent.lab spT mzBase labA
-  simp (disch := decide) only [cv_ne, rs_cv, tv_ne', tv_cb, rs_tv, tw_tv] at hq ⊢
+  simp (disch := decide) only [cv_ne, rs_cv, tv_ne, tv_cb, rs_tv, tw_tv] at hq ⊢
   split_ifs <;> first | rfl | (exfalso; omega)
 
 /-- off the tail's region, a dlog word below `2^D` reads as the clean one -/
 theorem labA_dlog (u : String → Nat) (z y d e q : Nat) (hd : d < 2 ^ u "D")
     (hq : ¬ RegT (tv u) q) : labA u z y d e q = labA u z y 0 e q := by
   unfold RegT at hq
-  simp (disch := decide) only [tv_ne', tv_cb, tw_tv] at hq
+  simp (disch := decide) only [tv_ne, tv_cb, tw_tv] at hq
   unfold labA
   split_ifs with h1 h2 h3 <;> first | rfl | omega |
     (rw [Nat.zero_testBit]; exact Nat.testBit_lt_two_pow
@@ -117,13 +115,10 @@ theorem pR_notT (u : String → Nat) (L : ALay u) (q : Nat) (hq : q ∈ PrimesFr
   unfold PrimesFramed.pR at hq
   have h := of_decide_eq_true (List.mem_filter.mp hq).2
   unfold RegT
-  simp (disch := decide) only [tv_ne', tv_cb, tw_tv]
+  simp (disch := decide) only [tv_ne, tv_cb, tw_tv]
   omega
 
 /-! ### The mask -/
-
-theorem spect_lt (dim w q : Nat) (hq : q < dim) : spect dim w q = w.testBit q := by
-  unfold spect; rw [writeBits_range, if_pos hq]
 
 /-- the mask's input label, read at a master label, is that label -/
 theorem lin_labA (u : String → Nat) (L : ALay u) (z y q : Nat) (hq : q < u "dim") :
@@ -139,7 +134,7 @@ theorem lin_labA (u : String → Nat) (L : ALay u) (z y q : Nat) (hq : q < u "di
     rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
     split_ifs <;> simp
   · rw [FormalRV.QParam.Ex1W.bandOverW_off _ _ _ _ q (fun i hi he ↦ hb ⟨i, hi, he⟩),
-      spect_lt _ _ _ hq,
+      FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hq,
       testBit_bitWord _ _ _ hq]
 
 /-- the mask's output label, read at a master label, is the label with the mask word -/
@@ -158,7 +153,7 @@ theorem lout_labA (u : String → Nat) (L : ALay u) (z y s q : Nat) (hs : s < 2 
       if_pos ⟨by omega, by omega⟩]
     congr 1; omega
   · rw [FormalRV.QParam.Ex1W.bandOverW_off _ _ _ _ q (fun i hi he ↦ hb ⟨i, hi, he⟩),
-      spect_lt _ _ _ hq,
+      FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hq,
       testBit_bitWord _ _ _ hq]
     unfold labA
     split_ifs with h1 h2 h3 h4 <;> first | rfl | omega |

@@ -195,10 +195,6 @@ theorem block_of_chain (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (v : St
   rw [hq]
   exact hout
 
-theorem high_lt (n z : Nat) (hz : z < 2 ^ (2 * n)) : z >>> n < 2 ^ n := by
-  rw [Nat.shiftRight_eq_div_pow, Nat.div_lt_iff_lt_mul (Nat.two_pow_pos n)]
-  simpa only [show 2 * n = n + n by omega, pow_add] using hz
-
 def call (v : String → Nat) : Circ := .call "accYSwapG"
   [.lit (v "bits"), .lit (v "aBase"), .lit (v "aStride"),
     .lit (v "yBase"), .lit (v "yStride")] .idM

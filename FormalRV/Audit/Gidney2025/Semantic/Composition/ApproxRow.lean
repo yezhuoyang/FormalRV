@@ -67,7 +67,7 @@ theorem a_in_density :
   have L := a_lay F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_facts _ (aFuel_two F u) c u hu hr
   rw [famIn_vector _ c u hu, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact ain_basis _ (aFuel_two F u) c u hu L p4 p10 p13 x ((mem_A0 u x).mp hx).1
 
 include hT in
@@ -80,7 +80,7 @@ theorem a_out_density :
   have L := a_lay F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_facts _ (aFuel_two F u) c u hu hr
   rw [famOut_vector _ c u hu, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact aout_basis _ (aFuel_two F u) c TB u hu hT L p4 p10 p13 x
     (by unfold aFuel pFuel OnePrimeFramed.ovh; omega) ((mem_PT u x).mp hx).1
 

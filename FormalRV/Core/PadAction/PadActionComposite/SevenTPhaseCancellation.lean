@@ -4,7 +4,7 @@ import FormalRV.Core.PadAction.PadActionComposite.CCXPrefixContinued
 # Phase algebra for the 7-T cancellation in CCX
 
 This module proves the identities about `Complex.exp (I·π/4)` that the CCX phase cancellation needs, such as
-`exp_pi4_mul_exp_neg_pi4`, `exp_pi4_pow_four`, `exp_pi4_pow_two_eq_I` and `exp_pi4_mul_four_eq_neg_one`, together
+`exp_pi4_mul_exp_neg_pi4`, `exp_pi4_pow_four`, `exp_pi4_sq_eq_I` and `exp_pi4_mul_four_eq_neg_one`, together
 with Clifford conjugations of the Paulis (`hMatrix_σx_hMatrix`, `sMatrix_σx_sdagMatrix`, `tMatrix_σz_tdagMatrix`,
 ...) and the circuit equivalences `H_X_H_eq_Z` and `H_Z_H_eq_X`.
 -/
@@ -17,14 +17,6 @@ open scoped Kronecker
 
     Identities involving `Complex.exp (i·π/4)` that the CCX_PHASE_CANCEL
     step will need. Each is independent of the circuit machinery. -/
-
-/-- exp(iπ/4) · exp(-iπ/4) = 1. -/
-theorem exp_pi4_mul_exp_neg_pi4 :
-    Complex.exp (Complex.I * (Real.pi / 4))
-      * Complex.exp (-(Complex.I * (Real.pi / 4))) = 1 := by
-  rw [← Complex.exp_add]
-  rw [show Complex.I * (Real.pi / 4) + -(Complex.I * (Real.pi / 4)) = 0 from by ring]
-  exact Complex.exp_zero
 
 /-- exp(-iπ/4) · exp(iπ/4) = 1. -/
 theorem exp_neg_pi4_mul_exp_pi4 :
@@ -61,27 +53,6 @@ theorem exp_neg_pi4_pow_four :
   rw [show -(Complex.I * (Real.pi / 4)) * 4 = -((Real.pi : ℂ) * Complex.I) from by ring]
   rw [Complex.exp_neg, Complex.exp_pi_mul_I]
   ring
-
-/-- exp(iπ/4)^2 = exp(iπ/2) = i. The basic π/4 → π/2 squaring identity.
-    Useful for further reducing 2-factor exp products inside the CCX
-    phase-cancellation cases. -/
-theorem exp_pi4_pow_two_eq_I :
-    (Complex.exp (Complex.I * (Real.pi / 4)))^2 = Complex.I := by
-  rw [show (Complex.exp (Complex.I * (Real.pi / 4)))^2
-        = Complex.exp (Complex.I * (Real.pi / 4) * 2) from by
-      rw [← Complex.exp_nat_mul]; ring_nf]
-  rw [show Complex.I * (Real.pi / 4) * 2 = (Real.pi / 2 : ℂ) * Complex.I from by ring]
-  exact Complex.exp_pi_div_two_mul_I
-
-/-- exp(-iπ/4)^2 = exp(-iπ/2) = -i. Dagger version. -/
-theorem exp_neg_pi4_pow_two_eq_neg_I :
-    (Complex.exp (-(Complex.I * (Real.pi / 4))))^2 = -Complex.I := by
-  rw [show (Complex.exp (-(Complex.I * (Real.pi / 4))))^2
-        = Complex.exp (-(Complex.I * (Real.pi / 4)) * 2) from by
-      rw [← Complex.exp_nat_mul]; ring_nf]
-  rw [show -(Complex.I * (Real.pi / 4)) * 2 = -((Real.pi / 2 : ℂ) * Complex.I) from by ring]
-  rw [Complex.exp_neg, Complex.exp_pi_div_two_mul_I]
-  simp [Complex.inv_I]
 
 /-- 4-factor alternating pattern: `e * e⁻¹ * e * e⁻¹ = 1` where
     `e = exp(iπ/4)`. This product appears in CCX_PHASE_CANCEL α₁
@@ -159,6 +130,10 @@ theorem sqrt2_div2_sq : ((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : ℂ) / 2) = 
     exact_mod_cast hreal
   field_simp
   linear_combination h
+
+theorem sqrt2_mul_sqrt2 : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
+  norm_cast
+  exact Real.mul_self_sqrt (by norm_num)
 
 /-- Hadamard sandwich: `H X H = Z`. -/
 theorem hMatrix_σx_hMatrix : hMatrix * σx * hMatrix = σz := by

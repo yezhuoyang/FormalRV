@@ -26,7 +26,7 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
-open FormalRV.QParamSpec.Basis (xConj σx_conjTranspose)
+open FormalRV.QParamSpec.Basis (xConj)
 open FormalRV.Examples.MeasAdder (relCom fixCom fpCell maIntRevComAt maFirstRevComAt)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell ncCell_eq_maCells)
@@ -201,6 +201,8 @@ theorem first_pair (dim off CB : Nat) (hd : off + 5 ≤ dim) (hC : CB < dim) (hs
 
 /-- the record wires of the first `n` reverse cells -/
 def recs (CB n : Nat) : List Nat := (List.range n).map (fun k ↦ CB + k)
+
+theorem recs_length (cb n : Nat) : (recs cb n).length = n := by simp [recs]
 
 theorem recs_succ (CB n : Nat) : recs CB (n + 1) = recs CB n ++ [CB + n] := by
   simp [recs, List.range_succ]

@@ -844,11 +844,6 @@ theorem comUnitary_rzChainCom (dim q : Nat) (θ : Nat → ℝ) :
   | zero => rfl
   | succ n ih => exact comUnitary_useq ih (comUnitary_embedU _)
 
-/-- `uc_eval` of a single `Rz` is the padded rotation — the bridge Core's phase lemmas are stated
-    against. -/
-theorem uc_eval_Rz_eq_pad (dim q : Nat) (lam : ℝ) :
-    uc_eval (BaseUCom.Rz lam q : BaseUCom dim) = pad_u dim q (rotation 0 0 lam) := rfl
-
 /-- **§B2's `S`, ON THE TARGET.**  A ladder of `n` `Rz` on one wire multiplies a basis
     state by the PRODUCT of its phases — i.e. by `exp(i · Σ_k θ_k)` when the target bit is set, and
     by `1` when it is not.
@@ -889,23 +884,13 @@ theorem rzChainU_on_basis (dim q : Nat) (hq : q < dim) (hd : 0 < dim) (θ : Nat 
 theorem rzChainU_out_of_range (dim q : Nat) (h : dim ≤ q) (θ : Nat → ℝ) (n : Nat) :
     uc_eval (rzChainU dim q θ (n + 1)) = 0 := by
   show uc_eval (BaseUCom.Rz (θ n) q : BaseUCom dim) * uc_eval (rzChainU dim q θ n) = 0
-  rw [uc_eval_Rz_eq_pad, pad_u_ill_typed _ h, Matrix.zero_mul]
+  rw [uc_eval_Rz_eq, pad_u_ill_typed _ h, Matrix.zero_mul]
 
 /-! ### §4.1 The phase is CONDITIONAL — which is the whole content
 
 A phase applied to EVERY basis state is a global phase and is invisible in the density semantics.
 The claim above has content because the phase is applied only when `f q` is set: on a
 superposition it is a RELATIVE phase, and the output ket is a different vector. -/
-
-/-- A computational basis state is never the zero vector. -/
-theorem f_to_vec_ne_zero (dim : Nat) (f : Nat → Bool) : f_to_vec dim f ≠ 0 := by
-  intro h
-  have hlt : funbool_to_nat dim f < 2 ^ dim := funbool_to_nat_lt dim f
-  have hone : (f_to_vec dim f) ⟨funbool_to_nat dim f, hlt⟩ 0 = 1 := by
-    show basis_vector (2 ^ dim) (funbool_to_nat dim f) ⟨funbool_to_nat dim f, hlt⟩ 0 = 1
-    rw [basis_vector_apply, if_pos rfl]
-  rw [h] at hone
-  simp at hone
 
 /-- **THE LADDER IS A RELATIVE PHASE, NOT A GLOBAL ONE.**  On the superposition
     `|f₀⟩ + |f₁⟩` — the same wires, with the target bit `0` and `1` — the ladder returns
@@ -1248,10 +1233,8 @@ theorem rzLadder_depths_disagree (env : VarEnv) (aenv : ArrEnv) (q : Nat) (m : N
 #verify_clean FormalRV.QParam.ExB.wires_unrollAsc_Rz
 #verify_clean FormalRV.QParam.ExB.rzLadder_A_and_space
 #verify_clean FormalRV.QParam.ExB.comUnitary_rzChainCom
-#verify_clean FormalRV.QParam.ExB.uc_eval_Rz_eq_pad
 #verify_clean FormalRV.QParam.ExB.rzChainU_on_basis
 #verify_clean FormalRV.QParam.ExB.rzChainU_out_of_range
-#verify_clean FormalRV.QParam.ExB.f_to_vec_ne_zero
 #verify_clean FormalRV.QParam.ExB.rzChainU_relative_phase
 #verify_clean FormalRV.QParam.ExB.rzChainU_moves
 #verify_clean FormalRV.QParam.ExB.ladderAngle_zero_phase

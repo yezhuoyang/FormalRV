@@ -32,7 +32,7 @@ open HoareUnloop3HalfCells (StepReq blockBody withK2 k2_values withK2_ne width_a
 open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add
   fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand ppBand carryBand flagBand
   rowOutput withAddr addr_values)
-open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_wordCells)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareLoop1CopyCells (wordCells)
 
 qparmspec_def gU3RsReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3Rounds"

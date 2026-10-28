@@ -92,7 +92,7 @@ theorem superOf_psd {dim : Nat} {ι : Type} (S : Finset ι) (a : ι → ℂ) (la
 theorem outerOf_congr {dim : Nat} (f f' g g' : Nat → Bool) (hf : ∀ q, q < dim → f q = f' q)
     (hg : ∀ q, q < dim → g q = g' q) : outerOf dim f g = outerOf dim f' g' := by
   unfold outerOf
-  rw [FormalRV.SQIRPort.f_to_vec_congr dim f f' hf, FormalRV.SQIRPort.f_to_vec_congr dim g g' hg]
+  rw [f_to_vec_congr dim f f' hf, f_to_vec_congr dim g g' hg]
 
 /-! ### The round's four stages -/
 

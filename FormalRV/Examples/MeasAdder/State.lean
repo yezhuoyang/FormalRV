@@ -77,12 +77,6 @@ theorem mxRzCell_channel_pureOf_gen (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
 
 /-! ## §X2. Measadder's fixup is inert on the `pureOf` column -/
 
-theorem update_self (f : Nat → Bool) (n : Nat) : update f n (f n) = f := by
-  funext i
-  by_cases h : i = n
-  · subst h; rw [update_eq]
-  · rw [update_neq _ _ _ _ h]
-
 def maFix (r t : GExpr) : Circ :=
   Circ.X t ⨾ (Circ.ctrl r (Circ.Rz t (GExpr.lit 0)) ⨾ Circ.X t)
 

@@ -247,7 +247,7 @@ theorem adder_label_pair (F dim J cb off : Nat) (c : Ctx) (h : Vals c dim (J + 2
       rfl
     rw [← e]
     conv_lhs => rw [← bitWord_bits dim _ hlt]
-    exact (FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+    exact (f_to_vec_congr dim _ _
       (fun q hq ↦ (testBit_bitWord _ dim q hq).symm)).symm
   rw [outer_label_word dim f g]
   have hp := word_pair F dim (J + 2) cb off c h C hrow hoff (by omega) hcb (by omega)

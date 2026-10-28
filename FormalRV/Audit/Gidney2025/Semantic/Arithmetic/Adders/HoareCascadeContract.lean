@@ -11,7 +11,7 @@ This module proves the parsed coherent `cxCascade` row at spectator scope: the f
 `Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` with `|z⟩_q[0, dim)` first and the two bands after it, so
 every wire is named (`names_all`) and a coherent parent can present its entangled superposition to the row.
 The geometry is derived at the call context (`Geometry`, `geometry_iff`); the circuit action is
-`ccEnc_step_on` (`action`), applied to the whole superposition through `superOf_map`. `block` is the row on
+`ccEnc_step_on` (`action`), applied to the whole superposition through `FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map`. `block` is the row on
 every admitted superposition, `call_lower` evaluates the caller's arguments before the cascade lowering, and
 `parsed_call_contract` binds the contract to the parsed gadget and the evaluated call.
 -/
@@ -273,24 +273,6 @@ theorem command_avoids (v : String → Nat) (q : Nat)
 
 /-! ### the row -/
 
-theorem superOf_congr {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
-    (F G : ι → Nat → Bool) (h : ∀ i ∈ S, F i = G i) : superOf dim S α F = superOf dim S α G := by
-  unfold superOf
-  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
-  rw [h x hx, h y hy]
-
-theorem superOf_map {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
-    (C : BaseCom dim) (π : (Nat → Bool) → Nat → Bool)
-    (h : ∀ x ∈ S, ∀ y ∈ S,
-      c_eval C (outerOf dim (F x) (F y)) = outerOf dim (π (F x)) (π (F y))) :
-    c_eval C (superOf dim S α F) = superOf dim S α (fun x ↦ π (F x)) := by
-  unfold superOf
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun y hy ↦ ?_)
-  rw [c_eval_smul, h x hx y hy]
-
 theorem command_zero (v : String → Nat) (hn : v "n" = 0) : command v = .cskip := by
   simp [command, hn, ascGate, gateCom]
 
@@ -330,15 +312,15 @@ theorem block (F : Nat) (c : Ctx) (v : String → Nat) :
   by_cases hn : v "n" = 0
   · rw [command_zero v hn]
     change superOf _ _ _ _ = _
-    apply superOf_congr
+    apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
     intro p _
     simp [label, hn, strideWires, writeBits_nil]
   · have h0 : 0 < v "dim" := by have := h.control_fit 0 (by omega); omega
     have hwt := cascGateS_ascGate_wellTyped (v "dim") (v "cBase") (v "cStride") (v "tBase")
       (v "tStride") (v "n") h0 h.control_fit h.target_fit (fun i hi ↦ h.separated i i hi hi)
     unfold command
-    rw [superOf_map _ _ _ _ _ _ (fun x _ y _ ↦ IsPairChannel.gateCom _ _ hwt _ _)]
-    apply superOf_congr
+    rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ _ _ _ _ _ (fun x _ y _ ↦ IsPairChannel.gateCom _ _ hwt _ _)]
+    apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
     intro p _
     exact action v h p
 

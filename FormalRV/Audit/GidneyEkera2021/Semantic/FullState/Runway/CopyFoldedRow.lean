@@ -103,13 +103,13 @@ theorem vwPos_value (F : Nat) (c : Ctx) (Be Ge Le Re Ve : SExpr) (bits G L R v :
     _ _ bits G (valN_var _ _ _ "bits" bits rfl) (valN_var _ _ _ "gSep" G rfl) hg
   have hPG := valN_mul _ _ _ _ _ _ _ hpc (x "gSep" G rfl)
   unfold vwPosBody vwPosN
-  refine valN_iteCmp_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl) hPG (fun h1 ↦ ?_) (fun h1 ↦ ?_)
+  refine valN_if_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl) hPG (fun h1 ↦ ?_) (fun h1 ↦ ?_)
   · rw [if_pos h1]
     exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x "R" R rfl)
       (valN_mul _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ (x "v" v rfl) (x "gSep" G rfl) hg)
         (x "pieceLen" L rfl))) (valN_mod _ _ _ _ _ _ _ (x "v" v rfl) (x "gSep" G rfl) hg)
   · rw [if_neg h1]
-    refine valN_iteCmp_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl)
+    refine valN_if_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl)
       (valN_add _ _ _ _ _ _ _ hPG (x "pieceLen" L rfl)) (fun h2 ↦ ?_) (fun h2 ↦ ?_)
     · rw [if_pos h2]
       exact valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x "R" R rfl)
@@ -150,7 +150,7 @@ theorem vwWindow_value (F : Nat) (c : Ctx) (Be Ge Le Re We Ke Ze : SExpr) (bits 
     valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x "k" k rfl fu) (x "wMul" W rfl fu))
       (x "i" i rfl fu)
   refine valN_mul _ _ _ _ _ _ _ ?_ (valN_pow _ _ _ _ _ 2 i (valN_lit _ _ _ _) (x "i" i rfl _))
-  refine valN_iteCmp_lt _ _ _ _ _ _ _ (k * W + i) _ _ (hix _)
+  refine valN_if_lt _ _ _ _ _ _ _ (k * W + i) _ _ (hix _)
     (vwWidth_value (F + 1) ci _ _ _ bits G L hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
       (x "pieceLen" L rfl _)) (fun h ↦ ?_) (fun h ↦ ?_)
   · rw [if_pos h]
@@ -250,10 +250,6 @@ theorem cf_req (F : Nat) (c : Ctx) {dim bits G L R W k addr : Nat}
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ (hc.get "addrBase" addr) _)
       (v _ _ (hc.get "wMul" W) _)) (v _ _ (hc.get "dim" dim) _) Gc.hfit⟩
 
-theorem cf_P (F : Nat) (c : Ctx) (g : Nat → ℂ) (z : Nat) :
-    SExpr.evalF newDefs F ((ampCtx c g).withVar "z" (z : ℂ)) (.var "z") = ((id z : Nat) : ℂ) :=
-  valN_var _ _ _ _ _ (wordVar c g z)
-
 /-- **`geCopyFoldedWindow` FROM ITS OWN GATES.** -/
 theorem cf_parsedCall (F dim bits G L R W k addr : Nat) (c : Ctx)
     (hc : Binds c (cfBinds dim bits G L R W k addr)) (aenv : ArrEnv)
@@ -267,7 +263,7 @@ theorem cf_parsedCall (F dim bits G L R W k addr : Nat) (c : Ctx)
   refine ⟨_, cf_lower F dim bits G L R W k addr aenv env venv, ?_⟩
   apply block_of_pairActionR rwCopy newDefs (F + 7) dim c _ (.var "z") _ id
     (fun z ↦ word dim (xorRegN z addr W (vwWindowN ((bits + G - 1) / G) G L R W k z)))
-    cf_binders cf_assumes cf_ensures (hc.get "dim" dim) (fun g _ z ↦ cf_P _ c g z)
+    cf_binders cf_assumes cf_ensures (hc.get "dim" dim) (fun g _ z ↦ cpc_P _ c g z)
     (fun g hr ↦ by
       have Gc := cf_geom (F + 4) _ (hc.amp g) hr
       exact fullKet_out1 newDefs (F + 7) dim c cfE _ (hc.get "dim" dim) g (fun z ↦
@@ -284,7 +280,7 @@ theorem cf_rowAction (F dim bits G L R W k addr : Nat) (c : Ctx)
     PairAction C id
       (fun z ↦ word dim (xorRegN z addr W (vwWindowN ((bits + G - 1) / G) G L R W k z))) :=
   pairAction_of_blockR rwCopy newDefs (F + 7) dim c C (.var "z") _ _ _ cf_binders cf_assumes
-    cf_ensures (hc.get "dim" dim) (fun g _ z ↦ cf_P _ c g z)
+    cf_ensures (hc.get "dim" dim) (fun g _ z ↦ cpc_P _ c g z)
     (fun g _ ↦ fullKet_out1 newDefs (F + 7) dim c cfE _ (hc.get "dim" dim) g (fun z ↦
       cfE_value F hc Gc.hb Gc.hG g z))
     (fun g _ ↦ fullKet_wires newDefs (F + 7) dim _ cfE (hc.get "dim" dim))

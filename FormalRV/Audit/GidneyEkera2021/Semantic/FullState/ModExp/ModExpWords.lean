@@ -70,7 +70,7 @@ theorem me_get (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (r z : Nat
   have ⟨hwE, hwM, hb, hnwr, hpw, hwz, hze, hec, hcc, hcbd⟩ := G
   refine ⟨?_, ?_, fun m hm ↦ ?_⟩
   · unfold meStN
-    rw [getRegN_setRegN_out (by omega), getRegN_setRegN_same, Nat.mod_mod]
+    rw [getRegN_setRegN_off (by omega), getRegN_setRegN_same, Nat.mod_mod]
   · unfold meStN
     rw [getRegN_setRegN_same, Nat.mod_eq_of_lt]
     rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos bits)]

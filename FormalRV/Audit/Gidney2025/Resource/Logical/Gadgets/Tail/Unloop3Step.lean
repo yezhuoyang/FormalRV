@@ -175,8 +175,8 @@ theorem u3StepCost_of_parts (w e md tv : Nat) (tanf tbar : Nat → Nat) :
       (ppRelCost w +
       (cxCascadeCost w +
       (cxCascadeCost w)))))))))))))))))))))) = u3StepCost w e md tv tanf tbar := by
-  have hlk : 2 * w < 2 ^ (2 * w) := pp_lt_two_pow (2 * w)
-  have hlk2 : w < 2 ^ w := pp_lt_two_pow w
+  have hlk : 2 * w < 2 ^ (2 * w) := (Nat.lt_two_pow_self (n := (2 * w)))
+  have hlk2 : w < 2 ^ w := (Nat.lt_two_pow_self (n := w))
   simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, u3StepCost, cxCascadeCost,
     mxDescCost, compareCost, condAddCost, ppCost, ppRelCost, lookupPPCost,
     cliffPPTotalN, Cost.mk.injEq]

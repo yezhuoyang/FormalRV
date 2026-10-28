@@ -140,7 +140,7 @@ theorem physical_relations {dim A : Nat} (hA : A < dim) (C : Square dim)
     rw [← Matrix.mul_assoc, hc σz]
   refine ⟨?_, ?_, hCA, ?_⟩
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc C, hc σz,
-      Matrix.mul_assoc, hC, Matrix.mul_one, padZ_mul_padZ dim A hA]
+      Matrix.mul_assoc, hC, Matrix.mul_one, pad_u_σz_sq hA]
   · rw [Matrix.mul_assoc, hc σx, ← Matrix.mul_assoc, pad_u_mul_pad_u]
     rw [← Matrix.mul_assoc, pad_u_mul_pad_u, σx_mul_σz_eq_neg,
       pad_u_neg, Matrix.neg_mul]

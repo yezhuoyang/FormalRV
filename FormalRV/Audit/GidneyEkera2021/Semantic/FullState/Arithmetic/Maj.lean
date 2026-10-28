@@ -170,8 +170,6 @@ theorem majE_value (F : Nat) (c : Ctx) (z a b cin : Nat)
       (valN_xor _ _ _ _ _ _ _ (bit _ "a" a va) (bit _ "cin" cin vc))
       (valN_xor _ _ _ _ _ _ _ (bit _ "b" b vb) (bit _ "cin" cin vc)))
 
-theorem bitN_lt (z k : Nat) : bitN z k < 2 := by unfold bitN; split <;> omega
-
 theorem testBit_bitN (z k : Nat) : bitN z k = 1 ↔ z.testBit k = true := by
   unfold bitN; split <;> simp_all
 
@@ -188,25 +186,25 @@ theorem maj_bits (z a b cin : Nat) (hab : a ≠ b) (hac : a ≠ cin) (hbc : b �
   by_cases hqc : q = cin
   · subst hqc
     rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ hm,
-      testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) (Ne.symm hac),
-      testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) (Ne.symm hbc)]
+      testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) (Ne.symm hac),
+      testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) (Ne.symm hbc)]
     cases hA : z.testBit a <;> cases hB : z.testBit b <;> cases hC : z.testBit q <;>
       simp only [bitN, hA, hB, hC] <;> decide
   · rw [FormalRV.Framework.update_neq _ _ _ _ hqc, testBit_xorBitAtN_off _ _ _ _ hm hqc]
     by_cases hqa : q = a
     · subst hqa
       rw [FormalRV.Framework.update_neq _ _ _ _ hab, FormalRV.Framework.update_eq,
-        testBit_xorBitAtN_at _ _ _ (bitN_lt _ _),
-        testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) hab]
+        testBit_xorBitAtN_at _ _ _ (bitN_lt_two _ _),
+        testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hab]
       cases hA : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hA, hC] <;> decide
-    · rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) hqa]
+    · rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hqa]
       by_cases hqb : q = b
       · subst hqb
-        rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ (bitN_lt _ _)]
+        rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ (bitN_lt_two _ _)]
         cases hB : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hB, hC] <;>
           decide
       · rw [FormalRV.Framework.update_neq _ _ _ _ hqb, FormalRV.Framework.update_neq _ _ _ _ hqa,
-          testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) hqb]
+          testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hqb]
 
 /-- The leaf's own gates carry every word pair to its `majWord` pair. -/
 theorem maj_pairAction (dim a b cin : Nat) (G : MGeom dim a b cin) :

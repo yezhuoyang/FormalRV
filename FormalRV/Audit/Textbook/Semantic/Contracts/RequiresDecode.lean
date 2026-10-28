@@ -845,11 +845,11 @@ theorem foldl_testBit_eq_mod (v : Nat) : ∀ m : Nat,
       rw [Nat.mod_pow_succ]
       rcases Nat.mod_two_eq_zero_or_one (v / 2 ^ k) with h | h
       · have hb : Nat.testBit v k = false := by
-          rw [Exercise.Parser.testBit_is_shift_mod]; simp [h]
+          rw [Nat.testBit_eq_decide_div_mod_eq]; simp [h]
         simp only [hb, Bool.false_eq_true, if_false, h]
         omega
       · have hb : Nat.testBit v k = true := by
-          rw [Exercise.Parser.testBit_is_shift_mod]; simp [h]
+          rw [Nat.testBit_eq_decide_div_mod_eq]; simp [h]
         simp only [hb, if_true, h]
         omega
 

@@ -546,8 +546,8 @@ theorem mr_chain (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb
   beta_reduce at s2
   rw [hfin] at s2
   -- the unfold
-  have hρ := c_eval_posSemidef ((List.range nW).foldl (fun a k ↦ Com.useq a (Cm k)) Com.cskip)
-    (c_eval_posSemidef Cf (wordKet_posSemidef dim
+  have hρ := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving ((List.range nW).foldl (fun a k ↦ Com.useq a (Cm k)) Com.cskip) _
+    (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving Cf _ (wordKet_posSemidef dim
       (mrPreN P L pb wb ob az (lwS wE wM) ctrl cb (nW * laM (wE + wM) W)) α))
   rw [s1] at hρ
   have s3 := PairAction.afterImg hu (gapRest_lt hcbd) (fun v hv ↦ (mem_gapRest hcbd v).mp hv)

@@ -116,7 +116,7 @@ theorem family_stage {dim : Nat} {ι : Type} (C : BaseCom dim) (R : List Nat) (S
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [c_eval_finset_sum, GEWordContract.forgetRest_sum', GEWordContract.forgetRest_sum']
   refine Finset.sum_congr rfl (fun y hy ↦ ?_)
-  rw [c_eval_smul, GEWordContract.forgetRest_smul', GEWordContract.forgetRest_smul',
+  rw [c_eval_smul, forgetRest_smul, forgetRest_smul,
     hp x hx y hy]
 
 /-! ### The first loop, through its parsed row -/
@@ -428,7 +428,7 @@ end adm
 
 /-! ### The readout chain and the windows, on the branch invariant -/
 
-open HoareLoop1Coherent (stage_frames brInv_start brInv_congr keyBranch_nil framesIn_of_frames)
+open HoareLoop1Coherent (stage_frames brInv_start keyBranch_nil framesIn_of_frames)
 
 section run
 variable (c : Ctx) (v : String → Nat) (h : Layout v)
@@ -466,7 +466,7 @@ theorem mz_stage (hdl : ∀ x ∈ TS v, ∀ k < v "D", T x (v "dlogBase" + 1 + 3
       rw [mzChain_zero (v "dim") (v "dlogBase" + 1) 3 (mzBase v) (v "D")
         (fun k hk ↦ by omega) (by omega) f g hf hg (v "D") le_rfl]
       simp only [star_one, mul_one, one_smul])
-  exact brInv_congr I1 (nil_lt _) (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (nil_lt _) (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
 
 include hv hTa hTp
 
@@ -600,7 +600,7 @@ theorem window_step (F : Nat) (j : Nat) (hj : j < v "W1") (ρ : DensityMat (v "d
     (fun _ ↦ True) (fun _ _ _ _ ↦ trivial) (fun _ _ _ _ ↦ trivial)
     (HoareLoop1Lowering.copyCommand v j) (fun _ ↦ 1) (fun _ _ _ _ _ ↦ rfl) (copyAct v j)
     (HoareLoop1Coherent.copy_frames v G j hj) (HoareLoop1Coherent.copy_rows v G j hj F c _)
-  have I8 := brInv_congr (amp' := fun _ ↦ a) (lab' := fun _ ↦ T) I7 (nil_lt _)
+  have I8 := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (amp' := fun _ ↦ a) (lab' := fun _ ↦ T) I7 (nil_lt _)
     (fun _ _ _ _ ↦ by simp only [mul_one])
     (fun _ _ x hx q hq ↦ wU_eq v j h hj (T x) (hTa x hx) (hTp x hx) q hq)
   exact I8

@@ -25,8 +25,6 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandMatW bandOverW bandOverW_at bandOverW_off hBandComW
   c_eval_hBandComW bandMatW_on_band_zero sqrt2_half_pow)
 open ResourceProof (gDefs)
-open HoareReadoutContracts (evalF_div_any)
-open HoareQftMeasureValues (evalF_sqrt)
 
 qparmspec_def row from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "scatterBand"
@@ -89,6 +87,9 @@ def wire (A : Nat) (i : Nat) : Nat := A + 1 + 3 * i
 
 noncomputable def spect (dim z : Nat) : BasisFn := writeBits (List.range dim) z (fun _ ↦ false)
 
+theorem spect_at (dim z i : Nat) (hi : i < dim) : spect dim z i = z.testBit i := by
+  unfold spect; rw [writeBits_range, if_pos hi]
+
 noncomputable def lin (dim A M z : Nat) : BasisFn := bandOverW (spect dim z) (wire A) M 0
 
 noncomputable def lout (dim A M z s : Nat) : BasisFn := bandOverW (spect dim z) (wire A) M s
@@ -112,7 +113,7 @@ theorem basis_in (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) (z : Nat) :
   funext q
   by_cases hq : ∃ i, i < M ∧ q = wire A i
   · obtain ⟨i, hi, rfl⟩ := hq
-    rw [foldl_setAtC_mem false _ _ _ ((band_mem A M _).mpr ⟨i, hi, rfl⟩), lin,
+    rw [foldl_setAtBit_mem false _ _ _ ((band_mem A M _).mpr ⟨i, hi, rfl⟩), lin,
       bandOverW_at _ _ _ M i hi (wire_inj A M), Nat.zero_testBit]
   · rw [foldl_setAtC_notMem false _ _ _ (fun q' hq' he ↦ hq (by
       subst he; exact (band_mem A M _).mp hq')), lin,
@@ -187,7 +188,7 @@ theorem vec_out (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
       (.var "z")) = z :=
     valN_toN (valN_var _ _ _ _ _ (by
       rw [lookupVar_withVar_ne' _ _ _ _ (by decide), lookupVar_withVar_shadows]))
-  rw [normE, evalF_div_any, evalF_amp, hzv, evalF_sqrt,
+  rw [normE, evalF_div_any, evalF_amp, hzv, evalF_sqrt_any,
     valN_pow gDefs F _ _ _ 2 M (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hzs.hM), Complex.natCast_re]
   simp [Ctx.withVar, Ctx.lookupAmp]
 

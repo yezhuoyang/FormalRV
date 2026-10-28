@@ -40,8 +40,7 @@ open ResourceProof (gDefs gGadgets gCmpReq)
 open HoareCompareSweep (comparisonPhase compare_family records_as_source_band)
 open HoareCompareSource (sourceCommand source_command_agrees)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (PlacedRow superOf_congr writeBits_ite1 writeBits_ite3 clear_ite1
-  clear_ite3 testBit_div_pow mem_strideWires mem_stride1 mem_stride3 recs_length)
+open HoareConstAddCoherent (PlacedRow writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 
 /-! ## §1 THE ROW -/
 
@@ -178,21 +177,12 @@ theorem lab_rec (off n cb z x k : Nat) (hk : k < n) (hsep : off + (3 * n + 3) �
 
 /-! ### two operand words packed into one family index -/
 
-theorem pack_lt (n a b : Nat) (ha : a < 2 ^ n) (hb : b < 2 ^ n) :
-    a + 2 ^ n * b < 2 ^ (2 * n) := by
-  rw [show 2 * n = n + n by omega, pow_add]
-  nlinarith [Nat.two_pow_pos n]
-
 theorem pack_mod (n a b : Nat) (ha : a < 2 ^ n) : (a + 2 ^ n * b) % 2 ^ n = a := by
   simp [Nat.add_mod, Nat.mod_eq_of_lt ha]
 
 theorem pack_shr (n a b : Nat) (ha : a < 2 ^ n) : (a + 2 ^ n * b) >>> n = b := by
   rw [Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
     Nat.div_eq_of_lt ha, Nat.zero_add]
-
-theorem shr_lt (n x : Nat) (hx : x < 2 ^ (2 * n)) : x >>> n < 2 ^ n := by
-  rw [Nat.shiftRight_eq_div_pow, Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _)]
-  simpa only [show 2 * n = n + n by omega, pow_add] using hx
 
 theorem phase_unit (n a b : Nat) :
     comparisonPhase n a b * star (comparisonPhase n a b) = 1 := by
@@ -219,7 +209,7 @@ theorem channel {ι : Type} (dim off n cb : Nat) (h : LayoutAt dim off n cb)
   rw [source_command_agrees dim off n cb]
   have hc := compare_family dim off n cb h.width h.records_after h.records_fit S α
     (fun i ↦ x i % 2 ^ n) (fun i ↦ x i >>> n) (fun i ↦ lab off n cb (z i) (x i))
-    (fun i hi ↦ ⟨Nat.mod_lt _ (Nat.two_pow_pos _), shr_lt n (x i) (hx i hi),
+    (fun i hi ↦ ⟨Nat.mod_lt _ (Nat.two_pow_pos _), FormalRV.Audit.Gidney2025.HoareCascadeCells.shr_lt n (x i) (hx i hi),
       fun i hi ↦ ⟨lab_read off n cb _ _ i hi, lab_target off n cb _ _ i hi,
         lab_carry off n cb _ _ i hi⟩,
       fun k hk ↦ lab_rec off n cb _ _ k hk hra, lab_flag off n cb _ _⟩)
@@ -451,21 +441,21 @@ theorem output_wires (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim
 theorem input_covers (dim off n cb : Nat) (h : LayoutAt dim off n cb) (q : Nat)
     (hq : q < dim) : q ∈ inputList dim off n cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [inputList, List.mem_append, mem_stride1, mem_stride3, List.mem_singleton]
+  simp only [inputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3, List.mem_singleton]
   omega
 
 /-- the `ensures` names every wire but the record band … -/
 theorem output_covers (dim off n cb : Nat) (h : LayoutAt dim off n cb) (q : Nat)
     (hq : q < dim) (hrec : ¬ (cb ≤ q ∧ q < cb + n)) : q ∈ outputList dim off n cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3, List.mem_singleton]
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3, List.mem_singleton]
   omega
 
 /-- … and no record wire -/
 theorem output_no_record (dim off n cb : Nat) (h : LayoutAt dim off n cb) (q : Nat)
     (hq : q ∈ outputList dim off n cb) : ¬ (cb ≤ q ∧ q < cb + n) := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3, List.mem_singleton] at hq
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3, List.mem_singleton] at hq
   omega
 
 /-! ### the writers, pointwise -/
@@ -658,7 +648,7 @@ theorem source_channel (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c d
     simp only [if_true]
     exact output_basis (F + 1) (contextI c p) dim off n cb (contextI_values c dim off n cb hv p)
       h p.1 p.2 (contextI_z c p) (contextI_x c p) hp.1
-  rw [superOf_congr dim _ _ _ _ hin, superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   have hc := channel dim off n cb h (indices dim n) (coeff c dim n false)
     (fun p ↦ p.1) (fun p ↦ p.2) (fun p hp ↦ ((mem_indices dim n p).mp hp).2)
   rw [hc]
@@ -683,7 +673,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim off
   have key := forgetRest_normalized_mix dim (recs cb n) _
     (records_rest (F + 1) c dim off n cb hv h)
     (PreparedState gDefs (F + 1) c dim { ket := family true })
-  rw [recs_length] at key
+  rw [FormalRV.Audit.Gidney2025.HoareAddNoCarryCoherent.recs_length] at key
   exact key
 
 /-- the amplitude binder does not touch the numeric values -/
@@ -798,7 +788,7 @@ theorem cells_of_placed (F : Nat) (c : Ctx) (dim off n cb : Nat)
   set z := bitWord f dim with hz
   have hzlt : z < 2 ^ dim := bitWord_lt f dim
   set x := a + 2 ^ n * b with hx
-  have hxlt : x < 2 ^ (2 * n) := pack_lt n a b ha hb
+  have hxlt : x < 2 ^ (2 * n) := FormalRV.Audit.Gidney2025.HoareCascadeCells.packed_lt n a b ha hb
   have hm : (z, x) ∈ indices dim n := (mem_indices dim n _).mpr ⟨hzlt, hxlt⟩
   set cc : Ctx := ampCtx c (delta dim (z, x)) with hcc
   have hvc : Values cc dim off n cb := values_amps c dim off n cb hv _

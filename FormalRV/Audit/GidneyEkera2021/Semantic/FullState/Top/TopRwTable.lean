@@ -81,7 +81,7 @@ theorem vwWeight_value (F : Nat) (c : Ctx) (Be Ge Le Ve : SExpr) (bits G L v : N
   have hpc := pcM1_value (F + 1) c' hb hg rfl rfl
   have hPG := valN_mul _ _ _ _ _ _ _ hpc (x "gSep" G rfl)
   unfold vwWeightBody vwWeightN
-  refine valN_iteCmp_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl)
+  refine valN_if_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl)
     (valN_add _ _ _ _ _ _ _ hPG (x "pieceLen" L rfl)) (fun h ↦ ?_) (fun h ↦ ?_)
   · rw [if_pos h]; exact x "v" v rfl
   · rw [if_neg h]
@@ -115,7 +115,7 @@ theorem srcWin_value (F : Nat) (c : Ctx) (args : List SExpr) (bits G L W k y : N
   have hix : ∀ fu, SExpr.evalF newDefs fu ci vwIx = ((k * W + i : Nat) : ℂ) := fun fu ↦
     valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x "k" k rfl fu) (x "wMul" W rfl fu))
       (x "i" i rfl fu)
-  refine valN_iteCmp_lt _ _ _ _ _ _ _ (k * W + i) _ _ (hix _)
+  refine valN_if_lt _ _ _ _ _ _ _ (k * W + i) _ _ (hix _)
     (vwWidth_value F ci _ _ _ bits G L hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
       (x "pieceLen" L rfl _)) (fun h ↦ ?_) (fun h ↦ ?_)
   · rw [if_pos h]

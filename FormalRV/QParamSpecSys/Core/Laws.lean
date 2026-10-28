@@ -2,6 +2,7 @@ import FormalRV.QParamSpecSys.Core.Spec
 import FormalRV.QParamSpecSys.Core.Schedule
 import FormalRV.QParamSpecSys.Core.Bounds
 import FormalRV.Verifier.ProofGate
+import FormalRV.Core.FoldMax
 
 /-!
 # Laws for resolution, resource comparison, sorting and timing windows
@@ -151,25 +152,6 @@ O(n²).  This is the SPECIFICATION of `peakOf`, not a second implementation of i
 def peakSpec (w : SysOp → Nat) (ws : List Window) : Nat :=
   (ws.map (fun x => loadAt w ws x.1)).foldl max 0
 
-/-- A `foldl max` is at least each element it folds over. -/
-theorem le_foldl_max : ∀ (l : List Nat) (a x : Nat), x ∈ l → x ≤ l.foldl max a := by
-  intro l
-  induction l with
-  | nil => intro a x hx; cases hx
-  | cons y ys ih =>
-      intro a x hx
-      rcases List.mem_cons.mp hx with h | h
-      · subst h
-        exact Nat.le_trans (Nat.le_max_right a x) (foldl_max_ge_init ys (max a x))
-      · exact ih (max a y) x h
-where
-  /-- A `foldl max` never drops below its seed. -/
-  foldl_max_ge_init : ∀ (l : List Nat) (a : Nat), a ≤ l.foldl max a := by
-    intro l
-    induction l with
-    | nil => intro a; exact Nat.le_refl a
-    | cons y ys ih => intro a; exact Nat.le_trans (Nat.le_max_left a y) (ih (max a y))
-
 /-- **A NON-EMPTY LIST HAS A MEMBER WHOSE START IS LATEST.** -/
 private theorem exists_max_start : ∀ (a : Window) (as : List Window),
     ∃ x ∈ a :: as, ∀ y ∈ a :: as, y.1 ≤ x.1 := by
@@ -268,7 +250,7 @@ theorem loadAt_le_peakSpec (w : SysOp → Nat) (ws : List Window) (t : Nat) :
       have hmem : loadAt w ws x.1 ∈ ws.map (fun z : Window => loadAt w ws z.1) :=
         List.mem_map.mpr ⟨x, hxws, rfl⟩
       have hle : loadAt w ws x.1 ≤ (ws.map (fun z : Window => loadAt w ws z.1)).foldl max 0 :=
-        le_foldl_max (ws.map (fun z : Window => loadAt w ws z.1)) 0 (loadAt w ws x.1) hmem
+        FormalRV.Core.le_foldl_max (ws.map (fun z : Window => loadAt w ws z.1)) 0 (loadAt w ws x.1) hmem
       exact Nat.le_trans hsum hle
 
 /-! ## §3b. What is not proved.

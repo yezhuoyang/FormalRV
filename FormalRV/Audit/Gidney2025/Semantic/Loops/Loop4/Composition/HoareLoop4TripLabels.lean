@@ -55,7 +55,7 @@ theorem lab0_meets_cells (w : String → Nat) (h : Layout w) (sp : Nat → Bool)
     (hr : r < 2 ^ (w "ell" + 1)) : Meets (stepCellsL w) (lab0 w sp a r) := by
   obtain ⟨har, hra, hrp, hap, hpt, htc, hbd, hpw⟩ := HoareLoop4StepCoherent.seps w h
   intro p hp
-  simp only [stepCellsL, List.mem_append, HoareTailRow.mem_wordCells, mem_zeroBandCells,
+  simp only [stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
     List.mem_map, List.mem_range] at hp
   rcases hp with (((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨t, ht, rfl⟩)

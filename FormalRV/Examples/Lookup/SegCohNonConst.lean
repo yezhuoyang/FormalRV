@@ -11,7 +11,7 @@ whose net data map is the address-selected write `qFun` (`vUgen_basis`, `block_r
 channel `segChanG` with an abstract leaf and word base, whose run is the address-selected word write
 `wordMap` (`segChan_run_gen`, given a realiser family `RealiserFamily`). It shows that at a non-constant
 table the net map is no `CNOT` (`qFun_nonconstant_is_not_a_cnot`), rederives the constant-table theorems
-(`block_run_g_of_gen`, `segChan_run_of_gen`), and instantiates the run at the table `T = [1, 2]` of the
+(`block_run_g`, `segChan_run`), and instantiates the run at the table `T = [1, 2]` of the
 `d = 1` lookup (`segChanG_run_at_nonconstant_table`, `lkupC_is_X_then_segChanG`).
 -/
 
@@ -36,7 +36,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 The interface -/
@@ -589,14 +589,14 @@ theorem segChan_run_gen
       have hv1anc : ∀ j, j < d → BaseUCom.proj (ancB + j) dim false * v1 = v1 := by
         intro j hj
         rw [hv1]
-        refine suppPushg dim _ _ _ ?_ (hanc j (by omega))
+        refine suppPush dim _ _ _ ?_ (hanc j (by omega))
         exact PR_CCXg dim (ancB + j) ct (addrB + d) (ancB + d)
           (by omega) hct hadlt hanlt (by omega) (by omega) (by omega) (by omega)
       have hv1rec : ∀ r ∈ recBand cb d, BaseUCom.proj r dim false * v1 = v1 := by
         intro r hr
         have hrb := recBand_bounds cb d r hr
         rw [hv1]
-        refine suppPushg dim _ _ _ ?_ (hrec r (hmem1 r hr))
+        refine suppPush dim _ _ _ ?_ (hrec r (hmem1 r hr))
         exact PR_CCXg dim r ct (addrB + d) (ancB + d)
           (by omega) hct hadlt hanlt (by omega) (by omega) (by omega) (by omega)
       have hIH1 := ih (ancB + d) cb (wb + 2 ^ d) v1 hQopLo (by omega) hanlt (by omega) hanlt
@@ -626,10 +626,10 @@ theorem segChan_run_gen
       have hv3anc : ∀ j, j < d → BaseUCom.proj (ancB + j) dim false * v3 = v3 := by
         intro j hj
         rw [hv3]
-        refine suppPushg dim _ _ _
+        refine suppPush dim _ _ _
           (PR_CNOTg dim (ancB + j) ct (ancB + d) (by omega) hct hanlt (by omega) (by omega)) ?_
         rw [hv2]
-        refine suppPushg dim _ _ _
+        refine suppPush dim _ _ _
           (hPRQ d (ancB + d) (wb + 2 ^ d) (ancB + j) (by omega) (by omega) hanlt hSanD
             (by omega) (hSanc j (by omega)) (by omega)) ?_
         exact hv1anc j hj
@@ -638,14 +638,14 @@ theorem segChan_run_gen
         intro r hr
         have hrb := recBand_bounds (cb + 2 ^ d - 1) d r hr
         rw [hv3]
-        refine suppPushg dim _ _ _
+        refine suppPush dim _ _ _
           (PR_CNOTg dim r ct (ancB + d) (by omega) hct hanlt (by omega) (by omega)) ?_
         rw [hv2]
-        refine suppPushg dim _ _ _
+        refine suppPush dim _ _ _
           (hPRQ d (ancB + d) (wb + 2 ^ d) r (by omega) (by omega) hanlt hSanD
             (by omega) (hSrec r (hmem2 r hr)) (by omega)) ?_
         rw [hv1]
-        refine suppPushg dim _ _ _ ?_ (hrec r (hmem2 r hr))
+        refine suppPush dim _ _ _ ?_ (hrec r (hmem2 r hr))
         exact PR_CCXg dim r ct (addrB + d) (ancB + d)
           (by omega) hct hadlt hanlt (by omega) (by omega) (by omega) (by omega)
       have hIH2 := ih (ancB + d) (cb + 2 ^ d - 1) wb v3 hQopLo (by omega) hanlt (by omega) hanlt
@@ -855,37 +855,8 @@ theorem vUg_is_vUgen (dim an ct ad tg : Nat) :
       = vUgen dim an ct ad (uc_eval (BaseUCom.CNOT an tg : BaseUCom dim))
           (uc_eval (BaseUCom.CNOT an tg : BaseUCom dim)) := rfl
 
-/-- **`SegCohGeneric.block_run_g`, RE-DERIVED FROM `block_run_gen`.** -/
-theorem block_run_g_of_gen (dim an ct ad tg r : Nat)
-    (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < dim) (hr : r < dim)
-    (h1 : ct ≠ ad) (h2 : ct ≠ an) (h3 : ad ≠ an)
-    (h4 : an ≠ tg) (h5 : ct ≠ tg) (h6 : ad ≠ tg)
-    (hra : r ≠ an) (hrc : r ≠ ct) (hrd : r ≠ ad) (hrt : r ≠ tg)
-    (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
-    (hva : BaseUCom.proj an dim false * v = v)
-    (hvr : BaseUCom.proj r dim false * v = v) :
-    c_eval (blockComg dim an ct ad r) ((vUg dim an ct ad tg * v) * (vUg dim an ct ad tg * v)ᴴ)
-      = (2 : ℂ)⁻¹ • ((uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v)
-            * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v)ᴴ)
-        + (2 : ℂ)⁻¹ • ((uc_eval (BaseUCom.X r : BaseUCom dim)
-              * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v))
-            * (uc_eval (BaseUCom.X r : BaseUCom dim)
-              * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v))ᴴ) := by
-  have hL : CtlOp dim an (uc_eval (BaseUCom.CNOT an tg : BaseUCom dim)) (flipAt tg) :=
-    CtlOp_CNOT dim an tg han htg h4
-  have hbl : Blind (flipAt tg) an := Blind_flipAt tg an h4
-  have hfc : Fixes (flipAt tg) ct := (Blind_flipAt tg ct h5).toFixes
-  have hfa : Fixes (flipAt tg) ad := (Blind_flipAt tg ad h6).toFixes
-  have hfr : Fixes (flipAt tg) r := (Blind_flipAt tg r hrt).toFixes
-  exact block_run_gen dim an ct ad r
-    (uc_eval (BaseUCom.CNOT an tg : BaseUCom dim))
-    (uc_eval (BaseUCom.CNOT an tg : BaseUCom dim))
-    (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim)) (flipAt tg) (flipAt tg)
-    han hct had hr h1 h2 h3 hra hrc hrd hL hL hbl hbl hfc hfc hfa hfa hfr hfr
-    (BasisOp_CNOT dim ct tg ad hct htg h5) v hva hvr
-
 /-- THE PIN: same statement as `SegCohGeneric.block_run_g`, argument for argument. -/
-example : @SegCohGeneric.block_run_g = @block_run_g_of_gen := rfl
+example : @SegCohGeneric.block_run_g = @block_run_g := rfl
 
 theorem segChanG_eq_segChan (dim addrB ancB tg : Nat) :
     ∀ (d ct cb wb : Nat),
@@ -898,42 +869,8 @@ theorem segChanG_eq_segChan (dim addrB ancB tg : Nat) :
         segChanG_eq_segChan dim addrB ancB tg d (ancB + d) cb (wb + 2 ^ d),
         segChanG_eq_segChan dim addrB ancB tg d (ancB + d) (cb + 2 ^ d - 1) wb]
 
-/-- **`SegCohGeneric.segChan_run`, RE-DERIVED FROM `segChan_run_gen`.** -/
-theorem segChan_run_of_gen (dim addrB ancB tg : Nat) (d : Nat) :
-    ∀ (ct cb : Nat) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ),
-      addrB + d ≤ ancB → ancB + d ≤ tg → tg < dim → ancB + d ≤ ct → ct ≠ tg → ct < dim →
-      tg < cb → ct < cb → cb + 2 ^ d ≤ dim + 1 →
-      (∀ j, j < d → BaseUCom.proj (ancB + j) dim false * v = v) →
-      (∀ r ∈ recBand cb d, BaseUCom.proj r dim false * v = v) →
-      c_eval (segChan dim addrB ancB tg d ct cb) (v * vᴴ)
-        = mix dim (recBand cb d)
-            (((2 : ℂ) ^ (2 ^ d - 1))⁻¹ • ((uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v)
-                * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v)ᴴ)) := by
-  intro ct cb v hA hB htg hC hcne hct hRt hRc hRd hanc hrec
-  have key := segChan_run_gen dim addrB ancB
-      (fun c _ => Com.embedU (BaseUCom.CNOT c tg : BaseUCom dim))
-      (fun _ => flipAt tg)
-      (fun _ c _ => uc_eval (BaseUCom.CNOT c tg : BaseUCom dim))
-      (fun w => w ≠ tg)
-      (fun _ w hS => Blind_flipAt tg w hS)
-      (by intro c wb x; exact cEval_embedU_pureg dim (BaseUCom.CNOT c tg) x)
-      (by
-        intro w c wb hw hS hc hSc hwc
-        exact XCov_CNOT dim w c tg hw hc htg hSc hwc hS)
-      d ct cb 0 v
-      (by
-        intro e c wb _ _ hc hS f
-        rw [wordMap_const addrB tg e wb f]
-        exact CtlOp_CNOT dim c tg hc htg hS f)
-      hA (by omega) hC hct hRc hRd hcne
-      (fun j hj => by omega) (fun j hj => by omega)
-      (fun r hr => by have := recBand_bounds cb d r hr; omega)
-      hanc hrec
-  rw [segChanG_eq_segChan dim addrB ancB tg d ct cb 0] at key
-  exact key
-
 /-- THE PIN: same statement as `SegCohGeneric.segChan_run`, argument for argument. -/
-example : @SegCohGeneric.segChan_run = @segChan_run_of_gen := rfl
+example : @SegCohGeneric.segChan_run = @segChan_run := rfl
 
 /-! ### WHAT THE COLLAPSE ACTUALLY NEEDS — the answer to the involutivity question
 
@@ -960,8 +897,6 @@ At the constant table `δ0 = δ1 = flipAt tg` and `qFun` degenerates to `CX(ct,t
 #print axioms wordMap_nonconstant_level_is_not_a_cnot
 #print axioms vUg_is_vUgen
 #print axioms segChanG_eq_segChan
-#print axioms block_run_g_of_gen
-#print axioms segChan_run_of_gen
 
 /-! ## §7 The anti-vacuity witness at a non-constant table
 
@@ -998,39 +933,8 @@ theorem vU2_is_vUgen (n an ct ad t1 t2 : Nat) :
       = vUgen n an ct ad (uc_eval (BaseUCom.CNOT an t1 : BaseUCom n))
           (uc_eval (BaseUCom.CNOT an t2 : BaseUCom n)) := rfl
 
-/-- **`LookupD1Run.block_run` — THE WORKED NON-CONSTANT CASE — RE-DERIVED FROM
-    `block_run_gen`.**  This is the witness that `block_run_gen` is not a dressed-up
-    `block_run_g`: here `δ0 = flipAt t1` and `δ1 = flipAt t2` are DIFFERENT, and the conclusion is
-    `wD`, which §5 proves is not the basis map of any `CNOT`. -/
-theorem block_run_D1_of_gen (n an ct ad t1 t2 r : Nat)
-    (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n) (hr : r < n)
-    (hca : ct ≠ ad) (hcn : ct ≠ an) (hdn : ad ≠ an)
-    (hn1 : an ≠ t1) (hn2 : an ≠ t2) (hc1 : ct ≠ t1) (hc2 : ct ≠ t2)
-    (ha1 : ad ≠ t1) (ha2 : ad ≠ t2) (h12 : t1 ≠ t2)
-    (hra : r ≠ an) (hrc : r ≠ ct) (hrd : r ≠ ad) (hr1 : r ≠ t1) (hr2 : r ≠ t2)
-    (v : Matrix (Fin (2 ^ n)) (Fin 1) ℂ)
-    (hva : BaseUCom.proj an n false * v = v)
-    (hvr : BaseUCom.proj r n false * v = v) :
-    c_eval (LookupD1Run.blockCom n an ct ad r)
-        ((LookupD1Run.vU2 n an ct ad t1 t2 * v) * (LookupD1Run.vU2 n an ct ad t1 t2 * v)ᴴ)
-      = (2 : ℂ)⁻¹ • ((LookupD1Run.wD n ct ad t1 t2 * v) * (LookupD1Run.wD n ct ad t1 t2 * v)ᴴ)
-        + (2 : ℂ)⁻¹ • ((uc_eval (BaseUCom.X r : BaseUCom n) * (LookupD1Run.wD n ct ad t1 t2 * v))
-            * (uc_eval (BaseUCom.X r : BaseUCom n)
-                * (LookupD1Run.wD n ct ad t1 t2 * v))ᴴ) := by
-  exact block_run_gen n an ct ad r
-    (uc_eval (BaseUCom.CNOT an t1 : BaseUCom n))
-    (uc_eval (BaseUCom.CNOT an t2 : BaseUCom n))
-    (LookupD1Run.wD n ct ad t1 t2) (flipAt t1) (flipAt t2)
-    han hct had hr hca hcn hdn hra hrc hrd
-    (CtlOp_CNOT n an t1 han hb1 hn1) (CtlOp_CNOT n an t2 han hb2 hn2)
-    (Blind_flipAt t1 an hn1) (Blind_flipAt t2 an hn2)
-    (Blind_flipAt t1 ct hc1).toFixes (Blind_flipAt t2 ct hc2).toFixes
-    (Blind_flipAt t1 ad ha1).toFixes (Blind_flipAt t2 ad ha2).toFixes
-    (Blind_flipAt t1 r hr1).toFixes (Blind_flipAt t2 r hr2).toFixes
-    (BasisOp_wD n ct ad t1 t2 hct had hb1 hb2 hca hc1 hc2 ha1 ha2 h12) v hva hvr
-
 /-- THE PIN: same statement as `LookupD1Run.block_run`, argument for argument. -/
-example : @LookupD1Run.block_run = @block_run_D1_of_gen := rfl
+example : @LookupD1Run.block_run = @FormalRV.Examples.Lookup.LookupD1Run.block_run := rfl
 
 /-! ### the depth induction, instantiated at `T = [1,2]` -/
 
@@ -1194,7 +1098,6 @@ theorem RealiserFamily_word2 :
 #print axioms dataF_is_qFun
 #print axioms BasisOp_wD
 #print axioms vU2_is_vUgen
-#print axioms block_run_D1_of_gen
 #print axioms segChanG_run_at_nonconstant_table
 #print axioms segChanG_nonconstant_witness_is_nonzero
 #print axioms wordMap_word2_ne_wordMap_const

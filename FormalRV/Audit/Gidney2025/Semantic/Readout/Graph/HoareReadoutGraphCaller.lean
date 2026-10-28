@@ -129,11 +129,11 @@ theorem row_on_graph (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
       intro i hi
       rw [← phase_value v (f i) beta (hw i hi) m.val]
       congr 1
-      apply FormalRV.QParamSpec.Hoare.f_to_vec_congr
+      apply f_to_vec_congr
       intro q hq
       exact output_bits v hg (f i) m.val q hq
     rw [hv]
-  · apply FormalRV.QParamSpec.Hoare.f_to_vec_congr
+  · apply f_to_vec_congr
     intro q hq
     exact (input_bits v hg (f i) beta (hf i hi) (hw i hi) q hq).symm
 
@@ -155,7 +155,7 @@ theorem graphKet_basis (v : String → Nat) (hg : Geometry v) (f : Nat → Bool)
   simp only [graphKet, familyKet, LinearMap.coe_mk, AddHom.coe_mk]
   rw [Finset.sum_eq_single (canonical v f)]
   · simp only [Pi.single_eq_same, one_smul]
-    apply FormalRV.QParamSpec.Hoare.f_to_vec_congr
+    apply f_to_vec_congr
     exact input_bits v hg f beta hf hw
   · intro z hz hne
     simp [Pi.single_eq_of_ne hne]

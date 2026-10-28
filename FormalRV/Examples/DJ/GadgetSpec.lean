@@ -1571,46 +1571,18 @@ The state `minusAt dim c f` (`|−⟩` on wire `c`, `|f⟩` elsewhere) and its g
 
 /-! ### Labels, and the two branches of `minusAt` are distinct -/
 
-/-- `funbool_to_nat` DETERMINES the function on `[0,n)` — the converse of `funbool_to_nat_congr`,
-    which the repo has only in the forward direction. -/
-theorem funbool_to_nat_eq_imp : ∀ (n : Nat) (f g : Nat → Bool),
-    funbool_to_nat n f = funbool_to_nat n g → ∀ i, i < n → f i = g i := by
-  intro n
-  induction n with
-  | zero => intro f g _ i hi; exact absurd hi (Nat.not_lt_zero i)
-  | succ k ih =>
-      intro f g h i hi
-      rw [funbool_to_nat_succ, funbool_to_nat_succ] at h
-      have hk : f k = g k := by
-        cases hf : f k <;> cases hg : g k <;> rw [hf, hg] at h <;> simp at h ⊢ <;> omega
-      have hrest : funbool_to_nat k f = funbool_to_nat k g := by
-        rw [hk] at h
-        cases hg : g k <;> rw [hg] at h <;> simp at h <;> omega
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | heq
-      · exact ih f g hrest i hlt
-      · subst heq; exact hk
-
 theorem funbool_to_nat_update_ne (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
     funbool_to_nat dim (update f c false) ≠ funbool_to_nat dim (update f c true) := by
   intro h
-  have hc' := funbool_to_nat_eq_imp dim _ _ h c hc
+  have hc' := funbool_to_nat_agree dim _ _ h c hc
   rw [update_eq, update_eq] at hc'
   exact Bool.noConfusion hc'
-
-theorem sqrt2_half_sq : (Real.sqrt 2 / 2 : ℂ) * (Real.sqrt 2 / 2 : ℂ) = 1 / 2 := by
-  have hsq : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-    norm_num
-  field_simp
-  linear_combination hsq
-
-theorem star_sqrt2_half : star (Real.sqrt 2 / 2 : ℂ) = (Real.sqrt 2 / 2 : ℂ) := by simp
 
 /-- **THE `|−⟩` STATE CARRIES UNIT WEIGHT.**  ∀ `dim`, ∀ wire, ∀ surrounding assignment. -/
 theorem trace_minusAt (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
     Matrix.trace (minusAt dim c f * (minusAt dim c f)ᴴ) = 1 := by
   rw [minusAt, trace_two_term _ _ _ _ (funbool_to_nat_update_ne dim c hc f),
-    star_mul', star_sqrt2_half, show star (-1 : ℂ) = -1 from by simp]
+    star_mul', FormalRV.Shor.MeasuredANDUncompute.star_sqrt2_half, show star (-1 : ℂ) = -1 from by simp]
   ring_nf
   rw [show ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 from by
     rw [sq]; exact_mod_cast (by
@@ -1661,7 +1633,7 @@ theorem minusProj_minusAt (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
     minusProj c dim * minusAt dim c f = minusAt dim c f := by
   have hcoef : (Real.sqrt 2 / 2 : ℂ) * (1 * (Real.sqrt 2 / 2 : ℂ))
       + (-1 : ℂ) * (Real.sqrt 2 / 2 : ℂ) * ((-1 : ℂ) * (Real.sqrt 2 / 2 : ℂ)) = 1 := by
-    have h := sqrt2_half_sq
+    have h := sqrt2_div2_sq
     linear_combination 2 * h
   conv_lhs => rw [minusAt]
   rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
@@ -1840,9 +1812,7 @@ theorem probAllRecordsZero_minusAt (dim rec c n : Nat) (hc : c < dim)
 
 theorem ovPsi_eq_minusAt : ovPsi = minusAt 4 1 (fun _ => false) := rfl
 
-#verify_clean FormalRV.Examples.DJ.Spec.funbool_to_nat_eq_imp
 #verify_clean FormalRV.Examples.DJ.Spec.funbool_to_nat_update_ne
-#verify_clean FormalRV.Examples.DJ.Spec.sqrt2_half_sq
 #verify_clean FormalRV.Examples.DJ.Spec.trace_minusAt
 #verify_clean FormalRV.Examples.DJ.Spec.proj_minusAt
 #verify_clean FormalRV.Examples.DJ.Spec.minusProj_f_to_vec
@@ -2182,10 +2152,6 @@ theorem c_eval_foldl_conj {dim : Nat} (cell : Nat → BaseCom dim) (mat : Nat �
         BaseCom.c_eval_useq, ih, h k, prodAsc_succ, Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-- A conjugation channel on a pure state stays pure. -/
-theorem conj_pure {dim : Nat} (M : Square dim) (ψ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    M * (ψ * ψᴴ) * Mᴴ = (M * ψ) * (M * ψ)ᴴ := conj_outer_product M ψ
-
 /-! ### The three elaborated bands, lowered EQUATIONALLY -/
 
 /-- The `H` band, over an **ARBITRARY** gadget environment.
@@ -2498,13 +2464,13 @@ theorem dj_channel_lowered (dim : Nat) (env : VarEnv) (rb : Nat)
   set Xn := uc_eval (BaseUCom.X (djN env) : BaseUCom dim) with hXn
   set Hn := uc_eval (BaseUCom.H (djN env) : BaseUCom dim) with hHn
   rw [show pureOf dim (fun _ => false) = v0 * v0ᴴ from rfl,
-    hHB (v0 * v0ᴴ), conj_pure B v0,
-    conj_pure Xn (B * v0),
-    conj_pure Hn (Xn * (B * v0)),
+    hHB (v0 * v0ᴴ), conj_outer_product B v0,
+    conj_outer_product Xn (B * v0),
+    conj_outer_product Hn (Xn * (B * v0)),
     hOR ((Hn * (Xn * (B * v0))) * (Hn * (Xn * (B * v0)))ᴴ),
-    conj_pure O (Hn * (Xn * (B * v0))),
+    conj_outer_product O (Hn * (Xn * (B * v0))),
     hHB ((O * (Hn * (Xn * (B * v0)))) * (O * (Hn * (Xn * (B * v0))))ᴴ),
-    conj_pure B (O * (Hn * (Xn * (B * v0)))),
+    conj_outer_product B (O * (Hn * (Xn * (B * v0)))),
     dj_front_vector dim (djN env) (djA env) hnlt]
   -- THE RECORD BAND IS CLEAR WHEN THE READOUT STARTS, and it has to be SAID.  The state
   -- reaching the band is `minusAt dim n (bandAssign a (fun _ => false) n)`, and `bandAssign` only
@@ -2587,7 +2553,6 @@ theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
 #verify_clean FormalRV.Examples.DJ.Spec.recBand_minusAt
 #verify_clean FormalRV.QParamSpec.lower_unrollAsc_eq
 #verify_clean FormalRV.Examples.DJ.Spec.c_eval_foldl_conj
-#verify_clean FormalRV.Examples.DJ.Spec.conj_pure
 #verify_clean FormalRV.Examples.DJ.Spec.hBand_lower_eq
 #verify_clean FormalRV.Examples.DJ.Spec.djOracle_lower_eq
 #verify_clean FormalRV.Examples.DJ.Spec.recordBand_lower_eq
@@ -2624,7 +2589,7 @@ theorem trace_half (dim : Nat) (g : Nat → Bool) :
     Matrix.trace_smul, smul_eq_mul, smul_eq_mul,
     show Matrix.trace (f_to_vec dim g * (f_to_vec dim g)ᴴ) = 1 from
       FormalRV.Shor.ProgramAdapters.CircBornRail.trace_pureOf dim g,
-    star_sqrt2_half, mul_one, sqrt2_half_sq]
+    FormalRV.Shor.MeasuredANDUncompute.star_sqrt2_half, mul_one, sqrt2_div2_sq]
 
 /-- **DISCHARGED — `DJObligations.A_holds`.**  All three clauses, ∀ `dim`, ∀ `env`. -/
 theorem dj_A_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) : dj_A dim env := by
@@ -2982,7 +2947,6 @@ def djObligations_of_depth_eq
            else popCountBelow (djN env) (djA env) + 5)) : DJObligations :=
   djObligations_of_R_depth (dj_R_depth_of_depth_eq h)
 
-#verify_clean FormalRV.Examples.DJ.Spec.dj_R_depth_sups
 
 
 /-! ### §12.9 THE ASAP SCHEDULER — the three load-bearing band lemmas

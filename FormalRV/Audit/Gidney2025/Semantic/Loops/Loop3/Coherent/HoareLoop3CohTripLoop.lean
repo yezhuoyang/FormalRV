@@ -166,7 +166,7 @@ theorem start_inv (a : Idx → ℂ) (rho : DensityMat (v "dim"))
   have hnil : recW v 0 0 = [] := by simp [recW, tripsW, slotsW]
   refine ⟨?_, ?_⟩
   · rw [hnil]
-    refine I.congr' (fun w hw ↦ absurd hw List.not_mem_nil) (fun m _ x _ ↦ ?_)
+    refine brInv_congr I (fun w hw ↦ absurd hw List.not_mem_nil) (fun m _ x _ ↦ ?_)
       (fun m _ x _ q hq ↦ (start_labels F c v hv h aenv ht T hT hold m x.1 x.2 q hq).symm)
     simp [tripAmp, ampAt, phaseAt]
   · intro w hw

@@ -61,11 +61,6 @@ qparmspec_defs mmGD from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
 /-! ## §2 The loop cells -/
 
-/-- `finalCxCascade`'s cell: a bare `CX` at two index expressions. -/
-abbrev fccCell : Circ :=
-  Circ.CX (GExpr.mul (GExpr.lit 3) (GExpr.var "i"))
-    (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "i")) (GExpr.lit 1))
-
 /-- `gidneyForwardProp`'s cell: the compile-time branch `if i ≠ 0`. -/
 abbrev gfpCell : Circ :=
   Circ.ite (GPred.nonzero (GExpr.var "i"))
@@ -129,7 +124,8 @@ theorem fcc_cost (N F : Nat) (env : List (String × Nat)) :
       = some { t := 0, toff := 0, cliff := N, rot := 0, meas := 0 } := by
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] (F+6) (("i", 0+k) :: env)
-            fccCell) N).costN? 0 env [] = _
+            (Circ.CX (GExpr.mul (GExpr.lit 3) (GExpr.var "i"))
+              (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "i")) (GExpr.lit 1)))) N).costN? 0 env [] = _
   rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
   simp
 

@@ -231,6 +231,30 @@ noncomputable def superOf (dim : Nat) {ι : Type} (S : Finset ι) (α : ι → �
     (F : ι → (Nat → Bool)) : DensityMat dim :=
   ∑ x ∈ S, ∑ y ∈ S, (α x * star (α y)) • outerOf dim (F x) (F y)
 
+theorem superOf_congr {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
+    (F G : ι → Nat → Bool) (h : ∀ i ∈ S, F i = G i) : superOf dim S α F = superOf dim S α G := by
+  unfold superOf
+  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
+  rw [h x hx, h y hy]
+
+theorem superOf_map {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
+    (C : BaseCom dim) (π : (Nat → Bool) → Nat → Bool)
+    (h : ∀ x ∈ S, ∀ y ∈ S,
+      c_eval C (outerOf dim (F x) (F y)) = outerOf dim (π (F x)) (π (F y))) :
+    c_eval C (superOf dim S α F) = superOf dim S α (fun x ↦ π (F x)) := by
+  unfold superOf
+  rw [c_eval_finset_sum]
+  refine Finset.sum_congr rfl (fun x hx ↦ ?_)
+  rw [c_eval_finset_sum]
+  refine Finset.sum_congr rfl (fun y hy ↦ ?_)
+  rw [c_eval_smul, h x hx y hy]
+
+theorem superOf_congr_amp {ι : Type} (dim : Nat) (S : Finset ι) (α β : ι → ℂ)
+    (F : ι → Nat → Bool) (h : ∀ i ∈ S, α i = β i) : superOf dim S α F = superOf dim S β F := by
+  unfold superOf
+  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
+  rw [h x hx, h y hy]
+
 /-- At a single label the superposition IS the pure state, so `superOf` is not some other object.
     -/
 theorem superOf_singleton (dim : Nat) {ι : Type} [DecidableEq ι] (x : ι) (F : ι → (Nat → Bool)) :

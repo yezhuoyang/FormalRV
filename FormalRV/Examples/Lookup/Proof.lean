@@ -405,4 +405,9 @@ theorem lkLookup_and_lkCoh_require_one_le_d :
 #print axioms lkSeg_requires_has_no_lower_bound_on_d
 #print axioms lkLookup_and_lkCoh_require_one_le_d
 
+/-- the lookup's position band: `W` wires from `posBase` at stride `posStride`. -/
+def posBand : Band :=
+  Band.strided .q (.var "posBase")
+    (.add (.var "posBase") (.mul (.var "posStride") (.var "W"))) (.var "posStride")
+
 end FormalRV.Examples.Lookup

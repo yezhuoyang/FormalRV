@@ -47,7 +47,7 @@ theorem rounds_extra (F : Nat) (c : Ctx) (v : String → Nat)
   have lit (n : Nat) := valN_lit l3Defs fl c n
   have hW2 : 2 ≤ v "W3a" := le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "W3a") hW
   have hfl2 : fl = (fl - 2) + 2 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
@@ -70,7 +70,7 @@ theorem rounds_p_two (F : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨-, -, -, -, -, e4, -, -, -⟩ := hr
   set fl := roundFuel F v with hfl
   have hfl2 : fl = (fl - 2) + 2 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
@@ -91,9 +91,9 @@ theorem rs_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
   have hp1 : 1 < T.pr (w "i") := by have := rounds_p_two _ cc w hv T hTa hr; omega
   set G := rsFuel F w - 1 with hGdef
   have hG : rsFuel F w = G + 1 := by
-    rw [hGdef]; unfold rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   intro ρ hρ
   rw [rs_assumes] at hρ
   rw [rs_ensures]

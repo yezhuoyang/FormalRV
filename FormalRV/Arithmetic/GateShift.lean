@@ -132,43 +132,4 @@ theorem is_fresh_toUCom_shiftGate_below {dim : Nat} (b q : Nat) (h0 : 0 < q) (hq
         (by omega) (by omega) (by omega)
   | seq g₁ g₂ ih₁ ih₂ => exact ⟨ih₁, ih₂⟩
 
-/-- **Input locality.**  A `dim`-well-typed gate's action on every qubit `< dim` depends ONLY on the
-    input restricted to `[0, dim)` — it never reads or writes outside its declared register.  Proven
-    by induction over the `Gate` IR, using that `WellTyped` bounds every qubit index by `dim`.  This is
-    what lets a circuit placed in a wider register (the CFS multi-register fold) be reasoned about from
-    its own block alone, even though the surrounding qubits hold other registers' data. -/
-theorem applyNat_congr_lt (dim : Nat) :
-    ∀ (g : Gate), Gate.WellTyped dim g → ∀ (f f' : Nat → Bool),
-      (∀ p, p < dim → f p = f' p) → ∀ q, q < dim → Gate.applyNat g f q = Gate.applyNat g f' q := by
-  intro g
-  induction g with
-  | I => intro _ f f' hff q hq; exact hff q hq
-  | X a =>
-      intro hwt f f' hff q hq
-      have ha : a < dim := hwt
-      simp only [Gate.applyNat, update_apply]
-      by_cases h : q = a
-      · rw [if_pos h, if_pos h, hff a ha]
-      · rw [if_neg h, if_neg h]; exact hff q hq
-  | CX a b =>
-      intro hwt f f' hff q hq
-      obtain ⟨ha, hb, _⟩ := hwt
-      simp only [Gate.applyNat, update_apply]
-      by_cases h : q = b
-      · rw [if_pos h, if_pos h, hff b hb, hff a ha]
-      · rw [if_neg h, if_neg h]; exact hff q hq
-  | CCX a b c =>
-      intro hwt f f' hff q hq
-      obtain ⟨ha, hb, hc, _, _, _⟩ := hwt
-      simp only [Gate.applyNat, update_apply]
-      by_cases h : q = c
-      · rw [if_pos h, if_pos h, hff c hc, hff a ha, hff b hb]
-      · rw [if_neg h, if_neg h]; exact hff q hq
-  | seq g₁ g₂ ih₁ ih₂ =>
-      intro hwt f f' hff q hq
-      obtain ⟨hwt1, hwt2⟩ := hwt
-      simp only [Gate.applyNat]
-      exact ih₂ hwt2 (Gate.applyNat g₁ f) (Gate.applyNat g₁ f')
-        (fun p hp => ih₁ hwt1 f f' hff p hp) q hq
-
 end FormalRV.Arithmetic

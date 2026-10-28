@@ -42,7 +42,7 @@ theorem trace_outerOf_indicator (dim : Nat) (f g : Nat → Bool) :
       = if funbool_to_nat dim f = funbool_to_nat dim g then (1 : ℂ) else 0 := by
   by_cases h : funbool_to_nat dim f = funbool_to_nat dim g
   · rw [if_pos h]
-    -- `f_to_vec` is DEFINED through `funbool_to_nat` (see `f_to_vec_congr`'s own proof), so
+    -- `f_to_vec` is DEFINED through `funbool_to_nat` (see `FormalRV.Framework.f_to_vec_congr`'s own proof), so
     --   equal indices give equal vectors by unfolding — no basis-equiv lemma needed, and in
     --   particular not `f_to_vec_eq_basis_funboolEquiv`, which is OUTSIDE this lane's closure.
     have hv : f_to_vec dim g = f_to_vec dim f := by

@@ -43,7 +43,7 @@ theorem family_trace (dim W base stride cb : Nat)
       unfold phase
       apply Finset.prod_congr rfl
       intro k hk
-      rw [FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim (f x) (f y) he
+      rw [funbool_to_nat_agree dim (f x) (f y) he
         (base + stride * k) (hdata k (Finset.mem_range.mp hk))]
     simp only [if_pos he, mul_one, hphase, StarMul.star_mul, phase_star]
     calc

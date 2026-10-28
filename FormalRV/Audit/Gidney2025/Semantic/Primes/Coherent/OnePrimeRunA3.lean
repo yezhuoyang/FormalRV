@@ -90,7 +90,7 @@ theorem run3 (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 v)
         (oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2 0 0)
         (fun q _ hZ ↦ l3_zero v (w3v TB v) h R3 x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2 q hZ)
       exact ⟨(Finset.mem_product.mp hA.1).2, fun q hq ↦ hA.2 q hq⟩)
-  refine HoareLoop1Coherent.brInv_congr I3 (fun x hx ↦ by
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I3 (fun x hx ↦ by
       rw [List.nil_append] at hx; exact G3.given_dim x hx)
     (fun M _ x _ ↦ ?_) (fun M _ x _ q hq ↦ ?_)
   · simp only [List.length_nil, pow_zero, Nat.div_one]

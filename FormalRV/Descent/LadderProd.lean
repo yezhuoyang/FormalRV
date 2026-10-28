@@ -182,11 +182,6 @@ theorem norm_uc_eval_controlled_Rz_le_one {dim : ℕ} (q t : ℕ)
 `rfl` below, NOT assumed), and `compileLadder c rs = rs.foldr (seq ∘ compileRot c) SKIP`.  So the
 ladder's matrix is the product of the per-rotation matrices in REVERSED list order. -/
 
-/-- SQIR sequencing is right-to-left matrix multiplication.  Stated (and proved by `rfl`) so the
-orientation of everything below is on the record rather than assumed. -/
-theorem uc_eval_seq {dim : ℕ} (a b : BaseUCom dim) :
-    (uc_eval (UCom.seq a b) : Square dim) = uc_eval b * uc_eval a := rfl
-
 /-- **(C2) THE LADDER IS A PRODUCT.**  The compiled cutoff-`c` ladder's matrix semantics is the
 `List.prod` of its per-rotation matrices, taken over the REVERSED rotation list (SQIR sequences
 left-to-right, matrices compose right-to-left).
@@ -352,7 +347,6 @@ theorem drop_error_hypotheses_witness :
 #verify_clean FormalRV.Descent.LadderProd.uc_eval_controlled_Rz_diagonal
 #verify_clean FormalRV.Descent.LadderProd.norm_uc_eval_controlled_Rz_sub_one
 #verify_clean FormalRV.Descent.LadderProd.norm_uc_eval_controlled_Rz_le_one
-#verify_clean FormalRV.Descent.LadderProd.uc_eval_seq
 #verify_clean FormalRV.Descent.LadderProd.uc_eval_compileLadder_prod
 #verify_clean FormalRV.Descent.LadderProd.uc_eval_compileLadder_prod'
 #verify_clean FormalRV.Descent.LadderProd.norm_uc_eval_compileRot_le_one

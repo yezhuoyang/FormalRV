@@ -96,21 +96,12 @@ theorem cw_norm (p : Idx) : cw p * star (cw p) = 1 / 512 := by
 
 /-! ## The reset lands the sites in `|0⟩` on every input -/
 
-theorem suppAt_proj_self {k : Nat} (b : Bool) (σ : DensityMat dim) :
-    SuppAt dim k b (BaseUCom.proj k dim b * σ * BaseUCom.proj k dim b) := by
-  show BaseUCom.proj k dim b * (BaseUCom.proj k dim b * σ * BaseUCom.proj k dim b) *
-    BaseUCom.proj k dim b = _
-  rw [show BaseUCom.proj k dim b * (BaseUCom.proj k dim b * σ * BaseUCom.proj k dim b) *
-      BaseUCom.proj k dim b = (BaseUCom.proj k dim b * BaseUCom.proj k dim b) * σ *
-      (BaseUCom.proj k dim b * BaseUCom.proj k dim b) by simp only [Matrix.mul_assoc],
-    BaseUCom.proj_mul_proj]
-
 theorem cleanOne_lands {r : Nat} (hr : r < dim) (σ : DensityMat dim) :
     SuppAt dim r false
       (c_eval (Com.meas r (Com.embedU (BaseUCom.X r)) Com.cskip : BaseCom dim) σ) := by
   rw [c_eval_meas_X]
-  exact suppAt_add (suppAt_flip (b := true) hr (suppAt_proj_self true σ))
-    (suppAt_proj_self false σ)
+  exact suppAt_add (suppAt_flip (b := true) hr (suppAt_of_proj _ _ true σ))
+    (suppAt_of_proj _ _ false σ)
 
 theorem cleanCom_lands {rx ry rz : Nat} (hx : rx < dim) (hy : ry < dim) (hz : rz < dim)
     (hxy : rx ≠ ry) (hxz : rx ≠ rz) (hyz : ry ≠ rz) (σ : DensityMat dim) :

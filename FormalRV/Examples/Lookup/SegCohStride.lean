@@ -13,7 +13,7 @@ arbitrary `posStride` the strided data map `xorStride`, the realiser `QopS`, the
 consumes (`lkSegResidualGen_holds_at_an_arbitrary_stride`), the `unaryQROMSegCoh` row
 (`lkSeg_row_at_an_arbitrary_stride`), all three rows (`all_three_rows_at_an_arbitrary_stride`) and the
 `lookup` row against `lkProgC`'s own lowering. The controls show that it reproves the `posStride = 1` result
-(`general_separated_layout_via_the_stride_assembly`) and that `0 < posStride` is needed. It then proves both
+(`FormalRV.Examples.Lookup.SegCohGenLayout.lkSeg_row_at_a_general_separated_layout_holds`) and that `0 < posStride` is needed. It then proves both
 leaf facts for every positive stride (`leafActsStrided_holds`, `leafXCovStrided_holds`), so
 `all_three_rows_at_an_arbitrary_positive_stride` and `lookup_row_at_an_arbitrary_positive_stride` carry
 no assumed piece, and instantiates the rows at `posStride = 2` on a gapped layout with a non-constant table.
@@ -40,27 +40,18 @@ open FormalRV.Examples.Lookup.RealiserGeneric
 open FormalRV.Examples.Lookup.SegCohAssemble
 open FormalRV.Examples.Lookup.SegCohInclusion
 open FormalRV.QParamSpec.BasisRail (strideWires strideWires_length writeBits_stride_at
-  writeBits_stride_off)
+  writeBits_stride_off
+  mem_strideWires mem_strideWires_at mem_stride1 foldl_setAtBit_mem)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §0a The strided position band — vocabulary, off `Corpus/Rail.lean` §11 -/
-
-theorem mem_strideWires (posB posS W w : Nat) :
-    w ∈ strideWires posB posS W ↔ ∃ m, m < W ∧ w = posB + posS * m := by
-  simp only [strideWires, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨m, hm, rfl⟩; exact ⟨m, hm, rfl⟩
-  · rintro ⟨m, hm, rfl⟩; exact ⟨m, hm, rfl⟩
-
-theorem mem_strideWires_at (posB posS W m : Nat) (hm : m < W) :
-    posB + posS * m ∈ strideWires posB posS W := (mem_strideWires posB posS W _).mpr ⟨m, hm, rfl⟩
 
 /-- at a POSITIVE stride every named position wire is below `posB + posS*W`.  FALSE at
     `posS = 0`, where the band is the single wire `posB` and `posB + 0*W = posB`. -/
@@ -389,7 +380,7 @@ theorem s_anc_wires :
     which at `posS = 1` is `bandOf posB W`.  `0 < posS` is needed for the CELL COUNT. -/
 theorem s_pos_wires (hps : 0 < posS) :
     Band.wires lkDefs 64 (sCK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g j)
-        SegCohD2Run.posBand
+        posBand
       = strideWires posB posS W :=
   gen_pos_wires _ posB posS W hps (s_posBase ..) (s_posStride ..) (s_W ..)
 
@@ -452,7 +443,7 @@ theorem s_wrapW_basis (hps : 0 < posS) (e : SExpr) (i : Nat) :
     simp [sBasisAt]
   · rw [writeBits_bandOf_miss ct 1 ju i _ (by omega)]
     by_cases hanc : ancB ≤ i ∧ i < ancB + d
-    · rw [foldConst_mem false (bandOf ancB d) _ i ((mem_bandOf ancB d i).mpr hanc)]
+    · rw [foldl_setAtBit_mem false (bandOf ancB d) _ i ((mem_bandOf ancB d i).mpr hanc)]
       simp only [sBasisAt, if_neg hct, if_pos hanc]
     · rw [foldConst_notMem false (bandOf ancB d) _ i
         (fun hm => hanc ((mem_bandOf ancB d i).mp hm))]
@@ -925,13 +916,6 @@ SATISFIABLE and §3–§8 are not vacuous.  §9c: the whole assembly SUBSUMES `S
 reproves `SegCohAssemble.lkSeg_row_at_a_general_separated_layout` verbatim.  §9d: it FIRES at
 `posStride = 2`, at a gapped layout, against a non-constant table. -/
 
-theorem mem_strideWires_one (posB W w : Nat) :
-    w ∈ strideWires posB 1 W ↔ (posB ≤ w ∧ w < posB + W) := by
-  rw [mem_strideWires]
-  constructor
-  · rintro ⟨m, hm, rfl⟩; omega
-  · intro h; exact ⟨w - posB, by omega, by omega⟩
-
 theorem strideBit_one_iff (posB W z w : Nat) :
     strideBit posB 1 W z w = true ↔ ((posB ≤ w ∧ w < posB + W) ∧ Nat.testBit z (w - posB)) := by
   rw [strideBit_eq_true]
@@ -950,7 +934,7 @@ theorem leafActsStrided_at_stride_one (dim W posB sl ss : Nat) :
     rw [htgt m hm]; omega
   have hpos' : posB + W ≤ dim := by omega
   have hne' : ¬(posB ≤ ctl ∧ ctl < posB + W) :=
-    fun h => hne ((mem_strideWires_one posB W ctl).mpr h)
+    fun h => hne ((FormalRV.QParamSpec.BasisRail.mem_stride1 posB W ctl).mpr h)
   rw [leafMatG_basis dim W posB 1 sl ss ctl z hctl hpos' hne' htgt' W le_rfl f]
   refine f_to_vec_congr dim _ _ (fun i _ => ?_)
   by_cases h : (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB)
@@ -966,25 +950,10 @@ theorem leafXCovStrided_at_stride_one (dim W posB sl ss : Nat) :
   have htgt' : ∀ m, m < W → leafTgt posB 1 sl ss m = posB + m := fun m hm => by
     rw [htgt m hm]; omega
   exact XCov_leafComG dim W posB 1 sl ss (by omega) htgt' w ct' z hw
-    (fun h => hS ((mem_strideWires_one posB W w).mpr h)) hct
-    (fun h => hSc ((mem_strideWires_one posB W ct').mpr h)) hne W le_rfl
+    (fun h => hS ((FormalRV.QParamSpec.BasisRail.mem_stride1 posB W w).mpr h)) hct
+    (fun h => hSc ((FormalRV.QParamSpec.BasisRail.mem_stride1 posB W ct').mpr h)) hne W le_rfl
 
 /-! ### §9c The assembly subsumes `SegCohGenLayout` -/
-
-/-- **THE STRIDE ASSEMBLY REPROVES `SegCohAssemble`'s RESIDUAL VERBATIM.**  So §7 is a
-    strict generalisation of `SegCohGenLayout.lkSeg_row_at_a_general_separated_layout_holds`, not a
-    differently-shaped statement that happens to compile. -/
-theorem general_separated_layout_via_the_stride_assembly :
-    SegCohAssemble.lkSeg_row_at_a_general_separated_layout := by
-  intro extra d W addrB ancB posB sl ss ct base tOff cb dim tv tf htf hW _hW1
-    haa hap hpc hcc hcd htgt C hC
-  have htgt' : ∀ m, m < W → leafTgt posB 1 sl ss m = posB + 1 * m := fun m hm => by
-    rw [htgt m hm]; omega
-  have hpc' : posB + 1 * W ≤ ct := by omega
-  exact lkSeg_row_at_an_arbitrary_stride extra d W addrB ancB posB 1 sl ss ct base tOff cb dim
-    tv tf htf hW (leafActsStrided_at_stride_one dim W posB sl ss)
-    (leafXCovStrided_at_stride_one dim W posB sl ss) (by norm_num)
-    haa hap hpc' hcc hcd htgt' C hC
 
 /-! ### §9d Anti-vacuity — the assembly fires off the contiguous point
 
@@ -1065,7 +1034,7 @@ theorem at_posStride_zero_the_ensures_names_no_position_wire
     (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ)
     (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) :
     Band.wires lkDefs 64 (sCK d W addrB ancB posB 0 sl ss ct base tOff cb dim tf jy ju g j)
-        SegCohD2Run.posBand = []
+        posBand = []
       ∧ leafTgt posB 0 W 0 0 = posB := by
   refine ⟨gen_pos_wires_zero _ posB W (s_posBase ..) (s_posStride ..) (s_W ..), ?_⟩
   show posB + 0 * (0 / W) + 0 * (0 % W) = posB
@@ -1340,7 +1309,6 @@ theorem the_stride_two_elaboration_is_not_the_stride_one_one :
 #print axioms lookup_row_at_an_arbitrary_stride_against_its_own_lowering
 #print axioms leafActsStrided_at_stride_one
 #print axioms leafXCovStrided_at_stride_one
-#print axioms general_separated_layout_via_the_stride_assembly
 #print axioms all_three_rows_at_posStride_two
 #print axioms lkSeg_row_at_posStride_two_and_nonzero_offsets
 

@@ -105,13 +105,9 @@ theorem gat_ctrlH (env : VarEnv) (off : Nat) (cw q : GExpr) :
     (gat_crz gs ae dim env off cw q (.lit 0))).seq
     (((((r 1).seq h).seq (((r 0).seq (r 1)).seq (r 2))).seq h).seq ((r 0).seq (r 1)))
 
-theorem uc_eval_H (t : Nat) : uc_eval (BaseUCom.H t : BaseUCom dim) = pad_u dim t hMatrix := by
-  show pad_u dim t (rotation (Real.pi / 2) 0 Real.pi) = _
-  rw [rotation_H]
-
 theorem comMat_eR (k t : Nat) : comMat (eR k t : BaseCom dim) = pad_u dim t (Rk k) := rfl
 
-theorem comMat_eH (t : Nat) : comMat (eH t : BaseCom dim) = pad_u dim t hMatrix := uc_eval_H t
+theorem comMat_eH (t : Nat) : comMat (eH t : BaseCom dim) = pad_u dim t hMatrix := uc_eval_H_eq dim t
 
 theorem comMat_negCom (t : Nat) : comMat (negCom t : BaseCom dim) = pad_u dim t Uneg := by
   simp only [negCom, comMat_useq, comMat_eR, comMat_eH, pad_u_mul_pad_u, Uneg, Matrix.mul_assoc]

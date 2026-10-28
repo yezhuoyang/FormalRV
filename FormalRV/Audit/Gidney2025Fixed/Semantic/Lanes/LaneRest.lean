@@ -45,7 +45,7 @@ theorem brInv_widen {dim : Nat} {ι : Type} {W R X B : List Nat} {S : Finset ι}
     BrInv W (X ++ B) S amp lab rho := by
   have e (σ : DensityMat dim) :
       forgetRest dim (X ++ B) σ = forgetRest dim X (forgetRest dim (R ++ B) σ) := by
-    rw [forgetRest_append dim X B, forgetRest_append dim R B, GEWordContract.forgetRest_comm dim X B,
+    rw [forgetRest_append dim X B, forgetRest_append dim R B, FormalRV.QParamSpec.Hoare.forget_comm dim X B,
       forgetRest_absorb_subset dim R X hRX hR]
   exact ⟨I.pos, I.cl, fun m hm ↦ by rw [e, e, I.br m hm], I.key⟩
 
@@ -214,7 +214,7 @@ theorem lane_rest (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat) (k : Nat) (hk
       C.hb5 C.hT5 C.hr5 C.c6 C.hv6 C.hr6)
     (fun x hx ↦ (restRecs_reg TB (L.vr R k t) N C.hp C.F2 C.F5 C.F6 aenv tb C.c2 C.hv2 C.hr2 C.cc5
         C.hv5 C.ht5 C.hb5 C.hT5 C.hr5 C.c6 C.hv6 C.hr6 x hx).2)
-  refine HoareLoop1Coherent.brInv_congr I2 hW (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 hW (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, he, hd⟩ := hT x hx
   rw [words_mlab L LG R t RG _ k hk _ _ _ _ jv hy (he1 _ he)]
   exact rOut_mlab L LG R t RG _ TB k hk _ _ _ _ jv hd q hq

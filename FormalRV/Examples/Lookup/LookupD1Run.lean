@@ -37,7 +37,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §0 THE HELPERS SHARED WITH `SegCohD2Run` — inlined so this file's import closure is
@@ -535,10 +535,6 @@ theorem lkup_run (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
 
 /-! ## §J THE SPEC — the two writers, off the parse -/
 
-noncomputable def posBandL : Band :=
-  Band.strided .q (.var "posBase")
-    (.add (.var "posBase") (.mul (.var "posStride") (.var "W"))) (.var "posStride")
-
 /-- the `assumes` and the `ensures` differ in TWO places — the pos value AND the ctl bit
     (`|0⟩` vs `|1⟩`, the program's leading `X(ctlW)`).  Both are parameters here. -/
 noncomputable def wrapWL (e : SExpr) (b : Bool) : Writer :=
@@ -547,7 +543,7 @@ noncomputable def wrapWL (e : SExpr) (b : Bool) : Writer :=
       (Writer.tensor
         (Writer.ketE (.var "k")
           (Band.range .q (.var "addrBase") (.add (.var "addrBase") (.var "d"))))
-        (Writer.ketE e posBandL))
+        (Writer.ketE e posBand))
       (Writer.ketConst false
         (Band.range .q (.var "ancBase") (.add (.var "ancBase") (.var "d")))))
     (Writer.ketConst b (Band.one .q (.var "ctlW")))
@@ -615,7 +611,7 @@ theorem wrapWL_at (e : SExpr) (b : Bool) (jy : Nat) (g : ℕ → ℂ) (j : Nat) 
          else if i = 3 then Nat.testBit (toN (SExpr.evalF lkDefs 64 (cKL jy g j) e)) 1
          else if i = 4 then b
          else false) := by
-  simp [wrapWL, posBandL, basisOf, cKL, ctxAtL, ctxL, Ctx.withVar, Band.wires,
+  simp [wrapWL, posBand, basisOf, cKL, ctxAtL, ctxL, Ctx.withVar, Band.wires,
     SExpr.evalF, Ctx.lookupVar, toN, toI, writeBits, setAt,
     List.range_succ, List.range_zero, List.zipIdx_nil, List.zipIdx_cons,
     List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil, List.append_nil]

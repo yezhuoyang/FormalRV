@@ -24,7 +24,6 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
-open HoareConstAddCoherent (mem_strideWires)
 open HoareUnloop3RoundLowering (ventBase)
 open ReadoutGraphSupport (Meets)
 
@@ -235,7 +234,7 @@ theorem round_stages (cmdA cmdV cmdS cmdB : BaseCom (v "dim"))
     have hw (u : Nat → Bool) : f_to_vec (v "dim") u = GEWordContract.word (v "dim")
         (bitWord u (v "dim")) := by
       unfold GEWordContract.word
-      exact FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun q hq ↦ (testBit_bitWord u _ q hq).symm)
+      exact f_to_vec_congr _ _ _ (fun q hq ↦ (testBit_bitWord u _ q hq).symm)
     unfold outerOf
     rw [hw f, hw g]
     exact rS _ _ (bitWord_lt _ _) (bitWord_lt _ _)

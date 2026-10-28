@@ -160,14 +160,6 @@ qparmspec_def sInitG from
 
 /-! ### Context lookups -/
 
-/-- `x + y*v`, the affine wire every band clause names -/
-theorem aff_value (de : DefEnv) (fuel : Nat) (c : Ctx) (x y v : String) (X Y V : Nat)
-    (hx : c.lookupVar x = (X : ℂ)) (hy : c.lookupVar y = (Y : ℂ)) (hv : c.lookupVar v = (V : ℂ)) :
-    SExpr.evalF de fuel c ((SExpr.var x).add ((SExpr.var y).mul (SExpr.var v)))
-      = ((X + Y * V : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ X (Y * V) (valN_var _ _ _ _ _ hx)
-    (valN_mul _ _ _ _ _ Y V (valN_var _ _ _ _ _ hy) (valN_var _ _ _ _ _ hv))
-
 /-- a parsed `∀ i < N . ∀ j < M . A ≠ B` clause, read as a Lean fact -/
 theorem disj_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (N M A B : SExpr) (n m : Nat)
     (a b : Nat → Nat)
@@ -223,7 +215,7 @@ theorem tgt_value (F : Nat) (c : Ctx) (ta ts k : Nat) (hta : c.lookupVar "ta" = 
       = ((2 ^ (ta + ts * k) : Nat) : ℂ) :=
   valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
     (aff_value _ _ _ _ _ _ ta ts k (lk_ne _ (by decide) hta) (lk_ne _ (by decide) hts)
-      (lk_top _ _ _))
+      (lookupVar_withVar_shadows _ _ _))
 
 theorem bitAt_value (F : Nat) (c : Ctx) (x y : String) (z X Y k : Nat)
     (hx : "k" ≠ x) (hy : "k" ≠ y)
@@ -234,7 +226,7 @@ theorem bitAt_value (F : Nat) (c : Ctx) (x y : String) (z X Y k : Nat)
       = ((bitN z (X + Y * k) : Nat) : ℂ) :=
   bit_value_gen cxNewDefs new_bit_lookup F _ _ _ z (X + Y * k)
     (valN_var _ _ _ _ _ (lk_ne _ (by decide) hz))
-    (aff_value _ _ _ _ _ _ X Y k (lk_ne _ hx hX) (lk_ne _ hy hY) (lk_top _ _ _))
+    (aff_value _ _ _ _ _ _ X Y k (lk_ne _ hx hX) (lk_ne _ hy hY) (lookupVar_withVar_shadows _ _ _))
 
 theorem xBody_value (F : Nat) (c : Ctx) (m z ta ts : Nat)
     (hm : toN (c.lookupVar "m") = m) (hz : c.lookupVar "z" = (z : ℂ))
@@ -341,7 +333,7 @@ theorem row_at (b : SpecBlock) (fu dim : Nat) (c : Ctx) (G : Gate) (E : SExpr)
       PairAction (gateCom dim G) id (fun z ↦ word dim (w z))) :
     Block b cxNewDefs fu c dim (gateCom dim G) :=
   block_of_pairAction b cxNewDefs fu dim c _ (.var "z") E id w hbind hA hE hd
-    (fun _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) hQ hact
+    (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) hQ hact
 
 theorem lk_amp {c : Ctx} {s : String} {y : ℂ} (a : Nat → ℂ) (h : c.lookupVar s = y) :
     (ampCtx c a).lookupVar s = y := h
@@ -370,7 +362,7 @@ theorem notB_block (F dim n qb st : Nat) (c : Ctx) (hd : c.lookupVar "dim" = (di
     have hst := lk_amp a hst
     exact xWord_value F _ _ _ _ _ n z qb st
       (toN_var (lk_ne _ (by decide) hn))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
   · intro a hreq
     have hd := lk_amp a hd
@@ -405,7 +397,7 @@ theorem initP_block (F dim n qa qb st : Nat) (c : Ctx) (hd : c.lookupVar "dim" =
     have hst := lk_amp a hst
     exact cxWord_value F _ _ _ _ _ _ _ n z qa st qb st
       (toN_var (lk_ne _ (by decide) hn))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
   · intro a hreq
@@ -425,10 +417,10 @@ theorem initP_block (F dim n qa qb st : Nat) (c : Ctx) (hd : c.lookupVar "dim" =
       (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
       (fun i j ↦ aff_value _ _ _ _ _ _ qa st i
         (lk_ne _ (by decide) (lk_ne _ (by decide) hqa))
-        (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _)))
+        (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
       (fun i j ↦ aff_value _ _ _ _ _ _ qb st j
         (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-        (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_top _ _ _)) h3
+        (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lookupVar_withVar_shadows _ _ _)) h3
     have fa := stride_fit hst0 (le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qa st n hqa hst hn)
       (valN_var _ _ _ _ _ hd) h4)
     have fb := stride_fit hst0 (le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn)
@@ -454,7 +446,7 @@ theorem sumIn_block (F dim n qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim" =
     have hqz := lk_amp a hqz
     exact cxWord_value F _ _ _ _ _ _ _ n z qz 1 qb st
       (toN_var (lk_ne _ (by decide) hn))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (valN_lit _ _ _ _)
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
   · intro a hreq
@@ -474,10 +466,10 @@ theorem sumIn_block (F dim n qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim" =
       (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
       (fun i j ↦ aff_value _ _ _ _ _ _ qb st i
         (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-        (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _)))
+        (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
       (fun i j ↦ valN_add _ _ _ _ _ qz j
         (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqz)))
-        (valN_var _ _ _ _ _ (lk_top _ _ _))) h3
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h3
     have fb := stride_fit hst0 (le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn)
       (valN_var _ _ _ _ _ hd) h4)
     have fz : qz + n ≤ dim := le_of_holds _ _ _ _ _ _ _
@@ -510,7 +502,7 @@ theorem initG_block (F dim n qa qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim
     have hqz := lk_amp a hqz
     exact ccxWord_value F _ _ _ _ _ _ _ _ _ n z qa st qb st (qz + 1) 1
       (toN_var (lk_ne _ (by decide) hn))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_add _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (valN_lit _ _ _ _))
@@ -535,14 +527,14 @@ theorem initG_block (F dim n qa qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim
         (((SExpr.var "qz").add (.var "j")).add (.lit 1)) = ((qz + j + 1 : Nat) : ℂ) :=
       fun i j ↦ valN_add _ _ _ _ _ (qz + j) 1
         (valN_add _ _ _ _ _ qz j (valN_var _ _ _ _ _ (lkij "qz" qz i j (by decide) (by decide) hqz))
-          (valN_var _ _ _ _ _ (lk_top _ _ _))) (valN_lit _ _ _ _)
+          (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (valN_lit _ _ _ _)
     have ai : ∀ (s : String) (v : Nat), "i" ≠ s → "j" ≠ s →
         (ampCtx c a).lookupVar s = (v : ℂ) →
         ∀ i j : Nat, SExpr.evalF cxNewDefs (F + 2)
           (((ampCtx c a).withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
           ((SExpr.var s).add ((SExpr.var "st").mul (.var "i"))) = ((v + st * i : Nat) : ℂ) :=
       fun s v hsi hsj h i j ↦ aff_value _ _ _ _ _ _ v st i (lkij s v i j hsi hsj h)
-        (lkij "st" st i j (by decide) (by decide) hst) (lk_ne _ (by decide) (lk_top _ _ _))
+        (lkij "st" st i j (by decide) (by decide) hst) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
     have hN := valN_var cxNewDefs (F + 2) (ampCtx c a) "n" n hn
     have hM : ∀ i : Nat, SExpr.evalF cxNewDefs (F + 2) ((ampCtx c a).withVar "i" (i : ℂ))
         (.var "n") = (n : ℂ) := fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
@@ -553,7 +545,7 @@ theorem initG_block (F dim n qa qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim
       (fun i ↦ qa + st * i) (fun j ↦ qb + st * j) hN hM
       (ai "qa" qa (by decide) (by decide) hqa)
       (fun i j ↦ aff_value _ _ _ _ _ _ qb st j (lkij "qb" qb i j (by decide) (by decide) hqb)
-        (lkij "st" st i j (by decide) (by decide) hst) (lk_top _ _ _)) h3
+        (lkij "st" st i j (by decide) (by decide) hst) (lookupVar_withVar_shadows _ _ _)) h3
     have daz : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qz + j + 1 :=
       disj_of_holds _ _ (ampCtx c a) (.var "n") (.var "n")
       ((SExpr.var "qa").add ((SExpr.var "st").mul (.var "i")))
@@ -1061,7 +1053,7 @@ theorem tree_disj (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
       ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar s = (v : ℂ) :=
     fun s v i j hi hj h ↦ lk_ne _ hj (lk_ne _ hi h)
   have li : ∀ i j : Nat, ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "i" = (i : ℂ) :=
-    fun i j ↦ lk_ne _ (by decide) (lk_top _ _ _)
+    fun i j ↦ lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
   have bi : ∀ (s : String) (v : Nat), "i" ≠ s → "j" ≠ s → c.lookupVar s = (v : ℂ) →
       ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         ((V s).add ((V "st").mul (V "i"))) = ((v + st * i : Nat) : ℂ) :=
@@ -1071,7 +1063,7 @@ theorem tree_disj (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
       ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         ((V s).add (V "j")) = ((v + j : Nat) : ℂ) :=
     fun s v hsi hsj h i j ↦ valN_add _ _ _ _ _ v j (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   have hN : SExpr.evalF cxNewDefs F c (V "n") = (n : ℂ) := valN_var _ _ _ _ _ hn
   have hN1 : SExpr.evalF cxNewDefs F c ((V "n").add (L 1)) = ((n + 1 : Nat) : ℂ) :=
     valN_add _ _ _ _ _ n 1 hN (valN_lit _ _ _ _)
@@ -1111,7 +1103,7 @@ theorem pLevel_block (F dim n qb st qx s : Nat) (c : Ctx) (h1 : 1 ≤ s)
     exact pLevelWord_value F _ _ _ _ _ _ _ n qb st qx s z h1
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqx))
-      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs)) (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · intro a hreq
     have hd := lk_amp a hd
     have hn := lk_amp a hn
@@ -1126,10 +1118,10 @@ theorem pLevel_block (F dim n qb st qx s : Nat) (c : Ctx) (h1 : 1 ≤ s)
       disj_of_holds _ _ (ampCtx c a) _ _ _ _ n n (fun i ↦ qb + st * i) (fun j ↦ qx + j)
         (valN_var _ _ _ _ _ hn) (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
         (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-          (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _)))
+          (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
         (fun i j ↦ valN_add _ _ _ _ _ qx j
           (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
-          (valN_var _ _ _ _ _ (lk_top _ _ _))) h4
+          (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h4
     have fb := stride_fit hst0 (le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn)
       (valN_var _ _ _ _ _ hd) h5)
     have fx : qx + n ≤ dim := le_of_holds _ _ _ _ _ _ _
@@ -1158,7 +1150,7 @@ theorem gLevel_block (F dim n qb st qz qx s : Nat) (c : Ctx) (h1 : 1 ≤ s)
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqx)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · intro a hreq
     have hd := lk_amp a hd
     have hn := lk_amp a hn
@@ -1204,7 +1196,7 @@ theorem cLevel_block (F dim n qb st qz qx s : Nat) (c : Ctx)
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqx)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · intro a hreq
     have hd := lk_amp a hd
     have hn := lk_amp a hn

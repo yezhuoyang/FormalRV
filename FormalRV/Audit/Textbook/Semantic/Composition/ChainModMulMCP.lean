@@ -746,7 +746,7 @@ theorem modMulMCP_from_chain_gate (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     specTriple shModMulMCPReq shDefs (F+(bits+2)) c dim
       (gateCom dim (modmult_MCP_gate bits N a ainv)) := by
   have hwtS : Gate.WellTyped dim (modmult_inplace_shifted bits N a ainv) :=
-    gate_wellTyped_mono (dim := bits + (3*bits+3))
+    Gate.WellTyped.mono (dim := bits + (3*bits+3))
       (Gate.shift_wellTyped
         (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _)))
       (by omega)
@@ -776,7 +776,7 @@ theorem modMulMCP_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
   have hwtI : Gate.WellTyped dim (gateShift (0 + bits)
       (modmult_inplace_candidate bits N a ainv)) := by
     rw [gateShift_eq_shift, Nat.zero_add]
-    refine gate_wellTyped_mono (dim := bits + (3*bits+3)) ?_ (by omega)
+    refine Gate.WellTyped.mono (dim := bits + (3*bits+3)) ?_ (by omega)
     exact Gate.shift_wellTyped
       (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
   obtain ⟨e', he'⟩ : ∃ e', (FormalRV.QParam.elabAt shGadgets [] (G+24) env

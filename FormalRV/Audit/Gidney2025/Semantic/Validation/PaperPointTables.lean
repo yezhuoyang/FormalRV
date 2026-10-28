@@ -56,10 +56,7 @@ open FormalRV.Audit.Gidney2025.HoareLoop3Values (lookup3c_app_value lookup3a_app
 open FormalRV.Audit.Gidney2025.HoareContributionValues
   (windowContribution windowContribution_le lookup4_app_value modInv_app_value)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
-open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_self lv_withVar_ne ev_pow
-  natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and
-  val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c
-  cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
+open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_ne natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
 open FormalRV.Shor.Witness.RSA2048Residue (primes gens dwT primes_bounds)
 
 /-! ## §1  The point and the instance tables -/

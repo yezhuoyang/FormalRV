@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLookupWriters HoareLookupContract
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 open HoareCascadeConsume (superOf_congr_on)
 open ResourceProof (gDefs)
 open LookupPP AnfFold
@@ -82,7 +82,7 @@ theorem prepared_family (fresh : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   simp_rw [member_value fresh F cc v hv' h tanf ht']
   rw [superOf_reindex (v "dim") S (indices v) α _ (familyLabel fresh v tanf)
     canon hcan (fun _ _ ↦ rfl)]
-  apply superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
   change fiberAmp v S α canon (encode v p) = _
   exact fiberAmp_encode v S α canon hcan p hp

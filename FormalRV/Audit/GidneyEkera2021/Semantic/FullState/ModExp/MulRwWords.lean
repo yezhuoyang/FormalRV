@@ -295,7 +295,7 @@ theorem rm_chain (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl 
     (fun z hz ↦ ⟨rm_lt0 G hz, rm_adm0 G z⟩) (fun z _ q hq ↦ by
       have := hR0 q hq
       simp (disch := omega) only [testBit_setRegN_in, Nat.zero_testBit])
-  have hρ0 := c_eval_posSemidef C0 (wordKet_posSemidef dim
+  have hρ0 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C0 _ (wordKet_posSemidef dim
     (mrPreN P L pb wb ob az (lwS wE wM) ctrl cb (2 * nW * laM (wE + wM) W)) α)
   have s1 := h1.afterS (fun x ↦ mrPreN P L pb wb ob az (lwS wE wM) ctrl
       (cb + nW * laM (wE + wM) W) (nW * laM (wE + wM) W) x = x)

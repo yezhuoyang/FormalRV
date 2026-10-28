@@ -10,7 +10,7 @@ control wire, the table offsets, the record base, the dimension and a Nat-valued
 lowering. It works in the general context `gCtx`, proves the record-band inclusion `RecBandSubRest` from
 the separation hypotheses (`recBandSubRest_of_separated`), runs the depth-`d` channel (`g_segChanG_run`) and
 discharges the residual (`gResidual_holds`). The packed-layout rows and the `d = 2` row follow from it
-(`packed_row_via_general_layout`, `unaryQROMSegCoh_row_at_d2_via_general_layout`), it is instantiated at a
+(`packed_row_via_general_layout`, `FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2`), it is instantiated at a
 gapped layout with a non-constant table (`row_at_a_gapped_layout_and_a_nonconstant_table`), and
 `all_three_rows_at_a_general_separated_layout` gives all three `Lookup.prog` rows, the `lookup` row at
 `base = tOff = 0`.
@@ -41,7 +41,7 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 THE GENERAL CONTEXT — `segCtxGen` at `posStride = 1`, with the block's binders bound -/
@@ -134,9 +134,9 @@ theorem g_anc_wires :
 
 theorem g_pos_wires :
     Band.wires lkDefs 64 (gCK d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g j)
-        SegCohD2Run.posBand
+        posBand
       = bandOf posB W := by
-  simp only [SegCohD2Run.posBand, Band.wires, SExpr.evalF, g_posBase, g_posStride, g_W,
+  simp only [posBand, Band.wires, SExpr.evalF, g_posBase, g_posStride, g_W,
     cast_mul, cast_add, toN_natCast, bandOf]
   simp [q_ne_c]
 
@@ -270,7 +270,7 @@ theorem g_wrapW_basis (e : SExpr) (i : Nat) :
     simp [gBasisAt]
   · rw [writeBits_bandOf_miss ct 1 ju i _ (by omega)]
     by_cases hanc : ancB ≤ i ∧ i < ancB + d
-    · rw [foldConst_mem false (bandOf ancB d) _ i ((mem_bandOf ancB d i).mpr hanc)]
+    · rw [FormalRV.QParamSpec.BasisRail.foldl_setAtBit_mem false (bandOf ancB d) _ i ((mem_bandOf ancB d i).mpr hanc)]
       simp only [gBasisAt, if_neg hct, if_pos hanc]
     · rw [foldConst_notMem false (bandOf ancB d) _ i
         (fun hm => hanc ((mem_bandOf ancB d i).mp hm))]
@@ -733,13 +733,6 @@ theorem packed_row_via_general_layout (extra : VarEnv) (d W : Nat) (tf : ℕ →
   general_layout_implies_the_packed_rows lkSeg_row_at_a_general_separated_layout_holds
     extra d W tf tv htf hW hW1 C hC
 
-/-- **CONTROL — THE GENERAL ROW REPROVES THE SHIPPED `d = 2` POINT, AGAINST THE REAL `lkSegC`.**
-    `toBaseCom` is a function, so the `C` it produces at the corpus point IS `SegCohD2.lkSegC`. -/
-theorem unaryQROMSegCoh_row_at_d2_via_general_layout :
-    specTriple lkSegReq lkDefs 64 ctx2 10 SegCohD2.lkSegC :=
-  packed_row_via_general_layout [] 2 2 (fun _ => ((1:Nat):ℂ)) (fun _ => 1) (fun _ => rfl)
-    (by norm_num) (by norm_num) SegCohD2.lkSegC SegCohD2.lkSegC_is_the_lowering
-
 /-! ### §8a Anti-vacuity — the whole hypothesis bundle has a model off the packed point
 
 `d = 1`, `W = 2`, `addrBase = 0`, `ancBase = 2`, `posBase = 5`, `posStride = 1`, `segLen = 2`,
@@ -779,7 +772,6 @@ theorem row_at_a_gapped_layout_and_a_nonconstant_table :
   interval_cases m <;> rfl
 
 #print axioms packed_row_via_general_layout
-#print axioms unaryQROMSegCoh_row_at_d2_via_general_layout
 #print axioms the_gapped_layout_is_not_the_packed_one
 #print axioms the_gapped_layout_reads_a_nonconstant_slice
 #print axioms row_at_a_gapped_layout_and_a_nonconstant_table

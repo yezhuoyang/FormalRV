@@ -25,7 +25,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells triple_of_blockAt)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
@@ -140,7 +140,7 @@ theorem lookup_mem (v : String → Nat) (h : Layout v) (t cb' : Nat)
   cases fresh
   · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned,
       Bool.false_eq_true, if_false, List.append_nil, List.mem_append, strideWires,
-      List.mem_range, addrC, rail0, ppZ, mem_wordCells, mem_zeroBandCells, lkv_a, lkv_W,
+      List.mem_range, addrC, rail0, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, lkv_a, lkv_W,
       lkv_posBase, lkv_posStride, lkv_addrBase, lkv_ppBase, Nat.one_mul, false_and, or_false]
     constructor
     · rintro ⟨q, ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩), rfl⟩
@@ -152,7 +152,7 @@ theorem lookup_mem (v : String → Nat) (h : Layout v) (t cb' : Nat)
       · exact ⟨_, Or.inl (Or.inr ⟨i, hi, rfl⟩), by rw [hP i hi]⟩
       · exact ⟨_, Or.inr ⟨i, hi, rfl⟩, by rw [hZ _ (by omega)]⟩
   · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned, if_true,
-      List.mem_append, strideWires, List.mem_range, addrC, rail0, ppZ, mem_wordCells,
+      List.mem_append, strideWires, List.mem_range, addrC, rail0, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, lkv_a, lkv_W, lkv_posBase, lkv_posStride, lkv_addrBase, lkv_ppBase,
       lkv_cb, HoareLookupWriters.records, lkRecords, Nat.one_mul, true_and]
     constructor
@@ -365,7 +365,7 @@ theorem cmp_values (c : Ctx) (v : String → Nat) :
 theorem helper_split (v : String → Nat) (r0 r1 : Nat) (p : Nat × Bool) :
     p ∈ helper v r0 r1 ↔ p ∈ rail0 v r0 ∨ p ∈ rail1 v r1 ∨ p ∈ carryZ v := by
   simp only [helper, HoareAddNoCarry.dataCellsAt, HoareAddNoCarry.dataCells, HoareAddNoCarry.rail,
-    rail0, rail1, carryZ, mem_wordCells, List.mem_map, List.mem_append, List.mem_range,
+    rail0, rail1, carryZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, List.mem_map, List.mem_append, List.mem_range,
     Nat.zero_testBit]
   constructor
   · rintro ⟨q, ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩), rfl⟩
@@ -413,15 +413,15 @@ theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
     apply HoareCompareCoherent.lab_of_facts _ _ _ _ a b ha f
     · intro i hi
       exact hm (v "helpBase" + 3 * i, a.testBit i) (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
     · intro i hi
       have := hm (v "helpBase" + 1 + 3 * i, b.testBit i) (List.mem_append_left _
         (List.mem_append_left _ (List.mem_append_right _
-          ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
+          ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
       simpa only [show v "helpBase" + 1 + 3 * i = v "helpBase" + (3 * i + 1) by omega] using this
     · intro i hi
       have := hm (v "helpBase" + 2 + 3 * i, (0 : Nat).testBit i) (List.mem_append_left _
-        (List.mem_append_right _ ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
+        (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
       simpa only [show v "helpBase" + 2 + 3 * i = v "helpBase" + (3 * i + 2) by omega,
         Nat.zero_testBit] using this
     · have := hm (flag v, false) (List.mem_append_right _ List.mem_cons_self)
@@ -430,11 +430,11 @@ theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
       exact hf (records v + 3 * v "ell" + 3 + k, false) (List.mem_append_right _
         ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
   · intro p hp
-    simp only [rail0, rail1, carryZ, flagC, List.mem_append, mem_wordCells,
+    simp only [rail0, rail1, carryZ, flagC, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       List.mem_singleton] at hp
     rcases hp with ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | rfl <;> dsimp only <;> omega
   · intro z _ p hp
-    simp only [rail0, rail1, carryZ, flagC, List.mem_append, mem_wordCells,
+    simp only [rail0, rail1, carryZ, flagC, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       List.mem_singleton] at hp
     rcases hp with ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | rfl
     · exact HoareCompareCoherent.lab_rail0 _ _ _ z a b ha i hi
@@ -658,7 +658,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
       intro m p hp' q hq
       have hq' := hrs q hq
       simp only [L, List.mem_append, rail0, carryZ, recSub, recMx1,
-        mem_wordCells, mem_zeroBandCells] at hp'
+        FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
       rcases hp' with ((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩ <;>
         dsimp only <;> omega)
     (by
@@ -667,7 +667,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
       intro x hx hxword p hp'
       have hx' := hl x hx
       simp only [L, List.mem_append, rail0, carryZ, recSub, recMx1,
-        mem_wordCells, mem_zeroBandCells] at hp'
+        FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
       rcases hp' with ((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩
       · have hw := hx'.2.2.2 k hk
         change _ = (table (ewWord (v "addrBase") (2 * v "w3") (lab x))).testBit k at hw
@@ -684,7 +684,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro k hk
       have hf := hz _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_right _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
       simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hf
     · intro k hk
       exact hz _ (List.mem_append_left _ (List.mem_append_right _
@@ -693,7 +693,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
       exact hz _ (List.mem_append_right _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
     · intro k hk
       exact hz _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
   exact ⟨conv i hcorr.1, conv j hcorr.2⟩
 
 #verify_clean mx_input_of_marginal

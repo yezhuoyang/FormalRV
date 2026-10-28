@@ -360,7 +360,7 @@ theorem vent_family (aenv : ArrEnv) (m : Nat) {ι : Type} (S : Finset ι) (β : 
   | zero =>
     intro _
     show superOf (v "dim") S β _ = _
-    refine superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
+    refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
     simp
   | succ n ih =>
     intro hn
@@ -373,7 +373,7 @@ theorem vent_family (aenv : ArrEnv) (m : Nat) {ι : Type} (S : Finset ι) (β : 
       cif_phase_superOf (v "dim") S _ _ (mxBase v j + n) (by rw [mxBase_eq]; omega)
         (zRow v j aenv n) (zph v (arrAt aenv "Tanf") j n) (zRow_pair v aenv G j n)
         (m.testBit n) (fun x hx ↦ hF x hx n (by omega))]
-    refine superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
+    refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
     dsimp only
     rw [Finset.prod_range_succ, mul_assoc]
 
@@ -421,7 +421,7 @@ theorem vent_rows (aenv : ArrEnv) (R B : List Nat) :
           (fun z ↦ if z then g else f)
       unfold ventCommand
       rw [e]
-      refine superOf_congr_amp _ _ _ _ _ (fun z _ ↦ ?_)
+      refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun z _ ↦ ?_)
       cases z
       · simp only [Bool.false_eq_true, if_false]
         rw [hphi f hkf]

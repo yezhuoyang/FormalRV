@@ -63,7 +63,7 @@ theorem phaseBits_value (G : Nat) (c : Ctx) (A1 A2 A3 A4 A5 A6 A7 : SExpr)
     have hv : ∀ (s : String) (x : Nat), c'.lookupVar s = (x : ℂ) → s ≠ "i" → ∀ fu,
         SExpr.evalF newDefs fu (c'.withVar "i" (i : ℂ)) (.var s) = (x : ℂ) :=
       fun s x h hs fu ↦ vr s x (lk_ne _ (Ne.symm hs) h) fu
-    have hi := vr "i" i (lk_top _ _ _)
+    have hi := vr "i" i (lookupVar_withVar_shadows _ _ _)
     have hkL := hv "kL" kL rfl (by decide)
     have hW := hv "W" W rfl (by decide)
     exact valN_mul _ _ _ _ _ _ _
@@ -184,8 +184,8 @@ theorem upp_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss kL kH pl ph tv cb : Nat}
     have hcm := hb _ "m" hc (by decide) (i : ℂ)
     have hcn := hb _ "n" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lk_top _ _ _
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
     have h := h4 i (by rw [hW]; exact hi) j
       (by rw [valN_toN (v _ _ _ (hcm.get "W" W) _)]; exact hj)
       (holds_ne _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij)
@@ -194,29 +194,29 @@ theorem upp_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss kL kH pl ph tv cb : Nat}
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "m" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h5 m (by rw [hW]; exact hm) S
       (by rw [valN_toN (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _)
         (v _ _ _ (hcm.get "kL" kL) _))]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm S hS
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "m" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h6 m (by rw [hW]; exact hm) S
       (by rw [valN_toN (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _)
         (v _ _ _ (hcm.get "kH" kH) _))]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
-    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcm (lk_top _ _ _))
+    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "dim" dim) _) (h7 m (by rw [hW]; exact hm))
   · intro m hm
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
-    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcm (lk_top _ _ _))
+    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "cb" cb) _) (h11 m (by rw [hW]; exact hm))
 
 /-- the requires, from the geometry -/
@@ -264,8 +264,8 @@ theorem upp_req (F : Nat) (c : Ctx) {dim W pb ps sl ss kL kH pl ph tv cb : Nat}
     rw [valN_toN (v _ _ _ (hcm.get "W" W) _)] at hj
     have hcn := hb _ "n" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lk_top _ _ _
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" i hcn hm) (pw _ "n" j hcn hn)
       (G.hinj i j hi hj (ne_of_holds _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij))
   · intro m hm S hS
@@ -274,9 +274,9 @@ theorem upp_req (F : Nat) (c : Ctx) {dim W pb ps sl ss kL kH pl ph tv cb : Nat}
     rw [valN_toN (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (v _ _ _ (hcm.get "kL" kL) _))] at hS
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "m" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lk_top _ _ _) _))
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (G.hlo m hm S hS)
   · intro m hm S hS
     rw [hW] at hm
@@ -284,19 +284,19 @@ theorem upp_req (F : Nat) (c : Ctx) {dim W pb ps sl ss kL kH pl ph tv cb : Nat}
     rw [valN_toN (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (v _ _ _ (hcm.get "kH" kH) _))] at hS
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "m" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lk_top _ _ _) _))
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (G.hhi m hm S hS)
   · intro m hm
     rw [hW] at hm
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
-    exact holds_lt _ _ _ _ _ _ _ (pw _ "m" m hcm (lk_top _ _ _))
+    exact holds_lt _ _ _ _ _ _ _ (pw _ "m" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "dim" dim) _) (G.hdim m hm)
   · intro m hm
     rw [hW] at hm
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
-    exact holds_lt _ _ _ _ _ _ _ (pw _ "m" m hcm (lk_top _ _ _))
+    exact holds_lt _ _ _ _ _ _ _ (pw _ "m" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "cb" cb) _) (G.hcb m hm)
 
 /-- the α-row of `ge2021UnlookPhaseup`, from `maskedPhaseParity`'s row -/

@@ -111,6 +111,28 @@ def Gate.WellTyped (dim : Nat) : Gate → Prop
   | Gate.CCX a b c    => a < dim ∧ b < dim ∧ c < dim ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c
   | Gate.seq g₁ g₂    => Gate.WellTyped dim g₁ ∧ Gate.WellTyped dim g₂
 
+/-- **WellTyped monotonicity**: `WellTyped` is preserved under dimension
+enlargement.  Generic helper, applies to any `Gate`. -/
+theorem Gate.WellTyped.mono {dim dim' : Nat} {g : Gate}
+    (h : Gate.WellTyped dim g) (h_le : dim ≤ dim') :
+    Gate.WellTyped dim' g := by
+  induction g with
+  | I =>
+      show 0 < dim'
+      have : 0 < dim := h; omega
+  | X q =>
+      show q < dim'
+      have : q < dim := h; omega
+  | CX a b =>
+      obtain ⟨_, _, hab⟩ := h
+      exact ⟨by omega, by omega, hab⟩
+  | CCX a b c =>
+      obtain ⟨_, _, _, hab, hac, hbc⟩ := h
+      exact ⟨by omega, by omega, by omega, hab, hac, hbc⟩
+  | seq g₁ g₂ ih₁ ih₂ =>
+      obtain ⟨hwt₁, hwt₂⟩ := h
+      exact ⟨ih₁ hwt₁, ih₂ hwt₂⟩
+
 /-- **Unified semantic preservation** for the top-level CCX-pair rewrite.
     Combines the matching-pair case (uses CCX_CCX_eq_one) with all
     no-op cases (rfl + if_neg). -/

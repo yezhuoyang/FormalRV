@@ -83,17 +83,8 @@ theorem σx_mul_prepY : σx * prepY = Complex.I • (σz * prepY) := by
     simp [prepY, sMatrix, hMatrix, proj0, σx, σz, Matrix.mul_apply, Fin.sum_univ_two,
           ← mul_assoc, Complex.I_mul_I]
 
-theorem σz_mul_proj0 : σz * proj0 = proj0 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [σz, proj0, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem hMatrix_conjTranspose : hMatrixᴴ = hMatrix := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [hMatrix, Matrix.conjTranspose_apply]
-
 theorem σz_conjTranspose : (σz : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σz := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [σz, Matrix.conjTranspose_apply]
-
-theorem proj0_conjTranspose : (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, Matrix.conjTranspose_apply]
 
 theorem sMatrix_conjTranspose : sMatrixᴴ = sdgMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [sMatrix, sdgMatrix, Matrix.conjTranspose_apply]
@@ -122,11 +113,6 @@ theorem uc_eval_Rz_lit1 (dim q : Nat) :
       = pad_u dim q sdgMatrix := by
   show pad_u dim q (rotation 0 0 _) = _
   rw [rotation_lit1]
-
-theorem uc_eval_H_eq (dim q : Nat) :
-    uc_eval (BaseUCom.H q : BaseUCom dim) = pad_u dim q hMatrix := by
-  show pad_u dim q (rotation (Real.pi / 2) 0 Real.pi) = _
-  rw [rotation_H]
 
 /-! ## §2 Padded helpers -/
 
@@ -367,7 +353,7 @@ theorem mzInto_lands_clean (dim A rr : Nat) (hA : A < dim) (hrr : rr < dim) (hAr
   have h0A : SuppAt dim A false (BaseUCom.proj A dim false * ρ * BaseUCom.proj A dim false) :=
     suppAt_of_proj dim A false ρ
   apply suppAt_meas
-  · rw [c_eval_embedU_eq, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
+  · rw [BaseCom.c_eval_embedU, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
     apply suppAt_flip_tf hA
     rw [Matrix.mul_add, Matrix.add_mul, suppAt_kill_ft h0rr, add_zero]
     exact suppAt_proj_other (Ne.symm hArr) true h1A
@@ -510,10 +496,6 @@ theorem measP1_channel (dim A M r1 : Nat) (hA : A < dim) (hM : M < dim) (hAM : A
 noncomputable def projX (dim A : Nat) (b : Bool) : Square dim :=
   halfProj dim (signOf b) (pad_u dim A σx)
 
-theorem padH_mul_padH (dim A : Nat) (hA : A < dim) :
-    pad_u dim A hMatrix * pad_u dim A hMatrix = 1 := by
-  rw [pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id hA]
-
 theorem padH_padZ_padH (dim A : Nat) :
     pad_u dim A hMatrix * (pad_u dim A σz * pad_u dim A hMatrix) = pad_u dim A σx := by
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, ← Matrix.mul_assoc, hMatrix_σz_hMatrix]
@@ -534,7 +516,7 @@ theorem conjBy_measX_clean {dim A M : Nat} (hA : A < dim) (hAM : A ≠ M) (b : B
         (suppAt_conjBy_eq hτ') h1]
   rw [← conjBy_mul, ← conjBy_mul]
   simp only [Matrix.mul_assoc]
-  rw [halfProj_conj _ (padH_mul_padH dim A hA), padH_padZ_padH]
+  rw [halfProj_conj _ (pad_u_hMatrix_sq hA), padH_padZ_padH]
   rfl
 
 /-- `measP1` on an `M`-clean state IS the `X_A` measurement, recorded into `r1`. -/
@@ -608,12 +590,9 @@ theorem projX_comm_proj {dim A c : Nat} (hAc : A ≠ c) (b b' : Bool) :
     projX dim A b * BaseUCom.proj c dim b' = BaseUCom.proj c dim b' * projX dim A b :=
   projX_comm_pad hAc b _
 
-theorem padZ_mul_padZ (dim Q : Nat) (hQ : Q < dim) : pad_u dim Q σz * pad_u dim Q σz = 1 := by
-  rw [pad_u_mul_pad_u, σz_mul_σz, pad_u_id hQ]
-
 theorem conjBy_padZ_padZ (dim Q : Nat) (hQ : Q < dim) (σ : DensityMat dim) :
     conjBy (pad_u dim Q σz) (conjBy (pad_u dim Q σz) σ) = σ := by
-  rw [← conjBy_mul, padZ_mul_padZ dim Q hQ, conjBy_one]
+  rw [← conjBy_mul, pad_u_σz_sq hQ, conjBy_one]
 
 /-- A record-conditioned `Z` on a state whose `r`-support is split between two summands fires on
 exactly the tagged one. -/
@@ -632,7 +611,7 @@ noncomputable def measXrecComC (dim A r1 : Nat) : BaseCom dim :=
 
 theorem padH_proj_padH (dim A : Nat) (hA : A < dim) (b : Bool) :
     pad_u dim A hMatrix * (BaseUCom.proj A dim b * pad_u dim A hMatrix) = projX dim A b := by
-  rw [proj_eq_halfProj dim A hA b, halfProj_conj _ (padH_mul_padH dim A hA), padH_padZ_padH]
+  rw [proj_eq_halfProj dim A hA b, halfProj_conj _ (pad_u_hMatrix_sq hA), padH_padZ_padH]
   rfl
 
 theorem measXrec_channel (dim A r1 : Nat) (hA : A < dim) (hr1A : r1 ≠ A) (τ : DensityMat dim) :
@@ -706,7 +685,7 @@ theorem padS_of_padZ (dim Q : Nat) (hQ : Q < dim) :
 theorem hyp_AA (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) :
     (pad_u dim A σz * pad_u dim Q σz) * (pad_u dim A σz * pad_u dim Q σz) = 1 := by
   rw [Matrix.mul_assoc, ← Matrix.mul_assoc (pad_u dim Q σz), pad_u_disjoint_comm' dim Q A _ _ hQA,
-      Matrix.mul_assoc, padZ_mul_padZ dim Q hQ, Matrix.mul_one, padZ_mul_padZ dim A hA]
+      Matrix.mul_assoc, pad_u_σz_sq hQ, Matrix.mul_one, pad_u_σz_sq hA]
 
 theorem hyp_AB (dim Q A : Nat) (hQA : Q ≠ A) :
     (pad_u dim A σz * pad_u dim Q σz) * pad_u dim A σx
@@ -733,7 +712,7 @@ theorem hyp_Y (dim Q A : Nat) (hQ : Q < dim) (hQA : Q ≠ A) :
       = pad_u dim A σz * pad_u dim A prepY := by
     rw [← Matrix.mul_assoc, hyp_CA dim Q A hQA]
     simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (pad_u dim Q σz), padZ_mul_padZ dim Q hQ, Matrix.one_mul]
+    rw [← Matrix.mul_assoc (pad_u dim Q σz), pad_u_σz_sq hQ, Matrix.one_mul]
   rw [h, pad_u_mul_pad_u, pad_u_mul_pad_u, σx_mul_prepY, pad_u_smul]
 
 theorem branch_scalar_a : ((1 - Complex.I) / 2) * star ((1 - Complex.I) / 2) = 1 / 2 := by
@@ -752,7 +731,7 @@ theorem branch_operator (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q �
       corrOp dim Q (b != b') * (projX dim A b' * (projZZ dim Q A b * pad_u dim A prepY))
         = c • (pad_u dim Q sMatrix * (projX dim A b' * pad_u dim A prepY)) := by
   have hAA := hyp_AA dim Q A hQ hA hQA
-  have hCC := padZ_mul_padZ dim Q hQ
+  have hCC := pad_u_σz_sq hQ
   have hAB := hyp_AB dim Q A hQA
   have hCA := hyp_CA dim Q A hQA
   have hY := hyp_Y dim Q A hQ hQA
@@ -1059,7 +1038,7 @@ noncomputable def quarterRotXComC (dim Q A M rr r0 r1 : Nat) : BaseCom dim :=
 
 theorem conjBy_padH_padH (dim Q : Nat) (hQ : Q < dim) (σ : DensityMat dim) :
     conjBy (pad_u dim Q hMatrix) (conjBy (pad_u dim Q hMatrix) σ) = σ := by
-  rw [← conjBy_mul, padH_mul_padH dim Q hQ, conjBy_one]
+  rw [← conjBy_mul, pad_u_hMatrix_sq hQ, conjBy_one]
 
 /-- The `X` ladder is the `Z` ladder in `H_Q` clothing — syntactically, after unfolding. -/
 theorem measP2X_transport (dim Q A M r0 : Nat) (τ : DensityMat dim) :

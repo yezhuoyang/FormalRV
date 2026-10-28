@@ -163,8 +163,8 @@ theorem cell_margAction {dim q ct ad r : Nat} (hq : q < dim) (hr : r < dim) (hct
       (cellPre_bits (z := z') hqr hqc hqa hrc hra).1 (hfv z) (hfv z'), hmix]
   congr 1
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z),
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z')]
+  rw [f_to_vec_congr dim _ _ (hbits z),
+    f_to_vec_congr dim _ _ (hbits z')]
 
 /-! ### The `d = 0` table leaf -/
 

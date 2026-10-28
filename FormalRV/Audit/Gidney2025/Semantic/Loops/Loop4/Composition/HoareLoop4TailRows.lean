@@ -26,7 +26,6 @@ open HoareLoop4StepCoherent HoareLoop4StepChannel HoareLoop4StepLowering
 open HoareLoop4StepCells (Layout lk relW relWH)
 open HoareLoop4StepComposition (tailCommand branchPhase all_phases_cancel)
 open HoareLoop4StepOutput (records forget_finalBranch)
-open HoareLoop1Coherent (superOf_congr_amp)
 section Tail
 variable {ι : Type} (v : String → Nat) (h : Layout v)
   (tanf tb : Nat → Nat)

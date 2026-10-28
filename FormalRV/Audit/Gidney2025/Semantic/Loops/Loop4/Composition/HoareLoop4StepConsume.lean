@@ -32,7 +32,7 @@ open HoareLoop4StepCells (framed_on_family framed_on_clean mem_rowIdx mem_stepBa
 open HoareLoop4StepCoherent (lab0)
 open HoareLoop4StepContract (contribution)
 open HoareLoop1Contract (ampCtx ampCtx_values)
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 
 noncomputable def fiberAmp (v : String → Nat) {ι : Type} (S : Finset ι) (α : ι → ℂ)
     (canon : ι → Index) : Nat → ℂ :=
@@ -64,7 +64,7 @@ theorem prepared_family (F : Nat) (c : Ctx) (v : String → Nat)
   rw [superOf_reindex (v "dim") S (indices v) α label
     (fun p ↦ basisOf gDefs F (context (ampCtx c v (fiberAmp v S α canon)) p) w
       (fun _ ↦ false)) canon hcan hlab]
-  apply superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
   change (ampCtx c v (fiberAmp v S α canon)).lookupAmp "α" (encode v p) = _
   simp only [ampCtx, Ctx.lookupAmp, List.find?_cons, beq_self_eq_true]

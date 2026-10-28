@@ -317,13 +317,9 @@ theorem recs_conj {m₁ m₂ m₃ s₁ s₂ s₃ : Nat} {U : Square dim}
 
 /-! ## The reset -/
 
-theorem uc_eval_X_pad (q : Nat) : uc_eval (BaseUCom.X q : BaseUCom dim) = pad_u dim q σx := by
-  show pad_u dim q (rotation Real.pi 0 Real.pi) = _
-  rw [rotation_X]
-
 theorem mzInto_commutes {A rr : Nat} {U : Square dim} (hA : CommutesAt U A) (hr : CommutesAt U rr) :
     ComCommutesOp U (mzIntoComC dim A rr) := by
-  simp only [mzIntoComC, ComCommutesOp, uc_eval_X_pad]
+  simp only [mzIntoComC, ComCommutesOp, uc_eval_X_eq]
   exact ⟨⟨(hA.proj true).symm, (hA.proj false).symm, (hr σx).symm, trivial⟩,
     ⟨(hr.proj true).symm, (hr.proj false).symm, (hA σx).symm, trivial⟩⟩
 

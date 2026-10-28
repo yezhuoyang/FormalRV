@@ -32,7 +32,7 @@ open HoareLoop4LookupPrefix (tailBase tail_base_value kept extra)
 open HoareUnloop3StepCells (cellStep_of_coherent_blockAt_phase xorNN_cancel triple_conj
   exists_word mem_zeroBand_add fit_of_zeroBand zeroBand_one fit_of_word)
 open HoareUnloop3TopCells (pow3 xorNN_zero_left)
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells mem_map_range)
+open HoareTailRow (triple_lists fit_app satCells_append_iff mem_map_range)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder
@@ -112,7 +112,7 @@ theorem state_mem (v : String → Nat) (r acc a : Nat) (p : Nat × Bool) :
 
 theorem addr_zero_mem (v : String → Nat) (p : Nat × Bool) :
     p ∈ addrC v 0 ↔ p ∈ zeroBandCells (v "addrBase") (v "w4") := by
-  simp only [addrC, mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+  simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
 
 
 /-- the three binders' values -/

@@ -39,7 +39,7 @@ open HoareLoop4LookupPrefix (tailBase tail_base_value kept extra)
 open HoareUnloop3StepCells (cellStep_of_coherent_blockAt_phase xorNN_cancel triple_conj
   exists_word mem_zeroBand_add fit_of_zeroBand zeroBand_one fit_of_word)
 open HoareUnloop3TopCells (pow3 xorNN_zero_left)
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells mem_map_range)
+open HoareTailRow (triple_lists fit_app satCells_append_iff mem_map_range)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder
@@ -431,7 +431,7 @@ theorem lookup2_mem (v : String → Nat) (h : Layout v) (fresh : Bool) (addr y :
   cases fresh
   · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned,
       Bool.false_eq_true, if_false, List.append_nil, List.mem_append, strideWires,
-      List.mem_range, addrC, rail0, ppZ, mem_wordCells, mem_zeroBandCells, cl_a, cl_W,
+      List.mem_range, addrC, rail0, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, cl_a, cl_W,
       cl_posBase, cl_posStride, cl_addrBase, cl_ppBase, Nat.one_mul, false_and, or_false]
     constructor
     · rintro ⟨q, ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩), rfl⟩
@@ -443,7 +443,7 @@ theorem lookup2_mem (v : String → Nat) (h : Layout v) (fresh : Bool) (addr y :
       · exact ⟨_, Or.inl (Or.inr ⟨i, hi, rfl⟩), by rw [hP i hi]⟩
       · exact ⟨_, Or.inr ⟨i, hi, rfl⟩, by rw [hZ _ (by omega)]⟩
   · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned, if_true,
-      List.mem_append, strideWires, List.mem_range, addrC, rail0, ppZ, recL2, mem_wordCells,
+      List.mem_append, strideWires, List.mem_range, addrC, rail0, ppZ, recL2, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, cl_a, cl_W, cl_posBase, cl_posStride, cl_addrBase, cl_ppBase, cl_cb,
       HoareLookupWriters.records, lk, Nat.one_mul, true_and]
     constructor
@@ -518,15 +518,15 @@ theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
     apply HoareCompareCoherent.lab_of_facts _ _ _ _ a b ha f
     · intro i hi
       exact hm (v "accBase" + 3 * i, a.testBit i) (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
     · intro i hi
       have := hm (v "accBase" + 1 + 3 * i, b.testBit i) (List.mem_append_left _
         (List.mem_append_left _ (List.mem_append_right _
-          ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
+          ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
       simpa only [show v "accBase" + 1 + 3 * i = v "accBase" + (3 * i + 1) by omega] using this
     · intro i hi
       have := hm (v "accBase" + 2 + 3 * i, (0 : Nat).testBit i) (List.mem_append_left _
-        (List.mem_append_right _ ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
+        (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
       simpa only [show v "accBase" + 2 + 3 * i = v "accBase" + (3 * i + 2) by omega,
         Nat.zero_testBit] using this
     · have := hm (flag v, false) (List.mem_append_right _ List.mem_cons_self)
@@ -535,11 +535,11 @@ theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
       exact hf (cmpBase v + k, false) (List.mem_append_right _
         ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
   · intro p hp
-    simp only [rail0, rail1, carryZ, flagC, List.mem_append, mem_wordCells,
+    simp only [rail0, rail1, carryZ, flagC, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       List.mem_singleton] at hp
     rcases hp with ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | rfl <;> dsimp only <;> omega
   · intro z _ p hp
-    simp only [rail0, rail1, carryZ, flagC, List.mem_append, mem_wordCells,
+    simp only [rail0, rail1, carryZ, flagC, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       List.mem_singleton] at hp
     rcases hp with ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | rfl
     · exact HoareCompareCoherent.lab_rail0 _ _ _ z a b ha i hi
@@ -644,7 +644,7 @@ theorem addr_split (v : String → Nat) (h : Layout v) (a : Nat) :
 
 theorem carry_split (v : String → Nat) (p : Nat × Bool) :
     p ∈ wordCells (v "accBase" + 2) 3 (v "f" + 2) 0 ↔ p ∈ carryZ v ∨ p ∈ flagC v := by
-  simp only [carryZ, flagC, mem_wordCells, List.mem_singleton, Nat.zero_testBit, flag,
+  simp only [carryZ, flagC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, List.mem_singleton, Nat.zero_testBit, flag,
     ModAddBackRow.flagW]
   constructor
   · rintro ⟨k, hk, rfl⟩
@@ -662,7 +662,7 @@ theorem output_split (v : String → Nat) (b : Nat) (p : Nat × Bool) :
       p ∈ flagC v ∨ p ∈ rail0 v 0 ∨ p ∈ rail1 v b ∨ p ∈ carryZ v := by
   simp only [HoareModAddBackPlacement.output, HoareModAddBackPlacement.data,
     HoareAddNoCarry.dataCellsAt, HoareAddNoCarry.dataCells, HoareAddNoCarry.rail, flagC, rail0,
-    rail1, carryZ, flag, mem_wordCells, List.mem_cons, List.mem_map, List.mem_append,
+    rail1, carryZ, flag, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, List.mem_cons, List.mem_map, List.mem_append,
     List.mem_range, List.not_mem_nil, or_false, Nat.zero_testBit]
   constructor
   · rintro (rfl | ⟨q, ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩), rfl⟩)
@@ -680,7 +680,7 @@ theorem output_split (v : String → Nat) (b : Nat) (p : Nat × Bool) :
 
 theorem pp_word_mem (v : String → Nat) (p : Nat × Bool) :
     p ∈ wordCells (v "ppBase") 1 (2 ^ v "w4") 0 ↔ p ∈ ppZ v := by
-  simp only [ppZ, mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+  simp only [ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
 
 /-- the prefix's retained cells, as the row pieces -/
 theorem kept_mem (v : String → Nat) (h : Layout v) (r a : Nat) (p : Nat × Bool) :

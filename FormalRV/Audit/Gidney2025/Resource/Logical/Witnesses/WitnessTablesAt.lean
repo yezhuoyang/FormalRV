@@ -242,18 +242,11 @@ theorem hOfW_hi (base : Nat) (h : 7168 ≤ base % 8192) : 2 ^ hOfW base = 2 := b
 
 /-! ## §3  The evaluator and the value lemmas at fuel `F + 400` -/
 
-theorem lv_withVar_self (c : Ctx) (s : String) (x : ℂ) : (c.withVar s x).lookupVar s = x := by
-  simp [Ctx.withVar, Ctx.lookupVar]
-
 /-- a name bound by `withVar` shadows only itself -/
 theorem lv_withVar_ne (c : Ctx) (s t : String) (x : ℂ) (h : s ≠ t) :
     (c.withVar t x).lookupVar s = c.lookupVar s := by
   have h' : (t == s) = false := by simpa [beq_iff_eq] using Ne.symm h
   simp [Ctx.withVar, Ctx.lookupVar, h']
-
-theorem ev_pow (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
-    SExpr.evalF de f c (.pow a b) = SExpr.evalF de f c a ^ toI (SExpr.evalF de f c b) := by
-  simp [SExpr.evalF]
 
 theorem natCast_sub_of_le (x y : Nat) (h : y ≤ x) :
     ((x : ℂ) - (y : ℂ)) = ((x - y : Nat) : ℂ) := by
@@ -291,8 +284,8 @@ def eB2 : SExpr :=
 /-- evaluate a fuel-free arithmetic `SExpr` in a witness context to a natural number: every
 subtraction is discharged as a natural one by `omega`, then the two sides compare in `ℕ`. -/
 macro "ev" : tactic => `(tactic| (simp (disch := first | omega | decide) only [evalF_add_any,
-    evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, ev_pow, evalF_fdiv_any,
-    lv_withVar_self, lv_withVar_ne, sv, sl,
+    evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, evalF_pow_any, evalF_fdiv_any,
+    lookupVar_withVar_shadows, lv_withVar_ne, sv, sl,
     adm_P, adm_W1, adm_w1, adm_D, adm_w3, adm_W3a, adm_W3b, adm_ell, adm_w4, adm_W4, adm_f,
     adm_trunc, adm_primeStride, adm_offL1, adm_offL3b, adm_offL3c, adm_offL4, adm_mx,
     toI_natCast, zpow_natCast, ← Nat.cast_add, ← Nat.cast_mul, ← Nat.cast_pow, natCast_sub_of_le,

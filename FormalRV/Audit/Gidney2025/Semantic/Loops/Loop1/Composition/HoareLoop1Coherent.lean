@@ -36,7 +36,7 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cif_pair_channel cifKappa cifSem
-  rzPhase embedU_Rz_pair rzPhase_neg_pi_true)
+  rzPhase embedU_Rz_pair rzPhase_neg_pi_true superOf_congr superOf_map superOf_congr_amp)
 open FormalRV.QParamSpec.Hoare (ComAvoids xConj_superOf)
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.BasisTransport
@@ -70,30 +70,6 @@ open HoareTailWindow (copy_family)
 
 /-! ## §0 FAMILY CONGRUENCES (local copies of `HoareQftMeasureSteps`', whose module sits above
 the tail row and so cannot be imported here) -/
-
-theorem superOf_map {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
-    (C : BaseCom dim) (π : (Nat → Bool) → Nat → Bool)
-    (h : ∀ x ∈ S, ∀ y ∈ S,
-      c_eval C (outerOf dim (F x) (F y)) = outerOf dim (π (F x)) (π (F y))) :
-    c_eval C (superOf dim S α F) = superOf dim S α (fun x ↦ π (F x)) := by
-  unfold superOf
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun y hy ↦ ?_)
-  rw [c_eval_smul, h x hx y hy]
-
-theorem superOf_congr_amp {ι : Type} (dim : Nat) (S : Finset ι) (α β : ι → ℂ)
-    (F : ι → Nat → Bool) (h : ∀ x ∈ S, α x = β x) : superOf dim S α F = superOf dim S β F := by
-  unfold superOf
-  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
-  rw [h x hx, h y hy]
-
-theorem superOf_congr_lab {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
-    (F G : ι → Nat → Bool) (h : ∀ x ∈ S, F x = G x) : superOf dim S α F = superOf dim S α G := by
-  unfold superOf
-  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
-  rw [h x hx, h y hy]
 
 /-- a record-controlled DIAGONAL command on a family whose record is deterministic: the
 labels stay, the branch amplitude picks up the body's phase when the record is set -/
@@ -142,14 +118,6 @@ theorem xConj_finset_sum {κ : Type} (dim w : Nat) (s : Finset κ) (f : κ → D
   unfold xConj
   rw [Finset.mul_sum, Finset.sum_mul]
 
-theorem bandOverW_congr (bg : Nat → Bool) (wire : Nat → Nat) :
-    ∀ n (x y : Nat), (∀ k, k < n → x.testBit k = y.testBit k) →
-      bandOverW bg wire n x = bandOverW bg wire n y
-  | 0, _, _, _ => rfl
-  | n + 1, x, y, h => by
-    rw [bandOverW_succ, bandOverW_succ, bandOverW_congr bg wire n x y (fun k hk ↦ h k (by omega)),
-      h n (by omega)]
-
 /-- THE BRANCHES OF A CLEAN RECORD BAND SUM TO ITS MIXTURE: when the family's labels agree
 off the band and the band starts clean, summing the label over every word on the band is
 `mix` over the band's wires -/
@@ -175,7 +143,7 @@ theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
         superOf dim S α (fun x ↦ bandOverW (F x) wire (n + 1) m) =
           superOf dim S α (fun x ↦ bandOverW (F x) wire n m) := by
       intro m hm
-      refine superOf_congr_lab dim S α _ _ (fun x hx ↦ ?_)
+      refine superOf_congr dim S α _ _ (fun x hx ↦ ?_)
       rw [bandOverW_succ, Nat.testBit_lt_two_pow (Finset.mem_range.mp hm)]
       have h := update_self (bandOverW (F x) wire n m) (wire n)
       rw [h0 x hx m] at h
@@ -185,10 +153,10 @@ theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
           xConj dim (wire n) (superOf dim S α (fun x ↦ bandOverW (F x) wire n m)) := by
       intro m hm
       rw [xConj_superOf dim (wire n) (hlt n (by omega))]
-      refine superOf_congr_lab dim S α _ _ (fun x hx ↦ ?_)
+      refine superOf_congr dim S α _ _ (fun x hx ↦ ?_)
       rw [bandOverW_succ, Nat.testBit_two_pow_add_eq,
         Nat.testBit_lt_two_pow (Finset.mem_range.mp hm),
-        bandOverW_congr (F x) wire n (2 ^ n + m) m (fun k hk ↦ Nat.testBit_two_pow_add_gt hk m),
+        FormalRV.QParam.Ex1W.bandOverW_congr (F x) wire n (2 ^ n + m) m (fun k hk ↦ Nat.testBit_two_pow_add_gt hk m),
         h0 x hx m]
     rw [hsplit, Finset.sum_range_add, Finset.sum_congr rfl hlow, Finset.sum_congr rfl hhigh,
       ← xConj_finset_sum, ih, List.range_succ, List.map_append, List.map_cons, List.map_nil,

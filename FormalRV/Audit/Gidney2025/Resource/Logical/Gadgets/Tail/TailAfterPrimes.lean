@@ -546,7 +546,7 @@ theorem toffL1_app_value (F : Nat) (c : Ctx) (WE wE DE : SExpr) (W1v w1v Dv : Na
     SExpr.evalF gDefs (F + 2) c (SExpr.app "toffL1" [WE, wE, DE])
       = ((W1v * (2 ^ w1v - w1v - 1 + Dv - 1) : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gToffL1_lookup
-  have hlk : w1v < 2 ^ w1v := pp_lt_two_pow w1v
+  have hlk : w1v < 2 ^ w1v := (Nat.lt_two_pow_self (n := w1v))
   rw [show F + 2 = (F + 1) + 1 from rfl,
       evalF_app_any gDefs (F + 1) c "toffL1" "toffL1" [WE, wE, DE] d hfind, hparams, hbody]
   set c1 : Ctx := { c with vars :=
@@ -571,7 +571,7 @@ theorem measL1_app_value (F : Nat) (c : Ctx) (WE wE DE : SExpr) (W1v w1v Dv : Na
     SExpr.evalF gDefs (F + 2) c (SExpr.app "measL1" [WE, wE, DE])
       = ((W1v * (2 ^ w1v - w1v - 1 + 2 * Dv - 1) : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gMeasL1_lookup
-  have hlk : w1v < 2 ^ w1v := pp_lt_two_pow w1v
+  have hlk : w1v < 2 ^ w1v := (Nat.lt_two_pow_self (n := w1v))
   rw [show F + 2 = (F + 1) + 1 from rfl,
       evalF_app_any gDefs (F + 1) c "measL1" "measL1" [WE, wE, DE] d hfind, hparams, hbody]
   set c1 : Ctx := { c with vars :=

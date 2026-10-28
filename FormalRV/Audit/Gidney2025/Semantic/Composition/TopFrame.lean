@@ -25,8 +25,7 @@ open FormalRV.QParamSpec.Hoare (PadComm forgetRest_conj_comm)
 open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest bandProj)
 open FormalRV.QParamSpec.BasisPhaseBand (rzMat rzMat_zero rzMat_succ rzMat_on_basis rzPhase
   gradAngle gradPhase_eq)
-open FormalRV.QParam.Ex1W (bandMatW bandMatW_zero bandMatW_succ bandOverW bandOverW_at
-  bandMatW_on_band_zero sqrt2_half_pow uc_eval_H_eq_padW)
+open FormalRV.QParam.Ex1W (bandMatW bandMatW_zero bandMatW_succ bandOverW bandOverW_at bandMatW_on_band_zero sqrt2_half_pow)
 open SemanticProof (gpWire)
 
 /-- the gradient frame: Hadamards then the gradient phases on the rail-1 wires A+1+3i, i<M -/
@@ -34,9 +33,6 @@ noncomputable def gU (dim A M : Nat) : Square dim :=
   rzMat dim (gpWire A) (gradAngle M) M * bandMatW dim (ScatterBandFramed.wire A) M
 
 /-! ### Unitarity -/
-
-theorem gU_uc_eval_Rz (dim q : Nat) (θ : ℝ) :
-    uc_eval (BaseUCom.Rz θ q : BaseUCom dim) = pad_u dim q (rotation 0 0 θ) := rfl
 
 theorem gU_unitary_mul {dim : Nat} {U V : Square dim} (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) :
     (U * V)ᴴ * (U * V) = 1 := by
@@ -49,7 +45,7 @@ theorem gU_bandMatW_unitary (dim : Nat) (wire : Nat → Nat) :
   | n + 1, h => by
       rw [bandMatW_succ]
       refine gU_unitary_mul ?_ (gU_bandMatW_unitary dim wire n (fun i hi ↦ h i (by omega)))
-      rw [← uc_eval_H_eq_padW]
+      rw [← uc_eval_H_eq]
       exact uc_eval_unitary_of_wellTyped _ (UCom.WellTyped.app1 (h n (by omega)))
 
 theorem gU_rzMat_unitary (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) :
@@ -82,7 +78,7 @@ theorem gU_rzMat_comm (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (P : S
       P * rzMat dim wire θ n = rzMat dim wire θ n * P
   | 0, _ => by rw [rzMat_zero, Matrix.one_mul, Matrix.mul_one]
   | n + 1, h => by
-      rw [rzMat_succ, gU_uc_eval_Rz, ← Matrix.mul_assoc, h n (by omega), Matrix.mul_assoc,
+      rw [rzMat_succ, uc_eval_Rz_eq, ← Matrix.mul_assoc, h n (by omega), Matrix.mul_assoc,
         gU_rzMat_comm dim wire θ P n (fun i hi ↦ h i (by omega)), Matrix.mul_assoc]
 
 theorem gU_comm (dim A M : Nat) (P : Square dim)

@@ -36,9 +36,6 @@ theorem conjBy_sum_dm (K : Square dim) {ι : Type*} [Fintype ι] (f : ι → Den
     conjBy K (∑ i, f i) = ∑ i, conjBy K (f i) := by
   simp only [conjBy, Finset.mul_sum, Finset.sum_mul]
 
-theorem pad_σx_sq (r : Nat) (hr : r < dim) : pad_u dim r σx * pad_u dim r σx = 1 := by
-  rw [pad_u_mul_pad_u, σx_mul_σx, pad_u_id hr]
-
 /-- **A negated record guard on a branch sum**: `X r; cif r Q; X r` runs `Q` on exactly the
 branches whose record is clear, and leaves the others, when `Q` does not act on `r`. -/
 theorem condNot_step {ι : Type*} [Fintype ι] (r : Nat) (hr : r < dim) (Q : BaseCom dim)
@@ -48,7 +45,7 @@ theorem condNot_step {ι : Type*} [Fintype ι] (r : Nat) (hr : r < dim) (Q : Bas
     (hfalse : ∀ i, sel i = false → c_eval Q (S i) = S' i)
     (htrue : ∀ i, sel i = true → S' i = S i) :
     c_eval (condNotCom r Q) (∑ i, S i) = ∑ i, S' i := by
-  simp only [condNotCom, c_eval_useq_rw, c_eval_embedU_rw, uc_eval_X_pad, conjBy_sum_dm]
+  simp only [condNotCom, c_eval_useq_rw, c_eval_embedU_rw, uc_eval_X_eq, conjBy_sum_dm]
   rw [cond_step r Q (fun i ↦ conjBy (pad_u dim r σx) (S i))
     (fun i ↦ conjBy (pad_u dim r σx) (S' i)) (fun i ↦ !sel i)
     (fun i ↦ by simpa only [conjBy, pad_u_conjTranspose, σx_conjTranspose] using
@@ -61,7 +58,7 @@ theorem condNot_step {ι : Type*} [Fintype ι] (r : Nat) (hr : r < dim) (Q : Bas
       show conjBy _ (S' i) = conjBy _ (S i)
       rw [htrue i hs]), conjBy_sum_dm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [← conjBy_mul, pad_σx_sq r hr]
+  rw [← conjBy_mul, pad_u_σx_sq hr]
   simp [conjBy]
 
 /-! ## A routing pair's read block -/

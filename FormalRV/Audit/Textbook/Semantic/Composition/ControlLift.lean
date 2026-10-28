@@ -44,7 +44,6 @@ open FormalRV.Framework.BaseUCom
 open FormalRV.Arithmetic
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel outerRelabel_useq)
 open FormalRV.QParamSpec.BasisRail (gateCom)
-open FormalRV.Shor.MeasuredStageCoherence (conj_outer_product₂)
 open Matrix
 
 /-! # §1  The two definitions -/
@@ -156,7 +155,7 @@ theorem outerRelabel_of_relabels {dim : Nat} :
       intro g hg f f'
       have h := (relabels_embedU_iff u g).mp hg
       show uc_eval u * (f_to_vec dim f * (f_to_vec dim f')ᴴ) * (uc_eval u)ᴴ = _
-      rw [conj_outer_product₂ (uc_eval u) (f_to_vec dim f) (f_to_vec dim f'), h f, h f']
+      rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval u) (f_to_vec dim f) (f_to_vec dim f'), h f, h f']
   | useq a b iha ihb =>
       intro g hg f f'
       obtain ⟨g1, g2, h1, h2, hcomp⟩ := (relabels_useq_iff a b g).mp hg
@@ -393,7 +392,7 @@ theorem negI_supp : (1 : Nat) ∉ negI.support := by
 theorem negI_outerRelabel : OuterRelabel 2 (Com.embedU negI) id := by
   intro f f'
   show uc_eval negI * (f_to_vec 2 f * (f_to_vec 2 f')ᴴ) * (uc_eval negI)ᴴ = _
-  rw [conj_outer_product₂ (uc_eval negI) (f_to_vec 2 f) (f_to_vec 2 f'),
+  rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval negI) (f_to_vec 2 f) (f_to_vec 2 f'),
       negI_action f, negI_action f']
   simp only [id_eq, Matrix.conjTranspose_neg, Matrix.neg_mul, Matrix.mul_neg]
   exact neg_neg _
@@ -454,7 +453,7 @@ theorem outerRelabel_is_NOT_enough :
   rw [show c_eval (Com.embedU (control 1 negI)) (f_to_vec 2 fT * (f_to_vec 2 fF)ᴴ)
         = uc_eval (control 1 negI) * (f_to_vec 2 fT * (f_to_vec 2 fF)ᴴ)
           * (uc_eval (control 1 negI))ᴴ from rfl,
-      conj_outer_product₂ (uc_eval (control 1 negI)) (f_to_vec 2 fT) (f_to_vec 2 fF),
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval (control 1 negI)) (f_to_vec 2 fT) (f_to_vec 2 fF),
       cneg_on, cneg_off] at h
   have hcT : ctrlRelabel 1 id fT = fT := by simp [ctrlRelabel, fT]
   have hcF : ctrlRelabel 1 id fF = fF := by simp [ctrlRelabel, fF]

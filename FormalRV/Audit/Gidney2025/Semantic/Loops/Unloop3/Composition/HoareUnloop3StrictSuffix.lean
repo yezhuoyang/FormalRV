@@ -99,8 +99,8 @@ theorem products_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
 noncomputable def forgetLin (dim : Nat) (rs : List Nat) :
     DensityMat dim →ₗ[ℂ] DensityMat dim where
   toFun := forgetRest dim rs
-  map_add' := FormalRV.QParamSpec.BasisForget.forgetRest_add dim rs
-  map_smul' := FormalRV.QParamSpec.BasisForget.forgetRest_smul dim rs
+  map_add' := forgetRest_add dim rs
+  map_smul' := forgetRest_smul dim rs
 
 /-- The release records of the reverse step. -/
 noncomputable def relRecs (v : String → Nat) : List Nat :=
@@ -164,7 +164,7 @@ theorem suffix_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb 
   rw [vent_loop_pair v h tb _ _ (by unfold release; omega) hA]
   simp only [c_eval_smul]
   rw [vent_loop_pair v h tb _ _ (by unfold records; omega) hB]
-  simp only [c_eval_smul, FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul]
+  simp only [c_eval_smul, forgetRest_smul, smul_smul]
   rw [hrel]
   rfl
 
@@ -187,7 +187,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin pair_of_two_family marginal_stage
   meets_invariant)
 open LookupPP (ppAct ppAct_bands)
@@ -330,7 +330,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisCascade (cascActS cascActS_succ)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin marginal_stage meets_invariant
   supported_of_satCells satCells_of_marginal)
 open GidneyEkera2021.SemanticProof (ppUpto)
@@ -392,7 +392,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin marginal_stage meets_invariant
   supported_of_satCells satCells_of_marginal)
 open GidneyEkera2021.SemanticProof (ppUpto)

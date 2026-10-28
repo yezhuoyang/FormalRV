@@ -1,6 +1,7 @@
 import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParam.ExE_Loops
+import FormalRV.Arithmetic.Corpus.CorpusArithGidney
 
 /-!
 # Parametric resource columns of the `gidney.prog` cascades
@@ -186,37 +187,24 @@ theorem glastrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k
 
 /-! ## §4 The cells of the two cascade loops, priced
 
-Each is the `.prog`'s own `if i ≠ 0` body, and each is `rfl` because `elabAt` decides the guard
-at ELABORATION time — cell `0` is the `First` variant, cell `k+1` the `Interior` one. -/
-
-abbrev gbPropCell : Circ :=
-  Circ.ite (GPred.nonzero (GExpr.var "i"))
-    (Circ.call "gidInterior" [GExpr.var "i"] MapExpr.idM)
-    (Circ.call "gidFirst" [] MapExpr.idM)
-
-abbrev gbRevPCell : Circ :=
-  Circ.ite (GPred.nonzero (GExpr.var "j"))
-    (Circ.call "gidInteriorRevPatched" [GExpr.var "j"] MapExpr.idM)
-    (Circ.call "gidFirstRevPatched" [] MapExpr.idM)
-
-abbrev gbFcCell : Circ :=
-  Circ.CX (GExpr.mul (GExpr.lit 3) (GExpr.var "i"))
-    (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "i")) (GExpr.lit 1))
+Each is the `.prog`'s own `if i ≠ 0` body (`CorpusArithGidney.fpBody`, `fprBody`, `fcBody`), and
+each is `rfl` because `elabAt` decides the guard at ELABORATION time — cell `0` is the `First`
+variant, cell `k+1` the `Interior` one. -/
 
 theorem gbPropCell_head (F : Nat) (env : List (String × Nat)) :
-    (FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+0) :: env) gbPropCell).costN? 0 env []
+    (FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+0) :: env) CorpusArithGidney.fpBody).costN? 0 env []
       = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
 
 theorem gbPropCell_rest (F k : Nat) (env : List (String × Nat)) :
-    (FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+(k+1)) :: env) gbPropCell).costN? 0 env []
+    (FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+(k+1)) :: env) CorpusArithGidney.fpBody).costN? 0 env []
       = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
 theorem gbRevPCell_zero (F : Nat) (env : List (String × Nat)) :
-    (FormalRV.QParam.elabAt gbG [] (F+8) (("j", 0) :: env) gbRevPCell).costN? 0 env []
+    (FormalRV.QParam.elabAt gbG [] (F+8) (("j", 0) :: env) CorpusArithGidney.fprBody).costN? 0 env []
       = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
 theorem gbRevPCell_succ (F k : Nat) (env : List (String × Nat)) :
-    (FormalRV.QParam.elabAt gbG [] (F+8) (("j", k+1) :: env) gbRevPCell).costN? 0 env []
+    (FormalRV.QParam.elabAt gbG [] (F+8) (("j", k+1) :: env) CorpusArithGidney.fprBody).costN? 0 env []
       = some { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := rfl
 
 
@@ -243,7 +231,7 @@ theorem gfp_cost (m F : Nat) (env : List (String × Nat)) :
         (Circ.call "gidForwardProp" [GExpr.lit (m+1)] MapExpr.idM))
       = some { t := 7*(m+1), toff := m+1, cliff := 3*m+2, rot := 0, meas := 0 } := by
   show (FormalRV.QParam.unrollAsc
-          (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) gbPropCell)
+          (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) CorpusArithGidney.fpBody)
           (m+1)).costN? 0 env [] = _
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest env [] 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ m) ?_
@@ -396,7 +384,7 @@ theorem gprp_cost (m F : Nat) (env : List (String × Nat)) :
         (Circ.call "gidPropRevPatched" [GExpr.lit (m+1)] MapExpr.idM))
       = some { t := 7*(m+1), toff := m+1, cliff := 4*m+3, rot := 0, meas := 0 } := by
   show (FormalRV.QParam.unrollDown
-          (fun k => FormalRV.QParam.elabAt gbG [] (F+8) (("j", k) :: env) gbRevPCell)
+          (fun k => FormalRV.QParam.elabAt gbG [] (F+8) (("j", k) :: env) CorpusArithGidney.fprBody)
           (m+1)).costN? 0 env [] = _
   -- REFLECT, then PEEL THE TAIL: after the reflection the `j = 0` cell is the LAST one, which
   --   `unrollAsc_succ` reaches.  `simp only [Nat.add_sub_cancel, Nat.sub_self]` only normalises
@@ -406,12 +394,12 @@ theorem gprp_cost (m F : Nat) (env : List (String × Nat)) :
   -- and RE-INDEX the prefix: below the trip count `m - k` IS `(m-1-k)+1`, never zero, so the
   --   CONSTANT rule's `∀ k` hypothesis becomes satisfiable.  A congruence, not an induction.
   have hcongr : FormalRV.QParam.unrollAsc
-        (fun k => FormalRV.QParam.elabAt gbG [] (F+8) (("j", m - k) :: env) gbRevPCell) m
+        (fun k => FormalRV.QParam.elabAt gbG [] (F+8) (("j", m - k) :: env) CorpusArithGidney.fprBody) m
       = FormalRV.QParam.unrollAsc
         (fun k => FormalRV.QParam.elabAt gbG [] (F+8)
-          (("j", (m - 1 - k) + 1) :: env) gbRevPCell) m :=
+          (("j", (m - 1 - k) + 1) :: env) CorpusArithGidney.fprBody) m :=
     FormalRV.QParam.unrollAsc_congr m (fun k hk =>
-      congrArg (fun z => FormalRV.QParam.elabAt gbG [] (F+8) (("j", z) :: env) gbRevPCell)
+      congrArg (fun z => FormalRV.QParam.elabAt gbG [] (F+8) (("j", z) :: env) CorpusArithGidney.fprBody)
         (by omega : m - k = (m - 1 - k) + 1))
   rw [hcongr]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
@@ -550,7 +538,7 @@ theorem gfc_cost (N F : Nat) (env : List (String × Nat)) :
         (Circ.call "gidFinalCxCascade" [GExpr.lit N] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := N, rot := 0, meas := 0 } := by
   show (FormalRV.QParam.unrollAsc
-          (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) gbFcCell)
+          (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) CorpusArithGidney.fcBody)
           N).costN? 0 env [] = _
   rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
   simp

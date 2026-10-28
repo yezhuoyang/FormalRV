@@ -666,6 +666,32 @@ theorem funbool_to_nat_congr (n : Nat) (f g : Nat → Bool)
       have h_lt : ∀ i, i < k → f i = g i := fun i hi => hfg i (Nat.lt_succ_of_lt hi)
       rw [ih h_lt, hk]
 
+/-- `f_to_vec n f` only depends on `f` at indices `[0, n)`. -/
+theorem f_to_vec_congr (n : Nat) (f g : Nat → Bool) (hfg : ∀ i, i < n → f i = g i) :
+    f_to_vec n f = f_to_vec n g := by
+  unfold f_to_vec
+  rw [funbool_to_nat_congr n f g hfg]
+
+/-- **Binary-digit uniqueness.**  Two bit-functions with equal `funbool_to_nat n` value agree on
+    `[0,n)` (the converse of `funbool_to_nat_congr`). -/
+theorem funbool_to_nat_agree (n : Nat) (f g : Nat → Bool)
+    (h : funbool_to_nat n f = funbool_to_nat n g) :
+    ∀ k, k < n → f k = g k := by
+  induction n with
+  | zero => intro k hk; omega
+  | succ m ih =>
+      rw [funbool_to_nat_succ, funbool_to_nat_succ] at h
+      have h1 : (if f m then (1 : Nat) else 0) < 2 := by split <;> omega
+      have h2 : (if g m then (1 : Nat) else 0) < 2 := by split <;> omega
+      have hA : funbool_to_nat m f = funbool_to_nat m g := by omega
+      have hbit : f m = g m := by
+        have hb : (if f m then (1 : Nat) else 0) = (if g m then (1 : Nat) else 0) := by omega
+        by_cases hfm : f m <;> by_cases hgm : g m <;> simp_all
+      intro k hk
+      rcases Nat.lt_or_ge k m with hkm | hkm
+      · exact ih hA k hkm
+      · rw [show k = m by omega]; exact hbit
+
 /-! ## Pure_State_Vector closure lemmas -/
 
 /-- Computational basis states are pure. -/

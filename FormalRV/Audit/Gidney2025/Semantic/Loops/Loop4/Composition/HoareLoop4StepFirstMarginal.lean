@@ -28,7 +28,7 @@ open ResourceProof (gDefs)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets)
@@ -205,7 +205,7 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "f" + 
       (hf p hin')
   simp only [postCells, List.mem_append] at hp'
   rcases hp' with (((((((hr0 | hcz) | hfl) | hpz) | hl2) | hcm) | hm2) | hrl) | hrh
-  · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hr0
+  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hr0
     have := addback_helper v h f r.val
       (result (v "f") (v "trunc")
       (bitWord (fun t ↦ f (v "accBase" + (3 * t + 1))) (v "f" + 1))) m.val k 0 hk
@@ -213,7 +213,7 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "f" + 
     simp only [Nat.zero_testBit]
     rw [show v "accBase" + 3 * k = v "accBase" + (3 * k + 0) by omega]
     simpa using this
-  · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     have := addback_helper v h f r.val
       (result (v "f") (v "trunc")
       (bitWord (fun t ↦ f (v "accBase" + (3 * t + 1))) (v "f" + 1))) m.val k 2 hk

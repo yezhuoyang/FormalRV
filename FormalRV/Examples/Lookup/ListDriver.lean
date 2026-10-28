@@ -40,17 +40,6 @@ open Matrix
 -- `pad_sandwich` in `Core/DensitySem.lean`; `pure_diag_one` and `pure_flip_ne` in
 -- `Core/GateDecompositions.lean`; the `|f⟩⟨f| ≠ 0` fact is `CircPairRail.outerOf_self_ne_zero`.
 
-theorem σx_proj1_σx : σx * BaseUCom.bool_to_matrix true * σx
-    = BaseUCom.bool_to_matrix false := by
-  show σx * proj1 * σx = proj0
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem σx_proj0_eq : σx * BaseUCom.bool_to_matrix false = BaseUCom.bool_to_matrix true * σx := by
-  show σx * proj0 = proj1 * σx
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
-
 -- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  ITS ARGUMENT ORDER IS (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
 
 /-! ## §3 THE CONTROLS — the driver must ACCEPT what full equality refuses,

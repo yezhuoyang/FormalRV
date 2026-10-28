@@ -21,7 +21,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.Audit.Gidney2025.HoareReadoutContracts (Geometry evalF_div_any)
+open FormalRV.Audit.Gidney2025.HoareReadoutContracts (Geometry)
 open ReadoutGraphValues (defs)
 open ReadoutGraphSourceCheck (row inputKet bound recordBand)
 open ReadoutGraphAssertions (Values names var_value)
@@ -99,7 +99,7 @@ theorem graph (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   · have hp := uniform F c v hc hr hg ht C rows (ReadoutGraphReindex.fiber S a label)
       (fun z ↦ (beta z : ℂ)) (by rw [hi]; exact hv) m
     rwa [hi] at hp
-  · apply FormalRV.QParamSpec.Hoare.f_to_vec_congr
+  · apply f_to_vec_congr
     intro q hq
     exact (ReadoutGraphCaller.input_bits v hg (f i) beta (hf i hi) (hw i hi) q hq).symm
 

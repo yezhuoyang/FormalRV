@@ -46,10 +46,10 @@ theorem gate_rows (dim : Nat) (g : Gate) (hwt : Gate.WellTyped dim g) (B : List 
   rw [FormalRV.QParamSpec.SeqBasisWriter.gateCom_pair dim g hwt f h, star_one, mul_one]
   congr 2
   unfold outerOf
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+  rw [f_to_vec_congr dim _ _
       (fun q hq ↦ FormalRV.Arithmetic.applyNat_congr_lt dim g hwt _ _
         (fun p hp ↦ (trunc_lt f hp).symm) q hq),
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+    f_to_vec_congr dim _ _
       (fun q hq ↦ FormalRV.Arithmetic.applyNat_congr_lt dim g hwt _ _
         (fun p hp ↦ (trunc_lt h hp).symm) q hq)]
 

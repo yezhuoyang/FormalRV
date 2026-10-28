@@ -22,42 +22,41 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bindValues bind_values)
-open HoareLoop1Contract (writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 open HoarePrimeRecordWidth (width_app_value)
 
 /-! ### One band at one wire: skipped, or hit -/
 
 theorem wb_skip1 (a n x : Nat) (f : Nat → Bool) (q : Nat) (h : ¬ (a ≤ q ∧ q < a + n)) :
-    writeBits (strideWires a 1 n) x f q = f q := by rw [writeBits_ite1, if_neg h]
+    writeBits (strideWires a 1 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, if_neg h]
 theorem wb_hit1 (a n x : Nat) (f : Nat → Bool) (q : Nat) (h : a ≤ q ∧ q < a + n) :
-    writeBits (strideWires a 1 n) x f q = x.testBit (q - a) := by rw [writeBits_ite1, if_pos h]
+    writeBits (strideWires a 1 n) x f q = x.testBit (q - a) := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, if_pos h]
 theorem wb_skip3 (a n x : Nat) (f : Nat → Bool) (q : Nat)
     (h : ¬ (a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0)) :
-    writeBits (strideWires a 3 n) x f q = f q := by rw [writeBits_ite3, if_neg h]
+    writeBits (strideWires a 3 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, if_neg h]
 theorem wb_hit3 (a n x : Nat) (f : Nat → Bool) (q : Nat)
     (h : a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0) :
     writeBits (strideWires a 3 n) x f q = x.testBit ((q - a) / 3) := by
-  rw [writeBits_ite3, if_pos h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, if_pos h]
 theorem cl_skip1 (a n : Nat) (g : Nat → Bool) (q : Nat) (h : ¬ (a ≤ q ∧ q < a + n)) :
     (strideWires a 1 n).foldl (fun g w ↦ setAt g w false) g q = g q := by
-  rw [clear_ite1, if_neg h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, if_neg h]
 theorem cl_hit1 (a n : Nat) (g : Nat → Bool) (q : Nat) (h : a ≤ q ∧ q < a + n) :
     (strideWires a 1 n).foldl (fun g w ↦ setAt g w false) g q = false := by
-  rw [clear_ite1, if_pos h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, if_pos h]
 theorem cl_skip3 (a n : Nat) (g : Nat → Bool) (q : Nat)
     (h : ¬ (a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0)) :
     (strideWires a 3 n).foldl (fun g w ↦ setAt g w false) g q = g q := by
-  rw [clear_ite3, if_neg h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, if_neg h]
 theorem cl_hit3 (a n : Nat) (g : Nat → Bool) (q : Nat)
     (h : a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0) :
     (strideWires a 3 n).foldl (fun g w ↦ setAt g w false) g q = false := by
-  rw [clear_ite3, if_pos h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, if_pos h]
 
 /-- one wire's branch: skip every band above the one it sits in, read that band, decide the
 label's tests, then compare the two bits -/
 macro "cl_branch " hh:term "," q:term : tactic => `(tactic| (
   simp (disch := omega) only [wb_skip1, wb_hit1, wb_skip3, wb_hit3, cl_skip1, cl_hit1, cl_skip3,
-    cl_hit3, testBit_div_pow, if_pos, if_neg] <;>
+    cl_hit3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | exact ($hh $q (by omega)).symm | exact $hh $q (by omega)))
 
 theorem mod3 (n : Nat) : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega

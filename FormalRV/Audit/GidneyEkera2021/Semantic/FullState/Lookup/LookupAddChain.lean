@@ -267,7 +267,7 @@ theorem la_chainS (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
   have fSum := la_fSum G
   have fPre := la_fPreU (tOff := tOff) (T := T) G
   have fOut := la_fOutU G
-  have hρ1 := c_eval_posSemidef C1
+  have hρ1 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C1 _
     (wordKet_posSemidef dim (fun z ↦ laPreN P L ob w anc pl ph ctrl cb W (v z)) α)
   have s2 := (MargAction.of_pair h2).afterS (fun x ↦ inp2 x = x) (by simp)
     (gapRest_lt (by omega)) (fun v hv ↦ hI.setFrame (hR1 v hv).1 (hR1 v hv).2)
@@ -281,7 +281,7 @@ theorem la_chainS (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
       fun z ↦ laX2 P L g rb ob w W ab anc pl ph ctrl tOff cb T (v z) :=
     funext (fun z ↦ by rw [hfix z]; unfold laX2; rw [la_A2 G (v z)])
   rw [hx2] at s2
-  have hρ2 := c_eval_posSemidef C2 hρ1
+  have hρ2 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C2 _ hρ1
   have s3 := h3.afterS
     (fun x ↦ unlPreN W ob 1 g (L + 1) w (w / 2) (w - w / 2) ab pl ph tOff
       (cb + 2 ^ w - 1) T x = x) (gapRest_lt (by omega)) (gapRest_lt (by omega))

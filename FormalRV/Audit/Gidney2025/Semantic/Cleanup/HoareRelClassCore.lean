@@ -238,7 +238,7 @@ theorem inWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx)
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   have hcb' : (c.withVar "z" (z : ℂ)).lookupVar "cb" = (cb : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hcb
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   show basisOf de fuel _ (.ketConst false (.one .q (.var "cb")))
     (basisOf de fuel _ (.ketE (.var "z") (.range .q (.lit 0) (.var "dim"))) (fun _ ↦ false)) q = _
@@ -265,7 +265,7 @@ theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (
   have hc1 : SExpr.evalF de fuel (c.withVar "z" (z : ℂ)) ((SExpr.var "cb").add (.lit 1)) =
       ((cb + 1 : Nat) : ℂ) :=
     valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (valN_lit _ _ _ _)
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   show basisOf de fuel _ (.ketE ((SExpr.var "z").shr ((SExpr.var "cb").add (.lit 1)))
       (.range .q ((SExpr.var "cb").add (.lit 1)) (.var "dim")))
@@ -356,9 +356,6 @@ theorem outWriter_wires (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr)
       (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (valN_lit _ _ _ _))
       (valN_var _ _ _ _ _ hd'), Nat.sub_zero]
 
-theorem mem_stride1 (a n w : Nat) : w ∈ strideWires a 1 n ↔ a ≤ w ∧ w < a + n :=
-  GEWordContract.mem_stride1 a n w
-
 theorem inKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS : SExpr)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hcb : c.lookupVar "cb" = (cb : ℂ)) :
     restWires dim (Ket.wires de fuel c (clsKet CLS inWriter)) = [] := by
@@ -368,7 +365,7 @@ theorem inKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS : SExpr)
   apply hq.2
   rw [clsKet_mem de fuel dim c CLS inWriter _ hd
       (fun z ↦ inWriter_wires de fuel dim cb c hd hcb (z : ℂ)) q,
-    List.mem_append, mem_stride1]
+    List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1]
   exact Or.inl ⟨Nat.zero_le _, by omega⟩
 
 theorem outKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS E : SExpr)
@@ -378,7 +375,7 @@ theorem outKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS E : SExpr)
   intro q hq
   rw [clsKet_mem de fuel dim c CLS (outWriter E) _ hd
       (fun z ↦ outWriter_wires de fuel dim cb c E hd hcb (z : ℂ)) q,
-    List.mem_append, mem_stride1, mem_stride1]
+    List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, FormalRV.QParamSpec.BasisRail.mem_stride1]
   constructor
   · intro h; omega
   · intro h; omega
@@ -441,7 +438,7 @@ theorem blockAt_of_clsPairs (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (cc :
   rw [outKet_rest de fuel dim cb cc CLS E hd hcb hcbd, hρ', hin, hout, sum_outer, sum_outer,
     c_eval_finset_sum]
   simp only [c_eval_finset_sum, c_eval_smul, GEWordContract.forgetRest_sum',
-    GEWordContract.forgetRest_smul']
+    forgetRest_smul]
   refine Finset.sum_congr rfl (fun z hz ↦ Finset.sum_congr rfl (fun z' hz' ↦ ?_))
   by_cases h0 : ampOf (cc.lookupAmp "α") s cls z * star (ampOf (cc.lookupAmp "α") s cls z') = 0
   · rw [h0, zero_smul, zero_smul]

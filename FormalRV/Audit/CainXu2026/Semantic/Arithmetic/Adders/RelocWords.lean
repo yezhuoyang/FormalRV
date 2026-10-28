@@ -34,9 +34,6 @@ def carryB (k x y : Nat) : Bool := decide (2 ^ k ≤ x % 2 ^ k + y % 2 ^ k)
 def middleN (n x y : Nat) : Nat :=
   bitWord (fun j => xor (carryB (j + 1) x y) (Nat.testBit y (j + 1))) n
 
-theorem boolN_xor (a b : Bool) : Nat.xor (boolN a) (boolN b) = boolN (xor a b) := by
-  cases a <;> cases b <;> rfl
-
 theorem carry_div (k x y : Nat) : (x % 2 ^ k + y % 2 ^ k) / 2 ^ k = boolN (carryB k x y) := by
   have hx := Nat.mod_lt x (Nat.two_pow_pos k)
   have hy := Nat.mod_lt y (Nat.two_pow_pos k)

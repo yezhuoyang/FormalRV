@@ -11,7 +11,7 @@ branch's operator, `G i` the junk its fired gadgets left on their own wires (`Lo
 
 * `LocalJ`: additive, and local for every operator that commutes on its wires; `LocalJ.comp`,
   `LocalJ.sum`, `LocalJ.supp`.
-* `c_eval_sum`: `c_eval` is additive.
+* `BaseCom.c_eval_finset_sum`: `c_eval` is additive.
 * `cond_step`: a record-controlled command fires on the branches whose record is set.
 * `meas_step`: a recorded Pauli measurement splits every branch in two.
 -/
@@ -93,18 +93,6 @@ theorem localJ_qrJunk (A rr r0 r1 : Nat) :
 
 /-! ## `c_eval` on sums -/
 
-theorem c_eval_zero' (C : BaseCom dim) : c_eval C 0 = 0 := by
-  have := c_eval_add C 0 0
-  rw [add_zero] at this
-  simpa using this
-
-theorem c_eval_sum (C : BaseCom dim) {ι : Type*} (s : Finset ι) (f : ι → DensityMat dim) :
-    c_eval C (∑ i ∈ s, f i) = ∑ i ∈ s, c_eval C (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp only [Finset.sum_empty, c_eval_zero']
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, c_eval_add, ih]
-
 /-! ## A record-controlled command -/
 
 /-- **A record-controlled command on a branch sum**: it runs on exactly the branches whose
@@ -115,14 +103,14 @@ theorem cond_step {ι : Type*} [Fintype ι] (r : Nat) (Q : BaseCom dim) (S S' : 
     (hfalse : ∀ i, sel i = false → S' i = S i) :
     c_eval (Com.meas r Q Com.cskip) (∑ i, S i) = ∑ i, S' i := by
   rw [c_eval_meas, c_eval_skip_rw]
-  simp only [BaseUCom.proj_conjTranspose, Finset.mul_sum, Finset.sum_mul, c_eval_sum,
+  simp only [BaseUCom.proj_conjTranspose, Finset.mul_sum, Finset.sum_mul, BaseCom.c_eval_finset_sum,
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   cases h : sel i
   · have hk := suppAt_kill (hsupp i)
     rw [h] at hk
     simp only [Bool.not_false] at hk
-    rw [hk, c_eval_zero', zero_add, hfalse i h]
+    rw [hk, c_eval_zero, zero_add, hfalse i h]
     have := hsupp i
     rw [h] at this
     exact suppAt_keep this
@@ -156,7 +144,7 @@ theorem meas_step {ι : Type*} [Fintype ι] (M r : Nat) (P : PauliProduct) (hM :
     (hKr : ∀ i, CommutesAt (K i) r) (hPr : CommutesAt (paulis dim P) r) :
     c_eval (measurementCom dim M r P) (∑ i, conjBy (K i) (T i)) =
       ∑ p : ι × Bool, conjBy (projHalf (paulis dim P) p.2 * K p.1) (flip r p.2 (T p.1)) := by
-  rw [c_eval_sum, Fintype.sum_prod_type]
+  rw [BaseCom.c_eval_finset_sum, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hS : SuppAt dim M false (conjBy (K i) (T i)) := suppAt_conjBy _ (hKM i) (hTM i)
   rw [measurement_channel_clean dim M r P hM hd hw hMP hrP hrM _ hS, Fintype.sum_bool]

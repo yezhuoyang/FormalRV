@@ -83,7 +83,7 @@ theorem lidx_inj (u : String → Nat) (N : TopNum u) {y y' e e' : Nat} (hy : y <
     (hy' : y' < 2 ^ u "m") (he : e < 2 ^ (u "f" + 1)) (he' : e' < 2 ^ (u "f" + 1))
     (h : lidx u y e = lidx u y' e') : y = y' ∧ e = e' := by
   have hed := N.expDlog; have hda := N.dlogAcc; have hdd := N.dlogDim; have had := N.accDim
-  have hb := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt (u "dim") _ _ (congrArg Fin.val h)
+  have hb := funbool_to_nat_agree (u "dim") _ _ (congrArg Fin.val h)
   constructor
   · apply Nat.eq_of_testBit_eq
     intro k

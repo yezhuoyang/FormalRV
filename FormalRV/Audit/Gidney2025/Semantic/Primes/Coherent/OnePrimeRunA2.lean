@@ -89,7 +89,7 @@ theorem run2 (B1 : List Nat) (hB1 : ∀ x ∈ B1, v "cb" ≤ x ∧ x < cb2 v)
       have hD2 : D1 v aenv dA x.2.1 < 2 ^ (v "D" + 2) :=
         lt_of_lt_of_le (lt_of_lt_of_le hD hmd) (Nat.pow_le_pow_right (by norm_num) (by omega))
       exact l2_adm v h _ (cb2 v) hc1 hc2 hW x.1 x.2.1 _ x.2.2 0 0 md hD2 hD)
-  refine HoareLoop1Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, hd, hD⟩ := hS x hx
   have hD2 : D1 v aenv dA x.2.1 < 2 ^ (v "D" + 2) :=
     lt_of_lt_of_le (lt_of_lt_of_le hD hmd) (Nat.pow_le_pow_right (by norm_num) (by omega))

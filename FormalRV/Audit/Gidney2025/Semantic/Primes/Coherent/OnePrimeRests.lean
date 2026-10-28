@@ -22,7 +22,6 @@ open HoareUnloop3Coherent (tpOutKet tpOutW ctxR valsR valsR_ne tpFuel rs_vals_fa
   tp_bands topW recWires recWires0_vals rd_fam_mem CWFN L4WN l3Defs S0R)
 open HoareUnloop3RoundsCells (withU2)
 open HoareDlogTables (Tables)
-open HoareLoop1Contract (mem_stride1)
 
 /-- the third loop forgets wires of its record span only -/
 theorem l3_rest_span (w : String → Nat) (q : Nat) (hq : q ∈ restWires (w "dim") (outWires w)) :

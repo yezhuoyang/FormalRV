@@ -83,7 +83,7 @@ theorem basisKet_cells (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e :
 theorem f_to_vec_labelOf (dim : Nat) (j : Fin (2 ^ dim)) :
     f_to_vec dim (labelOf dim j) = word dim (bitWord (labelOf dim j) dim) := by
   unfold word
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro i hi
   rw [testBit_bitWord _ dim i hi]
 
@@ -244,7 +244,7 @@ theorem marginal_of_wordAction {dim n B CB : Nat} (hB : B + n ≤ dim) (hCB : CB
       word dim (bitWord a dim) * (word dim (bitWord a dim))ᴴ := by
     show f_to_vec dim a * (f_to_vec dim a)ᴴ = _
     rw [show f_to_vec dim a = word dim (bitWord a dim) from
-      FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ hax]
+      f_to_vec_congr dim _ _ hax]
   rw [hpure, hact _ hx hcx]
   change bandReadsProb dim (strideWires CB 1 n) _
     (FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf dim _ _) = 1
@@ -285,7 +285,7 @@ theorem cells_of_wordAction {dim : Nat} (L M : List (Nat × Bool)) (hL : ∀ p �
       fun q hq ↦ (testBit_bitWord a dim q hq).symm
     have hcx : Cells L (bitWord a dim) := fun p hp ↦ by rw [← hax p.1 (hL p hp)]; exact ha p hp
     have hva : f_to_vec dim a = word dim (bitWord a dim) :=
-      FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ hax
+      f_to_vec_congr dim _ _ hax
     rw [hva]
     apply mul_col_eq_zero_of_trace_eq_zero hFpsd
     rw [show F = dualOf C (1 - Y) from rfl, ← trace_mul_c_eval, hact _ hx hcx,

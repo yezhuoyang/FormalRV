@@ -117,7 +117,7 @@ theorem fullKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e : 
   apply Finset.sum_congr rfl
   intro z _
   congr 1
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   have hd' : (c.withVar "z" (z : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
@@ -408,9 +408,6 @@ theorem lk_ne {c : Ctx} {v s : String} {y : ℂ} (x : ℂ) (hne : v ≠ s) (h : 
     (c.withVar v x).lookupVar s = y := by
   rw [lookupVar_withVar_ne' _ _ _ _ hne]; exact h
 
-theorem lk_top (c : Ctx) (v : String) (x : ℂ) : (c.withVar v x).lookupVar v = x := by
-  simp [Ctx.withVar, Ctx.lookupVar]
-
 /-- the source's `Σ k < m . b(k) * 2^(ta + ts*k)`, as `evalF_sum_nat` reads it -/
 def maskN (m ta ts : Nat) (b : Nat → Nat) : Nat :=
   ((List.range m).map (fun k ↦ b k * 2 ^ (ta + ts * k))).sum
@@ -574,8 +571,8 @@ theorem getRegS_value (de : DefEnv)
         (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
         (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
           (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
-            (valN_var _ _ _ _ _ (lk_top _ _ _)))))
-      (valN_pow _ _ _ _ _ 2 i (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (lk_top _ _ _)))
+            (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))))
+      (valN_pow _ _ _ _ _ 2 i (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))
   · congr 2
     apply List.map_congr_left
     intro i _
@@ -603,11 +600,11 @@ theorem xorRegS_value (de : DefEnv)
     (fun i _ ↦ ?_)).trans rfl
   exact valN_mul _ _ _ _ _ _ _
     (bit_value_gen de hbit F _ _ _ v i (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
-      (valN_var _ _ _ _ _ (lk_top _ _ _)))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))
     (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
       (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
         (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
-          (valN_var _ _ _ _ _ (lk_top _ _ _)))))
+          (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))))
 
 end Words
 
@@ -688,10 +685,6 @@ theorem clrN_eq_self (rs : List Nat) {x : Nat} (h : ∀ w ∈ rs, x.testBit w = 
 
 /-! ### Forgetting, on basis pairs -/
 
-theorem forgetRest_smul' (dim : Nat) (rs : List Nat) (k : ℂ) (ρ : DensityMat dim) :
-    forgetRest dim rs (k • ρ) = k • forgetRest dim rs ρ :=
-  c_eval_smul _ _ _
-
 theorem forgetRest_sum' {ι : Type} (dim : Nat) (rs : List Nat) (s : Finset ι)
     (f : ι → DensityMat dim) :
     forgetRest dim rs (∑ i ∈ s, f i) = ∑ i ∈ s, forgetRest dim rs (f i) :=
@@ -729,7 +722,7 @@ theorem forgetRest_word_pair (dim : Nat) : ∀ (rs : List Nat), (∀ w ∈ rs, w
     rw [if_pos (fun w hw ↦ absurd hw List.not_mem_nil), one_smul]
     rfl
   | w :: t, h, x, x' => by
-    rw [forgetRest_cons, resetAt_word_pair dim w (h w List.mem_cons_self), forgetRest_smul',
+    rw [forgetRest_cons, resetAt_word_pair dim w (h w List.mem_cons_self), forgetRest_smul,
       forgetRest_word_pair dim t (fun v hv ↦ h v (List.mem_cons_of_mem _ hv)), smul_smul]
     show _ = _ • (word dim (clrN t (setRegN x w 1 0)) * (word dim (clrN t (setRegN x' w 1 0)))ᴴ)
     congr 1
@@ -764,19 +757,6 @@ theorem forgetRest_word_pair_clean (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ 
 
 /-! ### Order of forgetting -/
 
-theorem resetAt_forgetRest_comm (dim w : Nat) : ∀ (ys : List Nat) (ρ : DensityMat dim),
-    c_eval (resetAt dim w) (forgetRest dim ys ρ) =
-      forgetRest dim ys (c_eval (resetAt dim w) ρ)
-  | [], _ => rfl
-  | y :: t, ρ => by
-    rw [forgetRest_cons, forgetRest_cons, resetAt_forgetRest_comm dim w t, resetAt_comm]
-
-theorem forgetRest_comm (dim : Nat) : ∀ (xs ys : List Nat) (ρ : DensityMat dim),
-    forgetRest dim xs (forgetRest dim ys ρ) = forgetRest dim ys (forgetRest dim xs ρ)
-  | [], _, _ => rfl
-  | x :: t, ys, ρ => by
-    rw [forgetRest_cons, forgetRest_cons, resetAt_forgetRest_comm, forgetRest_comm dim t]
-
 /-! ### The contract -/
 
 /-- the cells a word meets -/
@@ -789,11 +769,6 @@ def MargAction {dim : Nat} (C : BaseCom dim) (inp : Nat → Nat) (R : List Nat)
   ∀ z z', z < 2 ^ dim → z' < 2 ^ dim →
     forgetRest dim R (c_eval C (word dim (inp z) * (word dim (inp z'))ᴴ)) =
       forgetRest dim R (word dim (out z) * (word dim (out z'))ᴴ)
-
-theorem c_eval_posSemidef {dim : Nat} (C : BaseCom dim) {ρ : DensityMat dim}
-    (hρ : ρ.PosSemidef) : (c_eval C ρ).PosSemidef := by
-  rw [c_eval_eq_krausApply]
-  exact krausApply_posSemidef _ hρ
 
 /-! ### Supports on admitted word sets
 
@@ -877,7 +852,7 @@ theorem setProj_f (dim : Nat) (adm : Nat → Prop) (f : Nat → Bool) :
     setProj dim adm * f_to_vec dim f =
       (if adm (bitWord f dim) then (1 : ℂ) else 0) • f_to_vec dim f := by
   have hc : f_to_vec dim f = word dim (bitWord f dim) :=
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+    f_to_vec_congr dim _ _
       (fun q hq ↦ (testBit_bitWord f dim q hq).symm)
   rw [hc, setProj_word dim adm (bitWord_lt f dim)]
 
@@ -948,7 +923,7 @@ theorem c_eval_resetAt_shape' (dim w : Nat) (ρ : DensityMat dim) :
         * (BaseUCom.proj w dim true * ρ * (BaseUCom.proj w dim true)ᴴ)
         * (uc_eval (BaseUCom.X w : BaseUCom dim))ᴴ
       + BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ = _
-  rw [FormalRV.QParamSpec.Basis.uc_eval_X_eq]
+  rw [uc_eval_X_eq]
 
 theorem trace_mul_pad_conj_herm {dim w : Nat} {P : Square dim} (N : Matrix (Fin 2) (Fin 2) ℂ)
     (hN : Nᴴ = N) (hP : P * pad_u dim w N = pad_u dim w N * P) (σ : DensityMat dim) :
@@ -970,8 +945,8 @@ theorem trace_mul_resetAt_eq_set {dim w : Nat} (P : Square dim) (hw : w < dim)
     (ρ : DensityMat dim) :
     Matrix.trace (P * c_eval (resetAt dim w) ρ) = Matrix.trace (P * ρ) := by
   rw [c_eval_resetAt_shape', Matrix.mul_add, Matrix.trace_add,
-    trace_mul_pad_conj_herm σx FormalRV.QParamSpec.Basis.σx_conjTranspose hX,
-    FormalRV.QParamSpec.Basis.σx_conjTranspose, σx_mul_σx, pad_u_id hw,
+    trace_mul_pad_conj_herm σx σx_conjTranspose hX,
+    σx_conjTranspose, σx_mul_σx, pad_u_id hw,
     Matrix.one_mul]
   change Matrix.trace (P * (pad_u dim w (BaseUCom.bool_to_matrix true) * ρ
       * (pad_u dim w (BaseUCom.bool_to_matrix true))ᴴ))
@@ -1075,7 +1050,7 @@ theorem expand_set {dim : Nat} (adm : Nat → Prop) (ρ : DensityMat dim)
 theorem outer_label_word (dim : Nat) (f g : Nat → Bool) :
     outerOf dim f g = word dim (bitWord f dim) * (word dim (bitWord g dim))ᴴ := by
   have hc : ∀ h : Nat → Bool, f_to_vec dim h = word dim (bitWord h dim) := fun h ↦
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+    f_to_vec_congr dim _ _
       (fun q hq ↦ (testBit_bitWord h dim q hq).symm)
   show f_to_vec dim f * (f_to_vec dim g)ᴴ = _
   rw [hc f, hc g]
@@ -1096,8 +1071,8 @@ theorem MargAction.forget_pair {dim : Nat} {C : BaseCom dim} {inp g : Nat → Na
   have h2 := hC (clrN B x) (clrN B x') (clrN_lt B hx) (clrN_lt B hx')
   rw [hinp _ (clrN_lt B hx) (hcl x ha), hinp _ (clrN_lt B hx') (hcl x' ha'),
     hgclr x hx ha, hgclr x' hx' ha'] at h2
-  rw [h1, forgetRest_comm, forgetRest_word_pair dim B hB, forgetRest_word_pair dim B hB,
-    c_eval_smul, forgetRest_smul', forgetRest_smul', h2]
+  rw [h1, forget_comm, forgetRest_word_pair dim B hB, forgetRest_word_pair dim B hB,
+    c_eval_smul, forgetRest_smul, forgetRest_smul, h2]
   congr 1
   by_cases hall : ∀ w ∈ B, x.testBit w = x'.testBit w
   · have hg' : ∀ w ∈ B, (g x).testBit w = (g x').testBit w := fun w hw ↦ by
@@ -1121,7 +1096,7 @@ theorem MargAction.forget_comm {dim : Nat} {C : BaseCom dim} {inp g : Nat → Na
       forgetRest dim R (c_eval C (forgetRest dim B ρ)) := by
   have hs := setSupport_of_forgetRest adm B hB hsB ρ hρ hsat
   rw [expand_set adm ρ hs]
-  simp only [forgetRest_sum', c_eval_finset_sum, forgetRest_smul', c_eval_smul]
+  simp only [forgetRest_sum', c_eval_finset_sum, forgetRest_smul, c_eval_smul]
   refine Finset.sum_congr rfl (fun i _ ↦ Finset.sum_congr rfl (fun j _ ↦ ?_))
   by_cases hij : adm (bitWord (labelOf dim i) dim) ∧ adm (bitWord (labelOf dim j) dim)
   · congr 1
@@ -1141,16 +1116,10 @@ theorem MargAction.forget_comm {dim : Nat} {C : BaseCom dim} {inp g : Nat → Na
 def gapWires (dim lo hi : Nat) : List Nat :=
   (List.range (2 ^ dim)).flatMap (fun _ ↦ strideWires 0 1 lo ++ strideWires hi 1 (dim - hi))
 
-theorem mem_stride1 (a n w : Nat) : w ∈ strideWires a 1 n ↔ a ≤ w ∧ w < a + n := by
-  simp only [strideWires, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; omega
-  · intro h; exact ⟨w - a, by omega, by omega⟩
-
 theorem mem_gapRest {dim lo hi : Nat} (hhd : hi ≤ dim) (w : Nat) :
     w ∈ restWires dim (gapWires dim lo hi) ↔ lo ≤ w ∧ w < hi := by
   simp only [restWires, List.mem_filter, List.mem_range, decide_eq_true_eq, gapWires,
-    List.mem_flatMap, List.mem_append, mem_stride1]
+    List.mem_flatMap, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1]
   constructor
   · rintro ⟨hw, hn⟩
     refine ⟨Nat.le_of_not_lt (fun h ↦ hn ⟨0, Nat.two_pow_pos _, Or.inl ⟨by omega, by omega⟩⟩),

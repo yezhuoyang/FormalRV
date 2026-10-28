@@ -233,7 +233,7 @@ theorem out_wires_mem (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [spectLow, spectHigh, Writer.wires, List.mem_append]
   rw [wires_range_zero _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")),
     wires_range_q _ _ _ _ _ _ (v "dim") (bandEnd_value F c v hv) (valN_var _ _ _ _ _ (hv "dim")),
-    HoareLookupWriters.mem_stride1, List.mem_range,
+    FormalRV.QParamSpec.BasisRail.mem_stride1, List.mem_range,
     ← FormalRV.QParamSpec.SeqBasisWriter.writerCells_map_fst _ _ _ _ rfl,
     HoareLoop4Family.output_cells F c v hv h.trunc_pos]
   constructor

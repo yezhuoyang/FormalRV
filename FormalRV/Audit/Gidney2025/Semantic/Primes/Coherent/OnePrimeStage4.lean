@@ -127,7 +127,7 @@ theorem l4_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
         ((mem_rowIdx w _).mpr ⟨hz', (Finset.mem_product.mp hx').1 |> Finset.mem_range.mp,
           (Finset.mem_product.mp hx').2 |> Finset.mem_range.mp⟩))
     T amp lb rho I hlab
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
     (fun _ _ _ _ _ _ ↦ rfl)
 
 #verify_clean l4_stage

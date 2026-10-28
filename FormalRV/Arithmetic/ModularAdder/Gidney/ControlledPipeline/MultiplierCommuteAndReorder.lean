@@ -177,7 +177,7 @@ theorem mult_input_F_aux_commute_update_above
       have h_ne_succ' : adder_n_qubits (bits + 1) + j ≠ adder_n_qubits (bits + 1) + i :=
         Ne.symm h_ne_succ
       rw [mult_input_F_aux_succ, ih hj_succ]
-      rw [update_update_comm _ _ _ _ _ h_ne_succ']
+      rw [update_comm _ _ _ _ _ h_ne_succ']
       rw [← mult_input_F_aux_succ]
 
 /-- **`mult_input_F` isolation at position `k`.**  For `k < multBits`,

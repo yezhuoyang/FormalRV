@@ -5,7 +5,7 @@ import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit
 
 This module evaluates the adder input state `adder_input_F n a b` at the read, target and carry positions:
 `adder_input_F_at_read_idx`, `adder_input_F_at_target_idx` and `adder_input_F_at_carry_idx` give the values
-under a `j < n` bound, and `adder_input_F_at_read`, `adder_input_F_at_target` and `adder_input_F_at_carry`
+under a `j < n` bound, and `adder_input_F_at_read`, `adder_input_F_at_target` and `adder_input_F_at_carry_idx`
 carry the bound in the result instead. It proves `adder_input_F_at_first_bit_positions` for the five
 first-bit positions, the base case `Gidney.propagation_step_invariant_base_k0` of the cascade induction, and
 the last-bit bit-extraction helper `gidney_last_bit_post_state_in_bits`. It builds on `SumfbTestBit`.
@@ -97,10 +97,6 @@ theorem adder_input_F_at_target (m a b i : Nat) :
     adder_input_F m a b (target_idx i) = (decide (i < m) && b.testBit i) := by
   simp only [adder_input_F, target_idx, show (3 * i + 1) % 3 = 1 from by omega,
     show (3 * i + 1) / 3 = i from by omega]
-
-theorem adder_input_F_at_carry (m a b i : Nat) :
-    adder_input_F m a b (carry_idx i) = false := by
-  simp only [adder_input_F, carry_idx, show (3 * i + 2) % 3 = 2 from by omega]
 
 /-- **`adder_input_F` evaluation at the 5 first-bit-step positions**
     (Iter 165). Closes the gap between `adder_input_F n a b` (which

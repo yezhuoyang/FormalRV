@@ -47,7 +47,7 @@ variable {dim : Nat}
 theorem pauliMatrix_conjTranspose (k : FormalRV.PPM.Prog.PKind) :
     (pauliMatrix k)ᴴ = pauliMatrix k := by
   cases k with
-  | x => exact FormalRV.QParamPPM.MeasureResetCore.σx_conjTranspose
+  | x => exact σx_conjTranspose
   | y => ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMatrix, σy]
   | z => exact FormalRV.QParamPPM.QuarterRotEncapsulation.σz_conjTranspose
 

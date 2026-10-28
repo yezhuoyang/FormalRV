@@ -23,12 +23,9 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)
-open HoareLoop1Contract (mem_stride1 mem_stride3)
 open OnePrimeFramed (e3D e3f2 e3f1 eM zs clr clr3 core cwE pW)
 open PrimesFramed (e3mb pctx pctx_values pval pval_ne PT mem_PT)
 open HoareTailRow (tailWidth)
-open HoareReadoutContracts (evalF_div_any)
-open HoareQftMeasureValues (evalF_sqrt)
 
 /-- the input family's members -/
 def A0 (u : String → Nat) : Finset (Nat × Nat) :=
@@ -111,7 +108,7 @@ theorem famOut_vector :
   have hp : SExpr.evalF gDefs FL (pctx c (z, y, s)) (.pow (.lit 2) (.var "maskBits")) =
       ((2 ^ u "maskBits" : Nat) : ℂ) := by valn hvv, hw'
   show SExpr.evalF gDefs FL (pctx c (z, y, s)) (.mul (.amp "α" aIdx) normE) = _
-  rw [evalF_mul_any, SExpr.evalF, hidx, toN_natCast, normE, evalF_div_any, evalF_sqrt, hp,
+  rw [evalF_mul_any, SExpr.evalF, hidx, toN_natCast, normE, evalF_div_any, evalF_sqrt_any, hp,
     Complex.natCast_re, evalF_lit_any]
   simp only [aoutAmp, pctx, Ctx.withVar, Ctx.lookupAmp, Nat.cast_pow, Nat.cast_ofNat]
   ring

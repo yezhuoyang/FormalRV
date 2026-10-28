@@ -60,7 +60,7 @@ theorem two_words_index_iff (dim bits pBase wBase x y x' y' : Nat) (bg : Nat →
         (writeBits (strideWires pBase 1 bits) x' bg)) ↔ x = x' ∧ y = y' := by
   constructor
   · intro h
-    have he := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ h
+    have he := funbool_to_nat_agree dim _ _ h
     have hlow (a b i : Nat) (hi : i < bits) :
         writeBits (strideWires wBase 1 bits) b
           (writeBits (strideWires pBase 1 bits) a bg) (pBase + i) = Nat.testBit a i := by
@@ -156,7 +156,7 @@ theorem write_band_index_iff (dim base n v v' : Nat) (f g : Nat → Bool)
     simpa only [Nat.one_mul] using writeBits_stride_at base 1 a (by omega) n b i hi
   constructor
   · intro h
-    have he := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ h
+    have he := funbool_to_nat_agree dim _ _ h
     constructor
     · have hd := FormalRV.Arithmetic.decodeReg_congr (fun i ↦ base + i)
         (fun i ↦ base + i) n _ _ (fun i hi ↦ he (base + i) (by omega))
@@ -174,7 +174,7 @@ theorem write_band_index_iff (dim base n v v' : Nat) (f g : Nat → Bool)
         simpa only [writeBits_stride_off base 1 v n f w hoff,
           writeBits_stride_off base 1 v' n g w hoff] using he w hw
   · rintro ⟨rfl, h⟩
-    have he := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ h
+    have he := funbool_to_nat_agree dim _ _ h
     apply funbool_to_nat_congr
     intro w hw
     by_cases hin : ∃ i < n, w = base + i

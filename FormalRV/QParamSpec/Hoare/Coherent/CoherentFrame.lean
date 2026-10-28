@@ -26,6 +26,28 @@ theorem resetAt_comm (dim w q : Nat) (ρ : DensityMat dim) :
   · subst q; rfl
   · exact c_eval_resetAt_comm_of_avoids (ComAvoids.resetAt q w h) ρ
 
+theorem reset_forget (dim q : Nat) (rs : List Nat) (rho : DensityMat dim) :
+    c_eval (resetAt dim q) (forgetRest dim rs rho) =
+      forgetRest dim rs (c_eval (resetAt dim q) rho) := by
+  induction rs generalizing rho with
+  | nil => rfl
+  | cons r rs ih =>
+    change c_eval (resetAt dim q) (forgetRest dim rs (c_eval (resetAt dim r) rho)) =
+      forgetRest dim rs (c_eval (resetAt dim r) (c_eval (resetAt dim q) rho))
+    exact (ih (c_eval (resetAt dim r) rho)).trans
+      (congrArg (forgetRest dim rs) (resetAt_comm dim q r rho))
+
+theorem forget_comm (dim : Nat) (xs ys : List Nat) (rho : DensityMat dim) :
+    forgetRest dim xs (forgetRest dim ys rho) =
+      forgetRest dim ys (forgetRest dim xs rho) := by
+  induction xs generalizing rho with
+  | nil => rfl
+  | cons x xs ih =>
+    change forgetRest dim xs (c_eval (resetAt dim x) (forgetRest dim ys rho)) =
+      forgetRest dim ys (forgetRest dim xs (c_eval (resetAt dim x) rho))
+    exact (congrArg (forgetRest dim xs) (reset_forget dim x ys rho)).trans
+      (ih (c_eval (resetAt dim x) rho))
+
 /-- Omit resets that already fix the state. Kept resets commute with those omitted resets. -/
 theorem forgetRest_filter_fixed (dim : Nat) (rs : List Nat) (keep : Nat → Bool)
     (ρ : DensityMat dim)

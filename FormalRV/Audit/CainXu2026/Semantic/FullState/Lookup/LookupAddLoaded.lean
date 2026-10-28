@@ -210,13 +210,13 @@ theorem lwx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
       (by rw [valN_toN (v _ _ _ (hci.get "wMul" wM) _)]; exact hj)
     have hcj := hci.bind "j" (by simp) (j : ℂ)
     have hiv : ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "i" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact ne_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ sb k wM
       (hcj.get "srcBase" sb) (hcj.get "k" k) (hcj.get "wMul" wM)) (v _ _ _ hiv _))
       (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (cx_lwZb F _
         (hcj.mono (by simp) : Binds _ (lwBindsC "ctrlIdx" dim wE wM W bits g L sb tg az eb ew k
           ctrl tv cb)))
-        (v _ _ _ (hcj.get "wExp" wE) _)) (v _ _ _ (lk_top _ _ _) _)) e
+        (v _ _ _ (hcj.get "wExp" wE) _)) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) e
   · intro a ha
     have hca := hc.bind "a" (by simp) (a : ℂ)
     have hwv : toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c ((SExpr.lit 2).pow
@@ -226,7 +226,7 @@ theorem lwx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) (c.withVar "a" (a : ℂ))
         (.idx "T" ((SExpr.var "tOff").add (.var "a"))) = ((T (tv + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
-        (v _ _ _ (lk_top _ _ _) _))]
+        (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
       exact harrT _
     exact lt_of_holds _ _ _ _ _ _ _ hidx
       (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hca.get "W" W) _)) hx
@@ -307,13 +307,13 @@ theorem lwx_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     rw [valN_toN (v _ _ _ (hci.get "wMul" wM) _)] at hj
     have hcj := hci.bind "j" (by simp) (j : ℂ)
     have hiv : ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "i" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ sb k wM
       (hcj.get "srcBase" sb) (hcj.get "k" k) (hcj.get "wMul" wM)) (v _ _ _ hiv _))
       (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (cx_lwZb F _
         (hcj.mono (by simp) : Binds _ (lwBindsC "ctrlIdx" dim wE wM W bits g L sb tg az eb ew k
           ctrl tv cb)))
-        (v _ _ _ (hcj.get "wExp" wE) _)) (v _ _ _ (lk_top _ _ _) _)) (G.hdisj i hi j hj)
+        (v _ _ _ (hcj.get "wExp" wE) _)) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (G.hdisj i hi j hj)
   · intro a ha
     have hca := hc.bind "a" (by simp) (a : ℂ)
     have hwv : toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c ((SExpr.lit 2).pow
@@ -323,7 +323,7 @@ theorem lwx_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) (c.withVar "a" (a : ℂ))
         (.idx "T" ((SExpr.var "tOff").add (.var "a"))) = ((T (tv + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
-        (v _ _ _ (lk_top _ _ _) _))]
+        (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
       exact harrT _
     exact ⟨holds_le _ _ _ _ _ 0 _ (valN_lit _ _ _ _) hidx (Nat.zero_le _),
       holds_lt _ _ _ _ _ _ _ hidx

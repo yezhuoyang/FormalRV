@@ -25,10 +25,6 @@ open HoareDlogTables (Tables)
 
 noncomputable def weight (k : Nat) : ℂ := (1 / 2) ^ k
 
-theorem reading_low (k m n : Nat) (hm : m < 2 ^ k) :
-    (m + 2 ^ k * n) % 2 ^ k = m := by
-  simp [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hm]
-
 theorem reading_high (k m n : Nat) (hm : m < 2 ^ k) :
     (m + 2 ^ k * n) / 2 ^ k = n := by
   rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hm, Nat.zero_add]
@@ -43,7 +39,7 @@ theorem selected_target_succ (T : Tables) (Q : Nat) (c : Ctx) (v : String → Na
       weight (k + 1) • superOf (v "dim") S
         (evolve T Q c v j S x r a f (k + 1) (m + 2 ^ k * n.val)).1
         (evolve T Q c v j S x r a f (k + 1) (m + 2 ^ k * n.val)).2 := by
-  rw [evolve, reading_low k m n.val hm, reading_high k m n.val hm]
+  rw [evolve, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_mod k m n.val hm, reading_high k m n.val hm]
   simp only [selectedTarget, smul_smul, weight, pow_succ]
 
 def records (v : String → Nat) (j k : Nat) : List Nat :=
@@ -111,7 +107,6 @@ theorem records_outside (v : String → Nat) (h : HoareLoop3Layout.Layout v)
     unfold HoareLoop3Layout.slot
     omega
 
-#verify_clean reading_low
 #verify_clean reading_high
 #verify_clean selected_target_succ
 #verify_clean records_length

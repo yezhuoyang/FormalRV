@@ -24,7 +24,7 @@ open scoped Matrix.Norms.L2Operator
 theorem rz_matrix (θ : ℝ) :
     uc_eval (BaseUCom.Rz θ 0 : BaseUCom 1) =
       Matrix.diagonal ![1, Complex.exp ((θ : ℂ) * Complex.I)] := by
-  rw [uc_eval_Rz_eq_pad, pad_u_dim_eq_one]
+  rw [uc_eval_Rz_eq, pad_u_dim_eq_one]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [rotation, Matrix.diagonal]
 

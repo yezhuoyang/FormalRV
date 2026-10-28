@@ -534,7 +534,7 @@ theorem trip_step (n : Nat) (hn : n < R.Lp) {κ : Type} (T : Finset κ) (a : κ 
       c_eval ((PT.trip R n).restCmds R n TB aenv tb PT.base.K)
         (c_eval ((PT.trip R n).tripCmd buf aenv (PT.base.v "W1")) ρ) := rfl
   rw [hc]
-  refine HoareLoop1Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q _ ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q _ ↦ ?_)
   -- the hand-over to the next lane system
   have LGs := sys_geo PT R LG LGt (n + 1)
   refine (mlab_next (PT.trip R n) (PT.sys R (n + 1)) (LG n hn) LGs _ R n RGn (sys_v PT R _)
@@ -665,7 +665,7 @@ theorem lane_primes (hLp : 0 < R.Lp) (hK : 0 < PT.base.K)
         rcases hb with h | h <;> omega)
     T a (fun x ↦ PT.base.spE (zf x) (PT.eIn R TB (yf x) (sf x) R.Lp))
     (fun x ↦ PT.x0In R TB R.Lp (yf x)) yf hsp hbf _ I1
-  refine HoareLoop1Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q _ ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q _ ↦ ?_)
   refine congrFun (mlab_dl_congr PT.tail LGt _ _ _ _ _ _ _ (fun k hk ↦ ?_)) q
   have hy := (hT x hx).2.1
   have G := LGt.geo k hk

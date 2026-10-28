@@ -110,7 +110,7 @@ theorem suffix_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   rw [vent_loop_pair v h tb _ _ (by omega) hA]
   simp only [c_eval_smul]
   rw [vent_loop_pair v h tb _ _ (by omega) hB]
-  simp only [c_eval_smul, FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul]
+  simp only [c_eval_smul, forgetRest_smul, smul_smul]
   rw [hrel]
   rfl
 

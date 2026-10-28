@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells triple_of_blockAt)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareLoop1CopyCells (wordCells)
 open HoareUnloop3StepCells (fit_of_zeroBand)
 open HoareAddNoCarryLabels (addAct final_read final_rest)
@@ -215,7 +215,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open HoareLoop4StepLowering
 open HoareAddNoCarryLabels (addAct final_carry final_rest)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open scoped BigOperators ComplexOrder
 
 /-- The subtraction assertion preserves the clean cells needed by the next add-back. -/
@@ -243,7 +243,7 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
       (k : Nat) (hk : k < v "f" + 1) : f (v "accBase" + (3 * k + 2)) = false := by
     have hh := hf _ (List.mem_append_left _ (List.mem_append_left _
       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-        ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))
     simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hh
   have records (f : Nat → Bool) (hf : ∀ p ∈ L ++ recSub v, f p.1 = p.2)
       (k : Nat) (hk : k < v "f") : f (recordBase v + k) = false :=
@@ -270,7 +270,7 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
     intro p hp q hq
     have hq' := bounds q hq
     simp only [L, carryZ, flagC, recAB, recFix, flag, ModAddBackRow.flagW, fixSlot,
-      List.mem_append, mem_wordCells,
+      List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
@@ -284,7 +284,7 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
     intro p hp
     have hf' := hf p (List.mem_append_left _ hp)
     simp only [L, carryZ, flagC, recAB, recFix, flag, ModAddBackRow.flagW, fixSlot,
-      List.mem_append, mem_wordCells,
+      List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe
     · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
@@ -319,7 +319,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop4StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ResourceProof (gDefs)
 open scoped ComplexOrder
 
@@ -386,7 +386,7 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
         · exfalso
           simp only [carryZ, flagC, recAB, recFix, flag, ModAddBackRow.flagW, fixSlot,
             List.mem_append,
-            mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hcore
+            FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hcore
           rcases hcore with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) <;>
             dsimp only at hpp' <;> omega
         · exact hExtraPP p hpe hpp'.1 hpp'.2
@@ -397,7 +397,7 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
     left
     simp only [L, carryZ, flagC, recAB, recFix, recSub, flag, ModAddBackRow.flagW, fixSlot,
       List.mem_append,
-      mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
     rcases hp' with ((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe) | ⟨k, hk, rfl⟩
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals
@@ -411,7 +411,7 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
     have := bounds q hq
     simp only [L, carryZ, flagC, recAB, recFix, recSub, flag, ModAddBackRow.flagW, fixSlot,
       List.mem_append,
-      mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
     rcases hp' with ((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe) | ⟨k, hk, rfl⟩
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals try dsimp only
@@ -446,7 +446,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop4StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ResourceProof (gDefs)
 open scoped ComplexOrder
 
@@ -490,7 +490,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
 open HoareLoop4StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open scoped BigOperators
@@ -576,7 +576,7 @@ theorem addback_on_readout_matrix (F : Nat) (c : Ctx) (v : String → Nat) (h : 
     have carr (z : Bool) (k : Nat) (hk : k < v "f" + 1) :
         f' z (v "accBase" + (3 * k + 2)) = false := by
       have hs := hf z _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
       simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hs
     have flag0 (z : Bool) : f' z (flag v) = false :=
       hf z _ (List.mem_append_left _ (List.mem_append_left _
@@ -634,7 +634,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open ResourceProof (gDefs)
 open HoareLoop4StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open scoped BigOperators

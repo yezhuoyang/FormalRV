@@ -23,8 +23,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
-open GEWordContract (word outer_label_word setRegN getRegN testBit_setRegN testBit_getRegN
-  forgetRest_sum' forgetRest_smul')
+open GEWordContract (word outer_label_word setRegN getRegN testBit_setRegN testBit_getRegN forgetRest_sum')
 open GEFullStatePilot (hadS)
 open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm loopRecs mem_loopRecs)
 open FormalRV.QParam.ExE (comAsc)
@@ -268,7 +267,7 @@ theorem coset_pair {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) (hN : 0 < N)
       congr 1
       refine Finset.sum_congr rfl (fun a _ ↦ Finset.sum_congr rfl (fun b _ ↦ ?_))
       rw [cLab_step F (by omega) a, cLab_step G (by omega) b]
-    simp only [c_eval_smul, c_eval_finset_sum, forgetRest_smul', forgetRest_sum']
+    simp only [c_eval_smul, c_eval_finset_sum, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul, forgetRest_sum']
     rw [Finset.sum_congr rfl (fun j hj ↦ Finset.sum_congr rfl (fun j' hj' ↦
       hpair j (Finset.mem_range.mp hj) j' (Finset.mem_range.mp hj')))]
     simp only [sum_range_two_pow_succ]

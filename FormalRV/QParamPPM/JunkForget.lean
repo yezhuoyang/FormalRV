@@ -42,18 +42,6 @@ open Matrix
 
 /-! ## §0 `forgetRest` is linear (it is a `c_eval`) -/
 
-/-- `forgetRest` is homogeneous.  Restates `FormalRV.QParamSpec.BasisForget.forgetRest_smul`
-(`Basis/ForgetMix.lean:49-51`), whose file is not in this import closure. -/
-theorem forgetRest_smul (dim : Nat) (rs : List Nat) (k : ℂ) (ρ : DensityMat dim) :
-    forgetRest dim rs (k • ρ) = k • forgetRest dim rs ρ :=
-  c_eval_smul _ _ _
-
-/-- `forgetRest` is additive.  Restates `FormalRV.QParamSpec.BasisForget.forgetRest_add`
-(`Basis/ForgetMix.lean:53-55`), whose file is not in this import closure. -/
-theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
-    forgetRest dim rs (ρ + σ) = forgetRest dim rs ρ + forgetRest dim rs σ :=
-  c_eval_add _ _ _
-
 /-! ## §1 A reset on one wire vs. a padded operator on another / the same wire -/
 
 /-- A reset on `w` commutes with `conjBy (pad_u A N)` when `w ≠ A` — no bounds needed. -/
@@ -201,12 +189,6 @@ theorem proj1_conjTranspose : (proj1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj1 :=
   ext i j
   fin_cases i <;> fin_cases j <;> simp [proj1]
 
-theorem bool_to_matrix_mul_self (b : Bool) :
-    BaseUCom.bool_to_matrix b * BaseUCom.bool_to_matrix b = BaseUCom.bool_to_matrix b := by
-  cases b
-  · exact proj0_mul_proj0
-  · exact proj1_mul_proj1
-
 theorem hProj_conjTranspose (b : Bool) : (hProj b)ᴴ = hProj b := by
   unfold hProj
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hMatrix_conjTranspose,
@@ -216,7 +198,7 @@ theorem hProj_mul_hProj (b : Bool) : hProj b * hProj b = hProj b := by
   unfold hProj
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc hMatrix hMatrix, hMatrix_mul_hMatrix, σi_eq_one, Matrix.one_mul,
-      ← Matrix.mul_assoc (BaseUCom.bool_to_matrix b), bool_to_matrix_mul_self]
+      ← Matrix.mul_assoc (BaseUCom.bool_to_matrix b), bool_to_matrix_idem]
 
 theorem hProj_true_add_false : hProj true + hProj false = 1 := by
   unfold hProj

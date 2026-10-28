@@ -69,7 +69,7 @@ theorem rlaSt_value (F : Nat) (c : Ctx) (A1 A2 A3 A4 A5 : SExpr) (bits g L x y :
   have vr : ∀ (s : String) (v : Nat), (c'.withVar "p" (p : ℂ)).lookupVar s = (v : ℂ) →
       SExpr.evalF newDefs (F + 2) (c'.withVar "p" (p : ℂ)) (.var s) = (v : ℂ) :=
     fun s v h ↦ valN_var _ _ _ _ _ h
-  have hp := vr "p" p (lk_top _ _ _)
+  have hp := vr "p" p (lookupVar_withVar_shadows _ _ _)
   have hL := vr "pieceLen" L (lk_ne _ (by decide) rfl)
   have hgg := vr "gSep" g (lk_ne _ (by decide) rfl)
   have p2 : ∀ (e : SExpr) (k : Nat),

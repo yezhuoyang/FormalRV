@@ -111,14 +111,6 @@ theorem cxU_basis (dim d a : Nat) (ha : a < dim) :
           = update f a (xor (f a) (parAt d (n + 1) f))
       rw [show parAt d (n + 1) f = xor (parAt d n f) (f (d + n)) from rfl, Bool.xor_assoc]
 
-/-- `exp(-π ι) = -1` — the value `Rz(q, 0)` puts on a `|1⟩` data wire. -/
-theorem exp_neg_pi : Complex.exp (((-(Real.pi / (2:ℝ) ^ (0:Nat)) : ℝ) : ℂ) * Complex.I)
-    = (-1 : ℂ) := by
-  have h : ((-(Real.pi / (2:ℝ) ^ (0:Nat)) : ℝ) : ℂ) * Complex.I
-      = -((Real.pi : ℂ) * Complex.I) := by push_cast; ring
-  rw [h, Complex.exp_neg, Complex.exp_pi_mul_I]
-  norm_num
-
 /-- **THE Rz CASCADE IS THE PARITY SIGN.**  `Rz(d+i, 0)` is `Z`, NOT the identity. -/
 theorem rzU_basis (dim d : Nat) :
     ∀ (n : Nat) (f : Nat → Bool), (∀ i, i < n → d + i < dim) →
@@ -126,7 +118,7 @@ theorem rzU_basis (dim d : Nat) :
   | 0,     f, _ => by rw [rzU_zero, Matrix.one_mul]; simp [parAt]
   | n + 1, f, hlt => by
       rw [rzU_succ, Matrix.mul_assoc, rzU_basis dim d n f (fun i hi => hlt i (by omega)),
-        Matrix.mul_smul, f_to_vec_Rz_uc_eval dim (d + n) (hlt n (by omega)), exp_neg_pi,
+        Matrix.mul_smul, f_to_vec_Rz_uc_eval dim (d + n) (hlt n (by omega)), FormalRV.QParam.ExB.ladderAngle_zero_phase,
         smul_smul]
       show ((if parAt d n f then (-1 : ℂ) else 1) * _) • _
           = (if xor (parAt d n f) (f (d + n)) then (-1 : ℂ) else 1) • _
@@ -178,14 +170,10 @@ theorem rzCom_pure (dim d : Nat) :
 /-- `√2/2`, EXACTLY as `f_to_vec_H_uc_eval` produces it. -/
 noncomputable def h2 : ℂ := (Real.sqrt 2 : ℂ) / 2
 
-theorem sqrt2_sq : (Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ) = 2 := by
-  rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-  norm_num
-
 theorem h2_sq : h2 * h2 = (2 : ℂ)⁻¹ := by
   show ((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : ℂ) / 2) = _
   field_simp
-  rw [pow_two, sqrt2_sq]
+  rw [pow_two, sqrt2_mul_sqrt2]
 
 theorem h2_def : h2 = (Real.sqrt 2 : ℂ) / 2 := rfl
 
@@ -340,15 +328,6 @@ end Ops
 
 /-! ## §G The density bookkeeping -/
 
-theorem σx_conjTranspose : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
-
-theorem uc_eval_X_eq (dim w : Nat) :
-    uc_eval (BaseUCom.X w : BaseUCom dim) = pad_u dim w σx := by
-  show ueval_r dim w BaseUCom.U_X = _
-  simp only [BaseUCom.U_X, ueval_r]
-  rw [rotation_X]
-
 theorem Xw_conjTranspose (dim w : Nat) :
     (uc_eval (BaseUCom.X w : BaseUCom dim))ᴴ = uc_eval (BaseUCom.X w : BaseUCom dim) := by
   rw [uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
@@ -493,17 +472,6 @@ blind to an `X` on a wire it forgets, wherever that wire sits in the rest-set.
 THE NOTION IS THE PARTIAL TRACE, and it needs no partial-trace theory: RESETTING the wires the
 `ensures` never names IS `Tr_rest(ρ) ⊗ |0…0⟩⟨0…0|`, and it is built from `Com.meas` — semantics
 already in the tree. -/
-
-theorem σx_proj1_σx : σx * BaseUCom.bool_to_matrix true * σx
-    = BaseUCom.bool_to_matrix false := by
-  show σx * proj1 * σx = proj0
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem σx_proj0_eq : σx * BaseUCom.bool_to_matrix false = BaseUCom.bool_to_matrix true * σx := by
-  show σx * proj0 = proj1 * σx
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- **AN `X` ON A WIRE, ON A PURE BASIS DENSITY.** -/
 theorem pure_flip (dim w : Nat) (hw : w < dim) (f : BasisFn) :
@@ -1004,7 +972,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.rzU_zero
 #print axioms FormalRV.QParamSpec.StabArm.rzU_succ
 #print axioms FormalRV.QParamSpec.StabArm.cxU_basis
-#print axioms FormalRV.QParamSpec.StabArm.exp_neg_pi
 #print axioms FormalRV.QParamSpec.StabArm.rzU_basis
 #print axioms FormalRV.QParamSpec.StabArm.cxCom
 #print axioms FormalRV.QParamSpec.StabArm.rzCom
@@ -1013,7 +980,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.cxCom_pure
 #print axioms FormalRV.QParamSpec.StabArm.rzCom_pure
 #print axioms FormalRV.QParamSpec.StabArm.h2
-#print axioms FormalRV.QParamSpec.StabArm.sqrt2_sq
 #print axioms FormalRV.QParamSpec.StabArm.h2_sq
 #print axioms FormalRV.QParamSpec.StabArm.h2_def
 #print axioms FormalRV.QParamSpec.StabArm.h2_star
@@ -1024,8 +990,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.O5
 #print axioms FormalRV.QParamSpec.StabArm.O6
 #print axioms FormalRV.QParamSpec.StabArm.O7
-#print axioms FormalRV.QParamSpec.StabArm.σx_conjTranspose
-#print axioms FormalRV.QParamSpec.StabArm.uc_eval_X_eq
 #print axioms FormalRV.QParamSpec.StabArm.Xw_conjTranspose
 #print axioms FormalRV.Framework.BaseUCom.proj_conjTranspose
 #print axioms FormalRV.QParamSpec.StabArm.outer_smul
@@ -1039,9 +1003,7 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_nil
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_cons
-#print axioms FormalRV.QParamSpec.StabArm.σx_proj1_σx
 #print axioms FormalRV.Framework.proj0_σx_eq
-#print axioms FormalRV.QParamSpec.StabArm.σx_proj0_eq
 #print axioms FormalRV.Framework.proj_eq_pad
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_resetAt
 #print axioms FormalRV.Framework.pad_sandwich

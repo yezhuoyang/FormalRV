@@ -578,8 +578,8 @@ theorem ppLab_update (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) (a : Nat
   simp only [ppLab, ppPostN]
   by_cases hq1 : ph ≤ q ∧ q < ph + 2 ^ kH
   · rw [testBit_setRegN_in hq1.1 hq1.2, update_neq _ _ _ _ (by omega),
-      testBit_setRegN_in hq1.1 hq1.2, getRegN_setRegN_out (by omega),
-      getRegN_setRegN_out (by omega), getRegN_bw_update hx (by omega) (by omega)]
+      testBit_setRegN_in hq1.1 hq1.2, getRegN_setRegN_off (by omega),
+      getRegN_setRegN_off (by omega), getRegN_bw_update hx (by omega) (by omega)]
   · rw [testBit_setRegN_out (by omega)]
     by_cases hq2 : pl ≤ q ∧ q < pl + 2 ^ kL
     · rw [testBit_setRegN_in hq2.1 hq2.2, update_neq _ _ _ _ (by omega),
@@ -768,7 +768,7 @@ theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : N
     have hhi' : ∀ S, S < 2 ^ kH → (pfU2 W pb ps sl ss w kL kH ab pl ph tOff cb T z).testBit
         (ph + S) = ppUpto (getRegN z (ab + kL) kH) S kH := fun S hS ↦ by
       simp (disch := omega) only [pfU2, ppPostN, testBit_setRegN_out, testBit_setRegN_in,
-        Nat.add_sub_cancel_left, testBit_ppWordN, getRegN_setRegN_out, hgetA z (ab + kL) kH]
+        Nat.add_sub_cancel_left, testBit_ppWordN, getRegN_setRegN_off, hgetA z (ab + kL) kH]
     show (-1 : ℂ) ^ mpfCount kL kH pl ph (tripOff W kL tOff i) tb (bitWord _ dim) = _
     rw [hlab z hz, bitWord_testBit (hlt z hz).2, neg_one_pow_parity,
       unl_parity hk hT hi hlo' hhi', pfPreN, testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hi, bitN]
@@ -813,8 +813,8 @@ theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : N
       (hrz z) (hrz z') (hfv z hz) (hfv z' hz'), hmix, word_outer]
   congr 1
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z hz),
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z' hz')]
+  rw [f_to_vec_congr dim _ _ (hbits z hz),
+    f_to_vec_congr dim _ _ (hbits z' hz')]
 
 end Row
 
@@ -1020,8 +1020,8 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hcm := hb _ "u" hc (by decide) (i : ℂ)
     have hcn := hb _ "v" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "u" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
-    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) := lk_top _ _ _
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
+    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
     have h := h5 i (by rw [hW]; exact hi) j
       (by rw [valN_toN (v _ _ _ (hcm.get "W" W) _)]; exact hj)
       (holds_ne _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij)
@@ -1030,34 +1030,34 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h6 m (by rw [hW]; exact hm) S (by rw [valN_toN (pL _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm S hS
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h7 m (by rw [hW]; exact hm) S (by rw [valN_toN (pH _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcj := hb _ "j" hcm (by decide) (j : ℂ)
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "u" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h8 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (v _ _ _ (hcm.get "w" w) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
-    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lk_top _ _ _))
+    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "dim" dim) _) (h9 m (by rw [hW]; exact hm))
   · intro m hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
-    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lk_top _ _ _))
+    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "cb" cb) _) (h14 m (by rw [hW]; exact hm))
 
 /-! ### The output word -/
@@ -1087,8 +1087,8 @@ theorem pfQ_eq {dim W pb ps sl ss w kL kH ab pl ph tOff cb : Nat} {T : Nat → N
     · push_neg at hq
       rw [testBit_posSetN_off _ _ _ _ _ _ _ q hq, testBit_posSetN_off _ _ _ _ _ _ _ q hq]
       simp only [pfU2, ppPostN]
-      rw [getRegN_setRegN_out (x := pfPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z)
-          (base := pl) (n := 2 ^ kL) (b := ab + kL) (k := kH) (by omega),
+      rw [getRegN_setRegN_off (z := pfPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z)
+          (b := pl) (n := 2 ^ kL) (b' := ab + kL) (n' := kH) (by omega),
         hgetA ab kL (by omega) (by omega), hgetA (ab + kL) kH (by omega) (by omega)]
       by_cases h1 : ph ≤ q ∧ q < ph + 2 ^ kH
       · simp (disch := omega) only [testBit_setRegN_in]

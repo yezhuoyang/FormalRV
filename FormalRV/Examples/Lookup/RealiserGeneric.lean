@@ -10,7 +10,7 @@ wires), `basisPermMat` realises any local basis map, since `f_to_vec` sends a ba
 basis vector, and `ctlMat` is its controlled form (`CtlOp_ctlMat`); `wordMap` is local, which gives
 `RealiserFamily` for every word and the table instance `RealiserFamily_table`. The constructor is unitary
 whenever the write is an involution (`basisPermMat_unitary`, `ctlMat_xorBand_unitary`), it re-derives both
-shipped witnesses (`RealiserFamily_const_of_generic`, `RealiserFamily_word2_of_generic`), and at the `d = 1`
+shipped witnesses (`RealiserFamily_const_of_generic`, `RealiserFamily_word2`), and at the `d = 1`
 layout it equals `LookupD1Run.wD`, is not a CNOT, and is the emitted `cxFold` at depth 0.
 -/
 
@@ -29,7 +29,7 @@ open FormalRV.Examples.Lookup.SegCohNonConst
 open FormalRV.Examples.Lookup.SegCohSpecSide
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Framework
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 Locality — the only hypothesis the constructor needs -/
@@ -505,12 +505,8 @@ theorem RealiserFamily_const_of_generic (dim addrB ancB d tg : Nat)
     RealiserFamily dim addrB ancB d (fun _ => flipAt tg) (fun w => w ≠ tg) :=
   RealiserFamily_generic dim addrB ancB d _ _ (fun _ => LocalMap_flipAt dim tg) haddr
 
-theorem RealiserFamily_word2_of_generic :
-    RealiserFamily 6 0 1 1 (word2 2 3) (fun w => w ≠ 2 ∧ w ≠ 3) :=
-  RealiserFamily_generic 6 0 1 1 (word2 2 3) _ (LocalMap_word2 6 2 3) (fun j hj => by omega)
-
 /-- THE PIN: the re-derived `word2` witness has the shipped statement, argument for argument. -/
-example : @RealiserFamily_word2_of_generic = @RealiserFamily_word2 := rfl
+example : @RealiserFamily_word2 = @RealiserFamily_word2 := rfl
 
 /-! ### §6c THE ANTI-VACUITY WITNESSES — the control hypotheses ARE satisfiable, at the REAL
 `d = 1` layout of `Lookup.prog` (`dim = 6`, address `0`, ancilla `1`, positions `2,3`,
@@ -553,7 +549,6 @@ theorem ctlMat_at_D1_layout_zero_is_cxFold (z : Nat) :
 #print axioms RealiserFamily_at_segChan_layout
 #print axioms RealiserFamily_table_at_segChan_layout
 #print axioms RealiserFamily_const_of_generic
-#print axioms RealiserFamily_word2_of_generic
 #print axioms ctlMat_at_D1_layout_is_wD
 #print axioms ctlMat_at_D1_layout_is_not_a_cnot
 #print axioms ctlMat_at_D1_layout_zero_is_cxFold

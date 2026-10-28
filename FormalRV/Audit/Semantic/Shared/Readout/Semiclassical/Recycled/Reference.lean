@@ -204,7 +204,7 @@ theorem word_label_iff {dim z z' : Nat} (hz : z < 2 ^ dim) (hz' : z' < 2 ^ dim) 
     funbool_to_nat dim z.testBit = funbool_to_nat dim z'.testBit ↔ z = z' := by
   constructor
   · intro h
-    have hb := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ h
+    have hb := funbool_to_nat_agree dim _ _ h
     apply Nat.eq_of_testBit_eq
     intro i
     by_cases hi : i < dim

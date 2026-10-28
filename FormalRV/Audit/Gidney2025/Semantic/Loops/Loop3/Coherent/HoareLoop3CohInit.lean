@@ -218,7 +218,7 @@ theorem in_rest :
   obtain ⟨b0, -⟩ := in_bands F (ctx2 c p) (HoareUnloop3Coherent.valsR v p) hw hpg' ha'
   simp only [inW, zeroR, Writer.wires, List.mem_append, iff_true]
   iterate 7 left
-  rw [b0, HoareConstAddCoherent.mem_stride1,
+  rw [b0, FormalRV.QParamSpec.BasisRail.mem_stride1,
     HoareUnloop3Coherent.valsR_ne v p "dim" (by decide) (by decide)]
   omega
 

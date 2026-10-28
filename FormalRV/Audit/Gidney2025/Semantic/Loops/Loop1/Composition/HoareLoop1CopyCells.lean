@@ -31,6 +31,13 @@ open ResourceProof (gDefs gGadgets gL1Req)
 def wordCells (base stride n x : Nat) : List (Nat × Bool) :=
   (List.range n).map (fun k ↦ (base + stride * k, x.testBit k))
 
+theorem mem_wordCells (base stride n x : Nat) (p : Nat × Bool) :
+    p ∈ wordCells base stride n x ↔ ∃ k, k < n ∧ p = (base + stride * k, x.testBit k) := by
+  simp only [wordCells, List.mem_map, List.mem_range]
+  constructor
+  · rintro ⟨k, hk, rfl⟩; exact ⟨k, hk, rfl⟩
+  · rintro ⟨k, hk, rfl⟩; exact ⟨k, hk, rfl⟩
+
 def window (v : String → Nat) (j y : Nat) := y / 2 ^ (j * v "w1") % 2 ^ v "w1"
 
 def registers (v : String → Nat) (y a : Nat) : List (Nat × Bool) :=

@@ -179,16 +179,16 @@ theorem tbar_ctx {c : Ctx} {A O : SExpr} {W w tv i lo : Nat}
   have hW' := lk_ne (v := "lo") (lo : ℂ) (by decide)
     (lk_ne (c := c) (v := "i") (i : ℂ) (by decide) hW)
   have hiv : ((c.withVar "i" (i : ℂ)).withVar "lo" (lo : ℂ)).lookupVar "i" = (i : ℂ) :=
-    lk_ne _ (by decide) (lk_top _ _ _)
+    lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
   have hL : SExpr.evalF geDefs (F + 4) ((c.withVar "i" (i : ℂ)).withVar "lo" (lo : ℂ))
       ((SExpr.lit 2).pow (.app "halfLo" [A])) = ((2 ^ (w / 2) : Nat) : ℂ) :=
     valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
       (FormalRV.Audit.GidneyEkera2021.ResourceProof.halfLo_value (F + 3) _ _ w
         (hA.2 _ _ i lo).2)
-  exact ⟨(hA.2 _ _ i lo).2, (hO.2 _ _ i lo).2, vg _ _ hiv _, vg _ _ (lk_top _ _ _) _,
+  exact ⟨(hA.2 _ _ i lo).2, (hO.2 _ _ i lo).2, vg _ _ hiv _, vg _ _ (lookupVar_withVar_shadows _ _ _) _,
     valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
       (valN_mul _ _ _ _ _ _ _ (hO.2 _ _ i lo).2 (valN_mul _ _ _ _ _ _ _ (vg _ _ hW' _) hL))
-      (valN_mul _ _ _ _ _ _ _ (vg _ _ hiv _) hL)) (vg _ _ (lk_top _ _ _) _)⟩
+      (valN_mul _ _ _ _ _ _ _ (vg _ _ hiv _) hL)) (vg _ _ (lookupVar_withVar_shadows _ _ _) _)⟩
 
 theorem tbar_bounds {c : Ctx} {A : SExpr} {W w : Nat} (hW : c.lookupVar "W" = (W : ℂ))
     (hA : ReadsAt c A w) (F i : Nat) :
@@ -399,8 +399,8 @@ theorem unl_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hcm := hb _ "u" hc (by decide) (i : ℂ)
     have hcn := hb _ "v" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "u" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
-    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) := lk_top _ _ _
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
+    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
     have h := h5 i (by rw [hW]; exact hi) j
       (by rw [valN_toN (v _ _ _ (hcm.get "W" W) _)]; exact hj)
       (holds_ne _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij)
@@ -409,34 +409,34 @@ theorem unl_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h6 m (by rw [hW]; exact hm) S (by rw [valN_toN (pL _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm S hS
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h7 m (by rw [hW]; exact hm) S (by rw [valN_toN (pH _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcj := hb _ "j" hcm (by decide) (j : ℂ)
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "u" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h8 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (v _ _ _ (hcm.get "w" w) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
-    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lk_top _ _ _))
+    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "dim" dim) _) (h9 m (by rw [hW]; exact hm))
   · intro m hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
-    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lk_top _ _ _))
+    exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "cb" cb) _) (h14 m (by rw [hW]; exact hm))
   · exact tbar_decode F c (hc.get "W" W) (readsAt_var (hc.get "w" w) (by decide) (by decide))
       (readsAt_var (hc.get "tOff" tv) (by decide) (by decide)) harrT harr h16

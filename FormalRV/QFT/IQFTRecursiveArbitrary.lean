@@ -2,7 +2,7 @@ import FormalRV.QPE.PhaseKickback
 import FormalRV.QPE.QPEAmplitude
 import FormalRV.QFT.IQFTDefinitions
 import FormalRV.QFT.IQFTCircuitCorrectness
-import FormalRV.Arithmetic.Correctness  -- for `FormalRV.SQIRPort.f_to_vec_congr` (moved here)
+import FormalRV.Arithmetic.Correctness  -- for `f_to_vec_congr` (moved here)
 
 /-!
 # Inverse-QFT correctness at arbitrary width

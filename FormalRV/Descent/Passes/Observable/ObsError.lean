@@ -29,7 +29,6 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving c_eval_psd_preserving)
 open FormalRV.QParamSpecPPM.Junk (mixOn)
 open FormalRV.QParamSpecPPM.ConditionalCapsule (conditionalJ)
-open FormalRV.QParamPPM.MeasureResetCore (σx_conjTranspose)
 open Matrix
 open scoped ComplexOrder
 

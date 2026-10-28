@@ -407,7 +407,7 @@ theorem mcp_shift_wt (dim m bits N a ainv : Nat) (hb1 : 1 ≤ bits)
     (hdim : m + (4 * bits + 3) ≤ dim) :
     Gate.WellTyped dim (gateShift m (modmult_MCP_gate bits N a ainv)) := by
   rw [gateShift_eq_shift]
-  refine FormalRV.QParamSpec.BasisRail.gate_wellTyped_mono
+  refine Gate.WellTyped.mono
     (dim := m + (4 * bits + 3)) ?_ hdim
   exact Gate.shift_wellTyped
     (modmult_MCP_gate_wellTyped_at_corpus_width (4 * bits + 3) bits N a ainv hb1 (le_refl _)
@@ -556,7 +556,6 @@ open Matrix in
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState modexpAcc) in
 open FormalRV.QParamSpec.CorpusShor.QftInv
   (qftInvCom qftInvMat c_eval_qftInvCom ph revN_lt) in
-open FormalRV.QParam.Ex1 (conj_pure) in
 open FormalRV.QParamSpec.CorpusShor (revN) in
 /-- **`qftInv(m,0)` ON THE WHOLE LOOP OUTPUT.**  The state is ENTANGLED — control branch
     `x` is paired with `modexpAcc m N a m x` in the data band — so the layer is applied BRANCH BY
@@ -574,7 +573,7 @@ theorem qftInv_on_the_loop_output (dim m bits N aa : Nat) (α : ℂ) (hfit : 0 +
         * (∑ x ∈ Finset.range (2 ^ m), α • ∑ y ∈ Finset.range (2 ^ m),
             ((Real.sqrt 2 / 2 : ℂ) ^ m * ph (y * revN m x) m)
               • f_to_vec dim (mcpState m bits (revN m y) (modexpAcc m N aa m x)))ᴴ := by
-  -- prove the KET equation once; `conj_pure` puts it on both sides, so one rewrite closes both.
+  -- prove the KET equation once; `FormalRV.Shor.MeasuredANDUncompute.conj_outer_product` puts it on both sides, so one rewrite closes both.
   have hket : qftInvMat dim 0 m
         * (∑ x ∈ Finset.range (2 ^ m),
             α • f_to_vec dim (mcpState m bits x (modexpAcc m N aa m x)))
@@ -587,7 +586,7 @@ theorem qftInv_on_the_loop_output (dim m bits N aa : Nat) (α : ℂ) (hfit : 0 +
     rw [Matrix.mul_smul,
         qftInv_on_one_loop_branch dim m bits (revN bits (modexpAcc m N aa m x))
           (modexpAcc m N aa m x) x rfl hfit hx]
-  rw [c_eval_qftInvCom, conj_pure, hket]
+  rw [c_eval_qftInvCom, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, hket]
 
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (loopCom) in
 open FormalRV.Examples.Grover.Spec.Read (recLoop recCell) in
@@ -658,7 +657,7 @@ theorem measurePhase_call_lowers {dim : Nat} (env venv : VarEnv) (fu : Nat)
     FormalRV.QParamSpec.CorpusShorRow.measurePhase_defines
   show (elabAt shGadgets [] (fu + 5 + 1) env _).toBaseCom [] dim venv 0 = _
   rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 5) env hfind
-        [nE, bE, recE, cbE] idm_isId, hparams, hbody]
+        [nE, bE, recE, cbE] MapExpr.idm_isId, hparams, hbody]
   show (elabAt shGadgets [] (fu + 5) env
       (Circ.forRange "i" (.lit 0) (.lit (nE.eval env []))
         (Circ.mzInto ((GExpr.lit (bE.eval env [])).add (.var "i"))

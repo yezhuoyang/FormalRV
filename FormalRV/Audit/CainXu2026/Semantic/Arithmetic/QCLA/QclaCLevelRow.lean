@@ -41,11 +41,6 @@ theorem cLevelGate_local (n qb st qz qx m : Nat) :
 
 /-! ## §3 The carry word, wire by wire -/
 
-theorem lt_two_pow (e : Nat) : e < 2 ^ e := by
-  induction e with
-  | zero => norm_num
-  | succ k ih => rw [pow_succ]; omega
-
 theorem pow_le_mul (a r : Nat) (hr : 1 ≤ r) : a ≤ a * r := by
   have := Nat.mul_le_mul_left a hr
   rwa [Nat.mul_one] at this
@@ -69,7 +64,7 @@ theorem lowPowN_ge (j : Nat) : ∀ e k, k ≤ e → 2 ^ k ∣ j → k ≤ lowPow
 theorem lowPowN_odd (n e r : Nat) (hle : 2 ^ e * (2 * r + 1) ≤ n) :
     lowPowN (2 ^ e * (2 * r + 1)) n = e := by
   have hen : e ≤ n := by
-    have := lt_two_pow e
+    have := (Nat.lt_two_pow_self (n := e))
     have := pow_le_mul (2 ^ e) (2 * r + 1) (by omega)
     omega
   apply le_antisymm
@@ -110,7 +105,7 @@ theorem carry_reads (n qz pv gv e : Nat) (f : BasisFn)
   · have hne : 2 ^ (e + 1) * r ≠ 0 := (Nat.mul_pos (Nat.two_pow_pos _) (by omega)).ne'
     have hge : e + 1 ≤ lowPowN (2 ^ (e + 1) * r) n :=
       lowPowN_ge _ n (e + 1)
-        (by have := lt_two_pow (e + 1); have := pow_le_mul (2 ^ (e + 1)) r hr; omega)
+        (by have := (Nat.lt_two_pow_self (n := (e + 1))); have := pow_le_mul (2 ^ (e + 1)) r hr; omega)
         (Nat.dvd_mul_right _ _)
     rw [hz _ hle, cTreeBitB_final _ _ _ _ _ hne (by omega)]
 
@@ -146,7 +141,7 @@ theorem clevel_value (n qb st qz qx pv gv Lv e : Nat) (hst : 0 < st) (heL : e �
         conv_lhs => rw [hu, hu']
         ring⟩
       have hvn : lowPowN j n + 1 ≤ n := by
-        have := lt_two_pow (lowPowN j n + 1)
+        have := (Nat.lt_two_pow_self (n := (lowPowN j n + 1)))
         have := Nat.le_of_dvd (Nat.pos_of_ne_zero hj0) hd'
         omega
       have := lowPowN_ge j n (lowPowN j n + 1) hvn hd'

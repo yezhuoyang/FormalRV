@@ -124,7 +124,7 @@ theorem writer_mem (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [spectator, Writer.wires, hlo, hhi, Nat.sub_zero]
   rw [hsp, hslot]
   simp only [List.mem_append, List.mem_singleton,
-    HoareConstAddCoherent.mem_stride1] at hc ⊢
+    FormalRV.QParamSpec.BasisRail.mem_stride1] at hc ⊢
   constructor
   · rintro (((hq | hq) | hq) | rfl)
     · omega

@@ -97,7 +97,7 @@ theorem post_of_source (F Q : Nat) (c : Ctx) (v : String → Nat)
   have he := hout.2 m
   refine he.trans ?_
   congr 2
-  apply HoareConstAddConsume.superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro i hi
   change a i * SExpr.evalF gDefs (HoareLoop3StepValue.fuel Q (values v (u + 2) k))
     (entry c v (u + 2) k S a f x r b m.val i) HoareLoop3A2PostFamily.phase = _

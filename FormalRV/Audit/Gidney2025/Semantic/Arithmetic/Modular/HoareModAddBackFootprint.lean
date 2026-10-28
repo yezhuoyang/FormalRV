@@ -71,8 +71,8 @@ theorem mem_wireList (post : Bool) (v : String → Nat)
   have hr := h.records_fit
   cases post <;>
     simp only [wireList, Bool.false_eq_true, if_false, if_true, List.mem_append,
-      List.mem_singleton, HoareConstAddCoherent.mem_stride1,
-      HoareConstAddCoherent.mem_stride3, flagW, true_implies, false_implies, and_true] <;> omega
+      List.mem_singleton, FormalRV.QParamSpec.BasisRail.mem_stride1,
+      mem_stride3, flagW, true_implies, false_implies, and_true] <;> omega
 
 theorem family_mem (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (q : Nat) :

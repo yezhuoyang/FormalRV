@@ -35,8 +35,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm forgetRest_append)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
-open GEWordContract (Vec word setRegN getRegN testBit_setRegN testBit_getRegN Cells MargAction
-  forgetRest_sum' forgetRest_smul' gapWires mem_gapRest)
+open GEWordContract (Vec word setRegN getRegN testBit_setRegN testBit_getRegN Cells MargAction forgetRest_sum' gapWires mem_gapRest)
 open GEFullStatePilot (hadS)
 open FormalRV.QParam.Ex1 (hBandCom)
 open FormalRV.Audit.Shared.Semiclassical (qpeW qpePhi qpeWord qpeWord_bit qpeRegs qpeRegs_zero
@@ -70,7 +69,7 @@ theorem CosetAction.on_sum {dim : Nat} {C : BaseCom dim} {Lc : List (Nat × Bool
         (∑ i ∈ S, β i • cosetOut dim zB nL cm N (u i))ᴴ := by
   simp only [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Matrix.sum_mul,
     Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, c_eval_finset_sum, c_eval_smul,
-    forgetRest_sum', forgetRest_smul']
+    forgetRest_sum', forgetRest_smul]
   refine Finset.sum_congr rfl (fun i hi ↦ ?_)
   congr 1
   refine Finset.sum_congr rfl (fun j hj ↦ ?_)
@@ -193,7 +192,7 @@ theorem jc_prefix (T : Nat → Nat) (wM nW tSize nA : Nat) (hL : L = G + cm) (hG
   have hvA : getRegN (2 ^ aB) aB L = 1 := getRegN_two_pow aB L (by omega)
   have hA0 := hA (2 ^ aB) (2 ^ aB) hwA hwA hcA hcA (by rw [hvA]; exact hN1)
     (by rw [hvA]; exact hN1)
-  rw [hX, forgetRest_append, GEWordContract.forgetRest_comm, ← c_eval_forgetRest_comm _ hav, hA0]
+  rw [hX, forgetRest_append, FormalRV.QParamSpec.Hoare.forget_comm, ← c_eval_forgetRest_comm _ hav, hA0]
   -- the second, on the first's superposition
   obtain ⟨u, hu⟩ : ∃ u : Nat → Nat, u = fun j ↦ setRegN (2 ^ aB) aB L (1 + j * N) := ⟨_, rfl⟩
   have hcos : cosetOut dim aB L cm N (2 ^ aB) =

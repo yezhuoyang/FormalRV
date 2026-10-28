@@ -593,25 +593,6 @@ theorem bit_app_value (F : Nat) (c : Ctx) (E K : SExpr) (sv i : Nat)
   · simp [Ctx.lookupVar, hE]
   · simp [Ctx.lookupVar, hK]
 
-/-- **THE BRIDGE: the circuit rail's `Finset.range` sum IS `QParamEval.popCount`.**
-    One induction, on `popCount_succ`; nothing about bits is re-proved. -/
-theorem sum_range_testBit_eq_popCount (s : Nat) : ∀ m,
-    (∑ k ∈ Finset.range m, (if s.testBit k then 1 else 0)) = popCount s m := by
-  intro m
-  induction m with
-  | zero => simp [popCount]
-  | succ p ih => rw [Finset.sum_range_succ, ih, popCount_succ]
-
-/-- …and the LIST form, which is the shape `QParamEval.evalF_sum_nat` hands back. -/
-theorem list_sum_testBit_eq_popCount (s : Nat) : ∀ m,
-    ((List.range m).map (fun j => if s.testBit j then 1 else 0)).sum = popCount s m := by
-  intro m
-  induction m with
-  | zero => simp [popCount]
-  | succ p ih =>
-      rw [List.range_succ, List.map_append, List.sum_append, ih, popCount_succ]
-      simp
-
 /-- **`popCount(X, N)` READS AS `popCount cstv nv`.**  Fuel `F + 2`, not `F + 1`: the
     body's summand is itself a `define` call. -/
 theorem popCount_app_value (F : Nat) (c : Ctx) (X N : SExpr) (cstv nv : Nat)
@@ -640,7 +621,7 @@ theorem popCount_app_value (F : Nat) (c : Ctx) (X N : SExpr) (cstv nv : Nat)
         bit_app_value F (c1.withVar "i" ((j : ℕ) : ℂ)) (.var "x") (.var "i") cstv j
           (by rw [evalF_var_any]; exact hshadow "x" _ (by decide) hx1 j)
           (by rw [evalF_var_any]; simp [Ctx.withVar, Ctx.lookupVar])),
-      list_sum_testBit_eq_popCount]
+      FormalRV.QParamSpec.BasisRail.list_sum_testBit_eq_popCount]
 
 /-! ### §13b THE CONTEXT — bound to `cst` and `n`, the two names the line mentions -/
 
@@ -792,7 +773,7 @@ theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, cPrepConstCost, Cost.mk.injEq, maskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using sum_range_testBit_eq_popCount cstv nv
+  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
 
 theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (ctrlE addBaseE cstE nE : GExpr) (m : MapExpr) (hm : m.isId = true) (cstv nv : Nat)
@@ -843,7 +824,7 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, cPrepMaskedCost, Cost.mk.injEq, maskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using sum_range_testBit_eq_popCount cstv nv
+  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
 
 /-! ### §13g The columns, welded -/
 

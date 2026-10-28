@@ -152,7 +152,7 @@ theorem mpfPhaseBody_value (de : DefEnv)
     (fun i _ ↦ ?_)).trans rfl
   have hi := h.bind "mL" (by decide) (i : ℂ)
   have hzi : (c.withVar "mL" (i : ℂ)).lookupVar "z" = (z : ℂ) := lk_ne _ (by decide) hz
-  have hmL : (c.withVar "mL" (i : ℂ)).lookupVar "mL" = (i : ℂ) := lk_top _ _ _
+  have hmL : (c.withVar "mL" (i : ℂ)).lookupVar "mL" = (i : ℂ) := lookupVar_withVar_shadows _ _ _
   refine (evalF_sum_nat de (F + 1) _ "mH" _ _ (2 ^ kH)
     (fun j ↦ bitN (tb (tOff + i)) j * bitN z (ppLow + i) * bitN z (ppHigh + j))
     (by rw [valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi.kH)];
@@ -164,7 +164,7 @@ theorem mpfPhaseBody_value (de : DefEnv)
   have hmLj : ((c.withVar "mL" (i : ℂ)).withVar "mH" (j : ℂ)).lookupVar "mL" = (i : ℂ) :=
     lk_ne _ (by decide) hmL
   have hmH : ((c.withVar "mL" (i : ℂ)).withVar "mH" (j : ℂ)).lookupVar "mH" = (j : ℂ) :=
-    lk_top _ _ _
+    lookupVar_withVar_shadows _ _ _
   have hT : SExpr.evalF de F ((c.withVar "mL" (i : ℂ)).withVar "mH" (j : ℂ))
       (SExpr.idx "Tbar" ((SExpr.var "tOff").add (.var "mL"))) = ((tb (tOff + i) : Nat) : ℂ) := by
     rw [evalF_idx_any, valN_toN (valN_add de F _ _ _ tOff i
@@ -431,7 +431,7 @@ theorem parityPhase_valueD (de : DefEnv)
   have hv : ∀ (s : String) (x : Nat), c'.lookupVar s = (x : ℂ) → s ≠ "i" → ∀ fu,
       SExpr.evalF de fu (c'.withVar "i" (i : ℂ)) (.var s) = (x : ℂ) :=
     fun s x h hs fu ↦ vr s x (lk_ne _ (Ne.symm hs) h) fu
-  have hi := vr "i" i (lk_top _ _ _)
+  have hi := vr "i" i (lookupVar_withVar_shadows _ _ _)
   have hkL := hv "kL" kL rfl (by decide)
   have hW := hv "W" W rfl (by decide)
   have harr' : ∀ j, (c'.withVar "i" (i : ℂ)).lookupArr "Tbar" j = ((tb j : Nat) : ℂ) := harr
@@ -477,7 +477,7 @@ theorem mppR_binds {c : Ctx} {dim W kL kH pl ph tv cb : Nat}
     Binds (c.withVar "r" (r : ℂ)) (("r", r) :: mppBinds dim W kL kH pl ph tv cb) := by
   intro p hp
   rcases List.mem_cons.mp hp with rfl | hp
-  · exact lk_top _ _ _
+  · exact lookupVar_withVar_shadows _ _ _
   · exact (hc.bind "r" (by simp) _) p hp
 
 theorem mppE_value (F : Nat) (cc : Ctx) {dim W kL kH pl ph tv cb r z : Nat}

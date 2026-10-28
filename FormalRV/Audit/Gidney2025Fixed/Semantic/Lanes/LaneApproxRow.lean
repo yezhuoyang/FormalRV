@@ -28,12 +28,9 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParamSpec.BasisForget (mem_restWires)
 open ResourceProof (gDefs)
-open HoareLoop1Contract (mem_stride1 mem_stride3)
 open OnePrimeFramed (e3D e3f2 e3f1 eM zs clr clr3 core cwE pW)
 open PrimesFramed (e3mb pctx pctx_values pval pval_ne PT mem_PT pre pFuel pFuel_pos)
 open HoareTailRow (tailWidth)
-open HoareReadoutContracts (evalF_div_any)
-open HoareQftMeasureValues (evalF_sqrt)
 open TailFramed (tR)
 open ScatterBandFramed (wire)
 open FormalRV.QParam.Ex1W (hBandComW)
@@ -104,7 +101,7 @@ theorem famOutL_vector :
   have hp : SExpr.evalF gDefs FL (pctx c (z, y, s)) (.pow (.lit 2) (.var "maskBits")) =
       ((2 ^ u "maskBits" : Nat) : ℂ) := by valn hvv, hw'
   show SExpr.evalF gDefs FL (pctx c (z, y, s)) (.mul (.amp "α" aIdx) normE) = _
-  rw [evalF_mul_any, SExpr.evalF, hidx, toN_natCast, normE, evalF_div_any, evalF_sqrt, hp,
+  rw [evalF_mul_any, SExpr.evalF, hidx, toN_natCast, normE, evalF_div_any, evalF_sqrt_any, hp,
     Complex.natCast_re, evalF_lit_any]
   simp only [aoutAmp, pctx, Ctx.withVar, Ctx.lookupAmp, Nat.cast_pow, Nat.cast_ofNat]
   ring
@@ -214,7 +211,7 @@ theorem a_in_densityL :
   have L := a_layL F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_factsL _ (aFuel_two F u) c u hu hr
   rw [famInL_vector _ c u hu, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact ain_basisL _ (aFuel_two F u) c u hu L p4 p10 p13 x ((mem_A0 u x).mp hx).1
 
 include hT in
@@ -227,7 +224,7 @@ theorem a_out_densityL :
   have L := a_layL F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_factsL _ (aFuel_two F u) c u hu hr
   rw [famOutL_vector _ c u hu, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact aout_basisL _ (aFuel_two F u) c TB u hu hT L p4 p10 p13 x
     (by unfold aFuel pFuel OnePrimeFramed.ovh; omega) ((mem_PT u x).mp hx).1
 

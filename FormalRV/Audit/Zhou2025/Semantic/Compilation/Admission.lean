@@ -25,7 +25,7 @@ open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.GidneyEkera2021.Compilation.Admission (K val Disj span Geo preMulFromLow
-  preInsert pieces regW zone Runway preAdder preMult mul_step)
+  preInsert pieces regW zone Runway preAdder preMult)
 
 variable (Q D : Nat)
 

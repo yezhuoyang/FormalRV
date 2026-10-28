@@ -90,7 +90,7 @@ theorem bandMat_eq_UBand (dim base : Nat) :
   | succ k ih =>
       show pad_u dim (base + k) hMatrix * bandMat dim base k
         = uc_eval (BaseUCom.H (base + k) : BaseUCom dim) * UBand _ k
-      rw [ih, FormalRV.QParam.Ex1.uc_eval_H_eq_pad]
+      rw [ih, uc_eval_H_eq]
 
 theorem maskMat_eq_UBand (dim base : Nat) (p : Nat → Bool) :
     ∀ n, maskMat dim base p n

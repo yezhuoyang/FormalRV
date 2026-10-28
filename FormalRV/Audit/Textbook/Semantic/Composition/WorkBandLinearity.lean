@@ -536,7 +536,7 @@ theorem hBandCom_super (dim base n : Nat) (bg : Nat → Bool)
             ((Real.sqrt 2 / 2 : ℂ)) ^ n • f_to_vec dim (bandOver bg base n x))
         * (∑ y ∈ Finset.range (2 ^ n),
             ((Real.sqrt 2 / 2 : ℂ)) ^ n • f_to_vec dim (bandOver bg base n y))ᴴ := by
-  rw [c_eval_hBandCom dim base n, conj_pure, bandMat_on_bg dim base bg n hfit hbg,
+  rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_on_bg dim base bg n hfit hbg,
       Finset.smul_sum]
 
 /-! ## §9b  The `shor` band-2 goal, with (R1) discharged -/
@@ -706,7 +706,7 @@ theorem nparH_defines :
           (Circ.H ((GExpr.var "base").add (.var "i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
--- `idm_isId` MOVED to `Audit/Textbook/Proof.lean` (the common ancestor of this
+-- `MapExpr.idm_isId` MOVED to `Audit/Textbook/Proof.lean` (the common ancestor of this
 --   file and `ProgramRow.lean`, which each had a byte-identical `rfl` copy).
 
 /-- `Ex1.hLayer_lowers` does NOT apply to a CALL: `elab_call_idM` substitutes the arguments as
@@ -736,7 +736,7 @@ theorem nparH_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
       = some (hBandCom dim (bE.eval env []) (nE.eval env [])) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := nparH_defines
   show Circ.toBaseCom [] dim (elabAt shGadgets [] (fu + 2 + 1) env _) venv 0 = _
-  rw [elab_call_idM shGadgets [] (fu + 2) env hfind [nE, bE] idm_isId, hparams, hbody]
+  rw [elab_call_idM shGadgets [] (fu + 2) env hfind [nE, bE] MapExpr.idm_isId, hparams, hbody]
   show Circ.toBaseCom [] dim
       (elabAt shGadgets [] (fu + 1 + 1) env
         (Circ.forRange "i" (.lit 0) (.lit (nE.eval env []))

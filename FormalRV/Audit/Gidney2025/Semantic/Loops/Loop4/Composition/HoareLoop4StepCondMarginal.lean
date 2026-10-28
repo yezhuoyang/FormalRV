@@ -30,7 +30,7 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareUnloop3StepCells (recordProj branch_outerOf)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets Supported)
@@ -79,7 +79,7 @@ theorem flag_marginal
     simpa only [S14I, s14Coeff, s14Label, s14g, Fintype.sum_prod_type,
       Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
       FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf,
-      FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul, mul_assoc] using hrow
+      forgetRest_smul, smul_smul, mul_assoc] using hrow
   rw [hflag]
   unfold forgetRest
   rw [c_eval_finset_sum]
@@ -282,7 +282,7 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareUnloop3StepCells (recordProj branch_outerOf)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported marginal_stage satCells_of_marginal
   supported_of_satCells meets_invariant)
 open scoped BigOperators ComplexOrder
@@ -316,7 +316,7 @@ theorem postCells_rs (v : String → Nat) (h : Layout v) : ∀ p ∈ postCells v
   intro p hp' q hq
   obtain ⟨j, hj, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
   simp only [postCells, rail0, carryZ, flagC, flag, ModAddBackRow.flagW, ppZ, recL2, recCmp,
-    recMx2, recRelL, recRelH, List.mem_append, mem_wordCells, mem_zeroBandCells,
+    recMx2, recRelL, recRelH, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
     List.mem_singleton] at hp'
   rcases hp' with (((((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | rfl) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩ <;>
@@ -528,7 +528,7 @@ theorem cond_after_addback (m2 : Fin (2 ^ (v "f" + 1))) :
     change RecordPartition.branch _ _ _ m2 (_ + _) = _
     simp only [RecordPartition.branch, Matrix.mul_add, Matrix.add_mul]
     rfl
-  rw [hsplit, FormalRV.QParamSpec.BasisForget.forgetRest_add]
+  rw [hsplit, forgetRest_add]
   congr 1
   · exact readout2_after_addback F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow
       cAB hcAB hrAB callees clean lookupRow2 cmpRow mxRow2 m2
@@ -650,13 +650,13 @@ theorem cond_marginal :
       = forgetRest (v "dim") K (c_eval (mx2Cmd v) sigma3) + forgetRest (v "dim") K
           (recordProj (v "dim") (fixSlot v) false
             (c_eval (step14Cmd v aenv) (superOf (v "dim") S a lab))) := by
-        rw [hsplit, FormalRV.QParamSpec.BasisForget.forgetRest_add]
+        rw [hsplit, forgetRest_add]
     _ = (∑ m, forgetRest (v "dim") K (Sel m)) + forgetRest (v "dim") K Uns := by
         rw [hcl, hun]
         congr 1
         exact Finset.sum_congr rfl (fun m _ ↦ hsel m)
     _ = _ := by
-        rw [Fintype.sum_sum_type, FormalRV.QParamSpec.BasisForget.forgetRest_add,
+        rw [Fintype.sum_sum_type, forgetRest_add,
           Fintype.sum_prod_type, ← hsum]
 
 end

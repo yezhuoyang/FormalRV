@@ -37,7 +37,7 @@ open HoareLoop4StepCells (Layout layout geo lk relW relWH addrC ppZ rail0 rail1 
 open HoareLoop4LoopLowering
 open HoareUnloop3StepCells (mem_zeroBand_add)
 
-open HoareTailRow (triple_lists fit_app triple_of_blockAt mem_wordCells)
+open HoareTailRow (triple_lists fit_app triple_of_blockAt)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 
@@ -59,7 +59,7 @@ theorem core_fit (v : String → Nat) (hl : LoopGuard v) (x : Nat) :
     id hl
   have hpw : v "w4" < 2 ^ v "w4" := Nat.lt_two_pow_self
   intro p hp
-  simp only [core, addrC, ppZ, rail1, resW, rail0, carryZ, flagC, List.mem_append, mem_wordCells,
+  simp only [core, addrC, ppZ, rail1, resW, rail0, carryZ, flagC, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
     mem_zeroBandCells, List.mem_singleton] at hp
   rcases hp with (((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | rfl <;> dsimp only <;>

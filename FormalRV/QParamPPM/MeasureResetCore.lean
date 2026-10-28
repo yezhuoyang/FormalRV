@@ -231,10 +231,6 @@ theorem suppAt_flip_tf {dim k : Nat} {σ : DensityMat dim} (hk : k < dim)
 THE TWO GATE DENOTATIONS, so the theorem is about the REAL constructors and not about matrices
 that happen to look like them. -/
 
-theorem uc_eval_X_eq (dim q : Nat) : uc_eval (BaseUCom.X q : BaseUCom dim) = pad_u dim q σx := by
-  show pad_u dim q (rotation Real.pi 0 Real.pi) = _
-  rw [rotation_X]
-
 theorem uc_eval_CNOT_eq (dim q a : Nat) :
     uc_eval (BaseUCom.CNOT q a : BaseUCom dim) = ueval_cnot dim q a := rfl
 
@@ -379,10 +375,6 @@ THE INVARIANT THE MIDDLE OF THE GADGET CARRIES IS `Copies` — "the record wire 
 copy of `q`".  It IS the branch collapse: two summands, each with its support pinned, and NOTHING
 about their amplitudes.  A caller that wants the weights reads the `outcomes` lane, not this. -/
 
-/-- `c_eval` of a bare gate — a REWRITE, so callers never force `uc_eval` to whnf. -/
-theorem c_eval_embedU_eq {dim : Nat} (U : BaseUCom dim) (ρ : DensityMat dim) :
-    c_eval (Com.embedU U) ρ = uc_eval U * ρ * (uc_eval U)ᴴ := rfl
-
 /-- `c_eval` of a conditional gate, with the projectors' Hermiticity already discharged.
 USE AS A REWRITE, NEVER AS A `show`: forcing this shape by defeq drags `uc_eval (X q)` down to
 `rotation π 0 π` and the elaborator spends its whole budget on transcendentals. -/
@@ -409,15 +401,12 @@ theorem suppAt_meas {dim k n : Nat} {b : Bool} (A B : BaseCom dim) (ρ : Density
 
 /-! ### §5a  Leaf rewrites — Hermiticity discharged -/
 
-theorem σx_conjTranspose : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
-
 /-- `c_eval` of the rung, as `L σ L`. -/
 theorem c_eval_cnot (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q ≠ a)
     (σ : DensityMat dim) :
     c_eval (Com.embedU (BaseUCom.CNOT q a) : BaseCom dim) σ
       = ueval_cnot dim q a * σ * ueval_cnot dim q a := by
-  rw [c_eval_embedU_eq, uc_eval_CNOT_eq, cnot_conjTranspose dim q a hq ha hqa]
+  rw [BaseCom.c_eval_embedU, uc_eval_CNOT_eq, cnot_conjTranspose dim q a hq ha hqa]
 
 /-- `c_eval` of `meas n (X k) skip`: the `1` branch is corrected by `X_k`, the `0` branch is
 squeezed and passed through. -/

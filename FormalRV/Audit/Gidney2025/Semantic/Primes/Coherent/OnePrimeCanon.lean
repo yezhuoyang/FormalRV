@@ -27,8 +27,8 @@ theorem outerOf_congr_below (dim : Nat) (f f' g g' : Nat → Bool)
     (hf : ∀ q, q < dim → f q = f' q) (hg : ∀ q, q < dim → g q = g' q) :
     outerOf dim f g = outerOf dim f' g' := by
   unfold outerOf
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim f f' hf,
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim g g' hg]
+  rw [f_to_vec_congr dim f f' hf,
+    f_to_vec_congr dim g g' hg]
 
 section canon
 variable {dim : Nat} {ι : Type} (S : Finset ι) (Lin Lout : ι → Nat → Bool)
@@ -95,7 +95,7 @@ theorem stage_canon {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w �
     (fun _ ↦ 1) (fun f ↦ Lout (canon f)) (fun f _ w hw ↦ houtB f w hw (hB w hw))
     (fun f hf w hw ↦ houtW f hf w hw) (fun f f' _ _ hag w hw hwB ↦ houtoff f f' hag w hw hwB)
     (fun _ _ _ _ _ ↦ rfl) (rows_of_members S Lin Lout canon C R B hpair)
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
 
 #verify_clean stage_canon
 #verify_clean rows_of_members

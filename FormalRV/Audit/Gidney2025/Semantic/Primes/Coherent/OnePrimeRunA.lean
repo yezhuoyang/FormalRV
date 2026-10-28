@@ -105,7 +105,7 @@ theorem run1 :
         exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr hy, Finset.mem_range.mpr hd⟩
       · exact l1_lab v (w1v v) _ h R1 x.1 x.2.1 (dA x.2.1) (arrAt aenv "Tanf") x.2.2 0 0 0 hd hy
           hd q (by rw [← R1.dim]; exact hq))
-  refine HoareLoop1Coherent.brInv_congr I1 (by simp) (fun _ _ _ _ ↦ rfl)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (by simp) (fun _ _ _ _ ↦ rfl)
     (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, hd, hD⟩ := hS x hx
   exact l1_lab v (w1v v) _ h R1 x.1 x.2.1 (dA x.2.1) (arrAt aenv "Tanf") x.2.2 0 0 (v "W1") hd hy

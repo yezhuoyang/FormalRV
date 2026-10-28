@@ -455,7 +455,7 @@ theorem ir_Q (F : Nat) (c : Ctx) {dim bits cm gSep reg add : Nat}
     (fun z t ↦ ampE_value newDefs _ _ irN _ z (irN_value ((irLk_of (hc.word (by simp) g z)).bind
       "cc" (by simp) _) hgp G.hb (F + 8)) (lk_ne _ (by decide) (wordVar c g z)))
     (fun z t ↦ irE_value ((irLk_of (hc.word (by simp) g z)).bind "cc" (by simp) _) hgp G.hb F
-      (lk_ne _ (by decide) (wordVar c g z)) (lk_top _ _ _))]
+      (lk_ne _ (by decide) (wordVar c g z)) (lookupVar_withVar_shadows _ _ _))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
 
 theorem ir_Qw (F : Nat) (c : Ctx) {dim bits cm gSep reg add : Nat}

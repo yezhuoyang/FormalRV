@@ -36,7 +36,7 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §0 Plumbing -/
@@ -201,17 +201,6 @@ theorem foldConst_notMem (bit : Bool) : ∀ (ws : List Nat) (f : BasisFn) (i : N
       have hiw : i ≠ w := fun he => h (by rw [he]; exact List.mem_cons_self ..)
       simp [setAt, hiw]
 
-theorem foldConst_mem (bit : Bool) : ∀ (ws : List Nat) (f : BasisFn) (i : Nat), i ∈ ws →
-    (ws.foldl (fun g w => setAt g w bit) f) i = bit
-  | [],     _, _, h => absurd h (by simp)
-  | w :: t, f, i, h => by
-      rw [List.foldl_cons]
-      by_cases hm : i ∈ t
-      · exact foldConst_mem bit t _ i hm
-      · rw [foldConst_notMem bit t _ i hm]
-        have : i = w := by rcases List.mem_cons.mp h with h1 | h2; exact h1; exact absurd h2 hm
-        simp [setAt, this]
-
 /-! ## §1 The canonical layout at a symbolic `d` and `W`
 
 `addr = [0, d)`, `anc = [d, 2d)`, `pos = [2d, 2d+W)` (stride 1), `ctlW = 2d+W`,
@@ -290,9 +279,9 @@ theorem anc_wires :
   simp [q_ne_c]
 
 theorem pos_wires :
-    Band.wires lkDefs 64 (cKG d W sl ss tf jy ju g j) SegCohD2Run.posBand
+    Band.wires lkDefs 64 (cKG d W sl ss tf jy ju g j) posBand
       = bandOf (2*d) W := by
-  simp only [SegCohD2Run.posBand, Band.wires, SExpr.evalF, lv_posBase, lv_posStride, lv_W,
+  simp only [posBand, Band.wires, SExpr.evalF, lv_posBase, lv_posStride, lv_W,
     cast_mul, cast_add, toN_natCast, bandOf]
   simp [q_ne_c]
 
@@ -371,16 +360,6 @@ theorem lkSeg_restWires_generic :
     omega
 
 end Wires
-
-/-- **CONTROL — AT `d = W = 2` THIS *IS* `lkSeg_restWires_at_d2`.**  Same statement, same
-    context, same list: `restWires 10 … = [7,8,9] = recBand 7 2`.  So the generic proof re-proves
-    the shipped `decide` fact rather than a lookalike of it. -/
-theorem lkSeg_restWires_generic_at_d2 (jy ju : Nat) (g : ℕ → ℂ) :
-    restWires 10 (Ket.wires lkDefs 64 (ctxAt jy ju g) lkSegKet) = [7, 8, 9] := by
-  have h := lkSeg_restWires_generic 2 2 2 0 (fun _ => ((1:Nat):ℂ)) jy ju g
-  rw [segCtxAtG_is_ctxAt] at h
-  rw [show (10:Nat) = 2*2 + 2 + 2^2 from rfl, h, show (7:Nat) = 2*2+2+1 from rfl]
-  exact recBand_7_2
 
 /-! ## §3 Conjunct 2 — what is true at a general table
 
@@ -598,7 +577,7 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
     simp only [segBasisAt, if_pos h1, Nat.sub_zero]
   · rcases Nat.lt_or_ge i (2*d) with h2 | h2
     · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
-        foldConst_mem false (bandOf d d) _ i ((mem_bandOf d d i).mpr ⟨by omega, by omega⟩)]
+        FormalRV.QParamSpec.BasisRail.foldl_setAtBit_mem false (bandOf d d) _ i ((mem_bandOf d d i).mpr ⟨by omega, by omega⟩)]
       simp only [segBasisAt, if_neg (by omega : ¬ (i < d)),
         if_neg (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)), if_neg (by omega : ¬ (i = 2*d + W))]
     · rcases Nat.lt_or_ge i (2*d + W) with h3 | h3
@@ -1084,6 +1063,5 @@ the SAME involution, which at depth `d+1` they do once the leaf is address-index
 #print axioms segCtxAtG_is_ctxAt
 #print axioms cKG_is_cK
 #print axioms lkSeg_restWires_generic
-#print axioms lkSeg_restWires_generic_at_d2
 
 end FormalRV.Examples.Lookup.SegCohSpecSide

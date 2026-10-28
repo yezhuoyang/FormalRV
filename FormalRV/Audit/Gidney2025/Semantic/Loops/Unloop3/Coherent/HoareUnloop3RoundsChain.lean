@@ -98,16 +98,6 @@ def preB (B : Nat → List Nat) : Nat → List Nat
   | 0 => []
   | u + 1 => B u ++ preB B u
 
-/-- The first `u` trips in loop order. -/
-noncomputable def foldC {dim : Nat} (C : Nat → BaseCom dim) (u : Nat) : BaseCom dim :=
-  (List.range u).foldl (fun acc k ↦ Com.useq acc (C k)) Com.cskip
-
-theorem foldC_succ {dim : Nat} (C : Nat → BaseCom dim) (u : Nat) :
-    foldC C (u + 1) = Com.useq (foldC C u) (C u) := by
-  unfold foldC
-  rw [List.range_succ, List.foldl_append]
-  rfl
-
 /-- The labels after `u` trips. -/
 def labAt {ι : Type} (π : Nat → (Nat → Bool) → Nat → Bool) (lab : ι → Nat → Bool) :
     Nat → ι → Nat → Bool
@@ -154,7 +144,7 @@ include hB hAdm hkeep hpi hφ rows hlab
 /-- The loop's first `u` trips, with their bands forgotten: the family moved by the trips' label
 maps and weighted by their phases. -/
 theorem loop_chain : ∀ u, u ≤ n →
-    forgetRest dim (preB B u) (c_eval (foldC C u) (superOf dim S a lab)) =
+    forgetRest dim (preB B u) (c_eval (FormalRV.QParamSpec.CorpusShor.QftInv.ascCom C u) (superOf dim S a lab)) =
       forgetRest dim (preB B u) (superOf dim S (ampAt φ π a lab u) (labAt π lab u)) := by
   intro u
   induction u with
@@ -165,7 +155,7 @@ theorem loop_chain : ∀ u, u ≤ n →
   | succ m ih =>
     intro hm
     have IH := ih (by omega)
-    set sigma := c_eval (foldC C m) (superOf dim S a lab) with hsig
+    set sigma := c_eval (FormalRV.QParamSpec.CorpusShor.QftInv.ascCom C m) (superOf dim S a lab) with hsig
     have hpos : sigma.PosSemidef := c_eval_psd_preserving _ _ (superOf_psd S a lab)
     have hpre := preB_lt n B hB m (by omega)
     have hsup := supported_of_family_off (preB B m) hpre (Adm m) (hAdm m (by omega)) sigma hpos
@@ -174,7 +164,7 @@ theorem loop_chain : ∀ u, u ≤ n →
       (C m) (φ m) (π m) (hkeep m (by omega)) (hpi m (by omega)) (hφ m (by omega))
       (rows m (by omega)) sigma hsup S (ampAt φ π a lab m) (labAt π lab m) (hlab m (by omega))
       IH
-    rw [foldC_succ]
+    rw [FormalRV.QParamSpec.CorpusShor.QftInv.ascCom_succ]
     exact st
 
 end loop

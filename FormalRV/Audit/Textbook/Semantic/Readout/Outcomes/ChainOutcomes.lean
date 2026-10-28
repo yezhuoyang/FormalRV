@@ -117,7 +117,7 @@ theorem qftInv_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
       = some (qftInvCom dim (bE.eval env []) (nE.eval env [])) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := qftInv_defines
   show (elabAt shGadgets [] (fu + 7 + 1) env _).toBaseCom [] dim venv 0 = _
-  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 7) env hfind [nE, bE] idm_isId,
+  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 7) env hfind [nE, bE] MapExpr.idm_isId,
       hparams, hbody]
   show (elabAt shGadgets [] (fu + 6 + 1) env
     (Circ.seq
@@ -340,10 +340,6 @@ theorem evalF_var_regs_blind (de : DefEnv) (f g : Nat) (c : Ctx) (R : Nat → Bo
     SExpr.evalF de f { c with regs := R } (SExpr.var s) = SExpr.evalF de g c (SExpr.var s) := by
   simp [SExpr.evalF, Ctx.lookupVar]
 
-theorem evalF_add_at (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
-    SExpr.evalF de f c (.add a b) = SExpr.evalF de f c a + SExpr.evalF de f c b := by
-  simp [SExpr.evalF]
-
 /-! ## §4  The assembly -/
 
 /-- **THE PROGRAM LOWERS TO FOUR NAMED PIECES** — `nparH`, the controlled-modexp loop,
@@ -459,7 +455,7 @@ theorem shor_hterm_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
       = f_to_vec dim (bandAssign m bits (revN bits 1)) := by
     show Ket.toVec shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW) = _
     exact shAssW_basis shDefs Fs _ dim m bits (revN bits 1) (G.gm _)
-      (by rw [evalF_add_at, G.gm, G.gbits]; push_cast; ring) (G.gdim _) hR
+      (by rw [evalF_add_any, G.gm, G.gbits]; push_cast; ring) (G.gdim _) hR
   -- (2) the circuit, and the record wires
   rw [hpre, shor_final_state_of_loop dim m bits N aa ainv rec F C hrec hdim hloop hC,
         withVar_recBase, hrb]
@@ -585,7 +581,6 @@ end FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shPred_width
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_var_fuel_blind
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_var_regs_blind
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_add_at
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shProgC_lowers_to_four
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_final_state_of_loop
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_hterm_of_loop

@@ -48,8 +48,8 @@ theorem middle_basis {dim : Nat} (a b c : Nat)
     Matrix.mul_smul, update_idem, update_eq,
     update_neq _ c a _ hac, update_neq _ c b _ hbc, smul_smul]
   cases f a <;> cases f b <;> cases f c <;>
-    simp [← pow_two, exp_pi4_pow_two_eq_I,
-      exp_neg_pi4_pow_two_eq_neg_I, exp_pi4_mul_exp_neg_pi4,
+    simp [← pow_two, exp_pi4_sq_eq_I,
+      exp_neg_pi4_sq_eq_neg_I, exp_pi4_mul_exp_neg_pi4,
       exp_neg_pi4_mul_exp_pi4]
 
 /-- The compute prefix has no input-dependent phase on a clean scratch wire. -/

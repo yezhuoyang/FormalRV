@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open GEWordContract (forgetRest_sum' forgetRest_smul' forgetRest_comm forgetRest_perm)
+open GEWordContract (forgetRest_sum' forgetRest_perm)
 open ReadoutGraphSupport (Supported evalLin)
 open HoareLoop3Coherent (BrInv keyL keyBranch keyL_congr lin_stage sum_branches branch_of_parts
   keyBranch_marginal)
@@ -51,7 +51,7 @@ theorem trunc_of_high {dim : Nat} (f : Nat → Bool) (hf : ∀ q, dim ≤ q → 
 theorem outerOf_trunc (dim : Nat) (f g : Nat → Bool) :
     outerOf dim (trunc dim f) (trunc dim g) = outerOf dim f g := by
   have hc : ∀ h : Nat → Bool, f_to_vec dim (trunc dim h) = f_to_vec dim h := fun h ↦
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+    f_to_vec_congr dim _ _
       (fun q hq ↦ trunc_lt h hq)
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
   rw [hc f, hc g]
@@ -256,7 +256,7 @@ theorem superOf_forget {dim : Nat} {ι : Type} (K : List Nat) (S : Finset ι) (b
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [forgetRest_sum']
   refine Finset.sum_congr rfl (fun y hy ↦ ?_)
-  rw [forgetRest_smul', h x hx y hy]
+  rw [forgetRest_smul, h x hx y hy]
 
 theorem superOf_smul_amp {dim : Nat} {ι : Type} (S : Finset ι) (κ : ℂ) (a : ι → ℂ)
     (F : ι → Nat → Bool) :
@@ -294,7 +294,7 @@ theorem merge_records {dim : Nat} {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W
   have hbranch (m : Nat) (hm : m < 2 ^ W.length) :
       forgetRest dim W (superOf dim S (fun x ↦ κ * a x) (lab m)) =
         (κ * star κ) • superOf dim S a L := by
-    rw [superOf_smul_amp, forgetRest_smul']
+    rw [superOf_smul_amp, forgetRest_smul]
     congr 1
     refine superOf_forget W S a (lab m) L (fun x hx y hy ↦ ?_)
     rw [HoareUnloop3StepCells.forgetRest_outerOf_congr W hW (lab m x) (lab m y) (L x) (L y)
@@ -305,33 +305,18 @@ theorem merge_records {dim : Nat} {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W
   rw [forgetRest_perm dim (List.perm_append_comm : (W ++ B).Perm (B ++ W)),
     forgetRest_perm dim (List.perm_append_comm : (W ++ B).Perm (B ++ W)),
     FormalRV.QParamSpec.Hoare.forgetRest_append, FormalRV.QParamSpec.Hoare.forgetRest_append,
-    forgetRest_comm dim W B (superOf dim S a L), hclean]
+    forget_comm dim W B (superOf dim S a L), hclean]
   conv_lhs => rw [sum_branches W rho I.cl]
   rw [forgetRest_sum', forgetRest_sum']
   have hterm : ∀ m : Fin (2 ^ W.length),
       forgetRest dim W (forgetRest dim B (keyBranch dim W m.val rho)) =
         (κ * star κ) • forgetRest dim B (superOf dim S a L) := by
     intro m
-    rw [I.br m.val m.isLt, forgetRest_comm, hbranch m.val m.isLt, forgetRest_smul']
+    rw [I.br m.val m.isLt, forget_comm, hbranch m.val m.isLt, forgetRest_smul]
   rw [Finset.sum_congr rfl (fun m _ ↦ hterm m), Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   push_cast
   rw [hκ, one_smul]
-
-/-- a branch invariant is kept when labels and amplitudes agree on its readings and members -/
-theorem brInv_congr {dim : Nat} {ι : Type} {W B : List Nat} {S : Finset ι}
-    {amp amp' : Nat → ι → ℂ} {lab lab' : Nat → ι → Nat → Bool} {rho : DensityMat dim}
-    (I : BrInv W B S amp lab rho) (hW : ∀ w ∈ W, w < dim)
-    (ha : ∀ m < 2 ^ W.length, ∀ x ∈ S, amp m x = amp' m x)
-    (hl : ∀ m < 2 ^ W.length, ∀ x ∈ S, ∀ q, q < dim → lab m x q = lab' m x q) :
-    BrInv W B S amp' lab' rho := by
-  refine ⟨I.pos, I.cl, fun m hm ↦ ?_, fun m hm x hx ↦ ?_⟩
-  · rw [I.br m hm]
-    congr 1
-    exact HoareUnloop3Coherent.superOf_congr2 _ _ _ _ _ _ (fun x hx ↦ ha m hm x hx)
-      (fun x hx q hq ↦ hl m hm x hx q hq)
-  · rw [← keyL_congr W _ _ (fun q hq ↦ hl m hm x hx q (hW q hq))]
-    exact I.key m hm x hx
 
 #verify_clean merge_records
 

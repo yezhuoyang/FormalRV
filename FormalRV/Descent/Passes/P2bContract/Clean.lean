@@ -62,11 +62,6 @@ theorem cleanP_dirty {W : List Nat} (hW : ∀ w ∈ W, w < dim) {f : Nat → Boo
         simp [hfw]
       · rw [ih hW' hc, Matrix.mul_zero]
 
-theorem proj0_conjTranspose : proj0ᴴ = proj0 := by
-  unfold proj0
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem pad0_comm (w v : Nat) :
     pad_u dim w proj0 * pad_u dim v proj0 = pad_u dim v proj0 * pad_u dim w proj0 := by
   by_cases h : w = v

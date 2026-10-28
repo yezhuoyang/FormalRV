@@ -355,7 +355,7 @@ theorem controlled_step4_true
   have h_ctrl_ne_flag : controlIdx ≠ flagIdx := by omega
   have h_flag_ne_ctrl : flagIdx ≠ controlIdx := h_ctrl_ne_flag.symm
   -- Swap update order: flagIdx OUTER, controlIdx INNER → controlIdx OUTER, flagIdx INNER
-  rw [update_update_comm _ controlIdx flagIdx true (decide ((x + c) < N)) h_ctrl_ne_flag]
+  rw [update_comm _ controlIdx flagIdx true (decide ((x + c) < N)) h_ctrl_ne_flag]
   -- Now: update (update ad-inp-F flagIdx flag) controlIdx true. flagIdx INNER, controlIdx OUTER.
   rw [conditionalAddConstGate_state_eq_with_outer (bits + 1) N flagIdx controlIdx
         (subConstPow2WideSpec bits N (x + c)) (decide ((x + c) < N)) true
@@ -369,7 +369,7 @@ theorem controlled_step4_true
     exact h_arith_eq
   rw [h_bridge]
   -- Swap back: controlIdx OUTER, flagIdx INNER → flagIdx OUTER, controlIdx INNER
-  rw [update_update_comm _ flagIdx controlIdx (decide ((x + c) < N)) true h_flag_ne_ctrl]
+  rw [update_comm _ flagIdx controlIdx (decide ((x + c) < N)) true h_flag_ne_ctrl]
 
 
 end FormalRV.Arithmetic

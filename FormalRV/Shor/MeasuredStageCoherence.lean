@@ -9,7 +9,7 @@ import FormalRV.Verifier
 `eGate_toCom_basis` is the diagonal fact for a measured `EGate`; QPE also needs the off-diagonal
 one, `c_eval (EGate.toCom dim g) |f₁⟩⟨f₂| = |applyNat g f₁⟩⟨applyNat g f₂|`. This module proves it
 when every `mz` wire carries the same value on both branches when it fires (`MeasCompatible`,
-`eGate_toCom_outer`), from `conj_outer_product₂`, `embedU_toUCom_outer` and `measReset_outer`, which
+`eGate_toCom_outer`), from `FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂`, `embedU_toUCom_outer` and `measReset_outer`, which
 needs only `f₁ q = f₂ q`; `eGate_toCom_outer_conj` is the unitary `A ; B ; C` wrapper. It derives
 `MeasCompatible` from shifting, bounded footprints and avoided wires (`MeasCompatible_shiftEGate`,
 `MeasCompatible_of_boundedBy`, `MeasCompatible_of_agree_except`). For measured wires that differ
@@ -33,14 +33,6 @@ open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product measANDUncompute mea
   measAND_branch1_basis sqrt2_half_mul_star)
 open Matrix
 
-/-- **Two-vector unitary conjugation.**  `M (ψ₁ψ₂ᴴ) Mᴴ = (Mψ₁)(Mψ₂)ᴴ` — the off-diagonal analogue of
-    `conj_outer_product`. -/
-theorem conj_outer_product₂ {dim : Nat} (M : Square dim)
-    (ψ₁ ψ₂ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    M * (ψ₁ * ψ₂ᴴ) * Mᴴ = (M * ψ₁) * (M * ψ₂)ᴴ := by
-  rw [Matrix.conjTranspose_mul]
-  simp only [Matrix.mul_assoc]
-
 /-- **A base gate preserves outer products.**  On `|f₁⟩⟨f₂|`, `Com.embedU (Gate.toUCom dim g)` (a
     permutation on computational basis states) produces `|applyNat g f₁⟩⟨applyNat g f₂|`. -/
 theorem embedU_toUCom_outer (dim : Nat) (g : Gate) (h_wt : Gate.WellTyped dim g)
@@ -48,7 +40,7 @@ theorem embedU_toUCom_outer (dim : Nat) (g : Gate) (h_wt : Gate.WellTyped dim g)
     c_eval (Com.embedU (Gate.toUCom dim g)) (f_to_vec dim f₁ * (f_to_vec dim f₂)ᴴ)
       = f_to_vec dim (Gate.applyNat g f₁) * (f_to_vec dim (Gate.applyNat g f₂))ᴴ := by
   rw [c_eval_embedU,
-      conj_outer_product₂ (uc_eval (Gate.toUCom dim g)) (f_to_vec dim f₁) (f_to_vec dim f₂),
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval (Gate.toUCom dim g)) (f_to_vec dim f₁) (f_to_vec dim f₂),
       uc_eval_toUCom_acts_on_basis dim g h_wt f₁, uc_eval_toUCom_acts_on_basis dim g h_wt f₂]
 
 /-- **THE mz CLEAN-MEASUREMENT SLICE (off-diagonal) ** — the measure-reset channel `measReset dim q`
@@ -69,11 +61,11 @@ theorem measReset_outer (dim q : Nat) (hq : q < dim) (f₁ f₂ : Nat → Bool) 
         (proj q dim false * (f_to_vec dim f₁ * (f_to_vec dim f₂)ᴴ) * (proj q dim false)ᴴ)
       = f_to_vec dim (update f₁ q false) * (f_to_vec dim (update f₂ q false))ᴴ
   rw [c_eval_embedU,
-      conj_outer_product₂ (proj q dim true) (f_to_vec dim f₁) (f_to_vec dim f₂),
-      conj_outer_product₂ (uc_eval (BaseUCom.X q)) (proj q dim true * f_to_vec dim f₁)
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (proj q dim true) (f_to_vec dim f₁) (f_to_vec dim f₂),
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval (BaseUCom.X q)) (proj q dim true * f_to_vec dim f₁)
         (proj q dim true * f_to_vec dim f₂),
       c_eval_skip,
-      conj_outer_product₂ (proj q dim false) (f_to_vec dim f₁) (f_to_vec dim f₂),
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (proj q dim false) (f_to_vec dim f₁) (f_to_vec dim f₂),
       proj_true_on_f_to_vec dim q hq f₁, proj_true_on_f_to_vec dim q hq f₂,
       proj_false_on_f_to_vec dim q hq f₁, proj_false_on_f_to_vec dim q hq f₂]
   by_cases hfq : f₁ q = true
@@ -385,17 +377,17 @@ theorem measANDUncompute_pure_step₂ {dim : Nat} (a b c : Nat)
             = (Real.sqrt 2 / 2 : ℂ) • ψ₂') :
     c_eval (measANDUncompute dim a b c) (ψ₁ * ψ₂ᴴ) = ψ₁' * ψ₂'ᴴ := by
   simp only [measANDUncompute, c_eval_useq, c_eval_meas, c_eval_embedU, c_eval_skip]
-  rw [conj_outer_product₂ (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim)) ψ₁ ψ₂,
-      conj_outer_product₂ (proj c dim true)
+  rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim)) ψ₁ ψ₂,
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (proj c dim true)
         (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₁)
         (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₂),
-      conj_outer_product₂ (proj c dim false)
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (proj c dim false)
         (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₁)
         (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₂),
-      conj_outer_product₂ (Framework.uc_eval (Framework.BaseUCom.CZ a b : Framework.BaseUCom dim))
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (Framework.uc_eval (Framework.BaseUCom.CZ a b : Framework.BaseUCom dim))
         (proj c dim true * (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₁))
         (proj c dim true * (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₂)),
-      conj_outer_product₂ (Framework.uc_eval (Framework.BaseUCom.X c : Framework.BaseUCom dim))
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (Framework.uc_eval (Framework.BaseUCom.X c : Framework.BaseUCom dim))
         (Framework.uc_eval (Framework.BaseUCom.CZ a b : Framework.BaseUCom dim)
           * (proj c dim true * (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₁)))
         (Framework.uc_eval (Framework.BaseUCom.CZ a b : Framework.BaseUCom dim)
@@ -430,7 +422,6 @@ theorem measANDUncompute_outer {dim : Nat} (a b c : Nat)
 end FormalRV.Shor.MeasuredStageCoherence
 
 -- ✅ two-vector unitary conjugation + a base gate preserves outer products (off-diagonal):
-#verify_clean FormalRV.Shor.MeasuredStageCoherence.conj_outer_product₂
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.embedU_toUCom_outer
 -- ✅ the mz CLEAN-MEASUREMENT SLICE: measure-reset preserves |f₁⟩⟨f₂| when f₁ q = f₂ q (cross-branch
 --    coherence survives iff the measured wire agrees — NOT diagonal-only):

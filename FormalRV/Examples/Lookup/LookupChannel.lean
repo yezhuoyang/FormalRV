@@ -7,7 +7,7 @@ This module shows that the channel for which `SegCohAssemble.lookup_row_generic_
 `lookup` row is the lowering of `lookup` itself at every depth `d`, which `LookupGeneric.lkupC_split` pins only
 at `d = 1`. It peels `lookup`'s body two call levels down (`lkProgC_elab_gen`), shows that the classical base
 the reader injects is `ctlW + 1` and equals the `cb` of `segEnvP` (`lkProgC_cb_is_ctlW_succ`,
-`lkProgC_tail_is_the_segEnvP_target`), and lowers the tail and the `X(ctlW)` head. The results are
+`lkCohBody_elab_gen`), and lowers the tail and the `X(ctlW)` head. The results are
 `lkupC_split_generic`, its form at an arbitrary layout `lkupC_split_at_a_general_layout`, and
 `lookup_row_generic_against_its_own_lowering`, followed by controls at `d = 1` and `d = 3`.
 -/
@@ -98,15 +98,6 @@ theorem the_source_line_cb_zero_is_a_different_term :
             [.var "d", .var "W", .var "addrBase", .var "ancBase", .var "posBase", .var "posStride",
              .var "ctlW", .lit 0, .lit 0, (GExpr.var "ctlW").add (.lit 1)]
             (MapExpr.gen (.var "#i"))) := by decide
-
-/-- the same `segB` is the term `segEnvP` reaches through `unaryQROMCoh`'s body
-    (`SegCohAssemble` §11) — so the caller's route and the callee-env route MEET. -/
-theorem lkProgC_tail_is_the_segEnvP_target (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
-    elabAt lkGadgets aenv (6*d + 8) (segEnvP extra d W)
-        FormalRV.Examples.Lookup.CohD2.lkCohBody
-      = elabAt lkGadgets aenv (6*d + 7) (segEnvP extra d W)
-          (segB d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1)) :=
-  lkCohBody_elab_gen aenv extra d W
 
 /-! ## §3 The tail's lowering, at the program's own `VarEnv`
 
@@ -305,7 +296,6 @@ theorem lkupC_split_generic_witness_at_d1 (C : BaseCom (2*1 + 2 + 2^1))
 #print axioms lkProgC_elab_gen
 #print axioms lkProgC_cb_is_ctlW_succ
 #print axioms the_source_line_cb_zero_is_a_different_term
-#print axioms lkProgC_tail_is_the_segEnvP_target
 #print axioms lkProgTail_lowering
 #print axioms X_head_toBaseCom
 #print axioms lkupC_split_generic

@@ -257,7 +257,7 @@ theorem artifact_meets_printed_spec
     have h3 : v "numMults" * v "wExp" ≤ v "nA" + v "ehL" + v "wExp" - 1 := by
       rw [h1]; exact Nat.div_mul_le_self _ _
     have h4 : m * v "wExp" + v "wExp" ≤ v "numMults" * v "wExp" :=
-      FormalRV.Audit.GidneyEkera2021.Compilation.Admission.mul_step _ hm
+      FormalRV.Descent.Passes.mul_step _ hm
     omega
   have hbound := recycledBound_ge_weight zhRow_defs (F + 6) cN (v "numMults") (v "wExp") (v "ehL")
     (v "nA") ctDepthEps (hvN _ (by decide)) (hvN _ (by decide)) (hvN _ (by decide))

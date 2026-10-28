@@ -440,7 +440,7 @@ theorem hb_out_basis (fl : Nat) (c : Ctx) (v : String → Nat)
 /-! ### The half's row -/
 
 /-- The half row's evaluation fuel. -/
-def hbFuel (F : Nat) (v : String → Nat) : Nat := tabFuel (F + 2 * v "W3b" + 9) v
+def hbFuel (F : Nat) (v : String → Nat) : Nat := HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) v
 
 theorem hb_in_vector (fl : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : HLayB v) :
@@ -479,7 +479,7 @@ theorem hb_acc_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
       (accNB v (arrAt aenv "Tanf") p.2.2.2 p.2.1 p.2.2.1 (v "W3b") : ℂ) := by
   have hh := h.all
   have hf : hbFuel F v = accFuel v (F + 8) (v "W3b") + 1 := by
-    unfold hbFuel tabFuel accFuel; omega
+    unfold hbFuel HoareUnloop3StepCells.rowFuel accFuel; omega
   rw [hf]
   apply u3AccB_value v (arrAt aenv "Tanf") p.2.2.2 p.2.1 p.2.2.1 (F + 8) (by omega) (v "W3b")
     le_rfl (hbmCtx c p) _ (fun j ↦ ht j)
@@ -519,7 +519,7 @@ theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
         SExpr.evalF l3Defs f ck (.var s) = (v s : ℂ) :=
       valN_var _ _ _ _ _ ((hvk s).trans (by
         simp [bindValues, hs.2.2.2.2, hbv_ne v p s hs.1 hs.2.1 hs.2.2.1 hs.2.2.2.1]))
-    have hfb : fl = (fl - 1) + 1 := by unfold hbFuel tabFuel at hfl; omega
+    have hfb : fl = (fl - 1) + 1 := by unfold hbFuel HoareUnloop3StepCells.rowFuel at hfl; omega
     have hbitm : SExpr.evalF l3Defs fl ck (.app "bit" [.var "ms", kS]) =
         ((bitN (v "ms") (v "W3b" - 1 - k) : Nat) : ℂ) := by
       rw [hfb]
@@ -527,7 +527,7 @@ theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
         (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vs _ "W3b" (by decide))
           (valN_lit _ _ _ 1) (by omega)) (vk _) (by omega))
     have hfw : fl = accFuel v (F + 6 + 2 * (v "W3b" - k)) k + 3 := by
-      unfold hbFuel tabFuel accFuel at *; omega
+      unfold hbFuel HoareUnloop3StepCells.rowFuel accFuel at *; omega
     have hwrap : SExpr.evalF l3Defs fl ck wrapBE =
         ((bitN ((accNB v tanf p.2.2.2 p.2.1 p.2.2.1 k + lkB v tanf k p.2.1 p.2.2.1) %
           2 ^ (v "ell" + 1)) (v "ell") : Nat) : ℂ) := by
@@ -611,7 +611,7 @@ theorem hb_in_rest (fl : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨b0, -⟩ := ha_bands fl _ _ hw hj
   simp only [hbInW, Writer.wires, List.mem_append]
   iterate 10 left
-  rw [b0, HoareLookupWriters.mem_stride1,
+  rw [b0, FormalRV.QParamSpec.BasisRail.mem_stride1,
     hbv_ne v _ "dim" (by decide) (by decide) (by decide) (by decide)]
   omega
 
@@ -647,12 +647,12 @@ theorem hb_out_rest (fl : Nat) (c : Ctx) (v : String → Nat)
     obtain ⟨-, bl, bhi, -⟩ := bands (0, 0, 0, 0)
     by_cases hq' : q < v "cb"
     · iterate 10 left
-      rw [bl, HoareLookupWriters.mem_stride1,
+      rw [bl, FormalRV.QParamSpec.BasisRail.mem_stride1,
         hvv _ "cb" (by decide) (by decide) (by decide) (by decide)]
       omega
     · iterate 9 left
       right
-      rw [bhi, HoareLookupWriters.mem_stride1, ehE,
+      rw [bhi, FormalRV.QParamSpec.BasisRail.mem_stride1, ehE,
         hvv _ "dim" (by decide) (by decide) (by decide) (by decide)]
       unfold hEnd at *
       omega
@@ -660,7 +660,7 @@ theorem hb_out_rest (fl : Nat) (c : Ctx) (v : String → Nat)
     obtain ⟨-, bl, bhi, bd, br, ba, bp, b0r, b1r, b2r, bf, -, -⟩ := bands p
     have bs := bandsS p
     rw [bl, bhi, bd, br, ba, bp, b0r, b1r, b2r, bf, bs, ehE, edl, esl, efl] at hmem
-    simp only [HoareLookupWriters.mem_stride1, HoareConstAddCoherent.mem_strideWires,
+    simp only [FormalRV.QParamSpec.BasisRail.mem_stride1, mem_strideWires,
       List.mem_singleton, hvv p "cb" (by decide) (by decide) (by decide) (by decide),
       hvv p "dim" (by decide) (by decide) (by decide) (by decide),
       hvv p "w3" (by decide) (by decide) (by decide) (by decide),

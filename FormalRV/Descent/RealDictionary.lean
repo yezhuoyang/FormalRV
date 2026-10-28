@@ -44,8 +44,7 @@ namespace FormalRV.Descent.RealDictionary
 
 open FormalRV.Descent
 open FormalRV.Framework
-open FormalRV.Descent.Dictionary (revPerm cphaseLSB revFin revPerm_mul_self revPerm_conj_mul
-  revPerm_mul_basis controlled_Rz_dictionary hadamard_dictionary uc_eval_SKIP_eq_one)
+open FormalRV.Descent.Dictionary (revPerm cphaseLSB revFin revPerm_mul_self revPerm_conj_mul revPerm_mul_basis controlled_Rz_dictionary hadamard_dictionary)
 
 set_option maxHeartbeats 1000000
 
@@ -327,11 +326,11 @@ theorem countdown_dictionary (n : Nat) (hn : 0 < n) :
   induction k with
   | zero =>
       intro _
-      rw [FormalRV.SQIRPort.countdown_zero, uc_eval_SKIP_eq_one n hn, pow_zero, countdownLSB,
+      rw [FormalRV.SQIRPort.countdown_zero, uc_eval_SKIP_eq_one hn, pow_zero, countdownLSB,
           Matrix.mul_one, revPerm_mul_self, one_smul]
   | succ k ih =>
       intro hk
-      rw [FormalRV.SQIRPort.countdown_succ, LadderProd.uc_eval_seq, ih (by omega),
+      rw [FormalRV.SQIRPort.countdown_succ, uc_eval_seq, ih (by omega),
           inverse_qft_phase_ladder_dictionary n k (by omega), countdownLSB]
       simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
       rw [revPerm_conj_mul, pow_succ]
@@ -349,7 +348,7 @@ one per target, i.e. `n` of them. -/
 theorem real_QFTinv_layer_dictionary (n : Nat) (hn : 0 < n) :
     (uc_eval (FormalRV.SQIRPort.real_QFTinv_layer n : BaseUCom n) : Square n)
       = (Real.sqrt 2 / 2 : ℂ) ^ n • (revPerm n * countdownLSB n n) := by
-  rw [FormalRV.SQIRPort.real_QFTinv_layer_decomp, LadderProd.uc_eval_seq,
+  rw [FormalRV.SQIRPort.real_QFTinv_layer_decomp, uc_eval_seq,
       countdown_dictionary n hn n le_rfl, bit_reversal_swaps_eq_revPerm n hn,
       Matrix.smul_mul, Matrix.mul_assoc, revPerm_mul_self, Matrix.mul_one]
 

@@ -218,14 +218,6 @@ end vals
 
 /-! ### The label, the named wires and the coefficient -/
 
-theorem evalF_div_any (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
-    SExpr.evalF de f c (.div a b) = SExpr.evalF de f c a / SExpr.evalF de f c b := by
-  simp [SExpr.evalF]
-
-theorem evalF_sqrt_any (de : DefEnv) (f : Nat) (c : Ctx) (a : SExpr) :
-    SExpr.evalF de f c (.sqrt a) = (Real.sqrt (SExpr.evalF de f c a).re : ℂ) := by
-  simp [SExpr.evalF]
-
 section parse
 variable (F : Nat) (ck : Ctx) (v : String → Nat) (hw : ∀ s, ck.lookupVar s = (v s : ℂ))
   (hpg : 2 * v "w3" + 1 ≤ 2 ^ (2 * v "w3")) (ha : 2 ≤ v "W3a") (T : Tables)

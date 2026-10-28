@@ -68,22 +68,6 @@ namespace GERunway
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open GEWordContract
 
-theorem valN_iteCmp_lt (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
-    (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
-    (hthen : x < y → SExpr.evalF de fuel c a = (n : ℂ))
-    (helse : ¬ x < y → SExpr.evalF de fuel c b = (n : ℂ)) :
-    SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.lt l r a b) = (n : ℂ) := by
-  have hstep : SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.lt l r a b)
-      = if cmpHolds CmpOp.lt (SExpr.evalF de fuel c l) (SExpr.evalF de fuel c r)
-        then SExpr.evalF de fuel c a else SExpr.evalF de fuel c b := by
-    conv_lhs => rw [SExpr.evalF]
-  have hc : cmpHolds CmpOp.lt ((x : Nat) : ℂ) ((y : Nat) : ℂ) = decide (x < y) := by
-    simp [cmpHolds]
-  rw [hstep, hl, hr, hc]
-  by_cases h : x < y
-  · rw [if_pos (by simp [h])]; exact hthen h
-  · rw [if_neg (by simp [h])]; exact helse h
-
 theorem rwDigit_value (de : DefEnv)
     (hl : de.find? (fun p => p.1 == "rwDigit") =
       some ("rwDigit", { params := ["cc", "cm", "q"], body := rwDigitBody }))
@@ -136,7 +120,7 @@ theorem rwUpper_value (de : DefEnv)
       (rwDsumN G cm t p : ℂ) := by
     rw [valN_sum de (F + 2) c' "q" _ _ p (fun q ↦ rwDigitN cm t q * 2 ^ ((q + 1) * G))
       (v _ _ rfl _) (fun q _ ↦ ?_), foldl_dsum]
-    have lq : (c'.withVar "q" (q : ℂ)).lookupVar "q" = (q : ℂ) := lk_top _ _ _
+    have lq : (c'.withVar "q" (q : ℂ)).lookupVar "q" = (q : ℂ) := lookupVar_withVar_shadows _ _ _
     have lc : (c'.withVar "q" (q : ℂ)).lookupVar "cc" = (t : ℂ) := lk_ne _ (by decide) rfl
     have lm : (c'.withVar "q" (q : ℂ)).lookupVar "cm" = (cm : ℂ) := lk_ne _ (by decide) rfl
     have lg : (c'.withVar "q" (q : ℂ)).lookupVar "gSep" = (G : ℂ) := lk_ne _ (by decide) rfl
@@ -184,7 +168,7 @@ theorem rwPiece_value (de : DefEnv)
   have hU := rwUpper_value de hu hd (F + 1) c' _ _ _ _ _ _ G cm P g t p (v "gSep" G rfl _)
     (v "cm" cm rfl _) (v "pc" P rfl _) (v "g" g rfl _) (v "cc" t rfl _) (v "p" p rfl _)
   unfold rwPieceBody rwPieceN
-  apply valN_iteCmp_lt _ _ _ _ _ _ _ (p + 1) P _
+  apply valN_if_lt _ _ _ _ _ _ _ (p + 1) P _
     (valN_add _ _ _ _ _ _ _ (v "p" p rfl _) (valN_lit _ _ _ _)) (v "pc" P rfl _)
   · intro h
     rw [if_pos h]
@@ -237,7 +221,7 @@ theorem rwEnc_value (de : DefEnv)
   rw [valN_sum de (F + 7) c' "p" _ _ ((bits + G - 1) / G)
     (fun p ↦ rwPieceN G cm ((bits + G - 1) / G) g t p * 2 ^ (p * (G + cm)))
     (hPC c' (F + 5) rfl rfl) (fun p _ ↦ ?_), foldl_pieces]
-  have lp : (c'.withVar "p" (p : ℂ)).lookupVar "p" = (p : ℂ) := lk_top _ _ _
+  have lp : (c'.withVar "p" (p : ℂ)).lookupVar "p" = (p : ℂ) := lookupVar_withVar_shadows _ _ _
   have lb : (c'.withVar "p" (p : ℂ)).lookupVar "bits" = (bits : ℂ) := lk_ne _ (by decide) rfl
   have lG : (c'.withVar "p" (p : ℂ)).lookupVar "gSep" = (G : ℂ) := lk_ne _ (by decide) rfl
   have lc : (c'.withVar "p" (p : ℂ)).lookupVar "cm" = (cm : ℂ) := lk_ne _ (by decide) rfl

@@ -100,7 +100,7 @@ theorem unl_pre_of_out (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : 
   have := Nat.two_pow_pos kH
   have hga : getRegN (setRegN (unlQN W pb ps sl ss kL kH pl ph z) cb
       (cb + W + pprM kL + pprM kH - cb) 0) ab w = getRegN z ab w := by
-    rw [getRegN_setRegN_out (by omega)]
+    rw [getRegN_setRegN_off (by omega)]
     unfold unlQN
     exact getRegN_congr (fun j hj ↦ by
       rw [testBit_posSetN_off _ _ _ _ _ _ _ _ (fun i hi he ↦ hadr i hi j hj he.symm),

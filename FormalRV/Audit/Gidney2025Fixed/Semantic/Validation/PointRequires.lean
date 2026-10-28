@@ -60,7 +60,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs pAt_app_value)
 open FormalRV.Audit.Gidney2025.WitnessPoint (gAdmTopReq gAdmDefs gAdmDefs_is_gDefs)
-open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_self lv_withVar_ne)
+open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_ne)
 open FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible (valNapp2 mtruncDefn)
 open FormalRV.Audit.Gidney2025.HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables EntryCtx entryBound entryLaw
@@ -114,9 +114,9 @@ theorem point_entry (i j a : Nat) :
       FormalRV.Shor.Witness.RSA2048.N where
   tab := (pointCtx_tables : TR.At pctx)
   i := (lv_withVar_ne _ "i" "a" _ (by decide)).trans
-    ((lv_withVar_ne _ "i" "j" _ (by decide)).trans (lv_withVar_self _ _ _))
-  j := (lv_withVar_ne _ "j" "a" _ (by decide)).trans (lv_withVar_self _ _ _)
-  a := lv_withVar_self _ _ _
+    ((lv_withVar_ne _ "i" "j" _ (by decide)).trans (lookupVar_withVar_shadows _ _ _))
+  j := (lv_withVar_ne _ "j" "a" _ (by decide)).trans (lookupVar_withVar_shadows _ _ _)
+  a := lookupVar_withVar_shadows _ _ _
   W1 := rfl
   w1 := rfl
   mx := rfl
@@ -253,7 +253,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
     have lv (s : String) (hs : s ≠ "i") : c.lookupVar s = pctx.lookupVar s :=
       lv_withVar_ne pctx s "i" _ hs
     have vi (f : Nat) : SExpr.evalF gDefs f c (.var "i") = (i : ℂ) := by
-      rw [evalF_var_any]; exact lv_withVar_self _ _ _
+      rw [evalF_var_any]; exact lookupVar_withVar_shadows _ _ _
     have hTc : TR.At c := (pointCtx_tables : TR.At pctx)
     have hpi : SExpr.evalF gDefs (F + 101028) c (.app "pAt" [.var "i"]) = ((TR.pr i : Nat) : ℂ) :=
       pAt_app_value (F + 101026) c (.var "i") i (vi _) TR.pr hTc.1
@@ -311,7 +311,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
       have vi' (f : Nat) : SExpr.evalF gDefs f c' (.var "i") = (i : ℂ) := by
         rw [evalF_var_any, lv' "i" (by decide)]; rw [← evalF_var_any gDefs f]; exact vi f
       have vx (f : Nat) : SExpr.evalF gDefs f c' (.var "x0") = (x0 : ℂ) := by
-        rw [evalF_var_any]; exact lv_withVar_self _ _ _
+        rw [evalF_var_any]; exact lookupVar_withVar_shadows _ _ _
       have vD' (f : Nat) : SExpr.evalF gDefs f c' (.var "D") = ((33 : Nat) : ℂ) :=
         valN_var _ _ _ _ _ ((lv' "D" (by decide)).trans ((lv "D" (by decide)).trans pv_D))
       have vcl' (f : Nat) : SExpr.evalF gDefs f c' (.var "cl") = ((21 : Nat) : ℂ) :=
@@ -347,8 +347,8 @@ theorem point_satisfies_parsed_requires (F : Nat) :
         ((lv' "w3" (by decide) (by decide)).trans pv_w3)
         ((lv' "W3a" (by decide) (by decide)).trans pv_W3a)
         ((lv' "W3b" (by decide) (by decide)).trans pv_W3b)
-        ((lv_withVar_ne c "i" "x0" _ (by decide)).trans (lv_withVar_self _ _ _))
-        (lv_withVar_self _ _ _)
+        ((lv_withVar_ne c "i" "x0" _ (by decide)).trans (lookupVar_withVar_shadows _ _ _))
+        (lookupVar_withVar_shadows _ _ _)
         TR hTc hp1 (fermat_at i hi')
         (by norm_num) (by norm_num) (by norm_num) hlt
         (show TR.pr i ≤ 2 ^ (7 * 3) from hle) hx0
@@ -361,9 +361,9 @@ theorem point_satisfies_parsed_requires (F : Nat) :
       (lv_withVar_ne _ s "y" _ h2).trans (lv_withVar_ne pctx s "i" _ h1)
     have vi (f : Nat) : SExpr.evalF gDefs f c (.var "i") = (i : ℂ) := by
       rw [evalF_var_any]
-      exact (lv_withVar_ne _ "i" "y" _ (by decide)).trans (lv_withVar_self _ _ _)
+      exact (lv_withVar_ne _ "i" "y" _ (by decide)).trans (lookupVar_withVar_shadows _ _ _)
     have vy (f : Nat) : SExpr.evalF gDefs f c (.var "y") = (y : ℂ) := by
-      rw [evalF_var_any]; exact lv_withVar_self _ _ _
+      rw [evalF_var_any]; exact lookupVar_withVar_shadows _ _ _
     rw [gAdmDefs_is_gDefs]
     obtain ⟨G, hG⟩ : ∃ G, F + 101028 = G + 2 * (i + 1) + 506 + 6 + 10 :=
       ⟨F + 101028 - (2 * (i + 1) + 522), by omega⟩
@@ -407,7 +407,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
     have lv (s : String) (h2 : s ≠ "y") : c.lookupVar s = pctx.lookupVar s :=
       lv_withVar_ne pctx s "y" _ h2
     have vy (f : Nat) : SExpr.evalF gDefs f c (.var "y") = (y : ℂ) := by
-      rw [evalF_var_any]; exact lv_withVar_self _ _ _
+      rw [evalF_var_any]; exact lookupVar_withVar_shadows _ _ _
     rw [gAdmDefs_is_gDefs]
     rw [show F + 101028 = (F + 376) + 2 * (50064 + 1) + 506 + 6 + 10 by omega]
     have hz := HoareDlogAfter.dlogAfter_tail_zero (F + 376) c

@@ -92,7 +92,7 @@ theorem cnotCom_eq (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : N
     Nat.add_assoc]
 
 theorem hP_z' {V : Nat} : hP dim V * pad_u dim V σz * hP dim V = pad_u dim V σx := by
-  rw [hP, pad_u_mul_pad_u, pad_u_mul_pad_u, hMatrix_σz_hMatrix']
+  rw [hP, pad_u_mul_pad_u, pad_u_mul_pad_u, hMatrix_σz_hMatrix]
 
 local notation "aB" => cfg.ancBase.eval env ae
 local notation "mB" => cfg.mBase.eval env ae

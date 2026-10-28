@@ -19,7 +19,7 @@ namespace FormalRV.Audit.CainXu2026.QclaTreeWords
 
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Audit.CainXu2026.SemanticProof (pBase boolN bitN_eq_boolN bitWord_eq_foldl
+open FormalRV.Audit.CainXu2026.SemanticProof (pBase boolN boolN_mul bitN_eq_boolN bitWord_eq_foldl
   pBase_step pBase_mono)
 
 /-! ## §1 Lean mirrors of the source words -/
@@ -34,9 +34,6 @@ def pTreeBitB (n p : Nat) : Nat → Nat → Bool
 
 /-- the LSB-first `n`-bit word of that band -/
 def pTreeWordN (L n p : Nat) : Nat := bitWord (pTreeBitB n p L) n
-
-theorem boolN_and_mul (a b : Bool) : boolN a * boolN b = boolN (a && b) := by
-  cases a <;> cases b <;> rfl
 
 /-! ## §2 The parsed bodies, pinned -/
 
@@ -144,7 +141,7 @@ theorem pAnd_value (de : DefEnv) (hd : PTreeDefs de) (pv a : Nat) :
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         have hval : boolN (pSpan pv a K) * bitN pv (a + K) = boolN (pSpan pv a (K + 1)) := by
-          rw [bitN_eq_boolN, boolN_and_mul]; rfl
+          rw [bitN_eq_boolN, boolN_mul]; rfl
         rw [← hval]
         exact valN_mul _ _ _ _ _ _ _ hrec hbit
 

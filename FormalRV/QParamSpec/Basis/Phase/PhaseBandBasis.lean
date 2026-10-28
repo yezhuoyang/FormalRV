@@ -111,7 +111,7 @@ theorem sum_bits_eq (g : Nat) : ∀ k : Nat,
   intro k
   induction g with
   | zero => simp [Nat.mod_one]
-  | succ m ih => rw [Finset.sum_range_succ, ih, mod_two_pow_succ k m]
+  | succ m ih => rw [Finset.sum_range_succ, ih, FormalRV.Arithmetic.nat_mod_two_pow_succ_eq k m]
 
 /-- the per-wire angle of the gradient layer. -/
 noncomputable def gradAngle (g : Nat) (i : Nat) : ℝ := -(Real.pi / (2 : ℝ) ^ (g - i - 1))

@@ -432,8 +432,8 @@ theorem mid_pair (F R : Nat) (c : Ctx) (v : String → Nat)
   have := g.back_eq; have := g.pow_gt; have := g.help_addr; have := g.addr_pp
   have := g.pp_cb
   rw [(mx_pair F c v g aenv f f' hf hf').2 mr, c_eval_smul, vent_pair v g aenv, c_eval_smul,
-    c_eval_smul, FormalRV.QParamSpec.BasisForget.forgetRest_smul,
-    FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+    c_eval_smul, forgetRest_smul,
+    forgetRest_smul]
   have hsub : ∀ q ∈ recRel v, q ∈ midRecs v := fun q hq ↦ by
     unfold midRecs; simp only [List.mem_append]; tauto
   have hrel : ∀ q ∈ recRel v, q < v "dim" := fun q hq ↦ midRecs_dim v g q (hsub q hq)
@@ -449,7 +449,7 @@ theorem mid_pair (F R : Nat) (c : Ctx) (v : String → Nat)
     (tree_brL v g aenv mr.val f hf) (tree_brL v g aenv mr.val f' hf') (hmf f hf) (hmf f' hf')
   rw [← forgetRest_absorb_subset (v "dim") (recRel v) (midRecs v) hsub hrel, hr,
     forgetRest_absorb_subset (v "dim") (recRel v) (midRecs v) hsub hrel,
-    mid_congr v g aenv mr.val f f' hf hf', FormalRV.QParamSpec.BasisForget.forgetRest_smul,
+    mid_congr v g aenv mr.val f f' hf hf', forgetRest_smul,
     smul_smul]
   congr 1
   have hk (b : Nat) (hb : b < v "ell" + 1) :

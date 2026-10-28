@@ -127,14 +127,6 @@ theorem l1Update_twoValR (n s : Nat) (hs : s < 2 ^ n) (p : ℝ × ℝ) :
 
 /-! ## §3.  The mark is the singleton -/
 
-/-- Amplitudes that agree on the index set give the same `superOf`.  (A `Finset.sum_congr` on
-`superOf`'s OWN double sum — no new object.) -/
-theorem superOf_congr (dim : Nat) {ι : Type} (S : Finset ι) (α β : ι → ℂ) (F : ι → (Nat → Bool))
-    (h : ∀ x ∈ S, α x = β x) : superOf dim S α F = superOf dim S β F := by
-  show (∑ x ∈ S, ∑ y ∈ S, (α x * star (α y)) • outerOf dim (F x) (F y)) = _
-  exact Finset.sum_congr rfl (fun x hx => Finset.sum_congr rfl (fun y hy => by
-    rw [h x hx, h y hy]))
-
 /-- L1's `mark ∘ maskPerm` is the singleton `{s}` — `GroverIterate.masked_marks_exactly_one`
 transported through `hmark`. -/
 theorem masked_mark_singleton {base n s : Nat} {mark : (Nat → Bool) → Bool}
@@ -265,7 +257,7 @@ theorem l1Step_groverG
   rw [groverG, conjBy_mul]
   refine (FormalRV.Examples.Grover.Spec.L1.BandSpanProof.grover_iterate_on_superOf_unconditional
     dim base n hfit (Nat.testBit s) hD Dmid hDmid α).trans ?_
-  exact superOf_congr dim _ _ (l1Update n s α) _
+  exact FormalRV.Examples.Grover.Mcz.superOf_congr _ _ (l1Update n s α) _
     (fun x hx => l1_amp_eq_l1Update hmark hs α (Finset.mem_range.mp hx))
 
 /-- **NON-VACUITY.**  At band width 2 all three hypotheses are met by REAL language gates

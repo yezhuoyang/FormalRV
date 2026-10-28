@@ -36,7 +36,7 @@ theorem copy_family (dim off bits cb rOff : Nat) (h : Layout dim off bits cb rOf
     have hr := h.records_fit
     simp only [G, FormalRV.Arithmetic.Gate.WellTyped, flagW]
     omega
-  exact HoareConstAddCoherent.superOf_map dim S a f (gateCom dim G)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S a f (gateCom dim G)
     (FormalRV.Arithmetic.Gate.applyNat G) (fun _ _ _ _ ↦ IsPairChannel.gateCom dim G hg _ _)
 
 theorem command_selected (F dim off bits p cb rOff : Nat) (c : Ctx)

@@ -53,7 +53,7 @@ theorem swap_pair (c : Ctx) (v : String → Nat) (h : HoareLoop3Layout.Layout v)
   have hw (u : Nat → Bool) : f_to_vec (v "dim") u =
       GEWordContract.word (v "dim") (bitWord u (v "dim")) := by
     unfold GEWordContract.word
-    exact FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun q hq ↦ (testBit_bitWord u _ q hq).symm)
+    exact f_to_vec_congr _ _ _ (fun q hq ↦ (testBit_bitWord u _ q hq).symm)
   unfold outerOf
   rw [hw f, hw g]
   exact rS _ _ (bitWord_lt _ _) (bitWord_lt _ _)
@@ -135,7 +135,7 @@ theorem swap_label (u M z d : Nat) (hu : u < v "W3a" - 2) (q : Nat) (hq : q < v 
   push Not at c1 c2
   rw [piS_off v h _ q hq c1 c2]
   unfold labAt labSw
-  apply writeBits_congr_at
+  apply FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.writeBits_congr_at
   rw [rail1W, HoareConstAddCoherent.writeBits_ite3, HoareConstAddCoherent.writeBits_ite3, labR,
     labR, HoareConstAddCoherent.writeBits_ite3, HoareConstAddCoherent.writeBits_ite3]
   have n1 : ¬ (v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
@@ -272,7 +272,7 @@ theorem mx_label (u M m z d : Nat) (hu : u < v "W3a" - 2)
   have hlow (q' : Nat) (hq' : q' < v "cb") : q' ∉ recW v u (v "W3b") :=
     low_notMem_recW v h u (v "W3b") q' hu le_rfl hq'
   unfold labAt
-  rw [htr, writeBits_append, key_shift _ _ _ hM,
+  rw [htr, writeBits_append, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_shr _ _ _ hM,
     writeBits_bits_congr _ _ M _ (fun t ht ↦ key_low _ _ _ _ hM ht),
     HoareLoop3A2InnerInvariant.accumulator_zero]
   by_cases hr : ∃ k < v "ell" + 1, q = HoareLoop3RoundCalls.recordBase v (u + 2) + k
@@ -294,7 +294,7 @@ theorem mx_label (u M m z d : Nat) (hu : u < v "W3a" - 2)
     if_neg (fun ⟨a1, a2⟩ ↦ hr (q - HoareLoop3RoundCalls.recordBase v (u + 2)) (by omega)
       (by omega))]
   unfold labSw
-  apply writeBits_congr_at
+  apply FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.writeBits_congr_at
   have n1 : ¬ (v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
       (q - (v "helpBase" + 1)) % 3 = 0) := fun ⟨a1, a2, a3⟩ ↦
     hd ((q - (v "helpBase" + 1)) / 3) (by omega) (by omega)
@@ -397,7 +397,7 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
       (fun M x ↦ labSw T v u M x.1 x.2)
       (c_eval (FormalRV.Audit.HoareSwapContracts.command (HoareLoop3RoundCalls.swapValues v))
         rho) :=
-    I1.congr' hWd (fun m _ x _ ↦ mul_one _)
+    brInv_congr I1 hWd (fun m _ x _ ↦ mul_one _)
       (fun m _ x _ q hq ↦ swap_label F c v hv h aenv ht T hT hold u m x.1 x.2 hu q hq)
   -- the readout
   have hc := HoareLoop3OuterBound.read_context_values c v (u + 2)
@@ -408,7 +408,7 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
   have htd : rdV v u "top" ≤ rdV v u "cb" := hrg.1
   have hNm : ∀ w, w ∈ mxW v (u + 2) ↔ HoareLoop3RoundCalls.recordBase v (u + 2) ≤ w ∧
       w < HoareLoop3RoundCalls.recordBase v (u + 2) + (v "ell" + 1) := fun w ↦
-    HoareConstAddCoherent.mem_stride1 _ _ _
+    FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ _
   have hNlen : (mxW v (u + 2)).length = v "ell" + 1 := by simp [mxW, strideWires]
   have hdnilN : ∀ w ∈ ([] : List Nat), ∀ q ∈ mxW v (u + 2), q ≠ w :=
     fun w hw ↦ absurd hw List.not_mem_nil
@@ -480,7 +480,7 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
     simp [recW, slotsW]
   have hlen2 : (recW v (u + 1) 0).length = (recW v u (v "W3b")).length + (v "ell" + 1) := by
     rw [hlenT, tripsW_succ_length]
-  refine ⟨I2.congr' (fun w hw ↦ tripsW_lt_dim v h (u + 1) (by omega) w
+  refine ⟨brInv_congr I2 (fun w hw ↦ tripsW_lt_dim v h (u + 1) (by omega) w
       (by simpa [recW, slotsW] using hw))
     (fun m hm x _ ↦ ?_) (fun m hm x _ q _ ↦ ?_), ?_⟩
   · unfold tripAmp

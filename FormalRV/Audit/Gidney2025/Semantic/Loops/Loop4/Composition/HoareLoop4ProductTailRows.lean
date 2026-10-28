@@ -28,7 +28,6 @@ open HoareLoop4TailRows (phaseA_step phaseB_step)
 open HoareLoop4ProductConsume (context compute_low compute_high)
 open HoareLoop4ReleaseConsume (release_low release_high)
 open HoareLoop4ConditionalRows (marginal_transport)
-open HoareLoop1Coherent (superOf_congr_amp)
 open TransplantedLeafSpecs (g25PowerProductReq)
 open TransplantedLeafSpecs.Row (gDefsHere)
 

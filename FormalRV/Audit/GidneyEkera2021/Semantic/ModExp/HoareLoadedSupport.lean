@@ -32,7 +32,7 @@ theorem loaded_index_congr (dim we wm n es ss rb tOff : Nat) (T : Nat → Nat)
     (f g : Nat → Bool) (hfg : funbool_to_nat dim f = funbool_to_nat dim g) :
     funbool_to_nat dim (loadedAddAction we wm n es ss rb tOff T f) =
       funbool_to_nat dim (loadedAddAction we wm n es ss rb tOff T g) := by
-  have hb := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim f g hfg
+  have hb := funbool_to_nat_agree dim f g hfg
   have hd (base len : Nat) (hfit : base + len ≤ dim) :
       decodeReg (fun i ↦ base + i) len f = decodeReg (fun i ↦ base + i) len g := by
     apply decodeReg_congr
@@ -56,7 +56,7 @@ theorem loaded_index_injective (dim we wm n es ss rb tOff : Nat) (T : Nat → Na
     (hfg : funbool_to_nat dim (loadedAddAction we wm n es ss rb tOff T f) =
       funbool_to_nat dim (loadedAddAction we wm n es ss rb tOff T g)) :
     funbool_to_nat dim f = funbool_to_nat dim g := by
-  have hb := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ hfg
+  have hb := funbool_to_nat_agree dim _ _ hfg
   have hd (base len : Nat) (hfit : base + len ≤ dim) :
       decodeReg (fun i ↦ base + i) len (loadedAddAction we wm n es ss rb tOff T f) =
         decodeReg (fun i ↦ base + i) len (loadedAddAction we wm n es ss rb tOff T g) := by

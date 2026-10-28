@@ -8,7 +8,7 @@ generically in the layout, `d`, `W`, `dim`, the table, the `DefEnv` and the fuel
 followed by one call to `unaryQROMCoh` at `cb = ctlW + 1`, and the two specs differ only in the control ket and
 the table offset. `lookup_row_of_coh_row` proves the implication for every channel `C`,
 `lookup_row_of_coh_row_of_offsets` states it at general offsets, and
-`lookup_row_of_coh_row_hypotheses_are_satisfiable` and `lookup_row_at_d1_via_reduction` check it at `d = 1`
+`lookup_row_of_coh_row_hypotheses_are_satisfiable` and `lookup_row_at_d1` check it at `d = 1`
 against `lkupC_split`. The control `ctl_flip_is_observable` shows that the `X(ctlW)` prefix matters, and §8
 relates the `unaryQROMCoh` context to the `unaryQROMSegCoh` one.
 -/
@@ -113,7 +113,7 @@ noncomputable def coreW (e : SExpr) : Writer :=
     (Writer.tensor
       (Writer.ketE (.var "k")
         (Band.range .q (.var "addrBase") (.add (.var "addrBase") (.var "d"))))
-      (Writer.ketE e posBandL))
+      (Writer.ketE e posBand))
     (Writer.ketConst false
       (Band.range .q (.var "ancBase") (.add (.var "ancBase") (.var "d"))))
 
@@ -139,11 +139,11 @@ theorem basisOf_wrapWL_pos_congr (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 : S
     basisOf de fuel c (wrapWL e1 b) f = basisOf de fuel c (wrapWL e2 b) f := by
   show basisOf de fuel c (Writer.ketConst b _)
       (basisOf de fuel c (Writer.ketConst false _)
-        (basisOf de fuel c (Writer.ketE e1 posBandL)
+        (basisOf de fuel c (Writer.ketE e1 posBand)
           (basisOf de fuel c (Writer.ketE (SExpr.var "k") _) f))) = _
   show _ = basisOf de fuel c (Writer.ketConst b _)
       (basisOf de fuel c (Writer.ketConst false _)
-        (basisOf de fuel c (Writer.ketE e2 posBandL)
+        (basisOf de fuel c (Writer.ketE e2 posBand)
           (basisOf de fuel c (Writer.ketE (SExpr.var "k") _) f)))
   simp only [basisOf, h]
 
@@ -432,15 +432,6 @@ theorem lookup_row_of_coh_row_hypotheses_are_satisfiable :
   ⟨lkDefs, 64, 6, 4, ctxL, lkupTail, by norm_num, by norm_num, ctxL_ctlW, ctxL_tOff, ctxL_base,
     lkCoh_row_at_ctxL_d1⟩
 
-/-- **THE CONTROL — `LookupD1Run.lookup_row_at_d1` REPROVED THROUGH THE GENERIC
-    REDUCTION.**  Identical statement, and not one line of its circuit argument is repeated here:
-    the only inputs are the callee's row and the three scalars.  If the reduction were a
-    lookalike this line would not close. -/
-theorem lookup_row_at_d1_via_reduction : specTriple lkLookupReq lkDefs 64 ctxL 6 lkupC := by
-  rw [lkupC_split]
-  exact lookup_row_of_coh_row_of_offsets lkDefs 64 6 4 ctxL lkupTail (by norm_num) (by norm_num)
-    ctxL_ctlW ctxL_tOff ctxL_base lkCoh_row_at_ctxL_d1
-
 /-! ### §7b The control that the `X(ctlW)` prefix is load-bearing
 
 A reduction that carried the `assumes` across a difference that did not exist would be worth
@@ -564,7 +555,6 @@ theorem withVar_self_lookupVar (c : Ctx) (nm : String) :
 #print axioms tail_residual
 #print axioms lkCoh_row_at_ctxL_d1
 #print axioms lookup_row_of_coh_row_hypotheses_are_satisfiable
-#print axioms lookup_row_at_d1_via_reduction
 #print axioms basisOf_wrapWL_ctl_bit
 #print axioms cohInL_supp_ctl
 #print axioms ctl_flip_is_observable

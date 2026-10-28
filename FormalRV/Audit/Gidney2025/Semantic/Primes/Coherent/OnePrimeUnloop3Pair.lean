@@ -125,12 +125,12 @@ theorem u3_pair (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : 
   have hG : tpFuel F w = G + 1 := by
     rw [hGdef]
     unfold tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
-      HoareUnloop3Coherent.tabFuel
+      FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
     omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
     rw [hGdef]
     unfold tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
-      HoareUnloop3Coherent.tabFuel
+      FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
     omega
   have hmem (ck : Ctx) (hck : ∀ s, ck.lookupVar s = (w s : ℂ)) (hcT : T.At ck) (x : Nat) :
       x ∈ Ket.wires l3Defs (G + 1) ck tpOutKet ↔

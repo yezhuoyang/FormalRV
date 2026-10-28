@@ -377,9 +377,9 @@ theorem chain_family (v : String → Nat) (hg : Geometry v) (x : Nat) (a : Nat �
     c_eval (mzChain (v "dim") (v "base") (v "stride") (v "cb") (v "W"))
       (superOf (v "dim") (Finset.range (2 ^ v "dim")) a (lin v x)) =
       superOf (v "dim") (Finset.range (2 ^ v "dim")) a (lout v x) := by
-  rw [HoareCascadeContract.superOf_map _ _ _ _ _
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ _ _ _ _
     (mzFold (v "base") (v "stride") (v "cb") (v "W"))]
-  · exact HoareCascadeContract.superOf_congr _ _ _ _ _ (fun z _ ↦ fold_lin v hg x z)
+  · exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun z _ ↦ fold_lin v hg x z)
   · intro z _ z' _
     exact chain_pair (v "dim") (v "base") (v "stride") (v "cb") (v "W") hg.stride_pos
       hg.data_fit hg.record_fit hg.separated (v "W") le_rfl _ _

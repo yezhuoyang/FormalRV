@@ -218,7 +218,7 @@ theorem f_to_vec_dim_split (n : Nat) (f : Nat → Bool) :
         : Matrix (Fin 2) (Fin 1) ℂ)
         = FormalRV.Framework.basis_vector (2^1)
             (⟨if f n then 1 else 0, h_bit_lt⟩ : Fin (2^1)).val from by simp]
-  rw [kron_vec_basis_eq_basis_combine n 1
+  rw [kron_vec_of_basis_combine n 1
         ⟨funbool_to_nat n f, h_fb_ne_pow⟩ ⟨if f n then 1 else 0, h_bit_lt⟩]
   unfold kron_vec_combine
   congr 1

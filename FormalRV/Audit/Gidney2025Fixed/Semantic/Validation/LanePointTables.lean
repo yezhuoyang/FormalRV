@@ -43,10 +43,7 @@ open FormalRV.Audit.Gidney2025.HoareLoop3Values (lookup3c_app_value lookup3a_app
 open FormalRV.Audit.Gidney2025.HoareContributionValues
   (windowContribution windowContribution_le lookup4_app_value modInv_app_value)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
-open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_self lv_withVar_ne ev_pow
-  natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and
-  val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c
-  cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
+open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_ne natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
 open FormalRV.Audit.Gidney2025.PointContext (GoodAt GoodAt.wv goodAt_pointCtx lookup3aInv_gval
   v3a v3inv f3c f3a f3b1 f3b v3a_lt f3b1_lt f3b_c0 f3b_c1 f3b1_lo f3b1_hi)
 open FormalRV.Audit.Gidney2025
@@ -152,8 +149,8 @@ theorem goodL : GoodAt tanfR tbarR TR pctxL := goodAt_pointCtx paramsL tanfR tba
 /-- evaluate a fuel-free arithmetic `SExpr` in a context of the point to a natural number: every
 subtraction is discharged as a natural one by `omega`, then the two sides compare in `ℕ`. -/
 macro "evpL" : tactic => `(tactic| (simp (disch := first | omega | decide) only [evalF_add_any,
-    evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, ev_pow, evalF_fdiv_any,
-    lv_withVar_self, lv_withVar_ne, sv, sl,
+    evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, evalF_pow_any, evalF_fdiv_any,
+    lookupVar_withVar_shadows, lv_withVar_ne, sv, sl,
     pvL_P, pvL_W1, pvL_w1, pvL_D, pvL_w3, pvL_W3a, pvL_W3b, pvL_ell, pvL_w4, pvL_W4, pvL_f,
     pvL_trunc, pvL_primeStride, pvL_K, pvL_offL1, pvL_offL3b, pvL_offL3c, pvL_offL4, pvL_mx, pvL_my, pvL_cl,
     toI_natCast, zpow_natCast, ← Nat.cast_add, ← Nat.cast_mul, ← Nat.cast_pow, natCast_sub_of_le,

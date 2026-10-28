@@ -5,7 +5,7 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Loop3.VentLedger
 
 The `define`s the `resource` block of `gLoop4Step` names, each as a value lemma at an arbitrary
 argument `SExpr` and an arbitrary `Ctx`, so that they can be spent under a `Σ`: the `define` pins
-against `gDefs`, the two binder facts (`lookupVar_withVar_of_ne`, `lookupVar_withVar_self`), the
+against `gDefs`, the two binder facts (`lookupVar_withVar_of_ne`, `lookupVar_withVar_shadows`), the
 four leaves (`cliffCmp_app_value`, `cliffPPTotal_app_value`, `toffVent_app_value`,
 `czParity_app_value`), `cliffVent_app_value` and the step tallies (`toffL4Step_app_value`,
 `measL4Step_app_value`, `cliffL4Step_app_value`); the context with two array channels
@@ -54,12 +54,6 @@ NOTHING HERE IS A NEW RULE.  Seven lemmas, all closed by rules that predate this
 EVERY `SExpr` BELOW WAS READ OFF THE PARSE with `scripts/ProbeG25VentDefs.lean` (`repr` dump)
 before it was written down.  A hand-transcribed nested term that merely looks right does not close
 by `rfl`, and a `_lookup` that fails is the cheapest possible failure. -/
-
-theorem gCliffCmp_lookup :
-    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffCmp") = some ("cliffCmp", d)
-      ∧ d.params = ["n"]
-      ∧ d.body = SExpr.sub (SExpr.mul (.lit 11) (.var "n")) (.lit 3) :=
-  ⟨_, rfl, rfl, rfl⟩
 
 theorem gToffVent_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffVent") = some ("toffVent", d)
@@ -151,10 +145,6 @@ theorem lookupVar_withVar_of_ne (c : Ctx) (v s : String) (z w : ℂ)
   simp only [Ctx.withVar, Ctx.lookupVar, List.find?_cons, hne]
   exact hz
 
-theorem lookupVar_withVar_self (c : Ctx) (v : String) (w : ℂ) :
-    (c.withVar v w).lookupVar v = w := by
-  simp [Ctx.withVar, Ctx.lookupVar]
-
 /-! ### §26c The four leaves — `cliffCmp`, `cliffPPTotal`, `toffVent`, `czVent` -/
 
 /-- `cliffCmp(n) = 11·n − 3`, at an arbitrary argument and an arbitrary `Ctx`.
@@ -165,7 +155,7 @@ theorem lookupVar_withVar_self (c : Ctx) (v : String) (w : ℂ) :
 theorem cliffCmp_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (hn : SExpr.evalF gDefs F c nE = ((nv : ℕ) : ℂ)) (h3 : 3 ≤ 11 * nv) :
     SExpr.evalF gDefs (F + 1) c (SExpr.app "cliffCmp" [nE]) = ((11 * nv - 3 : ℕ) : ℂ) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffCmp_lookup
+  obtain ⟨d, hfind, hparams, hbody⟩ := cliffCmp_lookup
   rw [evalF_app_any gDefs F c "cliffCmp" "cliffCmp" [nE] d hfind, hparams, hbody]
   set c1 : Ctx := { c with
       vars := (["n"].zip ([nE].map (fun a => SExpr.evalF gDefs F c a))) ++ c.vars } with hc1
@@ -183,7 +173,7 @@ theorem cliffPPTotal_app_value (F : Nat) (c : Ctx) (kE : SExpr) (kv : Nat)
     SExpr.evalF gDefs (F + 1) c (SExpr.app "cliffPPTotal" [kE])
       = ((cliffPPTotalN kv : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gCliffPPTotal_lookup
-  have h1 : kv < 2 ^ kv := pp_lt_two_pow kv
+  have h1 : kv < 2 ^ kv := (Nat.lt_two_pow_self (n := kv))
   rw [evalF_app_any gDefs F c "cliffPPTotal" "cliffPPTotal" [kE] d hfind, hparams, hbody,
       cliffPPTotalN]
   set c1 : Ctx := { c with
@@ -711,7 +701,6 @@ theorem gLoop4Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar 
 #print axioms gLoop4Step_vent_moves_the_right_keys
 #print axioms gLoop4Step_unelaborated_call_refuses_to_price
 
-#print axioms gCliffCmp_lookup
 #print axioms gToffVent_lookup
 #print axioms gCzParity_lookup
 #print axioms gCliffVent_lookup

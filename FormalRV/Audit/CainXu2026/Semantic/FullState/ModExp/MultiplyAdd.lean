@@ -163,8 +163,8 @@ theorem max_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
           ((T (((2 * m + pass) * nW + k) * tSize + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _
         (maO_value (m := m) (pass := pass) (nW := nW) (tSize := tSize) _
-          (hca.mono (by simp)) (lk_ne _ (by decide) (lk_top _ _ _)) _ _)
-        (v _ _ _ (lk_top _ _ _) _))]
+          (hca.mono (by simp)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) _ _)
+        (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
       exact harrT _
     exact lt_of_holds _ _ _ _ _ _ _ hidx
       (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hca.get "W" W) _)) hx
@@ -265,8 +265,8 @@ theorem max_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
           ((T (((2 * m + pass) * nW + k) * tSize + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _
         (maO_value (m := m) (pass := pass) (nW := nW) (tSize := tSize) _
-          (hca.mono (by simp)) (lk_ne _ (by decide) (lk_top _ _ _)) _ _)
-        (v _ _ _ (lk_top _ _ _) _))]
+          (hca.mono (by simp)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) _ _)
+        (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
       exact harrT _
     exact ⟨holds_le _ _ _ _ _ 0 _ (valN_lit _ _ _ _) hidx (Nat.zero_le _),
       holds_lt _ _ _ _ _ _ _ hidx

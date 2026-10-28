@@ -71,14 +71,14 @@ theorem lkDefs_covered : ∀ p ∈ lkDefs, ∀ s ∈ SExpr.varsOf p.2.body, s �
 
 theorem lkSeg_covered : CoversOn lkNames lkSegReq lkDefs := by
   refine ⟨?_, lkDefs_covered⟩
-  simp only [SpecBlock.varsOf, lkSeg_binders_pin, lkSegPre_pin, lkSegKet_pin]
-  simp [Assertion.varsOf, sumKetU, xorESeg, wrapWU, coreW, LookupD1Run.posBandL, Ket.varsOf,
+  simp only [SpecBlock.varsOf, lkSeg_binders, lkSegPre_pin, lkSegKet_pin]
+  simp [Assertion.varsOf, sumKetU, FormalRV.Examples.Lookup.SegCohD2Run.xorE, wrapWU, coreW, posBand, Ket.varsOf,
     Writer.varsOf, Band.varsOf, SExpr.varsOf, bindersVarsOf, lkNames]
 
 theorem lkCoh_covered : CoversOn lkNames lkCohReq lkDefs := by
   refine ⟨?_, lkDefs_covered⟩
-  simp only [SpecBlock.varsOf, lkCoh_binders_pin, lkCohPre_pin, lkCohKet_pin]
-  simp [Assertion.varsOf, sumKet, xorECoh, LookupD1Run.wrapWL, coreW, LookupD1Run.posBandL,
+  simp only [SpecBlock.varsOf, lkCoh_binders, lkCohPre_pin, lkCohKet_pin]
+  simp [Assertion.varsOf, sumKet, xorECoh, LookupD1Run.wrapWL, coreW, posBand,
     Ket.varsOf, Writer.varsOf, Band.varsOf, SExpr.varsOf, bindersVarsOf, lkNames]
 
 theorem lkLookup_covered : CoversOn lkNames lkLookupReq lkDefs := by
@@ -87,7 +87,7 @@ theorem lkLookup_covered : CoversOn lkNames lkLookupReq lkDefs := by
     show lkLookupReq.binders = [("y", some ((SExpr.lit 2).pow (SExpr.var "W"))), ("α", none)]
       from rfl]
   simp [Assertion.varsOf, sumKet, LookupD1Run.xorEL, LookupD1Run.wrapWL, coreW,
-    LookupD1Run.posBandL, Ket.varsOf, Writer.varsOf, Band.varsOf, SExpr.varsOf, bindersVarsOf,
+    posBand, Ket.varsOf, Writer.varsOf, Band.varsOf, SExpr.varsOf, bindersVarsOf,
     lkNames]
 
 /-! ## §3 From nine named equations to agreement with `segCtxGen` -/
@@ -529,18 +529,6 @@ theorem the_two_forms_are_equivalent_at_a_fixed_context
     (by rw [hc.fields.arrs]; rfl) (by rw [hc.fields.amps]; rfl)
     (by rw [hc.fields.regs]; rfl) (by rw [hc.fields.rbase]; rfl)
 
-/-- **AND §7's WITNESS IS NOT MET BY A `cskip`** — `SegCohStride`'s own control, re-cited so
-    the anti-vacuity claim is self-contained: the elaborated body is GROUND, records from `14`,
-    and is a DIFFERENT circuit from the `posStride = 1` one. -/
-theorem the_junk_context_witness_is_a_real_circuit :
-    elabAt lkGadgets (aenvOf tvNC) (6*1+7) (segEnv [] 1 2 0 2 5 2 2 0 12 0 0 14) lkSegBody
-        ≠ elabAt lkGadgets (aenvOf tvNC) (6*1+7) (segEnv [] 1 2 0 2 5 1 2 0 12 0 0 14) lkSegBody
-      ∧ isGround (elabAt lkGadgets (aenvOf tvNC) (6*1+7)
-          (segEnv [] 1 2 0 2 5 2 2 0 12 0 0 14) lkSegBody) = true
-      ∧ ListDriverLane.recLits (elabAt lkGadgets (aenvOf tvNC) (6*1+7)
-          (segEnv [] 1 2 0 2 5 2 2 0 12 0 0 14) lkSegBody) = [14] :=
-  the_stride_two_elaboration_is_not_the_stride_one_one
-
 /-- **THE NINE NAMED EQUATIONS ARE LOAD-BEARING, NOT DECORATIVE** — `LkCtxAt` at the WRONG
     depth is refutable, so `lkSeg_row_at_an_arbitrary_ctx` cannot be aimed at a context whose `d`
     disagrees with the `d` of its own lowering hypothesis. -/
@@ -562,7 +550,7 @@ Both halves of it bite.  A list carrying only the block's own nine parameters FA
 theorem CoversOn_is_refutable : ¬ CoversOn ["d"] lkSegReq lkDefs := by
   intro h
   have hy : "y" ∈ SpecBlock.varsOf lkSegReq := by
-    simp only [SpecBlock.varsOf, lkSeg_binders_pin]
+    simp only [SpecBlock.varsOf, lkSeg_binders]
     simp [bindersVarsOf]
   have := h.1 "y" hy
   simp at this
@@ -607,7 +595,6 @@ theorem the_shadow_names_are_forced :
 #print axioms the_shadow_names_are_forced
 #print axioms segCtxShadowed_ne_segCtxGen
 #print axioms the_two_forms_are_equivalent_at_a_fixed_context
-#print axioms the_junk_context_witness_is_a_real_circuit
 #print axioms the_named_equations_are_load_bearing
 
 #check @lkSeg_row_at_an_arbitrary_ctx

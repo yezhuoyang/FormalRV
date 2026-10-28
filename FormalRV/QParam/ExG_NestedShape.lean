@@ -1220,10 +1220,10 @@ theorem cell_alias_S_holds (x y a : Nat) (hxa : x ≠ a) (f : Nat → Bool) :
   simp only [aliasComp, cellAct, update_eq, update_neq _ _ _ _ hxa, update_neq _ _ _ _ hax]
 
 /-- `f_to_vec` is injective on the wires it reads. (`Ex1.basis_vector_inj` composed with
-    `Ex1.funbool_to_nat_inj_lt`; neither is re-proved.) -/
+    `funbool_to_nat_agree`; neither is re-proved.) -/
 theorem f_to_vec_agree_lt (dim : Nat) (g g' : Nat → Bool)
     (h : f_to_vec dim g = f_to_vec dim g') : ∀ i, i < dim → g i = g' i :=
-  Ex1.funbool_to_nat_inj_lt dim g g'
+  funbool_to_nat_agree dim g g'
     (Ex1.basis_vector_inj (2 ^ dim) _ _ (funbool_to_nat_lt dim g) h)
 
 /-- The two-hot basis label the counterexample runs on. -/

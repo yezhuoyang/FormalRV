@@ -88,7 +88,7 @@ theorem l1_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
             (fun p ↦ basisOf gDefs (fuel F v) (context cc p) input (fun _ ↦ false)) :=
       family_density (fuel F v) cc v hv input rfl
     rw [hd]
-    exact superOf_congr_lab _ _ _ _ _ (fun p hp ↦
+    exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun p hp ↦
       input_basis (fuel F v) _ v (context_values cc v hv p) G tanf p.1 p.2.1 p.2.2
         (context_z _ _) (context_y _ _) (context_x0 _ _) ((mem_indices v p).mp hp).1)
   have hpos : ρ.PosSemidef := by
@@ -111,7 +111,7 @@ theorem l1_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
             (fun p ↦ basisOf gDefs (fuel F v) (context cc p) output (fun _ ↦ false)) :=
       family_density (fuel F v) cc v hv output rfl
     rw [hd]
-    refine superOf_congr_lab _ _ _ _ _ (fun p hp ↦ ?_)
+    refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun p hp ↦ ?_)
     obtain ⟨hz, hy, hx⟩ := (mem_indices v p).mp hp
     exact output_basis F _ v (context_values cc v hv p) G T hT tanf p.1 p.2.1 p.2.2
       (context_z _ _) (context_y _ _) (context_x0 _ _) hz hx

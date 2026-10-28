@@ -175,7 +175,7 @@ theorem coset_Q (F : Nat) (c : Ctx) {dim bits cm N Ninv k reg acc add : Nat}
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "regBase" reg)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "bits" bits)))
       (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "k" k)))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_top _ _ _))
+        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
           (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "N" N))))))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 

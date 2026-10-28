@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareModAddSubCoherent
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 open HoareCascadeConsume (superOf_congr_on)
 open ResourceProof (gDefs)
 
@@ -82,7 +82,7 @@ theorem prepared_family (fresh : Bool) (F : Nat) (c : Ctx) (dim off bits cb : Na
   rw [superOf_reindex dim S (indices dim bits) α _
     (fun p ↦ basisOf gDefs F (contextI cc p) (sourceWriter fresh) (fun _ ↦ false)) canon hcan
     (fun i hi ↦ member_value fresh F cc dim off bits cb hv' h _ (hcan i hi))]
-  apply superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
   change fiberAmp dim bits S α canon (encode dim bits p) = _
   exact fiberAmp_encode dim bits S α canon hcan p hp

@@ -184,7 +184,7 @@ theorem row_at (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
         exact HoareLoop3A2Admission.copied_address F cc vm hvm h p hp i hi
       rw [core_rail1 vm g aenv _ (hin p hp), hca, hr1, word_eq]
     congr 2
-    rw [HoareConstAddConsume.superOf_congr_amp _ _ _ _ _ (fun p hp ↦ ?amp)]
+    rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun p hp ↦ ?amp)]
     · apply HoareCascadeConsume.superOf_congr_on
       intro p hp q _
       unfold outL backL HoareLoop3A2Channel.output

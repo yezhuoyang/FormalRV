@@ -229,8 +229,8 @@ theorem prepared (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     exact output_basis F (contextI c p) dim n cl modulus dlogBase cb
       (contextI_values c dim n cl modulus dlogBase cb hv p) h p.1 p.2 (contextI_z c p)
       (contextI_x c p) hp.1
-  rw [HoareConstAddCoherent.superOf_congr dim _ _ _ _ hin,
-    HoareConstAddCoherent.superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin,
+    FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   exact step_channel F c dim n cl modulus dlogBase cb h (indices dim n) (amplitude c dim)
     (fun p ↦ p.1) (fun p ↦ p.2) (fun p hp ↦ ((mem_indices dim n p).mp hp).1) _
     (fun w h1 h2 ↦ records_rest (F + 4) c dim n cl modulus dlogBase cb hv h w h1 h2)

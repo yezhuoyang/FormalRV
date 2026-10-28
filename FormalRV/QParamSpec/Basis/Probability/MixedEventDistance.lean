@@ -185,7 +185,7 @@ theorem forgetRest_normalized_mix (dim : Nat) (records rs : List Nat)
     (hrecords : ∀ w ∈ records, w ∈ rs) (ρ : DensityMat dim) :
     forgetRest dim rs ((1 / 2 : ℂ) ^ records.length • mix dim records ρ) =
       forgetRest dim rs ρ := by
-  rw [FormalRV.QParamSpec.BasisForget.forgetRest_smul, mix,
+  rw [forgetRest_smul, mix,
     forgetRest_branchSum dim rs ρ (allMasks records)
       (fun m hm w hw ↦ hrecords w (allMasks_sub records m hm w hw)), allMasks_length]
   rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul]

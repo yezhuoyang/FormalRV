@@ -366,8 +366,8 @@ theorem branch_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2
   rw [ctrlAdd_mix Ly.add _ _ (hAc F a hF) (hAc G b hG), c_eval_smul,
     cEval_mix dim _ _ _ _ hrestX (rest_pair Ly _ _ hFr0 hGr0 (hXc F a hF) (hXc G b hG)),
     FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix dim _ rs hRa,
-    FormalRV.QParamSpec.BasisForget.forgetRest_add, FormalRV.QParamSpec.BasisForget.forgetRest_smul,
-    FormalRV.QParamSpec.BasisForget.forgetRest_smul, FormalRV.QParamSpec.BasisForget.forgetRest_smul,
+    FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_add, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
+    FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
     FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix dim _ rs hRc,
     addLab_ctl Ly, addLab_ctl Ly, hX F a hF, hX G b hG, addLab_clear Ly hF.1, addLab_clear Ly hG.1,
     cmpSign_coset hK0 hK2 hFu a (zWord_update_off (by omega) _),
@@ -399,7 +399,7 @@ theorem step_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 :
   have hb := fun a b ↦ branch_pair Ly hK0 hK2 hF hG hFu hGu rs hrs hrsZ hRa hrec hRc hFr hGr a b
   rw [e, embedU_H_outer dim ctl (by omega) F G]
   simp only [hF.1, hG.1, Bool.false_eq_true, if_false, one_mul, c_eval_add, c_eval_smul,
-    FormalRV.QParamSpec.BasisForget.forgetRest_add, FormalRV.QParamSpec.BasisForget.forgetRest_smul,
+    FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_add, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
     hb, Fintype.sum_bool, smul_add]
   abel
 

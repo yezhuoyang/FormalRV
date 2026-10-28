@@ -142,16 +142,10 @@ theorem f_to_vec_SKIP_uc_eval {dim : Nat} (h : 0 < dim) (f : Nat → Bool) :
   show pad_u dim 0 (rotation 0 0 0) * f_to_vec dim f = f_to_vec dim f
   rw [rotation_I, pad_u_id h, Matrix.one_mul]
 
-/-- The matrix semantics of `ID n` is the identity matrix when `n < dim`. -/
-theorem ID_uc_eval_eq_one {dim n : Nat} (h : n < dim) :
-    uc_eval (BaseUCom.ID n : BaseUCom dim) = (1 : Square dim) := by
-  show pad_u dim n (rotation 0 0 0) = 1
-  rw [rotation_I, pad_u_id h]
-
 /-- `ID n` applied to any state is identity. -/
 theorem f_to_vec_ID {dim n : Nat} (h : n < dim) (f : Nat → Bool) :
     uc_eval (BaseUCom.ID n : BaseUCom dim) * f_to_vec dim f = f_to_vec dim f := by
-  rw [ID_uc_eval_eq_one h, Matrix.one_mul]
+  rw [uc_eval_ID_eq_one h, Matrix.one_mul]
 
 /-! ## Pauli Z gate: diagonal sign flip on |1⟩ -/
 

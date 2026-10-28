@@ -76,7 +76,7 @@ theorem em_P (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
     (hc : Binds c (emBinds dim wE xw rb nM cb)) (z : Nat) :
     SExpr.evalF newDefs (F + 3) (c.withVar "z" (z : ℂ)) emP = (emPN rb cb (nM * wE) z : ℂ) := by
   have h := hc.bind "z" (by simp) (z : ℂ)
-  have hz := lk_top c "z" (z : ℂ)
+  have hz := lookupVar_withVar_shadows c "z" (z : ℂ)
   exact setReg_value newDefs new_setReg_lookup (F + 2) _ _ _ _ _ _ cb (nM * wE) 0
     (setReg_value newDefs new_setReg_lookup (F + 1) _ _ _ _ _ z rb (nM * wE) 0
       (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ (h.get "recBase" rb))
@@ -89,7 +89,7 @@ theorem em_E (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
     SExpr.evalF newDefs (F + 1) (c.withVar "z" (z : ℂ)) emE = (getRegN z xw (nM * wE) : ℂ) := by
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact getReg_value newDefs new_getReg_lookup F _ _ _ _ z xw (nM * wE)
-    (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
+    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
     (emN_value _ _ (h.get "wExp" wE) (h.get "numMults" nM))
 
 theorem em_Q (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
@@ -101,7 +101,7 @@ theorem em_Q (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
   exact setReg_value newDefs new_setReg_lookup (F + 2) _ _ _ _ _ _ cb (nM * wE) _
     (setReg_value newDefs new_setReg_lookup (F + 1) _ _ _ _ _ _ rb (nM * wE) _
       (setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z xw (nM * wE) 0
-        (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
         (hn F) (valN_lit _ _ _ _))
       (valN_var _ _ _ _ _ (h.get "recBase" rb)) (hn (F + 1)) (em_E F c hc z))
     (valN_var _ _ _ _ _ (h.get "cb" cb)) (hn (F + 2)) (em_E (F + 1) c hc z)
@@ -135,9 +135,9 @@ theorem em_sep (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
   have hcj := hci.bind "j" (by simp) (j : ℂ)
   exact holds_ne _ _ _ _ _ _ _
     (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (Ne.symm hAj) (lk_ne _ (Ne.symm hAi) hA)))
-      (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_top _ _ _))))
+      (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))))
     (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))) (hsep i j hi hj)
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (hsep i j hi hj)
 
 theorem em_req (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
     (hc : Binds c (emBinds dim wE xw rb nM cb)) (G : EMGeom dim wE xw rb nM cb) :

@@ -256,17 +256,6 @@ cascade commute), the entire cascade commutes with the update.
 Specializing at the position being queried (≠ `carry_idx (m+1)`)
 gives the input independence statement. -/
 
-/-- Two `update`s at different positions commute. -/
-theorem update_update_comm (f : Nat → Bool) (a b : Nat) (u w : Bool) (h : a ≠ b) :
-    update (update f a u) b w = update (update f b w) a u := by
-  funext k
-  by_cases h_ka : k = a
-  · subst h_ka; rw [update_neq _ _ _ _ h, update_eq, update_eq]
-  · by_cases h_kb : k = b
-    · subst h_kb; rw [update_eq, update_neq _ _ _ _ (Ne.symm h), update_eq]
-    · rw [update_neq _ _ _ _ h_kb, update_neq _ _ _ _ h_ka,
-          update_neq _ _ _ _ h_ka, update_neq _ _ _ _ h_kb]
-
 /-- `applyNat (CX c t)` commutes with `update _ p v` when `p` is
 disjoint from both `c` and `t`. -/
 theorem applyNat_CX_commute_update_disjoint
@@ -276,7 +265,7 @@ theorem applyNat_CX_commute_update_disjoint
       = update (Gate.applyNat (Gate.CX c t) f) p v := by
   simp only [Gate.applyNat_CX, update_neq _ _ _ _ h_p_t.symm,
              update_neq _ _ _ _ h_p_c.symm]
-  exact update_update_comm f p t v _ h_p_t
+  exact update_comm f p t v _ h_p_t
 
 /-- `applyNat (CCX a b c)` commutes with `update _ p v` when `p` is
 disjoint from `a`, `b`, and `c`. -/
@@ -287,7 +276,7 @@ theorem applyNat_CCX_commute_update_disjoint
       = update (Gate.applyNat (Gate.CCX a b c) f) p v := by
   simp only [Gate.applyNat_CCX, update_neq _ _ _ _ h_p_a.symm,
              update_neq _ _ _ _ h_p_b.symm, update_neq _ _ _ _ h_p_c.symm]
-  exact update_update_comm f p c v _ h_p_c
+  exact update_comm f p c v _ h_p_c
 
 /-- Sequential composition of gates commutes with `update _ p v`
 when each constituent gate does. -/

@@ -243,7 +243,7 @@ theorem controlledModAddConstGate_correct_true
   -- Final state: update (update (ad-inp-F 0 ((x+c)%N)) controlIdx true) flagIdx false
   -- Need to simplify to: update (ad-inp-F 0 ((x+c)%N)) controlIdx true
   -- Swap order, then collapse the flagIdx-to-false update.
-  rw [update_update_comm _ controlIdx flagIdx true false h_ctrl_ne_flag]
+  rw [update_comm _ controlIdx flagIdx true false h_ctrl_ne_flag]
   rw [collapse_flag_false_update_at_high (bits + 1) flagIdx controlIdx ((x + c) % N) true
         h_3_succ_flag]
 

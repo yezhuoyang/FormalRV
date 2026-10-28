@@ -82,23 +82,6 @@ theorem foldl_max_ge_mem {α : Type} (f : α → Nat) :
 largest start below `u`, and `natMax_eq_or_mem` is what says that instant is one of the starts —
 i.e. one of the breakpoints `fitsAtB` actually tested, not an invented time. -/
 
-theorem natMax_ge_init : ∀ (l : List Nat) (i : Nat), i ≤ l.foldl max i := by
-  intro l
-  induction l with
-  | nil => intro i; simp
-  | cons a t ih => intro i; exact le_trans (le_max_left i a) (ih _)
-
-theorem natMax_ge_mem : ∀ (l : List Nat) (i x : Nat), x ∈ l → x ≤ l.foldl max i := by
-  intro l
-  induction l with
-  | nil => intro i x hx; cases hx
-  | cons a t ih =>
-      intro i x hx
-      simp only [List.foldl_cons]
-      rcases List.mem_cons.mp hx with rfl | hx'
-      · exact le_trans (le_max_right i x) (natMax_ge_init t _)
-      · exact ih _ x hx'
-
 theorem natMax_le : ∀ (l : List Nat) (i m : Nat), i ≤ m → (∀ x ∈ l, x ≤ m) → l.foldl max i ≤ m := by
   intro l
   induction l with
@@ -421,7 +404,7 @@ theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res �
         ∃ v, b.start ≤ v ∧ v ≤ u ∧ (v = b.start ∨ ∃ a ∈ ts, a.start = v)
              ∧ (∀ a ∈ ts, a.start ≤ u → a.start ≤ v) := by
       refine ⟨((ts.map Task.start).filter (fun s => decide (s ≤ u))).foldl max b.start,
-              natMax_ge_init _ _, ?_, ?_, ?_⟩
+              FormalRV.Core.foldl_max_ge_init _ _, ?_, ?_, ?_⟩
       · refine natMax_le _ _ u hbs ?_
         intro x hx
         rw [List.mem_filter] at hx
@@ -433,7 +416,7 @@ theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res �
           obtain ⟨a, ha, hav⟩ := List.mem_map.mp h.1
           exact Or.inr ⟨a, ha, hav⟩
       · intro a ha hau
-        refine natMax_ge_mem _ b.start a.start ?_
+        refine FormalRV.Core.le_foldl_max _ b.start a.start ?_
         rw [List.mem_filter]
         exact ⟨List.mem_map_of_mem ha, by simpa using hau⟩
     have hmem : v ∈ b.start :: (breaks ts).filter
@@ -789,8 +772,6 @@ private def optPair : List Task := [mkT 0 0 100 0 4, mkT 1 100 100 1 4]
 #verify_clean foldl_max_ge_init
 #verify_clean foldl_max_ge_mem
 #verify_clean FormalRV.Core.foldl_max_le
-#verify_clean natMax_ge_init
-#verify_clean natMax_ge_mem
 #verify_clean natMax_le
 #verify_clean natMax_eq_or_mem
 

@@ -8,7 +8,8 @@ This module holds the single shared copy of `foldl_max_le`: folding `max` over a
 `m` and never exceeding it at any element, stays under `m`; it is polymorphic in the element type and
 assumes the membership-bounded hypothesis, and `foldl_max_le_of_forall` derives the form for a global
 element bound. It also proves `foldl_max_replicate_one`, the congruence `foldl_congr_fn` for pointwise-equal
-step functions, and the anti-vacuity checks `foldl_max_le_is_tight` and
+step functions, `foldl_max_ge_init` and `le_foldl_max` (the fold is at least its seed and each
+element), and the anti-vacuity checks `foldl_max_le_is_tight` and
 `foldl_max_le_needs_the_hypothesis`. The statements mention only `List`, `Nat` and `max` and the file imports
 only Mathlib, so it sits below its consumers in `Arithmetic/`, `QParam/` and `QParamSpecSys/`.
 
@@ -73,5 +74,24 @@ theorem foldl_max_le_is_tight :
 /-- AND IT EXCEEDS ANY SMALLER BOUND — so a weaker element hypothesis would not suffice. -/
 theorem foldl_max_le_needs_the_hypothesis :
     ¬ ([1, 5, 3].foldl (fun acc x => max acc (id x)) 0 ≤ 4) := by decide
+
+/-- A `foldl max` never drops below its seed. -/
+theorem foldl_max_ge_init : ∀ (l : List Nat) (a : Nat), a ≤ l.foldl max a := by
+  intro l
+  induction l with
+  | nil => intro a; exact Nat.le_refl a
+  | cons y ys ih => intro a; exact Nat.le_trans (Nat.le_max_left a y) (ih (max a y))
+
+/-- A `foldl max` is at least each element it folds over. -/
+theorem le_foldl_max : ∀ (l : List Nat) (a x : Nat), x ∈ l → x ≤ l.foldl max a := by
+  intro l
+  induction l with
+  | nil => intro a x hx; cases hx
+  | cons y ys ih =>
+      intro a x hx
+      rcases List.mem_cons.mp hx with h | h
+      · subst h
+        exact Nat.le_trans (Nat.le_max_right a x) (foldl_max_ge_init ys (max a x))
+      · exact ih (max a y) x h
 
 end FormalRV.Core

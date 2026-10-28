@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Arithmetic.Correctness
--- for `decodeReg_eq_mod_of_testBit` / `decodeReg_succ_eq`, which `mod_two_pow_succ` below is
+-- for `decodeReg_eq_mod_of_testBit` / `decodeReg_succ_eq`, which `nat_mod_two_pow_succ_eq` below is
 --   derived from rather than re-proved by hand against `Nat.testBit`.
 import FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
 -- for `minusAt` / `cnot_minusAt`, the `|−⟩` state and its kickback, which §14b joins `toVec` to.
@@ -1607,15 +1607,23 @@ theorem sumbits_eq_binWeight : ∀ (b s : Nat), s < 2 ^ b →
           simp [binWeight]
         rw [hb0, hbw]; omega
 
-/-- `Σ_{k<m} [bit k of s]` IS the corpus `popCount` — the `Finset` form `evalF` hands back.
-    NAMED APART from `ResourceProof.sum_range_testBit_eq_popCount`, which is the same fact in an
-    audit file's own namespace; this is the rail's copy and the audit file may drop its own. -/
+/-- `Σ_{k<m} [bit k of s]` IS the corpus `popCount` — the `Finset` form `evalF` hands back. -/
 theorem sum_testBit_eq_popCount (s : Nat) : ∀ m,
     (∑ k ∈ Finset.range m, (if s.testBit k then 1 else 0)) = popCount s m := by
   intro m
   induction m with
   | zero => simp [popCount]
   | succ p ih => rw [Finset.sum_range_succ, ih, popCount_succ]
+
+/-- the same sum over a `List.range`. -/
+theorem list_sum_testBit_eq_popCount (s : Nat) : ∀ m,
+    ((List.range m).map (fun j => if s.testBit j then 1 else 0)).sum = popCount s m := by
+  intro m
+  induction m with
+  | zero => simp [popCount]
+  | succ p ih =>
+      rw [List.range_succ, List.map_append, List.sum_append, ih, popCount_succ]
+      simp
 
 /-- **THE BRIDGE: the corpus `popCount` IS `binWeight`** whenever the window is past the
     top set bit. -/
@@ -2146,18 +2154,30 @@ than as one `if` over a divisibility test.  Both avoid division entirely, which 
 /-- the wires a band of `n` cells at base `a` and stride `st` names, LSB-first. -/
 def strideWires (a st n : Nat) : List Nat := (List.range n).map (fun j => a + st * j)
 
-/-- **PEELING A TOP BIT OFF A TRUNCATION** — derived from `decodeReg`'s own two lemmas rather
-than hunted for in `Nat`: `decodeReg` at the identity index IS `M % 2^n` when the state is `M`'s
-bits, and `decodeReg_succ_eq` peels the top cell. -/
-theorem mod_two_pow_succ (M n : Nat) :
-    M % 2 ^ (n + 1) = M % 2 ^ n + (if Nat.testBit M n then 2 ^ n else 0) := by
-  have h1 := FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit (fun i => i) (n + 1) M
-    (fun w => Nat.testBit M w) (fun _ _ => rfl)
-  have h2 := FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit (fun i => i) n M
-    (fun w => Nat.testBit M w) (fun _ _ => rfl)
-  have h3 := FormalRV.Arithmetic.decodeReg_succ_eq (fun i => i) n
-    (fun w => Nat.testBit M w)
-  rw [← h1, ← h2, h3]
+theorem mem_strideWires (a st n w : Nat) :
+    w ∈ strideWires a st n ↔ ∃ j, j < n ∧ w = a + st * j := by
+  simp only [strideWires, List.mem_map, List.mem_range]
+  constructor
+  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
+  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
+
+theorem mem_strideWires_at (a st n j : Nat) (hj : j < n) : a + st * j ∈ strideWires a st n :=
+  (mem_strideWires a st n _).mpr ⟨j, hj, rfl⟩
+
+/-- at stride `1` the band is the interval `[a, a + n)`. -/
+theorem mem_stride1 (a n w : Nat) : w ∈ strideWires a 1 n ↔ a ≤ w ∧ w < a + n := by
+  simp only [strideWires, List.mem_map, List.mem_range]
+  constructor
+  · rintro ⟨j, hj, rfl⟩; omega
+  · intro h; exact ⟨w - a, by omega, by omega⟩
+
+/-- at stride `3` the band is the wires of `[a, a + 3n)` at offset `0` mod `3`. -/
+theorem mem_stride3 (a n q : Nat) :
+    q ∈ strideWires a 3 n ↔ a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0 := by
+  rw [mem_strideWires]
+  constructor
+  · rintro ⟨j, hj, rfl⟩; omega
+  · intro h; exact ⟨(q - a) / 3, by omega, by omega⟩
 
 theorem strideWires_length (a st n : Nat) : (strideWires a st n).length = n := by
   simp [strideWires]
@@ -2567,21 +2587,6 @@ WHAT THIS DOES **NOT** DO.  It does not connect a `.prog` gadget to a `Gate` tre
 row's job, and for a loop gadget it is an induction relating `unrollHead`/`unrollDown`'s lowering
 to `cuccaro_maj_chain`/`cuccaro_uma_chain_reverse`'s recursion.  This section removes the
 SEMANTICS from that job and leaves only the SHAPE. -/
-
-/-- enlarging the dimension preserves well-typedness. -/
-theorem gate_wellTyped_mono {dim dim' : Nat} {g : Gate}
-    (h : Gate.WellTyped dim g) (hle : dim ≤ dim') : Gate.WellTyped dim' g := by
-  induction g with
-  | I => show 0 < dim'; have : 0 < dim := h; omega
-  | X q => show q < dim'; have : q < dim := h; omega
-  | CX a b =>
-      obtain ⟨h1, h2, h3⟩ := h
-      exact (⟨by omega, by omega, h3⟩ : a < dim' ∧ b < dim' ∧ a ≠ b)
-  | CCX a b c =>
-      obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-      exact (⟨by omega, by omega, by omega, h4, h5, h6⟩ :
-        a < dim' ∧ b < dim' ∧ c < dim' ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c)
-  | seq g1 g2 ih1 ih2 => obtain ⟨h1, h2⟩ := h; exact ⟨ih1 h1, ih2 h2⟩
 
 /-- the `Com` chain a `Gate` tree lowers to — the shape `Circ.toBaseCom` produces for a `.seq`
     chain of gate leaves. -/
@@ -3181,7 +3186,7 @@ theorem specTriple_of_gate_transplant
 
 The prior design's theorems are stated at ONE encoding (`cuccaro_input_F q_start false a b`),
 which is `false` on every wire outside the block.  A composite gadget's `assumes` is NOT: `condAdd`
-carries a `flag` qubit that the block never touches but the state must remember.  `Gate.applyNat_congr`
+carries a `flag` qubit that the block never touches but the state must remember.  `applyNat_congr_lt`
 (`Adder/Gidney.lean`) needs agreement on ALL of `[0, dim)`, so it cannot bridge that gap — the two
 states differ exactly at `flag`.
 
@@ -3381,26 +3386,6 @@ theorem foldl_setAtC_notMem (bit : Bool) :
       have hne : w ≠ a := fun hh => (h a (by simp)) hh.symm
       simp [setAt, hne]
 
-/-- …and writes `bit` on one it does. -/
-theorem foldl_setAtC_mem (bit : Bool) :
-    ∀ (ws : List Nat) (f : BasisFn) (w : Nat), w ∈ ws →
-      (ws.foldl (fun g q => setAt g q bit) f) w = bit := by
-  intro ws
-  induction ws with
-  | nil => intro _ w h; cases h
-  | cons a ws ih =>
-      intro f w h
-      show (ws.foldl _ (setAt f a bit)) w = bit
-      by_cases hlater : w ∈ ws
-      · exact ih (setAt f a bit) w hlater
-      · have hwa : w = a := by
-          rcases List.mem_cons.mp h with rfl | h' 
-          · rfl
-          · exact absurd h' hlater
-        rw [foldl_setAtC_notMem bit ws (setAt f a bit) w (fun q hq hqw => hlater (hqw ▸ hq)),
-            hwa]
-        simp [setAt]
-
 /-! ### §11b A `ketConst` band over wires that already hold that bit is a no-op
 
 WHY THIS IS A RAIL LEMMA AND NOT A ROW STEP.  A spec that borrows a clean ancilla writes it
@@ -3424,7 +3409,7 @@ theorem basisOf_ketConst_of_agrees (de : DefEnv) (fuel : Nat) (c : Ctx)
   funext w
   show (b.wires de fuel c).foldl (fun g w => setAt g w bit) g w = g w
   by_cases hw : w ∈ b.wires de fuel c
-  · rw [foldl_setAtC_mem bit _ g w hw]
+  · rw [foldl_setAtBit_mem bit _ g w hw]
     exact (hagree w hw).symm
   · exact foldl_setAtC_notMem bit _ g w (fun q hq hqw => hw (hqw ▸ hq))
 
@@ -4226,7 +4211,7 @@ theorem toBaseCom_unrollAsc_HW {dim : Nat} (venv : List (String × Nat))
 /-- `H` on a wire in range IS an involution. -/
 theorem uc_eval_H_involutive (dim q : Nat) (hq : q < dim) :
     uc_eval (BaseUCom.H q : BaseUCom dim) * uc_eval (BaseUCom.H q : BaseUCom dim) = 1 := by
-  rw [FormalRV.QParam.Ex1.uc_eval_H_eq_pad, pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id hq]
+  rw [uc_eval_H_eq, pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id hq]
 
 /-- **ANTI-VACUITY.**  `cnotCascade_minusAt`'s bounded hypothesis is inhabited AND the sign is
     really `-1` somewhere — a witness at parity `false` would be met by the identity and would not

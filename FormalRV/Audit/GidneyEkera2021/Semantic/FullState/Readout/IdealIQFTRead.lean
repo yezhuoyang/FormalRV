@@ -397,7 +397,7 @@ theorem fullKet2_toVecF (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N
   intro j _
   rw [toVec_smul, hA z j, smul_smul, toVec_of_isBasis de fuel _ dim _ rfl]
   congr 1
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   have hd' : ((c.withVar "z" (z : ℂ)).withVar v (j : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
@@ -427,15 +427,15 @@ theorem iqr_block (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
     (GEFullStatePilot.fullKet2Body "y" (.var "wExp") ampE outE) id (iqrOut dim E m w nA)
     hbind hA hE hd ?_ ?_ ?_ ?_
   · intro a _ z
-    exact valN_var _ _ _ _ _ (lk_top _ _ _)
+    exact valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)
   · intro a hr
     rw [hR] at hr
     obtain ⟨hnA, _, _⟩ := iqr_req (iqp_amp h a) hd hr
     have hp := fun (z y : Nat) ↦ iqp_zy (iqp_amp h a) (z : ℂ) (y : ℂ)
     rw [fullKet2_toVecF de (F + 4) dim (ampCtx c a) "y" (.var "wExp") ampE outE w _ _ (by decide)
       hd (fun z ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) h.lw))
-      (fun z y ↦ ampE_val L (hp z y) hnA (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F)
-      (fun z y ↦ out_val L (hp z y) hnA (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F)]
+      (fun z y ↦ ampE_val L (hp z y) hnA (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F)
+      (fun z y ↦ out_val L (hp z y) hnA (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F)]
     exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
   · intro a _
     exact GEFullStatePilot.fullKet2_wires de (F + 4) dim _ "y" _ _ _ w (by decide) hd
@@ -457,13 +457,13 @@ theorem iqr_rowAction (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m 
       holds_le _ _ _ _ _ _ _ (hic_val (iqp_amp h a) _) (valN_var _ _ _ _ _ hd) hdim⟩
   refine pairAction_of_blockR b de (F + 4) dim c C (.var "z")
     (GEFullStatePilot.fullKet2Body "y" (.var "wExp") ampE outE) id (iqrOut dim E m w nA)
-    hbind hA hE hd (fun a _ z ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) ?_ ?_ hreq hrow
+    hbind hA hE hd (fun a _ z ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) ?_ ?_ hreq hrow
   · intro a hr
     have hp := fun (z y : Nat) ↦ iqp_zy (iqp_amp h a) (z : ℂ) (y : ℂ)
     rw [fullKet2_toVecF de (F + 4) dim (ampCtx c a) "y" (.var "wExp") ampE outE w _ _ (by decide)
       hd (fun z ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) h.lw))
-      (fun z y ↦ ampE_val L (hp z y) hnA (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F)
-      (fun z y ↦ out_val L (hp z y) hnA (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F)]
+      (fun z y ↦ ampE_val L (hp z y) hnA (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F)
+      (fun z y ↦ out_val L (hp z y) hnA (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F)]
     exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
   · intro a _
     exact GEFullStatePilot.fullKet2_wires de (F + 4) dim _ "y" _ _ _ w (by decide) hd

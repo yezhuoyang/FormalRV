@@ -218,9 +218,9 @@ theorem iqfs_colQ (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
   have hp := fun (z v : Nat) ↦ iqfs_zv (iqfs_amp h a) (z : ℂ) (v : ℂ)
   rw [fullKet2_toVecF de (F + 3) dim (ampCtx c a) "v" nEE fampS foutS nE _ _ (by decide)
     hd (fun z ↦ ne_val (iqfs_z (iqfs_amp h a) (z : ℂ)) _)
-    (fun z v ↦ fampS_val L (hp z v) (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F
+    (fun z v ↦ fampS_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F
       (by omega))
-    (fun z v ↦ foutS_val L (hp z v) (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F)]
+    (fun z v ↦ foutS_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F)]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   rw [ampCtx_amp, iqftState_bit]
 
@@ -244,7 +244,7 @@ theorem iqfs_block (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     (GEFullStatePilot.fullKet2Body "v" nEE fampS foutS) id (iqftState dim E 1 nA nE)
     hbind hA hE hd ?_ ?_ ?_ ?_
   · intro a _ z
-    exact valN_var _ _ _ _ _ (lk_top _ _ _)
+    exact valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)
   · intro a hr
     obtain ⟨_, hlt, _, _⟩ := hfacts a hr
     exact iqfs_colQ L F dim E nE nA c h hd hlt a
@@ -263,7 +263,7 @@ theorem iqfs_rowAct (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     PairAction C id (iqftState dim E 1 nA nE) :=
   pairAction_of_blockR b de (F + 3) dim c C (.var "z")
     (GEFullStatePilot.fullKet2Body "v" nEE fampS foutS) id (iqftState dim E 1 nA nE)
-    hbind hA hE hd (fun _ _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _))
+    hbind hA hE hd (fun _ _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
     (fun a _ ↦ iqfs_colQ L F dim E nE nA c h hd hlt a)
     (fun a _ ↦ iqfs_colW F dim E nE nA c h hd a) hreq hrow
 

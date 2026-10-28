@@ -281,13 +281,6 @@ theorem groverAmp_two_one : groverAmp 2 1 = (1, 0) := by
   rw [h, groverAmp_two_zero]
   norm_num [rawStep]
 
-/-- **INDEPENDENT CROSS-CHECK** against the repository's `groverProb_two_one`. -/
-theorem groverProb_two_one_via_recurrence : groverProb 2 1 = 1 := by
-  rw [groverProb_eq_sq (by norm_num) 1, groverAmp_two_one]; norm_num
-
-theorem groverProb_two_zero_via_recurrence : groverProb 2 0 = 1 / 4 := by
-  rw [groverProb_eq_sq (by norm_num) 0, groverAmp_two_zero]; norm_num
-
 /-- **NEGATIVE CONTROL.**  The iterate actually MOVES the pair. -/
 theorem control_step_is_not_identity : groverAmp 2 1 ≠ groverAmp 2 0 := by
   rw [groverAmp_two_one, groverAmp_two_zero]

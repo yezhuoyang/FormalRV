@@ -11,7 +11,7 @@ whereas the equality of `SegCohSpecSide.lkSeg_restWires_generic` fails once `pos
 (`inclusion_holds_and_equality_fails_at_posStride_two`). With the inclusion it discharges the driver
 hypothesis (`driver_hsub_at_a_general_layout`) and reduces the row at a general layout to the residual
 `lkSegResidualGen` (`lkSeg_row_at_a_general_layout_of_residual`), which reproves the packed row
-(`unaryQROMSegCoh_row_via_the_general_bridge`). It also shows that the hypothesis
+(`unaryQROMSegCoh_row_generic_at_packed_layout`). It also shows that the hypothesis
 `posBase + posStride*W ≤ ctlW`, supplied by the caller `unaryQROMCoh` but not by the block's own
 `requires`, is necessary (`inclusion_is_false_without_the_ordered_pos_ctl_bound`).
 -/
@@ -41,12 +41,6 @@ open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 
 /-! ## §0 Plumbing -/
-
-/-- `restWires dim ws = (List.range dim).filter (· ∉ ws)`, so membership is exactly
-    "`< dim` AND not named". -/
-theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) :
-    w ∈ restWires dim ws ↔ (w < dim ∧ w ∉ ws) := by
-  simp [restWires, List.mem_filter, List.mem_range]
 
 -- `restWires_congr` (same members, same rest-set) lives beside `restWires` in
 -- `QParamSpec/QParamMeaning.lean`.
@@ -80,13 +74,13 @@ theorem gen_pos_wires (c : Ctx) (posB posS W : Nat) (hps : 0 < posS)
     (hb : c.lookupVar "posBase" = ((posB:Nat):ℂ))
     (hs : c.lookupVar "posStride" = ((posS:Nat):ℂ))
     (hW : c.lookupVar "W" = ((W:Nat):ℂ)) :
-    Band.wires lkDefs 64 c SegCohD2Run.posBand
+    Band.wires lkDefs 64 c posBand
       = (List.range W).map (fun j => posB + posS * j) := by
   have hz : ((posS : Nat) == 0) = false := by simp; omega
   have hcnt : (posB + posS * W - posB + posS - 1) / posS = W := by
     have h1 : posB + posS * W - posB + posS - 1 = (posS - 1) + posS * W := by omega
     rw [h1, Nat.add_mul_div_left _ _ hps, Nat.div_eq_of_lt (by omega), Nat.zero_add]
-  simp only [SegCohD2Run.posBand, Band.wires, SExpr.evalF, hb, hs, hW, cast_mul, cast_add,
+  simp only [posBand, Band.wires, SExpr.evalF, hb, hs, hW, cast_mul, cast_add,
     toN_natCast, hz]
   simp only [Bool.false_eq_true, if_false, hcnt]
   simp
@@ -96,8 +90,8 @@ theorem gen_pos_wires_zero (c : Ctx) (posB W : Nat)
     (hb : c.lookupVar "posBase" = ((posB:Nat):ℂ))
     (hs : c.lookupVar "posStride" = ((0:Nat):ℂ))
     (hW : c.lookupVar "W" = ((W:Nat):ℂ)) :
-    Band.wires lkDefs 64 c SegCohD2Run.posBand = [] := by
-  simp only [SegCohD2Run.posBand, Band.wires, SExpr.evalF, hb, hs, hW, cast_mul, cast_add,
+    Band.wires lkDefs 64 c posBand = [] := by
+  simp only [posBand, Band.wires, SExpr.evalF, hb, hs, hW, cast_mul, cast_add,
     toN_natCast]
   simp
 
@@ -108,7 +102,7 @@ theorem gen_pos_mem_lt (c : Ctx) (posB posS W : Nat)
     (hb : c.lookupVar "posBase" = ((posB:Nat):ℂ))
     (hs : c.lookupVar "posStride" = ((posS:Nat):ℂ))
     (hW : c.lookupVar "W" = ((W:Nat):ℂ)) :
-    ∀ w ∈ Band.wires lkDefs 64 c SegCohD2Run.posBand, w < posB + posS * W := by
+    ∀ w ∈ Band.wires lkDefs 64 c posBand, w < posB + posS * W := by
   intro w hw
   rcases Nat.eq_zero_or_pos posS with h0 | hps
   · subst h0
@@ -448,26 +442,6 @@ theorem lkSegResidualGen_is_lkSegResidualG (d W sl ss : Nat) (tf : ℕ → ℂ)
     lkSegResidualGen d W 0 d (2*d) 1 sl ss (2*d + W) 0 0 (2*d + W + 1) (2*d + W + 2^d) tf C
       = lkSegResidualG d W sl ss tf C := rfl
 
-/-- **CONTROL — THE GENERAL BRIDGE REPROVES
-    `unaryQROMSegCoh_row_generic_at_packed_layout`**, against the REAL lowering
-    (`packed_lowering`) and the REAL residual discharge (`lkSegResidualG_holds_packed`).  So §7 is
-    not a differently-shaped statement that happens to compile: it subsumes the shipped row. -/
-theorem unaryQROMSegCoh_row_via_the_general_bridge (extra : VarEnv) (d W : Nat)
-    (tf : ℕ → ℂ) (tv : ℕ → ℕ) (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64) :
-    ∃ C : BaseCom (2*d + W + 2^d),
-      (elabAt lkGadgets (aenvOf tv) (6*d + 7) (segEnvP extra d W) lkSegBody).toBaseCom
-          (aenvOf tv) (2*d + W + 2^d) (segEnvP extra d W) 0 = some C
-        ∧ specTriple lkSegReq lkDefs 64 (segCtxG d W W 0 tf) (2*d + W + 2^d) C := by
-  have hp : 1 ≤ 2 ^ d := Nat.one_le_pow d 2 (by norm_num)
-  obtain ⟨C, hC, hCe⟩ := packed_lowering extra d W tv
-  refine ⟨C, hC, ?_⟩
-  have hres : lkSegResidualGen d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1)
-      (2*d + W + 2^d) tf C := lkSegResidualG_holds_packed d W tf tv htf hW C hCe
-  have hrow := lkSeg_row_at_a_general_layout_of_residual d W 0 d (2*d) 1 W 0 (2*d + W) 0 0
-    (2*d + W + 1) (2*d + W + 2^d) tf (by omega) (by omega) (by omega) (by omega) (by omega)
-    C hres
-  rwa [segCtxGen_is_segCtxG] at hrow
-
 /-! ## §9 The hypothesis `posBase + posStride*W ≤ ctlW` is load-bearing, and
     `unaryQROMSegCoh`'s own `requires` does not supply it
 
@@ -488,8 +462,6 @@ necessary, not convenient, and it is discharged at every call site the corpus ac
 /-! ### §9a The two shapes, off the parse -/
 
 theorem lkSeg_requires_arity : (conjuncts lkSegReq.requires).length = 13 := rfl
-
-theorem lkCoh_requires_arity' : (conjuncts lkCohReq.requires).length = 10 := rfl
 
 /-- `unaryQROMSegCoh`'s position/control separation is a POINTWISE `≠`. -/
 theorem lkSeg_pos_ctl_separation_is_pointwise :
@@ -614,7 +586,6 @@ theorem inclusion_is_false_without_the_ordered_pos_ctl_bound :
 #print axioms gen_ubound
 #print axioms lkSeg_row_at_a_general_layout_of_residual
 #print axioms lkSegResidualGen_is_lkSegResidualG
-#print axioms unaryQROMSegCoh_row_via_the_general_bridge
 #print axioms lkSeg_requires_arity
 #print axioms lkSeg_pos_ctl_separation_is_pointwise
 #print axioms lkSeg_pos_order_bound_is_against_dim

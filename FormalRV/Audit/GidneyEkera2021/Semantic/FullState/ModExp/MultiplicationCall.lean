@@ -32,7 +32,7 @@ theorem _root_.GEWordContract.Binds.push {c : Ctx} {xs : List (String × Nat)} (
     (hv : ∀ p ∈ xs, p.1 ≠ v) : Binds (c.withVar v (x : ℂ)) ((v, x) :: xs) := by
   intro q hq
   rcases List.mem_cons.mp hq with rfl | hq'
-  · exact lk_top _ _ _
+  · exact lookupVar_withVar_shadows _ _ _
   · exact (h.bind v hv (x : ℂ)) q hq'
 
 /-- the requires, as stated, over the values -/

@@ -115,12 +115,12 @@ theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : OPNu
   have hG : tpFuel F (w5v TB v) = G + 1 := by
     rw [hGdef]
     unfold tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
-      HoareUnloop3Coherent.tabFuel
+      FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
     omega
   have hGF : 2 * w5v TB v "W3a" + 2 * w5v TB v "W3b" + 30 ≤ G := by
     rw [hGdef]
     unfold tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
-      HoareUnloop3Coherent.tabFuel
+      FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
     omega
   obtain ⟨h1, h2⟩ := u3_rest F (w5v TB v) ha htop0 TB hp1 hcap cc5 hv5 hT5 G hG hGF x hx
   have U := w5_rel TB v N hp

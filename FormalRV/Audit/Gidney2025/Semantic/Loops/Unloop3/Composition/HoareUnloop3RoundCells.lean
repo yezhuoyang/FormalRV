@@ -38,7 +38,7 @@ open HoareUnloop3HalfCells (StepReq block_req withK2 k2_values withK2_ne blockBo
 open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add
   fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand ppBand carryBand flagBand
   rowOutput withAddr addr_values)
-open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_wordCells)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
 
@@ -50,24 +50,12 @@ A computational-basis projector on any wire commutes with the projector onto any
 so a `Com.meas` whose branches preserve a cell support preserves it too — whatever wire it
 measures, named or not, in range or not. -/
 
-theorem proj_comm (dim n q : Nat) (b b' : Bool) :
-    BaseUCom.proj n dim b * BaseUCom.proj q dim b' =
-      BaseUCom.proj q dim b' * BaseUCom.proj n dim b := by
-  by_cases hnq : n = q
-  · subst hnq
-    unfold BaseUCom.proj
-    rw [pad_u_mul_pad_u, pad_u_mul_pad_u]
-    congr 1
-    cases b <;> cases b' <;> simp only [BaseUCom.bool_to_matrix_false,
-      BaseUCom.bool_to_matrix_true, proj0_mul_proj1, proj1_mul_proj0]
-  · exact PadComm.proj (w := q) hnq b (BaseUCom.bool_to_matrix b')
-
 theorem cellsProj_comm_proj (dim : Nat) (L : List (Nat × Bool)) (n : Nat) (b : Bool) :
     cellsProj dim L * BaseUCom.proj n dim b = BaseUCom.proj n dim b * cellsProj dim L := by
   induction L with
   | nil => rw [cellsProj_nil, Matrix.one_mul, Matrix.mul_one]
   | cons p L ih =>
-    rw [cellsProj_cons, Matrix.mul_assoc, ih, ← Matrix.mul_assoc, proj_comm, Matrix.mul_assoc]
+    rw [cellsProj_cons, Matrix.mul_assoc, ih, ← Matrix.mul_assoc, proj_comm_proj, Matrix.mul_assoc]
 
 theorem satCells_proj_conj {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (b : Bool)
     (ρ : DensityMat dim) (h : satCells dim L ρ) :
@@ -86,11 +74,6 @@ theorem satCells_proj_conj {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (b : B
         (BaseUCom.proj n dim b)ᴴ := by
         rw [hc, hcT]; simp only [Matrix.mul_assoc]
     _ = BaseUCom.proj n dim b * ρ * (BaseUCom.proj n dim b)ᴴ := by rw [h]
-
-theorem satCells_add {dim : Nat} {L : List (Nat × Bool)} {ρ σ : DensityMat dim}
-    (hρ : satCells dim L ρ) (hσ : satCells dim L σ) : satCells dim L (ρ + σ) := by
-  unfold satCells at hρ hσ ⊢
-  rw [Matrix.mul_add, Matrix.add_mul, hρ, hσ]
 
 /-- a basis measurement of ANY wire, with branches that keep the cells, keeps the cells -/
 theorem satCells_meas_frame {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (c₁ c₂ : BaseCom dim)
@@ -318,7 +301,7 @@ theorem core_off_rails (v : String → Nat) (h : Geometry v) (addr : Nat) :
   have := hl.help_addr; have := hl.addr_pp; have := hl.pp_top; have := hl.top_cb
   have := hl.w2_lt; have := hl.halves; have := h.res_help
   intro p hp i hi
-  simp only [mid, core, bandB, List.mem_append, mem_wordCells, mem_zeroBandCells, addrC, ppZ,
+  simp only [mid, core, bandB, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, addrC, ppZ,
     carryZ, flagC, List.mem_singleton] at hp
   rcases hp with (((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | rfl) | ⟨k, hk, rfl⟩ <;>
     dsimp only <;> (try simp only [HoareUnloop3StepLowering.flag]) <;> constructor <;> omega

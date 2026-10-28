@@ -95,12 +95,9 @@ noncomputable def czBlock (dim M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A
 noncomputable abbrev czN (u v : Nat) : Square dim :=
   eigP (pad_u dim u σz) + eigM (pad_u dim u σz) * pad_u dim v σz
 
-theorem pad_z_sq {u : Nat} (hu : u < dim) : pad_u dim u σz * pad_u dim u σz = 1 := by
-  rw [pad_u_mul_pad_u, σz_mul_σz, pad_u_id hu]
-
 theorem tri_pad {u v : Nat} (hu : u < dim) (hv : v < dim) (huv : u ≠ v) :
     Tri (pad_u dim u σz) (pad_u dim v σz) 1 :=
-  ⟨pad_z_sq hu, pad_z_sq hv, by simp, pad_u_disjoint_comm' dim v u σz σz (Ne.symm huv),
+  ⟨pad_u_σz_sq hu, pad_u_σz_sq hv, by simp, pad_u_disjoint_comm' dim v u σz σz (Ne.symm huv),
     by simp, by simp⟩
 
 theorem paulis_z1 (u : Nat) : paulis dim [⟨u, .z⟩] = pad_u dim u σz := by

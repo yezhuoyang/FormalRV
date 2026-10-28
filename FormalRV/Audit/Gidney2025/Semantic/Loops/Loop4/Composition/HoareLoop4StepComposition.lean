@@ -30,7 +30,6 @@ open HoareLoop4StepCells (Layout lk relW relWH)
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareXReadoutInstrument (phase)
-open HoareLoop1Coherent (superOf_congr_amp)
 
 noncomputable def tailCommand (v : String → Nat) (tb : Nat → Nat) : BaseCom (v "dim") :=
   .useq (ppLCmd v) (.useq (ppHCmd v) (.useq (phaseACmd v tb) (.useq (phaseBCmd v tb)

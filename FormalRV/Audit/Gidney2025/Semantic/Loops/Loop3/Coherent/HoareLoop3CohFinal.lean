@@ -265,7 +265,7 @@ theorem final_stage (a : Idx → ℂ) (rho : DensityMat (v "dim"))
           (HoareLoop3FinalReadout.readValues v)
           (HoareLoop3FinalReadout.read_values c v) (HoareLoop3FinalReadout.read_geometry v h)
           f g hf.1 hf.2 hg.1 hg.2))
-  exact I1.congr' hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
+  exact brInv_congr I1 hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
 
 /-- The whole lowered `gLoop3` on the parsed input family. -/
 theorem parent_inv (a : Idx → ℂ) :
@@ -301,7 +301,7 @@ theorem writeBits_nodup_at (L : List Nat) (hL : L.Nodup) (x : Nat) (f : Nat → 
     obtain ⟨ha, hL'⟩ := List.nodup_cons.mp hL
     by_cases he : q = a
     · subst he
-      rw [writeBits_notMem _ _ _ _ ha, writeBits_single, if_pos rfl, List.idxOf_cons_self]
+      rw [writeBits_notMem _ _ _ _ ha, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_one_ite, if_pos rfl, List.idxOf_cons_self]
     · have hq' : q ∈ L := (List.mem_cons.mp hq).resolve_left he
       rw [ih hL' _ _ hq', List.idxOf_cons_ne _ (Ne.symm he), List.length_singleton,
         Nat.testBit_shiftRight, Nat.add_comm]
@@ -360,7 +360,7 @@ theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWir
   have hsp := span_eq v h
   have hcbm : v "cb" ≤ mzB v := (HoareLoop3FinalReadout.geometry v h).2.2
   have hen : endN v = HoareLoop3Layout.localEnd v := hsp
-  simp only [outWires, List.mem_append, HoareConstAddCoherent.mem_stride1, not_or] at hn
+  simp only [outWires, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, not_or] at hn
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨n0, nend⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, nG⟩, nmz⟩ := hn
   have hcb : v "cb" ≤ q := by omega
   have hlt : q < endN v := by omega
@@ -415,7 +415,7 @@ theorem labels_named (rec z d q : Nat) (hd : d < 2 ^ (v "W3a" * v "w3")) (hq : q
     have := List.mem_range.mp hi
     omega
   have hreg : q < v "cb" ∨ endN v ≤ q ∨ (mzB v ≤ q ∧ q < mzB v + (v "ell" + 1)) := by
-    simp only [outWires, List.mem_append, HoareConstAddCoherent.mem_stride1] at hn
+    simp only [outWires, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1] at hn
     rcases hn with ((((((((((h0 | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0
     all_goals first
       | omega
@@ -667,7 +667,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
       have hG' : q ∉ givenW w := fun hm ↦ h3 ((stageW_perm w h).mem_iff.mpr hm)
       rw [hRm]
       refine ⟨by omega, fun hn ↦ ?_⟩
-      simp only [outWires, List.mem_append, HoareConstAddCoherent.mem_stride1] at hn
+      simp only [outWires, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1] at hn
       rcases hn with ((((((((((h0 | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0
       all_goals first
         | omega

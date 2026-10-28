@@ -92,19 +92,6 @@ theorem Gate.shiftBy_applyNat (k : Nat) (g : Gate) (f : Nat → Bool) :
       funext j
       exact ih₁ f j
 
-/-- **WellTyped monotonicity** (local helper): enlarging the dimension preserves
-well-typedness. -/
-theorem Gate.wellTyped_le {dim dim' : Nat} {g : Gate}
-    (h : Gate.WellTyped dim g) (hle : dim ≤ dim') : Gate.WellTyped dim' g := by
-  induction g with
-  | I => show 0 < dim'; have : 0 < dim := h; omega
-  | X q => show q < dim'; have : q < dim := h; omega
-  | CX a b => obtain ⟨_, _, hab⟩ := h; exact ⟨by omega, by omega, hab⟩
-  | CCX a b c =>
-      obtain ⟨_, _, _, hab, hac, hbc⟩ := h
-      exact ⟨by omega, by omega, by omega, hab, hac, hbc⟩
-  | seq g₁ g₂ ih₁ ih₂ => obtain ⟨h₁, h₂⟩ := h; exact ⟨ih₁ h₁, ih₂ h₂⟩
-
 /-- **Shift transfer (WellTyped).** If `g` is WellTyped at `dim` then the shifted
 circuit is WellTyped at `k + dim`. -/
 theorem Gate.shiftBy_wellTyped (k dim : Nat) (g : Gate)
@@ -123,48 +110,6 @@ theorem Gate.shiftBy_wellTyped (k dim : Nat) (g : Gate)
       exact ⟨ih₁ h₁, ih₂ h₂⟩
 
 /-! ## `applyNat` congruence: the output on `[0, dim)` depends only on the input on `[0, dim)`. -/
-
-/-- For a `Gate` WellTyped at `dim`, the output at positions `< dim` depends only
-on the input restricted to `[0, dim)`: if `f` and `f'` agree on `[0, dim)` then
-the outputs agree on `[0, dim)`. -/
-theorem Gate.applyNat_congr {dim : Nat} {g : Gate}
-    (h_wt : Gate.WellTyped dim g) (f f' : Nat → Bool)
-    (hagree : ∀ i, i < dim → f i = f' i) :
-    ∀ p, p < dim → Gate.applyNat g f p = Gate.applyNat g f' p := by
-  induction g generalizing f f' with
-  | I => intro p hp; exact hagree p hp
-  | X q =>
-      have hq : q < dim := h_wt
-      intro p hp
-      show update f q (!f q) p = update f' q (!f' q) p
-      by_cases hpq : p = q
-      · rw [hpq, update_eq, update_eq, hagree q hq]
-      · rw [update_neq f q p _ hpq, update_neq f' q p _ hpq]
-        exact hagree p hp
-  | CX c t =>
-      obtain ⟨hc, ht, _⟩ := h_wt
-      intro p hp
-      show update f t (xor (f t) (f c)) p = update f' t (xor (f' t) (f' c)) p
-      by_cases hpt : p = t
-      · rw [hpt, update_eq, update_eq, hagree t ht, hagree c hc]
-      · rw [update_neq f t p _ hpt, update_neq f' t p _ hpt]
-        exact hagree p hp
-  | CCX a b c =>
-      obtain ⟨ha, hb, hc, _, _, _⟩ := h_wt
-      intro p hp
-      show update f c (xor (f c) (f a && f b)) p
-        = update f' c (xor (f' c) (f' a && f' b)) p
-      by_cases hpc : p = c
-      · rw [hpc, update_eq, update_eq, hagree a ha, hagree b hb, hagree c hc]
-      · rw [update_neq f c p _ hpc, update_neq f' c p _ hpc]
-        exact hagree p hp
-  | seq g₁ g₂ ih₁ ih₂ =>
-      obtain ⟨hwt₁, hwt₂⟩ := h_wt
-      intro p hp
-      show Gate.applyNat g₂ (Gate.applyNat g₁ f) p
-         = Gate.applyNat g₂ (Gate.applyNat g₁ f') p
-      exact ih₂ hwt₂ (Gate.applyNat g₁ f) (Gate.applyNat g₁ f')
-              (fun i hi => ih₁ hwt₁ f f' hagree i hi) p hp
 
 /-! ## Bridge: `decodeReg` over the shifted Gidney layout = the base decoders. -/
 
@@ -271,7 +216,7 @@ The existing `*_wellTyped` corpus is stated at the natural budget
 `adder_n_qubits bits = 3*bits + 2`.  The patched adder actually only ever
 references qubit indices `< 3*bits` (its highest index is `carry_idx (bits-1) =
 3*bits - 1`).  We re-derive WellTyped at the *tight* dimension `3*bits`; this is
-what lets `Gate.applyNat_congr` reduce arbitrary block inputs to `adder_input_F`
+what lets `applyNat_congr_lt` reduce arbitrary block inputs to `adder_input_F`
 (the two extra scratch qubits `3*bits`, `3*bits+1` then need not be constrained)
 and what makes `Gate.applyNat_oob` frame everything at/above `3*bits`. -/
 
@@ -417,7 +362,7 @@ theorem gidney_patched_wt_tight (bits : Nat) (hb2 : 2 ≤ bits) :
 
 The headline `gidney_adder_correct_full` is stated only for the canonical input
 `adder_input_F bits a b`.  Below we lift it to an *arbitrary* base-0 stream `h`
-whose carry block is clean, by `Gate.applyNat_congr` against
+whose carry block is clean, by `applyNat_congr_lt` against
 `adder_input_F bits (gidney_read_val bits h) (gidney_target_val bits h)`. -/
 
 /-- On the qubit block `[0, 3*bits)`, any clean-carry stream `h` agrees with the
@@ -461,7 +406,7 @@ theorem gidney_target_arbitrary (bits : Nat) (hb2 : 2 ≤ bits) (h : Nat → Boo
   have ha : a < 2 ^ bits := gidney_read_val_lt bits h
   have hb : b < 2 ^ bits := gidney_target_val_lt bits h
   -- The two states agree on `[0, 3*bits)`, hence after the (tight-WellTyped) adder.
-  have hcong := Gate.applyNat_congr (gidney_patched_wt_tight bits hb2)
+  have hcong := applyNat_congr_lt _ _ (gidney_patched_wt_tight bits hb2)
       h (adder_input_F bits a b)
       (gidney_input_agree bits h hcl)
   -- Decode the target register: every target_idx i has i < bits, so 3i+1 < 3*bits.
@@ -486,7 +431,7 @@ theorem gidney_target_arbitrary (bits : Nat) (hb2 : 2 ≤ bits) (h : Nat → Boo
           unfold gidney_target_val
           rw [ih (by omega)]
           have hidx : target_idx k < 3 * bits := by unfold target_idx; omega
-          rw [Gate.applyNat_congr (gidney_patched_wt_tight bits hb2)
+          rw [applyNat_congr_lt _ _ (gidney_patched_wt_tight bits hb2)
                 h (adder_input_F bits a b) (gidney_input_agree bits h hcl)
                 (target_idx k) hidx]
     exact this bits (le_refl bits)
@@ -503,7 +448,7 @@ theorem gidney_read_arbitrary (bits : Nat) (hb2 : 2 ≤ bits) (h : Nat → Bool)
   have ha : a < 2 ^ bits := gidney_read_val_lt bits h
   have hb : b < 2 ^ bits := gidney_target_val_lt bits h
   have hidx : read_idx i < 3 * bits := by unfold read_idx; omega
-  rw [Gate.applyNat_congr (gidney_patched_wt_tight bits hb2)
+  rw [applyNat_congr_lt _ _ (gidney_patched_wt_tight bits hb2)
         h (adder_input_F bits a b) (gidney_input_agree bits h hcl) (read_idx i) hidx]
   rw [(gidney_adder_correct_full bits a b hb2 ha hb).2.2.1 i hi]
   -- goal: a.testBit i = h (read_idx i)
@@ -519,7 +464,7 @@ theorem gidney_carry_arbitrary (bits : Nat) (hb2 : 2 ≤ bits) (h : Nat → Bool
   have ha : a < 2 ^ bits := gidney_read_val_lt bits h
   have hb : b < 2 ^ bits := gidney_target_val_lt bits h
   have hidx : carry_idx i < 3 * bits := by unfold carry_idx; omega
-  rw [Gate.applyNat_congr (gidney_patched_wt_tight bits hb2)
+  rw [applyNat_congr_lt _ _ (gidney_patched_wt_tight bits hb2)
         h (adder_input_F bits a b) (gidney_input_agree bits h hcl) (carry_idx i) hidx]
   exact (gidney_adder_correct_full bits a b hb2 ha hb).2.2.2 i hi
 
@@ -680,7 +625,7 @@ def gidneyAdder : Adder where
         show Gate.WellTyped (q + (3 * bits + 2)) (Gate.shiftBy q G)
         have hwt := Gate.shiftBy_wellTyped q (3 * bits) G (gidney_patched_wt_tight bits hb2)
         -- hwt : WellTyped (q + 3*bits) (shiftBy q G) ; weaken to q + (3*bits+2).
-        exact Gate.wellTyped_le hwt (by omega)
+        exact Gate.WellTyped.mono hwt (by omega)
   augendIdx_inBlock := by
     intro n q i hi; unfold inBlock; omega
   addendIdx_inBlock := by

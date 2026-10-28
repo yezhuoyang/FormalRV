@@ -43,7 +43,7 @@ theorem hP_eproj {c : Nat} (hc : c < dim) (P : Square dim) (b : Bool) :
   · exact hP_eigM hc P
 
 theorem hP_z (c : Fin dim) : hP dim c * pad_u dim c σz * hP dim c = pad_u dim c σx := by
-  rw [hP, pad_u_mul_pad_u, pad_u_mul_pad_u, hMatrix_σz_hMatrix']
+  rw [hP, pad_u_mul_pad_u, pad_u_mul_pad_u, hMatrix_σz_hMatrix]
 
 /-- `H_c CCZ H_c` is `CCX`, the CCZ form with the target's axis `X`. -/
 theorem ccxP_eq (a b c : Fin dim) (hac : a ≠ c) (hbc : b ≠ c) :

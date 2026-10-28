@@ -214,7 +214,7 @@ theorem readout_from_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v
   intro m _
   congr 1
   unfold familyState
-  apply HoareConstAddConsume.superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro i hi
   congr 1
   apply ReadoutGraphPhase.phase_word

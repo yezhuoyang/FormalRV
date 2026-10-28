@@ -276,9 +276,9 @@ theorem dephase_pureOf (dim q : Nat) (hq : q < dim) (f : Nat → Bool) :
         (BaseUCom.proj q dim false * (f_to_vec dim f * (f_to_vec dim f)ᴴ)
           * (BaseUCom.proj q dim false)ᴴ) = _
   rw [c_eval_skip, c_eval_skip,
-      FormalRV.Shor.MeasuredStageCoherence.conj_outer_product₂ (BaseUCom.proj q dim true)
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (BaseUCom.proj q dim true)
         (f_to_vec dim f) (f_to_vec dim f),
-      FormalRV.Shor.MeasuredStageCoherence.conj_outer_product₂ (BaseUCom.proj q dim false)
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (BaseUCom.proj q dim false)
         (f_to_vec dim f) (f_to_vec dim f),
       proj_true_on_f_to_vec dim q hq f, proj_false_on_f_to_vec dim q hq f]
   by_cases hf : f q
@@ -305,9 +305,9 @@ theorem dephase_not_outerRelabel (dim q : Nat) (hq : q < dim) :
             * (f_to_vec dim (fun _ => false) * (f_to_vec dim (update (fun _ => false) q true))ᴴ)
             * (BaseUCom.proj q dim false)ᴴ) = 0
     rw [c_eval_skip, c_eval_skip,
-        FormalRV.Shor.MeasuredStageCoherence.conj_outer_product₂ (BaseUCom.proj q dim true)
+        FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (BaseUCom.proj q dim true)
           (f_to_vec dim (fun _ => false)) (f_to_vec dim (update (fun _ => false) q true)),
-        FormalRV.Shor.MeasuredStageCoherence.conj_outer_product₂ (BaseUCom.proj q dim false)
+        FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (BaseUCom.proj q dim false)
           (f_to_vec dim (fun _ => false)) (f_to_vec dim (update (fun _ => false) q true)),
         proj_true_on_f_to_vec dim q hq (fun _ => false),
         proj_false_on_f_to_vec dim q hq (update (fun _ => false) q true), hf']

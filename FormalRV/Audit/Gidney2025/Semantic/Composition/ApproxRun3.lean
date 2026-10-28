@@ -89,7 +89,7 @@ theorem approx_run :
         exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr hy, Finset.mem_range.mpr hs⟩
       · rw [wordsQ_labA u L x.1 x.2.1 x.2.2 hy hs]
         exact p_in_labA TB u L x.1 x.2.1 x.2.2 q hs hq)
-  have I1' := HoareLoop1Coherent.brInv_congr I1 (fun _ h ↦ absurd h List.not_mem_nil)
+  have I1' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ labA u t.1 t.2.1 (dAf TB (vk u (u "P")) t.2.1)
       ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
@@ -113,7 +113,7 @@ theorem approx_run :
         exact Finset.mem_range.mpr hy
       · rw [wordsT_labA u _ _ _ _ hy]
         exact t_in_labA TB u L _ x.1 x.2.1 _ q hq)
-  have I2' := HoareLoop1Coherent.brInv_congr I2 (fun _ h ↦ absurd h List.not_mem_nil)
+  have I2' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ labA u t.1 t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
     (fun _ _ x hx q hq ↦ by

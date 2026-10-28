@@ -227,7 +227,7 @@ theorem in_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (hf : QAdm Q f) :
   refine Finset.sum_congr rfl (fun k _ ↦ ?_)
   rw [← Finset.sum_smul, in_coef Q hg1 f _ k hxf, if_pos rfl]
   congr 1
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   rw [← labZ_k Q G (Qr Q 0) ⟨rfl, rfl⟩]
   by_cases hb : ∃ j, j < Q.g ∧ q = ScatterBandFramed.wire Q.gradBase j
@@ -281,7 +281,7 @@ theorem out_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (r : Nat)
   unfold camp
   rw [if_pos (Nat.mod_eq_of_lt hr), αf_at Q f _ _ hzf, if_pos rfl, hamp k, smul_smul]
   congr 1
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q _
   unfold qπ QftMeasureFramed.clab
   exact (labZ_k Q G (Qr Q r) ⟨rfl, rfl⟩ _ _ _ _ k q).symm

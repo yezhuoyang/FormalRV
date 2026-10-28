@@ -52,7 +52,7 @@ theorem clean_overwrite_injective (dim n x y a b : Nat) (wire : Nat → Nat)
     (hyc : ∀ k < n, y.testBit (wire k) = false)
     (he : funbool_to_nat dim (bandOverW (Nat.testBit x) wire n a) =
       funbool_to_nat dim (bandOverW (Nat.testBit y) wire n b)) : x = y := by
-  have same := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ he
+  have same := funbool_to_nat_agree dim _ _ he
   apply Nat.eq_of_testBit_eq
   intro q
   by_cases hq : q < dim

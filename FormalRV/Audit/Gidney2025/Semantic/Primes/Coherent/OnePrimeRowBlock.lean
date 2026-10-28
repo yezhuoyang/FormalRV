@@ -29,7 +29,6 @@ open FormalRV.QParamSpec.BasisForget (mem_restWires)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)
 open HoareLoop3Coherent (givenW)
-open HoareLoop1Contract (mem_stride1 mem_stride3)
 
 /-- the family's members and amplitudes -/
 def OS (v : String → Nat) : Finset (Nat × Nat × Nat) :=

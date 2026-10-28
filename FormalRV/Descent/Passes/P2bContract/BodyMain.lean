@@ -84,7 +84,7 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
         have ht : off + q.eval env ae < dim := wt_app1 hwt
         have hct : off + cwE.eval env ae ≠ off + q.eval env ae :=
           fun e ↦ hcB (by simp [e, BaseUCom.H, UCom.support])
-        rw [comMat_hCom hc ht hct, comMat_embedU, uc_eval_H]
+        rw [comMat_hCom hc ht hct, comMat_embedU, uc_eval_H_eq]
     | rz q k =>
         rw [GAt.unique hP (gat_crz gs' ae dim env off cwE q k)]
         refine ⟨_, gat_Rz gs ae dim env off q k, trivial, trivial, fun hf ↦ agreeOn_of_eq ?_⟩

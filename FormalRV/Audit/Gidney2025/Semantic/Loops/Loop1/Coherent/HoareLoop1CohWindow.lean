@@ -169,7 +169,7 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
   have memB0 (w : Nat) : w ∈ B0 ↔ v "cb" ≤ w ∧ w < rb := mem_allRecs v G j w
   have memRadd (w : Nat) : w ∈ Radd ↔ rb ≤ w ∧ w < rb + (v "D" - 2 + 1) := mem_recsD _ _ w
   have memN (w : Nat) : w ∈ N ↔ mxBase v j ≤ w ∧ w < mxBase v j + v "D" :=
-    HoareConstAddCoherent.mem_stride1 _ _ w
+    FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ w
   have memRrel (w : Nat) : w ∈ Rrel ↔ relBase v j ≤ w ∧ w < relBase v j + lk v := by
     rw [HoareAddNoCarryCoherent.mem_recs]
     constructor
@@ -239,7 +239,7 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
   rw [List.nil_append] at I1
   have I1' : BrInv [] B0 S (fun _ ↦ a) (fun _ x ↦ g1 v tanf (sp x) (x0 x) (y x) j)
       (c_eval (copyCommand v j) rho) :=
-    brInv_congr I1 (by simp) (fun _ _ x _ ↦ mul_one _)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (by simp) (fun _ _ x _ ↦ mul_one _)
       (fun _ _ x hx q _ ↦ by rw [trunc_of_high _ (h0 x hx)]; rfl)
   -- stage 2: the power product
   have I2 := stage_frames (cb := v "cb") [] B0 [] (by simp) hB0d (by simp) (by simp) (by simp)
@@ -252,7 +252,7 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
   rw [List.nil_append] at I2
   have I2' : BrInv [] B0 S (fun _ ↦ a) (fun _ x ↦ g2 v tanf (sp x) (x0 x) (y x) j)
       (c_eval (ppCommand v) (c_eval (copyCommand v j) rho)) :=
-    brInv_congr I2 (by simp) (fun _ _ x _ ↦ mul_one _)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ x _ ↦ mul_one _)
       (fun _ _ x hx q _ ↦ by rw [trunc_of_high _ (h1 x hx)]; rfl)
   -- stage 3: the table
   have I3 := stage_frames (cb := v "cb") [] B0 [] (by simp) hB0d (by simp) (by simp) (by simp)
@@ -262,7 +262,7 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
   rw [List.nil_append] at I3
   have I3' : BrInv [] B0 S (fun _ ↦ a) (fun _ x ↦ g3 v tanf (sp x) (x0 x) (y x) j)
       (c_eval (tableCommand v j aenv) (c_eval (ppCommand v) (c_eval (copyCommand v j) rho))) :=
-    brInv_congr I3 (by simp) (fun _ _ x _ ↦ mul_one _)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I3 (by simp) (fun _ _ x _ ↦ mul_one _)
       (fun _ _ x hx q _ ↦ by rw [trunc_of_high _ (h2 x hx)]; rfl)
   -- stage 4: the placed adder
   have I4 := stage_frames (cb := v "cb") [] B0 Radd (by simp) hB0d hRaddd (by simp) (by simp)
@@ -284,7 +284,7 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
   have I4' : BrInv [] (Radd ++ B0) S (fun _ ↦ a) (fun _ x ↦ g4 v tanf (sp x) (x0 x) (y x) j)
       (c_eval (adderCommand v j) (c_eval (tableCommand v j aenv) (c_eval (ppCommand v)
         (c_eval (copyCommand v j) rho)))) :=
-    brInv_congr I4 (by simp) (fun _ _ x _ ↦ mul_one _)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I4 (by simp) (fun _ _ x _ ↦ mul_one _)
       (fun _ _ x hx q _ ↦ by rw [trunc_of_high _ (h3 x hx)]; rfl)
   -- stage 5: the X-readout, from `mxDescending`'s parsed row
   set vr := Loop1ReadoutGraph.values v j with hvr
@@ -328,7 +328,7 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
       (fun M x ↦ g5 v tanf (sp x) (x0 x) (y x) j M)
       (c_eval (mxCommand v j) (c_eval (adderCommand v j) (c_eval (tableCommand v j aenv)
         (c_eval (ppCommand v) (c_eval (copyCommand v j) rho))))) :=
-    brInv_congr I5 hNd (fun M _ x _ ↦ by simp only [List.length_nil, pow_zero, Nat.div_one])
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I5 hNd (fun M _ x _ ↦ by simp only [List.length_nil, pow_zero, Nat.div_one])
       (fun M _ x _ q _ ↦ by simp only [List.length_nil, pow_zero, Nat.div_one]; rfl)
   -- stage 6: the vent, keyed on the readout records
   have I6 := stage_keyed N (Radd ++ B0) [] hNd hB1d (by simp) hNB1 (by simp) S _ _ _ I5'
@@ -381,7 +381,7 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
       (c_eval (releaseCommand v j) (c_eval (ventCommand v j aenv) (c_eval (mxCommand v j)
         (c_eval (adderCommand v j) (c_eval (tableCommand v j aenv) (c_eval (ppCommand v)
           (c_eval (copyCommand v j) rho))))))) :=
-    brInv_congr I7 hNd (fun _ _ x _ ↦ mul_one _)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I7 hNd (fun _ _ x _ ↦ mul_one _)
       (fun M _ x hx q _ ↦ by rw [id, trunc_of_high _ (h5 M x hx)]; rfl)
   -- stage 8: the uncopy
   have I8 := stage_frames (cb := v "cb") N (Rrel ++ (Radd ++ B0)) [] hNd hRB1d (by simp) hNRB1
@@ -393,7 +393,7 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
   set κ : ℂ := (Real.sqrt (1 / 2) : ℂ) ^ v "D" with hκdef
   have I8' : BrInv N (Rrel ++ (Radd ++ B0)) S (fun _ x ↦ κ * a x)
       (fun M x ↦ winAct v tanf (sp x) (x0 x) (y x) j M) _ :=
-    brInv_congr I8 hNd
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I8 hNd
       (fun M _ x _ ↦ by
         have hc := phase_cancel v tanf (sp x) (x0 x) (y x) j M G hj
         have hvent : ventPhi v j aenv (g5 v tanf (sp x) (x0 x) (y x) j M) =

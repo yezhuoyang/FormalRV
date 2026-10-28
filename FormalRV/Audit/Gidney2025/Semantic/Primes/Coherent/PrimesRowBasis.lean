@@ -21,7 +21,6 @@ open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open HoareLoop4LawNumeric (bindValues bind_values)
-open HoareLoop1Contract (testBit_div_pow)
 open OnePrimeFramed (wb_skip1 wb_hit1 wb_skip3 wb_hit3 cl_skip1 cl_hit1 cl_skip3 cl_hit3 mod3
   e3D e3f2 e3f1 eM zs clr clr3 core cwE pW dAf)
 
@@ -34,7 +33,7 @@ macro "pl_branch " hh:term "," hs:term "," q:term : tactic => `(tactic| (
   simp (disch := omega) only [OnePrimeFramed.wb_skip1, OnePrimeFramed.wb_hit1,
     OnePrimeFramed.wb_skip3, OnePrimeFramed.wb_hit3, OnePrimeFramed.cl_skip1,
     OnePrimeFramed.cl_hit1, OnePrimeFramed.cl_skip3, OnePrimeFramed.cl_hit3,
-    HoareLoop1Contract.testBit_div_pow, if_pos, if_neg] <;>
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | hi_close $hh, $q | hi_close $hs, _))
 
 /-- a member's context: the spectator word, the exponent and the input accumulator -/

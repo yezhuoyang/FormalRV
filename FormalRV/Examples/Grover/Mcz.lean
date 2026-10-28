@@ -435,11 +435,6 @@ theorem c_eval_embedU_pureOf_phase {dim : Nat} (u : BaseUCom dim) (f : Nat → B
     mul_comm ((starRingEnd ℂ) c) c, hc, one_smul]
   rfl
 
-theorem uc_seq_apply {dim : Nat} (a b : BaseUCom dim)
-    (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    uc_eval (UCom.seq a b) * v = uc_eval b * (uc_eval a * v) := by
-  rw [uc_eval_seq, Matrix.mul_assoc]
-
 /-- THE KICK'S BASIS ACTION: an EXPLICIT diagonal scalar, at abstract `cq`, `ct`, `λ`, `dim`.
     This five-gate term is EXACTLY what `Circ.toBaseCom`'s controlled-phase arm emits
     (GateLangLower.lean:105-114); `Circ.Z q = .Rz q (.lit 0)` (GateLang.lean:428), so `mcz`'s
@@ -460,7 +455,7 @@ theorem kick_scalar (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (hne : c
       (xor (update f ct (xor (f ct) (f cq)) ct) (update f ct (xor (f ct) (f cq)) cq)) = f := by
     rw [update_neq _ _ _ _ hne, update_eq, update_idem, Bool.xor_assoc, Bool.xor_self,
       Bool.xor_false, update_self]
-  rw [uc_seq_apply, uc_seq_apply, uc_seq_apply, uc_seq_apply,
+  rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul,
     f_to_vec_Rz_uc_eval dim cq hcq (lam / 2) f,
     Matrix.mul_smul,
     f_to_vec_CNOT_proved dim cq ct f hcq hct hne,

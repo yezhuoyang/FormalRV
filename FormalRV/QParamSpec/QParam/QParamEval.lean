@@ -302,6 +302,14 @@ theorem evalF_pow_any (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de f c (.pow a b)
       = (SExpr.evalF de f c a) ^ toI (SExpr.evalF de f c b) := by simp [SExpr.evalF]
 
+theorem evalF_sqrt_any (de : DefEnv) (f : Nat) (c : Ctx) (a : SExpr) :
+    SExpr.evalF de f c (.sqrt a) = (Real.sqrt (SExpr.evalF de f c a).re : ℂ) := by
+  simp [SExpr.evalF]
+
+theorem evalF_div_any (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
+    SExpr.evalF de f c (.div a b) = SExpr.evalF de f c a / SExpr.evalF de f c b := by
+  simp [SExpr.evalF]
+
 theorem evalF_pow_two_var (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (e : Nat)
     (hv : c.lookupVar v = ((e : ℕ) : ℂ)) :
     SExpr.evalF de f c (.pow (.lit 2) (.var v)) = ((2 ^ e : ℕ) : ℂ) := by

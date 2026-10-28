@@ -99,7 +99,7 @@ theorem lw_chainV (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM)
       simp (disch := omega) only [lwX3, testBit_setRegN_in, Nat.zero_testBit])
   rw [← s2, show (fun z ↦ g3 (lwX2 P L ob zb ctrl cb eb ew sb k wE wM W (v z))) =
     (fun z ↦ lwX3 P L g tg ob zb ctrl cb eb ew sb k wE wM W tOff T (v z)) from funext hout3] at s3
-  have hρ3 := c_eval_posSemidef C3 (c_eval_posSemidef C2 (c_eval_posSemidef C1 hρ0))
+  have hρ3 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C3 _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C2 _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C1 _ hρ0))
   have s4 := (MargAction.of_pair h4).afterS (fun _ ↦ True) (by simp) (gapRest_lt (by omega))
     (fun _ _ _ _ _ ↦ Iff.rfl) (fun _ _ _ ↦ rfl)
     (fun x _ _ q hq ↦ fC2.1 x q (hR q hq).1 (hR q hq).2)
@@ -107,7 +107,7 @@ theorem lw_chainV (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM)
     (fun z ↦ lwX3 P L g tg ob zb ctrl cb eb ew sb k wE wM W tOff T (v z))
     (fun z hz ↦ ⟨(lw_lt34 G (hv z hz)).1, trivial⟩) s3
   rw [List.nil_append] at s4
-  have hρ4 := c_eval_posSemidef C4 hρ3
+  have hρ4 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C4 _ hρ3
   have s5 := (MargAction.of_pair h5).afterS (fun _ ↦ True) (by simp) (gapRest_lt (by omega))
     (fun _ _ _ _ _ ↦ Iff.rfl) (fun _ _ _ ↦ rfl)
     (fun x _ _ q hq ↦ fC1.1 x q (hR q hq).1 (hR q hq).2)

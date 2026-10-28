@@ -51,7 +51,7 @@ theorem ccz3_sq {A B C : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} (h : Tri A B C)
 theorem tri_pad3 {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     Tri (pad_u n a σz) (pad_u n b σz) (pad_u n c σz) :=
   have nx : ∀ {u v : Fin n}, u ≠ v → (u : Nat) ≠ v := fun h e ↦ h (Fin.ext e)
-  ⟨pad_z_sq a.2, pad_z_sq b.2, pad_z_sq c.2,
+  ⟨pad_u_σz_sq a.2, pad_u_σz_sq b.2, pad_u_σz_sq c.2,
     pad_u_disjoint_comm' n b a σz σz (Ne.symm (nx hab)),
     pad_u_disjoint_comm' n c a σz σz (Ne.symm (nx hac)),
     pad_u_disjoint_comm' n c b σz σz (Ne.symm (nx hbc))⟩

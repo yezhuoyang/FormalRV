@@ -119,8 +119,8 @@ theorem ppr_margAction {dim k ab pp cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp +
       (hpre_rec z) (hpre_rec z'), hmix]
   congr 1
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z),
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z')]
+  rw [f_to_vec_congr dim _ _ (hbits z),
+    f_to_vec_congr dim _ _ (hbits z')]
 
 /-! ### The row -/
 

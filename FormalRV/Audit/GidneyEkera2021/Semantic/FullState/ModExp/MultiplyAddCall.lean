@@ -141,9 +141,9 @@ theorem maO_reads {m pass nW tSize : Nat} (c : Ctx) (hc : Binds c (offBinds m pa
   have hck := hc.bind "k" (by simp) (k : ℂ)
   refine ⟨by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, maOE],
     fun de fu i lo ↦ ⟨?_, ?_⟩⟩
-  · exact maO_value _ (hck.bind "i" (by simp) (i : ℂ)) (lk_ne _ (by decide) (lk_top _ _ _)) de fu
+  · exact maO_value _ (hck.bind "i" (by simp) (i : ℂ)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) de fu
   · exact maO_value _ ((hck.bind "i" (by simp) (i : ℂ)).bind "lo" (by simp) (lo : ℂ))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) (lk_top _ _ _))) de fu
+      (lk_ne _ (by decide) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))) de fu
 
 #verify_clean ma_lay
 #verify_clean ma_lwGeom

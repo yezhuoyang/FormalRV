@@ -39,7 +39,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells triple_of_blockAt)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
@@ -342,7 +342,7 @@ theorem recRelH_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ recRelH v, p
 theorem fit_of_word (v : String → Nat) (base stride n x : Nat) (hs : 0 < stride)
     (hfit : base + stride * n ≤ v "dim") : ∀ p ∈ wordCells base stride n x, p.1 < v "dim" := by
   intro p hp
-  obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
   dsimp only
   have := Nat.mul_lt_mul_of_pos_left hk hs
   omega

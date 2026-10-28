@@ -444,7 +444,7 @@ theorem step_channel (F R B : Nat) (c : Ctx) (v : String → Nat)
       rfl
     rw [Finset.sum_congr rfl (fun mr _ ↦ hterm mr), Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ,
-      ← FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+      ← forgetRest_smul]
     congr 1
     rw [superOf_pairs, Finset.smul_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)

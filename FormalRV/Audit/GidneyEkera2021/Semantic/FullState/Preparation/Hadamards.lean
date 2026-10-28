@@ -66,7 +66,7 @@ theorem fullKet2_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
   intro j _
   rw [toVec_smul, hA z j, smul_smul, toVec_of_isBasis de fuel _ dim _ rfl]
   congr 1
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   have hd' : ((c.withVar "z" (z : ℂ)).withVar v (j : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
@@ -197,7 +197,7 @@ theorem had_Q (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (wordVar c g z)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((ha.word (by simp) g z).get "base" base)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((ha.word (by simp) g z).get "n" n)))
-      (valN_var _ _ _ _ _ (lk_top _ _ _)))]
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 
 theorem had_Qw (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim base n))

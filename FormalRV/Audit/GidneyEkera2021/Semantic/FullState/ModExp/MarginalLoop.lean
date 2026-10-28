@@ -70,8 +70,8 @@ theorem margLoopFrom {dim c0 : Nat} (off : Nat → Nat) (C : Nat → BaseCom dim
       fun w hw ↦ (mem_gapRest hd' w).mp hw
     have hRn : ∀ w ∈ restWires dim (gapWires dim (off n) (off (n + 1))),
         off n ≤ w ∧ w < off (n + 1) := fun w hw ↦ (mem_gapRest hd w).mp hw
-    have hρ' := c_eval_posSemidef
-      ((List.range n).foldl (fun a k ↦ Com.useq a (C k)) Com.cskip) hρ
+    have hρ' := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+      ((List.range n).foldl (fun a k ↦ Com.useq a (C k)) Com.cskip) _ hρ
     have s := (hC n (by omega)).afterS (fun x ↦ inp n x = x) (gapRest_lt hd) (gapRest_lt hd')
       (fun w hw ↦ (hI n (by omega)).setFrame (hB w hw).1 (hB w hw).2)
       (fun _ _ hx ↦ hx) (fun x _ _ w hw ↦ (hO n (by omega)).1 x w (hB w hw).1 (hB w hw).2)

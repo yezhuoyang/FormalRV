@@ -186,8 +186,8 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
       omega
     · have := (mem_gapRest (by omega) q).mp hq
       omega
-  have hρ0 := GEWordContract.c_eval_posSemidef CB (GEWordContract.c_eval_posSemidef CA
-    (GEWordContract.c_eval_posSemidef (Com.embedU (BaseUCom.X (v "aBase")))
+  have hρ0 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving CB _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving CA _
+    (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (Com.embedU (BaseUCom.X (v "aBase"))) _
       (Matrix.posSemidef_self_mul_conjTranspose (word (v "dim") 0))))
   have hloop := qpe_loop (dim := v "dim") (K := 0) LY (Nat.two_pow_pos _) (by omega) (by omega)
     (by omega) (by omega) (Pcm := 1 * v "cm") (nA := v "nA")
@@ -265,7 +265,7 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     exact hloop
   have hpsd : ρf.PosSemidef := by
     rw [hρf]
-    exact GEWordContract.c_eval_posSemidef _ (Matrix.posSemidef_self_mul_conjTranspose _)
+    exact FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)
   have hrecs := qpeRecs_mem (v "dim") (jcC0 v) (v "windowRecords") (v "numMults") (by omega)
   have hBall : ∀ w ∈ qpeRecs (v "dim") (jcC0 v) (v "windowRecords") (v "numMults") ++
       (recBand (v "dim") (jcRb v + v "initRec") (v "initRec") ++

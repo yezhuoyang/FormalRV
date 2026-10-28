@@ -20,7 +20,6 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gQftReq gBit_app_value)
-open HoareReadoutContracts (evalF_div_any)
 open HoareQftMeasureState
 open HoareQftMeasureSteps (S amp nrm)
 
@@ -94,14 +93,9 @@ theorem qftReadPhase_lookup :
       ∧ d.params = ["w", "g", "r", "x"] ∧ d.body = phaseBody :=
   ⟨_, rfl, rfl, rfl⟩
 
-def revBody : SExpr :=
-  .sum "i" (.var "n")
-    (.mul (.app "bit" [.var "x", .var "i"])
-      ((SExpr.lit 2).pow (((SExpr.var "n").sub (.lit 1)).sub (.var "i"))))
-
 theorem wordRev_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "wordRev") = some ("wordRev", d)
-      ∧ d.params = ["n", "x"] ∧ d.body = revBody :=
+      ∧ d.params = ["n", "x"] ∧ d.body = FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-! ## §1 The guard is the geometry -/
@@ -356,13 +350,6 @@ theorem mem_output_wires (Q : Inst) (F : Nat) (c : Ctx) (h : Vals Q c) (q : Nat)
     rw [wires_smul, wires_w, outWriter_wires Q F _ (h.k _)]
     exact hq
 
-theorem mem_strideWires (a st n q : Nat) :
-    q ∈ strideWires a st n ↔ ∃ j, j < n ∧ q = a + st * j := by
-  simp only [strideWires, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-
 theorem outside_of_not_mem (Q : Inst) (q : Nat) (hq : q ∉ allW Q) :
     HoareQftMeasureLowering.Outside Q.base Q.w Q.gradBase Q.g Q.cb q := by
   simp only [allW, List.mem_append, mem_strideWires, not_or, not_exists, not_and] at hq
@@ -395,10 +382,6 @@ theorem evalF_omega (de : DefEnv) (F : Nat) (c : Ctx) (a b : SExpr) :
       if SExpr.evalF de F c b = 0 then 1
       else Complex.exp (2 * (Real.pi : ℂ) * Complex.I * SExpr.evalF de F c a /
         SExpr.evalF de F c b) := by
-  simp only [SExpr.evalF]
-
-theorem evalF_sqrt (de : DefEnv) (F : Nat) (c : Ctx) (a : SExpr) :
-    SExpr.evalF de F c (.sqrt a) = ((Real.sqrt (SExpr.evalF de F c a).re : ℝ) : ℂ) := by
   simp only [SExpr.evalF]
 
 /-- the parsed `qftReadPhase` body is `P 0` -/
@@ -513,8 +496,8 @@ theorem revN_testBit (Q : Inst) (j : Nat) (hj : j < Q.w) :
 
 theorem rev_body_value (Q : Inst) (F : Nat) (c : Ctx) (hn : c.lookupVar "n" = (Q.w : ℂ))
     (hx : c.lookupVar "x" = (Q.r : ℂ)) (hw1 : 1 ≤ Q.w) :
-    SExpr.evalF gDefs (F + 1) c revBody = ((revN Q : ℕ) : ℂ) := by
-  unfold revBody revN
+    SExpr.evalF gDefs (F + 1) c FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody = ((revN Q : ℕ) : ℂ) := by
+  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody revN
   rw [← foldl_range_add_eq_sum]
   refine valN_sum gDefs (F + 1) c "i" _ _ Q.w
     (fun i ↦ HoareQftMeasureState.bitN Q.r i * 2 ^ (Q.w - 1 - i)) (valN_var _ _ _ _ _ hn) ?_
@@ -554,7 +537,7 @@ theorem inAmp_value (Q : Inst) (F : Nat) (c : Ctx) (x k : Nat)
     SExpr.evalF gDefs (F + 2) c inAmp = amp Q 0 x k := by
   unfold amp nrm ω
   rw [inAmp, evalF_div_any, evalF_omega, evalF_sub_any, evalF_neg_any,
-    phase_value Q F c x hw hg hr hx hg1, evalF_var_any, hk, evalF_mul_any, evalF_sqrt, evalF_sqrt,
+    phase_value Q F c x hw hg hr hx hg1, evalF_var_any, hk, evalF_mul_any, evalF_sqrt_any, evalF_sqrt_any,
     valN_pow gDefs (F + 2) c _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg),
     valN_pow gDefs (F + 2) c _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw),
     if_neg (two_pow_cast_ne Q.g), div_eq_mul_one_div]
@@ -568,7 +551,7 @@ theorem outAmp_value (Q : Inst) (F : Nat) (c : Ctx) (k : Nat)
     SExpr.evalF gDefs (F + 2) c outAmp = amp Q Q.w 0 k := by
   unfold amp nrm ω
   rw [P_top Q Q.w le_rfl, outAmp, evalF_div_any, evalF_omega, evalF_neg_any, evalF_var_any, hk,
-    evalF_sqrt, valN_pow gDefs (F + 2) c _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg),
+    evalF_sqrt_any, valN_pow gDefs (F + 2) c _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg),
     if_neg (two_pow_cast_ne Q.g), div_eq_mul_one_div]
   simp only [Nat.sub_self, pow_zero, Real.sqrt_one, Complex.ofReal_one, one_mul, Nat.cast_zero,
     neg_zero, zero_sub, Complex.natCast_re]

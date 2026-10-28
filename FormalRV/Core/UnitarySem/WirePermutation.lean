@@ -64,11 +64,6 @@ theorem pad_u_f_to_vec (dim n : Nat) (h : n < dim) (M : Matrix (Fin 2) (Fin 2) �
 
 /-! ## Basis states and their indices -/
 
-theorem f_to_vec_congr (dim : Nat) (f g : Nat → Bool) (h : ∀ i, i < dim → f i = g i) :
-    f_to_vec dim f = f_to_vec dim g := by
-  unfold f_to_vec
-  rw [funbool_to_nat_congr dim f g h]
-
 /-- The bits of a basis index read back. -/
 theorem nat_to_funbool_funbool : ∀ (dim : Nat) (g : Nat → Bool) (i : Nat), i < dim →
     nat_to_funbool dim (funbool_to_nat dim g) i = g i
@@ -87,17 +82,11 @@ theorem nat_to_funbool_funbool : ∀ (dim : Nat) (g : Nat → Bool) (i : Nat), i
             split_ifs <;> omega]
         exact ih
 
-/-- Every basis vector is a basis state. -/
-theorem basis_vector_eq_f_to_vec (dim k : Nat) (hk : k < 2 ^ dim) :
-    basis_vector (2 ^ dim) k = f_to_vec dim (nat_to_funbool dim k) := by
-  unfold f_to_vec
-  rw [funbool_to_nat_nat_to_funbool dim k hk]
-
 /-- Two square matrices are equal if they agree on every basis state. -/
 theorem matrix_eq_of_f_to_vec {dim : Nat} (A B : Square dim)
     (h : ∀ g : Nat → Bool, A * f_to_vec dim g = B * f_to_vec dim g) : A = B :=
   matrix_eq_of_basis_action A B (fun k ↦ by
-    rw [basis_vector_eq_f_to_vec dim k.val k.isLt]
+    rw [basis_vector_eq_f_to_vec_nat dim k.val k.isLt]
     exact h _)
 
 /-! ## Wire permutations -/

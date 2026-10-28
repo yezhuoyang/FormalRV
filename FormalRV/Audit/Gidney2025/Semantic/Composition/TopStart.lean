@@ -75,7 +75,7 @@ theorem hloop (u : String → Nat) (hE : u "expBase" + u "m" ≤ u "dim") :
     unfold ψ1
     congr 1
     refine Finset.sum_congr rfl (fun y _ ↦ ?_)
-    apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+    apply f_to_vec_congr
     intro q _
     by_cases hq : u "expBase" ≤ q ∧ q < u "expBase" + u "m"
     · have e : bandOverW (fun _ ↦ false) (fun i ↦ u "expBase" + i) (u "m") y

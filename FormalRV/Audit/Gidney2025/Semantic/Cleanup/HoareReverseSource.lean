@@ -401,7 +401,7 @@ theorem clsL_of_clsVal (k : ReverseCell) (i z z' : Nat) (hk : k = .first ∨ 1 �
 theorem action_word (k : ReverseCell) (dim i cb z : Nat) (hw : width k i ≤ cb) :
     f_to_vec dim (action k i (Nat.testBit (clr1 cb z))) = GEWordContract.word dim
       (joinW cb (word k i z) z) := by
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q _
   have hl := action_local k i
   rw [testBit_joinW, testBit_word]
@@ -760,7 +760,7 @@ theorem action_bits (k : ReverseCell) (i cb x q : Nat) (hw : width k i ≤ cb) :
 theorem action_word_at (k : ReverseCell) (dim i cb off z : Nat) (hw : off + width k i ≤ cb) :
     f_to_vec dim (shiftMap off (action k i) (Nat.testBit (clr1 cb z))) =
       GEWordContract.word dim (joinW cb (placeW off (word k i) z) z) := by
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q _
   rw [testBit_joinW, testBit_placeW]
   by_cases hq : off ≤ q

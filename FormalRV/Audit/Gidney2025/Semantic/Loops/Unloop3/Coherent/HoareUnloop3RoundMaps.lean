@@ -21,7 +21,7 @@ namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
-open HoareConstAddCoherent (mem_strideWires writeBits_ite1)
+open HoareConstAddCoherent (writeBits_ite1)
 open HoareUnloop3RoundLowering (ventBase ventValues halfBValues withCb withCb_ne)
 open HoareLoop4LawNumeric (bindValues)
 open HoareAddNoCarryCoherent (recs mem_recs)

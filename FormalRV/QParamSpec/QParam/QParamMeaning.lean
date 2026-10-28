@@ -699,6 +699,12 @@ blocks like `mz`. -/
 noncomputable def restWires (dim : Nat) (ws : List Nat) : List Nat :=
   (List.range dim).filter (fun w => decide (w ∉ ws))
 
+/-- `restWires dim ws = (List.range dim).filter (· ∉ ws)`, so membership is exactly
+    "`< dim` AND not named". -/
+theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) :
+    w ∈ restWires dim ws ↔ (w < dim ∧ w ∉ ws) := by
+  simp [restWires, List.mem_filter, List.mem_range]
+
 /-- two wire lists with the same MEMBERS leave the same rest-set. -/
 theorem restWires_congr {dim : Nat} {ws ws' : List Nat} (h : ∀ w, w ∈ ws ↔ w ∈ ws') :
     restWires dim ws = restWires dim ws' := by
@@ -740,6 +746,19 @@ theorem forgetRest_nil (dim : Nat) (ρ : DensityMat dim) : forgetRest dim [] ρ 
 
 theorem forgetRest_cons (dim w : Nat) (t : List Nat) (ρ : DensityMat dim) :
     forgetRest dim (w :: t) ρ = forgetRest dim t (c_eval (resetAt dim w) ρ) := rfl
+
+theorem forgetRest_smul (dim : Nat) (rs : List Nat) (k : ℂ) (ρ : DensityMat dim) :
+    forgetRest dim rs (k • ρ) = k • forgetRest dim rs ρ :=
+  FormalRV.Framework.BaseCom.c_eval_smul _ _ _
+
+theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
+    forgetRest dim rs (ρ + σ) = forgetRest dim rs ρ + forgetRest dim rs σ :=
+  FormalRV.Framework.BaseCom.c_eval_add _ _ _
+
+/-- Forgetting wires sends `0` to `0`. -/
+theorem forgetRest_zero (dim : Nat) (rs : List Nat) :
+    forgetRest dim rs (0 : DensityMat dim) = 0 :=
+  FormalRV.Framework.BaseCom.c_eval_zero _
 
 /-- **THE RESET CELL, AS TWO KRAUS PADS.** -/
 theorem c_eval_resetAt (dim w : Nat) (ρ : DensityMat dim) :

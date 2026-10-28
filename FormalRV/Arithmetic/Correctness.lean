@@ -306,46 +306,48 @@ theorem Gate.applyNat_oob
       rw [ih₂ hwt₂ (Gate.applyNat g₁ f)]
       exact ih₁ hwt₁ f
 
+/-- **Input locality.**  A `dim`-well-typed gate's action on every qubit `< dim` depends ONLY on the
+    input restricted to `[0, dim)` — it never reads or writes outside its declared register. -/
+theorem applyNat_congr_lt (dim : Nat) :
+    ∀ (g : Gate), Gate.WellTyped dim g → ∀ (f f' : Nat → Bool),
+      (∀ p, p < dim → f p = f' p) → ∀ q, q < dim → Gate.applyNat g f q = Gate.applyNat g f' q := by
+  intro g h_wt f f' hagree
+  induction g generalizing f f' with
+  | I => intro p hp; exact hagree p hp
+  | X q =>
+      have hq : q < dim := h_wt
+      intro p hp
+      show update f q (!f q) p = update f' q (!f' q) p
+      by_cases hpq : p = q
+      · rw [hpq, update_eq, update_eq, hagree q hq]
+      · rw [update_neq f q p _ hpq, update_neq f' q p _ hpq]
+        exact hagree p hp
+  | CX c t =>
+      obtain ⟨hc, ht, _⟩ := h_wt
+      intro p hp
+      show update f t (xor (f t) (f c)) p = update f' t (xor (f' t) (f' c)) p
+      by_cases hpt : p = t
+      · rw [hpt, update_eq, update_eq, hagree t ht, hagree c hc]
+      · rw [update_neq f t p _ hpt, update_neq f' t p _ hpt]
+        exact hagree p hp
+  | CCX a b c =>
+      obtain ⟨ha, hb, hc, _, _, _⟩ := h_wt
+      intro p hp
+      show update f c (xor (f c) (f a && f b)) p
+        = update f' c (xor (f' c) (f' a && f' b)) p
+      by_cases hpc : p = c
+      · rw [hpc, update_eq, update_eq, hagree a ha, hagree b hb, hagree c hc]
+      · rw [update_neq f c p _ hpc, update_neq f' c p _ hpc]
+        exact hagree p hp
+  | seq g₁ g₂ ih₁ ih₂ =>
+      obtain ⟨hwt₁, hwt₂⟩ := h_wt
+      intro p hp
+      show Gate.applyNat g₂ (Gate.applyNat g₁ f) p
+         = Gate.applyNat g₂ (Gate.applyNat g₁ f') p
+      exact ih₂ hwt₂ (Gate.applyNat g₁ f) (Gate.applyNat g₁ f')
+              (fun i hi => ih₁ hwt₁ f f' hagree i hi) p hp
+
 end FormalRV.Arithmetic
 
-namespace FormalRV.SQIRPort
-
-/-- `f_to_vec n` depends on `f` only through positions `< n`.
-    (Moved here from `FormalRV/QFT/IQFTRecursiveArbitrary.lean` so the generic congruence lives in a
-    low, broadly-reusable arithmetic file — same namespace/name — instead of a QFT leaf.) -/
-theorem f_to_vec_congr (n : Nat) (f g : Nat → Bool)
-    (hfg : ∀ i, i < n → f i = g i) :
-    FormalRV.Framework.f_to_vec n f = FormalRV.Framework.f_to_vec n g := by
-  unfold FormalRV.Framework.f_to_vec
-  rw [FormalRV.Framework.funbool_to_nat_congr n f g hfg]
-
-end FormalRV.SQIRPort
-
-namespace FormalRV.Framework
-
-/-- **Binary-digit uniqueness.**  Two bit-functions with equal `funbool_to_nat n` value agree on `[0,n)`.
-    Generic (depends only on `funbool_to_nat_succ`).  Canonical low home, next to `funbool_to_nat_congr`
-    (the converse).  NB: an identical lemma is also present as
-    `FormalRV.Shor.GidneyInPlace.GatePerm.funbool_to_nat_agree`; that GidneyInPlace copy can later be made
-    to reuse this one (kept separate for now to avoid GidneyInPlace churn). -/
-theorem funbool_to_nat_agree (n : Nat) (f g : Nat → Bool)
-    (h : funbool_to_nat n f = funbool_to_nat n g) :
-    ∀ k, k < n → f k = g k := by
-  induction n with
-  | zero => intro k hk; omega
-  | succ m ih =>
-      rw [funbool_to_nat_succ, funbool_to_nat_succ] at h
-      have h1 : (if f m then (1 : Nat) else 0) < 2 := by split <;> omega
-      have h2 : (if g m then (1 : Nat) else 0) < 2 := by split <;> omega
-      have hA : funbool_to_nat m f = funbool_to_nat m g := by omega
-      have hbit : f m = g m := by
-        have hb : (if f m then (1 : Nat) else 0) = (if g m then (1 : Nat) else 0) := by omega
-        by_cases hfm : f m <;> by_cases hgm : g m <;> simp_all
-      intro k hk
-      rcases Nat.lt_or_ge k m with hkm | hkm
-      · exact ih hA k hkm
-      · rw [show k = m by omega]; exact hbit
-
-end FormalRV.Framework
 
 #verify_clean FormalRV.Framework.funbool_to_nat_agree

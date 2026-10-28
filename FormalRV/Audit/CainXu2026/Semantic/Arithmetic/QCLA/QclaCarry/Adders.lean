@@ -156,12 +156,6 @@ ARGUMENTS include `carryAt (k-1)`, and an `.app` spends one fuel before its argu
 evaluated — so the recursion descends through `maj3` as well as through itself.  The budget is
 `2k + 1`, and at `k + 1` the chain would silently read a SHORTER carry. -/
 
-theorem boolN_xor (a b : Bool) : Nat.xor (boolN a) (boolN b) = boolN (xor a b) := by
-  cases a <;> cases b <;> rfl
-
-theorem boolN_mul (a b : Bool) : boolN a * boolN b = boolN (a && b) := by
-  cases a <;> cases b <;> rfl
-
 abbrev maj3Body : SExpr :=
   SExpr.xor (.var "z")
     (SExpr.mul (SExpr.xor (.var "u") (.var "z")) (SExpr.xor (.var "v") (.var "z")))

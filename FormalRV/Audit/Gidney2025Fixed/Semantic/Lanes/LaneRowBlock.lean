@@ -178,7 +178,7 @@ theorem in_densityL :
   have h1 := pFuel_pos F u
   have LF := lane_facts (pFuel F u) h1 c u hu hr
   rw [pfam_vector (pFuel F u) c u hu pInL pInL_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   obtain ⟨hz, -, hs⟩ := (mem_PT u x).mp hx
   exact in_basisL (pFuel F u) h1 c u hu LF x hz hs
 
@@ -192,7 +192,7 @@ theorem out_densityL :
   have h1 := pFuel_pos F u
   have LF := lane_facts (pFuel F u) h1 c u hu hr
   rw [pfam_vector (pFuel F u) c u hu pOutL pOutL_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   obtain ⟨hz, -, -⟩ := (mem_PT u x).mp hx
   exact out_basisL (pFuel F u) h1 c u hu LF x TB hT
     (by unfold pFuel OnePrimeFramed.ovh; omega) hz
@@ -273,7 +273,7 @@ theorem p_blockAtL :
       (fun _ x ↦ ((trips u).trip (rest u) 0).mlab (arrAt aenv "Tanf")
         ((lanes u).spE x.1 x.2.2) (fun _ ↦ 0) x.2.1 (fun _ ↦ 0) none) ρ := by
     rw [hin]
-    refine HoareLoop1Coherent.brInv_congr (HoareLoop3Coherent.brInv_input _ _ _)
+    refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (HoareLoop3Coherent.brInv_input _ _ _)
       (fun _ h ↦ absurd h List.not_mem_nil) (fun _ _ _ _ ↦ rfl) (fun _ _ x _ q _ ↦ ?_)
     exact labL_in LF (arrAt aenv "Tanf") x.1 x.2.1 x.2.2 q
   have I := prime_loop LF TB aenv tb (laneCs F c TB u aenv tb hu ht hb hT hr)
@@ -290,7 +290,7 @@ theorem p_blockAtL :
         ((trips u).x0Out (rest u) TB x.2.1) x.2.1 (fun _ ↦ 0) none) =
       superOf (u "dim") (PT u) (pamp c u) (fun x ↦ labL u x.1 x.2.1
         (dAf TB (vk u (u "P")) x.2.1) ((x.2.2 + pre TB u (u "P") x.2.1) % u "trunc")) :=
-    HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ by
+    FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ by
       obtain ⟨-, -, hs⟩ := (mem_PT u x).mp hx
       exact out_lab LF TB (arrAt aenv "Tanf") x.1 x.2.1 x.2.2
         (lt_of_lt_of_le hs LF.mb_trunc) hp)

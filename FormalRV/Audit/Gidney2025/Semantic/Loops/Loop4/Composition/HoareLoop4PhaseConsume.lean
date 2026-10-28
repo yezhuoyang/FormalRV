@@ -23,7 +23,6 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareLoop4StepLowering
 open HoareLoop4StepChannel (ventSign)
-open HoareLoop1Coherent (superOf_congr_amp)
 
 /-- the grid's sign on one label whose records are fixed: the product of the selected records'
     masked-phase signs -/
@@ -52,7 +51,7 @@ theorem vent_grid (v : String → Nat) (tb : Nat → Nat) (rec base : Nat)
         if record b then ventSign v tb base b (lab x) else 1) lab := by
   rw [phaseCom, FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_super _ _ _ _ _ _ _ _ le_rfl hpr hr S α lab record
     (fun x hx k hk ↦ hrec x hx k hk)]
-  exact superOf_congr_amp _ S _ _ lab (fun x hx ↦ by
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ S _ _ lab (fun x hx ↦ by
     rw [grid_sign v tb rec base (lab x) record (fun b hb ↦ hrec x hx b hb)])
 
 /-- one phaseup on any pair: the grid's coefficient -/

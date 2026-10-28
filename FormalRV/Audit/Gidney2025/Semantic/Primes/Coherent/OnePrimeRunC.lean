@@ -130,7 +130,7 @@ theorem run5 (B4 : List Nat) (hB4d : ∀ x ∈ B4, x < v "dim")
       have hA := u3_adm TB v (bindValues (w5v TB v) "rec" m) _ h (U3Rel_bind v (w5v TB v) _ U3 m) x.1 x.2.1
         (E2 v aenv md dA x.2.1) (A4 x) (py3 TB v aenv md dA x.2.1) m (by simp [bindValues]) rfl
       exact ⟨(Finset.mem_product.mp hA.1).2, fun q hq ↦ hA.2 q hq⟩)
-  have I6 := HoareLoop1Coherent.brInv_congr I5 hWd
+  have I6 := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I5 hWd
     (amp' := fun M x ↦ κrec (w3v TB v) M * a x)
     (lab' := fun M x ↦ oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) (A4 x) 0 M)
     (fun M _ x _ ↦ by

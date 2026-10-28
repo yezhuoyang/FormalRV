@@ -48,8 +48,8 @@ theorem famColK_single (dim : Nat) {ι : Type} (S : Finset ι) (enc : ι → Nat
 /-- forgetting a band, as a linear map -/
 noncomputable def forgetL (dim : Nat) (rs : List Nat) : DensityMat dim →ₗ[ℂ] DensityMat dim where
   toFun := forgetRest dim rs
-  map_add' := FormalRV.QParamSpec.BasisForget.forgetRest_add dim rs
-  map_smul' := FormalRV.QParamSpec.BasisForget.forgetRest_smul dim rs
+  map_add' := forgetRest_add dim rs
+  map_smul' := forgetRest_smul dim rs
 
 /-- the sign weight of a member's `dlog` word at the bound reading -/
 noncomputable def l3κ (T : Tables) (w : String → Nat) (d : Nat) : ℂ :=

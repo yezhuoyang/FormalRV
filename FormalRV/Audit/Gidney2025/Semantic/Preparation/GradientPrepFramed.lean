@@ -25,8 +25,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.QParam.Ex1W (bandMatW bandOverW bandOverW_at bandOverW_off hBandComW
   c_eval_hBandComW)
 open ResourceProof (gDefs)
-open HoareReadoutContracts (evalF_div_any)
-open HoareQftMeasureValues (evalF_sqrt evalF_omega)
+open HoareQftMeasureValues (evalF_omega)
 open ScatterBandFramed (spectBand spect lin lout wire wire_inj band_mem lin_band over_lin
   hband_in)
 open SemanticProof (gpBand gpLo gpHi gpOmega gpWire gpCom)
@@ -95,7 +94,7 @@ theorem basis_in (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) (z : Nat) :
   funext q
   by_cases hq : ∃ i, i < M ∧ q = wire A i
   · obtain ⟨i, hi, rfl⟩ := hq
-    rw [foldl_setAtC_mem false _ _ _ ((band_mem A M _).mpr ⟨i, hi, rfl⟩), lin,
+    rw [foldl_setAtBit_mem false _ _ _ ((band_mem A M _).mpr ⟨i, hi, rfl⟩), lin,
       bandOverW_at _ _ _ M i hi (wire_inj A M), Nat.zero_testBit]
   · rw [foldl_setAtC_notMem false _ _ _ (fun q' hq' he ↦ hq (by
       subst he; exact (band_mem A M _).mp hq')), lin,
@@ -163,7 +162,7 @@ theorem vec_out (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
     lookupVar_withVar_shadows _ _ _
   have hpw := valN_pow gDefs F _ _ _ 2 M (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hzs.hM)
   have hp : ((2 ^ M : Nat) : ℂ) ≠ 0 := by exact_mod_cast (pow_ne_zero M (by decide : 2 ≠ 0))
-  rw [normE, evalF_div_any, evalF_mul_any, evalF_amp, hzv, evalF_sqrt, hpw, Complex.natCast_re,
+  rw [normE, evalF_div_any, evalF_mul_any, evalF_amp, hzv, evalF_sqrt_any, hpw, Complex.natCast_re,
     gpOmega, evalF_omega, hpw, if_neg hp, evalF_neg_any, evalF_var_any, hks, gph]
   simp [Ctx.withVar, Ctx.lookupAmp]
 

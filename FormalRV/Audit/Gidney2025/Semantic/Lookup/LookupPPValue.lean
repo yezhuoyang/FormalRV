@@ -628,11 +628,6 @@ theorem notMem_strideWires (base st n w : Nat) (h : ∀ i, i < n → w ≠ base 
   obtain ⟨i, hi, he⟩ := hw
   exact h i (List.mem_range.mp hi) he.symm
 
-theorem mem_strideWires (base st n i : Nat) (hi : i < n) :
-    base + st * i ∈ strideWires base st n := by
-  rw [FormalRV.QParamSpec.BasisRail.strideWires, List.mem_map]
-  exact ⟨i, List.mem_range.mpr hi, rfl⟩
-
 /-! ## §9.  THE ROW.
 
 `specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
@@ -643,11 +638,6 @@ SUPPORT fact, not an equality, and §5 of `LookupPPRow` produces exactly that.  
 def lpAddrW : Writer :=
   Writer.ketE (SExpr.var "addr")
     (Band.range Space.q (SExpr.var "addrBase") ((SExpr.var "addrBase").add (SExpr.var "a")))
-
-def lpPosBand : Band :=
-  Band.strided Space.q (SExpr.var "posBase")
-    ((SExpr.var "posBase").add ((SExpr.var "posStride").mul (SExpr.var "W")))
-    (SExpr.var "posStride")
 
 def lpPPW : Writer :=
   Writer.ketConst false
@@ -665,7 +655,7 @@ def lpSpectHi : Writer := .ketE ((SExpr.var "z").shr lpRecEnd) (.range .q lpRecE
 def lpSpect : Writer := lpSpectLo.tensor lpSpectHi
 
 def lpPre : Writer :=
-  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE (SExpr.var "y") lpPosBand)).tensor lpPPW
+  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE (SExpr.var "y") FormalRV.Examples.Lookup.posBand)).tensor lpPPW
 
 /-- the `ensures`' value expression: `bitXor(W, y, lookupVal(a, W, tOff, addr))`. -/
 def lpOutE : SExpr :=
@@ -675,7 +665,7 @@ def lpOutE : SExpr :=
         [SExpr.var "a", SExpr.var "W", SExpr.var "tOff", SExpr.var "addr"]]
 
 def lpPost : Writer :=
-  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE lpOutE lpPosBand)).tensor lpPPW
+  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE lpOutE FormalRV.Examples.Lookup.posBand)).tensor lpPPW
 
 def lpRecordBand : Band := .range .q (.var "cb") lpRecEnd
 
@@ -743,10 +733,6 @@ theorem lookupPP_flips_the_output_bit (g : BasisFn)
 theorem valN_toI {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
     (h : SExpr.evalF de fuel c e = (n : ℂ)) : toI (SExpr.evalF de fuel c e) = (n : ℤ) := by
   rw [h]; exact FormalRV.QParamSpec.BasisRail.toI_cast n
-
-theorem toI_intCast (m : ℤ) : toI ((m : ℤ) : ℂ) = m := by
-  show ⌊(((m : ℤ) : ℂ)).re⌋ = m
-  rw [Complex.intCast_re, Int.floor_intCast]
 
 /-- the corpus has `valN_add`/`valN_mul`/`valN_pow` but NO `sub` — because a `.sub` need not be
 a ℕ.  This is its ℂ-valued analogue, proved exactly as `valN_add` is (`SExpr.evalF` is compiled by
@@ -832,7 +818,6 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
   exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
 
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.valN_toI
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.toI_intCast
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.evalF_sub
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.lookupPP_bounds_of_requires
 

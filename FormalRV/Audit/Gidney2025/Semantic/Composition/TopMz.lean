@@ -218,7 +218,7 @@ theorem mz_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < v "dim")
       rw [mzOut_off v f w hw ho, mzOut_off v f' w hw ho]
       exact hag w hw hwB)
     (fun _ _ _ _ _ ↦ rfl) rows
-  exact HoareLoop1Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
 
 end pairs
 

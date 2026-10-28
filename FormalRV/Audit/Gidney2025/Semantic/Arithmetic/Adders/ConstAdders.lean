@@ -422,7 +422,7 @@ theorem Frames_applyNat_CX (B ctl tgt : Nat) (hc : ctl < B) (ht : tgt < B) :
   show update (update g s b) tgt (xor (update g s b tgt) (update g s b ctl))
       = update (update g tgt (xor (g tgt) (g ctl))) s b
   rw [update_neq _ _ _ _ hts, update_neq _ _ _ _ hcs]
-  exact FormalRV.Arithmetic.update_update_comm g s tgt b _ (Ne.symm hts)
+  exact update_comm g s tgt b _ (Ne.symm hts)
 
 theorem Frames_prepareMaskedConstRead (B FL : Nat) (hfl : FL < B) :
     ∀ (n P : Nat), 3 * n ≤ B → Frames B (Gate.applyNat (prepareMaskedConstRead n P FL)) := by

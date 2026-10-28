@@ -92,7 +92,7 @@ theorem channel (v : String → Nat) (h : Geometry v) (x : Nat) {I : Type}
       (fun rho ↦ rho = superOf (v "dim") S a
         (fun i ↦ mzFold (v "base") (v "stride") (v "cb") (v "W") (f i))) := by
   apply Triple.exactState
-  apply HoareCascadeContract.superOf_map
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map
   intro i hi j hj
   rw [HoareOutcomes.mzDescending_pair _ _ _ _ _ h.stride_pos h.data_fit h.record_fit
     h.separated (f i) (f j) (hc i hi) (hc j hj) _ rfl]

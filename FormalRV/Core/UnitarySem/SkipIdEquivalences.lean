@@ -12,6 +12,19 @@ composition and inverses (`pad_u_rotation_Rz_compose`, `pad_u_rotation_Rz_neg_in
 -/
 
 namespace FormalRV.Framework
+
+/-- `H`, `X` and `Rz` as the padded single-qubit matrices. -/
+theorem uc_eval_H_eq (dim q : Nat) :
+    uc_eval (BaseUCom.H q : BaseUCom dim) = pad_u dim q hMatrix := by
+  show pad_u dim q (rotation (Real.pi / 2) 0 Real.pi) = _
+  rw [rotation_H]
+
+theorem uc_eval_X_eq (dim q : Nat) : uc_eval (BaseUCom.X q : BaseUCom dim) = pad_u dim q σx := by
+  show pad_u dim q (rotation Real.pi 0 Real.pi) = _
+  rw [rotation_X]
+
+theorem uc_eval_Rz_eq (dim q : Nat) (θ : ℝ) :
+    uc_eval (BaseUCom.Rz θ q : BaseUCom dim) = pad_u dim q (rotation 0 0 θ) := rfl
 open Matrix Complex
 open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 

@@ -1002,7 +1002,7 @@ partial def parsePred (s : String) : Except String (GPred × Bool) := do
   --
   -- THE EMITTED TERM IS UNCHANGED.  This is not an approximation of `testBit`, it IS it:
   -- `Nat.testBit e k = decide ((e / 2 ^ k) % 2 = 1)` is a Mathlib theorem
-  -- (`Nat.testBit_to_div_mod`), pinned here as `Exercise.Parser.testBit_is_shift_mod`.  So the
+  -- (`Nat.testBit_to_div_mod`), pinned here as `Nat.testBit_eq_decide_div_mod_eq`.  So the
   -- surface got unambiguous without a single downstream proof moving.
   if s.endsWith "% 2 = 1" then
     match (drpR s 7).trim with
@@ -1023,12 +1023,6 @@ partial def parsePred (s : String) : Except String (GPred × Bool) := do
   if s.startsWith "bit " then
     throw s!"`bit k of e` is gone — it did not say which end `k` counts from.  Write the              arithmetic: `(e >> k) % 2 = 1`, where `>>` is a RIGHT shift, so `k = 0` is the              least significant bit."
   throw s!"unparseable predicate: {s}             (expected `(e >> k) % 2 = 1`, `e = 0`, `e != 0`, or `not p`)"
-
-/-- **THE SUGAR IS THE DEFINITION, NOT AN APPROXIMATION OF IT.**  `(e >> k) % 2 = 1` and
-    `GPred.testBit e k` are the same predicate, so replacing the ambiguous `bit k of e` spelling
-    with arithmetic moved NOTHING downstream.  Pinned rather than asserted. -/
-theorem testBit_is_shift_mod (e k : Nat) : e.testBit k = decide ((e / 2 ^ k) % 2 = 1) :=
-  Nat.testBit_eq_decide_div_mod_eq
 
 /-! ## §4 Wire maps at a use site -/
 

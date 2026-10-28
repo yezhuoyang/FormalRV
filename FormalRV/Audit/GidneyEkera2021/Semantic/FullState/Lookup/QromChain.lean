@@ -219,7 +219,7 @@ theorem uq_final (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) 
       testBit_posXorN_off pb ps sl ss _ _ W (anc + d) pt,
       testBit_posXorN_off pb ps sl ss _ _ W ctl pc,
       testBit_posXorN_off pb ps sl ss _ _ W (ab + d) pa,
-      getRegN_setRegN_out, getRegN_ccxN, getRegN_cxN, getRegN_posXorN_off gA]
+      getRegN_setRegN_off, getRegN_ccxN, getRegN_cxN, getRegN_posXorN_off gA]
     rw [getRegN_succ]
     unfold bitN
     cases hc : z.testBit ctl <;> cases ha : z.testBit (ab + d) <;>

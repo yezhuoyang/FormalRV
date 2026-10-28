@@ -117,6 +117,47 @@ theorem libK_of_mem (h : ∀ d ∈ gs, ∀ R, dict d.body = some R → ∀ env o
   subst hname
   exact h d hmem R hR env off hpre
 
+/-! ## Arithmetic the admission proofs share
+
+Facts the papers' admission obligations use beyond linear arithmetic: powers of two, the release
+offset of a phase-product table, runway positions and pieces, block steps and parities. -/
+
+theorem two_pow_lt {i k : Nat} (h : i < k) : 2 ^ i < 2 ^ k :=
+  Nat.pow_lt_pow_right (by norm_num) h
+
+/-- `(2^i − 1)·2^(k−i) = 2^k − 2^(k−i)` for `i ≤ k`. -/
+theorem release_offset {i k : Nat} (h : i ≤ k) :
+    (2 ^ i - 1) * 2 ^ (k - i) = 2 ^ k - 2 ^ (k - i) := by
+  have hk : 2 ^ k = 2 ^ i * 2 ^ (k - i) := by rw [← pow_add]; congr 1; omega
+  rw [hk, Nat.sub_mul, one_mul]
+
+/-- `2^(k−i) = 2·2^(k−1−i)` for `i < k`. -/
+theorem half_pow {i k : Nat} (h : i < k) : 2 ^ (k - i) = 2 * 2 ^ (k - 1 - i) := by
+  rw [← pow_succ']
+  congr 1
+  omega
+
+theorem rev_lt {j W : Nat} (h : j < W) : W - 1 - j < W := by omega
+
+/-- A runway position below `W ≤ bits = gSep` is the piece's base plus its index. -/
+theorem runway_pos {rb L g b W j : Nat} (hg : g = b) (hW : W ≤ b) (hj : j < W) :
+    rb + L + (L + 1) * (j / g) + j % g = rb + L + j := by
+  subst hg
+  rw [Nat.div_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega), mul_zero, add_zero]
+
+/-- One runway piece when `gSep = bits`. -/
+theorem pieces_one {b g : Nat} (hg : g = b) (hb : 0 < b) : (b + g - 1) / g = 1 := by
+  subst hg
+  exact Nat.div_eq_of_lt_le (by omega) (by omega)
+
+theorem mul_step {k n : Nat} (s : Nat) (h : k < n) : k * s + s ≤ n * s := by
+  have := Nat.mul_le_mul_right s (show k + 1 ≤ n by omega)
+  rw [Nat.succ_mul] at this
+  exact this
+
+theorem par_cases (a : Nat) : (a % 2 = 0 ∧ (a + 1) % 2 = 1) ∨ (a % 2 = 1 ∧ (a + 1) % 2 = 0) := by
+  omega
+
 /-! ## A proof helper -/
 
 open Lean Meta Elab Tactic in
@@ -157,5 +198,13 @@ elab "pow_pos" : tactic => withMainContext do
 #verify_clean callK_admit
 #verify_clean admit_of_contracts
 #verify_clean libK_of_mem
+#verify_clean two_pow_lt
+#verify_clean release_offset
+#verify_clean half_pow
+#verify_clean rev_lt
+#verify_clean runway_pos
+#verify_clean pieces_one
+#verify_clean mul_step
+#verify_clean par_cases
 
 end FormalRV.Descent.Passes

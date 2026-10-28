@@ -24,15 +24,6 @@ open HoareProductFamily
 open HoareProductReleaseFamily (input recordBand record_wires)
 open GidneyEkera2021.SemanticProof (pprAddrBand pprPPBand)
 
-theorem stride_mem (base width q : Nat) :
-    q ∈ strideWires base 1 width ↔ base ≤ q ∧ q < base + width := by
-  simp only [strideWires, List.mem_map, List.mem_range, Nat.one_mul]
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    omega
-  · rintro ⟨hl, hh⟩
-    exact ⟨q - base, by omega, by omega⟩
-
 theorem writer_wires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (scope : String) (computed : Bool) :
     Writer.wires gDefsHere F c (writer scope computed) =
@@ -89,7 +80,7 @@ theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat)
   intro z a
   rw [writer_wires F (context c (z, a)) (values v (z, a))
     (context_values c v (z, a) hv) scope computed]
-  simp [List.mem_append, stride_mem, values, hsz, hsa, or_assoc]
+  simp [List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, values, hsz, hsa, or_assoc]
 
 theorem family_mem_bounded (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (scope : String)
@@ -114,7 +105,7 @@ theorem release_input_mem (F : Nat) (c : Ctx) (v : String → Nat)
   rw [writer_wires F (context c (z, a)) (values v (z, a))
     (context_values c v (z, a) hv) "cb" true,
     record_wires F (context c (z, a)) (values v (z, a)) (context_values c v (z, a) hv)]
-  simp [List.mem_append, stride_mem, values]
+  simp [List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, values]
   have hpow := Nat.two_pow_pos (v "k")
   omega
 
@@ -136,7 +127,6 @@ theorem release_avoids_unnamed (F : Nat) (c : Ctx) (v : String → Nat)
   · intro j hj; omega
   · intro j hj; omega
 
-#verify_clean stride_mem
 #verify_clean writer_wires
 #verify_clean family_mem_of_constant
 #verify_clean family_mem
@@ -182,7 +172,7 @@ theorem spectator_output_mem (F : Nat) (c : Ctx) (v : String → Nat)
   rw [spectator_wires F (context c (z, a)) (values v (z, a))
     (context_values c v (z, a) hv) computed]
   simp [values, HoareProductReleaseFamily.keepBase, HoareProductReleaseFamily.endRecord,
-    List.mem_append, stride_mem]
+    List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1]
   have hp := Nat.two_pow_pos (v "k")
   unfold HoareProductReleaseFamily.keepBase at hcb hkeep
   unfold HoareProductReleaseFamily.endRecord at hfit
@@ -206,7 +196,7 @@ theorem spectator_input_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (context_values c v (z, a) hv) true,
     record_wires F (context c (z, a)) (values v (z, a)) (context_values c v (z, a) hv)]
   simp [values, HoareProductReleaseFamily.keepBase, HoareProductReleaseFamily.endRecord,
-    List.mem_append, stride_mem]
+    List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1]
   have hp := Nat.two_pow_pos (v "k")
   unfold HoareProductReleaseFamily.keepBase at hcb hkeep
   unfold HoareProductReleaseFamily.endRecord at hfit

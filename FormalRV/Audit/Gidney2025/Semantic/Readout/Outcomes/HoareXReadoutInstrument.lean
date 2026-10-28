@@ -242,7 +242,7 @@ theorem branch_index_iff (dim base stride cb W m : Nat) (f g : BasisFn)
       funbool_to_nat dim f = funbool_to_nat dim g := by
   constructor <;> intro he
   all_goals
-    have he' := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ he
+    have he' := funbool_to_nat_agree dim _ _ he
     apply funbool_to_nat_congr
     intro q hq
     by_cases hD : ∃ k < W, q = base + stride * k

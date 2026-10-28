@@ -555,12 +555,6 @@ theorem segChan_is_the_lowering_generic (extra : VarEnv)
 
 /-! ### §5b The controls -/
 
-/-- ✅ **THE GENERIC THEOREM SUBSUMES THE PINNED `d = 2` ONE** — and that one is against the REAL
-    `SegCohD2.lkSegC`, so `segChan` is still not a lookalike. -/
-theorem generic_recovers_at_d2 : segChan_is_the_lowering 10 0 2 4 2 6 7 env2 := by
-  rw [env2_is_segEnv]
-  exact segChan_is_the_lowering_generic [] 2 2 0 2 4 1 2 0 6 0 0 7 10 (by norm_num)
-
 /-- …and at that point the `C` the theorem produces IS `lkSegC`, because `toBaseCom` is a
     function: `6 * 2 + 7 = 19` is the fuel `SegCohD2` pins. -/
 theorem generic_C_at_d2_is_lkSegC :
@@ -590,7 +584,7 @@ theorem fuel_formula_overshoots_at_d0 :
 /-- **ANTI-VACUITY, ON THE WHOLE HYPOTHESIS BUNDLE.**  A CONCRETE `(aenv, d, layout)` satisfying
     every conjunct of `segChan_is_the_lowering_at_generic`, at a table that is NOT identically
     zero, at `d = 3` (so the recursion really runs), together with the fact that the produced
-    channel is not the identity on some state.  `generic_recovers_at_d2` is the stronger witness:
+    channel is not the identity on some state.  `segChan_is_the_lowering_at_d2` is the stronger witness:
     there the whole `unaryQROMSegCoh` row is closed on top of this lowering. -/
 theorem generic_hypotheses_are_satisfiable :
     ∃ (aenv : ArrEnv) (d W addrB ancB posB posS segL segS ct base tOff cb dim : Nat),
@@ -612,16 +606,6 @@ theorem generic_witness_at_d2_is_lkSegC (C : BaseCom 10)
   have h2 := SegCohD2.lkSegC_is_the_lowering
   rw [h] at h2
   exact Option.some.inj h2
-
-/-- ✅✅ **AND THE GENERIC THEOREM REPROVES `SegCohGeneric.segChan_c_eval_eq_lkSegC`** — the
-    hand-run `d = 2` channel identity is a CONSEQUENCE of the induction, not an input to it.
-    (`segChan_c_eval_eq_lkSegC` itself is proved by three `rfl` unfoldings at numerals; this
-    derivation uses none of them.) -/
-theorem segChan_c_eval_eq_lkSegC_via_generic (ρ : DensityMat 10) :
-    c_eval (segChan 10 0 2 4 2 6 7) ρ = c_eval SegCohD2.lkSegC ρ := by
-  obtain ⟨C, hC, hCe⟩ := generic_recovers_at_d2
-  rw [generic_witness_at_d2_is_lkSegC C hC] at hCe
-  exact (hCe ρ).symm
 
 /-- **THE RECURSION REALLY UNROLLS** — at `d = 3` the ground term the theorem lowers has
     `2^3 - 1 = 7` record wires and `7 * 3 + 2^3 = 29` `CX`s (three per internal node, one per
@@ -675,12 +659,10 @@ residual that remains after this file is not "generalise the table in the LOWERI
 #print axioms lkSegBody_elab_eq_segB
 #print axioms segChan_is_the_lowering_at_generic
 #print axioms segChan_is_the_lowering_generic
-#print axioms generic_recovers_at_d2
 #print axioms generic_C_at_d2_is_lkSegC
 #print axioms fuel_formula_is_the_floor
 #print axioms fuel_formula_overshoots_at_d0
 #print axioms generic_witness_at_d2_is_lkSegC
-#print axioms segChan_c_eval_eq_lkSegC_via_generic
 #print axioms generic_at_d3_really_unrolls
 #print axioms leaf_at_W0_is_the_identity_channel
 #print axioms generic_hypotheses_are_satisfiable

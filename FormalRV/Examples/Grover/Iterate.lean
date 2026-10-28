@@ -57,9 +57,6 @@ permutation with a phase is the shape of every exact basis-permuting gate.  Its 
 def signFlip (mark : (Nat → Bool) → Bool) : (Nat → Bool) → ℂ :=
   fun g => if mark g then -1 else 1
 
-theorem exp_neg_pi_I : Complex.exp (-((Real.pi : ℂ) * Complex.I)) = -1 := by
-  rw [Complex.exp_neg, Complex.exp_pi_mul_I]; norm_num
-
 /-- The language's `Circ.Z q = Circ.Rz q 0` lowers at angle `-(π / 2^0) = -π`, whose phase is `-1`.
     So `Z` IS a sign flip at the labels with wire `n` set. -/
 theorem BasisAct.langZ (dim n : Nat) (h : n < dim) :
@@ -69,7 +66,7 @@ theorem BasisAct.langZ (dim n : Nat) (h : n < dim) :
   rw [hang]
   refine (BasisAct.Rz dim n h (-Real.pi)).congr (fun g => ?_) (fun _ => rfl)
   simp only [signFlip]
-  by_cases hg : g n <;> simp [hg, exp_neg_pi_I]
+  by_cases hg : g n <;> simp [hg, FormalRV.SQIRPort.exp_neg_pi_I]
 
 /-- The language's `Circ.CZ a b = Circ.ctrl a (Circ.Rz b 0)` lowers to `controlled_Rz a b (-π)`,
     a sign flip at exactly the labels with BOTH wires set.  This is the `n = 2` kernel of `mcz`,
@@ -83,7 +80,7 @@ theorem BasisAct.langCZ (dim q t : Nat) (hq : q < dim) (ht : t < dim) (hqt : q �
   refine (BasisAct.cRz dim q t hq ht hqt (-Real.pi)).congr (fun g => ?_) (fun _ => rfl)
   simp only [signFlip]
   by_cases h1 : g q = true <;> by_cases h2 : g t = true <;>
-    simp [h1, h2, exp_neg_pi_I]
+    simp [h1, h2, FormalRV.SQIRPort.exp_neg_pi_I]
 
 /-- **L1(a) — THE ORACLE HALF.**  A unitary whose basis action is a SIGN FLIP at the marked
     labels sends `superOf dim S α F` to `superOf dim S α₁ F` with
@@ -281,10 +278,6 @@ Everything below is what the diffusion needs BESIDES that one fact, and all of i
 
 /-! ### §2.1 `H^⊗n` on the band is Hermitian and involutive -/
 
-theorem hMatrix_herm : (hMatrix)ᴴ = hMatrix := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hMatrix, Matrix.conjTranspose_apply]
-
 /-- A `pad_u` on a wire OUTSIDE the band commutes with the whole band. -/
 theorem pad_comm_bandMat (dim base j : Nat) (A : Matrix (Fin 2) (Fin 2) ℂ) :
     ∀ k, (∀ i, i < k → base + i ≠ j) →
@@ -306,7 +299,7 @@ theorem bandMat_herm (dim base : Nat) :
   | zero => rw [FormalRV.QParam.Ex1.bandMat_zero, Matrix.conjTranspose_one]
   | succ k ih =>
       rw [FormalRV.QParam.Ex1.bandMat_succ, Matrix.conjTranspose_mul, ih,
-        pad_u_conjTranspose, hMatrix_herm,
+        pad_u_conjTranspose, hMatrix_conjTranspose,
         pad_comm_bandMat dim base (base + k) hMatrix k (fun i hi => by omega)]
 
 /-- **(D2)** `H^⊗n` on the band is an INVOLUTION. -/
@@ -544,7 +537,7 @@ theorem diffusion_on_superOf (dim base n : Nat) (Ddiff : Square dim) (α : Nat �
     congr 1
     rw [← Finset.sum_mul]
     ring
-  rw [superOf_eq_ket, conj_outer, hket, superOf_eq_ket]
+  rw [superOf_eq_ket, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂, hket, superOf_eq_ket]
 
 /-! ## §3. The residual — one named lemma -/
 

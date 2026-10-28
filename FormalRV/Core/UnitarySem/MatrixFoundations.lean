@@ -259,6 +259,12 @@ theorem σx_mul_proj1 : σx * proj1 = proj0 * σx := by
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two]
 
+theorem σx_conjTranspose : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+
+theorem proj0_conjTranspose : (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, Matrix.conjTranspose_apply]
+
 /-! ## Single-qubit rotation matrix lemmas
 
     Each `R(θ, ϕ, λ)` shorthand from `QuantumGate.lean` should equal a

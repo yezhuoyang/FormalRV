@@ -155,7 +155,7 @@ theorem ro_P (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
     SExpr.evalF newDefs (F + 5) (c.withVar "z" (z : ℂ)) roP = (roPN cb (roWS bits g L) z : ℂ) := by
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact setReg_value newDefs new_setReg_lookup (F + 4) _ _ _ _ _ z cb _ 0
-    (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
+    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
     (roRW_value (F + 1) _ h) (valN_lit _ _ _ _)
 
 theorem ro_Q (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
@@ -164,10 +164,10 @@ theorem ro_Q (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
       (roQN (roA pb wb nM) cb (roWS bits g L) z : ℂ) := by
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact setReg_value newDefs new_setReg_lookup (F + 4) _ _ _ _ _ z cb _ _
-    (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
+    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
     (roRW_value (F + 1) _ h)
     (getReg_value newDefs new_getReg_lookup (F + 3) _ _ _ _ z _ _
-      (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (roAB_value _ _ h hpw) (roRW_value F _ h))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (roAB_value _ _ h hpw) (roRW_value F _ h))
 
 theorem ro_geom (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
     (hc : Binds c (roBinds dim bits g L pb wb nM cb))
@@ -216,9 +216,9 @@ theorem ro_req (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
   have hcj := hci.bind "j" (by simp) (j : ℂ)
   exact holds_ne _ _ _ _ _ _ _
     (valN_add _ _ _ _ _ _ _ (roAB_value _ _ hcj (by omega))
-      (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_top _ _ _))))
+      (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))))
     (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))) (by omega)
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (by omega)
 
 /-! ### The leaf's own sweep -/
 
@@ -278,7 +278,7 @@ theorem ro_actionN {dim n pb wb nM cb : Nat} (G : ROGeomN dim n pb wb cb) (z : N
   change c_eval _ (FormalRV.QParamSpec.BasisRail.pureOf dim (Nat.testBit p)) = _
   rw [h]
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _
+  rw [f_to_vec_congr dim _
     (Nat.testBit (roQN ab cb n z))]
   intro q hq
   simp only [roQN]

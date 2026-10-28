@@ -34,7 +34,7 @@ namespace FormalRV.Arithmetic.BabbushQROM
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.Shor.WindowedCircuit (toffoliCount)
-open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse)
+open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse tcount_reverse)
 
 /-! ## T-count is preserved under `Gate.reverse`
 
@@ -42,8 +42,6 @@ open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse)
 T-count is unchanged.  (Local re-proof — the same one-liner appears in
 `ModExpAtReductionDirect` / `CoherentDlogResidueClean`; kept local to avoid a
 heavy Audit import in a generic Arithmetic gadget.) -/
-theorem tcount_reverse (g : Gate) : Gate.tcount (Gate.reverse g) = Gate.tcount g :=
-  FormalRV.Shor.GidneyInPlace.GateReversible.tcount_reverse g
 
 /-! ## The lookup-addition gadget -/
 
@@ -110,7 +108,6 @@ theorem babbush_read_uncompute_le_perEntry (w : Nat) (h : 0 < w) :
     exact Nat.mul_le_mul_right _ this
   exact le_trans h1 h2
 
-#verify_clean FormalRV.Arithmetic.BabbushQROM.tcount_reverse
 #verify_clean FormalRV.Arithmetic.BabbushQROM.tcount_babbushLookupAdd
 #verify_clean FormalRV.Arithmetic.BabbushQROM.babbushLookupAdd_toffoliCount
 #verify_clean FormalRV.Arithmetic.BabbushQROM.babbush_read_uncompute_le_perEntry

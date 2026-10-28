@@ -20,8 +20,7 @@ namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.QParamSpec.Basis (XCov XCov_useq XCov_meas XCov_skip XCov_X XCov_embedU uc_eval_app1_comm
-  X_CNOTg uc_eval_X_eq)
+open FormalRV.QParamSpec.Basis (XCov XCov_useq XCov_meas XCov_skip XCov_X XCov_embedU uc_eval_app1_comm X_CNOTg)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
 open FormalRV.QParam.ExE (comAsc)
 

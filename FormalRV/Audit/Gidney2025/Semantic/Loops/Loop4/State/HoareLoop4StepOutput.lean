@@ -20,7 +20,6 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop4StepOutput
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
-open FormalRV.QParamSpec.BasisForget (forgetRest_smul)
 open FormalRV.QParamSpec.Basis (mix)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareLoop4StepComposition (finalBranch conditionalBranch flagBranches outputDensity)
@@ -204,7 +203,7 @@ theorem forget_sum (n : Nat) (F : Nat → DensityMat (v "dim")) (ρ : DensityMat
     (hF : ∀ m, m < 2 ^ n → forgetRest (v "dim") (records v) (F m) = ρ) :
     forgetRest (v "dim") (records v)
         ((1 / 2 : ℂ) ^ n • ∑ m ∈ Finset.range (2 ^ n), F m) = ρ := by
-  rw [forgetRest_smul]
+  rw [FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul]
   change (1 / 2 : ℂ) ^ n •
     c_eval _ (∑ m ∈ Finset.range (2 ^ n), F m) = ρ
   rw [c_eval_finset_sum]
@@ -310,7 +309,7 @@ theorem sum_mx1 {ι : Type} (S : Finset ι) (α : ι → ℂ)
   conv_lhs =>
     arg 2
     ext m1
-    rw [HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _
+    rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _
       (fun x hx ↦ outLabel_mx1 v h (sp x) (a x) (r x) m1 m m2)]
   apply HoareLoop1Coherent.sum_branch_mix
   · intro k hk; omega
@@ -330,7 +329,7 @@ theorem sum_mx2 {ι : Type} (S : Finset ι) (α : ι → ℂ)
   conv_lhs =>
     arg 2
     ext m2
-    rw [HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _
+    rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _
       (fun x hx ↦ outLabel_mx2 v h (sp x) (a x) (r x) m1 m2)]
   apply HoareLoop1Coherent.sum_branch_mix
   · intro k hk; omega

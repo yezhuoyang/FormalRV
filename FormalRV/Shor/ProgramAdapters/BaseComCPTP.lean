@@ -171,14 +171,6 @@ theorem meas_off_device_breaks_completeness :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.meas_off_device_breaks_completeness
 
-/-- **AND POSITIVITY REALLY IS THE CHEAPER HALF** — `c_eval_psd_preserving` takes NO `ComOK`
-    at all, which is why it is stated on a bare `C`.  Recorded so nobody adds a spurious hypothesis
-    to it "for symmetry" with §3. -/
-theorem psd_needs_no_wellformedness {dim : Nat} (C : BaseCom dim) (ρ : DensityMat dim)
-    (hρ : ρ.PosSemidef) : (c_eval C ρ).PosSemidef :=
-  c_eval_psd_preserving C ρ hρ
-
-#verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.psd_needs_no_wellformedness
 
 end
 

@@ -264,7 +264,7 @@ theorem evolve_succ (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) {I : T
       HoareLoop3RoundFamily.evolve T Q c v u S x
         (evolve T Q c v S x a f u m).1 (evolve T Q c v S x a f u m).2
         (n % 2 ^ v "W3b") (n / 2 ^ v "W3b") := by
-  rw [evolve, HoareLoop3InnerFamilyStep.reading_low _ _ _ hm,
+  rw [evolve, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_mod _ _ _ hm,
     HoareLoop3InnerFamilyStep.reading_high _ _ _ hm]
 
 /-- Every chronological reading satisfies the next round's actual cell admission. -/

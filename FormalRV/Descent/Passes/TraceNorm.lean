@@ -173,15 +173,6 @@ theorem two_by_two (V : Matrix (Fin 2) (Fin 2) ℂ) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [proj0, proj1, σx]
 
-theorem σx_proj1 : σx * proj1 = proj0 * σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, proj1, σx, Matrix.mul_apply]
-
-theorem σx_proj0 : σx * proj0 = proj1 * σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, proj1, σx, Matrix.mul_apply]
-
-theorem σx_conjTranspose : σxᴴ = σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [σx]
-
 /-- The dual of a reset commutes with the wire's projectors and its flip. -/
 theorem reset_dual_comm {R : Type*} [Ring R] {P0 P1 X M : R}
     (h00 : P0 * P0 = P0) (h11 : P1 * P1 = P1) (h01 : P0 * P1 = 0) (h10 : P1 * P0 = 0)
@@ -213,15 +204,15 @@ theorem commutesAt_dualC_resetAt {w : Nat} (hw : w < dim) (M : Square dim) :
         uc_eval (BaseUCom.X w : BaseUCom dim)) * BaseUCom.proj w dim true +
       (BaseUCom.proj w dim false)ᴴ * M * BaseUCom.proj w dim false = _
     rw [BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose,
-      FormalRV.QParamPPM.MeasureResetCore.uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
+      uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
     rfl
   have h00 : P0 * P0 = P0 := BaseUCom.proj_mul_proj w dim false
   have h11 : P1 * P1 = P1 := BaseUCom.proj_mul_proj w dim true
   have h01 : P0 * P1 = 0 := BaseUCom.proj_mul_proj_ne w dim false true (by decide)
   have h10 : P1 * P0 = 0 := BaseUCom.proj_mul_proj_ne w dim true false (by decide)
   have hXX : X * X = 1 := by rw [pad_u_mul_pad_u, σx_mul_σx, pad_u_id hw]
-  have hX0 : X * P0 = P1 * X := by rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_proj0]
-  have hX1 : X * P1 = P0 * X := by rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_proj1]
+  have hX0 : X * P0 = P1 * X := by rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_mul_proj0]
+  have hX1 : X * P1 = P0 * X := by rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_mul_proj1]
   obtain ⟨c0, c1, cX⟩ := reset_dual_comm (M := M) h00 h11 h01 h10 hXX hX0 hX1
   intro V
   rw [e]

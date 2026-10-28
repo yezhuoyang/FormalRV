@@ -306,7 +306,7 @@ theorem readout_classical_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : La
       rw [hD, sub_eq_zero.mpr (readout2_pair F c v h tbl rows f g hf hg).1, zero_smul])
     sigma hsigma T w Fl Gl hmeet he
   have h0 : forgetRest (v "dim") K (0 : DensityMat (v "dim")) = 0 := by
-    simpa using FormalRV.QParamSpec.BasisForget.forgetRest_smul (v "dim") K 0
+    simpa using forgetRest_smul (v "dim") K 0
       (0 : DensityMat (v "dim"))
   have hz : forgetRest (v "dim") K (D sigma) = 0 := by
     simpa only [List.nil_append, mul_zero, zero_smul, Finset.sum_const_zero, h0] using stage
@@ -314,7 +314,7 @@ theorem readout_classical_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : La
       = forgetRest (v "dim") K (D sigma + ∑ m, RecordPartition.branch (v "dim") (rec2 v)
           (v "ell" + 1) m (c_eval (mx2Cmd v) sigma)) := by rw [hD, sub_add_cancel]
     _ = _ := by
-      rw [FormalRV.QParamSpec.BasisForget.forgetRest_add, hz, zero_add]
+      rw [forgetRest_add, hz, zero_add]
       exact c_eval_finset_sum _ _ _
 
 #verify_clean readoutAdm_invariant
@@ -342,7 +342,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets)
@@ -500,7 +500,7 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" 
       (hf p hin')
   simp only [postCells, List.mem_append] at hp'
   rcases hp' with (((((((hr0 | hcz) | hfl) | hpz) | hl2) | hcm) | hm2) | hrl) | hrh
-  · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hr0
+  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hr0
     rw [update_neq _ _ _ _ (by dsimp only; omega)]
     have := addback_helper v h f r.val
       (result (v "ell") (v "modulus")
@@ -509,7 +509,7 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" 
     simp only [Nat.zero_testBit]
     rw [show v "helpBase" + 3 * k = v "helpBase" + (3 * k + 0) by omega]
     simpa using this
-  · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     rw [update_neq _ _ _ _ (by dsimp only; omega)]
     have := addback_helper v h f r.val
       (result (v "ell") (v "modulus")
@@ -647,7 +647,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets Supported)
@@ -727,7 +727,7 @@ theorem lookup2_output_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       fit_app (fit_app (carryZ_fit v h) (flagC_fit v h)) (recCmp_fit v h) p hp'
     have hpos : (v "ppBase" + 2 ^ (2 * v "w3") ≤ p.1 ∨ p.1 < v "ppBase") ∧
         ∀ j < v "ell" + 1, p.1 ≠ v "helpBase" + 3 * j := by
-      simp only [carryZ, flagC, flag, recCmp, List.mem_append, mem_wordCells,
+      simp only [carryZ, flagC, flag, recCmp, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
         mem_zeroBandCells, List.mem_singleton] at hp'
       rcases hp' with (⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩ <;> dsimp only <;>
         exact ⟨by omega, fun j hj ↦ by omega⟩
@@ -753,7 +753,7 @@ theorem lookup2_output_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       change (bitWord (fun j ↦ f (v "helpBase" + 3 * j)) (v "ell" + 1)).testBit k = false
       rw [testBit_bitWord _ _ _ hk]
       have := mem (rail0 v 0) (fun p hp' ↦ by simp only [postCells, List.mem_append]; tauto)
-        _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
+        _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
       simpa [Nat.zero_testBit] using this
     rw [hz, Bool.false_xor]
     rfl
@@ -829,7 +829,7 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
     (by
       intro m p hp' q hq
       have := hK q hq
-      simp only [L, List.mem_append, rail0, mem_wordCells, mem_zeroBandCells] at hp'
+      simp only [L, List.mem_append, rail0, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
       rcases hp' with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩ <;> dsimp only <;> omega)
     (by
       intro m
@@ -848,7 +848,7 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
           have cellsOf (u : Nat → Bool) (hu : ReadoutAdm v tbl u)
               (hm : ewWord (v "addrBase") (2 * v "w3") u = m.val) : ∀ p ∈ L m, u p.1 = p.2 := by
             intro p hp'
-            simp only [L, List.mem_append, rail0, mem_wordCells, mem_zeroBandCells] at hp'
+            simp only [L, List.mem_append, rail0, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
             rcases hp' with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩
             · exact hu.1 k hk
             · have := hu.2 k hk
@@ -866,7 +866,7 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
         labelOf (v "dim") z p.1 = p.2) : ReadoutAdm v tbl (labelOf (v "dim") z) := by
     refine ⟨fun k hk ↦ hz _ (List.mem_append_left _ ((mem_zeroBandCells _ _ _).mpr
       ⟨k, hk, rfl⟩)), fun k hk ↦ ?_⟩
-    exact hz _ (List.mem_append_right _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))
+    exact hz _ (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))
   exact ⟨conv i hc.1, conv j hc.2⟩
 
 #verify_clean supported_readout
@@ -891,7 +891,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets Supported)
@@ -962,7 +962,7 @@ theorem flag_marginal
     simp only [q0, hag, if_true]
     rfl
   · have hz : c_eval (resetChain (v "dim") rs) (0 : DensityMat (v "dim")) = 0 := by
-      simpa using FormalRV.QParamSpec.BasisForget.forgetRest_smul (v "dim") rs 0
+      simpa using forgetRest_smul (v "dim") rs 0
         (0 : DensityMat (v "dim"))
     simp only [q0] at hag
     simp only [q0, hag, if_false, zero_smul, hz, smul_zero]
@@ -1161,7 +1161,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported marginal_stage satCells_of_marginal
   supported_of_satCells meets_invariant)
 open scoped BigOperators ComplexOrder
@@ -1193,7 +1193,7 @@ theorem postCells_rs (v : String → Nat) (h : Layout v) : ∀ p ∈ postCells v
   intro p hp' q hq
   obtain ⟨j, hj, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
   simp only [postCells, rail0, carryZ, flagC, flag, ppZ, recL2, recCmp, recMx2, recRelL,
-    recRelH, List.mem_append, mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+    recRelH, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
   rcases hp' with (((((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | rfl) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩ <;>
     dsimp only <;> omega
@@ -1403,7 +1403,7 @@ theorem cond_after_flag (m2 : Fin (2 ^ (v "ell" + 1))) :
     change RecordPartition.branch _ _ _ m2 (_ + _) = _
     simp only [RecordPartition.branch, Matrix.mul_add, Matrix.add_mul]
     rfl
-  rw [hsplit, FormalRV.QParamSpec.BasisForget.forgetRest_add]
+  rw [hsplit, forgetRest_add]
   congr 1
   · exact readout2_after_flag F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow
       cAB hcAB hrAB callees clean lookupRow2 cmpRow mxRow2 m2
@@ -1526,13 +1526,13 @@ theorem cond_marginal :
       = forgetRest (v "dim") K (c_eval (mx2Cmd v) sigma3) + forgetRest (v "dim") K
           (recordProj (v "dim") (fixup v + 1) false
             (c_eval (step14Cmd v aenv) (superOf (v "dim") S a lab))) := by
-        rw [hsplit, FormalRV.QParamSpec.BasisForget.forgetRest_add]
+        rw [hsplit, forgetRest_add]
     _ = (∑ m, forgetRest (v "dim") K (Sel m)) + forgetRest (v "dim") K Uns := by
         rw [hcl, hun]
         congr 1
         exact Finset.sum_congr rfl (fun m _ ↦ hsel m)
     _ = _ := by
-        rw [Fintype.sum_sum_type, FormalRV.QParamSpec.BasisForget.forgetRest_add,
+        rw [Fintype.sum_sum_type, forgetRest_add,
           Fintype.sum_prod_type, ← hsum]
 
 end

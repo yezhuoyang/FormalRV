@@ -829,7 +829,7 @@ theorem shData_index_iff (dim rec m bits z u u' : Nat)
       ↔ u = u' := by
   constructor
   · intro h
-    have hagree := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ h
+    have hagree := FormalRV.Framework.funbool_to_nat_agree dim _ _ h
     refine encodeDataZeroAnc_ext (anc := sqir_modmult_rev_anc bits) hu hu' (fun j hj => ?_)
     have hj1 : ¬ (m + j < m) := by omega
     have hj2 : ¬ (rec ≤ m + j ∧ m + j < rec + m) := by omega

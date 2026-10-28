@@ -122,7 +122,7 @@ def idxOf (dim w : Nat) : Fin (2 ^ dim) := ⟨funbool_to_nat dim (Nat.testBit w)
 
 theorem idxOf_inj {dim a b : Nat} (ha : a < 2 ^ dim) (hb : b < 2 ^ dim)
     (h : idxOf dim a = idxOf dim b) : a = b := by
-  have he := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ (congrArg Fin.val h)
+  have he := funbool_to_nat_agree dim _ _ (congrArg Fin.val h)
   apply Nat.eq_of_testBit_eq
   intro i
   by_cases hi : i < dim

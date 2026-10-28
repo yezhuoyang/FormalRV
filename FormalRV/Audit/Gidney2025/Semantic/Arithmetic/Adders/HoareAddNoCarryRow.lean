@@ -320,7 +320,7 @@ theorem basisOf_laneConstP (F n r off q : Nat) (c : Ctx) (f : Nat → Bool) (hr 
   simp only [basisOf, band_wiresP F n r off c hn hb]
   by_cases hq : off ≤ q ∧ q < off + 3*n ∧ (q - off) % 3 = r
   · rw [if_pos hq]
-    apply foldl_setAtC_mem
+    apply foldl_setAtBit_mem
     simp only [strideWires, List.mem_map, List.mem_range]
     exact ⟨(q - off) / 3, by omega, by omega⟩
   · rw [if_neg hq]
@@ -368,7 +368,7 @@ theorem member_wordP (F dim n cb off z a b : Nat) (c : Ctx) (h : Vals c dim n cb
       (valN_sub _ _ _ _ _ n 1 (valN_var _ _ _ _ _ hv.hn) (valN_lit _ _ _ _) hn)
   have eZ := valN_var gDefs F (memberCtx c z a b) "z" z hz
   have eA := valN_var gDefs F (memberCtx c z a b) "a" a ha
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   rw [testBit_bitWord _ dim q hq]
   have hlow := fun (f : Nat → Bool) ↦
@@ -545,24 +545,24 @@ theorem writer_memP (F dim n cb off z a b : Nat) (c : Ctx) (h : Vals c dim n cb)
   have hlow : q ∈ Writer.wires gDefs F (memberCtx c z a b) lowW ↔ q < off := by
     show q ∈ Band.wires _ _ _ _ ↔ _
     rw [wires_range_q gDefs F _ _ _ 0 off (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb0),
-      HoareRelClassCore.mem_stride1]
+      FormalRV.QParamSpec.BasisRail.mem_stride1]
     omega
   have hlo : q ∈ Writer.wires gDefs F (memberCtx c z a b) spectLoP ↔ off + 3*n ≤ q ∧ q < cb := by
     show q ∈ Band.wires _ _ _ _ ↔ _
     rw [wires_range_q gDefs F _ _ _ (off + 3*n) cb eE (valN_var _ _ _ _ _ hv.hcb),
-      HoareRelClassCore.mem_stride1]
+      FormalRV.QParamSpec.BasisRail.mem_stride1]
     omega
   have hrec : q ∈ Writer.wires gDefs F (memberCtx c z a b) recW ↔
       cb ≤ q ∧ q < cb + (n-1) := by
     show q ∈ Band.wires _ _ _ _ ↔ _
     rw [wires_range_q gDefs F _ _ _ cb (cb + (n-1)) (valN_var _ _ _ _ _ hv.hcb) eR,
-      HoareRelClassCore.mem_stride1]
+      FormalRV.QParamSpec.BasisRail.mem_stride1]
     omega
   have hhi : q ∈ Writer.wires gDefs F (memberCtx c z a b) spectHi ↔
       cb + (n-1) ≤ q ∧ q < dim := by
     show q ∈ Band.wires _ _ _ _ ↔ _
     rw [wires_range_q gDefs F _ _ _ (cb + (n-1)) dim eR (valN_var _ _ _ _ _ hv.hdim),
-      HoareRelClassCore.mem_stride1]
+      FormalRV.QParamSpec.BasisRail.mem_stride1]
     omega
   have h0 := hlane 0 (by decide)
   have h1 := hlane 1 (by decide)
@@ -984,7 +984,7 @@ theorem cells_of_row (dim W cb a x : Nat) (c : Ctx) (hW : 2 ≤ W) (hcb : 3*W �
   set z := bitWord f dim with hz_def
   have hz : z < 2 ^ dim := bitWord_lt f dim
   have hword : word dim (inWordP dim 0 W cb z a x) = f_to_vec dim f := by
-    apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+    apply f_to_vec_congr
     intro q hq
     rw [inWordP_bits _ _ _ _ _ _ _ _ hq]
     unfold inLP

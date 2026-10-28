@@ -39,6 +39,7 @@ open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_below shift
   Frm_vMFirst Frm_vRevSeg Frm_vCas Frm_vFwd)
 open FormalRV.Arithmetic (shiftGate applyNat_shiftGate)
 open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead carry_idx read_idx target_idx
+  adder_input_F_at_carry_idx
   adder_input_F Gate.applyNat addConstGate conditionalAddConstGate addConstGate_state_eq_general
   prepareConstRead_preserves_outside prepareMaskedConstRead_preserves_outside
   condAddGate_state_eq_tight)
@@ -152,13 +153,6 @@ reads at `|0⟩`, carries at `|0⟩` — so a target-bits-only reading would not
 carries `AddConstIsAddition` turns the measured chain into the adder gate; AT the carries
 `CarryClean.ncChain_carry_clean` gives `false`, and `adder_input_F` is `false` there too. -/
 
-theorem adder_input_carry (n a b i : Nat) : adder_input_F n a b (carry_idx i) = false := by
-  show (match (3 * i + 2) % 3 with
-        | 0 => decide ((3 * i + 2) / 3 < n) && Nat.testBit a ((3 * i + 2) / 3)
-        | 1 => decide ((3 * i + 2) / 3 < n) && Nat.testBit b ((3 * i + 2) / 3)
-        | _ => false) = false
-  rw [show (3 * i + 2) % 3 = 2 from by omega]
-
 theorem adder_input_apply (n a b q : Nat) :
     adder_input_F n a b q
       = (match q % 3 with
@@ -185,8 +179,8 @@ theorem cB1_state (m D x : Nat) (hx : x < 2 ^ (m + 3)) :
   · obtain ⟨i, rfl⟩ : ∃ i, q = carry_idx i := ⟨q / 3, by unfold carry_idx; omega⟩
     rw [cB1, prep1_carry, cV1,
       ncChain_carry_clean (m + 1) _
-        (fun j => by rw [prep1_carry]; exact adder_input_carry (m + 3) 0 x j) i,
-      adder_input_carry (m + 3) 0 _ i]
+        (fun j => by rw [prep1_carry]; exact adder_input_F_at_carry_idx (m + 3) 0 x j) i,
+      adder_input_F_at_carry_idx (m + 3) 0 _ i]
   · have hq : ∀ mm, q ≠ carry_idx mm := fun mm he => hc (by rw [he]; unfold carry_idx; omega)
     rw [cB1, cV1, cP1, prepareConstRead_mod (m + 1 + 2) D,
       addConstAll_eq_addConstGate_off_carry (m + 1) (D % 2 ^ (m + 1 + 2)) _ q hq,
@@ -205,12 +199,12 @@ theorem cB2_state (m P y : Nat) (flag : Bool) (hy : y < 2 ^ (m + 2)) :
       (update (adder_input_F (m + 2) 0 y) (3 * (m + 2) + 1) flag) (carry_idx j) = false := by
     intro j
     rw [prep2_carry, update_apply, if_neg (by unfold carry_idx; omega)]
-    exact adder_input_carry (m + 2) 0 y j
+    exact adder_input_F_at_carry_idx (m + 2) 0 y j
   funext q
   by_cases hc : q % 3 = 2
   · obtain ⟨i, rfl⟩ : ∃ i, q = carry_idx i := ⟨q / 3, by unfold carry_idx; omega⟩
     rw [cB2, prep2_carry, cV2, ncChain_carry_clean m _ hin i,
-      update_apply, if_neg (by unfold carry_idx; omega), adder_input_carry (m + 2) 0 _ i]
+      update_apply, if_neg (by unfold carry_idx; omega), adder_input_F_at_carry_idx (m + 2) 0 _ i]
   · have hq : ∀ mm, mm < m + 2 → q ≠ carry_idx mm :=
       fun mm _ he => hc (by rw [he]; unfold carry_idx; omega)
     rw [cB2, cV2, cP2, prepareMaskedConstRead_mod (m + 2) P (3 * (m + 2) + 1),

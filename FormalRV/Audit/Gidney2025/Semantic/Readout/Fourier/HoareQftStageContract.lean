@@ -214,20 +214,16 @@ noncomputable def stageVec (dim q : Nat) (b : Bool) : Matrix (Fin (2 ^ dim)) (Fi
   ((1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ)) • f_to_vec dim (label q false)
     + ((if b then (-1 : ℂ) else 1) / ((Real.sqrt 2 : ℝ) : ℂ)) • f_to_vec dim (label q true)
 
-theorem sqrt_two_mul_self : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
-  rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-  norm_num
-
 theorem sqrt_two_ne_zero : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
   intro h
-  have := sqrt_two_mul_self
+  have := sqrt2_mul_sqrt2
   rw [h, mul_zero] at this
   norm_num at this
 
 /-- `H` turns the `|±⟩` input into the basis vector `|b⟩` on the stage wire. -/
 theorem hadamard_stageVec (dim q : Nat) (hq : q < dim) (b : Bool) :
     uc_eval (BaseUCom.H q : BaseUCom dim) * stageVec dim q b = f_to_vec dim (label q b) := by
-  rw [FormalRV.QParam.Ex1.uc_eval_H_eq_pad, stageVec, Matrix.mul_add, Matrix.mul_smul,
+  rw [uc_eval_H_eq, stageVec, Matrix.mul_add, Matrix.mul_smul,
     Matrix.mul_smul, f_to_vec_H_proved dim q hq, f_to_vec_H_proved dim q hq,
     label_stage, label_stage, update_label, update_label, update_label, update_label]
   have hne := sqrt_two_ne_zero
@@ -292,7 +288,7 @@ theorem amplitude_value (F : Nat) (c : Ctx) (r x : Nat) (hr : c.lookupVar "r" = 
     valN_mul _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (by rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hr))
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
-  rw [amplitude, HoareReadoutContracts.evalF_div_any]
+  rw [amplitude, evalF_div_any]
   simp only [SExpr.evalF, hrx]
   rw [if_neg (by norm_num)]
   norm_num

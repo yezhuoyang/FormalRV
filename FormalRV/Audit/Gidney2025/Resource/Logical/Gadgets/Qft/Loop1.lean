@@ -70,7 +70,7 @@ theorem toffLk_app_value (F : Nat) (c : Ctx) (AE : SExpr) (av : Nat)
     (hA : SExpr.evalF gDefs F c AE = ((av : ℕ) : ℂ)) :
     SExpr.evalF gDefs (F + 1) c (SExpr.app "toffLk" [AE]) = ((2 ^ av - av - 1 : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gToffLk_lookup
-  have h1 : av < 2 ^ av := pp_lt_two_pow av
+  have h1 : av < 2 ^ av := (Nat.lt_two_pow_self (n := av))
   rw [evalF_app_any gDefs F c "toffLk" "toffLk" [AE] d hfind, hparams, hbody]
   set c1 : Ctx := { c with
       vars := (["a"].zip ([AE].map (fun e => SExpr.evalF gDefs F c e))) ++ c.vars } with hc1
@@ -90,7 +90,7 @@ theorem cliffLk_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat
       = (((lookupPPCost av Wv tv tb).cliff : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gCliffLk_lookup
   obtain ⟨dp, hfindp, hparamsp, hbodyp⟩ := gCliffPPTotal_lookup
-  have h1 : av < 2 ^ av := pp_lt_two_pow av
+  have h1 : av < 2 ^ av := (Nat.lt_two_pow_self (n := av))
   rw [evalF_app_any gDefs (F + 3) c "cliffLk" "cliffLk" [AE, WE, TE] d hfind, hparams, hbody]
   set c1 : Ctx := { c with vars :=
       (["a", "W", "tOff"].zip ([AE, WE, TE].map (fun e => SExpr.evalF gDefs (F + 3) c e)))
@@ -259,7 +259,7 @@ theorem gLoop1_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       simp only [gMaskCell, Cost.mk.injEq, apply_ite Cost.t, apply_ite Cost.toff,
         apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
       refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-      simpa using gSum_testBit_eq_popCount (tb (tv + s)) Wv
+      simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv
   · congr 1
     simp [cxTableN]
 
@@ -323,7 +323,7 @@ theorem gLoop1_vent_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (if (tb (tv + s)).testBit b then 1 else 0) =
         ∑ s ∈ Finset.range (2 ^ av), popCount (tb (tv + s)) Wv := by
       rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl (fun s _ => gSum_testBit_eq_popCount (tb (tv + s)) Wv)
+      exact Finset.sum_congr rfl (fun s _ => FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv)
     simp only [Cost.mk.injEq, cxTableN]
     and_intros <;> first | exact hsum | simp
 
@@ -409,7 +409,7 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     · show (GExpr.lit w1v).eval _ aenv = w1v
       rfl
     · congr 1
-      have hlk : w1v < 2 ^ w1v := pp_lt_two_pow w1v
+      have hlk : w1v < 2 ^ w1v := (Nat.lt_two_pow_self (n := w1v))
       simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l1Trip, cxCascadeCost,
         mxDescCost, lookupPPCost, ppCost, ppRelCost, Cost.mk.injEq]
       refine ⟨by omega, by omega, by omega, trivial, by omega⟩
@@ -488,7 +488,7 @@ theorem toffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) 
         (.app "toffL1" [.var "W1", .var "w1", .var "D"])
       = ((∑ j ∈ Finset.range W1, (l1Trip w1 m D tv tb j).toff : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gToffL1_lookup
-  have hlk : w1 < 2 ^ w1 := pp_lt_two_pow w1
+  have hlk : w1 < 2 ^ w1 := (Nat.lt_two_pow_self (n := w1))
   rw [show (64 : Nat) = 63 + 1 from rfl,
       evalF_app_any gDefs 63 (gCtxL1 dim W1 w1 m D tv tb) "toffL1" "toffL1"
         [SExpr.var "W1", SExpr.var "w1", SExpr.var "D"] d hfind, hparams, hbody]
@@ -520,7 +520,7 @@ theorem measL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) 
         (.app "measL1" [.var "W1", .var "w1", .var "D"])
       = ((∑ j ∈ Finset.range W1, (l1Trip w1 m D tv tb j).meas : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gMeasL1_lookup
-  have hlk : w1 < 2 ^ w1 := pp_lt_two_pow w1
+  have hlk : w1 < 2 ^ w1 := (Nat.lt_two_pow_self (n := w1))
   rw [show (64 : Nat) = 63 + 1 from rfl,
       evalF_app_any gDefs 63 (gCtxL1 dim W1 w1 m D tv tb) "measL1" "measL1"
         [SExpr.var "W1", SExpr.var "w1", SExpr.var "D"] d hfind, hparams, hbody]

@@ -80,7 +80,7 @@ theorem la_geom (F : Nat) (c : Ctx) {dim w W bits g L ab anc pl ph rb ob ctrl tv
   have hidx : SExpr.evalF newDefs (F + 4) (c.withVar "a" (a : ℂ))
       (.idx "T" ((SExpr.var "tOff").add (.var "a"))) = ((T (tv + a) : Nat) : ℂ) := by
     rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
-      (v _ _ _ (lk_top _ _ _) _))]
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
     exact harrT _
   exact lt_of_holds _ _ _ _ _ _ _ hidx
     (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hca.get "W" W) _)) hx
@@ -141,7 +141,7 @@ theorem la_req (F : Nat) (c : Ctx) {dim w W bits g L ab anc pl ph rb ob ctrl tv 
   have hidx : SExpr.evalF newDefs (F + 4) (c.withVar "a" (a : ℂ))
       (.idx "T" ((SExpr.var "tOff").add (.var "a"))) = ((T (tv + a) : Nat) : ℂ) := by
     rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
-      (v _ _ _ (lk_top _ _ _) _))]
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
     exact harrT _
   exact ⟨holds_le _ _ _ _ _ 0 _ (valN_lit _ _ _ _) hidx (Nat.zero_le _),
     holds_lt _ _ _ _ _ _ _ hidx

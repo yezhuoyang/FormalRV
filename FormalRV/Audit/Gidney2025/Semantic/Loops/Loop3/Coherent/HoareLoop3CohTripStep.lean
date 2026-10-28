@@ -395,7 +395,7 @@ theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : Li
   rw [hWN] at I'
   have hlen : (recW v u (k + 1)).length = (recW v u k).length + 1 := by
     rw [recW_length, recW_length]; omega
-  refine I'.congr' (recW_lt_dim v h u (k + 1) hu hk) (fun m hm x _ ↦ ?_)
+  refine brInv_congr I' (recW_lt_dim v h u (k + 1) hu hk) (fun m hm x _ ↦ ?_)
     (fun m hm x _ q _ ↦ ?_)
   · unfold tripAmp tripLab
     rw [step_phi F c v hv h aenv ht T hT hold u k _ _ _ _ hu hk, mul_assoc,

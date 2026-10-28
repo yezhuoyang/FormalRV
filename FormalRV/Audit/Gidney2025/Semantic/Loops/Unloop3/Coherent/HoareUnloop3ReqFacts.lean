@@ -40,12 +40,6 @@ def TabNum (w : String → Nat) (tanf : Nat → Nat) (T : Nat) : Prop :=
 def VentNum (w : String → Nat) (tanf tb : Nat → Nat) (T : Nat) : Prop :=
   ∀ k < 2, VentLaw w tanf tb (T + k * 2 ^ (2 * w "w3"))
 
-/-- The fuel a table law needs above `F`. -/
-def tabFuel (F : Nat) (w : String → Nat) : Nat :=
-  F + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1) (2 ^ (2 * w "w3")) + 3
-
-theorem rowFuel_eq (F : Nat) (w : String → Nat) : rowFuel F w = tabFuel F w := rfl
-
 theorem pow2E_value (de : DefEnv) (f : Nat) (c : Ctx) (w3 : Nat)
     (h : SExpr.evalF de f c (.var "w3") = (w3 : ℂ)) :
     SExpr.evalF de f c pow2E = ((2 ^ (2 * w3) : Nat) : ℂ) :=
@@ -57,8 +51,8 @@ theorem tabAddr_iff (F : Nat) (c : Ctx) (w : String → Nat) (tanf : Nat → Nat
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ)) (hmod : w "modulus" ≤ 2 ^ w "ell")
     (te : SExpr) (T : Nat)
     (hte : ∀ f (a : Nat), SExpr.evalF gDefs f (c.withVar "addr" (a : ℂ)) te = (T : ℂ)) :
-    SProp'.holds gDefs (tabFuel F w) c (tabAddr te) ↔ TabNum w tanf T := by
-  have hp2 := pow2E_value gDefs (tabFuel F w) c (w "w3") (valN_var _ _ _ _ _ (hv "w3"))
+    SProp'.holds gDefs (rowFuel F w) c (tabAddr te) ↔ TabNum w tanf T := by
+  have hp2 := pow2E_value gDefs (rowFuel F w) c (w "w3") (valN_var _ _ _ _ _ (hv "w3"))
   rw [tabAddr, allLt_iff _ _ _ _ _ (2 ^ (2 * w "w3")) hp2]
   apply forall_congr'
   intro addr
@@ -85,16 +79,16 @@ theorem tabAddr_iff (F : Nat) (c : Ctx) (w : String → Nat) (tanf : Nat → Nat
       (pow2E_value gDefs fl ca (w "w3") (lv fl "w3" _ (by simp [bindValues]))))
     (fun fl ↦ lv fl "addr" _ (by simp [bindValues]))
   have hfuel : F + 1 + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1) (2 ^ (2 * w "w3")) + 2 =
-      tabFuel F w := by unfold tabFuel; omega
+      rowFuel F w := by unfold rowFuel; omega
   rw [hfuel] at hl1 hl2
-  have hmv := lv (tabFuel F w) "modulus" (w "modulus") (by simp [bindValues])
-  have hpw := valN_pow gDefs (tabFuel F w) ca (.lit 2) (.add (.var "ell") (.lit 1)) 2
+  have hmv := lv (rowFuel F w) "modulus" (w "modulus") (by simp [bindValues])
+  have hpw := valN_pow gDefs (rowFuel F w) ca (.lit 2) (.add (.var "ell") (.lit 1)) 2
     (w "ell" + 1) (valN_lit _ _ _ 2) (hW _)
   constructor
   · rintro ⟨h1, h2⟩
     have hlt := lt_of_holds _ _ _ _ _ _ _ hl2 hmv h1
     refine ⟨hlt, ?_⟩
-    have hsub := valN_sub gDefs (tabFuel F w) ca _ _ _ _ hmv hl2 (le_of_lt hlt)
+    have hsub := valN_sub gDefs (rowFuel F w) ca _ _ _ _ hmv hl2 (le_of_lt hlt)
     have hle : w "modulus" - AnfFold.anfFoldN tanf (2 * w "w3") (w "ell" + 1)
         (T + 2 ^ (2 * w "w3")) addr (2 ^ (2 * w "w3")) ≤ 2 ^ (w "ell" + 1) := by
       have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) (Nat.le_succ (w "ell"))
@@ -104,7 +98,7 @@ theorem tabAddr_iff (F : Nat) (c : Ctx) (w : String → Nat) (tanf : Nat → Nat
     exact eq_of_holds _ _ _ _ _ _ _ hl1 hrhs h2
   · rintro ⟨hlt, heq⟩
     refine ⟨holds_lt _ _ _ _ _ _ _ hl2 hmv hlt, ?_⟩
-    have hsub := valN_sub gDefs (tabFuel F w) ca _ _ _ _ hmv hl2 (le_of_lt hlt)
+    have hsub := valN_sub gDefs (rowFuel F w) ca _ _ _ _ hmv hl2 (le_of_lt hlt)
     have hle : w "modulus" - AnfFold.anfFoldN tanf (2 * w "w3") (w "ell" + 1)
         (T + 2 ^ (2 * w "w3")) addr (2 ^ (2 * w "w3")) ≤ 2 ^ (w "ell" + 1) := by
       have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) (Nat.le_succ (w "ell"))
@@ -217,10 +211,10 @@ theorem step_requires_of (F : Nat) (c : Ctx) (w : String → Nat) (tanf tb : Nat
     (h : StepReq w) (hmod : w "modulus" ≤ 2 ^ w "ell") (htab : TabNum w tanf (w "tOff"))
     (hvent : VentNum w tanf tb (w "tOff")) :
     SProp'.holds gDefs (rowFuel F w) c ResourceProof.gU3SReq.requires := by
-  rw [step_requires, rowFuel_eq]
-  have vv (s : String) := valN_var gDefs (tabFuel F w) c s (w s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs (tabFuel F w) c n
-  have hp2 := pow2E_value gDefs (tabFuel F w) c (w "w3") (vv "w3")
+  rw [step_requires]
+  have vv (s : String) := valN_var gDefs (rowFuel F w) c s (w s) (hv s)
+  have lit (n : Nat) := valN_lit gDefs (rowFuel F w) c n
+  have hp2 := pow2E_value gDefs (rowFuel F w) c (w "w3") (vv "w3")
   unfold stepReqE leS
   refine ⟨holds_le _ _ _ _ _ _ _ (lit 2) (vv "ell") h.ell2,
     holds_lt _ _ _ _ _ _ _ (lit 0) (vv "w3") h.w_pos,
@@ -250,8 +244,8 @@ theorem step_requires_of (F : Nat) (c : Ctx) (w : String → Nat) (tanf tb : Nat
     holds_le _ _ _ _ _ _ _ (vv "modulus") (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "ell")) hmod,
     (tabAddr_iff F c w tanf hv ht hmod (.var "tOff") (w "tOff") (fun f a ↦ valN_var _ _ _ _ _ (by
       simpa [Ctx.withVar, Ctx.lookupVar] using hv "tOff"))).mpr htab, ?_⟩
-  have hf : tabFuel F w = (F + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1)
-      (2 ^ (2 * w "w3")) + 2) + 1 := by unfold tabFuel; omega
+  have hf : rowFuel F w = (F + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1)
+      (2 ^ (2 * w "w3")) + 2) + 1 := by unfold rowFuel; omega
   rw [hf]
   exact (ventLaw_iff _ c w tanf tb hv ht hb (.var "tOff") (w "tOff")
     (fun f k b lo hi ↦ valN_var _ _ _ _ _ (by
@@ -315,20 +309,20 @@ theorem half_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → N
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : SProp'.holds l3Defs (tabFuel F v) c draftHA.requires) :
+    (hr : SProp'.holds l3Defs (rowFuel F v) c draftHA.requires) :
     0 < v "W3b" ∧ ∀ k2 < v "W3b", TripFacts v tanf tb k2 := by
   rw [ha_requires] at hr
   obtain ⟨h0, hblk, htab⟩ := hr
-  have vW := valN_var l3Defs (tabFuel F v) c "W3b" (v "W3b") (hv "W3b")
+  have vW := valN_var l3Defs (rowFuel F v) c "W3b" (v "W3b") (hv "W3b")
   have hW : 0 < v "W3b" := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vW h0
   refine ⟨hW, fun k2 hk2 ↦ ?_⟩
   rw [allLt_iff_de _ _ _ _ _ _ _ vW] at hblk htab
   have hvk := k2_values c v hv k2
-  have hblk' := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (tabFuel F v)
+  have hblk' := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (rowFuel F v)
     _ blockBody_calls _).mpr (hblk k2 hk2)
-  have htab' := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (tabFuel F v)
+  have htab' := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (rowFuel F v)
     _ tripTables_calls _).mpr (htab k2 hk2)
-  have hreq := block_req (tabFuel F v) (c.withVar "k2" (k2 : ℂ)) (withK2 v k2) hvk false
+  have hreq := block_req (rowFuel F v) (c.withVar "k2" (k2 : ℂ)) (withK2 v k2) hvk false
     (.var "cb") (v "cb") (valN_var _ _ _ _ _ (by simpa [withK2] using hvk "cb")) k2
     (by simpa [withK2] using hk2) (by simp [withK2]) v rfl
     (fun s h1 h2 ↦ by simp [withK2]) hblk'
@@ -371,12 +365,12 @@ theorem half_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → N
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
         rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this) f)).mp
       (by
-        have hf : tabFuel F v = tabFuel F (withK2 v k2) := rfl
+        have hf : rowFuel F v = rowFuel F (withK2 v k2) := rfl
         rw [← hf]; exact htA)
     intro addr ha
     simpa [withK2] using hi addr (by simpa [withK2] using ha)
-  · have hf : tabFuel F v = (F + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
-        (2 ^ (2 * v "w3")) + 2) + 1 := by unfold tabFuel; omega
+  · have hf : rowFuel F v = (F + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
+        (2 ^ (2 * v "w3")) + 2) + 1 := by unfold rowFuel; omega
     rw [hf] at hvA
     have hi := (ventLaw_iff _ (c.withVar "k2" (k2 : ℂ)) (withK2 v k2) tanf tb hvk
       (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)

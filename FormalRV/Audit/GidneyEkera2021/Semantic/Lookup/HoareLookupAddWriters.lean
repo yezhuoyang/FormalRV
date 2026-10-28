@@ -174,7 +174,7 @@ theorem rangeZero_at (de : DefEnv) (fuel : Nat) (c : Ctx)
   simp only [basisOf, wires_range_q de fuel c lo hi l h hl hh]
   by_cases hq : l ≤ q ∧ q < h
   · rw [if_pos hq]
-    apply foldl_setAtC_mem
+    apply foldl_setAtBit_mem
     simp only [strideWires, List.mem_map, List.mem_range]
     exact ⟨q - l, by omega, by omega⟩
   · rw [if_neg hq]

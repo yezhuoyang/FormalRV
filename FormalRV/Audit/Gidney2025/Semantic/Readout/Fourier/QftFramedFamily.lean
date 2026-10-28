@@ -22,7 +22,7 @@ open Matrix FormalRV.Framework
 open HoareQftMeasureState (Inst Geo lab dataW kickWord a bitN ω P P_split lab_data_lo
   testBit_low_top testBit_top)
 open HoareQftMeasureSteps (amp preAmp nrm amp_split amp_succ shift_sum)
-open HoareQftStageContract (sqrt_two_ne_zero sqrt_two_mul_self)
+open HoareQftStageContract (sqrt_two_ne_zero)
 open QftStageFramed (om om_zero om_one_zero om_one_one)
 
 /-! ### The readout word as a parameter -/
@@ -150,7 +150,7 @@ theorem bit_labZ (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (m z x k : Nat)
 theorem sq2_comb (c : ℂ) :
     c * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) + c * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) =
       ((Real.sqrt 2 : ℝ) : ℂ) * c := by
-  have h2 := sqrt_two_mul_self
+  have h2 := sqrt2_mul_sqrt2
   have hne := sqrt_two_ne_zero
   calc c * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) + c * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) =
         c * (2 * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹) := by ring

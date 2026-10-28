@@ -177,8 +177,8 @@ theorem posGet_value (F : Nat) (c : Ctx) (Ne Ze Be Se Le Te : SExpr) (n z pb ps 
         (vr _ _ (lk_ne _ (by decide) rfl) _)
         (posWire_valueN F _ _ _ _ _ _ pb ps sl ss i hsl (vr _ _ (lk_ne _ (by decide) rfl) _)
           (vr _ _ (lk_ne _ (by decide) rfl) _) (vr _ _ (lk_ne _ (by decide) rfl) _)
-          (vr _ _ (lk_ne _ (by decide) rfl) _) (vr _ _ (lk_top _ _ _) _)))
-      (valN_pow _ _ _ _ _ 2 i (valN_lit _ _ _ _) (vr _ _ (lk_top _ _ _) _))
+          (vr _ _ (lk_ne _ (by decide) rfl) _) (vr _ _ (lookupVar_withVar_shadows _ _ _) _)))
+      (valN_pow _ _ _ _ _ 2 i (valN_lit _ _ _ _) (vr _ _ (lookupVar_withVar_shadows _ _ _) _))
   · unfold posGetN maskN
     congr 2
     apply List.map_congr_left

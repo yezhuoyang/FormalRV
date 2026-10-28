@@ -191,9 +191,6 @@ theorem lookupPP_params :
     (GadgetEnv.find gGadgets "lookupPP").map (·.params)
       = some ["a", "W", "addrBase", "ppBase", "posBase", "posStride", "tOff", "cb"] := rfl
 
-/-- both calls carry the IDENTITY placement, so `elab_call_idM` is the arm that fires. -/
-theorem lookupPP_maps_are_identity : (MapExpr.gen (GExpr.var "#i")).isId = true := rfl
-
 /-- inlining `powerProduct` replaces its three parameters by LITERALS. -/
 theorem pp_substE (A AB PB : Nat) :
     (ppLoopE (.var "k") (.var "addrBase") (.var "ppBase")).substE
@@ -285,7 +282,7 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
   refine toBaseCom_seq_some aenv dim env 0 _ _ _ _ ?_ ?_
   · -- STAGE 1: `powerProduct(a, addrBase, ppBase) @ id()`
     rw [FormalRV.QParam.elab_call_idM gGadgets aenv (gf + 10) env hdpp
-        [GExpr.lit a, GExpr.lit addrBase, GExpr.lit ppBase] lookupPP_maps_are_identity,
+        [GExpr.lit a, GExpr.lit addrBase, GExpr.lit ppBase] MapExpr.idm_isId,
       hppBody, hppParams]
     show (elabAt gGadgets aenv (gf + 10) env
         ((ppLoopE (.var "k") (.var "addrBase") (.var "ppBase")).substE
@@ -307,7 +304,7 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
     · -- STAGE 3: `powerProductRelease(a, addrBase, ppBase, cb) @ id()`
       rw [FormalRV.QParam.elab_call_idM gGadgets aenv (gf + 9) env hdrl
           [GExpr.lit a, GExpr.lit addrBase, GExpr.lit ppBase, GExpr.lit cb]
-          lookupPP_maps_are_identity, hrlBody, hrlParams]
+          MapExpr.idm_isId, hrlBody, hrlParams]
       show (elabAt gGadgets aenv (gf + 9) env
           ((FormalRV.Audit.Gidney2025.PPRelease.ppRelBody
               (.var "k") (.var "addrBase") (.var "ppBase") (.var "cb")).substE
@@ -324,7 +321,6 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
 
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.lookupPP_is_the_parse
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.lookupPP_params
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.lookupPP_maps_are_identity
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.pp_substE
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.pprel_substE
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.lookupPP_call_lower

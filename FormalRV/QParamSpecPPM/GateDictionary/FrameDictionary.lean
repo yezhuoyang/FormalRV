@@ -49,10 +49,10 @@ theorem pauliCom_channel (dim q : Nat) (k : PKind) (ρ : DensityMat dim) :
     c_eval (pauliCom dim q k) ρ =
       pad_u dim q (pauliMatrix k) * ρ * (pad_u dim q (pauliMatrix k))ᴴ := by
   cases k with
-  | x => simp only [pauliCom, c_eval_embedU_eq, uc_eval_X_eq, pauliMatrix]
-  | z => simp only [pauliCom, c_eval_embedU_eq, uc_eval_Rz_lit0, pauliMatrix]
+  | x => simp only [pauliCom, BaseCom.c_eval_embedU, uc_eval_X_eq, pauliMatrix]
+  | z => simp only [pauliCom, BaseCom.c_eval_embedU, uc_eval_Rz_lit0, pauliMatrix]
   | y =>
-    simp only [pauliCom, c_eval_useq, c_eval_embedU_eq, uc_eval_X_eq,
+    simp only [pauliCom, c_eval_useq, BaseCom.c_eval_embedU, uc_eval_X_eq,
       uc_eval_Rz_lit0, pauliMatrix]
     rw [show pad_u dim q σx * (pad_u dim q σz * ρ * (pad_u dim q σz)ᴴ) *
         (pad_u dim q σx)ᴴ = (pad_u dim q σx * pad_u dim q σz) * ρ *

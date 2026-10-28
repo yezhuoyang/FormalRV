@@ -24,28 +24,6 @@ Five additional theorems that promote `conditionalAddConstGate` from a
 register restored to zero, carry register cleared, flag preserved,
 gate WellTyped in an enlarged dimension, and a bundled `_clean` form. -/
 
-/-- **WellTyped monotonicity**: `WellTyped` is preserved under dimension
-enlargement.  Generic helper, applies to any `Gate`. -/
-theorem Gate.WellTyped.mono {dim dim' : Nat} {g : Gate}
-    (h : Gate.WellTyped dim g) (h_le : dim ≤ dim') :
-    Gate.WellTyped dim' g := by
-  induction g with
-  | I =>
-      show 0 < dim'
-      have : 0 < dim := h; omega
-  | X q =>
-      show q < dim'
-      have : q < dim := h; omega
-  | CX a b =>
-      obtain ⟨_, _, hab⟩ := h
-      exact ⟨by omega, by omega, hab⟩
-  | CCX a b c =>
-      obtain ⟨_, _, _, hab, hac, hbc⟩ := h
-      exact ⟨by omega, by omega, by omega, hab, hac, hbc⟩
-  | seq g₁ g₂ ih₁ ih₂ =>
-      obtain ⟨hwt₁, hwt₂⟩ := h
-      exact ⟨ih₁ hwt₁, ih₂ hwt₂⟩
-
 /-- `prepareMaskedConstRead` is `WellTyped` in dimension `flagIdx + 1`
 whenever the flag is placed above the adder's working register. -/
 theorem prepareMaskedConstRead_wellTyped
@@ -283,9 +261,9 @@ theorem prepareConstRead_yields_input_F
   · obtain ⟨j, hj, h_kj⟩ := h_k_read
     rw [h_kj]
     rw [prepareConstRead_at_read_idx bits c _ j hj]
-    rw [adder_input_F_at_read_idx_eq bits 0 x j hj]
+    rw [adder_input_F_at_read_idx bits 0 x j hj]
     rw [Nat.zero_testBit, Bool.false_xor]
-    rw [adder_input_F_at_read_idx_eq bits c x j hj]
+    rw [adder_input_F_at_read_idx bits c x j hj]
   · have h_k_read' : ∀ j, j < bits → k ≠ read_idx j := by
       intro j hj h_eq; exact h_k_read ⟨j, hj, h_eq⟩
     rw [prepareConstRead_preserves_outside bits c _ k h_k_read']
@@ -414,14 +392,6 @@ theorem subConstPow2WideSpec_high_bit_bounded_sum_of_le
   rw [h_eq]
   exact Nat.testBit_lt_two_pow (by omega)
 
-/-- Generalized underflow high-bit lemma for `s < N` and `N ≤ 2^bits`.
-Identical to `subConstPow2WideSpec_high_bit_of_lt`, restated here as a
-named entry point for the post-add-step comparison flag. -/
-theorem subConstPow2WideSpec_high_bit_bounded_sum_of_lt
-    (bits N s : Nat) (hN : N ≤ 2^bits) (hlt : s < N) :
-    (subConstPow2WideSpec bits N s).testBit bits = true :=
-  subConstPow2WideSpec_high_bit_of_lt bits N s hN hlt
-
 /-- **Generalized main high-bit theorem** for the widened subtraction
 under `s < 2*N`.  After the first add-step of the modular-adder
 pipeline, the intermediate sum is bounded by `2*N` (not `2^bits`),
@@ -431,7 +401,7 @@ theorem subConstPow2WideSpec_high_bit_bounded_sum
     (subConstPow2WideSpec bits N s).testBit bits = decide (s < N) := by
   by_cases h : s < N
   · rw [decide_eq_true h]
-    exact subConstPow2WideSpec_high_bit_bounded_sum_of_lt bits N s hN h
+    exact subConstPow2WideSpec_high_bit_of_lt bits N s hN h
   · rw [decide_eq_false (by omega)]
     exact subConstPow2WideSpec_high_bit_bounded_sum_of_le bits N s hN (by omega) hs
 

@@ -25,7 +25,7 @@ open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareCompareCoherent
 open HoareCompareSweep (comparisonPhase)
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 open HoareCascadeConsume (superOf_congr_on)
 open ResourceProof (gDefs gCmpReq)
 
@@ -93,7 +93,7 @@ theorem prepared_family (phased : Bool) (F : Nat) (c : Ctx) (dim off n cb : Nat)
     (fun p ↦ basisOf gDefs (F + 1) (contextI cc p)
       (if phased then output else input) (fun _ ↦ false)) canon hcan
     (fun i hi ↦ member_value phased (F + 1) cc dim off n cb hv' h _ (hcan i hi))]
-  exact superOf_congr_amp dim _ _ _ _
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp dim _ _ _ _
     (fun p hp ↦ coeff_fiber c dim n phased S α canon hcan p hp)
 
 theorem row_on_family (F : Nat) (c : Ctx) (dim off n cb : Nat)

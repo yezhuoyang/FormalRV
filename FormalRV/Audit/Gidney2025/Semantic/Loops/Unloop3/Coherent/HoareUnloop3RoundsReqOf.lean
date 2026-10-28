@@ -293,7 +293,7 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
     exact blockU_of fl _ v u2 tanf tb (u2_values ck v hv u2) (N.trips u2 hu2)
   -- the prime
   have hfl2 : fl = (fl - 3) + 3 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hpv : SExpr.evalF l3Defs fl ck (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), show fl = (fl - 2) + 2 by omega]
     exact pAt_app_value _ ck (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
@@ -330,7 +330,7 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
           AnfFold.anfFuel (2 * bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "w3")
             (bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "ell" + 1)
             (2 ^ (2 * bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "w3")) + 9 := by
-        simp only [hfl, roundFuel, tabFuel, bindValues, withU2]; simp; omega
+        simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, bindValues, withU2]; simp; omega
       rw [hf]
       exact roundVal_write _ _ _ tanf hk2
         (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hTa
@@ -341,7 +341,7 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
       have hvk := k2_values _ (withU2 v u2) hvu k2
       refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed fl
         _ tripTables_calls _).mp ?_
-      have hf : fl = tabFuel (F + 2 * v "W3b" + 9) (withK2 (withU2 v u2) k2) := rfl
+      have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) (withK2 (withU2 v u2) k2) := rfl
       rw [hf]
       obtain ⟨r1, r2, r3, r4⟩ := Tr.num.tabs k2 hk2
       exact tripTables_of _ _ (withK2 (withU2 v u2) k2) tanf tb hvk

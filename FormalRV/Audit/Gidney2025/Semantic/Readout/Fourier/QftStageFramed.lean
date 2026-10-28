@@ -28,8 +28,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open ResourceProof (gDefs)
-open HoareReadoutContracts (evalF_div_any)
-open HoareQftMeasureValues (evalF_sqrt evalF_omega)
+open HoareQftMeasureValues (evalF_omega)
 open ScatterBandFramed (spectBand spect)
 open HoareQftStageContract (RowCtx names Geometry stageWire recordWire recordSlot stageCom
   stage_wires record_wires slot_wires geometry_of_requires sqrt_two_ne_zero)
@@ -88,11 +87,6 @@ noncomputable def uvec (dim q mb : Nat) (a : Nat → ℂ) (m : Nat) :
     Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   ∑ z ∈ Finset.range (2 ^ dim), a (z + 2 ^ dim * m) • f_to_vec dim (outLab dim q mb z (m.testBit 0))
 
-theorem writeBits_one (q x : Nat) (f : BasisFn) :
-    writeBits [q] x f = update f q (x.testBit 0) := by
-  show setAt f q (x.testBit 0) = _
-  exact setAt_eq_update _ _ _
-
 theorem spect_wires (F : Nat) {v : String → Nat} {c : Ctx} (hc : RowCtx v c) :
     spectBand.wires gDefs F c = List.range (v "dim") := by
   rw [spectBand, wires_range_q gDefs F c _ _ 0 (v "dim") (valN_lit _ _ _ _)
@@ -134,7 +128,7 @@ theorem amp_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (z s x
   have h2 : SExpr.evalF gDefs F c (.lit 2) = ((2 : Nat) : ℂ) := valN_lit _ _ _ _
   have h2' : ((2 : Nat) : ℂ) ≠ 0 := by norm_num
   rw [ampIn, evalF_div_any, evalF_mul_any, evalF_amp, idx_val F v c hc "s" z s hz hs,
-    evalF_omega, hsx, h2, if_neg h2', evalF_sqrt, h2, om]
+    evalF_omega, hsx, h2, if_neg h2', evalF_sqrt_any, h2, om]
   norm_num
 
 theorem vec_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
@@ -243,7 +237,7 @@ theorem had_pair (dim q : Nat) (hq : q < dim) (g : BasisFn) (s : Nat) (hs : s < 
   have t0 : Nat.testBit 0 0 = false := rfl
   have t1 : Nat.testBit 1 0 = true := rfl
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Matrix.mul_add,
-    Matrix.mul_smul, FormalRV.QParam.Ex1.uc_eval_H_eq_pad, f_to_vec_H_proved dim q hq,
+    Matrix.mul_smul, uc_eval_H_eq, f_to_vec_H_proved dim q hq,
     update_eq, update_idem, t0, t1]
   interval_cases s
   · simp only [om_zero, t0, smul_add, smul_smul, Bool.false_eq_true, if_false, if_true]

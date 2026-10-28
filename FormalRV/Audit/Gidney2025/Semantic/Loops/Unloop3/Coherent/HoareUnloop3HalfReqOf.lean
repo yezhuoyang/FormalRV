@@ -161,13 +161,13 @@ theorem tripTables_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat �
     (hb : ∀ n, ck.lookupArr "Tbar" n = (tb n : ℂ)) (k2 : Nat) (hk2v : w "k2" = k2)
     (hk2 : k2 < w "W3b") (hj : 2 ≤ w "W3a" - 1 - w "u2") (hmod : w "modulus" ≤ 2 ^ w "ell")
     (h : TabsAt w tanf tb k2) :
-    SProp'.holds gDefs (tabFuel F w) ck tripTables := by
-  have hm : SProp'.holds gDefs (tabFuel F w) ck modLe :=
+    SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck tripTables := by
+  have hm : SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck modLe :=
     holds_le _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "modulus"))
       (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hw "ell"))) hmod
   have tab (high : Bool) (T : Nat) (hT : T = HoareUnloop3HalfLowering.trip w high k2 "tOff")
       (hn : TabNum w tanf T) :
-      SProp'.holds gDefs (tabFuel F w) ck (tabAddr (if high then tripTEB else tripTEA)) :=
+      SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck (tabAddr (if high then tripTEB else tripTEA)) :=
     (tabAddr_iff F ck w tanf hw ht hmod _ T (fun f a ↦ by
       rw [hT]
       exact tripTE_value high f _ w k2 (fun s hs ↦ by
@@ -177,9 +177,9 @@ theorem tripTables_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat �
         hk2v hk2 hj)).mpr hn
   have vent (high : Bool) (T : Nat) (hT : T = HoareUnloop3HalfLowering.trip w high k2 "tOff")
       (hn : VentNum w tanf tb T) :
-      SProp'.holds gDefs (tabFuel F w) ck (ventLaw (if high then tripTEB else tripTEA)) := by
-    have hf : tabFuel F w = (F + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1)
-        (2 ^ (2 * w "w3")) + 2) + 1 := by unfold tabFuel; omega
+      SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck (ventLaw (if high then tripTEB else tripTEA)) := by
+    have hf : FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w = (F + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1)
+        (2 ^ (2 * w "w3")) + 2) + 1 := by unfold FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
     rw [hf]
     exact (ventLaw_iff _ ck w tanf tb hw ht hb _ T (fun f k b lo hi ↦ by
       rw [hT]
@@ -211,18 +211,18 @@ theorem halfReq_of (high : Bool) (F : Nat) (c : Ctx) (v : String → Nat) (tanf 
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hW : 0 < v "W3b")
     (hreq : ∀ k2 < v "W3b", StepReq (trip v high k2))
     (htab : ∀ k2 < v "W3b", TabsAt v tanf tb k2) (hmod : v "modulus" ≤ 2 ^ v "ell") :
-    SProp'.holds l3Defs (tabFuel F v) c
+    SProp'.holds l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c
       (if high then draftHB.requires else draftHA.requires) := by
-  have body : SProp'.holds l3Defs (tabFuel F v) c
+  have body : SProp'.holds l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c
       (.and (.cmp .lt (.lit 0) (.var "W3b"))
         (.and (.allLt "k2" (.var "W3b") (blockBody high (.var "cb")))
           (.allLt "k2" (.var "W3b") tripTables))) := by
-    have vW := valN_var l3Defs (tabFuel F v) c "W3b" (v "W3b") (hv "W3b")
+    have vW := valN_var l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c "W3b" (v "W3b") (hv "W3b")
     refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vW hW, ?_, ?_⟩
     · rw [allLt_iff_de _ _ _ _ _ _ _ vW]
       intro k2 hk2
       have hvk := k2_values c v hv k2
-      refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (tabFuel F v)
+      refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v)
         _ ?_ _).mp ?_
       · cases high
         · exact blockBody_calls
@@ -233,7 +233,7 @@ theorem halfReq_of (high : Bool) (F : Nat) (c : Ctx) (v : String → Nat) (tanf 
       intro k2 hk2
       have hvk := k2_values c v hv k2
       have hj : 2 ≤ v "W3a" - 1 - v "u2" := (hreq 0 (by omega)).j2
-      refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (tabFuel F v)
+      refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v)
         _ tripTables_calls _).mp ?_
       have h := htab k2 hk2
       exact tripTables_of F _ (withK2 v k2) tanf tb hvk

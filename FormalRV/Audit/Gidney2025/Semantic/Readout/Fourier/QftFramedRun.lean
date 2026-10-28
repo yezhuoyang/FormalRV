@@ -29,7 +29,7 @@ open HoareQftMeasureSteps (kickFold_rest)
 open HoareAddNoCarryLabels (addAct)
 open HoareAddNoCarryChain (recsD mem_recsD)
 open HoareLoop3Coherent (BrInv keyL)
-open HoareLoop1Coherent (trunc trunc_lt brInv_congr brInv_start AdderAdm)
+open HoareLoop1Coherent (trunc trunc_lt brInv_start AdderAdm)
 
 /-! ### The unit with abstract callee commands -/
 
@@ -192,7 +192,7 @@ theorem run (Ca Cs : Nat → BaseCom Q.dim)
   have hst := brInv_start (dim := Q.dim) [] (SS Q 0) (pamp Q α 0 0) (clab Q 0 0) rho hpos
     (by rw [h0])
   have I00 : BrInv (Wr Q 0) [] (SS Q 0) (pamp Q α 0) (clab Q 0) rho :=
-    brInv_congr (W := Wr Q 0) hst (fun w hw ↦ absurd hw List.not_mem_nil)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (W := Wr Q 0) hst (fun w hw ↦ absurd hw List.not_mem_nil)
       (fun m hm x _ ↦ by
         have : m = 0 := by simpa [Wr] using hm
         subst this; rfl)

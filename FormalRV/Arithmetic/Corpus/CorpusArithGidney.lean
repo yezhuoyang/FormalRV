@@ -463,7 +463,7 @@ theorem gidFinalCx_correct (F : Nat) (c : Ctx) (dim N : Nat)
     specTriple gidFinalCxReq gidDefs (F + (N+1)) c dim
       (gateCom dim (gidney_final_cx_cascade N)) := by
   have hwt : Gate.WellTyped dim (gidney_final_cx_cascade N) :=
-    gate_wellTyped_mono (gidney_final_cx_cascade_wellTyped N N (le_refl N))
+    Gate.WellTyped.mono (gidney_final_cx_cascade_wellTyped N N (le_refl N))
       (by unfold adder_n_qubits; omega)
   refine specTriple_of_gate_transplant gidFinalCxReq gidDefs (F + (N+1)) c dim
     (gidney_final_cx_cascade N) _ _
@@ -1118,23 +1118,6 @@ The legacy `..._reverse_patched` cascade PREPENDS (`| n+2 => seq (int (n+1)) (pr
 `downGate` accumulates left with a seed.  Those are different TERMS applying the same cells in the
 same TIME ORDER, so the bridge is again at `applyNat`, not at `gateCom`. -/
 
-/-- the SEED comes out front.  This is what makes a `downGate` induction possible at all:
-    the recursion changes the seed, so the seed has to be generalised before it can be peeled. -/
-theorem applyNat_downGate_seed (gt : Nat → Gate) : ∀ (n : Nat) (seed : Gate) (f : BasisFn),
-    Gate.applyNat (downGate gt seed n) f
-      = Gate.applyNat (downGate gt Gate.I n) (Gate.applyNat seed f) := by
-  intro n
-  induction n with
-  | zero => intro seed f; rfl
-  | succ m ih =>
-      intro seed f
-      -- BOTH sides carry a `downGate _ _ (m+1)`; the `show` peels BOTH before either `ih`
-      --   fires, otherwise the second rewrite has nothing to match on the right.
-      show Gate.applyNat (downGate gt (Gate.seq seed (gt m)) m) f
-         = Gate.applyNat (downGate gt (Gate.seq Gate.I (gt m)) m) (Gate.applyNat seed f)
-      rw [ih (Gate.seq seed (gt m)) f, ih (Gate.seq Gate.I (gt m)) (Gate.applyNat seed f)]
-      rfl
-
 /-! ### the reverse cells, parse-side -/
 
 def gidFirstRevG : Gate :=
@@ -1372,7 +1355,7 @@ theorem gidFullG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
 
 theorem gidFinalCx_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) :
     Gate.WellTyped dim (gidney_final_cx_cascade N) :=
-  gate_wellTyped_mono (gidney_final_cx_cascade_wellTyped N N (le_refl N))
+  Gate.WellTyped.mono (gidney_final_cx_cascade_wellTyped N N (le_refl N))
     (by unfold adder_n_qubits; omega)
 
 theorem gidPropRevCellG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (k : Nat) (hk : k < N - 1) :
@@ -1436,13 +1419,6 @@ abbrev gidTargetBand : Band :=
 abbrev gidCarryBand : Band :=
   Band.strided Space.q (.lit 2) (SExpr.add (SExpr.mul (.lit 3) (.var "n")) (.lit 2)) (.lit 3)
 
-theorem mem_strideWires_iff (a st n w : Nat) :
-    w ∈ strideWires a st n ↔ ∃ j, j < n ∧ w = a + st * j := by
-  simp only [strideWires, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-
 set_option maxHeartbeats 1000000 in
 theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
     (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ))
@@ -1459,8 +1435,8 @@ theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
   funext w
   -- the CARRY band first: it is the outermost write.
   by_cases hc : w ∈ strideWires 2 3 N
-  · rw [foldl_setAtC_mem false _ _ w hc]
-    obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 2 3 N w).mp hc
+  · rw [foldl_setAtBit_mem false _ _ w hc]
+    obtain ⟨j, hj, rfl⟩ := (mem_strideWires 2 3 N w).mp hc
     show false = adder_input_F N ja jb (2 + 3 * j)
     have hm : (2 + 3 * j) % 3 = 2 := by omega
     show false = (match (2 + 3*j) % 3 with | 0 => _ | 1 => _ | _ => false)
@@ -1469,7 +1445,7 @@ theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
         (fun q hq hqw => hc (hqw ▸ hq))]
     -- then the TARGET band, then the READ band.
     by_cases ht : w ∈ strideWires 1 3 N
-    · obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 1 3 N w).mp ht
+    · obtain ⟨j, hj, rfl⟩ := (mem_strideWires 1 3 N w).mp ht
       rw [writeBits_stride_at 1 3 jb (by omega) N _ j hj]
       show Nat.testBit jb j = adder_input_F N ja jb (1 + 3 * j)
       have hm : (1 + 3 * j) % 3 = 1 := by omega
@@ -1481,9 +1457,9 @@ theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
       rw [hm, hd, decide_eq_true hj]
       rfl
     · rw [writeBits_stride_off 1 3 jb N _ w
-          (fun i hi hiw => ht ((mem_strideWires_iff 1 3 N w).mpr ⟨i, hi, hiw⟩))]
+          (fun i hi hiw => ht ((mem_strideWires 1 3 N w).mpr ⟨i, hi, hiw⟩))]
       by_cases hr : w ∈ strideWires 0 3 N
-      · obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 0 3 N w).mp hr
+      · obtain ⟨j, hj, rfl⟩ := (mem_strideWires 0 3 N w).mp hr
         rw [writeBits_stride_at 0 3 ja (by omega) N _ j hj]
         show Nat.testBit ja j = adder_input_F N ja jb (0 + 3 * j)
         have hm : (0 + 3 * j) % 3 = 0 := by omega
@@ -1495,16 +1471,16 @@ theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
         rw [hm, hd, decide_eq_true hj]
         rfl
       · rw [writeBits_stride_off 0 3 ja N _ w
-            (fun i hi hiw => hr ((mem_strideWires_iff 0 3 N w).mpr ⟨i, hi, hiw⟩))]
+            (fun i hi hiw => hr ((mem_strideWires 0 3 N w).mpr ⟨i, hi, hiw⟩))]
         -- OFF EVERY BAND.  The three bands tile `[0, 3N)`, so `w` is at or above it.
         show false = adder_input_F N ja jb w
         have hw : ¬ (w / 3 < N) := by
           intro hlt
           have h3 : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2 := by omega
           rcases h3 with h | h | h
-          · exact hr ((mem_strideWires_iff 0 3 N w).mpr ⟨w / 3, hlt, by omega⟩)
-          · exact ht ((mem_strideWires_iff 1 3 N w).mpr ⟨w / 3, hlt, by omega⟩)
-          · exact hc ((mem_strideWires_iff 2 3 N w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact hr ((mem_strideWires 0 3 N w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact ht ((mem_strideWires 1 3 N w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact hc ((mem_strideWires 2 3 N w).mpr ⟨w / 3, hlt, by omega⟩)
         show _ = (match w % 3 with
                   | 0 => decide (w/3 < N) && ja.testBit (w/3)
                   | 1 => decide (w/3 < N) && jb.testBit (w/3)

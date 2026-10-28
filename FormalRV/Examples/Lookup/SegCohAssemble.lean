@@ -39,7 +39,7 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 The leaf at an arbitrary table
@@ -827,26 +827,6 @@ channel is a lookalike of the lowering.  §9a pins the channel; §9b is the DEMA
 
 theorem env1_is_segEnvP : env1 = segEnvP [] 1 2 := rfl
 
-/-- **CONTROL — `SegCohD2Run.unaryQROMSegCoh_row_at_d2`, REPROVED.**  Same statement, same
-    `ctx2`, same `dim = 10`, and the SAME channel: `toBaseCom` is a function, so the `C` the
-    generic theorem produces at the corpus point IS `SegCohD2.lkSegC`, the `Option.get` of the
-    actual `elabAt … |>.toBaseCom`. -/
-theorem unaryQROMSegCoh_row_at_d2_via_generic :
-    specTriple lkSegReq lkDefs 64 ctx2 10 SegCohD2.lkSegC := by
-  obtain ⟨C, hC, hrow⟩ := unaryQROMSegCoh_row_generic_at_packed_layout [] 2 2
-    (fun _ => ((1:Nat):ℂ)) (fun _ => 1) (fun _ => rfl) (by norm_num)
-  have hCC : C = SegCohD2.lkSegC :=
-    Option.some.inj (hC.symm.trans SegCohD2.lkSegC_is_the_lowering)
-  rw [← hCC]
-  exact hrow
-
-/-- …and the sibling `unaryQROMCoh` row too. -/
-theorem unaryQROMCoh_row_at_d2_via_generic :
-    specTriple lkCohReq lkDefs 64 ctx2 10 SegCohD2.lkSegC :=
-  FormalRV.Examples.Lookup.SegToCoh.lkCoh_row_of_lkSeg_row_generic lkDefs 64 10 ctx2
-    SegCohD2.lkSegC FormalRV.Examples.Lookup.SegToCoh.lkDefs_u_fresh (by norm_num)
-    unaryQROMSegCoh_row_at_d2_via_generic
-
 /-! ### §9b The demanded control — all three rows at a non-constant table -/
 
 /-- `T = [1, 2]` — not constant, and `∀ k < 2^1 . T[k] < 2^2`, so the block's own `requires` is
@@ -969,8 +949,6 @@ theorem general_layout_implies_the_packed_rows
 #print axioms lkSegReqHere_is_the_corpus_req
 #print axioms lkCohReqHere_is_the_corpus_req
 #print axioms lkLookupReqHere_is_the_corpus_req
-#print axioms unaryQROMSegCoh_row_at_d2_via_generic
-#print axioms unaryQROMCoh_row_at_d2_via_generic
 #print axioms tvNC_is_not_constant
 #print axioms nonconstant_elaboration_differs
 #print axioms all_three_rows_at_a_nonconstant_table

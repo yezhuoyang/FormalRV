@@ -71,7 +71,7 @@ theorem in_density :
   have N := unit_num F c v hv hr
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
   rw [ofam_vector _ c v hv oIn oIn_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   rw [L0_eq TB v N hp x]
   exact in_basis _ c TB v hv hT N x (by have := fuel_room F c v hv hr; omega) ((mem_OS v x).mp hx).1
 
@@ -84,7 +84,7 @@ theorem out_density :
   have N := unit_num F c v hv hr
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
   rw [ofam_vector _ c v hv oOut oOut_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact out_basis _ c TB v hv hT (by omega) N x (fuel_room F c v hv hr) ((mem_OS v x).mp hx).1
     (op_trunc_pos _ (unitFuel_two F v) c v hv hr)
 

@@ -20,7 +20,6 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)
-open HoareLoop1Contract (mem_stride1 mem_stride3)
 open OnePrimeFramed (e3D e3f2 e3f1 eM zs clr clr3 core cwE pW)
 
 /-- a member's amplitude -/

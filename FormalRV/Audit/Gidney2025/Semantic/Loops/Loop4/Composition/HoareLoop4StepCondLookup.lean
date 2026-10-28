@@ -29,7 +29,7 @@ open ResourceProof (gDefs)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open HoareUnloop3StepCells (recordProj)
@@ -316,7 +316,7 @@ theorem lookup2_after_addback (F : Nat) (c : Ctx) (v : String → Nat) (h : Layo
     simpa only [I, cf, lf, lg, g, kappa, phase, outLabel, rho, b, f, beta, rv, outputTable,
       C, headCmd, Fintype.sum_prod_type, Matrix.conjTranspose_smul, Matrix.smul_mul,
       Matrix.mul_smul, FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf,
-      FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul, mul_assoc] using hrow
+      forgetRest_smul, smul_smul, mul_assoc] using hrow
   have he : forgetRest (v "dim") rs sigma =
       forgetRest (v "dim") rs (∑ x ∈ (Finset.univ : Finset I),
         cf x • outerOf (v "dim") (lf x) (lg x)) := by

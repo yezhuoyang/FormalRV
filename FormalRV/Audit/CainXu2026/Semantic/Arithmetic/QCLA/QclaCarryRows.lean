@@ -30,7 +30,7 @@ open FormalRV.Audit.CainXu2026.QclaPLevelRow
 open FormalRV.Audit.CainXu2026.QclaPRoundsRow (RoundsCtx RoundsLayout zero_cells)
 open FormalRV.Audit.CainXu2026.QclaGLevelRow (gTreeBitB_wire0 gTreeBitB_init)
 open FormalRV.Audit.CainXu2026.QclaCLevelRow (lowPowN_ge lowPowN_odd cTreeBitB_wire0
-  cTreeBitB_tree cTreeBitB_final gTreeBitB_at lt_two_pow)
+  cTreeBitB_tree cTreeBitB_final gTreeBitB_at)
 open FormalRV.Audit.CainXu2026.QclaGCRoundsRow (RGCtx)
 
 /-! ## §2 The words at the seams -/
@@ -63,7 +63,7 @@ theorem cTreeWordN_top (n lg p g : Nat) (hhi : n < 2 * 2 ^ lg) :
         have hd' : 2 ^ (lowPowN j n + 1) ∣ j :=
           dvd_trans (Nat.pow_dvd_pow 2 (Nat.succ_le_of_lt hlt)) (two_pow_lowPowN_dvd j lg)
         have hvn' : lowPowN j n + 1 ≤ n := by
-          have := lt_two_pow (lowPowN j n + 1)
+          have := (Nat.lt_two_pow_self (n := (lowPowN j n + 1)))
           have := Nat.le_of_dvd (Nat.pos_of_ne_zero hj0) hd'
           omega
         have := lowPowN_ge j n (lowPowN j n + 1) hvn' hd'

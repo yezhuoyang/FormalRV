@@ -31,7 +31,6 @@ open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4Admission (stepSize)
 open HoareXReadoutInstrument (phase)
-open HoareLoop1Coherent (superOf_congr_amp)
 open ResourceProof (gDefs gCmpReq)
 
 theorem marginal_transport (v : String → Nat) (h : Layout v) (base width : Nat)

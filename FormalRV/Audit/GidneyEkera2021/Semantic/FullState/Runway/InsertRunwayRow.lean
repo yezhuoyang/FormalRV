@@ -201,7 +201,7 @@ theorem ins_Q (F : Nat) (c : Ctx) {dim bits cm gSep p reg add : Nat}
     (fun z d ↦ amp_value _ _ "cm" cm z (lk_ne _ (by decide) ((hc.word (by simp) g z).get "cm" cm))
       (lk_ne _ (by decide) (wordVar c g z)))
     (fun z d ↦ insE_value ((insLk_of (hc.word (by simp) g z)).bind "d" (by simp) _) hgp G.hp F
-      (lk_ne _ (by decide) (wordVar c g z)) (lk_top _ _ _))]
+      (lk_ne _ (by decide) (wordVar c g z)) (lookupVar_withVar_shadows _ _ _))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 
 /-- **`geInsertRunway` FROM ITS THREE CALLS' ROWS.** -/

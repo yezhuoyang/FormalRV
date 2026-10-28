@@ -82,12 +82,12 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
   have hG : tpFuel F w = G + 1 := by
     rw [hGdef]
     unfold tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
-      HoareUnloop3Coherent.tabFuel
+      FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
     omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
     rw [hGdef]
     unfold tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
-      HoareUnloop3Coherent.tabFuel
+      FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
     omega
   have hWm (m : Nat) : recWires (withU2 (bindValues w "rec" m) 0) = W := rfl
   have hWn' (m : Nat) : (recWires (withU2 (bindValues w "rec" m) 0)).Nodup := hWn

@@ -25,7 +25,7 @@ open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4StepCoherent (bands split_geo copyBase)
 open HoareLoop4StepChannel (ventSign)
 open HoareUnloop3StepCells (cascade_congr)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin pair_of_two_family marginal_stage
   meets_invariant supported_of_satCells satCells_of_marginal)
 open LookupPP (ppAct ppAct_bands)

@@ -357,24 +357,6 @@ noncomputable def commandAt (masked : Bool) (dim off W cb d flag : Nat) : BaseCo
     (Com.useq (addNoCarryComAt dim off W cb)
       (gateCom dim (shiftGate off (prepGate masked W d flag))))
 
-theorem superOf_congr {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
-    (F G : ι → Nat → Bool) (h : ∀ i ∈ S, F i = G i) : superOf dim S α F = superOf dim S α G := by
-  unfold superOf
-  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
-  rw [h x hx, h y hy]
-
-theorem superOf_map {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
-    (C : BaseCom dim) (π : (Nat → Bool) → Nat → Bool)
-    (h : ∀ x ∈ S, ∀ y ∈ S,
-      c_eval C (outerOf dim (F x) (F y)) = outerOf dim (π (F x)) (π (F y))) :
-    c_eval C (superOf dim S α F) = superOf dim S α (fun x ↦ π (F x)) := by
-  unfold superOf
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun y hy ↦ ?_)
-  rw [c_eval_smul, h x hx y hy]
-
 theorem gIn_shift_const (off W d : Nat) (P : Nat → Prop)
     (hread : ∀ j, j < W → P (off + 3 * j)) :
     gIn P (shiftGate off (prepareConstRead W d)) := by
@@ -434,7 +416,7 @@ theorem channel {ι : Type} (masked : Bool) (dim off W cb d flag : Nat)
   obtain ⟨J, hJ⟩ : ∃ J, W = J + 2 := ⟨W - 2, by omega⟩
   show c_eval (gateCom dim _) (c_eval (addNoCarryComAt dim off W cb)
     (c_eval (gateCom dim _) _)) = _
-  rw [superOf_map dim S α _ _ (prep masked off W d flag) (fun i _ j _ ↦ hpair _ _)]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α _ _ (prep masked off W d flag) (fun i _ j _ ↦ hpair _ _)]
   have hadd := addNoCarry_superposition dim off J cb (by omega) (by omega) S α
     (fun i ↦ prep masked off W d flag (labIn masked off W cb flag (z i) (s i) (x i)))
     (fun i hi j hj ↦ by
@@ -450,8 +432,8 @@ theorem channel {ι : Type} (masked : Bool) (dim off W cb d flag : Nat)
   rw [show J + 2 = W by omega, show J + 1 = W - 1 by omega, show J = W - 2 by omega] at hadd
   rw [hadd, c_eval_smul, cEval_mix dim _ _ _ _
     (fun w hw ↦ XCov_of_avoids (prep_avoids_records masked dim off W cb flag d h w hw))
-    (superOf_map dim S α _ _ (prep masked off W d flag) (fun i _ j _ ↦ hpair _ _))]
-  rw [superOf_congr dim S α _ _
+    (FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α _ _ (prep masked off W d flag) (fun i _ j _ ↦ hpair _ _))]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim S α _ _
     (fun i hi ↦ channel_label masked dim off W cb flag d (z i) (s i) (x i) h (hs i hi))]
 
 /-! ## §4 The family as a density -/
@@ -686,26 +668,6 @@ theorem output_wires (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
   simp only [output, spectW, Writer.wires, core_wires masked F c dim off W cb d flag hv hW, st,
     outputList, List.append_assoc]
 
-theorem mem_strideWires (a st n q : Nat) :
-    q ∈ strideWires a st n ↔ ∃ j, j < n ∧ q = a + st * j := by
-  simp only [strideWires, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-
-theorem mem_stride1 (a n q : Nat) : q ∈ strideWires a 1 n ↔ a ≤ q ∧ q < a + n := by
-  rw [mem_strideWires]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; omega
-  · intro h; exact ⟨q - a, by omega, by omega⟩
-
-theorem mem_stride3 (a n q : Nat) :
-    q ∈ strideWires a 3 n ↔ a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0 := by
-  rw [mem_strideWires]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; omega
-  · intro h; exact ⟨(q - a) / 3, by omega, by omega⟩
-
 /-- the `assumes` names every wire -/
 theorem input_covers (masked : Bool) (dim off W cb flag : Nat)
     (h : LayoutAt masked dim off W cb flag) (q : Nat) (hq : q < dim) :
@@ -924,8 +886,6 @@ not depend on the placement. -/
 
 export FormalRV.QParamSpec.Hoare (PlacedRow placedRow_iff_block)
 
-theorem recs_length (cb n : Nat) : (recs cb n).length = n := by simp [recs]
-
 /-- the member context at complex binder values (the family's sums iterate `↑j`) -/
 def ctxC (masked : Bool) (c : Ctx) (a b e : ℂ) : Ctx :=
   if masked then ((c.withVar "z" a).withVar "s" b).withVar "x" e
@@ -1041,7 +1001,7 @@ theorem source_channel (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag 
       (contextI_values masked c dim off W cb d flag hv p) h p.1 p.2.1 p.2.2
       (contextI_z masked c p) (contextI_x masked c p) (fun hm ↦ by subst hm; exact contextI_s c p)
       hp.1
-  rw [superOf_congr dim _ _ _ _ hin, superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   exact channel masked dim off W cb d flag h (indices masked dim W) (amplitude masked c dim)
     (fun p ↦ p.1) (fun p ↦ p.2.1) (fun p ↦ p.2.2) (fun p hp ↦ by
       rw [mem_indices] at hp
@@ -1063,7 +1023,7 @@ theorem prepared (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
   have key := forgetRest_normalized_mix dim (recs cb (W - 1)) _
     (records_rest masked F c dim off W cb d flag hv h)
     (PreparedState gDefs F c dim { ket := family masked (output masked) })
-  rw [recs_length] at key
+  rw [FormalRV.Audit.Gidney2025.HoareAddNoCarryCoherent.recs_length] at key
   exact key
 
 /-- the amplitude binder does not touch the numeric values -/

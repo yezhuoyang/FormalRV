@@ -109,7 +109,7 @@ theorem loop_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : G
   refine ⟨_, (List.range ((GExpr.var "n").eval env aenv)).foldl
               (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X k))) Com.cskip,
     loop_lowers aenv dim env ab mb ma,
-    c_equiv_foldl _ _ (fun k => cskip_leaf _) _ _ _ (c_equiv_refl _), ?_⟩
+    c_equiv_foldl _ _ (fun k => BaseCom.c_cskip_useq _) _ _ _ (c_equiv_refl _), ?_⟩
   exact specTriple_congr_fields loop_columns.1.symm loop_columns.2.2.1.symm
     loop_columns.2.2.2.symm
     (loop_correct de fuel _ dim ((GExpr.var "n").eval env aenv)

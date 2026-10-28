@@ -32,7 +32,6 @@ open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.QParam.ExE (comAsc)
 open ResourceProof (gDefs gGadgets)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (superOf_congr)
 open HoareUnloop2StepCoherent (stepRow labS labSOut superOf_product)
 open Unloop2Row (u2Cell u2W u2M gUnloop2_lower)
 open Loop2Arith (unloop2StepNat)
@@ -155,11 +154,11 @@ theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (HoareUnloop2StepCoherent.mem_indices _ _ _).mpr ⟨bitWord_lt _ _, bitWord_lt _ _⟩
   have ef : f_to_vec dim f = f_to_vec dim (labS dlogBase n cb (stepCanon dim dlogBase n f).1
       (stepCanon dim dlogBase n f).2) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦
+    f_to_vec_congr _ _ _ (fun w hw ↦
       (labS_stepCanon dim dlogBase n cb f hf w hw).symm)
   have eg : f_to_vec dim g = f_to_vec dim (labS dlogBase n cb (stepCanon dim dlogBase n g).1
       (stepCanon dim dlogBase n g).2) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦
+    f_to_vec_congr _ _ _ (fun w hw ↦
       (labS_stepCanon dim dlogBase n cb g hg w hw).symm)
   have hm := step_on_members F c dim n cl modulus dlogBase cb hv h _ _ (mem f) (mem g) rs hrs C hB
   simpa only [outerOf, ef, eg] using hm
@@ -357,7 +356,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       (contextI_x0 c p) hp.1]
     unfold labU
     rw [valU_last D cl modulus p.2 hclD]
-  rw [superOf_congr dim _ _ _ _ hin, superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   set B := recs cb (bandOffset (u2W cl) (D - cl)) with hB
   have ht : forgetRest dim B (c_eval (command dim D cl modulus dlogBase cb)
       (superOf dim (indices dim D) (amplitude c dim)

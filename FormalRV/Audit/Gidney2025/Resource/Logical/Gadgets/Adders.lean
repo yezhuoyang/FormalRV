@@ -96,25 +96,6 @@ theorem gBit_app_value (F : Nat) (c : Ctx) (E K : SExpr) (sv i : Nat)
   · simp [Ctx.lookupVar, hE]
   · simp [Ctx.lookupVar, hK]
 
-/-- the LIST form, which is the shape `evalF_sum_nat` hands back. -/
-theorem gListSum_testBit_eq_popCount (s : Nat) : ∀ m,
-    ((List.range m).map (fun j => if s.testBit j then 1 else 0)).sum = popCount s m := by
-  intro m
-  induction m with
-  | zero => simp [popCount]
-  | succ p ih =>
-      rw [List.range_succ, List.map_append, List.sum_append, ih, popCount_succ]
-      simp
-
-/-- **THE BRIDGE** — the circuit rail's `Finset.range` sum IS `QParamEval.popCount`, which is
-    what `prepMaskedP`'s loop produces in §12b.  One induction on `popCount_succ`. -/
-theorem gSum_testBit_eq_popCount (s : Nat) : ∀ m,
-    (∑ k ∈ Finset.range m, (if s.testBit k then 1 else 0)) = popCount s m := by
-  intro m
-  induction m with
-  | zero => simp [popCount]
-  | succ p ih => rw [Finset.sum_range_succ, ih, popCount_succ]
-
 /-- **`popCountBelow(N, A)` READS AS `popCount av nv`.** -/
 theorem gPopCountBelow_app_value (F : Nat) (c : Ctx) (N A : SExpr) (nv av : Nat)
     (hN : SExpr.evalF gDefs (F + 1) c N = ((nv : ℕ) : ℂ))
@@ -144,7 +125,7 @@ theorem gPopCountBelow_app_value (F : Nat) (c : Ctx) (N A : SExpr) (nv av : Nat)
         gBit_app_value F (c1.withVar "i" ((j : ℕ) : ℂ)) (.var "a") (.var "i") av j
           (by rw [evalF_var_any]; exact hshadow "a" _ (by decide) ha1 j)
           (by rw [evalF_var_any]; simp [Ctx.withVar, Ctx.lookupVar])),
-      gListSum_testBit_eq_popCount]
+      FormalRV.QParamSpec.BasisRail.list_sum_testBit_eq_popCount]
 
 /-- A THIRD CONTEXT, for the same reason §8's `gCtxG` was a second: `bits` and `p` are GADGET
     parameters and are not among `gCtx`'s five binds. -/
@@ -270,7 +251,7 @@ theorem gPrepMaskedP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, prepMaskCost, Cost.mk.injEq, gMaskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using gSum_testBit_eq_popCount pv Wv
+  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount pv Wv
 
 theorem gPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (WE dE : GExpr) (m : MapExpr) (hm : m.isId = true) (Wv dv : Nat)
@@ -319,7 +300,7 @@ theorem gPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, prepMaskCost, Cost.mk.injEq, gMaskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using gSum_testBit_eq_popCount dv Wv
+  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount dv Wv
 
 /-- ANTI-VACUITY FOR §12b, AND IT SEPARATES THE THREE POPCOUNTS.  `p = 0 / 5 / 7` at width 4
     gives `0 / 2 / 3` Cliffords — if the walk were blind to the bit test these would collapse. -/

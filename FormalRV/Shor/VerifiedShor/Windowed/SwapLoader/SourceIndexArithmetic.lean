@@ -6,7 +6,7 @@ import FormalRV.Shor.VerifiedShor.Windowed.SwapLoader.LoadedStateEncoding
 This module proves the source-index facts of the windowed SWAP loader (the two data sources of a
 window lie below `bits`, differ from each other and from every position above the data:
 `src0_lt_bits`, `src1_lt_bits`, `src0_ne_src1`, `src0_ne_above`, `src1_ne_above`) and the Boolean
-bridges `testBit_eq_decide` and `nat_to_funbool_eq_testBit`. It proves that the loader installs
+bridges `Nat.testBit_eq_decide_div_mod_eq` and `nat_to_funbool_eq_testBit`. It proves that the loader installs
 window `k`'s bits at `b0Idx k` and `b1Idx k` (`windowedSwapLoadAdapter_read_b0`,
 `windowedSwapLoadAdapter_read_b1`) and clears the data register at the even and odd source positions
 (`windowedSwapLoadAdapter_clears_data_even`, `windowedSwapLoadAdapter_clears_data_odd`), with
@@ -56,24 +56,6 @@ theorem src0_ne_src1 (bits k : Nat)
     (h : 2 * k + 1 < bits) :
     bits - 1 - 2 * k ≠ bits - 1 - (2 * k + 1) := by omega
 
-/-- Boolean bridge: `x.testBit k = decide (x / 2^k % 2 = 1)`. Proved
-by case analysis on the Bool value of `testBit`, using
-`Nat.toNat_testBit` to bridge to the Nat form. -/
-theorem testBit_eq_decide (x k : Nat) :
-    x.testBit k = decide (x / 2^k % 2 = 1) := by
-  have h := Nat.toNat_testBit x k
-  cases hb : x.testBit k with
-  | false =>
-    rw [hb] at h
-    simp at h
-    have h_ne : x / 2^k % 2 ≠ 1 := by omega
-    simp [h_ne]
-  | true =>
-    rw [hb] at h
-    simp at h
-    have h_eq : x / 2^k % 2 = 1 := h.symm
-    simp [h_eq]
-
 /-- **Boolean bridge from `nat_to_funbool` to `Nat.testBit`.**
 For any `n, x, i`, the big-endian bit-extractor `nat_to_funbool n x i`
 returns `x.testBit (n - 1 - i)`. -/
@@ -81,7 +63,7 @@ theorem nat_to_funbool_eq_testBit
     (n x i : Nat) :
     FormalRV.Framework.nat_to_funbool n x i = x.testBit (n - 1 - i) := by
   unfold FormalRV.Framework.nat_to_funbool
-  rw [testBit_eq_decide]
+  rw [Nat.testBit_eq_decide_div_mod_eq]
 
 /-- **Latest-window readback for `b1`.** The SWAP loader at
 `numWin = n + 1`, applied to `encodeDataZeroAnc`, reads

@@ -73,9 +73,9 @@ theorem rdR_family (g : Nat → ℂ) :
     le_trans hN.p_le (Nat.pow_le_pow_right (by norm_num) hN.ell_le)
   have hp1 : 1 < T.pr (w "i") := hN.p_two
   set G := rdFuel F w - 1 with hGdef
-  have hG : rdFuel F w = G + 1 := by rw [hGdef]; unfold rdFuel roundFuel tabFuel; omega
+  have hG : rdFuel F w = G + 1 := by rw [hGdef]; unfold rdFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold rdFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rdFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hin : Ket.toVec l3Defs (G + 1) cc (w "dim") rdInKet = vInR T w g := by
     rw [rd_in_vector G cc w hvc gg T hT hp1 hcap hGF, vInR_apply]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)

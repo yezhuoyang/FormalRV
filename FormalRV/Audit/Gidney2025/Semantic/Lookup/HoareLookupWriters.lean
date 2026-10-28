@@ -201,12 +201,6 @@ theorem clearBand_mem (ws : List Nat) (f : Nat → Bool) (q : Nat) (hq : q ∈ w
 theorem clearBand_notMem (ws : List Nat) (f : Nat → Bool) (q : Nat) (hq : q ∉ ws) :
     clearBand ws f q = f q := foldl_setAtBit_notMem false ws f q hq
 
-theorem mem_stride1 (a n q : Nat) : q ∈ strideWires a 1 n ↔ a ≤ q ∧ q < a + n := by
-  simp only [strideWires, List.mem_map, List.mem_range, Nat.one_mul]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; omega
-  · intro h; exact ⟨q - a, by omega, by omega⟩
-
 /-- the family member at `(z, addr, y)` with the target band at `y` -/
 noncomputable def label (v : String → Nat) (z addr y : Nat) : Nat → Bool :=
   clearBand (strideWires (v "ppBase") 1 (2 ^ v "a"))
@@ -324,7 +318,7 @@ theorem band_values (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Layout v) :
     (Band.range .q (.var "addrBase") (.add (.var "addrBase") (.var "a"))).wires gDefs F c =
       strideWires (v "addrBase") 1 (v "a") ∧
-    lpPosBand.wires gDefs F c = strideWires (v "posBase") (v "posStride") (v "W") ∧
+    FormalRV.Examples.Lookup.posBand.wires gDefs F c = strideWires (v "posBase") (v "posStride") (v "W") ∧
     (Band.range .q (.var "ppBase") (.add (.var "ppBase")
       (.pow (.lit 2) (.var "a")))).wires gDefs F c =
       strideWires (v "ppBase") 1 (2 ^ v "a") ∧
@@ -340,7 +334,7 @@ theorem band_values (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
       (v "addrBase") (v "addrBase" + v "a") (vv _ (by simp [names]))
       (valN_add _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names])))
-  · rw [lpPosBand, wires_strided_q gDefs F c _ _ _ (v "posBase")
+  · rw [FormalRV.Examples.Lookup.posBand, wires_strided_q gDefs F c _ _ _ (v "posBase")
       (v "posBase" + v "posStride" * v "W") (v "posStride") (vv _ (by simp [names]))
       (valN_add _ _ _ _ _ _ _ (vv _ (by simp [names]))
         (valN_mul _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names]))))
@@ -370,13 +364,13 @@ theorem writers_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     simp only [lpSpect, lpSpectLo, lpSpectHi, basisOf, hLo, hHi, evalF_var_any, hz,
       toN_natCast, valN_toN hsh, spect, Nat.shiftRight_eq_div_pow]
   have hb (X : SExpr) (x : Nat) (hx : SExpr.evalF gDefs F c X = (x : ℂ)) :
-      basisOf gDefs F c (((lpSpect.tensor lpAddrW).tensor (.ketE X lpPosBand)).tensor lpPPW)
+      basisOf gDefs F c (((lpSpect.tensor lpAddrW).tensor (.ketE X FormalRV.Examples.Lookup.posBand)).tensor lpPPW)
         (fun _ ↦ false) = label v z addr x := by
     simp only [basisOf, lpAddrW, lpPPW, hA, hP, hZ, evalF_var_any, ha, toN_natCast, hx, hs,
       label, clearBand]
   constructor
   · change basisOf _ _ _ (.ketConst false lpRecordBand)
-      (basisOf _ _ _ (((lpSpect.tensor lpAddrW).tensor (.ketE (.var "y") lpPosBand)).tensor
+      (basisOf _ _ _ (((lpSpect.tensor lpAddrW).tensor (.ketE (.var "y") FormalRV.Examples.Lookup.posBand)).tensor
         lpPPW) _) = _
     rw [hb _ y (valN_var _ _ _ _ _ hy)]
     simp only [basisOf, hR, labelIn, clearBand]

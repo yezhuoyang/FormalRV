@@ -173,7 +173,7 @@ theorem stage_local_keyed {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : �
         outerOf_congr_below dim _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm)
           (fun q hq ↦ (hg.2 q hq).symm), hkf, hkg, forgetRest_append, forgetRest_append,
         hpair m hm _ (bitWord_lt _ _) _ hf.1 _ (bitWord_lt _ _) _ hg.1])
-  exact HoareLoop1Coherent.brInv_congr I1 hW
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW
     (fun m hm x hx ↦ by show amp m x * κw (keyL W (lab m x)) _ = _; rw [I.key m hm x hx])
     (fun m hm x hx q _ ↦ by show Lout (keyL W (lab m x)) _ _ q = _; rw [I.key m hm x hx])
 

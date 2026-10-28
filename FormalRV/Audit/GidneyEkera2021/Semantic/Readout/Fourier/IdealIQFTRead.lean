@@ -463,15 +463,7 @@ structure IQRParamsAt (cc : Ctx) (wExp expWire mv nA : Nat) : Prop where
   lm : cc.lookupVar "m" = ((mv : Nat) : ℂ)
   ln : cc.lookupVar "nA" = ((nA : Nat) : ℂ)
 
-theorem iqr_lookupVar_withVar_ne (cc : Ctx) (v u : String) (zz : ℂ) (h : (v == u) = false) :
-    (cc.withVar v zz).lookupVar u = cc.lookupVar u := by
-  simp only [Ctx.withVar, Ctx.lookupVar, List.find?_cons, h]
-
 /-! ## §10 THE ROW -/
-
-theorem iqr_lookupVar_withVar_self (cc : Ctx) (v : String) (zz : ℂ) :
-    (cc.withVar v zz).lookupVar v = zz := by
-  simp [Ctx.withVar, Ctx.lookupVar]
 
 /-! ## §12 The `resource` column
 
@@ -500,5 +492,3 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ge_rev_lookup
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ge_revBitsN_foldl
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ge_rev_value
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_lookupVar_withVar_ne
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_lookupVar_withVar_self

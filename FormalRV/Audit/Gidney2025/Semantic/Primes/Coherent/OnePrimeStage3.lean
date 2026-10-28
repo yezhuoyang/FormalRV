@@ -119,9 +119,9 @@ theorem outWires_of_spect (q : Nat) (hq : Spect3 w q) : q ∈ outWires w := by
   simp only [List.mem_append]
   rcases h2 with h2 | h2
   · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl
-      (Or.inl ((HoareLoop1Contract.mem_stride1 _ _ _).mpr ⟨Nat.zero_le _, by omega⟩)))))))))))
+      (Or.inl ((FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ _).mpr ⟨Nat.zero_le _, by omega⟩)))))))))))
   · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl
-      (Or.inr ((HoareLoop1Contract.mem_stride1 _ _ _).mpr ⟨h2, by omega⟩)))))))))))
+      (Or.inr ((FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ _).mpr ⟨h2, by omega⟩)))))))))))
 
 theorem given_outWires (q : Nat) (hq : q ∈ givenW w) : q ∈ outWires w := by
   unfold outWires

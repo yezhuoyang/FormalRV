@@ -131,12 +131,6 @@ theorem preparedInput_off (EW n e q : Nat) (hq : ¬ (EW ≤ q ∧ q < EW + n)) :
     preparedInput EW n e q = false := by
   rw [preparedInput_apply, if_neg hq]
 
-/-- Two labels agreeing below `dim` give the same basis vector. -/
-theorem f_to_vec_congr (dim : Nat) (a b : BasisFn) (h : ∀ q, q < dim → a q = b q) :
-    f_to_vec dim a = f_to_vec dim b := by
-  show basis_vector (2 ^ dim) (funbool_to_nat dim a) = basis_vector (2 ^ dim) (funbool_to_nat dim b)
-  rw [funbool_to_nat_congr dim a b h]
-
 theorem trace_pureOf (dim : Nat) (f : BasisFn) : Matrix.trace (pureOf dim f) = 1 := by
   show Matrix.trace (f_to_vec dim f * (f_to_vec dim f)ᴴ) = 1
   rw [Matrix.trace_mul_comm, f_to_vec_unit, Matrix.trace_one]

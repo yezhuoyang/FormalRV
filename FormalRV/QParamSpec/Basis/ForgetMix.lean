@@ -26,14 +26,6 @@ open Matrix
 
 /-! ## §1 `forgetRest` IS LINEAR — it is a `c_eval`, and `c_eval` is -/
 
-theorem forgetRest_smul (dim : Nat) (rs : List Nat) (k : ℂ) (ρ : DensityMat dim) :
-    forgetRest dim rs (k • ρ) = k • forgetRest dim rs ρ :=
-  FormalRV.Framework.BaseCom.c_eval_smul _ _ _
-
-theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
-    forgetRest dim rs (ρ + σ) = forgetRest dim rs ρ + forgetRest dim rs σ :=
-  FormalRV.Framework.BaseCom.c_eval_add _ _ _
-
 /-! ## §2 The collapse -/
 
 /-- **FORGETTING THE RECORD BAND ERASES THE MIXTURE.**  At every width, every base,

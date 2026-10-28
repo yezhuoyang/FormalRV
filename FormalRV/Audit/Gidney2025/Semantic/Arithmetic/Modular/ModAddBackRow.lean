@@ -64,7 +64,7 @@ open FormalRV.Audit.Gidney2025.ConstAdders (MxLC_condAddPNC Frames_applyNat_CX
   Frames_prepareMaskedConstRead)
 open FormalRV.Audit.Gidney2025.AddConstIsAddition (condAddAll_eq_condAddGate_off_band
   modAddBack_flag_off_band adder_input_F_target)
-open FormalRV.Arithmetic (adder_input_F conditionalAddConstGate conditionalAddConstGate_state_eq
+open FormalRV.Arithmetic (adder_input_F adder_input_F_at_carry_idx conditionalAddConstGate conditionalAddConstGate_state_eq
   target_idx carry_idx read_idx adder_n_qubits)
 
 /-- the whole gadget, as a `BaseCom`. -/
@@ -134,7 +134,7 @@ noncomputable def backMap (J P : Nat) (f : BasisFn) : BasisFn :=
 theorem Frames_updateAt (B w : Nat) (b : Bool) (hw : w < B) :
     Frames B (fun f => update f w b) := by
   intro g s v hs
-  exact FormalRV.Arithmetic.update_update_comm g s w v b (by omega)
+  exact update_comm g s w v b (by omega)
 
 /-- **THE WHOLE GADGET'S LEDGER.** -/
 theorem MxLC_modAddBack (dim J P CB : Nat)
@@ -207,14 +207,6 @@ And the flag placement is the one that WORKS: `adder_n_qubits (J+2) = 3*(J+2)+2`
 def modAddBackValNat (J P b : Nat) : Nat :=
   (b + (if b.testBit (J + 1) then P else 0)) % 2 ^ (J + 2)
 
-theorem adder_input_F_carry (n a v i : Nat) : adder_input_F n a v (carry_idx i) = false := by
-  have h1 : (3 * i + 2) % 3 = 2 := by omega
-  show (match (3 * i + 2) % 3 with
-        | 0 => decide ((3 * i + 2) / 3 < n) && Nat.testBit a ((3 * i + 2) / 3)
-        | 1 => decide ((3 * i + 2) / 3 < n) && v.testBit ((3 * i + 2) / 3)
-        | _ => false) = _
-  rw [h1]
-
 /-- the CX turns the assumed state into `conditionalAddConstGate_state_eq`'s input shape. -/
 theorem cx_makes_the_flag (J b : Nat) :
     cxA (3 * (J + 1) + 1) (flagW (J + 1)) (adder_input_F (J + 2) 0 b)
@@ -224,7 +216,7 @@ theorem cx_makes_the_flag (J b : Nat) :
            (adder_input_F (J + 2) 0 b (3 * (J + 1) + 1))) = _
   have hf : adder_input_F (J + 2) 0 b (flagW (J + 1)) = false := by
     show adder_input_F (J + 2) 0 b (carry_idx (J + 2)) = false
-    exact adder_input_F_carry (J + 2) 0 b (J + 2)
+    exact adder_input_F_at_carry_idx (J + 2) 0 b (J + 2)
   have ht : adder_input_F (J + 2) 0 b (3 * (J + 1) + 1) = b.testBit (J + 1) :=
     adder_input_F_target (J + 2) b (J + 1) (by omega)
   rw [hf, ht, Bool.false_xor]

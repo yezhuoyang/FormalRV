@@ -189,7 +189,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     let L := stepCellsL vk
     have hLdim : ∀ p ∈ L, p.1 < v "dim" := by
       intro p hp
-      simp only [L, stepCellsL, List.mem_append, HoareTailRow.mem_wordCells, mem_zeroBandCells,
+      simp only [L, stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
         List.mem_map, List.mem_range] at hp
       have hell := hLk.ell_lt
       rcases hp with (((((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) |
@@ -197,7 +197,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     have hdis : ∀ p ∈ L, ∀ w ∈ Bk, p.1 ≠ w := by
       intro p hp w hw
       have := (memBk w).mp hw
-      simp only [L, stepCellsL, List.mem_append, HoareTailRow.mem_wordCells, mem_zeroBandCells,
+      simp only [L, stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
         List.mem_map, List.mem_range] at hp
       have hell := hLk.ell_lt
       rcases hp with (((((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) |
@@ -561,7 +561,7 @@ theorem out_wires_memL (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [spectLow, spectHighL, Writer.wires, List.mem_append]
   rw [wires_range_zero _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")),
     wires_range_q _ _ _ _ _ _ (v "dim") (loopEnd_value F c v hv) (valN_var _ _ _ _ _ (hv "dim")),
-    HoareLookupWriters.mem_stride1, List.mem_range, ← writerCells_map_fst _ _ _ _ rfl]
+    FormalRV.QParamSpec.BasisRail.mem_stride1, List.mem_range, ← writerCells_map_fst _ _ _ _ rfl]
   constructor
   · rintro ((hq | hq) | hq)
     · exact Or.inl hq

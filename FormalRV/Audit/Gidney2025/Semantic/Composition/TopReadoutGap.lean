@@ -160,7 +160,7 @@ theorem sum_normSq_fam_classes (dim : Nat) {ι : Type} (S : Finset ι) (α : ι 
   by_cases hk : key x = key x'
   · rw [if_pos hk, if_pos (Fin.ext (funbool_to_nat_congr dim _ _ (h.mpr hk)))]
   · rw [if_neg hk, if_neg (fun hh => hk (h.mp
-      (FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ (congrArg Fin.val hh))))]
+      (funbool_to_nat_agree dim _ _ (congrArg Fin.val hh))))]
 
 /-- the members' amplitude by accumulator word and data words: `c0` for every mask value `s` whose
 member `(x1 + 2^mx · x2, s)` holds the word `e0` -/

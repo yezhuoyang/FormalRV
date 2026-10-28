@@ -57,17 +57,12 @@ theorem BasisAct.congr {dim : Nat} {M : Square dim} {φ φ' : (Nat → Bool) →
 
 /-! ### §0.1 The two transport theorems -/
 
-theorem conj_outer (dim : Nat) (M : Square dim)
-    (v w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    M * (v * wᴴ) * Mᴴ = (M * v) * (M * w)ᴴ := by
-  rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-
 /-- `M |f⟩⟨g| Mᴴ = φ f · conj(φ g) · |π f⟩⟨π g|`. -/
 theorem outerOf_transport {dim : Nat} {M : Square dim} {φ : (Nat → Bool) → ℂ}
     {π : (Nat → Bool) → (Nat → Bool)} (h : BasisAct dim M φ π) (f g : Nat → Bool) :
     M * outerOf dim f g * Mᴴ = (φ f * star (φ g)) • outerOf dim (π f) (π g) := by
   show M * (f_to_vec dim f * (f_to_vec dim g)ᴴ) * Mᴴ = _
-  rw [conj_outer, h f, h g, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
+  rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂, h f, h g, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
     smul_smul]
   rfl
 

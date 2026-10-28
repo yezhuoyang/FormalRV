@@ -39,7 +39,7 @@ open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4Admission (stepSize)
 open HoareAddNoCarryCoherent (recs addNoCarry_superposition)
 open HoareXReadoutInstrument (branch phase chain_family)
-open HoareLoop1Coherent (superOf_map superOf_congr_amp cif_phase_superOf)
+open HoareLoop1Coherent (cif_phase_superOf)
 open FormalRV.Audit.GidneyEkera2021.HoareUnlookPhaseupCoh
   (phaseExponent masked_phase_pair)
 
@@ -72,7 +72,7 @@ theorem flag_copy_step (tanf : Nat → Nat) (m1 : Nat) :
     (superOf (v "dim") S α (fun x ↦ g4 v tanf (sp x) (a x) (r x) m1)) =
     superOf (v "dim") S α
       (fun x ↦ FormalRV.Arithmetic.Gate.applyNat G (g4 v tanf (sp x) (a x) (r x) m1))
-  exact superOf_map _ S α _ _ (FormalRV.Arithmetic.Gate.applyNat G)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ S α _ _ (FormalRV.Arithmetic.Gate.applyNat G)
     (fun _ _ _ _ ↦ IsPairChannel.gateCom _ G hwt _ _)
 
 omit h in

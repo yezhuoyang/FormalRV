@@ -31,10 +31,9 @@ open HoareLoop4Admission (stepSize)
 open HoareLoop4StepCoherent (lab0 onRail)
 open HoareLoop4StepContract (contribution)
 open HoareLoop1Contract (ampCtx ampCtx_values)
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 open ReadoutGraphSupport (Meets)
 open HoareLoop1CopyCells (wordCells)
-open HoareTailRow (mem_wordCells)
 open scoped BigOperators ComplexOrder
 
 theorem rowEnc_injective (v : String → Nat) (p q : HoareLoop4Family.Index) (hp : p ∈ rowIdx v)
@@ -97,7 +96,7 @@ theorem prepared_rowFamily (F : Nat) (c : Ctx) (v : String → Nat)
   rw [superOf_reindex (v "dim") S (rowIdx v) α label
     (fun p ↦ basisOf gDefs F (HoareLoop4Family.context (ampCtx c v (rowFiber v S α canon)) p) w
       (fun _ ↦ false)) canon hcan hlab]
-  apply superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
   change (ampCtx c v (rowFiber v S α canon)).lookupAmp "α" (rowEnc v p) = _
   simp only [ampCtx, Ctx.lookupAmp, List.find?_cons, beq_self_eq_true]
@@ -228,7 +227,7 @@ theorem inLab_canon (v : String → Nat) (h : Layout v) (u : Nat → Bool)
     have e := cell (v "accBase" + 3 * k, (0 : Nat).testBit k) (by
       simp only [stepCellsL, List.mem_append]
       left; left; left; left; left
-      exact (HoareTailRow.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
+      exact (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
     simpa using e.symm
   by_cases h1 : onRail (v "accBase") 1 (v "f" + 1) w
   · obtain ⟨k, hk, rfl⟩ : ∃ k < v "f" + 1, w = v "accBase" + (3 * k + 1) := by
@@ -242,7 +241,7 @@ theorem inLab_canon (v : String → Nat) (h : Layout v) (u : Nat → Bool)
     have e := cell (v "accBase" + 2 + 3 * k, (0 : Nat).testBit k) (by
       simp only [stepCellsL, List.mem_append]
       left; left; left; left; right
-      exact (HoareTailRow.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
+      exact (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
     rw [show v "accBase" + (3 * k + 2) = v "accBase" + 2 + 3 * k by omega]
     simpa using e.symm
   by_cases h3 : onRail (v "resBase") 1 (v "W4" * v "w4") w
@@ -298,9 +297,9 @@ theorem framed_on_clean (F : Nat) (c : Ctx) (v : String → Nat)
       forgetRest (v "dim") rs (outerOf (v "dim") (outLab T v (canonOf v f))
         (outLab T v (canonOf v g))) := by
   have ef : f_to_vec (v "dim") f = f_to_vec (v "dim") (inLab v (canonOf v f)) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦ (inLab_canon v h f hf w hw).symm)
+    f_to_vec_congr _ _ _ (fun w hw ↦ (inLab_canon v h f hf w hw).symm)
   have eg : f_to_vec (v "dim") g = f_to_vec (v "dim") (inLab v (canonOf v g)) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦ (inLab_canon v h g hg w hw).symm)
+    f_to_vec_congr _ _ _ (fun w hw ↦ (inLab_canon v h g hg w hw).symm)
   have hm := framed_on_members F c v hv T hT hi hpre _ _ (canon_mem v f haf) (canon_mem v g hag) rs
     hrs hrsd C hB
   simpa only [outerOf, ef, eg] using hm
@@ -329,25 +328,25 @@ theorem state_meets_cells (v : String → Nat) (h : Layout v) (a r : Nat)
     simp only [HoareLoop4Window.state, List.mem_append]
   refine ⟨?_, ?_⟩
   · intro p hp
-    simp only [stepCellsL, List.mem_append, mem_wordCells, mem_zeroBandCells, List.mem_map,
+    simp only [stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_map,
       List.mem_range] at hp
     rcases hp with (((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
       ⟨k, hk, rfl⟩) | ⟨t, ht, rfl⟩)
     · exact mem _ ((st _).mpr (Or.inl (Or.inl (Or.inr
-        ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)))))
-    · exact mem _ ((st _).mpr (Or.inl (Or.inr ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)))))
+    · exact mem _ ((st _).mpr (Or.inl (Or.inr ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
     · have e := mem (v "addrBase" + 1 * k, (0 : Nat).testBit k) ((st _).mpr
         (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl
-          ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))))
+          ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))))
       simpa using e
     · have e := mem (v "ppBase" + 1 * k, (0 : Nat).testBit k) ((st _).mpr
         (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr
-          ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))))
+          ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))))
       simpa using e
     · exact mem _ ((st _).mpr (Or.inr ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)))
     · have e := mem (v "resBase" + 1 + 3 * (v "ell" + 1 + t), r.testBit (v "ell" + 1 + t))
         ((st _).mpr (Or.inl (Or.inl (Or.inl (Or.inr
-          ((mem_wordCells _ _ _ _ _).mpr ⟨v "ell" + 1 + t, by omega, rfl⟩))))))
+          ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨v "ell" + 1 + t, by omega, rfl⟩))))))
       rw [Nat.testBit_eq_false_of_lt (hr.trans_le (Nat.pow_le_pow_right (by decide)
         (by omega)))] at e
       exact e
@@ -355,14 +354,14 @@ theorem state_meets_cells (v : String → Nat) (h : Layout v) (a r : Nat)
       apply (bitWord_eq_iff _ _ _ hal).mpr
       intro k hk
       have e := mem (v "accBase" + 1 + 3 * k, a.testBit k) ((st _).mpr (Or.inl (Or.inl
-        (Or.inl (Or.inl (Or.inr ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)))))))
+        (Or.inl (Or.inl (Or.inr ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)))))))
       rw [show v "accBase" + 1 + 3 * k = v "accBase" + (3 * k + 1) by omega] at e
       exact e
     have hres : bitWord (fun k ↦ f (v "resBase" + 1 + 3 * k)) (v "ell" + 1) = r := by
       apply (bitWord_eq_iff _ _ _ hr).mpr
       intro k hk
       exact mem (v "resBase" + 1 + 3 * k, r.testBit k) ((st _).mpr (Or.inl (Or.inl (Or.inl
-        (Or.inr ((mem_wordCells _ _ _ _ _).mpr ⟨k, by omega, rfl⟩))))))
+        (Or.inr ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, by omega, rfl⟩))))))
     unfold canonOf
     rw [hacc, hres]
 

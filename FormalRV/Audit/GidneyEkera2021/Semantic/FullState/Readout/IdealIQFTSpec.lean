@@ -289,9 +289,9 @@ theorem iqft_colQ (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
   rw [fullKet2_toVecF de (F + 3) dim (ampCtx c a) "v" MwE fampE foutE (M * w) _ _ (by decide)
     hd (fun z ↦ mw_val (iqfp_amp (c := c.withVar "z" (z : ℂ)) ⟨lk_ne _ (by decide) h.lw,
         lk_ne _ (by decide) h.le, lk_ne _ (by decide) h.lM, lk_ne _ (by decide) h.ln⟩ a) _)
-    (fun z v ↦ famp_val L (hp z v) (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F
+    (fun z v ↦ famp_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F
       (by omega))
-    (fun z v ↦ fout_val L (hp z v) (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F)]
+    (fun z v ↦ fout_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F)]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
 
 /-- the column's wires cover the machine -/
@@ -316,7 +316,7 @@ theorem iqft_block (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
     (GEFullStatePilot.fullKet2Body "v" MwE fampE foutE) id (iqftState dim E w nA M)
     hbind hA hE hd ?_ ?_ ?_ ?_
   · intro a _ z
-    exact valN_var _ _ _ _ _ (lk_top _ _ _)
+    exact valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)
   · intro a hr
     obtain ⟨_, _, hlt, _, _⟩ := hfacts a hr
     exact iqft_colQ L F dim w E M nA c h hd hlt a
@@ -335,7 +335,7 @@ theorem iqft_rowAct (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
     PairAction C id (iqftState dim E w nA M) :=
   pairAction_of_blockR b de (F + 3) dim c C (.var "z")
     (GEFullStatePilot.fullKet2Body "v" MwE fampE foutE) id (iqftState dim E w nA M)
-    hbind hA hE hd (fun _ _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _))
+    hbind hA hE hd (fun _ _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
     (fun a _ ↦ iqft_colQ L F dim w E M nA c h hd hlt a)
     (fun a _ ↦ iqft_colW F dim w E M nA c h hd a) hreq hrow
 

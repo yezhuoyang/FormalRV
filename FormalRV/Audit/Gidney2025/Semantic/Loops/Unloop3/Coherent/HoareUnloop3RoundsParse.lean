@@ -27,7 +27,6 @@ open HoareUnloop3StepCells (bandWidth widthE addrBand ppBand carryBand flagBand 
 open HoareUnloop3StepLowering (flag)
 open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareLookupWriters (clearBand)
-open HoareConstAddCoherent (mem_strideWires mem_stride1)
 open HoareUnloop3RoundsCells (withU2)
 
 /-! ### The rounds' bands -/

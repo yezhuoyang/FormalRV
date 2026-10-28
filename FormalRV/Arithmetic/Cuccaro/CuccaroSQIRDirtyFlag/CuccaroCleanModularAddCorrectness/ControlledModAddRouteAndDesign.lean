@@ -7,7 +7,7 @@ This module records the design of the controlled modular add-constant gate: cont
 of the clean adder is blocked because the `Gate` IR has no controlled `CCX`, so the chosen
 construction masks the constants with the control in five stages (conditional add of `c`, comparison
 against `N`, conditional subtraction, masked cleanup comparison, `CX controlIdx flagPos`). It proves
-the stage lemmas: `sqir_controlledAddConstPow2_target_decode`, the reductions of
+the stage lemmas: `sqir_conditionalAddConstGate_target_decode`, the reductions of
 `sqir_controlledCompareConst` for a true or false control
 (`sqir_controlledCompareConst_at_control_true_eq_unmasked_fun`,
 `sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun`), the `c = 0` bundle
@@ -66,19 +66,6 @@ When `control = true`:
 
 `sqir_conditionalAddConstGate_target_decode` provides this; it is
 restated under the controlled-add name. -/
-
-/-- **Controlled add-mod-2^bits target decode.** -/
-theorem sqir_controlledAddConstPow2_target_decode
-    (bits q_start c x controlIdx : Nat) (control : Bool)
-    (hbits : 1 ≤ bits) (hc : c < 2^bits) (hx : x < 2^bits)
-    (h_control_distinct : ∀ i, i < bits → controlIdx ≠ q_start + 2 * i + 2)
-    (h_control_out : controlIdx < q_start ∨ q_start + 2 * bits + 1 ≤ controlIdx) :
-    cuccaro_target_val bits q_start
-        (Gate.applyNat (sqir_conditionalAddConstGate bits q_start c controlIdx)
-          (update (cuccaro_input_F q_start false 0 x) controlIdx control))
-      = (x + (if control then c else 0)) % 2^bits :=
-  sqir_conditionalAddConstGate_target_decode bits q_start c x controlIdx control
-    hbits hc hx h_control_distinct h_control_out
 
 /-! ## Controlled comparator at a true control
 

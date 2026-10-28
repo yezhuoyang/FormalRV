@@ -134,7 +134,7 @@ theorem row_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
         ∑ t ∈ Tn, forgetRest (v "dim") (stepBand v) (X t) :=
     c_eval_finset_sum _ _ _
   unfold superOf
-  simp only [lin, FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+  simp only [lin, forgetRest_smul]
   refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun x' hx' ↦ ?_))
   congr 1
   have hxl := prem x hx

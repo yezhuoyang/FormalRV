@@ -195,30 +195,16 @@ theorem CCX_target {dim : Nat} (hd : 0 < dim) (a b c : Nat) (ha : a < dim) (hb :
 
 /-! ### §2.3 `A1.S` and `A2.S` on the target — identity and composition -/
 
-/-- **`A1.S` ON THE TARGET.** `cskip` is the identity channel on EVERY density operator, at every
-    `dim` — not merely on basis states. -/
-theorem cskip_target {dim : Nat} (ρ : DensityMat dim) :
-    c_eval (Com.cskip : BaseCom dim) ρ = ρ := rfl
-
-/-- **`A2.S` ON THE TARGET.** `U(a ⨾ b) = U(b) ∘ U(a)` — the composite of a `useq` is the reversed
-    matrix product, which is the target's own definition of `UCom.seq`. -/
-theorem uc_eval_seq_target {dim : Nat} (u v : BaseUCom dim) :
-    uc_eval (UCom.seq u v) = uc_eval v * uc_eval u := rfl
-
-/-- …and the channel form: `useq` runs `a` first. -/
-theorem c_eval_useq_target {dim : Nat} (A B : BaseCom dim) (ρ : DensityMat dim) :
-    c_eval (Com.useq A B) ρ = c_eval B (c_eval A ρ) := rfl
-
 /-- **THE UNIT LAWS, ON THE TARGET.** `SKIP` is a two-sided unit for `uc_eval` — this is the
     semantic content §1.1 refutes syntactically. `0 < dim` is required and is not decoration:
     `SKIP = ID 0` acts on wire `0`, which must exist. -/
 theorem uc_eval_SKIP_left {dim : Nat} (hd : 0 < dim) (u : BaseUCom dim) :
     uc_eval (UCom.seq BaseUCom.SKIP u) = uc_eval u := by
-  rw [uc_eval_seq_target, uc_eval_SKIP_eq_one hd, Matrix.mul_one]
+  rw [uc_eval_seq, uc_eval_SKIP_eq_one hd, Matrix.mul_one]
 
 theorem uc_eval_SKIP_right {dim : Nat} (hd : 0 < dim) (u : BaseUCom dim) :
     uc_eval (UCom.seq u BaseUCom.SKIP) = uc_eval u := by
-  rw [uc_eval_seq_target, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
+  rw [uc_eval_seq, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
 
 /-! ### §2.4 `A3.N` — the FALSE-AT configuration, on the target
 
@@ -466,7 +452,7 @@ theorem seq_S {dim : Nat} (hd : 0 < dim) (a b : Circ) (env : VarEnv) (off : Nat)
     circUnitary?_sound hd (a ⨾ b) env off genv aenv (f + 1) (UCom.seq ua ub)
       (circUnitary?_seq a b env off genv aenv f ua ub ha hb)
   refine ⟨C, hC, fun ρ => ?_⟩
-  rw [hρ ρ, uc_eval_seq_target, Matrix.conjTranspose_mul]
+  rw [hρ ρ, uc_eval_seq, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
 /-- **`A2.S`, THE UNIT LAWS — SEMANTICALLY TRUE.** `skip ⨾ a` and `a` lower to commands with the
@@ -529,7 +515,7 @@ theorem seq_X_X_identity {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (
     by_cases hi : i = off + q.eval env aenv
     · subst hi; simp
     · simp only [if_neg hi]
-  rw [uc_eval_seq_target, Matrix.mul_assoc, h1, h2, hinv]
+  rw [uc_eval_seq, Matrix.mul_assoc, h1, h2, hinv]
 
 /-! ############################################################################################
     ## §4. Resource — the R-spec
@@ -1036,9 +1022,6 @@ end FormalRV.QParam.ExA
 #verify_clean FormalRV.QParam.ExA.X_target
 #verify_clean FormalRV.QParam.ExA.CX_target
 #verify_clean FormalRV.QParam.ExA.CCX_target
-#verify_clean FormalRV.QParam.ExA.cskip_target
-#verify_clean FormalRV.QParam.ExA.uc_eval_seq_target
-#verify_clean FormalRV.QParam.ExA.c_eval_useq_target
 #verify_clean FormalRV.QParam.ExA.uc_eval_SKIP_left
 #verify_clean FormalRV.QParam.ExA.uc_eval_SKIP_right
 #verify_clean FormalRV.QParam.ExA.CX_involutive

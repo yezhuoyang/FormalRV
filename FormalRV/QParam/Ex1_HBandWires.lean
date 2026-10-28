@@ -97,14 +97,6 @@ theorem bandAssignW_snoc_true (wire : Nat → Nat) (n x : Nat) (hx : x < 2 ^ n) 
 
 /-! ## §2 The band's unitary, and what it does to |0…0⟩ -/
 
-/-- `uc_eval (H q)` is `pad_u … hMatrix`, but only after `rotation_H`.  `Ex1_ParallelH` has the
-same one-line bridge under the name `uc_eval_H_eq_pad`; that file is now DOWNSTREAM of this one, so
-the bridge is stated here and re-exported there rather than copied. -/
-theorem uc_eval_H_eq_padW (dim q : Nat) :
-    uc_eval (BaseUCom.H q : BaseUCom dim) = pad_u dim q hMatrix := by
-  show pad_u dim q (rotation (Real.pi / 2) 0 Real.pi) = _
-  rw [rotation_H]
-
 /-- `bandMatW … 0 = 1` UNCONDITIONALLY, matching `Com.cskip` — the same reason
 `Ex1_ParallelH.bandMat` is defined recursively rather than as `uc_eval (npar …)` (its defect D5). -/
 noncomputable def bandMatW (dim : Nat) (wire : Nat → Nat) : Nat → Square dim
@@ -356,7 +348,7 @@ theorem c_eval_hBandComW (dim : Nat) (wire : Nat → Nat) :
       intro ρ
       show c_eval (Com.embedU (BaseUCom.H (wire n) : BaseUCom dim))
               (c_eval (hBandComW dim wire n) ρ) = _
-      rw [c_eval_embedU, ih, uc_eval_H_eq_padW]
+      rw [c_eval_embedU, ih, uc_eval_H_eq]
       show _ = pad_u dim (wire n) hMatrix * bandMatW dim wire n * ρ *
                 (pad_u dim (wire n) hMatrix * bandMatW dim wire n).conjTranspose
       rw [Matrix.conjTranspose_mul]

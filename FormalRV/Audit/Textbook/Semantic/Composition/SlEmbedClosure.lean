@@ -41,7 +41,6 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand
-open FormalRV.QParamSpec.BasisRail (gate_wellTyped_mono)
 open FormalRV.QParamSpec.CorpusShor (shGadgets modMulMCP_toGate encodeAdapter_straightLine
   modMulInPlace_straightLine modMulMCP_channel modmult_inplace_candidate_wellTyped_tight)
 open FormalRV.QParam (elabAt)
@@ -598,7 +597,7 @@ theorem modMulMCP_outerRelabel_of_bounds (dim bits N a ainv F : Nat) (env venv :
               MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
     OuterRelabel dim Cm (Gate.applyNat (modmult_MCP_gate bits N a ainv)) :=
   modMulMCP_outerRelabel dim bits N a ainv F env venv hd
-    (gate_wellTyped_mono (modmult_MCP_gate_wellTyped bits N a ainv hb1 hN0 hN h2N) hdim) Cm hC
+    (Gate.WellTyped.mono (modmult_MCP_gate_wellTyped bits N a ainv hb1 hN0 hN h2N) hdim) Cm hC
 
 /-! ### …and at `modMulMCP_channel`'s *own* hypothesis list, character for character
 
@@ -616,7 +615,7 @@ theorem modmult_MCP_gate_wellTyped_at_corpus_width (dim bits N a ainv : Nat)
     Gate.WellTyped dim (modmult_MCP_gate bits N a ainv) := by
   refine ⟨hwtA, ?_, hwtA⟩
   show Gate.WellTyped dim (Gate.shift bits (modmult_inplace_candidate bits N a ainv))
-  refine gate_wellTyped_mono (dim := bits + (3*bits+3)) ?_ (by omega)
+  refine Gate.WellTyped.mono (dim := bits + (3*bits+3)) ?_ (by omega)
   exact Gate.shift_wellTyped
     (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
 

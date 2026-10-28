@@ -315,8 +315,8 @@ theorem chain (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (fun z ↦ vFwdNat J (u z)) β (fun z hz ↦ ⟨hlt z hz, rfl⟩) (fun _ _ w hw ↦ by simp at hw)
   simp only [forgetRest_nil] at h1 h2
   have hpos0 : (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ))).PosSemidef := by
-    apply GEWordContract.c_eval_posSemidef
-    apply GEWordContract.c_eval_posSemidef
+    apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
     exact GEWordContract.wordKet_posSemidef dim u β
   -- the releases, one marginal at a time
   have hloop : ∀ k, k ≤ J + 1 →
@@ -338,7 +338,7 @@ theorem chain (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
       have hprev := ih (by omega)
       have hpos : (c_eval ((List.range k).foldl (fun acc k ↦ Com.useq acc (Cr k)) Com.cskip)
           (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ)))).PosSemidef :=
-        GEWordContract.c_eval_posSemidef _ hpos0
+        FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ hpos0
       have hstep := (hr k (by omega)).afterS (adm J cb k) (by simp; omega)
         (fun w hw ↦ by have := (mem_recsD cb k w).mp hw; omega)
         (fun w hw ↦ by
@@ -692,8 +692,8 @@ theorem chainP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1
     (fun _ _ w hw ↦ by simp at hw)
   simp only [forgetRest_nil] at h1 h2
   have hpos0 : (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ))).PosSemidef := by
-    apply GEWordContract.c_eval_posSemidef
-    apply GEWordContract.c_eval_posSemidef
+    apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
     exact GEWordContract.wordKet_posSemidef dim u β
   have hloop : ∀ k, k ≤ J + 1 →
       forgetRest dim (recsD cb k)
@@ -714,7 +714,7 @@ theorem chainP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1
       have hprev := ih (by omega)
       have hpos : (c_eval ((List.range k).foldl (fun acc k ↦ Com.useq acc (Cr k)) Com.cskip)
           (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ)))).PosSemidef :=
-        GEWordContract.c_eval_posSemidef _ hpos0
+        FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ hpos0
       have hstep := (hr k (by omega)).afterS (admP J cb off k) (by simp; omega)
         (fun w hw ↦ by have := (mem_recsD cb k w).mp hw; omega)
         (fun w hw ↦ by

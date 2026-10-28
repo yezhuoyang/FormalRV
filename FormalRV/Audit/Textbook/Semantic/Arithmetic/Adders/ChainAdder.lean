@@ -130,7 +130,7 @@ theorem adder_from_chain (F : Nat) (c : Ctx) (dim N B : Nat)
       (Com.useq (gateCom dim (cuccaro_maj_chain N B))
         (gateCom dim (cuccaro_uma_chain_reverse N B))) := by
   have hwt : Gate.WellTyped dim (cuccaro_uma_chain_reverse N B) :=
-    gate_wellTyped_mono
+    Gate.WellTyped.mono
       ((cuccaro_adder_correct_full N B 0 0 (Nat.two_pow_pos N) (Nat.two_pow_pos N)).1).2 (by omega)
   refine SpecTriple.seqBasisWriter (B1 := shMajChainReq) (B2 := shUmaChainRevReq)
     (mid := { ket := .w midW }) (post := { ket := .w postW }) (wmid := midW) (wpost := postW)

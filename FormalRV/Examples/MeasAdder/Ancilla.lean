@@ -75,11 +75,6 @@ open Matrix
 
 /-! ## §0. The `|1⟩` side of the projector calculus -/
 
-theorem uc_eval_X' (dim n : Nat) :
-    uc_eval (BaseUCom.X n : BaseUCom dim) = pad_u dim n σx := by
-  show pad_u dim n (rotation Real.pi 0 Real.pi) = pad_u dim n σx
-  rw [rotation_X]
-
 /-- Wire `q` is `|1⟩` in `ρ`.  The mirror of `Grover.ZeroAt`. -/
 def OneAt (dim q : Nat) (ρ : DensityMat dim) : Prop := proj q dim true * ρ = ρ
 
@@ -144,7 +139,7 @@ theorem zeroAt_meas_fix_X (dim q : Nat) (Pc : BaseCom dim)
       (c_eval (Com.meas q (Com.useq Pc (Com.embedU (BaseUCom.X q))) Com.cskip) ρ) := by
   have hPX : proj q dim false * uc_eval (BaseUCom.X q : BaseUCom dim)
       = uc_eval (BaseUCom.X q : BaseUCom dim) * proj q dim true := by
-    rw [uc_eval_X']
+    rw [uc_eval_X_eq]
     show pad_u dim q proj0 * pad_u dim q σx = pad_u dim q σx * pad_u dim q proj1
     rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_mul_proj1]
   have hbr : OneAt dim q (proj q dim true * ρ * (proj q dim true)ᴴ) := by

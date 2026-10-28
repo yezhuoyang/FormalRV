@@ -109,7 +109,7 @@ theorem run4 (hi : v "i" < v "P") (hrd : v "resBase" + 1 + 3 * (v "ell" + 1) ≤
       unfold words4 at e
       rw [canon4_res v (w4v v) _ h R4 x.1 x.2.1 _ x.2.2 _ M (hpy _)] at e
       exact e)
-  refine HoareLoop1Coherent.brInv_congr I4 hWd (fun _ _ _ _ ↦ rfl) (fun M _ x hx q hq ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I4 hWd (fun _ _ _ _ ↦ rfl) (fun M _ x hx q hq ↦ ?_)
   show lab0 (w4v v) (zr (w4v v) _) (accumulator TB (w4v v) (_, words4 (w4v v) _) (w4v v "W4"))
     (words4 (w4v v) _).1 q = _
   rw [hacc x hx M, accumulator_z TB (w4v v) _ 0]

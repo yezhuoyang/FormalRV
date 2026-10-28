@@ -16,7 +16,6 @@ namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.QParamSpec.Basis (σx_conjTranspose)
 open Matrix
 
 def spectatorFactors (ws : List Nat) (f : BasisFn) :
@@ -58,7 +57,7 @@ theorem spectatorFactors_vec (dim : Nat) (ws : List Nat) (hn : ws.Nodup)
   induction ws generalizing f with
   | nil =>
     simp only [spectatorFactors, List.map_nil, List.prod_nil, Matrix.one_mul]
-    apply FormalRV.SQIRPort.f_to_vec_congr
+    apply f_to_vec_congr
     intro q hq
     exact (hagrees q hq (List.not_mem_nil)).symm
   | cons q ws ih =>

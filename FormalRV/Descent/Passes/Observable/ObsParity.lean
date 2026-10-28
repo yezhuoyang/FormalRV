@@ -200,8 +200,6 @@ variable {dim : Nat}
 /-- The flip of wire `w`. -/
 noncomputable abbrev Xw (dim w : Nat) : Square dim := pad_u dim w σx
 
-theorem proj_eq (q : Nat) (b : Bool) : BaseUCom.proj q dim b = pad_u dim q (BaseUCom.bool_to_matrix b) := rfl
-
 theorem conj_fresh (B : BaseCom dim) {q : Nat} (hq : q < dim) (hf : ComFresh q B)
     (M : Matrix (Fin 2) (Fin 2) ℂ) (hM : (pad_u dim q M)ᴴ = pad_u dim q M) (a : Square dim) :
     c_eval B (pad_u dim q M * a * pad_u dim q M) = pad_u dim q M * c_eval B a * pad_u dim q M := by

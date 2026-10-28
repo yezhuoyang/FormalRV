@@ -92,15 +92,6 @@ theorem relStride_split (v : String → Nat) (h1 : 1 ≤ v "w1" / 2) (h2 : 1 ≤
 
 /-! ## §2 The first loop's command avoids every wire above its own record band -/
 
-/-- the whole first-loop command avoids every wire at or above `cb + W1 * recordStride`
-(the coherent row's own frame lemma). -/
-theorem loop1_command_avoids (F : Nat) (c : Ctx) (v : String → Nat)
-    (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (hr : SProp'.holds gDefs F c gL1Req.requires) (aenv : ArrEnv) (q : Nat)
-    (hq : v "cb" + v "W1" * recordStride v ≤ q) :
-    ComAvoids q (HoareLoop1Lowering.command v aenv) :=
-  HoareLoop1Contract.command_avoids_above F c v hv hr aenv q hq
-
 /-! ## §3 The parsed body, pinned -/
 
 def body : Circ := match GadgetEnv.find gGadgets "tailAfterPrimes" with
@@ -497,19 +488,13 @@ noncomputable def windowCom (v : String → Nat) (tb : Nat → Nat) (j : Nat) : 
     (.useq (ppLow v) (.useq (ppHigh v) (.useq (phaseCom v tb j)
       (.useq (relLow v j) (.useq (relHigh v j) (HoareLoop1Lowering.copyCommand v j))))))
 
-theorem pp_defines : ∃ d : GadgetDef, GadgetEnv.find gGadgets "powerProduct" = some d :=
-  ⟨_, rfl⟩
-
-theorem release_defines : ∃ d : GadgetDef, GadgetEnv.find gGadgets "powerProductRelease" = some d
-    := ⟨_, rfl⟩
-
 /-- the power-product call at general argument expressions -/
 theorem pp_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (kE abE pbE : GExpr) (k ab pb : Nat) (hk : kE.eval env aenv = k)
     (hab : abE.eval env aenv = ab) (hpb : pbE.eval env aenv = pb) :
     (elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)).toBaseCom
       aenv (v "dim") env 0 = some (LookupPP.ppCom (v "dim") ab pb k) := by
-  obtain ⟨d, hd⟩ := pp_defines
+  obtain ⟨d, hd⟩ := FormalRV.Audit.Gidney2025.HoareLoop1Lowering.pp_defines
   have hc : elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)
       = elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [.lit k, .lit ab, .lit pb]
           .idM) := by
@@ -529,7 +514,7 @@ theorem release_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
     (elabAt gGadgets aenv (G + 10) env
       (.call "powerProductRelease" [kE, abE, pbE, cbE] .idM)).toBaseCom aenv (v "dim") env 0
       = some (PPRelease.ppReleaseCom (v "dim") k ab pb cbv PPRelease.lamCZ) := by
-  obtain ⟨d, hd⟩ := release_defines
+  obtain ⟨d, hd⟩ := FormalRV.Audit.Gidney2025.HoareLoop1Lowering.release_defines
   have hc : elabAt gGadgets aenv (G + 10) env (.call "powerProductRelease" [kE, abE, pbE, cbE] .idM)
       = elabAt gGadgets aenv (G + 10) env
         (.call "powerProductRelease" [.lit k, .lit ab, .lit pb, .lit cbv] .idM) := by
@@ -987,13 +972,6 @@ theorem loop1_requires (F : Nat) (c : Ctx) (v : String → Nat)
 
 /-! ## §10 The first-loop row, consumed as a cells triple with the tail's record bands riding -/
 
-theorem mem_wordCells (base stride n x : Nat) (p : Nat × Bool) :
-    p ∈ wordCells base stride n x ↔ ∃ k, k < n ∧ p = (base + stride * k, x.testBit k) := by
-  simp only [wordCells, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨k, hk, rfl⟩; exact ⟨k, hk, rfl⟩
-  · rintro ⟨k, hk, rfl⟩; exact ⟨k, hk, rfl⟩
-
 /-- a parsed `BlockAt` between two basis writers is a cells triple -/
 theorem triple_of_blockAt {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {dim : Nat}
     {C : BaseCom dim} {wp wq : Writer}
@@ -1030,7 +1008,7 @@ theorem loopIn_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ loopInList v,
   have := h.records_fit; have := h.rec_dim; have := h.pp_top; have := h.top_cb
   have hwidth : v "W1" * recordStride v ≤ tailWidth v := by unfold tailWidth; omega
   intro p hp
-  simp only [loopInList, List.mem_append, mem_zeroBandCells, mem_wordCells,
+  simp only [loopInList, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
     HoareLoop1Frame.products, HoareLoop1Frame.futureRecords, HoareLoop1Frame.recordStart,
     Nat.sub_zero, Nat.zero_mul, Nat.add_zero] at hp
   rcases hp with ((((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩)
@@ -1041,7 +1019,7 @@ theorem loopOut_fit (v : String → Nat) (h : Layout v) (sum : Nat) :
   have hw1 : v "w1" < 2 ^ v "w1" := Nat.lt_two_pow_self
   have := h.exp_dlog; have := h.dlog_addr; have := h.addr_pp; have := h.pp_dim
   intro p hp
-  simp only [loopOutList, List.mem_append, mem_zeroBandCells, mem_wordCells,
+  simp only [loopOutList, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
     HoareLoop1Frame.products] at hp
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk,
       rfl⟩) <;>
@@ -1152,7 +1130,7 @@ theorem mem_map_range {n : Nat} {g : Nat → Nat × Bool} {p : Nat × Bool} :
 theorem addrC_split (v : String → Nat) (h : Layout v) (a : Nat) (p : Nat × Bool) :
     p ∈ addrC v a ↔ p ∈ addrLoC v a ∨ p ∈ addrHiC v a := by
   have hsum : kL v + kH v = v "w1" := by unfold kL kH; omega
-  simp only [addrC, addrLoC, addrHiC, mem_wordCells, mem_map_range, Nat.one_mul]
+  simp only [addrC, addrLoC, addrHiC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_map_range, Nat.one_mul]
   constructor
   · rintro ⟨i, hi, rfl⟩
     by_cases hlt : i < kL v
@@ -1262,21 +1240,21 @@ theorem expC_fit (v : String → Nat) (h : Layout v) (y : Nat) : ∀ p ∈ expC 
   have hw1 : v "w1" < 2 ^ v "w1" := Nat.lt_two_pow_self
   have := h.exp_dlog; have := h.dlog_addr; have := h.addr_pp; have := h.pp_dim
   intro p hp
-  obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
   dsimp only; omega
 
 theorem rail1C_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ rail1C v, p.1 < v "dim" := by
   have hw1 : v "w1" < 2 ^ v "w1" := Nat.lt_two_pow_self
   have := h.dlog_addr; have := h.addr_pp; have := h.pp_dim
   intro p hp
-  obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
   dsimp only; omega
 
 theorem addrC_fit (v : String → Nat) (h : Layout v) (a : Nat) : ∀ p ∈ addrC v a, p.1 < v "dim" := by
   have hw1 : v "w1" < 2 ^ v "w1" := Nat.lt_two_pow_self
   have := h.addr_pp; have := h.pp_dim
   intro p hp
-  obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
   dsimp only; omega
 
 theorem addrLo_fit (v : String → Nat) (h : Layout v) (a : Nat) :
@@ -1487,7 +1465,7 @@ theorem mz_step (v : String → Nat) (h : Layout v) (x : Nat) :
     omega
   have hac : ∀ p, p ∈ addrC v 0 ↔ p ∈ zeroBandCells (v "addrBase") (v "w1") := by
     intro p
-    simp only [addrC, mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+    simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
   refine HoareMzFramedRow.chain_lists (mzVal v) hg x (expC v (v "y") ++
     wordCells (v "dlogBase" + 0) 3 (v "D") 0 ++ zeroBandCells (v "addrBase") (v "w1") ++
     HoareLoop1Frame.products v ++ relC v 0) _ _ ?_ ?_ ?_ ?_ ?_
@@ -1496,14 +1474,14 @@ theorem mz_step (v : String → Nat) (h : Layout v) (x : Nat) :
     simp only [List.mem_append] at hp
     rcases hp with (((hp | hp) | hp) | hp) | hp
     · exact expC_fit v h _ p hp
-    · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
+    · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
     · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp; dsimp only; omega
     · exact ppBand_fit v h p hp
     · exact relC_fit v h 0 (Nat.zero_le _) p hp
   · intro p hp
     show ∀ k < v "D", p.1 ≠ v "dlogBase" + 1 + 3 * k ∧ p.1 ≠ mzBase v + k
     intro k hk
-    simp only [List.mem_append, expC, mem_wordCells, mem_zeroBandCells,
+    simp only [List.mem_append, expC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
       HoareLoop1Frame.products, relC] at hp
     rcases hp with ((((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) |
       ⟨i, hi, rfl⟩) <;> dsimp only <;> constructor <;> omega
@@ -1664,7 +1642,7 @@ theorem output_cells (f : Nat) (c : Ctx) (v : String → Nat)
 
 theorem addrC_zero (v : String → Nat) (p : Nat × Bool) :
     p ∈ addrC v 0 ↔ p ∈ zeroBandCells (v "addrBase") (v "w1") := by
-  simp only [addrC, mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+  simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
 
 /-- the unit's record band, split into the first loop's records, the readout band and the
 release records -/

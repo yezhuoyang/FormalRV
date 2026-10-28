@@ -20,11 +20,6 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 
-theorem funbool_false (n : Nat) : funbool_to_nat n (fun _ ↦ false) = 0 := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp [funbool_to_nat, ih]
-
 /-- a basis index reads zero on every wire exactly when it is the zero index -/
 theorem zero_index_iff (dim : Nat) (i : Fin (2 ^ dim)) :
     (∀ p ∈ (List.range dim).zipIdx, nat_to_funbool dim i.val p.1 = false) ↔ i.val = 0 := by
@@ -35,14 +30,14 @@ theorem zero_index_iff (dim : Nat) (i : Fin (2 ^ dim)) :
       apply h (w, w)
       rw [List.mk_mem_zipIdx_iff_getElem?, List.getElem?_range hw]
     have e := funbool_to_nat_congr dim _ _ hall
-    rwa [funbool_to_nat_nat_to_funbool dim i.val i.isLt, funbool_false] at e
+    rwa [funbool_to_nat_nat_to_funbool dim i.val i.isLt, funbool_to_nat_const_false] at e
   · intro h p hp
     have hp1 : p.1 < dim := by
       have := List.fst_mem_of_mem_zipIdx hp
       exact List.mem_range.mp this
     have e : funbool_to_nat dim (nat_to_funbool dim i.val) =
         funbool_to_nat dim (fun _ ↦ false) := by
-      rw [funbool_to_nat_nat_to_funbool dim i.val i.isLt, funbool_false, h]
+      rw [funbool_to_nat_nat_to_funbool dim i.val i.isLt, funbool_to_nat_const_false, h]
     exact FormalRV.Examples.Lookup.RealiserGeneric.funbool_to_nat_inj_below dim _ _ e p.1 hp1
 
 /-- the all-zero projector's entries -/
@@ -52,7 +47,7 @@ theorem outer_zero_apply (dim : Nat) (i j : Fin (2 ^ dim)) :
   unfold outerOf
   rw [Matrix.mul_apply]
   simp only [Finset.univ_unique, Finset.sum_singleton, conjTranspose_apply, f_to_vec_apply,
-    funbool_false]
+    funbool_to_nat_const_false]
   split_ifs <;> simp_all
 
 /-- a state the clean-register writer stabilises is its zero entry times the zero projector -/

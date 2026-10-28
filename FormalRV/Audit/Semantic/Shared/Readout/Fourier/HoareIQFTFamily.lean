@@ -8,7 +8,7 @@ import FormalRV.Verifier.ProofGate
 The coherent row of `gIdealIQFT` (`ChainIdealIQFT`) states its `assumes` as a sum over a packed index,
 `Σ z < 2^dim . Σ e < 2^(numMults*wExp) . α(z + 2^dim*e) |z⟩|e⟩|z >> …⟩`, while a caller holds its state as
 `∑ i ∈ S, α i • f_to_vec dim (fam i)` over its own index type; the bridge instantiates `α` at
-`collectAmplitude` of the family's key. This module proves the first step, `f_to_vec_congr_below`:
+`collectAmplitude` of the family's key. This module proves the first step, `f_to_vec_congr`:
 `f_to_vec dim` reads only bits below `dim` (the existing `funbool_to_nat_congr`, lifted). The reindexing
 theorem (§2) and the fact that both kets name every wire below `dim` (§3) are not stated in this module.
 -/
@@ -28,14 +28,7 @@ open Matrix
 
 /-! ## §1 `f_to_vec` reads only below `dim` -/
 
-/-- `f_to_vec dim` reads only bits `[0, dim)` (the existing `funbool_to_nat_congr`, lifted). -/
-theorem f_to_vec_congr_below (dim : Nat) (f g : Nat → Bool) (h : ∀ i, i < dim → f i = g i) :
-    f_to_vec dim f = f_to_vec dim g := by
-  unfold f_to_vec
-  rw [funbool_to_nat_congr dim f g h]
-
 /-! ## §3 Every wire below `dim` is named -/
 
-#verify_clean f_to_vec_congr_below
 
 end FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily

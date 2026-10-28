@@ -32,7 +32,7 @@ open HoareLoop4StepChannel (VentLaw)
 open HoareUnloop3StepCells (forgetRest_outerOf_congr)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 
@@ -292,7 +292,7 @@ theorem step_pure (q0 : R15 v) :
     · exact fun w hw ↦ band_agree v h aenv q0 (lab x) (lab x') (hpp x hx) (hrec x hx)
         (hin x hx) (hcl x hx) (hpp x' hx') (hrec x' hx') (hin x' hx') (hcl x' hx') w hw
   rw [lin, lin]
-  simp only [lin, FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+  simp only [lin, forgetRest_smul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [Finset.sum_comm]

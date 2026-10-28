@@ -106,16 +106,9 @@ theorem writeBits_notMem (L : List Nat) (x : Nat) (f : Nat → Bool) (q : Nat) (
   rw [← he]
   exact List.mem_of_getElem? (List.mem_zipIdx_iff_getElem?.mp hp')
 
-theorem writeBits_single (w x : Nat) (f : Nat → Bool) (q : Nat) :
-    writeBits [w] x f q = if q = w then x.testBit 0 else f q := by
-  by_cases h : q = w
-  · subst h; simp [writeBits, setAt]
-  · simp [writeBits, setAt, h]
-
 #verify_clean writeBits_append
 #verify_clean writeBits_bits_congr
 #verify_clean writeBits_notMem
-#verify_clean writeBits_single
 
 /-! ### Where the records lie -/
 
@@ -126,7 +119,7 @@ theorem mem_tripsW (v : String → Nat) (u q : Nat) :
   | zero => simp [tripsW]
   | succ n ih =>
     simp only [tripsW, List.mem_append, ih, slotsW, mxW, List.mem_map, List.mem_range,
-      HoareConstAddCoherent.mem_stride1]
+      FormalRV.QParamSpec.BasisRail.mem_stride1]
     constructor
     · rintro ((⟨u', hu', k', hk', rfl⟩ | ⟨u', hu', b, hb, rfl⟩) | (⟨k', hk', rfl⟩ | ⟨h1, h2⟩))
       · exact Or.inl ⟨u', by omega, k', hk', rfl⟩
@@ -317,24 +310,6 @@ end step
 
 /-! ### The step's result, borrow and label on a trip label -/
 
-theorem writeBits_congr_at (L : List Nat) (x : Nat) (f g : Nat → Bool) (q : Nat)
-    (h : f q = g q) : writeBits L x f q = writeBits L x g q := by
-  unfold writeBits
-  generalize L.zipIdx = P
-  induction P generalizing f g with
-  | nil => exact h
-  | cons p P ih =>
-    simp only [List.foldl_cons]
-    apply ih
-    unfold setAt
-    split
-    · rfl
-    · exact h
-
-theorem key_shift (n M s : Nat) (hM : M < 2 ^ n) : (M + 2 ^ n * s) >>> n = s := by
-  rw [Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos n),
-    Nat.div_eq_of_lt hM, Nat.zero_add]
-
 theorem key_low (n M s t : Nat) (hM : M < 2 ^ n) (ht : t < n) :
     (M + 2 ^ n * s).testBit t = M.testBit t := by
   have := Nat.testBit_mod_two_pow (M + 2 ^ n * s) n t
@@ -420,12 +395,12 @@ theorem step_label (u k M z d s : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b")
         (writeBits (recW v u k) M (writeBits (rail1W v)
           (accumulator T v (u + 2) (k + 1) d (residue T v u d)) (labR v (residue T v u d) z d))) := by
     unfold labAt
-    rw [recW_succ, writeBits_append, key_shift _ _ _ hM,
+    rw [recW_succ, writeBits_append, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_shr _ _ _ hM,
       writeBits_bits_congr _ _ M _ (fun t ht ↦ key_low _ _ _ _ hM ht)]
   have hrs : stepV v u k "rslot" = HoareLoop3Layout.slot v (u + 2) k := rfl
   have hhb : stepV v u k "helpBase" = v "helpBase" := rfl
   have hel : stepV v u k "ell" = v "ell" := rfl
-  rw [hL, writeBits_single]
+  rw [hL, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_one_ite]
   unfold stepOut
   rw [hrs]
   by_cases hq : q = HoareLoop3Layout.slot v (u + 2) k
@@ -442,14 +417,12 @@ theorem step_label (u k M z d s : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b")
           (q - v "helpBase") % 3 = 1) := hr1
       rw [if_neg hr1]
       unfold labAt
-      apply writeBits_congr_at
+      apply FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.writeBits_congr_at
       rw [rail1W, HoareConstAddCoherent.writeBits_ite3, HoareConstAddCoherent.writeBits_ite3]
       simp (disch := omega) only [if_neg]
 
 end step2
 
-#verify_clean writeBits_congr_at
-#verify_clean key_shift
 #verify_clean key_low
 #verify_clean middle_word
 #verify_clean step_res
@@ -561,21 +534,6 @@ theorem amp_mx (T : Tables) (v : String → Nat) (u M d : Nat) (f : Nat → Bool
     Finset.sum_congr rfl hterm, pow_add, pow_add]
   ring
 
-/-- A branch invariant is kept when labels and amplitudes agree on its readings and members. -/
-theorem BrInv.congr' {dim : Nat} {ι : Type} {W B : List Nat} {S : Finset ι}
-    {amp amp' : Nat → ι → ℂ} {lab lab' : Nat → ι → Nat → Bool} {rho : DensityMat dim}
-    (I : BrInv W B S amp lab rho) (hW : ∀ w ∈ W, w < dim)
-    (ha : ∀ m < 2 ^ W.length, ∀ x ∈ S, amp m x = amp' m x)
-    (hl : ∀ m < 2 ^ W.length, ∀ x ∈ S, ∀ q, q < dim → lab m x q = lab' m x q) :
-    BrInv W B S amp' lab' rho := by
-  refine ⟨I.pos, I.cl, fun m hm ↦ ?_, fun m hm x hx ↦ ?_⟩
-  · rw [I.br m hm]
-    congr 1
-    exact HoareUnloop3Coherent.superOf_congr2 _ _ _ _ _ _ (fun x hx ↦ ha m hm x hx)
-      (fun x hx q hq ↦ hl m hm x hx q hq)
-  · rw [← keyL_congr W _ _ (fun q hq ↦ hl m hm x hx q (hW q hq))]
-    exact I.key m hm x hx
-
 #verify_clean tripsW_length
 #verify_clean tripsW_succ_length
 #verify_clean phaseAt_mod
@@ -583,6 +541,5 @@ theorem BrInv.congr' {dim : Nat} {ι : Type} {W B : List Nat} {S : Finset ι}
 #verify_clean amp_step
 #verify_clean phase_readout
 #verify_clean amp_mx
-#verify_clean BrInv.congr'
 
 end FormalRV.Audit.Gidney2025.HoareLoop3Coherent

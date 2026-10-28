@@ -67,7 +67,7 @@ theorem tail_of_rows (F : Nat) (c : Ctx) (v : String → Nat) (G : Geo v)
     · exact Loop1ProductRows.release_of_row F c v G hv j hj releaseRow S a tanf sp x0 y m
   rw [Loop1CopyRows.copy_of_row F c v G j hj copyRow]
   exact congrArg (forgetRest (v "dim") (winRecs v j))
-    (superOf_congr_lab (v "dim") S a _ _
+    (FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr (v "dim") S a _ _
       (fun x _ ↦ winAct_lab v tanf (sp x) (x0 x) (y x) j m G hj))
 
 #verify_clean tail_of_rows

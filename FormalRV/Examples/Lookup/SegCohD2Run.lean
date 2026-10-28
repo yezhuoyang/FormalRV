@@ -22,7 +22,7 @@ The point `ctx2` is `addr [0,1]`, `anc [2,3]`, `pos [4,5]` (stride 1), `ctlW 6`,
 At its constant table the `ensures` value `xorLow(W, y, u*T[k])` does not depend on the address `k`, so a
 single `CNOT 6 4` with no address register, ancilla or measurement meets the same triple: these rows do not
 exercise the address-to-data dependence. The generic rows, at an arbitrary table, are
-`Rows.unaryQROMSegCoh_correct` and `Rows.unaryQROMCoh_correct`. That `ctx2` satisfies the block's thirteen
+`FormalRV.Examples.Lookup.ArbCtx.lkSeg_row_at_an_arbitrary_ctx` and `Rows.unaryQROMCoh_correct`. That `ctx2` satisfies the block's thirteen
 `requires` conjuncts is not proved here; `specTriple` does not consume `requires`.
 
 ## Proof notes
@@ -54,7 +54,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §A-§F The circuit -/
@@ -646,10 +646,6 @@ theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
 
 
 /-! ## §1 the two writers, off the parse -/
-
-noncomputable def posBand : Band :=
-  Band.strided .q (.var "posBase")
-    (.add (.var "posBase") (.mul (.var "posStride") (.var "W"))) (.var "posStride")
 
 noncomputable def wrapW (e : SExpr) : Writer :=
   Writer.tensor

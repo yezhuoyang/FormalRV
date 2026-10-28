@@ -111,7 +111,7 @@ theorem t_stage (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : A
         ((mem_TS v _).mpr ⟨hz, Finset.mem_range.mp hy⟩)
         ((mem_TS v _).mpr ⟨hz', Finset.mem_range.mp hy'⟩))
     T amp lb rho I hlab
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
     (fun _ _ _ _ _ _ ↦ rfl)
 
 end FormalRV.Audit.Gidney2025.TailFramed

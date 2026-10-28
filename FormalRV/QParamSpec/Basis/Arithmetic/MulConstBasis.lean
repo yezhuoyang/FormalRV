@@ -292,7 +292,7 @@ def macSum (bits cst x v : Nat) : Nat → Nat
   | T + 1 => (macSum bits cst x v T + (if Nat.testBit x T then (cst * 2 ^ T) % 2 ^ bits else 0))
                % 2 ^ bits
 
--- `mod_two_pow_succ` is a generic `Nat` fact in `BasisRail`, resolved through this file's
+-- `FormalRV.Arithmetic.nat_mod_two_pow_succ_eq` is a generic `Nat` fact in `BasisRail`, resolved through this file's
 --   `open … BasisRail`.
 
 /-- **THE RUNNING SUM IS THE TRUNCATED PRODUCT OF THE LOW `T` BITS.**  This is the whole
@@ -306,7 +306,7 @@ theorem macSum_eq (bits cst x v : Nat) (hv : v < 2 ^ bits) :
   induction T with
   | zero => simp [macSum, Nat.mod_one, Nat.mod_eq_of_lt hv]
   | succ k ih =>
-      rw [macSum, ih, mod_two_pow_succ x k, Nat.mul_add, ← Nat.add_assoc]
+      rw [macSum, ih, FormalRV.Arithmetic.nat_mod_two_pow_succ_eq x k, Nat.mul_add, ← Nat.add_assoc]
       cases hbit : Nat.testBit x k
       · simp only [Bool.false_eq_true, if_false, Nat.add_zero, Nat.mul_zero]
         exact Nat.mod_mod_of_dvd _ dvd_rfl

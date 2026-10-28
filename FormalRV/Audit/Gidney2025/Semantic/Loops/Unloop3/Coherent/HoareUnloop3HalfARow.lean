@@ -409,7 +409,7 @@ theorem ha_out_basis (fl : Nat) (c : Ctx) (v : String → Nat)
 /-! ### The half's row -/
 
 /-- The half row's evaluation fuel. -/
-def haFuel (F : Nat) (v : String → Nat) : Nat := tabFuel (F + 2 * v "W3b" + 7) v
+def haFuel (F : Nat) (v : String → Nat) : Nat := HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 7) v
 
 theorem ha_in_vector (fl : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : HLay v) :
@@ -432,7 +432,7 @@ theorem ha_acc_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
       SExpr.evalF l3Defs fl (hmCtx c p) (.var s) = (v s : ℂ) :=
     valN_var _ _ _ _ _ ((hw s).trans (by rw [hmv_ne v p s hs.1 hs.2.1 hs.2.2]))
   have hf : haFuel F v = (F + 6) + 2 * v "W3b" + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
-      (2 ^ (2 * v "w3")) + 4 := by unfold haFuel tabFuel; omega
+      (2 ^ (2 * v "w3")) + 4 := by unfold haFuel HoareUnloop3StepCells.rowFuel; omega
   rw [hf]
   apply u3Acc_value v (arrAt aenv "Tanf") p.2.1 p.2.2 (F + 6) (by omega) (v "W3b") le_rfl
     (hmCtx c p) _ (fun j ↦ ht j)
@@ -506,7 +506,7 @@ theorem ha_in_rest (fl : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨b0, -⟩ := ha_bands fl _ _ hw hj
   simp only [haInW, Writer.wires, List.mem_append]
   iterate 10 left
-  rw [b0, HoareLookupWriters.mem_stride1, hmv_ne v _ "dim" (by decide) (by decide) (by decide)]
+  rw [b0, FormalRV.QParamSpec.BasisRail.mem_stride1, hmv_ne v _ "dim" (by decide) (by decide) (by decide)]
   omega
 
 theorem ha_out_rest (fl : Nat) (c : Ctx) (v : String → Nat)
@@ -542,18 +542,18 @@ theorem ha_out_rest (fl : Nat) (c : Ctx) (v : String → Nat)
     obtain ⟨-, bl, bhi, -⟩ := bands (0, 0, 0)
     by_cases hq' : q < v "cb"
     · iterate 10 left
-      rw [bl, HoareLookupWriters.mem_stride1, hvv _ "cb" (by decide) (by decide) (by decide)]
+      rw [bl, FormalRV.QParamSpec.BasisRail.mem_stride1, hvv _ "cb" (by decide) (by decide) (by decide)]
       omega
     · iterate 9 left
       right
-      rw [bhi, HoareLookupWriters.mem_stride1, ehE, hvv _ "dim" (by decide) (by decide)
+      rw [bhi, FormalRV.QParamSpec.BasisRail.mem_stride1, ehE, hvv _ "dim" (by decide) (by decide)
         (by decide)]
       unfold hEnd at *
       omega
   · rintro ⟨hlo, hhi⟩ ⟨p, _, hmem⟩
     obtain ⟨-, bl, bhi, bd, br, ba, bp, b0r, b1r, b2r, bf, -, bs⟩ := bands p
     rw [bl, bhi, bd, br, ba, bp, b0r, b1r, b2r, bf, bs, ehE, edl, esl, efl] at hmem
-    simp only [HoareLookupWriters.mem_stride1, HoareConstAddCoherent.mem_strideWires,
+    simp only [FormalRV.QParamSpec.BasisRail.mem_stride1, mem_strideWires,
       List.mem_singleton, hvv p "cb" (by decide) (by decide) (by decide),
       hvv p "dim" (by decide) (by decide) (by decide),
       hvv p "w3" (by decide) (by decide) (by decide),

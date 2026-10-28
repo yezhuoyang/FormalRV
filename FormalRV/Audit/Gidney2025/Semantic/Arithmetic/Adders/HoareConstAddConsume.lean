@@ -4,7 +4,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoheren
 # Constant-adder row on a parent's superposition
 
 This module reads the placed constant-adder rows on a parent's superposition. It re-indexes a superposition
-so that the amplitudes of a fiber add (`superOf_reindex`, `superOf_congr_amp`), defines the fiber amplitude
+so that the amplitudes of a fiber add (`superOf_reindex`, `FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp`), defines the fiber amplitude
 `fiberAmp`, shows that the leaf's family at that amplitude is the parent's superposition (`amplitude_fiber`,
 `prepared_input`, `prepared_output`), applies the placed row to it (`row_on_superposition`), and states the
 clauses on the row constants and what the placed body avoids (`placed_const`, `placed_masked`). The caller
@@ -44,12 +44,6 @@ theorem superOf_reindex {ι κ : Type} [DecidableEq κ] (dim : Nat) (S : Finset 
     rw [Finset.mem_filter] at hi
     rw [← hi.2, hlab i hi.1]
   rw [superOf_eq_ket, superOf_eq_ket, hv]
-
-theorem superOf_congr_amp {ι : Type} (dim : Nat) (S : Finset ι) (α β : ι → ℂ)
-    (F : ι → Nat → Bool) (h : ∀ i ∈ S, α i = β i) : superOf dim S α F = superOf dim S β F := by
-  unfold superOf
-  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
-  rw [h x hx, h y hy]
 
 /-! ## §2 The fiber amplitude -/
 
@@ -97,7 +91,7 @@ theorem prepared_input (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag 
   rw [superOf_reindex dim S (indices masked dim W) α Fl
     (fun p ↦ basisOf gDefs F (contextI masked (ampCtx c g) p) (input masked) (fun _ ↦ false))
     canon hcan (fun i hi ↦ ?_)]
-  · exact superOf_congr_amp dim _ _ _ _ (fun p hp ↦ amplitude_fiber masked c dim W S α canon
+  · exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp dim _ _ _ _ (fun p hp ↦ amplitude_fiber masked c dim W S α canon
       hcan p hp)
   · have hp := hcan i hi
     rw [mem_indices] at hp
@@ -122,7 +116,7 @@ theorem prepared_output (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag
   rw [superOf_reindex dim S (indices masked dim W) α _
     (fun p ↦ basisOf gDefs F (contextI masked (ampCtx c g) p) (output masked) (fun _ ↦ false))
     canon hcan (fun i hi ↦ ?_)]
-  · exact superOf_congr_amp dim _ _ _ _ (fun p hp ↦ amplitude_fiber masked c dim W S α canon
+  · exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp dim _ _ _ _ (fun p hp ↦ amplitude_fiber masked c dim W S α canon
       hcan p hp)
   · have hp := hcan i hi
     rw [mem_indices] at hp

@@ -219,9 +219,9 @@ theorem tp_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
   have hp1 : 1 < T.pr (w "i") := by have := N.rs.p_two; omega
   set G := tpFuel F w - 1 with hGdef
   have hG : tpFuel F w = G + 1 := by
-    rw [hGdef]; unfold tpFuel rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold tpFuel rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold tpFuel rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold tpFuel rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   intro ρ hρ
   rw [tp_assumes] at hρ
   rw [tp_ensures]

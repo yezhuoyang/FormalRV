@@ -175,6 +175,9 @@ noncomputable def hMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(Real.sqrt 2 / 2 : ℂ),  (Real.sqrt 2 / 2 : ℂ);
      (Real.sqrt 2 / 2 : ℂ), -(Real.sqrt 2 / 2 : ℂ)]
 
+theorem hMatrix_conjTranspose : hMatrixᴴ = hMatrix := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [hMatrix, Matrix.conjTranspose_apply]
+
 /-- `(√2 : ℂ)² = 2` — Real.sq_sqrt cast through ℂ. -/
 private theorem sqrt2_sq_C : ((Real.sqrt 2 : ℂ))^2 = 2 := by
   have h : ((Real.sqrt 2 : ℝ))^2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)

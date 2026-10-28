@@ -593,16 +593,6 @@ theorem f_to_vec_seq_CCX_CCX_eq_self (dim a b c : Nat)
        * f_to_vec dim f = f_to_vec dim f
   rw [CCX_CCX_eq_one dim a b c ha hb hc hab hac hbc, Matrix.one_mul]
 
-/-- **Seq-form basis-state lift** of `CNOT_CNOT_eq_one`. The matrix-
-    level theorem is ALREADY in seq form, so the `rw` applies
-    directly without a `show`. -/
-theorem f_to_vec_seq_CNOT_CNOT_eq_self (dim i j : Nat)
-    (hi : i < dim) (hj : j < dim) (hij : i ≠ j) (f : Nat → Bool) :
-    uc_eval (UCom.seq (BaseUCom.CNOT i j : BaseUCom dim) (BaseUCom.CNOT i j))
-      * f_to_vec dim f
-      = f_to_vec dim f := by
-  rw [CNOT_CNOT_eq_one dim i j hi hj hij, Matrix.one_mul]
-
 -- SQIR/SQIR/Equivalences.v line 68: X_X_id
 
 /-- Matrix-level X involution: applying X twice is the identity matrix.

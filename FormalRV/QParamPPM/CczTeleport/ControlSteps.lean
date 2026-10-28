@@ -128,7 +128,7 @@ theorem cond_one (r : Nat) (Q : BaseCom dim) (b : Bool) {S : DensityMat dim}
   have hk := suppAt_kill h
   cases b
   · simp only [Bool.not_false] at hk
-    rw [hk, c_eval_zero', zero_add, suppAt_keep h]
+    rw [hk, c_eval_zero, zero_add, suppAt_keep h]
     rfl
   · simp only [Bool.not_true] at hk
     rw [hk, add_zero, suppAt_keep h]

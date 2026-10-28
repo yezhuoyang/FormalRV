@@ -232,7 +232,7 @@ theorem MargAction.bornWeight {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat
       rw [List.mem_singleton] at hq'
       rw [hq']; exact hqR w hw) v (c_eval C ρ),
     bandReadsProb_single, bandReadsProb_single, expand_set adm ρ hs]
-  simp only [c_eval_finset_sum, c_eval_smul, forgetRest_sum', forgetRest_smul', Matrix.mul_sum,
+  simp only [c_eval_finset_sum, c_eval_smul, forgetRest_sum', forgetRest_smul, Matrix.mul_sum,
     Matrix.trace_sum, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
   refine Finset.sum_congr rfl (fun i _ ↦ Finset.sum_congr rfl (fun j _ ↦ ?_))
   by_cases hij : adm (bitWord (labelOf dim i) dim) ∧ adm (bitWord (labelOf dim j) dim)

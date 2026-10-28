@@ -249,8 +249,8 @@ theorem dq_geom (F : Nat) (c : Ctx)
     have hcm := dq_bind _ "m" hc (by simp) (i : ℂ)
     have hcn := dq_bind _ "n" hcm (by simp) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lk_top _ _ _
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
     have h := h10 i (by rw [hW]; exact hi) j
       (by rw [valN_toN (v _ _ _ (hcm.get "W" W) _)]; exact hj)
       (holds_ne _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij)
@@ -259,27 +259,27 @@ theorem dq_geom (F : Nat) (c : Ctx)
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
     have hcj := dq_bind _ "j" hcm (by simp) (j : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h11 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (v _ _ _ (hcm.get "d" d) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
     have hcj := dq_bind _ "j" hcm (by simp) (j : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h12 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (dqBandE_value _ _ hcm)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lk_top _ _ _) _)) h
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
-    exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcm (lk_top _ _ _))
+    exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "ctrlIdx" ctl) _) (h13 m (by rw [hW]; exact hm))
   · intro m hm
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
-    exact lt_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcm (lk_top _ _ _))
+    exact lt_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "cb" cb) _) (h14 m (by rw [hW]; exact hm))
 
 theorem dq_req (F : Nat) (c : Ctx)
@@ -314,8 +314,8 @@ theorem dq_req (F : Nat) (c : Ctx)
     rw [valN_toN (v _ _ _ (hcm.get "W" W) _)] at hj
     have hcn := dq_bind _ "n" hcm (by simp) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lk_top _ _ _
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
     exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" i G.hsl hcn hm) (dq_pos F _ "n" j G.hsl hcn hn)
       (G.hinj i j hi hj (ne_of_holds _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij))
   · intro m hm j hj
@@ -324,9 +324,9 @@ theorem dq_req (F : Nat) (c : Ctx)
     rw [valN_toN (v _ _ _ (hcm.get "d" d) _)] at hj
     have hcj := dq_bind _ "j" hcm (by simp) (j : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lk_top _ _ _) _))
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (G.hadr m hm j hj)
   · intro m hm j hj
     rw [hW] at hm
@@ -334,19 +334,19 @@ theorem dq_req (F : Nat) (c : Ctx)
     rw [valN_toN (dqBandE_value _ _ hcm)] at hj
     have hcj := dq_bind _ "j" hcm (by simp) (j : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lk_top _ _ _) _))
+      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (G.hfl m hm j hj)
   · intro m hm
     rw [hW] at hm
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
-    exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcm (lk_top _ _ _))
+    exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "ctrlIdx" ctl) _) (G.hctl m hm)
   · intro m hm
     rw [hW] at hm
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
-    exact holds_lt _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcm (lk_top _ _ _))
+    exact holds_lt _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcm (lookupVar_withVar_shadows _ _ _))
       (v _ _ _ (hcm.get "cb" cb) _) (G.hcb m hm)
 
 end Values

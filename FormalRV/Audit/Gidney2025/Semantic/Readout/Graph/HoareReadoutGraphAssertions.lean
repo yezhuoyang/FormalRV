@@ -104,7 +104,7 @@ theorem full_vector (F : Nat) (c : Ctx) (dim x : Nat) (e : SExpr)
     (he : SExpr.evalF defs F c e = (x : ℂ)) :
     Ket.toVec defs F c dim (.w (.ketE e fullBand)) = f_to_vec dim (Nat.testBit x) := by
   rw [toVec_of_isBasis _ _ _ _ _ rfl]
-  apply FormalRV.QParamSpec.Hoare.f_to_vec_congr
+  apply f_to_vec_congr
   intro q hq
   rw [fullBand, basisOf_range_eval _ _ _ _ _ _ _ _ hd he, if_pos hq]
 
@@ -136,7 +136,7 @@ theorem output_vector (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
       (var_value _ _ v hc _ (by simp [names])))]
   apply Finset.sum_congr rfl
   intro z _
-  rw [toVec_smul, FormalRV.Audit.Gidney2025.HoareReadoutContracts.evalF_div_any,
+  rw [toVec_smul, evalF_div_any,
     evalF_mul_any, evalF_mul_any, amp_z, clean_z F c v hc z, sign_z F c v hc z]
   have hb : SExpr.evalF defs (F + 2) (c.withVar "z" (z : ℂ))
       ReadoutGraphSourceCheck.bound = ((2 ^ v "W" : Nat) : ℂ) :=

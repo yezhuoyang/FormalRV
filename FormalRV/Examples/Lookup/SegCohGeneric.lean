@@ -10,7 +10,7 @@ restates the per-level lemmas at a generic `dim` and generic wires (`vUg_basis`,
 with its record band `recBand`, and proves `segChan_run` by induction on the recursion depth, generic in
 `d`, `dim`, the control wire, the record base and the layout. At `d = 2` it shows that `segChan` is the
 real lowering `lkSegC` as a channel (`segChan_c_eval_eq_lkSegC`) and reproves the row
-(`unaryQROMSegCoh_row_at_d2_via_segChan_run`). It states the remaining generic obligations as the `Prop`s
+(`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2`). It states the remaining generic obligations as the `Prop`s
 `segChan_is_the_lowering` and `lkSeg_spec_side_generic`, both shown satisfiable at `d = 2`, and records
 that the single-`CX` leaf is specific to the constant table `T ≡ 1`
 (`lkSeg_leaves_differ_at_a_nonconstant_table`).
@@ -37,7 +37,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 The per-level lemma, at a generic `dim` -/
@@ -449,12 +449,6 @@ theorem PR_CCXg (dim w a b c : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
       simp only [if_neg (by simp : ¬((false : Bool) = true))]
       rw [f_to_vec_CCX dim a b c f ha hb hc hab hac hbc]
 
-theorem suppPushg (dim w : Nat) (M : Square dim) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
-    (hc : BaseUCom.proj w dim false * M = M * BaseUCom.proj w dim false)
-    (hv : BaseUCom.proj w dim false * v = v) :
-    BaseUCom.proj w dim false * (M * v) = M * v := by
-  rw [← Matrix.mul_assoc, hc, Matrix.mul_assoc, hv]
-
 theorem XCov_blockComg (dim an ct ad r w : Nat)
     (hw : w < dim) (hct : ct < dim) (had : ad < dim)
     (hcd : ct ≠ ad)
@@ -625,14 +619,14 @@ theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
       have hv1anc : ∀ j, j < d → BaseUCom.proj (ancB + j) dim false * v1 = v1 := by
         intro j hj
         rw [hv1]
-        refine suppPushg dim _ _ _ ?_ (hanc j (by omega))
+        refine suppPush dim _ _ _ ?_ (hanc j (by omega))
         exact PR_CCXg dim (ancB + j) ct (addrB + d) (ancB + d)
           (by omega) hct hadlt hanlt (by omega) (by omega) (by omega) (by omega)
       have hv1rec : ∀ r ∈ recBand cb d, BaseUCom.proj r dim false * v1 = v1 := by
         intro r hr
         have hrb := recBand_bounds cb d r hr
         rw [hv1]
-        refine suppPushg dim _ _ _ ?_ (hrec r (hmem1 r hr))
+        refine suppPush dim _ _ _ ?_ (hrec r (hmem1 r hr))
         exact PR_CCXg dim r ct (addrB + d) (ancB + d)
           (by omega) hct hadlt hanlt (by omega) (by omega) (by omega) (by omega)
       have hIH1 := ih (ancB + d) cb v1 (by omega) (by omega) htg (by omega) (by omega) hanlt
@@ -641,10 +635,10 @@ theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
       have hv3anc : ∀ j, j < d → BaseUCom.proj (ancB + j) dim false * v3 = v3 := by
         intro j hj
         rw [hv3]
-        refine suppPushg dim _ _ _
+        refine suppPush dim _ _ _
           (PR_CNOTg dim (ancB + j) ct (ancB + d) (by omega) hct hanlt (by omega) (by omega)) ?_
         rw [hv2]
-        refine suppPushg dim _ _ _
+        refine suppPush dim _ _ _
           (PR_CNOTg dim (ancB + j) (ancB + d) tg (by omega) hanlt htg (by omega) (by omega)) ?_
         exact hv1anc j hj
       have hv3rec : ∀ r ∈ recBand (cb + 2 ^ d - 1) d,
@@ -652,13 +646,13 @@ theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
         intro r hr
         have hrb := recBand_bounds (cb + 2 ^ d - 1) d r hr
         rw [hv3]
-        refine suppPushg dim _ _ _
+        refine suppPush dim _ _ _
           (PR_CNOTg dim r ct (ancB + d) (by omega) hct hanlt (by omega) (by omega)) ?_
         rw [hv2]
-        refine suppPushg dim _ _ _
+        refine suppPush dim _ _ _
           (PR_CNOTg dim r (ancB + d) tg (by omega) hanlt htg (by omega) (by omega)) ?_
         rw [hv1]
-        refine suppPushg dim _ _ _ ?_ (hrec r (hmem2 r hr))
+        refine suppPush dim _ _ _ ?_ (hrec r (hmem2 r hr))
         exact PR_CCXg dim r ct (addrB + d) (ancB + d)
           (by omega) hct hadlt hanlt (by omega) (by omega) (by omega) (by omega)
       have hIH2 := ih (ancB + d) (cb + 2 ^ d - 1) v3 (by omega) (by omega) htg (by omega)
@@ -835,38 +829,12 @@ theorem seg_run_of_generic (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
   rw [recBand_7_2, show ((2 : ℂ) ^ (2 ^ 2 - 1))⁻¹ = (8 : ℂ)⁻¹ from by norm_num]
   rfl
 
-/-- **§4c AND THE WHOLE `d = 2` ROW, FROM `segChan_run` ALONE.**  Identical statement to
-    `SegCohD2Run.unaryQROMSegCoh_row_at_d2`; the circuit half now comes from the generic
-    depth induction rather than from the hand-run `seg_run`.
-    STILL `_row_at_d2`: `ctx2` pins `d = 2` on the SPEC side. -/
-theorem unaryQROMSegCoh_row_at_d2_via_segChan_run :
-    specTriple lkSegReq lkDefs 64 ctx2 10 SegCohD2.lkSegC := by
-  refine SegCohD2.lkSeg_row_at_d2_of_residual ?_
-  show ∀ jy < 4, ∀ ju < 2, ∀ g : ℕ → ℂ,
-    c_eval SegCohD2.lkSegC (inVec jy ju g * (inVec jy ju g)ᴴ)
-      = branchSum 10 (allMasks [7, 8, 9])
-          ((8 : ℂ)⁻¹ • (outVec jy ju g * (outVec jy ju g)ᴴ))
-  intro jy hjy ju hju g
-  rw [seg_run_of_generic (inVec jy ju g)
-      (SegCohD2Run.inVec_supp jy ju g 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        (by norm_num) (by norm_num))
-      (SegCohD2Run.inVec_supp jy ju g 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        (by norm_num) (by norm_num))
-      (SegCohD2Run.inVec_supp jy ju g 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        (by norm_num) (by norm_num))
-      (SegCohD2Run.inVec_supp jy ju g 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        (by norm_num) (by norm_num))
-      (SegCohD2Run.inVec_supp jy ju g 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        (by norm_num) (by norm_num)),
-    SegCohD2Run.outVec_is_cnot jy ju hjy hju g]
-
 #print axioms segChan_c_eval_eq_lkSegC
 #print axioms seg_run_of_generic
-#print axioms unaryQROMSegCoh_row_at_d2_via_segChan_run
 
 /-- **THE WHOLE HYPOTHESIS BUNDLE OF `segChan_run` HAS A MODEL** — a concrete `(dim, layout, d,
     v)` satisfying EVERY conjunct, with `v * vᴴ ≠ 0` so the conclusion is not about the zero
-    channel.  (`unaryQROMSegCoh_row_at_d2_via_segChan_run` is the stronger witness: it satisfies
+    channel.  (`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2` is the stronger witness: it satisfies
     the same bundle at the REAL `inVec`.) -/
 theorem segChan_run_hypotheses_are_satisfiable :
     ∃ (dim addrB ancB tg d ct cb : Nat) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ),

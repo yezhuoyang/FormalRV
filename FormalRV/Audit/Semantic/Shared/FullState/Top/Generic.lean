@@ -67,7 +67,7 @@ theorem MargAction.on_sum {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat} {R
       (∑ i ∈ S, β i • word dim (g (u i))) * (∑ i ∈ S, β i • word dim (g (u i)))ᴴ := by
   simp only [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Matrix.sum_mul,
     Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, c_eval_finset_sum, c_eval_smul,
-    forgetRest_sum', forgetRest_smul']
+    forgetRest_sum', forgetRest_smul]
   refine Finset.sum_congr rfl (fun i hi ↦ ?_)
   congr 1
   refine Finset.sum_congr rfl (fun j hj ↦ ?_)
@@ -127,7 +127,7 @@ theorem forget_comm_bandSup {dim E M : Nat} {C : BaseCom dim} (κ : Nat → Nat 
     simp only [id] at h hc
     rw [forgetRest_word_pair dim B hB x x', c_eval_smul, hc, h]
     simp only [BandSup, Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Matrix.sum_mul,
-      Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, forgetRest_sum', forgetRest_smul',
+      Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, forgetRest_sum', forgetRest_smul,
       Finset.smul_sum]
     refine Finset.sum_congr rfl (fun v _ ↦ Finset.sum_congr rfl (fun v' _ ↦ ?_))
     rw [forgetRest_word_pair dim B hB, clrN_setRegN_off B x E M _ hBE,
@@ -136,7 +136,7 @@ theorem forget_comm_bandSup {dim E M : Nat} {C : BaseCom dim} (κ : Nat → Nat 
     congr 1
     ring
   rw [expand_outerOf dim ρ]
-  simp only [c_eval_finset_sum, c_eval_smul, forgetRest_sum', forgetRest_smul']
+  simp only [c_eval_finset_sum, c_eval_smul, forgetRest_sum', forgetRest_smul]
   refine Finset.sum_congr rfl (fun i _ ↦ Finset.sum_congr rfl (fun j _ ↦ ?_))
   rw [outer_label_word]
   congr 1

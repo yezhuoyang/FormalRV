@@ -19,7 +19,8 @@ a bounded sum):
   monotone in `x`;
 * a power of two: `2^e ≥ 1`, `2^e ≥ e + 1`, `2^e₂ ≥ 2^e₁` when `e₂ ≥ e₁`, twice it when
   `e₂ ≥ e₁ + 1`;
-* a prefix maximum: `tablemax(t, b) ≥ t[j]` when `j + 1 ≤ b`, and monotone in `b`;
+* a prefix maximum: `tablemax(t, b) ≥ t[j]` when `j + 1 ≤ b`, and monotone in `b`
+  (`Monotone.tableMaximum_mono`);
 * a bounded sum: monotone in its bound and its terms (`Monotone.sumBelow_mono`), and additive
   over a split body;
 * a product of a fact and an atom is a fact (atoms are naturals);
@@ -89,16 +90,10 @@ theorem entry_le_tableMaximum (t : ℕ → ℕ) : (b j : ℕ) → j + 1 ≤ b �
       · have : j = b := by omega
         subst this; exact le_max_right _ _
 
-theorem tableMaximum_mono (t : ℕ → ℕ) {a b : ℕ} (h : a ≤ b) : tableMaximum t a ≤ tableMaximum t b :=
-  Monotone.tableMaximum_mono t h
-
 /-- A sum of a split body is the sum of the parts. -/
 theorem sumBelow_add (f g : ℕ → ℕ) : (n : ℕ) → sumBelow (fun k => f k + g k) n = sumBelow f n + sumBelow g n
   | 0 => rfl
   | n + 1 => by simp only [sumBelow, sumBelow_add f g n]; ring
-
-theorem sumBelow_mono (f g : ℕ → ℕ) {a b : ℕ} (hab : a ≤ b) (hfg : ∀ k < a, f k ≤ g k) :
-    sumBelow f a ≤ sumBelow g b := Monotone.sumBelow_mono f g hab hfg
 
 /-- A count of present terms: `Σ k < N . [x - (k + c) ≥ 1]` is `min N (x - c)`. -/
 theorem presence_count (x c : ℕ) : (N : ℕ) → sumBelow (fun k => 1 - (1 - (x - (k + c)))) N = min N (x - c)

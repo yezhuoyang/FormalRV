@@ -230,12 +230,6 @@ theorem diagonal_mul_f_to_vec (n : Nat) (d : Fin (2 ^ n) → ℂ) (f : Nat → B
       rw [if_neg h]
     rw [hz, mul_zero, mul_zero]
 
-/-- `uc_eval SKIP = 1` (for a nonempty register). -/
-theorem uc_eval_SKIP_eq_one (n : Nat) (hn : 0 < n) :
-    uc_eval (BaseUCom.SKIP : BaseUCom n) = 1 := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
-  rw [f_to_vec_SKIP_uc_eval hn f, Matrix.one_mul]
-
 /-- **`uc_eval (controlled_Rz q t lam)` IN EXPLICIT DIAGONAL FORM** at dimension `2^n`, in the
 MSB-first index convention `uc_eval` actually uses: wire `q` is bit `n-1-q`.
 
@@ -346,7 +340,7 @@ theorem compileLadder_dictionary (n c : Nat) (hn : 0 < n) :
   | nil =>
       intro _
       show uc_eval (BaseUCom.SKIP : BaseUCom n) = _
-      rw [uc_eval_SKIP_eq_one n hn, ladderLSB, Matrix.mul_one, revPerm_mul_self]
+      rw [uc_eval_SKIP_eq_one hn, ladderLSB, Matrix.mul_one, revPerm_mul_self]
   | cons r rs ih =>
       intro hwt
       obtain ⟨hq, ht, hqt⟩ := hwt r List.mem_cons_self
@@ -360,7 +354,7 @@ theorem compileLadder_dictionary (n c : Nat) (hn : 0 < n) :
         unfold compileRot
         split
         · rw [controlled_Rz_dictionary n r.q r.t hq ht hqt]
-        · rw [uc_eval_SKIP_eq_one n hn, Matrix.mul_one, revPerm_mul_self]
+        · rw [uc_eval_SKIP_eq_one hn, Matrix.mul_one, revPerm_mul_self]
       rw [hrot, revPerm_conj_mul]
 
 /-! ## §7. The non-diagonal entry: the Hadamard.
@@ -604,7 +598,7 @@ theorem swapCascade_dictionary (n k : Nat) (hn : 0 < n) :
   | zero =>
       intro _
       show uc_eval (BaseUCom.SKIP : BaseUCom n) = _
-      rw [uc_eval_SKIP_eq_one n hn]
+      rw [uc_eval_SKIP_eq_one hn]
       show (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ)
           = revPerm n * (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) * revPerm n
       rw [Matrix.mul_one, revPerm_mul_self]
@@ -627,7 +621,7 @@ theorem bandedLadder_dictionary (n : Nat) (hn : 0 < n) :
   | zero =>
       intro _
       show uc_eval (BaseUCom.SKIP : BaseUCom n) = _
-      rw [uc_eval_SKIP_eq_one n hn, pow_zero]
+      rw [uc_eval_SKIP_eq_one hn, pow_zero]
       show (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ)
           = (1 : ℂ) • (revPerm n * (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) * revPerm n)
       rw [Matrix.mul_one, revPerm_mul_self, one_smul]
@@ -714,7 +708,6 @@ theorem aqft2Rots_uc_eval_bridge (n k : Nat) (hk : k + 1 ≤ n) :
 #verify_clean FormalRV.Descent.Dictionary.revPerm_conj_mul
 #verify_clean FormalRV.Descent.Dictionary.revPerm_conj_diagonal
 #verify_clean FormalRV.Descent.Dictionary.diagonal_mul_f_to_vec
-#verify_clean FormalRV.Descent.Dictionary.uc_eval_SKIP_eq_one
 #verify_clean FormalRV.Descent.Dictionary.uc_eval_controlled_Rz_diagonal
 #verify_clean FormalRV.Descent.Dictionary.controlled_Rz_dictionary
 #verify_clean FormalRV.Descent.Dictionary.exp_neg_pi_div_two_I

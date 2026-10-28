@@ -94,11 +94,11 @@ theorem approx_runL :
   have hrb : u "recBase" ≤ Concrete.rb3 u := by unfold Concrete.rb3; omega
   have heq (z y d e : Nat) (hz : z < 2 ^ u "dim") := labAL_eq u (by omega) LF.exp_dlog
     (by omega) (by omega) (by omega) (by omega) (by omega) z y d e hz
-  rw [HoareLoop1Coherent.superOf_congr_lab _ _ _ _ (fun x ↦ labA u (zc u x.1) x.2 0 0)
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ (fun x ↦ labA u (zc u x.1) x.2 0 0)
     (fun x hx ↦ heq _ _ _ _ ((mem_A0 u x).mp hx).1), scatter_stepL c u hu L]
   have I0 := HoareLoop3Coherent.brInv_input (dim := u "dim") (PT u) (aoutAmp c u)
     (fun t ↦ labA u (zc u t.1) t.2.1 0 t.2.2)
-  have I0' := HoareLoop1Coherent.brInv_congr I0 (fun _ h ↦ absurd h List.not_mem_nil)
+  have I0' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I0 (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ ((Concrete.trips u).trip (Concrete.rest u) 0).mlab (arrAt aenv "Tanf")
       ((Concrete.lanes u).spE (zA u t.1) t.2.2) (fun _ ↦ 0) t.2.1 (fun _ ↦ 0) none)
@@ -129,7 +129,7 @@ theorem approx_runL :
       rw [Nat.mul_comm]; exact Nat.div_add_mod i _
     rw [hdm] at this
     omega
-  have I1' := HoareLoop1Coherent.brInv_congr I1 (fun _ h ↦ absurd h List.not_mem_nil)
+  have I1' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ labA u (zc u t.1) t.2.1 (dAf TB (vk u (u "P")) t.2.1)
       ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
@@ -150,10 +150,10 @@ theorem approx_runL :
       obtain ⟨hlt, hb'⟩ := Concrete.B_band u LF q hq
       unfold TailFramed.RegT at hreg
       rw [tw_tv] at hreg
-      simp only [tv_ne' u _ (by decide : "expBase" ≠ "cb"), tv_ne' u _ (by decide : "m" ≠ "cb"),
-        tv_ne' u _ (by decide : "dlogBase" ≠ "cb"), tv_ne' u _ (by decide : "D" ≠ "cb"),
-        tv_ne' u _ (by decide : "addrBase" ≠ "cb"), tv_ne' u _ (by decide : "w1" ≠ "cb"),
-        tv_ne' u _ (by decide : "ppBase" ≠ "cb"), tv_cb] at hreg
+      simp only [tv_ne u _ (by decide : "expBase" ≠ "cb"), tv_ne u _ (by decide : "m" ≠ "cb"),
+        tv_ne u _ (by decide : "dlogBase" ≠ "cb"), tv_ne u _ (by decide : "D" ≠ "cb"),
+        tv_ne u _ (by decide : "addrBase" ≠ "cb"), tv_ne u _ (by decide : "w1" ≠ "cb"),
+        tv_ne u _ (by decide : "ppBase" ≠ "cb"), tv_cb] at hreg
       omega)
     (fun _ h ↦ absurd h List.not_mem_nil)
     (PT u) _ _ _ I1' (fun _ _ x hx ↦ by
@@ -163,7 +163,7 @@ theorem approx_runL :
         exact Finset.mem_range.mpr hy
       · rw [wordsT_labA u _ _ _ _ hy]
         exact t_in_labA TB u L _ (zc u x.1) x.2.1 _ q hq)
-  have I2' := HoareLoop1Coherent.brInv_congr I2 (fun _ h ↦ absurd h List.not_mem_nil)
+  have I2' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ labA u (zc u t.1) t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
     (fun _ _ x hx q hq ↦ by
@@ -178,7 +178,7 @@ theorem approx_runL :
         (TailFramed.dl_zero (ct c u) (tv u) TB aenv hlay hvt ht hT htab 0 x.2.1 hy))
   have hbr := I2'.br 0 (by simp)
   rw [HoareLoop1Coherent.keyBranch_nil] at hbr
-  rw [HoareLoop1Coherent.superOf_congr_lab _ (PT u) _ _
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ (PT u) _ _
     (fun t ↦ labA u (zc u t.1) t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
     (fun x hx ↦ heq _ _ _ _ ((mem_PT u x).mp hx).1)]
   exact hbr

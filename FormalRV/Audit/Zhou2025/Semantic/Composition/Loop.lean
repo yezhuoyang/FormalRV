@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParam.Ex1 (hBandCom)
 open GERunway (ixSet mrPreN)
 open GEFullStatePilot (hadS)
-open GEWordContract (word setRegN PairAction MargAction mem_gapRest gapWires c_eval_posSemidef)
+open GEWordContract (word setRegN PairAction MargAction mem_gapRest gapWires)
 open FormalRV.Audit.Shared.Semiclassical (qpeW qpeRead qpeLoop qpePhi qpeRegs semiAmp)
 open Matrix
 open scoped ComplexOrder

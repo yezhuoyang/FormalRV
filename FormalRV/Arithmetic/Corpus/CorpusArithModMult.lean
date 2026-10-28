@@ -378,9 +378,9 @@ majChainInv prepConstRead))` — four factors whose head is itself `seq prep maj
 circuit, different tree.  It propagates: `ccCtrlModAddConstG` → `mmStepG` → `mmConstGateG` →
 `mmInPlaceG`.
 
-THE OTHER THREE LINKS ARE FINE — `ccCtrlCompareConstG` and `mmSwapG` are term-equal to their
-legacy defs by `rfl` (proved below, and stated here because nothing in the tree stated them), and
-`ccCondAddG_eq` already exists.  So exactly ONE re-association blocks the whole chain.
+THE OTHER THREE LINKS ARE FINE — the conditional adder and the masked comparator ARE the legacy
+`sqir_conditionalAddConstGate` and `sqir_controlledCompareConst`, and `mmSwapG` is term-equal to
+`qubit_swap` by `rfl` (proved below).  So exactly ONE re-association blocks the whole chain.
 
 **CONSEQUENCE FOR THE SPEC HALF, WHICH IS THE POINT.**  `modmult_inplace_candidate_state_eq`
 (`InverseAndInPlace.lean:87`) is stated about `modmult_inplace_candidate`, so it CANNOT be quoted
@@ -388,9 +388,6 @@ for `mmInPlaceG` through a `gateCom` equality — the equality does not exist.  
 `applyNat`-level bridge, where associativity vanishes, exactly as
 `CorpusArithGidney` §2b records for the three `RippleCarryAdder` cascades.  **This is the same
 class of obstruction, newly found on the Cuccaro side.** -/
-
-theorem ccCtrlCompareConstG_eq (bits B C ctl flag : Nat) :
-    ccCtrlCompareConstG bits B C ctl flag = sqir_controlledCompareConst bits B C ctl flag := rfl
 
 theorem mmSwapG_eq (x y : Nat) : mmSwapG x y = qubit_swap x y := rfl
 
