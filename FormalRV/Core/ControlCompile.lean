@@ -13,7 +13,7 @@ anti-vacuity facts `control_X_ne_X` and `control_CNOT_eq_CCX`, and gives the fal
 so freshness is load-bearing. It then defines the `Com`-level compile `Com.control?` (per-leaf `control`
 guarded by `c ∉ u.support`, `cskip ↦ cskip`, `meas` refused) with `Com.leafWires`, `Com.LeafWT` and the
 support lemmas `support_control_subset` and `Com.leafWires_control?`; the adequacy proofs live outside
-`Core`, in `QPE/ControlCompileAdequacy.lean` and `Audit/Textbook/Semantic/Composition/ControlMatrixLift.lean`.
+`Core`, in `QPE/ControlCompileAdequacy.lean` and `QPE/ControlCompileChannel.lean`.
 
 ## The compiler being organized
 
@@ -223,7 +223,7 @@ the guard is load-bearing, not defensive), `useq` maps through, and `meas` is re
 a controlled measurement is not a controlled unitary.
 
 This section is the compiler and its syntax-level lemmas.  Adequacy is proved downstream, in
-`FormalRV/Audit/Textbook/Semantic/Composition/ControlMatrixLift.lean`, outside `Core.*`:
+`FormalRV/QPE/ControlCompileChannel.lean`, outside `Core.*`:
 
     Com.control? q C = some C'  →  ∀ ρ, c_eval C' ρ = M ρ Mᴴ,
       M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C

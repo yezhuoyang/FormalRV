@@ -1,4 +1,5 @@
-import FormalRV.Audit.Textbook.Semantic.Composition.ControlMatrixLift
+import FormalRV.QPE.ControlCompileChannel
+import FormalRV.Core.UComUnitary
 import FormalRV.QPE.ControlCompileAdequacy
 
 /-!
@@ -10,7 +11,7 @@ by conjugation this is equality of the channels on every density matrix supporte
 subspace (`conj_agree`).
 
 The frame matrix of a control `c` over a body matrix `M` is `|0⟩⟨0|_c + |1⟩⟨1|_c · M`, the matrix
-`Com.control?` compiles to (`ControlMatrixLift.comMat_control?`).
+`Com.control?` compiles to (`ControlCompileChannel.comMat_control?`).
 -/
 
 set_option autoImplicit false
@@ -18,7 +19,7 @@ set_option autoImplicit false
 namespace FormalRV.Descent.Passes.P2bContract
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+open FormalRV.SQIRPort.ControlChannel
 open Matrix
 
 variable {dim : Nat}

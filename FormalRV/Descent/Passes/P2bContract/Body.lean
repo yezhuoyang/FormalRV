@@ -22,8 +22,7 @@ set_option autoImplicit false
 namespace FormalRV.Descent.Passes.P2bContract
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
-open FormalRV.QParamSpec.CorpusShorRow.ControlLift (leafWT_useq_iff leafWT_embedU_iff)
+open FormalRV.SQIRPort.ControlChannel
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)

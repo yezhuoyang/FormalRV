@@ -1,5 +1,6 @@
 import FormalRV.Audit.Textbook.Semantic.Composition.WorkBandLinearity
 import FormalRV.QPE.ControlCompileAdequacy
+import FormalRV.QPE.ControlCompileChannel
 
 /-!
 # `Com.control?` on the phase-free permutation fragment
@@ -44,6 +45,7 @@ open FormalRV.Framework.BaseUCom
 open FormalRV.Arithmetic
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel outerRelabel_useq)
 open FormalRV.QParamSpec.BasisRail (gateCom)
+open FormalRV.SQIRPort.ControlChannel (leafWT_useq_iff leafWT_embedU_iff)
 open Matrix
 
 /-! # §1  The two definitions -/
@@ -74,12 +76,6 @@ theorem relabels_useq_iff {dim : Nat} (a b : BaseCom dim) (g : (Nat → Bool) �
 
 theorem relabels_meas_iff {dim : Nat} (n : Nat) (a b : BaseCom dim)
     (g : (Nat → Bool) → (Nat → Bool)) : Relabels (Com.meas n a b) g ↔ False := Iff.rfl
-
-theorem leafWT_useq_iff {dim : Nat} (a b : BaseCom dim) :
-    Com.LeafWT (Com.useq a b) ↔ (Com.LeafWT a ∧ Com.LeafWT b) := Iff.rfl
-
-theorem leafWT_embedU_iff {dim : Nat} (u : BaseUCom dim) :
-    Com.LeafWT (Com.embedU u) ↔ UCom.WellTyped dim u := Iff.rfl
 
 /-! # §2  A fresh leaf does not move the control wire — `hfix` is derived, not assumed
 
@@ -594,8 +590,6 @@ namespace FormalRV.QParamSpec.CorpusShorRow.ControlLift
 #print axioms relabels_embedU_iff
 #print axioms relabels_useq_iff
 #print axioms relabels_meas_iff
-#print axioms leafWT_useq_iff
-#print axioms leafWT_embedU_iff
 -- §2 hfix is DERIVED
 #print axioms uvec_fixes_wire
 #print axioms relabels_fixesWire

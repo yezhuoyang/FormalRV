@@ -156,8 +156,7 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   --
   -- What the arm emits is `FormalRV.QParam.ExJK.toBaseCom_ctrl_arm`.  That the compiled term is
   -- the controlled channel is `c_eval_control?_eq` in
-  -- `FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift`
-  -- (`Audit/Textbook/Semantic/Composition/ControlMatrixLift.lean`).
+  -- `FormalRV.SQIRPort.ControlChannel` (`QPE/ControlCompileChannel.lean`).
   | .ctrl q b,  env, off =>
       match b.toBaseCom aenv dim env off with
       | some bc => Com.control? (off + q.eval env aenv) bc

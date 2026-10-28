@@ -19,3 +19,4 @@ status are stated there.
 - [QPEAmplitude.lean](QPEAmplitude.lean)
 - [QPE.lean](QPE.lean)
 - [ControlCompileAdequacy.lean](ControlCompileAdequacy.lean)
+- [ControlCompileChannel.lean](ControlCompileChannel.lean)
