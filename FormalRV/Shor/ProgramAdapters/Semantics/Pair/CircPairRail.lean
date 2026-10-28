@@ -1,4 +1,4 @@
-import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment
+import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment.ControlsAndDemo
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 import FormalRV.Verifier.ProofGate
 

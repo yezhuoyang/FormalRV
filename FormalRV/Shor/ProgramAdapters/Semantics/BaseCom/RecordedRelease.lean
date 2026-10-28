@@ -1,7 +1,7 @@
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF
 -- §7 compares the record-aware recogniser with `CircMzFragment.isMx`, the record-BLIND one that
 -- `dFrag` actually uses.  Import only; nothing in that file is edited.
-import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment
+import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment.ReleaseCells
 import FormalRV.Verifier.ProofGate
 
 /-!
