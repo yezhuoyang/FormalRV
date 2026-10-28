@@ -8,8 +8,8 @@ import FormalRV.Examples.ResourceComposition.Emitted
 
 This module constructs the actual native CCZ/surgery/rotation body after arbitrary scoped relocation
 (`body`, `emitted`, `actual_placement`, `actual_body`) and the loop and file built from it (`loop`,
-`file`, `Emitted.accepted`, `certificate`). All four offsets, parameters, tables and outer gadget frames remain
-symbolic.
+`file`, `Emitted.accepted`, `Emitted.certificate`). All four offsets, parameters, tables and outer gadget
+frames remain symbolic.
 -/
 
 namespace FormalRV.Examples.ResourceComposition.Relocated
@@ -145,12 +145,6 @@ theorem declared_cursor (env : Environment) (i : Nat) : cursor env i = Emitted.c
     Uniform.pitch, Loop.plans, NativePlanCoverage.nodes, NativeLoweringPlan.Plan.step,
     Environment.eval, nexpr_eval, Emitted.cursor, Emitted.n]
 
-noncomputable def certificate (count exponent : Nat)
-    (tables : FormalRV.QEC.Parametric.IdxExpr.IdxArrEnv) (fuel : Nat) :
-    NativeResourceAudit.ArtifactCertificate Loop.actualSource Loop.actualTarget
-      Loop.source Loop.target Loop.plans (Emitted.parameters count exponent tables) 7 fuel :=
-  ⟨Loop.data_files_checked, NativeResourceAudit.ofAccepted (Emitted.accepted count exponent tables fuel)⟩
-
 #verify_clean body
 #verify_clean actual_placement
 #verify_clean emitted
@@ -160,5 +154,4 @@ noncomputable def certificate (count exponent : Nat)
 #verify_clean loop
 #verify_clean file
 #verify_clean declared_cursor
-#verify_clean certificate
 end FormalRV.Examples.ResourceComposition.Relocated
