@@ -397,7 +397,7 @@ theorem groverStep_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
       (Com.useq
         (Com.useq (maskCom dim s (m0+3))
           (Com.useq (mczFullCom dim m0 anc) (maskCom dim s (m0+3))))
-        (gdCom dim (m0+3) (mczCom dim m0 anc))) :=
+        (gdCom dim (m0+3) (mczFullCom dim m0 anc))) :=
   groverStep_row_of_matrices F c dim (m0+3) s anc _ _
     (mczMat dim m0 anc) (gdMat dim (m0+3) m0 anc)
     (conjBy_useq (maskCom_conj dim s (m0+3))
@@ -416,7 +416,7 @@ theorem groverIterate_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
       (Com.useq
         (Com.useq (maskCom dim s (m0+3))
           (Com.useq (mczFullCom dim m0 anc) (maskCom dim s (m0+3))))
-        (gdCom dim (m0+3) (mczCom dim m0 anc))) := by
+        (gdCom dim (m0+3) (mczFullCom dim m0 anc))) := by
   rw [← specTriple_grStep_eq_grIter]
   exact groverStep_correct F c dim m0 s anc hnc hsc hac hslt hanc hdim
 

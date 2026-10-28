@@ -56,10 +56,6 @@ theorem hBand_lower_G (dim n F : Nat) (env venv : List (String × Nat)) :
 
 /-! ## §D1 The lowering -/
 
-noncomputable abbrev mczCom (dim m0 anc : Nat) : BaseCom dim :=
-  Com.useq (mczChainCom dim m0 anc)
-    (Com.useq (czCom dim (anc+m0) (m0+2)) (mczRevCom dim m0 anc))
-
 noncomputable abbrev gdCom (dim n : Nat) (M : BaseCom dim) : BaseCom dim :=
   Com.useq (FormalRV.QParam.Ex1.hBandCom dim 0 n)
     (Com.useq (xBandCom dim n)
@@ -69,7 +65,7 @@ theorem groverDiffusion_lower_G (dim m0 anc F : Nat) (env venv : List (String ×
     (FormalRV.QParam.elabAt grGadgets [] (F+12) env
         (Circ.call "groverDiffusion" [GExpr.lit (m0+3), GExpr.lit anc] MapExpr.idM)).toBaseCom
           [] dim venv 0
-      = some (gdCom dim (m0+3) (mczCom dim m0 anc)) := by
+      = some (gdCom dim (m0+3) (mczFullCom dim m0 anc)) := by
   show (Circ.seq
           (FormalRV.QParam.unrollAsc
             (fun k => FormalRV.QParam.elabAt grGadgets [] (F+9) (("i", 0+k) :: env)
@@ -222,7 +218,7 @@ noncomputable def gdMat (dim n m0 anc : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ 
     * FormalRV.QParam.Ex1.bandMat dim 0 n
 
 theorem gd_conj (dim m0 anc : Nat) :
-    ConjBy (gdCom dim (m0+3) (mczCom dim m0 anc)) (gdMat dim (m0+3) m0 anc) := by
+    ConjBy (gdCom dim (m0+3) (mczFullCom dim m0 anc)) (gdMat dim (m0+3) m0 anc) := by
   have h := conjBy_useq (FormalRV.QParam.Ex1.c_eval_hBandCom dim 0 (m0+3))
     (conjBy_useq (xBand_conj dim (m0+3))
       (conjBy_useq (mcz_conj dim m0 anc)
@@ -509,7 +505,7 @@ theorem groverDiffusion_row_of_matrix (F : Nat) (c : Ctx) (dim n anc : Nat) (C :
 theorem groverDiffusion_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
-    specTriple grDiffReq grDefs (F+2) c dim (gdCom dim (m0+3) (mczCom dim m0 anc)) :=
+    specTriple grDiffReq grDefs (F+2) c dim (gdCom dim (m0+3) (mczFullCom dim m0 anc)) :=
   groverDiffusion_row_of_matrix F c dim (m0+3) anc _ (gdMat dim (m0+3) m0 anc) (gd_conj dim m0 anc)
     (by omega) hanc (fun j hj => gdMat_on_input_band dim m0 anc j hanc hdim hj) hnc hac
 
@@ -741,7 +737,7 @@ theorem grvNegDiffuse_is_not_the_identity (F n j : Nat) :
 /-- ANTI-VACUITY at a real setting, `hC` supplied from the corpus's own lowering. -/
 theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((4 : Nat) : ℂ)) :
-    specTriple grDiffReq grDefs (F+2) c 8 (gdCom 8 (1+3) (mczCom 8 1 4)) :=
+    specTriple grDiffReq grDefs (F+2) c 8 (gdCom 8 (1+3) (mczFullCom 8 1 4)) :=
   groverDiffusion_meets_its_spec F c 8 1 4 hnc hac (by omega) (by omega) 0 [] [] _
     (groverDiffusion_lower_G 8 1 4 0 [] [])
 
