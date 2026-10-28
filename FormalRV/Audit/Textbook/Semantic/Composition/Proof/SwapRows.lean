@@ -161,26 +161,24 @@ theorem sh_rev_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
 
 /-! ## The lowering -/
 
-noncomputable abbrev swapCom (dim A B : Nat) : BaseCom dim :=
-  Com.useq (Com.embedU (BaseUCom.CNOT A B))
-    (Com.useq (Com.embedU (BaseUCom.CNOT B A)) (Com.embedU (BaseUCom.CNOT A B)))
+open FormalRV.QParamSpec.QftInv (swp)
 
 theorem qubitSwap_lower_G (dim A B F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8) env
         (Circ.call "qubitSwap" [GExpr.lit A, GExpr.lit B] MapExpr.idM)).toBaseCom
           [] dim venv 0
-      = some (swapCom dim A B) := by
+      = some (swp dim A B) := by
   show some (Com.useq (Com.embedU (BaseUCom.CNOT (0+A) (0+B)))
              (Com.useq (Com.embedU (BaseUCom.CNOT (0+B) (0+A)))
                (Com.embedU (BaseUCom.CNOT (0+A) (0+B))))) = _
-  simp only [Nat.zero_add]
+  simp only [Nat.zero_add, swp]
 
 theorem revRegSwap_lower_G (dim n oA oB F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+10) env
         (Circ.call "revRegSwap" [GExpr.lit n, GExpr.lit oA, GExpr.lit oB]
           MapExpr.idM)).toBaseCom [] dim venv 0
       = some ((List.range n).foldl
-          (fun acc r => Com.useq acc (swapCom dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
+          (fun acc r => Com.useq acc (swp dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
   show (FormalRV.QParam.unrollAsc
           (fun r => FormalRV.QParam.elabAt shGadgets [] (F+8) (("r", 0+r) :: env)
             (Circ.call "qubitSwap"
@@ -245,7 +243,7 @@ theorem revSwap_shape_correct (b : SpecBlock) (loA hiA loB hiB We : SExpr)
     (hdA : oA + n ≤ dim) (hdB : oB + n ≤ dim) :
     specTriple b shDefs (F + (n+2)) c dim
       ((List.range n).foldl
-        (fun acc r => Com.useq acc (swapCom dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
+        (fun acc r => Com.useq acc (swp dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
   have hwaI : ∀ i j, i < n → j < n → oA + i = oA + j → i = j := by intro i j _ _ h; omega
   have hwbI : ∀ i j, i < n → j < n → oB + (n-1-i) = oB + (n-1-j) → i = j := by
     intro i j hi hj h; omega
@@ -316,7 +314,7 @@ theorem revSwap_shape_correct (b : SpecBlock) (loA hiA loB hiB We : SExpr)
           testBit_revN n ju q.2 hlt]
   · simp only [hs0]
     exact c_eval_loop_basis (dim := dim)
-      (fun r => swapCom dim (oA + r) (oB + (n-1-r)))
+      (fun r => swp dim (oA + r) (oB + (n-1-r)))
       (fun r => swapAct (oA + r) (oB + (n-1-r))) (List.range n)
       (fun r hr g => by
         have hrn := List.mem_range.mp hr
@@ -331,7 +329,7 @@ theorem revRegSwap_correct (F : Nat) (c : Ctx) (dim n oA oB : Nat)
     (hdA : oA + n ≤ dim) (hdB : oB + n ≤ dim) :
     specTriple shRevRegSwapReq shDefs (F + (n+2)) c dim
       ((List.range n).foldl
-        (fun acc r => Com.useq acc (swapCom dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
+        (fun acc r => Com.useq acc (swp dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
   have hn : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "n") = (n : ℂ) :=
     fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
@@ -365,7 +363,7 @@ theorem revRegSwap_row_is_satisfiable (F : Nat) (c : Ctx)
     (hbc : c.lookupVar "oB" = ((2 : Nat) : ℂ)) :
     specTriple shRevRegSwapReq shDefs (F + (2+2)) c 4
       ((List.range 2).foldl
-        (fun acc r => Com.useq acc (swapCom 4 (0 + r) (2 + (2-1-r)))) Com.cskip) :=
+        (fun acc r => Com.useq acc (swp 4 (0 + r) (2 + (2-1-r)))) Com.cskip) :=
   revRegSwap_meets_its_spec F c 4 2 0 2 hnc hac hbc (by omega) (Or.inl (by omega))
     (by omega) (by omega) 0 [] [] _ (revRegSwap_lower_G 4 2 0 2 0 [] [])
 
@@ -403,7 +401,7 @@ theorem encodeAdapter_lower_G (dim bits F : Nat) (env venv : List (String × Nat
     (FormalRV.QParam.elabAt shGadgets [] (F+11) env
         (Circ.call "encodeAdapter" [GExpr.lit bits] MapExpr.idM)).toBaseCom [] dim venv 0
       = some ((List.range bits).foldl
-          (fun acc r => Com.useq acc (swapCom dim (0 + r) ((3*bits+3) + (bits-1-r))))
+          (fun acc r => Com.useq acc (swp dim (0 + r) ((3*bits+3) + (bits-1-r))))
           Com.cskip) := by
   rw [show (3*bits+3) = bits + (2 + (2*bits+1) + 0) from by omega]
   exact revRegSwap_lower_G dim bits 0 (bits + (2 + (2*bits+1) + 0)) F env venv
@@ -414,7 +412,7 @@ theorem encodeAdapter_correct (F : Nat) (c : Ctx) (dim bits : Nat)
     (hb0 : 0 < bits) (hdim : 4*bits + 3 ≤ dim) :
     specTriple shEncodeAdapterReq shDefs (F + (bits+2)) c dim
       ((List.range bits).foldl
-        (fun acc r => Com.useq acc (swapCom dim (0 + r) ((3*bits+3) + (bits-1-r))))
+        (fun acc r => Com.useq acc (swp dim (0 + r) ((3*bits+3) + (bits-1-r))))
         Com.cskip) := by
   have hbe : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "bits") = (bits : ℂ) :=
@@ -447,7 +445,7 @@ theorem encodeAdapter_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) :
     specTriple shEncodeAdapterReq shDefs (F + (2+2)) c 11
       ((List.range 2).foldl
-        (fun acc r => Com.useq acc (swapCom 11 (0 + r) ((3*2+3) + (2-1-r)))) Com.cskip) :=
+        (fun acc r => Com.useq acc (swp 11 (0 + r) ((3*2+3) + (2-1-r)))) Com.cskip) :=
   encodeAdapter_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
     (encodeAdapter_lower_G 11 2 0 [] [])
 
@@ -534,7 +532,7 @@ theorem swapAccMult_lower_G (dim bits F : Nat) (env venv : List (String × Nat))
     (FormalRV.QParam.elabAt shGadgets [] (F+10) env
         (Circ.call "swapAccMult" [GExpr.lit bits] MapExpr.idM)).toBaseCom [] dim venv 0
       = some ((List.range bits).foldl
-          (fun acc s => Com.useq acc (swapCom dim (saA s) (saB bits s))) Com.cskip) := by
+          (fun acc s => Com.useq acc (swp dim (saA s) (saB bits s))) Com.cskip) := by
   show (FormalRV.QParam.unrollAsc
           (fun s => FormalRV.QParam.elabAt shGadgets [] (F+8) (("s", 0+s) :: env)
             (Circ.call "qubitSwap"
@@ -550,7 +548,7 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
     (hb0 : 0 < bits) (hdim : 4*bits + 3 ≤ dim) :
     specTriple shSwapAccMultReq shDefs F c dim
       ((List.range bits).foldl
-        (fun acc s => Com.useq acc (swapCom dim (saA s) (saB bits s))) Com.cskip) := by
+        (fun acc s => Com.useq acc (swp dim (saA s) (saB bits s))) Com.cskip) := by
   have hwaI : ∀ i j, i < bits → j < bits → saA i = saA j → i = j := by
     intro i j _ _ h; simp only [saA] at h; omega
   have hwbI : ∀ i j, i < bits → j < bits → saB bits i = saB bits j → i = j := by
@@ -682,7 +680,7 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
           hzA q.2 hlt]
   · simp only [hs0]
     exact c_eval_loop_basis (dim := dim)
-      (fun s => swapCom dim (saA s) (saB bits s))
+      (fun s => swp dim (saA s) (saB bits s))
       (fun s => swapAct (saA s) (saB bits s)) (List.range bits)
       (fun s hs g => by
         have hsn := List.mem_range.mp hs
@@ -705,7 +703,7 @@ theorem swapAccMult_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) :
     specTriple shSwapAccMultReq shDefs F c 11
       ((List.range 2).foldl
-        (fun acc s => Com.useq acc (swapCom 11 (saA s) (saB 2 s))) Com.cskip) :=
+        (fun acc s => Com.useq acc (swp 11 (saA s) (saB 2 s))) Com.cskip) :=
   swapAccMult_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
     (swapAccMult_lower_G 11 2 0 [] [])
 

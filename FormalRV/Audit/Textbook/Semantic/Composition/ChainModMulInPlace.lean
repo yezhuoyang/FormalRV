@@ -127,7 +127,7 @@ theorem mip_uncompute (N a ainv u : Nat) (hN0 : 0 < N) (hle : ainv ≤ N)
 
 /-- the lowered `swapAccMult(bits)` body (`swapAccMult_lower_G`). -/
 noncomputable def swapLoop (dim bits : Nat) : BaseCom dim :=
-  (List.range bits).foldl (fun acc s => Com.useq acc (swapCom dim (saA s) (saB bits s))) Com.cskip
+  (List.range bits).foldl (fun acc s => Com.useq acc (QftInv.swp dim (saA s) (saB bits s))) Com.cskip
 
 theorem swapLoop_eq_gateCom (dim bits : Nat) :
     swapLoop dim bits = gateCom dim (modmult_swap_acc_mult bits) := by

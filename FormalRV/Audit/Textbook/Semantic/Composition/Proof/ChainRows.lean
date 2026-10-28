@@ -115,30 +115,12 @@ reduce at a symbolic `B`; `cuccaro_input_F_at_c_in` closes it. -/
 
 /-! ## `maj3` -/
 
-theorem maj3_lookup : shDefs.find? (fun p => p.1 == "maj3")
-    = some ("maj3", { params := ["u","v","w"],
-                      body := SExpr.xor (.var "w")
-                                (SExpr.mul (SExpr.xor (.var "u") (.var "w"))
-                                           (SExpr.xor (.var "v") (.var "w"))) }) := rfl
-
-theorem sh_maj3_unfold (F : Nat) (c : Ctx) (U V W : SExpr) :
-    SExpr.evalF shDefs (F+1) c (SExpr.app "maj3" [U, V, W])
-      = SExpr.evalF shDefs F
-          { c with vars := [("u", SExpr.evalF shDefs F c U),
-                            ("v", SExpr.evalF shDefs F c V),
-                            ("w", SExpr.evalF shDefs F c W)] ++ c.vars }
-          (SExpr.xor (.var "w")
-            (SExpr.mul (SExpr.xor (.var "u") (.var "w")) (SExpr.xor (.var "v") (.var "w")))) := by
-  conv_lhs => rw [SExpr.evalF]
-  rw [maj3_lookup]
-  rfl
-
 theorem sh_maj3_value (F : Nat) (c : Ctx) (U V W : SExpr) (u v w : Nat)
     (hu : SExpr.evalF shDefs F c U = (u : ℂ))
     (hv : SExpr.evalF shDefs F c V = (v : ℂ))
     (hw : SExpr.evalF shDefs F c W = (w : ℂ)) :
     SExpr.evalF shDefs (F+1) c (SExpr.app "maj3" [U, V, W]) = ((maj3N u v w : Nat) : ℂ) := by
-  rw [sh_maj3_unfold, hu, hv, hw]
+  rw [shMaj3_unfold, hu, hv, hw]
   set c' : Ctx := { c with vars := [("u", (u:ℂ)), ("v", (v:ℂ)), ("w", (w:ℂ))] ++ c.vars } with hc'
   have hvu : SExpr.evalF shDefs F c' (SExpr.var "u") = (u : ℂ) := valN_var _ _ _ _ _ rfl
   have hvv : SExpr.evalF shDefs F c' (SExpr.var "v") = (v : ℂ) := valN_var _ _ _ _ _ rfl

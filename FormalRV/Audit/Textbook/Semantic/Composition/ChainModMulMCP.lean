@@ -158,7 +158,7 @@ theorem applyNat_shift_on_shifted (off : Nat) (g : Gate) (g0 : BasisFn) (q : Nat
 
 theorem adapterCom_eq_gateCom (dim bits : Nat) :
     (List.range bits).foldl
-        (fun acc r => Com.useq acc (swapCom dim (0 + r) ((3*bits+3) + (bits-1-r)))) Com.cskip
+        (fun acc r => Com.useq acc (QftInv.swp dim (0 + r) ((3*bits+3) + (bits-1-r)))) Com.cskip
       = gateCom dim (encode_to_mult_adapter bits) := by
   rw [revSwapFold_eq_gateCom dim bits 0 (3*bits+3) bits]
   show _ = gateCom dim (reverse_register_swap_aux bits 0 (bits + mult_control_idx bits 0) bits)

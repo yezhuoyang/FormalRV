@@ -894,7 +894,7 @@ block's declared width. -/
 
 theorem revSwapFold_eq_gateCom (dim n oA oB : Nat) : ∀ k,
     (List.range k).foldl
-        (fun acc r => Com.useq acc (swapCom dim (oA + r) (oB + (n-1-r)))) Com.cskip
+        (fun acc r => Com.useq acc (QftInv.swp dim (oA + r) (oB + (n-1-r)))) Com.cskip
       = gateCom dim (reverse_register_swap_aux n oA oB k) := by
   intro k
   induction k with

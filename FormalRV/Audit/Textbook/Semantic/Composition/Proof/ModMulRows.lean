@@ -104,17 +104,9 @@ The `u` band is `strideWires (2*bits+3) 1 bits`, so its reads are at `(2*bits+3)
 does NOT reduce at symbolic `j`.  Produce the witness in that exact form (`⟨q - (2*bits+3), _, _⟩`)
 rather than rewriting afterwards. -/
 
-abbrev mcOdd : Band := Band.strided Space.q (SExpr.lit 3)
-  (((SExpr.lit 2).mul (SExpr.var "bits")).add (SExpr.lit 2)) (SExpr.lit 2)
-abbrev mcEven : Band := Band.strided Space.q (SExpr.lit 4)
-  (((SExpr.lit 2).mul (SExpr.var "bits")).add (SExpr.lit 3)) (SExpr.lit 2)
-abbrev mcU : Band := Band.range Space.q
-  (((SExpr.lit 2).mul (SExpr.var "bits")).add (SExpr.lit 3))
-  (((SExpr.lit 3).mul (SExpr.var "bits")).add (SExpr.lit 3))
-
 theorem wires_mc_odd (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) (hb1 : 1 ≤ bits) :
-    Band.wires de F c mcOdd = strideWires 3 2 bits := by
+    Band.wires de F c saOdd = strideWires 3 2 bits := by
   rw [wires_strided_q de F c _ _ _ 3 (2*bits+2) 2 (evalF_lit_any _ _ _ _)
         (evalF_add_nat _ _ _ _ _ (2*bits) 2 (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
           (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _) (by omega)]
@@ -122,7 +114,7 @@ theorem wires_mc_odd (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
 
 theorem wires_mc_even (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) (hb1 : 1 ≤ bits) :
-    Band.wires de F c mcEven = strideWires 4 2 bits := by
+    Band.wires de F c saEven = strideWires 4 2 bits := by
   rw [wires_strided_q de F c _ _ _ 4 (2*bits+3) 2 (evalF_lit_any _ _ _ _)
         (evalF_add_nat _ _ _ _ _ (2*bits) 3 (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
           (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _) (by omega)]
@@ -130,7 +122,7 @@ theorem wires_mc_even (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
 
 theorem wires_mc_u (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
-    Band.wires de F c mcU = strideWires (2*bits+3) 1 bits := by
+    Band.wires de F c saAcc = strideWires (2*bits+3) 1 bits := by
   rw [wires_range_q de F c _ _ (2*bits+3) (3*bits+3)
         (evalF_add_nat _ _ _ _ _ (2*bits) 3 (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
           (evalF_lit_any _ _ _ _))
@@ -142,9 +134,9 @@ abbrev mcW : Writer :=
   ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
       (Writer.ketConst false (Band.one Space.q (SExpr.lit 1)))).tensor
       (Writer.ketConst false (Band.one Space.q (SExpr.lit 2)))).tensor
-      (Writer.ketE (SExpr.var "v") mcOdd)).tensor
-      (Writer.ketConst false mcEven)).tensor
-      (Writer.ketE (SExpr.var "u") mcU))
+      (Writer.ketE (SExpr.var "v") saOdd)).tensor
+      (Writer.ketConst false saEven)).tensor
+      (Writer.ketE (SExpr.var "u") saAcc))
 
 theorem modMulConst_assumes : shModMulConstReq.assumes = some { ket := Ket.w mcW } := rfl
 
@@ -154,9 +146,9 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
     (hv : toN (SExpr.evalF shDefs F c (SExpr.var "v")) = jv)
     (hb1 : 1 ≤ bits) (hjv : jv < 2^bits) :
     basisOf shDefs F c mcW (fun _ => false) = modmult_input_F bits ju jv := by
-  show writeBits (Band.wires shDefs F c mcU) (toN (SExpr.evalF shDefs F c (SExpr.var "u")))
-        ((Band.wires shDefs F c mcEven).foldl (fun g q => setAt g q false)
-          (writeBits (Band.wires shDefs F c mcOdd)
+  show writeBits (Band.wires shDefs F c saAcc) (toN (SExpr.evalF shDefs F c (SExpr.var "u")))
+        ((Band.wires shDefs F c saEven).foldl (fun g q => setAt g q false)
+          (writeBits (Band.wires shDefs F c saOdd)
             (toN (SExpr.evalF shDefs F c (SExpr.var "v")))
             ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 2))).foldl
               (fun g q => setAt g q false)
@@ -374,9 +366,9 @@ abbrev mcWv (val : SExpr) : Writer :=
   ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
       (Writer.ketConst false (Band.one Space.q (SExpr.lit 1)))).tensor
       (Writer.ketConst false (Band.one Space.q (SExpr.lit 2)))).tensor
-      (Writer.ketE val mcOdd)).tensor
-      (Writer.ketConst false mcEven)).tensor
-      (Writer.ketE (SExpr.var "u") mcU))
+      (Writer.ketE val saOdd)).tensor
+      (Writer.ketConst false saEven)).tensor
+      (Writer.ketE (SExpr.var "u") saAcc))
 
 theorem mcW_is_mcWv : mcW = mcWv (SExpr.var "v") := rfl
 
@@ -517,11 +509,12 @@ outer fuel so every statement lands on the offset its cell lemma is stated at.
 goal's `MapExpr.gen (GExpr.var "#i")` / `F+1+21` / literal-vs-expression arguments are defeq but not
 syntactic.  Normalise with `show` onto the cell lemmas' exact spelling first. -/
 
-theorem swapCom_eq_gateCom (dim A B : Nat) : swapCom dim A B = gateCom dim (qubit_swap A B) := rfl
+theorem swapCom_eq_gateCom (dim A B : Nat) :
+    QftInv.swp dim A B = gateCom dim (qubit_swap A B) := rfl
 
 theorem swapFold_eq_gateCom (dim bits : Nat) : ∀ k,
     (List.range k).foldl
-        (fun acc s => Com.useq acc (swapCom dim (saA s) (saB bits s))) Com.cskip
+        (fun acc s => Com.useq acc (QftInv.swp dim (saA s) (saB bits s))) Com.cskip
       = gateCom dim (modmult_swap_acc_mult_aux bits k) := by
   intro k
   induction k with
@@ -580,9 +573,9 @@ abbrev mcW0 (uval : SExpr) : Writer :=
   ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
       (Writer.ketConst false (Band.one Space.q (SExpr.lit 1)))).tensor
       (Writer.ketConst false (Band.one Space.q (SExpr.lit 2)))).tensor
-      (Writer.ketConst false mcOdd)).tensor
-      (Writer.ketConst false mcEven)).tensor
-      (Writer.ketE uval mcU))
+      (Writer.ketConst false saOdd)).tensor
+      (Writer.ketConst false saEven)).tensor
+      (Writer.ketE uval saAcc))
 
 theorem modMulInPlace_assumes :
     shModMulInPlaceReq.assumes = some { ket := Ket.w (mcW0 (SExpr.var "u")) } := rfl
@@ -628,9 +621,9 @@ theorem modMulInPlace_basisOf (F : Nat) (c : Ctx) (bits ju : Nat)
     (hb1 : 1 ≤ bits) :
     basisOf shDefs F c (mcW0 (SExpr.var "u")) (fun _ => false)
       = modmult_input_F bits ju 0 := by
-  show writeBits (Band.wires shDefs F c mcU) (toN (SExpr.evalF shDefs F c (SExpr.var "u")))
-        ((Band.wires shDefs F c mcEven).foldl (fun g q => setAt g q false)
-          ((Band.wires shDefs F c mcOdd).foldl (fun g q => setAt g q false)
+  show writeBits (Band.wires shDefs F c saAcc) (toN (SExpr.evalF shDefs F c (SExpr.var "u")))
+        ((Band.wires shDefs F c saEven).foldl (fun g q => setAt g q false)
+          ((Band.wires shDefs F c saOdd).foldl (fun g q => setAt g q false)
             ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 2))).foldl
               (fun g q => setAt g q false)
               ((Band.wires shDefs F c (Band.one Space.q (SExpr.lit 1))).foldl
